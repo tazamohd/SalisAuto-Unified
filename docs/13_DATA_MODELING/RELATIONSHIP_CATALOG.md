@@ -8,11 +8,11 @@
 
 # Relationship catalogue
 
-**Status:** GENERATED · **Source of truth:** `server/src/db/schema/` · **Sources as of:** 2026-12-25
+**Status:** GENERATED · **Source of truth:** `server/src/db/schema/` · **Sources as of:** 2026-12-26
 
 ## The one thing to read first
 
-Of 908 relationships in the model, **499 are backed by a database foreign key** and **409 are not**. The declared ones are almost entirely `org_id` — the tenancy anchor, spread into every tenant-owned table. Every other association between business entities is a `*_id` column with no constraint behind it.
+Of 932 relationships in the model, **512 are backed by a database foreign key** and **420 are not**. The declared ones are almost entirely `org_id` — the tenancy anchor, spread into every tenant-owned table. Every other association between business entities is a `*_id` column with no constraint behind it.
 
 Referential integrity for those rests on application code and on row-level security, not on the database. That is a deliberate architectural position and it has consequences a reader needs to know about: an orphaned `customer_id` is possible, a cascade is not automatic, and a `DELETE` is a soft delete anyway. It is recorded here rather than smoothed over, because an ERD that draws all 164 lines identically implies a guarantee that 103 of them do not carry.
 
@@ -630,6 +630,8 @@ Referential integrity for those rests on application code and on row-level secur
 | REL-STAFF-SCHEDULES-ORG-ID | `staff_schedules` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
 | REL-STAFF-SCHEDULES-BRANCH-ID | `staff_schedules` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | yes |
 | REL-STAFF-SCHEDULES-EMPLOYEE-ID | `staff_schedules` | `employee_id` | `employees` | many-to-one | mandatory | **INFERRED** | yes |
+| REL-STAFF-SCHEDULES-ROTATION-ASSIGNMENT-ID | `staff_schedules` | `rotation_assignment_id` | `rotation_assignments` | many-to-one | optional | DECLARED (FK) | yes |
+| REL-STAFF-SCHEDULES-SHIFT-TEMPLATE-ID | `staff_schedules` | `shift_template_id` | `shift_templates` | many-to-one | optional | DECLARED (FK) | no |
 | REL-PERFORMANCE-CRITERIA-ORG-ID | `performance_criteria` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
 | REL-PERFORMANCE-CRITERIA-BRANCH-ID | `performance_criteria` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
 | REL-PERFORMANCE-REVIEWS-ORG-ID | `performance_reviews` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
@@ -651,6 +653,28 @@ Referential integrity for those rests on application code and on row-level secur
 | REL-EMPLOYEE-COST-LINES-ORG-ID | `employee_cost_lines` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
 | REL-EMPLOYEE-COST-LINES-BRANCH-ID | `employee_cost_lines` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
 | REL-EMPLOYEE-COST-LINES-EMPLOYEE-ID | `employee_cost_lines` | `employee_id` | `employees` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-SHIFT-TEMPLATES-ORG-ID | `shift_templates` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | no |
+| REL-SHIFT-TEMPLATES-BRANCH-ID | `shift_templates` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
+| REL-ROTATION-PATTERNS-ORG-ID | `rotation_patterns` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-ROTATION-PATTERNS-BRANCH-ID | `rotation_patterns` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | yes |
+| REL-ROTATION-PATTERN-DAYS-ORG-ID | `rotation_pattern_days` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-ROTATION-PATTERN-DAYS-BRANCH-ID | `rotation_pattern_days` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
+| REL-ROTATION-PATTERN-DAYS-PATTERN-ID | `rotation_pattern_days` | `pattern_id` | `rotation_patterns` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-ROTATION-PATTERN-DAYS-SHIFT-TEMPLATE-ID | `rotation_pattern_days` | `shift_template_id` | `shift_templates` | many-to-one | optional | DECLARED (FK) | no |
+| REL-ROTATION-ASSIGNMENTS-ORG-ID | `rotation_assignments` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-ROTATION-ASSIGNMENTS-BRANCH-ID | `rotation_assignments` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
+| REL-ROTATION-ASSIGNMENTS-PATTERN-ID | `rotation_assignments` | `pattern_id` | `rotation_patterns` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-ROTATION-ASSIGNMENTS-EMPLOYEE-ID | `rotation_assignments` | `employee_id` | `employees` | many-to-one | mandatory | DECLARED (FK) | no |
+| REL-CERTIFICATE-TYPES-ORG-ID | `certificate_types` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-CERTIFICATE-TYPES-BRANCH-ID | `certificate_types` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
+| REL-EMPLOYEE-CERTIFICATES-ORG-ID | `employee_certificates` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-EMPLOYEE-CERTIFICATES-BRANCH-ID | `employee_certificates` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
+| REL-EMPLOYEE-CERTIFICATES-EMPLOYEE-ID | `employee_certificates` | `employee_id` | `employees` | many-to-one | mandatory | **INFERRED** | yes |
+| REL-EMPLOYEE-CERTIFICATES-CERTIFICATE-TYPE-ID | `employee_certificates` | `certificate_type_id` | `certificate_types` | many-to-one | mandatory | **INFERRED** | yes |
+| REL-EMPLOYEE-CERTIFICATES-TRAINING-ENROLMENT-ID | `employee_certificates` | `training_enrolment_id` | `training_enrolments` | many-to-one | optional | **INFERRED** | yes |
+| REL-EMPLOYEE-CERTIFICATES-DOCUMENT-ID | `employee_certificates` | `document_id` | `documents` | many-to-one | optional | **INFERRED** | no |
+| REL-TRAINING-SESSIONS-ORG-ID | `training_sessions` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-TRAINING-SESSIONS-BRANCH-ID | `training_sessions` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
 | REL-LEADS-ORG-ID | `leads` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
 | REL-LEADS-BRANCH-ID | `leads` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
 | REL-OPPORTUNITIES-ORG-ID | `opportunities` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | no |
@@ -992,6 +1016,7 @@ A `*_id` column whose name does not resolve to a table. Some are legitimate (`au
 | `parts_network_requests` | `member_id` |
 | `parts_network_quotations` | `member_id` |
 | `parts_network_orders` | `member_id` |
+| `training_enrolments` | `session_id` |
 | `time_clock_entries` | `biometric_credential_id` |
 | `time_clock_entries` | `clock_out_biometric_credential_id` |
 | `performance_reviews` | `employee_user_id` |

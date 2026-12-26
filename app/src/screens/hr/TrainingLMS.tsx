@@ -22,6 +22,7 @@ import {
   type RowOf,
 } from '@/data/useCollection'
 import { rowId } from '../registry/writes'
+import { TrainingSessions } from './TrainingSessions'
 
 /** Training LMS (BLK-004) — the staff course catalogue and the roster behind it.
  *
@@ -464,6 +465,8 @@ export function TrainingLMS() {
           {`${t('Counted from the first')} ${enrolmentRows.length} ${t('of')} ${enrolmentTotal} ${t('enrolments')}`}
         </p>
       ) : null}
+
+      <TrainingSessions />
 
       <div className="flex flex-col gap-3">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">

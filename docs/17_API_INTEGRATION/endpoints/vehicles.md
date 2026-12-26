@@ -10,13 +10,13 @@
 
 # API — vehicles
 
-**Status:** GENERATED · **Sources as of:** 2026-12-24 · 135 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-12-26 · 135 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | GET | `/api/v1/ai/predict/maintenance` | vehicles:v | token | — | — | 1 | `server/src/routes/ai.ts` |
-| GET | `/api/v1/document-expiries` | vehicles:v | token | — | — | 3 | `server/src/routes/document-expiry.ts` |
-| POST | `/api/v1/document-expiries/:id/acknowledge` | vehicles:e | token | — | — | 1 | `server/src/routes/document-expiry.ts` |
+| GET | `/api/v1/document-expiries` | vehicles:v | token | — | — | 4 | `server/src/routes/document-expiry.ts` |
+| POST | `/api/v1/document-expiries/:id/acknowledge` | vehicles:e | token | — | — | 2 | `server/src/routes/document-expiry.ts` |
 | GET | `/api/v1/document-expiry/settings` | vehicles:v | token | — | — | 1 | `server/src/routes/document-expiry.ts` |
 | PUT | `/api/v1/document-expiry/settings` | vehicles:e | token | — | — | 1 | `server/src/routes/document-expiry.ts` |
 | POST | `/api/v1/document-expiry/sweep` | vehicles:e | token | — | — | 2 | `server/src/routes/document-expiry.ts` |

@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { useQuery } from '@tanstack/react-query'
 import { Card } from '@/components/ui/Card'
 import { Button } from '@/components/ui/Button'
 import { Avatar } from '@/components/ui/Avatar'
@@ -10,20 +11,20 @@ import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { MAX_PAGE_SIZE, useCollection, type RowOf } from '@/data/useCollection'
+import { technicianKpiApi } from '@/data/repository/apis-technician-kpis'
 import { todayIso } from '@/screens/portals/portal-data'
 import { AppointmentForm } from './AppointmentForm'
 import { minuteOf, durationOf, serviceTint, type Appointment } from './schedule'
 
 type Technician = RowOf<'technicians'> & { _id?: string }
 
-const WORKDAY_MINUTES = 8 * 60
-
 /** The technician schedule — today's bookings grouped under each technician,
  *  with a utilization bar.
  *
- *  Utilization is booked minutes over an eight-hour day: a time occupancy
- *  figure, not a money calculation, so it is computed here from the real
- *  durations. The roster is the *union* of the `technicians` collection and the
+ *  Utilization is booked minutes over the technician's own day: today's
+ *  published shift, else the attendance policy's standard day, both resolved
+ *  by the server. With neither it reads "not available"; no day length is
+ *  assumed. The roster is the *union* of the `technicians` collection and the
  *  technicians named on appointments — because the seed does not reconcile the
  *  two (appointments carry `technicianName` strings with no `technicianId`, and
  *  those names are not the roster's names), grouping on the roster alone would
@@ -53,6 +54,12 @@ export function TechnicianSchedule() {
     },
     { enabled: canSeeAppointments },
   )
+  const dayLengths = useQuery({
+    queryKey: ['technician-kpis', 'day-lengths', todayIso()],
+    queryFn: () => technicianKpiApi!.dayLengths(todayIso()),
+    enabled: technicianKpiApi !== null,
+  })
+  const dayMinutes = new Map(dayLengths.data?.technicians.map((row) => [row.technicianId, row.minutes]))
   const [assigning, setAssigning] = useState(false)
   useMobileAppBar({ title: t('Technician Schedule') })
 
@@ -145,7 +152,8 @@ export function TechnicianSchedule() {
           {roster.map((tech) => {
             const jobs = byTech.get(tech.name.trim()) ?? []
             const bookedMinutes = jobs.reduce((sum, appt) => sum + durationOf(appt), 0)
-            const utilization = Math.min(100, Math.round((bookedMinutes / WORKDAY_MINUTES) * 100))
+            const length = tech._id ? dayMinutes.get(tech._id) : undefined
+            const utilization = length ? Math.min(100, Math.round((bookedMinutes / length) * 100)) : null
             return (
               <Card key={tech._id ?? tech.name} padded className="flex flex-col gap-4">
                 <div className="flex items-center gap-3">
@@ -156,22 +164,25 @@ export function TechnicianSchedule() {
                   </div>
                   <div className="text-end">
                     <span dir="ltr" className="font-mono text-base font-semibold text-heading">
-                      {utilization}%
+                      {utilization === null ? '—' : `${utilization}%`}
                     </span>
                     <p className="m-0 text-xs text-muted">{t('Utilization')}</p>
+                    {utilization === null ? <p className="m-0 text-xs text-muted">{t('Not available')}</p> : null}
                   </div>
                 </div>
 
-                <div
-                  className="h-2 overflow-hidden rounded-full bg-chip"
-                  role="progressbar"
-                  aria-valuenow={utilization}
-                  aria-valuemin={0}
-                  aria-valuemax={100}
-                  aria-label={t('Utilization')}
-                >
-                  <div className="h-full rounded-full bg-salis-blue" style={{ width: `${utilization}%` }} />
-                </div>
+                {utilization === null ? null : (
+                  <div
+                    className="h-2 overflow-hidden rounded-full bg-chip"
+                    role="progressbar"
+                    aria-valuenow={utilization}
+                    aria-valuemin={0}
+                    aria-valuemax={100}
+                    aria-label={t('Utilization')}
+                  >
+                    <div className="h-full rounded-full bg-salis-blue" style={{ width: `${utilization}%` }} />
+                  </div>
+                )}
 
                 {jobs.length === 0 ? (
                   <p className="m-0 py-2 text-center text-xs text-muted">

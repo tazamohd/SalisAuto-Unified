@@ -12,7 +12,7 @@
 
 # Domain — Vehicle management
 
-**Status:** GENERATED · **Capability:** CAP-VEHICLES · **Sources as of:** 2026-12-24
+**Status:** GENERATED · **Capability:** CAP-VEHICLES · **Sources as of:** 2026-12-26
 
 ## Purpose and scope
 
@@ -67,8 +67,8 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | Method | Path | Permission | Kind | Idempotent | Tests |
 | --- | --- | --- | --- | --- | --- |
 | GET | `/api/v1/ai/predict/maintenance` | vehicles:v | explicit | — | 1 |
-| GET | `/api/v1/document-expiries` | vehicles:v | explicit | — | 3 |
-| POST | `/api/v1/document-expiries/:id/acknowledge` | vehicles:e | explicit | — | 1 |
+| GET | `/api/v1/document-expiries` | vehicles:v | explicit | — | 4 |
+| POST | `/api/v1/document-expiries/:id/acknowledge` | vehicles:e | explicit | — | 2 |
 | GET | `/api/v1/document-expiry/settings` | vehicles:v | explicit | — | 1 |
 | PUT | `/api/v1/document-expiry/settings` | vehicles:e | explicit | — | 1 |
 | POST | `/api/v1/document-expiry/sweep` | vehicles:e | explicit | — | 2 |

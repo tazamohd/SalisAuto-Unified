@@ -3,6 +3,7 @@
 import { sql } from 'drizzle-orm'
 import {
   boolean,
+  check,
   date,
   doublePrecision,
   foreignKey,
@@ -21,6 +22,7 @@ import { tenant } from './_tenant'
 import { users } from './tenancy'
 import { creditNotes, invoices } from './invoicing'
 import { cannedJobs } from './jobs'
+import { rotationAssignments, shiftTemplates } from './workforce-rotation'
 
 export const technicians = pgTable(
   'technicians',
@@ -276,9 +278,16 @@ export const trainingEnrolments = pgTable(
     /** `enrolled` · `in_progress` · `completed` · `withdrawn`. */
     status: varchar('status', { length: 16 }).notNull().default('enrolled'),
     completedAt: timestamp('completed_at', { withTimezone: true }),
+    /** The training session this enrolment is booked on (0211). */
+    sessionId: varchar('session_id', { length: ULID_LENGTH }),
+    /** `pending` · `attended` · `absent` · `excused`, for that session. */
+    attendance: varchar('attendance', { length: 12 }).notNull().default('pending'),
     notes: text('notes'),
   },
   (t) => ({
+    bySession: index('training_enrolments_session_idx')
+      .on(t.orgId, t.sessionId)
+      .where(sql`${t.sessionId} is not null and ${t.deletedAt} is null`),
     /* One live enrolment per employee per course: a head count derived from the
      * roster is only trustworthy if the roster cannot hold the same person
      * twice. Partial, so a soft-deleted enrolment does not block a new one. */
@@ -457,10 +466,43 @@ export const staffSchedules = pgTable(
     publishedAt: timestamp('published_at', { withTimezone: true }),
     publishedBy: varchar('published_by', { length: ULID_LENGTH }),
     notes: text('notes'),
+    /** `rotation` for a generated shift, `manual` otherwise — and a generated
+     *  one becomes `manual` once a person changes or deletes it (`drizzle/0209`). */
+    source: varchar('source', { length: 12 }).notNull().default('manual'),
+    rotationAssignmentId: varchar('rotation_assignment_id', { length: ULID_LENGTH }),
+    shiftTemplateId: varchar('shift_template_id', { length: ULID_LENGTH }),
+    /** The day of the rotation this shift was generated for. Set by the
+     *  generator and never changed, so it outlives a move of `workDate`. */
+    rotationDate: date('rotation_date'),
   },
   (t) => ({
     byDay: index('staff_schedules_org_day_idx').on(t.orgId, t.branchId, t.workDate),
     byEmployee: index('staff_schedules_employee_idx').on(t.orgId, t.employeeId, t.workDate),
+    rotationDrafts: index('staff_schedules_rotation_draft_idx')
+      .on(t.orgId, t.branchId, t.workDate)
+      .where(sql`source = 'rotation' and not published and deleted_at is null`),
+    rotationDay: uniqueIndex('staff_schedules_rotation_day_idx')
+      .on(t.orgId, t.rotationAssignmentId, t.rotationDate)
+      .where(sql`deleted_at is null`),
+    rotationDateLinked: check(
+      'staff_schedules_rotation_date_linked',
+      sql`(${t.rotationAssignmentId} is null) = (${t.rotationDate} is null)`,
+    ),
+    rotationAssignment: foreignKey({
+      name: 'staff_schedules_rotation_assignment_fk',
+      columns: [t.orgId, t.rotationAssignmentId],
+      foreignColumns: [rotationAssignments.orgId, rotationAssignments.id],
+    }).onDelete('restrict'),
+    shiftTemplate: foreignKey({
+      name: 'staff_schedules_shift_template_fk',
+      columns: [t.orgId, t.shiftTemplateId],
+      foreignColumns: [shiftTemplates.orgId, shiftTemplates.id],
+    }).onDelete('restrict'),
+    sourceKnown: check('staff_schedules_source_known', sql`${t.source} in ('manual','rotation')`),
+    rotationLinked: check(
+      'staff_schedules_rotation_linked',
+      sql`${t.source} = 'manual' or ${t.rotationAssignmentId} is not null`,
+    ),
   }),
 )
 

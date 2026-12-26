@@ -165,3 +165,11 @@ export function createLocalDocumentStore(configuredDir: string): DocumentStore {
     },
   }
 }
+
+/** A file name safe to echo in a header: the base name only, no path, no
+ *  quotes or control characters, bounded. */
+export function safeFileName(raw: string | undefined): string {
+  const base = (raw ?? '').split(/[\\/]/).pop() ?? ''
+  const cleaned = base.replace(/[\u0000-\u001f\u007f"]/g, '').trim().slice(0, 255)
+  return cleaned || 'document'
+}

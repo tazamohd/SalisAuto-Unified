@@ -16,7 +16,7 @@
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-RETENTION** (Retain customers). It comprises 42 screens, 18 API endpoints and 0 entities, gated by the `portaltech`, `portalcustomer`, `portalsupplier`, `portalprocure`, `kiosk` permission modules.
+This domain serves the objective **OBJ-RETENTION** (Retain customers). It comprises 42 screens, 19 API endpoints and 0 entities, gated by the `portaltech`, `portalcustomer`, `portalsupplier`, `portalprocure`, `kiosk` permission modules.
 
 
 ## Actors
@@ -68,6 +68,7 @@ _No entity is owned exclusively by this domain._
 | GET | `/api/v1/portal/technician/software` | portaltech:v | explicit | — | 1 |
 | GET | `/api/v1/technician-profile/me` | portaltech:v | explicit | — | 2 |
 | PATCH | `/api/v1/technician-profile/me` | portaltech:v | explicit | — | 2 |
+| GET | `/api/v1/technician-profile/me/kpis` | portaltech:v | explicit | — | 1 |
 
 ## Business rules
 
