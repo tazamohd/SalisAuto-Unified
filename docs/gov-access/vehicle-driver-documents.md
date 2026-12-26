@@ -23,6 +23,10 @@ authority could in principle confirm.
 | Driving licence | driver | Traffic authority | `reference_number` (licence number) | `vehicle_driver_documents`; also `drivers.licence_number` (MM-01) |
 | Iqama (residence permit) | driver | Interior / residency authority | `reference_number` (iqama number) | `vehicle_driver_documents`; also `drivers.iqama_number` (MM-01) |
 
+A driver's licence and iqama are shown only to roles that may change vehicles
+(`vehicles:e`: by default the owner, managers, advisors and the front desk).
+The API leaves them out for every other role that may read vehicles.
+
 `reference_number` is free text of a fixed width (80 characters). The formats
 differ by authority and this system does not guess one — a check digit or a
 length rule we invented would reject real documents.

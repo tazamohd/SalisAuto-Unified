@@ -2691,8 +2691,8 @@ export const AR_OVERRIDES_3: Record<string, string> = {
   "No vehicle assigned": "لا توجد مركبة مسندة",
   "The number as printed on the licence.": "الرقم كما هو مطبوع على الرخصة.",
   "The last day the licence is inside its term.": "آخر يوم تكون فيه الرخصة سارية.",
-  "Read-only — your role can view this driver but not change it.":
-    "للقراءة فقط — يمكن لدورك عرض هذا السائق لكنه لا يستطيع تعديله.",
+  "Read-only — your role can view this driver but not change it, or see the licence and residence permit.":
+    "للقراءة فقط — يمكن لدورك عرض هذا السائق، لكنه لا يستطيع تعديله أو الاطلاع على رخصته وإقامته.",
   "The vehicle keeps its record and returns to no assigned driver":
     "المركبة تحتفظ بسجلها وتعود إلى عدم إسناد سائق",
   "The licence number is freed for another driver": "رقم الرخصة يصبح متاحًا لسائق آخر",
