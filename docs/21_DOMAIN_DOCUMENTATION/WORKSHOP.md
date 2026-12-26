@@ -95,7 +95,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/appointments` | appointments:? | generated | — | 27 |
 | DELETE | `/api/v1/appointments/:id` | appointments:? | generated | — | 4 |
 | GET | `/api/v1/appointments/:id` | appointments:? | generated | — | 12 |
-| PATCH | `/api/v1/appointments/:id` | appointments:? | generated | — | 9 |
+| PATCH | `/api/v1/appointments/:id` | appointments:? | generated | — | 10 |
 | POST | `/api/v1/appointments/:id/arrive` | appointments:c | explicit | — | 1 |
 | GET | `/api/v1/appointments/:id/history` | appointments:v | explicit | — | 2 |
 | POST | `/api/v1/appointments/:id/job-card` | jobcards:c | explicit | — | 14 |

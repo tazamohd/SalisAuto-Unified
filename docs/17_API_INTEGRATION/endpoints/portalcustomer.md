@@ -14,9 +14,9 @@
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| GET | `/api/v1/customer-app/booking` | portalcustomer:v | token | — | — | 2 | `server/src/routes/customer-booking.ts` |
-| GET | `/api/v1/customer-app/booking/slots` | portalcustomer:v | token | — | — | 1 | `server/src/routes/customer-booking.ts` |
-| POST | `/api/v1/customer-app/bookings` | portalcustomer:v | token | — | — | 4 | `server/src/routes/customer-booking.ts` |
+| GET | `/api/v1/customer-app/booking` | portalcustomer:v | token | — | — | 3 | `server/src/routes/customer-booking.ts` |
+| GET | `/api/v1/customer-app/booking/slots` | portalcustomer:v | token | — | — | 2 | `server/src/routes/customer-booking.ts` |
+| POST | `/api/v1/customer-app/bookings` | portalcustomer:v | token | — | — | 5 | `server/src/routes/customer-booking.ts` |
 | GET | `/api/v1/customer-app/card-payments` | portalcustomer:v | token | — | — | 1 | `server/src/routes/customer-payments.ts` |
 | POST | `/api/v1/customer-app/card-payments/:id/cancel` | portalcustomer:v | token | — | — | 1 | `server/src/routes/customer-payments.ts` |
 | POST | `/api/v1/customer-app/card-payments/:id/confirm` | portalcustomer:v | token | — | — | 1 | `server/src/routes/customer-payments.ts` |

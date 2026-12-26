@@ -126,8 +126,8 @@
 | POST | `/api/v1/vehicle-storage/items` | vehicles:c | token | — | — | 2 | `server/src/routes/workshop-ops/vehicle-storage.ts` |
 | POST | `/api/v1/vehicle-storage/items/:id/release` | vehicles:e | token | — | — | 1 | `server/src/routes/workshop-ops/vehicle-storage.ts` |
 | GET | `/api/v1/vehicle-storage/summary` | vehicles:v | token | — | — | 1 | `server/src/routes/workshop-ops/vehicle-storage.ts` |
-| GET | `/api/v1/vehicles` | vehicles:? | token | `vehicles` | — | 28 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| POST | `/api/v1/vehicles` | vehicles:? | token | `vehicles` | — | 38 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/vehicles` | vehicles:? | token | `vehicles` | — | 29 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| POST | `/api/v1/vehicles` | vehicles:? | token | `vehicles` | — | 39 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | DELETE | `/api/v1/vehicles/:id` | vehicles:? | token | `vehicles` | — | 5 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/vehicles/:id` | vehicles:? | token | `vehicles` | — | 12 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | PATCH | `/api/v1/vehicles/:id` | vehicles:? | token | `vehicles` | — | 9 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |

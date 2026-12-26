@@ -30,7 +30,7 @@
 | POST | `/api/v1/appointments` | appointments:? | token | `appointments` | — | 27 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | DELETE | `/api/v1/appointments/:id` | appointments:? | token | `appointments` | — | 4 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/appointments/:id` | appointments:? | token | `appointments` | — | 12 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| PATCH | `/api/v1/appointments/:id` | appointments:? | token | `appointments` | — | 9 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| PATCH | `/api/v1/appointments/:id` | appointments:? | token | `appointments` | — | 10 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/appointments/:id/arrive` | appointments:c | token | — | — | 1 | `server/src/routes/workshop-floor.ts` |
 | GET | `/api/v1/appointments/:id/history` | appointments:v | token | — | — | 2 | `server/src/routes/history.ts` |
 | POST | `/api/v1/appointments/:id/reminders` | appointments:c | token | — | — | 1 | `server/src/routes/appointment-reminders.ts` |

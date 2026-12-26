@@ -4,9 +4,9 @@
  *  late, and is marked a no-show. A demo build has no board to read, so the
  *  lists are scanned here: both themes and directions, on a phone and a desk. */
 import AxeBuilder from '@axe-core/playwright'
-import { minuteOfDay } from '../../../packages/contract/src'
+import { minuteOfDay, type CustomerBookingMade, type CustomerBookingOptions, type CustomerBookingSlots } from '../../../packages/contract/src'
 import { apiToken, expect, test, uniq } from './fixtures'
-import { riyadhDateOffset, riyadhToday, uniqueSlot } from './e2e-org'
+import { riyadhToday } from './e2e-org'
 
 const DESK = 'frontdesk@salisauto.sa'
 const CUSTOMER = 'ahmed@example.sa'
@@ -16,9 +16,9 @@ test('the desk accepts a customer’s request and marks a late booking a no-show
   const stamp = uniq(info)
   const desk = { authorization: `Bearer ${await apiToken(request, DESK)}` }
   const customer = { authorization: `Bearer ${await apiToken(request, CUSTOMER)}` }
-  const book = async (headers: Record<string, string>, data: { timeLabel: string } & Record<string, unknown>) => {
+  const book = async (data: { timeLabel: string } & Record<string, unknown>) => {
     const res = await request.post('/api/v1/appointments', {
-      headers,
+      headers: desk,
       data: { startMinute: minuteOfDay(data.timeLabel), durationMins: 5, vehicleLabel: 'Toyota Camry 2022', plate: 'RUH 4821', bay: `Arrivals ${stamp}`, ...data },
     })
     expect(res.status(), await res.text()).toBe(201)
@@ -27,17 +27,32 @@ test('the desk accepts a customer’s request and marks a late booking a no-show
   const read = async (id: string) =>
     (await (await request.get(`/api/v1/appointments/${id}`, { headers: desk })).json()) as { status: string }
 
-  const slot = uniqueSlot(stamp)
+  /* The customer's own booking page decides the bay, so the time is one it offers. */
+  const customerReads = async <T,>(path: string) => {
+    const res = await request.get(`/api/v1${path}`, { headers: customer })
+    expect(res.status(), await res.text()).toBe(200)
+    return (await res.json()) as T
+  }
+  const options = await customerReads<CustomerBookingOptions>('/customer-app/booking')
+  const serviceId = options.services[0]!.id
+  const scheduledDate = options.days.filter((day) => !day.closed).at(-1)!.date
+  const { slots } = await customerReads<CustomerBookingSlots>(`/customer-app/booking/slots?date=${scheduledDate}&serviceIds=${serviceId}`)
+  const cars = await customerReads<{ rows: { _id: string }[] }>('/vehicles?pageSize=1')
   const note = `Noise over speed bumps ${stamp}`
-  const asked = await book(customer, {
-    scheduledDate: riyadhDateOffset(3),
-    timeLabel: slot,
-    customerName: 'Ahmed Al-Rashid',
-    serviceLabel: 'Maintenance',
-    notes: note,
+  const requested = await request.post('/api/v1/customer-app/bookings', {
+    headers: customer,
+    data: {
+      vehicleId: cars.rows[0]!._id,
+      serviceIds: [serviceId],
+      scheduledDate,
+      startMinute: slots.find((slot) => slot.state === 'open')!.startMinute,
+      notes: note,
+    },
   })
+  expect(requested.status(), await requested.text()).toBe(201)
+  const asked = ((await requested.json()) as CustomerBookingMade).id
   const lateName = `Late ${stamp}`
-  const late = await book(desk, {
+  const late = await book({
     scheduledDate: riyadhToday(),
     timeLabel: '12:00 AM',
     customerName: lateName,
@@ -98,4 +113,8 @@ test('the desk accepts a customer’s request and marks a late booking a no-show
   await page.getByRole('dialog').getByRole('button', { name: 'Mark no-show' }).click()
   await expect(row.getByRole('button', { name: 'Book again' })).toBeVisible()
   expect((await read(late)).status).toBe('no-show')
+
+  /* A customer may hold only a few visits to come; leave them for the next spec. */
+  const cancelled = await request.patch(`/api/v1/appointments/${asked}`, { headers: desk, data: { status: 'cancelled' } })
+  expect(cancelled.status(), await cancelled.text()).toBe(200)
 })

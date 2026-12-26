@@ -1501,8 +1501,33 @@
         },
         {
           "method": null,
+          "path": "/customer-app/booking",
+          "norm": "customer-app/booking"
+        },
+        {
+          "method": null,
+          "path": "/customer-app/booking/slots",
+          "norm": "customer-app/booking/slots"
+        },
+        {
+          "method": null,
+          "path": "/vehicles",
+          "norm": "vehicles"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/customer-app/bookings",
+          "norm": "customer-app/bookings"
+        },
+        {
+          "method": null,
           "path": "/reception-queue",
           "norm": "reception-queue"
+        },
+        {
+          "method": "PATCH",
+          "path": "/api/v1/appointments/${asked}",
+          "norm": "appointments/*"
         }
       ],
       "touchesRoles": []
