@@ -264,25 +264,18 @@ describe('job cards link to the vehicle register', () => {
     expect(car.statusCode, car.body).toBe(201)
     const carId = (car.json() as { _id: string })._id
     const who = await customer(owner)
-    /* The customer books in the portal, typing the plate of a car that is not
-     * theirs; the counter then opens the card from the booking. */
+    /* A booking the customer made for themselves with the plate of a car that is
+     * not theirs, as the desk's route let them until 2026-12-26; the counter
+     * then opens the card from it. */
     const userId = ulid()
     await admin`insert into users (id, org_id, branch_id, email, name, role, customer_id)
                 values (${userId}, ${SEED.orgId}, ${SEED.mainBranchId}, ${`claim-${userId}@example.sa`}, ${who.name}, 'customer', ${who.id})`
-    const self = await h.token('customer', { customerId: who.id, sub: userId, name: who.name })
-    const booking = await req('POST', '/appointments', self, {
-      scheduledDate: '2027-03-02',
-      timeLabel: '10:00 AM',
-      startMinute: 600,
-      durationMins: 60,
-      customerName: who.name,
-      vehicleLabel: 'Toyota Land Cruiser',
-      plate,
-      serviceLabel: 'Oil change',
-      bay: `Bay C${serial += 1}`,
-    })
-    expect(booking.statusCode, booking.body).toBe(201)
-    const job = await req('POST', `/appointments/${(booking.json() as { _id: string })._id}/job-card`, owner, { service: 'maintenance' })
+    const bookingId = ulid()
+    await admin`insert into appointments (id, org_id, branch_id, created_by, customer_id, scheduled_date, time_label, start_minute, duration_mins,
+                                          customer_name, vehicle_label, plate, service_label, bay, status)
+                values (${bookingId}, ${SEED.orgId}, ${SEED.mainBranchId}, ${userId}, ${who.id}, '2027-03-02', '10:00 AM', 600, 60,
+                        ${who.name}, 'Toyota Land Cruiser', ${plate}, 'Oil change', ${`Bay C${serial += 1}`}, 'confirmed')`
+    const job = await req('POST', `/appointments/${bookingId}/job-card`, owner, { service: 'maintenance' })
     expect(job.statusCode, job.body).toBe(201)
     expect(await jobVehicleId((job.json() as { _id: string })._id)).toBe(carId)
     expect((await vehicleRow(carId))?.customer_id).toBeNull()

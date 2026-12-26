@@ -217,6 +217,14 @@ export interface WorkflowDefinitionRow extends EntityMeta {
 /* One slice of `../repository.ts`, the module every importer uses. The
  * `Repository` contract, `CollectionKey` and `ENDPOINTS`. */
 
+/** A technician. `jobs` is their open job cards, counted by the server; null
+ *  when the reader may not see this person's cards. */
+export type TechnicianRow = WithMeta<Omit<(typeof T.TECHS)[number], 'jobs'>> & {
+  jobs: number | null
+  active?: boolean
+  skills?: TechnicianSkill[]
+}
+
 export interface Repository {
   branches: Collection<BranchRow>
   vehicles: Collection<VehicleRow>
@@ -229,7 +237,7 @@ export interface Repository {
   invoices: Collection<InvoiceRow>
   invoiceLines: Collection<WithMeta<(typeof T.INVOICE_LINES)[number]>>
   invoicePayments: Collection<WithMeta<(typeof T.INVOICE_PAYMENTS)[number]>>
-  jobs: Collection<WithMeta<(typeof T.JOBS)[number]>>
+  jobs: Collection<WithMeta<(typeof T.JOBS)[number]> & { assignedTechName?: string | null }>
   appointments: Collection<AppointmentRow>
   estimates: Collection<EstimateRow>
   declinedJobs: Collection<DeclinedJobRow>
@@ -249,7 +257,7 @@ export interface Repository {
    *  a fixture row carries no account and no flag, and a server that predates
    *  the field sends none either - the roster itself is then the list of
    *  people working here. */
-  technicians: Collection<WithMeta<(typeof T.TECHS)[number]> & { active?: boolean; skills?: TechnicianSkill[] }>
+  technicians: Collection<TechnicianRow>
   services: Collection<WithMeta<(typeof T.SERVICES)[number]>>
   serviceCatalog: Collection<ServiceCatalogRow>
   leads: Collection<WithMeta<(typeof T.LEADS)[number]>>

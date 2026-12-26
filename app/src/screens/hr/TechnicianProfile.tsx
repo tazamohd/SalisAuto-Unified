@@ -75,8 +75,9 @@ export function TechnicianProfile({
   const seesJobs = can('jobcards', 'v')
   const jobs = useCollection(
     'jobs',
-    { filter: { assignedTechId: techId ?? '' }, pageSize: MAX_PAGE_SIZE },
-    { enabled: Boolean(techId) && seesJobs },
+    /* The demo rows carry no record id, so their cards are found by name. */
+    { filter: techId ? { assignedTechId: techId } : { assignedTechName: tech?.name ?? '' }, pageSize: MAX_PAGE_SIZE },
+    { enabled: Boolean(tech) && seesJobs },
   )
   const boardRead = useQuery({
     queryKey: ['technician-kpis', techId, 'board'],
@@ -139,7 +140,7 @@ export function TechnicianProfile({
   const editsSkills = technicianSkillsApi !== null && can('technicians', 'e') && Boolean(techId) && tech._version !== undefined
   const rows = (jobs.data ?? []) as readonly JobRow[]
   const finished = rows.filter((job) => FINISHED.has(job.st)).length
-  const open = rows.length - finished
+  const open = rows.filter((job) => !FINISHED.has(job.st) && job.st !== 'cancelled').length
 
   const columns: Column<JobRow>[] = [
     { header: 'Job Card', kind: 'id', cell: (job) => job.id, to: (job) => `/job-detail?id=${encodeURIComponent(job.id)}` },
@@ -257,7 +258,7 @@ export function TechnicianProfile({
       </div>
 
       <KpiGrid label="Key figures" className={isMobile ? 'grid-cols-2 gap-3' : undefined}>
-        <KpiCard label={t('Active Jobs')} labelEn="Active Jobs" value={String(tech.jobs ?? 0)} />
+        <KpiCard label={t('Active Jobs')} labelEn="Active Jobs" value={String(tech.jobs ?? '—')} />
         <KpiCard label={t('Rating')} labelEn="Rating" value={tech.rating ? tech.rating : '—'} />
         <KpiCard label={t('Open job cards')} labelEn="Open job cards" value={jobFigure(open)} />
         <KpiCard

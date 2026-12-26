@@ -166,17 +166,21 @@ export function Technicians() {
 
   if (isError) return <Card className="p-6"><ErrorState description={error?.message} onRetry={() => void refetch()} /></Card>
 
-  const rating = (value: string): ReactNode => (
-    <span className="inline-flex items-center gap-1">
-      <Icon name="Star" size={13} className="text-salis-orange-ink" />
-      <span className="font-mono text-[13px]" dir="ltr">{value}</span>
-    </span>
-  )
+  /* Someone just added has no rating yet, and may have no specialty. */
+  const rating = (value: string): ReactNode =>
+    value ? (
+      <span className="inline-flex items-center gap-1">
+        <Icon name="Star" size={13} className="text-salis-orange-ink" />
+        <span className="font-mono text-[13px]" dir="ltr">{value}</span>
+      </span>
+    ) : (
+      '—'
+    )
 
   const columns: Column<Tech>[] = [
     { header: 'Name', cell: (x) => x.name },
-    { header: 'Specialty', cell: (x) => t(x.specialty) },
-    { header: 'Active Jobs', cell: (x) => x.jobs },
+    { header: 'Specialty', cell: (x) => (x.specialty ? t(x.specialty) : '—') },
+    { header: 'Active Jobs', cell: (x) => x.jobs ?? '—' },
     { header: 'Rating', cell: (x) => rating(x.rating) },
   ]
 
@@ -213,8 +217,8 @@ export function Technicians() {
           mobileCard={(x) => (
             <>
               <MobileCardHeader title={x.name} trailing={rating(x.rating)} />
-              <MobileCardRow>{t(x.specialty)}</MobileCardRow>
-              <MobileCardRow label={t('Active Jobs')}>{x.jobs}</MobileCardRow>
+              {x.specialty ? <MobileCardRow>{t(x.specialty)}</MobileCardRow> : null}
+              <MobileCardRow label={t('Active Jobs')}>{x.jobs ?? '—'}</MobileCardRow>
             </>
           )}
           empty={
@@ -258,7 +262,7 @@ export function Technicians() {
           <>
             <MobileCardHeader title={x.name} trailing={rating(x.rating)} />
             <MobileCardRow>{t(x.specialty)}</MobileCardRow>
-            <MobileCardRow label={t('Active Jobs')}>{x.jobs}</MobileCardRow>
+            <MobileCardRow label={t('Active Jobs')}>{x.jobs ?? '—'}</MobileCardRow>
           </>
         )}
         empty={

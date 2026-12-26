@@ -14,7 +14,9 @@ export const technicianBoardRow = z.object({
   id: z.string(),
   name: z.string(),
   specialty: z.string().nullable(),
-  activeJobs: z.number().int().min(0),
+  /** Open job cards assigned to them, counted from the cards. Null when the
+   *  reader sees only their own cards and this is a colleague. */
+  activeJobs: z.number().int().min(0).nullable(),
   /** Null when the reader may not see attendance. */
   state: z.enum(TECHNICIAN_BOARD_STATES).nullable(),
   /** The job their live timer is on, and its net minutes so far. */

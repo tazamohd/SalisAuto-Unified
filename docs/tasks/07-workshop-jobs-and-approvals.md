@@ -915,7 +915,7 @@ Acceptance: Apply the shared board acceptance checklist below. Confirm identity 
   - A booking whose answer was lost was refused when sent again, as if someone else had the time. The customer now gets the booking they already have.
 - **Evidence.** `packages/contract/test/customer-booking.test.ts`, `server/tests/customer-booking.test.ts` (another customer, another workshop, staff, and two customers asking for one time), `app/tests/component/portal-customer-booking.test.tsx`, `app/e2e/quadrants/CustomerBooking.spec.ts` and `app/e2e/live/customer-booking.spec.ts`.
 - **Differences from the board** are listed in `project-control/design-port/WAVE-0.md`, *Screens — CustomerBooking*. The owner accepted them on 2026-12-26.
-- **Owner decisions (2026-12-26).** One customer holds 3 visits to come at most: built here, checked under a lock so two sent at once cannot pass it. Customer bookings stay in "Bay 1" until a branch can set its own. Still to build as its own task: customers may no longer book through `POST /appointments`, which takes a bay and a past date from them and does not apply the limit.
+- **Owner decisions (2026-12-26).** One customer holds 3 visits to come at most: built here, checked under a lock so two sent at once cannot pass it. Customer bookings stay in "Bay 1" until a branch can set its own. Customers may no longer book through `POST /appointments`, which took a bay and a past date from them and did not apply the limit: it now answers them 403 in both languages, naming the booking page. Staff book there as before (`server/tests/customer-self-scope.test.ts`).
 
 ### BOARD-067
 
@@ -938,22 +938,22 @@ Acceptance: Apply the shared board acceptance checklist below. Confirm identity 
 - **What was missing.** The screen showed six stage names. It had no stage times, photos, plate, branch, bay, advisor, agreed amount or added item, and it lost the car the moment it was ready for pickup.
 - **Built.** `GET /customer-app/work/:id` returns one of the customer's own jobs, stage by stage. It carries when each stage ended, the odometer and fuel at check-in, the photos of findings an advisor released, the agreed work and its total, the estimate waiting for an answer, the bay, the branch's phone and the advisor's name. The screen draws the board from it, with the pinned "Review the added item". A customer with several cars in the workshop can move between them. "Message the workshop" opens the existing conversation, already about this job.
 - **What a customer cannot reach.** Another customer's job is 404, as is a job in another workshop; staff are refused with 403. Staff notes, the reason a stage was moved, unreleased findings and their photos, and draft estimates are not in the answer. The bay and staff tables stay closed to customers; the server looks up those two names, and the branch the car is at, itself.
-- **Known limit, not changed here.** `r_branch` holds a customer's jobs to the branch in their login. A car at another branch is a 404 here and is missing from their other screens too.
+- **Cars at every branch (2026-12-26, migration 0217).** `r_branch` held a customer's jobs to the branch in their login, so a car at another branch was a 404 here and missing from their other screens. A customer now reaches their own cars, jobs, estimates, invoices, visits, messages, points, loans and insurance at every branch, and can approve, sign, pay, review and write about a job there. The policy names the customer itself, so another customer's records stay 404 at every branch, staff see no more than before, and a fleet manager's view of the fleet's cars is still held to the branch in their login; a manager whose own record sits at another branch used to see no fleet at all and now sees it there. The approval page texts its code to the customer wherever their record is kept. Evidence: `server/tests/customer-every-branch.test.ts`, `estimate-otp.test.ts`, `customer-card-payments.test.ts`.
 - **Defects found and fixed on the way.**
   - Work found during the repair could be answered from the text-message link but not from the app, which offered an approval only at the estimate stage.
   - When a customer opened the approval page from the app, it named the customer as the service advisor, and a line they declined was assigned to them for follow-up.
   - The app still offered an estimate the advisor had changed and not sent again.
-- **No migration.** The stage times come from the audit log, which already records every move. Number 0216 was not used.
+- **No migration for the screen.** The stage times come from the audit log, which already records every move.
 - **Evidence.** `server/tests/customer-work.test.ts`, `app/tests/component/customer-app-service-tracking.test.tsx`, `app/e2e/quadrants/CustomerJob.spec.ts` and `app/e2e/live/customer-tracks-job.spec.ts` (a real photo and a real message on a real server).
 - **Differences from the board** are listed in `project-control/design-port/WAVE-0.md`, *Screens — CustomerJob*. The owner accepted them on 2026-12-26.
-- **Owner decisions (2026-12-26).** The technician is named on the repair once it begins: built here. Whoever received the car is not named. Still to build as its own task: customers see their cars at every branch.
+- **Owner decisions (2026-12-26).** The technician is named on the repair once it begins: built here. Whoever received the car is not named. Customers see their cars at every branch: built the same day, above.
 
 ### LIVE-D07
 
 **Inconsistent demo technician workload**
 
 - Priority / suggested owner: P2 / Unassigned
-- Status: Open
+- Status: Built — evidence below
 - Workstream / phase: Live finding / Product correctness
 - Dependencies: REM-T00; REM-T18
 - Source: LIVE §D07
@@ -966,7 +966,17 @@ Acceptance: Apply the shared board acceptance checklist below. Confirm identity 
 
 Acceptance: Reconcile technician directory, schedule and report fixtures with actual assignments and identical scopes; workload sums and averages agree or explain differing scope.
 
-- [ ] Evidence and closure disposition recorded.
+- [x] Evidence and closure disposition recorded.
+
+**Built 2026-12-26.** The mismatch was not only demo data. `technicians.active_jobs` was a stored number that no server code ever updated, so a real workshop's directory showed whatever the row was created with.
+
+- **One rule.** A technician's active jobs are the job cards assigned to them that are not completed, delivered or cancelled: the rule of the technician's own job summary (4.3.1). The directory (`GET /technicians`), the technician's own profile (`GET /technician-profile/me`) and every screen that reads them now count the cards. The stored column is no longer read or written; no migration.
+- **What a reader may not see is not a zero.** A technician sees only their own job cards, so colleagues' counts come back as null and show as a dash.
+- **Technicians and bays board.** `GET /workshop/technicians/board` (BOARD-049) also read the stored number. It now counts the cards by the same rule, and shows no job status for a colleague the reader may not see (`server/tests/technician-board.test.ts`).
+- **Same average.** `/operational-reports` divided every job card, finished ones included, by the technicians. It now shows the same average active jobs as `/technician-management`, reads every record rather than the first page, and says why the bars add up to less than the job card total.
+- **Demo data.** Each of the five demo job cards has a technician, and the workload is counted from them: three open cards, one each for Saeed Al-Zahrani, Yousef Al-Otaibi and Faisal Al-Harbi. The three people named only by the appointment board are now in the directory (seven people).
+- **Changed on the API.** `GET /technicians` no longer accepts `activeJobs` as a sort key, since it sorted by the stale number. No screen used it.
+- **Evidence.** `server/tests/technician-assigned-count.test.ts`, `server/tests/repository-swap.test.ts`, `app/tests/component/technician-load-coherence.test.tsx`, `app/e2e/quadrants/TechnicianProfile.spec.ts`.
 
 ### API-002
 

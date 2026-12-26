@@ -54,7 +54,7 @@ export function registerTechnicianProfileRoutes(app: FastifyInstance, deps: Rout
           name: technician.name,
           specialty: technician.specialty ?? null,
           rating: technician.rating == null ? null : Number(technician.rating),
-          activeJobs: Number(technician.activeJobs ?? 0),
+          activeJobs: await technicianProfile.ownOpenJobs(tx, technician.id),
         },
         profile: presentProfile(await technicianProfile.ownProfile(tx, technician.id)),
       }

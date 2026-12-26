@@ -45,6 +45,10 @@ vi.mock('@/data/useCollection', async (importOriginal) => {
       const o = overrides.get(key)
       return o ? fake(o, false) : (actual.useCollection as (...a: unknown[]) => unknown)(key, query, opts)
     },
+    useWholeCollection: (key: string, query?: unknown, opts?: unknown) => {
+      const o = overrides.get(key)
+      return o ? fake(o, false) : (actual.useWholeCollection as (...a: unknown[]) => unknown)(key, query, opts)
+    },
     usePagedCollection: (key: string, query?: unknown, opts?: unknown) => {
       const o = overrides.get(key)
       return o ? fake(o, true) : (actual.usePagedCollection as (...a: unknown[]) => unknown)(key, query, opts)

@@ -93,10 +93,10 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/invoice-lines/:id` | invoices:? | generated | — | 2 |
 | GET | `/api/v1/invoice-lines/:id/history` | invoices:v | explicit | — | 1 |
 | GET | `/api/v1/invoice-lines/export` | invoices:? | generated | — | 2 |
-| GET | `/api/v1/invoices` | invoices:? | generated | — | 26 |
-| POST | `/api/v1/invoices` | invoices:c | explicit | yes | 80 |
-| GET | `/api/v1/invoices/:id` | invoices:? | generated | — | 33 |
-| PATCH | `/api/v1/invoices/:id` | invoices:e | explicit | — | 15 |
+| GET | `/api/v1/invoices` | invoices:? | generated | — | 27 |
+| POST | `/api/v1/invoices` | invoices:c | explicit | yes | 81 |
+| GET | `/api/v1/invoices/:id` | invoices:? | generated | — | 34 |
+| PATCH | `/api/v1/invoices/:id` | invoices:e | explicit | — | 16 |
 | DELETE | `/api/v1/invoices/:id/apply-discount-code` | invoices:c | explicit | — | 2 |
 | POST | `/api/v1/invoices/:id/apply-discount-code` | invoices:c | explicit | — | 2 |
 | POST | `/api/v1/invoices/:id/checkout` | payments:c | explicit | yes | 7 |
@@ -110,9 +110,9 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/invoices/:id/lines` | invoices:v | explicit | — | 8 |
 | GET | `/api/v1/invoices/:id/payments` | payments:v | explicit | — | 6 |
 | POST | `/api/v1/invoices/:id/payments` | payments:c | explicit | yes | 39 |
-| GET | `/api/v1/invoices/default-due-date` | invoices:c | explicit | — | 26 |
-| GET | `/api/v1/invoices/export` | invoices:? | generated | — | 22 |
-| GET | `/api/v1/invoices/summary` | invoices:v | explicit | — | 28 |
+| GET | `/api/v1/invoices/default-due-date` | invoices:c | explicit | — | 27 |
+| GET | `/api/v1/invoices/export` | invoices:? | generated | — | 23 |
+| GET | `/api/v1/invoices/summary` | invoices:v | explicit | — | 29 |
 | GET | `/api/v1/payments` | payments:? | generated | — | 8 |
 | GET | `/api/v1/payments/:id` | payments:? | generated | — | 5 |
 | GET | `/api/v1/payments/:id/history` | payments:v | explicit | — | 1 |

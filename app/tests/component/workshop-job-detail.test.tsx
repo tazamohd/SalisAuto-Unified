@@ -3,6 +3,7 @@ import { cleanup, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { JobDetail } from '@/screens/workshop/JobDetail'
 import { JOBS } from '@/data/generated/tables'
+import { arrange } from '../helpers/fixture-arrange'
 import { renderWithProviders } from '../helpers/render'
 
 const FIRST = JOBS[0]
@@ -13,6 +14,7 @@ const FIRST = JOBS[0]
  *  something. */
 describe('JobDetail', () => {
   it('never invents a technician, a part or a total the record does not have', async () => {
+    arrange('jobs', [{ ...FIRST, assignedTechName: null }])
     renderWithProviders(<JobDetail />, { route: '/job-detail' })
     await screen.findByRole('heading', { level: 1, name: FIRST.id })
 
@@ -20,6 +22,13 @@ describe('JobDetail', () => {
     expect(screen.getByText('Not invoiced yet')).toBeInTheDocument()
     expect(screen.queryByText('Yousef Al-Otaibi')).toBeNull()
     expect(screen.queryByText(/840/)).toBeNull()
+  })
+
+  it('names the technician the card is assigned to', async () => {
+    renderWithProviders(<JobDetail />, { route: '/job-detail' })
+    await screen.findByRole('heading', { level: 1, name: FIRST.id })
+    expect(screen.getAllByText('Saeed Al-Zahrani').length).toBeGreaterThan(0)
+    expect(screen.queryByText('No technician assigned yet')).toBeNull()
   })
 
   it('draws the timeline from the record’s stage rather than fixed timestamps', async () => {

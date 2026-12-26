@@ -201,6 +201,7 @@ import { timeClockPolicies } from '../db/schema'
 /* ── end pack T ── */
 /* ── BLK-013 pack U: staff scheduling & reviews ── */
 import { STAFF_WRITERS } from './staff-writers'
+import { TECHNICIAN_WRITERS } from './technician-writers'
 /* ── end pack U ── */
 /* ── finance F1-01: chart of accounts and account groups ── */
 import { COA_WRITERS } from './coa-writers'
@@ -2095,6 +2096,7 @@ const RAW_WRITERS: Record<string, Writer> = {
    * `staff-writers.ts`. Spread here so the lifecycle guard below wraps them
    * like every other writer. */
   ...STAFF_WRITERS,
+  ...TECHNICIAN_WRITERS,
   /* ── end pack U ── */
   /* ── finance F1-01: chartOfAccounts, accountGroups — see `coa-writers.ts`. ── */
   ...COA_WRITERS,
