@@ -13,7 +13,8 @@ import { Button } from '@/components/ui/Button'
 import { Select } from '@/components/ui/Select'
 import { isLive, type CollectionKey } from '@/data/repository'
 import { DateRangeFilter, ExportPrintActions, ServerScopeNote } from '../ReportControls'
-import { inDateRange, rowDateIso } from '../reporting'
+import { useWorkshopTimeZone } from '@/lib/workshopTimeZone'
+import { inDateRange, issuedInRange, rowDateIso } from '../reporting'
 import { downloadCsv, toCsv } from '@/lib/csv'
 import { moneyText } from '@/components/ui/Money'
 
@@ -161,14 +162,19 @@ export function CustomReports() {
     setTo(def.to ?? '')
   }
 
+  const timeZone = useWorkshopTimeZone()
   const filtered = useMemo(() => {
     const needle = query.trim().toLowerCase()
     return (rows as unknown as Record<string, unknown>[])
       .filter((row) =>
         needle ? source.fields.some((f) => String(row[f.key] ?? '').toLowerCase().includes(needle)) : true,
       )
-      .filter((row) => inDateRange(rowDateIso(row, source.dateKey), from, to))
-  }, [rows, query, from, to, source])
+      .filter((row) =>
+        source.key === 'invoices'
+          ? issuedInRange(row, from, to, timeZone)
+          : inDateRange(rowDateIso(row, source.dateKey), from, to),
+      )
+  }, [rows, query, from, to, source, timeZone])
 
   const exportRows = () => {
     const csv = toCsv(

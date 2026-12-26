@@ -1,4 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react'
+import { useNavigate } from 'react-router'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 import { Icon } from '@/components/ui/Icon'
@@ -227,10 +228,11 @@ export function AttendanceStrip({
   )
 }
 
-/** Certifications and performance history have no source anywhere in the
- *  schema. Said plainly rather than invented. */
+/** Certificates are kept on My training, where HR's record of them is read.
+ *  This card points there rather than restating them. */
 export function CertificationsNote({ title }: { title: string }) {
   const { t } = usePreferences()
+  const navigate = useNavigate()
   return (
     <Card className="rounded-2xl p-6 shadow-sm">
       <div className="mb-4 flex items-center gap-2">
@@ -241,8 +243,9 @@ export function CertificationsNote({ title }: { title: string }) {
       </div>
       <EmptyState
         icon="Award"
-        title="Certifications are not recorded"
-        description="Employee ID, department, branch, hire date and certifications are not recorded by any system this API exposes."
+        title="My certificates and training"
+        description="Certificates and training recorded for you by HR are on their own page."
+        primaryAction={{ label: 'Open my certificates', onClick: () => navigate('/my-training') }}
       />
     </Card>
   )

@@ -218,7 +218,7 @@ export function Customers() {
       onChange={setQuery}
       label="Search"
       placeholder={t('Name, mobile or email')}
-      className="h-12 min-w-0 flex-[1_1_320px] bg-card"
+      className={cn('h-12 min-w-0 bg-card', isMobile ? 'w-full' : 'flex-[1_1_320px]')}
     />
   )
 

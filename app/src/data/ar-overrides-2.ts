@@ -3596,4 +3596,18 @@ export const AR_OVERRIDES_2: Record<string, string> = {
   "The time log and comebacks are not shown on this profile yet.": "لا يعرض هذا الملف سجل الوقت وحالات العودة حتى الآن.",
   "Your hours need a live server.": "تتطلب ساعاتك خادماً مباشراً.",
   "Week from": "الأسبوع بدءاً من",
+
+  // Period figures: notes by issue date, cash by payment date.
+  "Credit notes": "الإشعارات الدائنة",
+  "Net of credit notes": "بعد خصم الإشعارات الدائنة",
+  "Debit notes": "الإشعارات المدينة",
+  "Collected in the period": "المُحصَّل خلال الفترة",
+  "Invoiced less paid and credited": "المفوتر ناقص المدفوع والمُقيَّد دائناً",
+  "Invoices and debit notes, less credit notes": "الفواتير والإشعارات المدينة ناقص الإشعارات الدائنة",
+  "Issued in the period": "الصادر خلال الفترة",
+  "Month to date, net of credit notes, incl. VAT": "منذ بداية الشهر، بعد خصم الإشعارات الدائنة، شامل ضريبة القيمة المضافة",
+  "Net invoiced": "صافي المفوتر",
+  "Paid in the period, less refunds": "المدفوع خلال الفترة ناقص المبالغ المستردة",
+  "Paid on these invoices": "المدفوع على هذه الفواتير",
+  "The server did not send the notes and payments of this period.": "لم يرسل الخادم إشعارات هذه الفترة ومدفوعاتها.",
 }

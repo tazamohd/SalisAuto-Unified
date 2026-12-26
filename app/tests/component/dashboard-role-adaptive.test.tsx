@@ -17,6 +17,7 @@ describe('Dashboard — role-adaptive', () => {
     expect(screen.getByText('Awaiting customer approval')).toBeInTheDocument()
     expect(screen.getByText('Ready for delivery')).toBeInTheDocument()
     expect(screen.getByText('Today’s revenue (incl. VAT)')).toBeInTheDocument()
+    expect(screen.getByText('Net of credit notes')).toBeInTheDocument()
     expect(screen.getByText('Workshop pipeline')).toBeInTheDocument()
     // No API in this build: the counts are server aggregates, so the board
     // says so once instead of counting the fixture page.

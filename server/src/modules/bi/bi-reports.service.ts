@@ -8,15 +8,15 @@
  *     `finance-statements.ts`, the same derivation the finance statements and
  *     `net-income-by-year` use, so a revenue figure here equals the Loss
  *     Account's for the same period.
- *   - **Invoiced value** is `invoices`, excluding `draft` and `cancelled` (the
- *     rule the tax return and the technician leaderboard use), dated by
- *     `created_at` — the date the invoice was raised, which `/invoices/summary`
- *     filters on too.
+ *   - **Invoiced value** is `invoices`, excluding the statuses that are not a
+ *     sale (`INVOICE_NON_SALE_STATUSES`), dated by `issued_at` as a day in the
+ *     organization's own time zone: the rule `/invoices/summary` and the tax
+ *     return use. An invoice with no issue date is in no dated period.
  *   - **Workshop activity** is `job_cards` by `created_at` (opened). Nothing
  *     records when a job was *completed* — only its current status — so no
  *     "completed in period" figure is produced.
  *
- *  Dates: a timestamp is read as a calendar date in UTC for period filters.
+ *  Dates: any other timestamp is read as a calendar date in UTC for period filters.
  *  The weekday × hour heatmap reads it in the organization's reporting time
  *  zone (D-016) when set, and in UTC — said so in the response — when not.
  *
@@ -32,6 +32,8 @@
  *  into figures, rates and targets.
  */
 import type { Principal, Tx } from '../../db/tenant'
+import { INVOICE_NON_SALE_STATUSES } from '@salis/contract'
+import { orgTimeZone } from '../../db/org-timezone'
 import { badRequest } from '../../http/errors'
 import { readOrgDecision } from '../../services/org-decisions'
 import {
@@ -42,6 +44,7 @@ import {
   resolvePeriod,
   type Period,
 } from '../finance/finance-statements.service'
+import { periodActivity } from '../finance/finance-reports.service'
 import * as repo from './bi-reports.repository'
 
 /** Revenue and expense per month and per branch from posted journal lines,
@@ -90,8 +93,9 @@ export async function biOverview(tx: Tx, principal: Principal, query: unknown) {
   const classes = classTotals(await accountLedger(tx, period, includesCarried(principal)))
   const splits = await ledgerSplits(tx, period)
 
-  const inv = await repo.invoiceTotals(tx, period)
-  const invByMonth = await repo.invoicesByMonth(tx, period)
+  const timeZone = await orgTimeZone(tx, principal.orgId)
+  const inv = await repo.invoiceTotals(tx, period, timeZone)
+  const invByMonth = await repo.invoicesByMonth(tx, period, timeZone)
   const jobsByStatus = await repo.jobsByStatus(tx, period)
   const jobsByMonth = await repo.jobsByMonth(tx, period)
   const cust = await repo.customerCounts(tx, period)
@@ -125,6 +129,7 @@ export async function biOverview(tx: Tx, principal: Principal, query: unknown) {
 
   const invoiced = num(inv?.invoiced)
   const paid = num(inv?.paid)
+  const activity = await periodActivity(tx, principal, period, invoiced, timeZone)
   const revenue = classes.Revenue.movementHalalas
   const expense = classes.Expense.movementHalalas
 
@@ -135,7 +140,10 @@ export async function biOverview(tx: Tx, principal: Principal, query: unknown) {
       count: num(inv?.count),
       invoicedHalalas: invoiced,
       paidHalalas: paid,
-      outstandingHalalas: invoiced - paid,
+      outstandingHalalas: num(inv?.outstanding),
+      /* The period's notes and cash, each by its own date: the same figures
+       * `/invoices/summary` returns as `period`. */
+      ...activity,
     },
     jobs: {
       opened: jobsByStatus.reduce((s, r) => s + num(r.count), 0),
@@ -184,14 +192,19 @@ export async function profitAnalysis(tx: Tx, principal: Principal, query: unknow
   }
 }
 
-/** Where activity concentrates: job cards opened and invoices raised by
+/** Where activity concentrates: job cards opened and invoices issued by
  *  weekday × hour (in the reporting time zone, D-016, or UTC when unset), and
  *  by branch × month. Counts and invoiced value only — never a rate. */
 export async function activityHeatmap(tx: Tx, principal: Principal, query: unknown) {
   const period = await resolvePeriod(tx, principal, query)
   const zone = await readOrgDecision(tx, principal.orgId, 'bi.reportingTimeZone')
   const tz = zone ?? 'UTC'
-  const { jobsGrid, invoiceGrid, jobsBranch, invoiceBranch } = await repo.heatmapRows(tx, period, tz)
+  const { jobsGrid, invoiceGrid, jobsBranch, invoiceBranch } = await repo.heatmapRows(
+    tx,
+    period,
+    tz,
+    await orgTimeZone(tx, principal.orgId),
+  )
 
   return {
     period,
@@ -240,7 +253,7 @@ export async function monthlyKpis(
   const revenue = classes.Revenue.movementHalalas
   const expense = classes.Expense.movementHalalas
 
-  const inv = await repo.invoiceTotals(tx, period)
+  const inv = await repo.invoiceTotals(tx, period, await orgTimeZone(tx, principal.orgId))
   const jobs = await repo.jobsOpened(tx, period)
   const fb = await repo.feedbackTotals(tx, period)
 
@@ -295,7 +308,7 @@ export async function customerValue(tx: Tx, principal: Principal, query: unknown
   const period = await resolvePeriod(tx, principal, query)
   const lapseDays = await readOrgDecision(tx, principal.orgId, 'crm.lapsedCustomerDays')
 
-  const perCustomer = await repo.customerValueRows(tx, period)
+  const perCustomer = await repo.customerValueRows(tx, period, await orgTimeZone(tx, principal.orgId))
 
   const today = new Date().toISOString().slice(0, 10)
   const cutoff =
@@ -313,7 +326,8 @@ export async function customerValue(tx: Tx, principal: Principal, query: unknown
     firstInvoiceOn: r.first_date,
     lastInvoiceOn: r.last_date,
     lastInvoiceEverOn: r.last_ever,
-    lapsing: cutoff === null ? null : r.last_ever < cutoff,
+    /* No issue date on any of their invoices: when they last came is unknown. */
+    lapsing: cutoff === null || r.last_ever === null ? null : r.last_ever < cutoff,
   }))
 
   const n = all.length
@@ -344,7 +358,11 @@ export async function customerValue(tx: Tx, principal: Principal, query: unknown
 export async function revenueByService(tx: Tx, principal: Principal, query: unknown) {
   const period = await resolvePeriod(tx, principal, query)
 
-  const { byCategory, totals: t } = await repo.revenueByServiceRows(tx, period)
+  const { byCategory, totals: t } = await repo.revenueByServiceRows(
+    tx,
+    period,
+    await orgTimeZone(tx, principal.orgId),
+  )
 
   const lineNet = num(t?.net)
   const invoiceSubtotal = num(t?.subtotal)
@@ -366,8 +384,8 @@ export async function revenueByService(tx: Tx, principal: Principal, query: unkn
     period,
     basis: {
       invoices: 'paid',
-      datedBy: 'invoices.created_at',
-      excludedStatuses: ['draft', 'cancelled'],
+      datedBy: 'invoices.issued_at',
+      excludedStatuses: [...INVOICE_NON_SALE_STATUSES],
       categorySource: 'canned_jobs.category',
       attribution:
         'A line is counted in a category when its description matches a canned-job bundle line belonging to exactly one category in this organization. Every other line is Uncategorised.',

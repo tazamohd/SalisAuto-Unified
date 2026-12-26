@@ -5,12 +5,13 @@ import { Icon } from '@/components/ui/Icon'
 import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { MAX_PAGE_SIZE, useCollection } from '@/data/useCollection'
 import { usePreferences } from '@/providers/PreferencesProvider'
+import { useSession } from '@/providers/SessionProvider'
 import type { JobRow } from './stages'
 
 /** P1-4 (H9): the check-in job card picker.
  *
  *  Two faces of one list. With no card on file the page IS the picker — the
- *  cards waiting at check-in, and the way to raise a new one — instead of the
+ *  cards waiting at check-in, and the way to raise a new one for a role that may — instead of the
  *  bare «بطاقة العمل غير موجودة» over a dead form the sidebar's «رحلة العمل»
  *  used to land on. With a card loaded from the design's first-card fallback
  *  (no `?id` in the URL), the same list is the strip above the form: every
@@ -19,6 +20,8 @@ import type { JobRow } from './stages'
 export function CheckInPicker({ current }: { current?: string }) {
   const { t, rtl } = usePreferences()
   const navigate = useNavigate()
+  const { can } = useSession()
+  const mayRaise = can('jobcards', 'c')
   /* Asked of the server by stage. The list used to read the first page of
    * every card, oldest first, and keep the waiting ones, so a workshop past its
    * hundredth job card was told that nobody was waiting. */
@@ -39,7 +42,7 @@ export function CheckInPicker({ current }: { current?: string }) {
         </p>
         {/* The way to raise a card: the Job Cards screen's own modal owns the
          * form, so the button goes there rather than restating it. */}
-        {nobodyWaiting ? null : (
+        {nobodyWaiting || !mayRaise ? null : (
           <Button variant="outline" size="sm" onClick={() => navigate('/job-cards')}>
             <Icon name="Plus" size={14} />
             {t('New job card')}
@@ -54,8 +57,10 @@ export function CheckInPicker({ current }: { current?: string }) {
         <EmptyState
           icon="ClipboardList"
           title={t('No vehicles waiting')}
-          description={t('No job cards are waiting at check-in. Raise one to begin.')}
-          primaryAction={{ label: 'New job card', onClick: () => navigate('/job-cards') }}
+          description={t(
+            mayRaise ? 'No job cards are waiting at check-in. Raise one to begin.' : 'No job cards are waiting at check-in.',
+          )}
+          primaryAction={mayRaise ? { label: 'New job card', onClick: () => navigate('/job-cards') } : undefined}
         />
       ) : waiting.length === 0 ? (
         <p className="m-0 text-[13px] text-muted">{t('No other job cards are waiting at check-in.')}</p>

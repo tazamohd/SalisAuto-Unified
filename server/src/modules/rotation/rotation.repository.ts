@@ -377,7 +377,7 @@ export function lockEmployees(tx: Tx, orgId: string, ids: string[]) {
  *  the leave of someone who has since moved from their new branch manager, and
  *  they would be rostered while away. This one read runs at organisation scope
  *  (`all`, which `p_tenant` still confines to `app.org_id`), as
- *  `orgDayForCaller` does, and puts the caller's scope back before returning.
+ *  `orgTimeZoneForCaller` does, and puts the caller's scope back before returning.
  *  Await it on its own, never beside another query on the same transaction. */
 export async function approvedLeave(
   tx: Tx,
