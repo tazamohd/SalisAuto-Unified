@@ -18,6 +18,7 @@ import { writeAudit } from '../../audit/audit'
 import type { Principal, Tx } from '../../db/tenant'
 import { ensureExpirySettings, type ExpiryTenantSettings } from '../../expiry/engine'
 import type { RequestMeta } from '../../http/context'
+import { hasPermission } from '../../security/permissions'
 import { notFound } from '../../http/errors'
 import * as repo from './document-expiry.repository'
 import type { AlertListRow, VehicleDocumentDbRow, VehicleDocumentListRow } from './document-expiry.repository'
@@ -141,7 +142,7 @@ export async function openAlerts(tx: Tx, principal: Principal, limit: number): P
 
   /* One more than asked for, so the list can say it was cut short rather
    * than quietly truncating. */
-  const rows = await repo.listOpenAlerts(tx, limit + 1)
+  const rows = await repo.listOpenAlerts(tx, limit + 1, hasPermission(principal, 'hr', 'v'))
 
   const truncated = rows.length > limit
   const visible = truncated ? rows.slice(0, limit) : rows
@@ -182,7 +183,7 @@ export async function acknowledgeAlert(
   id: string,
   meta: AuditMeta = {},
 ): Promise<{ id: string }> {
-  const updated = await repo.acknowledgeAlert(tx, id)
+  const updated = await repo.acknowledgeAlert(tx, id, hasPermission(principal, 'hr', 'v'))
   if (!updated) throw notFound('That alert does not exist.')
   await writeAudit(tx, {
     actor: principal,

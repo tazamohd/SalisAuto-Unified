@@ -78,6 +78,7 @@ queries, file paths, external calls or money:
 | No redaction gate | Adding a sensitive field without adding it to `REDACT_PATHS` is caught by review or not at all |
 | No alerting | Nothing pages on an authentication-failure spike or a readiness failure — [Observability](OBSERVABILITY.md) |
 | No dependency or secret scanning documented | Neither is wired into the gate run |
+| A moved employee's own HR view | The `employees` policy shows a branch-held login no record from another branch, so moving `employees.branch_id` without `users.branch_id` leaves `/certifications/mine` answering `linked: false` until both agree. The certificate scan, training enrolment and any raised expiry alert also keep the old branch. No app path changes `employees.branch_id` today; a transfer feature must move both and re-file those three (`drizzle/0208`) |
 | Erasure conflicts with immutability | Soft deletes plus an append-only audit log leave no application path to erase personal data — [ADR-0020](ADR/0020-soft-deletes.md) |
 
 ## 5. If a security issue is found

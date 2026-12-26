@@ -217,6 +217,10 @@ import {
   requireCatalogEditor,
 } from '../modules/service-catalog/service-catalog.service'
 import { TAX_WRITERS } from './tax-writers'
+import {
+  assertCompletionRemovable,
+  issueFromCompletion,
+} from '../modules/certifications/certifications.service'
 import { PAYMENT_WRITERS } from './payment-writers'
 
 export interface WriteContext {
@@ -1109,7 +1113,7 @@ const RAW_WRITERS: Record<string, Writer> = {
     lifecycle: 'trainingCourse',
     async toColumns(input, ctx, existing) {
       const value = { ...input } as Record<string, unknown>
-      if (!existing && !value.code) value.code = await nextCourseCode(ctx.tx)
+      if (!existing && !value.code) value.code = await nextCourseCode(ctx.tx, ctx.principal.orgId)
       if ('status' in value) {
         const status = value.status
         /* `publishedAt` is when the course first went into the catalogue, so a
@@ -1174,7 +1178,10 @@ const RAW_WRITERS: Record<string, Writer> = {
         }
 
         const employeeId = String(value.employeeId)
-        value.employeeName = (await loadEmployee(ctx.tx, employeeId)).name
+        const employee = await loadEmployee(ctx.tx, employeeId)
+        value.employeeName = employee.name
+        /* The employee's branch, not the caller's, as for a payroll line. */
+        value.branchId = employee.branchId
 
         const [duplicate] = await ctx.tx
           .select({ id: trainingEnrolments.id })
@@ -1193,9 +1200,28 @@ const RAW_WRITERS: Record<string, Writer> = {
       }
 
       if ('status' in value) {
+        if (existing?.status === 'completed' && value.status !== 'completed') {
+          await assertCompletionRemovable(ctx.tx, ctx.principal, String(existing.id))
+        }
         value.completedAt = value.status === 'completed' ? new Date() : null
       }
       return value
+    },
+    /* Deleting a completion takes it back as surely as editing it does. */
+    async beforeDelete(ctx, existing) {
+      await assertCompletionRemovable(ctx.tx, ctx.principal, String(existing.id))
+    },
+    /* The certificate a completion earns, issued once (0208). After the write,
+     * because its foreign key names the enrolment. */
+    async afterWrite(ctx, row, _input, existing) {
+      if (row.status !== 'completed' || existing?.status === 'completed') return
+      await issueFromCompletion(ctx.tx, ctx.principal, {
+        id: String(row.id),
+        courseCode: String(row.courseCode),
+        employeeId: String(row.employeeId),
+        employeeName: String(row.employeeName),
+        completedAt: row.completedAt as Date,
+      })
     },
   },
 
@@ -2307,7 +2333,10 @@ async function nextZoneCode(tx: Tx): Promise<string> {
  *  catalogue code of its own (BLK-004). Counted rather than guessed, so two
  *  courses never collide on the unique `(org_id, code)` constraint that every
  *  `training_enrolments.course_code` references. */
-async function nextCourseCode(tx: Tx): Promise<string> {
+async function nextCourseCode(tx: Tx, orgId: string): Promise<string> {
+  /* Held to the end of the transaction, so two courses saved at once do not
+   * count the same rows. */
+  await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${'training-courses:' + orgId}))`)
   const [row] = await tx.select({ value: sql<number>`count(*)::int` }).from(trainingCourses)
   return `TRN-${String((row?.value ?? 0) + 1).padStart(4, '0')}`
 }

@@ -174,6 +174,8 @@ import type { Principal } from './db/tenant'
 /* ── BLK-013 pack U: staff scheduling & reviews ── */
 import { registerRotationRoutes } from './routes/rotation'
 import { registerPerformanceReviewRoutes } from './routes/performance-reviews'
+import { registerCertificationRoutes } from './routes/certifications'
+import { registerTrainingSessionRoutes } from './routes/training-sessions'
 /* ── end pack U ── */
 /* ── a6-defects/DEF-010 ── */
 import { registerPlatformReadAudit } from './audit/platform-reads'
@@ -1263,6 +1265,11 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       /* ── BLK-013 pack U: staff scheduling & reviews ── */
       registerPerformanceReviewRoutes(api, { db: deps.db })
       registerRotationRoutes(api, { db: deps.db })
+      registerCertificationRoutes(api, {
+        db: deps.db,
+        documentStore: createLocalDocumentStore(deps.env.DOCUMENT_STORAGE_DIR),
+      })
+      registerTrainingSessionRoutes(api, { db: deps.db })
       /* ── end pack U ── */
       /* ── RBAC matrix (admin) ── */
       registerRbacMatrixRoutes(api, { db: deps.db })

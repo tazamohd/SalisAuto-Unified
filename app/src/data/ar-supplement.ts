@@ -4926,7 +4926,6 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "Time on job": "الوقت على المهمة",
   "On shift, utilisation and billing efficiency": "على رأس العمل والإشغال وكفاءة الفوترة",
   "Nothing records who is on shift today or the hours clocked and billed per day, so these figures are not shown.": "لا شيء يسجّل من هو على رأس العمل اليوم ولا الساعات المسجّلة والمفوترة يومياً، لذا لا تُعرض هذه الأرقام.",
-  "Certificates and their expiry dates are not recorded yet.": "الشهادات وتواريخ انتهائها غير مسجّلة بعد.",
   "Every job has a technician": "لكل مهمة فني",
   "Jobs waiting for a technician appear here.": "تظهر هنا المهام التي تنتظر فنياً.",
   "Has jobs": "لديه مهام",

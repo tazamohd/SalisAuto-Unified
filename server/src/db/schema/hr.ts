@@ -278,9 +278,16 @@ export const trainingEnrolments = pgTable(
     /** `enrolled` · `in_progress` · `completed` · `withdrawn`. */
     status: varchar('status', { length: 16 }).notNull().default('enrolled'),
     completedAt: timestamp('completed_at', { withTimezone: true }),
+    /** The training session this enrolment is booked on (0209). */
+    sessionId: varchar('session_id', { length: ULID_LENGTH }),
+    /** `pending` · `attended` · `absent` · `excused`, for that session. */
+    attendance: varchar('attendance', { length: 12 }).notNull().default('pending'),
     notes: text('notes'),
   },
   (t) => ({
+    bySession: index('training_enrolments_session_idx')
+      .on(t.orgId, t.sessionId)
+      .where(sql`${t.sessionId} is not null and ${t.deletedAt} is null`),
     /* One live enrolment per employee per course: a head count derived from the
      * roster is only trustworthy if the roster cannot hold the same person
      * twice. Partial, so a soft-deleted enrolment does not block a new one. */

@@ -19,6 +19,7 @@ import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { MAX_PAGE_SIZE, useCollection, useRecord, type RowOf } from '@/data/useCollection'
 import { jobStatusFor, railLabelFor, type JobRow } from '@/screens/workshop/stages'
+import { TechnicianCertificates } from './TechnicianCertificates'
 
 type Tech = RowOf<'technicians'> & { _id?: string }
 
@@ -33,10 +34,11 @@ const FINISHED = new Set(['completed', 'delivered'])
  *  reference (`useRecord`), never found in page 1 of the list (DEF-002).
  *
  *  Clocked, billed and scheduled hours and utilisation come from the KPI
- *  series, for roles with `hr:v` on a live server. The design also draws a
- *  time log, comebacks and certificates with expiry dates; none is served
- *  per technician here, so each is a `NotAvailable` region rather than drawn
- *  from constants, as is the board's suggestion card. The jobs are the job
+ *  series, for roles with `hr:v` on a live server. Certificates are HR's
+ *  records (`TechnicianCertificates`). The design also draws a time log and
+ *  comebacks; neither is served per technician here, so they are a
+ *  `NotAvailable` region rather than drawn from constants, as is the board's
+ *  suggestion card. The jobs are the job
  *  cards whose `assignedTechId` is this technician, read with a
  *  server-side filter. */
 export function TechnicianProfile({
@@ -248,10 +250,7 @@ export function TechnicianProfile({
             title="Today's time log and comebacks"
             reason="The time log and comebacks are not shown on this profile yet."
           />
-          <NotAvailable
-            title="Certificates"
-            reason="Certificates and their expiry dates are not recorded yet."
-          />
+          <TechnicianCertificates technicianId={techId ?? ''} />
           {/* The board's "Suggestion only" card: nothing produces suggestions. */}
           <NotAvailable title="Suggestions" reason="There is no source for suggestions yet." />
         </aside>
