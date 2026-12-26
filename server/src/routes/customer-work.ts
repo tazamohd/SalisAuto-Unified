@@ -2,7 +2,6 @@
  *
  *    GET  /customer-app/work                          the signed-in customer's open job cards
  *    POST /customer-app/work/:id/approval-link        open the approval page for their own estimate
- *    POST /customer-app/invoices/:id/pay-online       refused — no payment provider exists
  *
  *  **Who may call.** `portalcustomer:v` *and* the `self` scope, the same gate
  *  the rest of `/customer-app` uses: a member of staff is refused with 403
@@ -30,9 +29,7 @@
  *  `services/customer-gate-pass.ts`, shared with the portal's
  *  `GET /portal/customer/job-cards/:id/gate-pass`, so the two cannot disagree.
  *
- *  **Paying online** is not a capability. There is no provider, so the route
- *  answers through the `OnlinePaymentProvider` port with an explicit refusal
- *  (docs/gov-access/online-payment.md, register row G-16).
+ *  **Paying online** is `routes/customer-payments.ts`.
  *
  *  The rules live in `modules/customer-work/customer-work.service.ts` and the
  *  queries in `customer-work.repository.ts`; this file is the HTTP layer.
@@ -88,18 +85,5 @@ export function registerCustomerWorkRoutes(app: FastifyInstance, deps: CustomerW
       path: `${APPROVAL_PAGE_PATH}?token=${encodeURIComponent(issued.token)}`,
       expiresAt: issued.expiresAt.toISOString(),
     }
-  })
-
-  app.post('/customer-app/invoices/:id/pay-online', async (request) => {
-    const principal = principalOf(request)
-    const customerId = requireCustomer(principal)
-    const params = customerWorkParams.safeParse(request.params)
-    if (!params.success) throw badRequest('Invalid invoice id.', 'id')
-
-    /* Read in its own transaction; the provider is asked outside it. */
-    const invoice = await withTenant(deps.db, principal, (tx) =>
-      customerWork.payableInvoice(tx, customerId, params.data.id),
-    )
-    return customerWork.startOnlinePayment(invoice, customerId)
   })
 }
