@@ -1,6 +1,10 @@
 # DEC-MVP-PAYMENT — how the pilot takes money
 
-**Status: AWAITING_OWNER_SIGNATURE**
+**Status: DECIDED 2026-12-26 — the proposal below is not accepted.** The owner put card payment in the
+customer app in the MVP, ready at launch on 22 February 2027. That is option B or C, depending on the
+provider, **which is not chosen yet**; no new provider connection is built until it is. The owner opens the
+merchant account. Counter payments (cash, Mada at the counter, on account) work as described and stay.
+The rest of this record is kept as it was written, and the signature line is left for the owner.
 
 | | |
 |---|---|

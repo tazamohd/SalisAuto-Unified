@@ -101,7 +101,8 @@ export interface CommissionRule extends EntityMeta {
 export interface CommissionStatementRow {
   employeeId: string
   employeeName: string
-  amountHalalas: number
+  /** Null for a role the `Employee salary` rule hides pay from. */
+  amountHalalas: number | null
 }
 
 export interface CommissionStatement {

@@ -13,11 +13,10 @@
  *  on their jobs.
  *
  *  **Who approves is the organization's decision.** The approver must hold a
- *  role listed under `inventory.partRequestApproverRoles` (D-096). The catalog
- *  carries no default, so until the organization names one, no request can be
- *  decided and the refusal names the open decision — picking "the manager" on
- *  the organization's behalf would be the fabricated default the catalog
- *  exists to stop. Whoever raised a request never decides it, whatever role
+ *  role listed under `inventory.partRequestApproverRoles` (D-096). A new
+ *  organization is seeded with owner, manager and storekeeper (the owner's
+ *  decision); an older one that never set the list can decide nothing, and the
+ *  refusal names the open decision. Whoever raised a request never decides it, whatever role
  *  they hold; `job_part_requests_independent_chk` refuses it again at the row.
  *
  *  **Issuing goes through the inventory ledger.** `bookMovement` is the same

@@ -113,8 +113,8 @@ export interface DeclinedJobRow extends EntityMeta {
   reasonCategory: 'cost' | 'timing' | 'second_opinion' | 'not_urgent' | 'trust' | 'other'
   reasonNotes: string | null
   safetySeverity: 'monitor' | 'attention' | 'urgent' | 'unsafe'
-  value: string
-  valueHalalas: number
+  value: string | null // both null for a role `Estimate prices` hides
+  valueHalalas: number | null
   status:
     | 'declined'
     | 'follow_up_scheduled'

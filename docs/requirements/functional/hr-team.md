@@ -107,9 +107,9 @@ The `employees` table:
 
 The `salary_halalas` field is protected by the "Employee salary" field rule. It is hidden from:
 
-- Advisor, Technician, QC, Storekeeper, Receptionist, Call Center, Procurement, Supplier, Customer
+- Manager, Advisor, Technician, QC, Storekeeper, Receptionist, Call Center, Procurement, Supplier, Customer
 
-Only Owner, Manager, Accountant, HR Manager, and Super Admin can see salary data. The server-side `GLOBAL_REDACTIONS` ensure this field is nulled in API responses regardless of which collection emits it. The following related keys are also redacted: `salary`, `basicSalaryHalalas`, `grossPayHalalas`, `netPayHalalas`, `allowancesHalalas`, `deductionsHalalas`.
+Only Owner, Accountant, HR Manager, and Super Admin can see salary data. A manager keeps the staff directory without pay figures (owner decision D-1, 26 December 2026). The server-side `GLOBAL_REDACTIONS` ensure this field is nulled in API responses regardless of which collection emits it. The following related keys are also redacted: `salary`, `basicSalaryHalalas`, `grossPayHalalas`, `netPayHalalas`, `allowancesHalalas`, `deductionsHalalas`.
 
 ### 4.3 Segregation of Duties
 

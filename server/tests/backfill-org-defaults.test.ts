@@ -308,4 +308,22 @@ describe('an organization whose bays were all deleted', () => {
     expect(applied.baysCreated).toBe(plan.baysCreated)
     expect((await counts(org.orgId)).bayCodes).toEqual(['BAY-02', 'BAY-04', 'BAY-05', 'BAY-07', 'BAY-08'])
   })
+
+  it('gives an organization with no approver list the default one, only when applied', async () => {
+    const approvers = async () =>
+      (await admin.db.execute(sql`
+        select value from org_decisions
+         where org_id = ${fixtures.none!.orgId} and key = 'inventory.partRequestApproverRoles'
+      `)) as unknown as { value: unknown }[]
+    await admin.db.execute(sql`delete from org_decisions where org_id = ${fixtures.none!.orgId}`)
+
+    const dry = await backfillOrgDefaults(admin.db)
+    expect(lineFor(dry.lines, fixtures.none!.orgId)!.partApproversCreated).toBe(1)
+    expect(await approvers()).toEqual([])
+
+    await backfillOrgDefaults(admin.db, { apply: true })
+    expect((await approvers()).map((row) => row.value)).toEqual([['owner', 'manager', 'parts']])
+    const again = await backfillOrgDefaults(admin.db, { apply: true })
+    expect(lineFor(again.lines, fixtures.none!.orgId)!.partApproversCreated).toBe(0)
+  })
 })

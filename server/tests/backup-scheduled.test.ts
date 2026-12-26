@@ -251,7 +251,7 @@ describe('status and the alert surface', () => {
     expect(text).toContain('salis_backup_last_success_timestamp_seconds')
     expect(text).toContain('salis_backup_last_run_success 1')
     expect(text).toContain('salis_backup_rpo_seconds 86400')
-    expect(text).toContain('salis_backup_policy_info{dump_days="90",media_days="90"} 1')
+    expect(text).toContain('salis_backup_policy_info{dump_days="30",media_days="90"} 1')
 
     const file = join(root, 'salis-backup.prom')
     await writePrometheusFile(file, text)

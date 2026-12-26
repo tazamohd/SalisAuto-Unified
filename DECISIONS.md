@@ -13,9 +13,10 @@ was deliberately left alone and why.
 
 ### D-1 · Can the Manager role read every employee's salary?
 
-**Status: open. Nothing was changed.**
+**Status: decided by the owner on 26 December 2026 — option B.** Pay figures are hidden from managers, on staff
+and payroll screens. Managers keep the staff directory. The text below is the question as it was asked.
 
-The current state, read from `packages/contract/src/rbac.ts`:
+The state at the time, read from `packages/contract/src/rbac.ts`:
 
 - The `Employee salary` field rule (`rbac.ts:315`) hides `salaryHalalas` and every pay figure
   from nine roles — `advisor`, `technician`, `qc`, `parts`, `frontdesk`, `callcenter`,

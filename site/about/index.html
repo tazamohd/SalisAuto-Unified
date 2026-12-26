@@ -3,21 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <script>
-    // Arabic is the default experience; a visit with no explicit "en" choice
-    // is sent to the Arabic twin of this page before anything else loads.
-    // hreflang/canonical above are untouched, so this never affects how
-    // crawlers see the page — only real browsers redirect.
-    (function () {
-      try {
-        if (localStorage.getItem('salisco-lang') !== 'en') {
-          location.replace('/ar' + location.pathname + location.search + location.hash);
-        }
-      } catch (e) {}
-    })();
-  </script>
   <title>About Salisco · Riyadh, Saudi Arabia</title>
-  <meta name="description" content="Salisco is a Riyadh-based technology company building large-scale systems, mobile apps and applied AI, focused on Automotive (SalisAuto) and Manpower (QHR)." />
+  <meta name="description" content="Salisco is a Riyadh-based technology company building large-scale systems, mobile apps and applied AI, for the automotive sector." />
   <link rel="canonical" href="https://www.saleisco.com/about/" />
   <link rel="alternate" hreflang="en" href="https://www.saleisco.com/about/" />
   <link rel="alternate" hreflang="ar" href="https://www.saleisco.com/ar/about/" />
@@ -29,9 +16,7 @@
   <meta property="og:url" content="https://www.saleisco.com/about/" />
   <meta property="og:image" content="https://www.saleisco.com/assets/logo.png" />
   <meta name="theme-color" content="#0b1220" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/assets/fonts.css" />
   <link rel="icon" type="image/png" href="/assets/logo.png" />
   <link rel="manifest" href="/site.webmanifest" />
   <link rel="stylesheet" href="/assets/styles.css" />
@@ -42,6 +27,7 @@
     { "@type": "ListItem", "position": 2, "name": "About", "item": "https://www.saleisco.com/about/" }
   ]}
   </script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Organization", "name": "Salisco", "legalName": "Salisco Company", "alternateName": "شركة ساليسكو", "url": "https://www.saleisco.com/", "logo": "https://www.saleisco.com/assets/logo.png", "email": "info@saleisco.com", "telephone": "+966532001855", "identifier": {"@type": "PropertyValue", "name": "Commercial registration (Saudi Arabia)", "value": "7053080961"}, "address": {"@type": "PostalAddress", "addressLocality": "Riyadh", "addressCountry": "SA"}, "brand": {"@type": "Brand", "name": "SALIS AUTO"}}</script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -71,22 +57,22 @@
   <main id="main">
     <section class="page-hero">
       <h1>A technology company, engineering the Kingdom's next systems</h1>
-      <p class="lede">Salisco is a Riyadh-based technology company building large-scale systems, mobile apps and applied AI, focused on two sectors: Automotive and Manpower (QHR). SalisAuto, our automotive product, is the first to ship.</p>
+      <p class="lede">Salisco Company is a technology company based in Riyadh. We build software, mobile apps and applied AI for the automotive sector: workshops, parts suppliers, fleets and vehicle owners. SALIS AUTO, our workshop management platform, is our first product.</p>
     </section>
 
     <section class="section" style="padding-top:0;">
       <div class="card-grid">
-        <div class="info-card"><h3>Vision</h3><p>To be Saudi Arabia's technology engine — building systems and AI that power entire industries, from the road to the workforce.</p></div>
-        <div class="info-card"><h3>Mission</h3><p>To design and ship dependable software, mobile apps and AI products that make our two sectors — Automotive and Manpower/QHR — faster, smarter and more reliable.</p></div>
-        <div class="info-card"><h3>Structure</h3><p>Three divisions: Technology (the software backbone), Manpower (talent and workforce solutions), and Automotive (SalisAuto, live today).</p></div>
+        <div class="info-card"><h3>Vision</h3><p>To be Saudi Arabia's technology engine: building the systems and AI that power entire industries.</p></div>
+        <div class="info-card"><h3>Mission</h3><p>To design and ship dependable software, mobile apps and AI products that make the automotive sector faster, smarter and more reliable.</p></div>
+        <div class="info-card"><h3>Legal details</h3><p>Salisco Company (شركة ساليسكو), a single-owner limited liability company registered in Saudi Arabia. Commercial registration 7053080961.</p></div>
       </div>
     </section>
 
     <section class="section">
-      <div class="section-head"><p class="kicker">Where we are today</p><h2>Told straight, not smoothed over</h2></div>
+      <div class="section-head"><p class="kicker">Our first product</p><h2>SALIS AUTO, launching soon</h2></div>
       <div class="prose" style="max-width:none;">
-        <p>SalisAuto's core workshop workflow — booking, diagnosis, job cards, quality control, parts, ZATCA-aligned invoicing — is the most mature and tested part of the product. The customer, supplier and enterprise portals described throughout this site are built and their screens are complete; connecting all of them to live production traffic, at scale, in a real customer's environment is ongoing engineering work rather than finished polish.</p>
-        <p>We'd rather tell you that plainly during a demo than let a slide deck imply otherwise. See <a href="/platform/security/">Security &amp; Data</a> for the specific parts of the architecture we're most confident about, and where we know there's more to do.</p>
+        <p>SALIS AUTO takes a vehicle through one connected job: check-in, inspection, estimate, repair, quality check and delivery. The workshop, its customers and its parts suppliers all work from the same record, in Arabic and English.</p>
+        <p>See <a href="/solutions/">who it is for</a>, or read how it <a href="/platform/security/">protects data and money</a>.</p>
       </div>
     </section>
 
@@ -106,7 +92,7 @@
       <div><h4>Company</h4><ul><li><a href="/about/">About</a></li><li><a href="/pricing/">Pricing</a></li><li><a href="/contact/">Contact</a></li><li><a href="/ar/about/">العربية</a></li></ul></div>
       <div><h4>Resources &amp; legal</h4><ul><li><a href="/resources/faq/">FAQ</a></li><li><a href="/legal/privacy/">Privacy policy</a></li><li><a href="/legal/terms/">Terms of use</a></li><li><a href="/legal/cookies/">Cookie policy</a></li></ul></div>
     </nav>
-    <div class="footer-meta"><p class="footer-loc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg><span>Riyadh, Kingdom of Saudi Arabia</span></p><p class="footer-copy">© 2026 Salisco LTD · Riyadh, KSA</p></div>
+    <div class="footer-meta"><div class="footer-reach"><p class="footer-loc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg><span>Riyadh, Kingdom of Saudi Arabia</span></p><a href="mailto:info@saleisco.com">info@saleisco.com</a><a href="tel:+966532001855"><bdi dir="ltr">+966 53 200 1855</bdi></a></div><p class="footer-copy">© 2026 Salisco Company (شركة ساليسكو) · CR 7053080961</p></div>
   </footer>
   <script src="/assets/app.js"></script>
 </body>
