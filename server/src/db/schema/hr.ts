@@ -17,6 +17,7 @@ import {
   uniqueIndex,
   varchar,
 } from 'drizzle-orm/pg-core'
+import type { TechnicianSkill } from '@salis/contract'
 import { money, ULID_LENGTH } from './_columns'
 import { tenant } from './_tenant'
 import { users } from './tenancy'
@@ -33,9 +34,12 @@ export const technicians = pgTable(
     activeJobs: integer('active_jobs').notNull().default(0),
     rating: doublePrecision('rating'),
     userId: varchar('user_id', { length: ULID_LENGTH }),
+    /** What they can do, in the order written. `level` is 1 to 3, or null. */
+    skills: jsonb('skills').$type<TechnicianSkill[]>().notNull().default([]),
   },
   (t) => ({
     byOrg: index('technicians_org_idx').on(t.orgId, t.branchId),
+    skillsAreArray: check('technicians_skills_is_array', sql`jsonb_typeof(${t.skills}) = 'array'`),
     /* ADR-009 Tier 2 (`drizzle/0138`): the `own`/`assigned` data scope keys
      *  off this column, so the link must be same-tenant by construction. */
     user: foreignKey({

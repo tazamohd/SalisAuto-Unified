@@ -28,11 +28,12 @@ vi.mock('@/screens/workshop-ops/ops-api', async (importOriginal) => {
 
 /** Rows are arranged through the test-only `seedFixtureRows` side door — the
  *  fixture collections refuse every write. */
-function seed(key: CollectionKey, row: Record<string, unknown>) {
-  seedFixtureRows(
+function seed(key: CollectionKey, row: Record<string, unknown>): { _id: string } {
+  const [created] = seedFixtureRows(
     (repository as unknown as Record<CollectionKey, Collection<Record<string, unknown>>>)[key],
     [row],
   )
+  return created as { _id: string }
 }
 
 beforeEach(() => {
@@ -59,6 +60,7 @@ describe('VehicleChecklist', () => {
       answers: [],
       status: 'in_progress',
       passCount: 0,
+      attentionCount: 0,
       failCount: 0,
       naCount: 0,
       completedAt: null,
@@ -85,6 +87,7 @@ describe('VehicleChecklist', () => {
       answers: [],
       status: 'in_progress',
       passCount: 0,
+      attentionCount: 0,
       failCount: 0,
       naCount: 0,
       completedAt: null,
@@ -100,6 +103,7 @@ describe('VehicleChecklist', () => {
     renderWithProviders(<VehicleChecklist />, { role: 'owner' })
     await user.click((await screen.findAllByText('Toyota Hilux · JED 4411'))[0])
     const dialog = await screen.findByRole('dialog', { name: 'Walk Checklist' })
+    await user.selectOptions(within(dialog).getByRole('combobox', { name: 'Result: Horn' }), 'pass')
     await user.click(within(dialog).getByRole('button', { name: 'Save' }))
 
     expect(await screen.findByText('Your role cannot change this. Ask the workshop owner.')).toBeInTheDocument()
@@ -116,6 +120,7 @@ describe('VehicleChecklist', () => {
       answers: [],
       status: 'completed',
       passCount: 10,
+      attentionCount: 0,
       failCount: 2,
       naCount: 0,
       completedAt: '2026-09-25T09:00:00.000Z',
@@ -124,7 +129,7 @@ describe('VehicleChecklist', () => {
     renderWithProviders(<VehicleChecklist />, { role: 'advisor' })
     expect((await screen.findAllByText('Hyundai Tucson · DMM 3310')).length).toBeGreaterThan(0)
     expect(screen.getAllByText('Needs Work').length).toBeGreaterThan(0)
-    expect(screen.getByText('12 points')).toBeInTheDocument()
+    expect(screen.getByRole('radio', { name: /Intake 12-point/ })).toHaveTextContent('12 points')
   })
 
   it('live build: the tiles are the server’s counts', async () => {
@@ -133,28 +138,30 @@ describe('VehicleChecklist', () => {
         checklists: 57,
         completed: 50,
         inProgress: 7,
-        completedClean: 41,
+        completedClean: 35,
+        completedWithAttention: 6,
         completedWithFailures: 9,
         failedItems: 13,
         templates: 3,
         activeTemplates: 2,
+        byTemplate: [],
       }),
     }
     const { VehicleChecklist } = await import('@/screens/workshop-ops/VehicleChecklist')
     renderWithProviders(<VehicleChecklist />, { role: 'advisor' })
     expect(await screen.findByText('57')).toBeInTheDocument()
-    expect(screen.getByText('Failed points across completed checklists: 13')).toBeInTheDocument()
+    expect(screen.getByText('Failed points across completed checklists: 13 · Completed with attention points only: 6')).toBeInTheDocument()
   })
 
-  it('is the board’s page: title, breadcrumb, the Repair guides link and the unmodelled regions as not available', async () => {
+  it('is the board’s page: title, breadcrumb, the Repair guides link and the suggestion card saying why it is empty', async () => {
     const { VehicleChecklist } = await import('@/screens/workshop-ops/VehicleChecklist')
     renderWithProviders(<VehicleChecklist />, { role: 'owner' })
     expect(await screen.findByRole('heading', { level: 1, name: 'Inspection templates' })).toBeInTheDocument()
     const crumbs = screen.getByRole('navigation', { name: 'Breadcrumb' })
     expect(within(crumbs).getByRole('link', { name: 'Dashboard' })).toHaveAttribute('href', '/dashboard')
     expect(screen.getByRole('link', { name: 'Repair guides' })).toHaveAttribute('href', '/technician-kb')
-    expect(screen.getByRole('group', { name: 'Sections, measurements and required photos · Not available yet' })).toBeInTheDocument()
-    expect(screen.getByRole('group', { name: 'Suggestion only · Not available yet' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Suggestion only' })).toBeInTheDocument()
+    expect(screen.getByText(/^No suggestion yet\./)).toBeInTheDocument()
   })
 
   it('adds an item to the chosen template and saves the whole ordered list', async () => {
@@ -218,6 +225,194 @@ describe('VehicleChecklist', () => {
     removeFixtureRows(
       (repository as unknown as Record<CollectionKey, Collection<Record<string, unknown>>>).checklistTemplates,
       (row) => row._id === (created as { _id: string })._id,
+    )
+  })
+
+  /** One template in the fixture store, taken out again after the case. */
+  async function withTemplate(row: Record<string, unknown>, run: (created: { _id: string }) => Promise<void>) {
+    const templates = (repository as unknown as Record<CollectionKey, Collection<Record<string, unknown>>>).checklistTemplates
+    const [created] = seedFixtureRows(templates, [{ nameAr: null, active: true, itemCount: (row.items as unknown[]).length, ...row }])
+    const { _id } = created as { _id: string }
+    try {
+      await run({ _id })
+    } finally {
+      removeFixtureRows(templates, (entry) => entry._id === _id)
+    }
+  }
+
+  const GROUPED = {
+    name: 'Full check',
+    items: [
+      { key: 'pads', label: 'Front pads', section: 'Brakes', sectionAr: 'الفرامل', kind: 'mm' },
+      { key: 'tread', label: 'Tread', section: 'Tyres', kind: 'mm' },
+      { key: 'fluid', label: 'Brake fluid', section: 'Brakes', photoRequired: true },
+    ],
+  }
+
+  it('groups the points by section, and saves a photo switch, a new section and a typed point together', async () => {
+    await withTemplate(GROUPED, async ({ _id }) => {
+      const update = vi
+        .spyOn(repository.checklistTemplates, 'update')
+        .mockImplementation(async (id, patch) => ({ ...(GROUPED as object), _id: id, ...(patch as object) }) as never)
+      const user = userEvent.setup()
+      renderWithProviders(<VehicleChecklist />, { role: 'owner' })
+      await user.click(await screen.findByRole('radio', { name: /Full check/ }))
+
+      const brakes = screen.getByRole('list', { name: 'Brakes' })
+      expect(within(brakes).getAllByRole('listitem')).toHaveLength(2)
+      expect(within(brakes).getByText('Measurement in mm')).toBeInTheDocument()
+      expect(screen.getByRole('switch', { name: 'Photo required: Brake fluid' })).toBeChecked()
+
+      await user.click(screen.getByRole('switch', { name: 'Photo required: Front pads' }))
+      await user.click(screen.getByRole('switch', { name: 'Photo required: Brake fluid' }))
+      expect(update).not.toHaveBeenCalled()
+
+      await user.selectOptions(screen.getByRole('combobox', { name: 'Section' }), 'New section')
+      await user.type(screen.getByRole('textbox', { name: 'Section name' }), 'Lights')
+      await user.selectOptions(screen.getByRole('combobox', { name: 'Answer type' }), 'text')
+      await user.type(screen.getByRole('textbox', { name: 'New item' }), 'Bulb code')
+      await user.click(screen.getByRole('button', { name: 'Add item' }))
+      expect(within(screen.getByRole('list', { name: 'Lights' })).getByText('Bulb code')).toBeInTheDocument()
+
+      await user.click(screen.getByRole('button', { name: 'Save template' }))
+      await waitFor(() => expect(update).toHaveBeenCalledTimes(1))
+      expect(update.mock.calls[0].slice(0, 2)).toEqual([
+        _id,
+        {
+          items: [
+            { ...GROUPED.items[0], photoRequired: true },
+            GROUPED.items[1],
+            { key: 'fluid', label: 'Brake fluid', section: 'Brakes' },
+            { key: 'bulb-code', label: 'Bulb code', section: 'Lights', kind: 'text' },
+          ],
+        },
+      ])
+      update.mockRestore()
+    })
+  })
+
+  it('corrects a point without changing its key, and keeps the draft while another template is open', async () => {
+    await withTemplate(GROUPED, async () => {
+      await withTemplate({ name: 'Short check', items: [{ key: 'horn', label: 'Horn' }] }, async () => {
+        const update = vi
+          .spyOn(repository.checklistTemplates, 'update')
+          .mockImplementation(async (id, patch) => ({ ...(GROUPED as object), _id: id, ...(patch as object) }) as never)
+        const user = userEvent.setup()
+        renderWithProviders(<VehicleChecklist />, { role: 'owner' })
+        await user.click(await screen.findByRole('radio', { name: /Full check/ }))
+        await user.click(screen.getByRole('button', { name: 'Edit item: Tread' }))
+        const dialog = await screen.findByRole('dialog', { name: 'Edit item' })
+        const name = within(dialog).getByRole('textbox', { name: 'Item name' })
+        await user.clear(name)
+        await user.type(name, 'Tread depth')
+        await user.type(within(dialog).getByRole('textbox', { name: 'Name in Arabic' }), 'عمق المداس')
+        await user.click(within(dialog).getByRole('button', { name: 'Apply' }))
+
+        await user.click(screen.getByRole('radio', { name: /Short check/ }))
+        expect(screen.getByText('Horn')).toBeInTheDocument()
+        expect(screen.getByRole('button', { name: 'Save template' })).toBeDisabled()
+        await user.click(screen.getByRole('radio', { name: /Full check/ }))
+        expect(screen.getByText('Tread depth')).toBeInTheDocument()
+
+        await user.click(screen.getByRole('button', { name: 'Save template' }))
+        await waitFor(() => expect(update).toHaveBeenCalledTimes(1))
+        expect((update.mock.calls[0][1] as { items: unknown[] }).items[1]).toEqual({
+          key: 'tread',
+          label: 'Tread depth',
+          labelAr: 'عمق المداس',
+          section: 'Tyres',
+          kind: 'mm',
+        })
+        update.mockRestore()
+      })
+    })
+  })
+
+  it('shows a role that cannot edit the switches, but lets it change none', async () => {
+    await withTemplate(GROUPED, async () => {
+      const user = userEvent.setup()
+      renderWithProviders(<VehicleChecklist />, { role: 'accountant' })
+      await user.click(await screen.findByRole('radio', { name: /Full check/ }))
+      expect(screen.getByRole('switch', { name: 'Photo required: Front pads' })).toBeDisabled()
+      expect(screen.queryByRole('button', { name: 'Save template' })).toBeNull()
+      expect(screen.queryByRole('button', { name: /^Edit item/ })).toBeNull()
+    })
+  })
+
+  it('shows how often a template was used and the point most often set aside', async () => {
+    await withTemplate(GROUPED, async ({ _id }) => {
+      live.api = {
+        checklistSummary: async () => ({
+          checklists: 14, completed: 12, inProgress: 2, completedClean: 12, completedWithAttention: 0, completedWithFailures: 0, failedItems: 0,
+          templates: 1, activeTemplates: 1,
+          byTemplate: [{ templateId: _id, checklists: 14, mostSkipped: { key: 'tread', skipped: 5, answered: 12 } }],
+        }),
+      }
+      const user = userEvent.setup()
+      renderWithProviders(<VehicleChecklist />, { role: 'owner' })
+      const radio = await screen.findByRole('radio', { name: /Full check/ })
+      await user.click(radio)
+      await waitFor(() => expect(radio).toHaveTextContent('Uses: 14'))
+      const card = screen.getByRole('heading', { name: 'Suggestion only' }).parentElement as HTMLElement
+      expect(card).toHaveTextContent(
+        'Tread: marked not applicable in 42% of checklists completed in the last 12 months (5 of 12). Check that it belongs on this template.',
+      )
+    })
+  })
+
+  it('the walk says what each point still needs, and completes only when nothing is missing', async () => {
+    const { _id: walkId } = seed('vehicleChecklists', {
+      templateId: 't', templateName: 'Full check', vehicleLabel: 'Mazda 6 · RUH 7720',
+      items: [
+        { key: 'pads', label: 'Front pads', section: 'Brakes', kind: 'mm' },
+        { key: 'code', label: 'DOT code', section: 'Tyres', kind: 'text' },
+        { key: 'fluid', label: 'Brake fluid', section: 'Brakes', photoRequired: true },
+      ],
+      answers: [], status: 'in_progress', passCount: 0, attentionCount: 0, failCount: 0, naCount: 0, completedAt: null,
+    })
+    const answerChecklist = vi.fn(async () => ({}))
+    const uploadChecklistPhoto = vi.fn(async () => {
+      seed('workshopPhotos', {
+        purpose: 'checklist', vehicleChecklistId: walkId, checklistItemKey: 'fluid', jobCardId: null, walkaroundId: null,
+        partWarrantyId: null, caption: null, mimeType: 'image/jpeg', sizeBytes: 3, url: 'workshop-photos/x/content',
+      })
+      return {}
+    })
+    live.api = { checklistSummary: async () => null, answerChecklist, uploadChecklistPhoto }
+    const user = userEvent.setup()
+    renderWithProviders(<VehicleChecklist />, { role: 'owner' })
+    await user.click((await screen.findAllByText('Mazda 6 · RUH 7720'))[0])
+    const dialog = await screen.findByRole('dialog', { name: 'Walk Checklist' })
+    const result = (label: string) => within(dialog).getByRole('combobox', { name: `Result: ${label}` })
+    const complete = within(dialog).getByRole('button', { name: 'Complete' })
+
+    await user.selectOptions(result('Front pads'), 'attention')
+    await user.selectOptions(result('DOT code'), 'pass')
+    await user.selectOptions(result('Brake fluid'), 'pass')
+    expect(within(dialog).getByText('Still needed: Reading')).toBeInTheDocument()
+    expect(within(dialog).getByText('Still needed: Text')).toBeInTheDocument()
+    expect(within(dialog).getByText('Still needed: Photo')).toBeInTheDocument()
+    expect(complete).toBeDisabled()
+
+    await user.type(within(dialog).getByRole('textbox', { name: 'Measurement in mm: Front pads' }), '٣٫٥')
+    await user.type(within(dialog).getByRole('textbox', { name: 'Text: DOT code' }), 'DOT 2319')
+    expect(complete).toBeDisabled()
+    const file = new File(['x'], 'fluid.jpg', { type: 'image/jpeg' })
+    await user.upload(within(dialog).getByLabelText('Add photo: Brake fluid', { selector: 'input' }), file)
+    expect(uploadChecklistPhoto).toHaveBeenCalledWith(walkId, 'fluid', file)
+    await waitFor(() => expect(complete).toBeEnabled())
+
+    /* Set aside, a point sends no reading even though one was typed. */
+    await user.selectOptions(result('DOT code'), 'na')
+    await user.click(complete)
+    expect(answerChecklist).toHaveBeenCalledWith(
+      walkId,
+      [
+        { key: 'pads', result: 'attention', hundredths: 350 },
+        { key: 'code', result: 'na' },
+        { key: 'fluid', result: 'pass' },
+      ],
+      true,
     )
   })
 

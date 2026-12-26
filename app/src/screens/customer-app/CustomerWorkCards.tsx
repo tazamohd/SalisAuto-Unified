@@ -233,7 +233,7 @@ function WorkCard({ card }: { card: CustomerWorkCard }) {
               {card.approval.estimateCode}
             </span>
           </span>
-          <Button variant="primary" size="md" onClick={() => open.mutate()} loading={open.isPending} disabled={open.isPending}>
+          <Button variant="primary" size="md" onClick={() => open.mutate()} loading={open.isPending}>
             {t('Review and approve')}
           </Button>
           {open.isError ? (

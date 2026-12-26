@@ -30,6 +30,39 @@ export interface CustomerWorkCard {
   invoices: CustomerWorkInvoice[]
 }
 
+/** A piece of work by its name on the estimate. */
+export interface CustomerWorkItem {
+  description: string
+  descriptionAr: string | null
+}
+
+/** One job, followed by its owner: only what the workshop has released.
+ *  Transcribed from the same contract file. */
+export interface CustomerWorkTracking {
+  jobCardId: string
+  code: string
+  vehicleLabel: string
+  plate: string | null
+  stage: string
+  promisedAt: string | null
+  etaAt: string | null
+  etaPaused: boolean
+  branch: { name: string; nameAr: string | null; phone: string | null } | null
+  bay: { name: string; nameAr: string | null } | null
+  advisor: { name: string } | null
+  technician: { name: string } | null
+  stages: { stage: string; startedAt: string | null; finishedAt: string | null }[]
+  checkIn: { odometerKm: number | null; fuelEighths: number | null }
+  /** Released findings only: a zero never means nothing was found. */
+  inspection: {
+    releasedFindings: number
+    criticalFindings: number
+    photos: { id: string; item: string; itemAr: string | null }[]
+  }
+  approved: { totalHalalas: number; work: CustomerWorkItem[] } | null
+  waiting: { estimateCode: string; totalHalalas: number; sentAt: string; items: CustomerWorkItem[] } | null
+}
+
 /** Transcribed from the same contract file. */
 export interface CustomerCardPayment {
   id: string
@@ -55,6 +88,8 @@ export interface CustomerCardPayment {
 
 export interface CustomerWorkApi {
   list(): Promise<{ cards: CustomerWorkCard[] }>
+  /** One of the customer's own jobs, stage by stage. */
+  track(jobCardId: string): Promise<CustomerWorkTracking>
   /** A fresh approval link for the customer's own estimate; `path` is an
    *  app-relative route including the one-time token. */
   openApproval(jobCardId: string): Promise<{ path: string; expiresAt: string }>
@@ -73,6 +108,9 @@ export function createCustomerWorkApi(baseUrl: string): CustomerWorkApi {
   return {
     async list() {
       return request<{ cards: CustomerWorkCard[] }>(`${root}/customer-app/work`)
+    },
+    async track(jobCardId) {
+      return request<CustomerWorkTracking>(`${root}/customer-app/work/${encodeURIComponent(jobCardId)}`)
     },
     async openApproval(jobCardId) {
       return request<{ path: string; expiresAt: string }>(

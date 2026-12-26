@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { useLayoutEffect, useRef, type ReactNode } from 'react'
 import type { Action } from '@/data/types'
 import { NavLink, useLocation } from 'react-router'
 import { cn } from '@/lib/cn'
@@ -664,6 +664,24 @@ function PortalFrame({ config, children }: { config: PortalConfig; children: Rea
   const flagged = nav.filter((item) => item.primary)
   const tabs = railed && flagged.length > 0 ? flagged : nav
 
+  /* A screen's action bar stands on the tabs, so it has to know how tall they
+   * are: a two-line label makes them taller, the home indicator adds to them,
+   * and a wide screen or an open keyboard hides them (0). */
+  const tabBar = useRef<HTMLElement>(null)
+  useLayoutEffect(() => {
+    const bar = tabBar.current
+    if (!tabbed || !bar) return
+    const root = document.documentElement
+    const publish = () => root.style.setProperty('--portal-tabs-h', `${bar.offsetHeight}px`)
+    publish()
+    const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(publish)
+    observer?.observe(bar, { box: 'border-box' })
+    return () => {
+      observer?.disconnect()
+      root.style.removeProperty('--portal-tabs-h')
+    }
+  }, [tabbed])
+
   return (
     <div data-shell="portal" className="flex min-h-viewport flex-col bg-page-alt font-ui">
       <SkipLink />
@@ -778,7 +796,9 @@ function PortalFrame({ config, children }: { config: PortalConfig; children: Rea
 
       {/* The bottom bar is `fixed`, so the page has to reserve its height
           itself — and that reservation has to include the home-indicator inset
-          the bar now pads itself by, or the last row still ends up under it. */}
+          the bar now pads itself by, or the last row still ends up under it.
+          `--bottom-bar-h` is a screen's action bar and the tabs under it;
+          without one, 5rem is the tabs and the gap above them. */}
       {/* A row, so a railed surface can put its nav beside the content. With
           no rail the row holds one child and the layout is what it always
           was: a centred column capped at the reading width. */}
@@ -818,7 +838,7 @@ function PortalFrame({ config, children }: { config: PortalConfig; children: Rea
           className={cn(
             'w-full flex-1 p-4 outline-none desktop:px-10 desktop:pb-12 desktop:pt-8',
             railed ? 'min-w-0' : 'mx-auto max-w-[1240px]',
-            tabbed && 'pb-[calc(6rem+var(--safe-bottom))] desktop:pb-12'
+            tabbed && 'pb-[calc(1rem+var(--bottom-bar-h,5rem)+var(--safe-bottom))] desktop:pb-12'
           )}
         >
           {children}
@@ -830,6 +850,7 @@ function PortalFrame({ config, children }: { config: PortalConfig; children: Rea
           destination — a one-tab bar is chrome with nothing to say. */}
       {tabbed ? (
         <nav
+          ref={tabBar}
           aria-label={t(config.title)}
           data-shell-nav="tabs"
           data-hide-on-keyboard

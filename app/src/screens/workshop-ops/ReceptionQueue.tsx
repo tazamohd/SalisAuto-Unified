@@ -1,68 +1,30 @@
 // Design: project/workshop-flow/Arrivals.dc.html
 import { useId, useState, type ReactNode } from 'react'
-import { Link, useNavigate } from 'react-router'
-import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { StatusChip, type StatusTone } from '@/components/ui/StatusChip'
-import { PlateTag } from '@/components/ui/PlateTag'
+import { Link, useSearchParams } from 'react-router'
+import { useQuery } from '@tanstack/react-query'
+import { StatusChip } from '@/components/ui/StatusChip'
+import { Tab, TabList, TabPanel, Tabs } from '@/components/ui/Tabs'
+import { cn } from '@/lib/cn'
 import { KpiCard, KpiGrid } from '@/components/ui/KpiCard'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { PhoneBoard } from '@/components/shell/BoardPage'
-import { labelOfMinute, parseTimeLabel } from '@/screens/workshop/schedule'
 import { useIsMobile } from '@/lib/useMediaQuery'
-import { cn } from '@/lib/cn'
+import { formatDualDate, formatTime, TIME } from '@/lib/format'
+import { useWorkshopTimeZone } from '@/lib/workshopTimeZone'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 import { Icon } from '@/components/ui/Icon'
 import { Input } from '@/components/ui/Input'
-import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
-import {
-  workshopFloorApi,
-  type ExpectedArrival,
-  type ReceptionQueueEntry,
-  type ReceptionQueueStatus,
-  type WaitingRoomDisplay,
-} from '@/data/repository'
+import { ErrorState, Loading } from '@/components/ui/States'
+import { workshopFloorApi, type ReceptionQueueStatus, type WaitingRoomDisplay } from '@/data/repository'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { ApiRequiredNotice } from '@/screens/marketing/crm-loyalty-ui'
-import { JobCardForm } from '@/screens/workshop/JobCardForm'
+import { ArrivalsList, BookingRequests } from './arrivals-parts'
 import { Labeled, useOpsAction, when } from './OpsKit'
-import { ageLabel } from './floor-time'
 
 const QUEUE_KEY = ['workshop-floor', 'reception-queue'] as const
 const DISPLAYS_KEY = ['workshop-floor', 'waiting-room-displays'] as const
-
-const STATUS_LABEL: Record<ReceptionQueueStatus, string> = {
-  waiting: 'Waiting',
-  called: 'Called',
-  served: 'Served',
-  left: 'Left',
-}
-
-/** The moves the counter offers from each status — the contract's
- *  `RECEPTION_QUEUE_TRANSITIONS`, which the server enforces. */
-const NEXT: Record<ReceptionQueueStatus, readonly { to: ReceptionQueueStatus; label: string; icon: string }[]> = {
-  waiting: [
-    { to: 'called', label: 'Call to counter', icon: 'Megaphone' },
-    { to: 'left', label: 'Left', icon: 'LogOut' },
-  ],
-  called: [
-    { to: 'served', label: 'Served', icon: 'CheckCircle' },
-    { to: 'waiting', label: 'Back to waiting', icon: 'Undo2' },
-    { to: 'left', label: 'Left', icon: 'LogOut' },
-  ],
-  served: [],
-  left: [],
-}
-
-/** Ticket status → the design's four chip meanings: a visitor still waiting
- *  wants attention, one at the counter is in progress, served is done. */
-const STATUS_TONE: Record<ReceptionQueueStatus, StatusTone> = {
-  waiting: 'attention',
-  called: 'progress',
-  served: 'done',
-  left: 'neutral',
-}
 
 /** A titled card: «عنوان · English» section heading over the body. `title` is
  *  an English source string, translated here. */
@@ -91,20 +53,18 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
  *  number the counter calls out and the waiting-room board shows, so no name
  *  is ever called across the lobby.
  *
- *  The board's table is one list of the day: every ticket and every booking
- *  still expected, in time order — a booked arrival at its booking time, a
- *  walk-in at the time they came in. Its action column is the move each row
- *  allows: Mark arrived for an expected booking, the queue moves for a
- *  ticket, Start check-in once called, Open job card once served.
+ *  The figures and the list count the day's bookings as the server reads them
+ *  (`arrivalStateOf`): arrived, expected, late, or marked a no-show. The list
+ *  is every ticket and every booking without one, in time order — a booked
+ *  arrival at its booking time, a walk-in at the time they came in — and its
+ *  action column is the move each row allows.
  *
- *  Left out because nothing supplies them: the board's "Online requests" tab
- *  with Accept / Suggest time (no booking-request source exists — a booking
- *  made in the customer app is an appointment like any other, and a WhatsApp
- *  request is G-18), "late" and "no-show" as live states (the queue has no
- *  grace rule; a no-show is marked on the booking), and Remind / Reschedule on
- *  a missed booking (done from the schedule). See WAVE-0's appointments gap
- *  list. A ticket's phone is a `tel:` link, which hands the number to the
- *  device's own dialer and calls nothing.
+ *  "Online requests" are the bookings customers made in their own account that
+ *  nobody has confirmed. Accept confirms one; Change time opens the booking's
+ *  form, because no message carries a suggested time to the customer and back.
+ *  A phone is a `tel:` link, which hands the number to the device's own dialer
+ *  and calls nothing. What the board draws and this leaves out is listed in
+ *  WAVE-0, *Screens — Arrivals*.
  *
  *  The waiting-room board links are managed at the foot of the page: each one
  *  is shown once, when it is made, and can be revoked at any time.
@@ -113,8 +73,9 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
  *  over the cards, and "Walk-in check-in" in a `BottomActionBar`, which takes
  *  the counter to the walk-in form. */
 export function ReceptionQueue() {
-  const { t } = usePreferences()
+  const { t, language, rtl } = usePreferences()
   const { can } = useSession()
+  const [params, setParams] = useSearchParams()
   const isMobile = useIsMobile()
   const walkInId = useId()
   const queue = useQuery({
@@ -124,11 +85,19 @@ export function ReceptionQueue() {
     refetchInterval: 30_000,
   })
   const mayCreate = can('appointments', 'c')
+  const view = params.get('view') === 'requests' ? 'requests' : 'arrivals'
+  const show = (next: string) => setParams(next === 'requests' ? { view: next } : {}, { replace: true })
+  const timeZone = useWorkshopTimeZone()
+  /* The day the server counted and the moment it counted it. */
+  const asOf = queue.data ? formatDualDate(queue.data.generatedAt) : null
+  const clock = queue.data ? formatTime(queue.data.generatedAt, language, { ...TIME, timeZone }) : ''
+  const readAt = asOf ? `${rtl ? asOf.hijri : asOf.gregorian} · ${clock}` : undefined
 
   const page = (children: ReactNode) =>
     isMobile ? (
       <PhoneBoard
         title="Today's arrivals"
+        subtitle={readAt}
         actionBar={
           mayCreate && workshopFloorApi !== null ? (
             <Button
@@ -153,8 +122,8 @@ export function ReceptionQueue() {
         <PageHeader
           title="Today's arrivals"
           titleEn="Today's arrivals"
-          subtitle="Walk-ins, arrivals and the waiting order"
-          breadcrumb={[{ label: 'Appointments', to: '/appointment-calendar' }, { label: 'Arrivals' }]}
+          subtitle={readAt ?? 'Walk-ins, arrivals and the waiting order'}
+          breadcrumb={[{ label: 'Appointments', to: '/appointment-calendar' }, { label: "Today's arrivals" }]}
           primaryAction={
             mayCreate ? (
               <Link
@@ -190,22 +159,64 @@ export function ReceptionQueue() {
     )
   }
 
-  const { entries, expected } = queue.data
+  const { entries, expected, settled, figures, requests } = queue.data
   const count = (status: ReceptionQueueStatus) => entries.filter((e) => e.status === status).length
+  const tile = isMobile ? { dense: true } : {}
+  /* On a phone the two tabs share the width. */
+  const wideTab = isMobile ? 'flex-1 justify-center' : undefined
+  /* The page's direction, not the tile's fixed left-to-right: "late / no-show"
+   * puts its two numbers under their two words in Arabic as well. */
+  const figure = (value: number | string, colour = '') => (
+    <span dir={rtl ? 'rtl' : 'ltr'} className={cn('whitespace-nowrap', isMobile ? '' : 'text-[26px] leading-8', colour)}>
+      {value}
+    </span>
+  )
   return page(
     <>
-      <KpiGrid label="Key figures" className={isMobile ? 'grid-cols-2 gap-3' : undefined}>
-        <KpiCard label={t('Waiting')} labelEn="Waiting" value={String(count('waiting'))} tone={count('waiting') > 0 ? 'attention' : 'default'} />
-        <KpiCard label={t('Called')} labelEn="Called" value={String(count('called'))} />
-        <KpiCard label={t('Served today')} labelEn="Served today" value={String(count('served'))} />
-        <KpiCard label={t('Bookings still expected')} labelEn="Bookings still expected" value={String(expected.length)} />
+      <KpiGrid label="Key figures" className={isMobile ? 'grid-cols-2 gap-2' : 'lg:grid-cols-3 xl:grid-cols-5'}>
+        <KpiCard label={t('Booked')} labelEn="Booked" value={figure(figures.booked)} {...tile} />
+        <KpiCard label={t('Arrived')} labelEn="Arrived" value={figure(figures.arrived, 'text-blue-ink')} {...tile} />
+        <KpiCard label={t('Expected')} labelEn="Expected" value={figure(figures.expected)} {...tile} />
+        <KpiCard
+          label={t('Late / no-show')}
+          labelEn="Late / no-show"
+          value={figure(`${figures.late} / ${figures.noShow}`)}
+          tone={figures.late + figures.noShow > 0 ? 'attention' : 'default'}
+          {...tile}
+        />
+        {isMobile ? null : (
+          <KpiCard
+            label={t('Online requests')}
+            labelEn="Online requests"
+            value={figure(figures.requests, figures.requests > 0 ? 'text-orange-ink' : '')}
+            to="/reception-queue?view=requests"
+          />
+        )}
       </KpiGrid>
-      <ArrivalsList
-        entries={entries}
-        expected={mayCreate ? expected : []}
-        mayMove={can('appointments', 'e')}
-        cards={isMobile}
-      />
+      <Tabs value={view} onChange={show} variant="pill" className="flex flex-col gap-4">
+        <TabList label="View">
+          <Tab id="arrivals" className={wideTab}>{t('Arrivals')}</Tab>
+          <Tab id="requests" className={wideTab}>
+            {t('Online requests')} <bdi>({figures.requests})</bdi>
+          </Tab>
+        </TabList>
+        <TabPanel id="arrivals" className="flex flex-col gap-3">
+          <p className="m-0 text-sm text-muted">
+            {t('Waiting')} <bdi className="font-mono font-semibold text-heading">{count('waiting')}</bdi>
+            {' · '}
+            {t('Called')} <bdi className="font-mono font-semibold text-heading">{count('called')}</bdi>
+          </p>
+          <ArrivalsList
+            entries={entries}
+            bookings={[...expected, ...settled]}
+            mayMove={can('appointments', 'e')}
+            cards={isMobile}
+          />
+        </TabPanel>
+        <TabPanel id="requests">
+          <BookingRequests requests={requests} total={figures.requests} />
+        </TabPanel>
+      </Tabs>
       {mayCreate ? (
         <div id={walkInId} className="scroll-mt-4">
           <WalkInForm />
@@ -213,297 +224,6 @@ export function ReceptionQueue() {
       ) : null}
       <DisplaysPanel mayManage={can('appointments', 'e')} />
     </>,
-  )
-}
-
-/** One line of the day: a ticket, or a booking that has not arrived yet. */
-type ArrivalLine =
-  | { kind: 'ticket'; key: string; minute: number; entry: ReceptionQueueEntry }
-  | { kind: 'expected'; key: string; minute: number; booking: ExpectedArrival }
-
-/** Minutes past midnight for an ISO instant, in the counter's own clock. */
-function minuteOfInstant(iso: string): number {
-  const date = new Date(iso)
-  return Number.isNaN(date.getTime()) ? 0 : date.getHours() * 60 + date.getMinutes()
-}
-
-/** The board's time order: a booked arrival at its booking time, a walk-in
- *  when they came in, an expected booking at its time. */
-export function arrivalLines(
-  entries: readonly ReceptionQueueEntry[],
-  expected: readonly ExpectedArrival[],
-): ArrivalLine[] {
-  const lines: ArrivalLine[] = [
-    ...entries.map((entry) => ({
-      kind: 'ticket' as const,
-      key: entry.id,
-      minute:
-        (entry.source === 'appointment' ? parseTimeLabel(entry.appointmentTime ?? undefined) : null) ??
-        minuteOfInstant(entry.arrivedAt),
-      entry,
-    })),
-    ...expected.map((booking) => ({
-      kind: 'expected' as const,
-      key: booking.appointmentId,
-      minute: parseTimeLabel(booking.timeLabel) ?? 24 * 60,
-      booking,
-    })),
-  ]
-  return lines.sort((a, b) => a.minute - b.minute)
-}
-
-/** The day's list — the board's table on a desktop, its cards on a phone. */
-function ArrivalsList({
-  entries,
-  expected,
-  mayMove,
-  cards,
-}: {
-  entries: readonly ReceptionQueueEntry[]
-  expected: readonly ExpectedArrival[]
-  mayMove: boolean
-  cards: boolean
-}) {
-  const { t } = usePreferences()
-  if (entries.length === 0 && expected.length === 0) {
-    return (
-      <Card>
-        <EmptyState icon="Users" title={t('Nobody is waiting')} description={t('Walk-ins and arrivals appear here in the order they came in.')} />
-      </Card>
-    )
-  }
-  const lines = arrivalLines(entries, expected)
-  if (cards) {
-    return (
-      <ul className="m-0 flex list-none flex-col gap-2.5 p-0" aria-label={t('Arrivals')}>
-        {lines.map((line) => (
-          <li key={line.key} className="flex flex-col gap-2.5 rounded-lg border border-border bg-card p-3.5">
-            <div className="flex items-start justify-between gap-3">
-              <ArrivalWho line={line} />
-              <span dir="ltr" className="flex-shrink-0 font-mono text-sm font-semibold text-heading">
-                {lineTime(line)}
-              </span>
-            </div>
-            <div className="flex flex-wrap items-center gap-2">
-              <ArrivalStatus line={line} />
-              <span className="flex-1" />
-              <ArrivalActions line={line} mayMove={mayMove} />
-            </div>
-          </li>
-        ))}
-      </ul>
-    )
-  }
-  return (
-    <Card className="overflow-x-auto">
-      <table className="w-full border-collapse text-start text-sm">
-        <caption className="sr-only">{t("Today's arrivals")}</caption>
-        <thead>
-          <tr className="border-0 border-b border-solid border-border bg-page text-xs text-muted dark:bg-chip">
-            <ArrivalHead label="Time" />
-            <ArrivalHead label="Customer" />
-            <ArrivalHead label="Vehicle · Service" />
-            <ArrivalHead label="Status" />
-            <ArrivalHead label="Action" />
-          </tr>
-        </thead>
-        <tbody>
-          {lines.map((line) => (
-            <tr key={line.key} className="border-0 border-b border-solid border-border last:border-b-0">
-              <td dir="ltr" className="whitespace-nowrap px-4 py-3 text-start font-mono font-semibold text-heading">
-                {lineTime(line)}
-              </td>
-              <td className="px-4 py-3">
-                <ArrivalWho line={line} />
-              </td>
-              <td className="px-4 py-3">
-                <ArrivalWhat line={line} />
-              </td>
-              <td className="px-4 py-3">
-                <ArrivalStatus line={line} />
-              </td>
-              <td className="px-4 py-3">
-                <ArrivalActions line={line} mayMove={mayMove} />
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </Card>
-  )
-}
-
-function ArrivalHead({ label }: { label: string }) {
-  const { tPair } = usePreferences()
-  const pair = tPair(label)
-  return (
-    <th scope="col" className="px-4 py-2.5 text-start font-semibold">
-      <span className="block text-heading">{pair.primary}</span>
-      {pair.secondary ? <span className="block font-normal">{pair.secondary}</span> : null}
-    </th>
-  )
-}
-
-function lineTime(line: ArrivalLine): string {
-  if (line.kind === 'expected') return line.booking.timeLabel
-  const { entry } = line
-  return entry.source === 'appointment' && entry.appointmentTime ? entry.appointmentTime : labelOfMinute(line.minute)
-}
-
-/** Who: the name, and the ticket number or the phone under it. */
-function ArrivalWho({ line }: { line: ArrivalLine }) {
-  const { t } = usePreferences()
-  if (line.kind === 'expected') {
-    return (
-      <div className="min-w-0">
-        <p className="m-0 truncate font-semibold text-heading">{line.booking.customerName}</p>
-        <p className="m-0 text-xs text-muted">{t('Booked')}</p>
-      </div>
-    )
-  }
-  const { entry } = line
-  const active = entry.status === 'called'
-  return (
-    <div className="flex min-w-0 items-center gap-2.5">
-      <span
-        dir="ltr"
-        className={cn(
-          'flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg font-mono text-sm font-semibold',
-          active ? 'bg-salis-blue text-white' : 'bg-blue-tint text-blue-ink',
-        )}
-        aria-label={`${t('Ticket')} ${entry.ticketNumber}`}
-      >
-        {entry.ticketNumber}
-      </span>
-      <div className="min-w-0">
-        <p className="m-0 truncate font-semibold text-heading">{entry.customerName}</p>
-        <p className="m-0 flex flex-wrap items-center gap-x-2 text-xs text-muted">
-          <span>{entry.source === 'appointment' ? t('Booked') : t('Walk-in')}</span>
-          {entry.phone ? (
-            <a dir="ltr" href={`tel:${entry.phone.replace(/\s+/g, '')}`} className="font-mono text-link" aria-label={`${t('Call')} ${entry.customerName}`}>
-              {entry.phone}
-            </a>
-          ) : null}
-        </p>
-      </div>
-    </div>
-  )
-}
-
-/** What: the vehicle, its plate, and the service or reason. */
-function ArrivalWhat({ line }: { line: ArrivalLine }) {
-  const vehicle = line.kind === 'expected' ? line.booking.vehicleLabel : line.entry.vehicleLabel
-  const plate = line.kind === 'expected' ? line.booking.plate : line.entry.plate
-  const what = line.kind === 'expected' ? line.booking.serviceLabel : line.entry.reason
-  return (
-    <div className="min-w-0">
-      <p className="m-0 flex flex-wrap items-center gap-2 text-heading">
-        {vehicle ? <span>{vehicle}</span> : null}
-        {plate ? <PlateTag plate={plate} /> : null}
-      </p>
-      {what ? <p className="m-0 truncate text-xs text-muted">{what}</p> : null}
-    </div>
-  )
-}
-
-function ArrivalStatus({ line }: { line: ArrivalLine }) {
-  const { t, language } = usePreferences()
-  if (line.kind === 'expected') return <StatusChip tone="neutral">{t('Expected')}</StatusChip>
-  const { entry } = line
-  return (
-    <span className="flex flex-col items-start gap-0.5">
-      <StatusChip tone={STATUS_TONE[entry.status]}>
-        {entry.position ? `${t(STATUS_LABEL[entry.status])} · #${entry.position}` : t(STATUS_LABEL[entry.status])}
-      </StatusChip>
-      <span className="text-xs text-muted">
-        {t('Arrived')} {when(entry.arrivedAt, language)} · {t('Waited')} {ageLabel(entry.waitedMinutes, t)}
-      </span>
-    </span>
-  )
-}
-
-function ArrivalActions({ line, mayMove }: { line: ArrivalLine; mayMove: boolean }) {
-  if (line.kind === 'expected') return <ExpectedAction booking={line.booking} />
-  return <TicketActions entry={line.entry} mayMove={mayMove} />
-}
-
-function TicketActions({ entry, mayMove }: { entry: ReceptionQueueEntry; mayMove: boolean }) {
-  const { t } = usePreferences()
-  const { can } = useSession()
-  const navigate = useNavigate()
-  const client = useQueryClient()
-  const { run, busy } = useOpsAction(['workshop-floor'])
-  const [checkingIn, setCheckingIn] = useState(false)
-  /* A called visitor is checked in from here: the card opens with what the
-   * ticket already holds, and saving it serves the ticket with the card
-   * linked, so the queue and the floor board name the same car. */
-  const mayCheckIn = entry.status === 'called' && mayMove && can('jobcards', 'c')
-  return (
-    <div className="flex flex-wrap items-center gap-2">
-      {mayMove
-        ? NEXT[entry.status].map((move) => (
-            <Button
-              key={move.to}
-              size="sm"
-              variant={move.to === 'called' || move.to === 'served' ? 'secondary' : 'ghost'}
-              disabled={busy}
-              onClick={() => void run(() => workshopFloorApi!.moveTicket(entry.id, move.to), 'Queue updated')}
-            >
-              <Icon name={move.icon} size={13} aria-hidden />
-              {t(move.label)}
-            </Button>
-          ))
-        : null}
-      {mayCheckIn ? (
-        <Button size="sm" variant="secondary" onClick={() => setCheckingIn(true)}>
-          <Icon name="ClipboardList" size={13} aria-hidden />
-          {t('Start check-in')}
-        </Button>
-      ) : null}
-      {entry.status === 'served' && entry.jobCardId ? (
-        <Button
-          size="sm"
-          variant="secondary"
-          onClick={() => navigate(`/job-card-detail?id=${encodeURIComponent(entry.jobCardId ?? '')}`)}
-        >
-          <Icon name="ClipboardList" size={13} aria-hidden />
-          {t('Open job card')}
-        </Button>
-      ) : null}
-      {checkingIn ? (
-        <JobCardForm
-          open
-          onClose={() => setCheckingIn(false)}
-          prefill={{
-            customerName: entry.customerName,
-            vehicleId: entry.vehicleId ?? undefined,
-            complaint: entry.reason ?? undefined,
-          }}
-          onCreated={async (saved) => {
-            await workshopFloorApi!.moveTicket(entry.id, 'served', saved._id ?? saved.id)
-            await client.invalidateQueries({ queryKey: ['workshop-floor'] })
-          }}
-        />
-      ) : null}
-    </div>
-  )
-}
-
-/** The board's "Check in" for a booking that is due: it takes the arrival
- *  from the appointment and hands out the ticket. */
-function ExpectedAction({ booking }: { booking: ExpectedArrival }) {
-  const { t } = usePreferences()
-  const { run, busy } = useOpsAction(['workshop-floor'])
-  return (
-    <Button
-      size="sm"
-      variant="secondary"
-      disabled={busy}
-      onClick={() => void run(() => workshopFloorApi!.arrive(booking.appointmentId), 'Arrival recorded')}
-    >
-      <Icon name="LogIn" size={13} aria-hidden />
-      {t('Mark arrived')}
-    </Button>
   )
 }
 

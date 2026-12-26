@@ -9,9 +9,10 @@
  *  collection router — is written at the top of `routes/org-settings.ts`.
  */
 import { ulid } from 'ulid'
-import { BRANCH_SETTING_FIELDS, ORG_SETTING_FIELDS, type SettingSource } from '@salis/contract'
+import { BRANCH_SETTING_FIELDS, ORG_SETTING_FIELDS, type BusinessHoursDay, type SettingSource } from '@salis/contract'
 import { writeAudit } from '../../audit/audit'
 import type { orgSettings } from '../../db/schema'
+import { DEFAULT_ORG_TIMEZONE } from '../../db/org-timezone'
 import type { Principal, Tx } from '../../db/tenant'
 import type { RequestMeta } from '../../http/context'
 import { badRequest, conflict, forbidden, notFound, versionConflict } from '../../http/errors'
@@ -87,6 +88,48 @@ export async function effective(
     }
   }
   return { settings, sources, branchId }
+}
+
+export interface BookingClock {
+  /** The workshop's own day and minute of it, now. */
+  today: string
+  minute: number
+  /** The branch's opening hours; null when none are recorded. */
+  hours: BusinessHoursDay[] | null
+}
+
+/** When the caller's branch is open, and what time it is there, for a customer
+ *  booking a visit.
+ *
+ *  A customer (`self` scope) may not read `org_settings` (`r_self`,
+ *  drizzle/0035): the row also holds invoice wording and switches that are not
+ *  theirs. Opening hours are, so this one read runs at organization scope, which
+ *  `p_tenant` still confines to `app.org_id`, and only the hours and the clock
+ *  leave it — the way `orgDayForCaller` answers with the day. The caller's scope
+ *  is put back before this returns, and a failure in between aborts the
+ *  transaction. Await it on its own, never beside another query on the same
+ *  transaction. */
+export async function bookingClockForCaller(tx: Tx, principal: Principal, now = new Date()): Promise<BookingClock> {
+  await repo.setScope(tx, 'all')
+  const { settings } = await effective(tx, principal, null, principal.branchId)
+  await repo.setScope(tx, principal.scope)
+
+  const timeZone = (settings.timezone as string | null) ?? DEFAULT_ORG_TIMEZONE
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+  }).formatToParts(now)
+  const part = (type: string) => parts.find((entry) => entry.type === type)?.value ?? '00'
+  return {
+    today: `${part('year')}-${part('month')}-${part('day')}`,
+    minute: Number(part('hour')) * 60 + Number(part('minute')),
+    hours: settings.businessHours as BusinessHoursDay[] | null,
+  }
 }
 
 /** The org row and every override the caller may see. RLS narrows a manager

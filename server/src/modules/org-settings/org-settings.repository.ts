@@ -8,6 +8,7 @@
  *  intent, while RLS remains the boundary for everyone else.
  */
 import { and, eq, isNotNull, isNull, sql } from 'drizzle-orm'
+import type { DataScope } from '@salis/contract'
 import { branches, orgSettings } from '../../db/schema'
 import type { Tx } from '../../db/tenant'
 
@@ -28,6 +29,11 @@ export async function liveRow(tx: Tx, orgId: string, branchId: string | null, lo
     .limit(1)
   const [row] = lock ? await query.for('update') : await query
   return row
+}
+
+/** Sets `app.scope` for the rest of the transaction; see `bookingClockForCaller`. */
+export async function setScope(tx: Tx, scope: DataScope): Promise<void> {
+  await tx.execute(sql`select set_config('app.scope', ${scope}, true)`)
 }
 
 /** Every live branch override the caller may see, oldest first. */

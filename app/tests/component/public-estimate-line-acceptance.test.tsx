@@ -66,7 +66,7 @@ beforeEach(() => {
 
 /** Signs by typed name and verifies the code: everything the send needs. */
 async function signAndVerify() {
-  await userEvent.click(screen.getByRole('tab', { name: 'Type' }))
+  await userEvent.click(screen.getByRole('tab', { name: 'Type your name' }))
   await userEvent.type(screen.getByRole('textbox', { name: 'Full name' }), 'Abdullah Al-Shammari')
   await userEvent.click(screen.getByRole('checkbox'))
   await userEvent.click(screen.getByRole('button', { name: 'Send one-time code' }))

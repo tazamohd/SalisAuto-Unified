@@ -49,7 +49,7 @@ The argument is about people rather than elegance: fifty-two hand-written router
 
 ## Soft delete
 
-`DELETE` sets `deleted_at`; the row stays. 283 tables carry the column and the generic router filters on it. A hard delete is not exposed through the API at all.
+`DELETE` sets `deleted_at`; the row stays. 284 tables carry the column and the generic router filters on it. A hard delete is not exposed through the API at all.
 
 ## Collections
 
@@ -59,7 +59,7 @@ The argument is about people rather than elegance: fifty-two hand-written router
 | paymentMethodLines | `/accounting/payment-method-lines` | accounting | yes | 3 | 3 | 5 |
 | accountPayments | `/accounting/payments` | accounting | read-only | 2 | 3 | 6 |
 | serviceBays | `/service-bays` | jobcards | yes | 3 | 4 | 2 |
-| workshopPhotos | `/workshop-photos` | jobcards | read-only | 1 | 1 | 4 |
+| workshopPhotos | `/workshop-photos` | jobcards | read-only | 1 | 1 | 5 |
 | checklistTemplates | `/checklist-templates` | jobcards | yes | 2 | 2 | 1 |
 | vehicleChecklists | `/vehicle-checklists` | jobcards | read-only | 2 | 3 | 4 |
 | vehicleWalkarounds | `/vehicle-walkarounds` | jobcards | read-only | 2 | 2 | 3 |

@@ -6,6 +6,7 @@ import { TechnicianProfile } from '@/screens/hr/TechnicianProfile'
 import { TechnicianSchedule } from '@/screens/workshop/TechnicianSchedule'
 import { repository, type Collection, type CollectionKey } from '@/data/repository'
 import { seedFixtureRows } from '@/data/repository/mock'
+import { technicianOverviewFixture } from '../helpers/technician-profile'
 import type { TechnicianKpiApi, TechnicianKpiSeries } from '@/data/repository/apis-technician-kpis'
 
 /** PR K: technician hours and utilisation on the profile screens and the
@@ -45,6 +46,7 @@ function series(bucket: 'day' | 'week', over: Partial<typeof figures> = {}): Tec
 function api(over: Partial<TechnicianKpiApi> = {}): TechnicianKpiApi {
   return {
     series: vi.fn(async (_id, bucket) => series(bucket)),
+    board: vi.fn(async (id) => technicianOverviewFixture({ technicianId: id })),
     own: vi.fn(async (bucket) => ({ linked: true, series: series(bucket) })),
     dayLengths: vi.fn(async (date) => ({ date, technicians: [] })),
     ...over,

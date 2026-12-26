@@ -51,7 +51,7 @@ export const AR_OVERRIDES_CERTS: Record<string, string> = {
   "Loading certificates...": "جارٍ تحميل الشهادات...",
   "Loading training...": "جارٍ تحميل التدريب...",
   "This technician has no employee record to hold certificates.": "لا يوجد سجل موظف لهذا الفني تُحفظ عليه الشهادات.",
-  "Certificates are read from the API, which is not connected.": "تُقرأ الشهادات من الخادم، وهو غير متصل.",
+  "Certificates need a live server.": "تحتاج الشهادات إلى خادم متصل.",
   "Training sessions": "الجلسات التدريبية",
   "Schedule session": "جدولة جلسة",
   "No sessions scheduled": "لا توجد جلسات مجدولة",
