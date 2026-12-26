@@ -10,7 +10,7 @@
 
 # API — platform
 
-**Status:** GENERATED · **Sources as of:** 2026-12-25 · 50 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-12-26 · 50 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -50,7 +50,7 @@
 | POST | `/api/v1/portal/fleet/estimates/:id/decision` | (persona: CUSTOMER):e | token | — | — | 1 | `server/src/routes/fleet-portal.ts` |
 | GET | `/api/v1/portal/fleet/overview` | (persona: CUSTOMER):v | token | — | — | 1 | `server/src/routes/fleet-portal.ts` |
 | GET | `/api/v1/public/estimates/:token` | — | public | — | — | 7 | `server/src/routes/public-approval.ts` |
-| POST | `/api/v1/public/estimates/:token/quote` | — | public | — | — | 1 | `server/src/routes/public-approval.ts` |
+| POST | `/api/v1/public/estimates/:token/quote` | — | public | — | — | 2 | `server/src/routes/public-approval.ts` |
 | POST | `/api/v1/public/estimates/:token/request-otp` | — | public | — | — | 4 | `server/src/routes/public-approval.ts` |
 | POST | `/api/v1/public/estimates/:token/sign` | — | public | — | — | 3 | `server/src/routes/public-approval.ts` |
 | POST | `/api/v1/public/estimates/:token/verify-otp` | — | public | — | — | 4 | `server/src/routes/public-approval.ts` |

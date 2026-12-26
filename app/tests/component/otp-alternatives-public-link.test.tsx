@@ -20,7 +20,7 @@ const pending = {
     notes: null,
     validUntil: null,
   },
-  customer: { name: 'Noura Al-Qahtani', phone: '+966508872201' },
+  customer: { name: 'Noura Al-Qahtani' },
   vehicle: { label: 'Toyota Camry 2022', plate: null },
   advisor: { name: 'Salem' },
   lines: [
