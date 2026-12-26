@@ -8,24 +8,24 @@
  *  file for real and checks the committed CSV and Excel files are current. */
 import { describe, expect, it } from 'vitest'
 import {
-  GENERIC_IMPORT_ENTITIES,
   IMPORT_SPECS,
   IMPORT_TEMPLATES,
+  TEMPLATE_IMPORT_ENTITIES,
   checkImportHeaders,
   importTemplateCsv,
   importTemplatesInOrder,
   parseCsv,
   validateImportRow,
-  type GenericImportEntity,
+  type TemplateImportEntity,
 } from '../src/entities'
 
-function judgeRow(entity: GenericImportEntity, row: Record<string, string>) {
+function judgeRow(entity: TemplateImportEntity, row: Record<string, string>) {
   const spec = IMPORT_SPECS[entity]
   const headers = spec.columns.map((c) => c.name)
   return validateImportRow(spec, headers, headers.map((h) => row[h] ?? ''), 2)
 }
 
-describe.each(GENERIC_IMPORT_ENTITIES.map((e) => [e]))('%s template', (entity) => {
+describe.each(TEMPLATE_IMPORT_ENTITIES.map((e) => [e]))('%s template', (entity) => {
   const template = IMPORT_TEMPLATES[entity]
   const spec = IMPORT_SPECS[entity]
 
@@ -91,7 +91,7 @@ describe.each(GENERIC_IMPORT_ENTITIES.map((e) => [e]))('%s template', (entity) =
 
 describe('the pack as a whole', () => {
   it('numbers the migration order 1..N with no gaps', () => {
-    expect(importTemplatesInOrder().map((t) => t.order)).toEqual(GENERIC_IMPORT_ENTITIES.map((_, i) => i + 1))
+    expect(importTemplatesInOrder().map((t) => t.order)).toEqual(TEMPLATE_IMPORT_ENTITIES.map((_, i) => i + 1))
   })
 
   it('only depends on templates imported earlier', () => {
