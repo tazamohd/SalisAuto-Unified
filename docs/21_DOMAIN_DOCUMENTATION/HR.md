@@ -99,7 +99,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/job-timer/reasons` | timeclock:v | explicit | — | 1 |
 | POST | `/api/v1/job-timer/resume` | timeclock:c | explicit | — | 2 |
 | GET | `/api/v1/job-timer/settings` | timeclock:v | explicit | — | 1 |
-| POST | `/api/v1/job-timer/start` | timeclock:c | explicit | — | 4 |
+| POST | `/api/v1/job-timer/start` | timeclock:c | explicit | — | 5 |
 | POST | `/api/v1/job-timer/stop` | timeclock:c | explicit | — | 5 |
 | GET | `/api/v1/leave-requests` | hr:? | generated | — | 7 |
 | POST | `/api/v1/leave-requests` | hr:? | generated | — | 10 |
@@ -180,7 +180,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/staff-schedules/export` | technicians:? | generated | — | 2 |
 | GET | `/api/v1/technicians` | technicians:? | generated | — | 13 |
 | POST | `/api/v1/technicians` | technicians:? | generated | — | 6 |
-| DELETE | `/api/v1/technicians/:id` | technicians:? | generated | — | 3 |
+| DELETE | `/api/v1/technicians/:id` | technicians:? | generated | — | 4 |
 | GET | `/api/v1/technicians/:id` | technicians:? | generated | — | 4 |
 | PATCH | `/api/v1/technicians/:id` | technicians:? | generated | — | 3 |
 | GET | `/api/v1/technicians/:id/history` | technicians:v | explicit | — | 1 |
@@ -190,7 +190,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/technicians/export` | technicians:? | generated | — | 4 |
 | POST | `/api/v1/time-clock/break/end` | timeclock:c | explicit | — | 1 |
 | POST | `/api/v1/time-clock/break/start` | timeclock:c | explicit | — | 1 |
-| POST | `/api/v1/time-clock/clock-in` | timeclock:c | explicit | — | 5 |
+| POST | `/api/v1/time-clock/clock-in` | timeclock:c | explicit | — | 6 |
 | POST | `/api/v1/time-clock/clock-out` | timeclock:c | explicit | — | 3 |
 | GET | `/api/v1/time-clock/current` | timeclock:v | explicit | — | 2 |
 | GET | `/api/v1/time-clock/entries` | timeclock:? | generated | — | 1 |

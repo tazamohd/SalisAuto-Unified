@@ -12,6 +12,7 @@ import { and, eq, isNull, ne, sql } from 'drizzle-orm'
 import { z } from 'zod'
 import { nextDocumentCode } from '../db/document-sequences'
 import { lockBayDates, lockBaySlots, type BaySlot } from '../db/bay-lock'
+import { assertTechnicianBookable, holdTechnician } from '../db/technician-lock'
 import { assertActivatable } from '../workflow/runner'
 import { checkJobDeletable, checkPromisedTime } from '@salis/contract/rules'
 import {
@@ -587,7 +588,9 @@ const RAW_WRITERS: Record<string, Writer> = {
           .from(technicians)
           .where(and(eq(technicians.id, value.assignedTechId), isNull(technicians.deletedAt)))
           .limit(1)
-        if (!tech) throw badRequest('No such technician in this organization.', 'assignedTechId')
+        if (!tech || !(await holdTechnician(ctx.tx, tech.id))) {
+          throw badRequest('No such technician in this organization.', 'assignedTechId')
+        }
       }
       const odometerOverride = value.odometerOverride as
         | { reason: string; supervisorId?: string }
@@ -672,6 +675,10 @@ const RAW_WRITERS: Record<string, Writer> = {
         value.status = 'awaiting'
         value.technicianId = null
         value.technicianName = null
+      }
+      /* Only a new choice: a past booking keeps the name of someone who left. */
+      if (value.technicianId !== existing?.technicianId) {
+        await assertTechnicianBookable(ctx.tx, value.technicianId as string | null | undefined)
       }
       const merged = { ...(existing ?? {}), ...value }
       const bay = merged.bay as string | undefined
