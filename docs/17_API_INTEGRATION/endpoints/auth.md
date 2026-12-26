@@ -36,7 +36,7 @@
 | DELETE | `/api/v1/auth/customer/pin/devices/:id` | — | token | — | — | 1 | `server/src/auth/customer-pin-routes.ts` |
 | POST | `/api/v1/auth/customer/pin/request-otp` | — | token | — | — | 1 | `server/src/auth/customer-pin-routes.ts` |
 | POST | `/api/v1/auth/customer/pin/sign-in` | — | public | — | — | 2 | `server/src/auth/routes.ts` |
-| POST | `/api/v1/auth/delete-account` | — | token | — | — | 2 | `server/src/auth/routes.ts` |
+| POST | `/api/v1/auth/delete-account` | — | token | — | — | 3 | `server/src/auth/routes.ts` |
 | POST | `/api/v1/auth/forgot-password` | — | public | — | — | 3 | `server/src/auth/routes.ts` |
 | POST | `/api/v1/auth/impersonation/end` | — | token | — | — | 2 | `server/src/routes/platform-impersonation.ts` |
 | GET | `/api/v1/auth/invite/:token` | — | public | — | — | 8 | `server/src/auth/routes.ts` |
@@ -46,7 +46,7 @@
 | GET | `/api/v1/auth/me` | — | token | — | — | 21 | `server/src/auth/routes.ts` |
 | PATCH | `/api/v1/auth/me` | — | token | — | — | 12 | `server/src/auth/routes.ts` |
 | GET | `/api/v1/auth/providers` | — | public | — | — | 6 | `server/src/auth/routes.ts` |
-| POST | `/api/v1/auth/refresh` | — | public | — | — | 18 | `server/src/auth/routes.ts` |
+| POST | `/api/v1/auth/refresh` | — | public | — | — | 19 | `server/src/auth/routes.ts` |
 | POST | `/api/v1/auth/register` | — | public | — | — | 6 | `server/src/auth/routes.ts` |
 | POST | `/api/v1/auth/request-otp` | — | public | — | — | 8 | `server/src/auth/routes.ts` |
 | POST | `/api/v1/auth/reset-password` | — | public | — | — | 4 | `server/src/auth/routes.ts` |

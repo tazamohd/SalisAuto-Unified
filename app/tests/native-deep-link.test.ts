@@ -25,8 +25,8 @@ describe('samePathFor', () => {
   })
 
   it('brings a hosted payment page back to the customer app with its query', () => {
-    expect(samePathFor('com.salisauto.app://customer-app/payment-return?id=pay_1&status=paid')).toBe(
-      `${PAYMENT_RETURN_PATH}?id=pay_1&status=paid`
+    expect(samePathFor('com.salisauto.app://customer-app/orders?card-return=1&id=pay_1&status=paid')).toBe(
+      `${PAYMENT_RETURN_PATH}&id=pay_1&status=paid`
     )
   })
 

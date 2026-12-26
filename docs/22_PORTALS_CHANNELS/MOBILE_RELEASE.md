@@ -451,10 +451,10 @@ declaration), that is also theirs.
 The app accepts:
 
 ```
-com.salisauto.app://customer-app/payment-return?<provider query>
+com.salisauto.app://customer-app/orders?card-return=1&<provider query>
 ```
 
-and opens `/customer-app/payment-return` with the query unchanged. Any app or
+and opens `/customer-app/orders` with the query unchanged. Any app or
 web page can open that URL, so the screen must read the payment's state from
 the API. Card gateways generally expect an `https` return address: if the
 provider refuses the custom scheme, `PAYMENT_CALLBACK_URL` should be a web
