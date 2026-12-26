@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>حاسبة العائد — قدّر أثر ساليس أوتو على وقت ورشتك وإيراداتها · ساليسكو</title>
+  <title>حاسبة العائد — قدّر أثر سلس اوتو على وقت ورشتك وإيراداتها · ساليسكو</title>
   <meta name="description" content="حاسبة شفافة وقابلة للتعديل: أدخل أرقامك الخاصة وشاهد المعادلة خلف كل نتيجة. لا افتراضات مخفية، ولا نتائج مضمونة." />
   <link rel="canonical" href="https://www.saleisco.com/ar/roi-calculator/" />
   <link rel="alternate" hreflang="en" href="https://www.saleisco.com/roi-calculator/" />
@@ -11,13 +11,11 @@
   <link rel="alternate" hreflang="x-default" href="https://www.saleisco.com/roi-calculator/" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="ساليسكو" />
-  <meta property="og:title" content="حاسبة العائد — ساليس أوتو" />
+  <meta property="og:title" content="حاسبة العائد — سلس اوتو" />
   <meta property="og:url" content="https://www.saleisco.com/ar/roi-calculator/" />
   <meta property="og:image" content="https://www.saleisco.com/assets/logo.png" />
   <meta name="theme-color" content="#0b1220" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/assets/fonts.css" />
   <link rel="icon" type="image/png" href="/assets/logo.png" />
   <link rel="manifest" href="/site.webmanifest" />
   <link rel="stylesheet" href="/assets/styles.css" />
@@ -57,7 +55,7 @@
   <main id="main">
     <section class="page-hero">
       <h1>أرقامك، معادلة واضحة، بلا ضمانات</h1>
-      <p class="lede">كل مدخل أدناه قابل للتغيير من قبلك. المعادلة التي تحوّل هذه الأرقام إلى تقدير موضّحة أسفل النتائج — لا شيء مخفيًا، ولا شيء هنا مبنيّ على دراسة حالة نطلب منك تصديقها.</p>
+      <p class="lede">كل مدخل أدناه قابل للتغيير من قبلك. المعادلة التي تحوّل هذه الأرقام إلى تقدير موضّحة أسفل النتائج.</p>
     </section>
 
     <section class="section" style="padding-top:0;">
@@ -106,10 +104,7 @@
           <div class="calc-stat"><span class="lbl">الإيراد المعرَّض للخطر حاليًا</span><span class="val" id="res-atrisk">—</span></div>
           <div class="calc-stat"><span class="lbl">الإيراد الذي يمكن استرداده</span><span class="val hi" id="res-recovered">—</span></div>
           <div class="calc-stat"><span class="lbl"><strong>إجمالي الأثر السنوي المقدَّر</strong></span><span class="val hi" id="res-total">—</span></div>
-          <p class="calc-methodology">
-            <strong>المنهجية:</strong> الساعات الموفَّرة = ساعات التنسيق الأسبوعية × 52 × الفروع × معدّل التخفيض. الوفورات الإدارية (ريال) = الساعات الموفَّرة × تكلفة الساعة. الإيراد المعرَّض للخطر = المهام الشهرية × قيمة المهمة × الفروع × 12 × نسبة الخطر. الإيراد المسترَد = الإيراد المعرَّض للخطر × معدّل الاسترداد. الإجمالي = الوفورات الإدارية + الإيراد المسترَد.<br /><br />
-            <strong>هذا تقدير تخطيطي، لا ضمان.</strong> يعتمد بالكامل على الأرقام والافتراضات التي تدخلها أعلاه — وليس مستمدًا من نتائج مقاسة عبر عملائنا، إذ لا تزال معظم عمليات نشر ساليس أوتو في مراحلها الأولى. عدّل كل حقل ليطابق ورشتك، واعتبر النتيجة نقطة بداية لمحادثة، لا وعدًا.
-          </p>
+          <p class="calc-methodology"> <strong>المنهجية:</strong> الساعات الموفَّرة = ساعات التنسيق الأسبوعية × 52 × الفروع × معدّل التخفيض. الوفورات الإدارية (ريال) = الساعات الموفَّرة × تكلفة الساعة. الإيراد المعرَّض للخطر = المهام الشهرية × قيمة المهمة × الفروع × 12 × نسبة الخطر. الإيراد المسترَد = الإيراد المعرَّض للخطر × معدّل الاسترداد. الإجمالي = الوفورات الإدارية + الإيراد المسترَد.<br /><br /> <strong>هذا تقدير تخطيطي، لا ضمان.</strong> يعتمد بالكامل على الأرقام والافتراضات التي تدخلها أعلاه. عدّل كل حقل ليطابق ورشتك، واعتبر النتيجة نقطة بداية لمحادثة، لا وعدًا. </p>
         </div>
       </form>
     </section>
@@ -131,7 +126,7 @@
       <div><h4>الشركة</h4><ul><li><a href="/ar/about/">من نحن</a></li><li><a href="/ar/pricing/">الأسعار</a></li><li><a href="/ar/contact/">تواصل</a></li><li><a href="/roi-calculator/">English</a></li></ul></div>
       <div><h4>الموارد والقانونية</h4><ul><li><a href="/ar/resources/faq/">الأسئلة الشائعة</a></li><li><a href="/ar/legal/privacy/">سياسة الخصوصية</a></li><li><a href="/ar/legal/terms/">شروط الاستخدام</a></li><li><a href="/ar/legal/cookies/">سياسة ملفات الارتباط</a></li></ul></div>
     </nav>
-    <div class="footer-meta"><p class="footer-loc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg><span>الرياض، المملكة العربية السعودية</span></p><p class="footer-copy">© 2026 شركة ساليسكو المحدودة · الرياض، المملكة العربية السعودية</p></div>
+    <div class="footer-meta"><div class="footer-reach"><p class="footer-loc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg><span>الرياض، المملكة العربية السعودية</span></p><a href="mailto:info@saleisco.com">info@saleisco.com</a><a href="tel:+966532001855"><bdi dir="ltr">+966 53 200 1855</bdi></a></div><p class="footer-copy">© 2026 شركة ساليسكو (Salisco Company) · السجل التجاري 7053080961</p></div>
   </footer>
   <script src="/assets/app.js"></script>
   <script src="/assets/roi-calculator.js"></script>
