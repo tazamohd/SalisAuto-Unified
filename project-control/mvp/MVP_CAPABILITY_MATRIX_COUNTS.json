@@ -100,7 +100,7 @@
       "scope": "MVP_REQUIRED",
       "screens": 7,
       "dataBacked": 7,
-      "endpoints": 20
+      "endpoints": 21
     },
     {
       "capability": "CAP-CUSTOMERS",
@@ -302,8 +302,8 @@
       "ok": true
     },
     "endpoints": {
-      "total": 1661,
-      "attributed": 1661,
+      "total": 1662,
+      "attributed": 1662,
       "ok": true
     },
     "surfaces": [

@@ -61,7 +61,7 @@ export function ApprovalPrompt({ card }: { card: CustomerWorkCard }) {
           </p>
         </div>
       </div>
-      <Button variant="primary" size="lg" onClick={() => open.mutate()} loading={open.isPending} disabled={open.isPending}>
+      <Button variant="primary" size="lg" onClick={() => open.mutate()} loading={open.isPending}>
         {t('Review and approve')}
       </Button>
       {open.isError ? (

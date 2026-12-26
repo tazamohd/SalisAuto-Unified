@@ -897,16 +897,30 @@ Acceptance: Apply the shared board acceptance checklist below. Confirm identity 
 **Port and verify CustomerJob**
 
 - Priority / suggested owner: P2 / Unassigned
-- Status: Proposed — scope dependent
+- Status: Built and checked; the differences await the owner
 - Workstream / phase: Design port / 5
 - Dependencies: SET-001; SET-002; SET-004; REM-T00; SET-006; SET-007; SET-010; FIX-014; BOARD-076; BOARD-077; FIX-005; REM-T04; REM-T05; REM-T13; REM-T14
 - Source: DESIGN; OLD-TASKS BOARD-067
 
-Candidate: customer-app. Identity: net-new proposed; confirm overlap. Historical report: Not assessed in this review.
+Identity resolved: the board is `CustomerApp.ServiceTracking` at `/customer-app/service-tracking`, not a new screen. `Client-Portal-Live-Tracking` lists every job in the portal and `Live-Service-Tracking` is the staff floor view; neither follows one job.
 
 Acceptance: Apply the shared board acceptance checklist below. Confirm identity before implementation; inspect existing work and implement only remaining gaps. Close all applicable required follow-ups or link approved deviations.
 
-- [ ] Evidence and closure disposition recorded.
+- [x] Evidence and closure disposition recorded.
+
+**Closure (2026-12-26).** Charter A015.
+
+- **What was missing.** The screen showed six stage names. It had no stage times, photos, plate, branch, bay, advisor, agreed amount or added item, and it lost the car the moment it was ready for pickup.
+- **Built.** `GET /customer-app/work/:id` returns one of the customer's own jobs, stage by stage. It carries when each stage ended, the odometer and fuel at check-in, the photos of findings an advisor released, the agreed work and its total, the estimate waiting for an answer, the bay, the branch's phone and the advisor's name. The screen draws the board from it, with the pinned "Review the added item". A customer with several cars in the workshop can move between them. "Message the workshop" opens the existing conversation, already about this job.
+- **What a customer cannot reach.** Another customer's job is 404, as is a job in another workshop; staff are refused with 403. Staff notes, the reason a stage was moved, unreleased findings and their photos, and draft estimates are not in the answer. The bay and staff tables stay closed to customers; the server looks up those two names, and the branch the car is at, itself.
+- **Known limit, not changed here.** `r_branch` holds a customer's jobs to the branch in their login. A car at another branch is a 404 here and is missing from their other screens too.
+- **Defects found and fixed on the way.**
+  - Work found during the repair could be answered from the text-message link but not from the app, which offered an approval only at the estimate stage.
+  - When a customer opened the approval page from the app, it named the customer as the service advisor, and a line they declined was assigned to them for follow-up.
+  - The app still offered an estimate the advisor had changed and not sent again.
+- **No migration.** The stage times come from the audit log, which already records every move. Number 0216 was not used.
+- **Evidence.** `server/tests/customer-work.test.ts`, `app/tests/component/customer-app-service-tracking.test.tsx`, `app/e2e/quadrants/CustomerJob.spec.ts` and `app/e2e/live/customer-tracks-job.spec.ts` (a real photo and a real message on a real server).
+- **Differences from the board** are listed in `project-control/design-port/WAVE-0.md`, *Screens — CustomerJob*, awaiting the owner.
 
 ### LIVE-D07
 

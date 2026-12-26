@@ -279,7 +279,7 @@ describe('CustomerAppAppointments — phone layout', () => {
 
 async function expectTrackingComposition() {
   expect(await screen.findByRole('heading', { level: 1, name: /Service Tracking/ })).toBeInTheDocument()
-  expect(screen.getByText('A3F8B2C1')).toBeInTheDocument()
+  expect(await screen.findByText('A3F8B2C1')).toBeInTheDocument()
   expect(screen.getByRole('heading', { level: 2, name: 'Toyota Camry 2022' })).toBeInTheDocument()
   expect(screen.getByText('stages complete')).toBeInTheDocument()
   expect(screen.getByRole('link', { name: 'Back' })).toHaveAttribute('href', '/customer-app/home')

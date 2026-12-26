@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-23",
+  "generatedAt": "2026-12-26",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -9,14 +9,14 @@
   ],
   "handEdit": "Never. Edit the source, then regenerate.",
   "totals": {
-    "endpoints": 1661,
+    "endpoints": 1662,
     "generated": 768,
-    "explicit": 893,
+    "explicit": 894,
     "unauthenticated": 37,
-    "withPermissionGuard": 1546,
+    "withPermissionGuard": 1547,
     "withOtherNamedGuard": 26,
     "idempotent": 22,
-    "withTests": 1657
+    "withTests": 1658
   },
   "collections": [
     {
@@ -20281,6 +20281,7 @@
       "contracts": [],
       "capability": "CAP-CRM",
       "tests": [
+        "TS-APP-E2E-LIVE-CUSTOMER-TRACKS-JOB-SPEC-TS",
         "TS-APP-TESTS-INBOX-TEST-TSX",
         "TS-SERVER-TESTS-PORTAL-CUSTOMER-TEST-TS"
       ]
@@ -22159,6 +22160,50 @@
       ]
     },
     {
+      "id": "API-GET-CUSTOMER-APP-WORK-ID",
+      "method": "GET",
+      "path": "/api/v1/customer-app/work/:id",
+      "source": "server/src/routes/customer-work.ts",
+      "kind": "EXPLICIT",
+      "domain": "portalcustomer",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "portalcustomer",
+      "permissionAction": "v",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "portalcustomer",
+          "action": "v",
+          "via": "requireCustomer"
+        },
+        {
+          "kind": "customer"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": true,
+      "contracts": [
+        "customer-work.CustomerWorkStage",
+        "customer-work.CustomerWorkTracking",
+        "customer-work.customerWorkParams",
+        "jobCard.JobStage",
+        "jobCard.jobStage",
+        "jobCard.odometerKm",
+        "workshop-ops.BAY_OCCUPYING_STAGES",
+        "workshop-ops.fuelEighths"
+      ],
+      "capability": "CAP-CUSTOMERAPP",
+      "tests": [
+        "TS-SERVER-TESTS-CUSTOMER-WORK-TEST-TS"
+      ]
+    },
+    {
       "id": "API-POST-CUSTOMER-APP-WORK-ID-APPROVAL-LINK",
       "method": "POST",
       "path": "/api/v1/customer-app/work/:id/approval-link",
@@ -22617,6 +22662,7 @@
         "TS-APP-E2E-DATA-TABLE-SPEC-TS",
         "TS-APP-E2E-KEYBOARD-SPEC-TS",
         "TS-APP-E2E-LIVE-CUSTOMER-PERSISTENCE-SPEC-TS",
+        "TS-APP-E2E-LIVE-CUSTOMER-TRACKS-JOB-SPEC-TS",
         "TS-APP-E2E-LIVE-DEEP-PAGE-SPEC-TS",
         "TS-APP-E2E-LIVE-RA6-ESTIMATE-CREATE-SEND-SPEC-TS",
         "TS-APP-E2E-LIVE-SAL-WRITE-INTEGRITY-SPEC-TS",
@@ -32768,6 +32814,7 @@
       ],
       "capability": "CAP-WORKSHOP",
       "tests": [
+        "TS-APP-E2E-LIVE-CUSTOMER-TRACKS-JOB-SPEC-TS",
         "TS-SERVER-TESTS-INSPECTION-FINDING-MEASUREMENTS-TEST-TS",
         "TS-SERVER-TESTS-INSPECTION-FINDING-REVIEW-TEST-TS",
         "TS-SERVER-TESTS-INSPECTION-FINDINGS-TEST-TS",
@@ -33242,6 +33289,7 @@
       "contracts": [],
       "capability": "CAP-WORKSHOP",
       "tests": [
+        "TS-SERVER-TESTS-CUSTOMER-WORK-TEST-TS",
         "TS-SERVER-TESTS-INSPECTION-FINDING-REVIEW-TEST-TS",
         "TS-SERVER-TESTS-INSPECTION-FINDINGS-TEST-TS",
         "TS-SERVER-TESTS-JOBCARD-EVIDENCE-TEST-TS",

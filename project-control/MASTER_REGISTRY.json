@@ -2298,8 +2298,7 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "appointments",
-        "jobs"
+        "appointments"
       ],
       "crud": {
         "create": false,
@@ -2963,6 +2962,7 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
+        "customer-app/work/:id",
         "jobs"
       ],
       "crud": {

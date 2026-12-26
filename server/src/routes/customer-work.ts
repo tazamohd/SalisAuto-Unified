@@ -1,6 +1,7 @@
 /** The customer's own view of work on their car (Phase 7, customer side).
  *
  *    GET  /customer-app/work                          the signed-in customer's open job cards
+ *    GET  /customer-app/work/:id                      one of their jobs, followed stage by stage
  *    POST /customer-app/work/:id/approval-link        open the approval page for their own estimate
  *
  *  **Who may call.** `portalcustomer:v` *and* the `self` scope, the same gate
@@ -18,9 +19,15 @@
  *  stored link cannot be turned back into a URL. The card therefore shows that
  *  an open link exists, and the button asks this route for a fresh one, which
  *  supersedes the SMS link (`issueLink`). That is only allowed while an open
- *  link already exists on the customer's own estimate at the `estimate` stage:
+ *  link already exists on the customer's own estimate while the car is still
+ *  being worked on (work found during the repair is a second estimate):
  *  the customer cannot reopen an estimate the workshop has not sent, or one
  *  that is already decided.
+ *
+ *  **Following one job** answers with what the workshop released and nothing
+ *  else: photos only of findings an advisor released, stage times without the
+ *  reason a stage was moved, and the branch's phone rather than a person's. The
+ *  technician's name is not sent.
  *
  *  **The gate-pass code** is served only while the pass is `issued` and not
  *  expired. When there is none the card says why: waiting on payment when the
@@ -39,6 +46,7 @@ import {
   customerWorkParams,
   type CustomerApprovalLinkResponse,
   type CustomerWorkResponse,
+  type CustomerWorkTracking,
 } from '@salis/contract'
 import type { Database } from '../db/client'
 import { withTenant, type Principal } from '../db/tenant'
@@ -68,6 +76,14 @@ export function registerCustomerWorkRoutes(app: FastifyInstance, deps: CustomerW
     const principal = principalOf(request)
     const customerId = requireCustomer(principal)
     return withTenant(deps.db, principal, (tx) => customerWork.workCards(tx, principal, customerId))
+  })
+
+  app.get('/customer-app/work/:id', async (request): Promise<CustomerWorkTracking> => {
+    const principal = principalOf(request)
+    const customerId = requireCustomer(principal)
+    const params = customerWorkParams.safeParse(request.params)
+    if (!params.success) throw badRequest('Invalid job card id.', 'id')
+    return withTenant(deps.db, principal, (tx) => customerWork.trackJob(tx, principal, customerId, params.data.id))
   })
 
   app.post('/customer-app/work/:id/approval-link', async (request, reply): Promise<CustomerApprovalLinkResponse> => {

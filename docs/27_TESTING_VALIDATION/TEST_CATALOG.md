@@ -12,7 +12,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-12-26
 
-1363 spec files containing 12948 test cases.
+1365 spec files containing 12973 test cases.
 
 ## What this document claims, and what it does not
 
@@ -22,8 +22,8 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
-| UNIT_OR_API | 997 | 9446 | Handler behaviour, repository seam, presentation |
-| E2E | 151 | 981 | Whole journeys through the browser, including content assertions |
+| UNIT_OR_API | 998 | 9469 | Handler behaviour, repository seam, presentation |
+| E2E | 152 | 983 | Whole journeys through the browser, including content assertions |
 | FINANCIAL_INTEGRITY | 81 | 853 | Money arithmetic, VAT, invoice and payment consistency |
 | CONTRACT | 65 | 755 | The shared rule functions both sides depend on |
 | INVENTORY_INTEGRITY | 37 | 504 | Stock movement, reservation, procurement receipt arithmetic |
@@ -35,9 +35,9 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Surface | Suites | Cases |
 | --- | --- | --- |
-| server | 461 | 5826 |
-| app | 683 | 5613 |
-| browser | 170 | 1113 |
+| server | 461 | 5833 |
+| app | 684 | 5629 |
+| browser | 171 | 1115 |
 
 ## Suites
 
@@ -80,6 +80,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/e2e/live/booking-services.spec.ts` | E2E | 1 | frontdesk |
 | `app/e2e/live/branch-create.spec.ts` | E2E | 2 | — |
 | `app/e2e/live/customer-persistence.spec.ts` | E2E | 2 | — |
+| `app/e2e/live/customer-tracks-job.spec.ts` | E2E | 1 | — |
 | `app/e2e/live/deep-page.spec.ts` | E2E | 3 | — |
 | `app/e2e/live/diagnostic-report.spec.ts` | E2E | 1 | technician |
 | `app/e2e/live/estimate-approval.spec.ts` | E2E | 2 | — |
@@ -132,7 +133,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/e2e/quadrants/CustomerBooking.spec.ts` | E2E | 2 | customer |
 | `app/e2e/quadrants/CustomerEstimate.spec.ts` | E2E | 5 | — |
 | `app/e2e/quadrants/CustomerHome.spec.ts` | E2E | 4 | customer |
-| `app/e2e/quadrants/CustomerJob.spec.ts` | E2E | 4 | customer |
+| `app/e2e/quadrants/CustomerJob.spec.ts` | E2E | 5 | customer |
 | `app/e2e/quadrants/CustomerPay.spec.ts` | E2E | 4 | customer |
 | `app/e2e/quadrants/CustomerProfile.spec.ts` | E2E | 8 | owner |
 | `app/e2e/quadrants/Customers.spec.ts` | E2E | 9 | owner |
@@ -365,6 +366,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/component/customer-app-notifications.test.tsx` | UNIT_OR_API | 5 | customer |
 | `app/tests/component/customer-app-orders.test.tsx` | UNIT_OR_API | 4 | customer |
 | `app/tests/component/customer-app-profile.test.tsx` | UNIT_OR_API | 4 | customer |
+| `app/tests/component/customer-app-service-tracking.test.tsx` | UNIT_OR_API | 15 | customer |
 | `app/tests/component/customer-app-wallet.test.tsx` | UNIT_OR_API | 7 | customer |
 | `app/tests/component/customer-app-workshop-flow.test.tsx` | UNIT_OR_API | 6 | customer |
 | `app/tests/component/customer-approval-demo.test.tsx` | UNIT_OR_API | 8 | advisor, customer |
@@ -481,7 +483,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/component/portal-customer-booking.test.tsx` | UNIT_OR_API | 5 | customer |
 | `app/tests/component/portal-customer-vehicles.test.tsx` | UNIT_OR_API | 4 | owner, customer, technician |
 | `app/tests/component/portal-kiosk-phone.test.tsx` | UNIT_OR_API | 4 | frontdesk |
-| `app/tests/component/portal-self-service.test.tsx` | UNIT_OR_API | 25 | owner, manager, customer, supplier, technician |
+| `app/tests/component/portal-self-service.test.tsx` | UNIT_OR_API | 26 | owner, manager, customer, supplier, technician |
 | `app/tests/component/portal-supplier-phone.test.tsx` | UNIT_OR_API | 5 | supplier |
 | `app/tests/component/portal-technician-phone.test.tsx` | UNIT_OR_API | 7 | technician, qc |
 | `app/tests/component/portals/ClientPortalPrivacyRequests.test.tsx` | UNIT_OR_API | 1 | customer |
@@ -1068,7 +1070,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `server/tests/customer-segments.test.ts` | UNIT_OR_API | 13 | owner, manager, advisor, technician, frontdesk, accountant, parts |
 | `server/tests/customer-self-profile.test.ts` | UNIT_OR_API | 9 | customer, owner |
 | `server/tests/customer-self-scope.test.ts` | UNIT_OR_API | 14 | advisor, customer, manager, technician |
-| `server/tests/customer-work.test.ts` | UNIT_OR_API | 7 | customer, advisor |
+| `server/tests/customer-work.test.ts` | UNIT_OR_API | 14 | customer, advisor, qc, technician |
 | `server/tests/daily-close.test.ts` | UNIT_OR_API | 14 | manager, technician, advisor, owner |
 | `server/tests/dashboard-widgets.test.ts` | UNIT_OR_API | 6 | advisor, owner, customer |
 | `server/tests/data-import.test.ts` | UNIT_OR_API | 21 | owner, parts, customer, technician, advisor, manager, hr |

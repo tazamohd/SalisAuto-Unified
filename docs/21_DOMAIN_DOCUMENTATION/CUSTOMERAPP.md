@@ -12,11 +12,11 @@
 
 # Domain — Customer mobile application
 
-**Status:** GENERATED · **Capability:** CAP-CUSTOMERAPP · **Sources as of:** 2026-12-25
+**Status:** GENERATED · **Capability:** CAP-CUSTOMERAPP · **Sources as of:** 2026-12-26
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-RETENTION** (Retain customers). It comprises 11 screens, 26 API endpoints and 0 entities, with no permission module of its own — the customer app renders inside the portal's `portalcustomer` module.
+This domain serves the objective **OBJ-RETENTION** (Retain customers). It comprises 11 screens, 27 API endpoints and 0 entities, with no permission module of its own — the customer app renders inside the portal's `portalcustomer` module.
 
 **This domain has no permission module of its own.** Its screens are grouped by their registry `domain` instead — the registry files them that way because they are pre-authorization, unauthenticated, or reference material rather than a gated business surface.
 
@@ -61,6 +61,7 @@ _No entity is owned exclusively by this domain._
 | POST | `/api/v1/customer-app/wallet/tokens` | portalcustomer:v | explicit | — | 1 |
 | DELETE | `/api/v1/customer-app/wallet/tokens/:id` | portalcustomer:v | explicit | — | 1 |
 | GET | `/api/v1/customer-app/work` | portalcustomer:v | explicit | — | 1 |
+| GET | `/api/v1/customer-app/work/:id` | portalcustomer:v | explicit | — | 1 |
 | POST | `/api/v1/customer-app/work/:id/approval-link` | portalcustomer:v | explicit | — | 1 |
 
 ## Business rules

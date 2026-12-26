@@ -12,7 +12,7 @@
 
 # Domain — CRM and sales
 
-**Status:** GENERATED · **Capability:** CAP-CRM · **Sources as of:** 2026-12-14
+**Status:** GENERATED · **Capability:** CAP-CRM · **Sources as of:** 2026-12-26
 
 ## Purpose and scope
 
@@ -121,7 +121,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/crm/opportunities/bulk-delete` | crm:? | generated | — | 2 |
 | POST | `/api/v1/crm/opportunities/bulk-update` | crm:? | generated | — | 2 |
 | GET | `/api/v1/crm/opportunities/export` | crm:? | generated | — | 2 |
-| GET | `/api/v1/crm/portal-messages` | crm:v | explicit | — | 2 |
+| GET | `/api/v1/crm/portal-messages` | crm:v | explicit | — | 3 |
 | POST | `/api/v1/crm/portal-messages` | crm:c | explicit | — | 2 |
 | GET | `/api/v1/crm/public-leads` | crm:v | explicit | — | 1 |
 | GET | `/api/v1/crm/public-leads/:id` | crm:v | explicit | — | 1 |

@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1363,
-    "cases": 12948,
+    "suites": 1365,
+    "cases": 12973,
     "byKind": {
       "INVENTORY_INTEGRITY": 504,
       "ACCESSIBILITY": 22,
-      "E2E": 981,
+      "E2E": 983,
       "FINANCIAL_INTEGRITY": 853,
       "SECURITY": 364,
-      "UNIT_OR_API": 9446,
+      "UNIT_OR_API": 9469,
       "CONTRACT": 755,
       "DATA_FIDELITY": 23
     }
@@ -1660,6 +1660,40 @@
           "method": null,
           "path": "/customers",
           "norm": "customers"
+        }
+      ],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-E2E-LIVE-CUSTOMER-TRACKS-JOB-SPEC-TS",
+      "file": "app/e2e/live/customer-tracks-job.spec.ts",
+      "kind": "E2E",
+      "surface": "browser",
+      "describes": [],
+      "cases": [
+        "a customer follows their job, sees what was released to them, and opens the added item"
+      ],
+      "caseCount": 1,
+      "touches": [
+        {
+          "method": "GET",
+          "path": "/api/v1/customers",
+          "norm": "customers"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/inspection-findings/${row._id}/media",
+          "norm": "inspection-findings/*/media"
+        },
+        {
+          "method": null,
+          "path": "/customer-app/service-tracking",
+          "norm": "customer-app/service-tracking"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/crm/portal-messages",
+          "norm": "crm/portal-messages"
         }
       ],
       "touchesRoles": []
@@ -4017,10 +4051,11 @@
       "cases": [
         "CustomerJob — phone",
         "title row with back, the car, the stage timeline",
+        "one step is under way, drawn as a blue ring, and no time or person is made up",
         "CustomerJob — wide viewport",
         "the phone frame centres rather than stretching"
       ],
-      "caseCount": 4,
+      "caseCount": 5,
       "touches": [
         {
           "method": null,
@@ -4031,6 +4066,11 @@
           "method": null,
           "path": "/customer-app/home",
           "norm": "customer-app/home"
+        },
+        {
+          "method": null,
+          "path": "/portal-communications",
+          "norm": "portal-communications"
         }
       ],
       "touchesRoles": [
@@ -11994,6 +12034,68 @@
       ]
     },
     {
+      "id": "TS-APP-TESTS-COMPONENT-CUSTOMER-APP-SERVICE-TRACKING-TEST-TSX",
+      "file": "app/tests/component/customer-app-service-tracking.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "CustomerJob, live"
+      ],
+      "cases": [
+        "says when each stage was finished and what was recorded in it",
+        "puts the current step on the stage under way, not on the item waiting beside it",
+        "names the car, its plate, branch and bay, and the time it should be ready",
+        "prefers the live estimate to the promise, and gives neither while the work is paused",
+        "shows four photos and how many more there are, opening the inspection report",
+        "calls the branch and writes to the workshop about this job",
+        "opens the added item from its one pinned action",
+        "says nothing where nothing was recorded",
+        "keeps following a car that is ready but not collected, and leads to its pickup code",
+        "follows the job named in the address and lists the customer’s other cars",
+        "calls the first estimate \"Needs your approval\", not an added item",
+        "keeps its title and way back while loading and when the jobs cannot be read",
+        "holds the advisor card’s place while the record is read",
+        "keeps the stages when the record cannot be read, says so, and tries again",
+        "reads in Arabic, with the Arabic names the workshop recorded"
+      ],
+      "caseCount": 15,
+      "touches": [
+        {
+          "method": null,
+          "path": "/estimate-approval",
+          "norm": "estimate-approval"
+        },
+        {
+          "method": null,
+          "path": "/customer-app/service-tracking",
+          "norm": "customer-app/service-tracking"
+        },
+        {
+          "method": null,
+          "path": "/customer-portal/health-check-report",
+          "norm": "customer-portal/health-check-report"
+        },
+        {
+          "method": null,
+          "path": "/portal-communications",
+          "norm": "portal-communications"
+        },
+        {
+          "method": null,
+          "path": "/customer-app/orders",
+          "norm": "customer-app/orders"
+        },
+        {
+          "method": null,
+          "path": "/customer-app/home",
+          "norm": "customer-app/home"
+        }
+      ],
+      "touchesRoles": [
+        "customer"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-COMPONENT-CUSTOMER-APP-WALLET-TEST-TSX",
       "file": "app/tests/component/customer-app-wallet.test.tsx",
       "kind": "UNIT_OR_API",
@@ -15326,6 +15428,7 @@
         "Reviews & Chat: rates a finished job and shows the service desk’s reply in the thread",
         "Portal Dashboard: shows the server’s outstanding balance, not a sum of rows",
         "Communications: sends a message about one of the customer’s own jobs",
+        "Communications: opened from a job, the message is already about that job",
         "Vendor Portal: an unlinked login is told so",
         "Vendor Portal: lists the supplier’s own orders and quotations",
         "Vendor Portal on a phone: the phone title, rows as cards in bare sections",
@@ -15343,8 +15446,14 @@
         "keeps the bulletin at the end of the wide row on a desktop",
         "keeps the empty, no-API and error states on a phone"
       ],
-      "caseCount": 25,
-      "touches": [],
+      "caseCount": 26,
+      "touches": [
+        {
+          "method": null,
+          "path": "/portal-communications",
+          "norm": "portal-communications"
+        }
+      ],
       "touchesRoles": [
         "owner",
         "manager",
@@ -40266,7 +40375,8 @@
       "surface": "server",
       "describes": [
         "GET /customer-app/work",
-        "POST /customer-app/work/:id/approval-link"
+        "POST /customer-app/work/:id/approval-link",
+        "GET /customer-app/work/:id"
       ],
       "cases": [
         "shows the approval card, the owing job and the pickup code to the customer who owns them",
@@ -40275,9 +40385,16 @@
         "agrees with the portal gate-pass endpoint on the pass and its state for the same card",
         "refuses staff with 403 instead of serving every customer",
         "mints a link the public approval page accepts, for the customer\\'s own estimate",
-        "answers 404 for another customer\\'s job and 409 when nothing awaits approval"
+        "answers 404 for another customer\\'s job and 409 when nothing awaits approval",
+        "follows the job stage by stage, with what the workshop recorded and released",
+        "sends no staff note, no unreleased finding or photo, no reason and no draft estimate",
+        "is a 404 for another customer of the workshop and for a customer of another one",
+        "names and gives the phone of the branch the car is at, when the customer is registered at another",
+        "refuses staff, and a job id that is not one",
+        "lets the customer answer work found during the repair, still in the advisor\\'s name",
+        "stops offering an estimate the advisor changed and has not sent again"
       ],
-      "caseCount": 7,
+      "caseCount": 14,
       "touches": [
         {
           "method": "POST",
@@ -40308,11 +40425,23 @@
           "method": "GET",
           "path": "/api/v1/public/estimates/${encodeURIComponent(token)}",
           "norm": "public/estimates/*"
+        },
+        {
+          "method": "GET",
+          "path": "/customer-app/work/${id}",
+          "norm": "customer-app/work/*"
+        },
+        {
+          "method": "GET",
+          "path": "/inspection-media/${hiddenPhoto}/file",
+          "norm": "inspection-media/*/file"
         }
       ],
       "touchesRoles": [
         "customer",
-        "advisor"
+        "advisor",
+        "qc",
+        "technician"
       ]
     },
     {

@@ -50,8 +50,8 @@
     "capabilities": 18,
     "screensMapped": 474,
     "screensTotal": 474,
-    "endpointsMapped": 1661,
-    "endpointsTotal": 1661
+    "endpointsMapped": 1662,
+    "endpointsTotal": 1662
   },
   "capabilities": [
     {
@@ -2865,7 +2865,7 @@
       "objective": "OBJ-RETENTION",
       "gate": "with no permission module of its own — the customer app renders inside the portal's `portalcustomer` module",
       "objectiveName": "Retain customers",
-      "endpointCount": 26,
+      "endpointCount": 27,
       "endpoints": [
         "API-GET-CUSTOMER-APP-CARD-PAYMENTS",
         "API-POST-CUSTOMER-APP-CARD-PAYMENTS-ID-CANCEL",
@@ -2892,6 +2892,7 @@
         "API-POST-CUSTOMER-APP-WALLET-TOKENS",
         "API-DELETE-CUSTOMER-APP-WALLET-TOKENS-ID",
         "API-GET-CUSTOMER-APP-WORK",
+        "API-GET-CUSTOMER-APP-WORK-ID",
         "API-POST-CUSTOMER-APP-WORK-ID-APPROVAL-LINK"
       ],
       "screenCount": 11,

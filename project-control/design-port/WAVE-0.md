@@ -3418,3 +3418,32 @@ Differences from the board, awaiting the owner:
 | "His jobs" opens "My jobs" | It goes to the job cards assigned to this technician, further down | "My jobs" is the signed-in technician's own list |
 | Professional accreditation, valid to a Hijri year | Listed with the other certificates when HR records it, with a Gregorian date | Certificates are stored with one calendar |
 | Only the week | Active jobs, rating, open and completed cards, the assigned job cards and hours by week are below | The screen already held them |
+
+## Screens — CustomerJob, 2026-12-26 (BOARD-067)
+
+Boards: `CustomerJob{,.Dark}.dc.html`. Screen: `CustomerApp.ServiceTracking` at `/customer-app/service-tracking`. There is no Mobile board because the board draws a phone; a wide screen centres the same column.
+
+Now as drawn: the car card with plate, branch, bay and expected time; the timeline with the time of each finished stage, a blue ring on the stage under way and an orange mark on the item waiting; the photo strip; the advisor with call and message; the pinned orange action.
+
+Differences from the board, awaiting the owner:
+
+| Board | Screen | Why |
+|---|---|---|
+| Names the technician, and who received the car | Neither is named | Whether customers see staff names here is the owner's decision. The advisor is named, as on the approval page |
+| "No critical remarks" under the inspection | Counts of the photos and findings released, and how many are urgent | A finding still with the workshop is not shown, so the screen cannot say there is nothing critical |
+| 12 photos of the car | Photos of released findings only | The other photos were never released to the customer |
+| Call goes to the advisor | It goes to the branch's phone, and is hidden when the branch has none | No work phone is recorded for an advisor, and a private one must not be shown |
+| "We will send you a WhatsApp" | "We send you a notification here" | The in-app notification is always filed; WhatsApp depends on the customer's choice and on a provider being connected |
+| Approved amount "+ VAT" | One amount, VAT included | It is the total the customer agreed to |
+| "3 mm" beside the added item | The item's name and its amount | The reading is on the estimate page the action opens |
+| Fuel as ½ | 4/8 | It is stored in eighths |
+| Always a time of day | The date too, when it is not today | A job can take more than a day |
+| Each label in Arabic and English | The reader's language only, apart from the timeline's heading | As on the other customer screens |
+| Its own title bar and no tabs | The customer app's header and four tabs stay | They are on every customer screen |
+| No heading on the timeline | "Progress" and how many stages are complete | Kept from the screen as it was |
+| One job | The customer's other cars in the workshop are listed below | Otherwise a second car could not be followed |
+| Quality check: "road test and final check" | "A final check before the car is handed back" | Not every job has a road test, so the note does not promise one |
+| No empty state is drawn | "No active service", with no button | Whether it should lead to booking is the owner's decision |
+| Two initials in the advisor's picture | One | The shared avatar draws one everywhere |
+| English "Inspection", "Estimate approved", "Needs your approval" (added item), "ETA" | "Multi-point check", "Estimate approval", "Added item needs your approval", "Ready around" | The Arabic is the board's; the shared English keys carry other Arabic elsewhere in the app |
+| Title at 17px | 18px | The title size of every customer screen |

@@ -217,7 +217,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | PATCH | `/api/v1/inspection-findings/:id` | jobcards:? | generated | — | 6 |
 | POST | `/api/v1/inspection-findings/:id/advisor-release` | estimates:e | explicit | — | 5 |
 | GET | `/api/v1/inspection-findings/:id/history` | jobcards:v | explicit | — | 1 |
-| POST | `/api/v1/inspection-findings/:id/media` | jobcards:c | explicit | — | 7 |
+| POST | `/api/v1/inspection-findings/:id/media` | jobcards:c | explicit | — | 8 |
 | POST | `/api/v1/inspection-findings/:id/request-check` | jobcards:e | explicit | — | 5 |
 | POST | `/api/v1/inspection-findings/:id/supervisor-decision` | jobcards:a | explicit | — | 5 |
 | POST | `/api/v1/inspection-findings/bulk-delete` | jobcards:? | generated | — | 2 |
@@ -229,7 +229,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | DELETE | `/api/v1/inspection-media/:id` | jobcards:? | generated | — | 2 |
 | GET | `/api/v1/inspection-media/:id` | jobcards:? | generated | — | 2 |
 | PATCH | `/api/v1/inspection-media/:id` | jobcards:? | generated | — | 3 |
-| GET | `/api/v1/inspection-media/:id/file` | jobcards:v | explicit | — | 5 |
+| GET | `/api/v1/inspection-media/:id/file` | jobcards:v | explicit | — | 6 |
 | GET | `/api/v1/inspection-media/:id/history` | jobcards:v | explicit | — | 1 |
 | GET | `/api/v1/inspection-media/:id/url` | jobcards:v | explicit | — | 1 |
 | POST | `/api/v1/inspection-media/bulk-delete` | jobcards:? | generated | — | 2 |
