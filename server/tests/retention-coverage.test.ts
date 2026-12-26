@@ -50,11 +50,13 @@ const principal = () => systemPrincipal(SEED.orgId, SEED.systemUserId)
 const SUBJECT_NAME = 'Zzyzx Erasure-Probe Alqahtani'
 
 /** `customers.phone` is UNIQUE per tenant and this fixture is seeded more than
- *  once, so the probe values that must be unique are derived from the subject's
- *  own id and returned for the sweep to look for. The name is shared on purpose:
+ *  once, so the probe values that must be unique are made per subject and
+ *  returned for the sweep to look for. The phone counts up, because digits
+ *  taken from an id mostly collapse to zeros and two subjects could collide. The name is shared on purpose:
  *  it is the thing that gets copied around, and a single spelling is what makes
  *  the sweep's one assertion meaningful. */
-const phoneFor = (customerId: string) => `+96650${customerId.slice(-7).replace(/\D/g, '0')}`
+let subjectsSeeded = 0
+const nextPhone = () => `+96650${7_310_000 + ++subjectsSeeded}`
 const licenceFor = (customerId: string) => `LIC-ZZYZX-${customerId.slice(-8)}`
 
 interface Seeded {
@@ -81,7 +83,7 @@ async function seedSubject(): Promise<Seeded> {
   const vehicleId = ulid()
   const jobCardId = ulid()
   const plate = `ZZX ${customerId.slice(-4)}`
-  const phone = phoneFor(customerId)
+  const phone = nextPhone()
   const licence = licenceFor(customerId)
 
   await platform(async (tx) => {

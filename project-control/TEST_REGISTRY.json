@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1350,
-    "cases": 12836,
+    "suites": 1352,
+    "cases": 12846,
     "byKind": {
       "INVENTORY_INTEGRITY": 504,
       "ACCESSIBILITY": 22,
       "E2E": 978,
       "FINANCIAL_INTEGRITY": 853,
       "SECURITY": 364,
-      "UNIT_OR_API": 9342,
+      "UNIT_OR_API": 9352,
       "CONTRACT": 750,
       "DATA_FIDELITY": 23
     }
@@ -7437,19 +7437,33 @@
       "kind": "UNIT_OR_API",
       "surface": "app",
       "describes": [
-        "Delete account — live"
+        "Delete account — live",
+        "Delete account — customer app, live"
       ],
       "cases": [
         "sends nothing on the first press; asks for the password first",
         "will not send an empty password",
         "posts the password to /auth/delete-account and ends the session",
         "shows a wrong password beside the field, and keeps the session",
-        "in Arabic, the last-owner refusal is Arabic too"
+        "in Arabic, the last-owner refusal is Arabic too",
+        "posts the customer’s password to /auth/delete-account"
       ],
-      "caseCount": 5,
-      "touches": [],
+      "caseCount": 6,
+      "touches": [
+        {
+          "method": null,
+          "path": "/auth/refresh",
+          "norm": "auth/refresh"
+        },
+        {
+          "method": null,
+          "path": "/auth/delete-account",
+          "norm": "auth/delete-account"
+        }
+      ],
       "touchesRoles": [
-        "advisor"
+        "advisor",
+        "customer"
       ]
     },
     {
@@ -20204,7 +20218,7 @@
       "surface": "app",
       "describes": [
         "CustomerAppProfile (account section)",
-        "CustomerAppProfile (delete account through the erasure flow)"
+        "CustomerAppProfile (data erasure request)"
       ],
       "cases": [
         "reads the signed-in customer’s own record: number, name, mobile, email and branch",
@@ -20213,11 +20227,12 @@
         "says who may see this when the server denies the caller",
         "keeps the screen honest when the session has expired",
         "names the offline state instead of an empty frame",
+        "offers account deletion beside the request, and says a demo has no account",
         "files an erasure request after the confirm dialog and stops at “request submitted”",
         "refuses to submit a body that names another customer — there is no such field",
         "says the request could not be submitted when the server refuses it"
       ],
-      "caseCount": 9,
+      "caseCount": 10,
       "touches": [],
       "touchesRoles": [
         "customer"
@@ -22224,6 +22239,27 @@
       "touchesRoles": []
     },
     {
+      "id": "TS-APP-TESTS-NATIVE-BUILD-CONFIG-TEST-TS",
+      "file": "app/tests/native-build-config.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "native build gate",
+        "mobile workflow"
+      ],
+      "cases": [
+        "fails a live build with no API address, naming the variable to set",
+        "passes a live https API without widening the web policy",
+        "builds a demo only with no API at all",
+        "still refuses a cross-origin API the web policy does not name",
+        "refuses to sign anything but a live build, in both jobs",
+        "takes the API address from a variable, never from a literal"
+      ],
+      "caseCount": 6,
+      "touches": [],
+      "touchesRoles": []
+    },
+    {
       "id": "TS-APP-TESTS-NATIVE-CI-BUILD-TEST-TSX",
       "file": "app/tests/native-ci-build.test.tsx",
       "kind": "UNIT_OR_API",
@@ -22253,6 +22289,7 @@
       "cases": [
         "follows an absolute link to this app",
         "keeps the query and hash a deep link carries",
+        "brings a hosted payment page back to the customer app with its query",
         "follows the app’s own custom scheme",
         "normalises a custom-scheme link that arrives with extra slashes",
         "follows a multi-segment custom-scheme link",
@@ -22264,7 +22301,7 @@
         "refuses a javascript: payload",
         "treats a bare path as this app’s, since that is what it resolves to"
       ],
-      "caseCount": 12,
+      "caseCount": 13,
       "touches": [
         {
           "method": null,
@@ -29300,9 +29337,10 @@
         "refuses the only owner of an organization, and says what to do",
         "allows an owner to leave once another owner exists",
         "deletes a customer portal account and keeps the workshop’s customer record",
+        "erases a customer’s mobile number, PIN and trusted devices, and nobody else’s",
         "serialises two owners deleting at once: one goes, the other is refused as the last owner"
       ],
-      "caseCount": 9,
+      "caseCount": 10,
       "touches": [
         {
           "method": "POST",
@@ -29340,6 +29378,7 @@
         "advisor",
         "manager",
         "customer",
+        "frontdesk",
         "qc",
         "hr"
       ]
@@ -49975,6 +50014,19 @@
           "norm": "invoices/*/payments"
         }
       ],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-SERVER-TESTS-NATIVE-CORS-TEST-TS",
+      "file": "server/tests/native-cors.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "CORS for the packaged apps"
+      ],
+      "cases": [],
+      "caseCount": 0,
+      "touches": [],
       "touchesRoles": []
     },
     {
