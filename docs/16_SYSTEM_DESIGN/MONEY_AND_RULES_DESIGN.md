@@ -8,7 +8,7 @@
 
 # Money and business-rule design
 
-**Status:** GENERATED · **Sources as of:** 2026-12-25
+**Status:** GENERATED · **Sources as of:** 2026-12-26
 
 ## Money is an integer count of halalas
 
@@ -144,6 +144,11 @@ A rule that lives only in a component is a rule a second component will contradi
 | BR-PROMOTIONS-normalizeDiscountCode | Normalizes a typed code for lookup and for storage: trimmed, upper-cased, spaces and dashes removed. `save 10` and `SAVE-10` are the same code. | HELPER | promotions | `promotions.ts` |
 | BR-PROMOTIONS-PERCENT_MAX_BPS | 100 % in basis points. A code cannot be worth more than the document. | CONSTANT | promotions | `promotions.ts` |
 | BR-PROMOTIONS-quoteDiscountCode | What a code is worth right now on a document worth `subtotalHalalas`, or the failure that says why it may not be used. The route stores the `discountHalalas` from here and never a figure the client sent. | HELPER | promotions | `promotions.ts` |
+| BR-ROTATION-datesBetween | Every date in `[from, to]`, in order. | HELPER | rotation | `rotation.ts` |
+| BR-ROTATION-inclusiveDays | Days in `[from, to]`, both ends included; below 1 when `to` is before `from`. | HELPER | rotation | `rotation.ts` |
+| BR-ROTATION-ROTATION_MAX_CYCLE_DAYS | The longest repeating cycle: eight weeks. | CONSTANT | rotation | `rotation.ts` |
+| BR-ROTATION-ROTATION_MAX_RANGE_DAYS | The longest range one generation may cover, both ends included. | CONSTANT | rotation | `rotation.ts` |
+| BR-ROTATION-rotationDayIndex | The 0-based day of the cycle `date` falls on. The cycle starts on `anchorDate` and repeats in both directions; `offsetDays` moves one person that many days further along it. | HELPER | rotation | `rotation.ts` |
 | BR-SERVICE-TRACKING-jobEtaMs | The job's estimated finish, as epoch milliseconds, or null when it cannot be stated: no expected duration recorded, or the work is paused. | HELPER | service-tracking | `service-tracking.ts` |
 | BR-SERVICE-TRACKING-remainingWorkMinutes | Minutes of work still owed on a job. Never negative. | HELPER | service-tracking | `service-tracking.ts` |
 | BR-SERVICE-TRACKING-SERVICE_MOVE_EVENTS | The moves a customer is told about, in the order a job normally meets them. | CONSTANT | service-tracking | `service-tracking.ts` |

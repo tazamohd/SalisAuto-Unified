@@ -8,9 +8,9 @@
 
 # Data dictionary
 
-**Status:** GENERATED · **Source of truth:** `server/src/db/schema/` · **Sources as of:** 2026-12-25
+**Status:** GENERATED · **Source of truth:** `server/src/db/schema/` · **Sources as of:** 2026-12-26
 
-Every column of every table, 5437 in total.
+Every column of every table, 5499 in total.
 
 ## `organizations`
 
@@ -5506,11 +5506,17 @@ One shift on the roster (`drizzle/0040_staff_scheduling_reviews.sql`). `workDate
 | `published_at` | timestamptz | nullable | — | — | — |
 | `published_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
 | `notes` | text | nullable | — | — | — |
+| `source` | varchar(12) | NOT NULL | — | 'manual' | — |
+| `rotation_assignment_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `shift_template_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `rotation_date` | date | nullable | — | — | — |
 
 | Index | Unique | Columns |
 | --- | --- | --- |
 | `staff_schedules_org_day_idx` | no | orgId, branchId, workDate |
 | `staff_schedules_employee_idx` | no | orgId, employeeId, workDate |
+| `staff_schedules_rotation_draft_idx` | no | orgId, branchId, workDate |
+| `staff_schedules_rotation_day_idx` | yes | orgId, rotationAssignmentId, rotationDate |
 
 ## `performance_criteria`
 
@@ -5707,6 +5713,96 @@ The lines of an employee's cost breakdown: allowances, provisions, amortised ben
 | --- | --- | --- |
 | `employee_cost_lines_org_employee_code_idx` | yes | orgId, employeeId, code |
 | `employee_cost_lines_employee_idx` | no | orgId, employeeId, sort |
+
+## `shift_templates`
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `code` | varchar(16) | NOT NULL | — | — | — |
+| `name` | varchar(120) | NOT NULL | — | — | — |
+| `name_ar` | varchar(120) | nullable | — | — | — |
+| `start_minute` | integer | NOT NULL | — | — | — |
+| `end_minute` | integer | NOT NULL | — | — | — |
+| `break_minutes` | integer | NOT NULL | — | 0 | — |
+| `role_label` | varchar(80) | nullable | — | — | presentation string from the design bundle |
+| `active` | boolean | NOT NULL | — | true | — |
+
+## `rotation_patterns`
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `name` | varchar(120) | NOT NULL | — | — | — |
+| `name_ar` | varchar(120) | nullable | — | — | — |
+| `cycle_days` | integer | NOT NULL | — | — | — |
+| `anchor_date` | date | NOT NULL | — | — | — |
+| `active` | boolean | NOT NULL | — | true | — |
+| `notes` | text | nullable | — | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `rotation_patterns_branch_idx` | no | orgId, branchId, active |
+
+## `rotation_pattern_days`
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `pattern_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
+| `day_index` | integer | NOT NULL | — | — | — |
+| `shift_template_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `rotation_pattern_days_once_idx` | yes | orgId, patternId, dayIndex |
+
+## `rotation_assignments`
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `pattern_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
+| `employee_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
+| `offset_days` | integer | NOT NULL | — | 0 | — |
+| `effective_from` | date | NOT NULL | — | — | — |
+| `effective_to` | date | nullable | — | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `rotation_assignments_pattern_idx` | no | orgId, patternId |
 
 ## `leads`
 

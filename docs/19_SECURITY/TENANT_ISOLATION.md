@@ -8,13 +8,13 @@
 
 # Tenant and branch isolation
 
-**Status:** GENERATED · **Source of truth:** the migrations · **Sources as of:** 2026-12-25
+**Status:** GENERATED · **Source of truth:** the migrations · **Sources as of:** 2026-12-26
 
 ## Position
 
 Isolation is a database policy, not a `WHERE` clause. A `WHERE` clause is something a developer has to remember; a policy is something the database applies whether they remembered or not.
 
-**326 tables have row-level security enabled**, all of them with `FORCE` so the migration role that owns the table is subject to the same policies — without `FORCE` the owner silently bypasses isolation. Of 285 tenant-scoped tables, **0 lack a policy**.
+**330 tables have row-level security enabled**, all of them with `FORCE` so the migration role that owns the table is subject to the same policies — without `FORCE` the owner silently bypasses isolation. Of 289 tenant-scoped tables, **0 lack a policy**.
 
 ## Request context
 
@@ -1114,6 +1114,26 @@ Multiple PERMISSIVE policies are OR-ed. A "branch scope" permissive policy besid
 | `r_own_insert` | `job_part_requests` | RESTRICTIVE | INSERT | — |
 | `r_own_update` | `job_part_requests` | RESTRICTIVE | UPDATE | `(SELECT app_scope()) NOT IN ('own','assigned') OR requested_by = (SELECT app_user())` |
 | `r_own_delete` | `job_part_requests` | RESTRICTIVE | DELETE | `(SELECT app_scope()) NOT IN ('own','assigned') OR requested_by = (SELECT app_user())` |
+| `p_tenant` | `shift_templates` | PERMISSIVE | ALL | `(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())` |
+| `r_branch` | `shift_templates` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())` |
+| `r_own` | `shift_templates` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('own','assigned')` |
+| `r_self` | `shift_templates` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'self'` |
+| `r_external` | `shift_templates` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'external'` |
+| `p_tenant` | `rotation_patterns` | PERMISSIVE | ALL | `(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())` |
+| `r_branch` | `rotation_patterns` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())` |
+| `r_own` | `rotation_patterns` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('own','assigned')` |
+| `r_self` | `rotation_patterns` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'self'` |
+| `r_external` | `rotation_patterns` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'external'` |
+| `p_tenant` | `rotation_pattern_days` | PERMISSIVE | ALL | `(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())` |
+| `r_branch` | `rotation_pattern_days` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())` |
+| `r_own` | `rotation_pattern_days` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('own','assigned')` |
+| `r_self` | `rotation_pattern_days` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'self'` |
+| `r_external` | `rotation_pattern_days` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'external'` |
+| `p_tenant` | `rotation_assignments` | PERMISSIVE | ALL | `(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())` |
+| `r_branch` | `rotation_assignments` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())` |
+| `r_own` | `rotation_assignments` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('own','assigned')` |
+| `r_self` | `rotation_assignments` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'self'` |
+| `r_external` | `rotation_assignments` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'external'` |
 
 ## Triggers
 
@@ -1466,6 +1486,10 @@ Multiple PERMISSIVE policies are OR-ed. A "branch scope" permissive policy besid
 | `arrival_signoffs_bump_version` | `arrival_signoffs` | `bump_version` | `server/drizzle/0199_arrival_signoffs.sql` |
 | `job_card_notes_bump_version` | `job_card_notes` | `bump_version` | `server/drizzle/0201_job_card_notes.sql` |
 | `appointment_services_bump_version` | `appointment_services` | `bump_version` | `server/drizzle/0204_booking_services.sql` |
+| `shift_templates_bump_version` | `shift_templates` | `bump_version` | `server/drizzle/0207_shift_rotation.sql` |
+| `rotation_patterns_bump_version` | `rotation_patterns` | `bump_version` | `server/drizzle/0207_shift_rotation.sql` |
+| `rotation_pattern_days_bump_version` | `rotation_pattern_days` | `bump_version` | `server/drizzle/0207_shift_rotation.sql` |
+| `rotation_assignments_bump_version` | `rotation_assignments` | `bump_version` | `server/drizzle/0207_shift_rotation.sql` |
 
 ## Sequence: a request that reads tenant data
 

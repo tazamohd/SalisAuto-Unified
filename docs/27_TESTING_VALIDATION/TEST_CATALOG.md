@@ -10,9 +10,9 @@
 
 # Test catalogue
 
-**Status:** GENERATED · **Sources as of:** 2026-12-25
+**Status:** GENERATED · **Sources as of:** 2026-12-26
 
-1330 spec files containing 12631 test cases.
+1332 spec files containing 12664 test cases.
 
 ## What this document claims, and what it does not
 
@@ -22,7 +22,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
-| UNIT_OR_API | 976 | 9188 | Handler behaviour, repository seam, presentation |
+| UNIT_OR_API | 978 | 9221 | Handler behaviour, repository seam, presentation |
 | E2E | 146 | 975 | Whole journeys through the browser, including content assertions |
 | FINANCIAL_INTEGRITY | 78 | 805 | Money arithmetic, VAT, invoice and payment consistency |
 | CONTRACT | 61 | 750 | The shared rule functions both sides depend on |
@@ -35,8 +35,8 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Surface | Suites | Cases |
 | --- | --- | --- |
-| server | 449 | 5619 |
-| app | 671 | 5514 |
+| server | 450 | 5645 |
+| app | 672 | 5521 |
 | browser | 165 | 1107 |
 
 ## Suites
@@ -523,6 +523,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/component/signature-pad.test.tsx` | UNIT_OR_API | 4 | — |
 | `app/tests/component/smart-damage-assessment.test.tsx` | UNIT_OR_API | 2 | advisor |
 | `app/tests/component/staff-performance-review.test.tsx` | UNIT_OR_API | 17 | hr, manager, technician |
+| `app/tests/component/staff-rotation.test.tsx` | UNIT_OR_API | 7 | owner, technician |
 | `app/tests/component/staff-scheduling-flow.test.tsx` | UNIT_OR_API | 4 | technician, manager |
 | `app/tests/component/staff-scheduling.test.tsx` | UNIT_OR_API | 8 | manager, technician |
 | `app/tests/component/StageProgressBar.test.tsx` | UNIT_OR_API | 5 | — |
@@ -1289,6 +1290,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `server/tests/rls-gap-tables.test.ts` | UNIT_OR_API | 7 | — |
 | `server/tests/rls-initplan.test.ts` | UNIT_OR_API | 2 | — |
 | `server/tests/role-workshop-permissions.test.ts` | UNIT_OR_API | 5 | owner, frontdesk, procurement, manager, parts, accountant |
+| `server/tests/rotation.test.ts` | UNIT_OR_API | 26 | owner, manager, technician |
 | `server/tests/route-optimiser.test.ts` | UNIT_OR_API | 11 | — |
 | `server/tests/rules.test.ts` | CONTRACT | 25 | manager, owner, technician, qc, frontdesk, callcenter, supplier, customer, advisor |
 | `server/tests/sales-targets.test.ts` | UNIT_OR_API | 6 | owner, technician, callcenter |

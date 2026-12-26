@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-25",
+  "generatedAt": "2026-12-26",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -50,8 +50,8 @@
     "capabilities": 18,
     "screensMapped": 472,
     "screensTotal": 472,
-    "endpointsMapped": 1615,
-    "endpointsTotal": 1615
+    "endpointsMapped": 1627,
+    "endpointsTotal": 1627
   },
   "capabilities": [
     {
@@ -1481,7 +1481,7 @@
       ],
       "objective": "OBJ-CAPACITY",
       "objectiveName": "Use technician capacity well",
-      "endpointCount": 136,
+      "endpointCount": 148,
       "endpoints": [
         "API-GET-COMMISSIONS-RULES",
         "API-POST-COMMISSIONS-RULES",
@@ -1565,6 +1565,18 @@
         "API-GET-REPORTS-TECHNICIAN-KPIS-TECHNICIANID-SERIES",
         "API-GET-REPORTS-TECHNICIAN-KPIS-DAY-LENGTHS",
         "API-GET-REPORTS-TECHNICIAN-LEADERBOARD",
+        "API-GET-ROTATION",
+        "API-POST-ROTATION-ASSIGNMENTS",
+        "API-DELETE-ROTATION-ASSIGNMENTS-ID",
+        "API-PATCH-ROTATION-ASSIGNMENTS-ID",
+        "API-POST-ROTATION-PATTERNS",
+        "API-DELETE-ROTATION-PATTERNS-ID",
+        "API-PATCH-ROTATION-PATTERNS-ID",
+        "API-POST-ROTATION-GENERATE",
+        "API-POST-ROTATION-PREVIEW",
+        "API-POST-SHIFT-TEMPLATES",
+        "API-DELETE-SHIFT-TEMPLATES-ID",
+        "API-PATCH-SHIFT-TEMPLATES-ID",
         "API-STAFFSCHEDULES-GET-LIST",
         "API-STAFFSCHEDULES-POST-LIST",
         "API-STAFFSCHEDULES-DELETEID",

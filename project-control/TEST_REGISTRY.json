@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-25",
+  "generatedAt": "2026-12-26",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1330,
-    "cases": 12631,
+    "suites": 1332,
+    "cases": 12664,
     "byKind": {
       "INVENTORY_INTEGRITY": 504,
       "ACCESSIBILITY": 22,
       "E2E": 975,
       "FINANCIAL_INTEGRITY": 805,
       "SECURITY": 364,
-      "UNIT_OR_API": 9188,
+      "UNIT_OR_API": 9221,
       "CONTRACT": 750,
       "DATA_FIDELITY": 23
     }
@@ -16305,6 +16305,31 @@
       "touchesRoles": [
         "hr",
         "manager",
+        "technician"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-STAFF-ROTATION-TEST-TSX",
+      "file": "app/tests/component/staff-rotation.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "reaching the Rotation view",
+        "the Rotation view"
+      ],
+      "cases": [
+        "is a second view of the rota for a manager",
+        "is not offered to a technician",
+        "shows loading until the plan arrives",
+        "shows a failed read with a retry that reads again",
+        "previews a range and reports the clashes only as a count",
+        "sends a new template with its times as minutes, overnight past midnight",
+        "reads in Arabic"
+      ],
+      "caseCount": 7,
+      "touches": [],
+      "touchesRoles": [
+        "owner",
         "technician"
       ]
     },
@@ -57960,6 +57985,177 @@
         "manager",
         "parts",
         "accountant"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-ROTATION-TEST-TS",
+      "file": "server/tests/rotation.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "who reaches the rotation",
+        "generating",
+        "changing assignments and patterns",
+        "what a person did to a generated shift survives the next run",
+        "changing an assignment tidies the drafts it made",
+        "leave",
+        "writes beside each other",
+        "refusals",
+        "generating beside other writers",
+        "dates outside any roster",
+        "days a person has already decided",
+        "changing a pattern"
+      ],
+      "cases": [
+        "shows a technician no template, pattern or assignment, and lets them generate nothing",
+        "answers another organisation with 404 on read, write and generation",
+        "keeps a branch manager to their branch and off organisation-wide templates",
+        "refuses another branch's template in a pattern",
+        "drafts the cycle, previews without writing, and repeats to the same roster",
+        "leaves published and hand-edited shifts exactly as they were",
+        "counts a clash in a branch the caller cannot see and says nothing else about it",
+        "skips days of approved leave",
+        "refuses a second rotation over the same days in words a manager can act on",
+        "refuses a cycle shorter than where someone on it starts",
+        "takes the drafts with a removed assignment and keeps the published shift",
+        "does not roster a moved shift again, and keeps the draft of the day it moved to",
+        "removes the drafts outside a shortened period and can roster them again",
+        "removes every future draft when the start day in the cycle moves",
+        "is honoured when it was filed under a branch the caller cannot see",
+        "leaves the caller in their own scope after the lookup, in the same transaction",
+        "is not run into by an overnight shift that starts the day before",
+        "holds every assignment and pattern write while the branch is generating",
+        "holds the removal of an assignment too",
+        "does not deadlock with a shift being added by hand",
+        "names the code when a template code is taken",
+        "does not deadlock with a payroll run being drafted",
+        "does not deadlock with a bulk move",
+        "answers a deadlock that still happens as a conflict to try again, in both languages",
+        "stay decided when the assignment is removed and made again",
+        "keeps the drafts when only the name changes"
+      ],
+      "caseCount": 26,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/shift-templates",
+          "norm": "shift-templates"
+        },
+        {
+          "method": "POST",
+          "path": "/rotation-patterns",
+          "norm": "rotation-patterns"
+        },
+        {
+          "method": "POST",
+          "path": "/rotation-assignments",
+          "norm": "rotation-assignments"
+        },
+        {
+          "method": "GET",
+          "path": "/rotation",
+          "norm": "rotation"
+        },
+        {
+          "method": "POST",
+          "path": "/rotation/generate",
+          "norm": "rotation/generate"
+        },
+        {
+          "method": "PATCH",
+          "path": "/shift-templates/${shift.id}",
+          "norm": "shift-templates/*"
+        },
+        {
+          "method": "DELETE",
+          "path": "/shift-templates/${shared.id}",
+          "norm": "shift-templates/*"
+        },
+        {
+          "method": "POST",
+          "path": "/rotation/preview",
+          "norm": "rotation/preview"
+        },
+        {
+          "method": "PATCH",
+          "path": "/staff-schedules/${first!.id}",
+          "norm": "staff-schedules/*"
+        },
+        {
+          "method": "PATCH",
+          "path": "/rotation-assignments/${assignment.id}",
+          "norm": "rotation-assignments/*"
+        },
+        {
+          "method": "PATCH",
+          "path": "/rotation-patterns/${pattern.id}",
+          "norm": "rotation-patterns/*"
+        },
+        {
+          "method": "DELETE",
+          "path": "/rotation-assignments/${assignment.id}",
+          "norm": "rotation-assignments/*"
+        },
+        {
+          "method": "DELETE",
+          "path": "/staff-schedules/${id}",
+          "norm": "staff-schedules/*"
+        },
+        {
+          "method": "POST",
+          "path": "/staff-schedules/bulk-delete",
+          "norm": "staff-schedules/bulk-delete"
+        },
+        {
+          "method": "DELETE",
+          "path": "/rotation-patterns/${spare.id}",
+          "norm": "rotation-patterns/*"
+        },
+        {
+          "method": null,
+          "path": "/rotation-patterns",
+          "norm": "rotation-patterns"
+        },
+        {
+          "method": null,
+          "path": "/rotation/generate",
+          "norm": "rotation/generate"
+        },
+        {
+          "method": null,
+          "path": "/rotation-assignments",
+          "norm": "rotation-assignments"
+        },
+        {
+          "method": "POST",
+          "path": "/payroll/runs",
+          "norm": "payroll/runs"
+        },
+        {
+          "method": "POST",
+          "path": "/payroll/runs/${run._id}/draft",
+          "norm": "payroll/runs/*/draft"
+        },
+        {
+          "method": "POST",
+          "path": "/staff-schedules/${action}",
+          "norm": "staff-schedules/*"
+        },
+        {
+          "method": "POST",
+          "path": "/staff-schedules/bulk-update",
+          "norm": "staff-schedules/bulk-update"
+        },
+        {
+          "method": "POST",
+          "path": "/staff-schedules",
+          "norm": "staff-schedules"
+        }
+      ],
+      "touchesRoles": [
+        "owner",
+        "manager",
+        "technician"
       ]
     },
     {

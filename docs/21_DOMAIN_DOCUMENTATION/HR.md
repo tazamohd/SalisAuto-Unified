@@ -12,11 +12,11 @@
 
 # Domain — HR and payroll
 
-**Status:** GENERATED · **Capability:** CAP-HR · **Sources as of:** 2026-12-25
+**Status:** GENERATED · **Capability:** CAP-HR · **Sources as of:** 2026-12-26
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-CAPACITY** (Use technician capacity well). It comprises 21 screens, 136 API endpoints and 3 entities, gated by the `hr`, `technicians`, `performance`, `timeclock` permission modules.
+This domain serves the objective **OBJ-CAPACITY** (Use technician capacity well). It comprises 21 screens, 148 API endpoints and 3 entities, gated by the `hr`, `technicians`, `performance`, `timeclock` permission modules.
 
 
 ## Actors
@@ -113,11 +113,11 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/payroll/lines/bulk-update` | hr:? | generated | — | 2 |
 | GET | `/api/v1/payroll/lines/export` | hr:? | generated | — | 2 |
 | GET | `/api/v1/payroll/runs` | hr:? | generated | — | 3 |
-| POST | `/api/v1/payroll/runs` | hr:? | generated | — | 19 |
+| POST | `/api/v1/payroll/runs` | hr:? | generated | — | 20 |
 | DELETE | `/api/v1/payroll/runs/:id` | hr:? | generated | — | 3 |
 | GET | `/api/v1/payroll/runs/:id` | hr:? | generated | — | 5 |
 | PATCH | `/api/v1/payroll/runs/:id` | hr:? | generated | — | 5 |
-| POST | `/api/v1/payroll/runs/:id/draft` | hr:e | explicit | — | 1 |
+| POST | `/api/v1/payroll/runs/:id/draft` | hr:e | explicit | — | 2 |
 | GET | `/api/v1/payroll/runs/:id/history` | hr:v | explicit | — | 1 |
 | POST | `/api/v1/payroll/runs/:id/post` | hr:e | explicit | — | 8 |
 | POST | `/api/v1/payroll/runs/bulk-delete` | hr:? | generated | — | 3 |
@@ -147,14 +147,26 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/reports/technician-kpis/:technicianId/series` | hr:v | explicit | — | 1 |
 | GET | `/api/v1/reports/technician-kpis/day-lengths` | technicians:v | explicit | — | 1 |
 | GET | `/api/v1/reports/technician-leaderboard` | hr:v | explicit | — | 1 |
+| GET | `/api/v1/rotation` | technicians:v | explicit | — | 1 |
+| POST | `/api/v1/rotation-assignments` | technicians:c | explicit | — | 1 |
+| DELETE | `/api/v1/rotation-assignments/:id` | technicians:d | explicit | — | 1 |
+| PATCH | `/api/v1/rotation-assignments/:id` | technicians:e | explicit | — | 1 |
+| POST | `/api/v1/rotation-patterns` | technicians:c | explicit | — | 1 |
+| DELETE | `/api/v1/rotation-patterns/:id` | technicians:d | explicit | — | 1 |
+| PATCH | `/api/v1/rotation-patterns/:id` | technicians:e | explicit | — | 1 |
+| POST | `/api/v1/rotation/generate` | technicians:c | explicit | — | 1 |
+| POST | `/api/v1/rotation/preview` | technicians:c | explicit | — | 1 |
+| POST | `/api/v1/shift-templates` | technicians:c | explicit | — | 1 |
+| DELETE | `/api/v1/shift-templates/:id` | technicians:d | explicit | — | 1 |
+| PATCH | `/api/v1/shift-templates/:id` | technicians:e | explicit | — | 1 |
 | GET | `/api/v1/staff-schedules` | technicians:? | generated | — | 1 |
-| POST | `/api/v1/staff-schedules` | technicians:? | generated | — | 2 |
-| DELETE | `/api/v1/staff-schedules/:id` | technicians:? | generated | — | 1 |
+| POST | `/api/v1/staff-schedules` | technicians:? | generated | — | 3 |
+| DELETE | `/api/v1/staff-schedules/:id` | technicians:? | generated | — | 2 |
 | GET | `/api/v1/staff-schedules/:id` | technicians:? | generated | — | 2 |
-| PATCH | `/api/v1/staff-schedules/:id` | technicians:? | generated | — | 1 |
+| PATCH | `/api/v1/staff-schedules/:id` | technicians:? | generated | — | 2 |
 | GET | `/api/v1/staff-schedules/:id/history` | technicians:v | explicit | — | 1 |
-| POST | `/api/v1/staff-schedules/bulk-delete` | technicians:? | generated | — | 1 |
-| POST | `/api/v1/staff-schedules/bulk-update` | technicians:? | generated | — | 1 |
+| POST | `/api/v1/staff-schedules/bulk-delete` | technicians:? | generated | — | 2 |
+| POST | `/api/v1/staff-schedules/bulk-update` | technicians:? | generated | — | 2 |
 | GET | `/api/v1/staff-schedules/export` | technicians:? | generated | — | 2 |
 | GET | `/api/v1/technicians` | technicians:? | generated | — | 11 |
 | GET | `/api/v1/technicians/:id` | technicians:? | generated | — | 2 |

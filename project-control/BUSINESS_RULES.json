@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-25",
+  "generatedAt": "2026-12-26",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -8,10 +8,10 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "Every entry names the function that enforces it. A rule with no function here is a rule nothing enforces.",
   "totals": {
-    "rules": 167,
+    "rules": 172,
     "guards": 33,
     "calculations": 4,
-    "constants": 33
+    "constants": 35
   },
   "rules": [
     {
@@ -1267,6 +1267,61 @@
       "messages": [],
       "enforcedIn": "packages/contract/src/rules/promotions.ts",
       "evidence": "packages/contract/src/rules/promotions.ts"
+    },
+    {
+      "id": "BR-ROTATION-datesBetween",
+      "name": "datesBetween",
+      "domain": "rotation",
+      "kind": "HELPER",
+      "statement": "Every date in `[from, to]`, in order.",
+      "section": null,
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/rotation.ts",
+      "evidence": "packages/contract/src/rules/rotation.ts"
+    },
+    {
+      "id": "BR-ROTATION-inclusiveDays",
+      "name": "inclusiveDays",
+      "domain": "rotation",
+      "kind": "HELPER",
+      "statement": "Days in `[from, to]`, both ends included; below 1 when `to` is before `from`.",
+      "section": null,
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/rotation.ts",
+      "evidence": "packages/contract/src/rules/rotation.ts"
+    },
+    {
+      "id": "BR-ROTATION-ROTATION_MAX_CYCLE_DAYS",
+      "name": "ROTATION_MAX_CYCLE_DAYS",
+      "domain": "rotation",
+      "kind": "CONSTANT",
+      "statement": "The longest repeating cycle: eight weeks.",
+      "section": null,
+      "value": "56",
+      "enforcedIn": "packages/contract/src/rules/rotation.ts",
+      "evidence": "packages/contract/src/rules/rotation.ts"
+    },
+    {
+      "id": "BR-ROTATION-ROTATION_MAX_RANGE_DAYS",
+      "name": "ROTATION_MAX_RANGE_DAYS",
+      "domain": "rotation",
+      "kind": "CONSTANT",
+      "statement": "The longest range one generation may cover, both ends included.",
+      "section": null,
+      "value": "62",
+      "enforcedIn": "packages/contract/src/rules/rotation.ts",
+      "evidence": "packages/contract/src/rules/rotation.ts"
+    },
+    {
+      "id": "BR-ROTATION-rotationDayIndex",
+      "name": "rotationDayIndex",
+      "domain": "rotation",
+      "kind": "HELPER",
+      "statement": "The 0-based day of the cycle `date` falls on. The cycle starts on `anchorDate` and repeats in both directions; `offsetDays` moves one person that many days further along it.",
+      "section": null,
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/rotation.ts",
+      "evidence": "packages/contract/src/rules/rotation.ts"
     },
     {
       "id": "BR-SERVICE-TRACKING-jobEtaMs",

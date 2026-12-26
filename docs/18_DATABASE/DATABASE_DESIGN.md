@@ -8,9 +8,9 @@
 
 # Database design
 
-**Status:** GENERATED · **Sources as of:** 2026-12-25
+**Status:** GENERATED · **Sources as of:** 2026-12-26
 
-PostgreSQL, accessed through Drizzle ORM. 296 tables, 5437 columns, 207 migrations.
+PostgreSQL, accessed through Drizzle ORM. 300 tables, 5499 columns, 208 migrations.
 
 ## Migrations
 
@@ -223,24 +223,25 @@ PostgreSQL, accessed through Drizzle ORM. 296 tables, 5437 columns, 207 migratio
 | `server/drizzle/0204_booking_services.sql` | — |
 | `server/drizzle/0205_qc_road_test.sql` | — |
 | `server/drizzle/0206_issued_parts_follow_the_job.sql` | — |
+| `server/drizzle/0207_shift_rotation.sql` | — |
 
 ## Structural guarantees
 
 | Guarantee | Mechanism | Coverage |
 | --- | --- | --- |
-| Tenant isolation | RLS policy `p_tenant` on `org_id`, PERMISSIVE | 326 tables |
-| Branch narrowing | RLS policy `r_branch`, RESTRICTIVE so it is AND-ed | 326 tables |
-| Row ownership | RLS policy `r_own` for the own/self/assigned scopes | 43 tables |
-| Owner cannot bypass | `FORCE ROW LEVEL SECURITY` | 326 tables |
+| Tenant isolation | RLS policy `p_tenant` on `org_id`, PERMISSIVE | 330 tables |
+| Branch narrowing | RLS policy `r_branch`, RESTRICTIVE so it is AND-ed | 330 tables |
+| Row ownership | RLS policy `r_own` for the own/self/assigned scopes | 47 tables |
+| Owner cannot bypass | `FORCE ROW LEVEL SECURITY` | 330 tables |
 | Optimistic concurrency | `bump_version` BEFORE UPDATE trigger | every table in the tenant array |
 | Audit immutability | Trigger raising `insufficient_privilege` on UPDATE/DELETE | `audit_log` |
 | Idempotency | Unique index on `(org_id, key, endpoint)` + stored response | `idempotency_keys` |
-| Soft delete | `deleted_at`, filtered by the generic router | 276 tables |
+| Soft delete | `deleted_at`, filtered by the generic router | 280 tables |
 | Money integrity | `bigint` halalas, never `numeric` | 88 tables carry money |
 
 ## Referential integrity — read this before drawing conclusions from an ERD
 
-Only **499 of 908** relationships are backed by a database foreign key, and those are almost entirely `org_id`. The remaining 409 are `*_id` columns with no constraint. Integrity for those is the application's job, and there is no cascade.
+Only **509 of 922** relationships are backed by a database foreign key, and those are almost entirely `org_id`. The remaining 413 are `*_id` columns with no constraint. Integrity for those is the application's job, and there is no cascade.
 
 The practical consequences: an orphaned reference is possible and will not be refused by the database; deleting a parent does not clean up children (though deletes are soft anyway); and a join that assumes a row exists needs to handle its absence.
 
@@ -660,6 +661,8 @@ The practical consequences: an orphaned reference is possible and will not be re
 | `technician_profiles` | `technician_profiles_user_idx` | no | orgId, userId |
 | `staff_schedules` | `staff_schedules_org_day_idx` | no | orgId, branchId, workDate |
 | `staff_schedules` | `staff_schedules_employee_idx` | no | orgId, employeeId, workDate |
+| `staff_schedules` | `staff_schedules_rotation_draft_idx` | no | orgId, branchId, workDate |
+| `staff_schedules` | `staff_schedules_rotation_day_idx` | yes | orgId, rotationAssignmentId, rotationDate |
 | `performance_criteria` | `performance_criteria_org_code_idx` | yes | orgId, code |
 | `performance_reviews` | `performance_reviews_once_per_period_idx` | yes | orgId, employeeId, periodStart, periodEnd |
 | `performance_reviews` | `performance_reviews_org_idx` | no | orgId, branchId, status |
@@ -676,6 +679,9 @@ The practical consequences: an orphaned reference is possible and will not be re
 | `employee_cost_profiles` | `employee_cost_profiles_org_employee_idx` | yes | orgId, employeeId |
 | `employee_cost_lines` | `employee_cost_lines_org_employee_code_idx` | yes | orgId, employeeId, code |
 | `employee_cost_lines` | `employee_cost_lines_employee_idx` | no | orgId, employeeId, sort |
+| `rotation_patterns` | `rotation_patterns_branch_idx` | no | orgId, branchId, active |
+| `rotation_pattern_days` | `rotation_pattern_days_once_idx` | yes | orgId, patternId, dayIndex |
+| `rotation_assignments` | `rotation_assignments_pattern_idx` | no | orgId, patternId |
 | `leads` | `leads_stage_idx` | no | orgId, stage |
 | `public_leads` | `public_leads_org_idx` | no | orgId, status |
 | `public_leads` | `public_leads_promoted_lead_idx` | no | promotedLeadId |

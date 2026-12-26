@@ -10,7 +10,7 @@
 
 # API — hr
 
-**Status:** GENERATED · **Sources as of:** 2026-12-25 · 86 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-12-26 · 86 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -52,11 +52,11 @@
 | POST | `/api/v1/payroll/lines/bulk-update` | hr:? | token | `payrollLines` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/payroll/lines/export` | hr:? | token | `payrollLines` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/payroll/runs` | hr:? | token | `payrollRuns` | — | 3 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| POST | `/api/v1/payroll/runs` | hr:? | token | `payrollRuns` | — | 19 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| POST | `/api/v1/payroll/runs` | hr:? | token | `payrollRuns` | — | 20 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | DELETE | `/api/v1/payroll/runs/:id` | hr:? | token | `payrollRuns` | — | 3 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/payroll/runs/:id` | hr:? | token | `payrollRuns` | — | 5 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | PATCH | `/api/v1/payroll/runs/:id` | hr:? | token | `payrollRuns` | — | 5 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| POST | `/api/v1/payroll/runs/:id/draft` | hr:e | token | — | — | 1 | `server/src/routes/payroll.ts` |
+| POST | `/api/v1/payroll/runs/:id/draft` | hr:e | token | — | — | 2 | `server/src/routes/payroll.ts` |
 | GET | `/api/v1/payroll/runs/:id/history` | hr:v | token | — | — | 1 | `server/src/routes/history.ts` |
 | POST | `/api/v1/payroll/runs/:id/post` | hr:e | token | — | — | 8 | `server/src/routes/payroll.ts` |
 | POST | `/api/v1/payroll/runs/bulk-delete` | hr:? | token | `payrollRuns` | — | 3 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |

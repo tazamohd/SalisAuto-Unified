@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-25",
+  "generatedAt": "2026-12-26",
   "generator": "tools/docs/generators/control.mjs",
   "statusValues": [
     "MISSING",
@@ -684,8 +684,8 @@
     {
       "path": "09_SYSTEM_ANALYSIS/REQUIREMENTS_CATALOG.md",
       "section": "09_SYSTEM_ANALYSIS",
-      "bytes": 68262,
-      "lines": 467,
+      "bytes": 68808,
+      "lines": 471,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -739,8 +739,8 @@
     {
       "path": "10_SCENARIOS_USE_CASES/USE_CASE_CATALOG.md",
       "section": "10_SCENARIOS_USE_CASES",
-      "bytes": 69363,
-      "lines": 431,
+      "bytes": 71084,
+      "lines": 442,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -827,8 +827,8 @@
     {
       "path": "13_DATA_MODELING/DATA_DICTIONARY.md",
       "section": "13_DATA_MODELING",
-      "bytes": 513250,
-      "lines": 8808,
+      "bytes": 517995,
+      "lines": 8904,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -838,8 +838,8 @@
     {
       "path": "13_DATA_MODELING/ENTITY_CATALOG.md",
       "section": "13_DATA_MODELING",
-      "bytes": 32266,
-      "lines": 353,
+      "bytes": 32664,
+      "lines": 357,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -860,8 +860,8 @@
     {
       "path": "13_DATA_MODELING/RELATIONSHIP_CATALOG.md",
       "section": "13_DATA_MODELING",
-      "bytes": 128018,
-      "lines": 1044,
+      "bytes": 130009,
+      "lines": 1058,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -948,8 +948,8 @@
     {
       "path": "16_SYSTEM_DESIGN/MONEY_AND_RULES_DESIGN.md",
       "section": "16_SYSTEM_DESIGN",
-      "bytes": 62436,
-      "lines": 228,
+      "bytes": 63198,
+      "lines": 233,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -981,7 +981,7 @@
     {
       "path": "17_API_INTEGRATION/API_OVERVIEW.md",
       "section": "17_API_INTEGRATION",
-      "bytes": 6781,
+      "bytes": 6782,
       "lines": 120,
       "type": "GENERATED",
       "archived": false,
@@ -1421,8 +1421,8 @@
     {
       "path": "17_API_INTEGRATION/endpoints/technicians.md",
       "section": "17_API_INTEGRATION",
-      "bytes": 3361,
-      "lines": 40,
+      "bytes": 4694,
+      "lines": 52,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1454,8 +1454,8 @@
     {
       "path": "18_DATABASE/DATABASE_DESIGN.md",
       "section": "18_DATABASE",
-      "bytes": 62734,
-      "lines": 849,
+      "bytes": 63260,
+      "lines": 855,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1553,8 +1553,8 @@
     {
       "path": "19_SECURITY/TENANT_ISOLATION.md",
       "section": "19_SECURITY",
-      "bytes": 180963,
-      "lines": 1492,
+      "bytes": 183918,
+      "lines": 1516,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1718,8 +1718,8 @@
     {
       "path": "21_DOMAIN_DOCUMENTATION/HR.md",
       "section": "21_DOMAIN_DOCUMENTATION",
-      "bytes": 27719,
-      "lines": 400,
+      "bytes": 28632,
+      "lines": 412,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1927,8 +1927,8 @@
     {
       "path": "27_TESTING_VALIDATION/TEST_CATALOG.md",
       "section": "27_TESTING_VALIDATION",
-      "bytes": 114824,
-      "lines": 1376,
+      "bytes": 114996,
+      "lines": 1378,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,

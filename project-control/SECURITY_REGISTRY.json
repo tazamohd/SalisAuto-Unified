@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-25",
+  "generatedAt": "2026-12-26",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -265,6 +265,9 @@
       "retention_policies",
       "retention_run_items",
       "retention_runs",
+      "rotation_assignments",
+      "rotation_pattern_days",
+      "rotation_patterns",
       "saas_plans",
       "safety_incidents",
       "sales_playbook_entries",
@@ -274,6 +277,7 @@
       "service_bays",
       "service_reminders",
       "services",
+      "shift_templates",
       "shipments",
       "staff_schedules",
       "storage_slots",
@@ -593,6 +597,9 @@
       "retention_policies",
       "retention_run_items",
       "retention_runs",
+      "rotation_assignments",
+      "rotation_pattern_days",
+      "rotation_patterns",
       "saas_plans",
       "safety_incidents",
       "sales_playbook_entries",
@@ -602,6 +609,7 @@
       "service_bays",
       "service_reminders",
       "services",
+      "shift_templates",
       "shipments",
       "staff_schedules",
       "storage_slots",
@@ -10375,6 +10383,186 @@
         "predicate": "(SELECT app_scope()) NOT IN ('own','assigned') OR requested_by = (SELECT app_user())",
         "purpose": null,
         "file": "server/drizzle/0206_issued_parts_follow_the_job.sql"
+      },
+      {
+        "name": "p_tenant",
+        "appliesTo": "shift_templates",
+        "type": "PERMISSIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())",
+        "purpose": null,
+        "file": "server/drizzle/0207_shift_rotation.sql"
+      },
+      {
+        "name": "r_branch",
+        "appliesTo": "shift_templates",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())",
+        "purpose": null,
+        "file": "server/drizzle/0207_shift_rotation.sql"
+      },
+      {
+        "name": "r_own",
+        "appliesTo": "shift_templates",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) NOT IN ('own','assigned')",
+        "purpose": null,
+        "file": "server/drizzle/0207_shift_rotation.sql"
+      },
+      {
+        "name": "r_self",
+        "appliesTo": "shift_templates",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) <> 'self'",
+        "purpose": null,
+        "file": "server/drizzle/0207_shift_rotation.sql"
+      },
+      {
+        "name": "r_external",
+        "appliesTo": "shift_templates",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) <> 'external'",
+        "purpose": null,
+        "file": "server/drizzle/0207_shift_rotation.sql"
+      },
+      {
+        "name": "p_tenant",
+        "appliesTo": "rotation_patterns",
+        "type": "PERMISSIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())",
+        "purpose": null,
+        "file": "server/drizzle/0207_shift_rotation.sql"
+      },
+      {
+        "name": "r_branch",
+        "appliesTo": "rotation_patterns",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())",
+        "purpose": null,
+        "file": "server/drizzle/0207_shift_rotation.sql"
+      },
+      {
+        "name": "r_own",
+        "appliesTo": "rotation_patterns",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) NOT IN ('own','assigned')",
+        "purpose": null,
+        "file": "server/drizzle/0207_shift_rotation.sql"
+      },
+      {
+        "name": "r_self",
+        "appliesTo": "rotation_patterns",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) <> 'self'",
+        "purpose": null,
+        "file": "server/drizzle/0207_shift_rotation.sql"
+      },
+      {
+        "name": "r_external",
+        "appliesTo": "rotation_patterns",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) <> 'external'",
+        "purpose": null,
+        "file": "server/drizzle/0207_shift_rotation.sql"
+      },
+      {
+        "name": "p_tenant",
+        "appliesTo": "rotation_pattern_days",
+        "type": "PERMISSIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())",
+        "purpose": null,
+        "file": "server/drizzle/0207_shift_rotation.sql"
+      },
+      {
+        "name": "r_branch",
+        "appliesTo": "rotation_pattern_days",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())",
+        "purpose": null,
+        "file": "server/drizzle/0207_shift_rotation.sql"
+      },
+      {
+        "name": "r_own",
+        "appliesTo": "rotation_pattern_days",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) NOT IN ('own','assigned')",
+        "purpose": null,
+        "file": "server/drizzle/0207_shift_rotation.sql"
+      },
+      {
+        "name": "r_self",
+        "appliesTo": "rotation_pattern_days",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) <> 'self'",
+        "purpose": null,
+        "file": "server/drizzle/0207_shift_rotation.sql"
+      },
+      {
+        "name": "r_external",
+        "appliesTo": "rotation_pattern_days",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) <> 'external'",
+        "purpose": null,
+        "file": "server/drizzle/0207_shift_rotation.sql"
+      },
+      {
+        "name": "p_tenant",
+        "appliesTo": "rotation_assignments",
+        "type": "PERMISSIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())",
+        "purpose": null,
+        "file": "server/drizzle/0207_shift_rotation.sql"
+      },
+      {
+        "name": "r_branch",
+        "appliesTo": "rotation_assignments",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())",
+        "purpose": null,
+        "file": "server/drizzle/0207_shift_rotation.sql"
+      },
+      {
+        "name": "r_own",
+        "appliesTo": "rotation_assignments",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) NOT IN ('own','assigned')",
+        "purpose": null,
+        "file": "server/drizzle/0207_shift_rotation.sql"
+      },
+      {
+        "name": "r_self",
+        "appliesTo": "rotation_assignments",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) <> 'self'",
+        "purpose": null,
+        "file": "server/drizzle/0207_shift_rotation.sql"
+      },
+      {
+        "name": "r_external",
+        "appliesTo": "rotation_assignments",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) <> 'external'",
+        "purpose": null,
+        "file": "server/drizzle/0207_shift_rotation.sql"
       }
     ],
     "triggers": [
@@ -12460,6 +12648,30 @@
         "table": "appointment_services",
         "function": "bump_version",
         "file": "server/drizzle/0204_booking_services.sql"
+      },
+      {
+        "name": "shift_templates_bump_version",
+        "table": "shift_templates",
+        "function": "bump_version",
+        "file": "server/drizzle/0207_shift_rotation.sql"
+      },
+      {
+        "name": "rotation_patterns_bump_version",
+        "table": "rotation_patterns",
+        "function": "bump_version",
+        "file": "server/drizzle/0207_shift_rotation.sql"
+      },
+      {
+        "name": "rotation_pattern_days_bump_version",
+        "table": "rotation_pattern_days",
+        "function": "bump_version",
+        "file": "server/drizzle/0207_shift_rotation.sql"
+      },
+      {
+        "name": "rotation_assignments_bump_version",
+        "table": "rotation_assignments",
+        "function": "bump_version",
+        "file": "server/drizzle/0207_shift_rotation.sql"
       }
     ],
     "contextFunctions": [
@@ -12469,9 +12681,9 @@
       "app_scope()"
     ],
     "coverage": {
-      "tenantScopedTables": 285,
-      "rlsEnabled": 326,
-      "forced": 326,
+      "tenantScopedTables": 289,
+      "rlsEnabled": 330,
+      "forced": 330,
       "tenantScopedWithoutRls": [],
       "rlsWithoutForce": []
     },
@@ -12682,7 +12894,8 @@
       "server/drizzle/0203_invoice_estimate_release.sql",
       "server/drizzle/0204_booking_services.sql",
       "server/drizzle/0205_qc_road_test.sql",
-      "server/drizzle/0206_issued_parts_follow_the_job.sql"
+      "server/drizzle/0206_issued_parts_follow_the_job.sql",
+      "server/drizzle/0207_shift_rotation.sql"
     ]
   },
   "authenticationSurface": [
