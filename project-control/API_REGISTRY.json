@@ -9,14 +9,14 @@
   ],
   "handEdit": "Never. Edit the source, then regenerate.",
   "totals": {
-    "endpoints": 1614,
+    "endpoints": 1654,
     "generated": 768,
-    "explicit": 846,
+    "explicit": 886,
     "unauthenticated": 36,
-    "withPermissionGuard": 1503,
-    "withOtherNamedGuard": 23,
-    "idempotent": 21,
-    "withTests": 1610
+    "withPermissionGuard": 1541,
+    "withOtherNamedGuard": 25,
+    "idempotent": 22,
+    "withTests": 1650
   },
   "collections": [
     {
@@ -13471,6 +13471,7 @@
       "contracts": [],
       "capability": "CAP-IDENTITY",
       "tests": [
+        "TS-APP-TESTS-ACCOUNT-DELETION-TEST-TSX",
         "TS-SERVER-TESTS-ACCOUNT-DELETION-TEST-TS",
         "TS-SERVER-TESTS-AUTH-PASSWORD-CHANGE-DEVICES-TEST-TS"
       ]
@@ -13823,6 +13824,7 @@
       "tests": [
         "TS-APP-E2E-LIVE-SESSION-RELOAD-SPEC-TS",
         "TS-APP-E2E-OFFLINE-SPEC-TS",
+        "TS-APP-TESTS-ACCOUNT-DELETION-TEST-TSX",
         "TS-APP-TESTS-AUTH-LOGOUT-CONFIRMATION-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-NOTIFICATIONS-LIVE-SEAM-TEST-TSX",
         "TS-APP-TESTS-SERVICE-WORKER-TEST-TS",
@@ -16255,6 +16257,385 @@
       ]
     },
     {
+      "id": "API-POST-CERTIFICATIONS-DOCUMENTS",
+      "method": "POST",
+      "path": "/api/v1/certifications/documents",
+      "source": "server/src/routes/certifications.ts",
+      "kind": "EXPLICIT",
+      "domain": "hr",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "hr",
+      "permissionAction": null,
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "hr",
+          "action": null,
+          "via": "staff"
+        },
+        {
+          "kind": "staff-only"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": true,
+      "transactional": false,
+      "validates": false,
+      "contracts": [
+        "document.DOCUMENT_MAX_BYTES"
+      ],
+      "capability": "CAP-HR",
+      "tests": [
+        "TS-SERVER-TESTS-CERTIFICATIONS-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-GET-CERTIFICATIONS-MINE",
+      "method": "GET",
+      "path": "/api/v1/certifications/mine",
+      "source": "server/src/routes/certifications.ts",
+      "kind": "EXPLICIT",
+      "domain": "platform",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": null,
+      "permissionAction": null,
+      "guards": [
+        {
+          "kind": "staff-only"
+        },
+        {
+          "kind": "tenant-scoped"
+        },
+        {
+          "kind": "local-guard-helper",
+          "helper": "refuseNonStaff"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": false,
+      "contracts": [
+        "certification.EmployeeCertificateRow"
+      ],
+      "capability": "CAP-PLATFORM",
+      "tests": [
+        "TS-SERVER-TESTS-CERTIFICATIONS-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-GET-CERTIFICATIONS-RECORDS",
+      "method": "GET",
+      "path": "/api/v1/certifications/records",
+      "source": "server/src/routes/certifications.ts",
+      "kind": "EXPLICIT",
+      "domain": "hr",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "hr",
+      "permissionAction": null,
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "hr",
+          "action": null,
+          "via": "staff"
+        },
+        {
+          "kind": "staff-only"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": false,
+      "contracts": [
+        "certification.EmployeeCertificateRow"
+      ],
+      "capability": "CAP-HR",
+      "tests": [
+        "TS-SERVER-TESTS-CERTIFICATIONS-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-POST-CERTIFICATIONS-RECORDS",
+      "method": "POST",
+      "path": "/api/v1/certifications/records",
+      "source": "server/src/routes/certifications.ts",
+      "kind": "EXPLICIT",
+      "domain": "hr",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "hr",
+      "permissionAction": null,
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "hr",
+          "action": null,
+          "via": "staff"
+        },
+        {
+          "kind": "staff-only"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": true,
+      "transactional": false,
+      "validates": true,
+      "contracts": [
+        "certification.EmployeeCertificateCreate",
+        "certification.EmployeeCertificateRow",
+        "certification.employeeCertificateCreate"
+      ],
+      "capability": "CAP-HR",
+      "tests": [
+        "TS-SERVER-TESTS-CERTIFICATIONS-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-PATCH-CERTIFICATIONS-RECORDS-ID",
+      "method": "PATCH",
+      "path": "/api/v1/certifications/records/:id",
+      "source": "server/src/routes/certifications.ts",
+      "kind": "EXPLICIT",
+      "domain": "hr",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "hr",
+      "permissionAction": null,
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "hr",
+          "action": null,
+          "via": "staff"
+        },
+        {
+          "kind": "staff-only"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": true,
+      "transactional": false,
+      "validates": true,
+      "contracts": [
+        "certification.EmployeeCertificateRow",
+        "certification.EmployeeCertificateUpdate",
+        "certification.employeeCertificateUpdate"
+      ],
+      "capability": "CAP-HR",
+      "tests": [
+        "TS-SERVER-TESTS-CERTIFICATIONS-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-GET-CERTIFICATIONS-RECORDS-ID-FILE",
+      "method": "GET",
+      "path": "/api/v1/certifications/records/:id/file",
+      "source": "server/src/routes/certifications.ts",
+      "kind": "EXPLICIT",
+      "domain": "hr",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "hr",
+      "permissionAction": null,
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "hr",
+          "action": null,
+          "via": "staff"
+        },
+        {
+          "kind": "staff-only"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": false,
+      "contracts": [],
+      "capability": "CAP-HR",
+      "tests": [
+        "TS-SERVER-TESTS-CERTIFICATIONS-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-POST-CERTIFICATIONS-RECORDS-ID-REVOKE",
+      "method": "POST",
+      "path": "/api/v1/certifications/records/:id/revoke",
+      "source": "server/src/routes/certifications.ts",
+      "kind": "EXPLICIT",
+      "domain": "hr",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "hr",
+      "permissionAction": null,
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "hr",
+          "action": null,
+          "via": "staff"
+        },
+        {
+          "kind": "staff-only"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": true,
+      "transactional": false,
+      "validates": true,
+      "contracts": [
+        "certification.EmployeeCertificateRow",
+        "certification.EmployeeCertificateUpdate",
+        "certification.employeeCertificateRevoke"
+      ],
+      "capability": "CAP-HR",
+      "tests": [
+        "TS-SERVER-TESTS-CERTIFICATIONS-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-GET-CERTIFICATIONS-TYPES",
+      "method": "GET",
+      "path": "/api/v1/certifications/types",
+      "source": "server/src/routes/certifications.ts",
+      "kind": "EXPLICIT",
+      "domain": "hr",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "hr",
+      "permissionAction": null,
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "hr",
+          "action": null,
+          "via": "staff"
+        },
+        {
+          "kind": "staff-only"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": false,
+      "contracts": [
+        "certification.CertificateTypeRow"
+      ],
+      "capability": "CAP-HR",
+      "tests": [
+        "TS-SERVER-TESTS-CERTIFICATIONS-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-POST-CERTIFICATIONS-TYPES",
+      "method": "POST",
+      "path": "/api/v1/certifications/types",
+      "source": "server/src/routes/certifications.ts",
+      "kind": "EXPLICIT",
+      "domain": "hr",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "hr",
+      "permissionAction": null,
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "hr",
+          "action": null,
+          "via": "staff"
+        },
+        {
+          "kind": "staff-only"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": true,
+      "transactional": false,
+      "validates": true,
+      "contracts": [
+        "certification.CertificateTypeCreate",
+        "certification.CertificateTypeRow",
+        "certification.certificateTypeCreate"
+      ],
+      "capability": "CAP-HR",
+      "tests": [
+        "TS-SERVER-TESTS-CERTIFICATIONS-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-PATCH-CERTIFICATIONS-TYPES-ID",
+      "method": "PATCH",
+      "path": "/api/v1/certifications/types/:id",
+      "source": "server/src/routes/certifications.ts",
+      "kind": "EXPLICIT",
+      "domain": "hr",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "hr",
+      "permissionAction": null,
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "hr",
+          "action": null,
+          "via": "staff"
+        },
+        {
+          "kind": "staff-only"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": true,
+      "transactional": false,
+      "validates": true,
+      "contracts": [
+        "certification.CertificateTypeRow",
+        "certification.CertificateTypeUpdate",
+        "certification.certificateTypeUpdate"
+      ],
+      "capability": "CAP-HR",
+      "tests": [
+        "TS-SERVER-TESTS-CERTIFICATIONS-TEST-TS"
+      ]
+    },
+    {
       "id": "API-CHECKLISTTEMPLATES-GET-LIST",
       "method": "GET",
       "path": "/api/v1/checklist-templates",
@@ -16637,7 +17018,8 @@
       "contracts": [],
       "capability": "CAP-HR",
       "tests": [
-        "TS-SERVER-TESTS-ACCOUNTING-OPENING-AND-COMMISSIONS-TEST-TS"
+        "TS-SERVER-TESTS-ACCOUNTING-OPENING-AND-COMMISSIONS-TEST-TS",
+        "TS-SERVER-TESTS-MANAGER-PAY-HIDDEN-TEST-TS"
       ]
     },
     {
@@ -16671,7 +17053,8 @@
       ],
       "capability": "CAP-HR",
       "tests": [
-        "TS-SERVER-TESTS-ACCOUNTING-OPENING-AND-COMMISSIONS-TEST-TS"
+        "TS-SERVER-TESTS-ACCOUNTING-OPENING-AND-COMMISSIONS-TEST-TS",
+        "TS-SERVER-TESTS-MANAGER-PAY-HIDDEN-TEST-TS"
       ]
     },
     {
@@ -16705,7 +17088,8 @@
       ],
       "capability": "CAP-HR",
       "tests": [
-        "TS-SERVER-TESTS-ACCOUNTING-OPENING-AND-COMMISSIONS-TEST-TS"
+        "TS-SERVER-TESTS-ACCOUNTING-OPENING-AND-COMMISSIONS-TEST-TS",
+        "TS-SERVER-TESTS-MANAGER-PAY-HIDDEN-TEST-TS"
       ]
     },
     {
@@ -17764,16 +18148,24 @@
           "kind": "permission",
           "module": "payments",
           "action": "c"
+        },
+        {
+          "kind": "approval",
+          "helper": "requireApproval"
         }
       ],
-      "requiresApproval": false,
+      "requiresApproval": true,
       "tenantScope": "org_id via Postgres row-level security",
       "branchScope": "branch_id where the principal is branch-scoped",
       "idempotent": true,
       "audited": true,
       "transactional": true,
       "validates": true,
-      "contracts": [],
+      "contracts": [
+        "creditNote.CreditNoteRefundCreate",
+        "invoice.InvoiceRow",
+        "invoice.invoiceStatus"
+      ],
       "capability": "CAP-BILLING",
       "tests": [
         "TS-SERVER-TESTS-COVERAGE-PAYMENTS-GATEWAY-READS-TEST-TS",
@@ -17879,6 +18271,7 @@
         "TS-SERVER-TESTS-DEBIT-NOTES-TEST-TS",
         "TS-SERVER-TESTS-INVOICE-WORKSHOP-DAY-TEST-TS",
         "TS-SERVER-TESTS-LEDGER-WORKSHOP-DAY-TEST-TS",
+        "TS-SERVER-TESTS-PAYMENTS-GATEWAY-TEST-TS",
         "TS-SERVER-TESTS-ZATCA-E2E-TEST-TS"
       ]
     },
@@ -20808,6 +21201,124 @@
       ]
     },
     {
+      "id": "API-GET-CUSTOMER-APP-CARD-PAYMENTS",
+      "method": "GET",
+      "path": "/api/v1/customer-app/card-payments",
+      "source": "server/src/routes/customer-payments.ts",
+      "kind": "EXPLICIT",
+      "domain": "portalcustomer",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "portalcustomer",
+      "permissionAction": "v",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "portalcustomer",
+          "action": "v",
+          "via": "requireCustomer"
+        },
+        {
+          "kind": "customer"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": false,
+      "contracts": [
+        "customer-work.CustomerCardPayment",
+        "customer-work.CustomerCardPaymentsResponse"
+      ],
+      "capability": "CAP-CUSTOMERAPP",
+      "tests": [
+        "TS-SERVER-TESTS-CUSTOMER-CARD-PAYMENTS-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-POST-CUSTOMER-APP-CARD-PAYMENTS-ID-CANCEL",
+      "method": "POST",
+      "path": "/api/v1/customer-app/card-payments/:id/cancel",
+      "source": "server/src/routes/customer-payments.ts",
+      "kind": "EXPLICIT",
+      "domain": "portalcustomer",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "portalcustomer",
+      "permissionAction": "v",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "portalcustomer",
+          "action": "v",
+          "via": "requireCustomer"
+        },
+        {
+          "kind": "customer"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": true,
+      "transactional": true,
+      "validates": true,
+      "contracts": [
+        "customer-work.CustomerCardPayment",
+        "customer-work.CustomerCardPaymentResponse",
+        "customer-work.customerWorkParams",
+        "invoice.InvoiceRow"
+      ],
+      "capability": "CAP-CUSTOMERAPP",
+      "tests": [
+        "TS-SERVER-TESTS-CUSTOMER-CARD-PAYMENTS-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-POST-CUSTOMER-APP-CARD-PAYMENTS-ID-CONFIRM",
+      "method": "POST",
+      "path": "/api/v1/customer-app/card-payments/:id/confirm",
+      "source": "server/src/routes/customer-payments.ts",
+      "kind": "EXPLICIT",
+      "domain": "portalcustomer",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "portalcustomer",
+      "permissionAction": "v",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "portalcustomer",
+          "action": "v",
+          "via": "requireCustomer"
+        },
+        {
+          "kind": "customer"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": true,
+      "transactional": true,
+      "validates": true,
+      "contracts": [
+        "customer-work.CustomerCardPayment",
+        "customer-work.CustomerCardPaymentResponse",
+        "customer-work.customerWorkParams",
+        "invoice.InvoiceRow"
+      ],
+      "capability": "CAP-CUSTOMERAPP",
+      "tests": [
+        "TS-SERVER-TESTS-CUSTOMER-CARD-PAYMENTS-TEST-TS"
+      ]
+    },
+    {
       "id": "API-PATCH-CUSTOMER-APP-CATALOGUE-CANNED-JOBS-ID",
       "method": "PATCH",
       "path": "/api/v1/customer-app/catalogue/canned-jobs/:id",
@@ -20985,10 +21496,10 @@
       ]
     },
     {
-      "id": "API-POST-CUSTOMER-APP-INVOICES-ID-PAY-ONLINE",
+      "id": "API-POST-CUSTOMER-APP-INVOICES-ID-CARD-PAYMENT",
       "method": "POST",
-      "path": "/api/v1/customer-app/invoices/:id/pay-online",
-      "source": "server/src/routes/customer-work.ts",
+      "path": "/api/v1/customer-app/invoices/:id/card-payment",
+      "source": "server/src/routes/customer-payments.ts",
       "kind": "EXPLICIT",
       "domain": "portalcustomer",
       "purpose": null,
@@ -21010,15 +21521,20 @@
       "tenantScope": "org_id via Postgres row-level security",
       "branchScope": "branch_id where the principal is branch-scoped",
       "idempotent": false,
-      "audited": false,
-      "transactional": false,
+      "audited": true,
+      "transactional": true,
       "validates": true,
       "contracts": [
-        "customer-work.customerWorkParams"
+        "customer-work.CustomerCardCheckoutResponse",
+        "customer-work.CustomerCardPayment",
+        "customer-work.ONLINE_PAYMENT_NOT_CONFIGURED_MESSAGE",
+        "customer-work.customerWorkParams",
+        "invoice.InvoiceRow",
+        "invoice.invoiceStatus"
       ],
       "capability": "CAP-CUSTOMERAPP",
       "tests": [
-        "TS-SERVER-TESTS-CUSTOMER-WORK-TEST-TS"
+        "TS-SERVER-TESTS-CUSTOMER-CARD-PAYMENTS-TEST-TS"
       ]
     },
     {
@@ -23415,6 +23931,7 @@
       "contracts": [],
       "capability": "CAP-WORKSHOP",
       "tests": [
+        "TS-SERVER-TESTS-DECLINED-JOBS-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-02-TEST-TS"
       ]
     },
@@ -25478,6 +25995,7 @@
       ],
       "capability": "CAP-VEHICLES",
       "tests": [
+        "TS-SERVER-TESTS-CERTIFICATIONS-TEST-TS",
         "TS-SERVER-TESTS-DOCUMENT-EXPIRY-TEST-TS",
         "TS-SERVER-TESTS-VEHICLE-CARE-ROUTES-TEST-TS",
         "TS-SERVER-TESTS-WORKSHOP-VEHICLE-JOURNEY-TEST-TS"
@@ -25514,6 +26032,7 @@
       "contracts": [],
       "capability": "CAP-VEHICLES",
       "tests": [
+        "TS-SERVER-TESTS-CERTIFICATIONS-TEST-TS",
         "TS-SERVER-TESTS-VEHICLE-CARE-ROUTES-TEST-TS"
       ]
     },
@@ -26319,7 +26838,8 @@
       "contracts": [],
       "capability": "CAP-PLATFORM",
       "tests": [
-        "TS-SERVER-TESTS-ADMIN-REMAINDER-TEST-TS"
+        "TS-SERVER-TESTS-ADMIN-REMAINDER-TEST-TS",
+        "TS-SERVER-TESTS-CERTIFICATIONS-TEST-TS"
       ]
     },
     {
@@ -27092,7 +27612,8 @@
       ],
       "capability": "CAP-HR",
       "tests": [
-        "TS-SERVER-TESTS-EMPLOYEE-COST-TEST-TS"
+        "TS-SERVER-TESTS-EMPLOYEE-COST-TEST-TS",
+        "TS-SERVER-TESTS-MANAGER-PAY-HIDDEN-TEST-TS"
       ]
     },
     {
@@ -27143,6 +27664,7 @@
         "TS-SERVER-TESTS-GL-COVERAGE-TEST-TS",
         "TS-SERVER-TESTS-HR-TEST-TS",
         "TS-SERVER-TESTS-LIFECYCLE-TRANSITIONS-TEST-TS",
+        "TS-SERVER-TESTS-MANAGER-PAY-HIDDEN-TEST-TS",
         "TS-SERVER-TESTS-PAYROLL-DRAFT-TEST-TS",
         "TS-SERVER-TESTS-PAYROLL-POSTED-DELETE-REGRESSION-TEST-TS",
         "TS-SERVER-TESTS-PORTAL-TECHNICIAN-TEST-TS",
@@ -27204,6 +27726,7 @@
       "tests": [
         "TS-SERVER-TESTS-COLLECTIONS-HR-BULK-TEST-TS",
         "TS-SERVER-TESTS-LIFECYCLE-TRANSITIONS-TEST-TS",
+        "TS-SERVER-TESTS-MANAGER-PAY-HIDDEN-TEST-TS",
         "TS-SERVER-TESTS-PAYROLL-DRAFT-TEST-TS",
         "TS-SERVER-TESTS-PERFORMANCE-REVIEWS-TEST-TS",
         "TS-SERVER-TESTS-PORTAL-TECHNICIAN-TEST-TS",
@@ -27345,6 +27868,7 @@
       "tests": [
         "TS-SERVER-TESTS-COLLECTIONS-HR-BULK-TEST-TS",
         "TS-SERVER-TESTS-LIFECYCLE-TRANSITIONS-TEST-TS",
+        "TS-SERVER-TESTS-MANAGER-PAY-HIDDEN-TEST-TS",
         "TS-SERVER-TESTS-PAYROLL-DRAFT-TEST-TS",
         "TS-SERVER-TESTS-PERFORMANCE-REVIEWS-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-01-TEST-TS",
@@ -27382,7 +27906,8 @@
       ],
       "capability": "CAP-HR",
       "tests": [
-        "TS-SERVER-TESTS-EMPLOYEE-COST-TEST-TS"
+        "TS-SERVER-TESTS-EMPLOYEE-COST-TEST-TS",
+        "TS-SERVER-TESTS-MANAGER-PAY-HIDDEN-TEST-TS"
       ]
     },
     {
@@ -27418,7 +27943,8 @@
       ],
       "capability": "CAP-HR",
       "tests": [
-        "TS-SERVER-TESTS-EMPLOYEE-COST-TEST-TS"
+        "TS-SERVER-TESTS-EMPLOYEE-COST-TEST-TS",
+        "TS-SERVER-TESTS-MANAGER-PAY-HIDDEN-TEST-TS"
       ]
     },
     {
@@ -31612,6 +32138,84 @@
       ]
     },
     {
+      "id": "API-POST-GATEWAY-PAYMENTS-ID-APPLY",
+      "method": "POST",
+      "path": "/api/v1/gateway-payments/:id/apply",
+      "source": "server/src/routes/payments.ts",
+      "kind": "EXPLICIT",
+      "domain": "payments",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "payments",
+      "permissionAction": "c",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "payments",
+          "action": "c"
+        },
+        {
+          "kind": "approval",
+          "helper": "requireApproval"
+        }
+      ],
+      "requiresApproval": true,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": true,
+      "transactional": false,
+      "validates": false,
+      "contracts": [
+        "creditNote.CreditNoteRefundCreate",
+        "invoice.InvoiceRow",
+        "invoice.invoiceStatus"
+      ],
+      "capability": "CAP-BILLING",
+      "tests": [
+        "TS-SERVER-TESTS-CUSTOMER-CARD-PAYMENTS-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-POST-GATEWAY-PAYMENTS-ID-CANCEL",
+      "method": "POST",
+      "path": "/api/v1/gateway-payments/:id/cancel",
+      "source": "server/src/routes/payments.ts",
+      "kind": "EXPLICIT",
+      "domain": "payments",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "payments",
+      "permissionAction": "c",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "payments",
+          "action": "c"
+        },
+        {
+          "kind": "approval",
+          "helper": "requireApproval"
+        }
+      ],
+      "requiresApproval": true,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": true,
+      "transactional": true,
+      "validates": false,
+      "contracts": [
+        "creditNote.CreditNoteRefundCreate",
+        "invoice.InvoiceRow",
+        "invoice.invoiceStatus"
+      ],
+      "capability": "CAP-BILLING",
+      "tests": [
+        "TS-SERVER-TESTS-CUSTOMER-CARD-PAYMENTS-TEST-TS"
+      ]
+    },
+    {
       "id": "API-POST-GATEWAY-PAYMENTS-ID-CONFIRM",
       "method": "POST",
       "path": "/api/v1/gateway-payments/:id/confirm",
@@ -31627,17 +32231,23 @@
           "kind": "permission",
           "module": "payments",
           "action": "c"
+        },
+        {
+          "kind": "approval",
+          "helper": "requireApproval"
         }
       ],
-      "requiresApproval": false,
+      "requiresApproval": true,
       "tenantScope": "org_id via Postgres row-level security",
       "branchScope": "branch_id where the principal is branch-scoped",
       "idempotent": false,
       "audited": true,
-      "transactional": false,
+      "transactional": true,
       "validates": false,
       "contracts": [
-        "invoice.InvoiceRow"
+        "creditNote.CreditNoteRefundCreate",
+        "invoice.InvoiceRow",
+        "invoice.invoiceStatus"
       ],
       "capability": "CAP-BILLING",
       "tests": [
@@ -31645,6 +32255,41 @@
         "TS-SERVER-TESTS-MVP-COVERAGE-CHECK-TEST-TS",
         "TS-SERVER-TESTS-PAYMENT-ACCEPTANCE-BOUNDARY-TEST-TS",
         "TS-SERVER-TESTS-PAYMENTS-GATEWAY-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-POST-GATEWAY-PAYMENTS-ID-REFUND-UNAPPLIED",
+      "method": "POST",
+      "path": "/api/v1/gateway-payments/:id/refund-unapplied",
+      "source": "server/src/routes/payments.ts",
+      "kind": "EXPLICIT",
+      "domain": "payments",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "payments",
+      "permissionAction": "c",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "payments",
+          "action": "c"
+        },
+        {
+          "kind": "approval",
+          "helper": "requireApproval"
+        }
+      ],
+      "requiresApproval": true,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": true,
+      "audited": true,
+      "transactional": false,
+      "validates": false,
+      "contracts": [],
+      "capability": "CAP-BILLING",
+      "tests": [
+        "TS-SERVER-TESTS-CUSTOMER-CARD-PAYMENTS-TEST-TS"
       ]
     },
     {
@@ -31676,6 +32321,79 @@
       "capability": "CAP-BILLING",
       "tests": [
         "TS-SERVER-TESTS-COVERAGE-PAYMENTS-GATEWAY-READS-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-GET-GATEWAY-PAYMENTS-ATTENTION",
+      "method": "GET",
+      "path": "/api/v1/gateway-payments/attention",
+      "source": "server/src/routes/payments.ts",
+      "kind": "EXPLICIT",
+      "domain": "payments",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "payments",
+      "permissionAction": "v",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "payments",
+          "action": "v"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": false,
+      "contracts": [
+        "card-payments.CardPaymentsAttentionResponse"
+      ],
+      "capability": "CAP-BILLING",
+      "tests": [
+        "TS-SERVER-TESTS-CUSTOMER-CARD-PAYMENTS-TEST-TS",
+        "TS-SERVER-TESTS-PAYMENTS-GATEWAY-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-POST-GATEWAY-REFUNDS-ID-RESOLVE",
+      "method": "POST",
+      "path": "/api/v1/gateway-refunds/:id/resolve",
+      "source": "server/src/routes/payments.ts",
+      "kind": "EXPLICIT",
+      "domain": "payments",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "payments",
+      "permissionAction": "c",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "payments",
+          "action": "c"
+        },
+        {
+          "kind": "approval",
+          "helper": "requireApproval"
+        }
+      ],
+      "requiresApproval": true,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": true,
+      "transactional": false,
+      "validates": false,
+      "contracts": [
+        "creditNote.CreditNoteRefundCreate",
+        "invoice.InvoiceRow"
+      ],
+      "capability": "CAP-BILLING",
+      "tests": [
+        "TS-SERVER-TESTS-CUSTOMER-CARD-PAYMENTS-TEST-TS",
+        "TS-SERVER-TESTS-PAYMENTS-GATEWAY-TEST-TS"
       ]
     },
     {
@@ -36799,21 +37517,28 @@
           "kind": "permission",
           "module": "payments",
           "action": "c"
+        },
+        {
+          "kind": "approval",
+          "helper": "requireApproval"
         }
       ],
-      "requiresApproval": false,
+      "requiresApproval": true,
       "tenantScope": "org_id via Postgres row-level security",
       "branchScope": "branch_id where the principal is branch-scoped",
       "idempotent": true,
       "audited": true,
-      "transactional": false,
+      "transactional": true,
       "validates": true,
       "contracts": [
-        "invoice.InvoiceRow"
+        "creditNote.CreditNoteRefundCreate",
+        "invoice.InvoiceRow",
+        "invoice.invoiceStatus"
       ],
       "capability": "CAP-BILLING",
       "tests": [
         "TS-SERVER-TESTS-COVERAGE-PAYMENTS-GATEWAY-READS-TEST-TS",
+        "TS-SERVER-TESTS-CUSTOMER-CARD-PAYMENTS-TEST-TS",
         "TS-SERVER-TESTS-MVP-COVERAGE-CHECK-TEST-TS",
         "TS-SERVER-TESTS-PAYMENT-ACCEPTANCE-BOUNDARY-TEST-TS",
         "TS-SERVER-TESTS-PAYMENTS-GATEWAY-TEST-TS"
@@ -37257,6 +37982,7 @@
         "TS-SERVER-TESTS-COVERAGE-PAYMENTS-LIST-TEST-TS",
         "TS-SERVER-TESTS-CREDIT-NOTES-LIST-TEST-TS",
         "TS-SERVER-TESTS-CREDIT-NOTES-TEST-TS",
+        "TS-SERVER-TESTS-CUSTOMER-CARD-PAYMENTS-TEST-TS",
         "TS-SERVER-TESTS-DEBIT-NOTES-TEST-TS",
         "TS-SERVER-TESTS-GATE-PASS-PAYMENT-TEST-TS",
         "TS-SERVER-TESTS-GOLDEN-PATH-1-MONEY-TEST-TS",
@@ -41853,8 +42579,10 @@
       "tests": [
         "TS-APP-TESTS-COMPONENT-NOTIFICATIONS-LIST-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-NOTIFICATIONS-LIVE-SEAM-TEST-TSX",
+        "TS-SERVER-TESTS-CERTIFICATIONS-TEST-TS",
         "TS-SERVER-TESTS-COVERAGE-DASHBOARD-TEST-TS",
         "TS-SERVER-TESTS-CUSTOMER-APP-TEST-TS",
+        "TS-SERVER-TESTS-DOCUMENT-EXPIRY-TEST-TS",
         "TS-SERVER-TESTS-NOTIFICATIONS-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-04-TEST-TS"
       ]
@@ -42063,6 +42791,7 @@
       "contracts": [],
       "capability": "CAP-PLATFORM",
       "tests": [
+        "TS-SERVER-TESTS-DOCUMENT-EXPIRY-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-04-TEST-TS"
       ]
     },
@@ -46214,6 +46943,7 @@
         "TS-SERVER-TESTS-FINANCE-LEDGERS-TEST-TS",
         "TS-SERVER-TESTS-GL-COVERAGE-TEST-TS",
         "TS-SERVER-TESTS-HR-TEST-TS",
+        "TS-SERVER-TESTS-MANAGER-PAY-HIDDEN-TEST-TS",
         "TS-SERVER-TESTS-PAYROLL-DRAFT-TEST-TS",
         "TS-SERVER-TESTS-PAYROLL-POSTED-DELETE-REGRESSION-TEST-TS",
         "TS-SERVER-TESTS-PORTAL-TECHNICIAN-TEST-TS",
@@ -46258,6 +46988,7 @@
       "capability": "CAP-HR",
       "tests": [
         "TS-SERVER-TESTS-FINANCE-LEDGERS-TEST-TS",
+        "TS-SERVER-TESTS-MANAGER-PAY-HIDDEN-TEST-TS",
         "TS-SERVER-TESTS-PAYROLL-POSTED-DELETE-REGRESSION-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-06-TEST-TS"
       ]
@@ -46579,6 +47310,7 @@
         "TS-SERVER-TESTS-FINANCE-LEDGERS-TEST-TS",
         "TS-SERVER-TESTS-GL-COVERAGE-TEST-TS",
         "TS-SERVER-TESTS-HR-TEST-TS",
+        "TS-SERVER-TESTS-MANAGER-PAY-HIDDEN-TEST-TS",
         "TS-SERVER-TESTS-MONEY-TRANSITIONS-TEST-TS",
         "TS-SERVER-TESTS-PAYROLL-DRAFT-TEST-TS",
         "TS-SERVER-TESTS-PAYROLL-PERIOD-TEST-TS",
@@ -46593,7 +47325,8 @@
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-07-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-08-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-09-TEST-TS",
-        "TS-SERVER-TESTS-PROOF-COLLECTIONS-10-TEST-TS"
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-10-TEST-TS",
+        "TS-SERVER-TESTS-ROTATION-TEST-TS"
       ]
     },
     {
@@ -46757,7 +47490,9 @@
       "contracts": [],
       "capability": "CAP-HR",
       "tests": [
-        "TS-SERVER-TESTS-PAYROLL-DRAFT-TEST-TS"
+        "TS-SERVER-TESTS-MANAGER-PAY-HIDDEN-TEST-TS",
+        "TS-SERVER-TESTS-PAYROLL-DRAFT-TEST-TS",
+        "TS-SERVER-TESTS-ROTATION-TEST-TS"
       ]
     },
     {
@@ -46822,6 +47557,7 @@
         "TS-SERVER-TESTS-FINANCE-LEDGERS-TEST-TS",
         "TS-SERVER-TESTS-GL-COVERAGE-TEST-TS",
         "TS-SERVER-TESTS-HR-TEST-TS",
+        "TS-SERVER-TESTS-MANAGER-PAY-HIDDEN-TEST-TS",
         "TS-SERVER-TESTS-MONEY-TRANSITIONS-TEST-TS",
         "TS-SERVER-TESTS-PAYROLL-DRAFT-TEST-TS",
         "TS-SERVER-TESTS-PAYROLL-POSTED-DELETE-REGRESSION-TEST-TS",
@@ -55023,6 +55759,76 @@
       ]
     },
     {
+      "id": "API-GET-REPORTS-TECHNICIAN-KPIS-TECHNICIANID-SERIES",
+      "method": "GET",
+      "path": "/api/v1/reports/technician-kpis/:technicianId/series",
+      "source": "server/src/routes/technician-kpis.ts",
+      "kind": "EXPLICIT",
+      "domain": "hr",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "hr",
+      "permissionAction": "v",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "hr",
+          "action": "v"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": true,
+      "contracts": [
+        "technician-kpis.KPI_DEFAULT_DAYS",
+        "technician-kpis.KPI_MAX_DAYS",
+        "technician-kpis.TechnicianKpiSeries",
+        "technician-kpis.technicianKpiSeriesQuery"
+      ],
+      "capability": "CAP-HR",
+      "tests": [
+        "TS-SERVER-TESTS-TECHNICIAN-KPIS-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-GET-REPORTS-TECHNICIAN-KPIS-DAY-LENGTHS",
+      "method": "GET",
+      "path": "/api/v1/reports/technician-kpis/day-lengths",
+      "source": "server/src/routes/technician-kpis.ts",
+      "kind": "EXPLICIT",
+      "domain": "technicians",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "technicians",
+      "permissionAction": "v",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "technicians",
+          "action": "v"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": true,
+      "contracts": [
+        "technician-kpis.TechnicianDayLengths",
+        "technician-kpis.technicianDayLengthsQuery"
+      ],
+      "capability": "CAP-HR",
+      "tests": [
+        "TS-SERVER-TESTS-TECHNICIAN-KPIS-TEST-TS"
+      ]
+    },
+    {
       "id": "API-GET-REPORTS-TECHNICIAN-LEADERBOARD",
       "method": "GET",
       "path": "/api/v1/reports/technician-leaderboard",
@@ -55257,6 +56063,316 @@
       "capability": "CAP-PLATFORM",
       "tests": [
         "TS-SERVER-TESTS-RETENTION-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-GET-ROTATION",
+      "method": "GET",
+      "path": "/api/v1/rotation",
+      "source": "server/src/routes/rotation.ts",
+      "kind": "EXPLICIT",
+      "domain": "technicians",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "technicians",
+      "permissionAction": "v",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "technicians",
+          "action": "v"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": true,
+      "contracts": [
+        "rotation.RotationOverview"
+      ],
+      "capability": "CAP-HR",
+      "tests": [
+        "TS-SERVER-TESTS-ROTATION-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-POST-ROTATION-ASSIGNMENTS",
+      "method": "POST",
+      "path": "/api/v1/rotation-assignments",
+      "source": "server/src/routes/rotation.ts",
+      "kind": "EXPLICIT",
+      "domain": "technicians",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "technicians",
+      "permissionAction": "c",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "technicians",
+          "action": "c"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": true,
+      "transactional": false,
+      "validates": false,
+      "contracts": [
+        "rotation.RotationAssignment",
+        "rotation.RotationAssignmentCreate",
+        "rotation.rotationAssignmentCreate"
+      ],
+      "capability": "CAP-HR",
+      "tests": [
+        "TS-SERVER-TESTS-ROTATION-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-DELETE-ROTATION-ASSIGNMENTS-ID",
+      "method": "DELETE",
+      "path": "/api/v1/rotation-assignments/:id",
+      "source": "server/src/routes/rotation.ts",
+      "kind": "EXPLICIT",
+      "domain": "technicians",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "technicians",
+      "permissionAction": "d",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "technicians",
+          "action": "d"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": true,
+      "transactional": false,
+      "validates": true,
+      "contracts": [
+        "rotation.RotationAssignmentUpdate"
+      ],
+      "capability": "CAP-HR",
+      "tests": [
+        "TS-SERVER-TESTS-ROTATION-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-PATCH-ROTATION-ASSIGNMENTS-ID",
+      "method": "PATCH",
+      "path": "/api/v1/rotation-assignments/:id",
+      "source": "server/src/routes/rotation.ts",
+      "kind": "EXPLICIT",
+      "domain": "technicians",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "technicians",
+      "permissionAction": "e",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "technicians",
+          "action": "e"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": true,
+      "transactional": false,
+      "validates": true,
+      "contracts": [
+        "rotation.RotationAssignment",
+        "rotation.RotationAssignmentUpdate",
+        "rotation.rotationAssignmentUpdate"
+      ],
+      "capability": "CAP-HR",
+      "tests": [
+        "TS-SERVER-TESTS-ROTATION-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-POST-ROTATION-PATTERNS",
+      "method": "POST",
+      "path": "/api/v1/rotation-patterns",
+      "source": "server/src/routes/rotation.ts",
+      "kind": "EXPLICIT",
+      "domain": "technicians",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "technicians",
+      "permissionAction": "c",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "technicians",
+          "action": "c"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": true,
+      "transactional": false,
+      "validates": false,
+      "contracts": [
+        "rotation.RotationPattern",
+        "rotation.RotationPatternCreate",
+        "rotation.rotationPatternCreate"
+      ],
+      "capability": "CAP-HR",
+      "tests": [
+        "TS-SERVER-TESTS-ROTATION-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-DELETE-ROTATION-PATTERNS-ID",
+      "method": "DELETE",
+      "path": "/api/v1/rotation-patterns/:id",
+      "source": "server/src/routes/rotation.ts",
+      "kind": "EXPLICIT",
+      "domain": "technicians",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "technicians",
+      "permissionAction": "d",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "technicians",
+          "action": "d"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": true,
+      "transactional": false,
+      "validates": true,
+      "contracts": [
+        "rotation.RotationAssignmentUpdate",
+        "rotation.RotationPatternUpdate"
+      ],
+      "capability": "CAP-HR",
+      "tests": [
+        "TS-SERVER-TESTS-ROTATION-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-PATCH-ROTATION-PATTERNS-ID",
+      "method": "PATCH",
+      "path": "/api/v1/rotation-patterns/:id",
+      "source": "server/src/routes/rotation.ts",
+      "kind": "EXPLICIT",
+      "domain": "technicians",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "technicians",
+      "permissionAction": "e",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "technicians",
+          "action": "e"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": true,
+      "transactional": false,
+      "validates": true,
+      "contracts": [
+        "rotation.RotationPattern",
+        "rotation.RotationPatternUpdate",
+        "rotation.rotationPatternUpdate"
+      ],
+      "capability": "CAP-HR",
+      "tests": [
+        "TS-SERVER-TESTS-ROTATION-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-POST-ROTATION-GENERATE",
+      "method": "POST",
+      "path": "/api/v1/rotation/generate",
+      "source": "server/src/routes/rotation.ts",
+      "kind": "EXPLICIT",
+      "domain": "technicians",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "technicians",
+      "permissionAction": "c",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "technicians",
+          "action": "c"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": true,
+      "transactional": false,
+      "validates": true,
+      "contracts": [
+        "rotation.RotationGenerate",
+        "rotation.RotationResult",
+        "rotation.rotationGenerate"
+      ],
+      "capability": "CAP-HR",
+      "tests": [
+        "TS-SERVER-TESTS-ROTATION-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-POST-ROTATION-PREVIEW",
+      "method": "POST",
+      "path": "/api/v1/rotation/preview",
+      "source": "server/src/routes/rotation.ts",
+      "kind": "EXPLICIT",
+      "domain": "technicians",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "technicians",
+      "permissionAction": "c",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "technicians",
+          "action": "c"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": true,
+      "validates": true,
+      "contracts": [
+        "rotation.RotationGenerate",
+        "rotation.RotationResult",
+        "rotation.rotationGenerate"
+      ],
+      "capability": "CAP-HR",
+      "tests": [
+        "TS-SERVER-TESTS-ROTATION-TEST-TS"
       ]
     },
     {
@@ -57667,6 +58783,109 @@
       ]
     },
     {
+      "id": "API-POST-SHIFT-TEMPLATES",
+      "method": "POST",
+      "path": "/api/v1/shift-templates",
+      "source": "server/src/routes/rotation.ts",
+      "kind": "EXPLICIT",
+      "domain": "technicians",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "technicians",
+      "permissionAction": "c",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "technicians",
+          "action": "c"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": true,
+      "transactional": false,
+      "validates": false,
+      "contracts": [
+        "rotation.ShiftTemplate",
+        "rotation.ShiftTemplateCreate",
+        "rotation.shiftTemplateCreate"
+      ],
+      "capability": "CAP-HR",
+      "tests": [
+        "TS-SERVER-TESTS-ROTATION-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-DELETE-SHIFT-TEMPLATES-ID",
+      "method": "DELETE",
+      "path": "/api/v1/shift-templates/:id",
+      "source": "server/src/routes/rotation.ts",
+      "kind": "EXPLICIT",
+      "domain": "technicians",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "technicians",
+      "permissionAction": "d",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "technicians",
+          "action": "d"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": true,
+      "transactional": false,
+      "validates": true,
+      "contracts": [
+        "rotation.ShiftTemplateUpdate"
+      ],
+      "capability": "CAP-HR",
+      "tests": [
+        "TS-SERVER-TESTS-ROTATION-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-PATCH-SHIFT-TEMPLATES-ID",
+      "method": "PATCH",
+      "path": "/api/v1/shift-templates/:id",
+      "source": "server/src/routes/rotation.ts",
+      "kind": "EXPLICIT",
+      "domain": "technicians",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "technicians",
+      "permissionAction": "e",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "technicians",
+          "action": "e"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": true,
+      "transactional": false,
+      "validates": true,
+      "contracts": [
+        "rotation.ShiftTemplate",
+        "rotation.ShiftTemplateUpdate",
+        "rotation.shiftTemplateUpdate"
+      ],
+      "capability": "CAP-HR",
+      "tests": [
+        "TS-SERVER-TESTS-ROTATION-TEST-TS"
+      ]
+    },
+    {
       "id": "API-STAFFSCHEDULES-GET-LIST",
       "method": "GET",
       "path": "/api/v1/staff-schedules",
@@ -57750,6 +58969,7 @@
       "capability": "CAP-HR",
       "tests": [
         "TS-SERVER-TESTS-COVERAGE-TECHNICIANS-TEST-TS",
+        "TS-SERVER-TESTS-ROTATION-TEST-TS",
         "TS-SERVER-TESTS-STAFF-SCHEDULING-TEST-TS"
       ]
     },
@@ -57793,6 +59013,7 @@
       "audited": true,
       "capability": "CAP-HR",
       "tests": [
+        "TS-SERVER-TESTS-ROTATION-TEST-TS",
         "TS-SERVER-TESTS-STAFF-SCHEDULING-TEST-TS"
       ]
     },
@@ -57880,6 +59101,7 @@
       "audited": true,
       "capability": "CAP-HR",
       "tests": [
+        "TS-SERVER-TESTS-ROTATION-TEST-TS",
         "TS-SERVER-TESTS-STAFF-SCHEDULING-TEST-TS"
       ]
     },
@@ -57954,7 +59176,8 @@
       "audited": true,
       "capability": "CAP-HR",
       "tests": [
-        "TS-SERVER-TESTS-COVERAGE-TECHNICIANS-TEST-TS"
+        "TS-SERVER-TESTS-COVERAGE-TECHNICIANS-TEST-TS",
+        "TS-SERVER-TESTS-ROTATION-TEST-TS"
       ]
     },
     {
@@ -57997,7 +59220,8 @@
       "audited": true,
       "capability": "CAP-HR",
       "tests": [
-        "TS-SERVER-TESTS-COVERAGE-TECHNICIANS-TEST-TS"
+        "TS-SERVER-TESTS-COVERAGE-TECHNICIANS-TEST-TS",
+        "TS-SERVER-TESTS-ROTATION-TEST-TS"
       ]
     },
     {
@@ -59085,6 +60309,43 @@
       "tests": [
         "TS-SERVER-TESTS-PORTAL-TECHNICIAN-TEST-TS",
         "TS-SERVER-TESTS-TECHNICIAN-PROFILE-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-GET-TECHNICIAN-PROFILE-ME-KPIS",
+      "method": "GET",
+      "path": "/api/v1/technician-profile/me/kpis",
+      "source": "server/src/routes/technician-kpis.ts",
+      "kind": "EXPLICIT",
+      "domain": "portaltech",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "portaltech",
+      "permissionAction": "v",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "portaltech",
+          "action": "v"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": true,
+      "contracts": [
+        "technician-kpis.KPI_DEFAULT_DAYS",
+        "technician-kpis.KPI_MAX_DAYS",
+        "technician-kpis.OwnTechnicianKpis",
+        "technician-kpis.TechnicianKpiSeries",
+        "technician-kpis.technicianKpiSeriesQuery"
+      ],
+      "capability": "CAP-PORTALS",
+      "tests": [
+        "TS-SERVER-TESTS-TECHNICIAN-KPIS-TEST-TS"
       ]
     },
     {
@@ -61434,6 +62695,7 @@
       "audited": true,
       "capability": "CAP-HR",
       "tests": [
+        "TS-SERVER-TESTS-CERTIFICATIONS-TEST-TS",
         "TS-SERVER-TESTS-COLLECTIONS-HR-BULK-TEST-TS",
         "TS-SERVER-TESTS-LIFECYCLE-TRANSITIONS-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-01-TEST-TS",
@@ -61544,6 +62806,7 @@
       "audited": false,
       "capability": "CAP-HR",
       "tests": [
+        "TS-SERVER-TESTS-CERTIFICATIONS-TEST-TS",
         "TS-SERVER-TESTS-COLLECTIONS-HR-BULK-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-01-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-02-TEST-TS",
@@ -61555,7 +62818,8 @@
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-08-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-09-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-10-TEST-TS",
-        "TS-SERVER-TESTS-TRAINING-LMS-TEST-TS"
+        "TS-SERVER-TESTS-TRAINING-LMS-TEST-TS",
+        "TS-SERVER-TESTS-TRAINING-SESSIONS-TEST-TS"
       ]
     },
     {
@@ -61599,6 +62863,7 @@
       "audited": true,
       "capability": "CAP-HR",
       "tests": [
+        "TS-SERVER-TESTS-CERTIFICATIONS-TEST-TS",
         "TS-SERVER-TESTS-COLLECTIONS-HR-BULK-TEST-TS",
         "TS-SERVER-TESTS-LIFECYCLE-TRANSITIONS-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-01-TEST-TS",
@@ -61611,7 +62876,8 @@
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-08-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-09-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-10-TEST-TS",
-        "TS-SERVER-TESTS-TRAINING-LMS-TEST-TS"
+        "TS-SERVER-TESTS-TRAINING-LMS-TEST-TS",
+        "TS-SERVER-TESTS-TRAINING-SESSIONS-TEST-TS"
       ]
     },
     {
@@ -61794,6 +63060,7 @@
       "audited": true,
       "capability": "CAP-HR",
       "tests": [
+        "TS-SERVER-TESTS-CERTIFICATIONS-TEST-TS",
         "TS-SERVER-TESTS-COLLECTIONS-HR-BULK-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-01-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-02-TEST-TS",
@@ -61805,7 +63072,8 @@
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-08-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-09-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-10-TEST-TS",
-        "TS-SERVER-TESTS-TRAINING-LMS-TEST-TS"
+        "TS-SERVER-TESTS-TRAINING-LMS-TEST-TS",
+        "TS-SERVER-TESTS-TRAINING-SESSIONS-TEST-TS"
       ]
     },
     {
@@ -61848,10 +63116,12 @@
       "audited": false,
       "capability": "CAP-HR",
       "tests": [
+        "TS-SERVER-TESTS-CERTIFICATIONS-TEST-TS",
         "TS-SERVER-TESTS-COLLECTIONS-HR-BULK-TEST-TS",
         "TS-SERVER-TESTS-LIFECYCLE-TRANSITIONS-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-06-TEST-TS",
-        "TS-SERVER-TESTS-TRAINING-LMS-TEST-TS"
+        "TS-SERVER-TESTS-TRAINING-LMS-TEST-TS",
+        "TS-SERVER-TESTS-TRAINING-SESSIONS-TEST-TS"
       ]
     },
     {
@@ -61894,10 +63164,12 @@
       "audited": true,
       "capability": "CAP-HR",
       "tests": [
+        "TS-SERVER-TESTS-CERTIFICATIONS-TEST-TS",
         "TS-SERVER-TESTS-COLLECTIONS-HR-BULK-TEST-TS",
         "TS-SERVER-TESTS-LIFECYCLE-TRANSITIONS-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-06-TEST-TS",
-        "TS-SERVER-TESTS-TRAINING-LMS-TEST-TS"
+        "TS-SERVER-TESTS-TRAINING-LMS-TEST-TS",
+        "TS-SERVER-TESTS-TRAINING-SESSIONS-TEST-TS"
       ]
     },
     {
@@ -61940,6 +63212,7 @@
       "audited": true,
       "capability": "CAP-HR",
       "tests": [
+        "TS-SERVER-TESTS-CERTIFICATIONS-TEST-TS",
         "TS-SERVER-TESTS-COLLECTIONS-HR-BULK-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-06-TEST-TS",
         "TS-SERVER-TESTS-TRAINING-LMS-TEST-TS"
@@ -61985,6 +63258,7 @@
       "audited": false,
       "capability": "CAP-HR",
       "tests": [
+        "TS-SERVER-TESTS-CERTIFICATIONS-TEST-TS",
         "TS-SERVER-TESTS-COLLECTIONS-HR-BULK-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-06-TEST-TS"
       ]
@@ -62029,6 +63303,7 @@
       "audited": true,
       "capability": "CAP-HR",
       "tests": [
+        "TS-SERVER-TESTS-CERTIFICATIONS-TEST-TS",
         "TS-SERVER-TESTS-COLLECTIONS-HR-BULK-TEST-TS",
         "TS-SERVER-TESTS-LIFECYCLE-TRANSITIONS-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-06-TEST-TS",
@@ -62106,6 +63381,7 @@
       "audited": true,
       "capability": "CAP-HR",
       "tests": [
+        "TS-SERVER-TESTS-CERTIFICATIONS-TEST-TS",
         "TS-SERVER-TESTS-COLLECTIONS-HR-BULK-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-06-TEST-TS"
       ]
@@ -62150,6 +63426,7 @@
       "audited": true,
       "capability": "CAP-HR",
       "tests": [
+        "TS-SERVER-TESTS-CERTIFICATIONS-TEST-TS",
         "TS-SERVER-TESTS-COLLECTIONS-HR-BULK-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-06-TEST-TS"
       ]
@@ -62194,8 +63471,283 @@
       "audited": true,
       "capability": "CAP-HR",
       "tests": [
+        "TS-SERVER-TESTS-CERTIFICATIONS-TEST-TS",
         "TS-SERVER-TESTS-COLLECTIONS-HR-BULK-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-06-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-GET-TRAINING-MINE",
+      "method": "GET",
+      "path": "/api/v1/training/mine",
+      "source": "server/src/routes/training-sessions.ts",
+      "kind": "EXPLICIT",
+      "domain": "platform",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": null,
+      "permissionAction": null,
+      "guards": [
+        {
+          "kind": "staff-only"
+        },
+        {
+          "kind": "tenant-scoped"
+        },
+        {
+          "kind": "local-guard-helper",
+          "helper": "refuseNonStaff"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": false,
+      "contracts": [
+        "training-session.MyTrainingRow",
+        "training-session.TrainingAttendance",
+        "training-session.TrainingSessionRow"
+      ],
+      "capability": "CAP-PLATFORM",
+      "tests": [
+        "TS-SERVER-TESTS-TRAINING-SESSIONS-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-GET-TRAINING-SESSIONS",
+      "method": "GET",
+      "path": "/api/v1/training/sessions",
+      "source": "server/src/routes/training-sessions.ts",
+      "kind": "EXPLICIT",
+      "domain": "hr",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "hr",
+      "permissionAction": null,
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "hr",
+          "action": null,
+          "via": "staff"
+        },
+        {
+          "kind": "staff-only"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": false,
+      "contracts": [
+        "training-session.TrainingAttendance",
+        "training-session.TrainingSessionRow"
+      ],
+      "capability": "CAP-HR",
+      "tests": [
+        "TS-SERVER-TESTS-TRAINING-SESSIONS-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-POST-TRAINING-SESSIONS",
+      "method": "POST",
+      "path": "/api/v1/training/sessions",
+      "source": "server/src/routes/training-sessions.ts",
+      "kind": "EXPLICIT",
+      "domain": "hr",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "hr",
+      "permissionAction": null,
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "hr",
+          "action": null,
+          "via": "staff"
+        },
+        {
+          "kind": "staff-only"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": true,
+      "transactional": false,
+      "validates": true,
+      "contracts": [
+        "training-session.TrainingAttendance",
+        "training-session.TrainingSessionCreate",
+        "training-session.TrainingSessionRow",
+        "training-session.trainingSessionCreate"
+      ],
+      "capability": "CAP-HR",
+      "tests": [
+        "TS-SERVER-TESTS-TRAINING-SESSIONS-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-PATCH-TRAINING-SESSIONS-ID",
+      "method": "PATCH",
+      "path": "/api/v1/training/sessions/:id",
+      "source": "server/src/routes/training-sessions.ts",
+      "kind": "EXPLICIT",
+      "domain": "hr",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "hr",
+      "permissionAction": null,
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "hr",
+          "action": null,
+          "via": "staff"
+        },
+        {
+          "kind": "staff-only"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": true,
+      "transactional": false,
+      "validates": true,
+      "contracts": [
+        "training-session.TrainingAttendance",
+        "training-session.TrainingSessionRow",
+        "training-session.TrainingSessionUpdate",
+        "training-session.trainingSessionUpdate"
+      ],
+      "capability": "CAP-HR",
+      "tests": [
+        "TS-SERVER-TESTS-TRAINING-SESSIONS-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-POST-TRAINING-SESSIONS-ID-ENROLMENTS",
+      "method": "POST",
+      "path": "/api/v1/training/sessions/:id/enrolments",
+      "source": "server/src/routes/training-sessions.ts",
+      "kind": "EXPLICIT",
+      "domain": "hr",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "hr",
+      "permissionAction": null,
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "hr",
+          "action": null,
+          "via": "staff"
+        },
+        {
+          "kind": "staff-only"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": true,
+      "transactional": false,
+      "validates": true,
+      "contracts": [
+        "training-session.TrainingAttendance",
+        "training-session.TrainingSessionRow",
+        "training-session.trainingSessionEnrol"
+      ],
+      "capability": "CAP-HR",
+      "tests": [
+        "TS-SERVER-TESTS-TRAINING-SESSIONS-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-DELETE-TRAINING-SESSIONS-ID-ENROLMENTS-ENROLMENTID",
+      "method": "DELETE",
+      "path": "/api/v1/training/sessions/:id/enrolments/:enrolmentId",
+      "source": "server/src/routes/training-sessions.ts",
+      "kind": "EXPLICIT",
+      "domain": "hr",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "hr",
+      "permissionAction": null,
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "hr",
+          "action": null,
+          "via": "staff"
+        },
+        {
+          "kind": "staff-only"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": true,
+      "transactional": false,
+      "validates": false,
+      "contracts": [
+        "training-session.TrainingAttendance",
+        "training-session.TrainingSessionRow"
+      ],
+      "capability": "CAP-HR",
+      "tests": [
+        "TS-SERVER-TESTS-TRAINING-SESSIONS-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-PATCH-TRAINING-SESSIONS-ID-ENROLMENTS-ENROLMENTID",
+      "method": "PATCH",
+      "path": "/api/v1/training/sessions/:id/enrolments/:enrolmentId",
+      "source": "server/src/routes/training-sessions.ts",
+      "kind": "EXPLICIT",
+      "domain": "hr",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "hr",
+      "permissionAction": null,
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "hr",
+          "action": null,
+          "via": "staff"
+        },
+        {
+          "kind": "staff-only"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": true,
+      "transactional": false,
+      "validates": true,
+      "contracts": [
+        "training-session.TrainingAttendance",
+        "training-session.TrainingSessionRow",
+        "training-session.trainingAttendanceUpdate"
+      ],
+      "capability": "CAP-HR",
+      "tests": [
+        "TS-SERVER-TESTS-TRAINING-SESSIONS-TEST-TS"
       ]
     },
     {
@@ -66172,9 +67724,13 @@
         },
         {
           "kind": "tenant-scoped"
+        },
+        {
+          "kind": "approval",
+          "helper": "requireApproval"
         }
       ],
-      "requiresApproval": false,
+      "requiresApproval": true,
       "tenantScope": "none — unauthenticated surface",
       "branchScope": "n/a",
       "idempotent": false,
@@ -66182,11 +67738,14 @@
       "transactional": true,
       "validates": false,
       "contracts": [
-        "invoice.InvoiceRow"
+        "creditNote.CreditNoteRefundCreate",
+        "invoice.InvoiceRow",
+        "invoice.invoiceStatus"
       ],
       "capability": "CAP-PLATFORM",
       "tests": [
         "TS-SERVER-TESTS-ADVERSARIAL-SWEEP-TEST-TS",
+        "TS-SERVER-TESTS-CUSTOMER-CARD-PAYMENTS-TEST-TS",
         "TS-SERVER-TESTS-PAYMENT-ACCEPTANCE-BOUNDARY-TEST-TS",
         "TS-SERVER-TESTS-PAYMENTS-GATEWAY-TEST-TS"
       ]

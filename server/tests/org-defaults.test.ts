@@ -149,6 +149,29 @@ describe('sign-up seeds the default service bays and message templates', () => {
     expect(arabicTemplates.every((template) => /[\u0600-\u06FF]/.test(template.name) && /[\u0600-\u06FF]/.test(template.body))).toBe(true)
   })
 
+  async function approversOf(orgId: string): Promise<unknown> {
+    const rows = await platform(async (tx) =>
+      (await tx.execute(sql`
+        select value from org_decisions where org_id = ${orgId} and key = 'inventory.partRequestApproverRoles'
+      `)) as unknown as { value: unknown }[],
+    )
+    return rows[0]?.value
+  }
+
+  it('names owner, manager and storekeeper as part-request approvers, and never replaces a list already set', async () => {
+    const { orgId, branchId } = await registerOrg()
+    expect(await approversOf(orgId)).toEqual(['owner', 'manager', 'parts'])
+
+    await platform((tx) =>
+      tx.execute(sql`update org_decisions set value = '["owner"]'::jsonb
+                      where org_id = ${orgId} and key = 'inventory.partRequestApproverRoles'`),
+    )
+    await platform(async (tx) =>
+      tx.transaction(async (inner) => seedOrganizationDefaults(inner, { orgId, branchId, actorId: null })),
+    )
+    expect(await approversOf(orgId)).toEqual(['owner'])
+  })
+
   it('seeding twice does not duplicate the bays or the templates', async () => {
     const { orgId, branchId } = await registerOrg()
     const baysBefore = await baysOf(orgId)
@@ -157,12 +180,12 @@ describe('sign-up seeds the default service bays and message templates', () => {
     const second = await platform(async (tx) =>
       tx.transaction(async (inner) => seedOrganizationDefaults(inner, { orgId, branchId, actorId: null })),
     )
-    expect(second).toEqual({ baysCreated: 0, templatesCreated: 0 })
+    expect(second).toEqual({ baysCreated: 0, templatesCreated: 0, partApproversCreated: 0 })
 
     const third = await platform(async (tx) =>
       tx.transaction(async (inner) => seedOrganizationDefaults(inner, { orgId, branchId, actorId: null })),
     )
-    expect(third).toEqual({ baysCreated: 0, templatesCreated: 0 })
+    expect(third).toEqual({ baysCreated: 0, templatesCreated: 0, partApproversCreated: 0 })
 
     expect(await baysOf(orgId)).toHaveLength(baysBefore.length)
     expect(await templatesOf(orgId)).toHaveLength(templatesBefore.length)

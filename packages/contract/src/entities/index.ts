@@ -49,6 +49,8 @@ export * from './notification'
 export * from './parts-network'
 export * from './warehouse'
 export * from './training'
+export * from './certification'
+export * from './training-session'
 export * from './dashboard-widget'
 export * from './subscription'
 export * from './org-decisions'
@@ -84,6 +86,7 @@ export * from './import-templates'
 export * from './odoo-import'
 export * from './payment-token'
 export * from './customer-app'
+export * from './card-payments'
 export * from './customer-work'
 // ── MM-08 · customer notification preferences and marketing consent ──
 export * from './customer-notification-preferences'
@@ -146,6 +149,7 @@ export * from './job-timer'
 /* ── end CC-01 ── */
 /* ── BLK-013 pack U: staff scheduling & reviews ── */
 export * from './staff'
+export * from './rotation'
 /* ── end pack U ── */
 export * from './push'
 export * from './ai'
@@ -240,3 +244,4 @@ export * from './employee-cost'
 /* -- end employee cost breakdown -- */
 /* BOARD-049: the technicians and bays board. */
 export * from './technician-board'
+export * from './technician-kpis'

@@ -16,7 +16,7 @@
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-CAPACITY** (Use technician capacity well). It comprises 21 screens, 135 API endpoints and 3 entities, gated by the `hr`, `technicians`, `performance`, `timeclock` permission modules.
+This domain serves the objective **OBJ-CAPACITY** (Use technician capacity well). It comprises 22 screens, 164 API endpoints and 3 entities, gated by the `hr`, `technicians`, `performance`, `timeclock` permission modules.
 
 
 ## Actors
@@ -65,18 +65,27 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 
 | Method | Path | Permission | Kind | Idempotent | Tests |
 | --- | --- | --- | --- | --- | --- |
-| GET | `/api/v1/commissions/rules` | hr:v | explicit | — | 1 |
-| POST | `/api/v1/commissions/rules` | hr:c | explicit | — | 1 |
-| PATCH | `/api/v1/commissions/rules/:id` | hr:e | explicit | — | 1 |
+| POST | `/api/v1/certifications/documents` | hr:? | explicit | — | 1 |
+| GET | `/api/v1/certifications/records` | hr:? | explicit | — | 1 |
+| POST | `/api/v1/certifications/records` | hr:? | explicit | — | 1 |
+| PATCH | `/api/v1/certifications/records/:id` | hr:? | explicit | — | 1 |
+| GET | `/api/v1/certifications/records/:id/file` | hr:? | explicit | — | 1 |
+| POST | `/api/v1/certifications/records/:id/revoke` | hr:? | explicit | — | 1 |
+| GET | `/api/v1/certifications/types` | hr:? | explicit | — | 1 |
+| POST | `/api/v1/certifications/types` | hr:? | explicit | — | 1 |
+| PATCH | `/api/v1/certifications/types/:id` | hr:? | explicit | — | 1 |
+| GET | `/api/v1/commissions/rules` | hr:v | explicit | — | 2 |
+| POST | `/api/v1/commissions/rules` | hr:c | explicit | — | 2 |
+| PATCH | `/api/v1/commissions/rules/:id` | hr:e | explicit | — | 2 |
 | GET | `/api/v1/commissions/statement` | hr:v | explicit | — | 1 |
-| GET | `/api/v1/employee-cost-breakdowns` | hr:v | explicit | — | 1 |
-| GET | `/api/v1/employees` | hr:? | generated | — | 23 |
-| POST | `/api/v1/employees` | hr:? | generated | — | 6 |
+| GET | `/api/v1/employee-cost-breakdowns` | hr:v | explicit | — | 2 |
+| GET | `/api/v1/employees` | hr:? | generated | — | 24 |
+| POST | `/api/v1/employees` | hr:? | generated | — | 7 |
 | DELETE | `/api/v1/employees/:id` | hr:? | generated | — | 3 |
 | GET | `/api/v1/employees/:id` | hr:? | generated | — | 3 |
-| PATCH | `/api/v1/employees/:id` | hr:? | generated | — | 6 |
-| GET | `/api/v1/employees/:id/cost-breakdown` | hr:v | explicit | — | 1 |
-| PUT | `/api/v1/employees/:id/cost-breakdown` | hr:e | explicit | — | 1 |
+| PATCH | `/api/v1/employees/:id` | hr:? | generated | — | 7 |
+| GET | `/api/v1/employees/:id/cost-breakdown` | hr:v | explicit | — | 2 |
+| PUT | `/api/v1/employees/:id/cost-breakdown` | hr:e | explicit | — | 2 |
 | GET | `/api/v1/employees/:id/history` | hr:v | explicit | — | 1 |
 | POST | `/api/v1/employees/bulk-delete` | hr:? | generated | — | 3 |
 | POST | `/api/v1/employees/bulk-update` | hr:? | generated | — | 3 |
@@ -104,8 +113,8 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/leave-requests/bulk-update` | hr:? | generated | — | 2 |
 | GET | `/api/v1/leave-requests/export` | hr:? | generated | — | 3 |
 | GET | `/api/v1/payroll/lines` | hr:? | generated | — | 4 |
-| POST | `/api/v1/payroll/lines` | hr:? | generated | — | 8 |
-| DELETE | `/api/v1/payroll/lines/:id` | hr:? | generated | — | 3 |
+| POST | `/api/v1/payroll/lines` | hr:? | generated | — | 9 |
+| DELETE | `/api/v1/payroll/lines/:id` | hr:? | generated | — | 4 |
 | GET | `/api/v1/payroll/lines/:id` | hr:? | generated | — | 2 |
 | PATCH | `/api/v1/payroll/lines/:id` | hr:? | generated | — | 2 |
 | GET | `/api/v1/payroll/lines/:id/history` | hr:v | explicit | — | 1 |
@@ -113,13 +122,13 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/payroll/lines/bulk-update` | hr:? | generated | — | 2 |
 | GET | `/api/v1/payroll/lines/export` | hr:? | generated | — | 2 |
 | GET | `/api/v1/payroll/runs` | hr:? | generated | — | 3 |
-| POST | `/api/v1/payroll/runs` | hr:? | generated | — | 19 |
+| POST | `/api/v1/payroll/runs` | hr:? | generated | — | 21 |
 | DELETE | `/api/v1/payroll/runs/:id` | hr:? | generated | — | 3 |
 | GET | `/api/v1/payroll/runs/:id` | hr:? | generated | — | 5 |
 | PATCH | `/api/v1/payroll/runs/:id` | hr:? | generated | — | 5 |
-| POST | `/api/v1/payroll/runs/:id/draft` | hr:e | explicit | — | 1 |
+| POST | `/api/v1/payroll/runs/:id/draft` | hr:e | explicit | — | 3 |
 | GET | `/api/v1/payroll/runs/:id/history` | hr:v | explicit | — | 1 |
-| POST | `/api/v1/payroll/runs/:id/post` | hr:e | explicit | — | 8 |
+| POST | `/api/v1/payroll/runs/:id/post` | hr:e | explicit | — | 9 |
 | POST | `/api/v1/payroll/runs/bulk-delete` | hr:? | generated | — | 3 |
 | POST | `/api/v1/payroll/runs/bulk-update` | hr:? | generated | — | 2 |
 | GET | `/api/v1/payroll/runs/export` | hr:? | generated | — | 5 |
@@ -144,15 +153,29 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/performance/criteria/bulk-delete` | hr:? | generated | — | 1 |
 | POST | `/api/v1/performance/criteria/bulk-update` | hr:? | generated | — | 1 |
 | GET | `/api/v1/performance/criteria/export` | hr:? | generated | — | 1 |
+| GET | `/api/v1/reports/technician-kpis/:technicianId/series` | hr:v | explicit | — | 1 |
+| GET | `/api/v1/reports/technician-kpis/day-lengths` | technicians:v | explicit | — | 1 |
 | GET | `/api/v1/reports/technician-leaderboard` | hr:v | explicit | — | 1 |
+| GET | `/api/v1/rotation` | technicians:v | explicit | — | 1 |
+| POST | `/api/v1/rotation-assignments` | technicians:c | explicit | — | 1 |
+| DELETE | `/api/v1/rotation-assignments/:id` | technicians:d | explicit | — | 1 |
+| PATCH | `/api/v1/rotation-assignments/:id` | technicians:e | explicit | — | 1 |
+| POST | `/api/v1/rotation-patterns` | technicians:c | explicit | — | 1 |
+| DELETE | `/api/v1/rotation-patterns/:id` | technicians:d | explicit | — | 1 |
+| PATCH | `/api/v1/rotation-patterns/:id` | technicians:e | explicit | — | 1 |
+| POST | `/api/v1/rotation/generate` | technicians:c | explicit | — | 1 |
+| POST | `/api/v1/rotation/preview` | technicians:c | explicit | — | 1 |
+| POST | `/api/v1/shift-templates` | technicians:c | explicit | — | 1 |
+| DELETE | `/api/v1/shift-templates/:id` | technicians:d | explicit | — | 1 |
+| PATCH | `/api/v1/shift-templates/:id` | technicians:e | explicit | — | 1 |
 | GET | `/api/v1/staff-schedules` | technicians:? | generated | — | 1 |
-| POST | `/api/v1/staff-schedules` | technicians:? | generated | — | 2 |
-| DELETE | `/api/v1/staff-schedules/:id` | technicians:? | generated | — | 1 |
+| POST | `/api/v1/staff-schedules` | technicians:? | generated | — | 3 |
+| DELETE | `/api/v1/staff-schedules/:id` | technicians:? | generated | — | 2 |
 | GET | `/api/v1/staff-schedules/:id` | technicians:? | generated | — | 2 |
-| PATCH | `/api/v1/staff-schedules/:id` | technicians:? | generated | — | 1 |
+| PATCH | `/api/v1/staff-schedules/:id` | technicians:? | generated | — | 2 |
 | GET | `/api/v1/staff-schedules/:id/history` | technicians:v | explicit | — | 1 |
-| POST | `/api/v1/staff-schedules/bulk-delete` | technicians:? | generated | — | 1 |
-| POST | `/api/v1/staff-schedules/bulk-update` | technicians:? | generated | — | 1 |
+| POST | `/api/v1/staff-schedules/bulk-delete` | technicians:? | generated | — | 2 |
+| POST | `/api/v1/staff-schedules/bulk-update` | technicians:? | generated | — | 2 |
 | GET | `/api/v1/staff-schedules/export` | technicians:? | generated | — | 2 |
 | GET | `/api/v1/technicians` | technicians:? | generated | — | 11 |
 | GET | `/api/v1/technicians/:id` | technicians:? | generated | — | 2 |
@@ -182,23 +205,29 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/timesheets/bulk-update` | hr:? | generated | — | 2 |
 | GET | `/api/v1/timesheets/export` | hr:? | generated | — | 3 |
 | GET | `/api/v1/training/courses` | hr:? | generated | — | 4 |
-| POST | `/api/v1/training/courses` | hr:? | generated | — | 13 |
+| POST | `/api/v1/training/courses` | hr:? | generated | — | 14 |
 | DELETE | `/api/v1/training/courses/:id` | hr:? | generated | — | 11 |
-| GET | `/api/v1/training/courses/:id` | hr:? | generated | — | 12 |
-| PATCH | `/api/v1/training/courses/:id` | hr:? | generated | — | 13 |
+| GET | `/api/v1/training/courses/:id` | hr:? | generated | — | 14 |
+| PATCH | `/api/v1/training/courses/:id` | hr:? | generated | — | 15 |
 | GET | `/api/v1/training/courses/:id/history` | hr:v | explicit | — | 1 |
 | POST | `/api/v1/training/courses/bulk-delete` | hr:? | generated | — | 11 |
 | POST | `/api/v1/training/courses/bulk-update` | hr:? | generated | — | 11 |
-| GET | `/api/v1/training/courses/export` | hr:? | generated | — | 12 |
-| GET | `/api/v1/training/enrolments` | hr:? | generated | — | 4 |
-| POST | `/api/v1/training/enrolments` | hr:? | generated | — | 4 |
-| DELETE | `/api/v1/training/enrolments/:id` | hr:? | generated | — | 3 |
-| GET | `/api/v1/training/enrolments/:id` | hr:? | generated | — | 2 |
-| PATCH | `/api/v1/training/enrolments/:id` | hr:? | generated | — | 4 |
+| GET | `/api/v1/training/courses/export` | hr:? | generated | — | 14 |
+| GET | `/api/v1/training/enrolments` | hr:? | generated | — | 6 |
+| POST | `/api/v1/training/enrolments` | hr:? | generated | — | 6 |
+| DELETE | `/api/v1/training/enrolments/:id` | hr:? | generated | — | 4 |
+| GET | `/api/v1/training/enrolments/:id` | hr:? | generated | — | 3 |
+| PATCH | `/api/v1/training/enrolments/:id` | hr:? | generated | — | 5 |
 | GET | `/api/v1/training/enrolments/:id/history` | hr:v | explicit | — | 1 |
-| POST | `/api/v1/training/enrolments/bulk-delete` | hr:? | generated | — | 2 |
-| POST | `/api/v1/training/enrolments/bulk-update` | hr:? | generated | — | 2 |
-| GET | `/api/v1/training/enrolments/export` | hr:? | generated | — | 2 |
+| POST | `/api/v1/training/enrolments/bulk-delete` | hr:? | generated | — | 3 |
+| POST | `/api/v1/training/enrolments/bulk-update` | hr:? | generated | — | 3 |
+| GET | `/api/v1/training/enrolments/export` | hr:? | generated | — | 3 |
+| GET | `/api/v1/training/sessions` | hr:? | explicit | — | 1 |
+| POST | `/api/v1/training/sessions` | hr:? | explicit | — | 1 |
+| PATCH | `/api/v1/training/sessions/:id` | hr:? | explicit | — | 1 |
+| POST | `/api/v1/training/sessions/:id/enrolments` | hr:? | explicit | — | 1 |
+| DELETE | `/api/v1/training/sessions/:id/enrolments/:enrolmentId` | hr:? | explicit | — | 1 |
+| PATCH | `/api/v1/training/sessions/:id/enrolments/:enrolmentId` | hr:? | explicit | — | 1 |
 | GET | `/api/v1/workshop/technicians/board` | technicians:v | explicit | — | 1 |
 
 ## Business rules
@@ -217,6 +246,8 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | BR-TECHNICIAN-KPIS-EXPECTED_MINUTES_MAX | `EXPECTED_MINUTES_MAX` | CONSTANT | `packages/contract/src/rules/technician-kpis.ts` |
 | BR-TECHNICIAN-KPIS-EXPECTED_MINUTES_MIN | Minutes a garage will accept as an expected duration for one job card. The upper bound is a day of clock time; a longer job is recorded as the work it is, not as one expectation nobody can read. Mirrored by the `job_cards_expected_minutes_chk` CHECK in drizzle/0106. | CONSTANT | `packages/contract/src/rules/technician-kpis.ts` |
 | BR-TECHNICIAN-KPIS-KPI_FORMULAS | The formulas as the API states them and the help text prints them — one source, so the screen cannot describe a different division from the one above. `expression` is deliberately not translated: it is arithmetic over named quantities, and the sentence beside it on the screen is what gets an Arabic translation. | CONSTANT | `packages/contract/src/rules/technician-kpis.ts` |
+| BR-TECHNICIAN-KPIS-kpiFigures | `kpiFigures` | HELPER | `packages/contract/src/rules/technician-kpis.ts` |
+| BR-TECHNICIAN-KPIS-kpiSeries | Every day of `from`..`to`, folded into day or week buckets. A day with no records is still in its bucket, as zeroes. `days` outside the range are ignored. | HELPER | `packages/contract/src/rules/technician-kpis.ts` |
 | BR-TECHNICIAN-KPIS-medianMinutes | The median of a list of whole minutes, rounded half-up on an even count. A median, not a mean: one job that sat overnight because the part was late would drag a mean into a duration nobody should be held to, and the pause that made it late may well have been rejected (so it is in the net time by CC-01's rule). The median ignores it. Null for an empty list. | HELPER | `packages/contract/src/rules/technician-kpis.ts` |
 | BR-TECHNICIAN-KPIS-productivityBps | *Productivity** — how much of the time the technician was at work turned into expected job time. productivity = expected minutes of completed jobs / attended minutes `attendedMinutes` is the clocked attendance from `time_clock_entries` (`worked_minutes`, which is already net of breaks), not the job timer. This is the classic "sold hours over attended hours": it falls when a technician is at the workshop without booked work against them. Null when they clocked no attendance in the window. | HELPER | `packages/contract/src/rules/technician-kpis.ts` |
 | BR-TECHNICIAN-KPIS-qualityBps | *Quality** — first-time-right share. quality = (completed jobs − completed jobs with a comeback) / completed jobs Not one minus rework, and the difference is the point: rework counts *comebacks* (a job redone twice contributes two), quality counts *jobs* that came back at all (that job contributes one). A technician with few jobs each redone repeatedly scores far worse on rework than on quality, and a reader who sees both knows which it is. Always within 0…10_000 bps by construction, since `jobsWithComeback <= completedJobs`. | HELPER | `packages/contract/src/rules/technician-kpis.ts` |
@@ -355,6 +386,10 @@ stateDiagram-v2
 
 **State set only** — states: `none`, `pending`, `approved`, `rejected`. No transition table is declared; legal moves are whatever the route handlers check.
 
+### `trainingSessionStatus` (training-session)
+
+**State set only** — states: `scheduled`, `held`, `cancelled`. No transition table is declared; legal moves are whatever the route handlers check.
+
 
 ## Screens
 
@@ -364,6 +399,7 @@ stateDiagram-v2
 | D-TechnicianKB | `/technician-kb` | app | data-backed | yes | yes | yes | verified | yes |
 | D-Technicians | `/technicians` | app | data-backed | yes | yes | yes | verified | yes |
 | D-TechnicianSchedule | `/technician-schedule` | app | data-backed | yes | yes | yes | verified | yes |
+| D-Certifications | `/certifications` | app | data-backed | yes | yes | yes | verified | yes |
 | F-092 | `/technician-portal-time-clock` | app | data-backed | yes | yes | yes | verified | yes |
 | F-096 | `/technician-portal-attendance` | app | data-backed | yes | yes | yes | verified | yes |
 | F-099 | `/technician-management` | app | data-backed | yes | yes | yes | verified | yes |
@@ -384,16 +420,16 @@ stateDiagram-v2
 
 ## Known gaps in this domain
 
-- **3 lifecycles (`jobPauseStatus`, `timeClockLocationStatus`, `timeClockApprovalStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
+- **4 lifecycles (`jobPauseStatus`, `timeClockLocationStatus`, `timeClockApprovalStatus`, `trainingSessionStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
 - **5 of 10 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
-- **2 of 21 screens declare no error state**, and 2 declare no loading state. Acceptable for a static reference screen; a defect for one that fetches.
+- **2 of 22 screens declare no error state**, and 2 declare no loading state. Acceptable for a static reference screen; a defect for one that fetches.
 
 ## Evidence
 
 | Fact | Source |
 | --- | --- |
 | Entities and columns | `server/src/db/schema/` |
-| Endpoints and guards | `server/src/routes/commissions.ts`, `server/src/routes/employee-cost.ts`, `server/src/routes/collections.ts (generated from server/src/registry.ts)`, `server/src/routes/history.ts` |
+| Endpoints and guards | `server/src/routes/certifications.ts`, `server/src/routes/commissions.ts`, `server/src/routes/employee-cost.ts`, `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | Permissions | `packages/contract/src/rbac.ts` |
 | Rules | `packages/contract/src/rules/hr.ts`, `packages/contract/src/rules/technician-board.ts`, `packages/contract/src/rules/technician-kpis.ts` |
 | Screens | `project-control/MASTER_REGISTRY.json` |

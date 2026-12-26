@@ -21,9 +21,8 @@
  *  before and after.
  *
  *  Gated on `hr` — the `hr:v` roles read, the `hr:e` roles save. Every pay
- *  figure goes out through `redact` under the `Employee salary` rule, so a
- *  role that rule hides pay from would get nulls; no such role holds `hr:v`
- *  today, which makes that defence in depth. Row security (`drizzle/0182`)
+ *  figure goes out through `redact` under the `Employee salary` rule, so the
+ *  manager, who holds `hr:v`, gets nulls (D-1). Row security (`drizzle/0182`)
  *  denies the own, self and external scopes outright. Another tenant's
  *  employee is a 404.
  */
@@ -116,7 +115,7 @@ function presentBreakdown(
       annualLeaveDays: profileInput.annualLeaveDays ?? null,
       // The saved overhead is a pay figure too, and redact() never reaches
       // inside this nested object, so hide it here as the lines are hidden.
-      overheadHalalas: hidePay ? 0 : (profileInput.overheadHalalas ?? 0),
+      overheadHalalas: hidePay ? null : (profileInput.overheadHalalas ?? 0),
       markupBasisPoints: profileInput.markupBasisPoints ?? 0,
       notes: profile?.notes ?? null,
     },
@@ -127,13 +126,13 @@ function presentBreakdown(
       labelAr: line.labelAr,
       category: line.category as CostLineInput['category'],
       basis: line.basis as CostLineInput['basis'],
-      amountHalalas: hidePay ? 0 : line.amountHalalas,
+      amountHalalas: hidePay ? null : line.amountHalalas,
       periodMonths: line.periodMonths,
       rateBasisPoints: line.rateBasisPoints,
       inWageBase: line.inWageBase,
       active: line.active,
       sort: line.sort,
-      monthlyHalalas: hidePay ? 0 : (breakdown.lines[index]?.monthlyHalalas ?? 0),
+      monthlyHalalas: hidePay ? null : (breakdown.lines[index]?.monthlyHalalas ?? 0),
     })),
     basicSalaryHalalas: breakdown.basicSalaryHalalas,
     wageBaseHalalas: breakdown.wageBaseHalalas,
@@ -168,7 +167,8 @@ export function registerEmployeeCostRoutes(app: FastifyInstance, deps: RouteDeps
      * screen shows it zeros, so a save would overwrite real figures, and any
      * outcome that depends on the hidden salary would reveal it. */
     if (fieldHidden(SALARY_RULE, principal.role)) {
-      throw forbidden('Your role cannot see salaries, so it cannot change a cost breakdown.')
+      const message = 'Your role cannot see salaries, so it cannot change a cost breakdown.'
+      throw forbidden(message, { en: message, ar: 'دورك لا يطّلع على الرواتب، لذا لا يمكنه تغيير تفصيل التكلفة.' })
     }
     const { id } = request.params as { id: string }
     const parsed = employeeCostBreakdownSave.safeParse(request.body ?? {})

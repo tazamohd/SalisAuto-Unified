@@ -3,12 +3,14 @@
  *  module that imports drizzle. */
 import { and, count, eq, inArray, isNull } from 'drizzle-orm'
 import { ulid } from 'ulid'
-import { documentTemplates, serviceBays } from '../../db/schema'
+import { PART_REQUEST_APPROVER_ROLES_KEY } from '@salis/contract'
+import { documentTemplates, orgDecisions, serviceBays } from '../../db/schema'
 import type { Tx } from '../../db/tenant'
 import {
   DEFAULT_MESSAGE_KINDS,
   type DefaultMessageTemplate,
   type DefaultServiceBay,
+  DEFAULT_PART_REQUEST_APPROVER_ROLES,
 } from './org-defaults'
 
 /** Live service bays of the organization, of any status. */
@@ -99,5 +101,37 @@ export async function insertDefaultMessageTemplates(
     )
     .onConflictDoNothing()
     .returning({ id: documentTemplates.id })
+  return inserted.length
+}
+
+/** Whether the organization has its own list of part-request approvers. */
+export async function hasPartApproverRoles(tx: Tx, orgId: string): Promise<boolean> {
+  const rows = await tx
+    .select({ id: orgDecisions.id })
+    .from(orgDecisions)
+    .where(and(eq(orgDecisions.orgId, orgId), eq(orgDecisions.key, PART_REQUEST_APPROVER_ROLES_KEY)))
+    .limit(1)
+  return rows.length > 0
+}
+
+/** Records the default approver roles where the organization has set none; a
+ *  value already there is left exactly as it is. Returns how many rows were
+ *  inserted (0 or 1). */
+export async function insertDefaultPartApproverRoles(
+  tx: Tx,
+  input: { orgId: string; actorId: string | null },
+): Promise<number> {
+  const inserted = await tx
+    .insert(orgDecisions)
+    .values({
+      id: ulid(),
+      orgId: input.orgId,
+      key: PART_REQUEST_APPROVER_ROLES_KEY,
+      value: [...DEFAULT_PART_REQUEST_APPROVER_ROLES],
+      createdBy: input.actorId,
+      updatedBy: input.actorId,
+    })
+    .onConflictDoNothing()
+    .returning({ id: orgDecisions.id })
   return inserted.length
 }

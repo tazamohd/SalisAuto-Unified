@@ -210,6 +210,8 @@ carry the same number (C-1).
 
 ### Decision 2 — the native apps
 
+**Answered 26 December 2026: option (a).** Both apps are in the stores at launch.
+
 **The question:** is the Capacitor customer app inside the pilot?
 
 | Option | Scope | What it means |

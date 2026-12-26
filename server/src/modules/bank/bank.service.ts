@@ -112,7 +112,7 @@ import type { Principal, Tx } from '../../db/tenant'
 import { GovAccessNotConfigured } from '../../gov/ports/document-verifier'
 import { bankFeedProvider } from '../../gov/ports/bank-feed'
 import type { RequestMeta } from '../../http/context'
-import { badRequest, conflict, externalDependencyUnavailable, notFound, ruleViolated } from '../../http/errors'
+import { badRequest, conflict, externalDependencyUnavailable, notFound, ruleViolated, forbidden } from '../../http/errors'
 import { count } from '../../present'
 import * as repo from './bank.repository'
 import type { AccountSummaryRow, StatementRow } from './bank.repository'
@@ -662,6 +662,7 @@ export async function accountSummary(tx: Tx, principal: Principal) {
   const total = (pick: (row: AccountSummaryRow) => number) => accounts.reduce((sum, row) => sum + pick(row), 0)
   return {
     accounts,
+    mayRecordOpeningBalance: seesEveryLine(principal),
     totals: {
       accountCount: accounts.length,
       lineCount: total((r) => r.lineCount),
@@ -694,6 +695,9 @@ export async function accountSummary(tx: Tx, principal: Principal) {
  *  accountant from the bank statement; the ledger has its own opening
  *  balances (`routes/opening-balances.ts`).
  *
+ *  A writer confined to a branch is refused: the figure is not theirs to
+ *  read, so recording one would replace a balance they cannot see.
+ *
  *  The route has checked `accounting:e` and the contract has validated
  *  `input` (`bankAccountOpeningBalance`). */
 export async function setOpeningBalance(
@@ -703,6 +707,9 @@ export async function setOpeningBalance(
   meta: AuditMeta = {},
 ): Promise<AccountSummaryRow> {
   const { account, openingBalanceHalalas, asOf } = input
+  if (!seesEveryLine(principal)) {
+    throw forbidden('Only an account with access to all branches can record a bank opening balance.', { en: 'Only an account with access to all branches can record a bank opening balance.', ar: 'لا يسجّل الرصيد الافتتاحي للبنك إلا حساب يطّلع على جميع الفروع.' })
+  }
   /* Before the read: a figure read ahead of the lock can be replaced while
    * this transaction waits, and the audit entry would name the wrong one. */
   await repo.lockOpeningBalance(tx, principal.orgId, account)
@@ -735,8 +742,7 @@ export async function setOpeningBalance(
   })
 
   /* Read back through the same query the screen reads, so what the route
-   * returns is what the screen will show — balance included, or withheld
-   * from a writer who does not see every branch. */
+   * returns is what the screen will show. */
   const summary = await repo.summariseAccounts(tx, principal.orgId, { everyLine: seesEveryLine(principal) })
   const row = summary.find((candidate) => candidate.account === account)
   if (!row) throw new Error(`bank account ${account}: not in its own organization's summary after recording`)

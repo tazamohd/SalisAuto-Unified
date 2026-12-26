@@ -78,23 +78,22 @@ alone.
 | Insurer integrations (Najm/Taqdeer/Moroor) | PRD §5.9 | Partial code paths; no contracts | Insurance case workflows unavailable |
 | Email SMTP | SRS §4.3 | SMTP transport configured | Transactional email unavailable without SMTP config |
 
-### 2.3 Optional native features (Phase 2 or conditional)
+### 2.3 Native apps
 
-The Approved PRD §4.2 excludes native iOS/Android apps from Phase 1. The
-repository contains Capacitor/native/store artifacts and mobile work that
-**may** represent Phase 2 preparation or optional extras. Their Phase 1 status
-is **PENDING OWNER DECISION**.
+The Approved PRD §4.2 excludes native iOS/Android apps from Phase 1. **On 26 December 2026 the owner
+decided otherwise: the iPhone and Android apps are both in the stores at launch** (22 February 2027).
+The owner opens the store accounts. The PRD carries a dated note; its formal new version is still to be
+issued. Offline use was not part of that decision.
 
 | Feature | Evidence in repo | PRD §4.2 says | Proposed Phase 1 status | Owner decision |
 |---------|-----------------|---------------|------------------------|----------------|
-| Native iOS app | Capacitor config, iOS project, store metadata | Excluded (Phase 2) | **EXCLUDED from Phase 1** (proposed) | **PENDING** |
-| Native Android app | Capacitor config, Android project | Excluded (Phase 2) | **EXCLUDED from Phase 1** (proposed) | **PENDING** |
-| App Store / Play Store distribution | Store listing drafts, metadata | Excluded (Phase 2) | **EXCLUDED from Phase 1** (proposed) | **PENDING** |
+| Native iOS app | Capacitor config, iOS project, store metadata | Excluded (Phase 2) | **IN Phase 1** | In the MVP (26 Dec 2026) |
+| Native Android app | Capacitor config, Android project | Excluded (Phase 2) | **IN Phase 1** | In the MVP (26 Dec 2026) |
+| App Store / Play Store distribution | Store listing drafts, metadata | Excluded (Phase 2) | **IN Phase 1** | In the MVP (26 Dec 2026) |
 | Offline-first mobile | Mock repository for demo mode | Excluded (Phase 2) | **EXCLUDED from Phase 1** (proposed) | **PENDING** |
 
-> **Note:** If the owner decides that the existing Capacitor/native work should
-> ship in Phase 1, the PRD requires a versioned scope amendment. This document
-> does not make that decision.
+> **Note:** the formal record in §9 is the owner's to fill in, so it is unchanged and still
+> reads PENDING. The decision itself is recorded in `project-control/MVP_PROGRESS.md`.
 
 ### 2.4 The three frozen journeys (MVP-02)
 
@@ -167,8 +166,8 @@ adapters. This is a controlled change that requires owner approval.
 
 | Concern | Approved PRD says | Implementation has | Proposed disposition | Owner decision |
 |---------|------------------|--------------------|--------------------|----------------|
-| Payment provider | Stripe (PRD §5.3) | Moyasar adapter (`server/src/adapters/`) | **AMEND PRD to Moyasar** — or implement Stripe if owner retains requirement | **PENDING** |
-| SMS provider | Twilio (PRD §5.2) | Unifonic adapter | **AMEND PRD to Unifonic** — or implement Twilio if owner retains requirement | **PENDING** |
+| Payment provider | Stripe (PRD §5.3) | Moyasar adapter (`server/src/adapters/`) | **AMEND PRD to Moyasar** — or implement Stripe if owner retains requirement | Card payment is in the MVP (26 Dec 2026); the provider is **not chosen** |
+| SMS provider | Twilio (PRD §5.2) | Msegat, Unifonic and Twilio adapters, chosen by `MESSAGING_TRANSPORT` | **AMEND PRD to Msegat** | **Msegat** (26 Dec 2026); its adapter is built and not yet used with a real account |
 | ZATCA auth | OAuth2 (PRD §7) | Basic CSID (token/secret from Fatoora) | **AMEND PRD/SRS to Basic CSID** — reflects actual Fatoora API contract | **PENDING** |
 | Runtime/database | Node 20+, PGlite dev fallback (SRS §2.4–2.5) | Node 22 (`.nvmrc`), PostgreSQL 16 required (`db/client.ts` uses postgres-js, no PGlite) | **AMEND SRS to Node 22 / PostgreSQL required** | **PENDING** |
 | Refresh token transport | httpOnly cookies (ADR-005) | Access: bearer/in-memory; Refresh: body/localStorage default, optional httpOnly cookie | **AMEND SRS auth section** to reflect actual transports | **PENDING** |

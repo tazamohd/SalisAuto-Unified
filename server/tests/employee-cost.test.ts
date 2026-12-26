@@ -187,13 +187,13 @@ describe('the employee cost breakdown', () => {
       expect(body.saved).toBe(true)
       expect(body.lines.length).toBeGreaterThan(0)
       for (const line of body.lines) {
-        expect(line.amountHalalas, line.code).toBe(0)
-        expect(line.monthlyHalalas, line.code).toBe(0)
+        expect(line.amountHalalas, line.code).toBeNull()
+        expect(line.monthlyHalalas, line.code).toBeNull()
       }
       expect(body.basicSalaryHalalas ?? null).toBeNull()
       expect(body.totalMonthlyCostHalalas ?? null).toBeNull()
       expect(body.overheadHalalas ?? null).toBeNull()
-      expect(body.profile.overheadHalalas).toBe(0)
+      expect(body.profile.overheadHalalas).toBeNull()
     } finally {
       await asSystem((tx) => tx.delete(rbacMatrix).where(eq(rbacMatrix.id, cellId)))
       invalidatePermissionMatrix(SEED.orgId)

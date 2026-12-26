@@ -85,6 +85,10 @@ async function openPage(
 }
 const pickDay = async (user: ReturnType<typeof userEvent.setup>, index: number) =>
   user.click(within(screen.getByRole('radiogroup', { name: 'Day' })).getAllByRole('radio')[index]!)
+/** Their only car is drawn as a choice for one render before it is picked, so
+ *  its plate alone may be the copy in the list that is about to go. «Other
+ *  vehicle» is there only once the car is on the booking. */
+const onlyCarPicked = () => screen.findByRole('button', { name: /^Other vehicle/ })
 const services = () => within(screen.getByRole('group', { name: 'Services' }))
 const times = () => within(screen.getByRole('radiogroup', { name: 'Time' }))
 
@@ -190,7 +194,8 @@ describe('BookAppointment: the customer on record', () => {
   it('fills in their only car, and gives the fields back for another', async () => {
     const user = userEvent.setup()
     await openPage()
-    expect(await screen.findByText('RUH 3417')).toBeInTheDocument()
+    await onlyCarPicked()
+    expect(screen.getByText('RUH 3417')).toBeInTheDocument()
     expect(screen.getByText('+966 55 913 4470')).toBeInTheDocument()
     expect(screen.queryByLabelText(/^Plate/)).toBeNull()
     await user.click(screen.getByRole('button', { name: /^Other vehicle/ }))
@@ -215,7 +220,7 @@ describe('BookAppointment: the customer on record', () => {
   it('does not leave the last customer’s car on a booking for someone else', async () => {
     const user = userEvent.setup()
     await openPage()
-    await screen.findByText('RUH 3417')
+    await onlyCarPicked()
     await user.clear(screen.getByLabelText(/^Customer/))
     await user.type(screen.getByLabelText(/^Customer/), 'Walk-in')
     expect(await screen.findByLabelText(/^Plate/)).toHaveValue('')

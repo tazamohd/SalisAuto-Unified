@@ -102,6 +102,8 @@ export const AR_OVERRIDES_1: Record<string, string> = {
   "Delete my account": "حذف حسابي",
   "Permanently delete my account": "حذف حسابي نهائياً",
   "Enter your password to confirm": "أدخل كلمة المرور للتأكيد",
+  "Deleting your account signs you out on every device, stops notifications, and erases your name, email, mobile number, password, PIN and trusted devices from it. It cannot be undone.":
+    "حذف حسابك يسجّل خروجك من جميع الأجهزة، ويوقف الإشعارات، ويمحو اسمك وبريدك الإلكتروني ورقم جوالك وكلمة المرور والرمز السري وأجهزتك الموثوقة منه. لا يمكن التراجع عن ذلك.",
   "Deleting your account signs you out on every device, stops notifications, and erases your name, email and password from it. It cannot be undone.":
     "حذف حسابك يسجّل خروجك من جميع الأجهزة، ويوقف الإشعارات، ويمحو اسمك وبريدك الإلكتروني وكلمة المرور منه. لا يمكن التراجع عن ذلك.",
   "Your workshop keeps the records it must keep, such as invoices and your service history. To have those removed, ask your workshop.":

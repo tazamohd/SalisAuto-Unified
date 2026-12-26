@@ -1,5 +1,5 @@
 /** Seeding an organization's default service bays and message templates
- *  (audit tasks 6.2.1 and 6.2.2).
+ *  (audit tasks 6.2.1 and 6.2.2), and its part-request approvers (D-096).
  *
  *  - `seedOrganizationDefaults` runs inside the sign-up transaction of
  *    `register()` in `auth/service.ts`, once per new organization, and is
@@ -29,6 +29,8 @@ export interface OrgDefaultsInput {
 export interface OrgDefaultsResult {
   baysCreated: number
   templatesCreated: number
+  /** 1 when the default part-request approvers were recorded, else 0. */
+  partApproversCreated: number
 }
 
 /** Inserts the defaults that are not already present (idempotent). Used by
@@ -36,7 +38,8 @@ export interface OrgDefaultsResult {
 export async function seedOrganizationDefaults(tx: Tx, input: OrgDefaultsInput): Promise<OrgDefaultsResult> {
   const baysCreated = await repo.insertDefaultBays(tx, input, DEFAULT_SERVICE_BAYS)
   const templatesCreated = await repo.insertDefaultMessageTemplates(tx, input, DEFAULT_MESSAGE_TEMPLATES)
-  return { baysCreated, templatesCreated }
+  const partApproversCreated = await repo.insertDefaultPartApproverRoles(tx, input)
+  return { baysCreated, templatesCreated, partApproversCreated }
 }
 
 export interface OrgDefaultsPlan {
@@ -44,6 +47,7 @@ export interface OrgDefaultsPlan {
   existingMessageTemplates: number
   wouldCreateBays: number
   wouldCreateMessageTemplates: number
+  hasPartApprovers: boolean
 }
 
 /** What the backfill would do for one organization, without writing. */
@@ -55,6 +59,7 @@ export async function planOrganizationDefaults(tx: Tx, orgId: string): Promise<O
     existingMessageTemplates,
     wouldCreateBays: existingBays === 0 ? DEFAULT_SERVICE_BAYS.length : 0,
     wouldCreateMessageTemplates: existingMessageTemplates === 0 ? DEFAULT_MESSAGE_TEMPLATES.length : 0,
+    hasPartApprovers: await repo.hasPartApproverRoles(tx, orgId),
   }
 }
 
@@ -105,11 +110,13 @@ export async function seedMissingOrganizationDefaults(
       : 0
   const templatesCreated =
     existingTemplates === 0 ? await repo.insertDefaultMessageTemplates(tx, input, DEFAULT_MESSAGE_TEMPLATES) : 0
+  const partApproversCreated = await repo.insertDefaultPartApproverRoles(tx, input)
   return {
     existingBays,
     existingMessageTemplates: existingTemplates,
     baysCreated,
     templatesCreated,
+    partApproversCreated,
     baysSkipped: existingBays > 0,
     templatesSkipped: existingTemplates > 0,
   }

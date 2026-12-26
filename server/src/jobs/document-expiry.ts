@@ -35,7 +35,8 @@ import { and, isNull, or, sql } from 'drizzle-orm'
 import type { FastifyBaseLogger } from 'fastify'
 import type { Database } from '../db/client'
 import { documentExpirySettings } from '../db/schema'
-import { withTenant, type Principal } from '../db/tenant'
+import { orgDay } from '../db/org-timezone'
+import { systemPrincipal, withTenant, type Principal } from '../db/tenant'
 import { sweepExpiry, type ExpiryProvider } from '../expiry/engine'
 import type { Notifier } from '../notifications/events'
 import { withJobLease } from './lease'
@@ -80,12 +81,20 @@ export function todayIso(now: Date = new Date()): string {
   return now.toISOString().slice(0, 10)
 }
 
+/** Today on the organization's own calendar. */
+export function tenantDay(db: Database, orgId: string, now: Date = new Date()): Promise<string> {
+  return withTenant(db, systemPrincipal(orgId, 'job-document-expiry'), (tx) => orgDay(tx, orgId, now))
+}
+
 /** The tenants that are due a sweep: those that have registered, and that
  *  were not swept today. */
-async function findDueTenants(deps: ExpiryJobDeps, today: string): Promise<{ orgId: string }[]> {
+async function findDueTenants(
+  deps: ExpiryJobDeps,
+  today: string,
+): Promise<{ orgId: string; lastSweptOn: string | null }[]> {
   return withTenant(deps.db, expiryDiscoveryPrincipal, async (tx) =>
     tx
-      .select({ orgId: documentExpirySettings.orgId })
+      .select({ orgId: documentExpirySettings.orgId, lastSweptOn: documentExpirySettings.lastSweptOn })
       .from(documentExpirySettings)
       .where(
         and(
@@ -99,6 +108,10 @@ async function findDueTenants(deps: ExpiryJobDeps, today: string): Promise<{ org
   )
 }
 
+/** The day after a `YYYY-MM-DD`: no organization's day is later than the one
+ *  after the UTC day. */
+const dayAfter = (day: string) => new Date(Date.parse(`${day}T00:00:00Z`) + 86_400_000).toISOString().slice(0, 10)
+
 /** One tick: find the tenants that are due, and sweep each of them under its
  *  own tenant context.
  *
@@ -107,15 +120,18 @@ async function findDueTenants(deps: ExpiryJobDeps, today: string): Promise<{ org
  *  the tick carries on.
  *
  *  The whole tick runs under the job's lease (`jobs/lease.ts`), so a second
- *  API replica does not sweep the same tenants at the same minute. */
-export async function runExpirySweepTick(deps: ExpiryJobDeps, today: string = todayIso()): Promise<{
+ *  API replica does not sweep the same tenants at the same minute.
+ *
+ *  Each tenant is swept for its own organization's calendar day. `today`, when
+ *  given, is the day for all of them. */
+export async function runExpirySweepTick(deps: ExpiryJobDeps, today?: string, now: Date = new Date()): Promise<{
   tenants: number
   raised: number
   skipped: number
   failed: number
   leaseDenied?: boolean
 }> {
-  const leased = await withJobLease(deps.db, 'expiry-sweep', () => sweepDueTenants(deps, today))
+  const leased = await withJobLease(deps.db, 'expiry-sweep', () => sweepDueTenants(deps, today, now))
   if (!leased.acquired) {
     deps.log.info({ job: 'expiry-sweep' }, 'expiry sweep skipped — another process holds the lease')
     return { tenants: 0, raised: 0, skipped: 0, failed: 0, leaseDenied: true }
@@ -125,15 +141,20 @@ export async function runExpirySweepTick(deps: ExpiryJobDeps, today: string = to
 
 async function sweepDueTenants(
   deps: ExpiryJobDeps,
-  today: string,
+  given: string | undefined,
+  now: Date,
 ): Promise<{ tenants: number; raised: number; skipped: number; failed: number }> {
-  const due = await findDueTenants(deps, today)
+  const found = await findDueTenants(deps, given ?? dayAfter(todayIso(now)))
+  let tenants = 0
   let raised = 0
   let skipped = 0
   let failed = 0
 
-  for (const tenant of due) {
+  for (const tenant of found) {
     try {
+      const today = given ?? (await tenantDay(deps.db, tenant.orgId, now))
+      if (tenant.lastSweptOn && tenant.lastSweptOn >= today) continue
+      tenants += 1
       const result = await sweepExpiry(
         { db: deps.db, notifier: deps.notifier, providers: deps.providers },
         { orgId: tenant.orgId, today },
@@ -150,7 +171,7 @@ async function sweepDueTenants(
     }
   }
 
-  return { tenants: due.length, raised, skipped, failed }
+  return { tenants, raised, skipped, failed }
 }
 
 export interface ExpiryScheduler {

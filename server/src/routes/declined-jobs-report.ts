@@ -14,6 +14,7 @@
  *  The rules live in `modules/declined-jobs-report/declined-jobs-report.service.ts`
  *  and the queries in its repository; this file is HTTP only.
  */
+import { fieldHidden } from '@salis/contract'
 import type { FastifyInstance } from 'fastify'
 import { withTenant } from '../db/tenant'
 import { principalOf } from '../http/context'
@@ -35,6 +36,7 @@ export function registerDeclinedJobsReportRoutes(app: FastifyInstance, deps: Dec
     const principal = principalOf(request)
     requirePermission(principal, 'estimates', 'v')
 
-    return withTenant(deps.db, principal, (tx) => declinedJobAnalytics.declinedJobsAnalytics(tx))
+    const hidePrices = fieldHidden('Estimate prices', principal.role)
+    return withTenant(deps.db, principal, (tx) => declinedJobAnalytics.declinedJobsAnalytics(tx, { hidePrices }))
   })
 }

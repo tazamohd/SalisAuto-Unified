@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>الأمن والبيانات — كيف يحمي ساليس أوتو الوصول والتعدّد المستأجر والأموال · ساليسكو</title>
+  <title>الأمن والبيانات — كيف يحمي سلس اوتو الوصول والتعدّد المستأجر والأموال · ساليسكو</title>
   <meta name="description" content="عزل مستأجرين على مستوى الصفوف تفرضه قاعدة البيانات، ومصفوفة صلاحيات مشتركة، وسجل تدقيق لا يُعدَّل، ودقّة مالية حتى الهللة." />
   <link rel="canonical" href="https://www.saleisco.com/ar/platform/security/" />
   <link rel="alternate" hreflang="en" href="https://www.saleisco.com/platform/security/" />
@@ -11,13 +11,11 @@
   <link rel="alternate" hreflang="x-default" href="https://www.saleisco.com/platform/security/" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="ساليسكو" />
-  <meta property="og:title" content="الأمن والبيانات — ساليس أوتو" />
+  <meta property="og:title" content="الأمن والبيانات — سلس اوتو" />
   <meta property="og:url" content="https://www.saleisco.com/ar/platform/security/" />
   <meta property="og:image" content="https://www.saleisco.com/assets/logo.png" />
   <meta name="theme-color" content="#0b1220" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/assets/fonts.css" />
   <link rel="icon" type="image/png" href="/assets/logo.png" />
   <link rel="manifest" href="/site.webmanifest" />
   <link rel="stylesheet" href="/assets/styles.css" />
@@ -58,21 +56,21 @@
   <main id="main">
     <section class="page-hero">
       <h1>أمن تفرضه قاعدة البيانات، لا مجرّد عرف متّبع</h1>
-      <p class="lede">كل ادّعاء في هذه الصفحة يصف آلية موجودة فعليًا في النظام اليوم — لا بيان سياسة أو شهادة لم نحصل عليها.</p>
+      <p class="lede">توضّح هذه الصفحة كيف يعزل سلس اوتو بيانات كل ورشة، ويتحكّم في صلاحيات كل مستخدم، ويحمي السجلّات المالية.</p>
     </section>
 
     <section class="section" style="padding-top:0;">
-      <div class="section-head"><p class="kicker">عزل المستأجرين</p><h2>لا يمكن لبيانات ورشة أن تتسرّب إلى مستأجر آخر</h2></div>
+      <div class="section-head"><p class="kicker">عزل المستأجرين</p><h2>تبقى بيانات كل ورشة منفصلة</h2></div>
       <div class="card-grid card-grid--2">
         <div class="info-card"><h3>أمن على مستوى الصفوف، يفشل مغلقًا</h3><p>كل جدول محكوم بسياسة أمن على مستوى الصفوف محصورة بالمؤسسة. اتصال قاعدة بيانات بلا سياق طلب لا يقرأ شيئًا — الافتراضي هو ألا يرى شيئًا، لا أن يرى كل شيء.</p></div>
-        <div class="info-card"><h3>مفروضة بخيار <code>FORCE</code>، حتى لمالك الجدول</h3><p>تُطبَّق السياسة حتى على دور قاعدة البيانات الذي يملك الجدول، فلا يستطيع اتصال إداري مُعدّ بشكل خاطئ تجاوزها بصمت.</p></div>
+        <div class="info-card"><h3>مفروضة حتى على مالك الجدول</h3><p>تُطبَّق السياسة حتى على دور قاعدة البيانات الذي يملك الجدول، فلا يستطيع اتصال إداري مُعدّ بشكل خاطئ تجاوزها بصمت.</p></div>
       </div>
     </section>
 
     <section class="section">
       <div class="section-head"><p class="kicker">التحكّم بالوصول</p><h2>مصفوفة صلاحيات واحدة، يقرؤها الطرفان</h2></div>
       <div class="card-grid card-grid--2">
-        <div class="info-card"><h3>14 دورًا عبر 34 وحدة</h3><p>تقرأ الواجهة والخادم نفس مصفوفة الصلاحيات تمامًا — لا افتراض منفصل في الواجهة حول ما يستطيع دور فعله.</p></div>
+        <div class="info-card"><h3>14 دورًا عبر 41 وحدة</h3><p>تقرأ الواجهة والخادم نفس مصفوفة الصلاحيات تمامًا — لا افتراض منفصل في الواجهة حول ما يستطيع دور فعله.</p></div>
         <div class="info-card"><h3>مُختبَرة، لا موثَّقة فقط</h3><p>يؤكّد اختبار آلي أن نسختي المصفوفة لدى العميل والخادم متطابقتان تمامًا لا متشابهتان فقط، فلا يمكن أن تتباعدا بصمت.</p></div>
         <div class="info-card"><h3>فصل المهام</h3><p>الشخص الذي يرفع مستندًا ماليًا ليس أبدًا من يستطيع اعتماده — مفروض على المستندات التي تحرّك الأموال، لا متروكًا لسياسة المكتب.</p></div>
         <div class="info-card"><h3>ضبط جودة مستقل</h3><p>لا يستطيع فنّي تمرير إصلاحه الخاص عبر ضبط الجودة. هذه قاعدة نظام، لا اقتراح.</p></div>
@@ -83,7 +81,7 @@
       <div class="section-head"><p class="kicker">قابلية التدقيق</p><h2>أثر لا يمكن تعديله بصمت</h2></div>
       <div class="card-grid card-grid--2">
         <div class="info-card"><h3>لا يُعدَّل، على مستوى الصلاحيات</h3><p>يرفض سجل التدقيق عمليتي <code>UPDATE</code> و<code>DELETE</code> لكل دور في قاعدة البيانات — بما في ذلك المدراء — لا في منطق تطبيق يمكن تجاوزه فقط.</p></div>
-        <div class="info-card"><h3>حذف ناعم في كل مكان آخر</h3><p>تُحذف السجلّات التشغيلية والمالية حذفًا ناعمًا لا نهائيًا، فلا يمحو الخطأ الأثر الذي قد يفسّره.</p></div>
+        <div class="info-card"><h3>الحذف يترك أثرًا</h3><p>تُحذف السجلّات التشغيلية والمالية حذفًا ناعمًا لا نهائيًا، فلا يمحو الخطأ الأثر الذي قد يفسّره.</p></div>
       </div>
     </section>
 
@@ -97,15 +95,11 @@
       </div>
     </section>
 
-    <section class="section">
-      <div class="notice">
-        <strong>حيث نصدق بشأن الفجوات.</strong> ليست كل علاقة في نموذج البيانات مدعومة بقيد مفتاح خارجي في قاعدة البيانات اليوم — بعضها روابط اصطلاحية بالتسمية، وهذا تنازل معروف نتتبّعه لا نخفيه. وحوالي ثلثي شاشات المنتج لا تزال متصلة ببيانات نموذجية تمثيلية بدلًا من تبادل حركة مرور حيّة مع الواجهة البرمجية تحت ظروف إنتاج حقيقية في بيئة عميل. سنخبرك بالضبط أي أجزاء من سير عملك هي الأكثر تقدّمًا عند تحديد نطاق عملية نشر معك.
-      </div>
-    </section>
+    
 
     <section class="cta-band">
       <div class="cta-inner"><span class="cta-glow" aria-hidden="true"></span>
-        <p class="kicker">لديك مراجعة أمنية لتنفيذها؟</p><h2>اسألنا عن أي شيء — بما في ذلك ما لم يُنجَز بعد</h2>
+        <p class="kicker">لديك مراجعة أمنية لتنفيذها؟</p><h2>اسألنا عن أي شيء</h2>
         <a class="btn btn-primary magnetic" href="/ar/contact/">تواصل معنا</a>
       </div>
     </section>
@@ -119,7 +113,7 @@
       <div><h4>الشركة</h4><ul><li><a href="/ar/about/">من نحن</a></li><li><a href="/ar/pricing/">الأسعار</a></li><li><a href="/ar/contact/">تواصل</a></li><li><a href="/platform/security/">English</a></li></ul></div>
       <div><h4>الموارد والقانونية</h4><ul><li><a href="/ar/resources/faq/">الأسئلة الشائعة</a></li><li><a href="/ar/legal/privacy/">سياسة الخصوصية</a></li><li><a href="/ar/legal/terms/">شروط الاستخدام</a></li><li><a href="/ar/legal/cookies/">سياسة ملفات الارتباط</a></li></ul></div>
     </nav>
-    <div class="footer-meta"><p class="footer-loc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg><span>الرياض، المملكة العربية السعودية</span></p><p class="footer-copy">© 2026 شركة ساليسكو المحدودة · الرياض، المملكة العربية السعودية</p></div>
+    <div class="footer-meta"><div class="footer-reach"><p class="footer-loc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg><span>الرياض، المملكة العربية السعودية</span></p><a href="mailto:info@saleisco.com">info@saleisco.com</a><a href="tel:+966532001855"><bdi dir="ltr">+966 53 200 1855</bdi></a></div><p class="footer-copy">© 2026 شركة ساليسكو (Salisco Company) · السجل التجاري 7053080961</p></div>
   </footer>
   <script src="/assets/app.js"></script>
 </body>

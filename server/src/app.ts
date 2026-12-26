@@ -103,6 +103,7 @@ import { registerJobTotalsRoutes } from './routes/job-totals'
 /* CC-02: expected duration advice and the comeback link. */
 import { registerExpectedDurationRoutes } from './routes/expected-duration'
 import { registerTechnicianLeaderboardRoutes } from './routes/technician-leaderboard'
+import { registerTechnicianKpiRoutes } from './routes/technician-kpis'
 import { registerWorkshopReportRoutes } from './routes/workshop-reports'
 import { registerDeclinedJobsReportRoutes } from './routes/declined-jobs-report'
 import { registerDeliveryRoutes } from './routes/delivery'
@@ -171,7 +172,10 @@ import {
 } from './security/user-access'
 import type { Principal } from './db/tenant'
 /* ── BLK-013 pack U: staff scheduling & reviews ── */
+import { registerRotationRoutes } from './routes/rotation'
 import { registerPerformanceReviewRoutes } from './routes/performance-reviews'
+import { registerCertificationRoutes } from './routes/certifications'
+import { registerTrainingSessionRoutes } from './routes/training-sessions'
 /* ── end pack U ── */
 /* ── a6-defects/DEF-010 ── */
 import { registerPlatformReadAudit } from './audit/platform-reads'
@@ -195,6 +199,7 @@ import {
   createMessageLedger,
   createSmsSender,
   messagingTransportFor,
+  msegatClient,
   smsgateClient,
   twilioClient,
   unifonicClient,
@@ -204,8 +209,10 @@ import { emailSenderFor, emailStatus, type EmailSender } from './integrations/em
 import { emailSecurityAlerts } from './integrations/security-alerts'
 import { liveOtpTransport } from './integrations/otp-delivery'
 import { registerMessagingRoutes, registerMessagingWebhooks } from './routes/messaging'
-import { paymentGatewayFor, paymentsStatus, type PaymentGateway } from './integrations/payments'
-import { captureRawBody, registerPaymentRoutes, registerPaymentWebhooks } from './routes/payments'
+import { assertPaymentGatewayAllowed, paymentGatewayFor, paymentsStatus, type PaymentGateway } from './integrations/payments'
+import { captureRawBody, ledgerFor, registerPaymentRoutes, registerPaymentWebhooks } from './routes/payments'
+import { registerCustomerPaymentRoutes } from './routes/customer-payments'
+import { startCardReconcileScheduler } from './jobs/card-payments'
 // ── Workshop Flow · finance ──
 import { registerDailyCloseRoutes } from './routes/daily-close'
 import { mediaStoreFor, storageStatus } from './storage/media'
@@ -526,21 +533,25 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
   const partsCatalog = deps.partsCatalog ?? partsCatalogFor(integrationConfig)
   const vinService = deps.vinService ?? vinServiceFor(integrationConfig)
   const messageLedger = createMessageLedger(deps.db, integrationConfig.MESSAGING_PER_NUMBER_PER_HOUR)
-  /* The SMS client behind `MESSAGING_TRANSPORT`: Unifonic (SMS and WhatsApp)
-   * Twilio (SMS only) or the SMSGate test gateway (SMS only). All are live-only and refuse with 503 when their
-   * credentials are missing, never a simulated send. */
+  /* The SMS client behind `MESSAGING_TRANSPORT`: Unifonic (SMS and WhatsApp),
+   * Twilio or Msegat (SMS only), or the SMSGate test gateway (SMS only). All are
+   * live-only and refuse with 503 when their credentials are missing, never a
+   * simulated send. */
   const unifonic = integrationConfig.messagingConfigured
     ? integrationConfig.MESSAGING_TRANSPORT === 'twilio'
       ? twilioClient(integrationConfig)
-      : integrationConfig.MESSAGING_TRANSPORT === 'smsgate'
-        ? smsgateClient(integrationConfig)
-        : unifonicClient(integrationConfig)
+      : integrationConfig.MESSAGING_TRANSPORT === 'msegat'
+        ? msegatClient(integrationConfig)
+        : integrationConfig.MESSAGING_TRANSPORT === 'smsgate'
+          ? smsgateClient(integrationConfig)
+          : unifonicClient(integrationConfig)
     : null
   const messagingTransport =
     deps.messagingTransport ??
     messagingTransportFor(integrationConfig, unifonic ? { client: unifonic, ledger: messageLedger } : undefined)
   const emailSender = deps.emailSender ?? emailSenderFor(integrationConfig, messageLedger)
   const paymentGateway = deps.paymentGateway ?? paymentGatewayFor(integrationConfig)
+  assertPaymentGatewayAllowed(paymentGateway, deps.env.APP_ENV)
   const pushTransport = deps.pushTransport ?? pushTransportFor(integrationConfig)
 
   /* `OTP_TRANSPORT=live` delivers through the providers above — phone codes by
@@ -1071,6 +1082,7 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       registerApprovalRoutes(api, { db: deps.db })
       registerWorkshopReportRoutes(api, { db: deps.db, env: deps.env })
       registerTechnicianLeaderboardRoutes(api, { db: deps.db })
+      registerTechnicianKpiRoutes(api, { db: deps.db })
       registerDeclinedJobsReportRoutes(api, { db: deps.db, env: deps.env })
       registerObdRoutes(api, {
         db: deps.db,
@@ -1153,6 +1165,11 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
         config: integrationConfig,
       })
       registerCustomerWorkRoutes(api, { db: deps.db })
+      registerCustomerPaymentRoutes(api, {
+        db: deps.db,
+        gateway: paymentGateway,
+        currency: integrationConfig.PAYMENT_CURRENCY,
+      })
       registerBackupDrillRoutes(api, { db: deps.db })
       /* MVP-26: process-state read; no db dependency on purpose (see the
        * route header). */
@@ -1259,6 +1276,12 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       /* ── end CC-01 ── */
       /* ── BLK-013 pack U: staff scheduling & reviews ── */
       registerPerformanceReviewRoutes(api, { db: deps.db })
+      registerRotationRoutes(api, { db: deps.db })
+      registerCertificationRoutes(api, {
+        db: deps.db,
+        documentStore: createLocalDocumentStore(deps.env.DOCUMENT_STORAGE_DIR),
+      })
+      registerTrainingSessionRoutes(api, { db: deps.db })
       /* ── end pack U ── */
       /* ── RBAC matrix (admin) ── */
       registerRbacMatrixRoutes(api, { db: deps.db })
@@ -1333,6 +1356,20 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
   app.addHook('onClose', async () => {
     stuckJobs.stop()
   })
+
+  /* Card checkouts nobody came back from (`jobs/card-payments.ts`). Not
+   * started without a real gateway to re-read them from. */
+  if (paymentGateway.name !== 'unconfigured' && paymentGateway.name !== 'mock') {
+    const cardReconcile = startCardReconcileScheduler({
+      db: deps.db,
+      gateway: paymentGateway,
+      ledger: ledgerFor(null),
+      log: app.log,
+    })
+    app.addHook('onClose', async () => {
+      cardReconcile.stop()
+    })
+  }
 
   /* The automation outbox recovery tick (AI3 durability, 0178). Started
    * unconditionally like the retention and expiry workers: it only reads and

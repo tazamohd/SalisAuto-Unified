@@ -8,11 +8,11 @@
 
 # Money and business-rule design
 
-**Status:** GENERATED · **Sources as of:** 2026-12-25
+**Status:** GENERATED · **Sources as of:** 2026-12-26
 
 ## Money is an integer count of halalas
 
-Every money column is `bigint` named `*_halalas`. 88 tables carry money; 157 columns in total. There is no `numeric` money column and no floating-point money anywhere.
+Every money column is `bigint` named `*_halalas`. 88 tables carry money; 158 columns in total. There is no `numeric` money column and no floating-point money anywhere.
 
 The reason is narrow and sufficient: a `numeric` rounding surprise must not be able to reach a ledger. An integer count of the smallest unit has no rounding behaviour to be surprised by.
 
@@ -47,6 +47,8 @@ A rule that lives only in a component is a rule a second component will contradi
 | BR-BANK-RECONCILIATION-bankDayGap | Whole days between two `YYYY-MM-DD` dates, or null when either is not one. Read as UTC midnights, so no daylight-saving shift anywhere can make a same-day match read as one day apart — the same reasoning as `apAgingBucket`'s `daysBetween` in `rules/payables.ts`. | HELPER | bank-reconciliation | `bank-reconciliation.ts` |
 | BR-BANK-RECONCILIATION-normaliseBankReference | A reference as it compares: upper case, letters and digits only. Banks write the same reference as `TRF-2026/0041`, `TRF 2026 0041` and `trf20260041` on three different statements of the same account. Comparing the raw strings would read those as three different references, which is how a correct match gets scored as a coincidence. | HELPER | bank-reconciliation | `bank-reconciliation.ts` |
 | BR-BANK-RECONCILIATION-scoreBankMatch | Ranks one candidate against one statement line. Deterministic and total: every input produces a score, including inputs that agree on nothing (score 0, `suggestable` false). An unparseable date scores no date points rather than throwing — the date came out of a database column, and a report that refused to rank would be less useful than one that ranked on the amount alone and said so by omitting the reason. | HELPER | bank-reconciliation | `bank-reconciliation.ts` |
+| BR-CERTIFICATION-addMonthsToDay | `day` plus whole months, held to the end of a shorter month. | HELPER | certification | `certification.ts` |
+| BR-CERTIFICATION-certificateStateOn | A certificate is valid through its expiry date and expired the day after. | HELPER | certification | `certification.ts` |
 | BR-COMMISSIONS-commissionAmountHalalas | The commission a rule earns on a base amount. Non-negative; a percentage of zero is zero, and a fixed rule returns its fixed amount whatever the base. | HELPER | commissions | `commissions.ts` |
 | BR-COMMISSIONS-commissionBaseHalalas | The value a rule's `base` reads from the invoice context. `total` is net of discount and excludes VAT, so a commission never pays on collected tax. | HELPER | commissions | `commissions.ts` |
 | BR-COMMISSIONS-commissionReversalHalalas | The amount to reverse from one accrued commission line when a credit note credits `reversedBaseHalalas` of the line's own base. Proportional, half-up, and never larger than the original accrual, so rounding cannot invent pay. `invoiceFullyCredited` exists for the one case a proportion cannot express. A fixed-amount rule pays its amount whatever the base, so an accrual can sit on a base of zero — a labour-based fixed rule on a parts-only invoice. Its credited base is then zero too, which is indistinguishable from "nothing was credited" from the ratio alone, and the employee kept commission on a cancelled invoice. The caller knows which it is, so it says. | HELPER | commissions | `commissions.ts` |
@@ -144,6 +146,11 @@ A rule that lives only in a component is a rule a second component will contradi
 | BR-PROMOTIONS-normalizeDiscountCode | Normalizes a typed code for lookup and for storage: trimmed, upper-cased, spaces and dashes removed. `save 10` and `SAVE-10` are the same code. | HELPER | promotions | `promotions.ts` |
 | BR-PROMOTIONS-PERCENT_MAX_BPS | 100 % in basis points. A code cannot be worth more than the document. | CONSTANT | promotions | `promotions.ts` |
 | BR-PROMOTIONS-quoteDiscountCode | What a code is worth right now on a document worth `subtotalHalalas`, or the failure that says why it may not be used. The route stores the `discountHalalas` from here and never a figure the client sent. | HELPER | promotions | `promotions.ts` |
+| BR-ROTATION-datesBetween | Every date in `[from, to]`, in order. | HELPER | rotation | `rotation.ts` |
+| BR-ROTATION-inclusiveDays | Days in `[from, to]`, both ends included; below 1 when `to` is before `from`. | HELPER | rotation | `rotation.ts` |
+| BR-ROTATION-ROTATION_MAX_CYCLE_DAYS | The longest repeating cycle: eight weeks. | CONSTANT | rotation | `rotation.ts` |
+| BR-ROTATION-ROTATION_MAX_RANGE_DAYS | The longest range one generation may cover, both ends included. | CONSTANT | rotation | `rotation.ts` |
+| BR-ROTATION-rotationDayIndex | The 0-based day of the cycle `date` falls on. The cycle starts on `anchorDate` and repeats in both directions; `offsetDays` moves one person that many days further along it. | HELPER | rotation | `rotation.ts` |
 | BR-SERVICE-TRACKING-jobEtaMs | The job's estimated finish, as epoch milliseconds, or null when it cannot be stated: no expected duration recorded, or the work is paused. | HELPER | service-tracking | `service-tracking.ts` |
 | BR-SERVICE-TRACKING-remainingWorkMinutes | Minutes of work still owed on a job. Never negative. | HELPER | service-tracking | `service-tracking.ts` |
 | BR-SERVICE-TRACKING-SERVICE_MOVE_EVENTS | The moves a customer is told about, in the order a job normally meets them. | CONSTANT | service-tracking | `service-tracking.ts` |
@@ -158,6 +165,8 @@ A rule that lives only in a component is a rule a second component will contradi
 | BR-TECHNICIAN-KPIS-EXPECTED_MINUTES_MAX | `EXPECTED_MINUTES_MAX` | CONSTANT | technician-kpis | `technician-kpis.ts` |
 | BR-TECHNICIAN-KPIS-EXPECTED_MINUTES_MIN | Minutes a garage will accept as an expected duration for one job card. The upper bound is a day of clock time; a longer job is recorded as the work it is, not as one expectation nobody can read. Mirrored by the `job_cards_expected_minutes_chk` CHECK in drizzle/0106. | CONSTANT | technician-kpis | `technician-kpis.ts` |
 | BR-TECHNICIAN-KPIS-KPI_FORMULAS | The formulas as the API states them and the help text prints them — one source, so the screen cannot describe a different division from the one above. `expression` is deliberately not translated: it is arithmetic over named quantities, and the sentence beside it on the screen is what gets an Arabic translation. | CONSTANT | technician-kpis | `technician-kpis.ts` |
+| BR-TECHNICIAN-KPIS-kpiFigures | `kpiFigures` | HELPER | technician-kpis | `technician-kpis.ts` |
+| BR-TECHNICIAN-KPIS-kpiSeries | Every day of `from`..`to`, folded into day or week buckets. A day with no records is still in its bucket, as zeroes. `days` outside the range are ignored. | HELPER | technician-kpis | `technician-kpis.ts` |
 | BR-TECHNICIAN-KPIS-medianMinutes | The median of a list of whole minutes, rounded half-up on an even count. A median, not a mean: one job that sat overnight because the part was late would drag a mean into a duration nobody should be held to, and the pause that made it late may well have been rejected (so it is in the net time by CC-01's rule). The median ignores it. Null for an empty list. | HELPER | technician-kpis | `technician-kpis.ts` |
 | BR-TECHNICIAN-KPIS-productivityBps | *Productivity** — how much of the time the technician was at work turned into expected job time. productivity = expected minutes of completed jobs / attended minutes `attendedMinutes` is the clocked attendance from `time_clock_entries` (`worked_minutes`, which is already net of breaks), not the job timer. This is the classic "sold hours over attended hours": it falls when a technician is at the workshop without booked work against them. Null when they clocked no attendance in the window. | HELPER | technician-kpis | `technician-kpis.ts` |
 | BR-TECHNICIAN-KPIS-qualityBps | *Quality** — first-time-right share. quality = (completed jobs − completed jobs with a comeback) / completed jobs Not one minus rework, and the difference is the point: rework counts *comebacks* (a job redone twice contributes two), quality counts *jobs* that came back at all (that job contributes one). A technician with few jobs each redone repeatedly scores far worse on rework than on quality, and a reader who sees both knows which it is. Always within 0…10_000 bps by construction, since `jobsWithComeback <= completedJobs`. | HELPER | technician-kpis | `technician-kpis.ts` |
@@ -225,4 +234,4 @@ A rule that lives only in a component is a rule a second component will contradi
 
 ## Where a rule is missing
 
-30 of 106 lifecycles have no declared transition table, so the legality of a status change on an invoice, a purchase order or a claim rests on whatever the route handler checks. For documents that move money that is a control gap, and it is listed in the gap report as one.
+31 of 107 lifecycles have no declared transition table, so the legality of a status change on an invoice, a purchase order or a claim rests on whatever the route handler checks. For documents that move money that is a control gap, and it is listed in the gap report as one.

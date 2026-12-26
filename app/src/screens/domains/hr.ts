@@ -31,6 +31,8 @@ import { TechnicianLeaderboards } from '../hr/TechnicianLeaderboards'
 import { TechnicianPerformance } from '../hr/TechnicianPerformance'
 import { TrainingLMS } from '../hr/TrainingLMS'
 import { ProductivityTracker } from '../hr/ProductivityTracker'
+import { Certifications } from '../hr/Certifications'
+import { MyTraining } from '../hr/MyTraining'
 
 export const SCREENS: DomainScreens = {
   HRPayroll,
@@ -47,4 +49,6 @@ export const SCREENS: DomainScreens = {
   'Technician-Performance': TechnicianPerformance,
   'Training-LMS': TrainingLMS,
   'Productivity-Tracker': ProductivityTracker,
+  Certifications,
+  'My-Training': MyTraining,
 }

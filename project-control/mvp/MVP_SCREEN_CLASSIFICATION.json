@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-25",
+  "generatedAt": "2026-12-26",
   "source": "project-control/MASTER_REGISTRY.json + CAPABILITY_REGISTRY.json + API_REGISTRY.json",
   "rule": {
     "screenAttribution": "surface, then permission module, then domain",
@@ -11,22 +11,23 @@
     }
   },
   "totals": {
-    "screens": 472,
-    "endpoints": 1614,
+    "screens": 474,
+    "endpoints": 1654,
     "byDeliveryClass": {
-      "DONE": 411,
+      "DONE": 412,
       "POST-MVP": 28,
       "EXTERNAL DEPENDENCY": 9,
-      "FUTURE": 24
+      "FUTURE": 24,
+      "MVP GAP": 1
     },
     "byScopeClass": {
-      "MVP": 305,
+      "MVP": 307,
       "FULL": 139,
       "REFERENCE": 28
     },
     "byCapability": {
       "CAP-IDENTITY": 30,
-      "CAP-PLATFORM": 58,
+      "CAP-PLATFORM": 59,
       "CAP-AI": 22,
       "CAP-WORKSHOP": 51,
       "CAP-GOVERNANCE": 8,
@@ -39,14 +40,14 @@
       "CAP-PORTALS": 42,
       "CAP-VEHICLES": 19,
       "CAP-DESIGNSYSTEM": 28,
-      "CAP-HR": 21,
+      "CAP-HR": 22,
       "CAP-BILLING": 13,
       "CAP-WEBSITE": 43,
       "CAP-PROCUREMENT": 17
     },
     "bySurface": {
       "auth": 30,
-      "app": 346,
+      "app": 348,
       "call-center": 2,
       "customer-app": 11,
       "portal": 9,
@@ -58,13 +59,13 @@
   },
   "reconciliation": {
     "screens": {
-      "total": 472,
-      "attributed": 472,
+      "total": 474,
+      "attributed": 474,
       "ok": true
     },
     "endpoints": {
-      "total": 1614,
-      "attributed": 1614,
+      "total": 1654,
+      "attributed": 1654,
       "ok": true
     },
     "surfaces": [
@@ -4424,6 +4425,38 @@
       "repoStatus": "PRODUCTION_READY",
       "dataBacked": true,
       "deliveryClassification": "DONE",
+      "scopeClass": "MVP",
+      "slice": "CORE",
+      "sliceScope": "MVP_REQUIRED",
+      "journeys": []
+    },
+    {
+      "screenId": "D-Certifications",
+      "capability": "CAP-HR",
+      "surface": "app",
+      "module": "hr",
+      "route": "/certifications",
+      "domain": "workshop",
+      "accountAbilityOwner": "08",
+      "repoStatus": "PRODUCTION_READY",
+      "dataBacked": true,
+      "deliveryClassification": "DONE",
+      "scopeClass": "MVP",
+      "slice": "MINIMUM_MECHANICS",
+      "sliceScope": "MVP_REQUIRED",
+      "journeys": []
+    },
+    {
+      "screenId": "D-My-Training",
+      "capability": "CAP-PLATFORM",
+      "surface": "app",
+      "module": "dashboard",
+      "route": "/my-training",
+      "domain": "workshop",
+      "accountAbilityOwner": "08",
+      "repoStatus": "IMPLEMENTED",
+      "dataBacked": false,
+      "deliveryClassification": "MVP GAP",
       "scopeClass": "MVP",
       "slice": "CORE",
       "sliceScope": "MVP_REQUIRED",

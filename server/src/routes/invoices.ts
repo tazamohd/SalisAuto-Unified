@@ -55,6 +55,7 @@ import type { ZatcaService } from '../zatca/service'
 import { zatcaShareable } from '../zatca/share'
 import * as invoicesService from '../modules/invoices/invoices.service'
 import { defaultDueDate } from '../modules/invoices/invoice-due-default.service'
+import { cardRefundsHeldOnNote } from '../modules/payments/payments.service'
 import {
   CREDIT_NOTE_SORTS,
   type CreditNoteDetail,
@@ -124,6 +125,7 @@ export async function recordCreditNoteRefund(
   principal: Principal,
   creditNoteRef: string,
   input: Omit<CreditNoteRefundCreate, 'method'> & { method: string },
+  heldByCard?: (tx: Tx, creditNoteId: string) => Promise<number>,
 ) {
   const { refund, detail } = await invoicesService.recordCreditNoteRefund(
     tx,
@@ -131,6 +133,7 @@ export async function recordCreditNoteRefund(
     creditNoteRef,
     input,
     metaOf(request),
+    heldByCard,
   )
   return { refund: presentRefund(refund), creditNote: presentDetail(principal, detail) }
 }
@@ -558,7 +561,7 @@ export function registerInvoiceRoutes(app: FastifyInstance, deps: InvoiceRouteDe
     const result = await withTenant(deps.db, principal, async (tx) =>
       once(tx, request, { principal, endpoint: 'POST /credit-notes/:id/refund', status: 201, key }, async () => {
         const { id } = request.params as { id: string }
-        return recordCreditNoteRefund(tx, request, principal, id, input)
+        return recordCreditNoteRefund(tx, request, principal, id, input, cardRefundsHeldOnNote)
       }),
     )
     reply.code(result.status)

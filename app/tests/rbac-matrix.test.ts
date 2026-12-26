@@ -402,12 +402,12 @@ describe('fieldHidden()', () => {
     }
   })
 
-  it('Employee salary is hidden from 9 roles, visible to owner/manager/accountant/hr/superadmin and the test account', () => {
+  it('Employee salary is hidden from 10 roles, visible to owner/accountant/hr/superadmin and the test account', () => {
     /* The redaction list names the roles a field is hidden *from*, so a role it
      * never names sees the value. `test` is not on any of the seven lists,
      * deliberately: an account that exists to check what a screen renders is
      * useless if the screens redact for it. */
-    const visible = ['owner', 'manager', 'accountant', 'hr', 'superadmin', 'test']
+    const visible = ['owner', 'accountant', 'hr', 'superadmin', 'test']
     const hidden = ALL_ROLE_IDS.filter((r) => !visible.includes(r))
     for (const r of visible) {
       expect(fieldHidden('Employee salary', r), `should be visible to ${r}`).toBe(false)
