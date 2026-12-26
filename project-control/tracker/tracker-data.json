@@ -2530,7 +2530,7 @@
           "mobile": "responsive",
           "mobileDone": true,
           "source": "spec",
-          "category": "PRODUCT"
+          "category": "REDIRECT"
         },
         {
           "name": "Welcome Page",
@@ -2548,7 +2548,7 @@
           "mobile": "responsive",
           "mobileDone": true,
           "source": "spec",
-          "category": "PRODUCT"
+          "category": "REDIRECT"
         },
         {
           "name": "Customers List",
@@ -2557,7 +2557,7 @@
           "mobile": "responsive",
           "mobileDone": true,
           "source": "spec",
-          "category": "PRODUCT"
+          "category": "REDIRECT"
         },
         {
           "name": "Customer Loyalty",
@@ -2665,7 +2665,7 @@
           "mobile": "responsive",
           "mobileDone": true,
           "source": "spec",
-          "category": "PRODUCT"
+          "category": "REDIRECT"
         },
         {
           "name": "Vehicle Inspections",
@@ -2926,7 +2926,7 @@
           "mobile": "responsive",
           "mobileDone": true,
           "source": "spec",
-          "category": "PRODUCT"
+          "category": "REDIRECT"
         },
         {
           "name": "Parts Availability",
@@ -4240,7 +4240,7 @@
           "mobile": "responsive",
           "mobileDone": true,
           "source": "spec",
-          "category": "PRODUCT"
+          "category": "REDIRECT"
         },
         {
           "name": "User Settings",
@@ -4249,7 +4249,7 @@
           "mobile": "responsive",
           "mobileDone": true,
           "source": "spec",
-          "category": "PRODUCT"
+          "category": "REDIRECT"
         },
         {
           "name": "Security Settings",

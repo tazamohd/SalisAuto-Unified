@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1343,
-    "cases": 12782,
+    "suites": 1345,
+    "cases": 12789,
     "byKind": {
       "INVENTORY_INTEGRITY": 504,
       "ACCESSIBILITY": 22,
       "E2E": 975,
       "FINANCIAL_INTEGRITY": 853,
       "SECURITY": 364,
-      "UNIT_OR_API": 9291,
+      "UNIT_OR_API": 9298,
       "CONTRACT": 750,
       "DATA_FIDELITY": 23
     }
@@ -5877,7 +5877,38 @@
         "${from} → ${to}"
       ],
       "caseCount": 2,
-      "touches": [],
+      "touches": [
+        {
+          "method": null,
+          "path": "/customers",
+          "norm": "customers"
+        },
+        {
+          "method": null,
+          "path": "/vehicles",
+          "norm": "vehicles"
+        },
+        {
+          "method": null,
+          "path": "/inventory",
+          "norm": "inventory"
+        },
+        {
+          "method": null,
+          "path": "/dashboard",
+          "norm": "dashboard"
+        },
+        {
+          "method": null,
+          "path": "/settings",
+          "norm": "settings"
+        },
+        {
+          "method": null,
+          "path": "/profile",
+          "norm": "profile"
+        }
+      ],
       "touchesRoles": [
         "owner"
       ]
@@ -24044,6 +24075,34 @@
       ]
     },
     {
+      "id": "TS-APP-TESTS-REDIRECTED-SCREEN-FUNCTIONS-TEST-TSX",
+      "file": "app/tests/redirected-screen-functions.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [],
+      "cases": [
+        "Inventory approves a technician part request",
+        "Profile saves language and theme to the account",
+        "Profile keeps the choices when the account read fails"
+      ],
+      "caseCount": 3,
+      "touches": [
+        {
+          "method": null,
+          "path": "/inventory-management",
+          "norm": "inventory-management"
+        },
+        {
+          "method": null,
+          "path": "/user-settings",
+          "norm": "user-settings"
+        }
+      ],
+      "touchesRoles": [
+        "manager"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-REGISTER-KIND-QUERY-TEST-TS",
       "file": "app/tests/register-kind-query.test.ts",
       "kind": "UNIT_OR_API",
@@ -24213,6 +24272,109 @@
       "touches": [],
       "touchesRoles": [
         "owner"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-ROUTE-REDIRECTS-TEST-TSX",
+      "file": "app/tests/route-redirects.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "duplicate-concept routes",
+        "access is still decided at the destination"
+      ],
+      "cases": [
+        "are exactly the seven pairs in route-redirects.json",
+        "replaces the old address, so Back skips it",
+        "a role the canonical screen refuses is refused through the old address",
+        "a visitor who is not signed in is sent to sign in"
+      ],
+      "caseCount": 4,
+      "touches": [
+        {
+          "method": null,
+          "path": "/customers-list",
+          "norm": "customers-list"
+        },
+        {
+          "method": null,
+          "path": "/customers",
+          "norm": "customers"
+        },
+        {
+          "method": null,
+          "path": "/vehicles-list",
+          "norm": "vehicles-list"
+        },
+        {
+          "method": null,
+          "path": "/vehicles",
+          "norm": "vehicles"
+        },
+        {
+          "method": null,
+          "path": "/inventory-management",
+          "norm": "inventory-management"
+        },
+        {
+          "method": null,
+          "path": "/inventory",
+          "norm": "inventory"
+        },
+        {
+          "method": null,
+          "path": "/dashboard-home",
+          "norm": "dashboard-home"
+        },
+        {
+          "method": null,
+          "path": "/dashboard",
+          "norm": "dashboard"
+        },
+        {
+          "method": null,
+          "path": "/dashboard-main",
+          "norm": "dashboard-main"
+        },
+        {
+          "method": null,
+          "path": "/system-settings",
+          "norm": "system-settings"
+        },
+        {
+          "method": null,
+          "path": "/settings",
+          "norm": "settings"
+        },
+        {
+          "method": null,
+          "path": "/user-settings",
+          "norm": "user-settings"
+        },
+        {
+          "method": null,
+          "path": "/profile",
+          "norm": "profile"
+        },
+        {
+          "method": null,
+          "path": "/about",
+          "norm": "about"
+        },
+        {
+          "method": null,
+          "path": "/unauthorized",
+          "norm": "unauthorized"
+        },
+        {
+          "method": null,
+          "path": "/login",
+          "norm": "login"
+        }
+      ],
+      "touchesRoles": [
+        "owner",
+        "technician"
       ]
     },
     {

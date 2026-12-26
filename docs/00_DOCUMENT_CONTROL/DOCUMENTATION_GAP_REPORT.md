@@ -27,9 +27,9 @@ This report exists to be read before anything else in the set is relied on. It i
 | Business rules documented | 174, each naming its enforcing function |
 | Lifecycles with a declared transition table | 76 of 107 |
 | Screens registered and mapped to a capability | 474 of 474 |
-| Screens wired to the live API | 362 of 474 |
+| Screens wired to the live API | 361 of 474 |
 | Product screens still to connect (no backend collection, or reading fixtures) | 1 of 474 |
-| Test suites catalogued | 1343 containing 12782 cases |
+| Test suites catalogued | 1345 containing 12789 cases |
 | Capabilities with no linked test suite | 1 |
 | Canonical registers at least 3 days behind the newest | 6 of 9 |
 | Direct contradictions between registers | 2 |
@@ -113,9 +113,9 @@ The named helper guards (`requirePlatformOperator`, `requireAnyPermission`, `req
 
 Matching is by normalised path — parameters and literal ids wildcarded — and by HTTP method where the spec states one. A test that reaches an endpoint through a golden path or a wrapper that hides the path still does not match, so the number over-reports and is still the right one to drive down.
 
-### 5. 112 of 474 screens are not wired to the live API
+### 5. 113 of 474 screens are not wired to the live API
 
-Measured per screen in `project-control/MASTER_REGISTRY.json` (the same run writes the `STATUS.json` rollup), not asserted here. Of those, 1 are product screens with no backend collection yet. They show an honest empty state naming the missing collection (NO_BACKEND, BLK-013). 0 still render design fixtures (MOCK_ONLY, BLK-004). The other 111 are unwired by design: 52 content-only screens (auth, public, static RBAC matrix, identity and native-build pages with no collection to read), 28 reference-only and 31 waiting on an external service. 474 of 474 have a content assertion.
+Measured per screen in `project-control/MASTER_REGISTRY.json` (the same run writes the `STATUS.json` rollup), not asserted here. Of those, 1 are product screens with no backend collection yet. They show an honest empty state naming the missing collection (NO_BACKEND, BLK-013). 0 still render design fixtures (MOCK_ONLY, BLK-004). The other 112 are unwired by design: 52 content-only screens (auth, public, static RBAC matrix, identity and native-build pages with no collection to read), 28 reference-only, 1 old addresses that redirect to another screen, and 31 waiting on an external service. 474 of 474 have a content assertion.
 
 ## Implementation findings surfaced by documenting the system
 
@@ -254,5 +254,5 @@ _None — every required document is present._
 3. **Confirm the 38 endpoints with no stated guard.** Each is either guarded through a helper (fix the documentation) or genuinely open (fix the code).
 4. **Drive the 4 test-unmatched endpoints down**, starting with the write endpoints that move money or stock.
 5. **Decide the foreign-key position explicitly.** Either add constraints or record an ADR saying integrity is the application's job and why.
-6. **Connect the remaining 1 product screens to the API** (1 with no backend collection, 0 still on design fixtures). This is the bulk of the product work still outstanding. The other 111 unwired screens read no collection by design.
+6. **Connect the remaining 1 product screens to the API** (1 with no backend collection, 0 still on design fixtures). This is the bulk of the product work still outstanding. The other 112 unwired screens read no collection by design.
 7. **Complete the documentation migration** in `DOCUMENTATION_MIGRATION_MANIFEST.md`, one section per change so each move is reviewable.
