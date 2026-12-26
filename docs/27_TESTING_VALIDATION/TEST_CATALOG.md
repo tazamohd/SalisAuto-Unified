@@ -12,7 +12,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-12-26
 
-1388 spec files containing 13201 test cases.
+1388 spec files containing 13202 test cases.
 
 ## What this document claims, and what it does not
 
@@ -22,7 +22,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
-| UNIT_OR_API | 1008 | 9608 | Handler behaviour, repository seam, presentation |
+| UNIT_OR_API | 1008 | 9609 | Handler behaviour, repository seam, presentation |
 | E2E | 157 | 992 | Whole journeys through the browser, including content assertions |
 | FINANCIAL_INTEGRITY | 85 | 917 | Money arithmetic, VAT, invoice and payment consistency |
 | CONTRACT | 68 | 766 | The shared rule functions both sides depend on |
@@ -36,7 +36,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | Surface | Suites | Cases |
 | --- | --- | --- |
 | server | 470 | 5968 |
-| app | 690 | 5702 |
+| app | 690 | 5703 |
 | browser | 176 | 1124 |
 
 ## Suites
@@ -623,7 +623,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/component/workshop-check-in-capture.test.tsx` | UNIT_OR_API | 4 | owner |
 | `app/tests/component/workshop-check-in-intake.test.tsx` | UNIT_OR_API | 13 | owner, frontdesk, technician |
 | `app/tests/component/workshop-check-in-promise-signature.test.tsx` | UNIT_OR_API | 16 | owner, frontdesk |
-| `app/tests/component/workshop-chosen-job.test.tsx` | UNIT_OR_API | 9 | qc, owner, technician |
+| `app/tests/component/workshop-chosen-job.test.tsx` | UNIT_OR_API | 10 | qc, owner, technician |
 | `app/tests/component/workshop-declined-jobs.phone.test.tsx` | UNIT_OR_API | 2 | technician |
 | `app/tests/component/workshop-declined-jobs.test.tsx` | UNIT_OR_API | 4 | owner |
 | `app/tests/component/workshop-delivery-board.test.tsx` | UNIT_OR_API | 15 | advisor, frontdesk, owner |

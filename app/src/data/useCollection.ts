@@ -270,6 +270,11 @@ export function useRecord<K extends CollectionKey>(
     select: (paged) => paged.rows[0],
   })
 
+  /* A read that is switched off still hands back what another screen left in
+     the cache, so nothing of `first` may be passed on here. */
+  if (!id && !orFirst) {
+    return { data: undefined, isLoading: false, isError: false, error: null, refetch: () => undefined }
+  }
   if (!id) {
     return {
       data: first.data,

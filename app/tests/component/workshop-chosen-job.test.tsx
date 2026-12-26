@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { fireEvent, screen, waitFor } from '@testing-library/react'
-import type { ReactElement } from 'react'
+import { useState, type ReactElement } from 'react'
 import { useLocation } from 'react-router'
 import { arabic, renderWithProviders } from '../helpers/render'
 
@@ -32,6 +32,7 @@ const { JobCardDetail } = await import('@/screens/workshop/JobCardDetail')
 const { JobDetail } = await import('@/screens/workshop/JobDetail')
 const { TechnicianPortalJobDetail } = await import('@/screens/portals/TechnicianPortalJobDetail')
 const { RepositoryError } = await import('@/data/repository')
+const { useCollection } = await import('@/data/useCollection')
 
 const STAGES = ['checkin', 'inspection', 'estimate', 'repair', 'qc', 'delivery', 'invoiced', 'closed']
 const card = (stage: string, n = 1) => ({
@@ -97,6 +98,35 @@ describe.each(SCREENS)('%s, opened with no job card', (_name, element, route, st
     const asked = list.mock.calls.map(([query]) => (query as Asked)?.filter?.stage)
     expect(asked.sort()).toEqual([...stages].sort())
     expect(get).not.toHaveBeenCalled()
+  })
+})
+
+/** Another screen's list of job cards, read first and left in the cache, as it
+ *  is when someone arrives from the floor board or a dashboard. */
+function AfterAList({ children }: { children: ReactElement }) {
+  const jobs = useCollection('jobs')
+  const [moved, setMoved] = useState(false)
+  if (moved) return children
+  return <button disabled={!jobs.data} onClick={() => setMoved(true)}>Leave the list</button>
+}
+
+describe.each([
+  ...SCREENS.map(([name, element, route]) => [name, element, route] as const),
+  ['technician job', <TechnicianPortalJobDetail />, '/technician-portal/job-detail'] as const,
+])('%s, opened with no job card after a list of them was read', (_name, element, route) => {
+  it('does not show the first card that list left behind', async () => {
+    /* On no screen's stage, so any sight of it came from the cached list. */
+    list.mockImplementation((query: Asked) =>
+      Promise.resolve(page(query?.filter?.stage ? [card(query.filter.stage)] : [card('closed', 99)])),
+    )
+    renderWithProviders(<AfterAList>{element}</AfterAList>, { route, role: 'owner' })
+    const leave = await screen.findByRole('button', { name: 'Leave the list' })
+    await waitFor(() => expect(leave).toBeEnabled())
+    fireEvent.click(leave)
+    await waitFor(() => expect(screen.queryByRole('button', { name: 'Leave the list' })).toBeNull())
+    expect(screen.queryByText(/JC-CLOSED-99|Owner of closed 99/)).toBeNull()
+    expect(await screen.findByText(/^(Choose a job card( to check in)?|No job card chosen)$/)).toBeInTheDocument()
+    expect(screen.queryByText(/JC-CLOSED-99|Owner of closed 99/)).toBeNull()
   })
 })
 

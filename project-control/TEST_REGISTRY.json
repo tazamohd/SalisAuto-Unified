@@ -12,14 +12,14 @@
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
     "suites": 1388,
-    "cases": 13201,
+    "cases": 13202,
     "byKind": {
       "INVENTORY_INTEGRITY": 504,
       "ACCESSIBILITY": 22,
       "E2E": 992,
       "FINANCIAL_INTEGRITY": 917,
       "SECURITY": 365,
-      "UNIT_OR_API": 9608,
+      "UNIT_OR_API": 9609,
       "DATA_FIDELITY": 27,
       "CONTRACT": 766
     }
@@ -19359,6 +19359,7 @@
       "cases": [
         "offers the cards at its stage, each opening this same screen, and nothing to act on",
         "never asks the server for the first card on file",
+        "does not show the first card that list left behind",
         "opens the chosen card on the same screen",
         "reads every page of the stage, not only the first",
         "says when no card is at the stage",
@@ -19367,7 +19368,7 @@
         "says so and never falls back to another card",
         "shows no job when none is named, and points back to the technician’s own list"
       ],
-      "caseCount": 9,
+      "caseCount": 10,
       "touches": [
         {
           "method": null,
@@ -19411,13 +19412,13 @@
         },
         {
           "method": null,
-          "path": "/job-cards",
-          "norm": "job-cards"
+          "path": "/technician-portal/job-detail",
+          "norm": "technician-portal/job-detail"
         },
         {
           "method": null,
-          "path": "/technician-portal/job-detail",
-          "norm": "technician-portal/job-detail"
+          "path": "/job-cards",
+          "norm": "job-cards"
         },
         {
           "method": null,
