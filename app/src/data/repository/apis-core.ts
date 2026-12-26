@@ -1,5 +1,6 @@
 import { RepositoryError, type EntityMeta } from './types'
 import type { ObdReadingRow } from './rows'
+import type { InspectionMeasurement } from './rows-inspection'
 import { accessToken, apiUrl, request, type ErrorBody } from './http'
 import type {
   AgingQuery,
@@ -13,71 +14,8 @@ import type {
 } from '@contract'
 
 /* One slice of `../repository.ts`, the module every importer uses. Bespoke
- * live-only APIs: approvals, history, audit log, finance and CRM totals,
+ * live-only APIs: history, audit log, finance and CRM totals,
  * organization, integrations, customer approval, workshop analytics. */
-
-/* --------------------------------------------------------- approval queue */
-
-/** One pending decision in the unified queue, as `GET /approvals` presents it
- *  (F-029). Uniform across sources: a `kind` discriminates estimate /
- *  requisition / purchase order / insurance claim, but the fields a screen
- *  renders are the same. The row carries `amountHalalas` and `module` so the
- *  client's own `canApprove` reads honestly, plus the server's standing so the
- *  two cannot disagree, and `approvePath`/`rejectPath` so a mixed queue posts
- *  each decision to the endpoint that actually decides it. */
-export interface ApprovalItem extends EntityMeta {
-  kind: 'estimate' | 'requisition' | 'purchase_order' | 'insurance_claim'
-  module: string
-  entityId: string
-  reference: string
-  title: string
-  /** Whoever the document is with — customer, supplier, requester, policy. */
-  party: string
-  /** What it is about — vehicle, department. Empty where the source has none. */
-  subject: string
-  amountHalalas: number
-  amount: string
-  submittedBy: string | null
-  status: string
-  submittedAt: string
-  approvePath: string
-  /** Null where the source has no reject endpoint (a purchase order). */
-  rejectPath: string | null
-  approval: {
-    canApprove: boolean
-    ceilingHalalas: number | null
-    withinCeiling: boolean
-    isSubmitter: boolean
-  }
-}
-
-export interface ApprovalQueue {
-  rows: ApprovalItem[]
-  summary: {
-    count: number
-    pendingHalalas: number
-    byModule: Record<string, { count: number; totalHalalas: number }>
-    /** Beside `byModule`, because requisitions and purchase orders share the
-     *  `procurement` module and a badge per source needs them apart. */
-    byKind: Record<string, { count: number; totalHalalas: number }>
-  }
-}
-
-/** The unified approval queue the ApprovalInbox reads. Live only: it aggregates
- *  pending records across modules under the caller's scope, which the fixtures
- *  cannot reproduce without inventing an approval standing. */
-export interface ApprovalsApi {
-  list(): Promise<ApprovalQueue>
-}
-
-export function createApprovalsApi(baseUrl: string): ApprovalsApi {
-  const root = baseUrl.replace(/\/$/, '')
-  return {
-    async list() {
-      return request<ApprovalQueue>(`${root}/approvals`)
-    },
-  }
-}
 
 /* --------------------------------------------------------- audit history */
 
@@ -734,6 +672,17 @@ export interface PublicQuote {
 /** The shape `GET /public/estimates/:token` returns. Enough for the
  *  customer-approval page to render the estimate context, line items, the
  *  totals the server computed, and the version bound to this link. */
+export interface PublicEstimateFinding {
+  id: string
+  item: string
+  itemAr: string | null
+  /** What the advisor wrote for the customer. */
+  note: string | null
+  measurements: InspectionMeasurement[]
+  /** Read one with `PublicEstimateApi.photo`. */
+  photoIds: string[]
+}
+
 export interface PublicEstimate {
   estimate: {
     id: string
@@ -746,6 +695,8 @@ export interface PublicEstimate {
     totalHalalas: number
     notes: string | null
     validUntil: string | null
+    /** The job card's number; null when the estimate has no job card. */
+    jobCode?: string | null
   }
   customer: { name: string }
   vehicle: { label: string; plate: string | null }
@@ -758,9 +709,11 @@ export interface PublicEstimate {
     qty: number
     unitPriceHalalas: number
     lineTotalHalalas: number
-    urgency?: string
-    note?: string | null
-    noteAr?: string | null
+    /** From the worst inspection finding behind the line; null when none was
+     *  released to the customer. */
+    urgency?: 'critical' | 'due' | 'advisory' | null
+    /** The findings behind the line that the advisor released. */
+    findings?: PublicEstimateFinding[]
     sort: number
   }>
   hoursLeft: number
@@ -845,6 +798,9 @@ export function createApprovalLinksApi(baseUrl: string): ApprovalLinksApi {
  *  503 (`external_dependency_unavailable`) until a provider is configured. */
 export interface PublicEstimateApi {
   load(token: string): Promise<PublicEstimate>
+  /** One inspection photo's bytes. Refused once the link is used or
+   *  has expired. */
+  photo(token: string, photoId: string): Promise<Blob>
   requestOtp(token: string): Promise<PublicOtpRequested>
   /** `challengeId` is the one `requestOtp` returned — the server verifies the
    *  code against that challenge and this estimate only. */
@@ -864,6 +820,11 @@ export function createPublicEstimateApi(baseUrl: string): PublicEstimateApi {
   return {
     async load(token) {
       return request<PublicEstimate>(est(token))
+    },
+    async photo(token, photoId) {
+      const response = await fetch(`${est(token)}/photos/${encodeURIComponent(photoId)}`)
+      if (!response.ok) throw new Error(`photo refused: ${response.status}`)
+      return response.blob()
     },
     async requestOtp(token) {
       return request<PublicOtpRequested>(`${est(token)}/request-otp`, {

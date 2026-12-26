@@ -1124,6 +1124,20 @@ port, adapter, credential, `gov_integrations` row or endpoint was added.
 
 **Database driver upgrade to postgres.js 4, checked, 2026-12-25** — none found, none added, none touched; no row in the table above changed. The change is the driver, two test files' shutdown, one new test and how CI reports an error thrown outside any test.
 
+**Today's arrivals (BOARD-066), checked, 2026-12-25** — none found, none added; no row in the table above changed. Accepting a request or marking a no-show changes the workshop's own booking and sends nothing outside. A phone link opens the device's dialer (G-17 is untouched). The customer's note is the booking note already covered by **G-07**.
+
+**Approvals queue (BOARD-028), checked, 2026-12-25** — none found, none added; no row in the table above changed. Approving a claim here is the workshop's own decision and reaches no insurer.
+
+**Customer estimate link (BOARD-038), checked, 2026-12-26** — none found, none added; no row in the table above changed. Photos come from the workshop's own file store and are sent only to the holder of an open approval link. The one-time code still goes through the existing message transport.
+
+**Inspection templates (BOARD-043), checked, 2026-12-26** — none found, none added; no row in the table above changed. Checklist photos go to the workshop's own file store.
+
+**Technician profile (BOARD-050), checked, 2026-12-26** — none found, none added; no row in the table above changed. The board's professional accreditation is a certificate HR records by hand; no authority is asked about it.
+
+**Database install locks, checked, 2026-12-26** — none found, none added; no row in the table above changed. Only how our own migrations are committed changed.
+
+**Repair guides (BOARD-044), checked, 2026-12-26** — none found, none added; no row in the table above changed. Guides are written by the workshop; no manufacturer's service is called.
+
 **Customer card payment checked, 2026-12-26.** No government or regulated authority is called and no provider was added. **G-16**: the `OnlinePaymentProvider` port is retired; the customer app and customer portal open a checkout through the same `PaymentGateway` the staff checkout uses (`server/src/modules/payments/payments.service.ts`). Rows above that still name `onlinePaymentProvider()` or `/pay-online` are history. Open questions: `docs/gov-access/online-payment.md`. Would reuse it: the fleet portal "Pay" region and platform subscription billing (Control Room), neither built.
 
 **Customer phone removed from the public estimate link, checked, 2026-12-26** — none found, none touched; no row in the table above changed. `GET /public/estimates/:token` no longer returns the customer's phone number. The one-time code still goes to the number on file through the existing SMS transport.
@@ -1133,6 +1147,12 @@ port, adapter, credential, `gov_integrations` row or endpoint was added.
 **Old-address redirects checked, 2026-12-26** — none found, none added; no row in the table above changed. Seven duplicate routes now open their canonical screen, and the part-request queue and the account's language and theme moved with them. Every read and write involved is the workshop's own.
 
 **Msegat as the SMS provider (`MESSAGING_TRANSPORT=msegat`), 2026-12-26** — one row **touched**; none added. **G-26 (outbound SMS / WhatsApp and the CST sender registration).** The owner chose Msegat, a commercial Saudi SMS provider. Our code stops at `msegatClient` in `server/src/integrations/messaging.ts`, behind the existing `MessagingTransport` / `OtpTransport` port; it is written from Msegat's published guide and no real request has been made. Open questions (sender name, registered IP address, regulatory status, data region): `docs/gov-access/messaging-and-otp.md`. Used by every existing consumer of the G-26 row: one-time codes, campaigns, reminders, estimate-approval links and mobile sign-in. WhatsApp is not available through it, so the WhatsApp rows are unchanged.
+
+**Customer service tracking (BOARD-067), checked, 2026-12-26** — none found, none added; no row in the table above changed. "Message the workshop" uses the workshop's own conversation (`/portal/customer/messages`), so the 2026-11-12 note that no customer-to-workshop channel exists is out of date; **G-18** still covers WhatsApp and SMS replies. A call opens the device's dialer (G-17 is untouched).
+
+**Customer booking (BOARD-063), checked, 2026-12-26** — none found, none added; no row in the table above changed. A customer's booking is now `POST /customer-app/bookings` (`server/src/routes/customer-booking.ts`), which writes our own `appointments` only. No message is sent to the customer.
+
+**Technician skills and efficiency target (BOARD-050), checked, 2026-12-26** — none found, none added; no row in the table above changed. Skill levels are the workshop's own record; no accreditation body is asked to confirm one.
 
 **Card payment per workshop checked, 2026-12-26.** No government authority is called and no provider was added. **G-16**: the owner chose Moyasar with one account per workshop; the gateway is now resolved per organisation from its sealed keys. Open questions, including SAMA or other registration and the sandbox run: `docs/gov-access/online-payment.md`.
 

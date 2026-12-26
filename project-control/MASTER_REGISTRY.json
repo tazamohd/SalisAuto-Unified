@@ -33,9 +33,9 @@
     "goldenPathsFailing": 0,
     "goldenPathsUnwritten": 0,
     "crudCreate": 74,
-    "crudRead": 240,
-    "crudUpdate": 77,
-    "crudDelete": 47,
+    "crudRead": 241,
+    "crudUpdate": 78,
+    "crudDelete": 48,
     "unregisteredDesigns": 0,
     "orphanScreenFiles": 0,
     "productionReady": 369
@@ -2298,8 +2298,7 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "appointments",
-        "jobs"
+        "appointments"
       ],
       "crud": {
         "create": false,
@@ -2963,6 +2962,7 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
+        "customer-app/work/:id",
         "jobs"
       ],
       "crud": {
@@ -3415,16 +3415,14 @@
       "loadingState": "DONE",
       "emptyState": "DONE",
       "errorState": "DONE",
-      "successState": "DONE",
+      "successState": "N/A",
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "appointments",
-        "services",
         "vehicles"
       ],
       "crud": {
-        "create": true,
+        "create": false,
         "read": true,
         "update": false,
         "delete": false
@@ -16559,18 +16557,19 @@
       "loadingState": "DONE",
       "emptyState": "DONE",
       "errorState": "DONE",
-      "successState": "N/A",
+      "successState": "DONE",
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
         "reception/queue",
-        "waiting-room/displays"
+        "waiting-room/displays",
+        "waiting-room/displays/:id/revoke"
       ],
       "crud": {
-        "create": false,
-        "read": false,
-        "update": false,
-        "delete": false
+        "create": true,
+        "read": true,
+        "update": true,
+        "delete": true
       },
       "approval": false,
       "export": false,

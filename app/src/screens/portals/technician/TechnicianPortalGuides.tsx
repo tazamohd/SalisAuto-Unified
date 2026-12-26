@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { Link } from 'react-router'
 import { Badge } from '@/components/ui/Badge'
 import { Card } from '@/components/ui/Card'
 import { DataTable, type Column } from '@/components/ui/DataTable'
@@ -10,7 +11,11 @@ import { usePreferences } from '@/providers/PreferencesProvider'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { MobileFilterPills, MobilePageHeader } from '@/components/shell/MobileShell'
 import { useIsMobile } from '@/lib/useMediaQuery'
+import { repairGuidesApi } from '@/data/repository'
 import { useCollection, type RowOf } from '@/data/useCollection'
+import { useSession } from '@/providers/SessionProvider'
+import { BOARD_LINK_BUTTON } from '@/components/shell/BoardPage'
+import { guideHref } from '@/screens/workshop/repair-guide-parts'
 
 /** Repair Guides (BLK-013). Previously an honest GAP state (BLK-004 bucket C)
  *  on the belief that "there is no repair-guide collection in Repository or
@@ -18,15 +23,16 @@ import { useCollection, type RowOf } from '@/data/useCollection'
  *  already landed for exactly this content and is real: the same collection
  *  `TechnicianKB.tsx` (`/technician-kb`) already lists with title, category,
  *  torque spec, step count and view count, just reached from the technician
- *  portal shell instead of the main app shell. The per-step procedure body
- *  is not modeled anywhere — `TechnicianKB.tsx` already says so — so this
- *  screen carries the same honest note rather than inventing steps. */
+ *  portal shell instead of the main app shell. The steps themselves, and the
+ *  job card they are ticked on, are on that page (BOARD-044), so an opened
+ *  procedure links there. A build with no server holds a step count only. */
 
 type Procedure = RowOf<'kbProcedures'> & { _id?: string }
 
 export function TechnicianPortalGuides() {
   const { t, rtl } = usePreferences()
   const isMobile = useIsMobile()
+  const { canScreen } = useSession()
   const procedures = useCollection('kbProcedures')
   const [query, setQuery] = useState('')
   const [category, setCategory] = useState('all')
@@ -57,8 +63,8 @@ export function TechnicianPortalGuides() {
     { header: t('Procedure'), cell: (p) => (rtl ? p.ar || p.title : p.title) },
     { header: t('Category'), cell: (p) => t(p.cat) },
     { header: t('Vehicle'), cell: (p) => p.make },
-    { header: t('Duration'), cell: (p) => `${p.mins} ${t('min')}` },
-    { header: t('Steps'), cell: (p) => p.steps },
+    { header: t('Duration'), cell: (p) => (p.mins ? `${p.mins} ${t('min')}` : '—') },
+    { header: t('Steps'), cell: (p) => p.steps || '—' },
   ]
 
   return (
@@ -130,7 +136,7 @@ export function TechnicianPortalGuides() {
               </div>
               <p className="text-[11px] text-muted">{t(p.make)}</p>
               <p className="mt-1 text-[11px] text-muted">
-                {t(p.cat)} · {p.mins} {t('min')} · {p.steps} {t('steps')}
+                {[p.cat && t(p.cat), p.mins ? `${p.mins} ${t('min')}` : '', p.steps ? `${p.steps} ${t('steps')}` : ''].filter(Boolean).join(' · ')}
               </p>
             </>
           )}
@@ -164,8 +170,8 @@ export function TechnicianPortalGuides() {
             </div>
             <div className="grid grid-cols-3 gap-2.5 max-[420px]:grid-cols-1">
               {[
-                { label: t('Duration'), value: `${open.mins} ${t('min')}`, icon: 'Clock' },
-                { label: t('Steps'), value: String(open.steps), icon: 'ListOrdered' },
+                { label: t('Duration'), value: open.mins ? `${open.mins} ${t('min')}` : '—', icon: 'Clock' },
+                { label: t('Steps'), value: open.steps ? String(open.steps) : '—', icon: 'ListOrdered' },
                 { label: t('Views'), value: (open.views ?? 0).toLocaleString('en-US'), icon: 'Eye' },
               ].map((cell) => (
                 <div key={cell.label} className="rounded-lg bg-inset p-3 text-center">
@@ -175,9 +181,15 @@ export function TechnicianPortalGuides() {
                 </div>
               ))}
             </div>
-            <p className="rounded-lg bg-inset p-3 text-[12px] leading-relaxed text-muted">
-              {t('The full step-by-step body loads from the document store, which is not connected yet.')}
-            </p>
+            {!repairGuidesApi ? (
+              <p className="rounded-lg bg-inset p-3 text-[12px] leading-relaxed text-muted">
+                {t('Guide steps and their ticks are kept on the server. This build is not connected to one, so only the library’s values are shown.')}
+              </p>
+            ) : open._id && canScreen('TechnicianKB') ? (
+              <Link to={guideHref(open._id)} className={BOARD_LINK_BUTTON}>
+                {t('Open the steps')}
+              </Link>
+            ) : null}
           </div>
         ) : null}
       </Modal>

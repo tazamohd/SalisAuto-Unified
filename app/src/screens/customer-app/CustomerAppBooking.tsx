@@ -31,10 +31,10 @@ import { useCollection, type RowOf } from '@/data/useCollection'
  *  grant needed widening to reach that conclusion, and none was widened.
  *
  *  That booking form already exists, once, and works:
- *  `portals/CustomerPortalBooking.tsx` at `/customer-portal/booking`. It reads
- *  the real `vehicles` and `services`, derives the taken slots from real
- *  `appointments` on the chosen day, does a real `POST /appointments`, and
- *  renders the row **as the server persisted it**. Re-implementing that here
+ *  `portals/CustomerPortalBooking.tsx` at `/customer-portal/booking`. It offers
+ *  the days, times and prices the server gives it (`/customer-app/booking`),
+ *  posts the booking there, and renders the row **as the server persisted
+ *  it**. Re-implementing that here
  *  would mean a second appointment-writing screen with a second, separately
  *  maintained idea of which slots are free — two screens that can disagree
  *  about the shop's own calendar, over a table whose entire point is that a
@@ -49,13 +49,12 @@ import { useCollection, type RowOf } from '@/data/useCollection'
  *
  *  ### What it no longer claims
  *
- *  - **Prices and durations.** `services` is `(icon, label)` and nothing more —
- *    no price column, no duration column, in the schema or the projection. The
- *    numbers here were invented in full, so they are gone rather than rendered
- *    as em dashes: a price list with eight blanks is not a price list.
+ *  - **Prices and durations.** The numbers here were invented in full. The
+ *    `services` collection still answers `(icon, label)` only; the booking form
+ *    shows the prices and times the workshop has since recorded (0204).
  *  - **"Popular".** No column, no counter, no query behind it.
- *  - **Availability.** Deriving it needs the walk-in-bay convention and the
- *    default duration that `CustomerPortalBooking` owns; computing it a second
+ *  - **Availability.** Deriving it needs the bay and visit-length rules that
+ *    the booking form's own API owns; computing it a second
  *    time here is the divergence described above, and showing it *without*
  *    computing it is the worst option on the table — a customer told "09:00
  *    available" who cannot have 09:00 has been actively misled. No slot is

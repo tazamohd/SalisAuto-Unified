@@ -1,13 +1,13 @@
 import { test, expect, type Browser } from '@playwright/test'
 import { gotoReady, quadrant, seedRole, seedTheme, seedLanguage } from '../helpers'
 import { openAt, sideways } from '../quadrant-open'
-import { expectNoEndpointText, expectNotAvailable } from '../not-available'
+import { expectNoEndpointText } from '../not-available'
 import { expectShellAppBar, say } from '../shell-app-bar'
 
 /** InspectionTemplates, in all four theme x direction quadrants.
  *
  *  The boards are `InspectionTemplates{,.Mobile}.dc.html`; the screen is registered as
- *  `Vehicle-Checklist` at `/vehicle-checklist`. The page is the board's: the template editor (item table, add item, Save template) beside the templates list, then the walked checklists. Templates are flat points answered pass, fail or not applicable; sections, typed items, the photo-required switch and the suggestion card are not modelled, so they are not-available regions, never drawn fixtures.
+ *  `Vehicle-Checklist` at `/vehicle-checklist`. The page is the board's: the template editor (item table, add item, Save template) beside the templates list, then the walked checklists. Sections, answer types and the photo-required switch are fields of a template's point; the suggestion card says it has none until enough checklists are completed.
  *
  *  Nothing is located by a translated label, and nothing is invented: on the
  *  demo build, where no API is configured, the screen shows its real
@@ -98,12 +98,11 @@ test.describe('InspectionTemplates', () => {
 
 // ── Board regions and phone chrome (acceptance review) ──
 test.describe('InspectionTemplates — board regions', () => {
-  test('draws the templates and the checklist register, and names what it cannot back', async ({ browser }, info) => {
+  test('draws the templates and the checklist register, and the suggestion card', async ({ browser }, info) => {
     const { context, page, lang } = await openAt(browser, info, { width: 1280, height: 720 }, '/vehicle-checklist')
     try {
-      await expectNotAvailable(page, lang, 'Sections, measurements and required photos')
       await expect(page.locator('main').getByRole('heading', { level: 2, name: say(lang, 'Templates') }).first()).toBeVisible()
-      await expectNotAvailable(page, lang, 'Suggestion only')
+      await expect(page.locator('main').getByRole('heading', { level: 2, name: say(lang, 'Suggestion only') })).toBeVisible()
       const register = page.getByRole('table', { name: say(lang, 'Vehicle checklists') })
       await expect(register).toBeVisible()
       await expectNoEndpointText(page)

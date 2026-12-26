@@ -22,6 +22,8 @@ import { registerApprovalRoutes } from './routes/approvals'
 import { registerApprovalLinkRoutes } from './routes/approval-links'
 import { registerJobWorkLineRoutes } from './routes/job-work-lines'
 import { registerJobNoteRoutes } from './routes/job-notes'
+import { registerRepairGuideRoutes } from './routes/repair-guides'
+import { registerTechnicianSkillsRoutes } from './routes/technician-skills'
 import { registerQcResultRoutes } from './routes/qc-results'
 import { registerVehicleHistoryShareRoutes } from './routes/vehicle-history-shares'
 import { registerPublicVehicleHistoryRoutes } from './routes/public-vehicle-history'
@@ -242,6 +244,7 @@ import type { Env } from './env'
 import { paymentTokeniserFor, type PaymentTokeniser } from './integrations/payments'
 import { registerCustomerAppRoutes } from './routes/customer-app'
 import { registerCustomerWorkRoutes } from './routes/customer-work'
+import { registerCustomerBookingRoutes } from './routes/customer-booking'
 import { registerCustomerNotificationPreferenceRoutes } from './routes/customer-notification-preferences'
 /* ── OC-03: PDPL consent register, data-subject requests, erasure ── */
 import { registerPdplRoutes } from './routes/pdpl'
@@ -869,7 +872,7 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
         automation.queue(request.principal, recorded.event, recorded.subjectId, recorded.eventId)
       } else {
         const trigger = triggerFor(request.method, request.routeOptions.url)
-        if (trigger) {
+        if (trigger && (trigger.status ?? reply.statusCode) === reply.statusCode) {
           let subjectId: string | undefined
           if (trigger.subject === 'param') {
             subjectId = (request.params as { id?: string } | undefined)?.id
@@ -1076,6 +1079,7 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       registerWorkshopRoutes(api, { db: deps.db, notifier, messaging: messagingTransport })
       registerJobWorkLineRoutes(api, { db: deps.db })
       registerJobNoteRoutes(api, { db: deps.db })
+      registerRepairGuideRoutes(api, { db: deps.db })
       registerQcResultRoutes(api, { db: deps.db })
       /* CC-03: accept, reject or ask for a change on an assigned job. */
       registerJobAssignmentRoutes(api, { db: deps.db, notifier })
@@ -1101,6 +1105,7 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       registerWorkshopReportRoutes(api, { db: deps.db, env: deps.env })
       registerTechnicianLeaderboardRoutes(api, { db: deps.db })
       registerTechnicianKpiRoutes(api, { db: deps.db })
+      registerTechnicianSkillsRoutes(api, { db: deps.db })
       registerDeclinedJobsReportRoutes(api, { db: deps.db, env: deps.env })
       registerObdRoutes(api, {
         db: deps.db,
@@ -1183,6 +1188,7 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
         config: integrationConfig,
       })
       registerCustomerWorkRoutes(api, { db: deps.db })
+      registerCustomerBookingRoutes(api, { db: deps.db, env: deps.env })
       registerCustomerPaymentRoutes(api, {
         db: deps.db,
         gateways: paymentGateways,
@@ -1310,7 +1316,7 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       /* ── V5-01: business registration and verification states ── */
       registerRegistrationRoutes(api, { db: deps.db, crClaimPolicy: deps.env.CR_CLAIM_POLICY })
       /* ── end V5-01 ── */
-      registerPublicApprovalRoutes(api, { db: deps.db })
+      registerPublicApprovalRoutes(api, { db: deps.db, mediaStore })
       registerPublicWaitingRoomRoutes(api, { db: deps.db })
       /* ── V5-04: data retention ── */
       registerRetentionRoutes(api, { db: deps.db, mediaStore })

@@ -13,13 +13,16 @@ const STATE: Record<CertificateState, { label: string; tone: StatusTone; icon: s
   revoked: { label: 'Revoked', tone: 'neutral', icon: 'CircleX' },
 }
 
-export function CertificateStateChip({ state }: { state: CertificateState }) {
+/** `daysLeft` puts the days on an expiring certificate's chip. */
+export function CertificateStateChip({ state, daysLeft }: { state: CertificateState; daysLeft?: number | null }) {
   const { t } = usePreferences()
   const shown = STATE[state]
   return (
     <StatusChip tone={shown.tone}>
       <Icon name={shown.icon} size={12} />
-      {t(shown.label)}
+      {state === 'expiring' && daysLeft != null
+        ? t('Expires in {n} days').replace('{n}', String(daysLeft))
+        : t(shown.label)}
     </StatusChip>
   )
 }
@@ -52,13 +55,21 @@ export const typeName = (row: Pick<EmployeeCertificateRow, 'typeName' | 'typeNam
   rtl && row.typeNameAr ? row.typeNameAr : row.typeName
 
 /** One certificate as a card, for a person's own list and a profile. */
-export function CertificateLine({ row, children }: { row: EmployeeCertificateRow; children?: ReactNode }) {
+export function CertificateLine({
+  row,
+  showDaysLeft = false,
+  children,
+}: {
+  row: EmployeeCertificateRow
+  showDaysLeft?: boolean
+  children?: ReactNode
+}) {
   const { t, rtl } = usePreferences()
   return (
     <li className="flex min-w-0 flex-col gap-1 rounded bg-inset p-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="min-w-0 text-sm font-semibold text-heading">{typeName(row, rtl)}</span>
-        <CertificateStateChip state={row.state} />
+        <CertificateStateChip state={row.state} daysLeft={showDaysLeft ? row.daysLeft : null} />
       </div>
       <p className="m-0 text-xs text-muted">
         {t('Issued')} <span dir="ltr">{row.issuedOn}</span>

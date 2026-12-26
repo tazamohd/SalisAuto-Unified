@@ -11,8 +11,8 @@ Base at start: `main` @ `3e1ae523` (PR #531). Main holds migration 0182.
 
 ## Lanes
 
-Status as checked on 2026-12-26 10:15 UTC. Main is at `9a6503269` (#617) and holds migrations up to
-0212. "Green" means every check that ran on that head passed (optional sweeps skipped).
+Status as checked on 2026-12-26 10:45 UTC. Main is at `77401c4f6` (#597) and holds migrations up to
+0215. "Green" means every check that ran on that head passed (optional sweeps skipped).
 
 **Lanes 1 and 2 are merged, and so are #510 and #591 of lane 3, #509, #516, #517, #557, #582 and #588 of lane 4, #566 and #560 of lane 5a,
 lane 5b (#555, #556), #511 and #540 of lane 6, and #558 of lane 7.** Lane 3 (#559) is the only lane pull request still open.
@@ -61,6 +61,7 @@ Merged from 24 to 26 Dec:
 | #610 | the public estimate link no longer returns the customer's phone number (other session, merged 26 Dec) |
 | #615 | accountant and technician dashboards; revenue is dated by the day an invoice was issued (other session, merged 26 Dec). See the check before deploying, below |
 | #617 | card payment on each workshop's own Moyasar account (merged 26 Dec) |
+| #597 | eight workshop and customer boards: BOARD-028, 038, 043, 044, 050, 063, 066 and 067 (other session, merged 26 Dec) |
 
 Several sessions work on this repository at the same time. On 24 Dec two of them built the same thing twice
 (#581 and the first version of #582, and the date fix in #585). Before starting an item, check the open pull
@@ -101,6 +102,7 @@ requests and say in the pull request which audit ID it covers.
 | — | Workshop fixes, boards and the quality check screen (other session) | #527 | | merged 25 Dec | 0197 to 0205 on main |
 | — | Workforce: KPI series, rotation, certifications, training sessions | #604 | | merged 26 Dec | 0209, 0210 and 0211 on main |
 | — | Card payment in the customer app | #607 | | merged 26 Dec, up to the provider boundary | 0207 on main |
+| — | Workshop and customer boards (other session) | #597 | | merged 26 Dec | 0213, 0214 and 0215 on main |
 | — | Card payment: one Moyasar account per workshop (follow-up to #607) | #617 | | merged 26 Dec, built to the owner's decisions of 26 Dec. Off for every workshop until its owner turns it on. Never run against Moyasar, not even its test environment | 0212 on main |
 | — | Msegat as the SMS provider | #613 | | merged 26 Dec. Written from Msegat's published guide; not yet used with a real account | none |
 | — | Driver licence and iqama details limited by role | #618 | | merged 26 Dec | none |
@@ -194,9 +196,9 @@ Decided by the owner on 26 Dec 2026, for the launch on 22 Feb 2027:
 ## Migration numbers
 
 `check-migrations` compares each file's number with its journal position, so a branch can only
-be green in CI when its migration sits directly after main's last one. Main holds 0212 (#617). One migration is
+be green in CI when its migration sits directly after main's last one. Main holds 0215 (#597). One migration is
 waiting: #559 still carries 0207, which main has used since, so it has to be renumbered to the next free number,
-**0213** today, when it is caught up. Other work that merges first takes 0213 and moves #559 on again.
+**0216** today, when it is caught up. Other work that merges first takes 0216 and moves #559 on again.
 
 The migration in #559 makes a part's cost required. It must not be applied to a real database until every
 existing part has a cost. On each database, after a deploy of main that includes #591:
@@ -217,7 +219,7 @@ None of these steps has been run on staging or production yet.
    (audit rows G2, G3).
 2. Done on 24 Dec: #572, #510, #509, #516, #581, #580, #585, #517, #582, #589, #588, #586, #591.
 3. Done on 25 Dec: #555, #556, #557, #540, #558, #595, #596, #527, #560, #599, #600, #601.
-4. Done on 26 Dec: #602, #607, #608, #604, #609, #603, #611, #613, #614, #616, #342, #618, #619, #610, #615, #617.
+4. Done on 26 Dec: #602, #607, #608, #604, #609, #603, #611, #613, #614, #616, #342, #618, #619, #610, #615, #617, #597.
 5. Before deploying main to a database with real data, count the issued invoices that have no issue date. Since #615 they
    no longer appear in today's, this month's or any other dated revenue. Its description holds a read-only query for
    this and asked for the result to be reviewed before merging; no result is recorded there.

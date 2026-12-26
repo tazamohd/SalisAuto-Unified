@@ -14,6 +14,7 @@
 import { z } from 'zod'
 import { ulid } from '../primitives'
 import type { LocalizedMessage } from './document-verification'
+import type { JobStage } from './jobCard'
 
 /** The estimate waiting on this customer, with an open approval link. */
 export interface CustomerWorkApproval {
@@ -63,6 +64,58 @@ export interface CustomerWorkCard {
 
 export interface CustomerWorkResponse {
   cards: CustomerWorkCard[]
+}
+
+/** A stage the job has reached. `finishedAt` is null while the job is in it,
+ *  and for a stage nobody recorded leaving. */
+export interface CustomerWorkStage {
+  stage: JobStage
+  startedAt: string | null
+  finishedAt: string | null
+}
+
+/** A piece of work by its name on the estimate. */
+export interface CustomerWorkItem {
+  description: string
+  descriptionAr: string | null
+}
+
+/** One photo of a finding the advisor released. The bytes are
+ *  `GET /inspection-media/:id/file`. */
+export interface CustomerWorkPhoto {
+  id: string
+  item: string
+  itemAr: string | null
+}
+
+/** `GET /customer-app/work/:jobCardId` — one job, followed by its owner. It
+ *  holds only what the workshop has released to them: no staff note, no cost,
+ *  no reason a line was declined and no finding an advisor has not released. */
+export interface CustomerWorkTracking {
+  jobCardId: string
+  code: string
+  vehicleLabel: string
+  plate: string | null
+  stage: JobStage
+  /** The time the customer was told, and the job timer's live estimate. */
+  promisedAt: string | null
+  etaAt: string | null
+  etaPaused: boolean
+  /** `phone` is the branch's own line, never a member of staff's. */
+  branch: { name: string; nameAr: string | null; phone: string | null } | null
+  /** Null once the car has left the bay. */
+  bay: { name: string; nameAr: string | null } | null
+  advisor: { name: string } | null
+  /** Whoever the repair is assigned to. Null until someone is. */
+  technician: { name: string } | null
+  stages: CustomerWorkStage[]
+  checkIn: { odometerKm: number | null; fuelEighths: number | null }
+  /** Released findings only, so a zero here never means "nothing was found". */
+  inspection: { releasedFindings: number; criticalFindings: number; photos: CustomerWorkPhoto[] }
+  /** The estimates agreed on this job, VAT included. Null when there are none. */
+  approved: { totalHalalas: number; work: CustomerWorkItem[] } | null
+  /** The estimate waiting on the customer now. */
+  waiting: { estimateCode: string; totalHalalas: number; sentAt: string; items: CustomerWorkItem[] } | null
 }
 
 /** `POST /customer-app/work/:jobCardId/approval-link` — the customer opens

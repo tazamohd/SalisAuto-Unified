@@ -10,10 +10,13 @@
 
 # API — portalcustomer
 
-**Status:** GENERATED · **Sources as of:** 2026-12-25 · 34 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-12-26 · 38 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
+| GET | `/api/v1/customer-app/booking` | portalcustomer:v | token | — | — | 1 | `server/src/routes/customer-booking.ts` |
+| GET | `/api/v1/customer-app/booking/slots` | portalcustomer:v | token | — | — | 1 | `server/src/routes/customer-booking.ts` |
+| POST | `/api/v1/customer-app/bookings` | portalcustomer:v | token | — | — | 2 | `server/src/routes/customer-booking.ts` |
 | GET | `/api/v1/customer-app/card-payments` | portalcustomer:v | token | — | — | 1 | `server/src/routes/customer-payments.ts` |
 | POST | `/api/v1/customer-app/card-payments/:id/cancel` | portalcustomer:v | token | — | — | 1 | `server/src/routes/customer-payments.ts` |
 | POST | `/api/v1/customer-app/card-payments/:id/confirm` | portalcustomer:v | token | — | — | 1 | `server/src/routes/customer-payments.ts` |
@@ -36,6 +39,7 @@
 | POST | `/api/v1/customer-app/wallet/tokens` | portalcustomer:v | token | — | — | 1 | `server/src/routes/customer-app.ts` |
 | DELETE | `/api/v1/customer-app/wallet/tokens/:id` | portalcustomer:v | token | — | — | 1 | `server/src/routes/customer-app.ts` |
 | GET | `/api/v1/customer-app/work` | portalcustomer:v | token | — | — | 1 | `server/src/routes/customer-work.ts` |
+| GET | `/api/v1/customer-app/work/:id` | portalcustomer:v | token | — | — | 1 | `server/src/routes/customer-work.ts` |
 | POST | `/api/v1/customer-app/work/:id/approval-link` | portalcustomer:v | token | — | — | 1 | `server/src/routes/customer-work.ts` |
 | GET | `/api/v1/portal/chat/threads` | portalcustomer:v | token | — | — | 1 | `server/src/routes/chat.ts` |
 | GET | `/api/v1/portal/chat/threads/:id` | portalcustomer:v | token | — | — | 1 | `server/src/routes/chat.ts` |

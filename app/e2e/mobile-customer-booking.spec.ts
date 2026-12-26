@@ -2,10 +2,9 @@ import { test, expect } from '@playwright/test'
 import { seedRole, gotoReady } from './helpers'
 
 /** A customer books a service appointment from a phone. This is the one
- *  golden path that is genuinely a *form*: pick a vehicle, a service, a day
- *  and a time, each a real radio group with `aria-checked` state, and a step
- *  indicator that only advances as each choice is made — none of it is
- *  simulated. The booking is a real `POST /appointments`; without a live API
+ *  golden path that is genuinely a *form*: pick a vehicle, services, a day
+ *  and a time, each a real control with `aria-checked` state. The booking is a
+ *  real `POST /customer-app/bookings` (`live/customer-booking.spec.ts`); without a live API
  *  (BLK-002) the confirm button stays disabled and the build says so up
  *  front, which is the honest end of this journey until the server exists. */
 test.describe('Mobile Customer Booking (Golden Path 3)', () => {
@@ -19,7 +18,7 @@ test.describe('Mobile Customer Booking (Golden Path 3)', () => {
     await gotoReady(page, '/customer-portal/booking')
     await expect(page.getByRole('heading', { name: 'Book Appointment' })).toBeVisible()
     await expect(page.getByRole('radiogroup', { name: 'Select Vehicle' })).toBeVisible()
-    await expect(page.getByRole('radiogroup', { name: 'Select Service' })).toBeVisible()
+    await expect(page.getByRole('group', { name: 'Select Service' })).toBeVisible()
   })
 
   test('this build has no API configured, so booking is disabled', async ({ page }) => {
@@ -56,17 +55,17 @@ test.describe('Mobile booking lifecycle', () => {
     await expect(firstVehicle).toHaveAttribute('aria-checked', 'true')
 
     // Step 2: service. Picking a service is a real state change, not a link.
-    const serviceGroup = page.getByRole('radiogroup', { name: 'Select Service' })
-    const firstService = serviceGroup.getByRole('radio').first()
+    const serviceGroup = page.getByRole('group', { name: 'Select Service' })
+    const firstService = serviceGroup.getByRole('checkbox').first()
     await firstService.click()
     await expect(firstService).toHaveAttribute('aria-checked', 'true')
 
     // Step 3: day, then time. Changing the day resets the chosen time slot —
     // real dependent-field behaviour, not a static form.
-    const dateGroup = page.getByRole('radiogroup', { name: 'Date & Time' })
+    const dateGroup = page.getByRole('radiogroup', { name: 'Date', exact: true })
     await dateGroup.getByRole('radio').nth(1).click()
     const timeGroup = page.getByRole('radiogroup', { name: 'Select Time' })
-    const firstOpenSlot = timeGroup.locator('button:not([disabled])').first()
+    const firstOpenSlot = timeGroup.locator('button:not([aria-disabled="true"])').first()
     await firstOpenSlot.click()
     await expect(firstOpenSlot).toHaveAttribute('aria-checked', 'true')
 
