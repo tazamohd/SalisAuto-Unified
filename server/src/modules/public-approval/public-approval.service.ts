@@ -174,7 +174,7 @@ export async function approvalPage(tx: Tx, principal: Principal, link: LoadedLin
 
   const customer = est.customerId
     ? await repo.findCustomer(tx, est.customerId)
-    : { name: est.customerName, phone: null }
+    : { name: est.customerName }
 
   const vehicle = est.vehicleId
     ? await repo.findVehicle(tx, est.vehicleId)
@@ -199,10 +199,9 @@ export async function approvalPage(tx: Tx, principal: Principal, link: LoadedLin
       validUntil: est.validUntil ? est.validUntil.toISOString() : null,
       jobCode,
     },
-    customer: {
-      name: customer?.name ?? est.customerName,
-      phone: customer?.phone ?? null,
-    },
+    /* No phone: the link is the only credential and links get forwarded. The
+     * OTP step returns the number masked, which is all the page shows. */
+    customer: { name: customer?.name ?? est.customerName },
     vehicle: {
       label: vehicle?.makeModel ?? est.vehicleLabel,
       plate: vehicle?.plate ?? null,

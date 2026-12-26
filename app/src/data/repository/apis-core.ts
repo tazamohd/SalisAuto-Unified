@@ -755,7 +755,7 @@ export interface PublicEstimate {
     /** The job card's number; null when the estimate has no job card. */
     jobCode?: string | null
   }
-  customer: { name: string; phone: string | null }
+  customer: { name: string }
   vehicle: { label: string; plate: string | null }
   advisor: { name: string }
   lines: Array<{

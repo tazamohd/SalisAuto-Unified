@@ -166,7 +166,7 @@ export async function findJobCode(tx: Tx, jobCardId: string): Promise<string | n
 
 export async function findCustomer(tx: Tx, customerId: string) {
   const [row] = await tx
-    .select({ name: customers.name, phone: customers.phone })
+    .select({ name: customers.name })
     .from(customers)
     .where(sql`${customers.id} = ${customerId} and ${customers.deletedAt} is null`)
     .limit(1)

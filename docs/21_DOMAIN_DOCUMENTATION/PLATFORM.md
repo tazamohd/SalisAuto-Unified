@@ -275,7 +275,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/procurement/reports/price-compare` | network:v | explicit | — | 2 |
 | GET | `/api/v1/public/estimates/:token` | — | explicit | — | 9 |
 | GET | `/api/v1/public/estimates/:token/photos/:photoId` | — | explicit | — | 1 |
-| POST | `/api/v1/public/estimates/:token/quote` | — | explicit | — | 1 |
+| POST | `/api/v1/public/estimates/:token/quote` | — | explicit | — | 2 |
 | POST | `/api/v1/public/estimates/:token/request-otp` | — | explicit | — | 4 |
 | POST | `/api/v1/public/estimates/:token/sign` | — | explicit | — | 3 |
 | POST | `/api/v1/public/estimates/:token/verify-otp` | — | explicit | — | 4 |
