@@ -1093,6 +1093,17 @@ Observed unavailable/partial in the deployed demo, not proof of missing reposito
 
 Acceptance: Reproduce on the identified build and role; record data mode and expected scope. If authorized for the target release, identify and connect the real contract/API/provider, then verify the named capability with permissions, tenant boundaries, loading/error behavior and persistence or source-backed output as applicable. If intentionally unavailable, record a named product disposition and truthful not-configured UI; do not enable fabricated success. Pass an explicit permitted job ID; preserve read-only/wrong-stage protections; never silently choose the first job for writes.
 
+**API-043 evidence (2026-12-26): built and connected; one real defect found and fixed.** The demo's "partial" is the no-API build telling the truth: it cannot save a stage move. The defect was in the live build.
+
+- **Defect.** Opened with no `?id=` (from the sidebar, the dashboard's pipeline or "New Estimate"), a job screen loaded the first job card on file. Stage moves were blocked there, but other actions were not: on `/workshop-delivery` raising an invoice, taking a payment and issuing a gate pass; on `/job-detail` editing and deleting the card; on `/workshop-estimate` changing the estimate's lines.
+- **Fix.** With a server behind it, a job screen now reads only the card its link names (`useRecord(…, { orFirst: false })`). With no card named it lists the cards at its stage (`app/src/screens/workshop/ChosenJob.tsx`), and picking one puts its code in the link. This covers inspection, estimate, quality check (cards in quality check or repair), delivery and signature (delivery or invoiced), `/job-card-detail` and `/job-detail` (repair). Check-in keeps its own picker, which can also raise a card. The technician's `/technician-portal/job-detail` points back to the technician's own list.
+- **Data mode.** The demo build still shows its first card for reference. It has no server, so nothing can be saved, and the page says no job card was chosen.
+- **Permitted job only.** The list and the card are `GET /jobs` and `GET /jobs/:id`, under row-level security: another workshop's card, or one a technician is not assigned to, is 404 and reads "Job card not found". No server change was needed.
+- **Wrong stage and read-only.** Unchanged: each screen's action still asks `useJobStage` for the grant of its own move, and the server decides (`workshop-stage-grants.test.tsx`, `workshop-stage-gate-targets.test.tsx`).
+- **Tests.** `app/tests/component/workshop-chosen-job.test.tsx` opens all eight screens with no card and checks the list, that no action is offered and that the server is never asked for the first card; it also covers paging, empty, failed and Arabic states, a link to a missing card, and the technician's page. `app/e2e/live/api-043-chosen-job.spec.ts` does it in a browser against the real API and database.
+- **Not changed.** `/estimate-detail` opened with no `?id=` still shows the first estimate, with its approve and reject buttons. That is an estimate, not a job card, so it is recorded here as a follow-up.
+- **Disposition:** awaiting the product owner. The evidence supports "connected for this release".
+
 - [ ] Evidence and closure disposition recorded.
 
 ### API-044

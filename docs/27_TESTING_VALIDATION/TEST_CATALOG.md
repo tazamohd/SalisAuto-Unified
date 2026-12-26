@@ -12,7 +12,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-12-26
 
-1384 spec files containing 13188 test cases.
+1386 spec files containing 13200 test cases.
 
 ## What this document claims, and what it does not
 
@@ -22,8 +22,8 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
-| UNIT_OR_API | 1006 | 9598 | Handler behaviour, repository seam, presentation |
-| E2E | 156 | 989 | Whole journeys through the browser, including content assertions |
+| UNIT_OR_API | 1007 | 9607 | Handler behaviour, repository seam, presentation |
+| E2E | 157 | 992 | Whole journeys through the browser, including content assertions |
 | FINANCIAL_INTEGRITY | 85 | 917 | Money arithmetic, VAT, invoice and payment consistency |
 | CONTRACT | 67 | 766 | The shared rule functions both sides depend on |
 | INVENTORY_INTEGRITY | 37 | 504 | Stock movement, reservation, procurement receipt arithmetic |
@@ -36,8 +36,8 @@ It claims the suites **exist and contain these cases**, because it was generated
 | Surface | Suites | Cases |
 | --- | --- | --- |
 | server | 470 | 5968 |
-| app | 688 | 5692 |
-| browser | 175 | 1121 |
+| app | 689 | 5701 |
+| browser | 176 | 1124 |
 
 ## Suites
 
@@ -73,6 +73,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/e2e/live/accountant-invoice-from-card.spec.ts` | FINANCIAL_INTEGRITY | 1 | — |
 | `app/e2e/live/api-002-reception-queue.spec.ts` | E2E | 2 | — |
 | `app/e2e/live/api-003-blocked-work.spec.ts` | E2E | 2 | parts, advisor |
+| `app/e2e/live/api-043-chosen-job.spec.ts` | E2E | 3 | owner |
 | `app/e2e/live/approvals.spec.ts` | E2E | 1 | hr, owner, advisor |
 | `app/e2e/live/arrivals.spec.ts` | E2E | 1 | — |
 | `app/e2e/live/book-appointment.spec.ts` | E2E | 1 | owner, frontdesk |
@@ -622,6 +623,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/component/workshop-check-in-capture.test.tsx` | UNIT_OR_API | 4 | owner |
 | `app/tests/component/workshop-check-in-intake.test.tsx` | UNIT_OR_API | 13 | owner, frontdesk, technician |
 | `app/tests/component/workshop-check-in-promise-signature.test.tsx` | UNIT_OR_API | 16 | owner, frontdesk |
+| `app/tests/component/workshop-chosen-job.test.tsx` | UNIT_OR_API | 9 | qc, owner, technician |
 | `app/tests/component/workshop-declined-jobs.phone.test.tsx` | UNIT_OR_API | 2 | technician |
 | `app/tests/component/workshop-declined-jobs.test.tsx` | UNIT_OR_API | 4 | owner |
 | `app/tests/component/workshop-delivery-board.test.tsx` | UNIT_OR_API | 15 | advisor, frontdesk, owner |

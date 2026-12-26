@@ -1167,3 +1167,5 @@ port, adapter, credential, `gov_integrations` row or endpoint was added.
 **Technicians list writes, customers booking only through their own page, and customers' records at every branch (migration 0217), checked, 2026-12-26** — none found, none added; no row in the table above changed. All three are the workshop's own records; card payments still go through the existing payment port.
 
 **Removing a technician at the moment they are given work, checked, 2026-12-26** — none found, none added; no row in the table above changed. It is a lock inside the workshop's own database.
+
+**Job screens that act only on the chosen job card (API-043), checked, 2026-12-26** — none found, none added; no row in the table above changed. The screens read the workshop's own job cards.

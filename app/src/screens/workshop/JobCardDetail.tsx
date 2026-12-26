@@ -28,6 +28,7 @@ import { CloseJobCardButton } from './CloseJobCard'
 import { isJobStage, railIndexFor, railLabelFor, jobStatusFor, nextStageOf, stageScreenFor, type JobRow, type JobStatusSummary } from './stages'
 import { useJobStage } from './useJobStage'
 import { AdvanceButton, JobCardMenu } from './JobCardHeaderActions'
+import { ChosenJob } from './ChosenJob'
 import { StageNotice } from './StageNotice'
 import { jobDeletable } from './job-delete'
 import { isAccessRefusal } from './job-card-access'
@@ -100,6 +101,14 @@ function readOf(
  *  `project-control/design-port/WAVE-0.md` with the reason.
  */
 export function JobCardDetail() {
+  return (
+    <ChosenJob screen="repair">
+      <JobCardForJob />
+    </ChosenJob>
+  )
+}
+
+function JobCardForJob() {
   const { t, language } = usePreferences()
   const { can, fieldHidden, role } = useSession()
   const navigate = useNavigate()
@@ -110,9 +119,10 @@ export function JobCardDetail() {
   /* Fetched by the id the link carries — the server resolves the job's code
    * (`JOB…`) or its ULID. Never found in `useCollection('jobs')`, which is
    * page 1 of 25: a job card past it was "not found" after a reload
-   * (DEF-002). No id shows the first job, as the design does. */
+   * (DEF-002). With no id `ChosenJob` offers the cards; only the demo build
+   * shows its first card (API-043). */
   const requested = params.get('id')
-  const jobs = useRecord('jobs', requested)
+  const jobs = useRecord('jobs', requested, { orFirst: !isLive })
   const job = jobs.data as JobRow | undefined
 
   /* The links the API models: an invoice names its job card, a line names its

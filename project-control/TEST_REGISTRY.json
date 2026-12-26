@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1384,
-    "cases": 13188,
+    "suites": 1386,
+    "cases": 13200,
     "byKind": {
       "INVENTORY_INTEGRITY": 504,
       "ACCESSIBILITY": 22,
-      "E2E": 989,
+      "E2E": 992,
       "FINANCIAL_INTEGRITY": 917,
       "SECURITY": 365,
-      "UNIT_OR_API": 9598,
+      "UNIT_OR_API": 9607,
       "DATA_FIDELITY": 27,
       "CONTRACT": 766
     }
@@ -1453,6 +1453,61 @@
       "touchesRoles": [
         "parts",
         "advisor"
+      ]
+    },
+    {
+      "id": "TS-APP-E2E-LIVE-API-043-CHOSEN-JOB-SPEC-TS",
+      "file": "app/e2e/live/api-043-chosen-job.spec.ts",
+      "kind": "E2E",
+      "surface": "browser",
+      "describes": [
+        "API-043 — a job screen opened with no card"
+      ],
+      "cases": [
+        "API-043 — a job screen opened with no card",
+        "lists the cards at its stage and opens the one picked",
+        "a technician’s job page with no card points back to their own jobs"
+      ],
+      "caseCount": 3,
+      "touches": [
+        {
+          "method": null,
+          "path": "/workshop-inspection",
+          "norm": "workshop-inspection"
+        },
+        {
+          "method": null,
+          "path": "/workshop-estimate",
+          "norm": "workshop-estimate"
+        },
+        {
+          "method": null,
+          "path": "/job-card-detail",
+          "norm": "job-card-detail"
+        },
+        {
+          "method": null,
+          "path": "/workshop-qc",
+          "norm": "workshop-qc"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/customers",
+          "norm": "customers"
+        },
+        {
+          "method": null,
+          "path": "/workshop-delivery",
+          "norm": "workshop-delivery"
+        },
+        {
+          "method": null,
+          "path": "/technician-portal/job-detail",
+          "norm": "technician-portal/job-detail"
+        }
+      ],
+      "touchesRoles": [
+        "owner"
       ]
     },
     {
@@ -14043,7 +14098,7 @@
         "says so for work items, parts, totals and activity, and asks again on retry",
         "reads \"no approved estimate\" as an answer",
         "keeps a refused stage move on the page in the server’s words",
-        "offers no write on a card nobody chose, and says why",
+        "shows no card when none is chosen, and offers the ones to choose from",
         "opens the customer’s conversation, and the part request for the technician alone",
         "sends the technician to a part request for this card",
         "prints the job card sheet, and the menu closes by keyboard and by clicking away",
@@ -19104,7 +19159,7 @@
         "says when no bay is free, and check-in stays available",
         "assigns through the job card writer",
         "is hidden from the front desk, which holds no jobcards:e and would be refused",
-        "is hidden on the reference card a bare check-in shows, which nobody chose",
+        "is hidden on a bare check-in, where nobody chose a card",
         "reads in Arabic"
       ],
       "caseCount": 8,
@@ -19289,6 +19344,91 @@
       "touchesRoles": [
         "owner",
         "frontdesk"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-WORKSHOP-CHOSEN-JOB-TEST-TSX",
+      "file": "app/tests/component/workshop-chosen-job.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "the list of cards",
+        "a link to a card that is not there",
+        "the technician’s job page"
+      ],
+      "cases": [
+        "offers the cards at its stage, each opening this same screen, and nothing to act on",
+        "never asks the server for the first card on file",
+        "opens the chosen card on the same screen",
+        "reads every page of the stage, not only the first",
+        "says when no card is at the stage",
+        "says a failed read is one, and asks again on Retry",
+        "reads in Arabic",
+        "says so and never falls back to another card",
+        "shows no job when none is named, and points back to the technician’s own list"
+      ],
+      "caseCount": 9,
+      "touches": [
+        {
+          "method": null,
+          "path": "/workshop-check-in",
+          "norm": "workshop-check-in"
+        },
+        {
+          "method": null,
+          "path": "/workshop-inspection",
+          "norm": "workshop-inspection"
+        },
+        {
+          "method": null,
+          "path": "/workshop-estimate",
+          "norm": "workshop-estimate"
+        },
+        {
+          "method": null,
+          "path": "/workshop-qc",
+          "norm": "workshop-qc"
+        },
+        {
+          "method": null,
+          "path": "/workshop-delivery",
+          "norm": "workshop-delivery"
+        },
+        {
+          "method": null,
+          "path": "/workshop-signature",
+          "norm": "workshop-signature"
+        },
+        {
+          "method": null,
+          "path": "/job-card-detail",
+          "norm": "job-card-detail"
+        },
+        {
+          "method": null,
+          "path": "/job-detail",
+          "norm": "job-detail"
+        },
+        {
+          "method": null,
+          "path": "/job-cards",
+          "norm": "job-cards"
+        },
+        {
+          "method": null,
+          "path": "/technician-portal/job-detail",
+          "norm": "technician-portal/job-detail"
+        },
+        {
+          "method": null,
+          "path": "/technician-portal",
+          "norm": "technician-portal"
+        }
+      ],
+      "touchesRoles": [
+        "qc",
+        "owner",
+        "technician"
       ]
     },
     {
@@ -28711,6 +28851,11 @@
       ],
       "caseCount": 10,
       "touches": [
+        {
+          "method": null,
+          "path": "/workshop-qc",
+          "norm": "workshop-qc"
+        },
         {
           "method": null,
           "path": "/workshop-delivery",

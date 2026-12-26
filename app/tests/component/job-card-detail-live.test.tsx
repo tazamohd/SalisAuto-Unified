@@ -205,14 +205,11 @@ describe('JobCardDetail — what may be done from here', () => {
     expect(screen.getByText('The server refused this')).toBeInTheDocument()
   })
 
-  it('offers no write on a card nobody chose, and says why', async () => {
-    await show('owner', '/job-card-detail')
-    expect(screen.getByText('No job card chosen')).toBeInTheDocument()
-    expect(screen.queryByRole('heading', { name: 'Assign technician' })).not.toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: 'Record a part' })).not.toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Advance: Quality Check' })).toBeDisabled()
-    await userEvent.click(screen.getByRole('button', { name: 'More actions' }))
-    expect(screen.queryByRole('menuitem', { name: 'Cancel job' })).not.toBeInTheDocument()
+  it('shows no card when none is chosen, and offers the ones to choose from', async () => {
+    renderWithProviders(<JobCardDetail />, { route: '/job-card-detail', role: 'owner' })
+    expect(await screen.findByRole('heading', { name: 'Choose a job card' })).toBeInTheDocument()
+    expect(screen.queryByRole('heading', { level: 1, name: 'JOB-7' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'More actions' })).not.toBeInTheDocument()
   })
 
   it('opens the customer’s conversation, and the part request for the technician alone', async () => {

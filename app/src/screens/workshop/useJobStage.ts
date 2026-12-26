@@ -54,8 +54,8 @@ export interface JobStageValue {
   /** True when the refusal is final — a role, a rule, a duty conflict. Retrying
    *  the same request with the same person will be refused again. */
   refused: boolean
-  /** False when the screen was opened with no `?id=`: the card shown is only
-   *  the first one, so nothing may be saved against it. */
+  /** False when the screen was opened with no `?id=`: there is no card, or in
+   *  the demo build only the first one for reference, so nothing may be saved. */
   chosen: boolean
   /** There is a card to act on and a server to act against: `?id=` was given
    *  and this build has an API behind it. Role-independent - the half of the
@@ -84,9 +84,10 @@ export interface JobStageValue {
 /** Resolves the job card from `?id=`, and turns a stage move into a request.
  *
  *  `?id=` carries the business code the design shows (`A3F8B2C1`). Without one
- *  the first card is *shown*, so the screen still reads as it did in the
- *  prototypes, but `chosen` is false and nothing may be saved: a stage screen
- *  opened bare used to move whichever card happened to be first.
+ *  there is no card: a stage screen opened bare used to act on whichever card
+ *  happened to be first (API-043). `ChosenJob` offers the cards to pick from.
+ *  Only the demo build, which has no server to save to, still shows its first
+ *  card for reference, with `chosen` false.
  *
  *  The card is fetched by that id (`GET /jobs/:id`, which resolves the code),
  *  not looked up in `useCollection('jobs')`: that is page 1 of 25, and a card
@@ -102,7 +103,7 @@ export function useJobStage(): JobStageValue {
   const [params] = useSearchParams()
 
   const requested = params.get('id')
-  const jobs = useRecord('jobs', requested)
+  const jobs = useRecord('jobs', requested, { orFirst: !isLive })
   const [status, setStatus] = useState<StageStatus>('idle')
   const [error, setError] = useState<string | null>(null)
   const [refused, setRefused] = useState(false)

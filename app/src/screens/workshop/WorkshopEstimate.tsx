@@ -28,6 +28,7 @@ import { DraftLinesEditor } from './DraftLinesEditor'
 import { EstimateCustomerPanel } from './EstimateCustomerPanel'
 import { EstimateLineTables } from './EstimateLineTables'
 import { ValidityEditor, ValidityLine } from './EstimateValidity'
+import { ChosenJob } from './ChosenJob'
 import { StageNotice } from './StageNotice'
 import { useJobCustomer, useJobVehicle } from './jobLinks'
 import { useJobStage } from './useJobStage'
@@ -70,6 +71,14 @@ const SEVERITY_LABEL: Record<string, string> = {
 }
 
 export function WorkshopEstimate() {
+  return (
+    <ChosenJob screen="estimate">
+      <EstimateForJob />
+    </ChosenJob>
+  )
+}
+
+function EstimateForJob() {
   const { t, rtl } = usePreferences()
   const { can, canApprove, fieldHidden, roleMeta } = useSession()
   const toast = useToast()
