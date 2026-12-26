@@ -50,14 +50,15 @@ export function BankAccountManagement() {
   const isMobile = useIsMobile()
   const timeZone = useWorkshopTimeZone()
   const [setting, setSetting] = useState<BankAccountView | null>(null)
-  /* Recording an opening balance is `accounting:e`, the grant that records a
-   * match: the accountant's, not the owner's. */
-  const maySet = can('accounting', 'e')
   const totals = useQuery({
     queryKey: ['bank-account-summary'],
     queryFn: () => financeTotalsApi!.bankAccounts(),
     enabled: financeTotalsApi !== null,
   })
+  /* Recording an opening balance is `accounting:e`, the grant that records a
+   * match: the accountant's, not the owner's. The server also refuses a
+   * reader confined to a branch, and says so in the summary. */
+  const maySet = can('accounting', 'e') && totals.data?.mayRecordOpeningBalance !== false
 
   const header = isMobile ? (
     <MobilePageHeader icon="Landmark" title={t('Bank Accounts')} subtitle={t('Accounting')} />

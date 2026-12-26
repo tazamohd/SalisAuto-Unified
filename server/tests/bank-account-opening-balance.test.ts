@@ -597,6 +597,14 @@ describe('a reader who sees one branch', () => {
       values (${policy}, ${SEED.orgId}, 'staff', ${subjectOf('owner')})`
     clearAccessCachesForTests()
     try {
+      const summary = async (role: RoleId) =>
+        (await app.inject({
+          method: 'GET',
+          url: '/api/v1/accounting/bank-accounts/summary',
+          headers: { authorization: `Bearer ${await token(role)}` },
+        })).json() as { mayRecordOpeningBalance: boolean }
+      expect((await summary('accountant')).mayRecordOpeningBalance).toBe(false)
+      expect((await summary('owner')).mayRecordOpeningBalance).toBe(true)
       for (const label of [LABEL, 'FI6 Confined New']) {
         const res = await record(opening(label, 5_000, '2026-11-01'))
         expect(res.statusCode, res.body).toBe(403)

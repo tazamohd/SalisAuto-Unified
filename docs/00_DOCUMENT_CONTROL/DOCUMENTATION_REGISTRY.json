@@ -1454,8 +1454,8 @@
     {
       "path": "18_DATABASE/DATABASE_DESIGN.md",
       "section": "18_DATABASE",
-      "bytes": 62873,
-      "lines": 851,
+      "bytes": 62931,
+      "lines": 852,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1927,8 +1927,8 @@
     {
       "path": "27_TESTING_VALIDATION/TEST_CATALOG.md",
       "section": "27_TESTING_VALIDATION",
-      "bytes": 115050,
-      "lines": 1377,
+      "bytes": 115209,
+      "lines": 1378,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -4886,7 +4886,7 @@
     {
       "path": "gov-access/REGISTER.md",
       "section": "gov-access",
-      "bytes": 491567,
+      "bytes": 491597,
       "lines": 1127,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
@@ -4985,8 +4985,8 @@
     {
       "path": "gov-access/document-expiry.md",
       "section": "gov-access",
-      "bytes": 7193,
-      "lines": 119,
+      "bytes": 7316,
+      "lines": 120,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,

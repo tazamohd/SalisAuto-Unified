@@ -662,6 +662,7 @@ export async function accountSummary(tx: Tx, principal: Principal) {
   const total = (pick: (row: AccountSummaryRow) => number) => accounts.reduce((sum, row) => sum + pick(row), 0)
   return {
     accounts,
+    mayRecordOpeningBalance: seesEveryLine(principal),
     totals: {
       accountCount: accounts.length,
       lineCount: total((r) => r.lineCount),

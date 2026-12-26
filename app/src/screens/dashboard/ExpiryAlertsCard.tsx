@@ -79,9 +79,10 @@ export function ExpiryAlertsCard() {
             </span>
           ) : null}
         </h3>
-        {/* The same alerts are filed in the inbox, so that is where the full
-         *  list is — one list, read two ways, rather than two lists that can
-         *  disagree. */}
+        {/* The same alerts are filed in the inbox. A driver's is filed there
+         *  without the name, the document or the date, because every role
+         *  reads the inbox; those are on this card, for the roles the server
+         *  gives them to. */}
         <Link
           to="/notifications"
           className="inline-flex items-center gap-1 font-action text-[13px] font-medium text-salis-blue no-underline hover:no-underline"

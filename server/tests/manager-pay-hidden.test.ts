@@ -16,6 +16,7 @@ let h: Harness
 let runId = ''
 let lineId = ''
 let employeeId = ''
+let ruleId = ''
 
 async function call(role: RoleId, method: 'GET' | 'POST' | 'PATCH' | 'PUT' | 'DELETE', url: string, body?: unknown) {
   const res = await h.app.inject({
@@ -123,6 +124,7 @@ describe('a manager reads the staff and payroll records without pay', () => {
       name: 'One person', earnerRole: 'technician', scope: 'role', employeeId, type: 'fixed', fixedHalalas: 4_200, base: 'total', trigger: 'paid',
     })
     expect(created.statusCode, created.body).toBe(201)
+    ruleId = (created.json() as Row)._id as string
     const read = async (role: RoleId) =>
       ((await call(role, 'GET', '/commissions/rules')).json() as { rows: Row[] }).rows.find((row) => row.name === 'One person')!
     expect((await read('manager')).fixedHalalas).toBeNull()
@@ -139,16 +141,20 @@ describe('a manager cannot write pay', () => {
     ['POST', `/payroll/runs/${runId}/draft`],
     ['POST', `/payroll/runs/${runId}/post`],
     ['PUT', `/employees/${employeeId}/cost-breakdown`, { version: 0, profile: { nationality: 'saudi' }, lines: [] }],
+    ['PATCH', `/commissions/rules/${ruleId}`, { active: false }],
+    ['PATCH', `/commissions/rules/${ruleId}`, { base: 'labour' }],
   ]
 
-  async function refusals() {
+  /** With the grant, the refusal is the pay rule's own, in both languages. */
+  async function refusals(granted = false) {
     for (const [method, url, body] of writes()) {
       const res = await call('manager', method, url, body)
       expect(res.statusCode, `${method} ${url}: ${res.body}`).toBe(403)
+      if (granted && (url.endsWith('/cost-breakdown') || url.startsWith('/commissions'))) expect(res.body).toMatch(/[\u0600-\u06ff]/)
     }
   }
 
-  it('is refused with the shipped grants', refusals)
+  it('is refused with the shipped grants', () => refusals())
 
   it('is still refused when the organization grants the manager the whole hr module', async () => {
     const cell = ulid()
@@ -161,7 +167,7 @@ describe('a manager cannot write pay', () => {
     )
     invalidatePermissionMatrix(SEED.orgId)
     try {
-      await refusals()
+      await refusals(true)
     } finally {
       await asSystem((tx) => tx.delete(rbacMatrix).where(eq(rbacMatrix.id, cell)))
       invalidatePermissionMatrix(SEED.orgId)
