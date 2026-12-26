@@ -240,6 +240,7 @@ import type { Env } from './env'
 import { paymentTokeniserFor, type PaymentTokeniser } from './integrations/payments'
 import { registerCustomerAppRoutes } from './routes/customer-app'
 import { registerCustomerWorkRoutes } from './routes/customer-work'
+import { registerCustomerBookingRoutes } from './routes/customer-booking'
 import { registerCustomerNotificationPreferenceRoutes } from './routes/customer-notification-preferences'
 /* ── OC-03: PDPL consent register, data-subject requests, erasure ── */
 import { registerPdplRoutes } from './routes/pdpl'
@@ -852,7 +853,7 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
         automation.queue(request.principal, recorded.event, recorded.subjectId, recorded.eventId)
       } else {
         const trigger = triggerFor(request.method, request.routeOptions.url)
-        if (trigger) {
+        if (trigger && (trigger.status ?? reply.statusCode) === reply.statusCode) {
           let subjectId: string | undefined
           if (trigger.subject === 'param') {
             subjectId = (request.params as { id?: string } | undefined)?.id
@@ -1167,6 +1168,7 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
         config: integrationConfig,
       })
       registerCustomerWorkRoutes(api, { db: deps.db })
+      registerCustomerBookingRoutes(api, { db: deps.db, env: deps.env })
       registerCustomerPaymentRoutes(api, {
         db: deps.db,
         gateway: paymentGateway,

@@ -8,10 +8,10 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "Every entry names the function that enforces it. A rule with no function here is a rule nothing enforces.",
   "totals": {
-    "rules": 177,
+    "rules": 181,
     "guards": 33,
     "calculations": 4,
-    "constants": 37
+    "constants": 38
   },
   "rules": [
     {
@@ -240,6 +240,50 @@
       "messages": [],
       "enforcedIn": "packages/contract/src/rules/commissions.ts",
       "evidence": "packages/contract/src/rules/commissions.ts"
+    },
+    {
+      "id": "BR-CUSTOMER-BOOKING-customerBookingSlots",
+      "name": "customerBookingSlots",
+      "domain": "customer-booking",
+      "kind": "HELPER",
+      "statement": "Every half-hour start whose visit ends by closing.",
+      "section": null,
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/customer-booking.ts",
+      "evidence": "packages/contract/src/rules/customer-booking.ts"
+    },
+    {
+      "id": "BR-CUSTOMER-BOOKING-customerBookingWindow",
+      "name": "customerBookingWindow",
+      "domain": "customer-booking",
+      "kind": "HELPER",
+      "statement": "Opening and closing on a `YYYY-MM-DD` day, or null when it is closed.",
+      "section": null,
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/customer-booking.ts",
+      "evidence": "packages/contract/src/rules/customer-booking.ts"
+    },
+    {
+      "id": "BR-CUSTOMER-BOOKING-customerVisitMinutes",
+      "name": "customerVisitMinutes",
+      "domain": "customer-booking",
+      "kind": "HELPER",
+      "statement": "How long to hold for these services; the default when none is picked.",
+      "section": null,
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/customer-booking.ts",
+      "evidence": "packages/contract/src/rules/customer-booking.ts"
+    },
+    {
+      "id": "BR-CUSTOMER-BOOKING-DEFAULT_SERVICE_MINUTES",
+      "name": "DEFAULT_SERVICE_MINUTES",
+      "domain": "customer-booking",
+      "kind": "CONSTANT",
+      "statement": "What a service with no recorded time is counted as.",
+      "section": null,
+      "value": "60",
+      "enforcedIn": "packages/contract/src/rules/customer-booking.ts",
+      "evidence": "packages/contract/src/rules/customer-booking.ts"
     },
     {
       "id": "BR-DOCUMENT-LINES-allocateLineAmounts",

@@ -15,7 +15,7 @@
 
 A capability is a grouping of **permission modules** and **screen domains** — the two taxonomies the implementation already agrees on. Inventing a third taxonomy for the documentation would give a map that looks tidy and drifts from the product within a release.
 
-All 474 registered screens and all 1662 endpoints map to exactly one capability. That is a property this generator checks, not a claim: an unmapped screen or endpoint is a failure in `docs:check`.
+All 474 registered screens and all 1665 endpoints map to exactly one capability. That is a property this generator checks, not a claim: an unmapped screen or endpoint is a failure in `docs:check`.
 
 ## Objectives to capabilities
 
@@ -60,7 +60,7 @@ flowchart LR
   OBJ_CONTROL --> CAP_IDENTITY
   CAP_WEBSITE["Public website and acquisition<br/>43 screens · 2 endpoints"]
   OBJ_RETENTION --> CAP_WEBSITE
-  CAP_CUSTOMERAPP["Customer mobile application<br/>11 screens · 27 endpoints"]
+  CAP_CUSTOMERAPP["Customer mobile application<br/>11 screens · 30 endpoints"]
   OBJ_RETENTION --> CAP_CUSTOMERAPP
   CAP_DESIGNSYSTEM["Design system and reference surfaces<br/>28 screens · 0 endpoints"]
   OBJ_VISIBILITY --> CAP_DESIGNSYSTEM
@@ -86,7 +86,7 @@ flowchart LR
 | CAP-PLATFORM | Administration and platform | OBJ-CONTROL | `admin`, `departments`, `settings`, `superadmin`, `dashboard`, `network`, `ungated`, `platform` | 59 | 52 | 241 | 13 | 14 |
 | CAP-IDENTITY | Identity and access | OBJ-CONTROL | _(screen domain: auth)_ | 30 | 14 | 47 | 0 | 0 |
 | CAP-WEBSITE | Public website and acquisition | OBJ-RETENTION | _(screen domain: website)_ | 43 | 7 | 2 | 0 | 0 |
-| CAP-CUSTOMERAPP | Customer mobile application | OBJ-RETENTION | _(screen domain: customerapp)_ | 11 | 11 | 27 | 0 | 0 |
+| CAP-CUSTOMERAPP | Customer mobile application | OBJ-RETENTION | _(screen domain: customerapp)_ | 11 | 11 | 30 | 0 | 0 |
 | CAP-DESIGNSYSTEM | Design system and reference surfaces | OBJ-VISIBILITY | _(screen domain: ui, featuremap)_ | 28 | 0 | 0 | 0 | 0 |
 
 ## Objectives and the benefit each is for
@@ -133,7 +133,7 @@ flowchart LR
 | Endpoints | 34 |
 | Entities | `customers`, `fleets`, `partners` |
 | Roles with any grant | owner, superadmin, manager, advisor, technician, accountant, frontdesk, callcenter, test |
-| Rule guards | — |
+| Rule guards | BR-CUSTOMER-BOOKING-customerBookingSlots, BR-CUSTOMER-BOOKING-customerBookingWindow, BR-CUSTOMER-BOOKING-customerVisitMinutes, BR-CUSTOMER-BOOKING-DEFAULT_SERVICE_MINUTES |
 
 ### CAP-VEHICLES — Vehicle management
 
@@ -340,7 +340,7 @@ flowchart LR
 | Permission modules | — |
 | Screen domains | `customerapp` |
 | Screens | 11 (11 data-backed) |
-| Endpoints | 27 |
+| Endpoints | 30 |
 | Entities | — |
 | Roles with any grant | — |
 | Rule guards | — |

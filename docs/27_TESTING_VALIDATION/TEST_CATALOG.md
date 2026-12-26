@@ -12,7 +12,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-12-26
 
-1365 spec files containing 12973 test cases.
+1368 spec files containing 13004 test cases.
 
 ## What this document claims, and what it does not
 
@@ -22,10 +22,10 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
-| UNIT_OR_API | 998 | 9469 | Handler behaviour, repository seam, presentation |
-| E2E | 152 | 983 | Whole journeys through the browser, including content assertions |
+| UNIT_OR_API | 998 | 9490 | Handler behaviour, repository seam, presentation |
+| E2E | 154 | 986 | Whole journeys through the browser, including content assertions |
 | FINANCIAL_INTEGRITY | 81 | 853 | Money arithmetic, VAT, invoice and payment consistency |
-| CONTRACT | 65 | 755 | The shared rule functions both sides depend on |
+| CONTRACT | 66 | 762 | The shared rule functions both sides depend on |
 | INVENTORY_INTEGRITY | 37 | 504 | Stock movement, reservation, procurement receipt arithmetic |
 | SECURITY | 23 | 364 | Permission grants, tenant isolation, segregation of duties, session handling |
 | ACCESSIBILITY | 5 | 22 | Axe sweeps, ratcheted per route and viewport |
@@ -35,9 +35,9 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Surface | Suites | Cases |
 | --- | --- | --- |
-| server | 461 | 5833 |
-| app | 684 | 5629 |
-| browser | 171 | 1115 |
+| server | 462 | 5847 |
+| app | 683 | 5636 |
+| browser | 173 | 1118 |
 
 ## Suites
 
@@ -79,6 +79,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/e2e/live/book-demo.spec.ts` | E2E | 5 | — |
 | `app/e2e/live/booking-services.spec.ts` | E2E | 1 | frontdesk |
 | `app/e2e/live/branch-create.spec.ts` | E2E | 2 | — |
+| `app/e2e/live/customer-booking.spec.ts` | E2E | 2 | — |
 | `app/e2e/live/customer-persistence.spec.ts` | E2E | 2 | — |
 | `app/e2e/live/customer-tracks-job.spec.ts` | E2E | 1 | — |
 | `app/e2e/live/deep-page.spec.ts` | E2E | 3 | — |
@@ -117,6 +118,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/e2e/offline.spec.ts` | E2E | 5 | owner |
 | `app/e2e/org-branch-setup.spec.ts` | E2E | 12 | superadmin, owner, manager |
 | `app/e2e/parts-procurement.spec.ts` | INVENTORY_INTEGRITY | 7 | owner |
+| `app/e2e/portal-action-bar.spec.ts` | E2E | 1 | technician |
 | `app/e2e/print-phone-width.spec.ts` | E2E | 1 | owner |
 | `app/e2e/quadrants/AppointmentsCalendar.spec.ts` | E2E | 9 | frontdesk |
 | `app/e2e/quadrants/Approvals.spec.ts` | E2E | 8 | owner |
@@ -480,7 +482,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/component/platform-dashboard-privacy.test.tsx` | UNIT_OR_API | 3 | owner |
 | `app/tests/component/Popover.test.tsx` | UNIT_OR_API | 7 | — |
 | `app/tests/component/portal-appointments.test.tsx` | UNIT_OR_API | 6 | manager, customer |
-| `app/tests/component/portal-customer-booking.test.tsx` | UNIT_OR_API | 5 | customer |
+| `app/tests/component/portal-customer-booking.test.tsx` | UNIT_OR_API | 16 | customer |
 | `app/tests/component/portal-customer-vehicles.test.tsx` | UNIT_OR_API | 4 | owner, customer, technician |
 | `app/tests/component/portal-kiosk-phone.test.tsx` | UNIT_OR_API | 4 | frontdesk |
 | `app/tests/component/portal-self-service.test.tsx` | UNIT_OR_API | 26 | owner, manager, customer, supplier, technician |
@@ -742,7 +744,6 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/parts-catalogue.test.tsx` | UNIT_OR_API | 4 | parts, manager, technician |
 | `app/tests/parts-flow-screens.test.tsx` | UNIT_OR_API | 35 | manager, procurement, accountant |
 | `app/tests/port-design-authored.test.ts` | UNIT_OR_API | 1 | — |
-| `app/tests/portal-booking-live.test.tsx` | UNIT_OR_API | 4 | customer |
 | `app/tests/portal-customer.test.tsx` | UNIT_OR_API | 8 | customer |
 | `app/tests/portal-invoices-outstanding.test.tsx` | FINANCIAL_INTEGRITY | 2 | customer |
 | `app/tests/portal-kiosk.test.tsx` | UNIT_OR_API | 9 | frontdesk |
@@ -906,6 +907,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `packages/contract/test/bank-reconciliation.test.ts` | CONTRACT | 21 | — |
 | `packages/contract/test/branch-stock.test.ts` | CONTRACT | 7 | — |
 | `packages/contract/test/certification-dates.test.ts` | CONTRACT | 0 | — |
+| `packages/contract/test/customer-booking.test.ts` | CONTRACT | 7 | — |
 | `packages/contract/test/daily-close.test.ts` | CONTRACT | 5 | — |
 | `packages/contract/test/diagnostics.test.ts` | CONTRACT | 6 | technician |
 | `packages/contract/test/employee-cost.test.ts` | CONTRACT | 20 | — |
@@ -1062,6 +1064,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `server/tests/csv.test.ts` | UNIT_OR_API | 17 | — |
 | `server/tests/customer-app.test.ts` | UNIT_OR_API | 41 | test, customer, owner, manager, advisor, frontdesk, callcenter, superadmin, technician, parts |
 | `server/tests/customer-approval-flow.test.ts` | UNIT_OR_API | 3 | test, advisor |
+| `server/tests/customer-booking.test.ts` | UNIT_OR_API | 14 | owner, customer, advisor, frontdesk, technician |
 | `server/tests/customer-card-payments.test.ts` | FINANCIAL_INTEGRITY | 37 | customer, accountant, owner |
 | `server/tests/customer-fleet-link-regression.test.ts` | UNIT_OR_API | 4 | manager, frontdesk |
 | `server/tests/customer-notification-preferences.test.ts` | UNIT_OR_API | 13 | manager, owner, customer, advisor |

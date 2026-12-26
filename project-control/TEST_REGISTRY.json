@@ -11,16 +11,16 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1365,
-    "cases": 12973,
+    "suites": 1368,
+    "cases": 13004,
     "byKind": {
       "INVENTORY_INTEGRITY": 504,
       "ACCESSIBILITY": 22,
-      "E2E": 983,
+      "E2E": 986,
       "FINANCIAL_INTEGRITY": 853,
       "SECURITY": 364,
-      "UNIT_OR_API": 9469,
-      "CONTRACT": 755,
+      "UNIT_OR_API": 9490,
+      "CONTRACT": 762,
       "DATA_FIDELITY": 23
     }
   },
@@ -1638,6 +1638,46 @@
           "method": null,
           "path": "/branches",
           "norm": "branches"
+        }
+      ],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-E2E-LIVE-CUSTOMER-BOOKING-SPEC-TS",
+      "file": "app/e2e/live/customer-booking.spec.ts",
+      "kind": "E2E",
+      "surface": "browser",
+      "describes": [],
+      "cases": [
+        "a customer books two services and the time is then taken",
+        "a booking whose answer is lost is found again, not made twice"
+      ],
+      "caseCount": 2,
+      "touches": [
+        {
+          "method": null,
+          "path": "/customer-portal/booking",
+          "norm": "customer-portal/booking"
+        },
+        {
+          "method": null,
+          "path": "/customer-app/bookings",
+          "norm": "customer-app/bookings"
+        },
+        {
+          "method": null,
+          "path": "/customer-portal/vehicles",
+          "norm": "customer-portal/vehicles"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/appointments/${booking.id}",
+          "norm": "appointments/*"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/appointments",
+          "norm": "appointments"
         }
       ],
       "touchesRoles": []
@@ -3518,6 +3558,27 @@
       ],
       "touchesRoles": [
         "owner"
+      ]
+    },
+    {
+      "id": "TS-APP-E2E-PORTAL-ACTION-BAR-SPEC-TS",
+      "file": "app/e2e/portal-action-bar.spec.ts",
+      "kind": "E2E",
+      "surface": "browser",
+      "describes": [],
+      "cases": [
+        "the technician home keeps the tabs in reach under its action bar"
+      ],
+      "caseCount": 1,
+      "touches": [
+        {
+          "method": null,
+          "path": "/technician-portal",
+          "norm": "technician-portal"
+        }
+      ],
+      "touchesRoles": [
+        "technician"
       ]
     },
     {
@@ -15323,16 +15384,31 @@
       "kind": "UNIT_OR_API",
       "surface": "app",
       "describes": [
-        "CustomerPortalBooking — the phone composition"
+        "what is offered",
+        "confirming",
+        "when there is nothing to choose from",
+        "when the cars cannot be read",
+        "on a phone, in Arabic"
       ],
       "cases": [
-        "draws the four steps as cards, one vehicle per row, with the confirm in the fixed bar",
-        "books the appointment the customer chose, from a phone",
-        "keeps the empty and the error states on a phone",
-        "says so when the vehicles cannot be read",
-        "keeps the wide page on a desktop: heading titles, two vehicles up, no fixed bar"
+        "is the services with their time and price, and says when one has no price",
+        "starts on the first open day and does not take a closed one",
+        "says a time is full or passed, and lets neither be picked",
+        "asks for the times again when the services change, and adds the prices up",
+        "moves through the times by arrow key, past the ones that are gone",
+        "keeps the foot bar’s first line for the time and the estimate, and the reason under it",
+        "names the first thing missing and sends nothing until all three are chosen",
+        "sends only what the customer decided, and shows the number the server gave",
+        "sends no note when the customer wrote none, and puts a refusal beside the step it is about",
+        "keeps the time when the answer is lost, so asking again finds the booking",
+        "lets go of a time another customer took, and says to pick another",
+        "says so for no car, no service and no time",
+        "says the hours are not recorded rather than presenting the default day as fact",
+        "offers a retry when the choices cannot be read",
+        "says so and offers a retry",
+        "keeps the cars two up, uses the workshop’s Arabic names and pins the confirm"
       ],
-      "caseCount": 5,
+      "caseCount": 16,
       "touches": [
         {
           "method": null,
@@ -23148,32 +23224,6 @@
       "touchesRoles": []
     },
     {
-      "id": "TS-APP-TESTS-PORTAL-BOOKING-LIVE-TEST-TSX",
-      "file": "app/tests/portal-booking-live.test.tsx",
-      "kind": "UNIT_OR_API",
-      "surface": "app",
-      "describes": [
-        "CustomerPortalBooking (live build)"
-      ],
-      "cases": [
-        "refuses to submit an incomplete form, and says which choices are missing",
-        "sends the create schema’s shape and shows the row the server persisted",
-        "sends the note the customer wrote for the workshop",
-        "lands a bay conflict on the time field, in the server’s words"
-      ],
-      "caseCount": 4,
-      "touches": [
-        {
-          "method": null,
-          "path": "/customer-portal/booking",
-          "norm": "customer-portal/booking"
-        }
-      ],
-      "touchesRoles": [
-        "customer"
-      ]
-    },
-    {
       "id": "TS-APP-TESTS-PORTAL-CUSTOMER-TEST-TSX",
       "file": "app/tests/portal-customer.test.tsx",
       "kind": "UNIT_OR_API",
@@ -28682,6 +28732,28 @@
       ],
       "cases": [],
       "caseCount": 0,
+      "touches": [],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-PACKAGES-CONTRACT-TEST-CUSTOMER-BOOKING-TEST-TS",
+      "file": "packages/contract/test/customer-booking.test.ts",
+      "kind": "CONTRACT",
+      "surface": "contract",
+      "describes": [
+        "the times a customer is offered",
+        "what a customer may send"
+      ],
+      "cases": [
+        "run from opening to the last start whose visit ends by closing",
+        "are none on a closed day, and the default working day when no hours are recorded",
+        "are past up to the present minute and full where the visit would overlap",
+        "counts an hour for a service nobody has timed",
+        "is their car, services, time and note, and nothing the workshop decides",
+        "names at least one service, each once",
+        "reads the services in a query as a list"
+      ],
+      "caseCount": 7,
       "touches": [],
       "touchesRoles": []
     },
@@ -39548,6 +39620,83 @@
       "touchesRoles": [
         "test",
         "advisor"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-CUSTOMER-BOOKING-TEST-TS",
+      "file": "server/tests/customer-booking.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "what a customer is offered",
+        "booking",
+        "who may book here"
+      ],
+      "cases": [
+        "is a week of days, the branch by name and the services at prices that include VAT",
+        "is only times that end by closing, for the length the services take",
+        "refuses a day outside the week, and a service not on the list",
+        "writes the visit from the customer’s own records, for the desk to confirm",
+        "answers a customer who asks again with the visit they have, and writes nothing",
+        "writes one visit when the same request arrives twice at once",
+        "shows another customer the time is gone, and nothing about who has it",
+        "gives one time to one of two customers who ask for it at once",
+        "refuses a closed day, a time between slots and one that would run past closing",
+        "finds no car that is another customer’s, and books nothing",
+        "takes nothing the workshop decides",
+        "is not another customer’s to read",
+        "is a customer with a record: not staff, and not an unlinked account",
+        "finds no car of this workshop for a customer of another"
+      ],
+      "caseCount": 14,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/customer-app/bookings",
+          "norm": "customer-app/bookings"
+        },
+        {
+          "method": "POST",
+          "path": "/service-catalog",
+          "norm": "service-catalog"
+        },
+        {
+          "method": "GET",
+          "path": "/customer-app/booking",
+          "norm": "customer-app/booking"
+        },
+        {
+          "method": "PATCH",
+          "path": "/org-settings/org",
+          "norm": "org-settings/org"
+        },
+        {
+          "method": "GET",
+          "path": "/org-settings/effective",
+          "norm": "org-settings/effective"
+        },
+        {
+          "method": "GET",
+          "path": "/customer-app/booking/slots",
+          "norm": "customer-app/booking/slots"
+        },
+        {
+          "method": "GET",
+          "path": "/appointments/${made.body.id}",
+          "norm": "appointments/*"
+        },
+        {
+          "method": "PATCH",
+          "path": "/appointments/${first.body.id}",
+          "norm": "appointments/*"
+        }
+      ],
+      "touchesRoles": [
+        "owner",
+        "customer",
+        "advisor",
+        "frontdesk",
+        "technician"
       ]
     },
     {

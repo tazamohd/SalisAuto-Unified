@@ -50,8 +50,8 @@
     "capabilities": 18,
     "screensMapped": 474,
     "screensTotal": 474,
-    "endpointsMapped": 1662,
-    "endpointsTotal": 1662
+    "endpointsMapped": 1665,
+    "endpointsTotal": 1665
   },
   "capabilities": [
     {
@@ -553,7 +553,12 @@
         "fleets",
         "partners"
       ],
-      "rules": [],
+      "rules": [
+        "BR-CUSTOMER-BOOKING-customerBookingSlots",
+        "BR-CUSTOMER-BOOKING-customerBookingWindow",
+        "BR-CUSTOMER-BOOKING-customerVisitMinutes",
+        "BR-CUSTOMER-BOOKING-DEFAULT_SERVICE_MINUTES"
+      ],
       "roles": [
         "owner",
         "superadmin",
@@ -2865,8 +2870,11 @@
       "objective": "OBJ-RETENTION",
       "gate": "with no permission module of its own — the customer app renders inside the portal's `portalcustomer` module",
       "objectiveName": "Retain customers",
-      "endpointCount": 27,
+      "endpointCount": 30,
       "endpoints": [
+        "API-GET-CUSTOMER-APP-BOOKING",
+        "API-GET-CUSTOMER-APP-BOOKING-SLOTS",
+        "API-POST-CUSTOMER-APP-BOOKINGS",
         "API-GET-CUSTOMER-APP-CARD-PAYMENTS",
         "API-POST-CUSTOMER-APP-CARD-PAYMENTS-ID-CANCEL",
         "API-POST-CUSTOMER-APP-CARD-PAYMENTS-ID-CONFIRM",

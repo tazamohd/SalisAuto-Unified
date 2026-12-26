@@ -618,7 +618,7 @@
     {
       "path": "07_BUSINESS_ANALYSIS/BUSINESS_CAPABILITY_MAP.md",
       "section": "07_BUSINESS_ANALYSIS",
-      "bytes": 17570,
+      "bytes": 17739,
       "lines": 361,
       "type": "GENERATED",
       "archived": false,
@@ -739,8 +739,8 @@
     {
       "path": "10_SCENARIOS_USE_CASES/USE_CASE_CATALOG.md",
       "section": "10_SCENARIOS_USE_CASES",
-      "bytes": 74474,
-      "lines": 461,
+      "bytes": 74669,
+      "lines": 462,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -948,8 +948,8 @@
     {
       "path": "16_SYSTEM_DESIGN/MONEY_AND_RULES_DESIGN.md",
       "section": "16_SYSTEM_DESIGN",
-      "bytes": 64083,
-      "lines": 238,
+      "bytes": 64728,
+      "lines": 242,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1080,7 +1080,7 @@
     {
       "path": "17_API_INTEGRATION/endpoints/appointments.md",
       "section": "17_API_INTEGRATION",
-      "bytes": 7002,
+      "bytes": 7003,
       "lines": 65,
       "type": "GENERATED",
       "archived": false,
@@ -1322,8 +1322,8 @@
     {
       "path": "17_API_INTEGRATION/endpoints/portalcustomer.md",
       "section": "17_API_INTEGRATION",
-      "bytes": 5142,
-      "lines": 58,
+      "bytes": 5516,
+      "lines": 61,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1388,7 +1388,7 @@
     {
       "path": "17_API_INTEGRATION/endpoints/settings.md",
       "section": "17_API_INTEGRATION",
-      "bytes": 5389,
+      "bytes": 5390,
       "lines": 60,
       "type": "GENERATED",
       "archived": false,
@@ -1663,8 +1663,8 @@
     {
       "path": "21_DOMAIN_DOCUMENTATION/CUSTOMERAPP.md",
       "section": "21_DOMAIN_DOCUMENTATION",
-      "bytes": 6876,
-      "lines": 129,
+      "bytes": 7104,
+      "lines": 132,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1674,8 +1674,8 @@
     {
       "path": "21_DOMAIN_DOCUMENTATION/CUSTOMERS.md",
       "section": "21_DOMAIN_DOCUMENTATION",
-      "bytes": 7865,
-      "lines": 174,
+      "bytes": 8332,
+      "lines": 178,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1751,7 +1751,7 @@
     {
       "path": "21_DOMAIN_DOCUMENTATION/PLATFORM.md",
       "section": "21_DOMAIN_DOCUMENTATION",
-      "bytes": 32901,
+      "bytes": 32902,
       "lines": 551,
       "type": "GENERATED",
       "archived": false,
@@ -1828,7 +1828,7 @@
     {
       "path": "21_DOMAIN_DOCUMENTATION/WORKSHOP.md",
       "section": "21_DOMAIN_DOCUMENTATION",
-      "bytes": 40126,
+      "bytes": 40127,
       "lines": 678,
       "type": "GENERATED",
       "archived": false,
@@ -1927,8 +1927,8 @@
     {
       "path": "27_TESTING_VALIDATION/TEST_CATALOG.md",
       "section": "27_TESTING_VALIDATION",
-      "bytes": 118027,
-      "lines": 1411,
+      "bytes": 118261,
+      "lines": 1414,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -4886,8 +4886,8 @@
     {
       "path": "gov-access/REGISTER.md",
       "section": "gov-access",
-      "bytes": 495614,
-      "lines": 1150,
+      "bytes": 495909,
+      "lines": 1152,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,
@@ -9803,8 +9803,8 @@
     {
       "path": "tasks/07-workshop-jobs-and-approvals.md",
       "section": "tasks",
-      "bytes": 128701,
-      "lines": 1282,
+      "bytes": 130556,
+      "lines": 1297,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,

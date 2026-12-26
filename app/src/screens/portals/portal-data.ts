@@ -32,17 +32,6 @@ export function todayIso(now = new Date()): string {
   return `${now.getFullYear()}-${month}-${day}`
 }
 
-/** `"9:00 AM"` → `540`. Mirrors `minuteOfDay` in `packages/contract` — the app
- *  deliberately has no dependency on that package (agent 05's call), so the
- *  arithmetic is restated here and the server remains the authority. */
-export function minuteOf(label: string): number {
-  const match = /^(\d{1,2}):(\d{2}) (AM|PM)$/.exec(label.trim())
-  if (!match) return 0
-  const hour12 = Number(match[1]) % 12
-  const minutes = Number(match[2])
-  return (match[3] === 'PM' ? hour12 + 12 : hour12) * 60 + minutes
-}
-
 /** The technician job-detail route for a job code. */
 export function detailRoute(code: string): string {
   return `/technician-portal/job-detail?id=${encodeURIComponent(code)}`

@@ -592,8 +592,6 @@ export const AR_OVERRIDES_4: Record<string, string> = {
   "At the workshop": "في الورشة",
   "Choose how you will pay.": "اختر طريقة الدفع.",
   "Pay the balance at the workshop counter. The workshop records your payment there.": "سدّد الرصيد عند كاشير الورشة، وتُسجَّل دفعتك هناك.",
-  "Note for the workshop (optional)": "ملاحظة للورشة (اختياري)",
-  "Pick a vehicle, a service and a time to confirm.": "اختر المركبة والخدمة والموعد لتأكيد الحجز.",
   "Booking request sent": "تم إرسال طلب الحجز",
   "The workshop will confirm your booking.": "ستؤكد الورشة حجزك.",
   // Customer profile, workshop-flow port (CustomerProfile → CustomerDetail).

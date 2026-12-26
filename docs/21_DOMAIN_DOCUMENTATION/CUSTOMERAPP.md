@@ -16,7 +16,7 @@
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-RETENTION** (Retain customers). It comprises 11 screens, 27 API endpoints and 0 entities, with no permission module of its own — the customer app renders inside the portal's `portalcustomer` module.
+This domain serves the objective **OBJ-RETENTION** (Retain customers). It comprises 11 screens, 30 API endpoints and 0 entities, with no permission module of its own — the customer app renders inside the portal's `portalcustomer` module.
 
 **This domain has no permission module of its own.** Its screens are grouped by their registry `domain` instead — the registry files them that way because they are pre-authorization, unauthenticated, or reference material rather than a gated business surface.
 
@@ -36,6 +36,9 @@ _No entity is owned exclusively by this domain._
 
 | Method | Path | Permission | Kind | Idempotent | Tests |
 | --- | --- | --- | --- | --- | --- |
+| GET | `/api/v1/customer-app/booking` | portalcustomer:v | explicit | — | 1 |
+| GET | `/api/v1/customer-app/booking/slots` | portalcustomer:v | explicit | — | 1 |
+| POST | `/api/v1/customer-app/bookings` | portalcustomer:v | explicit | — | 2 |
 | GET | `/api/v1/customer-app/card-payments` | portalcustomer:v | explicit | — | 1 |
 | POST | `/api/v1/customer-app/card-payments/:id/cancel` | portalcustomer:v | explicit | — | 1 |
 | POST | `/api/v1/customer-app/card-payments/:id/confirm` | portalcustomer:v | explicit | — | 1 |
@@ -122,7 +125,7 @@ stateDiagram-v2
 | Fact | Source |
 | --- | --- |
 | Entities and columns | `server/src/db/schema/` |
-| Endpoints and guards | `server/src/routes/customer-payments.ts`, `server/src/routes/customer-app.ts`, `server/src/routes/pdpl.ts`, `server/src/routes/customer-notification-preferences.ts` |
+| Endpoints and guards | `server/src/routes/customer-booking.ts`, `server/src/routes/customer-payments.ts`, `server/src/routes/customer-app.ts`, `server/src/routes/pdpl.ts` |
 | Permissions | `packages/contract/src/rbac.ts` |
 | Rules | — |
 | Screens | `project-control/MASTER_REGISTRY.json` |

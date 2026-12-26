@@ -15,7 +15,7 @@
 
 One use case per write endpoint that has behaviour of its own. The generated collection routes — create, update, delete on a described collection — are uniform and are covered by a single pattern rather than 172 near-identical entries; that pattern is stated at the end.
 
-425 behavioural use cases.
+426 behavioural use cases.
 
 | UC | Goal | Primary actor | Permission | Approval | Idempotent | Transactional | Validates | Implemented in |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -144,6 +144,7 @@ One use case per write endpoint that has behaviour of its own. The generated col
 | UC-POST-CRM-REFERRALS-ID-CANCEL | POST /crm/referrals/:id/cancel | owner, manager, advisor, callcenter, test | crm:e | — | — | — | — | `server/src/routes/referrals.ts` |
 | UC-POST-CRM-REFERRALS-ID-REWARD | POST /crm/referrals/:id/reward | owner, manager, advisor, callcenter, test | crm:e | — | — | — | — | `server/src/routes/referrals.ts` |
 | UC-POST-CRM-REFERRALS-CODES | POST /crm/referrals/codes | owner, manager, advisor, callcenter, test | crm:c | — | — | yes | — | `server/src/routes/referrals.ts` |
+| UC-POST-CUSTOMER-APP-BOOKINGS | POST /customer-app/bookings | owner, superadmin, manager, advisor, frontdesk +3 | portalcustomer:v | — | — | — | yes | `server/src/routes/customer-booking.ts` |
 | UC-POST-CUSTOMER-APP-CARD-PAYMENTS-ID-CANCEL | POST /customer-app/card-payments/:id/cancel | owner, superadmin, manager, advisor, frontdesk +3 | portalcustomer:v | — | — | yes | yes | `server/src/routes/customer-payments.ts` |
 | UC-POST-CUSTOMER-APP-CARD-PAYMENTS-ID-CONFIRM | POST /customer-app/card-payments/:id/confirm | owner, superadmin, manager, advisor, frontdesk +3 | portalcustomer:v | — | — | yes | yes | `server/src/routes/customer-payments.ts` |
 | UC-PATCH-CUSTOMER-APP-CATALOGUE-CANNED-JOBS-ID | PATCH /customer-app/catalogue/canned-jobs/:id | — | (dynamic: module):e | — | — | — | yes | `server/src/routes/customer-app.ts` |

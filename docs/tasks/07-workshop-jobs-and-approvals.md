@@ -880,17 +880,32 @@ Acceptance: Apply the shared board acceptance checklist below. Confirm identity 
 
 **Port and verify CustomerBooking**
 
-- Priority / suggested owner: P2 / Unassigned
-- Status: Proposed — scope dependent
+- Priority / suggested owner: P2 / Workshop
+- Status: Built and checked; the differences from the board await the owner
 - Workstream / phase: Design port / 5
 - Dependencies: SET-001; SET-002; SET-004; REM-T00; SET-006; SET-007; SET-010; FIX-014; BOARD-076; BOARD-077; FIX-005; REM-T04; REM-T05; REM-T13; REM-T14
 - Source: DESIGN; OLD-TASKS BOARD-063
 
-Candidate: `CustomerApp.Appointments`. Identity: identity unresolved. Historical report: Not assessed in this review.
+Identity resolved: the board is `CustomerPortal.Booking` at `/customer-portal/booking`. The earlier candidate, `CustomerApp.Appointments`, lists the bookings a customer already has.
 
 Acceptance: Apply the shared board acceptance checklist below. Confirm identity before implementation; inspect existing work and implement only remaining gaps. Close all applicable required follow-ups or link approved deviations.
 
-- [ ] Evidence and closure disposition recorded.
+- [x] Evidence and closure disposition recorded.
+
+**Closure (2026-12-26).** Charter A015.
+
+- **Already there.** An earlier port had the form, for one service, over a fixed list of eight times.
+- **Built.** A customer picks one of their cars, up to 10 services with their times and prices, a day and a time, and gets a booking number. Three routes serve it: `GET /customer-app/booking`, `GET /customer-app/booking/slots` and `POST /customer-app/bookings`. The server sets the bay, the length, the customer and the status; a request that names any of them is refused. No migration.
+- **Defects found and fixed on the way.**
+  - A full time looked free, because a customer cannot read other people's bookings. The booking then failed with a message naming the bay.
+  - Days the workshop is closed, and times already past, were offered.
+  - Every visit was held for one hour, whatever the services take.
+  - The booking was not linked to the car's record.
+  - "Choose a service" and "Choose a time" had no Arabic.
+  - On a phone the action bar covered the portal's tabs, here and on the other portal screens that have one. It now stands on them (`BottomActionBar`, `PortalShell`).
+  - A booking whose answer was lost was refused when sent again, as if someone else had the time. The customer now gets the booking they already have.
+- **Evidence.** `packages/contract/test/customer-booking.test.ts`, `server/tests/customer-booking.test.ts` (another customer, another workshop, staff, and two customers asking for one time), `app/tests/component/portal-customer-booking.test.tsx`, `app/e2e/quadrants/CustomerBooking.spec.ts` and `app/e2e/live/customer-booking.spec.ts`.
+- **Differences from the board** are listed in `project-control/design-port/WAVE-0.md`, *Screens — CustomerBooking*. They await the owner.
 
 ### BOARD-067
 

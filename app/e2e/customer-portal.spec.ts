@@ -25,7 +25,7 @@ test.describe('Customer Portal (Golden Path 19)', () => {
       await gotoReady(page, '/customer-portal/booking')
       const text = await bodyText(page)
       expect(text).toContain('Book Appointment')
-      expect(text).toContain('Select Vehicle')
+      expect(text).toContain('Vehicle')
     })
 
     test('customer app home loads with welcome and quick actions', async ({ page }) => {

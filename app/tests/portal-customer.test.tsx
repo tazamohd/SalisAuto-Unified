@@ -68,8 +68,8 @@ describe('CustomerPortalBooking (fixture build)', () => {
       role: 'customer',
     })
     expect(await screen.findByRole('radio', { name: new RegExp(VEHICLES[0].plate) })).toBeInTheDocument()
-    expect(screen.getByRole('radio', { name: 'Maintenance' })).toBeInTheDocument()
-    expect(screen.getByRole('radio', { name: '8:00 AM' })).toBeInTheDocument()
+    expect(await screen.findByRole('checkbox', { name: /Maintenance/ })).toBeInTheDocument()
+    expect(await screen.findByRole('radio', { name: '8:00 AM · Free' })).toBeInTheDocument()
   })
 
   it('marks slots already taken in the reception bay as unavailable', async () => {
@@ -77,10 +77,8 @@ describe('CustomerPortalBooking (fixture build)', () => {
       route: '/customer-portal/booking',
       role: 'customer',
     })
-    // Fixture board: 9:00 AM sits in Bay 1, so the hint disables it once the
-    // appointments answer arrives.
-    const nine = await screen.findByRole('radio', { name: '9:00 AM' })
-    await waitFor(() => expect(nine).toBeDisabled())
-    expect(screen.getByRole('radio', { name: '8:00 AM' })).toBeEnabled()
+    // Fixture board: 9:00 AM sits in Bay 1.
+    expect(await screen.findByRole('radio', { name: '9:00 AM · Fully booked' })).toHaveAttribute('aria-disabled', 'true')
+    expect(screen.getByRole('radio', { name: '8:00 AM · Free' })).toHaveAttribute('aria-disabled', 'false')
   })
 })

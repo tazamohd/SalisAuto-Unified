@@ -89,6 +89,7 @@ export * from './payment-token'
 export * from './customer-app'
 export * from './card-payments'
 export * from './customer-work'
+export * from './customer-booking'
 // ── MM-08 · customer notification preferences and marketing consent ──
 export * from './customer-notification-preferences'
 // ── BLK-013 wave 2 · pack AG ──

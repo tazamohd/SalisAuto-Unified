@@ -3447,3 +3447,29 @@ Differences from the board, awaiting the owner:
 | Two initials in the advisor's picture | One | The shared avatar draws one everywhere |
 | English "Inspection", "Estimate approved", "Needs your approval" (added item), "ETA" | "Multi-point check", "Estimate approval", "Added item needs your approval", "Ready around" | The Arabic is the board's; the shared English keys carry other Arabic elsewhere in the app |
 | Title at 17px | 18px | The title size of every customer screen |
+
+## Screens — CustomerBooking, 2026-12-26 (BOARD-063)
+
+`CustomerBooking{,.Dark}.dc.html` is `CustomerPortal.Booking` at `/customer-portal/booking`. The board draws a
+phone only, so there is no Mobile variant to compare; a wide screen shows the same cards at up to 720px.
+
+Now as drawn: cars two up, services as tick rows with a time and a price, the branch name beside "Date & Time",
+the day strip, times three across with the taken ones struck out, the note, and a foot bar with the chosen
+time and the estimate.
+
+Differences from the board, awaiting the owner:
+
+| Board | Screen | Why |
+|---|---|---|
+| Prices with no mention of VAT | Prices include VAT, and the heading says so | The workshop records prices before VAT; a customer pays the price with it |
+| Every service has a price and a time | A service without a price reads "No price set"; one without a time counts as an hour | Both are optional in the workshop's list |
+| Nine times at uneven intervals | Every half hour in the workshop's opening hours, and only times that let the visit end by closing | The times come from recorded hours. With none recorded it offers 08:00 to 18:00 and says the workshop will confirm |
+| Closed days are left out | They show as "Closed" and cannot be picked | A missing Friday reads as a mistake |
+| Confirming promises a confirmation message within the hour | "The workshop will confirm your booking." | No message is sent, and no reply time is recorded |
+| Confirm is greyed until everything is chosen | It stays active and goes to the first step missing | A greyed button cannot say what is missing |
+| Arabic and English side by side | The reader's language; a service also shows its name in the other | Matches the other ported screens |
+| Its own header | The customer portal's header and tabs | The screen sits in the portal |
+| A 17px title in a navy header | The portal's phone title, 24px with an icon | Every phone portal screen uses the same title; changing it changes them all |
+| Page ground #F3F6FA | The portal's page ground, a step darker | It belongs to the portal shell, not this screen |
+| The end panel sits in the middle of the screen | It sits at the top | It holds more than the board's, and stays readable on a short phone |
+| The end panel shows the number and the time | It adds the services, the car and "Book another" | The customer can check what was sent |
