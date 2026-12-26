@@ -12,7 +12,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-12-26
 
-1343 spec files containing 12782 test cases.
+1344 spec files containing 12798 test cases.
 
 ## What this document claims, and what it does not
 
@@ -22,7 +22,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
-| UNIT_OR_API | 985 | 9291 | Handler behaviour, repository seam, presentation |
+| UNIT_OR_API | 986 | 9307 | Handler behaviour, repository seam, presentation |
 | E2E | 146 | 975 | Whole journeys through the browser, including content assertions |
 | FINANCIAL_INTEGRITY | 81 | 853 | Money arithmetic, VAT, invoice and payment consistency |
 | CONTRACT | 62 | 750 | The shared rule functions both sides depend on |
@@ -35,7 +35,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Surface | Suites | Cases |
 | --- | --- | --- |
-| server | 456 | 5732 |
+| server | 457 | 5748 |
 | app | 676 | 5552 |
 | browser | 165 | 1107 |
 
@@ -1194,6 +1194,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `server/tests/marketing-automation.test.ts` | UNIT_OR_API | 10 | manager, owner, technician, frontdesk, advisor |
 | `server/tests/media-safe-path.test.ts` | UNIT_OR_API | 8 | — |
 | `server/tests/messaging-email.test.ts` | UNIT_OR_API | 20 | manager, owner, parts, accountant |
+| `server/tests/messaging-msegat.test.ts` | UNIT_OR_API | 16 | — |
 | `server/tests/messaging-smsgate.test.ts` | UNIT_OR_API | 15 | — |
 | `server/tests/messaging-twilio.test.ts` | UNIT_OR_API | 24 | — |
 | `server/tests/metrics.test.ts` | UNIT_OR_API | 6 | owner |
