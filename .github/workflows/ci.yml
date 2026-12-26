@@ -1529,6 +1529,16 @@ jobs:
       - name: Sending-domain tooling tests
         run: node --test tools/email/sending-domain-check.test.mjs
 
+      # The PR status comment's own verdict, in this file. That job has no
+      # checkout, so its script cannot import anything and lives inline; the
+      # suite lifts it back out of this file and runs the real text. It holds
+      # the rule a superseded run broke: a commit can carry two check runs of
+      # one name, and a `cancelled` copy is an absent verdict, not a failure —
+      # the report once went red on its own cancelled copy while every real
+      # check was green.
+      - name: PR status comment tooling tests
+        run: node --test tools/ci/pr-report.test.mjs
+
       - name: Production dependency licences
         run: node tools/security/licence-audit.mjs
 
@@ -1780,7 +1790,30 @@ jobs:
               core.setFailed('job.check_run_id is not available, so this job cannot tell its own check run apart from the ones it reports on')
               return
             }
-            const isSelf = (run) => run.id === SELF_ID
+            /* The id alone was not enough. A run that is superseded — a
+             * reopened pull request, a cancel-in-progress — leaves a second copy
+             * of this job on the same commit under a different id, and that copy
+             * is `cancelled`. The report then read its own ghost as a failed
+             * check and went red while every real check was green, which is the
+             * failure mode this job exists to prevent.
+             *
+             * So exclude this job's own *name* too, read from its own check run
+             * rather than written here, so renaming the job cannot leave a stale
+             * literal behind. If the lookup fails the id still applies and the
+             * name test simply never matches. */
+            let selfName = null
+            try {
+              const { data } = await github.rest.checks.get({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                check_run_id: SELF_ID,
+              })
+              selfName = data.name
+            } catch (error) {
+              core.warning(`Could not read this job's own check run, so only its id is excluded: ${error.message}`)
+            }
+            const isSelf = (run) =>
+              run.id === SELF_ID || (selfName !== null && run.name === selfName)
 
             /* A check run posted by the Actions app is one of ours — a job in
              * this repository, fixable from this branch. Anything else is an
@@ -1791,6 +1824,13 @@ jobs:
              * "Pages changed" as neutral, and a conditional job reports
              * skipped. Treating either as red would make the report cry wolf. */
             const PASSING = new Set(['success', 'neutral', 'skipped'])
+            /* `cancelled` and `stale` are not failures either, and this is the
+             * sharper point: they are not verdicts at all. A cancelled job did
+             * not disagree with anything — it was killed, usually because its
+             * whole run was superseded, before it could reach an answer. Calling
+             * that "failed" reports a verdict nobody reached. `timed_out` and
+             * `action_required` stay failures: those jobs ran and did not pass. */
+            const NO_VERDICT = new Set(['cancelled', 'stale'])
 
             async function listChecks(filter) {
               return github.paginate(github.rest.checks.listForRef, {
@@ -1890,10 +1930,22 @@ jobs:
              * and when they do not, the failure is the fact worth showing.
              * An unfinished one beats a finished one, because "still running"
              * is the honest answer while any copy is unresolved. Only then does
-             * the most recent win. */
-            const bad = (run) => run.status === 'completed' && !PASSING.has(run.conclusion)
+             * the most recent win.
+             *
+             * Before any of that: a copy that reached no verdict loses to one
+             * that did. "A red one beats a green one" is about two runs that
+             * disagree, and a cancelled copy disagrees with nothing. Without
+             * this rule a superseded run's cancelled copy reaches past the live
+             * run's success and reports a failure that never happened. */
+            const bad = (run) =>
+              run.status === 'completed' &&
+              !PASSING.has(run.conclusion) &&
+              !NO_VERDICT.has(run.conclusion)
+            const noVerdict = (run) =>
+              run.status === 'completed' && NO_VERDICT.has(run.conclusion)
             const unresolved = (run) => run.status !== 'completed'
             const preferred = (a, b) => {
+              if (noVerdict(a) !== noVerdict(b)) return noVerdict(a) ? b : a
               if (bad(a) !== bad(b)) return bad(a) ? a : b
               if (unresolved(a) !== unresolved(b)) return unresolved(a) ? a : b
               return new Date(b.started_at ?? 0) > new Date(a.started_at ?? 0) ? b : a
@@ -1923,13 +1975,14 @@ jobs:
             const ours = latest.filter(isActions)
             const external = latest.filter((run) => !isActions(run))
 
-            const failedOurs = ours.filter(
-              (run) => run.status === 'completed' && !PASSING.has(run.conclusion),
-            )
-            const runningOurs = ours.filter((run) => run.status !== 'completed')
-            const failedExternal = external.filter(
-              (run) => run.status === 'completed' && !PASSING.has(run.conclusion),
-            )
+            const failedOurs = ours.filter(bad)
+            const runningOurs = ours.filter(unresolved)
+            /* Survives the collapse above only when *no* copy of that name
+             * reached a verdict — so the check really did not report, which is
+             * not a pass and is reported as its own outcome rather than as a
+             * failure the check never had. */
+            const silentOurs = ours.filter(noVerdict)
+            const failedExternal = external.filter(bad)
 
             /* The headline states what this job is prepared to vouch for, and
              * nothing more. "All checks passed" while something is still
@@ -1939,6 +1992,8 @@ jobs:
               headline = `⏳ ${runningOurs.length} check${runningOurs.length === 1 ? '' : 's'} did not finish in time`
             } else if (failedOurs.length > 0) {
               headline = `❌ ${failedOurs.length} of ${ours.length} checks failed`
+            } else if (silentOurs.length > 0) {
+              headline = `⚠️ ${silentOurs.length} of ${ours.length} checks reported no verdict`
             } else if (ours.length === 0) {
               headline = '⚠️ No repository checks reported on this commit'
             } else {
@@ -1978,6 +2033,14 @@ jobs:
               body += `The wait ended ${Math.round(DEADLINE_MS / 60000)} minutes after this workflow's own jobs finished. `
               body += `These had not reported, so this comment says nothing about whether they pass:\n\n`
               for (const run of runningOurs) body += `- ${run.name}\n`
+              body += '\n'
+            }
+
+            if (silentOurs.length > 0) {
+              body += `### Reached no verdict\n\n`
+              body += `Cancelled or never started, with no other run of the same check reporting on this commit, `
+              body += `so this comment says nothing about whether they pass:\n\n`
+              for (const run of silentOurs) body += `- ${run.name} — ${state(run)}\n`
               body += '\n'
             }
 
@@ -2060,6 +2123,8 @@ jobs:
               core.setFailed(`${failedOurs.length} repository check(s) failed: ${failedOurs.map((r) => r.name).join(', ')}`)
             } else if (runningOurs.length > 0) {
               core.setFailed(`Gave up waiting on: ${runningOurs.map((r) => r.name).join(', ')}`)
+            } else if (silentOurs.length > 0) {
+              core.setFailed(`Reached no verdict: ${silentOurs.map((r) => r.name).join(', ')}`)
             } else if (ours.length === 0) {
               core.setFailed('No repository checks reported on this commit')
             }

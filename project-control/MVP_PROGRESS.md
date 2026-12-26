@@ -11,8 +11,8 @@ Base at start: `main` @ `3e1ae523` (PR #531). Main holds migration 0182.
 
 ## Lanes
 
-Status as checked on 2026-12-26 10:45 UTC. Main is at `77401c4f6` (#597) and holds migrations up to
-0215. "Green" means every check that ran on that head passed (optional sweeps skipped).
+Status as checked on 2026-12-26 15:50 UTC. Main is at `90876bfdc` (#620) and holds migrations up to
+0216. "Green" means every check that ran on that head passed (optional sweeps skipped).
 
 **Lanes 1 and 2 are merged, and so are #510 and #591 of lane 3, #509, #516, #517, #557, #582 and #588 of lane 4, #566 and #560 of lane 5a,
 lane 5b (#555, #556), #511 and #540 of lane 6, and #558 of lane 7.** Lane 3 (#559) is the only lane pull request still open.
@@ -53,7 +53,7 @@ Merged from 24 to 26 Dec:
 | #604 | technician KPIs, shift rotation, staff certificates and training sessions (merged 26 Dec) |
 | #609 | two server tests that would have failed from 1 January or at random (merged 26 Dec) |
 | #603 | the iPhone and Android apps: live builds, store requirements, and account deletion that also erases a customer's phone number, PIN and trusted devices (merged 26 Dec) |
-| #611, #614, #619 | this file (merged 26 Dec) |
+| #611, #614, #619, #621 | this file (merged 26 Dec) |
 | #613 | Msegat as the SMS provider (merged 26 Dec) |
 | #616 | the seven old links lead to their screens again (merged 26 Dec) |
 | #342 | services can be imported with their labour fees; employee numbering fixed (merged 26 Dec) |
@@ -62,6 +62,8 @@ Merged from 24 to 26 Dec:
 | #615 | accountant and technician dashboards; revenue is dated by the day an invoice was issued (other session, merged 26 Dec). See the check before deploying, below |
 | #617 | card payment on each workshop's own Moyasar account (merged 26 Dec) |
 | #597 | eight workshop and customer boards: BOARD-028, 038, 043, 044, 050, 063, 066 and 067 (other session, merged 26 Dec) |
+| #598 | the technicians and bays board shows live state, shift, utilisation and billing figures, and a job with no technician can be assigned from it: BOARD-049 (other session, merged 26 Dec) |
+| #620 | a branch's collected cash counts toward the branch of the invoice it settles, not the branch that took the money; follow-up to #615 (other session, merged 26 Dec) |
 
 Several sessions work on this repository at the same time. On 24 Dec two of them built the same thing twice
 (#581 and the first version of #582, and the date fix in #585). Before starting an item, check the open pull
@@ -78,7 +80,7 @@ requests and say in the pull request which audit ID it covers.
 | 2 | Menus and permissions | #500 | | merged 22 Dec; RM1 not done (ID undefined) | none |
 | 3 | Parts and purchasing (3.1.1 to 3.7.2) | #510 | | merged 24 Dec | none |
 | 3 | Pricing tools: required part cost and cost backfill (3.3.1, 3.3.3) | #591 | | merged 24 Dec | none |
-| 3 | Part cost required by the database, vehicles in the workshop (3.3.4, 3.8.1) | #559 | `439b429f4` | open and marked ready; last caught up with main on 25 Dec, so it conflicts with main's migrations now. **Not to be merged without a new request from the owner, and only once every existing part has a cost** | 0207 in the branch, to become 0212 |
+| 3 | Part cost required by the database, vehicles in the workshop (3.3.4, 3.8.1) | #559 | `f006aa217` | open and marked ready; caught up with main on 26 Dec, after #620. **Not to be merged without a new request from the owner, and only once every existing part has a cost** | 0217 in the branch |
 | 4 | VAT and statements | #509 | | merged 24 Dec | none |
 | 4 | Terms and overdue | #516 | | merged 24 Dec | none |
 | 4 | Bills, expenses, bank | #517 | | merged 24 Dec | 0192, 0193 and 0194 on main |
@@ -103,6 +105,8 @@ requests and say in the pull request which audit ID it covers.
 | — | Workforce: KPI series, rotation, certifications, training sessions | #604 | | merged 26 Dec | 0209, 0210 and 0211 on main |
 | — | Card payment in the customer app | #607 | | merged 26 Dec, up to the provider boundary | 0207 on main |
 | — | Workshop and customer boards (other session) | #597 | | merged 26 Dec | 0213, 0214 and 0215 on main |
+| — | Technicians and bays board (other session) | #598 | | merged 26 Dec | none |
+| — | Collected cash counted by the invoice's branch (other session) | #620 | | merged 26 Dec | 0216 on main |
 | — | Card payment: one Moyasar account per workshop (follow-up to #607) | #617 | | merged 26 Dec, built to the owner's decisions of 26 Dec. Off for every workshop until its owner turns it on. Never run against Moyasar, not even its test environment | 0212 on main |
 | — | Msegat as the SMS provider | #613 | | merged 26 Dec. Written from Msegat's published guide; not yet used with a real account | none |
 | — | Driver licence and iqama details limited by role | #618 | | merged 26 Dec | none |
@@ -196,9 +200,9 @@ Decided by the owner on 26 Dec 2026, for the launch on 22 Feb 2027:
 ## Migration numbers
 
 `check-migrations` compares each file's number with its journal position, so a branch can only
-be green in CI when its migration sits directly after main's last one. Main holds 0215 (#597). One migration is
-waiting: #559 still carries 0207, which main has used since, so it has to be renumbered to the next free number,
-**0216** today, when it is caught up. Other work that merges first takes 0216 and moves #559 on again.
+be green in CI when its migration sits directly after main's last one. Main holds 0216 (#620). One migration is
+waiting: #559 carries **0217**, the next free number. Other work that merges with a migration first takes 0217 and
+moves #559 on again.
 
 The migration in #559 makes a part's cost required. It must not be applied to a real database until every
 existing part has a cost. On each database, after a deploy of main that includes #591:
@@ -219,7 +223,8 @@ None of these steps has been run on staging or production yet.
    (audit rows G2, G3).
 2. Done on 24 Dec: #572, #510, #509, #516, #581, #580, #585, #517, #582, #589, #588, #586, #591.
 3. Done on 25 Dec: #555, #556, #557, #540, #558, #595, #596, #527, #560, #599, #600, #601.
-4. Done on 26 Dec: #602, #607, #608, #604, #609, #603, #611, #613, #614, #616, #342, #618, #619, #610, #615, #617, #597.
+4. Done on 26 Dec: #602, #607, #608, #604, #609, #603, #611, #613, #614, #616, #342, #618, #619, #610, #615, #617, #597, #621,
+   #598, #620.
 5. Before deploying main to a database with real data, count the issued invoices that have no issue date. Since #615 they
    no longer appear in today's, this month's or any other dated revenue. Its description holds a read-only query for
    this and asked for the result to be reviewed before merging; no result is recorded there.
@@ -298,13 +303,14 @@ After each merge every other open lane merges main in and re-runs its checks.
     the account settings entered on the server.
 29. How is a technician's utilisation counted? #604 uses billed hours over available hours, counts them on the day the
     invoice is issued, and credits the assigned technician. Confirm or change.
+    #598 added a second figure to the technicians and bays board: today's minutes on job timers over minutes clocked.
 30. When will the Apple and Google store accounts be opened? Answered 26 Dec: both are open.
 31. Which workshops start with card payment? Each needs a VAT number and an approved Moyasar account.
 32. Card payment, before the first workshop turns it on: is any SAMA approval needed, how is Moyasar's fee booked, may only
     the owner turn card payment off as well as on, and should refunds made in Moyasar's own dashboard reach the books? The
     full list is in `docs/gov-access/online-payment.md`.
-33. From #615: when a payment is taken in one branch and refunded in another, which branch should the cash count for? Today
-    each side counts in its own record's branch.
+33. From #615: when a payment is taken in one branch and refunded in another, which branch should the cash count for?
+    Answered 26 Dec, as recorded in #620: the invoice's branch. Built in #620.
 34. From #615, for a tax adviser: how advance payments, work finished in an earlier VAT period, and late credit or debit
     notes are treated. Details in `docs/gov-access/zatca-tax-mode.md` §4a.
 
