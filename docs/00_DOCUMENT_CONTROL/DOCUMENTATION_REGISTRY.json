@@ -5513,7 +5513,7 @@
     {
       "path": "knowledge-base/how-to/manage-users-roles.md",
       "section": "knowledge-base",
-      "bytes": 8012,
+      "bytes": 8057,
       "lines": 191,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
@@ -5777,7 +5777,7 @@
     {
       "path": "knowledge-base/reference/rbac-matrix.md",
       "section": "knowledge-base",
-      "bytes": 7735,
+      "bytes": 7747,
       "lines": 165,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
@@ -8956,7 +8956,7 @@
     {
       "path": "requirements/functional/hr-team.md",
       "section": "requirements",
-      "bytes": 12413,
+      "bytes": 12509,
       "lines": 239,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
