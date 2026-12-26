@@ -68,9 +68,15 @@ export async function paymentsToProbe(
     .map((r) => ({ accountRef: r.accountRef as string, mode: r.mode, providerRef: r.providerRef as string }))
 }
 
-/** Whether anything still needs the account's keys: an open or unapplied
+/** Whether anything still needs this account's keys (a payment of any other
+ *  account cannot be read with them, so it does not hold them): an open or unapplied
  *  payment, a cancelled page that can still be paid, or an unsettled refund. */
-export async function hasMoneyInPlay(tx: Tx, orgId: string, pagePayableSince: Date): Promise<boolean> {
+export async function hasMoneyInPlay(
+  tx: Tx,
+  orgId: string,
+  accountRef: string,
+  pagePayableSince: Date,
+): Promise<boolean> {
   const [open] = await tx
     .select({ id: gatewayPayments.id })
     .from(gatewayPayments)
@@ -78,6 +84,7 @@ export async function hasMoneyInPlay(tx: Tx, orgId: string, pagePayableSince: Da
       and(
         eq(gatewayPayments.orgId, orgId),
         eq(gatewayPayments.provider, 'moyasar'),
+        eq(gatewayPayments.accountRef, accountRef),
         or(
           inArray(gatewayPayments.status, ['initiated', 'unapplied']),
           and(
@@ -102,6 +109,7 @@ export async function hasMoneyInPlay(tx: Tx, orgId: string, pagePayableSince: Da
         eq(gatewayRefunds.orgId, orgId),
         eq(gatewayRefunds.status, 'processing'),
         eq(gatewayPayments.provider, 'moyasar'),
+        eq(gatewayPayments.accountRef, accountRef),
       ),
     )
     .limit(1)

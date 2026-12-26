@@ -144,10 +144,12 @@ function keysFrom(values: Record<string, string>): MoyasarKeys {
   }
 }
 
-/** The stored key set, opened. Null when there is none or it cannot be read. */
+/** The stored key set, opened. Null when there is none or it cannot be read.
+ *  Keys with no account reference were stored before only the owner could store
+ *  them; they count as missing until the owner enters them. */
 function openKeys(deps: CardAccountDeps, row: repo.CardAccountRow | undefined): MoyasarKeys | null {
   const box = deps.sealer()
-  if (!row?.credentialsSealed || !box) return null
+  if (!row?.credentialsSealed || !row.cardAccountRef || !box) return null
   try {
     const keys = keysFrom(JSON.parse(box.open(row.credentialsSealed)) as Record<string, string>)
     return keys.secretKey && keys.publishableKey && keys.webhookSecret ? keys : null
@@ -327,12 +329,12 @@ export async function lockForKeyChange(
     throw conflict(CHANGED_MEANWHILE.en, CHANGED_MEANWHILE)
   }
   if (current && verdict.verifiedRef === current) return { accountRef: current, moved: false }
-  if (current && (await hasMoneyInPlay(tx, principal.orgId, now))) throw conflict(CHANGE_REFUSED.en, CHANGE_REFUSED)
+  if (current && (await hasMoneyInPlay(tx, principal.orgId, current, now))) throw conflict(CHANGE_REFUSED.en, CHANGE_REFUSED)
   return { accountRef: verdict.verifiedRef ?? ulid(), moved: true }
 }
 
-const hasMoneyInPlay = (tx: Tx, orgId: string, now: Date) =>
-  repo.hasMoneyInPlay(tx, orgId, new Date(now.getTime() - CHECKOUT_PAGE_TTL_MS))
+const hasMoneyInPlay = (tx: Tx, orgId: string, accountRef: string, now: Date) =>
+  repo.hasMoneyInPlay(tx, orgId, accountRef, new Date(now.getTime() - CHECKOUT_PAGE_TTL_MS))
 
 /** After the sealed set was written. A move to another account also turns card
  *  payment off: the owner turns it on for the account they can see. */
@@ -348,8 +350,8 @@ export async function recordKeyChange(tx: Tx, orgId: string, change: { accountRe
 
 /** Under the row lock: removing the keys is refused while money is in play. */
 export async function lockForKeyRemoval(tx: Tx, principal: Principal, now = new Date()): Promise<void> {
-  await repo.findCardAccount(tx, principal.orgId, 'update')
-  if (await hasMoneyInPlay(tx, principal.orgId, now)) throw conflict(CHANGE_REFUSED.en, CHANGE_REFUSED)
+  const current = (await repo.findCardAccount(tx, principal.orgId, 'update'))?.cardAccountRef
+  if (current && (await hasMoneyInPlay(tx, principal.orgId, current, now))) throw conflict(CHANGE_REFUSED.en, CHANGE_REFUSED)
 }
 
 /** The account reference stays, so the same keys entered again are recognised. */

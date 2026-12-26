@@ -12,7 +12,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-12-26
 
-1346 spec files containing 12818 test cases.
+1346 spec files containing 12820 test cases.
 
 ## What this document claims, and what it does not
 
@@ -24,7 +24,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | --- | --- | --- | --- |
 | UNIT_OR_API | 986 | 9307 | Handler behaviour, repository seam, presentation |
 | E2E | 146 | 975 | Whole journeys through the browser, including content assertions |
-| FINANCIAL_INTEGRITY | 83 | 873 | Money arithmetic, VAT, invoice and payment consistency |
+| FINANCIAL_INTEGRITY | 83 | 875 | Money arithmetic, VAT, invoice and payment consistency |
 | CONTRACT | 62 | 750 | The shared rule functions both sides depend on |
 | INVENTORY_INTEGRITY | 37 | 504 | Stock movement, reservation, procurement receipt arithmetic |
 | SECURITY | 23 | 364 | Permission grants, tenant isolation, segregation of duties, session handling |
@@ -35,7 +35,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Surface | Suites | Cases |
 | --- | --- | --- |
-| server | 458 | 5764 |
+| server | 458 | 5766 |
 | app | 677 | 5556 |
 | browser | 165 | 1107 |
 
@@ -999,7 +999,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `server/tests/business-rules-section-12.test.ts` | CONTRACT | 19 | customer, parts |
 | `server/tests/call-logs.test.ts` | UNIT_OR_API | 34 | callcenter, owner, manager, advisor, frontdesk, technician, qc, parts, accountant, hr, procurement, supplier, customer |
 | `server/tests/canned-jobs.test.ts` | UNIT_OR_API | 12 | advisor, manager, technician, customer |
-| `server/tests/card-payment-per-workshop.test.ts` | FINANCIAL_INTEGRITY | 16 | owner, accountant, manager, advisor, superadmin, test |
+| `server/tests/card-payment-per-workshop.test.ts` | FINANCIAL_INTEGRITY | 18 | owner, accountant, manager, advisor, superadmin, test |
 | `server/tests/certifications.test.ts` | UNIT_OR_API | 24 | hr, technician, owner, customer, manager, advisor |
 | `server/tests/chat.test.ts` | UNIT_OR_API | 10 | callcenter, owner, technician, customer |
 | `server/tests/check-in-policy-rules.test.ts` | CONTRACT | 13 | — |

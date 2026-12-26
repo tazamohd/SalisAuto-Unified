@@ -12,12 +12,12 @@
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
     "suites": 1346,
-    "cases": 12818,
+    "cases": 12820,
     "byKind": {
       "INVENTORY_INTEGRITY": 504,
       "ACCESSIBILITY": 22,
       "E2E": 975,
-      "FINANCIAL_INTEGRITY": 873,
+      "FINANCIAL_INTEGRITY": 875,
       "SECURITY": 364,
       "UNIT_OR_API": 9307,
       "CONTRACT": 750,
@@ -33658,9 +33658,11 @@
         "keeps open payments, webhooks and refunds working after the owner turns it off",
         "reconciles each workshop on its own account, whatever another’s key does",
         "after a move to another account, turns off and never sends the old money’s refund there",
+        "does not let an open payment of an unknown account hold the keys for ever",
+        "treats keys stored before accounts were recorded as missing until the owner enters them",
         "appears in no response, audit row, integration event or stored column in clear"
       ],
-      "caseCount": 16,
+      "caseCount": 18,
       "touches": [
         {
           "method": null,

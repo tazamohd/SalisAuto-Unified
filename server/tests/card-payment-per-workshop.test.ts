@@ -88,7 +88,7 @@ async function invoice(workshop = A) {
     '/invoices',
     {
       customerName: 'Card Payer',
-      dueDate: '2026-12-31',
+      dueDate: new Date(Date.now() + 30 * 86_400_000).toISOString().slice(0, 10),
       lines: [{ description: 'Brake service', kind: 'labour', qty: 1, unitPriceHalalas: 100_000 }],
     },
     workshop,
@@ -381,6 +381,29 @@ describe('keys while money is in play', () => {
     expect(refund.statusCode, refund.body).toBe(409)
     expect(accountC.requests.filter((r) => r.path.endsWith('/refund'))).toHaveLength(0)
     expect(await rows(sql`select id from gateway_refunds where gateway_payment_id = ${old.id}`)).toHaveLength(0)
+  })
+
+  it('does not let an open payment of an unknown account hold the keys for ever', async () => {
+    const older = await rows<{ id: string }>(sql`
+      update gateway_payments set status = 'initiated', account_ref = null
+      where id = (select id from gateway_payments where org_id = ${B.orgId} and status = 'expired' limit 1)
+      returning id`)
+    expect(older).toHaveLength(1)
+    const removed = await call('owner', 'DELETE', `${center}/credentials`, undefined, B)
+    expect(removed.statusCode, removed.body).toBeLessThan(300)
+  })
+
+  it('treats keys stored before accounts were recorded as missing until the owner enters them', async () => {
+    const row = sql`org_id = ${B.orgId} and provider_key = 'card_gateway'`
+    expect((await saveKeys(stranger, B)).statusCode).toBe(200)
+    await rows(sql`update integrations set card_account_ref = null where ${row}`)
+    await check(B)
+    expect((await turn(true, B)).statusCode).toBe(422)
+    const codes = (await setup(B)).blockers.map((b: { code: string }) => b.code)
+    expect(codes).toContain('keys_missing')
+    expect((await saveKeys(stranger, B)).statusCode).toBe(200)
+    expect((await check(B)).statusCode).toBe(200)
+    expect((await turn(true, B)).statusCode).toBe(200)
   })
 })
 
