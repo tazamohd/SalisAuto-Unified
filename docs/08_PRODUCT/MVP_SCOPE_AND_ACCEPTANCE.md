@@ -167,7 +167,7 @@ adapters. This is a controlled change that requires owner approval.
 | Concern | Approved PRD says | Implementation has | Proposed disposition | Owner decision |
 |---------|------------------|--------------------|--------------------|----------------|
 | Payment provider | Stripe (PRD §5.3) | Moyasar adapter (`server/src/adapters/`) | **AMEND PRD to Moyasar** — or implement Stripe if owner retains requirement | Card payment is in the MVP (26 Dec 2026); the provider is **not chosen** |
-| SMS provider | Twilio (PRD §5.2) | Unifonic adapter | **AMEND PRD to Msegat** | **Msegat** (26 Dec 2026); its adapter is not on main yet |
+| SMS provider | Twilio (PRD §5.2) | Msegat, Unifonic and Twilio adapters, chosen by `MESSAGING_TRANSPORT` | **AMEND PRD to Msegat** | **Msegat** (26 Dec 2026); its adapter is built and not yet used with a real account |
 | ZATCA auth | OAuth2 (PRD §7) | Basic CSID (token/secret from Fatoora) | **AMEND PRD/SRS to Basic CSID** — reflects actual Fatoora API contract | **PENDING** |
 | Runtime/database | Node 20+, PGlite dev fallback (SRS §2.4–2.5) | Node 22 (`.nvmrc`), PostgreSQL 16 required (`db/client.ts` uses postgres-js, no PGlite) | **AMEND SRS to Node 22 / PostgreSQL required** | **PENDING** |
 | Refresh token transport | httpOnly cookies (ADR-005) | Access: bearer/in-memory; Refresh: body/localStorage default, optional httpOnly cookie | **AMEND SRS auth section** to reflect actual transports | **PENDING** |
