@@ -2,21 +2,22 @@
   "generatedAt": "2026-12-26",
   "totals": {
     "capabilities": 474,
-    "product": 413,
+    "product": 406,
     "referenceOnly": 28,
     "externalDependency": 33,
+    "redirect": 7,
     "rendered": 474,
     "placeholder": 0,
     "designedMobileOwed": 0,
     "untested": 0,
     "mockOnly": 0,
     "noBackend": 1,
-    "dataBacked": 362,
+    "dataBacked": 361,
     "e2eCovered": 474,
     "contentAsserted": 474,
     "renderedWithoutAssertion": 0,
     "hasLoadingState": 351,
-    "hasErrorState": 345,
+    "hasErrorState": 344,
     "hasEmptyState": 354,
     "hasSuccessState": 96,
     "axeSwept": 474,
@@ -35,19 +36,20 @@
     "crudDelete": 48,
     "unregisteredDesigns": 0,
     "orphanScreenFiles": 0,
-    "productionReady": 376
+    "productionReady": 369
   },
   "statusLadder": {
-    "note": "Cumulative rungs from app/scripts/build-registry.mjs. REFERENCE_ONLY is a category rather than a rung, and BLOCKED replaces whatever rung an entry with an open blocker would otherwise hold.",
+    "note": "Cumulative rungs from app/scripts/build-registry.mjs. REFERENCE_ONLY and REDIRECT are categories rather than rungs, and BLOCKED replaces whatever rung an entry with an open blocker would otherwise hold.",
     "rungs": {
       "DISCOVERED": 0,
       "IMPLEMENTED": 37,
       "DATA_BACKED": 0,
       "TESTED": 0,
       "VISUAL_VERIFIED": 0,
-      "PRODUCTION_READY": 376,
+      "PRODUCTION_READY": 369,
       "BLOCKED": 33,
-      "REFERENCE_ONLY": 28
+      "REFERENCE_ONLY": 28,
+      "REDIRECT": 7
     },
     "topRung": {
       "capabilitiesOneRungBelow": 0,
@@ -77,7 +79,7 @@
       "placeholder": 0,
       "mobileOwed": 0,
       "e2e": 348,
-      "dataBacked": 318
+      "dataBacked": 317
     },
     "call-center": {
       "total": 2,
@@ -247,7 +249,7 @@
       "placeholder": 0,
       "mobileOwed": 0,
       "e2e": 206,
-      "dataBacked": 181
+      "dataBacked": 180
     }
   },
   "byModule": {
@@ -409,7 +411,7 @@
       "placeholder": 0,
       "mobileOwed": 0,
       "e2e": 13,
-      "dataBacked": 12
+      "dataBacked": 11
     },
     "departments": {
       "total": 1,

@@ -9,21 +9,22 @@ Every capability the product must ship, by surface and domain. Regenerate rather
 | Metric | Count |
 |---|---|
 | capabilities | 474 |
-| product | 413 |
+| product | 406 |
 | reference only | 28 |
 | external dependency | 33 |
+| redirect | 7 |
 | rendered | 474 |
 | placeholder | 0 |
 | designed mobile owed | 0 |
 | untested | 0 |
 | mock only | 0 |
 | no backend | 1 |
-| data backed | 362 |
+| data backed | 361 |
 | e2e covered | 474 |
 | content asserted | 474 |
 | rendered without assertion | 0 |
 | has loading state | 351 |
-| has error state | 345 |
+| has error state | 344 |
 | has empty state | 354 |
 | has success state | 96 |
 | axe swept | 474 |
@@ -42,7 +43,7 @@ Every capability the product must ship, by surface and domain. Regenerate rather
 | crud delete | 48 |
 | unregistered designs | 0 |
 | orphan screen files | 0 |
-| production ready | 376 |
+| production ready | 369 |
 
 ## By surface
 

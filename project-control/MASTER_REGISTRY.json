@@ -4,21 +4,22 @@
   "note": "Discovered from the repository. Never hand-edit; re-run the generator.",
   "totals": {
     "capabilities": 474,
-    "product": 413,
+    "product": 406,
     "referenceOnly": 28,
     "externalDependency": 33,
+    "redirect": 7,
     "rendered": 474,
     "placeholder": 0,
     "designedMobileOwed": 0,
     "untested": 0,
     "mockOnly": 0,
     "noBackend": 1,
-    "dataBacked": 362,
+    "dataBacked": 361,
     "e2eCovered": 474,
     "contentAsserted": 474,
     "renderedWithoutAssertion": 0,
     "hasLoadingState": 351,
-    "hasErrorState": 345,
+    "hasErrorState": 344,
     "hasEmptyState": 354,
     "hasSuccessState": 96,
     "axeSwept": 474,
@@ -37,7 +38,7 @@
     "crudDelete": 48,
     "unregisteredDesigns": 0,
     "orphanScreenFiles": 0,
-    "productionReady": 376
+    "productionReady": 369
   },
   "unregisteredDesigns": [],
   "orphanScreenFiles": [],
@@ -18799,7 +18800,7 @@
         "superadmin:vedx",
         "test:vcedax"
       ],
-      "category": "PRODUCT",
+      "category": "REDIRECT",
       "domain": "featuremap",
       "owner": "08–17",
       "source": [
@@ -18850,7 +18851,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "PRODUCTION_READY",
+      "status": "REDIRECT",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -18959,7 +18960,7 @@
         "superadmin:vedx",
         "test:vcedax"
       ],
-      "category": "PRODUCT",
+      "category": "REDIRECT",
       "domain": "featuremap",
       "owner": "08–17",
       "source": [
@@ -19009,7 +19010,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "PRODUCTION_READY",
+      "status": "REDIRECT",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -19034,7 +19035,7 @@
         "superadmin:v",
         "test:vcedax"
       ],
-      "category": "PRODUCT",
+      "category": "REDIRECT",
       "domain": "featuremap",
       "owner": "08–17",
       "source": [
@@ -19083,7 +19084,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "PRODUCTION_READY",
+      "status": "REDIRECT",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -19925,7 +19926,7 @@
         "superadmin:v",
         "test:vcedax"
       ],
-      "category": "PRODUCT",
+      "category": "REDIRECT",
       "domain": "featuremap",
       "owner": "08–17",
       "source": [
@@ -19974,7 +19975,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "PRODUCTION_READY",
+      "status": "REDIRECT",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -22147,7 +22148,7 @@
         "superadmin:v",
         "test:vcedax"
       ],
-      "category": "PRODUCT",
+      "category": "REDIRECT",
       "domain": "featuremap",
       "owner": "08–17",
       "source": [
@@ -22197,7 +22198,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "PRODUCTION_READY",
+      "status": "REDIRECT",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -32711,7 +32712,7 @@
         "superadmin:vcedax",
         "test:vcedax"
       ],
-      "category": "PRODUCT",
+      "category": "REDIRECT",
       "domain": "featuremap",
       "owner": "08–17",
       "source": [
@@ -32761,7 +32762,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "PRODUCTION_READY",
+      "status": "REDIRECT",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -32790,7 +32791,7 @@
         "superadmin:vedx",
         "test:vcedax"
       ],
-      "category": "PRODUCT",
+      "category": "REDIRECT",
       "domain": "featuremap",
       "owner": "08–17",
       "source": [
@@ -32809,13 +32810,11 @@
       "rtl": "VERIFIED",
       "loadingState": "DONE",
       "emptyState": "DONE",
-      "errorState": "DONE",
+      "errorState": "MISSING",
       "successState": "N/A",
       "accessibility": "DONE",
-      "dataBacked": true,
-      "dataSource": [
-        "user-preferences"
-      ],
+      "dataBacked": false,
+      "dataSource": [],
       "crud": {
         "create": false,
         "read": false,
@@ -32839,7 +32838,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "PRODUCTION_READY",
+      "status": "REDIRECT",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
