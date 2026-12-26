@@ -1,67 +1,111 @@
-/** The journey-ordered sidebar, as rendered.
+/** The sidebar, as rendered.
  *
- *  `tests/unit/nav-contract.test.ts` pins the data; this pins what a user
- *  sees: groups in the order of the working day, the fold state surviving a
- *  navigation, the current group unfolding on arrival, the filter narrowing
- *  the tree, and a technician never seeing the accounting group. */
-import { test, expect } from '@playwright/test'
+ *  `tests/unit/design-nav.test.ts` pins the data; this pins what a user sees:
+ *  the groups and links in the design's order, a folded group staying folded
+ *  while the user moves around, the menu search narrowing the tree, and a
+ *  technician never seeing the Finance group. */
+import { test, expect, type Page } from '@playwright/test'
+import { DESIGN_NAV } from '../src/data/design-nav'
 import { seedRole, gotoReady } from './helpers'
 
-const JOURNEY = ['today', 'front-desk', 'workshop', 'parts', 'billing', 'accounting']
+const sidebar = (page: Page) => page.locator('[data-shell-nav="sidebar"]')
+/** A group's list of links. It leaves the page while the group is folded. */
+const list = (page: Page, key: string) => sidebar(page).locator(`#nav-group-${key}`)
+/** The heading that folds the group. */
+const heading = (page: Page, key: string) => sidebar(page).locator(`button[aria-controls="nav-group-${key}"]`)
 
-test.describe('journey sidebar', () => {
+/** Each group on screen with where its links go, top to bottom. */
+const drawnTree = (page: Page) =>
+  sidebar(page)
+    .locator('[id^="nav-group-"]')
+    .evaluateAll((lists) =>
+      lists.map((node) => ({
+        key: node.id.replace('nav-group-', ''),
+        routes: [...node.querySelectorAll('a')].map((a) => a.getAttribute('href')),
+      }))
+    )
+
+test.describe('sidebar', () => {
   test.skip(({ viewport }) => (viewport?.width ?? 0) < 860, 'desktop project only')
 
-  test('owner sees the groups in journey order', async ({ browser }) => {
-    const ctx = await browser.newContext()
-    await seedRole(ctx, 'owner')
-    const page = await ctx.newPage()
+  test('owner sees every group and link in the design order, all open', async ({ page, context }) => {
+    await seedRole(context, 'owner')
     await gotoReady(page, '/dashboard')
-    const ids = await page.locator('[data-testid^="nav-group-"]').evaluateAll((nodes) =>
-      nodes.map((n) => (n.getAttribute('data-testid') ?? '').replace('nav-group-', ''))
+    expect(await drawnTree(page)).toEqual(
+      DESIGN_NAV.map((group) => ({ key: group.key, routes: group.items.map((item) => item.route) }))
     )
-    const seen = JOURNEY.map((slug) => ids.indexOf(slug))
-    expect(seen.every((i) => i >= 0)).toBe(true)
-    expect([...seen].sort((a, b) => a - b)).toEqual(seen)
-    await ctx.close()
-  })
-
-  test('technician has no accounting group and no Accounting text', async ({ browser }) => {
-    const ctx = await browser.newContext()
-    await seedRole(ctx, 'technician')
-    const page = await ctx.newPage()
-    await gotoReady(page, '/dashboard')
-    if ((await page.locator('aside').count()) > 0) {
-      await expect(page.getByTestId('nav-group-accounting')).toHaveCount(0)
-      expect((await page.locator('aside').innerText()).toUpperCase()).not.toContain('ACCOUNTING')
+    // The dashboard's group has no heading; every other one names itself.
+    for (const group of DESIGN_NAV.filter((g) => g.en)) {
+      await expect(heading(page, group.key)).toContainText(group.en)
+      await expect(heading(page, group.key)).toHaveAttribute('aria-expanded', 'true')
     }
-    await ctx.close()
   })
 
-  test('a folded group stays folded across navigation and unfolds when its route is opened', async ({ browser }) => {
-    const ctx = await browser.newContext()
-    await seedRole(ctx, 'owner')
-    const page = await ctx.newPage()
+  test('technician has the Workshop group, and no Finance group or link', async ({ page, context }) => {
+    await seedRole(context, 'technician')
     await gotoReady(page, '/dashboard')
-    const billing = page.getByTestId('nav-group-billing')
-    await billing.click()
-    await expect(billing).toHaveAttribute('aria-expanded', 'false')
-    await page.getByTestId('nav-item-job-cards').click()
-    await page.waitForURL('**/job-cards**')
-    await expect(page.getByTestId('nav-group-billing')).toHaveAttribute('aria-expanded', 'false')
+    // The rail is there and filled, so the absences below mean something.
+    await expect(heading(page, 'workshop')).toBeVisible()
+    await expect(heading(page, 'finance')).toHaveCount(0)
+    await expect(list(page, 'finance')).toHaveCount(0)
+
+    const finance = DESIGN_NAV.find((group) => group.key === 'finance')!
+    const denied = finance.items.flatMap((item) => [item.route, ...(item.tabs ?? []).map((tab) => tab.route)])
+    const drawn = (await drawnTree(page)).flatMap((group) => group.routes)
+    expect(drawn.filter((route) => denied.includes(route ?? ''))).toEqual([])
+  })
+
+  test('a folded group stays folded while the user moves around, its own page included', async ({ page, context }) => {
+    await seedRole(context, 'owner')
     await gotoReady(page, '/invoices')
-    await expect(page.getByTestId('nav-group-billing')).toHaveAttribute('aria-expanded', 'true')
-    await ctx.close()
+    await expect(list(page, 'finance').getByRole('link', { name: 'Invoices & payments' })).toHaveAttribute(
+      'aria-current',
+      'page'
+    )
+
+    await heading(page, 'finance').click()
+    await expect(heading(page, 'finance')).toHaveAttribute('aria-expanded', 'false')
+    await expect(list(page, 'finance')).toHaveCount(0)
+
+    await list(page, 'workshop').getByRole('link', { name: 'Job cards' }).click()
+    await expect(page).toHaveURL(/\/job-cards$/)
+    await expect(list(page, 'workshop').getByRole('link', { name: 'Job cards' })).toHaveAttribute('aria-current', 'page')
+    await expect(heading(page, 'finance')).toHaveAttribute('aria-expanded', 'false')
+
+    // Arriving on one of the group's own pages does not undo the choice.
+    await page.goBack()
+    await expect(page).toHaveURL(/\/invoices$/)
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+    await expect(heading(page, 'finance')).toHaveAttribute('aria-expanded', 'false')
+
+    await heading(page, 'finance').click()
+    await expect(heading(page, 'finance')).toHaveAttribute('aria-expanded', 'true')
+    await expect(list(page, 'finance').getByRole('link')).toHaveCount(
+      DESIGN_NAV.find((group) => group.key === 'finance')!.items.length
+    )
   })
 
-  test('the filter narrows the tree to matching items', async ({ browser }) => {
-    const ctx = await browser.newContext()
-    await seedRole(ctx, 'owner')
-    const page = await ctx.newPage()
+  test('the menu search narrows the tree, opens a folded group and gives it back', async ({ page, context }) => {
+    await seedRole(context, 'owner')
     await gotoReady(page, '/dashboard')
-    await page.getByPlaceholder('Filter navigation').fill('invoice')
-    await expect(page.getByTestId('nav-item-invoices')).toBeVisible()
-    await expect(page.getByTestId('nav-item-job-cards')).toHaveCount(0)
-    await ctx.close()
+    await heading(page, 'finance').click()
+    await expect(list(page, 'finance')).toHaveCount(0)
+
+    const search = sidebar(page).getByRole('searchbox', { name: 'Search the menu' })
+    await search.fill('invoice')
+    await expect(list(page, 'finance').getByRole('link')).toHaveText(['Invoices & payments'])
+    await expect(list(page, 'workshop')).toHaveCount(0)
+
+    // A page folded into a link as a tab is found by its own name.
+    await search.fill('quotations')
+    await expect(list(page, 'workshop').getByRole('link', { name: 'Job cards' })).toBeVisible()
+    await expect(list(page, 'finance')).toHaveCount(0)
+
+    await search.fill('zzzz')
+    await expect(sidebar(page).getByRole('status')).toHaveText('No menu items match')
+
+    await search.fill('')
+    await expect(heading(page, 'finance')).toHaveAttribute('aria-expanded', 'false')
+    await expect(list(page, 'workshop')).toBeVisible()
   })
 })

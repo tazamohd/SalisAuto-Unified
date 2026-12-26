@@ -39,4 +39,45 @@ describe('GlobalSearchPalette', () => {
     await user.keyboard('{Control>}k{/Control}')
     expect(await screen.findByRole('dialog', { name: 'Global Search' })).toBeInTheDocument()
   })
+
+  it('keeps Tab inside, and gives focus back to what opened it', async () => {
+    const user = userEvent.setup()
+    renderWithProviders(
+      <>
+        <button type="button">Opener</button>
+        <Harness />
+      </>,
+      { role: 'owner' }
+    )
+    const opener = screen.getByRole('button', { name: 'Opener' })
+    opener.focus()
+
+    await user.keyboard('{Control>}k{/Control}')
+    const dialog = await screen.findByRole('dialog', { name: 'Global Search' })
+    const field = within(dialog).getByRole('textbox')
+    await waitFor(() => expect(field).toHaveFocus())
+    for (const shift of [false, true]) {
+      await user.tab({ shift })
+      expect(dialog).toContainElement(document.activeElement as HTMLElement)
+    }
+
+    await user.keyboard('{Escape}')
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+    expect(opener).toHaveFocus()
+  })
+
+  it('runs a recent search with Enter on its button', async () => {
+    window.localStorage.setItem('salis-recent-searches', JSON.stringify(['toyota']))
+    const user = userEvent.setup()
+    renderWithProviders(<Harness />, { role: 'owner' })
+
+    await user.keyboard('{Control>}k{/Control}')
+    const dialog = await screen.findByRole('dialog', { name: 'Global Search' })
+    const field = within(dialog).getByRole('textbox')
+    await waitFor(() => expect(field).toHaveFocus())
+    within(dialog).getByRole('button', { name: 'toyota' }).focus()
+    await user.keyboard('{Enter}')
+    expect(field).toHaveValue('toyota')
+    expect(field).toHaveFocus()
+  })
 })

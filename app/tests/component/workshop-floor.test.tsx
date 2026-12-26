@@ -3,6 +3,7 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { RepositoryError } from '@/data/repository'
 import { ageLabel } from '@/screens/workshop-ops/floor-time'
 import { arabic, renderWithProviders } from '../helpers/render'
+import { arrange } from '../helpers/fixture-arrange'
 /* Static named import so the registry's component-test detector credits this
  * suite — vi.mock calls are hoisted above imports, so every seam this file
  * installs is registered before the screen module is evaluated. The
@@ -32,6 +33,8 @@ import { ReceptionQueue } from '@/screens/workshop-ops/ReceptionQueue'
 const live = vi.hoisted(() => ({
   floor: null as Record<string, unknown> | null,
   board: null as Record<string, unknown> | null,
+  /** `undefined` keeps the build's own data mode. */
+  isLive: undefined as boolean | undefined,
 }))
 
 vi.mock('@/data/repository', async (importOriginal) => {
@@ -44,12 +47,16 @@ vi.mock('@/data/repository', async (importOriginal) => {
     get waitingRoomBoardApi() {
       return live.board
     },
+    get isLive() {
+      return live.isLive ?? mod.isLive
+    },
   }
 })
 
 beforeEach(() => {
   live.floor = null
   live.board = null
+  live.isLive = undefined
 })
 
 const BOARD = {
@@ -165,7 +172,11 @@ describe('BlockedWork', () => {
 
   it('lists both kinds of block with age and owner, and offers release only on a recorded hold', async () => {
     const releaseHold = vi.fn().mockResolvedValue({ id: ROWS[0]!.holdId, releasedAt: '2026-10-23T09:00:00.000Z' })
-    live.floor = { blockedWork: vi.fn().mockResolvedValue({ generatedAt: '2026-10-23T09:00:00.000Z', rows: ROWS }), releaseHold }
+    live.floor = {
+      blockedWork: vi.fn().mockResolvedValue({ generatedAt: '2026-10-23T09:00:00.000Z', rows: ROWS }),
+      stuckJobs: vi.fn().mockResolvedValue({ generatedAt: '2026-10-23T09:00:00.000Z', rows: [] }),
+      releaseHold,
+    }
     const { BlockedWork } = await import('@/screens/workshop-ops/BlockedWork')
     renderWithProviders(<BlockedWork />, { role: 'manager' })
 
@@ -178,6 +189,93 @@ describe('BlockedWork', () => {
     expect(release).toHaveLength(1)
     fireEvent.click(release[0]!)
     await waitFor(() => expect(releaseHold).toHaveBeenCalledWith(ROWS[0]!.holdId))
+  })
+
+  it.each([
+    ['against the server, read stage by stage', true],
+    ['in the demo build, filtered from the whole fixture list', false],
+  ])('offers every job card on the floor for a hold, not only the first page of job cards — %s (API-003)', async (_mode, isLive) => {
+    live.isLive = isLive
+    /* Thirty delivered cards ahead of one still in repair: the repair card is
+     * past the first page (25) of the plain job list, which is where a busy
+     * workshop's older floor jobs sit. A delivered card is off the floor and
+     * must not be offered. `arrange` puts the collection back afterwards. */
+    const { repository } = await import('@/data/repository')
+    const delivered = Array.from({ length: 30 }, (_, i) => ({
+      id: `API3-DLV-${String(i).padStart(2, '0')}`,
+      cust: 'Delivered Customer',
+      veh: `Delivered Vehicle ${i}`,
+      svc: 'maintenance',
+      st: 'delivered',
+      stage: 'delivered',
+      pr: 'medium',
+    }))
+    const onFloor = { id: 'API3-FLOOR', cust: 'Floor Customer', veh: 'Floor Vehicle', svc: 'repair', st: 'in_progress', stage: 'repair', pr: 'medium' }
+    arrange('jobs', [...delivered, onFloor])
+    /* The server pages a list it is given no page size for at 25 (the
+     * contract's `listQuery` default); the fixture repository returns every
+     * row instead. Page it as the server does, or this test cannot see the
+     * bug it guards. */
+    const list = repository.jobs.list.bind(repository.jobs)
+    const paged = vi.spyOn(repository.jobs, 'list').mockImplementation((query) => list({ ...query, pageSize: query?.pageSize ?? 25 }))
+    try {
+      live.floor = {
+        blockedWork: vi.fn().mockResolvedValue({ generatedAt: '2026-10-23T09:00:00.000Z', rows: [] }),
+        stuckJobs: vi.fn().mockResolvedValue({ generatedAt: '2026-10-23T09:00:00.000Z', rows: [] }),
+      }
+      const { BlockedWork } = await import('@/screens/workshop-ops/BlockedWork')
+      renderWithProviders(<BlockedWork />, { role: 'manager' })
+
+      const select = await screen.findByRole('combobox', { name: 'Job Card' })
+      await waitFor(() => expect(within(select).getByRole('option', { name: 'API3-FLOOR · Floor Vehicle' })).toBeTruthy())
+      expect(within(select).queryByRole('option', { name: /Delivered Vehicle/ })).toBeNull()
+      // Against the server the read is by floor stage, never the whole history.
+      const stageReads = paged.mock.calls.filter(([query]) => query?.filter && 'stage' in query.filter)
+      expect(stageReads.length > 0).toBe(isLive)
+    } finally {
+      paged.mockRestore()
+    }
+  })
+
+  it('lists the jobs stuck at a stage with the time allowed and whether managers were told', async () => {
+    live.floor = {
+      blockedWork: vi.fn().mockResolvedValue({ generatedAt: '2026-10-23T09:00:00.000Z', rows: [] }),
+      stuckJobs: vi.fn().mockResolvedValue({
+        generatedAt: '2026-10-23T09:00:00.000Z',
+        rows: [
+          {
+            jobCardId: '01JJOB00000000000000000003',
+            jobCode: 'F1E2D3C4',
+            stage: 'qc',
+            stageEnteredAt: '2026-10-23T03:00:00.000Z',
+            ageMinutes: 360,
+            thresholdMinutes: 240,
+            overdueMinutes: 120,
+            escalatedAt: '2026-10-23T07:00:00.000Z',
+            assignedTechId: null,
+            customerName: 'Sara Al-Otaibi',
+            vehicleLabel: 'Hyundai Sonata 2021',
+          },
+        ],
+      }),
+    }
+    const { BlockedWork } = await import('@/screens/workshop-ops/BlockedWork')
+    renderWithProviders(<BlockedWork />, { role: 'manager' })
+
+    expect(await screen.findByText('F1E2D3C4')).toBeTruthy()
+    expect(screen.getByText('6 hr')).toBeTruthy()
+    expect(screen.getByText(/Time allowed: 4 hr/)).toBeTruthy()
+    expect(screen.getByText(/Managers told/)).toBeTruthy()
+  })
+
+  it('says no job is stuck when every job is within its time', async () => {
+    live.floor = {
+      blockedWork: vi.fn().mockResolvedValue({ generatedAt: '2026-10-23T09:00:00.000Z', rows: [] }),
+      stuckJobs: vi.fn().mockResolvedValue({ generatedAt: '2026-10-23T09:00:00.000Z', rows: [] }),
+    }
+    const { BlockedWork } = await import('@/screens/workshop-ops/BlockedWork')
+    renderWithProviders(<BlockedWork />, { role: 'manager' })
+    expect(await screen.findByText('No job is stuck')).toBeTruthy()
   })
 
   it('says the live API is needed rather than inventing holds', async () => {

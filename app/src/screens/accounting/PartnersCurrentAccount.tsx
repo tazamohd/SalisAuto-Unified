@@ -18,7 +18,7 @@ import { fromHalalas } from '@/screens/finance/money'
 import { AccountingMenu, ACCOUNTING_DASHBOARD_ROUTE } from './AccountingMenu'
 import { NotTrackedNote, PeriodNote, PeriodPicker, ReportState, usePeriodChoice } from './PeriodControls'
 import { ExportPrintActions, ReportGap, ServerTotalsNote } from './ReportControls'
-import { downloadCsv, toCsv } from '@/lib/csv'
+import { downloadCsv, num, toCsv } from '@/lib/csv'
 import { HalalasCell } from './StatementViews'
 import { useAccountActivity } from './useFinanceStatements'
 
@@ -77,9 +77,9 @@ export function PartnersCurrentAccount() {
         l.entryCode,
         l.accountCode,
         l.narration ?? l.ref ?? '',
-        fromHalalas(l.debitHalalas).toFixed(2),
-        fromHalalas(l.creditHalalas).toFixed(2),
-        fromHalalas(l.balanceHalalas).toFixed(2),
+        num(fromHalalas(l.debitHalalas).toFixed(2)),
+        num(fromHalalas(l.creditHalalas).toFixed(2)),
+        num(fromHalalas(l.balanceHalalas).toFixed(2)),
       ]),
     )
     downloadCsv('partners-current-account.csv', csv)

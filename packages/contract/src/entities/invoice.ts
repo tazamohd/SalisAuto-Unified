@@ -141,6 +141,33 @@ export const INVOICE_PAYABLE_STATUSES: readonly InvoiceStatus[] = ['unpaid', 'pa
  *  reversed. A paid invoice can be credited, and its credit becomes refundable. */
 export const INVOICE_CREDITABLE_STATUSES: readonly InvoiceStatus[] = [...INVOICE_PAYABLE_STATUSES, 'paid']
 
+/** The statuses in which an invoice no longer bills its job card, so the job
+ *  may be invoiced again (`drizzle/0184`, the one-live-invoice-per-job rule).
+ *
+ *  - `cancelled`: a draft that was voided, or a rejected ZATCA submission
+ *    voided after the authority refused it. It never reached the ledger.
+ *  - `credited`: an issued invoice reversed in full by credit notes. Issued
+ *    invoices are immutable, so a full credit followed by a new invoice is the
+ *    only lawful way to correct one; keeping the job held by a fully reversed
+ *    document would leave no way to bill the corrected supply.
+ *
+ *  Every other status, a draft included, holds the job: a second draft for the
+ *  same job is exactly how one job card came to be billed twice. The partial
+ *  unique index `invoices_org_job_card_id_idx` enforces the same set. */
+export const INVOICE_JOB_RELEASED_STATUSES: readonly InvoiceStatus[] = ['cancelled', 'credited']
+
+/** Whether an invoice in this state still bills its job card. */
+export function invoiceHoldsJobCard(status: string): boolean {
+  return !(INVOICE_JOB_RELEASED_STATUSES as readonly string[]).includes(status)
+}
+
+/** The statuses that are **not** a sale, and so are left out of revenue
+ *  totals: a draft (not issued), a standard document still awaiting or refused
+ *  ZATCA clearance (not yet a tax invoice), and a cancelled one. The same set
+ *  the sales-target, customer-work and VAT figures already apply; named once
+ *  here so `/invoices/summary` and its readers cannot drift from them. */
+export const INVOICE_NON_SALE_STATUSES: readonly InvoiceStatus[] = ['draft', 'pending_clearance', 'rejected', 'cancelled']
+
 /** Where a signed document stands with the authority (`invoices.zatca_status`
  *  and `credit_notes.zatca_status`). Null on a document issued without a
  *  Phase-2 CSID (not onboarded: Phase-1 QR only). */
@@ -204,23 +231,48 @@ export const invoiceCreate = z.object({
   customerId: ulid.optional(),
   customerName: nonEmpty.max(160),
   jobCardId: ulid.optional(),
+  /** The approved estimate these lines were copied from. The server checks that
+   *  it belongs to the same job card and is not billed already, and refuses a
+   *  total above the one approved; a lower one is accepted. */
+  estimateId: ulid.optional(),
   vehicleId: ulid.optional(),
   dueDate: isoDate,
   lines: z.array(invoiceLineCreate).min(1).max(500),
   discountHalalas: halalas.default(0),
+  /** A percentage of the subtotal, with at most two decimals. The server turns
+   *  it into halalas and applies the greater of the two discounts; only the
+   *  amount is stored. */
+  discountPercent: z.number().min(0).max(100).multipleOf(0.01).optional(),
   buyerVatNumber: vatNumber.optional(),
   buyerAddress: buyerAddress.optional(),
   notes: z.string().max(2000).optional(),
 })
 
 /** An issued invoice is immutable — the server refuses a patch to one with 409
- *  rather than accepting the fields it happens to allow. */
-export const invoiceUpdate = invoiceCreate.partial().extend({
+ *  rather than accepting the fields it happens to allow. The estimate an
+ *  invoice bills is fixed when it is raised, and a percentage is settled into
+ *  `discountHalalas` then, so neither is here. */
+export const invoiceUpdate = invoiceCreate.omit({ estimateId: true, discountPercent: true }).partial().extend({
   status: z.enum(['draft', 'cancelled']).optional(),
 })
 
 export type InvoiceCreate = z.infer<typeof invoiceCreate>
 export type InvoiceUpdate = z.infer<typeof invoiceUpdate>
+
+/** What `GET /invoices/default-due-date` may be asked: whose invoice it is, so
+ *  a customer with a payment term of their own gets that term's date. */
+export const invoiceDueDefaultQuery = z.object({ customerId: ulid.optional() })
+export type InvoiceDueDefaultQuery = z.infer<typeof invoiceDueDefaultQuery>
+
+/** What `GET /invoices/default-due-date` answers: today on the organization's
+ *  calendar, and the due date an invoice raised today gets from the customer's
+ *  own payment term, else the organization's default (D-002). Null when neither
+ *  is set. */
+export const invoiceDueDefault = z.object({
+  invoiceDate: isoDate,
+  dueDate: isoDate.nullable(),
+})
+export type InvoiceDueDefault = z.infer<typeof invoiceDueDefault>
 
 export const invoiceRow = appRow({
   id: z.string(),

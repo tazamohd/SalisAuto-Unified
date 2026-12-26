@@ -14,6 +14,7 @@
  *  the matching `[D]` row to DECISIONS.md. Nothing else changes — the route,
  *  the table and the settings screen read this catalog. */
 import { z } from 'zod'
+import { ulid } from '../primitives'
 import { roleId, type ModuleId } from '../rbac'
 import { wasteMonthlyLimit } from './compliance'
 import { partRequestApproverRole } from './job-part-request'
@@ -24,6 +25,15 @@ export interface OrgDecisionDef {
   schema: z.ZodTypeAny
   /** Viewing needs `<module>:v`; changing needs `<module>:e`. */
   module: ModuleId
+  /** The other modules whose grants open this key as well.
+   *
+   *  A setting that is the organization's, not one department's, is governed
+   *  by more than one module: the owner and the manager hold `settings`, the
+   *  accountant holds `accounting`, and the default payment term is a
+   *  decision all three of them take. A caller who may view any of the
+   *  modules may view the key; a caller who may edit any of them may change
+   *  it. */
+  alsoModules?: readonly ModuleId[]
   /** The `[D]` entry in project-control/DECISIONS.md this key records. */
   decision: string
   /** One sentence: what the value decides. */
@@ -39,6 +49,36 @@ export const ORG_DECISIONS = {
     module: 'accounting',
     decision: 'D-001',
     description: 'The calendar month (1–12) the financial year starts in.',
+  },
+  /** Which of the organization's existing payment terms (`payment_terms`,
+   *  the `paymentTerm` entity's stored rows) sets the due date of the invoices
+   *  it raises. The value is the term's id — not a free number of days, so the
+   *  due date comes from the term's own lines through `computeDueDate`.
+   *
+   *  Until it is set there is no answer: each invoice carries the due date it
+   *  was raised with, because payment terms are a commercial decision the
+   *  workshop takes per customer — a fleet that pays on the thirtieth and a
+   *  walk-in customer who pays on the day are not the same workshop.
+   *
+   *  There is no default here on purpose, for the reason this catalog
+   *  exists: a default is the decision taken silently on the organization's
+   *  behalf, and choosing a term is a decision somebody has to make.
+   *
+   *  Governed by `settings` and `accounting` together, because it is the
+   *  organization's standing answer and not one department's: the owner and
+   *  the manager, who hold `settings`, may set it, and so may the
+   *  accountant who keeps the books and holds `accounting`. A role that
+   *  holds neither can neither see it nor change it. The route also checks
+   *  that the id names an active payment term of this organization. */
+  'finance.defaultPaymentTermId': {
+    schema: ulid,
+    module: 'settings',
+    /* The accountant's module as well: this is the organization's standing
+     * answer, so the person who keeps the books may set it too — and the
+     * owner and the manager, who hold `settings`, may as well. */
+    alsoModules: ['accounting'],
+    decision: 'D-002',
+    description: 'The organization’s payment term that sets the due date of the invoices it raises.',
   },
   /* BLK-013 wave 2 — pack AA (Finance/BI). The KPI Dashboard compares what the
    * ledger and the records show for a month against these targets. A target is
@@ -276,6 +316,53 @@ export const ORG_DECISIONS = {
   /* Workshop flow phase 6. Read by `POST /job-cards/:id/gate-pass` alone.
    * Unset means **on**, like the stage gates above; a garage that releases
    * cars on account (fleet, insurance) switches it off. */
+  /* Stuck-job escalation. How many minutes a job card may stay at one
+   * stage before managers are told. Unset, the contract's
+   * `STUCK_JOB_DEFAULT_MINUTES` applies; a stored 0 switches it off for that
+   * stage. Read by `GET /workshop/stuck-jobs` and the escalation worker
+   * (`server/src/jobs/stuck-jobs.ts`). */
+  'workshop.stuckCheckinMinutes': {
+    schema: z.number().int().min(0).max(43_200),
+    module: 'settings',
+    decision: 'D-223',
+    description: 'How many minutes a job card may stay at check-in before managers are told it is stuck. Unset, 60; 0 switches it off.',
+  },
+  'workshop.stuckInspectionMinutes': {
+    schema: z.number().int().min(0).max(43_200),
+    module: 'settings',
+    decision: 'D-224',
+    description: 'How many minutes a job card may stay at inspection before managers are told it is stuck. Unset, 240; 0 switches it off.',
+  },
+  'workshop.stuckEstimateMinutes': {
+    schema: z.number().int().min(0).max(43_200),
+    module: 'settings',
+    decision: 'D-225',
+    description: 'How many minutes a job card may stay at estimate (waiting on the customer) before managers are told it is stuck. Unset, 480; 0 switches it off.',
+  },
+  'workshop.stuckRepairMinutes': {
+    schema: z.number().int().min(0).max(43_200),
+    module: 'settings',
+    decision: 'D-226',
+    description: 'How many minutes a job card may stay at repair before managers are told it is stuck. Unset, 1440; 0 switches it off.',
+  },
+  'workshop.stuckQcMinutes': {
+    schema: z.number().int().min(0).max(43_200),
+    module: 'settings',
+    decision: 'D-227',
+    description: 'How many minutes a job card may stay at quality check before managers are told it is stuck. Unset, 240; 0 switches it off.',
+  },
+  'workshop.stuckDeliveryMinutes': {
+    schema: z.number().int().min(0).max(43_200),
+    module: 'settings',
+    decision: 'D-228',
+    description: 'How many minutes a job card may stay at delivery (ready, not collected) before managers are told it is stuck. Unset, 1440; 0 switches it off.',
+  },
+  'workshop.stuckInvoicedMinutes': {
+    schema: z.number().int().min(0).max(43_200),
+    module: 'settings',
+    decision: 'D-229',
+    description: 'How many minutes a job card may stay at invoiced (billed, not settled) before managers are told it is stuck. Unset, 2880; 0 switches it off.',
+  },
   'workshop.gatePassRequiresPayment': {
     schema: z.boolean(),
     module: 'settings',
@@ -313,8 +400,9 @@ export const ORG_DECISIONS = {
   },
   /* GL-05: who decides a technician's request for more parts on a job. The
    * roles listed may approve or decline; the requester never may, whatever
-   * their role. Unset, no request can be decided and the queue says D-096 is
-   * open — naming an approver is the organization's call, not this catalog's.
+   * their role. A new organization starts with owner, manager and storekeeper
+   * (`parts`), seeded at sign-up (`server/src/modules/org-defaults`); unset,
+   * no request can be decided and the queue says D-096 is open.
    * Governed by `settings`, like the check-in policy: owner and manager set
    * it, and a technician (who holds `inventory:v`) cannot read or widen it. */
   'inventory.partRequestApproverRoles': {
@@ -353,6 +441,9 @@ export const orgDecisionPut = z.object({ value: z.unknown() })
 export const orgDecisionRow = z.object({
   key: z.string(),
   module: z.string(),
+  /** Every module whose grants open this key: the first is the one that
+   *  governs it, the rest open it as well. */
+  modules: z.array(z.string()),
   decision: z.string(),
   description: z.string(),
   configured: z.boolean(),

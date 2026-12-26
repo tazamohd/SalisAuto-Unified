@@ -1,10 +1,13 @@
 import { useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
+import { ARRIVAL_WALKAROUND } from '@contract'
 import { PhotoCaptureButton } from '@/components/ui/CameraCapture'
+import { ErrorState } from '@/components/ui/States'
 import { useToast } from '@/components/ui/Toast'
 import { isLive } from '@/data/repository'
-import { queryKeys, useCollection, type RowOf } from '@/data/useCollection'
+import { MAX_PAGE_SIZE, queryKeys, useCollection, type RowOf } from '@/data/useCollection'
 import { usePreferences } from '@/providers/PreferencesProvider'
+import { useSession } from '@/providers/SessionProvider'
 import { transitionFailureMessage } from './api'
 import { createInspectionFinding, uploadInspectionMedia } from './inspection-api'
 import { InspectionEvidence } from './InspectionEvidence'
@@ -18,12 +21,7 @@ type MediaRow = RowOf<'inspectionMedia'>
  *  It also means the photos appear on the customer's health-check report
  *  beside the rest of the inspection: the condition the car arrived in is the
  *  first thing a later damage dispute asks about. */
-export const WALKAROUND = {
-  category: 'Walkaround',
-  categoryAr: 'الفحص الخارجي',
-  item: 'Exterior condition at check-in',
-  itemAr: 'الحالة الخارجية عند الاستلام',
-} as const
+export const WALKAROUND = ARRIVAL_WALKAROUND
 
 /** Photos of the vehicle's exterior at check-in.
  *
@@ -33,13 +31,14 @@ export const WALKAROUND = {
  *  inspection uses, including marking a scratch or dent on a photo. */
 export function WalkaroundPhotos({ jobRef, disabled }: { jobRef: string; disabled?: boolean }) {
   const { t } = usePreferences()
+  const { can } = useSession()
   const toast = useToast()
   const client = useQueryClient()
   const [uploading, setUploading] = useState(false)
 
-  const findings = (useCollection('inspectionFindings', { filter: { jobCardId: jobRef } }).data ??
-    []) as readonly Finding[]
-  const media = (useCollection('inspectionMedia', { filter: { jobCardId: jobRef } }).data ??
+  const found = useCollection('inspectionFindings', { filter: { jobCardId: jobRef } })
+  const findings = (found.data ?? []) as readonly Finding[]
+  const media = (useCollection('inspectionMedia', { filter: { jobCardId: jobRef }, pageSize: MAX_PAGE_SIZE }).data ??
     []) as readonly MediaRow[]
   const finding = findings.find((f) => f.category === WALKAROUND.category && f.item === WALKAROUND.item)
 
@@ -49,10 +48,6 @@ export function WalkaroundPhotos({ jobRef, disabled }: { jobRef: string; disable
       const created = await createInspectionFinding(jobRef, { ...WALKAROUND, severity: 'ok' })
       if (!created._id) throw new Error(t('Something went wrong. Nothing was saved.'))
       await uploadInspectionMedia(created._id, file, 'before')
-      await Promise.all([
-        client.invalidateQueries({ queryKey: queryKeys.all('inspectionFindings') }),
-        client.invalidateQueries({ queryKey: queryKeys.all('inspectionMedia') }),
-      ])
     } catch (cause) {
       toast.show({
         title: t('Upload failed'),
@@ -60,11 +55,25 @@ export function WalkaroundPhotos({ jobRef, disabled }: { jobRef: string; disable
         error: true,
       })
     } finally {
+      /* Also after a failed upload: the finding may already be on the card, and
+       * a retry that does not know it would record a second walkaround. */
+      await Promise.all([
+        client.invalidateQueries({ queryKey: queryKeys.all('inspectionFindings') }),
+        client.invalidateQueries({ queryKey: queryKeys.all('inspectionMedia') }),
+      ])
       setUploading(false)
     }
   }
 
-  const blocked = disabled || !isLive || !jobRef
+  /* Editing the job (`e`), or taking the vehicle in (`c`, the front desk): the
+   * server takes this walkaround's photos on either, the second only while the
+   * card is at check-in, which is when this screen offers it. Drawing on a
+   * photo is an edit and stays with `e`. */
+  const mayEdit = can('jobcards', 'e')
+  const mayAdd = mayEdit || can('jobcards', 'c')
+  /* Until the card's findings are known, "no walkaround yet" is a guess, and
+   * acting on it would create a second one. */
+  const blocked = disabled || !isLive || !jobRef || !mayAdd || !found.data
 
   return (
     <div className="flex flex-col gap-1.5" data-testid="walkaround-photos">
@@ -72,8 +81,11 @@ export function WalkaroundPhotos({ jobRef, disabled }: { jobRef: string; disable
         <InspectionEvidence
           findingId={finding._id}
           media={media.filter((m) => m.findingId === finding._id)}
-          disabled={disabled}
+          disabled={disabled || !mayAdd}
+          photosOnly={!mayEdit}
         />
+      ) : found.isError ? (
+        <ErrorState description={found.error?.message} onRetry={() => void found.refetch()} />
       ) : (
         <PhotoCaptureButton
           label="Photograph the vehicle"
@@ -87,7 +99,11 @@ export function WalkaroundPhotos({ jobRef, disabled }: { jobRef: string; disable
         </PhotoCaptureButton>
       )}
       <span className="text-xs text-muted">
-        {isLive
+        {isLive && !mayAdd
+          ? t('Your role cannot add photos to a job card. Ask someone who can edit job cards to take them.')
+          : isLive && !mayEdit
+          ? t('Photos are saved to this job card.')
+          : isLive
           ? t('Photos are saved to this job card. Tap a photo to mark damage on it.')
           : t("Photos are saved to the job card on the workshop's server, which this build is not connected to.")}
       </span>

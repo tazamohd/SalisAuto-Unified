@@ -24,6 +24,8 @@ export type AuditAction =
   | 'reject'
   | 'decline'
   | 'post'
+  /** A payroll run's lines written from the roster: the run was drafted. */
+  | 'draft'
   | 'issue'
   | 'cancel'
   | 'pay'
@@ -46,6 +48,9 @@ export type AuditAction =
    *  one boundary the rest of the system exists to keep, so each organization
    *  whose rows it returned gets a record of it. See `platform-reads.ts`. */
   | 'read'
+  /** A job card that stayed at one stage past the garage's threshold was
+   *  flagged to managers (`jobs/stuck-jobs.ts`). Once per stay. */
+  | 'escalate'
   | 'seed'
   /** One bulk import (BLK-013 wave 2, pack AH): the batch as one row, beside
    *  the per-record `create` rows it made (each with `source: 'import'`). */
@@ -104,6 +109,8 @@ const REDACTED_KEYS = new Set([
 
 export function scrub(value: unknown): unknown {
   if (Array.isArray(value)) return value.map(scrub)
+  /* A Date has no own entries, so the object branch would store `{}`. */
+  if (value instanceof Date) return Number.isNaN(value.getTime()) ? null : value.toISOString()
   if (value && typeof value === 'object') {
     const out: Record<string, unknown> = {}
     for (const [key, item] of Object.entries(value as Record<string, unknown>)) {

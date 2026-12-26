@@ -32,9 +32,11 @@ import {
   type CommissionTrigger,
 } from '@salis/contract/rules'
 import { writeAudit } from '../../audit/audit'
+import { orgTimeZone } from '../../db/org-timezone'
 import type { Principal, Tx } from '../../db/tenant'
 import type { RequestMeta } from '../../http/context'
-import { badRequest, conflict, notFound } from '../../http/errors'
+import { badRequest, conflict, forbidden, notFound } from '../../http/errors'
+import { periodInZone } from '../../payroll-period'
 import * as repo from './commissions.repository'
 import type { Earner, InvoiceRow, JobRow, RuleRow } from './commissions.repository'
 
@@ -119,8 +121,15 @@ export async function updateRule(
   id: string,
   input: CommissionRuleUpdate,
   meta: AuditMeta = {},
+  /* A caller who is not given pay may not change one employee's rule in any
+   * way: switching it off changes what that person is paid. */
+  { payHidden = false }: { payHidden?: boolean } = {},
 ): Promise<RuleRow> {
   const before = await loadRule(tx, id, true)
+  if (payHidden && before.employeeId) {
+    const message = 'Your role cannot see salaries, so it cannot change one employee’s commission.'
+    throw forbidden(message, { en: message, ar: 'دورك لا يطّلع على الرواتب، لذا لا يمكنه تغيير عمولة موظف بعينه.' })
+  }
   const merged = {
     scope: input.scope ?? before.scope,
     service: input.service !== undefined ? input.service : before.service,
@@ -183,10 +192,6 @@ export type CreditNoteForReversal = {
   discountHalalas: number
 }
 
-function periodOf(date: Date): string {
-  return date.toISOString().slice(0, 7)
-}
-
 async function employeeForUser(tx: Tx, orgId: string, userId: string | null | undefined): Promise<Earner | null> {
   if (!userId) return null
   return (await repo.employeeByUserId(tx, orgId, userId)) ?? null
@@ -220,6 +225,10 @@ export async function accrueForInvoice(
 
   const lines = await repo.invoiceLinesOf(tx, invoice.id)
   const job = invoice.jobCardId ? ((await repo.findJob(tx, invoice.jobCardId)) ?? null) : null
+  /* The payroll month this accrual lands in, by the org's calendar — not UTC,
+   * which files the first hours of a month (and of a year) under the one
+   * before. See `payroll-period.ts`. */
+  const period = periodInZone(new Date(), await orgTimeZone(tx, invoice.orgId))
 
   for (const rule of rules) {
     const ctx = {
@@ -265,7 +274,7 @@ export async function accrueForInvoice(
       invoiceId: invoice.id,
       employeeId: earner.id,
       employeeName: earner.name,
-      period: periodOf(new Date()),
+      period,
       baseKind: accrual.baseKind,
       baseAmountHalalas: accrual.baseAmountHalalas,
       type: rule.type,
@@ -310,6 +319,7 @@ export async function reverseForCreditNote(
   }
 
   const issuedAt = note.issuedAt ? new Date(note.issuedAt) : new Date()
+  const reversalPeriod = periodInZone(issuedAt, await orgTimeZone(tx, invoice.orgId))
   const noteNetHalalas = note.subtotalHalalas - note.discountHalalas
   // Whether the note cancels the whole invoice, which is what lets a
   // fixed-amount accrual on a zero base be reversed at all.
@@ -346,7 +356,7 @@ export async function reverseForCreditNote(
       reversesLineId: line.id,
       employeeId: line.employeeId,
       employeeName: line.employeeName,
-      period: periodOf(issuedAt),
+      period: reversalPeriod,
       baseKind: line.baseKind,
       baseAmountHalalas: line.baseAmountHalalas,
       type: line.type,

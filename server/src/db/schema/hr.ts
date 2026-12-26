@@ -3,6 +3,7 @@
 import { sql } from 'drizzle-orm'
 import {
   boolean,
+  check,
   date,
   doublePrecision,
   foreignKey,
@@ -19,6 +20,9 @@ import {
 import { money, ULID_LENGTH } from './_columns'
 import { tenant } from './_tenant'
 import { users } from './tenancy'
+import { creditNotes, invoices } from './invoicing'
+import { cannedJobs } from './jobs'
+import { rotationAssignments, shiftTemplates } from './workforce-rotation'
 
 export const technicians = pgTable(
   'technicians',
@@ -274,9 +278,16 @@ export const trainingEnrolments = pgTable(
     /** `enrolled` · `in_progress` · `completed` · `withdrawn`. */
     status: varchar('status', { length: 16 }).notNull().default('enrolled'),
     completedAt: timestamp('completed_at', { withTimezone: true }),
+    /** The training session this enrolment is booked on (0211). */
+    sessionId: varchar('session_id', { length: ULID_LENGTH }),
+    /** `pending` · `attended` · `absent` · `excused`, for that session. */
+    attendance: varchar('attendance', { length: 12 }).notNull().default('pending'),
     notes: text('notes'),
   },
   (t) => ({
+    bySession: index('training_enrolments_session_idx')
+      .on(t.orgId, t.sessionId)
+      .where(sql`${t.sessionId} is not null and ${t.deletedAt} is null`),
     /* One live enrolment per employee per course: a head count derived from the
      * roster is only trustworthy if the roster cannot hold the same person
      * twice. Partial, so a soft-deleted enrolment does not block a new one. */
@@ -455,10 +466,43 @@ export const staffSchedules = pgTable(
     publishedAt: timestamp('published_at', { withTimezone: true }),
     publishedBy: varchar('published_by', { length: ULID_LENGTH }),
     notes: text('notes'),
+    /** `rotation` for a generated shift, `manual` otherwise — and a generated
+     *  one becomes `manual` once a person changes or deletes it (`drizzle/0209`). */
+    source: varchar('source', { length: 12 }).notNull().default('manual'),
+    rotationAssignmentId: varchar('rotation_assignment_id', { length: ULID_LENGTH }),
+    shiftTemplateId: varchar('shift_template_id', { length: ULID_LENGTH }),
+    /** The day of the rotation this shift was generated for. Set by the
+     *  generator and never changed, so it outlives a move of `workDate`. */
+    rotationDate: date('rotation_date'),
   },
   (t) => ({
     byDay: index('staff_schedules_org_day_idx').on(t.orgId, t.branchId, t.workDate),
     byEmployee: index('staff_schedules_employee_idx').on(t.orgId, t.employeeId, t.workDate),
+    rotationDrafts: index('staff_schedules_rotation_draft_idx')
+      .on(t.orgId, t.branchId, t.workDate)
+      .where(sql`source = 'rotation' and not published and deleted_at is null`),
+    rotationDay: uniqueIndex('staff_schedules_rotation_day_idx')
+      .on(t.orgId, t.rotationAssignmentId, t.rotationDate)
+      .where(sql`deleted_at is null`),
+    rotationDateLinked: check(
+      'staff_schedules_rotation_date_linked',
+      sql`(${t.rotationAssignmentId} is null) = (${t.rotationDate} is null)`,
+    ),
+    rotationAssignment: foreignKey({
+      name: 'staff_schedules_rotation_assignment_fk',
+      columns: [t.orgId, t.rotationAssignmentId],
+      foreignColumns: [rotationAssignments.orgId, rotationAssignments.id],
+    }).onDelete('restrict'),
+    shiftTemplate: foreignKey({
+      name: 'staff_schedules_shift_template_fk',
+      columns: [t.orgId, t.shiftTemplateId],
+      foreignColumns: [shiftTemplates.orgId, shiftTemplates.id],
+    }).onDelete('restrict'),
+    sourceKnown: check('staff_schedules_source_known', sql`${t.source} in ('manual','rotation')`),
+    rotationLinked: check(
+      'staff_schedules_rotation_linked',
+      sql`${t.source} = 'manual' or ${t.rotationAssignmentId} is not null`,
+    ),
   }),
 )
 
@@ -552,9 +596,27 @@ export const commissionRules = pgTable(
     active: boolean('active').notNull().default(true),
   },
   (t) => ({
+    /** ADR-009 Tier 3 (`drizzle/0190`): a single-column key until `0190`,
+     *  so it accepted another organization's `canned_job_id`. */
+    cannedJob: foreignKey({
+      name: 'commission_rules_canned_job_fk',
+      columns: [t.orgId, t.cannedJobId],
+      foreignColumns: [cannedJobs.orgId, cannedJobs.id],
+    }).onDelete('restrict'),
+    /** ADR-009 Tier 2 (`drizzle/0189`): whose commission the rule earns.
+     *  A single-column key until `0189`. */
+    employee: foreignKey({
+      name: 'commission_rules_employee_fk',
+      columns: [t.orgId, t.employeeId],
+      foreignColumns: [employees.orgId, employees.id],
+    }).onDelete('restrict'),
     byOrg: index('commission_rules_org_idx').on(t.orgId, t.active),
     byCannedJob: index('commission_rules_canned_job_idx').on(t.orgId, t.cannedJobId),
     byEmployee: index('commission_rules_employee_idx').on(t.orgId, t.employeeId),
+    /* ADR-009 (`drizzle/0188`): a legal target for `commission_lines`'
+     *  composite key. `id` is already the primary key, so this adds an index
+     *  and no new uniqueness. */
+    orgScopedId: uniqueIndex('commission_rules_org_id_key').on(t.orgId, t.id),
   }),
 )
 
@@ -587,9 +649,112 @@ export const commissionLines = pgTable(
     byInvoice: index('commission_lines_invoice_idx').on(t.orgId, t.invoiceId),
     byEmployeePeriod: index('commission_lines_employee_period_idx').on(t.orgId, t.employeeId, t.period),
     byRule: index('commission_lines_rule_idx').on(t.orgId, t.commissionRuleId),
+    /* ADR-009 Tier 1 (`drizzle/0188`): every reference on a commission line
+     *  carries money — the rule supplies the rate, the invoice the base, the
+     *  employee is who is owed. Each was a single-column key until `0188`,
+     *  which accepts another tenant's id (foreign-key checks run as the table
+     *  owner and ignore RLS); the composite shape is same-tenant by
+     *  construction. */
+    orgScopedId: uniqueIndex('commission_lines_org_id_key').on(t.orgId, t.id),
+    rule: foreignKey({
+      name: 'commission_lines_commission_rule_fk',
+      columns: [t.orgId, t.commissionRuleId],
+      foreignColumns: [commissionRules.orgId, commissionRules.id],
+    }).onDelete('restrict'),
+    invoice: foreignKey({
+      name: 'commission_lines_invoice_fk',
+      columns: [t.orgId, t.invoiceId],
+      foreignColumns: [invoices.orgId, invoices.id],
+    }).onDelete('restrict'),
+    employee: foreignKey({
+      name: 'commission_lines_employee_fk',
+      columns: [t.orgId, t.employeeId],
+      foreignColumns: [employees.orgId, employees.id],
+    }).onDelete('restrict'),
+    creditNote: foreignKey({
+      name: 'commission_lines_credit_note_fk',
+      columns: [t.orgId, t.creditNoteId],
+      foreignColumns: [creditNotes.orgId, creditNotes.id],
+    }).onDelete('restrict'),
+    /* Self-reference: the line this one reverses, whose amount it negates. */
+    reverses: foreignKey({
+      name: 'commission_lines_reverses_line_fk',
+      columns: [t.orgId, t.reversesLineId],
+      foreignColumns: [t.orgId, t.id],
+    }).onDelete('restrict'),
     onceAccrued: uniqueIndex('commission_lines_once_accrued_idx')
       .on(t.invoiceId, t.commissionRuleId, t.trigger)
       .where(sql`${t.status} = 'accrued' and ${t.deletedAt} is null`),
   }),
 )
 /* ── end CC-07 ── */
+
+/* ── HR: employee cost breakdown (`drizzle/0182`) ── */
+
+/** One employee's cost profile: what the monthly cost and billing rate are
+ *  worked out from, besides the basic salary (`employees.salaryHalalas`) and
+ *  the lines below. One live row per employee. `annualLeaveDays` null means
+ *  the Labour Law default (21 days, 30 after five completed years); the
+ *  monthly figures are never stored, `computeCostBreakdown` in
+ *  `@salis/contract/rules` works them out on read. The nationality, leave-days
+ *  and markup CHECKs are SQL only. Gated on `hr`; RLS denies the own, self and
+ *  external scopes outright. */
+export const employeeCostProfiles = pgTable(
+  'employee_cost_profiles',
+  {
+    ...tenant,
+    employeeId: varchar('employee_id', { length: ULID_LENGTH }).notNull(),
+    /** `saudi` · `non_saudi`. */
+    nationality: varchar('nationality', { length: 12 }).notNull().default('non_saudi'),
+    annualLeaveDays: smallint('annual_leave_days'),
+    overheadHalalas: money('overhead_halalas').notNull().default(0),
+    /** 1000 = 10%. */
+    markupBasisPoints: integer('markup_basis_points').notNull().default(0),
+    notes: text('notes'),
+  },
+  (t) => ({
+    onePerEmployee: uniqueIndex('employee_cost_profiles_org_employee_idx').on(t.orgId, t.employeeId),
+    employee: foreignKey({
+      name: 'employee_cost_profiles_employee_fk',
+      columns: [t.orgId, t.employeeId],
+      foreignColumns: [employees.orgId, employees.id],
+    }).onDelete('restrict'),
+  }),
+)
+
+/** The lines of an employee's cost breakdown: allowances, provisions,
+ *  amortised benefits and government fees. A save replaces the whole set
+ *  (the old rows are soft-deleted). `amountHalalas` is the monthly amount for
+ *  `monthly`, the actual cost for `amortised` (spread over `periodMonths`),
+ *  and 0 for the derived bases (`leave_provision`, `eos_provision`,
+ *  `percent_of_wage`). The code, category, basis and shape CHECKs are SQL
+ *  only. Gated on `hr`. */
+export const employeeCostLines = pgTable(
+  'employee_cost_lines',
+  {
+    ...tenant,
+    employeeId: varchar('employee_id', { length: ULID_LENGTH }).notNull(),
+    code: varchar('code', { length: 24 }).notNull(),
+    label: varchar('label', { length: 120 }).notNull(),
+    labelAr: varchar('label_ar', { length: 120 }),
+    category: varchar('category', { length: 16 }).notNull(),
+    basis: varchar('basis', { length: 20 }).notNull(),
+    amountHalalas: money('amount_halalas').notNull().default(0),
+    periodMonths: smallint('period_months'),
+    rateBasisPoints: integer('rate_basis_points'),
+    inWageBase: boolean('in_wage_base').notNull().default(false),
+    active: boolean('active').notNull().default(true),
+    sort: integer('sort').notNull().default(0),
+  },
+  (t) => ({
+    codePerEmployee: uniqueIndex('employee_cost_lines_org_employee_code_idx')
+      .on(t.orgId, t.employeeId, t.code)
+      .where(sql`${t.code} <> 'CUSTOM' and ${t.deletedAt} is null`),
+    byEmployee: index('employee_cost_lines_employee_idx').on(t.orgId, t.employeeId, t.sort),
+    employee: foreignKey({
+      name: 'employee_cost_lines_employee_fk',
+      columns: [t.orgId, t.employeeId],
+      foreignColumns: [employees.orgId, employees.id],
+    }).onDelete('restrict'),
+  }),
+)

@@ -6,11 +6,12 @@
  *  (and with it row-level security) applies unchanged. Functions return rows
  *  or `undefined`; deciding what a missing row means is the service's job.
  */
-import { and, eq, inArray, isNull, sql, type SQL } from 'drizzle-orm'
+import { and, eq, inArray, isNull, notInArray, or, sql, type SQL } from 'drizzle-orm'
 import {
   creditNoteLines,
   creditNoteRefunds,
   creditNotes,
+  customers,
   discountCodeRedemptions,
   estimateLines,
   estimates,
@@ -51,6 +52,16 @@ export async function findInvoice(tx: Tx, ref: string, forUpdate = false): Promi
     .limit(1)
   const rows = forUpdate ? await base.for('update') : await base
   return rows[0]
+}
+
+/** Whether a live customer with this id is visible to the caller. */
+export async function customerExists(tx: Tx, orgId: string, customerId: string): Promise<boolean> {
+  const [row] = await tx
+    .select({ id: customers.id })
+    .from(customers)
+    .where(and(eq(customers.orgId, orgId), eq(customers.id, customerId), isNull(customers.deletedAt)))
+    .limit(1)
+  return Boolean(row)
 }
 
 export async function insertInvoice(tx: Tx, values: InvoiceInsert): Promise<InvoiceRow | undefined> {
@@ -99,12 +110,23 @@ export async function deleteInvoiceLines(tx: Tx, invoiceId: string): Promise<voi
   await tx.delete(invoiceLines).where(eq(invoiceLines.invoiceId, invoiceId))
 }
 
-/** The code of a live invoice already raised from `estimateId`, if any. */
-export async function findInvoiceCodeForEstimate(tx: Tx, estimateId: string): Promise<string | undefined> {
+/** The code of the invoice that bills `estimateId`, if any: one that is not
+ *  soft-deleted and not in a status that releases it (`drizzle/0203`). */
+export async function findInvoiceCodeForEstimate(
+  tx: Tx,
+  estimateId: string,
+  releasedStatuses: readonly string[],
+): Promise<string | undefined> {
   const [row] = await tx
     .select({ code: invoices.code })
     .from(invoices)
-    .where(and(eq(invoices.estimateId, estimateId), isNull(invoices.deletedAt)))
+    .where(
+      and(
+        eq(invoices.estimateId, estimateId),
+        isNull(invoices.deletedAt),
+        notInArray(invoices.status, [...releasedStatuses]),
+      ),
+    )
     .limit(1)
   return row?.code
 }
@@ -118,6 +140,29 @@ export async function findJobStage(
     .select({ stage: jobCards.stage, status: jobCards.status })
     .from(jobCards)
     .where(and(eq(jobCards.id, jobCardId), isNull(jobCards.deletedAt)))
+    .limit(1)
+  return row
+}
+
+/** The invoice that holds a job card (`drizzle/0184`): any invoice that is
+ *  not soft-deleted, not flagged as a legacy duplicate, and not in a status
+ *  that releases the job. Read under the caller's RLS context. */
+export async function findJobCardHolder(
+  tx: Tx,
+  jobCardId: string,
+  releasedStatuses: readonly string[],
+): Promise<{ code: string; status: string } | undefined> {
+  const [row] = await tx
+    .select({ code: invoices.code, status: invoices.status })
+    .from(invoices)
+    .where(
+      and(
+        eq(invoices.jobCardId, jobCardId),
+        isNull(invoices.deletedAt),
+        isNull(invoices.jobCardDuplicateOf),
+        notInArray(invoices.status, [...releasedStatuses]),
+      ),
+    )
     .limit(1)
   return row
 }
@@ -156,7 +201,8 @@ export async function listEstimateLines(tx: Tx, estimateId: string): Promise<Est
     .orderBy(estimateLines.sort)
 }
 
-/** Moves the estimate's live discount-code redemption onto the invoice. */
+/** Moves the estimate's live discount-code redemption onto the invoice: from
+ *  the estimate, or from an earlier invoice of it that no longer bills it. */
 export async function moveRedemptionToInvoice(
   tx: Tx,
   args: { orgId: string; discountCodeId: string; estimateId: string; invoiceId: string; userId: string },
@@ -168,7 +214,16 @@ export async function moveRedemptionToInvoice(
       and(
         eq(discountCodeRedemptions.orgId, args.orgId),
         eq(discountCodeRedemptions.discountCodeId, args.discountCodeId),
-        eq(discountCodeRedemptions.estimateId, args.estimateId),
+        or(
+          eq(discountCodeRedemptions.estimateId, args.estimateId),
+          inArray(
+            discountCodeRedemptions.invoiceId,
+            tx
+              .select({ id: invoices.id })
+              .from(invoices)
+              .where(and(eq(invoices.orgId, args.orgId), eq(invoices.estimateId, args.estimateId))),
+          ),
+        ),
         isNull(discountCodeRedemptions.releasedAt),
       ),
     )

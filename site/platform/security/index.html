@@ -3,20 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <script>
-    // Arabic is the default experience; a visit with no explicit "en" choice
-    // is sent to the Arabic twin of this page before anything else loads.
-    // hreflang/canonical above are untouched, so this never affects how
-    // crawlers see the page — only real browsers redirect.
-    (function () {
-      try {
-        if (localStorage.getItem('salisco-lang') !== 'en') {
-          location.replace('/ar' + location.pathname + location.search + location.hash);
-        }
-      } catch (e) {}
-    })();
-  </script>
-  <title>Security &amp; Data — how SalisAuto protects access, tenancy and money · Salisco</title>
+  <title>Security &amp; Data — how SALIS AUTO protects access, tenancy and money · Salisco</title>
   <meta name="description" content="Row-level tenant isolation enforced by the database, a shared permission matrix, an append-only audit log, and halala-precision money handling." />
   <link rel="canonical" href="https://www.saleisco.com/platform/security/" />
   <link rel="alternate" hreflang="en" href="https://www.saleisco.com/platform/security/" />
@@ -24,14 +11,12 @@
   <link rel="alternate" hreflang="x-default" href="https://www.saleisco.com/platform/security/" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Salisco" />
-  <meta property="og:title" content="Security & Data — SalisAuto" />
+  <meta property="og:title" content="Security & Data — SALIS AUTO" />
   <meta property="og:description" content="Tenant isolation, RBAC, an append-only audit log, and halala-precision money handling." />
   <meta property="og:url" content="https://www.saleisco.com/platform/security/" />
   <meta property="og:image" content="https://www.saleisco.com/assets/logo.png" />
   <meta name="theme-color" content="#0b1220" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/assets/fonts.css" />
   <link rel="icon" type="image/png" href="/assets/logo.png" />
   <link rel="manifest" href="/site.webmanifest" />
   <link rel="stylesheet" href="/assets/styles.css" />
@@ -72,21 +57,21 @@
   <main id="main">
     <section class="page-hero">
       <h1>Security enforced by the database, not just by convention</h1>
-      <p class="lede">Every claim on this page describes a mechanism that exists in the system today — not a policy statement or a certification we haven't earned.</p>
+      <p class="lede">This page describes how SALIS AUTO keeps each workshop's data separate, controls who can do what, and protects financial records.</p>
     </section>
 
     <section class="section" style="padding-top:0;">
-      <div class="section-head"><p class="kicker">Tenant isolation</p><h2>A workshop's data cannot leak to another tenant</h2></div>
+      <div class="section-head"><p class="kicker">Tenant isolation</p><h2>Each workshop's data stays separate</h2></div>
       <div class="card-grid card-grid--2">
         <div class="info-card"><h3>Row-level security, fails closed</h3><p>Every table is governed by a row-level-security policy scoped to the organization. A database connection with no request context reads nothing — the default is to see nothing, not everything.</p></div>
-        <div class="info-card"><h3><code>FORCE</code>d, even for the table owner</h3><p>The policy applies even to the database role that owns the table, so a misconfigured admin connection still can't bypass it silently.</p></div>
+        <div class="info-card"><h3>Applied even to the table owner</h3><p>The policy applies even to the database role that owns the table, so a misconfigured admin connection still can't bypass it silently.</p></div>
       </div>
     </section>
 
     <section class="section">
       <div class="section-head"><p class="kicker">Access control</p><h2>One permission matrix, read by both sides</h2></div>
       <div class="card-grid card-grid--2">
-        <div class="info-card"><h3>14 roles across 34 modules</h3><p>The interface and the server read the exact same permission matrix — there's no separate front-end assumption about what a role can do.</p></div>
+        <div class="info-card"><h3>14 roles across 41 modules</h3><p>The interface and the server read the exact same permission matrix — there's no separate front-end assumption about what a role can do.</p></div>
         <div class="info-card"><h3>Tested, not just documented</h3><p>An automated test asserts the client and server copies of the matrix are identical, not just similar, so they can't quietly drift apart.</p></div>
         <div class="info-card"><h3>Segregation of duties</h3><p>The person who raises a financial document is never the one who can approve it — enforced on the documents that move money, not left to office policy.</p></div>
         <div class="info-card"><h3>Independent quality control</h3><p>A technician cannot pass their own repair through quality control. That's a system rule, not a suggestion.</p></div>
@@ -97,7 +82,7 @@
       <div class="section-head"><p class="kicker">Auditability</p><h2>A trail that can't be quietly edited</h2></div>
       <div class="card-grid card-grid--2">
         <div class="info-card"><h3>Append-only, at the grant level</h3><p>The audit log rejects <code>UPDATE</code> and <code>DELETE</code> for every database role — including administrators — not just in application logic that could be bypassed.</p></div>
-        <div class="info-card"><h3>Soft deletion everywhere else</h3><p>Operational and financial records are soft-deleted, never hard-removed, so a mistake doesn't erase the trail that would explain it.</p></div>
+        <div class="info-card"><h3>Deletions leave a trace</h3><p>Operational and financial records are marked as deleted rather than erased, so a mistake doesn't erase the trail that would explain it.</p></div>
       </div>
     </section>
 
@@ -111,15 +96,11 @@
       </div>
     </section>
 
-    <section class="section">
-      <div class="notice">
-        <strong>Where we're honest about gaps.</strong> Not every relationship in the data model is backed by a database foreign-key constraint today — some are naming-convention links, which is a known trade-off we track rather than hide. And roughly two-thirds of the product's screens are still connected to representative fixture data rather than exchanging live traffic with the API under production conditions in a customer's environment. We'll tell you exactly which parts of your workflow are furthest along when we scope a deployment with you.
-      </div>
-    </section>
+    
 
     <section class="cta-band">
       <div class="cta-inner"><span class="cta-glow" aria-hidden="true"></span>
-        <p class="kicker">Have a security review to run?</p><h2>Ask us anything — including what isn't finished yet</h2>
+        <p class="kicker">Have a security review to run?</p><h2>Ask us anything</h2>
         <a class="btn btn-primary magnetic" href="/contact/">Talk to us</a>
       </div>
     </section>
@@ -133,7 +114,7 @@
       <div><h4>Company</h4><ul><li><a href="/about/">About</a></li><li><a href="/pricing/">Pricing</a></li><li><a href="/contact/">Contact</a></li><li><a href="/ar/platform/security/">العربية</a></li></ul></div>
       <div><h4>Resources &amp; legal</h4><ul><li><a href="/resources/faq/">FAQ</a></li><li><a href="/legal/privacy/">Privacy policy</a></li><li><a href="/legal/terms/">Terms of use</a></li><li><a href="/legal/cookies/">Cookie policy</a></li></ul></div>
     </nav>
-    <div class="footer-meta"><p class="footer-loc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg><span>Riyadh, Kingdom of Saudi Arabia</span></p><p class="footer-copy">© 2026 Salisco LTD · Riyadh, KSA</p></div>
+    <div class="footer-meta"><div class="footer-reach"><p class="footer-loc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg><span>Riyadh, Kingdom of Saudi Arabia</span></p><a href="mailto:info@saleisco.com">info@saleisco.com</a><a href="tel:+966532001855"><bdi dir="ltr">+966 53 200 1855</bdi></a></div><p class="footer-copy">© 2026 Salisco Company (شركة ساليسكو) · CR 7053080961</p></div>
   </footer>
   <script src="/assets/app.js"></script>
 </body>

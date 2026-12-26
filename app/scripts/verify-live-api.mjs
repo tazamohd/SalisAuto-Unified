@@ -332,7 +332,7 @@ async function main() {
   const journeyCustomer = await json(journeyCustomerRes)
   check(
     'the journey customer is created with the phone the OTP will need',
-    journeyCustomerRes.status === 201 && typeof journeyCustomer?._id === 'string' && /^\+966 5\d{8}$/.test(journeyCustomer?.phone ?? ''),
+    journeyCustomerRes.status === 201 && typeof journeyCustomer?._id === 'string' && /^\+9665\d{8}$/.test((journeyCustomer?.phone ?? '').replace(/\s/g, '')),
     `status ${journeyCustomerRes.status}`,
   )
 

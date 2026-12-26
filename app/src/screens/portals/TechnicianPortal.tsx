@@ -13,6 +13,7 @@ import type { TimeClockEntryRow } from '@/data/repository'
 import { railIndexFor, railLabelFor, type JobRow } from '@/screens/workshop/stages'
 import { WORKSHOP_STAGES } from '@/components/ui/WorkflowStepper'
 import { detailRoute, isDone, isInProgress, todayIso, type AppointmentRow } from './portal-data'
+import { assignedFigure, useTechnicianJobSummary } from './technician/technician-job-summary'
 
 /** The technician's home — their jobs, today's schedule, and where each job
  *  stands. `TechnicianPortal.dc.html` is the source; the stat that design fills
@@ -56,6 +57,7 @@ export function TechnicianPortal() {
   const entries = (punches.data ?? []) as readonly TimeClockEntryRow[]
   const openPunch = entries.find((entry) => entry.clockOutAt === null && entry.status !== 'voided')
 
+  const summary = useTechnicianJobSummary()
   const rows = (jobs.data ?? []) as readonly JobRow[]
   const active = rows.filter((row) => !isDone(row))
   const current = rows.find(isInProgress) ?? active[0]
@@ -66,8 +68,12 @@ export function TechnicianPortal() {
     (row) => !row.scheduledDate || row.scheduledDate === today
   )
 
+  /* "Assigned" is the server's figure (4.3.1): the job cards assigned to this
+   * technician that are still open, counted in SQL over every row the
+   * technician may see. The two beside it are this board's own: the cards in
+   * progress and the cards it has finished. */
   const stats = [
-    { label: 'Assigned', value: active.length },
+    { label: 'Assigned', value: assignedFigure(summary) },
     { label: 'In Progress', value: rows.filter(isInProgress).length },
     { label: 'Completed', value: rows.filter(isDone).length },
     ...(mayReadSchedule ? [{ label: 'Today', value: schedule.length }] : []),
@@ -119,7 +125,7 @@ export function TechnicianPortal() {
                  *  announces and a reader parses as data. The block mirrors
                  *  the numeral's shape so the tile does not jump when it
                  *  lands. */}
-                {jobs.isLoading || appointments.isLoading ? (
+                {jobs.isLoading || appointments.isLoading || summary.loading ? (
                   <Skeleton className="mx-auto h-6 w-10" />
                 ) : (
                   stat.value

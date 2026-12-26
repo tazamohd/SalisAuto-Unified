@@ -79,12 +79,12 @@ this tree has run in; no credential for any of them exists in the repository.
 | **User flow / screens** | `POST /invoices/:id/checkout` (`server/src/routes/payments.ts:326`), `POST /gateway-payments/:id/confirm` (`:426`), `POST /credit-notes/:id/card-refund` (`:490`), `POST /webhooks/payments/moyasar` (`:759`). Counter alternative: `POST /invoices/:id/payments`. **No app screen calls the gateway** — the customer app's saved-card path is the separate tokeniser (A14). |
 | **Exact source call site** | `server/src/integrations/payments.ts:218` — `callProvider('Moyasar', { method, url: `${base}${path}`, headers: { authorization } })`; base `MOYASAR_API_BASE`. Endpoints used: `POST /invoices`, `POST /payments`, `GET /payments/:id`, `GET /invoices/:id`, `POST /payments/:id/refund`. |
 | **Port / adapter** | `PaymentGateway` — our own interface (`server/src/integrations/payments.ts`), not under `gov/`. Adapters: `mockGateway` (`:129`) and `moyasarGateway` (`:214`). A live adapter **exists**. |
-| **Current state** | **Unconfigured.** `paymentGatewayFor()` returns the refusing gateway unless `PAYMENT_GATEWAY=moyasar` and all four keys are present. A live selection with a key missing stays unconfigured — no fallback to mock. |
-| **Credentials (names only)** | `PAYMENT_GATEWAY`, `MOYASAR_SECRET_KEY`, `MOYASAR_PUBLISHABLE_KEY`, `MOYASAR_WEBHOOK_SECRET`, `MOYASAR_WEBHOOK_VERIFY`, `MOYASAR_API_BASE`, `PAYMENT_CALLBACK_URL`, `PAYMENT_CURRENCY`. |
-| **Webhook & security** | `POST /webhooks/payments/moyasar`. Signature verified at `routes/payments.ts:767` via `gateway.verifyWebhook()`: HMAC-SHA256 of the raw body in `x-moyasar-signature`, **or** Moyasar's `secret_token` scheme (echoed in the body — weaker, it does not bind the body; `payments.ts:305-318`). Redelivery is recognised by event id (`webhook_events`). **Every capture re-reads the payment from Moyasar with the secret key and checks amount and currency before money is recorded** — a forged webhook can at worst make us look. A card number never reaches this API: hosted checkout or a browser token. |
+| **Current state** | **Per workshop, off by default** (26 Dec 2026). Each workshop uses its own Moyasar account; see `docs/gov-access/online-payment.md`. Never run against a sandbox or live account. |
+| **Credentials (names only)** | Deployment: `PAYMENT_GATEWAY`, `MOYASAR_API_BASE`, `PAYMENT_CALLBACK_URL`, `PAYMENT_CURRENCY`. Per workshop, sealed: `MOYASAR_SECRET_KEY`, `MOYASAR_PUBLISHABLE_KEY`, `MOYASAR_WEBHOOK_SECRET`. |
+| **Webhook & security** | `POST /webhooks/payments/moyasar/{organisation id}`, proved by the workshop's `secret_token`. Redelivery is recognised by event id. Every capture re-reads the payment from Moyasar with the workshop's secret key and checks amount and currency before money is recorded. A card number never reaches this API. |
 | **KSA authorization evidence needed** | Moyasar is described in our own register as "a payment service provider licensed by SAMA" — **our own prose, not verified evidence**. The owner must hold the merchant agreement, the licence/registration reference of the acquirer actually processing the cards, and the live-mode activation evidence. Confirm the signing scheme with Moyasar before launch rather than assuming HMAC. |
 | **Data residency / PDPL** | Cardholder data never enters our systems (tokenisation at the browser). What does: the customer's name, the invoice amount and description, and the org id sent as metadata. The provider's region and its role as a sub-processor must be recorded under G-07. |
-| **Owner action** | Complete merchant onboarding and live activation; set the four keys; add the webhook URL in the Moyasar dashboard for `payment_paid`/`payment_failed` with the same secret; set `PAYMENT_CALLBACK_URL` to the app's payment-return screen (which must call `POST /gateway-payments/:id/confirm`); restart; run one live payment and one live refund; record the evidence in `docs/gov-access/payment-acceptance.md` §4–§6. |
+| **Owner action** | `docs/17_API_INTEGRATION/PROVIDERS.md` §3.3. |
 | **MVP truly needs it?** | **Yes for online card acceptance (CAP-BILLING).** But **not exclusively**: the counter path `POST /invoices/:id/payments` completes a sale with no gateway at all, and the whole workshop flow can be run on it. Moyasar is the *better* experience, not the *only* one. **Do not let it become a blocker that stops the counter flow shipping.** |
 
 ### A2 — SMS and one-time codes (Unifonic)
@@ -260,16 +260,16 @@ this tree has run in; no credential for any of them exists in the repository.
 
 | Field | Evidence |
 |---|---|
-| **User flow / screens** | `POST /customer-app/invoices/:id/pay-online` (`server/src/routes/customer-work.ts:279`); screens Customer App Orders and Client Portal Invoices. |
-| **Exact source call site** | **None.** `server/src/gov/ports/online-payment.ts:53` — `onlinePaymentProvider()` raises `GovAccessNotConfigured`; the route turns it into a 503 in both languages (`customer-work.ts:288`). |
-| **Port / adapter** | `OnlinePaymentProvider` (`createCharge`) — our own interface, **no adapter registered**. |
-| **Current state** | **Port built, no provider.** No endpoint, no field name, no code path returns a `paid` result without a source behind it. |
-| **Credentials (names only)** | **None exist.** |
-| **Webhook & security** | None yet. The future shape is already understood from A1: a provider callback settles the invoice, and the gate pass reads the invoice status — so a provider callback that settles an invoice releases the gate pass with no further change. |
+| **User flow / screens** | `POST /customer-app/invoices/:id/card-payment` and its confirm and cancel routes (`server/src/routes/customer-payments.ts`); the invoice in the customer app and the client portal, and the payment return page. |
+| **Exact source call site** | The same `PaymentGateway` the staff checkout uses (A1), through `server/src/modules/payments/payments.service.ts`. The earlier `OnlinePaymentProvider` port was retired on 26 December 2026 (`docs/gov-access/online-payment.md`). |
+| **Port / adapter** | `PaymentGateway`, one interface for both. Its live adapter is Moyasar's; the owner has not chosen a provider. |
+| **Current state** | **Built, no provider connected.** With none configured the app offers no card payment and the server answers 503 in both languages. |
+| **Credentials (names only)** | As A1. |
+| **Webhook & security** | As A1: a signed notice, re-read at the provider before anything is recorded, and a background check if the notice is lost. |
 | **KSA authorization evidence needed** | If the provider is an acquirer, the same SAMA question as A1. |
 | **Data residency / PDPL** | As A1. |
-| **Owner action** | Decide whether "pay online" is Moyasar (A1) reused through the existing `PaymentGateway` or a second provider behind `OnlinePaymentProvider`. **The first is cheaper and already built** — and note that `PaymentGateway` and `OnlinePaymentProvider` are two interfaces for one job, which is worth settling before a second adapter is written. |
-| **MVP truly needs it?** | **No.** The customer can pay at the counter, and the MVP's own screens already render "pay at the counter" as a real option. |
+| **Owner action** | Choose the provider and open the merchant account. |
+| **MVP truly needs it?** | **Yes**, by the owner's decision of 26 December 2026. |
 
 ### B3 — Card tokenisation for the customer wallet — G-33
 

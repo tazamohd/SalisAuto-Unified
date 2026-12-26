@@ -5,14 +5,16 @@ import { Icon } from '@/components/ui/Icon'
 import { Input } from '@/components/ui/Input'
 import { Select } from '@/components/ui/Select'
 import { useToast } from '@/components/ui/Toast'
-import { RepositoryError } from '@/data/repository'
+import { endOfWorkshopDay } from '@/lib/estimate-validity'
+import { refusalText } from '@/lib/refusal-text'
+import { workshopToday } from '@/lib/workshopTimeZone'
 import { queryKeys, useCollection, useCreate, type RowOf } from '@/data/useCollection'
 import { usePreferences } from '@/providers/PreferencesProvider'
+import { lineToInput, type EstimateLineInput } from './api'
 import { fetchCannedJobLines } from './canned-job-api'
+import { PastDayNote } from './EstimateValidity'
 import { StagePanel } from './StageFrame'
 import type { JobRow } from './stages'
-
-type Line = { description: string; kind: 'part' | 'labour'; qty: number; unitPriceHalalas: number; partSku?: string; descriptionAr?: string }
 
 /** Opens the estimate for a job card that has none (workshop flow, phase 3).
  *
@@ -21,8 +23,8 @@ type Line = { description: string; kind: 'part' | 'labour'; qty: number; unitPri
  *  the shop's own canned jobs, or a single line typed at the counter. The
  *  customer and vehicle are the card's — the server takes them from it — and
  *  every figure on the estimate is the server's sum. */
-export function CreateEstimatePanel({ job }: { job: JobRow }) {
-  const { t } = usePreferences()
+export function CreateEstimatePanel({ job, onCreated }: { job: JobRow; onCreated?: () => void }) {
+  const { t, rtl } = usePreferences()
   const toast = useToast()
   const client = useQueryClient()
   const create = useCreate('estimates')
@@ -34,28 +36,26 @@ export function CreateEstimatePanel({ job }: { job: JobRow }) {
   const [kind, setKind] = useState<'part' | 'labour'>('labour')
   const [qty, setQty] = useState('1')
   const [price, setPrice] = useState('')
+  const [validUntil, setValidUntil] = useState('')
   const [saving, setSaving] = useState(false)
 
   const typedPriceHalalas = /^\d+(\.\d{1,2})?$/.test(price.trim()) ? Math.round(Number(price.trim()) * 100) : null
   const typedQty = /^\d+(\.\d{1,3})?$/.test(qty.trim()) ? Number(qty.trim()) : null
   const typedReady = description.trim().length > 0 && typedPriceHalalas !== null && typedQty !== null && typedQty > 0
-  const ready = Boolean(cannedJobId) || typedReady
+  /* A day already gone would open the quote lapsed. */
+  const today = workshopToday()
+  const validUntilAt = endOfWorkshopDay(validUntil)
+  const dateReady = validUntil === '' || (validUntilAt !== null && validUntil >= today)
+  const ready = (Boolean(cannedJobId) || typedReady) && dateReady
 
   async function submit() {
     if (!ready) return
     setSaving(true)
     try {
-      let lines: Line[]
+      let lines: EstimateLineInput[]
       if (cannedJobId) {
         const { rows } = await fetchCannedJobLines(cannedJobId)
-        lines = rows.map((row) => ({
-          description: row.description,
-          descriptionAr: row.descriptionAr ?? undefined,
-          kind: row.kind === 'labour' ? 'labour' : 'part',
-          qty: row.qty,
-          unitPriceHalalas: row.unitPriceHalalas,
-          partSku: row.partSku ?? undefined,
-        }))
+        lines = rows.map(lineToInput)
       } else {
         lines = [{ description: description.trim(), kind, qty: typedQty as number, unitPriceHalalas: typedPriceHalalas as number }]
       }
@@ -65,14 +65,16 @@ export function CreateEstimatePanel({ job }: { job: JobRow }) {
           customerName: job.cust,
           vehicleLabel: job.veh,
           lines,
+          ...(validUntilAt ? { validUntil: validUntilAt } : {}),
         } as unknown as Partial<RowOf<'estimates'>>,
       })
       await client.invalidateQueries({ queryKey: queryKeys.all('estimates') })
       toast.show({ title: t('Estimate created'), description: job.id })
+      onCreated?.()
     } catch (cause) {
       toast.show({
         title: t('Could not create the estimate'),
-        description: cause instanceof RepositoryError ? cause.message : t('Something went wrong. Nothing was saved.'),
+        description: refusalText(cause, t, rtl),
         error: true,
       })
     } finally {
@@ -92,7 +94,7 @@ export function CreateEstimatePanel({ job }: { job: JobRow }) {
             <option value="">{t('No package — type the first line below')}</option>
             {active.map((row) => (
               <option key={row._id} value={row._id}>
-                {row.name} · {(row.priceHalalas / 100).toFixed(2)} SAR
+                {`${(rtl && row.nameAr) || row.name} · \u2066${(row.priceHalalas / 100).toFixed(2)} SAR\u2069`}
               </option>
             ))}
           </Select>
@@ -120,6 +122,11 @@ export function CreateEstimatePanel({ job }: { job: JobRow }) {
             </label>
           </div>
         )}
+        <label className="flex flex-col gap-1 self-start text-sm font-semibold text-heading">
+          {t('Price holds until (optional)')}
+          <Input type="date" dir="ltr" min={today} value={validUntil} onChange={(e) => setValidUntil(e.target.value)} />
+        </label>
+        {validUntil && !dateReady ? <PastDayNote /> : null}
         <div className="flex justify-end">
           {/* The screen's one orange action while no estimate exists: nothing
             * else on the estimate stage can be done before this. */}

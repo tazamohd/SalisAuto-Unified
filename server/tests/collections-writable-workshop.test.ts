@@ -157,6 +157,11 @@ const SPECS: RecordSpec[] = [
     bulkDelete: '/api/v1/drivers/bulk-delete',
     export: '/api/v1/drivers/export',
     ...VEHICLES,
+    /* The licence and iqama go only to roles that may change vehicles. */
+    hiddenFromReader: [
+      ...['licenceNumber', 'licenceExpiresOn', 'licenceState', 'licenceDaysRemaining'],
+      ...['iqamaNumber', 'iqamaExpiresOn', 'iqamaState', 'iqamaDaysRemaining'],
+    ],
     bodies: async () => [
       { name: 'Faisal Al-Harbi', licenceNumber: `10${Date.now()}`, licenceExpiresOn: '2030-01-01' },
       { name: 'Majed Al-Otaibi', licenceNumber: `20${Date.now()}`, licenceExpiresOn: '2030-01-01' },

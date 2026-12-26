@@ -100,6 +100,7 @@ import {
   formatSar,
   parseCsv,
   validateImportRow,
+  type BankAccountOpeningBalance,
   type BankMatchKind,
   type BankStatementDirection,
   type ImportRowError,
@@ -111,7 +112,7 @@ import type { Principal, Tx } from '../../db/tenant'
 import { GovAccessNotConfigured } from '../../gov/ports/document-verifier'
 import { bankFeedProvider } from '../../gov/ports/bank-feed'
 import type { RequestMeta } from '../../http/context'
-import { badRequest, conflict, externalDependencyUnavailable, notFound, ruleViolated } from '../../http/errors'
+import { badRequest, conflict, externalDependencyUnavailable, notFound, ruleViolated, forbidden } from '../../http/errors'
 import { count } from '../../present'
 import * as repo from './bank.repository'
 import type { AccountSummaryRow, StatementRow } from './bank.repository'
@@ -638,14 +639,30 @@ function asMatchConflict(error: unknown): unknown {
 }
 /* ============================================================ use cases */
 
-/** Per-account directory figures and their totals, summed in SQL over every
- *  statement line the tenant holds. No available balance is claimed: an
- *  imported statement has no verified opening balance. */
-export async function accountSummary(tx: Tx, orgId: string) {
-  const accounts: AccountSummaryRow[] = await repo.summariseAccounts(tx, orgId)
+/** Whether row-level security shows this principal every statement line of the
+ *  organization. The scopes named are the ones `r_branch` lets through
+ *  (`drizzle/0005`); any other is confined to a branch, and a scope added
+ *  later is taken for confined until somebody says otherwise here. */
+function seesEveryLine(principal: Principal): boolean {
+  return principal.scope === 'all' || principal.scope === 'org' || principal.scope === 'platform'
+}
+
+/** Per-account figures and their totals, summed in SQL over every statement
+ *  line the tenant holds. An account's **balance** is reported only once it
+ *  has an opening balance (`setOpeningBalance`): before that the three
+ *  balance fields are null, because an imported statement says how an
+ *  account moved and never what it held. A reader who does not see every
+ *  branch is told the balance is withheld (`seesEveryLine`). The totals cover
+ *  lines only — a sum of balances would leave out every account without an
+ *  opening balance and read low by exactly those. */
+export async function accountSummary(tx: Tx, principal: Principal) {
+  const accounts: AccountSummaryRow[] = await repo.summariseAccounts(tx, principal.orgId, {
+    everyLine: seesEveryLine(principal),
+  })
   const total = (pick: (row: AccountSummaryRow) => number) => accounts.reduce((sum, row) => sum + pick(row), 0)
   return {
     accounts,
+    mayRecordOpeningBalance: seesEveryLine(principal),
     totals: {
       accountCount: accounts.length,
       lineCount: total((r) => r.lineCount),
@@ -658,6 +675,78 @@ export async function accountSummary(tx: Tx, orgId: string) {
       unmatchedNetMovementHalalas: total((r) => r.unmatchedNetMovementHalalas),
     },
   }
+}
+
+/* ------------------------------------------------------- the opening balance */
+
+/** Records or replaces the opening balance of one bank account (FI6), and
+ *  returns the account as the summary reports it from now on.
+ *
+ *  One balance per account label. A label that has none is created by
+ *  recording it — a new account gets its opening balance before its first
+ *  statement is imported — and recording again replaces the figure and the
+ *  day. The audit trail keeps the figure that was replaced: a balance that
+ *  moves after a reconciliation was run against it is the first thing an
+ *  auditor asks about. So the row is read and written under one lock on the
+ *  account: two people changing it at once go one after the other, and each
+ *  entry names the figure it really replaced.
+ *
+ *  Nothing is posted. This is the bank's own figure, entered by the
+ *  accountant from the bank statement; the ledger has its own opening
+ *  balances (`routes/opening-balances.ts`).
+ *
+ *  A writer confined to a branch is refused: the figure is not theirs to
+ *  read, so recording one would replace a balance they cannot see.
+ *
+ *  The route has checked `accounting:e` and the contract has validated
+ *  `input` (`bankAccountOpeningBalance`). */
+export async function setOpeningBalance(
+  tx: Tx,
+  principal: Principal,
+  input: BankAccountOpeningBalance,
+  meta: AuditMeta = {},
+): Promise<AccountSummaryRow> {
+  const { account, openingBalanceHalalas, asOf } = input
+  if (!seesEveryLine(principal)) {
+    throw forbidden('Only an account with access to all branches can record a bank opening balance.', { en: 'Only an account with access to all branches can record a bank opening balance.', ar: 'لا يسجّل الرصيد الافتتاحي للبنك إلا حساب يطّلع على جميع الفروع.' })
+  }
+  /* Before the read: a figure read ahead of the lock can be replaced while
+   * this transaction waits, and the audit entry would name the wrong one. */
+  await repo.lockOpeningBalance(tx, principal.orgId, account)
+  const existing = await repo.findBankAccount(tx, principal.orgId, account)
+
+  const written = await repo.upsertOpeningBalance(tx, {
+    id: existing?.id ?? ulid(),
+    orgId: principal.orgId,
+    account,
+    openingBalanceHalalas,
+    openingAsOf: asOf,
+    createdBy: principal.userId,
+    updatedBy: principal.userId,
+  })
+  if (!written) throw notFound('Bank account')
+
+  await writeAudit(tx, {
+    actor: principal,
+    action: written.created ? 'create' : 'update',
+    entity: 'bank_account',
+    entityId: written.id,
+    ...(existing
+      ? { before: { openingBalanceHalalas: Number(existing.openingBalanceHalalas), openingAsOf: existing.openingAsOf } }
+      : {}),
+    after: { account, openingBalanceHalalas, openingAsOf: asOf },
+    reason: written.created
+      ? `bank account ${account} opening balance recorded`
+      : `bank account ${account} opening balance replaced`,
+    ...meta,
+  })
+
+  /* Read back through the same query the screen reads, so what the route
+   * returns is what the screen will show. */
+  const summary = await repo.summariseAccounts(tx, principal.orgId, { everyLine: seesEveryLine(principal) })
+  const row = summary.find((candidate) => candidate.account === account)
+  if (!row) throw new Error(`bank account ${account}: not in its own organization's summary after recording`)
+  return row
 }
 
 export interface StatementImportResult {

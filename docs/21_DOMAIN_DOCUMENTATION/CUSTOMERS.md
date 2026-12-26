@@ -12,7 +12,7 @@
 
 # Domain — Customer management
 
-**Status:** GENERATED · **Capability:** CAP-CUSTOMERS · **Sources as of:** 2026-12-14
+**Status:** GENERATED · **Capability:** CAP-CUSTOMERS · **Sources as of:** 2026-12-26
 
 ## Purpose and scope
 
@@ -40,7 +40,7 @@ The grant says *which module*. The data scope says *which rows*, and it is enfor
 | Table | Columns | Tenant | Branch | Soft delete | RLS | Money columns |
 | --- | --- | --- | --- | --- | --- | --- |
 | `fleets` | 23 | yes | yes | yes | yes | `contract_value_halalas`, `monthly_budget_halalas`, `auto_approval_limit_halalas` |
-| `customers` | 20 | yes | yes | yes | yes | `total_spent_halalas` |
+| `customers` | 22 | yes | yes | yes | yes | `total_spent_halalas` |
 | `partners` | 45 | yes | yes | yes | yes | `credit_limit_halalas` |
 
 ### Relationships
@@ -49,10 +49,10 @@ The grant says *which module*. The data scope says *which rows*, and it is enfor
 | --- | --- | --- | --- | --- |
 | `fleets` | `org_id` | `organizations` | mandatory | FK |
 | `fleets` | `branch_id` | `branches` | optional | **convention only** |
-| `customers` | `org_id` | `fleets` | mandatory | FK |
+| `customers` | `org_id` | `organizations` | mandatory | FK |
 | `customers` | `branch_id` | `branches` | optional | **convention only** |
 | `customers` | `fleet_id` | `fleets` | optional | FK |
-| `partners` | `org_id` | `customers` | mandatory | FK |
+| `partners` | `org_id` | `organizations` | mandatory | FK |
 | `partners` | `branch_id` | `branches` | optional | **convention only** |
 | `partners` | `customer_id` | `customers` | optional | FK |
 | `partners` | `supplier_id` | `suppliers` | optional | FK |
@@ -67,9 +67,9 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 
 | Method | Path | Permission | Kind | Idempotent | Tests |
 | --- | --- | --- | --- | --- | --- |
-| GET | `/api/v1/customers` | customers:? | generated | — | 38 |
-| POST | `/api/v1/customers` | customers:? | generated | — | 47 |
-| DELETE | `/api/v1/customers/:id` | customers:? | generated | — | 10 |
+| GET | `/api/v1/customers` | customers:? | generated | — | 45 |
+| POST | `/api/v1/customers` | customers:? | generated | — | 57 |
+| DELETE | `/api/v1/customers/:id` | customers:? | generated | — | 11 |
 | GET | `/api/v1/customers/:id` | customers:? | generated | — | 16 |
 | PATCH | `/api/v1/customers/:id` | customers:? | generated | — | 11 |
 | GET | `/api/v1/customers/:id/history` | customers:v | explicit | — | 1 |
@@ -97,7 +97,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/partners` | customers:? | generated | — | 2 |
 | POST | `/api/v1/partners` | customers:? | generated | — | 2 |
 | GET | `/api/v1/partners/:id` | customers:? | generated | — | 4 |
-| PATCH | `/api/v1/partners/:id` | customers:? | generated | — | 8 |
+| PATCH | `/api/v1/partners/:id` | customers:? | generated | — | 11 |
 | GET | `/api/v1/partners/:id/history` | customers:v | explicit | — | 1 |
 | POST | `/api/v1/partners/bulk-update` | customers:? | generated | — | 1 |
 | GET | `/api/v1/partners/export` | customers:? | generated | — | 2 |

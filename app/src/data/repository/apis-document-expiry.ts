@@ -23,6 +23,7 @@ export type ExpiryDocumentKind =
   | 'periodic_inspection'
   | 'driving_licence'
   | 'iqama'
+  | 'certificate'
 
 /** How loudly an alert speaks. A statement about time and nothing else: the
  *  closer the date, the more urgent. What an expired document *permits* is a
@@ -38,7 +39,7 @@ export interface ExpiryAlertRow {
   _updatedAt: string
   /** The vehicle's id or the driver's id. */
   subjectId: string
-  subjectKind: 'vehicle' | 'driver'
+  subjectKind: 'vehicle' | 'driver' | 'certificate'
   kind: ExpiryDocumentKind
   /** A plate for a vehicle, the holder's name for a driver. */
   subjectLabel: string

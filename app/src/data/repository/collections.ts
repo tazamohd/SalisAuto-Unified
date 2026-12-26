@@ -24,6 +24,8 @@ import type {
 import type { EntityMeta } from './types'
 import type {
   AppointmentRow,
+  ServiceCatalogRow,
+  ArrivalSignoffRow,
   BankStatementRow,
   BranchRow,
   CannedJobRow,
@@ -133,13 +135,35 @@ export interface NextGenTechnologyRow extends EntityMeta {
   integrationStatus?: string
 }
 
+/** One check, as a recorded QC attempt holds it: the key, the label the
+ *  inspector saw, and whether the item passed. The server writes the
+ *  checklist it was given, one entry per item on the garage's list. */
+export interface QcChecklistEntry {
+  key: string
+  label: string
+  labelAr?: string
+  passed: boolean
+  note?: string
+}
+
 export interface QualityControlRow extends EntityMeta {
   id: string
   jobCardId: string
   status: string
   passed: boolean
+  /** The decision itself: `pass` or `return`. `status` is the server's word
+   *  for the same thing (`passed` / `returned`). */
+  result?: string
+  /** What was checked, as the inspector saw it. */
+  checklist?: QcChecklistEntry[]
   inspectedBy?: string
+  /** Who that is, by name; null when the person is gone. */
+  inspectedByName?: string | null
   inspectedAt?: string
+  /** The road test: metres driven, and the odometer after it. Null when none
+   *  was recorded. */
+  roadTestM?: number | null
+  odometerAfterKm?: number | null
   notes?: string
 }
 
@@ -210,6 +234,7 @@ export interface Repository {
   declinedJobs: Collection<DeclinedJobRow>
   inspectionFindings: Collection<InspectionFindingRow>
   inspectionMedia: Collection<InspectionMediaRow>
+  arrivalSignoffs: Collection<ArrivalSignoffRow>
   deliverySignoffs: Collection<DeliverySignoffRow>
   gatePasses: Collection<GatePassRow>
   cannedJobs: Collection<CannedJobRow>
@@ -217,8 +242,15 @@ export interface Repository {
   fleets: Collection<WithMeta<(typeof T.FLEETS)[number]>>
   parts: Collection<PartRow>
   warehouseZones: Collection<WarehouseZoneRow>
-  technicians: Collection<WithMeta<(typeof T.TECHS)[number]>>
+  /* `active` is the server's answer to "is this person still here". The
+   *  `technicians` table has no status column, so it is read from the staff
+   *  account behind the row (`server/src/registry/domains/team.ts`). Optional:
+   *  a fixture row carries no account and no flag, and a server that predates
+   *  the field sends none either - the roster itself is then the list of
+   *  people working here. */
+  technicians: Collection<WithMeta<(typeof T.TECHS)[number]> & { active?: boolean }>
   services: Collection<WithMeta<(typeof T.SERVICES)[number]>>
+  serviceCatalog: Collection<ServiceCatalogRow>
   leads: Collection<WithMeta<(typeof T.LEADS)[number]>>
   opportunities: Collection<WithMeta<(typeof T.OPPORTUNITIES)[number]>>
   campaigns: Collection<WithMeta<(typeof T.CAMPAIGNS)[number]>>
@@ -365,12 +397,14 @@ export const ENDPOINTS: Readonly<Record<CollectionKey, string>> = {
   /* ── end MM-01 ── */
   fleets: 'fleets',
   services: 'services',
+  serviceCatalog: 'service-catalog',
   jobs: 'jobs',
   appointments: 'appointments',
   estimates: 'estimates',
   declinedJobs: 'declined-jobs',
   inspectionFindings: 'inspection-findings',
   inspectionMedia: 'inspection-media',
+  arrivalSignoffs: 'arrival-signoffs',
   deliverySignoffs: 'delivery-signoffs',
   gatePasses: 'gate-passes',
   cannedJobs: 'canned-jobs',

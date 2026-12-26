@@ -11,12 +11,7 @@
  */
 import { ulid } from 'ulid'
 import {
-  CsvParseError,
-  IMPORT_MAX_CHARS,
-  IMPORT_MAX_ROWS,
   IMPORT_SPECS,
-  checkImportHeaders,
-  parseCsv,
   validateImportRow,
   type GenericImportEntity,
   type ImportResult,
@@ -26,12 +21,13 @@ import {
 import { writeAudit } from '../../audit/audit'
 import type { Principal, Tx } from '../../db/tenant'
 import type { RequestMeta } from '../../http/context'
-import { ApiError, badRequest, notFound } from '../../http/errors'
+import { notFound } from '../../http/errors'
 import { importOdooAccounts } from '../../odoo-import/accounts'
 import { importOdooPartners } from '../../odoo-import/partners'
 import { collectionByKey, type CollectionDef } from '../../registry'
 import { WRITERS, type Writer } from '../../writers/writers'
 import * as repo from './data-import.repository'
+import { readImportFile, validationFailed } from './read'
 
 /** Request facts for the audit trail; empty when no request is behind the call. */
 export type AuditMeta = Partial<RequestMeta>
@@ -39,6 +35,7 @@ export type AuditMeta = Partial<RequestMeta>
 interface ValidRow {
   line: number
   input: Record<string, unknown>
+  lookups: Record<string, string>
 }
 
 /** Where a generic import writes: the entity's collection and its writer. */
@@ -56,11 +53,34 @@ export function importTarget(entity: GenericImportEntity): ImportTarget {
   return { def, writer }
 }
 
-function validationFailed(errorCount: number, rows: number): ApiError {
-  return new ApiError(
-    'validation_failed',
-    `${errorCount} problem(s) in ${rows} row(s); nothing was imported. Run a dry run to see each one.`,
-  )
+/** Resolves the `lookup` columns (`IMPORT_SPECS`) to the ids the schema takes,
+ *  under the caller's RLS, so a file from another system can link a vehicle to
+ *  its owner by phone. A phone no live customer of this tenant has is a row
+ *  error — never a vehicle silently imported without its owner. */
+async function resolveLookups(tx: Tx, entity: GenericImportEntity, valid: ValidRow[], errors: ImportRowError[], rejected: Set<number>) {
+  if (entity !== 'vehicles') return
+  const phones = [...new Set(valid.map((row) => row.lookups.customerPhone).filter((v): v is string => !!v))]
+  if (phones.length === 0) return
+  const byPhone = new Map((await repo.findCustomersByPhone(tx, phones)).map((row) => [row.phone, row]))
+  for (const row of valid) {
+    const phone = row.lookups.customerPhone
+    if (!phone || rejected.has(row.line)) continue
+    if (row.input.customerId !== undefined) {
+      errors.push({ line: row.line, column: 'customerPhone', message: 'give customerPhone or customerId, not both' })
+      rejected.add(row.line)
+      continue
+    }
+    const customer = byPhone.get(phone)
+    if (!customer) {
+      errors.push({ line: row.line, column: 'customerPhone', message: `no customer with phone "${phone}" (import customers first)` })
+      rejected.add(row.line)
+      continue
+    }
+    row.input.customerId = customer.id
+    // The vehicle lists show `ownerName`, not a join, so a row that names its
+    // owner only by phone takes the customer's name.
+    if (!row.input.ownerName) row.input.ownerName = customer.name
+  }
 }
 
 async function judge(
@@ -69,27 +89,14 @@ async function judge(
   csv: string,
 ): Promise<{ result: Omit<ImportResult, 'dryRun' | 'created'>; valid: ValidRow[] }> {
   const spec = IMPORT_SPECS[entity]
-  let doc
-  try {
-    doc = parseCsv(csv, { maxRows: IMPORT_MAX_ROWS, maxChars: IMPORT_MAX_CHARS })
-  } catch (error) {
-    if (error instanceof CsvParseError) throw badRequest(error.message, 'csv')
-    throw error
-  }
-  const headerProblems = checkImportHeaders(spec, doc.headers)
-  if (headerProblems.length > 0) {
-    throw badRequest(
-      `${headerProblems.join('; ')}. Accepted columns: ${spec.columns.map((c) => c.name).join(', ')}.`,
-      'csv',
-    )
-  }
+  const doc = readImportFile(spec, csv)
 
   const errors: ImportRowError[] = []
   const valid: ValidRow[] = []
   doc.rows.forEach((cells, index) => {
     const line = doc.lines[index] ?? index + 2
     const judged = validateImportRow(spec, doc.headers, cells, line)
-    if (judged.input) valid.push({ line, input: judged.input })
+    if (judged.input) valid.push({ line, input: judged.input, lookups: judged.lookups })
     else errors.push(...judged.errors)
   })
 
@@ -97,15 +104,18 @@ async function judge(
   const rejected = new Set<number>()
   for (const key of repo.UNIQUE_KEYS[entity]) {
     const firstSeen = new Map<string, number>()
+    const keyOf = (value: unknown): string | null =>
+      typeof value === 'string' && value !== '' ? key.key(value) : null
     for (const row of valid) {
       const value = row.input[key.field]
-      if (typeof value !== 'string' || value === '') continue
-      const prior = firstSeen.get(value)
+      const k = keyOf(value)
+      if (k === null) continue
+      const prior = firstSeen.get(k)
       if (prior !== undefined) {
-        errors.push({ line: row.line, column: key.field, message: `duplicates line ${prior} ("${value}")` })
+        errors.push({ line: row.line, column: key.field, message: `duplicates line ${prior} ("${String(value)}")` })
         rejected.add(row.line)
       } else {
-        firstSeen.set(value, row.line)
+        firstSeen.set(k, row.line)
       }
     }
     const values = [...firstSeen.keys()]
@@ -114,12 +124,29 @@ async function judge(
     const taken = new Set(existing.map((row) => row.value))
     for (const row of valid) {
       const value = row.input[key.field]
-      if (typeof value === 'string' && taken.has(value) && !rejected.has(row.line)) {
+      const k = keyOf(value)
+      if (typeof value === 'string' && k !== null && taken.has(k) && !rejected.has(row.line)) {
         errors.push({ line: row.line, column: key.field, message: `a record with ${key.field} "${value}" already exists` })
         rejected.add(row.line)
       }
     }
   }
+
+  /* References to records that must already exist. */
+  for (const ref of repo.REFERENCES[entity] ?? []) {
+    const values = [...new Set(valid.map((row) => row.input[ref.field]).filter((v): v is string => typeof v === 'string' && v !== ''))]
+    if (values.length === 0) continue
+    const known = new Set((await repo.findLiveValues(tx, ref, values)).map((row) => row.value))
+    for (const row of valid) {
+      const value = row.input[ref.field]
+      if (typeof value === 'string' && value !== '' && !known.has(value) && !rejected.has(row.line)) {
+        errors.push({ line: row.line, column: ref.field, message: `no ${ref.label} "${value}"` })
+        rejected.add(row.line)
+      }
+    }
+  }
+
+  await resolveLookups(tx, entity, valid, errors, rejected)
 
   const accepted = valid.filter((row) => !rejected.has(row.line))
   errors.sort((a, b) => a.line - b.line)
@@ -127,6 +154,15 @@ async function judge(
     result: { entity, rows: doc.rows.length, valid: accepted.length, errors },
     valid: accepted,
   }
+}
+
+/** The order a file's rows are written in: file order, except that employees
+ *  who state their own number go first. The writer assigns a blank number at
+ *  insert time, so it must already see every number the file claims — or a
+ *  blank row could take one that a later row states. */
+function writeOrder(entity: GenericImportEntity, rows: ValidRow[]): ValidRow[] {
+  if (entity !== 'employees') return rows
+  return [...rows.filter((row) => row.input.employeeNumber), ...rows.filter((row) => !row.input.employeeNumber)]
 }
 
 /** A generic import: judged, and — unless it is a dry run — written in full or
@@ -147,7 +183,7 @@ export async function importRows(
   if (dryRun) return { ...result, dryRun: true, created: 0 } satisfies ImportResult
   if (result.errors.length > 0) throw validationFailed(result.errors.length, result.rows)
 
-  for (const row of valid) {
+  for (const row of writeOrder(entity, valid)) {
     const columns = await writer.toColumns(row.input, { tx, principal }, null)
     const inserted = await repo.insertImportedRow(tx, def.table, {
       id: ulid(),
@@ -158,6 +194,8 @@ export async function importRows(
       updatedBy: principal.userId,
     })
     if (!inserted) throw notFound(def.entity)
+    /* A writer's child rows, exactly as the generic create writes them. */
+    if (writer.afterWrite) await writer.afterWrite({ tx, principal }, inserted, row.input, null)
     await writeAudit(tx, {
       actor: principal,
       action: 'create',

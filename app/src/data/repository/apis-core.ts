@@ -222,11 +222,33 @@ export interface ReportRange {
   to?: string
 }
 
+/** Notes and cash of a period, each by its own date: a note by the day it was
+ *  issued, money by the day it was paid. In integer halalas. */
+export interface PeriodActivity {
+  creditNoteCount: number
+  creditNoteHalalas: number
+  debitNoteCount: number
+  debitNoteHalalas: number
+  /** Invoiced plus debit notes less credit notes. Not recognized revenue,
+   *  which only the ledger reports. */
+  netInvoicedHalalas: number
+  /** The three cash figures are null for a role that may not read payments. */
+  receivedHalalas: number | null
+  /** Money paid back, and payments that were cancelled. */
+  refundedHalalas: number | null
+  /** Received less refunded. */
+  collectedHalalas: number | null
+}
+
 /** The period totals `GET /invoices/summary` computes — what SalesReports and
  *  the invoice dashboards display. Every figure is integer halalas the server
  *  summed over the whole tenant scope, never a page the client added up. */
 export interface InvoiceSummary {
   range: { from: string | null; to: string | null }
+  /** The dated period's own notes and cash. Null when the request named no
+   *  dates or picked one status. `paidHalalas` below is different: everything
+   *  ever paid on the invoices issued in the period, whenever it was paid. */
+  period?: PeriodActivity | null
   count: number
   invoicedHalalas: number
   subtotalHalalas: number
@@ -234,6 +256,21 @@ export interface InvoiceSummary {
   discountHalalas: number
   paidHalalas: number
   outstandingHalalas: number
+  /** Statuses listed in `byStatus` but not added into the totals above: with
+   *  no status filter, the ones that are not a sale (draft, pending clearance,
+   *  rejected, cancelled). Empty when a single status was asked for. */
+  excludedStatuses?: string[]
+  /** How many invoices still carry money owed — the payable statuses
+   *  (unpaid, partly paid, overdue). The headline above is what was *billed*;
+   *  this is what is still *owed*, and it is a different set. */
+  payableCount?: number
+  /** What those invoices still owe, in halalas. */
+  payableOutstandingHalalas?: number
+  /** How many of them are late, by the one shared overdue rule (the due date
+   *  has passed and the invoice can still be paid), on the organization's day. */
+  overdueCount?: number
+  /** What the late ones owe, in halalas. */
+  overdueHalalas?: number
   byStatus: {
     status: string
     count: number
@@ -642,6 +679,10 @@ export function createDiagnosticsApi(baseUrl: string): DiagnosticsApi {
  *  authorising the spend. */
 export interface EstimateCustomerSignBody {
   challengeId: string
+  /** The version and total the customer was shown. The server refuses (409
+   *  `version_conflict`) once the estimate has moved on. */
+  version: number
+  totalHalalas: number
   signatureShape: 'drawn' | 'typed'
   signatureSvgPath?: string
   fullName?: string
@@ -706,7 +747,7 @@ export interface PublicEstimate {
     notes: string | null
     validUntil: string | null
   }
-  customer: { name: string; phone: string | null }
+  customer: { name: string }
   vehicle: { label: string; plate: string | null }
   advisor: { name: string }
   lines: Array<{

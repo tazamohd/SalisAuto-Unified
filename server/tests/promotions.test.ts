@@ -107,7 +107,7 @@ async function applyToEstimate(estimateId: string, code: string, bearer = adviso
 
 /* ─────────────────────────────── the arithmetic ─────────────────────────────── */
 
-describe('what a code is worth', () => {
+describe('what a code is worth — checkDiscountCode and the quote around it', () => {
   it('rounds a percentage half-up on the subtotal, in integer halalas', () => {
     /* 15 % of SAR 1,840.10 is SAR 276.015 — 27_602 or 27_601 halalas depending
      * on the rounding rule. Half-up says 27_602, and it has to be the same rule

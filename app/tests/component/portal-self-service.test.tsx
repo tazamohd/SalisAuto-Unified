@@ -380,6 +380,8 @@ describe('technician screens', () => {
     renderWithProviders(<TechnicianPortalDocumentation />, { role: 'technician' })
     expect(await screen.findByText('Front brake pad & rotor replacement')).toBeInTheDocument()
     expect(screen.getByText('Service bulletin')).toBeInTheDocument()
+    // The status is words, not the stored `in_progress`.
+    expect(screen.getByText(/^in progress$/i)).toBeInTheDocument()
   })
 
   it('Software: marks the tools that cover the technician’s own jobs', async () => {
@@ -497,6 +499,7 @@ describe('TechnicianPortalDocumentation — the phone composition', () => {
     const bulletin = screen.getByText('Service bulletin')
     expect(precedes(bulletin, title)).toBe(true)
     expect(screen.getByText('Job Card')).toBeInTheDocument()
+    expect(screen.getByText(/^in progress$/i)).toBeInTheDocument()
   })
 
   it('keeps the bulletin at the end of the wide row on a desktop', async () => {

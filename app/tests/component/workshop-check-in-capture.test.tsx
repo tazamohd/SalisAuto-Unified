@@ -32,8 +32,8 @@ describe('the check-in capture fields', () => {
 
     const half = await screen.findByRole('radio', { name: '1/2' })
     const empty = screen.getByRole('radio', { name: 'Empty' })
-    // The field opens at the half mark, which is a guess, not a reading.
-    expect(half).toHaveAttribute('aria-checked', 'true')
+    // The field opens with nothing chosen: a gauge nobody read is not a reading.
+    expect(half).toHaveAttribute('aria-checked', 'false')
 
     await user.click(empty)
     expect(empty).toHaveAttribute('aria-checked', 'true')
@@ -51,7 +51,7 @@ describe('the check-in capture fields', () => {
   it('puts the vehicle’s last odometer reading under the field, and links the two', async () => {
     renderWithProviders(<WorkshopCheckIn />, { role: 'owner', route: '/x' })
 
-    const field = await screen.findByLabelText('Odometer Reading')
+    const field = await screen.findByRole('textbox', { name: 'Odometer Reading' })
     const hintIds = (field.getAttribute('aria-describedby') ?? '').split(/\s+/)
     expect(hintIds.length).toBeGreaterThan(0)
 

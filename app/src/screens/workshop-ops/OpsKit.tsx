@@ -1,7 +1,7 @@
 /** Layout pieces shared by the nine pack-AC screens (BLK-013 wave 2), so each
  *  screen states what is real and what is absent the same way. */
 import { useState, type ReactNode } from 'react'
-import { useQueryClient } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Card } from '@/components/ui/Card'
 import { Icon } from '@/components/ui/Icon'
 import { KpiCard } from '@/components/ui/KpiCard'
@@ -9,8 +9,8 @@ import { Select } from '@/components/ui/Select'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { MobilePageHeader } from '@/components/shell/MobileShell'
 import { useToast } from '@/components/ui/Toast'
-import { RepositoryError } from '@/data/repository'
-import { useCollection } from '@/data/useCollection'
+import { isLive, repository, RepositoryError, type Paged } from '@/data/repository'
+import { MAX_PAGE_SIZE, useCollection } from '@/data/useCollection'
 import { refusalText } from '@/lib/refusal-text'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
@@ -205,8 +205,37 @@ export function VehicleSelect({ value, onChange }: { value: string; onChange: (i
 
 const FLOOR_STAGES = new Set(['checkin', 'inspection', 'estimate', 'repair', 'qc'])
 
+/** Every job card still on the workshop floor, not the first page of the job
+ *  list (API-003). The list endpoint pages at 25 when asked for no page size,
+ *  so a busy workshop's older floor jobs were never offered. Against the
+ *  server this asks for each floor stage and reads every page of it; the
+ *  fixture repository holds the whole set and its rows carry no stage, so
+ *  there the whole list is filtered here, a missing stage reading as check-in
+ *  as it always has. The key sits under `jobs`, so a job write refreshes it. */
+function useFloorJobs(enabled: boolean) {
+  return useQuery<readonly JobRow[], RepositoryError>({
+    queryKey: ['jobs', 'floor-select', isLive] as const,
+    enabled,
+    queryFn: async () => {
+      const read = async (filter?: Record<string, string>) => {
+        const rows: JobRow[] = []
+        // Bounded as `useWholeCollection` is: 50 pages of 200 per stage.
+        for (let page = 1; page <= 50; page += 1) {
+          const next = (await repository.jobs.list({ pageSize: MAX_PAGE_SIZE, page, ...(filter ? { filter } : {}) })) as Paged<JobRow>
+          rows.push(...next.rows)
+          if (next.rows.length < MAX_PAGE_SIZE || page >= next.page.totalPages) break
+        }
+        return rows
+      }
+      if (!isLive) return (await read()).filter((job) => FLOOR_STAGES.has(job.stage ?? 'checkin'))
+      const byStage = await Promise.all([...FLOOR_STAGES].map((stage) => read({ stage })))
+      return byStage.flat()
+    },
+  })
+}
+
 /** A job card from the real `jobs` collection, by id — optionally only the
- *  ones still on the workshop floor. */
+ *  ones still on the workshop floor, all of them. */
 export function JobSelect({
   value,
   onChange,
@@ -217,10 +246,9 @@ export function JobSelect({
   onFloorOnly?: boolean
 }) {
   const { t } = usePreferences()
-  const jobs = useCollection('jobs')
-  const rows = ((jobs.data ?? []) as readonly JobRow[]).filter(
-    (job) => !onFloorOnly || FLOOR_STAGES.has(job.stage ?? 'checkin'),
-  )
+  const jobs = useCollection('jobs', undefined, { enabled: !onFloorOnly })
+  const floorJobs = useFloorJobs(onFloorOnly === true)
+  const rows = onFloorOnly ? floorJobs.data ?? [] : ((jobs.data ?? []) as readonly JobRow[])
   return (
     <Select value={value} onChange={(e) => onChange(e.target.value)} aria-label={t('Job Card')}>
       <option value="">{t('Choose a job card')}</option>

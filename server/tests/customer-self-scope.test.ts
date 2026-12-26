@@ -40,8 +40,8 @@ let admin: DbHandle
  *  the interesting neighbour — a different *tenant* was already covered by
  *  `isolation.test.ts`, and passing that test tells you nothing about whether
  *  two customers of the same workshop are separated. */
-const ahmed = { customerId: '', vehicleId: '', invoiceId: '', userId: '' }
-const fatima = { customerId: '', vehicleId: '', invoiceId: '' }
+const ahmed = { customerId: '', vehicleId: '', invoiceId: '', estimateId: '', userId: '' }
+const fatima = { customerId: '', vehicleId: '', invoiceId: '', estimateId: '' }
 
 async function idOfCustomer(name: string): Promise<string> {
   const [row] = await withAuthPlane(admin.db, (tx) =>
@@ -51,7 +51,7 @@ async function idOfCustomer(name: string): Promise<string> {
   return row.id
 }
 
-async function firstOwned(table: 'vehicles' | 'invoices', customerId: string): Promise<string> {
+async function firstOwned(table: 'vehicles' | 'invoices' | 'estimates', customerId: string): Promise<string> {
   const rows = await withAuthPlane(admin.db, (tx) =>
     tx.execute(sql`
       select id from ${sql.identifier(table)}
@@ -75,6 +75,22 @@ beforeAll(async () => {
   ahmed.invoiceId = await firstOwned('invoices', ahmed.customerId)
   fatima.vehicleId = await firstOwned('vehicles', fatima.customerId)
   fatima.invoiceId = await firstOwned('invoices', fatima.customerId)
+  ahmed.estimateId = await firstOwned('estimates', ahmed.customerId)
+  /* The seed raises no estimate for Fatima: an advisor raises one, the way the
+   * shop does, so the neighbour has a priced estimate with lines to protect. */
+  const raised = await app.inject({
+    method: 'POST',
+    url: '/api/v1/estimates',
+    headers: { authorization: `Bearer ${await harness.token('advisor')}`, 'content-type': 'application/json' },
+    payload: {
+      customerId: fatima.customerId,
+      customerName: 'Fatima Al-Zahrani',
+      vehicleLabel: 'Neighbour vehicle',
+      lines: [{ description: 'Neighbour brake work', kind: 'labour', qty: 1, unitPriceHalalas: 25_000 }],
+    },
+  })
+  if (raised.statusCode !== 201) throw new Error(`could not raise Fatima's estimate: ${raised.body}`)
+  fatima.estimateId = (raised.json() as { _id: string })._id
 
   const [row] = await withAuthPlane(admin.db, (tx) =>
     tx.select({ id: users.id }).from(users).where(eq(users.email, 'ahmed@example.sa')).limit(1),
@@ -172,6 +188,20 @@ describe('one customer cannot reach another', () => {
     expect((await get(`/vehicles/${fatima.vehicleId}`, bearer)).statusCode).toBe(404)
     expect((await get(`/invoices/${fatima.invoiceId}`, bearer)).statusCode).toBe(404)
     expect((await get(`/vehicles/${ahmed.vehicleId}`, bearer)).statusCode).toBe(200)
+  })
+
+  it('is answered 404 on the neighbour’s estimate and its lines — what /customer-approval reads (API-004)', async () => {
+    /* The approvals list sends a customer to `/customer-approval?estimate=…`,
+     * which reads `GET /estimates/:id` and `GET /estimates/:id/lines`. Editing
+     * the id in the address bar must not show another customer's work or
+     * prices. */
+    const bearer = await customerToken(ahmed.customerId)
+    expect((await get(`/estimates/${fatima.estimateId}`, bearer)).statusCode).toBe(404)
+    expect((await get(`/estimates/${fatima.estimateId}/lines`, bearer)).statusCode).toBe(404)
+    expect((await get(`/estimates/${ahmed.estimateId}`, bearer)).statusCode).toBe(200)
+    expect((await get(`/estimates/${ahmed.estimateId}/lines`, bearer)).statusCode).toBe(200)
+    // The 404 is the scope, not a missing row: staff read the same estimate.
+    expect((await get(`/estimates/${fatima.estimateId}/lines`, await harness.token('advisor'))).statusCode).toBe(200)
   })
 
   it('sees nothing at all when the account carries no customer link', async () => {

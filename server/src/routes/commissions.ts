@@ -9,9 +9,9 @@
  *  queries in `commissions.repository.ts`; this file is the HTTP layer.
  */
 import type { FastifyInstance } from 'fastify'
-import { commissionRuleCreate, commissionRuleUpdate } from '@salis/contract'
-import { withTenant } from '../db/tenant'
-import { badRequest } from '../http/errors'
+import { commissionRuleCreate, commissionRuleUpdate, fieldHidden } from '@salis/contract'
+import { withTenant, type Principal } from '../db/tenant'
+import { badRequest, forbidden } from '../http/errors'
 import { metaOf, principalOf } from '../http/context'
 import { count, meta, sarString } from '../present'
 import { requirePermission } from '../security/permissions'
@@ -21,7 +21,12 @@ import type { RuleRow } from '../modules/commissions/commissions.service'
 
 const MODULE = 'hr'
 
-function presentRule(row: RuleRow) {
+/** A statement line is one person's pay, and so is the rate or the sum of a
+ *  rule written for one employee: null for a role the salary rule hides. */
+const payHidden = (principal: Principal) => fieldHidden('Employee salary', principal.role)
+
+function presentRule(principal: Principal, row: RuleRow) {
+  const hide = row.employeeId != null && payHidden(principal)
   return {
     ...meta(row),
     name: row.name,
@@ -31,8 +36,8 @@ function presentRule(row: RuleRow) {
     cannedJobId: row.cannedJobId ?? null,
     employeeId: row.employeeId ?? null,
     type: row.type,
-    rateBps: row.rateBps ?? null,
-    fixedHalalas: row.fixedHalalas == null ? null : count(row.fixedHalalas),
+    rateBps: hide ? null : (row.rateBps ?? null),
+    fixedHalalas: hide || row.fixedHalalas == null ? null : count(row.fixedHalalas),
     base: row.base,
     trigger: row.trigger,
     active: row.active,
@@ -44,7 +49,7 @@ export function registerCommissionRoutes(app: FastifyInstance, deps: RouteDeps):
     const principal = principalOf(request)
     requirePermission(principal, MODULE, 'v')
     const rows = await withTenant(deps.db, principal, (tx) => commissions.listRules(tx))
-    return { rows: rows.map(presentRule) }
+    return { rows: rows.map((row) => presentRule(principal, row)) }
   })
 
   app.post('/commissions/rules', async (request, reply) => {
@@ -56,13 +61,16 @@ export function registerCommissionRoutes(app: FastifyInstance, deps: RouteDeps):
       throw badRequest(issue?.message ?? 'Invalid commission rule.', issue?.path.join('.'))
     }
     const input = parsed.data
+    if (input.employeeId && payHidden(principal)) {
+      throw forbidden('Your role cannot see salaries, so it cannot set one employee’s commission.', { en: 'Your role cannot see salaries, so it cannot set one employee’s commission.', ar: 'دورك لا يطّلع على الرواتب، لذا لا يمكنه تحديد عمولة موظف بعينه.' })
+    }
 
     const row = await withTenant(deps.db, principal, (tx) =>
       commissions.createRule(tx, principal, input, metaOf(request)),
     )
 
     reply.code(201)
-    return presentRule(row)
+    return presentRule(principal, row)
   })
 
   app.patch('/commissions/rules/:id', async (request) => {
@@ -74,11 +82,18 @@ export function registerCommissionRoutes(app: FastifyInstance, deps: RouteDeps):
       throw badRequest(issue?.message ?? 'Invalid commission rule.', issue?.path.join('.'))
     }
     const { id } = request.params as { id: string }
+    /* A rule can be moved onto or off one employee by a patch, so a role that
+     * is not given pay changes no rule's amount or target; and nothing at all
+     * on a rule that is one employee's, which `updateRule` refuses. */
+    const { rateBps, fixedHalalas, employeeId, type } = parsed.data
+    if (payHidden(principal) && [rateBps, fixedHalalas, employeeId, type].some((value) => value !== undefined)) {
+      throw forbidden('Your role cannot see salaries, so it cannot change a commission amount.', { en: 'Your role cannot see salaries, so it cannot change a commission amount.', ar: 'دورك لا يطّلع على الرواتب، لذا لا يمكنه تغيير مبلغ العمولة.' })
+    }
 
     const row = await withTenant(deps.db, principal, (tx) =>
-      commissions.updateRule(tx, principal, id, parsed.data, metaOf(request)),
+      commissions.updateRule(tx, principal, id, parsed.data, metaOf(request), { payHidden: payHidden(principal) }),
     )
-    return presentRule(row)
+    return presentRule(principal, row)
   })
 
   /** The monthly statement: one row per employee, net commission for the
@@ -99,8 +114,8 @@ export function registerCommissionRoutes(app: FastifyInstance, deps: RouteDeps):
       rows: rows.map((row) => ({
         employeeId: row.employeeId,
         employeeName: row.employeeName,
-        amountHalalas: row.net,
-        amount: sarString(row.net),
+        amountHalalas: payHidden(principal) ? null : row.net,
+        amount: payHidden(principal) ? null : sarString(row.net),
       })),
     }
   })

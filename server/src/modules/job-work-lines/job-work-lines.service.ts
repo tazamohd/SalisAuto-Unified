@@ -11,7 +11,7 @@
  *  written at the top of `routes/job-work-lines.ts`.
  */
 import { ulid } from 'ulid'
-import type { JobWorkLine } from '@salis/contract'
+import type { JobDeclinedWork, JobWorkLines } from '@salis/contract'
 import { writeAudit } from '../../audit/audit'
 import type { Principal, Tx } from '../../db/tenant'
 import type { RequestMeta } from '../../http/context'
@@ -23,14 +23,39 @@ import * as repo from './job-work-lines.repository'
 /** Request facts for the audit trail; empty when no request is behind the call. */
 export type AuditMeta = Partial<RequestMeta>
 
+const sameWork = (text: string) => text.trim().toLocaleLowerCase()
+
+/** What the customer turned down and has not approved since, each work named
+ *  once however often it was refused. */
+async function declinedWork(tx: Tx, jobCardId: string): Promise<JobDeclinedWork[]> {
+  const declined = new Map<string, JobDeclinedWork>()
+  for (const row of await repo.listDeclinedWork(tx, jobCardId)) {
+    const work = sameWork(row.description)
+    if (!declined.has(work)) {
+      declined.set(work, { id: row.id, description: row.description, descriptionAr: row.descriptionAr ?? null })
+    }
+  }
+  return [...declined.values()]
+}
+
+async function readCard(tx: Tx, job: { id: string; stage: string }): Promise<JobWorkLines> {
+  return {
+    jobCardId: job.id,
+    stage: job.stage,
+    rows: await approvedWorkLines(tx, job.id),
+    declined: await declinedWork(tx, job.id),
+    loggedMinutes: await repo.sumLoggedMinutes(tx, job.id),
+  }
+}
+
 /** The approved lines on a card, by ULID or code, under the caller's RLS,
- *  with the card's stage; each line says whether it is done. */
+ *  with the card's stage; each line says whether it is done. Beside them, the
+ *  work the customer declined and the time already logged. */
 export async function workLinesOnCard(
   tx: Tx,
   ref: string,
-): Promise<{ jobCardId: string; stage: string; rows: JobWorkLine[] }> {
-  const job = await loadJob(tx, ref)
-  return { jobCardId: job.id, stage: job.stage, rows: await approvedWorkLines(tx, job.id) }
+): Promise<JobWorkLines> {
+  return readCard(tx, await loadJob(tx, ref))
 }
 
 /** Marks or unmarks one line, only while the card is at repair: before it
@@ -43,7 +68,7 @@ export async function setWorkLineDone(
   done: boolean,
   note: string | undefined,
   meta: AuditMeta = {},
-): Promise<{ jobCardId: string; stage: string; rows: JobWorkLine[] }> {
+): Promise<JobWorkLines> {
   const job = await loadJob(tx, ref, { forUpdate: true })
   if (job.stage !== 'repair') {
     throw ruleViolated(`Job card ${job.code} is at ${job.stage}; lines are marked done during repair.`, 'stage')
@@ -87,5 +112,5 @@ export async function setWorkLineDone(
   }
   /* Idempotent either way: marking a done line done, or an open line
    * undone, changes nothing and answers with the current state. */
-  return { jobCardId: job.id, stage: job.stage, rows: await approvedWorkLines(tx, job.id) }
+  return readCard(tx, job)
 }

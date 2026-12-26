@@ -75,6 +75,11 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
           'w-full px-3.5',
           icon && 'ps-10',
           trailing && 'pe-11',
+          /* A number or a phone keeps its own LTR inside the Arabic page, so its
+             start is the page's end: pad the side the adornment is really on. */
+          props.dir === 'ltr' && icon && 'rtl:pe-10 rtl:ps-3.5',
+          props.dir === 'ltr' && trailing && 'rtl:ps-12',
+          props.dir === 'ltr' && trailing && !icon && 'rtl:pe-3.5',
           FIELD_HEIGHTS[size ?? inputSize ?? 'md'],
           className
         )}

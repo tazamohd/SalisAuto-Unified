@@ -1,4 +1,4 @@
-import { beforeAll, describe, expect, it } from 'vitest'
+import { beforeAll, describe, expect, it, vi } from 'vitest'
 import { act, screen } from '@testing-library/react'
 import { Dashboard } from '@/screens/Dashboard'
 import { repository } from '@/data/repository'
@@ -30,6 +30,26 @@ import { forEachLanguage } from './_helpers/renderScreen'
 const PAGE = 25
 const SEEDED_JOBS = 30
 const SEEDED_ESTIMATES = 30
+/** Drafts are decided on too (SAL-D2), so they count as awaiting approval. */
+const SEEDED_DRAFT_ESTIMATES = 4
+
+/** The technician's own job counts come from the technician portal's server
+ *  answer (4.3.1), not from the collection the browser holds. The portal API
+ *  is live-only, so the fixture build has no server to ask — the mock below
+ *  stands in for it. */
+const live = vi.hoisted(() => ({
+  portal: null as Record<string, (...args: unknown[]) => Promise<unknown>> | null,
+}))
+
+vi.mock('@/data/repository', async (importOriginal) => {
+  const mod = await importOriginal<typeof import('@/data/repository')>()
+  return {
+    ...mod,
+    get portalApi() {
+      return live.portal
+    },
+  }
+})
 
 /** The seeded rows, on top of the design fixture the repository ships. */
 const FIXTURE_JOBS = T.JOBS
@@ -41,9 +61,20 @@ const EXPECTED_ACTIVE_JOBS =
 const EXPECTED_IN_PROGRESS =
   FIXTURE_JOBS.filter((j) => j.st === 'in_progress').length + SEEDED_JOBS
 const EXPECTED_PENDING_ESTIMATES =
-  FIXTURE_ESTIMATES.filter((e) => e.status === 'sent').length + SEEDED_ESTIMATES
+  FIXTURE_ESTIMATES.filter((e) => e.status === 'sent' || e.status === 'draft').length +
+  SEEDED_ESTIMATES +
+  SEEDED_DRAFT_ESTIMATES
 
 beforeAll(() => {
+  live.portal = {
+    technicianJobSummary: async () => ({
+      technicianId: 'tech-1',
+      assigned: 57,
+      total: 72,
+      byStatus: { pending: 27, in_progress: 30, completed: 5, delivered: 7, cancelled: 3 },
+      excludedStatuses: ['completed', 'delivered', 'cancelled'],
+    }),
+  }
   seedFixtureRows(
     repository.jobs,
     Array.from({ length: SEEDED_JOBS }, (_, i) => ({
@@ -63,6 +94,16 @@ beforeAll(() => {
       veh: 'Seeded Vehicle',
       amount: '1,000 SAR',
       status: 'sent',
+    })),
+  )
+  seedFixtureRows(
+    repository.estimates,
+    Array.from({ length: SEEDED_DRAFT_ESTIMATES }, (_, i) => ({
+      id: `SEED-DRAFT-${String(i).padStart(2, '0')}`,
+      cust: 'Seeded Customer',
+      veh: 'Seeded Vehicle',
+      amount: '1,000 SAR',
+      status: 'draft',
     })),
   )
 })
@@ -97,12 +138,22 @@ describe('Dashboard — the role figures are the server\'s counts', () => {
     expect(Number(await figureOf('Estimates Awaiting Approval'))).toBeGreaterThan(PAGE)
   })
 
+  it('counts drafts as awaiting approval on the advisor board, as the approvals inbox does', async () => {
+    renderWithProviders(<Dashboard />, { role: 'advisor' })
+
+    expect(await figureOf('Pending Estimates')).toBe(String(EXPECTED_PENDING_ESTIMATES))
+  })
+
   it('counts the technician\'s own job cards, not the page', async () => {
     renderWithProviders(<Dashboard />, { role: 'technician' })
 
     await screen.findAllByText('My Jobs')
-    expect(await figureOf('My Jobs')).toBe(String(EXPECTED_TOTAL_JOBS))
+    /* "My Jobs" is the technician's assigned count (4.3.1): the server's own
+     * answer, the same one the technician's portal board shows. */
+    expect(await figureOf('My Jobs')).toBe('57')
     expect(await figureOf('In Progress')).toBe(String(EXPECTED_IN_PROGRESS))
+    // Above one page of rows: a figure counted from the rows the browser was
+    // holding could not be.
     expect(Number(await figureOf('My Jobs'))).toBeGreaterThan(PAGE)
   })
 

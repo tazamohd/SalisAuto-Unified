@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test'
+import { test, expect, type Page } from '@playwright/test'
 import { seedRole, gotoReady, bodyText } from './helpers'
 
 /** Batch 2 — lifecycle eligibility and shared operational truth.
@@ -23,11 +23,13 @@ test.describe('SAL-07 — a paid invoice is final', () => {
     await seedRole(context, 'owner')
   })
 
+  /* The list's own search, inside `main`: the desktop sidebar carries a search
+   * of its own, for the menu. */
   test('SAL-07-paid-invoice-has-no-pay-or-cancel-action', async ({ page }) => {
     /* The list. Only the paid invoice is shown, so no action button may
      * appear anywhere on the page. */
     await gotoReady(page, '/invoices')
-    await page.getByRole('searchbox').fill(PAID_INVOICE)
+    await page.getByRole('main').getByRole('searchbox').fill(PAID_INVOICE)
     await expect(page.getByText(PAID_INVOICE)).toBeVisible()
     await expect(page.getByRole('button', { name: 'Record payment' })).toHaveCount(0)
     await expect(page.getByRole('button', { name: 'Cancel invoice' })).toHaveCount(0)
@@ -43,7 +45,7 @@ test.describe('SAL-07 — a paid invoice is final', () => {
     /* The rule is not "no actions on any invoice" — an open invoice still
      * takes money, and the screen must still say so. */
     await gotoReady(page, '/invoices')
-    await page.getByRole('searchbox').fill('INV-2026-0142')
+    await page.getByRole('main').getByRole('searchbox').fill('INV-2026-0142')
     await expect(page.getByText('INV-2026-0142')).toBeVisible()
     await expect(page.getByRole('button', { name: 'Record payment' }).first()).toBeVisible()
   })
@@ -68,6 +70,12 @@ test.describe('SAL-07 — a paid invoice is final', () => {
 })
 
 test.describe('SAL-08 — one job card, one status', () => {
+  /** The card's own row: a table row on a desk, a list item or a tappable card
+   *  on a phone. Read from here, another card's status or a filter's option
+   *  cannot answer for this one. */
+  const cardRow = (page: Page) =>
+    page.getByRole('main').locator('tr, li, [role="button"], button').filter({ hasText: FIRST_JOB })
+
   test.beforeEach(async ({ context }) => {
     await seedRole(context, 'owner')
   })
@@ -79,12 +87,16 @@ test.describe('SAL-08 — one job card, one status', () => {
      * the rail position, which contradicted the pill two centimetres above
      * it. */
     await gotoReady(page, '/dashboard')
-    await expect(page.getByText(FIRST_JOB).first()).toBeVisible()
-    await expect(page.getByText('In Progress').first()).toBeVisible()
+    const onDashboard = cardRow(page)
+    await expect(onDashboard).toHaveCount(1)
+    await expect(onDashboard.getByText('In Progress', { exact: true })).toBeVisible()
+    /* It recorded no stage, so the dashboard names none. */
+    await expect(onDashboard.getByText('Check-In', { exact: true })).toHaveCount(0)
 
     await gotoReady(page, '/job-cards')
-    await expect(page.getByText(FIRST_JOB).first()).toBeVisible()
-    await expect(page.getByText('In Progress').first()).toBeVisible()
+    const inQueue = cardRow(page)
+    await expect(inQueue).toHaveCount(1)
+    await expect(inQueue.getByText('In Progress', { exact: true })).toBeVisible()
 
     await gotoReady(page, '/job-card-detail?id=' + FIRST_JOB)
     await expect(page.getByText(FIRST_JOB).first()).toBeVisible()
@@ -113,13 +125,19 @@ test.describe('SAL-09 — a count is not money', () => {
   test('SAL-09-service-donut-formats-counts-not-money', async ({ page }) => {
     /* The BI dashboard's "Jobs by Service" is a count of job cards. It used
      * to render every segment through the money formatter, so a service with
-     * one job read "SAR 1.00". */
+     * one job read as one riyal. The same page prints real money beside it,
+     * so the claim is about this panel alone: from its title to the next. */
     await gotoReady(page, '/bidashboard')
     const text = await bodyText(page)
     expect(text).toContain('Jobs by Service')
-    /* The fixture carries five job cards across three services, so the
-     * counts are whole numbers — and never a currency amount. */
-    expect(text).not.toMatch(/SAR\s+[0-9]+\.00/)
+    expect(text).toContain('Ledger Composition')
+    const panel = text.slice(text.indexOf('Jobs by Service'), text.indexOf('Ledger Composition'))
+    /* The fixture carries five job cards, so the panel's figures are whole
+     * numbers — and never a currency amount, on either side of the figure. */
+    expect(panel).toMatch(/\b5\s+jobs\b/)
+    expect(panel).toMatch(/maintenance\s+1\b/)
+    expect(panel).not.toContain('SAR')
+    expect(panel).not.toMatch(/\d\.\d{2}/)
   })
 
   test('SAL-09-a-financial-donut-keeps-its-currency', async ({ page }) => {
@@ -128,30 +146,31 @@ test.describe('SAL-09 — a count is not money', () => {
     await gotoReady(page, '/financial-reports')
     const text = await bodyText(page)
     expect(text).toContain('Balance Sheet')
-    expect(text).toMatch(/SAR\s+[0-9,]+\.\d{2}/)
+    /* The donut's own segment: the figure, then the currency. */
+    expect(text.slice(text.indexOf('Balance Sheet'))).toMatch(/Assets\s+[0-9,]+\.\d{2}\s+SAR/)
   })
 })
 
-test.describe('SAL-11 — a draft is not a decision', () => {
+test.describe('SAL-D2 — staff may decide a draft', () => {
   test.beforeEach(async ({ context }) => {
     await seedRole(context, 'owner')
   })
 
-  test('SAL-11-draft-estimate-is-not-actionable-in-inbox-or-detail', async ({ page }) => {
-    /* EST-0231 is a draft and EST-0230 is a sent estimate. The inbox lists
-     * what is waiting on a signature — a sent quote — and the detail of a
-     * draft offers no Approve and no Decline. */
+  test('SAL-D2-draft-estimate-is-actionable-in-inbox-and-detail', async ({ page }) => {
+    /* Product decision 2026-12-19, reversing the earlier sent-only SAL-11
+     * rule. EST-0231 is a draft and EST-0230 is a sent estimate: the inbox
+     * lists both, and the detail of the draft offers Approve and Decline. */
     await gotoReady(page, '/approval-inbox')
     await expect(page.getByText('EST-0230')).toBeVisible()
-    await expect(page.getByText('EST-0231')).toHaveCount(0)
+    await expect(page.getByText('EST-0231')).toBeVisible()
 
     await gotoReady(page, '/estimate-detail?id=EST-0231')
     await expect(page.getByText('EST-0231').first()).toBeVisible()
-    await expect(page.getByRole('button', { name: 'Approve' })).toHaveCount(0)
-    await expect(page.getByRole('button', { name: 'Decline' })).toHaveCount(0)
+    await expect(page.getByRole('button', { name: 'Approve' })).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Decline' })).toBeVisible()
   })
 
-  test('SAL-11-sent-estimate-is-actionable', async ({ page }) => {
+  test('SAL-D2-sent-estimate-is-actionable', async ({ page }) => {
     await gotoReady(page, '/estimate-detail?id=EST-0230')
     await expect(page.getByText('EST-0230').first()).toBeVisible()
     await expect(page.getByRole('button', { name: 'Approve' })).toBeVisible()
@@ -208,7 +227,7 @@ test.describe('SAL-12 — a link with no estimate behind it', () => {
     expect(text).not.toContain('What we found')
     expect(text).not.toContain('Authorise the work')
     expect(text).not.toContain('Total due')
-    expect(text).not.toMatch(/SAR\s/)
+    expect(text).not.toMatch(/\d\s*SAR\b|\bSAR\s*\d/)
     await expect(page.getByRole('button', { name: 'Send one-time code' })).toHaveCount(0)
   })
 

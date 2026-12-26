@@ -1,6 +1,6 @@
 /** The customer's work cards (Phase 7, customer side): `GET /customer-app/work`,
- *  `POST /customer-app/work/:id/approval-link` and
- *  `POST /customer-app/invoices/:id/pay-online`.
+ *  `POST /customer-app/work/:id/approval-link`. Paying an invoice is
+ *  `customer-card-payments.test.ts`.
  *
  *  Two customers of one workshop are played off against each other, because a
  *  different tenant is already covered by `isolation.test.ts`. Each isolation
@@ -11,7 +11,6 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { eq } from 'drizzle-orm'
 import { ulid } from 'ulid'
 import type { CustomerGatePassResponse, CustomerWorkResponse } from '@salis/contract'
-import { ONLINE_PAYMENT_NOT_CONFIGURED_MESSAGE } from '@salis/contract'
 import { withAuthPlane } from '../src/auth/context'
 import { createDb, type DbHandle } from '../src/db/client'
 import { customers, estimates, gatePasses, invoices, jobCards, users } from '../src/db/schema'
@@ -253,26 +252,5 @@ describe('POST /customer-app/work/:id/approval-link', () => {
   it('answers 404 for another customer\'s job and 409 when nothing awaits approval', async () => {
     expect((await call('POST', `/customer-app/work/${ahmed.estimateJob}/approval-link`, await asFatima())).statusCode).toBe(404)
     expect((await call('POST', `/customer-app/work/${ahmed.owingJob}/approval-link`, await asAhmed())).statusCode).toBe(409)
-  })
-})
-
-describe('POST /customer-app/invoices/:id/pay-online', () => {
-  it('refuses with the localized not-configured message and takes no payment', async () => {
-    const res = await call('POST', `/customer-app/invoices/${ahmed.owingInvoice}/pay-online`, await asAhmed())
-    expect(res.statusCode, res.body).toBe(503)
-    const body = res.json() as { error: { code: string; messages?: { en: string; ar: string } } }
-    expect(body.error.code).toBe('external_dependency_unavailable')
-    expect(body.error.messages).toEqual(ONLINE_PAYMENT_NOT_CONFIGURED_MESSAGE)
-    const [row] = await plane((tx) => tx.select({ paid: invoices.paidHalalas }).from(invoices).where(eq(invoices.id, ahmed.owingInvoice)))
-    expect(row!.paid).toBe(5_000)
-  })
-
-  it('is a 404 for another customer\'s invoice and a 409 for a settled one', async () => {
-    expect((await call('POST', `/customer-app/invoices/${fatima.invoice}/pay-online`, await asAhmed())).statusCode).toBe(404)
-    expect((await call('POST', `/customer-app/invoices/${ahmed.paidInvoice}/pay-online`, await asAhmed())).statusCode).toBe(409)
-  })
-
-  it('refuses staff with 403', async () => {
-    expect((await call('POST', `/customer-app/invoices/${ahmed.owingInvoice}/pay-online`, await harness.token('advisor'))).statusCode).toBe(403)
   })
 })

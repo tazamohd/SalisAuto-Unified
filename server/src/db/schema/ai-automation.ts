@@ -5,6 +5,7 @@ import {
   bigint,
   boolean,
   date,
+  foreignKey,
   index,
   integer,
   jsonb,
@@ -145,7 +146,7 @@ export const automationRules = pgTable('automation_rules', {
   byEvent: index('automation_rules_event_idx').on(t.orgId, t.event, t.enabled),
 }))
 
-/** The automation outbox (0176): one durable row per triggering write,
+/** The automation outbox (0178): one durable row per triggering write,
  *  committed before the response that acknowledges the write, and drained by
  *  a recoverable worker. `claimedUntil` is the lease that lets two API
  *  replicas claim disjoint events and lets a crashed claim expire on its
@@ -175,7 +176,7 @@ export const automationRuns = pgTable('automation_runs', {
   outcome: varchar('outcome', { length: 16 }).notNull(),
   detail: text('detail'),
   /** The outbox row this run evaluated, when it came through the outbox.
-   *  Unique with `rule_id` (0176): one run per (event, rule) is what makes a
+   *  Unique with `rule_id` (0178): one run per (event, rule) is what makes a
    *  redelivered event idempotent — a rule cannot act twice on one event. */
   eventId: varchar('event_id', { length: ULID_LENGTH }),
 }, (t) => ({
@@ -207,7 +208,11 @@ export const workflowBuilder = pgTable('workflow_builder', {
   /** Incremented by the runner when a run starts (0124). Before that nothing
    *  could run, so a 0 meant "nothing can"; now it means "not yet run". */
   runCount: integer('run_count').notNull().default(0),
-}, (t) => ({ byOrg: index('workflow_builder_org_idx').on(t.orgId, t.branchId) }))
+}, (t) => ({
+    /* ADR-009 (`drizzle/0190`): legal composite FK target; the pair is
+     *  unique already because `id` is the primary key, so this adds no
+     *  uniqueness — only a target a tenant-scoped key can point at. */
+    orgScopedId: uniqueIndex('workflow_builder_org_id_key').on(t.orgId, t.id), byOrg: index('workflow_builder_org_idx').on(t.orgId, t.branchId) }))
 
 /** One subject walking one definition's steps in order (V5-09, `drizzle/0124`).
  *
@@ -241,6 +246,17 @@ export const workflowRuns = pgTable('workflow_runs', {
   /** Set with, and only with, a settled `status` (0124's CHECK). */
   settledAt: timestamp('settled_at', { withTimezone: true }),
 }, (t) => ({
+    /** ADR-009 Tier 3 (`drizzle/0190`): a single-column key until `0190`,
+     *  so it accepted another organization's `workflow_id`. */
+    workflow: foreignKey({
+      name: 'workflow_runs_workflow_fk',
+      columns: [t.orgId, t.workflowId],
+      foreignColumns: [workflowBuilder.orgId, workflowBuilder.id],
+    }).onDelete('restrict'),
+    /* ADR-009 (`drizzle/0190`): legal composite FK target; the pair is
+     *  unique already because `id` is the primary key, so this adds no
+     *  uniqueness — only a target a tenant-scoped key can point at. */
+    orgScopedId: uniqueIndex('workflow_runs_org_id_key').on(t.orgId, t.id),
   byOrg: index('workflow_runs_org_idx').on(t.orgId, t.branchId, t.status),
   bySubject: index('workflow_runs_subject_idx').on(t.orgId, t.subjectKind, t.subjectId),
 }))
@@ -264,6 +280,13 @@ export const workflowRunSteps = pgTable('workflow_run_steps', {
   decidedAt: timestamp('decided_at', { withTimezone: true }),
   reason: text('reason'),
 }, (t) => ({
+    /** ADR-009 Tier 3 (`drizzle/0190`): a single-column key until `0190`,
+     *  so it accepted another organization's `run_id`. */
+    run: foreignKey({
+      name: 'workflow_run_steps_run_fk',
+      columns: [t.orgId, t.runId],
+      foreignColumns: [workflowRuns.orgId, workflowRuns.id],
+    }).onDelete('restrict'),
   byRunIndex: uniqueIndex('workflow_run_steps_run_index_idx').on(t.runId, t.stepIndex),
   byOrg: index('workflow_run_steps_org_idx').on(t.orgId, t.branchId),
 }))

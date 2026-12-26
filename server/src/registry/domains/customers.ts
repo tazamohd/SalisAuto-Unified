@@ -2,6 +2,7 @@
  *
  *  Part of `COLLECTIONS` (`registry/collections.ts`), which spreads these in
  *  place, so the order below is the order of the final list. */
+import { formatPhone } from '@salis/contract'
 import * as s from '../../db/schema'
 import { count, dateUS, kilometres, meta, sarString } from '../../present'
 import { isoDateOf, driverDerived } from '../../modules/compliance-reports/compliance-reports.derive'
@@ -74,7 +75,9 @@ export const CUSTOMER_COLLECTIONS: readonly CollectionDef[] = [
     entity: 'customer',
     search: ['name', 'phone', 'email'],
     sortable: ['name', 'phone', 'totalSpentHalalas', 'vehicleCount', 'createdAt'],
-    filterable: ['type', 'fleetId'],
+    /* `id`: how a list labels the customers on its visible page (their phone on
+     * the job-card list) without reading the whole register. */
+    filterable: ['id', 'type', 'fleetId'],
     defaultSort: { column: 'createdAt', dir: 'asc' },
     writable: true,
     /* Finance F1-05: the customer's partner id, one query per page. */
@@ -82,7 +85,8 @@ export const CUSTOMER_COLLECTIONS: readonly CollectionDef[] = [
     present: (row) => ({
       ...meta(row),
       name: row.name,
-      phone: row.phone,
+      /* Stored in E.164 since drizzle/0185; shown the way the design writes it. */
+      phone: formatPhone(row.phone),
       vehicles: count(row.vehicleCount),
       spent: sarString(row.totalSpentHalalas),
       last: row.lastVisitLabel ?? '',
@@ -156,7 +160,7 @@ export const CUSTOMER_COLLECTIONS: readonly CollectionDef[] = [
   /* MM-01: the driver master record. Gated on `vehicles` — the same module
    * the vehicle register is, because a driver is read next to the car they
    * are assigned to, and a role that may see the fleet may see who drives
-   * it. */
+   * it. The licence and iqama are narrower: see `DRIVER_PAPERS`. */
   define({
     key: 'drivers',
     path: 'drivers',
@@ -183,8 +187,7 @@ export const CUSTOMER_COLLECTIONS: readonly CollectionDef[] = [
         ...meta(row),
         name: row.name,
         /* Sealed at rest; opened here so the roster shows what is on the card to
-         * the roles already permitted to read it. Sealing changed where the
-         * plaintext lives, not who may see it. */
+         * the roles permitted to read it; `REDACTIONS` drops it for the rest. */
         licenceNumber: openStored(row.licenceNumber as string | null, context('drivers', 'licence_number')),
         /* The raw `YYYY-MM-DD`, not a display string: a screen compares it with
          * today to say whether the licence is still inside its term. */

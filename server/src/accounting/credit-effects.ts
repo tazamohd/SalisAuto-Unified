@@ -28,6 +28,7 @@ import { eq } from 'drizzle-orm'
 import { writeAudit, type AuditInput } from '../audit/audit'
 import { reverseForCreditNote } from '../modules/commissions/commissions.service'
 import { creditNotes, debitNotes, invoices } from '../db/schema'
+import { orgDay } from '../db/org-timezone'
 import type { Principal, Tx } from '../db/tenant'
 import { assertTransition } from '../writers/writers'
 import { alreadyPosted, postJournalEntry, postedEntryIdOf } from './posting'
@@ -96,15 +97,16 @@ export async function applyCreditNoteEffects(
    * the net credited and Dr VAT payable for the VAT reversed, against Cr
    * receivables for the part that reduced what the customer owed and Cr
    * Customer Refunds Payable for the part already paid, now owed back. A zero
-   * line is dropped by postJournalEntry. Dated at the note's tax point. */
-  const issuedOn = note.issuedAt ? new Date(note.issuedAt) : new Date()
+   * line is dropped by postJournalEntry. Dated on the workshop's day of the
+   * note's tax point, as the invoice is. */
+  const issuedOn = await orgDay(tx, invoice.orgId, note.issuedAt ? new Date(note.issuedAt) : undefined)
   /* F1-05: the partner's id, and the receivable the invoice's issue debited. */
   const partnerId = await partnerIdFor(tx, { orgId: invoice.orgId, customerId: note.customerId ?? invoice.customerId })
   const receivable = await documentReceivable(tx, invoice.orgId, 'invoice', invoice.id)
   const invoiceEntryId = await postedEntryIdOf(tx, 'invoice', invoice.id)
   const noteEntryId = await postJournalEntry(tx, principal, {
     journal: 'INV',
-    entryDate: issuedOn.toISOString().slice(0, 10),
+    entryDate: issuedOn,
     ref: note.code,
     narration: `Credit note ${note.code} against ${invoice.code}`,
     source: 'credit_note',
@@ -115,8 +117,8 @@ export async function applyCreditNoteEffects(
      * none). The receivable credit falls due at the tax point. */
     moveType: 'out_refund',
     partnerId,
-    invoiceDate: issuedOn.toISOString().slice(0, 10),
-    invoiceDateDue: issuedOn.toISOString().slice(0, 10),
+    invoiceDate: issuedOn,
+    invoiceDateDue: issuedOn,
     reversedEntryId: invoiceEntryId,
     lines: [
       /* F1-06: the mirror of the invoice's per-line posting. */
@@ -134,14 +136,14 @@ export async function applyCreditNoteEffects(
         creditHalalas: settle.appliedHalalas,
         partnerId,
         name: `Credit note ${note.code}`,
-        dateMaturity: issuedOn.toISOString().slice(0, 10),
+        dateMaturity: issuedOn,
       },
       {
         role: 'customerRefunds',
         creditHalalas: settle.refundableHalalas,
         partnerId,
         name: `Credit note ${note.code}`,
-        dateMaturity: issuedOn.toISOString().slice(0, 10),
+        dateMaturity: issuedOn,
       },
     ],
   })
@@ -242,7 +244,7 @@ export async function applyDebitReversalEffects(
     .returning()
   if (!noteAfter || !debitAfter) throw new Error('reversal effects: the note or its debit note vanished under lock')
 
-  const issuedOn = note.issuedAt ? new Date(note.issuedAt) : new Date()
+  const issuedOn = await orgDay(tx, debitNote.orgId, note.issuedAt ? new Date(note.issuedAt) : undefined)
   /* F1-05: the partner's id, and the receivable the debit note debited. */
   const partnerId = await partnerIdFor(tx, {
     orgId: debitNote.orgId,
@@ -252,7 +254,7 @@ export async function applyDebitReversalEffects(
   const debitEntryId = await postedEntryIdOf(tx, 'debit_note', debitNote.id)
   const reversalEntryId = await postJournalEntry(tx, principal, {
     journal: 'INV',
-    entryDate: issuedOn.toISOString().slice(0, 10),
+    entryDate: issuedOn,
     ref: note.code,
     narration: `Credit note ${note.code} reversing debit note ${debitNote.code}`,
     source: 'credit_note',
@@ -260,8 +262,8 @@ export async function applyDebitReversalEffects(
     /* F1-04: reverses the debit note's own entry (`out_invoice`). */
     moveType: 'out_refund',
     partnerId,
-    invoiceDate: issuedOn.toISOString().slice(0, 10),
-    invoiceDateDue: issuedOn.toISOString().slice(0, 10),
+    invoiceDate: issuedOn,
+    invoiceDateDue: issuedOn,
     reversedEntryId: debitEntryId,
     lines: [
       /* F1-06: the mirror of the invoice's per-line posting. */
@@ -279,14 +281,14 @@ export async function applyDebitReversalEffects(
         creditHalalas: applied,
         partnerId,
         name: `Credit note ${note.code}`,
-        dateMaturity: issuedOn.toISOString().slice(0, 10),
+        dateMaturity: issuedOn,
       },
       {
         role: 'customerRefunds',
         creditHalalas: refundable,
         partnerId,
         name: `Credit note ${note.code}`,
-        dateMaturity: issuedOn.toISOString().slice(0, 10),
+        dateMaturity: issuedOn,
       },
     ],
   })

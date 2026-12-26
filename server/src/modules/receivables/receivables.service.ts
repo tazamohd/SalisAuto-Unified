@@ -10,13 +10,22 @@
 import type { z } from 'zod'
 import type { agingQuery, partnerLedgerQuery } from '@salis/contract'
 import { aging, partnerLedger } from '../../accounting/aging'
+import { orgDay } from '../../db/org-timezone'
 import type { Tx } from '../../db/tenant'
 import { badRequest, notFound } from '../../http/errors'
 import * as repo from './receivables.repository'
 
 /** The five buckets over every open document on one side, and the same five
- *  per counterparty, worst first. */
-export async function agingOnSide(tx: Tx, side: z.infer<typeof agingQuery>['side'], asOf: string) {
+ *  per counterparty, worst first. With no `asOf` it is taken on the
+ *  organization's own day, the day the screens judge an invoice late by and
+ *  the payables summary defaults to. */
+export async function agingOnSide(
+  tx: Tx,
+  orgId: string,
+  side: z.infer<typeof agingQuery>['side'],
+  asOfDay?: string,
+) {
+  const asOf = asOfDay ?? (await orgDay(tx, orgId))
   const totals = await aging(tx, side, asOf)
   return { side, asOf, ...totals }
 }

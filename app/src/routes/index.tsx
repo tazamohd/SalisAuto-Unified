@@ -7,6 +7,7 @@ import { RequireAccess } from './RequireAccess'
 import { composeScreens, type DomainScreens, type Shell } from '@/screens/registry'
 import { CustomerAppShell } from '@/components/shell/CustomerAppShell'
 import { PortalShell } from '@/components/shell/PortalShell'
+import { TechnicianShell } from '@/components/shell/TechnicianShell'
 import { PublicShell } from '@/components/shell/PublicShell'
 import { RouteLoader } from '@/components/shell/RouteLoader'
 import { controlRoomRoutes } from '@/screens/control-room/nav'
@@ -14,6 +15,7 @@ import { FeatureScreenRoute } from './FeatureScreenRoute'
 import { lazyBarrel, lazyNamed } from './lazyScreens'
 import { partnerRouteElements, partnerScreenEntries } from './partnerPortals'
 import { jobTimerRouteElements } from './jobTimerRoutes'
+import { canonicalRouteOf, redirectRouteElements } from './redirects'
 
 /** Everything below reaches its screen through `React.lazy(() => import(...))`
  *  rather than a static import. The routes, guards, shells and screen-name
@@ -253,8 +255,6 @@ export const SCREEN_ENTRIES = composeScreens({
     'CannedJobs',
     'EstimateDetail',
     'AppointmentCalendar',
-    'TechnicianSchedule',
-    'TechnicianKB',
     'OBDDiagnostics',
     'DiagnosticReport',
     'WorkshopReports',
@@ -278,6 +278,10 @@ export const SCREEN_ENTRIES = composeScreens({
     'Video-Estimates',
     'Routing-Optimizer',
     'OEM-Software-Subscriptions',
+    'BookAppointment',
+    'Booking-Services',
+  ]),
+  'workshop-ops': lazyBarrel(() => import('@/screens/domains/workshop-ops'), [
     // ── BLK-013 wave 2 · pack AC ──
     'Service-Bay-Dashboard',
     'Computer-Vision-QC',
@@ -288,14 +292,10 @@ export const SCREEN_ENTRIES = composeScreens({
     'Tire-Management',
     'Vehicle-Storage',
     'Live-Service-Tracking',
-    // ── BLK-013 wave 2 · pack AH1 ──
-    // Quality-Control graduated from the feature kit to its real screen.
-    'Quality-Control',
     // ── CC-10 · workshop floor (routed below, in FLOOR_ROUTES) ──
     'Blocked-Work',
     'Reception-Queue',
     'Floor-Board',
-    'BookAppointment',
   ]),
   crm: lazyBarrel(() => import('@/screens/domains/crm'), [
     'CustomerDetail',
@@ -482,8 +482,12 @@ export const SCREEN_ENTRIES = composeScreens({
     'Technician-Leaderboards',
     'Technician-Performance',
     'Training-LMS',
-    'Productivity-Tracker',
+    'Productivity-Tracker', 'Certifications', 'My-Training',
   ]),
+  /* The technician's two workshop screens: a role-aware shell (4.3.3 · RT5). */
+  'workshop-technician': lazyBarrel(
+    () => import('@/screens/domains/workshop'), ['TechnicianSchedule', 'TechnicianKB'], { shell: TechnicianShell }
+  ),
   portals: lazyBarrel(
     () => import('@/screens/domains/portals'),
     [
@@ -672,6 +676,8 @@ const FLOOR_ROUTES = [
   { name: 'Purchase-Order-Detail', path: '/purchase-order-detail' },
   /* BookAppointment.dc.html: the booking form as a page of its own. */
   { name: 'BookAppointment', path: '/book-appointment' },
+  /* The list a booking picks from, opened from the settings hub. */
+  { name: 'Booking-Services', path: '/booking-services' },
   { name: 'Floor-Board', path: '/floor-board' },
   /* Workshop flow phase 6: the guard's barrier scanner (MM-09), built with
    * the gate-pass routes but never given a path until now. */
@@ -724,7 +730,7 @@ const FINANCE_ROUTES = [
  *  FLOOR_ROUTES: a domain screen behind `RequireAccess`. */
 const SETTINGS_HR_ROUTES = [
   { name: 'Notification-Settings', path: '/notification-settings' },
-  { name: 'System-Status', path: '/system-status' },
+  { name: 'System-Status', path: '/system-status' }, { name: 'Certifications', path: '/certifications' }, { name: 'My-Training', path: '/my-training' },
 ] as const
 
 // ── Workshop Flow · inbox & reviews ──
@@ -776,7 +782,7 @@ function AppRouteTable() {
   return (
       <Routes>
         <Route path="/" element={<Navigate to="/public-portal/landing" replace />} />
-
+        {redirectRouteElements()}
         {SCREENS.map((screen) => {
           const entry = SCREEN_ENTRIES[screen.name]
 
@@ -821,7 +827,7 @@ function AppRouteTable() {
             a reference screenshot under project/spec-shots/, so the route and nav
             entry exist and PendingScreen names what to build from. Screens that
             do have a design are already routed above. */}
-        {SPEC_SCREENS.filter((spec) => !spec.designScreen).map((spec) => {
+        {SPEC_SCREENS.filter((spec) => !spec.designScreen && !canonicalRouteOf(spec.route)).map((spec) => {
           // A domain that has built the real screen outranks both the kit and the
           // placeholder — that is how a feature-map route graduates.
           const owned = SCREEN_ENTRIES[spec.name]
@@ -983,8 +989,7 @@ function AppRouteTable() {
         {RETIRED_AI_ROUTES.map((path) => (
           <Route key={path} path={path} element={<Navigate to={ASSISTANT_ROUTE} replace />} />
         ))}
-        {/* Three technician job lists folded into My Jobs; old links and
-            installed-app shortcuts still land on the real one. */}
+        {/* Three technician job lists folded into My Jobs; old links and app shortcuts still land. */}
         {RETIRED_TECHNICIAN_JOB_ROUTES.map((path) => (
           <Route key={path} path={path} element={<Navigate to={TECHNICIAN_JOBS_ROUTE} replace />} />
         ))}

@@ -20,7 +20,7 @@ import {
 } from '@/screens/accounting/PeriodControls'
 import { ExportPrintActions, ServerTotalsNote } from '@/screens/accounting/ReportControls'
 import { NotAvailable } from '@/components/shell/NotAvailable'
-import { downloadCsv, toCsv } from '@/lib/csv'
+import { downloadCsv, num, toCsv } from '@/lib/csv'
 import { HalalasCell } from '@/screens/accounting/StatementViews'
 import { BarList } from './BiViews'
 import { DataModeBadge } from '@/components/shell/DataModeBadge'
@@ -184,7 +184,7 @@ export function ProfitAnalysis() {
     if (!data) return
     const csv = toCsv(
       ['Code', 'Account', 'Class', 'Amount (SAR)'],
-      data.accounts.map((a) => [a.code, a.name, a.type, fromHalalas(a.amountHalalas).toFixed(2)]),
+      data.accounts.map((a) => [a.code, a.name, a.type, num(fromHalalas(a.amountHalalas).toFixed(2))]),
     )
     downloadCsv('profit-and-loss.csv', csv)
   }
@@ -192,7 +192,7 @@ export function ProfitAnalysis() {
   const picker = biReports ? (
     <PeriodPicker value={choice} onChange={setChoice} currentYear={data?.period.currentYear} />
   ) : null
-  const actions = <ExportPrintActions onExport={exportRows} exportDisabled={!data || data.accounts.length === 0} />
+  const actions = <ExportPrintActions onExport={exportRows} exportDisabled={!data || data.accounts.length === 0} module="execreports" />
 
   const branchColumns: Column<BiBranch>[] = [
     { header: 'Branch', cell: (b) => <span className="font-medium text-heading">{b.branchName ?? t('No branch')}</span> },

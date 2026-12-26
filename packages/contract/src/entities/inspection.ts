@@ -29,6 +29,61 @@ import { appRow } from './common'
 export const inspectionSeverity = z.enum(['ok', 'monitor', 'attention', 'urgent', 'unsafe'])
 export type InspectionSeverity = z.infer<typeof inspectionSeverity>
 
+/** What a finding records about its point: a rung of the ladder, or `na`, the
+ *  point does not apply to this vehicle. `na` is an answer and not a verdict on
+ *  the car, so it is kept off the ladder: nothing ranks it, counts it as a pass
+ *  or a failure, prices it or shows it to the customer. */
+export const inspectionVerdict = z.enum([...inspectionSeverity.options, 'na'])
+export type InspectionVerdict = z.infer<typeof inspectionVerdict>
+
+/** FIX-008 · the readings a technician can measure at an inspection point,
+ *  each with the one unit it is measured in and the largest value accepted.
+ *
+ *  The key fixes the unit: a finding never stores a unit of its own, so a
+ *  tread depth cannot be saved in volts. Values are integer **hundredths** of
+ *  the unit (2.5 mm is 250, 12.6 V is 1260), the same reason money is halalas:
+ *  no binary float is stored. The bounds refuse a typo (25 mm of brake pad, a
+ *  140% charge) rather than judge the car; what a reading means for the
+ *  verdict is still the technician's call on the severity ladder. */
+export const INSPECTION_MEASUREMENTS = {
+  pad_thickness: { unit: 'mm', maxHundredths: 2_000 },
+  tread_depth: { unit: 'mm', maxHundredths: 2_000 },
+  battery_voltage: { unit: 'V', maxHundredths: 2_000 },
+  battery_charge: { unit: '%', maxHundredths: 10_000 },
+} as const satisfies Record<string, { unit: string; maxHundredths: number }>
+
+export const inspectionMeasurementKey = z.enum(['pad_thickness', 'tread_depth', 'battery_voltage', 'battery_charge'])
+export type InspectionMeasurementKey = z.infer<typeof inspectionMeasurementKey>
+
+export const inspectionMeasurement = z
+  .object({
+    key: inspectionMeasurementKey,
+    hundredths: z.number().int().nonnegative(),
+  })
+  /* Strict: a body that says `unit: 'in'` is refused rather than having the
+   * unit dropped and the inches stored as millimetres. */
+  .strict()
+  .superRefine((value, ctx) => {
+    const max = INSPECTION_MEASUREMENTS[value.key].maxHundredths
+    if (value.hundredths > max) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['hundredths'],
+        message: `${value.key} cannot exceed ${max / 100} ${INSPECTION_MEASUREMENTS[value.key].unit}.`,
+      })
+    }
+  })
+export type InspectionMeasurement = z.infer<typeof inspectionMeasurement>
+
+/** A finding's readings: at most one per key. An empty list means "not
+ *  measured", which is what every finding recorded before FIX-008 reads as. */
+export const inspectionMeasurements = z
+  .array(inspectionMeasurement)
+  .max(Object.keys(INSPECTION_MEASUREMENTS).length)
+  .refine((list) => new Set(list.map((entry) => entry.key)).size === list.length, {
+    message: 'Each reading may be given once.',
+  })
+
 export const inspectionMediaKind = z.enum(['photo', 'video'])
 export type InspectionMediaKind = z.infer<typeof inspectionMediaKind>
 
@@ -73,22 +128,88 @@ export const inspectionFindingCreateBody = z.object({
   categoryAr: z.string().max(64).optional(),
   item: nonEmpty.max(120),
   itemAr: z.string().max(120).optional(),
-  severity: inspectionSeverity.default('ok'),
+  severity: inspectionVerdict.default('ok'),
   internalNote: z.string().max(2000).optional(),
   customerNote: z.string().max(2000).optional(),
   estimateLineId: ulid.optional(),
+  measurements: inspectionMeasurements.optional(),
 })
 export type InspectionFindingCreateBody = z.infer<typeof inspectionFindingCreateBody>
+
+/** The finding a check-in's arrival walkaround is recorded as. One spelling,
+ *  because three things turn on it: the screen that records it, the check-in
+ *  policy that counts it, and the rule below. */
+export const ARRIVAL_WALKAROUND = {
+  category: 'Walkaround',
+  categoryAr: 'الفحص الخارجي',
+  item: 'Exterior condition at check-in',
+  itemAr: 'الحالة الخارجية عند الاستلام',
+} as const
+
+export function isArrivalWalkaround(finding: { category: unknown; item: unknown }): boolean {
+  return finding.category === ARRIVAL_WALKAROUND.category && finding.item === ARRIVAL_WALKAROUND.item
+}
+
+/** The finding a technician's photos of the work are recorded as: one per card,
+ *  so they go through the one route that takes a file's bytes. It reports
+ *  nothing wrong, so it is never part of the findings a customer decides on. */
+export const REPAIR_PHOTOS = {
+  category: 'Repair',
+  categoryAr: 'الإصلاح',
+  item: 'Photos of the work',
+  itemAr: 'صور العمل',
+} as const
+
+export function isRepairPhotos(finding: { category: unknown; item: unknown }): boolean {
+  return finding.category === REPAIR_PHOTOS.category && finding.item === REPAIR_PHOTOS.item
+}
+
+/** Whether a new finding is the arrival walkaround and nothing more: no
+ *  verdict, note, price link or reading. It is all that someone who may take a
+ *  vehicle in (`jobcards:c`) but not edit the work (`jobcards:e`) may record,
+ *  and only while the card is at check-in. */
+export function isPlainArrivalWalkaround(input: InspectionFindingCreateBody): boolean {
+  return (
+    isArrivalWalkaround(input) &&
+    (input.categoryAr === undefined || input.categoryAr === ARRIVAL_WALKAROUND.categoryAr) &&
+    (input.itemAr === undefined || input.itemAr === ARRIVAL_WALKAROUND.itemAr) &&
+    input.severity === 'ok' &&
+    input.internalNote === undefined &&
+    input.customerNote === undefined &&
+    input.estimateLineId === undefined &&
+    (input.measurements ?? []).length === 0
+  )
+}
+
+/** What stops a finding from being "not applicable", as the field at fault, or
+ *  `null` when nothing does. A point that does not apply was not measured, is
+ *  not priced and is not put to the customer; the CHECK in
+ *  `server/drizzle/0202_inspection_finding_not_applicable.sql` holds the same
+ *  three facts for every writer. */
+export function notApplicableConflict(finding: {
+  severity: unknown
+  measurements?: unknown
+  estimateLineId?: unknown
+  reviewStatus?: unknown
+}): 'measurements' | 'estimateLineId' | 'reviewStatus' | null {
+  if (finding.severity !== 'na') return null
+  if (Array.isArray(finding.measurements) && finding.measurements.length > 0) return 'measurements'
+  if (finding.estimateLineId) return 'estimateLineId'
+  if (finding.reviewStatus !== undefined && finding.reviewStatus !== 'recorded') return 'reviewStatus'
+  return null
+}
 
 /** What the generic collection router accepts on `PATCH` — everything about a
  *  finding may be revised as the inspection continues (a technician upgrades
  *  "monitor" to "attention" after a second look, or links it to the estimate
  *  line once one exists) except which job card it belongs to. */
 export const inspectionFindingUpdate = z.object({
-  severity: inspectionSeverity.optional(),
+  severity: inspectionVerdict.optional(),
   internalNote: z.string().max(2000).nullable().optional(),
   customerNote: z.string().max(2000).nullable().optional(),
   estimateLineId: ulid.nullable().optional(),
+  /** The whole list, replacing what was there; `[]` clears every reading. */
+  measurements: inspectionMeasurements.optional(),
 })
 export type InspectionFindingUpdate = z.infer<typeof inspectionFindingUpdate>
 
@@ -131,6 +252,9 @@ export const INSPECTION_FINDING_REVIEW_TRANSITIONS: Readonly<
   check_requested: ['supervisor_approved', 'supervisor_declined'],
   supervisor_approved: ['advisor_released'],
   supervisor_declined: [],
+  /* Taking its line off the estimate before the customer answers also puts a
+   * released finding back to `supervisor_approved`. That is not listed: it is
+   * the server undoing the release, never a step a person can ask for. */
   advisor_released: ['customer_approved', 'customer_declined'],
   customer_approved: [],
   customer_declined: [],
@@ -188,7 +312,7 @@ export const inspectionFindingRow = appRow({
   categoryAr: z.string().nullable(),
   item: nonEmpty,
   itemAr: z.string().nullable(),
-  severity: inspectionSeverity,
+  severity: inspectionVerdict,
   internalNote: z.string().nullable(),
   customerNote: z.string().nullable(),
   estimateLineId: ulid.nullable(),
@@ -206,6 +330,9 @@ export const inspectionFindingRow = appRow({
   customerDecidedBy: ulid.nullable(),
   customerDecidedAt: z.string().nullable(),
   customerDecisionSource: inspectionFindingDecisionSource.nullable(),
+  /* Read looser than written: a bound retuned later must not make a reading
+   * already stored unparseable. */
+  measurements: z.array(z.object({ key: inspectionMeasurementKey, hundredths: z.number().int() })),
 })
 export type InspectionFindingRow = z.infer<typeof inspectionFindingRow>
 
@@ -284,7 +411,8 @@ export const healthCheckReport = z.object({
 export type HealthCheckReport = z.infer<typeof healthCheckReport>
 
 /** `GET /inspection-findings/summary` — what a count of rows cannot say: how
- *  many distinct vehicles the live findings log covers. A finding belongs to a
+ *  many distinct vehicles the live findings log covers. A point marked not
+ *  applicable is not a finding and is in none of these. A finding belongs to a
  *  job card; a job card carries a `vehicle_id` (null for a walk-in recorded by
  *  label only, which then counts by its label). */
 export const inspectionFindingsSummary = z.object({

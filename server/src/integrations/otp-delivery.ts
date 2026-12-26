@@ -3,7 +3,7 @@
  *
  *  | channel  | provider                | message                          |
  *  |----------|-------------------------|----------------------------------|
- *  | `sms`    | Unifonic SMS / WhatsApp, or Twilio SMS | the code, AR/EN template; `via` |
+ *  | `sms`    | Unifonic SMS / WhatsApp, or Twilio / Msegat SMS | the code, AR/EN template; `via` |
  *  |          |                         | picks SMS or WhatsApp per send   |
  *  | `email`  | SMTP                    | the code                         |
  *  | `reset`  | SMTP                    | a link to `/reset-password`      |
@@ -17,7 +17,7 @@
 import { TransportUnavailable, type OtpTransport } from '../auth/otp'
 import type { AuthConfig } from '../auth/config'
 import { ApiError } from '../http/errors'
-import { EMAIL_KEYS, MESSAGING_KEYS, WHATSAPP_KEYS, twilioKeysFor, type IntegrationConfig } from './config'
+import { EMAIL_KEYS, WHATSAPP_KEYS, smsKeysFor, type IntegrationConfig } from './config'
 import type { EmailSender } from './email'
 import type { SmsSender } from './messaging'
 
@@ -32,13 +32,10 @@ export function liveOtpTransport(input: {
   /* Refusals name the transport actually selected: `MESSAGING_TRANSPORT=twilio`
    * must not be told to set `unifonic`. */
   const twilio = integration.MESSAGING_TRANSPORT === 'twilio'
-  const smsProvider = twilio ? 'twilio' : 'unifonic'
-  const smsKeys = (integration.missing.messaging.length
-    ? integration.missing.messaging
-    : twilio
-      ? twilioKeysFor(integration)
-      : MESSAGING_KEYS
-  ).join(', ')
+  const smsgate = integration.MESSAGING_TRANSPORT === 'smsgate'
+  const msegat = integration.MESSAGING_TRANSPORT === 'msegat'
+  const smsProvider = twilio ? 'twilio' : msegat ? 'msegat' : smsgate ? 'smsgate' : 'unifonic'
+  const smsKeys = (integration.missing.messaging.length ? integration.missing.messaging : smsKeysFor(integration)).join(', ')
 
   const needEmail = (): EmailSender => {
     if (!email || (!email.configured && email.name !== 'mock')) {
@@ -79,9 +76,9 @@ export function liveOtpTransport(input: {
           )
         }
         if (message.via === 'whatsapp' && !sms.whatsapp) {
-          if (twilio) {
+          if (twilio || msegat || smsgate) {
             throw new TransportUnavailable(
-              'WhatsApp codes are not available through the Twilio SMS adapter. Pick a text message, ' +
+              `WhatsApp codes are not available through the ${twilio ? 'Twilio SMS adapter' : msegat ? 'Msegat SMS adapter' : 'SMSGate test gateway'}. Pick a text message, ` +
                 `or use MESSAGING_TRANSPORT=unifonic with ${WHATSAPP_KEYS.join(', ')} and an approved WHATSAPP_OTP_TEMPLATE.`,
             )
           }

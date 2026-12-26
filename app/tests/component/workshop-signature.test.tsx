@@ -33,7 +33,7 @@ describe('WorkshopSignature (fixture build)', () => {
     const user = userEvent.setup()
     renderWithProviders(<WorkshopSignature />, { role: 'advisor' })
     await screen.findByRole('heading', { name: 'Customer Signature' })
-    await user.click(screen.getByText(/I authorize the work described above/))
+    await user.click(screen.getByText(/I confirm I received the vehicle in good condition/))
     expect(screen.getByRole('button', { name: /Confirm Signature/ })).toBeDisabled()
   })
 })

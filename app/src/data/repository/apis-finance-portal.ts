@@ -1,5 +1,5 @@
 import { request } from './http'
-import { type OrgTaxProfile, reportUrl } from './apis-core'
+import { type OrgTaxProfile, type PeriodActivity, reportUrl } from './apis-core'
 import { API_URL } from './active'
 import type { OrgDecisionRow } from './accessors'
 
@@ -345,7 +345,7 @@ export interface BiBranch {
 export interface BiOverview {
   period: StatementPeriod
   ledger: { revenueHalalas: number; expenseHalalas: number; netIncomeHalalas: number }
-  invoices: { count: number; invoicedHalalas: number; paidHalalas: number; outstandingHalalas: number }
+  invoices: { count: number; invoicedHalalas: number; paidHalalas: number; outstandingHalalas: number } & Partial<PeriodActivity>
   jobs: { opened: number; byStatus: { status: string; count: number }[] }
   customers: { total: number; addedInPeriod: number }
   appointments: { scheduledInPeriod: number }
@@ -416,9 +416,10 @@ export interface CustomerValueRow {
   invoicedHalalas: number
   paidHalalas: number
   jobCards: number
-  firstInvoiceOn: string
-  lastInvoiceOn: string
-  lastInvoiceEverOn: string
+  /** Issue dates. Null when none of the customer's invoices carries one. */
+  firstInvoiceOn: string | null
+  lastInvoiceOn: string | null
+  lastInvoiceEverOn: string | null
   lapsing: boolean | null
 }
 
@@ -692,6 +693,20 @@ export interface SupplierOverview {
   quotations: Array<{ id: string; code: string; requestCode: string | null; partName: string | null; unitPriceHalalas: number; qtyAvailable: number; status: string; createdAt: string | null }>
 }
 
+/** The technician's own job counts (4.3.1).
+ *
+ *  `assigned` is the one figure: the job cards assigned to this technician
+ *  that are still open. Finished (completed or delivered) and cancelled cards
+ *  are not open assignments, so they are left out — and the server says which,
+ *  rather than leaving a reader to infer it. */
+export interface TechnicianJobSummary {
+  technicianId: string
+  assigned: number
+  total: number
+  byStatus: Record<string, number>
+  excludedStatuses: string[]
+}
+
 export interface PortalApi {
   customerProfile(): Promise<CustomerPortalProfile>
   updateCustomerProfile(patch: PortalProfilePatch): Promise<CustomerPortalProfile>
@@ -703,6 +718,7 @@ export interface PortalApi {
   sendMessage(body: { body: string; feedbackId?: string; jobCardId?: string }): Promise<PortalMessage>
   technicianParts(): Promise<TechnicianParts>
   createPartRequest(body: PartRequestCreate): Promise<PartRequest>
+  technicianJobSummary(): Promise<TechnicianJobSummary>
   technicianDocumentation(): Promise<TechnicianDocumentation>
   technicianSoftware(): Promise<TechnicianSoftware>
   supplierOverview(): Promise<SupplierOverview>
@@ -740,6 +756,9 @@ export function createPortalApi(baseUrl: string): PortalApi {
     },
     async createPartRequest(body) {
       return request<PartRequest>(`${root}/portal/technician/part-requests`, { method: 'POST', body: JSON.stringify(body) })
+    },
+    async technicianJobSummary() {
+      return request<TechnicianJobSummary>(`${root}/portal/technician/job-summary`)
     },
     async technicianDocumentation() {
       return request<TechnicianDocumentation>(`${root}/portal/technician/documentation`)
@@ -813,6 +832,7 @@ export type OrgDecisionInputSpec =
       unit: 'halalas' | 'bps' | 'tenths' | 'days' | 'minutes' | 'month' | 'count'
     }
   | { kind: 'text'; format: 'timeZone' | 'plain'; maxLength: number | null }
+  | { kind: 'paymentTerm' }
   | { kind: 'json' }
 
 /** `GET /org-decisions` rows as the settings editor reads them: the catalog

@@ -1,34 +1,11 @@
-/* ============================================================
-   Salisco — demo request form
-   ------------------------------------------------------------
-   Honest, configurable submission adapter.
-
-   There is no deployed backend for saleisco.com today — the
-   repository's own deployment audit (docs/29_OPERATIONS_DEVOPS/
-   ENVIRONMENTS_AND_DEPLOYMENT.md §6.2) records the API as
-   "assumed, not defined": no host, no database, no live URL.
-
-   The SALIS AUTO server already defines exactly the endpoint this
-   form needs — POST /public/leads (server/src/routes/public.ts),
-   validated by the shared `publicLeadCreate` contract
-   (packages/contract/src/entities/public.ts): name (required,
-   <=160 chars), email or phone (at least one, validated), company
-   (<=200), message (<=2000), source (<=64). This form mirrors that
-   contract exactly so it starts working the moment an owner points
-   LEAD_API_BASE at a deployed instance — no field changes needed.
-
-   Until then, LEAD_API_BASE is empty and the form degrades to a
-   pre-filled mailto: draft. That is a real, working outcome (a
-   human reads it), not a fake success screen.
-   ============================================================ */
+/* Salisco: demo request form. Opens an email with the details filled in.
+   Set LEAD_API_BASE to post to an API instead. */
 (function demoRequestForm() {
   const form = document.getElementById("demoForm");
   if (!form) return;
 
-  // Set this once server/ is deployed and reachable from the browser,
-  // e.g. "https://api.salisauto.sa" — see the deployment doc above.
   const LEAD_API_BASE = "";
-  const FALLBACK_EMAIL = "hello@salisco.sa";
+  const FALLBACK_EMAIL = "info@saleisco.com";
 
   const note = document.getElementById("demoFormNote");
   const submitBtn = form.querySelector('button[type="submit"]');

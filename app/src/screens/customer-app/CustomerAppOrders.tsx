@@ -1,5 +1,5 @@
 // Design: project/workshop-flow/CustomerPay.dc.html
-import { useNavigate } from 'react-router'
+import { useNavigate, useSearchParams } from 'react-router'
 import { AppListRow, AppSection } from '@/components/shell/CustomerAppShell'
 import { MobileCard, MobileCardHeader, MobileCardRow, MobileList } from '@/components/shell/MobileShell'
 import { Money, moneyText } from '@/components/ui/Money'
@@ -14,13 +14,13 @@ import { fromHalalas, invoiceMoney } from '@/screens/finance/money'
 import type { JobRow } from '@/screens/workshop/stages'
 import { AppNotice, AppScreenTitle } from './bits'
 import { CustomerWorkCards } from './CustomerWorkCards'
+import { CardPaymentReturn } from './CardPaymentReturn'
 import { RateVisit } from './RateVisit'
 
 /** Customer app · My Orders (BLK-013) — the Invoices tab, and the screen the
  *  workshop-flow `CustomerPay` board is ported onto (PLAN.md class C, decided
  *  at port time): its invoice and payment card is `CustomerWorkCards`' invoice
- *  block, which already answers "Pay online" with the server's G-16 refusal.
- *  Online methods stay refused; paying at the counter is the real path.
+ *  block, with card payment where the server offers it and the counter note.
  *
  *  Was an honest empty state describing a parts e-commerce order that does not
  *  exist. What a workshop customer actually orders is **work on their car**,
@@ -64,7 +64,14 @@ function Section({ title, total }: { title: string; total: number | undefined })
   )
 }
 
+/** The Invoices tab, or — back from the card gateway — what became of the
+ *  payment (`CardPaymentReturn`). */
 export function CustomerAppOrders() {
+  const [params] = useSearchParams()
+  return params.has('card-return') ? <CardPaymentReturn /> : <Orders />
+}
+
+function Orders() {
   const { t } = usePreferences()
   const navigate = useNavigate()
   const isMobile = useIsMobile()

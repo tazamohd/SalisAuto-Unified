@@ -80,14 +80,10 @@ function setField(name: string, value: string) {
 
 /** Waits for the form to settle.
  *
- *  The service list arrives from the collection, so the field starts as a
- *  select with nothing in it and fills a moment later. Setting a value on the
- *  empty one would land on a control that is about to be replaced. */
+ *  The service list arrives from the collection, so the tiles are drawn a
+ *  moment after the rest. */
 async function waitForForm(): Promise<void> {
-  await waitFor(() => {
-    const control = document.querySelector<HTMLSelectElement>('[name="serviceLabel"]')
-    expect(control?.options.length ?? 0).toBeGreaterThan(1)
-  })
+  await screen.findByRole('group', { name: 'Services' })
 }
 
 /** Clicks the modal's own submit button — the footer's, not the form's
@@ -143,7 +139,7 @@ describe('booking something that repeats', () => {
     setField('plate', 'RSC 4821')
     setField('vehicleBrand', 'toyota')
     setField('vehicleYear', '2024')
-    setField('serviceLabel', 'Oil Change')
+    fireEvent.click(screen.getByRole('checkbox', { name: /^Oil Change/ }))
     setField('scheduledDate', '2032-03-02')
     setField('timeLabel', '9:00 AM')
     setField('durationMins', '60')
@@ -182,7 +178,7 @@ describe('booking something that repeats', () => {
     setField('plate', 'RSC 4821')
     setField('vehicleBrand', 'toyota')
     setField('vehicleYear', '2024')
-    setField('serviceLabel', 'Oil Change')
+    fireEvent.click(screen.getByRole('checkbox', { name: /^Oil Change/ }))
     setField('scheduledDate', '2032-03-02')
     setField('timeLabel', '9:00 AM')
     setField('durationMins', '60')

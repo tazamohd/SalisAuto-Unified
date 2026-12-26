@@ -45,6 +45,7 @@ import type { Database } from '../db/client'
 import { documentExpirySettings, drivers, expiryAlerts, vehicleDocuments, vehicles } from '../db/schema'
 import { systemPrincipal, withTenant, type Tx } from '../db/tenant'
 import { events, type Notifier } from '../notifications/events'
+import { staffCertificatesProvider } from './certificate-provider'
 
 /** A source of things that expire. The engine holds a list of these and
  *  sweeps them all; adding a subject means adding one of these, not editing
@@ -267,7 +268,7 @@ export async function sweepExpiry(
   deps: ExpiryEngineDeps,
   input: { orgId: string; today: string },
 ): Promise<ExpirySweepResult> {
-  const providers = deps.providers ?? [workshopDocumentsProvider]
+  const providers = deps.providers ?? [workshopDocumentsProvider, staffCertificatesProvider]
   const principal = systemPrincipal(input.orgId, 'job-document-expiry')
 
   const swept = await withTenant(deps.db, principal, async (tx) => {
@@ -290,7 +291,7 @@ export async function sweepExpiry(
      * number that proves the once-per-threshold rule held: on a second sweep
      * of the same day it counts what the first sweep already took. */
     const dueCount = items.reduce(
-      (total, item) => total + dueThresholds(daysUntilExpiry(item.expiryDate, input.today), settings.leadTimes).length,
+      (total, item) => total + dueThresholds(daysUntilExpiry(item.expiryDate, input.today), item.leadTimes ?? settings.leadTimes).length,
       0,
     )
 
@@ -302,6 +303,7 @@ export async function sweepExpiry(
         .values({
           id: newId(),
           orgId: input.orgId,
+          branchId: alert.branchId ?? null,
           subjectKind: alert.subjectKind,
           subjectId: alert.subjectId,
           subjectLabel: alert.subjectLabel,
@@ -379,13 +381,18 @@ async function fileAlertNotification(
 ): Promise<string | undefined> {
   if (!deps.notifier) return undefined
   try {
+    const facts = {
+      subjectLabel: input.alert.subjectLabel,
+      expiryDate: input.alert.expiryDate,
+      severity: input.alert.severity,
+    }
     return await deps.notifier.emit(
-      { orgId: input.orgId, branchId: null },
-      events.documentExpiring({
-        subjectLabel: input.alert.subjectLabel,
-        expiryDate: input.alert.expiryDate,
-        severity: input.alert.severity,
-      }),
+      { orgId: input.orgId, branchId: input.alert.branchId ?? null },
+      input.alert.subjectKind === 'certificate'
+        ? events.certificateExpiring({ severity: facts.severity })
+        : input.alert.subjectKind === 'driver'
+          ? events.driverDocumentExpiring({ severity: facts.severity })
+          : events.documentExpiring(facts),
     )
   } catch {
     return undefined

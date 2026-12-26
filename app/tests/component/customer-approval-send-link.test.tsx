@@ -37,6 +37,14 @@ vi.mock('@/data/repository', async (importOriginal) => {
   }
 })
 
+/* The line items are not what this file tests. Left unserved, their read
+ * fails on this live build and the page rightly shows that failure as an alert
+ * of its own, which would sit beside the send-link alerts asserted below. */
+vi.mock('@/screens/workshop/api', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/screens/workshop/api')>()
+  return { ...actual, fetchEstimateLines: () => Promise.resolve({ rows: [] }) }
+})
+
 const SENT_ESTIMATE = {
   _id: '01JEST00000000000000009001',
   id: 'EST-9001',
@@ -143,7 +151,7 @@ describe('CustomerApproval — Send approval link', () => {
     ['unavailable', 'Messaging is not set up for this garage. Copy the link and send it yourself.'],
     ['opted_out', 'The customer turned off estimate messages on this channel. Copy the link instead.'],
     ['no_phone', 'The customer record has no phone number. Copy the link instead.'],
-    ['failed', 'The message could not be sent. Copy the link instead.'],
+    ['failed', 'The message could not be sent. Try again, or copy the link and send it yourself.'],
   ])('reports non-accepted delivery outcome %s and still shows the copyable link', async (outcome, expectedText) => {
     const user = userEvent.setup()
     wire.issueLink.mockResolvedValueOnce(issuedResponse('whatsapp', outcome))
@@ -273,7 +281,7 @@ describe('CustomerApproval — Send approval link', () => {
     })
 
     expect(
-      await screen.findByText('Shop approval is recorded. Customer signature by one-time code is still required.'),
+      await screen.findByText('Shop approval is recorded. The customer signature is still required.'),
     ).toBeInTheDocument()
     expect(screen.getByRole('button', { name: /Send one-time code/ })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /Send approval link/ })).toBeNull()

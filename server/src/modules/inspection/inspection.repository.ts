@@ -7,7 +7,7 @@
  *  guards are written here exactly as the route took them; deciding what a
  *  missing row means is the service's job.
  */
-import { and, asc, eq, inArray, isNull, sql } from 'drizzle-orm'
+import { and, asc, eq, inArray, isNull, ne, sql } from 'drizzle-orm'
 import { CUSTOMER_VISIBLE_REVIEW_STATUSES } from '@salis/contract'
 import { estimateLines, estimates, inspectionFindings, inspectionMedia, jobCards } from '../../db/schema'
 import type { Tx } from '../../db/tenant'
@@ -124,7 +124,8 @@ export async function updateEstimateGuarded(
 /* ------------------------------------------------------------- summary */
 
 /** The Vehicle Inspections tiles as one aggregate row. A job card with no
- *  `vehicle_id` counts by its label. The `org_id` predicate is the
+ *  `vehicle_id` counts by its label. A point marked not applicable is not a
+ *  finding, so it is in no tile. The `org_id` predicate is the
  *  planner-side echo of RLS, never the boundary. */
 export async function findingsSummary(tx: Tx, orgId: string) {
   const [row] = await tx
@@ -140,6 +141,7 @@ export async function findingsSummary(tx: Tx, orgId: string) {
     .where(
       and(
         eq(inspectionFindings.orgId, orgId),
+        ne(inspectionFindings.severity, 'na'),
         isNull(inspectionFindings.deletedAt),
         isNull(jobCards.deletedAt),
       ),
@@ -167,6 +169,9 @@ export function reportFindings(tx: Tx, jobCardId: string, customerOnly: boolean)
       and(
         eq(inspectionFindings.jobCardId, jobCardId),
         isNull(inspectionFindings.deletedAt),
+        /* The report says what was found; a point that does not apply to the
+         * vehicle found nothing. */
+        ne(inspectionFindings.severity, 'na'),
         /* GL-06: a customer reads only what an advisor released. RLS
          * (`r_self`, drizzle/0131) is the boundary; this predicate is the
          * planner-side echo of it. Staff keep the full live report — the

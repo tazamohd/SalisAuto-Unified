@@ -222,6 +222,7 @@
 
   /* Reset page background and remove shadows/borders for clean output */
   html, body {
+    color-scheme: light !important;
     background: white !important;
     color: var(--text-heading) !important;
     -webkit-print-color-adjust: exact;

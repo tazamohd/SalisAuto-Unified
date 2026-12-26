@@ -19,14 +19,18 @@ import {
   type ImportResultView,
 } from '@/data/repository'
 import { downloadCsv } from '@/lib/csv'
+import { IMPORT_TEMPLATES, importTemplateCsv, importTemplatesInOrder } from '@contract'
 
 /** Data Import / Export (BLK-013, pack AH1).
  *
  *  Its operation log (`245 Customers imported`, "Total Imports: 142") was
  *  hardcoded, then an honest gap: no bulk import existed anywhere in the API.
- *  One exists now — `POST /data-import/:entity` — for the three entities that
- *  are safe to import (customers, vehicles, parts: flat records with no derived
- *  money, lines or lifecycle). The server parses the CSV (RFC 4180: quotes,
+ *  One exists now — `POST /data-import/:entity` — for the entities that are
+ *  safe to import (flat master data with no derived money, lines or
+ *  lifecycle: customers, vehicles, parts, and for migrations suppliers,
+ *  warehouse zones, departments, employees, fleets, leads and tow providers).
+ *  Each has a template, an example file and a column guide from the
+ *  contract's template pack (`docs/data-import/`). The server parses the CSV (RFC 4180: quotes,
  *  escaped quotes, CRLF, a BOM), validates every row against the same contract
  *  schema a single create uses, and answers with each row's errors.
  *
@@ -42,19 +46,85 @@ import { downloadCsv } from '@/lib/csv'
  *  export is recorded in the audit log, which is where it is read (Audit Log),
  *  so no second, unaudited tally is kept here — and no count is shown. */
 
-const ENTITIES: readonly ImportEntityKey[] = ['customers', 'vehicles', 'parts']
+/** In migration order (`import-templates.ts` in the contract): zones before
+ *  the parts put away in them, customers before the vehicles that name them. */
+const ENTITIES: readonly ImportEntityKey[] = importTemplatesInOrder().map((template) => template.entity)
 const ENTITY_LABEL: Record<ImportEntityKey, string> = {
+  warehouseZones: 'Warehouse zones',
+  parts: 'Parts',
+  suppliers: 'Suppliers',
   customers: 'Customers',
   vehicles: 'Vehicles',
-  parts: 'Parts',
+  fleets: 'Fleet contracts',
+  departments: 'Departments',
+  employees: 'Employees',
+  leads: 'Sales leads',
+  towProviders: 'Tow providers',
+  'canned-jobs': 'Services and labour fees',
 }
 
 /** The module each entity's rows live under — `GET /{collection}/export` is
  *  gated on that module's `x` grant, not on `admin` (`routes/collections.ts`). */
 const ENTITY_MODULE: Record<ImportEntityKey, string> = {
+  warehouseZones: 'inventory',
+  parts: 'inventory',
+  suppliers: 'procurement',
   customers: 'customers',
   vehicles: 'vehicles',
-  parts: 'inventory',
+  fleets: 'customers',
+  departments: 'departments',
+  employees: 'hr',
+  leads: 'crm',
+  towProviders: 'jobcards',
+  'canned-jobs': 'estimates',
+}
+
+/** What each column takes, in the session's language, from the contract's
+ *  template pack — the same table the downloadable Excel templates are built
+ *  from, so the guide on screen and the file agree. */
+function ColumnGuide({ entity }: { entity: ImportEntityKey }) {
+  const { t, rtl } = usePreferences()
+  const template = IMPORT_TEMPLATES[entity]
+  return (
+    <details className="rounded-lg border border-border">
+      <summary className="cursor-pointer px-3 py-2 text-[12.5px] font-semibold text-heading">{t('What each column takes')}</summary>
+      {template.dependsOn.length > 0 ? (
+        <p className="m-0 flex items-start gap-1.5 px-3 pb-2 text-[12px] text-muted">
+          <Icon name="Info" size={13} className="mt-0.5 flex-shrink-0 text-salis-blue" />
+          {t('Import these first:')} {template.dependsOn.map((key) => t(ENTITY_LABEL[key])).join(', ')}
+        </p>
+      ) : null}
+      <div className="max-h-[320px] overflow-auto">
+        <table className="w-full border-collapse text-[12.5px]">
+          <caption className="sr-only">{t('What each column takes')}</caption>
+          <thead>
+            <tr>
+              <th scope="col" className="px-3 py-2 text-start font-semibold text-muted">{t('Column')}</th>
+              <th scope="col" className="px-3 py-2 text-start font-semibold text-muted">{t('Required')}</th>
+              <th scope="col" className="px-3 py-2 text-start font-semibold text-muted">{t('What to enter')}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {template.columns.map((column) => (
+              <tr key={column.name} className="border-t border-border align-top">
+                <td className="px-3 py-1.5 font-mono text-body" dir="ltr" translate="no">{column.name}</td>
+                <td className="px-3 py-1.5 text-body">{column.required ? t('Yes') : t('No')}</td>
+                <td className="px-3 py-1.5 text-body">
+                  {rtl ? column.ar : column.en}
+                  {column.allowed ? (
+                    <span className="block text-muted">
+                      {t('Allowed values:')}{' '}
+                      <span dir="ltr" translate="no" className="font-mono">{column.allowed.join(', ')}</span>
+                    </span>
+                  ) : null}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </details>
+  )
 }
 
 function ResultPanel({ result }: { result: ImportResultView }) {
@@ -156,7 +226,9 @@ export function DataImportExport() {
     void file.text().then(setCsv)
   }
 
-  const exportable = ENTITIES.filter((key) => can(ENTITY_MODULE[key], 'x'))
+  /* Service packages are imported here but not exported: the generic export
+   * writes one row per package, without the lines the import file is made of. */
+  const exportable = ENTITIES.filter((key) => key !== 'canned-jobs' && can(ENTITY_MODULE[key], 'x'))
 
   const importCard = !mayImport ? null : (
     <Card className="flex flex-col gap-3 p-4">
@@ -181,19 +253,33 @@ export function DataImportExport() {
         <Button
           variant="ghost"
           size="sm"
-          onClick={() => downloadCsv(`${entity}-template.csv`, `${IMPORT_COLUMNS[entity].join(',')}\r\n`)}
+          onClick={() => downloadCsv(`${entity}-template.csv`, importTemplateCsv(entity).replace(/^\uFEFF/, ''))}
         >
           <Icon name="Download" size={14} />
           {t('Download template')}
         </Button>
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={() => downloadCsv(`${entity}-example.csv`, importTemplateCsv(entity, { examples: true }).replace(/^\uFEFF/, ''))}
+        >
+          <Icon name="FileText" size={14} />
+          {t('Download example')}
+        </Button>
       </div>
+      <ColumnGuide entity={entity} />
+      {entity === 'canned-jobs' ? (
+        <p className="m-0 text-[12px] text-muted">
+          {t('One row per labour fee or part. Rows with the same name form one service; its price is the sum of its rows (qty × unitPriceHalalas). For a labour fee, qty is hours and unitPriceHalalas is the hourly rate.')}
+        </p>
+      ) : null}
       <p className="m-0 text-[12px] text-muted">
         {t('Accepted columns:')}{' '}
         <span dir="ltr" translate="no" className="font-mono text-body">
           {IMPORT_COLUMNS[entity].join(', ')}
         </span>
         {'. '}
-        {t('Money is in halalas (18.40 SAR is 1840). Up to this many rows per file:')}{' '}
+        {t('Money is in halalas (18.40 SAR is 1840). From Excel, save as CSV UTF-8. Up to this many rows per file:')}{' '}
         <span dir="ltr" className="font-mono">{IMPORT_ROW_LIMIT}</span>
       </p>
       <label className="flex flex-col gap-1 text-[12.5px] text-body">

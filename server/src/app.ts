@@ -21,6 +21,7 @@ import { loggerOptions } from './logger'
 import { registerApprovalRoutes } from './routes/approvals'
 import { registerApprovalLinkRoutes } from './routes/approval-links'
 import { registerJobWorkLineRoutes } from './routes/job-work-lines'
+import { registerJobNoteRoutes } from './routes/job-notes'
 import { registerQcResultRoutes } from './routes/qc-results'
 import { registerVehicleHistoryShareRoutes } from './routes/vehicle-history-shares'
 import { registerPublicVehicleHistoryRoutes } from './routes/public-vehicle-history'
@@ -32,6 +33,7 @@ import { registerEstimateRoutes } from './routes/estimates'
 import { registerExpenseRoutes } from './routes/expenses'
 import { registerEquipmentWarrantyRoutes } from './routes/equipment-warranties'
 import { registerEstimateOtpRoutes } from './routes/estimate-otp'
+import { registerEstimateSigningRoutes } from './routes/estimate-signing'
 import { registerObdRoutes } from './routes/obd'
 import { registerAiReportRoutes } from './routes/ai-reports'
 import { registerCrmReportRoutes } from './routes/crm-reports'
@@ -72,6 +74,8 @@ import { registerInventoryRoutes } from './routes/inventory'
 import { registerInvoiceRoutes } from './routes/invoices'
 import { registerLeaveRoutes } from './routes/leave'
 import { registerPayrollRoutes } from './routes/payroll'
+/* ── HR: employee cost breakdown (`drizzle/0182`) ── */
+import { registerEmployeeCostRoutes } from './routes/employee-cost'
 import { registerCommissionRoutes } from './routes/commissions'
 import { registerReorderRoutes } from './routes/reorder'
 import { registerProcurementReportRoutes } from './routes/procurement-reports'
@@ -93,11 +97,13 @@ import { registerPublicLeadRoutes } from './routes/public-leads'
 import { registerWorkshopRoutes } from './routes/workshop'
 /* ── CC-03: the technician answers an assignment ── */
 import { registerJobAssignmentRoutes } from './routes/job-assignment'
+import { registerJobTotalsRoutes } from './routes/job-totals'
 /* ── end CC-03 ── */
 
 /* CC-02: expected duration advice and the comeback link. */
 import { registerExpectedDurationRoutes } from './routes/expected-duration'
 import { registerTechnicianLeaderboardRoutes } from './routes/technician-leaderboard'
+import { registerTechnicianKpiRoutes } from './routes/technician-kpis'
 import { registerWorkshopReportRoutes } from './routes/workshop-reports'
 import { registerDeclinedJobsReportRoutes } from './routes/declined-jobs-report'
 import { registerDeliveryRoutes } from './routes/delivery'
@@ -151,6 +157,7 @@ import { registerJobTimerRoutes } from './routes/job-timer'
 /* ── end CC-01 ── */
 import { registerAiRoutes } from './routes/ai'
 import { AutomationEngine } from './ai/automation'
+import { triggerFor } from './ai/triggers'
 import { loadAiConfig, type AiConfig } from './ai/config'
 import { anthropicModelClient, type ModelClient } from './ai/model-client'
 import type { AutomationEvent } from '@salis/contract'
@@ -165,7 +172,10 @@ import {
 } from './security/user-access'
 import type { Principal } from './db/tenant'
 /* ── BLK-013 pack U: staff scheduling & reviews ── */
+import { registerRotationRoutes } from './routes/rotation'
 import { registerPerformanceReviewRoutes } from './routes/performance-reviews'
+import { registerCertificationRoutes } from './routes/certifications'
+import { registerTrainingSessionRoutes } from './routes/training-sessions'
 /* ── end pack U ── */
 /* ── a6-defects/DEF-010 ── */
 import { registerPlatformReadAudit } from './audit/platform-reads'
@@ -189,6 +199,8 @@ import {
   createMessageLedger,
   createSmsSender,
   messagingTransportFor,
+  msegatClient,
+  smsgateClient,
   twilioClient,
   unifonicClient,
   type MessagingTransport,
@@ -197,8 +209,13 @@ import { emailSenderFor, emailStatus, type EmailSender } from './integrations/em
 import { emailSecurityAlerts } from './integrations/security-alerts'
 import { liveOtpTransport } from './integrations/otp-delivery'
 import { registerMessagingRoutes, registerMessagingWebhooks } from './routes/messaging'
-import { paymentGatewayFor, paymentsStatus, type PaymentGateway } from './integrations/payments'
-import { captureRawBody, registerPaymentRoutes, registerPaymentWebhooks } from './routes/payments'
+import { assertPaymentGatewayAllowed, fixedGateways, paymentsStatus, type PaymentGateway } from './integrations/payments'
+import type { FetchLike } from './integrations/http'
+import { workshopGateways } from './modules/payments/card-account.service'
+import { credentialSealer } from './integrations/center/service'
+import { captureRawBody, ledgerFor, registerPaymentRoutes, registerPaymentWebhooks } from './routes/payments'
+import { registerCustomerPaymentRoutes } from './routes/customer-payments'
+import { startCardReconcileScheduler } from './jobs/card-payments'
 // ── Workshop Flow · finance ──
 import { registerDailyCloseRoutes } from './routes/daily-close'
 import { mediaStoreFor, storageStatus } from './storage/media'
@@ -218,6 +235,7 @@ import {
 } from './jobs/approval-link-reminders'
 import { startRetentionScheduler, type RetentionScheduler } from './jobs/retention'
 import { startExpiryScheduler, type ExpiryScheduler } from './jobs/document-expiry'
+import { startStuckJobScheduler, type StuckJobScheduler } from './jobs/stuck-jobs'
 import type { Database } from './db/client'
 import type { Env } from './env'
 // ── BLK-013 wave 2 · pack AH1 ──
@@ -285,7 +303,7 @@ const PUBLIC_PATHS = new Set([
   /* Provider webhooks. The provider has no access token; each handler
    * authenticates the delivery by its signature over the raw body instead,
    * and refuses before parsing when it does not verify. */
-  '/api/v1/webhooks/payments/moyasar',
+  '/api/v1/webhooks/payments/moyasar/:workshop',
   '/api/v1/webhooks/messaging/unifonic',
 ])
 
@@ -368,9 +386,12 @@ export interface AppDeps {
   integrationConfig?: IntegrationConfig
   /** Overrides the Fatoora client. Only the test suite passes one. */
   fatooraClient?: FatooraClient
-  /** Overrides the payment gateway. Only the test suite passes one; otherwise
-   *  it comes from `PAYMENT_GATEWAY`, whose default refuses with 503. */
+  /** One gateway for every workshop. Only the test suite passes one; otherwise
+   *  `PAYMENT_GATEWAY` decides (its default refuses with 503) and each workshop
+   *  uses its own account. */
   paymentGateway?: PaymentGateway
+  /** The HTTP client the per-workshop Moyasar gateways use. Tests pass a fake. */
+  paymentFetch?: FetchLike
   /** Overrides the transactional email sender. Only the test suite passes
    *  one; otherwise it comes from `EMAIL_TRANSPORT`, default refusing. */
   emailSender?: EmailSender
@@ -401,22 +422,6 @@ export interface AppDeps {
   aiConfig?: AiConfig
 }
 
-/** Successful writes that are automation events (AI3), and where the event's
- *  subject id is found: the created row's `id`, or the route's `:id`. */
-const AUTOMATION_TRIGGERS: readonly {
-  method: string
-  url: string
-  event: AutomationEvent
-  subject: 'body' | 'param'
-}[] = [
-  { method: 'POST', url: '/api/v1/jobs', event: 'job.created', subject: 'body' },
-  { method: 'POST', url: '/api/v1/jobs/:id/transition', event: 'job.stage_changed', subject: 'param' },
-  { method: 'POST', url: '/api/v1/appointments', event: 'appointment.created', subject: 'body' },
-  { method: 'POST', url: '/api/v1/estimates', event: 'estimate.created', subject: 'body' },
-  { method: 'POST', url: '/api/v1/inventory/:id/movement', event: 'part.low_stock', subject: 'param' },
-  { method: 'POST', url: '/api/v1/inventory/:id/reservation', event: 'part.low_stock', subject: 'param' },
-]
-
 /** How soon after boot the outbox recovery runs once, and how often after
  *  that. Short enough that a restart recovers promptly; long enough that the
  *  tick is not the database's busiest client. */
@@ -432,6 +437,14 @@ declare module 'fastify' {
     /** The automation engine, so a test or a graceful shutdown can `drain()`
      *  the evaluations queued after responses. */
     automation: AutomationEngine
+  }
+  interface FastifyRequest {
+    /** Set by a triggering handler that wrote its own outbox row inside its
+     *  own transaction (AI3 atomicity), so `onSend` queues that event's
+     *  evaluation instead of inserting a second row in a later transaction.
+     *  Absent means the handler has not been threaded through, and `onSend`
+     *  falls back to `emit`. */
+    automationEvent?: { eventId: string; event: AutomationEvent; subjectId: string }
   }
 }
 
@@ -526,19 +539,23 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
   const partsCatalog = deps.partsCatalog ?? partsCatalogFor(integrationConfig)
   const vinService = deps.vinService ?? vinServiceFor(integrationConfig)
   const messageLedger = createMessageLedger(deps.db, integrationConfig.MESSAGING_PER_NUMBER_PER_HOUR)
-  /* The SMS client behind `MESSAGING_TRANSPORT`: Unifonic (SMS and WhatsApp)
-   * or Twilio (SMS only). Both are live-only and refuse with 503 when their
-   * credentials are missing, never a simulated send. */
+  /* The SMS client behind `MESSAGING_TRANSPORT`: Unifonic (SMS and WhatsApp),
+   * Twilio or Msegat (SMS only), or the SMSGate test gateway (SMS only). All are
+   * live-only and refuse with 503 when their credentials are missing, never a
+   * simulated send. */
   const unifonic = integrationConfig.messagingConfigured
     ? integrationConfig.MESSAGING_TRANSPORT === 'twilio'
       ? twilioClient(integrationConfig)
-      : unifonicClient(integrationConfig)
+      : integrationConfig.MESSAGING_TRANSPORT === 'msegat'
+        ? msegatClient(integrationConfig)
+        : integrationConfig.MESSAGING_TRANSPORT === 'smsgate'
+          ? smsgateClient(integrationConfig)
+          : unifonicClient(integrationConfig)
     : null
   const messagingTransport =
     deps.messagingTransport ??
     messagingTransportFor(integrationConfig, unifonic ? { client: unifonic, ledger: messageLedger } : undefined)
   const emailSender = deps.emailSender ?? emailSenderFor(integrationConfig, messageLedger)
-  const paymentGateway = deps.paymentGateway ?? paymentGatewayFor(integrationConfig)
   const pushTransport = deps.pushTransport ?? pushTransportFor(integrationConfig)
 
   /* `OTP_TRANSPORT=live` delivers through the providers above — phone codes by
@@ -564,6 +581,19 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
     alerts: securityAlerts,
   })
   app.decorate('auth', auth)
+
+  /* Card payment: `PAYMENT_GATEWAY` is the switch, each workshop's sealed keys
+   * the account. */
+  const paymentGateways = deps.paymentGateway
+    ? fixedGateways(deps.paymentGateway)
+    : workshopGateways({
+        db: deps.db,
+        config: integrationConfig,
+        appEnv: deps.env.APP_ENV,
+        sealer: credentialSealer(auth.config.AUTH_ENCRYPTION_KEY, auth.config.encryptionConfigured),
+        fetchImpl: deps.paymentFetch,
+      })
+  assertPaymentGatewayAllowed(paymentGateways, deps.env.APP_ENV)
   const mediaStore = mediaStoreFor(integrationConfig, deps.env.MEDIA_STORAGE_DIR)
   const notifier = createNotifier({ db: deps.db, push: pushTransport }, app.log)
   /* ZATCA Phase 2. Constructed in every deployment; with ZATCA_MODE=off (the
@@ -738,7 +768,8 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
 
   app.addHook('onRequest', async (request) => {
     const path = request.url.split('?')[0] ?? ''
-    if (PUBLIC_PATHS.has(path)) return
+    /* The route pattern too, for the one public path with a parameter. */
+    if (PUBLIC_PATHS.has(path) || PUBLIC_PATHS.has(request.routeOptions.url ?? '')) return
     if (PUBLIC_PREFIXES.some((prefix) => path.startsWith(prefix))) return
     if (isPublicAuthPath(path, API_PREFIX)) {
       /* Public, but a signed-in caller is still recognised: enrolling a second
@@ -805,7 +836,7 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
   const automation = new AutomationEngine(deps.db, app.log)
   app.decorate('automation', automation)
   /* Evaluations queued after a response must finish before the pool closes,
-   * or they die on a closed connection. Since 0176 the event itself is
+   * or they die on a closed connection. Since 0178 the event itself is
    * already durable — the outbox row is committed before the response — so
    * this drain is about latency, not loss: whatever it cannot finish, the
    * recovery tick picks up once its lease expires. Recovery is deliberately
@@ -816,33 +847,57 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
 
   app.addHook('onSend', async (request, reply, payload) => {
     reply.header('x-request-id', request.id)
-    /* AI3: a successful write that is an automation event is queued for
-     * evaluation after this response. The outbox row itself is awaited here,
-     * before the response leaves: a client told "created" implies a durable
-     * record of what automation was due, so a crash after the response can
-     * only postpone the evaluation, never lose the event. The evaluation
-     * stays fire-and-forget — a slow rule must not hold the response — and
-     * only the insert can fail the response, which is the honest outcome
-     * where the old behaviour was a silent loss. */
+    /* AI3: a successful write that is an automation event has its evaluation
+     * queued after this response.
+     *
+     * The outbox row itself is written by the handler, inside the same
+     * transaction as the write it describes, and arrives here on
+     * `request.automationEvent`. That is what makes the two atomic: a
+     * database failure between them rolls back both, so the client is never
+     * told 500 for a write that in fact landed. All this hook does for such
+     * a request is queue the evaluation, which stays fire-and-forget — a slow
+     * rule must not hold the response.
+     *
+     * A trigger that matched the route without leaving an event behind is a
+     * handler that has not been threaded through. Rather than lose the event,
+     * it falls back to `emit`, which records in a transaction of its own:
+     * durable, but not atomic with the write, and logged so the gap is
+     * visible rather than silent. */
     if (reply.statusCode >= 200 && reply.statusCode < 300 && request.principal) {
-      const trigger = AUTOMATION_TRIGGERS.find(
-        (t) => t.method === request.method && t.url === request.routeOptions.url,
-      )
-      if (trigger) {
-        let subjectId: string | undefined
-        if (trigger.subject === 'param') {
-          subjectId = (request.params as { id?: string } | undefined)?.id
-        } else if (typeof payload === 'string') {
-          try {
-            /* Presented rows carry the ULID as `_id`; `id` is often the
-             * human code (`EST-0001`). */
-            const body = JSON.parse(payload) as { _id?: string; id?: string }
-            subjectId = body._id ?? body.id
-          } catch {
-            subjectId = undefined
+      const recorded = request.automationEvent
+      if (recorded) {
+        automation.queue(request.principal, recorded.event, recorded.subjectId, recorded.eventId)
+      } else {
+        const trigger = triggerFor(request.method, request.routeOptions.url)
+        if (trigger) {
+          let subjectId: string | undefined
+          if (trigger.subject === 'param') {
+            subjectId = (request.params as { id?: string } | undefined)?.id
+          } else if (typeof payload === 'string') {
+            try {
+              /* Presented rows carry the ULID as `_id`; `id` is often the
+               * human code (`EST-0001`). */
+              const body = JSON.parse(payload) as { _id?: string; id?: string }
+              subjectId = body._id ?? body.id
+            } catch {
+              subjectId = undefined
+            }
+          }
+          if (subjectId) {
+            /* A portal caller (`self`, `external`) always arrives here: the
+             * outbox's restrictive policies refuse its context, so its row
+             * cannot join its own transaction and this is the designed path,
+             * not a gap. Only a staff write reaching here means a handler has
+             * not been threaded through, and that is what is worth a warning. */
+            if (request.principal.scope !== 'self' && request.principal.scope !== 'external') {
+              request.log.warn(
+                { event: trigger.event, url: trigger.url },
+                'automation outbox: handler did not record in its own transaction; falling back to a separate one',
+              )
+            }
+            await automation.emit(request.principal, trigger.event, subjectId)
           }
         }
-        if (subjectId) await automation.emit(request.principal, trigger.event, subjectId)
       }
     }
     return payload
@@ -1020,9 +1075,12 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       /* ── end Brief 4 ── */
       registerWorkshopRoutes(api, { db: deps.db, notifier, messaging: messagingTransport })
       registerJobWorkLineRoutes(api, { db: deps.db })
+      registerJobNoteRoutes(api, { db: deps.db })
       registerQcResultRoutes(api, { db: deps.db })
       /* CC-03: accept, reject or ask for a change on an assigned job. */
       registerJobAssignmentRoutes(api, { db: deps.db, notifier })
+      /* FIX-009: each job card's total, for the list, by the caller's grants. */
+      registerJobTotalsRoutes(api, { db: deps.db })
 
       /* ── CC-02: expected duration and the comeback link ── */
       registerExpectedDurationRoutes(api, { db: deps.db })
@@ -1042,6 +1100,7 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       registerApprovalRoutes(api, { db: deps.db })
       registerWorkshopReportRoutes(api, { db: deps.db, env: deps.env })
       registerTechnicianLeaderboardRoutes(api, { db: deps.db })
+      registerTechnicianKpiRoutes(api, { db: deps.db })
       registerDeclinedJobsReportRoutes(api, { db: deps.db, env: deps.env })
       registerObdRoutes(api, {
         db: deps.db,
@@ -1050,14 +1109,14 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
         push: pushTransport,
         config: integrationConfig,
         extraStatuses: () => [
-          paymentsStatus(integrationConfig, paymentGateway),
+          paymentsStatus(integrationConfig, paymentGateways),
           emailStatus(integrationConfig, emailSender),
           storageStatus(integrationConfig, mediaStore),
           partsCatalogStatus(partsCatalog),
           vinServiceStatus(integrationConfig, vinService),
         ],
       })
-      registerPaymentRoutes(api, { db: deps.db, gateway: paymentGateway, currency: integrationConfig.PAYMENT_CURRENCY })
+      registerPaymentRoutes(api, { db: deps.db, gateways: paymentGateways, currency: integrationConfig.PAYMENT_CURRENCY })
       // ── Workshop Flow · finance ──
       registerDailyCloseRoutes(api, { db: deps.db })
       const messagingDeps = { db: deps.db, config: integrationConfig, ledger: messageLedger, email: emailSender }
@@ -1067,10 +1126,13 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
        * else. */
       await api.register(async (hooks) => {
         captureRawBody(hooks)
-        registerPaymentWebhooks(hooks, { db: deps.db, gateway: paymentGateway, currency: integrationConfig.PAYMENT_CURRENCY })
+        registerPaymentWebhooks(hooks, { db: deps.db, gateways: paymentGateways, currency: integrationConfig.PAYMENT_CURRENCY })
         registerMessagingWebhooks(hooks, messagingDeps)
       })
       registerEstimateOtpRoutes(api, { db: deps.db, notifier })
+      /* Passkey, PIN and staff-on-behalf signatures — beside the OTP, never
+       * instead of it (owner request 2026-12-05). */
+      registerEstimateSigningRoutes(api, { db: deps.db, notifier })
       registerInventoryRoutes(api, { db: deps.db, notifier })
       registerPartRequestRoutes(api, { db: deps.db, notifier })
       registerCrmRoutes(api, { db: deps.db, messaging: messagingTransport })
@@ -1087,6 +1149,7 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       registerRepairCaseRoutes(api, { db: deps.db, mediaStore })
       /* ── end repair authorization ── */
       registerPayrollRoutes(api, { db: deps.db })
+      registerEmployeeCostRoutes(api, { db: deps.db })
       registerCommissionRoutes(api, { db: deps.db })
       registerExpenseRoutes(api, { db: deps.db })
       registerEquipmentWarrantyRoutes(api, { db: deps.db })
@@ -1120,6 +1183,11 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
         config: integrationConfig,
       })
       registerCustomerWorkRoutes(api, { db: deps.db })
+      registerCustomerPaymentRoutes(api, {
+        db: deps.db,
+        gateways: paymentGateways,
+        currency: integrationConfig.PAYMENT_CURRENCY,
+      })
       registerBackupDrillRoutes(api, { db: deps.db })
       /* MVP-26: process-state read; no db dependency on purpose (see the
        * route header). */
@@ -1163,8 +1231,9 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
         db: deps.db,
         config: integrationConfig,
         authConfig: auth.config,
-        gateway: paymentGateway,
         messaging: messagingTransport,
+        appEnv: deps.env.APP_ENV,
+        paymentFetch: deps.paymentFetch,
       })
       /* ── TecDoc parts catalogue: the port's boundary, the lookup log and a
        * part's catalogue references. The workshop's credentials live in the
@@ -1226,6 +1295,12 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       /* ── end CC-01 ── */
       /* ── BLK-013 pack U: staff scheduling & reviews ── */
       registerPerformanceReviewRoutes(api, { db: deps.db })
+      registerRotationRoutes(api, { db: deps.db })
+      registerCertificationRoutes(api, {
+        db: deps.db,
+        documentStore: createLocalDocumentStore(deps.env.DOCUMENT_STORAGE_DIR),
+      })
+      registerTrainingSessionRoutes(api, { db: deps.db })
       /* ── end pack U ── */
       /* ── RBAC matrix (admin) ── */
       registerRbacMatrixRoutes(api, { db: deps.db })
@@ -1238,9 +1313,9 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       registerPublicApprovalRoutes(api, { db: deps.db })
       registerPublicWaitingRoomRoutes(api, { db: deps.db })
       /* ── V5-04: data retention ── */
-      registerRetentionRoutes(api, { db: deps.db })
+      registerRetentionRoutes(api, { db: deps.db, mediaStore })
       /* ── OC-03: consent and data-subject erasure ── */
-      registerErasureRequestRoutes(api, { db: deps.db })
+      registerErasureRequestRoutes(api, { db: deps.db, mediaStore })
       /* ── MM-05: per-vehicle cost of ownership ── */
       registerVehicleCostRoutes(api, { db: deps.db })
       /* ── MM-04: fuel log writes and reconciliation ── */
@@ -1269,12 +1344,12 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
 
   /* Data retention (V5-04). Started unconditionally, unlike the reminder
    *  worker above: that one needs a message transport it may not have, while
-   *  this one only reads and writes this database. It is still inert for a
+   *  this one needs only this database and the media store. It erases nothing for a
    *  tenant that has set no policy — discovery visits only tenants with a
    *  policy row, and a policy acts only once it carries a period, is enabled
    *  and has counsel's confirmation recorded. The handle is closed on
    *  shutdown so a graceful exit does not leave a worker anonymising rows. */
-  const retention: RetentionScheduler = startRetentionScheduler({ db: deps.db, log: app.log })
+  const retention: RetentionScheduler = startRetentionScheduler({ db: deps.db, log: app.log, mediaStore })
   app.addHook('onClose', async () => {
     retention.stop()
   })
@@ -1291,7 +1366,31 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
     expiry.stop()
   })
 
-  /* The automation outbox recovery tick (AI3 durability, 0176). Started
+  /* Stuck-job escalation (MVP fix list item 8). Started unconditionally like
+   * the expiry sweep: it only reads and writes this database and files inbox
+   * rows. Every five minutes, under its lease, it marks each job card that has
+   * stayed at one stage past the garage's threshold and tells managers once
+   * per stay (`jobs/stuck-jobs.ts`). */
+  const stuckJobs: StuckJobScheduler = startStuckJobScheduler({ db: deps.db, log: app.log, notifier })
+  app.addHook('onClose', async () => {
+    stuckJobs.stop()
+  })
+
+  /* Card checkouts nobody came back from (`jobs/card-payments.ts`). Not
+   * started without a real gateway to re-read them from. */
+  if (paymentGateways.name !== 'unconfigured' && paymentGateways.name !== 'mock') {
+    const cardReconcile = startCardReconcileScheduler({
+      db: deps.db,
+      gateways: paymentGateways,
+      ledger: ledgerFor(null),
+      log: app.log,
+    })
+    app.addHook('onClose', async () => {
+      cardReconcile.stop()
+    })
+  }
+
+  /* The automation outbox recovery tick (AI3 durability, 0178). Started
    * unconditionally like the retention and expiry workers: it only reads and
    * writes this database. No job lease (`jobs/lease.ts`) because the claim
    * itself is `FOR UPDATE SKIP LOCKED` with a committed `claimed_until` — two

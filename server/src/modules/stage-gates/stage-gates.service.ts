@@ -71,6 +71,7 @@ export async function approvedWorkLines(tx: Tx, jobCardId: string): Promise<JobW
     done: row.doneAt !== null,
     doneAt: row.doneAt ? new Date(row.doneAt).toISOString() : null,
     doneBy: row.doneBy ?? null,
+    doneByName: row.doneByName ?? null,
     note: row.note ?? null,
   }))
 }
@@ -188,6 +189,7 @@ export async function moveJobStage(
     stage: to,
     status: STATUS_FOR_STAGE[to] ?? before.status,
     qcPassedBy: to === 'delivery' ? principal.userId : before.qcPassedBy,
+    ...repo.freshStageClock(),
     updatedBy: actorId,
     ...(options.intake ?? {}),
   })

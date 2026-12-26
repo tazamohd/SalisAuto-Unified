@@ -1,8 +1,9 @@
 import { useMemo, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
+import { useQuery } from '@tanstack/react-query'
 import { ListPage, ListToolbar } from '@/components/shell/ListPage'
 import { useCommand, type Command } from '@/components/shell/commands'
-import { DataTable, type Column } from '@/components/ui/DataTable'
+import { compareValues, DataTable, type Column, type SortState, type SortValue } from '@/components/ui/DataTable'
 import { MobileCardHeader, MobileCardRow } from '@/components/shell/MobileShell'
 import { useMobileAppBar } from '@/components/shell/MobileAppBar'
 import { AdvancedFilters, type ActiveFilter, type FilterGroup } from '@/components/ui/AdvancedFilters'
@@ -11,36 +12,29 @@ import { Card } from '@/components/ui/Card'
 import { Icon } from '@/components/ui/Icon'
 import { Search } from '@/components/ui/Search'
 import { Select } from '@/components/ui/Select'
-import { Tabs, TabList, Tab } from '@/components/ui/Tabs'
-import { Bilingual } from '@/components/ui/Bilingual'
 import { PriorityBadge, ServiceBadge } from '@/components/ui/Badge'
 import { PipelineStrip } from '@/components/ui/PipelineStrip'
 import { StatusChip, toneOf } from '@/components/ui/StatusChip'
 import { MonoId } from '@/components/ui/MonoId'
+import { Money } from '@/components/ui/Money'
+import { PlateTag } from '@/components/ui/PlateTag'
+import { useToast } from '@/components/ui/Toast'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { formatDate } from '@/lib/format'
+import { downloadCsv, toCsv } from '@/lib/csv'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { ErrorState } from '@/components/ui/States'
 import { MAX_PAGE_SIZE, useCollection, useWholeCollection } from '@/data/useCollection'
+import { jobTotalsApi, type JobTotal } from '@/data/repository'
 import { JobCardForm } from './JobCardForm'
-import { jobStatusFor, RAIL_STAGES, railIndexForJob, type JobRow } from './stages'
+import { BOARD_STATUSES, isJobStage, jobStatusFor, RAIL_STAGES, railIndexForJob, railLabelFor, type JobRow } from './stages'
 
 /** The list's row. `JobRow` is `RowOf<'jobs'>` plus the fields the live
  *  server serves and the generated fixture row does not — `assignedTechId`
  *  among them, which is what the Technician column reads. Shared with the
  *  stage screens rather than redeclared here. */
 type Job = JobRow
-
-/** The status tabs, in the order a card moves through them. `all` first. */
-const STATUS_TABS = [
-  { id: 'all', label: 'All' },
-  { id: 'pending', label: 'Pending' },
-  { id: 'in_progress', label: 'In Progress' },
-  { id: 'completed', label: 'Completed' },
-  { id: 'delivered', label: 'Delivered' },
-  { id: 'cancelled', label: 'Cancelled' },
-] as const
 
 /** A card still on the workshop's books: not yet handed back, not cancelled. */
 const OPEN_STATUSES: ReadonlySet<string> = new Set(['pending', 'in_progress', 'completed'])
@@ -49,6 +43,22 @@ const PAGE_SIZE = 25
 
 type Period = 'any' | 'week'
 
+/** The board opens a row on the ported Job Card screen. */
+const jobCardRoute = (id: string) => `/job-card-detail?id=${encodeURIComponent(id)}`
+
+/** What each sortable column orders by. The table is handed one page, so the
+ *  screen sorts the whole list before cutting the page out of it. */
+const SORT_VALUES: Readonly<Record<string, (job: Job) => SortValue>> = {
+  id: (job) => job.id,
+  cust: (job) => job.cust,
+  svc: (job) => job.svc,
+  pr: (job) => PRIORITY_ORDER.indexOf(job.pr),
+  st: (job) => BOARD_STATUSES.findIndex((entry) => entry.id === jobStatusFor(job).key),
+}
+
+/** Low to urgent, so sorting by priority follows urgency and not the alphabet. */
+const PRIORITY_ORDER: readonly string[] = ['low', 'medium', 'high', 'urgent']
+
 /** Job card registry — the workshop's work queue (JobCards.dc.html).
  *
  *  "New Job Card" is gated on `jobcards:c`: a technician or QC inspector can
@@ -56,17 +66,36 @@ type Period = 'any' | 'week'
  *  shown-and-rejected. The server re-checks the same grant on `POST /jobs`;
  *  hiding the button is what the user sees, not what stops them (§36).
  *
- *  The design's list also draws a plate and an invoice total per row; the
- *  `jobs` list row carries neither (the plate lives on the vehicle, the total
- *  on the estimate and invoice), so those columns are not drawn rather than
- *  filled with a dash on every row. Opened date and technician are drawn
- *  from the row's own `_createdAt` and `assignedTechId`.
+ *  BOARD-006 · the plate comes with the card (`plate`, from its linked
+ *  vehicle) and can be searched. The phone does not: it is contact data, so
+ *  it is read from the customer register for the page on screen, by a role
+ *  that may read it there. A card with no linked record shows neither.
  *
- *  The status tab lives in the URL (`?status=`), so the dashboard's pipeline
- *  tiles open the list on their own tab and a reload keeps it. */
+ *  The list opens newest first, and a column header sorts every card the
+ *  filters leave, not the page on screen.
+ *
+ *  FIX-009 · the Total column. A job's money lives on its documents, so the
+ *  total is the server's answer to `GET /job-totals` for the page on screen:
+ *  the live invoices net of credit, else the latest approved estimate, else
+ *  none (`entities/job-total.ts`). The column is drawn only for a role that
+ *  may read invoices, or estimates with their prices (not technician or QC),
+ *  and only against the live API — a total
+ *  from fixtures would be a figure no document carries. A job with no total
+ *  says "Not quoted" (or "Not invoiced" to a role that reads invoices only),
+ *  never a zero. The export stays without totals: it covers every filtered
+ *  card, and totals are read a page at a time.
+ *
+ *  FIX-006 · one stage filter. The design draws a single strip of stages with
+ *  counts; a merge had left two strips competing above the list, the stage
+ *  pipeline and a row of board-status tabs, whose counts disagreed (the
+ *  pipeline counted every card whatever else was chosen). The pipeline strip
+ *  is the stage filter, in the URL as `?stage=`; board status is a field
+ *  filter beside the technician, in the URL as `?status=`. Every count on
+ *  the strip reads the list with every other filter applied, so a stage's
+ *  number is the number of rows choosing it shows. */
 export function JobCards() {
   const { t, language } = usePreferences()
-  const { can } = useSession()
+  const { can, fieldHidden } = useSession()
   const isMobile = useIsMobile()
   const navigate = useNavigate()
   const [params, setParams] = useSearchParams()
@@ -83,7 +112,13 @@ export function JobCards() {
    *  whose total was a page size. `useWholeCollection` reads the pages until
    *  one comes back short, so the numbers are the workshop's. */
   const { data: jobs = [], isLoading, isError, error, refetch } = useWholeCollection('jobs')
-  const technicians = useCollection('technicians', { pageSize: MAX_PAGE_SIZE })
+  /* The names behind the filter. A role with no grant on technicians reads the
+   * name on the card itself, so the refused request is never made. */
+  const technicians = useCollection(
+    'technicians',
+    { pageSize: MAX_PAGE_SIZE },
+    { enabled: can('technicians', 'v') },
+  )
   const [query, setQuery] = useState('')
   const [creating, setCreating] = useState(false)
   const [showFilters, setShowFilters] = useState(false)
@@ -91,11 +126,13 @@ export function JobCards() {
   const [techFilter, setTechFilter] = useState('')
   const [period, setPeriod] = useState<Period>('any')
   const [page, setPage] = useState(1)
+  const [sort, setSort] = useState<SortState | null>(null)
+  const toast = useToast()
 
   useMobileAppBar({ title: t('Job Cards') })
 
   const statusParam = params.get('status') ?? 'all'
-  const status = STATUS_TABS.some((tab) => tab.id === statusParam) ? statusParam : 'all'
+  const status = BOARD_STATUSES.some((entry) => entry.id === statusParam) ? statusParam : 'all'
   const rows = jobs as readonly Job[]
 
   /* The technician's name, read off the card where the card carries it. The
@@ -136,22 +173,22 @@ export function JobCards() {
     const unique = (fn: (job: Job) => string) => [...new Set(rows.map(fn))].filter(Boolean)
     return [
       { id: 'priority', label: 'Priority', icon: 'Flag', options: unique((j) => j.pr) },
-      { id: 'service', label: 'Service Type', icon: 'Wrench', options: unique((j) => j.svc) },
+      { id: 'service', label: 'Service Type', icon: 'Wrench', options: unique((j) => j.svc), optionLabel: (value) => value.replace(/_/g, ' ') },
     ]
   }, [rows])
 
-  /** Everything but the status tab, so each tab's count reads the same
-   *  search and filters the list does. */
+  /** Every filter but the stage, so the stage strip counts what the list
+   *  would show for each stage. */
   const narrowed = useMemo(() => {
     let result = rows
-    if (stageFilter) {
-      const railIndex = RAIL_STAGES.findIndex((stage) => stage.id === stageFilter)
-      result = result.filter((job) => railIndexForJob(job) === railIndex)
-    }
+    if (status !== 'all') result = result.filter((job) => jobStatusFor(job).key === status)
     const needle = query.trim().toLowerCase()
     if (needle) {
+      const plateNeedle = plateKey(needle)
       result = result.filter((job) =>
-        [job.id, job.cust, job.veh].some((field) => (field ?? '').toLowerCase().includes(needle))
+        [job.id, job.cust, job.veh, job.plate].some((field) => (field ?? '').toLowerCase().includes(needle)) ||
+        /* A plate is typed with or without its space, in either digits. */
+        (job.plate && plateNeedle ? plateKey(job.plate).includes(plateNeedle) : false)
       )
     }
     if (activeFilters.length > 0) {
@@ -175,26 +212,21 @@ export function JobCards() {
       result = result.filter((job) => job._createdAt !== undefined && Date.parse(job._createdAt) >= since)
     }
     return result
-  }, [rows, query, activeFilters, techFilter, period, stageFilter])
+  }, [rows, query, activeFilters, techFilter, period, status])
 
-  const counts = useMemo(() => {
-    const byStatus = new Map<string, number>()
-    for (const job of narrowed) {
-      const { key } = jobStatusFor(job)
-      byStatus.set(key, (byStatus.get(key) ?? 0) + 1)
-    }
-    return byStatus
-  }, [narrowed])
-
-  const filtered = useMemo(
-    () => (status === 'all' ? narrowed : narrowed.filter((job) => jobStatusFor(job).key === status)),
-    [narrowed, status]
-  )
-  /* The pipeline strip counts every card on the rail, whatever the tab, so
-   * it reads the same stage vocabulary the dashboard and the card use. */
+  const stageIndex = stageFilter ? RAIL_STAGES.findIndex((stage) => stage.id === stageFilter) : -1
+  const filtered = useMemo(() => {
+    const kept = stageIndex < 0 ? [...narrowed] : narrowed.filter((job) => railIndexForJob(job) === stageIndex)
+    const value = sort ? SORT_VALUES[sort.key] : undefined
+    const newestFirst = (a: Job, b: Job) => (b._createdAt ?? '').localeCompare(a._createdAt ?? '')
+    if (!sort || !value) return kept.sort(newestFirst)
+    const factor = sort.direction === 'ascending' ? 1 : -1
+    return kept.sort((a, b) => factor * compareValues(value(a), value(b), language) || newestFirst(a, b))
+  }, [narrowed, stageIndex, sort, language])
+  /* One count per stage, over the same narrowed list the rows come from. */
   const pipelineStages = RAIL_STAGES.map((stage, index) => ({
     ...stage,
-    count: rows.filter((job) => railIndexForJob(job) === index).length,
+    count: narrowed.filter((job) => railIndexForJob(job) === index).length,
     icon: ['LogIn', 'ClipboardCheck', 'FileText', 'Wrench', 'ShieldCheck', 'Car'][index] ?? 'Circle',
   }))
   const selectStage = (id: string) => {
@@ -207,6 +239,49 @@ export function JobCards() {
   const pageCount = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE))
   const current = Math.min(page, pageCount)
   const pageRows = filtered.slice((current - 1) * PAGE_SIZE, current * PAGE_SIZE)
+
+  /* FIX-009 · the page's totals, read only by a role that may see the money
+   * on the documents they come from: invoices, or estimates whose prices are
+   * not hidden from it (technician's are). The server applies the same rule. */
+  const mayReadMoney = can('invoices', 'v') || (can('estimates', 'v') && !fieldHidden('Estimate prices'))
+  const totalsApi = mayReadMoney ? jobTotalsApi : null
+  const showTotals = totalsApi !== null
+  const pageIds = pageRows.map((job) => job._id).filter((id): id is string => Boolean(id))
+  const jobTotals = useQuery({
+    queryKey: ['job-totals', pageIds],
+    queryFn: () => (totalsApi ? totalsApi.totals(pageIds) : Promise.reject(new Error('No totals API'))),
+    enabled: showTotals && pageIds.length > 0,
+    /* A total moves when an estimate is approved or an invoice issued or
+     * credited, and those happen on other screens through their own APIs,
+     * not through a collection mutation that could invalidate this key. So the
+     * totals are never served from cache: coming back to the list, or to the
+     * window, always asks the server again. */
+    staleTime: 0,
+    refetchOnMount: 'always',
+    refetchOnWindowFocus: 'always',
+  })
+  const totalOf = useMemo(() => {
+    const byJob = new Map<string, JobTotal>()
+    for (const entry of jobTotals.data?.totals ?? []) byJob.set(entry.jobCardId, entry)
+    return byJob
+  }, [jobTotals.data])
+
+  /* The phones of the customers on the page, from the register that guards
+   * them: the read is refused without `customers:v`, and the server drops the
+   * phone for a role the contact rule hides it from. */
+  const mayReadPhones = can('customers', 'v') && !fieldHidden('Customer contact details')
+  const customerIds = [...new Set(pageRows.map((job) => job.customerId).filter((id): id is string => Boolean(id)))].sort()
+  const customers = useCollection(
+    'customers',
+    { filter: { id: customerIds.join(',') }, pageSize: PAGE_SIZE },
+    { enabled: mayReadPhones && customerIds.length > 0 },
+  )
+  const phoneOf = new Map<string, string>()
+  if (mayReadPhones) {
+    for (const customer of (customers.data ?? []) as readonly { _id?: string; phone?: string | null }[]) {
+      if (customer._id && customer.phone) phoneOf.set(customer._id, customer.phone)
+    }
+  }
   const openCount = rows.filter((job) => OPEN_STATUSES.has(jobStatusFor(job).key)).length
   const filtering = Boolean(query.trim() || activeFilters.length || techFilter || period !== 'any' || status !== 'all' || stageFilter)
 
@@ -231,54 +306,72 @@ export function JobCards() {
   }
 
   function exportRows(list: readonly Job[]) {
-    const header = ['Job Card', 'Opened on', 'Customer', 'Vehicle', 'Service', 'Priority', 'Status', 'Technician']
-    const lines = list.map((job) =>
-      [
-        job.id,
-        job._createdAt ?? '',
-        job.cust,
-        job.veh,
-        job.svc,
-        job.pr,
-        jobStatusFor(job).key,
-        techName(job.assignedTechId) ?? '',
-      ]
-        .map(csvCell)
-        .join(',')
+    const header = ['Job Card', 'Opened on', 'Customer', 'Vehicle', 'Plate', 'Service', 'Priority', 'Status', 'Technician']
+    const lines = list.map((job) => [
+      job.id,
+      job._createdAt ?? '',
+      job.cust,
+      job.veh,
+      job.plate ?? '',
+      t((job.svc ?? '').replace(/_/g, ' ')),
+      t(job.pr),
+      t(jobStatusFor(job).label),
+      techName(job.assignedTechId) ?? '',
+    ])
+    const saved = downloadCsv(
+      `job-cards-${new Date().toISOString().slice(0, 10)}.csv`,
+      toCsv(header.map((label) => t(label)), lines),
     )
-    downloadCsv(`job-cards-${new Date().toISOString().slice(0, 10)}.csv`, [header.join(','), ...lines])
+    if (!saved) toast.show({ title: t('Export failed'), error: true })
   }
 
   const opened = (job: Job) => (job._createdAt ? formatDate(job._createdAt, language) : '—')
 
   /* The board's columns that the record can fill: the card (with the day it
    * was opened under its code, as the board stacks them), customer, vehicle,
-   * service, status and technician. The board's Total has no field on a job
-   * row and is not drawn; priority, which the board does not give a column,
-   * rides in the service cell so the list still shows it. */
+   * service, status and technician, and — for a role that may read what a
+   * job costs — the board's Total, from the job's documents (FIX-009). */
   const columns: Column<Job>[] = [
     {
       header: 'Job Card',
       cell: (job) => (
         <span className="flex flex-col items-start">
-          <MonoId id={job.id} to={`/job-detail?id=${job.id}`} />
+          <MonoId id={job.id} to={jobCardRoute(job.id)} />
           <span className="whitespace-nowrap text-xs text-muted">{opened(job)}</span>
         </span>
       ),
       sortKey: 'id',
-      sortValue: (job) => job.id,
     },
     {
       header: 'Customer',
-      cell: (job) => <span className="font-semibold text-heading">{job.cust}</span>,
+      cell: (job) => {
+        const phone = job.customerId ? phoneOf.get(job.customerId) : undefined
+        return (
+          <span className="flex flex-col items-start">
+            <span className="font-semibold text-heading">{job.cust}</span>
+            {phone ? (
+              <span dir="ltr" className="whitespace-nowrap text-xs text-muted">
+                {phone}
+              </span>
+            ) : null}
+          </span>
+        )
+      },
       sortKey: 'cust',
-      sortValue: (job) => job.cust,
     },
-    { header: 'Vehicle', cell: (job) => job.veh },
+    {
+      header: 'Vehicle',
+      cell: (job) => (
+        <span className="flex flex-col items-start gap-1">
+          <span>{job.veh}</span>
+          {job.plate ? <PlateTag plate={job.plate} /> : null}
+        </span>
+      ),
+    },
     {
       header: 'Service',
       cell: (job) => <ServiceBadge value={job.svc} label={t((job.svc ?? '').replace(/_/g, ' '))} />,
-      sortValue: (job) => job.svc,
+      sortKey: 'svc',
     },
     {
       /* Priority stands in its own column, as the board's header row draws
@@ -286,95 +379,150 @@ export function JobCards() {
        *  urgency is exactly what a counter wants to order by. */
       header: 'Priority',
       cell: (job) => <PriorityBadge value={job.pr} label={t(job.pr)} />,
-      sortValue: (job) => job.pr,
+      sortKey: 'pr',
     },
     {
       header: 'Status',
-      cell: (job) => <StatusChip tone={toneOf(jobStatusFor(job).key)}>{t(jobStatusFor(job).label)}</StatusChip>,
+      cell: (job) => (
+        <span className="flex flex-col items-start gap-1">
+          <StatusChip tone={toneOf(jobStatusFor(job).key)}>{t(jobStatusFor(job).label)}</StatusChip>
+          {stageNote(job)}
+        </span>
+      ),
       sortKey: 'st',
-      sortValue: (job) => jobStatusFor(job).label,
     },
     {
       header: 'Technician',
       cell: (job) => techName(job.assignedTechId) ?? <span className="text-muted">{t('Unassigned')}</span>,
     },
+    ...(showTotals
+      ? [
+          {
+            header: 'Total',
+            align: 'end',
+            cell: (job: Job) => totalCell(job),
+          } satisfies Column<Job>,
+        ]
+      : []),
   ]
 
-  const tabs = STATUS_TABS.map((tab) => ({
-    ...tab,
-    count: tab.id === 'all' ? narrowed.length : (counts.get(tab.id) ?? 0),
-  }))
+  /** Where the work is, under the chip: "In Progress" covers four stages, and
+   *  the other statuses already name theirs. */
+  function stageNote(job: Job) {
+    if (jobStatusFor(job).key !== 'in_progress' || !isJobStage(job.stage)) return null
+    return <span className="whitespace-nowrap text-xs text-muted">{t(railLabelFor(job.stage))}</span>
+  }
 
-  /* A tablist at every width, as both boards draw it: picking a status
-   * narrows the list in place rather than navigating. The phone's is the
-   * scrolling pill row. */
-  const statusFilter = (
-    <Tabs value={status} onChange={pickStatus} variant={isMobile ? 'pill' : 'underline'}>
-      <TabList label="Filter by status">
-        {tabs.map((tab) => (
-          <Tab key={tab.id} id={tab.id}>
-            <span className="inline-flex items-center gap-2">
-              <Bilingual en={tab.label} inline className="whitespace-nowrap" />
-              <span dir="ltr" className="rounded-full bg-chip px-2 font-mono text-xs font-semibold text-body">
-                {tab.count}
-              </span>
-            </span>
-          </Tab>
-        ))}
-      </TabList>
-    </Tabs>
+  /** One job's total, or why there is none. */
+  function totalCell(job: Job) {
+    if (jobTotals.isError) return <span className="text-muted">{t('Total unavailable')}</span>
+    if (!jobTotals.data) return <span className="text-muted">{t('Loading')}</span>
+    const entry = job._id ? totalOf.get(job._id) : undefined
+    if (!entry) {
+      return <span className="text-muted">{jobTotals.data.estimatesVisible ? t('Not quoted') : t('Not invoiced')}</span>
+    }
+    const source =
+      entry.source === 'estimate'
+        ? t('Approved estimate')
+        : entry.documentCount > 1
+          ? t('Several invoices')
+          : t('Invoiced')
+    return (
+      <span className="flex flex-col items-end">
+        <Money halalas={entry.totalHalalas} className="font-semibold text-heading" />
+        <span className="whitespace-nowrap text-xs text-muted">{source}</span>
+      </span>
+    )
+  }
+
+  /* On a phone the search and one Filters button stay in reach and the rest
+   * open under them, so the first card is on the first screen. The button
+   * counts what is chosen, so a closed filter is never a hidden one. */
+  const chosen =
+    activeFilters.length +
+    (isMobile ? [techFilter !== '', status !== 'all', period !== 'any'].filter(Boolean).length : 0)
+  const filtersButton = (
+    <Button
+      variant="secondary"
+      onClick={() => setShowFilters(!showFilters)}
+      aria-expanded={showFilters}
+      aria-label={isMobile ? (chosen > 0 ? `${t('Filters')} (${chosen})` : t('Filters')) : undefined}
+    >
+      <Icon name="SlidersHorizontal" size={16} />
+      {isMobile ? null : t('Filters')}
+      {chosen > 0 ? ` (${chosen})` : null}
+    </Button>
   )
 
   const toolbar = (
     <ListToolbar className={isMobile ? 'px-4 py-3' : undefined}>
-      <Search
-        value={query}
-        onChange={(next) => {
-          setQuery(next)
-          setPage(1)
-        }}
-        label="Search job cards"
-        placeholder={t('Search job cards...')}
-        className="min-w-[220px] flex-1"
-      />
-      <Select
-        aria-label={t('Technician')}
-        value={techFilter}
-        onChange={(event) => {
-          setTechFilter(event.target.value)
-          setPage(1)
-        }}
-        className="w-auto min-w-[160px]"
-      >
-        <option value="">{t('All technicians')}</option>
-        {techOptions.map((tech) => (
-          <option key={tech.id} value={tech.id}>
-            {tech.name}
-          </option>
-        ))}
-      </Select>
-      <Select
-        aria-label={t('Opened on')}
-        value={period}
-        onChange={(event) => {
-          setPeriod(event.target.value as Period)
-          setPage(1)
-        }}
-        className="w-auto min-w-[140px]"
-      >
-        <option value="any">{t('Any time')}</option>
-        <option value="week">{t('This week')}</option>
-      </Select>
-      <Button
-        variant="secondary"
-        onClick={() => setShowFilters(!showFilters)}
-        aria-expanded={showFilters}
-        aria-label={isMobile ? t('Filters') : undefined}
-      >
-        <Icon name="SlidersHorizontal" size={16} />
-        {isMobile ? null : t('Filters')}
-        {activeFilters.length > 0 ? ` (${activeFilters.length})` : null}
-      </Button>
+      {/* On a phone the search keeps its own line, so opening the filters
+       *  cannot squeeze it. */}
+      <div className={isMobile ? 'flex w-full items-center gap-3' : 'contents'}>
+        <Search
+          value={query}
+          onChange={(next) => {
+            setQuery(next)
+            setPage(1)
+          }}
+          label="Search job cards"
+          placeholder={t('Job number, plate or customer')}
+          className={isMobile ? 'min-w-0 flex-1' : 'min-w-[220px] flex-1'}
+        />
+        {isMobile ? filtersButton : null}
+      </div>
+      {!isMobile || showFilters ? (
+        <>
+          <Select
+            aria-label={t('Technician')}
+            value={techFilter}
+            onChange={(event) => {
+              setTechFilter(event.target.value)
+              setPage(1)
+            }}
+            className="w-auto min-w-[160px]"
+          >
+            <option value="">{t('All technicians')}</option>
+            {techOptions.map((tech) => (
+              <option key={tech.id} value={tech.id}>
+                {tech.name}
+              </option>
+            ))}
+          </Select>
+          <Select
+            aria-label={t('Status')}
+            value={status}
+            onChange={(event) => pickStatus(event.target.value)}
+            className="w-auto min-w-[140px]"
+          >
+            <option value="all">{t('All statuses')}</option>
+            {BOARD_STATUSES.map((entry) => (
+              <option key={entry.id} value={entry.id}>
+                {t(entry.label)}
+              </option>
+            ))}
+          </Select>
+          <Select
+            aria-label={t('Opened on')}
+            value={period}
+            onChange={(event) => {
+              setPeriod(event.target.value as Period)
+              setPage(1)
+            }}
+            className="w-auto min-w-[140px]"
+          >
+            <option value="any">{t('Any time')}</option>
+            <option value="week">{t('This week')}</option>
+          </Select>
+        </>
+      ) : null}
+      {isMobile ? null : filtersButton}
+      {/* With no rows left, the empty state carries this button instead. */}
+      {filtering && filtered.length > 0 ? (
+        <Button variant="ghost" onClick={clearFilters}>
+          {t('Clear filters')}
+        </Button>
+      ) : null}
     </ListToolbar>
   )
 
@@ -396,7 +544,8 @@ export function JobCards() {
           subtitle,
           breadcrumb: isMobile ? undefined : [{ label: 'Dashboard', to: '/dashboard' }, { label: 'Job Cards' }],
           compact: isMobile,
-          secondaryActions: isMobile ? undefined : (
+          // Export needs the export letter on job cards (audit RP3, RD5).
+          secondaryActions: isMobile || !can('jobcards', 'x') ? undefined : (
             <Button variant="secondary" onClick={() => exportRows(filtered)} disabled={filtered.length === 0}>
               <Icon name="Download" size={18} />
               {t('Export')}
@@ -407,16 +556,22 @@ export function JobCards() {
         filters={
           <div className="flex flex-col gap-3">
             <PipelineStrip stages={pipelineStages} active={stageFilter} onSelect={selectStage} label="Job pipeline" />
-            {statusFilter}
             {showFilters ? (
               <AdvancedFilters
                 groups={filterGroups}
                 active={activeFilters}
-                onSelect={(groupId, value) => setActiveFilters((prev) => [...prev, { groupId, value }])}
-                onRemove={(groupId, value) =>
+                onSelect={(groupId, value) => {
+                  setActiveFilters((prev) => [...prev, { groupId, value }])
+                  setPage(1)
+                }}
+                onRemove={(groupId, value) => {
                   setActiveFilters((prev) => prev.filter((f) => f.groupId !== groupId || f.value !== value))
-                }
-                onClear={() => setActiveFilters([])}
+                  setPage(1)
+                }}
+                onClear={() => {
+                  setActiveFilters([])
+                  setPage(1)
+                }}
               />
             ) : null}
           </div>
@@ -435,7 +590,12 @@ export function JobCards() {
             loading={isLoading}
             toolbar={toolbar}
             minWidth={960}
-            onRowClick={(job) => navigate(`/job-detail?id=${job.id}`)}
+            sort={sort}
+            onSortChange={(next) => {
+              setSort(next)
+              setPage(1)
+            }}
+            onRowClick={(job) => navigate(jobCardRoute(job.id))}
             /* The pager is always drawn, as the board's footer is, so its
              * "of n" is the list's own count even on one page. */
             pagination={{ page: current, pageSize: PAGE_SIZE, total: filtered.length, onPageChange: setPage }}
@@ -446,7 +606,10 @@ export function JobCards() {
                   code
                   trailing={<StatusChip tone={toneOf(jobStatusFor(job).key)}>{t(jobStatusFor(job).label)}</StatusChip>}
                 />
-                <MobileCardRow>{job.cust}</MobileCardRow>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="min-w-0 font-semibold text-heading">{job.cust}</span>
+                  {job.plate ? <PlateTag plate={job.plate} className="flex-shrink-0" /> : null}
+                </div>
                 <MobileCardRow>{job.veh}</MobileCardRow>
                 <div className="flex flex-wrap items-center gap-2">
                   <ServiceBadge value={job.svc} label={t((job.svc ?? '').replace(/_/g, ' '))} />
@@ -455,6 +618,11 @@ export function JobCards() {
                     <span className="text-xs text-muted">{techName(job.assignedTechId)}</span>
                   ) : null}
                 </div>
+                {showTotals ? (
+                  <MobileCardRow>
+                    {totalCell(job)}
+                  </MobileCardRow>
+                ) : null}
               </>
             )}
             emptyState={
@@ -477,27 +645,19 @@ export function JobCards() {
   )
 }
 
+/** How plates are compared, as the server keys them: no spaces or separators,
+ *  one case, Arabic digits read as Latin ones. */
+function plateKey(value: string): string {
+  return value
+    .replace(/[٠-٩]/g, (digit) => String(digit.charCodeAt(0) - 0x0660))
+    .replace(/[\s\-_.·]/g, '')
+    .toUpperCase()
+}
+
 /** Sunday 00:00 local — the first day of the Saudi working week. */
 function startOfWeek(now: Date): Date {
   const start = new Date(now)
   start.setHours(0, 0, 0, 0)
   start.setDate(start.getDate() - start.getDay())
   return start
-}
-
-/** One CSV field, quoted when it holds a comma, quote or line break. */
-function csvCell(value: string): string {
-  return /[",\r\n]/.test(value) ? `"${value.replace(/"/g, '""')}"` : value
-}
-
-/** Save the lines as a UTF-8 CSV with a BOM, so Excel opens Arabic names
- *  in the right encoding. */
-function downloadCsv(filename: string, lines: readonly string[]) {
-  const blob = new Blob([`﻿${lines.join('\r\n')}`], { type: 'text/csv;charset=utf-8' })
-  const url = URL.createObjectURL(blob)
-  const link = document.createElement('a')
-  link.href = url
-  link.download = filename
-  link.click()
-  URL.revokeObjectURL(url)
 }

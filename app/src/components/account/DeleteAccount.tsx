@@ -18,10 +18,10 @@ import { useSession } from '@/providers/SessionProvider'
  *  later visit has been misled.
  *
  *  Shared by the staff profile and the customer app's profile, so both say the
- *  same thing. On a demo build there is no account, and the section says that
+ *  same thing; `customer` adds what only a customer account has. On a demo build there is no account, and the section says that
  *  instead of offering a button that cannot work. The destructive emphasis is
  *  the brand orange: the palette has no red. */
-export function DeleteAccountSection({ compact = false }: { compact?: boolean }) {
+export function DeleteAccountSection({ compact = false, customer = false }: { compact?: boolean; customer?: boolean }) {
   const { t } = usePreferences()
   const { live, deleteAccount } = useSession()
   const navigate = useNavigate()
@@ -66,9 +66,13 @@ export function DeleteAccountSection({ compact = false }: { compact?: boolean })
               {t('Delete account')}
             </h2>
             <p className="mt-1 text-pretty text-xs leading-[1.6] text-muted">
-              {t(
-                'Deleting your account signs you out on every device, stops notifications, and erases your name, email and password from it. It cannot be undone.'
-              )}
+              {customer
+                ? t(
+                    'Deleting your account signs you out on every device, stops notifications, and erases your name, email, mobile number, password, PIN and trusted devices from it. It cannot be undone.'
+                  )
+                : t(
+                    'Deleting your account signs you out on every device, stops notifications, and erases your name, email and password from it. It cannot be undone.'
+                  )}
             </p>
             <p className="mt-1 text-pretty text-xs leading-[1.6] text-muted">
               {t(

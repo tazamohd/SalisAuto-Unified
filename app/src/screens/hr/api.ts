@@ -2,9 +2,11 @@
  *
  *  Reads and the plain collection writes (create an employee, create a draft
  *  run, add a payroll line, submit a leave request) go through `useCollection` /
- *  the mutation hooks like everywhere else. Three operations do not, because they
+ *  the mutation hooks like everywhere else. Four operations do not, because they
  *  are *actions* on a document rather than field updates:
  *
+ *   - `POST /payroll/runs/:id/draft` — writes a draft run's lines from the staff
+ *     list, one per active employee. Refused (409) once the run has any line.
  *   - `POST /payroll/runs/:id/post` — freezes a draft run's totals from its lines
  *     and moves it to `posted`. A `PATCH /payroll/runs/:id` with `{ status }`
  *     would persist the word but never sum the lines, and the writers refuse a
@@ -30,10 +32,11 @@
  */
 import { RepositoryError, isLive, type EntityMeta } from '@/data/repository'
 import { apiCall } from '@/data/api-call'
+import type { EmployeeCostBreakdown, EmployeeCostBreakdownSave } from './employee-cost'
 
 /** One request, one place. `body` is omitted for a read, so a GET carries no
  *  payload and no `content-type` claim it does not honour. */
-async function send<TResult>(method: 'GET' | 'POST' | 'PATCH', path: string, body?: unknown): Promise<TResult> {
+async function send<TResult>(method: 'GET' | 'POST' | 'PATCH' | 'PUT', path: string, body?: unknown): Promise<TResult> {
   if (!isLive) {
     throw new RepositoryError(
       'unsupported',
@@ -45,6 +48,12 @@ async function send<TResult>(method: 'GET' | 'POST' | 'PATCH', path: string, bod
 
 function post<TResult>(path: string, body: unknown): Promise<TResult> {
   return send<TResult>('POST', path, body)
+}
+
+/** Fills an empty draft run: one line per active employee, at their salary.
+ *  The server reads the staff list itself, so nothing is sent. */
+export function draftPayrollRun(ref: string): Promise<Record<string, unknown>> {
+  return post(`payroll/runs/${encodeURIComponent(ref)}/draft`, {})
 }
 
 /** Posts a draft payroll run. `ref` is the ULID or the `YYYY-MM` period the
@@ -92,7 +101,8 @@ export interface CommissionRule extends EntityMeta {
 export interface CommissionStatementRow {
   employeeId: string
   employeeName: string
-  amountHalalas: number
+  /** Null for a role the `Employee salary` rule hides pay from. */
+  amountHalalas: number | null
 }
 
 export interface CommissionStatement {
@@ -139,6 +149,25 @@ export function updateCommissionRule(
 /** The monthly statement for `YYYY-MM`. The server requires that exact form. */
 export function commissionStatement(period: string): Promise<CommissionStatement> {
   return send('GET', `commissions/statement?period=${encodeURIComponent(period)}`)
+}
+
+// ── Employee cost breakdown (`drizzle/0182`) ─────────────────────────────────
+
+/** One employee's cost breakdown, totals worked out by the server. Pay figures
+ *  arrive `null` for a role the `Employee salary` rule hides pay from. */
+export function employeeCostBreakdown(employeeRef: string): Promise<EmployeeCostBreakdown> {
+  return send('GET', `employees/${encodeURIComponent(employeeRef)}/cost-breakdown`)
+}
+
+/** Saves the whole breakdown: the profile, and the lines that replace the old
+ *  set. `version` is the one the screen loaded (0 before the first save); a
+ *  stale one is refused with a 409 (`version_conflict`). A role that may not
+ *  see salaries is refused with a 403. */
+export function saveEmployeeCostBreakdown(
+  employeeRef: string,
+  body: EmployeeCostBreakdownSave,
+): Promise<EmployeeCostBreakdown> {
+  return send('PUT', `employees/${encodeURIComponent(employeeRef)}/cost-breakdown`, body)
 }
 
 /** What to put in front of the user when an action is refused.

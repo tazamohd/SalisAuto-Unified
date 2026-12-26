@@ -7,14 +7,19 @@ name: Deploy API to stage
 # Off until the repository variable STAGING_AUTO_DEPLOY is `true`, so merging
 # before the host exists cannot produce a red deploy run.
 #
-# `workflow_run` cannot filter on paths, so the first job checks whether the
-# tested commit touched the API, its contract, the generated tables the image
-# build copies, .dockerignore or the deploy files, and skips otherwise. It diffs
-# against the first parent, which is the whole of a pull request only when the
-# PR landed as ONE commit (a merge commit, or a squash commit titled
-# "... (#123)"). A single-parent commit without a PR number may be one of
-# several in a direct push, whose earlier commits that diff cannot see, so that
-# case always deploys (a redundant deploy is harmless; a skipped one is not).
+# `workflow_run` cannot filter on paths, so the first job compares the tested
+# commit with the last one this workflow deployed, and skips when nothing the
+# images or the stack are built from has changed since. It must not look at the
+# newest merge alone: CI cancels a run when a newer push arrives, so an API
+# change can lose its run to a docs-only merge, and would then never ship. The
+# rule and its tests are in tools/ci/stage-deploy-decision.mjs.
+#
+# The last deployed commit is a GitHub deployment record this workflow writes
+# (the `record` job) once a deploy has been verified. The records GitHub makes
+# by itself for the `stage` environment will not do: they carry the commit the
+# RUN started from, which is not always the commit that was shipped. A failed
+# deploy leaves no record, so the next green CI run tries again. Manual runs and
+# rollbacks leave none either: a rollback stays until the API next changes.
 #
 # To deploy something else to stage by hand, or to roll back, run
 # "Deploy API" (deploy-api.yml) with environment `stage`.
@@ -28,6 +33,10 @@ permissions:
   contents: read
   actions: read
 
+env:
+  # Tells this workflow's own records from the ones GitHub makes by itself.
+  RECORD_TASK: stage-auto-deploy
+
 jobs:
   decide:
     if: >-
@@ -36,33 +45,27 @@ jobs:
       github.event.workflow_run.event == 'push'
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    permissions:
+      contents: read
+      deployments: read
     outputs:
       deploy: ${{ steps.changed.outputs.deploy }}
     steps:
       - uses: actions/checkout@v5
         with:
           ref: ${{ github.event.workflow_run.head_sha }}
-          fetch-depth: 2
+          fetch-depth: 0
 
-      - name: Did this commit change the API?
+      - name: Has the API changed since the last stage deploy?
         id: changed
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ github.event.workflow_run.head_sha }}
         run: |
-          paths="server/ packages/contract/ app/src/data/generated/ deploy/stack/ .dockerignore .github/workflows/deploy-api.yml .github/workflows/deploy-api-stage.yml"
-          # git diff --quiet: 0 = no change, 1 = change, anything else = it
-          # could not tell (e.g. no first parent) — never read that as "no change".
-          rc=0
-          git diff --quiet HEAD^1 HEAD -- $paths || rc=$?
-          parents="$(git show -s --format=%p HEAD | wc -w)"
-          subject="$(git log -1 --format=%s HEAD)"
-          if [ "$rc" -eq 0 ] && { [ "$parents" -ge 2 ] || [[ "$subject" =~ \(#[0-9]+\)$ ]]; }; then
-            echo "No API-relevant change in this merge/squash commit; nothing to deploy."
-            echo "deploy=false" >> "$GITHUB_OUTPUT"
-          elif [ "$rc" -eq 0 ]; then
-            echo "Direct push: earlier commits of the push are invisible to a first-parent diff; deploying to be safe."
-            echo "deploy=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "deploy=true" >> "$GITHUB_OUTPUT"
-          fi
+          set -euo pipefail
+          # Newest first; empty when nothing has been recorded yet.
+          deployed="$(gh api "repos/$GITHUB_REPOSITORY/deployments?environment=stage&task=$RECORD_TASK&per_page=1" --jq '.[0].sha // ""')"
+          node tools/ci/stage-deploy-decision.mjs "$SHA" "$deployed"
 
   deploy:
     needs: decide
@@ -72,3 +75,26 @@ jobs:
       environment: stage
       ref: ${{ github.event.workflow_run.head_sha }}
     secrets: inherit
+
+  # Runs only after deploy-api.yml has passed its external HTTPS check.
+  record:
+    needs: deploy
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      deployments: write
+    steps:
+      - name: Record the commit now on stage
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          set -euo pipefail
+          # required_contexts [] : CI already passed; do not wait for the checks
+          # of this very run.
+          id="$(jq -n --arg ref "$SHA" --arg task "$RECORD_TASK" \
+            '{ref: $ref, task: $task, environment: "stage", auto_merge: false, required_contexts: [], description: "Deployed and verified by deploy-api-stage.yml"}' \
+            | gh api -X POST "repos/$GITHUB_REPOSITORY/deployments" --input - --jq .id)"
+          gh api -X POST "repos/$GITHUB_REPOSITORY/deployments/$id/statuses" \
+            -f state=success -F auto_inactive=false --silent
+          echo "Recorded $SHA as the commit on stage."

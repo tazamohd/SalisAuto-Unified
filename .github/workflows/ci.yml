@@ -476,6 +476,15 @@ jobs:
           echo "::add-mask::$key"
           echo "AUTH_ENCRYPTION_KEY=$key" >> "$GITHUB_ENV"
 
+      # ZATCA Phase 2 (e2e/live/fi8-zatca-qr.spec.ts) seals each EGS unit's
+      # private key and CSID secrets with this 32-byte key. One run, one
+      # throwaway database: the key lives in GITHUB_ENV for this job only.
+      - name: Make a one-run ZATCA key-encryption key
+        run: |
+          key="$(openssl rand -base64 32)"
+          echo "::add-mask::$key"
+          echo "ZATCA_KEY_ENCRYPTION_KEY=$key" >> "$GITHUB_ENV"
+
       - uses: actions/checkout@v5
 
       - uses: actions/setup-node@v5
@@ -521,6 +530,35 @@ jobs:
           NODE_ENV: test
         run: npx tsx scripts/set-demo-passwords.ts
 
+      # The e2e organization the nine MVP-scenario specs sign in as: one
+      # made-up tenant with one e2e-*@salisauto.sa login per role, the
+      # customers/vehicles/parts/bays/services their scenarios key off, and
+      # one open job card. Idempotent (on conflict do update) and refuses
+      # production, like the seed steps above it; the existing demo tenant
+      # keeps running alongside it in the same database.
+      - name: Seed the e2e organization
+        working-directory: server
+        env:
+          NODE_ENV: test
+        run: npx tsx scripts/seed-e2e.ts
+
+      # FI8 (e2e/live/fi8-zatca-qr.spec.ts) onboards an EGS unit and clears a
+      # standard invoice against the repository's own Fatoora mock: a real HTTP
+      # server on 127.0.0.1:7443, never an external call. It must be listening
+      # before the API starts so ZATCA_MODE=mock has an authority to talk to.
+      - name: Start the Fatoora mock
+        working-directory: server
+        run: |
+          nohup npx tsx scripts/zatca-mock.ts > "$RUNNER_TEMP/zatca-mock.log" 2>&1 &
+          for i in $(seq 1 30); do
+            if grep -q 'Fatoora mock listening' "$RUNNER_TEMP/zatca-mock.log"; then
+              exit 0
+            fi
+            sleep 1
+          done
+          cat "$RUNNER_TEMP/zatca-mock.log"
+          exit 1
+
       # A background process outlives its step on the runner, the same pattern
       # the e2e job's preview relies on.
       - name: Start the API
@@ -539,6 +577,10 @@ jobs:
           # e2e/live/workshop-full-flow.spec.ts reads the customer's SMS code
           # from the same api.log.
           OTP_TRANSPORT: log
+          # Phase 2 against the local Fatoora mock started above; the key comes
+          # from the one-run key step earlier in this job.
+          ZATCA_MODE: mock
+          ZATCA_API_BASE: http://127.0.0.1:7443/e-invoicing/mock
         run: nohup npx tsx src/index.ts > "$RUNNER_TEMP/api.log" 2>&1 &
 
       # wait-on is not an app dependency; a curl loop needs nothing installed.
@@ -594,6 +636,7 @@ jobs:
             app/playwright-report
             app/test-results
             ${{ runner.temp }}/api.log
+            ${{ runner.temp }}/zatca-mock.log
           retention-days: 14
 
   capture-fallbacks:
@@ -622,6 +665,45 @@ jobs:
       # work, on both viewports. playwright.config.ts owns the webServer.
       - name: File input and typed-entry fallbacks
         run: npx playwright test e2e/native-capture.spec.ts
+      # The print routes are not in the registry, so neither smoke, the RTL
+      # sweep nor the tablet sweep opens them. This holds the job card and
+      # invoice print screens to a 390px phone in English and Arabic: nothing
+      # spills past the screen and the Print button stays reachable. It lives
+      # here because this job already owns a fixture-lane browser run on every
+      # push; playwright.config.ts owns the webServer.
+      - name: Print screens fit a phone width
+        run: npx playwright test e2e/print-phone-width.spec.ts
+
+  workshop-journeys:
+    name: Workshop journeys — fixture build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    needs: build
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - name: Install
+        run: npm ci
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      # Specs no job ran, so they went stale unseen while the screens moved
+      # on: the walk from the job board through every stage screen, in English
+      # and Arabic, and the SAL-07 to SAL-12 regressions (final invoices, one
+      # status per job card, counts that are not money, estimate approval), and
+      # the keyboard walk through the shell (skip link, menu, palette, dialogs),
+      # and the sidebar (order, folding, search, what a role may not see), and
+      # the shared theme contract in light and dark, English and Arabic (native
+      # controls follow the theme, solid orange hovers away from the page).
+      # Both viewports, one build. playwright.config.ts owns the webServer.
+      - name: Stage screens, finding regressions, the keyboard walk, the sidebar and the themes
+        run: npx playwright test --project=desktop --project=mobile --project=light-en --project=dark-en --project=light-ar --project=dark-ar e2e/workshop-full-flow.spec.ts e2e/sal-batch-2.spec.ts e2e/keyboard.spec.ts e2e/nav-journey.spec.ts e2e/theme-quadrant.spec.ts
 
   a11y-inventory:
     # The same axe rules as the job above, over every registered capability at
@@ -984,6 +1066,11 @@ jobs:
                   console.log(`::error file=${path}::${test.fullName} — ${why}`)
                 }
               }
+            }
+            // Thrown outside any test, so no test above names it.
+            for (const e of s.unhandledErrors ?? []) {
+              const why = [`${e.name}: ${e.message}`, ...e.stack].join(" / ")
+              console.log(`::error::Unhandled error while ${e.testPath ?? "the suite"} was running — ${why}`)
             }
             console.log(`::error::Server suite: ${s.failed} failed of ${s.total}, vitest exit ${s.exitCode}.`)
             process.exit(1)
@@ -1429,6 +1516,11 @@ jobs:
       - name: Staging configuration tooling tests
         run: node --test tools/staging/staging-config-check.test.mjs
 
+      # Decides whether a green main reaches stage. A wrong "no" leaves an API
+      # change undeployed with every run still green, so the rule is tested here.
+      - name: Stage deploy decision tests
+        run: node --test tools/ci/stage-deploy-decision.test.mjs
+
       # MVP-20: the sending-domain pre-flight is what the operator runs before a
       # reset, invite or approval link can be trusted. Its suite proves every
       # refusal that matters (two SPF records, +all, a revoked DKIM key, a
@@ -1620,6 +1712,7 @@ jobs:
       - a11y
       - live-e2e
       - capture-fallbacks
+      - workshop-journeys
       - a11y-inventory
       - tablet
       - rtl-layout

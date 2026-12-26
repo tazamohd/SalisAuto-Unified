@@ -151,9 +151,6 @@ beforeAll(async () => {
     env,
     integrationConfig: loadIntegrationConfig({
       PAYMENT_GATEWAY: 'moyasar',
-      MOYASAR_SECRET_KEY: 'sk_test_sweep',
-      MOYASAR_PUBLISHABLE_KEY: 'pk_test_sweep',
-      MOYASAR_WEBHOOK_SECRET: PAYMENT_WEBHOOK_SECRET,
       PAYMENT_CALLBACK_URL: 'https://app.salisauto.app/pay/return',
       MOYASAR_API_BASE: 'http://127.0.0.1:9/v1',
       MESSAGING_TRANSPORT: 'unifonic',
@@ -405,19 +402,19 @@ describe('provider webhooks', () => {
     return countRows(sql`select count(*)::int as n from webhook_events where provider = ${provider}`)
   }
 
-  it('refuses a payment webhook that is unsigned, wrongly signed or signed over other bytes', async () => {
+  it('refuses a payment webhook for a workshop with no keys, whatever it carries', async () => {
     const before = await webhookRows('moyasar')
-    const attempts: Array<Record<string, string>> = [
-      {},
-      { 'x-moyasar-signature': `sha256=${hmacHex('a-guessed-secret', paymentEvent)}` },
-      { 'x-moyasar-signature': `sha256=${hmacHex(PAYMENT_WEBHOOK_SECRET, `${paymentEvent} `)}` },
-    ]
-    for (const headers of attempts) {
+    const event = JSON.parse(paymentEvent) as Record<string, unknown>
+    for (const [workshop, body] of [
+      [SEED.orgId, event],
+      [SEED.orgId, { ...event, secret_token: 'a-guessed-secret-value' }],
+      [ulid(), { ...event, secret_token: PAYMENT_WEBHOOK_SECRET }],
+    ] as const) {
       const response = await providerApp.inject({
         method: 'POST',
-        url: '/api/v1/webhooks/payments/moyasar',
-        headers: { 'content-type': 'application/json', ...headers },
-        payload: paymentEvent,
+        url: `/api/v1/webhooks/payments/moyasar/${workshop}`,
+        headers: { 'content-type': 'application/json' },
+        payload: JSON.stringify(body),
       })
       expect(response.statusCode, response.body).toBe(401)
     }

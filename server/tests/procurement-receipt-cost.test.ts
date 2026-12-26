@@ -71,6 +71,15 @@ async function receiptEntries(code: string): Promise<{ account: string; debit: n
   return rows.map((r) => ({ account: r.account_code, debit: Number(r.debit), credit: Number(r.credit) }))
 }
 
+
+/** Clears a part's cost, the way a part that predates the pricing rule
+ *  carries none. */
+async function clearCost(partId: string): Promise<void> {
+  await withAuthPlane(harness.handle.db, async (tx) => {
+    await tx.execute(sql`update parts set cost_halalas = null where id = ${partId}`)
+  })
+}
+
 describe('goods receipt costing', () => {
   it('gives an uncosted, empty part the line unit price as its cost', async () => {
     const part = expectStatus(
@@ -78,11 +87,17 @@ describe('goods receipt costing', () => {
         name: 'Receipt cost first',
         sku: 'D02-COST-001',
         priceHalalas: 9_000,
+        costHalalas: 6_000,
         openingStock: 0,
       }),
       201,
     ) as Part
-    expect(part.costHalalas).toBeNull()
+    /* A part with no cost on record is one that predates the pricing rule:
+     * a new part cannot be created without one, so the only way a part has
+     * none is that it was there before. The suite needs that state, so it is
+     * written directly. */
+    await clearCost(part._id)
+    expect((await readPart(part._id)).costHalalas).toBeNull()
 
     const code = await receive('D02-COST-001', 7, 1_840)
 

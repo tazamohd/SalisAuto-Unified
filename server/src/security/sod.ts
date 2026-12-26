@@ -236,6 +236,35 @@ export interface SodCheck {
   userAgent?: string
 }
 
+const ACTIVITY_AR: Readonly<Record<string, string>> = {
+  'Perform repair': 'تنفيذ الإصلاح',
+  'Pass quality check': 'اعتماد فحص الجودة',
+  'Issue stock': 'صرف المخزون',
+  'Adjust stock count': 'تعديل كمية المخزون',
+  'Raise purchase order': 'إنشاء أمر الشراء',
+  'Approve purchase order': 'اعتماد أمر الشراء',
+}
+
+const ENTITY_AR: Readonly<Record<string, string>> = {
+  job_card: 'بطاقة العمل',
+  part: 'القطعة',
+  purchase_order: 'أمر الشراء',
+}
+
+/** Why the same person may not do both, in both languages. */
+export function sodRefusal(activity: string, entity: string): { en: string; ar: string } {
+  const counterpart = sodCounterpart(activity) ?? ''
+  const ar = (name: string) => ACTIVITY_AR[name] ?? name
+  return {
+    en:
+      `Segregation of duties: you performed "${counterpart}" on this ${entity.replace('_', ' ')}, ` +
+      `so you may not also "${activity}". Someone else must.`,
+    ar:
+      `فصل المهام: سبق أن قمت بـ«${ar(counterpart)}» في السجل نفسه (${ENTITY_AR[entity] ?? entity})، ` +
+      `لذا لا يمكنك القيام بـ«${ar(activity)}» أيضًا. يجب أن يقوم بذلك شخص آخر.`,
+  }
+}
+
 /** Throws if `principal` performing `check.activity` on this record would put
  *  both sides of a declared pair in one pair of hands.
  *
@@ -254,11 +283,6 @@ export async function requireSodClear(
   const rule = sodViolation(check.activity, principal.userId, history)
   if (!rule) return
 
-  const counterpart = sodCounterpart(check.activity)
-  const message =
-    `Segregation of duties: you performed "${counterpart}" on this ${check.entity.replace('_', ' ')}, ` +
-    `so you may not also "${check.activity}". Someone else must.`
-
   await withTenant(db, principal, async (audit) => {
     await writeAudit(audit, {
       actor: principal,
@@ -273,5 +297,6 @@ export async function requireSodClear(
     })
   })
 
-  throw forbidden(message)
+  const refusal = sodRefusal(check.activity, check.entity)
+  throw forbidden(refusal.en, refusal)
 }

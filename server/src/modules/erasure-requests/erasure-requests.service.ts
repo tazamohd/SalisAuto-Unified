@@ -47,6 +47,8 @@ import {
   type IdentityVerificationContext,
   type IdentityVerificationOutcome,
 } from '../../gov/ports/identity-verifier'
+import { purgeErasedFiles } from '../../retention/erased-files'
+import type { MediaStore } from '../../storage/media'
 import { executeErasure, previewErasure, type ExecuteResult } from '../../retention/erasure-request-service'
 import * as repo from './erasure-requests.repository'
 import type { RequestDbRow } from './erasure-requests.repository'
@@ -514,6 +516,7 @@ export async function refuse(
  *  as the backstop that catches any state these two do not. */
 export async function runErasure(
   db: Database,
+  mediaStore: MediaStore,
   principal: Principal,
   existing: RequestDbRow,
   log?: FastifyBaseLogger,
@@ -532,13 +535,16 @@ export async function runErasure(
   }
   requireTransition(existing.status, 'completed')
 
-  return executeErasure({
+  const result = await executeErasure({
     db,
     principal,
     requestId: existing.id,
     subjectId: existing.customerId,
     log,
   })
+  /* After the commit; a file that cannot be deleted now is retried nightly. */
+  await purgeErasedFiles({ db, principal, mediaStore, log, customerId: existing.customerId })
+  return result
 }
 
 /** The request after its erasure, with the erasure's totals. */

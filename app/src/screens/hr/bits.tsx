@@ -26,6 +26,7 @@ import { usePreferences } from '@/providers/PreferencesProvider'
  *  alone, carries the meaning. */
 const STATUS_TONE: Record<string, StatusTone> = {
   // employee
+  pending: 'neutral',
   active: 'progress',
   on_leave: 'neutral',
   terminated: 'attention',

@@ -41,11 +41,17 @@ import { principalOf } from '../http/context'
 import { forbidden } from '../http/errors'
 import { requirePermission } from '../security/permissions'
 import { registerDefaultErasers } from '../retention/registry'
+import { purgeErasedFiles } from '../retention/erased-files'
 import { runRetentionForOrg } from '../retention/service'
 import * as retention from '../modules/retention/retention.service'
+import type { MediaStore } from '../storage/media'
 import type { RouteDeps } from './collections'
 
 const MODULE = 'admin'
+
+export interface RetentionRouteDeps extends RouteDeps {
+  mediaStore: MediaStore
+}
 
 /** Refuses the portal scopes outright. See the file header. */
 function requireStaff(principal: Principal): void {
@@ -54,7 +60,7 @@ function requireStaff(principal: Principal): void {
   }
 }
 
-export function registerRetentionRoutes(app: FastifyInstance, deps: RouteDeps): void {
+export function registerRetentionRoutes(app: FastifyInstance, deps: RetentionRouteDeps): void {
   /* The erasers this build ships with. Registered at route setup so "run now"
    * and the nightly job see the same set. */
   registerDefaultErasers()
@@ -105,6 +111,8 @@ export function registerRetentionRoutes(app: FastifyInstance, deps: RouteDeps): 
       trigger: 'manual',
       log: request.log,
     })
+    /* A bounded batch, because someone is waiting; the nightly job does the rest. */
+    await purgeErasedFiles({ db: deps.db, principal, mediaStore: deps.mediaStore, log: request.log, limit: 25 })
 
     const run = await withTenant(deps.db, principal, (tx) => retention.latestRun(tx))
 

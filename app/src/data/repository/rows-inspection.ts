@@ -1,3 +1,4 @@
+import type { ArrivalCondition } from '@contract'
 import type { EntityMeta } from './types'
 
 /* One slice of `../repository.ts`, the module every importer uses. Row shapes
@@ -33,7 +34,9 @@ export interface InspectionFindingRow extends EntityMeta {
   categoryAr: string | null
   item: string
   itemAr: string | null
-  severity: 'ok' | 'monitor' | 'attention' | 'urgent' | 'unsafe'
+  /** `na`: the point does not apply to this vehicle. Not a verdict on it, so
+   *  it is in no count, on no estimate and never shown to the customer. */
+  severity: 'ok' | 'monitor' | 'attention' | 'urgent' | 'unsafe' | 'na'
   /** Shop-only. Server-redacted to `null` for a customer-scoped principal —
    *  see `server/src/registry.ts`'s `REDACTIONS` — so this can genuinely be
    *  `null` here even on a row the caller may otherwise fully read. */
@@ -59,6 +62,17 @@ export interface InspectionFindingRow extends EntityMeta {
   customerDecidedBy: string | null
   customerDecidedAt: string | null
   customerDecisionSource: 'approval_link' | 'portal' | 'staff' | null
+  /** FIX-008 · what was measured at this point. Empty, or absent from an
+   *  older server, means "not measured". Mirrors `inspectionMeasurements`. */
+  measurements?: InspectionMeasurement[]
+}
+
+/** One measured reading: the key fixes the unit, the value is an integer
+ *  count of hundredths of it (2.5 mm is 250). Mirrors `inspectionMeasurement`
+ *  in `packages/contract/src/entities/inspection.ts`. */
+export interface InspectionMeasurement {
+  key: 'pad_thickness' | 'tread_depth' | 'battery_voltage' | 'battery_charge'
+  hundredths: number
 }
 
 export type InspectionFindingReviewStatus =
@@ -87,16 +101,33 @@ export interface InspectionMediaRow extends EntityMeta {
   url: string
 }
 
-/** The six items `WorkshopDelivery.tsx`'s checklist walks. Mirrors
+/** The six handover checks `WorkshopDelivery.tsx` walks, and the four only an
+ *  older sign-off carries. Mirrors
  *  `packages/contract/src/entities/deliverySignoff.ts`'s
  *  `deliverySignoffChecklist`. */
 export interface DeliverySignoffChecklist {
   customerNotified: boolean
+  workExplained: boolean
+  oldPartsReturned: boolean
+  belongingsReturned: boolean
+  finalWalkAround: boolean
   keysReturned: boolean
-  documentsReady: boolean
-  invoiceAttached: boolean
-  cleaned: boolean
-  qualityCheck: boolean
+  documentsReady?: boolean
+  invoiceAttached?: boolean
+  cleaned?: boolean
+  qualityCheck?: boolean
+}
+
+/** The customer's signature on arrival, as `GET /arrival-signoffs` presents it
+ *  (0199). Read-only: it is written with the check-in it belongs to. The
+ *  contract's `arrivalSignoffRow` is the shape. */
+export interface ArrivalSignoffRow extends EntityMeta {
+  jobCardId: string
+  signedByName: string
+  /** Null once the customer's personal data has been erased. */
+  svgPath: string | null
+  agreedAt: string
+  condition: ArrivalCondition
 }
 
 /** Customer sign-off at delivery, as `GET /delivery-signoffs` presents it
@@ -115,8 +146,9 @@ export interface DeliverySignoffRow extends EntityMeta {
   mimeType: string
   sizeBytes: number
   /** `GET /delivery-signoffs/:id/signature` — the only way to reach the
-   *  signature image's bytes, never a storage path. */
-  url: string
+   *  signature image's bytes, never a storage path. Null once the signature is
+   *  erased with the customer's personal data. */
+  url: string | null
 }
 
 /** A gate pass — the one-time permission for a vehicle to leave the yard

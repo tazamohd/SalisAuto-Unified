@@ -149,12 +149,18 @@ describe('DataImportExport — action-level RBAC', () => {
     expect(screen.queryByRole('button', { name: 'Import' })).toBeNull()
   })
 
-  it('superadmin (admin:vcedax but no x on customers, vehicles or inventory) gets import without export', async () => {
+  it('superadmin (admin:vcedax, x on departments only) gets import, and exports departments alone', async () => {
     const { DataImportExport } = await import('@/screens/admin/DataImportExport')
     renderWithProviders(<DataImportExport />, { role: 'superadmin' })
 
     expect(await screen.findByText('Import from CSV')).toBeInTheDocument()
-    expect(screen.queryByText('Export to CSV')).toBeNull()
+    /* `departments` is importable (template pack) and superadmin holds its
+     * `x`; it holds no `x` on any other importable entity's module. */
+    expect(screen.getByText('Export to CSV')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Departments' })).toBeInTheDocument()
+    for (const name of ['Customers', 'Vehicles', 'Parts', 'Suppliers', 'Employees']) {
+      expect(screen.queryByRole('button', { name })).toBeNull()
+    }
   })
 })
 
@@ -212,17 +218,17 @@ describe('WorkshopInspection — action-level RBAC', () => {
     const { WorkshopInspection } = await import('@/screens/workshop/WorkshopInspection')
     renderWithProviders(<WorkshopInspection />, { role: 'technician' })
 
-    await screen.findByRole('heading', { name: /Vehicle Inspection/ })
-    expect(screen.getAllByRole('radio', { name: 'Pass' }).length).toBeGreaterThan(0)
+    await screen.findByRole('heading', { name: /Multi-point inspection/ })
+    expect(screen.getAllByRole('radio', { name: 'OK' }).length).toBeGreaterThan(0)
   })
 
   it('accountant (jobcards:vx, no edit) sees the checklist with no verdict controls and no submit', async () => {
     const { WorkshopInspection } = await import('@/screens/workshop/WorkshopInspection')
     renderWithProviders(<WorkshopInspection />, { role: 'accountant' })
 
-    await screen.findByRole('heading', { name: /Vehicle Inspection/ })
+    await screen.findByRole('heading', { name: /Multi-point inspection/ })
     expect(screen.getByText(/Engine & Transmission/)).toBeInTheDocument()
-    expect(screen.queryAllByRole('radio', { name: 'Pass' })).toHaveLength(0)
-    expect(screen.queryByRole('button', { name: /Submit Inspection/ })).toBeNull()
+    expect(screen.queryAllByRole('radio', { name: 'OK' })).toHaveLength(0)
+    expect(screen.queryByRole('button', { name: /Build estimate/ })).toBeNull()
   })
 })

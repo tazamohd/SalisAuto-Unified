@@ -87,7 +87,22 @@ describe('Create invoice', () => {
     await user.click(screen.getByRole('button', { name: 'Save Draft' }))
 
     await waitFor(() => expect(h.created).toHaveLength(1))
-    expect(h.created[0]).toMatchObject({ jobCardId: 'J1', discountHalalas: 5_000 })
+    expect(h.created[0]).toMatchObject({ jobCardId: 'J1', estimateId: 'E1', discountHalalas: 5_000 })
+  })
+
+  it('names no estimate for a job card that has none approved', async () => {
+    h.rows.jobs = [{ _id: 'J1', id: 'A1B2C3D4', cust: 'Noura Al-Qahtani', customerId: 'C1' }]
+    h.rows.estimates = [{ _id: 'E1', id: 'EST-9001', status: 'sent', jobCardId: 'J1' }]
+    const user = userEvent.setup()
+    renderWithProviders(<InvoiceCreate />, { role: 'owner', route: '/invoice-create?job=J1' })
+
+    await user.type(await screen.findByLabelText('Description'), 'Oil service')
+    await user.type(screen.getByLabelText('Unit Price'), '200')
+    await user.click(screen.getByRole('button', { name: 'Save Draft' }))
+
+    await waitFor(() => expect(h.created).toHaveLength(1))
+    expect(h.created[0]).toMatchObject({ jobCardId: 'J1' })
+    expect(h.created[0]).not.toHaveProperty('estimateId')
   })
 
   it('refuses the screen to a role that may not raise invoices', async () => {
@@ -142,6 +157,37 @@ describe('Create invoice', () => {
     // The server's own total, not the client's preview of it.
     expect(await screen.findByText('2,288.50 SAR')).toBeInTheDocument()
     expect(screen.getByText('Draft saved')).toBeInTheDocument()
+  })
+
+  it('takes a percentage off the provisional total and sends it', async () => {
+    const user = userEvent.setup()
+    renderWithProviders(<InvoiceCreate />, { role: 'owner' })
+
+    await user.type(await screen.findByLabelText(/Customer/), 'Noura Al-Qahtani')
+    await user.type(screen.getByLabelText('Description'), 'Front brake pads')
+    await user.type(screen.getByLabelText('Unit Price'), '200')
+    await user.type(screen.getByLabelText('Discount %'), '12.5')
+    // 200.00 less 25.00, plus 15% VAT.
+    expect(screen.getByText('201.25 SAR')).toBeInTheDocument()
+
+    // The amount is worth more than the percentage, so it is the one applied.
+    await user.type(screen.getByLabelText('Discount'), '50')
+    expect(screen.getByText('172.50 SAR')).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Save Draft' }))
+    await waitFor(() => expect(h.created).toHaveLength(1))
+    expect(h.created[0]).toMatchObject({ discountHalalas: 5_000, discountPercent: 12.5 })
+  })
+
+  it('refuses a percentage the server could not take exactly', async () => {
+    const user = userEvent.setup()
+    renderWithProviders(<InvoiceCreate />, { role: 'owner' })
+    await user.type(await screen.findByLabelText('Discount %'), '12.345')
+    await user.click(screen.getByRole('button', { name: 'Save Draft' }))
+    expect(
+      await screen.findByText('Enter a percentage from 0 to 100, with at most two decimals.'),
+    ).toBeInTheDocument()
+    expect(h.created).toHaveLength(0)
   })
 
   it('shows the server refusal on the form when the draft is refused', async () => {

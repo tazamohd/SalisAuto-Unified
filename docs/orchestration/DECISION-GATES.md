@@ -17,7 +17,7 @@
 | UNF-005 | P1 | 2 | government register reconciliation | Legal / compliance | 0 task(s) |
 | SAL-PARITY | P0 | 2 | needs the deployed SHA and hosting target recorded per batch | Repo owner | 28 task(s) |
 | SAL-D1 | P1 | 3 | demo-write contract: refusal vs labelled temporary write | Product | 6 task(s) |
-| SAL-D2 | P1 | 3 | estimate approval eligibility rule | Product | 1 task(s) |
+| SAL-D2 | P1 | 3 | estimate approval eligibility rule — **decided 2026-12-19: staff may approve or decline a draft** (see `docs/tasks/07-workshop-jobs-and-approvals.md#sal-d2`) | Product | 1 task(s) |
 | SAL-D3 | P1 | 3 | integration status vocabulary | Product | 1 task(s) |
 | SAL-D4 | P1 | 3 | public claims and hosting-root policy | Product | 6 task(s) |
 | REM-T21 | P1 | 6 | device/native builds and production recovery drills need real infrastructure | Operations / release | 3 task(s) |
@@ -25,9 +25,9 @@
 | UNF-014 | P1 | 7 | alert must reach a named on-call person | Operations / release | 0 task(s) |
 | UNF-015 | P1 | 7 | certified database and backup host | Operations / release | 0 task(s) |
 | API-010 | P1 | 8 | product disposition: connect for this release, or truthful not-configured | Product | 0 task(s) |
-| API-002 | P1 | 8 | product disposition: connect for this release, or truthful not-configured | Product | 0 task(s) |
-| API-003 | P1 | 8 | product disposition: connect for this release, or truthful not-configured | Product | 0 task(s) |
-| API-004 | P1 | 8 | product disposition: connect for this release, or truthful not-configured | Product | 0 task(s) |
+| API-002 | P1 | 8 | product disposition — **decided 2026-12-22: connected for this release** (see `docs/tasks/07-workshop-jobs-and-approvals.md#api-002`) | Product | 0 task(s) |
+| API-003 | P1 | 8 | product disposition — **decided 2026-12-22: connected for this release** (see `docs/tasks/07-workshop-jobs-and-approvals.md#api-003`) | Product | 0 task(s) |
+| API-004 | P1 | 8 | product disposition — **decided 2026-12-22: connected for this release** (see `docs/tasks/07-workshop-jobs-and-approvals.md#api-004`) | Product | 0 task(s) |
 | API-043 | P2 | 8 | product disposition: connect for this release, or truthful not-configured | Product | 0 task(s) |
 | API-044 | P2 | 8 | product disposition: connect for this release, or truthful not-configured | Product | 0 task(s) |
 | API-005 | P1 | 8 | product disposition: connect for this release, or truthful not-configured | Product | 1 task(s) |

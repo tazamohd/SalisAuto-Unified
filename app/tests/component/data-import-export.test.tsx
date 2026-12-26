@@ -53,7 +53,29 @@ describe('DataImportExport', () => {
     await mount()
     expect(screen.getByText('name, phone, email, type, notes')).toBeInTheDocument()
     await userEvent.selectOptions(screen.getByLabelText('What to import'), 'parts')
-    expect(screen.getByText(/priceHalalas/)).toBeInTheDocument()
+    expect(
+      screen.getByText('name, sku, priceHalalas, costHalalas, reorderLevel, backorderable, openingStock, zoneCode'),
+    ).toBeInTheDocument()
+    /* The column guide (contract template pack) names each column too. */
+    expect(screen.getByText('What each column takes', { selector: 'summary' })).toBeInTheDocument()
+    expect(screen.getByText('priceHalalas', { selector: 'td' })).toBeInTheDocument()
+  })
+
+  it('takes a service-package file, explains its rows, and offers no export for it', async () => {
+    const importCsv = vi.fn().mockResolvedValue({ entity: 'canned-jobs', dryRun: true, rows: 3, valid: 1, created: 0, errors: [] })
+    live.api = { importCsv, exportCsv: vi.fn() }
+    await mount()
+    await userEvent.selectOptions(screen.getByLabelText('What to import'), 'canned-jobs')
+    expect(screen.getByText(/lineDescription, lineDescriptionAr, lineKind, qty, unitPriceHalalas/)).toBeInTheDocument()
+    expect(screen.getByText(/Rows with the same name form one service/)).toBeInTheDocument()
+    await pick('name,lineDescription,qty,unitPriceHalalas\r\nOil change,Labour,0.5,12000\r\n')
+    await userEvent.click(screen.getByRole('button', { name: /Check file/ }))
+    await waitFor(() => expect(importCsv).toHaveBeenCalledWith('canned-jobs', expect.stringContaining('Oil change'), true))
+    /* Three rows read, one service: the button counts records, not rows. */
+    expect(await screen.findByRole('button', { name: 'Import 1' })).toBeEnabled()
+    /* The other entities are exported, so the missing button is a decision. */
+    expect(screen.getByRole('button', { name: /Employees/ })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /Services and labour fees/ })).not.toBeInTheDocument()
   })
 
   it('dry run with problems: lists each row error and keeps Import disabled', async () => {

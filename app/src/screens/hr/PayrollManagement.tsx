@@ -8,17 +8,17 @@ import { PageHeader } from '@/components/ui/PageHeader'
 import { Input } from '@/components/ui/Input'
 import { Select } from '@/components/ui/Select'
 import { Modal } from '@/components/ui/Modal'
-import { parseSar } from '@/components/ui/Money'
+import { formatHalalas } from '@/components/ui/Money'
 import { EmptyState, ErrorState, Loading, ReadOnlyNotice } from '@/components/ui/States'
 import { useToast } from '@/components/ui/Toast'
 import { MobileCardHeader, MobileCardRow } from '@/components/shell/MobileShell'
 import { DataTable, type Column } from '@/components/ui/DataTable'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
-import { useCollection, useCreate, queryKeys } from '@/data/useCollection'
+import { useCollection, useCreate, useUpdate, queryKeys } from '@/data/useCollection'
 import { can } from '@/data/rbac'
 import { isLive, type EmployeeRow, type PayrollLineRow, type PayrollRunRow } from '@/data/repository'
-import { actionFailureMessage, isRefusal, postPayrollRun } from './api'
+import { actionFailureMessage, draftPayrollRun, isRefusal, postPayrollRun } from './api'
 import { CommissionRulesCard, CommissionStatementCard } from './Commissions'
 import { Pay, StatusPill } from './bits'
 import { NotAvailable } from '@/components/shell/NotAvailable'
@@ -29,10 +29,12 @@ import { useIsMobile } from '@/lib/useMediaQuery'
  *
  *  Runs list → open a run to see its per-employee lines (gross / allowances /
  *  deductions / net, every figure the server's, redaction-aware). A draft run
- *  can gain lines and then be **posted** — `POST /payroll/runs/:id/post` freezes
+ *  is filled from the staff list — `POST /payroll/runs/:id/draft` writes one line
+ *  per active employee, at their salary — its lines can be added to and corrected,
+ *  and it is then **posted** — `POST /payroll/runs/:id/post` freezes
  *  the totals from the lines. Posting encodes the §5b invariant: **a posted run
  *  cannot be reopened or edited**, so once `status === 'posted'` every edit
- *  affordance (add line, post) is gone and a read-only notice takes its place.
+ *  affordance (fill, add line, edit line, post) is gone and a read-only notice takes its place.
  *  The server is the boundary — a second post 409s regardless of the UI.
  *
  *  Net pay is never computed here: it is `gross + allowances − deductions` on the
@@ -112,7 +114,7 @@ export function PayrollManagement() {
             <EmptyState
               icon="CreditCard"
               title={t('No payroll runs yet')}
-              description={t('Create a draft run for a month, add its lines, then post it.')}
+              description={t('Create a draft run for a month, fill it from the staff list, then post it.')}
             />
           </Card>
         ) : (
@@ -182,7 +184,30 @@ function RunDetail({ run, onClose }: { run: PayrollRunRow; onClose: () => void }
   const canEdit = can('hr', 'e', role)
   const canPost = canEdit
   const [adding, setAdding] = useState(false)
+  const [editing, setEditing] = useState<PayrollLineRow | null>(null)
+  const [filling, setFilling] = useState(false)
   const [posting, setPosting] = useState(false)
+  /* The server refuses to fill a run that already carries lines, so the action
+   * is offered only once the lines are known to be none. */
+  const canFill = !lines.isLoading && !lines.isError && lineRows.length === 0
+
+  async function fill() {
+    setFilling(true)
+    try {
+      await draftPayrollRun(runRef)
+      toast.show({ title: t('Run filled from the staff list'), description: run.period })
+    } catch (cause) {
+      toast.show({
+        title: t('Could not fill the run'),
+        description: actionFailureMessage(cause, t('Something went wrong. Nothing was saved.')),
+        error: true,
+      })
+    } finally {
+      /* After a refusal too: "already has lines" means this list is stale. */
+      void client.invalidateQueries({ queryKey: queryKeys.all('payrollLines') })
+      setFilling(false)
+    }
+  }
 
   const lineColumns: Column<PayrollLineRow>[] = [
     { header: 'Employee', cell: (line) => line.employeeName },
@@ -219,7 +244,7 @@ function RunDetail({ run, onClose }: { run: PayrollRunRow; onClose: () => void }
       icon="CreditCard"
       title={`${t('Payroll')} ${run.period}`}
       meta={<StatusPill value={run.status} />}
-      dismissible={!posting}
+      dismissible={!posting && !filling}
     >
       <div className="flex flex-col gap-3">
         {posted ? (
@@ -238,11 +263,12 @@ function RunDetail({ run, onClose }: { run: PayrollRunRow; onClose: () => void }
             columns={lineColumns}
             rows={[...lineRows]}
             rowKey={(line, index) => line._id ?? `${line.employeeId}-${index}`}
+            onRowClick={!posted && canEdit ? (line) => setEditing(line) : undefined}
             empty={
               <EmptyState
                 icon="Users"
                 title={t('No lines on this run')}
-                description={posted ? t('This run was posted with no lines.') : t('Add a line per employee, then post.')}
+                description={posted ? t('This run was posted with no lines.') : t('Fill the run from the staff list, or add a line per employee.')}
               />
             }
             mobileCard={(line) => (
@@ -285,14 +311,36 @@ function RunDetail({ run, onClose }: { run: PayrollRunRow; onClose: () => void }
           </div>
         ) : null}
 
+        {!posted && canEdit && lineRows.length > 0 ? (
+          <p className="m-0 text-[11px] text-muted">
+            {t('Open a line to change its pay, allowances or deductions.')}
+          </p>
+        ) : null}
+
         {/* Edit affordances only while draft — the invariant, in the UI. */}
         {!posted ? (
           <div className="flex flex-wrap items-center justify-end gap-2 pt-1">
+            {canFill ? (
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => void fill()}
+                disabled={!canEdit || filling}
+                title={
+                  canEdit
+                    ? t('Adds one line per active employee, at their salary.')
+                    : t('Your role cannot edit a payroll run')
+                }
+              >
+                <Icon name="Users" size={13} />
+                {t(filling ? 'Filling...' : 'Fill from staff list')}
+              </Button>
+            ) : null}
             <Button
               variant="outline"
               size="sm"
               onClick={() => setAdding(true)}
-              disabled={!canEdit}
+              disabled={!canEdit || filling}
               title={canEdit ? undefined : t('Your role cannot edit a payroll run')}
             >
               <Icon name="Plus" size={13} />
@@ -318,28 +366,58 @@ function RunDetail({ run, onClose }: { run: PayrollRunRow; onClose: () => void }
       </div>
 
       {adding && !posted ? (
-        <AddLine runId={run._id ?? ''} onClose={() => setAdding(false)} />
+        <LineForm runId={run._id ?? ''} onClose={() => setAdding(false)} />
+      ) : null}
+      {editing && !posted ? (
+        <LineForm runId={run._id ?? ''} line={editing} onClose={() => setEditing(null)} />
       ) : null}
     </Modal>
   )
 }
 
-function AddLine({ runId, onClose }: { runId: string; onClose: () => void }) {
+/** Typed riyals → integer halalas, or `null` when the text is not an amount.
+ *  Strict, unlike `parseSar`, which reads text it cannot parse as zero: a
+ *  mistyped salary must stop the form, not pay the employee nothing. */
+function amountHalalas(text: string): number | null {
+  const value = text.trim().replace(/,/g, '')
+  if (!/^\d+(\.\d{1,2})?$/.test(value)) return null
+  const [riyals, fraction = ''] = value.split('.')
+  const halalas = Number(riyals) * 100 + Number(fraction.padEnd(2, '0'))
+  return Number.isSafeInteger(halalas) ? halalas : null
+}
+
+/** What an amount field starts with when a line is opened for editing. */
+function amountText(halalas: number | null): string {
+  return halalas === null ? '' : formatHalalas(halalas, { bare: true })
+}
+
+/** Adds a line to a draft run, or — given `line` — corrects one. The employee
+ *  is fixed on an existing line: a line pays the person it was written for. */
+function LineForm({ runId, line, onClose }: { runId: string; line?: PayrollLineRow; onClose: () => void }) {
   const { t } = usePreferences()
   const toast = useToast()
   const client = useQueryClient()
   const create = useCreate('payrollLines')
+  const update = useUpdate('payrollLines')
   const employees = useCollection('employees', { sort: 'name:asc' })
   const empRows = (employees.data ?? []) as readonly EmployeeRow[]
 
-  const [employeeId, setEmployeeId] = useState('')
-  const [gross, setGross] = useState('')
-  const [allowances, setAllowances] = useState('')
-  const [deductions, setDeductions] = useState('')
+  const [employeeId, setEmployeeId] = useState(line?.employeeId ?? '')
+  const [gross, setGross] = useState(amountText(line?.grossPayHalalas ?? null))
+  const [allowances, setAllowances] = useState(amountText(line?.allowancesHalalas ?? null))
+  const [deductions, setDeductions] = useState(amountText(line?.deductionsHalalas ?? null))
   const [busy, setBusy] = useState(false)
 
-  const grossHalalas = Math.round(parseSar(gross) * 100)
-  const valid = Boolean(runId) && Boolean(employeeId) && gross.trim().length > 0 && grossHalalas >= 0
+  const grossHalalas = amountHalalas(gross)
+  /* An allowance or a deduction left empty is none; the pay itself is required. */
+  const allowancesHalalas = allowances.trim() ? amountHalalas(allowances) : 0
+  const deductionsHalalas = deductions.trim() ? amountHalalas(deductions) : 0
+  const valid =
+    Boolean(runId) &&
+    Boolean(employeeId) &&
+    grossHalalas !== null &&
+    allowancesHalalas !== null &&
+    deductionsHalalas !== null
 
   async function submit() {
     if (!valid) return
@@ -351,19 +429,29 @@ function AddLine({ runId, onClose }: { runId: string; onClose: () => void }) {
       // etc., but the server reads the contract's names, so send those — the net
       // is computed server-side and never sent.
       const input = {
-        payrollRunId: runId,
-        employeeId,
+        ...(line ? {} : { payrollRunId: runId, employeeId }),
         grossHalalas,
-        ...(allowances.trim() ? { allowancesHalalas: Math.round(parseSar(allowances) * 100) } : {}),
-        ...(deductions.trim() ? { deductionsHalalas: Math.round(parseSar(deductions) * 100) } : {}),
+        allowancesHalalas,
+        deductionsHalalas,
       }
-      await create.mutateAsync({ input: input as unknown as Partial<PayrollLineRow> })
+      if (line) {
+        /* The version these figures were read at, not whatever the list has
+         * refetched since: another person's change must be a conflict here,
+         * never silently overwritten. */
+        await update.mutateAsync({
+          id: line._id ?? '',
+          patch: input as unknown as Partial<PayrollLineRow>,
+          options: line._version === undefined ? undefined : { version: line._version },
+        })
+      } else {
+        await create.mutateAsync({ input: input as unknown as Partial<PayrollLineRow> })
+      }
       void client.invalidateQueries({ queryKey: queryKeys.all('payrollLines') })
-      toast.show({ title: t('Line added') })
+      toast.show({ title: t(line ? 'Line saved' : 'Line added') })
       onClose()
     } catch (cause) {
       toast.show({
-        title: t('Could not add the line'),
+        title: t(line ? 'Could not save the line' : 'Could not add the line'),
         description: actionFailureMessage(cause, t('Something went wrong. Nothing was saved.')),
         error: true,
       })
@@ -377,8 +465,8 @@ function AddLine({ runId, onClose }: { runId: string; onClose: () => void }) {
       open
       onClose={onClose}
       variant="crud"
-      icon="UserPlus"
-      title={t('Add payroll line')}
+      icon={line ? 'Pencil' : 'UserPlus'}
+      title={t(line ? 'Edit payroll line' : 'Add payroll line')}
       dismissible={!busy}
       footer={
         <>
@@ -386,7 +474,7 @@ function AddLine({ runId, onClose }: { runId: string; onClose: () => void }) {
             {t('Cancel')}
           </Button>
           <Button size="lg" onClick={() => void submit()} disabled={!valid || busy}>
-            {t(busy ? 'Adding...' : 'Add line')}
+            {line ? t(busy ? 'Saving...' : 'Save') : t(busy ? 'Adding...' : 'Add line')}
           </Button>
         </>
       }
@@ -398,30 +486,33 @@ function AddLine({ runId, onClose }: { runId: string; onClose: () => void }) {
         <Select
           id="line-emp"
           value={employeeId}
-          disabled={busy || empRows.length === 0}
+          disabled={busy || line !== undefined || empRows.length === 0}
           onChange={(e) => setEmployeeId(e.target.value)}
           aria-label={t('Employee')}
           className="h-11 w-full bg-inset px-3.5 font-action text-sm transition-all duration-200 focus:bg-card disabled:cursor-not-allowed disabled:opacity-60"
         >
           <option value="">{t('Select an employee')}</option>
+          {line && !empRows.some((e) => e._id === line.employeeId) ? (
+            <option value={line.employeeId}>{line.employeeName}</option>
+          ) : null}
           {empRows.map((e) => (
             <option key={e._id ?? e.employeeNumber} value={e._id ?? ''}>
               {e.employeeNumber} — {e.name}
             </option>
           ))}
         </Select>
-        {empRows.length === 0 ? (
+        {!line && empRows.length === 0 ? (
           <span className="text-[11px] text-muted">{t('No employees are loaded to line up.')}</span>
         ) : null}
       </div>
 
       {(
         [
-          ['line-gross', 'Gross pay (SAR)', gross, setGross],
-          ['line-allow', 'Allowances (SAR)', allowances, setAllowances],
-          ['line-deduct', 'Deductions (SAR)', deductions, setDeductions],
+          ['line-gross', 'Gross pay (SAR)', gross, setGross, grossHalalas],
+          ['line-allow', 'Allowances (SAR)', allowances, setAllowances, allowancesHalalas],
+          ['line-deduct', 'Deductions (SAR)', deductions, setDeductions, deductionsHalalas],
         ] as const
-      ).map(([id, label, value, set]) => (
+      ).map(([id, label, value, set, halalas]) => (
         <div key={id} className="flex flex-col gap-1.5">
           <label htmlFor={id} className="text-[11px] font-semibold uppercase tracking-[.04em] text-muted">
             {t(label)}
@@ -432,10 +523,14 @@ function AddLine({ runId, onClose }: { runId: string; onClose: () => void }) {
             inputMode="decimal"
             dir="ltr"
             value={value}
+            invalid={value.trim().length > 0 && halalas === null}
             disabled={busy}
             onChange={(e) => set(e.target.value)}
             placeholder="0.00"
           />
+          {value.trim().length > 0 && halalas === null ? (
+            <span className="text-[11px] text-salis-orange-ink">{t('Enter an amount such as 6500.00.')}</span>
+          ) : null}
         </div>
       ))}
       <p className="text-[11px] text-muted">
@@ -453,7 +548,8 @@ function CreateRun({ onClose }: { onClose: () => void }) {
 
   const [period, setPeriod] = useState('')
   const [busy, setBusy] = useState(false)
-  const valid = /^\d{4}-\d{2}$/.test(period)
+  /* Month 01-12 only: the contract's `payrollPeriod` refuses 2026-13. */
+  const valid = /^\d{4}-(0[1-9]|1[0-2])$/.test(period)
 
   async function submit() {
     if (!valid) return

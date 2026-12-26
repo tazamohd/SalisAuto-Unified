@@ -28,6 +28,12 @@ export async function storedDecisionsByKey(tx: Tx, principal: Principal): Promis
   return new Map(rows.map((row) => [row.key, row]))
 }
 
+/** Whether `id` names an active payment term of the organization; the route
+ *  checks it before storing D-002 (`finance.defaultPaymentTermId`). */
+export function paymentTermExists(tx: Tx, orgId: string, id: string): Promise<boolean> {
+  return repo.paymentTermExists(tx, orgId, id)
+}
+
 /** Sets one key to an already-validated value. Audited with the before and
  *  after value. */
 export async function setDecision(

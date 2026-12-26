@@ -23,6 +23,7 @@ import { canApprove, approvalLimit, canScreen } from '@/data/rbac'
 import { estimateMayApprove, estimateMayReject } from './estimate-eligibility'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { approvals, type ApprovalItem, type ApprovalQueue } from '@/data/repository'
+import { bilingualReason } from '@/lib/refusal-text'
 import { approveQueueItem, rejectQueueItem, transitionFailureMessage } from './api'
 
 type Estimate = RowOf<'estimates'> & { _id?: string; totalHalalas?: number }
@@ -55,8 +56,8 @@ interface InboxItem {
   ceilingHalalas: number | null
   approvePath: string
   rejectPath: string | null
-  /** Whether this row's state allows the decision at all (SAL-11). An
-   *  estimate may be approved only when it was sent; the other sources carry
+  /** Whether this row's state allows the decision at all (SAL-D2). An
+   *  estimate may be approved as a draft or once sent; the other sources carry
    *  their own pending state, which the server has already filtered on. */
   mayApprove: boolean
   mayReject: boolean
@@ -143,7 +144,7 @@ const LINK_BUTTON =
  *  submitter (`requireDifferentApprover`). The client cannot preflight it in the
  *  fixture build, so the banner states the control is server-side. */
 export function ApprovalInbox() {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const { role } = useSession()
   const isMobile = useIsMobile()
   const toast = useToast()
@@ -189,18 +190,16 @@ export function ApprovalInbox() {
         approvePath: row.approvePath,
         rejectPath: row.rejectPath,
         /* The server already lists only what is pending, but the client does
-         * not take that on trust: an estimate may be decided only when it was
-         * sent (SAL-11). */
+         * not take that on trust: an estimate may be decided only as a draft
+         * or once sent (SAL-D2). */
         mayApprove: row.kind !== 'estimate' || estimateMayApprove(row.status),
         mayReject: row.kind !== 'estimate' || estimateMayReject(row.status),
       }))
     }
     const rows = (estimates.data ?? []) as readonly Estimate[]
-    /* Only what is waiting on a decision (SAL-11). A draft is not a quote
-     * yet — it has never been put in front of the customer — so it is not
-     * work waiting on a signature, and offering an Approve on one is a
-     * button the API refuses. The server's own queue has read it this way
-     * since it was written: it selects `sent` estimates, and nothing else. */
+    /* Only what is waiting on a decision: drafts and sent estimates, the
+     * states staff may decide (SAL-D2). The server's queue selects the same
+     * two. */
     return rows
       .filter((e) => estimateMayApprove(e.status))
       .map((e) => {
@@ -277,7 +276,7 @@ export function ApprovalInbox() {
     } catch (cause) {
       toast.show({
         title: action === 'approve' ? t('Approval failed') : t('Rejection failed'),
-        description: transitionFailureMessage(cause, t('Something went wrong. Nothing was saved.')),
+        description: bilingualReason(cause, rtl) ?? transitionFailureMessage(cause, t('Something went wrong. Nothing was saved.')),
         error: true,
       })
     } finally {
@@ -361,7 +360,7 @@ export function ApprovalInbox() {
              * cannot approve their own; an over-ceiling item escalates;
              * otherwise the role simply lacks the authority. */
             const refusal = !item.mayApprove
-              ? t('This estimate has to be sent before it can be decided.')
+              ? t('This estimate can no longer be approved.')
               : item.isSubmitter
                 ? t('You raised this — it needs a different approver.')
                 : blocked

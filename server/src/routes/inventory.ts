@@ -43,6 +43,7 @@ import {
 } from '@salis/contract'
 import { withTenant } from '../db/tenant'
 import { badRequest } from '../http/errors'
+import { recordTrigger } from '../ai/triggers'
 import { metaOf, principalOf } from '../http/context'
 import { findReplay, hashBody, recordResult } from '../http/idempotency'
 import { collectionByKey } from '../registry'
@@ -105,6 +106,10 @@ export function registerInventoryRoutes(app: FastifyInstance, deps: RouteDeps): 
 
       const booked = await inventory.bookMovement(deps.db, tx, principal, metaOf(request), id, input)
       lowStock = booked.lowStock
+      /* AI3: the outbox row commits with the movement. Below the replay
+       * return above on purpose — a replay books nothing, so it is not a new
+       * event, and the first attempt's row already carries it. */
+      await recordTrigger(request, tx, principal, 'part.low_stock', id)
 
       const body = presentRow(def(), principal, booked.updated as Record<string, unknown>)
       await recordResult(tx, { orgId: principal.orgId, key, endpoint, requestHash, status: 200, body })
@@ -129,9 +134,12 @@ export function registerInventoryRoutes(app: FastifyInstance, deps: RouteDeps): 
     requirePermission(principal, MODULE, 'e')
     const input = parse(reservationBody, request.body, 'reservation')
     const { id } = request.params as { id: string }
-    const updated = await withTenant(deps.db, principal, (tx) =>
-      inventory.reserveStock(tx, principal, id, input, metaOf(request)),
-    )
+    const updated = await withTenant(deps.db, principal, async (tx) => {
+      const reserved = await inventory.reserveStock(tx, principal, id, input, metaOf(request))
+      /* AI3: the outbox row commits with the reservation. */
+      await recordTrigger(request, tx, principal, 'part.low_stock', id)
+      return reserved
+    })
     return presentRow(def(), principal, updated as Record<string, unknown>)
   })
 

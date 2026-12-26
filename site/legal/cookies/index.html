@@ -3,30 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <script>
-    // Arabic is the default experience; a visit with no explicit "en" choice
-    // is sent to the Arabic twin of this page before anything else loads.
-    // hreflang/canonical above are untouched, so this never affects how
-    // crawlers see the page — only real browsers redirect.
-    (function () {
-      try {
-        if (localStorage.getItem('salisco-lang') !== 'en') {
-          location.replace('/ar' + location.pathname + location.search + location.hash);
-        }
-      } catch (e) {}
-    })();
-  </script>
   <title>Cookie Policy — saleisco.com · Salisco</title>
   <meta name="description" content="What browser storage this website uses today, and how we'll disclose any change to that." />
   <link rel="canonical" href="https://www.saleisco.com/legal/cookies/" />
   <link rel="alternate" hreflang="en" href="https://www.saleisco.com/legal/cookies/" />
   <link rel="alternate" hreflang="ar" href="https://www.saleisco.com/ar/legal/cookies/" />
   <link rel="alternate" hreflang="x-default" href="https://www.saleisco.com/legal/cookies/" />
-  <meta name="robots" content="noindex, follow" />
+  
   <meta name="theme-color" content="#0b1220" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/assets/fonts.css" />
   <link rel="icon" type="image/png" href="/assets/logo.png" />
   <link rel="manifest" href="/site.webmanifest" />
   <link rel="stylesheet" href="/assets/styles.css" />
@@ -60,8 +45,8 @@
     <section class="page-hero" style="padding-bottom:1rem;"><h1>Cookie Policy</h1></section>
     <section class="section" style="padding-top:0;">
       <div class="prose">
-        <p class="doc-meta"><span>Applies to: www.saleisco.com</span><span>Last updated: 16 September 2026</span></p>
-        <div class="notice notice--info">This describes actual browser storage used on this marketing website today. It is not legal advice. The SalisAuto product application uses cookies and storage for authentication and session management, which are covered by its own policy provided when your organization is onboarded — not by this page.</div>
+        <p class="doc-meta"><span>Applies to: www.saleisco.com</span><span>Last updated: 26 December 2026</span></p>
+        <div class="notice notice--info">This page lists what www.saleisco.com stores in your browser. The SALIS AUTO app has its own policy.</div>
 
         <h2>What this site sets</h2>
         <div class="table-wrap" tabindex="0" role="region" aria-label="Browser storage table">
@@ -77,16 +62,16 @@
         <p>No advertising cookies, no third-party tracking pixels, and no analytics cookies are set by this site as of the date above.</p>
 
         <h2>Third-party resources</h2>
-        <p>This site loads fonts from Google Fonts, which involves your browser making a request to Google's servers — the same as with any externally hosted resource. Google Fonts requests are not paired with any tracking cookie set by this site.</p>
+        <p>None. Fonts, images and scripts all come from our own server.</p>
 
         <h2>Your controls</h2>
-        <p>You can clear localStorage for this site at any time through your browser's settings; the site will simply default back to English on your next visit.</p>
+        <p>You can clear localStorage for this site at any time through your browser's settings; the site will then choose the language from your browser on your next visit.</p>
 
         <h2>If this changes</h2>
         <p>If we ever add analytics or marketing cookies, we'll update this policy — and add a consent mechanism where required — before those cookies are set, not after.</p>
 
         <h2>Contact</h2>
-        <p>Questions: <a href="mailto:hello@salisco.sa">hello@salisco.sa</a>.</p>
+        <p>Questions: <a href="mailto:info@saleisco.com">info@saleisco.com</a>.</p>
       </div>
     </section>
   </main>
@@ -99,7 +84,7 @@
       <div><h4>Company</h4><ul><li><a href="/about/">About</a></li><li><a href="/pricing/">Pricing</a></li><li><a href="/contact/">Contact</a></li><li><a href="/ar/legal/cookies/">العربية</a></li></ul></div>
       <div><h4>Resources &amp; legal</h4><ul><li><a href="/resources/faq/">FAQ</a></li><li><a href="/legal/privacy/">Privacy policy</a></li><li><a href="/legal/terms/">Terms of use</a></li><li><a href="/legal/cookies/">Cookie policy</a></li></ul></div>
     </nav>
-    <div class="footer-meta"><p class="footer-loc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg><span>Riyadh, Kingdom of Saudi Arabia</span></p><p class="footer-copy">© 2026 Salisco LTD · Riyadh, KSA</p></div>
+    <div class="footer-meta"><div class="footer-reach"><p class="footer-loc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg><span>Riyadh, Kingdom of Saudi Arabia</span></p><a href="mailto:info@saleisco.com">info@saleisco.com</a><a href="tel:+966532001855"><bdi dir="ltr">+966 53 200 1855</bdi></a></div><p class="footer-copy">© 2026 Salisco Company (شركة ساليسكو) · CR 7053080961</p></div>
   </footer>
   <script src="/assets/app.js"></script>
 </body>

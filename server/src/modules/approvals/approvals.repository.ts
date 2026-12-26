@@ -10,12 +10,13 @@ import { and, desc, eq, inArray, isNull } from 'drizzle-orm'
 import { estimates, insuranceClaims, purchaseOrders, requisitions } from '../../db/schema'
 import type { Tx } from '../../db/tenant'
 
-/** Pending estimates: the `sent` state. */
+/** Pending estimates: `draft` and `sent`, the states staff may decide
+ *  (SAL-D2, `estimateMayApprove` in `@salis/contract`). */
 export function pendingEstimates(tx: Tx) {
   return tx
     .select()
     .from(estimates)
-    .where(and(isNull(estimates.deletedAt), eq(estimates.status, 'sent')))
+    .where(and(isNull(estimates.deletedAt), inArray(estimates.status, ['draft', 'sent'])))
     .orderBy(desc(estimates.createdAt))
 }
 

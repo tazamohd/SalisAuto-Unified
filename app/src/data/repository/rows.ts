@@ -56,13 +56,16 @@ export interface FuelLogRow extends EntityMeta {
  *
  *  The dates are the raw `YYYY-MM-DD` the server stored, not a display
  *  string, so a screen can compare a licence's expiry with today without
- *  parsing a formatted date. */
+ *  parsing a formatted date.
+ *
+ *  The licence and iqama fields are null for a role that cannot change
+ *  vehicles. */
 export interface DriverRow extends EntityMeta {
   name: string
-  licenceNumber: string
-  licenceExpiresOn: string
+  licenceNumber: string | null
+  licenceExpiresOn: string | null
   /** Where the licence stands against today, computed by the server on read. */
-  licenceState: 'valid' | 'expiring' | 'expired'
+  licenceState: 'valid' | 'expiring' | 'expired' | null
   licenceDaysRemaining: number | null
   iqamaNumber: string | null
   iqamaExpiresOn: string | null
@@ -113,8 +116,8 @@ export interface DeclinedJobRow extends EntityMeta {
   reasonCategory: 'cost' | 'timing' | 'second_opinion' | 'not_urgent' | 'trust' | 'other'
   reasonNotes: string | null
   safetySeverity: 'monitor' | 'attention' | 'urgent' | 'unsafe'
-  value: string
-  valueHalalas: number
+  value: string | null // both null for a role `Estimate prices` hides
+  valueHalalas: number | null
   status:
     | 'declined'
     | 'follow_up_scheduled'
@@ -549,7 +552,7 @@ export interface EmployeeRow extends EntityMeta {
   title: string
   departmentId: string | null
   hireDate: string
-  status: 'active' | 'on_leave' | 'terminated'
+  status: 'pending' | 'active' | 'on_leave' | 'terminated'
   salary: string | null
   salaryHalalas: number | null
   /** BLK-013 pack U: the login this employee signs in with, or null. */
@@ -867,7 +870,28 @@ export type AppointmentRow = WithMeta<(typeof T.APPOINTMENTS)[number]> & {
   customerId?: string | null
   /** The series this booking is one date of, or null for a one-off (MM-10). */
   seriesId?: string | null
+  /** `APT-26-00001`; null on a booking made before 0204 numbered them. */
+  number?: string | null
+  /** The desk's note. Null for a customer, who is not shown it. */
+  notes?: string | null
+  /** The services picked from the workshop's list; empty when the service was
+   *  typed, and then `svc` is all there is. */
+  services?: readonly { serviceId: string; label: string; labelAr: string | null; durationMins: number | null }[]
+  /** What those services came to when booked, before VAT; null when none of
+   *  them had a price. */
+  estimateHalalas?: number | null
 }
+
+/** One service the workshop offers at booking (0204). `services` serves the
+ *  same rows as `[icon, label]` pairs. */
+export type ServiceCatalogRow = WithMeta<{
+  icon: string
+  label: string
+  labelAr: string | null
+  durationMins: number | null
+  /** Before VAT. */
+  priceHalalas: number | null
+}>
 
 /** The VAT breakdown and document chain `GET /invoices` serves beside the
  *  design's `amount`/`due` strings (F-029, F-020). */
@@ -890,6 +914,8 @@ export type EstimateRow = WithMeta<(typeof T.ESTIMATES)[number]> & {
   discountHalalas?: number
   totalHalalas?: number
   jobCardId?: string | null
+  /** The customer its invoice bills, who may not be the job card's. */
+  customerId?: string | null
   submittedBy?: string | null
   approvedBy?: string | null
   customerSignedAt?: string | null

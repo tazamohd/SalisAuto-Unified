@@ -12,6 +12,7 @@ import type { FastifyInstance, FastifyRequest } from 'fastify'
 import { declinedJobDeclineBody, estimateApproveBody, estimateCreate, estimateUpdate } from '@salis/contract'
 import { withTenant, type Principal } from '../db/tenant'
 import { badRequest } from '../http/errors'
+import { recordTrigger } from '../ai/triggers'
 import { metaOf, principalOf } from '../http/context'
 import { autoAdvanceJob } from '../modules/stage-gates/stage-gates.service'
 import { collectionByKey } from '../registry'
@@ -58,9 +59,13 @@ export function registerEstimateRoutes(app: FastifyInstance, deps: RouteDeps): v
     }
     const body = parsed.data
 
-    const row = await withTenant(deps.db, principal, (tx) =>
-      estimatesService.createEstimate(tx, principal, body, metaOf(request)),
-    )
+    const row = await withTenant(deps.db, principal, async (tx) => {
+      const created = await estimatesService.createEstimate(tx, principal, body, metaOf(request))
+      /* AI3: the outbox row for `estimate.created` commits with the estimate
+       * itself, so the two cannot come apart. */
+      await recordTrigger(request, tx, principal, 'estimate.created', String(created.id))
+      return created
+    })
 
     reply.code(201)
     return presentRow(def(), principal, row as Record<string, unknown>)
@@ -93,7 +98,16 @@ export function registerEstimateRoutes(app: FastifyInstance, deps: RouteDeps): v
     const principal = principalOf(request)
     requirePermission(principal, 'estimates', 'a')
     const parsed = estimateApproveBody.safeParse(request.body ?? {})
-    if (!parsed.success) throw badRequest('Invalid approval body.')
+    if (!parsed.success) {
+      const issue = parsed.error.issues[0]
+      if (issue?.code === 'unrecognized_keys' && issue.keys.includes('acceptedLineIds')) {
+        throw badRequest(
+          'Staff approval covers every line on the estimate. The customer chooses lines on the approval link; decline a single line with POST /estimates/:id/lines/:lineId/decline.',
+          'acceptedLineIds',
+        )
+      }
+      throw badRequest('Invalid approval body.')
+    }
     const { id } = request.params as { id: string }
 
     const after = await withTenant(deps.db, principal, (tx) =>

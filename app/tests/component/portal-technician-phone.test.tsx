@@ -212,4 +212,15 @@ describe('TechnicianPortalJobDetail — the phone composition', () => {
       '/technician-portal',
     )
   })
+
+  it('draws the vehicle and the card number in white on the navy bar', async () => {
+    renderWithProviders(<TechnicianPortalJobDetail />, {
+      route: '/technician-portal/job-detail?id=A3F8B2C1',
+      role: 'technician',
+    })
+    /* A bare h1 takes the page's heading colour, which is navy on navy here. */
+    const title = await screen.findByRole('heading', { level: 1, name: /Toyota Camry 2022/ })
+    expect(title).toHaveClass('text-white')
+    expect(title).toHaveTextContent('A3F8B2C1')
+  })
 })

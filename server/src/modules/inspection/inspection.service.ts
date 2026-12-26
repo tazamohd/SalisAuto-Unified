@@ -7,7 +7,9 @@
  *  route) and returns records; the route presents them. Queries live in
  *  `inspection.repository.ts`. The route has already checked the grant
  *  (`jobcards:e`, `jobcards:a`, `estimates:e` or `jobcards:v`) and parsed the
- *  request before any of this runs.
+ *  request before any of this runs. The one grant settled here is the front
+ *  desk's: `jobcards:c` alone covers the arrival walkaround and nothing else,
+ *  which cannot be told without the card and the finding (`assertIntakeOnly`).
  */
 import { ulid } from 'ulid'
 import type { z } from 'zod'
@@ -24,17 +26,21 @@ import type {
   inspectionFindingRequestCheckBody,
   inspectionFindingSupervisorDecisionBody,
 } from '@salis/contract'
+import { estimateMayEdit, isArrivalWalkaround, isPlainArrivalWalkaround } from '@salis/contract'
 import { computeInvoiceTotals } from '@salis/contract/rules'
 import { writeAudit } from '../../audit/audit'
 import type { Principal, Tx } from '../../db/tenant'
 import type { RequestMeta } from '../../http/context'
-import { conflict, notFound, ruleViolated } from '../../http/errors'
+import { conflict, forbidden, notFound, ruleViolated } from '../../http/errors'
 import { findOne } from '../../query'
 import { collectionByKey } from '../../registry'
-import { requireDifferentApprover } from '../../security/permissions'
+import { hasPermission, requireDifferentApprover } from '../../security/permissions'
 import type { MediaStore } from '../../storage/media'
 import { assertTransition } from '../../writers/writers'
+import { isLiveLine } from '../estimates/estimates.repository'
+import { ESTIMATE_SIGNED, FINDING_ON_LINE } from '../estimates/refusals'
 import * as repo from './inspection.repository'
+import { assertNotApplicableIsBare } from './not-applicable'
 import type { EstimateRow, FindingRow } from './inspection.repository'
 
 /** Request facts for the audit trail; empty when no request is behind the call. */
@@ -65,6 +71,28 @@ function jobsDef() {
 
 /* ------------------------------------------------------- findings, media */
 
+/** Someone who takes vehicles in but does not edit the work (`jobcards:c`
+ *  without `e`, the front desk) may record how a vehicle arrived: the arrival
+ *  walkaround and its photos, until check-in is completed. Called once the card
+ *  has been read under their RLS, so a card they cannot see is still a 404. */
+function assertIntakeOnly(principal: Principal, job: Record<string, unknown>, isWalkaround: boolean): void {
+  if (hasPermission(principal, 'jobcards', 'e')) return
+  if (isWalkaround && job.stage === 'checkin') return
+  throw intakeOnly(principal)
+}
+
+const intakeOnly = (principal: Principal) =>
+  forbidden(`The ${principal.role} role may only add arrival photos, while the job card is at check-in.`)
+
+/** The part of that rule an upload's own headers settle, so the route can
+ *  refuse a video without first reading it. */
+export function assertArrivalPhoto(
+  principal: Principal,
+  upload: { kind: InspectionMediaKind; stage: InspectionMediaStage },
+): void {
+  if (upload.kind !== 'photo' || upload.stage !== 'before') throw intakeOnly(principal)
+}
+
 /** Records a finding on a job card. Returns the raw row for the route to
  *  present. */
 export async function createFinding(
@@ -78,6 +106,8 @@ export async function createFinding(
    * tenant, wrong branch, or — for a technician — not assigned to them)
    * 404s here rather than at the insert's foreign key. */
   const job = await findOne(tx, jobsDef(), jobCardIdParam)
+  assertIntakeOnly(principal, job, isPlainArrivalWalkaround(input))
+  assertNotApplicableIsBare(input)
 
   const row = await repo.insertFinding(tx, {
     id: ulid(),
@@ -92,6 +122,7 @@ export async function createFinding(
     internalNote: input.internalNote ?? null,
     customerNote: input.customerNote ?? null,
     estimateLineId: input.estimateLineId ?? null,
+    measurements: input.measurements ?? [],
     recordedBy: principal.userId,
     createdBy: principal.userId,
     updatedBy: principal.userId,
@@ -128,6 +159,12 @@ export async function addMedia(
   meta: AuditMeta = {},
 ): Promise<Record<string, unknown>> {
   const finding = await findOne(tx, findingsDef(), findingIdParam)
+  /* Before the bytes are kept: a refused upload must leave no file behind. */
+  if (!hasPermission(principal, 'jobcards', 'e')) {
+    const job = await findOne(tx, jobsDef(), String(finding.jobCardId))
+    assertIntakeOnly(principal, job, isArrivalWalkaround({ category: finding.category, item: finding.item }))
+    assertArrivalPhoto(principal, upload)
+  }
   const { storageKey, sizeBytes } = await mediaStore.save({
     orgId: principal.orgId,
     mimeType: upload.mimeType,
@@ -189,6 +226,7 @@ export async function requestCheck(
 ): Promise<Record<string, unknown>> {
   const before = await lockFinding(tx, id)
   gate(before.reviewStatus, 'check_requested')
+  if (before.severity === 'na') throw ruleViolated('A check marked not applicable has nothing to review.', 'severity')
 
   const photo = await repo.findLivePhotoOf(tx, before.id)
   if (!photo) throw ruleViolated('Attach at least one photo before asking for a check.', 'media')
@@ -244,10 +282,18 @@ export async function advisorRelease(
   body: AdvisorReleaseBody,
   meta: AuditMeta = {},
 ): Promise<Record<string, unknown>> {
+  /* The estimate first, then the finding: the order an estimate edit and the
+   * customer's answer take them in, so none of them can wait on another in a
+   * circle. */
+  const found = await repo.lockEstimate(tx, body.estimateId)
   const before = await lockFinding(tx, id)
   gate(before.reviewStatus, 'advisor_released')
+  /* Releasing appends a line, so one already on a line would be charged twice. */
+  if (before.estimateLineId && (await isLiveLine(tx, before.estimateLineId))) {
+    throw conflict(FINDING_ON_LINE.en, FINDING_ON_LINE)
+  }
 
-  const estimate = await lockOpenEstimateFor(tx, body.estimateId, before.jobCardId)
+  const estimate = openEstimateFor(found, before.jobCardId)
   const { lineId, estimateAfter } = await appendFindingLine(tx, principal, estimate, body)
 
   const after = await moveFinding(tx, before, {
@@ -364,16 +410,18 @@ async function moveFinding(
   return after as Record<string, unknown>
 }
 
-/** The estimate a released finding is priced onto, locked: it must belong to
- *  the finding's own job card and still take lines (`draft` or `sent`). */
-async function lockOpenEstimateFor(tx: Tx, estimateId: string, jobCardId: string): Promise<EstimateRow> {
-  const estimate = await repo.lockEstimate(tx, estimateId)
+/** The estimate a released finding is priced onto: it must belong to the
+ *  finding's own job card and still take lines (`draft` or `sent`). */
+function openEstimateFor(estimate: EstimateRow | undefined, jobCardId: string): EstimateRow {
   if (!estimate) throw notFound('Estimate')
   if (estimate.jobCardId !== jobCardId) {
     throw ruleViolated('The estimate belongs to a different job card than this finding.', 'estimateId')
   }
   if (estimate.status !== 'draft' && estimate.status !== 'sent') {
     throw ruleViolated(`A finding cannot be added to an estimate that is ${estimate.status}.`, 'estimateId')
+  }
+  if (!estimateMayEdit(estimate)) {
+    throw conflict(ESTIMATE_SIGNED.en, ESTIMATE_SIGNED)
   }
   return estimate
 }
