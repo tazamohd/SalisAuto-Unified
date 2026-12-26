@@ -10,7 +10,7 @@
 
 **Status:** GENERATED · **Source of truth:** `server/src/db/schema/` · **Sources as of:** 2026-12-26
 
-Every column of every table, 5592 in total.
+Every column of every table, 5599 in total.
 
 ## `organizations`
 
@@ -262,7 +262,7 @@ Dashboard Widgets (BLK-004). `DashboardWidgets.tsx` showed nine hand-picked widg
 
 ## `org_settings`
 
-Organization and branch settings (drizzle/0035_org_settings.sql). One org-level row (`branchId` null) and at most one live override per branch — both enforced by the partial unique indexes modelled below. Every value column is nullable: null on the org row is "not configured", null on a branch row is "inherit". The legal-entity fields (invoice text, locale, display prefixes), the odometer rollback tolerance and the technician efficiency target are org-only, held to that by `org_settings_org_only_fields_chk` (0035, extended by 0175 and 0214). No VAT rate (deployment configuration, `routes/organization.ts`) and no status column (no lifecycle). Written only by `routes/org-settings.ts`, never the generic router — see that file's header for why.
+Organization and branch settings (drizzle/0035_org_settings.sql). One org-level row (`branchId` null) and at most one live override per branch — both enforced by the partial unique indexes modelled below. Every value column is nullable: null on the org row is "not configured", null on a branch row is "inherit". The legal-entity fields (invoice text, locale, display prefixes), the odometer rollback tolerance and the technician efficiency target are org-only, held to that by `org_settings_org_only_fields_chk` (0035, extended by 0175 and 0215). No VAT rate (deployment configuration, `routes/organization.ts`) and no status column (no lifecycle). Written only by `routes/org-settings.ts`, never the generic router — see that file's header for why.
 
 | Column | Type | Null | Key | Default | Notes |
 | --- | --- | --- | --- | --- | --- |
@@ -3430,6 +3430,7 @@ A card payment taken through a gateway (`integrations/payments.ts`), from the mo
 | `deleted_at` | timestamptz | nullable | — | — | — |
 | `version` | integer | NOT NULL | — | 1 | — |
 | `invoice_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
+| `account_ref` | varchar(ULID_LENGTH) | nullable | — | — | — |
 | `provider` | varchar(24) | NOT NULL | — | — | — |
 | `mode` | varchar(16) | NOT NULL | — | — | — |
 | `provider_ref` | varchar(80) | nullable | — | — | — |
@@ -7578,7 +7579,7 @@ Per-device DTC readings (F-029). The device↔dtc link a re-scan or a clear-code
 
 ## `job_guide_steps`
 
-A step of a repair guide ticked on a job card (0213), in the words it had. `created_by` ticked it; taking it back sets `deleted_at`.
+A step of a repair guide ticked on a job card (0214), in the words it had. `created_by` ticked it; taking it back sets `deleted_at`.
 
 | Column | Type | Null | Key | Default | Notes |
 | --- | --- | --- | --- | --- | --- |
@@ -8567,6 +8568,12 @@ An integration this organization could be, or is, connected to (V5-03, drizzle/0
 | `sync_enabled` | boolean | NOT NULL | — | false | — |
 | `last_sync_at` | timestamptz | nullable | — | — | — |
 | `last_sync_outcome` | varchar(16) | nullable | — | — | — |
+| `card_payments_enabled` | boolean | NOT NULL | — | false | — |
+| `card_account_ref` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `card_checked_digest` | varchar(64) | nullable | — | — | — |
+| `webhook_code` | varchar(12) | nullable | — | — | — |
+| `webhook_code_at` | timestamptz | nullable | — | — | — |
+| `webhook_received_at` | timestamptz | nullable | — | — | — |
 
 | Index | Unique | Columns |
 | --- | --- | --- |

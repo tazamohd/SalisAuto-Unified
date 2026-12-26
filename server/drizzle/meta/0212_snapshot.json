@@ -23380,6 +23380,12 @@
           "primaryKey": false,
           "notNull": true
         },
+        "account_ref": {
+          "name": "account_ref",
+          "type": "varchar(26)",
+          "primaryKey": false,
+          "notNull": false
+        },
         "provider": {
           "name": "provider",
           "type": "varchar(24)",
@@ -26844,6 +26850,43 @@
         "last_sync_outcome": {
           "name": "last_sync_outcome",
           "type": "varchar(16)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "card_payments_enabled": {
+          "name": "card_payments_enabled",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "card_account_ref": {
+          "name": "card_account_ref",
+          "type": "varchar(26)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "card_checked_digest": {
+          "name": "card_checked_digest",
+          "type": "varchar(64)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "webhook_code": {
+          "name": "webhook_code",
+          "type": "varchar(12)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "webhook_code_at": {
+          "name": "webhook_code_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "webhook_received_at": {
+          "name": "webhook_received_at",
+          "type": "timestamp with time zone",
           "primaryKey": false,
           "notNull": false
         }
@@ -55686,13 +55729,6 @@
           "notNull": true,
           "default": 0
         },
-        "attention_count": {
-          "name": "attention_count",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "default": 0
-        },
         "fail_count": {
           "name": "fail_count",
           "type": "integer",
@@ -55721,27 +55757,6 @@
         }
       },
       "indexes": {
-        "vehicle_checklists_org_id_key": {
-          "name": "vehicle_checklists_org_id_key",
-          "columns": [
-            {
-              "expression": "org_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
         "vehicle_checklists_org_idx": {
           "name": "vehicle_checklists_org_idx",
           "columns": [
@@ -59352,18 +59367,6 @@
           "primaryKey": false,
           "notNull": false
         },
-        "vehicle_checklist_id": {
-          "name": "vehicle_checklist_id",
-          "type": "varchar(26)",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "checklist_item_key": {
-          "name": "checklist_item_key",
-          "type": "varchar(40)",
-          "primaryKey": false,
-          "notNull": false
-        },
         "caption": {
           "name": "caption",
           "type": "varchar(200)",
@@ -59458,27 +59461,6 @@
           "concurrently": false,
           "method": "btree",
           "with": {}
-        },
-        "workshop_photos_checklist_idx": {
-          "name": "workshop_photos_checklist_idx",
-          "columns": [
-            {
-              "expression": "org_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "vehicle_checklist_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
         }
       },
       "foreignKeys": {
@@ -59532,21 +59514,6 @@
           "columnsFrom": [
             "org_id",
             "job_card_id"
-          ],
-          "columnsTo": [
-            "org_id",
-            "id"
-          ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
-        },
-        "workshop_photos_vehicle_checklist_fk": {
-          "name": "workshop_photos_vehicle_checklist_fk",
-          "tableFrom": "workshop_photos",
-          "tableTo": "vehicle_checklists",
-          "columnsFrom": [
-            "org_id",
-            "vehicle_checklist_id"
           ],
           "columnsTo": [
             "org_id",
@@ -60900,6 +60867,6 @@
     "tables": {},
     "columns": {}
   },
-  "id": "bd978b50-5f43-4580-a463-78ccb26427c9",
+  "id": "b95a2c09-671c-45c8-a302-11b040a81666",
   "prevId": "bb73f050-dffd-4d3f-a9c4-f22ba3a7e1f3"
 }

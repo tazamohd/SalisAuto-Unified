@@ -1487,22 +1487,29 @@
     {
       "idx": 212,
       "version": "7",
-      "when": 1795710282160,
-      "tag": "0212_checklist_photos_and_attention",
+      "when": 1795710227160,
+      "tag": "0212_workshop_card_accounts",
       "breakpoints": true
     },
     {
       "idx": 213,
       "version": "7",
-      "when": 1795710283160,
-      "tag": "0213_repair_guide_steps",
+      "when": 1795710282160,
+      "tag": "0213_checklist_photos_and_attention",
       "breakpoints": true
     },
     {
       "idx": 214,
       "version": "7",
+      "when": 1795710283160,
+      "tag": "0214_repair_guide_steps",
+      "breakpoints": true
+    },
+    {
+      "idx": 215,
+      "version": "7",
       "when": 1795710284160,
-      "tag": "0214_technician_skills_and_efficiency_target",
+      "tag": "0215_technician_skills_and_efficiency_target",
       "breakpoints": true
     }
   ]

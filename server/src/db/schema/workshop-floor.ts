@@ -273,7 +273,7 @@ export const workshopPhotos = pgTable(
      *  photos; 0136's parent CHECK holds the pairing. */
     partWarrantyId: varchar('part_warranty_id', { length: ULID_LENGTH }),
     /** The checklist and the point of it a `checklist` photo evidences
-     *  (`drizzle/0212`). Null for every other purpose. */
+     *  (`drizzle/0213`). Null for every other purpose. */
     vehicleChecklistId: varchar('vehicle_checklist_id', { length: ULID_LENGTH }),
     checklistItemKey: varchar('checklist_item_key', { length: 40 }),
     caption: varchar('caption', { length: 200 }),
@@ -379,7 +379,7 @@ export const vehicleChecklists = pgTable(
       columns: [t.orgId, t.vehicleId],
       foreignColumns: [vehicles.orgId, vehicles.id],
     }).onDelete('restrict'),
-    /** ADR-009: the target `workshop_photos` points at (`drizzle/0212`). */
+    /** ADR-009: the target `workshop_photos` points at (`drizzle/0213`). */
     orgScopedId: uniqueIndex('vehicle_checklists_org_id_key').on(t.orgId, t.id),
     byOrg: index('vehicle_checklists_org_idx').on(t.orgId, t.branchId, t.status),
     byJob: index('vehicle_checklists_job_idx').on(t.orgId, t.jobCardId),

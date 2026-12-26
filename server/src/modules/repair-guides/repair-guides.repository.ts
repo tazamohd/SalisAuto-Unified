@@ -1,5 +1,5 @@
 /** Repair guides: the queries behind reading and writing a guide, and behind
- *  ticking its steps on a job card (0213).
+ *  ticking its steps on a job card (0214).
  *
  *  Each function takes the caller's `tx` (opened by `withTenant()`); RLS
  *  confines every one to the caller's organization, and a technician to the

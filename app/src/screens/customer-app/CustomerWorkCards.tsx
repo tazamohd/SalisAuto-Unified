@@ -16,7 +16,7 @@ import { usePreferences } from '@/providers/PreferencesProvider'
 import { customerWorkApi, type CustomerWorkCard, type CustomerWorkInvoice } from '@/data/repository'
 import { fromHalalas } from '@/screens/finance/money'
 import { failureText } from './bits'
-import { CardPayButton } from './card-payment'
+import { CardPayButton, usePayAtCounter } from './card-payment'
 import { useCustomerWork } from './work'
 
 /** Customer app · work on my vehicles (Phase 7, customer side).
@@ -150,6 +150,7 @@ function PickupBlock({ card }: { card: CustomerWorkCard }) {
 function InvoiceBlock({ invoice, vehicleLabel }: { invoice: CustomerWorkInvoice; vehicleLabel: string }) {
   const { t } = usePreferences()
   const owed = invoice.balanceHalalas > 0
+  const payAtCounter = usePayAtCounter(invoice.id)
   return (
     <div className="flex flex-col gap-3">
       <section aria-label={t('Tax invoice')} className="flex flex-col gap-2 rounded-xl border border-border bg-card p-4">
@@ -189,10 +190,12 @@ function InvoiceBlock({ invoice, vehicleLabel }: { invoice: CustomerWorkInvoice;
             {t('Payment')}
           </h3>
           <CardPayButton invoiceId={invoice.id} />
-          <p className="m-0 flex items-start gap-2 rounded-lg bg-blue-tint px-3 py-2.5 text-xs text-blue-ink">
-            <Icon name="Store" size={14} className="mt-0.5 flex-shrink-0" />
-            <span>{t('Pay the balance at the workshop counter. The workshop records your payment there.')}</span>
-          </p>
+          {payAtCounter ? (
+            <p className="m-0 flex items-start gap-2 rounded-lg bg-blue-tint px-3 py-2.5 text-xs text-blue-ink">
+              <Icon name="Store" size={14} className="mt-0.5 flex-shrink-0" />
+              <span>{t('Pay the balance at the workshop counter. The workshop records your payment there.')}</span>
+            </p>
+          ) : null}
           <p className="m-0 text-center text-xs text-muted">{t('The gate pass is issued once the invoice is paid.')}</p>
         </section>
       ) : null}

@@ -12,13 +12,13 @@
 
 **Status:** GENERATED · **Source of truth:** the route files · **Sources as of:** 2026-12-26
 
-1666 endpoints under `/api/v1`, plus the two unauthenticated probes.
+1668 endpoints under `/api/v1`, plus the two unauthenticated probes.
 
 ## How the surface is built
 
 **768 of them are generated.** `server/src/registry.ts` describes each of the 140 collections once — its table, the permission module that gates it, the columns `?q=` searches and `?sort=`/`?filter[]=` accept, and how a row is presented — and `server/src/routes/collections.ts` produces the uniform routes from that description. The alternative, 140 hand-written routers, guarantees that one of them forgets the soft-delete filter or the permission check.
 
-**898 are written out.** Anything with behaviour of its own: estimates and invoices carry line items, derived money and idempotency; procurement carries approval ceilings; authentication is its own surface.
+**900 are written out.** Anything with behaviour of its own: estimates and invoices carry line items, derived money and idempotency; procurement carries approval ceilings; authentication is its own surface.
 
 ## Cross-cutting contract
 
@@ -72,7 +72,7 @@ Everything reachable without a token, in full. This list is short on purpose and
 | GET | `/api/v1/public/vehicle-history/:token` | `server/src/routes/public-vehicle-history.ts` |
 | GET | `/api/v1/public/waiting-room/:token` | `server/src/routes/public-waiting-room.ts` |
 | POST | `/api/v1/webhooks/messaging/unifonic` | `server/src/routes/messaging.ts` |
-| POST | `/api/v1/webhooks/payments/moyasar` | `server/src/routes/payments.ts` |
+| POST | `/api/v1/webhooks/payments/moyasar/:workshop` | `server/src/routes/payments.ts` |
 | GET | `/health` | `server/src/routes/health.ts` |
 | GET | `/ready` | `server/src/routes/health.ts` |
 
@@ -112,7 +112,7 @@ Everything reachable without a token, in full. This list is short on purpose and
 | procurement | 40 | 17 | 23 | 39 |
 | quality | 29 | 24 | 5 | 29 |
 | safety | 10 | 8 | 2 | 10 |
-| settings | 34 | 6 | 28 | 34 |
+| settings | 36 | 6 | 30 | 36 |
 | signonbehalf | 1 | 0 | 1 | 1 |
 | superadmin | 2 | 0 | 2 | 2 |
 | technicians | 27 | 11 | 16 | 27 |

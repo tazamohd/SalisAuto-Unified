@@ -62,7 +62,7 @@
 | GET | `/api/v1/security/summary` | — | token | — | — | 3 | `server/src/routes/security.ts` |
 | GET | `/api/v1/training/mine` | — | token | — | — | 1 | `server/src/routes/training-sessions.ts` |
 | POST | `/api/v1/webhooks/messaging/unifonic` | — | public | — | — | 2 | `server/src/routes/messaging.ts` |
-| POST | `/api/v1/webhooks/payments/moyasar` | — | public | — | — | 4 | `server/src/routes/payments.ts` |
+| POST | `/api/v1/webhooks/payments/moyasar/:workshop` | — | public | — | — | 6 | `server/src/routes/payments.ts` |
 | POST | `/api/v1/workshop/qc/:jobId/photos` | — | token | — | — | 1 | `server/src/routes/workshop-ops/workshop-qc.ts` |
 | POST | `/api/v1/workshop/qc/photos/:id/vision-score` | — | token | — | — | 1 | `server/src/routes/workshop-ops/workshop-qc.ts` |
 | GET | `/health` | — | public | — | — | 5 | `server/src/routes/health.ts` |

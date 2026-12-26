@@ -136,7 +136,7 @@
 | ENT-PAYMENTS | `payments` | 16 | yes | yes | yes | yes | yes | yes | 1 | 3 |
 | ENT-DAILY-CLOSES | `daily_closes` | 21 | yes | yes | yes | yes | yes | yes | 5 | 0 |
 | ENT-RECEIPTS | `receipts` | 16 | yes | yes | yes | yes | yes | yes | 1 | 3 |
-| ENT-GATEWAY-PAYMENTS | `gateway_payments` | 26 | yes | yes | yes | yes | yes | yes | 3 | 0 |
+| ENT-GATEWAY-PAYMENTS | `gateway_payments` | 27 | yes | yes | yes | yes | yes | yes | 3 | 0 |
 | ENT-GATEWAY-REFUNDS | `gateway_refunds` | 20 | yes | yes | yes | yes | yes | yes | 1 | 0 |
 | ENT-WEBHOOK-EVENTS | `webhook_events` | 6 | no | no | no | no | no | **no** | — | 0 |
 | ENT-PAYMENT-TOKENS | `payment_tokens` | 18 | yes | yes | yes | yes | yes | yes | — | 0 |
@@ -309,7 +309,7 @@
 | ENT-REGISTRATION-FORM-DEFINITIONS | `registration_form_definitions` | 8 | no | no | no | yes | no | yes | — | 0 |
 | ENT-SUPPLIER-APPLICATIONS | `supplier_applications` | 13 | no | no | no | no | no | yes | — | 0 |
 | ENT-SUBSCRIPTION-REQUESTS | `subscription_requests` | 12 | yes | no | no | no | no | yes | — | 0 |
-| ENT-INTEGRATIONS | `integrations` | 29 | yes | yes | yes | yes | yes | yes | — | 3 |
+| ENT-INTEGRATIONS | `integrations` | 35 | yes | yes | yes | yes | yes | yes | — | 3 |
 | ENT-INTEGRATION-EVENTS | `integration_events` | 18 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-FEATURE-FLAGS | `feature_flags` | 13 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-SUPPORT-TICKETS | `support_tickets` | 15 | yes | yes | yes | yes | yes | yes | — | 0 |

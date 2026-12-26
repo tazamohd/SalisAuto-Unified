@@ -32,7 +32,7 @@ import type { Database } from '../db/client'
 import { withTenant, type Principal } from '../db/tenant'
 import { badRequest, conflict, externalDependencyUnavailable, forbidden, notFound } from '../http/errors'
 import { metaOf, principalOf } from '../http/context'
-import type { PaymentGateway } from '../integrations/payments'
+import { PaymentsUnavailable, type WorkshopGateways } from '../integrations/payments'
 import * as customerWork from '../modules/customer-work/customer-work.service'
 import * as payments from '../modules/payments/payments.service'
 import { assertNotImpersonating } from '../security/impersonation'
@@ -41,7 +41,7 @@ import { ledgerFor } from './payments'
 
 export interface CustomerPaymentDeps {
   db: Database
-  gateway: PaymentGateway
+  gateways: WorkshopGateways
   currency: string
 }
 
@@ -58,12 +58,13 @@ function idOf(params: unknown): string {
   return parsed.data.id
 }
 
-/** What the gateway will offer the browser, or that it offers nothing. */
-function offered(gateway: PaymentGateway): { available: boolean; mock: boolean } {
+/** Whether this workshop offers card payment now, or that it offers nothing. */
+async function offered(gateways: WorkshopGateways, orgId: string): Promise<{ available: boolean; mock: boolean }> {
   try {
-    return { available: true, mock: gateway.publicConfig().mock }
-  } catch {
-    return { available: false, mock: false }
+    return { available: true, mock: (await gateways.forCheckout(orgId)).publicConfig().mock }
+  } catch (error) {
+    if (error instanceof PaymentsUnavailable) return { available: false, mock: false }
+    throw error
   }
 }
 
@@ -86,8 +87,10 @@ function present(row: payments.GatewayPaymentRow, invoiceCode: string): Customer
 }
 
 export function registerCustomerPaymentRoutes(app: FastifyInstance, deps: CustomerPaymentDeps): void {
-  const { db, gateway } = deps
-  const checkoutDeps = { db, gateway, ledger: ledgerFor(null) }
+  const { db, gateways } = deps
+  const depsFor = (gateway: payments.CheckoutDeps['gateway']) => ({ db, gateway, ledger: ledgerFor(null) })
+  /** For a checkout already open: the stored account, offered or not. */
+  const existingFor = async (orgId: string) => depsFor(await gateways.forWorkshop(orgId))
 
   const own = (principal: Principal, customerId: string, id: string) =>
     withTenant(db, principal, (tx) => payments.customerCardPayment(tx, principal.orgId, customerId, id))
@@ -98,7 +101,7 @@ export function registerCustomerPaymentRoutes(app: FastifyInstance, deps: Custom
     const rows = await withTenant(db, principal, (tx) =>
       payments.customerCardPayments(tx, principal.orgId, customerId),
     )
-    return { online: offered(gateway), rows: rows.map((r) => present(r.payment, r.invoiceCode)) }
+    return { online: await offered(gateways, principal.orgId), rows: rows.map((r) => present(r.payment, r.invoiceCode)) }
   })
 
   app.post('/customer-app/invoices/:id/card-payment', async (request, reply): Promise<CustomerCardCheckoutResponse> => {
@@ -110,10 +113,11 @@ export function registerCustomerPaymentRoutes(app: FastifyInstance, deps: Custom
     const invoice = await withTenant(db, principal, (tx) => customerWork.payableInvoice(tx, customerId, id))
     if (!invoice) throw notFound('Invoice')
     if (customerWork.balanceOf(invoice) === 0) throw conflict('This invoice has no balance to pay.')
-    if (!offered(gateway).available) {
+    if (!(await offered(gateways, principal.orgId)).available) {
       const { en, ar } = ONLINE_PAYMENT_NOT_CONFIGURED_MESSAGE
       throw externalDependencyUnavailable(en, { en, ar })
     }
+    const gateway = await gateways.forCheckout(principal.orgId)
 
     const actor = payments.checkoutActor(
       principal.orgId,
@@ -122,7 +126,7 @@ export function registerCustomerPaymentRoutes(app: FastifyInstance, deps: Custom
     )
     /* No amount: the whole outstanding balance, decided under the lock. */
     const started = await payments.startCheckout(
-      checkoutDeps,
+      depsFor(gateway),
       actor,
       { invoiceRef: invoice.id, mode: 'hosted', currency: deps.currency },
       metaOf(request),
@@ -137,7 +141,7 @@ export function registerCustomerPaymentRoutes(app: FastifyInstance, deps: Custom
     assertNotImpersonating(principal, 'payments')
     const { payment, invoiceCode } = await own(principal, customerId, idOf(request.params))
     const actor = payments.checkoutActor(principal.orgId, payment, principal.name)
-    const seen = await payments.refreshCheckout(checkoutDeps, actor, payment, metaOf(request))
+    const seen = await payments.refreshCheckout(await existingFor(principal.orgId), actor, payment, metaOf(request))
     return { payment: present(seen.row, invoiceCode) }
   })
 
@@ -152,7 +156,7 @@ export function registerCustomerPaymentRoutes(app: FastifyInstance, deps: Custom
     }
     const meta = metaOf(request)
     /* Ask first: a page that was in fact paid is recorded, not cancelled. */
-    let { row } = await payments.refreshCheckout(checkoutDeps, actor, payment, meta)
+    let { row } = await payments.refreshCheckout(await existingFor(principal.orgId), actor, payment, meta)
     if (row.status === 'initiated') {
       row = await withTenant(db, actor, (tx) =>
         payments.closeCheckout(tx, actor, row.id, 'cancelled', 'cancelled by the customer', meta),

@@ -816,7 +816,7 @@ Acceptance: Apply the shared board acceptance checklist below. Confirm identity 
 
 - **Owner decision (2026-12-26).** Store checklist photos with a migration, so "photo required" is enforced and not only drawn.
 - **Built.** A template's points carry a section, an answer type (pass, attention or fail; a reading in mm; a short text) and a "photo required" switch. The walk asks for each, and `POST /vehicle-checklists/:id/photos` stores a photo against its point. The server answers 422 to completing a checklist while a reading, a text or a required photo is missing. The templates list shows how often each was used, and the suggestion card names the point most often set aside.
-- **Migration 0212** adds `vehicle_checklists.attention_count` and the checklist and point a `workshop_photos` row belongs to. Existing rows keep their meaning; nothing is rewritten.
+- **Migration 0213** adds `vehicle_checklists.attention_count` and the checklist and point a `workshop_photos` row belongs to. Existing rows keep their meaning; nothing is rewritten.
 - **Evidence.** `server/tests/checklist-points.test.ts`, `app/tests/component/vehicle-checklist.test.tsx`, `app/e2e/quadrants/InspectionTemplates.spec.ts` and `app/e2e/live/inspection-templates.spec.ts` (a real photo on a real server).
 - **Differences from the board** are listed in `project-control/design-port/WAVE-0.md`, *Screens — InspectionTemplates*. The owner accepted them on 2026-12-26.
 
@@ -841,7 +841,7 @@ Acceptance: Apply the shared board acceptance checklist below. Confirm identity 
 - **Owner decisions (2026-12-26).** Build the steps with a migration; save each tick on the job card; managers and service advisors write the guides.
 - **Built.** A guide holds its steps in English and Arabic, a safety warning, named figures, tools and a part number. A technician picks the job card and ticks each step on it. The tick keeps the wording that was read, who ticked it and when. A step reworded since then asks to be done again. The job card lists the guides followed on it.
 - **Rules on the server.** A technician reaches only their own job cards and another workshop's card is not found. Ticks close once the car is ready for delivery (422). A guide or step that changed since it was opened is refused (409), never overwritten.
-- **Migration 0213** adds the guide's own columns to `kb_procedures` and the table `job_guide_steps`. Existing guides keep their step count and get no steps.
+- **Migration 0214** adds the guide's own columns to `kb_procedures` and the table `job_guide_steps`. Existing guides keep their step count and get no steps.
 - **Evidence.** `server/tests/repair-guides.test.ts`, `packages/contract/test/repair-guide.test.ts`, `app/tests/component/repair-guide-steps.test.tsx`, `app/e2e/quadrants/RepairGuide.spec.ts` and `app/e2e/live/repair-guide.spec.ts`.
 - **Differences from the board** are listed in `project-control/design-port/WAVE-0.md`, *Screens — RepairGuide, 2026-12-26 (BOARD-044)*. The owner accepted them on 2026-12-26.
 
@@ -874,7 +874,7 @@ Acceptance: Apply the shared board acceptance checklist below. Confirm identity 
 - **Fixed after review.** A job or pause that began before today and reaches into it stays in the log with its real start. A shift open longer than the time clock allows reads "Clock-out needs correction", with no hours. The open-shift note shows only in the week the shift began. "No suggestion yet" waits for the certificates to be read. A paused job's own line says so. Efficiency leaves the days of an open shift out of both sides.
 - **Evidence.** `server/tests/technician-overview.test.ts`, `packages/contract/test/faster-service.test.ts`, `app/tests/component/technician-profile-board.test.tsx`, `app/e2e/quadrants/TechnicianProfile.spec.ts` and `app/e2e/live/technician-profile.spec.ts` (real punches on a real server).
 - **Differences from the board** are listed in `project-control/design-port/WAVE-0.md`, *Screens — TechnicianProfile*. The owner accepted them on 2026-12-26.
-- **Owner decisions (2026-12-26), built.** A technician holds up to 20 skills, each with an Arabic name and a level from 1 to 3, both optional (`PUT /technicians/:id/skills`, for roles that may edit technicians). The workshop sets one efficiency target in Settings, a whole percent; it is blank until set, and then no target is shown (migration 0214).
+- **Owner decisions (2026-12-26), built.** A technician holds up to 20 skills, each with an Arabic name and a level from 1 to 3, both optional (`PUT /technicians/:id/skills`, for roles that may edit technicians). The workshop sets one efficiency target in Settings, a whole percent; it is blank until set, and then no target is shown (migration 0215).
 
 ### BOARD-063
 

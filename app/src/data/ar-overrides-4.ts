@@ -1791,7 +1791,7 @@ export const AR_OVERRIDES_4: Record<string, string> = {
   "Out of stock for {days} days": "نافد منذ {days} أيام",
   "Overdue {days} days": "متأخر {days} أيام",
   "Payment due": "دفعة مستحقة",
-  "Payment received": "مستلمة",
+  "Payment received": "تم استلام الدفعة",
   "Price automatically from the catalogue": "سعّر تلقائياً من الكتالوج",
   "Price it": "تسعير",
   "Price request": "طلب سعر",

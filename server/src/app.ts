@@ -211,7 +211,10 @@ import { emailSenderFor, emailStatus, type EmailSender } from './integrations/em
 import { emailSecurityAlerts } from './integrations/security-alerts'
 import { liveOtpTransport } from './integrations/otp-delivery'
 import { registerMessagingRoutes, registerMessagingWebhooks } from './routes/messaging'
-import { assertPaymentGatewayAllowed, paymentGatewayFor, paymentsStatus, type PaymentGateway } from './integrations/payments'
+import { assertPaymentGatewayAllowed, fixedGateways, paymentsStatus, type PaymentGateway } from './integrations/payments'
+import type { FetchLike } from './integrations/http'
+import { workshopGateways } from './modules/payments/card-account.service'
+import { credentialSealer } from './integrations/center/service'
 import { captureRawBody, ledgerFor, registerPaymentRoutes, registerPaymentWebhooks } from './routes/payments'
 import { registerCustomerPaymentRoutes } from './routes/customer-payments'
 import { startCardReconcileScheduler } from './jobs/card-payments'
@@ -303,7 +306,7 @@ const PUBLIC_PATHS = new Set([
   /* Provider webhooks. The provider has no access token; each handler
    * authenticates the delivery by its signature over the raw body instead,
    * and refuses before parsing when it does not verify. */
-  '/api/v1/webhooks/payments/moyasar',
+  '/api/v1/webhooks/payments/moyasar/:workshop',
   '/api/v1/webhooks/messaging/unifonic',
 ])
 
@@ -386,9 +389,12 @@ export interface AppDeps {
   integrationConfig?: IntegrationConfig
   /** Overrides the Fatoora client. Only the test suite passes one. */
   fatooraClient?: FatooraClient
-  /** Overrides the payment gateway. Only the test suite passes one; otherwise
-   *  it comes from `PAYMENT_GATEWAY`, whose default refuses with 503. */
+  /** One gateway for every workshop. Only the test suite passes one; otherwise
+   *  `PAYMENT_GATEWAY` decides (its default refuses with 503) and each workshop
+   *  uses its own account. */
   paymentGateway?: PaymentGateway
+  /** The HTTP client the per-workshop Moyasar gateways use. Tests pass a fake. */
+  paymentFetch?: FetchLike
   /** Overrides the transactional email sender. Only the test suite passes
    *  one; otherwise it comes from `EMAIL_TRANSPORT`, default refusing. */
   emailSender?: EmailSender
@@ -553,8 +559,6 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
     deps.messagingTransport ??
     messagingTransportFor(integrationConfig, unifonic ? { client: unifonic, ledger: messageLedger } : undefined)
   const emailSender = deps.emailSender ?? emailSenderFor(integrationConfig, messageLedger)
-  const paymentGateway = deps.paymentGateway ?? paymentGatewayFor(integrationConfig)
-  assertPaymentGatewayAllowed(paymentGateway, deps.env.APP_ENV)
   const pushTransport = deps.pushTransport ?? pushTransportFor(integrationConfig)
 
   /* `OTP_TRANSPORT=live` delivers through the providers above — phone codes by
@@ -580,6 +584,19 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
     alerts: securityAlerts,
   })
   app.decorate('auth', auth)
+
+  /* Card payment: `PAYMENT_GATEWAY` is the switch, each workshop's sealed keys
+   * the account. */
+  const paymentGateways = deps.paymentGateway
+    ? fixedGateways(deps.paymentGateway)
+    : workshopGateways({
+        db: deps.db,
+        config: integrationConfig,
+        appEnv: deps.env.APP_ENV,
+        sealer: credentialSealer(auth.config.AUTH_ENCRYPTION_KEY, auth.config.encryptionConfigured),
+        fetchImpl: deps.paymentFetch,
+      })
+  assertPaymentGatewayAllowed(paymentGateways, deps.env.APP_ENV)
   const mediaStore = mediaStoreFor(integrationConfig, deps.env.MEDIA_STORAGE_DIR)
   const notifier = createNotifier({ db: deps.db, push: pushTransport }, app.log)
   /* ZATCA Phase 2. Constructed in every deployment; with ZATCA_MODE=off (the
@@ -754,7 +771,8 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
 
   app.addHook('onRequest', async (request) => {
     const path = request.url.split('?')[0] ?? ''
-    if (PUBLIC_PATHS.has(path)) return
+    /* The route pattern too, for the one public path with a parameter. */
+    if (PUBLIC_PATHS.has(path) || PUBLIC_PATHS.has(request.routeOptions.url ?? '')) return
     if (PUBLIC_PREFIXES.some((prefix) => path.startsWith(prefix))) return
     if (isPublicAuthPath(path, API_PREFIX)) {
       /* Public, but a signed-in caller is still recognised: enrolling a second
@@ -1096,14 +1114,14 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
         push: pushTransport,
         config: integrationConfig,
         extraStatuses: () => [
-          paymentsStatus(integrationConfig, paymentGateway),
+          paymentsStatus(integrationConfig, paymentGateways),
           emailStatus(integrationConfig, emailSender),
           storageStatus(integrationConfig, mediaStore),
           partsCatalogStatus(partsCatalog),
           vinServiceStatus(integrationConfig, vinService),
         ],
       })
-      registerPaymentRoutes(api, { db: deps.db, gateway: paymentGateway, currency: integrationConfig.PAYMENT_CURRENCY })
+      registerPaymentRoutes(api, { db: deps.db, gateways: paymentGateways, currency: integrationConfig.PAYMENT_CURRENCY })
       // ── Workshop Flow · finance ──
       registerDailyCloseRoutes(api, { db: deps.db })
       const messagingDeps = { db: deps.db, config: integrationConfig, ledger: messageLedger, email: emailSender }
@@ -1113,7 +1131,7 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
        * else. */
       await api.register(async (hooks) => {
         captureRawBody(hooks)
-        registerPaymentWebhooks(hooks, { db: deps.db, gateway: paymentGateway, currency: integrationConfig.PAYMENT_CURRENCY })
+        registerPaymentWebhooks(hooks, { db: deps.db, gateways: paymentGateways, currency: integrationConfig.PAYMENT_CURRENCY })
         registerMessagingWebhooks(hooks, messagingDeps)
       })
       registerEstimateOtpRoutes(api, { db: deps.db, notifier })
@@ -1173,7 +1191,7 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       registerCustomerBookingRoutes(api, { db: deps.db, env: deps.env })
       registerCustomerPaymentRoutes(api, {
         db: deps.db,
-        gateway: paymentGateway,
+        gateways: paymentGateways,
         currency: integrationConfig.PAYMENT_CURRENCY,
       })
       registerBackupDrillRoutes(api, { db: deps.db })
@@ -1219,8 +1237,9 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
         db: deps.db,
         config: integrationConfig,
         authConfig: auth.config,
-        gateway: paymentGateway,
         messaging: messagingTransport,
+        appEnv: deps.env.APP_ENV,
+        paymentFetch: deps.paymentFetch,
       })
       /* ── TecDoc parts catalogue: the port's boundary, the lookup log and a
        * part's catalogue references. The workshop's credentials live in the
@@ -1365,10 +1384,10 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
 
   /* Card checkouts nobody came back from (`jobs/card-payments.ts`). Not
    * started without a real gateway to re-read them from. */
-  if (paymentGateway.name !== 'unconfigured' && paymentGateway.name !== 'mock') {
+  if (paymentGateways.name !== 'unconfigured' && paymentGateways.name !== 'mock') {
     const cardReconcile = startCardReconcileScheduler({
       db: deps.db,
-      gateway: paymentGateway,
+      gateways: paymentGateways,
       ledger: ledgerFor(null),
       log: app.log,
     })

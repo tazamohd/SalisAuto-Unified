@@ -10831,7 +10831,7 @@
         "command": "ALL",
         "predicate": "(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())",
         "purpose": null,
-        "file": "server/drizzle/0213_repair_guide_steps.sql"
+        "file": "server/drizzle/0214_repair_guide_steps.sql"
       },
       {
         "name": "r_branch",
@@ -10840,7 +10840,7 @@
         "command": "ALL",
         "predicate": "(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())",
         "purpose": null,
-        "file": "server/drizzle/0213_repair_guide_steps.sql"
+        "file": "server/drizzle/0214_repair_guide_steps.sql"
       },
       {
         "name": "r_own",
@@ -10849,7 +10849,7 @@
         "command": "ALL",
         "predicate": "(SELECT app_scope()) NOT IN ('own','assigned') OR job_card_id IN (SELECT id FROM job_cards)",
         "purpose": null,
-        "file": "server/drizzle/0213_repair_guide_steps.sql"
+        "file": "server/drizzle/0214_repair_guide_steps.sql"
       },
       {
         "name": "r_self",
@@ -10858,7 +10858,7 @@
         "command": "ALL",
         "predicate": "(SELECT app_scope()) <> 'self'",
         "purpose": null,
-        "file": "server/drizzle/0213_repair_guide_steps.sql"
+        "file": "server/drizzle/0214_repair_guide_steps.sql"
       },
       {
         "name": "r_external",
@@ -10867,7 +10867,7 @@
         "command": "ALL",
         "predicate": "(SELECT app_scope()) <> 'external'",
         "purpose": null,
-        "file": "server/drizzle/0213_repair_guide_steps.sql"
+        "file": "server/drizzle/0214_repair_guide_steps.sql"
       }
     ],
     "triggers": [
@@ -13006,7 +13006,7 @@
         "name": "job_guide_steps_bump_version",
         "table": "job_guide_steps",
         "function": "bump_version",
-        "file": "server/drizzle/0213_repair_guide_steps.sql"
+        "file": "server/drizzle/0214_repair_guide_steps.sql"
       }
     ],
     "contextFunctions": [
@@ -13235,9 +13235,10 @@
       "server/drizzle/0209_shift_rotation.sql",
       "server/drizzle/0210_staff_certificates.sql",
       "server/drizzle/0211_training_sessions.sql",
-      "server/drizzle/0212_checklist_photos_and_attention.sql",
-      "server/drizzle/0213_repair_guide_steps.sql",
-      "server/drizzle/0214_technician_skills_and_efficiency_target.sql"
+      "server/drizzle/0212_workshop_card_accounts.sql",
+      "server/drizzle/0213_checklist_photos_and_attention.sql",
+      "server/drizzle/0214_repair_guide_steps.sql",
+      "server/drizzle/0215_technician_skills_and_efficiency_target.sql"
     ]
   },
   "authenticationSurface": [
@@ -13413,7 +13414,7 @@
     },
     {
       "method": "POST",
-      "path": "/api/v1/webhooks/payments/moyasar",
+      "path": "/api/v1/webhooks/payments/moyasar/:workshop",
       "source": "server/src/routes/payments.ts"
     },
     {

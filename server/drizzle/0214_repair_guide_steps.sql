@@ -1,4 +1,4 @@
--- 0213 — repair guides hold their steps, and a job card holds the ones ticked
+-- 0214 — repair guides hold their steps, and a job card holds the ones ticked
 -- (BOARD-044).
 --
 -- `kb_procedures` held a step COUNT and one free-text torque value, so the

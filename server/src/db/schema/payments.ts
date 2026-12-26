@@ -106,6 +106,8 @@ export const gatewayPayments = pgTable(
   {
     ...tenant,
     invoiceId: varchar('invoice_id', { length: ULID_LENGTH }).notNull(),
+    /** Which of the workshop's gateway accounts took it (`drizzle/0212`). */
+    accountRef: varchar('account_ref', { length: ULID_LENGTH }),
     /** `moyasar` · `mock`. */
     provider: varchar('provider', { length: 24 }).notNull(),
     /** `hosted` (the gateway's own payment page) · `token` (a card tokenised in

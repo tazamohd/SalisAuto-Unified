@@ -405,7 +405,7 @@ export const OWNED_TABLES: Readonly<Record<string, string>> = {
  *  branch row is "inherit". The legal-entity fields (invoice text, locale,
  *  display prefixes), the odometer rollback tolerance and the technician
  *  efficiency target are org-only, held to that by
- *  `org_settings_org_only_fields_chk` (0035, extended by 0175 and 0214). No
+ *  `org_settings_org_only_fields_chk` (0035, extended by 0175 and 0215). No
  *  VAT rate (deployment configuration, `routes/organization.ts`) and no
  *  status column (no lifecycle). Written only by `routes/org-settings.ts`,
  *  never the generic router — see that file's header for why. */

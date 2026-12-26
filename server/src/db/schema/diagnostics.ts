@@ -109,7 +109,7 @@ export const kbProcedures = pgTable(
     views: integer('views'),
     tsb: boolean('tsb').notNull().default(false),
     media: varchar('media', { length: 64 }),
-    /** Its steps in order (0213). `steps` is the count, and the only fact a
+    /** Its steps in order (0214). `steps` is the count, and the only fact a
      *  guide imported without step text has. */
     stepItems: jsonb('step_items').$type<RepairGuideStep[]>().notNull().default([]),
     warning: text('warning'),
@@ -128,7 +128,7 @@ export const kbProcedures = pgTable(
   }),
 )
 
-/** A step of a repair guide ticked on a job card (0213), in the words it had.
+/** A step of a repair guide ticked on a job card (0214), in the words it had.
  *  `created_by` ticked it; taking it back sets `deleted_at`. */
 export const jobGuideSteps = pgTable(
   'job_guide_steps',

@@ -10,7 +10,7 @@
  *  editing a template later never rewrites a checklist that was already walked.
  *
  *  A point may ask for more than a verdict: a reading in millimetres, a short
- *  text, or a required photo (0212). Completion is refused while any of them is
+ *  text, or a required photo (0213). Completion is refused while any of them is
  *  missing, unless the point is answered "not applicable".
  *
  *  Gated on `jobcards` with `c` or `e`: the front desk (`vc`) starts an intake

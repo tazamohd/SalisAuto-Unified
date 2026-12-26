@@ -3399,7 +3399,7 @@ Differences from the board, accepted by the owner on 2026-12-26:
 
 | Board | Screen | Why |
 |---|---|---|
-| Five skills, some with a level | The recorded list, each with its level when assessed; the specialty joins it | Built after the owner's decision of 2026-12-26 (migration 0214) |
+| Five skills, some with a level | The recorded list, each with its level when assessed; the specialty joins it | Built after the owner's decision of 2026-12-26 (migration 0215) |
 | "Target 85%" under efficiency | The workshop's own target when it has set one, then "Billed ÷ clocked", over days with no open shift | The owner decided on one target per workshop, blank until set. An open shift has no hours until its clock-out while invoices already count, so its days are left out of both sides. The words also tell this figure from the leaderboard's efficiency, which divides expected time by time worked |
 | Comebacks "of 19 jobs" under "This week" | Comebacks over every completed job | Work rarely comes back in the week it was done, and this matches the leaderboard |
 | Today's hours grow during the day | Today's bar is added at clock-out; a line gives the open shift so far | The hours tables count a shift once it is closed |

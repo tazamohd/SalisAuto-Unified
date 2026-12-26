@@ -23380,6 +23380,12 @@
           "primaryKey": false,
           "notNull": true
         },
+        "account_ref": {
+          "name": "account_ref",
+          "type": "varchar(26)",
+          "primaryKey": false,
+          "notNull": false
+        },
         "provider": {
           "name": "provider",
           "type": "varchar(24)",
@@ -26844,6 +26850,43 @@
         "last_sync_outcome": {
           "name": "last_sync_outcome",
           "type": "varchar(16)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "card_payments_enabled": {
+          "name": "card_payments_enabled",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "card_account_ref": {
+          "name": "card_account_ref",
+          "type": "varchar(26)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "card_checked_digest": {
+          "name": "card_checked_digest",
+          "type": "varchar(64)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "webhook_code": {
+          "name": "webhook_code",
+          "type": "varchar(12)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "webhook_code_at": {
+          "name": "webhook_code_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "webhook_received_at": {
+          "name": "webhook_received_at",
+          "type": "timestamp with time zone",
           "primaryKey": false,
           "notNull": false
         }
@@ -36709,6 +36752,12 @@
           "type": "integer",
           "primaryKey": false,
           "notNull": false
+        },
+        "technician_efficiency_target_pct": {
+          "name": "technician_efficiency_target_pct",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
         }
       },
       "indexes": {
@@ -36769,7 +36818,12 @@
       "compositePrimaryKeys": {},
       "uniqueConstraints": {},
       "policies": {},
-      "checkConstraints": {},
+      "checkConstraints": {
+        "org_settings_efficiency_target_chk": {
+          "name": "org_settings_efficiency_target_chk",
+          "value": "\"org_settings\".\"technician_efficiency_target_pct\" is null or \"org_settings\".\"technician_efficiency_target_pct\" between 1 and 200"
+        }
+      },
       "isRLSEnabled": false
     },
     "public.organization_activities": {
@@ -51968,6 +52022,13 @@
           "type": "varchar(26)",
           "primaryKey": false,
           "notNull": false
+        },
+        "skills": {
+          "name": "skills",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'[]'::jsonb"
         }
       },
       "indexes": {
@@ -52026,7 +52087,12 @@
       "compositePrimaryKeys": {},
       "uniqueConstraints": {},
       "policies": {},
-      "checkConstraints": {},
+      "checkConstraints": {
+        "technicians_skills_is_array": {
+          "name": "technicians_skills_is_array",
+          "value": "jsonb_typeof(\"technicians\".\"skills\") = 'array'"
+        }
+      },
       "isRLSEnabled": false
     },
     "public.tenant_feature_flags": {
@@ -61177,6 +61243,6 @@
     "tables": {},
     "columns": {}
   },
-  "id": "f8e0ac83-2f17-4415-a81a-ac69b23b19b2",
-  "prevId": "bd978b50-5f43-4580-a463-78ccb26427c9"
+  "id": "f21b022e-0243-4024-b735-ad39ccd4be43",
+  "prevId": "b95a2c09-671c-45c8-a302-11b040a81666"
 }

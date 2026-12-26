@@ -15,7 +15,7 @@ import { PageHeader } from '@/components/ui/PageHeader'
 import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { Toggle } from '@/components/ui/Toggle'
 import { useToast } from '@/components/ui/Toast'
-import { MobileCard, MobileCardHeader, MobileCardRow, MobilePageHeader } from '@/components/shell/MobileShell'
+import { MobileCard, MobileCardHeader, MobilePageHeader } from '@/components/shell/MobileShell'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import {
@@ -25,6 +25,7 @@ import {
   type IntegrationEventView,
   type LocalizedText,
 } from '@/data/repository'
+import { CardPaymentSetup, useCardSetup } from './CardPaymentSetup'
 import { ApiRequiredNotice } from '@/screens/marketing/crm-loyalty-ui'
 
 const CENTER_KEY = ['integration-center'] as const
@@ -112,6 +113,11 @@ export function SystemIntegrations() {
     queryFn: () => integrationCenterApi!.list(),
     enabled: integrationCenterApi !== null,
   })
+
+  const cardSetup = useCardSetup()
+  /** The card gateway's keys and check are the owner's alone; it has no sync. */
+  const isCard = (row: IntegrationCenterView) => row.providerKey === 'card_gateway'
+  const readOnly = (row: IntegrationCenterView) => isCard(row) && !cardSetup.data?.canManage
 
   const trail = useQuery({
     queryKey: ['integration-center', 'events', openKey],
@@ -276,15 +282,19 @@ export function SystemIntegrations() {
       (runSync.isPending && runSync.variables === row.providerKey)
     return (
       <div className="flex flex-wrap items-center gap-2">
-        <Button
-          variant="outline"
-          onClick={() => check.mutate(row.providerKey)}
-          disabled={!row.hasAdapter || busy}
-          aria-label={t('Check this connection')}
-        >
-          <Icon name="RefreshCw" size={14} aria-hidden />
-          {t('Check connection')}
-        </Button>
+        {readOnly(row) ? null : (
+          <Button
+            variant="outline"
+            onClick={() => check.mutate(row.providerKey)}
+            disabled={!row.hasAdapter || busy}
+            aria-label={t('Check this connection')}
+          >
+            <Icon name="RefreshCw" size={14} aria-hidden />
+            {t('Check connection')}
+          </Button>
+        )}
+        {isCard(row) ? null : (
+          <>
         <Button
           variant="outline"
           onClick={() => runSync.mutate(row.providerKey)}
@@ -303,6 +313,8 @@ export function SystemIntegrations() {
           />
           {t('Sync')}
         </span>
+          </>
+        )}
         <Button
           variant="ghost"
           onClick={() => setOpenKey(openKey === row.providerKey ? null : row.providerKey)}
@@ -320,7 +332,7 @@ export function SystemIntegrations() {
    *  invents none, because a field no adapter reads is a secret collected for
    *  nothing. */
   const credentials = (row: IntegrationCenterView) => {
-    if (row.scope !== 'tenant' || row.credentialKeys.length === 0) return null
+    if (row.scope !== 'tenant' || row.credentialKeys.length === 0 || readOnly(row)) return null
     const draft = drafts[row.providerKey] ?? {}
     /* Saving replaces the whole set, as a PUT should, so a save needs every
      * field: sending three of four would silently drop the fourth. */
@@ -505,9 +517,11 @@ export function SystemIntegrations() {
                     }
                     trailing={<IntegrationStatusBadge status={row.status} />}
                   />
-                  <MobileCardRow value={evidence(row)} />
+                  {/* Not a MobileCardRow: that cuts a sentence short. */}
+                  <div className="text-[13px] text-body">{evidence(row)}</div>
                   {controls(row)}
                   {credentials(row)}
+                  {isCard(row) ? <CardPaymentSetup setup={cardSetup} /> : null}
                   {history(row)}
                 </MobileCard>
               ) : (
@@ -526,6 +540,7 @@ export function SystemIntegrations() {
                   </div>
                   <div className="mt-3">{controls(row)}</div>
                   {credentials(row)}
+                  {isCard(row) ? <CardPaymentSetup setup={cardSetup} /> : null}
                   {history(row)}
                 </div>
               ),

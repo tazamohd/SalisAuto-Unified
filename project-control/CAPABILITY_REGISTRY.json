@@ -50,8 +50,8 @@
     "capabilities": 18,
     "screensMapped": 474,
     "screensTotal": 474,
-    "endpointsMapped": 1666,
-    "endpointsTotal": 1666
+    "endpointsMapped": 1668,
+    "endpointsTotal": 1668
   },
   "capabilities": [
     {
@@ -2345,7 +2345,7 @@
       ],
       "objective": "OBJ-CONTROL",
       "objectiveName": "Keep financial control auditable",
-      "endpointCount": 241,
+      "endpointCount": 243,
       "endpoints": [
         "API-GET-ADMIN-ACCESS-POLICY",
         "API-PATCH-ADMIN-ACCESS-POLICY",
@@ -2458,6 +2458,8 @@
         "API-POST-INTEGRATION-CENTER-KEY-HEALTH-CHECK",
         "API-POST-INTEGRATION-CENTER-KEY-SYNC",
         "API-PUT-INTEGRATION-CENTER-KEY-SYNC",
+        "API-GET-INTEGRATION-CENTER-CARD-GATEWAY-CARD-PAYMENTS",
+        "API-PUT-INTEGRATION-CENTER-CARD-GATEWAY-CARD-PAYMENTS",
         "API-INTEGRATIONS-GET-LIST",
         "API-INTEGRATIONS-GETID",
         "API-GET-INTEGRATIONS-ID-HISTORY",
@@ -2577,7 +2579,7 @@
         "API-GET-USER-PREFERENCES",
         "API-PATCH-USER-PREFERENCES",
         "API-POST-WEBHOOKS-MESSAGING-UNIFONIC",
-        "API-POST-WEBHOOKS-PAYMENTS-MOYASAR",
+        "API-POST-WEBHOOKS-PAYMENTS-MOYASAR-WORKSHOP",
         "API-POST-WORKSHOP-QC-JOBID-PHOTOS",
         "API-POST-WORKSHOP-QC-PHOTOS-ID-VISION-SCORE",
         "API-POST-ZATCA-ONBOARDING-COMPLIANCE-CHECKS",
