@@ -1,6 +1,6 @@
 # Security architecture
 
-**Status:** NORMATIVE · **Owner:** Security architect · **Scope:** CURRENT · **Last reviewed:** 2026-12-03 against `origin/main` 4bb887113 (approval ceilings re-checked against `ROLE_META`; threat-model rows for references and transitions updated)
+**Status:** NORMATIVE · **Owner:** Security architect · **Scope:** CURRENT · **Last reviewed:** 2026-12-26 (branch narrowing: customers and their own records, migration 0216); full review 2026-12-03 against `origin/main` 4bb887113
 
 What protects this system today, which layer each control lives in, and what is not protected. Generated companions to this document — the [RBAC matrix](RBAC_MATRIX.md) and [tenant isolation](TENANT_ISOLATION.md) — carry the data; this one carries the reasoning.
 
@@ -22,7 +22,7 @@ What protects this system today, which layer each control lives in, and what is 
 | Authorization | Segregation of duties | `server/src/security/sod.ts` | Closed |
 | Authorization | Field redaction | `FIELD_RULES` in the contract | Closed |
 | Data | Tenant isolation | Postgres RLS policy `p_tenant` on `org_id` | **Closed** — no context set means no rows |
-| Data | Branch and ownership narrowing | RESTRICTIVE policies `r_branch` and `r_own` | Closed |
+| Data | Branch and ownership narrowing | RESTRICTIVE policies `r_branch` and `r_own`. A customer (`self`) passes the branch rule on their own records only, at every branch (`0216`) | Closed |
 | Data | Owner cannot bypass | `FORCE ROW LEVEL SECURITY` | Closed |
 | Data | Concurrency | `version`, bumped by a database trigger | Closed — stale write refused |
 | Data | Idempotency | Stored response keyed on `(org_id, key, endpoint)` | Closed — a different body under the same key is refused |

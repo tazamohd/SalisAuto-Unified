@@ -172,13 +172,10 @@ export async function approvalPage(tx: Tx, principal: Principal, link: LoadedLin
     }
   })
 
-  const customer = est.customerId
-    ? await repo.findCustomer(tx, est.customerId)
-    : { name: est.customerName }
-
-  const vehicle = est.vehicleId
-    ? await repo.findVehicle(tx, est.vehicleId)
-    : { makeModel: est.vehicleLabel, plate: null }
+  const { customer, vehicle } = await asOwnerReader(tx, principal, async () => ({
+    customer: est.customerId ? await repo.findCustomer(tx, est.customerId) : { name: est.customerName },
+    vehicle: est.vehicleId ? await repo.findVehicle(tx, est.vehicleId) : { makeModel: est.vehicleLabel, plate: null },
+  }))
 
   const advisor = await repo.findUserName(tx, link.createdBy ?? '')
 
@@ -230,6 +227,21 @@ function findingsReader(link: LoadedLink): Principal {
   return { ...systemPrincipal(link.orgId, 'public-approval'), branchId: link.branchId, scope: 'branch' }
 }
 
+/** Reads who the estimate is for: its own customer and car. Those records are
+ *  kept at the branch the customer registered at, which need not be the branch
+ *  doing the work, and the link's principal is held to the latter. So the
+ *  lookup runs as the system for the link's organization, on ids taken from the
+ *  estimate and never from the request, and the link's context is put back
+ *  straight after. */
+async function asOwnerReader<T>(tx: Tx, principal: Principal, read: () => Promise<T>): Promise<T> {
+  await applyTenantContext(tx, systemPrincipal(principal.orgId, 'public-approval'))
+  try {
+    return await read()
+  } finally {
+    await applyTenantContext(tx, principal)
+  }
+}
+
 /** One inspection photo's stored file, for the holder of this link. Anything
  *  that is not a released finding's photo on this estimate is a plain 404,
  *  whatever else it may be. */
@@ -276,14 +288,14 @@ async function workBehind(
 
 /* ---------------------------------------------------------------- OTP */
 
-async function customerPhone(tx: Tx, estimateId: string): Promise<string | null> {
-  const row = await repo.findCustomerPhone(tx, estimateId)
+async function customerPhone(tx: Tx, principal: Principal, estimateId: string): Promise<string | null> {
+  const row = await asOwnerReader(tx, principal, () => repo.findCustomerPhone(tx, estimateId))
   return row?.phone ?? null
 }
 
 /** The phone `/request-otp` sends the code to; a 400 when there is none. */
-export async function phoneToSendTo(tx: Tx, estimateId: string): Promise<string> {
-  const phone = await customerPhone(tx, estimateId)
+export async function phoneToSendTo(tx: Tx, principal: Principal, estimateId: string): Promise<string> {
+  const phone = await customerPhone(tx, principal, estimateId)
   if (!phone) {
     throw badRequest(
       'This estimate has no customer phone on record to send a code to.',
@@ -294,8 +306,8 @@ export async function phoneToSendTo(tx: Tx, estimateId: string): Promise<string>
 }
 
 /** The phone `/verify-otp` checks the code against; a 400 when there is none. */
-export async function phoneToVerify(tx: Tx, estimateId: string): Promise<string> {
-  const phone = await customerPhone(tx, estimateId)
+export async function phoneToVerify(tx: Tx, principal: Principal, estimateId: string): Promise<string> {
+  const phone = await customerPhone(tx, principal, estimateId)
   if (!phone) throw badRequest('This estimate has no customer phone on record.', 'customerId')
   return phone
 }

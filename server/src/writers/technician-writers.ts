@@ -136,10 +136,12 @@ export async function linkTechnicianAccount(
     .limit(2)
   const [row] = rows
   if (!row || rows.length > 1) return false
-  await tx
+  const linked = await tx
     .update(technicians)
     .set({ userId: account.userId, updatedBy: principal.userId })
     .where(eq(technicians.id, row.id))
+    .returning({ id: technicians.id })
+  if (linked.length === 0) return false
   await writeAudit(tx, {
     actor: principal,
     action: 'update',
