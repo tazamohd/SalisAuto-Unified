@@ -10,7 +10,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-12-26
 
-PostgreSQL, accessed through Drizzle ORM. 300 tables, 5499 columns, 208 migrations.
+PostgreSQL, accessed through Drizzle ORM. 303 tables, 5561 columns, 210 migrations.
 
 ## Migrations
 
@@ -224,24 +224,26 @@ PostgreSQL, accessed through Drizzle ORM. 300 tables, 5499 columns, 208 migratio
 | `server/drizzle/0205_qc_road_test.sql` | — |
 | `server/drizzle/0206_issued_parts_follow_the_job.sql` | — |
 | `server/drizzle/0207_shift_rotation.sql` | — |
+| `server/drizzle/0208_staff_certificates.sql` | — |
+| `server/drizzle/0209_training_sessions.sql` | — |
 
 ## Structural guarantees
 
 | Guarantee | Mechanism | Coverage |
 | --- | --- | --- |
-| Tenant isolation | RLS policy `p_tenant` on `org_id`, PERMISSIVE | 330 tables |
-| Branch narrowing | RLS policy `r_branch`, RESTRICTIVE so it is AND-ed | 330 tables |
-| Row ownership | RLS policy `r_own` for the own/self/assigned scopes | 47 tables |
-| Owner cannot bypass | `FORCE ROW LEVEL SECURITY` | 330 tables |
+| Tenant isolation | RLS policy `p_tenant` on `org_id`, PERMISSIVE | 333 tables |
+| Branch narrowing | RLS policy `r_branch`, RESTRICTIVE so it is AND-ed | 333 tables |
+| Row ownership | RLS policy `r_own` for the own/self/assigned scopes | 52 tables |
+| Owner cannot bypass | `FORCE ROW LEVEL SECURITY` | 333 tables |
 | Optimistic concurrency | `bump_version` BEFORE UPDATE trigger | every table in the tenant array |
 | Audit immutability | Trigger raising `insufficient_privilege` on UPDATE/DELETE | `audit_log` |
 | Idempotency | Unique index on `(org_id, key, endpoint)` + stored response | `idempotency_keys` |
-| Soft delete | `deleted_at`, filtered by the generic router | 280 tables |
+| Soft delete | `deleted_at`, filtered by the generic router | 283 tables |
 | Money integrity | `bigint` halalas, never `numeric` | 88 tables carry money |
 
 ## Referential integrity — read this before drawing conclusions from an ERD
 
-Only **509 of 922** relationships are backed by a database foreign key, and those are almost entirely `org_id`. The remaining 413 are `*_id` columns with no constraint. Integrity for those is the application's job, and there is no cascade.
+Only **512 of 932** relationships are backed by a database foreign key, and those are almost entirely `org_id`. The remaining 420 are `*_id` columns with no constraint. Integrity for those is the application's job, and there is no cascade.
 
 The practical consequences: an orphaned reference is possible and will not be refused by the database; deleting a parent does not clean up children (though deletes are soft anyway); and a join that assumes a row exists needs to handle its absence.
 
@@ -649,6 +651,7 @@ The practical consequences: an orphaned reference is possible and will not be re
 | `leave_requests` | `leave_requests_employee_idx` | no | orgId, employeeId, status |
 | `training_courses` | `training_courses_org_code_idx` | yes | orgId, code |
 | `training_courses` | `training_courses_org_idx` | no | orgId, branchId, status |
+| `training_enrolments` | `training_enrolments_session_idx` | no | orgId, sessionId |
 | `training_enrolments` | `training_enrolments_org_course_employee_idx` | yes | orgId, courseCode, employeeId |
 | `training_enrolments` | `training_enrolments_org_idx` | no | orgId, branchId, status |
 | `training_enrolments` | `training_enrolments_employee_idx` | no | orgId, employeeId |
@@ -682,6 +685,13 @@ The practical consequences: an orphaned reference is possible and will not be re
 | `rotation_patterns` | `rotation_patterns_branch_idx` | no | orgId, branchId, active |
 | `rotation_pattern_days` | `rotation_pattern_days_once_idx` | yes | orgId, patternId, dayIndex |
 | `rotation_assignments` | `rotation_assignments_pattern_idx` | no | orgId, patternId |
+| `certificate_types` | `certificate_types_org_code_idx` | yes | orgId, code |
+| `certificate_types` | `certificate_types_org_course_idx` | yes | orgId, issuedByCourseCode |
+| `employee_certificates` | `employee_certificates_employee_idx` | no | orgId, employeeId |
+| `employee_certificates` | `employee_certificates_expiry_idx` | no | orgId, expiresOn |
+| `employee_certificates` | `employee_certificates_org_enrolment_idx` | yes | orgId, trainingEnrolmentId |
+| `employee_certificates` | `employee_certificates_number_idx` | yes | orgId, certificateTypeId, certificateNumber |
+| `training_sessions` | `training_sessions_org_idx` | no | orgId, startsAt |
 | `leads` | `leads_stage_idx` | no | orgId, stage |
 | `public_leads` | `public_leads_org_idx` | no | orgId, status |
 | `public_leads` | `public_leads_promoted_lead_idx` | no | promotedLeadId |

@@ -16,7 +16,7 @@
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-CAPACITY** (Use technician capacity well). It comprises 21 screens, 148 API endpoints and 3 entities, gated by the `hr`, `technicians`, `performance`, `timeclock` permission modules.
+This domain serves the objective **OBJ-CAPACITY** (Use technician capacity well). It comprises 22 screens, 163 API endpoints and 3 entities, gated by the `hr`, `technicians`, `performance`, `timeclock` permission modules.
 
 
 ## Actors
@@ -65,6 +65,15 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 
 | Method | Path | Permission | Kind | Idempotent | Tests |
 | --- | --- | --- | --- | --- | --- |
+| POST | `/api/v1/certifications/documents` | hr:? | explicit | — | 1 |
+| GET | `/api/v1/certifications/records` | hr:? | explicit | — | 1 |
+| POST | `/api/v1/certifications/records` | hr:? | explicit | — | 1 |
+| PATCH | `/api/v1/certifications/records/:id` | hr:? | explicit | — | 1 |
+| GET | `/api/v1/certifications/records/:id/file` | hr:? | explicit | — | 1 |
+| POST | `/api/v1/certifications/records/:id/revoke` | hr:? | explicit | — | 1 |
+| GET | `/api/v1/certifications/types` | hr:? | explicit | — | 1 |
+| POST | `/api/v1/certifications/types` | hr:? | explicit | — | 1 |
+| PATCH | `/api/v1/certifications/types/:id` | hr:? | explicit | — | 1 |
 | GET | `/api/v1/commissions/rules` | hr:v | explicit | — | 1 |
 | POST | `/api/v1/commissions/rules` | hr:c | explicit | — | 1 |
 | PATCH | `/api/v1/commissions/rules/:id` | hr:e | explicit | — | 1 |
@@ -196,23 +205,29 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/timesheets/bulk-update` | hr:? | generated | — | 2 |
 | GET | `/api/v1/timesheets/export` | hr:? | generated | — | 3 |
 | GET | `/api/v1/training/courses` | hr:? | generated | — | 4 |
-| POST | `/api/v1/training/courses` | hr:? | generated | — | 13 |
+| POST | `/api/v1/training/courses` | hr:? | generated | — | 14 |
 | DELETE | `/api/v1/training/courses/:id` | hr:? | generated | — | 11 |
-| GET | `/api/v1/training/courses/:id` | hr:? | generated | — | 12 |
-| PATCH | `/api/v1/training/courses/:id` | hr:? | generated | — | 13 |
+| GET | `/api/v1/training/courses/:id` | hr:? | generated | — | 14 |
+| PATCH | `/api/v1/training/courses/:id` | hr:? | generated | — | 15 |
 | GET | `/api/v1/training/courses/:id/history` | hr:v | explicit | — | 1 |
 | POST | `/api/v1/training/courses/bulk-delete` | hr:? | generated | — | 11 |
 | POST | `/api/v1/training/courses/bulk-update` | hr:? | generated | — | 11 |
-| GET | `/api/v1/training/courses/export` | hr:? | generated | — | 12 |
-| GET | `/api/v1/training/enrolments` | hr:? | generated | — | 4 |
-| POST | `/api/v1/training/enrolments` | hr:? | generated | — | 4 |
-| DELETE | `/api/v1/training/enrolments/:id` | hr:? | generated | — | 3 |
-| GET | `/api/v1/training/enrolments/:id` | hr:? | generated | — | 2 |
-| PATCH | `/api/v1/training/enrolments/:id` | hr:? | generated | — | 4 |
+| GET | `/api/v1/training/courses/export` | hr:? | generated | — | 14 |
+| GET | `/api/v1/training/enrolments` | hr:? | generated | — | 6 |
+| POST | `/api/v1/training/enrolments` | hr:? | generated | — | 6 |
+| DELETE | `/api/v1/training/enrolments/:id` | hr:? | generated | — | 4 |
+| GET | `/api/v1/training/enrolments/:id` | hr:? | generated | — | 3 |
+| PATCH | `/api/v1/training/enrolments/:id` | hr:? | generated | — | 5 |
 | GET | `/api/v1/training/enrolments/:id/history` | hr:v | explicit | — | 1 |
-| POST | `/api/v1/training/enrolments/bulk-delete` | hr:? | generated | — | 2 |
-| POST | `/api/v1/training/enrolments/bulk-update` | hr:? | generated | — | 2 |
-| GET | `/api/v1/training/enrolments/export` | hr:? | generated | — | 2 |
+| POST | `/api/v1/training/enrolments/bulk-delete` | hr:? | generated | — | 3 |
+| POST | `/api/v1/training/enrolments/bulk-update` | hr:? | generated | — | 3 |
+| GET | `/api/v1/training/enrolments/export` | hr:? | generated | — | 3 |
+| GET | `/api/v1/training/sessions` | hr:? | explicit | — | 1 |
+| POST | `/api/v1/training/sessions` | hr:? | explicit | — | 1 |
+| PATCH | `/api/v1/training/sessions/:id` | hr:? | explicit | — | 1 |
+| POST | `/api/v1/training/sessions/:id/enrolments` | hr:? | explicit | — | 1 |
+| DELETE | `/api/v1/training/sessions/:id/enrolments/:enrolmentId` | hr:? | explicit | — | 1 |
+| PATCH | `/api/v1/training/sessions/:id/enrolments/:enrolmentId` | hr:? | explicit | — | 1 |
 
 ## Business rules
 
@@ -367,6 +382,10 @@ stateDiagram-v2
 
 **State set only** — states: `none`, `pending`, `approved`, `rejected`. No transition table is declared; legal moves are whatever the route handlers check.
 
+### `trainingSessionStatus` (training-session)
+
+**State set only** — states: `scheduled`, `held`, `cancelled`. No transition table is declared; legal moves are whatever the route handlers check.
+
 
 ## Screens
 
@@ -376,6 +395,7 @@ stateDiagram-v2
 | D-TechnicianKB | `/technician-kb` | app | data-backed | yes | yes | yes | verified | yes |
 | D-Technicians | `/technicians` | app | data-backed | yes | yes | yes | verified | yes |
 | D-TechnicianSchedule | `/technician-schedule` | app | data-backed | yes | yes | yes | verified | yes |
+| D-Certifications | `/certifications` | app | data-backed | yes | yes | yes | verified | yes |
 | F-092 | `/technician-portal-time-clock` | app | data-backed | yes | yes | yes | verified | yes |
 | F-096 | `/technician-portal-attendance` | app | data-backed | yes | yes | yes | verified | yes |
 | F-099 | `/technician-management` | app | data-backed | yes | yes | yes | verified | yes |
@@ -396,16 +416,16 @@ stateDiagram-v2
 
 ## Known gaps in this domain
 
-- **3 lifecycles (`jobPauseStatus`, `timeClockLocationStatus`, `timeClockApprovalStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
+- **4 lifecycles (`jobPauseStatus`, `timeClockLocationStatus`, `timeClockApprovalStatus`, `trainingSessionStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
 - **5 of 10 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
-- **2 of 21 screens declare no error state**, and 2 declare no loading state. Acceptable for a static reference screen; a defect for one that fetches.
+- **2 of 22 screens declare no error state**, and 2 declare no loading state. Acceptable for a static reference screen; a defect for one that fetches.
 
 ## Evidence
 
 | Fact | Source |
 | --- | --- |
 | Entities and columns | `server/src/db/schema/` |
-| Endpoints and guards | `server/src/routes/commissions.ts`, `server/src/routes/employee-cost.ts`, `server/src/routes/collections.ts (generated from server/src/registry.ts)`, `server/src/routes/history.ts` |
+| Endpoints and guards | `server/src/routes/certifications.ts`, `server/src/routes/commissions.ts`, `server/src/routes/employee-cost.ts`, `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | Permissions | `packages/contract/src/rbac.ts` |
 | Rules | `packages/contract/src/rules/hr.ts`, `packages/contract/src/rules/technician-kpis.ts` |
 | Screens | `project-control/MASTER_REGISTRY.json` |

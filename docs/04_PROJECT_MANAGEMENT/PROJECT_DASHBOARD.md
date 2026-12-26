@@ -22,30 +22,41 @@ A view over the canonical registers. Nothing here is entered by hand; if a numbe
 
 | Measure | Value | Source |
 | --- | --- | --- |
-| Registered capabilities | 472 | `STATUS.json` |
-| Rendering | 472 of 472 | `STATUS.json` |
-| Wired to the API | 361 of 472 | `STATUS.json` |
-| Reading design fixtures | 0 of 472 | `STATUS.json` |
-| Product screens still to connect | 0 of 472 | `MASTER_REGISTRY.json` |
-| Screens with no backend collection (BLK-013) | 0 | `BLOCKERS.json` / `MASTER_REGISTRY.json` |
-| End-to-end covered | 472 of 472 | `STATUS.json` |
+| Registered capabilities | 474 | `STATUS.json` |
+| Rendering | 474 of 474 | `STATUS.json` |
+| Wired to the API | 362 of 474 | `STATUS.json` |
+| Reading design fixtures | 0 of 474 | `STATUS.json` |
+| Product screens still to connect | 1 of 474 | `MASTER_REGISTRY.json` |
+| Screens with no backend collection (BLK-013) | 1 | `BLOCKERS.json` / `MASTER_REGISTRY.json` |
+| End-to-end covered | 474 of 474 | `STATUS.json` |
 | Golden paths passing | 23 of 23 | `GOLDEN_PATHS.json` |
-| Arabic verified | 472 of 472 | `STATUS.json` |
-| Tablet verified | 472 of 472 | `STATUS.json` |
-| API endpoints | 1627 | the route files |
-| Test cases | 12664 | the spec files |
+| Arabic verified | 474 of 474 | `STATUS.json` |
+| Tablet verified | 474 of 474 | `STATUS.json` |
+| API endpoints | 1644 | the route files |
+| Test cases | 12715 | the spec files |
 | Open risks | 9 of 13 | `RISK_REGISTER.json` |
-| Open blockers | 0 | `BLOCKERS.json` |
+| Open blockers | 2 | `BLOCKERS.json` |
 | Unresolved findings | 0 of 49 | `FINDINGS.json` |
 | Release gates passing | 13 of 14 (measured 2026-12-22) | `RELEASE_GATES.json` |
 
 ## The one number that matters most
 
-**0 of 472 product screens are still not connected to the API** (0 with no backend collection, 0 on design fixtures). Everything else on this dashboard looks healthier than the project is, because "renders and is asserted" is a genuine achievement that is not the same as "works against the server". Read every other row against that one.
+**1 of 474 product screens are still not connected to the API** (1 with no backend collection, 0 on design fixtures). Everything else on this dashboard looks healthier than the project is, because "renders and is asserted" is a genuine achievement that is not the same as "works against the server". Read every other row against that one.
 
 ## Open blockers
 
-_None open._
+| ID | Severity | Title | What to do | Owner |
+| --- | --- | --- | --- | --- |
+| BLK-013 | HIGH | 1 rendered capabilities have no backend collection yet | They show an honest empty state naming the missing collection rather than fixture data. Cleared per capability as the API grows to serve it. | 05 |
+| BLK-012 | HIGH | 2 rendering capabilities are visited but assert nothing | The route is checked but no content assertion covers it. A visit with no assertion is the weakest possible test. | 07 |
+
+## BLK-013 — per-screen inventory
+
+**1 product screens** still have no backend collection. Inventory source: `project-control/MASTER_REGISTRY.json flags:NO_BACKEND`. The same list is on `project-control/BLOCKERS.json` under `BLK-013.screens` and in `docs/MASTER_GAP_REPORT.md`.
+
+| Screen ID | Name | Route | Surface | Module | Domain | Purpose |
+| --- | --- | --- | --- | --- | --- | --- |
+| D-My-Training | My-Training | `/my-training` | app | dashboard | workshop | Staff screen routed from a `*_ROUTES` table in routes/index.tsx; it has no design or feature-map entry. |
 
 ## Open risks
 

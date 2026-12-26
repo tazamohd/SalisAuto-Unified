@@ -12,7 +12,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-12-26
 
-1332 spec files containing 12664 test cases.
+1336 spec files containing 12715 test cases.
 
 ## What this document claims, and what it does not
 
@@ -22,10 +22,10 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
-| UNIT_OR_API | 978 | 9221 | Handler behaviour, repository seam, presentation |
+| UNIT_OR_API | 981 | 9272 | Handler behaviour, repository seam, presentation |
 | E2E | 146 | 975 | Whole journeys through the browser, including content assertions |
 | FINANCIAL_INTEGRITY | 78 | 805 | Money arithmetic, VAT, invoice and payment consistency |
-| CONTRACT | 61 | 750 | The shared rule functions both sides depend on |
+| CONTRACT | 62 | 750 | The shared rule functions both sides depend on |
 | INVENTORY_INTEGRITY | 37 | 504 | Stock movement, reservation, procurement receipt arithmetic |
 | SECURITY | 23 | 364 | Permission grants, tenant isolation, segregation of duties, session handling |
 | ACCESSIBILITY | 5 | 22 | Axe sweeps, ratcheted per route and viewport |
@@ -35,8 +35,8 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Surface | Suites | Cases |
 | --- | --- | --- |
-| server | 450 | 5645 |
-| app | 672 | 5521 |
+| server | 452 | 5680 |
+| app | 673 | 5537 |
 | browser | 165 | 1107 |
 
 ## Suites
@@ -322,6 +322,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/component/call-center.test.tsx` | UNIT_OR_API | 8 | callcenter, owner |
 | `app/tests/component/camera-capture.test.tsx` | UNIT_OR_API | 9 | — |
 | `app/tests/component/campaigns-board-consent.test.tsx` | UNIT_OR_API | 3 | owner |
+| `app/tests/component/certifications.test.tsx` | UNIT_OR_API | 16 | technician, advisor, hr, accountant |
 | `app/tests/component/chart-of-accounts-tree.test.tsx` | UNIT_OR_API | 6 | — |
 | `app/tests/component/Charts.test.tsx` | UNIT_OR_API | 10 | — |
 | `app/tests/component/chat.test.tsx` | UNIT_OR_API | 7 | callcenter, owner |
@@ -886,6 +887,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `packages/contract/test/bank-account-summary.test.ts` | CONTRACT | 7 | — |
 | `packages/contract/test/bank-reconciliation.test.ts` | CONTRACT | 21 | — |
 | `packages/contract/test/branch-stock.test.ts` | CONTRACT | 7 | — |
+| `packages/contract/test/certification-dates.test.ts` | CONTRACT | 0 | — |
 | `packages/contract/test/daily-close.test.ts` | CONTRACT | 5 | — |
 | `packages/contract/test/diagnostics.test.ts` | CONTRACT | 6 | technician |
 | `packages/contract/test/employee-cost.test.ts` | CONTRACT | 20 | — |
@@ -993,6 +995,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `server/tests/business-rules-section-12.test.ts` | CONTRACT | 19 | customer, parts |
 | `server/tests/call-logs.test.ts` | UNIT_OR_API | 34 | callcenter, owner, manager, advisor, frontdesk, technician, qc, parts, accountant, hr, procurement, supplier, customer |
 | `server/tests/canned-jobs.test.ts` | UNIT_OR_API | 12 | advisor, manager, technician, customer |
+| `server/tests/certifications.test.ts` | UNIT_OR_API | 24 | hr, technician, owner, customer, manager, advisor |
 | `server/tests/chat.test.ts` | UNIT_OR_API | 10 | callcenter, owner, technician, customer |
 | `server/tests/check-in-policy-rules.test.ts` | CONTRACT | 13 | — |
 | `server/tests/check-in-policy.test.ts` | UNIT_OR_API | 8 | frontdesk, customer, owner, technician |
@@ -1333,6 +1336,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `server/tests/timesheet-lifecycle.test.ts` | UNIT_OR_API | 5 | owner, hr, technician |
 | `server/tests/towing.test.ts` | UNIT_OR_API | 14 | advisor, technician, parts, hr, owner, manager, customer |
 | `server/tests/training-lms.test.ts` | UNIT_OR_API | 21 | hr, technician, customer |
+| `server/tests/training-sessions.test.ts` | UNIT_OR_API | 11 | hr, technician, owner, manager |
 | `server/tests/transitions.test.ts` | UNIT_OR_API | 29 | supplier |
 | `server/tests/uat-tenant.test.ts` | UNIT_OR_API | 17 | parts, qc, owner, technician, customer, test |
 | `server/tests/user-access.test.ts` | UNIT_OR_API | 37 | technician, advisor, owner, accountant, superadmin, customer |

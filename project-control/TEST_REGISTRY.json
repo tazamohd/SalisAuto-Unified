@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1332,
-    "cases": 12664,
+    "suites": 1336,
+    "cases": 12715,
     "byKind": {
       "INVENTORY_INTEGRITY": 504,
       "ACCESSIBILITY": 22,
       "E2E": 975,
       "FINANCIAL_INTEGRITY": 805,
       "SECURITY": 364,
-      "UNIT_OR_API": 9221,
+      "UNIT_OR_API": 9272,
       "CONTRACT": 750,
       "DATA_FIDELITY": 23
     }
@@ -10574,6 +10574,45 @@
       "touches": [],
       "touchesRoles": [
         "owner"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-CERTIFICATIONS-TEST-TSX",
+      "file": "app/tests/component/certifications.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "a person’s own certificates and training",
+        "a certificate still waiting for its scan",
+        "the certificates region of a technician profile",
+        "HR’s certificate screen",
+        "training sessions"
+      ],
+      "cases": [
+        "shows their certificates with the state, recorded by HR",
+        "says so when the login has no employee record",
+        "offers a retry when the read fails, and speaks Arabic",
+        "says the document is missing",
+        "lists the technician’s certificates for HR",
+        "is absent for a role that does not hold staff records",
+        "narrows to what is expiring soon",
+        "records a certificate, leaving the expiry to the type",
+        "will not revoke without a reason",
+        "gives a read-only role nothing to change",
+        "lays the records out as cards on a phone",
+        "offers no seat in a full session, and cannot mark a future one held",
+        "records attendance once a session was held",
+        "books a colleague who is not already on the session",
+        "counts the seats taken in other branches, and says how many are not shown",
+        "says when nothing is scheduled"
+      ],
+      "caseCount": 16,
+      "touches": [],
+      "touchesRoles": [
+        "technician",
+        "advisor",
+        "hr",
+        "accountant"
       ]
     },
     {
@@ -27952,6 +27991,19 @@
       "touchesRoles": []
     },
     {
+      "id": "TS-PACKAGES-CONTRACT-TEST-CERTIFICATION-DATES-TEST-TS",
+      "file": "packages/contract/test/certification-dates.test.ts",
+      "kind": "CONTRACT",
+      "surface": "contract",
+      "describes": [
+        "addMonthsToDay"
+      ],
+      "cases": [],
+      "caseCount": 0,
+      "touches": [],
+      "touchesRoles": []
+    },
+    {
       "id": "TS-PACKAGES-CONTRACT-TEST-DAILY-CLOSE-TEST-TS",
       "file": "packages/contract/test/daily-close.test.ts",
       "kind": "CONTRACT",
@@ -33456,6 +33508,164 @@
         "manager",
         "technician",
         "customer"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-CERTIFICATIONS-TEST-TS",
+      "file": "server/tests/certifications.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "a member of staff and their certificates",
+        "another organization",
+        "the attached scan",
+        "expiry",
+        "completing a training course linked to a type",
+        "expiry reminders",
+        "the inbox",
+        "a branch that is not the employee’s",
+        "reminders after a change",
+        "type codes and dates",
+        "a certificate a course issued where the type wants its document",
+        "a holder who has left",
+        "certificate types saved at the same moment"
+      ],
+      "cases": [
+        "reads their own and nobody else’s",
+        "cannot write one, by the route or past it",
+        "is refused to a customer account",
+        "gets 404 for our records, and sees none of them",
+        "cannot lend us its document, nor can another employee’s file be attached",
+        "is uploaded and downloaded by HR, who hold no document-management grant",
+        "is worked out from today in the organization’s own zone",
+        "takes its date from the type’s validity, and needs the document a type asks for",
+        "issues exactly one, and keeps the completion while it is active",
+        "issues one for an enrolment entered as already completed",
+        "uses the type’s lead time, fires once, and goes quiet on revoke",
+        "does not remind about a certificate a newer one has replaced",
+        "says a certificate is running out without saying whose, which or when",
+        "reads neither the scan nor a way to it",
+        "cannot take back a completion whose certificate it can no longer see",
+        "puts the old certificate’s alert back when its renewal is revoked",
+        "reminds once about one expiry date, whatever the reminder time becomes",
+        "leaves out an alert whose certificate is no longer active",
+        "counts the days from the organization’s day, not the UTC one",
+        "takes the next free code when the counted one is already in use",
+        "says the document is missing until one is filed",
+        "is not reminded about, and their open alert leaves the list",
+        "each get a code of their own",
+        "and so do training courses"
+      ],
+      "caseCount": 24,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/certifications/types",
+          "norm": "certifications/types"
+        },
+        {
+          "method": "POST",
+          "path": "/certifications/records",
+          "norm": "certifications/records"
+        },
+        {
+          "method": "GET",
+          "path": "/certifications/records",
+          "norm": "certifications/records"
+        },
+        {
+          "method": "GET",
+          "path": "/certifications/mine",
+          "norm": "certifications/mine"
+        },
+        {
+          "method": "POST",
+          "path": "/certifications/records/${own._id}/revoke",
+          "norm": "certifications/records/*/revoke"
+        },
+        {
+          "method": "PATCH",
+          "path": "/certifications/records/${own._id}",
+          "norm": "certifications/records/*"
+        },
+        {
+          "method": "PATCH",
+          "path": "/certifications/types/${generic}",
+          "norm": "certifications/types/*"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/certifications/documents",
+          "norm": "certifications/documents"
+        },
+        {
+          "method": "GET",
+          "path": "/certifications/records/${row._id}/file",
+          "norm": "certifications/records/*/file"
+        },
+        {
+          "method": "POST",
+          "path": "/training/enrolments",
+          "norm": "training/enrolments"
+        },
+        {
+          "method": "GET",
+          "path": "/training/enrolments",
+          "norm": "training/enrolments"
+        },
+        {
+          "method": null,
+          "path": "/training/enrolments/${enrolment._id}",
+          "norm": "training/enrolments/*"
+        },
+        {
+          "method": "GET",
+          "path": "/document-expiries",
+          "norm": "document-expiries"
+        },
+        {
+          "method": "POST",
+          "path": "/document-expiries/${raised[0].id}/acknowledge",
+          "norm": "document-expiries/*/acknowledge"
+        },
+        {
+          "method": "GET",
+          "path": "/notifications",
+          "norm": "notifications"
+        },
+        {
+          "method": "GET",
+          "path": "/documents/${documentId}/file",
+          "norm": "documents/*/file"
+        },
+        {
+          "method": "GET",
+          "path": "/training/courses/TRN-0007",
+          "norm": "training/courses/*"
+        },
+        {
+          "method": "PATCH",
+          "path": "/training/courses/${course._id}",
+          "norm": "training/courses/*"
+        },
+        {
+          "method": "GET",
+          "path": "/certifications/types",
+          "norm": "certifications/types"
+        },
+        {
+          "method": "POST",
+          "path": "/training/courses",
+          "norm": "training/courses"
+        }
+      ],
+      "touchesRoles": [
+        "hr",
+        "technician",
+        "owner",
+        "customer",
+        "manager",
+        "advisor"
       ]
     },
     {
@@ -60388,6 +60598,108 @@
         "hr",
         "technician",
         "customer"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-TRAINING-SESSIONS-TEST-TS",
+      "file": "server/tests/training-sessions.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "booking and attendance",
+        "a member of staff and their training",
+        "another organization",
+        "a branch manager who may book, beside another branch’s people",
+        "a seat for a leaver",
+        "another branch’s session, read because one is booked on it",
+        "enrolments filed before the branch followed the employee"
+      ],
+      "cases": [
+        "holds no more people than there are seats, and frees a seat on removal",
+        "records attendance only once the session is held, and never before it starts",
+        "reads their own, session included, even when another branch enrolled them",
+        "writes nothing, by the route or past it",
+        "gets 404 for our sessions and bookings",
+        "is held to the seats they cannot see, and told how many those are",
+        "books again after an attendance without waiting on the old session’s lock",
+        "sees a branch course’s session only in that branch, and a booked outsider still reads theirs",
+        "is refused",
+        "cannot be written by that reader: 404, by the route and past it",
+        "are moved to the employee’s branch by 0209"
+      ],
+      "caseCount": 11,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/training/sessions",
+          "norm": "training/sessions"
+        },
+        {
+          "method": "POST",
+          "path": "/training/sessions/${session._id}/enrolments",
+          "norm": "training/sessions/*/enrolments"
+        },
+        {
+          "method": "GET",
+          "path": "/training/courses/TRN-0007",
+          "norm": "training/courses/*"
+        },
+        {
+          "method": "PATCH",
+          "path": "/training/courses/${course._id}",
+          "norm": "training/courses/*"
+        },
+        {
+          "method": "DELETE",
+          "path": "/training/sessions/${session._id}/enrolments/${attendee.enrolmentId}",
+          "norm": "training/sessions/*/enrolments/*"
+        },
+        {
+          "method": "PATCH",
+          "path": "/training/sessions/${future._id}",
+          "norm": "training/sessions/*"
+        },
+        {
+          "method": null,
+          "path": "/training/sessions/${started._id}/enrolments/${booked.attendees[0].enrolmentId}",
+          "norm": "training/sessions/*/enrolments/*"
+        },
+        {
+          "method": "GET",
+          "path": "/training/mine",
+          "norm": "training/mine"
+        },
+        {
+          "method": "GET",
+          "path": "/training/sessions",
+          "norm": "training/sessions"
+        },
+        {
+          "method": null,
+          "path": "/training/sessions/${session._id}",
+          "norm": "training/sessions/*"
+        },
+        {
+          "method": "POST",
+          "path": "/training/enrolments",
+          "norm": "training/enrolments"
+        },
+        {
+          "method": "GET",
+          "path": "/training/enrolments",
+          "norm": "training/enrolments"
+        },
+        {
+          "method": "PATCH",
+          "path": "/training/sessions/${past._id}/enrolments/${booked.attendees[0].enrolmentId}",
+          "norm": "training/sessions/*/enrolments/*"
+        }
+      ],
+      "touchesRoles": [
+        "hr",
+        "technician",
+        "owner",
+        "manager"
       ]
     },
     {

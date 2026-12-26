@@ -1,5 +1,38 @@
 {
-  "generatedAt": "2026-12-23",
-  "open": 0,
-  "blockers": []
+  "generatedAt": "2026-12-26",
+  "open": 2,
+  "blockers": [
+    {
+      "id": "BLK-013",
+      "severity": "HIGH",
+      "title": "1 rendered capabilities have no backend collection yet",
+      "detail": "They show an honest empty state naming the missing collection rather than fixture data. Cleared per capability as the API grows to serve it.",
+      "owner": "05",
+      "wave": "W3",
+      "inventorySource": "project-control/MASTER_REGISTRY.json flags:NO_BACKEND",
+      "inventoryCount": 1,
+      "backendLandedCount": 0,
+      "screens": [
+        {
+          "screenId": "D-My-Training",
+          "name": "My-Training",
+          "title": "My-Training",
+          "route": "/my-training",
+          "surface": "app",
+          "module": "dashboard",
+          "domain": "workshop",
+          "purpose": "Staff screen routed from a `*_ROUTES` table in routes/index.tsx; it has no design or feature-map entry.",
+          "owner": "08"
+        }
+      ]
+    },
+    {
+      "id": "BLK-012",
+      "severity": "HIGH",
+      "title": "2 rendering capabilities are visited but assert nothing",
+      "detail": "The route is checked but no content assertion covers it. A visit with no assertion is the weakest possible test.",
+      "owner": "07",
+      "wave": "W2"
+    }
+  ]
 }

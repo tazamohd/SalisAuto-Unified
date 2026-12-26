@@ -1548,6 +1548,8 @@ const EXPECTED_TEXT = {
   '/purchase-order-detail': "Purchase order not found",
   '/part-detail': "Part not found",
   '/goods-receipt': "Purchase order not found",
+  '/certifications': "Certifications",
+  '/my-training': "My-Training",
 }
 
 // ── Overrides for registry titles that don't match rendered text ──────────────

@@ -3,7 +3,7 @@
 // from this, so a capability cannot exist without appearing in coverage.
 import type { RegistryEntry } from '../registry-types'
 
-export const REGISTRY_GENERATED_AT = '2026-12-25'
+export const REGISTRY_GENERATED_AT = '2026-12-26'
 
 export const REGISTRY: readonly RegistryEntry[] = [
   {
@@ -5064,6 +5064,49 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "B-responsive",
     "status": "PRODUCTION_READY",
     "flags": [],
+    "inNav": false,
+    "designSource": null,
+    "designMobileSource": null,
+    "featureMapSource": null
+  },
+  {
+    "screenId": "D-Certifications",
+    "name": "Certifications",
+    "title": "Certifications",
+    "route": "/certifications",
+    "surface": "app",
+    "shell": "AppShell",
+    "module": "hr",
+    "category": "PRODUCT",
+    "domain": "workshop",
+    "owner": "08",
+    "mobileType": "B-responsive",
+    "status": "DATA_BACKED",
+    "flags": [
+      "NO_CONTENT_ASSERTION"
+    ],
+    "inNav": false,
+    "designSource": null,
+    "designMobileSource": null,
+    "featureMapSource": null
+  },
+  {
+    "screenId": "D-My-Training",
+    "name": "My-Training",
+    "title": "My-Training",
+    "route": "/my-training",
+    "surface": "app",
+    "shell": "AppShell",
+    "module": "dashboard",
+    "category": "PRODUCT",
+    "domain": "workshop",
+    "owner": "08",
+    "mobileType": "B-responsive",
+    "status": "IMPLEMENTED",
+    "flags": [
+      "NO_CONTENT_ASSERTION",
+      "NO_BACKEND"
+    ],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,

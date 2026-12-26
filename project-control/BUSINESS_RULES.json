@@ -8,7 +8,7 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "Every entry names the function that enforces it. A rule with no function here is a rule nothing enforces.",
   "totals": {
-    "rules": 172,
+    "rules": 174,
     "guards": 33,
     "calculations": 4,
     "constants": 35
@@ -141,6 +141,28 @@
       "messages": [],
       "enforcedIn": "packages/contract/src/rules/bank-reconciliation.ts",
       "evidence": "packages/contract/src/rules/bank-reconciliation.ts"
+    },
+    {
+      "id": "BR-CERTIFICATION-addMonthsToDay",
+      "name": "addMonthsToDay",
+      "domain": "certification",
+      "kind": "HELPER",
+      "statement": "`day` plus whole months, held to the end of a shorter month.",
+      "section": null,
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/certification.ts",
+      "evidence": "packages/contract/src/rules/certification.ts"
+    },
+    {
+      "id": "BR-CERTIFICATION-certificateStateOn",
+      "name": "certificateStateOn",
+      "domain": "certification",
+      "kind": "HELPER",
+      "statement": "A certificate is valid through its expiry date and expired the day after.",
+      "section": null,
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/certification.ts",
+      "evidence": "packages/contract/src/rules/certification.ts"
     },
     {
       "id": "BR-COMMISSIONS-commissionAmountHalalas",
