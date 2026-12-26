@@ -7,6 +7,9 @@
  *  `sum(...)` in SQL over the whole tenant scope, never over a page, and every
  *  sum is a `bigint` cast of integer halalas. Turning those into figures is
  *  the service's job (`finance-reports.service.ts`).
+ *
+ *  One exception to the row level security: `customerCashForBranch` reads two
+ *  totals through a database function that sees past the caller's branch.
  */
 import { sql, type SQL, type SQLWrapper } from 'drizzle-orm'
 import { INVOICE_PAYABLE_STATUSES } from '@salis/contract'
@@ -319,7 +322,10 @@ export async function debitNoteOutputVat(
  *  the entry that reversed it, as it does in the ledger, so a closed month
  *  does not change afterwards. A cancelled refund is the mirror of that.
  *
- *  Every date here is a `date` the organization recorded, never an instant. */
+ *  Every date here is a `date` the organization recorded, never an instant.
+ *
+ *  For a caller who sees the whole organization. A branch's own figure is
+ *  `customerCashForBranch`: the same rows and dates, by invoice branch. */
 export async function customerCash(
   tx: Tx,
   range: DateRange,
@@ -363,6 +369,24 @@ export async function customerCash(
            coalesce(sum(refunded), 0)::bigint as refunded
       from moved
   `)
+  return row
+}
+
+/** The same money for a caller confined to one branch, by the branch of the
+ *  invoice it settles rather than the branch of whoever took it.
+ *
+ *  `customer_cash_for_branch()` (`drizzle/0212`) reads it, because `r_branch`
+ *  hides a payment taken elsewhere on this branch's invoice. It returns these
+ *  two totals for the caller's own branch and nothing else. Money on account
+ *  settles no invoice, so it stays with the branch that took it. */
+export async function customerCashForBranch(
+  tx: Tx,
+  range: DateRange,
+): Promise<{ received: number; refunded: number } | undefined> {
+  const [row] = await rows<{ received: number; refunded: number }>(
+    tx,
+    sql`select received, refunded from customer_cash_for_branch(${range.from}::date, ${range.to}::date)`,
+  )
   return row
 }
 

@@ -119,10 +119,10 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/accounting/payment-terms/bulk-delete` | accounting:? | generated | — | 1 |
 | POST | `/api/v1/accounting/payment-terms/bulk-update` | accounting:? | generated | — | 1 |
 | GET | `/api/v1/accounting/payment-terms/export` | accounting:? | generated | — | 1 |
-| GET | `/api/v1/accounting/payments` | accounting:? | generated | — | 2 |
-| POST | `/api/v1/accounting/payments` | accounting:c | explicit | yes | 11 |
+| GET | `/api/v1/accounting/payments` | accounting:? | generated | — | 3 |
+| POST | `/api/v1/accounting/payments` | accounting:c | explicit | yes | 12 |
 | GET | `/api/v1/accounting/payments/:id` | accounting:? | generated | — | 1 |
-| POST | `/api/v1/accounting/payments/:id/cancel` | accounting:e | explicit | yes | 4 |
+| POST | `/api/v1/accounting/payments/:id/cancel` | accounting:e | explicit | yes | 5 |
 | GET | `/api/v1/accounting/payments/:id/history` | accounting:v | explicit | — | 1 |
 | GET | `/api/v1/accounting/payments/export` | accounting:? | generated | — | 1 |
 | GET | `/api/v1/accounting/periods` | accounting:v | explicit | — | 2 |
