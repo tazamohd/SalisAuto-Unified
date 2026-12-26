@@ -247,7 +247,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/job-holds/:id/release` | jobcards:e | explicit | — | 2 |
 | GET | `/api/v1/job-totals` | jobcards:v | explicit | — | 1 |
 | GET | `/api/v1/job-totals/:id` | jobcards:v | explicit | — | 1 |
-| GET | `/api/v1/jobs` | jobcards:? | generated | — | 21 |
+| GET | `/api/v1/jobs` | jobcards:? | generated | — | 22 |
 | POST | `/api/v1/jobs` | jobcards:? | generated | — | 35 |
 | DELETE | `/api/v1/jobs/:id` | jobcards:? | generated | — | 10 |
 | GET | `/api/v1/jobs/:id` | jobcards:? | generated | — | 29 |
@@ -268,7 +268,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/jobs/:id/qc-result` | jobcards:a | explicit | — | 2 |
 | GET | `/api/v1/jobs/:id/repair-guides` | jobcards:v | explicit | — | 2 |
 | GET | `/api/v1/jobs/:id/repair-guides/:guideId` | jobcards:v | explicit | — | 1 |
-| PUT | `/api/v1/jobs/:id/repair-guides/:guideId/steps/:key` | jobcards:e | explicit | — | 1 |
+| PUT | `/api/v1/jobs/:id/repair-guides/:guideId/steps/:key` | jobcards:e | explicit | — | 2 |
 | POST | `/api/v1/jobs/:id/transition` | jobcards:e | explicit | — | 24 |
 | GET | `/api/v1/jobs/:id/work-lines` | jobcards:v | explicit | — | 5 |
 | POST | `/api/v1/jobs/:id/work-lines/:lineId/done` | jobcards:e | explicit | — | 2 |
@@ -302,7 +302,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/reception/queue` | appointments:v | explicit | — | 2 |
 | POST | `/api/v1/reception/queue` | appointments:c | explicit | — | 2 |
 | POST | `/api/v1/reception/queue/:id/transition` | appointments:e | explicit | — | 1 |
-| POST | `/api/v1/repair-guides` | jobcards:c | explicit | — | 1 |
+| POST | `/api/v1/repair-guides` | jobcards:c | explicit | — | 2 |
 | GET | `/api/v1/repair-guides/:id` | jobcards:v | explicit | — | 1 |
 | PUT | `/api/v1/repair-guides/:id` | jobcards:c | explicit | — | 1 |
 | GET | `/api/v1/reports/declined-jobs` | estimates:v | explicit | — | 1 |

@@ -39058,6 +39058,7 @@
       "capability": "CAP-WORKSHOP",
       "tests": [
         "TS-APP-E2E-LIVE-REPAIR-GUIDE-SPEC-TS",
+        "TS-APP-E2E-LIVE-ZZ-SHOT-SPEC-TS",
         "TS-SERVER-TESTS-API-TEST-TS",
         "TS-SERVER-TESTS-BI-REPORTS-TEST-TS",
         "TS-SERVER-TESTS-BRAND-PROFILE-TEST-TS",
@@ -40012,6 +40013,7 @@
       ],
       "capability": "CAP-WORKSHOP",
       "tests": [
+        "TS-APP-E2E-LIVE-ZZ-SHOT-SPEC-TS",
         "TS-SERVER-TESTS-REPAIR-GUIDES-TEST-TS"
       ]
     },
@@ -55933,6 +55935,7 @@
       ],
       "capability": "CAP-WORKSHOP",
       "tests": [
+        "TS-APP-E2E-LIVE-ZZ-SHOT-SPEC-TS",
         "TS-SERVER-TESTS-REPAIR-GUIDES-TEST-TS"
       ]
     },

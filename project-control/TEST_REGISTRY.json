@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1356,
-    "cases": 12884,
+    "suites": 1358,
+    "cases": 12901,
     "byKind": {
       "INVENTORY_INTEGRITY": 504,
       "ACCESSIBILITY": 22,
-      "E2E": 979,
+      "E2E": 980,
       "FINANCIAL_INTEGRITY": 853,
       "SECURITY": 364,
-      "UNIT_OR_API": 9385,
+      "UNIT_OR_API": 9401,
       "CONTRACT": 754,
       "DATA_FIDELITY": 23
     }
@@ -2919,6 +2919,50 @@
           "method": null,
           "path": "/job-card-detail",
           "norm": "job-card-detail"
+        }
+      ],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-E2E-LIVE-ZZ-SHOT-SPEC-TS",
+      "file": "app/e2e/live/zz-shot.spec.ts",
+      "kind": "E2E",
+      "surface": "browser",
+      "describes": [],
+      "cases": [
+        "shots"
+      ],
+      "caseCount": 1,
+      "touches": [
+        {
+          "method": "GET",
+          "path": "/api/v1/jobs",
+          "norm": "jobs"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/repair-guides",
+          "norm": "repair-guides"
+        },
+        {
+          "method": "PUT",
+          "path": "/api/v1/jobs/${job._id}/repair-guides/${g.id}/steps/${g.steps[0].key}",
+          "norm": "jobs/*/repair-guides/*/steps/*"
+        },
+        {
+          "method": null,
+          "path": "/technician-kb",
+          "norm": "technician-kb"
+        },
+        {
+          "method": null,
+          "path": "/tmp/claude-0/s/541002117526/scratchpad/shots44/",
+          "norm": "tmp/*/s/*/scratchpad/shots44"
+        },
+        {
+          "method": null,
+          "path": "/tmp/claude-0/s/541002117526/scratchpad/shots44/edit.png",
+          "norm": "tmp/*/s/*/scratchpad/shots44/edit.png"
         }
       ],
       "touchesRoles": []
@@ -19913,7 +19957,7 @@
         "is titled as the board draws it, with the service-bulletin chip translated",
         "shows a step count only when one is recorded, never \"undefined\" or a zero",
         "shows the library first, then one guide with a way back",
-        "keeps both panels and the 44px field on a desktop",
+        "keeps both panels and the board’s 48px field on a desktop",
         "still shows the empty state on the phone library"
       ],
       "caseCount": 8,
@@ -49381,6 +49425,39 @@
         "parts",
         "accountant"
       ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-MESSAGING-MSEGAT-TEST-TS",
+      "file": "server/tests/messaging-msegat.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "Msegat configuration",
+        "msegatClient",
+        "one-time codes through Msegat (OTP_TRANSPORT=live)",
+        "campaigns, reminders and status on Msegat"
+      ],
+      "cases": [
+        "is configured by its three keys alone, and never claims WhatsApp",
+        "names the missing MSEGAT_* keys, not the Unifonic ones",
+        "reads a blank MSEGAT_API_BASE as Msegat's own address",
+        "refuses to start with an address that would carry the key unencrypted",
+        "sends exactly the request Msegat's guide documents and keeps the bulk id",
+        "sends once more, a second later, when Msegat was too busy to process it",
+        "gives up after the second busy answer",
+        "never repeats an HTTP 500, whose outcome is not known",
+        "refuses a WhatsApp template send rather than pretending to deliver one",
+        "texts the code to the normalised number and attributes the ledger row to msegat",
+        "reports SMS and only SMS to the channel picker",
+        "refuses a WhatsApp pick with a reason that names Msegat, and sends nothing",
+        "marks the ledger row failed, with the reason and without the key, when Msegat refuses",
+        "tells a half-configured deployment exactly what to set",
+        "counts a refused number instead of stopping the campaign",
+        "refuses dispatch and reminders on a half-configured deployment, naming the msegat keys"
+      ],
+      "caseCount": 16,
+      "touches": [],
+      "touchesRoles": []
     },
     {
       "id": "TS-SERVER-TESTS-MESSAGING-SMSGATE-TEST-TS",

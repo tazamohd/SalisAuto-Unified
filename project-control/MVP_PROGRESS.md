@@ -11,7 +11,7 @@ Base at start: `main` @ `3e1ae523` (PR #531). Main holds migration 0182.
 
 ## Lanes
 
-Status as checked on 2026-12-26 03:35 UTC. Main is at `20c17752a` (#603) and holds migrations up to
+Status as checked on 2026-12-26 04:05 UTC. Main is at `5fe656fe5` (#611) and holds migrations up to
 0211. "Green" means every check that ran on that head passed (optional sweeps skipped).
 
 **Lanes 1 and 2 are merged, and so are #510 and #591 of lane 3, #509, #516, #517, #557, #582 and #588 of lane 4, #566 and #560 of lane 5a,
@@ -53,6 +53,7 @@ Merged from 24 to 26 Dec:
 | #604 | technician KPIs, shift rotation, staff certificates and training sessions (merged 26 Dec) |
 | #609 | two server tests that would have failed from 1 January or at random (merged 26 Dec) |
 | #603 | the iPhone and Android apps: live builds, store requirements, and account deletion that also erases a customer's phone number, PIN and trusted devices (merged 26 Dec) |
+| #611 | this file (merged 26 Dec) |
 
 Several sessions work on this repository at the same time. On 24 Dec two of them built the same thing twice
 (#581 and the first version of #582, and the date fix in #585). Before starting an item, check the open pull
@@ -92,9 +93,11 @@ requests and say in the pull request which audit ID it covers.
 | — | Phone sign-in asks for the authenticator code (other session) | #589 | | merged 24 Dec. #584 was the same fix and is closed as a duplicate | none |
 | — | Workshop fixes, boards and the quality check screen (other session) | #527 | | merged 25 Dec | 0197 to 0205 on main |
 | — | Workforce: KPI series, rotation, certifications, training sessions | #604 | | merged 26 Dec | 0209, 0210 and 0211 on main |
-| — | Card payment in the customer app | #607 | | merged 26 Dec, up to the provider boundary. Waiting for the owner to choose a provider | 0207 on main |
+| — | Card payment in the customer app | #607 | | merged 26 Dec, up to the provider boundary | 0207 on main |
+| — | Card payment: one Moyasar account per workshop (follow-up to #607) | not open yet | `claude/card-payment-per-workshop` | being built to the owner's decisions of 26 Dec | next free number, if it needs one |
+| — | Msegat as the SMS provider | #613 | `claude/msegat-sms` | draft, checks running. Written from Msegat's published guide; not yet used with a real account | none |
 | — | Driver document reminders | #608 | | merged 26 Dec | 0208 on main |
-| — | iPhone and Android apps | #603 | | merged 26 Dec. Not in the stores: that needs the owner's Apple and Google accounts | none |
+| — | iPhone and Android apps | #603 | | merged 26 Dec. Not in the stores yet. The owner has opened the Apple and Google accounts; next are the signing keys, Firebase and the build secrets (`docs/22_PORTALS_CHANNELS/MOBILE_RELEASE.md` §11) | none |
 
 **Two older permission faults are fixed on main by #586:** a role limit saved by someone who works in one branch now
 reaches staff in other branches, and removing every permission from a role in the bulk editor no longer puts the
@@ -147,15 +150,26 @@ GitHub secret is malformed, so no staging backup has been proved restorable. The
 
 Decided by the owner on 26 Dec 2026, for the launch on 22 Feb 2027:
 
-- SMS goes through **Msegat**. A patch for it was written on 23 Dec outside this repository; the owner is to supply it.
+- SMS goes through **Msegat**. The patch written on 23 Dec was not found, so the owner asked for a new one: #613.
   The sender name still needs an attested letter.
 - ZATCA: a pilot workshop connects first, not Salisco. The workshop is not chosen yet.
 - Staffing: technician KPIs, rotation, certificates and training are all built before launch. HR records
   certificates, with no check by an outside body.
 - Part requests (D-096): in a new workshop the owner, the manager and the storekeeper can approve them. Nobody approves
   their own, and each workshop can change the list.
-- Card payment in the customer app is in the MVP and ready at launch. The provider is not chosen, and no new provider
-  connection is built until it is. This replaces the proposal in `decisions/DEC-MVP-PAYMENT.md`.
+- Card payment in the customer app is in the MVP and ready at launch. This replaces the proposal in `decisions/DEC-MVP-PAYMENT.md`.
+- How card payment works, decided later on 26 Dec. The provider is **Moyasar**. Each workshop has its own Moyasar
+  account and the money goes straight to that workshop's bank; Salisco never collects it.
+  1. Card refunds: the owner, a manager or an accountant, within their current limits, against an issued credit note.
+  2. No part payment: the full balance only.
+  3. Only the workshop's owner can add or change its Moyasar keys.
+  4. The first workshops are VAT-registered and have an approved Moyasar account. Card payment stays off for every other
+     workshop.
+  5. mada, Visa and Mastercard, plus Apple Pay if Moyasar turns it on in time.
+  6. Saved cards come after launch.
+  7. The workshop pays Moyasar's fee. It is not added to the customer's bill.
+  8. A payment that could not be applied to an invoice is refunded by the owner, a manager or an accountant on the
+     Payments screen, as #607 already does.
 - The iPhone and Android apps are both in the stores at launch.
 - Pay figures are hidden from managers on staff and payroll screens (root `DECISIONS.md`, D-1).
 - The value of declined work is hidden from technicians. The page itself stays.
@@ -194,7 +208,7 @@ None of these steps has been run on staging or production yet.
    (audit rows G2, G3).
 2. Done on 24 Dec: #572, #510, #509, #516, #581, #580, #585, #517, #582, #589, #588, #586, #591.
 3. Done on 25 Dec: #555, #556, #557, #540, #558, #595, #596, #527, #560, #599, #600, #601.
-4. Done on 26 Dec: #602, #607, #608, #604, #609, #603.
+4. Done on 26 Dec: #602, #607, #608, #604, #609, #603, #611.
 5. Deploy main to staging, run the two backfills, then price the parts there (steps above).
 6. #559, only after the part costs are filled in on every real database.
 7. Lane 9 final audit.
@@ -262,12 +276,15 @@ After each merge every other open lane merges main in and re-runs its checks.
     required.
 25. Should an accountant still be able to change the default payment term? Answered 25 Dec: yes, keep it.
 26. Which provider takes card payments in the customer app? The app side is on main since #607. A Moyasar connection exists in the code and has never been run
-    against a real account; any other provider needs a new one. The owner opens the merchant account.
+    against a real account; any other provider needs a new one. Answered 26 Dec: Moyasar, with one account per workshop, opened by that workshop.
 27. Which workshop connects to ZATCA first?
-28. Where is the Msegat patch written on 23 Dec? SMS cannot go live until it is in this repository.
+28. Where is the Msegat patch written on 23 Dec? Answered 26 Dec: it was not found, and a new one is in #613. Still
+    needed from the owner before SMS works: an active sender name, the server's IP address registered with Msegat, and
+    the account settings entered on the server.
 29. How is a technician's utilisation counted? #604 uses billed hours over available hours, counts them on the day the
     invoice is issued, and credits the assigned technician. Confirm or change.
-30. When will the Apple and Google store accounts be opened? Neither app can be submitted before that.
+30. When will the Apple and Google store accounts be opened? Answered 26 Dec: both are open.
+31. Which workshops start with card payment? Each needs a VAT number and an approved Moyasar account.
 
 ## Staging results
 
