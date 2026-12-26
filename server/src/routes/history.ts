@@ -63,10 +63,20 @@ function presentEntry(principal: Principal, collectionKey: string, row: history.
     /* Defence in depth: the trail's snapshots pass through the same redaction
      * the live rows do, the collection's own rules included, so a field a role may not see on the record is not
      * handed back through its history either. */
-    before: redact(principal, wrap(row.before), REDACTIONS[collectionKey]),
-    after: redact(principal, wrap(row.after), REDACTIONS[collectionKey]),
+    before: redact(principal, snapshot(collectionKey, row.before), REDACTIONS[collectionKey]),
+    after: redact(principal, snapshot(collectionKey, row.after), REDACTIONS[collectionKey]),
     activities: activitiesOf(history.trailFactOf(row)),
   }
+}
+
+/** The snapshot as the trail may show it. An inbox row's text is read from the
+ *  row, not from its trail: nobody edits it, and the trail would keep wording
+ *  that has since been taken off the row for naming a person. */
+function snapshot(collectionKey: string, value: unknown): Record<string, unknown> {
+  const wrapped = wrap(value)
+  if (collectionKey !== 'notifications') return wrapped
+  const { message: _message, ...rest } = wrapped
+  return rest
 }
 
 /** `redact` operates on an object; a scalar or null audit payload is wrapped so

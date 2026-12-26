@@ -12,7 +12,7 @@
 
 # Domain — Administration and platform
 
-**Status:** GENERATED · **Capability:** CAP-PLATFORM · **Sources as of:** 2026-12-25
+**Status:** GENERATED · **Capability:** CAP-PLATFORM · **Sources as of:** 2026-12-26
 
 ## Purpose and scope
 
@@ -195,12 +195,12 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | PUT | `/api/v1/job-timer/settings` | settings:e | explicit | — | 2 |
 | GET | `/api/v1/notification-preferences` | — | explicit | — | 1 |
 | PUT | `/api/v1/notification-preferences/:category` | — | explicit | — | 1 |
-| GET | `/api/v1/notifications` | dashboard:? | generated | — | 6 |
+| GET | `/api/v1/notifications` | dashboard:? | generated | — | 7 |
 | POST | `/api/v1/notifications` | dashboard:? | generated | — | 4 |
 | DELETE | `/api/v1/notifications/:id` | dashboard:? | generated | — | 3 |
 | GET | `/api/v1/notifications/:id` | dashboard:? | generated | — | 6 |
 | PATCH | `/api/v1/notifications/:id` | dashboard:? | generated | — | 3 |
-| GET | `/api/v1/notifications/:id/history` | dashboard:v | explicit | — | 1 |
+| GET | `/api/v1/notifications/:id/history` | dashboard:v | explicit | — | 2 |
 | POST | `/api/v1/notifications/bulk-delete` | dashboard:? | generated | — | 2 |
 | POST | `/api/v1/notifications/bulk-update` | dashboard:? | generated | — | 3 |
 | POST | `/api/v1/notifications/events` | dashboard:c | explicit | — | 2 |

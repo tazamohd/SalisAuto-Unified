@@ -83,14 +83,15 @@ export function registerCommissionRoutes(app: FastifyInstance, deps: RouteDeps):
     }
     const { id } = request.params as { id: string }
     /* A rule can be moved onto or off one employee by a patch, so a role that
-     * is not given pay changes no rule's amount or target. */
+     * is not given pay changes no rule's amount or target; and nothing at all
+     * on a rule that is one employee's, which `updateRule` refuses. */
     const { rateBps, fixedHalalas, employeeId, type } = parsed.data
     if (payHidden(principal) && [rateBps, fixedHalalas, employeeId, type].some((value) => value !== undefined)) {
       throw forbidden('Your role cannot see salaries, so it cannot change a commission amount.', { en: 'Your role cannot see salaries, so it cannot change a commission amount.', ar: 'دورك لا يطّلع على الرواتب، لذا لا يمكنه تغيير مبلغ العمولة.' })
     }
 
     const row = await withTenant(deps.db, principal, (tx) =>
-      commissions.updateRule(tx, principal, id, parsed.data, metaOf(request)),
+      commissions.updateRule(tx, principal, id, parsed.data, metaOf(request), { payHidden: payHidden(principal) }),
     )
     return presentRule(principal, row)
   })

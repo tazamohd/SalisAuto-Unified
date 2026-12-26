@@ -381,11 +381,13 @@ async function fileAlertNotification(
   try {
     return await deps.notifier.emit(
       { orgId: input.orgId, branchId: null },
-      events.documentExpiring({
-        subjectLabel: input.alert.subjectLabel,
-        expiryDate: input.alert.expiryDate,
-        severity: input.alert.severity,
-      }),
+      input.alert.subjectKind === 'driver'
+        ? events.driverDocumentExpiring({ severity: input.alert.severity })
+        : events.documentExpiring({
+            subjectLabel: input.alert.subjectLabel,
+            expiryDate: input.alert.expiryDate,
+            severity: input.alert.severity,
+          }),
     )
   } catch {
     return undefined
