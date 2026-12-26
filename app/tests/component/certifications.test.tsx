@@ -96,6 +96,13 @@ describe('a person’s own certificates and training', () => {
     expect(screen.queryByRole('button', { name: /revoke|save/i })).toBeNull()
   })
 
+  it('says what will appear on an empty page, with no filter to blame', async () => {
+    renderScreen(MyTraining, { role: 'technician' })
+    expect(await screen.findByText('Certificates HR records for you appear here.')).toBeTruthy()
+    expect(screen.getByText('Training sessions HR adds you to appear here.')).toBeTruthy()
+    expect(screen.queryByText(/current filters/)).toBeNull()
+  })
+
   it('says so when the login has no employee record', async () => {
     api.reads['certifications/mine'] = { linked: false, rows: [] }
     api.reads['training/mine'] = { linked: false, rows: [] }
