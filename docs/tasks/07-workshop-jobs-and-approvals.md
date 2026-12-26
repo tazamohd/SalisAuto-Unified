@@ -1084,7 +1084,7 @@ Acceptance: Reproduce on the identified build and role; record data mode and exp
 **Selected-job workshop navigation**
 
 - Priority / suggested owner: P2 / Unassigned
-- Status: Open
+- Status: Closed — connected for this release (product owner, 2026-12-26)
 - Workstream / phase: Capability disposition / API/product scope
 - Dependencies: REM-T00; REM-T05; REM-T18
 - Source: LIVE unavailable-feature table and page inventory
@@ -1102,9 +1102,9 @@ Acceptance: Reproduce on the identified build and role; record data mode and exp
 - **Wrong stage and read-only.** Unchanged: each screen's action still asks `useJobStage` for the grant of its own move, and the server decides (`workshop-stage-grants.test.tsx`, `workshop-stage-gate-targets.test.tsx`).
 - **Tests.** `app/tests/component/workshop-chosen-job.test.tsx` opens all eight screens with no card and checks the list, that no action is offered and that the server is never asked for the first card; it also covers paging, empty, failed and Arabic states, a link to a missing card, and the technician's page. `app/e2e/live/api-043-chosen-job.spec.ts` does it in a browser against the real API and database.
 - **Not changed.** `/estimate-detail` opened with no `?id=` still shows the first estimate, with its approve and reject buttons. That is an estimate, not a job card, so it is recorded here as a follow-up.
-- **Disposition:** awaiting the product owner. The evidence supports "connected for this release".
+- **Disposition:** connected for this release. The product owner decided this on 2026-12-26, based on the evidence above.
 
-- [ ] Evidence and closure disposition recorded.
+- [x] Evidence and closure disposition recorded.
 
 ### API-044
 

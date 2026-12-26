@@ -7152,7 +7152,7 @@
     {
       "path": "orchestration/DECISION-GATES.md",
       "section": "orchestration",
-      "bytes": 9681,
+      "bytes": 9741,
       "lines": 91,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
@@ -9803,7 +9803,7 @@
     {
       "path": "tasks/07-workshop-jobs-and-approvals.md",
       "section": "tasks",
-      "bytes": 138180,
+      "bytes": 138262,
       "lines": 1329,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
