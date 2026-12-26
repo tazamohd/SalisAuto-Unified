@@ -20,6 +20,11 @@ region (`me-central2`)**, purchased through the reseller **CNTXT**, and SMS goes
 the only deploy path the repository ships, for stage, delivery and production alike — one VPS, Caddy for TLS, an external
 PostgreSQL 16, and a guarded migrator. There is no separate production stack to build.
 
+> **Settle this before Step 1 (found 2026-12-14).** `api.salisauto.app` answers from the
+> staging VPS today, and this page gives that name to production. Pointing it at the new VPS
+> would take staging offline. Either move staging first (`deploy/env/stage/.env.example`
+> suggests `api.stage.salisauto.app`) or give production another name.
+
 ---
 
 ## Step 0 — Rent these five things

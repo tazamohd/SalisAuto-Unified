@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-26",
+  "generatedAt": "2026-12-14",
   "generator": "tools/docs/generators/control.mjs",
   "statusValues": [
     "MISSING",
@@ -2367,8 +2367,8 @@
     {
       "path": "29_OPERATIONS_DEVOPS/PRODUCTION_SETUP_CHECKLIST.md",
       "section": "29_OPERATIONS_DEVOPS",
-      "bytes": 23454,
-      "lines": 431,
+      "bytes": 23797,
+      "lines": 436,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,
@@ -7097,7 +7097,7 @@
     {
       "path": "orchestration/AGENCY-AGENT-PLAN.md",
       "section": "orchestration",
-      "bytes": 29158,
+      "bytes": 29288,
       "lines": 480,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
