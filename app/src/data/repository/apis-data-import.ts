@@ -7,9 +7,9 @@
  *  create schema into the first paint. `customer-app-contract-parity.test.ts`
  *  fails on any drift, so the screen still cannot offer a column the server
  *  refuses. */
-import type { GenericImportEntity, OdooImportEntity, OdooImportResult } from '@contract'
+import type { OdooImportEntity, OdooImportResult, TemplateImportEntity } from '@contract'
 
-export type ImportEntityKey = GenericImportEntity
+export type ImportEntityKey = TemplateImportEntity
 export type OdooImportEntityKey = OdooImportEntity
 export type { OdooImportResult }
 
@@ -26,6 +26,20 @@ export const IMPORT_COLUMNS: Readonly<Record<ImportEntityKey, readonly string[]>
   fleets: ['name', 'contractStatus', 'contractType', 'contractValueHalalas', 'contractStartDate', 'contractEndDate', 'renewalDate', 'contactName', 'contactPhone', 'contactEmail'],
   leads: ['name', 'company', 'valueHalalas', 'source', 'stage', 'leadDate', 'score'],
   towProviders: ['name', 'phone', 'status', 'notes'],
+  'canned-jobs': [
+    'name',
+    'nameAr',
+    'category',
+    'description',
+    'service',
+    'standardMinutes',
+    'lineDescription',
+    'lineDescriptionAr',
+    'lineKind',
+    'qty',
+    'unitPriceHalalas',
+    'partSku',
+  ],
 }
 
 /** `IMPORT_MAX_ROWS` in the contract. */
@@ -59,4 +73,5 @@ export const IMPORT_EXPORT_PATHS: Readonly<Record<ImportEntityKey, string>> = {
   fleets: 'fleets',
   leads: 'crm/leads',
   towProviders: 'towing/providers',
+  'canned-jobs': 'canned-jobs',
 }
