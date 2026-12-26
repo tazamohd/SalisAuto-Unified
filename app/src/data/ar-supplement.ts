@@ -5427,7 +5427,6 @@ export const AR_SUPPLEMENT: Record<string, string> = {
 
   /* ── BOARD-049: technicians and bays ── */
   "Utilisation today": "نسبة الإشغال اليوم",
-  "Billed ÷ clocked": "المفوتر ÷ المسجّل",
   "Unassigned jobs": "مهام غير مسندة",
   "on leave": "في إجازة",
   "on break": "في استراحة",
@@ -5439,8 +5438,6 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "None overdue": "لا توجد متأخرة",
   "hours worked": "ساعة عمل",
   "Over the expected duration": "تجاوزت المدة المتوقعة",
-  "Working now": "يعمل الآن",
-  "Job paused": "المهمة متوقفة مؤقتًا",
   "Free now": "متاح الآن",
   "Off shift": "خارج المناوبة",
   "The last shift has no clock-out": "آخر مناوبة بلا تسجيل خروج",
