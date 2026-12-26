@@ -12,7 +12,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-12-25
 
-1327 spec files containing 12615 test cases.
+1330 spec files containing 12631 test cases.
 
 ## What this document claims, and what it does not
 
@@ -22,7 +22,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
-| UNIT_OR_API | 973 | 9172 | Handler behaviour, repository seam, presentation |
+| UNIT_OR_API | 976 | 9188 | Handler behaviour, repository seam, presentation |
 | E2E | 146 | 975 | Whole journeys through the browser, including content assertions |
 | FINANCIAL_INTEGRITY | 78 | 805 | Money arithmetic, VAT, invoice and payment consistency |
 | CONTRACT | 61 | 750 | The shared rule functions both sides depend on |
@@ -35,8 +35,8 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Surface | Suites | Cases |
 | --- | --- | --- |
-| server | 447 | 5610 |
-| app | 670 | 5507 |
+| server | 449 | 5619 |
+| app | 671 | 5514 |
 | browser | 165 | 1107 |
 
 ## Suites
@@ -546,6 +546,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/component/technician-attendance.test.tsx` | UNIT_OR_API | 5 | technician |
 | `app/tests/component/technician-job-timer.test.tsx` | UNIT_OR_API | 14 | technician, owner |
 | `app/tests/component/technician-kb-search.test.tsx` | UNIT_OR_API | 6 | technician |
+| `app/tests/component/technician-kpis.test.tsx` | UNIT_OR_API | 7 | technician, hr, advisor, owner |
 | `app/tests/component/technician-leaderboards.test.tsx` | UNIT_OR_API | 9 | owner |
 | `app/tests/component/technician-management.test.tsx` | UNIT_OR_API | 7 | owner |
 | `app/tests/component/technician-my-jobs-phone.test.tsx` | UNIT_OR_API | 3 | qc, technician |
@@ -1319,6 +1320,8 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `server/tests/taxes.test.ts` | ACCESSIBILITY | 7 | owner, accountant, advisor |
 | `server/tests/technician-active.test.ts` | UNIT_OR_API | 3 | technician, owner |
 | `server/tests/technician-assigned-count.test.ts` | UNIT_OR_API | 9 | technician, manager |
+| `server/tests/technician-kpis-series.test.ts` | UNIT_OR_API | 2 | — |
+| `server/tests/technician-kpis.test.ts` | UNIT_OR_API | 7 | technician, hr, manager |
 | `server/tests/technician-leaderboard.test.ts` | UNIT_OR_API | 9 | manager, owner, advisor, technician, qc, frontdesk, supplier, hr, accountant |
 | `server/tests/technician-profile.test.ts` | UNIT_OR_API | 7 | technician, customer |
 | `server/tests/technician-scope.test.ts` | UNIT_OR_API | 5 | technician, manager |

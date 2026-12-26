@@ -10,7 +10,7 @@
 
 # API — hr
 
-**Status:** GENERATED · **Sources as of:** 2026-12-24 · 85 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-12-25 · 86 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -71,6 +71,7 @@
 | POST | `/api/v1/performance/criteria/bulk-delete` | hr:? | token | `performanceCriteria` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/performance/criteria/bulk-update` | hr:? | token | `performanceCriteria` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/performance/criteria/export` | hr:? | token | `performanceCriteria` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/reports/technician-kpis/:technicianId/series` | hr:v | token | — | — | 1 | `server/src/routes/technician-kpis.ts` |
 | GET | `/api/v1/reports/technician-leaderboard` | hr:v | token | — | — | 1 | `server/src/routes/technician-leaderboard.ts` |
 | GET | `/api/v1/timesheets` | hr:? | token | `timesheets` | — | 4 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/timesheets` | hr:? | token | `timesheets` | — | 6 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |

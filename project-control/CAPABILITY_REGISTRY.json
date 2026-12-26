@@ -50,8 +50,8 @@
     "capabilities": 18,
     "screensMapped": 472,
     "screensTotal": 472,
-    "endpointsMapped": 1612,
-    "endpointsTotal": 1612
+    "endpointsMapped": 1615,
+    "endpointsTotal": 1615
   },
   "capabilities": [
     {
@@ -1481,7 +1481,7 @@
       ],
       "objective": "OBJ-CAPACITY",
       "objectiveName": "Use technician capacity well",
-      "endpointCount": 134,
+      "endpointCount": 136,
       "endpoints": [
         "API-GET-COMMISSIONS-RULES",
         "API-POST-COMMISSIONS-RULES",
@@ -1562,6 +1562,8 @@
         "API-PERFORMANCECRITERIA-POSTBULK-DELETE",
         "API-PERFORMANCECRITERIA-POSTBULK-UPDATE",
         "API-PERFORMANCECRITERIA-GETEXPORT",
+        "API-GET-REPORTS-TECHNICIAN-KPIS-TECHNICIANID-SERIES",
+        "API-GET-REPORTS-TECHNICIAN-KPIS-DAY-LENGTHS",
         "API-GET-REPORTS-TECHNICIAN-LEADERBOARD",
         "API-STAFFSCHEDULES-GET-LIST",
         "API-STAFFSCHEDULES-POST-LIST",
@@ -1667,6 +1669,8 @@
         "BR-TECHNICIAN-KPIS-EXPECTED_MINUTES_MAX",
         "BR-TECHNICIAN-KPIS-EXPECTED_MINUTES_MIN",
         "BR-TECHNICIAN-KPIS-KPI_FORMULAS",
+        "BR-TECHNICIAN-KPIS-kpiFigures",
+        "BR-TECHNICIAN-KPIS-kpiSeries",
         "BR-TECHNICIAN-KPIS-medianMinutes",
         "BR-TECHNICIAN-KPIS-productivityBps",
         "BR-TECHNICIAN-KPIS-qualityBps",
@@ -2072,7 +2076,7 @@
       ],
       "objective": "OBJ-RETENTION",
       "objectiveName": "Retain customers",
-      "endpointCount": 18,
+      "endpointCount": 19,
       "endpoints": [
         "API-GET-PORTAL-CHAT-THREADS",
         "API-GET-PORTAL-CHAT-THREADS-ID",
@@ -2091,7 +2095,8 @@
         "API-GET-PORTAL-TECHNICIAN-PARTS",
         "API-GET-PORTAL-TECHNICIAN-SOFTWARE",
         "API-GET-TECHNICIAN-PROFILE-ME",
-        "API-PATCH-TECHNICIAN-PROFILE-ME"
+        "API-PATCH-TECHNICIAN-PROFILE-ME",
+        "API-GET-TECHNICIAN-PROFILE-ME-KPIS"
       ],
       "screenCount": 42,
       "screens": [

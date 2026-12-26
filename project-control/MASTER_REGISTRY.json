@@ -13418,6 +13418,7 @@
       "dataBacked": true,
       "dataSource": [
         "appointments",
+        "reports/technician-kpis/day-lengths",
         "technicians"
       ],
       "crud": {
@@ -24686,6 +24687,7 @@
       "dataBacked": true,
       "dataSource": [
         "technician-profile/me",
+        "technician-profile/me/kpis",
         "timeClockEntries"
       ],
       "crud": {

@@ -139,7 +139,7 @@
       "scope": "NOT_FROZEN",
       "screens": 4,
       "dataBacked": 4,
-      "endpoints": 66
+      "endpoints": 67
     },
     {
       "capability": "CAP-HR",
@@ -147,7 +147,7 @@
       "scope": "MVP_REQUIRED",
       "screens": 12,
       "dataBacked": 12,
-      "endpoints": 48
+      "endpoints": 49
     },
     {
       "capability": "CAP-HR",
@@ -203,7 +203,7 @@
       "scope": "MVP_REQUIRED",
       "screens": 40,
       "dataBacked": 40,
-      "endpoints": 18
+      "endpoints": 19
     },
     {
       "capability": "CAP-PORTALS",
@@ -301,8 +301,8 @@
       "ok": true
     },
     "endpoints": {
-      "total": 1612,
-      "attributed": 1612,
+      "total": 1615,
+      "attributed": 1615,
       "ok": true
     },
     "surfaces": [

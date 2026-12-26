@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1327,
-    "cases": 12615,
+    "suites": 1330,
+    "cases": 12631,
     "byKind": {
       "INVENTORY_INTEGRITY": 504,
       "ACCESSIBILITY": 22,
       "E2E": 975,
       "FINANCIAL_INTEGRITY": 805,
       "SECURITY": 364,
-      "UNIT_OR_API": 9172,
+      "UNIT_OR_API": 9188,
       "CONTRACT": 750,
       "DATA_FIDELITY": 23
     }
@@ -16915,6 +16915,34 @@
       ]
     },
     {
+      "id": "TS-APP-TESTS-COMPONENT-TECHNICIAN-KPIS-TEST-TSX",
+      "file": "app/tests/component/technician-kpis.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "technician portal profile",
+        "HR technician profile",
+        "technician schedule"
+      ],
+      "cases": [
+        "shows the technician their own hours and utilisation",
+        "says utilisation is not available rather than assuming a day length",
+        "has an empty state for four weeks with nothing recorded",
+        "offers a retry when the hours cannot be loaded",
+        "asks for that technician’s series",
+        "does not ask on behalf of a role without HR view",
+        "shows no utilisation figure when the server knows no day length"
+      ],
+      "caseCount": 7,
+      "touches": [],
+      "touchesRoles": [
+        "technician",
+        "hr",
+        "advisor",
+        "owner"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-COMPONENT-TECHNICIAN-LEADERBOARDS-TEST-TSX",
       "file": "app/tests/component/technician-leaderboards.test.tsx",
       "kind": "UNIT_OR_API",
@@ -19309,7 +19337,7 @@
         "on the demo build, says the booking was refused and shows no confirmation",
         "refuses to book without a time, a service or a vehicle, and says what is missing",
         "tells a role without the create grant that it cannot book",
-        "lists technicians with a utilization bar",
+        "draws utilisation over the technician’s own day, and none where the day length is unknown",
         "groups today's appointments under their technician, and leaves other days out"
       ],
       "caseCount": 13,
@@ -59561,6 +59589,63 @@
       ],
       "touchesRoles": [
         "technician",
+        "manager"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-TECHNICIAN-KPIS-SERIES-TEST-TS",
+      "file": "server/tests/technician-kpis-series.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "kpiSeries"
+      ],
+      "cases": [
+        "splits weeks on the policy week start and clips them to the range",
+        "reports utilisation as unavailable, never an assumed eight hours, when a worked day has no length"
+      ],
+      "caseCount": 2,
+      "touches": [],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-SERVER-TESTS-TECHNICIAN-KPIS-TEST-TS",
+      "file": "server/tests/technician-kpis.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "technician KPI series"
+      ],
+      "cases": [
+        "buckets clocked, billed and published minutes on the Riyadh day for HR",
+        "gives the technician their own series and none of a colleague’s minutes",
+        "tells an account with no technician record that it is not linked",
+        "refuses a technician the HR series, a colleague’s and their own alike",
+        "answers 404 for another organization’s technician",
+        "uses the policy standard day for a worked day with no published shift",
+        "gives day lengths from the published shift, else the standard day; own entry only for a technician"
+      ],
+      "caseCount": 7,
+      "touches": [
+        {
+          "method": null,
+          "path": "/reports/technician-kpis/${id}/series",
+          "norm": "reports/technician-kpis/*/series"
+        },
+        {
+          "method": null,
+          "path": "/technician-profile/me/kpis",
+          "norm": "technician-profile/me/kpis"
+        },
+        {
+          "method": null,
+          "path": "/reports/technician-kpis/day-lengths",
+          "norm": "reports/technician-kpis/day-lengths"
+        }
+      ],
+      "touchesRoles": [
+        "technician",
+        "hr",
         "manager"
       ]
     },

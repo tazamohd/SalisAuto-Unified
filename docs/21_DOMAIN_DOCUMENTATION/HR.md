@@ -12,11 +12,11 @@
 
 # Domain — HR and payroll
 
-**Status:** GENERATED · **Capability:** CAP-HR · **Sources as of:** 2026-12-24
+**Status:** GENERATED · **Capability:** CAP-HR · **Sources as of:** 2026-12-25
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-CAPACITY** (Use technician capacity well). It comprises 21 screens, 134 API endpoints and 3 entities, gated by the `hr`, `technicians`, `performance`, `timeclock` permission modules.
+This domain serves the objective **OBJ-CAPACITY** (Use technician capacity well). It comprises 21 screens, 136 API endpoints and 3 entities, gated by the `hr`, `technicians`, `performance`, `timeclock` permission modules.
 
 
 ## Actors
@@ -144,6 +144,8 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/performance/criteria/bulk-delete` | hr:? | generated | — | 1 |
 | POST | `/api/v1/performance/criteria/bulk-update` | hr:? | generated | — | 1 |
 | GET | `/api/v1/performance/criteria/export` | hr:? | generated | — | 1 |
+| GET | `/api/v1/reports/technician-kpis/:technicianId/series` | hr:v | explicit | — | 1 |
+| GET | `/api/v1/reports/technician-kpis/day-lengths` | technicians:v | explicit | — | 1 |
 | GET | `/api/v1/reports/technician-leaderboard` | hr:v | explicit | — | 1 |
 | GET | `/api/v1/staff-schedules` | technicians:? | generated | — | 1 |
 | POST | `/api/v1/staff-schedules` | technicians:? | generated | — | 2 |
@@ -213,6 +215,8 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | BR-TECHNICIAN-KPIS-EXPECTED_MINUTES_MAX | `EXPECTED_MINUTES_MAX` | CONSTANT | `packages/contract/src/rules/technician-kpis.ts` |
 | BR-TECHNICIAN-KPIS-EXPECTED_MINUTES_MIN | Minutes a garage will accept as an expected duration for one job card. The upper bound is a day of clock time; a longer job is recorded as the work it is, not as one expectation nobody can read. Mirrored by the `job_cards_expected_minutes_chk` CHECK in drizzle/0106. | CONSTANT | `packages/contract/src/rules/technician-kpis.ts` |
 | BR-TECHNICIAN-KPIS-KPI_FORMULAS | The formulas as the API states them and the help text prints them — one source, so the screen cannot describe a different division from the one above. `expression` is deliberately not translated: it is arithmetic over named quantities, and the sentence beside it on the screen is what gets an Arabic translation. | CONSTANT | `packages/contract/src/rules/technician-kpis.ts` |
+| BR-TECHNICIAN-KPIS-kpiFigures | `kpiFigures` | HELPER | `packages/contract/src/rules/technician-kpis.ts` |
+| BR-TECHNICIAN-KPIS-kpiSeries | Every day of `from`..`to`, folded into day or week buckets. A day with no records is still in its bucket, as zeroes. `days` outside the range are ignored. | HELPER | `packages/contract/src/rules/technician-kpis.ts` |
 | BR-TECHNICIAN-KPIS-medianMinutes | The median of a list of whole minutes, rounded half-up on an even count. A median, not a mean: one job that sat overnight because the part was late would drag a mean into a duration nobody should be held to, and the pause that made it late may well have been rejected (so it is in the net time by CC-01's rule). The median ignores it. Null for an empty list. | HELPER | `packages/contract/src/rules/technician-kpis.ts` |
 | BR-TECHNICIAN-KPIS-productivityBps | *Productivity** — how much of the time the technician was at work turned into expected job time. productivity = expected minutes of completed jobs / attended minutes `attendedMinutes` is the clocked attendance from `time_clock_entries` (`worked_minutes`, which is already net of breaks), not the job timer. This is the classic "sold hours over attended hours": it falls when a technician is at the workshop without booked work against them. Null when they clocked no attendance in the window. | HELPER | `packages/contract/src/rules/technician-kpis.ts` |
 | BR-TECHNICIAN-KPIS-qualityBps | *Quality** — first-time-right share. quality = (completed jobs − completed jobs with a comeback) / completed jobs Not one minus rework, and the difference is the point: rework counts *comebacks* (a job redone twice contributes two), quality counts *jobs* that came back at all (that job contributes one). A technician with few jobs each redone repeatedly scores far worse on rework than on quality, and a reader who sees both knows which it is. Always within 0…10_000 bps by construction, since `jobsWithComeback <= completedJobs`. | HELPER | `packages/contract/src/rules/technician-kpis.ts` |
