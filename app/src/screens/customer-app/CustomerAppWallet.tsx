@@ -151,10 +151,10 @@ function StoreCredit({ credit }: { credit: CustomerCreditView }) {
               <>
                 {formatDate(movement.createdAt, language)}
                 {movement.documentCode ? (
-                  <>
-                    {' · '}
-                    <span dir="ltr">{movement.documentCode}</span>
-                  </>
+                  /* Its own line: beside the date it was cut short on a phone. */
+                  <span className="block">
+                    <bdi dir="ltr">{movement.documentCode}</bdi>
+                  </span>
                 ) : null}
               </>
             }

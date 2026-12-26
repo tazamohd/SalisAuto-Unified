@@ -24,6 +24,8 @@ export type OrgDecisionInput =
    *  rows): the editor offers a picker over those terms instead of a free
    *  text box, and the stored value is the term's id. */
   | { kind: 'paymentTerm' }
+  /** An on/off setting: the editor offers On and Off, and stores a boolean. */
+  | { kind: 'boolean' }
   | { kind: 'json' }
 
 function unitOf(key: string): Extract<OrgDecisionInput, { kind: 'integer' }>['unit'] {
@@ -37,7 +39,7 @@ function unitOf(key: string): Extract<OrgDecisionInput, { kind: 'integer' }>['un
 }
 
 /** The editor input for `key`, read off its schema. Anything that is not a
- *  plain integer or string — an array of limits, an object — is edited as JSON
+ *  plain integer, string or boolean — an array of limits, an object — is edited as JSON
  *  and still validated against the full schema by `PUT /org-decisions/:key`.
  *
  *  Read through zod 4's public getters (`isInt`, `minValue`/`maxValue`,
@@ -57,6 +59,7 @@ export function describeOrgDecisionInput(key: string, schema: z.ZodTypeAny): Org
   while (s instanceof z.ZodOptional) s = s.unwrap() as z.ZodTypeAny
   const chosen = (value: number | null) =>
     value === null || Math.abs(value) >= Number.MAX_SAFE_INTEGER ? null : value
+  if (s instanceof z.ZodBoolean) return { kind: 'boolean' }
   if (s instanceof z.ZodNumber) {
     if (!s.isInt) return { kind: 'json' }
     return { kind: 'integer', min: chosen(s.minValue), max: chosen(s.maxValue), unit: unitOf(key) }

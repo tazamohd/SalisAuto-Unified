@@ -382,7 +382,7 @@ export function DeliveryBilling({
                     </span>
                   ) : null}
                 </div>
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                   {row.status === 'draft' && mayIssue ? (
                     <Button size="sm" onClick={() => void issueDraft(row)} disabled={busy}>
                       <Icon name="Send" size={14} />

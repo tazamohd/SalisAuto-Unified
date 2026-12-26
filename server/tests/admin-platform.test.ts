@@ -56,6 +56,8 @@ describe('org settings editor support', () => {
     expect(zone).toMatchObject({ input: { kind: 'text', format: 'timeZone' } })
     const waste = rows.find((r) => r.key === 'environment.monthlyWasteLimits')
     expect(waste).toMatchObject({ input: { kind: 'json' } })
+    const credit = rows.find((r) => r.key === 'payments.storeCreditEnabled')
+    expect(credit).toMatchObject({ input: { kind: 'boolean' } })
   })
 
   it('returns a key to "not configured" on DELETE, audited, and only with the module’s edit grant', async () => {

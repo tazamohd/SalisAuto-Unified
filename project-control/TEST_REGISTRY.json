@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1246,
-    "cases": 11856,
+    "suites": 1248,
+    "cases": 11857,
     "byKind": {
       "INVENTORY_INTEGRITY": 499,
       "ACCESSIBILITY": 22,
       "E2E": 967,
       "FINANCIAL_INTEGRITY": 744,
       "SECURITY": 347,
-      "UNIT_OR_API": 8540,
+      "UNIT_OR_API": 8541,
       "CONTRACT": 714,
       "DATA_FIDELITY": 23
     }
@@ -20591,6 +20591,23 @@
       ]
     },
     {
+      "id": "TS-APP-TESTS-ORG-DECISIONS-BOOLEAN-TEST-TSX",
+      "file": "app/tests/org-decisions-boolean.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "an on/off setting in the organization decisions editor"
+      ],
+      "cases": [
+        "shows a stored off as Off, not as unset"
+      ],
+      "caseCount": 1,
+      "touches": [],
+      "touchesRoles": [
+        "owner"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-ORG-DECISIONS-PAYMENT-TERM-TEST-TSX",
       "file": "app/tests/org-decisions-payment-term.test.tsx",
       "kind": "FINANCIAL_INTEGRITY",
@@ -26905,6 +26922,19 @@
         "refuses unknown keys rather than silently ignoring them"
       ],
       "caseCount": 11,
+      "touches": [],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-PACKAGES-CONTRACT-TEST-ORG-DECISION-BOOLEAN-INPUT-TEST-TS",
+      "file": "packages/contract/test/org-decision-boolean-input.test.ts",
+      "kind": "CONTRACT",
+      "surface": "contract",
+      "describes": [
+        "describeOrgDecisionInput for an on/off setting"
+      ],
+      "cases": [],
+      "caseCount": 0,
       "touches": [],
       "touchesRoles": []
     },

@@ -117,7 +117,7 @@ function toField(row: OrgDecisionEditorRow): string {
   if (value === null || value === undefined) return ''
   const input = row.input
   if (input.kind === 'json') return JSON.stringify(value, null, 2)
-  if (input.kind === 'text' || input.kind === 'paymentTerm') return String(value)
+  if (input.kind === 'text' || input.kind === 'paymentTerm' || input.kind === 'boolean') return String(value)
   const n = Number(value)
   if (input.unit === 'halalas') return halalasToSarInput(n)
   if (input.unit === 'bps') return bpsToPercent(n)
@@ -135,6 +135,9 @@ function fromField(row: OrgDecisionEditorRow, raw: string, t: (s: string) => str
       return { error: t('Not valid JSON.') }
     }
   }
+  if (input.kind === 'boolean') {
+    return raw === 'true' || raw === 'false' ? { value: raw === 'true' } : { error: t('Choose On or Off.') }
+  }
   if (input.kind === 'text') return raw.trim() ? { value: raw.trim() } : { error: t('Enter a value.') }
   if (input.kind === 'paymentTerm') return raw.trim() ? { value: raw.trim() } : { error: t('Choose a payment term.') }
   let n: number | null
@@ -151,6 +154,7 @@ function UnitHint({ row }: { row: OrgDecisionEditorRow }) {
   const { t } = usePreferences()
   const input = row.input
   if (input.kind === 'json') return <>{t('JSON, checked against the setting’s schema when saved')}</>
+  if (input.kind === 'boolean') return null
   if (input.kind === 'paymentTerm') return <>{t('One of the organization’s payment terms')}</>
   if (input.kind === 'text') return <>{input.format === 'timeZone' ? t('An IANA time zone, e.g. Asia/Riyadh') : t('Text')}</>
   const unit =
@@ -179,6 +183,13 @@ function DisplayValue({ row, terms }: { row: OrgDecisionEditorRow; terms: readon
       <code dir="ltr" className="block max-h-32 overflow-auto whitespace-pre-wrap rounded bg-inset px-2 py-1 font-mono text-[11.5px] text-body">
         {JSON.stringify(value)}
       </code>
+    )
+  }
+  if (input.kind === 'boolean') {
+    return (
+      <span className="font-semibold text-heading" data-testid="setting-value">
+        {t(value === true ? 'On' : 'Off')}
+      </span>
     )
   }
   if (input.kind === 'text') return <span dir="ltr" className="font-mono text-body">{String(value)}</span>
@@ -246,6 +257,12 @@ function SettingEditor({ row, title, terms }: { row: OrgDecisionEditorRow; title
               </option>
             )
           })}
+      </Select>
+    ) : input.kind === 'boolean' ? (
+      <Select value={draft} onChange={(e) => setDraft(e.target.value)} aria-label={title}>
+        <option value="">{t('Choose On or Off')}</option>
+        <option value="true">{t('On')}</option>
+        <option value="false">{t('Off')}</option>
       </Select>
     ) : input.kind === 'json' ? (
       <Textarea value={draft} onChange={(e) => setDraft(e.target.value)} rows={4} dir="ltr" aria-label={title} className="font-mono text-[12px]" />
