@@ -15,7 +15,7 @@ import { PageHeader } from '@/components/ui/PageHeader'
 import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { Toggle } from '@/components/ui/Toggle'
 import { useToast } from '@/components/ui/Toast'
-import { MobileCard, MobileCardHeader, MobileCardRow, MobilePageHeader } from '@/components/shell/MobileShell'
+import { MobileCard, MobileCardHeader, MobilePageHeader } from '@/components/shell/MobileShell'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import {
@@ -517,7 +517,8 @@ export function SystemIntegrations() {
                     }
                     trailing={<IntegrationStatusBadge status={row.status} />}
                   />
-                  <MobileCardRow value={evidence(row)} />
+                  {/* Not a MobileCardRow: that cuts a sentence short. */}
+                  <div className="text-[13px] text-body">{evidence(row)}</div>
                   {controls(row)}
                   {credentials(row)}
                   {isCard(row) ? <CardPaymentSetup setup={cardSetup} /> : null}

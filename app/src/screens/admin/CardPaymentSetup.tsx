@@ -5,6 +5,7 @@ import { Icon } from '@/components/ui/Icon'
 import { ErrorState, Loading } from '@/components/ui/States'
 import { Toggle } from '@/components/ui/Toggle'
 import { useToast } from '@/components/ui/Toast'
+import { useDateFormat } from '@/lib/formatDate'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { API_URL, integrationCenterApi, RepositoryError, type CardPaymentsSetupView } from '@/data/repository'
 
@@ -29,6 +30,7 @@ export function webhookAddress(path: string): string {
 
 export function CardPaymentSetup({ setup }: { setup: ReturnType<typeof useCardSetup> }) {
   const { t, rtl } = usePreferences()
+  const { dateTime } = useDateFormat()
   const toast = useToast()
   const queryClient = useQueryClient()
   const [copied, setCopied] = useState(false)
@@ -99,7 +101,7 @@ export function CardPaymentSetup({ setup }: { setup: ReturnType<typeof useCardSe
 
           <div className="flex flex-col gap-1">
             <span className="text-xs font-semibold text-heading">{t('Webhook address to add in Moyasar')}</span>
-            <span dir="ltr" translate="no" className="break-all font-mono text-xs text-body">
+            <span dir="ltr" translate="no" className="self-start break-all font-mono text-xs text-body">
               {address}
             </span>
             <div>
@@ -141,10 +143,7 @@ export function CardPaymentSetup({ setup }: { setup: ReturnType<typeof useCardSe
           )}
           {data.webhookReceivedAt ? (
             <p className="m-0 text-xs text-muted">
-              {t('Last message from Moyasar')}:{' '}
-              <span dir="ltr" translate="no">
-                {data.webhookReceivedAt.slice(0, 16).replace('T', ' ')}
-              </span>
+              {t('Last message from Moyasar')}: {dateTime(data.webhookReceivedAt)}
             </p>
           ) : null}
           {note(
