@@ -10,7 +10,7 @@
 
 # API — technicians
 
-**Status:** GENERATED · **Sources as of:** 2026-12-26 · 27 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-12-26 · 28 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -41,6 +41,7 @@
 | GET | `/api/v1/technicians/:id/history` | technicians:v | token | — | — | 1 | `server/src/routes/history.ts` |
 | PUT | `/api/v1/technicians/:id/skills` | technicians:e | token | — | — | 1 | `server/src/routes/technician-skills.ts` |
 | GET | `/api/v1/technicians/export` | technicians:? | token | `technicians` | — | 3 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/workshop/technicians/board` | technicians:v | token | — | — | 1 | `server/src/routes/workshop-ops/technician-board.ts` |
 
 ## Query contract for generated collection routes
 

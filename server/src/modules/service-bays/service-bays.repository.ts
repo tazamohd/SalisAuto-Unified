@@ -9,8 +9,9 @@
  */
 import { and, eq, isNull, ne, sql, type SQL } from 'drizzle-orm'
 import { BAY_OCCUPYING_STAGES } from '@salis/contract'
-import { jobCards, serviceBays, technicians } from '../../db/schema'
+import { appointments, jobCards, jobHolds, jobTimeEntries, serviceBays, technicians } from '../../db/schema'
 import type { Tx } from '../../db/tenant'
+import { netMinutesSoFar } from '../job-timer/job-timer.repository'
 
 export type BayJobRow = typeof jobCards.$inferSelect
 export type ServiceBayRow = typeof serviceBays.$inferSelect
@@ -37,6 +38,8 @@ export interface BayBoardRow {
   customer_name: string | null
   stage: string | null
   job_updated_at: string | Date | null
+  service: string | null
+  expected_minutes: number | string | null
   technician_id: string | null
   technician_name: string | null
 }
@@ -50,6 +53,7 @@ export function bayBoardRows(tx: Tx): Promise<BayBoardRow[]> {
           select b.id, b.code, b.name, b.name_ar, b.kind, b.status, b.blocked_reason, b.blocked_since,
                  j.id as job_id, j.code as job_code, j.vehicle_label, j.customer_name, j.stage,
                  j.updated_at as job_updated_at,
+                 j.service, j.expected_minutes,
                  t.id as technician_id, t.name as technician_name
             from ${serviceBays} b
             left join ${jobCards} j
@@ -59,6 +63,55 @@ export function bayBoardRows(tx: Tx): Promise<BayBoardRow[]> {
            where b.deleted_at is null
            order by b.code
         `,
+  )
+}
+
+const idList = (ids: readonly string[]) => sql.join(ids.map((id) => sql`${id}`), sql`, `)
+
+/** Net timer minutes so far per job. A live timer older than the longest
+ *  allowed shift was forgotten, so it is left out rather than counted as days
+ *  of work. A job with no timer has no row. */
+export function jobTimes(tx: Tx, orgId: string, jobIds: readonly string[], maxShiftMinutes: number) {
+  return rows<{ job_id: string; minutes: number | string; running: boolean }>(
+    tx,
+    sql`
+      select j.job_card_id as job_id, sum(${netMinutesSoFar(sql`now()`)})::int as minutes,
+             bool_or(j.status = 'running') as running
+        from ${jobTimeEntries} j
+       where j.org_id = ${orgId} and j.deleted_at is null and j.job_card_id in (${idList(jobIds)})
+         and (j.status = 'stopped' or now() - j.started_at <= make_interval(mins => ${maxShiftMinutes}::int))
+       group by j.job_card_id
+    `,
+  )
+}
+
+/** The open holds of these jobs: `parts` or `approval`. */
+export function openHolds(tx: Tx, orgId: string, jobIds: readonly string[]) {
+  return rows<{ job_id: string; reason: string }>(
+    tx,
+    sql`
+      select job_card_id as job_id, reason
+        from ${jobHolds}
+       where org_id = ${orgId} and deleted_at is null and released_at is null
+         and job_card_id in (${idList(jobIds)})
+       order by reason desc
+    `,
+  )
+}
+
+/** Each bay's next open booking still to start today, in the garage's zone. */
+export function nextBookings(tx: Tx, orgId: string, tz: string) {
+  return rows<{ bay_id: string; start_minute: number | string; vehicle: string; customer: string }>(
+    tx,
+    sql`
+      select distinct on (bay_id) bay_id, start_minute, vehicle_label as vehicle, customer_name as customer
+        from ${appointments}
+       where org_id = ${orgId} and deleted_at is null and bay_id is not null
+         and status in ('confirmed','awaiting')
+         and scheduled_date = (now() at time zone ${tz})::date
+         and start_minute >= extract(hour from now() at time zone ${tz}) * 60 + extract(minute from now() at time zone ${tz})
+       order by bay_id, start_minute, id
+    `,
   )
 }
 
