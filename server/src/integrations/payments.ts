@@ -95,6 +95,9 @@ export interface PaymentGateway {
   /** Run inside the transaction that opens a checkout: refuses when the
    *  workshop's card payment has changed since this gateway was built. */
   assertStillOffered?(tx: Tx): Promise<void>
+  /** Run first inside the transaction that writes a refund: refuses when the
+   *  keys changed since this gateway was built, and holds them until commit. */
+  assertAccountUnchanged?(tx: Tx): Promise<void>
   /** What the browser needs to tokenise a card — never a secret. */
   publicConfig(): { provider: string; publishableKey: string | null; currency: string; mock: boolean }
   createCheckout(request: CheckoutRequest): Promise<CheckoutResult>

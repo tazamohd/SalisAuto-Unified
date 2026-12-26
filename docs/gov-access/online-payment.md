@@ -30,7 +30,7 @@ and its owner turned card payment on. Production and delivery accept live keys o
 Turning it off stops new checkouts; open payments, notifications, reconciliation and
 refunds keep working.
 
-While a payment is open or a refund unresolved, the keys can be replaced for the same
+While a payment is open, a refund unresolved, or a card charge of the last week unconfirmed, the keys can be replaced for the same
 account only. After a move to another account, earlier payments are refunded from the old
 account's Moyasar dashboard.
 

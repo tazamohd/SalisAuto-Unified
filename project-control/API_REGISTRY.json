@@ -35602,7 +35602,7 @@
           "kind": "permission",
           "module": "settings",
           "action": "e",
-          "via": "write"
+          "via": "ownerFor"
         },
         {
           "kind": "staff-only"
@@ -35644,7 +35644,7 @@
           "kind": "permission",
           "module": "settings",
           "action": "e",
-          "via": "write"
+          "via": "ownerFor"
         },
         {
           "kind": "staff-only"
@@ -35723,7 +35723,7 @@
           "kind": "permission",
           "module": "settings",
           "action": "e",
-          "via": "write"
+          "via": "ownerFor"
         },
         {
           "kind": "staff-only"
@@ -46810,6 +46810,7 @@
         "TS-APP-TESTS-COMPONENT-APP-SHELL-TEST-TSX",
         "TS-APP-TESTS-UNIT-DESIGN-NAV-TEST-TS",
         "TS-SERVER-TESTS-AI-SAFETY-EVALS-TEST-TS",
+        "TS-SERVER-TESTS-CARD-PAYMENT-PER-WORKSHOP-TEST-TS",
         "TS-SERVER-TESTS-COVERAGE-PAYMENTS-LIST-TEST-TS"
       ]
     },

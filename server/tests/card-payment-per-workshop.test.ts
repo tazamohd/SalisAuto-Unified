@@ -1,15 +1,18 @@
 /** Each workshop takes card payments on its own Moyasar account. Two workshops,
  *  two fake accounts, one fake `fetch`: nothing leaves this machine. */
+import { readdirSync, readFileSync } from 'node:fs'
 import { sql } from 'drizzle-orm'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import type { FastifyInstance } from 'fastify'
 import type { RoleId } from '@salis/contract'
 import { withAuthPlane } from '../src/auth'
+import { systemPrincipal } from '../src/db/tenant'
 import { buildApp } from '../src/app'
 import { runCardReconcileTick } from '../src/jobs/card-payments'
 import { credentialSealer } from '../src/integrations/center/service'
 import type { FetchLike } from '../src/integrations/http'
 import { assertWorkshopOwner, keyProblem, workshopGateways } from '../src/modules/payments/card-account.service'
+import { reserveUnappliedRefund } from '../src/modules/payments/payments.service'
 import { ledgerFor } from '../src/routes/payments'
 import { cardConfig, connectWorkshop, keyValues, setVatNumber, useSealingKey, VAT_NUMBER } from './card-account-fixture'
 import { SEED, startHarness, type Harness } from './harness'
@@ -34,7 +37,13 @@ let accountB: MoyasarMock
 const secrets = new Map<string, { mock: MoyasarMock; accepted: string }>()
 
 const basic = (secret: string) => `Basic ${Buffer.from(`${secret}:`).toString('base64')}`
+/** When set, Moyasar's answer to a connection check waits for it. */
+let slowCheck: Promise<void> | null = null
+/** When true, the reply to a refund is lost on the way. */
+let loseRefundReply = false
 const fakeFetch: FetchLike = async (url, init) => {
+  if (slowCheck && String(url).endsWith('/payments')) await slowCheck
+  if (loseRefundReply && String(url).endsWith('/refund')) throw new Error('the reply was lost')
   const headers = (init?.headers ?? {}) as Record<string, string>
   const found = [...secrets].find(([secret]) => headers.authorization === basic(secret))?.[1]
   if (!found) return new Response('{"type":"authentication_error"}', { status: 401 })
@@ -404,6 +413,143 @@ describe('keys while money is in play', () => {
     expect((await saveKeys(stranger, B)).statusCode).toBe(200)
     expect((await check(B)).statusCode).toBe(200)
     expect((await turn(true, B)).statusCode).toBe(200)
+  })
+})
+
+describe('the migration', () => {
+  it('clears a check of the old deployment-wide keys, under row-level security, and leaves stored keys alone', async () => {
+    const folder = new URL('../drizzle/', import.meta.url)
+    const file = readdirSync(folder).find((name) => name.endsWith('_workshop_card_accounts.sql')) as string
+    const reset = readFileSync(new URL(file, folder), 'utf8').split('--> statement-breakpoint').at(-1) as string
+    const state = (orgId: string) =>
+      rows(sql`select status, credentials_digest is null as digest_gone, health_ok from integrations where org_id = ${orgId} and provider_key = 'card_gateway'`)
+    const before = await state(A.orgId)
+    expect(before).toMatchObject([{ digest_gone: false, health_ok: true }])
+    await rows(sql`update integrations set credentials_sealed = null, credentials_digest = 'old', health_ok = true, health_mode = 'live', health_checked_at = now(), health_detail = 'ok', health_detail_ar = 'ok', status = 'live' where org_id = ${B.orgId} and provider_key = 'card_gateway'`)
+    /* The application's own role: not a superuser, so the policies apply. */
+    const [role] = (await harness.handle.db.execute(sql`select rolsuper or rolbypassrls as exempt from pg_roles where rolname = current_user`)) as unknown as { exempt: boolean }[]
+    expect(role?.exempt).toBe(false)
+    await harness.handle.db.execute(sql.raw(reset))
+    expect(await state(B.orgId)).toEqual([{ status: 'not_connected', digest_gone: true, health_ok: null }])
+    expect(await state(A.orgId)).toEqual(before)
+  })
+})
+
+describe('things that happen at the same time', () => {
+  const other = keysOf('second_account_of_b')
+  let accountD: MoyasarMock
+  beforeAll(async () => {
+    accountD = await startMoyasarMock(other.secretKey)
+    secrets.set(other.secretKey, { mock: accountD, accepted: other.secretKey })
+    secrets.set(keysA.secretKey, { mock: accountA, accepted: keysA.secretKey })
+    for (const workshop of [A, B]) {
+      await rows(sql`update gateway_payments set status = 'failed', provider_ref = null where org_id = ${workshop.orgId} and status in ('initiated', 'unapplied', 'cancelled', 'expired')`)
+      await rows(sql`update gateway_refunds set status = 'failed' where org_id = ${workshop.orgId} and status = 'processing'`)
+    }
+    await connectWorkshop(app, harness, keysA, A)
+    await connectWorkshop(app, harness, keysB, B)
+  }, 60_000)
+  afterAll(() => accountD.close())
+
+  it('a slow connection check holds up neither checkouts nor webhooks, and its verdict never lands on other keys', async () => {
+    const made = await invoice()
+    let answer = () => {}
+    slowCheck = new Promise((resolve) => (answer = resolve))
+    const checking = check()
+    try {
+      const [page, delivery] = await Promise.all([
+        checkout(made._id),
+        webhook(A.orgId, keysA.webhookSecret, { id: 'evt_during_check', type: 'ping', data: {} }),
+      ])
+      expect(page.statusCode, page.body).toBe(201)
+      expect(delivery.statusCode).toBe(200)
+      expect((await saveKeys({ ...keysA, webhookSecret: 'a-new-webhook-secret-value' })).statusCode).toBe(200)
+    } finally {
+      answer()
+      slowCheck = null
+    }
+    expect((await checking).statusCode).toBe(409)
+    expect((await setup()).offered).toBe(false)
+    expect((await saveKeys(keysA)).statusCode).toBe(200)
+    expect((await check()).statusCode).toBe(200)
+  })
+
+  it('a refund prepared on one account is not sent once the keys have moved to another', async () => {
+    const paid = await opened(B, accountB)
+    accountB.pay(paid.ref)
+    expect((await confirm(paid.id, B)).json().outcome).toBe('captured')
+    const db = harness.handle.db
+    const gateway = await workshopGateways({
+      db,
+      config: cardConfig(BASE),
+      appEnv: 'test',
+      sealer: credentialSealer(process.env.AUTH_ENCRYPTION_KEY as string, true),
+      fetchImpl: fakeFetch,
+    }).forWorkshop(B.orgId)
+    const moved = await saveKeys(other, B)
+    expect(moved.statusCode, moved.body).toBe(200)
+    const reserve = withAuthPlane(db, (tx) =>
+      reserveUnappliedRefund(tx, systemPrincipal(B.orgId, 'test'), { gatewayPaymentId: paid.id, key: 'late-refund', gateway }),
+    )
+    await expect(reserve).rejects.toThrow('changed while')
+    expect((await saveKeys(keysB, B)).statusCode).toBe(200)
+    expect((await check(B)).statusCode).toBe(200)
+    expect((await turn(true, B)).statusCode).toBe(200)
+  })
+
+  it('a refund whose reply was lost keeps the keys in place', async () => {
+    const paid = await opened(B, accountB)
+    accountB.pay(paid.ref)
+    await confirm(paid.id, B)
+    const draft = await call('accountant', 'POST', `/invoices/${paid.invoice._id}/credit-notes`, { reasonCode: 'cancellation', reason: 'Cancelled' }, B)
+    await call('accountant', 'POST', `/credit-notes/${draft.json()._id}/issue`, {}, B)
+    loseRefundReply = true
+    try {
+      await call('accountant', 'POST', `/credit-notes/${draft.json()._id}/card-refund`, { gatewayPaymentId: paid.id }, B, `pw-refund-${++seq}`)
+    } finally {
+      loseRefundReply = false
+    }
+    expect((await saveKeys(other, B)).statusCode).toBe(409)
+    await rows(sql`update gateway_refunds set status = 'failed' where gateway_payment_id = ${paid.id}`)
+  })
+
+  it('another account’s old rows do not keep a paid checkout from being reconciled', async () => {
+    const mine = await opened()
+    accountA.pay(mine.ref)
+    await rows(sql`update gateway_payments set created_at = now() - interval '20 minutes' where id = ${mine.id}`)
+    await rows(sql`
+      insert into gateway_payments (id, org_id, branch_id, invoice_id, provider, account_ref, provider_ref, mode, amount_halalas, currency, status, created_at)
+      select 'F' || lpad(g::text, 25, '0'), ${A.orgId}, ${A.branchId}, ${mine.invoice._id}, 'moyasar', 'OLDACCOUNT', 'inv_old_' || g, 'hosted', 100, 'SAR', 'cancelled', now() - interval '2 days'
+      from generate_series(1, 50) g`)
+    const gateways = workshopGateways({
+      db: harness.handle.db,
+      config: cardConfig(BASE),
+      appEnv: 'test',
+      sealer: credentialSealer(process.env.AUTH_ENCRYPTION_KEY as string, true),
+      fetchImpl: fakeFetch,
+    })
+    await runCardReconcileTick({ db: harness.handle.db, gateways, ledger: ledgerFor(null) }, new Date())
+    expect(await statusOf(mine.id)).toBe('paid')
+  })
+
+  it('does not hand out a page that was opened on another account', async () => {
+    const page = await opened()
+    await rows(sql`update gateway_payments set account_ref = 'OLDACCOUNT' where id = ${page.id}`)
+    const again = await checkout(page.invoice._id)
+    expect(again.statusCode, again.body).toBe(201)
+    expect(again.json().gatewayPayment._id).not.toBe(page.id)
+  })
+
+  it('a card charge that was never confirmed keeps the keys in place for a week', async () => {
+    await rows(sql`update gateway_payments set status = 'failed', provider_ref = null where org_id = ${B.orgId} and status in ('initiated', 'unapplied', 'cancelled', 'expired')`)
+    const page = await opened(B, accountB)
+    const lost = (age: string) =>
+      rows(sql`update gateway_payments set mode = 'token', provider_ref = null, status = 'cancelled', created_at = now() - ${age}::interval where id = ${page.id}`)
+    await lost('2 days')
+    expect((await call('owner', 'DELETE', `${center}/credentials`, undefined, B)).statusCode).toBe(409)
+    await lost('8 days')
+    const removed = await call('owner', 'DELETE', `${center}/credentials`, undefined, B)
+    expect(removed.statusCode, removed.body).toBeLessThan(300)
   })
 })
 

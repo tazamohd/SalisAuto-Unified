@@ -47,6 +47,8 @@ const WEBHOOK = 'MOYASAR_WEBHOOK_SECRET'
 /** A shorter webhook secret is refused: it is all a webhook proves itself with. */
 export const WEBHOOK_SECRET_MIN = 16
 const WEBHOOK_CODE_TTL_MS = 30 * 60_000
+/** How long a card charge whose answer never came may still turn out paid. */
+const UNCONFIRMED_CHARGE_MS = 7 * 24 * 60 * 60_000
 const VAT_NUMBER = /^3\d{13}3$/
 
 export const webhookPathFor = (orgId: string) => `/api/v1/webhooks/payments/moyasar/${orgId}`
@@ -83,8 +85,8 @@ const BLOCKERS: Record<CardPaymentBlockerCode, LocalizedMessage> = {
 }
 
 const CHANGE_REFUSED: LocalizedMessage = {
-  en: 'Money is still in play on the current Moyasar account: a payment is open or waiting to be applied, a payment page opened in the last day can still be paid, or a refund is unsettled. Keys of the same account can be replaced at any time. Settle those first before removing the keys or moving to another account. Nothing was changed.',
-  ar: 'لا تزال هناك أموال مرتبطة بحساب «ميسر» الحالي: دفعة مفتوحة أو بانتظار التطبيق، أو صفحة دفع فُتحت خلال اليوم الأخير ولا يزال الدفع عبرها ممكنًا، أو استرداد لم يُحسم. يمكن استبدال مفاتيح الحساب نفسه في أي وقت. احسم ذلك أولًا قبل إزالة المفاتيح أو الانتقال إلى حساب آخر. لم يتغير شيء.',
+  en: 'Money is still in play on the current Moyasar account: a payment is open or waiting to be applied, a payment page opened in the last day can still be paid, a card charge of the last week was never confirmed, or a refund is unsettled. Keys of the same account can be replaced at any time. Settle those first before removing the keys or moving to another account. Nothing was changed.',
+  ar: 'لا تزال هناك أموال مرتبطة بحساب «ميسر» الحالي: دفعة مفتوحة أو بانتظار التطبيق، أو صفحة دفع فُتحت خلال اليوم الأخير ولا يزال الدفع عبرها ممكنًا، أو عملية خصم من بطاقة خلال الأسبوع الأخير لم تتأكد نتيجتها، أو استرداد لم يُحسم. يمكن استبدال مفاتيح الحساب نفسه في أي وقت. احسم ذلك أولًا قبل إزالة المفاتيح أو الانتقال إلى حساب آخر. لم يتغير شيء.',
 }
 const UNVERIFIED: LocalizedMessage = {
   en: 'Moyasar did not accept the new secret key, or could not be reached, so it could not be confirmed to belong to the same account. Check that this server’s address is in the account’s Allowed IPs, then try again. Nothing was changed.',
@@ -145,8 +147,8 @@ function keysFrom(values: Record<string, string>): MoyasarKeys {
 }
 
 /** The stored key set, opened. Null when there is none or it cannot be read.
- *  Keys with no account reference were stored before only the owner could store
- *  them; they count as missing until the owner enters them. */
+ *  A set with no account reference did not come through the owner's own save, so
+ *  it counts as missing until the owner enters it. */
 function openKeys(deps: CardAccountDeps, row: repo.CardAccountRow | undefined): MoyasarKeys | null {
   const box = deps.sealer()
   if (!row?.credentialsSealed || !row.cardAccountRef || !box) return null
@@ -184,7 +186,7 @@ async function load(deps: CardAccountDeps, orgId: string) {
   }))
 }
 
-function gatewayFrom(deps: CardAccountDeps, keys: MoyasarKeys, accountRef: string | null): PaymentGateway {
+function gatewayFrom(deps: CardAccountDeps, keys: MoyasarKeys, row?: repo.CardAccountRow): PaymentGateway {
   const gateway = moyasarGateway(
     keys,
     {
@@ -194,7 +196,17 @@ function gatewayFrom(deps: CardAccountDeps, keys: MoyasarKeys, accountRef: strin
     },
     deps.fetchImpl,
   )
-  return { ...gateway, accountRef }
+  if (!row) return gateway
+  return {
+    ...gateway,
+    accountRef: row.cardAccountRef,
+    async assertAccountUnchanged(tx: Tx) {
+      const now = await repo.findCardAccount(tx, row.orgId, 'share')
+      if (now?.credentialsDigest !== row.credentialsDigest || now?.cardAccountRef !== row.cardAccountRef) {
+        throw conflict(CHANGED_MEANWHILE.en, CHANGED_MEANWHILE)
+      }
+    },
+  }
 }
 
 /** The gateways of a deployment, one per workshop. */
@@ -216,7 +228,7 @@ export function workshopGateways(deps: CardAccountDeps): WorkshopGateways {
     async forWorkshop(orgId) {
       const { row } = await load(deps, orgId)
       const keys = openKeys(deps, row)
-      return keys ? gatewayFrom(deps, keys, row?.cardAccountRef ?? null) : shared
+      return keys ? gatewayFrom(deps, keys, row) : shared
     },
     async forCheckout(orgId) {
       const { row, vatNumber } = await load(deps, orgId)
@@ -224,7 +236,7 @@ export function workshopGateways(deps: CardAccountDeps): WorkshopGateways {
       if (blocked || !row) throw new PaymentsUnavailable()
       const keys = openKeys(deps, row) as MoyasarKeys
       return {
-        ...gatewayFrom(deps, keys, row.cardAccountRef),
+        ...gatewayFrom(deps, keys, row),
         async assertStillOffered(tx: Tx) {
           const now = await repo.findCardAccount(tx, orgId, 'share')
           const vat = await repo.vatNumberOf(tx, orgId)
@@ -302,7 +314,7 @@ export async function probeAccount(
   const next = keysFrom(values)
   if (openKeys(deps, row)?.secretKey === next.secretKey) return { ...verdict, verifiedRef: verdict.seenRef }
   if (deps.config.PAYMENT_GATEWAY !== 'moyasar') return verdict
-  const gateway = gatewayFrom(deps, next, null)
+  const gateway = gatewayFrom(deps, next)
   for (const probe of probes) {
     try {
       await gateway.fetchCheckout(probe.mode as CheckoutMode, probe.providerRef)
@@ -334,7 +346,10 @@ export async function lockForKeyChange(
 }
 
 const hasMoneyInPlay = (tx: Tx, orgId: string, accountRef: string, now: Date) =>
-  repo.hasMoneyInPlay(tx, orgId, accountRef, new Date(now.getTime() - CHECKOUT_PAGE_TTL_MS))
+  repo.hasMoneyInPlay(tx, orgId, accountRef, {
+    pagePayable: new Date(now.getTime() - CHECKOUT_PAGE_TTL_MS),
+    chargeUnconfirmed: new Date(now.getTime() - UNCONFIRMED_CHARGE_MS),
+  })
 
 /** After the sealed set was written. A move to another account also turns card
  *  payment off: the owner turns it on for the account they can see. */
@@ -389,15 +404,31 @@ export interface CardCheck {
   checkedDigest: string | null
 }
 
+/** A check, and the key set it was made on. */
+export interface CardCheckRun extends CardCheck {
+  seenDigest: string | null
+}
+
 const failed = (detail: LocalizedMessage, missing: readonly string[] = []): CardCheck => ({
   result: { ok: false, mode: null, missingCredentialKeys: missing, detail: { en: detail.en, ar: detail.ar } },
   checkedDigest: null,
 })
 
-/** The connection check of one workshop's keys. The row stays locked until the
- *  verdict is written, so it cannot land on keys saved meanwhile. */
-export async function checkCardAccount(deps: CardAccountDeps, tx: Tx, orgId: string): Promise<CardCheck> {
+/** The connection check of one workshop's keys. Moyasar is asked with no
+ *  transaction open, so a slow answer holds up nothing else; the verdict is
+ *  recorded only after `lockForCheck`. */
+export async function checkCardAccount(deps: CardAccountDeps, orgId: string): Promise<CardCheckRun> {
+  const { row } = await load(deps, orgId)
+  return { ...(await checkKeys(deps, row)), seenDigest: row?.credentialsDigest ?? null }
+}
+
+/** Under the row lock: refuses a verdict on keys that have changed since. */
+export async function lockForCheck(tx: Tx, orgId: string, check: CardCheckRun): Promise<void> {
   const row = await repo.findCardAccount(tx, orgId, 'update')
+  if ((row?.credentialsDigest ?? null) !== check.seenDigest) throw conflict(CHANGED_MEANWHILE.en, CHANGED_MEANWHILE)
+}
+
+async function checkKeys(deps: CardAccountDeps, row: repo.CardAccountRow | undefined): Promise<CardCheck> {
   const mode = deps.config.PAYMENT_GATEWAY
   if (mode !== 'mock' && mode !== 'moyasar') return failed(BLOCKERS.deployment_off, ['PAYMENT_GATEWAY'])
   const keys = openKeys(deps, row)

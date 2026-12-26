@@ -432,6 +432,8 @@ const OTHER_ACCOUNT = {
   ar: 'أُخذت هذه الدفعة على حساب «ميسر» غير الحساب المحفوظ الآن. استردها من لوحة تحكم ذلك الحساب.',
 }
 
+type RefundingGateway = Pick<PaymentGateway, 'name' | 'accountRef' | 'assertAccountUnchanged'>
+
 /** A payment can only be refunded by the account that took it. */
 function assertSameGateway(gp: GatewayPaymentRow, gateway: Pick<PaymentGateway, 'name' | 'accountRef'>): void {
   if (gp.provider !== gateway.name) {
@@ -476,10 +478,11 @@ export async function reserveCardRefund(
     key: string
     gatewayPaymentId: string
     amountHalalas?: number
-    gateway: Pick<PaymentGateway, 'name' | 'accountRef'>
+    gateway: RefundingGateway
   },
 ): Promise<GatewayRefundRow> {
-  /* Lock order everywhere: gateway payment, invoice, credit note, refund. */
+  /* Lock order everywhere: card account, gateway payment, invoice, credit note, refund. */
+  await input.gateway.assertAccountUnchanged?.(tx)
   const gp = await findGatewayPayment(tx, input.gatewayPaymentId, true)
   const { cn } = await ledger.lockCreditNoteAndInvoice(tx, input.creditNoteRef)
   const existing = await findRefundByKeyForUpdate(tx, input.key)
@@ -652,8 +655,9 @@ export async function linkCreditNoteRefund(
 export async function reserveUnappliedRefund(
   tx: Tx,
   principal: Principal,
-  input: { gatewayPaymentId: string; key: string; gateway: Pick<PaymentGateway, 'name' | 'accountRef'> },
+  input: { gatewayPaymentId: string; key: string; gateway: RefundingGateway },
 ): Promise<GatewayRefundRow> {
+  await input.gateway.assertAccountUnchanged?.(tx)
   const gp = await findGatewayPayment(tx, input.gatewayPaymentId, true)
   const existing = await findRefundByKeyForUpdate(tx, input.key)
   if (existing) {
@@ -914,7 +918,7 @@ async function takeOverOpenCheckout(
     if (age < CHECKOUT_EXPIRY_MS) throw conflict('A card payment for this invoice is still in progress.')
   } else if (
     mode === 'hosted' &&
-    open.provider === gateway.name &&
+    sameAccount(open, gateway) &&
     open.amountHalalas === opened.amountHalalas &&
     open.redirectUrl &&
     age < CHECKOUT_EXPIRY_MS
@@ -999,9 +1003,9 @@ export async function reconcileCheckouts(
   onError: (error: unknown, id: string) => void,
 ): Promise<{ checked: number; captured: number; closed: number; failures: number }> {
   const system = systemPrincipal(orgId, 'job-card-reconcile')
-  const window = reconcileWindow(now, deps.gateway.name)
+  const window = { ...reconcileWindow(now, deps.gateway.name), accountRef: deps.gateway.accountRef ?? null }
   const { rows, refunds } = await withTenant(deps.db, system, async (tx) => ({
-    rows: (await listGatewayPaymentsToReconcile(tx, orgId, window)).filter((r) => sameAccount(r, deps.gateway)),
+    rows: await listGatewayPaymentsToReconcile(tx, orgId, window),
     refunds: await listGatewayRefundsToReconcile(tx, orgId, window),
   }))
   const result = { checked: rows.length, captured: 0, closed: 0, failures: 0 }

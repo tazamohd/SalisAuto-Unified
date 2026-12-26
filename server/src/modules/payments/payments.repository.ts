@@ -160,16 +160,19 @@ function dueForReconciliation(window: { now: Date; openBefore: Date; closedSince
   )
 }
 
-/** One organization's due rows, never-asked first. */
+/** In SQL, not after the limit: another account's rows must not fill a batch. */
+const takenOn = (accountRef: string | null) => sql`${gatewayPayments.accountRef} is not distinct from ${accountRef}`
+
+/** One organization's due rows on one account, never-asked first. */
 export function listGatewayPaymentsToReconcile(
   tx: Tx,
   orgId: string,
-  window: { now: Date; openBefore: Date; closedSince: Date; provider: string; limit: number },
+  window: { now: Date; openBefore: Date; closedSince: Date; provider: string; accountRef: string | null; limit: number },
 ) {
   return tx
     .select()
     .from(gatewayPayments)
-    .where(and(eq(gatewayPayments.orgId, orgId), dueForReconciliation(window)))
+    .where(and(eq(gatewayPayments.orgId, orgId), takenOn(window.accountRef), dueForReconciliation(window)))
     .orderBy(sql`${gatewayPayments.checkedAt} asc nulls first`, gatewayPayments.createdAt)
     .limit(window.limit)
 }
@@ -192,16 +195,23 @@ function dueRefunds(window: { now: Date; refundsBefore: Date; provider: string }
   )
 }
 
-/** One organization's due refunds, never-asked first. */
+/** One organization's due refunds on one account, never-asked first. */
 export function listGatewayRefundsToReconcile(
   tx: Tx,
   orgId: string,
-  window: { now: Date; refundsBefore: Date; provider: string; limit: number },
+  window: { now: Date; refundsBefore: Date; provider: string; accountRef: string | null; limit: number },
 ) {
   return tx
     .select()
     .from(gatewayRefunds)
-    .where(and(eq(gatewayRefunds.orgId, orgId), dueRefunds(window)))
+    .where(
+      and(
+        eq(gatewayRefunds.orgId, orgId),
+        dueRefunds(window),
+        sql`exists (select 1 from ${gatewayPayments} where ${gatewayPayments.id} = ${gatewayRefunds.gatewayPaymentId}
+          and ${gatewayPayments.orgId} = ${gatewayRefunds.orgId} and ${takenOn(window.accountRef)})`,
+      ),
+    )
     .orderBy(sql`${gatewayRefunds.checkedAt} asc nulls first`, gatewayRefunds.createdAt)
     .limit(window.limit)
 }

@@ -12,12 +12,12 @@
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
     "suites": 1346,
-    "cases": 12820,
+    "cases": 12827,
     "byKind": {
       "INVENTORY_INTEGRITY": 504,
       "ACCESSIBILITY": 22,
       "E2E": 975,
-      "FINANCIAL_INTEGRITY": 875,
+      "FINANCIAL_INTEGRITY": 882,
       "SECURITY": 364,
       "UNIT_OR_API": 9307,
       "CONTRACT": 750,
@@ -33640,6 +33640,8 @@
         "the keys and the switch are the owner’s alone",
         "two workshops, two accounts",
         "keys while money is in play",
+        "the migration",
+        "things that happen at the same time",
         "key values stay on the server"
       ],
       "cases": [
@@ -33660,10 +33662,27 @@
         "after a move to another account, turns off and never sends the old money’s refund there",
         "does not let an open payment of an unknown account hold the keys for ever",
         "treats keys stored before accounts were recorded as missing until the owner enters them",
+        "clears a check of the old deployment-wide keys, under row-level security, and leaves stored keys alone",
+        "a slow connection check holds up neither checkouts nor webhooks, and its verdict never lands on other keys",
+        "a refund prepared on one account is not sent once the keys have moved to another",
+        "a refund whose reply was lost keeps the keys in place",
+        "another account’s old rows do not keep a paid checkout from being reconciled",
+        "does not hand out a page that was opened on another account",
+        "a card charge that was never confirmed keeps the keys in place for a week",
         "appears in no response, audit row, integration event or stored column in clear"
       ],
-      "caseCount": 18,
+      "caseCount": 25,
       "touches": [
+        {
+          "method": null,
+          "path": "/payments",
+          "norm": "payments"
+        },
+        {
+          "method": null,
+          "path": "/refund",
+          "norm": "refund"
+        },
         {
           "method": null,
           "path": "/integration-center/card_gateway",
@@ -33713,11 +33732,6 @@
           "method": "POST",
           "path": "/credit-notes/${draft.json()._id}/card-refund",
           "norm": "credit-notes/*/card-refund"
-        },
-        {
-          "method": null,
-          "path": "/refund",
-          "norm": "refund"
         },
         {
           "method": null,

@@ -149,6 +149,7 @@ export function registerIntegrationCenterRoutes(app: FastifyInstance, deps: Inte
     if ((request.params as { key: string }).key !== CARD) return
     const principal = principalOf(request)
     requireStaff(principal)
+    requireWrite(principal)
     cardAccount.assertWorkshopOwner(principal)
   }
 
@@ -292,15 +293,18 @@ export function registerIntegrationCenterRoutes(app: FastifyInstance, deps: Inte
   /* ---------------------------------------------------- connection check */
   app.post('/integration-center/:key/health-check', async (request) => {
     ownerFor(request)
+    if ((request.params as { key: string }).key !== CARD) {
+      return write(request, 'command', async (tx, principal, entry, occurredAt) =>
+        runHealthCheck(tx, principal, { entry, adapter: adapterFor(tx, entry.key, noCardCheck), occurredAt }),
+      )
+    }
+    /* Moyasar is asked before the transaction, so its answer holds no lock. */
+    const check = await cardAccount.checkCardAccount(cards, principalOf(request).orgId)
     return write(request, 'command', async (tx, principal, entry, occurredAt) => {
-      let checkedDigest: string | null = null
-      const checkCard = async () => {
-        const check = await cardAccount.checkCardAccount(cards, tx, principal.orgId)
-        checkedDigest = check.checkedDigest
-        return check.result
-      }
-      const outcome = await runHealthCheck(tx, principal, { entry, adapter: adapterFor(tx, entry.key, checkCard), occurredAt })
-      if (entry.key === CARD) await cardAccount.recordCardCheck(tx, principal.orgId, checkedDigest)
+      await cardAccount.lockForCheck(tx, principal.orgId, check)
+      const adapter = adapterFor(tx, entry.key, async () => check.result)
+      const outcome = await runHealthCheck(tx, principal, { entry, adapter, occurredAt })
+      await cardAccount.recordCardCheck(tx, principal.orgId, check.checkedDigest)
       return outcome
     })
   })

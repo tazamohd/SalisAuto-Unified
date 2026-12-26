@@ -70,12 +70,13 @@ export async function paymentsToProbe(
 
 /** Whether anything still needs this account's keys (a payment of any other
  *  account cannot be read with them, so it does not hold them): an open or unapplied
- *  payment, a cancelled page that can still be paid, or an unsettled refund. */
+ *  payment, a cancelled page that can still be paid, a card
+ *  charge that was never confirmed, or an unsettled refund. */
 export async function hasMoneyInPlay(
   tx: Tx,
   orgId: string,
   accountRef: string,
-  pagePayableSince: Date,
+  since: { pagePayable: Date; chargeUnconfirmed: Date },
 ): Promise<boolean> {
   const [open] = await tx
     .select({ id: gatewayPayments.id })
@@ -90,7 +91,13 @@ export async function hasMoneyInPlay(
           and(
             eq(gatewayPayments.status, 'cancelled'),
             isNotNull(gatewayPayments.providerRef),
-            gt(gatewayPayments.createdAt, pagePayableSince),
+            gt(gatewayPayments.createdAt, since.pagePayable),
+          ),
+          and(
+            inArray(gatewayPayments.status, ['cancelled', 'expired']),
+            eq(gatewayPayments.mode, 'token'),
+            isNull(gatewayPayments.providerRef),
+            gt(gatewayPayments.createdAt, since.chargeUnconfirmed),
           ),
         ),
       ),
