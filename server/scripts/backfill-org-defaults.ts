@@ -10,6 +10,9 @@
  *  bays. Likewise for message templates (SMS, WhatsApp and email templates;
  *  a document template of another kind does not count). So an organization
  *  that set up its own bays but no message templates gets only the templates.
+ *  Likewise the part-request approvers (D-096): an organization with no value
+ *  gets owner, manager and storekeeper; a list it set is left as it is. One
+ *  that was cleared on purpose has no value either, so read the dry run first.
  *
  *  A dry run is the default: it prints what would change per organization and
  *  writes nothing. Only the explicit `--apply` flag writes. Running it again
@@ -40,6 +43,7 @@ export interface BackfillOrgDefaultsLine {
   /** In a dry run: what would be created. With `--apply`: what was created. */
   baysCreated: number
   templatesCreated: number
+  partApproversCreated: number
   baysSkipped: boolean
   templatesSkipped: boolean
 }
@@ -51,6 +55,8 @@ export interface BackfillOrgDefaultsSummary {
   organizationsSeeded: number
   baysCreated: number
   templatesCreated: number
+  /** Organizations given the default part-request approvers. */
+  partApproversCreated: number
   baysSkippedOrganizations: number
   templatesSkippedOrganizations: number
   failed: number
@@ -114,6 +120,7 @@ export async function backfillOrgDefaults(
     organizationsSeeded: 0,
     baysCreated: 0,
     templatesCreated: 0,
+    partApproversCreated: 0,
     baysSkippedOrganizations: 0,
     templatesSkippedOrganizations: 0,
     failed: 0,
@@ -139,6 +146,7 @@ export async function backfillOrgDefaults(
           existingMessageTemplates: plan.existingMessageTemplates,
           baysCreated: plan.wouldCreateBays,
           templatesCreated: plan.wouldCreateMessageTemplates,
+          partApproversCreated: plan.hasPartApprovers ? 0 : 1,
           baysSkipped: plan.existingBays > 0,
           templatesSkipped: plan.existingMessageTemplates > 0,
         }
@@ -148,15 +156,16 @@ export async function backfillOrgDefaults(
       summary.lines.push(line)
       if (line.baysSkipped) summary.baysSkippedOrganizations += 1
       if (line.templatesSkipped) summary.templatesSkippedOrganizations += 1
-      if (line.baysCreated > 0 || line.templatesCreated > 0) {
+      summary.partApproversCreated += line.partApproversCreated
+      if (line.baysCreated > 0 || line.templatesCreated > 0 || line.partApproversCreated > 0) {
         summary.organizationsSeeded += 1
         summary.baysCreated += line.baysCreated
         summary.templatesCreated += line.templatesCreated
       }
       log(
         apply
-          ? `org ${org.org_id} ${org.name}: created ${line.baysCreated} default bay(s), ${line.templatesCreated} default message template(s)${skipNotes(line)}`
-          : `org ${org.org_id} ${org.name}: would create ${line.baysCreated} default bay(s), ${line.templatesCreated} default message template(s)${skipNotes(line)}`,
+          ? `org ${org.org_id} ${org.name}: created ${line.baysCreated} default bay(s), ${line.templatesCreated} default message template(s)${line.partApproversCreated ? ', set the default part-request approvers' : ''}${skipNotes(line)}`
+          : `org ${org.org_id} ${org.name}: would create ${line.baysCreated} default bay(s), ${line.templatesCreated} default message template(s)${line.partApproversCreated ? ', set the default part-request approvers' : ''}${skipNotes(line)}`,
       )
     } catch (err) {
       summary.failed += 1
@@ -166,11 +175,11 @@ export async function backfillOrgDefaults(
 
   if (apply) {
     log(
-      `applied: created ${summary.baysCreated} default bay(s) and ${summary.templatesCreated} default message template(s) across ${summary.organizationsSeeded} organization(s); skipped ${summary.baysSkippedOrganizations} for bays and ${summary.templatesSkippedOrganizations} for message templates; ${summary.failed} failed`,
+      `applied: created ${summary.baysCreated} default bay(s) and ${summary.templatesCreated} default message template(s) across ${summary.organizationsSeeded} organization(s); skipped ${summary.baysSkippedOrganizations} for bays and ${summary.templatesSkippedOrganizations} for message templates; ${summary.failed} failed; default part-request approvers set for ${summary.partApproversCreated} organization(s)`,
     )
   } else {
     log(
-      `dry run: would create ${summary.baysCreated} default bay(s) and ${summary.templatesCreated} default message template(s) across ${summary.organizationsSeeded} organization(s); skipped ${summary.baysSkippedOrganizations} for bays and ${summary.templatesSkippedOrganizations} for message templates; nothing was written. Run with --apply to write.`,
+      `dry run: would create ${summary.baysCreated} default bay(s) and ${summary.templatesCreated} default message template(s) across ${summary.organizationsSeeded} organization(s); skipped ${summary.baysSkippedOrganizations} for bays and ${summary.templatesSkippedOrganizations} for message templates; default part-request approvers would be set for ${summary.partApproversCreated} organization(s); nothing was written. Run with --apply to write.`,
     )
   }
   return summary

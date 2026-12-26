@@ -338,7 +338,9 @@ export function EstimateDetail() {
             {takenOff.map((row) => (
               <li key={row._id} className="flex items-center gap-3 py-2">
                 <p className="m-0 min-w-0 flex-1 truncate text-[13px] text-body">{row.description}</p>
-                <Money sar={row.valueHalalas / 100} className="flex-shrink-0 text-[13px] text-muted" />
+                {row.valueHalalas === null ? null : (
+                  <Money sar={row.valueHalalas / 100} className="flex-shrink-0 text-[13px] text-muted" />
+                )}
                 <StatusBadge value="declined" label={t('Declined')} />
               </li>
             ))}

@@ -8,6 +8,7 @@
  *  the posted run is presented there.
  */
 import { ulid } from 'ulid'
+import { fieldHidden } from '@salis/contract'
 import { payrollLineNetHalalas } from '@salis/contract/rules'
 import { payrollEntryDate, postOnce } from '../../accounting/posting'
 import { writeAudit } from '../../audit/audit'
@@ -29,6 +30,11 @@ export type AuditMeta = Partial<RequestMeta>
  *  totals that miss them. The shipped roles with `hr:e` are organization-wide;
  *  this holds when an owner grants the edit to a branch role. */
 function assertWholeOrganization(principal: Principal): void {
+  /* Drafting and posting write pay: not for a role that cannot read it, even
+   * when an organization grants it the edit. */
+  if (fieldHidden('Employee salary', principal.role)) {
+    throw forbidden('Your role cannot see salaries, so it cannot draft or post a payroll run.', { en: 'Your role cannot see salaries, so it cannot draft or post a payroll run.', ar: 'دورك لا يطّلع على الرواتب، لذا لا يمكنه إعداد مسير الرواتب أو ترحيله.' })
+  }
   if (principal.scope === 'all' || principal.scope === 'platform') return
   throw forbidden('A payroll run covers every branch. Only an account with access to all branches can draft or post it.')
 }

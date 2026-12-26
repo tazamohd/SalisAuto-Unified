@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { fireEvent, screen, waitFor, within } from '@testing-library/react'
-import { renderWithProviders } from './helpers/render'
+import { arabic, renderWithProviders } from './helpers/render'
 import { RepositoryError } from '@/data/repository'
 import {
   STANDARD_COST_TEMPLATE,
@@ -208,5 +208,30 @@ describe('the employee cost breakdown editor', () => {
     const dialog = await loaded()
     expect((await within(dialog).findAllByLabelText('Salary hidden for your role')).length).toBeGreaterThan(0)
     expect(within(dialog).queryByText(/0\.00/)).toBeNull()
+  })
+
+  it.each(['en', 'ar'] as const)('gives a manager the lines without a single amount, and no save (%s)', async (language) => {
+    const saved = savedStandard(1)
+    read.mockResolvedValue({
+      ...saved,
+      profile: { ...saved.profile, overheadHalalas: null },
+      lines: saved.lines.map((line) => ({ ...line, amountHalalas: null, monthlyHalalas: null })),
+      basicSalaryHalalas: null,
+      wageBaseHalalas: null,
+      totalMonthlyCostHalalas: null,
+      overheadHalalas: null,
+      markupHalalas: null,
+      totalMonthlyBillingHalalas: null,
+      annualCostHalalas: null,
+    })
+    renderWithProviders(<EmployeeCostBreakdown employeeId="01EMP0001" onClose={() => undefined} />, { role: 'manager', language })
+    const t = language === 'ar' ? arabic : (text: string) => text
+    await waitFor(() => expect(screen.queryByText(t('Loading the cost breakdown...'))).toBeNull())
+    const dialog = screen.getByRole('dialog')
+    const locked = await within(dialog).findAllByLabelText(t('Salary hidden for your role'))
+    /* Every line, the basic salary, the overhead twice and four totals. */
+    expect(locked.length).toBe(saved.lines.length + 7)
+    expect(within(dialog).queryByText(/0\.00/)).toBeNull()
+    expect(within(dialog).queryByRole('button', { name: t('Save breakdown') })).toBeNull()
   })
 })

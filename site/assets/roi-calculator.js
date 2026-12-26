@@ -24,7 +24,7 @@
 
   function syncOutput(input) {
     const out = document.getElementById(input.id + "-out");
-    if (out) out.textContent = input.type === "range" ? input.value + "%" : Number(input.value).toLocaleString("en-US");
+    if (out) out.textContent = input.id.endsWith("Pct") ? input.value + "%" : Number(input.value).toLocaleString("en-US");
   }
 
   function compute() {

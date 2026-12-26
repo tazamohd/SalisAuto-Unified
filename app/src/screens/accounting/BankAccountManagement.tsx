@@ -178,15 +178,24 @@ export function BankAccountManagement() {
  *  says so and no figure is drawn. With one, the balance, an "overdrawn"
  *  label when it is negative, and the two parts it is made of — the opening
  *  balance and the day — so the figure can be checked rather than trusted.
- *  With one recorded and the balance withheld (`balanceWithheld`), the two
- *  parts and the reason, and still no figure called a balance. */
+ *  Withheld (`balanceWithheld`), only the reason: the server sends a reader
+ *  who does not see every branch no part of it, and takes none from them. */
 function BalanceCell({ account, maySet, onSet }: { account: BankAccountView; maySet: boolean; onSet: () => void }) {
   const { t } = usePreferences()
   /* Lines imported with no account label have no account to record a
    * balance for. */
   const labelled = account.account !== null
 
-  if (account.balanceHalalas === null && !account.balanceWithheld) {
+  if (account.balanceWithheld) {
+    return (
+      <span className="inline-flex items-center justify-end gap-1.5 text-start text-muted">
+        <Icon name="Info" size={13} className="flex-shrink-0" />
+        {t('Balance available only to those who see every branch')}
+      </span>
+    )
+  }
+
+  if (account.balanceHalalas === null) {
     return (
       <div className="flex flex-wrap items-center justify-end gap-2">
         <span className="inline-flex items-center gap-1.5 text-muted">
@@ -208,14 +217,7 @@ function BalanceCell({ account, maySet, onSet }: { account: BankAccountView; may
   return (
     <div className="flex flex-col items-end gap-1">
       <span className="inline-flex flex-wrap items-center justify-end gap-2">
-        {balance === null ? (
-          <span className="inline-flex items-center gap-1.5 text-start text-muted">
-            <Icon name="Info" size={13} className="flex-shrink-0" />
-            {t('Balance available only to those who see every branch')}
-          </span>
-        ) : (
-          <Money halalas={balance} className="font-semibold" />
-        )}
+        <Money halalas={balance} className="font-semibold" />
         {overdrawn ? (
           <span className="inline-flex items-center gap-1 rounded-full bg-tint-orange px-2 py-0.5 text-[11px] font-semibold text-salis-orange">
             <Icon name="AlertTriangle" size={12} />
@@ -223,9 +225,11 @@ function BalanceCell({ account, maySet, onSet }: { account: BankAccountView; may
           </span>
         ) : null}
       </span>
-      <span className="text-xs text-muted">
-        {t('Opening balance')}: <Money halalas={account.openingBalanceHalalas ?? 0} />
-      </span>
+      {account.openingBalanceHalalas === null ? null : (
+        <span className="text-xs text-muted">
+          {t('Opening balance')}: <Money halalas={account.openingBalanceHalalas} />
+        </span>
+      )}
       <span className="text-xs text-muted">
         {t('As of')}: <span dir="ltr">{account.openingAsOf}</span>
       </span>

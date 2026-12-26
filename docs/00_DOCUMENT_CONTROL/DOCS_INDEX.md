@@ -8,7 +8,7 @@
 
 # SALIS AUTO documentation index
 
-**Sources as of:** 2026-12-25 · 924 documents, 278 in the numbered architecture
+**Sources as of:** 2026-12-26 · 924 documents, 278 in the numbered architecture
 
 ## Start here
 
@@ -114,7 +114,7 @@ The Markdown is a view. These are the canonical form, and what `docs:check` and 
 | `project-control/PERMISSION_REGISTRY.json` | 615 permission cells, scopes, ceilings, SOD | `packages/contract/src/rbac.ts` |
 | `project-control/BUSINESS_RULES.json` | 165 rules, each naming its function | `packages/contract/src/rules/*.ts` |
 | `project-control/STATE_MACHINE_REGISTRY.json` | 106 lifecycles | `packages/contract/src/entities/*.ts` |
-| `project-control/TEST_REGISTRY.json` | 1330 suites, 12658 cases | the spec files |
+| `project-control/TEST_REGISTRY.json` | 1331 suites, 12667 cases | the spec files |
 | `project-control/CAPABILITY_REGISTRY.json` | 18 capabilities linked to everything below them | modules + screen domains |
 | `project-control/SECURITY_REGISTRY.json` | RLS policies, triggers, unauthenticated surface | `server/drizzle/*.sql` |
 | `project-control/MASTER_REGISTRY.json` | 472 screens — **owned by `app/scripts/build-registry.mjs`, not by this system** | the screen sources |

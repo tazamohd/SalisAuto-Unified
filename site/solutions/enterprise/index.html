@@ -3,35 +3,20 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <script>
-    // Arabic is the default experience; a visit with no explicit "en" choice
-    // is sent to the Arabic twin of this page before anything else loads.
-    // hreflang/canonical above are untouched, so this never affects how
-    // crawlers see the page — only real browsers redirect.
-    (function () {
-      try {
-        if (localStorage.getItem('salisco-lang') !== 'en') {
-          location.replace('/ar' + location.pathname + location.search + location.hash);
-        }
-      } catch (e) {}
-    })();
-  </script>
-  <title>SalisAuto for Enterprise, Fleets &amp; Insurance Workflows · Salisco</title>
-  <meta name="description" content="Multi-branch control, role-based access across 14 roles and 34 modules, an append-only audit log, and insurance & loan workflows tied to the job." />
+  <title>SALIS AUTO for Enterprise, Fleets &amp; Insurance Workflows · Salisco</title>
+  <meta name="description" content="Multi-branch control, role-based access across 14 roles and 41 modules, an append-only audit log, and insurance & loan workflows tied to the job." />
   <link rel="canonical" href="https://www.saleisco.com/solutions/enterprise/" />
   <link rel="alternate" hreflang="en" href="https://www.saleisco.com/solutions/enterprise/" />
   <link rel="alternate" hreflang="ar" href="https://www.saleisco.com/ar/solutions/enterprise/" />
   <link rel="alternate" hreflang="x-default" href="https://www.saleisco.com/solutions/enterprise/" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Salisco" />
-  <meta property="og:title" content="SalisAuto for Enterprise, Fleets & Insurance" />
+  <meta property="og:title" content="SALIS AUTO for Enterprise, Fleets & Insurance" />
   <meta property="og:description" content="Multi-branch control, role-based access, an append-only audit log, and insurance & loan workflows." />
   <meta property="og:url" content="https://www.saleisco.com/solutions/enterprise/" />
   <meta property="og:image" content="https://www.saleisco.com/assets/logo.png" />
   <meta name="theme-color" content="#0b1220" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/assets/fonts.css" />
   <link rel="icon" type="image/png" href="/assets/logo.png" />
   <link rel="manifest" href="/site.webmanifest" />
   <link rel="stylesheet" href="/assets/styles.css" />
@@ -81,17 +66,17 @@
       <div class="section-head"><p class="kicker">What changes for you</p><h2>Consolidated visibility, branch-level accountability</h2></div>
       <div class="card-grid">
         <div class="info-card"><h3>Multi-branch organizations</h3><p>Every branch operates its own jobs and stock; head office sees consolidated numbers without merging the underlying records.</p></div>
-        <div class="info-card"><h3>Role-based access, enforced once</h3><p>A single permission matrix of 14 roles across 34 modules is read by both the interface and the server — a test asserts the two copies never drift, so access rules can't quietly diverge.</p></div>
+        <div class="info-card"><h3>Role-based access, enforced once</h3><p>One permission matrix of 14 roles across 41 modules is read by both the interface and the server, so access rules cannot quietly diverge.</p></div>
         <div class="info-card"><h3>Segregation of duties</h3><p>The person who raises a financial document is never the one who approves it — enforced by the system on documents that move money.</p></div>
         <div class="info-card"><h3>An audit log that can't be edited</h3><p>The audit trail rejects <code>UPDATE</code> and <code>DELETE</code> at the database grant level, for every role including administrators.</p></div>
         <div class="info-card"><h3>BI dashboards &amp; financial statements</h3><p>Consolidated reporting across branches, generated from the same records the workshop floor produces — not a separate spreadsheet exercise.</p></div>
-        <div class="info-card"><h3>Nothing is hard-deleted</h3><p>Financial and operational records are soft-deleted, not removed — so a mistake doesn't erase the trail that would explain it.</p></div>
+        <div class="info-card"><h3>Deletions leave a trace</h3><p>Financial and operational records are soft-deleted, not removed — so a mistake doesn't erase the trail that would explain it.</p></div>
       </div>
     </section>
 
     <section class="section" id="insurance">
       <div class="section-head"><p class="kicker">Insurance &amp; loan workflows</p><h2>Keep a claim or a financing case tied to the actual job</h2>
-        <p class="next-lede">SalisAuto supports insurance and loan workflows attached to a job card, so the paperwork trail for a claim or a financed repair stays connected to the diagnosis, estimate and approval it's based on — rather than living in a separate folder. We haven't named specific insurers or lenders as integration partners here, because we're not going to claim a partnership we haven't verified in writing.</p>
+        <p class="next-lede">SALIS AUTO supports insurance and loan workflows attached to a job card, so the paperwork trail for a claim or a financed repair stays connected to the diagnosis, estimate and approval it's based on — rather than living in a separate folder.</p>
       </div>
     </section>
 
@@ -100,8 +85,8 @@
       <div class="faq-list">
         <details class="faq-item"><summary>Can I see all branches from one login?</summary><p class="faq-a">Yes, for roles scoped to see across branches. Branch-scoped roles see only their own branch — the same permission matrix decides both.</p></details>
         <details class="faq-item"><summary>Can a branch manager be restricted to their own branch?</summary><p class="faq-a">Yes — that's one of the 14 roles in the permission matrix, and the restriction is enforced by the server, not just hidden in the interface.</p></details>
-        <details class="faq-item"><summary>Do you have named insurance or financing partners?</summary><p class="faq-a">Not that we're publishing here. The platform supports the workflow; specific partner integrations would be named only once verified and agreed in writing.</p></details>
-        <details class="faq-item"><summary>Is referential integrity enforced at the database level?</summary><p class="faq-a">Partially, and we'd rather say so than not: tenancy and audit-log append-only behaviour are enforced by the database itself, but a number of entity relationships are currently naming-convention links rather than foreign-key constraints. Ask us for specifics relevant to your use case.</p></details>
+        
+        
       </div>
     </section>
 
@@ -122,7 +107,7 @@
       <div><h4>Company</h4><ul><li><a href="/about/">About</a></li><li><a href="/pricing/">Pricing</a></li><li><a href="/contact/">Contact</a></li><li><a href="/ar/solutions/enterprise/">العربية</a></li></ul></div>
       <div><h4>Resources &amp; legal</h4><ul><li><a href="/resources/faq/">FAQ</a></li><li><a href="/legal/privacy/">Privacy policy</a></li><li><a href="/legal/terms/">Terms of use</a></li><li><a href="/legal/cookies/">Cookie policy</a></li></ul></div>
     </nav>
-    <div class="footer-meta"><p class="footer-loc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg><span>Riyadh, Kingdom of Saudi Arabia</span></p><p class="footer-copy">© 2026 Salisco LTD · Riyadh, KSA</p></div>
+    <div class="footer-meta"><div class="footer-reach"><p class="footer-loc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg><span>Riyadh, Kingdom of Saudi Arabia</span></p><a href="mailto:info@saleisco.com">info@saleisco.com</a><a href="tel:+966532001855"><bdi dir="ltr">+966 53 200 1855</bdi></a></div><p class="footer-copy">© 2026 Salisco Company (شركة ساليسكو) · CR 7053080961</p></div>
   </footer>
   <script src="/assets/app.js"></script>
 </body>

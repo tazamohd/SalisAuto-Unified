@@ -10,7 +10,7 @@
 
 # API — estimates
 
-**Status:** GENERATED · **Sources as of:** 2026-12-24 · 50 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-12-26 · 50 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -27,7 +27,7 @@
 | DELETE | `/api/v1/declined-jobs/:id` | estimates:? | token | `declinedJobs` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/declined-jobs/:id` | estimates:? | token | `declinedJobs` | — | 3 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | PATCH | `/api/v1/declined-jobs/:id` | estimates:? | token | `declinedJobs` | — | 4 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| GET | `/api/v1/declined-jobs/:id/history` | estimates:v | token | — | — | 1 | `server/src/routes/history.ts` |
+| GET | `/api/v1/declined-jobs/:id/history` | estimates:v | token | — | — | 2 | `server/src/routes/history.ts` |
 | POST | `/api/v1/declined-jobs/bulk-delete` | estimates:? | token | `declinedJobs` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/declined-jobs/bulk-update` | estimates:? | token | `declinedJobs` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/declined-jobs/export` | estimates:? | token | `declinedJobs` | — | 3 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |

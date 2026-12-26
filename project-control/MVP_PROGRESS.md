@@ -1,6 +1,6 @@
 # MVP progress — multi-agent programme (started 20 Dec 2026)
 
-**Last reviewed:** 2026-12-25
+**Last reviewed:** 2026-12-26
 
 Lead's tracking file for the "finish the SALIS AUTO MVP" programme: 60 of 164 audit scenarios
 passing at the start, target all 164 passing on staging, each with a test. The owner alone
@@ -83,7 +83,7 @@ requests and say in the pull request which audit ID it covers.
 | — | Permission limits that did not apply (other session) | #586 | | merged 24 Dec; replaces #569, which was closed without merging | 0195 on main |
 | — | Phone sign-in asks for the authenticator code (other session) | #589 | | merged 24 Dec. #584 was the same fix and is closed as a duplicate | none |
 | — | Workshop fixes, boards and the quality check screen (other session) | #527 | | merged 25 Dec | 0197 to 0205 on main |
-| — | Workforce: KPI series, rotation, certifications, training sessions | not started | | designed (four PRs: K, R, C, T); waiting for the owner's charter and scope answers | to be assigned |
+| — | Workforce: KPI series, rotation, certifications, training sessions | not started | | being built since 26 Dec, all of it before launch (owner decision) | to be assigned |
 
 **Two older permission faults are fixed on main by #586:** a role limit saved by someone who works in one branch now
 reaches staff in other branches, and removing every permission from a role in the bulk editor no longer puts the
@@ -133,6 +133,28 @@ GitHub secret is malformed, so no staging backup has been proved restorable. The
 - 2026-12-25: finished jobs are left out of the technician's Assigned count (#560).
 - 2026-12-25: the parts issued to a job stay visible to whoever the job is assigned to now, also when another
   technician requested them (#560). This came from a review finding, not from an owner answer.
+
+Decided by the owner on 26 Dec 2026, for the launch on 22 Feb 2027:
+
+- SMS goes through **Msegat**. A patch for it was written on 23 Dec outside this repository; the owner is to supply it.
+  The sender name still needs an attested letter.
+- ZATCA: a pilot workshop connects first, not Salisco. The workshop is not chosen yet.
+- Staffing: technician KPIs, rotation, certificates and training are all built before launch. HR records
+  certificates, with no check by an outside body.
+- Part requests (D-096): in a new workshop the owner, the manager and the storekeeper can approve them. Nobody approves
+  their own, and each workshop can change the list.
+- Card payment in the customer app is in the MVP and ready at launch. The provider is not chosen, and no new provider
+  connection is built until it is. This replaces the proposal in `decisions/DEC-MVP-PAYMENT.md`.
+- The iPhone and Android apps are both in the stores at launch.
+- Pay figures are hidden from managers on staff and payroll screens (root `DECISIONS.md`, D-1).
+- The value of declined work is hidden from technicians. The page itself stays.
+- A bank account's opening balance is hidden from staff limited to one branch.
+- Kept as they are: a retired payment term still sets due dates; ZATCA dates follow the Saudi day; the platform admin has
+  no Export on the four accounting screens; choosing Unassigned clears a typed technician name; the stuck-job alert
+  times stay at their defaults (D-223 to D-229).
+- The "parts have no cost" warning is removed only once a part's cost is required, so not before #559, which still waits
+  for its own request from the owner.
+- Database backups are kept for 30 days (D-160).
 
 ## Migration numbers
 
@@ -184,12 +206,13 @@ After each merge every other open lane merges main in and re-runs its checks.
    (`982c7504d`): an approved order may change its expected date and nothing else.
 7. #500: superadmin loses Export on four accounting screens (tax management, bank
    reconciliation, vehicle cost report, partners current account) because the export gate now
-   follows the permission matrix. Change the matrix, or accept?
+   follows the permission matrix. Change the matrix, or accept? Answered 26 Dec: accept.
 8. Technicians can open Declined work and see declined values and lost revenue, though estimate
-   prices are hidden from them elsewhere (not confirmed at runtime). Check and hide?
+   prices are hidden from them elsewhere (not confirmed at runtime). Check and hide? Answered 26 Dec: hide the values, keep the page.
 9. Workforce work: which charter does it count against (A007 and A015 are the closest), and is
    rotation, certifications and training sessions built now on main, on a new phase-2 branch, or
-   only the KPI series now? Are certificates recorded by HR only, or verified by an outside body?
+   only the KPI series now? Are certificates recorded by HR only, or verified by an outside body? Answered 26 Dec: all of it now, before launch;
+   recorded by HR only. The lead counts it against A007 and A015.
 10. S2 says to seed "message templates" at organisation creation; no such table exists. What is meant? Answered by
     events: #540 seeds six message templates in Arabic and English.
 11. #510 has no charter of its own; A015 (frontend) or A007 (backend)?
@@ -212,18 +235,22 @@ After each merge every other open lane merges main in and re-runs its checks.
 18. #511: the user profile screen finds a branch's name from the first page of branches only, the
     same fault fixed on the inventory screen. Fix it in #511 or separately?
 19. #511: choosing Unassigned on a booking that has only a typed technician name now clears that
-    name. Acceptable?
+    name. Acceptable? Answered 26 Dec: yes.
 
 20. #585 dates the books by the organization's own time zone, while ZATCA's issue date is always the Saudi day. For an
-    organization outside Saudi time the two can differ. Keep it so?
-21. A payment term that has been retired still sets the due date while it is the default or a customer's own term. Keep?
+    organization outside Saudi time the two can differ. Keep it so? Answered 26 Dec: yes.
+21. A payment term that has been retired still sets the due date while it is the default or a customer's own term. Keep? Answered 26 Dec: yes.
 22. An invoice raised from an estimate bills the estimate's customer, while the suggested due date follows the job
     card's customer. Follow the customer being billed? Answered 24 Dec: yes, done in #588.
 23. Staff limited to one branch can see a bank account's opening balance but not its current balance. Should they
-    see the opening balance?
+    see the opening balance? Answered 26 Dec: no, hide it.
 24. #559: the screen's "N parts have no cost" warning can never appear once its migration is applied. Keep or remove it?
-    The warning is on main since #591 and is needed until every part has a cost, so this can wait for #559.
+    The warning is on main since #591 and is needed until every part has a cost, so this can wait for #559. Answered 26 Dec: remove it, only once the cost is
+    required.
 25. Should an accountant still be able to change the default payment term? Answered 25 Dec: yes, keep it.
+26. Which provider takes card payments in the customer app? A Moyasar connection exists in the code and has never been run
+    against a real account; any other provider needs a new one. The owner opens the merchant account.
+27. Which workshop connects to ZATCA first?
 
 ## Staging results
 
