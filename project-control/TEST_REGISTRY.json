@@ -32071,6 +32071,16 @@
           "norm": "appointments"
         },
         {
+          "method": "GET",
+          "path": "/customer-app/booking",
+          "norm": "customer-app/booking"
+        },
+        {
+          "method": "POST",
+          "path": "/customer-app/bookings",
+          "norm": "customer-app/bookings"
+        },
+        {
           "method": "POST",
           "path": "/service-catalog",
           "norm": "service-catalog"
@@ -45848,6 +45858,11 @@
           "method": "POST",
           "path": "/appointments",
           "norm": "appointments"
+        },
+        {
+          "method": "POST",
+          "path": "/appointments/${bookingId}/job-card",
+          "norm": "appointments/*/job-card"
         }
       ],
       "touchesRoles": [

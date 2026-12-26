@@ -792,8 +792,11 @@ describe('an estimate at another branch than the one in the login (0217)', () =>
     const estimate = ulid()
     const line = ulid()
     const vehicle = ulid()
+    const sender = ulid()
     await freshPhone(ahmed.customerId, '+966500000151')
     await asOrg(SEED.orgId, async (tx) => {
+      await tx.execute(sql`insert into users (id, org_id, branch_id, email, name, role)
+        values (${sender}, ${SEED.orgId}, ${SEED.mainBranchId}, ${`${sender.toLowerCase()}@example.sa`}, 'Huda Salem', 'advisor')`)
       await tx.execute(sql`insert into vehicles (id, org_id, branch_id, customer_id, plate, make_model)
         values (${vehicle}, ${SEED.orgId}, ${SEED.mainBranchId}, ${ahmed.customerId}, 'OTP 7788', 'Toyota Camry')`)
       await tx.execute(sql`insert into job_cards (id, org_id, branch_id, code, customer_id, customer_name, vehicle_id, vehicle_label, service, status, stage)
@@ -802,8 +805,8 @@ describe('an estimate at another branch than the one in the login (0217)', () =>
         values (${estimate}, ${SEED.orgId}, ${branch}, 'EST-AWAY-2', ${job}, ${ahmed.customerId}, 'Ahmed Al-Rashid', ${vehicle}, 'Toyota Camry 2022', 10000, 1500, 11500, 'sent', ${ADVISOR})`)
       await tx.execute(sql`insert into estimate_lines (id, org_id, branch_id, estimate_id, description, kind, qty, unit_price_halalas, sort)
         values (${line}, ${SEED.orgId}, ${branch}, ${estimate}, 'Front brake pads', 'part', 1, 10000, 0)`)
-      await tx.execute(sql`insert into approval_links (id, org_id, branch_id, customer_id, estimate_id, estimate_version, token_hash, expires_at)
-        values (${ulid()}, ${SEED.orgId}, ${branch}, ${ahmed.customerId}, ${estimate}, 1, 'sent-by-text', now() + interval '1 hour')`)
+      await tx.execute(sql`insert into approval_links (id, org_id, branch_id, customer_id, estimate_id, estimate_version, token_hash, expires_at, created_by)
+        values (${ulid()}, ${SEED.orgId}, ${branch}, ${ahmed.customerId}, ${estimate}, 1, 'sent-by-text', now() + interval '1 hour', ${sender})`)
     })
     const opened = await send('POST', `/customer-app/work/${job}/approval-link`, await ahmedToken())
     expect(opened.statusCode, opened.body).toBe(201)
@@ -813,7 +816,7 @@ describe('an estimate at another branch than the one in the login (0217)', () =>
 
     const page = await app.inject({ method: 'GET', url: `/api/v1/public/estimates/${encodeURIComponent(token)}` })
     expect(page.statusCode, page.body).toBe(200)
-    expect(page.json()).toMatchObject({ customer: { name: 'Ahmed Al-Rashid' }, vehicle: { plate: 'OTP 7788' } })
+    expect(page.json()).toMatchObject({ customer: { name: 'Ahmed Al-Rashid' }, vehicle: { plate: 'OTP 7788' }, advisor: { name: 'Huda Salem' } })
 
     const requested = await open('request-otp', {})
     expect(requested.statusCode, requested.body).toBe(202)

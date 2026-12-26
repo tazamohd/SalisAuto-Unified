@@ -24,8 +24,8 @@
 --     canned jobs, settings, branches (0170 lets them read their own).
 --   * `payments`, closed to the `self` scope entirely.
 --   * Tables whose customer rows are written with no branch (notifications,
---     notification preferences, saved cards, marketing consent) or at the
---     login's own (contact preferences, consent records, data requests).
+--     notification preferences, saved cards, marketing consent, consent
+--     records, data requests) or at the login's own (contact preferences).
 --   * Partner records and shared-history links, which no customer screen reads.
 --
 -- WRITES stay under the branch rule except where a customer's own action has

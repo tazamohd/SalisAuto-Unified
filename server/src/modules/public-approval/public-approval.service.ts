@@ -172,12 +172,11 @@ export async function approvalPage(tx: Tx, principal: Principal, link: LoadedLin
     }
   })
 
-  const { customer, vehicle } = await asOwnerReader(tx, principal, async () => ({
+  const { customer, vehicle, advisor } = await asOwnerReader(tx, principal, async () => ({
     customer: est.customerId ? await repo.findCustomer(tx, est.customerId) : { name: est.customerName },
     vehicle: est.vehicleId ? await repo.findVehicle(tx, est.vehicleId) : { makeModel: est.vehicleLabel, plate: null },
+    advisor: await repo.findUserName(tx, link.createdBy ?? ''),
   }))
-
-  const advisor = await repo.findUserName(tx, link.createdBy ?? '')
 
   const expiresAt = link.expiresAt
   const hoursLeft = Math.max(0, Math.floor((expiresAt.getTime() - Date.now()) / 3_600_000))
@@ -227,19 +226,25 @@ function findingsReader(link: LoadedLink): Principal {
   return { ...systemPrincipal(link.orgId, 'public-approval'), branchId: link.branchId, scope: 'branch' }
 }
 
-/** Reads who the estimate is for: its own customer and car. Those records are
- *  kept at the branch the customer registered at, which need not be the branch
- *  doing the work, and the link's principal is held to the latter. So the
- *  lookup runs as the system for the link's organization, on ids taken from the
- *  estimate and never from the request, and the link's context is put back
- *  straight after. */
+/** Reads who the estimate is between: its own customer and car, and the
+ *  advisor who sent the link. Those records are kept at the branch each belongs
+ *  to, which need not be the branch doing the work, and the link's principal is
+ *  held to the latter. So the lookup runs as the system for the link's
+ *  organization, on ids taken from the estimate and the link and never from the
+ *  request, and the link's context is put back straight after. */
 async function asOwnerReader<T>(tx: Tx, principal: Principal, read: () => Promise<T>): Promise<T> {
   await applyTenantContext(tx, systemPrincipal(principal.orgId, 'public-approval'))
+  let found: T
   try {
-    return await read()
-  } finally {
-    await applyTenantContext(tx, principal)
+    found = await read()
+  } catch (error) {
+    /* A failed query has already ended the transaction, so putting the context
+     * back fails too; the first error is the one worth reporting. */
+    await applyTenantContext(tx, principal).catch(() => undefined)
+    throw error
   }
+  await applyTenantContext(tx, principal)
+  return found
 }
 
 /** One inspection photo's stored file, for the holder of this link. Anything

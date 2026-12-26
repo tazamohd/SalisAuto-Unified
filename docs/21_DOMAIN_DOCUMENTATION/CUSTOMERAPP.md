@@ -36,9 +36,9 @@ _No entity is owned exclusively by this domain._
 
 | Method | Path | Permission | Kind | Idempotent | Tests |
 | --- | --- | --- | --- | --- | --- |
-| GET | `/api/v1/customer-app/booking` | portalcustomer:v | explicit | — | 1 |
+| GET | `/api/v1/customer-app/booking` | portalcustomer:v | explicit | — | 2 |
 | GET | `/api/v1/customer-app/booking/slots` | portalcustomer:v | explicit | — | 1 |
-| POST | `/api/v1/customer-app/bookings` | portalcustomer:v | explicit | — | 3 |
+| POST | `/api/v1/customer-app/bookings` | portalcustomer:v | explicit | — | 4 |
 | GET | `/api/v1/customer-app/card-payments` | portalcustomer:v | explicit | — | 1 |
 | POST | `/api/v1/customer-app/card-payments/:id/cancel` | portalcustomer:v | explicit | — | 1 |
 | POST | `/api/v1/customer-app/card-payments/:id/confirm` | portalcustomer:v | explicit | — | 1 |
