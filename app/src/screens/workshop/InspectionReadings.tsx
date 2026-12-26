@@ -49,13 +49,17 @@ type Parsed = { ok: true; hundredths: number | null } | { ok: false; error: stri
 /** What the field holds, as hundredths of the unit: `null` for an empty field
  *  (no reading), or the reason it cannot be saved. */
 export function parseReading(key: InspectionReadingKey, raw: string): Parsed {
+  return parseHundredths(raw, INSPECTION_READINGS[key].maxHundredths)
+}
+
+export function parseHundredths(raw: string, maxHundredths: number): Parsed {
   const text = normalizeDigits(raw)
   if (text === '') return { ok: true, hundredths: null }
   if (!/^\d{1,3}(\.\d{1,2})?$/.test(text)) {
     return { ok: false, error: 'Enter a number with at most two decimals.' }
   }
   const hundredths = Math.round(Number(text) * 100)
-  if (hundredths > INSPECTION_READINGS[key].maxHundredths) {
+  if (hundredths > maxHundredths) {
     return { ok: false, error: 'That reading is higher than this check allows.' }
   }
   return { ok: true, hundredths }

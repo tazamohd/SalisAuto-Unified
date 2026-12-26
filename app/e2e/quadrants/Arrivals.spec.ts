@@ -11,8 +11,8 @@ import { expectNoEndpointText } from '../not-available'
  *
  *  SCOPE. Both compositions on the demo build — where the queue needs the live
  *  API (ticket numbers come from the database), so the list is the honest
- *  API-required notice. The online-requests tab, late / no-show states and
- *  Remind / Reschedule on a missed booking are deliberately absent; see WAVE-0.
+ *  API-required notice. The lists, the online requests and the late and
+ *  no-show states are covered by `e2e/live/arrivals.spec.ts`.
  *
  *  NOTHING IS LOCATED BY A LABEL — every string on screen is translated.
  */

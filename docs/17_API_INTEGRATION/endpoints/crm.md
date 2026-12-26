@@ -64,7 +64,7 @@
 | POST | `/api/v1/crm/opportunities/bulk-delete` | crm:? | token | `opportunities` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/crm/opportunities/bulk-update` | crm:? | token | `opportunities` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/crm/opportunities/export` | crm:? | token | `opportunities` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| GET | `/api/v1/crm/portal-messages` | crm:v | token | — | — | 2 | `server/src/routes/portal.ts` |
+| GET | `/api/v1/crm/portal-messages` | crm:v | token | — | — | 3 | `server/src/routes/portal.ts` |
 | POST | `/api/v1/crm/portal-messages` | crm:c | token | — | — | 2 | `server/src/routes/portal.ts` |
 | GET | `/api/v1/crm/public-leads` | crm:v | token | — | — | 1 | `server/src/routes/public-leads.ts` |
 | GET | `/api/v1/crm/public-leads/:id` | crm:v | token | — | — | 1 | `server/src/routes/public-leads.ts` |

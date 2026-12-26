@@ -41,30 +41,19 @@ const schema = z.object({
 
   /* ---------------------------------------------------------- V: payments */
 
-  /** The card-payment gateway. `moyasar` is the live adapter and needs every
-   *  `MOYASAR_*` credential below plus `PAYMENT_CALLBACK_URL`. */
+  /** The deployment's card-payment switch. With `moyasar`, each workshop
+   *  connects its own account in the Integration Center: no Moyasar key is read
+   *  from the environment. */
   PAYMENT_GATEWAY: z.enum(['unconfigured', 'mock', 'moyasar']).default('unconfigured'),
   /** Where the customer's browser lands after a hosted checkout or a 3-D Secure
-   *  challenge. The frontend reads the gateway's `id` off the query string and
-   *  asks the API to confirm; nothing is captured on the redirect alone. */
+   *  challenge. The return screen asks the API to confirm; nothing is captured
+   *  on the redirect alone. */
   PAYMENT_CALLBACK_URL: z.string().default(''),
   /** The one currency this deployment charges in. */
   PAYMENT_CURRENCY: z.string().length(3).default('SAR'),
   /** Moyasar's API root. Not a secret; overridable so the contract tests can
    *  point the live adapter at a local HTTP mock. */
   MOYASAR_API_BASE: z.string().default('https://api.moyasar.com/v1'),
-  MOYASAR_SECRET_KEY: z.string().default(''),
-  /** Handed to the browser for Moyasar.js card tokenisation — a card number
-   *  never touches this API. Publishable, but still per-account, so it comes
-   *  from the environment too. */
-  MOYASAR_PUBLISHABLE_KEY: z.string().default(''),
-  MOYASAR_WEBHOOK_SECRET: z.string().default(''),
-  /** How a webhook proves it came from Moyasar. `hmac` (default): an
-   *  HMAC-SHA256 of the raw body under `MOYASAR_WEBHOOK_SECRET` in the
-   *  `x-moyasar-signature` header. `secret_token`: Moyasar's dashboard scheme,
-   *  where the same secret is echoed in the body's `secret_token`. Either way a
-   *  capture re-reads the payment from the API before any money is recorded. */
-  MOYASAR_WEBHOOK_VERIFY: z.enum(['hmac', 'secret_token']).default('hmac'),
 
   /* --------------------------------------------------------- W: messaging */
 
@@ -362,7 +351,7 @@ export interface IntegrationConfig extends z.infer<typeof schema> {
   vinServiceConfigured: boolean
   /** True when WhatsApp credentials are also present. */
   whatsappConfigured: boolean
-  /** True when `PAYMENT_GATEWAY=moyasar` and every credential is present. */
+  /** True when `PAYMENT_GATEWAY=moyasar` and the return address is set. */
   paymentsConfigured: boolean
   /** True when `EMAIL_TRANSPORT=smtp` and host + sender are present. */
   emailConfigured: boolean
@@ -373,12 +362,9 @@ export interface IntegrationConfig extends z.infer<typeof schema> {
   missing: { payments: string[]; messaging: string[]; whatsapp: string[]; email: string[]; s3: string[] }
 }
 
-export const PAYMENT_KEYS = [
-  'MOYASAR_SECRET_KEY',
-  'MOYASAR_PUBLISHABLE_KEY',
-  'MOYASAR_WEBHOOK_SECRET',
-  'PAYMENT_CALLBACK_URL',
-] as const
+/** What the deployment itself needs for card payment; the keys are each
+ *  workshop's own. */
+export const PAYMENT_KEYS = ['PAYMENT_CALLBACK_URL'] as const
 export const MESSAGING_KEYS = [
   'MESSAGING_PROVIDER_URL',
   'MESSAGING_PROVIDER_TOKEN',

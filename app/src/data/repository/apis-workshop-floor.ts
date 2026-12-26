@@ -13,9 +13,11 @@
  */
 import type {
   BlockedWorkItem,
+  BookingRequest,
   ExpectedArrival,
   JobHoldReason,
   ReceptionQueueEntry,
+  ReceptionQueueRead,
   ReceptionQueueStatus,
   ReceptionWalkInCreate,
   StuckJobItem,
@@ -27,21 +29,16 @@ import { request } from './http'
 
 export type {
   BlockedWorkItem,
+  BookingRequest,
   ExpectedArrival,
   JobHoldReason,
   ReceptionQueueEntry,
+  ReceptionQueueRead,
   ReceptionQueueStatus,
   ReceptionWalkInCreate,
   StuckJobItem,
   WaitingRoomBoard,
   WaitingRoomDisplay,
-}
-
-export interface ReceptionQueueRead {
-  serviceDate: string
-  generatedAt: string
-  entries: ReceptionQueueEntry[]
-  expected: ExpectedArrival[]
 }
 
 export interface WorkshopFloorApi {

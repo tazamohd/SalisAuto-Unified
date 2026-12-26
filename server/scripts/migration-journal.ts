@@ -27,6 +27,10 @@ import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { readMigrationFiles } from 'drizzle-orm/migrator'
+import { PgDialect } from 'drizzle-orm/pg-core'
+import { drizzle } from 'drizzle-orm/postgres-js'
+import { migrate } from 'drizzle-orm/postgres-js/migrator'
 import type { Sql } from 'postgres'
 
 export const MIGRATIONS_FOLDER = resolve(dirname(fileURLToPath(import.meta.url)), '..', 'drizzle')
@@ -99,4 +103,46 @@ export async function reconcileJournalTimestamps(
      where m.hash = j.hash
        and m.created_at is distinct from j."when"`
   return changed.count
+}
+
+/** True while a first install is under way: nothing is recorded yet, or an
+ *  earlier run began one and did not finish. A database that was upgraded, or
+ *  installed before this marker existed, never has it. */
+export async function installUnfinished(sql: Sql): Promise<boolean> {
+  const [row] = await sql<{ ok: boolean }[]>`
+    select to_regclass('drizzle.__install_in_progress') is not null as ok`
+  return Boolean(row?.ok) || (await recordedMigrations(sql)).length === 0
+}
+
+/** Applies every pending migration: one transaction each while installing into
+ *  an empty database, one transaction for all of them on any other.
+ *
+ *  A transaction holds every lock it takes until it commits, and creating the
+ *  whole schema in one takes a lock for each table, index and constraint. The
+ *  server's lock table is shared by every connection and sized by
+ *  `max_locks_per_transaction` x `max_connections` (6,400 on a default install,
+ *  plus a little slack). At 213 migrations a single-transaction install took
+ *  about 6,700 of those, so two installs at once, or a schema that grew a
+ *  little more, ended in "out of shared memory".
+ *
+ *  An upgrade keeps drizzle's single transaction on purpose. When a deploy's
+ *  migration fails, the previous release goes on serving the schema it knows
+ *  (deploy/stack/deploy.sh); stopping halfway through the pending list would
+ *  leave it on a schema no release was built for. An empty database has no
+ *  release to protect: if an install stops, what committed is recorded, and
+ *  the next run carries on from there, still one migration at a time. The
+ *  marker table is what tells that half-built database from an upgrade. */
+export async function applyMigrations(sql: Sql, migrationsFolder: string = MIGRATIONS_FOLDER): Promise<void> {
+  const db = drizzle(sql)
+  if (!(await installUnfinished(sql))) {
+    await migrate(db, { migrationsFolder })
+    return
+  }
+  await sql`create schema if not exists drizzle`
+  await sql`create table if not exists drizzle.__install_in_progress ()`
+  const dialect = new PgDialect()
+  for (const migration of readMigrationFiles({ migrationsFolder })) {
+    await dialect.migrate([migration], db._.session, { migrationsFolder })
+  }
+  await sql`drop table drizzle.__install_in_progress`
 }

@@ -130,26 +130,30 @@ describe('CustomerWorkCards', () => {
     owing()
     live.api!.startCardPayment.mockResolvedValue({ payment: { id: 'p1' }, redirectUrl: 'mock://checkout/x' })
     await mount()
-    await userEvent.click(await screen.findByRole('button', { name: 'Pay by card' }))
+    const pay = await screen.findByRole('button', { name: 'Pay by card' })
+    expect(screen.queryByText(/Pay the balance at the workshop counter/)).not.toBeInTheDocument()
+    await userEvent.click(pay)
     expect(live.api!.startCardPayment).toHaveBeenCalledWith('i1')
     await waitFor(() => expect(live.navigate).toHaveBeenCalledWith('/customer-app/orders?card-return=1&payment=p1'))
     expect(screen.queryByText(/Mada|Apple Pay|STC Pay/)).not.toBeInTheDocument()
   })
 
   it.each([
-    ['no gateway is offered', { online: { available: false, mock: false }, rows: [] }, /not available yet/],
+    ['no gateway is offered', { online: { available: false, mock: false }, rows: [] }, /not available yet/, true],
     [
       'money for the invoice is waiting on the workshop',
       { online: { available: true, mock: false }, rows: [{ id: 'p1', invoiceId: 'i1', status: 'unapplied' }] },
       /waiting for the workshop/,
+      false,
     ],
-  ])('has no pay button, and says why, when %s', async (_name, payments, text) => {
+  ])('has no pay button, and says why, when %s', async (_name, payments, text, counter) => {
     owing()
     live.api!.cardPayments.mockResolvedValue(payments)
     await mount()
     expect(await screen.findByText(text)).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Pay by card' })).not.toBeInTheDocument()
-    expect(screen.getByText(/Pay the balance at the workshop counter/)).toBeInTheDocument()
+    /* Never while money is waiting: the payer would pay twice. */
+    expect(screen.queryAllByText(/Pay the balance at the workshop counter/)).toHaveLength(counter ? 1 : 0)
   })
 
   it('a settled invoice has no pay button', async () => {

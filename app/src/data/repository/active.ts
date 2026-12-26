@@ -2,9 +2,7 @@ import type { Repository } from './collections'
 import { deferredFixtureRepository } from './deferred-fixtures'
 import { createHttpRepository } from './http'
 import {
-  type ApprovalsApi,
   type AuditLogApi,
-  createApprovalsApi,
   createAuditLogApi,
   createCrmReports,
   createFinanceReports,
@@ -15,6 +13,7 @@ import {
   type HistoryApi,
   type WorkshopReportsApi,
 } from './apis-core'
+import { createApprovalsApi, type ApprovalsApi } from './apis-approvals'
 import {
   type AiReportsApi,
   createAiReports,

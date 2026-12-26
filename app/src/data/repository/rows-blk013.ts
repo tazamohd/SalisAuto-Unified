@@ -28,20 +28,32 @@ export interface ServiceBayRow extends EntityMeta {
 export interface WorkshopPhotoRow extends EntityMeta {
   /** `part_new` / `part_old` are a part line's photos (GL-07): the new part
    *  before fitting and the old part removed. They carry the job card too. */
-  purpose: 'walkaround' | 'qc' | 'part_new' | 'part_old'
+  purpose: 'walkaround' | 'qc' | 'part_new' | 'part_old' | 'checklist'
   jobCardId: string | null
   walkaroundId: string | null
   partWarrantyId: string | null
+  /** A `checklist` photo's checklist, and the key of the point it shows. */
+  vehicleChecklistId: string | null
+  checklistItemKey: string | null
   caption: string | null
   mimeType: string
   sizeBytes: number
   url: string
 }
 
+export type ChecklistPointKind = 'check' | 'mm' | 'text'
+
 export interface ChecklistPoint {
   key: string
   label: string
   labelAr?: string
+  /** The heading the point is listed under; absent, it is listed with the
+   *  other points that have none. */
+  section?: string
+  sectionAr?: string
+  /** What it asks for beside a verdict; absent reads as `check`. */
+  kind?: ChecklistPointKind
+  photoRequired?: boolean
 }
 
 export interface ChecklistTemplateRow extends EntityMeta {
@@ -52,12 +64,16 @@ export interface ChecklistTemplateRow extends EntityMeta {
   active: boolean
 }
 
-export type ChecklistResult = 'pass' | 'fail' | 'na'
+export type ChecklistResult = 'pass' | 'attention' | 'fail' | 'na'
 
 export interface ChecklistAnswerRow {
   key: string
   result: ChecklistResult
   note?: string
+  /** An `mm` point's reading, in hundredths of a millimetre. */
+  hundredths?: number
+  /** A `text` point's text. */
+  text?: string
 }
 
 export interface VehicleChecklistRow extends EntityMeta {
@@ -70,6 +86,7 @@ export interface VehicleChecklistRow extends EntityMeta {
   answers: ChecklistAnswerRow[]
   status: 'in_progress' | 'completed'
   passCount: number
+  attentionCount: number
   failCount: number
   naCount: number
   completedAt: string | null

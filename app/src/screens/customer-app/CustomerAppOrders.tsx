@@ -145,7 +145,7 @@ function Orders() {
             {jobRows.map((job, index) => (
               <MobileCard
                 key={job._id ?? `${job.id}-${index}`}
-                onClick={() => navigate('/customer-app/service-tracking')}
+                onClick={() => navigate(`/customer-app/service-tracking?job=${encodeURIComponent(job.id)}`)}
               >
                 <MobileCardHeader
                   title={job.veh}
@@ -231,7 +231,7 @@ function Orders() {
             icon="Wrench"
             title={job.veh}
             subtitle={<MonoId id={job.id} className="text-xs font-normal text-muted" />}
-            onClick={() => navigate('/customer-app/service-tracking')}
+            onClick={() => navigate(`/customer-app/service-tracking?job=${encodeURIComponent(job.id)}`)}
             trailing={<StatusChip tone={toneOf(job.stage ?? job.st)}>{t(job.stage ?? job.st)}</StatusChip>}
           />
         ))

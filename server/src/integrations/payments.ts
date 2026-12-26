@@ -11,15 +11,23 @@
  *    or a browser redirect only says "go and look": capture always re-reads the
  *    payment from the gateway with the secret key and checks amount and
  *    currency. A forged webhook can therefore at worst make us look.
- *  - **Unconfigured refuses.** With `PAYMENT_GATEWAY` unset, or `moyasar`
- *    selected with a credential missing, every call answers 503 naming the keys
- *    — never a checkout URL that goes nowhere.
+ *  - **Unconfigured refuses.** With `PAYMENT_GATEWAY` unset, or a workshop that
+ *    has not connected its own account, every call answers 503 — never a
+ *    checkout URL that goes nowhere.
+ *
+ *  There is no deployment-wide Moyasar account: `PAYMENT_GATEWAY` is the
+ *  deployment's switch, and each workshop's gateway is built from its own
+ *  sealed keys (`modules/payments/card-account.service.ts`).
  */
 import { ulid } from 'ulid'
 import { ApiError } from '../http/errors'
+import type { Tx } from '../db/tenant'
 import { PAYMENT_KEYS, type IntegrationConfig } from './config'
-import { callProvider, ProviderFailure, safeEqual, verifyHmacSignature, type FetchLike } from './http'
+import { callProvider, ProviderFailure, safeEqual, type FetchLike } from './http'
 import type { IntegrationStatus } from './config'
+
+/** How long a hosted payment page stays payable. */
+export const CHECKOUT_PAGE_TTL_MS = 24 * 60 * 60_000
 
 export type CheckoutMode = 'hosted' | 'token'
 
@@ -45,7 +53,9 @@ export interface CheckoutResult {
 
 /** The gateway's authoritative view of a checkout. */
 export interface GatewayPaymentView {
-  status: 'paid' | 'failed' | 'pending'
+  /** `reversed`: money was taken and has all gone back (a void, or a refund
+   *  made at the gateway). Not a failure, and nothing to record. */
+  status: 'paid' | 'failed' | 'pending' | 'reversed'
   amountHalalas: number
   currency: string
   /** The settled payment's id — what a refund must name. */
@@ -71,11 +81,23 @@ export interface WebhookEvent {
   /** The gateway id of the hosted invoice the payment belongs to, if any. */
   providerInvoiceRef: string | null
   metadata: { gatewayPaymentId?: string; orgId?: string }
+  /** Set on a `webhook_verification` event: the code the account owner enters
+   *  in the gateway's dashboard before the webhook receives anything. */
+  verificationCode?: string
 }
 
 export interface PaymentGateway {
   readonly name: string
   readonly configured: boolean
+  /** Which of the workshop's gateway accounts this is. A payment can only be
+   *  read or refunded by the account that took it. */
+  readonly accountRef?: string | null
+  /** Run inside the transaction that opens a checkout: refuses when the
+   *  workshop's card payment has changed since this gateway was built. */
+  assertStillOffered?(tx: Tx): Promise<void>
+  /** Run first inside the transaction that writes a refund: refuses when the
+   *  keys changed since this gateway was built, and holds them until commit. */
+  assertAccountUnchanged?(tx: Tx): Promise<void>
   /** What the browser needs to tokenise a card — never a secret. */
   publicConfig(): { provider: string; publishableKey: string | null; currency: string; mock: boolean }
   createCheckout(request: CheckoutRequest): Promise<CheckoutResult>
@@ -85,37 +107,34 @@ export interface PaymentGateway {
    *  refunded, or null when the record does not say. How a refund whose reply
    *  was lost is settled. */
   fetchRefundedHalalas(providerPaymentId: string): Promise<number | null>
-  /** Verifies a webhook against the exact raw body. False means refuse. */
-  verifyWebhook(rawBody: string, headers: Record<string, string | string[] | undefined>): boolean
+  /** Verifies a webhook body. False means refuse. */
+  verifyWebhook(rawBody: string): boolean
   parseWebhook(body: unknown): WebhookEvent
 }
 
-/** 503 with the missing configuration named — raised as an `ApiError` so the
- *  app's error handler produces the same envelope every unconfigured
- *  integration uses. */
+export const CARD_PAYMENT_UNAVAILABLE_MESSAGE = {
+  en: 'Card payment is not set up for this workshop. No checkout was opened and nothing was charged or refunded.',
+  ar: 'الدفع بالبطاقة غير مُفعّل لهذه الورشة. لم تُفتح أي عملية دفع ولم يُخصم أو يُسترد أي مبلغ.',
+}
+
+/** 503 in both languages — raised as an `ApiError` so the app's error handler
+ *  produces the same envelope every unconfigured integration uses. */
 export class PaymentsUnavailable extends ApiError {
-  readonly requires: readonly string[]
-  constructor(requires: readonly string[]) {
-    super(
-      'external_dependency_unavailable',
-      'The payment gateway is not configured in this deployment. ' +
-        `Set PAYMENT_GATEWAY=moyasar and ${requires.join(', ')}, then restart the API. ` +
-        'No checkout was opened and nothing was charged or refunded.',
-    )
+  constructor(messages: { en: string; ar: string } = CARD_PAYMENT_UNAVAILABLE_MESSAGE) {
+    super('external_dependency_unavailable', messages.en, { messages })
     this.name = 'PaymentsUnavailable'
-    this.requires = requires
   }
 }
 
-export function unconfiguredGateway(requires: readonly string[] = PAYMENT_KEYS): PaymentGateway {
+export function unconfiguredGateway(messages?: { en: string; ar: string }): PaymentGateway {
   const refuse = async (): Promise<never> => {
-    throw new PaymentsUnavailable(requires)
+    throw new PaymentsUnavailable(messages)
   }
   return {
     name: 'unconfigured',
     configured: false,
     publicConfig: () => {
-      throw new PaymentsUnavailable(requires)
+      throw new PaymentsUnavailable(messages)
     },
     createCheckout: refuse,
     fetchCheckout: refuse,
@@ -123,7 +142,7 @@ export function unconfiguredGateway(requires: readonly string[] = PAYMENT_KEYS):
     fetchRefundedHalalas: refuse,
     verifyWebhook: () => false,
     parseWebhook: () => {
-      throw new PaymentsUnavailable(requires)
+      throw new PaymentsUnavailable(messages)
     },
   }
 }
@@ -140,9 +159,17 @@ export function isDefiniteRefusal(error: unknown): boolean {
   return error instanceof PaymentsUnavailable || (error instanceof ApiError && error.code === 'bad_request')
 }
 
+/** For a refund of money already taken. A 401, 403 or 404 means these keys
+ *  cannot see the payment, not that it was not refunded: the refund stays
+ *  unsettled until the right keys answer. */
+export function isDefiniteRefundRefusal(error: unknown): boolean {
+  if (error instanceof ProviderFailure && [401, 403, 404].includes(error.upstreamStatus ?? 0)) return false
+  return isDefiniteRefusal(error)
+}
+
 /** The mock marks invoices paid with no card charged, so an environment with
  *  real customers must not start on it. */
-export function assertPaymentGatewayAllowed(gateway: PaymentGateway, appEnv: string): void {
+export function assertPaymentGatewayAllowed(gateway: { name: string }, appEnv: string): void {
   if (gateway.name === 'mock' && (appEnv === 'production' || appEnv === 'delivery')) {
     throw new Error(`The mock payment gateway cannot run with APP_ENV=${appEnv}. Set PAYMENT_GATEWAY to a real provider or leave it unset.`)
   }
@@ -234,16 +261,66 @@ function metadataOf(raw: Record<string, string> | null | undefined): WebhookEven
   }
 }
 
-function headerValue(headers: Record<string, string | string[] | undefined>, name: string): string | undefined {
-  const value = headers[name]
-  return Array.isArray(value) ? value[0] : value
+/** One workshop's own Moyasar keys. Never logged, returned or recorded. */
+export interface MoyasarKeys {
+  secretKey: string
+  publishableKey: string
+  webhookSecret: string
+}
+
+export interface MoyasarSettings {
+  apiBase: string
+  /** Where the payer's browser comes back to. */
+  returnUrl: string
+  currency: string
+}
+
+/** What a payment holds for us. `captured` is what an authorize-then-capture
+ *  account reports once settled. A refund made at Moyasar leaves what is still
+ *  held; all of it gone back (or voided) is `reversed`, never `failed`. */
+function outcomeOfPayment(payment: MoyasarPayment): { status: GatewayPaymentView['status']; heldHalalas: number } {
+  const held = payment.amount - (payment.refunded ?? 0)
+  switch (payment.status) {
+    case 'paid':
+    case 'captured':
+    case 'refunded':
+      return held > 0 ? { status: 'paid', heldHalalas: held } : { status: 'reversed', heldHalalas: 0 }
+    case 'voided':
+      return { status: 'reversed', heldHalalas: 0 }
+    case 'failed':
+    case 'expired':
+      return { status: 'failed', heldHalalas: payment.amount }
+    default:
+      return { status: 'pending', heldHalalas: payment.amount }
+  }
+}
+
+function outcomeOfInvoice(status: string): GatewayPaymentView['status'] {
+  switch (status) {
+    case 'failed':
+    case 'expired':
+    case 'canceled':
+      return 'failed'
+    case 'refunded':
+    case 'voided':
+      return 'reversed'
+    default:
+      /* `initiated`, `on_hold`, and `paid` with no payment listed yet. */
+      return 'pending'
+  }
 }
 
 /** Moyasar (https://docs.moyasar.com). Amounts are already in the smallest
- *  currency unit, which for SAR is the halala — no conversion anywhere. */
-export function moyasarGateway(config: IntegrationConfig, fetchImpl: FetchLike = fetch): PaymentGateway {
-  const base = config.MOYASAR_API_BASE.replace(/\/+$/, '')
-  const authorization = `Basic ${Buffer.from(`${config.MOYASAR_SECRET_KEY}:`).toString('base64')}`
+ *  currency unit, which for SAR is the halala — no conversion anywhere. Which
+ *  cards and wallets the hosted page offers is set in the workshop's own
+ *  Moyasar account. */
+export function moyasarGateway(
+  keys: MoyasarKeys,
+  settings: MoyasarSettings,
+  fetchImpl: FetchLike = fetch,
+): PaymentGateway {
+  const base = settings.apiBase.replace(/\/+$/, '')
+  const authorization = `Basic ${Buffer.from(`${keys.secretKey}:`).toString('base64')}`
   const call = <T>(method: 'GET' | 'POST', path: string, body?: unknown) =>
     callProvider<T>('Moyasar', { method, url: `${base}${path}`, headers: { authorization }, body }, fetchImpl)
 
@@ -252,41 +329,40 @@ export function moyasarGateway(config: IntegrationConfig, fetchImpl: FetchLike =
     org_id: request.orgId,
   })
 
-  const viewOfPayment = (payment: MoyasarPayment): GatewayPaymentView => ({
-    /* `captured` is what an authorize-then-capture account reports once
-     * settled; this API never authorizes without capturing, but reading it as
-     * paid is correct either way. */
-    status:
-      payment.status === 'paid' || payment.status === 'captured'
-        ? 'paid'
-        : payment.status === 'failed' || payment.status === 'voided'
-          ? 'failed'
-          : 'pending',
-    amountHalalas: payment.amount,
-    currency: payment.currency,
-    providerPaymentId: payment.id,
-    failureReason: payment.status === 'failed' ? (payment.source?.message ?? 'declined') : null,
-    metadata: metadataOf(payment.metadata),
-    mock: false,
-  })
+  const viewOfPayment = (payment: MoyasarPayment): GatewayPaymentView => {
+    const { status, heldHalalas } = outcomeOfPayment(payment)
+    return {
+      status,
+      amountHalalas: heldHalalas,
+      currency: payment.currency,
+      providerPaymentId: payment.id,
+      failureReason: payment.status === 'failed' ? (payment.source?.message ?? 'declined') : null,
+      metadata: metadataOf(payment.metadata),
+      mock: false,
+    }
+  }
 
   return {
     name: 'moyasar',
     configured: true,
     publicConfig: () => ({
       provider: 'moyasar',
-      publishableKey: config.MOYASAR_PUBLISHABLE_KEY,
-      currency: config.PAYMENT_CURRENCY,
+      publishableKey: keys.publishableKey,
+      currency: settings.currency,
       mock: false,
     }),
 
     async createCheckout(request) {
       if (request.mode === 'hosted') {
+        /* For an invoice `callback_url` is a server notification, not a
+         * redirect: `success_url` and `back_url` bring the payer back. */
         const { body } = await call<MoyasarInvoice>('POST', '/invoices', {
           amount: request.amountHalalas,
           currency: request.currency,
           description: request.description,
-          callback_url: config.PAYMENT_CALLBACK_URL,
+          success_url: settings.returnUrl,
+          back_url: settings.returnUrl,
+          expired_at: new Date(Date.now() + CHECKOUT_PAGE_TTL_MS).toISOString(),
           metadata: metadataFor(request),
         })
         if (!body?.id || !body.url) {
@@ -299,7 +375,7 @@ export function moyasarGateway(config: IntegrationConfig, fetchImpl: FetchLike =
         amount: request.amountHalalas,
         currency: request.currency,
         description: request.description,
-        callback_url: config.PAYMENT_CALLBACK_URL,
+        callback_url: settings.returnUrl,
         source: { type: 'token', token: request.token },
         metadata: metadataFor(request),
       })
@@ -313,15 +389,24 @@ export function moyasarGateway(config: IntegrationConfig, fetchImpl: FetchLike =
         return viewOfPayment(body)
       }
       const { body } = await call<MoyasarInvoice>('GET', `/invoices/${encodeURIComponent(providerRef)}`)
-      const settled = body.payments?.find((p) => p.status === 'paid' || p.status === 'captured')
-      if (settled) return { ...viewOfPayment(settled), metadata: metadataOf(body.metadata) }
+      const metadata = metadataOf(body.metadata)
+      const attempts = body.payments ?? []
+      const views = attempts.map(viewOfPayment)
+      /* Money held beats everything; an attempt still undecided beats a
+       * reversed one, and both beat what the invoice itself says. */
+      const decisive =
+        views.find((v) => v.status === 'paid') ??
+        views.find((v) => v.status === 'pending') ??
+        views.find((v) => v.status === 'reversed')
+      if (decisive) return { ...decisive, metadata }
+      const status = outcomeOfInvoice(body.status)
       return {
-        status: body.status === 'paid' ? 'paid' : body.status === 'failed' || body.status === 'expired' ? 'failed' : 'pending',
+        status,
         amountHalalas: body.amount,
         currency: body.currency,
         providerPaymentId: null,
-        failureReason: body.status === 'expired' ? 'checkout expired' : body.status === 'failed' ? 'declined' : null,
-        metadata: metadataOf(body.metadata),
+        failureReason: status !== 'failed' ? null : body.status === 'expired' ? 'checkout expired' : 'declined',
+        metadata,
         mock: false,
       }
     },
@@ -338,63 +423,87 @@ export function moyasarGateway(config: IntegrationConfig, fetchImpl: FetchLike =
       return typeof body?.refunded === 'number' ? body.refunded : null
     },
 
-    verifyWebhook(rawBody, headers) {
-      if (config.MOYASAR_WEBHOOK_VERIFY === 'secret_token') {
-        /* Moyasar's native scheme: the dashboard-configured secret is echoed in
-         * the body. Weaker than a signature (it does not bind the body), which
-         * is why capture re-reads the payment from the API regardless. */
-        try {
-          const token = (JSON.parse(rawBody) as { secret_token?: unknown }).secret_token
-          return typeof token === 'string' && safeEqual(token, config.MOYASAR_WEBHOOK_SECRET)
-        } catch {
-          return false
-        }
+    /* Moyasar's documented scheme: the secret set on the webhook is echoed in
+     * the body's `secret_token`. It does not bind the body, which is why a
+     * capture always re-reads the payment from the API. */
+    verifyWebhook(rawBody) {
+      try {
+        const token = (JSON.parse(rawBody) as { secret_token?: unknown }).secret_token
+        return typeof token === 'string' && safeEqual(token, keys.webhookSecret)
+      } catch {
+        return false
       }
-      return verifyHmacSignature(config.MOYASAR_WEBHOOK_SECRET, rawBody, headerValue(headers, 'x-moyasar-signature'))
     },
 
     parseWebhook(body) {
-      const event = body as { id?: unknown; type?: unknown; data?: MoyasarPayment }
+      const event = body as { id?: unknown; type?: unknown; data?: MoyasarPayment & { verification_code?: unknown } }
       if (typeof event.id !== 'string' || typeof event.type !== 'string' || !event.data) {
         throw new ApiError('bad_request', 'Unrecognised webhook payload.')
       }
+      const code = event.data.verification_code
       return {
         eventId: event.id,
         type: event.type,
         providerRef: typeof event.data.id === 'string' ? event.data.id : null,
         providerInvoiceRef: event.data.invoice_id ?? null,
         metadata: metadataOf(event.data.metadata),
+        ...(event.type === 'webhook_verification' && typeof code === 'string' && /^\d{4,12}$/.test(code)
+          ? { verificationCode: code }
+          : {}),
       }
     },
   }
 }
 
-export function paymentGatewayFor(config: IntegrationConfig, fetchImpl: FetchLike = fetch): PaymentGateway {
-  switch (config.PAYMENT_GATEWAY) {
-    case 'mock':
-      return mockGateway(config.PAYMENT_CURRENCY)
-    case 'moyasar':
-      return config.paymentsConfigured
-        ? moyasarGateway(config, fetchImpl)
-        : unconfiguredGateway(config.missing.payments)
-    default:
-      return unconfiguredGateway()
+/** Proves a secret key is accepted, moving nothing. */
+export async function pingMoyasar(secretKey: string, apiBase: string, fetchImpl: FetchLike = fetch): Promise<void> {
+  const authorization = `Basic ${Buffer.from(`${secretKey}:`).toString('base64')}`
+  await callProvider(
+    'Moyasar',
+    { method: 'GET', url: `${apiBase.replace(/\/+$/, '')}/payments`, headers: { authorization } },
+    fetchImpl,
+  )
+}
+
+/** Where a request finds the gateway it must use: its workshop's own. */
+export interface WorkshopGateways {
+  /** The deployment's switch. */
+  readonly name: string
+  /** For money already taken or a checkout already open: the workshop's stored
+   *  account, whether or not card payment is still offered. */
+  forWorkshop(orgId: string): Promise<PaymentGateway>
+  /** For a new checkout: throws when the workshop does not offer card payment. */
+  forCheckout(orgId: string): Promise<PaymentGateway>
+}
+
+/** One gateway for every workshop: the mock, the unconfigured default, and the
+ *  fakes the tests inject. */
+export function fixedGateways(gateway: PaymentGateway): WorkshopGateways {
+  return {
+    name: gateway.name,
+    forWorkshop: async () => gateway,
+    forCheckout: async () => {
+      gateway.publicConfig()
+      return gateway
+    },
   }
 }
 
-export function paymentsStatus(config: IntegrationConfig, gateway: PaymentGateway): IntegrationStatus {
+export function paymentsStatus(config: IntegrationConfig, gateway: { name: string }): IntegrationStatus {
   return {
     id: 'payments',
-    configured: gateway.configured,
+    /* A deployment switch takes no payment by itself: whether card payment is
+     * on is each workshop's own, shown in the Integration Center. */
+    configured: false,
     requires: PAYMENT_KEYS,
     state:
       gateway.name === 'moyasar'
-        ? 'live: Moyasar hosted checkout and tokenised cards; webhooks verified, captures re-read from the API'
+        ? config.paymentsConfigured
+          ? 'per workshop: each workshop connects its own Moyasar account in the Integration Center'
+          : `unconfigured: PAYMENT_GATEWAY=moyasar but ${config.missing.payments.join(', ')} missing; checkout refuses with 503`
         : gateway.name === 'mock'
           ? 'mock gateway: checkouts are paid on confirm, flagged mock, no card is charged'
-          : config.PAYMENT_GATEWAY === 'moyasar'
-            ? `unconfigured: PAYMENT_GATEWAY=moyasar but ${config.missing.payments.join(', ')} missing; checkout refuses with 503`
-            : 'unconfigured: checkout and refunds refuse with 503 until a gateway is configured',
+          : 'unconfigured: checkout and refunds refuse with 503 until a gateway is configured',
     dependency: 'card payment gateway (Moyasar)',
   }
 }

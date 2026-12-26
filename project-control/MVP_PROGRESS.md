@@ -98,7 +98,7 @@ requests and say in the pull request which audit ID it covers.
 | — | Workshop fixes, boards and the quality check screen (other session) | #527 | | merged 25 Dec | 0197 to 0205 on main |
 | — | Workforce: KPI series, rotation, certifications, training sessions | #604 | | merged 26 Dec | 0209, 0210 and 0211 on main |
 | — | Card payment in the customer app | #607 | | merged 26 Dec, up to the provider boundary | 0207 on main |
-| — | Card payment: one Moyasar account per workshop (follow-up to #607) | #617 | `claude/card-payment-per-workshop` | draft, built to the owner's decisions of 26 Dec. Never run against Moyasar, not even its test environment | 0212 |
+| — | Card payment: one Moyasar account per workshop (follow-up to #607) | #617 | | merged 26 Dec, built to the owner's decisions. Never run against Moyasar, not even its test environment | 0212 on main |
 | — | Msegat as the SMS provider | #613 | | merged 26 Dec. Written from Msegat's published guide; not yet used with a real account | none |
 | — | Driver licence and iqama details limited by role | #618 | | merged 26 Dec | none |
 | — | Driver document reminders | #608 | | merged 26 Dec | 0208 on main |
@@ -191,9 +191,9 @@ Decided by the owner on 26 Dec 2026, for the launch on 22 Feb 2027:
 ## Migration numbers
 
 `check-migrations` compares each file's number with its journal position, so a branch can only
-be green in CI when its migration sits directly after main's last one. Main holds 0211 (#604). Two migrations are
-waiting. #617 carries **0212**. #559 still carries 0207, which main has used since, so it has to be renumbered to the
-next free number when it is caught up: 0213 if #617 merges first.
+be green in CI when its migration sits directly after main's last one. Main holds 0215 (#597, which
+carried 0213 to 0215). #559 still carries 0207, which main has used since, so it takes the next free number when it is
+caught up.
 
 The migration in #559 makes a part's cost required. It must not be applied to a real database until every
 existing part has a cost. On each database, after a deploy of main that includes #591:

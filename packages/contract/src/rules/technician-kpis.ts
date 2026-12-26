@@ -363,3 +363,37 @@ export function kpiSeries(input: {
     totals: kpiFigures(all, input.dayMinutes, input.rostered),
   }
 }
+
+/* ── The technician board's one suggestion (BOARD-050) ─────────────────── */
+
+/** Completed jobs of one service before a technician's speed on it is worth a
+ *  suggestion, and how far under the expected time it must be. */
+export const FASTER_SERVICE_MIN_JOBS = 10
+export const FASTER_SERVICE_MIN_BPS = 1_000
+
+export interface ServiceTiming {
+  service: string
+  jobs: number
+  expectedMinutes: number
+  netMinutes: number
+}
+
+export interface FasterService {
+  service: string
+  jobs: number
+  /** How far the net time is under the expected time. */
+  fasterBps: number
+}
+
+/** The service a technician finishes furthest under its expected time, or null
+ *  when none has enough jobs and a wide enough margin. */
+export function fasterService(timings: readonly ServiceTiming[]): FasterService | null {
+  let best: FasterService | null = null
+  for (const row of timings) {
+    if (row.jobs < FASTER_SERVICE_MIN_JOBS) continue
+    const fasterBps = bps(row.expectedMinutes - row.netMinutes, row.expectedMinutes)
+    if (fasterBps === null || fasterBps < FASTER_SERVICE_MIN_BPS) continue
+    if (best === null || fasterBps > best.fasterBps) best = { service: row.service, jobs: row.jobs, fasterBps }
+  }
+  return best
+}

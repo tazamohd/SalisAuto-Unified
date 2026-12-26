@@ -11,14 +11,23 @@
  */
 import type { ModuleId } from '@salis/contract'
 import type { Principal, Tx } from '../../db/tenant'
-import { sarString } from '../../present'
+import { dateUS, sarString } from '../../present'
 import { liveRunsFor, stepStanding } from '../../workflow/runner'
 import { ceilingHalalas, hasPermission, mayApprove } from '../../security/permissions'
 import * as repo from './approvals.repository'
 
-/** The sources the queue carries. Each one has a real approve endpoint that
- *  enforces a ceiling and segregation of duties. */
-export type ApprovalKind = 'estimate' | 'requisition' | 'purchase_order' | 'insurance_claim'
+/** The sources the queue carries. Each one has a real endpoint that decides it.
+ *  The four money documents enforce a ceiling and segregation of duties; a
+ *  contract revision enforces segregation of duties; a leave request enforces
+ *  the `hr:a` grant alone. Each row's standing says exactly what its own
+ *  endpoint would. */
+export type ApprovalKind =
+  | 'estimate'
+  | 'requisition'
+  | 'purchase_order'
+  | 'insurance_claim'
+  | 'leave_request'
+  | 'contract_version'
 
 /** One pending decision, whatever it is a decision about. */
 export interface ApprovalItem {
@@ -43,8 +52,21 @@ export interface ApprovalItem {
   /** What the document is about: the vehicle, the department, the claimed
    *  vehicle. Empty when the source has nothing to put here. */
   subject: string
-  amountHalalas: number
-  amount: string
+  /** Null where the document carries no amount: a leave request, or a contract
+   *  revision that names no value. */
+  amountHalalas: number | null
+  amount: string | null
+  /** What the person who raised it wrote, word for word. Null when they wrote
+   *  nothing. */
+  note: string | null
+  /** The facts of a leave request; null on every other kind. */
+  leave: { type: string; days: number; startDate: string; endDate: string } | null
+  /** What a contract revision would change; null on every other kind. */
+  contract: {
+    versionNo: number
+    currentValueHalalas: number | null
+    newValueHalalas: number | null
+  } | null
   submittedBy: string | null
   status: string
   submittedAt: string
@@ -53,6 +75,11 @@ export interface ApprovalItem {
   /** The endpoint that rejects it, or null where the source has none — a
    *  purchase order is edited or left unapproved, never rejected. */
   rejectPath: string | null
+  /** What the deciding endpoint needs in the body, where one endpoint takes
+   *  both decisions. Null where the path alone says it. A rejection's reason
+   *  is added by the client either way. */
+  approveBody: { decision: 'approved' } | null
+  rejectBody: { decision: 'rejected' } | null
   /** The caller's standing on this row. `canApprove` already folds in the
    *  ceiling and the submitter-may-not-approve rule, so a screen can enable the
    *  button from one boolean while still holding `amountHalalas`/`module` to
@@ -100,6 +127,14 @@ function standing(
   return { canApprove, ceilingHalalas: ceiling, withinCeiling, isSubmitter }
 }
 
+/** The fields only one kind fills in, empty for the rest. */
+const PLAIN = { leave: null, contract: null, approveBody: null, rejectBody: null } as const
+
+/** A note as written, or null when there is nothing in it. */
+function noteOf(text: string | null | undefined): string | null {
+  return text?.trim() || null
+}
+
 /** Pending estimates for the caller's org, newest first. "Pending approval" is
  *  the `sent` state — raised and awaiting a decision; `draft` has not been put
  *  forward and `approved`/`rejected`/`expired` are settled. */
@@ -121,6 +156,8 @@ async function estimateItems(tx: Tx, principal: Principal): Promise<ApprovalItem
     subject: row.vehicleLabel,
     amountHalalas: row.totalHalalas,
     amount: sarString(row.totalHalalas),
+    note: noteOf(row.notes),
+    ...PLAIN,
     submittedBy: row.submittedBy ?? null,
     status: row.status,
     submittedAt: new Date(row.createdAt).toISOString(),
@@ -184,6 +221,8 @@ async function requisitionItems(tx: Tx, principal: Principal): Promise<ApprovalI
       subject: row.department ?? '',
       amountHalalas: row.estimatedTotalHalalas,
       amount: sarString(row.estimatedTotalHalalas),
+      note: noteOf(row.notes),
+      ...PLAIN,
       submittedBy: row.submittedBy ?? null,
       status: row.status,
       submittedAt: new Date(row.createdAt).toISOString(),
@@ -228,6 +267,8 @@ async function purchaseOrderItems(tx: Tx, principal: Principal): Promise<Approva
     subject: '',
     amountHalalas: row.totalHalalas,
     amount: sarString(row.totalHalalas),
+    note: noteOf(row.notes),
+    ...PLAIN,
     submittedBy: row.submittedBy ?? null,
     status: row.status,
     submittedAt: new Date(row.createdAt).toISOString(),
@@ -265,6 +306,8 @@ async function insuranceClaimItems(tx: Tx, principal: Principal): Promise<Approv
     subject: row.vehicleLabel,
     amountHalalas: row.amountClaimedHalalas,
     amount: sarString(row.amountClaimedHalalas),
+    note: noteOf(row.description),
+    ...PLAIN,
     submittedBy: row.submittedBy ?? null,
     status: row.status,
     submittedAt: new Date(row.createdAt).toISOString(),
@@ -276,23 +319,117 @@ async function insuranceClaimItems(tx: Tx, principal: Principal): Promise<Approv
   }))
 }
 
-/** The sources, each with the module the caller must be able to view before its
- *  rows are folded in. Adding a source is adding a line here. */
-const SOURCES: { module: ModuleId; items: typeof estimateItems }[] = [
-  { module: 'estimates', items: estimateItems },
-  { module: 'procurement', items: requisitionItems },
-  { module: 'procurement', items: purchaseOrderItems },
-  { module: 'insurance', items: insuranceClaimItems },
+/** Pending leave requests. `POST /leave-requests/:id/approve` asks for `hr:a`
+ *  and nothing else: no amount, so no ceiling, and no submitter check. The
+ *  standing reports that rather than a rule the endpoint does not apply. */
+async function leaveItems(tx: Tx, principal: Principal): Promise<ApprovalItem[]> {
+  const rows = await repo.pendingLeaveRequests(tx)
+
+  const module: ModuleId = 'hr'
+  return rows.map((row) => ({
+    _id: row.id,
+    _version: row.version,
+    _createdAt: new Date(row.createdAt).toISOString(),
+    _updatedAt: new Date(row.updatedAt).toISOString(),
+    kind: 'leave_request' as const,
+    module,
+    entityId: row.id,
+    /* A leave request has no code of its own. */
+    reference: '',
+    title: row.employeeName,
+    party: row.employeeName,
+    subject: '',
+    amountHalalas: null,
+    amount: null,
+    note: noteOf(row.reason),
+    ...PLAIN,
+    leave: { type: row.type, days: row.days, startDate: dateUS(row.startDate), endDate: dateUS(row.endDate) },
+    submittedBy: row.createdBy ?? null,
+    status: row.status,
+    submittedAt: new Date(row.createdAt).toISOString(),
+    approvePath: `leave-requests/${row.id}/approve`,
+    rejectPath: `leave-requests/${row.id}/reject`,
+    approval: {
+      canApprove: hasPermission(principal, module, 'a'),
+      ceilingHalalas: ceilingHalalas(principal.role),
+      withinCeiling: true,
+      isSubmitter: false,
+    },
+    workflow: null,
+  }))
+}
+
+/** Pending fleet contract revisions. One endpoint takes both decisions, so the
+ *  row carries the body that tells them apart. It asks for `customers:e` and
+ *  refuses the person who proposed the revision; it applies no ceiling, so
+ *  none is reported as blocking. The amount is the contract value the revision
+ *  proposes. */
+async function contractItems(tx: Tx, principal: Principal): Promise<ApprovalItem[]> {
+  const rows = await repo.pendingContractVersions(tx)
+
+  const module: ModuleId = 'customers'
+  return rows.map(({ version, fleetName, currentValueHalalas }) => {
+    const path = `fleets/${version.fleetId}/versions/${version.id}/decide`
+    const isSubmitter = version.proposedBy != null && version.proposedBy === principal.userId
+    const value = version.contractValueHalalas
+    return {
+      _id: version.id,
+      _version: version.version,
+      _createdAt: new Date(version.createdAt).toISOString(),
+      _updatedAt: new Date(version.updatedAt).toISOString(),
+      kind: 'contract_version' as const,
+      module,
+      entityId: version.id,
+      reference: '',
+      title: fleetName,
+      party: fleetName,
+      subject: '',
+      amountHalalas: value,
+      amount: value === null ? null : sarString(value),
+      note: noteOf(version.summary),
+      ...PLAIN,
+      contract: { versionNo: version.versionNo, currentValueHalalas, newValueHalalas: value },
+      submittedBy: version.proposedBy ?? null,
+      status: 'draft',
+      submittedAt: new Date(version.createdAt).toISOString(),
+      approvePath: path,
+      rejectPath: path,
+      approveBody: { decision: 'approved' as const },
+      rejectBody: { decision: 'rejected' as const },
+      approval: {
+        canApprove: !isSubmitter && hasPermission(principal, module, 'e'),
+        ceilingHalalas: ceilingHalalas(principal.role),
+        withinCeiling: true,
+        isSubmitter,
+      },
+      workflow: null,
+    }
+  })
+}
+
+/** The sources, each with the grant the caller must hold before its rows are
+ *  folded in. Adding a source is adding a line here.
+ *
+ *  The money documents fold in on view. Leave requests and contract revisions
+ *  fold in only for someone who may decide them: a leave reason is personal,
+ *  and nobody who cannot answer it needs it in their queue. */
+const SOURCES: { module: ModuleId; action: 'v' | 'e' | 'a'; items: typeof estimateItems }[] = [
+  { module: 'estimates', action: 'v', items: estimateItems },
+  { module: 'procurement', action: 'v', items: requisitionItems },
+  { module: 'procurement', action: 'v', items: purchaseOrderItems },
+  { module: 'insurance', action: 'v', items: insuranceClaimItems },
+  { module: 'hr', action: 'a', items: leaveItems },
+  { module: 'customers', action: 'e', items: contractItems },
 ]
 
 /** The queue as the ApprovalInbox reads it: the rows of every source the caller
  *  may view, newest first, and the roll-ups beside them. */
 export async function queue(tx: Tx, principal: Principal) {
   const rows: ApprovalItem[] = []
-  /* A source folds in only when the caller may also view its own module — an
+  /* A source folds in only when the caller holds its own module's grant — an
    * approver without estimate view sees the queue, but no estimate rows. */
   for (const source of SOURCES) {
-    if (!hasPermission(principal, source.module, 'v')) continue
+    if (!hasPermission(principal, source.module, source.action)) continue
     rows.push(...(await source.items(tx, principal)))
   }
   /* Newest first across sources, so the mixed queue reads as one list rather
@@ -306,7 +443,7 @@ export async function queue(tx: Tx, principal: Principal) {
     (acc, row) => {
       const bucket = (acc[row.module] ??= { count: 0, totalHalalas: 0 })
       bucket.count += 1
-      bucket.totalHalalas += row.amountHalalas
+      bucket.totalHalalas += row.amountHalalas ?? 0
       return acc
     },
     {},
@@ -318,7 +455,7 @@ export async function queue(tx: Tx, principal: Principal) {
     (acc, row) => {
       const bucket = (acc[row.kind] ??= { count: 0, totalHalalas: 0 })
       bucket.count += 1
-      bucket.totalHalalas += row.amountHalalas
+      bucket.totalHalalas += row.amountHalalas ?? 0
       return acc
     },
     {},
@@ -328,7 +465,7 @@ export async function queue(tx: Tx, principal: Principal) {
     rows,
     summary: {
       count: rows.length,
-      pendingHalalas: rows.reduce((sum, row) => sum + row.amountHalalas, 0),
+      pendingHalalas: rows.reduce((sum, row) => sum + (row.amountHalalas ?? 0), 0),
       byModule,
       byKind,
     },

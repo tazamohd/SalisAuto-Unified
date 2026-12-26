@@ -98,6 +98,10 @@ export async function issueLink(
   principal: Principal,
   estimateId: string,
   now = new Date(),
+  /** The member of staff the link speaks for. A customer reopening their own
+   *  link is not its issuer: the approval page names this person as the
+   *  advisor, and a declined line is followed up by them. */
+  issuerId: string | null = principal.userId,
 ): Promise<IssuedLink> {
   const [estimate] = await tx
     .select({ id: estimates.id, version: estimates.version, customerId: estimates.customerId })
@@ -144,7 +148,7 @@ export async function issueLink(
     customerId: estimate.customerId,
     tokenHash,
     expiresAt,
-    createdBy: principal.userId,
+    createdBy: issuerId,
     updatedBy: principal.userId,
   })
 

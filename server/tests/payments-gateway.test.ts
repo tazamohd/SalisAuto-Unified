@@ -22,9 +22,9 @@ import { sql } from 'drizzle-orm'
 import type { FastifyInstance } from 'fastify'
 import { withAuthPlane } from '../src/auth'
 import { buildApp } from '../src/app'
-import { hmacSha256Hex } from '../src/integrations/http'
-import { loadIntegrationConfig } from '../src/integrations/config'
-import { paymentGatewayFor } from '../src/integrations/payments'
+import { cardConfig, connectWorkshop, RETURN_URL, useSealingKey } from './card-account-fixture'
+import { workshopGateways } from '../src/modules/payments/card-account.service'
+import { credentialSealer } from '../src/integrations/center/service'
 import { createDb } from '../src/db/client'
 import { runCardReconcileTick } from '../src/jobs/card-payments'
 import { ledgerFor } from '../src/routes/payments'
@@ -34,28 +34,20 @@ import { lastRequest, startMoyasarMock, type MoyasarMock } from './provider-mock
 const SECRET_KEY = 'sk_test_contract_suite'
 const WEBHOOK_SECRET = 'whsec_contract_suite'
 
-const LIVE_ENV: Record<string, string> = {
-  PAYMENT_GATEWAY: 'moyasar',
-  MOYASAR_SECRET_KEY: SECRET_KEY,
-  MOYASAR_PUBLISHABLE_KEY: 'pk_test_contract_suite',
-  MOYASAR_WEBHOOK_SECRET: WEBHOOK_SECRET,
-  PAYMENT_CALLBACK_URL: 'https://app.example.sa/pay/return',
-}
+const KEYS = { secretKey: SECRET_KEY, publishableKey: 'pk_test_contract_suite', webhookSecret: WEBHOOK_SECRET }
+const WEBHOOK_URL = `/api/v1/webhooks/payments/moyasar/${SEED.orgId}`
 
 let harness: Harness
 let moyasar: MoyasarMock
 let live: FastifyInstance
 
 beforeAll(async () => {
+  useSealingKey()
   harness = await startHarness()
   moyasar = await startMoyasarMock(SECRET_KEY)
-  Object.assign(process.env, LIVE_ENV, { MOYASAR_API_BASE: `${moyasar.url}/v1` })
-  try {
-    live = await buildApp({ db: harness.handle.db, env: harness.env })
-    await live.ready()
-  } finally {
-    for (const key of [...Object.keys(LIVE_ENV), 'MOYASAR_API_BASE']) delete process.env[key]
-  }
+  live = await buildApp({ db: harness.handle.db, env: harness.env, integrationConfig: cardConfig(`${moyasar.url}/v1`) })
+  await live.ready()
+  await connectWorkshop(live, harness, KEYS)
 }, 120_000)
 
 afterAll(async () => {
@@ -134,13 +126,13 @@ async function issuedInvoice(app: FastifyInstance, bearer: string, unitPriceHala
   return invoice
 }
 
-function signedWebhook(body: unknown, secret = WEBHOOK_SECRET) {
-  const raw = JSON.stringify(body)
+/** Moyasar echoes the webhook's secret in the body as `secret_token`. */
+function signedWebhook(body: Record<string, unknown>, secret = WEBHOOK_SECRET) {
   return live.inject({
     method: 'POST',
-    url: '/api/v1/webhooks/payments/moyasar',
-    headers: { 'content-type': 'application/json', 'x-moyasar-signature': `sha256=${hmacSha256Hex(secret, raw)}` },
-    payload: raw,
+    url: WEBHOOK_URL,
+    headers: { 'content-type': 'application/json' },
+    payload: JSON.stringify({ ...body, secret_token: secret }),
   })
 }
 
@@ -168,14 +160,14 @@ async function paymentsFor(invoiceId: string) {
 }
 
 describe('unconfigured (the default)', () => {
-  it('refuses checkout with 503 naming the missing keys, and writes nothing', async () => {
+  it('refuses checkout with 503 and writes nothing', async () => {
     const accountant = await harness.token('accountant')
     const invoice = await issuedInvoice(harness.app, accountant)
 
     const config = await call(harness.app, 'GET', '/payments/gateway', accountant)
     expect(config.statusCode).toBe(503)
     expect(config.json().error.code).toBe('external_dependency_unavailable')
-    expect(config.json().error.message).toContain('MOYASAR_SECRET_KEY')
+    expect(config.json().error.message).not.toContain('MOYASAR')
 
     const checkout = await call(harness.app, 'POST', `/invoices/${invoice._id}/checkout`, accountant, { mode: 'hosted' })
     expect(checkout.statusCode).toBe(503)
@@ -184,23 +176,14 @@ describe('unconfigured (the default)', () => {
     expect(written).toHaveLength(0)
   })
 
-  it('refuses a webhook with 503 rather than accepting it', async () => {
+  it('refuses a webhook rather than accepting it', async () => {
     const response = await harness.app.inject({
       method: 'POST',
-      url: '/api/v1/webhooks/payments/moyasar',
+      url: WEBHOOK_URL,
       headers: { 'content-type': 'application/json' },
-      payload: JSON.stringify({ id: 'evt', type: 'payment_paid', data: {} }),
+      payload: JSON.stringify({ id: 'evt', type: 'payment_paid', data: {}, secret_token: WEBHOOK_SECRET }),
     })
-    expect(response.statusCode).toBe(503)
-  })
-
-  it('stays unconfigured when moyasar is selected with a credential missing, naming only what is missing', () => {
-    const config = loadIntegrationConfig({ PAYMENT_GATEWAY: 'moyasar', MOYASAR_SECRET_KEY: 'sk', MOYASAR_PUBLISHABLE_KEY: 'pk' })
-    expect(config.paymentsConfigured).toBe(false)
-    const gateway = paymentGatewayFor(config)
-    expect(gateway.name).toBe('unconfigured')
-    expect(() => gateway.publicConfig()).toThrow(/MOYASAR_WEBHOOK_SECRET, PAYMENT_CALLBACK_URL/)
-    expect(() => gateway.publicConfig()).not.toThrow(/MOYASAR_SECRET_KEY/)
+    expect(response.statusCode).toBe(401)
   })
 
   it('refuses a card refund with 503 and writes nothing, while counter refunds stay available', async () => {
@@ -286,7 +269,10 @@ describe('Moyasar hosted checkout → webhook capture', () => {
     const payload = JSON.parse(sent?.body ?? '{}')
     expect(payload.amount).toBe(invoice.totalHalalas)
     expect(payload.currency).toBe('SAR')
-    expect(payload.callback_url).toBe(LIVE_ENV.PAYMENT_CALLBACK_URL)
+    /* For an invoice `callback_url` would be a server notification. */
+    expect(payload.success_url).toBe(RETURN_URL)
+    expect(payload.back_url).toBe(RETURN_URL)
+    expect(payload).not.toHaveProperty('callback_url')
     expect(payload.metadata).toEqual({ gateway_payment_id: body.gatewayPayment._id, org_id: expect.any(String) })
   })
 
@@ -355,33 +341,20 @@ describe('Moyasar hosted checkout → webhook capture', () => {
     expect(await paymentsFor(invoice._id)).toHaveLength(0)
   })
 
-  it('rejects a webhook with a missing or wrong signature, before touching anything', async () => {
-    const body = JSON.stringify(paidEvent('evt_unsigned', { id: 'pay_x', status: 'paid', amount: 1, currency: 'SAR' }))
+  it('rejects a webhook with a missing or wrong secret, before touching anything', async () => {
+    const event = paidEvent('evt_unsigned', { id: 'pay_x', status: 'paid', amount: 1, currency: 'SAR' })
     const unsigned = await live.inject({
       method: 'POST',
-      url: '/api/v1/webhooks/payments/moyasar',
+      url: WEBHOOK_URL,
       headers: { 'content-type': 'application/json' },
-      payload: body,
+      payload: JSON.stringify(event),
     })
     expect(unsigned.statusCode).toBe(401)
 
-    const wrong = await signedWebhook(paidEvent('evt_wrong_key', { id: 'pay_x' }), 'not-the-secret')
+    const wrong = await signedWebhook(paidEvent('evt_wrong_key', { id: 'pay_x' }), 'not-the-secret-at-all')
     expect(wrong.statusCode).toBe(401)
 
-    /* A signature over different bytes: re-serialising the JSON with a
-     * changed amount must not verify under the original digest. */
-    const tampered = await live.inject({
-      method: 'POST',
-      url: '/api/v1/webhooks/payments/moyasar',
-      headers: {
-        'content-type': 'application/json',
-        'x-moyasar-signature': hmacSha256Hex(WEBHOOK_SECRET, body),
-      },
-      payload: body.replace('"amount":1', '"amount":2'),
-    })
-    expect(tampered.statusCode).toBe(401)
-
-    const recorded = await rows(sql`select id from webhook_events where event_id in ('evt_unsigned','evt_wrong_key')`)
+    const recorded = await rows(sql`select id from webhook_events where event_id like '%evt_unsigned' or event_id like '%evt_wrong_key'`)
     expect(recorded).toHaveLength(0)
   })
 
@@ -412,20 +385,19 @@ describe('Moyasar tokenised card', () => {
     const checkout = await call(live, 'POST', `/invoices/${invoice._id}/checkout`, accountant, {
       mode: 'token',
       token: 'token_from_moyasar_js_123',
-      amountHalalas: 50_000,
     }, freshKey())
     expect(checkout.statusCode, checkout.body).toBe(201)
     expect(checkout.json().redirectUrl).toMatch(/^https:\/\/3ds\.moyasar\.test\//)
     const sent = JSON.parse(lastRequest(moyasar, (r) => r.path === '/v1/payments' && r.method === 'POST')?.body ?? '{}')
     expect(sent.source).toEqual({ type: 'token', token: 'token_from_moyasar_js_123' })
-    expect(sent.amount).toBe(50_000)
+    expect(sent.amount).toBe(invoice.totalHalalas)
 
     const ref = [...moyasar.payments.values()].at(-1)?.id as string
     moyasar.pay(ref)
     const confirm = await call(live, 'POST', `/gateway-payments/${checkout.json().gatewayPayment._id}/confirm`, accountant)
     expect(confirm.json().outcome).toBe('captured')
-    expect(confirm.json().invoice.status).toBe('partial')
-    expect(confirm.json().invoice.balanceHalalas).toBe(invoice.totalHalalas - 50_000)
+    expect(confirm.json().invoice.status).toBe('paid')
+    expect(confirm.json().invoice.balanceHalalas).toBe(0)
   })
 
   it('records a declined card as failed and an amount mismatch as unapplied, posting neither', async () => {
@@ -635,7 +607,12 @@ describe('credit-note refunds to the card, through the gateway', () => {
       runCardReconcileTick(
         {
           db: harness.handle.db,
-          gateway: paymentGatewayFor(loadIntegrationConfig({ ...LIVE_ENV, MOYASAR_API_BASE: `${moyasar.url}/v1` })),
+          gateways: workshopGateways({
+            db: harness.handle.db,
+            config: cardConfig(`${moyasar.url}/v1`),
+            appEnv: harness.env.APP_ENV as string,
+            sealer: credentialSealer(process.env.AUTH_ENCRYPTION_KEY as string, true),
+          }),
           ledger: ledgerFor(null),
         },
         new Date(Date.now() + 11 * 60_000),
@@ -722,6 +699,21 @@ describe('credit-note refunds to the card, through the gateway', () => {
       const retry = await cardRefund(refund.accountant, refund.cn._id, refund.body, refund.key)
       expect(retry.statusCode, retry.body).toBe(201)
       expect(await booked(refund.cn._id)).toHaveLength(2)
+    })
+
+    it('is held to the approval limit of the person sending it to the card', async () => {
+      const owner = await harness.token('owner')
+      const accountant = await harness.token('accountant')
+      const limit = ceilingHalalas('accountant')!
+      const { gatewayPaymentId, invoice } = await capturedPayment(owner, 3_000_000)
+      const cn = await issuedCreditNote(live, owner, invoice._id)
+      const sent = refundCalls()
+
+      const over = await cardRefund(accountant, cn._id, { gatewayPaymentId, amountHalalas: limit + 1 })
+      expect(over.statusCode, over.body).toBe(403)
+      expect(refundCalls()).toBe(sent)
+      const within = await cardRefund(accountant, cn._id, { gatewayPaymentId, amountHalalas: limit })
+      expect(within.statusCode, within.body).toBe(201)
     })
 
     it('counts towards the approval limit of the next counter refund', async () => {
@@ -818,6 +810,7 @@ describe('diagnostics', () => {
     const off = (await call(harness.app, 'GET', '/diagnostics/integrations', manager)).json()
     expect(off.integrations.find((i: { id: string }) => i.id === 'payments')).toMatchObject({ configured: false })
     const on = (await call(live, 'GET', '/diagnostics/integrations', manager)).json()
-    expect(on.integrations.find((i: { id: string }) => i.id === 'payments')).toMatchObject({ configured: true })
+    /* Deployment-wide nothing is live: each workshop connects its own account. */
+    expect(on.integrations.find((i: { id: string }) => i.id === 'payments')).toMatchObject({ configured: false, state: expect.stringMatching(/own/) })
   })
 })

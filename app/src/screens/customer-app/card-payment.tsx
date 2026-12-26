@@ -8,7 +8,8 @@ import { customerWorkApi } from '@/data/repository'
 /** Paying one invoice by card, shared by the work cards and the payments list.
  *
  *  The server says whether card payment is offered at all and how much is
- *  charged; nothing here names a payment method or sends an amount. Which
+ *  charged; nothing here sends an amount. The methods named are the ones every workshop's
+ *  account is asked to have on. Which
  *  payment was started is remembered only so the return page knows what to ask
  *  about — never what happened to it. */
 
@@ -66,15 +67,28 @@ export function CardPayError({ error }: { error: unknown }) {
   )
 }
 
+type CardPayments = NonNullable<ReturnType<typeof useCardPayments>['data']>
+
+/** Money already taken for this invoice and waiting on the workshop: paying
+ *  again, by card or at the counter, would take it twice. */
+const heldPayment = (payments: CardPayments, invoiceId: string) =>
+  payments.rows.find((row) => row.invoiceId === invoiceId && row.status === 'unapplied')
+
+/** Whether to send the payer to the counter: only once it is known that the
+ *  card is no option and that no money is waiting. */
+export function usePayAtCounter(invoiceId: string): boolean {
+  const { data, isError } = useCardPayments()
+  if (!data) return isError
+  return !data.online.available && !heldPayment(data, invoiceId)
+}
+
 export function CardPayButton({ invoiceId }: { invoiceId: string }) {
   const { t } = usePreferences()
   const payments = useCardPayments()
   const start = useStartCardPayment()
   if (!payments.data) return null
 
-  /* Money already taken and waiting on the workshop: paying again would take
-   * it twice. */
-  const held = payments.data.rows.find((row) => row.invoiceId === invoiceId && row.status === 'unapplied')
+  const held = heldPayment(payments.data, invoiceId)
   if (held) {
     return (
       <p role="status" className="m-0 flex items-start gap-2 text-xs text-orange-ink">
@@ -99,6 +113,7 @@ export function CardPayButton({ invoiceId }: { invoiceId: string }) {
       {payments.data.online.mock ? (
         <p className="m-0 text-xs text-muted">{t('Test payment. No card is charged.')}</p>
       ) : null}
+      <p className="m-0 text-center text-xs text-muted">{t('Pay with mada, Visa or Mastercard.')}</p>
       <Button
         variant="primary"
         size="lg"
