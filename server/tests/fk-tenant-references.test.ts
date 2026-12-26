@@ -389,8 +389,8 @@ async function seedNeighbourParents(): Promise<void> {
       insert into customers (id, org_id, name, phone)
       values (${id()}, ${SEED.otherOrgId}, 'Neighbour customer', ${phone})`)
     await tx.execute(sql`
-      insert into parts (id, org_id, name, sku)
-      values (${id()}, ${SEED.otherOrgId}, 'Neighbour part', 'NB-' || ${id()})`)
+      insert into parts (id, org_id, name, sku, cost_halalas)
+      values (${id()}, ${SEED.otherOrgId}, 'Neighbour part', 'NB-' || ${id()}, 100)`)
     await tx.execute(sql`
       insert into employees (id, org_id, employee_number, name)
       values (${id()}, ${SEED.otherOrgId}, 'NB-' || right(${id()}, 8), 'Neighbour employee')`)

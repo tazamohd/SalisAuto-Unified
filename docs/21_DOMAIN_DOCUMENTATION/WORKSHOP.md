@@ -12,7 +12,7 @@
 
 # Domain — Workshop operations
 
-**Status:** GENERATED · **Capability:** CAP-WORKSHOP · **Sources as of:** 2026-12-26
+**Status:** GENERATED · **Capability:** CAP-WORKSHOP · **Sources as of:** 2026-12-25
 
 ## Purpose and scope
 
@@ -248,7 +248,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/job-totals` | jobcards:v | explicit | — | 1 |
 | GET | `/api/v1/job-totals/:id` | jobcards:v | explicit | — | 1 |
 | GET | `/api/v1/jobs` | jobcards:? | generated | — | 22 |
-| POST | `/api/v1/jobs` | jobcards:? | generated | — | 35 |
+| POST | `/api/v1/jobs` | jobcards:? | generated | — | 36 |
 | DELETE | `/api/v1/jobs/:id` | jobcards:? | generated | — | 10 |
 | GET | `/api/v1/jobs/:id` | jobcards:? | generated | — | 30 |
 | PATCH | `/api/v1/jobs/:id` | jobcards:? | generated | — | 13 |

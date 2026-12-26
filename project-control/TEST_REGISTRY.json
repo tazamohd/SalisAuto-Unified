@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1379,
-    "cases": 13138,
+    "suites": 1380,
+    "cases": 13145,
     "byKind": {
       "INVENTORY_INTEGRITY": 504,
       "ACCESSIBILITY": 22,
       "E2E": 988,
       "FINANCIAL_INTEGRITY": 915,
       "SECURITY": 364,
-      "UNIT_OR_API": 9556,
+      "UNIT_OR_API": 9563,
       "CONTRACT": 766,
       "DATA_FIDELITY": 23
     }
@@ -31165,7 +31165,7 @@
         "assigns an unassigned job card to the recommended technician",
         "drafts a requisition on low stock — a draft, never a purchase",
         "files the notification in the branch of the job, not the trigger’s",
-        "skips a low-stock requisition when the part has no recorded cost, rather than drafting it at 0",
+        "values the low-stock draft at the part\\'s own cost, never at a number of its own making",
         "stops running a rule whose author no longer holds aiadmin",
         "stops the moment the kill switch is thrown again",
         "dry-runs a rule without acting, and records the dry run",
@@ -41153,7 +41153,7 @@
       "cases": [
         "rejects a negative part price",
         "rejects a negative part cost",
-        "still accepts an unrecorded cost, because NULL means unknown",
+        "rejects an unrecorded cost, because every part carries one",
         "rejects a payment of zero, which is not a payment",
         "rejects a negative estimate line price",
         "rejects a zero-quantity estimate line",
@@ -63931,6 +63931,48 @@
       "touchesRoles": [
         "owner",
         "customer"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-VEHICLE-PRESENCE-TEST-TS",
+      "file": "server/tests/vehicle-presence.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "the vehicles in the workshop (3.8.1)"
+      ],
+      "cases": [
+        "counts a vehicle that has an open job card",
+        "takes the vehicle out again when its card is closed",
+        "counts a vehicle once, however many open cards it has",
+        "does not count a vehicle with no job card at all",
+        "does not count another organization's vehicles",
+        "refuses a role that may not read the vehicles",
+        "gives the customer only what the customer's own scope shows"
+      ],
+      "caseCount": 7,
+      "touches": [
+        {
+          "method": "GET",
+          "path": "/api/v1/vehicle-presence",
+          "norm": "vehicle-presence"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/vehicles",
+          "norm": "vehicles"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/jobs",
+          "norm": "jobs"
+        }
+      ],
+      "touchesRoles": [
+        "owner",
+        "advisor",
+        "customer",
+        "parts"
       ]
     },
     {

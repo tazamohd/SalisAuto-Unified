@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-26",
+  "generatedAt": "2026-12-25",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -9,14 +9,14 @@
   ],
   "handEdit": "Never. Edit the source, then regenerate.",
   "totals": {
-    "endpoints": 1670,
+    "endpoints": 1671,
     "generated": 768,
-    "explicit": 902,
+    "explicit": 903,
     "unauthenticated": 37,
-    "withPermissionGuard": 1555,
+    "withPermissionGuard": 1556,
     "withOtherNamedGuard": 26,
     "idempotent": 22,
-    "withTests": 1666
+    "withTests": 1667
   },
   "collections": [
     {
@@ -39498,6 +39498,7 @@
         "TS-SERVER-TESTS-STAGE-GATES-TEST-TS",
         "TS-SERVER-TESTS-VEHICLE-IDENTITY-TEST-TS",
         "TS-SERVER-TESTS-VEHICLE-PARTIES-TEST-TS",
+        "TS-SERVER-TESTS-VEHICLE-PRESENCE-TEST-TS",
         "TS-SERVER-TESTS-WORKSHOP-CHECK-IN-INTAKE-TEST-TS",
         "TS-SERVER-TESTS-WORKSHOP-CHECK-IN-SIGNATURE-TEST-TS",
         "TS-SERVER-TESTS-WORKSHOP-FULL-FLOW-TEST-TS"
@@ -66581,6 +66582,39 @@
       ]
     },
     {
+      "id": "API-GET-VEHICLE-PRESENCE",
+      "method": "GET",
+      "path": "/api/v1/vehicle-presence",
+      "source": "server/src/routes/vehicle-presence.ts",
+      "kind": "EXPLICIT",
+      "domain": "vehicles",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "vehicles",
+      "permissionAction": "v",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "vehicles",
+          "action": "v"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": false,
+      "contracts": [
+        "jobCard.jobStatus"
+      ],
+      "capability": "CAP-VEHICLES",
+      "tests": [
+        "TS-SERVER-TESTS-VEHICLE-PRESENCE-TEST-TS"
+      ]
+    },
+    {
       "id": "API-POST-VEHICLE-STORAGE-ITEMS",
       "method": "POST",
       "path": "/api/v1/vehicle-storage/items",
@@ -67068,6 +67102,7 @@
         "TS-SERVER-TESTS-VEHICLE-HISTORY-SHARE-TEST-TS",
         "TS-SERVER-TESTS-VEHICLE-IDENTITY-TEST-TS",
         "TS-SERVER-TESTS-VEHICLE-PARTIES-TEST-TS",
+        "TS-SERVER-TESTS-VEHICLE-PRESENCE-TEST-TS",
         "TS-SERVER-TESTS-WORKSHOP-FULL-FLOW-TEST-TS",
         "TS-SERVER-TESTS-WORKSHOP-VEHICLE-JOURNEY-TEST-TS"
       ]

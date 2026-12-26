@@ -201,14 +201,15 @@ export async function bookMovement(
    * releases. Keep it on the part in the same row lock and transaction; without
    * this update a first receipt posts to the ledger but its later issue cannot
    * be valued. Existing known stock uses the shared moving-average rule. */
-  const costHalalas = input.unitCostHalalas === undefined
-    ? part.costHalalas
-    : nextMovingAverageCost({
-        onHand: part.onHand,
-        costHalalas: part.costHalalas,
-        incomingQty: input.qty,
-        incomingUnitCostHalalas: input.unitCostHalalas,
-      })
+  const costHalalas =
+    input.unitCostHalalas === undefined
+      ? part.costHalalas
+      : (nextMovingAverageCost({
+          onHand: part.onHand,
+          costHalalas: part.costHalalas,
+          incomingQty: input.qty,
+          incomingUnitCostHalalas: input.unitCostHalalas,
+        }) ?? part.costHalalas)
 
   const updated = await repo.updatePart(tx, part.id, {
     onHand: part.onHand + onHandDelta,

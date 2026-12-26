@@ -12,7 +12,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-12-26
 
-1379 spec files containing 13138 test cases.
+1380 spec files containing 13145 test cases.
 
 ## What this document claims, and what it does not
 
@@ -22,7 +22,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
-| UNIT_OR_API | 1003 | 9556 | Handler behaviour, repository seam, presentation |
+| UNIT_OR_API | 1004 | 9563 | Handler behaviour, repository seam, presentation |
 | E2E | 155 | 988 | Whole journeys through the browser, including content assertions |
 | FINANCIAL_INTEGRITY | 85 | 915 | Money arithmetic, VAT, invoice and payment consistency |
 | CONTRACT | 67 | 766 | The shared rule functions both sides depend on |
@@ -35,7 +35,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Surface | Suites | Cases |
 | --- | --- | --- |
-| server | 467 | 5928 |
+| server | 468 | 5935 |
 | app | 687 | 5683 |
 | browser | 174 | 1120 |
 
@@ -1392,6 +1392,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `server/tests/vehicle-history-share.test.ts` | UNIT_OR_API | 4 | manager, accountant |
 | `server/tests/vehicle-identity.test.ts` | UNIT_OR_API | 13 | advisor, customer, manager, owner |
 | `server/tests/vehicle-parties.test.ts` | UNIT_OR_API | 16 | owner, customer |
+| `server/tests/vehicle-presence.test.ts` | UNIT_OR_API | 7 | owner, advisor, customer, parts |
 | `server/tests/video-estimates.test.ts` | UNIT_OR_API | 6 | advisor, technician, hr, customer |
 | `server/tests/vin-decode.test.ts` | UNIT_OR_API | 15 | — |
 | `server/tests/vin-decoder.test.ts` | UNIT_OR_API | 11 | advisor, technician, parts, owner, manager, customer, callcenter |

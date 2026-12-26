@@ -468,8 +468,8 @@ describe('drizzle/0185 over data that already collides', () => {
       await tx`insert into vehicle_parties (id, org_id, vehicle_id, role, party_type, party_id)
                values (${id()}, ${org}, ${ids.vehParty}, 'legal_owner', 'customer', ${ids.custNamed})`
 
-      await tx`insert into parts (id, org_id, name, sku, created_at) values (${ids.partA}, ${org}, 'Filter', 'abc-100', ${t(1)})`
-      await tx`insert into parts (id, org_id, name, sku, created_at) values (${ids.partB}, ${org}, 'Filter', 'ABC-100', ${t(2)})`
+      await tx`insert into parts (id, org_id, name, sku, cost_halalas, created_at) values (${ids.partA}, ${org}, 'Filter', 'abc-100', 100, ${t(1)})`
+      await tx`insert into parts (id, org_id, name, sku, cost_halalas, created_at) values (${ids.partB}, ${org}, 'Filter', 'ABC-100', 100, ${t(2)})`
 
       await tx`insert into appointments (id, org_id, scheduled_date, time_label, start_minute, duration_mins, customer_name, vehicle_label, plate, service_label, bay, status)
                values (${ids.appt}, ${org}, '2026-01-02', '09:00', 540, 60, 'Ahmed First', 'Honda Accord', 'jed-1000', 'Oil', 'Bay 1', 'completed')`

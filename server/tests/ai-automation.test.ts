@@ -2,9 +2,9 @@
  *  notify / assign / create-draft, behind an org kill switch that is off by
  *  default, with every evaluation recorded and every action audited. */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { and, eq } from 'drizzle-orm'
+import { and, desc, eq } from 'drizzle-orm'
 import { withAuthPlane } from '../src/auth/context'
-import { auditLog, automationRuns, jobCards, notifications, parts, requisitions, users } from '../src/db/schema'
+import { auditLog, automationRuns, jobCards, notifications, parts, requisitionLines, requisitions, users } from '../src/db/schema'
 import { SEED, startHarness, type Harness } from './harness'
 
 let harness: Harness
@@ -198,30 +198,47 @@ describe('with automation on', () => {
     expect(note?.branchId).toBe(SEED.mainBranchId)
   })
 
-  it('skips a low-stock requisition when the part has no recorded cost, rather than drafting it at 0', async () => {
+  it('values the low-stock draft at the part\'s own cost, never at a number of its own making', async () => {
     const [part] = await withAuthPlane(harness.handle.db, (tx) =>
       tx.select().from(parts).where(and(eq(parts.orgId, SEED.orgId), eq(parts.id, partId))),
     )
+    /* A part carries a cost now — the column is NOT NULL since 0217 — so the
+     * "no recorded cost" case this rule used to guard against cannot arise
+     * any more. What the rule still has to get right is the number the draft
+     * is valued at: the part\'s own cost, and never a zero of its own
+     * making, which every approval ceiling would then pass. */
     await withAuthPlane(harness.handle.db, (tx) =>
-      tx.update(parts).set({ costHalalas: null, onHand: 10, reserved: 0, reorderLevel: 8 }).where(eq(parts.id, partId)),
+      tx.update(parts).set({ costHalalas: 3_500, onHand: 10, reserved: 0, reorderLevel: 8 }).where(eq(parts.id, partId)),
     )
-    const before = await withAuthPlane(harness.handle.db, (tx) =>
-      tx.select().from(requisitions).where(eq(requisitions.orgId, SEED.orgId)),
-    )
-    const ruleId = await rule({ name: 'Reorder no cost', event: 'part.low_stock', action: 'create_draft', actionParams: { kind: 'requisition' }, enabled: true })
-    await send('POST', `/inventory/${partId}/movement`, manager, { type: 'out', qty: 3, reason: 'test' }, { 'idempotency-key': 'automation-low-stock-nocost' })
-    await harness.app.automation.drain()
-    const runs = await runsFor(ruleId)
-    expect(runs.map((r) => r.outcome)).toEqual(['skipped'])
-    expect(runs[0]?.detail).toMatch(/no recorded cost/)
-    const after = await withAuthPlane(harness.handle.db, (tx) =>
-      tx.select().from(requisitions).where(eq(requisitions.orgId, SEED.orgId)),
-    )
-    /* The other low-stock rule (with its own cost check) also skipped: nothing new. */
-    expect(after.length).toBe(before.length)
-    await withAuthPlane(harness.handle.db, (tx) =>
-      tx.update(parts).set({ costHalalas: part?.costHalalas ?? null }).where(eq(parts.id, partId)),
-    )
+    try {
+      const ruleId = await rule({
+        name: 'Reorder at the part\'s cost',
+        event: 'part.low_stock',
+        action: 'create_draft',
+        actionParams: { kind: 'requisition' },
+        enabled: true,
+      })
+      await send('POST', `/inventory/${partId}/movement`, manager, { type: 'out', qty: 3, reason: 'test' }, {
+        'idempotency-key': 'automation-low-stock-at-cost',
+      })
+      await harness.app.automation.drain()
+      const runs = await runsFor(ruleId)
+      expect(runs.map((r) => r.outcome)).toEqual(['done'])
+      /* The newest line, not the first: an earlier test drafted a line for
+       * the same part at the part's seeded cost, and that row is still here. */
+      const [line] = await withAuthPlane(harness.handle.db, (tx) =>
+        tx
+          .select()
+          .from(requisitionLines)
+          .where(and(eq(requisitionLines.orgId, SEED.orgId), eq(requisitionLines.partSku, partSku)))
+          .orderBy(desc(requisitionLines.createdAt)),
+      )
+      expect(Number(line?.estUnitPriceHalalas)).toBe(3_500)
+    } finally {
+      await withAuthPlane(harness.handle.db, (tx) =>
+        tx.update(parts).set({ costHalalas: part?.costHalalas ?? 0 }).where(eq(parts.id, partId)),
+      )
+    }
   })
 
   it('stops running a rule whose author no longer holds aiadmin', async () => {

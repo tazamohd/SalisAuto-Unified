@@ -13230,6 +13230,7 @@
         "TS-SERVER-TESTS-TECHNICIAN-SCOPE-TEST-TS",
         "TS-SERVER-TESTS-VEHICLE-COST-REPORT-TEST-TS",
         "TS-SERVER-TESTS-VEHICLE-HEALTH-TEST-TS",
+        "TS-SERVER-TESTS-VEHICLE-PRESENCE-TEST-TS",
         "TS-SERVER-TESTS-VIN-DECODER-TEST-TS",
         "TS-SERVER-TESTS-WORKSHOP-OPS-TEST-TS"
       ]
@@ -55446,7 +55447,7 @@
           "type": "bigint",
           "via": "money",
           "length": null,
-          "notNull": false,
+          "notNull": true,
           "primaryKey": false,
           "unique": false,
           "hasDefault": false,

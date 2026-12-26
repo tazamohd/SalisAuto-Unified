@@ -1443,8 +1443,8 @@
     {
       "path": "17_API_INTEGRATION/endpoints/vehicles.md",
       "section": "17_API_INTEGRATION",
-      "bytes": 21987,
-      "lines": 172,
+      "bytes": 22099,
+      "lines": 173,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1454,8 +1454,8 @@
     {
       "path": "18_DATABASE/DATABASE_DESIGN.md",
       "section": "18_DATABASE",
-      "bytes": 65046,
-      "lines": 878,
+      "bytes": 65100,
+      "lines": 879,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1806,8 +1806,8 @@
     {
       "path": "21_DOMAIN_DOCUMENTATION/VEHICLES.md",
       "section": "21_DOMAIN_DOCUMENTATION",
-      "bytes": 18341,
-      "lines": 339,
+      "bytes": 18410,
+      "lines": 340,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1927,8 +1927,8 @@
     {
       "path": "27_TESTING_VALIDATION/TEST_CATALOG.md",
       "section": "27_TESTING_VALIDATION",
-      "bytes": 119586,
-      "lines": 1425,
+      "bytes": 119682,
+      "lines": 1426,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
