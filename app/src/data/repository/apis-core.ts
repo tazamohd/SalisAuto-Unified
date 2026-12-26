@@ -26,7 +26,13 @@ import type {
  *  two cannot disagree, and `approvePath`/`rejectPath` so a mixed queue posts
  *  each decision to the endpoint that actually decides it. */
 export interface ApprovalItem extends EntityMeta {
-  kind: 'estimate' | 'requisition' | 'purchase_order' | 'insurance_claim'
+  kind:
+    | 'estimate'
+    | 'requisition'
+    | 'purchase_order'
+    | 'insurance_claim'
+    | 'leave_request'
+    | 'contract_version'
   module: string
   entityId: string
   reference: string
@@ -35,20 +41,30 @@ export interface ApprovalItem extends EntityMeta {
   party: string
   /** What it is about — vehicle, department. Empty where the source has none. */
   subject: string
-  amountHalalas: number
-  amount: string
+  /** Null where the document carries no amount (a leave request). */
+  amountHalalas: number | null
+  amount: string | null
+  /** What the person who raised it wrote. */
+  note: string | null
+  leave: { type: string; days: number; startDate: string; endDate: string } | null
+  contract: { versionNo: number; currentValueHalalas: number | null; newValueHalalas: number | null } | null
   submittedBy: string | null
   status: string
   submittedAt: string
   approvePath: string
   /** Null where the source has no reject endpoint (a purchase order). */
   rejectPath: string | null
+  /** The body that tells the two decisions apart where one endpoint takes both. */
+  approveBody: { decision: string } | null
+  rejectBody: { decision: string } | null
   approval: {
     canApprove: boolean
     ceilingHalalas: number | null
     withinCeiling: boolean
     isSubmitter: boolean
   }
+  /** The approval chain deciding this row, when one is. */
+  workflow: { stepNumber: number; stepCount: number; stepTitle: string; isCurrentApprover: boolean } | null
 }
 
 export interface ApprovalQueue {

@@ -258,25 +258,29 @@ export interface DeclinedJobsReport {
 
 /** Approves one row of the unified approval queue.
  *
- *  The queue is mixed — estimates, requisitions, purchase orders and insurance
- *  claims — and each source has its own approve route. The server names the
+ *  The queue is mixed — estimates, requisitions, purchase orders, insurance
+ *  claims, leave requests and contract revisions — and each source has its own approve route. The server names the
  *  right one per row (`approvePath`), so the client posts to the endpoint that
  *  actually decides that document instead of re-deriving it from `kind`; the
  *  first version of this screen posted every decision to
- *  `/estimates/:id/approve`, which is a 404 for three of the four sources.
+ *  `/estimates/:id/approve`, which is a 404 for every other source.
  *
  *  The path is validated before use. It comes from our own API, but it is
  *  interpolated into a URL, so anything that could escape the API root — a
  *  scheme, a leading slash, a `..` segment — is refused rather than fetched. */
-export function approveQueueItem(path: string, reason?: string): Promise<Record<string, unknown>> {
-  return post(requireApiPath(path), reason ? { reason } : {})
+export function approveQueueItem(path: string, body?: Record<string, unknown> | null): Promise<Record<string, unknown>> {
+  return post(requireApiPath(path), body ?? {})
 }
 
 /** Rejects one row of the queue. Every source that has a reject route requires
  *  a reason; a row whose `rejectPath` is null has no reject route at all and
  *  must not reach here. */
-export function rejectQueueItem(path: string, reason: string): Promise<Record<string, unknown>> {
-  return post(requireApiPath(path), { reason })
+export function rejectQueueItem(
+  path: string,
+  reason: string,
+  body?: Record<string, unknown> | null
+): Promise<Record<string, unknown>> {
+  return post(requireApiPath(path), { ...body, reason })
 }
 
 /** A relative, single-rooted API path: no scheme, no host, no leading slash and

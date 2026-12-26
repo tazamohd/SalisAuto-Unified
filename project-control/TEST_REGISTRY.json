@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1330,
-    "cases": 12628,
+    "suites": 1332,
+    "cases": 12647,
     "byKind": {
       "INVENTORY_INTEGRITY": 504,
       "ACCESSIBILITY": 22,
-      "E2E": 976,
+      "E2E": 977,
       "FINANCIAL_INTEGRITY": 805,
       "SECURITY": 364,
-      "UNIT_OR_API": 9184,
+      "UNIT_OR_API": 9202,
       "CONTRACT": 750,
       "DATA_FIDELITY": 23
     }
@@ -1452,6 +1452,29 @@
       ],
       "touchesRoles": [
         "parts",
+        "advisor"
+      ]
+    },
+    {
+      "id": "TS-APP-E2E-LIVE-APPROVALS-SPEC-TS",
+      "file": "app/e2e/live/approvals.spec.ts",
+      "kind": "E2E",
+      "surface": "browser",
+      "describes": [],
+      "cases": [
+        "leave and contract revisions are decided on the approvals board"
+      ],
+      "caseCount": 1,
+      "touches": [
+        {
+          "method": null,
+          "path": "/approval-inbox",
+          "norm": "approval-inbox"
+        }
+      ],
+      "touchesRoles": [
+        "hr",
+        "owner",
         "advisor"
       ]
     },
@@ -9979,6 +10002,34 @@
       ]
     },
     {
+      "id": "TS-APP-TESTS-COMPONENT-APPROVAL-INBOX-LIVE-TEST-TSX",
+      "file": "app/tests/component/approval-inbox-live.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "ApprovalInbox — the board on the live queue"
+      ],
+      "cases": [
+        "draws a leave request with its kind of leave, days and reason, and no amount",
+        "counts only what the reader can decide, and still lists the rest",
+        "names a requisition department in Arabic",
+        "says what a contract revision changes",
+        "sends the decision a shared endpoint needs, with the reason",
+        "keeps a decided row in its place after the queue drops it, and counts it no longer",
+        "says nothing is waiting once the last row is decided",
+        "shows a document that came back to the queue as waiting again",
+        "leaves the row undecided when the server refuses",
+        "puts leave under operational requests and the rest under financial"
+      ],
+      "caseCount": 10,
+      "touches": [],
+      "touchesRoles": [
+        "procurement",
+        "hr",
+        "owner"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-COMPONENT-APPROVAL-LINK-RETRY-TEST-TSX",
       "file": "app/tests/component/approval-link-retry.test.tsx",
       "kind": "UNIT_OR_API",
@@ -18155,9 +18206,10 @@
         "disables approval for a role without estimates:a and hides reject",
         "surfaces the refused fixture write instead of faking an approval",
         "states segregation of duties is enforced server-side",
-        "renders the queue as cards on a phone with the same stats"
+        "counts what is waiting beside the heading, and says why each row needs approval",
+        "filters by the board\\'s groups"
       ],
-      "caseCount": 6,
+      "caseCount": 7,
       "touches": [],
       "touchesRoles": [
         "owner",
@@ -31211,7 +31263,8 @@
       "surface": "server",
       "describes": [
         "GET /approvals",
-        "GET /approvals carries every source with a ceiling-gated approve route"
+        "GET /approvals carries every source with a ceiling-gated approve route",
+        "GET /approvals carries leave requests and contract revisions for whoever decides them"
       ],
       "cases": [
         "returns the seeded pending estimate with its amount and module",
@@ -31226,9 +31279,16 @@
         "answers the caller's standing per module, not per queue",
         "refuses to let the raiser approve their own requisition",
         "rolls up by kind as well as by module, because two kinds share one module",
-        "carries no payroll row, because posting a run is not an approval"
+        "carries no payroll row, because posting a run is not an approval",
+        "shows a submitted leave request to HR with its days and reason, and no amount",
+        "keeps a leave reason from a role that may view HR but not decide leave",
+        "the paths a leave row names approve one request and reject another",
+        "shows an undecided contract revision with what it would change",
+        "the path and body a revision names decide it, both ways",
+        "does not surface another organization's leave or revisions",
+        "carries the note a requisition was raised with, and null when there is none"
       ],
-      "caseCount": 13,
+      "caseCount": 20,
       "touches": [
         {
           "method": null,
@@ -31264,6 +31324,31 @@
           "method": "POST",
           "path": "/insurance-claims",
           "norm": "insurance-claims"
+        },
+        {
+          "method": "GET",
+          "path": "/employees",
+          "norm": "employees"
+        },
+        {
+          "method": "POST",
+          "path": "/leave-requests",
+          "norm": "leave-requests"
+        },
+        {
+          "method": "POST",
+          "path": "/fleets",
+          "norm": "fleets"
+        },
+        {
+          "method": "POST",
+          "path": "/fleets/${fleetId}/versions",
+          "norm": "fleets/*/versions"
+        },
+        {
+          "method": "GET",
+          "path": "/fleets/${id}",
+          "norm": "fleets/*"
         }
       ],
       "touchesRoles": [

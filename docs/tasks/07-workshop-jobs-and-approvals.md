@@ -758,7 +758,15 @@ Candidate: `ApprovalInbox` `/approval-inbox`. Identity: counterpart reported. Hi
 
 Acceptance: Apply the shared board acceptance checklist below. Confirm identity before implementation; inspect existing work and implement only remaining gaps. Close all applicable required follow-ups or link approved deviations.
 
-- [ ] Evidence and closure disposition recorded.
+- [x] Evidence and closure disposition recorded.
+
+Evidence (2026-12-25, A015; ready to close).
+- **Identity confirmed.** `Approvals{,.Dark,.Mobile,.Mobile.Dark}.dc.html` is `ApprovalInbox` at `/approval-inbox`.
+- **What was missing.** Leave requests and contract changes, the note its raiser wrote, why each row needs approval, the board's three filters, and the decision left on the row. Figures and a warning banner the board does not have stood above the queue.
+- **Built.** `GET /approvals` also returns submitted leave requests and undecided fleet contract revisions, to people who may decide them, and each row's note. The screen follows the board. No migration, and no change to who may approve what.
+- **Tests.** `server/tests/approvals-queue.test.ts`, `app/tests/component/approval-inbox-live.test.tsx`, `app/tests/component/workshop-approval-inbox.test.tsx`, `app/e2e/quadrants/Approvals.spec.ts`, `app/e2e/live/approvals.spec.ts` and `app/e2e/live/wf9-approval-escalation.spec.ts`.
+- **Deviations.** Listed in WAVE-0, *Screens — Approvals*.
+- **Owner decision (2026-12-26).** Accepted: all the differences listed there.
 
 ### BOARD-038
 

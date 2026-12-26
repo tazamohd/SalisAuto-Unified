@@ -12,7 +12,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-12-25
 
-1330 spec files containing 12628 test cases.
+1332 spec files containing 12647 test cases.
 
 ## What this document claims, and what it does not
 
@@ -22,8 +22,8 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
-| UNIT_OR_API | 974 | 9184 | Handler behaviour, repository seam, presentation |
-| E2E | 147 | 976 | Whole journeys through the browser, including content assertions |
+| UNIT_OR_API | 975 | 9202 | Handler behaviour, repository seam, presentation |
+| E2E | 148 | 977 | Whole journeys through the browser, including content assertions |
 | FINANCIAL_INTEGRITY | 78 | 805 | Money arithmetic, VAT, invoice and payment consistency |
 | CONTRACT | 62 | 750 | The shared rule functions both sides depend on |
 | INVENTORY_INTEGRITY | 37 | 504 | Stock movement, reservation, procurement receipt arithmetic |
@@ -35,9 +35,9 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Surface | Suites | Cases |
 | --- | --- | --- |
-| server | 447 | 5615 |
-| app | 671 | 5514 |
-| browser | 166 | 1108 |
+| server | 447 | 5622 |
+| app | 672 | 5525 |
+| browser | 167 | 1109 |
 
 ## Suites
 
@@ -73,6 +73,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/e2e/live/accountant-invoice-from-card.spec.ts` | FINANCIAL_INTEGRITY | 1 | — |
 | `app/e2e/live/api-002-reception-queue.spec.ts` | E2E | 2 | — |
 | `app/e2e/live/api-003-blocked-work.spec.ts` | E2E | 2 | parts, advisor |
+| `app/e2e/live/approvals.spec.ts` | E2E | 1 | hr, owner, advisor |
 | `app/e2e/live/arrivals.spec.ts` | E2E | 1 | — |
 | `app/e2e/live/book-appointment.spec.ts` | E2E | 1 | owner, frontdesk |
 | `app/e2e/live/book-demo.spec.ts` | E2E | 5 | — |
@@ -299,6 +300,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/component/appointments-port.test.tsx` | UNIT_OR_API | 10 | — |
 | `app/tests/component/appointments-registry.test.tsx` | UNIT_OR_API | 5 | advisor, technician |
 | `app/tests/component/approval-dod.test.tsx` | UNIT_OR_API | 16 | owner, customer |
+| `app/tests/component/approval-inbox-live.test.tsx` | UNIT_OR_API | 10 | procurement, hr, owner |
 | `app/tests/component/approval-link-retry.test.tsx` | UNIT_OR_API | 3 | advisor |
 | `app/tests/component/arrivals-board.test.tsx` | UNIT_OR_API | 5 | frontdesk, superadmin |
 | `app/tests/component/auth-content-pages.test.tsx` | UNIT_OR_API | 16 | — |
@@ -590,7 +592,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/component/workflow-builder-wiring.test.tsx` | UNIT_OR_API | 12 | procurement, accountant, owner, manager, technician |
 | `app/tests/component/WorkflowStepper.test.tsx` | UNIT_OR_API | 12 | — |
 | `app/tests/component/workshop-approval-gaps.test.tsx` | UNIT_OR_API | 8 | owner, advisor, customer, technician |
-| `app/tests/component/workshop-approval-inbox.test.tsx` | UNIT_OR_API | 6 | owner, advisor |
+| `app/tests/component/workshop-approval-inbox.test.tsx` | UNIT_OR_API | 7 | owner, advisor |
 | `app/tests/component/workshop-calendar-honesty.test.tsx` | UNIT_OR_API | 5 | owner |
 | `app/tests/component/workshop-canned-jobs.phone.test.tsx` | UNIT_OR_API | 2 | — |
 | `app/tests/component/workshop-canned-jobs.test.tsx` | UNIT_OR_API | 3 | advisor |
@@ -958,7 +960,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `server/tests/approval-link-sign-contract.test.ts` | CONTRACT | 10 | — |
 | `server/tests/approval-links.test.ts` | UNIT_OR_API | 15 | test |
 | `server/tests/approval-refusal-wording.test.ts` | UNIT_OR_API | 2 | advisor |
-| `server/tests/approvals-queue.test.ts` | UNIT_OR_API | 13 | manager, advisor, technician, owner, accountant, procurement, hr |
+| `server/tests/approvals-queue.test.ts` | UNIT_OR_API | 20 | manager, advisor, technician, owner, accountant, procurement, hr |
 | `server/tests/audit-log-read.test.ts` | UNIT_OR_API | 10 | technician, owner, customer |
 | `server/tests/auth-invite-lifecycle.test.ts` | UNIT_OR_API | 10 | owner, advisor, frontdesk, technician, customer |
 | `server/tests/auth-invite-preview-throttle.test.ts` | UNIT_OR_API | 7 | owner, advisor |

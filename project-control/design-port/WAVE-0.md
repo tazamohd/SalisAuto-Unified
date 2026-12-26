@@ -3284,3 +3284,40 @@ why they are kept rather than deleted. What holds now, read from this tree:
 The ledger line closing those three entries (24 → 23, 49 of 72) was true of the branch before the
 merge and is not true here: `COVERAGE.json` is at 72 of 72 with nothing owed, and the port is
 finished.
+
+## Screens — Approvals, 2026-12-25 (BOARD-028)
+
+`Approvals{,.Dark,.Mobile,.Mobile.Dark}.dc.html` is `ApprovalInbox` at `/approval-inbox`. An earlier port
+had the queue for estimates, requisitions, purchase orders and insurance claims.
+
+**What the queue holds.** Those four, plus submitted leave requests and fleet contract revisions nobody has
+decided. The last two appear only for someone who may decide them, because a leave reason is personal.
+
+**What differs from the board.**
+
+- **No discount, stock-adjustment or refund rows.** Those take effect at once today; there is no approval
+  step to wait on. The per-workshop limits in the rules card (5 %, 10,000) are not stored either, and the
+  card says so. It shows the reader's own limit instead.
+- **The reason for approval is the general rule** ("Every purchase order needs approval"), because no
+  threshold exists to name. A requisition on an approval chain names its step.
+- **A contract change shows the new contract value,** with "from … to …" beside it. The board shows only
+  the increase.
+- **A leave row does not say how cover is affected.** Nothing works that out.
+- **A decided row says "Approved" or "Rejected" with the reason,** not that the requester was told. Nothing
+  is sent to them. The row stays until the screen is left.
+- **A purchase order has no Reject.** The server has no way to reject one.
+- **No suggestion card.** It has no source, and the page says so.
+- **A row is titled by who it concerns,** with the kind beside it. The board titles it by what is asked
+  ("Tyre purchase order"); no source stores such a title.
+- **The Arabic words for "approve" and "approvals" are the app's own** (اعتماد, الاعتمادات), not the board's
+  (موافقة, الموافقات). They are shared with other screens.
+- **The count is what the reader can decide.** A row they raised, or one above their limit, is listed with
+  its reason and not counted, which matches the badge in the header.
+- **Kept beyond the board:** "Above my limit" and "You raised this" marks, a filter for the first while
+  something is above the limit, and the sentence on segregation of duties.
+- **Removed:** the three figures and the warning banner above the queue. The count is in the heading, and
+  the limit and the rule are in the rules card.
+
+**Seen, not changed.** Whoever holds leave approval can approve a request of their own; the endpoint checks
+only the permission. Expenses also have an approval step and are not in this queue; the board does not draw
+them.

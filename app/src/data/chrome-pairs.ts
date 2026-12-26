@@ -209,4 +209,6 @@ export const CHROME_PAIRS: Readonly<Record<string, string>> = {
   "SMS 2 hours before": "رسالة نصية قبل ساعتين",
   "Vehicle · Service": "المركبة · الخدمة",
   "Action": "الإجراء",
+  "Waiting on you": "بانتظارك",
+  "Approval rules": "قواعد الموافقة",
 }

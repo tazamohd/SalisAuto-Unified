@@ -12,7 +12,7 @@
 
 # Domain — HR and payroll
 
-**Status:** GENERATED · **Capability:** CAP-HR · **Sources as of:** 2026-12-24
+**Status:** GENERATED · **Capability:** CAP-HR · **Sources as of:** 2026-12-25
 
 ## Purpose and scope
 
@@ -70,7 +70,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | PATCH | `/api/v1/commissions/rules/:id` | hr:e | explicit | — | 1 |
 | GET | `/api/v1/commissions/statement` | hr:v | explicit | — | 1 |
 | GET | `/api/v1/employee-cost-breakdowns` | hr:v | explicit | — | 1 |
-| GET | `/api/v1/employees` | hr:? | generated | — | 23 |
+| GET | `/api/v1/employees` | hr:? | generated | — | 24 |
 | POST | `/api/v1/employees` | hr:? | generated | — | 6 |
 | DELETE | `/api/v1/employees/:id` | hr:? | generated | — | 3 |
 | GET | `/api/v1/employees/:id` | hr:? | generated | — | 3 |
@@ -93,7 +93,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/job-timer/start` | timeclock:c | explicit | — | 3 |
 | POST | `/api/v1/job-timer/stop` | timeclock:c | explicit | — | 4 |
 | GET | `/api/v1/leave-requests` | hr:? | generated | — | 7 |
-| POST | `/api/v1/leave-requests` | hr:? | generated | — | 9 |
+| POST | `/api/v1/leave-requests` | hr:? | generated | — | 10 |
 | DELETE | `/api/v1/leave-requests/:id` | hr:? | generated | — | 2 |
 | GET | `/api/v1/leave-requests/:id` | hr:? | generated | — | 3 |
 | PATCH | `/api/v1/leave-requests/:id` | hr:? | generated | — | 3 |

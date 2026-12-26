@@ -1223,7 +1223,7 @@
     {
       "path": "17_API_INTEGRATION/endpoints/hr.md",
       "section": "17_API_INTEGRATION",
-      "bytes": 14657,
+      "bytes": 14658,
       "lines": 117,
       "type": "GENERATED",
       "archived": false,
@@ -1718,7 +1718,7 @@
     {
       "path": "21_DOMAIN_DOCUMENTATION/HR.md",
       "section": "21_DOMAIN_DOCUMENTATION",
-      "bytes": 27178,
+      "bytes": 27179,
       "lines": 396,
       "type": "GENERATED",
       "archived": false,
@@ -1927,8 +1927,8 @@
     {
       "path": "27_TESTING_VALIDATION/TEST_CATALOG.md",
       "section": "27_TESTING_VALIDATION",
-      "bytes": 114776,
-      "lines": 1376,
+      "bytes": 114943,
+      "lines": 1378,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -4886,8 +4886,8 @@
     {
       "path": "gov-access/REGISTER.md",
       "section": "gov-access",
-      "bytes": 490895,
-      "lines": 1127,
+      "bytes": 491088,
+      "lines": 1129,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,
@@ -9803,8 +9803,8 @@
     {
       "path": "tasks/07-workshop-jobs-and-approvals.md",
       "section": "tasks",
-      "bytes": 118568,
-      "lines": 1216,
+      "bytes": 119650,
+      "lines": 1224,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,

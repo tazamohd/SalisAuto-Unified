@@ -78,9 +78,9 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/customers/bulk-update` | customers:? | generated | — | 3 |
 | GET | `/api/v1/customers/export` | customers:? | generated | — | 14 |
 | GET | `/api/v1/fleets` | customers:? | generated | — | 6 |
-| POST | `/api/v1/fleets` | customers:? | generated | — | 8 |
+| POST | `/api/v1/fleets` | customers:? | generated | — | 9 |
 | DELETE | `/api/v1/fleets/:id` | customers:? | generated | — | 2 |
-| GET | `/api/v1/fleets/:id` | customers:? | generated | — | 3 |
+| GET | `/api/v1/fleets/:id` | customers:? | generated | — | 4 |
 | PATCH | `/api/v1/fleets/:id` | customers:? | generated | — | 2 |
 | GET | `/api/v1/fleets/:id/history` | customers:v | explicit | — | 1 |
 | GET | `/api/v1/fleets/:id/metrics` | customers:v | explicit | — | 1 |
@@ -89,11 +89,11 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | PUT | `/api/v1/fleets/:id/portal-settings` | customers:e | explicit | — | 1 |
 | POST | `/api/v1/fleets/:id/renew` | customers:e | explicit | — | 4 |
 | GET | `/api/v1/fleets/:id/versions` | customers:v | explicit | — | 1 |
-| POST | `/api/v1/fleets/:id/versions` | customers:e | explicit | — | 1 |
+| POST | `/api/v1/fleets/:id/versions` | customers:e | explicit | — | 2 |
 | POST | `/api/v1/fleets/:id/versions/:versionId/decide` | customers:e | explicit | — | 1 |
 | POST | `/api/v1/fleets/bulk-delete` | customers:? | generated | — | 2 |
 | POST | `/api/v1/fleets/bulk-update` | customers:? | generated | — | 2 |
-| GET | `/api/v1/fleets/export` | customers:? | generated | — | 3 |
+| GET | `/api/v1/fleets/export` | customers:? | generated | — | 4 |
 | GET | `/api/v1/partners` | customers:? | generated | — | 2 |
 | POST | `/api/v1/partners` | customers:? | generated | — | 2 |
 | GET | `/api/v1/partners/:id` | customers:? | generated | — | 4 |

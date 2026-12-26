@@ -10,7 +10,7 @@
 
 # API — hr
 
-**Status:** GENERATED · **Sources as of:** 2026-12-24 · 85 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-12-25 · 85 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -19,7 +19,7 @@
 | PATCH | `/api/v1/commissions/rules/:id` | hr:e | token | — | — | 1 | `server/src/routes/commissions.ts` |
 | GET | `/api/v1/commissions/statement` | hr:v | token | — | — | 1 | `server/src/routes/commissions.ts` |
 | GET | `/api/v1/employee-cost-breakdowns` | hr:v | token | — | — | 1 | `server/src/routes/employee-cost.ts` |
-| GET | `/api/v1/employees` | hr:? | token | `employees` | — | 23 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/employees` | hr:? | token | `employees` | — | 24 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/employees` | hr:? | token | `employees` | — | 6 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | DELETE | `/api/v1/employees/:id` | hr:? | token | `employees` | — | 3 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/employees/:id` | hr:? | token | `employees` | — | 3 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
@@ -32,7 +32,7 @@
 | GET | `/api/v1/employees/export` | hr:? | token | `employees` | — | 3 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/hr/reports/timesheet-summary` | hr:v | token | — | — | 2 | `server/src/routes/hr-reports.ts` |
 | GET | `/api/v1/leave-requests` | hr:? | token | `leaveRequests` | — | 7 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| POST | `/api/v1/leave-requests` | hr:? | token | `leaveRequests` | — | 9 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| POST | `/api/v1/leave-requests` | hr:? | token | `leaveRequests` | — | 10 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | DELETE | `/api/v1/leave-requests/:id` | hr:? | token | `leaveRequests` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/leave-requests/:id` | hr:? | token | `leaveRequests` | — | 3 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | PATCH | `/api/v1/leave-requests/:id` | hr:? | token | `leaveRequests` | — | 3 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |

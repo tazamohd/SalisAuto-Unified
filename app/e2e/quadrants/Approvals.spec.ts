@@ -100,7 +100,6 @@ test.describe('Approvals — board regions', () => {
   test('draws the queue and the rules card, whose per-workshop rules are not available', async ({ browser }, info) => {
     const { context, page, lang } = await openAt(browser, info, { width: 1280, height: 720 }, '/approval-inbox')
     try {
-      await expect(page.getByRole('region', { name: say(lang, 'Key figures') })).toBeVisible()
       await expect(page.locator('main').getByRole('heading', { level: 2, name: say(lang, 'Waiting on you') }).first()).toBeVisible()
       await expect(page.locator('main').getByRole('heading', { level: 2, name: say(lang, 'Approval rules') }).first()).toBeVisible()
       await expectNotAvailable(page, lang, 'Rules per workshop', { level: 3 })
