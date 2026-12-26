@@ -23380,6 +23380,12 @@
           "primaryKey": false,
           "notNull": true
         },
+        "account_ref": {
+          "name": "account_ref",
+          "type": "varchar(26)",
+          "primaryKey": false,
+          "notNull": false
+        },
         "provider": {
           "name": "provider",
           "type": "varchar(24)",
@@ -26844,6 +26850,43 @@
         "last_sync_outcome": {
           "name": "last_sync_outcome",
           "type": "varchar(16)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "card_payments_enabled": {
+          "name": "card_payments_enabled",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "card_account_ref": {
+          "name": "card_account_ref",
+          "type": "varchar(26)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "card_checked_digest": {
+          "name": "card_checked_digest",
+          "type": "varchar(64)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "webhook_code": {
+          "name": "webhook_code",
+          "type": "varchar(12)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "webhook_code_at": {
+          "name": "webhook_code_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "webhook_received_at": {
+          "name": "webhook_received_at",
+          "type": "timestamp with time zone",
           "primaryKey": false,
           "notNull": false
         }
@@ -60824,6 +60867,6 @@
     "tables": {},
     "columns": {}
   },
-  "id": "7a43cec1-2ca9-47cc-8bed-0ea0b51b1ba6",
+  "id": "b95a2c09-671c-45c8-a302-11b040a81666",
   "prevId": "bb73f050-dffd-4d3f-a9c4-f22ba3a7e1f3"
 }

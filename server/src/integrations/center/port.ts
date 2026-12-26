@@ -20,8 +20,9 @@
  *     `live`, and `integrationStatusFor` only grants `live` when the check
  *     itself said `live`.
  *
- *  A health check in this build reads configuration — it does not open a
- *  socket to a provider. That is deliberate: a credential this deployment
+ *  A health check in this build reads configuration — apart from the card
+ *  gateway's, which asks Moyasar whether a workshop's own secret key is
+ *  accepted, it does not open a socket to a provider. That is deliberate: a credential this deployment
  *  holds is the thing whose completeness we can establish, and a request to a
  *  provider's live endpoint to "test" a connection is a real request, billed
  *  and logged on their side, that nobody asked for. Where a provider offers a

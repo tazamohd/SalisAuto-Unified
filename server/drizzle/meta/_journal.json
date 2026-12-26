@@ -1487,8 +1487,15 @@
     {
       "idx": 212,
       "version": "7",
-      "when": 1798279200000,
-      "tag": "0212_customer_cash_by_invoice_branch",
+      "when": 1795710227160,
+      "tag": "0212_workshop_card_accounts",
+      "breakpoints": true
+    },
+    {
+      "idx": 213,
+      "version": "7",
+      "when": 1795710228160,
+      "tag": "0213_customer_cash_by_invoice_branch",
       "breakpoints": true
     }
   ]

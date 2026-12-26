@@ -11,13 +11,13 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1350,
-    "cases": 12877,
+    "suites": 1352,
+    "cases": 12906,
     "byKind": {
       "INVENTORY_INTEGRITY": 504,
       "ACCESSIBILITY": 22,
       "E2E": 975,
-      "FINANCIAL_INTEGRITY": 885,
+      "FINANCIAL_INTEGRITY": 914,
       "SECURITY": 364,
       "UNIT_OR_API": 9354,
       "CONTRACT": 750,
@@ -10651,6 +10651,30 @@
       "touchesRoles": [
         "customer"
       ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-CARD-PAYMENT-SETUP-TEST-TSX",
+      "file": "app/tests/component/card-payment-setup.test.tsx",
+      "kind": "FINANCIAL_INTEGRITY",
+      "surface": "app",
+      "describes": [
+        "the owner"
+      ],
+      "cases": [
+        "sees the webhook address and turns card payment on; there is no sync control",
+        "is told why it cannot be turned on",
+        "reads it in Arabic",
+        "shows anyone else the status only"
+      ],
+      "caseCount": 4,
+      "touches": [
+        {
+          "method": null,
+          "path": "/api/v1/webhooks/payments/moyasar/01JORG",
+          "norm": "webhooks/payments/moyasar/01JORG"
+        }
+      ],
+      "touchesRoles": []
     },
     {
       "id": "TS-APP-TESTS-COMPONENT-CERTIFICATIONS-TEST-TSX",
@@ -30153,7 +30177,7 @@
         "refuses a cookie refresh without the CSRF header — what a forged form post looks like",
         "does not grant a preflight to an origin outside CORS_ORIGINS",
         "looks like any unknown path without the exact bearer token",
-        "refuses a payment webhook that is unsigned, wrongly signed or signed over other bytes",
+        "refuses a payment webhook for a workshop with no keys, whatever it carries",
         "refuses a delivery-report webhook that is unsigned or wrongly signed",
         "refuses to run on the defaults — no provider, AI off — and drafts nothing",
         "does not show one tenant's conversation to another, or let it confirm an action it does not own"
@@ -30242,8 +30266,8 @@
         },
         {
           "method": "POST",
-          "path": "/api/v1/webhooks/payments/moyasar",
-          "norm": "webhooks/payments/moyasar"
+          "path": "/api/v1/webhooks/payments/moyasar/${workshop}",
+          "norm": "webhooks/payments/moyasar/*"
         },
         {
           "method": "POST",
@@ -33851,6 +33875,134 @@
         "manager",
         "technician",
         "customer"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-CARD-PAYMENT-PER-WORKSHOP-TEST-TS",
+      "file": "server/tests/card-payment-per-workshop.test.ts",
+      "kind": "FINANCIAL_INTEGRITY",
+      "surface": "server",
+      "describes": [
+        "off until the owner has done every step",
+        "the keys and the switch are the owner’s alone",
+        "two workshops, two accounts",
+        "keys while money is in play",
+        "the migration",
+        "things that happen at the same time",
+        "key values stay on the server"
+      ],
+      "cases": [
+        "offers nothing to a workshop with no keys",
+        "needs the keys checked, then a VAT number, then the switch",
+        "stops new checkouts when the VAT number goes",
+        "refuses test keys where customers are real, and a mismatched pair anywhere",
+        "refuses an owner acting across the platform or through impersonation",
+        "shows a manager the status only",
+        "sends each checkout to its own account and hides it from the other",
+        "refuses the full balance being split",
+        "refuses an unknown workshop, a workshop with another’s secret and a wrong secret alike",
+        "lets one workshop’s webhook neither settle nor shadow another’s payment",
+        "shows the owner the code Moyasar sends to verify the address",
+        "refuses removal, another account and an unreadable key; accepts a rotation",
+        "keeps open payments, webhooks and refunds working after the owner turns it off",
+        "reconciles each workshop on its own account, whatever another’s key does",
+        "after a move to another account, turns off and never sends the old money’s refund there",
+        "does not let an open payment of an unknown account hold the keys for ever",
+        "treats keys stored before accounts were recorded as missing until the owner enters them",
+        "clears a check of the old deployment-wide keys, under row-level security, and leaves stored keys alone",
+        "a slow connection check holds up neither checkouts nor webhooks, and its verdict never lands on other keys",
+        "a refund prepared on one account is not sent once the keys have moved to another",
+        "a refund whose reply was lost keeps the keys in place",
+        "another account’s old rows do not keep a paid checkout from being reconciled",
+        "does not hand out a page that was opened on another account",
+        "a card charge that was never confirmed keeps the keys in place for a week",
+        "appears in no response, audit row, integration event or stored column in clear"
+      ],
+      "caseCount": 25,
+      "touches": [
+        {
+          "method": null,
+          "path": "/payments",
+          "norm": "payments"
+        },
+        {
+          "method": null,
+          "path": "/refund",
+          "norm": "refund"
+        },
+        {
+          "method": null,
+          "path": "/integration-center/card_gateway",
+          "norm": "integration-center/card_gateway"
+        },
+        {
+          "method": "POST",
+          "path": "/invoices",
+          "norm": "invoices"
+        },
+        {
+          "method": "POST",
+          "path": "/invoices/${made._id}/issue",
+          "norm": "invoices/*/issue"
+        },
+        {
+          "method": "POST",
+          "path": "/invoices/${invoiceId}/checkout",
+          "norm": "invoices/*/checkout"
+        },
+        {
+          "method": "POST",
+          "path": "/gateway-payments/${id}/confirm",
+          "norm": "gateway-payments/*/confirm"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/webhooks/payments/moyasar/${orgId}",
+          "norm": "webhooks/payments/moyasar/*"
+        },
+        {
+          "method": "GET",
+          "path": "/payments/gateway",
+          "norm": "payments/gateway"
+        },
+        {
+          "method": "POST",
+          "path": "/invoices/${open.invoice._id}/credit-notes",
+          "norm": "invoices/*/credit-notes"
+        },
+        {
+          "method": "POST",
+          "path": "/credit-notes/${draft.json()._id}/issue",
+          "norm": "credit-notes/*/issue"
+        },
+        {
+          "method": "POST",
+          "path": "/credit-notes/${draft.json()._id}/card-refund",
+          "norm": "credit-notes/*/card-refund"
+        },
+        {
+          "method": null,
+          "path": "/integration-center/card_gateway/card-payments",
+          "norm": "integration-center/card_gateway/card-payments"
+        },
+        {
+          "method": null,
+          "path": "/integration-center/card_gateway/credentials",
+          "norm": "integration-center/card_gateway/credentials"
+        },
+        {
+          "method": null,
+          "path": "/integration-center/card_gateway/health-check",
+          "norm": "integration-center/card_gateway/health-check"
+        }
+      ],
+      "touchesRoles": [
+        "owner",
+        "accountant",
+        "manager",
+        "advisor",
+        "superadmin",
+        "test"
       ]
     },
     {
@@ -39146,8 +39298,8 @@
         },
         {
           "method": "POST",
-          "path": "/webhooks/payments/moyasar",
-          "norm": "webhooks/payments/moyasar"
+          "path": "/webhooks/payments/moyasar/${SEED.orgId}",
+          "norm": "webhooks/payments/moyasar/*"
         },
         {
           "method": "POST",
@@ -45500,6 +45652,11 @@
       "caseCount": 19,
       "touches": [
         {
+          "method": "PUT",
+          "path": "/integration-center/card_gateway/credentials",
+          "norm": "integration-center/card_gateway/credentials"
+        },
+        {
           "method": "GET",
           "path": "/integration-center",
           "norm": "integration-center"
@@ -45516,8 +45673,8 @@
         },
         {
           "method": "PUT",
-          "path": "/integration-center/card_gateway/credentials",
-          "norm": "integration-center/card_gateway/credentials"
+          "path": "/integration-center/sms_whatsapp/credentials",
+          "norm": "integration-center/sms_whatsapp/credentials"
         },
         {
           "method": "PUT",
@@ -45566,6 +45723,7 @@
         }
       ],
       "touchesRoles": [
+        "test",
         "owner",
         "superadmin",
         "technician",
@@ -52188,8 +52346,8 @@
         },
         {
           "method": "POST",
-          "path": "/api/v1/webhooks/payments/moyasar",
-          "norm": "webhooks/payments/moyasar"
+          "path": "/api/v1/webhooks/payments/moyasar/${SEED.orgId}",
+          "norm": "webhooks/payments/moyasar/*"
         },
         {
           "method": "GET",
@@ -52466,15 +52624,14 @@
         "diagnostics"
       ],
       "cases": [
-        "refuses checkout with 503 naming the missing keys, and writes nothing",
-        "refuses a webhook with 503 rather than accepting it",
-        "stays unconfigured when moyasar is selected with a credential missing, naming only what is missing",
+        "refuses checkout with 503 and writes nothing",
+        "refuses a webhook rather than accepting it",
         "refuses a card refund with 503 and writes nothing, while counter refunds stay available",
         "refuses a keyless checkout, replays a keyed one, and 409s the same key with a different body",
         "opens a hosted page through the Moyasar API with halalas and our ids in metadata",
         "captures once on a signed webhook, posts Dr card clearing / Cr receivables, and ignores redelivery",
         "re-reads the gateway: a webhook claiming \"paid\" for an unpaid checkout captures nothing",
-        "rejects a webhook with a missing or wrong signature, before touching anything",
+        "rejects a webhook with a missing or wrong secret, before touching anything",
         "captures exactly once when confirms race each other",
         "charges the browser token, returns the 3-D Secure URL, and never sends a card number",
         "records a declined card as failed and an amount mismatch as unapplied, posting neither",
@@ -52484,6 +52641,7 @@
         "settles a refund whose reply was a 502 from the gateway record, booking it once",
         "cannot be paid again once the job has settled it, and is booked exactly once",
         "cannot be paid again when recording it failed after the gateway paid, and a retry books it",
+        "is held to the approval limit of the person sending it to the card",
         "counts towards the approval limit of the next counter refund",
         "requires an Idempotency-Key, and refuses a payment from another invoice",
         "is refused to a role that cannot pay money out",
@@ -52491,6 +52649,11 @@
       ],
       "caseCount": 22,
       "touches": [
+        {
+          "method": null,
+          "path": "/api/v1/webhooks/payments/moyasar/${SEED.orgId}",
+          "norm": "webhooks/payments/moyasar/*"
+        },
         {
           "method": "POST",
           "path": "/invoices",
@@ -52500,11 +52663,6 @@
           "method": "POST",
           "path": "/invoices/${invoice._id}/issue",
           "norm": "invoices/*/issue"
-        },
-        {
-          "method": "POST",
-          "path": "/api/v1/webhooks/payments/moyasar",
-          "norm": "webhooks/payments/moyasar"
         },
         {
           "method": "POST",

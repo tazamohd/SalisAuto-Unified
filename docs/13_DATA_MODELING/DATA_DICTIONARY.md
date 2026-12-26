@@ -10,7 +10,7 @@
 
 **Status:** GENERATED · **Source of truth:** `server/src/db/schema/` · **Sources as of:** 2026-12-26
 
-Every column of every table, 5566 in total.
+Every column of every table, 5573 in total.
 
 ## `organizations`
 
@@ -3424,6 +3424,7 @@ A card payment taken through a gateway (`integrations/payments.ts`), from the mo
 | `deleted_at` | timestamptz | nullable | — | — | — |
 | `version` | integer | NOT NULL | — | 1 | — |
 | `invoice_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
+| `account_ref` | varchar(ULID_LENGTH) | nullable | — | — | — |
 | `provider` | varchar(24) | NOT NULL | — | — | — |
 | `mode` | varchar(16) | NOT NULL | — | — | — |
 | `provider_ref` | varchar(80) | nullable | — | — | — |
@@ -8523,6 +8524,12 @@ An integration this organization could be, or is, connected to (V5-03, drizzle/0
 | `sync_enabled` | boolean | NOT NULL | — | false | — |
 | `last_sync_at` | timestamptz | nullable | — | — | — |
 | `last_sync_outcome` | varchar(16) | nullable | — | — | — |
+| `card_payments_enabled` | boolean | NOT NULL | — | false | — |
+| `card_account_ref` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `card_checked_digest` | varchar(64) | nullable | — | — | — |
+| `webhook_code` | varchar(12) | nullable | — | — | — |
+| `webhook_code_at` | timestamptz | nullable | — | — | — |
+| `webhook_received_at` | timestamptz | nullable | — | — | — |
 
 | Index | Unique | Columns |
 | --- | --- | --- |

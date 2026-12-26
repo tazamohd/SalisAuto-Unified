@@ -1,5 +1,5 @@
 /** Collected cash belongs to the branch of the invoice it settles, not to the
- *  branch of whoever took it (`drizzle/0212`).
+ *  branch of whoever took it (`drizzle/0213`).
  *
  *  Branch A is the main branch and B the second. Every payment here is taken by
  *  the organization-wide accountant, whose home branch is A: a branch-scoped

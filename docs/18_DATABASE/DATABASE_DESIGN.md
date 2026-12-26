@@ -10,7 +10,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-12-26
 
-PostgreSQL, accessed through Drizzle ORM. 303 tables, 5566 columns, 213 migrations.
+PostgreSQL, accessed through Drizzle ORM. 303 tables, 5573 columns, 214 migrations.
 
 ## Migrations
 
@@ -228,7 +228,8 @@ PostgreSQL, accessed through Drizzle ORM. 303 tables, 5566 columns, 213 migratio
 | `server/drizzle/0209_shift_rotation.sql` | — |
 | `server/drizzle/0210_staff_certificates.sql` | — |
 | `server/drizzle/0211_training_sessions.sql` | — |
-| `server/drizzle/0212_customer_cash_by_invoice_branch.sql` | — |
+| `server/drizzle/0212_workshop_card_accounts.sql` | — |
+| `server/drizzle/0213_customer_cash_by_invoice_branch.sql` | — |
 
 ## Structural guarantees
 

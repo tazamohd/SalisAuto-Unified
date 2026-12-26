@@ -43,14 +43,14 @@ suite's own mock on `127.0.0.1` (`server/tests/provider-mocks.ts`).
 
 | State | Selected by | What a caller gets |
 |---|---|---|
-| `unconfigured` (default) | nothing, or `PAYMENT_GATEWAY=moyasar` with a key missing | `PaymentsUnavailable` — HTTP 503 `external_dependency_unavailable`, naming the missing keys by name and value-free (`PaymentsUnavailable`, payments.ts:92) |
+| `unconfigured` (default) | nothing, or a workshop that has not completed its card setup | HTTP 503 `external_dependency_unavailable`; the webhook is refused |
 | `mock` | `PAYMENT_GATEWAY=mock` | deterministic checkout that is paid on confirm, every response `mock: true`, `configured: false` in diagnostics; **no webhook is accepted** |
-| live | `PAYMENT_GATEWAY=moyasar` with `MOYASAR_SECRET_KEY`, `MOYASAR_PUBLISHABLE_KEY`, `MOYASAR_WEBHOOK_SECRET`, `PAYMENT_CALLBACK_URL` | the Moyasar adapter (`moyasarGateway`), reached only when every key is present |
+| live | `PAYMENT_GATEWAY=moyasar`, `PAYMENT_CALLBACK_URL` and the workshop's own stored, checked keys, VAT number and owner's switch | the Moyasar adapter (`moyasarGateway`) on that workshop's account |
 
 The routes (`server/src/routes/payments.ts`): `POST /invoices/:id/checkout` (:326),
 `POST /gateway-payments/:id/confirm` (:426), `GET /invoices/:id/gateway-payments` (:451),
 `POST /credit-notes/:id/card-refund` (:490), `GET /gateway-payments/:id/refunds` (:704),
-`POST /webhooks/payments/moyasar` (:759). Every one is behind `requirePermission(...)`; the three
+`POST /webhooks/payments/moyasar/{organisation id}`. Every one is behind `requirePermission(...)`; the three
 money-moving routes (checkout :332, confirm :429, card refund :496) additionally refuse an impersonated session (`assertNotImpersonating`). The `main` line of this sentence counts four money-moving routes refusing an impersonated session; the three-route and four-route counts are both kept here and are not reconciled.
 
 The invariants the code already keeps, and where:
@@ -59,7 +59,7 @@ The invariants the code already keeps, and where:
 |---|---|
 | A card number never reaches this API — hosted page, or a browser token | `createCheckout` in `payments.ts`; the route's `mode`/`token` body |
 | The gateway is the source of truth — a webhook only says “go and look” | webhook handler re-reads with `fetchCheckout`, then `applyGatewayView` |
-| Webhook authenticity over the raw bytes, before parsing | `captureRawBody` + `verifyWebhook` (HMAC-SHA256 or the provider's `secret_token` scheme) |
+| Webhook authenticity over the raw bytes, before parsing | `verifyWebhook`: the workshop's own secret, echoed as `secret_token` in the body |
 | Replay is recognised by event id | `webhook_events` unique `(provider, event_id)`, `drizzle/0065_integrations_h5.sql` |
 | Capture happens once, however many callbacks race | `applyGatewayView` locks the `gateway_payments` row and moves `initiated` only |
 | **Amount and currency are both checked** | `applyGatewayView`, the mismatch branch sets `unapplied` and posts nothing |
@@ -125,7 +125,7 @@ produce” is recorded as not produced — never as passed.
 | A1 | Configuration is live and value-free | `GET /diagnostics/integrations`; `GET /payments/gateway` | payments configured true, `mock: false`, currency SAR; no secret in either response | `payments-gateway.test.ts` “reports the payment gateway…” |
 | A2 | Hosted checkout accepted | `POST /invoices/:id/checkout {mode:'hosted'}`; open `redirectUrl`; pay | 201 with a provider checkout URL; after paying, `GET /invoices/:id/gateway-payments` shows `paid`; invoice `paid`; a receipt and `Dr cash / Cr receivables` exist | `payments-gateway.test.ts` “captures once on a signed webhook…” |
 | A3 | Token / 3-D Secure | `POST …/checkout {mode:'token', token}` with a token the provider's browser SDK returned | 201; a 3-D Secure URL when a challenge is required; capture on confirm or webhook | `payments-gateway.test.ts` “charges the browser token…” |
-| A4 | Authenticity | send the webhook body unsigned, then signed with a wrong secret | 401 both times; no `webhook_events` row for either event id; nothing posted | “rejects a webhook with a missing or wrong signature…” |
+| A4 | Authenticity | send the webhook body without `secret_token`, then with a wrong one | 401 both times; no `webhook_events` row for either event id; nothing posted | “rejects a webhook with a missing or wrong signature…” |
 | A5 | Replay | redeliver the **same** event id of an accepted payment | `duplicate: true`; one `payments` row; one journal entry; balance unchanged | “captures once on a signed webhook…” (redelivery) |
 | A6 | Amount mismatch | a checkout for X where the provider reports Y (only if the merchant account lets the operator produce it) | outcome `unapplied`; no `payments` row; no posting; the reason recorded; provider payment id kept | “records a declined card as failed and an amount mismatch as unapplied…” |
 | A7 | Currency mismatch | as A6, same amount, different currency | `unapplied`; reason names both currencies; nothing posted | `payment-acceptance-boundary.test.ts` “same-amount wrong-currency capture…” |

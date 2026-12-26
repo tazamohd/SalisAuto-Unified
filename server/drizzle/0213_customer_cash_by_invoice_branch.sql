@@ -1,4 +1,4 @@
--- 0212 — a branch's collected cash follows the invoice it settles.
+-- 0213 — a branch's collected cash follows the invoice it settles.
 --
 -- `payments` and `account_payments` are filed under the branch of whoever took
 -- the money, which is right for the till and the daily close and wrong for
@@ -31,7 +31,6 @@
 -- own body and filters on `app_org()` itself; the outer reads the caller's real
 -- scope and is the only one that may call it.
 --
--- Renumber at merge if another migration has taken 0212 by then.
 
 CREATE OR REPLACE FUNCTION customer_cash_for_branch_rows(p_caller_scope text, p_from date, p_to date)
 RETURNS TABLE (received bigint, refunded bigint)
