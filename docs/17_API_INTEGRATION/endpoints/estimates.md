@@ -10,7 +10,7 @@
 
 # API — estimates
 
-**Status:** GENERATED · **Sources as of:** 2026-12-24 · 50 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-12-26 · 50 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -48,7 +48,7 @@
 | POST | `/api/v1/estimates/:id/approve` | estimates:a | token | — | — | 22 | `server/src/routes/estimates.ts` |
 | POST | `/api/v1/estimates/:id/customer-sign` | estimates:e | token | — | — | 3 | `server/src/routes/estimate-otp.ts` |
 | GET | `/api/v1/estimates/:id/history` | estimates:v | token | — | — | 3 | `server/src/routes/history.ts` |
-| POST | `/api/v1/estimates/:id/issue-approval-link` | estimates:e | token | — | — | 9 | `server/src/routes/approval-links.ts` |
+| POST | `/api/v1/estimates/:id/issue-approval-link` | estimates:e | token | — | — | 10 | `server/src/routes/approval-links.ts` |
 | GET | `/api/v1/estimates/:id/lines` | estimates:v | token | — | — | 11 | `server/src/routes/estimates.ts` |
 | POST | `/api/v1/estimates/:id/lines/:lineId/decline` | estimates:a | token | — | — | 8 | `server/src/routes/estimates.ts` |
 | POST | `/api/v1/estimates/:id/passkey-sign` | — | token | — | — | 2 | `server/src/routes/estimate-signing.ts` |

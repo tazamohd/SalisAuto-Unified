@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-25",
+  "generatedAt": "2026-12-26",
   "generator": "tools/docs/generators/control.mjs",
   "statusValues": [
     "MISSING",
@@ -981,8 +981,8 @@
     {
       "path": "17_API_INTEGRATION/API_OVERVIEW.md",
       "section": "17_API_INTEGRATION",
-      "bytes": 6781,
-      "lines": 120,
+      "bytes": 6882,
+      "lines": 121,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1190,7 +1190,7 @@
     {
       "path": "17_API_INTEGRATION/endpoints/estimates.md",
       "section": "17_API_INTEGRATION",
-      "bytes": 8125,
+      "bytes": 8126,
       "lines": 78,
       "type": "GENERATED",
       "archived": false,
@@ -1311,8 +1311,8 @@
     {
       "path": "17_API_INTEGRATION/endpoints/platform.md",
       "section": "17_API_INTEGRATION",
-      "bytes": 6526,
-      "lines": 73,
+      "bytes": 6652,
+      "lines": 74,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1751,8 +1751,8 @@
     {
       "path": "21_DOMAIN_DOCUMENTATION/PLATFORM.md",
       "section": "21_DOMAIN_DOCUMENTATION",
-      "bytes": 32474,
-      "lines": 546,
+      "bytes": 32557,
+      "lines": 547,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1828,7 +1828,7 @@
     {
       "path": "21_DOMAIN_DOCUMENTATION/WORKSHOP.md",
       "section": "21_DOMAIN_DOCUMENTATION",
-      "bytes": 39590,
+      "bytes": 39591,
       "lines": 671,
       "type": "GENERATED",
       "archived": false,
@@ -1927,8 +1927,8 @@
     {
       "path": "27_TESTING_VALIDATION/TEST_CATALOG.md",
       "section": "27_TESTING_VALIDATION",
-      "bytes": 114943,
-      "lines": 1378,
+      "bytes": 115111,
+      "lines": 1380,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -4886,8 +4886,8 @@
     {
       "path": "gov-access/REGISTER.md",
       "section": "gov-access",
-      "bytes": 491088,
-      "lines": 1129,
+      "bytes": 491384,
+      "lines": 1131,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,
@@ -9803,8 +9803,8 @@
     {
       "path": "tasks/07-workshop-jobs-and-approvals.md",
       "section": "tasks",
-      "bytes": 119650,
-      "lines": 1224,
+      "bytes": 121091,
+      "lines": 1236,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,

@@ -3321,3 +3321,30 @@ decided. The last two appear only for someone who may decide them, because a lea
 **Seen, not changed.** Whoever holds leave approval can approve a request of their own; the endpoint checks
 only the permission. Expenses also have an approval step and are not in this queue; the board does not draw
 them.
+
+## Screens — CustomerEstimate, 2026-12-26 (BOARD-038)
+
+`CustomerEstimate{,.Dark}.dc.html` is `EstimateApproval` at `/estimate-approval`. The board draws a phone
+only; a wide screen centres the same column.
+
+**What a line shows.** A line released from an inspection shows its urgency, its photos one at a time, any
+reading taken, and the advisor's words. A line nobody inspected shows none of these.
+
+**What differs from the board.**
+
+- **No gauge under the reading.** The new and minimum thickness it needs are not stored. The reading itself
+  is shown.
+- **The quoted remark names nobody.** The board credits a technician; the words the customer is shown are
+  written by the advisor.
+- **No extra time or new ready-by.** No estimate line records how long it takes. The promised time is left
+  out too, because it does not include the extra work.
+- **The navy total is the selected work,** not the expected invoice for the whole job. It is what is being
+  signed for.
+- **The chip reads Critical, Due now or Advisory,** from the worst finding behind the line. The board's one
+  example reads "Recommended".
+- **Several lines, not one.** An estimate can hold more than one, so each has a tick box, and "Critical only"
+  appears when it would keep some work and defer some.
+- **The title and labels are in the reader's language only.** The board pairs Arabic with English.
+- **Arrows an inspector drew on a photo are not shown.** They can carry staff wording.
+- **Kept beyond the board:** the vehicle, advisor, version and link expiry; "Request changes"; and the
+  signature and one-time code, which approval requires.

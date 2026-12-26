@@ -23,12 +23,14 @@
  *  - When the SMS provider is unconfigured the OTP step renders the honest
  *    §40 "SMS not connected" state — never a fake success.
  *
- *  Left out of the board, because nothing the link returns holds them: the
- *  job card number (the link carries the estimate's own code), the inspection
- *  photo, the measured pad thickness and its gauge, the technician's quoted
- *  remark and name, the extra time and new ready-by, and the "expected
- *  invoice total" (the job's whole bill — the link knows only this
- *  estimate's figures, so the navy total is the selected work's). */
+ *  A line added from an inspection shows what was found: how urgent it is, the
+ *  photos, any reading taken, and the advisor's words for the customer. A line with no
+ *  released finding shows none of that, rather than a guess.
+ *
+ *  Left out of the board: the gauge (no new or minimum thickness is stored),
+ *  the technician's name (the words are the advisor's), the extra time and new
+ *  ready-by (no line records its time), and the "expected invoice total" (the
+ *  navy total is the selected work's, which is what is being signed for). */
 import { useState, type ReactNode } from 'react'
 import { useQuery, useMutation } from '@tanstack/react-query'
 import { Link, useSearchParams } from 'react-router'
@@ -52,6 +54,8 @@ import {
   type PublicSignResult,
 } from '@/data/repository'
 import { isExternalDependency } from '@/screens/workshop/api'
+import { EstimateContext } from './estimate-context'
+import { FindingBlock } from './estimate-findings'
 
 /** Where the board's back arrow and "Back to tracking" go: the customer app's
  *  service tracking (`CustomerJob.dc.html`). A visitor from an SMS with no
@@ -78,7 +82,9 @@ type DeclineReasonCode = (typeof DECLINE_REASON_CODES)[number]['code']
 
 type Decision = PublicSignInput['action']
 
-const URGENCY_TINT: Record<string, { bg: string; fg: string; label: string }> = {
+type LineUrgency = NonNullable<PublicEstimate['lines'][number]['urgency']>
+
+const URGENCY_TINT: Record<LineUrgency, { bg: string; fg: string; label: string }> = {
   critical: { bg: 'var(--tint-orange)', fg: 'var(--salis-orange-ink)', label: 'Critical' },
   due: { bg: 'var(--tint-blue)', fg: 'var(--salis-blue)', label: 'Due now' },
   advisory: { bg: 'var(--tint-neutral)', fg: 'var(--text-muted)', label: 'Advisory' },
@@ -272,6 +278,7 @@ export function EstimateApproval() {
   return (
     <Frame
       code={estimate.estimate.code}
+      jobCode={estimate.estimate.jobCode}
       footer={
         <>
           {missing !== null ? <p className="m-0 text-center text-xs text-orange-ink">{missing}</p> : null}
@@ -299,6 +306,7 @@ export function EstimateApproval() {
       <EstimateContext estimate={estimate} />
 
       <LinesList
+        token={token as string}
         estimate={estimate}
         excludedIds={excludedIds}
         onToggleLine={(lineId) =>
@@ -397,7 +405,17 @@ export function EstimateApproval() {
 /** The board's page: a navy title bar with the back arrow and a two-line
  *  heading, one scrolling column, and an optional action bar pinned at the
  *  foot. The page is outside every app shell, so it draws its own. */
-function Frame({ code, footer, children }: { code?: string; footer?: ReactNode; children: ReactNode }) {
+function Frame({
+  code,
+  jobCode,
+  footer,
+  children,
+}: {
+  code?: string
+  jobCode?: string | null
+  footer?: ReactNode
+  children: ReactNode
+}) {
   const { t, rtl } = usePreferences()
   return (
     <div className="min-h-dvh bg-page text-body">
@@ -410,11 +428,11 @@ function Frame({ code, footer, children }: { code?: string; footer?: ReactNode; 
           >
             <Icon name={rtl ? 'ChevronRight' : 'ChevronLeft'} size={22} />
           </Link>
-          <h1 className="m-0 flex min-w-0 flex-1 flex-col text-[17px] font-bold">
+          <h1 className="m-0 flex min-w-0 flex-1 flex-col text-[17px] font-bold text-on-navy">
             <span className="truncate">{t('Estimate approval')}</span>
             {code ? (
-              <span dir="ltr" translate="no" className="truncate text-start font-mono text-xs font-normal text-white/70">
-                {code}
+              <span dir="ltr" translate="no" className="max-w-full self-start truncate font-mono text-xs font-normal text-white/70">
+                {jobCode ? `${code} · ${jobCode}` : code}
               </span>
             ) : null}
           </h1>
@@ -449,7 +467,12 @@ function LinkStateError({ error, onRetry }: { error: RepositoryError | null; onR
   return (
     <ErrorState
       title={title}
-      description={error?.message ?? t('The link may have been used or revoked. Ask the advisor to issue a fresh one.')}
+      /* The server's sentence is English; these three have their own title. */
+      description={
+        error && !['link_expired', 'link_used', 'not_found'].includes(code)
+          ? error.message
+          : t('The link may have been used or revoked. Ask the advisor to issue a fresh one.')
+      }
       onRetry={onRetry}
     />
   )
@@ -511,60 +534,18 @@ function Stat({ label, value }: { label: string; value: ReactNode }) {
   )
 }
 
-/** Who and what the estimate is for, and how long the link holds. */
-function EstimateContext({ estimate }: { estimate: PublicEstimate }) {
-  const { t } = usePreferences()
-  return (
-    <section
-      aria-label={t('Estimate')}
-      className="flex flex-col gap-1 rounded-xl border border-border bg-card px-4 py-3 text-xs text-muted"
-    >
-      <p className="m-0 text-[14px] font-semibold text-heading">
-        {estimate.vehicle.label}
-        {estimate.vehicle.plate ? (
-          <>
-            {' · '}
-            <span dir="ltr" className="font-mono text-xs text-muted">
-              {estimate.vehicle.plate}
-            </span>
-          </>
-        ) : null}
-      </p>
-      <p className="m-0">
-        {t('Advisor')} · <span className="text-body">{estimate.advisor.name}</span>
-      </p>
-      <p className="m-0">
-        {estimate.estimate.validUntil ? (
-          <>
-            {t('Valid until')} <span dir="ltr">{new Date(estimate.estimate.validUntil).toLocaleDateString()}</span>
-            {' · '}
-            <span className="font-semibold text-orange-ink">
-              {estimate.hoursLeft > 0 ? t(`${estimate.hoursLeft} hours left`) : t('Expired')}
-            </span>
-          </>
-        ) : (
-          <span className="font-semibold text-orange-ink">{t('No expiry set')}</span>
-        )}
-      </p>
-      <p className="m-0">
-        {t('Version')} {estimate.estimate.version}
-        {' · '}
-        {t('Link expires')} <span dir="ltr">{new Date(estimate.expiresAt).toLocaleDateString()}</span>
-      </p>
-    </section>
-  )
-}
-
 /** The board's item card, once per line: the work, its urgency chip, the
  *  note, and its price. The tick at the start lets the customer defer a line;
  *  with more than one line, "Select all" and "Critical only" sit above. */
 function LinesList({
+  token,
   estimate,
   excludedIds,
   onToggleLine,
   onSelectAll,
   onSelectCritical,
 }: {
+  token: string
   estimate: PublicEstimate
   excludedIds: Set<string>
   onToggleLine: (id: string) => void
@@ -572,6 +553,9 @@ function LinesList({
   onSelectCritical: () => void
 }) {
   const { t, rtl } = usePreferences()
+  /* Worth offering only when it would keep some work and leave some out. */
+  const critical = estimate.lines.filter((line) => line.urgency === 'critical').length
+  const canPickCritical = critical > 0 && critical < estimate.lines.length
   return (
     <>
       {estimate.lines.length > 1 ? (
@@ -581,16 +565,17 @@ function LinesList({
             <Button variant="secondary" size="sm" onClick={onSelectAll}>
               {t('Select all')}
             </Button>
-            <Button variant="secondary" size="sm" onClick={onSelectCritical} className="text-orange-ink">
-              {t('Critical only')}
-            </Button>
+            {canPickCritical ? (
+              <Button variant="secondary" size="sm" onClick={onSelectCritical} className="text-orange-ink">
+                {t('Critical only')}
+              </Button>
+            ) : null}
           </div>
         </div>
       ) : null}
       {estimate.lines.map((line) => {
         const excluded = excludedIds.has(line.id)
-        const tint = URGENCY_TINT[line.urgency ?? 'advisory'] ?? URGENCY_TINT.advisory
-        const note = rtl && line.noteAr ? line.noteAr : line.note
+        const tint = line.urgency ? URGENCY_TINT[line.urgency] : null
         return (
           <section
             key={line.id}
@@ -620,13 +605,15 @@ function LinesList({
                 </h2>
                 {line.kind === 'labour' ? <span className="text-xs text-muted">{t('Labour')}</span> : null}
               </div>
-              <Badge background={tint.bg} color={tint.fg}>
-                {t(tint.label)}
-              </Badge>
+              {tint ? (
+                <Badge background={tint.bg} color={tint.fg}>
+                  {t(tint.label)}
+                </Badge>
+              ) : null}
             </div>
-            {note ? (
-              <p className="m-0 rounded-lg bg-page px-3 py-2.5 text-[13px] leading-relaxed text-body">{note}</p>
-            ) : null}
+            {(line.findings ?? []).map((finding) => (
+              <FindingBlock key={finding.id} token={token} finding={finding} />
+            ))}
             <div className="flex items-baseline justify-between gap-3 text-xs text-muted">
               <span dir="ltr">
                 {line.qty} × <Money sar={line.unitPriceHalalas / 100} bare className="text-muted" />
@@ -667,7 +654,7 @@ function SignatureCard({
       <Tabs value={mode} onChange={(value) => onModeChange(value as 'drawn' | 'typed')} variant="pill" className="mb-1">
         <TabList>
           <Tab id="drawn">{t('Draw')}</Tab>
-          <Tab id="typed">{t('Type')}</Tab>
+          <Tab id="typed">{t('Type your name')}</Tab>
         </TabList>
         <TabPanel id="drawn">
           <SignaturePad onChange={onDrawnPathChange} hint={t('Sign here')} />

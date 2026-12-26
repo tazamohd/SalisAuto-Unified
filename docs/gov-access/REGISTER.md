@@ -1126,3 +1126,5 @@ port, adapter, credential, `gov_integrations` row or endpoint was added.
 **Today's arrivals (BOARD-066), checked, 2026-12-25** — none found, none added; no row in the table above changed. Accepting a request or marking a no-show changes the workshop's own booking and sends nothing outside. A phone link opens the device's dialer (G-17 is untouched). The customer's note is the booking note already covered by **G-07**.
 
 **Approvals queue (BOARD-028), checked, 2026-12-25** — none found, none added; no row in the table above changed. Approving a claim here is the workshop's own decision and reaches no insurer.
+
+**Customer estimate link (BOARD-038), checked, 2026-12-26** — none found, none added; no row in the table above changed. Photos come from the workshop's own file store and are sent only to the holder of an open approval link. The one-time code still goes through the existing message transport.

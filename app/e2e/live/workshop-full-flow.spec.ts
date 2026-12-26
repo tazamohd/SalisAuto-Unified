@@ -399,7 +399,23 @@ test.describe('Live API — one job card walked from check-in to closed', () => 
       await customerPage.goto(`/estimate-approval?token=${encodeURIComponent(token)}`)
       await expect(customerPage.getByText('Front brake discs')).toBeVisible()
       await expect(customerPage.getByText('Brake pads')).toBeVisible()
-      await customerPage.getByRole('tab', { name: 'Type' }).click()
+      // What the inspection found, on the line it was released to: the job
+      // number, the urgency, the advisor's words, and the photo itself.
+      await expect(customerPage.getByText(code)).toBeVisible()
+      await expect(customerPage.getByText('Critical', { exact: true })).toHaveCount(1)
+      await expect(
+        customerPage.getByText('“The front discs are scored and should be replaced with the pads.”'),
+      ).toBeVisible()
+      const photo = customerPage.getByRole('img', { name: /^Inspection photo · Brake Discs/ })
+      await expect(photo).toBeVisible()
+      expect(await photo.evaluate((img: HTMLImageElement) => img.naturalWidth), 'the photo is drawn').toBeGreaterThan(0)
+      const publicEstimate = `/api/v1/public/estimates/${encodeURIComponent(token)}`
+      const opened = (await (await customerPage.request.get(publicEstimate)).json()) as {
+        lines: { findings: { photoIds: string[] }[] }[]
+      }
+      const photoUrl = `${publicEstimate}/photos/${opened.lines.flatMap((l) => l.findings.flatMap((f) => f.photoIds))[0]}`
+      expect((await customerPage.request.get(photoUrl)).status(), 'the photo while the link is open').toBe(200)
+      await customerPage.getByRole('tab', { name: 'Type your name' }).click()
       await customerPage.getByRole('textbox', { name: 'Full name' }).fill(customerName)
       await customerPage.getByLabel('I confirm my typed name is my legally binding signature.').check()
       const logOffset = statSync(logPath).size
@@ -412,6 +428,7 @@ test.describe('Live API — one job card walked from check-in to closed', () => 
       await customerPage.getByRole('radio', { name: /^Approve/ }).check()
       await customerPage.getByRole('button', { name: /^Approve/ }).click()
       await expect(customerPage.getByText('Estimate accepted')).toBeVisible()
+      expect((await customerPage.request.get(photoUrl)).status(), 'the photo once the link is used').toBe(410)
 
       // Signed by the customer, not yet approved by the shop: the card waits.
       await expectCardAt(advisor, managerToken, code, 'estimate')

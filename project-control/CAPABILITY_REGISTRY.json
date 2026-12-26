@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-25",
+  "generatedAt": "2026-12-26",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -50,8 +50,8 @@
     "capabilities": 18,
     "screensMapped": 472,
     "screensTotal": 472,
-    "endpointsMapped": 1612,
-    "endpointsTotal": 1612
+    "endpointsMapped": 1613,
+    "endpointsTotal": 1613
   },
   "capabilities": [
     {
@@ -2290,7 +2290,7 @@
       ],
       "objective": "OBJ-CONTROL",
       "objectiveName": "Keep financial control auditable",
-      "endpointCount": 238,
+      "endpointCount": 239,
       "endpoints": [
         "API-GET-ADMIN-ACCESS-POLICY",
         "API-PATCH-ADMIN-ACCESS-POLICY",
@@ -2494,6 +2494,7 @@
         "API-GET-PORTAL-FLEET-OVERVIEW",
         "API-GET-PROCUREMENT-REPORTS-PRICE-COMPARE",
         "API-GET-PUBLIC-ESTIMATES-TOKEN",
+        "API-GET-PUBLIC-ESTIMATES-TOKEN-PHOTOS-PHOTOID",
         "API-POST-PUBLIC-ESTIMATES-TOKEN-QUOTE",
         "API-POST-PUBLIC-ESTIMATES-TOKEN-REQUEST-OTP",
         "API-POST-PUBLIC-ESTIMATES-TOKEN-SIGN",

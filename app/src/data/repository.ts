@@ -160,6 +160,7 @@ export type {
   OrgTaxProfile,
   OrganizationApi,
   PublicEstimate,
+  PublicEstimateFinding,
   PublicEstimateApi,
   PublicOtpRequested,
   PublicOtpVerified,

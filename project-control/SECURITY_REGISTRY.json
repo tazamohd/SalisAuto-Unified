@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-25",
+  "generatedAt": "2026-12-26",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -12804,6 +12804,11 @@
     {
       "method": "GET",
       "path": "/api/v1/public/estimates/:token",
+      "source": "server/src/routes/public-approval.ts"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/public/estimates/:token/photos/:photoId",
       "source": "server/src/routes/public-approval.ts"
     },
     {

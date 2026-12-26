@@ -10,9 +10,9 @@
 
 # Test catalogue
 
-**Status:** GENERATED · **Sources as of:** 2026-12-25
+**Status:** GENERATED · **Sources as of:** 2026-12-26
 
-1332 spec files containing 12647 test cases.
+1334 spec files containing 12660 test cases.
 
 ## What this document claims, and what it does not
 
@@ -22,7 +22,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
-| UNIT_OR_API | 975 | 9202 | Handler behaviour, repository seam, presentation |
+| UNIT_OR_API | 977 | 9215 | Handler behaviour, repository seam, presentation |
 | E2E | 148 | 977 | Whole journeys through the browser, including content assertions |
 | FINANCIAL_INTEGRITY | 78 | 805 | Money arithmetic, VAT, invoice and payment consistency |
 | CONTRACT | 62 | 750 | The shared rule functions both sides depend on |
@@ -35,8 +35,8 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Surface | Suites | Cases |
 | --- | --- | --- |
-| server | 447 | 5622 |
-| app | 672 | 5525 |
+| server | 448 | 5630 |
+| app | 673 | 5530 |
 | browser | 167 | 1109 |
 
 ## Suites
@@ -491,6 +491,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/component/procurement-insights.test.tsx` | INVENTORY_INTEGRITY | 10 | owner, procurement, technician |
 | `app/tests/component/productivity-tracker.test.tsx` | UNIT_OR_API | 6 | owner |
 | `app/tests/component/public-estimate-approval.test.tsx` | UNIT_OR_API | 2 | — |
+| `app/tests/component/public-estimate-findings.test.tsx` | UNIT_OR_API | 5 | — |
 | `app/tests/component/public-estimate-line-acceptance.test.tsx` | UNIT_OR_API | 6 | — |
 | `app/tests/component/public/FindGarage.test.tsx` | UNIT_OR_API | 1 | — |
 | `app/tests/component/public/ProfileCompletion.test.tsx` | UNIT_OR_API | 1 | — |
@@ -1267,6 +1268,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `server/tests/proof-collections-09.test.ts` | UNIT_OR_API | 33 | — |
 | `server/tests/proof-collections-10.test.ts` | UNIT_OR_API | 21 | — |
 | `server/tests/provider-http-retry.test.ts` | UNIT_OR_API | 10 | — |
+| `server/tests/public-estimate-findings.test.ts` | UNIT_OR_API | 8 | test, advisor |
 | `server/tests/public-leads-promotion.test.ts` | UNIT_OR_API | 9 | callcenter, technician, advisor, owner, superadmin |
 | `server/tests/public-leads-scope.test.ts` | UNIT_OR_API | 2 | callcenter, owner |
 | `server/tests/public-principal.test.ts` | UNIT_OR_API | 6 | — |

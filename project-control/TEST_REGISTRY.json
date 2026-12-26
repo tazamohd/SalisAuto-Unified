@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-25",
+  "generatedAt": "2026-12-26",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1332,
-    "cases": 12647,
+    "suites": 1334,
+    "cases": 12660,
     "byKind": {
       "INVENTORY_INTEGRITY": 504,
       "ACCESSIBILITY": 22,
       "E2E": 977,
       "FINANCIAL_INTEGRITY": 805,
       "SECURITY": 364,
-      "UNIT_OR_API": 9202,
+      "UNIT_OR_API": 9215,
       "CONTRACT": 750,
       "DATA_FIDELITY": 23
     }
@@ -2792,6 +2792,11 @@
           "method": null,
           "path": "/estimate-approval",
           "norm": "estimate-approval"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/public/estimates/${encodeURIComponent(token)}",
+          "norm": "public/estimates/*"
         },
         {
           "method": null,
@@ -15440,6 +15445,31 @@
         "renders without crashing on the bare route, whatever the seam"
       ],
       "caseCount": 2,
+      "touches": [
+        {
+          "method": null,
+          "path": "/estimate-approval",
+          "norm": "estimate-approval"
+        }
+      ],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-PUBLIC-ESTIMATE-FINDINGS-TEST-TSX",
+      "file": "app/tests/component/public-estimate-findings.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "the findings behind an estimate line"
+      ],
+      "cases": [
+        "shows the urgency, the reading and the advisor’s words, and the job number",
+        "claims no urgency for a line nobody inspected",
+        "\"Critical only\" keeps the critical work and defers the rest",
+        "shows one photo at a time and fetches only the one on screen",
+        "says when a photo cannot be loaded, and can try again"
+      ],
+      "caseCount": 5,
       "touches": [
         {
           "method": null,
@@ -56434,6 +56464,48 @@
       "caseCount": 10,
       "touches": [],
       "touchesRoles": []
+    },
+    {
+      "id": "TS-SERVER-TESTS-PUBLIC-ESTIMATE-FINDINGS-TEST-TS",
+      "file": "server/tests/public-estimate-findings.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "GET /public/estimates/:token — the findings behind the lines",
+        "GET /public/estimates/:token/photos/:photoId"
+      ],
+      "cases": [
+        "shows the advisor’s words, the reading, the urgency and the job number",
+        "takes a line’s urgency from the worst finding behind it, and claims none without one",
+        "never carries an unreleased finding, a deleted one, or a staff note",
+        "shows nothing from another estimate of the same job",
+        "opens for an estimate with no job card",
+        "leaves the link itself unable to read a finding or a job card",
+        "lists and serves a released finding’s photos, uncached",
+        "answers 404 for every photo that is not this customer’s to see"
+      ],
+      "caseCount": 8,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/api/v1/estimates/${estimateId}/issue-approval-link",
+          "norm": "estimates/*/issue-approval-link"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/public/estimates/${encodeURIComponent(token)}",
+          "norm": "public/estimates/*"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/public/estimates/${encodeURIComponent(token)}/photos/${id}",
+          "norm": "public/estimates/*/photos/*"
+        }
+      ],
+      "touchesRoles": [
+        "test",
+        "advisor"
+      ]
     },
     {
       "id": "TS-SERVER-TESTS-PUBLIC-LEADS-PROMOTION-TEST-TS",

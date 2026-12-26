@@ -8,7 +8,7 @@
 
 # Documentation gap report
 
-**Sources as of:** 2026-12-25
+**Sources as of:** 2026-12-26
 
 This report exists to be read before anything else in the set is relied on. It is generated, so it cannot be quietly improved by editing it.
 
@@ -22,14 +22,14 @@ This report exists to be read before anything else in the set is relied on. It i
 | Documents marked VERIFIED | **0** — see "What is not verified" below |
 | Entities documented | 296 of 296 |
 | Relationships documented | 908 (499 FK-backed, 409 convention only) |
-| Endpoints documented | 1612 of 1612 |
-| Endpoints with a linked test | 1608 of 1612 |
+| Endpoints documented | 1613 of 1613 |
+| Endpoints with a linked test | 1609 of 1613 |
 | Business rules documented | 165, each naming its enforcing function |
 | Lifecycles with a declared transition table | 76 of 106 |
 | Screens registered and mapped to a capability | 472 of 472 |
 | Screens wired to the live API | 361 of 472 |
 | Product screens still to connect (no backend collection, or reading fixtures) | 0 of 472 |
-| Test suites catalogued | 1332 containing 12647 cases |
+| Test suites catalogued | 1334 containing 12660 cases |
 | Capabilities with no linked test suite | 1 |
 | Canonical registers at least 3 days behind the newest | 6 of 9 |
 | Direct contradictions between registers | 0 |

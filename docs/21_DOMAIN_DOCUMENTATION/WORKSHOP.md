@@ -12,7 +12,7 @@
 
 # Domain — Workshop operations
 
-**Status:** GENERATED · **Capability:** CAP-WORKSHOP · **Sources as of:** 2026-12-25
+**Status:** GENERATED · **Capability:** CAP-WORKSHOP · **Sources as of:** 2026-12-26
 
 ## Purpose and scope
 
@@ -192,7 +192,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/estimates/:id/approve` | estimates:a | explicit | — | 22 |
 | POST | `/api/v1/estimates/:id/customer-sign` | estimates:e | explicit | — | 3 |
 | GET | `/api/v1/estimates/:id/history` | estimates:v | explicit | — | 3 |
-| POST | `/api/v1/estimates/:id/issue-approval-link` | estimates:e | explicit | — | 9 |
+| POST | `/api/v1/estimates/:id/issue-approval-link` | estimates:e | explicit | — | 10 |
 | GET | `/api/v1/estimates/:id/lines` | estimates:v | explicit | — | 11 |
 | POST | `/api/v1/estimates/:id/lines/:lineId/decline` | estimates:a | explicit | — | 8 |
 | POST | `/api/v1/estimates/:id/passkey-sign` | — | explicit | — | 2 |

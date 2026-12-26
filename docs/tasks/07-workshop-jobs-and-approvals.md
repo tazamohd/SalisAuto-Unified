@@ -782,7 +782,19 @@ Candidate: `EstimateApproval` `/estimate-approval`. Identity: counterpart report
 
 Acceptance: Apply the shared board acceptance checklist below. Confirm identity before implementation; inspect existing work and implement only remaining gaps. Close all applicable required follow-ups or link approved deviations.
 
-- [ ] Evidence and closure disposition recorded.
+- [x] Evidence and closure disposition recorded.
+
+Evidence (2026-12-26, A015; ready to close).
+- **Identity confirmed.** `CustomerEstimate{,.Dark}.dc.html` (phone only) is `EstimateApproval` at `/estimate-approval`, the page a customer opens from the approval link.
+- **What was missing.** Everything the inspection found: urgency, photos, the reading, the advisor's words, and the job number.
+- **Owner decision (2026-12-26).** Show the inspection photos, limited to findings the advisor released, and stop once the link has expired or been used.
+- **Built.** The link returns the released findings behind each line. `GET /public/estimates/:token/photos/:photoId` serves one photo, uncached, and answers 410 once the link is used or expired and 404 for any other photo. The database still refuses the link itself these tables. No migration.
+- **Defects found and fixed on the way.**
+  - Every line read "Advisory", because no urgency was ever sent, and "Critical only" unticked all the work.
+  - The title was dark navy on the navy bar in the light theme, so it could not be read.
+  - In Arabic: the hours left and a refused link's explanation were in English, the estimate number sat on the wrong side, and the "Type" signature tab read "kind".
+  - Dates followed the phone's own language and time zone rather than the workshop's.
+- **Differences from the board** are listed in `project-control/design-port/WAVE-0.md`, *Screens — CustomerEstimate*. The owner accepted them on 2026-12-26.
 
 ### BOARD-043
 

@@ -1,5 +1,6 @@
 import { RepositoryError, type EntityMeta } from './types'
 import type { ObdReadingRow } from './rows'
+import type { InspectionMeasurement } from './rows-inspection'
 import { accessToken, apiUrl, request, type ErrorBody } from './http'
 import type {
   AgingQuery,
@@ -728,6 +729,17 @@ export interface PublicQuote {
 /** The shape `GET /public/estimates/:token` returns. Enough for the
  *  customer-approval page to render the estimate context, line items, the
  *  totals the server computed, and the version bound to this link. */
+export interface PublicEstimateFinding {
+  id: string
+  item: string
+  itemAr: string | null
+  /** What the advisor wrote for the customer. */
+  note: string | null
+  measurements: InspectionMeasurement[]
+  /** Read one with `PublicEstimateApi.photo`. */
+  photoIds: string[]
+}
+
 export interface PublicEstimate {
   estimate: {
     id: string
@@ -740,6 +752,8 @@ export interface PublicEstimate {
     totalHalalas: number
     notes: string | null
     validUntil: string | null
+    /** The job card's number; null when the estimate has no job card. */
+    jobCode?: string | null
   }
   customer: { name: string; phone: string | null }
   vehicle: { label: string; plate: string | null }
@@ -752,9 +766,11 @@ export interface PublicEstimate {
     qty: number
     unitPriceHalalas: number
     lineTotalHalalas: number
-    urgency?: string
-    note?: string | null
-    noteAr?: string | null
+    /** From the worst inspection finding behind the line; null when none was
+     *  released to the customer. */
+    urgency?: 'critical' | 'due' | 'advisory' | null
+    /** The findings behind the line that the advisor released. */
+    findings?: PublicEstimateFinding[]
     sort: number
   }>
   hoursLeft: number
@@ -839,6 +855,9 @@ export function createApprovalLinksApi(baseUrl: string): ApprovalLinksApi {
  *  503 (`external_dependency_unavailable`) until a provider is configured. */
 export interface PublicEstimateApi {
   load(token: string): Promise<PublicEstimate>
+  /** One inspection photo's bytes. Refused once the link is used or
+   *  has expired. */
+  photo(token: string, photoId: string): Promise<Blob>
   requestOtp(token: string): Promise<PublicOtpRequested>
   /** `challengeId` is the one `requestOtp` returned — the server verifies the
    *  code against that challenge and this estimate only. */
@@ -858,6 +877,11 @@ export function createPublicEstimateApi(baseUrl: string): PublicEstimateApi {
   return {
     async load(token) {
       return request<PublicEstimate>(est(token))
+    },
+    async photo(token, photoId) {
+      const response = await fetch(`${est(token)}/photos/${encodeURIComponent(photoId)}`)
+      if (!response.ok) throw new Error(`photo refused: ${response.status}`)
+      return response.blob()
     },
     async requestOtp(token) {
       return request<PublicOtpRequested>(`${est(token)}/request-otp`, {

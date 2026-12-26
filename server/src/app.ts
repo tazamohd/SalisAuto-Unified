@@ -1268,7 +1268,7 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       /* ── V5-01: business registration and verification states ── */
       registerRegistrationRoutes(api, { db: deps.db, crClaimPolicy: deps.env.CR_CLAIM_POLICY })
       /* ── end V5-01 ── */
-      registerPublicApprovalRoutes(api, { db: deps.db })
+      registerPublicApprovalRoutes(api, { db: deps.db, mediaStore })
       registerPublicWaitingRoomRoutes(api, { db: deps.db })
       /* ── V5-04: data retention ── */
       registerRetentionRoutes(api, { db: deps.db, mediaStore })
