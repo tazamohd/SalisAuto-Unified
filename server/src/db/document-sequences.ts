@@ -95,6 +95,14 @@
  *                      chart_of_accounts → JE;
  *    queue lease     the zatca_submissions row alone, released before the
  *                      network call — no lock is held across Fatoora.
+ *
+ *  Card payments keep the same order around the gateway rows:
+ *    capture, apply  gateway_payment FOR UPDATE → invoice FOR UPDATE → the
+ *                      ledger, as a counter payment;
+ *    card refund     to reserve: gateway_payment → invoice → credit_note →
+ *                      gateway_refund; to book: invoice → credit_note →
+ *                      gateway_refund → the ledger. No lock is held across the
+ *                      gateway call.
  *  An issue inserts its submission row (a fresh key) and never locks an
  *  existing one, so issue and apply cannot wait on each other in a cycle.
  */

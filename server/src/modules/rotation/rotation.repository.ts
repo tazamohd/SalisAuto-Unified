@@ -1,7 +1,7 @@
 /** Shift templates and staff rotation: every query behind them.
  *
  *  Each function takes the caller's `tx` (opened by `withTenant()`). RLS
- *  (`drizzle/0207`) confines what it reaches; every predicate names the
+ *  (`drizzle/0209`) confines what it reaches; every predicate names the
  *  organization as well, so neither is the only guard.
  */
 import { and, asc, eq, gt, gte, inArray, isNull, lt, lte, or, sql } from 'drizzle-orm'

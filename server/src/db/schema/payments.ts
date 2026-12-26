@@ -12,6 +12,7 @@ import {
   uniqueIndex,
   varchar,
 } from 'drizzle-orm/pg-core'
+import { sql } from 'drizzle-orm'
 import { money, ULID_LENGTH } from './_columns'
 import { tenant } from './_tenant'
 import { invoices } from './invoicing'
@@ -117,7 +118,8 @@ export const gatewayPayments = pgTable(
     providerPaymentId: varchar('provider_payment_id', { length: 80 }),
     amountHalalas: money('amount_halalas').notNull(),
     currency: varchar('currency', { length: 3 }).notNull(),
-    /** `initiated` · `paid` · `failed` · `partially_refunded` · `refunded`. */
+    /** `initiated` · `paid` · `unapplied` · `failed` · `cancelled` · `expired` ·
+     *  `partially_refunded` · `refunded`. */
     status: varchar('status', { length: 20 }).notNull().default('initiated'),
     refundedHalalas: money('refunded_halalas').notNull().default(0),
     redirectUrl: text('redirect_url'),
@@ -125,8 +127,16 @@ export const gatewayPayments = pgTable(
     capturedAt: timestamp('captured_at', { withTimezone: true }),
     failureReason: text('failure_reason'),
     mock: boolean('mock').notNull().default(false),
+    /** What the gateway took, set once it says the money moved. */
+    capturedHalalas: money('captured_halalas'),
+    receiptCode: varchar('receipt_code', { length: 32 }),
+    /** When reconciliation last asked the gateway. */
+    checkedAt: timestamp('checked_at', { withTimezone: true }),
   },
   (t) => ({
+    oneOpen: uniqueIndex('gateway_payments_one_open_idx')
+      .on(t.orgId, t.invoiceId)
+      .where(sql`status = 'initiated' AND deleted_at IS NULL`),
     byInvoice: index('gateway_payments_invoice_idx').on(t.orgId, t.invoiceId),
     byRef: uniqueIndex('gateway_payments_provider_ref_idx').on(t.provider, t.providerRef),
   }),
@@ -144,7 +154,8 @@ export const gatewayRefunds = pgTable(
   {
     ...tenant,
     gatewayPaymentId: varchar('gateway_payment_id', { length: ULID_LENGTH }).notNull(),
-    creditNoteId: varchar('credit_note_id', { length: ULID_LENGTH }).notNull(),
+    /** Null for a refund of `unapplied` money, which no invoice ever took. */
+    creditNoteId: varchar('credit_note_id', { length: ULID_LENGTH }),
     /** The request's `Idempotency-Key`: one gateway refund per key. */
     idempotencyKey: varchar('idempotency_key', { length: 128 }).notNull(),
     amountHalalas: money('amount_halalas').notNull(),
@@ -154,6 +165,10 @@ export const gatewayRefunds = pgTable(
     creditNoteRefundId: varchar('credit_note_refund_id', { length: ULID_LENGTH }),
     failureReason: text('failure_reason'),
     mock: boolean('mock').notNull().default(false),
+    /** When the request last went to the gateway. */
+    sentAt: timestamp('sent_at', { withTimezone: true }),
+    /** When reconciliation last asked the gateway about it. */
+    checkedAt: timestamp('checked_at', { withTimezone: true }),
   },
   (t) => ({
     perKey: uniqueIndex('gateway_refunds_org_key_idx').on(t.orgId, t.idempotencyKey),

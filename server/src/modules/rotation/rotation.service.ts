@@ -1,6 +1,6 @@
 /** Shift templates and staff rotation: who may write what, and generation.
  *
- *  The route checks the `technicians` grant; RLS (`drizzle/0207`) hides the
+ *  The route checks the `technicians` grant; RLS (`drizzle/0209`) hides the
  *  four tables from the `own`/`assigned` scopes and another branch's rows from
  *  a branch scope. What is decided here:
  *

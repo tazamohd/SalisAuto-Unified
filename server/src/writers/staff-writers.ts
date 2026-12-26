@@ -206,7 +206,7 @@ export const STAFF_WRITERS: Record<string, Writer> = {
       }
 
       /* A generated shift someone changes is theirs from then on: the next
-       * generation leaves a `manual` row alone (`drizzle/0207`). Publishing is
+       * generation leaves a `manual` row alone (`drizzle/0209`). Publishing is
        * not a change to the shift. It keeps its assignment and `rotationDate`,
        * so that day is not rostered a second time wherever the shift moved. */
       if (

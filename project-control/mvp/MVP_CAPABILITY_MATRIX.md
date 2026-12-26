@@ -48,12 +48,12 @@ Screens are attributed by surface, then permission module, then domain; endpoint
 | CAP-AI | ALL | NOT_FROZEN | FULL | 13 | 13 | 51 |
 | CAP-AI | EXTERNAL | EXTERNAL_DEPENDENCY | FULL | 1 | 0 | 0 |
 | CAP-AI | FUTURE | FUTURE | FULL | 8 | 0 | 0 |
-| CAP-BILLING | ALL | MVP_REQUIRED | MVP | 12 | 12 | 61 |
+| CAP-BILLING | ALL | MVP_REQUIRED | MVP | 12 | 12 | 66 |
 | CAP-BILLING | EXTERNAL | EXTERNAL_DEPENDENCY | FULL | 1 | 0 | 0 |
 | CAP-CRM | ALL | NOT_FROZEN | FULL | 25 | 25 | 114 |
 | CAP-CRM | FUTURE | FUTURE | FULL | 5 | 0 | 0 |
 | CAP-CUSTOMERAPP | ADJACENT | NOT_FROZEN | FULL | 4 | 4 | 6 |
-| CAP-CUSTOMERAPP | JOURNEY | MVP_REQUIRED | MVP | 7 | 7 | 17 |
+| CAP-CUSTOMERAPP | JOURNEY | MVP_REQUIRED | MVP | 7 | 7 | 20 |
 | CAP-CUSTOMERS | ALL | MVP_REQUIRED | MVP | 5 | 5 | 34 |
 | CAP-DESIGNSYSTEM | REFERENCE | REFERENCE_ONLY | REFERENCE | 28 | 0 | 0 |
 | CAP-GOVERNANCE | ALL | MVP_REQUIRED | MVP | 8 | 8 | 72 |
@@ -81,7 +81,7 @@ Screens are attributed by surface, then permission module, then domain; endpoint
 
 ## Reconciliation
 
-Screens: 474 of 474 attributed. Endpoints: 1644 of 1644. Both are asserted by `app/tests/mvp-scope-reconciliation.test.ts`; a screen or endpoint that maps nowhere fails this script before it writes.
+Screens: 474 of 474 attributed. Endpoints: 1652 of 1652. Both are asserted by `app/tests/mvp-scope-reconciliation.test.ts`; a screen or endpoint that maps nowhere fails this script before it writes.
 
 | Surface | Screens | Capability | Attributed |
 |---|---:|---|---:|

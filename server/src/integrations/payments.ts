@@ -18,7 +18,7 @@
 import { ulid } from 'ulid'
 import { ApiError } from '../http/errors'
 import { PAYMENT_KEYS, type IntegrationConfig } from './config'
-import { callProvider, safeEqual, verifyHmacSignature, type FetchLike } from './http'
+import { callProvider, ProviderFailure, safeEqual, verifyHmacSignature, type FetchLike } from './http'
 import type { IntegrationStatus } from './config'
 
 export type CheckoutMode = 'hosted' | 'token'
@@ -81,6 +81,10 @@ export interface PaymentGateway {
   createCheckout(request: CheckoutRequest): Promise<CheckoutResult>
   fetchCheckout(mode: CheckoutMode, providerRef: string): Promise<GatewayPaymentView>
   refund(providerPaymentId: string, amountHalalas: number): Promise<RefundResult>
+  /** How much of a settled payment the gateway's own record says has been
+   *  refunded, or null when the record does not say. How a refund whose reply
+   *  was lost is settled. */
+  fetchRefundedHalalas(providerPaymentId: string): Promise<number | null>
   /** Verifies a webhook against the exact raw body. False means refuse. */
   verifyWebhook(rawBody: string, headers: Record<string, string | string[] | undefined>): boolean
   parseWebhook(body: unknown): WebhookEvent
@@ -116,10 +120,31 @@ export function unconfiguredGateway(requires: readonly string[] = PAYMENT_KEYS):
     createCheckout: refuse,
     fetchCheckout: refuse,
     refund: refuse,
+    fetchRefundedHalalas: refuse,
     verifyWebhook: () => false,
     parseWebhook: () => {
       throw new PaymentsUnavailable(requires)
     },
+  }
+}
+
+/** True only when the gateway certainly did not act: it answered with a
+ *  refusal, or the request was never sent. A timeout, a dropped or unreadable
+ *  reply and a 5xx are all "unknown", and an unknown outcome must never be
+ *  recorded as a failure — that is what sends money twice. */
+export function isDefiniteRefusal(error: unknown): boolean {
+  if (error instanceof ProviderFailure) {
+    const status = error.upstreamStatus
+    return status !== null && status >= 400 && status < 500 && status !== 408 && status !== 409
+  }
+  return error instanceof PaymentsUnavailable || (error instanceof ApiError && error.code === 'bad_request')
+}
+
+/** The mock marks invoices paid with no card charged, so an environment with
+ *  real customers must not start on it. */
+export function assertPaymentGatewayAllowed(gateway: PaymentGateway, appEnv: string): void {
+  if (gateway.name === 'mock' && (appEnv === 'production' || appEnv === 'delivery')) {
+    throw new Error(`The mock payment gateway cannot run with APP_ENV=${appEnv}. Set PAYMENT_GATEWAY to a real provider or leave it unset.`)
   }
 }
 
@@ -128,6 +153,7 @@ export function unconfiguredGateway(requires: readonly string[] = PAYMENT_KEYS):
  *  It accepts no webhooks — there is no provider to send one. */
 export function mockGateway(currency = 'SAR'): PaymentGateway {
   const checkouts = new Map<string, { amountHalalas: number; currency: string; metadata: WebhookEvent['metadata'] }>()
+  const refunded = new Map<string, number>()
   return {
     name: 'mock',
     configured: false,
@@ -164,8 +190,12 @@ export function mockGateway(currency = 'SAR'): PaymentGateway {
         mock: true,
       }
     },
-    async refund(_id, amountHalalas) {
+    async refund(id, amountHalalas) {
+      refunded.set(id, (refunded.get(id) ?? 0) + amountHalalas)
       return { refundRef: `mock_refund_${ulid()}`, refundedHalalas: amountHalalas, mock: true }
+    },
+    async fetchRefundedHalalas(id) {
+      return refunded.get(id) ?? 0
     },
     verifyWebhook: () => false,
     parseWebhook: () => {
@@ -301,6 +331,11 @@ export function moyasarGateway(config: IntegrationConfig, fetchImpl: FetchLike =
         amount: amountHalalas,
       })
       return { refundRef: body.id, refundedHalalas: amountHalalas, mock: false }
+    },
+
+    async fetchRefundedHalalas(providerPaymentId) {
+      const { body } = await call<MoyasarPayment>('GET', `/payments/${encodeURIComponent(providerPaymentId)}`)
+      return typeof body?.refunded === 'number' ? body.refunded : null
     },
 
     verifyWebhook(rawBody, headers) {

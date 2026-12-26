@@ -189,9 +189,11 @@ export type BankAccountSummaryRow = z.infer<typeof bankAccountSummaryRow>
 /** `GET /accounting/bank-accounts/summary`: every account of the caller's
  *  organization, with totals over all of them. The totals cover lines only —
  *  a sum of balances would leave out every account without an opening
- *  balance and read low by exactly those. */
+ *  balance and read low by exactly those. `mayRecordOpeningBalance` is false
+ *  for a reader confined to a branch, whatever their grant. */
 export const bankAccountSummary = z.object({
   accounts: z.array(bankAccountSummaryRow),
+  mayRecordOpeningBalance: z.boolean(),
   totals: z.object({
     accountCount: statementCount,
     lineCount: statementCount,

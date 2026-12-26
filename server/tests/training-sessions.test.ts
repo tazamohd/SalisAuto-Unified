@@ -1,4 +1,4 @@
-/** Training sessions (0209): seats, attendance, one's own training, and the
+/** Training sessions (0211): seats, attendance, one's own training, and the
  *  narrowing of `training_enrolments` to a technician's own rows. */
 import { readFileSync } from 'node:fs'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
@@ -331,7 +331,7 @@ describe('another branch’s session, read because one is booked on it', () => {
 })
 
 describe('enrolments filed before the branch followed the employee', () => {
-  it('are moved to the employee’s branch by 0209', async () => {
+  it('are moved to the employee’s branch by 0211', async () => {
     const person = await newEmployee(asPlatform, SEED.secondBranchId, 'Filed In The Wrong Branch')
     const id = ulid()
     await asPlatform((tx) =>
@@ -344,7 +344,7 @@ describe('enrolments filed before the branch followed the employee', () => {
         employeeName: 'Filed In The Wrong Branch',
       }),
     )
-    const migration = readFileSync(new URL('../drizzle/0209_training_sessions.sql', import.meta.url), 'utf8')
+    const migration = readFileSync(new URL('../drizzle/0211_training_sessions.sql', import.meta.url), 'utf8')
     const backfill = migration.split('--> statement-breakpoint').filter((s) => s.includes('backfill:branch'))
     expect(backfill).toHaveLength(3)
     await admin.db.transaction(async (tx) => {

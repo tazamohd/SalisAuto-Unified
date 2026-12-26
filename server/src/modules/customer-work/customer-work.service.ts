@@ -1,23 +1,19 @@
 /** The rules behind the customer's own view of work on their car (Phase 7,
  *  customer side): the open job cards with their approval, pickup and
- *  invoices, reopening the approval page, and the refused online payment.
+ *  invoices, reopening the approval page, and which invoice the customer may
+ *  pay (paying it is `modules/payments/`).
  *
  *  Each use case takes the caller's `tx` (opened by `withTenant()` in the
  *  route) and returns what the route sends. Queries live in
  *  `customer-work.repository.ts`. The route has already checked the
  *  `portalcustomer:v` grant and the `self` scope and passes the customer id it
  *  resolved; the "why" is written at the top of `routes/customer-work.ts`.
- *
- *  Asking the payment provider for a charge is not done inside a database
- *  transaction: `startOnlinePayment` takes the invoice the route already read.
  */
 import type { CustomerWorkCard, CustomerWorkInvoice, CustomerWorkPickup, CustomerWorkResponse } from '@salis/contract'
 import { writeAudit } from '../../audit/audit'
 import type { Principal, Tx } from '../../db/tenant'
 import type { RequestMeta } from '../../http/context'
-import { conflict, externalDependencyUnavailable, notFound } from '../../http/errors'
-import { GovAccessNotConfigured } from '../../gov/ports/document-verifier'
-import { onlinePaymentProvider } from '../../gov/ports/online-payment'
+import { conflict, notFound } from '../../http/errors'
 import { issueLink, type IssuedLink } from '../../services/approval-link-service'
 import { latestGatePasses, pickupOf } from '../../services/customer-gate-pass'
 import * as repo from './customer-work.repository'
@@ -30,7 +26,7 @@ const PICKUP_STAGES: readonly string[] = ['delivery', 'invoiced']
 
 /** The balance is `total − paid − credit applied`, floored at zero, computed
  *  from the invoice's own columns. The browser adds nothing. */
-function balanceOf(row: {
+export function balanceOf(row: {
   totalHalalas: number
   paidHalalas: number
   creditAppliedHalalas: number
@@ -123,32 +119,4 @@ export type PayableInvoice = NonNullable<Awaited<ReturnType<typeof repo.findVisi
 
 export function payableInvoice(tx: Tx, customerId: string, invoiceId: string): Promise<PayableInvoice | undefined> {
   return repo.findVisibleInvoice(tx, invoiceId, customerId)
-}
-
-/** Paying online is not a capability: there is no provider, so this answers
- *  through the `OnlinePaymentProvider` port with an explicit refusal. Runs
- *  outside any transaction. */
-export async function startOnlinePayment(
-  invoice: PayableInvoice | undefined,
-  customerId: string,
-): Promise<{ redirectUrl: string }> {
-  if (!invoice) throw notFound('Invoice')
-  const balance = balanceOf(invoice)
-  if (balance === 0) throw conflict('This invoice has no balance to pay.')
-
-  try {
-    const provider = onlinePaymentProvider()
-    const session = await provider.createCharge({
-      invoiceId: invoice.id,
-      invoiceCode: invoice.code,
-      customerId,
-      amountHalalas: balance,
-    })
-    return { redirectUrl: session.redirectUrl }
-  } catch (cause) {
-    if (cause instanceof GovAccessNotConfigured) {
-      throw externalDependencyUnavailable(cause.messageEn, { en: cause.messageEn, ar: cause.messageAr })
-    }
-    throw cause
-  }
 }

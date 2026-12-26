@@ -10,7 +10,7 @@
 
 **Status:** GENERATED · **Source of truth:** `server/src/db/schema/` · **Sources as of:** 2026-12-26
 
-Every column of every table, 5561 in total.
+Every column of every table, 5566 in total.
 
 ## `organizations`
 
@@ -3437,9 +3437,13 @@ A card payment taken through a gateway (`integrations/payments.ts`), from the mo
 | `captured_at` | timestamptz | nullable | — | — | — |
 | `failure_reason` | text | nullable | — | — | — |
 | `mock` | boolean | NOT NULL | — | false | — |
+| `captured_halalas` | bigint | nullable | — | — | money — integer halalas |
+| `receipt_code` | varchar(32) | nullable | — | — | — |
+| `checked_at` | timestamptz | nullable | — | — | — |
 
 | Index | Unique | Columns |
 | --- | --- | --- |
+| `gateway_payments_one_open_idx` | yes | orgId, invoiceId |
 | `gateway_payments_invoice_idx` | no | orgId, invoiceId |
 | `gateway_payments_provider_ref_idx` | yes | provider, providerRef |
 
@@ -3459,7 +3463,7 @@ A refund of a gateway card payment against an issued credit note (`POST /credit-
 | `deleted_at` | timestamptz | nullable | — | — | — |
 | `version` | integer | NOT NULL | — | 1 | — |
 | `gateway_payment_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
-| `credit_note_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
+| `credit_note_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
 | `idempotency_key` | varchar(128) | NOT NULL | — | — | — |
 | `amount_halalas` | bigint | NOT NULL | — | — | money — integer halalas |
 | `status` | varchar(16) | NOT NULL | — | 'processing' | — |
@@ -3467,6 +3471,8 @@ A refund of a gateway card payment against an issued credit note (`POST /credit-
 | `credit_note_refund_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
 | `failure_reason` | text | nullable | — | — | — |
 | `mock` | boolean | NOT NULL | — | false | — |
+| `sent_at` | timestamptz | nullable | — | — | — |
+| `checked_at` | timestamptz | nullable | — | — | — |
 
 | Index | Unique | Columns |
 | --- | --- | --- |

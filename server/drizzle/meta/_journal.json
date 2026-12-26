@@ -1453,21 +1453,35 @@
       "idx": 207,
       "version": "7",
       "when": 1795710222160,
-      "tag": "0207_shift_rotation",
+      "tag": "0207_customer_card_payments",
       "breakpoints": true
     },
     {
       "idx": 208,
       "version": "7",
-      "when": 1795710282160,
-      "tag": "0208_staff_certificates",
+      "when": 1795710223160,
+      "tag": "0208_driver_reminder_details",
       "breakpoints": true
     },
     {
       "idx": 209,
       "version": "7",
-      "when": 1795710342160,
-      "tag": "0209_training_sessions",
+      "when": 1795710224160,
+      "tag": "0209_shift_rotation",
+      "breakpoints": true
+    },
+    {
+      "idx": 210,
+      "version": "7",
+      "when": 1795710225160,
+      "tag": "0210_staff_certificates",
+      "breakpoints": true
+    },
+    {
+      "idx": 211,
+      "version": "7",
+      "when": 1795710226160,
+      "tag": "0211_training_sessions",
       "breakpoints": true
     }
   ]

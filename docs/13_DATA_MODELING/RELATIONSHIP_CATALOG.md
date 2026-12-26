@@ -389,7 +389,7 @@ Referential integrity for those rests on application code and on row-level secur
 | REL-GATEWAY-REFUNDS-ORG-ID | `gateway_refunds` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
 | REL-GATEWAY-REFUNDS-BRANCH-ID | `gateway_refunds` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
 | REL-GATEWAY-REFUNDS-GATEWAY-PAYMENT-ID | `gateway_refunds` | `gateway_payment_id` | `gateway_payments` | many-to-one | mandatory | **INFERRED** | yes |
-| REL-GATEWAY-REFUNDS-CREDIT-NOTE-ID | `gateway_refunds` | `credit_note_id` | `credit_notes` | many-to-one | mandatory | **INFERRED** | yes |
+| REL-GATEWAY-REFUNDS-CREDIT-NOTE-ID | `gateway_refunds` | `credit_note_id` | `credit_notes` | many-to-one | optional | **INFERRED** | yes |
 | REL-GATEWAY-REFUNDS-CREDIT-NOTE-REFUND-ID | `gateway_refunds` | `credit_note_refund_id` | `credit_note_refunds` | many-to-one | optional | **INFERRED** | no |
 | REL-PAYMENT-TOKENS-ORG-ID | `payment_tokens` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
 | REL-PAYMENT-TOKENS-BRANCH-ID | `payment_tokens` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |

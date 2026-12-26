@@ -34,7 +34,7 @@ const opened = {
 }
 
 const summary = {
-  accounts: [unopened],
+  mayRecordOpeningBalance: true, accounts: [unopened],
   totals: {
     accountCount: 1,
     lineCount: 2,

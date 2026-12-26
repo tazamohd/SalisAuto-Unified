@@ -1,4 +1,4 @@
--- 0207 — shift templates and staff rotation.
+-- 0209 — shift templates and staff rotation.
 --
 -- A shift template is a named shift. A rotation pattern is a repeating cycle of
 -- days for one branch, each day a template or rest. A rotation assignment puts
@@ -10,7 +10,7 @@
 --
 -- `btree_gist` was created by 0040; the assignment exclusion reuses it.
 --
--- Renumber at merge if another migration has taken 0207 by then.
+-- Renumber at merge if another migration has taken 0209 by then.
 
 CREATE TABLE "shift_templates" (
 	"id" varchar(26) PRIMARY KEY NOT NULL,

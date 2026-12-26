@@ -1,4 +1,4 @@
-/** Shift templates and staff rotation (`drizzle/0207`).
+/** Shift templates and staff rotation (`drizzle/0209`).
  *
  *  A template is a named shift; a pattern a repeating cycle of days for one
  *  branch; an assignment one employee on a pattern for a period. The generator

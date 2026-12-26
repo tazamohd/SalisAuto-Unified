@@ -208,8 +208,10 @@ import { emailSenderFor, emailStatus, type EmailSender } from './integrations/em
 import { emailSecurityAlerts } from './integrations/security-alerts'
 import { liveOtpTransport } from './integrations/otp-delivery'
 import { registerMessagingRoutes, registerMessagingWebhooks } from './routes/messaging'
-import { paymentGatewayFor, paymentsStatus, type PaymentGateway } from './integrations/payments'
-import { captureRawBody, registerPaymentRoutes, registerPaymentWebhooks } from './routes/payments'
+import { assertPaymentGatewayAllowed, paymentGatewayFor, paymentsStatus, type PaymentGateway } from './integrations/payments'
+import { captureRawBody, ledgerFor, registerPaymentRoutes, registerPaymentWebhooks } from './routes/payments'
+import { registerCustomerPaymentRoutes } from './routes/customer-payments'
+import { startCardReconcileScheduler } from './jobs/card-payments'
 // ── Workshop Flow · finance ──
 import { registerDailyCloseRoutes } from './routes/daily-close'
 import { mediaStoreFor, storageStatus } from './storage/media'
@@ -545,6 +547,7 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
     messagingTransportFor(integrationConfig, unifonic ? { client: unifonic, ledger: messageLedger } : undefined)
   const emailSender = deps.emailSender ?? emailSenderFor(integrationConfig, messageLedger)
   const paymentGateway = deps.paymentGateway ?? paymentGatewayFor(integrationConfig)
+  assertPaymentGatewayAllowed(paymentGateway, deps.env.APP_ENV)
   const pushTransport = deps.pushTransport ?? pushTransportFor(integrationConfig)
 
   /* `OTP_TRANSPORT=live` delivers through the providers above — phone codes by
@@ -1158,6 +1161,11 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
         config: integrationConfig,
       })
       registerCustomerWorkRoutes(api, { db: deps.db })
+      registerCustomerPaymentRoutes(api, {
+        db: deps.db,
+        gateway: paymentGateway,
+        currency: integrationConfig.PAYMENT_CURRENCY,
+      })
       registerBackupDrillRoutes(api, { db: deps.db })
       /* MVP-26: process-state read; no db dependency on purpose (see the
        * route header). */
@@ -1344,6 +1352,20 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
   app.addHook('onClose', async () => {
     stuckJobs.stop()
   })
+
+  /* Card checkouts nobody came back from (`jobs/card-payments.ts`). Not
+   * started without a real gateway to re-read them from. */
+  if (paymentGateway.name !== 'unconfigured' && paymentGateway.name !== 'mock') {
+    const cardReconcile = startCardReconcileScheduler({
+      db: deps.db,
+      gateway: paymentGateway,
+      ledger: ledgerFor(null),
+      log: app.log,
+    })
+    app.addHook('onClose', async () => {
+      cardReconcile.stop()
+    })
+  }
 
   /* The automation outbox recovery tick (AI3 durability, 0178). Started
    * unconditionally like the retention and expiry workers: it only reads and

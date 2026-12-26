@@ -390,7 +390,9 @@ async function fileAlertNotification(
       { orgId: input.orgId, branchId: input.alert.branchId ?? null },
       input.alert.subjectKind === 'certificate'
         ? events.certificateExpiring({ severity: facts.severity })
-        : events.documentExpiring(facts),
+        : input.alert.subjectKind === 'driver'
+          ? events.driverDocumentExpiring({ severity: facts.severity })
+          : events.documentExpiring(facts),
     )
   } catch {
     return undefined

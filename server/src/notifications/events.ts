@@ -54,12 +54,14 @@ export const EVENT_TITLES = {
   jobAssignmentChangeRequested: 'Technician asked for a change on a job',
   jobAssignmentAnswered: 'Your change request was answered',
   /* ── end CC-03 ── */
-  /** MM-02: a document's expiry date has come close. The message names what
-   *  expires — the plate, or the driver's name — and the date. It says
-   *  nothing about what follows, because nothing in this system knows. */
+  /** MM-02: a vehicle document's expiry date has come close. The message names
+   *  the plate and the date. It says nothing about what follows, because
+   *  nothing in this system knows. */
   documentExpiring: 'A document is close to its expiry date',
   /** A staff certificate HR recorded is within its reminder time. */
   certificateExpiring: 'A staff certificate is close to its expiry date',
+  /** A driver's licence or iqama has come close to its expiry date. */
+  driverDocumentExpiring: 'A driver document is close to its expiry date',
   /** A service reminder's threshold has arrived — the odometer crossed its
    *  kilometre bound, or its date has passed. */
   serviceReminderDue: 'A vehicle service reminder is due',
@@ -202,16 +204,16 @@ export const events = {
     link: '/vehicles',
     recipientRoles: ['advisor', 'frontdesk', 'manager'],
   }),
-  /** MM-02: a document's expiry date has come close. The message names what
-   *  is running out and the date it runs out on — two facts and nothing else.
+  /** MM-02: a vehicle document's expiry date has come close. The message names
+   *  the car and the date it runs out on — two facts and nothing else.
    *  It says nothing about what follows the date, because nothing in this
    *  system has been told what follows it.
    *
    *  The category is `system`, so the push carries the generic template and
-   *  never the plate, the driver's name or the date: the payload is built
+   *  never the plate or the date: the payload is built
    *  from the category and the inbox row's id and nothing else. */
   documentExpiring: (input: {
-    /** The plate of the car, or the name of the driver. */
+    /** The plate of the car. */
     subjectLabel: string
     /** `YYYY-MM-DD`. */
     expiryDate: string
@@ -235,6 +237,19 @@ export const events = {
     message: '—',
     link: '/certifications',
     recipientRoles: ['owner', 'manager', 'hr'],
+  }),
+  /** A driver's licence or iqama has come close to its expiry date. The inbox
+   *  is shared: every role that may open the dashboard reads every row of it,
+   *  `recipientRoles` only choosing who is pushed. So the row says nothing
+   *  about whose, which or when; the dashboard's expiry list does, to those
+   *  who may. */
+  driverDocumentExpiring: (input: { severity: NotificationSeverity }): NotificationEvent => ({
+    category: 'system',
+    severity: input.severity,
+    title: EVENT_TITLES.driverDocumentExpiring,
+    message: '—',
+    link: '/dashboard',
+    recipientRoles: ['owner', 'manager', 'advisor', 'frontdesk'],
   }),
   /** A service reminder has come due — the vehicle's odometer crossed its
    *  kilometre bound or its date has passed, whichever came first. The

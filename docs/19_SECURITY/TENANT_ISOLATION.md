@@ -1114,6 +1114,10 @@ Multiple PERMISSIVE policies are OR-ed. A "branch scope" permissive policy besid
 | `r_own_insert` | `job_part_requests` | RESTRICTIVE | INSERT | — |
 | `r_own_update` | `job_part_requests` | RESTRICTIVE | UPDATE | `(SELECT app_scope()) NOT IN ('own','assigned') OR requested_by = (SELECT app_user())` |
 | `r_own_delete` | `job_part_requests` | RESTRICTIVE | DELETE | `(SELECT app_scope()) NOT IN ('own','assigned') OR requested_by = (SELECT app_user())` |
+| `r_self` | `gateway_payments` | RESTRICTIVE | SELECT | `(SELECT app_scope()) <> 'self' OR invoice_id IN (SELECT id FROM invoices)` |
+| `r_self_insert` | `gateway_payments` | RESTRICTIVE | INSERT | — |
+| `r_self_update` | `gateway_payments` | RESTRICTIVE | UPDATE | `(SELECT app_scope()) <> 'self'` |
+| `r_self_delete` | `gateway_payments` | RESTRICTIVE | DELETE | `(SELECT app_scope()) <> 'self'` |
 | `p_tenant` | `shift_templates` | PERMISSIVE | ALL | `(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())` |
 | `r_branch` | `shift_templates` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())` |
 | `r_own` | `shift_templates` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('own','assigned')` |
@@ -1510,14 +1514,14 @@ Multiple PERMISSIVE policies are OR-ed. A "branch scope" permissive policy besid
 | `arrival_signoffs_bump_version` | `arrival_signoffs` | `bump_version` | `server/drizzle/0199_arrival_signoffs.sql` |
 | `job_card_notes_bump_version` | `job_card_notes` | `bump_version` | `server/drizzle/0201_job_card_notes.sql` |
 | `appointment_services_bump_version` | `appointment_services` | `bump_version` | `server/drizzle/0204_booking_services.sql` |
-| `shift_templates_bump_version` | `shift_templates` | `bump_version` | `server/drizzle/0207_shift_rotation.sql` |
-| `rotation_patterns_bump_version` | `rotation_patterns` | `bump_version` | `server/drizzle/0207_shift_rotation.sql` |
-| `rotation_pattern_days_bump_version` | `rotation_pattern_days` | `bump_version` | `server/drizzle/0207_shift_rotation.sql` |
-| `rotation_assignments_bump_version` | `rotation_assignments` | `bump_version` | `server/drizzle/0207_shift_rotation.sql` |
-| `certificate_types_bump_version` | `certificate_types` | `bump_version` | `server/drizzle/0208_staff_certificates.sql` |
-| `employee_certificates_bump_version` | `employee_certificates` | `bump_version` | `server/drizzle/0208_staff_certificates.sql` |
-| `training_enrolments_keep_certified` | `training_enrolments` | `training_enrolments_keep_certified` | `server/drizzle/0208_staff_certificates.sql` |
-| `training_sessions_bump_version` | `training_sessions` | `bump_version` | `server/drizzle/0209_training_sessions.sql` |
+| `shift_templates_bump_version` | `shift_templates` | `bump_version` | `server/drizzle/0209_shift_rotation.sql` |
+| `rotation_patterns_bump_version` | `rotation_patterns` | `bump_version` | `server/drizzle/0209_shift_rotation.sql` |
+| `rotation_pattern_days_bump_version` | `rotation_pattern_days` | `bump_version` | `server/drizzle/0209_shift_rotation.sql` |
+| `rotation_assignments_bump_version` | `rotation_assignments` | `bump_version` | `server/drizzle/0209_shift_rotation.sql` |
+| `certificate_types_bump_version` | `certificate_types` | `bump_version` | `server/drizzle/0210_staff_certificates.sql` |
+| `employee_certificates_bump_version` | `employee_certificates` | `bump_version` | `server/drizzle/0210_staff_certificates.sql` |
+| `training_enrolments_keep_certified` | `training_enrolments` | `training_enrolments_keep_certified` | `server/drizzle/0210_staff_certificates.sql` |
+| `training_sessions_bump_version` | `training_sessions` | `bump_version` | `server/drizzle/0211_training_sessions.sql` |
 
 ## Sequence: a request that reads tenant data
 

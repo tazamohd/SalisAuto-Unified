@@ -278,7 +278,7 @@ export const trainingEnrolments = pgTable(
     /** `enrolled` · `in_progress` · `completed` · `withdrawn`. */
     status: varchar('status', { length: 16 }).notNull().default('enrolled'),
     completedAt: timestamp('completed_at', { withTimezone: true }),
-    /** The training session this enrolment is booked on (0209). */
+    /** The training session this enrolment is booked on (0211). */
     sessionId: varchar('session_id', { length: ULID_LENGTH }),
     /** `pending` · `attended` · `absent` · `excused`, for that session. */
     attendance: varchar('attendance', { length: 12 }).notNull().default('pending'),
@@ -467,7 +467,7 @@ export const staffSchedules = pgTable(
     publishedBy: varchar('published_by', { length: ULID_LENGTH }),
     notes: text('notes'),
     /** `rotation` for a generated shift, `manual` otherwise — and a generated
-     *  one becomes `manual` once a person changes or deletes it (`drizzle/0207`). */
+     *  one becomes `manual` once a person changes or deletes it (`drizzle/0209`). */
     source: varchar('source', { length: 12 }).notNull().default('manual'),
     rotationAssignmentId: varchar('rotation_assignment_id', { length: ULID_LENGTH }),
     shiftTemplateId: varchar('shift_template_id', { length: ULID_LENGTH }),

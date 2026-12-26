@@ -196,12 +196,12 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | PUT | `/api/v1/job-timer/settings` | settings:e | explicit | — | 2 |
 | GET | `/api/v1/notification-preferences` | — | explicit | — | 1 |
 | PUT | `/api/v1/notification-preferences/:category` | — | explicit | — | 1 |
-| GET | `/api/v1/notifications` | dashboard:? | generated | — | 7 |
+| GET | `/api/v1/notifications` | dashboard:? | generated | — | 8 |
 | POST | `/api/v1/notifications` | dashboard:? | generated | — | 4 |
 | DELETE | `/api/v1/notifications/:id` | dashboard:? | generated | — | 3 |
 | GET | `/api/v1/notifications/:id` | dashboard:? | generated | — | 6 |
 | PATCH | `/api/v1/notifications/:id` | dashboard:? | generated | — | 3 |
-| GET | `/api/v1/notifications/:id/history` | dashboard:v | explicit | — | 1 |
+| GET | `/api/v1/notifications/:id/history` | dashboard:v | explicit | — | 2 |
 | POST | `/api/v1/notifications/bulk-delete` | dashboard:? | generated | — | 2 |
 | POST | `/api/v1/notifications/bulk-update` | dashboard:? | generated | — | 3 |
 | POST | `/api/v1/notifications/events` | dashboard:c | explicit | — | 2 |
@@ -300,7 +300,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/user-preferences` | dashboard:v | explicit | — | 1 |
 | PATCH | `/api/v1/user-preferences` | dashboard:v | explicit | — | 1 |
 | POST | `/api/v1/webhooks/messaging/unifonic` | — | explicit | — | 2 |
-| POST | `/api/v1/webhooks/payments/moyasar` | — | explicit | — | 3 |
+| POST | `/api/v1/webhooks/payments/moyasar` | — | explicit | — | 4 |
 | POST | `/api/v1/workshop/qc/:jobId/photos` | — | explicit | — | 1 |
 | POST | `/api/v1/workshop/qc/photos/:id/vision-score` | — | explicit | — | 1 |
 | POST | `/api/v1/zatca/onboarding/compliance-checks` | admin:e | explicit | — | 4 |

@@ -1,4 +1,4 @@
-/** Staff certificates (0208): HR records them, staff read their own, a
+/** Staff certificates (0210): HR records them, staff read their own, a
  *  completed course issues one, and the expiry sweep reminds about them.
  *
  *  Every date is worked out from today, never written as a calendar date.

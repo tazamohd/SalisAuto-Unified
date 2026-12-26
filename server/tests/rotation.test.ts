@@ -1,4 +1,4 @@
-/** Shift templates and staff rotation (`drizzle/0207`,
+/** Shift templates and staff rotation (`drizzle/0209`,
  *  `modules/rotation`), against the app role with RLS on.
  *
  *  Every case works in its own window of future days, so one case's

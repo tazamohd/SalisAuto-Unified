@@ -15,7 +15,7 @@
     "audited": 281,
     "withMoneyColumns": 88,
     "rlsEnabled": 301,
-    "columns": 5561
+    "columns": 5566
   },
   "entities": [
     {
@@ -42418,9 +42418,62 @@
           "references": null,
           "money": false,
           "presentational": false
+        },
+        {
+          "property": "capturedHalalas",
+          "column": "captured_halalas",
+          "type": "bigint",
+          "via": "money",
+          "length": null,
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": true,
+          "presentational": false
+        },
+        {
+          "property": "receiptCode",
+          "column": "receipt_code",
+          "type": "varchar",
+          "via": null,
+          "length": "32",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "checkedAt",
+          "column": "checked_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
         }
       ],
       "indexes": [
+        {
+          "name": "gateway_payments_one_open_idx",
+          "unique": true,
+          "columns": [
+            "orgId",
+            "invoiceId"
+          ]
+        },
         {
           "name": "gateway_payments_invoice_idx",
           "unique": false,
@@ -42458,7 +42511,8 @@
       "audited": true,
       "moneyColumns": [
         "amount_halalas",
-        "refunded_halalas"
+        "refunded_halalas",
+        "captured_halalas"
       ],
       "presentationalColumns": [],
       "missingUniversal": [],
@@ -42642,7 +42696,7 @@
           "type": "varchar",
           "via": null,
           "length": "ULID_LENGTH",
-          "notNull": true,
+          "notNull": false,
           "primaryKey": false,
           "unique": false,
           "hasDefault": false,
@@ -42752,6 +42806,36 @@
           "unique": false,
           "hasDefault": true,
           "default": "false",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "sentAt",
+          "column": "sent_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "checkedAt",
+          "column": "checked_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
           "references": null,
           "money": false,
           "presentational": false

@@ -1215,7 +1215,7 @@ const RAW_WRITERS: Record<string, Writer> = {
     async beforeDelete(ctx, existing) {
       await assertCompletionRemovable(ctx.tx, ctx.principal, String(existing.id))
     },
-    /* The certificate a completion earns, issued once (0208). After the write,
+    /* The certificate a completion earns, issued once (0210). After the write,
      * because its foreign key names the enrolment. */
     async afterWrite(ctx, row, _input, existing) {
       if (row.status !== 'completed' || existing?.status === 'completed') return

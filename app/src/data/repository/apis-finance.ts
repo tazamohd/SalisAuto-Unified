@@ -69,6 +69,8 @@ export interface BankAccountView {
 
 export interface BankAccountSummaryView {
   accounts: BankAccountView[]
+  /** False for a reader confined to a branch: the server refuses the write. */
+  mayRecordOpeningBalance: boolean
   totals: {
     accountCount: number
     lineCount: number

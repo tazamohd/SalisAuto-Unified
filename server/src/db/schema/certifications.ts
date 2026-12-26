@@ -1,4 +1,4 @@
-/** Staff certificates (0208) and training sessions (0209). The CHECKs, composite
+/** Staff certificates (0210) and training sessions (0211). The CHECKs, composite
  *  foreign keys and row-level security are in those migrations. */
 import { sql } from 'drizzle-orm'
 import { boolean, date, index, integer, pgTable, text, timestamp, uniqueIndex, varchar } from 'drizzle-orm/pg-core'
