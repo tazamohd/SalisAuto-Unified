@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-25",
+  "generatedAt": "2026-12-26",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -11,13 +11,13 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1379,
-    "cases": 13134,
+    "suites": 1380,
+    "cases": 13145,
     "byKind": {
       "INVENTORY_INTEGRITY": 504,
       "ACCESSIBILITY": 22,
       "E2E": 988,
-      "FINANCIAL_INTEGRITY": 904,
+      "FINANCIAL_INTEGRITY": 915,
       "SECURITY": 364,
       "UNIT_OR_API": 9563,
       "CONTRACT": 766,
@@ -43784,6 +43784,133 @@
       ],
       "touchesRoles": [
         "owner"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-FINANCE-BRANCH-CASH-TEST-TS",
+      "file": "server/tests/finance-branch-cash.test.ts",
+      "kind": "FINANCIAL_INTEGRITY",
+      "surface": "server",
+      "describes": [
+        "collected cash by the branch of the invoice",
+        "the two readings of the same money",
+        "what the function gives away"
+      ],
+      "cases": [
+        "counts a payment taken in A on a B invoice for B, and its refund too",
+        "counts a card payment confirmed in A on a B invoice for B, and its card refund too",
+        "counts a payment taken by someone with no home branch once, for the invoice",
+        "splits one payment over the branches of the invoices it settles, and its reversal the same way",
+        "counts a registered payment of a B invoice for B alone",
+        "follows a debit note, and the refund of its reversal, to the invoice",
+        "keeps money on account with the branch that took it, before and after it is cancelled",
+        "adds up to the organization over the whole year",
+        "is two totals, and the payments themselves stay hidden",
+        "is nothing for another organization, a customer or an external party",
+        "does not let the application call the inner half and claim a scope"
+      ],
+      "caseCount": 11,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/customers",
+          "norm": "customers"
+        },
+        {
+          "method": null,
+          "path": "/invoices",
+          "norm": "invoices"
+        },
+        {
+          "method": null,
+          "path": "/invoices/${made._id}/issue",
+          "norm": "invoices/*/issue"
+        },
+        {
+          "method": "GET",
+          "path": "/invoices/summary",
+          "norm": "invoices/summary"
+        },
+        {
+          "method": "GET",
+          "path": "/bi/reports/overview",
+          "norm": "bi/reports/overview"
+        },
+        {
+          "method": null,
+          "path": "/invoices/${invoice}/payments",
+          "norm": "invoices/*/payments"
+        },
+        {
+          "method": "GET",
+          "path": "/invoices/${invoice}/lines",
+          "norm": "invoices/*/lines"
+        },
+        {
+          "method": null,
+          "path": "/invoices/${invoice}/credit-notes",
+          "norm": "invoices/*/credit-notes"
+        },
+        {
+          "method": null,
+          "path": "/credit-notes/${note._id}/issue",
+          "norm": "credit-notes/*/issue"
+        },
+        {
+          "method": null,
+          "path": "/credit-notes/${note._id}/refund",
+          "norm": "credit-notes/*/refund"
+        },
+        {
+          "method": null,
+          "path": "/invoices/${invoice}/checkout",
+          "norm": "invoices/*/checkout"
+        },
+        {
+          "method": null,
+          "path": "/gateway-payments/${gatewayPayment._id}/confirm",
+          "norm": "gateway-payments/*/confirm"
+        },
+        {
+          "method": null,
+          "path": "/credit-notes/${note._id}/card-refund",
+          "norm": "credit-notes/*/card-refund"
+        },
+        {
+          "method": null,
+          "path": "/accounting/payments",
+          "norm": "accounting/payments"
+        },
+        {
+          "method": null,
+          "path": "/accounting/payments/${payment._id}/cancel",
+          "norm": "accounting/payments/*/cancel"
+        },
+        {
+          "method": null,
+          "path": "/invoices/${invoice}/debit-notes",
+          "norm": "invoices/*/debit-notes"
+        },
+        {
+          "method": null,
+          "path": "/debit-notes/${note._id}/issue",
+          "norm": "debit-notes/*/issue"
+        },
+        {
+          "method": null,
+          "path": "/debit-notes/${note._id}/payments",
+          "norm": "debit-notes/*/payments"
+        },
+        {
+          "method": null,
+          "path": "/debit-notes/${note._id}/credit-notes",
+          "norm": "debit-notes/*/credit-notes"
+        }
+      ],
+      "touchesRoles": [
+        "accountant",
+        "owner",
+        "manager"
       ]
     },
     {

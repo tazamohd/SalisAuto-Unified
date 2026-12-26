@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-25",
+  "generatedAt": "2026-12-26",
   "generator": "tools/docs/generators/control.mjs",
   "statusValues": [
     "MISSING",
@@ -1454,8 +1454,8 @@
     {
       "path": "18_DATABASE/DATABASE_DESIGN.md",
       "section": "18_DATABASE",
-      "bytes": 65034,
-      "lines": 878,
+      "bytes": 65100,
+      "lines": 879,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1542,8 +1542,8 @@
     {
       "path": "19_SECURITY/SECURITY_ARCHITECTURE.md",
       "section": "19_SECURITY",
-      "bytes": 12623,
-      "lines": 147,
+      "bytes": 13410,
+      "lines": 149,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,
@@ -1927,8 +1927,8 @@
     {
       "path": "27_TESTING_VALIDATION/TEST_CATALOG.md",
       "section": "27_TESTING_VALIDATION",
-      "bytes": 119579,
-      "lines": 1425,
+      "bytes": 119682,
+      "lines": 1426,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -4886,8 +4886,8 @@
     {
       "path": "gov-access/REGISTER.md",
       "section": "gov-access",
-      "bytes": 496802,
-      "lines": 1162,
+      "bytes": 497066,
+      "lines": 1164,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,

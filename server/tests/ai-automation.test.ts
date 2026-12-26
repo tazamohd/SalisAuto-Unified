@@ -202,7 +202,7 @@ describe('with automation on', () => {
     const [part] = await withAuthPlane(harness.handle.db, (tx) =>
       tx.select().from(parts).where(and(eq(parts.orgId, SEED.orgId), eq(parts.id, partId))),
     )
-    /* A part carries a cost now — the column is NOT NULL since 0216 — so the
+    /* A part carries a cost now — the column is NOT NULL since 0217 — so the
      * "no recorded cost" case this rule used to guard against cannot arise
      * any more. What the rule still has to get right is the number the draft
      * is valued at: the part\'s own cost, and never a zero of its own

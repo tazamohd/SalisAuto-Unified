@@ -10,9 +10,9 @@
 
 # Test catalogue
 
-**Status:** GENERATED · **Sources as of:** 2026-12-25
+**Status:** GENERATED · **Sources as of:** 2026-12-26
 
-1379 spec files containing 13134 test cases.
+1380 spec files containing 13145 test cases.
 
 ## What this document claims, and what it does not
 
@@ -24,7 +24,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | --- | --- | --- | --- |
 | UNIT_OR_API | 1004 | 9563 | Handler behaviour, repository seam, presentation |
 | E2E | 155 | 988 | Whole journeys through the browser, including content assertions |
-| FINANCIAL_INTEGRITY | 84 | 904 | Money arithmetic, VAT, invoice and payment consistency |
+| FINANCIAL_INTEGRITY | 85 | 915 | Money arithmetic, VAT, invoice and payment consistency |
 | CONTRACT | 67 | 766 | The shared rule functions both sides depend on |
 | INVENTORY_INTEGRITY | 37 | 504 | Stock movement, reservation, procurement receipt arithmetic |
 | SECURITY | 23 | 364 | Permission grants, tenant isolation, segregation of duties, session handling |
@@ -35,7 +35,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Surface | Suites | Cases |
 | --- | --- | --- |
-| server | 467 | 5924 |
+| server | 468 | 5935 |
 | app | 687 | 5683 |
 | browser | 174 | 1120 |
 
@@ -1133,6 +1133,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `server/tests/feature-gate.test.ts` | UNIT_OR_API | 13 | owner, customer |
 | `server/tests/field-crypto.test.ts` | UNIT_OR_API | 17 | — |
 | `server/tests/field-encryption-at-rest.test.ts` | UNIT_OR_API | 10 | owner |
+| `server/tests/finance-branch-cash.test.ts` | FINANCIAL_INTEGRITY | 11 | accountant, owner, manager |
 | `server/tests/finance-ledgers.test.ts` | FINANCIAL_INTEGRITY | 12 | hr, owner, advisor, manager, accountant |
 | `server/tests/finance-period-consistency.test.ts` | FINANCIAL_INTEGRITY | 14 | accountant, owner, callcenter |
 | `server/tests/finance-reports.test.ts` | FINANCIAL_INTEGRITY | 9 | owner, technician, accountant |

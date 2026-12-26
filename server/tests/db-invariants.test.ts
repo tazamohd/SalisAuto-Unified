@@ -110,7 +110,7 @@ describe('money invariants live in the database, not only the contract', () => {
     ).toBe('parts_cost_non_negative')
   })
 
-  /** Since 0216 a part cannot be stored without a cost. NOT NULL is refused as
+  /** Since 0217 a part cannot be stored without a cost. NOT NULL is refused as
    *  23502, not as a CHECK, so this reads the code itself. */
   it('rejects an unrecorded cost, because every part carries one', async () => {
     await expect(
