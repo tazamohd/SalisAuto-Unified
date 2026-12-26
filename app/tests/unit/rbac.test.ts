@@ -639,16 +639,13 @@ describe('field-level redaction', () => {
       if (reachable.length === 0) dead.push(rule.field)
     }
 
-    // DEFECT (reported, not fixed): two of the nine rules can never fire.
     // "Branch P&L" is denied to every one of its hidden roles by the
-    // `execreports` module gate, and "Employee salary" likewise by `hr` — both
-    // are redirected to /unauthorized before any field is rendered. Either the
-    // module grant widens (and the rule starts doing work) or the rule should
-    // be recorded as defence-in-depth rather than counted as redaction.
-    expect(dead).toEqual(['Employee salary', 'Branch P&L'])
+    // `execreports` module gate, so it is recorded as defence in depth rather
+    // than counted as redaction.
+    expect(dead).toEqual(['Branch P&L'])
   })
 
-  it('keeps the nine live rules live — each hides a field from a role that can open the screen', () => {
+  it('keeps the ten live rules live — each hides a field from a role that can open the screen', () => {
     const live: Record<string, string[]> = {}
     for (const rule of FIELD_RULES) {
       const reachable = rule.hidden.filter((role) =>
@@ -664,6 +661,8 @@ describe('field-level redaction', () => {
     expect(live).toEqual({
       'Part cost / margin': ['advisor', 'technician', 'qc', 'frontdesk', 'callcenter', 'customer'],
       'Labour cost rate': ['technician', 'qc', 'frontdesk', 'callcenter', 'customer'],
+      /* D-1: the manager holds `hr:v` and is given no pay. */
+      'Employee salary': ['manager'],
       'Supplier purchase price': ['advisor', 'technician'],
       'Customer contact details': ['technician', 'qc'],
       /* P0-2: the technician reads the customers of their assigned jobs and
@@ -1051,9 +1050,9 @@ describe('fieldRuleIsLive()', () => {
     }
   })
 
-  it('reports the nine live rules as live', () => {
+  it('reports the ten live rules as live', () => {
     const liveFields = FIELD_RULES.filter((r) => !DEFENCE_IN_DEPTH_FIELDS.includes(r.field))
-    expect(liveFields.length).toBe(9)
+    expect(liveFields.length).toBe(10)
     for (const rule of liveFields) {
       expect(fieldRuleIsLive(rule.field), `${rule.field} should be live`).toBe(true)
     }
@@ -1063,8 +1062,8 @@ describe('fieldRuleIsLive()', () => {
     expect(fieldRuleIsLive('Some unknown field')).toBe(true)
   })
 
-  it('DEFENCE_IN_DEPTH_FIELDS lists exactly two fields', () => {
-    expect(DEFENCE_IN_DEPTH_FIELDS).toEqual(['Employee salary', 'Branch P&L'])
+  it('DEFENCE_IN_DEPTH_FIELDS lists exactly the branch P&L rule', () => {
+    expect(DEFENCE_IN_DEPTH_FIELDS).toEqual(['Branch P&L'])
   })
 })
 

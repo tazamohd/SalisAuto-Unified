@@ -10375,6 +10375,42 @@
         "predicate": "(SELECT app_scope()) NOT IN ('own','assigned') OR requested_by = (SELECT app_user())",
         "purpose": null,
         "file": "server/drizzle/0206_issued_parts_follow_the_job.sql"
+      },
+      {
+        "name": "r_self",
+        "appliesTo": "gateway_payments",
+        "type": "RESTRICTIVE",
+        "command": "SELECT",
+        "predicate": "(SELECT app_scope()) <> 'self' OR invoice_id IN (SELECT id FROM invoices)",
+        "purpose": null,
+        "file": "server/drizzle/0207_customer_card_payments.sql"
+      },
+      {
+        "name": "r_self_insert",
+        "appliesTo": "gateway_payments",
+        "type": "RESTRICTIVE",
+        "command": "INSERT",
+        "predicate": null,
+        "purpose": null,
+        "file": "server/drizzle/0207_customer_card_payments.sql"
+      },
+      {
+        "name": "r_self_update",
+        "appliesTo": "gateway_payments",
+        "type": "RESTRICTIVE",
+        "command": "UPDATE",
+        "predicate": "(SELECT app_scope()) <> 'self'",
+        "purpose": null,
+        "file": "server/drizzle/0207_customer_card_payments.sql"
+      },
+      {
+        "name": "r_self_delete",
+        "appliesTo": "gateway_payments",
+        "type": "RESTRICTIVE",
+        "command": "DELETE",
+        "predicate": "(SELECT app_scope()) <> 'self'",
+        "purpose": null,
+        "file": "server/drizzle/0207_customer_card_payments.sql"
       }
     ],
     "triggers": [
@@ -12682,7 +12718,8 @@
       "server/drizzle/0203_invoice_estimate_release.sql",
       "server/drizzle/0204_booking_services.sql",
       "server/drizzle/0205_qc_road_test.sql",
-      "server/drizzle/0206_issued_parts_follow_the_job.sql"
+      "server/drizzle/0206_issued_parts_follow_the_job.sql",
+      "server/drizzle/0207_customer_card_payments.sql"
     ]
   },
   "authenticationSurface": [

@@ -12,13 +12,13 @@
 
 **Status:** GENERATED · **Source of truth:** the route files · **Sources as of:** 2026-12-26
 
-1613 endpoints under `/api/v1`, plus the two unauthenticated probes.
+1621 endpoints under `/api/v1`, plus the two unauthenticated probes.
 
 ## How the surface is built
 
 **768 of them are generated.** `server/src/registry.ts` describes each of the 140 collections once — its table, the permission module that gates it, the columns `?q=` searches and `?sort=`/`?filter[]=` accept, and how a row is presented — and `server/src/routes/collections.ts` produces the uniform routes from that description. The alternative, 140 hand-written routers, guarantees that one of them forgets the soft-delete filter or the permission check.
 
-**845 are written out.** Anything with behaviour of its own: estimates and invoices carry line items, derived money and idempotency; procurement carries approval ceilings; authentication is its own surface.
+**853 are written out.** Anything with behaviour of its own: estimates and invoices carry line items, derived money and idempotency; procurement carries approval ceilings; authentication is its own surface.
 
 ## Cross-cutting contract
 
@@ -103,10 +103,10 @@ Everything reachable without a token, in full. This list is short on purpose and
 | invoices | 38 | 6 | 32 | 38 |
 | jobcards | 221 | 123 | 98 | 216 |
 | network | 38 | 32 | 6 | 38 |
-| payments | 23 | 6 | 17 | 23 |
+| payments | 28 | 6 | 22 | 28 |
 | performance | 12 | 8 | 4 | 10 |
 | platform | 51 | 0 | 51 | 0 |
-| portalcustomer | 31 | 0 | 31 | 31 |
+| portalcustomer | 34 | 0 | 34 | 34 |
 | portalsupplier | 1 | 0 | 1 | 1 |
 | portaltech | 6 | 0 | 6 | 6 |
 | procurement | 40 | 17 | 23 | 39 |

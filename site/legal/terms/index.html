@@ -3,30 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <script>
-    // Arabic is the default experience; a visit with no explicit "en" choice
-    // is sent to the Arabic twin of this page before anything else loads.
-    // hreflang/canonical above are untouched, so this never affects how
-    // crawlers see the page — only real browsers redirect.
-    (function () {
-      try {
-        if (localStorage.getItem('salisco-lang') !== 'en') {
-          location.replace('/ar' + location.pathname + location.search + location.hash);
-        }
-      } catch (e) {}
-    })();
-  </script>
   <title>Terms of Use — saleisco.com · Salisco</title>
   <meta name="description" content="Terms governing use of the saleisco.com website." />
   <link rel="canonical" href="https://www.saleisco.com/legal/terms/" />
   <link rel="alternate" hreflang="en" href="https://www.saleisco.com/legal/terms/" />
   <link rel="alternate" hreflang="ar" href="https://www.saleisco.com/ar/legal/terms/" />
   <link rel="alternate" hreflang="x-default" href="https://www.saleisco.com/legal/terms/" />
-  <meta name="robots" content="noindex, follow" />
+  
   <meta name="theme-color" content="#0b1220" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/assets/fonts.css" />
   <link rel="icon" type="image/png" href="/assets/logo.png" />
   <link rel="manifest" href="/site.webmanifest" />
   <link rel="stylesheet" href="/assets/styles.css" />
@@ -60,17 +45,17 @@
     <section class="page-hero" style="padding-bottom:1rem;"><h1>Terms of Use</h1></section>
     <section class="section" style="padding-top:0;">
       <div class="prose">
-        <p class="doc-meta"><span>Applies to: www.saleisco.com</span><span>Last updated: 16 September 2026</span></p>
-        <div class="notice notice--info">These terms govern use of this marketing website only, published by Salisco LTD, Riyadh, Saudi Arabia. They are not legal advice and should be reviewed by qualified counsel before being relied on. Using the SalisAuto product itself, once your organization is onboarded, is governed by a separate agreement provided at that time — not by this page.</div>
+        <p class="doc-meta"><span>Applies to: www.saleisco.com</span><span>Last updated: 26 December 2026</span></p>
+        <div class="notice notice--info">These terms cover the use of www.saleisco.com, published by Salisco Company (شركة ساليسكو), commercial registration 7053080961, Riyadh, Saudi Arabia. Using the SALIS AUTO product is covered by its own agreement.</div>
 
         <h2>Use of this site</h2>
         <p>You may browse this site and use its forms to contact us or request a demo. You agree not to submit false information, attempt to disrupt the site, or use its forms to send unsolicited commercial messages.</p>
 
         <h2>Content &amp; accuracy</h2>
-        <p>We've written this site to describe SalisAuto and Salisco as accurately as we can, including being explicit about what's still in development. Product capabilities, availability and roadmap items described here can change as the product evolves; where something is uncertain, we've tried to say so rather than imply otherwise.</p>
+        <p>We describe Salisco and SALIS AUTO as accurately as we can. Features, availability and plans can change as the product develops.</p>
 
         <h2>Intellectual property</h2>
-        <p>The Salisco and SalisAuto names, logos and the content of this site belong to Salisco LTD unless otherwise noted. You may not reproduce or redistribute this site's content for commercial purposes without our permission.</p>
+        <p>The Salisco and SALIS AUTO names, logos and the content of this site belong to Salisco Company unless otherwise noted. You may not reproduce or redistribute this site's content for commercial purposes without our permission.</p>
 
         <h2>No warranty of availability</h2>
         <p>We aim to keep this site available and accurate but don't guarantee uninterrupted access, and we're not liable for losses arising from the site being temporarily unavailable.</p>
@@ -82,7 +67,7 @@
         <p>These terms are governed by the laws of the Kingdom of Saudi Arabia.</p>
 
         <h2>Contact</h2>
-        <p>Questions about these terms: <a href="mailto:hello@salisco.sa">hello@salisco.sa</a>.</p>
+        <p>Questions about these terms: <a href="mailto:info@saleisco.com">info@saleisco.com</a>.</p>
       </div>
     </section>
   </main>
@@ -95,7 +80,7 @@
       <div><h4>Company</h4><ul><li><a href="/about/">About</a></li><li><a href="/pricing/">Pricing</a></li><li><a href="/contact/">Contact</a></li><li><a href="/ar/legal/terms/">العربية</a></li></ul></div>
       <div><h4>Resources &amp; legal</h4><ul><li><a href="/resources/faq/">FAQ</a></li><li><a href="/legal/privacy/">Privacy policy</a></li><li><a href="/legal/terms/">Terms of use</a></li><li><a href="/legal/cookies/">Cookie policy</a></li></ul></div>
     </nav>
-    <div class="footer-meta"><p class="footer-loc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg><span>Riyadh, Kingdom of Saudi Arabia</span></p><p class="footer-copy">© 2026 Salisco LTD · Riyadh, KSA</p></div>
+    <div class="footer-meta"><div class="footer-reach"><p class="footer-loc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg><span>Riyadh, Kingdom of Saudi Arabia</span></p><a href="mailto:info@saleisco.com">info@saleisco.com</a><a href="tel:+966532001855"><bdi dir="ltr">+966 53 200 1855</bdi></a></div><p class="footer-copy">© 2026 Salisco Company (شركة ساليسكو) · CR 7053080961</p></div>
   </footer>
   <script src="/assets/app.js"></script>
 </body>

@@ -242,17 +242,18 @@ export function fetchDeclinedJobsReport(): Promise<DeclinedJobsReport> {
   return get('reports/declined-jobs')
 }
 
+/** Every money figure is null for a role the `Estimate prices` rule hides. */
 export interface DeclinedJobsReport {
-  lostRevenueHalalas: number
-  recoveredRevenueHalalas: number
+  lostRevenueHalalas: number | null
+  recoveredRevenueHalalas: number | null
   openCount: number
   resolvedCount: number
-  byReason: { reason: string; count: number; valueHalalas: number }[]
+  byReason: { reason: string; count: number; valueHalalas: number | null }[]
   byAdvisor: {
     advisorId: string | null
     declinedCount: number
     recoveredCount: number
-    recoveredHalalas: number
+    recoveredHalalas: number | null
   }[]
 }
 

@@ -9,14 +9,14 @@
   ],
   "handEdit": "Never. Edit the source, then regenerate.",
   "totals": {
-    "endpoints": 1613,
+    "endpoints": 1621,
     "generated": 768,
-    "explicit": 845,
+    "explicit": 853,
     "unauthenticated": 37,
-    "withPermissionGuard": 1501,
+    "withPermissionGuard": 1509,
     "withOtherNamedGuard": 23,
-    "idempotent": 21,
-    "withTests": 1609
+    "idempotent": 22,
+    "withTests": 1617
   },
   "collections": [
     {
@@ -16641,7 +16641,8 @@
       "contracts": [],
       "capability": "CAP-HR",
       "tests": [
-        "TS-SERVER-TESTS-ACCOUNTING-OPENING-AND-COMMISSIONS-TEST-TS"
+        "TS-SERVER-TESTS-ACCOUNTING-OPENING-AND-COMMISSIONS-TEST-TS",
+        "TS-SERVER-TESTS-MANAGER-PAY-HIDDEN-TEST-TS"
       ]
     },
     {
@@ -16675,7 +16676,8 @@
       ],
       "capability": "CAP-HR",
       "tests": [
-        "TS-SERVER-TESTS-ACCOUNTING-OPENING-AND-COMMISSIONS-TEST-TS"
+        "TS-SERVER-TESTS-ACCOUNTING-OPENING-AND-COMMISSIONS-TEST-TS",
+        "TS-SERVER-TESTS-MANAGER-PAY-HIDDEN-TEST-TS"
       ]
     },
     {
@@ -17768,16 +17770,24 @@
           "kind": "permission",
           "module": "payments",
           "action": "c"
+        },
+        {
+          "kind": "approval",
+          "helper": "requireApproval"
         }
       ],
-      "requiresApproval": false,
+      "requiresApproval": true,
       "tenantScope": "org_id via Postgres row-level security",
       "branchScope": "branch_id where the principal is branch-scoped",
       "idempotent": true,
       "audited": true,
       "transactional": true,
       "validates": true,
-      "contracts": [],
+      "contracts": [
+        "creditNote.CreditNoteRefundCreate",
+        "invoice.InvoiceRow",
+        "invoice.invoiceStatus"
+      ],
       "capability": "CAP-BILLING",
       "tests": [
         "TS-SERVER-TESTS-COVERAGE-PAYMENTS-GATEWAY-READS-TEST-TS",
@@ -17883,6 +17893,7 @@
         "TS-SERVER-TESTS-DEBIT-NOTES-TEST-TS",
         "TS-SERVER-TESTS-INVOICE-WORKSHOP-DAY-TEST-TS",
         "TS-SERVER-TESTS-LEDGER-WORKSHOP-DAY-TEST-TS",
+        "TS-SERVER-TESTS-PAYMENTS-GATEWAY-TEST-TS",
         "TS-SERVER-TESTS-ZATCA-E2E-TEST-TS"
       ]
     },
@@ -20812,6 +20823,124 @@
       ]
     },
     {
+      "id": "API-GET-CUSTOMER-APP-CARD-PAYMENTS",
+      "method": "GET",
+      "path": "/api/v1/customer-app/card-payments",
+      "source": "server/src/routes/customer-payments.ts",
+      "kind": "EXPLICIT",
+      "domain": "portalcustomer",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "portalcustomer",
+      "permissionAction": "v",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "portalcustomer",
+          "action": "v",
+          "via": "requireCustomer"
+        },
+        {
+          "kind": "customer"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": false,
+      "contracts": [
+        "customer-work.CustomerCardPayment",
+        "customer-work.CustomerCardPaymentsResponse"
+      ],
+      "capability": "CAP-CUSTOMERAPP",
+      "tests": [
+        "TS-SERVER-TESTS-CUSTOMER-CARD-PAYMENTS-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-POST-CUSTOMER-APP-CARD-PAYMENTS-ID-CANCEL",
+      "method": "POST",
+      "path": "/api/v1/customer-app/card-payments/:id/cancel",
+      "source": "server/src/routes/customer-payments.ts",
+      "kind": "EXPLICIT",
+      "domain": "portalcustomer",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "portalcustomer",
+      "permissionAction": "v",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "portalcustomer",
+          "action": "v",
+          "via": "requireCustomer"
+        },
+        {
+          "kind": "customer"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": true,
+      "transactional": true,
+      "validates": true,
+      "contracts": [
+        "customer-work.CustomerCardPayment",
+        "customer-work.CustomerCardPaymentResponse",
+        "customer-work.customerWorkParams",
+        "invoice.InvoiceRow"
+      ],
+      "capability": "CAP-CUSTOMERAPP",
+      "tests": [
+        "TS-SERVER-TESTS-CUSTOMER-CARD-PAYMENTS-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-POST-CUSTOMER-APP-CARD-PAYMENTS-ID-CONFIRM",
+      "method": "POST",
+      "path": "/api/v1/customer-app/card-payments/:id/confirm",
+      "source": "server/src/routes/customer-payments.ts",
+      "kind": "EXPLICIT",
+      "domain": "portalcustomer",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "portalcustomer",
+      "permissionAction": "v",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "portalcustomer",
+          "action": "v",
+          "via": "requireCustomer"
+        },
+        {
+          "kind": "customer"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": true,
+      "transactional": true,
+      "validates": true,
+      "contracts": [
+        "customer-work.CustomerCardPayment",
+        "customer-work.CustomerCardPaymentResponse",
+        "customer-work.customerWorkParams",
+        "invoice.InvoiceRow"
+      ],
+      "capability": "CAP-CUSTOMERAPP",
+      "tests": [
+        "TS-SERVER-TESTS-CUSTOMER-CARD-PAYMENTS-TEST-TS"
+      ]
+    },
+    {
       "id": "API-PATCH-CUSTOMER-APP-CATALOGUE-CANNED-JOBS-ID",
       "method": "PATCH",
       "path": "/api/v1/customer-app/catalogue/canned-jobs/:id",
@@ -20989,10 +21118,10 @@
       ]
     },
     {
-      "id": "API-POST-CUSTOMER-APP-INVOICES-ID-PAY-ONLINE",
+      "id": "API-POST-CUSTOMER-APP-INVOICES-ID-CARD-PAYMENT",
       "method": "POST",
-      "path": "/api/v1/customer-app/invoices/:id/pay-online",
-      "source": "server/src/routes/customer-work.ts",
+      "path": "/api/v1/customer-app/invoices/:id/card-payment",
+      "source": "server/src/routes/customer-payments.ts",
       "kind": "EXPLICIT",
       "domain": "portalcustomer",
       "purpose": null,
@@ -21014,15 +21143,20 @@
       "tenantScope": "org_id via Postgres row-level security",
       "branchScope": "branch_id where the principal is branch-scoped",
       "idempotent": false,
-      "audited": false,
-      "transactional": false,
+      "audited": true,
+      "transactional": true,
       "validates": true,
       "contracts": [
-        "customer-work.customerWorkParams"
+        "customer-work.CustomerCardCheckoutResponse",
+        "customer-work.CustomerCardPayment",
+        "customer-work.ONLINE_PAYMENT_NOT_CONFIGURED_MESSAGE",
+        "customer-work.customerWorkParams",
+        "invoice.InvoiceRow",
+        "invoice.invoiceStatus"
       ],
       "capability": "CAP-CUSTOMERAPP",
       "tests": [
-        "TS-SERVER-TESTS-CUSTOMER-WORK-TEST-TS"
+        "TS-SERVER-TESTS-CUSTOMER-CARD-PAYMENTS-TEST-TS"
       ]
     },
     {
@@ -23419,6 +23553,7 @@
       "contracts": [],
       "capability": "CAP-WORKSHOP",
       "tests": [
+        "TS-SERVER-TESTS-DECLINED-JOBS-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-02-TEST-TS"
       ]
     },
@@ -27096,7 +27231,8 @@
       ],
       "capability": "CAP-HR",
       "tests": [
-        "TS-SERVER-TESTS-EMPLOYEE-COST-TEST-TS"
+        "TS-SERVER-TESTS-EMPLOYEE-COST-TEST-TS",
+        "TS-SERVER-TESTS-MANAGER-PAY-HIDDEN-TEST-TS"
       ]
     },
     {
@@ -27148,6 +27284,7 @@
         "TS-SERVER-TESTS-GL-COVERAGE-TEST-TS",
         "TS-SERVER-TESTS-HR-TEST-TS",
         "TS-SERVER-TESTS-LIFECYCLE-TRANSITIONS-TEST-TS",
+        "TS-SERVER-TESTS-MANAGER-PAY-HIDDEN-TEST-TS",
         "TS-SERVER-TESTS-PAYROLL-DRAFT-TEST-TS",
         "TS-SERVER-TESTS-PAYROLL-POSTED-DELETE-REGRESSION-TEST-TS",
         "TS-SERVER-TESTS-PORTAL-TECHNICIAN-TEST-TS",
@@ -27209,6 +27346,7 @@
       "tests": [
         "TS-SERVER-TESTS-COLLECTIONS-HR-BULK-TEST-TS",
         "TS-SERVER-TESTS-LIFECYCLE-TRANSITIONS-TEST-TS",
+        "TS-SERVER-TESTS-MANAGER-PAY-HIDDEN-TEST-TS",
         "TS-SERVER-TESTS-PAYROLL-DRAFT-TEST-TS",
         "TS-SERVER-TESTS-PERFORMANCE-REVIEWS-TEST-TS",
         "TS-SERVER-TESTS-PORTAL-TECHNICIAN-TEST-TS",
@@ -27350,6 +27488,7 @@
       "tests": [
         "TS-SERVER-TESTS-COLLECTIONS-HR-BULK-TEST-TS",
         "TS-SERVER-TESTS-LIFECYCLE-TRANSITIONS-TEST-TS",
+        "TS-SERVER-TESTS-MANAGER-PAY-HIDDEN-TEST-TS",
         "TS-SERVER-TESTS-PAYROLL-DRAFT-TEST-TS",
         "TS-SERVER-TESTS-PERFORMANCE-REVIEWS-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-01-TEST-TS",
@@ -27387,7 +27526,8 @@
       ],
       "capability": "CAP-HR",
       "tests": [
-        "TS-SERVER-TESTS-EMPLOYEE-COST-TEST-TS"
+        "TS-SERVER-TESTS-EMPLOYEE-COST-TEST-TS",
+        "TS-SERVER-TESTS-MANAGER-PAY-HIDDEN-TEST-TS"
       ]
     },
     {
@@ -27423,7 +27563,8 @@
       ],
       "capability": "CAP-HR",
       "tests": [
-        "TS-SERVER-TESTS-EMPLOYEE-COST-TEST-TS"
+        "TS-SERVER-TESTS-EMPLOYEE-COST-TEST-TS",
+        "TS-SERVER-TESTS-MANAGER-PAY-HIDDEN-TEST-TS"
       ]
     },
     {
@@ -31622,6 +31763,84 @@
       ]
     },
     {
+      "id": "API-POST-GATEWAY-PAYMENTS-ID-APPLY",
+      "method": "POST",
+      "path": "/api/v1/gateway-payments/:id/apply",
+      "source": "server/src/routes/payments.ts",
+      "kind": "EXPLICIT",
+      "domain": "payments",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "payments",
+      "permissionAction": "c",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "payments",
+          "action": "c"
+        },
+        {
+          "kind": "approval",
+          "helper": "requireApproval"
+        }
+      ],
+      "requiresApproval": true,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": true,
+      "transactional": false,
+      "validates": false,
+      "contracts": [
+        "creditNote.CreditNoteRefundCreate",
+        "invoice.InvoiceRow",
+        "invoice.invoiceStatus"
+      ],
+      "capability": "CAP-BILLING",
+      "tests": [
+        "TS-SERVER-TESTS-CUSTOMER-CARD-PAYMENTS-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-POST-GATEWAY-PAYMENTS-ID-CANCEL",
+      "method": "POST",
+      "path": "/api/v1/gateway-payments/:id/cancel",
+      "source": "server/src/routes/payments.ts",
+      "kind": "EXPLICIT",
+      "domain": "payments",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "payments",
+      "permissionAction": "c",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "payments",
+          "action": "c"
+        },
+        {
+          "kind": "approval",
+          "helper": "requireApproval"
+        }
+      ],
+      "requiresApproval": true,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": true,
+      "transactional": true,
+      "validates": false,
+      "contracts": [
+        "creditNote.CreditNoteRefundCreate",
+        "invoice.InvoiceRow",
+        "invoice.invoiceStatus"
+      ],
+      "capability": "CAP-BILLING",
+      "tests": [
+        "TS-SERVER-TESTS-CUSTOMER-CARD-PAYMENTS-TEST-TS"
+      ]
+    },
+    {
       "id": "API-POST-GATEWAY-PAYMENTS-ID-CONFIRM",
       "method": "POST",
       "path": "/api/v1/gateway-payments/:id/confirm",
@@ -31637,17 +31856,23 @@
           "kind": "permission",
           "module": "payments",
           "action": "c"
+        },
+        {
+          "kind": "approval",
+          "helper": "requireApproval"
         }
       ],
-      "requiresApproval": false,
+      "requiresApproval": true,
       "tenantScope": "org_id via Postgres row-level security",
       "branchScope": "branch_id where the principal is branch-scoped",
       "idempotent": false,
       "audited": true,
-      "transactional": false,
+      "transactional": true,
       "validates": false,
       "contracts": [
-        "invoice.InvoiceRow"
+        "creditNote.CreditNoteRefundCreate",
+        "invoice.InvoiceRow",
+        "invoice.invoiceStatus"
       ],
       "capability": "CAP-BILLING",
       "tests": [
@@ -31655,6 +31880,41 @@
         "TS-SERVER-TESTS-MVP-COVERAGE-CHECK-TEST-TS",
         "TS-SERVER-TESTS-PAYMENT-ACCEPTANCE-BOUNDARY-TEST-TS",
         "TS-SERVER-TESTS-PAYMENTS-GATEWAY-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-POST-GATEWAY-PAYMENTS-ID-REFUND-UNAPPLIED",
+      "method": "POST",
+      "path": "/api/v1/gateway-payments/:id/refund-unapplied",
+      "source": "server/src/routes/payments.ts",
+      "kind": "EXPLICIT",
+      "domain": "payments",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "payments",
+      "permissionAction": "c",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "payments",
+          "action": "c"
+        },
+        {
+          "kind": "approval",
+          "helper": "requireApproval"
+        }
+      ],
+      "requiresApproval": true,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": true,
+      "audited": true,
+      "transactional": false,
+      "validates": false,
+      "contracts": [],
+      "capability": "CAP-BILLING",
+      "tests": [
+        "TS-SERVER-TESTS-CUSTOMER-CARD-PAYMENTS-TEST-TS"
       ]
     },
     {
@@ -31686,6 +31946,79 @@
       "capability": "CAP-BILLING",
       "tests": [
         "TS-SERVER-TESTS-COVERAGE-PAYMENTS-GATEWAY-READS-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-GET-GATEWAY-PAYMENTS-ATTENTION",
+      "method": "GET",
+      "path": "/api/v1/gateway-payments/attention",
+      "source": "server/src/routes/payments.ts",
+      "kind": "EXPLICIT",
+      "domain": "payments",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "payments",
+      "permissionAction": "v",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "payments",
+          "action": "v"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": false,
+      "contracts": [
+        "card-payments.CardPaymentsAttentionResponse"
+      ],
+      "capability": "CAP-BILLING",
+      "tests": [
+        "TS-SERVER-TESTS-CUSTOMER-CARD-PAYMENTS-TEST-TS",
+        "TS-SERVER-TESTS-PAYMENTS-GATEWAY-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-POST-GATEWAY-REFUNDS-ID-RESOLVE",
+      "method": "POST",
+      "path": "/api/v1/gateway-refunds/:id/resolve",
+      "source": "server/src/routes/payments.ts",
+      "kind": "EXPLICIT",
+      "domain": "payments",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "payments",
+      "permissionAction": "c",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "payments",
+          "action": "c"
+        },
+        {
+          "kind": "approval",
+          "helper": "requireApproval"
+        }
+      ],
+      "requiresApproval": true,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": true,
+      "transactional": false,
+      "validates": false,
+      "contracts": [
+        "creditNote.CreditNoteRefundCreate",
+        "invoice.InvoiceRow"
+      ],
+      "capability": "CAP-BILLING",
+      "tests": [
+        "TS-SERVER-TESTS-CUSTOMER-CARD-PAYMENTS-TEST-TS",
+        "TS-SERVER-TESTS-PAYMENTS-GATEWAY-TEST-TS"
       ]
     },
     {
@@ -36809,21 +37142,28 @@
           "kind": "permission",
           "module": "payments",
           "action": "c"
+        },
+        {
+          "kind": "approval",
+          "helper": "requireApproval"
         }
       ],
-      "requiresApproval": false,
+      "requiresApproval": true,
       "tenantScope": "org_id via Postgres row-level security",
       "branchScope": "branch_id where the principal is branch-scoped",
       "idempotent": true,
       "audited": true,
-      "transactional": false,
+      "transactional": true,
       "validates": true,
       "contracts": [
-        "invoice.InvoiceRow"
+        "creditNote.CreditNoteRefundCreate",
+        "invoice.InvoiceRow",
+        "invoice.invoiceStatus"
       ],
       "capability": "CAP-BILLING",
       "tests": [
         "TS-SERVER-TESTS-COVERAGE-PAYMENTS-GATEWAY-READS-TEST-TS",
+        "TS-SERVER-TESTS-CUSTOMER-CARD-PAYMENTS-TEST-TS",
         "TS-SERVER-TESTS-MVP-COVERAGE-CHECK-TEST-TS",
         "TS-SERVER-TESTS-PAYMENT-ACCEPTANCE-BOUNDARY-TEST-TS",
         "TS-SERVER-TESTS-PAYMENTS-GATEWAY-TEST-TS"
@@ -37267,6 +37607,7 @@
         "TS-SERVER-TESTS-COVERAGE-PAYMENTS-LIST-TEST-TS",
         "TS-SERVER-TESTS-CREDIT-NOTES-LIST-TEST-TS",
         "TS-SERVER-TESTS-CREDIT-NOTES-TEST-TS",
+        "TS-SERVER-TESTS-CUSTOMER-CARD-PAYMENTS-TEST-TS",
         "TS-SERVER-TESTS-DEBIT-NOTES-TEST-TS",
         "TS-SERVER-TESTS-GATE-PASS-PAYMENT-TEST-TS",
         "TS-SERVER-TESTS-GOLDEN-PATH-1-MONEY-TEST-TS",
@@ -46219,6 +46560,7 @@
         "TS-SERVER-TESTS-FINANCE-LEDGERS-TEST-TS",
         "TS-SERVER-TESTS-GL-COVERAGE-TEST-TS",
         "TS-SERVER-TESTS-HR-TEST-TS",
+        "TS-SERVER-TESTS-MANAGER-PAY-HIDDEN-TEST-TS",
         "TS-SERVER-TESTS-PAYROLL-DRAFT-TEST-TS",
         "TS-SERVER-TESTS-PAYROLL-POSTED-DELETE-REGRESSION-TEST-TS",
         "TS-SERVER-TESTS-PORTAL-TECHNICIAN-TEST-TS",
@@ -46263,6 +46605,7 @@
       "capability": "CAP-HR",
       "tests": [
         "TS-SERVER-TESTS-FINANCE-LEDGERS-TEST-TS",
+        "TS-SERVER-TESTS-MANAGER-PAY-HIDDEN-TEST-TS",
         "TS-SERVER-TESTS-PAYROLL-POSTED-DELETE-REGRESSION-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-06-TEST-TS"
       ]
@@ -46584,6 +46927,7 @@
         "TS-SERVER-TESTS-FINANCE-LEDGERS-TEST-TS",
         "TS-SERVER-TESTS-GL-COVERAGE-TEST-TS",
         "TS-SERVER-TESTS-HR-TEST-TS",
+        "TS-SERVER-TESTS-MANAGER-PAY-HIDDEN-TEST-TS",
         "TS-SERVER-TESTS-MONEY-TRANSITIONS-TEST-TS",
         "TS-SERVER-TESTS-PAYROLL-DRAFT-TEST-TS",
         "TS-SERVER-TESTS-PAYROLL-PERIOD-TEST-TS",
@@ -46762,6 +47106,7 @@
       "contracts": [],
       "capability": "CAP-HR",
       "tests": [
+        "TS-SERVER-TESTS-MANAGER-PAY-HIDDEN-TEST-TS",
         "TS-SERVER-TESTS-PAYROLL-DRAFT-TEST-TS"
       ]
     },
@@ -46827,6 +47172,7 @@
         "TS-SERVER-TESTS-FINANCE-LEDGERS-TEST-TS",
         "TS-SERVER-TESTS-GL-COVERAGE-TEST-TS",
         "TS-SERVER-TESTS-HR-TEST-TS",
+        "TS-SERVER-TESTS-MANAGER-PAY-HIDDEN-TEST-TS",
         "TS-SERVER-TESTS-MONEY-TRANSITIONS-TEST-TS",
         "TS-SERVER-TESTS-PAYROLL-DRAFT-TEST-TS",
         "TS-SERVER-TESTS-PAYROLL-POSTED-DELETE-REGRESSION-TEST-TS",
@@ -66214,9 +66560,13 @@
         },
         {
           "kind": "tenant-scoped"
+        },
+        {
+          "kind": "approval",
+          "helper": "requireApproval"
         }
       ],
-      "requiresApproval": false,
+      "requiresApproval": true,
       "tenantScope": "none — unauthenticated surface",
       "branchScope": "n/a",
       "idempotent": false,
@@ -66224,11 +66574,14 @@
       "transactional": true,
       "validates": false,
       "contracts": [
-        "invoice.InvoiceRow"
+        "creditNote.CreditNoteRefundCreate",
+        "invoice.InvoiceRow",
+        "invoice.invoiceStatus"
       ],
       "capability": "CAP-PLATFORM",
       "tests": [
         "TS-SERVER-TESTS-ADVERSARIAL-SWEEP-TEST-TS",
+        "TS-SERVER-TESTS-CUSTOMER-CARD-PAYMENTS-TEST-TS",
         "TS-SERVER-TESTS-PAYMENT-ACCEPTANCE-BOUNDARY-TEST-TS",
         "TS-SERVER-TESTS-PAYMENTS-GATEWAY-TEST-TS"
       ]

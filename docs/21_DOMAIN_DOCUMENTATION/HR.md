@@ -12,7 +12,7 @@
 
 # Domain — HR and payroll
 
-**Status:** GENERATED · **Capability:** CAP-HR · **Sources as of:** 2026-12-25
+**Status:** GENERATED · **Capability:** CAP-HR · **Sources as of:** 2026-12-26
 
 ## Purpose and scope
 
@@ -65,18 +65,18 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 
 | Method | Path | Permission | Kind | Idempotent | Tests |
 | --- | --- | --- | --- | --- | --- |
-| GET | `/api/v1/commissions/rules` | hr:v | explicit | — | 1 |
-| POST | `/api/v1/commissions/rules` | hr:c | explicit | — | 1 |
+| GET | `/api/v1/commissions/rules` | hr:v | explicit | — | 2 |
+| POST | `/api/v1/commissions/rules` | hr:c | explicit | — | 2 |
 | PATCH | `/api/v1/commissions/rules/:id` | hr:e | explicit | — | 1 |
 | GET | `/api/v1/commissions/statement` | hr:v | explicit | — | 1 |
-| GET | `/api/v1/employee-cost-breakdowns` | hr:v | explicit | — | 1 |
-| GET | `/api/v1/employees` | hr:? | generated | — | 24 |
-| POST | `/api/v1/employees` | hr:? | generated | — | 6 |
+| GET | `/api/v1/employee-cost-breakdowns` | hr:v | explicit | — | 2 |
+| GET | `/api/v1/employees` | hr:? | generated | — | 25 |
+| POST | `/api/v1/employees` | hr:? | generated | — | 7 |
 | DELETE | `/api/v1/employees/:id` | hr:? | generated | — | 3 |
 | GET | `/api/v1/employees/:id` | hr:? | generated | — | 3 |
-| PATCH | `/api/v1/employees/:id` | hr:? | generated | — | 6 |
-| GET | `/api/v1/employees/:id/cost-breakdown` | hr:v | explicit | — | 1 |
-| PUT | `/api/v1/employees/:id/cost-breakdown` | hr:e | explicit | — | 1 |
+| PATCH | `/api/v1/employees/:id` | hr:? | generated | — | 7 |
+| GET | `/api/v1/employees/:id/cost-breakdown` | hr:v | explicit | — | 2 |
+| PUT | `/api/v1/employees/:id/cost-breakdown` | hr:e | explicit | — | 2 |
 | GET | `/api/v1/employees/:id/history` | hr:v | explicit | — | 1 |
 | POST | `/api/v1/employees/bulk-delete` | hr:? | generated | — | 3 |
 | POST | `/api/v1/employees/bulk-update` | hr:? | generated | — | 3 |
@@ -104,8 +104,8 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/leave-requests/bulk-update` | hr:? | generated | — | 2 |
 | GET | `/api/v1/leave-requests/export` | hr:? | generated | — | 3 |
 | GET | `/api/v1/payroll/lines` | hr:? | generated | — | 4 |
-| POST | `/api/v1/payroll/lines` | hr:? | generated | — | 8 |
-| DELETE | `/api/v1/payroll/lines/:id` | hr:? | generated | — | 3 |
+| POST | `/api/v1/payroll/lines` | hr:? | generated | — | 9 |
+| DELETE | `/api/v1/payroll/lines/:id` | hr:? | generated | — | 4 |
 | GET | `/api/v1/payroll/lines/:id` | hr:? | generated | — | 2 |
 | PATCH | `/api/v1/payroll/lines/:id` | hr:? | generated | — | 2 |
 | GET | `/api/v1/payroll/lines/:id/history` | hr:v | explicit | — | 1 |
@@ -113,13 +113,13 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/payroll/lines/bulk-update` | hr:? | generated | — | 2 |
 | GET | `/api/v1/payroll/lines/export` | hr:? | generated | — | 2 |
 | GET | `/api/v1/payroll/runs` | hr:? | generated | — | 3 |
-| POST | `/api/v1/payroll/runs` | hr:? | generated | — | 19 |
+| POST | `/api/v1/payroll/runs` | hr:? | generated | — | 20 |
 | DELETE | `/api/v1/payroll/runs/:id` | hr:? | generated | — | 3 |
 | GET | `/api/v1/payroll/runs/:id` | hr:? | generated | — | 5 |
 | PATCH | `/api/v1/payroll/runs/:id` | hr:? | generated | — | 5 |
-| POST | `/api/v1/payroll/runs/:id/draft` | hr:e | explicit | — | 1 |
+| POST | `/api/v1/payroll/runs/:id/draft` | hr:e | explicit | — | 2 |
 | GET | `/api/v1/payroll/runs/:id/history` | hr:v | explicit | — | 1 |
-| POST | `/api/v1/payroll/runs/:id/post` | hr:e | explicit | — | 8 |
+| POST | `/api/v1/payroll/runs/:id/post` | hr:e | explicit | — | 9 |
 | POST | `/api/v1/payroll/runs/bulk-delete` | hr:? | generated | — | 3 |
 | POST | `/api/v1/payroll/runs/bulk-update` | hr:? | generated | — | 2 |
 | GET | `/api/v1/payroll/runs/export` | hr:? | generated | — | 5 |

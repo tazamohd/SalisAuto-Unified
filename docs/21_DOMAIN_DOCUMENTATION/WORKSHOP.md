@@ -128,7 +128,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | DELETE | `/api/v1/declined-jobs/:id` | estimates:? | generated | — | 2 |
 | GET | `/api/v1/declined-jobs/:id` | estimates:? | generated | — | 3 |
 | PATCH | `/api/v1/declined-jobs/:id` | estimates:? | generated | — | 4 |
-| GET | `/api/v1/declined-jobs/:id/history` | estimates:v | explicit | — | 1 |
+| GET | `/api/v1/declined-jobs/:id/history` | estimates:v | explicit | — | 2 |
 | POST | `/api/v1/declined-jobs/bulk-delete` | estimates:? | generated | — | 2 |
 | POST | `/api/v1/declined-jobs/bulk-update` | estimates:? | generated | — | 2 |
 | GET | `/api/v1/declined-jobs/export` | estimates:? | generated | — | 3 |

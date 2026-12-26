@@ -96,11 +96,7 @@ Step 9 is the deliverable. A drill with no recorded result did not happen.
 | Item | Status |
 |------|--------|
 | Restore drill result | **Not recorded** — release blocker |
-| Retention period | **Contradictory** — `business-continuity.md` §4.1 says 30 days for the daily full dump; `backup-recovery.md` §3.2 says 90 days for production. One of them is wrong and neither is authoritative until reconciled |
+| Retention period | **Decided** — the daily full dump is kept 30 days (owner, 26 December 2026, D-160). `business-continuity.md` §4.1, `backup-recovery.md` §3.2 and the default in `server/src/ops/backup/policy.ts` all say so. Media archives keep 90 days |
 | Backup automation | Not present in this repository; assumed to be platform-side |
 | Secret backup and recovery | Described in `backup-recovery.md` §6; no drill recorded |
 | ZATCA 7-year archive | Described; integrity check not evidenced |
-
-The retention contradiction is a documentation-consistency defect and is owned
-by 24 Documentation to route, not to resolve — the correct figure is a business
-decision.

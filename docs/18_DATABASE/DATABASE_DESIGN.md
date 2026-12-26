@@ -10,7 +10,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-12-25
 
-PostgreSQL, accessed through Drizzle ORM. 296 tables, 5437 columns, 207 migrations.
+PostgreSQL, accessed through Drizzle ORM. 296 tables, 5442 columns, 208 migrations.
 
 ## Migrations
 
@@ -223,6 +223,7 @@ PostgreSQL, accessed through Drizzle ORM. 296 tables, 5437 columns, 207 migratio
 | `server/drizzle/0204_booking_services.sql` | — |
 | `server/drizzle/0205_qc_road_test.sql` | — |
 | `server/drizzle/0206_issued_parts_follow_the_job.sql` | — |
+| `server/drizzle/0207_customer_card_payments.sql` | — |
 
 ## Structural guarantees
 
@@ -495,6 +496,7 @@ The practical consequences: an orphaned reference is possible and will not be re
 | `daily_closes` | `daily_closes_branch_day_idx` | yes | orgId, branchId, businessDate |
 | `receipts` | `receipts_org_code_idx` | yes | orgId, code |
 | `receipts` | `receipts_org_id_key` | yes | orgId, id |
+| `gateway_payments` | `gateway_payments_one_open_idx` | yes | orgId, invoiceId |
 | `gateway_payments` | `gateway_payments_invoice_idx` | no | orgId, invoiceId |
 | `gateway_payments` | `gateway_payments_provider_ref_idx` | yes | provider, providerRef |
 | `gateway_refunds` | `gateway_refunds_org_key_idx` | yes | orgId, idempotencyKey |

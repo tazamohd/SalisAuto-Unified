@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1334,
-    "cases": 12660,
+    "suites": 1338,
+    "cases": 12712,
     "byKind": {
       "INVENTORY_INTEGRITY": 504,
       "ACCESSIBILITY": 22,
       "E2E": 977,
-      "FINANCIAL_INTEGRITY": 805,
+      "FINANCIAL_INTEGRITY": 853,
       "SECURITY": 364,
-      "UNIT_OR_API": 9215,
+      "UNIT_OR_API": 9219,
       "CONTRACT": 750,
       "DATA_FIDELITY": 23
     }
@@ -9015,7 +9015,7 @@
         "says \"no opening balance\", and draws no figure, for an account without one",
         "keeps the lines imported with no account label as they are: no balance, and no account to record one for",
         "says a withheld balance is for those who see every branch, which is not \"no opening balance\"",
-        "says it in Arabic, and still lets a branch’s accountant change what is recorded",
+        "says it in Arabic, and offers a branch’s accountant no form over a balance they cannot read",
         "offers the form only to a role that holds accounting:e",
         "renders the labels in Arabic",
         "opens on the day before the first line, and sends the contract: the label as the lines carry it, whole halalas, the day",
@@ -10686,6 +10686,31 @@
       ]
     },
     {
+      "id": "TS-APP-TESTS-COMPONENT-CARD-PAYMENT-RETURN-TEST-TSX",
+      "file": "app/tests/component/card-payment-return.test.tsx",
+      "kind": "FINANCIAL_INTEGRITY",
+      "surface": "app",
+      "describes": [
+        "CardPaymentReturn"
+      ],
+      "cases": [
+        "ignores a gateway address claiming success and shows the server answer",
+        "shows the receipt once paid and offers no second payment",
+        "cancels a pending payment through the server"
+      ],
+      "caseCount": 3,
+      "touches": [
+        {
+          "method": null,
+          "path": "/customer-app/orders",
+          "norm": "customer-app/orders"
+        }
+      ],
+      "touchesRoles": [
+        "customer"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-COMPONENT-CHART-OF-ACCOUNTS-TREE-TEST-TSX",
       "file": "app/tests/component/chart-of-accounts-tree.test.tsx",
       "kind": "UNIT_OR_API",
@@ -12132,18 +12157,21 @@
         "ready for pickup: shows the gate-pass code when issued",
         "ready for pickup: says plainly that the code waits for payment, and shows no code",
         "invoice: shows the total, paid and balance exactly as the server sent them",
-        "pay online: shows the server refusal and does not pretend to take a payment",
-        "pay at the counter: says where to pay and asks the server for nothing",
-        "offers all four methods of the Pay board, and only the counter without the online refusal",
+        "pay by card: sends no amount, names no method, and goes to the server-checked return screen",
         "a settled invoice has no pay button",
         "fixture build (no API): renders nothing rather than a substitute"
       ],
-      "caseCount": 9,
+      "caseCount": 7,
       "touches": [
         {
           "method": null,
           "path": "/estimate-approval",
           "norm": "estimate-approval"
+        },
+        {
+          "method": null,
+          "path": "/customer-app/orders",
+          "norm": "customer-app/orders"
         }
       ],
       "touchesRoles": [
@@ -17644,6 +17672,27 @@
       "touchesRoles": []
     },
     {
+      "id": "TS-APP-TESTS-COMPONENT-UNAPPLIED-CARD-PAYMENTS-TEST-TSX",
+      "file": "app/tests/component/unapplied-card-payments.test.tsx",
+      "kind": "FINANCIAL_INTEGRITY",
+      "surface": "app",
+      "describes": [
+        "UnappliedCardPayments"
+      ],
+      "cases": [
+        "alerts with the count, and applies or refunds only on the second click",
+        "offers only the gateway check while a refund is unconfirmed, and says when it stays unknown",
+        "offers to book a refund that went back and is not in the books",
+        "lists a charge whose outcome was never learned, with nothing to press"
+      ],
+      "caseCount": 4,
+      "touches": [],
+      "touchesRoles": [
+        "accountant",
+        "advisor"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-COMPONENT-UX-STATES-LIVE-TEST-TSX",
       "file": "app/tests/component/ux-states-live.test.tsx",
       "kind": "UNIT_OR_API",
@@ -18512,7 +18561,8 @@
       "kind": "UNIT_OR_API",
       "surface": "app",
       "describes": [
-        "DeclinedJobs on a phone"
+        "DeclinedJobs on a phone",
+        "DeclinedJobs for a technician"
       ],
       "cases": [
         "moves the status filter into a sheet and draws a card per record, in both languages",
@@ -18520,7 +18570,9 @@
       ],
       "caseCount": 2,
       "touches": [],
-      "touchesRoles": []
+      "touchesRoles": [
+        "technician"
+      ]
     },
     {
       "id": "TS-APP-TESTS-COMPONENT-WORKSHOP-DECLINED-JOBS-TEST-TSX",
@@ -20852,7 +20904,8 @@
       "touches": [],
       "touchesRoles": [
         "hr",
-        "accountant"
+        "accountant",
+        "manager"
       ]
     },
     {
@@ -23799,7 +23852,7 @@
         "each FIELD_RULES entry hides for the listed roles",
         "each FIELD_RULES entry is visible to roles NOT in hidden list",
         "unknown field is visible to all",
-        "Employee salary is hidden from 9 roles, visible to owner/manager/accountant/hr/superadmin and the test account",
+        "Employee salary is hidden from 10 roles, visible to owner/accountant/hr/superadmin and the test account",
         "Bank account details is the most restricted field",
         "${roleId} has limit ${expected === null ? 'unlimited' : expected}",
         "owner can approve any amount (unlimited)",
@@ -26839,7 +26892,7 @@
         "shows a field nobody wrote a rule for",
         "has a module mapping for every rule",
         "reports which rules are dead — hidden only from roles that cannot open the screen",
-        "keeps the nine live rules live — each hides a field from a role that can open the screen",
+        "keeps the ten live rules live — each hides a field from a role that can open the screen",
         "keeps Roles & Permissions reachable on an empty effective matrix",
         "does not hand that exemption to every other screen",
         "does not widen the editor to a role the static table excludes",
@@ -26870,9 +26923,9 @@
         "does not recognise UNKNOWN_ROLE.id as a valid RoleId",
         "returns UNKNOWN_ROLE from roleMeta for any unrecognised id",
         "reports the defence-in-depth fields as not live",
-        "reports the nine live rules as live",
+        "reports the ten live rules as live",
         "treats an unknown field as live — it is not on the defence-in-depth list",
-        "DEFENCE_IN_DEPTH_FIELDS lists exactly two fields",
+        "DEFENCE_IN_DEPTH_FIELDS lists exactly the branch P&L rule",
         "treats a zero-ceiling role as authority without money — any amount is refused",
         "handles very large amounts for unlimited roles",
         "requires both matrix authority and a nonzero ceiling for money approval",
@@ -27974,9 +28027,9 @@
       "cases": [
         "defines explicit integer halalas, signed movement, nullable imported labels and server totals",
         "reports an account’s balance only whole: the opening balance, its day, the movement since and the balance, or none of them",
-        "carries the opening balance and its day, and says why the rest is missing",
-        "is refused without its reason, with an unknown one, or beside any figure derived from hidden lines",
-        "is not the same as no opening balance: there is nothing to withhold there",
+        "carries no part of the balance side, and says why",
+        "is refused with an unknown reason, or beside the opening figure, its day or anything derived from them",
+        "is told apart from no opening balance by its reason alone",
         "accepts the label as the lines carry it, a signed whole number of halalas, and a real day",
         "refuses anything else, each a field the route can name"
       ],
@@ -32129,7 +32182,7 @@
         "never lets the engine and the approvals grant disagree",
         "escalates exactly at the ceiling, in halalas",
         "gives a role it has never heard of no ceiling at all (F-006, server side)",
-        "names the two rules that guard nothing today rather than counting them as working",
+        "names the rule that guards nothing today rather than counting it as working",
         "applies them globally, so they start working the day a payload carries the value",
         "leaves a row alone when it carries none of the keys",
         "has a key list for each defence-in-depth rule",
@@ -32244,12 +32297,15 @@
         "apply seeds only the empty categories and leaves organizations that already have some alone",
         "a second apply finds every category taken and creates nothing",
         "refuses unknown flags",
-        "gets all five default bays, under codes its deleted bays do not hold"
+        "gets all five default bays, under codes its deleted bays do not hold",
+        "gives an organization with no approver list the default one, only when applied"
       ],
-      "caseCount": 5,
+      "caseCount": 6,
       "touches": [],
       "touchesRoles": [
-        "owner"
+        "owner",
+        "manager",
+        "parts"
       ]
     },
     {
@@ -32425,7 +32481,7 @@
         "RPO"
       ],
       "cases": [
-        "defaults to the longer published retention, with the floor beneath it",
+        "keeps database backups 30 days (D-160) and media 90",
         "raises a configured retention below the 30-day floor and says why",
         "accepts a longer window without a warning, and refuses zero or nonsense",
         "reads the bucket layout without being confused by a database name",
@@ -32540,10 +32596,10 @@
         "posts nothing to the ledger",
         "a neighbouring organization records its own balance for the same label, added to its own lines, and never sees this one",
         "keeps the table to its organization by policy, forced on every role",
-        "gets the opening balance and no balance, while the accountant and the owner get the whole sum",
+        "gets no opening balance and no balance, while the accountant and the owner get the whole sum",
         "is told the same thing when no line is hidden, so the answer does not say whether one is",
         "still reads \"no opening balance\" where none is recorded: that is not a withheld one",
-        "records an opening balance when it may, and is answered without a balance",
+        "may not record one: a balance it cannot read would be replaced unseen",
         "replacing: the second names the figure the first left, not the one before it",
         "first recording: one creates, the other replaces what it created and says so"
       ],
@@ -38639,6 +38695,140 @@
       ]
     },
     {
+      "id": "TS-SERVER-TESTS-CUSTOMER-CARD-PAYMENTS-TEST-TS",
+      "file": "server/tests/customer-card-payments.test.ts",
+      "kind": "FINANCIAL_INTEGRITY",
+      "surface": "server",
+      "describes": [
+        "opening a checkout",
+        "the return and the webhook",
+        "reconciliation",
+        "whose invoice",
+        "money the books cannot take",
+        "unapplied money, for staff",
+        "a refund whose outcome is unknown",
+        "a token charge whose reply is lost",
+        "open checkouts staff and customer share",
+        "the job",
+        "limits",
+        "the mock gateway in a deployment with real customers",
+        "what staff are told, and what the job leaves alone",
+        "with no gateway configured"
+      ],
+      "cases": [
+        "charges the server balance after a partial counter payment, whatever the client sends",
+        "hands the same page back on a second click and after the first",
+        "opens one checkout when two tabs race",
+        "replaces the open checkout when the counter has since taken part of the balance",
+        "records, rather than cancels, a checkout that was in fact paid",
+        "stays pending, posting nothing, while the gateway has not decided",
+        "applies money that arrives after the customer cancelled",
+        "refuses to refund applied money through the unapplied route",
+        "records a paid checkout nobody came back from, and expires an unpaid old one",
+        "is 404 to another customer and another organization, for the invoice and the payment",
+        "lets the database show a customer their own payment rows and change none",
+        "refuses staff with 403",
+        "writes no payment, receipt or account payment when posting refuses a locked month",
+        "lists it with what the gateway took, and not to the customer",
+        "applies the captured amount once, linked to a payment, and then refuses a refund",
+        "refuses to apply more than is owed, or money already refunded",
+        "opens no further checkout on the invoice while it is held",
+        "refuses a refund through a gateway the money did not come from, writing nothing",
+        "may be retried after a definite refusal",
+        "is settled by staff from the gateway record when the money did go back",
+        "is closed as failed by the job once the gateway still shows no refund",
+        "is not recorded as failed, blocks a second charge, and is applied by the webhook",
+        "ignores a webhook naming a charge whose metadata is another row",
+        "lets a staff token payment supersede an abandoned hosted page",
+        "refuses a customer cancelling a staff token charge, and lets staff cancel it",
+        "re-reads a failed checkout that the gateway later reports paid",
+        "never settles anything from the mock gateway",
+        "backs off a checkout it has just asked about",
+        "asks about at most fifty checkouts of an organization in one tick",
+        "cannot hold a negative captured amount",
+        "keeps a token charge of unknown outcome on the list after it expires",
+        "re-reads the amount taken before moving money a row does not record",
+        "files the checkout under the invoice’s branch",
+        "leaves another provider’s rows to staff",
+        "asks about unanswered refunds in bounded batches, and backs off",
+        "cannot hold a status nothing knows",
+        "says online payment is not available, in both languages, and writes nothing"
+      ],
+      "caseCount": 37,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/customer-app/invoices/${invoiceId}/card-payment",
+          "norm": "customer-app/invoices/*/card-payment"
+        },
+        {
+          "method": "POST",
+          "path": "/customer-app/card-payments/${id}/confirm",
+          "norm": "customer-app/card-payments/*/confirm"
+        },
+        {
+          "method": "POST",
+          "path": "/webhooks/payments/moyasar",
+          "norm": "webhooks/payments/moyasar"
+        },
+        {
+          "method": "POST",
+          "path": "/invoices/${invoiceId}/payments",
+          "norm": "invoices/*/payments"
+        },
+        {
+          "method": "POST",
+          "path": "/customer-app/card-payments/${first.payment.id}/cancel",
+          "norm": "customer-app/card-payments/*/cancel"
+        },
+        {
+          "method": null,
+          "path": "/gateway-payments/${first.payment.id}/refund-unapplied",
+          "norm": "gateway-payments/*/refund-unapplied"
+        },
+        {
+          "method": "POST",
+          "path": "/gateway-payments/${first.payment.id}/refund-unapplied",
+          "norm": "gateway-payments/*/refund-unapplied"
+        },
+        {
+          "method": "GET",
+          "path": "/customer-app/card-payments",
+          "norm": "customer-app/card-payments"
+        },
+        {
+          "method": "POST",
+          "path": "/invoices/${invoiceId}/checkout",
+          "norm": "invoices/*/checkout"
+        },
+        {
+          "method": "GET",
+          "path": "/gateway-payments/attention",
+          "norm": "gateway-payments/attention"
+        },
+        {
+          "method": "POST",
+          "path": "/gateway-payments/${paymentId}/apply",
+          "norm": "gateway-payments/*/apply"
+        },
+        {
+          "method": "POST",
+          "path": "/gateway-refunds/${refundId}/resolve",
+          "norm": "gateway-refunds/*/resolve"
+        },
+        {
+          "method": "POST",
+          "path": "/gateway-payments/${paymentId}/cancel",
+          "norm": "gateway-payments/*/cancel"
+        }
+      ],
+      "touchesRoles": [
+        "customer",
+        "accountant",
+        "owner"
+      ]
+    },
+    {
       "id": "TS-SERVER-TESTS-CUSTOMER-FLEET-LINK-REGRESSION-TEST-TS",
       "file": "server/tests/customer-fleet-link-regression.test.ts",
       "kind": "UNIT_OR_API",
@@ -39329,8 +39519,7 @@
       "surface": "server",
       "describes": [
         "GET /customer-app/work",
-        "POST /customer-app/work/:id/approval-link",
-        "POST /customer-app/invoices/:id/pay-online"
+        "POST /customer-app/work/:id/approval-link"
       ],
       "cases": [
         "shows the approval card, the owing job and the pickup code to the customer who owns them",
@@ -39339,12 +39528,9 @@
         "agrees with the portal gate-pass endpoint on the pass and its state for the same card",
         "refuses staff with 403 instead of serving every customer",
         "mints a link the public approval page accepts, for the customer\\'s own estimate",
-        "answers 404 for another customer\\'s job and 409 when nothing awaits approval",
-        "refuses with the localized not-configured message and takes no payment",
-        "is a 404 for another customer\\'s invoice and a 409 for a settled one",
-        "refuses staff with 403"
+        "answers 404 for another customer\\'s job and 409 when nothing awaits approval"
       ],
-      "caseCount": 10,
+      "caseCount": 7,
       "touches": [
         {
           "method": "POST",
@@ -39375,11 +39561,6 @@
           "method": "GET",
           "path": "/api/v1/public/estimates/${encodeURIComponent(token)}",
           "norm": "public/estimates/*"
-        },
-        {
-          "method": "POST",
-          "path": "/customer-app/invoices/${ahmed.owingInvoice}/pay-online",
-          "norm": "customer-app/invoices/*/pay-online"
         }
       ],
       "touchesRoles": [
@@ -39708,7 +39889,8 @@
         "rejecting a whole estimate fans out one declined job per line",
         "the follow-up lifecycle",
         "tenant isolation",
-        "GET /reports/declined-jobs"
+        "GET /reports/declined-jobs",
+        "what declined work was worth, for a technician"
       ],
       "cases": [
         "creates a tracked declined job carrying the line value and reason",
@@ -39724,9 +39906,10 @@
         "cannot be created directly through the generic collection route",
         "does not serve another organization's declined job",
         "a customer-scoped principal sees none of it, even with estimates:v",
-        "sums lost and recovered revenue server-side"
+        "sums lost and recovered revenue server-side",
+        "is null on every route that carries it, and unchanged for the manager"
       ],
-      "caseCount": 14,
+      "caseCount": 15,
       "touches": [
         {
           "method": "POST",
@@ -39787,13 +39970,19 @@
           "method": "GET",
           "path": "/reports/declined-jobs",
           "norm": "reports/declined-jobs"
+        },
+        {
+          "method": "GET",
+          "path": "/declined-jobs/${id}/history",
+          "norm": "declined-jobs/*/history"
         }
       ],
       "touchesRoles": [
         "advisor",
         "manager",
         "test",
-        "customer"
+        "customer",
+        "technician"
       ]
     },
     {
@@ -48287,6 +48476,103 @@
       ]
     },
     {
+      "id": "TS-SERVER-TESTS-MANAGER-PAY-HIDDEN-TEST-TS",
+      "file": "server/tests/manager-pay-hidden.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "a manager reads the staff and payroll records without pay",
+        "a manager cannot write pay"
+      ],
+      "cases": [
+        "cannot order rows by net pay, which would rank people by what they earn",
+        "gets no cost breakdown figure, per employee or in the totals",
+        "gets no amount of one employee’s commission rule, and no statement figure",
+        "is refused with the shipped grants",
+        "is still refused when the organization grants the manager the whole hr module"
+      ],
+      "caseCount": 5,
+      "touches": [
+        {
+          "method": "GET",
+          "path": "/employees",
+          "norm": "employees"
+        },
+        {
+          "method": "POST",
+          "path": "/payroll/runs",
+          "norm": "payroll/runs"
+        },
+        {
+          "method": "POST",
+          "path": "/payroll/lines",
+          "norm": "payroll/lines"
+        },
+        {
+          "method": "POST",
+          "path": "/payroll/runs/${runId}/post",
+          "norm": "payroll/runs/*/post"
+        },
+        {
+          "method": null,
+          "path": "/export",
+          "norm": "export"
+        },
+        {
+          "method": "GET",
+          "path": "/employees/${employeeId}/cost-breakdown",
+          "norm": "employees/*/cost-breakdown"
+        },
+        {
+          "method": "GET",
+          "path": "/employee-cost-breakdowns",
+          "norm": "employee-cost-breakdowns"
+        },
+        {
+          "method": "POST",
+          "path": "/commissions/rules",
+          "norm": "commissions/rules"
+        },
+        {
+          "method": "GET",
+          "path": "/commissions/rules",
+          "norm": "commissions/rules"
+        },
+        {
+          "method": "POST",
+          "path": "/employees",
+          "norm": "employees"
+        },
+        {
+          "method": "PATCH",
+          "path": "/employees/${employeeId}",
+          "norm": "employees/*"
+        },
+        {
+          "method": "DELETE",
+          "path": "/payroll/lines/${lineId}",
+          "norm": "payroll/lines/*"
+        },
+        {
+          "method": "POST",
+          "path": "/payroll/runs/${runId}/draft",
+          "norm": "payroll/runs/*/draft"
+        },
+        {
+          "method": "PUT",
+          "path": "/employees/${employeeId}/cost-breakdown",
+          "norm": "employees/*/cost-breakdown"
+        }
+      ],
+      "touchesRoles": [
+        "hr",
+        "manager",
+        "owner",
+        "accountant",
+        "technician"
+      ]
+    },
+    {
       "id": "TS-SERVER-TESTS-MARKETING-AUTOMATION-TEST-TS",
       "file": "server/tests/marketing-automation.test.ts",
       "kind": "UNIT_OR_API",
@@ -49891,9 +50177,10 @@
       "cases": [
         "names the default bays with the word the app already uses for a bay",
         "creates every default bay and message template, in Arabic and English, for a new organization",
+        "names owner, manager and storekeeper as part-request approvers, and never replaces a list already set",
         "seeding twice does not duplicate the bays or the templates"
       ],
-      "caseCount": 3,
+      "caseCount": 4,
       "touches": [
         {
           "method": "POST",
@@ -49901,7 +50188,11 @@
           "norm": "auth/register"
         }
       ],
-      "touchesRoles": []
+      "touchesRoles": [
+        "owner",
+        "manager",
+        "parts"
+      ]
     },
     {
       "id": "TS-SERVER-TESTS-ORG-SETTINGS-TEST-TS",
@@ -50175,6 +50466,7 @@
         "is a technician’s act: a manager is not a technician here",
         "refuses every decision while D-096 is unset, and names the open decision",
         "lets only a configured role approve, and never the requester",
+        "lets the storekeeper see the queue can decide, and decide, under the list a new organization starts with",
         "refuses self-approval at the row too, whatever wrote it",
         "declines with a note, and a declined request is final",
         "cannot issue an unapproved request, and books nothing trying",
@@ -50189,7 +50481,7 @@
         "gives the queue to staff, with the approval configuration, and 404s another tenant",
         "refuses an unknown status filter"
       ],
-      "caseCount": 20,
+      "caseCount": 21,
       "touches": [
         {
           "method": "POST",
@@ -50207,6 +50499,11 @@
           "norm": "part-requests/*/approve"
         },
         {
+          "method": "GET",
+          "path": "/part-requests",
+          "norm": "part-requests"
+        },
+        {
           "method": "POST",
           "path": "/part-requests/${created.id}/decline",
           "norm": "part-requests/*/decline"
@@ -50220,11 +50517,6 @@
           "method": "GET",
           "path": "/portal/technician/parts",
           "norm": "portal/technician/parts"
-        },
-        {
-          "method": "GET",
-          "path": "/part-requests",
-          "norm": "part-requests"
         }
       ],
       "touchesRoles": [
@@ -51375,6 +51667,7 @@
         "Moyasar hosted checkout → webhook capture",
         "Moyasar tokenised card",
         "credit-note refunds to the card, through the gateway",
+        "a refund that left the card and is not in the books yet",
         "diagnostics"
       ],
       "cases": [
@@ -51393,11 +51686,15 @@
         "refunds the card, then records the credit-note refund and posts Dr 2300 / Cr outstanding payments",
         "leaves a refused refund retryable under the same key, and never pays it twice",
         "keeps a refund the gateway paid but the books could not record out of the retryable state",
+        "settles a refund whose reply was a 502 from the gateway record, booking it once",
+        "cannot be paid again once the job has settled it, and is booked exactly once",
+        "cannot be paid again when recording it failed after the gateway paid, and a retry books it",
+        "counts towards the approval limit of the next counter refund",
         "requires an Idempotency-Key, and refuses a payment from another invoice",
         "is refused to a role that cannot pay money out",
         "reports the payment gateway beside the other integrations"
       ],
-      "caseCount": 18,
+      "caseCount": 22,
       "touches": [
         {
           "method": "POST",
@@ -51460,6 +51757,21 @@
           "norm": "refund"
         },
         {
+          "method": "POST",
+          "path": "/gateway-refunds/${row!.id}/resolve",
+          "norm": "gateway-refunds/*/resolve"
+        },
+        {
+          "method": "POST",
+          "path": "/credit-notes/${cn}/refund",
+          "norm": "credit-notes/*/refund"
+        },
+        {
+          "method": "GET",
+          "path": "/gateway-payments/attention",
+          "norm": "gateway-payments/attention"
+        },
+        {
           "method": "GET",
           "path": "/diagnostics/integrations",
           "norm": "diagnostics/integrations"
@@ -51467,6 +51779,7 @@
       ],
       "touchesRoles": [
         "accountant",
+        "owner",
         "advisor",
         "manager"
       ]

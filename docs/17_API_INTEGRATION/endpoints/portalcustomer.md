@@ -10,14 +10,17 @@
 
 # API — portalcustomer
 
-**Status:** GENERATED · **Sources as of:** 2026-12-09 · 31 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-12-25 · 34 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
+| GET | `/api/v1/customer-app/card-payments` | portalcustomer:v | token | — | — | 1 | `server/src/routes/customer-payments.ts` |
+| POST | `/api/v1/customer-app/card-payments/:id/cancel` | portalcustomer:v | token | — | — | 1 | `server/src/routes/customer-payments.ts` |
+| POST | `/api/v1/customer-app/card-payments/:id/confirm` | portalcustomer:v | token | — | — | 1 | `server/src/routes/customer-payments.ts` |
 | POST | `/api/v1/customer-app/erasure-requests` | portalcustomer:v | token | — | — | 1 | `server/src/routes/pdpl.ts` |
 | GET | `/api/v1/customer-app/insurance` | portalcustomer:v | token | — | — | 4 | `server/src/routes/customer-app.ts` |
 | POST | `/api/v1/customer-app/insurance/incidents` | portalcustomer:v | token | — | — | 1 | `server/src/routes/customer-app.ts` |
-| POST | `/api/v1/customer-app/invoices/:id/pay-online` | portalcustomer:v | token | — | — | 1 | `server/src/routes/customer-work.ts` |
+| POST | `/api/v1/customer-app/invoices/:id/card-payment` | portalcustomer:v | token | — | — | 1 | `server/src/routes/customer-payments.ts` |
 | GET | `/api/v1/customer-app/loans` | portalcustomer:v | token | — | — | 5 | `server/src/routes/customer-app.ts` |
 | GET | `/api/v1/customer-app/marketplace` | portalcustomer:v | token | — | — | 1 | `server/src/routes/customer-app.ts` |
 | GET | `/api/v1/customer-app/notification-preferences` | portalcustomer:v | token | — | — | 1 | `server/src/routes/customer-notification-preferences.ts` |

@@ -50,8 +50,8 @@
     "capabilities": 18,
     "screensMapped": 472,
     "screensTotal": 472,
-    "endpointsMapped": 1613,
-    "endpointsTotal": 1613
+    "endpointsMapped": 1621,
+    "endpointsTotal": 1621
   },
   "capabilities": [
     {
@@ -1012,7 +1012,7 @@
       ],
       "objective": "OBJ-CASH",
       "objectiveName": "Shorten the cash cycle",
-      "endpointCount": 61,
+      "endpointCount": 66,
       "endpoints": [
         "API-POST-ACCOUNTING-SUPPLIER-BILLS-ID-PAYMENTS",
         "API-GET-CREDIT-NOTES",
@@ -1030,8 +1030,13 @@
         "API-POST-DEBIT-NOTES-ID-ISSUE",
         "API-POST-DEBIT-NOTES-ID-PAYMENTS",
         "API-POST-ESTIMATES-ID-INVOICE",
+        "API-POST-GATEWAY-PAYMENTS-ID-APPLY",
+        "API-POST-GATEWAY-PAYMENTS-ID-CANCEL",
         "API-POST-GATEWAY-PAYMENTS-ID-CONFIRM",
+        "API-POST-GATEWAY-PAYMENTS-ID-REFUND-UNAPPLIED",
         "API-GET-GATEWAY-PAYMENTS-ID-REFUNDS",
+        "API-GET-GATEWAY-PAYMENTS-ATTENTION",
+        "API-POST-GATEWAY-REFUNDS-ID-RESOLVE",
         "API-INVOICELINES-GET-LIST",
         "API-INVOICELINES-GETID",
         "API-GET-INVOICE-LINES-ID-HISTORY",
@@ -2813,14 +2818,17 @@
       "objective": "OBJ-RETENTION",
       "gate": "with no permission module of its own — the customer app renders inside the portal's `portalcustomer` module",
       "objectiveName": "Retain customers",
-      "endpointCount": 23,
+      "endpointCount": 26,
       "endpoints": [
+        "API-GET-CUSTOMER-APP-CARD-PAYMENTS",
+        "API-POST-CUSTOMER-APP-CARD-PAYMENTS-ID-CANCEL",
+        "API-POST-CUSTOMER-APP-CARD-PAYMENTS-ID-CONFIRM",
         "API-PATCH-CUSTOMER-APP-CATALOGUE-CANNED-JOBS-ID",
         "API-PATCH-CUSTOMER-APP-CATALOGUE-PARTS-ID",
         "API-POST-CUSTOMER-APP-ERASURE-REQUESTS",
         "API-GET-CUSTOMER-APP-INSURANCE",
         "API-POST-CUSTOMER-APP-INSURANCE-INCIDENTS",
-        "API-POST-CUSTOMER-APP-INVOICES-ID-PAY-ONLINE",
+        "API-POST-CUSTOMER-APP-INVOICES-ID-CARD-PAYMENT",
         "API-GET-CUSTOMER-APP-LOANS",
         "API-GET-CUSTOMER-APP-MARKETPLACE",
         "API-GET-CUSTOMER-APP-NOTIFICATION-PREFERENCES",
