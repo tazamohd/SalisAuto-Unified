@@ -1927,7 +1927,7 @@
     {
       "path": "27_TESTING_VALIDATION/TEST_CATALOG.md",
       "section": "27_TESTING_VALIDATION",
-      "bytes": 116721,
+      "bytes": 116725,
       "lines": 1395,
       "type": "GENERATED",
       "archived": false,
@@ -4193,8 +4193,8 @@
     {
       "path": "data-import/README.md",
       "section": "data-import",
-      "bytes": 15878,
-      "lines": 172,
+      "bytes": 16978,
+      "lines": 179,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,
@@ -4886,8 +4886,8 @@
     {
       "path": "gov-access/REGISTER.md",
       "section": "gov-access",
-      "bytes": 493440,
-      "lines": 1134,
+      "bytes": 493879,
+      "lines": 1136,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,
