@@ -13238,7 +13238,8 @@
       "server/drizzle/0212_workshop_card_accounts.sql",
       "server/drizzle/0213_checklist_photos_and_attention.sql",
       "server/drizzle/0214_repair_guide_steps.sql",
-      "server/drizzle/0215_technician_skills_and_efficiency_target.sql"
+      "server/drizzle/0215_technician_skills_and_efficiency_target.sql",
+      "server/drizzle/0216_customer_cash_by_invoice_branch.sql"
     ]
   },
   "authenticationSurface": [
