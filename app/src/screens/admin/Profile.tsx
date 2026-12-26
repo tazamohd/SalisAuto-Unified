@@ -11,6 +11,7 @@ import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { useIsMobile } from '@/lib/useMediaQuery'
+import { AccountPreferencesCard } from '@/screens/settings/AccountPreferences'
 
 /** The server's own `MIN_PASSWORD_LENGTH` (`server/src/auth/password.ts`) —
  *  checking a shorter one here would pass a form the server then 400s. */
@@ -81,7 +82,7 @@ function PasswordFields({
 }
 
 export function Profile() {
-  const { t, language, theme } = usePreferences()
+  const { t } = usePreferences()
   const { userName, roleLabel, user, live, status, updateProfile, changePassword } = useSession()
   const isMobile = useIsMobile()
   const toast = useToast()
@@ -250,14 +251,6 @@ export function Profile() {
               <MobileCardHeader title={t('Email')} />
               <MobileCardRow value={<span dir="ltr">{email || '—'}</span>} />
             </div>
-            <div className="py-2">
-              <MobileCardHeader title={t('Language')} />
-              <MobileCardRow value={language === 'ar' ? 'العربية' : 'English'} />
-            </div>
-            <div className="py-2">
-              <MobileCardHeader title={t('Theme')} />
-              <MobileCardRow value={theme === 'dark' ? t('Dark') : t('Light')} />
-            </div>
           </div>
         </Card>
 
@@ -282,6 +275,8 @@ export function Profile() {
           <Icon name="Check" size={16} />
           {t('Save Changes')}
         </Button>
+
+        <AccountPreferencesCard compact />
 
         <DeleteAccountSection compact />
       </div>
@@ -344,6 +339,8 @@ export function Profile() {
         <Icon name="Check" size={16} />
         {t('Save Changes')}
       </Button>
+
+      <AccountPreferencesCard />
 
       <DeleteAccountSection />
     </div>

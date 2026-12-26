@@ -178,8 +178,8 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/vehicle-storage/items` | vehicles:c | explicit | — | 2 |
 | POST | `/api/v1/vehicle-storage/items/:id/release` | vehicles:e | explicit | — | 1 |
 | GET | `/api/v1/vehicle-storage/summary` | vehicles:v | explicit | — | 1 |
-| GET | `/api/v1/vehicles` | vehicles:? | generated | — | 25 |
-| POST | `/api/v1/vehicles` | vehicles:? | generated | — | 35 |
+| GET | `/api/v1/vehicles` | vehicles:? | generated | — | 27 |
+| POST | `/api/v1/vehicles` | vehicles:? | generated | — | 37 |
 | DELETE | `/api/v1/vehicles/:id` | vehicles:? | generated | — | 4 |
 | GET | `/api/v1/vehicles/:id` | vehicles:? | generated | — | 11 |
 | PATCH | `/api/v1/vehicles/:id` | vehicles:? | generated | — | 8 |
