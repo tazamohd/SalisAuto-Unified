@@ -209,13 +209,22 @@ test('an impersonated-session gate is recognised (auth/impersonation/end)', () =
   assert.ok(g.guards.some((g2) => g2.kind === 'impersonation-session'))
 })
 
-test('extracted API: integration-center writes are gated via the write wrapper', () => {
+test('extracted API: integration-center writes are gated via their wrappers', () => {
   const api = extractApi(extractCollections())
   const put = api.find((e) => e.path === '/api/v1/integration-center/:key/credentials' && e.method === 'PUT')
   assert.ok(put, 'endpoint extracted')
   assert.equal(put.permissionModule, 'settings')
   assert.equal(put.permissionAction, 'e')
-  assert.ok(put.guards.some((g2) => g2.kind === 'permission' && g2.via === 'write'))
+  /* The card account's owner check runs first, so the guard is recorded from
+   * there. The write itself still goes through `write`, asserted below on a
+   * route that calls nothing else. */
+  assert.ok(put.guards.some((g2) => g2.kind === 'permission' && g2.via === 'ownerFor'))
+
+  const sync = api.find((e) => e.path === '/api/v1/integration-center/:key/sync' && e.method === 'PUT')
+  assert.ok(sync, 'endpoint extracted')
+  assert.equal(sync.permissionModule, 'settings')
+  assert.equal(sync.permissionAction, 'e')
+  assert.ok(sync.guards.some((g2) => g2.kind === 'permission' && g2.via === 'write'))
 })
 
 test('extracted API: the document-verification checks are gated via runVerification', () => {
