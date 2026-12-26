@@ -5,7 +5,7 @@
  *  level security already limits it to what the caller may see) and returns
  *  rows, or `undefined` when nothing matched.
  */
-import { and, asc, eq, isNull } from 'drizzle-orm'
+import { and, asc, eq, isNull, ne } from 'drizzle-orm'
 import { documentExpirySettings, expiryAlerts, vehicleDocuments, vehicles } from '../../db/schema'
 import type { Tx } from '../../db/tenant'
 
@@ -99,8 +99,10 @@ export async function softDeleteVehicleDocument(
 
 /* ──────────────────────────────────────────────────────────── alerts */
 
-/** The live, unacknowledged alerts, soonest expiry first, at most `limit`. */
-export function listOpenAlerts(tx: Tx, limit: number) {
+/** The live, unacknowledged alerts, soonest expiry first, at most `limit`. A
+ *  driver's alert names a person and says when their licence or iqama runs
+ *  out, so it is left out unless `driverPapers` says the caller may have it. */
+export function listOpenAlerts(tx: Tx, limit: number, driverPapers: boolean) {
   return tx
     .select({
       id: expiryAlerts.id,
@@ -120,7 +122,7 @@ export function listOpenAlerts(tx: Tx, limit: number) {
       acknowledgedAt: expiryAlerts.acknowledgedAt,
     })
     .from(expiryAlerts)
-    .where(and(isNull(expiryAlerts.deletedAt), isNull(expiryAlerts.acknowledgedAt)))
+    .where(and(isNull(expiryAlerts.deletedAt), isNull(expiryAlerts.acknowledgedAt), driverPapers ? undefined : ne(expiryAlerts.subjectKind, 'driver')))
     .orderBy(asc(expiryAlerts.expiryDate))
     .limit(limit)
 }

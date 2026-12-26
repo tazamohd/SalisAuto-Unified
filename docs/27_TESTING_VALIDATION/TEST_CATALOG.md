@@ -12,7 +12,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-12-26
 
-1333 spec files containing 12677 test cases.
+1334 spec files containing 12682 test cases.
 
 ## What this document claims, and what it does not
 
@@ -22,7 +22,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
-| UNIT_OR_API | 976 | 9186 | Handler behaviour, repository seam, presentation |
+| UNIT_OR_API | 977 | 9191 | Handler behaviour, repository seam, presentation |
 | E2E | 146 | 975 | Whole journeys through the browser, including content assertions |
 | FINANCIAL_INTEGRITY | 81 | 853 | Money arithmetic, VAT, invoice and payment consistency |
 | CONTRACT | 61 | 750 | The shared rule functions both sides depend on |
@@ -35,8 +35,8 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Surface | Suites | Cases |
 | --- | --- | --- |
-| server | 450 | 5658 |
-| app | 673 | 5521 |
+| server | 451 | 5662 |
+| app | 673 | 5522 |
 | browser | 165 | 1107 |
 
 ## Suites
@@ -269,7 +269,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/component/accounting-report-suite.test.tsx` | UNIT_OR_API | 5 | owner |
 | `app/tests/component/accounting/AccountsReceivableOverdue.test.tsx` | UNIT_OR_API | 5 | owner |
 | `app/tests/component/accounting/AssetsManagement.test.tsx` | UNIT_OR_API | 1 | — |
-| `app/tests/component/accounting/BankOpeningBalance.test.tsx` | UNIT_OR_API | 22 | accountant, owner, manager |
+| `app/tests/component/accounting/BankOpeningBalance.test.tsx` | UNIT_OR_API | 23 | accountant, owner, manager |
 | `app/tests/component/accounting/ChartOfAccounts.test.tsx` | UNIT_OR_API | 1 | — |
 | `app/tests/component/accounting/EquityManagement.test.tsx` | UNIT_OR_API | 1 | — |
 | `app/tests/component/accounting/ExpenseForm.test.tsx` | UNIT_OR_API | 17 | accountant, manager |
@@ -1062,12 +1062,13 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `server/tests/diagnostic-report-scope.test.ts` | UNIT_OR_API | 5 | owner, procurement |
 | `server/tests/diagnostics-write.test.ts` | UNIT_OR_API | 8 | technician, parts, owner, advisor, frontdesk, procurement |
 | `server/tests/document-chain.test.ts` | UNIT_OR_API | 13 | advisor, owner, accountant, parts, frontdesk, manager, callcenter |
-| `server/tests/document-expiry.test.ts` | UNIT_OR_API | 20 | owner, hr, customer |
+| `server/tests/document-expiry.test.ts` | UNIT_OR_API | 23 | parts, owner, manager, advisor, frontdesk, technician, qc, accountant, callcenter, hr, customer |
 | `server/tests/document-numbering.test.ts` | UNIT_OR_API | 14 | manager, owner, customer |
 | `server/tests/document-storage-boundary.test.ts` | UNIT_OR_API | 9 | — |
 | `server/tests/document-template-starters.test.ts` | UNIT_OR_API | 5 | — |
 | `server/tests/document-verification.test.ts` | UNIT_OR_API | 10 | advisor, parts |
 | `server/tests/driver-gate-pass-envelope.test.ts` | UNIT_OR_API | 2 | owner |
+| `server/tests/driver-reminder-details-migration.test.ts` | UNIT_OR_API | 1 | — |
 | `server/tests/drivers.test.ts` | UNIT_OR_API | 8 | advisor, technician, customer |
 | `server/tests/email-delivery-boundary.test.ts` | UNIT_OR_API | 18 | owner, parts, manager, accountant |
 | `server/tests/employee-cost.test.ts` | UNIT_OR_API | 12 | hr, manager, accountant, technician, advisor |

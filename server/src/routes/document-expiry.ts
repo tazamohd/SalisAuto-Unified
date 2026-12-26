@@ -16,7 +16,8 @@
  *  only. MM-01's own document screens use the same grant for the same
  *  reason: a driver's licence is read next to the car they drive, and there
  *  is no `drivers` module to hang it on yet (see
- *  `docs/gov-access/vehicle-driver-documents.md`).
+ *  `docs/gov-access/vehicle-driver-documents.md`). A driver's own alerts are in
+ *  the list only for a caller who also holds `e`.
  *
  *  **What the list says.** A row says what expires, when it expires, how many
  *  days are left and how loudly. It does not say what happens next, because
