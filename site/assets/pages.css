@@ -230,3 +230,52 @@ ol.steps, ol.stage-list { list-style: none; padding-inline-start: 0; }
   .vm-grid, .contact-grid, .steps, .coming-grid { grid-template-columns: minmax(0, 1fr); }
   .steps::before { display: none; }
 }
+
+/* ---------- SALIS AUTO page ---------- */
+.salis-hero { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 3rem; align-items: center; }
+.salis-hero h1 { font-size: clamp(2.6rem, 7vw, 4.6rem); line-height: 1.05; }
+.salis-hero .salis-tag { margin: 1.4rem 0 0; }
+.salis-hero .hero-cta { margin: 1.4rem 0 .8rem; }
+.salis-opens { color: var(--muted); font-size: .88rem; }
+.salis-logo { width: min(100%, 380px); height: auto; justify-self: center; }
+.salis .section { padding-top: 3.5rem; padding-bottom: 3.5rem; }
+.salis .section-head { margin-bottom: 2rem; }
+.salis-story { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: 1rem 3rem; align-items: start; }
+.salis-prose { display: grid; gap: 1.2rem; max-width: 40rem; }
+.salis-prose p { color: var(--muted); font-size: 1.08rem; line-height: 1.8; }
+.salis-prose p:first-child { color: var(--text); }
+.salis-who { list-style: none; border-top: 1px solid var(--border-2); }
+.salis-who a { display: grid; grid-template-columns: minmax(0, 14rem) minmax(0, 1fr) auto; gap: .3rem 2rem; align-items: baseline; padding: 1.25rem 0; border-bottom: 1px solid var(--border-2); color: var(--muted); transition: color .2s var(--ease); }
+.salis-who a:hover, .salis-who a:focus-visible { color: var(--text); }
+.salis-who b { color: var(--text); font-size: 1.15rem; font-weight: 600; }
+.salis-who .arrow { color: var(--cyan); }
+.salis-job { list-style: none; counter-reset: job; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 1.4rem; }
+.salis-job li { counter-increment: job; position: relative; padding-top: 2.9rem; }
+.salis-job li::before { content: counter(job); position: absolute; top: 0; inset-inline-start: 0; z-index: 1; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: #0f192b; border: 2px solid var(--cyan); color: var(--text); font-weight: 600; font-size: .92rem; }
+.salis-job li::after { content: ""; position: absolute; top: 16px; inset-inline-start: 34px; width: calc(100% + 1.4rem - 34px); height: 2px; background: var(--cyan); opacity: .45; }
+.salis-job li:last-child::before { border-color: var(--amber-2); }
+.salis-job li:last-child::after { display: none; }
+.salis-job h3 { font-size: 1.05rem; margin-bottom: .4rem; }
+.salis-job p { color: var(--muted); font-size: .93rem; line-height: 1.6; }
+.salis-more { margin-top: 2rem; }
+.salis .cta-inner .hero-cta { justify-content: center; margin: 0; }
+.nav-links a, .nav-actions { white-space: nowrap; }
+@media (max-width: 1200px) and (min-width: 901px) {
+  .nav-links { gap: 1.05rem; font-size: .88rem; }
+  .nav-links a[href$="roi-calculator/"] { display: none; } /* still in the footer */
+  .hero { overflow-x: clip; }
+}
+@media (max-width: 900px) {
+  .salis-hero, .salis-story { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
+  .page-hero.salis-hero { padding-top: 4.5rem; }
+  .salis-logo { order: -1; width: min(56%, 230px); justify-self: start; margin: 0 0 -1.6rem; margin-inline-start: -.6rem; }
+  .salis .section { padding-top: 2.6rem; padding-bottom: 2.6rem; }
+  .salis-story .section-head { margin-bottom: .4rem; }
+  .salis-who a { grid-template-columns: minmax(0, 1fr) auto; }
+  .salis-who a > span:not(.arrow) { grid-column: 1; }
+  .salis-who .arrow { grid-column: 2; grid-row: 1; }
+  .salis-job { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .salis-job li { padding: 0 0 1.7rem; padding-inline-start: 3.2rem; min-height: 34px; }
+  .salis-job li:last-child { padding-bottom: 0; }
+  .salis-job li::after { top: 34px; inset-inline-start: 16px; width: 2px; height: calc(100% - 34px); }
+}
