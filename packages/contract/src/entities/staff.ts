@@ -31,7 +31,7 @@
  *  are absent from the create and update schemas — the server owns them.
  */
 import { z } from 'zod'
-import { isoDate, nonEmpty, ulid } from '../primitives'
+import { calendarDay, isoDate, nonEmpty, ulid } from '../primitives'
 import { appRow } from './common'
 
 /* ------------------------------------------------------------------ shifts */
@@ -67,7 +67,11 @@ function refineShiftWindow(
 const staffScheduleFields = z.object({
   /** A real `employees` row of this tenant (composite FK). */
   employeeId: ulid,
-  workDate: isoDate,
+  /* A real day, within years the overlap arithmetic and Postgres both hold. */
+  workDate: calendarDay.refine(
+    (value) => value >= '1900-01-01' && value <= '2200-12-31',
+    'Use a date between 1900 and 2200.',
+  ),
   startMinute: z.number().int().min(0).max(MINUTES_PER_DAY - 1),
   endMinute: z.number().int().min(1).max(MINUTES_PER_DAY * 2),
   roleLabel: z.string().max(80).optional(),

@@ -197,6 +197,12 @@ const SURFACES: readonly PortalConfig[] = [
         screen: 'Technician-Portal-Attendance',
       },
       {
+        to: '/my-training',
+        icon: 'Award',
+        label: 'My certificates and training',
+        screen: 'My-Training',
+      },
+      {
         to: '/technician-portal-guides',
         icon: 'BookOpen',
         label: 'Repair Guides',

@@ -103,6 +103,7 @@ import { registerJobTotalsRoutes } from './routes/job-totals'
 /* CC-02: expected duration advice and the comeback link. */
 import { registerExpectedDurationRoutes } from './routes/expected-duration'
 import { registerTechnicianLeaderboardRoutes } from './routes/technician-leaderboard'
+import { registerTechnicianKpiRoutes } from './routes/technician-kpis'
 import { registerWorkshopReportRoutes } from './routes/workshop-reports'
 import { registerDeclinedJobsReportRoutes } from './routes/declined-jobs-report'
 import { registerDeliveryRoutes } from './routes/delivery'
@@ -171,7 +172,10 @@ import {
 } from './security/user-access'
 import type { Principal } from './db/tenant'
 /* ── BLK-013 pack U: staff scheduling & reviews ── */
+import { registerRotationRoutes } from './routes/rotation'
 import { registerPerformanceReviewRoutes } from './routes/performance-reviews'
+import { registerCertificationRoutes } from './routes/certifications'
+import { registerTrainingSessionRoutes } from './routes/training-sessions'
 /* ── end pack U ── */
 /* ── a6-defects/DEF-010 ── */
 import { registerPlatformReadAudit } from './audit/platform-reads'
@@ -1074,6 +1078,7 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       registerApprovalRoutes(api, { db: deps.db })
       registerWorkshopReportRoutes(api, { db: deps.db, env: deps.env })
       registerTechnicianLeaderboardRoutes(api, { db: deps.db })
+      registerTechnicianKpiRoutes(api, { db: deps.db })
       registerDeclinedJobsReportRoutes(api, { db: deps.db, env: deps.env })
       registerObdRoutes(api, {
         db: deps.db,
@@ -1267,6 +1272,12 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       /* ── end CC-01 ── */
       /* ── BLK-013 pack U: staff scheduling & reviews ── */
       registerPerformanceReviewRoutes(api, { db: deps.db })
+      registerRotationRoutes(api, { db: deps.db })
+      registerCertificationRoutes(api, {
+        db: deps.db,
+        documentStore: createLocalDocumentStore(deps.env.DOCUMENT_STORAGE_DIR),
+      })
+      registerTrainingSessionRoutes(api, { db: deps.db })
       /* ── end pack U ── */
       /* ── RBAC matrix (admin) ── */
       registerRbacMatrixRoutes(api, { db: deps.db })

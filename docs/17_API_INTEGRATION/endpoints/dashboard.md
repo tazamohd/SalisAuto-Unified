@@ -25,7 +25,7 @@
 | GET | `/api/v1/dashboard-widgets/:id/history` | dashboard:v | token | — | — | 1 | `server/src/routes/history.ts` |
 | PUT | `/api/v1/dashboard-widgets/:widgetKey` | dashboard:e | token | — | — | 4 | `server/src/routes/dashboard-widgets.ts` |
 | GET | `/api/v1/dashboard-widgets/export` | dashboard:? | token | `dashboardWidgetPrefs` | — | 3 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| GET | `/api/v1/notifications` | dashboard:? | token | `notifications` | — | 7 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/notifications` | dashboard:? | token | `notifications` | — | 8 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/notifications` | dashboard:? | token | `notifications` | — | 4 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | DELETE | `/api/v1/notifications/:id` | dashboard:? | token | `notifications` | — | 3 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/notifications/:id` | dashboard:? | token | `notifications` | — | 6 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |

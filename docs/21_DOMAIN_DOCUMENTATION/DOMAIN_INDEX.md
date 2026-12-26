@@ -12,7 +12,7 @@
 
 # Domain documentation
 
-**Status:** GENERATED · **Sources as of:** 2026-12-25 · 18 domains
+**Status:** GENERATED · **Sources as of:** 2026-12-26 · 18 domains
 
 One document per domain, all to the same standard: purpose, actors and their data scopes, entities and relationships, API surface, business rules, lifecycles, screens, and the gaps. Derived from the registries, so a domain document cannot quietly fall behind the code it describes.
 
@@ -25,13 +25,13 @@ One document per domain, all to the same standard: purpose, actors and their dat
 | Procurement | [CAP-PROCUREMENT](PROCUREMENT.md) | 17 | 40 | 4 | 17 of 17 | 17 data-backed |
 | Invoicing and payments | [CAP-BILLING](BILLING.md) | 13 | 66 | 4 | 12 of 13 | 12 data-backed, 1 external dependency |
 | Accounting and finance | [CAP-ACCOUNTING](ACCOUNTING.md) | 43 | 253 | 29 | 42 of 43 | 42 data-backed, 1 external dependency |
-| HR and payroll | [CAP-HR](HR.md) | 21 | 134 | 12 | 19 of 21 | 19 data-backed, 2 external dependency |
+| HR and payroll | [CAP-HR](HR.md) | 22 | 163 | 12 | 20 of 22 | 20 data-backed, 2 external dependency |
 | CRM and sales | [CAP-CRM](CRM.md) | 30 | 114 | 9 | 25 of 30 | 25 data-backed, 5 external dependency |
 | Reporting and analytics | [CAP-REPORTING](REPORTING.md) | 18 | 5 | 0 | 18 of 18 | 18 data-backed |
 | Approvals, governance and compliance | [CAP-GOVERNANCE](GOVERNANCE.md) | 8 | 72 | 7 | 8 of 8 | 8 data-backed |
-| Portals and channels | [CAP-PORTALS](PORTALS.md) | 42 | 18 | 0 | 40 of 42 | 40 data-backed, 2 external dependency |
+| Portals and channels | [CAP-PORTALS](PORTALS.md) | 42 | 19 | 0 | 40 of 42 | 40 data-backed, 2 external dependency |
 | AI and automation | [CAP-AI](AI.md) | 22 | 51 | 6 | 13 of 22 | 13 data-backed, 9 external dependency |
-| Administration and platform | [CAP-PLATFORM](PLATFORM.md) | 58 | 238 | 13 | 53 of 58 | 53 data-backed, 5 external dependency |
+| Administration and platform | [CAP-PLATFORM](PLATFORM.md) | 59 | 240 | 13 | 53 of 59 | 53 data-backed, 1 no backend, 5 external dependency |
 | Identity and access | [CAP-IDENTITY](IDENTITY.md) | 30 | 47 | 0 | 14 of 30 | 16 content only, 14 data-backed |
 | Public website and acquisition | [CAP-WEBSITE](WEBSITE.md) | 43 | 2 | 0 | 7 of 43 | 36 content only, 7 data-backed |
 | Customer mobile application | [CAP-CUSTOMERAPP](CUSTOMERAPP.md) | 11 | 26 | 0 | 11 of 11 | 11 data-backed |

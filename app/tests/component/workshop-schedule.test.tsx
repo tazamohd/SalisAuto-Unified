@@ -9,6 +9,19 @@ import { removeFixtureRows, seedFixtureRows } from '@/data/repository/mock'
 import { todayIso } from '@/screens/portals/portal-data'
 import { renderWithProviders } from '../helpers/render'
 
+/* The day length behind the utilisation bar is the server's (PR K); the
+ * fixture build has no server, so it is stubbed with four hours for one
+ * seeded technician. */
+const dayLength = vi.hoisted(() => ({ technicianId: '' }))
+vi.mock('@/data/repository/apis-technician-kpis', () => ({
+  technicianKpiApi: {
+    dayLengths: async (date: string) => ({
+      date,
+      technicians: [{ technicianId: dayLength.technicianId, minutes: 240 }],
+    }),
+  },
+}))
+
 /** The schedule over the real `appointments` collection
  *  (AppointmentsCalendar.dc.html). */
 describe('AppointmentCalendar', () => {
@@ -182,11 +195,23 @@ describe('BookAppointment', () => {
 })
 
 describe('TechnicianSchedule', () => {
-  it('lists technicians with a utilization bar', async () => {
-    renderWithProviders(<TechnicianSchedule />, { role: 'owner' })
-    await screen.findByRole('heading', { name: 'Technician Schedule' })
-    // Every technician is listed, with a utilization progressbar each.
-    expect((await screen.findAllByRole('progressbar')).length).toBeGreaterThan(0)
+  it('draws utilisation over the technician’s own day, and none where the day length is unknown', async () => {
+    const collections = repository as unknown as Record<CollectionKey, Collection<Record<string, unknown>>>
+    seedFixtureRows(collections.technicians, [{ name: 'Rota Bar Tech', specialty: 'Electrical' }])
+    seedFixtureRows(collections.appointments, [
+      { cust: 'Booked For Bar', tech: 'Rota Bar Tech', time: '9:00 AM', svc: 'Maintenance', veh: 'Toyota', mins: 60, scheduledDate: todayIso() },
+    ])
+    const listed = await collections.technicians.list({ pageSize: 100 })
+    dayLength.technicianId = String(listed.rows.find((row) => row.name === 'Rota Bar Tech')?._id)
+    try {
+      renderWithProviders(<TechnicianSchedule />, { role: 'owner' })
+      /* 60 booked minutes of 240. Only that technician has a bar. */
+      expect(await screen.findByRole('progressbar')).toHaveAttribute('aria-valuenow', '25')
+      expect(screen.getAllByText('Not available').length).toBeGreaterThan(0)
+    } finally {
+      removeFixtureRows(collections.appointments, (row) => row.cust === 'Booked For Bar')
+      removeFixtureRows(collections.technicians, (row) => row.name === 'Rota Bar Tech')
+    }
   })
 
   it("groups today's appointments under their technician, and leaves other days out", async () => {
