@@ -1604,6 +1604,8 @@ Object.assign(EXPECTED_TEXT, {
   '/odoo-import': 'from Odoo',
   '/notification-settings': 'Notification settings',
   '/system-status': 'System status',
+  '/certifications': 'Certificates',
+  '/my-training': 'My certificates and training',
   // The three ungated public links, visited here with no token and (in the
   // smoke build) no VITE_API_URL. Each must render its own refusal rather
   // than a blank page or the sign-in screen. Estimate approval checks the API
