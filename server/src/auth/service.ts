@@ -43,6 +43,8 @@ import { writeAudit } from '../audit/audit'
 import {
   branches,
   customers,
+  customerPinDevices,
+  customerPins,
   deviceTokens,
   notificationPreferences,
   organizations,
@@ -3503,8 +3505,9 @@ export function createAuthService(deps: AuthDeps) {
      *  **What goes:** the ability to sign in and everything that identifies
      *  the person *as an account* — every session, every push device and
      *  preference, the password, and the name and email on the `users` row,
-     *  which is overwritten rather than kept behind a flag. `status` becomes
-     *  `deleted`, which `login` already refuses.
+     *  which is overwritten rather than kept behind a flag. A customer's
+     *  mobile number, PIN and trusted devices are erased with them. `status`
+     *  becomes `deleted`, which `login` already refuses.
      *
      *  **What stays, and why:** the row's id and role, so the audit trail —
      *  append-only by design — still resolves "who did this" to *a* deleted
@@ -3586,6 +3589,10 @@ export function createAuthService(deps: AuthDeps) {
          * and email have just been overwritten must not leave behind a list of
          * the devices the person used. */
         await tx.delete(userLoginDevices)
+        /* A customer's PIN and the devices trusted for it (owner decision,
+         * 26 December 2026). Revoked and soft-deleted rows go too. */
+        await tx.delete(customerPinDevices).where(eq(customerPinDevices.userId, principal.userId))
+        await tx.delete(customerPins).where(eq(customerPins.userId, principal.userId))
         const sessionsRevoked = await revokeAllSessions(tx, principal)
 
         await tx
@@ -3596,6 +3603,7 @@ export function createAuthService(deps: AuthDeps) {
             email: `deleted+${row.id.toLowerCase()}@deleted.invalid`,
             name: 'Deleted user',
             nameAr: null,
+            ...(row.role === 'customer' ? { phone: null } : {}),
             passwordHash: null,
             customerId: null,
             actingRole: null,

@@ -1839,8 +1839,8 @@
     {
       "path": "22_PORTALS_CHANNELS/MOBILE_RELEASE.md",
       "section": "22_PORTALS_CHANNELS",
-      "bytes": 19020,
-      "lines": 366,
+      "bytes": 25856,
+      "lines": 496,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,
@@ -1927,8 +1927,8 @@
     {
       "path": "27_TESTING_VALIDATION/TEST_CATALOG.md",
       "section": "27_TESTING_VALIDATION",
-      "bytes": 116129,
-      "lines": 1388,
+      "bytes": 116279,
+      "lines": 1390,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
