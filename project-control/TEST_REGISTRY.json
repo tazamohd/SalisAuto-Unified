@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1328,
-    "cases": 12624,
+    "suites": 1329,
+    "cases": 12627,
     "byKind": {
       "INVENTORY_INTEGRITY": 504,
       "ACCESSIBILITY": 22,
       "E2E": 975,
       "FINANCIAL_INTEGRITY": 805,
       "SECURITY": 364,
-      "UNIT_OR_API": 9181,
+      "UNIT_OR_API": 9184,
       "CONTRACT": 750,
       "DATA_FIDELITY": 23
     }
@@ -39977,13 +39977,25 @@
         "never sees another tenant\\'s documents",
         "uses the lead times the tenant configured",
         "files the alert in the inbox, once, with the subject\\'s own reference",
+        "files a driver\\'s alert in the shared inbox without the name, the document or the date",
         "the daily job sweeps the tenants that are due, and not the ones that were swept today",
         "lists the outstanding alerts, soonest expiry first",
+        "shows a driver\\'s alerts to those who look after the documents, and to nobody else",
         "refuses a role without the vehicles grant (403)",
         "refuses a customer (403)"
       ],
-      "caseCount": 20,
+      "caseCount": 22,
       "touches": [
+        {
+          "method": null,
+          "path": "/dashboard",
+          "norm": "dashboard"
+        },
+        {
+          "method": "GET",
+          "path": "/notifications",
+          "norm": "notifications"
+        },
         {
           "method": "PUT",
           "path": "/document-expiry/settings",
@@ -39996,7 +40008,15 @@
         }
       ],
       "touchesRoles": [
+        "parts",
         "owner",
+        "manager",
+        "advisor",
+        "frontdesk",
+        "technician",
+        "qc",
+        "accountant",
+        "callcenter",
         "hr",
         "customer"
       ]
@@ -40188,6 +40208,21 @@
       "touchesRoles": [
         "owner"
       ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-DRIVER-REMINDER-DETAILS-MIGRATION-TEST-TS",
+      "file": "server/tests/driver-reminder-details-migration.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "driver reminders already in the inbox"
+      ],
+      "cases": [
+        "lose the name and the date, deleted ones included, and nothing else changes"
+      ],
+      "caseCount": 1,
+      "touches": [],
+      "touchesRoles": []
     },
     {
       "id": "TS-SERVER-TESTS-DRIVERS-TEST-TS",

@@ -371,6 +371,39 @@ describe('the expiry sweep', () => {
     expect(again).toHaveLength(1)
   })
 
+  it('files a driver\'s alert in the shared inbox without the name, the document or the date', async () => {
+    const name = `Inbox Driver ${ulid().slice(-6)}`
+    const expiresOn = dayFromToday(6)
+    const driverId = await driver(name, expiresOn, { iqamaExpiresOn: expiresOn })
+
+    const notifier = createNotifier({ db: harness.handle.db, push: createMockPushTransport() })
+    await sweepExpiry({ db: harness.handle.db, notifier }, { orgId: SEED.orgId, today: TODAY })
+
+    const filed = await asPlatform(harness, async (tx) => {
+      const rows = await tx.execute(sql`
+        select n.title, n.message, n.link
+          from notifications n
+          join expiry_alerts a on a.notification_id = n.id
+         where a.org_id = ${SEED.orgId} and a.subject_id = ${driverId}
+      `)
+      return rows as unknown as { title: string; message: string; link: string }[]
+    })
+    expect(filed.length).toBeGreaterThanOrEqual(2)
+    for (const row of filed) {
+      expect(row).toEqual({
+        title: 'A driver document is close to its expiry date',
+        message: '—',
+        link: '/dashboard',
+      })
+    }
+
+    /* As the inbox gives it to a role with no vehicles grant at all. */
+    const inbox = await http.get('/notifications?pageSize=200', await harness.token('parts'))
+    expect(inbox.statusCode, inbox.body).toBe(200)
+    expect(inbox.body).toContain('A driver document is close to its expiry date')
+    expect(inbox.body).not.toContain(name)
+  })
+
   it('the daily job sweeps the tenants that are due, and not the ones that were swept today', async () => {
     const vehicleId = await vehicle('EXR 1005')
     await document(vehicleId, 'registration', dayFromToday(45))
@@ -425,6 +458,33 @@ describe('GET /document-expiries', () => {
     expect(body.truncated).toBe(false)
     const dates = body.rows.map((r) => r.expiryDate)
     expect([...dates].sort()).toEqual(dates)
+  })
+
+  it('shows a driver\'s alerts to those who look after the documents, and to nobody else', async () => {
+    const plate = `EXR ${ulid().slice(-4)}`
+    const vehicleId = await vehicle(plate)
+    await document(vehicleId, 'registration', dayFromToday(5))
+    const name = `Listed Driver ${ulid().slice(-6)}`
+    const driverId = await driver(name, dayFromToday(5), { iqamaExpiresOn: dayFromToday(5) })
+    await sweepExpiry({ db: harness.handle.db }, { orgId: SEED.orgId, today: TODAY })
+    expect((await alertsFor()).some((a) => a.subjectId === driverId)).toBe(true)
+
+    for (const role of ['owner', 'manager', 'advisor', 'frontdesk'] as const) {
+      const response = await http.get('/document-expiries', await harness.token(role))
+      expect(response.statusCode, response.body).toBe(200)
+      const labels = (response.json() as AlertList).rows.map((r) => r.subjectLabel)
+      expect(labels, role).toContain(name)
+      expect(labels, role).toContain(plate)
+    }
+
+    for (const role of ['technician', 'qc', 'accountant', 'callcenter'] as const) {
+      const response = await http.get('/document-expiries', await harness.token(role))
+      expect(response.statusCode, response.body).toBe(200)
+      const rows = (response.json() as AlertList).rows
+      expect(rows.map((r) => r.subjectLabel), role).toContain(plate)
+      expect(rows.some((r) => r.kind === 'driving_licence' || r.kind === 'iqama'), role).toBe(false)
+      expect(response.body, role).not.toContain(name)
+    }
   })
 
   it('refuses a role without the vehicles grant (403)', async () => {
