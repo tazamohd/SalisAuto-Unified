@@ -5519,5 +5519,6 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "Pay with mada, Visa or Mastercard.": "ادفع بمدى أو فيزا أو ماستركارد.",
 
   /* ── LIVE-D07: technician load ── */
+  "General Service": "خدمة عامة",
   "Open job cards assigned to each technician. Finished, cancelled and unassigned cards are not counted.": "بطاقات العمل المفتوحة المسندة إلى كل فني. لا تُحتسب البطاقات المنتهية أو الملغاة أو غير المسندة.",
 }
