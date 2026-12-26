@@ -12,7 +12,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-12-26
 
-1375 spec files containing 13101 test cases.
+1376 spec files containing 13111 test cases.
 
 ## What this document claims, and what it does not
 
@@ -22,21 +22,21 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
-| UNIT_OR_API | 1002 | 9535 | Handler behaviour, repository seam, presentation |
+| UNIT_OR_API | 1002 | 9541 | Handler behaviour, repository seam, presentation |
 | E2E | 154 | 987 | Whole journeys through the browser, including content assertions |
 | FINANCIAL_INTEGRITY | 84 | 904 | Money arithmetic, VAT, invoice and payment consistency |
 | CONTRACT | 66 | 762 | The shared rule functions both sides depend on |
 | INVENTORY_INTEGRITY | 37 | 504 | Stock movement, reservation, procurement receipt arithmetic |
 | SECURITY | 23 | 364 | Permission grants, tenant isolation, segregation of duties, session handling |
 | ACCESSIBILITY | 5 | 22 | Axe sweeps, ratcheted per route and viewport |
-| DATA_FIDELITY | 4 | 23 | That the seeded data matches what the design bundle carried |
+| DATA_FIDELITY | 5 | 27 | That the seeded data matches what the design bundle carried |
 
 ## By surface
 
 | Surface | Suites | Cases |
 | --- | --- | --- |
-| server | 465 | 5904 |
-| app | 687 | 5675 |
+| server | 465 | 5909 |
+| app | 688 | 5680 |
 | browser | 173 | 1119 |
 
 ## Suites
@@ -566,6 +566,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/component/technician-kb-search.test.tsx` | UNIT_OR_API | 6 | technician |
 | `app/tests/component/technician-kpis.test.tsx` | UNIT_OR_API | 7 | technician, hr, advisor, owner |
 | `app/tests/component/technician-leaderboards.test.tsx` | UNIT_OR_API | 9 | owner |
+| `app/tests/component/technician-load-coherence.test.tsx` | DATA_FIDELITY | 4 | owner |
 | `app/tests/component/technician-management.test.tsx` | UNIT_OR_API | 7 | owner |
 | `app/tests/component/technician-my-jobs-phone.test.tsx` | UNIT_OR_API | 3 | qc, technician |
 | `app/tests/component/technician-my-jobs-work.test.tsx` | UNIT_OR_API | 15 | technician, qc |
@@ -642,7 +643,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/component/workshop-job-card-issued-parts.test.tsx` | UNIT_OR_API | 3 | owner, technician |
 | `app/tests/component/workshop-job-cards-technician.test.tsx` | UNIT_OR_API | 1 | owner |
 | `app/tests/component/workshop-job-cards.test.tsx` | UNIT_OR_API | 8 | owner, technician |
-| `app/tests/component/workshop-job-detail.test.tsx` | UNIT_OR_API | 6 | owner, technician, parts |
+| `app/tests/component/workshop-job-detail.test.tsx` | UNIT_OR_API | 7 | owner, technician, parts |
 | `app/tests/component/workshop-list-paging.test.tsx` | UNIT_OR_API | 3 | technician, advisor, manager |
 | `app/tests/component/workshop-live-wiring.test.tsx` | UNIT_OR_API | 27 | owner, manager, technician, customer |
 | `app/tests/component/workshop-obd-bridge.test.tsx` | UNIT_OR_API | 4 | technician |
@@ -1361,7 +1362,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `server/tests/taxes-edge-cases.test.ts` | ACCESSIBILITY | 5 | owner, accountant |
 | `server/tests/taxes.test.ts` | ACCESSIBILITY | 7 | owner, accountant, advisor |
 | `server/tests/technician-active.test.ts` | UNIT_OR_API | 3 | technician, owner |
-| `server/tests/technician-assigned-count.test.ts` | UNIT_OR_API | 9 | technician, manager |
+| `server/tests/technician-assigned-count.test.ts` | UNIT_OR_API | 14 | technician, manager, owner |
 | `server/tests/technician-kpis-series.test.ts` | UNIT_OR_API | 2 | — |
 | `server/tests/technician-kpis.test.ts` | UNIT_OR_API | 7 | technician, hr, manager |
 | `server/tests/technician-leaderboard.test.ts` | UNIT_OR_API | 9 | manager, owner, advisor, technician, qc, frontdesk, supplier, hr, accountant |

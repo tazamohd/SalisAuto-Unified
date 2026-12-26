@@ -104,7 +104,8 @@ describe('ServiceBayDashboard', () => {
     expect(await screen.findByText('14')).toBeInTheDocument()
     /* The job code is on the bay card and, beside its technician, on the technicians panel. */
     expect(screen.getAllByText('A3F8B2C1').length).toBeGreaterThan(0)
-    expect(screen.getByText(/Saeed Al-Zahrani/)).toBeInTheDocument()
+    /* On their bay card, and in the technicians panel now that the demo directory lists them. */
+    expect(screen.getAllByText(/Saeed Al-Zahrani/).length).toBeGreaterThan(0)
     expect(screen.getByText('Laser head recalibration')).toBeInTheDocument()
     expect(document.querySelector('[data-endpoint="workshop/bays/board"]')).toBeNull()
   })

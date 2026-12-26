@@ -176,7 +176,7 @@ export function Technicians() {
   const columns: Column<Tech>[] = [
     { header: 'Name', cell: (x) => x.name },
     { header: 'Specialty', cell: (x) => t(x.specialty) },
-    { header: 'Active Jobs', cell: (x) => x.jobs },
+    { header: 'Active Jobs', cell: (x) => x.jobs ?? '—' },
     { header: 'Rating', cell: (x) => rating(x.rating) },
   ]
 
@@ -214,7 +214,7 @@ export function Technicians() {
             <>
               <MobileCardHeader title={x.name} trailing={rating(x.rating)} />
               <MobileCardRow>{t(x.specialty)}</MobileCardRow>
-              <MobileCardRow label={t('Active Jobs')}>{x.jobs}</MobileCardRow>
+              <MobileCardRow label={t('Active Jobs')}>{x.jobs ?? '—'}</MobileCardRow>
             </>
           )}
           empty={
@@ -258,7 +258,7 @@ export function Technicians() {
           <>
             <MobileCardHeader title={x.name} trailing={rating(x.rating)} />
             <MobileCardRow>{t(x.specialty)}</MobileCardRow>
-            <MobileCardRow label={t('Active Jobs')}>{x.jobs}</MobileCardRow>
+            <MobileCardRow label={t('Active Jobs')}>{x.jobs ?? '—'}</MobileCardRow>
           </>
         )}
         empty={

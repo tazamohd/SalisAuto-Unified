@@ -69,9 +69,11 @@ export function TechniciansPanel({ entries }: { entries: readonly BayBoardEntry[
                   <span className="flex min-w-0 flex-1 flex-col">
                     <span className="flex flex-wrap items-center gap-2">
                       <span className="font-semibold text-heading">{tech.name}</span>
-                      <StatusChip tone={inBay ? 'done' : 'neutral'}>
-                        {inBay ? t('In a bay') : (tech.jobs ?? 0) > 0 ? t('Has jobs') : t('No active job')}
-                      </StatusChip>
+                      {inBay || tech.jobs !== null ? (
+                        <StatusChip tone={inBay ? 'done' : 'neutral'}>
+                          {inBay ? t('In a bay') : (tech.jobs ?? 0) > 0 ? t('Has jobs') : t('No active job')}
+                        </StatusChip>
+                      ) : null}
                     </span>
                     <span className="truncate text-xs text-muted">
                       {tech.specialty ? t(tech.specialty) : t('Technician')}

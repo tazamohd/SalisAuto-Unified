@@ -1388,7 +1388,6 @@
       ],
       "sortable": [
         "name",
-        "activeJobs",
         "rating",
         "createdAt"
       ],
@@ -39383,6 +39382,7 @@
         "TS-SERVER-TESTS-LOGGER-REDACTION-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-01-TEST-TS",
         "TS-SERVER-TESTS-SERVICE-TRACKING-TEST-TS",
+        "TS-SERVER-TESTS-TECHNICIAN-ASSIGNED-COUNT-TEST-TS",
         "TS-SERVER-TESTS-UAT-TENANT-TEST-TS",
         "TS-SERVER-TESTS-WORKSHOP-QC-TEST-TS"
       ]
@@ -60922,6 +60922,7 @@
       "capability": "CAP-PORTALS",
       "tests": [
         "TS-SERVER-TESTS-PORTAL-TECHNICIAN-TEST-TS",
+        "TS-SERVER-TESTS-TECHNICIAN-ASSIGNED-COUNT-TEST-TS",
         "TS-SERVER-TESTS-TECHNICIAN-PROFILE-TEST-TS"
       ]
     },
@@ -61020,7 +61021,6 @@
       ],
       "sortable": [
         "name",
-        "activeJobs",
         "rating",
         "createdAt"
       ],
@@ -61043,7 +61043,8 @@
         "TS-SERVER-TESTS-JOBCARD-EVIDENCE-TEST-TS",
         "TS-SERVER-TESTS-PROOF-ACTIONS-1-TEST-TS",
         "TS-SERVER-TESTS-SEED-E2E-TEST-TS",
-        "TS-SERVER-TESTS-TECHNICIAN-ACTIVE-TEST-TS"
+        "TS-SERVER-TESTS-TECHNICIAN-ACTIVE-TEST-TS",
+        "TS-SERVER-TESTS-TECHNICIAN-ASSIGNED-COUNT-TEST-TS"
       ]
     },
     {
@@ -61070,7 +61071,6 @@
       ],
       "sortable": [
         "name",
-        "activeJobs",
         "rating",
         "createdAt"
       ],
@@ -61180,7 +61180,6 @@
       ],
       "sortable": [
         "name",
-        "activeJobs",
         "rating",
         "createdAt"
       ],

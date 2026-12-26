@@ -1,5 +1,6 @@
 import { useMemo, type ReactNode } from 'react'
 import { useIsMobile } from '@/lib/useMediaQuery'
+import { averageOpenJobs } from '@/lib/technician-load'
 import { MobileFilterDrawer, MobilePageHeader } from '@/components/shell/MobileShell'
 import { FeatureHeader, Section, StatRow, type Stat } from '@/components/shell/FeatureScreen'
 import { Button } from '@/components/ui/Button'
@@ -9,7 +10,7 @@ import { Money, formatSar, parseSar } from '@/components/ui/Money'
 import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
-import { useCollection, type RowOf } from '@/data/useCollection'
+import { useCollection, useWholeCollection, type RowOf } from '@/data/useCollection'
 import {
   financeStatements,
   isLive,
@@ -742,9 +743,9 @@ export function ExecutiveReports() {
 export function OperationalReports() {
   const { t } = usePreferences()
   const isMobile = useIsMobile()
-  const jobsQuery = useCollection('jobs')
-  const appointmentsQuery = useCollection('appointments')
-  const techniciansQuery = useCollection('technicians')
+  const jobsQuery = useWholeCollection('jobs')
+  const appointmentsQuery = useWholeCollection('appointments')
+  const techniciansQuery = useWholeCollection('technicians')
   const counts = useCountReads([jobsQuery, appointmentsQuery, techniciansQuery])
 
   const jobs = useMemo(() => jobsQuery.data ?? [], [jobsQuery.data])
@@ -764,9 +765,12 @@ export function OperationalReports() {
    * zeros that reads like a result (BLK-013 pack U). */
   const nothingRecorded = jobs.length === 0 && appointments.length === 0
   const techRows = useMemo(
-    () => technicians.map((tech) => ({ label: tech.name, value: tech.jobs })),
+    () => technicians.flatMap((tech) => (tech.jobs === null ? [] : [{ label: tech.name, value: tech.jobs }])),
     [technicians],
   )
+
+  /* The bars add up to less than the job cards above; this says why. */
+  const loadScope = t('Open job cards assigned to each technician. Finished, cancelled and unassigned cards are not counted.')
 
   if (counts.isLoading) return <Loading label={t('Loading reports...')} />
   if (counts.isError) return <ErrorState description={counts.error?.message} onRetry={counts.retry} />
@@ -801,7 +805,7 @@ export function OperationalReports() {
         <Section title={t('Jobs by Status')}>
           {jobsByStatus}
         </Section>
-        <Section title={t('Technician Load')}>
+        <Section title={t('Technician Load')} subtitle={loadScope}>
           {technicianLoad}
         </Section>
       </>
@@ -823,9 +827,9 @@ export function OperationalReports() {
           { label: 'Appointments', value: appointments.length, caption: 'Booked', tone: 'info' },
           { label: 'Technicians', value: technicians.length, caption: 'On strength' },
           {
-            label: 'Jobs per Technician',
-            value: technicians.length ? (jobs.length / technicians.length).toFixed(1) : '0.0',
-            caption: 'Average load',
+            label: 'Avg Active Jobs',
+            value: averageOpenJobs(technicians).toFixed(1),
+            caption: 'Per technician',
           },
         ]}
       />
@@ -834,7 +838,7 @@ export function OperationalReports() {
         {jobsByStatus}
       </Section>
 
-      <Section title={t('Technician Load')} subtitle={t('Active jobs per technician')}>
+      <Section title={t('Technician Load')} subtitle={loadScope}>
         {technicianLoad}
       </Section>
     </>

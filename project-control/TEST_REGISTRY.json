@@ -11,17 +11,17 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1375,
-    "cases": 13101,
+    "suites": 1376,
+    "cases": 13111,
     "byKind": {
       "INVENTORY_INTEGRITY": 504,
       "ACCESSIBILITY": 22,
       "E2E": 987,
       "FINANCIAL_INTEGRITY": 904,
       "SECURITY": 364,
-      "UNIT_OR_API": 9535,
-      "CONTRACT": 762,
-      "DATA_FIDELITY": 23
+      "UNIT_OR_API": 9541,
+      "DATA_FIDELITY": 27,
+      "CONTRACT": 762
     }
   },
   "suites": [
@@ -17644,6 +17644,27 @@
       ]
     },
     {
+      "id": "TS-APP-TESTS-COMPONENT-TECHNICIAN-LOAD-COHERENCE-TEST-TSX",
+      "file": "app/tests/component/technician-load-coherence.test.tsx",
+      "kind": "DATA_FIDELITY",
+      "surface": "app",
+      "describes": [
+        "the demo workshop is one coherent workshop",
+        "the report and the directory show the same average"
+      ],
+      "cases": [
+        "each technician carries exactly the open job cards assigned to them",
+        "everyone the appointments or job cards name is in the directory",
+        "on the operational report, with the scope of the bars explained",
+        "in the technician directory, with a dash for the hidden count"
+      ],
+      "caseCount": 4,
+      "touches": [],
+      "touchesRoles": [
+        "owner"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-COMPONENT-TECHNICIAN-MANAGEMENT-TEST-TSX",
       "file": "app/tests/component/technician-management.test.tsx",
       "kind": "UNIT_OR_API",
@@ -19817,13 +19838,14 @@
       ],
       "cases": [
         "never invents a technician, a part or a total the record does not have",
+        "names the technician the card is assigned to",
         "draws the timeline from the record’s stage rather than fixed timestamps",
         "opens the print view from the print button",
         "asks before deleting, and only offers it to a role holding the grant",
         "offers each control to exactly the grant that carries it",
         "links across to the full job card"
       ],
-      "caseCount": 6,
+      "caseCount": 7,
       "touches": [
         {
           "method": null,
@@ -61972,7 +61994,8 @@
       "kind": "UNIT_OR_API",
       "surface": "server",
       "describes": [
-        "the technician\\'s assigned count"
+        "the technician\\'s assigned count",
+        "the technician directory shows the same count"
       ],
       "cases": [
         "counts the job cards assigned to the technician that are still open",
@@ -61983,19 +62006,40 @@
         "refuses an account that is not a technician\\'s, and says why",
         "counts nothing for a technician with no job cards",
         "does not count a job card that is not assigned to anybody",
-        "leaves a deleted job card out of the count"
+        "leaves a deleted job card out of the count",
+        "is the open job cards assigned to the technician, and equals their own summary",
+        "moves with the cards: finishing or handing one over changes it at once",
+        "gives a technician their own count, and no figure for colleagues rather than a false zero",
+        "says nothing of this workshop to another one",
+        "adds up to the open assigned job cards in the seeded workshop"
       ],
-      "caseCount": 9,
+      "caseCount": 14,
       "touches": [
         {
           "method": "GET",
           "path": "/portal/technician/job-summary",
           "norm": "portal/technician/job-summary"
+        },
+        {
+          "method": "GET",
+          "path": "/technicians",
+          "norm": "technicians"
+        },
+        {
+          "method": "GET",
+          "path": "/technician-profile/me",
+          "norm": "technician-profile/me"
+        },
+        {
+          "method": "GET",
+          "path": "/jobs",
+          "norm": "jobs"
         }
       ],
       "touchesRoles": [
         "technician",
-        "manager"
+        "manager",
+        "owner"
       ]
     },
     {

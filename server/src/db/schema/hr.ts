@@ -31,6 +31,8 @@ export const technicians = pgTable(
     ...tenant,
     name: varchar('name', { length: 200 }).notNull(),
     specialty: varchar('specialty', { length: 160 }),
+    /* Never written or read since LIVE-D07: a technician's workload is counted
+     * from their job cards (`withOpenJobCounts`, registry/derive.ts). */
     activeJobs: integer('active_jobs').notNull().default(0),
     rating: doublePrecision('rating'),
     userId: varchar('user_id', { length: ULID_LENGTH }),

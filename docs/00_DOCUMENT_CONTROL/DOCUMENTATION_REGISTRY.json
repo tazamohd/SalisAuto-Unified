@@ -1421,7 +1421,7 @@
     {
       "path": "17_API_INTEGRATION/endpoints/technicians.md",
       "section": "17_API_INTEGRATION",
-      "bytes": 4816,
+      "bytes": 4802,
       "lines": 53,
       "type": "GENERATED",
       "archived": false,
@@ -1927,8 +1927,8 @@
     {
       "path": "27_TESTING_VALIDATION/TEST_CATALOG.md",
       "section": "27_TESTING_VALIDATION",
-      "bytes": 119174,
-      "lines": 1421,
+      "bytes": 119271,
+      "lines": 1422,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -4886,8 +4886,8 @@
     {
       "path": "gov-access/REGISTER.md",
       "section": "gov-access",
-      "bytes": 496552,
-      "lines": 1160,
+      "bytes": 496736,
+      "lines": 1162,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,
@@ -9803,8 +9803,8 @@
     {
       "path": "tasks/07-workshop-jobs-and-approvals.md",
       "section": "tasks",
-      "bytes": 131348,
-      "lines": 1299,
+      "bytes": 133059,
+      "lines": 1308,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,

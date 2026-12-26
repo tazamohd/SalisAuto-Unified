@@ -944,7 +944,7 @@ Acceptance: Apply the shared board acceptance checklist below. Confirm identity 
 **Inconsistent demo technician workload**
 
 - Priority / suggested owner: P2 / Unassigned
-- Status: Open
+- Status: Built — evidence below
 - Workstream / phase: Live finding / Product correctness
 - Dependencies: REM-T00; REM-T18
 - Source: LIVE §D07
@@ -957,7 +957,16 @@ Acceptance: Apply the shared board acceptance checklist below. Confirm identity 
 
 Acceptance: Reconcile technician directory, schedule and report fixtures with actual assignments and identical scopes; workload sums and averages agree or explain differing scope.
 
-- [ ] Evidence and closure disposition recorded.
+- [x] Evidence and closure disposition recorded.
+
+**Built 2026-12-26.** The mismatch was not only demo data. `technicians.active_jobs` was a stored number that no server code ever updated, so a real workshop's directory showed whatever the row was created with.
+
+- **One rule.** A technician's active jobs are the job cards assigned to them that are not completed, delivered or cancelled: the rule of the technician's own job summary (4.3.1). The directory (`GET /technicians`), the technician's own profile (`GET /technician-profile/me`) and every screen that reads them now count the cards. The stored column is no longer read or written; no migration.
+- **What a reader may not see is not a zero.** A technician sees only their own job cards, so colleagues' counts come back as null and show as a dash.
+- **Same average.** `/operational-reports` divided every job card, finished ones included, by the technicians. It now shows the same average active jobs as `/technician-management`, reads every record rather than the first page, and says why the bars add up to less than the job card total.
+- **Demo data.** Each of the five demo job cards has a technician, and the workload is counted from them: three open cards, one each for Saeed Al-Zahrani, Yousef Al-Otaibi and Faisal Al-Harbi. The three people named only by the appointment board are now in the directory (seven people).
+- **Changed on the API.** `GET /technicians` no longer accepts `activeJobs` as a sort key, since it sorted by the stale number. No screen used it.
+- **Evidence.** `server/tests/technician-assigned-count.test.ts`, `server/tests/repository-swap.test.ts`, `app/tests/component/technician-load-coherence.test.tsx`, `app/e2e/quadrants/TechnicianProfile.spec.ts`.
 
 ### API-002
 
