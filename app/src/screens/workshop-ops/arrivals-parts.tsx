@@ -194,12 +194,16 @@ export function ArrivalsList({
 }
 
 function ArrivalHead({ label }: { label: string }) {
-  const { tPair } = usePreferences()
+  const { tPair, rtl } = usePreferences()
   const pair = tPair(label)
   return (
     <th scope="col" className="px-4 py-2.5 text-start font-semibold">
       <span className="block text-heading">{pair.primary}</span>
-      {pair.secondary ? <span className="block font-normal">{pair.secondary}</span> : null}
+      {pair.secondary ? (
+        <span lang={rtl ? 'en' : 'ar'} className="block font-normal">
+          {pair.secondary}
+        </span>
+      ) : null}
     </th>
   )
 }

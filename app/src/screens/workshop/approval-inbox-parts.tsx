@@ -113,12 +113,16 @@ const LEAVE_LABEL: Readonly<Record<string, string>> = {
 /** A card heading in both languages, the second one quieter, as the board
  *  draws it. */
 export function PairedLabel({ label }: { label: string }) {
-  const { tPair } = usePreferences()
+  const { tPair, rtl } = usePreferences()
   const pair = tPair(label)
   return (
     <>
       {pair.primary}
-      {pair.secondary ? <span className="text-xs font-normal text-muted">{pair.secondary}</span> : null}
+      {pair.secondary ? (
+        <span lang={rtl ? 'en' : 'ar'} className="text-xs font-normal text-muted">
+          {pair.secondary}
+        </span>
+      ) : null}
     </>
   )
 }
