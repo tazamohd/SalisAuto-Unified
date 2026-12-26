@@ -10,7 +10,7 @@
 
 # API — payments
 
-**Status:** GENERATED · **Sources as of:** 2026-12-25 · 28 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-12-26 · 28 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -30,7 +30,7 @@
 | POST | `/api/v1/invoices/:id/checkout` | payments:c | token | — | yes | 5 | `server/src/routes/payments.ts` |
 | GET | `/api/v1/invoices/:id/gateway-payments` | payments:v | token | — | — | 2 | `server/src/routes/payments.ts` |
 | GET | `/api/v1/invoices/:id/payments` | payments:v | token | — | — | 5 | `server/src/routes/invoices.ts` |
-| POST | `/api/v1/invoices/:id/payments` | payments:c | token | — | yes | 37 | `server/src/routes/invoices.ts` |
+| POST | `/api/v1/invoices/:id/payments` | payments:c | token | — | yes | 38 | `server/src/routes/invoices.ts` |
 | GET | `/api/v1/payments` | payments:? | token | `payments` | — | 6 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/payments/:id` | payments:? | token | `payments` | — | 4 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/payments/:id/history` | payments:v | token | — | — | 1 | `server/src/routes/history.ts` |

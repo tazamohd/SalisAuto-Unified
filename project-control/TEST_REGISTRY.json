@@ -11,13 +11,13 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1343,
-    "cases": 12782,
+    "suites": 1344,
+    "cases": 12791,
     "byKind": {
       "INVENTORY_INTEGRITY": 504,
       "ACCESSIBILITY": 22,
       "E2E": 975,
-      "FINANCIAL_INTEGRITY": 853,
+      "FINANCIAL_INTEGRITY": 862,
       "SECURITY": 364,
       "UNIT_OR_API": 9291,
       "CONTRACT": 750,
@@ -45691,6 +45691,77 @@
         "owner",
         "accountant",
         "advisor"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-INVOICE-OUTSTANDING-OVERDUE-TEST-TS",
+      "file": "server/tests/invoice-outstanding-overdue.test.ts",
+      "kind": "FINANCIAL_INTEGRITY",
+      "surface": "server",
+      "describes": [
+        "GET /invoices/summary — what is owed (outstanding) and what is late (overdue), by the figure (1.11.1)"
+      ],
+      "cases": [
+        "leaves a draft out of what is owed and what is late, however old its due date",
+        "counts an issued invoice not yet due as owed in full, and not late",
+        "is owed but not late on its due date, and late from the day after",
+        "owes only the remainder after a part payment, and none of it is late before the due date",
+        "counts only the remainder of a partly paid invoice as late once the due date has passed",
+        "removes an invoice from what is owed and what is late once it is paid in full",
+        "lowers what is owed and what is late by a credit note, with no payment made",
+        "removes a fully credited invoice from what is owed and what is late",
+        "reports the same figures from the rollup and the live aggregate, and the split adds up"
+      ],
+      "caseCount": 9,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/api/v1/invoices",
+          "norm": "invoices"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/invoices/:id/issue",
+          "norm": "invoices/*/issue"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/invoices/:id/payments",
+          "norm": "invoices/*/payments"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/invoices/:id",
+          "norm": "invoices/*"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/invoices/:id/credit-notes",
+          "norm": "invoices/*/credit-notes"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/credit-notes/:id/issue",
+          "norm": "credit-notes/*/issue"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/invoices/summary",
+          "norm": "invoices/summary"
+        },
+        {
+          "method": "PATCH",
+          "path": "/api/v1/invoices/:id",
+          "norm": "invoices/*"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/invoices/:id/lines",
+          "norm": "invoices/*/lines"
+        }
+      ],
+      "touchesRoles": [
+        "accountant"
       ]
     },
     {
