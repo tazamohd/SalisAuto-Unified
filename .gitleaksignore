@@ -135,6 +135,13 @@ d91d8e275cf2d365b7c573c80ebd86102f03136a:qa-reports/Unreachable on purpose, and 
 d91d8e275cf2d365b7c573c80ebd86102f03136a:qa-reports/Unreachable on purpose, and review.txt:generic-api-key:92792
 d91d8e275cf2d365b7c573c80ebd86102f03136a:qa-reports/Unreachable on purpose, and review.txt:generic-api-key:92794
 d91d8e275cf2d365b7c573c80ebd86102f03136a:qa-reports/Unreachable on purpose, and review.txt:generic-api-key:92797
+# server/tests/business-registration.test.ts (sign-up CR check) first passed a
+# realistic passphrase inline as the body of /auth/register; it tripped
+# `generic-api-key` on entropy alone. It is a synthetic test value, never a real
+# credential, and now lives in a named constant like the other auth tests. The
+# commit that introduced it stays in the PR scan range until it merges.
+98b17b5451054650f4aad1c9692fa4fcc562a851:server/tests/business-registration.test.ts:generic-api-key:796
+
 
 # 07c68bd9 (2026-12-26, suppression approved by the owner on PR #342): that
 # commit is already on main and stays in the scan range of older pull requests.

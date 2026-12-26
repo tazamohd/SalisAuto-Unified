@@ -10,6 +10,7 @@ import { usePreferences } from '@/providers/PreferencesProvider'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { useSession } from '@/providers/SessionProvider'
 import { destinationFor } from '@/data/rbac'
+import { STORAGE_KEYS, clearSession, writeSession } from '@/lib/storage'
 import { ORGANIZATION_KINDS, type OrganizationKind } from '@/data/organization-kinds'
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
@@ -83,6 +84,7 @@ export interface FieldErrors {
   name?: string
   email?: string
   phone?: string
+  crNumber?: string
   password?: string
   confirmPassword?: string
   agreed?: string
@@ -92,6 +94,7 @@ export function validateRegister(values: {
   name: string
   email: string
   phone: string
+  crNumber?: string
   password: string
   confirmPassword: string
   agreed: boolean
@@ -101,6 +104,8 @@ export function validateRegister(values: {
   if (!values.email.trim()) errors.email = 'Please enter your email address.'
   else if (!EMAIL_RE.test(values.email.trim())) errors.email = 'Please enter a valid email address.'
   if (!values.phone.trim()) errors.phone = 'Please enter your phone number.'
+  if (values.crNumber?.trim() && !/^\d{10}$/.test(values.crNumber.trim()))
+    errors.crNumber = 'The commercial registration number is 10 digits.'
   if (!values.password) errors.password = 'Please enter a password.'
   else if (values.password.length < MIN_PASSWORD_LENGTH)
     errors.password = `Password must be at least ${MIN_PASSWORD_LENGTH} characters.`
@@ -132,7 +137,7 @@ export function validateRegister(values: {
  *  destination, because a sign-up that ends by asking you to sign in is two
  *  flows wearing one coat. */
 export function Register() {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const isMobile = useIsMobile()
   const toast = useToast()
   const navigate = useNavigate()
@@ -145,6 +150,7 @@ export function Register() {
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   const [phone, setPhone] = useState('')
+  const [crNumber, setCrNumber] = useState('')
   const [password, setPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
@@ -154,7 +160,7 @@ export function Register() {
 
   async function submit(event: FormEvent) {
     event.preventDefault()
-    const found = validateRegister({ name, email, phone, password, confirmPassword, agreed })
+    const found = validateRegister({ name, email, phone, crNumber, password, confirmPassword, agreed })
     setErrors(found)
     if (Object.keys(found).length > 0) return
 
@@ -164,6 +170,7 @@ export function Register() {
       email,
       password,
       phone,
+      ...(crNumber.trim() ? { crNumber: crNumber.trim() } : {}),
       organizationName: organizationName.trim() || undefined,
       organizationKind: kind,
     })
@@ -176,10 +183,20 @@ export function Register() {
         setErrors({ [result.field]: result.message })
         return
       }
+      /* A number another registration holds: the server sends the refusal in
+       * both languages, so it reads in the reader's own. */
+      if (result.field === 'crNumber') {
+        setErrors({ crNumber: result.messages ? (rtl ? result.messages.ar : result.messages.en) : result.message })
+        return
+      }
       toast.show({ title: t('Registration failed'), description: result.message, error: true })
       return
     }
 
+    /* The number was only checked here. Hand it to the registration form so the
+     * business does not type it twice; the claim is made when that form is sent. */
+    if (crNumber.trim()) writeSession(STORAGE_KEYS.pendingCrNumber, crNumber.trim())
+    else clearSession(STORAGE_KEYS.pendingCrNumber)
     toast.show({
       title: t('Account created'),
       description: t(KIND_COPY[result.organizationKind].signedIn),
@@ -312,6 +329,34 @@ export function Register() {
               aria-describedby={errors.phone ? 'reg-phone-error' : undefined}
             />
             {errors.phone && <p id="reg-phone-error" className="text-xs text-salis-orange-ink">{t(errors.phone)}</p>}
+          </div>
+
+          <div className="flex flex-col gap-1.5">
+            <label
+              htmlFor="reg-cr"
+              className="font-action text-xs font-medium tracking-[.025em] text-heading"
+            >
+              {t('Commercial registration number')}
+            </label>
+            <Input
+              id="reg-cr"
+              inputMode="numeric"
+              autoComplete="off"
+              maxLength={10}
+              placeholder="1010XXXXXX"
+              value={crNumber}
+              onChange={(e) => setCrNumber(e.target.value)}
+              icon={<Icon name="FileText" size={20} />}
+              dir="ltr"
+              className="font-mono text-[13px]"
+              invalid={!!errors.crNumber}
+              aria-describedby={errors.crNumber ? 'reg-cr-error' : 'reg-cr-hint'}
+            />
+            {errors.crNumber ? (
+              <p id="reg-cr-error" className="text-xs text-salis-orange-ink">{t(errors.crNumber)}</p>
+            ) : (
+              <p id="reg-cr-hint" className="text-xs text-muted">{t('Optional. Checked now, and filled in on your business registration.')}</p>
+            )}
           </div>
 
           <div className="flex flex-col gap-1.5">

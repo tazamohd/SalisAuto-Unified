@@ -10,9 +10,9 @@
 
 # Test catalogue
 
-**Status:** GENERATED · **Sources as of:** 2026-12-26
+**Status:** GENERATED · **Sources as of:** 2026-12-18
 
-1379 spec files containing 13138 test cases.
+1379 spec files containing 13142 test cases.
 
 ## What this document claims, and what it does not
 
@@ -22,12 +22,12 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
-| UNIT_OR_API | 1003 | 9556 | Handler behaviour, repository seam, presentation |
+| UNIT_OR_API | 1003 | 9559 | Handler behaviour, repository seam, presentation |
 | E2E | 155 | 988 | Whole journeys through the browser, including content assertions |
 | FINANCIAL_INTEGRITY | 85 | 915 | Money arithmetic, VAT, invoice and payment consistency |
 | CONTRACT | 67 | 766 | The shared rule functions both sides depend on |
 | INVENTORY_INTEGRITY | 37 | 504 | Stock movement, reservation, procurement receipt arithmetic |
-| SECURITY | 23 | 364 | Permission grants, tenant isolation, segregation of duties, session handling |
+| SECURITY | 23 | 365 | Permission grants, tenant isolation, segregation of duties, session handling |
 | ACCESSIBILITY | 5 | 22 | Axe sweeps, ratcheted per route and viewport |
 | DATA_FIDELITY | 4 | 23 | That the seeded data matches what the design bundle carried |
 
@@ -35,8 +35,8 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Surface | Suites | Cases |
 | --- | --- | --- |
-| server | 467 | 5928 |
-| app | 687 | 5683 |
+| server | 467 | 5931 |
+| app | 687 | 5684 |
 | browser | 174 | 1120 |
 
 ## Suites
@@ -793,7 +793,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/service-worker-registration.test.ts` | UNIT_OR_API | 6 | — |
 | `app/tests/service-worker.test.ts` | UNIT_OR_API | 18 | — |
 | `app/tests/session-account-switch.test.tsx` | UNIT_OR_API | 3 | owner |
-| `app/tests/session-cache-isolation.test.tsx` | SECURITY | 1 | owner |
+| `app/tests/session-cache-isolation.test.tsx` | SECURITY | 2 | owner |
 | `app/tests/session-refresh.test.tsx` | UNIT_OR_API | 9 | owner |
 | `app/tests/session-twofactor.test.tsx` | UNIT_OR_API | 6 | owner |
 | `app/tests/settings-financial-payment-terms.test.tsx` | FINANCIAL_INTEGRITY | 4 | owner, accountant |
@@ -1019,7 +1019,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `server/tests/brand-profile.test.ts` | UNIT_OR_API | 19 | owner, advisor, manager, technician, customer |
 | `server/tests/branded-document-locked.test.ts` | UNIT_OR_API | 16 | — |
 | `server/tests/budgets.test.ts` | UNIT_OR_API | 12 | owner, test, accountant, manager, technician, advisor, customer |
-| `server/tests/business-registration.test.ts` | UNIT_OR_API | 38 | owner, superadmin, customer |
+| `server/tests/business-registration.test.ts` | UNIT_OR_API | 41 | owner, superadmin, customer |
 | `server/tests/business-rules-section-12.test.ts` | CONTRACT | 19 | customer, parts |
 | `server/tests/call-logs.test.ts` | UNIT_OR_API | 34 | callcenter, owner, manager, advisor, frontdesk, technician, qc, parts, accountant, hr, procurement, supplier, customer |
 | `server/tests/canned-jobs.test.ts` | UNIT_OR_API | 12 | advisor, manager, technician, customer |

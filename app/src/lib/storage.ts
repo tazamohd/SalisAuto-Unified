@@ -68,6 +68,9 @@ export const STORAGE_KEYS = {
    *  phone), in session storage, so a reload returns to the code step rather
    *  than to a details form the server would answer "already registered". */
   pendingRegistration: 'salis-pending-registration',
+  /** The commercial registration number given at sign-up, in session storage,
+   *  so the business registration form can open with it filled in. */
+  pendingCrNumber: 'salis-pending-cr-number',
   /** JWT access token — read by the API client as `Authorization: Bearer`. */
   token: 'salis-token',
   /** Refresh token, exchanged for a new access token on 401. */

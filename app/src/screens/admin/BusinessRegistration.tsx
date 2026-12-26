@@ -21,6 +21,7 @@ import {
 } from '@/data/repository/apis-registration'
 import { RepositoryError } from '@/data/repository/types'
 import { refusalText } from '@/lib/refusal-text'
+import { STORAGE_KEYS, clearSession, readSession } from '@/lib/storage'
 import { errorMessage } from './admin-shared'
 import {
   AUTHORIZATIONS,
@@ -198,7 +199,7 @@ function RegistrationCard({
   const [legalName, setLegalName] = useState(current?.legalName ?? '')
   const [legalNameAr, setLegalNameAr] = useState(current?.legalNameAr ?? '')
   const [entityType, setEntityType] = useState(current?.legalEntityType ?? 'establishment')
-  const [crNumber, setCrNumber] = useState(current?.crNumber ?? '')
+  const [crNumber, setCrNumber] = useState(current?.crNumber ?? readSession(STORAGE_KEYS.pendingCrNumber) ?? '')
   const [crStanding, setCrStanding] = useState(current?.crStanding ?? '')
   const [crIssuedOn, setCrIssuedOn] = useState(current?.crIssuedOn ?? '')
   const [crExpiresOn, setCrExpiresOn] = useState(current?.crExpiresOn ?? '')
@@ -343,6 +344,7 @@ function RegistrationCard({
 
     try {
       await registrationApi.submit(body)
+      clearSession(STORAGE_KEYS.pendingCrNumber)
       await client.invalidateQueries({ queryKey: ['registration'] })
       setOpen(false)
       toast.show({

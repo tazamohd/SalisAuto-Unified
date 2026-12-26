@@ -19,6 +19,7 @@
 import { and, asc, eq, inArray, isNotNull, isNull, ne, sql } from 'drizzle-orm'
 import { ulid } from 'ulid'
 import {
+  CR_NUMBER_TAKEN_MESSAGE,
   IMPERSONATION_MAX_MINUTES,
   ORGANIZATION_KIND_META,
   accountExpired,
@@ -46,6 +47,7 @@ import {
   customerPinDevices,
   customerPins,
   deviceTokens,
+  garageApplications,
   notificationPreferences,
   organizations,
   services,
@@ -202,7 +204,7 @@ export const SWITCHABLE_TARGET_ROLES: readonly RoleId[] = ROLE_IDS.filter(
 )
 
 export class RegistrationRefused extends Error {
-  readonly code: 'email_taken' | 'weak_password' | 'unknown_garage' | 'invalid_phone'
+  readonly code: 'email_taken' | 'weak_password' | 'unknown_garage' | 'invalid_phone' | 'cr_number_taken'
   readonly field: string
   constructor(code: RegistrationRefused['code'], message: string, field: string) {
     super(message)
@@ -1136,6 +1138,7 @@ export function createAuthService(deps: AuthDeps) {
         phone?: string
         organizationName?: string
         organizationKind?: OrganizationKind
+        crNumber?: string
       },
       facts: RequestFacts,
     ): Promise<{ tokens: TokenPair; user: AuthenticatedUser; organizationKind: OrganizationKind }> {
@@ -1165,6 +1168,30 @@ export function createAuthService(deps: AuthDeps) {
           'That email address already has an account. Sign in instead, or use password recovery.',
           'email',
         )
+      }
+
+      /* The commercial registration number is checked here and not stored: a
+       * claim is made when the registration is submitted, and only a verified
+       * number is exclusive. Refusing a number another registration already
+       * holds tells the business now, instead of after it has filled in the
+       * whole registration form. The answer names no one, like the form's. */
+      if (input.crNumber) {
+        const held = await withAuthPlane(db, async (tx) =>
+          tx
+            .select({ id: garageApplications.id })
+            .from(garageApplications)
+            .where(
+              and(
+                eq(garageApplications.crNumber, input.crNumber as string),
+                eq(garageApplications.crNumberHold, true),
+                isNull(garageApplications.deletedAt),
+              ),
+            )
+            .limit(1),
+        )
+        if (held.length > 0) {
+          throw new RegistrationRefused('cr_number_taken', CR_NUMBER_TAKEN_MESSAGE.en, 'crNumber')
+        }
       }
 
       /* The kind is presentation, not authority (see `ORGANIZATION_KINDS`):

@@ -31,6 +31,8 @@ import {
   PERMS,
   ROLE_META,
   authOtpRequest,
+  CR_NUMBER_TAKEN_MESSAGE,
+  crNumber,
   authOtpVerification,
   customerPinSignInBody,
   organizationKind,
@@ -159,6 +161,10 @@ const registerBody = z.object({
   /** What the registrant is registering: a garage unless they say otherwise.
    *  Not a role — every kind's first user is the `owner` of its own tenant. */
   organizationKind: organizationKind.optional(),
+  /** The commercial registration number the business gives at sign-up. Only
+   *  checked here, never stored: the claim itself is made when the
+   *  registration is submitted. See `register` in the service. */
+  crNumber: crNumber.optional(),
 })
 
 const switchRoleBody = z.object({ role: z.string().trim().min(1).max(32) })
@@ -407,11 +413,13 @@ export function registerAuthRoutes(app: FastifyInstance, deps: AuthRouteDeps): v
         /* 409 for a taken address, 400 for a password the policy refuses: the
          * first is a state of the world the caller cannot fix by editing the
          * request, the second is exactly that. */
-        return reply.code(error.code === 'email_taken' ? 409 : 400).send({
+        const conflict = error.code === 'email_taken' || error.code === 'cr_number_taken'
+        return reply.code(conflict ? 409 : 400).send({
           error: {
-            code: error.code === 'email_taken' ? 'conflict' : 'bad_request',
+            code: conflict ? 'conflict' : 'bad_request',
             message: error.message,
             field: error.field,
+            ...(error.code === 'cr_number_taken' ? { messages: CR_NUMBER_TAKEN_MESSAGE } : {}),
             requestId: request.id,
           },
         })
