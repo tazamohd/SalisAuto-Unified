@@ -98,7 +98,9 @@ export const declinedJobRow = appRow({
   reasonCategory: declinedJobReasonCategory,
   reasonNotes: z.string().nullable(),
   safetySeverity: declinedJobSeverity,
-  value: z.string(),
+  /** Both null for a role the `Estimate prices` rule hides prices from. */
+  value: z.string().nullable(),
+  valueHalalas: halalas.nullable(),
   status: declinedJobStatus,
   followUpDate: z.string().nullable(),
   followUpNotes: z.string().nullable(),
@@ -108,19 +110,20 @@ export const declinedJobRow = appRow({
 export type DeclinedJobRow = z.infer<typeof declinedJobRow>
 
 /** `GET /reports/declined-jobs` — lost/recovered revenue and decline reasons,
- *  server-aggregated (§A10: no financial figure is client-summed). */
+ *  server-aggregated (§A10: no financial figure is client-summed). Every money
+ *  figure is null for a role the `Estimate prices` rule hides prices from. */
 export const declinedJobsReport = z.object({
-  lostRevenueHalalas: halalas,
-  recoveredRevenueHalalas: halalas,
+  lostRevenueHalalas: halalas.nullable(),
+  recoveredRevenueHalalas: halalas.nullable(),
   openCount: z.number().int(),
   resolvedCount: z.number().int(),
-  byReason: z.array(z.object({ reason: declinedJobReasonCategory, count: z.number().int(), valueHalalas: halalas })),
+  byReason: z.array(z.object({ reason: declinedJobReasonCategory, count: z.number().int(), valueHalalas: halalas.nullable() })),
   byAdvisor: z.array(
     z.object({
       advisorId: ulid.nullable(),
       declinedCount: z.number().int(),
       recoveredCount: z.number().int(),
-      recoveredHalalas: halalas,
+      recoveredHalalas: halalas.nullable(),
     })
   ),
 })

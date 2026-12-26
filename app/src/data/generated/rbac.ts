@@ -1756,6 +1756,7 @@ export const FIELD_RULES: readonly FieldRule[] = [
     "field": "Employee salary",
     "ar": "راتب الموظف",
     "hidden": [
+      "manager",
       "advisor",
       "technician",
       "qc",

@@ -258,30 +258,28 @@ export function navFor(
 /** Field rules that fire nowhere, and the decision taken about them.
  *
  *  F-005. A rule only does work when a role can *reach the screen* and also
- *  appears in the rule's hidden list. For these two, every hidden role is
- *  already turned away by the module gate — "Employee salary" by `hr`,
- *  "Branch P&L" by `execreports` — so both are redirected to `/unauthorized`
- *  long before a field is rendered. Five of the seven rules are live; these two
- *  are not.
+ *  appears in the rule's hidden list. For "Branch P&L" every hidden role is
+ *  already turned away by the `execreports` module gate, so each is redirected
+ *  to `/unauthorized` long before a field is rendered. ("Employee salary" was
+ *  in the same position until D-1 hid pay from the manager, who holds `hr:v`;
+ *  it is live now.)
  *
- *  The decision, taken rather than deferred: **they stay, labelled as defence
- *  in depth, and they are not counted as redaction.** Moving them to a
- *  reachable gate would mean widening `hr` or `execreports` to roles the matrix
- *  deliberately excludes, which trades a rule that does nothing for a module
- *  grant that does something wrong.
+ *  The decision, taken rather than deferred: **it stays, labelled as defence
+ *  in depth, and it is not counted as redaction.** Moving it to a reachable
+ *  gate would mean widening `execreports` to roles the matrix deliberately
+ *  excludes, which trades a rule that does nothing for a module grant that
+ *  does something wrong.
  *
  *  What makes that more than a note is on the server: `GLOBAL_REDACTIONS` in
- *  `server/src/security/permissions.ts` applies both rules to **every** row on
- *  its way out, keyed on the row keys those values would arrive under, rather
- *  than per collection. The day an HR payload carries `salaryHalalas` or a
- *  report carries `netProfitHalalas`, the rule starts firing without anyone
- *  remembering to wire it up — and `server/tests/authz-matrix.test.ts` pins
- *  that behaviour so it cannot rot back to decoration.
+ *  `server/src/security/permissions.ts` applies the rule to **every** row on
+ *  its way out, keyed on the row keys those values would arrive under, so the
+ *  day a report carries `netProfitHalalas` the rule starts firing without
+ *  anyone remembering to wire it up — and `server/tests/authz-matrix.test.ts`
+ *  pins that behaviour so it cannot rot back to decoration.
  *
- *  `fieldHidden` answers for these two exactly as it does for the others. This
- *  list exists so that a reader counting working redactions gets five, not
- *  seven. */
-export const DEFENCE_IN_DEPTH_FIELDS: readonly string[] = ['Employee salary', 'Branch P&L']
+ *  `fieldHidden` answers for it exactly as it does for the others. This list
+ *  exists so that a reader counting working redactions does not count it. */
+export const DEFENCE_IN_DEPTH_FIELDS: readonly string[] = ['Branch P&L']
 
 /** Does this rule guard a surface any of its hidden roles can actually open? */
 export function fieldRuleIsLive(field: string): boolean {

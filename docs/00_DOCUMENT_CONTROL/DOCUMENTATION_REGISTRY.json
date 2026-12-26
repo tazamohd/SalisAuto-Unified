@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-25",
+  "generatedAt": "2026-12-26",
   "generator": "tools/docs/generators/control.mjs",
   "statusValues": [
     "MISSING",
@@ -640,8 +640,8 @@
     {
       "path": "08_PRODUCT/MVP_SCOPE_AND_ACCEPTANCE.md",
       "section": "08_PRODUCT",
-      "bytes": 17899,
-      "lines": 287,
+      "bytes": 17977,
+      "lines": 286,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,
@@ -1509,7 +1509,7 @@
     {
       "path": "19_SECURITY/RBAC_MATRIX.md",
       "section": "19_SECURITY",
-      "bytes": 7202,
+      "bytes": 7211,
       "lines": 123,
       "type": "GENERATED",
       "archived": false,
@@ -1927,8 +1927,8 @@
     {
       "path": "27_TESTING_VALIDATION/TEST_CATALOG.md",
       "section": "27_TESTING_VALIDATION",
-      "bytes": 114657,
-      "lines": 1374,
+      "bytes": 114832,
+      "lines": 1375,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -3654,8 +3654,8 @@
     {
       "path": "BACKUP_RESTORE.md",
       "section": "(root)",
-      "bytes": 4716,
-      "lines": 107,
+      "bytes": 4570,
+      "lines": 103,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,
@@ -3720,7 +3720,7 @@
     {
       "path": "DISASTER_RECOVERY.md",
       "section": "(root)",
-      "bytes": 3973,
+      "bytes": 3979,
       "lines": 90,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
@@ -5513,7 +5513,7 @@
     {
       "path": "knowledge-base/how-to/manage-users-roles.md",
       "section": "knowledge-base",
-      "bytes": 8012,
+      "bytes": 8057,
       "lines": 191,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
@@ -5777,7 +5777,7 @@
     {
       "path": "knowledge-base/reference/rbac-matrix.md",
       "section": "knowledge-base",
-      "bytes": 7735,
+      "bytes": 7747,
       "lines": 165,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
@@ -8956,7 +8956,7 @@
     {
       "path": "requirements/functional/hr-team.md",
       "section": "requirements",
-      "bytes": 12413,
+      "bytes": 12509,
       "lines": 239,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
@@ -9088,7 +9088,7 @@
     {
       "path": "requirements/prd.md",
       "section": "requirements",
-      "bytes": 51598,
+      "bytes": 51637,
       "lines": 872,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
@@ -9550,8 +9550,8 @@
     {
       "path": "system/operations/backup-recovery.md",
       "section": "system",
-      "bytes": 8433,
-      "lines": 188,
+      "bytes": 8550,
+      "lines": 190,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,

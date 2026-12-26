@@ -345,7 +345,7 @@
       "title": "agency-backend-architect",
       "desc": "Design the collections behind the 115 empty capabilities — contract first, then route, then screen.",
       "owner": "",
-      "status": "todo",
+      "status": "active",
       "up": [
         "D2"
       ]
@@ -405,7 +405,7 @@
       "title": "agency-payments-billing-engineer",
       "desc": "Build payment up to the boundary and no further — never a real endpoint, never a guessed signing scheme, an explicit GovAccessNotConfigured beyond it.",
       "owner": "",
-      "status": "todo",
+      "status": "active",
       "up": [
         "D2"
       ]
@@ -515,7 +515,7 @@
       "title": "agency-mobile-app-builder",
       "desc": "Make the customer mobile app and technician portal work on a phone in a workshop, not on a desk.",
       "owner": "",
-      "status": "todo",
+      "status": "active",
       "up": [
         "D3"
       ]
@@ -525,7 +525,7 @@
       "title": "agency-mobile-release-engineer",
       "desc": "Own Capacitor signing, store submission and phased rollout for iOS and Android.",
       "owner": "",
-      "status": "todo",
+      "status": "active",
       "up": [
         "D3"
       ]

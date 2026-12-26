@@ -400,8 +400,9 @@ export const ORG_DECISIONS = {
   },
   /* GL-05: who decides a technician's request for more parts on a job. The
    * roles listed may approve or decline; the requester never may, whatever
-   * their role. Unset, no request can be decided and the queue says D-096 is
-   * open — naming an approver is the organization's call, not this catalog's.
+   * their role. A new organization starts with owner, manager and storekeeper
+   * (`parts`), seeded at sign-up (`server/src/modules/org-defaults`); unset,
+   * no request can be decided and the queue says D-096 is open.
    * Governed by `settings`, like the check-in policy: owner and manager set
    * it, and a technician (who holds `inventory:v`) cannot read or widen it. */
   'inventory.partRequestApproverRoles': {

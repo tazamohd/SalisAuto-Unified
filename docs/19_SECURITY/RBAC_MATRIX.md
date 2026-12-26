@@ -7,7 +7,7 @@
 
 # RBAC matrix
 
-**Status:** GENERATED · **Source of truth:** `packages/contract/src/rbac.ts` · **Sources as of:** 2026-12-25
+**Status:** GENERATED · **Source of truth:** `packages/contract/src/rbac.ts` · **Sources as of:** 2026-12-26
 
 41 modules × 15 roles = 615 cells, of which 274 carry at least one grant.
 
@@ -111,7 +111,7 @@ The grant says *which module*. The scope says *which rows*, and it is enforced b
 | --- | --- | --- |
 | Part cost / margin | تكلفة القطعة / الهامش | advisor, technician, qc, frontdesk, callcenter, customer, supplier |
 | Labour cost rate | تكلفة أجر العمل | technician, qc, frontdesk, callcenter, customer, supplier |
-| Employee salary | راتب الموظف | advisor, technician, qc, parts, frontdesk, callcenter, procurement, supplier, customer |
+| Employee salary | راتب الموظف | manager, advisor, technician, qc, parts, frontdesk, callcenter, procurement, supplier, customer |
 | Supplier purchase price | سعر الشراء من المورد | advisor, technician, qc, frontdesk, callcenter, customer |
 | Customer contact details | بيانات اتصال العميل | technician, qc, supplier |
 | Customer spend | إجمالي إنفاق العميل | technician |

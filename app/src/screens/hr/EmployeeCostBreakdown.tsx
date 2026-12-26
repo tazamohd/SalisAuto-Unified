@@ -134,7 +134,7 @@ function textProblem(texts: readonly string[]): string | null {
   return null
 }
 
-function draftOf(line: CostLineInput): DraftLine {
+function draftOf(line: Omit<CostLineInput, 'amountHalalas'> & { amountHalalas: number | null }): DraftLine {
   return {
     key: nextKey(),
     code: line.code,
@@ -142,7 +142,10 @@ function draftOf(line: CostLineInput): DraftLine {
     labelAr: line.labelAr ?? null,
     category: line.category,
     basis: line.basis,
-    amount: line.basis === 'monthly' || line.basis === 'amortised' ? sarText(line.amountHalalas) : '',
+    amount:
+      line.amountHalalas !== null && (line.basis === 'monthly' || line.basis === 'amortised')
+        ? sarText(line.amountHalalas)
+        : '',
     months: line.periodMonths ? String(line.periodMonths) : '',
     ratePercent: line.rateBasisPoints != null ? (line.rateBasisPoints / 100).toString() : '',
     inWageBase: line.inWageBase ?? false,
@@ -214,12 +217,13 @@ function Editor({ saved, onClose }: { saved: Breakdown; onClose: () => void }) {
   const { can } = useSession()
   const toast = useToast()
   const client = useQueryClient()
-  const canEdit = can('hr', 'e')
   const payHidden = saved.basicSalaryHalalas === null
+  /* A role that is not given pay cannot change a breakdown either. */
+  const canEdit = can('hr', 'e') && !payHidden
 
   const [nationality, setNationality] = useState<EmployeeNationality>(saved.profile.nationality)
   const [leaveDays, setLeaveDays] = useState(saved.profile.annualLeaveDays ? String(saved.profile.annualLeaveDays) : '')
-  const [overhead, setOverhead] = useState(sarText(saved.profile.overheadHalalas))
+  const [overhead, setOverhead] = useState(saved.profile.overheadHalalas === null ? '' : sarText(saved.profile.overheadHalalas))
   const [markupPercent, setMarkupPercent] = useState((saved.profile.markupBasisPoints / 100).toString())
   const [lines, setLines] = useState<DraftLine[]>(() => saved.lines.map(draftOf))
   const [busy, setBusy] = useState(false)
@@ -342,7 +346,7 @@ function Editor({ saved, onClose }: { saved: Breakdown; onClose: () => void }) {
             {t(canEdit ? 'Cancel' : 'Close')}
           </Button>
           {canEdit ? (
-            <Button size="lg" onClick={() => void save()} disabled={busy || problem !== null || payHidden}>
+            <Button size="lg" onClick={() => void save()} disabled={busy || problem !== null}>
               {t(busy ? 'Saving...' : 'Save breakdown')}
             </Button>
           ) : null}
@@ -385,16 +389,22 @@ function Editor({ saved, onClose }: { saved: Breakdown; onClose: () => void }) {
             onChange={(e) => setLeaveDays(e.target.value)}
           />
         </Field>
-        <Field id="cost-overhead" label="Monthly overhead (SAR)">
-          <Input
-            id="cost-overhead"
-            inputSize="md"
-            inputMode="decimal"
-            dir="ltr"
-            value={overhead}
-            onChange={(e) => setOverhead(e.target.value)}
-          />
-        </Field>
+        {payHidden ? (
+          <Fact label="Monthly overhead (SAR)">
+            <Pay halalas={null} />
+          </Fact>
+        ) : (
+          <Field id="cost-overhead" label="Monthly overhead (SAR)">
+            <Input
+              id="cost-overhead"
+              inputSize="md"
+              inputMode="decimal"
+              dir="ltr"
+              value={overhead}
+              onChange={(e) => setOverhead(e.target.value)}
+            />
+          </Field>
+        )}
         <Field id="cost-markup" label="Markup (%)">
           <Input
             id="cost-markup"
