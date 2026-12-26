@@ -10,7 +10,7 @@
 
 # API — settings
 
-**Status:** GENERATED · **Sources as of:** 2026-12-25 · 34 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-12-26 · 36 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -19,13 +19,15 @@
 | POST | `/api/v1/discount-codes` | settings:e | token | — | — | 4 | `server/src/routes/promotions.ts` |
 | PATCH | `/api/v1/discount-codes/:id` | settings:e | token | — | — | 1 | `server/src/routes/promotions.ts` |
 | GET | `/api/v1/integration-center` | settings:v | token | — | — | 2 | `server/src/routes/integration-center.ts` |
-| GET | `/api/v1/integration-center/:key` | settings:v | token | — | — | 2 | `server/src/routes/integration-center.ts` |
-| DELETE | `/api/v1/integration-center/:key/credentials` | settings:e | token | — | — | 1 | `server/src/routes/integration-center.ts` |
-| PUT | `/api/v1/integration-center/:key/credentials` | settings:e | token | — | — | 2 | `server/src/routes/integration-center.ts` |
+| GET | `/api/v1/integration-center/:key` | settings:v | token | — | — | 3 | `server/src/routes/integration-center.ts` |
+| DELETE | `/api/v1/integration-center/:key/credentials` | settings:e | token | — | — | 2 | `server/src/routes/integration-center.ts` |
+| PUT | `/api/v1/integration-center/:key/credentials` | settings:e | token | — | — | 3 | `server/src/routes/integration-center.ts` |
 | GET | `/api/v1/integration-center/:key/events` | settings:v | token | — | — | 1 | `server/src/routes/integration-center.ts` |
-| POST | `/api/v1/integration-center/:key/health-check` | settings:e | token | — | — | 2 | `server/src/routes/integration-center.ts` |
+| POST | `/api/v1/integration-center/:key/health-check` | settings:e | token | — | — | 3 | `server/src/routes/integration-center.ts` |
 | POST | `/api/v1/integration-center/:key/sync` | settings:e | token | — | — | 1 | `server/src/routes/integration-center.ts` |
 | PUT | `/api/v1/integration-center/:key/sync` | settings:e | token | — | — | 1 | `server/src/routes/integration-center.ts` |
+| GET | `/api/v1/integration-center/card_gateway/card-payments` | settings:v | token | — | — | 1 | `server/src/routes/integration-center.ts` |
+| PUT | `/api/v1/integration-center/card_gateway/card-payments` | settings:e | token | — | — | 1 | `server/src/routes/integration-center.ts` |
 | GET | `/api/v1/integrations` | settings:? | token | `integrations` | — | 5 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/integrations/:id` | settings:? | token | `integrations` | — | 4 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/integrations/:id/history` | settings:v | token | — | — | 2 | `server/src/routes/history.ts` |

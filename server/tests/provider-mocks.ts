@@ -128,6 +128,9 @@ export async function startMoyasarMock(secretKey: string): Promise<MoyasarMock> 
       payments.set(payment.id, payment)
       return json(res, 201, payment)
     }
+    if (parts[1] === 'payments' && req.method === 'GET' && parts.length === 2) {
+      return json(res, 200, { payments: [...payments.values()] })
+    }
     if (parts[1] === 'payments' && req.method === 'GET' && parts[2]) {
       const payment = payments.get(parts[2])
       return payment ? json(res, 200, payment) : json(res, 404, { type: 'record_not_found' })

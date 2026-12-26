@@ -22,15 +22,14 @@ import type { RoleId } from '@salis/contract'
 import { buildApp } from '../src/app'
 import { SEED, startHarness, type Harness, type TokenOverrides } from './harness'
 import { expectStatus, fill, idemKey, type Reply } from './route-client'
+import { cardConfig, connectWorkshop, useSealingKey } from './card-account-fixture'
 import { startMoyasarMock, type MoyasarMock } from './provider-mocks'
 
 const SECRET_KEY = 'sk_test_coverage_reads'
-const LIVE_ENV: Record<string, string> = {
-  PAYMENT_GATEWAY: 'moyasar',
-  MOYASAR_SECRET_KEY: SECRET_KEY,
-  MOYASAR_PUBLISHABLE_KEY: 'pk_test_coverage_reads',
-  MOYASAR_WEBHOOK_SECRET: 'whsec_coverage_reads',
-  PAYMENT_CALLBACK_URL: 'https://app.example.sa/pay/return',
+const KEYS = {
+  secretKey: SECRET_KEY,
+  publishableKey: 'pk_test_coverage_reads',
+  webhookSecret: 'whsec_coverage_reads',
 }
 
 let harness: Harness
@@ -40,15 +39,12 @@ let live: FastifyInstance
 const OTHER = { orgId: SEED.otherOrgId, branchId: SEED.otherBranchId }
 
 beforeAll(async () => {
+  useSealingKey()
   harness = await startHarness()
   moyasar = await startMoyasarMock(SECRET_KEY)
-  Object.assign(process.env, LIVE_ENV, { MOYASAR_API_BASE: `${moyasar.url}/v1` })
-  try {
-    live = await buildApp({ db: harness.handle.db, env: harness.env })
-    await live.ready()
-  } finally {
-    for (const key of [...Object.keys(LIVE_ENV), 'MOYASAR_API_BASE']) delete process.env[key]
-  }
+  live = await buildApp({ db: harness.handle.db, env: harness.env, integrationConfig: cardConfig(`${moyasar.url}/v1`) })
+  await live.ready()
+  await connectWorkshop(live, harness, KEYS)
 }, 120_000)
 
 afterAll(async () => {
