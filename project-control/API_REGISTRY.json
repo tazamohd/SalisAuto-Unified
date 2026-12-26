@@ -27299,7 +27299,8 @@
       "contracts": [],
       "capability": "CAP-VEHICLES",
       "tests": [
-        "TS-SERVER-TESTS-COLLECTIONS-WRITABLE-WORKSHOP-TEST-TS"
+        "TS-SERVER-TESTS-COLLECTIONS-WRITABLE-WORKSHOP-TEST-TS",
+        "TS-SERVER-TESTS-DRIVERS-TEST-TS"
       ]
     },
     {

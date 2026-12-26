@@ -208,6 +208,32 @@ describe('vehicle and driver documents (GV-02)', () => {
     await harness.close()
   })
 
+  it("keeps a driver's papers to roles that may change vehicles", async () => {
+    const harness = await startHarness()
+    const api = requester(harness.app)
+    const advisor = await harness.token('advisor')
+    const driverId = await aDriver(harness)
+    const filed = await api.post('/vehicle-driver-documents', advisor, {
+      subject: 'driver',
+      subjectId: driverId,
+      documentType: 'driving_licence',
+      referenceNumber: 'DL-PRIVATE-1',
+    })
+    expect(filed.statusCode, filed.body).toBe(201)
+
+    for (const role of ['technician', 'qc', 'accountant', 'callcenter'] as const) {
+      const token = await harness.token(role)
+      expect((await api.get(`/vehicle-driver-documents?customerId=${driverId}`, token)).statusCode, role).toBe(403)
+      const all = await api.get('/vehicle-driver-documents', token)
+      expect(all.statusCode, role).toBe(200)
+      expect(all.json().documents.filter((d: { subject: string }) => d.subject === 'driver'), role).toEqual([])
+      expect(all.body, role).not.toContain('DL-PRIVATE-1')
+    }
+    expect((await api.get('/vehicle-driver-documents', advisor)).body).toContain('DL-PRIVATE-1')
+
+    await harness.close()
+  })
+
   it('refuses the official check explicitly, and invents nothing', async () => {
     const harness = await startHarness()
     const api = requester(harness.app)
