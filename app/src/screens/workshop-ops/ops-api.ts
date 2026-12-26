@@ -45,8 +45,24 @@ export interface BayBoardEntry {
   occupancy: BayOccupancy
   blockedReason: string | null
   blockedSince: string | null
-  job: { id: string; code: string | null; vehicle: string | null; customer: string | null; stage: string | null; since: string | null } | null
+  job: {
+    id: string
+    code: string | null
+    vehicle: string | null
+    customer: string | null
+    stage: string | null
+    since: string | null
+    service: string | null
+    expectedMinutes: number | null
+    /** Net minutes timed on the job, not time in the bay. Null: never timed. */
+    workedMinutes: number | null
+    timerRunning: boolean
+    /** Open holds: `parts`, `approval`. */
+    holds: string[]
+  } | null
   technician: { id: string; name: string | null } | null
+  /** The next booking naming this bay that is still to start today. */
+  nextBooking: { startMinute: number; vehicle: string; customer: string } | null
 }
 
 /** `GET /workshop/bays/board`. `occupancyComplete` is false for a reader who
@@ -57,6 +73,72 @@ export interface BayBoard {
   totals: { bays: number; free: number; occupied: number; blocked: number; unknown: number }
   occupancyComplete: boolean
   bayTimeTracked: boolean
+}
+
+export type TechnicianBoardState = 'working' | 'paused' | 'on_break' | 'available' | 'on_leave' | 'off'
+
+/** One technician of `GET /workshop/technicians/board`. The shapes here mirror
+ *  `packages/contract/src/entities/technician-board.ts`, which says what each
+ *  figure counts. */
+export interface TechnicianBoardRow {
+  id: string
+  name: string
+  specialty: string | null
+  /** Null when the reader may not see this person's job cards. */
+  activeJobs: number | null
+  /** Null when the reader may not see attendance. */
+  state: TechnicianBoardState | null
+  currentJob: { id: string; code: string; vehicle: string | null; workedMinutes: number } | null
+  bay: { code: string; jobCode: string; vehicle: string | null } | null
+  efficiencyBps: number | null
+  needsCorrection: boolean
+}
+
+export interface TechnicianBoard {
+  asOf: string
+  timeZone: string
+  weekStart: string
+  technicians: TechnicianBoardRow[]
+  /** Null when the reader may not see everyone's attendance. */
+  totals: {
+    technicians: number
+    onShift: number
+    onBreak: number
+    onLeave: number | null
+    needsCorrection: number
+    today: { jobMinutes: number; clockedMinutes: number; utilisationBps: number | null }
+    week: {
+      billedMinutes: number
+      clockedMinutes: number
+      billedJobs: number
+      billedJobsWithoutDuration: number
+      billedToClockedBps: number | null
+    }
+  } | null
+}
+
+export interface UnassignedJob {
+  id: string
+  code: string
+  customer: string | null
+  vehicle: string | null
+  service: string | null
+  stage: string
+  expectedMinutes: number | null
+  bookedStartAt: string | null
+  promisedAt: string | null
+  waitingSince: string
+  lateMinutes: number | null
+}
+
+/** `GET /workshop/unassigned-jobs`: the most urgent first, at most 50, while
+ *  `total` and `late` count them all. `complete` is false for a reader who sees
+ *  only their own job cards. */
+export interface UnassignedJobs {
+  total: number
+  late: number
+  jobs: UnassignedJob[]
+  complete: boolean
 }
 
 export interface QcDecision {
@@ -311,6 +393,8 @@ export interface PartWarrantyClaimMove {
 
 export interface OpsApi {
   bayBoard(): Promise<BayBoard>
+  technicianBoard(): Promise<TechnicianBoard>
+  unassignedJobs(): Promise<UnassignedJobs>
   assignBay(jobId: string, bayId: string | null): Promise<unknown>
   qcResults(): Promise<QcResults>
   qcSummary(): Promise<QcSummary>
@@ -344,6 +428,8 @@ export function createOpsApi(): OpsApi {
   const id = encodeURIComponent
   return {
     bayBoard: () => send('GET', 'workshop/bays/board'),
+    technicianBoard: () => send('GET', 'workshop/technicians/board'),
+    unassignedJobs: () => send('GET', 'workshop/unassigned-jobs'),
     assignBay: (jobId, bayId) => send('PUT', `jobs/${id(jobId)}/bay`, { bayId }),
     qcResults: () => send('GET', 'workshop/qc/results'),
     qcSummary: () => send('GET', 'workshop/qc/summary'),

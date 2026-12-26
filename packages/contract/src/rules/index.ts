@@ -36,6 +36,7 @@ export * from './tools'
 /* -- end GL-10 -- */
 
 /* ── CC-02: expected duration and technician KPIs ── */
+export * from './technician-board'
 export * from './technician-kpis'
 export * from './rotation'
 /* ── end CC-02 ── */

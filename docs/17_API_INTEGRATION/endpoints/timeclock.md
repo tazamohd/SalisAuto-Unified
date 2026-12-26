@@ -10,7 +10,7 @@
 
 # API — timeclock
 
-**Status:** GENERATED · **Sources as of:** 2026-12-24 · 24 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-12-25 · 24 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -22,11 +22,11 @@
 | GET | `/api/v1/job-timer/reasons` | timeclock:v | token | — | — | 1 | `server/src/routes/job-timer.ts` |
 | POST | `/api/v1/job-timer/resume` | timeclock:c | token | — | — | 2 | `server/src/routes/job-timer.ts` |
 | GET | `/api/v1/job-timer/settings` | timeclock:v | token | — | — | 1 | `server/src/routes/job-timer.ts` |
-| POST | `/api/v1/job-timer/start` | timeclock:c | token | — | — | 3 | `server/src/routes/job-timer.ts` |
-| POST | `/api/v1/job-timer/stop` | timeclock:c | token | — | — | 4 | `server/src/routes/job-timer.ts` |
+| POST | `/api/v1/job-timer/start` | timeclock:c | token | — | — | 4 | `server/src/routes/job-timer.ts` |
+| POST | `/api/v1/job-timer/stop` | timeclock:c | token | — | — | 5 | `server/src/routes/job-timer.ts` |
 | POST | `/api/v1/time-clock/break/end` | timeclock:c | token | — | — | 1 | `server/src/routes/time-clock.ts` |
 | POST | `/api/v1/time-clock/break/start` | timeclock:c | token | — | — | 1 | `server/src/routes/time-clock.ts` |
-| POST | `/api/v1/time-clock/clock-in` | timeclock:c | token | — | — | 4 | `server/src/routes/time-clock.ts` |
+| POST | `/api/v1/time-clock/clock-in` | timeclock:c | token | — | — | 5 | `server/src/routes/time-clock.ts` |
 | POST | `/api/v1/time-clock/clock-out` | timeclock:c | token | — | — | 3 | `server/src/routes/time-clock.ts` |
 | GET | `/api/v1/time-clock/current` | timeclock:v | token | — | — | 2 | `server/src/routes/time-clock.ts` |
 | GET | `/api/v1/time-clock/entries` | timeclock:? | token | `timeClockEntries` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |

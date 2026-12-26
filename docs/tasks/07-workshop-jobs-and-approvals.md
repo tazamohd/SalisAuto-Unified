@@ -714,7 +714,16 @@ Candidate: `Service-Bay-Dashboard`. Identity: identity unresolved. Historical re
 
 Acceptance: Apply the shared board acceptance checklist below. Confirm identity before implementation; inspect existing work and implement only remaining gaps. Close all applicable required follow-ups or link approved deviations.
 
-- [ ] Evidence and closure disposition recorded.
+- [x] Evidence and closure disposition recorded.
+
+Evidence (2026-12-25, A015; ready to close).
+- **Identity confirmed.** `TechBoard{,.Dark,.Mobile,.Mobile.Dark}.dc.html` is `Service-Bay-Dashboard` at `/service-bay-dashboard`, as the design-port plan and the route alias already say. A November note in the government register names `TechnicianManagement`; that is the page a technician's row opens.
+- **What was missing.** Who is on shift, utilisation and billing were a "not available" card although the time clock, job timers, leave and invoices hold them. The technicians had no state or time, the bays no worked time, hold or next booking, and the unassigned list read one page of job cards.
+- **Built.** `GET /workshop/technicians/board` and `GET /workshop/unassigned-jobs`; worked time, holds and the next booking on `GET /workshop/bays/board`; the four figures, bay cards, technician rows and unassigned list with assignment on the screen. No migration.
+- **What each figure counts.** Listed in WAVE-0, *Screens — TechBoard*.
+- **Who sees attendance.** State, time and the shift figures need `timeclock:v` over everyone; efficiency and leave need `hr:v`. A reader without them gets the bay counts instead.
+- **Tests.** `server/tests/technician-board.test.ts`, `packages/contract/test/technician-board.test.ts`, `app/tests/component/service-bay-dashboard.test.tsx`, `app/e2e/quadrants/TechBoard.spec.ts` and `app/e2e/live/technician-board.spec.ts`.
+- **Owner decision (2026-12-25).** Accepted: all the differences listed in WAVE-0, *Screens — TechBoard*.
 
 ### BOARD-066
 
@@ -963,6 +972,7 @@ Acceptance: Reconcile technician directory, schedule and report fixtures with ac
 
 - **One rule.** A technician's active jobs are the job cards assigned to them that are not completed, delivered or cancelled: the rule of the technician's own job summary (4.3.1). The directory (`GET /technicians`), the technician's own profile (`GET /technician-profile/me`) and every screen that reads them now count the cards. The stored column is no longer read or written; no migration.
 - **What a reader may not see is not a zero.** A technician sees only their own job cards, so colleagues' counts come back as null and show as a dash.
+- **Technicians and bays board.** `GET /workshop/technicians/board` (BOARD-049) also read the stored number. It now counts the cards by the same rule, and shows no job status for a colleague the reader may not see (`server/tests/technician-board.test.ts`).
 - **Same average.** `/operational-reports` divided every job card, finished ones included, by the technicians. It now shows the same average active jobs as `/technician-management`, reads every record rather than the first page, and says why the bars add up to less than the job card total.
 - **Demo data.** Each of the five demo job cards has a technician, and the workload is counted from them: three open cards, one each for Saeed Al-Zahrani, Yousef Al-Otaibi and Faisal Al-Harbi. The three people named only by the appointment board are now in the directory (seven people).
 - **Changed on the API.** `GET /technicians` no longer accepts `activeJobs` as a sort key, since it sorted by the stale number. No screen used it.

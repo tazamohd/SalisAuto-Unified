@@ -16,7 +16,7 @@
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-CAPACITY** (Use technician capacity well). It comprises 22 screens, 165 API endpoints and 3 entities, gated by the `hr`, `technicians`, `performance`, `timeclock` permission modules.
+This domain serves the objective **OBJ-CAPACITY** (Use technician capacity well). It comprises 22 screens, 166 API endpoints and 3 entities, gated by the `hr`, `technicians`, `performance`, `timeclock` permission modules.
 
 
 ## Actors
@@ -99,8 +99,8 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/job-timer/reasons` | timeclock:v | explicit | — | 1 |
 | POST | `/api/v1/job-timer/resume` | timeclock:c | explicit | — | 2 |
 | GET | `/api/v1/job-timer/settings` | timeclock:v | explicit | — | 1 |
-| POST | `/api/v1/job-timer/start` | timeclock:c | explicit | — | 3 |
-| POST | `/api/v1/job-timer/stop` | timeclock:c | explicit | — | 4 |
+| POST | `/api/v1/job-timer/start` | timeclock:c | explicit | — | 4 |
+| POST | `/api/v1/job-timer/stop` | timeclock:c | explicit | — | 5 |
 | GET | `/api/v1/leave-requests` | hr:? | generated | — | 7 |
 | POST | `/api/v1/leave-requests` | hr:? | generated | — | 10 |
 | DELETE | `/api/v1/leave-requests/:id` | hr:? | generated | — | 2 |
@@ -185,7 +185,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/technicians/export` | technicians:? | generated | — | 3 |
 | POST | `/api/v1/time-clock/break/end` | timeclock:c | explicit | — | 1 |
 | POST | `/api/v1/time-clock/break/start` | timeclock:c | explicit | — | 1 |
-| POST | `/api/v1/time-clock/clock-in` | timeclock:c | explicit | — | 4 |
+| POST | `/api/v1/time-clock/clock-in` | timeclock:c | explicit | — | 5 |
 | POST | `/api/v1/time-clock/clock-out` | timeclock:c | explicit | — | 3 |
 | GET | `/api/v1/time-clock/current` | timeclock:v | explicit | — | 2 |
 | GET | `/api/v1/time-clock/entries` | timeclock:? | generated | — | 1 |
@@ -230,6 +230,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/training/sessions/:id/enrolments` | hr:? | explicit | — | 1 |
 | DELETE | `/api/v1/training/sessions/:id/enrolments/:enrolmentId` | hr:? | explicit | — | 1 |
 | PATCH | `/api/v1/training/sessions/:id/enrolments/:enrolmentId` | hr:? | explicit | — | 1 |
+| GET | `/api/v1/workshop/technicians/board` | technicians:v | explicit | — | 1 |
 
 ## Business rules
 
@@ -238,6 +239,9 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | BR-HR-checkShiftFree | Is the candidate shift clear of the employee's other shifts? Every shift becomes an absolute minute range from its day, so an overnight shift on the 1st that runs to 06:00 collides with a 05:00 start on the 2nd exactly as it should. Ranges are half-open — `[start, end)` — so a shift ending at 16:00 and one starting at 16:00 *touch* and are allowed, the same bounds the database's `tsrange` exclusion constraint uses, so the rule and the constraint cannot disagree. Pure: the caller passes the employee's name for the sentence and the shifts it could read, and gets the first clash back as the 422 shape. | GUARD | `packages/contract/src/rules/hr.ts` |
 | BR-HR-payrollLineNetHalalas | A payroll line's net pay: earnings plus allowances, less deductions. Every input is integer halalas, so the result is too — no rounding, no float. | HELPER | `packages/contract/src/rules/hr.ts` |
 | BR-HR-sumPayrollLines | `sumPayrollLines` | HELPER | `packages/contract/src/rules/hr.ts` |
+| BR-TECHNICIAN-BOARD-lateMinutes | Minutes a job waiting for a technician is past due, or null when it is not. It is due at the earlier of its booked start and the time promised to the customer; a car with neither has no due time and is never called late. | HELPER | `packages/contract/src/rules/technician-board.ts` |
+| BR-TECHNICIAN-BOARD-TECHNICIAN_BOARD_STATES | What a technician is doing right now, as the technicians and bays board (BOARD-049) states it. Pure: the server reads the facts and passes them in. - `working` — a job timer is running. - `paused` — the job timer is paused: on the job, not working on it. - `on_break` — the shift is on a break. It outranks the job timer, because a person on a break is not at the car whatever the timer says. - `available` — clocked in, with no live job timer. - `on_leave` — approved leave covers today and nobody clocked in. Someone who came in anyway is described by what they are doing. - `off` — none of the above. | CONSTANT | `packages/contract/src/rules/technician-board.ts` |
+| BR-TECHNICIAN-BOARD-technicianBoardState | `technicianBoardState` | HELPER | `packages/contract/src/rules/technician-board.ts` |
 | BR-TECHNICIAN-KPIS-attendanceBps | *Attendance** — clocked against rostered time. attendance = attended minutes / scheduled minutes The numerator is the same clocked attendance productivity uses; the denominator is the published roster (`staff_schedules`, draft shifts excluded — an unpublished shift is not a commitment). Null when the technician has no published shift in the window, or no `employees` row linking them to one: a garage that does not roster has no attendance percentage, and inventing a denominator would invent the number. | HELPER | `packages/contract/src/rules/technician-kpis.ts` |
 | BR-TECHNICIAN-KPIS-avgRatingTenths | *Rating** — the customer's rating of the visits, in tenths. rating = sum of ratings / rated jobs Customer feedback on the jobs assigned to them (1…5 stars), summed as integers and divided once. This rates the *visit*, attributed to the technician the job was assigned to; it is not an appraisal, and it is not `technicians.rating`, which is a stored number nothing computes. Null when none of their jobs has been rated — an average over no ratings is undefined, not 0.0. | HELPER | `packages/contract/src/rules/technician-kpis.ts` |
 | BR-TECHNICIAN-KPIS-efficiencyBps | *Efficiency** — expected against net worked time, the brief's definition. efficiency = expected minutes of completed jobs / net minutes on them `netMinutes` is CC-01's net time, and its exact definition matters here because this is the figure that divides into it: floored whole clocked minutes less the summed minutes of the pauses whose status is `auto` or `approved`. A **pending** pause and a **rejected** pause are both working time and never enter that sum, so either pulls efficiency down — and approving a pause after the timer stopped lowers the already-stopped row's net minutes, which raises this ratio retrospectively. That is correct, not a drift: the supervisor's decision is what says whether the time was worked. `jobNetMinutes` in `rules/job-timer.ts` is the one place that sum is defined. Above 10_000 bps means the work beat its expectation. Null when no timer was ever stopped on those jobs — `net_minutes` is NULL until a stop, so there is nothing to divide by, which is exactly why this column could not exist before CC-01. | HELPER | `packages/contract/src/rules/technician-kpis.ts` |
@@ -432,5 +436,5 @@ stateDiagram-v2
 | Entities and columns | `server/src/db/schema/` |
 | Endpoints and guards | `server/src/routes/certifications.ts`, `server/src/routes/commissions.ts`, `server/src/routes/employee-cost.ts`, `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | Permissions | `packages/contract/src/rbac.ts` |
-| Rules | `packages/contract/src/rules/hr.ts`, `packages/contract/src/rules/technician-kpis.ts` |
+| Rules | `packages/contract/src/rules/hr.ts`, `packages/contract/src/rules/technician-board.ts`, `packages/contract/src/rules/technician-kpis.ts` |
 | Screens | `project-control/MASTER_REGISTRY.json` |
