@@ -215,6 +215,12 @@ table.data-table.company-table { min-width: 0; }
 .field { grid-template-columns: minmax(0, 1fr); }
 ol.steps, ol.stage-list { list-style: none; padding-inline-start: 0; }
 .stage-list .metric-value, .hero-stats dd { font-family: var(--font); font-weight: 600; font-size: 1.15rem; }
+/* The three labels keep their distance from the logo and stay upright while the ring turns. */
+.chip { animation: chipUpright 28s linear infinite; }
+@keyframes chipUpright {
+  from { transform: rotate(calc(var(--i) * 120deg)) translate(var(--r)) rotate(calc(var(--i) * -120deg)); }
+  to { transform: rotate(calc(var(--i) * 120deg)) translate(var(--r)) rotate(calc(var(--i) * -120deg - 360deg)); }
+}
 /* The brand uses blue and orange only. */
 .field input[aria-invalid="true"], .field textarea[aria-invalid="true"], .field select[aria-invalid="true"] { border-color: var(--amber-2); }
 .field-error { color: var(--amber-2); }
