@@ -10,6 +10,10 @@
 -- the update runs under the platform scope and resets it straight after.
 SELECT set_config('app.scope', 'platform', true);--> statement-breakpoint
 
+-- Without fresh statistics the planner may compare every pair of rows.
+ANALYZE "notifications";--> statement-breakpoint
+ANALYZE "expiry_alerts";--> statement-breakpoint
+
 UPDATE "notifications" n
    SET "title" = 'A driver document is close to its expiry date',
        "message" = '—'

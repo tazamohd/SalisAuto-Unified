@@ -40,6 +40,8 @@ const inbox = [
   { id: 'N1', org: ORG_A, title: OLD_TITLE, message: 'Driver One — 2026-12-20', deleted: false },
   { id: 'N2', org: ORG_A, title: OLD_TITLE, message: 'EXR 1001 — 2026-12-20', deleted: false },
   { id: 'N3', org: ORG_B, title: OLD_TITLE, message: 'Driver Two — 2026-12-21', deleted: true },
+  /* Another organization's driver is no reason to change this one. */
+  { id: 'N5', org: ORG_B, title: OLD_TITLE, message: 'Driver One — 2026-12-20', deleted: false },
   /* The same words under another title are not a reminder. */
   { id: 'N4', org: ORG_A, title: 'Invoice paid in full', message: 'Driver One — 2026-12-20', deleted: false },
 ]
@@ -109,6 +111,7 @@ describe('driver reminders already in the inbox', () => {
       { id: 'N2', title: OLD_TITLE, message: 'EXR 1001 — 2026-12-20' },
       { id: 'N3', ...redacted },
       { id: 'N4', title: 'Invoice paid in full', message: 'Driver One — 2026-12-20' },
+      { id: 'N5', title: OLD_TITLE, message: 'Driver One — 2026-12-20' },
     ])
   })
 })

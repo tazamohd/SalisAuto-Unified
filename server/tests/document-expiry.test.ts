@@ -402,6 +402,22 @@ describe('the expiry sweep', () => {
     expect(inbox.statusCode, inbox.body).toBe(200)
     expect(inbox.body).toContain('A driver document is close to its expiry date')
     expect(inbox.body).not.toContain(name)
+    expect(inbox.body).not.toMatch(/iqama|licen[cs]e/i)
+  })
+
+  it('does not hand back the text of an inbox row through its history', async () => {
+    /* A row filed when the text still named the driver, as its trail keeps it. */
+    const name = `Trail Driver ${ulid().slice(-6)}`
+    const notifier = createNotifier({ db: harness.handle.db, push: createMockPushTransport() })
+    const id = await notifier.emit(
+      { orgId: SEED.orgId, branchId: null },
+      { category: 'system', severity: 'warning', title: 'A document is close to its expiry date', message: `${name} — 2026-06-07`, link: '/dashboard' },
+    )
+    const trail = await http.get(`/notifications/${id}/history`, await harness.token('parts'))
+    expect(trail.statusCode, trail.body).toBe(200)
+    expect((trail.json() as { entries: unknown[] }).entries).toHaveLength(1)
+    expect(trail.body).not.toContain(name)
+    expect(trail.body).not.toContain('2026-06-07')
   })
 
   it('the daily job sweeps the tenants that are due, and not the ones that were swept today', async () => {
