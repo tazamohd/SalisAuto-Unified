@@ -129,7 +129,7 @@ export async function biOverview(tx: Tx, principal: Principal, query: unknown) {
 
   const invoiced = num(inv?.invoiced)
   const paid = num(inv?.paid)
-  const activity = await periodActivity(tx, period, invoiced, timeZone)
+  const activity = await periodActivity(tx, principal, period, invoiced, timeZone)
   const revenue = classes.Revenue.movementHalalas
   const expense = classes.Expense.movementHalalas
 

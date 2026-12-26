@@ -60,6 +60,19 @@ const DAY: DailyCloseView = {
 
 const noHeader = () => null
 
+describe('Cash the reader may not see', () => {
+  it('is unavailable, never a zero, while the notes are still shown', () => {
+    const withheld: InvoiceSummary = {
+      ...PERIOD,
+      period: { ...PERIOD.period!, receivedHalalas: null, refundedHalalas: null, collectedHalalas: null },
+    }
+    renderWithProviders(<OverviewView summary={withheld} reason="" />, { role: 'owner' })
+    const region = screen.getAllByRole('group', { name: 'Collected' })[0]
+    expect(within(region).getByText('Not available yet')).toBeTruthy()
+    expect(screen.getAllByText(/12,200\.00/).length).toBeGreaterThan(0)
+  })
+})
+
 describe('DailyClose board', () => {
   it('shows the server sums and marks every region the API has no data for as unavailable', () => {
     renderWithProviders(<DailyCloseBody view={DAY} header={noHeader} picker={null} />, { role: 'owner' })

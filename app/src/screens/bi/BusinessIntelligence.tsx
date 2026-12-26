@@ -112,13 +112,14 @@ export function BusinessIntelligence() {
   const moved: Stat[] =
     netInvoicedHalalas !== undefined &&
     creditNoteHalalas !== undefined &&
-    debitNoteHalalas !== undefined &&
-    collectedHalalas !== undefined
+    debitNoteHalalas !== undefined
       ? [
           { label: 'Net invoiced', value: formatSar(fromHalalas(netInvoicedHalalas)), caption: 'Invoices and debit notes, less credit notes' },
           { label: 'Credit notes', value: formatSar(fromHalalas(creditNoteHalalas)), caption: 'Issued in the period' },
           { label: 'Debit notes', value: formatSar(fromHalalas(debitNoteHalalas)), caption: 'Issued in the period' },
-          { label: 'Collected', value: formatSar(fromHalalas(collectedHalalas)), caption: 'Paid in the period, less refunds' },
+          ...(collectedHalalas != null
+            ? [{ label: 'Collected', value: formatSar(fromHalalas(collectedHalalas)), caption: 'Paid in the period, less refunds' }]
+            : []),
         ]
       : []
 

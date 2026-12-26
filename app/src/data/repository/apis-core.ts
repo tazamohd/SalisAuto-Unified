@@ -232,11 +232,12 @@ export interface PeriodActivity {
   /** Invoiced plus debit notes less credit notes. Not recognized revenue,
    *  which only the ledger reports. */
   netInvoicedHalalas: number
-  receivedHalalas: number
+  /** The three cash figures are null for a role that may not read payments. */
+  receivedHalalas: number | null
   /** Money paid back, and payments that were cancelled. */
-  refundedHalalas: number
+  refundedHalalas: number | null
   /** Received less refunded. */
-  collectedHalalas: number
+  collectedHalalas: number | null
 }
 
 /** The period totals `GET /invoices/summary` computes — what SalesReports and

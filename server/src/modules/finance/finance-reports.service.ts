@@ -13,6 +13,7 @@ import { INVOICE_NON_SALE_STATUSES, INVOICE_PAYABLE_STATUSES } from '@salis/cont
 import { VAT_RATE_BPS } from '@salis/contract/rules'
 import { dayInZone, orgTimeZoneForCaller } from '../../db/org-timezone'
 import type { Principal, Tx } from '../../db/tenant'
+import { hasPermission } from '../../security/permissions'
 import { num } from './finance-statements.service'
 import * as repo from './finance-reports.repository'
 import type { DateRange } from './finance-reports.repository'
@@ -32,20 +33,30 @@ export type { DateRange } from './finance-reports.repository'
  *
  *  `netInvoicedHalalas` is invoiced plus debit notes less credit notes: the
  *  VAT return's gross sales when the organization keeps Riyadh time. None of
- *  these is recognized revenue, which only the ledger reports. */
-export async function periodActivity(tx: Tx, range: DateRange, invoicedHalalas: number, timeZone: string) {
+ *  these is recognized revenue, which only the ledger reports.
+ *
+ *  The three cash figures need `payments:v`, the grant the payments list is
+ *  behind, and are null without it: a role that may read invoices (the call
+ *  centre) is not thereby shown the workshop's takings. */
+export async function periodActivity(
+  tx: Tx,
+  principal: Principal,
+  range: DateRange,
+  invoicedHalalas: number,
+  timeZone: string,
+) {
   const credit = await repo.creditNoteOutputVat(tx, range, timeZone)
   const debit = await repo.debitNoteOutputVat(tx, range, timeZone)
-  const cash = await repo.customerCash(tx, range)
+  const cash = hasPermission(principal, 'payments', 'v') ? await repo.customerCash(tx, range) : null
   return {
     creditNoteCount: num(credit?.count),
     creditNoteHalalas: num(credit?.gross),
     debitNoteCount: num(debit?.count),
     debitNoteHalalas: num(debit?.gross),
     netInvoicedHalalas: invoicedHalalas + num(debit?.gross) - num(credit?.gross),
-    receivedHalalas: num(cash?.received),
-    refundedHalalas: num(cash?.refunded),
-    collectedHalalas: num(cash?.received) - num(cash?.refunded),
+    receivedHalalas: cash === null ? null : num(cash?.received),
+    refundedHalalas: cash === null ? null : num(cash?.refunded),
+    collectedHalalas: cash === null ? null : num(cash?.received) - num(cash?.refunded),
   }
 }
 
@@ -105,7 +116,7 @@ export async function invoiceSummary(tx: Tx, principal: Principal, range: DateRa
   const dated = range.from !== null || range.to !== null
   const period =
     dated && status === null && principal.scope !== 'self'
-      ? await periodActivity(tx, range, totals.invoiced, timeZone)
+      ? await periodActivity(tx, principal, range, totals.invoiced, timeZone)
       : null
 
   return {

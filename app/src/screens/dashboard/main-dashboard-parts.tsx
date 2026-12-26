@@ -150,6 +150,7 @@ export function KpiTiles({ data, compact = false }: { data: MainDashboardData; c
       <div className={cn(TILE, pad, 'border-border bg-card')}>
         <span className="text-label font-semibold text-heading">{t('Today’s revenue (incl. VAT)')}</span>
         <span dir="ltr" className="font-display text-title-xl text-heading">{revenueValue}</span>
+        <span className="text-caption text-muted">{t('Net of credit notes')}</span>
         {data.live && data.revenue.isError ? (
           <span className="flex items-center gap-1 text-caption text-salis-orange-ink">
             <Icon name="AlertTriangle" size={14} />

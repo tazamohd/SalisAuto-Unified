@@ -12,7 +12,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-12-26
 
-1349 spec files containing 12865 test cases.
+1349 spec files containing 12867 test cases.
 
 ## What this document claims, and what it does not
 
@@ -22,9 +22,9 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
-| UNIT_OR_API | 990 | 9353 | Handler behaviour, repository seam, presentation |
+| UNIT_OR_API | 990 | 9354 | Handler behaviour, repository seam, presentation |
 | E2E | 146 | 975 | Whole journeys through the browser, including content assertions |
-| FINANCIAL_INTEGRITY | 82 | 874 | Money arithmetic, VAT, invoice and payment consistency |
+| FINANCIAL_INTEGRITY | 82 | 875 | Money arithmetic, VAT, invoice and payment consistency |
 | CONTRACT | 62 | 750 | The shared rule functions both sides depend on |
 | INVENTORY_INTEGRITY | 37 | 504 | Stock movement, reservation, procurement receipt arithmetic |
 | SECURITY | 23 | 364 | Permission grants, tenant isolation, segregation of duties, session handling |
@@ -35,8 +35,8 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Surface | Suites | Cases |
 | --- | --- | --- |
-| server | 458 | 5783 |
-| app | 680 | 5584 |
+| server | 458 | 5784 |
+| app | 680 | 5585 |
 | browser | 165 | 1107 |
 
 ## Suites
@@ -768,7 +768,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/register-payment.test.tsx` | FINANCIAL_INTEGRITY | 16 | customer, accountant, owner, frontdesk |
 | `app/tests/registry-appointments-date.test.tsx` | UNIT_OR_API | 4 | owner |
 | `app/tests/registry-appointments-technician.test.tsx` | UNIT_OR_API | 5 | owner, technician |
-| `app/tests/report-boards.test.tsx` | UNIT_OR_API | 13 | owner |
+| `app/tests/report-boards.test.tsx` | UNIT_OR_API | 14 | owner |
 | `app/tests/role-gated-reads.test.tsx` | UNIT_OR_API | 4 | technician, manager, accountant, advisor |
 | `app/tests/route-redirects.test.tsx` | UNIT_OR_API | 4 | owner, technician |
 | `app/tests/route-smoke.test.tsx` | UNIT_OR_API | 1 | owner |
@@ -1110,7 +1110,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `server/tests/field-crypto.test.ts` | UNIT_OR_API | 17 | — |
 | `server/tests/field-encryption-at-rest.test.ts` | UNIT_OR_API | 10 | owner |
 | `server/tests/finance-ledgers.test.ts` | FINANCIAL_INTEGRITY | 12 | hr, owner, advisor, manager, accountant |
-| `server/tests/finance-period-consistency.test.ts` | FINANCIAL_INTEGRITY | 13 | accountant, owner |
+| `server/tests/finance-period-consistency.test.ts` | FINANCIAL_INTEGRITY | 14 | accountant, owner, callcenter |
 | `server/tests/finance-reports.test.ts` | FINANCIAL_INTEGRITY | 9 | owner, technician, accountant |
 | `server/tests/finance-statements-accounting-equation.test.ts` | FINANCIAL_INTEGRITY | 7 | owner, accountant |
 | `server/tests/finance-statements.test.ts` | FINANCIAL_INTEGRITY | 14 | owner, test, accountant, technician, advisor, customer, manager |

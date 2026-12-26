@@ -92,8 +92,12 @@ export function RevenueBoardView({ summary }: { summary: InvoiceSummary }) {
                 <dd className="m-0 text-end"><Money halalas={summary.period.creditNoteHalalas} /></dd>
                 <dt className="text-body">{t('Net invoiced')}</dt>
                 <dd className="m-0 text-end"><Money halalas={summary.period.netInvoicedHalalas} className="font-semibold text-heading" /></dd>
-                <dt className="text-body">{t('Collected in the period')}</dt>
-                <dd className="m-0 text-end"><Money halalas={summary.period.collectedHalalas} /></dd>
+                {summary.period.collectedHalalas !== null ? (
+                  <>
+                    <dt className="text-body">{t('Collected in the period')}</dt>
+                    <dd className="m-0 text-end"><Money halalas={summary.period.collectedHalalas} /></dd>
+                  </>
+                ) : null}
               </>
             ) : null}
           </dl>

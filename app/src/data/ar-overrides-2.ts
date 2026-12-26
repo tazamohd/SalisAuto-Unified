@@ -3599,6 +3599,7 @@ export const AR_OVERRIDES_2: Record<string, string> = {
 
   // Period figures: notes by issue date, cash by payment date.
   "Credit notes": "الإشعارات الدائنة",
+  "Net of credit notes": "بعد خصم الإشعارات الدائنة",
   "Debit notes": "الإشعارات المدينة",
   "Collected in the period": "المُحصَّل خلال الفترة",
   "Invoiced less paid and credited": "المفوتر ناقص المدفوع والمُقيَّد دائناً",

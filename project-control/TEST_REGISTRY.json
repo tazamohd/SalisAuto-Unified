@@ -12,14 +12,14 @@
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
     "suites": 1349,
-    "cases": 12865,
+    "cases": 12867,
     "byKind": {
       "INVENTORY_INTEGRITY": 504,
       "ACCESSIBILITY": 22,
       "E2E": 975,
-      "FINANCIAL_INTEGRITY": 874,
+      "FINANCIAL_INTEGRITY": 875,
       "SECURITY": 364,
-      "UNIT_OR_API": 9353,
+      "UNIT_OR_API": 9354,
       "CONTRACT": 750,
       "DATA_FIDELITY": 23
     }
@@ -24301,11 +24301,13 @@
       "kind": "UNIT_OR_API",
       "surface": "app",
       "describes": [
+        "Cash the reader may not see",
         "DailyClose board",
         "ReportsHome board",
         "RevenueReport board"
       ],
       "cases": [
+        "is unavailable, never a zero, while the notes are still shown",
         "shows the server sums and marks every region the API has no data for as unavailable",
         "does not show a variance until a count is entered",
         "shows the close report number as unavailable on a closed day",
@@ -24320,7 +24322,7 @@
         "lists the server split by status and marks service, margin and branch regions unavailable",
         "labels an empty or unknown status instead of crashing or echoing it"
       ],
-      "caseCount": 13,
+      "caseCount": 14,
       "touches": [],
       "touchesRoles": [
         "owner"
@@ -42964,6 +42966,7 @@
         "adds to the month it was issued in, and its payment to the month it was paid in",
         "splits part payments over the months and the year they were paid in",
         "counts an advance when it is received: cash, not sales and not VAT",
+        "withholds the cash figures from a role that may not read payments",
         "counts a registered payment once, on its date, and its cancellation when it was reversed",
         "takes a refund off the month it was paid back in, not the note’s month",
         "sends them for a dated request over all sales only",
@@ -42971,7 +42974,7 @@
         "is not changed by reading any report",
         "posts revenue on the Riyadh day of issue and reverses it on the credit note’s day"
       ],
-      "caseCount": 13,
+      "caseCount": 14,
       "touches": [
         {
           "method": "POST",
@@ -43044,6 +43047,16 @@
           "norm": "accounting/payments"
         },
         {
+          "method": null,
+          "path": "/invoices/summary",
+          "norm": "invoices/summary"
+        },
+        {
+          "method": null,
+          "path": "/payments",
+          "norm": "payments"
+        },
+        {
           "method": "POST",
           "path": "/accounting/payments/${payment._id}/cancel",
           "norm": "accounting/payments/*/cancel"
@@ -43056,7 +43069,8 @@
       ],
       "touchesRoles": [
         "accountant",
-        "owner"
+        "owner",
+        "callcenter"
       ]
     },
     {

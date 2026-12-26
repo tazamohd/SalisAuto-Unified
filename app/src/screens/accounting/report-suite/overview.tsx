@@ -83,6 +83,7 @@ const CASH_NOT_SERVED = 'The server did not send the notes and payments of this 
 /** The strip and the revenue panels for one period's summary, or for none:
  *  `summary` undefined renders every figure as unavailable. */
 export function OverviewView({ summary, reason }: { summary?: InvoiceSummary; reason: string }) {
+  const collected = summary?.period?.collectedHalalas
   const { t } = usePreferences()
   const none = (label: string) => <Unavailable label={label} reason={reason} />
   return (
@@ -96,10 +97,10 @@ export function OverviewView({ summary, reason }: { summary?: InvoiceSummary; re
         </Kpi>
         <Kpi
           label={t('Collected')}
-          hint={summary?.period ? t('Paid in the period, less refunds') : undefined}
+          hint={collected != null ? t('Paid in the period, less refunds') : undefined}
         >
-          {summary?.period ? (
-            <Money halalas={summary.period.collectedHalalas} />
+          {collected != null ? (
+            <Money halalas={collected} />
           ) : (
             <Unavailable label="Collected" reason={summary ? CASH_NOT_SERVED : reason} />
           )}

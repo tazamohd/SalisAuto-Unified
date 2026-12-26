@@ -275,6 +275,30 @@ describe('cash is counted on the day it was paid', () => {
     })
   })
 
+  it('withholds the cash figures from a role that may not read payments', async () => {
+    const invoice = await issued('2012-09-05T10:00:00+03:00')
+    await pay(invoice, 4_000, '2012-09-08')
+    const read = async (role: 'callcenter', url: string) =>
+      harness.app.inject({
+        method: 'GET',
+        url: `/api/v1${url}`,
+        headers: { authorization: `Bearer ${await harness.token(role)}` },
+      })
+    const june = '/invoices/summary?from=2012-09-01&to=2012-09-30'
+
+    expect((await read('callcenter', '/payments')).statusCode).toBe(403)
+    const res = await read('callcenter', june)
+    expect(res.statusCode, res.body).toBe(200)
+    expect((res.json() as Summary).period).toMatchObject({
+      netInvoicedHalalas: TOTAL,
+      receivedHalalas: null,
+      refundedHalalas: null,
+      collectedHalalas: null,
+    })
+
+    expect((await month('2012-09')).period).toMatchObject({ receivedHalalas: 4_000, collectedHalalas: 4_000 })
+  })
+
   it('counts a registered payment once, on its date, and its cancellation when it was reversed', async () => {
     const owner = await customer()
     const invoice = await issued('2014-03-05T10:00:00+03:00', owner.id)
