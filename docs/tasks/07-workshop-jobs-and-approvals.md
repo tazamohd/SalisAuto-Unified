@@ -801,7 +801,7 @@ Evidence (2026-12-26, A015; ready to close).
 **Port and verify InspectionTemplates**
 
 - Priority / suggested owner: P2 / Workshop
-- Status: Built and checked (2026-12-26); differences await the owner
+- Status: Built and checked; the owner accepted the differences (2026-12-26)
 - Workstream / phase: Design port / 5
 - Dependencies: SET-001; SET-002; SET-004; REM-T00; SET-006; SET-007; SET-010; FIX-014; BOARD-076; BOARD-077; FIX-005; REM-T04; REM-T05; REM-T13; REM-T14
 - Source: DESIGN; OLD-TASKS BOARD-043
@@ -818,7 +818,7 @@ Acceptance: Apply the shared board acceptance checklist below. Confirm identity 
 - **Built.** A template's points carry a section, an answer type (pass, attention or fail; a reading in mm; a short text) and a "photo required" switch. The walk asks for each, and `POST /vehicle-checklists/:id/photos` stores a photo against its point. The server answers 422 to completing a checklist while a reading, a text or a required photo is missing. The templates list shows how often each was used, and the suggestion card names the point most often set aside.
 - **Migration 0212** adds `vehicle_checklists.attention_count` and the checklist and point a `workshop_photos` row belongs to. Existing rows keep their meaning; nothing is rewritten.
 - **Evidence.** `server/tests/checklist-points.test.ts`, `app/tests/component/vehicle-checklist.test.tsx`, `app/e2e/quadrants/InspectionTemplates.spec.ts` and `app/e2e/live/inspection-templates.spec.ts` (a real photo on a real server).
-- **Differences from the board** are listed in `project-control/design-port/WAVE-0.md`, *Screens — InspectionTemplates*.
+- **Differences from the board** are listed in `project-control/design-port/WAVE-0.md`, *Screens — InspectionTemplates*. The owner accepted them on 2026-12-26.
 
 ### BOARD-044
 

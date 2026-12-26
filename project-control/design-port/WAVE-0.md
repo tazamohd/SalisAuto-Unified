@@ -3355,7 +3355,7 @@ Boards: `InspectionTemplates{,.Dark,.Mobile,.Mobile.Dark}.dc.html`. Screen: `Veh
 
 Now as drawn: a card per section, the answer type under each item, the "Photo required" switch, Add item with a section and an answer type, Save template with "applies to new checklists only", the templates list with use counts, and the "Suggestion only" card.
 
-Differences from the board:
+Differences from the board, accepted by the owner on 2026-12-26:
 
 | Board | Screen | Why |
 |---|---|---|
