@@ -11,11 +11,11 @@ Base at start: `main` @ `3e1ae523` (PR #531). Main holds migration 0182.
 
 ## Lanes
 
-Status as checked on 2026-12-26 04:05 UTC. Main is at `5fe656fe5` (#611) and holds migrations up to
+Status as checked on 2026-12-26 08:25 UTC. Main is at `0943a513c` (#618) and holds migrations up to
 0211. "Green" means every check that ran on that head passed (optional sweeps skipped).
 
 **Lanes 1 and 2 are merged, and so are #510 and #591 of lane 3, #509, #516, #517, #557, #582 and #588 of lane 4, #566 and #560 of lane 5a,
-lane 5b (#555, #556), #511 and #540 of lane 6, and #558 of lane 7.** Lane 3 (#559) is the only lane pull request still open.
+lane 5b (#555, #556), #511 and #540 of lane 6, and #558 of lane 7.** Lane 3 (#559) is the only lane pull request still open. #617 (card payment per workshop) is open too, outside the lanes.
 Merged from 24 to 26 Dec:
 
 | PR | What it did |
@@ -53,7 +53,11 @@ Merged from 24 to 26 Dec:
 | #604 | technician KPIs, shift rotation, staff certificates and training sessions (merged 26 Dec) |
 | #609 | two server tests that would have failed from 1 January or at random (merged 26 Dec) |
 | #603 | the iPhone and Android apps: live builds, store requirements, and account deletion that also erases a customer's phone number, PIN and trusted devices (merged 26 Dec) |
-| #611 | this file (merged 26 Dec) |
+| #611, #614 | this file (merged 26 Dec) |
+| #613 | Msegat as the SMS provider (merged 26 Dec) |
+| #616 | the seven old links lead to their screens again (merged 26 Dec) |
+| #342 | services can be imported with their labour fees; employee numbering fixed (merged 26 Dec) |
+| #618 | driver licence and iqama details go only to roles that may change vehicles (merged 26 Dec) |
 
 Several sessions work on this repository at the same time. On 24 Dec two of them built the same thing twice
 (#581 and the first version of #582, and the date fix in #585). Before starting an item, check the open pull
@@ -94,8 +98,9 @@ requests and say in the pull request which audit ID it covers.
 | — | Workshop fixes, boards and the quality check screen (other session) | #527 | | merged 25 Dec | 0197 to 0205 on main |
 | — | Workforce: KPI series, rotation, certifications, training sessions | #604 | | merged 26 Dec | 0209, 0210 and 0211 on main |
 | — | Card payment in the customer app | #607 | | merged 26 Dec, up to the provider boundary | 0207 on main |
-| — | Card payment: one Moyasar account per workshop (follow-up to #607) | not open yet | `claude/card-payment-per-workshop` | being built to the owner's decisions of 26 Dec | next free number, if it needs one |
-| — | Msegat as the SMS provider | #613 | `claude/msegat-sms` | draft, checks running. Written from Msegat's published guide; not yet used with a real account | none |
+| — | Card payment: one Moyasar account per workshop (follow-up to #607) | #617 | `claude/card-payment-per-workshop` | draft, built to the owner's decisions of 26 Dec. Never run against Moyasar, not even its test environment | 0212 |
+| — | Msegat as the SMS provider | #613 | | merged 26 Dec. Written from Msegat's published guide; not yet used with a real account | none |
+| — | Driver licence and iqama details limited by role | #618 | | merged 26 Dec | none |
 | — | Driver document reminders | #608 | | merged 26 Dec | 0208 on main |
 | — | iPhone and Android apps | #603 | | merged 26 Dec. Not in the stores yet. The owner has opened the Apple and Google accounts; next are the signing keys, Firebase and the build secrets (`docs/22_PORTALS_CHANNELS/MOBILE_RELEASE.md` §11) | none |
 
@@ -150,7 +155,7 @@ GitHub secret is malformed, so no staging backup has been proved restorable. The
 
 Decided by the owner on 26 Dec 2026, for the launch on 22 Feb 2027:
 
-- SMS goes through **Msegat**. The patch written on 23 Dec was not found, so the owner asked for a new one: #613.
+- SMS goes through **Msegat**. The patch written on 23 Dec was not found, so the owner asked for a new one: #613, merged 26 Dec.
   The sender name still needs an attested letter.
 - ZATCA: a pilot workshop connects first, not Salisco. The workshop is not chosen yet.
 - Staffing: technician KPIs, rotation, certificates and training are all built before launch. HR records
@@ -171,6 +176,8 @@ Decided by the owner on 26 Dec 2026, for the launch on 22 Feb 2027:
   8. A payment that could not be applied to an invoice is refunded by the owner, a manager or an accountant on the
      Payments screen, as #607 already does.
 - The iPhone and Android apps are both in the stores at launch.
+- A driver's licence and iqama details are shown only to roles that may change vehicles: by default the owner, managers,
+  advisors and front desk (#618).
 - Pay figures are hidden from managers on staff and payroll screens (root `DECISIONS.md`, D-1).
 - The value of declined work is hidden from technicians. The page itself stays.
 - A bank account's opening balance is hidden from staff limited to one branch.
@@ -184,10 +191,11 @@ Decided by the owner on 26 Dec 2026, for the launch on 22 Feb 2027:
 ## Migration numbers
 
 `check-migrations` compares each file's number with its journal position, so a branch can only
-be green in CI when its migration sits directly after main's last one. Main holds 0211 (#604). Three migrations are
-waiting. #597 carries **0212** (BOARD-043) and **0213** (BOARD-044). #559 still carries 0207, which main has used
-since, so it has to be renumbered to the next free number when it is caught up: **0214** once #597 merges, 0212 if it
-goes first, and then both of #597's move on.
+be green in CI when its migration sits directly after main's last one. Main holds 0211 (#604). Three branches carry
+migrations. #597 has **0212** (BOARD-043), **0213** (BOARD-044) and **0214** (BOARD-050). #617 also has **0212**, so
+whichever of the two merges second has to be renumbered: #617 becomes 0215 if #597 goes first, and #597 becomes 0213 to
+0215 if #617 goes first. #559 still carries 0207, which main has used since, so it takes the next free number when it is
+caught up.
 
 The migration in #559 makes a part's cost required. It must not be applied to a real database until every
 existing part has a cost. On each database, after a deploy of main that includes #591:
@@ -208,10 +216,11 @@ None of these steps has been run on staging or production yet.
    (audit rows G2, G3).
 2. Done on 24 Dec: #572, #510, #509, #516, #581, #580, #585, #517, #582, #589, #588, #586, #591.
 3. Done on 25 Dec: #555, #556, #557, #540, #558, #595, #596, #527, #560, #599, #600, #601.
-4. Done on 26 Dec: #602, #607, #608, #604, #609, #603, #611.
+4. Done on 26 Dec: #602, #607, #608, #604, #609, #603, #611, #613, #614, #616, #342, #618.
 5. Deploy main to staging, run the two backfills, then price the parts there (steps above).
-6. #559, only after the part costs are filled in on every real database.
-7. Lane 9 final audit.
+6. #617, when the owner asks for it. Try it with a Moyasar test account before any workshop turns card payment on.
+7. #559, only after the part costs are filled in on every real database.
+8. Lane 9 final audit.
 
 After each merge every other open lane merges main in and re-runs its checks.
 
@@ -278,13 +287,16 @@ After each merge every other open lane merges main in and re-runs its checks.
 26. Which provider takes card payments in the customer app? The app side is on main since #607. A Moyasar connection exists in the code and has never been run
     against a real account; any other provider needs a new one. Answered 26 Dec: Moyasar, with one account per workshop, opened by that workshop.
 27. Which workshop connects to ZATCA first?
-28. Where is the Msegat patch written on 23 Dec? Answered 26 Dec: it was not found, and a new one is in #613. Still
+28. Where is the Msegat patch written on 23 Dec? Answered 26 Dec: it was not found, and a new one is on main since #613. Still
     needed from the owner before SMS works: an active sender name, the server's IP address registered with Msegat, and
     the account settings entered on the server.
 29. How is a technician's utilisation counted? #604 uses billed hours over available hours, counts them on the day the
     invoice is issued, and credits the assigned technician. Confirm or change.
 30. When will the Apple and Google store accounts be opened? Answered 26 Dec: both are open.
 31. Which workshops start with card payment? Each needs a VAT number and an approved Moyasar account.
+32. Card payment, before the first workshop turns it on: is any SAMA approval needed, how is Moyasar's fee booked, may only
+    the owner turn card payment off as well as on, and should refunds made in Moyasar's own dashboard reach the books? The
+    full list is in `docs/gov-access/online-payment.md` on #617.
 
 ## Staging results
 
