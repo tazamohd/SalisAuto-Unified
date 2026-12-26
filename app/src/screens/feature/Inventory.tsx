@@ -26,6 +26,7 @@ import {
   httpBranchStockApi,
   httpMovementApi,
 } from './inventory/transport'
+import { PartRequestsPanel } from '@/screens/inventory/PartRequestsPanel'
 import { BranchStockTab } from './inventory/branch-stock'
 import { PricingTab } from './inventory/tabs'
 import { LedgerTab } from './inventory/ledger-views'
@@ -620,6 +621,7 @@ export function Inventory({
           <TabBar tabs={VIEWS} value={view} onChange={setView} />
           {readOnly}
           {panel}
+          {view === 'overview' ? <PartRequestsPanel /> : null}
         </PhoneBoard>
         {modals}
       </>
@@ -687,6 +689,7 @@ export function Inventory({
         <TabBar tabs={VIEWS} value={view} onChange={setView} />
         {readOnly}
         {panel}
+        {view === 'overview' ? <PartRequestsPanel /> : null}
       </div>
       {modals}
     </>
