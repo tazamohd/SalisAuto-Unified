@@ -11,11 +11,11 @@
 
 # Use case catalogue
 
-**Status:** GENERATED · **Sources as of:** 2026-12-25
+**Status:** GENERATED · **Sources as of:** 2026-12-26
 
 One use case per write endpoint that has behaviour of its own. The generated collection routes — create, update, delete on a described collection — are uniform and are covered by a single pattern rather than 172 near-identical entries; that pattern is stated at the end.
 
-401 behavioural use cases.
+423 behavioural use cases.
 
 | UC | Goal | Primary actor | Permission | Approval | Idempotent | Transactional | Validates | Implemented in |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -115,6 +115,12 @@ One use case per write endpoint that has behaviour of its own. The generated col
 | UC-POST-BUDGETS-ID-TRANSITION | POST /budgets/:id/transition | owner, superadmin, manager, accountant, test | accounting:v | yes | — | — | yes | `server/src/routes/budgets.ts` |
 | UC-POST-CANNED-JOBS | POST /canned-jobs | owner, manager, advisor, test | estimates:c | — | — | — | yes | `server/src/routes/canned-jobs.ts` |
 | UC-PATCH-CANNED-JOBS-ID | PATCH /canned-jobs/:id | owner, manager, advisor, test | estimates:e | — | — | — | yes | `server/src/routes/canned-jobs.ts` |
+| UC-POST-CERTIFICATIONS-DOCUMENTS | POST /certifications/documents | owner, hr, test | hr:? | — | — | — | — | `server/src/routes/certifications.ts` |
+| UC-POST-CERTIFICATIONS-RECORDS | POST /certifications/records | owner, hr, test | hr:? | — | — | — | yes | `server/src/routes/certifications.ts` |
+| UC-PATCH-CERTIFICATIONS-RECORDS-ID | PATCH /certifications/records/:id | owner, hr, test | hr:? | — | — | — | yes | `server/src/routes/certifications.ts` |
+| UC-POST-CERTIFICATIONS-RECORDS-ID-REVOKE | POST /certifications/records/:id/revoke | owner, hr, test | hr:? | — | — | — | yes | `server/src/routes/certifications.ts` |
+| UC-POST-CERTIFICATIONS-TYPES | POST /certifications/types | owner, hr, test | hr:? | — | — | — | yes | `server/src/routes/certifications.ts` |
+| UC-PATCH-CERTIFICATIONS-TYPES-ID | PATCH /certifications/types/:id | owner, hr, test | hr:? | — | — | — | yes | `server/src/routes/certifications.ts` |
 | UC-POST-COMMISSIONS-RULES | POST /commissions/rules | owner, hr, test | hr:c | — | — | — | yes | `server/src/routes/commissions.ts` |
 | UC-PATCH-COMMISSIONS-RULES-ID | PATCH /commissions/rules/:id | owner, hr, test | hr:e | — | — | — | yes | `server/src/routes/commissions.ts` |
 | UC-POST-CREDIT-NOTES-ID-CANCEL | POST /credit-notes/:id/cancel | owner, manager, accountant, test | invoices:e | — | — | — | — | `server/src/routes/invoices.ts` |
@@ -361,6 +367,14 @@ One use case per write endpoint that has behaviour of its own. The generated col
 | UC-POST-REPAIR-CASES-ID-VERIFY-HOLDER | POST /repair-cases/:id/verify-holder | accountant, test | insurance:e | — | — | — | yes | `server/src/routes/repair-cases.ts` |
 | UC-POST-REPAIR-CASES-ID-VOID | POST /repair-cases/:id/void | accountant, test | insurance:e | — | — | — | yes | `server/src/routes/repair-cases.ts` |
 | UC-POST-RETENTION-RUNS | POST /retention/runs | owner, superadmin, test | admin:e | — | — | — | — | `server/src/routes/retention.ts` |
+| UC-POST-ROTATION-ASSIGNMENTS | POST /rotation-assignments | owner, manager, hr, test | technicians:c | — | — | — | — | `server/src/routes/rotation.ts` |
+| UC-DELETE-ROTATION-ASSIGNMENTS-ID | DELETE /rotation-assignments/:id | owner, manager, hr, test | technicians:d | — | — | — | yes | `server/src/routes/rotation.ts` |
+| UC-PATCH-ROTATION-ASSIGNMENTS-ID | PATCH /rotation-assignments/:id | owner, manager, hr, test | technicians:e | — | — | — | yes | `server/src/routes/rotation.ts` |
+| UC-POST-ROTATION-PATTERNS | POST /rotation-patterns | owner, manager, hr, test | technicians:c | — | — | — | — | `server/src/routes/rotation.ts` |
+| UC-DELETE-ROTATION-PATTERNS-ID | DELETE /rotation-patterns/:id | owner, manager, hr, test | technicians:d | — | — | — | yes | `server/src/routes/rotation.ts` |
+| UC-PATCH-ROTATION-PATTERNS-ID | PATCH /rotation-patterns/:id | owner, manager, hr, test | technicians:e | — | — | — | yes | `server/src/routes/rotation.ts` |
+| UC-POST-ROTATION-GENERATE | POST /rotation/generate | owner, manager, hr, test | technicians:c | — | — | — | yes | `server/src/routes/rotation.ts` |
+| UC-POST-ROTATION-PREVIEW | POST /rotation/preview | owner, manager, hr, test | technicians:c | — | — | yes | yes | `server/src/routes/rotation.ts` |
 | UC-POST-SALES-TARGETS | POST /sales-targets | owner, manager, advisor, accountant, frontdesk +1 | invoices:c | — | — | — | yes | `server/src/routes/sales-targets.ts` |
 | UC-DELETE-SALES-TARGETS-ID | DELETE /sales-targets/:id | owner, accountant, test | invoices:d | — | — | — | — | `server/src/routes/sales-targets.ts` |
 | UC-PATCH-SALES-TARGETS-ID | PATCH /sales-targets/:id | owner, manager, accountant, test | invoices:e | — | — | — | yes | `server/src/routes/sales-targets.ts` |
@@ -369,6 +383,9 @@ One use case per write endpoint that has behaviour of its own. The generated col
 | UC-POST-SERVICE-REMINDERS | POST /service-reminders | owner, manager, advisor, frontdesk, customer +1 | vehicles:c | — | — | — | — | `server/src/routes/service-reminders.ts` |
 | UC-POST-SERVICE-REMINDERS-ID-SEND | POST /service-reminders/:id/send | owner, manager, advisor, frontdesk, test | vehicles:e | — | — | — | — | `server/src/routes/service-reminders.ts` |
 | UC-PATCH-SERVICE-REMINDERS-ID-STATUS | PATCH /service-reminders/:id/status | owner, manager, advisor, frontdesk, test | vehicles:e | — | — | — | — | `server/src/routes/service-reminders.ts` |
+| UC-POST-SHIFT-TEMPLATES | POST /shift-templates | owner, manager, hr, test | technicians:c | — | — | — | — | `server/src/routes/rotation.ts` |
+| UC-DELETE-SHIFT-TEMPLATES-ID | DELETE /shift-templates/:id | owner, manager, hr, test | technicians:d | — | — | — | yes | `server/src/routes/rotation.ts` |
+| UC-PATCH-SHIFT-TEMPLATES-ID | PATCH /shift-templates/:id | owner, manager, hr, test | technicians:e | — | — | — | yes | `server/src/routes/rotation.ts` |
 | UC-POST-SUBSCRIPTION-REQUESTS | POST /subscription/requests | owner, superadmin, test | settings:c | — | — | — | yes | `server/src/routes/subscription.ts` |
 | UC-POST-SUPPORT-CHAT-THREADS | POST /support/chat/threads | callcenter, test | callcenter:c | — | — | — | — | `server/src/routes/chat.ts` |
 | UC-POST-SUPPORT-CHAT-THREADS-ID-MESSAGES | POST /support/chat/threads/:id/messages | callcenter, test | callcenter:c | — | — | — | — | `server/src/routes/chat.ts` |
@@ -381,6 +398,11 @@ One use case per write endpoint that has behaviour of its own. The generated col
 | UC-POST-TIME-CLOCK-ENTRIES-ID-CORRECT | POST /time-clock/entries/:id/correct | owner, manager, hr, test | timeclock:e | — | — | — | yes | `server/src/routes/time-clock.ts` |
 | UC-POST-TIME-CLOCK-ENTRIES-ID-LOCATION-APPROVAL | POST /time-clock/entries/:id/location-approval | owner, manager, hr, test | timeclock:e | — | — | — | yes | `server/src/routes/time-clock.ts` |
 | UC-POST-TIME-CLOCK-ENTRIES-ID-VOID | POST /time-clock/entries/:id/void | owner, manager, hr, test | timeclock:e | — | — | — | yes | `server/src/routes/time-clock.ts` |
+| UC-POST-TRAINING-SESSIONS | POST /training/sessions | owner, hr, test | hr:? | — | — | — | yes | `server/src/routes/training-sessions.ts` |
+| UC-PATCH-TRAINING-SESSIONS-ID | PATCH /training/sessions/:id | owner, hr, test | hr:? | — | — | — | yes | `server/src/routes/training-sessions.ts` |
+| UC-POST-TRAINING-SESSIONS-ID-ENROLMENTS | POST /training/sessions/:id/enrolments | owner, hr, test | hr:? | — | — | — | yes | `server/src/routes/training-sessions.ts` |
+| UC-DELETE-TRAINING-SESSIONS-ID-ENROLMENTS-ENROLMENTID | DELETE /training/sessions/:id/enrolments/:enrolmentId | owner, hr, test | hr:? | — | — | — | — | `server/src/routes/training-sessions.ts` |
+| UC-PATCH-TRAINING-SESSIONS-ID-ENROLMENTS-ENROLMENTID | PATCH /training/sessions/:id/enrolments/:enrolmentId | owner, hr, test | hr:? | — | — | — | yes | `server/src/routes/training-sessions.ts` |
 | UC-POST-TYRES-ID-MEASUREMENTS | POST /tyres/:id/measurements | — | public / auth | — | — | — | — | `server/src/routes/workshop-ops/tyres.ts` |
 | UC-PATCH-USER-PREFERENCES | PATCH /user-preferences | owner, superadmin, manager, advisor, technician +8 | dashboard:v | — | — | — | yes | `server/src/routes/user-preferences.ts` |
 | UC-POST-VEHICLE-CHECKLISTS | POST /vehicle-checklists | — | public / auth | — | — | — | — | `server/src/routes/workshop-ops/vehicle-checklists.ts` |

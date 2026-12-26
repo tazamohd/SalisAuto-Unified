@@ -481,7 +481,7 @@ export const SCREEN_ENTRIES = composeScreens({
     'Technician-Leaderboards',
     'Technician-Performance',
     'Training-LMS',
-    'Productivity-Tracker',
+    'Productivity-Tracker', 'Certifications', 'My-Training',
   ]),
   /* The technician's two workshop screens: a role-aware shell (4.3.3 · RT5). */
   'workshop-technician': lazyBarrel(
@@ -729,7 +729,7 @@ const FINANCE_ROUTES = [
  *  FLOOR_ROUTES: a domain screen behind `RequireAccess`. */
 const SETTINGS_HR_ROUTES = [
   { name: 'Notification-Settings', path: '/notification-settings' },
-  { name: 'System-Status', path: '/system-status' },
+  { name: 'System-Status', path: '/system-status' }, { name: 'Certifications', path: '/certifications' }, { name: 'My-Training', path: '/my-training' },
 ] as const
 
 // ── Workshop Flow · inbox & reviews ──

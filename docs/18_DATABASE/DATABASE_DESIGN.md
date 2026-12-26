@@ -10,7 +10,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-12-26
 
-PostgreSQL, accessed through Drizzle ORM. 296 tables, 5442 columns, 209 migrations.
+PostgreSQL, accessed through Drizzle ORM. 303 tables, 5566 columns, 212 migrations.
 
 ## Migrations
 
@@ -225,24 +225,27 @@ PostgreSQL, accessed through Drizzle ORM. 296 tables, 5442 columns, 209 migratio
 | `server/drizzle/0206_issued_parts_follow_the_job.sql` | — |
 | `server/drizzle/0207_customer_card_payments.sql` | — |
 | `server/drizzle/0208_driver_reminder_details.sql` | — |
+| `server/drizzle/0209_shift_rotation.sql` | — |
+| `server/drizzle/0210_staff_certificates.sql` | — |
+| `server/drizzle/0211_training_sessions.sql` | — |
 
 ## Structural guarantees
 
 | Guarantee | Mechanism | Coverage |
 | --- | --- | --- |
-| Tenant isolation | RLS policy `p_tenant` on `org_id`, PERMISSIVE | 326 tables |
-| Branch narrowing | RLS policy `r_branch`, RESTRICTIVE so it is AND-ed | 326 tables |
-| Row ownership | RLS policy `r_own` for the own/self/assigned scopes | 43 tables |
-| Owner cannot bypass | `FORCE ROW LEVEL SECURITY` | 326 tables |
+| Tenant isolation | RLS policy `p_tenant` on `org_id`, PERMISSIVE | 333 tables |
+| Branch narrowing | RLS policy `r_branch`, RESTRICTIVE so it is AND-ed | 333 tables |
+| Row ownership | RLS policy `r_own` for the own/self/assigned scopes | 52 tables |
+| Owner cannot bypass | `FORCE ROW LEVEL SECURITY` | 333 tables |
 | Optimistic concurrency | `bump_version` BEFORE UPDATE trigger | every table in the tenant array |
 | Audit immutability | Trigger raising `insufficient_privilege` on UPDATE/DELETE | `audit_log` |
 | Idempotency | Unique index on `(org_id, key, endpoint)` + stored response | `idempotency_keys` |
-| Soft delete | `deleted_at`, filtered by the generic router | 276 tables |
+| Soft delete | `deleted_at`, filtered by the generic router | 283 tables |
 | Money integrity | `bigint` halalas, never `numeric` | 88 tables carry money |
 
 ## Referential integrity — read this before drawing conclusions from an ERD
 
-Only **499 of 908** relationships are backed by a database foreign key, and those are almost entirely `org_id`. The remaining 409 are `*_id` columns with no constraint. Integrity for those is the application's job, and there is no cascade.
+Only **512 of 932** relationships are backed by a database foreign key, and those are almost entirely `org_id`. The remaining 420 are `*_id` columns with no constraint. Integrity for those is the application's job, and there is no cascade.
 
 The practical consequences: an orphaned reference is possible and will not be refused by the database; deleting a parent does not clean up children (though deletes are soft anyway); and a join that assumes a row exists needs to handle its absence.
 
@@ -651,6 +654,7 @@ The practical consequences: an orphaned reference is possible and will not be re
 | `leave_requests` | `leave_requests_employee_idx` | no | orgId, employeeId, status |
 | `training_courses` | `training_courses_org_code_idx` | yes | orgId, code |
 | `training_courses` | `training_courses_org_idx` | no | orgId, branchId, status |
+| `training_enrolments` | `training_enrolments_session_idx` | no | orgId, sessionId |
 | `training_enrolments` | `training_enrolments_org_course_employee_idx` | yes | orgId, courseCode, employeeId |
 | `training_enrolments` | `training_enrolments_org_idx` | no | orgId, branchId, status |
 | `training_enrolments` | `training_enrolments_employee_idx` | no | orgId, employeeId |
@@ -663,6 +667,8 @@ The practical consequences: an orphaned reference is possible and will not be re
 | `technician_profiles` | `technician_profiles_user_idx` | no | orgId, userId |
 | `staff_schedules` | `staff_schedules_org_day_idx` | no | orgId, branchId, workDate |
 | `staff_schedules` | `staff_schedules_employee_idx` | no | orgId, employeeId, workDate |
+| `staff_schedules` | `staff_schedules_rotation_draft_idx` | no | orgId, branchId, workDate |
+| `staff_schedules` | `staff_schedules_rotation_day_idx` | yes | orgId, rotationAssignmentId, rotationDate |
 | `performance_criteria` | `performance_criteria_org_code_idx` | yes | orgId, code |
 | `performance_reviews` | `performance_reviews_once_per_period_idx` | yes | orgId, employeeId, periodStart, periodEnd |
 | `performance_reviews` | `performance_reviews_org_idx` | no | orgId, branchId, status |
@@ -679,6 +685,16 @@ The practical consequences: an orphaned reference is possible and will not be re
 | `employee_cost_profiles` | `employee_cost_profiles_org_employee_idx` | yes | orgId, employeeId |
 | `employee_cost_lines` | `employee_cost_lines_org_employee_code_idx` | yes | orgId, employeeId, code |
 | `employee_cost_lines` | `employee_cost_lines_employee_idx` | no | orgId, employeeId, sort |
+| `rotation_patterns` | `rotation_patterns_branch_idx` | no | orgId, branchId, active |
+| `rotation_pattern_days` | `rotation_pattern_days_once_idx` | yes | orgId, patternId, dayIndex |
+| `rotation_assignments` | `rotation_assignments_pattern_idx` | no | orgId, patternId |
+| `certificate_types` | `certificate_types_org_code_idx` | yes | orgId, code |
+| `certificate_types` | `certificate_types_org_course_idx` | yes | orgId, issuedByCourseCode |
+| `employee_certificates` | `employee_certificates_employee_idx` | no | orgId, employeeId |
+| `employee_certificates` | `employee_certificates_expiry_idx` | no | orgId, expiresOn |
+| `employee_certificates` | `employee_certificates_org_enrolment_idx` | yes | orgId, trainingEnrolmentId |
+| `employee_certificates` | `employee_certificates_number_idx` | yes | orgId, certificateTypeId, certificateNumber |
+| `training_sessions` | `training_sessions_org_idx` | no | orgId, startsAt |
 | `leads` | `leads_stage_idx` | no | orgId, stage |
 | `public_leads` | `public_leads_org_idx` | no | orgId, status |
 | `public_leads` | `public_leads_promoted_lead_idx` | no | promotedLeadId |

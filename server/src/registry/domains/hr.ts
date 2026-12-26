@@ -244,6 +244,8 @@ export const HR_COLLECTIONS: readonly CollectionDef[] = [
       employeeName: row.employeeName,
       status: row.status,
       completedAt: row.completedAt ? new Date(row.completedAt as string | Date).toISOString() : null,
+      sessionId: row.sessionId ?? null,
+      attendance: row.attendance,
       notes: row.notes ?? null,
     }),
   }),

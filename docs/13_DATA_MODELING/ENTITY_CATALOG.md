@@ -8,9 +8,9 @@
 
 # Entity catalogue
 
-**Status:** GENERATED · **Source of truth:** `server/src/db/schema/` · **Sources as of:** 2026-12-25
+**Status:** GENERATED · **Source of truth:** `server/src/db/schema/` · **Sources as of:** 2026-12-26
 
-296 tables. 285 are tenant-scoped (carry `org_id`) and 294 have row-level security enabled and forced.
+303 tables. 292 are tenant-scoped (carry `org_id`) and 301 have row-level security enabled and forced.
 
 ## Conventions the schema holds everywhere
 
@@ -199,17 +199,24 @@
 | ENT-TIMESHEETS | `timesheets` | 16 | yes | yes | yes | yes | yes | yes | — | 8 |
 | ENT-LEAVE-REQUESTS | `leave_requests` | 19 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-TRAINING-COURSES | `training_courses` | 18 | yes | yes | yes | yes | yes | yes | — | 0 |
-| ENT-TRAINING-ENROLMENTS | `training_enrolments` | 15 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-TRAINING-ENROLMENTS | `training_enrolments` | 17 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-TIME-CLOCK-ENTRIES | `time_clock_entries` | 44 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-TIME-CLOCK-POLICIES | `time_clock_policies` | 16 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-TECHNICIAN-PROFILES | `technician_profiles` | 14 | yes | yes | yes | yes | yes | yes | — | 0 |
-| ENT-STAFF-SCHEDULES | `staff_schedules` | 20 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-STAFF-SCHEDULES | `staff_schedules` | 24 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-PERFORMANCE-CRITERIA | `performance_criteria` | 15 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-PERFORMANCE-REVIEWS | `performance_reviews` | 23 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-COMMISSION-RULES | `commission_rules` | 21 | yes | yes | yes | yes | yes | yes | 1 | 0 |
 | ENT-COMMISSION-LINES | `commission_lines` | 25 | yes | yes | yes | yes | yes | yes | 3 | 0 |
 | ENT-EMPLOYEE-COST-PROFILES | `employee_cost_profiles` | 15 | yes | yes | yes | yes | yes | yes | 1 | 0 |
 | ENT-EMPLOYEE-COST-LINES | `employee_cost_lines` | 21 | yes | yes | yes | yes | yes | yes | 1 | 0 |
+| ENT-SHIFT-TEMPLATES | `shift_templates` | 17 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-ROTATION-PATTERNS | `rotation_patterns` | 15 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-ROTATION-PATTERN-DAYS | `rotation_pattern_days` | 12 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-ROTATION-ASSIGNMENTS | `rotation_assignments` | 14 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-CERTIFICATE-TYPES | `certificate_types` | 19 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-EMPLOYEE-CERTIFICATES | `employee_certificates` | 24 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-TRAINING-SESSIONS | `training_sessions` | 17 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-LEADS | `leads` | 17 | yes | yes | yes | yes | yes | yes | 1 | 8 |
 | ENT-OPPORTUNITIES | `opportunities` | 16 | yes | yes | yes | yes | yes | yes | 1 | 8 |
 | ENT-CAMPAIGNS | `campaigns` | 22 | yes | yes | yes | yes | yes | yes | 2 | 8 |

@@ -180,6 +180,10 @@ export const trainingEnrolmentRow = appRow({
    *  `completed` and cleared if the enrolment moves back out of it, so a
    *  completion date is always a date something happened. */
   completedAt: z.string().nullable(),
+  /** The session this enrolment is booked on, and whether they came. Written
+   *  only by the training-session routes. */
+  sessionId: z.string().nullable(),
+  attendance: z.enum(['pending', 'attended', 'absent', 'excused']),
   notes: z.string().nullable(),
 })
 export type TrainingEnrolmentRow = z.infer<typeof trainingEnrolmentRow>
