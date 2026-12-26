@@ -38,7 +38,7 @@ const estimate = {
     notes: null,
     validUntil: null,
   },
-  customer: { name: 'Abdullah Al-Shammari', phone: null },
+  customer: { name: 'Abdullah Al-Shammari' },
   vehicle: { label: 'Toyota Camry 2022', plate: null },
   advisor: { name: 'Reem' },
   lines: [
