@@ -80,8 +80,9 @@ test.describe('Customer Portal (Golden Path 19)', () => {
      * as visible text (that is the dashboard card's own label, asserted
      * above), so the identity assertions are what matter: the job card's own
      * number, its vehicle, the progress rail and the real workshop stages
-     * (BLK-014/BLK-013: `WorkflowStepper.ts`'s six stages, not the old
-     * fixture's invented "Vehicle Checked In" wording). "Check-In" is always
+     * (BLK-014/BLK-013: `WorkflowStepper.ts`'s six stages, under the names
+     * the CustomerJob board gives them, not the old fixture's invented
+     * "Vehicle Checked In" wording). "Check-in" is always
      * present as the first rail step regardless of the seeded job's stage. */
     test('customer app service tracking follows the customer’s active job through the real stages', async ({ page }) => {
       await gotoReady(page, '/customer-app/service-tracking')
@@ -90,8 +91,8 @@ test.describe('Customer Portal (Golden Path 19)', () => {
       expect(text).toContain('A3F8B2C1')
       expect(text).toContain('Toyota Camry 2022')
       expect(text).toContain('Progress')
-      expect(text).toContain('Check-In')
-      for (const stage of ['Inspection', 'Estimate', 'Repair', 'Quality Check', 'Delivery']) {
+      expect(text).toContain('Check-in')
+      for (const stage of ['Multi-point check', 'Estimate', 'Repair', 'Quality Check', 'Ready for pickup']) {
         expect(text).toContain(stage)
       }
     })
@@ -194,7 +195,7 @@ test.describe('Customer portal lifecycle', () => {
     const tracking = await bodyText(page)
     expect(tracking).toContain('A3F8B2C1')
     expect(tracking).toContain('Progress')
-    expect(tracking).toContain('Check-In')
+    expect(tracking).toContain('Check-in')
 
     // The wallet names its missing balance and orders read the customer's
     // own records (BLK-013) — not the old fixture's invented balance and

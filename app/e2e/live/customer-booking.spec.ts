@@ -9,6 +9,16 @@ import { expectTabsClearOfActionBar } from '../portal-action-bar'
 const CUSTOMER = 'ahmed@example.sa'
 
 const axe = async (page: import('@playwright/test').Page) => {
+  /* A choice fades to its picked colour. Read the colours it settles on, not
+   * a frame half way there. */
+  await page.evaluate(() =>
+    Promise.allSettled(
+      document
+        .getAnimations()
+        .filter((a) => a.effect?.getComputedTiming().endTime !== Infinity)
+        .map((a) => a.finished),
+    ),
+  )
   const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze()
   return violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`)
 }
@@ -48,7 +58,7 @@ test('a customer books two services and the time is then taken', async ({ page, 
 
   await main.getByRole('button', { name: 'Book another' }).click()
   await days.nth(2).click()
-  await expect(times.getByRole('radio', { name: `${label} · Fully booked` })).toHaveAttribute('aria-disabled', 'true')
+  await expect(times.getByRole('radio', { name: `${label} · Fully booked`, exact: true })).toHaveAttribute('aria-disabled', 'true')
 
   /* The other customer screen with an action bar. */
   await page.goto('/customer-portal/vehicles')
