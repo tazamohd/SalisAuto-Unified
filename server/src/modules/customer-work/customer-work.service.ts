@@ -131,7 +131,7 @@ function stageHistory(
 }
 
 /** One of the customer's own jobs, followed stage by stage. Everything but the
- *  branch, the bay and the advisor's name is read under the customer's own RLS.
+ *  branch, the bay and the names of the advisor and technician is read under the customer's own RLS.
  *  The stage times rest on more than RLS: `audit_log` has no `r_self` policy,
  *  so they are the customer's own only because `findTrackedJob` found the job
  *  first, and `listStageMoves` reads that row's moves and no others. */
@@ -159,9 +159,10 @@ export async function trackJob(
 
   const issuers = await repo.listLinkIssuers(tx, job.id)
   const receivedBy = moves.find((move) => move.from === 'checkin')?.actorId
-  const { branch, bay, advisor } = await workshopSide(tx, principal, {
+  const { branch, bay, advisor, technician } = await workshopSide(tx, principal, {
     branchId: job.branchId,
     bayId: (BAY_OCCUPYING_STAGES as readonly string[]).includes(stage) ? job.bayId : null,
+    technicianId: job.technicianId,
     advisorIds: [...issuers.map((issuer) => issuer.issuerId), receivedBy, job.createdBy].filter((id) => id != null),
   })
 
@@ -177,6 +178,7 @@ export async function trackJob(
     branch,
     bay,
     advisor,
+    technician,
     stages: stageHistory(stage, job.createdAt, moves),
     checkIn: { odometerKm: job.odometerKm, fuelEighths: job.fuelEighths },
     inspection: {
@@ -205,7 +207,7 @@ export async function trackJob(
   }
 }
 
-/** The branch, the bay's name and the advisor's, which a customer's own scope
+/** The branch, the bay's name, the advisor's and the technician's, which a customer's own scope
  *  cannot read: bays and staff are closed to customers, and of the branches
  *  they see only the one they are registered at (0170), which need not be where
  *  the car is. These lookups run as the system, held to the job's branch, on
@@ -214,7 +216,7 @@ export async function trackJob(
 async function workshopSide(
   tx: Tx,
   principal: Principal,
-  of: { branchId: string | null; bayId: string | null; advisorIds: string[] },
+  of: { branchId: string | null; bayId: string | null; technicianId: string | null; advisorIds: string[] },
 ) {
   await applyTenantContext(tx, {
     ...systemPrincipal(principal.orgId, 'customer-work'),
@@ -224,10 +226,11 @@ async function workshopSide(
   try {
     const branch = (of.branchId ? await repo.findBranch(tx, of.branchId) : undefined) ?? null
     const bay = (of.bayId ? await repo.findBay(tx, of.bayId) : undefined) ?? null
+    const technician = (of.technicianId ? await repo.findTechnician(tx, of.technicianId) : undefined) ?? null
     const staff = of.advisorIds.length > 0 ? await repo.listUsers(tx, of.advisorIds) : []
     const advising = new Map(staff.filter(({ role }) => ADVISING_ROLES.includes(role)).map((user) => [user.id, user.name]))
     const advisorId = of.advisorIds.find((id) => advising.has(id))
-    return { branch, bay, advisor: advisorId ? { name: advising.get(advisorId)! } : null }
+    return { branch, bay, advisor: advisorId ? { name: advising.get(advisorId)! } : null, technician }
   } finally {
     await applyTenantContext(tx, principal)
   }

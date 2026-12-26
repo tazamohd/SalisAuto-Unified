@@ -11,6 +11,9 @@
  *   - the row is written by the `appointments` writer, which numbers it, copies
  *     the services' prices and leaves it `awaiting` until the desk confirms.
  *
+ *  A customer may hold `CUSTOMER_OPEN_BOOKINGS_MAX` visits still to come, so one
+ *  person cannot fill the workshop's week.
+ *
  *  Asking again for a visit the customer already has (same car, same moment)
  *  answers with that visit: their first answer was lost on the way, and an
  *  error would send them to book a second one.
@@ -19,6 +22,7 @@
  *  totalled at. The catalogue and the booking keep it before VAT. */
 import {
   CUSTOMER_BOOKING_DAYS,
+  CUSTOMER_OPEN_BOOKINGS_MAX,
   type CustomerBookingCreate,
   type CustomerBookingMade,
   type CustomerBookingOptions,
@@ -54,6 +58,11 @@ const DAY_NOT_OFFERED = {
   ar: 'لا يمكن الحجز في هذا اليوم. اختر أحد الأيام المعروضة.',
 }
 
+const TOO_MANY = {
+  en: `You already have ${CUSTOMER_OPEN_BOOKINGS_MAX} bookings to come, which is the most one customer can hold.`,
+  ar: `لديك ${CUSTOMER_OPEN_BOOKINGS_MAX} حجوزات قادمة، وهو الحد الأقصى لكل عميل.`,
+}
+
 function addDays(day: string, count: number): string {
   const date = new Date(`${day}T00:00:00Z`)
   date.setUTCDate(date.getUTCDate() + count)
@@ -74,7 +83,12 @@ async function slotsOn(tx: Tx, clock: BookingClock, date: string, durationMins: 
   })
 }
 
-export async function bookingOptions(tx: Tx, principal: Principal, vatRateBps: number): Promise<CustomerBookingOptions> {
+export async function bookingOptions(
+  tx: Tx,
+  principal: Principal,
+  customerId: string,
+  vatRateBps: number,
+): Promise<CustomerBookingOptions> {
   const clock = await bookingClockForCaller(tx, principal)
   const branch = principal.branchId ? await repo.findBranch(tx, principal.branchId) : undefined
   const services = await repo.listServices(tx, principal.orgId)
@@ -82,6 +96,7 @@ export async function bookingOptions(tx: Tx, principal: Principal, vatRateBps: n
     branch: branch ?? null,
     days: offeredDays(clock.today).map((date) => ({ date, closed: customerBookingWindow(date, clock.hours) === null })),
     hoursKnown: clock.hours !== null,
+    openBookings: { held: await repo.countOpenVisits(tx, customerId, clock), max: CUSTOMER_OPEN_BOOKINGS_MAX },
     services: services.map(({ priceHalalas, ...service }) => ({
       ...service,
       priceInclVatHalalas:
@@ -141,6 +156,9 @@ export async function bookVisit(
   const customerName = await repo.findCustomerName(tx, customerId)
   if (!customerName) throw notFound('Customer')
 
+  /* The customer's lock first and the bay's second, always: staff bookings
+   * take only the bay's, so no two requests can wait on each other. */
+  await repo.lockCustomerBookings(tx, principal.orgId, customerId)
   /* Held to the end of the transaction, before any booking is read: of two
    * requests for the same time, the second reads the first one's booking. */
   await lockBayDates(tx, principal.orgId, RECEPTION_BAY, [input.scheduledDate])
@@ -154,6 +172,9 @@ export async function bookVisit(
   }
 
   const clock = await bookingClockForCaller(tx, principal)
+  if ((await repo.countOpenVisits(tx, customerId, clock)) >= CUSTOMER_OPEN_BOOKINGS_MAX) {
+    throw ruleViolated(TOO_MANY.en, undefined, TOO_MANY)
+  }
   const durationMins = await visitFor(tx, principal, input.serviceIds)
   const slot = (await slotsOn(tx, clock, input.scheduledDate, durationMins)).find(
     (entry) => entry.startMinute === input.startMinute && entry.state === 'open',

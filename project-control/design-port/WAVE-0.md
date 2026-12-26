@@ -3373,7 +3373,7 @@ Boards: `RepairGuide{,.Dark,.Mobile,.Mobile.Dark}.dc.html`. Screen: `TechnicianK
 
 Now as drawn: the guide's name and car, who is using it on which job card, the safety warning, the steps with a tick on each, "Values and tools" above the library, and the library's search. A tick is saved on the job card, and the job card lists the guides followed on it with how far each got.
 
-Differences from the board, awaiting the owner:
+Differences from the board, accepted by the owner on 2026-12-26:
 
 | Board | Screen | Why |
 |---|---|---|
@@ -3395,7 +3395,7 @@ Boards: `TechnicianProfile{,.Dark,.Mobile,.Mobile.Dark}.dc.html`. Screen: `Techn
 
 Now as drawn: the status chip, job title, bay and shift under the name; the four figures; the daily hours with "This week" and "Last week"; today's time log with pauses and whether they count; the skills and certificates card, with the days left on a certificate about to expire; the "Suggestion only" card; and "Their jobs" at the bottom edge of the phone.
 
-Differences from the board, awaiting the owner:
+Differences from the board, accepted by the owner on 2026-12-26:
 
 | Board | Screen | Why |
 |---|---|---|
@@ -3425,11 +3425,11 @@ Boards: `CustomerJob{,.Dark}.dc.html`. Screen: `CustomerApp.ServiceTracking` at 
 
 Now as drawn: the car card with plate, branch, bay and expected time; the timeline with the time of each finished stage, a blue ring on the stage under way and an orange mark on the item waiting; the photo strip; the advisor with call and message; the pinned orange action.
 
-Differences from the board, awaiting the owner:
+Differences from the board, accepted by the owner on 2026-12-26:
 
 | Board | Screen | Why |
 |---|---|---|
-| Names the technician, and who received the car | Neither is named | Whether customers see staff names here is the owner's decision. The advisor is named, as on the approval page |
+| Names who received the car | Not named | The owner's decision, 2026-12-26: the technician is named on the repair, and the advisor looks after the job |
 | "No critical remarks" under the inspection | Counts of the photos and findings released, and how many are urgent | A finding still with the workshop is not shown, so the screen cannot say there is nothing critical |
 | 12 photos of the car | Photos of released findings only | The other photos were never released to the customer |
 | Call goes to the advisor | It goes to the branch's phone, and is hidden when the branch has none | No work phone is recorded for an advisor, and a private one must not be shown |
@@ -3443,7 +3443,7 @@ Differences from the board, awaiting the owner:
 | No heading on the timeline | "Progress" and how many stages are complete | Kept from the screen as it was |
 | One job | The customer's other cars in the workshop are listed below | Otherwise a second car could not be followed |
 | Quality check: "road test and final check" | "A final check before the car is handed back" | Not every job has a road test, so the note does not promise one |
-| No empty state is drawn | "No active service", with no button | Whether it should lead to booking is the owner's decision |
+| No empty state is drawn | "No active service", with no button | Kept as it was; accepted with the rest |
 | Two initials in the advisor's picture | One | The shared avatar draws one everywhere |
 | English "Inspection", "Estimate approved", "Needs your approval" (added item), "ETA" | "Multi-point check", "Estimate approval", "Added item needs your approval", "Ready around" | The Arabic is the board's; the shared English keys carry other Arabic elsewhere in the app |
 | Title at 17px | 18px | The title size of every customer screen |
@@ -3457,13 +3457,14 @@ Now as drawn: cars two up, services as tick rows with a time and a price, the br
 the day strip, times three across with the taken ones struck out, the note, and a foot bar with the chosen
 time and the estimate.
 
-Differences from the board, awaiting the owner:
+Differences from the board, accepted by the owner on 2026-12-26:
 
 | Board | Screen | Why |
 |---|---|---|
 | Prices with no mention of VAT | Prices include VAT, and the heading says so | The workshop records prices before VAT; a customer pays the price with it |
 | Every service has a price and a time | A service without a price reads "No price set"; one without a time counts as an hour | Both are optional in the workshop's list |
 | Nine times at uneven intervals | Every half hour in the workshop's opening hours, and only times that let the visit end by closing | The times come from recorded hours. With none recorded it offers 08:00 to 18:00 and says the workshop will confirm |
+| No limit is drawn | One customer holds 3 visits to come at most, and is told so | The owner's decision, 2026-12-26: one person must not fill the workshop's week |
 | Closed days are left out | They show as "Closed" and cannot be picked | A missing Friday reads as a mistake |
 | Confirming promises a confirmation message within the hour | "The workshop will confirm your booking." | No message is sent, and no reply time is recorded |
 | Confirm is greyed until everything is chosen | It stays active and goes to the first step missing | A greyed button cannot say what is missing |

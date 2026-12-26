@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import { z } from 'zod'
+import { Alert } from '@/components/ui/Alert'
 import { Card } from '@/components/ui/Card'
 import { Button } from '@/components/ui/Button'
 import { Icon } from '@/components/ui/Icon'
@@ -180,6 +181,7 @@ export function CustomerPortalBooking() {
   }
 
   const branch = options.data?.branch
+  const held = options.data?.openBookings
   const timesNote = dropped
     ? t('{time} is no longer free for this booking. Pick another time.').replace('{time}', `\u2068${t(dropped)}\u2069`)
     : times.data && openSlots.length === 0
@@ -220,6 +222,12 @@ export function CustomerPortalBooking() {
           message={t("This build is not connected to the workshop's server, so a booking cannot be saved here.")}
         />
       )}
+
+      {held && held.held >= held.max ? (
+        <Alert variant="warning">
+          {t('You have {n} bookings to come, the most one customer can hold. After a visit you can book again, or ask the workshop to change one.').replace('{n}', String(held.held))}
+        </Alert>
+      ) : null}
 
       <Form form={form} className="flex flex-col gap-3 md:gap-4">
         <FormErrorSummary />

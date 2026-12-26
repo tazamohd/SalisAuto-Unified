@@ -12,7 +12,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-12-26
 
-1368 spec files containing 13004 test cases.
+1368 spec files containing 13009 test cases.
 
 ## What this document claims, and what it does not
 
@@ -22,7 +22,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
-| UNIT_OR_API | 998 | 9490 | Handler behaviour, repository seam, presentation |
+| UNIT_OR_API | 998 | 9495 | Handler behaviour, repository seam, presentation |
 | E2E | 154 | 986 | Whole journeys through the browser, including content assertions |
 | FINANCIAL_INTEGRITY | 81 | 853 | Money arithmetic, VAT, invoice and payment consistency |
 | CONTRACT | 66 | 762 | The shared rule functions both sides depend on |
@@ -35,8 +35,8 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Surface | Suites | Cases |
 | --- | --- | --- |
-| server | 462 | 5847 |
-| app | 683 | 5636 |
+| server | 462 | 5850 |
+| app | 683 | 5638 |
 | browser | 173 | 1118 |
 
 ## Suites
@@ -368,7 +368,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/component/customer-app-notifications.test.tsx` | UNIT_OR_API | 5 | customer |
 | `app/tests/component/customer-app-orders.test.tsx` | UNIT_OR_API | 4 | customer |
 | `app/tests/component/customer-app-profile.test.tsx` | UNIT_OR_API | 4 | customer |
-| `app/tests/component/customer-app-service-tracking.test.tsx` | UNIT_OR_API | 15 | customer |
+| `app/tests/component/customer-app-service-tracking.test.tsx` | UNIT_OR_API | 16 | customer |
 | `app/tests/component/customer-app-wallet.test.tsx` | UNIT_OR_API | 7 | customer |
 | `app/tests/component/customer-app-workshop-flow.test.tsx` | UNIT_OR_API | 6 | customer |
 | `app/tests/component/customer-approval-demo.test.tsx` | UNIT_OR_API | 8 | advisor, customer |
@@ -482,7 +482,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/component/platform-dashboard-privacy.test.tsx` | UNIT_OR_API | 3 | owner |
 | `app/tests/component/Popover.test.tsx` | UNIT_OR_API | 7 | — |
 | `app/tests/component/portal-appointments.test.tsx` | UNIT_OR_API | 6 | manager, customer |
-| `app/tests/component/portal-customer-booking.test.tsx` | UNIT_OR_API | 16 | customer |
+| `app/tests/component/portal-customer-booking.test.tsx` | UNIT_OR_API | 17 | customer |
 | `app/tests/component/portal-customer-vehicles.test.tsx` | UNIT_OR_API | 4 | owner, customer, technician |
 | `app/tests/component/portal-kiosk-phone.test.tsx` | UNIT_OR_API | 4 | frontdesk |
 | `app/tests/component/portal-self-service.test.tsx` | UNIT_OR_API | 26 | owner, manager, customer, supplier, technician |
@@ -1064,7 +1064,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `server/tests/csv.test.ts` | UNIT_OR_API | 17 | — |
 | `server/tests/customer-app.test.ts` | UNIT_OR_API | 41 | test, customer, owner, manager, advisor, frontdesk, callcenter, superadmin, technician, parts |
 | `server/tests/customer-approval-flow.test.ts` | UNIT_OR_API | 3 | test, advisor |
-| `server/tests/customer-booking.test.ts` | UNIT_OR_API | 14 | owner, customer, advisor, frontdesk, technician |
+| `server/tests/customer-booking.test.ts` | UNIT_OR_API | 17 | owner, customer, advisor, frontdesk, technician |
 | `server/tests/customer-card-payments.test.ts` | FINANCIAL_INTEGRITY | 37 | customer, accountant, owner |
 | `server/tests/customer-fleet-link-regression.test.ts` | UNIT_OR_API | 4 | manager, frontdesk |
 | `server/tests/customer-notification-preferences.test.ts` | UNIT_OR_API | 13 | manager, owner, customer, advisor |

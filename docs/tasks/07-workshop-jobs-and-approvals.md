@@ -825,7 +825,7 @@ Acceptance: Apply the shared board acceptance checklist below. Confirm identity 
 **Port and verify RepairGuide**
 
 - Priority / suggested owner: P2 / Workshop
-- Status: Built and checked; differences from the board await the owner (2026-12-26)
+- Status: Built and checked; the owner accepted the differences (2026-12-26)
 - Workstream / phase: Design port / 5
 - Dependencies: SET-001; SET-002; SET-004; REM-T00; SET-006; SET-007; SET-010; FIX-014; BOARD-076; BOARD-077; FIX-005; REM-T04; REM-T05; REM-T13; REM-T14
 - Source: DESIGN; OLD-TASKS BOARD-044
@@ -834,23 +834,23 @@ Identity resolved: the board is `TechnicianKB` at `/technician-kb`.
 
 Acceptance: Apply the shared board acceptance checklist below. Confirm identity before implementation; inspect existing work and implement only remaining gaps. Close all applicable required follow-ups or link approved deviations.
 
-- [ ] Evidence and closure disposition recorded.
+- [x] Evidence and closure disposition recorded.
 
-**Progress (2026-12-26).** Charter A015.
+**Closure (2026-12-26).** Charter A015.
 
 - **Owner decisions (2026-12-26).** Build the steps with a migration; save each tick on the job card; managers and service advisors write the guides.
 - **Built.** A guide holds its steps in English and Arabic, a safety warning, named figures, tools and a part number. A technician picks the job card and ticks each step on it. The tick keeps the wording that was read, who ticked it and when. A step reworded since then asks to be done again. The job card lists the guides followed on it.
 - **Rules on the server.** A technician reaches only their own job cards and another workshop's card is not found. Ticks close once the car is ready for delivery (422). A guide or step that changed since it was opened is refused (409), never overwritten.
 - **Migration 0213** adds the guide's own columns to `kb_procedures` and the table `job_guide_steps`. Existing guides keep their step count and get no steps.
 - **Evidence.** `server/tests/repair-guides.test.ts`, `packages/contract/test/repair-guide.test.ts`, `app/tests/component/repair-guide-steps.test.tsx`, `app/e2e/quadrants/RepairGuide.spec.ts` and `app/e2e/live/repair-guide.spec.ts`.
-- **Differences from the board** are listed in `project-control/design-port/WAVE-0.md`, *Screens — RepairGuide, 2026-12-26 (BOARD-044)*. The box stays open until the owner accepts them.
+- **Differences from the board** are listed in `project-control/design-port/WAVE-0.md`, *Screens — RepairGuide, 2026-12-26 (BOARD-044)*. The owner accepted them on 2026-12-26.
 
 ### BOARD-050
 
 **Port and verify TechnicianProfile**
 
 - Priority / suggested owner: P2 / Unassigned
-- Status: Built and checked; the differences and two questions await the owner
+- Status: Built and checked; the owner accepted the differences (2026-12-26). Skills and the efficiency target follow
 - Workstream / phase: Design port / 5
 - Dependencies: SET-001; SET-002; SET-004; REM-T00; SET-006; SET-007; SET-010; FIX-014; BOARD-076; BOARD-077; FIX-005; REM-T04; REM-T05; REM-T13; REM-T14
 - Source: DESIGN; OLD-TASKS BOARD-050
@@ -873,15 +873,15 @@ Acceptance: Apply the shared board acceptance checklist below. Confirm identity 
   - The planning list named the wrong screen for this board.
 - **Fixed after review.** A job or pause that began before today and reaches into it stays in the log with its real start. A shift open longer than the time clock allows reads "Clock-out needs correction", with no hours. The open-shift note shows only in the week the shift began. "No suggestion yet" waits for the certificates to be read. A paused job's own line says so. Efficiency leaves the days of an open shift out of both sides.
 - **Evidence.** `server/tests/technician-overview.test.ts`, `packages/contract/test/faster-service.test.ts`, `app/tests/component/technician-profile-board.test.tsx`, `app/e2e/quadrants/TechnicianProfile.spec.ts` and `app/e2e/live/technician-profile.spec.ts` (real punches on a real server).
-- **Differences from the board** are listed in `project-control/design-port/WAVE-0.md`, *Screens — TechnicianProfile*, awaiting the owner.
-- **Questions for the owner.** Whether to store a list of skills with levels for each technician, and whether to set an efficiency target. Until then the page shows the one specialty on record and no target.
+- **Differences from the board** are listed in `project-control/design-port/WAVE-0.md`, *Screens — TechnicianProfile*. The owner accepted them on 2026-12-26.
+- **Owner decisions (2026-12-26), still to build.** Store a list of skills with levels for each technician, and one efficiency target per workshop, blank until it is set. Until then the page shows the one specialty on record and no target.
 
 ### BOARD-063
 
 **Port and verify CustomerBooking**
 
 - Priority / suggested owner: P2 / Workshop
-- Status: Built and checked; the differences from the board await the owner
+- Status: Built and checked; the owner accepted the differences (2026-12-26)
 - Workstream / phase: Design port / 5
 - Dependencies: SET-001; SET-002; SET-004; REM-T00; SET-006; SET-007; SET-010; FIX-014; BOARD-076; BOARD-077; FIX-005; REM-T04; REM-T05; REM-T13; REM-T14
 - Source: DESIGN; OLD-TASKS BOARD-063
@@ -905,14 +905,15 @@ Acceptance: Apply the shared board acceptance checklist below. Confirm identity 
   - On a phone the action bar covered the portal's tabs, here and on the other portal screens that have one. It now stands on them (`BottomActionBar`, `PortalShell`).
   - A booking whose answer was lost was refused when sent again, as if someone else had the time. The customer now gets the booking they already have.
 - **Evidence.** `packages/contract/test/customer-booking.test.ts`, `server/tests/customer-booking.test.ts` (another customer, another workshop, staff, and two customers asking for one time), `app/tests/component/portal-customer-booking.test.tsx`, `app/e2e/quadrants/CustomerBooking.spec.ts` and `app/e2e/live/customer-booking.spec.ts`.
-- **Differences from the board** are listed in `project-control/design-port/WAVE-0.md`, *Screens — CustomerBooking*. They await the owner.
+- **Differences from the board** are listed in `project-control/design-port/WAVE-0.md`, *Screens — CustomerBooking*. The owner accepted them on 2026-12-26.
+- **Owner decisions (2026-12-26).** One customer holds 3 visits to come at most: built here, checked under a lock so two sent at once cannot pass it. Customer bookings stay in "Bay 1" until a branch can set its own. Still to build as its own task: customers may no longer book through `POST /appointments`, which takes a bay and a past date from them and does not apply the limit.
 
 ### BOARD-067
 
 **Port and verify CustomerJob**
 
 - Priority / suggested owner: P2 / Unassigned
-- Status: Built and checked; the differences await the owner
+- Status: Built and checked; the owner accepted the differences (2026-12-26)
 - Workstream / phase: Design port / 5
 - Dependencies: SET-001; SET-002; SET-004; REM-T00; SET-006; SET-007; SET-010; FIX-014; BOARD-076; BOARD-077; FIX-005; REM-T04; REM-T05; REM-T13; REM-T14
 - Source: DESIGN; OLD-TASKS BOARD-067
@@ -935,7 +936,8 @@ Acceptance: Apply the shared board acceptance checklist below. Confirm identity 
   - The app still offered an estimate the advisor had changed and not sent again.
 - **No migration.** The stage times come from the audit log, which already records every move. Number 0216 was not used.
 - **Evidence.** `server/tests/customer-work.test.ts`, `app/tests/component/customer-app-service-tracking.test.tsx`, `app/e2e/quadrants/CustomerJob.spec.ts` and `app/e2e/live/customer-tracks-job.spec.ts` (a real photo and a real message on a real server).
-- **Differences from the board** are listed in `project-control/design-port/WAVE-0.md`, *Screens — CustomerJob*, awaiting the owner.
+- **Differences from the board** are listed in `project-control/design-port/WAVE-0.md`, *Screens — CustomerJob*. The owner accepted them on 2026-12-26.
+- **Owner decisions (2026-12-26).** The technician is named on the repair once it begins: built here. Whoever received the car is not named. Still to build as its own task: customers see their cars at every branch.
 
 ### LIVE-D07
 

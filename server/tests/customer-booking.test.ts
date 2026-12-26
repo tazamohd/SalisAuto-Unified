@@ -4,10 +4,11 @@
  *  Fatima: what each may book, what neither may learn about the other, and what
  *  a request cannot decide. The opening hours are the ones the owner saves, so
  *  the days offered and the days refused come from the same place. */
-import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { sql, type SQL } from 'drizzle-orm'
 import {
   CUSTOMER_BOOKING_DAYS,
+  CUSTOMER_OPEN_BOOKINGS_MAX,
   type CustomerBookingMade,
   type CustomerBookingOptions,
   type CustomerBookingSlots,
@@ -130,6 +131,13 @@ describe('what a customer is offered', () => {
 })
 
 describe('booking', () => {
+  /* A customer holds three visits at most, so each case starts without the
+   * ones the case before it made. The first day's is read by a later case. */
+  beforeEach(async () => {
+    await admin(sql`update appointments set status = 'cancelled'
+      where customer_name in ('Ahmed Al-Rashid', 'Fatima Al-Zahrani') and scheduled_date <> ${open[0]}`)
+  })
+
   it('writes the visit from the customer’s own records, for the desk to confirm', async () => {
     const made = await book(ahmed, { serviceIds: [services.oil, services.brakes], notes: 'Squeal when braking' })
     expect(made.status, made.raw).toBe(201)
@@ -243,6 +251,48 @@ describe('booking', () => {
     expect(mine.status, mine.raw).toBe(201)
     expect((await call('GET', `/appointments/${mine.body.id}`, ahmed)).status).toBe(200)
     expect((await call('GET', `/appointments/${mine.body.id}`, fatima)).status).toBe(404)
+  })
+})
+
+describe('how many visits one customer may hold', () => {
+  const held = async (bearer: string) =>
+    (await call<CustomerBookingOptions>('GET', '/customer-app/booking', bearer)).body.openBookings
+  const cancelAll = () =>
+    admin(sql`update appointments set status = 'cancelled' where customer_name in ('Ahmed Al-Rashid', 'Fatima Al-Zahrani')`)
+
+  beforeEach(cancelAll)
+
+  it('is three to come: the next is refused in both languages, and one that ends makes room', async () => {
+    expect(await held(ahmed)).toEqual({ held: 0, max: CUSTOMER_OPEN_BOOKINGS_MAX })
+    const made = []
+    for (const day of [0, 1, 2]) made.push(await book(ahmed, { scheduledDate: open[day] }))
+    expect(made.map((answer) => answer.status)).toEqual([201, 201, 201])
+    expect(await held(ahmed)).toEqual({ held: 3, max: 3 })
+
+    const refused = await book(ahmed, { scheduledDate: open[3] })
+    expect(refused.status, refused.raw).toBe(422)
+    expect(refused.body.error?.messages?.ar).toMatch(/الحد الأقصى/)
+    /* Asking again for one they hold still answers with it. */
+    expect((await book(ahmed, { scheduledDate: open[2] })).status).toBe(200)
+    /* The limit is each customer's own. */
+    expect(await held(fatima)).toEqual({ held: 0, max: 3 })
+    expect((await book(fatima, { scheduledDate: open[3], vehicleId: cars.fatima })).status).toBe(201)
+
+    await call('PATCH', `/appointments/${made[0]!.body.id}`, owner, { status: 'cancelled' })
+    expect((await book(ahmed, { scheduledDate: open[3], startMinute: 600 })).status).toBe(201)
+  })
+
+  it('does not count a visit whose time has passed', async () => {
+    for (const day of [0, 1, 2]) await book(ahmed, { scheduledDate: open[day] })
+    await admin(sql`update appointments set scheduled_date = scheduled_date - 30
+      where customer_name = 'Ahmed Al-Rashid' and scheduled_date = ${open[0]} and status = 'awaiting'`)
+    expect(await held(ahmed)).toEqual({ held: 2, max: 3 })
+  })
+
+  it('holds when the last two are asked for at once, on different days', async () => {
+    for (const day of [0, 1]) await book(ahmed, { scheduledDate: open[day] })
+    const answers = await Promise.all([2, 3].map((day) => book(ahmed, { scheduledDate: open[day] })))
+    expect(answers.map((answer) => answer.status).sort()).toEqual([201, 422])
   })
 })
 

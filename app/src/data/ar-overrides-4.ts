@@ -2280,4 +2280,6 @@ export const AR_OVERRIDES_4: Record<string, string> = {
   "{certificate} expires in {n} days. Renew it before then.": "تنتهي {certificate} بعد {n} يوم. جدّدها قبل ذلك.",
   "No suggestion yet. One appears when 10 completed jobs of one service beat their expected time, or a certificate is about to expire.": "لا يوجد اقتراح بعد. يظهر عندما تُنجز 10 مهام من خدمة واحدة بأقل من وقتها المتوقع، أو عندما تقترب شهادة من الانتهاء.",
   "Suggestions need a live server and HR view access.": "تحتاج الاقتراحات إلى خادم متصل وصلاحية عرض الموارد البشرية.",
+  "Technician {name}": "الفني {name}",
+  "You have {n} bookings to come, the most one customer can hold. After a visit you can book again, or ask the workshop to change one.": "لديك {n} حجوزات قادمة، وهو الحد الأقصى لكل عميل. يمكنك الحجز مجدداً بعد إحدى الزيارات، أو اطلب من الورشة تعديل أحدها.",
 }

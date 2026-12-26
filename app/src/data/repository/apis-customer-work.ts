@@ -50,6 +50,7 @@ export interface CustomerWorkTracking {
   branch: { name: string; nameAr: string | null; phone: string | null } | null
   bay: { name: string; nameAr: string | null } | null
   advisor: { name: string } | null
+  technician: { name: string } | null
   stages: { stage: string; startedAt: string | null; finishedAt: string | null }[]
   checkIn: { odometerKm: number | null; fuelEighths: number | null }
   /** Released findings only: a zero never means nothing was found. */

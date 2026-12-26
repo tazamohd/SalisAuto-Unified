@@ -26,6 +26,7 @@ import {
   invoices,
   jobCards,
   serviceBays,
+  technicians,
   users,
 } from '../src/db/schema'
 import { startHarness, SEED, type Harness } from './harness'
@@ -271,7 +272,7 @@ describe('POST /customer-app/work/:id/approval-link', () => {
 
 describe('GET /customer-app/work/:id', () => {
   const at = (minute: number) => new Date(Date.UTC(2026, 9, 24, 6, minute))
-  const STAFF_WORDS = ['SECRET-NOTE', 'SECRET-REASON', 'SECRET-UNRELEASED', 'SECRET-SUPERVISOR', 'SECRET-DRAFT']
+  const STAFF_WORDS = ['SECRET-NOTE', 'SECRET-SPECIALTY', 'SECRET-REASON', 'SECRET-UNRELEASED', 'SECRET-SUPERVISOR', 'SECRET-DRAFT']
   let tracked = ''
   let releasedPhoto = ''
   let hiddenPhoto = ''
@@ -369,11 +370,13 @@ describe('GET /customer-app/work/:id', () => {
     await plane((tx) => tx.update(users).set({ name: 'Khalid Al-Omari', branchId: SEED.mainBranchId }).where(eq(users.id, advisorId)))
 
     const bayId = ulid()
+    const technicianId = ulid()
     tracked = await job(ahmed.customerId, 'Ahmed Al-Rashid', 'P7-A-TRACK', 'repair')
     await plane(async (tx) => {
       await tx.update(branches).set({ phone: '+966 11 234 5678' }).where(eq(branches.id, SEED.mainBranchId))
       await tx.insert(serviceBays).values({ id: bayId, orgId: SEED.orgId, branchId: SEED.mainBranchId, code: 'P7-BAY', name: 'Bay 1', nameAr: 'منصة 1', notes: 'SECRET-NOTE' })
-      await tx.update(jobCards).set({ bayId, createdAt: at(0), odometerKm: 48_200, fuelEighths: 4, promisedAt: at(59) }).where(eq(jobCards.id, tracked))
+      await tx.insert(technicians).values({ id: technicianId, orgId: SEED.orgId, branchId: SEED.mainBranchId, name: 'Saeed Al-Zahrani', specialty: 'SECRET-SPECIALTY' })
+      await tx.update(jobCards).set({ bayId, assignedTechId: technicianId, createdAt: at(0), odometerKm: 48_200, fuelEighths: 4, promisedAt: at(59) }).where(eq(jobCards.id, tracked))
       const move = (from: string, to: string, minute: number, actorId = advisorId) => ({
         id: ulid(),
         orgId: SEED.orgId,
@@ -421,6 +424,7 @@ describe('GET /customer-app/work/:id', () => {
       branch: { phone: '+966 11 234 5678' },
       bay: { name: 'Bay 1', nameAr: 'منصة 1' },
       advisor: { name: 'Khalid Al-Omari' },
+      technician: { name: 'Saeed Al-Zahrani' },
       checkIn: { odometerKm: 48_200, fuelEighths: 4 },
       stages: [
         { stage: 'checkin', startedAt: at(0).toISOString(), finishedAt: at(10).toISOString() },
@@ -471,7 +475,7 @@ describe('GET /customer-app/work/:id', () => {
     const bearer = await harness.token('customer', { customerId: ahmed.customerId, sub: ahmed.userId, branchId: elsewhere })
     const res = await track(bearer, away)
     expect(res.statusCode, res.body).toBe(200)
-    expect(res.json()).toMatchObject({ branch: { name: 'Olaya Branch', nameAr: 'فرع العليا', phone: '+966 11 765 4321' } })
+    expect(res.json()).toMatchObject({ branch: { name: 'Olaya Branch', nameAr: 'فرع العليا', phone: '+966 11 765 4321' }, technician: null })
   })
 
   it('refuses staff, and a job id that is not one', async () => {

@@ -28,6 +28,7 @@ const ELANTRA = { _id: 'car-2', plate: 'RUH 7782', make: 'Hyundai Elantra 2019',
 const OPTIONS: CustomerBookingOptions = {
   branch: { name: 'Olaya branch', nameAr: 'فرع العليا' },
   hoursKnown: true,
+  openBookings: { held: 0, max: 3 },
   days: [
     { date: '2027-03-05', closed: true },
     { date: '2027-03-06', closed: false },
@@ -95,6 +96,12 @@ describe('what is offered', () => {
     await user.click(closed!)
     expect(closed).toHaveAttribute('aria-checked', 'false')
     expect(api.slots).not.toHaveBeenCalledWith('2027-03-05', expect.anything())
+  })
+
+  it('says so before the form is filled in when the customer holds all they may', async () => {
+    api.options.mockResolvedValue({ ...OPTIONS, openBookings: { held: 3, max: 3 } })
+    show()
+    expect(await screen.findByText(/You have 3 bookings to come/)).toBeInTheDocument()
   })
 
   it('says a time is full or passed, and lets neither be picked', async () => {

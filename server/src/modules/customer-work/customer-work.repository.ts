@@ -20,6 +20,7 @@ import {
   invoices,
   jobCards,
   serviceBays,
+  technicians,
   users,
   vehicles,
 } from '../../db/schema'
@@ -93,6 +94,7 @@ export async function findTrackedJob(tx: Tx, id: string, customerId: string) {
       etaAt: jobCards.etaAt,
       etaPaused: jobCards.etaPaused,
       bayId: jobCards.bayId,
+      technicianId: jobCards.assignedTechId,
     })
     .from(jobCards)
     .where(and(eq(jobCards.id, id), eq(jobCards.customerId, customerId), isNull(jobCards.deletedAt)))
@@ -226,6 +228,15 @@ export async function findBay(tx: Tx, id: string) {
     .select({ name: serviceBays.name, nameAr: serviceBays.nameAr })
     .from(serviceBays)
     .where(and(eq(serviceBays.id, id), isNull(serviceBays.deletedAt)))
+    .limit(1)
+  return row
+}
+
+export async function findTechnician(tx: Tx, id: string) {
+  const [row] = await tx
+    .select({ name: technicians.name })
+    .from(technicians)
+    .where(and(eq(technicians.id, id), isNull(technicians.deletedAt)))
     .limit(1)
   return row
 }

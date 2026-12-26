@@ -21242,6 +21242,7 @@
       "validates": false,
       "contracts": [
         "customer-booking.CUSTOMER_BOOKING_DAYS",
+        "customer-booking.CUSTOMER_OPEN_BOOKINGS_MAX",
         "customer-booking.CustomerBookingOptions"
       ],
       "capability": "CAP-CUSTOMERAPP",
@@ -21314,6 +21315,7 @@
       "contracts": [
         "appointment.timeLabel",
         "customer-booking.CUSTOMER_BOOKING_DAYS",
+        "customer-booking.CUSTOMER_OPEN_BOOKINGS_MAX",
         "customer-booking.CustomerBookingCreate",
         "customer-booking.CustomerBookingMade",
         "customer-booking.customerBookingCreate",

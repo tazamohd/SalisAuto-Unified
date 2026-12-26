@@ -46,9 +46,9 @@ function requireBooker(principal: Principal, action: 'v' | 'c'): string {
 export function registerCustomerBookingRoutes(app: FastifyInstance, deps: CustomerBookingDeps): void {
   app.get('/customer-app/booking', async (request): Promise<CustomerBookingOptions> => {
     const principal = principalOf(request)
-    requireBooker(principal, 'v')
+    const customerId = requireBooker(principal, 'v')
     return withTenant(deps.db, principal, (tx) =>
-      customerBooking.bookingOptions(tx, principal, deps.env.VAT_RATE_BPS),
+      customerBooking.bookingOptions(tx, principal, customerId, deps.env.VAT_RATE_BPS),
     )
   })
 

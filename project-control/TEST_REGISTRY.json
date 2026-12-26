@@ -12,14 +12,14 @@
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
     "suites": 1368,
-    "cases": 13004,
+    "cases": 13009,
     "byKind": {
       "INVENTORY_INTEGRITY": 504,
       "ACCESSIBILITY": 22,
       "E2E": 986,
       "FINANCIAL_INTEGRITY": 853,
       "SECURITY": 364,
-      "UNIT_OR_API": 9490,
+      "UNIT_OR_API": 9495,
       "CONTRACT": 762,
       "DATA_FIDELITY": 23
     }
@@ -12111,6 +12111,7 @@
         "calls the branch and writes to the workshop about this job",
         "opens the added item from its one pinned action",
         "says nothing where nothing was recorded",
+        "names the technician only once the repair has begun",
         "keeps following a car that is ready but not collected, and leads to its pickup code",
         "follows the job named in the address and lists the customer’s other cars",
         "calls the first estimate \"Needs your approval\", not an added item",
@@ -12119,7 +12120,7 @@
         "keeps the stages when the record cannot be read, says so, and tries again",
         "reads in Arabic, with the Arabic names the workshop recorded"
       ],
-      "caseCount": 15,
+      "caseCount": 16,
       "touches": [
         {
           "method": null,
@@ -15393,6 +15394,7 @@
       "cases": [
         "is the services with their time and price, and says when one has no price",
         "starts on the first open day and does not take a closed one",
+        "says so before the form is filled in when the customer holds all they may",
         "says a time is full or passed, and lets neither be picked",
         "asks for the times again when the services change, and adds the prices up",
         "moves through the times by arrow key, past the ones that are gone",
@@ -15408,7 +15410,7 @@
         "says so and offers a retry",
         "keeps the cars two up, uses the workshop’s Arabic names and pins the confirm"
       ],
-      "caseCount": 16,
+      "caseCount": 17,
       "touches": [
         {
           "method": null,
@@ -39630,6 +39632,7 @@
       "describes": [
         "what a customer is offered",
         "booking",
+        "how many visits one customer may hold",
         "who may book here"
       ],
       "cases": [
@@ -39645,10 +39648,13 @@
         "finds no car that is another customer’s, and books nothing",
         "takes nothing the workshop decides",
         "is not another customer’s to read",
+        "is three to come: the next is refused in both languages, and one that ends makes room",
+        "does not count a visit whose time has passed",
+        "holds when the last two are asked for at once, on different days",
         "is a customer with a record: not staff, and not an unlinked account",
         "finds no car of this workshop for a customer of another"
       ],
-      "caseCount": 14,
+      "caseCount": 17,
       "touches": [
         {
           "method": "POST",

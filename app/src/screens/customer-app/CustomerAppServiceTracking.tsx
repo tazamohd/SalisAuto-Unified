@@ -431,7 +431,7 @@ function StepNote({
       </>
     )
   }
-  if (index === REPAIR && record?.approved) return <Items items={record.approved.work} />
+  if (index === REPAIR && record) return <RepairNote record={record} started={state !== 'todo'} />
   if (index === QUALITY_CHECK && state === 'todo') return <>{t('A final check before the car is handed back')}</>
   if (index === PICKUP) {
     if (state === 'todo') return <>{t('We send you a notification here when it is ready')}</>
@@ -484,6 +484,19 @@ function WaitingItem({ record }: { record: CustomerWorkTracking | undefined }) {
       <div>
         <Money halalas={record.waiting.totalHalalas} /> {t('VAT included')}
       </div>
+    </>
+  )
+}
+
+/** Who is doing the work, once it has begun, and what was agreed. */
+function RepairNote({ record, started }: { record: CustomerWorkTracking; started: boolean }) {
+  const { t } = usePreferences()
+  const technician = started ? record.technician : null
+  return (
+    <>
+      {technician ? t('Technician {name}').replace('{name}', `\u2068${technician.name}\u2069`) : null}
+      {technician && record.approved ? ' · ' : null}
+      {record.approved ? <Items items={record.approved.work} /> : null}
     </>
   )
 }

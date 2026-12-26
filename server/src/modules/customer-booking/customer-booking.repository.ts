@@ -2,7 +2,7 @@
  *  caller's `tx`, opened by `withTenant()`: under the `self` scope `r_self`
  *  leaves only the customer's own car, their own record and their own branch,
  *  so another customer's id finds nothing. */
-import { and, asc, eq, inArray, isNull, sql } from 'drizzle-orm'
+import { and, asc, count, eq, gt, inArray, isNull, or, sql } from 'drizzle-orm'
 import { appointments, branches, customers, services, vehicles } from '../../db/schema'
 import type { Tx } from '../../db/tenant'
 
@@ -79,6 +79,35 @@ export async function findHeldVisit(
     .orderBy(asc(appointments.createdAt), asc(appointments.id))
     .limit(1)
   return row
+}
+
+/** How many visits this customer still has to come, waiting or confirmed. */
+export async function countOpenVisits(
+  tx: Tx,
+  customerId: string,
+  now: { today: string; minute: number },
+): Promise<number> {
+  const [row] = await tx
+    .select({ held: count() })
+    .from(appointments)
+    .where(
+      and(
+        eq(appointments.customerId, customerId),
+        inArray(appointments.status, ['awaiting', 'confirmed']),
+        or(
+          gt(appointments.scheduledDate, now.today),
+          and(eq(appointments.scheduledDate, now.today), gt(appointments.startMinute, now.minute)),
+        ),
+        isNull(appointments.deletedAt),
+      ),
+    )
+  return row?.held ?? 0
+}
+
+/** Holds this customer's other bookings back until the transaction ends, so
+ *  two sent at once for different days are counted one after the other. */
+export async function lockCustomerBookings(tx: Tx, orgId: string, customerId: string): Promise<void> {
+  await tx.execute(sql`select pg_advisory_xact_lock(hashtextextended(${`customer-bookings:${orgId}:${customerId}`}, 0))`)
 }
 
 /** When a bay is held on a date, through `appointment_bay_slots` (0171): the

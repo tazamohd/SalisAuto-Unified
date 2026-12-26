@@ -106,6 +106,8 @@ export interface CustomerWorkTracking {
   /** Null once the car has left the bay. */
   bay: { name: string; nameAr: string | null } | null
   advisor: { name: string } | null
+  /** Whoever the repair is assigned to. Null until someone is. */
+  technician: { name: string } | null
   stages: CustomerWorkStage[]
   checkIn: { odometerKm: number | null; fuelEighths: number | null }
   /** Released findings only, so a zero here never means "nothing was found". */

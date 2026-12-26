@@ -16,6 +16,8 @@ import { MAX_BOOKING_SERVICES, type AppointmentStatus } from './appointment'
 /** How many days, today included, a customer may book ahead. */
 export const CUSTOMER_BOOKING_DAYS = 7
 export const CUSTOMER_BOOKING_NOTE_MAX = 500
+/** How many visits still to come one customer may hold at a time. */
+export const CUSTOMER_OPEN_BOOKINGS_MAX = 3
 
 const serviceIds = z
   .array(ulid)
@@ -66,6 +68,8 @@ export interface CustomerBookingOptions {
   /** False when the workshop has recorded no opening hours, so the times
    *  offered are the default working day. */
   hoursKnown: boolean
+  /** Visits still to come that this customer holds, and the most they may. */
+  openBookings: { held: number; max: number }
   services: CustomerBookingService[]
 }
 

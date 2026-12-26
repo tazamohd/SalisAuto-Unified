@@ -45,6 +45,7 @@ function createFixtureBookingApi(): CustomerBookingApi {
           return { date: day.toISOString().slice(0, 10), closed: false }
         }),
         hoursKnown: true,
+        openBookings: { held: 0, max: 3 },
         services: rows.map(({ icon, label, labelAr, durationMins }) => ({
           id: label,
           icon,

@@ -40,7 +40,7 @@ export function useBookVisit() {
      * this customer has it, and asking again is how they find out. */
     onSettled: (_made, error) => {
       if (error && answerLost(error)) return
-      void client.invalidateQueries({ queryKey: [...KEY, 'slots'] })
+      void client.invalidateQueries({ queryKey: KEY })
       void client.invalidateQueries({ queryKey: queryKeys.all('appointments') })
     },
   })

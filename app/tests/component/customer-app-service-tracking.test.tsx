@@ -61,6 +61,7 @@ const RECORD: CustomerWorkTracking = {
   branch: { name: 'Olaya Branch', nameAr: 'فرع العليا', phone: '+966 11 234 5678' },
   bay: { name: 'Bay 1', nameAr: 'منصة 1' },
   advisor: { name: 'Khalid Al-Omari' },
+  technician: { name: 'Saeed Al-Zahrani' },
   stages: [
     { stage: 'checkin', startedAt: at('08:40'), finishedAt: at('08:55') },
     { stage: 'inspection', startedAt: at('08:55'), finishedAt: at('09:40') },
@@ -124,7 +125,7 @@ describe('CustomerJob, live', () => {
     expect(rows[1]).toMatch(/Multi-point check.*9:40 AM.*Photos: 6 · Findings: 2 · Urgent: 1/)
     expect(rows[2]).toMatch(/Estimate approval.*10:05 AM.*1,546\.75 SAR VAT included/)
     expect(rows[3]).toMatch(/Added item needs your approval.*1:15 PM.*Rear brake pads.*400\.00 SAR/)
-    expect(rows[4]).toMatch(/Repair in progress.*Now.*Periodic service \+ Front brakes and 1 more/)
+    expect(rows[4]).toMatch(/Repair in progress.*Now.*Technician .?Saeed Al-Zahrani.? · Periodic service \+ Front brakes and 1 more/)
     expect(rows[5]).toMatch(/Quality Check.*—/)
     expect(rows[6]).toMatch(/Ready for pickup.*~4:30 PM/)
   })
@@ -201,6 +202,7 @@ describe('CustomerJob, live', () => {
       branch: null,
       bay: null,
       advisor: null,
+      technician: null,
       stages: [{ stage: 'repair', startedAt: null, finishedAt: null }],
       checkIn: { odometerKm: null, fuelEighths: null },
       inspection: { releasedFindings: 0, criticalFindings: 0, photos: [] },
@@ -217,6 +219,15 @@ describe('CustomerJob, live', () => {
     expect(rows[2]).toHaveTextContent(/^Estimate — Done$/)
     expect(screen.queryByRole('link', { name: 'Call the workshop' })).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /Review/ })).not.toBeInTheDocument()
+  })
+
+  it('names the technician only once the repair has begun', async () => {
+    h.api.list.mockResolvedValue({ cards: [] })
+    h.jobs = [{ ...JOB, stage: 'estimate' }]
+    h.api.track.mockResolvedValue({ ...RECORD, stage: 'estimate', approved: null, waiting: null })
+    show()
+    await steps()
+    expect(screen.queryByText(/Saeed Al-Zahrani/)).not.toBeInTheDocument()
   })
 
   it('keeps following a car that is ready but not collected, and leads to its pickup code', async () => {
