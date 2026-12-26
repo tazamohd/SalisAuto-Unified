@@ -915,7 +915,7 @@ Acceptance: Apply the shared board acceptance checklist below. Confirm identity 
   - A booking whose answer was lost was refused when sent again, as if someone else had the time. The customer now gets the booking they already have.
 - **Evidence.** `packages/contract/test/customer-booking.test.ts`, `server/tests/customer-booking.test.ts` (another customer, another workshop, staff, and two customers asking for one time), `app/tests/component/portal-customer-booking.test.tsx`, `app/e2e/quadrants/CustomerBooking.spec.ts` and `app/e2e/live/customer-booking.spec.ts`.
 - **Differences from the board** are listed in `project-control/design-port/WAVE-0.md`, *Screens — CustomerBooking*. The owner accepted them on 2026-12-26.
-- **Owner decisions (2026-12-26).** One customer holds 3 visits to come at most: built here, checked under a lock so two sent at once cannot pass it. Customer bookings stay in "Bay 1" until a branch can set its own. Still to build as its own task: customers may no longer book through `POST /appointments`, which takes a bay and a past date from them and does not apply the limit.
+- **Owner decisions (2026-12-26).** One customer holds 3 visits to come at most: built here, checked under a lock so two sent at once cannot pass it. Customer bookings stay in "Bay 1" until a branch can set its own. Customers may no longer book through `POST /appointments`, which took a bay and a past date from them and did not apply the limit: it now answers them 403 in both languages, naming the booking page. Staff book there as before (`server/tests/customer-self-scope.test.ts`).
 
 ### BOARD-067
 
