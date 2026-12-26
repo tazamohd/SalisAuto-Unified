@@ -12,11 +12,11 @@
 
 # Domain — Customer mobile application
 
-**Status:** GENERATED · **Capability:** CAP-CUSTOMERAPP · **Sources as of:** 2026-12-14
+**Status:** GENERATED · **Capability:** CAP-CUSTOMERAPP · **Sources as of:** 2026-12-25
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-RETENTION** (Retain customers). It comprises 11 screens, 23 API endpoints and 0 entities, with no permission module of its own — the customer app renders inside the portal's `portalcustomer` module.
+This domain serves the objective **OBJ-RETENTION** (Retain customers). It comprises 11 screens, 26 API endpoints and 0 entities, with no permission module of its own — the customer app renders inside the portal's `portalcustomer` module.
 
 **This domain has no permission module of its own.** Its screens are grouped by their registry `domain` instead — the registry files them that way because they are pre-authorization, unauthenticated, or reference material rather than a gated business surface.
 
@@ -36,12 +36,15 @@ _No entity is owned exclusively by this domain._
 
 | Method | Path | Permission | Kind | Idempotent | Tests |
 | --- | --- | --- | --- | --- | --- |
+| GET | `/api/v1/customer-app/card-payments` | portalcustomer:v | explicit | — | 1 |
+| POST | `/api/v1/customer-app/card-payments/:id/cancel` | portalcustomer:v | explicit | — | 1 |
+| POST | `/api/v1/customer-app/card-payments/:id/confirm` | portalcustomer:v | explicit | — | 1 |
 | PATCH | `/api/v1/customer-app/catalogue/canned-jobs/:id` | (dynamic: module):e | explicit | — | 1 |
 | PATCH | `/api/v1/customer-app/catalogue/parts/:id` | (dynamic: module):e | explicit | — | 1 |
 | POST | `/api/v1/customer-app/erasure-requests` | portalcustomer:v | explicit | — | 1 |
 | GET | `/api/v1/customer-app/insurance` | portalcustomer:v | explicit | — | 4 |
 | POST | `/api/v1/customer-app/insurance/incidents` | portalcustomer:v | explicit | — | 1 |
-| POST | `/api/v1/customer-app/invoices/:id/pay-online` | portalcustomer:v | explicit | — | 1 |
+| POST | `/api/v1/customer-app/invoices/:id/card-payment` | portalcustomer:v | explicit | — | 1 |
 | GET | `/api/v1/customer-app/loans` | portalcustomer:v | explicit | — | 5 |
 | GET | `/api/v1/customer-app/marketplace` | portalcustomer:v | explicit | — | 1 |
 | GET | `/api/v1/customer-app/notification-preferences` | portalcustomer:v | explicit | — | 1 |
@@ -118,7 +121,7 @@ stateDiagram-v2
 | Fact | Source |
 | --- | --- |
 | Entities and columns | `server/src/db/schema/` |
-| Endpoints and guards | `server/src/routes/customer-app.ts`, `server/src/routes/pdpl.ts`, `server/src/routes/customer-work.ts`, `server/src/routes/customer-notification-preferences.ts` |
+| Endpoints and guards | `server/src/routes/customer-payments.ts`, `server/src/routes/customer-app.ts`, `server/src/routes/pdpl.ts`, `server/src/routes/customer-notification-preferences.ts` |
 | Permissions | `packages/contract/src/rbac.ts` |
 | Rules | — |
 | Screens | `project-control/MASTER_REGISTRY.json` |

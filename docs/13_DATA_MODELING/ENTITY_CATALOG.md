@@ -136,8 +136,8 @@
 | ENT-PAYMENTS | `payments` | 16 | yes | yes | yes | yes | yes | yes | 1 | 3 |
 | ENT-DAILY-CLOSES | `daily_closes` | 21 | yes | yes | yes | yes | yes | yes | 5 | 0 |
 | ENT-RECEIPTS | `receipts` | 16 | yes | yes | yes | yes | yes | yes | 1 | 3 |
-| ENT-GATEWAY-PAYMENTS | `gateway_payments` | 23 | yes | yes | yes | yes | yes | yes | 2 | 0 |
-| ENT-GATEWAY-REFUNDS | `gateway_refunds` | 18 | yes | yes | yes | yes | yes | yes | 1 | 0 |
+| ENT-GATEWAY-PAYMENTS | `gateway_payments` | 26 | yes | yes | yes | yes | yes | yes | 3 | 0 |
+| ENT-GATEWAY-REFUNDS | `gateway_refunds` | 20 | yes | yes | yes | yes | yes | yes | 1 | 0 |
 | ENT-WEBHOOK-EVENTS | `webhook_events` | 6 | no | no | no | no | no | **no** | — | 0 |
 | ENT-PAYMENT-TOKENS | `payment_tokens` | 18 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-CHART-OF-ACCOUNTS | `chart_of_accounts` | 23 | yes | yes | yes | yes | yes | yes | 1 | 0 |
