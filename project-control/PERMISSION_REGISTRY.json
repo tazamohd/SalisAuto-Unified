@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-25",
+  "generatedAt": "2026-12-26",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -239,6 +239,7 @@
       "field": "Employee salary",
       "fieldAr": "راتب الموظف",
       "hiddenFrom": [
+        "manager",
         "advisor",
         "technician",
         "qc",

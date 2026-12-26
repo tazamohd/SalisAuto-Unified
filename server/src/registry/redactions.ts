@@ -47,12 +47,17 @@ export const REDACTIONS: Readonly<Record<string, readonly { ruleField: string; r
    * hides pay from receives neither the number nor `"8,500 SAR"` on the wire —
    * redacting one without the other would leak the value in the string. */
   employees: [{ ruleField: 'Employee salary', rowKeys: ['salary'] }],
+  /* `grossHalalas` and `netHalalas` are the stored columns: they are what the
+   * audit snapshots, and so the record history, carry. */
   payrollRuns: [
-    { ruleField: 'Employee salary', rowKeys: ['grossPay', 'allowances', 'deductions', 'netPay'] },
+    { ruleField: 'Employee salary', rowKeys: ['grossPay', 'allowances', 'deductions', 'netPay', 'grossHalalas', 'netHalalas'] },
   ],
   payrollLines: [
-    { ruleField: 'Employee salary', rowKeys: ['grossPay', 'allowances', 'deductions', 'netPay'] },
+    { ruleField: 'Employee salary', rowKeys: ['grossPay', 'allowances', 'deductions', 'netPay', 'grossHalalas', 'netHalalas'] },
   ],
+  /* A technician works the follow-up list and is not given what the declined
+   * work was worth. */
+  declinedJobs: [{ ruleField: 'Estimate prices', rowKeys: ['value', 'valueHalalas'] }],
   /* DVHC (Sprint 2, P0). RLS's `r_self` narrows `inspection_findings` to a
    * customer's own job card — they are meant to read their own vehicle's
    * findings — but `internal_note` is the technician's shop-only note, not
@@ -68,4 +73,12 @@ export const REDACTIONS: Readonly<Record<string, readonly { ruleField: string; r
    * holds `callcenter:v` today, but a grant added later must not leak it. */
   callLogs: [{ ruleField: 'Customer contact details', rowKeys: ['phone'] }],
   /* ── end pack R ── */
+}
+
+/** Sort keys that would rank rows by a figure the role is not given: ordering
+ *  payroll lines by net pay tells who earns more without showing a number. */
+export const SORT_REDACTIONS: Readonly<Record<string, Readonly<Record<string, string>>>> = {
+  payrollRuns: { netHalalas: 'Employee salary' },
+  payrollLines: { netHalalas: 'Employee salary' },
+  declinedJobs: { valueHalalas: 'Estimate prices' },
 }

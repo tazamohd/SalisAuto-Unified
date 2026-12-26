@@ -217,10 +217,11 @@ function RulesTable({ rows }: { rows: readonly CommissionRule[] }) {
   }
 
   const amountOf = (rule: CommissionRule) =>
-    rule.type === 'fixed' ? (
+    /* Either figure is null for a role that is not given this employee's pay. */
+    rule.type === 'fixed' || rule.rateBps === null ? (
       <Pay halalas={rule.fixedHalalas} bare />
     ) : (
-      <span dir="ltr">{percentText(rule.rateBps ?? 0)}</span>
+      <span dir="ltr">{percentText(rule.rateBps)}</span>
     )
 
   const qualifier = (rule: CommissionRule) => {
