@@ -4300,6 +4300,7 @@ export const AR_SUPPLEMENT: Record<string, string> = {
     "الزيارة الأولى للعميل هي أول أمر عمل مسجَّل له، مقروءةً كتاريخ تقويمي بتوقيت UTC. مجموعة الفترة هي العملاء الذين تقع زيارتهم الأولى داخلها.",
 
   "A document is close to its expiry date": "مستند قريب من تاريخ انتهاء صلاحيته",
+  "A driver document is close to its expiry date": "مستند أحد السائقين قريب من تاريخ انتهاء صلاحيته",
 
   // ── MM-02: document expiry alerts (2026-10) ──
   "Documents Close to Expiry": "مستندات قاربت على الانتهاء",

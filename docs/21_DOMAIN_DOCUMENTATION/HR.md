@@ -67,7 +67,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | --- | --- | --- | --- | --- | --- |
 | GET | `/api/v1/commissions/rules` | hr:v | explicit | — | 2 |
 | POST | `/api/v1/commissions/rules` | hr:c | explicit | — | 2 |
-| PATCH | `/api/v1/commissions/rules/:id` | hr:e | explicit | — | 1 |
+| PATCH | `/api/v1/commissions/rules/:id` | hr:e | explicit | — | 2 |
 | GET | `/api/v1/commissions/statement` | hr:v | explicit | — | 1 |
 | GET | `/api/v1/employee-cost-breakdowns` | hr:v | explicit | — | 2 |
 | GET | `/api/v1/employees` | hr:? | generated | — | 25 |
