@@ -10,9 +10,9 @@
 
 # Test catalogue
 
-**Status:** GENERATED · **Sources as of:** 2026-12-25
+**Status:** GENERATED · **Sources as of:** 2026-12-26
 
-1329 spec files containing 12624 test cases.
+1329 spec files containing 12625 test cases.
 
 ## What this document claims, and what it does not
 
@@ -22,7 +22,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
-| UNIT_OR_API | 975 | 9181 | Handler behaviour, repository seam, presentation |
+| UNIT_OR_API | 975 | 9182 | Handler behaviour, repository seam, presentation |
 | E2E | 146 | 975 | Whole journeys through the browser, including content assertions |
 | FINANCIAL_INTEGRITY | 78 | 805 | Money arithmetic, VAT, invoice and payment consistency |
 | CONTRACT | 61 | 750 | The shared rule functions both sides depend on |
@@ -35,7 +35,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Surface | Suites | Cases |
 | --- | --- | --- |
-| server | 448 | 5610 |
+| server | 448 | 5611 |
 | app | 671 | 5516 |
 | browser | 165 | 1107 |
 
@@ -926,7 +926,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `packages/contract/test/zatca-seller.test.ts` | CONTRACT | 6 | — |
 | `server/tests/access-cache-staleness.test.ts` | UNIT_OR_API | 4 | owner |
 | `server/tests/access-policy-failure.test.ts` | UNIT_OR_API | 9 | accountant, owner |
-| `server/tests/account-deletion.test.ts` | UNIT_OR_API | 9 | owner, advisor, manager, customer, qc, hr |
+| `server/tests/account-deletion.test.ts` | UNIT_OR_API | 10 | owner, advisor, manager, customer, frontdesk, qc, hr |
 | `server/tests/account-payments.test.ts` | FINANCIAL_INTEGRITY | 17 | owner, accountant, advisor |
 | `server/tests/accounting-integration-boundary.test.ts` | UNIT_OR_API | 1 | — |
 | `server/tests/accounting-opening-and-commissions.test.ts` | UNIT_OR_API | 5 | accountant, advisor, test, technician, manager, hr, owner |

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-25",
+  "generatedAt": "2026-12-26",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -12,14 +12,14 @@
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
     "suites": 1329,
-    "cases": 12624,
+    "cases": 12625,
     "byKind": {
       "INVENTORY_INTEGRITY": 504,
       "ACCESSIBILITY": 22,
       "E2E": 975,
       "FINANCIAL_INTEGRITY": 805,
       "SECURITY": 364,
-      "UNIT_OR_API": 9181,
+      "UNIT_OR_API": 9182,
       "CONTRACT": 750,
       "DATA_FIDELITY": 23
     }
@@ -28989,9 +28989,10 @@
         "refuses the only owner of an organization, and says what to do",
         "allows an owner to leave once another owner exists",
         "deletes a customer portal account and keeps the workshop’s customer record",
+        "erases a customer’s mobile number, PIN and trusted devices, and nobody else’s",
         "serialises two owners deleting at once: one goes, the other is refused as the last owner"
       ],
-      "caseCount": 9,
+      "caseCount": 10,
       "touches": [
         {
           "method": "POST",
@@ -29029,6 +29030,7 @@
         "advisor",
         "manager",
         "customer",
+        "frontdesk",
         "qc",
         "hr"
       ]

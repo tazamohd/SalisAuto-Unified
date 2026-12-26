@@ -330,8 +330,8 @@ export const AR_SUPPLEMENT: Record<string, string> = {
     "يذكر التنبيه نوع التحديث فقط — دون أي اسم أو مركبة أو مبلغ أو تفاصيل أخرى. تُفتح التفاصيل داخل التطبيق بعد تسجيل الدخول. يمكنك إيقاف الإشعارات من التطبيق في أي وقت، وتسجيل الخروج يزيل الجهاز.",
   "You can delete your SALIS AUTO account yourself at any time. Sign in to the app, or at app.salisauto.app, open your profile, choose Delete account and confirm with your password.":
     "يمكنك حذف حسابك في ساليس أوتو بنفسك في أي وقت. سجّل الدخول إلى التطبيق أو إلى app.salisauto.app، وافتح ملفك الشخصي، واختر «حذف الحساب»، ثم أكّد بكلمة المرور.",
-  "Deleting your account signs you out on every device, removes your devices from notifications, and erases your name, email address and password from the account. It cannot be undone.":
-    "حذف حسابك يسجّل خروجك من جميع الأجهزة، ويزيل أجهزتك من الإشعارات، ويمحو اسمك وبريدك الإلكتروني وكلمة المرور من الحساب. لا يمكن التراجع عن ذلك.",
+  "Deleting your account signs you out on every device, removes your devices from notifications, and erases your name, email address and password from the account. For a customer account it also erases your mobile number, PIN and trusted devices. It cannot be undone.":
+    "حذف حسابك يسجّل خروجك من جميع الأجهزة، ويزيل أجهزتك من الإشعارات، ويمحو اسمك وبريدك الإلكتروني وكلمة المرور من الحساب. وفي حساب العميل يمحو أيضًا رقم جوالك والرمز السري وأجهزتك الموثوقة. لا يمكن التراجع عن ذلك.",
   "The workshop you used keeps the records it is required to keep, such as invoices and your vehicle’s service history, under its own obligations. To have your personal data removed from those records, contact the workshop. If you cannot sign in, use our Contact page to ask us to delete your account.":
     "تحتفظ الورشة التي تعاملت معها بالسجلات التي يلزمها الاحتفاظ بها، مثل الفواتير وسجل صيانة مركبتك، وفق التزاماتها الخاصة. لإزالة بياناتك الشخصية من تلك السجلات، تواصل مع الورشة. وإذا تعذّر عليك تسجيل الدخول، فاستخدم صفحة «اتصل بنا» لتطلب منا حذف حسابك.",
   // ── Vehicle identity on the job card and appointment (VehicleFields) ──────

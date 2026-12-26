@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-25",
+  "generatedAt": "2026-12-26",
   "generator": "tools/docs/generators/control.mjs",
   "statusValues": [
     "MISSING",
@@ -1839,8 +1839,8 @@
     {
       "path": "22_PORTALS_CHANNELS/MOBILE_RELEASE.md",
       "section": "22_PORTALS_CHANNELS",
-      "bytes": 26129,
-      "lines": 499,
+      "bytes": 25856,
+      "lines": 496,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,
@@ -1927,7 +1927,7 @@
     {
       "path": "27_TESTING_VALIDATION/TEST_CATALOG.md",
       "section": "27_TESTING_VALIDATION",
-      "bytes": 114701,
+      "bytes": 114713,
       "lines": 1375,
       "type": "GENERATED",
       "archived": false,

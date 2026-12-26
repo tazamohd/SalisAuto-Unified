@@ -143,6 +143,8 @@ describe('Delete account — customer app, live', () => {
       expect(fetchMock.mock.calls.some(([url]) => String(url).endsWith('/auth/refresh'))).toBe(true)
     )
 
+    /* Only a customer account has a PIN and trusted devices to erase. */
+    expect(await screen.findByText(/mobile number, password, PIN and trusted devices/)).toBeInTheDocument()
     fireEvent.click(await screen.findByRole('button', { name: 'Delete my account' }))
     fireEvent.change(screen.getByLabelText('Enter your password to confirm'), { target: { value: 'pass-phrase' } })
     fireEvent.click(screen.getByRole('button', { name: 'Permanently delete my account' }))

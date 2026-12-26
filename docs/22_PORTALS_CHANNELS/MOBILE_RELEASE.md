@@ -22,7 +22,7 @@ nothing in this repository submits a build for review.
 | Store screenshots at device sizes | Generator done — `npm run store:screenshots` |
 | App Store privacy label and Google Play data-safety answers | Derived — `app/fastlane/privacy/data-inventory.json` |
 | Firebase project, APNs key, store accounts, submission | **[H]** — §6 |
-| In-app account deletion, plus a public web link | Done, with retention gaps to decide — §6.1 |
+| In-app account deletion, plus a public web link | Done — §6.1 |
 | Live and demo builds (`.github/workflows/mobile.yml`) | Done, not yet run — §7 |
 | Brand app icons and splash screens | Done — §8 |
 | iOS privacy manifest and export declaration | Done, owner to confirm — §9 |
@@ -332,15 +332,12 @@ now in place.
 - **Web link for Play:** `https://app.salisauto.app/privacy-policy#delete-account`.
   It explains the in-app steps and the web sign-in route, and offers the
   Contact page for someone who cannot sign in.
-- **Not erased today (owner and legal to decide):** the mobile number on the
-  account row (`users.phone`; it can be registered again, and no sign-in
-  matches a deleted row), the customer PIN and trusted devices
-  (`customer_pins`, `customer_pin_devices`), and any passkey or authenticator
-  rows. None of them can be used to sign in to a deleted account through the
-  phone-code path; the others were not tested. Proposal: have
-  `deleteAccount` also null `users.phone` and delete those rows, with tests.
-  Question for the owner: *should deleting an account erase the mobile number
-  and PIN with it, or is there a reason to keep them?*
+- **A customer's mobile number, PIN and trusted devices** are erased with the
+  account (owner decision, 26 December 2026): `users.phone` is cleared and the
+  `customer_pins` and `customer_pin_devices` rows are deleted. The number on
+  the workshop's own `customers` record stays, as above.
+- **Not erased:** passkey and authenticator rows, and a staff member's mobile
+  number on the account row.
 - **A customer who forgot the password** (and signs in by code or PIN) has to
   reset it before they can delete: the server asks for the password.
 - **Residual window:** a deleted account's already-issued access token lives

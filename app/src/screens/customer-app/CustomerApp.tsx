@@ -822,7 +822,7 @@ export function CustomerAppProfile() {
       />
 
       <ProfileErasure />
-      <DeleteAccountSection compact />
+      <DeleteAccountSection compact customer />
     </>
   )
 }
