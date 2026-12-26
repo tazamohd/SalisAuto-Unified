@@ -1,0 +1,4 @@
+﻿name,nameAr,category,description,service,standardMinutes,lineDescription,lineDescriptionAr,lineKind,qty,unitPriceHalalas,partSku
+Major service (example),صيانة شاملة (مثال),Maintenance,"Oil, filter and inspection",,,Labour - major service,أجر عمل - صيانة شاملة,labour,1.5,12000,
+Major service (example),,,,,,Oil filter,,part,1,4500,EX-OF-1001
+Diagnostic scan (example),,Diagnostics,,,,Labour - scan,,,0.5,20000,
