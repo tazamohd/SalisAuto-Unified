@@ -456,6 +456,7 @@ function registerOne(app: FastifyInstance, deps: RouteDeps, def: CollectionDef):
     if (!body.success) throw badRequest('Expected { ids: [...] }.')
 
     return withTenant(deps.db, principal, async (tx) => {
+      await writer.beforeBulkDelete?.({ tx, principal }, body.data.ids)
       for (const id of body.data.ids) {
         const before = await collections.deleteRow(tx, def, writer, principal, id)
         await writeAudit(tx, {

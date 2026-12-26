@@ -55,6 +55,7 @@
       "canned_jobs",
       "capital_assets",
       "cash_flow_entries",
+      "certificate_types",
       "chart_of_accounts",
       "chat_messages",
       "chat_threads",
@@ -109,6 +110,7 @@
       "dtc_codes",
       "dynamic_pricing",
       "emerging_technologies",
+      "employee_certificates",
       "employee_cost_lines",
       "employee_cost_profiles",
       "employees",
@@ -265,6 +267,9 @@
       "retention_policies",
       "retention_run_items",
       "retention_runs",
+      "rotation_assignments",
+      "rotation_pattern_days",
+      "rotation_patterns",
       "saas_plans",
       "safety_incidents",
       "sales_playbook_entries",
@@ -274,6 +279,7 @@
       "service_bays",
       "service_reminders",
       "services",
+      "shift_templates",
       "shipments",
       "staff_schedules",
       "storage_slots",
@@ -301,6 +307,7 @@
       "tow_trucks",
       "training_courses",
       "training_enrolments",
+      "training_sessions",
       "tyre_measurements",
       "tyre_sets",
       "tyres",
@@ -383,6 +390,7 @@
       "canned_jobs",
       "capital_assets",
       "cash_flow_entries",
+      "certificate_types",
       "chart_of_accounts",
       "chat_messages",
       "chat_threads",
@@ -437,6 +445,7 @@
       "dtc_codes",
       "dynamic_pricing",
       "emerging_technologies",
+      "employee_certificates",
       "employee_cost_lines",
       "employee_cost_profiles",
       "employees",
@@ -593,6 +602,9 @@
       "retention_policies",
       "retention_run_items",
       "retention_runs",
+      "rotation_assignments",
+      "rotation_pattern_days",
+      "rotation_patterns",
       "saas_plans",
       "safety_incidents",
       "sales_playbook_entries",
@@ -602,6 +614,7 @@
       "service_bays",
       "service_reminders",
       "services",
+      "shift_templates",
       "shipments",
       "staff_schedules",
       "storage_slots",
@@ -629,6 +642,7 @@
       "tow_trucks",
       "training_courses",
       "training_enrolments",
+      "training_sessions",
       "tyre_measurements",
       "tyre_sets",
       "tyres",
@@ -10411,6 +10425,402 @@
         "predicate": "(SELECT app_scope()) <> 'self'",
         "purpose": null,
         "file": "server/drizzle/0207_customer_card_payments.sql"
+      },
+      {
+        "name": "p_tenant",
+        "appliesTo": "shift_templates",
+        "type": "PERMISSIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())",
+        "purpose": null,
+        "file": "server/drizzle/0209_shift_rotation.sql"
+      },
+      {
+        "name": "r_branch",
+        "appliesTo": "shift_templates",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())",
+        "purpose": null,
+        "file": "server/drizzle/0209_shift_rotation.sql"
+      },
+      {
+        "name": "r_own",
+        "appliesTo": "shift_templates",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) NOT IN ('own','assigned')",
+        "purpose": null,
+        "file": "server/drizzle/0209_shift_rotation.sql"
+      },
+      {
+        "name": "r_self",
+        "appliesTo": "shift_templates",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) <> 'self'",
+        "purpose": null,
+        "file": "server/drizzle/0209_shift_rotation.sql"
+      },
+      {
+        "name": "r_external",
+        "appliesTo": "shift_templates",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) <> 'external'",
+        "purpose": null,
+        "file": "server/drizzle/0209_shift_rotation.sql"
+      },
+      {
+        "name": "p_tenant",
+        "appliesTo": "rotation_patterns",
+        "type": "PERMISSIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())",
+        "purpose": null,
+        "file": "server/drizzle/0209_shift_rotation.sql"
+      },
+      {
+        "name": "r_branch",
+        "appliesTo": "rotation_patterns",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())",
+        "purpose": null,
+        "file": "server/drizzle/0209_shift_rotation.sql"
+      },
+      {
+        "name": "r_own",
+        "appliesTo": "rotation_patterns",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) NOT IN ('own','assigned')",
+        "purpose": null,
+        "file": "server/drizzle/0209_shift_rotation.sql"
+      },
+      {
+        "name": "r_self",
+        "appliesTo": "rotation_patterns",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) <> 'self'",
+        "purpose": null,
+        "file": "server/drizzle/0209_shift_rotation.sql"
+      },
+      {
+        "name": "r_external",
+        "appliesTo": "rotation_patterns",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) <> 'external'",
+        "purpose": null,
+        "file": "server/drizzle/0209_shift_rotation.sql"
+      },
+      {
+        "name": "p_tenant",
+        "appliesTo": "rotation_pattern_days",
+        "type": "PERMISSIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())",
+        "purpose": null,
+        "file": "server/drizzle/0209_shift_rotation.sql"
+      },
+      {
+        "name": "r_branch",
+        "appliesTo": "rotation_pattern_days",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())",
+        "purpose": null,
+        "file": "server/drizzle/0209_shift_rotation.sql"
+      },
+      {
+        "name": "r_own",
+        "appliesTo": "rotation_pattern_days",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) NOT IN ('own','assigned')",
+        "purpose": null,
+        "file": "server/drizzle/0209_shift_rotation.sql"
+      },
+      {
+        "name": "r_self",
+        "appliesTo": "rotation_pattern_days",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) <> 'self'",
+        "purpose": null,
+        "file": "server/drizzle/0209_shift_rotation.sql"
+      },
+      {
+        "name": "r_external",
+        "appliesTo": "rotation_pattern_days",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) <> 'external'",
+        "purpose": null,
+        "file": "server/drizzle/0209_shift_rotation.sql"
+      },
+      {
+        "name": "p_tenant",
+        "appliesTo": "rotation_assignments",
+        "type": "PERMISSIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())",
+        "purpose": null,
+        "file": "server/drizzle/0209_shift_rotation.sql"
+      },
+      {
+        "name": "r_branch",
+        "appliesTo": "rotation_assignments",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())",
+        "purpose": null,
+        "file": "server/drizzle/0209_shift_rotation.sql"
+      },
+      {
+        "name": "r_own",
+        "appliesTo": "rotation_assignments",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) NOT IN ('own','assigned')",
+        "purpose": null,
+        "file": "server/drizzle/0209_shift_rotation.sql"
+      },
+      {
+        "name": "r_self",
+        "appliesTo": "rotation_assignments",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) <> 'self'",
+        "purpose": null,
+        "file": "server/drizzle/0209_shift_rotation.sql"
+      },
+      {
+        "name": "r_external",
+        "appliesTo": "rotation_assignments",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) <> 'external'",
+        "purpose": null,
+        "file": "server/drizzle/0209_shift_rotation.sql"
+      },
+      {
+        "name": "p_tenant",
+        "appliesTo": "certificate_types",
+        "type": "PERMISSIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())",
+        "purpose": null,
+        "file": "server/drizzle/0210_staff_certificates.sql"
+      },
+      {
+        "name": "r_branch",
+        "appliesTo": "certificate_types",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())",
+        "purpose": null,
+        "file": "server/drizzle/0210_staff_certificates.sql"
+      },
+      {
+        "name": "r_self",
+        "appliesTo": "certificate_types",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) <> 'self'",
+        "purpose": null,
+        "file": "server/drizzle/0210_staff_certificates.sql"
+      },
+      {
+        "name": "r_external",
+        "appliesTo": "certificate_types",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) <> 'external'",
+        "purpose": null,
+        "file": "server/drizzle/0210_staff_certificates.sql"
+      },
+      {
+        "name": "r_own",
+        "appliesTo": "certificate_types",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "true",
+        "purpose": null,
+        "file": "server/drizzle/0210_staff_certificates.sql"
+      },
+      {
+        "name": "r_own_delete",
+        "appliesTo": "certificate_types",
+        "type": "RESTRICTIVE",
+        "command": "DELETE",
+        "predicate": "(SELECT app_scope()) NOT IN ('own','assigned')",
+        "purpose": null,
+        "file": "server/drizzle/0210_staff_certificates.sql"
+      },
+      {
+        "name": "p_tenant",
+        "appliesTo": "employee_certificates",
+        "type": "PERMISSIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())",
+        "purpose": null,
+        "file": "server/drizzle/0210_staff_certificates.sql"
+      },
+      {
+        "name": "r_branch",
+        "appliesTo": "employee_certificates",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR employee_id IN (SELECT id FROM employees)",
+        "purpose": null,
+        "file": "server/drizzle/0210_staff_certificates.sql"
+      },
+      {
+        "name": "r_self",
+        "appliesTo": "employee_certificates",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) <> 'self'",
+        "purpose": null,
+        "file": "server/drizzle/0210_staff_certificates.sql"
+      },
+      {
+        "name": "r_external",
+        "appliesTo": "employee_certificates",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) <> 'external'",
+        "purpose": null,
+        "file": "server/drizzle/0210_staff_certificates.sql"
+      },
+      {
+        "name": "r_own",
+        "appliesTo": "employee_certificates",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) NOT IN ('own','assigned') OR employee_id IN (SELECT id FROM employees WHERE user_id = (SELECT app_user()) AND deleted_at IS NULL)",
+        "purpose": null,
+        "file": "server/drizzle/0210_staff_certificates.sql"
+      },
+      {
+        "name": "r_own_delete",
+        "appliesTo": "employee_certificates",
+        "type": "RESTRICTIVE",
+        "command": "DELETE",
+        "predicate": "(SELECT app_scope()) NOT IN ('own','assigned')",
+        "purpose": null,
+        "file": "server/drizzle/0210_staff_certificates.sql"
+      },
+      {
+        "name": "r_own",
+        "appliesTo": "expiry_alerts",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) NOT IN ('own','assigned') OR subject_kind <> 'certificate'",
+        "purpose": null,
+        "file": "server/drizzle/0210_staff_certificates.sql"
+      },
+      {
+        "name": "p_tenant",
+        "appliesTo": "training_sessions",
+        "type": "PERMISSIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())",
+        "purpose": null,
+        "file": "server/drizzle/0211_training_sessions.sql"
+      },
+      {
+        "name": "r_self",
+        "appliesTo": "training_sessions",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) <> 'self'",
+        "purpose": null,
+        "file": "server/drizzle/0211_training_sessions.sql"
+      },
+      {
+        "name": "r_external",
+        "appliesTo": "training_sessions",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) <> 'external'",
+        "purpose": null,
+        "file": "server/drizzle/0211_training_sessions.sql"
+      },
+      {
+        "name": "r_own",
+        "appliesTo": "training_sessions",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "true",
+        "purpose": null,
+        "file": "server/drizzle/0211_training_sessions.sql"
+      },
+      {
+        "name": "r_own_delete",
+        "appliesTo": "training_sessions",
+        "type": "RESTRICTIVE",
+        "command": "DELETE",
+        "predicate": "(SELECT app_scope()) NOT IN ('own','assigned')",
+        "purpose": null,
+        "file": "server/drizzle/0211_training_sessions.sql"
+      },
+      {
+        "name": "r_branch",
+        "appliesTo": "training_sessions",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch()) OR id IN (SELECT e.session_id FROM training_enrolments e WHERE e.employee_id IN (SELECT id FROM employees WHERE user_id = (SELECT app_user()) AND deleted_at IS NULL))",
+        "purpose": null,
+        "file": "server/drizzle/0211_training_sessions.sql"
+      },
+      {
+        "name": "r_branch_update",
+        "appliesTo": "training_sessions",
+        "type": "RESTRICTIVE",
+        "command": "UPDATE",
+        "predicate": "(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())",
+        "purpose": null,
+        "file": "server/drizzle/0211_training_sessions.sql"
+      },
+      {
+        "name": "r_branch_delete",
+        "appliesTo": "training_sessions",
+        "type": "RESTRICTIVE",
+        "command": "DELETE",
+        "predicate": "(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())",
+        "purpose": null,
+        "file": "server/drizzle/0211_training_sessions.sql"
+      },
+      {
+        "name": "r_branch",
+        "appliesTo": "training_enrolments",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch()) OR employee_id IN (SELECT id FROM employees WHERE user_id = (SELECT app_user()) AND deleted_at IS NULL)",
+        "purpose": null,
+        "file": "server/drizzle/0211_training_sessions.sql"
+      },
+      {
+        "name": "r_own",
+        "appliesTo": "training_enrolments",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) NOT IN ('own','assigned') OR employee_id IN (SELECT id FROM employees WHERE user_id = (SELECT app_user()) AND deleted_at IS NULL)",
+        "purpose": null,
+        "file": "server/drizzle/0211_training_sessions.sql"
+      },
+      {
+        "name": "r_own_delete",
+        "appliesTo": "training_enrolments",
+        "type": "RESTRICTIVE",
+        "command": "DELETE",
+        "predicate": "(SELECT app_scope()) NOT IN ('own','assigned')",
+        "purpose": null,
+        "file": "server/drizzle/0211_training_sessions.sql"
       }
     ],
     "triggers": [
@@ -12496,6 +12906,54 @@
         "table": "appointment_services",
         "function": "bump_version",
         "file": "server/drizzle/0204_booking_services.sql"
+      },
+      {
+        "name": "shift_templates_bump_version",
+        "table": "shift_templates",
+        "function": "bump_version",
+        "file": "server/drizzle/0209_shift_rotation.sql"
+      },
+      {
+        "name": "rotation_patterns_bump_version",
+        "table": "rotation_patterns",
+        "function": "bump_version",
+        "file": "server/drizzle/0209_shift_rotation.sql"
+      },
+      {
+        "name": "rotation_pattern_days_bump_version",
+        "table": "rotation_pattern_days",
+        "function": "bump_version",
+        "file": "server/drizzle/0209_shift_rotation.sql"
+      },
+      {
+        "name": "rotation_assignments_bump_version",
+        "table": "rotation_assignments",
+        "function": "bump_version",
+        "file": "server/drizzle/0209_shift_rotation.sql"
+      },
+      {
+        "name": "certificate_types_bump_version",
+        "table": "certificate_types",
+        "function": "bump_version",
+        "file": "server/drizzle/0210_staff_certificates.sql"
+      },
+      {
+        "name": "employee_certificates_bump_version",
+        "table": "employee_certificates",
+        "function": "bump_version",
+        "file": "server/drizzle/0210_staff_certificates.sql"
+      },
+      {
+        "name": "training_enrolments_keep_certified",
+        "table": "training_enrolments",
+        "function": "training_enrolments_keep_certified",
+        "file": "server/drizzle/0210_staff_certificates.sql"
+      },
+      {
+        "name": "training_sessions_bump_version",
+        "table": "training_sessions",
+        "function": "bump_version",
+        "file": "server/drizzle/0211_training_sessions.sql"
       }
     ],
     "contextFunctions": [
@@ -12505,9 +12963,9 @@
       "app_scope()"
     ],
     "coverage": {
-      "tenantScopedTables": 285,
-      "rlsEnabled": 326,
-      "forced": 326,
+      "tenantScopedTables": 292,
+      "rlsEnabled": 333,
+      "forced": 333,
       "tenantScopedWithoutRls": [],
       "rlsWithoutForce": []
     },
@@ -12721,7 +13179,10 @@
       "server/drizzle/0206_issued_parts_follow_the_job.sql",
       "server/drizzle/0207_customer_card_payments.sql",
       "server/drizzle/0208_driver_reminder_details.sql",
-      "server/drizzle/0209_checklist_photos_and_attention.sql"
+      "server/drizzle/0209_shift_rotation.sql",
+      "server/drizzle/0210_staff_certificates.sql",
+      "server/drizzle/0211_training_sessions.sql",
+      "server/drizzle/0212_checklist_photos_and_attention.sql"
     ]
   },
   "authenticationSurface": [

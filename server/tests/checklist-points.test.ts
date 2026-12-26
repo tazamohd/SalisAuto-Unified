@@ -3,7 +3,7 @@
  *  A template's point may want a reading in millimetres, a short text or a
  *  photo. The switch on the template is only worth drawing if the server holds
  *  a checklist open until the thing exists, so that is what this file pins,
- *  over HTTP and against the database rules 0209 adds.
+ *  over HTTP and against the database rules 0212 adds.
  */
 import { sql } from 'drizzle-orm'
 import { SignJWT } from 'jose'

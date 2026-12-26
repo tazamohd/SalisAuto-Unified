@@ -21,6 +21,7 @@ export const NOTIFICATION_EVENT_TITLES = [
   'Your change request was answered',
   /* ── end CC-03 ── */
   'A document is close to its expiry date',
+  'A staff certificate is close to its expiry date',
   'A driver document is close to its expiry date',
   /* ── service reminders (N24): the kilometre bound arrived ── */
   'A vehicle service reminder is due',

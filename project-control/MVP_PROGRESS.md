@@ -160,7 +160,7 @@ Decided by the owner on 26 Dec 2026, for the launch on 22 Feb 2027:
 
 `check-migrations` compares each file's number with its journal position, so a branch can only
 be green in CI when its migration sits directly after main's last one. Main holds 0206 (#560). One migration is
-waiting: #559 carries **0207**, and BOARD-043 takes **0209**, so the next free number for other work is **0210**. If another migration reaches main
+waiting: #559 carries **0207**, and BOARD-043 takes **0212**, so the next free number for other work is **0213**. If another migration reaches main
 before #559 does, #559 has to be renumbered again.
 
 The migration in #559 makes a part's cost required. It must not be applied to a real database until every

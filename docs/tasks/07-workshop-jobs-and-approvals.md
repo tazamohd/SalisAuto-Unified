@@ -816,7 +816,7 @@ Acceptance: Apply the shared board acceptance checklist below. Confirm identity 
 
 - **Owner decision (2026-12-26).** Store checklist photos with a migration, so "photo required" is enforced and not only drawn.
 - **Built.** A template's points carry a section, an answer type (pass, attention or fail; a reading in mm; a short text) and a "photo required" switch. The walk asks for each, and `POST /vehicle-checklists/:id/photos` stores a photo against its point. The server answers 422 to completing a checklist while a reading, a text or a required photo is missing. The templates list shows how often each was used, and the suggestion card names the point most often set aside.
-- **Migration 0209** adds `vehicle_checklists.attention_count` and the checklist and point a `workshop_photos` row belongs to. Existing rows keep their meaning; nothing is rewritten.
+- **Migration 0212** adds `vehicle_checklists.attention_count` and the checklist and point a `workshop_photos` row belongs to. Existing rows keep their meaning; nothing is rewritten.
 - **Evidence.** `server/tests/checklist-points.test.ts`, `app/tests/component/vehicle-checklist.test.tsx`, `app/e2e/quadrants/InspectionTemplates.spec.ts` and `app/e2e/live/inspection-templates.spec.ts` (a real photo on a real server).
 - **Differences from the board** are listed in `project-control/design-port/WAVE-0.md`, *Screens — InspectionTemplates*.
 

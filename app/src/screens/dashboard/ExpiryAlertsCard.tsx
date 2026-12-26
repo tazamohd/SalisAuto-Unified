@@ -32,6 +32,7 @@ const KIND_LABEL: Record<ExpiryAlertRow['kind'], string> = {
   periodic_inspection: 'Periodic Inspection',
   driving_licence: 'Driving Licence',
   iqama: 'Residence Permit',
+  certificate: 'Certificate',
 }
 
 /** The days left, in the words a reader needs. Past the date, the card says

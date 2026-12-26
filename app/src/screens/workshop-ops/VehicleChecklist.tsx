@@ -42,7 +42,7 @@ import { useChecklistSummary } from './useWorkshopOps'
  *  was already walked.
  *
  *  Sections, answer types (a verdict, a reading in millimetres, a short text)
- *  and the «photo required» switch are fields of a template's point (0209). The
+ *  and the «photo required» switch are fields of a template's point (0212). The
  *  «Suggestion only» card names the point most often answered "not applicable",
  *  once the server has enough completed checklists to say so; a finished
  *  checklist has no blank points, so the board's "left blank" share cannot

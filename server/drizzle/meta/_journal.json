@@ -1466,8 +1466,29 @@
     {
       "idx": 209,
       "version": "7",
+      "when": 1795710224160,
+      "tag": "0209_shift_rotation",
+      "breakpoints": true
+    },
+    {
+      "idx": 210,
+      "version": "7",
+      "when": 1795710225160,
+      "tag": "0210_staff_certificates",
+      "breakpoints": true
+    },
+    {
+      "idx": 211,
+      "version": "7",
+      "when": 1795710226160,
+      "tag": "0211_training_sessions",
+      "breakpoints": true
+    },
+    {
+      "idx": 212,
+      "version": "7",
       "when": 1795710282160,
-      "tag": "0209_checklist_photos_and_attention",
+      "tag": "0212_checklist_photos_and_attention",
       "breakpoints": true
     }
   ]

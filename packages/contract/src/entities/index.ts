@@ -49,6 +49,8 @@ export * from './notification'
 export * from './parts-network'
 export * from './warehouse'
 export * from './training'
+export * from './certification'
+export * from './training-session'
 export * from './dashboard-widget'
 export * from './subscription'
 export * from './org-decisions'
@@ -147,6 +149,7 @@ export * from './job-timer'
 /* ── end CC-01 ── */
 /* ── BLK-013 pack U: staff scheduling & reviews ── */
 export * from './staff'
+export * from './rotation'
 /* ── end pack U ── */
 export * from './push'
 export * from './ai'
@@ -239,3 +242,4 @@ export * from './zatca-admin'
 /* -- HR: employee cost breakdown -- */
 export * from './employee-cost'
 /* -- end employee cost breakdown -- */
+export * from './technician-kpis'
