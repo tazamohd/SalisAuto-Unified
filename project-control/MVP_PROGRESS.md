@@ -11,12 +11,12 @@ Base at start: `main` @ `3e1ae523` (PR #531). Main holds migration 0182.
 
 ## Lanes
 
-Status as checked on 2026-12-25 18:42 UTC. Main is at `8f288a344` (#560) and holds migrations up to
-0206. "Green" means every check that ran on that head passed (optional sweeps skipped).
+Status as checked on 2026-12-26 03:35 UTC. Main is at `20c17752a` (#603) and holds migrations up to
+0211. "Green" means every check that ran on that head passed (optional sweeps skipped).
 
 **Lanes 1 and 2 are merged, and so are #510 and #591 of lane 3, #509, #516, #517, #557, #582 and #588 of lane 4, #566 and #560 of lane 5a,
 lane 5b (#555, #556), #511 and #540 of lane 6, and #558 of lane 7.** Lane 3 (#559) is the only lane pull request still open.
-Merged on 24 and 25 Dec:
+Merged from 24 to 26 Dec:
 
 | PR | What it did |
 |---|---|
@@ -45,6 +45,14 @@ Merged on 24 and 25 Dec:
 | #596 | the database driver is upgraded so that a lost connection cannot crash the API (other session, merged 25 Dec) |
 | #527 | the workshop fixes: draft approval, the calendar and check-in boards, booking services and the quality check screen (other session, merged 25 Dec) |
 | #560 | the parts on a job come from its issued part requests, and the technician's Assigned count comes from the server (merged 25 Dec) |
+| #599, #600 | this file; a booking test that failed at random (merged 25 Dec) |
+| #601 | the Salisco company website (other session, merged 25 Dec) |
+| #602 | the owner's decisions of 26 Dec; pay figures, declined work values and bank opening balances hidden as decided; part request approvers (merged 26 Dec) |
+| #607 | customers can pay an invoice by card in the app. No provider is connected, so customers do not see it yet (merged 26 Dec) |
+| #608 | driver licence and iqama reminders reach only the staff who manage drivers (merged 26 Dec) |
+| #604 | technician KPIs, shift rotation, staff certificates and training sessions (merged 26 Dec) |
+| #609 | two server tests that would have failed from 1 January or at random (merged 26 Dec) |
+| #603 | the iPhone and Android apps: live builds, store requirements, and account deletion that also erases a customer's phone number, PIN and trusted devices (merged 26 Dec) |
 
 Several sessions work on this repository at the same time. On 24 Dec two of them built the same thing twice
 (#581 and the first version of #582, and the date fix in #585). Before starting an item, check the open pull
@@ -61,7 +69,7 @@ requests and say in the pull request which audit ID it covers.
 | 2 | Menus and permissions | #500 | | merged 22 Dec; RM1 not done (ID undefined) | none |
 | 3 | Parts and purchasing (3.1.1 to 3.7.2) | #510 | | merged 24 Dec | none |
 | 3 | Pricing tools: required part cost and cost backfill (3.3.1, 3.3.3) | #591 | | merged 24 Dec | none |
-| 3 | Part cost required by the database, vehicles in the workshop (3.3.4, 3.8.1) | #559 | `439b429f4` | open and marked ready; caught up with main on 25 Dec after #560 merged. **Not to be merged without a new request from the owner, and only once every existing part has a cost** | 0207, directly after main's last one |
+| 3 | Part cost required by the database, vehicles in the workshop (3.3.4, 3.8.1) | #559 | `439b429f4` | open and marked ready; last caught up with main on 25 Dec, so it conflicts with main's migrations now. **Not to be merged without a new request from the owner, and only once every existing part has a cost** | 0207 in the branch, to become 0212 |
 | 4 | VAT and statements | #509 | | merged 24 Dec | none |
 | 4 | Terms and overdue | #516 | | merged 24 Dec | none |
 | 4 | Bills, expenses, bank | #517 | | merged 24 Dec | 0192, 0193 and 0194 on main |
@@ -83,7 +91,10 @@ requests and say in the pull request which audit ID it covers.
 | — | Permission limits that did not apply (other session) | #586 | | merged 24 Dec; replaces #569, which was closed without merging | 0195 on main |
 | — | Phone sign-in asks for the authenticator code (other session) | #589 | | merged 24 Dec. #584 was the same fix and is closed as a duplicate | none |
 | — | Workshop fixes, boards and the quality check screen (other session) | #527 | | merged 25 Dec | 0197 to 0205 on main |
-| — | Workforce: KPI series, rotation, certifications, training sessions | not started | | being built since 26 Dec, all of it before launch (owner decision) | to be assigned |
+| — | Workforce: KPI series, rotation, certifications, training sessions | #604 | | merged 26 Dec | 0209, 0210 and 0211 on main |
+| — | Card payment in the customer app | #607 | | merged 26 Dec, up to the provider boundary. Waiting for the owner to choose a provider | 0207 on main |
+| — | Driver document reminders | #608 | | merged 26 Dec | 0208 on main |
+| — | iPhone and Android apps | #603 | | merged 26 Dec. Not in the stores: that needs the owner's Apple and Google accounts | none |
 
 **Two older permission faults are fixed on main by #586:** a role limit saved by someone who works in one branch now
 reaches staff in other branches, and removing every permission from a role in the bulk editor no longer puts the
@@ -159,9 +170,9 @@ Decided by the owner on 26 Dec 2026, for the launch on 22 Feb 2027:
 ## Migration numbers
 
 `check-migrations` compares each file's number with its journal position, so a branch can only
-be green in CI when its migration sits directly after main's last one. Main holds 0206 (#560). One migration is
-waiting: #559 carries **0207**, so the next free number for other work is **0208**. If another migration reaches main
-before #559 does, #559 has to be renumbered again.
+be green in CI when its migration sits directly after main's last one. Main holds 0211 (#604). One migration is
+waiting: #559 still carries 0207, which main has used since, so it has to be renumbered to the next free number,
+**0212** today, when it is caught up. Other work that merges first takes 0212 and moves #559 on again.
 
 The migration in #559 makes a part's cost required. It must not be applied to a real database until every
 existing part has a cost. On each database, after a deploy of main that includes #591:
@@ -181,10 +192,11 @@ None of these steps has been run on staging or production yet.
 1. Done on 22 Dec: #491, #496, #494, #512, #493, #495 (lane 1) and #500. Next: deploy main to staging and production
    (audit rows G2, G3).
 2. Done on 24 Dec: #572, #510, #509, #516, #581, #580, #585, #517, #582, #589, #588, #586, #591.
-3. Done on 25 Dec: #555, #556, #557, #540, #558, #595, #596, #527, #560.
-4. Deploy main to staging, run the two backfills, then price the parts there (steps above).
-5. #559, only after the part costs are filled in on every real database.
-6. Lane 9 final audit.
+3. Done on 25 Dec: #555, #556, #557, #540, #558, #595, #596, #527, #560, #599, #600, #601.
+4. Done on 26 Dec: #602, #607, #608, #604, #609, #603.
+5. Deploy main to staging, run the two backfills, then price the parts there (steps above).
+6. #559, only after the part costs are filled in on every real database.
+7. Lane 9 final audit.
 
 After each merge every other open lane merges main in and re-runs its checks.
 
@@ -248,9 +260,13 @@ After each merge every other open lane merges main in and re-runs its checks.
     The warning is on main since #591 and is needed until every part has a cost, so this can wait for #559. Answered 26 Dec: remove it, only once the cost is
     required.
 25. Should an accountant still be able to change the default payment term? Answered 25 Dec: yes, keep it.
-26. Which provider takes card payments in the customer app? A Moyasar connection exists in the code and has never been run
+26. Which provider takes card payments in the customer app? The app side is on main since #607. A Moyasar connection exists in the code and has never been run
     against a real account; any other provider needs a new one. The owner opens the merchant account.
 27. Which workshop connects to ZATCA first?
+28. Where is the Msegat patch written on 23 Dec? SMS cannot go live until it is in this repository.
+29. How is a technician's utilisation counted? #604 uses billed hours over available hours, counts them on the day the
+    invoice is issued, and credits the assigned technician. Confirm or change.
+30. When will the Apple and Google store accounts be opened? Neither app can be submitted before that.
 
 ## Staging results
 
