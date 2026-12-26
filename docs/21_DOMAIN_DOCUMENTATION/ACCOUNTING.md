@@ -12,7 +12,7 @@
 
 # Domain — Accounting and finance
 
-**Status:** GENERATED · **Capability:** CAP-ACCOUNTING · **Sources as of:** 2026-12-25
+**Status:** GENERATED · **Capability:** CAP-ACCOUNTING · **Sources as of:** 2026-12-26
 
 ## Purpose and scope
 
@@ -153,7 +153,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/accounting/tax-grids/:id` | accounting:? | generated | — | 1 |
 | GET | `/api/v1/accounting/tax-grids/:id/history` | accounting:v | explicit | — | 1 |
 | GET | `/api/v1/accounting/tax-grids/export` | accounting:? | generated | — | 1 |
-| GET | `/api/v1/accounting/tax/return` | accounting:v | explicit | — | 6 |
+| GET | `/api/v1/accounting/tax/return` | accounting:v | explicit | — | 7 |
 | GET | `/api/v1/accounting/taxes` | accounting:? | generated | — | 3 |
 | POST | `/api/v1/accounting/taxes` | accounting:? | generated | — | 6 |
 | DELETE | `/api/v1/accounting/taxes/:id` | accounting:? | generated | — | 2 |

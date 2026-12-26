@@ -128,16 +128,13 @@ function payable(invoice: Invoice): PayableInvoice {
  *  nothing else — so the balance column is honestly blank rather than
  *  guessed, and the tiles say they need the live server.
  *
- *  Drawn on the board and backed here: Outstanding with its overdue part, the
+ *  Drawn on the board and backed here: Invoiced today (the summary over
+ *  today's issue date), Outstanding with its overdue part, the
  *  ZATCA tile and column (from `zatcaStatus`), the Job column (`jobCardId`),
  *  the status tabs and the period filter (client-side over the loaded
  *  register, on `issuedAt`).
  *
  *  Drawn on the board and NOT here, said so on the page:
- *  - «Invoiced today»: the summary's date range is read on the day an invoice
- *    was raised, not issued, and its upper bound stops at the start of that
- *    day, so it cannot give a day's issued total; a sum of rows would be the
- *    browser's figure, so the tile is a not-available value;
  *  - «Collected today» and its method split: the payment rows carry a
  *    display date, not an instant, so a day's takings cannot be read from them
  *    without guessing;
@@ -200,6 +197,7 @@ export function Invoices() {
    * row and the filter that finds it are asked about the same day. */
   const timeZone = useWorkshopTimeZone()
   const today = workshopToday(timeZone)
+  const issuedToday = useInvoicesSummary({ from: today, to: today })
 
   /** Whether this invoice is late.
    *
@@ -545,10 +543,16 @@ export function Invoices() {
           labelEn="Invoiced today"
           icon="Receipt"
           value={
-            <Unavailable
-              label="Invoiced today"
-              reason="The server does not total the invoices issued on one day."
-            />
+            issuedToday.data ? (
+              <Money halalas={issuedToday.data.invoicedHalalas} bare />
+            ) : liveReason || issuedToday.isError ? (
+              <Unavailable
+                label="Invoiced today"
+                reason={liveReason ?? t('The invoice totals could not be read.')}
+              />
+            ) : (
+              '—'
+            )
           }
         />
         <KpiCard

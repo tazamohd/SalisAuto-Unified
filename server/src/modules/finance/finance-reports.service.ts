@@ -24,7 +24,8 @@ export type { DateRange } from './finance-reports.repository'
 /** The period's invoiced, paid, outstanding and VAT totals over every invoice
  *  in scope, with the split by status. */
 export async function invoiceSummary(tx: Tx, principal: Principal, range: DateRange, status: string | null) {
-  /* The range's days, and today, are the organization's own calendar days. */
+  /* The range is over the day each invoice was issued, as the VAT return's is.
+   * Its days, and today, are the organization's own calendar days. */
   const timeZone = await orgTimeZoneForCaller(tx, principal)
   /* Two sources, one answer. Without a date range the figures come from
    * `invoice_summary_rollup` (DEF-012, drizzle/0129): totals kept per

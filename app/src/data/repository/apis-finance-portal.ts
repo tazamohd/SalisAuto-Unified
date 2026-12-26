@@ -416,9 +416,10 @@ export interface CustomerValueRow {
   invoicedHalalas: number
   paidHalalas: number
   jobCards: number
-  firstInvoiceOn: string
-  lastInvoiceOn: string
-  lastInvoiceEverOn: string
+  /** Issue dates. Null when none of the customer's invoices carries one. */
+  firstInvoiceOn: string | null
+  lastInvoiceOn: string | null
+  lastInvoiceEverOn: string | null
   lapsing: boolean | null
 }
 

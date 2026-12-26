@@ -70,8 +70,11 @@ export function registerFinanceReportRoutes(app: FastifyInstance, deps: FinanceR
   /* ----------------------------------------------------- GET /invoices/summary
    * What SalesReports and the invoice dashboards need: the period's invoiced,
    * paid, outstanding and VAT totals, computed over every invoice in scope
-   * rather than the page on screen. Gated on `invoices:v` — the same grant the
-   * Sales Reports card is shown under (server/src/registry.ts, ReportSuite). */
+   * rather than the page on screen. `from`/`to` are the day each invoice was
+   * issued (`issued_at`), as whole days in the organization's own time zone; a
+   * draft has no issue date and is in no dated period. Gated on
+   * `invoices:v` — the same grant the Sales Reports card is shown under
+   * (server/src/registry.ts, ReportSuite). */
   app.get('/invoices/summary', async (request) => {
     const principal = principalOf(request)
     requirePermission(principal, 'invoices', 'v')

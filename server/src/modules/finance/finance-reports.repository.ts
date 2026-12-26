@@ -49,19 +49,23 @@ function rangeOn(column: SQLWrapper, range: DateRange): SQL[] {
  *  1 April 00:00 Riyadh time, not UTC. */
 export const TAX_TIME_ZONE = 'Asia/Riyadh'
 
-/** The range predicate on a tax-point `timestamptz`, with the dates read as
- *  Riyadh local days. Half-open — `>= from 00:00` and `< (to + 1) 00:00` — so
- *  the whole `to` day is inside the period. (`rangeOn` compares a timestamp
- *  with `<= 'YYYY-MM-DD'`, which is midnight at the *start* of that day and
- *  drops almost all of it, so it is only for a `date` column.) Both bounds are
- *  constants, so the predicate stays sargable on the column. */
-export function taxPointRange(column: SQLWrapper, range: DateRange): SQL[] {
-  return localDayRange(column, range, TAX_TIME_ZONE)
-}
-
-/** The same half-open range on any `timestamptz`, with the dates read as days
- *  in `timeZone`. */
-function localDayRange(column: SQLWrapper, range: DateRange, timeZone: string): SQL[] {
+/** The range predicate on an issue instant (`issued_at`), the one rule every
+ *  report of invoiced money dates by: the VAT return, `/invoices/summary` and
+ *  the BI reports.
+ *
+ *  The dates are read as whole local days. Half-open — `>= from 00:00` and
+ *  `< (to + 1) 00:00` — so the whole `to` day is inside the period. (`rangeOn`
+ *  compares a timestamp with `<= 'YYYY-MM-DD'`, which is midnight at the
+ *  *start* of that day and drops almost all of it, so it is only for a `date`
+ *  column.) Both bounds are constants, so the predicate stays sargable on the
+ *  column.
+ *
+ *  A document with no issue date (a draft) is outside every dated period and
+ *  inside a request that names no dates.
+ *
+ *  `timeZone` is the filing zone unless the caller passes the organization's
+ *  own, which a management report does (`orgTimeZone`). */
+export function taxPointRange(column: SQLWrapper, range: DateRange, timeZone: string = TAX_TIME_ZONE): SQL[] {
   const parts: SQL[] = []
   if (range.from) {
     parts.push(sql`${column} >= ((${range.from}::date)::timestamp at time zone ${timeZone})`)
@@ -130,6 +134,9 @@ export async function summaryFromRollup(tx: Tx, status: string | null): Promise<
 /** The summary aggregated from `invoices` directly — the date-ranged and the
  *  `self`-scoped reads.
  *
+ *  A range is over the day each invoice was issued, in `timeZone`
+ *  (`taxPointRange`), so a draft is in no dated period.
+ *
  *  One pass, grouped by status; the headline totals are the sums of the
  *  status rows. It used to be two full scans of the window — one for the
  *  headline, one for the split — which on a 150k-invoice tenant was the
@@ -151,7 +158,7 @@ export async function summaryFromInvoices(
   status: string | null,
   timeZone: string,
 ): Promise<SummaryStatusRow[]> {
-  const parts: SQL[] = [sql`${invoices.deletedAt} is null`, ...localDayRange(invoices.createdAt, range, timeZone)]
+  const parts: SQL[] = [sql`${invoices.deletedAt} is null`, ...taxPointRange(invoices.issuedAt, range, timeZone)]
   if (status) parts.push(sql`${invoices.status} = ${status}`)
   return rows<SummaryStatusRow>(tx, sql`
     select
@@ -190,7 +197,7 @@ export async function overdueInvoices(
     sql`${invoices.deletedAt} is null`,
     sql`${invoices.status} in (${sql.join(INVOICE_PAYABLE_STATUSES.map((value) => sql`${value}`), sql`, `)})`,
     sql`(${invoices.status} = 'overdue' or ${invoices.dueDate} < ${today}::date)`,
-    ...localDayRange(invoices.createdAt, range, timeZone),
+    ...taxPointRange(invoices.issuedAt, range, timeZone),
   ]
   if (status) parts.push(sql`${invoices.status} = ${status}`)
   const [row] = await rows<{ count: number; outstanding: number }>(tx, sql`

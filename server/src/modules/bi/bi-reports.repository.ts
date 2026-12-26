@@ -8,6 +8,7 @@
  *  queries are, because the query is where they are enforced.
  */
 import { sql, type SQL, type SQLWrapper } from 'drizzle-orm'
+import { INVOICE_NON_SALE_STATUSES } from '@salis/contract'
 import {
   appointments,
   branches,
@@ -23,6 +24,7 @@ import {
   journalLines,
 } from '../../db/schema'
 import type { Tx } from '../../db/tenant'
+import { taxPointRange, whereFrom } from '../finance/finance-reports.repository'
 import { EXCLUDES_CLOSE, rows } from '../finance/finance-statements.repository'
 
 type Range = { from: string | null; to: string | null }
@@ -44,8 +46,23 @@ function onDay(column: SQLWrapper, period: Range): SQL {
   return parts.length ? sql.join(parts, sql` and `) : sql`true`
 }
 
-/** A live invoice: not deleted, not `draft`, not `cancelled`. */
-const LIVE_INVOICE = sql`${invoices.deletedAt} is null and ${invoices.status} not in ('draft', 'cancelled')`
+/** An invoice that is a sale: not deleted, and in none of the statuses the
+ *  invoice summary and the VAT return leave out (`INVOICE_NON_SALE_STATUSES`). */
+const LIVE_INVOICE = sql`${invoices.deletedAt} is null and ${invoices.status} not in (${sql.join(
+  INVOICE_NON_SALE_STATUSES.map((status) => sql`${status}`),
+  sql`, `,
+)})`
+
+/** Issued inside the period, by the VAT return's rule (`taxPointRange`) on the
+ *  organization's own calendar. An invoice with no issue date is outside every
+ *  dated period. */
+function issuedIn(period: Range, timeZone: string): SQL {
+  return whereFrom(taxPointRange(invoices.issuedAt, period, timeZone))
+}
+
+/** The organization's calendar day an invoice was issued on; null without an
+ *  issue date. */
+const issuedDay = (timeZone: string): SQL => sql`(${invoices.issuedAt} at time zone ${timeZone})::date`
 
 /* ─────────────────────────────────────────────────────────── ledger splits */
 
@@ -95,25 +112,27 @@ export async function ledgerSplitRows(tx: Tx, period: Range) {
 
 /* ─────────────────────────────────────────────────── invoices, jobs, people */
 
-/** Live invoices raised in the period: count, invoiced and paid. */
-export async function invoiceTotals(tx: Tx, period: Range) {
+/** Live invoices issued in the period: count, invoiced and paid. */
+export async function invoiceTotals(tx: Tx, period: Range, timeZone: string) {
   const [row] = await rows<{ count: number; invoiced: number; paid: number }>(tx, sql`
     select count(*)::int as count,
            coalesce(sum(${invoices.totalHalalas}), 0)::bigint as invoiced,
            coalesce(sum(${invoices.paidHalalas}), 0)::bigint as paid
       from ${invoices}
-     where ${LIVE_INVOICE} and ${onDate(invoices.createdAt, period)}
+     where ${LIVE_INVOICE} and ${issuedIn(period, timeZone)}
   `)
   return row
 }
 
-export async function invoicesByMonth(tx: Tx, period: Range) {
+/** The same invoices by the month they were issued in. One with no issue date
+ *  belongs to no month, so it is in the all-time total and in no row here. */
+export async function invoicesByMonth(tx: Tx, period: Range, timeZone: string) {
   return rows<{ month: string; count: number; invoiced: number }>(tx, sql`
-    select to_char((${invoices.createdAt} at time zone 'UTC')::date, 'YYYY-MM') as month,
+    select to_char(${issuedDay(timeZone)}, 'YYYY-MM') as month,
            count(*)::int as count,
            coalesce(sum(${invoices.totalHalalas}), 0)::bigint as invoiced
       from ${invoices}
-     where ${LIVE_INVOICE} and ${onDate(invoices.createdAt, period)}
+     where ${LIVE_INVOICE} and ${invoices.issuedAt} is not null and ${issuedIn(period, timeZone)}
      group by 1 order by 1
   `)
 }
@@ -177,9 +196,10 @@ export async function feedbackTotals(tx: Tx, period: Range) {
 
 /* ────────────────────────────────────────────────────────────────── heatmap */
 
-/** Job cards opened and invoices raised by weekday × hour in `tz`, and by
- *  branch × month in UTC. */
-export async function heatmapRows(tx: Tx, period: Range, tz: string) {
+/** Job cards opened and invoices issued by weekday × hour in `tz`, and by
+ *  branch × month: the job cards' in UTC, the invoices' in the organization's
+ *  own `timeZone`. An invoice with no issue date is in no cell. */
+export async function heatmapRows(tx: Tx, period: Range, tz: string, timeZone: string) {
   const local = (c: SQLWrapper) => sql`(${c} at time zone ${tz})`
 
   const jobsGrid = await rows<{ dow: number; hour: number; count: number }>(tx, sql`
@@ -191,12 +211,12 @@ export async function heatmapRows(tx: Tx, period: Range, tz: string) {
      group by 1, 2 order by 1, 2
   `)
   const invoiceGrid = await rows<{ dow: number; hour: number; count: number; invoiced: number }>(tx, sql`
-    select extract(dow from ${local(invoices.createdAt)})::int as dow,
-           extract(hour from ${local(invoices.createdAt)})::int as hour,
+    select extract(dow from ${local(invoices.issuedAt)})::int as dow,
+           extract(hour from ${local(invoices.issuedAt)})::int as hour,
            count(*)::int as count,
            coalesce(sum(${invoices.totalHalalas}), 0)::bigint as invoiced
       from ${invoices}
-     where ${LIVE_INVOICE} and ${onDate(invoices.createdAt, period)}
+     where ${LIVE_INVOICE} and ${invoices.issuedAt} is not null and ${issuedIn(period, timeZone)}
      group by 1, 2 order by 1, 2
   `)
   const branchName = (col: SQLWrapper) =>
@@ -211,11 +231,11 @@ export async function heatmapRows(tx: Tx, period: Range, tz: string) {
   `)
   const invoiceBranch = await rows<{ branch_id: string | null; branch_name: string | null; month: string; count: number; invoiced: number }>(tx, sql`
     select ${invoices.branchId} as branch_id, ${branchName(invoices.branchId)} as branch_name,
-           to_char((${invoices.createdAt} at time zone 'UTC')::date, 'YYYY-MM') as month,
+           to_char(${issuedDay(timeZone)}, 'YYYY-MM') as month,
            count(*)::int as count,
            coalesce(sum(${invoices.totalHalalas}), 0)::bigint as invoiced
       from ${invoices}
-     where ${LIVE_INVOICE} and ${onDate(invoices.createdAt, period)}
+     where ${LIVE_INVOICE} and ${invoices.issuedAt} is not null and ${issuedIn(period, timeZone)}
      group by 1, 3 order by 3, 2
   `)
   return { jobsGrid, invoiceGrid, jobsBranch, invoiceBranch }
@@ -225,9 +245,10 @@ export async function heatmapRows(tx: Tx, period: Range, tz: string) {
 
 /** Per customer, highest invoiced first: what they were invoiced and paid in
  *  the period, their first and last invoice in it, their last invoice ever,
- *  and the job cards opened for them in it. A walk-in with no customer id is
+ *  and the job cards opened for them in it. The three dates are issue dates,
+ *  null for a customer whose invoices carry none. A walk-in with no customer id is
  *  keyed by lower-cased name. */
-export async function customerValueRows(tx: Tx, period: Range) {
+export async function customerValueRows(tx: Tx, period: Range, timeZone: string) {
   return rows<{
     customer_key: string
     customer_id: string | null
@@ -235,9 +256,9 @@ export async function customerValueRows(tx: Tx, period: Range) {
     invoices: number
     invoiced: number
     paid: number
-    first_date: string
-    last_date: string
-    last_ever: string
+    first_date: string | null
+    last_date: string | null
+    last_ever: string | null
     jobs: number
   }>(tx, sql`
     with inv as (
@@ -247,15 +268,15 @@ export async function customerValueRows(tx: Tx, period: Range) {
              count(*)::int as invoices,
              coalesce(sum(${invoices.totalHalalas}), 0)::bigint as invoiced,
              coalesce(sum(${invoices.paidHalalas}), 0)::bigint as paid,
-             min((${invoices.createdAt} at time zone 'UTC')::date)::text as first_date,
-             max((${invoices.createdAt} at time zone 'UTC')::date)::text as last_date
+             min(${issuedDay(timeZone)})::text as first_date,
+             max(${issuedDay(timeZone)})::text as last_date
         from ${invoices}
-       where ${LIVE_INVOICE} and ${onDate(invoices.createdAt, period)}
+       where ${LIVE_INVOICE} and ${issuedIn(period, timeZone)}
        group by 1
     ),
     ever as (
       select coalesce(${invoices.customerId}, 'name:' || lower(${invoices.customerName})) as customer_key,
-             max((${invoices.createdAt} at time zone 'UTC')::date)::text as last_ever
+             max(${issuedDay(timeZone)})::text as last_ever
         from ${invoices}
        where ${LIVE_INVOICE}
        group by 1
@@ -291,7 +312,7 @@ export async function customerValueRows(tx: Tx, period: Range) {
  *  the product is already halalas), rounded once per group — the way
  *  `computeInvoiceTotals` rounds the exact sum once. Paid money is shared out
  *  in proportion to each line's share of its invoice's net subtotal. */
-export async function revenueByServiceRows(tx: Tx, period: Range) {
+export async function revenueByServiceRows(tx: Tx, period: Range, timeZone: string) {
   /* `categories` is the count of *distinct* ones, so a description shared by
    * two packages of one category still attributes, and one shared across two
    * categories does not. */
@@ -324,7 +345,7 @@ export async function revenueByServiceRows(tx: Tx, period: Range) {
      where ${invoiceLines.deletedAt} is null
        and ${LIVE_INVOICE}
        and ${invoices.paidHalalas} > 0
-       and ${onDate(invoices.createdAt, period)}`
+       and ${issuedIn(period, timeZone)}`
 
   const byCategory = await rows<{
     category: string

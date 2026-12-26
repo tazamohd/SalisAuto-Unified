@@ -51,6 +51,10 @@ const aging = vi.hoisted(() => ({
 const invoiceSummary = vi.hoisted(() => ({
   data: undefined as unknown,
 }))
+/** The same summary asked for one day: what was invoiced today. */
+const issuedToday = vi.hoisted(() => ({
+  data: undefined as unknown,
+}))
 vi.mock('@/screens/accounting/useFinanceReports', async () => {
   const actual = await vi.importActual<typeof import('@/screens/accounting/useFinanceReports')>(
     '@/screens/accounting/useFinanceReports',
@@ -59,7 +63,10 @@ vi.mock('@/screens/accounting/useFinanceReports', async () => {
   return {
     ...actual,
     useAging: () => ({ ...idle, data: aging.data }),
-    useInvoicesSummary: () => ({ ...idle, data: invoiceSummary.data }),
+    useInvoicesSummary: (range: { from?: string }) => ({
+      ...idle,
+      data: range.from ? issuedToday.data : invoiceSummary.data,
+    }),
   }
 })
 
@@ -99,6 +106,7 @@ beforeEach(() => {
   rows.invoicePayments = []
   aging.data = undefined
   invoiceSummary.data = undefined
+  issuedToday.data = undefined
 })
 
 /** The not-available value slot inside a KPI tile. The tile itself is also a
@@ -147,7 +155,14 @@ describe('Invoices board', () => {
     expect(within(second).getByText('ZATCA: pending clearance')).toBeInTheDocument()
   })
 
-  it('adds no invoice rows up: invoiced today is not available, and the ZATCA tile counts', async () => {
+  it('reads invoiced today from the server summary for today, not from the rows', async () => {
+    issuedToday.data = { ...SERVER_SUMMARY, invoicedHalalas: 432_100 }
+    const { Invoices } = await import('@/screens/finance/Invoices')
+    renderScreen(Invoices, { role: 'owner' })
+    expect(screen.getByText('4,321.00')).toBeInTheDocument()
+  })
+
+  it('adds no invoice rows up: invoiced today needs the server, and the ZATCA tile counts', async () => {
     const { Invoices } = await import('@/screens/finance/Invoices')
     renderScreen(Invoices, { role: 'owner' })
     // One invoice was issued today (1,150.00), but a sum of loaded rows is

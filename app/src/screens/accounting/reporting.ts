@@ -1,3 +1,6 @@
+import { inIssuedRange } from '@/screens/finance/output-vat'
+import { workshopDayOf } from '@/lib/workshopTimeZone'
+
 /** Shared machinery for the reporting screens.
  *
  *  ── The one rule these helpers exist to keep ─────────────────────────────
@@ -69,6 +72,22 @@ export function rowDateIso(row: DatedRow, preferred?: string): string | null {
     }
   }
   return null
+}
+
+/** Whether an invoice row was issued inside `[from, to]`: the rule
+ *  `GET /invoices/summary` totals a period by, so a list shown beside those
+ *  totals holds the same invoices.
+ *
+ *  The day is the issue date's in the workshop's own zone, never the creation
+ *  date, and a server row with no issue date (a draft) is outside every dated
+ *  period. A fixture row has no `issuedAt` column at all, so a range cannot
+ *  measure it and it is kept, as `inDateRange` keeps one. */
+export function issuedInRange(row: DatedRow, from: string, to: string, timeZone: string): boolean {
+  const issuedAt = row.issuedAt
+  if (issuedAt === undefined) return true
+  const at = typeof issuedAt === 'string' ? new Date(issuedAt) : null
+  const day = at && !Number.isNaN(at.getTime()) ? workshopDayOf(at, timeZone) : null
+  return inIssuedRange(day, from, to)
 }
 
 /** True when `iso` falls within `[from, to]` inclusive. An empty bound is open;

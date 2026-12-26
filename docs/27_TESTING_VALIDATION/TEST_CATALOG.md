@@ -12,7 +12,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-12-26
 
-1344 spec files containing 12797 test cases.
+1344 spec files containing 12806 test cases.
 
 ## What this document claims, and what it does not
 
@@ -22,9 +22,9 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
-| UNIT_OR_API | 986 | 9303 | Handler behaviour, repository seam, presentation |
+| UNIT_OR_API | 986 | 9307 | Handler behaviour, repository seam, presentation |
 | E2E | 146 | 975 | Whole journeys through the browser, including content assertions |
-| FINANCIAL_INTEGRITY | 81 | 856 | Money arithmetic, VAT, invoice and payment consistency |
+| FINANCIAL_INTEGRITY | 81 | 861 | Money arithmetic, VAT, invoice and payment consistency |
 | CONTRACT | 62 | 750 | The shared rule functions both sides depend on |
 | INVENTORY_INTEGRITY | 37 | 504 | Stock movement, reservation, procurement receipt arithmetic |
 | SECURITY | 23 | 364 | Permission grants, tenant isolation, segregation of duties, session handling |
@@ -35,8 +35,8 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Surface | Suites | Cases |
 | --- | --- | --- |
-| server | 456 | 5734 |
-| app | 677 | 5565 |
+| server | 456 | 5738 |
+| app | 677 | 5570 |
 | browser | 165 | 1107 |
 
 ## Suites
@@ -224,7 +224,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/accounting-gap-reports.test.tsx` | UNIT_OR_API | 2 | accountant |
 | `app/tests/accounting-integration.test.tsx` | UNIT_OR_API | 5 | owner |
 | `app/tests/accounting-report-screens.test.tsx` | UNIT_OR_API | 8 | accountant, owner |
-| `app/tests/accounting-reporting.test.ts` | UNIT_OR_API | 8 | — |
+| `app/tests/accounting-reporting.test.ts` | UNIT_OR_API | 12 | — |
 | `app/tests/admin-add-staff-warning.test.tsx` | UNIT_OR_API | 3 | technician, owner |
 | `app/tests/admin-branches-create.test.tsx` | UNIT_OR_API | 4 | owner, manager |
 | `app/tests/admin-data-backup-import-export.test.tsx` | UNIT_OR_API | 2 | owner |
@@ -703,7 +703,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/inventory-transport.test.ts` | INVENTORY_INTEGRITY | 9 | — |
 | `app/tests/inventory-valuation.test.tsx` | INVENTORY_INTEGRITY | 15 | procurement, owner, technician |
 | `app/tests/invite-acceptance.test.tsx` | UNIT_OR_API | 11 | advisor, technician |
-| `app/tests/invoice-boards.test.tsx` | FINANCIAL_INTEGRITY | 13 | owner |
+| `app/tests/invoice-boards.test.tsx` | FINANCIAL_INTEGRITY | 14 | owner |
 | `app/tests/invoice-line-tax.test.tsx` | FINANCIAL_INTEGRITY | 3 | accountant, advisor |
 | `app/tests/invoices-summary-refresh.test.tsx` | FINANCIAL_INTEGRITY | 1 | — |
 | `app/tests/kiosk-identify.test.tsx` | UNIT_OR_API | 10 | frontdesk |
@@ -1150,7 +1150,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `server/tests/invoice-estimate-link.test.ts` | FINANCIAL_INTEGRITY | 13 | owner, advisor, accountant |
 | `server/tests/invoice-job-card-once.test.ts` | FINANCIAL_INTEGRITY | 11 | accountant, advisor, owner |
 | `server/tests/invoice-moves.test.ts` | FINANCIAL_INTEGRITY | 8 | owner, accountant, advisor |
-| `server/tests/invoice-overdue-summary.test.ts` | FINANCIAL_INTEGRITY | 7 | accountant, owner, customer |
+| `server/tests/invoice-overdue-summary.test.ts` | FINANCIAL_INTEGRITY | 11 | accountant, owner, customer |
 | `server/tests/invoice-payment-flow.test.ts` | FINANCIAL_INTEGRITY | 15 | accountant, owner, technician, callcenter, manager, advisor |
 | `server/tests/invoice-summary-rollup.test.ts` | FINANCIAL_INTEGRITY | 20 | owner, accountant, manager, superadmin, customer, supplier |
 | `server/tests/invoice-workshop-day.test.ts` | FINANCIAL_INTEGRITY | 7 | owner |

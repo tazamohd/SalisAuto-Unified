@@ -132,8 +132,8 @@ function biApi() {
       period,
       basis: {
         invoices: 'paid' as const,
-        datedBy: 'invoices.created_at',
-        excludedStatuses: ['draft', 'cancelled'],
+        datedBy: 'invoices.issued_at',
+        excludedStatuses: ['draft', 'pending_clearance', 'rejected', 'cancelled'],
         categorySource: 'canned_jobs.category',
         attribution:
           'A line is counted in a category when its description matches a canned-job bundle line belonging to exactly one category in this organization. Every other line is Uncategorised.',

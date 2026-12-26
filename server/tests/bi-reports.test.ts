@@ -130,7 +130,7 @@ async function seedServiceRevenue(): Promise<void> {
 
     const invoice = async (
       code: string,
-      createdAt: string,
+      issuedAt: string,
       status: string,
       paid: number,
       lines: readonly { description: string; qty: number; unit: number }[],
@@ -140,9 +140,9 @@ async function seedServiceRevenue(): Promise<void> {
       const id = ulid()
       await tx.execute(
         sql`insert into invoices (id, org_id, code, customer_name, due_date, status, subtotal_halalas,
-                                  tax_halalas, total_halalas, paid_halalas, created_at)
-             values (${id}, ${SEED.orgId}, ${code}, 'MM13 Customer', ${createdAt}::date, ${status},
-                     ${subtotal}, ${tax}, ${subtotal + tax}, ${paid}, ${createdAt}::timestamptz)`,
+                                  tax_halalas, total_halalas, paid_halalas, issued_at)
+             values (${id}, ${SEED.orgId}, ${code}, 'MM13 Customer', ${issuedAt}::date, ${status},
+                     ${subtotal}, ${tax}, ${subtotal + tax}, ${paid}, ${issuedAt}::timestamptz)`,
       )
       let sort = 0
       for (const line of lines) {
@@ -457,7 +457,7 @@ describe('GET /bi/reports/revenue-by-service', () => {
     // Either would add its own 36.00 net, 414.00 paid and its three lines.
     expect(body.reconciliation.invoices).toBe(1)
     expect(body.reconciliation.lines).toBe(3)
-    expect(body.basis.excludedStatuses).toEqual(['draft', 'cancelled'])
+    expect(body.basis.excludedStatuses).toEqual(['draft', 'pending_clearance', 'rejected', 'cancelled'])
   })
 
   it('leaves a description two categories both hold uncategorised', async () => {
@@ -471,10 +471,10 @@ describe('GET /bi/reports/revenue-by-service', () => {
     expect(byCategory.uncategorised.lines).toBe(2)
   })
 
-  it('dates by the invoice’s own created_at, like /invoices/summary', async () => {
+  it('dates by the invoice’s own issue date, like /invoices/summary', async () => {
     const body = await getService()
     expect(body.basis.invoices).toBe('paid')
-    expect(body.basis.datedBy).toBe('invoices.created_at')
+    expect(body.basis.datedBy).toBe('invoices.issued_at')
     expect(body.basis.categorySource).toBe('canned_jobs.category')
 
     const outside = await getService('?from=2019-01-01&to=2019-03-31')
