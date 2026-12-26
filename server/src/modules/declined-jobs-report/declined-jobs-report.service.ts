@@ -15,8 +15,10 @@ function num(value: number | string | null | undefined): number {
   return typeof value === 'number' ? value : Number(value)
 }
 
-/** GET /reports/declined-jobs: the whole report, in one transaction. */
-export async function declinedJobsAnalytics(tx: Tx) {
+/** GET /reports/declined-jobs: the whole report, in one transaction. With
+ *  `hidePrices`, the counts stand and every sum of money is null. */
+export async function declinedJobsAnalytics(tx: Tx, { hidePrices }: { hidePrices: boolean }) {
+  const money = (value: number | string | null | undefined) => (hidePrices ? null : num(value))
   const lost = await repo.lostTotal(tx)
   const recovered = await repo.recoveredTotal(tx)
   const openCount = await repo.openCount(tx)
@@ -25,16 +27,16 @@ export async function declinedJobsAnalytics(tx: Tx) {
   const byAdvisor = await repo.byAdvisor(tx)
 
   return {
-    lostRevenueHalalas: num(lost?.total),
-    recoveredRevenueHalalas: num(recovered?.total),
+    lostRevenueHalalas: money(lost?.total),
+    recoveredRevenueHalalas: money(recovered?.total),
     openCount: num(openCount?.count),
     resolvedCount: num(resolvedCount?.count),
-    byReason: byReason.map((r) => ({ reason: r.reason, count: num(r.count), valueHalalas: num(r.total) })),
+    byReason: byReason.map((r) => ({ reason: r.reason, count: num(r.count), valueHalalas: money(r.total) })),
     byAdvisor: byAdvisor.map((a) => ({
       advisorId: a.advisorId,
       declinedCount: num(a.declinedCount),
       recoveredCount: num(a.recoveredCount),
-      recoveredHalalas: num(a.recoveredTotal),
+      recoveredHalalas: money(a.recoveredTotal),
     })),
   }
 }

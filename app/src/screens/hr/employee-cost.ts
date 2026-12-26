@@ -104,7 +104,7 @@ export interface EmployeeCostBreakdown {
   profile: {
     nationality: EmployeeNationality
     annualLeaveDays: number | null
-    overheadHalalas: number
+    overheadHalalas: number | null
     markupBasisPoints: number
     notes: string | null
   }
@@ -115,13 +115,13 @@ export interface EmployeeCostBreakdown {
     labelAr: string | null
     category: CostLineCategory
     basis: CostLineBasis
-    amountHalalas: number
+    amountHalalas: number | null
     periodMonths: number | null
     rateBasisPoints: number | null
     inWageBase: boolean
     active: boolean
     sort: number
-    monthlyHalalas: number
+    monthlyHalalas: number | null
   }>
   basicSalaryHalalas: number | null
   wageBaseHalalas: number | null
