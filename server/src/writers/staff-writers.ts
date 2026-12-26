@@ -16,7 +16,7 @@
  *     `app.ts` maps its 23P01 to a 409. The writer's check is the friendly
  *     sentence; the constraint is the guarantee.
  */
-import { and, asc, eq, gte, isNull, lte, ne, sql } from 'drizzle-orm'
+import { and, asc, eq, gte, inArray, isNull, lte, ne, sql } from 'drizzle-orm'
 import {
   performanceCriterionCreate,
   performanceCriterionUpdate,
@@ -88,6 +88,16 @@ async function assertKnownCriteria(tx: Tx, ratings: unknown): Promise<void> {
   }
 }
 
+/** Locks shift rows in id order, the order a rotation generation takes them. */
+async function lockShifts(tx: Tx, orgId: string, ids: readonly string[]): Promise<void> {
+  await tx
+    .select({ id: staffSchedules.id })
+    .from(staffSchedules)
+    .where(and(eq(staffSchedules.orgId, orgId), inArray(staffSchedules.id, [...ids])))
+    .orderBy(asc(staffSchedules.id))
+    .for('update')
+}
+
 /* ------------------------------------------------------------------ writers */
 
 export const STAFF_WRITERS: Record<string, Writer> = {
@@ -96,6 +106,27 @@ export const STAFF_WRITERS: Record<string, Writer> = {
   staffSchedules: {
     create: staffScheduleCreate,
     update: staffScheduleUpdate,
+    /* The generator's lock order, taken before the first row is written:
+     * employees in id order when shifts move, then the shifts in id order. */
+    async beforeBulkUpdate(ctx, input, rows) {
+      if (['workDate', 'startMinute', 'endMinute'].some((key) => key in input)) {
+        const people = [...new Set(rows.map((row) => String(row.employeeId)))]
+        await ctx.tx
+          .select({ id: employees.id })
+          .from(employees)
+          .where(and(eq(employees.orgId, ctx.principal.orgId), inArray(employees.id, people)))
+          .orderBy(asc(employees.id))
+          .for('no key update')
+      }
+      await lockShifts(
+        ctx.tx,
+        ctx.principal.orgId,
+        rows.map((row) => String(row.id)),
+      )
+    },
+    async beforeBulkDelete(ctx, ids) {
+      await lockShifts(ctx.tx, ctx.principal.orgId, ids)
+    },
     async toColumns(input, ctx, existing) {
       const value = { ...input } as Record<string, unknown>
       const employeeId = String(existing ? existing.employeeId : value.employeeId)
@@ -143,7 +174,9 @@ export const STAFF_WRITERS: Record<string, Writer> = {
         /* Serialise writers for one employee: two concurrent creates both
          * pass a read-then-insert check otherwise. The exclusion constraint
          * would still refuse the second, but as a 409 without the sentence. */
-        await ctx.tx.execute(sql`select id from employees where id = ${employeeId} for update`)
+        /* `no key update`, so a row that only references the person (a payroll
+         * line) is not held up, and cannot deadlock with a bulk move. */
+        await ctx.tx.execute(sql`select id from employees where id = ${employeeId} for no key update`)
         /* Yesterday's overnight shift can reach into today, and today's into
          * tomorrow — so three days are read, never more (24 hours is the
          * longest shift). */
@@ -172,6 +205,19 @@ export const STAFF_WRITERS: Record<string, Writer> = {
         if (clash) throw ruleViolated(clash.message, clash.field)
       }
 
+      /* A generated shift someone changes is theirs from then on: the next
+       * generation leaves a `manual` row alone (`drizzle/0207`). Publishing is
+       * not a change to the shift. It keeps its assignment and `rotationDate`,
+       * so that day is not rostered a second time wherever the shift moved. */
+      if (
+        existing?.source === 'rotation' &&
+        ['workDate', 'startMinute', 'endMinute', 'roleLabel', 'bay', 'notes'].some(
+          (key) => key in value && String(value[key] ?? '') !== String(existing[key] ?? ''),
+        )
+      ) {
+        value.source = 'manual'
+      }
+
       if ('published' in value) {
         if (value.published === true) {
           const already = existing?.published === true
@@ -183,6 +229,16 @@ export const STAFF_WRITERS: Record<string, Writer> = {
         }
       }
       return value
+    },
+    /* A person removing a generated shift is a decision about that day: the
+     * row is marked theirs before it is soft-deleted, and the generator counts
+     * it as taken. The generator's own removals do not pass through here. */
+    async beforeDelete(ctx, existing) {
+      if (existing.source !== 'rotation') return
+      await ctx.tx
+        .update(staffSchedules)
+        .set({ source: 'manual', updatedBy: ctx.principal.userId })
+        .where(and(eq(staffSchedules.orgId, ctx.principal.orgId), eq(staffSchedules.id, String(existing.id))))
     },
   },
 

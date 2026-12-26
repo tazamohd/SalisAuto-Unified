@@ -26,7 +26,7 @@ import { driverErrorOf, type DriverError } from '../../db/driver-error'
 /** What the handler sends for a recognised database error, less `requestId`. */
 export interface DbErrorReply {
   status: number
-  error: { code: string; message: string; field?: string }
+  error: { code: string; message: string; field?: string; messages?: { en: string; ar: string } }
 }
 
 /** The colliding column out of a 23505's constraint name (F-018).
@@ -46,8 +46,15 @@ export function uniqueViolationField(driver: DriverError): string | undefined {
   return match[1].replace(/_([a-z0-9])/g, (_, letter: string) => letter.toUpperCase())
 }
 
+/** What a deadlock's loser is told. PostgreSQL rolled its work back, so doing
+ *  the same thing again is safe. */
+const TRY_AGAIN = {
+  en: 'Someone else was changing the same records at the same time. Nothing was saved. Try again.',
+  ar: 'كان شخص آخر يغيّر السجلات نفسها في الوقت ذاته. لم يُحفظ شيء. حاول مرة أخرى.',
+}
+
 /** The HTTP answer for a database error, or undefined when it is not one this
- *  maps. Checked in this order: 23505, 23503, 42501, 23P01, 23514. */
+ *  maps. Checked in this order: 23505, 23503, 42501, 40P01, 23P01, 23514. */
 export function translateDbError(error: unknown): DbErrorReply | undefined {
   const driver = driverErrorOf(error)
   const driverCode = driver?.code
@@ -93,6 +100,10 @@ export function translateDbError(error: unknown): DbErrorReply | undefined {
       },
     }
   }
+  /* 40P01 deadlock_detected: a clash with another transaction, not a fault. */
+  if (driverCode === '40P01') {
+    return { status: 409, error: { code: 'conflict', message: TRY_AGAIN.en, messages: TRY_AGAIN } }
+  }
   /* ── BLK-013 pack U: staff scheduling & reviews ── */
   /* 23P01 exclusion_violation. The first exclusion constraint in the schema is
    * `staff_schedules_no_overlap` (drizzle/0040): the database's guarantee that
@@ -101,16 +112,21 @@ export function translateDbError(error: unknown): DbErrorReply | undefined {
    * unique violation, not a 500. */
   if (driverCode === '23P01') {
     const name = driver?.constraint_name ?? driver?.constraint ?? ''
+    /* Each sentence names the rule and nothing about the other row, which may
+     * be in a branch the caller cannot see. */
+    const known: Record<string, { message: string; field: string }> = {
+      staff_schedules_no_overlap: {
+        message: 'That shift overlaps another shift for the same employee.',
+        field: 'startMinute',
+      },
+      rotation_assignments_no_overlap: {
+        message: 'This employee is already on a rotation for some of those days.',
+        field: 'effectiveFrom',
+      },
+    }
     return {
       status: 409,
-      error: {
-        code: 'conflict',
-        message:
-          name === 'staff_schedules_no_overlap'
-            ? 'That shift overlaps another shift for the same employee.'
-            : 'That conflicts with an existing record.',
-        ...(name === 'staff_schedules_no_overlap' ? { field: 'startMinute' } : {}),
-      },
+      error: { code: 'conflict', ...(known[name] ?? { message: 'That conflicts with an existing record.' }) },
     }
   }
   /* 23514 check_violation, for two named constraints only. Linking an employee to a

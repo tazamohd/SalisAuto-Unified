@@ -1448,6 +1448,13 @@
       "when": 1795710162160,
       "tag": "0206_issued_parts_follow_the_job",
       "breakpoints": true
+    },
+    {
+      "idx": 207,
+      "version": "7",
+      "when": 1795710222160,
+      "tag": "0207_shift_rotation",
+      "breakpoints": true
     }
   ]
 }

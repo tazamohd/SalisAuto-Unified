@@ -384,6 +384,7 @@ export const TENANT_TABLES = [
   'repair_case_decisions',
   /* ── OC-04: per-tenant feature flags ── */
   'tenant_feature_flags',
+  'shift_templates', 'rotation_patterns', 'rotation_pattern_days', 'rotation_assignments',
 ] as const
 
 /** Tables whose rows narrow further under the `own` / `assigned` / `self`
