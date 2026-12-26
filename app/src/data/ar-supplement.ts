@@ -5067,6 +5067,7 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   // ── Check-in job card picker (H9/P1-4) ──────────────────────────────────────
   "Choose a job card to check in": "اختر بطاقة عمل للاستلام",
   "No other job cards are waiting at check-in.": "لا توجد بطاقات عمل أخرى في انتظار الاستلام.",
+  "No job cards are waiting at check-in.": "لا توجد بطاقات عمل في انتظار الاستلام.",
   "No job cards are waiting at check-in. Raise one to begin.": "لا توجد بطاقات عمل في انتظار الاستلام. أنشئ بطاقة للبدء.",
   // ── Diagnostic report scoping (D-DiagnosticReport) ─────────────────────────
   "This report is not scoped to a job card.": "هذا التقرير غير مرتبط ببطاقة عمل.",

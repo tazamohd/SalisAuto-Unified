@@ -983,7 +983,6 @@ export const AR_OVERRIDES_4: Record<string, string> = {
   "Unknown status": "حالة غير معروفة",
   "Loading the invoice totals…": "جارٍ تحميل إجماليات الفواتير…",
   "The invoice totals could not be read.": "تعذّرت قراءة إجماليات الفواتير.",
-  "The server does not total the invoices issued on one day.": "لا يحسب الخادم إجمالي الفواتير الصادرة في يوم واحد.",
   "{amount} of it overdue": "منها {amount} متأخرة",
   "Subtotal and VAT": "المجموع قبل الضريبة والضريبة",
   "These are sample line items, not this invoice’s own. Its lines need the live server.": "هذه بنود نموذجية وليست بنود هذه الفاتورة. بنودها تتطلب الخادم المباشر.",
