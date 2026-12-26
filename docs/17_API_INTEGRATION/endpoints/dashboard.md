@@ -30,7 +30,7 @@
 | DELETE | `/api/v1/notifications/:id` | dashboard:? | token | `notifications` | — | 3 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/notifications/:id` | dashboard:? | token | `notifications` | — | 6 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | PATCH | `/api/v1/notifications/:id` | dashboard:? | token | `notifications` | — | 3 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| GET | `/api/v1/notifications/:id/history` | dashboard:v | token | — | — | 1 | `server/src/routes/history.ts` |
+| GET | `/api/v1/notifications/:id/history` | dashboard:v | token | — | — | 2 | `server/src/routes/history.ts` |
 | POST | `/api/v1/notifications/bulk-delete` | dashboard:? | token | `notifications` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/notifications/bulk-update` | dashboard:? | token | `notifications` | — | 3 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/notifications/events` | dashboard:c | token | — | — | 2 | `server/src/routes/push.ts` |

@@ -16707,7 +16707,8 @@
       ],
       "capability": "CAP-HR",
       "tests": [
-        "TS-SERVER-TESTS-ACCOUNTING-OPENING-AND-COMMISSIONS-TEST-TS"
+        "TS-SERVER-TESTS-ACCOUNTING-OPENING-AND-COMMISSIONS-TEST-TS",
+        "TS-SERVER-TESTS-MANAGER-PAY-HIDDEN-TEST-TS"
       ]
     },
     {
@@ -42067,6 +42068,7 @@
       "contracts": [],
       "capability": "CAP-PLATFORM",
       "tests": [
+        "TS-SERVER-TESTS-DOCUMENT-EXPIRY-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-04-TEST-TS"
       ]
     },

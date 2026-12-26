@@ -62,11 +62,11 @@ function accounts(): BankAccountView[] {
   ]
 }
 
-function live(list: BankAccountView[] = accounts()) {
+function live(list: BankAccountView[] = accounts(), mayRecordOpeningBalance = true) {
   state.live = true
   state.set.mockReset().mockResolvedValue({ ...list[1], openingBalanceHalalas: 150_075, openingAsOf: '2026-09-09', movementSinceOpeningHalalas: 0, balanceHalalas: 150_075 })
   state.api = {
-    bankAccounts: vi.fn().mockResolvedValue({ accounts: list, totals: {} }),
+    bankAccounts: vi.fn().mockResolvedValue({ accounts: list, mayRecordOpeningBalance, totals: {} }),
     expenses: vi.fn(),
     warranties: vi.fn(),
     recordExpense: vi.fn(),
@@ -246,6 +246,14 @@ describe('BankAccountManagement — the balance column', () => {
     const row = rowOf('ANB Operating')
     expect(within(row).getByText(arabic(WITHHELD))).toBeInTheDocument()
     expect(within(row).queryByRole('button')).not.toBeInTheDocument()
+  })
+
+  it('offers a branch’s accountant no form where there is no balance either: the server would refuse it', async () => {
+    live(withheld(), false)
+    renderWithProviders(<BankAccountManagement />, { role: 'accountant', route: '/bank-accounts' })
+    await screen.findByText('Al Rajhi Reserve')
+    expect(within(rowOf('Al Rajhi Reserve')).getByText('No opening balance')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /opening balance/ })).not.toBeInTheDocument()
   })
 
   it('offers the form only to a role that holds accounting:e', async () => {

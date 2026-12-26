@@ -16,7 +16,7 @@
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | GET | `/api/v1/commissions/rules` | hr:v | token | — | — | 2 | `server/src/routes/commissions.ts` |
 | POST | `/api/v1/commissions/rules` | hr:c | token | — | — | 2 | `server/src/routes/commissions.ts` |
-| PATCH | `/api/v1/commissions/rules/:id` | hr:e | token | — | — | 1 | `server/src/routes/commissions.ts` |
+| PATCH | `/api/v1/commissions/rules/:id` | hr:e | token | — | — | 2 | `server/src/routes/commissions.ts` |
 | GET | `/api/v1/commissions/statement` | hr:v | token | — | — | 1 | `server/src/routes/commissions.ts` |
 | GET | `/api/v1/employee-cost-breakdowns` | hr:v | token | — | — | 2 | `server/src/routes/employee-cost.ts` |
 | GET | `/api/v1/employees` | hr:? | token | `employees` | — | 24 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |

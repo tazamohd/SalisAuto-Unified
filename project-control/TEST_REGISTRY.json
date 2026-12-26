@@ -12,14 +12,14 @@
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
     "suites": 1329,
-    "cases": 12627,
+    "cases": 12629,
     "byKind": {
       "INVENTORY_INTEGRITY": 504,
       "ACCESSIBILITY": 22,
       "E2E": 975,
       "FINANCIAL_INTEGRITY": 805,
       "SECURITY": 364,
-      "UNIT_OR_API": 9184,
+      "UNIT_OR_API": 9186,
       "CONTRACT": 750,
       "DATA_FIDELITY": 23
     }
@@ -8959,6 +8959,7 @@
         "keeps the lines imported with no account label as they are: no balance, and no account to record one for",
         "says a withheld balance is for those who see every branch, which is not \"no opening balance\"",
         "says it in Arabic, and offers a branch’s accountant no form over a balance they cannot read",
+        "offers a branch’s accountant no form where there is no balance either: the server would refuse it",
         "offers the form only to a role that holds accounting:e",
         "renders the labels in Arabic",
         "opens on the day before the first line, and sends the contract: the label as the lines carry it, whole halalas, the day",
@@ -8972,7 +8973,7 @@
         "puts a refusal the server attributes to a field on that field, and keeps the form open",
         "names the account the balance is for, exactly as its lines carry it"
       ],
-      "caseCount": 22,
+      "caseCount": 23,
       "touches": [
         {
           "method": null,
@@ -39978,13 +39979,14 @@
         "uses the lead times the tenant configured",
         "files the alert in the inbox, once, with the subject\\'s own reference",
         "files a driver\\'s alert in the shared inbox without the name, the document or the date",
+        "does not hand back the text of an inbox row through its history",
         "the daily job sweeps the tenants that are due, and not the ones that were swept today",
         "lists the outstanding alerts, soonest expiry first",
         "shows a driver\\'s alerts to those who look after the documents, and to nobody else",
         "refuses a role without the vehicles grant (403)",
         "refuses a customer (403)"
       ],
-      "caseCount": 22,
+      "caseCount": 23,
       "touches": [
         {
           "method": null,
@@ -39995,6 +39997,11 @@
           "method": "GET",
           "path": "/notifications",
           "norm": "notifications"
+        },
+        {
+          "method": "GET",
+          "path": "/notifications/${id}/history",
+          "norm": "notifications/*/history"
         },
         {
           "method": "PUT",
@@ -48241,6 +48248,21 @@
           "method": "PUT",
           "path": "/employees/${employeeId}/cost-breakdown",
           "norm": "employees/*/cost-breakdown"
+        },
+        {
+          "method": "PATCH",
+          "path": "/commissions/rules/${ruleId}",
+          "norm": "commissions/rules/*"
+        },
+        {
+          "method": null,
+          "path": "/cost-breakdown",
+          "norm": "cost-breakdown"
+        },
+        {
+          "method": null,
+          "path": "/commissions",
+          "norm": "commissions"
         }
       ],
       "touchesRoles": [
