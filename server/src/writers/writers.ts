@@ -253,6 +253,10 @@ export interface Writer {
     input: Record<string, unknown>,
     rows: readonly Record<string, unknown>[],
   ): Promise<void>
+  /** Runs once in a bulk delete, before the first row is read or deleted, with
+   *  the ids as sent. For a writer that must take its row locks in one order,
+   *  as `beforeBulkUpdate` does. */
+  beforeBulkDelete?(ctx: WriteContext, ids: readonly string[]): Promise<void>
   /** Writes the row's child rows, in the same transaction, once the row
    *  itself is written — the one thing `toColumns` cannot do, because on a
    *  create the row a child's foreign key names does not exist yet. Runs after
