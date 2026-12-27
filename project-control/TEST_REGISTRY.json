@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-26",
+  "generatedAt": "2026-12-27",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1388,
-    "cases": 13202,
+    "suites": 1391,
+    "cases": 13217,
     "byKind": {
       "INVENTORY_INTEGRITY": 504,
       "ACCESSIBILITY": 22,
       "E2E": 992,
-      "FINANCIAL_INTEGRITY": 917,
+      "FINANCIAL_INTEGRITY": 919,
       "SECURITY": 365,
-      "UNIT_OR_API": 9609,
+      "UNIT_OR_API": 9622,
       "DATA_FIDELITY": 27,
       "CONTRACT": 766
     }
@@ -3308,7 +3308,7 @@
       "cases": [
         "sidebar",
         "owner sees every group and link in the design order, all open",
-        "technician has the Workshop group, and no Finance group or link",
+        "technician keeps the portal chrome, with no operational rail or Finance link",
         "a folded group stays folded while the user moves around, its own page included",
         "the menu search narrows the tree, opens a folded group and gives it back"
       ],
@@ -16684,6 +16684,85 @@
       ]
     },
     {
+      "id": "TS-APP-TESTS-COMPONENT-ROLE-LABELS-TEST-TSX",
+      "file": "app/tests/component/role-labels.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "one date format per language",
+        "a status chip with no label of its own",
+        "AccountingMenu on a screen reached from outside accounting"
+      ],
+      "cases": [
+        "both date helpers use the same locale",
+        "keeps Arabic on the Gregorian calendar with Latin digits",
+        "translates the value",
+        "offers reception no link to a section it cannot open"
+      ],
+      "caseCount": 4,
+      "touches": [
+        {
+          "method": null,
+          "path": "/invoices",
+          "norm": "invoices"
+        }
+      ],
+      "touchesRoles": [
+        "frontdesk"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-ROLE-NAVIGATION-TEST-TSX",
+      "file": "app/tests/component/role-navigation.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "each role's menu",
+        "the phone tab bar"
+      ],
+      "cases": [
+        "has an expectation for every role",
+        "${role}: is exactly the reviewed list",
+        "${role}: a typed address for a screen outside the menu is refused",
+        "${role}: offers the new check-in action",
+        "${role}: has no create action it could not complete"
+      ],
+      "caseCount": 5,
+      "touches": [
+        {
+          "method": null,
+          "path": "/unauthorized",
+          "norm": "unauthorized"
+        },
+        {
+          "method": null,
+          "path": "/x",
+          "norm": "x"
+        },
+        {
+          "method": null,
+          "path": "/workshop-check-in",
+          "norm": "workshop-check-in"
+        },
+        {
+          "method": null,
+          "path": "/job-cards",
+          "norm": "job-cards"
+        }
+      ],
+      "touchesRoles": [
+        "owner",
+        "manager",
+        "advisor",
+        "frontdesk",
+        "technician",
+        "qc",
+        "parts",
+        "accountant",
+        "callcenter"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-COMPONENT-ROUTELOADER-TEST-TSX",
       "file": "app/tests/component/RouteLoader.test.tsx",
       "kind": "UNIT_OR_API",
@@ -18120,6 +18199,37 @@
       "touches": [],
       "touchesRoles": [
         "technician"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-TECHNICIAN-ROUTES-TEST-TSX",
+      "file": "app/tests/component/technician-routes.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "the technician on an operational screen"
+      ],
+      "cases": [
+        "${name} opens in the portal chrome",
+        "leaves another role in the operational shell",
+        "still resolves every technician portal address"
+      ],
+      "caseCount": 3,
+      "touches": [
+        {
+          "method": null,
+          "path": "/x",
+          "norm": "x"
+        },
+        {
+          "method": null,
+          "path": "/technician",
+          "norm": "technician"
+        }
+      ],
+      "touchesRoles": [
+        "technician",
+        "manager"
       ]
     },
     {
@@ -21151,7 +21261,8 @@
       "kind": "FINANCIAL_INTEGRITY",
       "surface": "app",
       "describes": [
-        "DailyClose"
+        "DailyClose",
+        "DailyClose for a role that may only view"
       ],
       "cases": [
         "shows the server's expected totals for the day",
@@ -21163,13 +21274,28 @@
         "marks the close done on a closed day and says the deposit is not recorded",
         "fills the counted cash from the denomination count",
         "will not close on an invalid recount, even after a valid one filled the total",
-        "says why when the day cannot be read, and retries"
+        "says why when the day cannot be read, and retries",
+        "says why it cannot be closed, and links nowhere reception cannot go",
+        "shows no such note to a role that may close"
       ],
-      "caseCount": 10,
-      "touches": [],
+      "caseCount": 12,
+      "touches": [
+        {
+          "method": null,
+          "path": "/accounting",
+          "norm": "accounting"
+        },
+        {
+          "method": null,
+          "path": "/bank-reconciliation",
+          "norm": "bank-reconciliation"
+        }
+      ],
       "touchesRoles": [
         "manager",
-        "advisor"
+        "advisor",
+        "frontdesk",
+        "accountant"
       ]
     },
     {
@@ -41421,6 +41547,7 @@
         "sums the day's payments per tender for the caller's own branch, net of same-day refunds",
         "refuses a date that is not a real day",
         "is refused to a role without payments access",
+        "lets reception read the day but neither open nor close it",
         "needs payments approval, not only payments create",
         "refuses a write without an Idempotency-Key",
         "opens the day with a provisional count and the server-computed expected cash",
@@ -41433,7 +41560,7 @@
         "refuses a branch that is not one of the organization\\'s, as not found",
         "never shows one tenant another tenant's close"
       ],
-      "caseCount": 14,
+      "caseCount": 15,
       "touches": [
         {
           "method": "POST",
@@ -41449,6 +41576,7 @@
       "touchesRoles": [
         "manager",
         "technician",
+        "frontdesk",
         "advisor",
         "owner"
       ]

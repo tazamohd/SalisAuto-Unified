@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-26",
+  "generatedAt": "2026-12-27",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -37523,6 +37523,7 @@
         "TS-APP-E2E-RESPONSIVE-SPEC-TS",
         "TS-APP-E2E-SAL-BATCH-2-SPEC-TS",
         "TS-APP-TESTS-COMPONENT-APP-SHELL-TEST-TSX",
+        "TS-APP-TESTS-COMPONENT-ROLE-LABELS-TEST-TSX",
         "TS-APP-TESTS-FINANCE-ACCOUNTING-DASHBOARD-TEST-TSX",
         "TS-APP-TESTS-NATIVE-DEEP-LINK-TEST-TS",
         "TS-APP-TESTS-UNIT-DESIGN-NAV-TEST-TS",
@@ -37589,6 +37590,7 @@
         "TS-APP-E2E-RESPONSIVE-SPEC-TS",
         "TS-APP-E2E-SAL-BATCH-2-SPEC-TS",
         "TS-APP-TESTS-COMPONENT-APP-SHELL-TEST-TSX",
+        "TS-APP-TESTS-COMPONENT-ROLE-LABELS-TEST-TSX",
         "TS-APP-TESTS-FINANCE-ACCOUNTING-DASHBOARD-TEST-TSX",
         "TS-APP-TESTS-NATIVE-DEEP-LINK-TEST-TS",
         "TS-APP-TESTS-UNIT-DESIGN-NAV-TEST-TS",
