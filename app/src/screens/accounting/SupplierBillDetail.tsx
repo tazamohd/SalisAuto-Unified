@@ -41,7 +41,7 @@ import { useSession } from '@/providers/SessionProvider'
 import { useRecord } from '@/data/useCollection'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { isLive, payablesApi, type SupplierBillRow } from '@/data/repository'
-import { supplierBillRights } from './supplier-bill-rights'
+import { billActions } from './supplier-bill-actions'
 import { JournalItemsPanel } from './journal-items-panel'
 import { billLines, type BillLine } from './ledger-documents-api'
 
@@ -117,6 +117,12 @@ export function SupplierBillDetail() {
       </Card>
     )
   }
+
+  /* This page is the record; the bill form carries the actions, with the
+   * server's standing and the reasons. Say where the next step is taken, to
+   * the roles that may take it. */
+  const next = billActions({ bill, can, authority: undefined })
+  const nextStep = next.post ? 'Go to posting' : next.pay ? 'Go to payment' : null
 
   const billLinesData = lines.data
   const order = billLinesData?.purchaseOrder ?? null
@@ -490,6 +496,17 @@ export function SupplierBillDetail() {
       title={bill.code}
       titleCode
       subtitle={bill.supplier}
+      actions={
+        nextStep ? (
+          <Link
+            to={`/accounts-payable?bill=${encodeURIComponent(bill._id ?? bill.code)}`}
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-border px-4 font-action text-[13px] font-medium text-salis-blue"
+          >
+            <Icon name="ArrowUpRight" size={14} />
+            {t(nextStep)}
+          </Link>
+        ) : undefined
+      }
       avatar={{ icon: 'Receipt' }}
       status={
         <Badge background="var(--tint-blue)" color="var(--salis-blue)">
@@ -501,24 +518,6 @@ export function SupplierBillDetail() {
         { icon: 'Calendar', label: t('Bill date'), value: bill.billDate, code: true },
         { icon: 'Clock', label: t('Due date'), value: bill.dueDate, code: true },
       ]}
-      actions={
-        /* The bill's actions (post, pay, void) live on Accounts payable, with
-         * their ceiling and match checks. The way there is offered only to a
-         * role that can do at least one of them on this bill. */
-        supplierBillRights(can, bill).any ? (
-          <Link
-            to={`/accounts-payable?bill=${encodeURIComponent(bill.code)}`}
-            className={
-              isMobile
-                ? 'inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-lg border border-border font-action text-[13px] font-medium text-salis-blue'
-                : 'inline-flex items-center gap-1.5 font-action text-[13px] font-medium text-salis-blue'
-            }
-          >
-            <Icon name="ArrowUpRight" size={14} />
-            {t('Open in Accounts Payable')}
-          </Link>
-        ) : null
-      }
       summary={stats}
       tabs={[
         { id: 'lines', label: 'Invoice Lines', icon: 'List' },

@@ -22,8 +22,6 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "The new due date is saved on the draft.": "حُفظ تاريخ الاستحقاق الجديد في المسودة.",
   "This due date has passed.": "انقضى تاريخ الاستحقاق هذا.",
 
-  // ── Supplier bill: the way to its actions (RAC9, 2026-12) ──────────────────
-  "Open in Accounts Payable": "فتح في شاشة «الدائنون»",
 
   // ── CR number at sign-up (2026-12) ──────────────────────────────────────────
   "Optional. Checked now, and filled in on your business registration.": "اختياري. يُتحقق منه الآن ويُعبَّأ تلقائيًا في تسجيل نشاطك التجاري.",

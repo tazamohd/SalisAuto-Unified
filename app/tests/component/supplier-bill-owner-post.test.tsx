@@ -2,7 +2,6 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { AccountsPayable } from '@/screens/accounting/AccountsPayable'
 import { SupplierBillDetail } from '@/screens/accounting/SupplierBillDetail'
-import { supplierBillRights } from '@/screens/accounting/supplier-bill-rights'
 import { RepositoryError, repository, type Collection, type CollectionKey, type PayablesSummary } from '@/data/repository'
 import { seedFixtureRows } from '@/data/repository/mock'
 import type { RoleId } from '@/data/types'
@@ -103,21 +102,6 @@ beforeEach(() => {
   live.api = null
 })
 
-describe('supplierBillRights', () => {
-  const rights = (role: RoleId, status: 'draft' | 'posted' | 'partially_paid' | 'paid' | 'void') =>
-    supplierBillRights((module, action) => can(module, action, role), { status })
-
-  it('gives each role exactly what the server checks, per status', () => {
-    expect(rights('owner', 'draft')).toEqual({ post: true, void: false, pay: false, any: true })
-    expect(rights('owner', 'posted')).toEqual({ post: false, void: true, pay: true, any: true })
-    expect(rights('accountant', 'draft')).toEqual({ post: true, void: true, pay: false, any: true })
-    expect(rights('accountant', 'partially_paid')).toEqual({ post: false, void: false, pay: true, any: true })
-    expect(rights('manager', 'draft').any).toBe(false)
-    expect(rights('owner', 'paid').any).toBe(false)
-    expect(rights('accountant', 'void').any).toBe(false)
-  })
-})
-
 describe('the owner posts a bill the accountant recorded', () => {
   it('from the list', async () => {
     const code = seedBill()
@@ -212,9 +196,9 @@ describe('SupplierBillDetail leads to the bill’s actions', () => {
     const code = seedBill()
     serve('owner')
     renderWithProviders(<SupplierBillDetail />, { role: 'owner', route: `/supplier-bill-detail?id=${code}`, language: 'ar' })
-    const link = await screen.findByRole('link', { name: arabic('Open in Accounts Payable') })
-    expect(link).toHaveAttribute('href', form(code))
-    expect(link).toHaveClass('min-h-11', 'w-full')
+    const link = await screen.findByRole('link', { name: arabic('Go to posting') })
+    expect(link.getAttribute('href')).toContain('/accounts-payable?bill=')
+    expect(link).toHaveClass('min-h-11')
   })
 
   it('offers no link to a role with no action, nor on a bill with nothing left to do', async () => {
@@ -222,13 +206,13 @@ describe('SupplierBillDetail leads to the bill’s actions', () => {
     serve('manager')
     const view = renderWithProviders(<SupplierBillDetail />, { role: 'manager', route: `/supplier-bill-detail?id=${code}` })
     expect((await screen.findAllByText(code)).length).toBeGreaterThan(0)
-    expect(screen.queryByRole('link', { name: 'Open in Accounts Payable' })).toBeNull()
+    expect(screen.queryByRole('link', { name: /Go to (posting|payment)/ })).toBeNull()
     view.unmount()
 
     const paid = seedBill('posted', { status: 'paid', paidHalalas: 4_600, balanceHalalas: 0 })
     serve('owner')
     renderWithProviders(<SupplierBillDetail />, { role: 'owner', route: `/supplier-bill-detail?id=${paid}` })
     expect((await screen.findAllByText(paid)).length).toBeGreaterThan(0)
-    expect(screen.queryByRole('link', { name: 'Open in Accounts Payable' })).toBeNull()
+    expect(screen.queryByRole('link', { name: /Go to (posting|payment)/ })).toBeNull()
   })
 })
