@@ -26,7 +26,7 @@ import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { useWholeCollection, type RowOf } from '@/data/useCollection'
 import { downloadCsv, num, toCsv } from '@/lib/csv'
-import { InvoiceRowActions } from './InvoiceActions'
+import { InvoiceRowActions, useInvoiceLifecycle } from './InvoiceActions'
 import { InvoiceOverdueChip, invoiceIsLate } from './InvoiceOverdueChip'
 import { NotAvailable } from '@/components/shell/NotAvailable'
 import { Unavailable } from '@/components/ui/Unavailable'
@@ -170,6 +170,7 @@ export function Invoices() {
   const [query, setQuery] = useState('')
   const [page, setPage] = useState(1)
   const [paying, setPaying] = useState<PayableInvoice | null>(null)
+  const lifecycle = useInvoiceLifecycle()
   const [tab, setTab] = useState<Tab>('all')
   const [period, setPeriod] = useState<Period>('all')
   const [showExport, setShowExport] = useState(false)
@@ -305,7 +306,7 @@ export function Invoices() {
     {
       header: 'Actions',
       cell: (invoice) => (
-        <InvoiceRowActions invoice={payable(invoice)} onRecordPayment={setPaying} />
+        <InvoiceRowActions invoice={payable(invoice)} lifecycle={lifecycle} onRecordPayment={setPaying} />
       ),
     },
   ]
@@ -354,7 +355,7 @@ export function Invoices() {
       {/* Outside `MobileCardRow`: that row truncates its content, which
           is right for a value and wrong for a row of buttons. */}
       <div className="border-t border-border pt-2.5">
-        <InvoiceRowActions invoice={payable(invoice)} onRecordPayment={setPaying} labelled />
+        <InvoiceRowActions invoice={payable(invoice)} lifecycle={lifecycle} onRecordPayment={setPaying} labelled />
       </div>
     </>
   )
@@ -426,6 +427,7 @@ export function Invoices() {
             />
           ) : null}
         </div>
+        {lifecycle.dialog}
         {paying ? (
           <RecordPaymentModal invoice={paying} open onClose={() => setPaying(null)} />
         ) : null}
@@ -623,6 +625,7 @@ export function Invoices() {
         />
       )}
 
+      {lifecycle.dialog}
       {paying ? (
         <RecordPaymentModal invoice={paying} open onClose={() => setPaying(null)} />
       ) : null}

@@ -12,7 +12,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-12-27
 
-1392 spec files containing 13232 test cases.
+1393 spec files containing 13249 test cases.
 
 ## What this document claims, and what it does not
 
@@ -24,7 +24,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | --- | --- | --- | --- |
 | UNIT_OR_API | 1010 | 9624 | Handler behaviour, repository seam, presentation |
 | E2E | 157 | 992 | Whole journeys through the browser, including content assertions |
-| FINANCIAL_INTEGRITY | 87 | 932 | Money arithmetic, VAT, invoice and payment consistency |
+| FINANCIAL_INTEGRITY | 88 | 949 | Money arithmetic, VAT, invoice and payment consistency |
 | CONTRACT | 68 | 766 | The shared rule functions both sides depend on |
 | INVENTORY_INTEGRITY | 37 | 504 | Stock movement, reservation, procurement receipt arithmetic |
 | SECURITY | 23 | 365 | Permission grants, tenant isolation, segregation of duties, session handling |
@@ -35,8 +35,8 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Surface | Suites | Cases |
 | --- | --- | --- |
-| server | 471 | 5978 |
-| app | 693 | 5723 |
+| server | 471 | 5980 |
+| app | 694 | 5738 |
 | browser | 176 | 1124 |
 
 ## Suites
@@ -433,6 +433,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/component/invoice-customer-due-date.test.tsx` | FINANCIAL_INTEGRITY | 16 | frontdesk, owner |
 | `app/tests/component/invoice-default-due-date.test.tsx` | FINANCIAL_INTEGRITY | 10 | frontdesk, owner |
 | `app/tests/component/invoice-overdue-everywhere.test.tsx` | FINANCIAL_INTEGRITY | 6 | accountant |
+| `app/tests/component/invoice-past-due-issue.test.tsx` | FINANCIAL_INTEGRITY | 15 | accountant, owner |
 | `app/tests/component/job-card-detail-live.test.tsx` | UNIT_OR_API | 21 | owner, qc, technician |
 | `app/tests/component/job-card-technician-name.test.tsx` | UNIT_OR_API | 3 | accountant |
 | `app/tests/component/job-cards-board.test.tsx` | UNIT_OR_API | 11 | owner, technician, parts |
@@ -1279,7 +1280,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `server/tests/payment-acceptance-boundary.test.ts` | FINANCIAL_INTEGRITY | 4 | accountant, manager |
 | `server/tests/payment-idempotency.test.ts` | FINANCIAL_INTEGRITY | 9 | accountant, technician |
 | `server/tests/payment-method-lines.test.ts` | FINANCIAL_INTEGRITY | 4 | accountant, advisor, owner |
-| `server/tests/payment-terms.test.ts` | FINANCIAL_INTEGRITY | 13 | accountant, owner, advisor, procurement |
+| `server/tests/payment-terms.test.ts` | FINANCIAL_INTEGRITY | 15 | accountant, owner, advisor, procurement |
 | `server/tests/payments-gateway.test.ts` | FINANCIAL_INTEGRITY | 22 | accountant, owner, advisor, manager |
 | `server/tests/payroll-draft.test.ts` | UNIT_OR_API | 11 | hr, technician, owner, manager |
 | `server/tests/payroll-period.test.ts` | UNIT_OR_API | 13 | hr |

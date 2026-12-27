@@ -147,6 +147,59 @@ async function pay(invoiceId: string, amountHalalas: number): Promise<string> {
   return row!.id
 }
 
+describe('a draft whose due date has passed (FI14)', () => {
+  const fromToday = (days: number) => new Date(Date.now() + days * 86_400_000).toISOString().slice(0, 10)
+
+  async function draft(dueDate: string): Promise<{ _id: string; id: string }> {
+    const buyer = await customer('Past Due Buyer')
+    const created = await call(
+      'POST',
+      '/invoices',
+      await harness.token('owner'),
+      {
+        customerId: buyer.id,
+        customerName: 'Past Due Buyer',
+        dueDate,
+        lines: [{ description: 'Service', kind: 'labour', qty: 1, unitPriceHalalas: 10_000 }],
+      },
+      crypto.randomUUID(),
+    )
+    expect(created.statusCode, created.body).toBe(201)
+    return created.json() as { _id: string; id: string }
+  }
+
+  /** The due date in the invoice list, on the entry, and on its receivable line. */
+  async function datesOf(invoice: { _id: string; id: string }) {
+    const list = await call('GET', `/invoices?q=${invoice.id}`, await harness.token('owner'))
+    const row = (list.json() as { rows: { _id: string; dueDate: string }[] }).rows.find((r) => r._id === invoice._id)
+    const { entry, lines } = await entryOf('invoice', invoice._id)
+    return {
+      list: row?.dueDate,
+      entry: isoOf(entry.invoice_date_due),
+      receivable: isoOf(lines.find((line) => line.debit === 11_500)?.date_maturity),
+    }
+  }
+
+  it('issues on the new date the reader chose: the list and the ledger entry both carry it', async () => {
+    const owner = await harness.token('owner')
+    const invoice = await draft(fromToday(-3))
+    const chosen = fromToday(14)
+    const patched = await call('PATCH', `/invoices/${invoice._id}`, owner, { dueDate: chosen })
+    expect(patched.statusCode, patched.body).toBe(200)
+    const issued = await call('POST', `/invoices/${invoice._id}/issue`, owner, {})
+    expect(issued.statusCode, issued.body).toBe(200)
+    expect(await datesOf(invoice)).toEqual({ list: chosen, entry: chosen, receivable: chosen })
+  })
+
+  it('still issues on the old date: the warning is the screen’s, the server keeps accepting', async () => {
+    const past = fromToday(-3)
+    const invoice = await draft(past)
+    const issued = await call('POST', `/invoices/${invoice._id}/issue`, await harness.token('owner'), {})
+    expect(issued.statusCode, issued.body).toBe(200)
+    expect(await datesOf(invoice)).toEqual({ list: past, entry: past, receivable: past })
+  })
+})
+
 describe('the template terms', () => {
   it('are seeded for the organization, bilingual, and a second seed adds none', async () => {
     const seeded = await terms()

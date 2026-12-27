@@ -1,4 +1,15 @@
 export const AR_SUPPLEMENT: Record<string, string> = {
+  // ── A past due date, before an invoice is issued (FI14, 2026-12) ────────────
+  "The due date has passed": "انقضى تاريخ الاستحقاق",
+  "This invoice was due on {date}. Issued with that date, it is overdue at once.": "كان استحقاق هذه الفاتورة في {date}. إذا صدرت بهذا التاريخ فستكون متأخرة فورًا.",
+  "New due date": "تاريخ الاستحقاق الجديد",
+  "Issue with the new date": "إصدار بالتاريخ الجديد",
+  "Issue with the old date": "إصدار بالتاريخ القديم",
+  "Go back": "رجوع",
+  "Choose today or a later date.": "اختر تاريخ اليوم أو تاريخًا لاحقًا.",
+  "The new due date is saved on the draft.": "حُفظ تاريخ الاستحقاق الجديد في المسودة.",
+  "This due date has passed.": "انقضى تاريخ الاستحقاق هذا.",
+
   // ── Supplier bill: the way to its actions (RAC9, 2026-12) ──────────────────
   "Open in Accounts Payable": "فتح في شاشة «الدائنون»",
 

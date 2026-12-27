@@ -182,7 +182,7 @@ export function InvoiceDetail() {
   )
   const entries = (journal.data ?? []).filter((entry) => entry.ref === invoice?.id)
 
-  const { issue, cancel, busy } = useInvoiceLifecycle()
+  const { issue, cancel, busy, dialog: issueDialog } = useInvoiceLifecycle()
 
   if (isLoading) return <Loading label="Loading invoice..." />
 
@@ -245,6 +245,7 @@ export function InvoiceDetail() {
 
   return (
     <div className="flex max-w-[1280px] flex-col gap-5">
+      {issueDialog}
       <AccountingMenu active="customers" />
 
       {isMobile ? (

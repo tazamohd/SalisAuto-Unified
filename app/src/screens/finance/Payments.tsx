@@ -10,7 +10,7 @@ import { Money, formatSar } from '@/components/ui/Money'
 import { EmptyState, ErrorState } from '@/components/ui/States'
 import { InvoiceStatusBadge } from './Invoices'
 import { InvoiceOverdueChip } from './InvoiceOverdueChip'
-import { InvoiceRowActions } from './InvoiceActions'
+import { InvoiceRowActions, useInvoiceLifecycle } from './InvoiceActions'
 import { RecordPaymentModal, type PayableInvoice } from './RecordPaymentModal'
 import { RegisterPaymentModal } from './RegisterPaymentModal'
 import { UnappliedCardPayments } from './UnappliedCardPayments'
@@ -53,6 +53,7 @@ export function Payments() {
   const navigate = useNavigate()
   const { data: invoices = [], isLoading, error, refetch } = useCollection('invoices')
   const [paying, setPaying] = useState<PayableInvoice | null>(null)
+  const lifecycle = useInvoiceLifecycle()
   const [registering, setRegistering] = useState(false)
   const canRegister = can('accounting', 'c')
   const today = workshopToday(useWorkshopTimeZone())
@@ -105,6 +106,7 @@ export function Payments() {
       cell: (invoice) => (
         <InvoiceRowActions
           invoice={invoice as unknown as PayableInvoice}
+          lifecycle={lifecycle}
           onRecordPayment={setPaying}
         />
       ),
@@ -145,6 +147,7 @@ export function Payments() {
       <div className="border-t border-border pt-2.5">
         <InvoiceRowActions
           invoice={invoice as unknown as PayableInvoice}
+          lifecycle={lifecycle}
           onRecordPayment={setPaying}
           labelled
         />
@@ -208,6 +211,7 @@ export function Payments() {
           />
         )}
 
+        {lifecycle.dialog}
         {paying ? (
           <RecordPaymentModal invoice={paying} open onClose={() => setPaying(null)} />
         ) : null}
@@ -280,6 +284,7 @@ export function Payments() {
         />
       )}
 
+      {lifecycle.dialog}
       {paying ? (
         <RecordPaymentModal invoice={paying} open onClose={() => setPaying(null)} />
       ) : null}
