@@ -206,11 +206,12 @@ const ZATCA_CREDENTIAL_KEYS = [
    * the screen say so instead of showing a deployment-wide "connected". */
   'zatca_egs_onboarding',
 ] as const
-const PAYMENT_CREDENTIAL_KEYS = [
+/** What a workshop's own Moyasar account issues, and the secret its owner sets
+ *  on the webhook there. */
+export const CARD_GATEWAY_CREDENTIAL_KEYS = [
   'MOYASAR_SECRET_KEY',
   'MOYASAR_PUBLISHABLE_KEY',
   'MOYASAR_WEBHOOK_SECRET',
-  'PAYMENT_CALLBACK_URL',
 ] as const
 const MESSAGING_CREDENTIAL_KEYS = [
   'MESSAGING_PROVIDER_URL',
@@ -379,8 +380,10 @@ export const INTEGRATION_CATALOG: readonly IntegrationCatalogEntry[] = [
     nameAr: 'بوابة الدفع بالبطاقات',
     category: 'payments',
     icon: 'CreditCard',
-    scope: 'deployment',
-    credentialKeys: PAYMENT_CREDENTIAL_KEYS,
+    /* Each workshop's own account: the money goes to its bank, never through
+     * the platform. Only the workshop's owner writes it. */
+    scope: 'tenant',
+    credentialKeys: CARD_GATEWAY_CREDENTIAL_KEYS,
     hasAdapter: true,
   },
   {
@@ -714,3 +717,37 @@ export const integrationEventList = z.object({
 })
 
 export type IntegrationEventList = z.infer<typeof integrationEventList>
+
+/* ── card payment per workshop (`GET|PUT /integration-center/card_gateway/card-payments`) ── */
+
+/** Turning a workshop's card payment on or off. The owner only. */
+export const cardPaymentsSwitchInput = z.object({ enabled: z.boolean() })
+export type CardPaymentsSwitchInput = z.infer<typeof cardPaymentsSwitchInput>
+
+/** Why a workshop does not offer card payment. */
+export type CardPaymentBlockerCode =
+  | 'deployment_off'
+  | 'return_address_missing'
+  | 'keys_missing'
+  | 'keys_unusable'
+  | 'check_needed'
+  | 'vat_missing'
+  | 'switched_off'
+
+export interface CardPaymentsSetup {
+  /** True only for the workshop's owner, signed in as themselves. */
+  canManage: boolean
+  /** The deployment runs the mock gateway: no money moves. */
+  mock: boolean
+  enabled: boolean
+  /** Whether customers can start a card payment now. */
+  offered: boolean
+  testMode: boolean | null
+  blockers: { code: CardPaymentBlockerCode; message: LocalizedMessage }[]
+  /** This workshop's webhook path on the API, to add in its Moyasar account. */
+  webhookPath: string
+  /** Moyasar's webhook verification code while it is valid; owner only. */
+  verificationCode: string | null
+  /** When a notification last proved itself with the stored secret. */
+  webhookReceivedAt: string | null
+}

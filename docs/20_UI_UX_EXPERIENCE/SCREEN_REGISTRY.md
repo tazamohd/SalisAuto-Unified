@@ -16,17 +16,17 @@
 | Measure | Count | Of |
 | --- | --- | --- |
 | Registered capabilities | 474 | — |
-| Product screens | 413 | 474 |
+| Product screens | 406 | 474 |
 | Reference-only | 28 | 474 |
 | Rendered | 474 | 474 |
 | Placeholder | 0 | 474 |
-| Data-backed (live API) | 362 | 474 |
+| Data-backed (live API) | 361 | 474 |
 | Mock-only (design fixtures) | 0 | 474 |
 | No backend collection yet | 1 | 474 |
 | End-to-end covered | 474 | 474 |
 | Content-asserted (not just routed) | 474 | 474 |
 | Has a loading state | 351 | 474 |
-| Has an error state | 345 | 474 |
+| Has an error state | 344 | 474 |
 | Has an empty state | 354 | 474 |
 | Arabic verified | 474 | 474 |
 | RTL hazards | 0 | — |
@@ -42,7 +42,7 @@ Every screen renders and every screen has an end-to-end assertion on its content
 | Surface | Screens | Data-backed | In navigation |
 | --- | --- | --- | --- |
 | auth | 30 | 14 | 0 |
-| app | 348 | 318 | 93 |
+| app | 348 | 317 | 93 |
 | call-center | 2 | 2 | 2 |
 | customer-app | 11 | 11 | 0 |
 | portal | 9 | 9 | 4 |
@@ -68,7 +68,7 @@ Every screen renders and every screen has an end-to-end assertion on its content
 | CAP-GOVERNANCE | 8 | 8 | 8 | 8 | 8 | 8 |
 | CAP-PORTALS | 42 | 40 | 40 | 40 | 40 | 42 |
 | CAP-AI | 22 | 13 | 13 | 13 | 17 | 22 |
-| CAP-PLATFORM | 59 | 53 | 54 | 54 | 54 | 59 |
+| CAP-PLATFORM | 59 | 52 | 54 | 53 | 54 | 59 |
 | CAP-IDENTITY | 30 | 14 | 30 | 30 | 30 | 30 |
 | CAP-WEBSITE | 43 | 7 | 7 | 7 | 7 | 43 |
 | CAP-CUSTOMERAPP | 11 | 11 | 11 | 11 | 11 | 11 |

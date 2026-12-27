@@ -38,7 +38,7 @@ const estimate = {
     notes: null,
     validUntil: null,
   },
-  customer: { name: 'Abdullah Al-Shammari', phone: null },
+  customer: { name: 'Abdullah Al-Shammari' },
   vehicle: { label: 'Toyota Camry 2022', plate: null },
   advisor: { name: 'Reem' },
   lines: [
@@ -66,7 +66,7 @@ beforeEach(() => {
 
 /** Signs by typed name and verifies the code: everything the send needs. */
 async function signAndVerify() {
-  await userEvent.click(screen.getByRole('tab', { name: 'Type' }))
+  await userEvent.click(screen.getByRole('tab', { name: 'Type your name' }))
   await userEvent.type(screen.getByRole('textbox', { name: 'Full name' }), 'Abdullah Al-Shammari')
   await userEvent.click(screen.getByRole('checkbox'))
   await userEvent.click(screen.getByRole('button', { name: 'Send one-time code' }))

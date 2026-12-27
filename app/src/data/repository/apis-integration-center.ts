@@ -108,7 +108,24 @@ export interface IntegrationCenterWriteResult {
   event: IntegrationEventView
 }
 
+/** Why this workshop does not offer card payment, and what its owner needs to
+ *  connect its own Moyasar account. No key value is ever part of it. */
+export interface CardPaymentsSetupView {
+  /** True only for the workshop's owner. */
+  canManage: boolean
+  mock: boolean
+  enabled: boolean
+  offered: boolean
+  testMode: boolean | null
+  blockers: { code: string; message: LocalizedText }[]
+  webhookPath: string
+  verificationCode: string | null
+  webhookReceivedAt: string | null
+}
+
 export interface IntegrationCenterApi {
+  cardPayments(): Promise<CardPaymentsSetupView>
+  setCardPayments(enabled: boolean): Promise<CardPaymentsSetupView>
   list(): Promise<IntegrationCenterList>
   events(providerKey: string): Promise<{ providerKey: string; events: IntegrationEventView[] }>
   healthCheck(providerKey: string): Promise<IntegrationCenterWriteResult>
@@ -124,6 +141,15 @@ export function createIntegrationCenterApi(baseUrl: string): IntegrationCenterAp
    *  server sent, and is encoded rather than trusted into a URL. */
   const at = (key: string) => `${root}/integration-center/${encodeURIComponent(key)}`
   return {
+    async cardPayments() {
+      return request<CardPaymentsSetupView>(`${at('card_gateway')}/card-payments`)
+    },
+    async setCardPayments(enabled) {
+      return request<CardPaymentsSetupView>(`${at('card_gateway')}/card-payments`, {
+        method: 'PUT',
+        body: JSON.stringify({ enabled }),
+      })
+    },
     async list() {
       return request<IntegrationCenterList>(`${root}/integration-center`)
     },

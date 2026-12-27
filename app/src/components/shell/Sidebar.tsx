@@ -141,10 +141,15 @@ export function Sidebar({
  *  bar is replaced by the mobile app bar, which has no room for it, so the
  *  drawer carries the inbox for the roles that may open it. */
 function DrawerApprovalsLink({ active, onNavigate }: { active: boolean; onNavigate?: () => void }) {
-  const { t } = usePreferences()
   const { canScreen } = useSession()
+  /* The link is a component of its own so that a role without the inbox never
+   * asks the server for a queue it would be refused. */
+  return canScreen(APPROVALS_SCREEN) ? <ApprovalsLink active={active} onNavigate={onNavigate} /> : null
+}
+
+function ApprovalsLink({ active, onNavigate }: { active: boolean; onNavigate?: () => void }) {
+  const { t } = usePreferences()
   const waiting = useApprovalsWaiting()
-  if (!canScreen(APPROVALS_SCREEN)) return null
   return (
     <Link
       to={APPROVALS_ROUTE}

@@ -186,7 +186,9 @@ export async function updateCustomerProfile(tx: Tx, principal: Principal, body: 
   if (body.phone !== undefined && body.phone !== customer.phone) changes.phone = body.phone
   if (body.email !== undefined && body.email !== customer.email) changes.email = body.email
   if (Object.keys(changes).length > 0) await repo.updateCustomer(tx, principal, customer.id, changes)
-  await writePrefs(tx, principal, customer.branch_id, body, false)
+  /* Filed at the login's branch: the customer's record may be kept at another
+   * one, and this row is the account's own, not the record's. */
+  await writePrefs(tx, principal, principal.branchId, body, false)
   const prefs = await readPrefs(tx)
   const branchName = customer.branch_id ? await repo.findBranchName(tx, customer.branch_id) : null
   await writeAudit(tx, {

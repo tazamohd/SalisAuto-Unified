@@ -153,4 +153,15 @@ describe('Customers — phone', () => {
     expect(screen.queryByRole('table')).not.toBeInTheDocument()
     expect(screen.getByRole('button', { name: /Add Customer/ })).toBeInTheDocument()
   })
+
+  it('keeps the search box one line tall', async () => {
+    act(() => setViewportWidth(390))
+    renderWithProviders(<Customers />, { role: 'accountant', route: '/customers' })
+
+    /* The desktop row's 320px flex basis is a width there; in the phone's
+     * column it became a 320px height. */
+    const box = (await screen.findByRole('searchbox')).parentElement!
+    expect(box.className).not.toContain('flex-[1_1_320px]')
+    expect(box).toHaveClass('h-12', 'w-full')
+  })
 })

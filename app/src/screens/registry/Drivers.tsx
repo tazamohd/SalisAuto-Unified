@@ -24,6 +24,9 @@ import { DriverFormModal } from './DriverForm'
  *  nothing here filters by identity — the search box is a display filter over
  *  what the server already decided this principal may see.
  *
+ *  The licence belongs to the staff who may change vehicles: the server sends
+ *  it to nobody else, so its columns and its tile are left out for them.
+ *
  *  The expiry column carries the server's own state beside the date: a licence
  *  inside its term needs no pill, one about to expire and one that has expired
  *  both take the warning tint. The state is computed on read, never stored.
@@ -37,6 +40,7 @@ type Driver = RowOf<'drivers'>
 export function Drivers() {
   const { t } = usePreferences()
   const { can } = useSession()
+  const seesLicence = can('vehicles', 'e')
   const isMobile = useIsMobile()
   const navigate = useNavigate()
   const { data, isLoading, isError, error, refetch } = usePagedCollection('drivers')
@@ -82,17 +86,20 @@ export function Drivers() {
       bg: 'var(--tint-bright)',
       fg: 'var(--salis-bright-ink)',
     },
-    {
-      label: t('Needs Attention'),
-      value: String(needsAttention),
-      icon: 'AlertTriangle',
-      bg: 'var(--tint-orange)',
-      fg: 'var(--salis-orange-ink)',
-    },
+    ...(seesLicence
+      ? [
+          {
+            label: t('Needs Attention'),
+            value: String(needsAttention),
+            icon: 'AlertTriangle',
+            bg: 'var(--tint-orange)',
+            fg: 'var(--salis-orange-ink)',
+          },
+        ]
+      : []),
   ]
 
-  const columns: Column<Driver>[] = [
-    { header: 'Name', cell: (r) => derived(r.name) },
+  const licenceColumns: Column<Driver>[] = [
     { header: 'Licence', cell: (r) => derived(r.licenceNumber), code: true },
     {
       header: 'Licence Expiry',
@@ -105,6 +112,11 @@ export function Drivers() {
         </span>
       ),
     },
+  ]
+
+  const columns: Column<Driver>[] = [
+    { header: 'Name', cell: (r) => derived(r.name) },
+    ...(seesLicence ? licenceColumns : []),
     { header: 'Vehicle', cell: (r) => derived(r.vehicleLabel) },
     { header: 'Status', cell: (r) => <DriverStatusBadge value={r.status} /> },
   ]
@@ -114,7 +126,7 @@ export function Drivers() {
       caption="Driver roster"
       columns={columns}
       rows={filtered}
-      rowKey={(r, i) => r._id ?? `${r.licenceNumber}-${i}`}
+      rowKey={(r, i) => r._id ?? `${r.name}-${i}`}
       onRowClick={(r) => {
         const id = r._id
         if (id) navigate(`/driver-detail?id=${encodeURIComponent(id)}`)
@@ -123,8 +135,12 @@ export function Drivers() {
       mobileCard={(r) => (
         <>
           <MobileCardHeader title={derived(r.name)} trailing={<DriverStatusBadge value={r.status} />} />
-          <MobileCardRow label={t('Licence')}>{derived(r.licenceNumber)}</MobileCardRow>
-          <MobileCardRow label={t('Licence Expiry')}>{derived(r.licenceExpiresOn)}</MobileCardRow>
+          {seesLicence ? (
+            <>
+              <MobileCardRow label={t('Licence')}>{derived(r.licenceNumber)}</MobileCardRow>
+              <MobileCardRow label={t('Licence Expiry')}>{derived(r.licenceExpiresOn)}</MobileCardRow>
+            </>
+          ) : null}
           <MobileCardRow label={t('Vehicle')}>{derived(r.vehicleLabel)}</MobileCardRow>
         </>
       )}

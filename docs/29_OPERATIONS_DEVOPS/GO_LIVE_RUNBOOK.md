@@ -275,7 +275,7 @@ Every provider defaults to `unconfigured`, which answers 503 `external_dependenc
 
     | Provider | Selector | Keys | Go-live steps |
     | --- | --- | --- | --- |
-    | Card payments (Moyasar) | `PAYMENT_GATEWAY=moyasar` | `MOYASAR_SECRET_KEY`, `MOYASAR_PUBLISHABLE_KEY`, `MOYASAR_WEBHOOK_SECRET`, `PAYMENT_CALLBACK_URL` | `PROVIDERS.md` §3.3 (webhook `https://<api-host>/api/v1/webhooks/payments/moyasar`) |
+    | Card payments (Moyasar) | `PAYMENT_GATEWAY=moyasar` | `PAYMENT_CALLBACK_URL`, `AUTH_ENCRYPTION_KEY`; each workshop's keys are entered in the Integration Center | `PROVIDERS.md` §3.3 |
     | SMS and WhatsApp (Unifonic) | `MESSAGING_TRANSPORT=unifonic` | `MESSAGING_PROVIDER_URL`, `MESSAGING_PROVIDER_TOKEN`, `MESSAGING_SENDER_ID`, `MESSAGING_WEBHOOK_SECRET` (plus the `WHATSAPP_*` keys if used) | `PROVIDERS.md` §4.3 |
     | One-time codes | `OTP_TRANSPORT=live` | The messaging keys (phone) and/or the SMTP keys (email) | `PROVIDERS.md` §4 |
     | Email | `EMAIL_TRANSPORT=smtp` | `SMTP_HOST`, `EMAIL_FROM`, `APP_PUBLIC_URL` (plus `SMTP_USER`/`SMTP_PASSWORD`) | `PROVIDERS.md` §5.1 |

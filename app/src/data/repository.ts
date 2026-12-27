@@ -121,7 +121,6 @@ export {
 } from './repository/http'
 export {
   createApprovalLinksApi,
-  createApprovalsApi,
   createAuditLogApi,
   createCrmReports,
   createDiagnosticsApi,
@@ -133,13 +132,10 @@ export {
   createWorkshopReports,
 } from './repository/apis-core'
 export type {
-  ApprovalItem,
   ApprovalLinkIssued,
   ApprovalLinkDeliveryOutcome,
   PublicQuote,
   ApprovalLinksApi,
-  ApprovalQueue,
-  ApprovalsApi,
   AuditLogApi,
   AuditLogEntry,
   AuditLogQuery,
@@ -160,6 +156,7 @@ export type {
   OrgTaxProfile,
   OrganizationApi,
   PublicEstimate,
+  PublicEstimateFinding,
   PublicEstimateApi,
   PublicOtpRequested,
   PublicOtpVerified,
@@ -192,11 +189,13 @@ export * from './repository/apis-promotions'
 export * from './repository/apis-workshop-floor'
 export * from './repository/apis-job-totals'
 export * from './repository/apis-job-notes'
+export * from './repository/apis-repair-guides'
 export * from './repository/apis-branding'
 /* -- OC-03: PDPL consent register, data-subject requests, erasure -- */
 export * from './repository/apis-pdpl'
 /* -- F-226: per-user language/theme following the account across devices -- */
 export * from './repository/apis-user-preferences'
+export * from './repository/apis-approvals'
 export * from './repository/apis-segments'
 export * from './repository/apis-vehicle'
 export * from './repository/apis-document-verification'

@@ -11,7 +11,7 @@
  *  `routes/public-approval.ts`.
  */
 import { ulid } from 'ulid'
-import type { ApprovalLinkSign } from '@salis/contract'
+import type { ApprovalLinkSign, InspectionMeasurement } from '@salis/contract'
 import { computeInvoiceTotals, lineAmountHalalas } from '@salis/contract/rules'
 import { writeAudit } from '../../audit/audit'
 import type { Database } from '../../db/client'
@@ -140,9 +140,10 @@ export async function quote(tx: Tx, estimateId: string, acceptedLineIds: string[
 
 /* ---------------------------------------------------------- GET estimate */
 
-/** The estimate, lines, customer, vehicle, advisor and the link's expiry, for
- *  the approval page to render. */
-export async function approvalPage(tx: Tx, link: LoadedLink) {
+/** The estimate, its lines with the released findings behind them, the job
+ *  number, customer, vehicle, advisor and the link's expiry, for the approval
+ *  page to render. */
+export async function approvalPage(tx: Tx, principal: Principal, link: LoadedLink) {
   const est = await repo.findEstimateForPage(tx, link.estimateId)
   if (!est) throw notFound('Estimate')
 
@@ -150,23 +151,32 @@ export async function approvalPage(tx: Tx, link: LoadedLink) {
 
   /* `lineTotalHalalas` is `qty * unitPriceHalalas`, computed here so the
    * browser never sums. Integer halalas, no rounding surprise. */
-  const linesWithTotals = lines.map((line) => ({
-    ...line,
-    lineTotalHalalas: line.qty * line.unitPriceHalalas,
-    urgency: undefined,
-    note: null,
-    noteAr: null,
+  const { jobCode, findingsByLine } = await workBehind(tx, principal, link, {
+    jobCardId: est.jobCardId,
+    lineIds: lines.map((line) => line.id),
+  })
+  const linesWithTotals = lines.map((line) => {
+    const findings = findingsByLine.get(line.id) ?? []
+    return {
+      ...line,
+      lineTotalHalalas: line.qty * line.unitPriceHalalas,
+      urgency: urgencyOf(findings.map((finding) => finding.severity)),
+      findings: findings.map(({ id, item, itemAr, customerNote, measurements, photoIds }) => ({
+        id,
+        item,
+        itemAr,
+        note: customerNote,
+        measurements: measurements as InspectionMeasurement[],
+        photoIds,
+      })),
+    }
+  })
+
+  const { customer, vehicle, advisor } = await asOwnerReader(tx, principal, async () => ({
+    customer: est.customerId ? await repo.findCustomer(tx, est.customerId) : { name: est.customerName },
+    vehicle: est.vehicleId ? await repo.findVehicle(tx, est.vehicleId) : { makeModel: est.vehicleLabel, plate: null },
+    advisor: await repo.findUserName(tx, link.createdBy ?? ''),
   }))
-
-  const customer = est.customerId
-    ? await repo.findCustomer(tx, est.customerId)
-    : { name: est.customerName, phone: null }
-
-  const vehicle = est.vehicleId
-    ? await repo.findVehicle(tx, est.vehicleId)
-    : { makeModel: est.vehicleLabel, plate: null }
-
-  const advisor = await repo.findUserName(tx, link.createdBy ?? '')
 
   const expiresAt = link.expiresAt
   const hoursLeft = Math.max(0, Math.floor((expiresAt.getTime() - Date.now()) / 3_600_000))
@@ -183,11 +193,11 @@ export async function approvalPage(tx: Tx, link: LoadedLink) {
       totalHalalas: est.totalHalalas,
       notes: est.notes,
       validUntil: est.validUntil ? est.validUntil.toISOString() : null,
+      jobCode,
     },
-    customer: {
-      name: customer?.name ?? est.customerName,
-      phone: customer?.phone ?? null,
-    },
+    /* No phone: the link is the only credential and links get forwarded. The
+     * OTP step returns the number masked, which is all the page shows. */
+    customer: { name: customer?.name ?? est.customerName },
     vehicle: {
       label: vehicle?.makeModel ?? est.vehicleLabel,
       plate: vehicle?.plate ?? null,
@@ -199,16 +209,98 @@ export async function approvalPage(tx: Tx, link: LoadedLink) {
   }
 }
 
+export type LineUrgency = 'critical' | 'due' | 'advisory'
+
+/** How urgent a line is, from the worst finding behind it. A line with no
+ *  released finding was never judged, so it has no urgency rather than a mild
+ *  one. */
+function urgencyOf(severities: readonly string[]): LineUrgency | null {
+  if (severities.length === 0) return null
+  if (severities.some((severity) => severity === 'unsafe' || severity === 'urgent')) return 'critical'
+  return severities.includes('attention') ? 'due' : 'advisory'
+}
+
+/** Who the server reads the findings as: its own system actor, held to the
+ *  link's org and branch. */
+function findingsReader(link: LoadedLink): Principal {
+  return { ...systemPrincipal(link.orgId, 'public-approval'), branchId: link.branchId, scope: 'branch' }
+}
+
+/** Reads who the estimate is between: its own customer and car, and the
+ *  advisor who sent the link. Those records are kept at the branch each belongs
+ *  to, which need not be the branch doing the work, and the link's principal is
+ *  held to the latter. So the lookup runs as the system for the link's
+ *  organization, on ids taken from the estimate and the link and never from the
+ *  request, and the link's context is put back straight after. */
+async function asOwnerReader<T>(tx: Tx, principal: Principal, read: () => Promise<T>): Promise<T> {
+  await applyTenantContext(tx, systemPrincipal(principal.orgId, 'public-approval'))
+  let found: T
+  try {
+    found = await read()
+  } catch (error) {
+    /* A failed query has already ended the transaction, so putting the context
+     * back fails too; the first error is the one worth reporting. */
+    await applyTenantContext(tx, principal).catch(() => undefined)
+    throw error
+  }
+  await applyTenantContext(tx, principal)
+  return found
+}
+
+/** One inspection photo's stored file, for the holder of this link. Anything
+ *  that is not a released finding's photo on this estimate is a plain 404,
+ *  whatever else it may be. */
+export async function photoFile(tx: Tx, link: LoadedLink, photoId: string) {
+  await applyTenantContext(tx, findingsReader(link))
+  const file = await repo.findPhotoFile(tx, link.estimateId, photoId)
+  if (!file) throw notFound('Photo')
+  return file
+}
+
+/** The job number and the released findings, with their photos, behind the
+ *  estimate's lines.
+ *
+ *  `job_cards` and `inspection_findings` both deny the link's `external`
+ *  scope, and widening either would open it to every link holder. So these two
+ *  reads run under a branch-scoped system context for the link's own org and
+ *  branch, as `sign` does for the findings it settles, and the context returns
+ *  to the link's principal straight after. What they can reach is fixed here:
+ *  this estimate's job and this estimate's own lines, nothing the request
+ *  names. */
+async function workBehind(
+  tx: Tx,
+  principal: Principal,
+  link: LoadedLink,
+  of: { jobCardId: string | null; lineIds: string[] },
+) {
+  await applyTenantContext(tx, findingsReader(link))
+  const jobCode = of.jobCardId ? await repo.findJobCode(tx, of.jobCardId) : null
+  const findings = of.lineIds.length > 0 ? await repo.listReleasedFindings(tx, of.lineIds) : []
+  const photos = findings.length > 0 ? await repo.listFindingPhotos(tx, findings.map((finding) => finding.id)) : []
+  await applyTenantContext(tx, principal)
+
+  const withPhotos = findings.map((finding) => ({
+    ...finding,
+    photoIds: photos.filter((photo) => photo.findingId === finding.id).map((photo) => photo.id),
+  }))
+  const findingsByLine = new Map<string, typeof withPhotos>()
+  for (const finding of withPhotos) {
+    const line = finding.estimateLineId as string
+    findingsByLine.set(line, [...(findingsByLine.get(line) ?? []), finding])
+  }
+  return { jobCode, findingsByLine }
+}
+
 /* ---------------------------------------------------------------- OTP */
 
-async function customerPhone(tx: Tx, estimateId: string): Promise<string | null> {
-  const row = await repo.findCustomerPhone(tx, estimateId)
+async function customerPhone(tx: Tx, principal: Principal, estimateId: string): Promise<string | null> {
+  const row = await asOwnerReader(tx, principal, () => repo.findCustomerPhone(tx, estimateId))
   return row?.phone ?? null
 }
 
 /** The phone `/request-otp` sends the code to; a 400 when there is none. */
-export async function phoneToSendTo(tx: Tx, estimateId: string): Promise<string> {
-  const phone = await customerPhone(tx, estimateId)
+export async function phoneToSendTo(tx: Tx, principal: Principal, estimateId: string): Promise<string> {
+  const phone = await customerPhone(tx, principal, estimateId)
   if (!phone) {
     throw badRequest(
       'This estimate has no customer phone on record to send a code to.',
@@ -219,8 +311,8 @@ export async function phoneToSendTo(tx: Tx, estimateId: string): Promise<string>
 }
 
 /** The phone `/verify-otp` checks the code against; a 400 when there is none. */
-export async function phoneToVerify(tx: Tx, estimateId: string): Promise<string> {
-  const phone = await customerPhone(tx, estimateId)
+export async function phoneToVerify(tx: Tx, principal: Principal, estimateId: string): Promise<string> {
+  const phone = await customerPhone(tx, principal, estimateId)
   if (!phone) throw badRequest('This estimate has no customer phone on record.', 'customerId')
   return phone
 }

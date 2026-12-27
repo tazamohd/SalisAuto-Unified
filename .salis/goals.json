@@ -725,7 +725,7 @@
       "title": "agency-privacy-engineer",
       "desc": "Vehicle, customer and payroll data minimised, consented, deletable, with retention enforced in code.",
       "owner": "",
-      "status": "todo",
+      "status": "active",
       "up": [
         "D6"
       ]

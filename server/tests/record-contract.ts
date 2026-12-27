@@ -26,6 +26,8 @@ export interface RecordSpec {
   writer: RoleId
   /** Holds view, but neither create nor edit. */
   reader: RoleId
+  /** Fields the reader is sent as null, because the role may not see them. */
+  hiddenFromReader?: readonly string[]
   /** Holds no view grant on the module. */
   outsider: RoleId
   /** Holds view but not delete. */
@@ -52,7 +54,12 @@ export async function runRecordContract(api: Api, spec: RecordSpec): Promise<voi
   const ids = [a._id, b._id]
 
   /* The detail route serves the row the create returned, and the list has both. */
-  expect(expectStatus(await api(spec.reader).get(spec.one, { id: a._id }), 200), `${spec.name}: detail`).toEqual(a)
+  const hidden = Object.fromEntries((spec.hiddenFromReader ?? []).map((field) => [field, null]))
+  expect(expectStatus(await writer.get(spec.one, { id: a._id }), 200), `${spec.name}: detail`).toEqual(a)
+  expect(expectStatus(await api(spec.reader).get(spec.one, { id: a._id }), 200), `${spec.name}: detail`).toEqual({
+    ...a,
+    ...hidden,
+  })
   const listed = expectStatus(await writer.get(spec.list, undefined, { query: { pageSize: 200 } }), 200).rows as Row[]
   expect(listed.map((row) => row._id), `${spec.name}: list`).toEqual(expect.arrayContaining(ids))
   expectStatus(await api(spec.outsider).get(spec.one, { id: a._id }), 403)

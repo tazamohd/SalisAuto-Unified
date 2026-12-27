@@ -217,3 +217,157 @@ describe('GET /invoices/summary — the payable set and the overdue rule (1.1.2,
     }
   })
 })
+
+/** A date range names whole calendar days, and an invoice falls on the day it
+ *  was issued, as in the VAT return. `to` used to be compared as the midnight
+ *  that starts that day, so «today» was always zero on the dashboard and «month
+ *  to date» always left today out; and the day was the one the draft was
+ *  created on. */
+describe('revenue over a date range is dated by issue', () => {
+  const read = async (path: string) => expectStatus(await api('accountant').get(`/api/v1${path}`), 200)
+  const range = async (from: string, to: string) =>
+    (await read(`/invoices/summary?from=${from}&to=${to}`)) as Summary & {
+      count: number
+      invoicedHalalas: number
+      byStatus: { status: string; count: number }[]
+    }
+
+  /** The same period from every report of invoiced money, as one set of figures. */
+  async function everyReport(from: string, to: string) {
+    const summary = await range(from, to)
+    const overview = (await read(`/bi/reports/overview?from=${from}&to=${to}`)) as {
+      invoices: { count: number; invoicedHalalas: number }
+      monthly: { month: string; invoiceCount: number; invoicedHalalas: number }[]
+    }
+    const vat = (await read(`/accounting/tax/return?from=${from}&to=${to}`)) as {
+      invoiceCount: number
+      grossSalesHalalas: number
+    }
+    const heatmap = (await read(`/bi/reports/heatmap?from=${from}&to=${to}`)) as {
+      weekdayHour: { invoicesRaised: { count: number }[] }
+      branchMonth: { invoicesRaised: { month: string; count: number }[] }
+    }
+    const cells = (rows: { count: number }[]) => rows.reduce((sum, row) => sum + row.count, 0)
+    /* Each says the same thing about the period. */
+    expect(overview.invoices).toMatchObject({ count: summary.count, invoicedHalalas: summary.invoicedHalalas })
+    expect(vat).toMatchObject({ invoiceCount: summary.count, grossSalesHalalas: summary.invoicedHalalas })
+    expect(cells(heatmap.weekdayHour.invoicesRaised)).toBe(summary.count)
+    expect(cells(heatmap.branchMonth.invoicesRaised)).toBe(summary.count)
+    return {
+      count: summary.count,
+      invoicedHalalas: summary.invoicedHalalas,
+      byStatus: summary.byStatus,
+      months: overview.monthly.filter((row) => row.invoiceCount > 0).map((row) => row.month),
+      heatmapMonths: heatmap.branchMonth.invoicesRaised.map((row) => row.month),
+    }
+  }
+
+  /** An invoice with the two instants written straight to the row. */
+  async function dated(name: string, created: string, issued: string | null, status = 'unpaid') {
+    const row = await invoiceWith('2001-06-01', status, name)
+    await admin`update invoices set created_at = ${created}, issued_at = ${issued} where id = ${row._id}`
+    return row
+  }
+
+  it('counts an invoice issued today as today, and not the draft before it', async () => {
+    const before = await range(riyadhToday(), riyadhToday())
+    const row = await invoiceWith(dayFromToday(5), 'draft', 'Issued Today')
+    expect((await range(riyadhToday(), riyadhToday())).byStatus).toEqual(before.byStatus)
+    /* The real route: the draft becomes a tax invoice now. */
+    const issued = await api('accountant').post(`/api/v1/invoices/${row._id}/issue`, undefined, undefined, {
+      headers: { 'idempotency-key': idemKey('issue') },
+    })
+    expect(issued.status, JSON.stringify(issued.body)).toBeLessThan(300)
+    const after = await range(riyadhToday(), riyadhToday())
+    expect(after.count).toBe(before.count + 1)
+    expect(after.invoicedHalalas).toBe(before.invoicedHalalas + row.totalHalalas)
+    expect(after.payableCount).toBe(before.payableCount + 1)
+  })
+
+  it('puts an invoice created one day and issued another on the day it was issued', async () => {
+    const row = await dated('Created Then Issued', '2002-03-04T09:00:00Z', '2002-03-07T09:00:00Z')
+    expect((await everyReport('2002-03-04', '2002-03-04')).count).toBe(0)
+    expect(await everyReport('2002-03-07', '2002-03-07')).toMatchObject({ count: 1, invoicedHalalas: row.totalHalalas })
+  })
+
+  it('puts an invoice created in one month and issued in the next in the next', async () => {
+    /* Issued 22:30 UTC on 30 April: already 1 May in Riyadh. */
+    const row = await dated('Across The Month', '2003-04-28T09:00:00Z', '2003-04-30T22:30:00Z')
+    expect(await everyReport('2003-04-01', '2003-04-30')).toMatchObject({ count: 0, months: [] })
+    expect(await everyReport('2003-05-01', '2003-05-31')).toMatchObject({
+      count: 1,
+      invoicedHalalas: row.totalHalalas,
+      months: ['2003-05'],
+      heatmapMonths: ['2003-05'],
+    })
+    /* The same invoice in the reports that name customers and services. */
+    const value = expectStatus(
+      await api('owner').get('/api/v1/crm/reports/customer-value?from=2003-05-01&to=2003-05-31'),
+      200,
+    ) as { rows: { name: string; firstInvoiceOn: string; lastInvoiceEverOn: string }[] }
+    expect(value.rows).toEqual([
+      expect.objectContaining({ name: 'Across The Month', firstInvoiceOn: '2003-05-01', lastInvoiceEverOn: '2003-05-01' }),
+    ])
+  })
+
+  it('leaves an invoice with no issue date out of every dated period, and in the undated totals', async () => {
+    const undated = async () => (await read('/invoices/summary')) as Summary & { count: number }
+    const overview = async () =>
+      ((await read('/bi/reports/overview')) as { invoices: { count: number } }).invoices.count
+    const [summaryBefore, overviewBefore] = [await undated(), await overview()]
+    await dated('Still A Draft', '2004-02-10T09:00:00Z', null, 'draft')
+    await dated('Unpaid Without A Date', '2004-02-10T09:00:00Z', null)
+
+    expect(await everyReport('2004-02-01', '2004-02-29')).toMatchObject({ count: 0, byStatus: [], months: [] })
+    /* No dates asked for: the draft is still no sale, the other one is. */
+    expect((await undated()).count).toBe(summaryBefore.count + 1)
+    expect(await overview()).toBe(overviewBefore + 1)
+    /* With no date to show, its customer's dates are blank and not guessed. */
+    const value = expectStatus(await api('owner').get('/api/v1/crm/reports/customer-value'), 200) as {
+      rows: { name: string; lastInvoiceEverOn: string | null; lapsing: boolean | null }[]
+    }
+    expect(value.rows.find((row) => row.name === 'Unpaid Without A Date')).toMatchObject({
+      lastInvoiceEverOn: null,
+      lapsing: null,
+    })
+  })
+
+  it('leaves an invoice ZATCA has not cleared, or refused, out of every report', async () => {
+    await dated('Awaiting Clearance', '2005-02-10T09:00:00Z', '2005-02-10T09:00:00Z', 'pending_clearance')
+    await dated('Refused', '2005-02-10T09:00:00Z', '2005-02-10T09:00:00Z', 'rejected')
+    expect((await everyReport('2005-02-01', '2005-02-28')).count).toBe(0)
+  })
+
+  it('runs from midnight to midnight on the organization\'s own clock', async () => {
+    /* 10 May 2001 in Riyadh is 21:00 UTC on the 9th to 21:00 UTC on the 10th.
+     * No seeded invoice is anywhere near it. */
+    const at = (instant: string, name: string) => dated(name, '2001-01-01T09:00:00Z', instant)
+    await at('2001-05-09T20:59:59Z', 'The Day Before')
+    await at('2001-05-09T21:00:00Z', 'First Moment')
+    await at('2001-05-10T20:59:59Z', 'Last Second')
+    await at('2001-05-10T21:00:00Z', 'The Day After')
+
+    const day = await range('2001-05-10', '2001-05-10')
+    expect(day.count).toBe(2)
+    expect(day.payableCount).toBe(2)
+    expect(day.overdueCount).toBe(2)
+    expect((await everyReport('2001-05-09', '2001-05-11')).count).toBe(4)
+    expect((await everyReport('2001-05-11', '2001-05-11')).count).toBe(1)
+
+    /* The same four invoices on a clock 14 hours ahead of UTC: its 11 May
+     * starts at 10:00 UTC on the 10th, so two of them fall on it. */
+    const [before] = await admin<{ id: string; timezone: string | null }[]>`
+      select id, timezone from org_settings where org_id = ${SEED.orgId} and branch_id is null and deleted_at is null`
+    if (before) await admin`update org_settings set timezone = 'Pacific/Kiritimati' where id = ${before.id}`
+    else await admin`insert into org_settings (id, org_id, timezone) values ('01JSETTINGSRANGEZONE000001', ${SEED.orgId}, 'Pacific/Kiritimati')`
+    try {
+      expect((await range('2001-05-11', '2001-05-11')).count).toBe(2)
+      expect((await range('2001-05-09', '2001-05-09')).count).toBe(0)
+      const overview = (await read('/bi/reports/overview?from=2001-05-11&to=2001-05-11')) as { invoices: { count: number } }
+      expect(overview.invoices.count).toBe(2)
+    } finally {
+      if (before) await admin`update org_settings set timezone = ${before.timezone} where id = ${before.id}`
+      else await admin`delete from org_settings where id = '01JSETTINGSRANGEZONE000001'`
+    }
+  })
+})

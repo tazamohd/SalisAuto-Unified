@@ -96,6 +96,13 @@ describe('a person’s own certificates and training', () => {
     expect(screen.queryByRole('button', { name: /revoke|save/i })).toBeNull()
   })
 
+  it('says what will appear on an empty page, with no filter to blame', async () => {
+    renderScreen(MyTraining, { role: 'technician' })
+    expect(await screen.findByText('Certificates HR records for you appear here.')).toBeTruthy()
+    expect(screen.getByText('Training sessions HR adds you to appear here.')).toBeTruthy()
+    expect(screen.queryByText(/current filters/)).toBeNull()
+  })
+
   it('says so when the login has no employee record', async () => {
     api.reads['certifications/mine'] = { linked: false, rows: [] }
     api.reads['training/mine'] = { linked: false, rows: [] }
@@ -126,6 +133,15 @@ describe('the certificates region of a technician profile', () => {
     renderWithProviders(<TechnicianCertificates technicianId="tech-1" />, { role: 'hr' })
     expect(await screen.findByText('Forklift licence')).toBeTruthy()
     expect(screen.getByText('Expired')).toBeTruthy()
+  })
+
+  it('gives the days left on one about to expire', async () => {
+    api.reads['certifications/records?technicianId=tech-1'] = {
+      linked: true,
+      rows: [certificate({ state: 'expiring', daysLeft: 20 })],
+    }
+    renderWithProviders(<TechnicianCertificates technicianId="tech-1" />, { role: 'hr' })
+    expect(await screen.findByText('Expires in 20 days')).toBeTruthy()
   })
 
   it('is absent for a role that does not hold staff records', () => {

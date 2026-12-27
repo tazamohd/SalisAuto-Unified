@@ -8,7 +8,7 @@
  *  database's `now()`, never the request's: inside one transaction `now()` is
  *  fixed, so every stamp one action writes is the same instant.
  */
-import { and, eq, inArray, isNull, sql } from 'drizzle-orm'
+import { and, eq, inArray, isNull, sql, type SQL } from 'drizzle-orm'
 import {
   jobCards,
   jobPauseReasons,
@@ -204,6 +204,16 @@ export async function sumCountedPauseMinutes(tx: Tx, entryId: string): Promise<n
   `)) as unknown as Array<{ m: number | string }>
   return Number(rows[0]?.m ?? 0)
 }
+
+/** SQL for the net minutes so far of a `job_time_entries` row aliased `j`,
+ *  live or stopped, by `jobNetMinutes`'s rule: whole clocked minutes less the pauses that count (`auto`, `approved`), the open
+ *  one included. A timer still running past `until` is cut off there. */
+export const netMinutesSoFar = (until: SQL) => sql`greatest(0,
+  floor(extract(epoch from (least(coalesce(j.ended_at, now()), ${until}) - j.started_at)) / 60)::int
+  - (select coalesce(sum(coalesce(p.minutes, floor(extract(epoch from (now() - p.started_at)) / 60)::int)), 0)::int
+       from ${jobPauses} p
+      where p.org_id = j.org_id and p.job_time_entry_id = j.id
+        and p.status in ('auto','approved') and p.deleted_at is null))`
 
 /* ─────────────────────────────────────────────────────────────── pauses */
 

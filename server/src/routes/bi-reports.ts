@@ -8,15 +8,15 @@
  *     `finance-statements.ts`, the same derivation the finance statements and
  *     `net-income-by-year` use, so a revenue figure here equals the Loss
  *     Account's for the same period.
- *   - **Invoiced value** is `invoices`, excluding `draft` and `cancelled` (the
- *     rule the tax return and the technician leaderboard use), dated by
- *     `created_at` — the date the invoice was raised, which `/invoices/summary`
- *     filters on too.
+ *   - **Invoiced value** is `invoices`, excluding the statuses that are not a
+ *     sale (`INVOICE_NON_SALE_STATUSES`), dated by `issued_at` as a day in the
+ *     organization's own time zone: the rule `/invoices/summary` and the tax
+ *     return use. An invoice with no issue date is in no dated period.
  *   - **Workshop activity** is `job_cards` by `created_at` (opened). Nothing
  *     records when a job was *completed* — only its current status — so no
  *     "completed in period" figure is produced.
  *
- *  Dates: a timestamp is read as a calendar date in UTC for period filters.
+ *  Dates: any other timestamp is read as a calendar date in UTC for period filters.
  *  The weekday × hour heatmap reads it in the organization's reporting time
  *  zone (D-016) when set, and in UTC — said so in the response — when not.
  *
@@ -120,8 +120,8 @@ export function registerBiReportRoutes(app: FastifyInstance, deps: BiReportDeps)
 
   /* ---------------------------------------- GET /bi/reports/revenue-by-service
    * Revenue by canned job / service category, taken from the **paid invoice
-   * lines** of the period: the lines of every live invoice (not `draft`, not
-   * `cancelled`) that has money recorded against it, dated by `created_at` —
+   * lines** of the period: the lines of every invoice that is a sale
+   * and has money recorded against it, dated by `issued_at` —
    * the same rule `/invoices/summary` and the rest of this file use.
    *
    * How a line is attributed to a category, and why it is the only rule

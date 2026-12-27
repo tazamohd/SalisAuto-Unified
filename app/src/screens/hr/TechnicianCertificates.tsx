@@ -1,4 +1,3 @@
-import { Card } from '@/components/ui/Card'
 import { ErrorState, Loading } from '@/components/ui/States'
 import { NotAvailable } from '@/components/shell/NotAvailable'
 import { isLive } from '@/data/repository'
@@ -7,7 +6,7 @@ import { useSession } from '@/providers/SessionProvider'
 import { CertificateLine } from './certification-parts'
 import { useTechnicianCertificates } from './certifications-api'
 
-/** The certificates region of a technician's profile. Staff records are HR's:
+/** The certificates in the skills card of a technician's profile. Staff records are HR's:
  *  a role without `hr` view sees no region at all. */
 export function TechnicianCertificates({ technicianId }: { technicianId: string }) {
   const { t } = usePreferences()
@@ -17,13 +16,13 @@ export function TechnicianCertificates({ technicianId }: { technicianId: string 
 
   if (!allowed) return null
   if (!isLive) {
-    return <NotAvailable title="Certificates" reason="Certificates are read from the API, which is not connected." />
+    return <NotAvailable title="Certificates" reason="Certificates need a live server." />
   }
   const rows = query.data?.rows ?? []
   return (
-    <Card padded className="flex flex-col gap-3">
+    <section aria-label={t('Certificates')} className="flex flex-col gap-3 border-t border-border pt-3">
       <div>
-        <h2 className="m-0 text-base font-bold text-heading">{t('Certificates')}</h2>
+        <h3 className="m-0 text-sm font-bold text-heading">{t('Certificates')}</h3>
         <p className="m-0 text-xs text-muted">{t('Recorded by HR')}</p>
       </div>
       {query.isError ? (
@@ -37,10 +36,10 @@ export function TechnicianCertificates({ technicianId }: { technicianId: string 
       ) : (
         <ul className="m-0 flex list-none flex-col gap-2 p-0">
           {rows.map((row) => (
-            <CertificateLine key={row._id} row={row} />
+            <CertificateLine key={row._id} row={row} showDaysLeft />
           ))}
         </ul>
       )}
-    </Card>
+    </section>
   )
 }

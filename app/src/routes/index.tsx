@@ -15,6 +15,7 @@ import { FeatureScreenRoute } from './FeatureScreenRoute'
 import { lazyBarrel, lazyNamed } from './lazyScreens'
 import { partnerRouteElements, partnerScreenEntries } from './partnerPortals'
 import { jobTimerRouteElements } from './jobTimerRoutes'
+import { canonicalRouteOf, redirectRouteElements } from './redirects'
 
 /** Everything below reaches its screen through `React.lazy(() => import(...))`
  *  rather than a static import. The routes, guards, shells and screen-name
@@ -781,7 +782,7 @@ function AppRouteTable() {
   return (
       <Routes>
         <Route path="/" element={<Navigate to="/public-portal/landing" replace />} />
-
+        {redirectRouteElements()}
         {SCREENS.map((screen) => {
           const entry = SCREEN_ENTRIES[screen.name]
 
@@ -826,7 +827,7 @@ function AppRouteTable() {
             a reference screenshot under project/spec-shots/, so the route and nav
             entry exist and PendingScreen names what to build from. Screens that
             do have a design are already routed above. */}
-        {SPEC_SCREENS.filter((spec) => !spec.designScreen).map((spec) => {
+        {SPEC_SCREENS.filter((spec) => !spec.designScreen && !canonicalRouteOf(spec.route)).map((spec) => {
           // A domain that has built the real screen outranks both the kit and the
           // placeholder — that is how a feature-map route graduates.
           const owned = SCREEN_ENTRIES[spec.name]
@@ -988,8 +989,7 @@ function AppRouteTable() {
         {RETIRED_AI_ROUTES.map((path) => (
           <Route key={path} path={path} element={<Navigate to={ASSISTANT_ROUTE} replace />} />
         ))}
-        {/* Three technician job lists folded into My Jobs; old links and
-            installed-app shortcuts still land on the real one. */}
+        {/* Three technician job lists folded into My Jobs; old links and app shortcuts still land. */}
         {RETIRED_TECHNICIAN_JOB_ROUTES.map((path) => (
           <Route key={path} path={path} element={<Navigate to={TECHNICIAN_JOBS_ROUTE} replace />} />
         ))}

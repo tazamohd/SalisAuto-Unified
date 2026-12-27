@@ -86,6 +86,13 @@ export function nextEmployeeNumber(used: Iterable<string>): string {
   return `EMP-${String(highest + 1).padStart(4, '0')}`
 }
 
+/** The number a new employee of `orgId` takes. Numbering is locked until the
+ *  transaction ends, so two creates at once cannot both take the same one. */
+export async function assignEmployeeNumber(tx: Tx, orgId: string): Promise<string> {
+  await repo.lockEmployeeNumbering(tx, orgId)
+  return nextEmployeeNumber(await repo.listEmployeeNumbers(tx, orgId))
+}
+
 function trimName(name: string): string {
   return name.trim()
 }

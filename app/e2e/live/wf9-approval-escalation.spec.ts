@@ -68,7 +68,7 @@ test.describe('WF9 — an approval that waits is escalated to the next person', 
 
     const waiting = page.getByRole('listitem').filter({ hasText: waitingName })
     await expect(waiting).toBeVisible()
-    await expect(waiting.getByText('Requisition')).toBeVisible()
+    await expect(waiting.getByText('Requisition', { exact: true })).toBeVisible()
     await expect(waiting.getByText('Above limit')).toBeVisible()
     await expect(waiting.getByText(/Above your approval limit \(25,000\.00 SAR\)/)).toBeVisible()
     await expect(waiting.getByText('escalate to a manager')).toBeVisible()
@@ -80,7 +80,9 @@ test.describe('WF9 — an approval that waits is escalated to the next person', 
     await expect(decidable).toBeVisible()
     await decidable.getByRole('button', { name: 'Approve', exact: true }).click()
     await expect(page.getByText('Approved', { exact: true }).first()).toBeVisible()
-    await expect(decidable).toHaveCount(0)
+    // The row stays and says what was decided; it can no longer be decided.
+    await expect(decidable.getByRole('status')).toHaveText('Approved')
+    await expect(decidable.getByRole('button')).toHaveCount(0)
     // The over-ceiling row is still waiting.
     await expect(waiting).toBeVisible()
 

@@ -279,7 +279,7 @@ export function CustomerAppAccount() {
               </p>
             ) : null}
             <div className="flex flex-wrap gap-2">
-              <Button onClick={() => submitEdit()} loading={save.isPending} disabled={save.isPending}>
+              <Button onClick={() => submitEdit()} loading={save.isPending}>
                 {t('Save changes')}
               </Button>
               <Button variant="ghost" onClick={() => setEditing(false)} disabled={save.isPending}>

@@ -13,7 +13,7 @@
 import type { FastifyBaseLogger } from 'fastify'
 import type { Database } from '../db/client'
 import { withTenant, type Principal } from '../db/tenant'
-import type { PaymentGateway } from '../integrations/payments'
+import type { WorkshopGateways } from '../integrations/payments'
 import { orgsToReconcile, reconcileCheckouts, type PaymentsLedger } from '../modules/payments/payments.service'
 import { withJobLease } from './lease'
 
@@ -31,7 +31,7 @@ const discoveryPrincipal: Principal = {
 
 export interface CardReconcileDeps {
   db: Database
-  gateway: PaymentGateway
+  gateways: WorkshopGateways
   ledger: PaymentsLedger
   log?: Pick<FastifyBaseLogger, 'info' | 'error'>
 }
@@ -40,12 +40,16 @@ export async function runCardReconcileTick(deps: CardReconcileDeps, now: Date = 
   const total = { checked: 0, captured: 0, closed: 0, failures: 0 }
   /* The mock answers "paid" for any checkout it remembers and "failed" for one
    * it does not: nothing it says may settle or close anything on a timer. */
-  if (deps.gateway.name === 'mock' || deps.gateway.name === 'unconfigured') return total
+  const { gateways, db, ledger } = deps
+  if (gateways.name === 'mock' || gateways.name === 'unconfigured') return total
   await withJobLease(deps.db, 'card-payment-reconcile', async () => {
-    const orgIds = await withTenant(deps.db, discoveryPrincipal, (tx) => orgsToReconcile(tx, now, deps.gateway.name))
+    const orgIds = await withTenant(deps.db, discoveryPrincipal, (tx) => orgsToReconcile(tx, now, gateways.name))
     for (const orgId of orgIds) {
       try {
-        const result = await reconcileCheckouts(deps, orgId, now, (err, gatewayPaymentId) =>
+        /* Each workshop's own account; one with no keys has nobody to ask. */
+        const gateway = await gateways.forWorkshop(orgId)
+        if (gateway.name !== gateways.name) continue
+        const result = await reconcileCheckouts({ db, gateway, ledger }, orgId, now, (err, gatewayPaymentId) =>
           deps.log?.error({ err, orgId, gatewayPaymentId }, 'card payment reconciliation failed'),
         )
         total.checked += result.checked

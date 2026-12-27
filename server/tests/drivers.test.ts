@@ -18,6 +18,8 @@
  *    only read it cannot add a driver, and a customer-portal login (which
  *    holds `c` on `vehicles` for its own car) is refused by row-level
  *    security, because a roster entry is not a customer portal's business;
+ *  - the **licence and iqama go only to roles that may change vehicles**: every
+ *    other reader gets the roster without them, on every path;
  *  - one tenant's roster is **not another tenant's** to read.
  */
 import { describe, expect, it } from 'vitest'
@@ -241,6 +243,64 @@ describe('the driver master record (MM-01)', () => {
       licenceExpiresOn: '2030-06-30',
     })
     expect(customerWrite.statusCode).toBe(403)
+
+    await harness.close()
+  })
+
+  it('gives the licence and iqama only to the staff who keep them', async () => {
+    const harness = await startHarness()
+    const api = requester(harness.app)
+    const licence = aLicence()
+    const iqama = `IQ-${ulid().slice(-8)}`
+    const name = `Papers ${ulid().slice(-6)}`
+    const expiry = new Date(Date.now() + 400 * 86_400_000).toISOString().slice(0, 10)
+    const created = await api.post('/drivers', await harness.token('advisor'), {
+      name,
+      licenceNumber: licence,
+      licenceExpiresOn: expiry,
+      iqamaNumber: iqama,
+      iqamaExpiresOn: expiry,
+    })
+    expect(created.statusCode, created.body).toBe(201)
+    const id = created.json()._id as string
+    const search = (q: string) => `/drivers?q=${encodeURIComponent(q)}`
+
+    for (const role of ['owner', 'manager', 'advisor', 'frontdesk'] as const) {
+      const token = await harness.token(role)
+      const one = (await api.get(`/drivers/${id}`, token)).json()
+      expect(one, role).toMatchObject({ licenceNumber: licence, iqamaNumber: iqama, licenceState: 'valid' })
+      expect((await api.get(search(licence), token)).json().rows, role).toHaveLength(1)
+      expect((await api.get('/drivers?sort=licenceExpiresOn:asc', token)).statusCode, role).toBe(200)
+    }
+
+    for (const role of ['technician', 'qc', 'accountant', 'callcenter'] as const) {
+      const token = await harness.token(role)
+      const one = await api.get(`/drivers/${id}`, token)
+      expect(one.statusCode, role).toBe(200)
+      expect(one.json(), role).toMatchObject({
+        name,
+        licenceNumber: null,
+        licenceExpiresOn: null,
+        licenceState: null,
+        licenceDaysRemaining: null,
+        iqamaNumber: null,
+        iqamaExpiresOn: null,
+        iqamaState: null,
+        iqamaDaysRemaining: null,
+      })
+      const list = await api.get(search(name), token)
+      expect(list.json().rows, role).toHaveLength(1)
+      const history = await api.get(`/drivers/${id}/history`, token)
+      const exported = await api.get(`/drivers/export?q=${encodeURIComponent(name)}`, token)
+      for (const answer of [one, list, history, exported]) {
+        expect(answer.body, role).not.toContain(licence)
+        expect(answer.body, role).not.toContain(iqama)
+        expect(answer.body, role).not.toContain(expiry)
+      }
+      /* Neither a search nor an order may confirm what is not shown. */
+      expect((await api.get(search(licence), token)).json().rows, role).toHaveLength(0)
+      expect((await api.get('/drivers?sort=licenceExpiresOn:asc', token)).statusCode, role).toBe(403)
+    }
 
     await harness.close()
   })

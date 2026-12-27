@@ -21,7 +21,8 @@
  *  a note. The note is required by the contract and by the table's CHECK, so
  *  an unexplained "verified" cannot be written.
  *
- *  **Gated on the `vehicles` module** — read `v`, create `c`, verify `e`.
+ *  **Gated on the `vehicles` module** — read `v`, create `c`, verify `e`; a
+ *  driver's own papers (licence, iqama) need `e` to read or record as well.
  *  There is no `drivers` module yet (the driver record is MM-01's work), so
  *  the driver's papers ride the same grant as the vehicle's; the open question
  *  is in `docs/gov-access/vehicle-driver-documents.md`.
@@ -43,7 +44,7 @@ import {
 import { withTenant, type Principal } from '../db/tenant'
 import { metaOf, principalOf } from '../http/context'
 import { badRequest, forbidden } from '../http/errors'
-import { requirePermission } from '../security/permissions'
+import { hasPermission, requirePermission } from '../security/permissions'
 import { registerDefaultDocumentVerifiers } from '../gov/adapters/registry'
 import * as documents from '../modules/document-verification/document-verification.service'
 import type { ManualDecision } from '../modules/document-verification/document-verification.service'
@@ -81,8 +82,11 @@ export function registerDocumentVerificationRoutes(app: FastifyInstance, deps: R
     if (vehicleId && customerId) {
       throw badRequest('Give one subject to read: a vehicle or a driver, not both.', 'vehicleId')
     }
+    if (customerId) requirePermission(principal, MODULE, 'e')
 
-    return withTenant(deps.db, principal, (tx) => documents.listDocuments(tx, vehicleId, customerId))
+    return withTenant(deps.db, principal, (tx) =>
+      documents.listDocuments(tx, vehicleId, customerId, hasPermission(principal, MODULE, 'e')),
+    )
   })
 
   /* ------------------------------------------------------- record a document */
@@ -96,6 +100,7 @@ export function registerDocumentVerificationRoutes(app: FastifyInstance, deps: R
       throw badRequest(issue?.message ?? 'Invalid document.', issue?.path.join('.'))
     }
     const input = parsed.data
+    if (input.subject === 'driver') requirePermission(principal, MODULE, 'e')
     documents.checkDocumentSubject(input)
 
     const created = await withTenant(deps.db, principal, (tx) =>

@@ -51,12 +51,19 @@ export function AssignTechnicianControl({
   job,
   currentName,
   headingLevel = 3,
+  statusOf,
+  onAssigned,
 }: {
-  job: JobRow
+  job: Pick<JobRow, '_id' | 'id' | 'expectedMinutes' | 'assignedTechId'>
   /** The assigned technician's name, when the card has already resolved it. */
   currentName?: string
   /** 2 where the page has no section heading above this one. */
   headingLevel?: 2 | 3
+  /** What a technician is doing now, already translated, for a caller that
+   *  knows it. Shown beside the name in the list. */
+  statusOf?: (technicianId: string) => string | undefined
+  /** Called with the technician's name once the server accepted. */
+  onAssigned?: (name: string) => void
 }) {
   const Heading = headingLevel === 2 ? 'h2' : 'h3'
   const { t } = usePreferences()
@@ -107,6 +114,7 @@ export function AssignTechnicianControl({
       setPicked(null)
       setMinutes(null)
       setDone(input.name)
+      onAssigned?.(input.name)
       await Promise.all([
         client.invalidateQueries({ queryKey: queryKeys.all('jobs') }),
         client.invalidateQueries({ queryKey: queryKeys.all('technicians') }),
@@ -187,7 +195,9 @@ export function AssignTechnicianControl({
             ) : null}
             {options.map((row) => (
               <option key={row._id} value={row._id}>
-                {row.specialty ? `${row.name} · ${t(row.specialty)}` : row.name}
+                {[row.name, row.specialty ? t(row.specialty) : null, statusOf?.(row._id!)]
+                  .filter(Boolean)
+                  .join(' · ')}
               </option>
             ))}
           </Select>

@@ -8,7 +8,7 @@ import { TechnicianPortalParts } from '@/screens/portals/technician/TechnicianPo
  *  organization names (D-096) decides; the storekeeper issues from stock.
  *
  *  The technician side is `TechnicianPortalParts` (via `portalApi`); the staff
- *  side is `PartRequestsPanel` on Inventory Management (via `partRequestsApi`).
+ *  side is `PartRequestsPanel` on Inventory (via `partRequestsApi`).
  *  These pin: the form sends the chosen job, quantity and reason and nothing
  *  else; the technician's requests show their state and no prices; an unset
  *  D-096 is named and offers no decision; decisions and issues call the

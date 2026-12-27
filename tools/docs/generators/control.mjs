@@ -579,7 +579,7 @@ export function generateControl(model, requirements, trace) {
         `Measured per screen in \`project-control/MASTER_REGISTRY.json\` (the same run writes the \`STATUS.json\` rollup), not asserted here.`,
         `Of those, ${w.noBackend} are product screens with no backend collection yet. They show an honest empty state naming the missing collection (NO_BACKEND, BLK-013).`,
         `${w.mockOnly} still render design fixtures (MOCK_ONLY, BLK-004).`,
-        `The other ${w.byDesign} are unwired by design: ${w.contentOnly} content-only screens (auth, public, static RBAC matrix, identity and native-build pages with no collection to read), ${w.referenceOnly} reference-only and ${w.externalDependency} waiting on an external service.`,
+        `The other ${w.byDesign} are unwired by design: ${w.contentOnly} content-only screens (auth, public, static RBAC matrix, identity and native-build pages with no collection to read), ${w.referenceOnly} reference-only, ${w.redirect} old addresses that redirect to another screen, and ${w.externalDependency} waiting on an external service.`,
         w.placeholder ? `${w.placeholder} are placeholders that do not render yet.` : null,
         w.unclassified ? `${w.unclassified} fit none of these buckets, which means the registry flags changed and this report needs a new bucket.` : null,
         `${model.statusTotals.contentAsserted ?? '?'} of ${w.total} have a content assertion.`,

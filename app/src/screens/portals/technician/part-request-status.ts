@@ -1,7 +1,7 @@
 import type { PartRequest } from '@/data/repository'
 
 /** How a technician part request's state reads (GL-05), shared by the
- *  technician's Parts screen and the staff panel on Inventory Management so
+ *  technician's Parts screen and the staff panel on Inventory so
  *  the two never describe one request differently.
  *
  *  The badge keys are the design's status pills (`ST_BADGE`), so a request

@@ -20,7 +20,7 @@ Covers: the collection registry, the generic router, query contract, presentatio
 
 ## One description, many routes
 
-`server/src/registry.ts` describes each of the 140 collections once. `server/src/routes/collections.ts` generates 768 endpoints from those descriptions — list, export, detail, and for the 73 writable ones create, update, delete, bulk-update and bulk-delete.
+`server/src/registry.ts` describes each of the 140 collections once. `server/src/routes/collections.ts` generates 773 endpoints from those descriptions — list, export, detail, and for the 74 writable ones create, update, delete, bulk-update and bulk-delete.
 
 The argument is about people rather than elegance: fifty-two hand-written routers guarantee that the twenty-ninth forgets the soft-delete filter or the permission check. One description means the filter and the check exist once.
 
@@ -49,7 +49,7 @@ The argument is about people rather than elegance: fifty-two hand-written router
 
 ## Soft delete
 
-`DELETE` sets `deleted_at`; the row stays. 283 tables carry the column and the generic router filters on it. A hard delete is not exposed through the API at all.
+`DELETE` sets `deleted_at`; the row stays. 284 tables carry the column and the generic router filters on it. A hard delete is not exposed through the API at all.
 
 ## Collections
 
@@ -59,7 +59,7 @@ The argument is about people rather than elegance: fifty-two hand-written router
 | paymentMethodLines | `/accounting/payment-method-lines` | accounting | yes | 3 | 3 | 5 |
 | accountPayments | `/accounting/payments` | accounting | read-only | 2 | 3 | 6 |
 | serviceBays | `/service-bays` | jobcards | yes | 3 | 4 | 2 |
-| workshopPhotos | `/workshop-photos` | jobcards | read-only | 1 | 1 | 4 |
+| workshopPhotos | `/workshop-photos` | jobcards | read-only | 1 | 1 | 5 |
 | checklistTemplates | `/checklist-templates` | jobcards | yes | 2 | 2 | 1 |
 | vehicleChecklists | `/vehicle-checklists` | jobcards | read-only | 2 | 3 | 4 |
 | vehicleWalkarounds | `/vehicle-walkarounds` | jobcards | read-only | 2 | 2 | 3 |
@@ -98,7 +98,7 @@ The argument is about people rather than elegance: fifty-two hand-written router
 | receipts | `/receipts` | payments | read-only | 3 | 4 | 2 |
 | parts | `/inventory` | inventory | yes | 2 | 5 | 1 |
 | warehouseZones | `/warehouse-zones` | inventory | yes | 3 | 5 | 2 |
-| technicians | `/technicians` | technicians | read-only | 2 | 4 | 0 |
+| technicians | `/technicians` | technicians | yes | 2 | 3 | 0 |
 | departments | `/admin/departments` | departments | yes | 3 | 3 | 0 |
 | leads | `/crm/leads` | crm | yes | 3 | 5 | 2 |
 | opportunities | `/crm/opportunities` | crm | yes | 3 | 5 | 1 |

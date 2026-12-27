@@ -55,7 +55,7 @@ function Certificates() {
         <Loading label="Loading certificates..." />
       ) : mine.data.rows.length === 0 ? (
         <Card padded>
-          <EmptyState icon="Award" title={t(mine.data.linked ? 'No certificates recorded' : NOT_LINKED)} />
+          <EmptyState icon="Award" title={t('No certificates recorded')} description={t(mine.data.linked ? 'Certificates HR records for you appear here.' : NOT_LINKED)} />
         </Card>
       ) : (
         <ul className="m-0 flex list-none flex-col gap-2 p-0">
@@ -81,7 +81,7 @@ function Training() {
         <Loading label="Loading training..." />
       ) : mine.data.rows.length === 0 ? (
         <Card padded>
-          <EmptyState icon="BookOpen" title={t(mine.data.linked ? 'No training recorded' : NOT_LINKED)} />
+          <EmptyState icon="BookOpen" title={t('No training recorded')} description={t(mine.data.linked ? 'Training sessions HR adds you to appear here.' : NOT_LINKED)} />
         </Card>
       ) : (
         mine.data.rows.map((row) => (

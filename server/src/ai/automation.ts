@@ -50,6 +50,7 @@ import {
   technicians,
   users,
 } from '../db/schema'
+import { holdTechnician } from '../db/technician-lock'
 import { systemPrincipal, withTenant, type Principal, type Tx } from '../db/tenant'
 import { insertRequisitionLines, nextCode } from '../services/procurement'
 import { granted } from '../security/actions'
@@ -271,7 +272,7 @@ async function performAction(
     }
     if (!techId) return { outcome: 'skipped', detail: 'No technician available to assign.' }
     const [tech] = await tx.select({ id: technicians.id }).from(technicians).where(and(eq(technicians.id, techId), isNull(technicians.deletedAt))).limit(1)
-    if (!tech) return { outcome: 'failed', detail: 'The technician is not in this organization.' }
+    if (!tech || !(await holdTechnician(tx, tech.id))) return { outcome: 'failed', detail: 'The technician is not in this organization.' }
     await tx.update(jobCards).set({ assignedTechId: tech.id, updatedBy: actor.userId }).where(eq(jobCards.id, jobId))
     return { outcome: 'done', detail: `Assigned to technician ${tech.id}.`, entity: 'job_card', entityId: jobId }
   }

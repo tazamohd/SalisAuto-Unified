@@ -16,10 +16,14 @@ export const AUTOMATION_TRIGGERS: readonly {
   url: string
   event: AutomationEvent
   subject: 'body' | 'param'
+  /** The one status that is the event, for a route that also answers 2xx with
+   *  a row it did not write. */
+  status?: number
 }[] = [
   { method: 'POST', url: '/api/v1/jobs', event: 'job.created', subject: 'body' },
   { method: 'POST', url: '/api/v1/jobs/:id/transition', event: 'job.stage_changed', subject: 'param' },
   { method: 'POST', url: '/api/v1/appointments', event: 'appointment.created', subject: 'body' },
+  { method: 'POST', url: '/api/v1/customer-app/bookings', event: 'appointment.created', subject: 'body', status: 201 },
   { method: 'POST', url: '/api/v1/estimates', event: 'estimate.created', subject: 'body' },
   { method: 'POST', url: '/api/v1/inventory/:id/movement', event: 'part.low_stock', subject: 'param' },
   { method: 'POST', url: '/api/v1/inventory/:id/reservation', event: 'part.low_stock', subject: 'param' },

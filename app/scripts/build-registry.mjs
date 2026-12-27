@@ -29,6 +29,7 @@ import { recordKeys, scanFile } from './lib/i18n-scan.mjs'
 import { AUTH_ENDPOINT_CALLS, AUTH_WRITE_ONLY_SOURCES } from './lib/auth-endpoints.mjs'
 import { arabicStateFrom, layoutFacts } from './lib/screen-facts.mjs'
 import { routedShells } from './lib/route-shells.mjs'
+import { ROUTE_REDIRECTS } from './lib/route-redirects.mjs'
 import { computeI18nCoverage, renderI18nCoverage } from './lib/i18n-coverage.mjs'
 import { passesScreenFrameQuery, passesTableLoading } from './lib/jsx-props.mjs'
 import {
@@ -2367,6 +2368,8 @@ for (const s of SPEC_SCREENS) {
   // which outranks the feature kit's generic rendering of the same spec.
   const owned = IMPL.domains.has(s.name)
   const external = externalFor(s.title)
+  // The router sends this address to its canonical screen (route-redirects.json).
+  const redirected = s.route in ROUTE_REDIRECTS
   entries.push({
     screenId: `F-${s.id}`,
     name: s.name,
@@ -2384,7 +2387,7 @@ for (const s of SPEC_SCREENS) {
      * route table never names. */
     shell: ROUTED_SHELLS.get(s.name) ?? 'AppShell',
     ...permissionsFor(s.name),
-    category: external ? 'EXTERNAL_DEPENDENCY' : 'PRODUCT',
+    category: redirected ? 'REDIRECT' : external ? 'EXTERNAL_DEPENDENCY' : 'PRODUCT',
     domain: 'featuremap',
     owner: DOMAIN_AGENT.featuremap,
     source: ['feature-map'],
@@ -2423,7 +2426,8 @@ for (const s of SPEC_SCREENS) {
     crud: crudOf(s.name, owned || kit),
     approval: false, export: false, print: false, notifications: false, audit: false,
     tests: testsOf(s.name, s.route),
-    e2eContent: SMOKE_CONTENT_ROUTES.has(s.route),
+    /* The smoke run holds a redirected address to its destination's text. */
+    e2eContent: SMOKE_CONTENT_ROUTES.has(ROUTE_REDIRECTS[s.route] ?? s.route),
     visualTests: false,
     accessibilityTests: AXE_SWEPT_ROUTES.has(s.route),
     securityTests: false, performanceTest: false,
@@ -2745,11 +2749,13 @@ const tabletSweep = (() => {
  * `accessibility` covered the twelve routes axe swept; the inventory sweep
  * now covers every route, which is the condition this note set for it.
  *
- * Off the ladder entirely: REFERENCE_ONLY is a category, not an achievement,
+ * Off the ladder entirely: REFERENCE_ONLY is a category, not an achievement;
+ * REDIRECT is an address that hands off to another entry's screen;
  * and an entry with an open blocker is BLOCKED wherever it would otherwise
  * sit — a blocked screen is not "nearly ready", it is stopped. */
 const ladderRungOf = (e) => {
   if (e.category === 'REFERENCE_ONLY') return 'REFERENCE_ONLY'
+  if (e.category === 'REDIRECT') return 'REDIRECT'
   if (e.status !== 'IMPLEMENTED') return e.status
   if (e.blockers.length) return 'BLOCKED'
   if (e.category !== 'PRODUCT') return 'IMPLEMENTED'
@@ -2816,6 +2822,7 @@ const totals = {
   product: product.length,
   referenceOnly: count(entries, (e) => e.category === 'REFERENCE_ONLY'),
   externalDependency: count(entries, (e) => e.category === 'EXTERNAL_DEPENDENCY'),
+  redirect: count(entries, (e) => e.category === 'REDIRECT'),
   rendered: rendered.length,
   placeholder: count(entries, (e) => e.flags.includes('PLACEHOLDER')),
   designedMobileOwed: count(entries, (e) => e.flags.includes('MOBILE_MISSING')),
@@ -2911,12 +2918,12 @@ outputs.push(write(path.join(CONTROL, 'STATUS.json'), JSON.stringify({
    * set it. It is measured now, and what it is waiting on is named, so the
    * next person reads a work item instead of a mystery. */
   statusLadder: {
-    note: 'Cumulative rungs from app/scripts/build-registry.mjs. REFERENCE_ONLY is a category ' +
-      'rather than a rung, and BLOCKED replaces whatever rung an entry with an open blocker ' +
+    note: 'Cumulative rungs from app/scripts/build-registry.mjs. REFERENCE_ONLY and REDIRECT are categories ' +
+      'rather than rungs, and BLOCKED replaces whatever rung an entry with an open blocker ' +
       'would otherwise hold.',
     rungs: Object.fromEntries(
       ['DISCOVERED', 'IMPLEMENTED', 'DATA_BACKED', 'TESTED', 'VISUAL_VERIFIED',
-       'PRODUCTION_READY', 'BLOCKED', 'REFERENCE_ONLY']
+       'PRODUCTION_READY', 'BLOCKED', 'REFERENCE_ONLY', 'REDIRECT']
         .map((rung) => [rung, count(entries, (e) => e.status === rung)])
     ),
     topRung: ladderSummary,

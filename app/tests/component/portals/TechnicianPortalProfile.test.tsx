@@ -33,6 +33,10 @@ describe('TechnicianPortalProfile', () => {
         expect(screen.getByText(t('Recent attendance')), label).toBeInTheDocument()
         expect(await screen.findByText(t('No time entries recorded')), label).toBeInTheDocument()
 
+        /* Certificates are kept, on their own page: the card leads there. */
+        expect(screen.getByRole('button', { name: t('Open my certificates') }), label).toBeInTheDocument()
+        expect(screen.queryByText(t('Certifications are not recorded')), label).toBeNull()
+
         /* Nothing failed. */
         expect(screen.queryByTestId('state-error-retry'), label).toBeNull()
       },

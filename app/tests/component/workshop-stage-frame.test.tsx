@@ -126,7 +126,10 @@ describe('JobCardDetail — header', () => {
     renderWithProviders(<JobCardDetail />, { route: '/job-card-detail', role: 'owner' })
     await screen.findByRole('heading', { level: 1, name: FIRST.id })
     const primary = await screen.findByRole('button', { name: 'Continue check-in' })
-    expect(primary.closest('.fixed')?.className).toContain('bottom-0')
+    // The bar stands on a portal's tabs. The staff shell has none, so the
+    // offset stays unset and falls back to the bottom edge.
+    expect(primary.closest('.fixed')?.className).toContain('bottom-[var(--portal-tabs-h,0px)]')
+    expect(document.documentElement.style.getPropertyValue('--portal-tabs-h')).toBe('')
     // One bar only: a second one covered the first.
     expect(screen.getByRole('button', { name: /Advance/ }).closest('.fixed, .sticky')).toBeNull()
   })

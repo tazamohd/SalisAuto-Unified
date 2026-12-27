@@ -1,4 +1,4 @@
-import { useEffect, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useRef, type ReactNode } from 'react'
 import { cn } from '@/lib/cn'
 import { Icon } from '@/components/ui/Icon'
 import { useIsMobile } from '@/lib/useMediaQuery'
@@ -11,7 +11,9 @@ import { useMobileChrome } from './MobileAppBar'
  *  `children` is the primary action — pass `<Button variant="primary"
  *  size="lg" className="flex-1">`, so its label, loading and disabled states
  *  are the Button's own. While one is mounted inside `AppShell` the tab bar
- *  steps aside and the page pads for this bar instead.
+ *  steps aside and the page pads for this bar instead. In a portal the tabs
+ *  stay, so the bar stands on them (`--portal-tabs-h`, which `PortalShell`
+ *  measures; 0 with no tabs) and the shell pads the page for both.
  *
  *  At desktop width the same actions sit in the page as a right-aligned row
  *  (end-aligned in RTL), not pinned to the viewport. */
@@ -37,23 +39,26 @@ export function BottomActionBar({
   const isMobile = useIsMobile()
   const setActionBars = useMobileChrome()?.setActionBars
   const hasNote = Boolean(note)
+  const bar = useRef<HTMLDivElement>(null)
   useEffect(() => {
-    if (!isMobile) return
-    if (setActionBars) {
-      // Inside `AppShell`, which then pads the page and sets `--bottom-bar-h`
-      // for whichever bottom bar is showing.
-      setActionBars((n) => n + 1)
-      return () => setActionBars((n) => n - 1)
-    }
+    if (!isMobile || !setActionBars) return
+    // Inside `AppShell`, which then pads the page and sets `--bottom-bar-h`
+    // for whichever bottom bar is showing.
+    setActionBars((n) => n + 1)
+    return () => setActionBars((n) => n - 1)
+  }, [setActionBars, isMobile])
+  useLayoutEffect(() => {
     // Outside it (a portal screen) nothing else owns the variable.
-    return publishBottomBarHeight(hasNote ? NOTED_ACTION_BAR_HEIGHT : ACTION_BAR_HEIGHT)
+    if (!isMobile || setActionBars) return
+    return publishPortalBarHeight(bar.current, hasNote ? NOTED_ACTION_BAR_HEIGHT : ACTION_BAR_HEIGHT)
   }, [setActionBars, isMobile, hasNote])
 
   return (
     <div
+      ref={bar}
       className={cn(
         isMobile
-          ? 'fixed inset-x-0 bottom-0 z-30 border-t border-border bg-card pt-3 pb-[calc(0.75rem+var(--safe-bottom))] ps-[calc(1rem+var(--safe-start))] pe-[calc(1rem+var(--safe-end))]'
+          ? 'fixed inset-x-0 bottom-[var(--portal-tabs-h,0px)] z-30 border-t border-border bg-card pt-3 pb-[calc(0.75rem+max(0px,var(--safe-bottom)_-_var(--portal-tabs-h,0px)))] ps-[calc(1rem+var(--safe-start))] pe-[calc(1rem+var(--safe-end))]'
           : 'flex flex-wrap items-center justify-end gap-x-3 gap-y-2',
         className
       )}
@@ -99,4 +104,21 @@ export function publishBottomBarHeight(height: string): () => void {
   const root = document.documentElement
   root.style.setProperty('--bottom-bar-h', height)
   return () => root.style.removeProperty('--bottom-bar-h')
+}
+
+/** The portal's half of the above: the room this bar and the tabs under it take
+ *  together, less the inset. The bar is measured, because its note may run to
+ *  more than one line; `fallback` stands where nothing can be measured. */
+function publishPortalBarHeight(bar: HTMLElement | null, fallback: string): () => void {
+  const publish = () => {
+    const height = bar?.offsetHeight ? `${bar.offsetHeight}px` : `${fallback} + var(--safe-bottom)`
+    publishBottomBarHeight(`calc(${height} + var(--portal-tabs-h, 0px) - var(--safe-bottom))`)
+  }
+  publish()
+  const observer = typeof ResizeObserver === 'undefined' || !bar ? null : new ResizeObserver(publish)
+  if (bar) observer?.observe(bar, { box: 'border-box' })
+  return () => {
+    observer?.disconnect()
+    document.documentElement.style.removeProperty('--bottom-bar-h')
+  }
 }

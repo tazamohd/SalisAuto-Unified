@@ -6,9 +6,10 @@ import { ulid } from 'ulid'
 import type { CustomerCardPayment, CustomerCardPaymentsResponse } from '@salis/contract'
 import { ONLINE_PAYMENT_NOT_CONFIGURED_MESSAGE } from '@salis/contract'
 import { buildApp } from '../src/app'
+import { fixedGateways } from '../src/integrations/payments'
 import { withAuthPlane } from '../src/auth/context'
 import { createDb, type DbHandle } from '../src/db/client'
-import { customers, gatewayPayments, invoices } from '../src/db/schema'
+import { branches, customers, gatewayPayments, invoices } from '../src/db/schema'
 import { withTenant, type Principal } from '../src/db/tenant'
 import { mockGateway, unconfiguredGateway, type GatewayPaymentView, type PaymentGateway } from '../src/integrations/payments'
 import { ProviderFailure } from '../src/integrations/http'
@@ -112,7 +113,7 @@ async function confirm(id: string): Promise<CustomerCardPayment> {
 
 async function webhook(paymentId: string, eventId = ulid()) {
   const [row] = await plane((tx) => tx.select().from(gatewayPayments).where(eq(gatewayPayments.id, paymentId)))
-  return call('POST', '/webhooks/payments/moyasar', '', {
+  return call('POST', `/webhooks/payments/moyasar/${SEED.orgId}`, '', {
     eventId,
     type: 'payment_paid',
     providerRef: row!.providerRef,
@@ -287,7 +288,7 @@ describe('the return and the webhook', () => {
 describe('reconciliation', () => {
   const later = (ms: number) => new Date(Date.now() + ms)
   const tick = (now: Date) =>
-    runCardReconcileTick({ db: harness.handle.db, gateway: fake.gateway, ledger: ledgerFor(null) }, now)
+    runCardReconcileTick({ db: harness.handle.db, gateways: fixedGateways(fake.gateway), ledger: ledgerFor(null) }, now)
 
   it('records a paid checkout nobody came back from, and expires an unpaid old one', async () => {
     const [paidId, openId] = [await invoice(), await invoice()]
@@ -372,7 +373,7 @@ async function unapplied(taken = 19_000) {
 }
 
 const tick = (ms: number, gateway: PaymentGateway = fake.gateway) =>
-  runCardReconcileTick({ db: harness.handle.db, gateway, ledger: ledgerFor(null) }, new Date(Date.now() + ms))
+  runCardReconcileTick({ db: harness.handle.db, gateways: fixedGateways(gateway), ledger: ledgerFor(null) }, new Date(Date.now() + ms))
 
 async function swap<K extends 'refund' | 'createCheckout'>(
   name: K,
@@ -538,7 +539,7 @@ describe('a token charge whose reply is lost', () => {
     return { id, ref, paymentId }
   }
   const paidWebhook = (ref: string, paymentId: string) =>
-    call('POST', '/webhooks/payments/moyasar', '', {
+    call('POST', `/webhooks/payments/moyasar/${SEED.orgId}`, '', {
       eventId: ulid(),
       type: 'payment_paid',
       providerRef: ref,
@@ -727,6 +728,38 @@ describe('what staff are told, and what the job leaves alone', () => {
     const first = await start(id)
     const write = plane((tx) => tx.execute(sql`update gateway_payments set status = 'maybe' where id = ${first.payment.id}`))
     await expect(write).rejects.toMatchObject({ cause: { constraint_name: 'gateway_payments_status_known' } })
+  })
+})
+
+describe('an invoice of another branch than the one in the login (0217)', () => {
+  const elsewhere = ulid()
+  beforeAll(() => plane((tx) => tx.insert(branches).values({ id: elsewhere, orgId: SEED.orgId, name: 'Olaya Branch' })))
+  const awayInvoice = async () => {
+    const id = await invoice()
+    await plane((tx) => tx.update(invoices).set({ branchId: elsewhere }).where(eq(invoices.id, id)))
+    return id
+  }
+
+  it('is paid, listed and confirmed by its customer, and closed to another', async () => {
+    const id = await awayInvoice()
+    const first = await start(id)
+    expect(first.status).toBe(201)
+    const listed = async (bearer: string) =>
+      ((await call('GET', '/customer-app/card-payments', bearer)).json() as CustomerCardPaymentsResponse).rows.some((row) => row.id === first.payment.id)
+    expect(await listed(await asAhmed())).toBe(true)
+    expect(await listed(await asFatima())).toBe(false)
+    for (const action of ['confirm', 'cancel']) {
+      expect((await call('POST', `/customer-app/card-payments/${first.payment.id}/${action}`, await asFatima())).statusCode).toBe(404)
+    }
+    fake.set(first.redirectUrl!, paid())
+    expect(await confirm(first.payment.id)).toMatchObject({ status: 'paid' })
+    expect(await booked(id)).toMatchObject({ paid: 20_000, status: 'paid', payments: 1 })
+  })
+
+  it('has its checkout cancelled by its customer', async () => {
+    const first = await start(await awayInvoice())
+    const res = await call('POST', `/customer-app/card-payments/${first.payment.id}/cancel`, await asAhmed())
+    expect(res.statusCode, res.body).toBe(200)
   })
 })
 

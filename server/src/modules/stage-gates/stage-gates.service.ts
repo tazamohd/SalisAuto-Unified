@@ -268,7 +268,8 @@ async function recordVehicleService(
  *  into, and recording it under their name would make segregation of duties
  *  refuse them the quality check later. So the move runs, and is audited,
  *  under a system principal for the caller's org (and branch, when they have
- *  one), with the trigger in the reason; the triggering event keeps its own
+ *  one; a customer's own action takes the card's branch, which need not be the
+ *  one in their login), with the trigger in the reason; the triggering event keeps its own
  *  audit row under the person. The caller's tenant context is restored straight
  *  after — the hand-off `public-approval.ts` already uses for findings, which
  *  is also what lets a customer's own action (the link, the portal) move a
@@ -283,8 +284,10 @@ export async function autoAdvanceJob(
   meta: AuditMeta,
 ): Promise<{ before: JobRow; after: JobRow } | null> {
   if (!jobCardId) return null
-  const system: Principal = principal.branchId
-    ? { ...systemPrincipal(principal.orgId, 'workshop-flow'), branchId: principal.branchId, scope: 'branch' }
+  const branchId = principal.scope === 'self' ? await repo.findJobBranch(tx, jobCardId) : principal.branchId
+  if (branchId === undefined) return null
+  const system: Principal = branchId
+    ? { ...systemPrincipal(principal.orgId, 'workshop-flow'), branchId, scope: 'branch' }
     : systemPrincipal(principal.orgId, 'workshop-flow')
   await applyTenantContext(tx, system)
   try {

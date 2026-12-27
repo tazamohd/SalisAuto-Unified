@@ -7,10 +7,11 @@
  *  as the database's `now()`, so a stamp is the transaction's clock and not
  *  the API's.
  */
-import { and, asc, eq, inArray, isNull, notInArray, sql } from 'drizzle-orm'
+import { and, asc, eq, gte, inArray, isNull, ne, or, sql } from 'drizzle-orm'
 import {
   appointments,
   branches,
+  customers,
   estimates,
   jobCards,
   jobHolds,
@@ -194,45 +195,105 @@ export async function maxTicketNumber(tx: Tx, orgId: string, branchId: string, s
   return Number(row?.max ?? 0)
 }
 
-/** The day's live entries, with the booking's time label, in arrival order. */
+/** The day's live entries, with the booking's time label and the customer
+ *  record's phone, in arrival order. */
 export function listQueueEntries(tx: Tx, serviceDate: string, branchId: string | null) {
   const entryFilters = [eq(receptionQueueEntries.serviceDate, serviceDate), isNull(receptionQueueEntries.deletedAt)]
   if (branchId) entryFilters.push(eq(receptionQueueEntries.branchId, branchId))
   return tx
-    .select({ entry: receptionQueueEntries, timeLabel: appointments.timeLabel })
+    .select({ entry: receptionQueueEntries, timeLabel: appointments.timeLabel, customerPhone: customers.phone })
     .from(receptionQueueEntries)
     .leftJoin(appointments, eq(appointments.id, receptionQueueEntries.appointmentId))
+    .leftJoin(customers, and(eq(customers.id, receptionQueueEntries.customerId), isNull(customers.deletedAt)))
     .where(and(...entryFilters))
     .orderBy(asc(receptionQueueEntries.arrivedAt), asc(receptionQueueEntries.ticketNumber))
 }
 
-/** The day's `confirmed` or `awaiting` bookings, minus those in `arrived`. */
-export function listExpectedArrivals(
-  tx: Tx,
-  serviceDate: string,
-  branchId: string | null,
-  arrived: readonly string[],
-) {
-  const expectedFilters = [
+/** A booking belongs to the branch it names, or to every branch when it names
+ *  none — the `r_branch` policy's own rule. */
+const atBranch = (branchId: string) => or(eq(appointments.branchId, branchId), isNull(appointments.branchId))
+
+/** The day's bookings that were not cancelled, in time order, each with the
+ *  ticket it arrived on (`reception_queue_entries_appointment_idx`: one). */
+export function listDayBookings(tx: Tx, serviceDate: string, branchId: string | null) {
+  const filters = [
     eq(appointments.scheduledDate, serviceDate),
     isNull(appointments.deletedAt),
-    inArray(appointments.status, ['confirmed', 'awaiting']),
+    ne(appointments.status, 'cancelled'),
   ]
-  if (branchId) expectedFilters.push(eq(appointments.branchId, branchId))
-  if (arrived.length > 0) expectedFilters.push(notInArray(appointments.id, [...arrived]))
+  if (branchId) filters.push(atBranch(branchId)!)
   return tx
     .select({
       appointmentId: appointments.id,
       timeLabel: appointments.timeLabel,
+      startMinute: appointments.startMinute,
+      customerId: appointments.customerId,
       customerName: appointments.customerName,
+      phone: customers.phone,
       vehicleLabel: appointments.vehicleLabel,
       plate: appointments.plate,
       serviceLabel: appointments.serviceLabel,
       status: appointments.status,
+      ticketId: receptionQueueEntries.id,
+      ticketJobCardId: receptionQueueEntries.jobCardId,
     })
     .from(appointments)
-    .where(and(...expectedFilters))
-    .orderBy(asc(appointments.startMinute))
+    .leftJoin(customers, and(eq(customers.id, appointments.customerId), isNull(customers.deletedAt)))
+    .leftJoin(
+      receptionQueueEntries,
+      and(eq(receptionQueueEntries.appointmentId, appointments.id), isNull(receptionQueueEntries.deletedAt)),
+    )
+    .where(and(...filters))
+    .orderBy(asc(appointments.startMinute), asc(appointments.id))
+}
+
+/** The job cards opened from these bookings, oldest first. */
+export function jobCardsOfBookings(tx: Tx, orgId: string, appointmentIds: readonly string[]) {
+  return tx
+    .select({ id: jobCards.id, appointmentId: jobCards.appointmentId })
+    .from(jobCards)
+    .where(
+      and(eq(jobCards.orgId, orgId), inArray(jobCards.appointmentId, [...appointmentIds]), isNull(jobCards.deletedAt)),
+    )
+    .orderBy(asc(jobCards.createdAt), asc(jobCards.id))
+}
+
+/** Unconfirmed bookings from `fromDate` on that a customer account made and
+ *  nobody has arrived for, soonest first. `total` counts past the limit. */
+export function listBookingRequests(tx: Tx, fromDate: string, branchId: string | null, limit: number) {
+  const filters = [
+    gte(appointments.scheduledDate, fromDate),
+    isNull(appointments.deletedAt),
+    eq(appointments.status, 'awaiting'),
+    eq(users.role, 'customer'),
+    isNull(receptionQueueEntries.id),
+  ]
+  if (branchId) filters.push(atBranch(branchId)!)
+  return tx
+    .select({
+      appointmentId: appointments.id,
+      number: appointments.number,
+      customerName: appointments.customerName,
+      phone: customers.phone,
+      vehicleLabel: appointments.vehicleLabel,
+      plate: appointments.plate,
+      serviceLabel: appointments.serviceLabel,
+      scheduledDate: appointments.scheduledDate,
+      timeLabel: appointments.timeLabel,
+      note: appointments.notes,
+      requestedAt: appointments.createdAt,
+      total: sql<number>`(count(*) over ())::int`,
+    })
+    .from(appointments)
+    .innerJoin(users, eq(users.id, appointments.createdBy))
+    .leftJoin(customers, and(eq(customers.id, appointments.customerId), isNull(customers.deletedAt)))
+    .leftJoin(
+      receptionQueueEntries,
+      and(eq(receptionQueueEntries.appointmentId, appointments.id), isNull(receptionQueueEntries.deletedAt)),
+    )
+    .where(and(...filters))
+    .orderBy(asc(appointments.scheduledDate), asc(appointments.startMinute), asc(appointments.id))
+    .limit(limit)
 }
 
 export async function insertQueueEntry(

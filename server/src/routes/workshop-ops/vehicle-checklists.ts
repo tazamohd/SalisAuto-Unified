@@ -9,6 +9,10 @@
  *  The template's points are COPIED onto the checklist when it is started, so
  *  editing a template later never rewrites a checklist that was already walked.
  *
+ *  A point may ask for more than a verdict: a reading in millimetres, a short
+ *  text, or a required photo (0213). Completion is refused while any of them is
+ *  missing, unless the point is answered "not applicable".
+ *
  *  Gated on `jobcards` with `c` or `e`: the front desk (`vc`) starts an intake
  *  checklist at the counter, the technician (`ve`) walks one in the bay — the
  *  same "either letter" reasoning the DVHC findings route applies to `e`.
@@ -20,12 +24,19 @@ import type { FastifyInstance } from 'fastify'
 import { vehicleChecklistAnswerBody, vehicleChecklistCreate } from '@salis/contract'
 import { withTenant } from '../../db/tenant'
 import { metaOf, principalOf } from '../../http/context'
+import { badRequest } from '../../http/errors'
 import { requirePermission } from '../../security/permissions'
+import type { MediaStore } from '../../storage/media'
+import { acceptWorkshopPhoto } from '../../storage/workshop-photos'
 import { presentRow, type RouteDeps } from '../collections'
 import * as checklists from '../../modules/vehicle-checklists/vehicle-checklists.service'
 import { def, parseBody, requireAnyPermission } from './shared'
 
-export function registerVehicleChecklistRoutes(app: FastifyInstance, deps: RouteDeps): void {
+export interface VehicleChecklistDeps extends RouteDeps {
+  mediaStore: MediaStore
+}
+
+export function registerVehicleChecklistRoutes(app: FastifyInstance, deps: VehicleChecklistDeps): void {
   app.post('/vehicle-checklists', async (request, reply) => {
     const principal = principalOf(request)
     requireAnyPermission(principal, [
@@ -55,6 +66,27 @@ export function registerVehicleChecklistRoutes(app: FastifyInstance, deps: Route
       const after = await checklists.recordAnswers(tx, principal, id, body, metaOf(request))
       return presentRow(def('vehicleChecklists'), principal, after as Record<string, unknown>)
     })
+  })
+
+  /** `POST /vehicle-checklists/:id/photos?item=…` — multipart, field `file`;
+   *  `item` is the key of the point the photo shows. */
+  app.post('/vehicle-checklists/:id/photos', async (request, reply) => {
+    const principal = principalOf(request)
+    requireAnyPermission(principal, [
+      ['jobcards', 'c'],
+      ['jobcards', 'e'],
+    ])
+    const { id } = request.params as { id: string }
+    const itemKey = (request.query as { item?: unknown }).item
+    if (typeof itemKey !== 'string' || !itemKey) throw badRequest('Name the point this photo shows.', 'item')
+    const photo = await acceptWorkshopPhoto(await request.file())
+
+    const created = await withTenant(deps.db, principal, async (tx) => {
+      const row = await checklists.addPhoto(tx, principal, deps.mediaStore, id, { itemKey, ...photo }, metaOf(request))
+      return presentRow(def('workshopPhotos'), principal, row as Record<string, unknown>)
+    })
+    reply.code(201)
+    return created
   })
 
   /** Counted over every checklist in scope (§A10), not a page of them. */

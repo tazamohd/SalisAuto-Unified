@@ -6,10 +6,10 @@
  *  returns rows, or `undefined` when nothing matched. The Odoo files are
  *  written by `odoo-import/`, not here.
  */
-import { and, inArray, isNull } from 'drizzle-orm'
+import { and, inArray, isNotNull, isNull, sql } from 'drizzle-orm'
 import type { PgColumn, PgTable } from 'drizzle-orm/pg-core'
 import { phoneKey, plateKey, skuKey, type GenericImportEntity } from '@salis/contract'
-import { customers, employees, parts, suppliers, vehicles, warehouseZones } from '../../db/schema'
+import { cannedJobs, customers, employees, parts, suppliers, vehicles, warehouseZones } from '../../db/schema'
 import type { Tx } from '../../db/tenant'
 
 export interface UniqueKey {
@@ -123,6 +123,31 @@ export async function findCustomersByPhone(tx: Tx, phones: string[]): Promise<{ 
       and(inArray(customers.phoneKey, [...byKey.keys()]), isNull(customers.deletedAt), isNull(customers.duplicateOfId)),
     )) as { id: string; key: string | null; name: string }[]
   return rows.flatMap((row) => (row.key === null ? [] : (byKey.get(row.key) ?? []).map((phone) => ({ id: row.id, phone, name: row.name }))))
+}
+
+/** The names of live service packages that match one of `names`, which are
+ *  already lower-case, without regard to letter case. */
+export async function findCannedJobNames(tx: Tx, names: string[]): Promise<string[]> {
+  if (names.length === 0) return []
+  const rows = await tx
+    .select({ name: cannedJobs.name })
+    .from(cannedJobs)
+    .where(and(inArray(sql`lower(${cannedJobs.name})`, names), isNull(cannedJobs.deletedAt)))
+  return rows.map((row) => row.name)
+}
+
+/** The services among `services` whose standard job time a live package
+ *  already states (`canned_jobs_standard_service_idx` allows one each). */
+export async function findStandardTimeServices(
+  tx: Tx,
+  services: NonNullable<(typeof cannedJobs.$inferSelect)['service']>[],
+): Promise<string[]> {
+  if (services.length === 0) return []
+  const rows = await tx
+    .select({ service: cannedJobs.service })
+    .from(cannedJobs)
+    .where(and(inArray(cannedJobs.service, services), isNotNull(cannedJobs.standardMinutes), isNull(cannedJobs.deletedAt)))
+  return rows.flatMap((row) => (row.service === null ? [] : [row.service]))
 }
 
 /** Inserts one imported row into `table` and returns it as stored. */

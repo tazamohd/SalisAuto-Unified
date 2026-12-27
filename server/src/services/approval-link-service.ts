@@ -98,9 +98,18 @@ export async function issueLink(
   principal: Principal,
   estimateId: string,
   now = new Date(),
+  /** The member of staff the link speaks for. A customer reopening their own
+   *  link is not its issuer: the approval page names this person as the
+   *  advisor, and a declined line is followed up by them. */
+  issuerId: string | null = principal.userId,
 ): Promise<IssuedLink> {
   const [estimate] = await tx
-    .select({ id: estimates.id, version: estimates.version, customerId: estimates.customerId })
+    .select({
+      id: estimates.id,
+      version: estimates.version,
+      customerId: estimates.customerId,
+      branchId: estimates.branchId,
+    })
     .from(estimates)
     .where(and(eq(estimates.id, estimateId), isNull(estimates.deletedAt)))
     .limit(1)
@@ -135,7 +144,9 @@ export async function issueLink(
   await tx.insert(approvalLinks).values({
     id,
     orgId: principal.orgId,
-    branchId: principal.branchId,
+    /* The estimate's branch, not the issuer's: the public page opens under the
+     * link's branch, so a link stamped with another one finds no estimate. */
+    branchId: estimate.branchId ?? principal.branchId,
     estimateId: estimate.id,
     estimateVersion: estimate.version,
     /* The customer the link is *for* — the estimate's own customer, never the
@@ -144,7 +155,7 @@ export async function issueLink(
     customerId: estimate.customerId,
     tokenHash,
     expiresAt,
-    createdBy: principal.userId,
+    createdBy: issuerId,
     updatedBy: principal.userId,
   })
 

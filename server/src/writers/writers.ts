@@ -12,6 +12,7 @@ import { and, eq, isNull, ne, sql } from 'drizzle-orm'
 import { z } from 'zod'
 import { nextDocumentCode } from '../db/document-sequences'
 import { lockBayDates, lockBaySlots, type BaySlot } from '../db/bay-lock'
+import { assertTechnicianBookable, holdTechnician } from '../db/technician-lock'
 import { assertActivatable } from '../workflow/runner'
 import { checkJobDeletable, checkPromisedTime } from '@salis/contract/rules'
 import {
@@ -152,6 +153,7 @@ import { blindIndexOrNull, context, sealOrNull } from '../security/encrypted-fie
 import { resolveBayLink, type BayChoice } from '../modules/appointment-bays/appointment-bays.service'
 import { assertFleetContractUsable } from '../modules/fleets/fleets.service'
 import { assertNotApplicableIsBare } from '../modules/inspection/not-applicable'
+import { assignEmployeeNumber } from '../modules/staff-records/staff-records.service'
 import { recordOdometerReading } from '../odometer'
 import {
   editedSingleLine,
@@ -200,6 +202,7 @@ import { timeClockPolicies } from '../db/schema'
 /* ── end pack T ── */
 /* ── BLK-013 pack U: staff scheduling & reviews ── */
 import { STAFF_WRITERS } from './staff-writers'
+import { TECHNICIAN_WRITERS } from './technician-writers'
 /* ── end pack U ── */
 /* ── finance F1-01: chart of accounts and account groups ── */
 import { COA_WRITERS } from './coa-writers'
@@ -585,7 +588,9 @@ const RAW_WRITERS: Record<string, Writer> = {
           .from(technicians)
           .where(and(eq(technicians.id, value.assignedTechId), isNull(technicians.deletedAt)))
           .limit(1)
-        if (!tech) throw badRequest('No such technician in this organization.', 'assignedTechId')
+        if (!tech || !(await holdTechnician(ctx.tx, tech.id))) {
+          throw badRequest('No such technician in this organization.', 'assignedTechId')
+        }
       }
       const odometerOverride = value.odometerOverride as
         | { reason: string; supervisorId?: string }
@@ -670,6 +675,10 @@ const RAW_WRITERS: Record<string, Writer> = {
         value.status = 'awaiting'
         value.technicianId = null
         value.technicianName = null
+      }
+      /* Only a new choice: a past booking keeps the name of someone who left. */
+      if (value.technicianId !== existing?.technicianId) {
+        await assertTechnicianBookable(ctx.tx, value.technicianId as string | null | undefined)
       }
       const merged = { ...(existing ?? {}), ...value }
       const bay = merged.bay as string | undefined
@@ -979,9 +988,10 @@ const RAW_WRITERS: Record<string, Writer> = {
       const value = { ...input } as Record<string, unknown>
       if (value.salaryHalalas !== undefined) assertMayWritePay(ctx.principal)
       /* The server assigns the employee number when one is not supplied, so a
-       * screen never invents it — `EMP-0001`, sequential within the tenant. */
+       * screen never invents it — `EMP-0001`, after the highest number the
+       * tenant holds, by the rule a staff login's record is numbered with. */
       if (!existing && !value.employeeNumber) {
-        value.employeeNumber = await nextEmployeeNumber(ctx.tx)
+        value.employeeNumber = await assignEmployeeNumber(ctx.tx, ctx.principal.orgId)
       }
       return value
     },
@@ -2093,6 +2103,7 @@ const RAW_WRITERS: Record<string, Writer> = {
    * `staff-writers.ts`. Spread here so the lifecycle guard below wraps them
    * like every other writer. */
   ...STAFF_WRITERS,
+  ...TECHNICIAN_WRITERS,
   /* ── end pack U ── */
   /* ── finance F1-01: chartOfAccounts, accountGroups — see `coa-writers.ts`. ── */
   ...COA_WRITERS,
@@ -2351,13 +2362,6 @@ async function nextCourseCode(tx: Tx, orgId: string): Promise<string> {
   await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${'training-courses:' + orgId}))`)
   const [row] = await tx.select({ value: sql<number>`count(*)::int` }).from(trainingCourses)
   return `TRN-${String((row?.value ?? 0) + 1).padStart(4, '0')}`
-}
-
-/** The next `EMP-0001` within the tenant. Counted, not a placeholder, so two
- *  employees never collide on the unique `(org_id, employee_number)` index. */
-async function nextEmployeeNumber(tx: Tx): Promise<string> {
-  const [row] = await tx.select({ value: sql<number>`count(*)::int` }).from(employees)
-  return `EMP-${String((row?.value ?? 0) + 1).padStart(4, '0')}`
 }
 
 /** Loads a payroll run the caller may see and refuses a line write against one

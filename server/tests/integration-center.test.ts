@@ -38,6 +38,8 @@ import {
 import { integrationEvents, integrations } from '../src/db/schema'
 import { loadIntegrationConfig, type IntegrationConfig } from '../src/integrations/config'
 import { buildApp } from '../src/app'
+import type { FetchLike } from '../src/integrations/http'
+import { keyValues, useSealingKey } from './card-account-fixture'
 import { startHarness, SEED, type Harness } from './harness'
 import { asPlatform } from './workshop-ops-b-helpers'
 
@@ -71,23 +73,28 @@ function mockConfig(): IntegrationConfig {
   } as NodeJS.ProcessEnv)
 }
 
-/** A config with a complete live Moyasar account, so the `live` path is
- *  reachable in a test without any real credential. The values are obvious
- *  fixtures and reach no network: no checkout is made, and the adapter only
- *  reads configuration.
- *
- *  The keys carry Moyasar's **live** prefix deliberately. `sk_test_` /
- *  `pk_test_` is Moyasar's test environment and the adapter reports it as
- *  `sandbox`, so a fixture using a test prefix cannot reach `live` — which is
- *  the point of the test below that pins exactly that. */
-function liveGatewayConfig(): IntegrationConfig {
+/** The deployment switch set to Moyasar. Each workshop's keys are stored by
+ *  the test that needs them, and `acceptingFetch` stands in for Moyasar. */
+function moyasarConfig(): IntegrationConfig {
   return loadIntegrationConfig({
     PAYMENT_GATEWAY: 'moyasar',
-    MOYASAR_SECRET_KEY: 'sk_live_fixture',
-    MOYASAR_PUBLISHABLE_KEY: 'pk_live_fixture',
-    MOYASAR_WEBHOOK_SECRET: 'whsec_fixture',
     PAYMENT_CALLBACK_URL: 'https://example.sa/pay/return',
   } as NodeJS.ProcessEnv)
+}
+
+const acceptingFetch: FetchLike = async () => new Response('{"payments":[]}', { status: 200 })
+
+/** Obvious fixtures; no network is reached. `live` and `test` are Moyasar's
+ *  own prefixes, and only a live key can reach the status `live`. */
+async function saveCardKeys(app: FastifyInstance, token: string, mode: 'live' | 'test') {
+  const res = await api(app).put('/integration-center/card_gateway/credentials', token, {
+    values: keyValues({
+      secretKey: `sk_${mode}_fixture`,
+      publishableKey: `pk_${mode}_fixture`,
+      webhookSecret: 'fixture-webhook-secret',
+    }),
+  })
+  expect(res.statusCode, res.body).toBe(200)
 }
 
 /** A deployment configured for ZATCA's mock Fatoora environment, so the
@@ -102,18 +109,6 @@ function zatcaSandboxConfig(): IntegrationConfig {
     ZATCA_MODE: 'mock',
     ZATCA_API_BASE: 'http://127.0.0.1:9/fatoora-not-contacted',
     ZATCA_KEY_ENCRYPTION_KEY: randomBytes(32).toString('base64'),
-  } as NodeJS.ProcessEnv)
-}
-
-/** The same complete account, with Moyasar's test keys. Everything the live
- *  config has, except that no card can be charged. */
-function testKeyGatewayConfig(): IntegrationConfig {
-  return loadIntegrationConfig({
-    PAYMENT_GATEWAY: 'moyasar',
-    MOYASAR_SECRET_KEY: 'sk_test_fixture',
-    MOYASAR_PUBLISHABLE_KEY: 'pk_test_fixture',
-    MOYASAR_WEBHOOK_SECRET: 'whsec_fixture',
-    PAYMENT_CALLBACK_URL: 'https://example.sa/pay/return',
   } as NodeJS.ProcessEnv)
 }
 
@@ -243,16 +238,20 @@ describe('the status rule (V5-03)', () => {
 let harness: Harness
 let mockApp: FastifyInstance
 let liveApp: FastifyInstance
-let testKeyApp: FastifyInstance
+let mockCardApp: FastifyInstance
 let zatcaApp: FastifyInstance
 
 beforeAll(async () => {
   harness = await startHarness({ integrationConfig: mockConfig() })
   mockApp = harness.app
-  liveApp = await buildApp({ db: harness.handle.db, env: harness.env, integrationConfig: liveGatewayConfig() })
+  /* Only the two card apps can seal: the rest of the file runs without a key. */
+  useSealingKey()
+  const shared = { db: harness.handle.db, env: harness.env, paymentFetch: acceptingFetch }
+  liveApp = await buildApp({ ...shared, integrationConfig: moyasarConfig() })
   await liveApp.ready()
-  testKeyApp = await buildApp({ db: harness.handle.db, env: harness.env, integrationConfig: testKeyGatewayConfig() })
-  await testKeyApp.ready()
+  mockCardApp = await buildApp({ ...shared, integrationConfig: mockConfig() })
+  await mockCardApp.ready()
+  delete process.env.AUTH_ENCRYPTION_KEY
   zatcaApp = await buildApp({ db: harness.handle.db, env: harness.env, integrationConfig: zatcaSandboxConfig() })
   await zatcaApp.ready()
 }, 180_000)
@@ -260,7 +259,7 @@ beforeAll(async () => {
 afterAll(async () => {
   /* The extra apps first: they borrow the harness's pool. */
   await liveApp?.close()
-  await testKeyApp?.close()
+  await mockCardApp?.close()
   await zatcaApp?.close()
   await harness?.close()
 })
@@ -302,9 +301,10 @@ describe('the Integration Center (V5-03)', () => {
   })
 
   it('reports a mock transport as sandbox, labelled, and never as live', async () => {
-    const app = mockApp
+    const app = mockCardApp
     {
       const token = await harness.token('owner')
+      await saveCardKeys(app, token, 'test')
       const res = await api(app).post('/integration-center/card_gateway/health-check', token)
       expect(res.statusCode, res.body).toBe(200)
       const body = res.json()
@@ -336,6 +336,7 @@ describe('the Integration Center (V5-03)', () => {
        * checked this entry. That a fresh organization reads `not_connected`
        * for the whole catalog is pinned by the first test in this file, which
        * is where that claim belongs. */
+      await saveCardKeys(app, token, 'live')
       const checked = await client.post('/integration-center/card_gateway/health-check', token)
       expect(checked.statusCode, checked.body).toBe(200)
       const row = checked.json().integration
@@ -389,8 +390,8 @@ describe('the Integration Center (V5-03)', () => {
     const app = mockApp
     {
       const token = await harness.token('owner')
-      const res = await api(app).put('/integration-center/card_gateway/credentials', token, {
-        values: { MOYASAR_SECRET_KEY: 'sk_live_should_not_be_stored' },
+      const res = await api(app).put('/integration-center/sms_whatsapp/credentials', token, {
+        values: { MESSAGING_PROVIDER_TOKEN: 'should_not_be_stored' },
       })
       expect(res.statusCode, res.body).toBe(503)
       const body = res.json()
@@ -402,9 +403,9 @@ describe('the Integration Center (V5-03)', () => {
        * deployment-scoped entry's evidence is its check — but the sealed
        * column is what a credential would live in, and nothing put one
        * there. */
-      const stored = await rowFor(harness, 'card_gateway')
+      const stored = await rowFor(harness, 'sms_whatsapp')
       expect(stored?.credentialsSealed ?? null).toBeNull()
-      expect(JSON.stringify(stored ?? {})).not.toContain('sk_live_should_not_be_stored')
+      expect(JSON.stringify(stored ?? {})).not.toContain('should_not_be_stored')
     }
   })
 
@@ -500,15 +501,16 @@ describe('the Integration Center (V5-03)', () => {
      * `sk_test_` / `pk_test_` keys cannot move money, so that told an operator
      * the gateway accepts real payments when it cannot take one — the exact
      * false `live` this work exists to delete. */
-    const app = testKeyApp
+    const app = liveApp
     {
       const token = await harness.token('owner')
+      await saveCardKeys(app, token, 'test')
       const res = await api(app).post('/integration-center/card_gateway/health-check', token)
       expect(res.statusCode, res.body).toBe(200)
       const row = res.json().integration
       expect(row.status).toBe('sandbox')
       expect(row.health.mode).toBe('sandbox')
-      expect(row.health.detail.en).toContain('test keys')
+      expect(row.health.detail.en).toContain('test secret key')
       expect(row.health.detail.ar.length).toBeGreaterThan(0)
     }
   })
@@ -567,7 +569,8 @@ describe('the Integration Center (V5-03)', () => {
     const app = liveApp
     {
       const token = await harness.token('owner')
-      const client = api(app)
+      const client = api(liveApp)
+      await saveCardKeys(app, token, 'live')
       await client.post('/integration-center/card_gateway/health-check', token)
 
       const res = await client.put('/integration-center/card_gateway/sync', token, { enabled: true })
@@ -590,16 +593,15 @@ describe('the Integration Center (V5-03)', () => {
       const client = api(app)
       await client.post('/integration-center/card_gateway/health-check', token)
 
-      for (const key of ['card_gateway', 'zatca']) {
+      for (const key of ['sms_whatsapp', 'zatca']) {
         const res = await client.del(`/integration-center/${key}/credentials`, token)
         expect(res.statusCode, `${key}: ${res.body}`).toBe(503)
         expect(res.json().error.messages.ar.length).toBeGreaterThan(0)
       }
-      /* And the gateway is still live: nothing was cleared. */
-      const stored = await rowFor(harness, 'card_gateway')
-      expect(stored?.status).toBe('live')
-      const trail = await trailFor(harness, 'card_gateway')
-      expect(trail.map((event) => event.kind)).not.toContain('credentials_cleared')
+      for (const key of ['sms_whatsapp', 'zatca']) {
+        const trail = await trailFor(harness, key)
+        expect(trail.map((event) => event.kind)).not.toContain('credentials_cleared')
+      }
     }
   })
 

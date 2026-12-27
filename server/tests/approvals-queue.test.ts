@@ -1,10 +1,11 @@
 /** F-029 (3) / DF-005 — the unified approval queue.
  *
  *  `GET /approvals` aggregates pending approvals into one shape the
- *  ApprovalInbox reads. It carries four sources — estimates (`sent`),
+ *  ApprovalInbox reads. It carries four money documents — estimates (`sent`),
  *  requisitions (`submitted`), purchase orders (`draft`) and insurance claims
- *  (`submitted`/`under_review`) — which are exactly the documents with a
- *  ceiling-gated approve endpoint behind them. Each row carries its amount and
+ *  (`submitted`/`under_review`), each with a ceiling-gated approve endpoint —
+ *  and, for a caller who may decide them, leave requests (`submitted`) and
+ *  undecided fleet contract revisions. Each row carries its amount and
  *  module so the client's `canApprove` reads honestly, the caller's standing
  *  computed server-side so the gate on the row is the gate the server would
  *  enforce (F-002), and the endpoint that decides *that* row so a mixed queue
@@ -17,7 +18,8 @@
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import type { RoleId } from '@salis/contract'
-import { startHarness, type Harness } from './harness'
+import { withAuthPlane } from '../src/auth/context'
+import { insertUser, principalId, startHarness, type Harness } from './harness'
 
 let harness: Harness
 
@@ -45,10 +47,15 @@ interface ApprovalRow {
   title: string
   party: string
   subject: string
-  amountHalalas: number
+  amountHalalas: number | null
+  note: string | null
+  leave: { type: string; days: number; startDate: string; endDate: string } | null
+  contract: { versionNo: number; currentValueHalalas: number | null; newValueHalalas: number | null } | null
   status: string
   approvePath: string
   rejectPath: string | null
+  approveBody: Record<string, string> | null
+  rejectBody: Record<string, string> | null
   submittedBy: string | null
   approval: { canApprove: boolean; ceilingHalalas: number | null; withinCeiling: boolean; isSubmitter: boolean }
 }
@@ -91,7 +98,7 @@ describe('GET /approvals', () => {
     expect(est?.amountHalalas).toBe(360000)
     expect(queue.summary.count).toBe(queue.rows.length)
     expect(queue.summary.pendingHalalas).toBe(
-      queue.rows.reduce((sum, row) => sum + row.amountHalalas, 0),
+      queue.rows.reduce((sum, row) => sum + (row.amountHalalas ?? 0), 0),
     )
     expect(queue.summary.byModule.estimates?.count).toBe(
       queue.rows.filter((row) => row.module === 'estimates').length,
@@ -320,7 +327,7 @@ describe('GET /approvals carries every source with a ceiling-gated approve route
     expect(queue.summary.byModule.procurement?.count).toBe(reqs.length + pos.length)
     expect(queue.summary.count).toBe(queue.rows.length)
     expect(queue.summary.pendingHalalas).toBe(
-      queue.rows.reduce((sum, row) => sum + row.amountHalalas, 0),
+      queue.rows.reduce((sum, row) => sum + (row.amountHalalas ?? 0), 0),
     )
     expect(queue.rows.some((row) => row.reference === raised.claim)).toBe(true)
   })
@@ -333,6 +340,159 @@ describe('GET /approvals carries every source with a ceiling-gated approve route
      * standing is worse than an absent one. */
     const queue = await queueFor('hr')
     expect(queue.rows.every((row) => row.kind !== 'payroll_run')).toBe(true)
-    expect(queue.summary.byModule.hr).toBeUndefined()
+    /* What the `hr` module does contribute is leave, and nothing else. */
+    expect(queue.rows.filter((row) => row.module === 'hr').every((row) => row.kind === 'leave_request')).toBe(true)
+  })
+})
+
+/* ------------------------------ BOARD-028: leave requests, contract revisions */
+
+describe('GET /approvals carries leave requests and contract revisions for whoever decides them', () => {
+  /** A leave decision records its approver against `users`, so the HR principal
+   *  needs the row a signed-in person always has. */
+  beforeAll(async () => {
+    await withAuthPlane(harness.handle.db, (tx) => insertUser(tx, { id: principalId('hr'), role: 'hr' }))
+  })
+
+  async function fileLeave(reason: string): Promise<string> {
+    const hr = await harness.token('hr')
+    const employees = await get('/employees?pageSize=1', hr)
+    const employeeId = (employees.json() as { rows: { _id: string }[] }).rows[0]!._id
+    const filed = await post('/leave-requests', hr, {
+      employeeId,
+      type: 'annual',
+      startDate: '2026-09-06',
+      endDate: '2026-09-09',
+      days: 4,
+      reason,
+    })
+    expect(filed.statusCode, filed.body).toBe(201)
+    return (filed.json() as { _id: string })._id
+  }
+
+  async function proposeRevision(name: string, body: Record<string, unknown> = {}): Promise<{ fleetId: string; versionId: string }> {
+    const owner = await harness.token('owner')
+    const fleet = await post('/fleets', owner, {
+      name,
+      vehicleCount: 0,
+      activeCount: 0,
+      contractStatus: 'active',
+      contractType: 'standard',
+      contractValueHalalas: 3_000_000,
+    })
+    expect(fleet.statusCode, fleet.body).toBe(201)
+    const fleetId = (fleet.json() as { _id: string })._id
+    const version = await post(`/fleets/${fleetId}/versions`, owner, {
+      contractValueHalalas: 4_500_000,
+      summary: 'Eight more vehicles',
+      ...body,
+    })
+    expect(version.statusCode, version.body).toBe(201)
+    return { fleetId, versionId: (version.json() as { _id: string })._id }
+  }
+
+  it('shows a submitted leave request to HR with its days and reason, and no amount', async () => {
+    const id = await fileLeave('Family visit')
+    const queue = await queueFor('hr')
+    const row = queue.rows.find((r) => r.entityId === id)!
+    expect(row.kind).toBe('leave_request')
+    expect(row.amountHalalas).toBeNull()
+    expect(row.note).toBe('Family visit')
+    expect(row.leave).toMatchObject({ type: 'annual', days: 4 })
+    expect(row.approval.canApprove).toBe(true)
+    /* No amount is not a zero that breaks the total. */
+    expect(queue.summary.pendingHalalas).toBe(queue.rows.reduce((sum, r) => sum + (r.amountHalalas ?? 0), 0))
+  })
+
+  it('keeps a leave reason from a role that may view HR but not decide leave', async () => {
+    const id = await fileLeave('Private matter')
+    /* manager and accountant hold `hr:vx`: they reach the leave screen, but the
+     * request is not waiting on them. */
+    for (const role of ['manager', 'accountant', 'advisor'] as const) {
+      const queue = await queueFor(role)
+      expect(queue.rows.some((r) => r.entityId === id), role).toBe(false)
+    }
+  })
+
+  it('the paths a leave row names approve one request and reject another', async () => {
+    const [first, second] = [await fileLeave('First'), await fileLeave('Second')]
+    const hr = await harness.token('hr')
+    const queue = await queueFor('hr')
+    const rowOf = (id: string) => queue.rows.find((r) => r.entityId === id)!
+
+    const approved = await post(`/${rowOf(first).approvePath}`, hr, {})
+    expect(approved.statusCode, approved.body).toBe(200)
+    const rejected = await post(`/${rowOf(second).rejectPath}`, hr, { reason: 'No cover that week' })
+    expect(rejected.statusCode, rejected.body).toBe(200)
+
+    const after = await queueFor('hr')
+    expect(after.rows.some((r) => r.entityId === first || r.entityId === second)).toBe(false)
+  })
+
+  it('shows an undecided contract revision with what it would change', async () => {
+    const { versionId } = await proposeRevision('Eastern Fleet')
+    const row = (await queueFor('manager')).rows.find((r) => r.entityId === versionId)!
+    expect(row.kind).toBe('contract_version')
+    expect(row.party).toBe('Eastern Fleet')
+    expect(row.amountHalalas).toBe(4_500_000)
+    expect(row.note).toBe('Eight more vehicles')
+    expect(row.contract).toEqual({ versionNo: 1, currentValueHalalas: 3_000_000, newValueHalalas: 4_500_000 })
+    expect(row.approval.canApprove).toBe(true)
+
+    /* The proposer sees it, and may not decide it. */
+    const mine = (await queueFor('owner')).rows.find((r) => r.entityId === versionId)!
+    expect(mine.approval).toMatchObject({ isSubmitter: true, canApprove: false })
+    /* `customers:vx` may read contracts and may not decide them. */
+    expect((await queueFor('accountant')).rows.some((r) => r.entityId === versionId)).toBe(false)
+  })
+
+  it('the path and body a revision names decide it, both ways', async () => {
+    const a = await proposeRevision('Approve Fleet')
+    const b = await proposeRevision('Reject Fleet')
+    const manager = await harness.token('manager')
+    const queue = await queueFor('manager')
+    const rowOf = (id: string) => queue.rows.find((r) => r.entityId === id)!
+
+    const approved = await post(`/${rowOf(a.versionId).approvePath}`, manager, rowOf(a.versionId).approveBody)
+    expect(approved.statusCode, approved.body).toBe(200)
+    const rejected = await post(`/${rowOf(b.versionId).rejectPath}`, manager, {
+      ...rowOf(b.versionId).rejectBody,
+      reason: 'Too steep',
+    })
+    expect(rejected.statusCode, rejected.body).toBe(200)
+
+    const fleet = async (id: string) =>
+      ((await get(`/fleets/${id}`, manager)).json() as { contractValueHalalas: number }).contractValueHalalas
+    expect(await fleet(a.fleetId)).toBe(4_500_000)
+    expect(await fleet(b.fleetId)).toBe(3_000_000)
+
+    const after = await queueFor('manager')
+    expect(after.rows.some((r) => r.entityId === a.versionId || r.entityId === b.versionId)).toBe(false)
+  })
+
+  it("does not surface another organization's leave or revisions", async () => {
+    const leave = await fileLeave('Tenant check')
+    const { versionId } = await proposeRevision('Tenant Fleet')
+    const stranger = await harness.token('owner', { orgId: '01JBBBBBBBBBBBBBBBBBBBBBB2' })
+    const queue = (await get('/approvals', stranger)).json() as Queue
+    expect(queue.rows.some((r) => r.entityId === leave || r.entityId === versionId)).toBe(false)
+  })
+
+  it('carries the note a requisition was raised with, and null when there is none', async () => {
+    const owner = await harness.token('owner')
+    const raise = async (notes?: string) => {
+      const res = await post('/procurement/requisitions', owner, {
+        requesterName: 'Bay 1',
+        ...(notes ? { notes } : {}),
+        lines: [{ description: 'Tyres', qty: 1, estUnitPriceHalalas: 40_000 }],
+      })
+      const id = (res.json() as { _id: string })._id
+      await post(`/procurement/requisitions/${id}/submit`, owner)
+      return id
+    }
+    const [noted, plain] = [await raise('For the elite fleet'), await raise()]
+    const queue = await queueFor('manager')
+    expect(queue.rows.find((r) => r.entityId === noted)!.note).toBe('For the elite fleet')
+    expect(queue.rows.find((r) => r.entityId === plain)!.note).toBeNull()
   })
 })

@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useSearchParams } from 'react-router'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 import { Icon } from '@/components/ui/Icon'
@@ -27,7 +28,9 @@ export function PortalCommunications() {
   const isMobile = useIsMobile()
   const client = useQueryClient()
   const [body, setBody] = useState('')
-  const [jobCardId, setJobCardId] = useState('')
+  const [params] = useSearchParams()
+  /* `?job=` is the job the customer was looking at when they chose to write. */
+  const [jobCardId, setJobCardId] = useState(params.get('job') ?? '')
 
   const messages = useQuery({
     queryKey: ['portal', 'customer', 'messages'],
@@ -39,8 +42,11 @@ export function PortalCommunications() {
     queryFn: () => portalApi!.customerSummary(),
     enabled: portalApi !== null,
   })
+  const jobs = summary.data?.jobs ?? []
+  /* Only a job the list can name is sent as the subject. */
+  const about = jobs.some((job) => job.id === jobCardId) ? jobCardId : ''
   const send = useMutation({
-    mutationFn: () => portalApi!.sendMessage({ body: body.trim(), ...(jobCardId ? { jobCardId } : {}) }),
+    mutationFn: () => portalApi!.sendMessage({ body: body.trim(), ...(about ? { jobCardId: about } : {}) }),
     onSuccess: () => {
       setBody('')
       setJobCardId('')
@@ -58,7 +64,6 @@ export function PortalCommunications() {
   if (messages.isError) return frame(<PortalLoadError error={messages.error} onRetry={() => void messages.refetch()} />)
   if (messages.isLoading || !messages.data) return frame(<Loading />)
 
-  const jobs = summary.data?.jobs ?? []
   /* A phone card loses a step of padding and the send action spans the
    * composer, at the full touch height, where a thumb lands. */
   const card = isMobile ? 'rounded-2xl p-4 shadow-sm' : 'rounded-2xl p-6 shadow-sm'
@@ -112,7 +117,7 @@ export function PortalCommunications() {
           {jobs.length > 0 ? (
             <label className="grid gap-1.5 text-sm text-muted">
               {t('About')}
-              <Select value={jobCardId} onChange={(event) => setJobCardId(event.target.value)} aria-label={t('About')}>
+              <Select value={about} onChange={(event) => setJobCardId(event.target.value)} aria-label={t('About')}>
                 <option value="">{t('General question')}</option>
                 {jobs.map((job) => (
                   <option key={job.id} value={job.id}>{`${job.vehicle} · ${job.code}`}</option>

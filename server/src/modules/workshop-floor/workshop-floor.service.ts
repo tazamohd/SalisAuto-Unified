@@ -8,7 +8,12 @@
 import { createHash, randomBytes } from 'node:crypto'
 import { ulid } from 'ulid'
 import {
+  BOOKING_REQUEST_LIMIT,
+  appointmentStartsAt,
+  arrivalStateOf,
   canMoveQueueEntry,
+  fieldHidden,
+  type ArrivalState,
   type BlockedWorkItem,
   type ExpectedArrival,
   type JobHoldCreate,
@@ -16,6 +21,7 @@ import {
   type JobHoldRelease,
   type JobStage,
   type ReceptionQueueEntry,
+  type ReceptionQueueRead,
   type ReceptionQueueSource,
   type ReceptionQueueStatus,
   type ReceptionQueueTransition,
@@ -261,25 +267,77 @@ export async function queue(
   principal: Principal,
   query: { date?: string; branchId?: string },
   now: Date,
-): Promise<{ serviceDate: string; generatedAt: string; entries: ReceptionQueueEntry[]; expected: ExpectedArrival[] }> {
-  const serviceDate = query.date ?? (await riyadhToday(tx))
+): Promise<ReceptionQueueRead> {
+  const today = await riyadhToday(tx)
+  const serviceDate = query.date ?? today
   const branchId = principal.branchId ?? query.branchId ?? null
+  const hidePhone = fieldHidden('Customer contact details', principal.role)
+  const hideNote = fieldHidden('Booking notes', principal.role)
+  const phoneOf = (phone: string | null) => (hidePhone ? null : phone)
 
   const rows = await repo.listQueueEntries(tx, serviceDate, branchId)
 
   let position = 0
-  const entries = rows.map(({ entry, timeLabel }) => {
+  const entries = rows.map(({ entry, timeLabel, customerPhone }) => {
     const place = entry.status === 'waiting' ? (position += 1) : null
-    return presentEntry(entry, place, timeLabel ?? null, now)
+    const shown = presentEntry(entry, place, timeLabel ?? null, now)
+    return { ...shown, phone: phoneOf(shown.phone ?? customerPhone) }
   })
 
-  /* Bookings for the day still expected at the counter: kept (not
-   * cancelled or a no-show), not yet turned into a job card (`completed`),
-   * and not already in the queue. */
-  const arrived = rows.map(({ entry }) => entry.appointmentId).filter((value): value is string => Boolean(value))
-  const expected: ExpectedArrival[] = await repo.listExpectedArrivals(tx, serviceDate, branchId, arrived)
+  const booked = await repo.listDayBookings(tx, serviceDate, branchId)
+  /* A `completed` booking opened its job card; the ticket names the card when
+   * there was one, and the card names the booking either way. */
+  const kept = booked.filter((row) => row.status === 'completed').map((row) => row.appointmentId)
+  const cards = kept.length > 0 ? await repo.jobCardsOfBookings(tx, principal.orgId, kept) : []
+  const cardOf = new Map(cards.map((card) => [card.appointmentId, card.id]))
 
-  return { serviceDate, generatedAt: now.toISOString(), entries, expected }
+  const count: Record<ArrivalState, number> = { arrived: 0, expected: 0, late: 0, no_show: 0 }
+  const listed = new Set(entries.map((entry) => entry.appointmentId))
+  const expected: ExpectedArrival[] = []
+  const settled: ExpectedArrival[] = []
+  for (const { startMinute, ticketId, ticketJobCardId, ...row } of booked) {
+    const startsAt = appointmentStartsAt(serviceDate, startMinute)
+    const state = arrivalStateOf({ status: row.status, ticketed: ticketId !== null, startsAt }, now)
+    if (!state) continue
+    count[state] += 1
+    /* Its ticket is already a line of the day's queue. */
+    if (listed.has(row.appointmentId)) continue
+    const line: ExpectedArrival = {
+      ...row,
+      phone: phoneOf(row.phone),
+      state,
+      lateMinutes: state === 'late' ? minutesSince(startsAt, now) : null,
+      jobCardId: ticketJobCardId ?? cardOf.get(row.appointmentId) ?? null,
+    }
+    if (state === 'expected' || state === 'late') expected.push(line)
+    else settled.push(line)
+  }
+
+  /* Requests are what is still to answer, so they start from today whatever
+   * day is being read. */
+  const asked = await repo.listBookingRequests(tx, today, branchId, BOOKING_REQUEST_LIMIT)
+
+  return {
+    serviceDate,
+    generatedAt: now.toISOString(),
+    entries,
+    expected,
+    settled,
+    figures: {
+      booked: count.arrived + count.expected + count.late + count.no_show,
+      arrived: count.arrived,
+      expected: count.expected,
+      late: count.late,
+      noShow: count.no_show,
+      requests: asked[0]?.total ?? 0,
+    },
+    requests: asked.map(({ total: _total, requestedAt, phone, note, ...row }) => ({
+      ...row,
+      phone: phoneOf(phone),
+      note: hideNote ? null : note,
+      requestedAt: iso(requestedAt) as string,
+    })),
+  }
 }
 
 export async function takeWalkIn(

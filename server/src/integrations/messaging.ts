@@ -1,5 +1,5 @@
-/** SMS and WhatsApp — Unifonic and Twilio as the live providers, SMSGate as a
- *  self-hosted test gateway, an honest mock, and a refusing default. Two consumers ride this module:
+/** SMS and WhatsApp — Unifonic, Twilio and Msegat as the live providers, SMSGate
+ *  as a self-hosted test gateway, an honest mock, and a refusing default. Two consumers ride this module:
  *
  *   - **Campaign dispatch** (`routes/crm.ts`), through `MessagingTransport`.
  *   - **One-time codes** (sign-in, registration, estimate approval), through
@@ -118,9 +118,11 @@ export class MessagingUnavailable extends Error {
     this.requires = requires
     const transport = requires.some((key) => key.startsWith('TWILIO_'))
       ? 'twilio'
-      : requires.some((key) => key.startsWith('SMSGATE_'))
-        ? 'smsgate'
-        : 'unifonic'
+      : requires.some((key) => key.startsWith('MSEGAT_'))
+        ? 'msegat'
+        : requires.some((key) => key.startsWith('SMSGATE_'))
+          ? 'smsgate'
+          : 'unifonic'
     this.detail =
       `Set MESSAGING_TRANSPORT=${transport} and ${requires.join(', ')}, then restart the API. ` +
       'Until then nothing is sent — no campaign, automation run or reminder — and this endpoint will keep refusing.'
@@ -295,7 +297,7 @@ export function createMessageLedger(db: Database, perNumberPerHour: number): Mes
  *  ledger row is attributed to (absent means Unifonic). `whatsapp` says
  *  whether `sendWhatsAppTemplate` can work; every WhatsApp path checks it. */
 export interface UnifonicClient {
-  readonly provider?: 'unifonic' | 'twilio' | 'smsgate'
+  readonly provider?: 'unifonic' | 'twilio' | 'msegat' | 'smsgate'
   sendSms(to: string, body: string): Promise<{ messageId: string | null }>
   sendWhatsAppTemplate(to: string, template: string, locale: Locale, params: string[]): Promise<{ messageId: string | null }>
   readonly whatsapp: boolean
@@ -500,6 +502,102 @@ function twilioVerify(config: IntegrationConfig, service: string, authorization:
     },
     async cancel(messageId) {
       await setStatus(messageId, 'canceled')
+    },
+  }
+}
+
+/* --------------------------------------------------------------- Msegat */
+
+interface MsegatSendResponse {
+  code?: string | number
+  message?: string
+}
+
+/** Msegat's published answers that an operator has to act on, in words. A
+ *  code not listed here is reported by its number alone. */
+const MSEGAT_REFUSALS: Record<string, string> = {
+  M0001: 'a required parameter is missing',
+  M0002: 'the user name or API key is not correct',
+  M0037: "this server's IP address is not registered in the Msegat account settings",
+  M0042: 'too many requests',
+  '1050': 'the message is empty',
+  '1060': 'the account balance is not enough',
+  '1061': 'the same message was sent to this number a short time ago',
+  '1064': 'the free trial sender only carries its own fixed texts',
+  '1110': 'the sender name is missing or not active',
+  '1120': 'the number is not valid, or international sending is not enabled',
+  '1140': 'the message is longer than 700 characters',
+}
+
+/** `M0042` means "the request is not processed; wait one second and send it
+ *  again", so one repeat after that wait cannot text anyone twice. */
+const MSEGAT_BUSY = 'M0042'
+const MSEGAT_BUSY_WAIT_MS = 1000
+
+/** Msegat — `POST {root}/sendsms.php`, a JSON body carrying the account's user
+ *  name and API key beside the message. https://www.msegat.com/en/api/docs/
+ *
+ *  Msegat answers HTTP 200 for a refusal too; only `code` tells them apart.
+ *  `1` is the one success, and with `reqBulkId` it is followed by the bulk id
+ *  (`1-<id>`). One number goes in each request, so that id names one message
+ *  and is what the ledger keeps. Anything else is a refusal — a 503, never a
+ *  recorded send.
+ *
+ *  The server generates, hashes and checks every code itself, so Msegat's own
+ *  OTP service is not used. SMS only (`whatsapp` is false). Msegat offers a
+ *  status query rather than a delivery-report webhook and nothing polls it
+ *  yet, so a send stops at `sent` in the ledger. */
+export function msegatClient(
+  config: IntegrationConfig,
+  fetchImpl: FetchLike = fetch,
+  sleep: (ms: number) => Promise<void> = (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
+): SmsClient {
+  const url = `${config.MSEGAT_API_BASE.replace(/\/+$/, '')}/sendsms.php`
+  const attempt = async (to: string, msg: string) => {
+    const { body } = await callProvider<MsegatSendResponse | string | null>(
+      'Msegat',
+      {
+        method: 'POST',
+        url,
+        /* `to` arrives normalised without the plus (`9665…`), as Msegat wants. */
+        body: {
+          userName: config.MSEGAT_USERNAME.trim(),
+          apiKey: config.MSEGAT_API_KEY.trim(),
+          numbers: to,
+          userSender: config.MSEGAT_SENDER.trim(),
+          msg,
+          reqBulkId: 'true',
+        },
+        retry: SMS_SEND_RETRY,
+      },
+      fetchImpl,
+    )
+    const code = body !== null && typeof body === 'object' ? String(body.code ?? '').trim() : ''
+    return { code, body }
+  }
+  return {
+    provider: 'msegat',
+    whatsapp: false,
+    async sendSms(to, text) {
+      let answer = await attempt(to, text)
+      if (answer.code === MSEGAT_BUSY) {
+        await sleep(MSEGAT_BUSY_WAIT_MS)
+        answer = await attempt(to, text)
+      }
+      const accepted = /^1(?:-(.+))?$/.exec(answer.code)
+      if (!accepted) {
+        const reason = MSEGAT_REFUSALS[answer.code]
+        const message = answer.code
+          ? `Msegat refused the message (${answer.code}${reason ? `: ${reason}` : ''}).`
+          : 'Msegat answered without a result code. No message is recorded as sent.'
+        throw new ApiError('external_dependency_unavailable', message, {
+          detail: { provider: 'msegat', upstream: answer.body },
+        })
+      }
+      return { messageId: accepted[1] ?? null }
+    },
+    async sendWhatsAppTemplate() {
+      throw new MessagingUnavailable(WHATSAPP_KEYS, 'WhatsApp through the Msegat SMS adapter')
     },
   }
 }
@@ -784,6 +882,7 @@ export function messagingTransportFor(
       return mockMessagingTransport
     case 'unifonic':
     case 'twilio':
+    case 'msegat':
     case 'smsgate': {
       if (config.messagingConfigured && live) return unifonicMessagingTransport(config, live.client, live.ledger)
       const refuse = async (): Promise<never> => {
@@ -798,6 +897,7 @@ export function messagingTransportFor(
 
 export function messagingStatus(config: IntegrationConfig, transport: MessagingTransport): IntegrationStatus {
   const twilio = config.MESSAGING_TRANSPORT === 'twilio'
+  const msegat = config.MESSAGING_TRANSPORT === 'msegat'
   const smsgate = config.MESSAGING_TRANSPORT === 'smsgate'
   return {
     id: 'messaging',
@@ -809,18 +909,22 @@ export function messagingStatus(config: IntegrationConfig, transport: MessagingT
           `${config.MESSAGING_PER_NUMBER_PER_HOUR} messages per number per hour`
         : transport.name === 'twilio'
           ? `live: Twilio SMS${config.TWILIO_VERIFY_SERVICE_SID ? ', one-time codes through Twilio Verify' : ''} (no WhatsApp, no delivery reports); ${config.MESSAGING_PER_NUMBER_PER_HOUR} messages per number per hour`
-          : transport.name === 'smsgate'
-            ? `live test gateway: SMSGate texts from a team Android phone's SIM (not a provider, no approved sender name, no WhatsApp, no delivery reports); ${config.MESSAGING_PER_NUMBER_PER_HOUR} messages per number per hour`
-            : transport.name === 'mock'
-              ? 'mock transport: dispatch accepted deterministically, no provider is called'
-              : config.MESSAGING_TRANSPORT === 'unifonic' || twilio || smsgate
-                ? `unconfigured: MESSAGING_TRANSPORT=${config.MESSAGING_TRANSPORT} but ${config.missing.messaging.join(', ')} missing`
-                : 'unconfigured: campaign, automation and reminder dispatch refuse with 503 until a provider is deployed',
+          : transport.name === 'msegat'
+            ? `live: Msegat SMS (no WhatsApp, no delivery reports); ${config.MESSAGING_PER_NUMBER_PER_HOUR} messages per number per hour`
+            : transport.name === 'smsgate'
+              ? `live test gateway: SMSGate texts from a team Android phone's SIM (not a provider, no approved sender name, no WhatsApp, no delivery reports); ${config.MESSAGING_PER_NUMBER_PER_HOUR} messages per number per hour`
+              : transport.name === 'mock'
+                ? 'mock transport: dispatch accepted deterministically, no provider is called'
+                : config.MESSAGING_TRANSPORT === 'unifonic' || twilio || msegat || smsgate
+                  ? `unconfigured: MESSAGING_TRANSPORT=${config.MESSAGING_TRANSPORT} but ${config.missing.messaging.join(', ')} missing`
+                  : 'unconfigured: campaign, automation and reminder dispatch refuse with 503 until a provider is deployed',
     dependency: twilio
       ? 'SMS provider (Twilio)'
-      : smsgate
-        ? 'SMS test gateway (SMSGate, self-hosted)'
-        : 'SMS/WhatsApp provider (Unifonic)',
+      : msegat
+        ? 'SMS provider (Msegat)'
+        : smsgate
+          ? 'SMS test gateway (SMSGate, self-hosted)'
+          : 'SMS/WhatsApp provider (Unifonic)',
   }
 }
 

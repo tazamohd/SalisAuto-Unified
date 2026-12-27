@@ -289,7 +289,7 @@ This behaviour is designed in (`PROVIDERS.md` §1):
    - **SMTP down:** invites and resets fail with 503. Existing sessions are unaffected.
    - **S3 down:** uploads fail. Nothing falls back to local disk.
 3. **Never "fix" an outage** by switching a production selector to `mock`. It fabricates success (`mock: true`) and records nothing real.
-4. **Webhook signature failures** after a secret rotation: the provider dashboard and `MOYASAR_WEBHOOK_SECRET` or `MESSAGING_WEBHOOK_SECRET` disagree. Fix the pair. Redelivered events are idempotent by event id (`webhook_events`).
+4. **Webhook signature failures** after a secret rotation: the provider dashboard disagrees with the workshop's saved Moyasar webhook secret (Integration Center) or with `MESSAGING_WEBHOOK_SECRET`. Fix the pair. Redelivered events are idempotent by event id (`webhook_events`).
 
 ### 7.5 Login throttle storms
 

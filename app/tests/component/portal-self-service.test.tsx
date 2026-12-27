@@ -213,6 +213,24 @@ describe('customer screens', () => {
     fireEvent.click(screen.getByText('Send message'))
     await waitFor(() => expect(send).toHaveBeenCalledWith({ body: 'When will it be ready?', jobCardId: 'j1' }))
   })
+
+  it('Communications: opened from a job, the message is already about that job', async () => {
+    const send = vi.fn(async () => ({ id: 'm3' }))
+    live.api = {
+      customerMessages: async () => ({ messages: [], truncated: false }),
+      customerSummary: async () => ({
+        jobs: [{ id: 'j1', code: 'A3F8B2C1', vehicle: 'Toyota Camry 2022', status: 'in_progress', stage: 'repair', updatedAt: null }],
+      }),
+      sendMessage: send,
+    }
+    const { PortalCommunications } = await import('@/screens/portals/misc/PortalCommunications')
+    renderWithProviders(<PortalCommunications />, { role: 'customer', route: '/portal-communications?job=j1' })
+    await screen.findByRole('option', { name: 'Toyota Camry 2022 · A3F8B2C1' })
+    expect(screen.getByLabelText('About')).toHaveValue('j1')
+    fireEvent.change(screen.getByLabelText('Your message'), { target: { value: 'Any news?' } })
+    fireEvent.click(screen.getByText('Send message'))
+    await waitFor(() => expect(send).toHaveBeenCalledWith({ body: 'Any news?', jobCardId: 'j1' }))
+  })
 })
 
 describe('supplier screen', () => {
@@ -380,6 +398,8 @@ describe('technician screens', () => {
     renderWithProviders(<TechnicianPortalDocumentation />, { role: 'technician' })
     expect(await screen.findByText('Front brake pad & rotor replacement')).toBeInTheDocument()
     expect(screen.getByText('Service bulletin')).toBeInTheDocument()
+    // The status is words, not the stored `in_progress`.
+    expect(screen.getByText(/^in progress$/i)).toBeInTheDocument()
   })
 
   it('Software: marks the tools that cover the technician’s own jobs', async () => {
@@ -497,6 +517,7 @@ describe('TechnicianPortalDocumentation — the phone composition', () => {
     const bulletin = screen.getByText('Service bulletin')
     expect(precedes(bulletin, title)).toBe(true)
     expect(screen.getByText('Job Card')).toBeInTheDocument()
+    expect(screen.getByText(/^in progress$/i)).toBeInTheDocument()
   })
 
   it('keeps the bulletin at the end of the wide row on a desktop', async () => {

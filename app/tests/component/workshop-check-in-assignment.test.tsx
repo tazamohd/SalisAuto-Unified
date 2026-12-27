@@ -192,12 +192,12 @@ describe('who sees the panel', () => {
     expect(assignBay).not.toHaveBeenCalled()
   })
 
-  it('is hidden on the reference card a bare check-in shows, which nobody chose', async () => {
-    record.mockReturnValue({ ...idle, data: JOB })
+  it('is hidden on a bare check-in, where nobody chose a card', async () => {
+    record.mockReturnValue({ ...idle, data: undefined })
     entity.mockReturnValue({ ...idle, data: undefined })
     collection.mockReturnValue({ ...idle, data: [] })
     renderWithProviders(<WorkshopCheckIn />, { role: 'owner', route: '/workshop-check-in' })
-    await waitFor(() => expect(screen.queryByText('Photos') ?? screen.queryByText('Vehicle Check-In')).not.toBeNull())
+    await waitFor(() => expect(screen.getByRole('heading', { level: 1, name: 'Vehicle Check-In' })).toBeInTheDocument())
     expect(screen.queryByText('Technician and bay')).not.toBeInTheDocument()
     expect(screen.queryByLabelText('Choose a bay')).not.toBeInTheDocument()
     expect(bayBoard).not.toHaveBeenCalled()

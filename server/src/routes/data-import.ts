@@ -40,6 +40,10 @@
  *  run updates and never duplicates. A dry run needs `accounting:c` or
  *  `admin:c`; a real run needs `admin:c` (no role holds both letters).
  *
+ *  **Service packages.** `canned-jobs` takes one row per labour fee or part;
+ *  the rows sharing a `name` become one canned job, priced and written by the
+ *  service `POST /canned-jobs` uses (`modules/data-import/canned-jobs.ts`).
+ *
  *  **Migration columns.** Beyond the create schema's own fields, a vehicle row
  *  may name its owner by `customerPhone`, resolved to `customerId` under the
  *  caller's RLS, and a part's `zoneCode` is checked against live zones on the
@@ -55,6 +59,7 @@
  */
 import type { FastifyInstance } from 'fastify'
 import {
+  CANNED_JOB_IMPORT_ENTITY,
   IMPORT_MAX_CHARS,
   IMPORT_SPECS,
   importEntity,
@@ -68,6 +73,7 @@ import { ApiError, badRequest, notFound } from '../http/errors'
 import { metaOf, principalOf } from '../http/context'
 import { granted, requirePermission } from '../security/permissions'
 import * as dataImport from '../modules/data-import/data-import.service'
+import { importCannedJobs } from '../modules/data-import/canned-jobs'
 
 export interface DataImportDeps {
   db: Database
@@ -125,6 +131,15 @@ export function registerDataImportRoutes(app: FastifyInstance, deps: DataImportD
     if (isOdooImportEntity(entity)) {
       return withTenant(deps.db, principal, (tx) =>
         dataImport.importOdoo(tx, principal, entity, body.data.csv, dryRun, metaOf(request)),
+      )
+    }
+
+    /* Service packages: one row is one line of a package; rows
+     * sharing a name become one canned job, priced by the same service
+     * `POST /canned-jobs` uses. Same grants, same all-or-nothing run. */
+    if (entity === CANNED_JOB_IMPORT_ENTITY) {
+      return withTenant(deps.db, principal, (tx) =>
+        importCannedJobs(tx, principal, metaOf(request), body.data.csv, dryRun),
       )
     }
 

@@ -6,6 +6,7 @@ import { inArray } from 'drizzle-orm'
 import { accountExpired } from '@salis/contract'
 import * as s from '../../db/schema'
 import { count, meta } from '../../present'
+import { openJobsOfRow, withOpenJobCounts } from '../derive'
 import { define, type CollectionDef } from '../types'
 
 export const TEAM_COLLECTIONS: readonly CollectionDef[] = [
@@ -17,9 +18,10 @@ export const TEAM_COLLECTIONS: readonly CollectionDef[] = [
     module: 'technicians',
     entity: 'technician',
     search: ['name', 'specialty'],
-    sortable: ['name', 'activeJobs', 'rating', 'createdAt'],
+    sortable: ['name', 'rating', 'createdAt'],
     filterable: [],
     defaultSort: { column: 'createdAt', dir: 'asc' },
+    exportOmit: ['skills'],
     /* Whether the person behind this row is still working here.
      *
      *  `technicians` has no status column of its own: a technician who has
@@ -48,8 +50,12 @@ export const TEAM_COLLECTIONS: readonly CollectionDef[] = [
      *  somebody who is here: the appointment board's technician picker reads
      *  this, so a name typed once cannot outlive the person it named. The
      *  server owns the rule, because only the server knows what an account's
-     *  status and expiry mean. */
-    augment: async (tx, rows) => {
+     *  status and expiry mean.
+     *
+     *  The open job cards are counted here too, from the cards themselves
+     *  (`withOpenJobCounts`). */
+    augment: async (tx, listed) => {
+      const rows = await withOpenJobCounts(tx, listed)
       const ids = rows.map((row) => String(row.userId ?? '')).filter((id) => id.length > 0)
       if (ids.length === 0) return rows.map((row) => ({ ...row, active: true }))
       const accounts = await tx
@@ -72,11 +78,15 @@ export const TEAM_COLLECTIONS: readonly CollectionDef[] = [
       ...meta(row),
       name: row.name,
       specialty: row.specialty ?? '',
-      jobs: count(row.activeJobs),
+      skills: row.skills,
+      /* Open job cards assigned to them, or null when the caller may not see
+       * this person's cards. */
+      jobs: openJobsOfRow(row),
       rating: row.rating == null ? '' : row.rating.toFixed(1),
       /* The account behind the row, read by `augment` above. */
       active: (row as typeof row & { active?: boolean }).active !== false,
     }),
+    writable: true,
   }),
 
   define({

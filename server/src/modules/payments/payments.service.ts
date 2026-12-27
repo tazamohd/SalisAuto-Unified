@@ -28,9 +28,16 @@ import { systemPrincipal, withTenant, type Principal, type Tx } from '../../db/t
 import { requireApproval } from '../../security/permissions'
 import { ApiError, badRequest, conflict, notFound, ruleViolated } from '../../http/errors'
 import type { RequestMeta } from '../../http/context'
-import { isDefiniteRefusal, type CheckoutMode, type GatewayPaymentView, type PaymentGateway } from '../../integrations/payments'
+import {
+  CHECKOUT_PAGE_TTL_MS,
+  isDefiniteRefusal,
+  type CheckoutMode,
+  type GatewayPaymentView,
+  type PaymentGateway,
+} from '../../integrations/payments'
 import {
   findGatewayPayment,
+  findGatewayPaymentByRef,
   findGatewayPaymentForWebhook,
   findGatewayRefund,
   hasUnappliedGatewayPayment,
@@ -106,6 +113,20 @@ export function balanceOf(invoice: InvoiceRow): number {
   return invoice.totalHalalas - invoice.paidHalalas - invoice.creditAppliedHalalas
 }
 
+/** Whether a gateway is the very account a payment was taken on. Nothing is
+ *  asked about a payment of any other: its "not found" would mean nothing. */
+export function sameAccount(
+  row: { provider: string; accountRef: string | null },
+  gateway: Pick<PaymentGateway, 'name' | 'accountRef'>,
+): boolean {
+  return row.provider === gateway.name && row.accountRef === (gateway.accountRef ?? null)
+}
+
+const FULL_BALANCE_ONLY = {
+  en: 'A card payment is for the full outstanding balance. Part payment by card is not offered.',
+  ar: 'الدفع بالبطاقة يكون لكامل المبلغ المستحق. لا يتوفر الدفع الجزئي بالبطاقة.',
+}
+
 /** Refuses up front, before any row is written, when there is no gateway. */
 export function assertGatewayUsable(gateway: PaymentGateway): void {
   gateway.publicConfig()
@@ -116,6 +137,7 @@ export function assertGatewayUsable(gateway: PaymentGateway): void {
 export const getInvoice = (tx: Tx, ref: string) => findInvoice(tx, ref)
 export const getGatewayPayment = (tx: Tx, id: string) => findGatewayPayment(tx, id)
 export const getGatewayPaymentForWebhook = findGatewayPaymentForWebhook
+export const getGatewayPaymentByRef = findGatewayPaymentByRef
 
 export async function gatewayPaymentsForInvoice(tx: Tx, invoiceRef: string): Promise<GatewayPaymentRow[]> {
   const invoice = await findInvoice(tx, invoiceRef)
@@ -146,15 +168,27 @@ export async function openCheckout(
   tx: Tx,
   principal: Principal,
   ledger: Pick<PaymentsLedger, 'outstanding'>,
-  input: { invoiceRef: string; mode: CheckoutMode; amountHalalas?: number; provider: string; currency: string },
+  input: {
+    invoiceRef: string
+    mode: CheckoutMode
+    amountHalalas?: number
+    provider: string
+    currency: string
+    accountRef?: string | null
+    assertStillOffered?: (tx: Tx) => Promise<void>
+  },
 ): Promise<{ row: GatewayPaymentRow; invoice: InvoiceRow; amountHalalas: number; existing: boolean }> {
+  await input.assertStillOffered?.(tx)
   const invoice = await findInvoice(tx, input.invoiceRef, true)
   const owed = await ledger.outstanding(tx, invoice)
-  const amount = input.amountHalalas ?? owed
+  const amount = owed
   /* The rule `settleInvoice` applies, so nothing is charged that the books
    * would then refuse. */
   const failure = checkPayment({ amountHalalas: amount, balanceHalalas: owed, invoiceStatus: invoice.status })
   if (failure) throw ruleViolated(failure.message, failure.field)
+  if (input.amountHalalas !== undefined && input.amountHalalas !== owed) {
+    throw ruleViolated(FULL_BALANCE_ONLY.en, 'amountHalalas', FULL_BALANCE_ONLY)
+  }
   if (await hasUnappliedGatewayPayment(tx, principal.orgId, invoice.id)) {
     throw conflict(HELD_MESSAGE.en, HELD_MESSAGE)
   }
@@ -168,6 +202,7 @@ export async function openCheckout(
       branchId: invoice.branchId,
       invoiceId: invoice.id,
       provider: input.provider,
+      accountRef: input.accountRef ?? null,
       mode: input.mode,
       amountHalalas: amount,
       currency: input.currency,
@@ -295,6 +330,15 @@ export async function applyGatewayView(
       userAgent: meta.userAgent,
     })
 
+  if (view.status === 'reversed') {
+    /* Taken and all given back at the gateway before it was recorded here:
+     * nothing is owed either way, and it was not a failed payment. */
+    const reason = 'Taken and then reversed at the gateway; nothing was recorded.'
+    const updated = await move({ status: 'cancelled', failureReason: reason })
+    await audit({ status: 'cancelled', reason })
+    return { outcome: 'failed', row: updated }
+  }
+
   if (view.status === 'failed') {
     const updated = await move({ status: 'failed', failureReason: view.failureReason ?? 'declined' })
     await audit({ status: 'failed', reason: updated.failureReason })
@@ -383,11 +427,19 @@ export async function applyGatewayView(
 /** Thrown inside a savepoint to undo a dry run. */
 class DryRun extends Error {}
 
-/** A payment can only be refunded by the gateway that took it. */
-function assertSameGateway(gp: GatewayPaymentRow, provider: string): void {
-  if (gp.provider !== provider) {
+const OTHER_ACCOUNT = {
+  en: 'This payment was taken on another Moyasar account than the one stored now. Refund it in that account’s dashboard.',
+  ar: 'أُخذت هذه الدفعة على حساب «ميسر» غير الحساب المحفوظ الآن. استردها من لوحة تحكم ذلك الحساب.',
+}
+
+type RefundingGateway = Pick<PaymentGateway, 'name' | 'accountRef' | 'assertAccountUnchanged'>
+
+/** A payment can only be refunded by the account that took it. */
+function assertSameGateway(gp: GatewayPaymentRow, gateway: Pick<PaymentGateway, 'name' | 'accountRef'>): void {
+  if (gp.provider !== gateway.name) {
     throw conflict(`This payment was taken with ${gp.provider}, which is not the running gateway. Refund it there.`)
   }
+  if (!sameAccount(gp, gateway)) throw conflict(OTHER_ACCOUNT.en, OTHER_ACCOUNT)
 }
 
 /** A refund already written under this key may go to the gateway again only
@@ -421,9 +473,16 @@ export async function reserveCardRefund(
   tx: Tx,
   principal: Principal,
   ledger: PaymentsLedger,
-  input: { creditNoteRef: string; key: string; gatewayPaymentId: string; amountHalalas?: number; provider: string },
+  input: {
+    creditNoteRef: string
+    key: string
+    gatewayPaymentId: string
+    amountHalalas?: number
+    gateway: RefundingGateway
+  },
 ): Promise<GatewayRefundRow> {
-  /* Lock order everywhere: gateway payment, invoice, credit note, refund. */
+  /* Lock order everywhere: card account, gateway payment, invoice, credit note, refund. */
+  await input.gateway.assertAccountUnchanged?.(tx)
   const gp = await findGatewayPayment(tx, input.gatewayPaymentId, true)
   const { cn } = await ledger.lockCreditNoteAndInvoice(tx, input.creditNoteRef)
   const existing = await findRefundByKeyForUpdate(tx, input.key)
@@ -441,7 +500,7 @@ export async function reserveCardRefund(
   if ((gp.status !== 'paid' && gp.status !== 'partially_refunded') || !gp.providerPaymentId) {
     throw ruleViolated('Only a captured card payment can be refunded.', 'gatewayPaymentId')
   }
-  assertSameGateway(gp, input.provider)
+  assertSameGateway(gp, input.gateway)
   const pending = await sumUnbookedRefundsOnNote(tx, cn.id)
   const amount = input.amountHalalas ?? cn.refundableHalalas - cn.refundedHalalas - pending
   if (amount <= 0) throw ruleViolated(`${cn.code} has nothing left to refund.`, 'amountHalalas')
@@ -596,8 +655,9 @@ export async function linkCreditNoteRefund(
 export async function reserveUnappliedRefund(
   tx: Tx,
   principal: Principal,
-  input: { gatewayPaymentId: string; key: string; provider: string },
+  input: { gatewayPaymentId: string; key: string; gateway: RefundingGateway },
 ): Promise<GatewayRefundRow> {
+  await input.gateway.assertAccountUnchanged?.(tx)
   const gp = await findGatewayPayment(tx, input.gatewayPaymentId, true)
   const existing = await findRefundByKeyForUpdate(tx, input.key)
   if (existing) {
@@ -610,7 +670,7 @@ export async function reserveUnappliedRefund(
   if (gp.status !== 'unapplied' || !gp.providerPaymentId) {
     throw ruleViolated('Only card money that was taken and not applied to an invoice can be refunded here.', 'gatewayPaymentId')
   }
-  assertSameGateway(gp, input.provider)
+  assertSameGateway(gp, input.gateway)
   const amount = takenBy(gp) - (await sumCommittedRefunds(tx, gp.id))
   if (amount <= 0) throw ruleViolated('A refund of this card payment is already on file.', 'gatewayPaymentId')
   requireApproval(principal, amount)
@@ -666,7 +726,7 @@ export async function auditUnappliedRefund(
 
 /** Unpaid this long after it was opened, a checkout is closed as `expired`.
  *  A late "paid" from the gateway is still applied (`CLOSED_UNPAID`). */
-export const CHECKOUT_EXPIRY_MS = 24 * 60 * 60_000
+export const CHECKOUT_EXPIRY_MS = CHECKOUT_PAGE_TTL_MS
 /** How long a row may sit without the gateway's reference before the request
  *  that was opening it is taken to have died. No page was ever shown for it. */
 export const CHECKOUT_OPENING_GRACE_MS = 60_000
@@ -729,7 +789,7 @@ export async function refreshCheckout(
   meta: AuditMeta = {},
 ): Promise<{ outcome: CaptureOutcome; row: GatewayPaymentRow }> {
   const askable = row.status === 'initiated' || CLOSED_UNPAID.includes(row.status)
-  if (!askable || !row.providerRef || row.provider !== deps.gateway.name) {
+  if (!askable || !row.providerRef || !sameAccount(row, deps.gateway)) {
     return { outcome: row.status === 'initiated' ? 'pending' : 'already', row }
   }
   const view = await deps.gateway.fetchCheckout(row.mode as CheckoutMode, row.providerRef)
@@ -760,7 +820,12 @@ export async function startCheckout(
   const { db, gateway, ledger } = deps
   for (let attempt = 0; attempt < 2; attempt += 1) {
     const opened = await withTenant(db, principal, (tx) =>
-      openCheckout(tx, principal, ledger, { ...input, provider: gateway.name }),
+      openCheckout(tx, principal, ledger, {
+        ...input,
+        provider: gateway.name,
+        accountRef: gateway.accountRef,
+        assertStillOffered: gateway.assertStillOffered?.bind(gateway),
+      }),
     )
 
     const done = opened.existing
@@ -853,7 +918,7 @@ async function takeOverOpenCheckout(
     if (age < CHECKOUT_EXPIRY_MS) throw conflict('A card payment for this invoice is still in progress.')
   } else if (
     mode === 'hosted' &&
-    open.provider === gateway.name &&
+    sameAccount(open, gateway) &&
     open.amountHalalas === opened.amountHalalas &&
     open.redirectUrl &&
     age < CHECKOUT_EXPIRY_MS
@@ -938,7 +1003,7 @@ export async function reconcileCheckouts(
   onError: (error: unknown, id: string) => void,
 ): Promise<{ checked: number; captured: number; closed: number; failures: number }> {
   const system = systemPrincipal(orgId, 'job-card-reconcile')
-  const window = reconcileWindow(now, deps.gateway.name)
+  const window = { ...reconcileWindow(now, deps.gateway.name), accountRef: deps.gateway.accountRef ?? null }
   const { rows, refunds } = await withTenant(deps.db, system, async (tx) => ({
     rows: await listGatewayPaymentsToReconcile(tx, orgId, window),
     refunds: await listGatewayRefundsToReconcile(tx, orgId, window),
@@ -999,7 +1064,7 @@ export async function resolveRefund(
   /* The gateway's reference is on file: it said yes, only our record failed. */
   if (refund.providerRefundRef) return made(refund.providerRefundRef)
 
-  assertSameGateway(gp, gateway.name)
+  assertSameGateway(gp, gateway)
   if (!gp.providerPaymentId) return { outcome: 'unknown', refund }
   const total = await gateway.fetchRefundedHalalas(gp.providerPaymentId)
   if (total === null) return { outcome: 'unknown', refund }
@@ -1079,7 +1144,7 @@ export async function recordCapturedAmount(
 ): Promise<void> {
   const { db, gateway } = deps
   const gp = await withTenant(db, actor, (tx) => findGatewayPayment(tx, gatewayPaymentId))
-  if (gp.status !== 'unapplied' || gp.capturedHalalas !== null || !gp.providerRef || gp.provider !== gateway.name) return
+  if (gp.status !== 'unapplied' || gp.capturedHalalas !== null || !gp.providerRef || !sameAccount(gp, gateway)) return
   const view = await gateway.fetchCheckout(gp.mode as CheckoutMode, gp.providerRef)
   if (view.status !== 'paid') return
   await withTenant(db, actor, (tx) =>

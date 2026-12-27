@@ -66,9 +66,10 @@ export function TechnicianPortalJobDetail() {
 
   /* Fetched by the id the link carries, under the technician's RLS scope (an
    * unassigned card is a 404, shown as not found) — not found in page 1 of
-   * the job list, where a card past row 25 vanished on reload (DEF-002). */
+   * the job list, where a card past row 25 vanished on reload (DEF-002). With
+   * no id there is no card, except the demo build's first one (API-043). */
   const requested = params.get('id')
-  const jobs = useRecord('jobs', requested)
+  const jobs = useRecord('jobs', requested, { orFirst: !isLive })
   const job = jobs.data as JobRow | undefined
 
   const [saving, setSaving] = useState(false)
@@ -113,8 +114,12 @@ export function TechnicianPortalJobDetail() {
       <Card className="p-6">
         <EmptyState
           icon="FileQuestion"
-          title={t('Job card not found')}
-          description={t('It may have been deleted, or the link is out of date.')}
+          title={t(requested ? 'Job card not found' : 'No job card chosen')}
+          description={t(
+            requested
+              ? 'It may have been deleted, or the link is out of date.'
+              : 'Open one of your jobs from the home page to work on it.',
+          )}
           action={
             <Link to="/technician-portal" className="font-action text-[13px] font-medium">
               {t('Back to Home')}
@@ -222,7 +227,7 @@ export function TechnicianPortalJobDetail() {
             <Icon name={rtl ? 'ChevronRight' : 'ChevronLeft'} size={24} />
           </Link>
           <div className="flex min-w-0 flex-col">
-            <h1 className="m-0 flex flex-wrap items-baseline gap-x-2 font-display text-lg font-bold">
+            <h1 className="m-0 flex flex-wrap items-baseline gap-x-2 font-display text-lg font-bold text-white">
               <span className="truncate">{job.veh}</span>
               <span className="font-mono text-base" dir="ltr">
                 {job.id}

@@ -134,7 +134,7 @@ describe('the technician knowledge base searches the whole library', () => {
 
   it('counts the procedures the server holds, not the page it read', async () => {
     renderWithProviders(<TechnicianKB />, { role: 'technician' })
-    expect(await screen.findByText('30 Procedures')).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Library · 30' })).toBeInTheDocument()
   })
 })
 

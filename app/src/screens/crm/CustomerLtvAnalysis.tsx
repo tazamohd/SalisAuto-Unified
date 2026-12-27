@@ -98,7 +98,7 @@ export function CustomerLtvAnalysis() {
     { header: 'Visits', cell: (r) => r.jobCards, className: 'text-end' },
     { header: 'Total Spend', cell: (r) => <HalalasCell value={r.invoicedHalalas} strong />, className: 'text-end' },
     { header: 'Paid', cell: (r) => <HalalasCell value={r.paidHalalas} />, className: 'text-end' },
-    { header: 'Last Visit', cell: (r) => r.lastInvoiceEverOn, code: true },
+    { header: 'Last Visit', cell: (r) => r.lastInvoiceEverOn ?? '—', code: true },
     {
       header: 'Lapsing',
       cell: (r) =>
@@ -149,7 +149,7 @@ export function CustomerLtvAnalysis() {
               <>
                 <MobileCardHeader title={r.name} trailing={<HalalasCell value={r.invoicedHalalas} strong />} />
                 <MobileCardRow label={t('Invoices')} value={String(r.invoiceCount)} />
-                <MobileCardRow label={t('Last Visit')} value={r.lastInvoiceEverOn} />
+                <MobileCardRow label={t('Last Visit')} value={r.lastInvoiceEverOn ?? '—'} />
               </>
             )}
           />

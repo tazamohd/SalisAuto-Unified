@@ -82,7 +82,7 @@ test.describe('Live API — the customer signs for the work', () => {
 
     /* ---- Sign. The typed surface is the one a test can drive honestly; the
      *      drawn pad is pointer input and records the same evidence row. */
-    await page.getByRole('tab', { name: 'Type' }).click()
+    await page.getByRole('tab', { name: 'Type your name' }).click()
     await page.getByRole('textbox', { name: 'Full name' }).fill(customerName)
     await page.getByRole('checkbox').check()
 

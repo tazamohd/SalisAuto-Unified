@@ -8,7 +8,19 @@
  *  shares.
  */
 import { and, eq, inArray, isNull, sql } from 'drizzle-orm'
-import { approvalLinks, customers, declinedJobs, estimateLines, estimates, users, vehicles } from '../../db/schema'
+import { CUSTOMER_VISIBLE_REVIEW_STATUSES } from '@salis/contract'
+import {
+  approvalLinks,
+  customers,
+  declinedJobs,
+  estimateLines,
+  estimates,
+  inspectionFindings,
+  inspectionMedia,
+  jobCards,
+  users,
+  vehicles,
+} from '../../db/schema'
 import type { Tx } from '../../db/tenant'
 
 export type EstimateRow = typeof estimates.$inferSelect
@@ -53,6 +65,7 @@ export async function findEstimateForPage(tx: Tx, estimateId: string) {
       customerName: estimates.customerName,
       vehicleLabel: estimates.vehicleLabel,
       vehicleId: estimates.vehicleId,
+      jobCardId: estimates.jobCardId,
     })
     .from(estimates)
     .where(sql`estimates.id = ${estimateId}`)
@@ -76,9 +89,84 @@ export function listPageLines(tx: Tx, estimateId: string) {
     .orderBy(estimateLines.sort)
 }
 
+/** The inspection findings behind these estimate lines that the advisor has
+ *  released to the customer. The columns are named one by one: the internal
+ *  note, the supervisor's note and who recorded it never leave this query. */
+export function listReleasedFindings(tx: Tx, lineIds: string[]) {
+  return tx
+    .select({
+      id: inspectionFindings.id,
+      estimateLineId: inspectionFindings.estimateLineId,
+      item: inspectionFindings.item,
+      itemAr: inspectionFindings.itemAr,
+      severity: inspectionFindings.severity,
+      customerNote: inspectionFindings.customerNote,
+      measurements: inspectionFindings.measurements,
+    })
+    .from(inspectionFindings)
+    .where(
+      and(
+        inArray(inspectionFindings.estimateLineId, lineIds),
+        inArray(inspectionFindings.reviewStatus, [...CUSTOMER_VISIBLE_REVIEW_STATUSES]),
+        isNull(inspectionFindings.deletedAt),
+      ),
+    )
+    .orderBy(inspectionFindings.createdAt, inspectionFindings.id)
+}
+
+/** The photos taken when these findings were found. Photos of the finished
+ *  repair (`after`) are not what the customer is deciding on. */
+export function listFindingPhotos(tx: Tx, findingIds: string[]) {
+  return tx
+    .select({ id: inspectionMedia.id, findingId: inspectionMedia.findingId })
+    .from(inspectionMedia)
+    .where(
+      and(
+        inArray(inspectionMedia.findingId, findingIds),
+        eq(inspectionMedia.kind, 'photo'),
+        eq(inspectionMedia.stage, 'before'),
+        isNull(inspectionMedia.deletedAt),
+      ),
+    )
+    .orderBy(inspectionMedia.createdAt, inspectionMedia.id)
+}
+
+/** One photo's stored file, only when the photo belongs to a released finding
+ *  on a live line of this estimate. */
+export async function findPhotoFile(tx: Tx, estimateId: string, photoId: string) {
+  const [row] = await tx
+    .select({ storageKey: inspectionMedia.storageKey, mimeType: inspectionMedia.mimeType })
+    .from(inspectionMedia)
+    .innerJoin(inspectionFindings, eq(inspectionFindings.id, inspectionMedia.findingId))
+    .innerJoin(estimateLines, eq(estimateLines.id, inspectionFindings.estimateLineId))
+    .where(
+      and(
+        eq(inspectionMedia.id, photoId),
+        eq(inspectionMedia.kind, 'photo'),
+        eq(inspectionMedia.stage, 'before'),
+        isNull(inspectionMedia.deletedAt),
+        inArray(inspectionFindings.reviewStatus, [...CUSTOMER_VISIBLE_REVIEW_STATUSES]),
+        isNull(inspectionFindings.deletedAt),
+        eq(estimateLines.estimateId, estimateId),
+        isNull(estimateLines.deletedAt),
+      ),
+    )
+    .limit(1)
+  return row
+}
+
+export async function findJobCode(tx: Tx, jobCardId: string): Promise<string | null> {
+  const [row] = await tx
+    .select({ code: jobCards.code })
+    .from(jobCards)
+    .where(and(eq(jobCards.id, jobCardId), isNull(jobCards.deletedAt)))
+    .limit(1)
+  return row?.code ?? null
+}
+
 export async function findCustomer(tx: Tx, customerId: string) {
   const [row] = await tx
-    .select({ name: customers.name, phone: customers.phone })
+    .select({ name: customers.name })
     .from(customers)
     .where(sql`${customers.id} = ${customerId} and ${customers.deletedAt} is null`)
     .limit(1)

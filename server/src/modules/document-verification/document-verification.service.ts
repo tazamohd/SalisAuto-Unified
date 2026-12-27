@@ -128,7 +128,13 @@ async function requireSubject(tx: Tx, subject: string, subjectId: string): Promi
 
 /* ─────────────────────────────────────────────────── the documents on a subject */
 
-export async function listDocuments(tx: Tx, vehicleId: string | null, customerId: string | null) {
+/** `driverPapers` false leaves out every document that belongs to a person. */
+export async function listDocuments(
+  tx: Tx,
+  vehicleId: string | null,
+  customerId: string | null,
+  driverPapers: boolean,
+) {
   if (vehicleId) await requireSubject(tx, 'vehicle', vehicleId)
   if (customerId) await requireSubject(tx, 'driver', customerId)
 
@@ -138,7 +144,9 @@ export async function listDocuments(tx: Tx, vehicleId: string | null, customerId
       ? { subject: 'vehicle', subjectId: vehicleId }
       : customerId
         ? { subject: 'driver', subjectId: customerId }
-        : null,
+        : driverPapers
+          ? null
+          : { subject: 'vehicle' },
   )
 
   const documents = rows.map(presentDocument)

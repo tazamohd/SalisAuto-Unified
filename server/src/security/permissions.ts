@@ -129,9 +129,18 @@ export function requireDifferentApprover(
   if (failure) throw forbidden(failure.message, { en: failure.message, ar: SELF_APPROVAL_AR })
 }
 
-export interface RedactionRule {
-  ruleField: string
-  rowKeys: readonly string[]
+/** What decides whether a role is given a field: a named `FIELD_RULES` entry,
+ *  or a grant the caller must hold in this organization's own matrix. */
+export type FieldGate =
+  | { ruleField: string; needs?: never }
+  | { needs: { module: ModuleId; action: GrantAction }; ruleField?: never }
+
+export type RedactionRule = FieldGate & { rowKeys: readonly string[] }
+
+export function withheld(principal: Principal, gate: FieldGate): boolean {
+  return gate.needs
+    ? !hasPermission(principal, gate.needs.module, gate.needs.action)
+    : fieldHidden(gate.ruleField, principal.role)
 }
 
 /** Redactions that apply to **every** presented row, whatever collection it
@@ -186,7 +195,7 @@ export function redact<T extends Record<string, unknown>>(
 ): T {
   let result = row
   for (const rule of [...rules, ...GLOBAL_REDACTIONS]) {
-    if (!fieldHidden(rule.ruleField, principal.role)) continue
+    if (!withheld(principal, rule)) continue
     for (const key of rule.rowKeys) {
       if (!(key in result)) continue
       if (result === row) result = { ...row }

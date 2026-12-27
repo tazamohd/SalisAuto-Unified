@@ -272,6 +272,10 @@ export const workshopPhotos = pgTable(
      *  with the job card in the vehicle's history. Null for QC and walkaround
      *  photos; 0136's parent CHECK holds the pairing. */
     partWarrantyId: varchar('part_warranty_id', { length: ULID_LENGTH }),
+    /** The checklist and the point of it a `checklist` photo evidences
+     *  (`drizzle/0213`). Null for every other purpose. */
+    vehicleChecklistId: varchar('vehicle_checklist_id', { length: ULID_LENGTH }),
+    checklistItemKey: varchar('checklist_item_key', { length: 40 }),
     caption: varchar('caption', { length: 200 }),
     storageKey: varchar('storage_key', { length: 255 }).notNull(),
     mimeType: varchar('mime_type', { length: 100 }).notNull(),
@@ -303,6 +307,12 @@ export const workshopPhotos = pgTable(
     byJob: index('workshop_photos_job_idx').on(t.orgId, t.jobCardId),
     byWalkaround: index('workshop_photos_walkaround_idx').on(t.orgId, t.walkaroundId),
     byPartWarranty: index('workshop_photos_part_warranty_idx').on(t.orgId, t.partWarrantyId),
+    vehicleChecklist: foreignKey({
+      name: 'workshop_photos_vehicle_checklist_fk',
+      columns: [t.orgId, t.vehicleChecklistId],
+      foreignColumns: [vehicleChecklists.orgId, vehicleChecklists.id],
+    }).onDelete('restrict'),
+    byChecklist: index('workshop_photos_checklist_idx').on(t.orgId, t.vehicleChecklistId),
   }),
 )
 
@@ -341,6 +351,7 @@ export const vehicleChecklists = pgTable(
     answers: jsonb('answers').notNull().default(sql`'[]'::jsonb`),
     status: varchar('status', { length: 16 }).notNull().default('in_progress'),
     passCount: integer('pass_count').notNull().default(0),
+    attentionCount: integer('attention_count').notNull().default(0),
     failCount: integer('fail_count').notNull().default(0),
     naCount: integer('na_count').notNull().default(0),
     completedAt: timestamp('completed_at', { withTimezone: true }),
@@ -368,6 +379,8 @@ export const vehicleChecklists = pgTable(
       columns: [t.orgId, t.vehicleId],
       foreignColumns: [vehicles.orgId, vehicles.id],
     }).onDelete('restrict'),
+    /** ADR-009: the target `workshop_photos` points at (`drizzle/0213`). */
+    orgScopedId: uniqueIndex('vehicle_checklists_org_id_key').on(t.orgId, t.id),
     byOrg: index('vehicle_checklists_org_idx').on(t.orgId, t.branchId, t.status),
     byJob: index('vehicle_checklists_job_idx').on(t.orgId, t.jobCardId),
   }),

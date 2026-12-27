@@ -5,6 +5,7 @@ export * from './approvals'
 export * from './fleet'
 export * from './inventory'
 export * from './workshop'
+export * from './customer-booking'
 export * from './loans'
 export * from './hr'
 export * from './procurement'
@@ -35,6 +36,7 @@ export * from './tools'
 /* -- end GL-10 -- */
 
 /* ── CC-02: expected duration and technician KPIs ── */
+export * from './technician-board'
 export * from './technician-kpis'
 export * from './rotation'
 /* ── end CC-02 ── */

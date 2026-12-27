@@ -2,7 +2,8 @@
  *
  *  Before this, the inbox operated on estimates alone, by listing them and
  *  filtering client-side. That does not scale to the queue the design shows,
- *  which mixes estimates, requisitions, purchase orders and insurance claims.
+ *  which mixes estimates, requisitions, purchase orders, insurance claims,
+ *  leave requests and fleet contract revisions.
  *  This endpoint aggregates them into one uniform shape.
  *
  *  Three design commitments make the later sources additive rather than
@@ -26,12 +27,16 @@
  *     endpoints that actually decide *this* row. Without them a mixed queue
  *     forces the client to re-derive the route from `kind`, and the first thing
  *     it got wrong was posting every decision to `/estimates/:id/approve`.
- *     `rejectPath` is null where the source has no reject endpoint.
+ *     `rejectPath` is null where the source has no reject endpoint. Where one
+ *     endpoint takes both decisions (a contract revision), `approveBody` and
+ *     `rejectBody` carry the word that tells them apart.
  *
  *  Gated on `approvals:v` — the module the ApprovalInbox declares. A source is
  *  only folded in when the caller also holds view on that source's own module,
  *  so an approver who may see the queue but not estimates sees no estimate rows
- *  rather than a leak.
+ *  rather than a leak. Leave requests and contract revisions ask for more: they
+ *  are folded in only for a caller who may decide them, because a leave reason
+ *  is personal.
  *
  *  **Multi-step approval (V5-09).** Requisitions may walk an approval chain
  *  (`workflow/runner.ts`) when their organization has drawn one. A chain needs

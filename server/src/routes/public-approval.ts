@@ -6,10 +6,12 @@
  *  hash lives in `approval_links.token_hash`, and every endpoint below
  *  validates it against the row before doing anything else.
  *
- *  Four endpoints, all keyed by `:token`:
+ *  The endpoints, all keyed by `:token`:
  *
  *  - `GET  /public/estimates/:token`             — load the estimate, lines,
  *      customer, vehicle, advisor and the link's expiry, for the page to render.
+ *  - `GET  /public/estimates/:token/photos/:photoId` — one inspection photo
+ *      behind a line, while the link is open.
  *  - `POST /public/estimates/:token/request-otp` — send a one-time code to the
  *      customer's phone on file.
  *  - `POST /public/estimates/:token/verify-otp` — verify `{ challengeId, code }`,
@@ -69,14 +71,17 @@ import {
 import { publicPrincipal } from '../services/approval-link-service'
 import { approvalLinkQuote, approvalLinkSign, ulid as ulidSchema } from '@salis/contract'
 import type { Database } from '../db/client'
+import type { MediaStore } from '../storage/media'
 import * as publicApproval from '../modules/public-approval/public-approval.service'
 import { lastThree } from '../modules/public-approval/public-approval.service'
 
 export interface PublicApprovalRouteDeps {
   db: Database
+  mediaStore: MediaStore
 }
 
 const tokenParam = z.object({ token: z.string().min(16).max(256) })
+const photoParams = tokenParam.extend({ photoId: ulidSchema })
 
 /** The challenge id from `/request-otp` is required: it is what binds the code
  *  to this estimate (DEF-004). A bare `{ code }` is a 400, never a fallback to
@@ -156,7 +161,29 @@ export function registerPublicApprovalRoutes(app: FastifyInstance, deps: PublicA
 
     /* From here on, every read is under the link's own tenant context. */
     const principal = publicPrincipal(found.orgId, found.link.branchId)
-    return withTenant(deps.db, principal, (tx) => publicApproval.approvalPage(tx, found.link))
+    return withTenant(deps.db, principal, (tx) => publicApproval.approvalPage(tx, principal, found.link))
+  })
+
+  /* ------------------------------------------------- inspection photo */
+
+  /** The bytes come through here rather than by a signed storage URL, so an
+   *  expired or used link stops them at once; `no-store` keeps no copy that
+   *  would outlive it. */
+  app.get('/public/estimates/:token/photos/:photoId', async (request, reply) => {
+    const parsed = photoParams.safeParse(request.params)
+    if (!parsed.success) throw badRequest('Expected a token and a photo id in the URL.')
+
+    const found = await publicApproval.openLink(deps.db, parsed.data.token)
+    if (found.kind !== 'ok') return sendLinkError(reply, request.id, found.kind)
+
+    const file = await withTenant(deps.db, publicPrincipal(found.orgId, found.link.branchId), (tx) =>
+      publicApproval.photoFile(tx, found.link, parsed.data.photoId),
+    )
+    const stream = await deps.mediaStore.read(file.storageKey, found.orgId)
+    reply.header('content-type', file.mimeType)
+    reply.header('content-disposition', 'inline')
+    reply.header('cache-control', 'no-store')
+    return reply.send(stream)
   })
 
   /* ------------------------------------------------------- request OTP */
@@ -174,7 +201,7 @@ export function registerPublicApprovalRoutes(app: FastifyInstance, deps: PublicA
        * never through this token-scoped tenant transaction. Checks first, so
        * a refused link never issues a code; audit last, after the send. */
       const principal = publicPrincipal(found.orgId, found.link.branchId)
-      const phone = await withTenant(deps.db, principal, (tx) => publicApproval.phoneToSendTo(tx, found.link.estimateId))
+      const phone = await withTenant(deps.db, principal, (tx) => publicApproval.phoneToSendTo(tx, principal, found.link.estimateId))
       /* Bound to this estimate on the `approval` row channel (DEF-004), so
        * it can neither be spent at `/auth/verify-otp` nor be satisfied by a
        * login code. Still delivered as an SMS. */
@@ -217,7 +244,7 @@ export function registerPublicApprovalRoutes(app: FastifyInstance, deps: PublicA
      * consumed whatever happens to the link write below), then the link write
      * back under the token's scope. */
     const principal = publicPrincipal(found.orgId, found.link.branchId)
-    const phone = await withTenant(deps.db, principal, (tx) => publicApproval.phoneToVerify(tx, found.link.estimateId))
+    const phone = await withTenant(deps.db, principal, (tx) => publicApproval.phoneToVerify(tx, principal, found.link.estimateId))
 
     const verdict = await verifyBoundChallengeOnAuthPlane(
       deps.db,
