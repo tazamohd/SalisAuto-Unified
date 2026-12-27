@@ -122,6 +122,7 @@ Code: `server/src/integrations/messaging.ts` (Unifonic client, message ledger, c
   - A WhatsApp campaign uses the `WHATSAPP_CAMPAIGN_TEMPLATE` template with the message as its single variable.
 - **Per-number rate limit.** Every send (OTP, campaign and email) goes through `message_deliveries`. No number may receive more than `MESSAGING_PER_NUMBER_PER_HOUR` messages in a rolling hour. The limit is enforced under a per-number advisory lock. OTP routes answer 429 with `retry-after`, and campaigns count the number as refused. Only a SHA-256 of each number and a masked form are stored.
 - **One quick retry on a momentary refusal.** Every SMS send (Unifonic, Twilio, Twilio Verify, Msegat, SMSGate) is tried once more, about 300 ms later, when the provider answers 429 or 503 or the connection never opened. A `Retry-After` up to 2 seconds is honoured; a longer one is not waited out. A timeout, a 502 or 504, or any other status is never retried, because the provider may already have sent the text and a retry would put a second code on the customer's phone (`server/src/integrations/http.ts`, `SMS_SEND_RETRY`).
+- **Test environments reach test phones only.** Everywhere but `APP_ENV=production`, every SMS and WhatsApp send (codes, links, reminders, campaigns) goes through `server/src/integrations/test-recipients.ts`, which refuses a number that is not in `MESSAGING_TEST_RECIPIENTS` before the provider is called. OTP routes answer 503 with the reason in Arabic and English, an approval link reports `test_blocked`, and campaigns count the number as refused. The `messaging` line in diagnostics says how many numbers can be reached. Email is not covered.
 - **Delivery reports.** They arrive at `POST /api/v1/webhooks/messaging/unifonic`, which:
   - requires an HMAC-SHA256 of the raw body under `MESSAGING_WEBHOOK_SECRET` in `x-unifonic-signature`;
   - moves only rows this API created, and a late `sent` never overwrites `delivered`.
@@ -144,6 +145,7 @@ Code: `server/src/integrations/messaging.ts` (Unifonic client, message ledger, c
 | `WHATSAPP_OTP_TEMPLATE`, `WHATSAPP_CAMPAIGN_TEMPLATE` | Approved template names (defaults `salis_otp`, `salis_campaign`) |
 | `OTP_SMS_CHANNEL` | `sms` (default) \| `whatsapp` |
 | `MESSAGING_PER_NUMBER_PER_HOUR` | Default 5 |
+| `MESSAGING_TEST_RECIPIENTS` | Outside `APP_ENV=production`: the only numbers a live provider may text, comma-separated. Blank means none. In production it must be blank, or the API refuses to boot |
 | `MESSAGING_DEFAULT_LOCALE` | `ar` (default) \| `en` |
 | `OTP_TRANSPORT` | Set `live` to deliver codes through the providers |
 
@@ -162,6 +164,8 @@ Code: `server/src/integrations/messaging.ts` (Unifonic client, message ledger, c
 7. Campaigns are subject to the recipient's marketing consent under the PDPL and CST rules. The API sends only to numbers the caller supplies, and it does not manage consent.
 
 ### 4.4 Testing before a provider is approved
+
+To prove the estimate approval journey on staging, follow [`ESTIMATE_APPROVAL_STAGING_TEST.md`](../29_OPERATIONS_DEVOPS/ESTIMATE_APPROVAL_STAGING_TEST.md). With any live transport below, list the test phones in `MESSAGING_TEST_RECIPIENTS` first; nothing is sent to any other number.
 
 A provider account and its sender-name approval take time (§4.3, and the CST questions in `docs/gov-access/messaging-and-otp.md`). Until they exist, three stand-ins let the code flows be exercised. None is a provider, and none replaces one in production.
 
