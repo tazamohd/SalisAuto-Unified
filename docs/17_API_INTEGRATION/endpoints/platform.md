@@ -34,7 +34,7 @@
 | GET | `/api/v1/organization` | — | token | — | — | 6 | `server/src/routes/organization.ts` |
 | GET | `/api/v1/platform/audit` | — | token | — | — | 1 | `server/src/routes/platform.ts` |
 | GET | `/api/v1/platform/impersonation` | — | token | — | — | 1 | `server/src/routes/platform-impersonation.ts` |
-| POST | `/api/v1/platform/impersonation` | — | token | — | — | 2 | `server/src/routes/platform-impersonation.ts` |
+| POST | `/api/v1/platform/impersonation` | — | token | — | — | 3 | `server/src/routes/platform-impersonation.ts` |
 | DELETE | `/api/v1/platform/impersonation/:id` | — | token | — | — | 1 | `server/src/routes/platform-impersonation.ts` |
 | GET | `/api/v1/platform/organizations` | — | token | — | — | 3 | `server/src/routes/platform.ts` |
 | GET | `/api/v1/platform/organizations/:id` | — | token | — | — | 1 | `server/src/routes/platform.ts` |

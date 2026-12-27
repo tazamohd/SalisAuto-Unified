@@ -10,7 +10,7 @@
 
 # API — admin
 
-**Status:** GENERATED · **Sources as of:** 2026-12-26 · 85 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-12-27 · 85 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -20,7 +20,7 @@
 | DELETE | `/api/v1/admin/feature-flags/:key` | admin:d | token | — | — | 1 | `server/src/routes/feature-flags.ts` |
 | PUT | `/api/v1/admin/feature-flags/:key` | admin:e | token | — | — | 1 | `server/src/routes/feature-flags.ts` |
 | GET | `/api/v1/admin/rbac-matrix` | admin:v | token | — | — | 1 | `server/src/routes/rbac-matrix.ts` |
-| POST | `/api/v1/admin/rbac-matrix` | admin:c | token | — | — | 1 | `server/src/routes/rbac-matrix.ts` |
+| POST | `/api/v1/admin/rbac-matrix` | admin:c | token | — | — | 2 | `server/src/routes/rbac-matrix.ts` |
 | GET | `/api/v1/admin/rbac-matrix/:id/history` | admin:v | token | — | — | 1 | `server/src/routes/history.ts` |
 | GET | `/api/v1/admin/rbac-matrix/:module` | admin:v | token | — | — | 1 | `server/src/routes/rbac-matrix.ts` |
 | DELETE | `/api/v1/admin/rbac-matrix/:module/:role` | admin:d | token | — | — | 3 | `server/src/routes/rbac-matrix.ts` |

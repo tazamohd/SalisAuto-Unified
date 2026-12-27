@@ -1,6 +1,6 @@
 // Design: project/workshop-flow/WorkshopSetup.dc.html
 import { useEffect, useState } from 'react'
-import { useNavigate } from 'react-router'
+import { Link, useNavigate } from 'react-router'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Button } from '@/components/ui/Button'
 import { Icon } from '@/components/ui/Icon'
@@ -8,14 +8,17 @@ import { Input } from '@/components/ui/Input'
 import { Loading, ErrorState } from '@/components/ui/States'
 import { useToast } from '@/components/ui/Toast'
 import { organizationApi, orgSettingsApi, type OrgTaxProfile } from '@/data/repository'
+import { registrationApi } from '@/data/repository/apis-registration'
 import { Field } from '@/components/shell/AuthCard'
 import { NotAvailable } from '@/components/shell/NotAvailable'
 import { cn } from '@/lib/cn'
+import { STORAGE_KEYS, readSession } from '@/lib/storage'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { Wordmark } from './AuthBrandPanel'
 import { EnglishPair } from './EnglishPair'
+import { ensureBays, readBranch, saveBranch, saveWeek, weekFrom } from './onboarding-branch'
 import { BayStepper, LogoPicker, saveFailureKey, SetupStepper, STEPS } from './onboarding-parts'
 import { blankMember, sendInvites, TeamStep, type TeamMember } from './onboarding-team'
 
@@ -32,6 +35,9 @@ const DAYS = [
   { key: 'Fri', day: 5, en: 'Friday', ar: 'الجمعة' },
 ] as const
 
+/** The day keys of a stored week, in the order the board shows them. */
+const daysOf = (days: readonly number[]): string[] => DAYS.filter((d) => days.includes(d.day)).map((d) => d.key)
+
 /** English lines the board draws beside its Arabic ones; Arabic session only. */
 const EN = { setup: 'Workshop setup · about 10 minutes' } as const
 
@@ -44,20 +50,28 @@ const vatError = (v: string) =>
 /** First-run workshop setup (`/onboarding`, `WorkshopSetup.dc.html` and its
  *  Dark and Mobile boards): business details, branch and bays, team, ready.
  *
+ *  **A partial submission, on purpose (FIX-013).** Every step saves by itself
+ *  and no field is required, so a workshop can stop half-way and come back.
+ *  The complete submission is a different thing with a different contract: the
+ *  legal registration (`registrationSubmit`: legal form, national address,
+ *  licences, authorized representative), sent from Settings and decided by a
+ *  person. This wizard never sends it; the last step says where it stands.
+ *
  *  What is stored, and where — each through a route that already exists:
  *  - business details: `PATCH /organization` (trade name, CR, VAT), read back
- *    first from `GET /organization` to fill what registration recorded;
+ *    first from `GET /organization` to fill what registration recorded; the
+ *    city goes to the main branch, `PATCH /branches/:id`;
  *  - the logo: `POST /documents/upload`, then `PUT /brand-profile`
  *    (`LogoPicker`);
+ *  - the branch name: `PATCH /branches/:id`; the bays: one
+ *    `POST /service-bays` for each that is missing;
  *  - the working week: `PATCH /org-settings/org` (`businessHours`);
  *  - the team: `POST /admin/staff` in invite mode, one call per person.
- *  The city, the branch name and the bay count have no write here —
- *  `PATCH /organization` takes no city, the server has no branch rename, and
- *  bays are records of their own (Service bays) — so the
- *  review says they were not stored. Every write needs a signed-in session and
- *  the live server; without one nothing is stored and the review says that
- *  instead of "your workshop is ready". A refusal keeps the person on the
- *  step and is said in the reading language. Fields are controlled, so Back
+ *  Every write needs a signed-in session and the live server; without one
+ *  nothing is stored and the review says that instead of "your workshop is
+ *  ready". A refusal keeps the person on the step and is said in the reading
+ *  language, and the step can be sent again. A blank or untouched field never
+ *  replaces a stored value that could not be read. Fields are controlled, so Back
  *  never loses what was typed. VAT is 15% for every Saudi workshop and is
  *  stated, not asked. */
 export function Onboarding() {
@@ -69,8 +83,11 @@ export function Onboarding() {
   const { status } = useSession()
   const canSave = organizationApi !== null && status === 'authenticated'
   const [saving, setSaving] = useState(false)
-  const [saved, setSaved] = useState({ profile: false, hours: false })
+  const [saved, setSaved] = useState({ profile: false, city: false, branch: false, bays: false, hours: false })
   const [prefilled, setPrefilled] = useState(false)
+  const [placed, setPlaced] = useState(false)
+  /** What the person changed here, as opposed to a default nobody chose. */
+  const [touched, setTouched] = useState({ city: false, days: false, times: false })
   const [step, setStep] = useState(0)
   const [why, setWhy] = useState<string | null>(null)
   const [team, setTeam] = useState<TeamMember[]>(() => [blankMember()])
@@ -101,17 +118,63 @@ export function Onboarding() {
       ...f,
       nameEn: f.nameEn || data.name,
       name: f.name || data.nameAr || '',
-      commercialRegistration: f.commercialRegistration || data.crNumber || '',
+      /* The number typed on the sign-up form a moment ago is on no record yet. */
+      commercialRegistration: f.commercialRegistration || data.crNumber || readSession(STORAGE_KEYS.pendingCrNumber) || '',
       vatNumber: f.vatNumber || data.vatNumber || '',
     }))
   }, [profile.data, prefilled])
+
+  /* The branch, its bays and the working week. A part that cannot be read
+   * stays null, and the save reads it again before writing. */
+  const stored = useQuery({
+    queryKey: ['onboarding', 'stored'],
+    queryFn: async () => {
+      const [place, settings] = await Promise.all([
+        readBranch().catch(() => null),
+        orgSettingsApi ? orgSettingsApi.admin().catch(() => null) : null,
+      ])
+      return { place, hours: settings?.org?.businessHours ?? null }
+    },
+    enabled: canSave,
+    staleTime: 0,
+    gcTime: 0,
+  })
+  useEffect(() => {
+    const data = stored.data
+    if (!data || placed) return
+    setPlaced(true)
+    const week = data.hours ? weekFrom(data.hours) : null
+    setForm((f) => ({
+      ...f,
+      branchName: f.branchName || data.place?.branch?.name || '',
+      city: touched.city ? f.city : data.place?.branch?.city || f.city,
+      bays: data.place?.bays ? Math.max(data.place.bays, 1) : f.bays,
+      ...(week ? { days: daysOf(week.days), opens: week.opens, closes: week.closes } : {}),
+    }))
+  }, [stored.data, placed, touched.city])
+  const place = stored.data?.place ?? null
+  /* Bays already on record are the least this step can count: it adds bays and
+   * never removes one. With several branches it does not count them at all. */
+  const [baysOnRecord, setBaysOnRecord] = useState(0)
+  const minBays = Math.max(baysOnRecord, place?.bays ?? 0)
+  const asksBays = place === null || place.branch === null || place.onlyBranch
+
+  const registration = useQuery({
+    queryKey: ['registration'],
+    queryFn: () => registrationApi!.read(),
+    enabled: canSave && registrationApi !== null && step === STEPS.length - 1,
+  })
+  const submitted = registration.data ? registration.data.registration !== null : null
 
   const set = <K extends keyof typeof form>(key: K) => (value: (typeof form)[K]) => {
     setWhy(null)
     setForm((f) => ({ ...f, [key]: value }))
   }
-  const toggleDay = (d: string) =>
+  const change = (part: keyof typeof touched) => setTouched((now) => ({ ...now, [part]: true }))
+  const toggleDay = (d: string) => {
+    change('days')
     set('days')(form.days.includes(d) ? form.days.filter((x) => x !== d) : [...form.days, d])
+  }
   const dayLabel = (d: (typeof DAYS)[number]) => (rtl ? d.ar : d.en)
 
   const current = STEPS[step] as (typeof STEPS)[number]
@@ -131,16 +194,29 @@ export function Onboarding() {
     }
     if (!canSave) return true
     const trade = (form.nameEn || form.name).trim()
+    /* A blank clears what is stored only when the stored value was shown here
+     * and emptied. When it could not be read, a blank means "not known". */
+    const cleared = prefilled ? null : undefined
+    const patch = Object.fromEntries(
+      Object.entries({
+        name: trade || undefined,
+        nameAr: form.name.trim() || cleared,
+        crNumber: form.commercialRegistration || cleared,
+        vatNumber: form.vatNumber || cleared,
+      }).filter(([, value]) => value !== undefined)
+    )
     setSaving(true)
     try {
-      await organizationApi!.updateProfile({
-        ...(trade ? { name: trade } : {}),
-        nameAr: form.name.trim() || null,
-        crNumber: form.commercialRegistration || null,
-        vatNumber: form.vatNumber || null,
-      })
-      await client.invalidateQueries({ queryKey: ['organization'] })
-      setSaved((s) => ({ ...s, profile: true }))
+      if (Object.keys(patch).length > 0) {
+        await organizationApi!.updateProfile(patch)
+        await client.invalidateQueries({ queryKey: ['organization'] })
+        setSaved((s) => ({ ...s, profile: true }))
+      }
+      /* A city nobody picked is sent only to a branch that has none. */
+      const before = touched.city ? null : (await readBranch()).branch
+      const branch = before?.city ? before : await saveBranch({ city: form.city })
+      if (branch) setForm((f) => ({ ...f, city: branch.city || f.city }))
+      setSaved((s) => ({ ...s, city: branch !== null }))
       return true
     } catch (error) {
       refused(error)
@@ -150,8 +226,9 @@ export function Onboarding() {
     }
   }
 
-  /** Step two writes the working week to the organization's settings. */
-  async function saveHours(): Promise<boolean> {
+  /** Step two writes the branch name, the bays and the working week. Each is
+   *  marked as it is stored, so a failure on one does not hide the others. */
+  async function saveBranchStep(): Promise<boolean> {
     if (form.days.length === 0) {
       setWhy('Pick at least one working day.')
       return false
@@ -161,16 +238,26 @@ export function Onboarding() {
       return false
     }
     if (!canSave || !orgSettingsApi) return true
-    const open = new Set(form.days)
-    const businessHours = DAYS.map((d) =>
-      open.has(d.key)
-        ? { day: d.day, closed: false, opensAt: form.opens, closesAt: form.closes }
-        : { day: d.day, closed: true, opensAt: null, closesAt: null }
-    )
     setSaving(true)
     try {
-      const admin = await orgSettingsApi.admin()
-      await orgSettingsApi.saveOrg({ businessHours }, admin.org?._version)
+      const branch = await saveBranch({ name: form.branchName.trim() })
+      if (branch) setForm((f) => ({ ...f, branchName: branch.name }))
+      setSaved((s) => ({ ...s, branch: branch !== null }))
+      if (branch && asksBays) {
+        const total = await ensureBays(form.bays)
+        if (total !== null) {
+          setBaysOnRecord(total)
+          setForm((f) => ({ ...f, bays: total }))
+        }
+        setSaved((s) => ({ ...s, bays: total !== null }))
+        await client.invalidateQueries({ queryKey: ['serviceBays'] })
+      }
+      const week = await saveWeek(
+        orgSettingsApi,
+        { days: DAYS.filter((d) => form.days.includes(d.key)).map((d) => d.day), opens: form.opens, closes: form.closes },
+        touched
+      )
+      setForm((f) => ({ ...f, days: daysOf(week.days), opens: week.opens, closes: week.closes }))
       setSaved((s) => ({ ...s, hours: true }))
       return true
     } catch (error) {
@@ -199,7 +286,7 @@ export function Onboarding() {
   }
 
   const saveCurrent = (): Promise<boolean> =>
-    current.key === 'business' ? saveProfile() : current.key === 'branch' ? saveHours() : current.key === 'team' ? saveTeam() : Promise.resolve(true)
+    current.key === 'business' ? saveProfile() : current.key === 'branch' ? saveBranchStep() : current.key === 'team' ? saveTeam() : Promise.resolve(true)
 
   const go = (index: number) => {
     setWhy(null)
@@ -220,12 +307,16 @@ export function Onboarding() {
     navigate('/dashboard', { replace: true })
   }
 
+  /* A branch may already be in a city this list does not offer. */
+  const cities: readonly string[] = (CITIES as readonly string[]).includes(form.city) ? CITIES : [form.city, ...CITIES]
+
+  const loading = canSave && (profile.isLoading || stored.isLoading)
   const teamEnabled = canSave
   const primaryLabel = last ? 'Open dashboard' : current.key === 'team' && teamEnabled ? 'Send invites' : 'Continue'
   const stepOf = `${t('Step')} ${step + 1} ${t('of')} ${STEPS.length}`
 
-  const storedNote = saved.profile || saved.hours || invitesSent > 0
-    ? 'What was saved is marked above. The city, the branch name and the bay count were not stored — add bays from Service bays and set the branch from Settings.'
+  const storedNote = Object.values(saved).some(Boolean) || invitesSent > 0
+    ? 'Everything marked Saved is stored, and you can change it later in Settings. This setup does not submit your business registration.'
     : 'This deployment does not save organization, branch or profile setup yet — nothing you entered was stored. You can configure your workshop from the Settings page once it is available.'
 
   const summary: { label: string; value: string; stored: boolean }[] = [
@@ -234,16 +325,19 @@ export function Onboarding() {
       value: [`${form.name} ${form.nameEn}`.trim(), form.commercialRegistration && `${t('Commercial Registration')} ${form.commercialRegistration}`, form.vatNumber && `${t('VAT Number')} ${form.vatNumber}`].filter(Boolean).join(' · '),
       stored: saved.profile,
     },
-    /* The organization write carries no city, and no route on this step
-     * stores one, so the city is listed on its own as not stored. */
     {
       label: 'City',
       value: t(form.city),
-      stored: false,
+      stored: saved.city,
     },
     {
       label: 'Branch and bays',
-      value: [form.branchName, `${form.bays} ${t('bays')}`, `${form.days.length} ${t('working days')}`, `${form.opens}–${form.closes}`].filter(Boolean).join(' · '),
+      value: [form.branchName, asksBays && `${form.bays} ${t('bays')}`].filter(Boolean).join(' · '),
+      stored: saved.branch && (saved.bays || !asksBays),
+    },
+    {
+      label: 'Working hours',
+      value: `${form.days.length} ${t('working days')} · ${form.opens}–${form.closes}`,
       stored: saved.hours,
     },
     { label: 'Team', value: `${invitesSent} ${t('invitations sent')}`, stored: invitesSent > 0 },
@@ -304,7 +398,7 @@ export function Onboarding() {
             <EnglishPair text={current.subEn} />
           </div>
 
-          {current.key === 'business' && canSave && profile.isLoading ? <Loading label={t('Loading your workshop details')} /> : null}
+          {current.key === 'business' && loading ? <Loading label={t('Loading your workshop details')} /> : null}
           {current.key === 'business' && canSave && profile.isError ? (
             <ErrorState
               title={t("Couldn't load your workshop details")}
@@ -312,7 +406,7 @@ export function Onboarding() {
               onRetry={() => void profile.refetch()}
             />
           ) : null}
-          {current.key === 'business' && !(canSave && profile.isLoading) ? (
+          {current.key === 'business' && !loading ? (
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <Field label={`${t('Trade name')} — ${t('Arabic')}`} htmlFor="ob-name">
                 <Input id="ob-name" dir="rtl" value={form.name} onChange={(e) => set('name')(e.target.value)} />
@@ -329,8 +423,8 @@ export function Onboarding() {
                 {vatError(form.vatNumber) ? <p role="alert" className="m-0 text-xs text-orange-ink">{t(vatError(form.vatNumber) as string)}</p> : null}
               </Field>
               <Field label={t('City')} htmlFor="ob-city">
-                <select id="ob-city" value={form.city} onChange={(e) => set('city')(e.target.value)} className="h-11 rounded border border-border bg-inset px-3 text-sm text-heading">
-                  {CITIES.map((c) => <option key={c} value={c}>{t(c)}</option>)}
+                <select id="ob-city" value={form.city} onChange={(e) => { change('city'); set('city')(e.target.value) }} className="h-11 rounded border border-border bg-inset px-3 text-sm text-heading">
+                  {cities.map((c) => <option key={c} value={c}>{t(c)}</option>)}
                 </select>
               </Field>
               <div className="sm:col-span-2">
@@ -344,7 +438,11 @@ export function Onboarding() {
               <Field label={t('Branch Name')} htmlFor="ob-branch">
                 <Input id="ob-branch" value={form.branchName} onChange={(e) => set('branchName')(e.target.value)} />
               </Field>
-              <BayStepper value={form.bays} onChange={set('bays')} />
+              {asksBays ? (
+                <BayStepper value={Math.max(form.bays, minBays)} min={minBays} onChange={set('bays')} />
+              ) : (
+                <p className="m-0 text-[13px] text-muted">{t('Your workshop has more than one branch. Add bays for each one from Service Bays.')}</p>
+              )}
               <div className="flex flex-col gap-2">
                 <span id="ob-days-label" className="text-sm font-semibold leading-5 text-heading">{t('Working days')}</span>
                 <div role="group" aria-labelledby="ob-days-label" className="flex flex-wrap gap-2">
@@ -369,10 +467,10 @@ export function Onboarding() {
               </div>
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <Field label={t('Opens')} htmlFor="ob-opens">
-                  <Input id="ob-opens" type="time" dir="ltr" value={form.opens} onChange={(e) => set('opens')(e.target.value)} />
+                  <Input id="ob-opens" type="time" dir="ltr" value={form.opens} onChange={(e) => { change('times'); set('opens')(e.target.value) }} />
                 </Field>
                 <Field label={t('Closes')} htmlFor="ob-closes">
-                  <Input id="ob-closes" type="time" dir="ltr" value={form.closes} onChange={(e) => set('closes')(e.target.value)} />
+                  <Input id="ob-closes" type="time" dir="ltr" value={form.closes} onChange={(e) => { change('times'); set('closes')(e.target.value) }} />
                 </Field>
               </div>
               <p className="m-0 flex gap-2 text-[13px] text-muted">
@@ -380,7 +478,7 @@ export function Onboarding() {
                 <span>
                   {t(
                     canSave
-                      ? 'The working days and hours are saved to your workshop settings when you continue. The branch name and bay count are not stored by this step.'
+                      ? 'The branch name, the bays and the working hours are saved when you continue. Bays are added, never removed.'
                       : 'Nothing on this step is stored without a signed-in session on the live server.'
                   )}
                 </span>
@@ -411,6 +509,31 @@ export function Onboarding() {
                     </span>
                   </li>
                 ))}
+                <li className="flex items-start gap-3 rounded-lg border border-border p-3">
+                  <span
+                    aria-hidden
+                    className={cn(
+                      'mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full',
+                      submitted ? 'bg-salis-blue text-white' : 'bg-chip text-muted'
+                    )}
+                  >
+                    <Icon name={submitted ? 'Check' : 'Minus'} size={14} strokeWidth={3} />
+                  </span>
+                  <span className="flex min-w-0 flex-col gap-0.5">
+                    <span className="text-sm font-semibold text-heading">{t('Business registration')}</span>
+                    <span className="text-[13px] text-body">
+                      {t('The legal form, national address, licences and authorized representative. It is sent for review separately from this setup.')}
+                    </span>
+                    {submitted !== null ? (
+                      <span className="text-xs text-muted">{t(submitted ? 'Submitted for review' : 'Not submitted yet')}</span>
+                    ) : null}
+                    {canSave ? (
+                      <Link to="/settings" className="inline-flex min-h-11 items-center self-start text-[13px] font-semibold text-salis-blue hover:underline">
+                        {t(submitted ? 'See the registration in Settings' : 'Complete the registration in Settings')}
+                      </Link>
+                    ) : null}
+                  </span>
+                </li>
                 <li className="flex items-start gap-3 rounded-lg border border-border p-3">
                   <span aria-hidden className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-chip text-muted">
                     <Icon name="Minus" size={14} strokeWidth={3} />
