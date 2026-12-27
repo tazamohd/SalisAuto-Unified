@@ -282,6 +282,14 @@ export const invoiceRow = appRow({
   /** `"Jul 28, 2026"`. */
   due: z.string(),
   status: invoiceStatus,
+  /** Whether the invoice is late: `isInvoiceOverdue`, answered by the server on
+   *  the organization's own day. Every screen shows this rather than the stored
+   *  status, which nothing moves when a due date goes by. */
+  overdue: z.boolean(),
+  /** The code of the invoice this one repeats, while both still bill the same
+   *  job card (`job_card_duplicate_of`, `drizzle/0184`): it is waiting for a
+   *  full credit note. Null otherwise, and always null for a customer. */
+  duplicateOf: z.string().nullable(),
   subtotalHalalas: z.number().int().min(0),
   taxHalalas: z.number().int().min(0),
   discountHalalas: z.number().int().min(0),

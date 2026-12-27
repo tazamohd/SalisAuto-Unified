@@ -10,6 +10,7 @@ import { usePagedCollection } from '@/data/useCollection'
 import { MonoId } from '@/components/ui/MonoId'
 import { StatusChip, toneOf } from '@/components/ui/StatusChip'
 import { EstimateStatusBadge, InvoiceStatusBadge } from '@/screens/registry/badges'
+import { invoiceIsLate } from '@/screens/finance/invoice-status'
 import { fromHalalas, invoiceMoney } from '@/screens/finance/money'
 import type { JobRow } from '@/screens/workshop/stages'
 import { AppNotice, AppScreenTitle } from './bits'
@@ -194,7 +195,7 @@ function Orders() {
                 <MobileCard key={invoice._id ?? `${invoice.id}-${index}`}>
                   <MobileCardHeader
                     leading={<MonoId id={invoice.id} className="text-[13px]" />}
-                    trailing={<InvoiceStatusBadge value={invoice.status} />}
+                    trailing={<InvoiceStatusBadge value={invoice.status} late={invoiceIsLate(invoice)} />}
                   />
                   <MobileCardRow label="Total" value={<Money sar={fromHalalas(money.totalHalalas)} />} />
                   {money.fromServer && money.balanceHalalas > 0 ? (
@@ -280,7 +281,7 @@ function Orders() {
                   ) : null}
                 </>
               }
-              trailing={<InvoiceStatusBadge value={invoice.status} />}
+              trailing={<InvoiceStatusBadge value={invoice.status} late={invoiceIsLate(invoice)} />}
             />
           )
         })
