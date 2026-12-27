@@ -129,6 +129,7 @@ describe('Login — server lockout navigation', () => {
     expect(JSON.parse(request.body as string)).toEqual({
       email: 'owner@example.sa',
       password: 'not-the-password',
+      rememberMe: false,
     })
   })
 })
@@ -248,7 +249,11 @@ describe('Login — an enrolled second factor', () => {
     expect(window.localStorage.getItem('salis-refresh')).toBeNull()
     expect(window.localStorage.getItem('salis-refresh-mode')).toBeNull()
     const request = fetchMock.mock.calls[0]?.[1] as RequestInit
-    expect(JSON.parse(request.body as string)).toEqual({ email: 'owner@example.sa', password: 'the-password' })
+    expect(JSON.parse(request.body as string)).toEqual({
+      email: 'owner@example.sa',
+      password: 'the-password',
+      rememberMe: false,
+    })
     expect(fetchMock).toHaveBeenCalledTimes(1)
   })
 })

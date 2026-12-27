@@ -12,7 +12,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-12-26
 
-1388 spec files containing 13202 test cases.
+1389 spec files containing 13205 test cases.
 
 ## What this document claims, and what it does not
 
@@ -22,7 +22,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
-| UNIT_OR_API | 1008 | 9609 | Handler behaviour, repository seam, presentation |
+| UNIT_OR_API | 1009 | 9612 | Handler behaviour, repository seam, presentation |
 | E2E | 157 | 992 | Whole journeys through the browser, including content assertions |
 | FINANCIAL_INTEGRITY | 85 | 917 | Money arithmetic, VAT, invoice and payment consistency |
 | CONTRACT | 68 | 766 | The shared rule functions both sides depend on |
@@ -36,7 +36,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | Surface | Suites | Cases |
 | --- | --- | --- |
 | server | 470 | 5968 |
-| app | 690 | 5703 |
+| app | 691 | 5706 |
 | browser | 176 | 1124 |
 
 ## Suites
@@ -800,6 +800,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/session-account-switch.test.tsx` | UNIT_OR_API | 3 | owner |
 | `app/tests/session-cache-isolation.test.tsx` | SECURITY | 2 | owner |
 | `app/tests/session-refresh.test.tsx` | UNIT_OR_API | 9 | owner |
+| `app/tests/session-remember-me.test.tsx` | UNIT_OR_API | 3 | — |
 | `app/tests/session-twofactor.test.tsx` | UNIT_OR_API | 6 | owner |
 | `app/tests/settings-financial-payment-terms.test.tsx` | FINANCIAL_INTEGRITY | 4 | owner, accountant |
 | `app/tests/settings-financial-settings.test.tsx` | UNIT_OR_API | 5 | owner |
