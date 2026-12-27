@@ -4,6 +4,7 @@
  *  here also asserts an empty call list. */
 import { randomUUID } from 'node:crypto'
 import { describe, expect, it } from 'vitest'
+import { assertCanDeliver, logTransport } from '../src/auth/otp'
 import { APP_ENVS } from '../src/env'
 import { ApiError } from '../src/http/errors'
 import { loadIntegrationConfig } from '../src/integrations/config'
@@ -132,6 +133,19 @@ describe('who a live provider may message outside production', () => {
     const production = messagingTransportFor(live, { client: smsClientFor(live, recipientPolicyFor(live, 'production'), fetchImpl)!, ledger })
     expect(messagingStatus(live, production).state).toContain('recipients: unrestricted (production)')
     expect(messagingStatus(live, production).state).not.toContain('MESSAGING_TEST_RECIPIENTS')
+  })
+})
+
+describe('a development deployment with no provider', () => {
+  it('is not held to the list: there is no live client to guard, and the log transport refuses no number', async () => {
+    const loaded = config({})
+    expect(smsClientFor(loaded, recipientPolicyFor(loaded, 'test'))).toBeNull()
+
+    const lines: string[] = []
+    const transport = logTransport((line) => lines.push(line))
+    expect(() => assertCanDeliver(transport, 'sms', CUSTOMER)).not.toThrow()
+    await transport.send({ channel: 'sms', destination: CUSTOMER, code: '123456' })
+    expect(lines).toEqual([expect.stringContaining('sent nowhere else')])
   })
 })
 
