@@ -12,7 +12,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-12-27
 
-1391 spec files containing 13225 test cases.
+1393 spec files containing 13251 test cases.
 
 ## What this document claims, and what it does not
 
@@ -22,7 +22,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
-| UNIT_OR_API | 1010 | 9623 | Handler behaviour, repository seam, presentation |
+| UNIT_OR_API | 1012 | 9649 | Handler behaviour, repository seam, presentation |
 | E2E | 157 | 992 | Whole journeys through the browser, including content assertions |
 | FINANCIAL_INTEGRITY | 86 | 926 | Money arithmetic, VAT, invoice and payment consistency |
 | CONTRACT | 68 | 766 | The shared rule functions both sides depend on |
@@ -35,8 +35,8 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Surface | Suites | Cases |
 | --- | --- | --- |
-| server | 471 | 5977 |
-| app | 692 | 5717 |
+| server | 472 | 5996 |
+| app | 693 | 5724 |
 | browser | 176 | 1124 |
 
 ## Suites
@@ -812,6 +812,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/settings-system-settings.test.tsx` | UNIT_OR_API | 7 | owner |
 | `app/tests/settings-user-settings.test.tsx` | UNIT_OR_API | 8 | manager |
 | `app/tests/shared-vehicle-history-route.test.tsx` | UNIT_OR_API | 2 | — |
+| `app/tests/sign-in-number.test.tsx` | UNIT_OR_API | 7 | technician, customer |
 | `app/tests/sso-login.test.tsx` | UNIT_OR_API | 9 | manager |
 | `app/tests/tax-management.test.tsx` | UNIT_OR_API | 4 | accountant, callcenter |
 | `app/tests/technician-jobs-redirect.test.tsx` | UNIT_OR_API | 2 | technician |
@@ -1358,6 +1359,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `server/tests/seed-fidelity.test.ts` | DATA_FIDELITY | 3 | owner |
 | `server/tests/service-reminders.test.ts` | UNIT_OR_API | 13 | owner, customer |
 | `server/tests/service-tracking.test.ts` | UNIT_OR_API | 14 | test, technician, customer, manager, qc |
+| `server/tests/sign-in-number.test.ts` | UNIT_OR_API | 19 | technician, superadmin, customer |
 | `server/tests/signup-finance-e2e.test.ts` | FINANCIAL_INTEGRITY | 6 | owner |
 | `server/tests/sso-ssrf.test.ts` | UNIT_OR_API | 11 | owner |
 | `server/tests/staff-duplicate-name.test.ts` | UNIT_OR_API | 4 | customer, owner, advisor |

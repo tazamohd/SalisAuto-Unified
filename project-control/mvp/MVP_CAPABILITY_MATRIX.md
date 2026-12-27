@@ -61,7 +61,7 @@ Screens are attributed by surface, then permission module, then domain; endpoint
 | CAP-HR | HR_ADMIN | NOT_FROZEN | FULL | 4 | 4 | 83 |
 | CAP-HR | MINIMUM_MECHANICS | MVP_REQUIRED | MVP | 13 | 13 | 68 |
 | CAP-HR | PAYROLL | POST_MVP | FULL | 3 | 3 | 20 |
-| CAP-IDENTITY | AUTH | MVP_REQUIRED | MVP | 30 | 14 | 47 |
+| CAP-IDENTITY | AUTH | MVP_REQUIRED | MVP | 30 | 14 | 51 |
 | CAP-INVENTORY | ALL | MVP_REQUIRED | MVP | 13 | 13 | 75 |
 | CAP-PLATFORM | CORE | MVP_REQUIRED | MVP | 53 | 51 | 243 |
 | CAP-PLATFORM | EXTERNAL | EXTERNAL_DEPENDENCY | FULL | 1 | 1 | 0 |
@@ -81,7 +81,7 @@ Screens are attributed by surface, then permission module, then domain; endpoint
 
 ## Reconciliation
 
-Screens: 474 of 474 attributed. Endpoints: 1675 of 1675. Both are asserted by `app/tests/mvp-scope-reconciliation.test.ts`; a screen or endpoint that maps nowhere fails this script before it writes.
+Screens: 474 of 474 attributed. Endpoints: 1679 of 1679. Both are asserted by `app/tests/mvp-scope-reconciliation.test.ts`; a screen or endpoint that maps nowhere fails this script before it writes.
 
 | Surface | Screens | Capability | Attributed |
 |---|---:|---|---:|

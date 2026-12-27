@@ -1,5 +1,6 @@
 /** The signed-in person's own ways of signing in — the client half of the
- *  two-step routes in `server/src/auth/factor-routes.ts`.
+ *  two-step routes in `server/src/auth/factor-routes.ts` and of the sign-in
+ *  number in `server/src/auth/sign-in-number-routes.ts`.
  *
  *  Not re-exported by `../repository.ts`, for the reason that file gives for
  *  the registration client: only the lazily loaded profile page needs it, so it
@@ -25,6 +26,22 @@ export interface TwoStepEnrolment {
   otpauthUri: string
 }
 
+/* Transcribed from `packages/contract/src/entities/auth.ts`. */
+
+export interface SignInNumberStatus {
+  /** Masked by the server; null when none is set. */
+  number: string | null
+  canSendCode: boolean
+}
+
+export interface SignInNumberCodeSent {
+  challengeId: string
+  expiresAt: string
+  /** Masked by the server. */
+  destination: string
+  resendAfterSeconds: number
+}
+
 export interface OwnSignInApi {
   twoStep(): Promise<TwoStepStatus>
   enrolTwoStep(): Promise<TwoStepEnrolment>
@@ -34,6 +51,16 @@ export interface OwnSignInApi {
   disableTwoStep(code: string): Promise<void>
   /** Takes a code from the authenticator app; the old codes stop working. */
   newRecoveryCodes(code: string): Promise<string[]>
+  signInNumber(): Promise<SignInNumberStatus>
+  /** Proves the password and texts a code to the new number. Saves nothing. */
+  requestSignInNumberCode(input: {
+    currentPassword: string
+    phone: string
+    locale: 'ar' | 'en'
+  }): Promise<SignInNumberCodeSent>
+  /** Saves the number the code was sent to. */
+  confirmSignInNumber(input: { challengeId: string; phone: string; code: string }): Promise<SignInNumberStatus>
+  removeSignInNumber(currentPassword: string): Promise<void>
 }
 
 export function createOwnSignInApi(baseUrl: string): OwnSignInApi {
@@ -50,6 +77,12 @@ export function createOwnSignInApi(baseUrl: string): OwnSignInApi {
     },
     newRecoveryCodes: async (code) =>
       (await post<{ recoveryCodes: string[] }>('/2fa/recovery-codes', { code })).recoveryCodes,
+    signInNumber: () => request<SignInNumberStatus>(`${root}/sign-in-number`),
+    requestSignInNumberCode: (input) => post<SignInNumberCodeSent>('/sign-in-number/request-code', input),
+    confirmSignInNumber: (input) => post<SignInNumberStatus>('/sign-in-number/confirm', input),
+    removeSignInNumber: async (currentPassword) => {
+      await post<unknown>('/sign-in-number/remove', { currentPassword })
+    },
   }
 }
 

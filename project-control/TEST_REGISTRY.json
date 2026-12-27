@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1391,
-    "cases": 13225,
+    "suites": 1393,
+    "cases": 13251,
     "byKind": {
       "INVENTORY_INTEGRITY": 504,
       "ACCESSIBILITY": 22,
       "E2E": 992,
       "FINANCIAL_INTEGRITY": 926,
       "SECURITY": 365,
-      "UNIT_OR_API": 9623,
+      "UNIT_OR_API": 9649,
       "DATA_FIDELITY": 27,
       "CONTRACT": 766
     }
@@ -25817,6 +25817,63 @@
         }
       ],
       "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-TESTS-SIGN-IN-NUMBER-TEST-TSX",
+      "file": "app/tests/sign-in-number.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "adding, changing and removing",
+        "refusals",
+        "where it is shown"
+      ],
+      "cases": [
+        "adds a number: password and number, then the code, and only then says saved",
+        "changes it through the same two steps",
+        "removes it on the password, and keeps it when the password is wrong",
+        "says how long to wait after too many tries",
+        "with no SMS service: says so, offers no way to add one, and still lets a number go",
+        "reads in Arabic, refusals included",
+        "has no card for a customer"
+      ],
+      "caseCount": 7,
+      "touches": [
+        {
+          "method": null,
+          "path": "/2fa",
+          "norm": "2fa"
+        },
+        {
+          "method": null,
+          "path": "/sign-in-number/request-code",
+          "norm": "sign-in-number/request-code"
+        },
+        {
+          "method": null,
+          "path": "/sign-in-number/confirm",
+          "norm": "sign-in-number/confirm"
+        },
+        {
+          "method": null,
+          "path": "/sign-in-number/remove",
+          "norm": "sign-in-number/remove"
+        },
+        {
+          "method": null,
+          "path": "/auth/sign-in-number/request-code",
+          "norm": "auth/sign-in-number/request-code"
+        },
+        {
+          "method": null,
+          "path": "/auth/sign-in-number/confirm",
+          "norm": "auth/sign-in-number/confirm"
+        }
+      ],
+      "touchesRoles": [
+        "technician",
+        "customer"
+      ]
     },
     {
       "id": "TS-APP-TESTS-SSO-LOGIN-TEST-TSX",
@@ -61786,6 +61843,113 @@
         "customer",
         "manager",
         "qc"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-SIGN-IN-NUMBER-TEST-TS",
+      "file": "server/tests/sign-in-number.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "the holder sets their own number",
+        "what is refused before a code goes out",
+        "the code",
+        "who may not",
+        "another organization"
+      ],
+      "cases": [
+        "adds a number, and a code texted to it then signs them in",
+        "changes it: the new number signs in and the old one no longer does",
+        "removes it on the password alone, and phone sign-in stops",
+        "leaves one audit line per change, with neither the number nor the code in it",
+        "works for a role that cannot see the other accounts, and still finds the number taken",
+        "a wrong password, and then every attempt once the shared budget is spent",
+        "a number that is not one, the current one, and one already used — without saying whose",
+        "a second code to the same number inside the resend cooldown",
+        "everything, with no SMS service: it says so and nothing is written",
+        "is refused when wrong, and dies after too many wrong tries",
+        "is refused when it has expired",
+        "works once",
+        "is bound to the number and the account it was asked for",
+        "is bound to its purpose: not a sign-in code, and a sign-in code is not one of these",
+        "does not take a number somebody else in the organization stored first",
+        "a support session acting as someone else changes nothing, and may still look",
+        "a customer account, whose number its PIN and passkey changes rely on",
+        "anyone not signed in",
+        "keeps its own numbers: the same one can be added there, and changing it moves nobody else"
+      ],
+      "caseCount": 19,
+      "touches": [
+        {
+          "method": null,
+          "path": "/auth/sign-in-number",
+          "norm": "auth/sign-in-number"
+        },
+        {
+          "method": "POST",
+          "path": "/auth/sign-in-number/request-code",
+          "norm": "auth/sign-in-number/request-code"
+        },
+        {
+          "method": "POST",
+          "path": "/auth/sign-in-number/confirm",
+          "norm": "auth/sign-in-number/confirm"
+        },
+        {
+          "method": "POST",
+          "path": "/auth/request-otp",
+          "norm": "auth/request-otp"
+        },
+        {
+          "method": "POST",
+          "path": "/auth/verify-otp",
+          "norm": "auth/verify-otp"
+        },
+        {
+          "method": "POST",
+          "path": "/auth/login",
+          "norm": "auth/login"
+        },
+        {
+          "method": "GET",
+          "path": "/auth/sign-in-number",
+          "norm": "auth/sign-in-number"
+        },
+        {
+          "method": "POST",
+          "path": "/auth/sign-in-number/remove",
+          "norm": "auth/sign-in-number/remove"
+        },
+        {
+          "method": "POST",
+          "path": "/platform/impersonation",
+          "norm": "platform/impersonation"
+        },
+        {
+          "method": null,
+          "path": "/auth/sign-in-number/request-code",
+          "norm": "auth/sign-in-number/request-code"
+        },
+        {
+          "method": null,
+          "path": "/auth/sign-in-number/confirm",
+          "norm": "auth/sign-in-number/confirm"
+        },
+        {
+          "method": null,
+          "path": "/auth/sign-in-number/remove",
+          "norm": "auth/sign-in-number/remove"
+        },
+        {
+          "method": "POST",
+          "path": "/auth/register",
+          "norm": "auth/register"
+        }
+      ],
+      "touchesRoles": [
+        "technician",
+        "superadmin",
+        "customer"
       ]
     },
     {

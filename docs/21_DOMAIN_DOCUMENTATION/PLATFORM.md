@@ -12,7 +12,7 @@
 
 # Domain — Administration and platform
 
-**Status:** GENERATED · **Capability:** CAP-PLATFORM · **Sources as of:** 2026-12-26
+**Status:** GENERATED · **Capability:** CAP-PLATFORM · **Sources as of:** 2026-12-27
 
 ## Purpose and scope
 
@@ -258,7 +258,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/parts-network/requests/export` | network:? | generated | — | 4 |
 | GET | `/api/v1/platform/audit` | — | explicit | — | 1 |
 | GET | `/api/v1/platform/impersonation` | — | explicit | — | 1 |
-| POST | `/api/v1/platform/impersonation` | — | explicit | — | 1 |
+| POST | `/api/v1/platform/impersonation` | — | explicit | — | 2 |
 | DELETE | `/api/v1/platform/impersonation/:id` | — | explicit | — | 1 |
 | GET | `/api/v1/platform/organizations` | — | explicit | — | 3 |
 | GET | `/api/v1/platform/organizations/:id` | — | explicit | — | 1 |
