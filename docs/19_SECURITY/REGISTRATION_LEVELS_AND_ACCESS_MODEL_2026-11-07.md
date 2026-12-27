@@ -56,6 +56,12 @@ whole review is checked against.
    and already says so on its final step. Left as is: it is honest, and the
    real L2 is created by registration itself. Flagged for the design bundle:
    either remove the screen or make it the L3 entry point.
+   **Resolved 2026-12-27 (FIX-013).** The wizard is now a partial L2 save: each
+   step writes to the organization, its main branch, its service bays, its
+   working hours or its staff through the existing routes. It never submits
+   L3. Its last step says whether a registration was sent and links to the
+   form in Settings (`POST /registration`), which remains the only complete
+   submission.
 4. **Organization and workspace selection** are honest empty states with no
    backing collection (one tenant per account by design). Left as is.
 

@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1403,
-    "cases": 13301,
+    "suites": 1404,
+    "cases": 13311,
     "byKind": {
       "INVENTORY_INTEGRITY": 504,
       "ACCESSIBILITY": 22,
-      "E2E": 999,
+      "E2E": 1001,
       "FINANCIAL_INTEGRITY": 928,
       "SECURITY": 365,
-      "UNIT_OR_API": 9690,
+      "UNIT_OR_API": 9698,
       "DATA_FIDELITY": 27,
       "CONTRACT": 766
     }
@@ -2035,6 +2035,38 @@
           "method": null,
           "path": "/invoice-detail",
           "norm": "invoice-detail"
+        }
+      ],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-E2E-LIVE-FIX-013-WORKSHOP-SETUP-SPEC-TS",
+      "file": "app/e2e/live/fix-013-workshop-setup.spec.ts",
+      "kind": "E2E",
+      "surface": "browser",
+      "describes": [
+        "Live API — workshop setup"
+      ],
+      "cases": [
+        "Live API — workshop setup",
+        "a new workshop’s city, branch, bays and hours are stored, once"
+      ],
+      "caseCount": 2,
+      "touches": [
+        {
+          "method": null,
+          "path": "/register",
+          "norm": "register"
+        },
+        {
+          "method": null,
+          "path": "/onboarding",
+          "norm": "onboarding"
+        },
+        {
+          "method": null,
+          "path": "/service-bay-dashboard",
+          "norm": "service-bay-dashboard"
         }
       ],
       "touchesRoles": []
@@ -8568,6 +8600,7 @@
         "refuses to continue past a malformed registration, and spends no request on it",
         "states the format of the registration and VAT numbers as they are typed",
         "fills the first step from what registration recorded, and writes back what is typed",
+        "fills in the commercial registration typed at sign-up",
         "says a refused save in the catalogue wording, never the server’s sentence",
         "shows the logo picker as not available without a session, never a picker that stores nothing",
         "uploads the logo and writes it onto the brand profile",
@@ -8583,13 +8616,19 @@
         "keeps a refused invitation on the step, says why, and does not resend the ones that went",
         "lets the team step be skipped without sending anything",
         "reviews what was entered, admits nothing was stored, and finishes on the dashboard",
-        "lists the city as not stored, since no write on this flow carries one",
+        "stores the city, the branch name and the bays, and marks each one saved",
+        "finishes the bays a failure left out, without adding the others twice",
+        "changes nothing on a second visit: the city, bays and hours on record stay",
+        "keeps each day’s own hours when only the working days change",
+        "never clears a registration number it could not read",
+        "does not count bays for a workshop with several branches",
+        "adds no bays to a workshop with several branches, even when the first read failed",
         "saves the current step and leaves on Save and exit",
         "lands a signed-in account on the dashboard when the wizard is finished",
         "writes the organization once, however many times the wizard is opened",
         "does not send the team invitations again"
       ],
-      "caseCount": 24,
+      "caseCount": 31,
       "touches": [
         {
           "method": null,
@@ -8600,6 +8639,11 @@
           "method": null,
           "path": "/dashboard",
           "norm": "dashboard"
+        },
+        {
+          "method": null,
+          "path": "/settings",
+          "norm": "settings"
         }
       ],
       "touchesRoles": [
@@ -25654,11 +25698,12 @@
         "Register — with the API configured"
       ],
       "cases": [
-        "posts the account to the registration route and lands the owner on their dashboard",
+        "posts the account to the registration route and opens workshop setup for the new owner",
+        "takes a new fleet to its own screen, not to workshop setup",
         "sends one request when the form is submitted twice",
         "shows the refusal when the address already has an account"
       ],
-      "caseCount": 3,
+      "caseCount": 4,
       "touches": [
         {
           "method": null,
@@ -25667,8 +25712,8 @@
         },
         {
           "method": null,
-          "path": "/dashboard",
-          "norm": "dashboard"
+          "path": "/onboarding",
+          "norm": "onboarding"
         },
         {
           "method": null,
