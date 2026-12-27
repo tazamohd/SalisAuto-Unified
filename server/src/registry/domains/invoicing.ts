@@ -2,19 +2,59 @@
  *
  *  Part of `COLLECTIONS` (`registry/collections.ts`), which spreads these in
  *  place, so the order below is the order of the final list. */
-import { isCorporateCustomerKind } from '@salis/contract'
+import { invoiceHoldsJobCard, isCorporateCustomerKind } from '@salis/contract'
+import { isInvoiceOverdue } from '@salis/contract/rules'
 import { inArray } from 'drizzle-orm'
 import * as s from '../../db/schema'
+import { dayInZone, orgTimeZoneForCaller, scopeOf } from '../../db/org-timezone'
 import { zatcaShareable as zatcaQrVisible } from '../../zatca/share'
 import { NO_MOVE, moveFactsOf, type MoveFacts } from '../../accounting/document-postings'
 import { count, dateGB, dateUS, meta, sarNumber, sarString } from '../../present'
 import { matchedPaymentsOf, type MatchedPayment } from './payments'
-import { define, type CollectionDef } from '../types'
+import type { Tx } from '../../db/tenant'
+import { define, type CollectionDef, type DbRow } from '../types'
 
 /** A corporate, insurer or fleet customer an invoice is open on (finance F1-07, D1). */
 interface AccountCustomer {
   name: string
   nameAr: string | null
+}
+
+/** What a page of invoices needs beyond its own rows: today on the
+ *  organization's calendar, for the one overdue rule, and the code of the
+ *  invoice each flagged duplicate repeats (`drizzle/0184`).
+ *
+ *  A duplicate is reported only while both it and the kept invoice still bill
+ *  the job, and only to staff: to the customer it is one more bill, and why the
+ *  workshop raised it twice is the workshop's business. */
+async function lateAndDuplicateFacts(
+  tx: Tx,
+  rows: readonly DbRow[],
+): Promise<(row: DbRow) => { overdue: boolean; duplicateOfCode: string | null }> {
+  const orgId = rows[0]?.orgId
+  if (typeof orgId !== 'string') return () => ({ overdue: false, duplicateOfCode: null })
+  const scope = await scopeOf(tx)
+  const today = dayInZone(await orgTimeZoneForCaller(tx, { orgId, scope }))
+
+  const live = scope === 'self' ? [] : rows.filter((row) => row.jobCardDuplicateOf && invoiceHoldsJobCard(String(row.status)))
+  const keptIds = [...new Set(live.map((row) => String(row.jobCardDuplicateOf)))]
+  const kept = keptIds.length
+    ? await tx
+        .select({ id: s.invoices.id, code: s.invoices.code, status: s.invoices.status })
+        .from(s.invoices)
+        .where(inArray(s.invoices.id, keptIds))
+    : []
+  const keptCode = new Map(kept.filter((row) => invoiceHoldsJobCard(row.status)).map((row) => [row.id, row.code]))
+  const flagged = new Set(live.map((row) => row.id))
+
+  return (row) => ({
+    overdue: isInvoiceOverdue({
+      dueDate: typeof row.dueDate === 'string' ? row.dueDate : null,
+      status: String(row.status),
+      today,
+    }),
+    duplicateOfCode: flagged.has(row.id) ? (keptCode.get(String(row.jobCardDuplicateOf)) ?? null) : null,
+  })
 }
 
 export const INVOICING_COLLECTIONS: readonly CollectionDef[] = [
@@ -59,10 +99,12 @@ export const INVOICING_COLLECTIONS: readonly CollectionDef[] = [
               .map((p) => [String(p.customerId), { name: p.name, nameAr: p.nameAr ?? null }] as const)
           : [],
       )
+      const lateAndDuplicate = await lateAndDuplicateFacts(tx, rows)
       return rows.map((row) => {
         const move = facts.get(String(row.id)) ?? NO_MOVE
         return {
           ...row,
+          ...lateAndDuplicate(row),
           move,
           matchedPayments: move.moveId ? (matched.get(move.moveId) ?? []) : [],
           onAccountCustomer: typeof row.customerId === 'string' ? (accountCustomers.get(row.customerId) ?? null) : null,
@@ -98,6 +140,8 @@ export const INVOICING_COLLECTIONS: readonly CollectionDef[] = [
        *  about a date, and the date has to be on the wire as a date. */
       dueDate: row.dueDate,
       status: row.status,
+      overdue: (row as { overdue?: boolean }).overdue ?? row.status === 'overdue',
+      duplicateOf: (row as { duplicateOfCode?: string | null }).duplicateOfCode ?? null,
       subtotalHalalas: count(row.subtotalHalalas),
       taxHalalas: count(row.taxHalalas),
       discountHalalas: count(row.discountHalalas),
