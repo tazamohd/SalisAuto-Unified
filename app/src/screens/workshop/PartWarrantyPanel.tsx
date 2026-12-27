@@ -8,7 +8,7 @@ import { Money } from '@/components/ui/Money'
 import { Select } from '@/components/ui/Select'
 import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import type { PartWarrantyClaimRow, PartWarrantyRow } from '@/data/repository'
-import { useCollection, type RowOf } from '@/data/useCollection'
+import { MAX_PAGE_SIZE, useCollection, type RowOf } from '@/data/useCollection'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { Labeled, useOpsAction } from '../workshop-ops/OpsKit'
@@ -26,6 +26,9 @@ import { PartWarrantyCoverBadge, PartWarrantyExpiry, localToday } from './PartWa
  *  came off. Closing the line marks the part fitted; when the garage requires
  *  photos, the server refuses the close until both are there, and the button
  *  here says so before it is pressed.
+ *
+ *  A closed card takes no new part — the server refuses it, because a part
+ *  fitted on a later visit belongs on that visit's card — so it offers none.
  *
  *  Claims against the supplier or the OEM show to the roles that hold
  *  `procurement` and are raised once the part is fitted. */
@@ -56,22 +59,26 @@ const blank = (): Draft => ({
 export function PartWarrantyPanel({
   jobCardId,
   lines,
+  closed,
   headingLevel,
 }: {
   jobCardId: string | undefined
+  /** The card's stage is closed. */
+  closed: boolean
   lines: readonly LineRow[]
   /** 3 where it sits under the card's Parts section, as on the desktop board. */
   headingLevel?: 2 | 3
 }) {
   const { t } = usePreferences()
   const { can } = useSession()
-  const warranties = useCollection('partWarranties', { filter: { jobCardId: jobCardId ?? '' } }, { enabled: Boolean(jobCardId) })
+  const warranties = useCollection('partWarranties', { filter: { jobCardId: jobCardId ?? '' }, pageSize: MAX_PAGE_SIZE }, { enabled: Boolean(jobCardId) })
   const settings = usePartWarrantySettings()
   const action = useOpsAction(COLLECTIONS)
   const [draft, setDraft] = useState<Draft | null>(null)
   const mayRecord = can('jobcards', 'e')
   const photosRequired = settings.data?.photosRequired === true
   const partLines = lines.filter((line) => line.kind === 'part' && line._id)
+  const problem = draft ? draftProblem(draft, partLines.find((line) => line._id === draft.invoiceLineId)) : null
 
   const save = async () => {
     if (!draft) return
@@ -99,7 +106,7 @@ export function PartWarrantyPanel({
       title={t('Replaced parts and warranty')}
       headingLevel={headingLevel}
       action={
-        mayRecord && !draft ? (
+        mayRecord && !closed && !draft ? (
           <Button size="sm" variant="subtle" onClick={() => setDraft(blank())} disabled={!opsApi || !jobCardId}>
             <Icon name="PackagePlus" size={13} />
             {t('Record a part')}
@@ -151,14 +158,20 @@ export function PartWarrantyPanel({
               />
             </Labeled>
           </div>
-          <div className="flex flex-wrap justify-end gap-2">
+          <div className="flex flex-wrap items-center justify-end gap-2">
+            {problem ? (
+              <span id="part-draft-problem" className="min-w-0 flex-1 text-[12px] text-muted">
+                {t(problem)}
+              </span>
+            ) : null}
             <Button size="sm" variant="subtle" onClick={() => setDraft(null)}>
               {t('Cancel')}
             </Button>
             <Button
               size="sm"
               onClick={() => void save()}
-              disabled={action.busy || !draft.warrantyStart || !draft.warrantyEnd}
+              disabled={action.busy || problem !== null}
+              aria-describedby={problem ? 'part-draft-problem' : undefined}
             >
               {t('Save')}
             </Button>
@@ -187,10 +200,24 @@ export function PartWarrantyPanel({
   )
 }
 
+/** What the server would refuse, said before the press. The invoice line stands
+ *  in for a number and a name the form leaves empty, as it does there. */
+function draftProblem(draft: Draft, line: LineRow | undefined): string | null {
+  if (!(draft.partNumber.trim() || line?.part)) return 'Enter the part number as invoiced.'
+  if (!(draft.partName.trim() || line?.desc)) return 'Name the part.'
+  if (!draft.warrantyStart || !draft.warrantyEnd) return 'Enter the warranty start and end dates.'
+  if (draft.warrantyEnd < draft.warrantyStart) return 'The warranty cannot end before it starts.'
+  if (draft.labourWarrantyEnd && draft.labourWarrantyEnd < draft.warrantyStart) {
+    return 'The labour warranty cannot end before the warranty starts.'
+  }
+  if (draft.manufactureDate > draft.warrantyStart) return 'A part cannot be manufactured after its warranty starts.'
+  return null
+}
+
 function PartLine({ row, photosRequired, mayRecord }: { row: PartWarrantyRow; photosRequired: boolean; mayRecord: boolean }) {
   const { t } = usePreferences()
   const { can } = useSession()
-  const photos = useCollection('workshopPhotos', { filter: { partWarrantyId: row._id ?? '' } }, { enabled: Boolean(row._id) })
+  const photos = useCollection('workshopPhotos', { filter: { partWarrantyId: row._id ?? '' }, pageSize: MAX_PAGE_SIZE }, { enabled: Boolean(row._id) })
   const action = useOpsAction(COLLECTIONS)
   const [files, setFiles] = useState<{ new: File | null; old: File | null }>({ new: null, old: null })
   const pending = row.status === 'pending'
@@ -316,7 +343,13 @@ function Claims({ warranty }: { warranty: PartWarrantyRow }) {
   const claims = useCollection('partWarrantyClaims', { filter: { partWarrantyId: warranty._id ?? '' } })
   const action = useOpsAction(COLLECTIONS)
   const [raising, setRaising] = useState(false)
+  const suppliers = useCollection(
+    'suppliers',
+    { sort: 'name:asc', pageSize: MAX_PAGE_SIZE },
+    { enabled: raising || (claims.data ?? []).some((claim) => claim.claimAgainst === 'supplier') },
+  )
   const [against, setAgainst] = useState<'supplier' | 'oem'>(warranty.supplierId ? 'supplier' : 'oem')
+  const [supplierId, setSupplierId] = useState(warranty.supplierId ?? '')
   const [oemName, setOemName] = useState('')
   const [reason, setReason] = useState('')
   const [settlement, setSettlement] = useState<'replacement' | 'credit' | 'refund'>('replacement')
@@ -328,7 +361,7 @@ function Claims({ warranty }: { warranty: PartWarrantyRow }) {
       if (!opsApi || !warranty._id) throw liveOnly()
       return opsApi.raisePartWarrantyClaim(warranty._id, {
         claimAgainst: against,
-        ...(against === 'oem' ? { oemName: oemName.trim() } : {}),
+        ...(against === 'oem' ? { oemName: oemName.trim() } : { supplierId }),
         reason: reason.trim(),
       })
     }, 'Claim raised')
@@ -346,6 +379,9 @@ function Claims({ warranty }: { warranty: PartWarrantyRow }) {
     }, 'Claim updated')
 
   const rows = claims.data ?? []
+  const supplierName = (id: string | null) => (suppliers.data ?? []).find((row) => row._id === id)?.name
+  /* A supplier no longer traded with can still be the one who sold this part. */
+  const choices = (suppliers.data ?? []).filter((row) => row.status === 'active' || row._id === warranty.supplierId)
   return (
     <div className="flex flex-col gap-2 border-0 border-t border-solid border-border pt-2.5">
       <div className="flex items-center justify-between gap-2">
@@ -369,7 +405,7 @@ function Claims({ warranty }: { warranty: PartWarrantyRow }) {
                 {claim.claimNumber}
               </span>
               <span className="text-muted">
-                {claim.claimAgainst === 'oem' ? (claim.oemName ?? t('Manufacturer')) : t('Supplier')}
+                {claim.claimAgainst === 'oem' ? (claim.oemName ?? t('Manufacturer')) : (supplierName(claim.supplierId) ?? t('Supplier'))}
               </span>
               <Badge background="var(--tint-blue)" color="var(--salis-blue)">
                 {t(CLAIM_STATUS_LABEL[claim.status])}
@@ -403,9 +439,7 @@ function Claims({ warranty }: { warranty: PartWarrantyRow }) {
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
             <Labeled label={t('Claim against')}>
               <Select value={against} onChange={(e) => setAgainst(e.target.value as 'supplier' | 'oem')} aria-label={t('Claim against')}>
-                <option value="supplier" disabled={!warranty.supplierId}>
-                  {t('Supplier')}
-                </option>
+                <option value="supplier">{t('Supplier')}</option>
                 <option value="oem">{t('Manufacturer')}</option>
               </Select>
             </Labeled>
@@ -413,8 +447,24 @@ function Claims({ warranty }: { warranty: PartWarrantyRow }) {
               <Labeled label={t('Manufacturer')}>
                 <Input value={oemName} onChange={(e) => setOemName(e.target.value)} aria-label={t('Manufacturer')} />
               </Labeled>
-            ) : null}
+            ) : (
+              <Labeled label={t('Supplier')}>
+                <Select value={supplierId} onChange={(e) => setSupplierId(e.target.value)} aria-label={t('Supplier')}>
+                  <option value="">{t(suppliers.isLoading ? 'Loading suppliers...' : 'Choose a supplier')}</option>
+                  {choices.map((row) => (
+                    <option key={row._id} value={row._id}>
+                      {row.name}
+                    </option>
+                  ))}
+                </Select>
+              </Labeled>
+            )}
           </div>
+          {against === 'supplier' && suppliers.isError ? (
+            <ErrorState description={suppliers.error?.message} onRetry={() => void suppliers.refetch()} />
+          ) : against === 'supplier' && suppliers.data && choices.length === 0 ? (
+            <p className="m-0 text-[12px] text-muted">{t('No suppliers on file. Add one under Procurement first.')}</p>
+          ) : null}
           <Labeled label={t('What failed')}>
             <Input value={reason} onChange={(e) => setReason(e.target.value)} aria-label={t('What failed')} />
           </Labeled>
@@ -425,7 +475,7 @@ function Claims({ warranty }: { warranty: PartWarrantyRow }) {
             <Button
               size="sm"
               onClick={() => void raise()}
-              disabled={action.busy || !reason.trim() || (against === 'oem' && !oemName.trim())}
+              disabled={action.busy || !reason.trim() || (against === 'oem' ? !oemName.trim() : !supplierId)}
             >
               {t('Raise a claim')}
             </Button>

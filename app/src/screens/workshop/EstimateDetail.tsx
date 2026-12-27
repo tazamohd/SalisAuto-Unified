@@ -15,7 +15,7 @@ import { useSession } from '@/providers/SessionProvider'
 import { useCollection, useRecord, queryKeys, type RowOf } from '@/data/useCollection'
 import { canApprove } from '@/data/rbac'
 import { estimateMayEdit } from '@contract'
-import { history, type EntityHistory } from '@/data/repository'
+import { history, isLive, type EntityHistory } from '@/data/repository'
 import { estimateMayApprove, estimateMayReject } from './estimate-eligibility'
 import { serverMessage } from './delivery-api'
 import {
@@ -73,8 +73,10 @@ export function EstimateDetail() {
   /* Fetched by the id the link carries (the server resolves `EST-…` codes
    * and ULIDs), not found in `useCollection('estimates')` — page 1 of 25,
    * where an estimate past row 25 was "not found" after a reload (DEF-002).
-   * No id shows the first estimate, as the design does. */
-  const estimates = useRecord('estimates', id)
+   * With no id the demo build shows the first estimate, as the design does.
+   * Against the server it shows none: approve and decline act on what is on
+   * the screen, and nobody chose the first estimate on file. */
+  const estimates = useRecord('estimates', id, { orFirst: !isLive })
   const [busy, setBusy] = useState(false)
   const [decliningLine, setDecliningLine] = useState<string | null>(null)
 
@@ -87,10 +89,11 @@ export function EstimateDetail() {
    * offers "Declined", not a second "Decline this line" button — the server's
    * unique index would refuse the duplicate anyway, but the honest UI never
    * offers an action it knows will be refused. */
-  const declinedForEstimate = useCollection('declinedJobs', {
-    filter: { estimateId: ref ?? '' },
-    pageSize: 200,
-  })
+  const declinedForEstimate = useCollection(
+    'declinedJobs',
+    { filter: { estimateId: ref ?? '' }, pageSize: 200 },
+    { enabled: Boolean(ref) },
+  )
   const declinedLineIds = new Set(
     (declinedForEstimate.data ?? [])
       .filter((row) => row.status === 'declined' && Boolean(row.estimateLineId))
@@ -230,8 +233,10 @@ export function EstimateDetail() {
         title={t('Estimate')}
         back={back}
         notFound={{
-          title: 'Estimate not found',
-          description: 'It may have been deleted, or the link is out of date.',
+          title: id ? 'Estimate not found' : 'No estimate chosen',
+          description: id
+            ? 'It may have been deleted, or the link is out of date.'
+            : 'Open one from the list of estimates.',
           action: (
             <Link to="/estimates" className="font-action text-[13px] font-medium">
               {t('Back to Estimates')}
