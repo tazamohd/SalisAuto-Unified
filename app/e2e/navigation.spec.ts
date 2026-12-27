@@ -22,10 +22,8 @@ test.describe('Sidebar navigation', () => {
     await seedRole(ctx, 'technician')
     const page = await ctx.newPage()
     await gotoReady(page, '/dashboard')
-    // The technician wears the portal chrome here (RT5), not the operational rail.
-    const nav = page.getByRole('navigation', { name: 'Technician Portal' }).first()
-    await expect(nav).toBeVisible()
-    expect((await nav.innerText()).toUpperCase()).not.toContain('ACCOUNTING')
+    const sidebar = await page.locator('aside').innerText()
+    expect(sidebar.toUpperCase()).not.toContain('ACCOUNTING')
     await ctx.close()
   })
 

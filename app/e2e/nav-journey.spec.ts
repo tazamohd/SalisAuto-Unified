@@ -41,18 +41,18 @@ test.describe('sidebar', () => {
     }
   })
 
-  test('technician keeps the portal chrome, with no operational rail or Finance link', async ({ page, context }) => {
+  test('technician has the Workshop group, and no Finance group or link', async ({ page, context }) => {
     await seedRole(context, 'technician')
     await gotoReady(page, '/dashboard')
-    // The portal nav is there and filled, so the absences below mean something.
-    await expect(page.getByRole('navigation', { name: 'Technician Portal' }).first()).toBeVisible()
-    await expect(heading(page, 'workshop')).toHaveCount(0)
+    // The rail is there and filled, so the absences below mean something.
+    await expect(heading(page, 'workshop')).toBeVisible()
     await expect(heading(page, 'finance')).toHaveCount(0)
+    await expect(list(page, 'finance')).toHaveCount(0)
 
     const finance = DESIGN_NAV.find((group) => group.key === 'finance')!
-    for (const item of finance.items.flatMap((i) => [i.route, ...(i.tabs ?? []).map((tab) => tab.route)])) {
-      await expect(page.locator(`a[href="${item}"]`)).toHaveCount(0)
-    }
+    const denied = finance.items.flatMap((item) => [item.route, ...(item.tabs ?? []).map((tab) => tab.route)])
+    const drawn = (await drawnTree(page)).flatMap((group) => group.routes)
+    expect(drawn.filter((route) => denied.includes(route ?? ''))).toEqual([])
   })
 
   test('a folded group stays folded while the user moves around, its own page included', async ({ page, context }) => {

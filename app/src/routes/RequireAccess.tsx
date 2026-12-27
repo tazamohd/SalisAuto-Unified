@@ -1,7 +1,7 @@
 import { Navigate, useLocation } from 'react-router'
 import { useEffect, type ReactNode } from 'react'
 import { useSession } from '@/providers/SessionProvider'
-import { TechnicianShell } from '@/components/shell/TechnicianShell'
+import { AppShell } from '@/components/shell/AppShell'
 import { CustomerAppShell } from '@/components/shell/CustomerAppShell'
 import type { Shell } from '@/screens/registry'
 import { PILOT_SCREENS } from '@/lib/pilot-screens'
@@ -44,7 +44,7 @@ export function RequireAccess({
   /** Which chrome to render inside.
    *
    *  Three meanings, and they are deliberately distinct: omitted is the
-   *  operational shell (the portal for a technician, see `TechnicianShell`), `null` is no chrome at all, and a component is whatever
+   *  operational shell, `null` is no chrome at all, and a component is whatever
    *  the owning domain supplies. The last one exists because `PortalShell`,
    *  `PublicShell` and `KioskShell` are not built yet — a string union naming
    *  them would be a file every portal and website agent had to edit at the
@@ -97,7 +97,7 @@ export function RequireAccess({
 }
 
 function resolveShell(shell: 'app' | 'customer-app' | Shell | null | undefined): Shell | null {
-  if (shell === undefined || shell === 'app') return TechnicianShell
+  if (shell === undefined || shell === 'app') return AppShell
   if (shell === 'customer-app') return CustomerAppShell
   return shell
 }
