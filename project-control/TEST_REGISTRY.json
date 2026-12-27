@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-26",
+  "generatedAt": "2026-12-27",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1388,
-    "cases": 13202,
+    "suites": 1390,
+    "cases": 13214,
     "byKind": {
       "INVENTORY_INTEGRITY": 504,
       "ACCESSIBILITY": 22,
       "E2E": 992,
       "FINANCIAL_INTEGRITY": 917,
       "SECURITY": 365,
-      "UNIT_OR_API": 9609,
+      "UNIT_OR_API": 9621,
       "DATA_FIDELITY": 27,
       "CONTRACT": 766
     }
@@ -17329,6 +17329,44 @@
         "superadmin",
         "owner",
         "test",
+        "manager"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-SUPPLIER-BILL-ACTIONS-TEST-TSX",
+      "file": "app/tests/component/supplier-bill-actions.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "supplier bill actions, per role and state",
+        "the bill record page",
+        "billActions"
+      ],
+      "cases": [
+        "${role} · ${status}: ${expected.join(', ') || 'no action'}, on the board and the form alike",
+        "disables Post for whoever recorded the bill, and says why in words",
+        "sends the owner of a draft on to posting, and offers a view-only role nothing",
+        "blocks a draft above the ceiling, and one above the value received",
+        "blocks payment once the running paid total reaches the ceiling, and not before",
+        "offers nothing to post without accounting:a, whatever the server reports"
+      ],
+      "caseCount": 6,
+      "touches": [
+        {
+          "method": null,
+          "path": "/accounts-payable",
+          "norm": "accounts-payable"
+        },
+        {
+          "method": null,
+          "path": "/supplier-bill-detail",
+          "norm": "supplier-bill-detail"
+        }
+      ],
+      "touchesRoles": [
+        "owner",
+        "accountant",
+        "superadmin",
         "manager"
       ]
     },
@@ -62176,6 +62214,73 @@
       "touchesRoles": [
         "owner",
         "manager",
+        "technician"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-SUPPLIER-BILL-OWNER-POSTING-TEST-TS",
+      "file": "server/tests/supplier-bill-owner-posting.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "RAC9 · one accountant records, the owner posts",
+        "RAC9 · who the API refuses",
+        "RAC9 · the reported authority matches what the post route does"
+      ],
+      "cases": [
+        "moves the bill to posted with Dr 6000 40.00, Dr 1400 6.00, Cr 2000 46.00, and the VAT return claims 6.00",
+        "refuses a second post with 409 and leaves one journal and one VAT claim",
+        "posts once under concurrent requests from two people",
+        "answers 403 to same-tenant roles without accounting:a, and 404 across tenants",
+        "lists a draft under whoever recorded or ever edited it, and nobody else",
+        "follows this organization's matrix overrides, and still bars an owner who recorded the bill"
+      ],
+      "caseCount": 6,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/accounting/supplier-bills",
+          "norm": "accounting/supplier-bills"
+        },
+        {
+          "method": "POST",
+          "path": "/accounting/supplier-bills/${id}/post",
+          "norm": "accounting/supplier-bills/*/post"
+        },
+        {
+          "method": "GET",
+          "path": "/accounting/tax/return",
+          "norm": "accounting/tax/return"
+        },
+        {
+          "method": "GET",
+          "path": "/accounting/payables/summary",
+          "norm": "accounting/payables/summary"
+        },
+        {
+          "method": "POST",
+          "path": "/procurement/suppliers",
+          "norm": "procurement/suppliers"
+        },
+        {
+          "method": "PATCH",
+          "path": "/accounting/supplier-bills/${bill._id}",
+          "norm": "accounting/supplier-bills/*"
+        },
+        {
+          "method": "POST",
+          "path": "/admin/rbac-matrix",
+          "norm": "admin/rbac-matrix"
+        }
+      ],
+      "touchesRoles": [
+        "accountant",
+        "owner",
+        "manager",
+        "superadmin",
+        "frontdesk",
+        "advisor",
+        "procurement",
         "technician"
       ]
     },

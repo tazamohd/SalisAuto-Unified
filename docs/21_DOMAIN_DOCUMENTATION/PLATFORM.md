@@ -12,7 +12,7 @@
 
 # Domain — Administration and platform
 
-**Status:** GENERATED · **Capability:** CAP-PLATFORM · **Sources as of:** 2026-12-26
+**Status:** GENERATED · **Capability:** CAP-PLATFORM · **Sources as of:** 2026-12-27
 
 ## Purpose and scope
 
@@ -86,7 +86,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | DELETE | `/api/v1/admin/feature-flags/:key` | admin:d | explicit | — | 1 |
 | PUT | `/api/v1/admin/feature-flags/:key` | admin:e | explicit | — | 1 |
 | GET | `/api/v1/admin/rbac-matrix` | admin:v | explicit | — | 1 |
-| POST | `/api/v1/admin/rbac-matrix` | admin:c | explicit | — | 1 |
+| POST | `/api/v1/admin/rbac-matrix` | admin:c | explicit | — | 2 |
 | GET | `/api/v1/admin/rbac-matrix/:id/history` | admin:v | explicit | — | 1 |
 | GET | `/api/v1/admin/rbac-matrix/:module` | admin:v | explicit | — | 1 |
 | DELETE | `/api/v1/admin/rbac-matrix/:module/:role` | admin:d | explicit | — | 3 |
