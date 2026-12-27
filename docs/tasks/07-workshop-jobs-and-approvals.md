@@ -91,14 +91,15 @@ These are the existing direct task dependencies outside this section. This list 
 
 Acceptance: Inspect existing job-assignment contract and permission; valid selection persists and survives reload; invalid and unauthorized assignment fails safely.
 
-- [ ] Evidence and closure disposition recorded.
+- [x] Evidence and closure disposition recorded.
 
-Evidence (2026-12-18, A015, in review; not closed):
+Evidence (2026-12-18, A015, closed 2026-12-27):
 - Contract and permission inspected: no new endpoint. The technician uses `POST /jobs/:id/assign` (`server/src/routes/workshop.ts`), and the bay uses `PUT /jobs/:id/bay` (`server/src/routes/workshop-ops/service-bays.ts`, body `jobBayAssignBody`). Both are gated on `jobcards:e`, and the server owns the stage, blocked-bay, occupied-bay and version rules.
 - `app/src/screens/workshop/WorkshopCheckIn.tsx` gains a "Technician and bay" panel. It holds `AssignTechnicianControl`, reused from the job card, and the new `CheckInBay.tsx`. Each write happens when its button is pressed, not in the check-in draft, and the current bay is read back from `GET /workshop/bays/board`, so it survives a reload.
 - Only free, in-service bays are offered. A server refusal is shown in the server's own words, and a role without `jobcards:e` sees no controls.
 - Tests: `app/tests/component/workshop-check-in-assignment.test.tsx`.
 - Decided by the product owner (2026-12-18): technician and bay assignment at check-in stays with roles that hold `jobcards:e` (advisor, manager, owner). `frontdesk` keeps `jobcards: 'vc'` and does not see the panel. No RBAC change.
+- **Disposition:** closed. The product owner decided this on 2026-12-27, based on the evidence above.
 
 ### FIX-006
 
@@ -112,12 +113,13 @@ Evidence (2026-12-18, A015, in review; not closed):
 
 Acceptance: Resolve competing strips; one stage filter supplies correct counts and reads/writes the URL; associated tests pass.
 
-- [ ] Evidence and closure disposition recorded.
+- [x] Evidence and closure disposition recorded.
 
-Evidence (2026-12-18, A015, in review; not closed):
+Evidence (2026-12-18, A015, closed 2026-12-27):
 - The competing strips were the stage pipeline (`?stage=`) and a row of board-status tabs (`?status=`). Both reached `app/src/screens/workshop/JobCards.tsx` through merge `442f251f`. The pipeline counted every card regardless of search, technician, period or status, so a stage could promise rows it would not show. The design (`project/workshop-flow/JobCards.dc.html`) draws one stage strip with counts.
 - The pipeline strip is now the one stage filter and still reads and writes `?stage=`. Its counts are taken over the list with every other filter applied. Board status moved from tabs to a field filter (a Status select beside Technician), still in the URL as `?status=` and listing the shared `BOARD_STATUSES` instead of a local copy.
 - Tests: `app/tests/component/job-cards-stage-filter.test.tsx` (7). Run against the previous screen, 4 fail (the second strip, and counts through status, search, and stage plus status); the 3 URL tests pass on both, since URL handling already worked.
+- **Disposition:** closed. The product owner decided this on 2026-12-27, based on the evidence above.
 
 ### FIX-007
 
@@ -153,9 +155,9 @@ Disposition (2026-12-18, A015): **closed as an approved exclusion.** The product
 
 Acceptance: Inspect the implementation commit and board, define required readings and source; deliver real data with units and missing-state behavior, or record approved exclusion.
 
-- [ ] Evidence and closure disposition recorded.
+- [x] Evidence and closure disposition recorded.
 
-Evidence (2026-12-18, A015, in review; not closed):
+Evidence (2026-12-18, A015, closed 2026-12-27):
 - **What was missing.** The deferral is recorded in `project-control/design-port/WAVE-0.md`: the inspection board shows pad thickness, tread depth and battery voltage and charge, but `inspection_findings` had no number or unit column. This was re-checked against the schema before building, and `diag_findings` has none either.
 - **Readings defined.** The product owner chose to build only the board's own readings:
   - `pad_thickness` (mm) on Brake Pads
@@ -178,6 +180,7 @@ Evidence (2026-12-18, A015, in review; not closed):
 - **Tests.**
   - `server/tests/inspection-finding-measurements.test.ts` (23, against PostgreSQL 16; a second CHECK refuses a negative, fractional or missing value written straight to the table)
   - `app/tests/component/workshop-inspection-readings.test.tsx` (10)
+- **Disposition:** closed. The product owner decided this on 2026-12-27, based on the evidence above and with the limits it records.
 
 ### FIX-009
 
@@ -191,9 +194,9 @@ Evidence (2026-12-18, A015, in review; not closed):
 
 Acceptance: Define authoritative total calculation/currency and source; render correct real totals with missing-state handling, or record approved exclusion.
 
-- [ ] Evidence and closure disposition recorded.
+- [x] Evidence and closure disposition recorded.
 
-Evidence (2026-12-19, A015, in review; not closed):
+Evidence (2026-12-19, A015, closed 2026-12-27):
 - **What was missing.** `project-control/design-port/WAVE-0.md` records the job-card board's Total column as owed: a job card holds no money, and the list row had nothing to show. This was re-checked before building. `job_cards` has no money column; invoices and estimates each carry a `job_card_id` and a server-computed `total_halalas`.
 - **Total defined.** The product owner chose this rule on 2026-12-19. The contract's `entities/job-total.ts` holds it:
   1. the job's live invoices (every status but `cancelled` and `rejected`), summed, each net of credit notes (`total − credited`); a draft counts. A fully credited invoice counts as zero and still hides the estimate behind it. Debit notes are not added;
@@ -221,6 +224,7 @@ Evidence (2026-12-19, A015, in review; not closed):
   - `server/tests/job-totals.test.ts` (22, against PostgreSQL 16; removing the job-card filter makes the own-scope and deleted-card tests fail)
   - `packages/contract/test/job-total.test.ts` (5)
   - `app/tests/component/job-cards-totals.test.tsx` (8)
+- **Disposition:** closed. The product owner decided this on 2026-12-27, based on the evidence above and with the limits it records.
 
 ### FIX-010
 
@@ -234,9 +238,9 @@ Evidence (2026-12-19, A015, in review; not closed):
 
 Acceptance: Define expiry source and date/time interpretation; render correct validity and missing-state behavior, or record approved exclusion.
 
-- [ ] Evidence and closure disposition recorded.
+- [x] Evidence and closure disposition recorded.
 
-Evidence (2026-12-19, A015, in review; not closed):
+Evidence (2026-12-19, A015, closed 2026-12-27):
 - **What was deferred, re-checked.** `project-control/design-port/WAVE-0.md` held the estimate board's "Valid until 31 Oct 2026" line back because `validUntil` "is not a field on `estimateRow`". That was half true. The column `estimates.valid_until` (`timestamptz`) exists and has been accepted on create since the router was written. The registry has also served it on every estimate row since the approval screens needed it (`registry/domains/workshop.ts`, covered by `server/tests/estimate-money.test.ts`). Only the contract row did not declare it. No migration or route change was needed.
 - **Expiry source.** `estimates.valid_until` and nothing else. `estimateRow.validUntil` now declares it as a nullable instant. When it is empty, no period is assumed: a validity date is a term of a priced document, and a screen inventing one would be quoting for the shop.
 - **Date and time interpretation** (`app/src/lib/estimate-validity.ts`):
@@ -262,6 +266,7 @@ Evidence (2026-12-19, A015, in review; not closed):
   - `app/tests/unit/estimate-validity.test.ts` (12, including parity with `checkEstimateFresh`)
   - `app/tests/component/workshop-estimate-validity.test.tsx` (7; removing the lapsed guard on the Approve button makes the lapsed test fail)
   - `app/tests/component/estimate-print-validity.test.tsx` (2; this test found the 30-day term)
+- **Disposition:** closed. The product owner decided this on 2026-12-27, based on the evidence above and with the limits it records.
 
 ### FIX-011
 
@@ -1129,9 +1134,9 @@ Acceptance: Reproduce on the identified build and role; record data mode and exp
 - **Permissions and tenants.** Recording needs job-card edit, claims need procurement; another workshop's card, part or vehicle is 404 or absent under row-level security (`server/tests/part-warranties.test.ts`).
 - **Tests.** `app/tests/component/part-warranty-panel.test.tsx`, `app/tests/component/crm-detail-screens.test.tsx`, and `app/e2e/live/api-044-replaced-parts.spec.ts`, which records, photographs, closes and claims on a part in a browser against the real API and database, then checks a same-named customer's same-named car has none of it.
 - **Not built.** No screen switches on the "photos required" rule (`PUT /part-warranty-settings` exists), and a part recorded by mistake cannot be corrected or removed.
-- **Disposition:** proposed as connected for this release. The product owner has not decided yet.
+- **Disposition:** connected for this release. The product owner decided this on 2026-12-27, based on the evidence above.
 
-- [ ] Evidence and closure disposition recorded.
+- [x] Evidence and closure disposition recorded.
 
 ### SAL-D2
 
@@ -1188,11 +1193,11 @@ Document-derived finding; source diagnoses and proposed regressions have not bee
 
 Acceptance: The same job shows the same canonical status on Dashboard, Job Cards, and detail before and after a transition; aggregate counts reconcile to the same scope.
 
-- [ ] Evidence and closure disposition recorded.
+- [x] Evidence and closure disposition recorded.
   - **Partly closed, 2026-12-24.** The dashboard's active list read a card with no recorded stage as "Check-In" while Job Cards and the job card said "In Progress"; it now shows the shared board status (`jobStatusFor`). `SAL-08-same-job-status-matches-dashboard-list-and-detail` had gone stale because no CI job ran it; it now reads the card's own row on each screen and runs in CI (`workshop-journeys`), on desktop and phone. Still open: `SAL-08-live-stage-transition-updates-all-views`.
   - **Remaining part done, 2026-12-27.** `SAL-08-live-stage-transition-updates-all-views` (`app/e2e/live/sal-08-status-everywhere.spec.ts`) loads the dashboard, Job Cards and a card, completes check-in, and returns to each by links inside the app: status, stage and the dashboard's counts all move, with no reload.
   - **Pagination defect found and fixed.** The dashboards picked their open cards out of the API's first page, its 25 oldest. A workshop whose oldest 25 cards were finished saw "No active job cards" under a figure that counted its open ones; the branch manager's "Active Job Cards" listed finished cards. The main, manager, technician and quality-control boards now ask the server for the cards by status, longest-waiting first (`useJobsInStatus` in `app/src/screens/dashboard/role-counts.ts`), and `/welcome-page` shows the server's counts. `app/tests/component/dashboard-open-jobs.test.tsx` covers a workshop past its first page.
-  - **Disposition:** proposed as closed. The product owner has not decided yet.
+  - **Disposition:** closed. The product owner decided this on 2026-12-27, based on the evidence above.
 
 <details><summary>Preserved source scope, implementation notes and regression evidence requirements</summary>
 
@@ -1259,7 +1264,11 @@ Document-derived finding; source diagnoses and proposed regressions have not bee
 
 Acceptance: Missing ID produces only a clear recovery message; no fixture business detail leaks; valid ID still renders exact server lines/totals; invalid ID is not treated as valid.
 
-- [ ] Evidence and closure disposition recorded.
+- [x] Evidence and closure disposition recorded.
+  - **Already built; checked 2026-12-27.** `/customer-approval` with no id, or with an id the server does not have, shows one state ("No estimate attached") with no customer, vehicle, work, total or approval control. The three `SAL-12-*` tests in `app/e2e/sal-batch-2.spec.ts` run in CI on the fixture build.
+  - **Checked against the real API.** `app/e2e/live/sal-12-missing-estimate.spec.ts` opens the page with no id, an unknown code, an unknown record id, a blank, a quote, a slash and dots, and gets that state each time. A real estimate, opened by code and by record id, shows the server's two lines, subtotal, VAT and total.
+  - **Related, not changed.** `/control-tracker` lists sample approvals that open this page without an estimate, so each leads to the missing-link state.
+  - **Disposition:** closed. The product owner decided this on 2026-12-27, based on the evidence above.
 
 <details><summary>Preserved source scope, implementation notes and regression evidence requirements</summary>
 
@@ -1290,7 +1299,12 @@ Document-derived finding; source diagnoses and proposed regressions have not bee
 
 Acceptance: Empty detail sections explain the actual empty resource; filtered lists still use filter copy; no invented notes/work items are introduced to make the state disappear.
 
-- [ ] Evidence and closure disposition recorded.
+- [x] Evidence and closure disposition recorded.
+  - **Job card pages checked, 2026-12-27.** Every empty section on `/job-detail` and `/job-card-detail` already says what is missing; the deployed "Work items" and "Technician notes" sections no longer exist.
+  - **Fixed.** The same filter sentence still showed on pages about a job card that have no filter: findings, labour and parts on the Diagnostic Report, the quality audit trail, Vehicle Inspections, and the findings on the Workshop Estimate when the card cannot be read. Each now has its own text in English and Arabic. The shared default in `States.tsx` is unchanged.
+  - **Tests.** `SAL-22-unfiltered-job-detail-empty-copy-names-the-resource`, `SAL-22-filtered-empty-copy-remains-filter-specific`, `SAL-22-unfiltered-diagnostic-report-empty-copy-names-the-resource`, and `app/e2e/live/sal-22-empty-job-sections.spec.ts`, which opens a new job card's three pages against the real API.
+  - **Not changed.** Screens outside job cards still pass a title without a sentence and so inherit the filter wording, for example in accounting, purchasing and the portals.
+  - **Disposition:** closed. The product owner decided this on 2026-12-27, based on the evidence above.
 
 <details><summary>Preserved source scope, implementation notes and regression evidence requirements</summary>
 
@@ -1321,7 +1335,12 @@ Document-derived finding; source diagnoses and proposed regressions have not bee
 
 Acceptance: Arabic placeholder and accessible name are Arabic; `lang=ar`, `dir=rtl`, document width remains 390 px with no horizontal overflow; drawer opens; search still filters.
 
-- [ ] Evidence and closure disposition recorded.
+- [x] Evidence and closure disposition recorded.
+  - **Checked 2026-12-27.** The English placeholder in the finding is not in the app. The phone search shows "رقم البطاقة أو اللوحة أو العميل".
+  - **Fixed.** The field's name for screen readers was Arabic but said "work orders" (أوامر العمل), while the page and menu say "job cards" (بطاقات العمل). It now says "ابحث في بطاقات العمل".
+  - **Test.** `SAL-23-arabic-mobile-job-search-placeholder-label-and-layout` in `app/e2e/sal-batch-2.spec.ts`, which CI runs, opens Job Cards at 390 × 844 in Arabic: placeholder, name, `lang`, `dir`, a page exactly 390 px wide with the menu closed and open, and a search that filters and clears.
+  - **Needs a person.** An Arabic reader should confirm the wording.
+  - **Disposition:** closed. The product owner decided this on 2026-12-27, based on the evidence above.
 
 <details><summary>Preserved source scope, implementation notes and regression evidence requirements</summary>
 
