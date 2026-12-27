@@ -3,6 +3,8 @@ import { describe, expect, it } from 'vitest'
 import { screen } from '@testing-library/react'
 import { Route, Routes } from 'react-router'
 import { BottomTabBar } from '@/components/shell/BottomTabBar'
+import { PortalShell } from '@/components/shell/PortalShell'
+import { Sidebar } from '@/components/shell/Sidebar'
 import { DESIGN_NAV, designNavFor } from '@/data/design-nav'
 import { ROLES, canScreen } from '@/data/rbac'
 import type { RoleId } from '@/data/types'
@@ -327,4 +329,39 @@ describe('the phone tab bar', () => {
       expect(hrefs()).not.toContain('/workshop-check-in')
     })
   }
+})
+
+/** The technician sees two menus: the operational sidebar on workshop screens
+ *  (the `EXPECTED` list above) and the portal's own on portal screens. Both are
+ *  checked as drawn, not only as computed. */
+const TECHNICIAN_PORTAL_MENU = [
+  '/technician-portal', '/technician-portal-my-jobs', '/technician-portal-time-clock', '/technician-portal-job-timer',
+  '/technician-portal-parts', '/technician-portal-dashboard', '/technician-portal-attendance', '/my-training',
+  '/technician-portal-guides', '/technician-schedule', '/technician-kb', '/technician-portal-software',
+  '/technician-portal-documentation', '/technician-portal-profile',
+]
+
+/** The sidebar's own links, top to bottom; see `EXPECTED.technician` for names. */
+const TECHNICIAN_SIDEBAR = [
+  '/dashboard', '/appointments', '/workshop-check-in', '/job-cards', '/technician-schedule', '/declined-jobs',
+  '/customers', '/vehicles', '/fleet-management', '/inventory', '/technicians', '/technician-kb',
+]
+
+describe('what the technician is actually shown', () => {
+  const linksIn = (name: string) =>
+    [...new Set(screen.getAllByRole('navigation', { name }).flatMap((nav) => [...nav.querySelectorAll('a')].map((a) => a.getAttribute('href'))))]
+
+  it('draws the reviewed list in the operational sidebar', () => {
+    renderWithProviders(<Sidebar />, { role: 'technician', route: '/dashboard' })
+    expect(TECHNICIAN_SIDEBAR).toHaveLength(EXPECTED.technician!.length)
+    const drawn = linksIn('Main navigation · التنقل الرئيسي')
+    expect(drawn.filter((href) => TECHNICIAN_SIDEBAR.includes(href!))).toEqual(TECHNICIAN_SIDEBAR)
+    const named = new Set(DESIGN_NAV.flatMap((g) => g.items.flatMap((i) => [i.route, ...(i.tabs ?? []).map((t) => t.route)])))
+    expect(drawn.filter((href) => named.has(href!) && !TECHNICIAN_SIDEBAR.includes(href!))).toEqual([])
+  })
+
+  it('draws the portal menu on a portal screen', () => {
+    renderWithProviders(<PortalShell><p>body</p></PortalShell>, { role: 'technician', route: '/technician-portal' })
+    expect(linksIn('Technician Portal')).toEqual(TECHNICIAN_PORTAL_MENU)
+  })
 })
