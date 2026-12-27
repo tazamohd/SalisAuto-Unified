@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1393,
-    "cases": 13247,
+    "suites": 1394,
+    "cases": 13257,
     "byKind": {
       "INVENTORY_INTEGRITY": 504,
       "ACCESSIBILITY": 22,
       "E2E": 992,
       "FINANCIAL_INTEGRITY": 926,
       "SECURITY": 365,
-      "UNIT_OR_API": 9645,
+      "UNIT_OR_API": 9655,
       "DATA_FIDELITY": 27,
       "CONTRACT": 766
     }
@@ -32400,6 +32400,107 @@
         "manager",
         "advisor",
         "customer"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-APPROVAL-BY-TEXT-FLOW-TEST-TS",
+      "file": "server/tests/approval-by-text-flow.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "the customer approves by text",
+        "a link sent with the old, longer code",
+        "what is refused"
+      ],
+      "cases": [
+        "sends the link, takes a declined line and a signature, and the card moves to repair",
+        "names the whole total when every line is kept, or none is named",
+        "names the whole total when staff send the code from the estimate",
+        "reminds in the registered words, with the hours left",
+        "still opens, takes a code and signs until it expires",
+        "a wrong code does not sign",
+        "an expired link opens nothing and sends no code",
+        "the same link cannot be used twice",
+        "a code for another estimate’s line is never sent",
+        "a number gets five messages an hour, links and codes together"
+      ],
+      "caseCount": 10,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/customers",
+          "norm": "customers"
+        },
+        {
+          "method": "POST",
+          "path": "/jobs",
+          "norm": "jobs"
+        },
+        {
+          "method": "POST",
+          "path": "/jobs/${job._id}/transition",
+          "norm": "jobs/*/transition"
+        },
+        {
+          "method": "POST",
+          "path": "/estimates",
+          "norm": "estimates"
+        },
+        {
+          "method": "POST",
+          "path": "/estimates/${quote.estimateId}/issue-approval-link",
+          "norm": "estimates/*/issue-approval-link"
+        },
+        {
+          "method": "POST",
+          "path": "/public/estimates/${token}/request-otp",
+          "norm": "public/estimates/*/request-otp"
+        },
+        {
+          "method": "POST",
+          "path": "/public/estimates/${token}/sign",
+          "norm": "public/estimates/*/sign"
+        },
+        {
+          "method": "POST",
+          "path": "/public/estimates/${token}/verify-otp",
+          "norm": "public/estimates/*/verify-otp"
+        },
+        {
+          "method": "GET",
+          "path": "/jobs/${quote.jobId}",
+          "norm": "jobs/*"
+        },
+        {
+          "method": "GET",
+          "path": "/public/estimates/${token}",
+          "norm": "public/estimates/*"
+        },
+        {
+          "method": "POST",
+          "path": "/estimates/${quote.estimateId}/approve",
+          "norm": "estimates/*/approve"
+        },
+        {
+          "method": "GET",
+          "path": "/declined-jobs",
+          "norm": "declined-jobs"
+        },
+        {
+          "method": "PATCH",
+          "path": "/estimates/${quote.estimateId}",
+          "norm": "estimates/*"
+        },
+        {
+          "method": "POST",
+          "path": "/estimates/${quote.estimateId}/request-approval-otp",
+          "norm": "estimates/*/request-approval-otp"
+        }
+      ],
+      "touchesRoles": [
+        "advisor",
+        "manager",
+        "test"
       ]
     },
     {

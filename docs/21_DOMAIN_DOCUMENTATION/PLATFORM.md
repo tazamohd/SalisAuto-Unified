@@ -12,7 +12,7 @@
 
 # Domain — Administration and platform
 
-**Status:** GENERATED · **Capability:** CAP-PLATFORM · **Sources as of:** 2026-12-26
+**Status:** GENERATED · **Capability:** CAP-PLATFORM · **Sources as of:** 2026-12-27
 
 ## Purpose and scope
 
@@ -275,12 +275,12 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/portal/fleet/estimates/:id/decision` | (persona: CUSTOMER):e | explicit | — | 1 |
 | GET | `/api/v1/portal/fleet/overview` | (persona: CUSTOMER):v | explicit | — | 1 |
 | GET | `/api/v1/procurement/reports/price-compare` | network:v | explicit | — | 2 |
-| GET | `/api/v1/public/estimates/:token` | — | explicit | — | 11 |
+| GET | `/api/v1/public/estimates/:token` | — | explicit | — | 12 |
 | GET | `/api/v1/public/estimates/:token/photos/:photoId` | — | explicit | — | 1 |
 | POST | `/api/v1/public/estimates/:token/quote` | — | explicit | — | 3 |
-| POST | `/api/v1/public/estimates/:token/request-otp` | — | explicit | — | 5 |
-| POST | `/api/v1/public/estimates/:token/sign` | — | explicit | — | 4 |
-| POST | `/api/v1/public/estimates/:token/verify-otp` | — | explicit | — | 5 |
+| POST | `/api/v1/public/estimates/:token/request-otp` | — | explicit | — | 6 |
+| POST | `/api/v1/public/estimates/:token/sign` | — | explicit | — | 5 |
+| POST | `/api/v1/public/estimates/:token/verify-otp` | — | explicit | — | 6 |
 | GET | `/api/v1/public/vehicle-history/:token` | — | explicit | — | 1 |
 | GET | `/api/v1/public/waiting-room/:token` | — | explicit | — | 1 |
 | GET | `/api/v1/registration` | admin:v | explicit | — | 1 |
