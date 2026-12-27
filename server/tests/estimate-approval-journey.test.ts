@@ -630,6 +630,8 @@ describe('when the link cannot be used', () => {
 
     const issued = await sendLink(card)
     expect(issued.delivery.outcome).toBe('test_blocked')
+    // The link can be read but not signed there, and the screen is told so.
+    expect(issued.codeAvailable).toBe(false)
     /* Pressed twice each: the second one gets the same reason, not the resend
      * wait, because no code was made. */
     for (const ask of [

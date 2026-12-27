@@ -26,6 +26,7 @@ import type { Database } from '../db/client'
 import type { Tx } from '../db/tenant'
 import { withAuthPlane } from './context'
 import type { AuthConfig } from './config'
+import { ApiError } from '../http/errors'
 
 export const OTP_LENGTH = 6
 
@@ -150,6 +151,21 @@ export function assertCanDeliver(
     `No messaging provider on this deployment can deliver ${what} codes. ` +
       'Set OTP_TRANSPORT and the provider credentials for that channel.',
   )
+}
+
+/** Whether a code could reach `destination` on `channel`: a provider carries
+ *  the channel and this environment may message that address. The same answer
+ *  `assertCanDeliver` gives, for callers that report it instead of refusing.
+ *  Null (no usable address) is false. */
+export function canDeliverTo(transport: OtpTransport, channel: OtpChannel, destination: string | null): boolean {
+  if (destination === null) return false
+  try {
+    assertCanDeliver(transport, channel, destination)
+    return true
+  } catch (error) {
+    if (error instanceof TransportUnavailable || error instanceof ApiError) return false
+    throw error
+  }
 }
 
 /** Whether `transport` has a provider to try for `channel` (and, for a phone,
