@@ -357,7 +357,6 @@ export const SCREEN_ENTRIES = composeScreens({
     'Income-Statement',
     'Cash-Flow-Statement',
     'Accounts-Receivable',
-    'Accounts-Payable',
     'Bank-Account-Management',
     'Budget-Management',
     'Capital-Management',
@@ -380,8 +379,6 @@ export const SCREEN_ENTRIES = composeScreens({
     /* ── BLK-013 pack S: accounts payable & refunds ── */
     'Refund-Management',
     /* ── end pack S ── */
-    /* The supplier bill's own document (routed below, in FLOOR_ROUTES). */
-    'Supplier-Bill-Detail',
     /* The purchase order's own document (routed below, in FLOOR_ROUTES). */
     'Purchase-Order-Detail',
     // ── Workshop Flow · finance ── (routed below, in FINANCE_ROUTES)
@@ -391,6 +388,12 @@ export const SCREEN_ENTRIES = composeScreens({
     'Daily-Close',
     'Report-Export',
     'Accounting-Dashboard',
+  ]),
+  /* Split from `accounting` so the bills arrive in a chunk of their own. */
+  payables: lazyBarrel(() => import('@/screens/domains/payables'), [
+    'Accounts-Payable',
+    /* The supplier bill's own document (routed below, in FLOOR_ROUTES). */
+    'Supplier-Bill-Detail',
   ]),
   insurance: lazyBarrel(() => import('@/screens/domains/insurance'), [
     'Insurance-Claims',
