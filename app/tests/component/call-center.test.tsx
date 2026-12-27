@@ -166,6 +166,64 @@ describe('CallCenter — live build', () => {
     expect(await screen.findByText('Call logged')).toBeInTheDocument()
   })
 
+  it('names the call the way round the agent picked', async () => {
+    live.isLive = true
+    live.api = { followUps: vi.fn().mockResolvedValue(queue([], { overdue: 0, total: 0 })) }
+    const user = userEvent.setup()
+    const { CallCenter } = await import('@/screens/call-center/CallCenter')
+    renderWithProviders(<CallCenter />, { role: 'callcenter' })
+
+    expect(screen.getByRole('region', { name: 'Incoming call' })).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Outbound' }))
+    expect(screen.getByRole('region', { name: 'Outgoing call' })).toBeInTheDocument()
+    expect(screen.queryByRole('region', { name: 'Incoming call' })).not.toBeInTheDocument()
+  })
+
+  it("never shows or offers another customer's booking or job card because the names match", async () => {
+    live.isLive = true
+    live.api = { followUps: vi.fn().mockResolvedValue(queue([], { overdue: 0, total: 0 })) }
+    const day = new Date()
+    const today = [day.getFullYear(), day.getMonth() + 1, day.getDate()].map((n) => String(n).padStart(2, '0')).join('-')
+    const name = 'Mohammed Al-Otaibi'
+    const caller = '01JCALLER00000000000000001'
+    const namesake = '01JNAMESAKE000000000000001'
+    /* Rows as the server searches them: by name, so the namesake's come first. */
+    const rows = (list: object[]) =>
+      ({ rows: list, page: { page: 1, pageSize: 20, total: list.length, totalPages: 1 } }) as never
+    vi.spyOn(repository.customers, 'list').mockResolvedValue(rows([{ _id: caller, name }]))
+    vi.spyOn(repository.vehicles, 'list').mockResolvedValue(rows([]))
+    vi.spyOn(repository.appointments, 'list').mockResolvedValue(
+      rows([
+        { _id: '01JAPPT0000000000000000001', customerId: namesake, cust: name, scheduledDate: today, time: '09:00', veh: 'Kia Rio', svc: '' },
+        { _id: '01JAPPT0000000000000000002', customerId: caller, cust: name, scheduledDate: today, time: '14:30', veh: 'Toyota Camry', svc: '' },
+      ]),
+    )
+    vi.spyOn(repository.jobs, 'list').mockResolvedValue(
+      rows([
+        { _id: '01JJOB00000000000000000001', id: 'JC-NAMESAKE', customerId: namesake, cust: name, veh: 'Kia Rio', st: 'in_progress' },
+        { _id: '01JJOB00000000000000000002', id: 'JC-UNLINKED', customerId: null, cust: name, veh: 'Hyundai Accent', st: 'in_progress' },
+        { _id: '01JJOB00000000000000000003', id: 'JC-CALLER', customerId: caller, cust: name, veh: 'Toyota Camry', st: 'completed' },
+      ]),
+    )
+    const user = userEvent.setup()
+    const { CallCenter } = await import('@/screens/call-center/CallCenter')
+    renderWithProviders(<CallCenter />, { role: 'callcenter' })
+    await user.type(screen.getByLabelText('Phone'), '0551234567')
+    await user.click(await screen.findByRole('button', { name: `Link customer: ${name}` }))
+
+    /* The caller card states only what the caller's own record says. */
+    const card = screen.getByRole('region', { name: 'Incoming call' })
+    expect(await within(card).findByText('JC-CALLER')).toBeInTheDocument()
+    expect(within(card).getByText('14:30')).toBeInTheDocument()
+    expect(card.textContent).not.toMatch(/NAMESAKE|UNLINKED|09:00|Kia/)
+    /* A card naming no customer is still the agent's to link; the namesake's
+     * is not offered, since the server would refuse it. */
+    const jobs = within(screen.getByLabelText('Job card')).getAllByRole('option').map((o) => o.textContent)
+    expect(jobs.join('|')).toMatch(/JC-UNLINKED.*JC-CALLER/)
+    expect(jobs.join('|')).not.toContain('NAMESAKE')
+    expect(within(screen.getByLabelText('Appointment')).queryByText(/Kia/)).not.toBeInTheDocument()
+  })
+
   it('shows a server field refusal inline, next to the field', async () => {
     live.isLive = true
     live.api = { followUps: vi.fn().mockResolvedValue(queue([], { overdue: 0, total: 0 })) }
