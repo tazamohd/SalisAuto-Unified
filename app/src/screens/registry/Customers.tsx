@@ -21,6 +21,7 @@ import { cn } from '@/lib/cn'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
+import { useLastVisit } from '@/screens/crm/useLastVisit'
 import { toHalalas } from '@/screens/finance/money'
 import { CustomerFormModal } from './CustomerForm'
 import { Consequence, DeleteRecordModal } from './DeleteRecordModal'
@@ -132,6 +133,7 @@ function Tags({ customer }: { customer: Customer }) {
 }
 
 export function Customers() {
+  const lastVisit = useLastVisit()
   const { t, tPair, rtl } = usePreferences()
   const { can, fieldHidden } = useSession()
   const isMobile = useIsMobile()
@@ -275,7 +277,7 @@ export function Customers() {
       ),
     },
     { header: 'Vehicles', cell: (c) => <span dir="ltr" className="font-mono">{derived(c.vehicles)}</span> },
-    { header: 'Last visit', cell: (c) => <span className="text-muted">{derived(c.last && t(c.last))}</span> },
+    { header: 'Last visit', cell: (c) => <span className="text-muted">{derived(lastVisit(c))}</span> },
     { header: 'Total Spent', align: 'end', cell: (c) => <Spent customer={c} /> },
     { header: 'Tags', cell: (c) => <Tags customer={c} /> },
     {
@@ -319,7 +321,7 @@ export function Customers() {
           </span>
           <span className="text-xs text-muted">
             {t('Vehicles')}: <span dir="ltr" className="font-mono">{derived(c.vehicles)}</span>
-            {c.last ? ` · ${t(c.last)}` : null}
+            {` · ${t('Last visit')}: ${lastVisit(c) ?? '—'}`}
           </span>
           {c.type === 'fleet' ? (
             <span className="flex flex-wrap gap-1">

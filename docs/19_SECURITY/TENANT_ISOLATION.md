@@ -8,7 +8,7 @@
 
 # Tenant and branch isolation
 
-**Status:** GENERATED · **Source of truth:** the migrations · **Sources as of:** 2026-12-26
+**Status:** GENERATED · **Source of truth:** the migrations · **Sources as of:** 2026-12-27
 
 ## Position
 
@@ -1636,6 +1636,13 @@ Multiple PERMISSIVE policies are OR-ed. A "branch scope" permissive policy besid
 | `training_enrolments_keep_certified` | `training_enrolments` | `training_enrolments_keep_certified` | `server/drizzle/0210_staff_certificates.sql` |
 | `training_sessions_bump_version` | `training_sessions` | `bump_version` | `server/drizzle/0211_training_sessions.sql` |
 | `job_guide_steps_bump_version` | `job_guide_steps` | `bump_version` | `server/drizzle/0214_repair_guide_steps.sql` |
+| `customers_bump_version` | `customers` | `customers_bump_version` | `server/drizzle/0218_customer_vehicle_count_last_visit.sql` |
+| `vehicles_customer_count_insert` | `vehicles` | `customer_vehicle_count_apply` | `server/drizzle/0218_customer_vehicle_count_last_visit.sql` |
+| `vehicles_customer_count_update` | `vehicles` | `customer_vehicle_count_apply` | `server/drizzle/0218_customer_vehicle_count_last_visit.sql` |
+| `vehicles_customer_count_delete` | `vehicles` | `customer_vehicle_count_apply` | `server/drizzle/0218_customer_vehicle_count_last_visit.sql` |
+| `job_cards_customer_visit_insert` | `job_cards` | `customer_last_visit_apply` | `server/drizzle/0218_customer_vehicle_count_last_visit.sql` |
+| `job_cards_customer_visit_update` | `job_cards` | `customer_last_visit_apply` | `server/drizzle/0218_customer_vehicle_count_last_visit.sql` |
+| `job_cards_customer_visit_delete` | `job_cards` | `customer_last_visit_apply` | `server/drizzle/0218_customer_vehicle_count_last_visit.sql` |
 
 ## Sequence: a request that reads tenant data
 

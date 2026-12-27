@@ -827,8 +827,8 @@
     {
       "path": "13_DATA_MODELING/DATA_DICTIONARY.md",
       "section": "13_DATA_MODELING",
-      "bytes": 526008,
-      "lines": 9061,
+      "bytes": 526079,
+      "lines": 9062,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -860,7 +860,7 @@
     {
       "path": "13_DATA_MODELING/RELATIONSHIP_CATALOG.md",
       "section": "13_DATA_MODELING",
-      "bytes": 132171,
+      "bytes": 132172,
       "lines": 1074,
       "type": "GENERATED",
       "archived": false,
@@ -1454,8 +1454,8 @@
     {
       "path": "18_DATABASE/DATABASE_DESIGN.md",
       "section": "18_DATABASE",
-      "bytes": 65113,
-      "lines": 879,
+      "bytes": 65266,
+      "lines": 881,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1553,8 +1553,8 @@
     {
       "path": "19_SECURITY/TENANT_ISOLATION.md",
       "section": "19_SECURITY",
-      "bytes": 210165,
-      "lines": 1662,
+      "bytes": 211164,
+      "lines": 1669,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1927,8 +1927,8 @@
     {
       "path": "27_TESTING_VALIDATION/TEST_CATALOG.md",
       "section": "27_TESTING_VALIDATION",
-      "bytes": 120561,
-      "lines": 1436,
+      "bytes": 120749,
+      "lines": 1438,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-26",
+  "generatedAt": "2026-12-27",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -18005,6 +18005,15 @@
           "columns": [
             "orgId",
             "appointmentId"
+          ]
+        },
+        {
+          "name": "job_cards_customer_visit_idx",
+          "unique": false,
+          "columns": [
+            "orgId",
+            "customerId",
+            "createdAt"
           ]
         },
         {
@@ -75043,6 +75052,7 @@
         "TS-APP-TESTS-COMPONENT-STAGEPROGRESSBAR-TEST-TSX",
         "TS-APP-TESTS-UNIT-GENERATED-TABLES-TEST-TS",
         "TS-SERVER-TESTS-COLLECTIONS-CRM-BULK-TEST-TS",
+        "TS-SERVER-TESTS-CUSTOMER-ACTIVITY-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-09-TEST-TS"
       ]
     },

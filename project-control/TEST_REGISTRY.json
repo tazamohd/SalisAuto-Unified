@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1390,
-    "cases": 13216,
+    "suites": 1392,
+    "cases": 13230,
     "byKind": {
       "INVENTORY_INTEGRITY": 504,
       "ACCESSIBILITY": 22,
       "E2E": 992,
       "FINANCIAL_INTEGRITY": 926,
       "SECURITY": 365,
-      "UNIT_OR_API": 9614,
+      "UNIT_OR_API": 9628,
       "DATA_FIDELITY": 27,
       "CONTRACT": 766
     }
@@ -12517,6 +12517,20 @@
       ],
       "touchesRoles": [
         "customer"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-CUSTOMER-LAST-VISIT-TEST-TSX",
+      "file": "app/tests/component/customer-last-visit.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [],
+      "cases": [],
+      "caseCount": 0,
+      "touches": [],
+      "touchesRoles": [
+        "manager",
+        "accountant"
       ]
     },
     {
@@ -40071,6 +40085,75 @@
       "caseCount": 17,
       "touches": [],
       "touchesRoles": []
+    },
+    {
+      "id": "TS-SERVER-TESTS-CUSTOMER-ACTIVITY-TEST-TS",
+      "file": "server/tests/customer-activity.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "vehicle_count follows the vehicles",
+        "last_visit_at follows the job cards",
+        "a card added while the latest one is being deleted",
+        "the customer’s version",
+        "two organizations never mix",
+        "customer_activity_rebuild",
+        "what reads the figures"
+      ],
+      "cases": [
+        "moves when a vehicle is added, deleted, restored, moved and removed",
+        "composes when two writers add a car for one customer at once",
+        "is the latest live card, through opening, deleting, restoring and relinking",
+        "counts a card with no customer link for nobody, whatever name it carries",
+        "is not lost, even though it is older and moves nothing itself",
+        "reads the latest card through its index",
+        "stays when a car or a job card is added, so an open edit still saves",
+        "still moves when a write changes anything else beside the figures",
+        "stays through the fill-in",
+        "counts only its own cars, and the database refuses a car naming a neighbour’s customer",
+        "gives the same figures as the triggers, and is not the application role’s to run",
+        "serves both on the customer list to the manager and the accountant, from the real routes",
+        "segments and marketing audiences find a customer by their cars and their last card",
+        "no longer lets the eraser take a regular customer who was added long ago"
+      ],
+      "caseCount": 14,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/vehicles",
+          "norm": "vehicles"
+        },
+        {
+          "method": "PATCH",
+          "path": "/api/v1/customers/${customer}",
+          "norm": "customers/*"
+        },
+        {
+          "method": "POST",
+          "path": "/customers",
+          "norm": "customers"
+        },
+        {
+          "method": "GET",
+          "path": "/customers",
+          "norm": "customers"
+        },
+        {
+          "method": "POST",
+          "path": "/jobs",
+          "norm": "jobs"
+        },
+        {
+          "method": "DELETE",
+          "path": "/vehicles/${vehicle.body._id}",
+          "norm": "vehicles/*"
+        }
+      ],
+      "touchesRoles": [
+        "manager",
+        "accountant",
+        "owner"
+      ]
     },
     {
       "id": "TS-SERVER-TESTS-CUSTOMER-APP-TEST-TS",
