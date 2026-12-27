@@ -237,7 +237,14 @@ export interface Repository {
   invoices: Collection<InvoiceRow>
   invoiceLines: Collection<WithMeta<(typeof T.INVOICE_LINES)[number]>>
   invoicePayments: Collection<WithMeta<(typeof T.INVOICE_PAYMENTS)[number]>>
-  jobs: Collection<WithMeta<(typeof T.JOBS)[number]> & { assignedTechName?: string | null }>
+  jobs: Collection<
+    WithMeta<(typeof T.JOBS)[number]> & {
+      assignedTechName?: string | null
+      /** The linked records; null on a card opened with a name or label only. */
+      customerId?: string | null
+      vehicleId?: string | null
+    }
+  >
   appointments: Collection<AppointmentRow>
   estimates: Collection<EstimateRow>
   declinedJobs: Collection<DeclinedJobRow>

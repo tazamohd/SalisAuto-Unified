@@ -835,7 +835,8 @@
         "priority",
         "service",
         "assignedTechId",
-        "appointmentId"
+        "appointmentId",
+        "vehicleId"
       ],
       "codeColumn": "code",
       "defaultSort": {
@@ -13664,6 +13665,7 @@
         "TS-APP-E2E-LIVE-TWO-FACTOR-SPEC-TS",
         "TS-APP-TESTS-COMPONENT-NOTIFICATIONS-LIVE-SEAM-TEST-TSX",
         "TS-APP-TESTS-LOGIN-LIVE-TEST-TSX",
+        "TS-APP-TESTS-SESSION-REMEMBER-ME-TEST-TSX",
         "TS-SERVER-TESTS-ACCOUNT-DELETION-TEST-TS",
         "TS-SERVER-TESTS-ADMIN-IP-ALLOWLIST-TEST-TS",
         "TS-SERVER-TESTS-ADVERSARIAL-SWEEP-TEST-TS",
@@ -29764,6 +29766,7 @@
         "TS-APP-E2E-LIVE-TECHNICIAN-MY-JOBS-SPEC-TS",
         "TS-APP-E2E-NAVIGATION-SPEC-TS",
         "TS-APP-TESTS-AI-ASSISTANT-LIVE-TEST-TSX",
+        "TS-APP-TESTS-COMPONENT-ESTIMATE-CHOSEN-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-REGISTRY-BOARDS-TEST-TSX",
         "TS-SERVER-TESTS-AI-SAFETY-EVALS-TEST-TS",
         "TS-SERVER-TESTS-BRAND-PROFILE-TEST-TS",
@@ -29813,6 +29816,7 @@
         "TS-APP-E2E-LIVE-TECHNICIAN-MY-JOBS-SPEC-TS",
         "TS-APP-E2E-NAVIGATION-SPEC-TS",
         "TS-APP-TESTS-AI-ASSISTANT-LIVE-TEST-TSX",
+        "TS-APP-TESTS-COMPONENT-ESTIMATE-CHOSEN-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-REGISTRY-BOARDS-TEST-TSX",
         "TS-SERVER-TESTS-AI-SAFETY-EVALS-TEST-TS",
         "TS-SERVER-TESTS-API-TEST-TS",
@@ -39439,7 +39443,8 @@
         "priority",
         "service",
         "assignedTechId",
-        "appointmentId"
+        "appointmentId",
+        "vehicleId"
       ],
       "defaultSort": {
         "column": "createdAt",
@@ -39468,6 +39473,7 @@
         "TS-SERVER-TESTS-JOB-TECH-TENANT-TEST-TS",
         "TS-SERVER-TESTS-JOBS-BY-APPOINTMENT-TEST-TS",
         "TS-SERVER-TESTS-LOGGER-REDACTION-TEST-TS",
+        "TS-SERVER-TESTS-PART-WARRANTIES-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-01-TEST-TS",
         "TS-SERVER-TESTS-SERVICE-TRACKING-TEST-TS",
         "TS-SERVER-TESTS-TECHNICIAN-ASSIGNED-COUNT-TEST-TS",
@@ -39516,7 +39522,8 @@
         "priority",
         "service",
         "assignedTechId",
-        "appointmentId"
+        "appointmentId",
+        "vehicleId"
       ],
       "defaultSort": {
         "column": "createdAt",
@@ -39605,7 +39612,8 @@
         "priority",
         "service",
         "assignedTechId",
-        "appointmentId"
+        "appointmentId",
+        "vehicleId"
       ],
       "defaultSort": {
         "column": "createdAt",
@@ -39669,7 +39677,8 @@
         "priority",
         "service",
         "assignedTechId",
-        "appointmentId"
+        "appointmentId",
+        "vehicleId"
       ],
       "defaultSort": {
         "column": "createdAt",
@@ -39680,6 +39689,7 @@
       "capability": "CAP-WORKSHOP",
       "tests": [
         "TS-APP-E2E-LIVE-JOURNEY-FULL-SPEC-TS",
+        "TS-APP-E2E-LIVE-SAL-08-STATUS-EVERYWHERE-SPEC-TS",
         "TS-APP-E2E-LIVE-TECHNICIAN-BOARD-SPEC-TS",
         "TS-APP-E2E-LIVE-TECHNICIAN-MY-JOBS-SPEC-TS",
         "TS-APP-E2E-LIVE-WF2-CHECK-IN-BECOMES-JOB-CARD-SPEC-TS",
@@ -39753,7 +39763,8 @@
         "priority",
         "service",
         "assignedTechId",
-        "appointmentId"
+        "appointmentId",
+        "vehicleId"
       ],
       "defaultSort": {
         "column": "createdAt",
@@ -40647,7 +40658,8 @@
         "priority",
         "service",
         "assignedTechId",
-        "appointmentId"
+        "appointmentId",
+        "vehicleId"
       ],
       "defaultSort": {
         "column": "createdAt",
@@ -40711,7 +40723,8 @@
         "priority",
         "service",
         "assignedTechId",
-        "appointmentId"
+        "appointmentId",
+        "vehicleId"
       ],
       "defaultSort": {
         "column": "createdAt",
@@ -40774,7 +40787,8 @@
         "priority",
         "service",
         "assignedTechId",
-        "appointmentId"
+        "appointmentId",
+        "vehicleId"
       ],
       "defaultSort": {
         "column": "createdAt",
@@ -40785,6 +40799,7 @@
       "capability": "CAP-WORKSHOP",
       "tests": [
         "TS-APP-E2E-LIVE-JOURNEY-FULL-SPEC-TS",
+        "TS-APP-E2E-LIVE-SAL-08-STATUS-EVERYWHERE-SPEC-TS",
         "TS-APP-E2E-LIVE-TECHNICIAN-BOARD-SPEC-TS",
         "TS-APP-E2E-LIVE-TECHNICIAN-MY-JOBS-SPEC-TS",
         "TS-APP-E2E-LIVE-WF2-CHECK-IN-BECOMES-JOB-CARD-SPEC-TS",
@@ -56648,6 +56663,7 @@
       "contracts": [],
       "capability": "CAP-WORKSHOP",
       "tests": [
+        "TS-APP-E2E-LIVE-SAL-08-STATUS-EVERYWHERE-SPEC-TS",
         "TS-SERVER-TESTS-WORKSHOP-REPORTS-TEST-TS"
       ]
     },
