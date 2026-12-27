@@ -10,6 +10,7 @@
 import { and, eq, inArray, isNull, sql } from 'drizzle-orm'
 import { CUSTOMER_VISIBLE_REVIEW_STATUSES } from '@salis/contract'
 import {
+  approvalEvidence,
   approvalLinks,
   customers,
   declinedJobs,
@@ -220,6 +221,34 @@ export async function lockEstimate(tx: Tx, estimateId: string): Promise<Estimate
     .where(eq(estimates.id, estimateId))
     .limit(1)
     .for('update')
+  return row
+}
+
+/** When and how a link was spent, read afresh. */
+export async function findLinkUse(tx: Tx, linkId: string) {
+  const [row] = await tx
+    .select({ usedAt: approvalLinks.usedAt, action: approvalLinks.consumedByAction })
+    .from(approvalLinks)
+    .where(eq(approvalLinks.id, linkId))
+    .limit(1)
+  return row
+}
+
+/** The answer a spent link recorded, with the estimate as it stands now. */
+export async function findRecordedAnswer(tx: Tx, linkId: string) {
+  const [row] = await tx
+    .select({
+      evidenceId: approvalEvidence.id,
+      action: approvalEvidence.action,
+      acceptedLineIds: approvalEvidence.acceptedLineIds,
+      reason: approvalEvidence.reason,
+      estimateStatus: estimates.status,
+      totalHalalas: estimates.totalHalalas,
+    })
+    .from(approvalEvidence)
+    .innerJoin(estimates, eq(estimates.id, approvalEvidence.estimateId))
+    .where(eq(approvalEvidence.approvalLinkId, linkId))
+    .limit(1)
   return row
 }
 

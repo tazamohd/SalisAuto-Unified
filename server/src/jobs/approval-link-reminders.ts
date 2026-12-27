@@ -45,6 +45,7 @@ import { and, eq, isNull, sql } from 'drizzle-orm'
 import type { FastifyBaseLogger } from 'fastify'
 import type { OtpTransport } from '../auth/otp'
 import { TransportUnavailable } from '../auth/otp'
+import { RecipientNotAllowed } from '../integrations/test-recipients'
 import type { Database } from '../db/client'
 import { approvalLinks, customers, estimates } from '../db/schema'
 import { systemPrincipal, withTenant, type Principal, type Tx } from '../db/tenant'
@@ -217,6 +218,10 @@ async function remindEachCandidate(deps: ReminderDeps): Promise<{
               isNull(approvalLinks.usedAt),
               sql`${approvalLinks.expiresAt} > now()`,
               eq(approvalLinks.reminderCount, candidate.reminderCount),
+              /* Answered at the counter, or changed since the link was sent:
+               * nothing is left to remind the customer about, and a link to a
+               * changed estimate no longer opens. */
+              sql`exists (select 1 from ${estimates} where ${estimates.id} = ${candidate.estimateId} and ${estimates.version} = ${approvalLinks.estimateVersion} and ${estimates.customerSignedAt} is null)`,
             ),
           )
           .returning({ id: approvalLinks.id })
@@ -241,7 +246,7 @@ async function remindEachCandidate(deps: ReminderDeps): Promise<{
       )
     } catch (error) {
       failed += 1
-      if (error instanceof TransportUnavailable) {
+      if (error instanceof TransportUnavailable || error instanceof RecipientNotAllowed) {
         deps.log.warn({ linkId: candidate.id, reason: error.message }, 'approval reminder transport unavailable')
       } else {
         deps.log.error({ err: error, linkId: candidate.id }, 'approval reminder failed')

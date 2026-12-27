@@ -247,6 +247,18 @@ export async function loadLinkRow(
   token: string,
   now = new Date(),
 ): Promise<LoadedLink> {
+  const row = await findLinkRow(tx, token)
+  if (!row) throw new LinkNotFound()
+  if (row.usedAt) throw new LinkUsed(row.usedAt, row.consumedByAction)
+  if (row.expiresAt.getTime() <= now.getTime()) throw new LinkExpired(row.expiresAt)
+
+  return row
+}
+
+/** The link a token belongs to, spent or expired included. Only for reading
+ *  back what a spent link recorded; everything else goes through
+ *  `loadLinkRow`, which refuses one. */
+export async function findLinkRow(tx: Tx, token: string): Promise<LoadedLink | undefined> {
   const tokenHash = sha256(token)
   const [row] = await tx
     .select({
@@ -264,11 +276,6 @@ export async function loadLinkRow(
     .from(approvalLinks)
     .where(and(eq(approvalLinks.tokenHash, tokenHash), isNull(approvalLinks.deletedAt)))
     .limit(1)
-
-  if (!row) throw new LinkNotFound()
-  if (row.usedAt) throw new LinkUsed(row.usedAt, row.consumedByAction)
-  if (row.expiresAt.getTime() <= now.getTime()) throw new LinkExpired(row.expiresAt)
-
   return row
 }
 

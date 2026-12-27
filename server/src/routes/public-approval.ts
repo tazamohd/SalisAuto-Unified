@@ -109,17 +109,43 @@ function tooSoon(reply: FastifyReply, error: ResendTooSoon) {
  *  matching HTTP status. The error codes match the taxonomy in
  *  `packages/contract/src/envelope.ts` — `link_expired` and `link_used` are
  *  both 410 Gone. */
-function sendLinkError(reply: FastifyReply, requestId: string, outcome: 'not_found' | 'expired' | 'used' | 'stale', detail?: { boundVersion?: number; currentVersion?: number }) {
-  if (outcome === 'not_found') return reply.code(404).send({ error: { code: 'not_found', message: 'No such approval link.', requestId } })
-  if (outcome === 'used') return reply.code(410).send({ error: { code: 'link_used', message: 'This approval link has already been used.', requestId } })
-  if (outcome === 'expired') return reply.code(410).send({ error: { code: 'link_expired', message: 'This approval link has expired.', requestId } })
-  return reply.code(410).send({
-    error: {
-      code: 'link_expired',
-      message: `This approval link is bound to estimate v${detail?.boundVersion} but the estimate is now v${detail?.currentVersion}. Ask the advisor to issue a fresh link.`,
-      requestId,
+type Refused = Exclude<publicApproval.LinkOutcome, { kind: 'ok' }>['kind']
+
+const LINK_REFUSALS: Record<Refused, { status: number; code: string; messages: { en: string; ar: string } }> = {
+  not_found: {
+    status: 404,
+    code: 'not_found',
+    messages: { en: 'No such approval link.', ar: 'رابط الموافقة هذا غير موجود.' },
+  },
+  used: {
+    status: 410,
+    code: 'link_used',
+    messages: {
+      en: 'This approval link has already been used. Ask the workshop for a new link to change your answer.',
+      ar: 'سبق استخدام رابط الموافقة هذا. اطلب من الورشة رابطًا جديدًا إذا أردت تغيير ردّك.',
     },
-  })
+  },
+  expired: {
+    status: 410,
+    code: 'link_expired',
+    messages: {
+      en: 'This approval link has expired. Ask the workshop for a new one.',
+      ar: 'انتهت صلاحية رابط الموافقة هذا. اطلب من الورشة رابطًا جديدًا.',
+    },
+  },
+  stale: {
+    status: 410,
+    code: 'link_expired',
+    messages: {
+      en: 'The estimate changed after this link was sent. Ask the workshop for a new link.',
+      ar: 'تغيّر عرض السعر بعد إرسال هذا الرابط. اطلب من الورشة رابطًا جديدًا.',
+    },
+  },
+}
+
+function sendLinkError(reply: FastifyReply, requestId: string, outcome: Refused) {
+  const { status, code, messages } = LINK_REFUSALS[outcome]
+  return reply.code(status).send({ error: { code, message: messages.en, messages, requestId } })
 }
 
 export function registerPublicApprovalRoutes(app: FastifyInstance, deps: PublicApprovalRouteDeps): void {
@@ -284,28 +310,42 @@ export function registerPublicApprovalRoutes(app: FastifyInstance, deps: PublicA
       throw badRequest(issue?.message ?? 'Invalid body.', issue?.path.join('.'))
     }
 
+    /* The same answer sent twice — a double press, or a retry after the
+     * response was lost — gets the first one's result back; a different answer
+     * on a spent link is refused. */
+    const refuse = async (kind: Refused) => {
+      const recorded = kind === 'used' ? await publicApproval.recordedAnswer(deps.db, parsed.data.token, body.data) : null
+      return recorded ?? sendLinkError(reply, request.id, kind)
+    }
+
     const found = await publicApproval.openLink(deps.db, parsed.data.token)
-    if (found.kind !== 'ok') return sendLinkError(reply, request.id, found.kind)
+    if (found.kind !== 'ok') return refuse(found.kind)
 
     const principal = publicPrincipal(found.orgId, found.link.branchId)
 
-    return withTenant(deps.db, principal, (tx) =>
-      publicApproval.sign(
-        tx,
-        principal,
-        parsed.data.token,
-        body.data,
-        (tx, lines) =>
-          settleFindingsForLines(tx, {
-            acceptedLineIds: lines.acceptedLineIds,
-            declinedLineIds: lines.declinedLineIds,
-            source: 'approval_link',
-            actor: principal,
-            decidedBy: null,
-            request,
-          }),
-        metaOf(request),
-      ),
-    )
+    try {
+      return await withTenant(deps.db, principal, (tx) =>
+        publicApproval.sign(
+          tx,
+          principal,
+          parsed.data.token,
+          body.data,
+          (tx, lines) =>
+            settleFindingsForLines(tx, {
+              acceptedLineIds: lines.acceptedLineIds,
+              declinedLineIds: lines.declinedLineIds,
+              source: 'approval_link',
+              actor: principal,
+              decidedBy: null,
+              request,
+            }),
+          metaOf(request),
+        ),
+      )
+    } catch (error) {
+      const refusal = publicApproval.linkRefusal(error)
+      if (refusal) return refuse(refusal.kind)
+      throw error
+    }
   })
 }

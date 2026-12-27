@@ -21,6 +21,7 @@
 import type { FastifyInstance } from 'fastify'
 import { z } from 'zod'
 import { approvalLinkIssue, type ApprovalLinkDeliveryOutcome } from '@salis/contract'
+import { canDeliver } from '../auth/otp'
 import { withTenant } from '../db/tenant'
 import type { MessagingTransport } from '../integrations/messaging'
 import { badRequest } from '../http/errors'
@@ -77,6 +78,7 @@ export function registerApprovalLinkRoutes(
       url,
       expiresAt: result.expiresAt.toISOString(),
       estimateVersion: result.estimateVersion,
+      codeAvailable: canDeliver(app.auth.transport, 'sms'),
       delivery,
     }
   })

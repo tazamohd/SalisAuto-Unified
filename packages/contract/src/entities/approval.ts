@@ -140,6 +140,10 @@ export const approvalLinkIssued = z.object({
   url: z.string().url(),
   expiresAt: isoDateTime,
   estimateVersion: z.number().int().min(0),
+  /** Whether the one-time code the link asks for can be texted. False means
+   *  the customer can read the estimate but cannot sign it there, so staff
+   *  must take the answer another way. */
+  codeAvailable: z.boolean(),
 })
 
 export type ApprovalLinkIssued = z.infer<typeof approvalLinkIssued>
@@ -253,7 +257,14 @@ export type ApprovalLinkIssue = z.infer<typeof approvalLinkIssue>
 export const approvalLinkDeliveryOutcome = z.enum([
   'accepted',
   'sent_mock',
+  /** No provider is connected, so no channel works. */
   'unavailable',
+  /** A provider is connected but does not carry this channel (WhatsApp on an
+   *  SMS-only provider); the other channel can still be used. */
+  'channel_unavailable',
+  /** A test environment held the message back: the number is not on its list
+   *  of approved test numbers. */
+  'test_blocked',
   'opted_out',
   'no_phone',
   'failed',
