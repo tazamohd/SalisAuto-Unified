@@ -21,11 +21,10 @@ test.describe('Live API — workshop setup', () => {
     await page.locator('#reg-confirm').fill(password)
     await page.getByRole('checkbox').check()
     await page.locator('button[type="submit"]').click()
-    await expect(page).toHaveURL(/\/dashboard/)
+    await expect(page).toHaveURL(/\/onboarding/)
 
     const next = page.getByRole('button', { name: 'Continue', exact: true })
     const heading = page.getByRole('heading', { level: 1 })
-    await page.goto('/onboarding')
     await expect(page.locator('#ob-name-en')).toHaveValue(`E2E Setup ${stamp}`)
     await page.locator('#ob-city').selectOption('Jeddah')
     await next.click()

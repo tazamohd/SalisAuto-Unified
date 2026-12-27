@@ -12,14 +12,14 @@
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
     "suites": 1399,
-    "cases": 13258,
+    "cases": 13260,
     "byKind": {
       "INVENTORY_INTEGRITY": 504,
       "ACCESSIBILITY": 22,
       "E2E": 1001,
       "FINANCIAL_INTEGRITY": 926,
       "SECURITY": 365,
-      "UNIT_OR_API": 9647,
+      "UNIT_OR_API": 9649,
       "DATA_FIDELITY": 27,
       "CONTRACT": 766
     }
@@ -8595,6 +8595,7 @@
         "refuses to continue past a malformed registration, and spends no request on it",
         "states the format of the registration and VAT numbers as they are typed",
         "fills the first step from what registration recorded, and writes back what is typed",
+        "fills in the commercial registration typed at sign-up",
         "says a refused save in the catalogue wording, never the server’s sentence",
         "shows the logo picker as not available without a session, never a picker that stores nothing",
         "uploads the logo and writes it onto the brand profile",
@@ -8622,7 +8623,7 @@
         "writes the organization once, however many times the wizard is opened",
         "does not send the team invitations again"
       ],
-      "caseCount": 30,
+      "caseCount": 31,
       "touches": [
         {
           "method": null,
@@ -25315,11 +25316,12 @@
         "Register — with the API configured"
       ],
       "cases": [
-        "posts the account to the registration route and lands the owner on their dashboard",
+        "posts the account to the registration route and opens workshop setup for the new owner",
+        "takes a new fleet to its own screen, not to workshop setup",
         "sends one request when the form is submitted twice",
         "shows the refusal when the address already has an account"
       ],
-      "caseCount": 3,
+      "caseCount": 4,
       "touches": [
         {
           "method": null,
@@ -25328,8 +25330,8 @@
         },
         {
           "method": null,
-          "path": "/dashboard",
-          "norm": "dashboard"
+          "path": "/onboarding",
+          "norm": "onboarding"
         },
         {
           "method": null,

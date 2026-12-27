@@ -12,6 +12,7 @@ import { registrationApi } from '@/data/repository/apis-registration'
 import { Field } from '@/components/shell/AuthCard'
 import { NotAvailable } from '@/components/shell/NotAvailable'
 import { cn } from '@/lib/cn'
+import { STORAGE_KEYS, readSession } from '@/lib/storage'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
@@ -117,7 +118,8 @@ export function Onboarding() {
       ...f,
       nameEn: f.nameEn || data.name,
       name: f.name || data.nameAr || '',
-      commercialRegistration: f.commercialRegistration || data.crNumber || '',
+      /* The number typed on the sign-up form a moment ago is on no record yet. */
+      commercialRegistration: f.commercialRegistration || data.crNumber || readSession(STORAGE_KEYS.pendingCrNumber) || '',
       vatNumber: f.vatNumber || data.vatNumber || '',
     }))
   }, [profile.data, prefilled])

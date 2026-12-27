@@ -4,6 +4,7 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { RepositoryError } from '@/data/repository'
 import { Onboarding } from '@/screens/auth/Onboarding'
+import { STORAGE_KEYS } from '@/lib/storage'
 import { renderWithProviders } from './helpers/render'
 
 /** The wizard is the board's four steps (`WorkshopSetup.dc.html`): business
@@ -217,6 +218,14 @@ describe('Onboarding', () => {
       crNumber: '1010123456',
       vatNumber: '300000000000003',
     })
+  })
+
+  it('fills in the commercial registration typed at sign-up', async () => {
+    signIn({ name: 'Salis Riyadh' })
+    window.sessionStorage.setItem(STORAGE_KEYS.pendingCrNumber, '1010123456')
+    mount()
+    expect(await screen.findByDisplayValue('1010123456')).toBeInTheDocument()
+    window.sessionStorage.removeItem(STORAGE_KEYS.pendingCrNumber)
   })
 
   it('says a refused save in the catalogue wording, never the server’s sentence', async () => {

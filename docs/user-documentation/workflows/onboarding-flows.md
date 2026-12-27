@@ -88,7 +88,7 @@ When the Super Admin approves:
 
 **Screen**: Onboarding (`/onboarding`)
 
-> 🟢 **Live** (checked 2026-12-27, FIX-013). The screen works for a signed-in owner. No screen links to it yet, so it is opened by its address.
+> 🟢 **Live** (checked 2026-12-27, FIX-013). It opens by itself after a workshop registers. The other kinds of business go to their own first screen instead.
 
 The wizard has four steps. Each one saves when the owner presses **Continue**, no field is required, and the owner can stop and come back. If a step cannot be saved, it says why, and pressing **Continue** again finishes what is missing.
 

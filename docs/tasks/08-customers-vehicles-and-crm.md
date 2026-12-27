@@ -89,8 +89,8 @@ Evidence (2026-12-27, A015):
 - **Two ways to lose data, fixed.**
   1. When the organization could not be read, Continue sent blank commercial registration and VAT numbers as `null`, which cleared the stored ones and blocked invoicing.
   2. The working week was never read back, so opening the wizard again replaced the stored hours with the defaults. Days with their own hours keep them.
-- **Tests.** `app/tests/auth-onboarding.test.tsx` (32) and `app/tests/onboarding-save.test.tsx` (5); live, `app/e2e/live/fix-013-workshop-setup.spec.ts` registers a new workshop, walks the wizard, and reads every value back.
-- **Not done.** No screen links to `/onboarding`: registration still lands on the dashboard.
+- **Tests.** `app/tests/auth-onboarding.test.tsx` (33) and `app/tests/onboarding-save.test.tsx` (5); live, `app/e2e/live/fix-013-workshop-setup.spec.ts` registers a new workshop, walks the wizard, and reads every value back.
+- **Reached from sign-up.** Registering a garage opens the wizard (decided by the owner, 2026-12-27), and a commercial registration number typed at sign-up is filled in. Fleets, insurers, parts stores and suppliers still go to their own first screen, because the wizard asks about service bays.
 
 ### BOARD-001
 
