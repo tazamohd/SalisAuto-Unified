@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-26",
+  "generatedAt": "2026-12-27",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -80531,6 +80531,7 @@
         "TS-APP-E2E-QUADRANTS-NOTIFICATIONSETTINGS-SPEC-TS",
         "TS-APP-TESTS-COMPONENT-NOTIFICATIONS-LIVE-SEAM-TEST-TSX",
         "TS-APP-TESTS-SETTINGS-SYSTEM-SETTINGS-TEST-TSX",
+        "TS-APP-TESTS-TECHNICIAN-ONE-MENU-TEST-TSX",
         "TS-SERVER-TESTS-COVERAGE-DASHBOARD-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-04-TEST-TS"
       ]

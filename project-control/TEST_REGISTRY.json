@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1390,
-    "cases": 13216,
+    "suites": 1391,
+    "cases": 13225,
     "byKind": {
       "INVENTORY_INTEGRITY": 504,
       "ACCESSIBILITY": 22,
       "E2E": 992,
       "FINANCIAL_INTEGRITY": 926,
       "SECURITY": 365,
-      "UNIT_OR_API": 9614,
+      "UNIT_OR_API": 9623,
       "DATA_FIDELITY": 27,
       "CONTRACT": 766
     }
@@ -3345,7 +3345,7 @@
       "cases": [
         "Sidebar navigation",
         "sidebar shows expected nav groups for owner",
-        "technician cannot see ACCOUNTING in sidebar",
+        "technician gets their own menu, with no ACCOUNTING in it",
         "owner sees ACCOUNTING in sidebar",
         "clicking a sidebar link navigates to the target page",
         "sidebar navigation to Customers renders",
@@ -23802,13 +23802,14 @@
         "toggles the interface language from the header",
         "binds an unregistered surface through portalShellFor without editing the table",
         "claims the technician screens registered as flat routes",
-        "keeps the technician app on its own surface, apart from the portal",
+        "gives a technician the one menu on the phone app screens too (RT5)",
+        "keeps the technician app surface for everyone else",
         "gives a deep nav a rail, and the phone bar only its primary tabs",
         "keeps every allowed tab when RBAC shrinks a deep nav back under the threshold",
         "leaves the short portals on inline tabs, with no rail",
         "still renders working chrome for a portal route nobody registered"
       ],
-      "caseCount": 13,
+      "caseCount": 14,
       "touches": [
         {
           "method": null,
@@ -23865,8 +23866,8 @@
         "customer",
         "technician",
         "procurement",
-        "parts",
-        "owner"
+        "owner",
+        "parts"
       ]
     },
     {
@@ -25980,6 +25981,101 @@
       "caseCount": 36,
       "touches": [],
       "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-TESTS-TECHNICIAN-ONE-MENU-TEST-TSX",
+      "file": "app/tests/technician-one-menu.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "every screen a technician can open",
+        "a job card link",
+        "other roles",
+        "a workshop screen in the technician shell"
+      ],
+      "cases": [
+        "draws the technician menu, or hands over to the technician version",
+        "includes every page that has a technician version",
+        "are offered the same addresses as before",
+        "links home and to the job list by the technician addresses",
+        "keeps search, notifications and a way back on a phone, in Arabic",
+        "has a search that offers the technician job list, not the workshop one",
+        "offers no back button on a screen that is in the menu",
+        "goes back to the technician home when there is nothing behind it"
+      ],
+      "caseCount": 8,
+      "touches": [
+        {
+          "method": null,
+          "path": "/dashboard",
+          "norm": "dashboard"
+        },
+        {
+          "method": null,
+          "path": "/technician-portal",
+          "norm": "technician-portal"
+        },
+        {
+          "method": null,
+          "path": "/job-cards",
+          "norm": "job-cards"
+        },
+        {
+          "method": null,
+          "path": "/technician-portal-my-jobs",
+          "norm": "technician-portal-my-jobs"
+        },
+        {
+          "method": null,
+          "path": "/job-card-detail",
+          "norm": "job-card-detail"
+        },
+        {
+          "method": null,
+          "path": "/technician-portal/job-detail",
+          "norm": "technician-portal/job-detail"
+        },
+        {
+          "method": null,
+          "path": "/job-detail",
+          "norm": "job-detail"
+        },
+        {
+          "method": null,
+          "path": "/workshop-check-in",
+          "norm": "workshop-check-in"
+        },
+        {
+          "method": null,
+          "path": "/technician-app-home",
+          "norm": "technician-app-home"
+        },
+        {
+          "method": null,
+          "path": "/Job-Card-Detail/",
+          "norm": "Job-Card-Detail"
+        },
+        {
+          "method": null,
+          "path": "/technician-schedule",
+          "norm": "technician-schedule"
+        },
+        {
+          "method": null,
+          "path": "/inventory",
+          "norm": "inventory"
+        },
+        {
+          "method": null,
+          "path": "/workshop-inspection",
+          "norm": "workshop-inspection"
+        }
+      ],
+      "touchesRoles": [
+        "technician",
+        "advisor",
+        "manager"
+      ]
     },
     {
       "id": "TS-APP-TESTS-TECHNICIAN-REPAIR-PANEL-TEST-TSX",

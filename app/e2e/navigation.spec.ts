@@ -17,13 +17,16 @@ test.describe('Sidebar navigation', () => {
     expect(upper).toContain('ACCOUNTING')
   })
 
-  test('technician cannot see ACCOUNTING in sidebar', async ({ browser }) => {
+  test('technician gets their own menu, with no ACCOUNTING in it', async ({ browser }) => {
     const ctx = await browser.newContext()
     await seedRole(ctx, 'technician')
     const page = await ctx.newPage()
     await gotoReady(page, '/dashboard')
-    const sidebar = await page.locator('aside').innerText()
-    expect(sidebar.toUpperCase()).not.toContain('ACCOUNTING')
+    await expect(page).toHaveURL(/\/technician-portal$/)
+    const menu = page.locator('[data-shell-nav="rail"]')
+    await expect(menu).toBeVisible()
+    expect((await menu.innerText()).toUpperCase()).not.toContain('ACCOUNTING')
+    await expect(page.locator('[data-shell="app"]')).toHaveCount(0)
     await ctx.close()
   })
 

@@ -12,7 +12,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-12-27
 
-1390 spec files containing 13216 test cases.
+1391 spec files containing 13225 test cases.
 
 ## What this document claims, and what it does not
 
@@ -22,7 +22,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
-| UNIT_OR_API | 1009 | 9614 | Handler behaviour, repository seam, presentation |
+| UNIT_OR_API | 1010 | 9623 | Handler behaviour, repository seam, presentation |
 | E2E | 157 | 992 | Whole journeys through the browser, including content assertions |
 | FINANCIAL_INTEGRITY | 86 | 926 | Money arithmetic, VAT, invoice and payment consistency |
 | CONTRACT | 68 | 766 | The shared rule functions both sides depend on |
@@ -36,7 +36,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | Surface | Suites | Cases |
 | --- | --- | --- |
 | server | 471 | 5977 |
-| app | 691 | 5708 |
+| app | 692 | 5717 |
 | browser | 176 | 1124 |
 
 ## Suites
@@ -758,7 +758,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/portal-invoices-outstanding.test.tsx` | FINANCIAL_INTEGRITY | 2 | customer |
 | `app/tests/portal-kiosk.test.tsx` | UNIT_OR_API | 9 | frontdesk |
 | `app/tests/portal-seam-wiring.test.tsx` | UNIT_OR_API | 20 | customer, owner, procurement |
-| `app/tests/portal-shell.test.tsx` | UNIT_OR_API | 13 | customer, technician, procurement, parts, owner |
+| `app/tests/portal-shell.test.tsx` | UNIT_OR_API | 14 | customer, technician, procurement, owner, parts |
 | `app/tests/portal-surfaces.test.tsx` | UNIT_OR_API | 11 | technician, procurement, owner, customer, qc |
 | `app/tests/portal-technician.test.tsx` | UNIT_OR_API | 8 | technician, manager |
 | `app/tests/procurement-gaps.test.ts` | INVENTORY_INTEGRITY | 9 | — |
@@ -816,6 +816,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/tax-management.test.tsx` | UNIT_OR_API | 4 | accountant, callcenter |
 | `app/tests/technician-jobs-redirect.test.tsx` | UNIT_OR_API | 2 | technician |
 | `app/tests/technician-kpis.test.ts` | UNIT_OR_API | 36 | — |
+| `app/tests/technician-one-menu.test.tsx` | UNIT_OR_API | 8 | technician, advisor, manager |
 | `app/tests/technician-repair-panel.test.tsx` | UNIT_OR_API | 4 | technician |
 | `app/tests/test-account.test.tsx` | UNIT_OR_API | 23 | test, superadmin, owner, manager, advisor, technician, qc, parts, accountant, hr, frontdesk, callcenter, procurement, supplier, customer |
 | `app/tests/tool-rules.test.ts` | CONTRACT | 19 | — |

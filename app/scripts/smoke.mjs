@@ -2142,7 +2142,9 @@ const recordExternalFailure = (url, error) => {
 // A technician must not see Accounting; an owner must.
 {
   /* The Workshop Flow sidebar has three groups and no ACCOUNTING heading; the
-   * role-gated item every owner sees and no technician does is Invoices. */
+   * role-gated item every owner sees and no technician does is Invoices. A
+   * technician's /dashboard hands over to their portal, whose menu is the rail
+   * (RT5). */
   for (const [role, group, shouldSee] of [
     ['technician', 'INVOICES', false],
     ['owner', 'INVOICES', true],
@@ -2152,7 +2154,8 @@ const recordExternalFailure = (url, error) => {
     await context.addInitScript(() => window.localStorage.setItem('salis-lang', 'en'))
     const page = await context.newPage()
     await page.goto(BASE + '/dashboard', { waitUntil: 'networkidle' })
-    const nav = await page.locator('[data-shell-nav="sidebar"]').innerText()
+    const menu = role === 'technician' ? 'rail' : 'sidebar'
+    const nav = await page.locator(`[data-shell-nav="${menu}"]`).innerText()
     const sees = nav.toUpperCase().includes(group)
     if (sees !== shouldSee) {
       failures.push({

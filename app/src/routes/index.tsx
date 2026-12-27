@@ -776,7 +776,7 @@ export function AppRoutes() {
   )
 }
 
-function AppRouteTable() {
+export function AppRouteTable() {
   const { SCREENS, SPEC_SCREENS } = useRouteTables()
   const ASSISTANT_ROUTE = SCREENS.find((screen) => screen.name === 'AIAssistant')?.route ?? '/aiassistant'
   return (
