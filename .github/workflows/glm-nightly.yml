@@ -1,0 +1,377 @@
+# Nightly GLM coding job.
+#
+# Once a night it takes ONE open issue labelled `glm-nightly`, lets GLM work on
+# it through Claude Code (a tool the GLM Coding Plan supports) and opens a
+# DRAFT pull request with the result. A person reviews and merges; this job
+# never merges, never pushes to `main` and never edits workflows.
+#
+# The work is split so the agent never shares anything with the step that
+# holds a write token:
+#   pick     finds the issue (read-only token)
+#   agent    runs GLM inside a container that sees only a copy of the code,
+#            and exports a patch (read-only token, never in the container)
+#   publish  applies that patch to a FRESH checkout, checks it, and pushes
+#            with Git hooks off (write token; runs none of the agent's files)
+#   report   comments on the issue and moves its label
+#
+# Setup, and how to queue work for it: .github/glm-nightly/README.md.
+#
+# Off: the schedule does nothing until the repository variable
+# GLM_NIGHTLY_ENABLED is `true`. "Run workflow" works either way.
+name: Nightly GLM task
+
+on:
+  schedule:
+    # 22:23 UTC = 01:23 Riyadh = 06:23 Singapore. The GLM plan's peak hours are
+    # Monday to Friday 14:00-18:00 Singapore time; outside them usage counts at
+    # half rate, so this runs well clear of them. Off the hour on purpose: on
+    # the hour is when GitHub's cron load lands and runs get delayed.
+    - cron: '23 22 * * *'
+  workflow_dispatch:
+    inputs:
+      issue:
+        description: 'Issue number to work on (empty = oldest open issue labelled glm-nightly)'
+        required: false
+        default: ''
+
+permissions: {}
+
+concurrency:
+  group: glm-nightly
+  cancel-in-progress: false
+
+env:
+  LABEL: glm-nightly
+  # The Node image the agent runs in; keep its major version in step with .nvmrc.
+  AGENT_IMAGE: node:22-bookworm
+  CLAUDE_CODE_VERSION: 2.1.346
+
+jobs:
+  pick:
+    name: Pick an issue
+    if: github.event_name == 'workflow_dispatch' || vars.GLM_NIGHTLY_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      issues: read
+      pull-requests: read
+      contents: read
+    outputs:
+      number: ${{ steps.pick.outputs.number }}
+      title: ${{ steps.pick.outputs.title }}
+      base_sha: ${{ steps.pick.outputs.base_sha }}
+    steps:
+      - name: Is the GLM key set?
+        env:
+          HAS_KEY: ${{ secrets.GLM_API_KEY != '' }}
+        run: |
+          if [ "$HAS_KEY" != "true" ]; then
+            echo "::error::The repository secret GLM_API_KEY is not set. See .github/glm-nightly/README.md."
+            exit 1
+          fi
+
+      # Only issues opened by someone with write access are picked up, so a
+      # stranger cannot queue work on this public repository by opening an
+      # issue. Adding the label needs write access too.
+      - name: Pick the issue
+        id: pick
+        env:
+          GH_TOKEN: ${{ github.token }}
+          INPUT_ISSUE: ${{ inputs.issue }}
+        run: |
+          set -euo pipefail
+          trusted='["OWNER","MEMBER","COLLABORATOR"]'
+          if [ -n "${INPUT_ISSUE:-}" ]; then
+            case "$INPUT_ISSUE" in (*[!0-9]*) echo "::error::issue must be a number"; exit 1;; esac
+            candidates="$INPUT_ISSUE"
+          else
+            candidates="$(gh api "repos/${GITHUB_REPOSITORY}/issues?state=open&labels=${LABEL}&sort=created&direction=asc&per_page=50" \
+              --jq ".[] | select(.pull_request == null) | select(.author_association as \$a | ${trusted} | index(\$a)) | .number")"
+          fi
+          number=""
+          for n in $candidates; do
+            open_pr="$(gh api "repos/${GITHUB_REPOSITORY}/pulls?state=open&head=${GITHUB_REPOSITORY%%/*}:glm/issue-${n}" --jq 'length')"
+            if [ "$open_pr" = "0" ]; then number="$n"; break; fi
+          done
+          if [ -z "$number" ]; then
+            echo "No open issue labelled ${LABEL} without an open GLM pull request. Nothing to do." >> "$GITHUB_STEP_SUMMARY"
+            echo "number=" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          gh api "repos/${GITHUB_REPOSITORY}/issues/${number}" > "$RUNNER_TEMP/issue.json"
+          assoc="$(jq -r .author_association "$RUNNER_TEMP/issue.json")"
+          if ! jq -e --arg a "$assoc" "${trusted} | index(\$a)" <<<'null' >/dev/null; then
+            echo "::error::Issue #${number} was opened by someone without write access (${assoc}); not working on it."
+            exit 1
+          fi
+          mkdir -p "$RUNNER_TEMP/task"
+          jq -r '"# Issue #\(.number): \(.title)\n\n\(.body // "(no description)")"' "$RUNNER_TEMP/issue.json" > "$RUNNER_TEMP/task/task.md"
+          # Agent and publisher both work from this exact commit, so the patch
+          # applies even if main moves while GLM works.
+          base_sha="$(gh api "repos/${GITHUB_REPOSITORY}/commits/main" --jq .sha)"
+          echo "number=${number}" >> "$GITHUB_OUTPUT"
+          echo "title=$(jq -r .title "$RUNNER_TEMP/issue.json" | tr -d '\r\n' | cut -c1-100)" >> "$GITHUB_OUTPUT"
+          echo "base_sha=${base_sha}" >> "$GITHUB_OUTPUT"
+          echo "Working on issue #${number} from ${base_sha}." >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v5
+        if: steps.pick.outputs.number != ''
+        with:
+          name: glm-task
+          path: ${{ runner.temp }}/task/task.md
+          retention-days: 3
+
+  agent:
+    name: Work the issue with GLM
+    needs: pick
+    if: needs.pick.outputs.number != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ needs.pick.outputs.base_sha }}
+          persist-credentials: false
+
+      - uses: actions/download-artifact@v5
+        with:
+          name: glm-task
+          path: ${{ runner.temp }}/task
+
+      # Claude Code pointed at the GLM Coding Plan, as Z.ai's own setup guide
+      # describes (docs.z.ai, "Claude Code").
+      #
+      # Everything the agent runs is inside this container. It sees the code
+      # at /work, the issue at /task (read-only) and /out, and nothing of the
+      # runner: no GitHub token, no Actions files, no environment files for
+      # later steps. The GLM key goes in by name (-e NAME), so its value is
+      # not on the command line.
+      #
+      # --setting-sources user skips the repository's .claude/settings.json,
+      # whose plugins, hooks and allow rules are meant for interactive
+      # sessions, not this job. Tools are allow-listed and everything else is
+      # refused (dontAsk). The patch is made inside the container too, so the
+      # runner never runs git in a directory the agent could have rigged.
+      - name: Let GLM work on the issue
+        env:
+          ANTHROPIC_AUTH_TOKEN: ${{ secrets.GLM_API_KEY }}
+          GLM_MODEL: ${{ vars.GLM_MODEL || 'glm-5.3' }}
+          GLM_FAST_MODEL: ${{ vars.GLM_FAST_MODEL || 'glm-5.3-flash' }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/out"
+          cat > "$RUNNER_TEMP/run-agent.sh" <<'SH'
+          set -u
+          npm install -g --no-fund --no-audit "@anthropic-ai/claude-code@${CLAUDE_CODE_VERSION}" >/dev/null 2>&1 \
+            || { echo "Could not install Claude Code." > /out/summary.md; exit 0; }
+          git config --global --add safe.directory /work
+          cd /work
+          timeout 45m claude -p "$(cat .github/glm-nightly/prompt.md)" \
+            --setting-sources user \
+            --strict-mcp-config \
+            --permission-mode dontAsk \
+            --add-dir /task \
+            --allowedTools "Read Edit Write Glob Grep TodoWrite Bash(npm *) Bash(npx *) Bash(node *) Bash(git status*) Bash(git diff*) Bash(git log*)" \
+            --disallowedTools "WebFetch WebSearch Bash(git push*) Bash(git commit*) Bash(git branch*) Bash(git remote*) Bash(curl *) Bash(wget *) Bash(env*) Bash(printenv*)" \
+            --output-format text < /dev/null > /out/summary.md 2> /out/agent.err
+          echo "exit code $?" >> /out/agent.err
+          git -c core.hooksPath=/dev/null -c core.fsmonitor=false add -A
+          git -c core.hooksPath=/dev/null -c core.fsmonitor=false diff --cached --binary --no-ext-diff --no-textconv HEAD > /out/change.patch
+          SH
+          docker run --rm \
+            -v "$GITHUB_WORKSPACE:/work" \
+            -v "$RUNNER_TEMP/task:/task:ro" \
+            -v "$RUNNER_TEMP/out:/out" \
+            -v "$RUNNER_TEMP/run-agent.sh:/run-agent.sh:ro" \
+            -e ANTHROPIC_AUTH_TOKEN \
+            -e ANTHROPIC_BASE_URL=https://api.z.ai/api/anthropic \
+            -e ANTHROPIC_MODEL="$GLM_MODEL" \
+            -e ANTHROPIC_DEFAULT_OPUS_MODEL="$GLM_MODEL" \
+            -e ANTHROPIC_DEFAULT_SONNET_MODEL="$GLM_MODEL" \
+            -e ANTHROPIC_DEFAULT_HAIKU_MODEL="$GLM_FAST_MODEL" \
+            -e API_TIMEOUT_MS=3000000 \
+            -e CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1 \
+            -e DISABLE_AUTOUPDATER=1 \
+            -e GLM_TASK_FILE=/task/task.md \
+            -e CLAUDE_CODE_VERSION \
+            "$AGENT_IMAGE" bash /run-agent.sh || echo "::warning::The agent container exited with an error."
+          tail -n 40 "$RUNNER_TEMP/out/agent.err" 2>/dev/null || true
+          cat "$RUNNER_TEMP/out/summary.md" 2>/dev/null || true
+
+      # Only the patch and the summary leave this job. They are treated as
+      # untrusted text from here on.
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with:
+          name: glm-result
+          path: |
+            ${{ runner.temp }}/out/change.patch
+            ${{ runner.temp }}/out/summary.md
+          if-no-files-found: ignore
+          retention-days: 7
+
+  publish:
+    name: Publish the draft pull request
+    needs: [pick, agent]
+    if: needs.pick.outputs.number != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: write
+      actions: write   # only to start CI on the new branch (see the last step)
+    outputs:
+      changed: ${{ steps.apply.outputs.changed }}
+      blocked: ${{ steps.apply.outputs.blocked }}
+      url: ${{ steps.pr.outputs.url }}
+    steps:
+      # A fresh checkout: nothing the agent wrote (hooks, git config, files
+      # outside the patch) exists here.
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ needs.pick.outputs.base_sha }}
+          persist-credentials: false
+
+      - uses: actions/download-artifact@v5
+        continue-on-error: true
+        with:
+          name: glm-result
+          path: ${{ runner.temp }}/result
+
+      - name: Apply and check the patch
+        id: apply
+        env:
+          PATCH: ${{ runner.temp }}/result/change.patch
+        run: |
+          set -euo pipefail
+          git config core.hooksPath /dev/null
+          if [ ! -s "$PATCH" ]; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+          if [ "$(stat -c %s "$PATCH")" -gt 5000000 ]; then
+            echo "::error::The patch is over 5 MB; not publishing it."
+            echo "blocked=true" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          git update-index -q --refresh || true
+          if ! git apply --index --whitespace=nowarn "$PATCH"; then
+            echo "::error::The patch does not apply to the commit GLM worked from."
+            echo "blocked=true" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          # The agent was told to stay out of these; this checks it did.
+          # --no-renames lists both sides of a move.
+          bad="$(git -c core.quotePath=false diff --cached --no-renames --name-only \
+            | grep -E '^(\.github/|\.claude/|deploy/|\.git)|(^|/)\.env' || true)"
+          # No symlinks or submodules either: a link can point anywhere.
+          odd="$(git -c core.quotePath=false diff --cached --no-renames --raw \
+            | awk '$2 ~ /^(120000|160000)$/ {print $NF}' || true)"
+          if [ -n "$bad$odd" ]; then
+            echo "::error::The change touches paths this job must not publish:"
+            printf '%s\n' "$bad" "$odd" | sed '/^$/d'
+            git reset -q --hard
+            echo "blocked=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "blocked=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Commit and push glm/issue-N
+        id: push
+        if: steps.apply.outputs.changed == 'true' && steps.apply.outputs.blocked == 'false'
+        env:
+          NUMBER: ${{ needs.pick.outputs.number }}
+          TITLE: ${{ needs.pick.outputs.title }}
+          PUSH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          branch="glm/issue-${NUMBER}"
+          git config user.name  'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git checkout -q -B "$branch"
+          git commit -q --no-verify -m "GLM nightly: ${TITLE}" -m "Work on #${NUMBER} by the Nightly GLM task workflow. Review before merging."
+          git push -q --force --no-verify "https://x-access-token:${PUSH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "HEAD:refs/heads/${branch}"
+          echo "branch=${branch}" >> "$GITHUB_OUTPUT"
+
+      - name: Open the draft pull request
+        id: pr
+        if: steps.push.outputs.branch != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NUMBER: ${{ needs.pick.outputs.number }}
+          TITLE: ${{ needs.pick.outputs.title }}
+          BRANCH: ${{ steps.push.outputs.branch }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          {
+            echo "Draft from the [Nightly GLM task](${RUN_URL}) for #${NUMBER}. Written by GLM, not reviewed by anyone yet."
+            echo
+            head -c 20000 "$RUNNER_TEMP/result/summary.md" 2>/dev/null || echo "(GLM left no summary.)"
+            echo
+            echo "---"
+            echo "Refs #${NUMBER}. Mark it ready for review to start Codex review; merging is a person's step."
+          } > "$RUNNER_TEMP/pr-body.md"
+          url="$(gh api "repos/${GITHUB_REPOSITORY}/pulls" \
+            -f title="GLM nightly: ${TITLE}" -f head="${BRANCH}" -f base=main -F draft=true \
+            -F "body=@${RUNNER_TEMP}/pr-body.md" --jq .html_url)"
+          echo "url=${url}" >> "$GITHUB_OUTPUT"
+          echo "Opened ${url}" >> "$GITHUB_STEP_SUMMARY"
+
+      # A pull request opened with this job's token does not start other
+      # workflows, so CI is started on the branch explicitly (workflow_dispatch
+      # is the one event that token may trigger). Its checks show on the PR.
+      - name: Start CI on the branch
+        if: steps.pr.outputs.url != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: ${{ steps.push.outputs.branch }}
+        run: gh api -X POST "repos/${GITHUB_REPOSITORY}/actions/workflows/ci.yml/dispatches" -f ref="${BRANCH}"
+
+  # The issue leaves the queue either way, so a task GLM cannot finish is not
+  # retried every night: glm-in-review when a PR was opened, glm-needs-human
+  # otherwise.
+  report:
+    name: Report on the issue
+    needs: [pick, agent, publish]
+    if: always() && needs.pick.outputs.number != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      issues: write
+    steps:
+      - uses: actions/download-artifact@v5
+        continue-on-error: true
+        with:
+          name: glm-result
+          path: ${{ runner.temp }}/result
+
+      - name: Comment and move the label
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NUMBER: ${{ needs.pick.outputs.number }}
+          PR_URL: ${{ needs.publish.outputs.url }}
+          CHANGED: ${{ needs.publish.outputs.changed }}
+          BLOCKED: ${{ needs.publish.outputs.blocked }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -uo pipefail
+          summary="$RUNNER_TEMP/result/summary.md"
+          if [ -n "${PR_URL:-}" ]; then
+            next=glm-in-review
+            msg="GLM opened a draft pull request: ${PR_URL}"
+          elif [ "${BLOCKED:-}" = "true" ]; then
+            next=glm-needs-human
+            msg="GLM's change could not be published (it touched paths this job may not publish, or did not apply), so nothing was pushed. Run: ${RUN_URL}"
+          elif [ "${CHANGED:-}" = "false" ]; then
+            next=glm-needs-human
+            msg="GLM made no changes. Its summary is below. Run: ${RUN_URL}"
+          else
+            next=glm-needs-human
+            msg="The run did not finish. Run: ${RUN_URL}"
+          fi
+          { echo "$msg"; echo; [ -s "$summary" ] && [ -z "${PR_URL:-}" ] && head -c 20000 "$summary"; } > "$RUNNER_TEMP/comment.md"
+          gh api "repos/${GITHUB_REPOSITORY}/issues/${NUMBER}/comments" -F "body=@${RUNNER_TEMP}/comment.md" --jq .html_url || true
+          gh api -X DELETE "repos/${GITHUB_REPOSITORY}/issues/${NUMBER}/labels/${LABEL}" >/dev/null 2>&1 || true
+          gh api "repos/${GITHUB_REPOSITORY}/issues/${NUMBER}/labels" -f "labels[]=${next}" >/dev/null || true

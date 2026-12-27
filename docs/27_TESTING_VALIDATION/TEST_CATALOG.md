@@ -12,7 +12,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-12-27
 
-1391 spec files containing 13217 test cases.
+1393 spec files containing 13231 test cases.
 
 ## What this document claims, and what it does not
 
@@ -22,9 +22,9 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
-| UNIT_OR_API | 1011 | 9622 | Handler behaviour, repository seam, presentation |
+| UNIT_OR_API | 1012 | 9627 | Handler behaviour, repository seam, presentation |
 | E2E | 157 | 992 | Whole journeys through the browser, including content assertions |
-| FINANCIAL_INTEGRITY | 85 | 919 | Money arithmetic, VAT, invoice and payment consistency |
+| FINANCIAL_INTEGRITY | 86 | 928 | Money arithmetic, VAT, invoice and payment consistency |
 | CONTRACT | 68 | 766 | The shared rule functions both sides depend on |
 | INVENTORY_INTEGRITY | 37 | 504 | Stock movement, reservation, procurement receipt arithmetic |
 | SECURITY | 23 | 365 | Permission grants, tenant isolation, segregation of duties, session handling |
@@ -35,8 +35,8 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Surface | Suites | Cases |
 | --- | --- | --- |
-| server | 470 | 5969 |
-| app | 693 | 5717 |
+| server | 471 | 5978 |
+| app | 694 | 5722 |
 | browser | 176 | 1124 |
 
 ## Suites
@@ -675,6 +675,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/control-room-support.test.tsx` | UNIT_OR_API | 6 | — |
 | `app/tests/control-room-tenants-screens.test.tsx` | UNIT_OR_API | 10 | — |
 | `app/tests/control-room-tickets-screens.test.tsx` | UNIT_OR_API | 12 | — |
+| `app/tests/create-waits-for-server.test.tsx` | UNIT_OR_API | 5 | owner, hr |
 | `app/tests/crm-gaps.test.ts` | UNIT_OR_API | 11 | — |
 | `app/tests/customer-app-payments-live.test.tsx` | FINANCIAL_INTEGRITY | 7 | customer |
 | `app/tests/customer-app-profile.test.tsx` | UNIT_OR_API | 10 | customer |
@@ -1189,6 +1190,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `server/tests/invoice-estimate-link.test.ts` | FINANCIAL_INTEGRITY | 13 | owner, advisor, accountant |
 | `server/tests/invoice-job-card-once.test.ts` | FINANCIAL_INTEGRITY | 11 | accountant, advisor, owner |
 | `server/tests/invoice-moves.test.ts` | FINANCIAL_INTEGRITY | 8 | owner, accountant, advisor |
+| `server/tests/invoice-outstanding-overdue.test.ts` | FINANCIAL_INTEGRITY | 9 | accountant |
 | `server/tests/invoice-overdue-summary.test.ts` | FINANCIAL_INTEGRITY | 11 | accountant, owner, customer |
 | `server/tests/invoice-payment-flow.test.ts` | FINANCIAL_INTEGRITY | 15 | accountant, owner, technician, callcenter, manager, advisor |
 | `server/tests/invoice-summary-rollup.test.ts` | FINANCIAL_INTEGRITY | 20 | owner, accountant, manager, superadmin, customer, supplier |

@@ -29,9 +29,14 @@ UI → hook → repository → HTTP API → service → DB
 lives there and nowhere else**. A visual component never knows about cache
 keys, rollback or version conflicts.
 
-Every mutation hook follows the same shape: apply optimistically, on success
+Update, delete and bulk follow the same shape: apply optimistically, on success
 reconcile, on failure roll back **and surface the error**, then invalidate. The
 UI is never left showing a state the server rejected.
+
+Create is the exception (amended 2026-12-27). Before the server answers, the
+client holds only the form's input, which has no id, code, status or totals.
+Shown as a row, it crashed the screens that read those fields. `useCreate`
+therefore adds the row when the server returns it, then invalidates.
 
 The interface carries the standard list query — page, pageSize, sort, free-text
 `q`, filters, and `includeDeleted` — plus a pagination envelope, so paging and
@@ -57,7 +62,7 @@ sorting are uniform across every collection rather than re-invented per screen.
   but a total a screen computes is a display convenience, never a value the
   server will accept back. This is the client-side half of
   [ADR-0002](0002-money-as-integer-halalas.md).
-- Optimistic-update behaviour is uniform, so a version conflict
+- Optimistic-update behaviour is uniform across update, delete and bulk, so a version conflict
   ([ADR-0009](0009-optimistic-concurrency.md)) is handled the same way
   everywhere.
 - `repository.ts` and `useCollection.ts` are shared files and serialisation

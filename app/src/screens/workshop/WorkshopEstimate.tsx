@@ -92,13 +92,7 @@ function EstimateForJob() {
 
   const jobId = stage.job?._id
   const estimates = useCollection('estimates', { filter: { jobCardId: jobId ?? '' } }, { enabled: Boolean(jobId) })
-  /* While "Create the estimate" is in flight, useCreate puts the request body
-   * into every estimates list as an `_optimistic` row: no code, no status, no
-   * totals — and not filtered to this card. The screen shows only an estimate
-   * the server returned, so the create panel stays up until it has one. */
-  const estimateRows = ((estimates.data ?? []) as readonly Estimate[]).filter(
-    (row) => !(row as { _optimistic?: boolean })._optimistic,
-  )
+  const estimateRows = (estimates.data ?? []) as readonly Estimate[]
   /* A card can hold several: a rejected quote and the one raised after it, or
    * extra work quoted once the first was signed. The list is oldest first, and
    * the one being worked on is the newest that was not rejected. */
