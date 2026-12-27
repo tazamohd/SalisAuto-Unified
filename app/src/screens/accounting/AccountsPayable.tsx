@@ -32,11 +32,11 @@ import {
   type SupplierBillStatus,
 } from '@/data/repository'
 import { actionFailureMessage, isRefusal, newIdempotencyKey, payables } from './payables-api'
-import { billActions, blockReason, type BillActionBlock } from './supplier-bill-actions'
+import { billActions, blockReason } from './supplier-bill-actions'
 import { AccountingMenu } from './AccountingMenu'
 import { AgingPanel } from './AgingPanel'
 import { VendorBillView } from './VendorBillView'
-import { PaymentRunSummary, SupplierBillCard, SupplierCreditPanel, isOpenBill } from './supplier-bills-board'
+import { PaymentRunSummary, SupplierBillCard, SupplierBillRowActions, SupplierCreditPanel, isOpenBill } from './supplier-bills-board'
 import { defaultInputVat, halalasToInput, zeroVatWarning } from './supplier-bill-vat'
 import { useMobileAppBar } from '@/components/shell/MobileAppBar'
 import { bilingualReason } from '@/lib/refusal-text'
@@ -192,69 +192,6 @@ export function AccountsPayable() {
 
   const ceilingNote = ceiling === null ? '' : `${t('Above your approval ceiling of')} ${sar(ceiling)} — ${t('escalate')}`
 
-  function rowActions(bill: SupplierBillRow, overBilled: boolean): ReactNode {
-    if (!isLive || !authority) return null
-    const actions = billActions({ bill, can, authority, overBilled })
-    const reason = (block: BillActionBlock | null, role: string) => blockReason(block, { t, role, ceilingNote })
-    const buttons: ReactNode[] = []
-    if (actions.post) {
-      buttons.push(
-        <Button
-          key="post"
-          size="sm"
-          type="button"
-          onClick={() => setDialog({ kind: 'post', bill })}
-          disabled={actions.post.block !== null}
-          title={reason(actions.post.block, 'Your role cannot post bills')}
-          aria-label={`${t('Post')} ${bill.code}`}
-        >
-          {t('Post')}
-        </Button>,
-      )
-    }
-    if (actions.pay) {
-      buttons.push(
-        <Button
-          key="pay"
-          size="sm"
-          type="button"
-          onClick={() => setDialog({ kind: 'pay', bill })}
-          disabled={actions.pay.block !== null}
-          title={reason(actions.pay.block, 'Your role cannot pay bills')}
-          aria-label={`${t('Record payment')} ${bill.code}`}
-        >
-          {t('Record payment')}
-        </Button>,
-      )
-    }
-    if (actions.void) {
-      buttons.push(
-        <Button
-          key="void"
-          size="sm"
-          type="button"
-          variant="outline"
-          onClick={() => setDialog({ kind: 'void', bill })}
-          disabled={actions.void.block !== null}
-          title={reason(actions.void.block, 'Your role cannot void this bill')}
-          aria-label={`${t('Void')} ${bill.code}`}
-        >
-          {t('Void')}
-        </Button>,
-      )
-    }
-    if (!buttons.length) return null
-    return (
-      <div className="flex flex-col items-end gap-1.5">
-        <div className="flex flex-wrap justify-end gap-1.5">{buttons}</div>
-        {/* Said in words, not only in a tooltip a phone never shows. */}
-        {actions.post?.block === 'authored' ? (
-          <p className="m-0 text-end text-xs text-muted">{reason('authored', '')}</p>
-        ) : null}
-      </div>
-    )
-  }
-
   const header = isMobile ? (
     <MobilePageHeader icon="ArrowUpRight" title={t('Accounts Payable')} subtitle={t('Accounting')} />
   ) : (
@@ -406,7 +343,17 @@ export function AccountsPayable() {
                   openHref={`/supplier-bill-detail?id=${encodeURIComponent(bill.code)}`}
                   ceiling={ceiling}
                   ageLabel={asOf && isOpen(bill) ? t(BUCKET_LABEL[agingBucket(bill.dueDate, asOf)]) : null}
-                  actions={(overBilled) => rowActions(bill, overBilled)}
+                  actions={(overBilled) =>
+                    isLive && authority ? (
+                      <SupplierBillRowActions
+                        bill={bill}
+                        authority={authority}
+                        overBilled={overBilled}
+                        ceilingNote={ceilingNote}
+                        onAction={(kind) => setDialog({ kind, bill })}
+                      />
+                    ) : null
+                  }
                 />
               ))}
             </ul>

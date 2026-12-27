@@ -2,14 +2,17 @@
 import { Link } from 'react-router'
 import type { ReactNode } from 'react'
 import { NotAvailable } from '@/components/shell/NotAvailable'
+import { Button } from '@/components/ui/Button'
 import { Card, CardHeader } from '@/components/ui/Card'
 import { Money } from '@/components/ui/Money'
 import { MonoId } from '@/components/ui/MonoId'
 import { StatusChip, type StatusTone } from '@/components/ui/StatusChip'
 import { cn } from '@/lib/cn'
 import { usePreferences } from '@/providers/PreferencesProvider'
-import { isLive, type SupplierBillRow, type SupplierBillStatus } from '@/data/repository'
+import { useSession } from '@/providers/SessionProvider'
+import { isLive, type PayablesSummary, type SupplierBillRow, type SupplierBillStatus } from '@/data/repository'
 import { Sentence } from '@/screens/finance/sentence'
+import { billActions, blockReason, type BillActionBlock } from './supplier-bill-actions'
 import { useBillMatch } from './VendorBillView'
 
 /** The bill cards, payment-run summary and credit-note panel of the Supplier
@@ -192,6 +195,84 @@ export function SupplierBillCard({
         </div>
       </div>
     </li>
+  )
+}
+
+/** The Post, Record payment and Void of one card, by `billActions`. */
+export function SupplierBillRowActions({
+  bill,
+  authority,
+  overBilled,
+  ceilingNote,
+  onAction,
+}: {
+  bill: SupplierBillRow
+  authority: PayablesSummary['authority']
+  overBilled: boolean
+  /** The ceiling in words, already formatted. */
+  ceilingNote: string
+  onAction: (kind: 'post' | 'pay' | 'void') => void
+}) {
+  const { t } = usePreferences()
+  const { can } = useSession()
+  const actions = billActions({ bill, can, authority, overBilled })
+  const reason = (block: BillActionBlock | null, role: string) => blockReason(block, { t, role, ceilingNote })
+  const buttons: ReactNode[] = []
+  if (actions.post) {
+    buttons.push(
+      <Button
+        key="post"
+        size="sm"
+        type="button"
+        onClick={() => onAction('post')}
+        disabled={actions.post.block !== null}
+        title={reason(actions.post.block, 'Your role cannot post bills')}
+        aria-label={`${t('Post')} ${bill.code}`}
+      >
+        {t('Post')}
+      </Button>,
+    )
+  }
+  if (actions.pay) {
+    buttons.push(
+      <Button
+        key="pay"
+        size="sm"
+        type="button"
+        onClick={() => onAction('pay')}
+        disabled={actions.pay.block !== null}
+        title={reason(actions.pay.block, 'Your role cannot pay bills')}
+        aria-label={`${t('Record payment')} ${bill.code}`}
+      >
+        {t('Record payment')}
+      </Button>,
+    )
+  }
+  if (actions.void) {
+    buttons.push(
+      <Button
+        key="void"
+        size="sm"
+        type="button"
+        variant="outline"
+        onClick={() => onAction('void')}
+        disabled={actions.void.block !== null}
+        title={reason(actions.void.block, 'Your role cannot void this bill')}
+        aria-label={`${t('Void')} ${bill.code}`}
+      >
+        {t('Void')}
+      </Button>,
+    )
+  }
+  if (!buttons.length) return null
+  return (
+    <div className="flex flex-col items-end gap-1.5">
+      <div className="flex flex-wrap justify-end gap-1.5">{buttons}</div>
+      {/* Said in words, not only in a tooltip a phone never shows. */}
+      {actions.post?.block === 'authored' ? (
+        <p className="m-0 text-end text-xs text-muted">{reason('authored', '')}</p>
+      ) : null}
+    </div>
   )
 }
 
