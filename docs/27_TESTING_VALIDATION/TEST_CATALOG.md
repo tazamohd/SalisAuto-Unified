@@ -12,7 +12,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-12-27
 
-1390 spec files containing 13210 test cases.
+1391 spec files containing 13219 test cases.
 
 ## What this document claims, and what it does not
 
@@ -24,7 +24,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | --- | --- | --- | --- |
 | UNIT_OR_API | 1010 | 9617 | Handler behaviour, repository seam, presentation |
 | E2E | 157 | 992 | Whole journeys through the browser, including content assertions |
-| FINANCIAL_INTEGRITY | 85 | 917 | Money arithmetic, VAT, invoice and payment consistency |
+| FINANCIAL_INTEGRITY | 86 | 926 | Money arithmetic, VAT, invoice and payment consistency |
 | CONTRACT | 68 | 766 | The shared rule functions both sides depend on |
 | INVENTORY_INTEGRITY | 37 | 504 | Stock movement, reservation, procurement receipt arithmetic |
 | SECURITY | 23 | 365 | Permission grants, tenant isolation, segregation of duties, session handling |
@@ -35,7 +35,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Surface | Suites | Cases |
 | --- | --- | --- |
-| server | 470 | 5968 |
+| server | 471 | 5977 |
 | app | 692 | 5711 |
 | browser | 176 | 1124 |
 
@@ -1188,6 +1188,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `server/tests/invoice-estimate-link.test.ts` | FINANCIAL_INTEGRITY | 13 | owner, advisor, accountant |
 | `server/tests/invoice-job-card-once.test.ts` | FINANCIAL_INTEGRITY | 11 | accountant, advisor, owner |
 | `server/tests/invoice-moves.test.ts` | FINANCIAL_INTEGRITY | 8 | owner, accountant, advisor |
+| `server/tests/invoice-outstanding-overdue.test.ts` | FINANCIAL_INTEGRITY | 9 | accountant |
 | `server/tests/invoice-overdue-summary.test.ts` | FINANCIAL_INTEGRITY | 11 | accountant, owner, customer |
 | `server/tests/invoice-payment-flow.test.ts` | FINANCIAL_INTEGRITY | 15 | accountant, owner, technician, callcenter, manager, advisor |
 | `server/tests/invoice-summary-rollup.test.ts` | FINANCIAL_INTEGRITY | 20 | owner, accountant, manager, superadmin, customer, supplier |

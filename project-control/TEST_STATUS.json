@@ -27,7 +27,7 @@
       "present": true,
       "covered": null,
       "of": null,
-      "note": "470 spec file(s) under server/tests, run by the \"Server / Unit Tests\" CI job against a real PostgreSQL with row-level security in force. Coverage is per endpoint rather than per screen, so it is reported by docs/09_SYSTEM_ANALYSIS/REQUIREMENTS_TRACEABILITY_MATRIX.md, not counted here — null rather than 0, which would read as none."
+      "note": "471 spec file(s) under server/tests, run by the \"Server / Unit Tests\" CI job against a real PostgreSQL with row-level security in force. Coverage is per endpoint rather than per screen, so it is reported by docs/09_SYSTEM_ANALYSIS/REQUIREMENTS_TRACEABILITY_MATRIX.md, not counted here — null rather than 0, which would read as none."
     },
     "routeSmoke": {
       "runner": "playwright",
@@ -76,7 +76,7 @@
       "present": false,
       "covered": 0,
       "of": 474,
-      "note": "never written — nothing in this repository captures or compares a screenshot, so no screen is visually verified in the regression sense. e2e/tablet.spec.ts asserts layout properties (no overflow, the right shell, hittable controls) across eight viewports, which is what stands in for it today and is not the same claim."
+      "note": "not running — e2e/visual.spec.ts exists for the hero routes, but it is opt-in (VISUAL=1), no CI job sets it and no baseline screenshot is committed, so nothing is compared and no screen is visually verified in the regression sense. e2e/tablet.spec.ts asserts layout properties (no overflow, the right shell, hittable controls) across eight viewports, which is what stands in for it today and is not the same claim."
     },
     "security": {
       "runner": "vitest (server)",
