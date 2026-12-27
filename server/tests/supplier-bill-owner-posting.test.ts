@@ -8,6 +8,7 @@
  *  then does. Ledger figures are read back out of PostgreSQL. */
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { sql } from 'drizzle-orm'
+import { ROLE_IDS, can } from '@salis/contract'
 import { withAuthPlane } from '../src/auth/context'
 import { clearPermissionMatrixCacheForTests } from '../src/security/permission-matrix'
 import { SEED, startHarness, type Harness } from './harness'
@@ -47,6 +48,7 @@ interface Authority {
   canEdit: boolean
   canPost: boolean
   canPay: boolean
+  payBlockedByImpersonation: boolean
   authoredDraftIds: string[]
 }
 
@@ -172,9 +174,13 @@ describe('RAC9 · one accountant records, the owner posts', () => {
 })
 
 describe('RAC9 · who the API refuses', () => {
-  it('answers 403 to same-tenant roles without accounting:a, and 404 across tenants', async () => {
+  it('answers 403 to every same-tenant role without accounting:a, and 404 across tenants', async () => {
     const bill = await recordBill()
-    for (const role of ['manager', 'superadmin', 'frontdesk', 'advisor', 'procurement', 'technician'] as const) {
+    /* Read from the matrix, so a role added later is covered without an edit
+     * here; the count stops the filter from silently emptying. */
+    const refusedRoles = ROLE_IDS.filter((role) => !can('accounting', 'a', role))
+    expect(refusedRoles).toHaveLength(12)
+    for (const role of refusedRoles) {
       const res = await postBill(bill._id, await harness.token(role))
       expect(res.statusCode, `${role}: ${res.body}`).toBe(403)
     }
@@ -205,6 +211,48 @@ describe('RAC9 · the reported authority matches what the post route does', () =
     expect((await postBill(bill._id, owner)).statusCode).toBe(200)
     /* Posted, so it is no longer a draft anyone is barred from. */
     expect((await authorityOf(accountant)).authoredDraftIds).not.toContain(bill._id)
+  })
+
+  it("never lists another tenant's draft, even one the same user id authored", async () => {
+    const bill = await recordBill()
+    /* The accountant's own subject, in the other organization: only the tenant
+     * boundary separates it from the bill. */
+    const twin = await harness.token('accountant', { orgId: SEED.otherOrgId, branchId: SEED.otherBranchId })
+    expect((await authorityOf(accountant)).authoredDraftIds).toContain(bill._id)
+    expect((await authorityOf(twin)).authoredDraftIds).toEqual([])
+  })
+
+  it('withdraws payment, and only payment, from an impersonated owner, as the routes do', async () => {
+    const payable = await recordBill()
+    expect((await postBill(payable._id, owner)).statusCode).toBe(200)
+    const draft = await recordBill()
+    expect(await authorityOf(owner)).toMatchObject({ canPay: true, payBlockedByImpersonation: false })
+
+    const userId = async (email: string) => {
+      const [row] = await rows<{ id: string }>(sql`select id from users where email = ${email}`)
+      return row!.id
+    }
+    const operator = await harness.token('superadmin', { sub: await userId('admin@salisauto.com') })
+    const started = await call('POST', '/platform/impersonation', operator, {
+      userId: await userId('owner@salisauto.sa'),
+      reason: 'INC-4821 — cannot post a supplier bill',
+      minutes: 15,
+    })
+    expect(started.statusCode, started.body).toBe(201)
+    const acting = (started.json() as { accessToken: string }).accessToken
+
+    expect(await authorityOf(acting)).toMatchObject({ canPay: false, canPost: true, payBlockedByImpersonation: true })
+    const paid = await harness.app.inject({
+      method: 'POST',
+      url: `/api/v1/accounting/supplier-bills/${payable._id}/payments`,
+      headers: { authorization: `Bearer ${acting}`, 'idempotency-key': 'rac9-impersonated-pay' },
+      payload: { method: 'Cash', amountHalalas: 100 },
+    })
+    expect(paid.statusCode, paid.body).toBe(403)
+    expect(paid.json()).toMatchObject({ error: { code: 'impersonation_blocked' } })
+    expect(await statusOf(payable._id)).toBe('posted')
+    /* Posting carries no such guard, so the reported authority keeps it. */
+    expect((await postBill(draft._id, acting)).statusCode).toBe(200)
   })
 
   it("follows this organization's matrix overrides, and still bars an owner who recorded the bill", async () => {

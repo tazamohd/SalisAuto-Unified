@@ -39,7 +39,7 @@ import { metaOf, principalOf } from '../http/context'
 import { findReplay, hashBody, recordResult } from '../http/idempotency'
 import { collectionByKey } from '../registry'
 import { ceilingHalalas, hasPermission, requirePermission } from '../security/permissions'
-import { assertNotImpersonating } from '../security/impersonation'
+import { assertNotImpersonating, isImpersonating } from '../security/impersonation'
 import { count } from '../present'
 import {
   billOrderLines,
@@ -352,6 +352,7 @@ export function registerPayablesRoutes(app: FastifyInstance, deps: RouteDeps): v
     return withTenant(deps.db, principal, async (tx) => {
       const { asOf, totals, byBucket } = await payablesSummary(tx, principal.orgId, asOfDay)
       const canPost = hasPermission(principal, MODULE, 'a')
+      const impersonating = isImpersonating(principal)
       const buckets = new Map(byBucket.map((row) => [row.bucket, row]))
       return {
         asOf,
@@ -366,12 +367,16 @@ export function registerPayablesRoutes(app: FastifyInstance, deps: RouteDeps): v
           canCreate: hasPermission(principal, MODULE, 'c'),
           canEdit: hasPermission(principal, MODULE, 'e'),
           canPost,
-          /* Mirrors the pay route's gate exactly (payments:c + accounting:v +
-           * approval authority); the ceiling above bounds the amount. */
+          /* Mirrors the pay route's gate exactly (not impersonating +
+           * payments:c + accounting:v + approval authority); the ceiling above
+           * bounds the amount. Pay is the only action here an impersonated
+           * session is refused, so the flag is named for it. */
           canPay:
+            !impersonating &&
             hasPermission(principal, 'payments', 'c') &&
             hasPermission(principal, MODULE, 'v') &&
             hasPermission(principal, PAY_APPROVAL_MODULE, 'a'),
+          payBlockedByImpersonation: impersonating,
           canVoid: hasPermission(principal, MODULE, 'e') || canPost,
           /* Drafts the caller recorded or edited: `canPost` holds for the
            * role, and segregation of duties still refuses these. */
