@@ -49,7 +49,7 @@ flowchart LR
   end
   DB[("PostgreSQL<br/>invoices · credit_notes<br/>document_sequences INV-CHAIN<br/>zatca_egs_units · zatca_submissions")]
   F["Fatoora<br/>(or the local mock)"]
-  CRON["scripts/zatca-drain.ts<br/>(cron)"]
+  WORKER["jobs/zatca-drain.ts<br/>(every 5 min, in the API)"]
   ISSUE --> SVC --> UBL --> XA --> X
   SVC --> K
   ONB --> K
@@ -58,7 +58,7 @@ flowchart LR
   SVC -- "after commit" --> F
   ONB --> F
   SCHED --> SVC
-  CRON --> SVC
+  WORKER --> SVC
 ```
 
 The `src/zatca` modules are pure: no database and no clock, except where a caller passes one in. They are tested on their own in `tests/zatca-signing.test.ts`. The service and the routes add persistence, tenancy and HTTP.
@@ -351,7 +351,9 @@ Clearance runs **synchronously**: the issue route submits right after its commit
 Retries are driven two ways:
 
 - an in-process per-org timer, where a new document pre-empts an older one's backoff;
-- `npm run zatca:drain` from cron, which is what survives a restart. It is an operations script: it reads due org ids under the platform scope on the admin connection, as `migrate.ts` and `seed.ts` do, then drains each org under that org's own tenant context. The request path never reads across tenants, and `tests/isolation.test.ts` fences platform scope out of `src/`.
+- a worker in the API (`server/src/jobs/zatca-drain.ts`), ten seconds after start and then every five minutes, which is what survives a restart. One short read under a `platform` principal lists the org ids with something due, as the other scheduled jobs do; each org is then drained under its own tenant context. It takes no job lease, because a lease would hold a transaction open across the network call, and step 1 already stops two API copies sending one document twice. It starts only when ZATCA is configured.
+
+`npm run zatca:drain` runs the same pass by hand.
 
 A settled submission is immutable (enforced by a trigger).
 

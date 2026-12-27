@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1390,
-    "cases": 13226,
+    "suites": 1391,
+    "cases": 13233,
     "byKind": {
       "INVENTORY_INTEGRITY": 504,
       "ACCESSIBILITY": 22,
       "E2E": 992,
       "FINANCIAL_INTEGRITY": 926,
       "SECURITY": 365,
-      "UNIT_OR_API": 9620,
+      "UNIT_OR_API": 9627,
       "DATA_FIDELITY": 27,
       "CONTRACT": 770
     }
@@ -66555,6 +66555,29 @@
       "touchesRoles": [
         "owner"
       ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-ZATCA-DRAIN-WORKER-TEST-TS",
+      "file": "server/tests/zatca-drain-worker.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "after a restart",
+        "one pass",
+        "when it does not run"
+      ],
+      "cases": [
+        "a fresh API sends what the stopped one left, once the authority answers again",
+        "two workers at once send a document once",
+        "holds no transaction open while it waits for the authority",
+        "an organization that fails does not stop the next",
+        "starts nothing while the mode is off, whatever is waiting",
+        "starts nothing without the key, and says which setting is missing",
+        "stops with the API: a pass in flight finishes, and no other begins"
+      ],
+      "caseCount": 7,
+      "touches": [],
+      "touchesRoles": []
     },
     {
       "id": "TS-SERVER-TESTS-ZATCA-E2E-TEST-TS",

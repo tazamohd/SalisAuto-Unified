@@ -152,7 +152,7 @@ operator and a named organisation admin.
 | 10 | **Rejection evidence.** Do **not** manufacture a rejection against the real authority: a refusal is recorded against the taxpayer. Take it from the mock suite, or from a genuine refusal the portal returns. | Operator | The rejected document's `zatca_status`, the portal's messages, and the cancellation (`POST /zatca/invoices/:id/cancel`) if it was voided |
 | 11 | **Retry evidence.** From the queue under an injected fault (mock: `tests/zatca-e2e.test.ts` "the durable queue"), or from a real transient outage. | Operator | `attempts`, `lastHttpStatus`, `lastError`, `next_attempt_at` before and after |
 | 12 | **Reconciliation.** `GET /zatca/chain/verify` over the org (no break, every document in ICV order); the queue's counts by status; the ledger's receivables and VAT payable against the issued/cleared documents. | Operator | The verifier's report, the queue counts, and the two ledger totals |
-| 13 | Make `npm run zatca:drain` run every five minutes on the API host (the runbook's cron entry). Without it a restart leaves retries to the in-process timer only. | Operator | The cron/systemd entry, and one drain run's log line |
+| 13 | Nothing to install for retries: the API drains the queue itself, ten seconds after start and every five minutes (`server/src/jobs/zatca-drain.ts`). Restart the API once and confirm that it still does. | Operator | One `zatca drain pass` log line from after a restart |
 
 **Redaction rules for everything filed as evidence:** no OTP, no CSID token, no sealed secret, no key-encryption
 key, no buyer national address in full, no buyer VAT number beyond what the tax document itself must show. Keep

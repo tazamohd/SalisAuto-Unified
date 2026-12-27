@@ -152,7 +152,7 @@ Facts about the metrics that shape these rules:
 | A-10 | `SalisEventLoopLag` | `nodejs_eventloop_lag_seconds{job="salis-api",quantile="0.99"} > 0.5` for 15m | P2 | On-call | [performance-degradation.md](../system/runbooks/performance-degradation.md) |
 | A-11 | `SalisMemoryHigh` | `process_resident_memory_bytes{job="salis-api"} > 0.85 * <instance memory limit>` for 15m | P2 | On-call | Look for a steady climb in `nodejs_heap_size_used_bytes`, which suggests a leak. Restart one instance at a time |
 | A-12 | `SalisLoginFailureStorm` | `sum(rate(http_requests_total{route="/api/v1/auth/login",status_class="4xx"}[5m])) * 60 > 30` for 10m | P2. P1 if customers report they cannot sign in | On-call | §7.5 |
-| A-13 | `SalisZatcaDrainFailed` | The cron run of `npm run zatca:drain` exits non-zero. The script exits 1 when ZATCA is misconfigured or any organization failed. Watched by the cron monitor or log alert, not a metric | P1 | On-call | §7.3 |
+| A-13 | `SalisZatcaDrainFailed` | The API logs `zatca drain failed for a tenant`, `zatca drain pass crashed` or `zatca drain not started: ZATCA is not configured`. The API drains the queue itself shortly after start and every five minutes (`server/src/jobs/zatca-drain.ts`). Watched by a log alert, not a metric | P1 | On-call | §7.3 |
 | A-14 | `SalisZatcaDeadlineRisk` | A 15-minute SQL check on the admin connection (§7.3) finds any `pending` submission with `deadline_at < now() + interval '6 hours'` | P1. **P0 escalation to L3** once any row is past `deadline_at` | On-call, then IC | §7.3 |
 | A-15 | `SalisZatcaCsidExpiring` | A daily SQL check finds `zatca_egs_units.certificate_expires_at < now() + interval '30 days'` for a live unit. The code raises no expiry alert (`ZATCA_PHASE2_DESIGN.md` §13) | P2 | On-call | [certificate-renewal.md](../system/runbooks/certificate-renewal.md). The renewal flow is not built: escalate to L3 |
 | A-16 | `SalisDbConnectionsHigh` | The database's active connections for the application role ≥ 90% of (instances × `DATABASE_POOL_MAX`), or the server ≥ 90% of `max_connections`. Needs a database exporter or a SQL check, **[D] tooling**. The API exports no pool gauge | P1 | On-call | §7.1 |
@@ -206,7 +206,7 @@ whole path end to end and records the responder it reached.
    select pid, usename, state, now() - xact_start as xact_age, left(query, 80)
      from pg_stat_activity where state like 'idle in transaction%' order by xact_age desc limit 20;
    ```
-2. Check the budget. Each API process opens up to `DATABASE_POOL_MAX` connections (default 10). Add one per admin connection held by `zatca:drain` and two application connections for it, the backup role's `pg_dump`, and any `psql` session. The total must stay below `max_connections` with a reserve.
+2. Check the budget. Each API process opens up to `DATABASE_POOL_MAX` connections (default 10). Add one admin connection and two application connections while `zatca:drain` is being run by hand, the backup role's `pg_dump`, and any `psql` session. The total must stay below `max_connections` with a reserve.
 3. Mitigate in this order:
    - (a) terminate long `idle in transaction` sessions with `select pg_terminate_backend(<pid>)`, recording each pid;
    - (b) if a deploy added instances, scale back;
@@ -247,7 +247,8 @@ How the queue works (`ZATCA_PHASE2_DESIGN.md` §10.2):
 - Every signed document gets a `zatca_submissions` row in the same transaction.
 - Retryable answers (network failure, timeout, 401/403, 429, 5xx) stay `pending`, with backoff of 30 s, 1 min, 2 min … capped at 1 h.
 - Each row is leased with a compare-and-set on `next_attempt_at`.
-- An in-process per-organization timer retries, and so does `npm run zatca:drain` from cron. The cron run is the one that survives a restart.
+- An in-process per-organization timer retries. A worker in the API (`server/src/jobs/zatca-drain.ts`) does the same for every organization, ten seconds after start and then every five minutes, so a restart loses nothing and no cron entry is needed. It starts only when ZATCA is configured.
+- `npm run zatca:drain` runs the same pass by hand.
 - Simplified documents must be reported within 24 hours. `deadline_at` is on the row.
 
 1. **Size it** (admin connection, platform scope, the same pattern `zatca-drain.ts` uses; read-only):
@@ -267,8 +268,8 @@ How the queue works (`ZATCA_PHASE2_DESIGN.md` §10.2):
    - **5xx, timeouts or network errors on all organizations:** Fatoora is down or unreachable. Check `ZATCA_API_BASE` reachability from the API host. The queue will catch up by itself, so it is P2 while deadlines are distant.
    - **401/403 on one organization:** that organization's CSID is invalid, revoked or expired (A-15). Re-onboarding needs that organization's admin and a new portal OTP **[H]**.
    - **429:** throttled by ZATCA. Leave the backoff alone.
-   - **A drain run printing `org(s) failed`** with an error such as a KEK that no longer opens the key: check that `ZATCA_KEY_ENCRYPTION_KEY` was not changed. A changed or lost KEK means every organization re-onboards (`ZATCA_PHASE2_DESIGN.md` §7). Restore the previous KEK from the secret manager.
-3. **Kick it once the cause is fixed:** run `npm run zatca:drain` by hand on the API host, or have an organization admin call `POST /api/v1/zatca/submissions/drain` (`invoices:e`). Watch the output lines: `outcome`/`status` per submission, then `drained N organization(s); M submission(s) left for retry; K org(s) failed`.
+   - **A `zatca drain failed for a tenant` log line (or a manual drain printing `org(s) failed`)** with an error such as a KEK that no longer opens the key: check that `ZATCA_KEY_ENCRYPTION_KEY` was not changed. A changed or lost KEK means every organization re-onboards (`ZATCA_PHASE2_DESIGN.md` §7). Restore the previous KEK from the secret manager.
+3. **Do not wait for the next pass once the cause is fixed.** The API picks due rows up within five minutes by itself. To go sooner, run `npm run zatca:drain` by hand on the API host, or have an organization admin call `POST /api/v1/zatca/submissions/drain` (`invoices:e`). Watch the output lines: `outcome`/`status` per submission, then `drained N organization(s); M submission(s) left for retry; K org(s) failed`.
 4. **Rejections** (`400 NOT_CLEARED/NOT_REPORTED` → `rejected`) are final, not backlog. The document keeps its ICV, and the chain continues (`ZATCA_PHASE2_DESIGN.md` §12 item 6, pending the tax adviser). Escalate to L3 and the tax adviser. Never edit a settled submission: a trigger refuses it.
 5. **Deadline passed** on any row: P0 escalation to L3 **[H]**, for the owner and tax adviser to decide on disclosure.
 

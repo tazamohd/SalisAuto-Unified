@@ -19,10 +19,10 @@
  *  real roster inside a test or a drill).
  *
  *  **What is deliberately absent:** A-13, A-14, A-15, A-18 and A-19 have no
- *  PromQL here because no metric the API exports can express them (a cron
- *  exit code, a SQL deadline check, a certificate date, a JSON file's age,
+ *  PromQL here because no metric the API exports can express them (a log
+ *  line, a SQL deadline check, a certificate date, a JSON file's age,
  *  disk free). ON_CALL §5 already assigns each to the tool that can watch it
- *  (cron monitor, SQL check, host exporter); `watchedBy` below repeats that
+ *  (log alert, SQL check, host exporter); `watchedBy` below repeats that
  *  assignment so a reader of this catalogue is never left wondering whether
  *  the gap is an oversight. Silence in Prometheus is not silence in the
  *  deployment.
@@ -30,11 +30,11 @@
 import type { AlertCatalogueEntry, ObservabilityClass } from '@salis/contract'
 
 /** Where an entry's signal actually lives. Only `metrics`, `probe` and
- *  `textfile` entries carry a Prometheus expression; `cron`, `sql-check`,
+ *  `textfile` entries carry a Prometheus expression; `cron`, `log`, `sql-check`,
  *  `file-check` and `host` are operator-side checks the runbook names, listed
  *  here precisely so their absence from the rules file is a documented fact
  *  rather than a missing row. */
-export type WatchedBy = 'metrics' | 'probe' | 'cron' | 'sql-check' | 'textfile' | 'file-check' | 'host'
+export type WatchedBy = 'metrics' | 'probe' | 'cron' | 'log' | 'sql-check' | 'textfile' | 'file-check' | 'host'
 
 export interface CatalogueAlert extends AlertCatalogueEntry {
   /** The Prometheus alert name in `deploy/monitoring/rules/alerts.yml`.
@@ -238,18 +238,18 @@ export const ALERT_CATALOGUE: readonly CatalogueAlert[] = [
     },
   },
   {
-    id: 'jobs-zatca-drain-cron',
+    id: 'jobs-zatca-drain',
     class: 'jobs',
     severity: 'P1',
     implements: ['A-13'],
     prometheusAlert: null,
     expression: null,
     for: null,
-    watchedBy: 'cron',
+    watchedBy: 'log',
     responderRole: 'L1 on-call',
     summary: {
-      en: 'The scheduled zatca:drain run exited non-zero (A-13): ZATCA is misconfigured or an organization failed. Watched by the cron monitor, not a metric.',
-      ar: 'انتهى تشغيل zatca:drain المجدول بخطأ (A-13): إعداد هيئة الزكاة والضريبة والجمارك خاطئ أو فشلت منشأة. يراقبه مراقب المهام المجدولة وليس مقياسًا.',
+      en: 'The API logged that its ZATCA queue worker failed (A-13): ZATCA is misconfigured or an organization failed. The API runs the worker itself every five minutes, with no cron entry. Watched by a log alert, not a metric.',
+      ar: 'سجّلت الواجهة أن عامل طابور هيئة الزكاة والضريبة والجمارك فشل (A-13): الإعداد خاطئ أو فشلت منشأة. تشغّل الواجهة العامل بنفسها كل خمس دقائق دون مهمة cron. يراقبه تنبيه على السجلات وليس مقياسًا.',
     },
   },
   {

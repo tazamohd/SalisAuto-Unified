@@ -181,7 +181,7 @@ export function registerZatcaRoutes(app: FastifyInstance, deps: ZatcaRouteDeps):
   })
 
   /** Submits the org's due documents now, instead of at the next timer or
-   *  cron run. */
+   *  worker pass. */
   app.post('/zatca/submissions/drain', async (request) => {
     const principal = principalOf(request)
     requirePermission(principal, 'invoices', 'e')
