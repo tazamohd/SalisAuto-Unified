@@ -12,7 +12,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-12-27
 
-1391 spec files containing 13226 test cases.
+1392 spec files containing 13232 test cases.
 
 ## What this document claims, and what it does not
 
@@ -24,7 +24,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | --- | --- | --- | --- |
 | UNIT_OR_API | 1010 | 9624 | Handler behaviour, repository seam, presentation |
 | E2E | 157 | 992 | Whole journeys through the browser, including content assertions |
-| FINANCIAL_INTEGRITY | 86 | 926 | Money arithmetic, VAT, invoice and payment consistency |
+| FINANCIAL_INTEGRITY | 87 | 932 | Money arithmetic, VAT, invoice and payment consistency |
 | CONTRACT | 68 | 766 | The shared rule functions both sides depend on |
 | INVENTORY_INTEGRITY | 37 | 504 | Stock movement, reservation, procurement receipt arithmetic |
 | SECURITY | 23 | 365 | Permission grants, tenant isolation, segregation of duties, session handling |
@@ -36,7 +36,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | Surface | Suites | Cases |
 | --- | --- | --- |
 | server | 471 | 5978 |
-| app | 692 | 5717 |
+| app | 693 | 5723 |
 | browser | 176 | 1124 |
 
 ## Suites
@@ -432,6 +432,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/component/inventory-procurement-screens.test.tsx` | INVENTORY_INTEGRITY | 53 | — |
 | `app/tests/component/invoice-customer-due-date.test.tsx` | FINANCIAL_INTEGRITY | 16 | frontdesk, owner |
 | `app/tests/component/invoice-default-due-date.test.tsx` | FINANCIAL_INTEGRITY | 10 | frontdesk, owner |
+| `app/tests/component/invoice-overdue-everywhere.test.tsx` | FINANCIAL_INTEGRITY | 6 | accountant |
 | `app/tests/component/job-card-detail-live.test.tsx` | UNIT_OR_API | 21 | owner, qc, technician |
 | `app/tests/component/job-card-technician-name.test.tsx` | UNIT_OR_API | 3 | accountant |
 | `app/tests/component/job-cards-board.test.tsx` | UNIT_OR_API | 11 | owner, technician, parts |

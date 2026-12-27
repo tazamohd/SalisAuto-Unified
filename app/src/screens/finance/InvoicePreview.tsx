@@ -2,12 +2,14 @@ import { Link, useSearchParams } from 'react-router'
 import { Button } from '@/components/ui/Button'
 import { Icon } from '@/components/ui/Icon'
 import { useIsMobile } from '@/lib/useMediaQuery'
+import { useWorkshopTimeZone, workshopToday } from '@/lib/workshopTimeZone'
 import { Money, SummaryRow } from '@/components/ui/Money'
 import { DetailPage, type DetailStat } from '@/components/shell/DetailPage'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { useCollection, useEntity, MAX_PAGE_SIZE } from '@/data/useCollection'
 import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
+import { InvoiceOverdueChip } from './InvoiceOverdueChip'
 import { InvoiceStatusBadge } from './Invoices'
 import { fromHalalas, invoiceMoney, lineUnitHalalas, roundHalfUp } from './money'
 
@@ -35,6 +37,7 @@ export function InvoicePreview() {
   const isMobile = useIsMobile()
   const { can } = useSession()
   const [params] = useSearchParams()
+  const today = workshopToday(useWorkshopTimeZone())
 
   const invoiceId = params.get('id')
   const single = useEntity('invoices', invoiceId ?? undefined)
@@ -143,7 +146,12 @@ export function InvoicePreview() {
       title={String(invoice.id)}
       titleCode
       subtitle={t('Tax invoice')}
-      status={<InvoiceStatusBadge status={invoice.status} />}
+      status={
+        <span className="inline-flex flex-wrap items-center gap-1">
+          <InvoiceStatusBadge status={invoice.status} />
+          <InvoiceOverdueChip invoice={invoice} today={today} />
+        </span>
+      }
       actions={
         <Button size={isMobile ? 'sm' : 'md'} onClick={() => window.print()}>
           <Icon name="Printer" size={15} />

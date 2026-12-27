@@ -13,6 +13,7 @@ import { usePreferences } from '@/providers/PreferencesProvider'
 import { useCollection, type RowOf } from '@/data/useCollection'
 import { Select } from '@/components/ui/Select'
 import { isLive } from '@/data/repository'
+import { InvoiceOverdueChip } from '@/screens/finance/InvoiceOverdueChip'
 import { InvoiceStatusBadge } from '@/screens/finance/Invoices'
 import { fromHalalas, invoiceMoney } from '@/screens/finance/money'
 import {
@@ -21,7 +22,7 @@ import {
   ServerScopeNote,
   ServerTotalsNote,
 } from '../ReportControls'
-import { useWorkshopTimeZone } from '@/lib/workshopTimeZone'
+import { useWorkshopTimeZone, workshopToday } from '@/lib/workshopTimeZone'
 import { issuedInRange } from '../reporting'
 import { downloadCsv, num, toCsv } from '@/lib/csv'
 import { useInvoicesSummary } from '../useFinanceReports'
@@ -48,6 +49,7 @@ export function SalesReports() {
   const [from, setFrom] = useState('')
   const [to, setTo] = useState('')
   const timeZone = useWorkshopTimeZone()
+  const today = workshopToday(timeZone)
 
   const rows = useMemo(() => {
     const needle = query.trim().toLowerCase()
@@ -88,11 +90,18 @@ export function SalesReports() {
     downloadCsv('sales-report.csv', csv)
   }
 
+  const statusOf = (i: Invoice) => (
+    <span className="inline-flex flex-wrap items-center gap-1">
+      <InvoiceStatusBadge status={i.status} />
+      <InvoiceOverdueChip invoice={i} today={today} />
+    </span>
+  )
+
   const columns: Column<Invoice>[] = [
     { header: 'Invoice', cell: (i) => i.id, code: true },
     { header: 'Customer', cell: (i) => i.cust },
     { header: 'Due', cell: (i) => i.due },
-    { header: 'Status', cell: (i) => <InvoiceStatusBadge status={i.status} /> },
+    { header: 'Status', cell: (i) => statusOf(i) },
     {
       header: 'Total',
       cell: (i) => <Money sar={fromHalalas(invoiceMoney(i).totalHalalas)} className="font-semibold" />,
@@ -157,7 +166,7 @@ export function SalesReports() {
               loading={isLoading}
               mobileCard={(i) => (
                 <>
-                  <MobileCardHeader title={String(i.id)} code trailing={<InvoiceStatusBadge status={i.status} />} />
+                  <MobileCardHeader title={String(i.id)} code trailing={statusOf(i)} />
                   <MobileCardRow>{i.cust}</MobileCardRow>
                   <MobileCardRow label={t('Total')}>
                     <Money sar={fromHalalas(invoiceMoney(i).totalHalalas)} className="font-semibold text-heading" />
@@ -216,7 +225,7 @@ export function SalesReports() {
             loading={isLoading}
             mobileCard={(i) => (
               <>
-                <MobileCardHeader title={String(i.id)} code trailing={<InvoiceStatusBadge status={i.status} />} />
+                <MobileCardHeader title={String(i.id)} code trailing={statusOf(i)} />
                 <MobileCardRow>{i.cust}</MobileCardRow>
                 <MobileCardRow label={t('Total')}>
                   <Money sar={fromHalalas(invoiceMoney(i).totalHalalas)} className="font-semibold text-heading" />

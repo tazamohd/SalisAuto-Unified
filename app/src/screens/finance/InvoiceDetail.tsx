@@ -4,6 +4,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router'
 import { cn } from '@/lib/cn'
 import { DATE_TIME, formatDate, formatDualDate } from '@/lib/format'
 import { useIsMobile } from '@/lib/useMediaQuery'
+import { useWorkshopTimeZone, workshopToday } from '@/lib/workshopTimeZone'
 import { BackLink } from '@/components/ui/BackLink'
 import { Breadcrumbs } from '@/components/ui/Breadcrumbs'
 import { Card } from '@/components/ui/Card'
@@ -20,6 +21,7 @@ import { InvoiceStatusBadge, paymentStateOf } from './Invoices'
 import { AccountPaymentStateChip } from '@/components/ui/AccountPaymentStateChip'
 import { PaymentStateChip } from '@/components/ui/PaymentStateChip'
 import { invoiceActionsFor, useInvoiceLifecycle } from './InvoiceActions'
+import { InvoiceOverdueChip } from './InvoiceOverdueChip'
 import { InvoiceQr } from './InvoiceQr'
 import type { PayableInvoice } from './RecordPaymentModal'
 import { NotAvailable } from '@/components/shell/NotAvailable'
@@ -132,6 +134,7 @@ export function InvoiceDetail() {
   const [params] = useSearchParams()
   const [tab, setTab] = useState('lines')
   const chatterId = useId()
+  const today = workshopToday(useWorkshopTimeZone())
 
   const invoiceId = params.get('id')
   /* A direct link names one invoice and is fetched by name — the register may
@@ -275,6 +278,7 @@ export function InvoiceDetail() {
             <span aria-hidden="true">·</span>
             <span>{invoice.cust}</span>
             <InvoiceStatusBadge status={invoice.status} paymentState={paymentStateOf(invoice)} />
+            <InvoiceOverdueChip invoice={invoice} today={today} />
           </p>
         </div>
       </div>
@@ -510,7 +514,10 @@ export function InvoiceDetail() {
           <Card className="flex flex-col gap-3 p-5">
             <Bilingual en="Payment" as="h2" inline className="m-0 font-display text-base font-bold text-heading" />
             <div className="flex items-center justify-between gap-2">
-              <InvoiceStatusBadge status={invoice.status} paymentState={paymentStateOf(invoice)} />
+              <span className="inline-flex flex-wrap items-center gap-1">
+                <InvoiceStatusBadge status={invoice.status} paymentState={paymentStateOf(invoice)} />
+                <InvoiceOverdueChip invoice={invoice} today={today} />
+              </span>
               {money.fromServer ? (
                 <Money
                   sar={fromHalalas(money.balanceHalalas)}

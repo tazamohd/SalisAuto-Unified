@@ -9,6 +9,7 @@ import { Icon } from '@/components/ui/Icon'
 import { Money, formatSar } from '@/components/ui/Money'
 import { EmptyState, ErrorState } from '@/components/ui/States'
 import { InvoiceStatusBadge } from './Invoices'
+import { InvoiceOverdueChip } from './InvoiceOverdueChip'
 import { InvoiceRowActions } from './InvoiceActions'
 import { RecordPaymentModal, type PayableInvoice } from './RecordPaymentModal'
 import { RegisterPaymentModal } from './RegisterPaymentModal'
@@ -17,6 +18,7 @@ import { AccountPaymentStateChip } from '@/components/ui/AccountPaymentStateChip
 import { PAYMENT_METHOD_LABELS, type PaymentMethodCode } from '@contract'
 import { fromHalalas, invoiceMoney } from './money'
 import { useIsMobile } from '@/lib/useMediaQuery'
+import { useWorkshopTimeZone, workshopToday } from '@/lib/workshopTimeZone'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { useCollection, type RowOf } from '@/data/useCollection'
@@ -53,6 +55,7 @@ export function Payments() {
   const [paying, setPaying] = useState<PayableInvoice | null>(null)
   const [registering, setRegistering] = useState(false)
   const canRegister = can('accounting', 'c')
+  const today = workshopToday(useWorkshopTimeZone())
 
   const { outstandingHalalas, collectedHalalas, derived } = useMemo(() => {
     let owed = 0
@@ -79,6 +82,13 @@ export function Payments() {
     return { outstandingHalalas: owed, collectedHalalas: received, derived: !fromServer }
   }, [invoices])
 
+  const statusOf = (invoice: Invoice) => (
+    <span className="inline-flex flex-wrap items-center gap-1">
+      <InvoiceStatusBadge status={invoice.status} />
+      <InvoiceOverdueChip invoice={invoice} today={today} />
+    </span>
+  )
+
   const columns: Column<Invoice>[] = [
     { header: 'Invoice', cell: (invoice) => invoice.id, code: true },
     { header: 'Customer', cell: (invoice) => invoice.cust },
@@ -89,7 +99,7 @@ export function Payments() {
       ),
     },
     { header: 'Due Date', cell: (invoice) => invoice.due },
-    { header: 'Status', cell: (invoice) => <InvoiceStatusBadge status={invoice.status} /> },
+    { header: 'Status', cell: (invoice) => statusOf(invoice) },
     {
       header: 'Actions',
       cell: (invoice) => (
@@ -122,7 +132,7 @@ export function Payments() {
       <MobileCardHeader
         title={invoice.id}
         code
-        trailing={<InvoiceStatusBadge status={invoice.status} />}
+        trailing={statusOf(invoice)}
       />
       <MobileCardRow>{invoice.cust}</MobileCardRow>
       <MobileCardRow label={t('Due Date')}>{t(invoice.due)}</MobileCardRow>

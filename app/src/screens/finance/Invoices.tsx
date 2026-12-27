@@ -27,11 +27,11 @@ import { useSession } from '@/providers/SessionProvider'
 import { useWholeCollection, type RowOf } from '@/data/useCollection'
 import { downloadCsv, num, toCsv } from '@/lib/csv'
 import { InvoiceRowActions } from './InvoiceActions'
+import { InvoiceOverdueChip, invoiceIsLate } from './InvoiceOverdueChip'
 import { NotAvailable } from '@/components/shell/NotAvailable'
 import { Unavailable } from '@/components/ui/Unavailable'
 import { financeReports } from '@/data/repository'
 import { INVOICE_PAYABLE_STATUSES } from '@contract'
-import { isInvoiceOverdue } from '@contract/rules/overdue'
 import { useInvoicesSummary } from '../accounting/useFinanceReports'
 import { INVOICE_STATUS_LABEL, invoiceStatusLabel } from './invoice-status'
 import { RecordPaymentModal, type PayableInvoice } from './RecordPaymentModal'
@@ -79,12 +79,6 @@ interface InvoiceServerExtras {
   issuedAt?: string | null
   jobCardId?: string | null
   zatcaStatus?: string | null
-  /** The due date as a calendar day, `YYYY-MM-DD`.
-   *
-   *  The row's own `due` is that day already drawn for an English reader,
-   *  and a question cannot be asked of a display string. This is what the
-   *  one overdue rule is asked about. */
-  dueDate?: string | null
 }
 const extrasOf = (invoice: unknown) => invoice as InvoiceServerExtras
 
@@ -199,35 +193,6 @@ export function Invoices() {
   const today = workshopToday(timeZone)
   const issuedToday = useInvoicesSummary({ from: today, to: today })
 
-  /** Whether this invoice is late.
-   *
-   *  The one overdue rule, asked about this row: the due date has passed
-   *  and the money can still be paid. The stored `overdue` status is a
-   *  snapshot of a moment — only an ageing job writes it, and no route
-   *  performs one — so an invoice that passed its due date last night was
-   *  still `unpaid`, and a board that filtered on the status said it was
-   *  not late on the day it was.
-   *
-   *  A row with no due date — a fixture build, where the design's display
-   *  string is all there is — falls back to the stored status, so the board
-   *  never calls an invoice on time when the server has already said it is
-   *  late. */
-  const isLate = (invoice: Invoice) => {
-    const dueDate = extrasOf(invoice).dueDate ?? null
-    if (!dueDate) return invoice.status === 'overdue'
-    return isInvoiceOverdue({ dueDate, status: invoice.status, today })
-  }
-
-  /** The overdue chip, on the rows the ageing job has not reached.
-   *
-   *  An invoice whose own status is `overdue` already wears the word on its
-   *  status chip; this is for the ones still saying `unpaid` whose due date
-   *  has passed. Two chips saying the same thing would be noise. */
-  const overdueBadge = (invoice: Invoice) =>
-    invoice.status === 'overdue' || !isLate(invoice) ? null : (
-      <StatusChip tone="attention">{t('Overdue')}</StatusChip>
-    )
-
   const filtered = useMemo(() => {
     let result: readonly Invoice[] = invoices
     const needle = query.trim().toLowerCase()
@@ -236,7 +201,7 @@ export function Invoices() {
         [invoice.id, invoice.cust].some((field) => field.toLowerCase().includes(needle))
       )
     }
-    if (tab === 'overdue') result = result.filter((invoice) => isLate(invoice))
+    if (tab === 'overdue') result = result.filter((invoice) => invoiceIsLate(invoice, today))
     else if (tab !== 'all') result = result.filter((invoice) => invoice.status === tab)
     if (period !== 'all') {
       result = result.filter((invoice) => {
@@ -330,7 +295,7 @@ export function Invoices() {
       cell: (invoice) => (
         <span className="inline-flex flex-wrap items-center gap-1">
           <InvoiceStatusBadge status={invoice.status} paymentState={paymentStateOf(invoice)} />
-          {overdueBadge(invoice)}
+          <InvoiceOverdueChip invoice={invoice} today={today} />
         </span>
       ),
       sortKey: 'status',
@@ -365,7 +330,7 @@ export function Invoices() {
         trailing={
           <span className="inline-flex flex-wrap items-center gap-1">
             <InvoiceStatusBadge status={invoice.status} />
-            {overdueBadge(invoice)}
+            <InvoiceOverdueChip invoice={invoice} today={today} />
           </span>
         }
       />

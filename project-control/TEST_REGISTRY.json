@@ -11,13 +11,13 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1391,
-    "cases": 13226,
+    "suites": 1392,
+    "cases": 13232,
     "byKind": {
       "INVENTORY_INTEGRITY": 504,
       "ACCESSIBILITY": 22,
       "E2E": 992,
-      "FINANCIAL_INTEGRITY": 926,
+      "FINANCIAL_INTEGRITY": 932,
       "SECURITY": 365,
       "UNIT_OR_API": 9624,
       "DATA_FIDELITY": 27,
@@ -14074,6 +14074,40 @@
       "touchesRoles": [
         "frontdesk",
         "owner"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-INVOICE-OVERDUE-EVERYWHERE-TEST-TSX",
+      "file": "app/tests/component/invoice-overdue-everywhere.test.tsx",
+      "kind": "FINANCIAL_INTEGRITY",
+      "surface": "app",
+      "describes": [
+        "Payments",
+        "The other staff screens that draw the same badge"
+      ],
+      "cases": [
+        "says Overdue in the table for what is late, once, and for nothing else",
+        "says it on the phone card too, in Arabic",
+        "the invoice page says it",
+        "the invoice page says nothing of an invoice due today",
+        "the printable invoice says it",
+        "the revenue report says it, in the table and on a phone"
+      ],
+      "caseCount": 6,
+      "touches": [
+        {
+          "method": null,
+          "path": "/invoice-detail",
+          "norm": "invoice-detail"
+        },
+        {
+          "method": null,
+          "path": "/invoice-preview",
+          "norm": "invoice-preview"
+        }
+      ],
+      "touchesRoles": [
+        "accountant"
       ]
     },
     {
