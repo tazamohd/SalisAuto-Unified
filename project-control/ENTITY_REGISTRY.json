@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-26",
+  "generatedAt": "2026-12-27",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -13204,6 +13204,7 @@
         "TS-APP-TESTS-COMPONENT-VEHICLE-COST-REPORT-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-VEHICLE-EXPIRY-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-VEHICLE-HEALTH-MONITORING-TEST-TSX",
+        "TS-APP-TESTS-COMPONENT-VEHICLES-BOARD-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-VIN-DECODER-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-WORKSHOP-CHECK-IN-INTAKE-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-WORKSHOP-VEHICLES-LIST-PHONE-TEST-TSX",
