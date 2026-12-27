@@ -426,7 +426,11 @@ function EstimateForJob() {
             onRetry={() => void jobFindings.refetch()}
           />
         ) : cardUnread ? (
-          <EmptyState icon="SearchCheck" title="The findings could not be loaded." />
+          <EmptyState
+            icon="SearchCheck"
+            title={t('The findings could not be loaded.')}
+            description={t('The job card could not be read, so its findings are not known.')}
+          />
         ) : openFindings.length === 0 ? (
           <EmptyState
             icon="SearchCheck"
