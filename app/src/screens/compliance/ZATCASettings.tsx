@@ -315,7 +315,7 @@ export function ZATCASettings() {
             description="Neither a VAT registration number nor a commercial registration is recorded on this organization."
           />
         ) : null}
-        {status.data ? <SellerProblemNotes problems={status.data.seller.problems.filter((p) => p === 'vat_test_number' || p === 'vat_invalid' || p === 'cr_invalid')} /> : null}
+        {status.data ? <SellerProblemNotes problems={status.data.seller.problems.filter((p) => p === 'vat_test_number' || p === 'vat_invalid' || p === 'cr_invalid' || p === 'cr_test_number')} /> : null}
         {profile.data.vatNumber ? (
           <NoteLine>{t('This is the seller VAT number the server stamps onto every invoice it issues, and into its ZATCA QR payload.')}</NoteLine>
         ) : (

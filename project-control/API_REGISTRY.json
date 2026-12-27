@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-26",
+  "generatedAt": "2026-12-27",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -71431,6 +71431,7 @@
       "transactional": false,
       "validates": true,
       "contracts": [
+        "zatca-admin.zatcaBlockingSellerProblems",
         "zatca-admin.zatcaSellerProblems"
       ],
       "capability": "CAP-PLATFORM",

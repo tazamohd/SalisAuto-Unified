@@ -100,6 +100,7 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "The recorded VAT registration number is a published sample or demo number, not a real registration.": "رقم التسجيل الضريبي المسجّل رقم نموذجي منشور أو تجريبي، وليس تسجيلًا حقيقيًا.",
   "No commercial registration number is recorded for this organization.": "لا يوجد رقم سجل تجاري مسجّل لهذه المنشأة.",
   "The recorded commercial registration number is not 10 digits.": "رقم السجل التجاري المسجّل ليس 10 أرقام.",
+  "The recorded commercial registration number is a placeholder (0000000000), not a real registration.": "رقم السجل التجاري المسجّل رقم افتراضي (0000000000)، وليس تسجيلًا حقيقيًا.",
 
   // ── Estimate customer-sign split (2026-12) ──────────────────────────────────
   // The workshop/portal approval screen's third step: the code only verifies,

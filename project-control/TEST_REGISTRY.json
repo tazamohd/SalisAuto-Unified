@@ -12,16 +12,16 @@
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
     "suites": 1390,
-    "cases": 13216,
+    "cases": 13224,
     "byKind": {
       "INVENTORY_INTEGRITY": 504,
       "ACCESSIBILITY": 22,
       "E2E": 992,
       "FINANCIAL_INTEGRITY": 926,
       "SECURITY": 365,
-      "UNIT_OR_API": 9614,
+      "UNIT_OR_API": 9618,
       "DATA_FIDELITY": 27,
-      "CONTRACT": 766
+      "CONTRACT": 770
     }
   },
   "suites": [
@@ -9189,6 +9189,7 @@
         "live: the seller VAT number is the recorded one, and the rate follows the server",
         "drops the fabricated status, phase and sync, and offers no write control",
         "live: presents the unit, the certificate expiry and the stored submission status",
+        "names the sample VAT and the placeholder CR as stand-ins, in Arabic and on a phone",
         "live: a branch-scoped refusal of the queue is named, not retried",
         "drops the fabricated organization TIN entirely — nothing records one",
         "live: neither registration number recorded is said once, and the rows still name each field",
@@ -9201,7 +9202,7 @@
         "live: a missing organization record is an empty state, not a retry",
         "fixture: reads no registration number rather than inventing one"
       ],
-      "caseCount": 28,
+      "caseCount": 29,
       "touches": [],
       "touchesRoles": [
         "accountant",
@@ -30263,6 +30264,7 @@
       "surface": "contract",
       "describes": [
         "zatcaSellerProblems — the seller identity a CSR certifies",
+        "zatcaBlockingSellerProblems — where a stand-in is tolerated",
         "zatcaCsrRequest"
       ],
       "cases": [
@@ -30270,10 +30272,14 @@
         "names what is missing",
         "names what is malformed",
         "flags every published sample and demo VAT number",
+        "flags the placeholder CR number, and only that one",
+        "names both stand-ins when both are on record",
+        "tolerates stand-ins only against the mock and the developer sandbox",
+        "tolerates a missing or malformed number nowhere",
         "needs no VAT, CR or name: those come from the organization",
         "still checks the EGS serial and the national address"
       ],
-      "caseCount": 6,
+      "caseCount": 10,
       "touches": [],
       "touchesRoles": []
     },
@@ -66864,14 +66870,17 @@
       "cases": [
         "reports the seeded demo VAT number as a stand-in, and the missing CR, on the status",
         "refuses to certify the demo VAT number",
+        "names the sample VAT and the placeholder CR as stand-ins, and refuses to certify either",
+        "refuses the placeholder CR on its own, against the CR field",
         "refuses while no VAT or CR number is recorded, naming both",
         "refuses a body that names a different CR number",
         "puts the recorded VAT and CR numbers on the unit when the body names none",
         "takes a registered legal name in place of the display name",
         "accepts the demo VAT number, whose certificate certifies nothing",
+        "accepts the placeholder CR number too, while the status still names it",
         "still refuses a missing CR number"
       ],
-      "caseCount": 8,
+      "caseCount": 11,
       "touches": [
         {
           "method": "GET",

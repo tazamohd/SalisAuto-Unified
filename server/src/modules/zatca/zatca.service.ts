@@ -11,7 +11,7 @@
  *  this runs.
  */
 import { ulid } from 'ulid'
-import { zatcaSellerProblems, type ZatcaSellerProblem } from '@salis/contract'
+import { zatcaBlockingSellerProblems, zatcaSellerProblems, type ZatcaSellerProblem } from '@salis/contract'
 import { writeAudit } from '../../audit/audit'
 import type { Principal, Tx } from '../../db/tenant'
 import type { RequestMeta } from '../../http/context'
@@ -124,6 +124,8 @@ const SELLER_PROBLEM_MESSAGE: Record<ZatcaSellerProblem, string> = {
     'The organization’s VAT registration number is a published sample or demo number, not a real registration. Record the real one in Settings → Organization.',
   cr_missing: 'Record the organization’s commercial registration (CR) number in Settings → Organization before onboarding.',
   cr_invalid: 'The organization’s commercial registration number is not 10 digits. Correct it in Settings → Organization.',
+  cr_test_number:
+    'The organization’s commercial registration number is a placeholder (0000000000), not a real registration. Record the real one in Settings → Organization.',
 }
 
 /** The organization's own seller identity, read from its row: the VAT and CR
@@ -167,11 +169,10 @@ export async function generateKeyAndCsr(
    * organization issues invoices under, so the VAT and CR numbers are
    * read from the organization's record (Settings → Organization) and a
    * body that names others is refused. A published sample or demo VAT
-   * number is accepted only against the mock and the developer sandbox,
-   * whose certificates certify nothing. */
+   * number, or the placeholder CR number, is accepted only against the mock and
+   * the developer sandbox, whose certificates certify nothing. */
   const org = await orgSellerIdentity(tx, principal.orgId)
-  const testOnly = environment === 'mock' || environment === 'sandbox'
-  const blocking = org.problems.filter((p) => !(testOnly && p === 'vat_test_number'))
+  const blocking = zatcaBlockingSellerProblems(org.problems, environment)
   if (blocking.length > 0) {
     throw ruleViolated(blocking.map((p) => SELLER_PROBLEM_MESSAGE[p]).join(' '), blocking[0]!.startsWith('vat') ? 'seller.vatNumber' : 'seller.crNumber')
   }

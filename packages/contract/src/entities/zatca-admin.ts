@@ -127,6 +127,13 @@ export type ZatcaUnitView = z.infer<typeof zatcaUnitView>
  *  them as stand-ins wherever they are found on an organization's record. */
 export const ZATCA_TEST_VAT_NUMBERS: readonly string[] = ['300000000000003', '399999999900003', '300123456700003']
 
+/** CR numbers that are placeholders and never a commercial registration.
+ *  `0000000000` has the ten digits the CR shape asks for, so a workshop's
+ *  record could carry it all the way onto a certificate request. This list
+ *  holds that one number: what a real CR number looks like beyond ten digits
+ *  is not settled by the repository's documents, so no other rule is made. */
+export const ZATCA_TEST_CR_NUMBERS: readonly string[] = ['0000000000']
+
 /** Why an organization's recorded seller identity cannot be put on a CSR. */
 export const zatcaSellerProblem = z.enum([
   'vat_missing',
@@ -134,6 +141,7 @@ export const zatcaSellerProblem = z.enum([
   'vat_test_number',
   'cr_missing',
   'cr_invalid',
+  'cr_test_number',
 ])
 export type ZatcaSellerProblem = z.infer<typeof zatcaSellerProblem>
 
@@ -147,7 +155,19 @@ export function zatcaSellerProblems(org: { vatNumber: string | null; crNumber: s
   else if (ZATCA_TEST_VAT_NUMBERS.includes(org.vatNumber)) problems.push('vat_test_number')
   if (!org.crNumber) problems.push('cr_missing')
   else if (!crNumber.safeParse(org.crNumber).success) problems.push('cr_invalid')
+  else if (ZATCA_TEST_CR_NUMBERS.includes(org.crNumber)) problems.push('cr_test_number')
   return problems
+}
+
+/** The problems that stop a CSR against `mode`. A stand-in number is
+ *  tolerated only by the local mock and the developer sandbox, whose
+ *  certificates certify nothing; every other problem blocks everywhere. */
+export function zatcaBlockingSellerProblems(
+  problems: readonly ZatcaSellerProblem[],
+  mode: ZatcaDeploymentMode,
+): ZatcaSellerProblem[] {
+  const standInsAllowed = mode === 'mock' || mode === 'sandbox'
+  return problems.filter((p) => !(standInsAllowed && (p === 'vat_test_number' || p === 'cr_test_number')))
 }
 
 /** The organization's recorded seller identity as `GET /zatca/status` reports

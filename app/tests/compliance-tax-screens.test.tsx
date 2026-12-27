@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { screen } from '@testing-library/react'
-import { renderScreen } from './helpers/render'
+import { arabic, renderScreen } from './helpers/render'
 import { setViewportWidth } from '@/test-setup'
 import { expectEndpointKept, expectNoDeveloperText } from './helpers/server-gap'
 /* Static named imports so the registry's component-test detector credits this
@@ -388,6 +388,45 @@ describe('ZATCASettings', () => {
     expect(screen.getByText(/Certificate expires/)).toBeInTheDocument()
     expect(screen.getByText('Riyadh · Olaya · 1234 Olaya St')).toBeInTheDocument()
     expect(document.body.textContent).not.toMatch(/certified|compliant|approved/i)
+  })
+
+  it('names the sample VAT and the placeholder CR as stand-ins, in Arabic and on a phone', async () => {
+    flags.live = true
+    org.profile = profile({ vatNumber: '300000000000003', crNumber: '0000000000' })
+    /* The sandbox tolerates both, so onboarding goes on — the page still says
+     * what they are. */
+    zatca.status = {
+      mode: 'sandbox',
+      configured: true,
+      missing: [],
+      unit: null,
+      seller: {
+        name: 'SALIS AUTO Riyadh',
+        vatNumber: '300000000000003',
+        crNumber: '0000000000',
+        problems: ['vat_test_number', 'cr_test_number'],
+      },
+      queue: {},
+    }
+    const notes = [
+      'The recorded VAT registration number is a published sample or demo number, not a real registration.',
+      'The recorded commercial registration number is a placeholder (0000000000), not a real registration.',
+    ]
+    const { ZATCASettings } = await import('@/screens/compliance/ZATCASettings')
+    const { unmount } = renderScreen(ZATCASettings, { role: 'accountant' })
+    for (const note of notes) expect(await screen.findByText(note)).toBeInTheDocument()
+    unmount()
+
+    setViewportWidth(390)
+    try {
+      renderScreen(ZATCASettings, { role: 'accountant', language: 'ar' })
+      for (const note of notes) {
+        expect(arabic(note)).not.toBe(note)
+        expect(await screen.findByText(arabic(note))).toBeInTheDocument()
+      }
+    } finally {
+      setViewportWidth(1440)
+    }
   })
 
   it('live: a branch-scoped refusal of the queue is named, not retried', async () => {

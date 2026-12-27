@@ -1,7 +1,7 @@
 import { useId, useState, type ReactNode } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { Link } from 'react-router'
-import type { ZatcaSellerProblem } from '@contract'
+import { zatcaBlockingSellerProblems, type ZatcaSellerProblem } from '@contract'
 import { Button } from '@/components/ui/Button'
 import { Icon } from '@/components/ui/Icon'
 import { Input } from '@/components/ui/Input'
@@ -40,13 +40,14 @@ const SELLER_PROBLEM_TEXT: Record<ZatcaSellerProblem, string> = {
   vat_test_number: 'The recorded VAT registration number is a published sample or demo number, not a real registration.',
   cr_missing: 'No commercial registration number is recorded for this organization.',
   cr_invalid: 'The recorded commercial registration number is not 10 digits.',
+  cr_test_number: 'The recorded commercial registration number is a placeholder (0000000000), not a real registration.',
 }
 
-/** Problems that stop a CSR in this deployment: a sample VAT number is
- *  accepted only by the mock and the developer sandbox. */
+/** Problems that stop a CSR in this deployment: a sample VAT number or
+ *  the placeholder CR number is accepted only by the mock and the developer
+ *  sandbox. */
 export function blockingSellerProblems(status: ZatcaStatusView): ZatcaSellerProblem[] {
-  const testOnly = status.mode === 'mock' || status.mode === 'sandbox'
-  return status.seller.problems.filter((p) => !(testOnly && p === 'vat_test_number'))
+  return zatcaBlockingSellerProblems(status.seller.problems, status.mode)
 }
 
 export function SellerProblemNotes({ problems }: { problems: ZatcaSellerProblem[] }) {
