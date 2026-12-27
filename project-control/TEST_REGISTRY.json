@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-26",
+  "generatedAt": "2026-12-27",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1389,
-    "cases": 13207,
+    "suites": 1390,
+    "cases": 13211,
     "byKind": {
       "INVENTORY_INTEGRITY": 504,
       "ACCESSIBILITY": 22,
       "E2E": 992,
       "FINANCIAL_INTEGRITY": 917,
       "SECURITY": 365,
-      "UNIT_OR_API": 9614,
+      "UNIT_OR_API": 9618,
       "DATA_FIDELITY": 27,
       "CONTRACT": 766
     }
@@ -25318,6 +25318,28 @@
       "touches": [],
       "touchesRoles": [
         "owner"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-SAVE-FAILURE-ROLLBACK-TEST-TSX",
+      "file": "app/tests/save-failure-rollback.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "useCreate when the server refuses",
+        "the payroll runs when the server refuses a new draft",
+        "StatusPill"
+      ],
+      "cases": [
+        "leaves every list unchanged, surfaces the error, and adds the row once on retry",
+        "keeps the dialog open and the list unchanged, shows why, and creates the run on retry",
+        "shows a dash for a missing status instead of taking the screen down",
+        "still labels a real status"
+      ],
+      "caseCount": 4,
+      "touches": [],
+      "touchesRoles": [
+        "hr"
       ]
     },
     {

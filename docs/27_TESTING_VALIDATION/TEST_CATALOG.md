@@ -10,9 +10,9 @@
 
 # Test catalogue
 
-**Status:** GENERATED · **Sources as of:** 2026-12-26
+**Status:** GENERATED · **Sources as of:** 2026-12-27
 
-1389 spec files containing 13207 test cases.
+1390 spec files containing 13211 test cases.
 
 ## What this document claims, and what it does not
 
@@ -22,7 +22,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
-| UNIT_OR_API | 1009 | 9614 | Handler behaviour, repository seam, presentation |
+| UNIT_OR_API | 1010 | 9618 | Handler behaviour, repository seam, presentation |
 | E2E | 157 | 992 | Whole journeys through the browser, including content assertions |
 | FINANCIAL_INTEGRITY | 85 | 917 | Money arithmetic, VAT, invoice and payment consistency |
 | CONTRACT | 68 | 766 | The shared rule functions both sides depend on |
@@ -36,7 +36,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | Surface | Suites | Cases |
 | --- | --- | --- |
 | server | 470 | 5968 |
-| app | 691 | 5708 |
+| app | 692 | 5712 |
 | browser | 176 | 1124 |
 
 ## Suites
@@ -794,6 +794,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/role-gated-reads.test.tsx` | UNIT_OR_API | 4 | technician, manager, accountant, advisor |
 | `app/tests/route-redirects.test.tsx` | UNIT_OR_API | 4 | owner, technician |
 | `app/tests/route-smoke.test.tsx` | UNIT_OR_API | 1 | owner |
+| `app/tests/save-failure-rollback.test.tsx` | UNIT_OR_API | 4 | hr |
 | `app/tests/screen-seam-wiring.test.tsx` | UNIT_OR_API | 18 | owner, accountant |
 | `app/tests/security-headers-api-origin.test.ts` | SECURITY | 6 | — |
 | `app/tests/service-worker-registration.test.ts` | UNIT_OR_API | 6 | — |
