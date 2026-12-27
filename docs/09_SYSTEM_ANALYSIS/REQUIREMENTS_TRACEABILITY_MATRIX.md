@@ -12,7 +12,7 @@
 
 # Requirements traceability matrix
 
-**Status:** GENERATED · **Sources as of:** 2026-12-26
+**Status:** GENERATED · **Sources as of:** 2026-12-27
 
 ## The chain
 
@@ -33,7 +33,7 @@ Every link below is derived from a real identifier — a permission module, a ta
 | OBJ-MARGIN | CAP-PROCUREMENT | FR-PROCUREMENT-001 | 4 | 40 | 8 | 17 | 8 | 35 |
 | OBJ-CASH | CAP-BILLING | FR-BILLING-001 | 4 | 66 | 9 | 13 | 0 | 116 |
 | OBJ-CASH | CAP-ACCOUNTING | FR-ACCOUNTING-001 | 29 | 253 | 5 | 43 | 0 | 92 |
-| OBJ-CAPACITY | CAP-HR | FR-HR-001 | 12 | 171 | 10 | 22 | 24 | 69 |
+| OBJ-CAPACITY | CAP-HR | FR-HR-001 | 12 | 171 | 10 | 23 | 24 | 69 |
 | OBJ-RETENTION | CAP-CRM | FR-CRM-001 | 9 | 114 | 7 | 30 | 0 | 39 |
 | OBJ-VISIBILITY | CAP-REPORTING | FR-REPORTING-001 | 0 | 5 | 10 | 18 | 0 | 5 |
 | OBJ-CONTROL | CAP-GOVERNANCE | FR-GOVERNANCE-001 | 7 | 72 | 10 | 8 | 4 | 20 |

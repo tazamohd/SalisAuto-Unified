@@ -10,9 +10,9 @@
 
 # Test catalogue
 
-**Status:** GENERATED · **Sources as of:** 2026-12-26
+**Status:** GENERATED · **Sources as of:** 2026-12-27
 
-1389 spec files containing 13207 test cases.
+1390 spec files containing 13223 test cases.
 
 ## What this document claims, and what it does not
 
@@ -22,7 +22,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
-| UNIT_OR_API | 1009 | 9614 | Handler behaviour, repository seam, presentation |
+| UNIT_OR_API | 1010 | 9630 | Handler behaviour, repository seam, presentation |
 | E2E | 157 | 992 | Whole journeys through the browser, including content assertions |
 | FINANCIAL_INTEGRITY | 85 | 917 | Money arithmetic, VAT, invoice and payment consistency |
 | CONTRACT | 68 | 766 | The shared rule functions both sides depend on |
@@ -36,7 +36,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | Surface | Suites | Cases |
 | --- | --- | --- |
 | server | 470 | 5968 |
-| app | 691 | 5708 |
+| app | 692 | 5724 |
 | browser | 176 | 1124 |
 
 ## Suites
@@ -702,9 +702,10 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/hr-employee-cost-parity.test.ts` | UNIT_OR_API | 4 | — |
 | `app/tests/hr-employee-cost.test.tsx` | UNIT_OR_API | 7 | hr, accountant, manager |
 | `app/tests/hr-fixture.test.tsx` | UNIT_OR_API | 7 | hr |
-| `app/tests/hr-leave-requests.test.tsx` | UNIT_OR_API | 5 | hr, manager |
+| `app/tests/hr-leave-requests.test.tsx` | UNIT_OR_API | 11 | hr, manager |
 | `app/tests/hr-overview.test.tsx` | UNIT_OR_API | 3 | hr |
 | `app/tests/hr-payroll-management.test.tsx` | UNIT_OR_API | 13 | hr, manager |
+| `app/tests/hr-reports.test.tsx` | UNIT_OR_API | 10 | hr, owner, manager, accountant, advisor, technician, qc, frontdesk, parts, callcenter |
 | `app/tests/hr-roster-week.test.ts` | UNIT_OR_API | 5 | — |
 | `app/tests/hr-staff-directory.test.tsx` | UNIT_OR_API | 5 | hr, manager |
 | `app/tests/hr-timesheets.test.tsx` | UNIT_OR_API | 8 | hr, manager |
@@ -1278,7 +1279,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `server/tests/payment-method-lines.test.ts` | FINANCIAL_INTEGRITY | 4 | accountant, advisor, owner |
 | `server/tests/payment-terms.test.ts` | FINANCIAL_INTEGRITY | 13 | accountant, owner, advisor, procurement |
 | `server/tests/payments-gateway.test.ts` | FINANCIAL_INTEGRITY | 22 | accountant, owner, advisor, manager |
-| `server/tests/payroll-draft.test.ts` | UNIT_OR_API | 11 | hr, technician, owner, manager |
+| `server/tests/payroll-draft.test.ts` | UNIT_OR_API | 11 | hr, manager, technician, owner |
 | `server/tests/payroll-period.test.ts` | UNIT_OR_API | 13 | hr |
 | `server/tests/payroll-posted-delete-regression.test.ts` | UNIT_OR_API | 2 | hr |
 | `server/tests/pdpl.test.ts` | UNIT_OR_API | 21 | customer, owner, manager, advisor, technician |

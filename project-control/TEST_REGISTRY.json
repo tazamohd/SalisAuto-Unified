@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-26",
+  "generatedAt": "2026-12-27",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1389,
-    "cases": 13207,
+    "suites": 1390,
+    "cases": 13223,
     "byKind": {
       "INVENTORY_INTEGRITY": 504,
       "ACCESSIBILITY": 22,
       "E2E": 992,
       "FINANCIAL_INTEGRITY": 917,
       "SECURITY": 365,
-      "UNIT_OR_API": 9614,
+      "UNIT_OR_API": 9630,
       "DATA_FIDELITY": 27,
       "CONTRACT": 766
     }
@@ -21853,16 +21853,24 @@
       "surface": "app",
       "describes": [
         "the live leave list",
-        "the decision, gated on hr:a"
+        "the decision, gated on hr:a",
+        "filing a leave request, gated on hr:c",
+        "leaveDays"
       ],
       "cases": [
         "lists a request with employee, type, dates, days and status",
         "filters the list by status",
         "approves a submitted request",
         "requires a reason to reject, then posts it",
-        "hides the decision from a role without the approve grant"
+        "hides the decision from a role without the approve grant",
+        "offers the form to hr, lists employees who have not left, and submits the inclusive days",
+        "refuses a reversed range: the end date must be on or after the start date",
+        "keeps the form closed to a view-only role without hr:c",
+        "reports a refusal from the server and leaves the form open",
+        "draws the form in Arabic, right to left",
+        "counts calendar days inclusively and refuses a reversed or malformed range"
       ],
-      "caseCount": 5,
+      "caseCount": 11,
       "touches": [],
       "touchesRoles": [
         "hr",
@@ -21932,6 +21940,43 @@
       "touchesRoles": [
         "hr",
         "manager"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-HR-REPORTS-TEST-TSX",
+      "file": "app/tests/hr-reports.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "HR Reports",
+        "HR Reports access and hidden pay",
+        "HR Reports on a phone in Arabic"
+      ],
+      "cases": [
+        "counts the headcount from the server, over every row",
+        "shows the payroll runs with the totals the server froze on them",
+        "shows a hidden pay figure as hidden, never as a zero",
+        "shows the recorded time the server totalled",
+        "shows a draft run with the totals the server summed from its lines",
+        "shows the empty state when no payroll run exists yet",
+        "shows the error state with a retry when the headcount read fails",
+        "opens for the roles that hold hr:v and is refused to the rest",
+        "hides pay from a role the salary rule hides it from, never showing zero",
+        "draws the headcount tiles two-up, the runs as cards and the Arabic labels"
+      ],
+      "caseCount": 10,
+      "touches": [],
+      "touchesRoles": [
+        "hr",
+        "owner",
+        "manager",
+        "accountant",
+        "advisor",
+        "technician",
+        "qc",
+        "frontdesk",
+        "parts",
+        "callcenter"
       ]
     },
     {
@@ -54133,7 +54178,7 @@
         "adds one line per active employee, each from that employee\\'s salary",
         "leaves an employee who is not active off the roster",
         "pays an employee who joins the roster and drops one who leaves it",
-        "leaves the run\\'s totals at zero and freezes them from the lines when it is posted",
+        "keeps the stored totals at zero while draft, reads its lines\\' sums, and freezes them on posting",
         "refuses a posted run",
         "refuses a run that already carries lines",
         "refuses a role without the edit grant, and drafts nothing",
@@ -54180,6 +54225,11 @@
           "norm": "payroll/runs/*"
         },
         {
+          "method": "GET",
+          "path": "/api/v1/payroll/runs",
+          "norm": "payroll/runs"
+        },
+        {
           "method": "POST",
           "path": "/api/v1/payroll/runs/:id/post",
           "norm": "payroll/runs/*/post"
@@ -54192,9 +54242,9 @@
       ],
       "touchesRoles": [
         "hr",
+        "manager",
         "technician",
-        "owner",
-        "manager"
+        "owner"
       ]
     },
     {

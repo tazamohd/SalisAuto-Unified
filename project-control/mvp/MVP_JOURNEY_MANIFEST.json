@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-26",
+  "generatedAt": "2026-12-27",
   "source": "project-control/mvp/lib/journeys.mjs, validated against MASTER_REGISTRY.json, API_REGISTRY.json, PERMISSION_REGISTRY.json, ENTITY_REGISTRY.json, GOLDEN_PATHS.json and MVP_SCREEN_CLASSIFICATION.json",
   "note": "A scope manifest, not a certification. It says which screens, calls, roles and data a journey needs and which tests assert parts of it. It does not say any journey passed, that a provider is configured, or that a test is green.",
   "totals": {
@@ -7,12 +7,12 @@
     "steps": 33,
     "screensOnJourneys": 51,
     "screenCalls": 105,
-    "screensInScopeLedger": 474,
+    "screensInScopeLedger": 475,
     "endpointsInRegistry": 1675,
     "excludedScreens": 77,
-    "supportingMvpScreens": 256,
+    "supportingMvpScreens": 257,
     "notOnJourneys": {
-      "mvpScreensNotOnAJourney": 256,
+      "mvpScreensNotOnAJourney": 257,
       "full": 139,
       "reference": 28
     }
@@ -284,6 +284,7 @@
     {
       "capability": "CAP-HR",
       "screens": [
+        "D-HRReports",
         "D-TechnicianKB",
         "D-Certifications",
         "F-092",

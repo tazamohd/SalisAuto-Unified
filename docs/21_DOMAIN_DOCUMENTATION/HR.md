@@ -12,11 +12,11 @@
 
 # Domain — HR and payroll
 
-**Status:** GENERATED · **Capability:** CAP-HR · **Sources as of:** 2026-12-26
+**Status:** GENERATED · **Capability:** CAP-HR · **Sources as of:** 2026-12-27
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-CAPACITY** (Use technician capacity well). It comprises 22 screens, 171 API endpoints and 3 entities, gated by the `hr`, `technicians`, `performance`, `timeclock` permission modules.
+This domain serves the objective **OBJ-CAPACITY** (Use technician capacity well). It comprises 23 screens, 171 API endpoints and 3 entities, gated by the `hr`, `technicians`, `performance`, `timeclock` permission modules.
 
 
 ## Actors
@@ -121,7 +121,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/payroll/lines/bulk-delete` | hr:? | generated | — | 3 |
 | POST | `/api/v1/payroll/lines/bulk-update` | hr:? | generated | — | 2 |
 | GET | `/api/v1/payroll/lines/export` | hr:? | generated | — | 2 |
-| GET | `/api/v1/payroll/runs` | hr:? | generated | — | 3 |
+| GET | `/api/v1/payroll/runs` | hr:? | generated | — | 4 |
 | POST | `/api/v1/payroll/runs` | hr:? | generated | — | 21 |
 | DELETE | `/api/v1/payroll/runs/:id` | hr:? | generated | — | 3 |
 | GET | `/api/v1/payroll/runs/:id` | hr:? | generated | — | 5 |
@@ -406,6 +406,7 @@ stateDiagram-v2
 | Screen | Route | Surface | Wiring | Loading | Error | Empty | Arabic | e2e |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | D-HRPayroll | `/hrpayroll` | app | data-backed | yes | yes | yes | verified | yes |
+| D-HRReports | `/hr-reports` | app | data-backed | yes | yes | yes | verified | yes |
 | D-TechnicianKB | `/technician-kb` | app | data-backed | yes | yes | yes | verified | yes |
 | D-Technicians | `/technicians` | app | data-backed | yes | yes | yes | verified | yes |
 | D-TechnicianSchedule | `/technician-schedule` | app | data-backed | yes | yes | yes | verified | yes |
@@ -432,7 +433,7 @@ stateDiagram-v2
 
 - **4 lifecycles (`jobPauseStatus`, `timeClockLocationStatus`, `timeClockApprovalStatus`, `trainingSessionStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
 - **5 of 10 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
-- **2 of 22 screens declare no error state**, and 2 declare no loading state. Acceptable for a static reference screen; a defect for one that fetches.
+- **2 of 23 screens declare no error state**, and 2 declare no loading state. Acceptable for a static reference screen; a defect for one that fetches.
 
 ## Evidence
 
