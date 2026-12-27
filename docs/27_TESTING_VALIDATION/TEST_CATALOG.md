@@ -12,7 +12,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-12-27
 
-1405 spec files containing 13317 test cases.
+1405 spec files containing 13318 test cases.
 
 ## What this document claims, and what it does not
 
@@ -22,7 +22,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
-| UNIT_OR_API | 1018 | 9703 | Handler behaviour, repository seam, presentation |
+| UNIT_OR_API | 1018 | 9704 | Handler behaviour, repository seam, presentation |
 | E2E | 163 | 1002 | Whole journeys through the browser, including content assertions |
 | FINANCIAL_INTEGRITY | 86 | 928 | Money arithmetic, VAT, invoice and payment consistency |
 | CONTRACT | 68 | 766 | The shared rule functions both sides depend on |
@@ -36,7 +36,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | Surface | Suites | Cases |
 | --- | --- | --- |
 | server | 472 | 5990 |
-| app | 699 | 5786 |
+| app | 699 | 5787 |
 | browser | 182 | 1134 |
 
 ## Suites
@@ -338,7 +338,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/component/booking-services.test.tsx` | UNIT_OR_API | 6 | manager, owner, advisor |
 | `app/tests/component/Button.test.tsx` | UNIT_OR_API | 6 | — |
 | `app/tests/component/call-center-logs.test.tsx` | UNIT_OR_API | 9 | callcenter, frontdesk, manager |
-| `app/tests/component/call-center.test.tsx` | UNIT_OR_API | 10 | callcenter, owner |
+| `app/tests/component/call-center.test.tsx` | UNIT_OR_API | 11 | callcenter, owner |
 | `app/tests/component/camera-capture.test.tsx` | UNIT_OR_API | 9 | — |
 | `app/tests/component/campaigns-board-consent.test.tsx` | UNIT_OR_API | 3 | owner |
 | `app/tests/component/card-payment-return.test.tsx` | FINANCIAL_INTEGRITY | 3 | customer |

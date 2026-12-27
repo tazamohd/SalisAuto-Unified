@@ -12,14 +12,14 @@
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
     "suites": 1405,
-    "cases": 13317,
+    "cases": 13318,
     "byKind": {
       "INVENTORY_INTEGRITY": 504,
       "ACCESSIBILITY": 22,
       "E2E": 1002,
       "FINANCIAL_INTEGRITY": 928,
       "SECURITY": 365,
-      "UNIT_OR_API": 9703,
+      "UNIT_OR_API": 9704,
       "DATA_FIDELITY": 27,
       "CONTRACT": 766
     }
@@ -11270,12 +11270,13 @@
         "submits the facts of the call as ISO timestamps and nothing server-owned",
         "names the call the way round the agent picked",
         "never shows or offers another customer's booking or job card because the names match",
+        "finds today’s booking behind a page of later ones",
         "shows a server field refusal inline, next to the field",
         "resolves a follow-up through the collection update, claiming its version",
         "an owner views the console read-only, and is told why",
         "a failed queue read is an error state with a retry, never an invented queue"
       ],
-      "caseCount": 10,
+      "caseCount": 11,
       "touches": [],
       "touchesRoles": [
         "callcenter",

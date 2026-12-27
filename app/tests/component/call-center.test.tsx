@@ -224,6 +224,40 @@ describe('CallCenter — live build', () => {
     expect(within(screen.getByLabelText('Appointment')).queryByText(/Kia/)).not.toBeInTheDocument()
   })
 
+  it('finds today’s booking behind a page of later ones', async () => {
+    live.isLive = true
+    live.api = { followUps: vi.fn().mockResolvedValue(queue([], { overdue: 0, total: 0 })) }
+    const day = new Date()
+    const today = [day.getFullYear(), day.getMonth() + 1, day.getDate()].map((n) => String(n).padStart(2, '0')).join('-')
+    const name = 'Mohammed Al-Otaibi'
+    const caller = '01JCALLER00000000000000001'
+    const rows = (list: object[]) =>
+      ({ rows: list, page: { page: 1, pageSize: 20, total: list.length, totalPages: 1 } }) as never
+    const booking = (n: number, scheduledDate: string, time: string) => ({
+      _id: `01JAPPT00000000000000001${n}`, customerId: caller, cust: name, scheduledDate, time, veh: 'Toyota Camry', svc: '',
+    })
+    vi.spyOn(repository.customers, 'list').mockResolvedValue(rows([{ _id: caller, name }]))
+    vi.spyOn(repository.vehicles, 'list').mockResolvedValue(rows([]))
+    vi.spyOn(repository.jobs, 'list').mockResolvedValue(rows([]))
+    /* Filters and cuts the page as the server does, latest date first. */
+    const all = [...Array.from({ length: 25 }, (_, i) => booking(i + 10, '2099-01-01', '10:00')), booking(99, today, '08:15')]
+    vi.spyOn(repository.appointments, 'list').mockImplementation(async (query) => {
+      const on = (query?.filter as { scheduledDate?: string } | undefined)?.scheduledDate
+      return rows(all.filter((row) => !on || row.scheduledDate === on).slice(0, query?.pageSize ?? 25))
+    })
+    const user = userEvent.setup()
+    const { CallCenter } = await import('@/screens/call-center/CallCenter')
+    renderWithProviders(<CallCenter />, { role: 'callcenter' })
+    await user.type(screen.getByLabelText('Phone'), '0551234567')
+    await user.click(await screen.findByRole('button', { name: `Link customer: ${name}` }))
+
+    expect(await within(screen.getByRole('region', { name: 'Incoming call' })).findByText('08:15')).toBeInTheDocument()
+    /* And it can be linked, once, ahead of the later ones. */
+    const options = within(screen.getByLabelText('Appointment')).getAllByRole('option').map((o) => o.textContent ?? '')
+    expect(options.filter((o) => o.includes(today))).toHaveLength(1)
+    expect(options.findIndex((o) => o.includes(today))).toBeLessThan(options.findIndex((o) => o.includes('2099-01-01')))
+  })
+
   it('shows a server field refusal inline, next to the field', async () => {
     live.isLive = true
     live.api = { followUps: vi.fn().mockResolvedValue(queue([], { overdue: 0, total: 0 })) }

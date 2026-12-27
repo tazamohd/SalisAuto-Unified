@@ -174,6 +174,13 @@ export function CallCenter() {
     { q: customerName, pageSize: 20, sort: 'scheduledDate:desc' },
     { enabled: canRecord && !!customerName },
   )
+  /* Asked for on its own: twenty later bookings would push today's off the page
+   * above. */
+  const todaysAppointments = useCollection(
+    'appointments',
+    { q: customerName, pageSize: 200, filter: { scheduledDate: today } },
+    { enabled: canRecord && !!customerName },
+  )
   const jobs = useCollection(
     'jobs',
     { q: customerName, pageSize: 20, sort: 'createdAt:desc' },
@@ -186,8 +193,12 @@ export function CallCenter() {
   const mayBeCallers = (row: { customerId?: string | null }) => !row.customerId || row.customerId === customerId
   const matchOptions = linkOptions(matches.data, (r) => text(r.name))
   const vehicleOptions = linkOptions(vehicles.data, (r) => `${text(r.make)} · ${text(r.plate)}`)
+  const bookedToday = todaysAppointments.data ?? []
   const appointmentOptions = linkOptions(
-    appointments.data?.filter(mayBeCallers),
+    [
+      ...bookedToday,
+      ...(appointments.data ?? []).filter((row) => !bookedToday.some((b) => b._id === row._id)),
+    ].filter(mayBeCallers),
     (r) => `${text(r.scheduledDate)} ${text(r.time)} · ${text(r.veh)}`,
   )
   const jobOptions = linkOptions(jobs.data?.filter(mayBeCallers), (r) => `${text(r.id)} · ${text(r.veh)}`)
@@ -598,10 +609,9 @@ export function CallCenter() {
   const lastJobStage = lastJob ? text((lastJob as { stage?: unknown }).stage) || lastJob.st : ''
 
   /* The linked customer's booking for today, if any — the board's line under
-   * the caller's number. Read from the same `appointments` lookup the link
-   * selects use; a booking for another day is not "today's". */
+   * the caller's number. A booking for another day is not "today's". */
   const todaysBooking = customer
-    ? (appointments.data ?? []).find(
+    ? bookedToday.find(
         (row) => typeof row._id === 'string' && text(row.scheduledDate) === today && row.customerId === customer.id,
       )
     : undefined
