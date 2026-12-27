@@ -43,12 +43,15 @@ vi.mock('@/data/repository', async (importOriginal) => {
     (state as unknown as Record<string, Record<string, unknown>[]>)[key] ?? []
 
   const collection = (key: string) => ({
-    async list() {
+    async list(query?: { page?: number; pageSize?: number }) {
       if (state.failList || (state.failJobs && key === 'jobs')) {
         throw new actual.RepositoryError('network', 'The server could not be reached.')
       }
-      const rows = rowsOf(key)
-      return { rows, page: { page: 1, pageSize: rows.length || 1, total: rows.length, totalPages: 1 } }
+      const all = rowsOf(key)
+      const page = query?.page ?? 1
+      const pageSize = query?.pageSize ?? (all.length || 1)
+      const rows = all.slice((page - 1) * pageSize, page * pageSize)
+      return { rows, page: { page, pageSize, total: all.length, totalPages: Math.max(1, Math.ceil(all.length / pageSize)) } }
     },
     async get(id: string) {
       /* The detail screens fetch their record by id (DEF-002), so "the server
@@ -473,6 +476,18 @@ describe('VehicleDetail', () => {
     expect(screen.queryByRole('link', { name: /EST-OTHER/ })).toBeNull()
     expect(await screen.findByText('My brakes')).toBeInTheDocument()
     expect(screen.queryByText('Their belt')).toBeNull()
+  })
+
+  it('keeps an estimate whose job card is older than the first page of the history', async () => {
+    const job = (id: string) => ({
+      _id: `ULID-${id}`, id, cust: 'Ahmed Al-Rashid', veh: 'Toyota Camry 2022', svc: 'maintenance', st: 'completed', pr: 'medium', vehicleId: VEHICLE_ID, customerId: CUSTOMER_ID,
+    })
+    h.state.jobs = [...Array.from({ length: 200 }, (_, at) => job(`NEWER${at}`)), job('OLDEST01')]
+    h.state.estimates = [
+      { _id: 'ULID-EST-OLD', id: 'EST-OLD', cust: 'Ahmed Al-Rashid', veh: 'Toyota Camry 2022', amount: '100.00 SAR', status: 'sent', jobCardId: 'ULID-OLDEST01', customerId: CUSTOMER_ID },
+    ]
+    renderWithProviders(<VehicleDetail />, at(`/vehicle-detail?id=${VEHICLE_ID}`))
+    expect(await screen.findByRole('link', { name: /EST-OLD/ })).toBeInTheDocument()
   })
 
   it('reports a history that could not be read instead of an empty one', async () => {

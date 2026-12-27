@@ -15,7 +15,7 @@ import { PhoneBoard } from '@/components/shell/BoardPage'
 import { CHECK_IN_ROUTE } from '@/data/design-nav'
 import { downloadDocument, useLinkedDocuments } from '@/data/linked-documents'
 import { maintenanceApi, type DeclinedJobRow } from '@/data/repository'
-import { MAX_PAGE_SIZE, useCollection, useDelete, useRecord, type RowOf } from '@/data/useCollection'
+import { MAX_PAGE_SIZE, useCollection, useDelete, useRecord, useWholeCollection, type RowOf } from '@/data/useCollection'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
@@ -125,18 +125,19 @@ export function VehicleDetail() {
    * only; those are found by a search on the make. Estimates and declined lines
    * reach the vehicle through their job card, or by the same label. What each
    * read brings back is then matched in `same-record`: another customer's car
-   * of the same make is not this car. */
-  const byLabel = { q: vehicleMake, sort: 'createdAt:desc', pageSize: MAX_PAGE_SIZE }
+   * of the same make is not this car. All pages are read, because a card missing
+   * from these lists is taken to be another car's. */
+  const byLabel = { q: vehicleMake, sort: 'createdAt:desc' }
   const canSeeJobs = can('jobcards', 'v')
   const canSeeEstimates = can('estimates', 'v')
-  const linkedJobs = useCollection(
+  const linkedJobs = useWholeCollection(
     'jobs',
-    { filter: { vehicleId: vehicleId ?? '' }, sort: 'createdAt:desc', pageSize: MAX_PAGE_SIZE },
+    { filter: { vehicleId: vehicleId ?? '' }, sort: 'createdAt:desc' },
     { enabled: Boolean(vehicleId) && canSeeJobs },
   )
-  const labelledJobs = useCollection('jobs', byLabel, { enabled: Boolean(vehicleMake) && canSeeJobs })
-  const estimates = useCollection('estimates', byLabel, { enabled: Boolean(vehicleMake) && canSeeEstimates })
-  const declined = useCollection('declinedJobs', byLabel, { enabled: Boolean(vehicleMake) && canSeeEstimates })
+  const labelledJobs = useWholeCollection('jobs', byLabel, { enabled: Boolean(vehicleMake) && canSeeJobs })
+  const estimates = useWholeCollection('estimates', byLabel, { enabled: Boolean(vehicleMake) && canSeeEstimates })
+  const declined = useWholeCollection('declinedJobs', byLabel, { enabled: Boolean(vehicleMake) && canSeeEstimates })
   /* An invoice carries the job card's own id, so the owner's invoices give
    * each card in the history what was billed for it. */
   const invoices = useCollection(

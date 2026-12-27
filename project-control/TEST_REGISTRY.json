@@ -12,14 +12,14 @@
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
     "suites": 1393,
-    "cases": 13226,
+    "cases": 13227,
     "byKind": {
       "INVENTORY_INTEGRITY": 504,
       "ACCESSIBILITY": 22,
       "E2E": 994,
       "FINANCIAL_INTEGRITY": 917,
       "SECURITY": 365,
-      "UNIT_OR_API": 9631,
+      "UNIT_OR_API": 9632,
       "DATA_FIDELITY": 27,
       "CONTRACT": 766
     }
@@ -11721,6 +11721,7 @@
         "opens a history row to the card’s approved work, its billed total and a link to the card",
         "shows deferred work still open for this car, and nothing for another car or a closed one",
         "leaves out another customer’s car of the same make, and keeps a linked card whose label changed",
+        "keeps an estimate whose job card is older than the first page of the history",
         "reports a history that could not be read instead of an empty one",
         "draws no deferred-work card when nothing is deferred",
         "shows the phone board at 390 — the make over plate and owner, the VIN card and the job-card bar",
@@ -11729,7 +11730,7 @@
         "shows an empty related panel with copy rather than a blank card",
         "gives an accountant a read-only vehicle"
       ],
-      "caseCount": 24,
+      "caseCount": 25,
       "touches": [
         {
           "method": null,
