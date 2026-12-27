@@ -5559,4 +5559,18 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "Description and SKU disagree": "الوصف ورمز الصنف غير متطابقين",
   "This request describes a different part from the SKU it carries, so it cannot be issued. Correct the request, or decline it and raise it again for the right part.": "هذا الطلب يصف قطعة مختلفة عن رمز الصنف الذي يحمله، لذا لا يمكن صرفه. صحّح الطلب، أو ارفضه وأعد رفعه للقطعة الصحيحة.",
   "Awaiting a reply": "في انتظار الرد",
+
+  /* ── An estimate or a print page opened with nothing chosen ── */
+  "No estimate chosen": "لم يُختر عرض سعر",
+  "Open one from the list of estimates.": "افتح عرض سعر من قائمة عروض الأسعار.",
+  "Open one from the list of job cards.": "افتح بطاقة عمل من قائمة بطاقات العمل.",
+
+  /* ── API-044: what is still missing before a replaced part is recorded ── */
+  "Enter the part number as invoiced.": "أدخل رقم القطعة كما في الفاتورة.",
+  "Name the part.": "أدخل اسم القطعة.",
+  "Enter the warranty start and end dates.": "أدخل تاريخي بداية الضمان ونهايته.",
+  "The warranty cannot end before it starts.": "لا يمكن أن ينتهي الضمان قبل بدايته.",
+  "The labour warranty cannot end before the warranty starts.": "لا يمكن أن ينتهي ضمان العمل قبل بداية الضمان.",
+  "A part cannot be manufactured after its warranty starts.": "لا يمكن أن يكون تاريخ تصنيع القطعة بعد بداية ضمانها.",
+  "No suppliers on file. Add one under Procurement first.": "لا يوجد موردون مسجلون. أضف موردًا من قسم المشتريات أولًا.",
 }
