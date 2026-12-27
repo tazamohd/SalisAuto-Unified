@@ -97,6 +97,8 @@ Go-live steps: `docs/17_API_INTEGRATION/PROVIDERS.md` §4.5. Open questions for 
 - Outside `APP_ENV=production` a live client sends only to `MESSAGING_TEST_RECIPIENTS`
   and refuses every other number before the provider is called; blank means none, and
   production refuses to boot with it set (`server/src/integrations/test-recipients.ts`).
+  This covers SMS and WhatsApp sent by the API in `server/`. It does not cover email, or
+  the separate Twilio Verify sender `python/app/verify_service.py`.
 - No card data, no credentials in the message body; an OTP is a code and an expiry.
 
 ### Credentials, by name only

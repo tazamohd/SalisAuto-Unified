@@ -2,9 +2,15 @@
 
 # How to prove the estimate approval journey on staging safely
 
-This proves, on staging, that a customer can receive an estimate, approve or decline it, and that approved work goes on to repair, quality check and delivery. No real customer can be texted while you do it.
+This proves, on staging, that a customer can receive an estimate, approve or decline it, and that approved work goes on to repair, quality check and delivery. No real customer is texted while you do it, provided the checks in part 1 pass first.
 
-**What keeps it safe.** Outside production, the API texts only the numbers in `MESSAGING_TEST_RECIPIENTS`. Any other number is refused before the provider is contacted, and a blank list means nobody. The rule covers approval links, one-time codes (including phone sign-in), reminders and campaigns. It does **not** cover email: leave `EMAIL_TRANSPORT` unconfigured on staging, or point it at a mail catcher, while you test.
+**What keeps it safe.** When the server knows it is not production (`APP_ENV=stage`), the API texts only the numbers in `MESSAGING_TEST_RECIPIENTS`. Any other number is refused before the provider is contacted, and a blank list means nobody. The rule covers everything the API sends by SMS or WhatsApp: approval links, one-time codes (including phone sign-in), reminders and campaigns.
+
+It does **not** cover:
+
+- a server where `APP_ENV` is blank and `NODE_ENV=production`. That server counts as production and texts anyone. Part 1 rules this out;
+- email, including sending an archived document from the documents screen. Leave `EMAIL_TRANSPORT` unconfigured on staging, or point it at a mail catcher, while you test;
+- the separate Twilio Verify service in `python/`. It is not part of the staging deployment. Do not run it with real credentials for this test.
 
 The same journey runs in the automated suite against a fake gateway (`server/tests/estimate-approval-journey.test.ts`). That is not staging evidence. Only the steps below are.
 
@@ -28,16 +34,25 @@ Choose one way to send:
 
 In staging's `.env` (never in the repository):
 
-1. `MESSAGING_TEST_RECIPIENTS` = your test phone, for example `+9665XXXXXXXX`. Separate several with commas.
-2. Way A: `MESSAGING_TRANSPORT=msegat`, `MSEGAT_USERNAME`, `MSEGAT_API_KEY`, `MSEGAT_SENDER`. Way B: `MESSAGING_TRANSPORT=smsgate`, `SMSGATE_API_BASE`, `SMSGATE_USERNAME`, `SMSGATE_PASSWORD`.
-3. `OTP_TRANSPORT=live`. Without it the link arrives but the code does not.
-4. `APPROVAL_LINK_URL_BASE` = staging's own web address ending in `/estimate-approval`.
-5. `MESSAGING_PER_NUMBER_PER_HOUR=20`. Each run uses at least two texts, and the default of 5 stops you midway.
-6. Restart the API.
+1. **`APP_ENV=stage`, written out.** The example file ships it blank. The scripts in `deploy/stack` set it for you, but an API started any other way with it blank treats itself as production and texts anyone. Do not go on without it.
+2. `MESSAGING_TEST_RECIPIENTS` = your test phone, for example `+9665XXXXXXXX`. Separate several with commas.
+3. Way A: `MESSAGING_TRANSPORT=msegat`, `MSEGAT_USERNAME`, `MSEGAT_API_KEY`, `MSEGAT_SENDER`. Way B: `MESSAGING_TRANSPORT=smsgate`, `SMSGATE_API_BASE`, `SMSGATE_USERNAME`, `SMSGATE_PASSWORD`.
+4. `OTP_TRANSPORT=live`. Without it the link arrives but the code does not.
+5. `APPROVAL_LINK_URL_BASE` = staging's own web address ending in `/estimate-approval`.
+6. `MESSAGING_PER_NUMBER_PER_HOUR=20`. Each run uses at least two texts, and the default of 5 stops you midway.
+7. Restart the API.
 
 If the API does not start and names `MESSAGING_TEST_RECIPIENTS`, an entry is not a phone number.
 
-**Check before sending anything.** Read `GET /api/v1/diagnostics/integrations` with an owner's access token (whoever runs the server can do this for you). The `messaging` line must say `test environment: only the 1 number(s) in MESSAGING_TEST_RECIPIENTS can be reached`, with your count. If it does not, stop.
+**Check before sending anything.** Read `GET /api/v1/diagnostics/integrations` with an owner's access token (whoever runs the server can do this for you). The end of the `messaging` line says who can be texted:
+
+| It says | Meaning | Do |
+| --- | --- | --- |
+| `recipients: restricted to 1 listed number (MESSAGING_TEST_RECIPIENTS)`, with your count | Only your phones | Go on |
+| `recipients: restricted to 0 listed numbers …` | Nobody. The list is blank | Fill the list and restart |
+| `recipients: unrestricted (production)` | **Anyone can be texted.** `APP_ENV` is not `stage` | **Stop.** Set `MESSAGING_TRANSPORT=unconfigured`, restart, then fix `APP_ENV` |
+
+The API writes the same words to its log when it starts, on the line `live messaging provider connected`, together with `appEnv`, which must be `stage`.
 
 **Prove the block.** Create a customer with a made-up number that is not on the list, make an estimate and send its link by SMS. The screen must say nothing was sent because this is a test environment. Record a screenshot.
 
