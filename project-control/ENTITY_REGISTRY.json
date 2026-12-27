@@ -22542,7 +22542,8 @@
       "relationshipsIn": [],
       "rlsEnabled": true,
       "tests": [
-        "TS-APP-E2E-INVENTORY-CONSUMPTION-SPEC-TS"
+        "TS-APP-E2E-INVENTORY-CONSUMPTION-SPEC-TS",
+        "TS-APP-TESTS-COMPONENT-DASHBOARD-OPEN-JOBS-TEST-TSX"
       ]
     },
     {

@@ -1190,6 +1190,9 @@ Acceptance: The same job shows the same canonical status on Dashboard, Job Cards
 
 - [ ] Evidence and closure disposition recorded.
   - **Partly closed, 2026-12-24.** The dashboard's active list read a card with no recorded stage as "Check-In" while Job Cards and the job card said "In Progress"; it now shows the shared board status (`jobStatusFor`). `SAL-08-same-job-status-matches-dashboard-list-and-detail` had gone stale because no CI job ran it; it now reads the card's own row on each screen and runs in CI (`workshop-journeys`), on desktop and phone. Still open: `SAL-08-live-stage-transition-updates-all-views`.
+  - **Remaining part done, 2026-12-27.** `SAL-08-live-stage-transition-updates-all-views` (`app/e2e/live/sal-08-status-everywhere.spec.ts`) loads the dashboard, Job Cards and a card, completes check-in, and returns to each by links inside the app: status, stage and the dashboard's counts all move, with no reload.
+  - **Pagination defect found and fixed.** The dashboards picked their open cards out of the API's first page, its 25 oldest. A workshop whose oldest 25 cards were finished saw "No active job cards" under a figure that counted its open ones; the branch manager's "Active Job Cards" listed finished cards. The main, manager, technician and quality-control boards now ask the server for the cards by status, longest-waiting first (`useJobsInStatus` in `app/src/screens/dashboard/role-counts.ts`), and `/welcome-page` shows the server's counts. `app/tests/component/dashboard-open-jobs.test.tsx` covers a workshop past its first page.
+  - **Disposition:** proposed as closed. The product owner has not decided yet.
 
 <details><summary>Preserved source scope, implementation notes and regression evidence requirements</summary>
 

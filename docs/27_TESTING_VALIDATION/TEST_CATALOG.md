@@ -12,7 +12,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-12-27
 
-1391 spec files containing 13222 test cases.
+1393 spec files containing 13226 test cases.
 
 ## What this document claims, and what it does not
 
@@ -22,8 +22,8 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
-| UNIT_OR_API | 1010 | 9628 | Handler behaviour, repository seam, presentation |
-| E2E | 158 | 993 | Whole journeys through the browser, including content assertions |
+| UNIT_OR_API | 1011 | 9631 | Handler behaviour, repository seam, presentation |
+| E2E | 159 | 994 | Whole journeys through the browser, including content assertions |
 | FINANCIAL_INTEGRITY | 85 | 917 | Money arithmetic, VAT, invoice and payment consistency |
 | CONTRACT | 68 | 766 | The shared rule functions both sides depend on |
 | INVENTORY_INTEGRITY | 37 | 504 | Stock movement, reservation, procurement receipt arithmetic |
@@ -36,8 +36,8 @@ It claims the suites **exist and contain these cases**, because it was generated
 | Surface | Suites | Cases |
 | --- | --- | --- |
 | server | 470 | 5969 |
-| app | 692 | 5721 |
-| browser | 177 | 1125 |
+| app | 693 | 5724 |
+| browser | 178 | 1126 |
 
 ## Suites
 
@@ -98,6 +98,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/e2e/live/rh13-leave-decisions.spec.ts` | E2E | 2 | — |
 | `app/e2e/live/role-scope.spec.ts` | E2E | 4 | — |
 | `app/e2e/live/rt6-technician-clock-job-timer.spec.ts` | E2E | 2 | technician |
+| `app/e2e/live/sal-08-status-everywhere.spec.ts` | E2E | 1 | owner |
 | `app/e2e/live/sal-write-integrity.spec.ts` | E2E | 10 | — |
 | `app/e2e/live/session-reload.spec.ts` | E2E | 3 | — |
 | `app/e2e/live/technician-board.spec.ts` | E2E | 1 | technician, owner |
@@ -389,6 +390,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/component/customers-port.test.tsx` | UNIT_OR_API | 6 | owner, technician, manager, accountant |
 | `app/tests/component/customers/CustomersList.phone.test.tsx` | UNIT_OR_API | 2 | — |
 | `app/tests/component/customers/CustomersList.test.tsx` | UNIT_OR_API | 1 | — |
+| `app/tests/component/dashboard-open-jobs.test.tsx` | UNIT_OR_API | 3 | owner, manager, technician, qc |
 | `app/tests/component/dashboard-role-adaptive.test.tsx` | UNIT_OR_API | 12 | owner, superadmin, test, manager, advisor, technician, qc, parts, accountant, hr, frontdesk, callcenter, procurement |
 | `app/tests/component/dashboard-server-counts.test.tsx` | UNIT_OR_API | 6 | manager, advisor, technician, parts, test |
 | `app/tests/component/dashboard-widgets.test.tsx` | UNIT_OR_API | 2 | owner |

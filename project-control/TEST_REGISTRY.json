@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1391,
-    "cases": 13222,
+    "suites": 1393,
+    "cases": 13226,
     "byKind": {
       "INVENTORY_INTEGRITY": 504,
       "ACCESSIBILITY": 22,
-      "E2E": 993,
+      "E2E": 994,
       "FINANCIAL_INTEGRITY": 917,
       "SECURITY": 365,
-      "UNIT_OR_API": 9628,
+      "UNIT_OR_API": 9631,
       "DATA_FIDELITY": 27,
       "CONTRACT": 766
     }
@@ -2431,6 +2431,52 @@
       ],
       "touchesRoles": [
         "technician"
+      ]
+    },
+    {
+      "id": "TS-APP-E2E-LIVE-SAL-08-STATUS-EVERYWHERE-SPEC-TS",
+      "file": "app/e2e/live/sal-08-status-everywhere.spec.ts",
+      "kind": "E2E",
+      "surface": "browser",
+      "describes": [],
+      "cases": [
+        "SAL-08-live-stage-transition-updates-all-views"
+      ],
+      "caseCount": 1,
+      "touches": [
+        {
+          "method": "GET",
+          "path": "/api/v1/reports/workshop",
+          "norm": "reports/workshop"
+        },
+        {
+          "method": null,
+          "path": "/job-card-detail",
+          "norm": "job-card-detail"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/jobs/${id}",
+          "norm": "jobs/*"
+        },
+        {
+          "method": null,
+          "path": "/dashboard",
+          "norm": "dashboard"
+        },
+        {
+          "method": null,
+          "path": "/job-cards",
+          "norm": "job-cards"
+        },
+        {
+          "method": null,
+          "path": "/workshop-check-in",
+          "norm": "workshop-check-in"
+        }
+      ],
+      "touchesRoles": [
+        "owner"
       ]
     },
     {
@@ -12835,6 +12881,39 @@
       "caseCount": 1,
       "touches": [],
       "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-DASHBOARD-OPEN-JOBS-TEST-TSX",
+      "file": "app/tests/component/dashboard-open-jobs.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "SAL-08 — a dashboard past its first page of job cards"
+      ],
+      "cases": [
+        "lists only work in progress to quality control",
+        "says a list could not be read rather than that there is no work",
+        "counts the open cards on the welcome page"
+      ],
+      "caseCount": 3,
+      "touches": [
+        {
+          "method": null,
+          "path": "/dashboard",
+          "norm": "dashboard"
+        },
+        {
+          "method": null,
+          "path": "/welcome-page",
+          "norm": "welcome-page"
+        }
+      ],
+      "touchesRoles": [
+        "owner",
+        "manager",
+        "technician",
+        "qc"
+      ]
     },
     {
       "id": "TS-APP-TESTS-COMPONENT-DASHBOARD-ROLE-ADAPTIVE-TEST-TSX",

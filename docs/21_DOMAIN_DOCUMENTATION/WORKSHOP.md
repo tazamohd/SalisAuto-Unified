@@ -250,7 +250,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/jobs` | jobcards:? | generated | — | 25 |
 | POST | `/api/v1/jobs` | jobcards:? | generated | — | 36 |
 | DELETE | `/api/v1/jobs/:id` | jobcards:? | generated | — | 11 |
-| GET | `/api/v1/jobs/:id` | jobcards:? | generated | — | 31 |
+| GET | `/api/v1/jobs/:id` | jobcards:? | generated | — | 32 |
 | PATCH | `/api/v1/jobs/:id` | jobcards:? | generated | — | 15 |
 | POST | `/api/v1/jobs/:id/assign` | jobcards:e | explicit | — | 11 |
 | GET | `/api/v1/jobs/:id/assignment` | jobcards:v | explicit | — | 1 |
@@ -275,7 +275,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/jobs/:id/work-lines/:lineId/undone` | jobcards:e | explicit | — | 1 |
 | POST | `/api/v1/jobs/bulk-delete` | jobcards:? | generated | — | 11 |
 | POST | `/api/v1/jobs/bulk-update` | jobcards:? | generated | — | 10 |
-| GET | `/api/v1/jobs/export` | jobcards:? | generated | — | 31 |
+| GET | `/api/v1/jobs/export` | jobcards:? | generated | — | 32 |
 | GET | `/api/v1/kb/dtc` | jobcards:? | generated | — | 3 |
 | GET | `/api/v1/kb/dtc/:id` | jobcards:? | generated | — | 2 |
 | GET | `/api/v1/kb/dtc/:id/history` | jobcards:v | explicit | — | 1 |
@@ -306,7 +306,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/repair-guides/:id` | jobcards:v | explicit | — | 1 |
 | PUT | `/api/v1/repair-guides/:id` | jobcards:c | explicit | — | 1 |
 | GET | `/api/v1/reports/declined-jobs` | estimates:v | explicit | — | 1 |
-| GET | `/api/v1/reports/workshop` | jobcards:v | explicit | — | 1 |
+| GET | `/api/v1/reports/workshop` | jobcards:v | explicit | — | 2 |
 | GET | `/api/v1/service-bays` | jobcards:? | generated | — | 2 |
 | POST | `/api/v1/service-bays` | jobcards:? | generated | — | 3 |
 | DELETE | `/api/v1/service-bays/:id` | jobcards:? | generated | — | 1 |
