@@ -9,6 +9,7 @@ import { Select } from '@/components/ui/Select'
 import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { Textarea } from '@/components/ui/Textarea'
 import { useToast } from '@/components/ui/Toast'
+import { formatDate } from '@/lib/format'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import {
   actionFailureMessage,
@@ -238,7 +239,7 @@ function QueueRow({
   open: boolean
   onToggle: () => void
 }) {
-  const { t } = usePreferences()
+  const { t, language } = usePreferences()
   const style = STATUS_STYLE[request.status]
   return (
     <Card className="p-0">
@@ -254,7 +255,7 @@ function QueueRow({
           <p className="m-0 mt-0.5 text-[12.5px] text-muted">
             {request.requesterContact}
             {' · '}
-            <span dir="ltr">{new Date(request.receivedAt).toLocaleDateString()}</span>
+            <span dir="ltr">{formatDate(request.receivedAt, language)}</span>
           </p>
         </div>
         <Badge background={style.background} color={style.color}>

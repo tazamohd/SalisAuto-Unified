@@ -14,6 +14,7 @@ import { Select } from '@/components/ui/Select'
 import { ErrorState, Loading } from '@/components/ui/States'
 import { MobilePageHeader } from '@/components/shell/MobileShell'
 import { useIsMobile } from '@/lib/useMediaQuery'
+import { formatDate, DATE_TIME } from '@/lib/format'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import {
@@ -279,14 +280,14 @@ function SearchPanel() {
 /* ---------------------------------------------------------- lookup log */
 
 function LookupLogPanel() {
-  const { t } = usePreferences()
+  const { t, language } = usePreferences()
   const lookups = useQuery({
     queryKey: ['parts-catalog', 'lookups'],
     queryFn: () => partsCatalogApi!.lookups({ page: 1, pageSize: 10 }),
   })
 
   const columns: Column<PartsCatalogLookupView>[] = [
-    { header: t('When'), cell: (row) => <span dir="ltr">{new Date(row.fetchedAt).toLocaleString()}</span> },
+    { header: t('When'), cell: (row) => <span dir="ltr">{formatDate(row.fetchedAt, language, DATE_TIME)}</span> },
     { header: t('Kind'), cell: (row) => t(LOOKUP_KIND_LABEL[row.kind]) },
     { header: t('Query'), cell: (row) => row.query, code: true },
     { header: t('Search by'), cell: (row) => (row.searchType ? t(SEARCH_TYPE_LABEL[row.searchType]) : <span className="text-muted">—</span>) },

@@ -49,7 +49,7 @@ export function SocialMediaIntegration() {
                   : <Badge background="var(--tint-neutral)" color="var(--text-muted)">{t('Disconnected')}</Badge>
               }
             />
-            <MobileCardRow label={t('Followers')} value={p.followers.toLocaleString()} />
+            <MobileCardRow label={t('Followers')} value={p.followers.toLocaleString('en-US')} />
             <MobileCardRow label={t('Posts')} value={String(p.posts)} />
             <MobileCardRow label={t('Engagement')} value={`${p.engagement}%`} />
           </MobileCard>
@@ -80,7 +80,7 @@ export function SocialMediaIntegration() {
             <div className="mt-4 grid grid-cols-3 gap-3">
               <div>
                 <p className="text-xs text-muted">{t('Followers')}</p>
-                <p className="font-display text-lg font-black text-heading">{p.followers.toLocaleString()}</p>
+                <p className="font-display text-lg font-black text-heading">{p.followers.toLocaleString('en-US')}</p>
               </div>
               <div>
                 <p className="text-xs text-muted">{t('Posts')}</p>

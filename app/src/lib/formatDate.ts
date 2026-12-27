@@ -1,4 +1,5 @@
 import { useMemo } from 'react'
+import { dateLocale } from '@/lib/format'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import type { Language } from '@/data/types'
 import { DEFAULT_WORKSHOP_TIME_ZONE, workshopDayOf, workshopToday } from '@/lib/workshopTimeZone'
@@ -10,9 +11,10 @@ import { DEFAULT_WORKSHOP_TIME_ZONE, workshopDayOf, workshopToday } from '@/lib/
  *  The handoff (§7) says Gregorian by default with Latin digits even in Arabic
  *  — plates, invoice ids and money are all `dir="ltr"` Latin runs, and a date
  *  in Arabic-Indic digits next to a Latin invoice number reads as two systems.
- *  `ca-gregory` and `nu-latn` pin both. */
+ *  The locale itself is `dateLocale` in `lib/format.ts` (docs/I18N_RTL.md), so
+ *  the two helpers cannot print the same date two ways. */
 export function localeFor(language: Language): string {
-  return language === 'ar' ? 'ar-SA-u-nu-latn-ca-gregory' : 'en-GB'
+  return dateLocale(language)
 }
 
 export type DateStyle = 'short' | 'medium' | 'long'

@@ -12,6 +12,7 @@ import { Toggle } from '@/components/ui/Toggle'
 import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { useToast } from '@/components/ui/Toast'
 import { MobileCardHeader, MobileCardRow } from '@/components/shell/MobileShell'
+import { formatDate, DATE_TIME } from '@/lib/format'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { usePagedCollection, useUpdate } from '@/data/useCollection'
@@ -174,13 +175,7 @@ export function CallCenterLogs() {
     }
   }
 
-  const locale = rtl ? 'ar-SA' : 'en-GB'
-  const when = (iso: string) => {
-    const date = new Date(iso)
-    return Number.isNaN(date.getTime())
-      ? iso
-      : date.toLocaleString(locale, { dateStyle: 'medium', timeStyle: 'short' })
-  }
+  const when = (iso: string) => formatDate(iso, rtl ? 'ar' : 'en', DATE_TIME)
 
   const rows = paged.data?.rows ?? []
   const matched = paged.data?.page.total ?? rows.length

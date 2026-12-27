@@ -1,5 +1,6 @@
 /** Layout pieces shared by the nine pack-AC screens (BLK-013 wave 2), so each
  *  screen states what is real and what is absent the same way. */
+import { dateLocale } from '@/lib/format'
 import { useState, type ReactNode } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { Card } from '@/components/ui/Card'
@@ -178,7 +179,7 @@ export function when(value: string | null | undefined, language: string): string
   if (!value) return '—'
   const date = new Date(value)
   if (Number.isNaN(date.getTime())) return '—'
-  return new Intl.DateTimeFormat(language === 'ar' ? 'ar-SA' : 'en-GB', {
+  return new Intl.DateTimeFormat(dateLocale(language === 'ar' ? 'ar' : 'en'), {
     day: 'numeric',
     month: 'short',
     hour: '2-digit',
