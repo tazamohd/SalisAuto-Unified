@@ -22,7 +22,8 @@ interface AccountCustomer {
 
 /** What a page of invoices needs beyond its own rows: today on the
  *  organization's calendar, for the one overdue rule, and the code of the
- *  invoice each flagged duplicate repeats (`drizzle/0184`).
+ *  invoice each flagged duplicate repeats (`drizzle/0184`). A platform operator's
+ *  page holds several organizations, so each row is judged by its own.
  *
  *  A duplicate is reported only while both it and the kept invoice still bill
  *  the job, and only to staff: to the customer it is one more bill, and why the
@@ -31,10 +32,13 @@ async function lateAndDuplicateFacts(
   tx: Tx,
   rows: readonly DbRow[],
 ): Promise<(row: DbRow) => { overdue: boolean; duplicateOfCode: string | null }> {
-  const orgId = rows[0]?.orgId
-  if (typeof orgId !== 'string') return () => ({ overdue: false, duplicateOfCode: null })
+  if (rows.length === 0) return () => ({ overdue: false, duplicateOfCode: null })
   const scope = await scopeOf(tx)
-  const today = dayInZone(await orgTimeZoneForCaller(tx, { orgId, scope }))
+  const now = new Date()
+  const todayOf = new Map<string, string>()
+  for (const orgId of new Set(rows.map((row) => String(row.orgId)))) {
+    todayOf.set(orgId, dayInZone(await orgTimeZoneForCaller(tx, { orgId, scope }), now))
+  }
 
   const live = scope === 'self' ? [] : rows.filter((row) => row.jobCardDuplicateOf && invoiceHoldsJobCard(String(row.status)))
   const keptIds = [...new Set(live.map((row) => String(row.jobCardDuplicateOf)))]
@@ -51,7 +55,7 @@ async function lateAndDuplicateFacts(
     overdue: isInvoiceOverdue({
       dueDate: typeof row.dueDate === 'string' ? row.dueDate : null,
       status: String(row.status),
-      today,
+      today: todayOf.get(String(row.orgId))!,
     }),
     duplicateOfCode: flagged.has(row.id) ? (keptCode.get(String(row.jobCardDuplicateOf)) ?? null) : null,
   })

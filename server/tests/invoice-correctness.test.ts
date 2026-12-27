@@ -308,13 +308,48 @@ describe('overdue on the invoice row', () => {
     expect(await ok('GET', `/invoices/${late._id}`, accountant)).toMatchObject({ status: 'credited', overdue: false })
   })
 
+  it('judges each organization on its own day, on a page that holds several', async () => {
+    /* A platform operator reads every tenant's invoices together. Midway and
+     * Kiritimati are never on the same date, so an invoice due on the earlier of
+     * the two is late in one organization and not in the other. */
+    const zones = [
+      { org: SEED.orgId, branch: SEED.mainBranchId, zone: 'Pacific/Midway' },
+      { org: SEED.otherOrgId, branch: SEED.otherBranchId, zone: 'Pacific/Kiritimati' },
+    ]
+    const due = new Intl.DateTimeFormat('en-CA', { timeZone: 'Pacific/Midway' }).format(new Date())
+    const ids: string[] = []
+    try {
+      for (const { org, branch, zone } of zones) {
+        const draft = await ok('POST', '/invoices', await harness.token('accountant', { orgId: org, branchId: branch }), invoiceBody())
+        ids.push(draft._id)
+        await rows(sql`update invoices set due_date = ${due}, status = 'unpaid' where id = ${draft._id}`)
+        await rows(sql`update org_settings set timezone = ${zone} where org_id = ${org} and branch_id is null and deleted_at is null`)
+        await rows(sql`
+          insert into org_settings (id, org_id, timezone) select ${ulid()}, ${org}, ${zone}
+           where not exists (select 1 from org_settings where org_id = ${org} and branch_id is null and deleted_at is null)`)
+      }
+      const page = (await ok('GET', '/invoices?pageSize=200&sort=createdAt:desc', await harness.token('superadmin'))) as { rows: Wire[] }
+      const lateness = ids.map((id) => page.rows.find((row) => row._id === id)?.overdue)
+      expect(lateness).toEqual([false, true])
+    } finally {
+      for (const { org } of zones) {
+        await rows(sql`update org_settings set timezone = null where org_id = ${org} and branch_id is null`)
+      }
+    }
+  })
+
   it('tells a customer that their own invoice is late, and not that it repeats another', async () => {
     const customer = await ok('POST', '/customers', owner, { name: 'Billed Twice', phone: '+966500000558' })
-    const { duplicate } = await billedTwice()
+    const { duplicate, job } = await billedTwice()
     await rows(sql`update invoices set customer_id = ${customer._id}, due_date = ${dayFromToday(-1)} where id = ${duplicate._id}`)
     const own = await ok('GET', '/invoices', await harness.token('customer', { customerId: customer._id }))
     expect(own.rows).toHaveLength(1)
     expect(own.rows[0]).toMatchObject({ id: duplicate.id, overdue: true, duplicateOf: null })
+
+    /* The same answer on the card that follows their car. */
+    await rows(sql`update job_cards set customer_id = ${customer._id} where id = ${job}`)
+    const work = await ok('GET', '/customer-app/work', await harness.token('customer', { customerId: customer._id }))
+    expect(work.cards[0].invoices).toEqual([expect.objectContaining({ code: duplicate.id, status: 'unpaid', overdue: true })])
   })
 })
 
