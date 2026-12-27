@@ -2298,4 +2298,13 @@ export const AR_OVERRIDES_4: Record<string, string> = {
   "Billed hours as a share of clocked hours (%)": "نسبة الساعات المفوترة إلى ساعات الحضور (%)",
   "Shown beside each technician’s efficiency on their page. Blank means no target is shown.": "يظهر بجانب كفاءة كل فني في صفحته. إذا تُرك فارغاً فلن يظهر أي هدف.",
   "Enter a whole number from 1 to 200.": "أدخل رقماً صحيحاً من 1 إلى 200.",
+  // ── Supplier bills: who may post or pay one (RAC9) ──
+  "You recorded or edited this bill, so someone else must post it.": "سجّلت هذه الفاتورة أو عدّلتها، لذا يجب أن يرحّلها شخص آخر.",
+  "Checking what you can do with this bill...": "جارٍ التحقق مما يمكنك فعله بهذه الفاتورة...",
+  "What you can do with this bill could not be checked. Try again.": "تعذّر التحقق مما يمكنك فعله بهذه الفاتورة. حاول مرة أخرى.",
+  "Supplier payments cannot be recorded while acting as another user. End the impersonation first.": "لا يمكن تسجيل مدفوعات الموردين أثناء العمل بهوية مستخدم آخر. أنهِ انتحال الهوية أولاً.",
+  "Checking what you can do here...": "جارٍ التحقق مما يمكنك فعله هنا...",
+  "What you can do here could not be checked. Try again.": "تعذّر التحقق مما يمكنك فعله هنا. حاول مرة أخرى.",
+  "Go to posting": "الانتقال إلى الترحيل",
+  "Go to payment": "الانتقال إلى الدفع",
 }
