@@ -134,7 +134,7 @@ export function validateRegister(values: {
  *  of.
  *
  *  Either way the form signs the new account in and lands it on its own
- *  destination, because a sign-up that ends by asking you to sign in is two
+ *  destination — workshop setup for a garage, the kind's own screen otherwise — because a sign-up that ends by asking you to sign in is two
  *  flows wearing one coat. */
 export function Register() {
   const { t, rtl } = usePreferences()
@@ -201,7 +201,12 @@ export function Register() {
       title: t('Account created'),
       description: t(KIND_COPY[result.organizationKind].signedIn),
     })
-    navigate(destinationFor(result.role, result.organizationKind), { replace: true })
+    /* A new workshop goes to its setup, which can be left at any step. Setup
+     * asks about bays, so the other kinds go straight to their own screen. */
+    navigate(
+      result.organizationKind === 'garage' ? '/onboarding' : destinationFor(result.role, result.organizationKind),
+      { replace: true }
+    )
   }
 
   const copy = KIND_COPY[kind]
