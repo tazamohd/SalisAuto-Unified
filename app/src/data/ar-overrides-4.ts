@@ -808,6 +808,7 @@ export const AR_OVERRIDES_4: Record<string, string> = {
   "Estimates above your auto-approval limit appear here.": "تظهر هنا العروض التي تتجاوز حد الموافقة التلقائية.",
   "Fleet portal": "بوابة الأسطول",
   "In the workshop now": "في الورشة الآن",
+  "Vehicles with an open job card": "مركبات بطاقة عمل مفتوحة",
   "Monthly budget": "ميزانية الشهر",
   "Needs your approval": "بانتظار موافقتك",
   "No estimates are waiting on you": "لا توجد عروض بانتظار موافقتك",
