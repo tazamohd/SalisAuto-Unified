@@ -2298,4 +2298,5 @@ export const AR_OVERRIDES_4: Record<string, string> = {
   "Billed hours as a share of clocked hours (%)": "نسبة الساعات المفوترة إلى ساعات الحضور (%)",
   "Shown beside each technician’s efficiency on their page. Blank means no target is shown.": "يظهر بجانب كفاءة كل فني في صفحته. إذا تُرك فارغاً فلن يظهر أي هدف.",
   "Enter a whole number from 1 to 200.": "أدخل رقماً صحيحاً من 1 إلى 200.",
+  "Could not load": "تعذّر التحميل",
 }

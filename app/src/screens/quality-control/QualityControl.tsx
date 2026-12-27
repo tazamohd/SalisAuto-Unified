@@ -4,11 +4,10 @@ import { useIsMobile } from '@/lib/useMediaQuery'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { MobilePageHeader, MobileCardHeader, MobileCardRow } from '@/components/shell/MobileShell'
 import { DataTable, type Column } from '@/components/ui/DataTable'
-import { MonoId } from '@/components/ui/MonoId'
 import { StatusChip, type StatusTone } from '@/components/ui/StatusChip'
 import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { usePagedCollection } from '@/data/useCollection'
-import { useJobCardCode } from '@/data/useRecordLabel'
+import { JobCardCode } from '@/components/ui/RecordLabel'
 import type { QualityControlRow } from '@/data/repository'
 import { Section } from '../workshop-ops/OpsKit'
 import { opsApi } from '../workshop-ops/ops-api'
@@ -35,7 +34,6 @@ function QualityControlRegister({ showHeader = true }: { showHeader?: boolean })
   const [page, setPage] = useState(1)
   const checks = usePagedCollection('qualityControl', { page, pageSize: PAGE_SIZE }, { keepPrevious: true })
   const rows = checks.data?.rows ?? []
-  const jobCode = useJobCardCode()
   const statusLabel = (status: string) => {
     switch (status.toLowerCase()) {
       case 'pending': return t('Pending')
@@ -64,7 +62,7 @@ function QualityControlRegister({ showHeader = true }: { showHeader?: boolean })
   const columns: Column<QualityControlRow>[] = [
     {
       header: 'Job card',
-      cell: (r) => <MonoId id={jobCode(r.jobCardId)} />,
+      cell: (r) => <JobCardCode id={r.jobCardId} />,
     },
     {
       header: 'Status',
@@ -113,8 +111,7 @@ function QualityControlRegister({ showHeader = true }: { showHeader?: boolean })
         mobileCard={(r) => (
           <>
             <MobileCardHeader
-              title={jobCode(r.jobCardId)}
-              code
+              leading={<JobCardCode id={r.jobCardId} />}
               trailing={<span className="text-xs text-muted">{resultLabel(r)}</span>}
             />
             <MobileCardRow label={t('Status')}>

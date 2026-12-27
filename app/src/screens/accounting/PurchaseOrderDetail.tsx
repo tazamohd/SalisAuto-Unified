@@ -32,7 +32,7 @@ import { DetailPage, type DetailSection, type DetailStat } from '@/components/sh
 import { MobileCardHeader, MobileCardRow } from '@/components/shell/MobileShell'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useRecord } from '@/data/useCollection'
-import { useBranchName } from '@/data/useRecordLabel'
+import { BranchName } from '@/components/ui/RecordLabel'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import {
   isLive,
@@ -79,7 +79,6 @@ export function PurchaseOrderDetail() {
   const isMobile = useIsMobile()
   const [params] = useSearchParams()
   const orderId = params.get('id')
-  const branchName = useBranchName()
 
   const record = useRecord('purchaseOrders', orderId)
   const order = record.data
@@ -286,7 +285,7 @@ export function PurchaseOrderDetail() {
             </p>
             <p className="text-[13px] text-body">
               {order.branchId ? (
-                branchName(order.branchId)
+                <BranchName id={order.branchId} />
               ) : (
                 t('The order is not assigned to a branch.')
               )}

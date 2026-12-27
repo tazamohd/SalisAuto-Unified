@@ -1,10 +1,12 @@
 // @vitest-environment jsdom
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { screen, within } from '@testing-library/react'
 import { ServiceBadge, StatusBadge } from '@/components/ui/Badge'
 import { AccountingMenu } from '@/screens/accounting/AccountingMenu'
 import { when } from '@/screens/workshop-ops/OpsKit'
-import { useJobCardCode } from '@/data/useRecordLabel'
+import { JobCardCode } from '@/components/ui/RecordLabel'
+import { repository } from '@/data/repository'
+import { RepositoryError } from '@/data/repository/types'
 import { formatDate } from '@/lib/format'
 import { arabic, renderWithProviders } from '../helpers/render'
 
@@ -43,15 +45,43 @@ describe('AccountingMenu on a screen reached from outside accounting', () => {
 })
 
 describe('a record pointed at by its key', () => {
-  const Codes = ({ values }: { values: string[] }) => {
-    const code = useJobCardCode()
-    return <ul>{values.map((value) => <li key={value}>{code(value)}</li>)}</ul>
-  }
+  const KEY = '01JQC000000000000000000002'
+  const jobs = repository.jobs
+  afterEach(() => vi.restoreAllMocks())
 
-  it('never shows the raw key, and leaves a code that is already readable', () => {
-    renderWithProviders(<Codes values={['01JQC000000000000000000002', 'JC-1042']} />)
-    expect(screen.queryByText('01JQC000000000000000000002')).toBeNull()
-    expect(screen.getByText('Not available')).toBeInTheDocument()
+  it('resolves a record that no list page was asked for', async () => {
+    const list = vi.spyOn(jobs, 'list')
+    const get = vi.spyOn(jobs, 'get').mockResolvedValue({ _id: KEY, id: 'JC-9001' } as never)
+    renderWithProviders(<><JobCardCode id={KEY} /><JobCardCode id={KEY} /></>)
+    expect(await screen.findAllByText('JC-9001')).toHaveLength(2)
+    expect(get).toHaveBeenCalledTimes(1)
+    expect(list).not.toHaveBeenCalled()
+    expect(screen.queryByText(KEY)).toBeNull()
+  })
+
+  it('does not call a record unavailable while it is loading', () => {
+    vi.spyOn(jobs, 'get').mockReturnValue(new Promise(() => {}))
+    renderWithProviders(<JobCardCode id={KEY} />)
+    expect(screen.getByText('…')).toBeInTheDocument()
+    expect(screen.queryByText('Not available')).toBeNull()
+  })
+
+  it('tells a failed request apart from a missing record', async () => {
+    vi.spyOn(jobs, 'get').mockRejectedValue(new RepositoryError('internal', 'boom'))
+    renderWithProviders(<JobCardCode id={KEY} />)
+    expect(await screen.findByText('Could not load')).toBeInTheDocument()
+    expect(screen.queryByText('Not available')).toBeNull()
+  })
+
+  it.each(['not_found', 'forbidden'] as const)('says not available when the answer is %s', async (code) => {
+    vi.spyOn(jobs, 'get').mockRejectedValue(new RepositoryError(code, 'no'))
+    renderWithProviders(<JobCardCode id={KEY} />)
+    expect(await screen.findByText('Not available')).toBeInTheDocument()
+    expect(screen.queryByText(KEY)).toBeNull()
+  })
+
+  it('leaves a code that is already readable', () => {
+    renderWithProviders(<JobCardCode id="JC-1042" />)
     expect(screen.getByText('JC-1042')).toBeInTheDocument()
   })
 })
