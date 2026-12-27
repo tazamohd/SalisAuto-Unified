@@ -100,6 +100,12 @@ export const WORKSHOP_COLLECTIONS: readonly CollectionDef[] = [
     search: ['number', 'customerName', 'vehicleLabel', 'plate', 'serviceLabel', 'technicianName'],
     sortable: ['scheduledDate', 'startMinute', 'bay', 'status', 'createdAt'],
     filterable: ['status', 'bay', 'scheduledDate', 'technicianId'],
+    thenBy: { scheduledDate: 'startMinute' },
+    dateBounds: {
+      from: { column: 'scheduledDate', op: 'from' },
+      before: { column: 'scheduledDate', op: 'before' },
+    },
+    countBy: 'status',
     defaultSort: { column: 'startMinute', dir: 'asc' },
     writable: true,
     augment: withServices,

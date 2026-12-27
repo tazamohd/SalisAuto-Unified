@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { ListPage } from '@/components/shell/ListPage'
 import { PhoneBoard } from '@/components/shell/BoardPage'
@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 import { Icon } from '@/components/ui/Icon'
 import { PlateTag } from '@/components/ui/PlateTag'
+import { Search } from '@/components/ui/Search'
 import { Select } from '@/components/ui/Select'
 import { StatusChip, toneOf } from '@/components/ui/StatusChip'
 import { ErrorState } from '@/components/ui/States'
@@ -18,8 +19,11 @@ import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { Chip, ChipGroup } from '@/components/ui/Chip'
-import { isLive } from '@/data/repository'
-import { MAX_PAGE_SIZE, useCollection, useUpdate, type RowOf } from '@/data/useCollection'
+import { isLive, type Query } from '@/data/repository'
+import { useAppointmentCounts } from '@/data/useAppointmentCounts'
+import { MAX_PAGE_SIZE, useCollection, usePagedCollection, useUpdate, type RowOf } from '@/data/useCollection'
+import { useDebouncedValue } from '@/lib/useDebouncedValue'
+import { useWorkshopTimeZone, workshopToday } from '@/lib/workshopTimeZone'
 import { AppointmentForm } from '@/screens/workshop/AppointmentForm'
 import { BayPicker } from '@/components/appointments/BayPicker'
 import { rowId } from './writes'
@@ -27,6 +31,16 @@ import { rowId } from './writes'
 type Appointment = RowOf<'appointments'>
 
 const FILTERS = ['all', 'confirmed', 'awaiting', 'no-show'] as const
+
+const PAGE_SIZE = 25
+
+/** The two halves of the book, split on the workshop's day. */
+const WHEN = [
+  { key: 'upcoming', label: 'Today and upcoming' },
+  { key: 'past', label: 'Past bookings' },
+] as const
+
+type When = (typeof WHEN)[number]['key']
 
 /** What each status says in words. `awaiting` is an unconfirmed booking and
  *  `no-show` one nobody came to: both are the attention tone (`toneOf`), and
@@ -156,25 +170,57 @@ function TechnicianPicker({
   )
 }
 
-/** The bookings list — the table form of the calendar. Filter chips narrow by
- *  status, the table becomes a card list under 860 px, and "New Appointment"
- *  opens the same booking form the calendar does. */
+/** The bookings list — the table form of the calendar. It opens on today and
+ *  what comes next, soonest first, with past bookings one choice away. The
+ *  server orders, searches, filters and pages the list and counts the status
+ *  chips, so they hold for every page. The table becomes a card list under
+ *  860 px, and "New Appointment" opens the same booking form the calendar
+ *  does. */
 export function Appointments() {
   const { t, language } = usePreferences()
   const { can } = useSession()
   const isMobile = useIsMobile()
   const navigate = useNavigate()
-  const { data: appointments = [], isLoading, isError, error, refetch } = useCollection('appointments')
   /* The workshop's roster, for the technician picker. */
   const technicians = useCollection('technicians', { pageSize: MAX_PAGE_SIZE })
   const roster = useMemo(() => activeRoster(technicians.data), [technicians.data])
   const [filter, setFilter] = useState<string>('all')
+  const [when, setWhen] = useState<When>('upcoming')
+  const [search, setSearch] = useState('')
+  const [page, setPage] = useState(1)
   const [booking, setBooking] = useState(false)
 
-  const filtered = useMemo(
-    () => (filter === 'all' ? appointments : appointments.filter((a) => a.status === filter)),
-    [appointments, filter]
+  const today = workshopToday(useWorkshopTimeZone())
+  const q = useDebouncedValue(search.trim())
+  /* The demo's bookings carry no day, so there is no past to split them by. */
+  const dates: Record<string, string> = !isLive ? {} : when === 'past' ? { before: today } : { from: today }
+  const narrowing: Query = { ...(q ? { q } : {}), filter: dates }
+  const { data, isLoading, isError, error, refetch, isPlaceholderData } = usePagedCollection(
+    'appointments',
+    {
+      ...narrowing,
+      filter: { ...dates, ...(filter === 'all' ? {} : { status: filter }) },
+      sort: when === 'past' ? 'scheduledDate:desc' : 'scheduledDate:asc',
+      page,
+      pageSize: PAGE_SIZE,
+    },
+    { keepPrevious: true },
   )
+  const rows = data?.rows ?? []
+  const counts = useAppointmentCounts(narrowing)
+
+  /* A page that no longer exists (its last booking was moved or removed)
+   * steps back to the last one that does. */
+  const lastPage = data && !isPlaceholderData ? Math.max(1, data.page.totalPages) : null
+  useEffect(() => {
+    if (lastPage !== null && page > lastPage) setPage(lastPage)
+  }, [page, lastPage])
+
+  /* A new search, filter or half starts at its first page. */
+  const narrow = <T,>(set: (value: T) => void) => (value: T) => {
+    set(value)
+    setPage(1)
+  }
 
   const statusBadge = (value: string) => {
     const tone = toneOf(value)
@@ -242,19 +288,40 @@ export function Appointments() {
   ]
 
   const filters = (
-    <ChipGroup label={t('Status')}>
-      {FILTERS.map((option) => {
-        const count = option === 'all' ? appointments.length : appointments.filter((a) => a.status === option).length
-        return (
-          <Chip
-            key={option}
-            label={`${t(filterLabel(option))} ${count}`}
-            selected={filter === option}
-            onToggle={() => setFilter(option)}
-          />
-        )
-      })}
-    </ChipGroup>
+    <div className="flex flex-col gap-3">
+      <Search
+        value={search}
+        onChange={narrow(setSearch)}
+        label="Search bookings"
+        placeholder={t('Search bookings')}
+        className="w-full sm:w-[320px]"
+      />
+      {isLive ? (
+        <ChipGroup label={t('When')}>
+          {WHEN.map((option) => (
+            <Chip
+              key={option.key}
+              label={t(option.label)}
+              selected={when === option.key}
+              onToggle={() => narrow(setWhen)(option.key)}
+            />
+          ))}
+        </ChipGroup>
+      ) : null}
+      <ChipGroup label={t('Status')}>
+        {FILTERS.map((option) => {
+          const count = counts && (option === 'all' ? counts.total : (counts.byStatus[option] ?? 0))
+          return (
+            <Chip
+              key={option}
+              label={count === undefined ? t(filterLabel(option)) : `${t(filterLabel(option))} ${count}`}
+              selected={filter === option}
+              onToggle={() => narrow(setFilter)(option)}
+            />
+          )
+        })}
+      </ChipGroup>
+    </div>
   )
 
   const body = isError ? (
@@ -265,9 +332,21 @@ export function Appointments() {
     <DataTable
       caption="Appointments"
       columns={columns}
-      rows={filtered}
+      rows={rows}
+      pagination={
+        data && (data.page.total > PAGE_SIZE || page > 1)
+          ? {
+              page,
+              pageSize: PAGE_SIZE,
+              total: data.page.total,
+              totalIsLowerBound: data.page.totalIsLowerBound,
+              onPageChange: setPage,
+            }
+          : undefined
+      }
       rowKey={(a, index) => `${a.plate}-${index}`}
-      loading={isLoading}
+      /* The rows of the last question are not shown under the next one. */
+      loading={isLoading || isPlaceholderData}
       minWidth={980}
       mobileCard={(a) => (
         <>

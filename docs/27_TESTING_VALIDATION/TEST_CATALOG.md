@@ -12,7 +12,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-12-27
 
-1390 spec files containing 13216 test cases.
+1392 spec files containing 13227 test cases.
 
 ## What this document claims, and what it does not
 
@@ -22,7 +22,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
-| UNIT_OR_API | 1009 | 9614 | Handler behaviour, repository seam, presentation |
+| UNIT_OR_API | 1011 | 9625 | Handler behaviour, repository seam, presentation |
 | E2E | 157 | 992 | Whole journeys through the browser, including content assertions |
 | FINANCIAL_INTEGRITY | 86 | 926 | Money arithmetic, VAT, invoice and payment consistency |
 | CONTRACT | 68 | 766 | The shared rule functions both sides depend on |
@@ -35,8 +35,8 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Surface | Suites | Cases |
 | --- | --- | --- |
-| server | 471 | 5977 |
-| app | 691 | 5708 |
+| server | 472 | 5983 |
+| app | 692 | 5713 |
 | browser | 176 | 1124 |
 
 ## Suites
@@ -306,6 +306,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/component/appointment-series.test.tsx` | UNIT_OR_API | 6 | frontdesk |
 | `app/tests/component/appointments-board.test.tsx` | UNIT_OR_API | 6 | advisor, technician |
 | `app/tests/component/appointments-dod.test.tsx` | UNIT_OR_API | 10 | advisor, technician |
+| `app/tests/component/appointments-list.test.tsx` | UNIT_OR_API | 4 | frontdesk |
 | `app/tests/component/appointments-port.test.tsx` | UNIT_OR_API | 10 | — |
 | `app/tests/component/appointments-registry.test.tsx` | UNIT_OR_API | 5 | advisor, technician |
 | `app/tests/component/approval-dod.test.tsx` | UNIT_OR_API | 16 | owner, customer |
@@ -322,7 +323,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/component/bank-account-management.test.tsx` | UNIT_OR_API | 6 | owner |
 | `app/tests/component/barcode-scanner.test.tsx` | UNIT_OR_API | 4 | owner |
 | `app/tests/component/bay-picker-empty.test.tsx` | UNIT_OR_API | 1 | advisor |
-| `app/tests/component/bay-picker.test.tsx` | UNIT_OR_API | 4 | advisor |
+| `app/tests/component/bay-picker.test.tsx` | UNIT_OR_API | 5 | advisor |
 | `app/tests/component/BiLabel.test.tsx` | UNIT_OR_API | 6 | — |
 | `app/tests/component/billing/SalesManagement.test.tsx` | UNIT_OR_API | 2 | — |
 | `app/tests/component/board-approvals-roles-gaps.test.tsx` | UNIT_OR_API | 12 | owner |
@@ -987,6 +988,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `server/tests/api.test.ts` | UNIT_OR_API | 45 | frontdesk, technician, owner, manager, accountant, advisor, parts, customer |
 | `server/tests/appointment-bay-clash.test.ts` | UNIT_OR_API | 5 | advisor |
 | `server/tests/appointment-bay-link.test.ts` | UNIT_OR_API | 11 | advisor |
+| `server/tests/appointment-list.test.ts` | UNIT_OR_API | 6 | frontdesk, owner, accountant |
 | `server/tests/appointment-reminders.test.ts` | UNIT_OR_API | 11 | frontdesk, customer, accountant, technician, owner |
 | `server/tests/appointment-series.test.ts` | UNIT_OR_API | 16 | advisor, technician, customer, owner |
 | `server/tests/appointment-services.test.ts` | UNIT_OR_API | 18 | owner, manager, advisor, customer |

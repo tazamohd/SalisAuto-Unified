@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-26",
+  "generatedAt": "2026-12-27",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -9,14 +9,14 @@
   ],
   "handEdit": "Never. Edit the source, then regenerate.",
   "totals": {
-    "endpoints": 1675,
+    "endpoints": 1676,
     "generated": 773,
-    "explicit": 902,
+    "explicit": 903,
     "unauthenticated": 37,
-    "withPermissionGuard": 1560,
+    "withPermissionGuard": 1561,
     "withOtherNamedGuard": 26,
     "idempotent": 22,
-    "withTests": 1671
+    "withTests": 1672
   },
   "collections": [
     {
@@ -11836,6 +11836,7 @@
         "TS-APP-E2E-RESPONSIVE-SPEC-TS",
         "TS-APP-TESTS-COMPONENT-APPOINTMENTS-BOARD-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-APPOINTMENTS-DOD-TEST-TSX",
+        "TS-SERVER-TESTS-APPOINTMENT-LIST-TEST-TS",
         "TS-SERVER-TESTS-APPOINTMENT-SERIES-TEST-TS",
         "TS-SERVER-TESTS-APPOINTMENT-SERVICES-TEST-TS",
         "TS-SERVER-TESTS-COLLECTIONS-TEST-TS",
@@ -12034,6 +12035,7 @@
         "TS-APP-E2E-LIVE-BOOK-APPOINTMENT-SPEC-TS",
         "TS-APP-E2E-LIVE-CUSTOMER-BOOKING-SPEC-TS",
         "TS-APP-E2E-LIVE-WF2-CHECK-IN-BECOMES-JOB-CARD-SPEC-TS",
+        "TS-SERVER-TESTS-APPOINTMENT-LIST-TEST-TS",
         "TS-SERVER-TESTS-APPOINTMENT-SERVICES-TEST-TS",
         "TS-SERVER-TESTS-COVERAGE-APPOINTMENTS-TEST-TS",
         "TS-SERVER-TESTS-CUSTOMER-BOOKING-TEST-TS",
@@ -12373,6 +12375,48 @@
         "TS-SERVER-TESTS-COVERAGE-APPOINTMENTS-TEST-TS",
         "TS-SERVER-TESTS-CUSTOMER-SELF-SCOPE-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-02-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-GET-APPOINTMENTS-COUNTS",
+      "method": "GET",
+      "path": "/api/v1/appointments/counts",
+      "source": "server/src/routes/appointment-list.ts",
+      "kind": "EXPLICIT",
+      "domain": "appointments",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "appointments",
+      "permissionAction": "v",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "appointments",
+          "action": "v"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": false,
+      "contracts": [],
+      "capability": "CAP-WORKSHOP",
+      "tests": [
+        "TS-APP-E2E-LIVE-ARRIVALS-SPEC-TS",
+        "TS-APP-E2E-LIVE-BOOK-APPOINTMENT-SPEC-TS",
+        "TS-APP-E2E-LIVE-CUSTOMER-BOOKING-SPEC-TS",
+        "TS-APP-E2E-LIVE-WF2-CHECK-IN-BECOMES-JOB-CARD-SPEC-TS",
+        "TS-SERVER-TESTS-APPOINTMENT-LIST-TEST-TS",
+        "TS-SERVER-TESTS-APPOINTMENT-SERVICES-TEST-TS",
+        "TS-SERVER-TESTS-COVERAGE-APPOINTMENTS-TEST-TS",
+        "TS-SERVER-TESTS-CUSTOMER-BOOKING-TEST-TS",
+        "TS-SERVER-TESTS-CUSTOMER-EVERY-BRANCH-TEST-TS",
+        "TS-SERVER-TESTS-DOCUMENT-CHAIN-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-02-TEST-TS",
+        "TS-SERVER-TESTS-WORKSHOP-VEHICLE-JOURNEY-TEST-TS"
       ]
     },
     {

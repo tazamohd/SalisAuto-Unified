@@ -5554,4 +5554,9 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "No job cards at this stage": "لا توجد بطاقات عمل في هذه المرحلة",
   "A job card appears here when it reaches this stage.": "تظهر بطاقة العمل هنا عند وصولها إلى هذه المرحلة.",
   "Open one of your jobs from the home page to work on it.": "افتح إحدى مهامك من الصفحة الرئيسية للعمل عليها.",
+
+  /* ── RD6: the bookings list ── */
+  "Today and upcoming": "اليوم والقادم",
+  "Past bookings": "الحجوزات السابقة",
+  "Search bookings": "البحث في الحجوزات",
 }
