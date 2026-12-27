@@ -1,5 +1,5 @@
 import { useMemo, useState, type ReactNode } from 'react'
-import { useSearchParams } from 'react-router'
+import { Link, useSearchParams } from 'react-router'
 import { DetailPage, type DetailSection, type DetailStat } from '@/components/shell/DetailPage'
 import { ActivityFeed, type ActivityItem } from '@/components/ui/ActivityFeed'
 import { Attachments, type AttachmentFile } from '@/components/ui/Attachments'
@@ -10,6 +10,7 @@ import { useIsMobile } from '@/lib/useMediaQuery'
 import { EmptyState } from '@/components/ui/States'
 import { Money, parseSar } from '@/components/ui/Money'
 import { WorkflowStepper } from '@/components/ui/WorkflowStepper'
+import { isLive } from '@/data/repository'
 import { useRecord, type RowOf } from '@/data/useCollection'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
@@ -78,8 +79,9 @@ export function LeadDetail() {
 
   /* Fetched by id, falling back to a server search on the name (the pipeline
    * links by `?name=`) — not found in page 1 of the lead list, where a lead
-   * past row 25 vanished on reload (DEF-002). No ref shows the first lead. */
-  const leads = useRecord('leads', ref, { naturalKey: (row) => row.name })
+   * past row 25 vanished on reload (DEF-002). Against the server a link that names none reads none: the first on file is
+   * a record nobody chose (API-043). */
+  const leads = useRecord('leads', ref, { naturalKey: (row) => row.name, orFirst: !isLive })
   const lead = leads.data as Lead | undefined
 
   const stage = lead?.stage?.toLowerCase() ?? ''
@@ -173,8 +175,15 @@ export function LeadDetail() {
         title={t('Lead')}
         back={{ to: '/lead-pipeline', label: 'Lead Pipeline' }}
         notFound={{
-          title: 'Lead not found',
-          description: 'It may have converted or been removed, or the link is out of date.',
+          title: ref ? 'Lead not found' : 'No lead chosen',
+          description: ref
+            ? 'It may have converted or been removed, or the link is out of date.'
+            : 'Open one from the lead pipeline.',
+          action: (
+            <Link to="/lead-pipeline" className="font-action text-[13px] font-medium">
+              {t('Lead Pipeline')}
+            </Link>
+          ),
         }}
       />
     )

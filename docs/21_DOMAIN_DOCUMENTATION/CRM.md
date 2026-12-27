@@ -12,7 +12,7 @@
 
 # Domain — CRM and sales
 
-**Status:** GENERATED · **Capability:** CAP-CRM · **Sources as of:** 2026-12-26
+**Status:** GENERATED · **Capability:** CAP-CRM · **Sources as of:** 2026-12-27
 
 ## Purpose and scope
 
@@ -147,8 +147,8 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/crm/tasks/bulk-delete` | crm:? | generated | — | 2 |
 | POST | `/api/v1/crm/tasks/bulk-update` | crm:? | generated | — | 2 |
 | GET | `/api/v1/crm/tasks/export` | crm:? | generated | — | 2 |
-| GET | `/api/v1/customer-feedback` | crm:? | generated | — | 9 |
-| POST | `/api/v1/customer-feedback` | crm:? | generated | — | 11 |
+| GET | `/api/v1/customer-feedback` | crm:? | generated | — | 10 |
+| POST | `/api/v1/customer-feedback` | crm:? | generated | — | 12 |
 | DELETE | `/api/v1/customer-feedback/:id` | crm:? | generated | — | 2 |
 | GET | `/api/v1/customer-feedback/:id` | crm:? | generated | — | 2 |
 | PATCH | `/api/v1/customer-feedback/:id` | crm:? | generated | — | 2 |

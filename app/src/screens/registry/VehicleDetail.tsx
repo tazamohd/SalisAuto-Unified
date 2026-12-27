@@ -14,7 +14,7 @@ import { useModal } from '@/components/ui/Modal'
 import { PhoneBoard } from '@/components/shell/BoardPage'
 import { CHECK_IN_ROUTE } from '@/data/design-nav'
 import { downloadDocument, useLinkedDocuments } from '@/data/linked-documents'
-import { maintenanceApi, type DeclinedJobRow } from '@/data/repository'
+import { isLive, maintenanceApi, type DeclinedJobRow } from '@/data/repository'
 import { MAX_PAGE_SIZE, useCollection, useDelete, useRecord, useWholeCollection, type RowOf } from '@/data/useCollection'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
@@ -114,8 +114,9 @@ export function VehicleDetail() {
   /* Fetched by id, falling back to a server search on the plate for
    * `?plate=` links and fixture rows without an id — never `.find()` over
    * page 1 of the vehicle list, where a vehicle past row 25 was "not found"
-   * after a reload (DEF-002). */
-  const vehicles = useRecord('vehicles', ref, { naturalKey: (row) => row.plate })
+   * after a reload (DEF-002). Against the server a link that names none reads none: the first on file is
+   * a record nobody chose (API-043). */
+  const vehicles = useRecord('vehicles', ref, { naturalKey: (row) => row.plate, orFirst: !isLive })
   const vehicle = vehicles.data as VehicleWithParts | undefined
   const vehicleMake = vehicle?.make ?? ''
   const vehicleId = rowId(vehicle)
@@ -214,7 +215,18 @@ export function VehicleDetail() {
   if (!vehicle) {
     return frame(
       <Card className="p-6">
-        <EmptyState icon="Search" title="Vehicle not found" description="It may have been deleted, or the link is out of date." />
+        <EmptyState
+          icon="Search"
+          title={ref ? 'Vehicle not found' : 'No vehicle chosen'}
+          description={
+            ref ? 'It may have been deleted, or the link is out of date.' : 'Open one from the list of vehicles.'
+          }
+          action={
+            <Link to={backTo} className="text-sm font-semibold text-salis-blue no-underline">
+              {t('Vehicles')}
+            </Link>
+          }
+        />
       </Card>,
     )
   }
