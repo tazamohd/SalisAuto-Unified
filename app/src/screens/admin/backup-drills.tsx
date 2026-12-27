@@ -35,7 +35,7 @@ export function BlockerBanner({ drills }: { drills: BackupDrills }) {
         <Icon name="ShieldCheck" size={18} className="mt-0.5 flex-shrink-0 text-salis-blue" />
         <p className="m-0 text-[13px] text-heading">
           {t('A passing restore drill is on record.')}{' '}
-          <span className="text-muted" dir="ltr">
+          <span className="text-muted">
             {drills.lastPass ? formatDate(drills.lastPass.drilledAt, language) : ''}
           </span>
         </p>
@@ -102,7 +102,7 @@ export function DrillList({ drills }: { drills: readonly BackupDrillView[] }) {
               )}
             </div>
             <p className="m-0 text-[12.5px] text-muted">
-              <span dir="ltr">{formatDate(drill.drilledAt, language, DATE_TIME)}</span>
+              {formatDate(drill.drilledAt, language, DATE_TIME)}
               {' · '}
               {drill.performedByName ?? drill.performedBy}
             </p>

@@ -255,7 +255,7 @@ function QueueRow({
           <p className="m-0 mt-0.5 text-[12.5px] text-muted">
             {request.requesterContact}
             {' · '}
-            <span dir="ltr">{formatDate(request.receivedAt, language)}</span>
+            {formatDate(request.receivedAt, language)}
           </p>
         </div>
         <Badge background={style.background} color={style.color}>

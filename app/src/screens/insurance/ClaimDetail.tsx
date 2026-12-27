@@ -310,7 +310,7 @@ function ClaimBody({ claim, holder, insurer }: { claim: InsuranceClaimRow; holde
         ) : null}
         {caseSummary.nextUpdateDue ? (
           <Fact label="Next update">
-            <span dir="ltr">{formatDate(caseSummary.nextUpdateDue, language)}</span>
+            {formatDate(caseSummary.nextUpdateDue, language)}
           </Fact>
         ) : null}
         {caseSummary.parties.length > 0 ? (

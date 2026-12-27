@@ -281,7 +281,7 @@ function SummaryLine({
         <p className="m-0 text-[12px] text-muted">{t('Last run')}</p>
         {lastRun ? (
           <p className="m-0 text-[13px] text-heading">
-            <span dir="ltr">{formatDate(lastRun.startedAt, language, DATE_TIME)}</span>
+            {formatDate(lastRun.startedAt, language, DATE_TIME)}
             {' · '}
             {lastRun.trigger === 'manual' ? t('started by hand') : t('scheduled')}
           </p>
@@ -431,7 +431,7 @@ function PolicyCard({
         {entry.policy?.counselConfirmedAt ? (
           <p className="m-0 text-[12px] text-muted">
             {t('Confirmed')}{' '}
-            <span dir="ltr">{formatDate(entry.policy.counselConfirmedAt, language)}</span>
+            {formatDate(entry.policy.counselConfirmedAt, language)}
             {entry.policy.counselConfirmedByName ? ` · ${entry.policy.counselConfirmedByName}` : ''}
           </p>
         ) : null}
@@ -528,7 +528,7 @@ function LastRunCard({
       <h2 className="m-0 text-sm font-semibold text-heading">{t('What the last run did')}</h2>
       <Card className="flex flex-col gap-2 p-4">
         <p className="m-0 text-[12.5px] text-muted">
-          <span dir="ltr">{formatDate(run.startedAt, language, DATE_TIME)}</span>
+          {formatDate(run.startedAt, language, DATE_TIME)}
           {' · '}
           {run.trigger === 'manual' ? t('started by hand') : t('scheduled')}
           {run.classesFailed > 0 ? (

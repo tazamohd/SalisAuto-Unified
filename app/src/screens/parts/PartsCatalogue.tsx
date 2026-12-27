@@ -287,7 +287,7 @@ function LookupLogPanel() {
   })
 
   const columns: Column<PartsCatalogLookupView>[] = [
-    { header: t('When'), cell: (row) => <span dir="ltr">{formatDate(row.fetchedAt, language, DATE_TIME)}</span> },
+    { header: t('When'), cell: (row) => formatDate(row.fetchedAt, language, DATE_TIME) },
     { header: t('Kind'), cell: (row) => t(LOOKUP_KIND_LABEL[row.kind]) },
     { header: t('Query'), cell: (row) => row.query, code: true },
     { header: t('Search by'), cell: (row) => (row.searchType ? t(SEARCH_TYPE_LABEL[row.searchType]) : <span className="text-muted">—</span>) },
