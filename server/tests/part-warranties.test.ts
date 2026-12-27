@@ -384,6 +384,24 @@ describe('the vehicle history', () => {
   })
 })
 
+describe('a vehicle’s job cards', () => {
+  it('are found by the vehicle, not by a label two cars share, and never across tenants', async () => {
+    const owner = await token('owner', U.owner)
+    const mine = await freshVehicle()
+    const job = await freshJob(mine)
+    await freshJob(await freshVehicle())
+    await freshJob(null)
+
+    const list = await get(`/jobs?filter[vehicleId]=${mine}`, owner)
+    expect(list.status, JSON.stringify(list.body)).toBe(200)
+    expect(list.body.rows.map((row: Json) => row.id)).toEqual([job.code])
+    expect(list.body.rows[0].vehicleId).toBe(mine)
+
+    const foreign = await token('owner', U.foreign, { orgId: SEED.otherOrgId })
+    expect((await get(`/jobs?filter[vehicleId]=${mine}`, foreign)).body.rows).toEqual([])
+  })
+})
+
 describe('claims against the supplier or the OEM', () => {
   async function fittedLine() {
     const owner = await token('owner', U.owner)
