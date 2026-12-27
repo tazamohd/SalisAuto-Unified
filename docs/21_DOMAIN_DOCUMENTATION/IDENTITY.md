@@ -63,7 +63,7 @@ _No entity is owned exclusively by this domain._
 | POST | `/api/v1/auth/impersonation/end` | — | explicit | — | 2 |
 | GET | `/api/v1/auth/invite/:token` | — | explicit | — | 8 |
 | POST | `/api/v1/auth/invite/:token/accept` | — | explicit | — | 7 |
-| POST | `/api/v1/auth/login` | — | explicit | — | 28 |
+| POST | `/api/v1/auth/login` | — | explicit | — | 29 |
 | POST | `/api/v1/auth/logout` | — | explicit | — | 5 |
 | GET | `/api/v1/auth/me` | — | explicit | — | 21 |
 | PATCH | `/api/v1/auth/me` | — | explicit | — | 12 |
