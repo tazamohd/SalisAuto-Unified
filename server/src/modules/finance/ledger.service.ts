@@ -116,6 +116,44 @@ async function readBack(tx: Tx, entryId: string) {
 
 /* ────────────────────────────────────────────────────────── entries */
 
+interface OverdrawnAccount {
+  accountCode: string
+  balanceHalalas: number
+}
+
+/** The bank and cash accounts an entry just posted took money out of and left
+ *  below zero. Refused unless the caller acknowledged it
+ *  (`acknowledgeNegativeBalance` in the contract says why it is a question and
+ *  not a ban); the accounts are returned for the audit row when they did.
+ *
+ *  Read after the posting on purpose: `postJournalEntry` still holds the
+ *  account rows, so the balance is final and no second lock order is
+ *  introduced. A refusal rolls the entry back with the transaction.
+ *
+ *  Only hand-made entries ask. A payment, a refund or a supplier bill records
+ *  money that has already moved, and refusing to write that down would leave
+ *  the books wrong rather than the bank right. */
+async function assertNegativeBalanceAcknowledged(
+  tx: Tx,
+  entryId: string,
+  acknowledged: boolean | undefined,
+): Promise<OverdrawnAccount[]> {
+  const overdrawn = (await repo.listOverdrawnCashAccounts(tx, entryId)).map((row) => ({
+    accountCode: row.code,
+    accountName: row.name,
+    accountNameAr: row.nameAr ?? row.name,
+    balanceHalalas: count(row.balanceHalalas),
+  }))
+  if (overdrawn.length > 0 && !acknowledged) {
+    const list = (name: 'accountName' | 'accountNameAr', separator: string) =>
+      overdrawn.map((a) => `${a.accountCode} ${a[name]} (${formatSar(a.balanceHalalas)})`).join(separator)
+    const en = `This entry leaves a bank or cash account below zero: ${list('accountName', ', ')}. Check the debit and credit sides, or confirm that the balance is meant to be negative.`
+    const ar = `يجعل هذا القيد رصيد حساب بنكي أو نقدي أقل من الصفر: ${list('accountNameAr', '، ')}. راجع طرفي المدين والدائن، أو أكّد أن الرصيد السالب مقصود.`
+    throw ruleViolated(en, 'acknowledgeNegativeBalance', { en, ar })
+  }
+  return overdrawn.map(({ accountCode, balanceHalalas }) => ({ accountCode, balanceHalalas }))
+}
+
 export async function postManualEntry(tx: Tx, principal: Principal, input: JournalEntryCreate, meta: AuditMeta = {}) {
   /* The gateway does all of it: the balance rule, the period lock, the
    * account locks, the entry code, the lines and the balances. There is no
@@ -142,13 +180,14 @@ export async function postManualEntry(tx: Tx, principal: Principal, input: Journ
       narration: line.narration ?? null,
     })),
   })
+  const overdrawn = await assertNegativeBalanceAcknowledged(tx, entryId, input.acknowledgeNegativeBalance)
   const presented = await readBack(tx, entryId)
   await writeAudit(tx, {
     actor: principal,
     action: 'create',
     entity: 'journal_entry',
     entityId: entryId,
-    after: presented,
+    after: overdrawn.length > 0 ? { ...presented, acknowledgedNegativeBalances: overdrawn } : presented,
     ...meta,
   })
   return presented
@@ -269,13 +308,20 @@ export async function reverseEntry(
     })),
   })
 
+  const overdrawn = await assertNegativeBalanceAcknowledged(tx, reversalId, input.acknowledgeNegativeBalance)
   const presented = await readBack(tx, reversalId)
   await writeAudit(tx, {
     actor: principal,
     action: 'reverse',
     entity: 'journal_entry',
     entityId: original.id,
-    after: { reversalId, reversalCode: presented.code, reason: input.reason, entryDate },
+    after: {
+      reversalId,
+      reversalCode: presented.code,
+      reason: input.reason,
+      entryDate,
+      ...(overdrawn.length > 0 ? { acknowledgedNegativeBalances: overdrawn } : {}),
+    },
     ...meta,
   })
   return { original: original.code, reversal: presented }

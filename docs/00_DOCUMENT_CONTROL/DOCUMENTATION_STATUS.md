@@ -14,12 +14,12 @@
 
 | Measure | Value |
 | --- | --- |
-| Documents in `docs/` | 925 |
+| Documents in `docs/` | 926 |
 | In the numbered architecture | 279 |
-| In the pre-existing folders (classified, not yet migrated) | 646 |
+| In the pre-existing folders (classified, not yet migrated) | 647 |
 | Machine-generated from source | 139 |
-| Authored | 734 |
-| Substantive (> 1.2 kB) | 804 |
+| Authored | 735 |
+| Substantive (> 1.2 kB) | 805 |
 | Thin — placeholder or stub | 121 |
 | Required documents present | 37 of 37 |
 
@@ -31,12 +31,12 @@
 | Relationship catalogue | `server/src/db/schema/` | 937 relationships |
 | API reference | the route files | 1675 endpoints |
 | RBAC matrix, roles, SOD, field redaction | `packages/contract/src/rbac.ts` | 615 cells |
-| Business rules | `packages/contract/src/rules/*.ts` | 184 rules |
+| Business rules | `packages/contract/src/rules/*.ts` | 185 rules |
 | State machines | `packages/contract/src/entities/*.ts` | 107 lifecycles |
 | Isolation and policies | `server/drizzle/*.sql` | 1240 policies |
-| Test catalogue | the spec files | 1403 suites |
+| Test catalogue | the spec files | 1410 suites |
 | Screen registry view | `project-control/MASTER_REGISTRY.json` | 474 screens |
-| Capability map, requirements, traceability | all of the above | 419 requirements |
+| Capability map, requirements, traceability | all of the above | 420 requirements |
 
 `node tools/docs/check.mjs` regenerates all of it and fails if the checked-in copy differs. A generated document cannot drift from the code without breaking the build.
 

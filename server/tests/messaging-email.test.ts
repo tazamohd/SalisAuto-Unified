@@ -402,7 +402,7 @@ describe('SMTP transactional email', () => {
       live,
       'POST',
       '/invoices',
-      { customerName: 'Receipt Reader', dueDate: '2026-12-31', lines: [{ description: 'Oil change', kind: 'labour', qty: 1, unitPriceHalalas: 20_000 }] },
+      { customerName: 'Receipt Reader', dueDate: '2031-12-31', lines: [{ description: 'Oil change', kind: 'labour', qty: 1, unitPriceHalalas: 20_000 }] },
       accountant,
       { 'idempotency-key': `inv-${Math.random()}` },
     )

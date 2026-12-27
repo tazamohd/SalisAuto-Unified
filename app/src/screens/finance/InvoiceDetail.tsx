@@ -17,6 +17,8 @@ import { WorkflowStepper } from '@/components/ui/WorkflowStepper'
 import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { AccountingMenu } from '@/screens/accounting/AccountingMenu'
 import { InvoiceStatusBadge, paymentStateOf } from './Invoices'
+import { duplicateOfInvoice, invoiceIsLate } from './invoice-status'
+import { DraftDueDate } from './DraftDueDate'
 import { AccountPaymentStateChip } from '@/components/ui/AccountPaymentStateChip'
 import { PaymentStateChip } from '@/components/ui/PaymentStateChip'
 import { invoiceActionsFor, useInvoiceLifecycle } from './InvoiceActions'
@@ -52,6 +54,8 @@ interface InvoiceExtras {
   zatcaProfile?: string | null
   zatcaUuid?: string | null
   icv?: number | null
+  /** The due date as a calendar day; `due` is the same day drawn for reading. */
+  dueDate?: string | null
 }
 
 /** The status rail, from the invoice's own columns.
@@ -219,6 +223,7 @@ export function InvoiceDetail() {
    * stored Gregorian and only the display converts. */
   const issuedAt = extras.issuedAt ?? null
   const issuedPair = issuedAt ? formatDualDate(issuedAt) : null
+  const duplicateOf = duplicateOfInvoice(invoice)
   const money = invoiceMoney(invoice)
   const qrCode = extras.qrCode ?? null
   const rail = invoiceRail({ ...extras, status: invoice.status, paidHalalas: money.paidHalalas })
@@ -274,12 +279,31 @@ export function InvoiceDetail() {
             <Bilingual en="Tax invoice" ar="فاتورة ضريبية" inline />
             <span aria-hidden="true">·</span>
             <span>{invoice.cust}</span>
-            <InvoiceStatusBadge status={invoice.status} paymentState={paymentStateOf(invoice)} />
+            <InvoiceStatusBadge
+              status={invoice.status}
+              paymentState={paymentStateOf(invoice)}
+              late={invoiceIsLate(invoice)}
+              duplicateOf={duplicateOf}
+            />
           </p>
         </div>
       </div>
 
       {rail && !isMobile ? <WorkflowStepper stages={rail.stages} current={rail.current} /> : null}
+
+      {duplicateOf ? (
+        <Notice>
+          <span>
+            <Sentence
+              template={t('This invoice repeats {invoice}: both bill the same job card, so its sale is counted twice.')}
+              values={{
+                invoice: <MonoId id={duplicateOf} to={`/invoice-detail?id=${encodeURIComponent(duplicateOf)}`} />,
+              }}
+            />{' '}
+            {t('Correct it with a credit note for its full amount. Do not collect it.')}
+          </span>
+        </Notice>
+      ) : null}
 
       <div className="flex flex-wrap gap-2">
         <button
@@ -346,6 +370,9 @@ export function InvoiceDetail() {
                 * English date, and the server an ISO one. Either read as
                 * English on an Arabic page until it goes through here. */}
               <span dir="ltr" className="font-mono">{formatDate(invoice.due, language)}</span>
+              {allowed.issue && serverId && extras.dueDate ? (
+                <DraftDueDate invoiceRef={serverId} dueDate={extras.dueDate} />
+              ) : null}
             </KeyValue>
           </dl>
           <NotAvailable
@@ -510,7 +537,12 @@ export function InvoiceDetail() {
           <Card className="flex flex-col gap-3 p-5">
             <Bilingual en="Payment" as="h2" inline className="m-0 font-display text-base font-bold text-heading" />
             <div className="flex items-center justify-between gap-2">
-              <InvoiceStatusBadge status={invoice.status} paymentState={paymentStateOf(invoice)} />
+              <InvoiceStatusBadge
+                status={invoice.status}
+                paymentState={paymentStateOf(invoice)}
+                late={invoiceIsLate(invoice)}
+                duplicateOf={duplicateOf}
+              />
               {money.fromServer ? (
                 <Money
                   sar={fromHalalas(money.balanceHalalas)}

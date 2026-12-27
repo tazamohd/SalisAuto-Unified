@@ -87,7 +87,7 @@ beforeAll(async () => {
      * not be read from it. */
     await tx.insert(invoices).values({
       id: invoice.id, orgId: SEED.orgId, branchId: SEED.mainBranchId, code: invoice.code,
-      customerName: 'Issued Customer', jobCardId: mine.jobId, dueDate: '2026-12-31',
+      customerName: 'Issued Customer', jobCardId: mine.jobId, dueDate: '2031-12-31',
       status: 'draft', subtotalHalalas: 32000, taxHalalas: 4800, totalHalalas: 36800,
     })
     await tx.insert(invoiceLines).values({

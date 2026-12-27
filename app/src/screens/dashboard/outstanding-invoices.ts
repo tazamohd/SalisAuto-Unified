@@ -50,11 +50,13 @@ export function mergeOwed(reads: readonly InvoiceRead[], limit: number) {
   }
 }
 
-/** Whether an invoice is late, by the one shared rule and on the workshop's
- *  own day. A row with no due date falls back to its stored status. */
+/** Whether an invoice is late: the server's own answer on the row (`overdue`),
+ *  else the same shared rule on the workshop's day. A row with no due date falls back to its stored status. */
 export function useIsLate(): (invoice: InvoiceRow) => boolean {
   const today = workshopToday(useWorkshopTimeZone())
   return (invoice) => {
+    const served = (invoice as { overdue?: boolean }).overdue
+    if (served !== undefined) return served
     const dueDate = dueDateOf(invoice)
     return dueDate ? isInvoiceOverdue({ dueDate, status: invoice.status, today }) : invoice.status === 'overdue'
   }

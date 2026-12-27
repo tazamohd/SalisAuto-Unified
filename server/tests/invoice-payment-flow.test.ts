@@ -51,7 +51,7 @@ async function draftInvoice(lines: unknown[] = LINES, discountHalalas = 1_000): 
   const created = await api('accountant').post(
     '/api/v1/invoices',
     undefined,
-    { customerName: 'Flow Customer', dueDate: '2026-12-31', lines, discountHalalas },
+    { customerName: 'Flow Customer', dueDate: '2031-12-31', lines, discountHalalas },
     { headers: { 'idempotency-key': idemKey('inv') } },
   )
   return expectStatus(created, 201) as Invoice

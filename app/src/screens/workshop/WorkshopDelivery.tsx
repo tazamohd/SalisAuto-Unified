@@ -16,6 +16,7 @@ import { useIsMobile } from '@/lib/useMediaQuery'
 import { useToast } from '@/components/ui/Toast'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
+import { invoiceStanding } from '@/screens/finance/invoice-status'
 import { useCollection, useUpdate, type RowOf } from '@/data/useCollection'
 import type { DeliverySignoffChecklist, EstimateRow, InvoiceRow } from '@/data/repository'
 import { DELIVERY_HANDOVER_CHECKS } from '@contract'
@@ -358,7 +359,7 @@ function DeliveryForJob() {
             {invoiceRows.map((invoice) => (
               <span key={invoice._id ?? invoice.id} className="flex items-center gap-2">
                 <MonoId id={invoice.id} />
-                <StatusChip tone={toneOf(invoice.status)}>{t(invoice.status)}</StatusChip>
+                <StatusChip tone={toneOf(invoiceStanding(invoice).status)}>{t(invoiceStanding(invoice).label)}</StatusChip>
               </span>
             ))}
             {isMobile ? null : (

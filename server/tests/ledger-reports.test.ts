@@ -92,7 +92,7 @@ describe('General Ledger', () => {
       'POST',
       '/invoices',
       owner,
-      { customerId, customerName: 'Ledger Customer', dueDate: '2027-06-30', lines: [{ description: 'Brake service', kind: 'labour', qty: 1, unitPriceHalalas: 20_000 }] },
+      { customerId, customerName: 'Ledger Customer', dueDate: '2031-12-31', lines: [{ description: 'Brake service', kind: 'labour', qty: 1, unitPriceHalalas: 20_000 }] },
       key(),
     )
     expect(invoice.statusCode, invoice.body).toBe(201)

@@ -11,17 +11,17 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1403,
-    "cases": 13318,
+    "suites": 1410,
+    "cases": 13378,
     "byKind": {
       "INVENTORY_INTEGRITY": 504,
       "ACCESSIBILITY": 22,
-      "E2E": 999,
-      "FINANCIAL_INTEGRITY": 926,
+      "E2E": 1001,
+      "FINANCIAL_INTEGRITY": 955,
       "SECURITY": 365,
-      "UNIT_OR_API": 9709,
+      "UNIT_OR_API": 9736,
       "DATA_FIDELITY": 27,
-      "CONTRACT": 766
+      "CONTRACT": 768
     }
   },
   "suites": [
@@ -2035,6 +2035,38 @@
           "method": null,
           "path": "/invoice-detail",
           "norm": "invoice-detail"
+        }
+      ],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-E2E-LIVE-FIX-013-WORKSHOP-SETUP-SPEC-TS",
+      "file": "app/e2e/live/fix-013-workshop-setup.spec.ts",
+      "kind": "E2E",
+      "surface": "browser",
+      "describes": [
+        "Live API — workshop setup"
+      ],
+      "cases": [
+        "Live API — workshop setup",
+        "a new workshop’s city, branch, bays and hours are stored, once"
+      ],
+      "caseCount": 2,
+      "touches": [
+        {
+          "method": null,
+          "path": "/register",
+          "norm": "register"
+        },
+        {
+          "method": null,
+          "path": "/onboarding",
+          "norm": "onboarding"
+        },
+        {
+          "method": null,
+          "path": "/service-bay-dashboard",
+          "norm": "service-bay-dashboard"
         }
       ],
       "touchesRoles": []
@@ -8573,6 +8605,7 @@
         "refuses to continue past a malformed registration, and spends no request on it",
         "states the format of the registration and VAT numbers as they are typed",
         "fills the first step from what registration recorded, and writes back what is typed",
+        "fills in the commercial registration typed at sign-up",
         "says a refused save in the catalogue wording, never the server’s sentence",
         "shows the logo picker as not available without a session, never a picker that stores nothing",
         "uploads the logo and writes it onto the brand profile",
@@ -8588,13 +8621,19 @@
         "keeps a refused invitation on the step, says why, and does not resend the ones that went",
         "lets the team step be skipped without sending anything",
         "reviews what was entered, admits nothing was stored, and finishes on the dashboard",
-        "lists the city as not stored, since no write on this flow carries one",
+        "stores the city, the branch name and the bays, and marks each one saved",
+        "finishes the bays a failure left out, without adding the others twice",
+        "changes nothing on a second visit: the city, bays and hours on record stay",
+        "keeps each day’s own hours when only the working days change",
+        "never clears a registration number it could not read",
+        "does not count bays for a workshop with several branches",
+        "adds no bays to a workshop with several branches, even when the first read failed",
         "saves the current step and leaves on Save and exit",
         "lands a signed-in account on the dashboard when the wizard is finished",
         "writes the organization once, however many times the wizard is opened",
         "does not send the team invitations again"
       ],
-      "caseCount": 24,
+      "caseCount": 31,
       "touches": [
         {
           "method": null,
@@ -8605,6 +8644,11 @@
           "method": null,
           "path": "/dashboard",
           "norm": "dashboard"
+        },
+        {
+          "method": null,
+          "path": "/settings",
+          "norm": "settings"
         }
       ],
       "touchesRoles": [
@@ -13716,15 +13760,21 @@
       "kind": "FINANCIAL_INTEGRITY",
       "surface": "app",
       "describes": [
-        "Invoice detail"
+        "Invoice detail",
+        "a draft whose due date has gone by"
       ],
       "cases": [
         "prints the invoice and the totals the server computed",
         "prints the invoice’s own lines",
         "says the invoice was not found when the register holds no such row",
-        "shows the load error when the invoice cannot be read"
+        "shows the load error when the invoice cannot be read",
+        "marks a duplicate, names the invoice it repeats, and says how it is put right",
+        "says nothing about duplicates or lateness when the server says neither",
+        "asks for a new date and sends it",
+        "shows the server\\'s refusal in Arabic to an Arabic reader",
+        "leaves a draft due today alone"
       ],
-      "caseCount": 4,
+      "caseCount": 9,
       "touches": [
         {
           "method": null,
@@ -13732,7 +13782,9 @@
           "norm": "invoice-detail"
         }
       ],
-      "touchesRoles": []
+      "touchesRoles": [
+        "owner"
+      ]
     },
     {
       "id": "TS-APP-TESTS-COMPONENT-FINANCE-INVOICES-OVERDUE-TEST-TSX",
@@ -13793,12 +13845,15 @@
       "cases": [
         "prints the invoices the server holds",
         "adds the outstanding and the collected money from the server figures",
+        "shows the server totals, not the sum of the rows it happens to hold",
+        "says the totals could not be read rather than adding up its own",
+        "marks as overdue the row the server calls late, though it is stored as part-paid",
         "offers to take money only on an invoice that can still take it",
         "says there are no payments yet when no invoice has been raised",
         "shows the load error when the invoices cannot be read",
         "offers the register-payment action only to a role that may record one"
       ],
-      "caseCount": 6,
+      "caseCount": 9,
       "touches": [],
       "touchesRoles": [
         "owner",
@@ -14307,6 +14362,35 @@
       ]
     },
     {
+      "id": "TS-APP-TESTS-COMPONENT-INVOICE-STATUS-EVERYWHERE-TEST-TSX",
+      "file": "app/tests/component/invoice-status-everywhere.test.tsx",
+      "kind": "FINANCIAL_INTEGRITY",
+      "surface": "app",
+      "describes": [
+        "the customer’s home",
+        "global search",
+        "a credited invoice"
+      ],
+      "cases": [
+        "says a late invoice is overdue, beside what is still owed",
+        "labels an invoice by the same rule",
+        "and in Arabic",
+        "reads as a status in Arabic, not as an amount"
+      ],
+      "caseCount": 4,
+      "touches": [
+        {
+          "method": null,
+          "path": "/customer-portal",
+          "norm": "customer-portal"
+        }
+      ],
+      "touchesRoles": [
+        "customer",
+        "owner"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-COMPONENT-JOB-CARD-DETAIL-LIVE-TEST-TSX",
       "file": "app/tests/component/job-card-detail-live.test.tsx",
       "kind": "UNIT_OR_API",
@@ -14579,6 +14663,25 @@
         }
       ],
       "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-JOURNAL-ENTRY-NEGATIVE-BALANCE-TEST-TSX",
+      "file": "app/tests/component/journal-entry-negative-balance.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "posting an entry that overdraws a bank account"
+      ],
+      "cases": [
+        "shows why it was refused, and posts it only when told to",
+        "asks again once the entry is changed",
+        "does not offer it for any other refusal"
+      ],
+      "caseCount": 3,
+      "touches": [],
+      "touchesRoles": [
+        "accountant"
+      ]
     },
     {
       "id": "TS-APP-TESTS-COMPONENT-JOURNAL-ENTRY-SEARCH-TEST-TSX",
@@ -17068,6 +17171,202 @@
       "touchesRoles": [
         "accountant",
         "advisor"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-ROLE-LABELS-TEST-TSX",
+      "file": "app/tests/component/role-labels.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "the shared date formatter",
+        "a status chip with no label of its own",
+        "AccountingMenu on a screen reached from outside accounting",
+        "a record pointed at by its key"
+      ],
+      "cases": [
+        "keeps Arabic on the Gregorian calendar with Latin digits",
+        "translates the value",
+        "offers reception no link to a section it cannot open",
+        "resolves a record that no list page was asked for",
+        "does not call a record unavailable while it is loading",
+        "tells a failed request apart from a missing record",
+        "leaves a code that is already readable"
+      ],
+      "caseCount": 7,
+      "touches": [
+        {
+          "method": null,
+          "path": "/invoices",
+          "norm": "invoices"
+        }
+      ],
+      "touchesRoles": [
+        "frontdesk"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-ROLE-NAVIGATION-TEST-TSX",
+      "file": "app/tests/component/role-navigation.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "each role's menu",
+        "the phone tab bar",
+        "what the technician is actually shown"
+      ],
+      "cases": [
+        "has an expectation for every role",
+        "${role}: is exactly the reviewed list",
+        "${role}: a typed address for a screen outside the menu is refused",
+        "${role}: offers the new check-in action",
+        "${role}: has no create action it could not complete",
+        "draws the reviewed list in the operational sidebar",
+        "draws the portal menu on a portal screen"
+      ],
+      "caseCount": 7,
+      "touches": [
+        {
+          "method": null,
+          "path": "/unauthorized",
+          "norm": "unauthorized"
+        },
+        {
+          "method": null,
+          "path": "/x",
+          "norm": "x"
+        },
+        {
+          "method": null,
+          "path": "/workshop-check-in",
+          "norm": "workshop-check-in"
+        },
+        {
+          "method": null,
+          "path": "/job-cards",
+          "norm": "job-cards"
+        },
+        {
+          "method": null,
+          "path": "/technician-portal",
+          "norm": "technician-portal"
+        },
+        {
+          "method": null,
+          "path": "/technician-portal-my-jobs",
+          "norm": "technician-portal-my-jobs"
+        },
+        {
+          "method": null,
+          "path": "/technician-portal-time-clock",
+          "norm": "technician-portal-time-clock"
+        },
+        {
+          "method": null,
+          "path": "/technician-portal-job-timer",
+          "norm": "technician-portal-job-timer"
+        },
+        {
+          "method": null,
+          "path": "/technician-portal-parts",
+          "norm": "technician-portal-parts"
+        },
+        {
+          "method": null,
+          "path": "/technician-portal-dashboard",
+          "norm": "technician-portal-dashboard"
+        },
+        {
+          "method": null,
+          "path": "/technician-portal-attendance",
+          "norm": "technician-portal-attendance"
+        },
+        {
+          "method": null,
+          "path": "/my-training",
+          "norm": "my-training"
+        },
+        {
+          "method": null,
+          "path": "/technician-portal-guides",
+          "norm": "technician-portal-guides"
+        },
+        {
+          "method": null,
+          "path": "/technician-schedule",
+          "norm": "technician-schedule"
+        },
+        {
+          "method": null,
+          "path": "/technician-kb",
+          "norm": "technician-kb"
+        },
+        {
+          "method": null,
+          "path": "/technician-portal-software",
+          "norm": "technician-portal-software"
+        },
+        {
+          "method": null,
+          "path": "/technician-portal-documentation",
+          "norm": "technician-portal-documentation"
+        },
+        {
+          "method": null,
+          "path": "/technician-portal-profile",
+          "norm": "technician-portal-profile"
+        },
+        {
+          "method": null,
+          "path": "/dashboard",
+          "norm": "dashboard"
+        },
+        {
+          "method": null,
+          "path": "/appointments",
+          "norm": "appointments"
+        },
+        {
+          "method": null,
+          "path": "/declined-jobs",
+          "norm": "declined-jobs"
+        },
+        {
+          "method": null,
+          "path": "/customers",
+          "norm": "customers"
+        },
+        {
+          "method": null,
+          "path": "/vehicles",
+          "norm": "vehicles"
+        },
+        {
+          "method": null,
+          "path": "/fleet-management",
+          "norm": "fleet-management"
+        },
+        {
+          "method": null,
+          "path": "/inventory",
+          "norm": "inventory"
+        },
+        {
+          "method": null,
+          "path": "/technicians",
+          "norm": "technicians"
+        }
+      ],
+      "touchesRoles": [
+        "owner",
+        "manager",
+        "advisor",
+        "frontdesk",
+        "technician",
+        "qc",
+        "parts",
+        "accountant",
+        "callcenter"
       ]
     },
     {
@@ -21606,7 +21905,8 @@
       "kind": "FINANCIAL_INTEGRITY",
       "surface": "app",
       "describes": [
-        "DailyClose"
+        "DailyClose",
+        "DailyClose for a role that may only view"
       ],
       "cases": [
         "shows the server's expected totals for the day",
@@ -21618,13 +21918,28 @@
         "marks the close done on a closed day and says the deposit is not recorded",
         "fills the counted cash from the denomination count",
         "will not close on an invalid recount, even after a valid one filled the total",
-        "says why when the day cannot be read, and retries"
+        "says why when the day cannot be read, and retries",
+        "says why it cannot be closed, and links nowhere reception cannot go",
+        "shows no such note to a role that may close"
       ],
-      "caseCount": 10,
-      "touches": [],
+      "caseCount": 12,
+      "touches": [
+        {
+          "method": null,
+          "path": "/accounting",
+          "norm": "accounting"
+        },
+        {
+          "method": null,
+          "path": "/bank-reconciliation",
+          "norm": "bank-reconciliation"
+        }
+      ],
       "touchesRoles": [
         "manager",
-        "advisor"
+        "advisor",
+        "frontdesk",
+        "accountant"
       ]
     },
     {
@@ -23950,9 +24265,10 @@
         "shows the status in the server’s words with the missing fields named, and a way to the Integration Center",
         "renders a refused lookup with the server’s reason, in Arabic when the reader is",
         "labels a mock answer as one and never reads it as results",
-        "lets a reader without the edit grant see references but not record them"
+        "lets a reader without the edit grant see references but not record them",
+        "does not force an Arabic date left-to-right, which would scramble it"
       ],
-      "caseCount": 4,
+      "caseCount": 5,
       "touches": [
         {
           "method": null,
@@ -25457,11 +25773,12 @@
         "Register — with the API configured"
       ],
       "cases": [
-        "posts the account to the registration route and lands the owner on their dashboard",
+        "posts the account to the registration route and opens workshop setup for the new owner",
+        "takes a new fleet to its own screen, not to workshop setup",
         "sends one request when the form is submitted twice",
         "shows the refusal when the address already has an account"
       ],
-      "caseCount": 3,
+      "caseCount": 4,
       "touches": [
         {
           "method": null,
@@ -25470,8 +25787,8 @@
         },
         {
           "method": null,
-          "path": "/dashboard",
-          "norm": "dashboard"
+          "path": "/onboarding",
+          "norm": "onboarding"
         },
         {
           "method": null,
@@ -30340,7 +30657,8 @@
         "riyadhToday",
         "workshopDay",
         "isPastDue",
-        "isInvoiceOverdue"
+        "isInvoiceOverdue",
+        "checkInvoiceDueDate — a due date is not before the invoice"
       ],
       "cases": [
         "reads an evening instant as the next day, where UTC would still be on this one",
@@ -30353,9 +30671,11 @@
         "is not late on the day it is due, nor before it",
         "is not late once the money is settled or the document is finished",
         "believes the ageing job when it has already marked the invoice",
-        "is not late without a due date — there is nothing to be late against"
+        "is not late without a due date — there is nothing to be late against",
+        "allows the invoice date itself and any later day",
+        "refuses an earlier day, naming both dates in both languages"
       ],
-      "caseCount": 11,
+      "caseCount": 13,
       "touches": [],
       "touchesRoles": []
     },
@@ -41909,6 +42229,7 @@
         "sums the day's payments per tender for the caller's own branch, net of same-day refunds",
         "refuses a date that is not a real day",
         "is refused to a role without payments access",
+        "lets reception read the day but neither open nor close it",
         "needs payments approval, not only payments create",
         "refuses a write without an Idempotency-Key",
         "opens the day with a provisional count and the server-computed expected cash",
@@ -41921,7 +42242,7 @@
         "refuses a branch that is not one of the organization\\'s, as not found",
         "never shows one tenant another tenant's close"
       ],
-      "caseCount": 14,
+      "caseCount": 15,
       "touches": [
         {
           "method": "POST",
@@ -41937,6 +42258,7 @@
       "touchesRoles": [
         "manager",
         "technician",
+        "frontdesk",
         "advisor",
         "owner"
       ]
@@ -42999,6 +43321,19 @@
         "qc",
         "accountant",
         "callcenter"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-DUPLICATE-INVOICE-PROCEDURE-TEST-TS",
+      "file": "server/tests/duplicate-invoice-procedure.test.ts",
+      "kind": "FINANCIAL_INTEGRITY",
+      "surface": "server",
+      "describes": [],
+      "cases": [],
+      "caseCount": 0,
+      "touches": [],
+      "touchesRoles": [
+        "owner"
       ]
     },
     {
@@ -48092,6 +48427,126 @@
         "parts",
         "hr",
         "callcenter"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-INVOICE-CORRECTNESS-TEST-TS",
+      "file": "server/tests/invoice-correctness.test.ts",
+      "kind": "FINANCIAL_INTEGRITY",
+      "surface": "server",
+      "describes": [
+        "ledger revenue against actual sales",
+        "duplicate invoices that predate the rule",
+        "the due date",
+        "overdue on the invoice row",
+        "a hand-made entry that overdraws a bank or cash account"
+      ],
+      "cases": [
+        "reads 600 for 500 of sales while a duplicate is live, and 500 after the approved credit note",
+        "takes a partial credit off revenue without touching the rest",
+        "reports the duplicate to staff, on the list and by itself, and not to the kept invoice",
+        "refuses a third invoice, and keeps refusing while either of the two is live",
+        "lets one of several simultaneous invoices for a job through",
+        "may be today, and may not be earlier, when an invoice is raised",
+        "is held to the same rule on an invoice raised from an estimate",
+        "refuses to issue a draft that has gone past it, until the date is changed",
+        "does not stop a stale draft from being cancelled or annotated",
+        "is the date rule, not the stored status, on the list, the record and the summary alike",
+        "judges each organization on its own day, on a page that holds several",
+        "tells a customer that their own invoice is late, and not that it repeats another",
+        "is refused with the account and the balance, posts nothing, then goes through when confirmed and is audited",
+        "does not ask about money coming in, or about an account that is not bank or cash",
+        "asks before a reversal that would overdraw the account"
+      ],
+      "caseCount": 15,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/invoices",
+          "norm": "invoices"
+        },
+        {
+          "method": "POST",
+          "path": "/invoices/${draft._id}/issue",
+          "norm": "invoices/*/issue"
+        },
+        {
+          "method": "POST",
+          "path": "/invoices/${invoiceId}/credit-notes",
+          "norm": "invoices/*/credit-notes"
+        },
+        {
+          "method": "POST",
+          "path": "/credit-notes/${note._id}/issue",
+          "norm": "credit-notes/*/issue"
+        },
+        {
+          "method": "GET",
+          "path": "/invoices/summary",
+          "norm": "invoices/summary"
+        },
+        {
+          "method": "GET",
+          "path": "/invoices/${duplicate._id}",
+          "norm": "invoices/*"
+        },
+        {
+          "method": "GET",
+          "path": "/invoices/${invoice._id}/lines",
+          "norm": "invoices/*/lines"
+        },
+        {
+          "method": "GET",
+          "path": "/invoices",
+          "norm": "invoices"
+        },
+        {
+          "method": "POST",
+          "path": "/estimates",
+          "norm": "estimates"
+        },
+        {
+          "method": "POST",
+          "path": "/estimates/${estimate._id}/invoice",
+          "norm": "estimates/*/invoice"
+        },
+        {
+          "method": "PATCH",
+          "path": "/invoices/${draft._id}",
+          "norm": "invoices/*"
+        },
+        {
+          "method": "POST",
+          "path": "/customers",
+          "norm": "customers"
+        },
+        {
+          "method": "GET",
+          "path": "/customer-app/work",
+          "norm": "customer-app/work"
+        },
+        {
+          "method": "POST",
+          "path": "/accounting/journal-entries",
+          "norm": "accounting/journal-entries"
+        },
+        {
+          "method": "POST",
+          "path": "/accounting/journal-entries/${posted._id}/reverse",
+          "norm": "accounting/journal-entries/*/reverse"
+        },
+        {
+          "method": null,
+          "path": "/accounting/journal-entries/${deposit._id}/reverse",
+          "norm": "accounting/journal-entries/*/reverse"
+        }
+      ],
+      "touchesRoles": [
+        "accountant",
+        "owner",
+        "advisor",
+        "superadmin",
+        "customer"
       ]
     },
     {
