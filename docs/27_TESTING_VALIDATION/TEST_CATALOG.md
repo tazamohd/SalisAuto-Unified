@@ -12,7 +12,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-12-27
 
-1399 spec files containing 13265 test cases.
+1401 spec files containing 13283 test cases.
 
 ## What this document claims, and what it does not
 
@@ -22,7 +22,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
-| UNIT_OR_API | 1014 | 9656 | Handler behaviour, repository seam, presentation |
+| UNIT_OR_API | 1016 | 9674 | Handler behaviour, repository seam, presentation |
 | E2E | 161 | 999 | Whole journeys through the browser, including content assertions |
 | FINANCIAL_INTEGRITY | 86 | 926 | Money arithmetic, VAT, invoice and payment consistency |
 | CONTRACT | 68 | 766 | The shared rule functions both sides depend on |
@@ -35,8 +35,8 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Surface | Suites | Cases |
 | --- | --- | --- |
-| server | 471 | 5978 |
-| app | 696 | 5749 |
+| server | 472 | 5986 |
+| app | 697 | 5759 |
 | browser | 180 | 1131 |
 
 ## Suites
@@ -559,6 +559,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/component/StatusChip.test.tsx` | UNIT_OR_API | 5 | qc |
 | `app/tests/component/subscription.test.tsx` | UNIT_OR_API | 6 | owner, manager |
 | `app/tests/component/super-admin.test.tsx` | UNIT_OR_API | 7 | superadmin, owner, test, manager |
+| `app/tests/component/supplier-bill-actions.test.tsx` | UNIT_OR_API | 10 | owner, accountant, manager, superadmin |
 | `app/tests/component/supplier-bill-vat-default.test.tsx` | UNIT_OR_API | 8 | accountant |
 | `app/tests/component/suppliers-port.test.tsx` | UNIT_OR_API | 14 | supplier, procurement, owner |
 | `app/tests/component/support-chat-dashboard.test.tsx` | UNIT_OR_API | 9 | callcenter |
@@ -1375,6 +1376,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `server/tests/stock-posting.test.ts` | UNIT_OR_API | 8 | owner |
 | `server/tests/storage-s3.test.ts` | UNIT_OR_API | 8 | technician, manager |
 | `server/tests/subscription.test.ts` | UNIT_OR_API | 9 | owner, manager, technician |
+| `server/tests/supplier-bill-owner-posting.test.ts` | UNIT_OR_API | 8 | accountant, owner, superadmin |
 | `server/tests/supplier-bills.test.ts` | UNIT_OR_API | 41 | owner, accountant, procurement, technician, advisor, manager, test, frontdesk |
 | `server/tests/support-queue-summary.test.ts` | UNIT_OR_API | 10 | owner, callcenter, technician |
 | `server/tests/system-status.test.ts` | UNIT_OR_API | 6 | owner, superadmin, manager, advisor, technician, accountant, hr, frontdesk, customer |
