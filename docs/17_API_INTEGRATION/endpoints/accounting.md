@@ -10,7 +10,7 @@
 
 # API — accounting
 
-**Status:** GENERATED · **Sources as of:** 2026-12-26 · 143 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-12-27 · 143 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -35,11 +35,11 @@
 | POST | `/api/v1/accounting/coa/bulk-update` | accounting:? | token | `chartOfAccounts` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/accounting/coa/export` | accounting:? | token | `chartOfAccounts` | — | 3 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/accounting/journal-entries` | accounting:? | token | `journalEntries` | — | 8 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| POST | `/api/v1/accounting/journal-entries` | accounting:c | token | — | — | 10 | `server/src/routes/ledger.ts` |
+| POST | `/api/v1/accounting/journal-entries` | accounting:c | token | — | — | 11 | `server/src/routes/ledger.ts` |
 | GET | `/api/v1/accounting/journal-entries/:id` | accounting:? | token | `journalEntries` | — | 4 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/accounting/journal-entries/:id/history` | accounting:v | token | — | — | 1 | `server/src/routes/history.ts` |
 | GET | `/api/v1/accounting/journal-entries/:id/lines` | accounting:v | token | — | — | 1 | `server/src/routes/ledger.ts` |
-| POST | `/api/v1/accounting/journal-entries/:id/reverse` | accounting:a | token | — | — | 4 | `server/src/routes/ledger.ts` |
+| POST | `/api/v1/accounting/journal-entries/:id/reverse` | accounting:a | token | — | — | 5 | `server/src/routes/ledger.ts` |
 | GET | `/api/v1/accounting/journal-entries/export` | accounting:? | token | `journalEntries` | — | 4 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/accounting/journal-items/:kind/:id` | accounting:v | token | — | — | 1 | `server/src/routes/journal-items.ts` |
 | GET | `/api/v1/accounting/journals` | accounting:? | token | `accountJournals` | — | 4 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |

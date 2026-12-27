@@ -12,7 +12,7 @@
 
 # Domain — Invoicing and payments
 
-**Status:** GENERATED · **Capability:** CAP-BILLING · **Sources as of:** 2026-12-26
+**Status:** GENERATED · **Capability:** CAP-BILLING · **Sources as of:** 2026-12-27
 
 ## Purpose and scope
 
@@ -71,7 +71,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/credit-notes/:id` | invoices:v | explicit | — | 3 |
 | POST | `/api/v1/credit-notes/:id/cancel` | invoices:e | explicit | — | 2 |
 | POST | `/api/v1/credit-notes/:id/card-refund` | payments:c | explicit | yes | 5 |
-| POST | `/api/v1/credit-notes/:id/issue` | invoices:e | explicit | — | 17 |
+| POST | `/api/v1/credit-notes/:id/issue` | invoices:e | explicit | — | 18 |
 | POST | `/api/v1/credit-notes/:id/refund` | payments:c | explicit | yes | 9 |
 | GET | `/api/v1/daily-close` | payments:v | explicit | — | 3 |
 | POST | `/api/v1/daily-close` | payments:a | explicit | yes | 3 |
@@ -81,7 +81,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/debit-notes/:id/credit-notes` | invoices:e | explicit | yes | 5 |
 | POST | `/api/v1/debit-notes/:id/issue` | invoices:e | explicit | — | 7 |
 | POST | `/api/v1/debit-notes/:id/payments` | payments:c | explicit | yes | 6 |
-| POST | `/api/v1/estimates/:id/invoice` | invoices:c | explicit | yes | 14 |
+| POST | `/api/v1/estimates/:id/invoice` | invoices:c | explicit | yes | 15 |
 | POST | `/api/v1/gateway-payments/:id/apply` | payments:c | explicit | — | 1 |
 | POST | `/api/v1/gateway-payments/:id/cancel` | payments:c | explicit | — | 1 |
 | POST | `/api/v1/gateway-payments/:id/confirm` | payments:c | explicit | — | 6 |
@@ -93,26 +93,26 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/invoice-lines/:id` | invoices:? | generated | — | 2 |
 | GET | `/api/v1/invoice-lines/:id/history` | invoices:v | explicit | — | 1 |
 | GET | `/api/v1/invoice-lines/export` | invoices:? | generated | — | 2 |
-| GET | `/api/v1/invoices` | invoices:? | generated | — | 27 |
-| POST | `/api/v1/invoices` | invoices:c | explicit | yes | 81 |
-| GET | `/api/v1/invoices/:id` | invoices:? | generated | — | 34 |
-| PATCH | `/api/v1/invoices/:id` | invoices:e | explicit | — | 16 |
+| GET | `/api/v1/invoices` | invoices:? | generated | — | 28 |
+| POST | `/api/v1/invoices` | invoices:c | explicit | yes | 82 |
+| GET | `/api/v1/invoices/:id` | invoices:? | generated | — | 35 |
+| PATCH | `/api/v1/invoices/:id` | invoices:e | explicit | — | 17 |
 | DELETE | `/api/v1/invoices/:id/apply-discount-code` | invoices:c | explicit | — | 2 |
 | POST | `/api/v1/invoices/:id/apply-discount-code` | invoices:c | explicit | — | 2 |
 | POST | `/api/v1/invoices/:id/checkout` | payments:c | explicit | yes | 7 |
 | GET | `/api/v1/invoices/:id/credit-notes` | invoices:v | explicit | — | 2 |
-| POST | `/api/v1/invoices/:id/credit-notes` | invoices:e | explicit | yes | 16 |
+| POST | `/api/v1/invoices/:id/credit-notes` | invoices:e | explicit | yes | 17 |
 | GET | `/api/v1/invoices/:id/debit-notes` | invoices:v | explicit | — | 2 |
 | POST | `/api/v1/invoices/:id/debit-notes` | invoices:e | explicit | yes | 7 |
 | GET | `/api/v1/invoices/:id/gateway-payments` | payments:v | explicit | — | 2 |
 | GET | `/api/v1/invoices/:id/history` | invoices:v | explicit | — | 1 |
-| POST | `/api/v1/invoices/:id/issue` | invoices:e | explicit | — | 55 |
-| GET | `/api/v1/invoices/:id/lines` | invoices:v | explicit | — | 8 |
+| POST | `/api/v1/invoices/:id/issue` | invoices:e | explicit | — | 56 |
+| GET | `/api/v1/invoices/:id/lines` | invoices:v | explicit | — | 9 |
 | GET | `/api/v1/invoices/:id/payments` | payments:v | explicit | — | 6 |
 | POST | `/api/v1/invoices/:id/payments` | payments:c | explicit | yes | 39 |
-| GET | `/api/v1/invoices/default-due-date` | invoices:c | explicit | — | 27 |
-| GET | `/api/v1/invoices/export` | invoices:? | generated | — | 23 |
-| GET | `/api/v1/invoices/summary` | invoices:v | explicit | — | 29 |
+| GET | `/api/v1/invoices/default-due-date` | invoices:c | explicit | — | 28 |
+| GET | `/api/v1/invoices/export` | invoices:? | generated | — | 24 |
+| GET | `/api/v1/invoices/summary` | invoices:v | explicit | — | 30 |
 | GET | `/api/v1/payments` | payments:? | generated | — | 8 |
 | GET | `/api/v1/payments/:id` | payments:? | generated | — | 5 |
 | GET | `/api/v1/payments/:id/history` | payments:v | explicit | — | 1 |

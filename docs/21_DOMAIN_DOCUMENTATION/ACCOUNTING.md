@@ -12,7 +12,7 @@
 
 # Domain — Accounting and finance
 
-**Status:** GENERATED · **Capability:** CAP-ACCOUNTING · **Sources as of:** 2026-12-26
+**Status:** GENERATED · **Capability:** CAP-ACCOUNTING · **Sources as of:** 2026-12-27
 
 ## Purpose and scope
 
@@ -84,11 +84,11 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/accounting/expenses/export` | expenses:? | generated | — | 3 |
 | GET | `/api/v1/accounting/expenses/summary` | expenses:v | explicit | — | 6 |
 | GET | `/api/v1/accounting/journal-entries` | accounting:? | generated | — | 8 |
-| POST | `/api/v1/accounting/journal-entries` | accounting:c | explicit | — | 10 |
+| POST | `/api/v1/accounting/journal-entries` | accounting:c | explicit | — | 11 |
 | GET | `/api/v1/accounting/journal-entries/:id` | accounting:? | generated | — | 4 |
 | GET | `/api/v1/accounting/journal-entries/:id/history` | accounting:v | explicit | — | 1 |
 | GET | `/api/v1/accounting/journal-entries/:id/lines` | accounting:v | explicit | — | 1 |
-| POST | `/api/v1/accounting/journal-entries/:id/reverse` | accounting:a | explicit | — | 4 |
+| POST | `/api/v1/accounting/journal-entries/:id/reverse` | accounting:a | explicit | — | 5 |
 | GET | `/api/v1/accounting/journal-entries/export` | accounting:? | generated | — | 4 |
 | GET | `/api/v1/accounting/journal-items/:kind/:id` | accounting:v | explicit | — | 1 |
 | GET | `/api/v1/accounting/journals` | accounting:? | generated | — | 4 |
