@@ -12,14 +12,14 @@
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
     "suites": 1390,
-    "cases": 13216,
+    "cases": 13218,
     "byKind": {
       "INVENTORY_INTEGRITY": 504,
       "ACCESSIBILITY": 22,
       "E2E": 992,
       "FINANCIAL_INTEGRITY": 926,
       "SECURITY": 365,
-      "UNIT_OR_API": 9614,
+      "UNIT_OR_API": 9616,
       "DATA_FIDELITY": 27,
       "CONTRACT": 766
     }
@@ -32399,9 +32399,11 @@
         "binds the link to the estimate's customer and revocation evidence to its version",
         "does not remind a fresh link on the next tick",
         "finds a due link under forced RLS and sends a link that actually opens it",
+        "says nothing to a customer who turned estimate texts off, and leaves the link alone",
+        "sends no reminder in the last hour, whose text would have to say 0 hours",
         "leaves the old token live when the provider refuses the reminder"
       ],
-      "caseCount": 12,
+      "caseCount": 14,
       "touches": [
         {
           "method": null,
@@ -32500,7 +32502,7 @@
         "reminder shape"
       ],
       "cases": [
-        "returns a 256-bit token and stamps expires_at 24h out",
+        "returns a 22-letter code and stamps expires_at 24h out",
         "stores only the SHA-256 hash, never the plaintext",
         "invalidates any prior active link for the same estimate",
         "returns the link for a valid token",

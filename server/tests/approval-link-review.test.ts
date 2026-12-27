@@ -474,6 +474,48 @@ describe('findings 7, 8 and 9: the reminder worker', () => {
     expect(transport.messagesFor(phone)).toHaveLength(1)
   })
 
+  it('says nothing to a customer who turned estimate texts off, and leaves the link alone', async () => {
+    const phone = await freshPhone()
+    const est = await freshEstimate()
+    const link = await issue(est.id)
+    await backdate(link.id, 9)
+    const preference = (enabled: boolean) =>
+      inSeedOrg((tx) =>
+        tx.execute(sql`
+          insert into customer_notification_preferences (id, org_id, customer_id, channel, event, enabled)
+          values (${ulid()}, ${template.orgId}, ${template.customerId}, 'sms', 'estimate', ${enabled})
+          on conflict (org_id, customer_id, channel, event) where deleted_at is null do update set enabled = excluded.enabled`),
+      )
+    await preference(false)
+    try {
+      await tick()
+      expect(transport.messagesFor(phone)).toEqual([])
+      expect((await linkRow(link.id)).reminderCount).toBe(0)
+      expect((await pub('GET', link.token)).statusCode).toBe(200)
+    } finally {
+      await preference(true)
+    }
+    await tick()
+    expect(transport.messagesFor(phone)).toHaveLength(1)
+  })
+
+  it('sends no reminder in the last hour, whose text would have to say 0 hours', async () => {
+    const phone = await freshPhone()
+    const est = await freshEstimate()
+    const link = await issue(est.id)
+    await backdate(link.id, 9)
+    const expireIn = (minutes: number) =>
+      inSeedOrg((tx) =>
+        tx.execute(sql`update approval_links set expires_at = now() + make_interval(mins => ${minutes}) where id = ${link.id}`),
+      )
+    await expireIn(59)
+    await tick()
+    expect(transport.messagesFor(phone)).toEqual([])
+    await expireIn(119)
+    await tick()
+    expect(transport.messagesFor(phone)[0]).toMatch(/ 1h left to sign /)
+  })
+
   it('leaves the old token live when the provider refuses the reminder', async () => {
     const phone = await freshPhone()
     const est = await freshEstimate()

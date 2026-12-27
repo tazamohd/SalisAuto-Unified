@@ -136,7 +136,8 @@ export type EstimateCustomerSignResult = z.infer<typeof estimateCustomerSignResu
  *  again — the database only stores its hash. */
 export const approvalLinkIssued = z.object({
   id: z.string(),
-  token: z.string().min(32),
+  /** 22 letters and digits: the registered SMS text takes no longer a value. */
+  token: z.string().min(22),
   url: z.string().url(),
   expiresAt: isoDateTime,
   estimateVersion: z.number().int().min(0),
