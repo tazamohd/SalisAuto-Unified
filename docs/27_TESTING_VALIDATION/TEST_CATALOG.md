@@ -12,7 +12,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-12-27
 
-1393 spec files containing 13249 test cases.
+1394 spec files containing 13260 test cases.
 
 ## What this document claims, and what it does not
 
@@ -22,7 +22,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
-| UNIT_OR_API | 1010 | 9624 | Handler behaviour, repository seam, presentation |
+| UNIT_OR_API | 1011 | 9635 | Handler behaviour, repository seam, presentation |
 | E2E | 157 | 992 | Whole journeys through the browser, including content assertions |
 | FINANCIAL_INTEGRITY | 88 | 949 | Money arithmetic, VAT, invoice and payment consistency |
 | CONTRACT | 68 | 766 | The shared rule functions both sides depend on |
@@ -35,8 +35,8 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Surface | Suites | Cases |
 | --- | --- | --- |
-| server | 471 | 5980 |
-| app | 694 | 5738 |
+| server | 471 | 5981 |
+| app | 695 | 5748 |
 | browser | 176 | 1124 |
 
 ## Suites
@@ -441,6 +441,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/component/job-cards-stage-filter.test.tsx` | UNIT_OR_API | 7 | owner |
 | `app/tests/component/job-cards-totals.test.tsx` | UNIT_OR_API | 9 | owner, qc, technician |
 | `app/tests/component/job-detail-dod.test.tsx` | UNIT_OR_API | 9 | — |
+| `app/tests/component/journal-entry-below-zero-and-reverse.test.tsx` | UNIT_OR_API | 10 | accountant, owner, manager |
 | `app/tests/component/journal-entry-search.test.tsx` | UNIT_OR_API | 5 | accountant |
 | `app/tests/component/live-service-tracking.test.tsx` | UNIT_OR_API | 3 | qc, advisor |
 | `app/tests/component/loaner-vehicles.test.tsx` | UNIT_OR_API | 4 | frontdesk |
@@ -1220,7 +1221,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `server/tests/ledger-posting.test.ts` | UNIT_OR_API | 7 | accountant, procurement |
 | `server/tests/ledger-reports.test.ts` | UNIT_OR_API | 12 | accountant, owner, frontdesk, advisor, manager |
 | `server/tests/ledger-workshop-day.test.ts` | UNIT_OR_API | 11 | owner, accountant, procurement |
-| `server/tests/ledger.test.ts` | UNIT_OR_API | 11 | accountant, technician, owner |
+| `server/tests/ledger.test.ts` | UNIT_OR_API | 12 | accountant, technician, owner |
 | `server/tests/lifecycle-transitions.test.ts` | UNIT_OR_API | 27 | owner, accountant |
 | `server/tests/line-quantity.test.ts` | UNIT_OR_API | 22 | advisor, accountant, owner |
 | `server/tests/list-count-ceiling.test.ts` | UNIT_OR_API | 4 | owner |

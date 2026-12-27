@@ -83,7 +83,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/accounting/expenses/:id/pay` | expenses:e | explicit | — | 6 |
 | GET | `/api/v1/accounting/expenses/export` | expenses:? | generated | — | 3 |
 | GET | `/api/v1/accounting/expenses/summary` | expenses:v | explicit | — | 6 |
-| GET | `/api/v1/accounting/journal-entries` | accounting:? | generated | — | 8 |
+| GET | `/api/v1/accounting/journal-entries` | accounting:? | generated | — | 9 |
 | POST | `/api/v1/accounting/journal-entries` | accounting:c | explicit | — | 10 |
 | GET | `/api/v1/accounting/journal-entries/:id` | accounting:? | generated | — | 4 |
 | GET | `/api/v1/accounting/journal-entries/:id/history` | accounting:v | explicit | — | 1 |

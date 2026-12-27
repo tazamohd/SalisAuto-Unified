@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1393,
-    "cases": 13249,
+    "suites": 1394,
+    "cases": 13260,
     "byKind": {
       "INVENTORY_INTEGRITY": 504,
       "ACCESSIBILITY": 22,
       "E2E": 992,
       "FINANCIAL_INTEGRITY": 949,
       "SECURITY": 365,
-      "UNIT_OR_API": 9624,
+      "UNIT_OR_API": 9635,
       "DATA_FIDELITY": 27,
       "CONTRACT": 766
     }
@@ -14431,6 +14431,35 @@
         }
       ],
       "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-JOURNAL-ENTRY-BELOW-ZERO-AND-REVERSE-TEST-TSX",
+      "file": "app/tests/component/journal-entry-below-zero-and-reverse.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "posting an entry that would take cash below zero",
+        "reversing an entry from the Journal Entries screen"
+      ],
+      "cases": [
+        "names the account, its balance now and after, and posts once confirmed",
+        "posts nothing when the reader goes back, and keeps the form",
+        "does not name an account an entry lifts while it is still below zero",
+        "finds an account past the first page",
+        "says the balances were not checked, and still posts, when they cannot be read",
+        "asks in Arabic on a phone",
+        "never offers it to a manager",
+        "shows the lines, needs a reason, sends no date, and then shows both entries",
+        "shows a refusal in the server’s own words and stays open",
+        "is on the phone card too, in Arabic"
+      ],
+      "caseCount": 10,
+      "touches": [],
+      "touchesRoles": [
+        "accountant",
+        "owner",
+        "manager"
+      ]
     },
     {
       "id": "TS-APP-TESTS-COMPONENT-JOURNAL-ENTRY-SEARCH-TEST-TSX",
@@ -49969,13 +49998,14 @@
         "is accounting:c — a technician cannot post one",
         "posts the mirror of every line and returns both balances to where they were",
         "reverses an entry once, and refuses to reverse a reversal",
+        "lists what posted each entry, and marks one that has been reversed",
         "needs a reason, and is accounting:a — an accountant has it, a technician does not",
         "lists months with no stored row as open",
         "locks a month, then refuses every posting dated into it — a manual entry and an invoice alike",
         "refuses a second lock, reopens only with a reason, and lets the month be posted into again",
         "refuses a period that is not a month, and is accounting:a"
       ],
-      "caseCount": 11,
+      "caseCount": 12,
       "touches": [
         {
           "method": "POST",
@@ -49991,6 +50021,11 @@
           "method": "POST",
           "path": "/accounting/journal-entries/${created.body._id}/reverse",
           "norm": "accounting/journal-entries/*/reverse"
+        },
+        {
+          "method": "GET",
+          "path": "/accounting/journal-entries",
+          "norm": "accounting/journal-entries"
         },
         {
           "method": "GET",

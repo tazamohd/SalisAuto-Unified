@@ -34,7 +34,7 @@
 | POST | `/api/v1/accounting/coa/bulk-delete` | accounting:? | token | `chartOfAccounts` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/accounting/coa/bulk-update` | accounting:? | token | `chartOfAccounts` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/accounting/coa/export` | accounting:? | token | `chartOfAccounts` | — | 3 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| GET | `/api/v1/accounting/journal-entries` | accounting:? | token | `journalEntries` | — | 8 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/accounting/journal-entries` | accounting:? | token | `journalEntries` | — | 9 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/accounting/journal-entries` | accounting:c | token | — | — | 10 | `server/src/routes/ledger.ts` |
 | GET | `/api/v1/accounting/journal-entries/:id` | accounting:? | token | `journalEntries` | — | 4 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/accounting/journal-entries/:id/history` | accounting:v | token | — | — | 1 | `server/src/routes/history.ts` |

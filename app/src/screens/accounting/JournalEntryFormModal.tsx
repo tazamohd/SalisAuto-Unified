@@ -25,6 +25,12 @@
  *     can never enable a submission the server would refuse for being
  *     unbalanced.
  *
+ *  **Cash and bank accounts are looked at before posting** (FI6). If the entry
+ *  would leave one below zero the form names it, with its balance now and
+ *  after, and asks. It is a warning: the server accepts such an entry, and when
+ *  the balances cannot be read the entry posts and the reader is told that they
+ *  were not checked.
+ *
  *  Why a grid rather than Odoo's full line editor: the amount goes on one side
  *  of one line, there is no journal picker (a manual entry is posted in the
  *  seeded `MISC` journal, as the expense and payroll postings already are), no
@@ -41,6 +47,7 @@ import { useToast } from '@/components/ui/Toast'
 import { useOpeningDay } from '@/lib/workshopTimeZone'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { fromHalalas } from '@/screens/finance/money'
+import { accountsBelowZero, readCashAccounts, type BelowZero } from './cash-below-zero'
 import {
   emptyLine,
   halalasOf,
@@ -67,7 +74,7 @@ export function JournalEntryFormModal({
    *  ledger it is showing. */
   onPosted?: (code: string) => void
 }) {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const toast = useToast()
   /* The workshop's own day until the user picks one. */
   const openingDay = useOpeningDay(open)
@@ -78,6 +85,8 @@ export function JournalEntryFormModal({
   const [lines, setLines] = useState<DraftLine[]>([emptyLine(), emptyLine()])
   const [pending, setPending] = useState(false)
   const [failure, setFailure] = useState<string | null>(null)
+  /** The accounts this entry would take below zero, while the reader decides. */
+  const [belowZero, setBelowZero] = useState<BelowZero[] | null>(null)
 
   const totals = useMemo(() => totalsOf(lines), [lines])
   const ready = ledgerWritable && !totals.failure && narration.trim().length > 0 && !pending
@@ -100,11 +109,25 @@ export function JournalEntryFormModal({
     onClose()
   }
 
-  const submit = async () => {
+  const submit = async (confirmed = false) => {
     setFailure(null)
     /* A retry after a refusal posts the date it first sent. */
     setEntryDate(entryDate)
     setPending(true)
+    let unchecked = false
+    if (!confirmed) {
+      try {
+        const below = accountsBelowZero(await readCashAccounts(), lines)
+        if (below.length > 0) {
+          setBelowZero(below)
+          setPending(false)
+          return
+        }
+      } catch {
+        unchecked = true
+      }
+    }
+    setBelowZero(null)
     try {
       const posted = await ledger.createEntry({
         entryDate,
@@ -133,7 +156,9 @@ export function JournalEntryFormModal({
       })
       toast.show({
         title: t('Journal entry posted'),
-        description: posted.code,
+        description: unchecked
+          ? `${posted.code} · ${t('The cash and bank balances could not be read, so they were not checked.')}`
+          : posted.code,
       })
       onPosted?.(posted.code)
       reset()
@@ -146,6 +171,7 @@ export function JournalEntryFormModal({
   }
 
   return (
+    <>
     <Modal
       open={open}
       onClose={close}
@@ -310,5 +336,44 @@ export function JournalEntryFormModal({
         ) : null}
       </div>
     </Modal>
+    {belowZero ? (
+      <Modal
+        open
+        onClose={() => setBelowZero(null)}
+        variant="lifecycle"
+        sheet="bottom"
+        icon="AlertTriangle"
+        title="This entry takes an account below zero"
+        description={t('Check the amounts before posting. The entry can still be posted as it is.')}
+        footer={
+          <>
+            <Button variant="subtle" size="lg" onClick={() => setBelowZero(null)}>
+              {t('Go back')}
+            </Button>
+            <Button size="lg" onClick={() => void submit(true)}>
+              {t('Post anyway')}
+            </Button>
+          </>
+        }
+      >
+        <ul className="m-0 flex list-none flex-col gap-3 p-0">
+          {belowZero.map((account) => (
+            <li key={account.code} className="flex flex-col gap-1 text-[13px]">
+              <span className="font-semibold text-heading">
+                <span dir="ltr" className="font-mono">{account.code}</span> {rtl ? account.nameAr : account.name}
+              </span>
+              <span className="text-muted">
+                {t('Balance now')} <Money sar={fromHalalas(account.nowHalalas)} className="text-heading" />
+              </span>
+              <span className="text-muted">
+                {t('Balance after')}{' '}
+                <Money sar={fromHalalas(account.afterHalalas)} className="font-semibold text-salis-orange-ink" />
+              </span>
+            </li>
+          ))}
+        </ul>
+      </Modal>
+    ) : null}
+    </>
   )
 }
