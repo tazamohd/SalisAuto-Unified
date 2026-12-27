@@ -12,7 +12,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-12-27
 
-1390 spec files containing 13216 test cases.
+1391 spec files containing 13225 test cases.
 
 ## What this document claims, and what it does not
 
@@ -22,7 +22,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
-| UNIT_OR_API | 1009 | 9614 | Handler behaviour, repository seam, presentation |
+| UNIT_OR_API | 1010 | 9623 | Handler behaviour, repository seam, presentation |
 | E2E | 157 | 992 | Whole journeys through the browser, including content assertions |
 | FINANCIAL_INTEGRITY | 86 | 926 | Money arithmetic, VAT, invoice and payment consistency |
 | CONTRACT | 68 | 766 | The shared rule functions both sides depend on |
@@ -36,7 +36,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | Surface | Suites | Cases |
 | --- | --- | --- |
 | server | 471 | 5977 |
-| app | 691 | 5708 |
+| app | 692 | 5717 |
 | browser | 176 | 1124 |
 
 ## Suites
@@ -819,6 +819,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/technician-repair-panel.test.tsx` | UNIT_OR_API | 4 | technician |
 | `app/tests/test-account.test.tsx` | UNIT_OR_API | 23 | test, superadmin, owner, manager, advisor, technician, qc, parts, accountant, hr, frontdesk, callcenter, procurement, supplier, customer |
 | `app/tests/tool-rules.test.ts` | CONTRACT | 19 | — |
+| `app/tests/two-step-sign-in.test.tsx` | UNIT_OR_API | 9 | technician, customer |
 | `app/tests/unit/auth-endpoints.test.ts` | UNIT_OR_API | 7 | — |
 | `app/tests/unit/branding-contract-parity.test.ts` | CONTRACT | 2 | — |
 | `app/tests/unit/call-log-transitions.test.ts` | UNIT_OR_API | 7 | — |

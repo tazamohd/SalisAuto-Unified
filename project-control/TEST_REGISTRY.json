@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1390,
-    "cases": 13216,
+    "suites": 1391,
+    "cases": 13225,
     "byKind": {
       "INVENTORY_INTEGRITY": 504,
       "ACCESSIBILITY": 22,
       "E2E": 992,
       "FINANCIAL_INTEGRITY": 926,
       "SECURITY": 365,
-      "UNIT_OR_API": 9614,
+      "UNIT_OR_API": 9623,
       "DATA_FIDELITY": 27,
       "CONTRACT": 766
     }
@@ -26158,6 +26158,56 @@
         }
       ],
       "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-TESTS-TWO-STEP-SIGN-IN-TEST-TSX",
+      "file": "app/tests/two-step-sign-in.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "turning two-step sign-in on",
+        "when it is already on",
+        "refusals",
+        "where it is shown"
+      ],
+      "cases": [
+        "shows the QR and the key, refuses a wrong code, then turns on with the right one",
+        "shows the recovery codes once, copies them, and keeps them nowhere",
+        "says so when the browser will not copy",
+        "gives new recovery codes for a code from the app",
+        "turns off for a code, not before",
+        "offers nothing on a server with no encryption key, and says why",
+        "says the same when the server answers 503 to the press",
+        "reads in Arabic, refusals included",
+        "has no card for a customer"
+      ],
+      "caseCount": 9,
+      "touches": [
+        {
+          "method": null,
+          "path": "/enrol",
+          "norm": "enrol"
+        },
+        {
+          "method": null,
+          "path": "/confirm",
+          "norm": "confirm"
+        },
+        {
+          "method": null,
+          "path": "/recovery-codes",
+          "norm": "recovery-codes"
+        },
+        {
+          "method": null,
+          "path": "/disable",
+          "norm": "disable"
+        }
+      ],
+      "touchesRoles": [
+        "technician",
+        "customer"
+      ]
     },
     {
       "id": "TS-APP-TESTS-UNIT-AUTH-ENDPOINTS-TEST-TS",
