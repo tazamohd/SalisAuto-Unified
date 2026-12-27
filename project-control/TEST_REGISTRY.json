@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1399,
-    "cases": 13279,
+    "suites": 1401,
+    "cases": 13285,
     "byKind": {
       "INVENTORY_INTEGRITY": 504,
       "ACCESSIBILITY": 22,
-      "E2E": 994,
+      "E2E": 999,
       "FINANCIAL_INTEGRITY": 926,
       "SECURITY": 365,
-      "UNIT_OR_API": 9675,
+      "UNIT_OR_API": 9676,
       "DATA_FIDELITY": 27,
       "CONTRACT": 766
     }
@@ -2473,6 +2473,57 @@
           "method": null,
           "path": "/workshop-check-in",
           "norm": "workshop-check-in"
+        }
+      ],
+      "touchesRoles": [
+        "owner"
+      ]
+    },
+    {
+      "id": "TS-APP-E2E-LIVE-SAL-12-MISSING-ESTIMATE-SPEC-TS",
+      "file": "app/e2e/live/sal-12-missing-estimate.spec.ts",
+      "kind": "E2E",
+      "surface": "browser",
+      "describes": [],
+      "cases": [
+        "SAL-12-live-link-without-an-estimate-shows-only-the-missing-link-state",
+        "SAL-12-live-valid-link-shows-the-servers-lines-and-total"
+      ],
+      "caseCount": 2,
+      "touches": [
+        {
+          "method": null,
+          "path": "/customer-approval",
+          "norm": "customer-approval"
+        }
+      ],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-E2E-LIVE-SAL-22-EMPTY-JOB-SECTIONS-SPEC-TS",
+      "file": "app/e2e/live/sal-22-empty-job-sections.spec.ts",
+      "kind": "E2E",
+      "surface": "browser",
+      "describes": [],
+      "cases": [
+        "SAL-22-live-new-job-card-empty-sections-name-what-is-missing"
+      ],
+      "caseCount": 1,
+      "touches": [
+        {
+          "method": null,
+          "path": "/job-detail",
+          "norm": "job-detail"
+        },
+        {
+          "method": null,
+          "path": "/job-card-detail",
+          "norm": "job-card-detail"
+        },
+        {
+          "method": null,
+          "path": "/diagnostic-report",
+          "norm": "diagnostic-report"
         }
       ],
       "touchesRoles": [
@@ -6783,7 +6834,8 @@
         "SAL-09 — a count is not money",
         "SAL-D2 — staff may decide a draft",
         "SAL-10 — a licence is not a connection",
-        "SAL-12 — a link with no estimate behind it"
+        "SAL-12 — a link with no estimate behind it",
+        "SAL-23 — the phone job search in Arabic"
       ],
       "cases": [
         "SAL-07 — a paid invoice is final",
@@ -6805,9 +6857,11 @@
         "SAL-12 — a link with no estimate behind it",
         "SAL-12-missing-estimate-renders-only-missing-link-state",
         "SAL-12-valid-estimate-preview-remains-intact",
-        "SAL-12-an-unknown-estimate-is-not-treated-as-valid"
+        "SAL-12-an-unknown-estimate-is-not-treated-as-valid",
+        "SAL-23 — the phone job search in Arabic",
+        "SAL-23-arabic-mobile-job-search-placeholder-label-and-layout"
       ],
-      "caseCount": 20,
+      "caseCount": 22,
       "touches": [
         {
           "method": null,
@@ -14388,6 +14442,7 @@
         "says the read failed, in an alert whose Retry reads again, and draws no table",
         "tells a garage with no cards how the first one is opened",
         "says a search matched nothing, and Clear filters brings the cards back",
+        "SAL-22-filtered-empty-copy-remains-filter-specific",
         "marks the table busy while the read is in flight, without an empty state or rows",
         "draws each card with its number, customer and vehicle, and no table",
         "shows the same empty state on the phone",
@@ -14396,7 +14451,7 @@
         "writes both empty states in Arabic",
         "writes the no-match state and its way out in Arabic"
       ],
-      "caseCount": 10,
+      "caseCount": 11,
       "touches": [
         {
           "method": null,
@@ -14480,6 +14535,7 @@
       "describes": [
         "Job Detail — load states",
         "Job Detail — desktop and phone",
+        "Job Detail — empty sections",
         "Job Detail — Arabic, right to left"
       ],
       "cases": [
