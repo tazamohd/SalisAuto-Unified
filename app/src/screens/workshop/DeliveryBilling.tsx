@@ -13,6 +13,7 @@ import { useToast } from '@/components/ui/Toast'
 import { cn } from '@/lib/cn'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
+import { invoiceIsLate, invoiceStatusLabel } from '@/screens/finance/invoice-status'
 import { queryKeys, type RowOf } from '@/data/useCollection'
 import { isLive } from '@/data/repository'
 import type { EstimateRow, InvoiceRow } from '@/data/repository'
@@ -26,7 +27,6 @@ import {
 } from '@/screens/finance/api'
 import { fromHalalas, invoiceMoney, lineUnitHalalas, roundHalfUp } from '@/screens/finance/money'
 import { bilingualReason } from '@/lib/refusal-text'
-import { invoiceIsLate } from '@/screens/finance/invoice-status'
 import { useInvoiceDueDate } from '@/screens/finance/useInvoiceDueDate'
 import { zatcaLabel } from '@/screens/finance/zatca-label'
 import {
@@ -445,7 +445,7 @@ export function DeliveryBilling({
                 <div className="flex min-w-0 flex-col gap-1">
                   <span className="flex min-w-0 flex-wrap items-center gap-2">
                     <MonoId id={row.id} />
-                    <StatusChip tone={statusTone(row.status)}>{t(row.status.replace(/_/g, ' '))}</StatusChip>
+                    <StatusChip tone={statusTone(row.status)}>{t(invoiceStatusLabel(row.status))}</StatusChip>
                     {invoiceIsLate(row) && row.status !== 'overdue' ? <StatusChip tone="attention">{t('Overdue')}</StatusChip> : null}
                   </span>
                   {row.balanceHalalas != null && statesAmountDue(row.status) ? (
@@ -582,7 +582,8 @@ export function InvoicePreview({
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center gap-2">
         <MonoId id={invoice.id} />
-        <StatusChip tone={statusTone(invoice.status)}>{t(invoice.status.replace(/_/g, ' '))}</StatusChip>
+        <StatusChip tone={statusTone(invoice.status)}>{t(invoiceStatusLabel(invoice.status))}</StatusChip>
+        {invoiceIsLate(invoice) && invoice.status !== 'overdue' ? <StatusChip tone="attention">{t('Overdue')}</StatusChip> : null}
         <StatusChip tone={invoice.zatcaStatus === 'rejected' ? 'attention' : 'neutral'}>
           {t(zatcaLabel(invoice.status, invoice.zatcaStatus))}
         </StatusChip>

@@ -23,7 +23,7 @@ import { useSession } from '@/providers/SessionProvider'
 import { useToast } from '@/components/ui/Toast'
 import { invoiceMoney, toHalalas } from '@/screens/finance/money'
 import { statusText } from '@/screens/workshop/CalendarGrid'
-import { invoiceIsLate } from '@/screens/finance/invoice-status'
+import { invoiceStanding } from '@/screens/finance/invoice-status'
 import { AppointmentForm } from '@/screens/workshop/AppointmentForm'
 import { CustomerFormModal } from './CustomerForm'
 import { VehicleFormModal } from './VehicleForm'
@@ -86,20 +86,6 @@ type Appointment = RowOf<'appointments'>
 const NOT_BILLED = new Set(['draft', 'cancelled', 'rejected'])
 /** Invoices with money still owed on them. */
 const OWED = new Set(['unpaid', 'partial', 'overdue'])
-
-/** An invoice status in words. The same labels the invoice register uses; an
- *  unknown status is shown as it came rather than guessed at. */
-const INVOICE_STATUS: Record<string, string> = {
-  draft: 'Draft',
-  pending_clearance: 'Pending Clearance',
-  rejected: 'Rejected',
-  unpaid: 'Unpaid',
-  partial: 'Partial',
-  paid: 'Paid',
-  overdue: 'Overdue',
-  cancelled: 'Cancelled',
-  credited: 'Credited',
-}
 
 /** Two letters for the avatar, from the customer's own name. */
 function initialsOf(name: string): string {
@@ -363,7 +349,7 @@ export function CustomerDetail() {
           ),
           detail: (
             <>
-              {t(invoiceIsLate(invoice) ? 'Overdue' : (INVOICE_STATUS[invoice.status] ?? invoice.status))} · <Money halalas={invoiceMoney(invoice).totalHalalas} />
+              {t(invoiceStanding(invoice).label)} · <Money halalas={invoiceMoney(invoice).totalHalalas} />
             </>
           ),
           dot: OWED.has(invoice.status) ? 'orange' : 'done',
@@ -414,8 +400,8 @@ export function CustomerDetail() {
               <span className="text-xs text-muted">{t(invoice.due)}</span>
             </span>
             <Money halalas={invoiceMoney(invoice).totalHalalas} className="font-semibold text-heading" />
-            <StatusChip tone={toneOf(invoiceIsLate(invoice) ? 'overdue' : invoice.status)}>
-              {t(invoiceIsLate(invoice) ? 'Overdue' : (INVOICE_STATUS[invoice.status] ?? invoice.status))}
+            <StatusChip tone={toneOf(invoiceStanding(invoice).status)}>
+              {t(invoiceStanding(invoice).label)}
             </StatusChip>
           </Link>
         </li>

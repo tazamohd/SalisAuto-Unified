@@ -1,5 +1,6 @@
 import { StatusChip, type StatusTone } from '@/components/ui/StatusChip'
 import { usePreferences } from '@/providers/PreferencesProvider'
+import { INVOICE_STATUS_LABEL } from '@/screens/finance/invoice-status'
 
 /** Status pills for the registry screens — customers, vehicles, fleets,
  *  estimates and the invoice rows a customer's detail page lists.
@@ -61,7 +62,7 @@ export function FleetContractBadge({ value }: { value: string }) {
  *  unpaid. */
 export function InvoiceStatusBadge({ value, late = false }: { value: string; late?: boolean }) {
   if (value === 'paid') return <TintBadge tint="done" label="Paid" />
-  if (value === 'credited') return <TintBadge tint="slate" label="Credited" />
+  if (value === 'credited') return <TintBadge tint="slate" label={INVOICE_STATUS_LABEL.credited} />
   if (value === 'cancelled') return <TintBadge tint="slate" label="Cancelled" />
   if (late || value === 'overdue') return <TintBadge tint="orange" label="Overdue" />
   if (value === 'partial') return <TintBadge tint="bright" label="Partial" />
