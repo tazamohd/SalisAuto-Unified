@@ -5,9 +5,10 @@ import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { MobileCard, MobileCardHeader, MobilePageHeader } from '@/components/shell/MobileShell'
 import { isLive } from '@/data/repository'
-import { useCollection } from '@/data/useCollection'
+import { usePagedCollection } from '@/data/useCollection'
 import { EmptyState, ErrorState } from '@/components/ui/States'
 import { PageHeader } from '@/components/ui/PageHeader'
+import { activeJobCount, useJobStatusRead } from './role-counts'
 
 function getGreeting(t: (s: string) => string): string {
   const hour = new Date().getHours()
@@ -31,21 +32,25 @@ const QUICK_ACTIONS = [
  *  st !== 'cancelled'` for an active job, `status === 'unpaid' ||
  *  status === 'overdue'` for a pending invoice — rather than a new,
  *  unverified rule invented for this screen alone. The notifications stat is
- *  dropped rather than re-invented.
+ *  dropped rather than re-invented. Each figure is the server's count over every
+ *  row, not a tally of the first page (SAL-08).
  *
  *  A read that failed shows "—" for its figure, never 0, and the page carries
  *  an error with a retry (BLK-013 pack U): a zero is a claim about the
  *  workshop, and a failed read supports no claim. `empty` is true only when
  *  every read answered and there is nothing to count. */
 export function useQuickStats() {
-  const appointments = useCollection('appointments')
-  const jobs = useCollection('jobs')
-  const invoices = useCollection('invoices')
+  const appointments = usePagedCollection('appointments', { pageSize: 1 })
+  const jobs = useJobStatusRead()
+  const unpaid = usePagedCollection('invoices', { pageSize: 1, filter: { status: 'unpaid' } })
+  const overdue = usePagedCollection('invoices', { pageSize: 1, filter: { status: 'overdue' } })
+  const invoices = { isLoading: unpaid.isLoading || overdue.isLoading, isError: unpaid.isError || overdue.isError }
 
-  const loading = appointments.isLoading || jobs.isLoading || invoices.isLoading
-  const activeJobs = (jobs.data ?? []).filter((j) => j.st !== 'delivered' && j.st !== 'cancelled').length
-  const pendingInvoices = (invoices.data ?? []).filter((inv) => inv.status === 'unpaid' || inv.status === 'overdue').length
-  const appointmentCount = appointments.data?.length ?? 0
+  const reads = [appointments, jobs, unpaid, overdue]
+  const loading = reads.some((read) => read.isLoading)
+  const activeJobs = activeJobCount(jobs.counts) ?? 0
+  const pendingInvoices = (unpaid.data?.page.total ?? 0) + (overdue.data?.page.total ?? 0)
+  const appointmentCount = appointments.data?.page.total ?? 0
 
   const figure = (read: { isLoading: boolean; isError: boolean }, value: number) =>
     read.isLoading ? '…' : read.isError ? '—' : String(value)
@@ -55,7 +60,6 @@ export function useQuickStats() {
     { label: 'Active Jobs', value: figure(jobs, activeJobs), icon: 'Wrench', bg: 'var(--tint-bright)', fg: 'var(--salis-bright-ink)' },
     { label: 'Pending Invoices', value: figure(invoices, pendingInvoices), icon: 'FileText', bg: 'var(--tint-blue)', fg: 'var(--salis-blue)' },
   ]
-  const reads = [appointments, jobs, invoices]
   const isError = reads.some((read) => read.isError)
   const error = reads.find((read) => read.isError)?.error ?? null
   const refetch = () => {

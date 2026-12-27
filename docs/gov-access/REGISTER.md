@@ -1169,3 +1169,7 @@ port, adapter, credential, `gov_integrations` row or endpoint was added.
 **Removing a technician at the moment they are given work, checked, 2026-12-26** — none found, none added; no row in the table above changed. It is a lock inside the workshop's own database.
 
 **Job screens that act only on the chosen job card (API-043), checked, 2026-12-26** — none found, none added; no row in the table above changed. The screens read the workshop's own job cards.
+
+**Replaced parts, their warranty claims, and vehicle and customer histories (API-044), checked, 2026-12-27** — none found, none added; no row in the table above changed. A claim is a record in the workshop's own database; nothing is sent to a supplier or manufacturer.
+
+**One job card, one status on every view (SAL-08), checked, 2026-12-27** — none found, none added; no row in the table above changed. The dashboards read the workshop's own job cards.
