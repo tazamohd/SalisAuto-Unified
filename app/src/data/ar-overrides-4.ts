@@ -2298,4 +2298,10 @@ export const AR_OVERRIDES_4: Record<string, string> = {
   "Billed hours as a share of clocked hours (%)": "نسبة الساعات المفوترة إلى ساعات الحضور (%)",
   "Shown beside each technician’s efficiency on their page. Blank means no target is shown.": "يظهر بجانب كفاءة كل فني في صفحته. إذا تُرك فارغاً فلن يظهر أي هدف.",
   "Enter a whole number from 1 to 200.": "أدخل رقماً صحيحاً من 1 إلى 200.",
+  "Findings appear here once they are recorded.": "تظهر الملاحظات هنا بعد تسجيلها.",
+  "Labour appears here once it is added.": "تظهر بنود العمالة هنا بعد إضافتها.",
+  "Parts appear here once they are added.": "تظهر القطع هنا بعد إضافتها.",
+  "Actions appear here as people work on this job card.": "تظهر الإجراءات هنا مع تقدّم العمل على بطاقة العمل هذه.",
+  "Findings appear here once an inspection records them.": "تظهر الملاحظات هنا بعد أن يسجّلها الفحص.",
+  "The job card could not be read, so its findings are not known.": "تعذّرت قراءة بطاقة العمل، لذا فإن ملاحظاتها غير معروفة.",
 }
