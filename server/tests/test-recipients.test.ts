@@ -112,15 +112,21 @@ describe('who a live provider may message outside production', () => {
     expect(() => recipientPolicyFor(loaded, 'stage')).not.toThrow(/not-a-number/)
   })
 
-  it('is visible on the messaging status, and absent from it in production', () => {
+  it.each([
+    ['', 'restricted to 0 listed numbers'],
+    [TESTER, 'restricted to 1 listed number '],
+    [`${TESTER},+966500000002`, 'restricted to 2 listed numbers'],
+  ])('is stated on the messaging status, as is having no limit in production (%s)', (list, scope) => {
     const { fetchImpl } = countingFetch()
     const ledger = {} as MessageLedger
-    const loaded = config({ ...PROVIDERS.smsgate!, MESSAGING_TEST_RECIPIENTS: TESTER })
+    const loaded = config({ ...PROVIDERS.smsgate!, MESSAGING_TEST_RECIPIENTS: list })
     const stage = messagingTransportFor(loaded, { client: smsClientFor(loaded, recipientPolicyFor(loaded, 'stage'), fetchImpl)!, ledger })
-    expect(messagingStatus(loaded, stage).state).toContain('only the 1 number(s) in MESSAGING_TEST_RECIPIENTS')
+    expect(messagingStatus(loaded, stage).state).toContain(`recipients: ${scope}`)
+    expect(messagingStatus(loaded, stage).state).not.toContain('unrestricted')
 
     const live = config(PROVIDERS.smsgate!)
     const production = messagingTransportFor(live, { client: smsClientFor(live, recipientPolicyFor(live, 'production'), fetchImpl)!, ledger })
+    expect(messagingStatus(live, production).state).toContain('recipients: unrestricted (production)')
     expect(messagingStatus(live, production).state).not.toContain('MESSAGING_TEST_RECIPIENTS')
   })
 })

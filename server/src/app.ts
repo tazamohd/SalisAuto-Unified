@@ -201,6 +201,7 @@ import {
   createMessageLedger,
   createSmsSender,
   messagingTransportFor,
+  recipientScope,
   type MessagingTransport,
 } from './integrations/messaging'
 import { recipientPolicyFor, smsClientFor } from './integrations/test-recipients'
@@ -545,6 +546,12 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
    * simulated send. Outside production it reaches approved test numbers only. */
   const recipientPolicy = recipientPolicyFor(integrationConfig, deps.env.APP_ENV)
   const unifonic = smsClientFor(integrationConfig, recipientPolicy)
+  if (unifonic) {
+    app.log.info(
+      { appEnv: deps.env.APP_ENV, transport: integrationConfig.MESSAGING_TRANSPORT },
+      `live messaging provider connected; ${recipientScope(unifonic.testRecipients)}`,
+    )
+  }
   const messagingTransport =
     deps.messagingTransport ??
     messagingTransportFor(integrationConfig, unifonic ? { client: unifonic, ledger: messageLedger } : undefined)

@@ -901,14 +901,20 @@ export function messagingTransportFor(
   }
 }
 
+/** Who a live provider may message here, in words an owner can check before
+ *  sending. `testRecipients` is absent only on an unguarded client, which
+ *  `recipientPolicyFor` gives to production alone. */
+export function recipientScope(testRecipients: number | undefined): string {
+  return testRecipients === undefined
+    ? 'recipients: unrestricted (production)'
+    : `recipients: restricted to ${testRecipients} listed number${testRecipients === 1 ? '' : 's'} (MESSAGING_TEST_RECIPIENTS)`
+}
+
 export function messagingStatus(config: IntegrationConfig, transport: MessagingTransport): IntegrationStatus {
   const twilio = config.MESSAGING_TRANSPORT === 'twilio'
   const msegat = config.MESSAGING_TRANSPORT === 'msegat'
   const smsgate = config.MESSAGING_TRANSPORT === 'smsgate'
-  const restricted =
-    transport.configured && transport.testRecipients !== undefined
-      ? `; test environment: only the ${transport.testRecipients} number(s) in MESSAGING_TEST_RECIPIENTS can be reached`
-      : ''
+  const recipients = transport.configured && transport.name !== 'mock' ? `; ${recipientScope(transport.testRecipients)}` : ''
   return {
     id: 'messaging',
     configured: transport.configured,
@@ -927,7 +933,7 @@ export function messagingStatus(config: IntegrationConfig, transport: MessagingT
                 ? 'mock transport: dispatch accepted deterministically, no provider is called'
                 : config.MESSAGING_TRANSPORT === 'unifonic' || twilio || msegat || smsgate
                   ? `unconfigured: MESSAGING_TRANSPORT=${config.MESSAGING_TRANSPORT} but ${config.missing.messaging.join(', ')} missing`
-                  : 'unconfigured: campaign, automation and reminder dispatch refuse with 503 until a provider is deployed') + restricted,
+                  : 'unconfigured: campaign, automation and reminder dispatch refuse with 503 until a provider is deployed') + recipients,
     dependency: twilio
       ? 'SMS provider (Twilio)'
       : msegat
