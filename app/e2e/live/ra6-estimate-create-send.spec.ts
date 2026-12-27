@@ -68,8 +68,11 @@ test.describe('RA6 — an estimate is created and sent to the customer', () => {
     // The single-use link the server issued, shown once in the panel.
     const linkField = page.getByLabel('Approval link')
     await expect(linkField).toHaveValue(/token=/)
-    // The customer-signature chip moved off "Waiting".
-    await expect(page.getByText('Link sent')).toBeVisible()
+    // The customer-signature chip moved off "Waiting". This lane connects no
+    // messaging provider, so no text left the server and the chip says the
+    // link was created, not sent (W1).
+    await expect(page.getByText('Link created', { exact: true })).toBeVisible()
+    await expect(page.getByText('Link sent', { exact: true })).toHaveCount(0)
 
     /* ── The server's own record: sent, with the server-summed money. */
     const byJob = await request.get(`/api/v1/estimates?filter[jobCardId]=${encodeURIComponent(job._id)}&pageSize=10`, {
