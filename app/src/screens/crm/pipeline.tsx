@@ -41,11 +41,9 @@ export function LeadPipeline() {
     return map
   }, [leads])
 
-  /* `value` is the server's display string ("SAR 12,500"); a row that has not
-   * been through the server — the optimistic frame of a create, which carries
-   * only the submitted fields — has none, and `parseSar(undefined)` crashed
-   * the screen before the toast could show (SAL-02). `?? ''` reads as SAR 0
-   * for that one frame; every value in this file takes the same guard. */
+  /* `value` is the server's display string ("SAR 12,500"). A row without one
+   * reads as SAR 0 rather than crashing the board in `parseSar(undefined)`
+   * (SAL-02); every value in this file takes the same guard. */
   const openValue = useMemo(
     () =>
       leads

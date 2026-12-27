@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-26",
+  "generatedAt": "2026-12-27",
   "generator": "tools/docs/generators/control.mjs",
   "statusValues": [
     "MISSING",
@@ -1927,8 +1927,8 @@
     {
       "path": "27_TESTING_VALIDATION/TEST_CATALOG.md",
       "section": "27_TESTING_VALIDATION",
-      "bytes": 120482,
-      "lines": 1435,
+      "bytes": 120561,
+      "lines": 1436,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -3577,8 +3577,8 @@
     {
       "path": "ADR/0019-repository-seam.md",
       "section": "ADR",
-      "bytes": 3187,
-      "lines": 71,
+      "bytes": 3520,
+      "lines": 76,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,
@@ -4270,7 +4270,7 @@
     {
       "path": "developer/codebase-tour.md",
       "section": "developer",
-      "bytes": 17766,
+      "bytes": 17790,
       "lines": 347,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
@@ -9319,7 +9319,7 @@
     {
       "path": "system/adr/adr-001-react-spa.md",
       "section": "system",
-      "bytes": 14614,
+      "bytes": 14619,
       "lines": 160,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
@@ -9341,7 +9341,7 @@
     {
       "path": "system/adr/adr-003-repository-seam.md",
       "section": "system",
-      "bytes": 14702,
+      "bytes": 14833,
       "lines": 157,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
@@ -9440,8 +9440,8 @@
     {
       "path": "system/architecture/data-flow.md",
       "section": "system",
-      "bytes": 9672,
-      "lines": 238,
+      "bytes": 9768,
+      "lines": 239,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,
@@ -9462,7 +9462,7 @@
     {
       "path": "system/architecture/frontend-architecture.md",
       "section": "system",
-      "bytes": 10082,
+      "bytes": 10087,
       "lines": 232,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
