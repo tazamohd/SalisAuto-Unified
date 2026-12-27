@@ -34,7 +34,7 @@
 | GET | `/api/v1/auth/customer/pin/devices` | — | token | — | — | 1 | `server/src/auth/customer-pin-routes.ts` |
 | POST | `/api/v1/auth/customer/pin/devices` | — | token | — | — | 1 | `server/src/auth/customer-pin-routes.ts` |
 | DELETE | `/api/v1/auth/customer/pin/devices/:id` | — | token | — | — | 1 | `server/src/auth/customer-pin-routes.ts` |
-| POST | `/api/v1/auth/customer/pin/request-otp` | — | token | — | — | 1 | `server/src/auth/customer-pin-routes.ts` |
+| POST | `/api/v1/auth/customer/pin/request-otp` | — | token | — | — | 2 | `server/src/auth/customer-pin-routes.ts` |
 | POST | `/api/v1/auth/customer/pin/sign-in` | — | public | — | — | 2 | `server/src/auth/routes.ts` |
 | POST | `/api/v1/auth/delete-account` | — | token | — | — | 3 | `server/src/auth/routes.ts` |
 | POST | `/api/v1/auth/forgot-password` | — | public | — | — | 3 | `server/src/auth/routes.ts` |
@@ -58,8 +58,8 @@
 | POST | `/api/v1/auth/sso/start` | — | public | — | — | 4 | `server/src/auth/factor-routes.ts` |
 | POST | `/api/v1/auth/switch-role` | — | token | — | — | 5 | `server/src/auth/routes.ts` |
 | POST | `/api/v1/auth/verify-otp` | — | public | — | — | 8 | `server/src/auth/routes.ts` |
-| POST | `/api/v1/public/customers/register` | — | public | — | — | 3 | `server/src/auth/routes.ts` |
-| POST | `/api/v1/public/customers/resend-otp` | — | public | — | — | 2 | `server/src/auth/routes.ts` |
+| POST | `/api/v1/public/customers/register` | — | public | — | — | 4 | `server/src/auth/routes.ts` |
+| POST | `/api/v1/public/customers/resend-otp` | — | public | — | — | 3 | `server/src/auth/routes.ts` |
 | POST | `/api/v1/public/customers/verify-otp` | — | public | — | — | 2 | `server/src/auth/routes.ts` |
 | GET | `/api/v1/public/garages` | — | public | — | — | 1 | `server/src/auth/routes.ts` |
 

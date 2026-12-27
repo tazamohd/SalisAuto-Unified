@@ -12,7 +12,7 @@
 
 # Domain — Accounting and finance
 
-**Status:** GENERATED · **Capability:** CAP-ACCOUNTING · **Sources as of:** 2026-12-26
+**Status:** GENERATED · **Capability:** CAP-ACCOUNTING · **Sources as of:** 2026-12-27
 
 ## Purpose and scope
 
@@ -271,13 +271,13 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/repair-case-photos/:id/history` | insurance:v | explicit | — | 1 |
 | GET | `/api/v1/repair-case-photos/export` | insurance:? | generated | — | 1 |
 | GET | `/api/v1/repair-cases` | insurance:? | generated | — | 2 |
-| POST | `/api/v1/repair-cases` | insurance:c | explicit | — | 2 |
+| POST | `/api/v1/repair-cases` | insurance:c | explicit | — | 3 |
 | GET | `/api/v1/repair-cases/:id` | insurance:? | generated | — | 1 |
 | POST | `/api/v1/repair-cases/:id/close` | insurance:a | explicit | — | 1 |
 | POST | `/api/v1/repair-cases/:id/complete` | insurance:e | explicit | — | 1 |
-| POST | `/api/v1/repair-cases/:id/confirm-references` | insurance:e | explicit | — | 2 |
+| POST | `/api/v1/repair-cases/:id/confirm-references` | insurance:e | explicit | — | 3 |
 | POST | `/api/v1/repair-cases/:id/consent` | insurance:e | explicit | — | 2 |
-| POST | `/api/v1/repair-cases/:id/consent-otp/request` | insurance:e | explicit | — | 1 |
+| POST | `/api/v1/repair-cases/:id/consent-otp/request` | insurance:e | explicit | — | 2 |
 | POST | `/api/v1/repair-cases/:id/consent-otp/verify` | insurance:e | explicit | — | 1 |
 | POST | `/api/v1/repair-cases/:id/consent/withdraw` | insurance:e | explicit | — | 1 |
 | POST | `/api/v1/repair-cases/:id/decision` | insurance:a | explicit | — | 2 |
@@ -295,7 +295,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/repair-cases/:id/submit` | insurance:e | explicit | — | 2 |
 | POST | `/api/v1/repair-cases/:id/supplement` | insurance:e | explicit | — | 1 |
 | POST | `/api/v1/repair-cases/:id/verification-complete` | insurance:e | explicit | — | 2 |
-| POST | `/api/v1/repair-cases/:id/verify-holder` | insurance:e | explicit | — | 2 |
+| POST | `/api/v1/repair-cases/:id/verify-holder` | insurance:e | explicit | — | 3 |
 | POST | `/api/v1/repair-cases/:id/void` | insurance:e | explicit | — | 1 |
 | GET | `/api/v1/repair-cases/:id/workspace` | insurance:v | explicit | — | 1 |
 | GET | `/api/v1/repair-cases/export` | insurance:? | generated | — | 1 |

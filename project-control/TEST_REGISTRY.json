@@ -12,14 +12,14 @@
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
     "suites": 1398,
-    "cases": 13273,
+    "cases": 13278,
     "byKind": {
       "INVENTORY_INTEGRITY": 504,
       "ACCESSIBILITY": 22,
       "E2E": 994,
       "FINANCIAL_INTEGRITY": 926,
       "SECURITY": 365,
-      "UNIT_OR_API": 9669,
+      "UNIT_OR_API": 9674,
       "DATA_FIDELITY": 27,
       "CONTRACT": 766
     }
@@ -16320,6 +16320,7 @@
       ],
       "cases": [
         "sends only the lines left ticked, and shows the accepted total afterwards",
+        "shows the total the customer accepted when a retry is answered without one",
         "sends every line when none is excluded",
         "refuses to send an approval with every line excluded",
         "keeps the page and shows the server’s reason when the sign is refused",
@@ -16329,7 +16330,7 @@
         "tells the customer to call the workshop when codes cannot be sent, not which setting is missing",
         "goes back to the code step when the link no longer holds the proven code"
       ],
-      "caseCount": 9,
+      "caseCount": 10,
       "touches": [
         {
           "method": null,
@@ -43252,6 +43253,7 @@
         "the full journey",
         "the customer’s answer, sent again or changed",
         "when the link cannot be used",
+        "a number a test environment may not text",
         "production"
       ],
       "cases": [
@@ -43259,14 +43261,18 @@
         "job card with no messaging provider: approved at the counter on the customer’s behalf, to a closed card",
         "keeps a decline, holds the card at estimate, and refuses an approval after it",
         "answers a repeated approval with the first one, and refuses a decline or another selection after it",
+        "refuses a repeat that differs in any field",
+        "never reads back another workshop’s evidence",
         "still says the estimate changed when the shop revised it and nobody answered",
         "says an expired link expired, in both languages, and a new one works",
         "reports a delivery the provider refused, and sending again goes through",
         "says WhatsApp is the problem when the provider carries SMS only",
         "texts nothing to a number that is not on the test list: neither the link nor the code",
+        "leaves no pending account behind a refused registration",
+        "refuses a registered number and an unknown one in the same words",
         "does not start with a test list set"
       ],
-      "caseCount": 10,
+      "caseCount": 14,
       "touches": [
         {
           "method": "POST",
@@ -43402,6 +43408,41 @@
           "method": "POST",
           "path": "/auth/request-otp",
           "norm": "auth/request-otp"
+        },
+        {
+          "method": "POST",
+          "path": "/repair-cases",
+          "norm": "repair-cases"
+        },
+        {
+          "method": "POST",
+          "path": "/repair-cases/${caseId}/confirm-references",
+          "norm": "repair-cases/*/confirm-references"
+        },
+        {
+          "method": "POST",
+          "path": "/repair-cases/${caseId}/verify-holder",
+          "norm": "repair-cases/*/verify-holder"
+        },
+        {
+          "method": "POST",
+          "path": "/public/customers/register",
+          "norm": "public/customers/register"
+        },
+        {
+          "method": "POST",
+          "path": "/public/customers/resend-otp",
+          "norm": "public/customers/resend-otp"
+        },
+        {
+          "method": "POST",
+          "path": "/auth/customer/pin/request-otp",
+          "norm": "auth/customer/pin/request-otp"
+        },
+        {
+          "method": "POST",
+          "path": "/repair-cases/${caseId}/consent-otp/request",
+          "norm": "repair-cases/*/consent-otp/request"
         }
       ],
       "touchesRoles": [
@@ -43409,7 +43450,8 @@
         "manager",
         "technician",
         "qc",
-        "accountant"
+        "accountant",
+        "customer"
       ]
     },
     {

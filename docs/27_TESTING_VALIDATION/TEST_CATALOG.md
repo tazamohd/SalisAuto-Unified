@@ -12,7 +12,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-12-27
 
-1398 spec files containing 13273 test cases.
+1398 spec files containing 13278 test cases.
 
 ## What this document claims, and what it does not
 
@@ -22,7 +22,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
-| UNIT_OR_API | 1015 | 9669 | Handler behaviour, repository seam, presentation |
+| UNIT_OR_API | 1015 | 9674 | Handler behaviour, repository seam, presentation |
 | E2E | 159 | 994 | Whole journeys through the browser, including content assertions |
 | FINANCIAL_INTEGRITY | 86 | 926 | Money arithmetic, VAT, invoice and payment consistency |
 | CONTRACT | 68 | 766 | The shared rule functions both sides depend on |
@@ -35,8 +35,8 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Surface | Suites | Cases |
 | --- | --- | --- |
-| server | 473 | 5997 |
-| app | 695 | 5743 |
+| server | 473 | 6001 |
+| app | 695 | 5744 |
 | browser | 178 | 1126 |
 
 ## Suites
@@ -511,7 +511,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/component/productivity-tracker.test.tsx` | UNIT_OR_API | 6 | owner |
 | `app/tests/component/public-estimate-approval.test.tsx` | UNIT_OR_API | 2 | — |
 | `app/tests/component/public-estimate-findings.test.tsx` | UNIT_OR_API | 5 | — |
-| `app/tests/component/public-estimate-line-acceptance.test.tsx` | UNIT_OR_API | 9 | — |
+| `app/tests/component/public-estimate-line-acceptance.test.tsx` | UNIT_OR_API | 10 | — |
 | `app/tests/component/public/FindGarage.test.tsx` | UNIT_OR_API | 1 | — |
 | `app/tests/component/public/ProfileCompletion.test.tsx` | UNIT_OR_API | 1 | — |
 | `app/tests/component/public/PublicBookDemo.test.tsx` | UNIT_OR_API | 7 | — |
@@ -1126,7 +1126,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `server/tests/equipment-warranty-summary.test.ts` | UNIT_OR_API | 2 | accountant, frontdesk, technician |
 | `server/tests/erasure-requests.test.ts` | UNIT_OR_API | 27 | owner, manager, frontdesk, technician, customer |
 | `server/tests/errors.test.ts` | UNIT_OR_API | 8 | owner, parts |
-| `server/tests/estimate-approval-journey.test.ts` | UNIT_OR_API | 10 | advisor, manager, technician, qc, accountant |
+| `server/tests/estimate-approval-journey.test.ts` | UNIT_OR_API | 14 | advisor, manager, technician, qc, accountant, customer |
 | `server/tests/estimate-approval-link-send.test.ts` | UNIT_OR_API | 8 | test, advisor |
 | `server/tests/estimate-edit-rules.test.ts` | CONTRACT | 22 | test, advisor, manager, owner |
 | `server/tests/estimate-invoice-stage.test.ts` | FINANCIAL_INTEGRITY | 4 | advisor, owner, accountant, qc |

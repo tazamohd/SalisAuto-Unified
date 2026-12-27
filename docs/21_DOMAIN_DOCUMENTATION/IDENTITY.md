@@ -56,7 +56,7 @@ _No entity is owned exclusively by this domain._
 | GET | `/api/v1/auth/customer/pin/devices` | — | explicit | — | 1 |
 | POST | `/api/v1/auth/customer/pin/devices` | — | explicit | — | 1 |
 | DELETE | `/api/v1/auth/customer/pin/devices/:id` | — | explicit | — | 1 |
-| POST | `/api/v1/auth/customer/pin/request-otp` | — | explicit | — | 1 |
+| POST | `/api/v1/auth/customer/pin/request-otp` | — | explicit | — | 2 |
 | POST | `/api/v1/auth/customer/pin/sign-in` | — | explicit | — | 2 |
 | POST | `/api/v1/auth/delete-account` | — | explicit | — | 3 |
 | POST | `/api/v1/auth/forgot-password` | — | explicit | — | 3 |
@@ -80,8 +80,8 @@ _No entity is owned exclusively by this domain._
 | POST | `/api/v1/auth/sso/start` | — | explicit | — | 4 |
 | POST | `/api/v1/auth/switch-role` | — | explicit | — | 5 |
 | POST | `/api/v1/auth/verify-otp` | — | explicit | — | 8 |
-| POST | `/api/v1/public/customers/register` | — | explicit | — | 3 |
-| POST | `/api/v1/public/customers/resend-otp` | — | explicit | — | 2 |
+| POST | `/api/v1/public/customers/register` | — | explicit | — | 4 |
+| POST | `/api/v1/public/customers/resend-otp` | — | explicit | — | 3 |
 | POST | `/api/v1/public/customers/verify-otp` | — | explicit | — | 2 |
 
 ## Business rules
