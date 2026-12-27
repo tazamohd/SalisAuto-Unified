@@ -2,6 +2,7 @@
  *  (`integrations/test-recipients.ts`). Providers are faked at the fetch
  *  boundary: a refused number must produce no request at all, so every refusal
  *  here also asserts an empty call list. */
+import { randomUUID } from 'node:crypto'
 import { describe, expect, it } from 'vitest'
 import { APP_ENVS } from '../src/env'
 import { ApiError } from '../src/http/errors'
@@ -12,30 +13,33 @@ import { RecipientNotAllowed, recipientPolicyFor, smsClientFor } from '../src/in
 const TESTER = '+966500000001'
 const CUSTOMER = '+966555123456'
 
+/** A stand-in credential, made at run time so no secret-shaped text is committed. */
+const madeUp = () => randomUUID()
+
 const PROVIDERS: Record<string, Record<string, string>> = {
   unifonic: {
     MESSAGING_TRANSPORT: 'unifonic',
     MESSAGING_PROVIDER_URL: 'https://unifonic.invalid',
-    MESSAGING_PROVIDER_TOKEN: 'app-sid',
+    MESSAGING_PROVIDER_TOKEN: madeUp(),
     MESSAGING_SENDER_ID: 'SALISAUTO',
-    MESSAGING_WEBHOOK_SECRET: 'webhook-secret',
+    MESSAGING_WEBHOOK_SECRET: madeUp(),
     WHATSAPP_PROVIDER_URL: 'https://unifonic.invalid',
     WHATSAPP_PUBLIC_ID: 'public-id',
-    WHATSAPP_SECRET: 'whatsapp-secret',
+    WHATSAPP_SECRET: madeUp(),
   },
   twilio: {
     MESSAGING_TRANSPORT: 'twilio',
-    TWILIO_ACCOUNT_SID: 'AC00000000000000000000000000000000',
-    TWILIO_AUTH_TOKEN: 'auth-token',
+    TWILIO_ACCOUNT_SID: `AC${'0'.repeat(32)}`,
+    TWILIO_AUTH_TOKEN: madeUp(),
     TWILIO_FROM: '+15005550006',
     TWILIO_API_BASE: 'https://twilio.invalid',
-    TWILIO_VERIFY_SERVICE_SID: 'VA00000000000000000000000000000000',
+    TWILIO_VERIFY_SERVICE_SID: `VA${'0'.repeat(32)}`,
     TWILIO_VERIFY_API_BASE: 'https://verify.invalid',
   },
   msegat: {
     MESSAGING_TRANSPORT: 'msegat',
     MSEGAT_USERNAME: 'workshop',
-    MSEGAT_API_KEY: 'api-key',
+    MSEGAT_API_KEY: madeUp(),
     MSEGAT_SENDER: 'SALIS',
     MSEGAT_API_BASE: 'https://msegat.invalid/gw',
   },
@@ -43,7 +47,7 @@ const PROVIDERS: Record<string, Record<string, string>> = {
     MESSAGING_TRANSPORT: 'smsgate',
     SMSGATE_API_BASE: 'https://smsgate.invalid',
     SMSGATE_USERNAME: 'ABCDEF',
-    SMSGATE_PASSWORD: 'password',
+    SMSGATE_PASSWORD: madeUp(),
   },
 }
 

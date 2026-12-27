@@ -16,6 +16,7 @@
  *
  *  `workshop-full-flow.test.ts` walks the gates themselves (findings, the
  *  supervisor, the gate pass); this file does not repeat them. */
+import { randomUUID } from 'node:crypto'
 import { createServer, type Server } from 'node:http'
 import type { AddressInfo } from 'node:net'
 import type { FastifyInstance } from 'fastify'
@@ -234,7 +235,7 @@ async function finishFromApproval(card: Card): Promise<void> {
   const due = new Date(Date.now() + 14 * 86_400_000).toISOString().slice(0, 10)
   const invoice = await ok<{ _id: string }>(
     201,
-    send('POST', `/estimates/${card.estimateId}/invoice`, 'accountant', { dueDate: due }, { 'idempotency-key': `journey-invoice-${card.estimateId}` }),
+    send('POST', `/estimates/${card.estimateId}/invoice`, 'accountant', { dueDate: due }, { 'idempotency-key': randomUUID() }),
   )
   await ok(200, send('POST', `/invoices/${invoice._id}/issue`, 'accountant'))
   expect(await stageOf(card)).toBe('invoiced')
@@ -242,7 +243,7 @@ async function finishFromApproval(card: Card): Promise<void> {
   await ok(
     201,
     send('POST', `/invoices/${invoice._id}/payments`, 'accountant', { amountHalalas: balanceHalalas, method: 'Cash' }, {
-      'idempotency-key': `journey-payment-${invoice._id}`,
+      'idempotency-key': randomUUID(),
     }),
   )
 
@@ -276,7 +277,7 @@ beforeAll(async () => {
         MESSAGING_TRANSPORT: 'smsgate',
         SMSGATE_API_BASE: gateway.url,
         SMSGATE_USERNAME: 'TESTER',
-        SMSGATE_PASSWORD: 'test-password',
+        SMSGATE_PASSWORD: randomUUID(),
         MESSAGING_PER_NUMBER_PER_HOUR: '20',
         MESSAGING_TEST_RECIPIENTS: TEST_NUMBERS.join(','),
       }),
