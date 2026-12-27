@@ -79,7 +79,11 @@ export function QcAuditTrail({
             </ul>
           ) : (
             <div className="p-4">
-              <EmptyState icon="History" title={t('No trail entries recorded yet.')} />
+              <EmptyState
+                icon="History"
+                title={t('No trail entries recorded yet.')}
+                description={t('Actions appear here as people work on this job card.')}
+              />
             </div>
           )}
         </>
