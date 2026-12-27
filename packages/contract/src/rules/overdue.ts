@@ -12,47 +12,21 @@ import { INVOICE_PAYABLE_STATUSES } from '../entities/invoice'
  *
  *  So lateness is a **fact about a date**, not a status somebody remembered
  *  to write: the due date has passed and the invoice can still be paid. And
- *  it is counted in the workshop's own calendar — Riyadh keeps no daylight
- *  saving, so a day there is the same day for the server, for the screen
- *  and for the customer who reads the invoice.
+ *  it is counted in the organization's own calendar — the zone it chose
+ *  (`org_settings.timezone`), which the server counts the same way
+ *  (`orgTimeZone` in `server/src/db/org-timezone.ts`).
+ *
+ *  The day is the caller's to pass, as a plain `YYYY-MM-DD`: the rule asks
+ *  about days and never about instants, so the caller reads it with the
+ *  contract's own calendar rules (`rules/calendar.ts`) — the one reading of
+ *  a day the whole product shares. This module used to carry a second copy
+ *  of that reading, hard-coded to Asia/Riyadh, and a copy is a second
+ *  answer to the same question.
  *
  *  One rule, in the contract, so the two halves cannot drift: the screen's
  *  badge and its filter ask the same question the server will ask when the
  *  ageing job lands.
  */
-
-/** The workshop's own time zone.
- *
- *  Riyadh observes no daylight saving, so a day there is the same length
- *  every day of the year and never moves by an hour. */
-export const WORKSHOP_TIME_ZONE = 'Asia/Riyadh'
-
-/** The calendar day, in the workshop's own zone. */
-const WORKSHOP_DAY = new Intl.DateTimeFormat('en-CA', {
-  timeZone: WORKSHOP_TIME_ZONE,
-  year: 'numeric',
-  month: '2-digit',
-  day: '2-digit',
-})
-
-/** Today in Riyadh, as `YYYY-MM-DD`: the day of a workshop that has set no
- *  time zone of its own. The server's ageing report and the receivables
- *  screen use the organization's zone where it has set one. */
-export function riyadhToday(now: Date = new Date()): string {
-  return WORKSHOP_DAY.format(now)
-}
-
-/** The calendar day an instant falls on, in the workshop's own calendar.
- *
- *  A date column is stored at UTC midnight, and a workshop east of
- *  Greenwich reads that as the same day it was written for — which is
- *  Riyadh's day, whatever the reader's own clock says. */
-export function workshopDay(value: Date | string | null | undefined): string | null {
-  if (value == null || value === '') return null
-  const date = value instanceof Date ? value : new Date(value)
-  if (Number.isNaN(date.getTime())) return null
-  return WORKSHOP_DAY.format(date)
-}
 
 /** Whether a date has passed.
  *

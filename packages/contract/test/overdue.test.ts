@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { isInvoiceOverdue, isPastDue, riyadhToday, workshopDay } from '../src/rules'
+import { isInvoiceOverdue, isPastDue } from '../src/rules'
 
 /** The one overdue rule, and the day it is counted in.
  *
@@ -10,45 +10,13 @@ import { isInvoiceOverdue, isPastDue, riyadhToday, workshopDay } from '../src/ru
  *  An invoice that passed its due date last night was still `unpaid`, and a
  *  board that filtered on the status said it was not late on the day it was.
  *
- *  And the day it is counted in is the workshop's: Riyadh, which keeps no
- *  daylight saving. A UTC day would be yesterday in Riyadh for three hours
- * every evening, and a browser's own day would be yesterday for whoever is
- * west of Greenwich — so the same invoice would be late on one screen and
- * not on another. */
-
-describe('riyadhToday', () => {
-  it('reads an evening instant as the next day, where UTC would still be on this one', () => {
-    /* 22:00 UTC is 01:00 the next day in Riyadh. */
-    expect(riyadhToday(new Date('2026-12-17T22:00:00.000Z'))).toBe('2026-12-18')
-  })
-
-  it('reads the hours around the Riyadh midnight on the day they belong to', () => {
-    /* 21:00 UTC is 00:00 in Riyadh — the first minute of the day. */
-    expect(riyadhToday(new Date('2026-12-17T21:00:00.000Z'))).toBe('2026-12-18')
-    /* An hour earlier is still the evening of the day before. */
-    expect(riyadhToday(new Date('2026-12-17T20:00:00.000Z'))).toBe('2026-12-17')
-  })
-
-  it('is the same day for an instant at noon, whatever the season', () => {
-    /* Riyadh keeps no daylight saving, so the offset never moves the day. */
-    expect(riyadhToday(new Date('2026-01-15T12:00:00.000Z'))).toBe('2026-01-15')
-    expect(riyadhToday(new Date('2026-07-15T12:00:00.000Z'))).toBe('2026-07-15')
-  })
-})
-
-describe('workshopDay', () => {
-  it('reads a date column at UTC midnight as the day it was written for', () => {
-    expect(workshopDay('2026-12-17T00:00:00.000Z')).toBe('2026-12-17')
-    expect(workshopDay('2026-12-17')).toBe('2026-12-17')
-  })
-
-  it('has no day for a value that is not a date', () => {
-    expect(workshopDay(null)).toBeNull()
-    expect(workshopDay(undefined)).toBeNull()
-    expect(workshopDay('')).toBeNull()
-    expect(workshopDay('not a date')).toBeNull()
-  })
-})
+ *  And the day it is counted in is the organization's own: the zone the
+ *  organization chose, which the server counts the same way. A UTC day
+ *  would be yesterday for three hours every evening, and a browser's own day
+ *  would be yesterday for whoever is west of Greenwich — so the same invoice
+ *  would be late on one screen and not on another. The day is the caller's to
+ *  pass, read through the contract's own calendar rules; the helper's own
+ *  tests live with it, in `calendar.test.ts`.*/
 
 describe('isPastDue', () => {
   it('is not late on the day it is due, and late the day after', () => {

@@ -1,6 +1,8 @@
 export * from './money'
 /* ── the one overdue rule, and the workshop's own day ── */
 export * from './overdue'
+/* The organization's own calendar: the one reading of a day. */
+export * from './calendar'
 export * from './approvals'
 export * from './fleet'
 export * from './inventory'
