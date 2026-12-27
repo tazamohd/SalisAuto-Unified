@@ -12,14 +12,14 @@
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
     "suites": 1390,
-    "cases": 13214,
+    "cases": 13220,
     "byKind": {
       "INVENTORY_INTEGRITY": 504,
       "ACCESSIBILITY": 22,
       "E2E": 992,
       "FINANCIAL_INTEGRITY": 917,
       "SECURITY": 365,
-      "UNIT_OR_API": 9621,
+      "UNIT_OR_API": 9627,
       "DATA_FIDELITY": 27,
       "CONTRACT": 766
     }
@@ -17339,18 +17339,24 @@
       "surface": "app",
       "describes": [
         "supplier bill actions, per role and state",
+        "while the standing is not known",
+        "while support is acting as the owner",
         "the bill record page",
         "billActions"
       ],
       "cases": [
         "${role} · ${status}: ${expected.join(', ') || 'no action'}, on the board and the form alike",
         "disables Post for whoever recorded the bill, and says why in words",
+        "disables Post on the form as still being checked, not as a role refusal",
+        "does not call New bill a role refusal either, before or after the check fails",
+        "says the check failed, and a retry that works enables Post",
+        "disables Record payment with that reason in words, and leaves Void available",
         "sends the owner of a draft on to posting, and offers a view-only role nothing",
         "blocks a draft above the ceiling, and one above the value received",
         "blocks payment once the running paid total reaches the ceiling, and not before",
         "offers nothing to post without accounting:a, whatever the server reports"
       ],
-      "caseCount": 6,
+      "caseCount": 10,
       "touches": [
         {
           "method": null,
@@ -17366,8 +17372,8 @@
       "touchesRoles": [
         "owner",
         "accountant",
-        "superadmin",
-        "manager"
+        "manager",
+        "superadmin"
       ]
     },
     {
@@ -62231,11 +62237,13 @@
         "moves the bill to posted with Dr 6000 40.00, Dr 1400 6.00, Cr 2000 46.00, and the VAT return claims 6.00",
         "refuses a second post with 409 and leaves one journal and one VAT claim",
         "posts once under concurrent requests from two people",
-        "answers 403 to same-tenant roles without accounting:a, and 404 across tenants",
+        "answers 403 to every same-tenant role without accounting:a, and 404 across tenants",
         "lists a draft under whoever recorded or ever edited it, and nobody else",
+        "never lists another tenant's draft, even one the same user id authored",
+        "withdraws payment, and only payment, from an impersonated owner, as the routes do",
         "follows this organization's matrix overrides, and still bars an owner who recorded the bill"
       ],
-      "caseCount": 6,
+      "caseCount": 8,
       "touches": [
         {
           "method": "POST",
@@ -62269,6 +62277,16 @@
         },
         {
           "method": "POST",
+          "path": "/platform/impersonation",
+          "norm": "platform/impersonation"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/accounting/supplier-bills/${payable._id}/payments",
+          "norm": "accounting/supplier-bills/*/payments"
+        },
+        {
+          "method": "POST",
           "path": "/admin/rbac-matrix",
           "norm": "admin/rbac-matrix"
         }
@@ -62276,12 +62294,7 @@
       "touchesRoles": [
         "accountant",
         "owner",
-        "manager",
-        "superadmin",
-        "frontdesk",
-        "advisor",
-        "procurement",
-        "technician"
+        "superadmin"
       ]
     },
     {
