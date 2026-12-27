@@ -2307,4 +2307,10 @@ export const AR_OVERRIDES_4: Record<string, string> = {
   "What you can do here could not be checked. Try again.": "تعذّر التحقق مما يمكنك فعله هنا. حاول مرة أخرى.",
   "Go to posting": "الانتقال إلى الترحيل",
   "Go to payment": "الانتقال إلى الدفع",
+  "Findings appear here once they are recorded.": "تظهر الملاحظات هنا بعد تسجيلها.",
+  "Labour appears here once it is added.": "تظهر بنود العمالة هنا بعد إضافتها.",
+  "Parts appear here once they are added.": "تظهر القطع هنا بعد إضافتها.",
+  "Actions appear here as people work on this job card.": "تظهر الإجراءات هنا مع تقدّم العمل على بطاقة العمل هذه.",
+  "Findings appear here once an inspection records them.": "تظهر الملاحظات هنا بعد أن يسجّلها الفحص.",
+  "The job card could not be read, so its findings are not known.": "تعذّرت قراءة بطاقة العمل، لذا فإن ملاحظاتها غير معروفة.",
 }
