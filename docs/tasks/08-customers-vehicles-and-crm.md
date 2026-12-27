@@ -71,16 +71,16 @@ These are the existing direct task dependencies outside this section. This list 
 **Resolve onboarding submission contract**
 
 - Priority / suggested owner: P1 / Unassigned
-- Status: Built and checked; waiting for the owner to accept the contract
+- Status: Closed — contract accepted (product owner, 2026-12-27)
 - Workstream / phase: Design port / 5
 - Dependencies: SET-006; REM-T02; REM-T03; REM-T07; REM-T00
 - Source: DESIGN; OLD-TASKS FIX-013
 
 Acceptance: Agree complete versus partial submission; collect required representative/legal/address/license fields as applicable; payload validates and persists with recoverable errors.
 
-- [ ] Evidence and closure disposition recorded.
+- [x] Evidence and closure disposition recorded.
 
-Evidence (2026-12-27, A015):
+Evidence (2026-12-27, A015, closed 2026-12-27):
 - **The contract: setup is partial, the legal registration is complete.**
   - The wizard at `/onboarding` (`app/src/screens/auth/Onboarding.tsx`) is a partial submission. Each step saves by itself, no field is required, and a step can be sent again.
   - The complete submission is `POST /registration` (`registrationSubmit`): legal form, national address, licences and authorized representative. Its form stays in Settings (`BusinessRegistration.tsx`) and a platform operator decides it. The wizard never sends it. Its last step says whether one was submitted and links to Settings.
@@ -387,7 +387,7 @@ Acceptance: Confirm intended calendar date policy; default to current month or p
 **Customer feedback save**
 
 - Priority / suggested owner: P1 / Unassigned
-- Status: Built and checked; waiting for the owner to close
+- Status: Closed — connected for this release (product owner, 2026-12-27)
 - Workstream / phase: Capability disposition / API/product scope
 - Dependencies: REM-T00; REM-T05; REM-T18; SAL-PARITY; SAL-D1
 - Source: LIVE unavailable-feature table and page inventory; FOCUSED SAL-04
@@ -396,9 +396,9 @@ Observed unavailable/partial in the deployed demo, not proof of missing reposito
 
 Acceptance: Reproduce on the identified build and role; record data mode and expected scope. If authorized for the target release, identify and connect the real contract/API/provider, then verify the named capability with permissions, tenant boundaries, loading/error behavior and persistence or source-backed output as applicable. If intentionally unavailable, record a named product disposition and truthful not-configured UI; do not enable fabricated success. Focused SAL-04: Fixture mode shows an error, retains a non-success state, and never claims recording. Live success appears only after the API accepts the write and the record can be read back after reload/fresh session. Category ratings and comments retain the documented serialization.
 
-- [ ] Evidence and closure disposition recorded.
+- [x] Evidence and closure disposition recorded.
 
-Evidence (2026-12-27, A015):
+Evidence (2026-12-27, A015, closed 2026-12-27):
 - **Connected.** `/customer-feedback` saves through `POST /customer-feedback` into `customer_feedback`, behind the `crm` module's create right. The thank-you panel appears only after the server accepts the write.
 - **Demo build.** The submit is refused in plain words, the form stays, and nothing says it was recorded.
 - **What is kept.** The overall rating, the comment, and the job card. The four category ratings are written into the comment, for example `(Work Quality 4/5)`.
@@ -438,7 +438,7 @@ Regression lane mapping from source §9:
 **Manual call logging and telephony disposition**
 
 - Priority / suggested owner: P1 / Unassigned
-- Status: Built and checked; waiting for the owner to close
+- Status: Closed — manual logging connected; telephony not integrated (product owner, 2026-12-27)
 - Workstream / phase: Capability disposition / API/product scope
 - Dependencies: REM-T00; REM-T05; REM-T18
 - Source: LIVE unavailable-feature table and page inventory
@@ -447,9 +447,9 @@ Observed unavailable/partial in the deployed demo, not proof of missing reposito
 
 Acceptance: Reproduce on the identified build and role; record data mode and expected scope. If authorized for the target release, identify and connect the real contract/API/provider, then verify the named capability with permissions, tenant boundaries, loading/error behavior and persistence or source-backed output as applicable. If intentionally unavailable, record a named product disposition and truthful not-configured UI; do not enable fabricated success.
 
-- [ ] Evidence and closure disposition recorded.
+- [x] Evidence and closure disposition recorded.
 
-Evidence (2026-12-27, A015):
+Evidence (2026-12-27, A015, closed 2026-12-27):
 - **Disposition.** Manual call logging is connected. Telephony is not integrated: no provider has been chosen (G-17, `docs/gov-access/telephony.md`). The console says so, and draws no ringing call, answer button, timer or queue.
 - **Manual logging.** `/call-center` writes `/call-logs` and works the follow-up queue; `/call-center/logs` lists, filters and exports. Only the call centre role records; the owner and manager read and export; advisors and the front desk read. In the demo build the form is disabled and records nothing.
 - **Three faults found and fixed.**
@@ -463,7 +463,7 @@ Evidence (2026-12-27, A015):
 **Lead creation throws after a success toast (High)**
 
 - Priority / suggested owner: P1 / Unassigned
-- Status: Built and checked; waiting for the owner to close
+- Status: Closed (product owner, 2026-12-27)
 - Workstream / phase: Focused bug fix / Focused four-batch remediation
 - Dependencies: SAL-PARITY; SAL-D1
 - Source: FOCUSED SAL-02
@@ -472,9 +472,9 @@ Document-derived finding; source diagnoses and proposed regressions have not bee
 
 Acceptance: A complete valid lead either returns an honest fixture refusal or renders as a coherent row; success and runtime failure never coexist; all rendered enum values are known and localized; live creation persists.
 
-- [ ] Evidence and closure disposition recorded.
+- [x] Evidence and closure disposition recorded.
 
-Evidence (2026-12-27, A015):
+Evidence (2026-12-27, A015, closed 2026-12-27):
 - **Not reproduced on current code.** A valid lead is saved and shown as a whole card, and is still there after a reload and from a fresh session. The demo build refuses the save, with no "Lead added" and no page error.
 - **Tests, all passing.** `SAL-02-created-lead-row-has-normalized-display-values` (`app/tests/component/sal-batch-1.test.tsx`), `SAL-02-lead-create-never-combines-success-and-pageerror` (`app/e2e/sal-batch-1.spec.ts`) and `SAL-02-live-lead-create-reload` (`app/e2e/live/sal-write-integrity.spec.ts`). No code changed for this card.
 
@@ -508,7 +508,7 @@ Regression lane mapping from source §9:
 **Convert to Opportunity is a silent no-op (High)**
 
 - Priority / suggested owner: P1 / Unassigned
-- Status: Built and checked; waiting for the owner to close
+- Status: Closed (product owner, 2026-12-27)
 - Workstream / phase: Focused bug fix / Focused four-batch remediation
 - Dependencies: SAL-PARITY; SAL-D1
 - Source: FOCUSED SAL-03
@@ -517,9 +517,9 @@ Document-derived finding; source diagnoses and proposed regressions have not bee
 
 Acceptance: Every click produces an observable result. Fixture mode refuses honestly; writable mode creates exactly one opportunity and persists the converted lead after reload/fresh session; repeat conversion is idempotent or returns the existing result without duplication.
 
-- [ ] Evidence and closure disposition recorded.
+- [x] Evidence and closure disposition recorded.
 
-Evidence (2026-12-27, A015):
+Evidence (2026-12-27, A015, closed 2026-12-27):
 - **Not reproduced on current code.** Converting opens a dialog. On a real server it creates one opportunity and the lead stays converted after a reload. Converting again does not create a second one. The demo build refuses in plain words and leaves the lead as it was.
 - **Tests, all passing.** `SAL-03-fixture-conversion-has-visible-refusal-and-no-state-change` (`app/e2e/sal-batch-1.spec.ts`), `SAL-03-live-conversion-creates-one-opportunity-and-persists` and `SAL-03-conversion-repeat-does-not-duplicate` (`app/e2e/live/sal-write-integrity.spec.ts`). No code changed for this card.
 
