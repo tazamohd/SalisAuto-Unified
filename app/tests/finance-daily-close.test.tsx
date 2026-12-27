@@ -175,3 +175,21 @@ describe('DailyClose', () => {
     expect(await screen.findByRole('alert')).toBeInTheDocument()
   })
 })
+
+describe('DailyClose for a role that may only view', () => {
+  it('says why it cannot be closed, and links nowhere reception cannot go', async () => {
+    get.mockResolvedValue(view())
+    renderScreen(DailyClose, { role: 'frontdesk' })
+    expect(await screen.findByRole('note')).toHaveTextContent('need payment approval rights')
+    for (const link of screen.queryAllByRole('link')) {
+      expect(['/accounting', '/bank-reconciliation']).not.toContain(link.getAttribute('href'))
+    }
+  })
+
+  it('shows no such note to a role that may close', async () => {
+    get.mockResolvedValue(view())
+    renderScreen(DailyClose, { role: 'accountant' })
+    expect(await screen.findByLabelText(/Counted cash/)).toBeEnabled()
+    expect(screen.queryByRole('note')).toBeNull()
+  })
+})

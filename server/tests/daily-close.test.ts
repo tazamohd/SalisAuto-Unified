@@ -130,6 +130,16 @@ describe('GET /daily-close', () => {
 })
 
 describe('POST /daily-close', () => {
+  it('lets reception read the day but neither open nor close it', async () => {
+    const token = await harness.token('frontdesk')
+    expect((await get(`/daily-close?date=${DAY}`, token)).statusCode).toBe(200)
+    for (const action of ['open', 'close'] as const) {
+      const res = await post(token, { action, businessDate: DAY, countedCashHalalas: 0 })
+      expect(res.statusCode).toBe(403)
+    }
+    expect(await stored(DAY)).toHaveLength(0)
+  })
+
   it('needs payments approval, not only payments create', async () => {
     const res = await post(await harness.token('advisor'), { action: 'open', businessDate: DAY })
     expect(res.statusCode).toBe(403)
