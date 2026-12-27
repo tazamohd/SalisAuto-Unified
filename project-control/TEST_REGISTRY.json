@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-26",
+  "generatedAt": "2026-12-27",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1389,
-    "cases": 13207,
+    "suites": 1396,
+    "cases": 13222,
     "byKind": {
       "INVENTORY_INTEGRITY": 504,
       "ACCESSIBILITY": 22,
       "E2E": 992,
       "FINANCIAL_INTEGRITY": 917,
       "SECURITY": 365,
-      "UNIT_OR_API": 9614,
+      "UNIT_OR_API": 9629,
       "DATA_FIDELITY": 27,
       "CONTRACT": 766
     }
@@ -8198,6 +8198,63 @@
       ]
     },
     {
+      "id": "TS-APP-TESTS-APPOINTMENT-ARRIVAL-CHECKIN-TEST-TSX",
+      "file": "app/tests/appointment-arrival-checkin.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "ReceptionQueue check-in from a booking"
+      ],
+      "cases": [
+        "opens the card from the appointment, serves the ticket with it, and opens the new card"
+      ],
+      "caseCount": 1,
+      "touches": [
+        {
+          "method": null,
+          "path": "/job-card-detail",
+          "norm": "job-card-detail"
+        }
+      ],
+      "touchesRoles": [
+        "manager"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-APPOINTMENT-BAY-PICKER-SUBMIT-TEST-TSX",
+      "file": "app/tests/appointment-bay-picker-submit.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "AppointmentForm bay selector"
+      ],
+      "cases": [
+        "offers the active service bays as a select, hides blocked bays, and submits bay name + id"
+      ],
+      "caseCount": 1,
+      "touches": [],
+      "touchesRoles": [
+        "owner"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-APPOINTMENTS-CHRONOLOGICAL-TEST-TSX",
+      "file": "app/tests/appointments-chronological.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "Appointments list order"
+      ],
+      "cases": [
+        "sorts by date, then by start time, with an undated booking last"
+      ],
+      "caseCount": 1,
+      "touches": [],
+      "touchesRoles": [
+        "owner"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-AUTH-404-MAINTENANCE-TEST-TSX",
       "file": "app/tests/auth-404-maintenance.test.tsx",
       "kind": "UNIT_OR_API",
@@ -10237,6 +10294,23 @@
       "touches": [],
       "touchesRoles": [
         "frontdesk"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-APPOINTMENT-RESCHEDULE-CARRIES-TEST-TSX",
+      "file": "app/tests/component/appointment-reschedule-carries.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "AppointmentForm rescheduling"
+      ],
+      "cases": [
+        "sends the new date and time without a status, keeping the assigned technician and booking details"
+      ],
+      "caseCount": 1,
+      "touches": [],
+      "touchesRoles": [
+        "owner"
       ]
     },
     {
@@ -25321,6 +25395,28 @@
       ]
     },
     {
+      "id": "TS-APP-TESTS-SAVE-FAILURE-ROLLBACK-TEST-TSX",
+      "file": "app/tests/save-failure-rollback.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "useCreate when the server refuses",
+        "the payroll runs when the server refuses a new draft",
+        "StatusPill"
+      ],
+      "cases": [
+        "leaves every list unchanged, surfaces the error, and adds the row once on retry",
+        "keeps the dialog open and the list unchanged, shows why, and creates the run on retry",
+        "shows a dash for a missing status instead of taking the screen down",
+        "still labels a real status"
+      ],
+      "caseCount": 4,
+      "touches": [],
+      "touchesRoles": [
+        "hr"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-SCREEN-SEAM-WIRING-TEST-TSX",
       "file": "app/tests/screen-seam-wiring.test.tsx",
       "kind": "UNIT_OR_API",
@@ -32121,6 +32217,62 @@
       ],
       "touchesRoles": [
         "advisor"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-APPOINTMENT-CHRONOLOGY-TEST-TS",
+      "file": "server/tests/appointment-chronology.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "the appointments list is chronological"
+      ],
+      "cases": [
+        "default order sorts by date, then by start minute",
+        "an explicit sort still sorts by its single column"
+      ],
+      "caseCount": 2,
+      "touches": [
+        {
+          "method": null,
+          "path": "/appointments",
+          "norm": "appointments"
+        }
+      ],
+      "touchesRoles": [
+        "manager"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-APPOINTMENT-OWN-SCOPE-TEST-TS",
+      "file": "server/tests/appointment-own-scope.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "a technician sees only their own appointments"
+      ],
+      "cases": [
+        "GET /appointments lists their own booking, not a colleague’s or an unassigned one",
+        "GET /appointments/:id answers 200 for their own and 404 for anyone else’s",
+        "a colleague technician sees their own row and not Saeed’s",
+        "a manager of the same branch sees all three"
+      ],
+      "caseCount": 4,
+      "touches": [
+        {
+          "method": null,
+          "path": "/appointments",
+          "norm": "appointments"
+        },
+        {
+          "method": null,
+          "path": "/appointments/${ids.own}",
+          "norm": "appointments/*"
+        }
+      ],
+      "touchesRoles": [
+        "technician",
+        "manager"
       ]
     },
     {
@@ -42129,13 +42281,14 @@
         "requires a due date rather than inventing payment terms",
         "refuses to bill an estimate whose lines moved after it was approved",
         "opens a job card carrying the appointment, the customer and the vehicle",
+        "carries the customer, service, vehicle year, plate and assigned technician",
         "refuses an appointment that was cancelled or a no-show",
         "opens at most one job card per appointment",
         "requires the service kind, because an appointment cannot supply it",
         "refuses a caller without job-card create",
         "404s an appointment belonging to another organization"
       ],
-      "caseCount": 13,
+      "caseCount": 14,
       "touches": [
         {
           "method": null,

@@ -33,6 +33,12 @@ export interface RelationSearch {
   }
 }
 
+/** A column and direction an order can be read in. */
+export interface SortKey {
+  column: string
+  dir: 'asc' | 'desc'
+}
+
 export interface CollectionDef {
   /** The key `app/src/data/repository.ts` uses. */
   key: string
@@ -61,7 +67,8 @@ export interface CollectionDef {
   sortable: readonly string[]
   /** Columns `?filter[x]=` accepts, matched for equality. */
   filterable: readonly string[]
-  defaultSort: { column: string; dir: 'asc' | 'desc' }
+  /** The order used when `?sort=` is absent. `then` adds tie-breaker columns after the first — a day and its time is two keys, not one. */
+  defaultSort: SortKey & { then?: readonly SortKey[] }
   /** Human business code, when the design shows one (`INV-2026-0142`). Detail
    *  routes accept either it or the ULID. */
   codeColumn?: string

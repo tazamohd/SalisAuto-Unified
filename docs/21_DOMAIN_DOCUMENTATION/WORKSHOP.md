@@ -12,7 +12,7 @@
 
 # Domain — Workshop operations
 
-**Status:** GENERATED · **Capability:** CAP-WORKSHOP · **Sources as of:** 2026-12-26
+**Status:** GENERATED · **Capability:** CAP-WORKSHOP · **Sources as of:** 2026-12-27
 
 ## Purpose and scope
 
@@ -91,18 +91,18 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/appointment-series/:id/occurrences/cancel` | appointments:e | explicit | — | 1 |
 | POST | `/api/v1/appointment-series/:id/occurrences/skip` | appointments:e | explicit | — | 1 |
 | GET | `/api/v1/appointment-series/export` | appointments:? | generated | — | 1 |
-| GET | `/api/v1/appointments` | appointments:? | generated | — | 21 |
-| POST | `/api/v1/appointments` | appointments:? | generated | — | 28 |
-| DELETE | `/api/v1/appointments/:id` | appointments:? | generated | — | 4 |
-| GET | `/api/v1/appointments/:id` | appointments:? | generated | — | 12 |
-| PATCH | `/api/v1/appointments/:id` | appointments:? | generated | — | 11 |
+| GET | `/api/v1/appointments` | appointments:? | generated | — | 23 |
+| POST | `/api/v1/appointments` | appointments:? | generated | — | 30 |
+| DELETE | `/api/v1/appointments/:id` | appointments:? | generated | — | 5 |
+| GET | `/api/v1/appointments/:id` | appointments:? | generated | — | 13 |
+| PATCH | `/api/v1/appointments/:id` | appointments:? | generated | — | 12 |
 | POST | `/api/v1/appointments/:id/arrive` | appointments:c | explicit | — | 1 |
 | GET | `/api/v1/appointments/:id/history` | appointments:v | explicit | — | 2 |
 | POST | `/api/v1/appointments/:id/job-card` | jobcards:c | explicit | — | 15 |
 | POST | `/api/v1/appointments/:id/reminders` | appointments:c | explicit | — | 1 |
-| POST | `/api/v1/appointments/bulk-delete` | appointments:? | generated | — | 4 |
-| POST | `/api/v1/appointments/bulk-update` | appointments:? | generated | — | 4 |
-| GET | `/api/v1/appointments/export` | appointments:? | generated | — | 11 |
+| POST | `/api/v1/appointments/bulk-delete` | appointments:? | generated | — | 5 |
+| POST | `/api/v1/appointments/bulk-update` | appointments:? | generated | — | 5 |
+| GET | `/api/v1/appointments/export` | appointments:? | generated | — | 12 |
 | GET | `/api/v1/arrival-signoffs` | jobcards:? | generated | — | 2 |
 | GET | `/api/v1/arrival-signoffs/:id` | jobcards:? | generated | — | 1 |
 | GET | `/api/v1/arrival-signoffs/:id/history` | jobcards:v | explicit | — | **0** |

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-26",
+  "generatedAt": "2026-12-27",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -882,7 +882,7 @@
       ],
       "codeColumn": null,
       "defaultSort": {
-        "column": "startMinute",
+        "column": "scheduledDate",
         "dir": "asc"
       },
       "writable": true,
@@ -11820,7 +11820,7 @@
         "technicianId"
       ],
       "defaultSort": {
-        "column": "startMinute",
+        "column": "scheduledDate",
         "dir": "asc"
       },
       "idempotent": false,
@@ -11836,6 +11836,8 @@
         "TS-APP-E2E-RESPONSIVE-SPEC-TS",
         "TS-APP-TESTS-COMPONENT-APPOINTMENTS-BOARD-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-APPOINTMENTS-DOD-TEST-TSX",
+        "TS-SERVER-TESTS-APPOINTMENT-CHRONOLOGY-TEST-TS",
+        "TS-SERVER-TESTS-APPOINTMENT-OWN-SCOPE-TEST-TS",
         "TS-SERVER-TESTS-APPOINTMENT-SERIES-TEST-TS",
         "TS-SERVER-TESTS-APPOINTMENT-SERVICES-TEST-TS",
         "TS-SERVER-TESTS-COLLECTIONS-TEST-TS",
@@ -11891,7 +11893,7 @@
         "technicianId"
       ],
       "defaultSort": {
-        "column": "startMinute",
+        "column": "scheduledDate",
         "dir": "asc"
       },
       "idempotent": false,
@@ -11910,6 +11912,8 @@
         "TS-APP-TESTS-COMPONENT-APPOINTMENTS-DOD-TEST-TSX",
         "TS-SERVER-TESTS-APPOINTMENT-BAY-CLASH-TEST-TS",
         "TS-SERVER-TESTS-APPOINTMENT-BAY-LINK-TEST-TS",
+        "TS-SERVER-TESTS-APPOINTMENT-CHRONOLOGY-TEST-TS",
+        "TS-SERVER-TESTS-APPOINTMENT-OWN-SCOPE-TEST-TS",
         "TS-SERVER-TESTS-APPOINTMENT-SERVICES-TEST-TS",
         "TS-SERVER-TESTS-CALL-LOGS-TEST-TS",
         "TS-SERVER-TESTS-COLLECTIONS-TEST-TS",
@@ -11969,13 +11973,14 @@
         "technicianId"
       ],
       "defaultSort": {
-        "column": "startMinute",
+        "column": "scheduledDate",
         "dir": "asc"
       },
       "idempotent": false,
       "audited": true,
       "capability": "CAP-WORKSHOP",
       "tests": [
+        "TS-SERVER-TESTS-APPOINTMENT-OWN-SCOPE-TEST-TS",
         "TS-SERVER-TESTS-COVERAGE-APPOINTMENTS-TEST-TS",
         "TS-SERVER-TESTS-CUSTOMER-SELF-SCOPE-TEST-TS",
         "TS-SERVER-TESTS-IMPERSONATION-TEST-TS",
@@ -12023,7 +12028,7 @@
         "technicianId"
       ],
       "defaultSort": {
-        "column": "startMinute",
+        "column": "scheduledDate",
         "dir": "asc"
       },
       "idempotent": false,
@@ -12034,6 +12039,7 @@
         "TS-APP-E2E-LIVE-BOOK-APPOINTMENT-SPEC-TS",
         "TS-APP-E2E-LIVE-CUSTOMER-BOOKING-SPEC-TS",
         "TS-APP-E2E-LIVE-WF2-CHECK-IN-BECOMES-JOB-CARD-SPEC-TS",
+        "TS-SERVER-TESTS-APPOINTMENT-OWN-SCOPE-TEST-TS",
         "TS-SERVER-TESTS-APPOINTMENT-SERVICES-TEST-TS",
         "TS-SERVER-TESTS-COVERAGE-APPOINTMENTS-TEST-TS",
         "TS-SERVER-TESTS-CUSTOMER-BOOKING-TEST-TS",
@@ -12085,7 +12091,7 @@
         "technicianId"
       ],
       "defaultSort": {
-        "column": "startMinute",
+        "column": "scheduledDate",
         "dir": "asc"
       },
       "idempotent": false,
@@ -12095,6 +12101,7 @@
         "TS-APP-E2E-LIVE-ARRIVALS-SPEC-TS",
         "TS-SERVER-TESTS-APPOINTMENT-BAY-CLASH-TEST-TS",
         "TS-SERVER-TESTS-APPOINTMENT-BAY-LINK-TEST-TS",
+        "TS-SERVER-TESTS-APPOINTMENT-OWN-SCOPE-TEST-TS",
         "TS-SERVER-TESTS-APPOINTMENT-SERVICES-TEST-TS",
         "TS-SERVER-TESTS-CUSTOMER-BOOKING-TEST-TS",
         "TS-SERVER-TESTS-CUSTOMER-SELF-SCOPE-TEST-TS",
@@ -12308,13 +12315,14 @@
         "technicianId"
       ],
       "defaultSort": {
-        "column": "startMinute",
+        "column": "scheduledDate",
         "dir": "asc"
       },
       "idempotent": false,
       "audited": true,
       "capability": "CAP-WORKSHOP",
       "tests": [
+        "TS-SERVER-TESTS-APPOINTMENT-OWN-SCOPE-TEST-TS",
         "TS-SERVER-TESTS-COVERAGE-APPOINTMENTS-TEST-TS",
         "TS-SERVER-TESTS-CUSTOMER-SELF-SCOPE-TEST-TS",
         "TS-SERVER-TESTS-IMPERSONATION-TEST-TS",
@@ -12362,7 +12370,7 @@
         "technicianId"
       ],
       "defaultSort": {
-        "column": "startMinute",
+        "column": "scheduledDate",
         "dir": "asc"
       },
       "idempotent": false,
@@ -12370,6 +12378,7 @@
       "capability": "CAP-WORKSHOP",
       "tests": [
         "TS-SERVER-TESTS-APPOINTMENT-BAY-CLASH-TEST-TS",
+        "TS-SERVER-TESTS-APPOINTMENT-OWN-SCOPE-TEST-TS",
         "TS-SERVER-TESTS-COVERAGE-APPOINTMENTS-TEST-TS",
         "TS-SERVER-TESTS-CUSTOMER-SELF-SCOPE-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-02-TEST-TS"
@@ -12416,7 +12425,7 @@
         "technicianId"
       ],
       "defaultSort": {
-        "column": "startMinute",
+        "column": "scheduledDate",
         "dir": "asc"
       },
       "idempotent": false,
@@ -12427,6 +12436,7 @@
         "TS-APP-E2E-LIVE-BOOK-APPOINTMENT-SPEC-TS",
         "TS-APP-E2E-LIVE-CUSTOMER-BOOKING-SPEC-TS",
         "TS-APP-E2E-LIVE-WF2-CHECK-IN-BECOMES-JOB-CARD-SPEC-TS",
+        "TS-SERVER-TESTS-APPOINTMENT-OWN-SCOPE-TEST-TS",
         "TS-SERVER-TESTS-APPOINTMENT-SERVICES-TEST-TS",
         "TS-SERVER-TESTS-COVERAGE-APPOINTMENTS-TEST-TS",
         "TS-SERVER-TESTS-CUSTOMER-BOOKING-TEST-TS",

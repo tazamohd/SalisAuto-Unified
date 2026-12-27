@@ -8,7 +8,7 @@
 
 # Tenant and branch isolation
 
-**Status:** GENERATED · **Source of truth:** the migrations · **Sources as of:** 2026-12-26
+**Status:** GENERATED · **Source of truth:** the migrations · **Sources as of:** 2026-12-27
 
 ## Position
 
@@ -1275,6 +1275,7 @@ Multiple PERMISSIVE policies are OR-ed. A "branch scope" permissive policy besid
 | `r_branch_insert` | `insurance_case_events` | RESTRICTIVE | INSERT | — |
 | `r_branch_update` | `insurance_case_events` | RESTRICTIVE | UPDATE | `(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())` |
 | `r_branch_delete` | `insurance_case_events` | RESTRICTIVE | DELETE | `(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())` |
+| `r_own` | `appointments` | RESTRICTIVE | ALL | `app_scope() NOT IN ('own','assigned') OR created_by = app_user() OR technician_id IN (SELECT id FROM technicians WHERE user_id = app_user())` |
 
 ## Triggers
 

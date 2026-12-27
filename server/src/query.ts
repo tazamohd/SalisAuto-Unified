@@ -170,11 +170,25 @@ export async function listRows(
   const totalIsLowerBound = counted > ceiling
   const total = totalIsLowerBound ? ceiling : counted
 
+  /* The default order can name a tie-breaker after its first column — an
+   * appointment is a day and a time, and ordering by the minute alone puts
+   * tomorrow morning above today afternoon. An explicit `?sort=` keeps its
+   * single column; the id still breaks any remaining tie so paging is
+   * stable. */
+  const orderBy = [
+    sort.dir === 'asc' ? asc(sortColumn) : desc(sortColumn),
+    ...(sort.then ?? []).map((tie) => {
+      const tieColumn = column(def, tie.column)
+      return tie.dir === 'asc' ? asc(tieColumn) : desc(tieColumn)
+    }),
+    asc(cols.id as PgColumn),
+  ]
+
   const rows = (await tx
     .select()
     .from(def.table)
     .where(where)
-    .orderBy(sort.dir === 'asc' ? asc(sortColumn) : desc(sortColumn), asc(cols.id as PgColumn))
+    .orderBy(...orderBy)
     .limit(query.pageSize)
     .offset(offset)) as unknown as Record<string, unknown>[]
 
@@ -241,7 +255,7 @@ function relationMatch(
   return exists(subquery)
 }
 
-function parseSort(def: CollectionDef, raw: string | undefined): { column: string; dir: 'asc' | 'desc' } {
+function parseSort(def: CollectionDef, raw: string | undefined): CollectionDef['defaultSort'] {
   if (!raw) return def.defaultSort
   const [field, dir = 'asc'] = raw.split(':')
   if (!field || !def.sortable.includes(field)) {

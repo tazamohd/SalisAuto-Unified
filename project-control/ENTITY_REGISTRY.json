@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-26",
+  "generatedAt": "2026-12-27",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -26057,6 +26057,7 @@
       ],
       "rlsEnabled": true,
       "tests": [
+        "TS-APP-TESTS-APPOINTMENT-BAY-PICKER-SUBMIT-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-WORKSHOP-CHECK-IN-ASSIGNMENT-TEST-TSX"
       ]
     },
@@ -31333,6 +31334,7 @@
         "TS-APP-TESTS-FLEET-BULK-MAINTENANCE-TEST-TSX",
         "TS-APP-TESTS-PORTAL-TECHNICIAN-TEST-TSX",
         "TS-APP-TESTS-UNIT-GENERATED-TABLES-TEST-TS",
+        "TS-SERVER-TESTS-APPOINTMENT-OWN-SCOPE-TEST-TS",
         "TS-SERVER-TESTS-APPOINTMENT-REMINDERS-TEST-TS",
         "TS-SERVER-TESTS-COLLECTIONS-TEST-TS",
         "TS-SERVER-TESTS-PORTAL-CUSTOMER-TEST-TS",

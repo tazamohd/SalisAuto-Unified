@@ -21,6 +21,7 @@ import { Chip, ChipGroup } from '@/components/ui/Chip'
 import { isLive } from '@/data/repository'
 import { MAX_PAGE_SIZE, useCollection, useUpdate, type RowOf } from '@/data/useCollection'
 import { AppointmentForm } from '@/screens/workshop/AppointmentForm'
+import { minuteOf } from '@/screens/workshop/schedule'
 import { BayPicker } from '@/components/appointments/BayPicker'
 import { rowId } from './writes'
 
@@ -40,6 +41,44 @@ const STATUS_LABEL: Record<string, string> = {
 function filterLabel(option: string | null | undefined): string {
   const key = option ?? ''
   return key === 'all' ? 'All' : (STATUS_LABEL[key] ?? (key ? key[0]!.toUpperCase() + key.slice(1) : '—'))
+}
+
+/** The booking's day, read as a local calendar day.
+ *
+ *  The live API carries `scheduledDate` — a bare `YYYY-MM-DD` — while the
+ *  design fixtures carry no day at all. `new Date('2026-10-24')` is UTC
+ *  midnight, which is the day before in any timezone west of Greenwich, so
+ *  the parts are read into a local date rather than parsed whole (the rule
+ *  `CalendarGrid.apptDate` follows). A booking that carries no day shows
+ *  "—": the list says what it knows, not what a fixture happened to leave
+ *  out. */
+function appointmentDay(a: Appointment): Date | null {
+  const raw = a.scheduledDate ?? null
+  if (!raw) return null
+  const ymd = /^(\d{4})-(\d{2})-(\d{2})$/.exec(raw)
+  if (ymd) return new Date(Number(ymd[1]), Number(ymd[2]) - 1, Number(ymd[3]))
+  const parsed = new Date(raw)
+  return Number.isNaN(parsed.getTime()) ? null : parsed
+}
+
+/** Orders the list chronologically: date first, then the start time within
+ *  that date. A row with no day is kept at the end rather than sorted to the
+ *  top as an epoch date, and a row with no readable time follows the timed
+ *  ones on its day. */
+function compareAppointments(a: Appointment, b: Appointment): number {
+  const dayA = appointmentDay(a)?.getTime() ?? null
+  const dayB = appointmentDay(b)?.getTime() ?? null
+  if (dayA !== dayB) {
+    if (dayA === null) return 1
+    if (dayB === null) return -1
+    return dayA - dayB
+  }
+  const minuteA = minuteOf(a)
+  const minuteB = minuteOf(b)
+  if (minuteA === minuteB) return 0
+  if (minuteA === null) return 1
+  if (minuteB === null) return -1
+  return minuteA - minuteB
 }
 
 /** One technician the workshop can hand a car to. */
@@ -172,10 +211,10 @@ export function Appointments() {
   const [filter, setFilter] = useState<string>('all')
   const [booking, setBooking] = useState(false)
 
-  const filtered = useMemo(
-    () => (filter === 'all' ? appointments : appointments.filter((a) => a.status === filter)),
-    [appointments, filter]
-  )
+  const filtered = useMemo(() => {
+    const matching = filter === 'all' ? appointments : appointments.filter((a) => a.status === filter)
+    return [...matching].sort(compareAppointments)
+  }, [appointments, filter])
 
   const statusBadge = (value: string | null | undefined) => {
     const status = value ?? ''
@@ -193,26 +232,8 @@ export function Appointments() {
     </span>
   )
 
-  /** The booking's day, read as a local calendar day.
-   *
-   *  The live API carries `scheduledDate` — a bare `YYYY-MM-DD` — while the
-   *  design fixtures carry no day at all. `new Date('2026-10-24')` is UTC
-   *  midnight, which is the day before in any timezone west of Greenwich, so
-   *  the parts are read into a local date rather than parsed whole (the rule
-   *  `CalendarGrid.apptDate` follows). A booking that carries no day shows
-   *  "—": the list says what it knows, not what a fixture happened to leave
-   *  out. */
-  const day = (a: Appointment): Date | null => {
-    const raw = a.scheduledDate ?? null
-    if (!raw) return null
-    const ymd = /^(\d{4})-(\d{2})-(\d{2})$/.exec(raw)
-    if (ymd) return new Date(Number(ymd[1]), Number(ymd[2]) - 1, Number(ymd[3]))
-    const parsed = new Date(raw)
-    return Number.isNaN(parsed.getTime()) ? null : parsed
-  }
-
   const dateCell = (a: Appointment) => {
-    const value = day(a)
+    const value = appointmentDay(a)
     if (!value) return <span className="text-muted">—</span>
     return (
       <span dir="ltr" className="whitespace-nowrap font-mono text-[13px]">

@@ -145,19 +145,25 @@ describe('boundaries', () => {
   it('shows a technician only the reminders of their own appointments', async () => {
     const [tech] = await asPlatform<{ id: string }>(
       kit,
-      sql`select id from technicians where user_id = ${SEED.techUserId} limit 1`,
+      sql`select id from technicians where org_id = ${SEED.orgId} and user_id = ${SEED.techUserId} limit 1`,
+    )
+    if (!tech) throw new Error('the seed carries no technician row for the demo login')
+    const [otherTech] = await asPlatform<{ id: string }>(
+      kit,
+      sql`select id from technicians where org_id = ${SEED.orgId} and (user_id is null or user_id <> ${SEED.techUserId}) order by id limit 1`,
     )
     const owner = await kit.token('owner')
-    const mine = await insertAppointment(kit, { customerId: await insertCustomer(kit), daysAhead: 9, technicianId: SEED.techUserId })
-    const notMine = await insertAppointment(kit, { customerId: await insertCustomer(kit), daysAhead: 9, technicianId: tech?.id ?? null })
+    const mine = await insertAppointment(kit, { customerId: await insertCustomer(kit), daysAhead: 9, technicianId: tech.id })
+    const notMine = await insertAppointment(kit, { customerId: await insertCustomer(kit), daysAhead: 9, technicianId: otherTech?.id ?? null })
     const a = (await schedule(mine, { channel: 'sms', offsetMinutes: 60 }, owner)).body
     const b = (await schedule(notMine, { channel: 'sms', offsetMinutes: 60 }, owner)).body
     const bearer = await kit.token('technician', { sub: SEED.techUserId })
     const list = await call(kit.app, 'GET', '/appointment-reminders', bearer)
     expect(list.status, list.raw).toBe(200)
     const ids = list.body.rows.map((r: { id: string }) => r.id)
-    /* `appointments.r_own` narrows the own scope on `technician_id = app_user()`,
-     * and the reminder inherits exactly that. */
+    /* `appointments.r_own` narrows the own scope to appointments assigned to
+     * the technician row whose `user_id = app_user()`, and the reminder
+     * inherits exactly that. */
     expect(ids).toContain(a.id)
     expect(ids).not.toContain(b.id)
   })
