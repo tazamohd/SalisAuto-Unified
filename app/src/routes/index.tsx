@@ -389,12 +389,8 @@ export const SCREEN_ENTRIES = composeScreens({
     'Report-Export',
     'Accounting-Dashboard',
   ]),
-  /* Split from `accounting` so the bills arrive in a chunk of their own. */
-  payables: lazyBarrel(() => import('@/screens/domains/payables'), [
-    'Accounts-Payable',
-    /* The supplier bill's own document (routed below, in FLOOR_ROUTES). */
-    'Supplier-Bill-Detail',
-  ]),
+  // Split from `accounting` so the bills arrive in a chunk of their own; the bill's document is in FLOOR_ROUTES.
+  payables: lazyBarrel(() => import('@/screens/domains/payables'), ['Accounts-Payable', 'Supplier-Bill-Detail']),
   insurance: lazyBarrel(() => import('@/screens/domains/insurance'), [
     'Insurance-Claims',
     // ── Workshop Flow · fleet & insurance ──
