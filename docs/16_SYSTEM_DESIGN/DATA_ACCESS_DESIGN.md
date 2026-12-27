@@ -14,7 +14,7 @@
 
 # Data access design
 
-**Status:** GENERATED · **Sources as of:** 2026-12-26
+**Status:** GENERATED · **Sources as of:** 2026-12-27
 
 Covers: the collection registry, the generic router, query contract, presentation, soft delete, the repository seam.
 
@@ -80,7 +80,7 @@ The argument is about people rather than elegance: fifty-two hand-written router
 | drivers | `/drivers` | vehicles | yes | 4 | 4 | 2 |
 | fleets | `/fleets` | customers | yes | 2 | 5 | 2 |
 | services | `/services` | jobcards | read-only | 1 | 2 | 0 |
-| jobs | `/jobs` | jobcards | yes | 3 | 5 | 7 |
+| jobs | `/jobs` | jobcards | yes | 3 | 5 | 8 |
 | appointments | `/appointments` | appointments | yes | 6 | 5 | 4 |
 | serviceCatalog | `/service-catalog` | appointments | yes | 2 | 2 | 0 |
 | appointmentSeries | `/appointment-series` | appointments | read-only | 5 | 4 | 4 |

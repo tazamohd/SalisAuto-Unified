@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1394,
-    "cases": 13258,
+    "suites": 1400,
+    "cases": 13286,
     "byKind": {
       "INVENTORY_INTEGRITY": 504,
       "ACCESSIBILITY": 22,
-      "E2E": 992,
+      "E2E": 994,
       "FINANCIAL_INTEGRITY": 926,
       "SECURITY": 365,
-      "UNIT_OR_API": 9656,
+      "UNIT_OR_API": 9682,
       "DATA_FIDELITY": 27,
       "CONTRACT": 766
     }
@@ -1511,6 +1511,42 @@
       ]
     },
     {
+      "id": "TS-APP-E2E-LIVE-API-044-REPLACED-PARTS-SPEC-TS",
+      "file": "app/e2e/live/api-044-replaced-parts.spec.ts",
+      "kind": "E2E",
+      "surface": "browser",
+      "describes": [],
+      "cases": [
+        "API-044 — a replaced part is recorded, closed, claimed on, and stays with its own car"
+      ],
+      "caseCount": 1,
+      "touches": [
+        {
+          "method": null,
+          "path": "/job-card-detail",
+          "norm": "job-card-detail"
+        },
+        {
+          "method": null,
+          "path": "/photos",
+          "norm": "photos"
+        },
+        {
+          "method": null,
+          "path": "/vehicle-detail",
+          "norm": "vehicle-detail"
+        },
+        {
+          "method": null,
+          "path": "/customer-detail",
+          "norm": "customer-detail"
+        }
+      ],
+      "touchesRoles": [
+        "supplier"
+      ]
+    },
+    {
       "id": "TS-APP-E2E-LIVE-APPROVALS-SPEC-TS",
       "file": "app/e2e/live/approvals.spec.ts",
       "kind": "E2E",
@@ -2395,6 +2431,52 @@
       ],
       "touchesRoles": [
         "technician"
+      ]
+    },
+    {
+      "id": "TS-APP-E2E-LIVE-SAL-08-STATUS-EVERYWHERE-SPEC-TS",
+      "file": "app/e2e/live/sal-08-status-everywhere.spec.ts",
+      "kind": "E2E",
+      "surface": "browser",
+      "describes": [],
+      "cases": [
+        "SAL-08-live-stage-transition-updates-all-views"
+      ],
+      "caseCount": 1,
+      "touches": [
+        {
+          "method": "GET",
+          "path": "/api/v1/reports/workshop",
+          "norm": "reports/workshop"
+        },
+        {
+          "method": null,
+          "path": "/job-card-detail",
+          "norm": "job-card-detail"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/jobs/${id}",
+          "norm": "jobs/*"
+        },
+        {
+          "method": null,
+          "path": "/dashboard",
+          "norm": "dashboard"
+        },
+        {
+          "method": null,
+          "path": "/job-cards",
+          "norm": "job-cards"
+        },
+        {
+          "method": null,
+          "path": "/workshop-check-in",
+          "norm": "workshop-check-in"
+        }
+      ],
+      "touchesRoles": [
+        "owner"
       ]
     },
     {
@@ -11645,6 +11727,7 @@
       "surface": "app",
       "describes": [
         "CustomerDetail",
+        "CustomerDetail beside a customer of the same name",
         "VehicleDetail"
       ],
       "cases": [
@@ -11660,9 +11743,13 @@
         "deletes from the profile after a confirmation that names the record",
         "opens the edit modal on the record",
         "translates its chrome and leaves the record own words alone",
+        "lists neither their job cards nor their cars",
         "leads with the make on desktop and carries the plate and VIN beneath",
         "opens a history row to the card’s approved work, its billed total and a link to the card",
         "shows deferred work still open for this car, and nothing for another car or a closed one",
+        "leaves out another customer’s car of the same make, and keeps a linked card whose label changed",
+        "keeps an estimate whose job card is older than the first page of the history",
+        "reports a history that could not be read instead of an empty one",
         "draws no deferred-work card when nothing is deferred",
         "shows the phone board at 390 — the make over plate and owner, the VIN card and the job-card bar",
         "accepts the plate as the reference, as the registry links do",
@@ -11670,7 +11757,7 @@
         "shows an empty related panel with copy rather than a blank card",
         "gives an accountant a read-only vehicle"
       ],
-      "caseCount": 21,
+      "caseCount": 25,
       "touches": [
         {
           "method": null,
@@ -12824,6 +12911,39 @@
       "touchesRoles": []
     },
     {
+      "id": "TS-APP-TESTS-COMPONENT-DASHBOARD-OPEN-JOBS-TEST-TSX",
+      "file": "app/tests/component/dashboard-open-jobs.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "SAL-08 — a dashboard past its first page of job cards"
+      ],
+      "cases": [
+        "lists only work in progress to quality control",
+        "says a list could not be read rather than that there is no work",
+        "counts the open cards on the welcome page"
+      ],
+      "caseCount": 3,
+      "touches": [
+        {
+          "method": null,
+          "path": "/dashboard",
+          "norm": "dashboard"
+        },
+        {
+          "method": null,
+          "path": "/welcome-page",
+          "norm": "welcome-page"
+        }
+      ],
+      "touchesRoles": [
+        "owner",
+        "manager",
+        "technician",
+        "qc"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-COMPONENT-DASHBOARD-ROLE-ADAPTIVE-TEST-TSX",
       "file": "app/tests/component/dashboard-role-adaptive.test.tsx",
       "kind": "UNIT_OR_API",
@@ -13378,6 +13498,46 @@
       "cases": [],
       "caseCount": 0,
       "touches": [],
+      "touchesRoles": [
+        "owner"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-ESTIMATE-CHOSEN-TEST-TSX",
+      "file": "app/tests/component/estimate-chosen.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [],
+      "cases": [
+        "opened with none chosen, says so and never reads the first on file",
+        "does not show one that a list left behind",
+        "still says a link to a missing record is out of date",
+        "reads in Arabic",
+        "offers the list of estimates instead"
+      ],
+      "caseCount": 5,
+      "touches": [
+        {
+          "method": null,
+          "path": "/estimate-detail",
+          "norm": "estimate-detail"
+        },
+        {
+          "method": null,
+          "path": "/estimate-print",
+          "norm": "estimate-print"
+        },
+        {
+          "method": null,
+          "path": "/job-card-print",
+          "norm": "job-card-print"
+        },
+        {
+          "method": null,
+          "path": "/estimates",
+          "norm": "estimates"
+        }
+      ],
       "touchesRoles": [
         "owner"
       ]
@@ -15152,6 +15312,36 @@
         "owner",
         "test",
         "manager"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-PART-WARRANTY-PANEL-TEST-TSX",
+      "file": "app/tests/component/part-warranty-panel.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "recording a replaced part",
+        "photos and closing",
+        "claims"
+      ],
+      "cases": [
+        "says what is missing until the part can be saved, then sends it",
+        "takes the number and name from the invoice line",
+        "keeps what was typed when the server refuses it",
+        "reads past the first 25 parts, and reports a failed read as a failure",
+        "uploads each photo as the side it shows",
+        "holds the close until both photos are there where the garage requires them",
+        "closes the line",
+        "claims against the supplier chosen",
+        "says so when there is no supplier to claim against",
+        "names the supplier on a claim, and settles it as chosen"
+      ],
+      "caseCount": 10,
+      "touches": [],
+      "touchesRoles": [
+        "owner",
+        "accountant",
+        "supplier"
       ]
     },
     {
@@ -25571,6 +25761,34 @@
       "touchesRoles": [
         "owner"
       ]
+    },
+    {
+      "id": "TS-APP-TESTS-SESSION-REMEMBER-ME-TEST-TSX",
+      "file": "app/tests/session-remember-me.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "Login — Remember me reaches the server"
+      ],
+      "cases": [
+        "starts unticked and asks for the ordinary session",
+        "asks for the remembered session when the box is ticked",
+        "asks for the ordinary session again when the box is unticked"
+      ],
+      "caseCount": 3,
+      "touches": [
+        {
+          "method": null,
+          "path": "/auth/login",
+          "norm": "auth/login"
+        },
+        {
+          "method": null,
+          "path": "/login",
+          "norm": "login"
+        }
+      ],
+      "touchesRoles": []
     },
     {
       "id": "TS-APP-TESTS-SESSION-TWOFACTOR-TEST-TSX",
@@ -53074,6 +53292,7 @@
         "part lines on a job card",
         "closing a part line — the photo rule",
         "the vehicle history",
+        "a vehicle’s job cards",
         "claims against the supplier or the OEM"
       ],
       "cases": [
@@ -53088,11 +53307,12 @@
         "refuses a photo without a kind, and another tenant’s line is a 404",
         "holds the part-photo parent shape in the database",
         "lists a vehicle’s part warranties with their expiry, and their photos with the job card",
+        "are found by the vehicle, not by a label two cars share, and never across tenants",
         "raises a numbered claim and walks it to settled",
         "requires a supplier for a supplier claim, and a fitted part for any claim",
         "keeps claims away from a technician and from another tenant"
       ],
-      "caseCount": 14,
+      "caseCount": 15,
       "touches": [
         {
           "method": "POST",
@@ -53133,6 +53353,11 @@
           "method": "GET",
           "path": "/workshop-photos",
           "norm": "workshop-photos"
+        },
+        {
+          "method": "GET",
+          "path": "/jobs",
+          "norm": "jobs"
         },
         {
           "method": "POST",

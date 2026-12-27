@@ -18903,8 +18903,7 @@
       "dataBacked": true,
       "dataSource": [
         "appointments",
-        "invoices",
-        "jobs"
+        "invoices"
       ],
       "crud": {
         "create": false,

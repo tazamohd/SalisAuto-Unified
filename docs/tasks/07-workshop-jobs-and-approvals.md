@@ -1120,6 +1120,17 @@ Observed unavailable/partial in the deployed demo, not proof of missing reposito
 
 Acceptance: Reproduce on the identified build and role; record data mode and expected scope. If authorized for the target release, identify and connect the real contract/API/provider, then verify the named capability with permissions, tenant boundaries, loading/error behavior and persistence or source-backed output as applicable. If intentionally unavailable, record a named product disposition and truthful not-configured UI; do not enable fabricated success.
 
+**API-044 evidence (2026-12-27): built and connected; defects found and fixed.** The demo's "unavailable" is the no-API build telling the truth: "Record a part" is disabled there because nothing could be saved.
+
+- **What was already there.** A replaced part is recorded on the job card with its warranty dates, a photo of the new part and one of the old, a closing step and warranty claims (`server/src/routes/part-warranties.ts`, table `customer_part_warranties`). The vehicle page and the vehicle history show it, and the job card shows its own activity from the audit log.
+- **Defect: another car's history.** The vehicle page found its job cards, estimates and deferred work by the car's name, so two customers with a "Toyota Camry 2022" saw each other's. The customer page did the same with the customer's name, including their invoices and balance. Both now follow the link on the record; a name counts only for a record saved without one, and then the car's name and its customer must both match (`app/src/screens/registry/same-record.ts`). `GET /jobs` accepts `filter[vehicleId]` for this.
+- **Defect: no claim against a supplier.** The form offered it only for a part already tied to a supplier, and nothing in the app ties one. The supplier is now chosen on the claim.
+- **Smaller fixes.** A card with more than 25 replaced parts lists them all. A closed card no longer offers "Record a part", which the server refuses. The form says what is missing before Save. A history that could not be read says so instead of "No job cards yet".
+- **Permissions and tenants.** Recording needs job-card edit, claims need procurement; another workshop's card, part or vehicle is 404 or absent under row-level security (`server/tests/part-warranties.test.ts`).
+- **Tests.** `app/tests/component/part-warranty-panel.test.tsx`, `app/tests/component/crm-detail-screens.test.tsx`, and `app/e2e/live/api-044-replaced-parts.spec.ts`, which records, photographs, closes and claims on a part in a browser against the real API and database, then checks a same-named customer's same-named car has none of it.
+- **Not built.** No screen switches on the "photos required" rule (`PUT /part-warranty-settings` exists), and a part recorded by mistake cannot be corrected or removed.
+- **Disposition:** proposed as connected for this release. The product owner has not decided yet.
+
 - [ ] Evidence and closure disposition recorded.
 
 ### SAL-D2
@@ -1179,6 +1190,9 @@ Acceptance: The same job shows the same canonical status on Dashboard, Job Cards
 
 - [ ] Evidence and closure disposition recorded.
   - **Partly closed, 2026-12-24.** The dashboard's active list read a card with no recorded stage as "Check-In" while Job Cards and the job card said "In Progress"; it now shows the shared board status (`jobStatusFor`). `SAL-08-same-job-status-matches-dashboard-list-and-detail` had gone stale because no CI job ran it; it now reads the card's own row on each screen and runs in CI (`workshop-journeys`), on desktop and phone. Still open: `SAL-08-live-stage-transition-updates-all-views`.
+  - **Remaining part done, 2026-12-27.** `SAL-08-live-stage-transition-updates-all-views` (`app/e2e/live/sal-08-status-everywhere.spec.ts`) loads the dashboard, Job Cards and a card, completes check-in, and returns to each by links inside the app: status, stage and the dashboard's counts all move, with no reload.
+  - **Pagination defect found and fixed.** The dashboards picked their open cards out of the API's first page, its 25 oldest. A workshop whose oldest 25 cards were finished saw "No active job cards" under a figure that counted its open ones; the branch manager's "Active Job Cards" listed finished cards. The main, manager, technician and quality-control boards now ask the server for the cards by status, longest-waiting first (`useJobsInStatus` in `app/src/screens/dashboard/role-counts.ts`), and `/welcome-page` shows the server's counts. `app/tests/component/dashboard-open-jobs.test.tsx` covers a workshop past its first page.
+  - **Disposition:** proposed as closed. The product owner has not decided yet.
 
 <details><summary>Preserved source scope, implementation notes and regression evidence requirements</summary>
 
