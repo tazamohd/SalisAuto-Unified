@@ -53,5 +53,5 @@ export const AR_OVERRIDES_6: Record<string, string> = {
   "Their unpublished rotation shifts from today are removed. Published and edited shifts stay.": "تُحذف وردياته الدورية غير المنشورة من اليوم. تبقى الورديات المنشورة والمعدّلة.",
   "Drafts already generated keep the old times. Generate the range again.": "تبقى المسودات المنشأة على الأوقات القديمة. أنشئ الفترة مرة أخرى.",
   "Unpublished drafts from this pattern were removed. Generate the range again.": "حُذفت المسودات غير المنشورة لهذا النمط. أنشئ الفترة مرة أخرى.",
-  "You can view this day. Counting and closing it need payment approval rights.": "يمكنك عرض هذا اليوم. عدّ النقد وإقفاله يتطلبان صلاحية اعتماد المدفوعات.",
+  "Closing needs payment approval.": "الإقفال يتطلب صلاحية اعتماد المدفوعات.",
 }

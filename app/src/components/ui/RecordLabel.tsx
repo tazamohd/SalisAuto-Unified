@@ -36,6 +36,17 @@ export function JobCardCode({ id }: { id: string }) {
   return label ? <MonoId id={label} /> : <span className="text-sm text-muted">{note}</span>
 }
 
+/** The «Deliver To» fact of a purchase order: its branch, or that it names none. */
+export function DeliveryBranch({ id }: { id?: string | null }) {
+  const { t } = usePreferences()
+  return (
+    <>
+      <p className="text-[11px] font-semibold uppercase tracking-[.04em] text-muted">{t('Deliver To')}</p>
+      <p className="text-[13px] text-body">{id ? <BranchName id={id} /> : t('The order is not assigned to a branch.')}</p>
+    </>
+  )
+}
+
 /** Branch key → the branch's name in the reading language. */
 export function BranchName({ id }: { id: string }) {
   const { rtl } = usePreferences()

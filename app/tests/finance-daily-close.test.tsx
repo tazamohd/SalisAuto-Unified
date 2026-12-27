@@ -180,7 +180,7 @@ describe('DailyClose for a role that may only view', () => {
   it('says why it cannot be closed, and links nowhere reception cannot go', async () => {
     get.mockResolvedValue(view())
     renderScreen(DailyClose, { role: 'frontdesk' })
-    expect(await screen.findByRole('note')).toHaveTextContent('need payment approval rights')
+    expect(await screen.findByText('Closing needs payment approval.')).toBeInTheDocument()
     for (const link of screen.queryAllByRole('link')) {
       expect(['/accounting', '/bank-reconciliation']).not.toContain(link.getAttribute('href'))
     }
@@ -190,6 +190,6 @@ describe('DailyClose for a role that may only view', () => {
     get.mockResolvedValue(view())
     renderScreen(DailyClose, { role: 'accountant' })
     expect(await screen.findByLabelText(/Counted cash/)).toBeEnabled()
-    expect(screen.queryByRole('note')).toBeNull()
+    expect(screen.queryByText('Closing needs payment approval.')).toBeNull()
   })
 })
