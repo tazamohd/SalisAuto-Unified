@@ -1,4 +1,4 @@
-import { dateLocale } from '@/lib/format'
+import { localeFor } from '@/lib/formatDate'
 import type { ReactNode } from 'react'
 import { Icon } from '@/components/ui/Icon'
 import { formatSar } from '@/components/ui/Money'
@@ -43,7 +43,7 @@ export function shortDateTime(iso: string | null | undefined, lang: string): str
   if (!iso) return '—'
   const date = new Date(iso)
   if (Number.isNaN(date.getTime())) return '—'
-  return date.toLocaleString(dateLocale(lang === 'ar' ? 'ar' : 'en'), {
+  return date.toLocaleString(localeFor(lang === 'ar' ? 'ar' : 'en'), {
     day: '2-digit',
     month: 'short',
     hour: '2-digit',

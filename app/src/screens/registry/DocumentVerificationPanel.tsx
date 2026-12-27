@@ -9,7 +9,7 @@ import {
   documentVerificationApi,
   type VehicleDriverDocumentRow,
 } from '@/data/repository'
-import { formatDate, DATE_TIME } from '@/lib/format'
+import { localeFor } from '@/lib/formatDate'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { EndpointLabel, OpsNote } from '../workshop/ops-notes'
@@ -164,7 +164,7 @@ export function DocumentVerificationPanel({
             ) : null}
             {doc.verifiedAt ? (
               <p className="mt-1 text-[12px] text-muted">
-                {t('Checked on')} {formatDate(doc.verifiedAt, language, DATE_TIME)}
+                {t('Checked on')} {new Date(doc.verifiedAt).toLocaleString(localeFor(language))}
               </p>
             ) : null}
 

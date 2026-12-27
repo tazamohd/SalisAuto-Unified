@@ -22,7 +22,7 @@ import {
   type SegmentPreview,
   type SegmentView,
 } from '@/data/repository'
-import { formatDate } from '@/lib/format'
+import { formatDate } from '@/lib/formatDate'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { zodIssueMessage } from '@/lib/errorMessage'
@@ -95,7 +95,7 @@ export function CustomerSegmentsLive() {
   }
 
   const summaryOf = (s: SegmentView) => (s.summary ? (rtl ? s.summary.ar : s.summary.en) : null)
-  const countedOn = (s: SegmentView) => (s.countedAt ? formatDate(s.countedAt, rtl ? 'ar' : 'en') : null)
+  const countedOn = (s: SegmentView) => (s.countedAt ? formatDate(s.countedAt, rtl ? 'ar' : 'en', 'short') : null)
 
   const actions = (s: SegmentView) => (
     <span className="flex flex-wrap gap-2">
@@ -589,7 +589,7 @@ function MembersModal({ segment, onClose }: { segment: SegmentView | null; onClo
             { header: 'Total spent', cell: (m) => <Money sar={m.totalSpentHalalas / 100} /> },
             {
               header: 'Last visit',
-              cell: (m) => (m.lastVisitAt ? formatDate(m.lastVisitAt, rtl ? 'ar' : 'en') : '—'),
+              cell: (m) => (m.lastVisitAt ? formatDate(m.lastVisitAt, rtl ? 'ar' : 'en', 'short') : '—'),
             },
             {
               header: 'May be marketed to',

@@ -22,7 +22,7 @@ import { Card } from '@/components/ui/Card'
 import { Icon } from '@/components/ui/Icon'
 import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { RepositoryError, waitingRoomBoardApi, type WaitingRoomBoard as Board } from '@/data/repository'
-import { formatTime } from '@/lib/format'
+import { formatTime } from '@/lib/formatDate'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { railLabelFor } from '@/screens/workshop/stages'
 

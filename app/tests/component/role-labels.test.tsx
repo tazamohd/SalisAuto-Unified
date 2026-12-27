@@ -17,6 +17,8 @@ describe('the shared date formatter', () => {
     expect(formatDate(ISO, 'ar')).toContain('2026')
     for (const text of [formatDate(ISO, 'ar'), when(ISO, 'ar')]) expect(text).not.toMatch(/[\u0660-\u0669]/)
     expect(formatDate(ISO, 'en')).toContain('Jul 15, 2026')
+    /* The workshop screens keep their day-first, 24-hour English. */
+    expect(when('2026-07-15T12:00:00', 'en')).toMatch(/^15 Jul, 12:00$/)
   })
 })
 
