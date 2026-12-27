@@ -198,7 +198,13 @@ export function VehicleInspections() {
       rowKey={(f) => f._id ?? `${f.jobCardId}-${f.category}-${f.item}`}
       onRowClick={(f) => setReviewing(f)}
       loading={isLoading}
-      empty={<EmptyState icon="ClipboardCheck" title={t('No inspection findings yet')} />}
+      empty={
+        <EmptyState
+          icon="ClipboardCheck"
+          title={t('No inspection findings yet')}
+          description={t('Findings appear here once an inspection records them.')}
+        />
+      }
       mobileCard={(f) => (
         <>
           <MobileCardHeader
