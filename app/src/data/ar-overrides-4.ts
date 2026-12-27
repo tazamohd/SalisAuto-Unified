@@ -965,7 +965,6 @@ export const AR_OVERRIDES_4: Record<string, string> = {
   "The logo is stored with your workshop's documents, which needs a signed-in owner and the live server. You can add it later from Brand identity.": "يُحفظ الشعار مع مستندات ورشتك، وهذا يتطلب مالكًا مسجّل الدخول والخادم الفعلي. يمكنك إضافته لاحقًا من هوية العلامة.",
   "The server needs a provider that is not configured for this.": "يحتاج الخادم إلى مزوّد غير مُهيّأ لهذا الإجراء.",
   "The server refused one of the values. Check them and try again.": "رفض الخادم إحدى القيم. راجعها وحاول مرة أخرى.",
-  "The working days and hours are saved to your workshop settings when you continue. The branch name and bay count are not stored by this step.": "تُحفظ أيام وساعات العمل في إعدادات ورشتك عند المتابعة. لا تحفظ هذه الخطوة اسم الفرع وعدد المنصات.",
   "There is no code waiting for this number. Request a new code.": "لا يوجد رمز بانتظار هذا الرقم. اطلب رمزًا جديدًا.",
   "This was changed somewhere else. Reload the page and try again.": "تغيّر هذا من مكان آخر. أعد تحميل الصفحة وحاول مرة أخرى.",
   "Too many attempts. Wait a minute and try again.": "محاولات كثيرة جدًا. انتظر دقيقة وحاول مرة أخرى.",
@@ -1030,7 +1029,6 @@ export const AR_OVERRIDES_4: Record<string, string> = {
   "Remember me": "تذكرني",
   "Create account": "إنشاء حساب",
   "Needs the live server. This build is not connected to it, so there is no account to sign in to.": "يحتاج إلى الخادم الفعلي. هذه النسخة غير متصلة به، لذلك لا يوجد حساب لتسجيل الدخول إليه.",
-  "What was saved is marked above. The city, the branch name and the bay count were not stored — add bays from Service bays and set the branch from Settings.": "ما حُفظ مُعلَّم أعلاه. لم تُحفظ المدينة واسم الفرع وعدد المنصات — أضف المنصات من مسارات الخدمة واضبط الفرع من الإعدادات.",
   /* polish-money: PartDetail identity, bin and reserved; RecordPayment balance without the live server. */
   "Part image": "صورة القطعة",
   "Parts carry no photo in this system.": "لا تحمل القطع صورة في هذا النظام.",
@@ -2313,4 +2311,5 @@ export const AR_OVERRIDES_4: Record<string, string> = {
   "Actions appear here as people work on this job card.": "تظهر الإجراءات هنا مع تقدّم العمل على بطاقة العمل هذه.",
   "Findings appear here once an inspection records them.": "تظهر الملاحظات هنا بعد أن يسجّلها الفحص.",
   "The job card could not be read, so its findings are not known.": "تعذّرت قراءة بطاقة العمل، لذا فإن ملاحظاتها غير معروفة.",
+  "Could not load": "تعذّر التحميل",
 }

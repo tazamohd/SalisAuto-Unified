@@ -93,8 +93,8 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/invoice-lines/:id` | invoices:? | generated | — | 2 |
 | GET | `/api/v1/invoice-lines/:id/history` | invoices:v | explicit | — | 1 |
 | GET | `/api/v1/invoice-lines/export` | invoices:? | generated | — | 2 |
-| GET | `/api/v1/invoices` | invoices:? | generated | — | 28 |
-| POST | `/api/v1/invoices` | invoices:c | explicit | yes | 83 |
+| GET | `/api/v1/invoices` | invoices:? | generated | — | 29 |
+| POST | `/api/v1/invoices` | invoices:c | explicit | yes | 84 |
 | GET | `/api/v1/invoices/:id` | invoices:? | generated | — | 36 |
 | PATCH | `/api/v1/invoices/:id` | invoices:e | explicit | — | 18 |
 | DELETE | `/api/v1/invoices/:id/apply-discount-code` | invoices:c | explicit | — | 2 |

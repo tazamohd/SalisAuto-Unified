@@ -7390,8 +7390,8 @@
       "dataSource": [
         "auth/me",
         "org-settings",
-        "org-settings/org",
-        "organization"
+        "organization",
+        "registration"
       ],
       "crud": {
         "create": false,

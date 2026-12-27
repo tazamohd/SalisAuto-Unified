@@ -71,7 +71,7 @@ These are the existing direct task dependencies outside this section. This list 
 **Resolve onboarding submission contract**
 
 - Priority / suggested owner: P1 / Unassigned
-- Status: Proposed — scope dependent
+- Status: Built and checked; waiting for the owner to accept the contract
 - Workstream / phase: Design port / 5
 - Dependencies: SET-006; REM-T02; REM-T03; REM-T07; REM-T00
 - Source: DESIGN; OLD-TASKS FIX-013
@@ -79,6 +79,18 @@ These are the existing direct task dependencies outside this section. This list 
 Acceptance: Agree complete versus partial submission; collect required representative/legal/address/license fields as applicable; payload validates and persists with recoverable errors.
 
 - [ ] Evidence and closure disposition recorded.
+
+Evidence (2026-12-27, A015):
+- **The contract: setup is partial, the legal registration is complete.**
+  - The wizard at `/onboarding` (`app/src/screens/auth/Onboarding.tsx`) is a partial submission. Each step saves by itself, no field is required, and a step can be sent again.
+  - The complete submission is `POST /registration` (`registrationSubmit`): legal form, national address, licences and authorized representative. Its form stays in Settings (`BusinessRegistration.tsx`) and a platform operator decides it. The wizard never sends it. Its last step says whether one was submitted and links to Settings.
+- **Everything the wizard asks for is now stored.** The city, the branch name and the bay count used to be asked for and dropped. They go through `PATCH /branches/:id` and `POST /service-bays` (`app/src/screens/auth/onboarding-branch.ts`). No route, contract or migration changed.
+- **Recoverable.** Each save reads what the server holds and writes the difference, so a retry after a failure adds only the missing bays, and a second visit changes nothing. Bays are never removed: registration creates five starter bays, so the count starts there, and the step says to block one that does not exist. With several branches the wizard does not count bays, because the bay list does not say which branch a bay belongs to.
+- **Two ways to lose data, fixed.**
+  1. When the organization could not be read, Continue sent blank commercial registration and VAT numbers as `null`, which cleared the stored ones and blocked invoicing.
+  2. The working week was never read back, so opening the wizard again replaced the stored hours with the defaults. Days with their own hours keep them.
+- **Tests.** `app/tests/auth-onboarding.test.tsx` (33) and `app/tests/onboarding-save.test.tsx` (5); live, `app/e2e/live/fix-013-workshop-setup.spec.ts` registers a new workshop, walks the wizard, and reads every value back.
+- **Reached from sign-up.** Registering a garage opens the wizard (decided by the owner, 2026-12-27), and a commercial registration number typed at sign-up is filled in. Fleets, insurers, parts stores and suppliers still go to their own first screen, because the wizard asks about service bays.
 
 ### BOARD-001
 
