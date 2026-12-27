@@ -1,13 +1,15 @@
 /** The pages that have a technician version (audit RT5).
  *
  *  One list, read by the route guard and by the links and search results that
- *  would otherwise offer a technician the workshop's copy of the page. A job
- *  card link keeps its query, so it opens the same card. */
+ *  would otherwise offer a technician the workshop's copy of the page.
+ *
+ *  The job card pages are not here. The technician's job page does not yet do
+ *  everything a technician may do on the card (notes, replaced parts, promised
+ *  time, the link into each stage), so a card link opens the card itself,
+ *  inside the technician's menu. */
 const TECHNICIAN_VERSIONS: Readonly<Record<string, { screen: string; route: string }>> = {
   '/dashboard': { screen: 'TechnicianPortal', route: '/technician-portal' },
   '/job-cards': { screen: 'Technician-Portal-My-Jobs', route: '/technician-portal-my-jobs' },
-  '/job-card-detail': { screen: 'TechnicianPortal.JobDetail', route: '/technician-portal/job-detail' },
-  '/job-detail': { screen: 'TechnicianPortal.JobDetail', route: '/technician-portal/job-detail' },
 }
 
 /** The technician's version of the page at `pathname`, however it was typed:

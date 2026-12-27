@@ -30,8 +30,6 @@ import { arabic } from './helpers/render'
 const OWN_VERSION: Record<string, string> = {
   '/dashboard': '/technician-portal',
   '/job-cards': '/technician-portal-my-jobs',
-  '/job-card-detail': '/technician-portal/job-detail',
-  '/job-detail': '/technician-portal/job-detail',
 }
 
 type Guarded = { path: string; screen: string; shell: Parameters<typeof RequireAccess>[0]['shell'] }
@@ -151,21 +149,26 @@ describe('every screen a technician can open', () => {
 
   it('includes every page that has a technician version', () => {
     const paths = openTo('technician').map((r) => r.path)
-    /* `/job-detail` is left out: it may be a plain hand-off to the card page
-     * rather than a guarded route of its own, and either lands the same. */
-    for (const own of ['/dashboard', '/job-cards', '/job-card-detail']) expect(paths).toContain(own)
+    for (const own of ['/dashboard', '/job-cards']) expect(paths).toContain(own)
   })
 })
 
 describe('a job card link', () => {
-  it.each(['/job-card-detail', '/job-detail', '/Job-Card-Detail/'])(
-    '%s opens the same card on the technician page',
-    (from) => {
-      const route = GUARDED.find((r) => r.path === '/job-card-detail')!
-      mount('technician', `${from}?id=A3F8B2C1`, guard(route))
-      expect(at()).toBe('/technician-portal/job-detail?id=A3F8B2C1')
-    },
-  )
+  /* The card page holds things a technician may do and the technician's job
+   * page does not offer yet: notes, replaced parts, the link into each stage.
+   * So the card opens as itself, inside the technician's menu. */
+  it.each(['/job-card-detail', '/Job-Card-Detail/'])('%s opens the card itself, in the technician menu', (from) => {
+    const route = GUARDED.find((r) => r.path === '/job-card-detail')!
+    const { container } = mount('technician', `${from}?id=A3F8B2C1`, guard(route))
+    expect(at()).toBe(`${from}?id=A3F8B2C1`)
+    expect(shellOf(container)).toBe('portal')
+    expect(within(container).queryAllByRole('navigation', { name: 'Technician Portal' }).length).toBeGreaterThan(0)
+  })
+
+  it('is offered to a technician unchanged', () => {
+    expect(routeForRole('/job-card-detail?id=A3F8B2C1', 'technician')).toBe('/job-card-detail?id=A3F8B2C1')
+    expect(routeForRole('/job-detail?id=A3F8B2C1', 'technician')).toBe('/job-detail?id=A3F8B2C1')
+  })
 })
 
 describe('other roles', () => {

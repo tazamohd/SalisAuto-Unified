@@ -80,11 +80,6 @@ test.describe('W7 — inspection photos are added to a job card and shown on it'
     await expect
       .poll(() => thumb.locator('img').evaluate((img) => (img as HTMLImageElement).naturalWidth), { message: 'the photo is drawn' })
       .toBeGreaterThan(0)
-    /* A card link takes a technician to their own job page (RT5), so the
-     * card's evidence is read from the front office. */
-    await page.context().clearCookies()
-    await page.evaluate(() => localStorage.clear())
-    await signInTo(page, E2E_LOGIN.owner, /\/dashboard/)
 
     /* ── The photo is on the job card: /job-detail's evidence list. */
     await page.goto(`/job-detail?id=${encodeURIComponent(job.id)}`)
