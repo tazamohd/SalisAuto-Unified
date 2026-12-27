@@ -78,7 +78,8 @@ export function SupplierBillCard({
   ceiling: number | null
   /** The aging bucket's words for an open bill, as the old table's Age column. */
   ageLabel: string | null
-  actions: ReactNode
+  /** Drawn from the match, since an over-billed draft cannot be posted. */
+  actions: (overBilled: boolean) => ReactNode
 }) {
   const { t } = usePreferences()
   const match = useBillMatch(bill)
@@ -187,7 +188,7 @@ export function SupplierBillCard({
           >
             {t('Open bill')}
           </Link>
-          {actions}
+          {actions(match.overBilled)}
         </div>
       </div>
     </li>

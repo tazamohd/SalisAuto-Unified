@@ -32,6 +32,7 @@ import {
   type SupplierBillStatus,
 } from '@/data/repository'
 import { actionFailureMessage, isRefusal, newIdempotencyKey, payables } from './payables-api'
+import { billActions, blockReason, type BillActionBlock } from './supplier-bill-actions'
 import { AccountingMenu } from './AccountingMenu'
 import { AgingPanel } from './AgingPanel'
 import { VendorBillView } from './VendorBillView'
@@ -150,13 +151,12 @@ export function AccountsPayable() {
   useMobileAppBar({ title: t('Accounts Payable') })
   /* Action-level RBAC (S3-3): the matrix's half of the check, beside the
    * server-reported authority. Recording a bill is `accounting:c`; posting,
-   * paying and voiding are edits of the bill's lifecycle (`accounting:e`) —
-   * the same module the screen is mapped to. A control the role lacks is
-   * hidden, not disabled; the authority/ceiling logic still disables what the
-   * server's standing refuses. Both halves must hold. */
+   * paying and voiding each have the server's own gate (`billActions`). A
+   * control the role lacks is hidden, not disabled; what the server would
+   * refuse on this one bill is disabled, with the reason. Both halves must
+   * hold. */
   const { can } = useSession()
   const mayCreate = can('accounting', 'c')
-  const mayEdit = can('accounting', 'e')
   const isMobile = useIsMobile()
   /* A card opens the bill itself — its invoice lines, the journal items it
    * posted and the order behind it. The bill's own code is the link, because
@@ -190,45 +190,44 @@ export function AccountsPayable() {
   const asOf = summary.data?.asOf
   const liveNote = t("Recording a bill needs the workshop's server, which this build is not connected to.")
 
-  const withinCeiling = (bill: SupplierBillRow) => ceiling === null || bill.grossHalalas <= ceiling
   const ceilingNote = ceiling === null ? '' : `${t('Above your approval ceiling of')} ${sar(ceiling)} — ${t('escalate')}`
 
-  function rowActions(bill: SupplierBillRow): ReactNode {
-    if (!isLive || !authority || !mayEdit) return null
+  function rowActions(bill: SupplierBillRow, overBilled: boolean): ReactNode {
+    if (!isLive || !authority) return null
+    const actions = billActions({ bill, can, authority, overBilled })
+    const reason = (block: BillActionBlock | null, role: string) => blockReason(block, { t, role, ceilingNote })
     const buttons: ReactNode[] = []
-    if (bill.status === 'draft') {
-      const canPost = authority.canPost && withinCeiling(bill)
+    if (actions.post) {
       buttons.push(
         <Button
           key="post"
           size="sm"
           type="button"
           onClick={() => setDialog({ kind: 'post', bill })}
-          disabled={!canPost}
-          title={canPost ? undefined : authority.canPost ? ceilingNote : t('Your role cannot post bills')}
+          disabled={actions.post.block !== null}
+          title={reason(actions.post.block, 'Your role cannot post bills')}
           aria-label={`${t('Post')} ${bill.code}`}
         >
           {t('Post')}
         </Button>,
       )
     }
-    if (isOpen(bill)) {
+    if (actions.pay) {
       buttons.push(
         <Button
           key="pay"
           size="sm"
           type="button"
           onClick={() => setDialog({ kind: 'pay', bill })}
-          disabled={!authority.canPay}
-          title={authority.canPay ? undefined : t('Your role cannot pay bills')}
+          disabled={actions.pay.block !== null}
+          title={reason(actions.pay.block, 'Your role cannot pay bills')}
           aria-label={`${t('Record payment')} ${bill.code}`}
         >
           {t('Record payment')}
         </Button>,
       )
     }
-    if (bill.status === 'draft' || bill.status === 'posted') {
-      const mayVoid = bill.status === 'draft' ? authority.canEdit : authority.canPost && withinCeiling(bill)
+    if (actions.void) {
       buttons.push(
         <Button
           key="void"
@@ -236,15 +235,24 @@ export function AccountsPayable() {
           type="button"
           variant="outline"
           onClick={() => setDialog({ kind: 'void', bill })}
-          disabled={!mayVoid}
-          title={mayVoid ? undefined : t('Your role cannot void this bill')}
+          disabled={actions.void.block !== null}
+          title={reason(actions.void.block, 'Your role cannot void this bill')}
           aria-label={`${t('Void')} ${bill.code}`}
         >
           {t('Void')}
         </Button>,
       )
     }
-    return buttons.length ? <div className="flex flex-wrap justify-end gap-1.5">{buttons}</div> : null
+    if (!buttons.length) return null
+    return (
+      <div className="flex flex-col items-end gap-1.5">
+        <div className="flex flex-wrap justify-end gap-1.5">{buttons}</div>
+        {/* Said in words, not only in a tooltip a phone never shows. */}
+        {actions.post?.block === 'authored' ? (
+          <p className="m-0 text-end text-xs text-muted">{reason('authored', '')}</p>
+        ) : null}
+      </div>
+    )
   }
 
   const header = isMobile ? (
@@ -383,7 +391,7 @@ export function AccountsPayable() {
                   openHref={`/supplier-bill-detail?id=${encodeURIComponent(bill.code)}`}
                   ceiling={ceiling}
                   ageLabel={asOf && isOpen(bill) ? t(BUCKET_LABEL[agingBucket(bill.dueDate, asOf)]) : null}
-                  actions={rowActions(bill)}
+                  actions={(overBilled) => rowActions(bill, overBilled)}
                 />
               ))}
             </ul>

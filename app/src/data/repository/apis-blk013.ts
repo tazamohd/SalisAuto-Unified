@@ -381,6 +381,9 @@ export interface PayablesSummary {
     canEdit: boolean
     canPost: boolean
     canPay: boolean
+    /** Drafts (`_id`) the caller recorded or edited, which segregation of
+     *  duties bars it from posting. Absent from a server that predates it. */
+    authoredDraftIds?: readonly string[]
     canVoid: boolean
   }
 }
