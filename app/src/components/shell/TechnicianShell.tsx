@@ -1,12 +1,12 @@
-/** The chrome the technician's own screens wear.
+/** The chrome every operational screen wears.
  *
  *  The technician's workspace is the portal: its tabs, its rail and the
- *  identity block that belong to that role. Two of the technician's screens
- *  are workshop screens — the schedule and the knowledge base — and they used
- *  to draw the operational shell, so the technician's chrome changed shape
- *  every time they opened one: the operational sidebar here, the portal tabs
- *  there. That is the one place a technician's experience fell between two
- *  shells (4.3.3 · RT5).
+ *  identity block that belong to that role. A technician also opens workshop
+ *  screens — the schedule, the knowledge base, the QC and inspection screens
+ *  their job list links to — and those must not switch them to the operational
+ *  sidebar, which lists modules that are not their workspace (4.3.3 · RT5).
+ *  `RequireAccess` therefore draws this shell wherever it would have drawn
+ *  `AppShell`.
  *
  *  This shell is **role-aware** rather than route-aware, and it has to be:
  *  `/technician-schedule` is a technician screen for the technician and a
