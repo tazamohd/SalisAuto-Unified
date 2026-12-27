@@ -7,6 +7,7 @@ import { Money, parseSar } from '@/components/ui/Money'
 import { Loading, EmptyState, ErrorState } from '@/components/ui/States'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { formatDualDate } from '@/lib/format'
+import { isLive } from '@/data/repository'
 import { useRecord, type RowOf } from '@/data/useCollection'
 import {
   fetchEstimateLines,
@@ -40,8 +41,9 @@ export function EstimatePrint() {
   /* Fetched by the id the link carries (the server resolves `EST-…` codes
    * and ULIDs), not found in `useCollection('estimates')` — page 1 of 25,
    * where an estimate past row 25 was "not found" after a reload (DEF-002).
-   * No id shows the first estimate, as the design does. */
-  const estimates = useRecord('estimates', id)
+   * With no id only the demo build shows the first estimate: against the
+   * server that would be a stranger's quotation, ready to print. */
+  const estimates = useRecord('estimates', id, { orFirst: !isLive })
   const estimate = estimates.data as Estimate | undefined
   const ref = estimate?._id ?? estimate?.id
 
@@ -77,8 +79,10 @@ export function EstimatePrint() {
     return (
       <EmptyState
         icon="FileQuestion"
-        title={t('Estimate not found')}
-        description={t('It may have been deleted, or the link is out of date.')}
+        title={t(id ? 'Estimate not found' : 'No estimate chosen')}
+        description={t(
+          id ? 'It may have been deleted, or the link is out of date.' : 'Open one from the list of estimates.',
+        )}
       />
     )
   }

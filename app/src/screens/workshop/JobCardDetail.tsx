@@ -464,7 +464,7 @@ function JobCardForJob() {
           <PartsPanel parts={issuedRows} read={partsRead} />
           {/* The replaced parts' warranties belong to the Parts section above:
             * a sub-heading, so the page keeps the board's six sections. */}
-          {chosen ? <PartWarrantyPanel jobCardId={job._id} lines={shared.lines} headingLevel={3} /> : null}
+          {chosen ? <PartWarrantyPanel jobCardId={job._id} lines={shared.lines} closed={job.stage === 'closed'} headingLevel={3} /> : null}
         </div>
         <aside className="flex min-w-0 flex-[1_1_320px] flex-col gap-6" aria-label={t('Summary')}>
           <CustomerPanel job={job} customer={customer} vehicle={vehicle} estimate={approvedEstimate} hideContact={hideContact} />
@@ -715,7 +715,7 @@ function MobileLayout({
 
         <ServicesPanel job={job} />
         <PartsPanel parts={issuedParts} read={partsRead} />
-        {chosen ? <PartWarrantyPanel jobCardId={job._id} lines={lines} /> : null}
+        {chosen ? <PartWarrantyPanel jobCardId={job._id} lines={lines} closed={job.stage === 'closed'} /> : null}
         <CostSummary invoice={invoice} invoiceRead={invoiceRead} job={job} heading />
         <EvidencePanel jobCardId={job._id ?? job.id} />
         <CustomerPanel job={job} customer={customer} vehicle={vehicle} estimate={estimate} hideContact={hideContact} />
