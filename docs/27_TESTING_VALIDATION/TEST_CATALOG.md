@@ -12,7 +12,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-12-27
 
-1400 spec files containing 13288 test cases.
+1402 spec files containing 13294 test cases.
 
 ## What this document claims, and what it does not
 
@@ -22,8 +22,8 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
-| UNIT_OR_API | 1015 | 9661 | Handler behaviour, repository seam, presentation |
-| E2E | 159 | 994 | Whole journeys through the browser, including content assertions |
+| UNIT_OR_API | 1015 | 9662 | Handler behaviour, repository seam, presentation |
+| E2E | 161 | 999 | Whole journeys through the browser, including content assertions |
 | FINANCIAL_INTEGRITY | 88 | 949 | Money arithmetic, VAT, invoice and payment consistency |
 | CONTRACT | 68 | 766 | The shared rule functions both sides depend on |
 | INVENTORY_INTEGRITY | 37 | 504 | Stock movement, reservation, procurement receipt arithmetic |
@@ -36,8 +36,8 @@ It claims the suites **exist and contain these cases**, because it was generated
 | Surface | Suites | Cases |
 | --- | --- | --- |
 | server | 471 | 5982 |
-| app | 699 | 5773 |
-| browser | 178 | 1126 |
+| app | 699 | 5774 |
+| browser | 180 | 1131 |
 
 ## Suites
 
@@ -99,6 +99,8 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/e2e/live/role-scope.spec.ts` | E2E | 4 | — |
 | `app/e2e/live/rt6-technician-clock-job-timer.spec.ts` | E2E | 2 | technician |
 | `app/e2e/live/sal-08-status-everywhere.spec.ts` | E2E | 1 | owner |
+| `app/e2e/live/sal-12-missing-estimate.spec.ts` | E2E | 2 | — |
+| `app/e2e/live/sal-22-empty-job-sections.spec.ts` | E2E | 1 | owner |
 | `app/e2e/live/sal-write-integrity.spec.ts` | E2E | 10 | — |
 | `app/e2e/live/session-reload.spec.ts` | E2E | 3 | — |
 | `app/e2e/live/technician-board.spec.ts` | E2E | 1 | technician, owner |
@@ -206,7 +208,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/e2e/rtl.spec.ts` | E2E | 4 | owner |
 | `app/e2e/safe-area.spec.ts` | E2E | 9 | customer, owner |
 | `app/e2e/sal-batch-1.spec.ts` | E2E | 7 | owner |
-| `app/e2e/sal-batch-2.spec.ts` | E2E | 20 | owner |
+| `app/e2e/sal-batch-2.spec.ts` | E2E | 22 | owner |
 | `app/e2e/sal-batch-3.spec.ts` | E2E | 13 | owner |
 | `app/e2e/security-headers.spec.ts` | SECURITY | 8 | owner |
 | `app/e2e/states.spec.ts` | E2E | 5 | owner |
@@ -441,7 +443,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/component/job-card-detail-live.test.tsx` | UNIT_OR_API | 21 | owner, qc, technician |
 | `app/tests/component/job-card-technician-name.test.tsx` | UNIT_OR_API | 3 | accountant |
 | `app/tests/component/job-cards-board.test.tsx` | UNIT_OR_API | 11 | owner, technician, parts |
-| `app/tests/component/job-cards-dod.test.tsx` | UNIT_OR_API | 10 | owner |
+| `app/tests/component/job-cards-dod.test.tsx` | UNIT_OR_API | 11 | owner |
 | `app/tests/component/job-cards-stage-filter.test.tsx` | UNIT_OR_API | 7 | owner |
 | `app/tests/component/job-cards-totals.test.tsx` | UNIT_OR_API | 9 | owner, qc, technician |
 | `app/tests/component/job-detail-dod.test.tsx` | UNIT_OR_API | 9 | — |
