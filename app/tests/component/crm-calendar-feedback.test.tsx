@@ -38,8 +38,10 @@ vi.mock('@/data/repository', async (importOriginal) => {
       const rows = rowsOf(key)
       return { rows, page: { page: 1, pageSize: rows.length || 1, total: rows.length, totalPages: 1 } }
     },
-    async get() {
-      throw new actual.RepositoryError('not_found', 'No record.')
+    async get(id: string) {
+      const row = rowsOf(key).find((r) => r.id === id || r._id === id)
+      if (!row) throw new actual.RepositoryError('not_found', 'No record.')
+      return row
     },
     async create(input: Record<string, unknown>) {
       const row = { ...input, _id: `NEW-${state.created.length + 1}`, _version: 1 }
@@ -145,7 +147,7 @@ describe('CRMCalendar', () => {
 describe('CustomerFeedback', () => {
   it('anchors on a real completed job and lets the rating be chosen', async () => {
     const user = userEvent.setup()
-    renderWithProviders(<CustomerFeedback />, at('/customer-feedback'))
+    renderWithProviders(<CustomerFeedback />, at('/customer-feedback?job=A3F8B2C1'))
 
     await screen.findByRole('heading', { name: 'Service Feedback' })
     expect(await screen.findByText('Toyota Camry 2022')).toBeInTheDocument()
@@ -157,7 +159,7 @@ describe('CustomerFeedback', () => {
 
   it('submits the feedback for real and shows a success state', async () => {
     const user = userEvent.setup()
-    renderWithProviders(<CustomerFeedback />, at('/customer-feedback'))
+    renderWithProviders(<CustomerFeedback />, at('/customer-feedback?job=A3F8B2C1'))
     await screen.findByText('Toyota Camry 2022')
 
     // No rating yet — the submit is held until an overall rating is chosen.
@@ -178,7 +180,7 @@ describe('CustomerFeedback', () => {
 
   it('folds the category ratings into the stored comment so none is dropped', async () => {
     const user = userEvent.setup()
-    renderWithProviders(<CustomerFeedback />, at('/customer-feedback'))
+    renderWithProviders(<CustomerFeedback />, at('/customer-feedback?job=A3F8B2C1'))
     await screen.findByText('Toyota Camry 2022')
 
     await user.click(screen.getByRole('radio', { name: '5 stars' }))
