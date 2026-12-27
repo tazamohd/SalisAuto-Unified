@@ -12,7 +12,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-12-26
 
-1388 spec files containing 13202 test cases.
+1389 spec files containing 13207 test cases.
 
 ## What this document claims, and what it does not
 
@@ -22,7 +22,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
-| UNIT_OR_API | 1008 | 9609 | Handler behaviour, repository seam, presentation |
+| UNIT_OR_API | 1009 | 9614 | Handler behaviour, repository seam, presentation |
 | E2E | 157 | 992 | Whole journeys through the browser, including content assertions |
 | FINANCIAL_INTEGRITY | 85 | 917 | Money arithmetic, VAT, invoice and payment consistency |
 | CONTRACT | 68 | 766 | The shared rule functions both sides depend on |
@@ -36,7 +36,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | Surface | Suites | Cases |
 | --- | --- | --- |
 | server | 470 | 5968 |
-| app | 690 | 5703 |
+| app | 691 | 5708 |
 | browser | 176 | 1124 |
 
 ## Suites
@@ -407,6 +407,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/component/driver-papers-access.test.tsx` | UNIT_OR_API | 1 | owner, manager, advisor, frontdesk, technician, qc, accountant, callcenter |
 | `app/tests/component/duty-refusal-language.test.tsx` | UNIT_OR_API | 2 | owner |
 | `app/tests/component/estimate-approval-refusal.test.tsx` | UNIT_OR_API | 0 | owner |
+| `app/tests/component/estimate-chosen.test.tsx` | UNIT_OR_API | 5 | owner |
 | `app/tests/component/estimate-detail-decline-line.test.tsx` | UNIT_OR_API | 3 | owner |
 | `app/tests/component/estimate-print-validity.test.tsx` | UNIT_OR_API | 2 | advisor |
 | `app/tests/component/finance-aggregates.test.tsx` | FINANCIAL_INTEGRITY | 22 | accountant, frontdesk, owner, manager |

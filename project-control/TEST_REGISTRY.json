@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1388,
-    "cases": 13202,
+    "suites": 1389,
+    "cases": 13207,
     "byKind": {
       "INVENTORY_INTEGRITY": 504,
       "ACCESSIBILITY": 22,
       "E2E": 992,
       "FINANCIAL_INTEGRITY": 917,
       "SECURITY": 365,
-      "UNIT_OR_API": 9609,
+      "UNIT_OR_API": 9614,
       "DATA_FIDELITY": 27,
       "CONTRACT": 766
     }
@@ -13351,6 +13351,46 @@
       "cases": [],
       "caseCount": 0,
       "touches": [],
+      "touchesRoles": [
+        "owner"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-ESTIMATE-CHOSEN-TEST-TSX",
+      "file": "app/tests/component/estimate-chosen.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [],
+      "cases": [
+        "opened with none chosen, says so and never reads the first on file",
+        "does not show one that a list left behind",
+        "still says a link to a missing record is out of date",
+        "reads in Arabic",
+        "offers the list of estimates instead"
+      ],
+      "caseCount": 5,
+      "touches": [
+        {
+          "method": null,
+          "path": "/estimate-detail",
+          "norm": "estimate-detail"
+        },
+        {
+          "method": null,
+          "path": "/estimate-print",
+          "norm": "estimate-print"
+        },
+        {
+          "method": null,
+          "path": "/job-card-print",
+          "norm": "job-card-print"
+        },
+        {
+          "method": null,
+          "path": "/estimates",
+          "norm": "estimates"
+        }
+      ],
       "touchesRoles": [
         "owner"
       ]

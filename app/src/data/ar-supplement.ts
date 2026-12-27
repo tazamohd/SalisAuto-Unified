@@ -5554,4 +5554,9 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "No job cards at this stage": "لا توجد بطاقات عمل في هذه المرحلة",
   "A job card appears here when it reaches this stage.": "تظهر بطاقة العمل هنا عند وصولها إلى هذه المرحلة.",
   "Open one of your jobs from the home page to work on it.": "افتح إحدى مهامك من الصفحة الرئيسية للعمل عليها.",
+
+  /* ── An estimate or a print page opened with nothing chosen ── */
+  "No estimate chosen": "لم يُختر عرض سعر",
+  "Open one from the list of estimates.": "افتح عرض سعر من قائمة عروض الأسعار.",
+  "Open one from the list of job cards.": "افتح بطاقة عمل من قائمة بطاقات العمل.",
 }
