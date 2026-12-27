@@ -20,6 +20,7 @@ import { useToast } from '@/components/ui/Toast'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { queryKeys, useCollection, type RowOf } from '@/data/useCollection'
+import { ChosenJob } from './ChosenJob'
 import { StageNotice, stageBusy } from './StageNotice'
 import { StageHeader, StagePanel, useIsWorkshopTablet } from './StageFrame'
 import { useJobStage } from './useJobStage'
@@ -51,6 +52,14 @@ import type { QualityControlRow } from '@/data/repository'
 const QC_ACTIVITY = 'Pass quality check'
 
 export function WorkshopQC() {
+  return (
+    <ChosenJob screen="qc">
+      <QcForJob />
+    </ChosenJob>
+  )
+}
+
+function QcForJob() {
   const { t, rtl } = usePreferences()
   const { role, roleMeta, userName, can } = useSession()
   const isMobile = useIsMobile()

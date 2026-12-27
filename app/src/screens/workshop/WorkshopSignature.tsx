@@ -12,6 +12,7 @@ import { usePreferences } from '@/providers/PreferencesProvider'
 import { useCollection, type RowOf } from '@/data/useCollection'
 import { ClearSignature, HandoverStatement, SignatureField, useHandoverSignature } from './HandoverSignature'
 import { useJobStage } from './useJobStage'
+import { ChosenJob } from './ChosenJob'
 import { StageNotice } from './StageNotice'
 import { InfoField, StageActions, StageHeader, StagePanel } from './StageFrame'
 
@@ -30,7 +31,11 @@ export function WorkshopSignature() {
   const [params] = useSearchParams()
   /* Opening another card through the address bar keeps the route mounted; the
    * key keeps one customer's ink off another customer's card. */
-  return <SignatureForJob key={params.get('id') ?? ''} />
+  return (
+    <ChosenJob screen="signature">
+      <SignatureForJob key={params.get('id') ?? ''} />
+    </ChosenJob>
+  )
 }
 
 function SignatureForJob() {

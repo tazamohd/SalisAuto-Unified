@@ -5548,4 +5548,10 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   /* ── LIVE-D07: technician load ── */
   "General Service": "خدمة عامة",
   "Open job cards assigned to each technician. Finished, cancelled and unassigned cards are not counted.": "بطاقات العمل المفتوحة المسندة إلى كل فني. لا تُحتسب البطاقات المنتهية أو الملغاة أو غير المسندة.",
+
+  /* ── API-043: a job screen opened with no job card chosen ── */
+  "All job cards": "كل بطاقات العمل",
+  "No job cards at this stage": "لا توجد بطاقات عمل في هذه المرحلة",
+  "A job card appears here when it reaches this stage.": "تظهر بطاقة العمل هنا عند وصولها إلى هذه المرحلة.",
+  "Open one of your jobs from the home page to work on it.": "افتح إحدى مهامك من الصفحة الرئيسية للعمل عليها.",
 }

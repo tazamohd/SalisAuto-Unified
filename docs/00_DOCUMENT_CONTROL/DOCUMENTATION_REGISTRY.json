@@ -1927,8 +1927,8 @@
     {
       "path": "27_TESTING_VALIDATION/TEST_CATALOG.md",
       "section": "27_TESTING_VALIDATION",
-      "bytes": 120226,
-      "lines": 1432,
+      "bytes": 120388,
+      "lines": 1434,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -4886,8 +4886,8 @@
     {
       "path": "gov-access/REGISTER.md",
       "section": "gov-access",
-      "bytes": 497757,
-      "lines": 1170,
+      "bytes": 497950,
+      "lines": 1172,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,
@@ -7152,7 +7152,7 @@
     {
       "path": "orchestration/DECISION-GATES.md",
       "section": "orchestration",
-      "bytes": 9681,
+      "bytes": 9741,
       "lines": 91,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
@@ -9803,8 +9803,8 @@
     {
       "path": "tasks/07-workshop-jobs-and-approvals.md",
       "section": "tasks",
-      "bytes": 135639,
-      "lines": 1318,
+      "bytes": 138262,
+      "lines": 1329,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,

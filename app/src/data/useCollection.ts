@@ -202,6 +202,10 @@ export interface RecordOptions<K extends CollectionKey> {
    *  fleets) have no business-code column on the server, the demo fixtures
    *  carry no id at all, and the design links by `?name=` / `?plate=`. */
   naturalKey?: (row: RowOf<K>) => string | undefined
+  /** False on a screen that acts on the record: with no `ref` it then reads
+   *  nothing, rather than the first record on file, which nobody chose
+   *  (API-043). Default true. */
+  orFirst?: boolean
 }
 
 export interface RecordResult<TRow> {
@@ -224,7 +228,8 @@ export interface RecordResult<TRow> {
  *     on every row, not only the first 25.
  *  3. With no `ref` at all, the first row of page 1 — the design's own
  *     "no id, show the first record" behaviour. That read shares its cache
- *     with `useCollection(key)`.
+ *     with `useCollection(key)`. With `orFirst: false` there is no such read
+ *     and no record.
  *
  *  A miss with no natural key is not an error: `data` is undefined and
  *  `isError` false, so the screen shows its own "not found" state rather than
@@ -239,6 +244,7 @@ export function useRecord<K extends CollectionKey>(
   const collection = repository[key] as Collection<RowOf<K>>
   const id = ref || undefined
   const naturalKey = opts?.naturalKey
+  const orFirst = opts?.orFirst ?? true
 
   const byId = useQuery<RowOf<K>, RepositoryError>({
     queryKey: queryKeys.entity(key, id ?? ''),
@@ -260,10 +266,15 @@ export function useRecord<K extends CollectionKey>(
   const first = useQuery<Paged<RowOf<K>>, RepositoryError, RowOf<K> | undefined>({
     queryKey: queryKeys.list(key),
     queryFn: () => collection.list(undefined) as Promise<Paged<RowOf<K>>>,
-    enabled: !id,
+    enabled: !id && orFirst,
     select: (paged) => paged.rows[0],
   })
 
+  /* A read that is switched off still hands back what another screen left in
+     the cache, so nothing of `first` may be passed on here. */
+  if (!id && !orFirst) {
+    return { data: undefined, isLoading: false, isError: false, error: null, refetch: () => undefined }
+  }
   if (!id) {
     return {
       data: first.data,
