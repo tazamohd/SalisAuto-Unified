@@ -12,7 +12,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-12-27
 
-1401 spec files containing 13294 test cases.
+1404 spec files containing 13322 test cases.
 
 ## What this document claims, and what it does not
 
@@ -22,8 +22,8 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
-| UNIT_OR_API | 1016 | 9679 | Handler behaviour, repository seam, presentation |
-| E2E | 161 | 999 | Whole journeys through the browser, including content assertions |
+| UNIT_OR_API | 1018 | 9705 | Handler behaviour, repository seam, presentation |
+| E2E | 162 | 1001 | Whole journeys through the browser, including content assertions |
 | FINANCIAL_INTEGRITY | 86 | 926 | Money arithmetic, VAT, invoice and payment consistency |
 | CONTRACT | 68 | 772 | The shared rule functions both sides depend on |
 | INVENTORY_INTEGRITY | 37 | 504 | Stock movement, reservation, procurement receipt arithmetic |
@@ -35,9 +35,9 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Surface | Suites | Cases |
 | --- | --- | --- |
-| server | 473 | 5998 |
-| app | 696 | 5752 |
-| browser | 180 | 1131 |
+| server | 474 | 6006 |
+| app | 697 | 5770 |
+| browser | 181 | 1133 |
 
 ## Suites
 
@@ -89,6 +89,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/e2e/live/estimate-approval.spec.ts` | E2E | 2 | — |
 | `app/e2e/live/fd3-appointment-reschedule.spec.ts` | E2E | 2 | — |
 | `app/e2e/live/fi8-zatca-qr.spec.ts` | E2E | 2 | — |
+| `app/e2e/live/fix-013-workshop-setup.spec.ts` | E2E | 2 | — |
 | `app/e2e/live/inspection-templates.spec.ts` | E2E | 1 | — |
 | `app/e2e/live/invite-acceptance.spec.ts` | E2E | 3 | advisor, technician |
 | `app/e2e/live/invoice-paid.spec.ts` | FINANCIAL_INTEGRITY | 2 | — |
@@ -255,7 +256,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/auth-chain.test.tsx` | UNIT_OR_API | 12 | — |
 | `app/tests/auth-login.test.tsx` | UNIT_OR_API | 9 | — |
 | `app/tests/auth-logout-confirmation.test.tsx` | UNIT_OR_API | 5 | owner |
-| `app/tests/auth-onboarding.test.tsx` | UNIT_OR_API | 24 | frontdesk, technician |
+| `app/tests/auth-onboarding.test.tsx` | UNIT_OR_API | 31 | frontdesk, technician |
 | `app/tests/auth-organization-selection.test.tsx` | UNIT_OR_API | 10 | owner, technician |
 | `app/tests/auth-password-screens-live.test.tsx` | UNIT_OR_API | 10 | — |
 | `app/tests/auth-password-screens-no-api.test.tsx` | UNIT_OR_API | 4 | — |
@@ -559,6 +560,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/component/StatusChip.test.tsx` | UNIT_OR_API | 5 | qc |
 | `app/tests/component/subscription.test.tsx` | UNIT_OR_API | 6 | owner, manager |
 | `app/tests/component/super-admin.test.tsx` | UNIT_OR_API | 7 | superadmin, owner, test, manager |
+| `app/tests/component/supplier-bill-actions.test.tsx` | UNIT_OR_API | 10 | owner, accountant, manager, superadmin |
 | `app/tests/component/supplier-bill-vat-default.test.tsx` | UNIT_OR_API | 8 | accountant |
 | `app/tests/component/suppliers-port.test.tsx` | UNIT_OR_API | 14 | supplier, procurement, owner |
 | `app/tests/component/support-chat-dashboard.test.tsx` | UNIT_OR_API | 9 | callcenter |
@@ -794,7 +796,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/record-payment-page.test.tsx` | FINANCIAL_INTEGRITY | 8 | owner |
 | `app/tests/redirected-screen-functions.test.tsx` | UNIT_OR_API | 3 | manager |
 | `app/tests/register-kind-query.test.ts` | UNIT_OR_API | 2 | customer |
-| `app/tests/register-live.test.tsx` | UNIT_OR_API | 3 | owner |
+| `app/tests/register-live.test.tsx` | UNIT_OR_API | 4 | owner |
 | `app/tests/register-payment.test.tsx` | FINANCIAL_INTEGRITY | 16 | customer, accountant, owner, frontdesk |
 | `app/tests/registry-appointments-date.test.tsx` | UNIT_OR_API | 4 | owner |
 | `app/tests/registry-appointments-technician.test.tsx` | UNIT_OR_API | 5 | owner, technician |
@@ -1375,6 +1377,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `server/tests/stock-posting.test.ts` | UNIT_OR_API | 8 | owner |
 | `server/tests/storage-s3.test.ts` | UNIT_OR_API | 8 | technician, manager |
 | `server/tests/subscription.test.ts` | UNIT_OR_API | 9 | owner, manager, technician |
+| `server/tests/supplier-bill-owner-posting.test.ts` | UNIT_OR_API | 8 | accountant, owner, superadmin |
 | `server/tests/supplier-bills.test.ts` | UNIT_OR_API | 41 | owner, accountant, procurement, technician, advisor, manager, test, frontdesk |
 | `server/tests/support-queue-summary.test.ts` | UNIT_OR_API | 10 | owner, callcenter, technician |
 | `server/tests/system-status.test.ts` | UNIT_OR_API | 6 | owner, superadmin, manager, advisor, technician, accountant, hr, frontdesk, customer |

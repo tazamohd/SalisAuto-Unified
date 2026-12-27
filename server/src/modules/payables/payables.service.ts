@@ -112,6 +112,13 @@ async function requireNotAnEditor(tx: Tx, principal: Principal, billId: string):
   }
 }
 
+/** The drafts `principal` may not post because it authored their figures. The
+ *  read side of the checks in `postBill`, so a screen can say so beforehand;
+ *  `postBill` still decides. */
+export async function draftsAuthoredByCaller(tx: Tx, principal: Principal): Promise<string[]> {
+  return repo.draftIdsAuthoredBy(tx, principal.userId)
+}
+
 /* ------------------------------------------------------------ create / edit */
 
 /** Records a draft bill from the writer's validated input. */
