@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1388,
-    "cases": 13202,
+    "suites": 1389,
+    "cases": 13207,
     "byKind": {
       "INVENTORY_INTEGRITY": 504,
       "ACCESSIBILITY": 22,
       "E2E": 992,
       "FINANCIAL_INTEGRITY": 917,
       "SECURITY": 365,
-      "UNIT_OR_API": 9609,
+      "UNIT_OR_API": 9614,
       "DATA_FIDELITY": 27,
       "CONTRACT": 766
     }
@@ -20890,6 +20890,30 @@
         }
       ],
       "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-TESTS-CREATE-WAITS-FOR-SERVER-TEST-TSX",
+      "file": "app/tests/create-waits-for-server.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "the bookings list while a new booking is being saved",
+        "the payroll runs while a new run is being saved",
+        "useCreate"
+      ],
+      "cases": [
+        "stays on screen, and lists the booking once the server returns it",
+        "stays on screen when the server refuses the booking",
+        "stay on screen, and list the run once the server returns it",
+        "gives the lists nothing the server has not returned",
+        "does not list a row twice when a re-read brought it before the answer"
+      ],
+      "caseCount": 5,
+      "touches": [],
+      "touchesRoles": [
+        "owner",
+        "hr"
+      ]
     },
     {
       "id": "TS-APP-TESTS-CRM-GAPS-TEST-TS",
