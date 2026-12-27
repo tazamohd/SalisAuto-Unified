@@ -285,7 +285,12 @@ export async function findLinkRow(tx: Tx, token: string): Promise<LoadedLink | u
  *
  *  `tx` must be scoped to `link.orgId`. Under any other context the estimate
  *  is invisible and this reports `LinkNotFound`, which is the truthful answer
- *  for a caller that cannot see the row. */
+ *  for a caller that cannot see the row.
+ *
+ *  `link` was read by an earlier statement, and an answer signed since then
+ *  both spends the link and moves the estimate's version. So a mismatch reads
+ *  the link once more: spent, it is `LinkUsed`, not a revised estimate. (Each
+ *  statement sees what has committed, and the two writes commit together.) */
 export async function assertVersionCurrent(tx: Tx, link: LoadedLink): Promise<void> {
   const [est] = await tx
     .select({ version: estimates.version })
@@ -294,6 +299,12 @@ export async function assertVersionCurrent(tx: Tx, link: LoadedLink): Promise<vo
     .limit(1)
   if (!est) throw new LinkNotFound()
   if (est.version !== link.estimateVersion) {
+    const [use] = await tx
+      .select({ usedAt: approvalLinks.usedAt, action: approvalLinks.consumedByAction })
+      .from(approvalLinks)
+      .where(eq(approvalLinks.id, link.id))
+      .limit(1)
+    if (use?.usedAt) throw new LinkUsed(use.usedAt, use.action)
     throw new LinkVersionStale(link.estimateVersion, est.version)
   }
 }

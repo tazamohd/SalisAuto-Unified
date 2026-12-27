@@ -21,11 +21,27 @@ import type { AddressInfo } from 'node:net'
 import type { FastifyInstance } from 'fastify'
 import postgres from 'postgres'
 import { ulid } from 'ulid'
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { RoleId } from '@salis/contract'
 import { buildApp } from '../src/app'
 import { loadIntegrationConfig } from '../src/integrations/config'
 import { SEED, startHarness, type Harness } from './harness'
+
+/** Runs once, between a request's read of its link and its read of the
+ *  estimate's version. Everything else in the service is the real thing. */
+const between = vi.hoisted(() => ({ reads: null as null | (() => Promise<void>) }))
+vi.mock('../src/services/approval-link-service', async (original) => {
+  const real = await original<typeof import('../src/services/approval-link-service')>()
+  return {
+    ...real,
+    assertVersionCurrent: async (...args: Parameters<typeof real.assertVersionCurrent>) => {
+      const step = between.reads
+      between.reads = null
+      await step?.()
+      return real.assertVersionCurrent(...args)
+    },
+  }
+})
 
 interface Text {
   to: string
@@ -62,7 +78,7 @@ async function startGateway() {
   }
 }
 
-const TEST_NUMBERS = Array.from({ length: 20 }, (_, index) => `+9665000009${String(index).padStart(2, '0')}`)
+const TEST_NUMBERS = Array.from({ length: 30 }, (_, index) => `+9665000009${String(index).padStart(2, '0')}`)
 /** Belongs to nobody on the test list. */
 const REAL_CUSTOMER = '+966555000999'
 const ANOTHER_CUSTOMER = '+966555000998'
@@ -420,7 +436,47 @@ describe('the customer’s answer, sent again or changed', () => {
     const statuses = both.map((response) => response.statusCode).sort()
     expect(statuses, both.map((response) => response.body).join('\n')).toEqual(one === two ? [200, 200] : [200, 410])
     if (one === two) expect(both[0]!.json()).toEqual(both[1]!.json())
+    else expect(both.find((response) => response.statusCode === 410)!.json()).toMatchObject({ error: { code: 'link_used' } })
     expect(await evidence(card)).toHaveLength(1)
+  })
+
+  /* The gap the race above only sometimes lands in, held open: the second press
+   * has read an unspent link when the first one commits. */
+  it.each([
+    ['approve', 'approve'],
+    ['reject', 'reject'],
+    ['approve', 'reject'],
+  ] as const)('a press overtaken by another (%s, then %s) is told about the answer, not a changed estimate', async (first, second) => {
+    const card = await cardWithEstimate(nextNumber())
+    const { token } = await sendLink(card)
+    const challengeId = await proveThePhone(card, token)
+
+    let recorded: unknown
+    between.reads = async () => {
+      recorded = await ok(200, answer(card, token, challengeId, first))
+    }
+    const overtaken = await answer(card, token, challengeId, second)
+
+    expect(recorded).toBeDefined()
+    if (first === second) {
+      expect(overtaken.statusCode, overtaken.body).toBe(200)
+      expect(overtaken.json()).toEqual(recorded)
+    } else {
+      expect(overtaken.statusCode, overtaken.body).toBe(410)
+      expect(overtaken.json()).toMatchObject({ error: { code: 'link_used' } })
+    }
+    expect(await evidence(card)).toHaveLength(1)
+  })
+
+  it('still says the estimate changed when the shop revised it and nobody answered', async () => {
+    const card = await cardWithEstimate(nextNumber())
+    const { token } = await sendLink(card)
+    const challengeId = await proveThePhone(card, token)
+    await admin`update estimates set notes = 'Revised by the shop' where id = ${card.estimateId}`
+    const refused = await answer(card, token, challengeId, 'approve')
+    expect(refused.statusCode, refused.body).toBe(410)
+    expect(refused.json()).toMatchObject({ error: { messages: { en: expect.stringMatching(/estimate changed/) } } })
+    expect(await evidence(card)).toHaveLength(0)
   })
 })
 
