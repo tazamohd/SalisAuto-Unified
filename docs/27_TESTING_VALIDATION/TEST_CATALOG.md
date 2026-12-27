@@ -12,7 +12,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-12-27
 
-1399 spec files containing 13260 test cases.
+1400 spec files containing 13275 test cases.
 
 ## What this document claims, and what it does not
 
@@ -22,7 +22,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
-| UNIT_OR_API | 1013 | 9649 | Handler behaviour, repository seam, presentation |
+| UNIT_OR_API | 1014 | 9664 | Handler behaviour, repository seam, presentation |
 | E2E | 162 | 1001 | Whole journeys through the browser, including content assertions |
 | FINANCIAL_INTEGRITY | 86 | 926 | Money arithmetic, VAT, invoice and payment consistency |
 | CONTRACT | 68 | 766 | The shared rule functions both sides depend on |
@@ -36,7 +36,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | Surface | Suites | Cases |
 | --- | --- | --- |
 | server | 471 | 5978 |
-| app | 695 | 5742 |
+| app | 696 | 5757 |
 | browser | 181 | 1133 |
 
 ## Suites
@@ -524,6 +524,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/component/purchasing-detail-phone.test.tsx` | UNIT_OR_API | 3 | accountant |
 | `app/tests/component/purchasing-phone.test.tsx` | UNIT_OR_API | 8 | procurement, supplier, owner |
 | `app/tests/component/quality-control.test.tsx` | UNIT_OR_API | 6 | qc |
+| `app/tests/component/record-chosen.test.tsx` | UNIT_OR_API | 15 | customer, owner |
 | `app/tests/component/reference-arabic.test.tsx` | UNIT_OR_API | 2 | owner |
 | `app/tests/component/reference-modals.test.tsx` | UNIT_OR_API | 9 | — |
 | `app/tests/component/referral-program.test.tsx` | UNIT_OR_API | 5 | advisor |
