@@ -82,7 +82,7 @@ export function SupplierBillDetail() {
   const [params] = useSearchParams()
   const billId = params.get('id')
 
-  const record = useRecord('supplierBills', billId)
+  const record = useRecord('supplierBills', billId, { orFirst: !isLive })
   const bill = record.data
   const lines = useBillLines(bill)
   const payments = useBillPayments(bill)
@@ -104,8 +104,10 @@ export function SupplierBillDetail() {
       <Card className="p-6">
         <EmptyState
           icon="FileQuestion"
-          title={t('Supplier bill not found')}
-          description={t('It may have been deleted, or the link is out of date.')}
+          title={t(billId ? 'Supplier bill not found' : 'No supplier bill chosen')}
+          description={t(
+            billId ? 'It may have been deleted, or the link is out of date.' : 'Open one from Accounts Payable.',
+          )}
           action={
             <Link to="/accounts-payable" className="font-action text-[13px] font-medium">
               {t('Accounts Payable')}
