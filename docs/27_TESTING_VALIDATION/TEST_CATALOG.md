@@ -12,7 +12,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-12-27
 
-1393 spec files containing 13227 test cases.
+1394 spec files containing 13232 test cases.
 
 ## What this document claims, and what it does not
 
@@ -22,7 +22,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
-| UNIT_OR_API | 1011 | 9632 | Handler behaviour, repository seam, presentation |
+| UNIT_OR_API | 1012 | 9637 | Handler behaviour, repository seam, presentation |
 | E2E | 159 | 994 | Whole journeys through the browser, including content assertions |
 | FINANCIAL_INTEGRITY | 85 | 917 | Money arithmetic, VAT, invoice and payment consistency |
 | CONTRACT | 68 | 766 | The shared rule functions both sides depend on |
@@ -36,7 +36,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | Surface | Suites | Cases |
 | --- | --- | --- |
 | server | 470 | 5969 |
-| app | 693 | 5725 |
+| app | 694 | 5730 |
 | browser | 178 | 1126 |
 
 ## Suites
@@ -677,6 +677,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/control-room-support.test.tsx` | UNIT_OR_API | 6 | — |
 | `app/tests/control-room-tenants-screens.test.tsx` | UNIT_OR_API | 10 | — |
 | `app/tests/control-room-tickets-screens.test.tsx` | UNIT_OR_API | 12 | — |
+| `app/tests/create-waits-for-server.test.tsx` | UNIT_OR_API | 5 | owner, hr |
 | `app/tests/crm-gaps.test.ts` | UNIT_OR_API | 11 | — |
 | `app/tests/customer-app-payments-live.test.tsx` | FINANCIAL_INTEGRITY | 7 | customer |
 | `app/tests/customer-app-profile.test.tsx` | UNIT_OR_API | 10 | customer |
