@@ -13,7 +13,7 @@
  */
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import postgres from 'postgres'
-import { riyadhToday } from '@salis/contract/rules'
+import { workshopToday } from '@salis/contract/rules'
 import { startHarness, type Harness } from './harness'
 
 let harness: Harness
@@ -312,7 +312,7 @@ describe('cash is counted on the day it was paid', () => {
 
     /* The reversal is dated the day it is made, and a posted entry cannot be
      * moved, so this reads the change on that real day. */
-    const today = riyadhToday()
+    const today = workshopToday()
     const before = (await period(today, today)).period
     await call('POST', `/accounting/payments/${payment._id}/cancel`, 200, {})
     const [reversal] = await admin<{ day: string }[]>`

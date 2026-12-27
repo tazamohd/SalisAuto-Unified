@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-26",
+  "generatedAt": "2026-12-27",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -11,8 +11,8 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1388,
-    "cases": 13202,
+    "suites": 1389,
+    "cases": 13203,
     "byKind": {
       "INVENTORY_INTEGRITY": 504,
       "ACCESSIBILITY": 22,
@@ -21,7 +21,7 @@
       "SECURITY": 365,
       "UNIT_OR_API": 9609,
       "DATA_FIDELITY": 27,
-      "CONTRACT": 766
+      "CONTRACT": 767
     }
   },
   "suites": [
@@ -29171,6 +29171,26 @@
       "touchesRoles": []
     },
     {
+      "id": "TS-PACKAGES-CONTRACT-TEST-CALENDAR-TEST-TS",
+      "file": "packages/contract/test/calendar.test.ts",
+      "kind": "CONTRACT",
+      "surface": "contract",
+      "describes": [
+        "the organization's calendar"
+      ],
+      "cases": [
+        "reads an instant in the zone the organization chose",
+        "reads today in the zone it is given",
+        "takes the default for an organization that chose no zone",
+        "takes the default for a zone the platform does not know",
+        "reads a stored date column at the day it was written for",
+        "has no day for a value that is not a date"
+      ],
+      "caseCount": 6,
+      "touches": [],
+      "touchesRoles": []
+    },
+    {
       "id": "TS-PACKAGES-CONTRACT-TEST-CERTIFICATION-DATES-TEST-TS",
       "file": "packages/contract/test/certification-dates.test.ts",
       "kind": "CONTRACT",
@@ -29850,17 +29870,10 @@
       "kind": "CONTRACT",
       "surface": "contract",
       "describes": [
-        "riyadhToday",
-        "workshopDay",
         "isPastDue",
         "isInvoiceOverdue"
       ],
       "cases": [
-        "reads an evening instant as the next day, where UTC would still be on this one",
-        "reads the hours around the Riyadh midnight on the day they belong to",
-        "is the same day for an instant at noon, whatever the season",
-        "reads a date column at UTC midnight as the day it was written for",
-        "has no day for a value that is not a date",
         "is not late on the day it is due, and late the day after",
         "is late once the due date has passed, whatever the stored status says",
         "is not late on the day it is due, nor before it",
@@ -29868,7 +29881,7 @@
         "believes the ageing job when it has already marked the invoice",
         "is not late without a due date — there is nothing to be late against"
       ],
-      "caseCount": 11,
+      "caseCount": 6,
       "touches": [],
       "touchesRoles": []
     },

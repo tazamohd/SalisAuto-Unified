@@ -18,7 +18,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { and, eq, sql } from 'drizzle-orm'
 import { addDaysIso } from '@salis/contract'
-import { riyadhToday } from '@salis/contract/rules'
+import { workshopToday } from '@salis/contract/rules'
 import {
   auditLog,
   fleetContractVersionTiers,
@@ -49,7 +49,7 @@ afterAll(async () => {
 /** A fleet with a contract to revise. Its term is set around today, because the
  *  server refuses work for a fleet whose contract has run out. */
 async function createFleet(token: string, name: string): Promise<string> {
-  const today = riyadhToday()
+  const today = workshopToday()
   const created = await harness.app.inject({
     method: 'POST',
     url: '/api/v1/fleets',

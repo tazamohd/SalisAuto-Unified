@@ -17,7 +17,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import postgres from 'postgres'
 import { INVOICE_PAYABLE_STATUSES } from '@salis/contract'
-import { isInvoiceOverdue, riyadhToday } from '@salis/contract/rules'
+import { isInvoiceOverdue, workshopToday } from '@salis/contract/rules'
 import { SEED, startHarness, type Harness } from './harness'
 import { client, expectStatus, idemKey } from './route-client'
 
@@ -50,7 +50,7 @@ afterAll(async () => {
 
 /** A day counted from today in Riyadh, the seeded organization's calendar. */
 function dayFromToday(days: number): string {
-  const date = new Date(`${riyadhToday()}T00:00:00Z`)
+  const date = new Date(`${workshopToday()}T00:00:00Z`)
   date.setUTCDate(date.getUTCDate() + days)
   return date.toISOString().slice(0, 10)
 }
@@ -103,7 +103,7 @@ function expected(rows: InvoiceRow[], today: string): { payable: InvoiceRow[]; o
 describe('GET /invoices/summary — the payable set and the overdue rule (1.1.2, 1.2.1)', () => {
   it('counts what is still owed, and the late part of it, by the one rule', async () => {
     const rows = await allInvoices()
-    const today = riyadhToday()
+    const today = workshopToday()
     const { payable, overdue } = expected(rows, today)
 
     const s = await summary()
@@ -176,7 +176,7 @@ describe('GET /invoices/summary — the payable set and the overdue rule (1.1.2,
       await api('accountant', { orgId: SEED.otherOrgId, branchId: SEED.otherBranchId }).get('/api/v1/invoices/summary'),
       200,
     ) as Summary
-    const { payable, overdue } = expected(otherRows, riyadhToday())
+    const { payable, overdue } = expected(otherRows, workshopToday())
     expect(otherSummary.payableCount).toBe(payable.length)
     expect(otherSummary.overdueCount).toBe(overdue.length)
   })
@@ -185,12 +185,12 @@ describe('GET /invoices/summary — the payable set and the overdue rule (1.1.2,
     /* Two zones a day apart from Riyadh for different halves of the clock:
      * between them, one always has a different date from Riyadh now. */
     const dayIn = (timeZone: string) => new Intl.DateTimeFormat('en-CA', { timeZone }).format(new Date())
-    const zone = ['Pacific/Kiritimati', 'Pacific/Pago_Pago'].find((name) => dayIn(name) !== riyadhToday())!
+    const zone = ['Pacific/Kiritimati', 'Pacific/Pago_Pago'].find((name) => dayIn(name) !== workshopToday())!
     const orgToday = dayIn(zone)
     /* Due on the earlier of the two dates: late by one calendar, not by the other. */
-    const dueDate = [orgToday, riyadhToday()].sort()[0]!
+    const dueDate = [orgToday, workshopToday()].sort()[0]!
     const late = isInvoiceOverdue({ dueDate, status: 'unpaid', today: orgToday })
-    expect(isInvoiceOverdue({ dueDate, status: 'unpaid', today: riyadhToday() })).toBe(!late)
+    expect(isInvoiceOverdue({ dueDate, status: 'unpaid', today: workshopToday() })).toBe(!late)
 
     const customer = expectStatus(
       await api('owner').post('/api/v1/customers', undefined, { name: 'Time Zone Customer', phone: '+966500000557' }),
@@ -270,15 +270,15 @@ describe('revenue over a date range is dated by issue', () => {
   }
 
   it('counts an invoice issued today as today, and not the draft before it', async () => {
-    const before = await range(riyadhToday(), riyadhToday())
+    const before = await range(workshopToday(), workshopToday())
     const row = await invoiceWith(dayFromToday(5), 'draft', 'Issued Today')
-    expect((await range(riyadhToday(), riyadhToday())).byStatus).toEqual(before.byStatus)
+    expect((await range(workshopToday(), workshopToday())).byStatus).toEqual(before.byStatus)
     /* The real route: the draft becomes a tax invoice now. */
     const issued = await api('accountant').post(`/api/v1/invoices/${row._id}/issue`, undefined, undefined, {
       headers: { 'idempotency-key': idemKey('issue') },
     })
     expect(issued.status, JSON.stringify(issued.body)).toBeLessThan(300)
-    const after = await range(riyadhToday(), riyadhToday())
+    const after = await range(workshopToday(), workshopToday())
     expect(after.count).toBe(before.count + 1)
     expect(after.invoicedHalalas).toBe(before.invoicedHalalas + row.totalHalalas)
     expect(after.payableCount).toBe(before.payableCount + 1)
