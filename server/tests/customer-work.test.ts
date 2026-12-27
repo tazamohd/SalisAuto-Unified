@@ -74,7 +74,7 @@ async function invoice(customerId: string, jobCardId: string, code: string, tota
       code,
       customerId,
       customerName: 'Test Customer',
-      dueDate: '2026-12-31',
+      dueDate: '2031-12-31',
       jobCardId,
       /* An issued invoice: D-221's settlement count only sees issued ones. */
       issuedAt: new Date(),
