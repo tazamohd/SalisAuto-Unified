@@ -12,14 +12,14 @@
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
     "suites": 1390,
-    "cases": 13224,
+    "cases": 13226,
     "byKind": {
       "INVENTORY_INTEGRITY": 504,
       "ACCESSIBILITY": 22,
       "E2E": 992,
       "FINANCIAL_INTEGRITY": 926,
       "SECURITY": 365,
-      "UNIT_OR_API": 9618,
+      "UNIT_OR_API": 9620,
       "DATA_FIDELITY": 27,
       "CONTRACT": 770
     }
@@ -42699,9 +42699,11 @@
         "the copied development environment example"
       ],
       "cases": [
+        "names the ZATCA settings, with the mode off and no key",
+        "boots with those ZATCA lines copied as they are, and submits nothing",
         "loads with the documented approval-link default"
       ],
-      "caseCount": 1,
+      "caseCount": 3,
       "touches": [],
       "touchesRoles": []
     },
