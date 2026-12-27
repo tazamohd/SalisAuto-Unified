@@ -171,3 +171,60 @@ describe('a link that can no longer be used', () => {
     expect(api.sign).not.toHaveBeenCalled()
   })
 })
+
+describe('the one-time code on the approval link', () => {
+  async function askForCode() {
+    renderWithProviders(<EstimateApproval />, { route: ROUTE })
+    await userEvent.click(await screen.findByRole('button', { name: 'Send one-time code' }))
+  }
+  async function typeCode() {
+    await userEvent.type(await screen.findByRole('textbox', { name: 'One-time code' }), '000000')
+    await userEvent.click(screen.getByRole('button', { name: 'Verify and sign' }))
+  }
+
+  it('words a wrong code with the attempts left and keeps the box open', async () => {
+    api.verifyOtp.mockResolvedValue({ verified: false, reason: 'wrong_code', attemptsLeft: 2 })
+    await askForCode()
+    await typeCode()
+    expect(await screen.findByRole('alert')).toHaveTextContent('The code did not match. Attempts left: 2')
+    expect(screen.getByRole('textbox', { name: 'One-time code' })).toBeInTheDocument()
+  })
+
+  it.each([
+    ['expired', 'This code has expired. Send a new one.'],
+    ['exhausted', 'Too many attempts. Send a new code.'],
+    ['no_challenge', 'No code is pending for this estimate. Send a new one.'],
+  ])('offers a new code when the code is %s', async (reason, words) => {
+    api.verifyOtp.mockResolvedValue({ verified: false, reason })
+    await askForCode()
+    await typeCode()
+    expect(await screen.findByText(words)).toBeInTheDocument()
+    expect(screen.queryByRole('textbox', { name: 'One-time code' })).toBeNull()
+
+    await userEvent.click(screen.getByRole('button', { name: 'Send one-time code' }))
+    expect(api.requestOtp).toHaveBeenCalledTimes(2)
+    expect(await screen.findByRole('textbox', { name: 'One-time code' })).toHaveValue('')
+  })
+
+  it('tells the customer to call the workshop when codes cannot be sent, not which setting is missing', async () => {
+    api.requestOtp.mockRejectedValue(
+      new RepositoryError('external_dependency_unavailable', 'Phone codes need MESSAGING_TRANSPORT.', { status: 503 }),
+    )
+    await askForCode()
+    expect(await screen.findByText('SMS not connected')).toBeInTheDocument()
+    expect(screen.getByText(/Ask the workshop to take your answer by phone or in person/)).toBeInTheDocument()
+    expect(screen.queryByText(/MESSAGING_TRANSPORT/)).toBeNull()
+  })
+
+  it('goes back to the code step when the link no longer holds the proven code', async () => {
+    api.sign.mockRejectedValue(
+      new RepositoryError('bad_request', 'The one-time code has not been verified for this link.', { status: 400, field: 'challengeId' }),
+    )
+    renderWithProviders(<EstimateApproval />, { route: ROUTE })
+    await userEvent.click(await screen.findByRole('radio', { name: /^Approve/ }))
+    await signAndVerify()
+    await userEvent.click(screen.getByRole('button', { name: /^Approve/ }))
+    expect(await screen.findByText(/Your code is no longer valid/)).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Send one-time code' })).toBeInTheDocument()
+  })
+})
