@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { Route, Routes } from 'react-router'
+import { destinationFor } from '@/data/rbac'
 import { useSession } from '@/providers/SessionProvider'
 import { renderWithProviders } from './helpers/render'
 
@@ -65,7 +66,8 @@ function mount() {
     <>
       <Routes>
         <Route path="/register" element={<Register />} />
-        <Route path="/dashboard" element={<h1>Dashboard landed</h1>} />
+        <Route path="/onboarding" element={<h1>Setup landed</h1>} />
+        <Route path={destinationFor('owner', 'fleet')} element={<h1>Fleet landed</h1>} />
       </Routes>
       <SessionProbe />
     </>,
@@ -104,7 +106,7 @@ afterEach(() => {
 })
 
 describe('Register — with the API configured', () => {
-  it('posts the account to the registration route and lands the owner on their dashboard', async () => {
+  it('posts the account to the registration route and opens workshop setup for the new owner', async () => {
     const user = userEvent.setup()
     mount()
     await fillForm(user, 'sara@example.sa')
@@ -122,7 +124,21 @@ describe('Register — with the API configured', () => {
       organizationName: 'Al-Harbi Motors',
       organizationKind: 'garage',
     })
-    expect(await screen.findByText('Dashboard landed')).toBeInTheDocument()
+    expect(await screen.findByText('Setup landed')).toBeInTheDocument()
+  })
+
+  it('takes a new fleet to its own screen, not to workshop setup', async () => {
+    const answer = fetchMock.getMockImplementation()!
+    fetchMock.mockImplementation(async (url: string) =>
+      String(url).endsWith('/auth/register')
+        ? new Response(JSON.stringify({ ...TOKENS, organizationKind: 'fleet' }), { status: 201 })
+        : answer(url)
+    )
+    const user = userEvent.setup()
+    mount()
+    await fillForm(user, 'sara@example.sa')
+    await user.click(screen.getByRole('button', { name: 'Register' }))
+    expect(await screen.findByText('Fleet landed')).toBeInTheDocument()
   })
 
   it('sends one request when the form is submitted twice', async () => {
@@ -149,7 +165,7 @@ describe('Register — with the API configured', () => {
     expect(registerCalls()).toHaveLength(1)
 
     release?.(new Response(JSON.stringify(TOKENS), { status: 201 }))
-    expect(await screen.findByText('Dashboard landed')).toBeInTheDocument()
+    expect(await screen.findByText('Setup landed')).toBeInTheDocument()
     expect(registerCalls()).toHaveLength(1)
   })
 
@@ -186,6 +202,6 @@ describe('Register — with the API configured', () => {
      * refused, and nobody was signed in by a refused registration. */
     expect(screen.getByLabelText('Email')).toHaveValue('sara@example.sa')
     expect(screen.getByTestId('session')).toHaveTextContent('signedIn:false status:anonymous')
-    expect(screen.queryByText('Dashboard landed')).toBeNull()
+    expect(screen.queryByText('Setup landed')).toBeNull()
   })
 })

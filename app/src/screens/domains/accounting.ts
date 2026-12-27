@@ -31,7 +31,6 @@ import { BalanceSheet } from '../accounting/BalanceSheet'
 import { IncomeStatement } from '../accounting/IncomeStatement'
 import { CashFlowStatement } from '../accounting/CashFlowStatement'
 import { AccountsReceivable } from '../accounting/AccountsReceivable'
-import { AccountsPayable } from '../accounting/AccountsPayable'
 import { BankAccountManagement } from '../accounting/BankAccountManagement'
 import { BudgetManagement } from '../accounting/BudgetManagement'
 import { CapitalManagement } from '../accounting/CapitalManagement'
@@ -55,9 +54,6 @@ import { OdooImport } from '../accounting/OdooImport'
 /* ── BLK-013 pack S: accounts payable & refunds ── */
 import { RefundManagement } from '../accounting/RefundManagement'
 /* ── end pack S ── */
-/* The supplier bill itself — its lines, the journal items it posted and the
- * order behind it. Reached from the Accounts Payable list. */
-import { SupplierBillDetail } from '../accounting/SupplierBillDetail'
 /* The purchase order itself — what was ordered, what arrived, and what it
  * posted to the ledger. Reached from the bill that clears it. */
 import { PurchaseOrderDetail } from '../accounting/PurchaseOrderDetail'
@@ -86,7 +82,6 @@ export const SCREENS: DomainScreens = {
   'Income-Statement': IncomeStatement,
   'Cash-Flow-Statement': CashFlowStatement,
   'Accounts-Receivable': AccountsReceivable,
-  'Accounts-Payable': AccountsPayable,
   'Bank-Account-Management': BankAccountManagement,
   'Budget-Management': BudgetManagement,
   'Capital-Management': CapitalManagement,
@@ -115,12 +110,9 @@ export const SCREENS: DomainScreens = {
    * already does). It now reads GET /credit-notes. */
   'Refund-Management': RefundManagement,
   /* ── end pack S ── */
-  /* The supplier bill's own document — reached by opening a row in the
-   * Accounts Payable list, and routed explicitly (see `FLOOR_ROUTES` in
-   * `routes/index.tsx`): no design source names it. */
-  'Supplier-Bill-Detail': SupplierBillDetail,
-  /* The purchase order's own document — the same arrangement. It reads the
-   * order through `procurement`, so its module is `procurement` even though
+  /* The purchase order's own document — reached from the bill that clears it
+   * and routed explicitly (see `FLOOR_ROUTES` in `routes/index.tsx`): no
+   * design source names it. It reads the order through `procurement`, so its module is `procurement` even though
    * the finance lane owns the screen. */
   'Purchase-Order-Detail': PurchaseOrderDetail,
   // ── Workshop Flow · finance ──
