@@ -12,14 +12,14 @@
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
     "suites": 1394,
-    "cases": 13257,
+    "cases": 13258,
     "byKind": {
       "INVENTORY_INTEGRITY": 504,
       "ACCESSIBILITY": 22,
       "E2E": 992,
       "FINANCIAL_INTEGRITY": 926,
       "SECURITY": 365,
-      "UNIT_OR_API": 9655,
+      "UNIT_OR_API": 9656,
       "DATA_FIDELITY": 27,
       "CONTRACT": 766
     }
@@ -65666,12 +65666,14 @@
       "surface": "server",
       "describes": [
         "one job card, check-in to closed, every gate on",
+        "one job card, check-in to closed, without one text message",
         "each gate refuses its move with its own field (422)",
         "a gate the garage switched off",
         "closing a card by hand (phase 6)"
       ],
       "cases": [
         "walks every stage through its own route and role, and the system makes the three automatic moves",
+        "takes a line the staff declined and a signature recorded on the customer’s behalf",
         "inspection → estimate waits for the finding under review (findingsReviewed)",
         "estimate → repair waits for the shop’s approval after the customer signed (customerApproval)",
         "repair → qc waits for every approved line to be done (workDone)",
@@ -65681,7 +65683,7 @@
         "lets the move through that the gate would have refused",
         "refuses a technician and the QC inspector, holds an advisor and a manager to the gate, and lets the manager close once the garage switched it off"
       ],
-      "caseCount": 9,
+      "caseCount": 10,
       "touches": [
         {
           "method": "POST",
@@ -65827,6 +65829,21 @@
           "method": null,
           "path": "/job-cards/${card.jobId}/delivery-signoff",
           "norm": "job-cards/*/delivery-signoff"
+        },
+        {
+          "method": null,
+          "path": "/estimates/${card.estimateId}/lines/${discs.id}/decline",
+          "norm": "estimates/*/lines/*/decline"
+        },
+        {
+          "method": "GET",
+          "path": "/declined-jobs",
+          "norm": "declined-jobs"
+        },
+        {
+          "method": "POST",
+          "path": "/estimates/${card.estimateId}/sign-on-behalf",
+          "norm": "estimates/*/sign-on-behalf"
         }
       ],
       "touchesRoles": [

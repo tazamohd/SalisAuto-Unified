@@ -12,7 +12,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-12-27
 
-1394 spec files containing 13257 test cases.
+1394 spec files containing 13258 test cases.
 
 ## What this document claims, and what it does not
 
@@ -22,7 +22,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
-| UNIT_OR_API | 1013 | 9655 | Handler behaviour, repository seam, presentation |
+| UNIT_OR_API | 1013 | 9656 | Handler behaviour, repository seam, presentation |
 | E2E | 157 | 992 | Whole journeys through the browser, including content assertions |
 | FINANCIAL_INTEGRITY | 86 | 926 | Money arithmetic, VAT, invoice and payment consistency |
 | CONTRACT | 68 | 766 | The shared rule functions both sides depend on |
@@ -35,7 +35,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Surface | Suites | Cases |
 | --- | --- | --- |
-| server | 474 | 6008 |
+| server | 474 | 6009 |
 | app | 692 | 5718 |
 | browser | 176 | 1124 |
 
@@ -1418,7 +1418,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `server/tests/workshop-check-in-intake.test.ts` | UNIT_OR_API | 9 | owner, frontdesk, customer |
 | `server/tests/workshop-check-in-signature.test.ts` | UNIT_OR_API | 11 | frontdesk, owner |
 | `server/tests/workshop-floor.test.ts` | UNIT_OR_API | 26 | manager, frontdesk, technician, customer, owner, parts, qc |
-| `server/tests/workshop-full-flow.test.ts` | UNIT_OR_API | 9 | advisor, manager, technician, qc, accountant |
+| `server/tests/workshop-full-flow.test.ts` | UNIT_OR_API | 10 | advisor, manager, technician, qc, accountant |
 | `server/tests/workshop-ops-rules.test.ts` | CONTRACT | 9 | — |
 | `server/tests/workshop-ops.test.ts` | UNIT_OR_API | 33 | owner, technician, manager, qc, accountant, frontdesk, hr, advisor, customer |
 | `server/tests/workshop-qc.test.ts` | UNIT_OR_API | 9 | qc, manager, technician, hr |

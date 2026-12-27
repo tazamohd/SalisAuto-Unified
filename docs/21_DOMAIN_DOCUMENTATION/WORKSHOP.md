@@ -123,7 +123,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/checklist-templates/bulk-delete` | jobcards:? | generated | — | 1 |
 | POST | `/api/v1/checklist-templates/bulk-update` | jobcards:? | generated | — | 1 |
 | GET | `/api/v1/checklist-templates/export` | jobcards:? | generated | — | 1 |
-| GET | `/api/v1/declined-jobs` | estimates:? | generated | — | 5 |
+| GET | `/api/v1/declined-jobs` | estimates:? | generated | — | 6 |
 | POST | `/api/v1/declined-jobs` | estimates:? | generated | — | 4 |
 | DELETE | `/api/v1/declined-jobs/:id` | estimates:? | generated | — | 2 |
 | GET | `/api/v1/declined-jobs/:id` | estimates:? | generated | — | 3 |
@@ -194,13 +194,13 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/estimates/:id/history` | estimates:v | explicit | — | 3 |
 | POST | `/api/v1/estimates/:id/issue-approval-link` | estimates:e | explicit | — | 11 |
 | GET | `/api/v1/estimates/:id/lines` | estimates:v | explicit | — | 11 |
-| POST | `/api/v1/estimates/:id/lines/:lineId/decline` | estimates:a | explicit | — | 8 |
+| POST | `/api/v1/estimates/:id/lines/:lineId/decline` | estimates:a | explicit | — | 9 |
 | POST | `/api/v1/estimates/:id/passkey-sign` | — | explicit | — | 2 |
 | POST | `/api/v1/estimates/:id/passkey-sign/options` | — | explicit | — | 1 |
 | POST | `/api/v1/estimates/:id/reject` | estimates:a | explicit | — | 8 |
 | POST | `/api/v1/estimates/:id/request-approval-otp` | estimates:e | explicit | — | 7 |
 | POST | `/api/v1/estimates/:id/revoke-approval-link` | estimates:e | explicit | — | 2 |
-| POST | `/api/v1/estimates/:id/sign-on-behalf` | signonbehalf:c | explicit | — | 4 |
+| POST | `/api/v1/estimates/:id/sign-on-behalf` | signonbehalf:c | explicit | — | 5 |
 | POST | `/api/v1/estimates/:id/sign-with-pin` | — | explicit | — | 2 |
 | POST | `/api/v1/estimates/:id/verify-approval-otp` | estimates:e | explicit | — | 4 |
 | POST | `/api/v1/estimates/:id/videos` | estimates:e | explicit | — | 1 |
