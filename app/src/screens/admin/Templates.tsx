@@ -327,7 +327,7 @@ interface PaneProps {
 function TemplatePane({ template, statusBadge, kindLine, mayEdit, onEdit, onBrand }: PaneProps) {
   const { t } = usePreferences()
   const dir = template.locale === 'ar' ? 'rtl' : 'ltr'
-  /* `placeholders` is computed by the server from the stored text, so a row that has not been through the server (the optimistic frame of a create) carries none; reading the array straight through crashed the view (SAL-01). */
+  /* `placeholders` is computed by the server from the stored text. A row without it reads as having none; reading the array straight through crashed the view (SAL-01). */
   const placeholders = template.placeholders ?? []
   const blanks = starterBlanks(template.body)
   const preview = useQuery({

@@ -33,8 +33,8 @@ A view over the canonical registers. Nothing here is entered by hand; if a numbe
 | Arabic verified | 474 of 474 | `STATUS.json` |
 | Tablet verified | 474 of 474 | `STATUS.json` |
 | API endpoints | 1675 | the route files |
-| Test cases | 13231 | the spec files |
-| Open risks | 9 of 13 | `RISK_REGISTER.json` |
+| Test cases | 13270 | the spec files |
+| Open risks | 7 of 13 | `RISK_REGISTER.json` |
 | Open blockers | 1 | `BLOCKERS.json` |
 | Unresolved findings | 0 of 49 | `FINDINGS.json` |
 | Release gates passing | 13 of 14 (measured 2026-12-22) | `RELEASE_GATES.json` |
@@ -61,13 +61,11 @@ A view over the canonical registers. Nothing here is entered by hand; if a numbe
 
 | ID | Risk | Likelihood | Impact | Status | Owner |
 | --- | --- | --- | --- | --- | --- |
-| R-02 | This environment cannot push to the remote | occurred | medium | open | 01 |
+| R-04 | The repository is public | occurred | high | open | 01 |
 | R-05 | Shared-file contention across ten concurrent product agents | likely | high | open | 01 |
-| R-06 | The design bundle violates its own brand rules | occurred | low | open | 04 |
 | R-07 | Estimates assume no rework | likely | medium | open | 01 |
 | R-08 | Feature-map screens have no design, only a screenshot and a templated spec | certain | medium | accepted | 02 |
 | R-09 | Twelve capabilities depend on hardware or paid services we do not have | certain | low | accepted | 02 |
-| R-10 | Mock-to-API swap could silently change behaviour | possible | high | open | 05 |
 | R-11 | Agents claiming completion without evidence | likely | high | open | 03 |
 | R-13 | Release certification blocked on human sign-offs | likely | high | open | owner |
 

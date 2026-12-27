@@ -59,6 +59,7 @@ vi.mock('@/data/useCollection', async (importOriginal) => {
   return {
     ...actual,
     useCollection: (key: string) => read(key),
+    useWholeCollection: (key: string) => read(key),
     useRecord: (key: string) => ({ ...read(key), data: read(key).data?.[0] }),
     usePagedCollection: (key: string) => {
       const list = rows[key] ?? []

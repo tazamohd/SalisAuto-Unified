@@ -1171,3 +1171,7 @@ port, adapter, credential, `gov_integrations` row or endpoint was added.
 **Job screens that act only on the chosen job card (API-043), checked, 2026-12-26** — none found, none added; no row in the table above changed. The screens read the workshop's own job cards.
 
 **Estimate approval journey (public link, one-time code, counter signature), 2026-12-27** — one row **touched**; none added. **G-26 (outbound SMS / WhatsApp and the CST sender registration).** Every live SMS / WhatsApp client in `server/` is now built by `smsClientFor` in `server/src/integrations/test-recipients.ts`, which outside `APP_ENV=production` refuses any number not in `MESSAGING_TEST_RECIPIENTS` before the provider is called. The separate sender `python/app/verify_service.py` and email are outside that check. No provider, endpoint, credential or `gov_integrations` row was added, and no provider was contacted: the tests run an SMSGate stand-in inside the test file. Still open with the owner: the active sender name and the registered server IP address at Msegat.
+
+**Replaced parts, their warranty claims, and vehicle and customer histories (API-044), checked, 2026-12-27** — none found, none added; no row in the table above changed. A claim is a record in the workshop's own database; nothing is sent to a supplier or manufacturer.
+
+**One job card, one status on every view (SAL-08), checked, 2026-12-27** — none found, none added; no row in the table above changed. The dashboards read the workshop's own job cards.

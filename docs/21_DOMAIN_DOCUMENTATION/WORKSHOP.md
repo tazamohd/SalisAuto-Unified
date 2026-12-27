@@ -183,8 +183,8 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/estimate-videos/:id/file` | estimates:v | explicit | — | 1 |
 | GET | `/api/v1/estimate-videos/:id/history` | estimates:v | explicit | — | 1 |
 | GET | `/api/v1/estimate-videos/export` | estimates:? | generated | — | 1 |
-| GET | `/api/v1/estimates` | estimates:? | generated | — | 16 |
-| POST | `/api/v1/estimates` | estimates:c | explicit | — | 37 |
+| GET | `/api/v1/estimates` | estimates:? | generated | — | 17 |
+| POST | `/api/v1/estimates` | estimates:c | explicit | — | 38 |
 | GET | `/api/v1/estimates/:id` | estimates:? | generated | — | 15 |
 | PATCH | `/api/v1/estimates/:id` | estimates:e | explicit | — | 23 |
 | DELETE | `/api/v1/estimates/:id/apply-discount-code` | estimates:c | explicit | — | 2 |
@@ -198,7 +198,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/estimates/:id/passkey-sign` | — | explicit | — | 2 |
 | POST | `/api/v1/estimates/:id/passkey-sign/options` | — | explicit | — | 1 |
 | POST | `/api/v1/estimates/:id/reject` | estimates:a | explicit | — | 8 |
-| POST | `/api/v1/estimates/:id/request-approval-otp` | estimates:e | explicit | — | 6 |
+| POST | `/api/v1/estimates/:id/request-approval-otp` | estimates:e | explicit | — | 7 |
 | POST | `/api/v1/estimates/:id/revoke-approval-link` | estimates:e | explicit | — | 2 |
 | POST | `/api/v1/estimates/:id/sign-on-behalf` | signonbehalf:c | explicit | — | 5 |
 | POST | `/api/v1/estimates/:id/sign-with-pin` | — | explicit | — | 2 |
@@ -247,10 +247,10 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/job-holds/:id/release` | jobcards:e | explicit | — | 2 |
 | GET | `/api/v1/job-totals` | jobcards:v | explicit | — | 1 |
 | GET | `/api/v1/job-totals/:id` | jobcards:v | explicit | — | 1 |
-| GET | `/api/v1/jobs` | jobcards:? | generated | — | 24 |
+| GET | `/api/v1/jobs` | jobcards:? | generated | — | 25 |
 | POST | `/api/v1/jobs` | jobcards:? | generated | — | 37 |
 | DELETE | `/api/v1/jobs/:id` | jobcards:? | generated | — | 11 |
-| GET | `/api/v1/jobs/:id` | jobcards:? | generated | — | 32 |
+| GET | `/api/v1/jobs/:id` | jobcards:? | generated | — | 33 |
 | PATCH | `/api/v1/jobs/:id` | jobcards:? | generated | — | 15 |
 | POST | `/api/v1/jobs/:id/assign` | jobcards:e | explicit | — | 12 |
 | GET | `/api/v1/jobs/:id/assignment` | jobcards:v | explicit | — | 1 |
@@ -275,7 +275,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/jobs/:id/work-lines/:lineId/undone` | jobcards:e | explicit | — | 1 |
 | POST | `/api/v1/jobs/bulk-delete` | jobcards:? | generated | — | 11 |
 | POST | `/api/v1/jobs/bulk-update` | jobcards:? | generated | — | 10 |
-| GET | `/api/v1/jobs/export` | jobcards:? | generated | — | 32 |
+| GET | `/api/v1/jobs/export` | jobcards:? | generated | — | 33 |
 | GET | `/api/v1/kb/dtc` | jobcards:? | generated | — | 3 |
 | GET | `/api/v1/kb/dtc/:id` | jobcards:? | generated | — | 2 |
 | GET | `/api/v1/kb/dtc/:id/history` | jobcards:v | explicit | — | 1 |
@@ -306,7 +306,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/repair-guides/:id` | jobcards:v | explicit | — | 1 |
 | PUT | `/api/v1/repair-guides/:id` | jobcards:c | explicit | — | 1 |
 | GET | `/api/v1/reports/declined-jobs` | estimates:v | explicit | — | 1 |
-| GET | `/api/v1/reports/workshop` | jobcards:v | explicit | — | 1 |
+| GET | `/api/v1/reports/workshop` | jobcards:v | explicit | — | 2 |
 | GET | `/api/v1/service-bays` | jobcards:? | generated | — | 2 |
 | POST | `/api/v1/service-bays` | jobcards:? | generated | — | 3 |
 | DELETE | `/api/v1/service-bays/:id` | jobcards:? | generated | — | 1 |
