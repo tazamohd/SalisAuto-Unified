@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1403,
-    "cases": 13307,
+    "suites": 1406,
+    "cases": 13335,
     "byKind": {
       "INVENTORY_INTEGRITY": 504,
       "ACCESSIBILITY": 22,
-      "E2E": 999,
+      "E2E": 1001,
       "FINANCIAL_INTEGRITY": 926,
       "SECURITY": 365,
-      "UNIT_OR_API": 9698,
+      "UNIT_OR_API": 9724,
       "DATA_FIDELITY": 27,
       "CONTRACT": 766
     }
@@ -2035,6 +2035,38 @@
           "method": null,
           "path": "/invoice-detail",
           "norm": "invoice-detail"
+        }
+      ],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-E2E-LIVE-FIX-013-WORKSHOP-SETUP-SPEC-TS",
+      "file": "app/e2e/live/fix-013-workshop-setup.spec.ts",
+      "kind": "E2E",
+      "surface": "browser",
+      "describes": [
+        "Live API — workshop setup"
+      ],
+      "cases": [
+        "Live API — workshop setup",
+        "a new workshop’s city, branch, bays and hours are stored, once"
+      ],
+      "caseCount": 2,
+      "touches": [
+        {
+          "method": null,
+          "path": "/register",
+          "norm": "register"
+        },
+        {
+          "method": null,
+          "path": "/onboarding",
+          "norm": "onboarding"
+        },
+        {
+          "method": null,
+          "path": "/service-bay-dashboard",
+          "norm": "service-bay-dashboard"
         }
       ],
       "touchesRoles": []
@@ -8568,6 +8600,7 @@
         "refuses to continue past a malformed registration, and spends no request on it",
         "states the format of the registration and VAT numbers as they are typed",
         "fills the first step from what registration recorded, and writes back what is typed",
+        "fills in the commercial registration typed at sign-up",
         "says a refused save in the catalogue wording, never the server’s sentence",
         "shows the logo picker as not available without a session, never a picker that stores nothing",
         "uploads the logo and writes it onto the brand profile",
@@ -8583,13 +8616,19 @@
         "keeps a refused invitation on the step, says why, and does not resend the ones that went",
         "lets the team step be skipped without sending anything",
         "reviews what was entered, admits nothing was stored, and finishes on the dashboard",
-        "lists the city as not stored, since no write on this flow carries one",
+        "stores the city, the branch name and the bays, and marks each one saved",
+        "finishes the bays a failure left out, without adding the others twice",
+        "changes nothing on a second visit: the city, bays and hours on record stay",
+        "keeps each day’s own hours when only the working days change",
+        "never clears a registration number it could not read",
+        "does not count bays for a workshop with several branches",
+        "adds no bays to a workshop with several branches, even when the first read failed",
         "saves the current step and leaves on Save and exit",
         "lands a signed-in account on the dashboard when the wizard is finished",
         "writes the organization once, however many times the wizard is opened",
         "does not send the team invitations again"
       ],
-      "caseCount": 24,
+      "caseCount": 31,
       "touches": [
         {
           "method": null,
@@ -8600,6 +8639,11 @@
           "method": null,
           "path": "/dashboard",
           "norm": "dashboard"
+        },
+        {
+          "method": null,
+          "path": "/settings",
+          "norm": "settings"
         }
       ],
       "touchesRoles": [
@@ -17732,6 +17776,50 @@
       ]
     },
     {
+      "id": "TS-APP-TESTS-COMPONENT-SUPPLIER-BILL-ACTIONS-TEST-TSX",
+      "file": "app/tests/component/supplier-bill-actions.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "supplier bill actions, per role and state",
+        "while the standing is not known",
+        "while support is acting as the owner",
+        "the bill record page",
+        "billActions"
+      ],
+      "cases": [
+        "${role} · ${status}: ${expected.join(', ') || 'no action'}, on the board and the form alike",
+        "disables Post for whoever recorded the bill, and says why in words",
+        "disables Post on the form as still being checked, not as a role refusal",
+        "does not call New bill a role refusal either, before or after the check fails",
+        "says the check failed, and a retry that works enables Post",
+        "disables Record payment with that reason in words, and leaves Void available",
+        "sends the owner of a draft on to posting, and offers a view-only role nothing",
+        "blocks a draft above the ceiling, and one above the value received",
+        "blocks payment once the running paid total reaches the ceiling, and not before",
+        "offers nothing to post without accounting:a, whatever the server reports"
+      ],
+      "caseCount": 10,
+      "touches": [
+        {
+          "method": null,
+          "path": "/accounts-payable",
+          "norm": "accounts-payable"
+        },
+        {
+          "method": null,
+          "path": "/supplier-bill-detail",
+          "norm": "supplier-bill-detail"
+        }
+      ],
+      "touchesRoles": [
+        "owner",
+        "accountant",
+        "manager",
+        "superadmin"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-COMPONENT-SUPPLIER-BILL-VAT-DEFAULT-TEST-TSX",
       "file": "app/tests/component/supplier-bill-vat-default.test.tsx",
       "kind": "UNIT_OR_API",
@@ -25425,11 +25513,12 @@
         "Register — with the API configured"
       ],
       "cases": [
-        "posts the account to the registration route and lands the owner on their dashboard",
+        "posts the account to the registration route and opens workshop setup for the new owner",
+        "takes a new fleet to its own screen, not to workshop setup",
         "sends one request when the form is submitted twice",
         "shows the refusal when the address already has an account"
       ],
-      "caseCount": 3,
+      "caseCount": 4,
       "touches": [
         {
           "method": null,
@@ -25438,8 +25527,8 @@
         },
         {
           "method": null,
-          "path": "/dashboard",
-          "norm": "dashboard"
+          "path": "/onboarding",
+          "norm": "onboarding"
         },
         {
           "method": null,
@@ -62899,6 +62988,80 @@
         "owner",
         "manager",
         "technician"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-SUPPLIER-BILL-OWNER-POSTING-TEST-TS",
+      "file": "server/tests/supplier-bill-owner-posting.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "RAC9 · one accountant records, the owner posts",
+        "RAC9 · who the API refuses",
+        "RAC9 · the reported authority matches what the post route does"
+      ],
+      "cases": [
+        "moves the bill to posted with Dr 6000 40.00, Dr 1400 6.00, Cr 2000 46.00, and the VAT return claims 6.00",
+        "refuses a second post with 409 and leaves one journal and one VAT claim",
+        "posts once under concurrent requests from two people",
+        "answers 403 to every same-tenant role without accounting:a, and 404 across tenants",
+        "lists a draft under whoever recorded or ever edited it, and nobody else",
+        "never lists another tenant's draft, even one the same user id authored",
+        "withdraws payment, and only payment, from an impersonated owner, as the routes do",
+        "follows this organization's matrix overrides, and still bars an owner who recorded the bill"
+      ],
+      "caseCount": 8,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/accounting/supplier-bills",
+          "norm": "accounting/supplier-bills"
+        },
+        {
+          "method": "POST",
+          "path": "/accounting/supplier-bills/${id}/post",
+          "norm": "accounting/supplier-bills/*/post"
+        },
+        {
+          "method": "GET",
+          "path": "/accounting/tax/return",
+          "norm": "accounting/tax/return"
+        },
+        {
+          "method": "GET",
+          "path": "/accounting/payables/summary",
+          "norm": "accounting/payables/summary"
+        },
+        {
+          "method": "POST",
+          "path": "/procurement/suppliers",
+          "norm": "procurement/suppliers"
+        },
+        {
+          "method": "PATCH",
+          "path": "/accounting/supplier-bills/${bill._id}",
+          "norm": "accounting/supplier-bills/*"
+        },
+        {
+          "method": "POST",
+          "path": "/platform/impersonation",
+          "norm": "platform/impersonation"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/accounting/supplier-bills/${payable._id}/payments",
+          "norm": "accounting/supplier-bills/*/payments"
+        },
+        {
+          "method": "POST",
+          "path": "/admin/rbac-matrix",
+          "norm": "admin/rbac-matrix"
+        }
+      ],
+      "touchesRoles": [
+        "accountant",
+        "owner",
+        "superadmin"
       ]
     },
     {
