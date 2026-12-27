@@ -10,7 +10,7 @@
 
 # API — accounting
 
-**Status:** GENERATED · **Sources as of:** 2026-12-26 · 143 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-12-27 · 143 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -25,7 +25,7 @@
 | GET | `/api/v1/accounting/account-groups/export` | accounting:? | token | `accountGroups` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | PUT | `/api/v1/accounting/bank-accounts/opening-balance` | accounting:e | token | — | — | 1 | `server/src/routes/bank.ts` |
 | GET | `/api/v1/accounting/bank-accounts/summary` | accounting:v | token | — | — | 2 | `server/src/routes/bank.ts` |
-| GET | `/api/v1/accounting/coa` | accounting:? | token | `chartOfAccounts` | — | 9 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/accounting/coa` | accounting:? | token | `chartOfAccounts` | — | 10 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/accounting/coa` | accounting:? | token | `chartOfAccounts` | — | 7 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | DELETE | `/api/v1/accounting/coa/:id` | accounting:? | token | `chartOfAccounts` | — | 3 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/accounting/coa/:id` | accounting:? | token | `chartOfAccounts` | — | 3 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |

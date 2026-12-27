@@ -37,9 +37,11 @@ import { ErrorState, Loading } from '@/components/ui/States'
 import { DetailPage, type DetailSection, type DetailStat } from '@/components/shell/DetailPage'
 import { MobileCardHeader, MobileCardRow } from '@/components/shell/MobileShell'
 import { usePreferences } from '@/providers/PreferencesProvider'
+import { useSession } from '@/providers/SessionProvider'
 import { useRecord } from '@/data/useCollection'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { isLive, payablesApi, type SupplierBillRow } from '@/data/repository'
+import { supplierBillRights } from './supplier-bill-rights'
 import { JournalItemsPanel } from './journal-items-panel'
 import { billLines, type BillLine } from './ledger-documents-api'
 
@@ -75,6 +77,7 @@ function useBillPayments(bill: SupplierBillRow | undefined) {
 
 export function SupplierBillDetail() {
   const { t, rtl } = usePreferences()
+  const { can } = useSession()
   const isMobile = useIsMobile()
   const [params] = useSearchParams()
   const billId = params.get('id')
@@ -496,6 +499,24 @@ export function SupplierBillDetail() {
         { icon: 'Calendar', label: t('Bill date'), value: bill.billDate, code: true },
         { icon: 'Clock', label: t('Due date'), value: bill.dueDate, code: true },
       ]}
+      actions={
+        /* The bill's actions (post, pay, void) live on Accounts payable, with
+         * their ceiling and match checks. The way there is offered only to a
+         * role that can do at least one of them on this bill. */
+        supplierBillRights(can, bill).any ? (
+          <Link
+            to={`/accounts-payable?bill=${encodeURIComponent(bill.code)}`}
+            className={
+              isMobile
+                ? 'inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-lg border border-border font-action text-[13px] font-medium text-salis-blue'
+                : 'inline-flex items-center gap-1.5 font-action text-[13px] font-medium text-salis-blue'
+            }
+          >
+            <Icon name="ArrowUpRight" size={14} />
+            {t('Open in Accounts Payable')}
+          </Link>
+        ) : null
+      }
       summary={stats}
       tabs={[
         { id: 'lines', label: 'Invoice Lines', icon: 'List' },

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-26",
+  "generatedAt": "2026-12-27",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -4907,7 +4907,8 @@
         "TS-SERVER-TESTS-EXPENSES-COLLECTION-PERMISSION-TEST-TS",
         "TS-SERVER-TESTS-LEDGER-REPORTS-TEST-TS",
         "TS-SERVER-TESTS-SIGNUP-FINANCE-E2E-TEST-TS",
-        "TS-SERVER-TESTS-USER-ACCESS-TEST-TS"
+        "TS-SERVER-TESTS-USER-ACCESS-TEST-TS",
+        "TS-SERVER-TESTS-VAT-RETURN-TEST-TS"
       ]
     },
     {

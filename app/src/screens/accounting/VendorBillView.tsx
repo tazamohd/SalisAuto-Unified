@@ -23,6 +23,7 @@ import {
   type SupplierBillRow,
   type SupplierBillStatus,
 } from '@/data/repository'
+import { supplierBillRights } from './supplier-bill-rights'
 
 /** Design: project/finance-flow/VendorBill.dc.html
  *
@@ -202,7 +203,6 @@ function BillForm({
 }) {
   const { t } = usePreferences()
   const { can } = useSession()
-  const mayEdit = can('accounting', 'e')
   const mayReadOrders = can('procurement', 'v')
   const linked = Boolean(bill.purchaseOrderId)
   const authority = summary?.authority
@@ -226,7 +226,8 @@ function BillForm({
         : overBilled
           ? t('The bill is for more than the received value not yet billed.')
           : undefined
-  const open = bill.status === 'posted' || bill.status === 'partially_paid'
+  /* Each action on its own right, the one the server checks. */
+  const rights = supplierBillRights(can, bill, authority)
   const mayVoid =
     bill.status === 'draft' ? Boolean(authority?.canEdit) : Boolean(authority?.canPost) && withinCeiling
 
@@ -267,9 +268,9 @@ function BillForm({
             </p>
           ) : null}
         </div>
-        {mayEdit ? (
+        {rights.any ? (
           <div className="flex flex-wrap gap-2">
-            {bill.status === 'draft' || bill.status === 'posted' ? (
+            {rights.void ? (
               <Button
                 type="button"
                 variant="outline"
@@ -281,7 +282,7 @@ function BillForm({
                 {t('Void')}
               </Button>
             ) : null}
-            {open ? (
+            {rights.pay ? (
               <Button
                 type="button"
                 onClick={() => actions.onPay(bill)}
@@ -292,7 +293,7 @@ function BillForm({
                 {t('Record payment')}
               </Button>
             ) : null}
-            {bill.status === 'draft' ? (
+            {rights.post ? (
               <Button
                 type="button"
                 onClick={() => actions.onPost(bill)}

@@ -37,6 +37,7 @@ import { AgingPanel } from './AgingPanel'
 import { VendorBillView } from './VendorBillView'
 import { PaymentRunSummary, SupplierBillCard, SupplierCreditPanel, isOpenBill } from './supplier-bills-board'
 import { defaultInputVat, halalasToInput, zeroVatWarning } from './supplier-bill-vat'
+import { supplierBillRights } from './supplier-bill-rights'
 import { useMobileAppBar } from '@/components/shell/MobileAppBar'
 import { bilingualReason } from '@/lib/refusal-text'
 
@@ -149,14 +150,14 @@ export function AccountsPayable() {
    * to the wordmark or the nav section's label. */
   useMobileAppBar({ title: t('Accounts Payable') })
   /* Action-level RBAC (S3-3): the matrix's half of the check, beside the
-   * server-reported authority. Recording a bill is `accounting:c`; posting,
-   * paying and voiding are edits of the bill's lifecycle (`accounting:e`) —
-   * the same module the screen is mapped to. A control the role lacks is
+   * server-reported authority. Recording a bill is `accounting:c`;
+   * posting, paying and voiding each need the right the server checks for that
+   * action (`supplierBillRights`), so an owner who may approve but not edit
+   * still gets Post. A control the role lacks is
    * hidden, not disabled; the authority/ceiling logic still disables what the
    * server's standing refuses. Both halves must hold. */
   const { can } = useSession()
   const mayCreate = can('accounting', 'c')
-  const mayEdit = can('accounting', 'e')
   const isMobile = useIsMobile()
   /* A card opens the bill itself — its invoice lines, the journal items it
    * posted and the order behind it. The bill's own code is the link, because
@@ -194,9 +195,10 @@ export function AccountsPayable() {
   const ceilingNote = ceiling === null ? '' : `${t('Above your approval ceiling of')} ${sar(ceiling)} — ${t('escalate')}`
 
   function rowActions(bill: SupplierBillRow): ReactNode {
-    if (!isLive || !authority || !mayEdit) return null
+    if (!isLive || !authority) return null
+    const rights = supplierBillRights(can, bill, authority)
     const buttons: ReactNode[] = []
-    if (bill.status === 'draft') {
+    if (rights.post) {
       const canPost = authority.canPost && withinCeiling(bill)
       buttons.push(
         <Button
@@ -212,22 +214,20 @@ export function AccountsPayable() {
         </Button>,
       )
     }
-    if (isOpen(bill)) {
+    if (rights.pay) {
       buttons.push(
         <Button
           key="pay"
           size="sm"
           type="button"
           onClick={() => setDialog({ kind: 'pay', bill })}
-          disabled={!authority.canPay}
-          title={authority.canPay ? undefined : t('Your role cannot pay bills')}
           aria-label={`${t('Record payment')} ${bill.code}`}
         >
           {t('Record payment')}
         </Button>,
       )
     }
-    if (bill.status === 'draft' || bill.status === 'posted') {
+    if (rights.void) {
       const mayVoid = bill.status === 'draft' ? authority.canEdit : authority.canPost && withinCeiling(bill)
       buttons.push(
         <Button

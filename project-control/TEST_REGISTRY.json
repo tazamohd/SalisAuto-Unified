@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1390,
-    "cases": 13216,
+    "suites": 1391,
+    "cases": 13226,
     "byKind": {
       "INVENTORY_INTEGRITY": 504,
       "ACCESSIBILITY": 22,
       "E2E": 992,
       "FINANCIAL_INTEGRITY": 926,
       "SECURITY": 365,
-      "UNIT_OR_API": 9614,
+      "UNIT_OR_API": 9624,
       "DATA_FIDELITY": 27,
       "CONTRACT": 766
     }
@@ -17329,6 +17329,47 @@
         "superadmin",
         "owner",
         "test",
+        "manager"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-SUPPLIER-BILL-OWNER-POST-TEST-TSX",
+      "file": "app/tests/component/supplier-bill-owner-post.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "supplierBillRights",
+        "the owner posts a bill the accountant recorded",
+        "the other roles",
+        "SupplierBillDetail leads to the bill’s actions"
+      ],
+      "cases": [
+        "gives each role exactly what the server checks, per status",
+        "from the list",
+        "from the bill, in Arabic, on a phone",
+        "may void and pay a posted bill, on the bill as in the list",
+        "the manager, view and export only, sees no action in the list or on the bill",
+        "the accountant still sees Post and Void on a draft, and Post stays disabled above their ceiling",
+        "shows the recorder the server’s own refusal, in the reader’s language",
+        "links the owner to the same bill on Accounts payable, thumb-sized on a phone and in Arabic",
+        "offers no link to a role with no action, nor on a bill with nothing left to do"
+      ],
+      "caseCount": 9,
+      "touches": [
+        {
+          "method": null,
+          "path": "/accounts-payable",
+          "norm": "accounts-payable"
+        },
+        {
+          "method": null,
+          "path": "/supplier-bill-detail",
+          "norm": "supplier-bill-detail"
+        }
+      ],
+      "touchesRoles": [
+        "owner",
+        "accountant",
         "manager"
       ]
     },
@@ -64172,9 +64213,10 @@
         "echoes the contract rate the VAT was charged at, whatever the env says",
         "reports input VAT as recorded from supplier bills, with a net payable",
         "sums the VAT of posted bills dated in the period, and nothing else",
+        "rises by exactly the bill’s VAT, with account 1400, when the owner posts the accountant’s bill",
         "a debit note adds output VAT in its own period, and its reversal takes it off in the reversal’s"
       ],
-      "caseCount": 9,
+      "caseCount": 10,
       "touches": [
         {
           "method": "GET",
@@ -64220,6 +64262,11 @@
           "method": "POST",
           "path": "/accounting/supplier-bills/${voided}/void",
           "norm": "accounting/supplier-bills/*/void"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/accounting/coa",
+          "norm": "accounting/coa"
         },
         {
           "method": "POST",

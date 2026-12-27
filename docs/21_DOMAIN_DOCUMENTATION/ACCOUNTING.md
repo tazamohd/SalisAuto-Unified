@@ -12,7 +12,7 @@
 
 # Domain — Accounting and finance
 
-**Status:** GENERATED · **Capability:** CAP-ACCOUNTING · **Sources as of:** 2026-12-26
+**Status:** GENERATED · **Capability:** CAP-ACCOUNTING · **Sources as of:** 2026-12-27
 
 ## Purpose and scope
 
@@ -66,7 +66,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/accounting/account-groups/export` | accounting:? | generated | — | 2 |
 | PUT | `/api/v1/accounting/bank-accounts/opening-balance` | accounting:e | explicit | — | 1 |
 | GET | `/api/v1/accounting/bank-accounts/summary` | accounting:v | explicit | — | 2 |
-| GET | `/api/v1/accounting/coa` | accounting:? | generated | — | 9 |
+| GET | `/api/v1/accounting/coa` | accounting:? | generated | — | 10 |
 | POST | `/api/v1/accounting/coa` | accounting:? | generated | — | 7 |
 | DELETE | `/api/v1/accounting/coa/:id` | accounting:? | generated | — | 3 |
 | GET | `/api/v1/accounting/coa/:id` | accounting:? | generated | — | 3 |
