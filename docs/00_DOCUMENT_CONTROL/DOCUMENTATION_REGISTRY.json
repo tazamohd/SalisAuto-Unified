@@ -1289,7 +1289,7 @@
     {
       "path": "17_API_INTEGRATION/endpoints/payments.md",
       "section": "17_API_INTEGRATION",
-      "bytes": 4533,
+      "bytes": 4534,
       "lines": 54,
       "type": "GENERATED",
       "archived": false,
@@ -1531,8 +1531,8 @@
     {
       "path": "19_SECURITY/REGISTRATION_LEVELS_AND_ACCESS_MODEL_2026-11-07.md",
       "section": "19_SECURITY",
-      "bytes": 8581,
-      "lines": 113,
+      "bytes": 8978,
+      "lines": 119,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,
@@ -1630,7 +1630,7 @@
     {
       "path": "21_DOMAIN_DOCUMENTATION/BILLING.md",
       "section": "21_DOMAIN_DOCUMENTATION",
-      "bytes": 11950,
+      "bytes": 11951,
       "lines": 242,
       "type": "GENERATED",
       "archived": false,
@@ -1927,8 +1927,8 @@
     {
       "path": "27_TESTING_VALIDATION/TEST_CATALOG.md",
       "section": "27_TESTING_VALIDATION",
-      "bytes": 121372,
-      "lines": 1446,
+      "bytes": 121659,
+      "lines": 1449,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -4886,8 +4886,8 @@
     {
       "path": "gov-access/REGISTER.md",
       "section": "gov-access",
-      "bytes": 499109,
-      "lines": 1182,
+      "bytes": 499374,
+      "lines": 1184,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,
@@ -9814,8 +9814,8 @@
     {
       "path": "tasks/08-customers-vehicles-and-crm.md",
       "section": "tasks",
-      "bytes": 35421,
-      "lines": 586,
+      "bytes": 37668,
+      "lines": 598,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,
@@ -10441,8 +10441,8 @@
     {
       "path": "user-documentation/workflows/onboarding-flows.md",
       "section": "user-documentation",
-      "bytes": 16593,
-      "lines": 361,
+      "bytes": 16730,
+      "lines": 328,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,
