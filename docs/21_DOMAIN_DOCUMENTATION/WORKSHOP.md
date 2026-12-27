@@ -307,7 +307,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | PUT | `/api/v1/repair-guides/:id` | jobcards:c | explicit | — | 1 |
 | GET | `/api/v1/reports/declined-jobs` | estimates:v | explicit | — | 1 |
 | GET | `/api/v1/reports/workshop` | jobcards:v | explicit | — | 1 |
-| GET | `/api/v1/service-bays` | jobcards:? | generated | — | 2 |
+| GET | `/api/v1/service-bays` | jobcards:? | generated | — | 3 |
 | POST | `/api/v1/service-bays` | jobcards:? | generated | — | 3 |
 | DELETE | `/api/v1/service-bays/:id` | jobcards:? | generated | — | 1 |
 | GET | `/api/v1/service-bays/:id` | jobcards:? | generated | — | 2 |

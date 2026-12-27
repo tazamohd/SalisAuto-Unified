@@ -1614,6 +1614,11 @@
           "norm": "book-appointment"
         },
         {
+          "method": "GET",
+          "path": "/api/v1/service-bays",
+          "norm": "service-bays"
+        },
+        {
           "method": null,
           "path": "/api/v1/appointments",
           "norm": "appointments"

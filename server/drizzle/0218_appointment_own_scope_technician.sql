@@ -11,12 +11,12 @@ DROP POLICY r_own ON appointments;
 --> statement-breakpoint
 CREATE POLICY r_own ON appointments AS RESTRICTIVE FOR ALL
   USING (
-    app_scope() NOT IN ('own','assigned')
-    OR created_by = app_user()
-    OR technician_id IN (SELECT id FROM technicians WHERE user_id = app_user())
+    (SELECT app_scope()) NOT IN ('own','assigned')
+    OR created_by = (SELECT app_user())
+    OR technician_id IN (SELECT id FROM technicians WHERE user_id = (SELECT app_user()))
   )
   WITH CHECK (
-    app_scope() NOT IN ('own','assigned')
-    OR created_by = app_user()
-    OR technician_id IN (SELECT id FROM technicians WHERE user_id = app_user())
+    (SELECT app_scope()) NOT IN ('own','assigned')
+    OR created_by = (SELECT app_user())
+    OR technician_id IN (SELECT id FROM technicians WHERE user_id = (SELECT app_user()))
   );
