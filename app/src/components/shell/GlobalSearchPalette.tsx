@@ -183,7 +183,7 @@ const ENTITY_DEFS: EntityDef[] = [
     searchFields: ['name', 'nameAr', 'employeeNumber', 'title'],
     primaryField: 'name',
     secondaryFields: ['employeeNumber', 'title', 'status'],
-    route: '/hr-payroll',
+    route: '/hrpayroll',
     idField: 'employeeNumber',
   },
   {

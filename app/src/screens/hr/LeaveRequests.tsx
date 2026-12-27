@@ -5,16 +5,20 @@ import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 import { Chip, ChipGroup } from '@/components/ui/Chip'
 import { Icon } from '@/components/ui/Icon'
+import { Input } from '@/components/ui/Input'
+import { Modal } from '@/components/ui/Modal'
+import { Select } from '@/components/ui/Select'
 import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
+import { Textarea } from '@/components/ui/Textarea'
 import { useToast } from '@/components/ui/Toast'
 import { PhoneBoard } from '@/components/shell/BoardPage'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { cn } from '@/lib/cn'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
-import { useCollection, queryKeys } from '@/data/useCollection'
+import { useCollection, useCreate, queryKeys } from '@/data/useCollection'
 import { can } from '@/data/rbac'
-import { isLive, type LeaveRequestRow } from '@/data/repository'
+import { isLive, type EmployeeRow, type LeaveRequestRow } from '@/data/repository'
 import { actionFailureMessage, approveLeave, isRefusal } from './api'
 import { StatusPill } from './bits'
 import { NotAvailable } from '@/components/shell/NotAvailable'
@@ -43,6 +47,7 @@ import { LeaveDetail } from './leave-detail'
  */
 
 const STATUSES: readonly LeaveRequestRow['status'][] = ['submitted', 'approved', 'rejected']
+const LEAVE_TYPES: readonly LeaveRequestRow['type'][] = ['annual', 'sick', 'unpaid', 'other']
 const TYPE_ICON: Record<LeaveRequestRow['type'], string> = {
   annual: 'Sun',
   sick: 'Thermometer',
@@ -56,6 +61,7 @@ export function LeaveRequests() {
   const isMobile = useIsMobile()
   const [filter, setFilter] = useState<'all' | LeaveRequestRow['status']>('all')
   const [selected, setSelected] = useState<LeaveRequestRow | null>(null)
+  const [creating, setCreating] = useState(false)
 
   const leave = useCollection('leaveRequests', { sort: 'startDate:desc' })
   const rows = (leave.data ?? []) as readonly LeaveRequestRow[]
@@ -65,6 +71,7 @@ export function LeaveRequests() {
   )
   const pending = rows.filter((r) => r.status === 'submitted').length
   const mayDecide = can('hr', 'a', role)
+  const mayFile = can('hr', 'c', role)
 
   const subtitle =
     isLive && pending > 0 ? `${pending} ${t('awaiting a decision')}` : t('Annual, sick and unpaid leave')
@@ -117,24 +124,34 @@ export function LeaveRequests() {
 
   const section = (
     <Card className={cn('flex flex-col gap-2.5', isMobile ? 'p-3.5' : 'px-5 py-4')}>
-      <h2 className="m-0 text-base font-bold text-heading">
-        {t('Leave Requests')}
-        {isLive && !leave.isLoading && !leave.isError ? (
-          <span className="ms-2 text-label font-normal text-muted">
-            <span dir="ltr">{rows.length}</span>
-          </span>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 className="m-0 text-base font-bold text-heading">
+          {t('Leave Requests')}
+          {isLive && !leave.isLoading && !leave.isError ? (
+            <span className="ms-2 text-label font-normal text-muted">
+              <span dir="ltr">{rows.length}</span>
+            </span>
+          ) : null}
+        </h2>
+        {isLive && mayFile ? (
+          <Button size="sm" onClick={() => setCreating(true)}>
+            <Icon name="Plus" size={13} />
+            {t('New leave request')}
+          </Button>
         ) : null}
-      </h2>
+      </div>
       {body}
     </Card>
   )
 
   const detail = selected ? <LeaveDetail request={selected} onClose={() => setSelected(null)} /> : null
+  const form = creating ? <NewLeaveRequest onClose={() => setCreating(false)} /> : null
 
   return isMobile ? (
     <MobileLayout subtitle={subtitle}>
       {section}
       {detail}
+      {form}
     </MobileLayout>
   ) : (
     <div className="flex w-full max-w-[1240px] animate-fade-up flex-col gap-6 motion-reduce:animate-none">
@@ -153,6 +170,7 @@ export function LeaveRequests() {
       </div>
       {section}
       {detail}
+      {form}
     </div>
   )
 }
@@ -235,5 +253,193 @@ function RequestRow({
         </Button>
       </div>
     </li>
+  )
+}
+
+/** Inclusive calendar days between two ISO dates, or null when the range is
+ *  missing or reversed. Both ends are UTC so no timezone moves a day. */
+export function leaveDays(startDate: string, endDate: string): number | null {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(startDate) || !/^\d{4}-\d{2}-\d{2}$/.test(endDate)) return null
+  const start = Date.parse(`${startDate}T00:00:00Z`)
+  const end = Date.parse(`${endDate}T00:00:00Z`)
+  if (Number.isNaN(start) || Number.isNaN(end) || end < start) return null
+  return Math.round((end - start) / 86_400_000) + 1
+}
+
+/** Files a leave request (`POST /leave-requests`): one employee, a type, a date
+ *  range and an optional reason. The server writes the employee's name from the
+ *  employee record and puts the request in `submitted`; the decision stays with
+ *  `hr:a` on the card. `hr:c` is the grant that may create one, and the server
+ *  re-checks it. `days` is the inclusive count of calendar days, capped at 366
+ *  as the contract caps it. */
+function NewLeaveRequest({ onClose }: { onClose: () => void }) {
+  const { t } = usePreferences()
+  const toast = useToast()
+  const client = useQueryClient()
+  const create = useCreate('leaveRequests')
+  const employees = useCollection('employees', { sort: 'name:asc' })
+  const empRows = ((employees.data ?? []) as readonly EmployeeRow[]).filter(
+    (employee) => employee.status !== 'terminated',
+  )
+
+  const [employeeId, setEmployeeId] = useState('')
+  const [type, setType] = useState<LeaveRequestRow['type']>('annual')
+  const [startDate, setStartDate] = useState('')
+  const [endDate, setEndDate] = useState('')
+  const [reason, setReason] = useState('')
+  const [busy, setBusy] = useState(false)
+
+  const bothDates = /^\d{4}-\d{2}-\d{2}$/.test(startDate) && /^\d{4}-\d{2}-\d{2}$/.test(endDate)
+  const days = leaveDays(startDate, endDate)
+  const reversed = bothDates && days === null
+  const valid = Boolean(employeeId) && days !== null && days >= 1 && days <= 366
+
+  async function submit() {
+    if (!valid || days === null) return
+    setBusy(true)
+    try {
+      await create.mutateAsync({
+        input: {
+          employeeId,
+          type,
+          startDate,
+          endDate,
+          days,
+          ...(reason.trim() ? { reason: reason.trim() } : {}),
+        } as Partial<LeaveRequestRow>,
+      })
+      void client.invalidateQueries({ queryKey: queryKeys.all('leaveRequests') })
+      toast.show({ title: t('Leave request submitted') })
+      onClose()
+    } catch (cause) {
+      toast.show({
+        title: t('Could not submit the request'),
+        description: actionFailureMessage(cause, t('Something went wrong. Nothing was saved.')),
+        error: true,
+      })
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <Modal
+      open
+      onClose={onClose}
+      variant="crud"
+      icon="CalendarPlus"
+      title={t('New leave request')}
+      dismissible={!busy}
+      footer={
+        <>
+          <Button variant="subtle" size="lg" onClick={onClose} disabled={busy}>
+            {t('Cancel')}
+          </Button>
+          <Button size="lg" onClick={() => void submit()} disabled={!valid || busy}>
+            {t(busy ? 'Submitting...' : 'Submit request')}
+          </Button>
+        </>
+      }
+    >
+      <div className="flex flex-col gap-1.5">
+        <label htmlFor="leave-employee" className="text-[11px] font-semibold uppercase tracking-[.04em] text-muted">
+          {t('Employee')}
+        </label>
+        <Select
+          id="leave-employee"
+          value={employeeId}
+          disabled={busy || empRows.length === 0}
+          onChange={(e) => setEmployeeId(e.target.value)}
+          className="h-11 w-full bg-inset px-3.5 font-action text-sm"
+        >
+          <option value="">{t('Select an employee')}</option>
+          {empRows.map((employee) => (
+            <option key={employee._id ?? employee.employeeNumber} value={employee._id ?? ''}>
+              {employee.employeeNumber} — {employee.name}
+            </option>
+          ))}
+        </Select>
+        {empRows.length === 0 ? (
+          <span className="text-[11px] text-muted">{t('No employees are loaded to file leave for.')}</span>
+        ) : null}
+      </div>
+
+      <div className="flex flex-col gap-1.5">
+        <label htmlFor="leave-type" className="text-[11px] font-semibold uppercase tracking-[.04em] text-muted">
+          {t('Type')}
+        </label>
+        <Select
+          id="leave-type"
+          value={type}
+          disabled={busy}
+          onChange={(e) => setType(e.target.value as LeaveRequestRow['type'])}
+          className="h-11 w-full bg-inset px-3.5 font-action text-sm"
+        >
+          {LEAVE_TYPES.map((value) => (
+            <option key={value} value={value}>
+              {t(value)}
+            </option>
+          ))}
+        </Select>
+      </div>
+
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <div className="flex flex-col gap-1.5">
+          <label htmlFor="leave-start" className="text-[11px] font-semibold uppercase tracking-[.04em] text-muted">
+            {t('From')}
+          </label>
+          <Input
+            id="leave-start"
+            type="date"
+            inputSize="md"
+            dir="ltr"
+            value={startDate}
+            disabled={busy}
+            onChange={(e) => setStartDate(e.target.value)}
+          />
+        </div>
+        <div className="flex flex-col gap-1.5">
+          <label htmlFor="leave-end" className="text-[11px] font-semibold uppercase tracking-[.04em] text-muted">
+            {t('To')}
+          </label>
+          <Input
+            id="leave-end"
+            type="date"
+            inputSize="md"
+            dir="ltr"
+            value={endDate}
+            invalid={reversed}
+            disabled={busy}
+            onChange={(e) => setEndDate(e.target.value)}
+          />
+        </div>
+      </div>
+      {reversed ? (
+        <span className="text-[11px] text-salis-orange-ink">
+          {t('The end date must be on or after the start date.')}
+        </span>
+      ) : days !== null ? (
+        <span className="text-[11px] text-muted">
+          <span dir="ltr">{days}</span> {t(days === 1 ? 'day' : 'days')}
+        </span>
+      ) : null}
+
+      <div className="flex flex-col gap-1.5">
+        <label
+          htmlFor="leave-request-reason"
+          className="text-[11px] font-semibold uppercase tracking-[.04em] text-muted"
+        >
+          {t('Reason')}
+        </label>
+        <Textarea
+          id="leave-request-reason"
+          rows={2}
+          value={reason}
+          maxLength={500}
+          disabled={busy}
+          onChange={(e) => setReason(e.target.value)}
+        />
+      </div>
+    </Modal>
   )
 }

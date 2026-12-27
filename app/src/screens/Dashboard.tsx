@@ -653,7 +653,7 @@ function HRDashboard() {
 
       <MiniList
         title={t('Pending Leave Requests')}
-        viewAllHref="/hr-payroll"
+        viewAllHref="/hrpayroll"
         rows={pendingRequests}
         emptyLabel={t('No leave requests awaiting a decision')}
         renderRow={(req) => (

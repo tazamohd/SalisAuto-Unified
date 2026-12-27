@@ -482,7 +482,7 @@ export const SCREEN_ENTRIES = composeScreens({
     'Technician-Leaderboards',
     'Technician-Performance',
     'Training-LMS',
-    'Productivity-Tracker', 'Certifications', 'My-Training',
+    'Productivity-Tracker', 'Certifications', 'My-Training', 'HRReports',
   ]),
   /* The technician's two workshop screens: a role-aware shell (4.3.3 · RT5). */
   'workshop-technician': lazyBarrel(
