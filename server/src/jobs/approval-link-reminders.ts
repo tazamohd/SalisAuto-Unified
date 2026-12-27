@@ -33,8 +33,9 @@
  *    reminder bookkeeping commit only if the provider accepted the message;
  *    a failed send rolls them back and the old URL stays live.
  *
- *  - The message says the whole hours left, rounded down. A link with less
- *    than an hour left gets no reminder: the text cannot say so truthfully.
+ *  - The message is the registered reminder text, with the whole hours left,
+ *    rounded down. A link with less than an hour left gets no reminder: the
+ *    text cannot say so truthfully.
  *  - A customer who turned off estimate messages by SMS gets none, by the same
  *    rule the link itself was sent under (`notifications/customer-preferences`).
  *
@@ -58,6 +59,7 @@ import {
   generateApprovalToken,
   hashToken,
 } from '../services/approval-link-service'
+import { renderEstimateReminderSms, unregisteredApprovalBase } from '../integrations/templates'
 import { partitionRecipientsInTx } from '../notifications/customer-preferences'
 import { withJobLease } from './lease'
 
@@ -102,13 +104,6 @@ interface Candidate {
 function lastThree(phone: string): string {
   const digits = phone.replace(/\s+/g, '')
   return digits.length <= 3 ? '***' : `${'*'.repeat(Math.max(0, digits.length - 3))}${digits.slice(-3)}`
-}
-
-function buildBody(input: { linkUrl: string; hoursLeft: number }): string {
-  return (
-    `Your SALIS AUTO estimate is still awaiting your approval. ` +
-    `${input.hoursLeft}h left to sign — tap to finish: ${input.linkUrl}`
-  )
 }
 
 async function findCandidates(deps: ReminderDeps): Promise<Candidate[]> {
@@ -195,7 +190,9 @@ async function remindEachCandidate(deps: ReminderDeps): Promise<{
   let skipped = 0
   let failed = 0
 
-  const base = deps.publicUrlBase.replace(/\/$/, '')
+  const base = deps.publicUrlBase
+  const unregistered = candidates.length > 0 ? unregisteredApprovalBase(base) : null
+  if (unregistered) deps.log.warn({ job: 'approval-reminders' }, unregistered)
 
   for (const candidate of candidates) {
     const hoursLeft = Math.floor((candidate.expiresAt.getTime() - Date.now()) / 3_600_000)
@@ -234,11 +231,10 @@ async function remindEachCandidate(deps: ReminderDeps): Promise<{
           .returning({ id: approvalLinks.id })
         if (!rotated) return { kind: 'skipped' as const }
 
-        const linkUrl = `${base}?token=${encodeURIComponent(token)}`
         /* Inside the transaction on purpose: if the provider refuses, the
          * throw rolls the rotation back and the customer's current URL keeps
          * working. The token itself is never logged. */
-        await transport.notify!({ channel: 'sms', destination: phone, body: buildBody({ linkUrl, hoursLeft }) })
+        await transport.notify!({ channel: 'sms', destination: phone, body: renderEstimateReminderSms({ base, token, hours: hoursLeft }) })
         return { kind: 'sent' as const, phone }
       })
 

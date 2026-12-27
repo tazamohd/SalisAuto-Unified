@@ -45,6 +45,7 @@ type Estimate = RowOf<'estimates'> & SignatureFields & {
   taxHalalas?: number
   discountHalalas?: number
   validUntil?: string | null
+  customerId?: string | null
   customerSignedAt?: string | null
   customerSignatureChannel?: string | null
 }
@@ -151,6 +152,9 @@ export function CustomerApproval() {
 
   const estimateQuery = useEntity('estimates', estimateId)
   const estimate = estimateQuery.data as Estimate | undefined
+  /* Whose phone an approval link goes to. A role that may not read customers
+   * gets no digits, and the link still sends. */
+  const customerQuery = useEntity('customers', estimate?.customerId ?? undefined)
   const ref = estimate?._id ?? estimate?.id
 
   /* The estimate's reference, as the customer reads it out to an advisor — the
@@ -672,6 +676,8 @@ export function CustomerApproval() {
         key={estimateId}
         targetId={otpTarget}
         loadingEstimate={estimateQuery.isLoading}
+        draft={estimate?.status === 'draft'}
+        customerPhone={customerQuery.data?.phone}
         onIssued={estimate?.status === 'draft' ? () => void estimateQuery.refetch() : undefined}
       />
     ) : null

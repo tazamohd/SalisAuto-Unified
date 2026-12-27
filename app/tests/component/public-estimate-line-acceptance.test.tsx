@@ -100,6 +100,28 @@ describe('per-line acceptance on the approval link', () => {
     expect(screen.queryByText(/PDF/)).not.toBeInTheDocument()
   })
 
+  it('asks for the code of the ticked lines, and for a new one when the ticks change', async () => {
+    renderWithProviders(<EstimateApproval />, { route: ROUTE })
+    const [, wipers] = await screen.findAllByRole('button', { name: 'Exclude line' })
+    await userEvent.click(wipers!)
+    await userEvent.click(screen.getByRole('radio', { name: /^Approve/ }))
+    await signAndVerify()
+    /* The text names this total, so the server is told which lines. */
+    expect(api.requestOtp).toHaveBeenLastCalledWith('tok', [BRAKES])
+    expect(await screen.findByRole('button', { name: /^Approve 483\.00 SAR/ })).toBeEnabled()
+
+    /* Declining approves no amount: the same code still answers for it. */
+    await userEvent.click(screen.getByRole('radio', { name: /^Decline/ }))
+    expect(screen.getByText('Verified')).toBeInTheDocument()
+
+    await userEvent.click(screen.getByRole('radio', { name: /^Approve/ }))
+    await userEvent.click(screen.getByRole('button', { name: 'Include line' }))
+    expect(screen.queryByText('Verified')).toBeNull()
+    expect(screen.getByRole('button', { name: /^Approve · 690\.00 SAR/ })).toBeDisabled()
+    await userEvent.click(screen.getByRole('button', { name: 'Send one-time code' }))
+    expect(api.requestOtp).toHaveBeenLastCalledWith('tok', undefined)
+  })
+
   it('sends every line when none is excluded', async () => {
     api.sign.mockResolvedValue({ action: 'approve', estimateStatus: 'sent', totalHalalas: 69000, evidenceId: '01EVID000000000000000000E2' })
     renderWithProviders(<EstimateApproval />, { route: ROUTE })

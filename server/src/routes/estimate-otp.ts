@@ -176,7 +176,7 @@ export function registerEstimateOtpRoutes(app: FastifyInstance, deps: RouteDeps)
        * committed on its own, then delivered, then audited — the order
        * `registerCustomer` already uses, where a delivered code always leaves
        * its cooldown behind even if a later write refuses. */
-      const { estimateId, phone } = await withTenant(deps.db, principal, (tx) =>
+      const { estimateId, phone, approval } = await withTenant(deps.db, principal, (tx) =>
         estimateOtp.requestTarget(tx, principal, id, asCustomer),
       )
       /* Bound to this estimate on its own row channel (DEF-004); still
@@ -192,7 +192,7 @@ export function registerEstimateOtpRoutes(app: FastifyInstance, deps: RouteDeps)
       /* Deliver via the auth module's transport — unconfigured by default, and
        * it throws rather than returning quietly. The code is never in the
        * response or the audit row. */
-      await app.auth.transport.send({ channel: 'sms', destination: phone, code: challenge.code, purpose: 'approval' })
+      await app.auth.transport.send({ channel: 'sms', destination: phone, code: challenge.code, purpose: 'approval', approval })
 
       await withTenant(deps.db, principal, (tx) =>
         estimateOtp.recordCodeRequested(tx, principal, estimateId, phone, asCustomer, metaOf(request)),

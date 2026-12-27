@@ -63,7 +63,7 @@ export function registerApprovalLinkRoutes(
     let delivery: { channel: 'sms' | 'whatsapp'; outcome: ApprovalLinkDeliveryOutcome } | null = null
     if (body.data.deliver) {
       const channel = body.data.deliver.channel
-      const outcome = await approvalLinks.deliverLink(deps, principal, { ...result, url }, channel)
+      const outcome = await approvalLinks.deliverLink(deps, principal, { ...result, url }, channel, request.log)
       delivery = { channel, outcome }
       await withTenant(deps.db, principal, (tx) =>
         approvalLinks.recordDelivery(tx, principal, result.id, channel, outcome, metaOf(request)),

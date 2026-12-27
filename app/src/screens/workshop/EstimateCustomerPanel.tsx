@@ -22,6 +22,16 @@ import { useSession } from '@/providers/SessionProvider'
 import { SignatureRecord, type SignatureFields } from './SignatureRecord'
 import { SignOnBehalfAction } from './SignOnBehalfDialog'
 import { StagePanel } from './StageFrame'
+import {
+  DRAFT_STATE_TEXT,
+  LINK_CHANNEL_LABEL,
+  LinkDestination,
+  MessagesNotConnected,
+  draftStateAfter,
+  useLinkChannels,
+  type DraftState,
+  type LinkChannel,
+} from './approval-link-channels'
 import { APPROVAL_LINK_OUTCOME_TEXT, approvalLinkDeliveryKind } from './approval-link-delivery'
 
 interface EstimateApprovalState extends SignatureFields {
@@ -43,7 +53,8 @@ export function EstimateCustomerPanel({
   onPreviewPdf,
 }: {
   estimate: EstimateApprovalState
-  /** The number the message goes to, when the role may see it. */
+  /** The number the message goes to, when the role may see it. Only its last
+   *  four digits are shown. */
   customerPhone?: string
   /** Why the quote cannot be sent as it stands, already translated. */
   sendBlocked?: string | null
@@ -55,9 +66,10 @@ export function EstimateCustomerPanel({
   const isMobile = useIsMobile()
   const toast = useToast()
   const navigate = useNavigate()
-  const [channel, setChannel] = useState<'whatsapp' | 'sms'>('whatsapp')
   const [sending, setSending] = useState(false)
   const [issued, setIssued] = useState<ApprovalLinkIssued | null>(null)
+  /** A draft whose link was not created: what became of the draft. */
+  const [draftState, setDraftState] = useState<DraftState | null>(null)
   const putForward = useUpdate('estimates')
   const client = useQueryClient()
 
@@ -65,30 +77,41 @@ export function EstimateCustomerPanel({
   const signed = Boolean(estimate.customerSignedAt)
   const closed = estimate.status === 'approved' || estimate.status === 'rejected'
   const maySend = can('estimates', 'e') && approvalLinks !== null && !closed
+  const { offered, channel, setChannel } = useLinkChannels(maySend)
+  const connected = offered.length > 0
   const deliveryKind = issued?.delivery ? approvalLinkDeliveryKind(issued.delivery.outcome) : null
   /** The channel a failed send went out on, when a second attempt may work. */
   const retryChannel = issued?.delivery && deliveryKind === 'retry' ? issued.delivery.channel : null
 
   /** `via` is the channel to send on: the picker's for a first send, and the
    *  failed attempt's own for Try again, so a retry is the same message again
-   *  rather than whatever the picker was moved to since. */
-  async function send(via: 'whatsapp' | 'sms' = channel) {
+   *  rather than whatever the picker was moved to since. `null` creates the
+   *  link and sends nothing. Answers the link, or null when it was refused. */
+  async function send(via: LinkChannel | null = channel): Promise<ApprovalLinkIssued | null> {
     setSending(true)
+    const wasDraft = estimate.status === 'draft' && draftState !== 'sent'
+    let forwarded = draftState === 'sent'
+    setDraftState(null)
     try {
       /* Sending the customer their link puts the quote forward, so a draft
        * moves to `sent` here, through the same PATCH and status rules as any
        * other edit. (Staff may also decide a draft directly, SAL-D2.) */
-      if (estimate.status === 'draft') {
+      if (wasDraft) {
         await putForward.mutateAsync({ id: estimate._id ?? estimate.id, patch: { status: 'sent' } })
+        forwarded = true
       }
-      const result = await approvalLinks!.issue(estimate._id ?? estimate.id, { channel: via })
+      const result = await approvalLinks!.issue(estimate._id ?? estimate.id, via ? { channel: via } : undefined)
       setIssued(result)
+      return result
     } catch (cause) {
+      if (forwarded) setDraftState('sent')
+      else if (wasDraft) setDraftState(draftStateAfter(cause))
       toast.show({
         title: t('Could not send the approval link'),
         description: refusalText(cause, t, rtl),
         error: true,
       })
+      return null
     } finally {
       setSending(false)
     }
@@ -103,9 +126,19 @@ export function EstimateCustomerPanel({
     }
   }
 
+  async function createAndCopy() {
+    const result = await send(null)
+    if (result) await copy(result.url)
+  }
+
   /* «إرسال للعميل» is the estimate screen's one orange action while the
    * customer still has to be asked; on a phone it takes the bottom bar. */
-  const sendButton = (
+  const sendButton = !connected ? (
+    <Button size="lg" onClick={() => void createAndCopy()} loading={sending} disabled={Boolean(sendBlocked)} className={isMobile ? 'flex-1' : 'w-full'}>
+      <Icon name="Copy" size={16} />
+      {t('Copy link')}
+    </Button>
+  ) : (
     <Button size="lg" onClick={() => void send()} loading={sending} disabled={Boolean(sendBlocked)} className={isMobile ? 'flex-1' : 'w-full'}>
       <Icon name="Send" size={16} />
       {/* A narrow phone has no room for both languages beside the PDF button. */}
@@ -136,7 +169,9 @@ export function EstimateCustomerPanel({
                 {t('Signed')} · <span dir="ltr">{formatDate(estimate.customerSignedAt as string, language, DATE_TIME)}</span>
               </StatusChip>
             ) : issued ? (
-              <StatusChip tone="progress" icon={<Icon name="Send" size={12} />}>{t('Link sent')}</StatusChip>
+              <StatusChip tone="progress" icon={<Icon name={deliveryKind === 'sent' ? 'Send' : 'Link'} size={12} />}>
+                {deliveryKind === 'sent' ? t('Link sent') : t('Link created')}
+              </StatusChip>
             ) : (
               <StatusChip tone="attention" icon={<Icon name="Clock" size={12} />}>{t('Waiting')}</StatusChip>
             )}
@@ -157,13 +192,28 @@ export function EstimateCustomerPanel({
           <div className="flex flex-col gap-3 border-0 border-t border-solid border-border pt-4">
             {maySend ? (
               <div className="flex flex-col gap-3">
-                <span className="text-sm font-semibold text-heading">{t('Send by')}</span>
-                <ChipGroup label={t('Send by')}>
-                  <Chip label={t('WhatsApp')} selected={channel === 'whatsapp'} onToggle={() => setChannel('whatsapp')} className="h-11 flex-1 justify-center" />
-                  <Chip label={t('SMS')} selected={channel === 'sms'} onToggle={() => setChannel('sms')} className="h-11 flex-1 justify-center" />
-                </ChipGroup>
-                {customerPhone ? (
-                  <span dir="ltr" className="self-start font-mono text-sm text-muted">{customerPhone}</span>
+                {offered.length > 1 ? (
+                  <>
+                    <span className="text-sm font-semibold text-heading">{t('Send by')}</span>
+                    <ChipGroup label={t('Send by')}>
+                      {offered.map((option) => (
+                        <Chip
+                          key={option}
+                          label={t(LINK_CHANNEL_LABEL[option])}
+                          selected={channel === option}
+                          onToggle={() => setChannel(option)}
+                          className="h-11 flex-1 justify-center"
+                        />
+                      ))}
+                    </ChipGroup>
+                  </>
+                ) : null}
+                {connected ? <LinkDestination channel={channel} phone={customerPhone} /> : <MessagesNotConnected />}
+                {draftState ? (
+                  <p role="alert" className="m-0 flex items-start gap-1.5 text-sm text-salis-orange-ink">
+                    <Icon name="AlertTriangle" size={16} className="mt-0.5 flex-shrink-0" />
+                    {t(DRAFT_STATE_TEXT[draftState])}
+                  </p>
                 ) : null}
                 {sendBlocked ? (
                   <p className="m-0 flex items-start gap-1.5 text-sm text-salis-orange-ink">

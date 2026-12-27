@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1390,
-    "cases": 13218,
+    "suites": 1393,
+    "cases": 13247,
     "byKind": {
       "INVENTORY_INTEGRITY": 504,
       "ACCESSIBILITY": 22,
       "E2E": 992,
       "FINANCIAL_INTEGRITY": 926,
       "SECURITY": 365,
-      "UNIT_OR_API": 9616,
+      "UNIT_OR_API": 9645,
       "DATA_FIDELITY": 27,
       "CONTRACT": 766
     }
@@ -10450,6 +10450,33 @@
       ]
     },
     {
+      "id": "TS-APP-TESTS-COMPONENT-APPROVAL-LINK-CHANNELS-TEST-TSX",
+      "file": "app/tests/component/approval-link-channels.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "the estimate board’s customer panel",
+        "the customer-approval screen’s send card",
+        "in Arabic, on a phone"
+      ],
+      "cases": [
+        "offers both ways, starting on SMS, and shows only the last four digits",
+        "shows no choice when SMS is the only way",
+        "with no way to send, says so, copies the link instead and keeps the on-behalf signature",
+        "says a draft is now marked as sent when only the link failed, and does not mark it twice",
+        "says a draft is still a draft when it could not be put forward",
+        "offers both ways, starting on SMS, with the last four digits",
+        "shows no choice when SMS is the only way",
+        "copies the link when no message can be sent",
+        "the panel with none"
+      ],
+      "caseCount": 9,
+      "touches": [],
+      "touchesRoles": [
+        "advisor"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-COMPONENT-APPROVAL-LINK-RETRY-TEST-TSX",
       "file": "app/tests/component/approval-link-retry.test.tsx",
       "kind": "UNIT_OR_API",
@@ -16123,13 +16150,14 @@
       ],
       "cases": [
         "sends only the lines left ticked, and shows the accepted total afterwards",
+        "asks for the code of the ticked lines, and for a new one when the ticks change",
         "sends every line when none is excluded",
         "refuses to send an approval with every line excluded",
         "keeps the page and shows the server’s reason when the sign is refused",
         "words the partial total through t(), keeping both amounts in Arabic",
         "says a decline went to the workshop, without promising a collection booking"
       ],
-      "caseCount": 6,
+      "caseCount": 7,
       "touches": [
         {
           "method": null,
@@ -19675,7 +19703,7 @@
         "applies a package beside the stored lines",
         "reopens an expired quote with a new date, which then is not sendable until saved",
         "refuses a day that has gone",
-        "sends by a channel choice, shows the number, and opens the printable quote",
+        "sends by a channel choice, shows the number’s last digits, and opens the printable quote",
         "names a line in Arabic first for an Arabic reader, with the English under it",
         "says an unread total and unread lines are unread, with a retry, not zero or none",
         "claims no total, no findings and no estimate for a job card it could not read",
@@ -51045,8 +51073,8 @@
         "unconfigured (the default)"
       ],
       "cases": [
-        "sends an Arabic code to the normalised number, and that code verifies",
-        "sends English when asked",
+        "sends one Arabic and English text to the normalised number, and that code verifies",
+        "sends the same registered text when English is asked for",
         "caps each number per hour across campaigns and OTP, answering 429 with retry-after",
         "answers 503 and records the failure when Unifonic refuses",
         "delivers the estimate-approval code with the approval wording",
@@ -54853,9 +54881,10 @@
       "cases": [
         "returns every configuration group from the one source",
         "stops on an invalid value in the base environment",
+        "refuses a code lifetime the registered SMS texts do not state",
         "is true for stage, delivery and production only"
       ],
-      "caseCount": 3,
+      "caseCount": 4,
       "touches": [],
       "touchesRoles": [
         "test"
@@ -59897,6 +59926,95 @@
         }
       ],
       "touchesRoles": []
+    },
+    {
+      "id": "TS-SERVER-TESTS-REGISTERED-SMS-ROUTES-TEST-TS",
+      "file": "server/tests/registered-sms-routes.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "the customer’s own account",
+        "an insurance repair case"
+      ],
+      "cases": [
+        "verifies a number in the T03 words",
+        "activates a new account in the T02 words, then signs in with the T01 words",
+        "changes how they sign in in the T18 words",
+        "asks consent in the T05 words and sign-off in the T06 words, and neither code does the other’s job"
+      ],
+      "caseCount": 4,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/auth/request-otp",
+          "norm": "auth/request-otp"
+        },
+        {
+          "method": "POST",
+          "path": "/public/customers/register",
+          "norm": "public/customers/register"
+        },
+        {
+          "method": "POST",
+          "path": "/public/customers/verify-otp",
+          "norm": "public/customers/verify-otp"
+        },
+        {
+          "method": "POST",
+          "path": "/auth/customer/pin/request-otp",
+          "norm": "auth/customer/pin/request-otp"
+        },
+        {
+          "method": "POST",
+          "path": "/repair-cases",
+          "norm": "repair-cases"
+        },
+        {
+          "method": null,
+          "path": "/repair-cases/${created._id}",
+          "norm": "repair-cases/*"
+        }
+      ],
+      "touchesRoles": [
+        "test",
+        "customer",
+        "accountant"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-REGISTERED-SMS-TEXTS-TEST-TS",
+      "file": "server/tests/registered-sms-texts.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "the registered wording",
+        "the values",
+        "the 10 minutes the texts state",
+        "the approval address",
+        "the approval link code",
+        "the brand"
+      ],
+      "cases": [
+        "is held in templates.ts exactly, letter for letter",
+        "sends the estimate link and its reminder exactly",
+        "takes every value at its longest",
+        "writes the amount in riyals, two decimals, Latin digits",
+        "cuts a workshop name to 30 characters without splitting a letter",
+        "refuses a missing or oversized value and says which",
+        "sends nothing, and spends none of the hourly messages, when a value is missing",
+        "stops the server starting on another lifetime while texts are live",
+        "starts on 10, and on any lifetime when no text is sent",
+        "never sends a text that states the wrong time",
+        "sends the deployment’s own address and warns when it is not the registered one",
+        "is 22 letters and digits, drawn from all 62, and fits the registered value",
+        "is the registered spelling in every text and email",
+        "appears in its old spelling nowhere in the server’s message sources"
+      ],
+      "caseCount": 14,
+      "touches": [],
+      "touchesRoles": [
+        "test"
+      ]
     },
     {
       "id": "TS-SERVER-TESTS-REGISTERS-AH1-TEST-TS",

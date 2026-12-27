@@ -59,7 +59,14 @@ const LOGIN_CHANNELS: readonly OtpChannel[] = ['email', 'sms']
 
 /** Why a code is being sent — picks the wording of the message, never the
  *  security of the code. */
-export type OtpMessagePurpose = 'login' | 'registration' | 'approval' | 'verification'
+export type OtpMessagePurpose =
+  | 'login'
+  | 'registration'
+  | 'verification'
+  | 'approval'
+  | 'repair_consent'
+  | 'repair_signoff'
+  | 'sign_in_change'
 
 /** How a code to a *phone* travels. The row channel stays `sms` whichever is
  *  used — a phone code is a phone code, and `verifyChallenge`'s login-channel
@@ -78,6 +85,9 @@ export interface OtpMessage {
    *  (`OTP_SMS_CHANNEL`) applies. Ignored for every non-phone channel. */
   via?: PhoneDelivery
   purpose?: OtpMessagePurpose
+  /** With `purpose: 'approval'`: the total being approved, VAT included, and
+   *  the workshop asking. The registered text names both. */
+  approval?: { totalHalalas: number; workshop: string }
   /** The language the message goes out in; the transport's default when
    *  absent (`MESSAGING_DEFAULT_LOCALE`). */
   locale?: 'ar' | 'en'

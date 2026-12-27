@@ -18,6 +18,7 @@ import {
   inspectionFindings,
   inspectionMedia,
   jobCards,
+  organizations,
   users,
   vehicles,
 } from '../../db/schema'
@@ -32,7 +33,7 @@ export type DeclinedJobInsert = typeof declinedJobs.$inferInsert
 
 export async function findEstimateDiscount(tx: Tx, estimateId: string) {
   const [row] = await tx
-    .select({ id: estimates.id, discountHalalas: estimates.discountHalalas })
+    .select({ id: estimates.id, discountHalalas: estimates.discountHalalas, totalHalalas: estimates.totalHalalas })
     .from(estimates)
     .where(eq(estimates.id, estimateId))
     .limit(1)
@@ -202,6 +203,12 @@ export async function findCustomerPhone(tx: Tx, estimateId: string) {
     .where(sql`${estimates.id} = ${estimateId} and ${customers.deletedAt} is null`)
     .limit(1)
   return row
+}
+
+/** The name a workshop trades under. */
+export async function findWorkshopName(tx: Tx, orgId: string): Promise<string | undefined> {
+  const [row] = await tx.select({ name: organizations.name }).from(organizations).where(eq(organizations.id, orgId)).limit(1)
+  return row?.name
 }
 
 export async function setSignatureChallenge(tx: Tx, linkId: string, challengeId: string): Promise<void> {

@@ -10,7 +10,7 @@
 
 # API — insurance
 
-**Status:** GENERATED · **Sources as of:** 2026-12-24 · 102 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-12-27 · 102 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -88,8 +88,8 @@
 | GET | `/api/v1/repair-case-photos/:id/history` | insurance:v | token | — | — | 1 | `server/src/routes/history.ts` |
 | GET | `/api/v1/repair-case-photos/export` | insurance:? | token | `repairCasePhotos` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/repair-cases` | insurance:? | token | `repairCases` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| POST | `/api/v1/repair-cases` | insurance:c | token | — | — | 2 | `server/src/routes/repair-cases.ts` |
-| GET | `/api/v1/repair-cases/:id` | insurance:? | token | `repairCases` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| POST | `/api/v1/repair-cases` | insurance:c | token | — | — | 3 | `server/src/routes/repair-cases.ts` |
+| GET | `/api/v1/repair-cases/:id` | insurance:? | token | `repairCases` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/repair-cases/:id/close` | insurance:a | token | — | — | 1 | `server/src/routes/repair-cases.ts` |
 | POST | `/api/v1/repair-cases/:id/complete` | insurance:e | token | — | — | 1 | `server/src/routes/repair-cases.ts` |
 | POST | `/api/v1/repair-cases/:id/confirm-references` | insurance:e | token | — | — | 2 | `server/src/routes/repair-cases.ts` |
@@ -115,7 +115,7 @@
 | POST | `/api/v1/repair-cases/:id/verify-holder` | insurance:e | token | — | — | 2 | `server/src/routes/repair-cases.ts` |
 | POST | `/api/v1/repair-cases/:id/void` | insurance:e | token | — | — | 1 | `server/src/routes/repair-cases.ts` |
 | GET | `/api/v1/repair-cases/:id/workspace` | insurance:v | token | — | — | 1 | `server/src/routes/repair-cases.ts` |
-| GET | `/api/v1/repair-cases/export` | insurance:? | token | `repairCases` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/repair-cases/export` | insurance:? | token | `repairCases` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 
 ## Query contract for generated collection routes
 

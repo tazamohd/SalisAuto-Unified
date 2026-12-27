@@ -513,7 +513,7 @@ describe('findings 7, 8 and 9: the reminder worker', () => {
     expect(transport.messagesFor(phone)).toEqual([])
     await expireIn(119)
     await tick()
-    expect(transport.messagesFor(phone)[0]).toMatch(/ 1h left to sign /)
+    expect(transport.messagesFor(phone)[0]).toMatch(/ within 1 hours\.$/)
   })
 
   it('leaves the old token live when the provider refuses the reminder', async () => {

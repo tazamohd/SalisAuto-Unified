@@ -146,8 +146,11 @@ provider (`AI_SUB_PROCESSOR` / `AI_SUB_PROCESSOR_REGION`, `server/src/ai/config.
 — and confirm the provider's retention for message bodies.
 
 The message bodies themselves are ours to control: the product sends the code, the
-campaign body the caller supplied, and the customer name. No vehicle or financial data
-is sent today, and that should stay a deliberate rule rather than an accident.
+campaign body the caller supplied, and the customer name. Since December 2026 the
+estimate-approval code also names the estimate's total and the workshop, so the customer
+sees what the code agrees to, and the estimate-link text names the estimate's number. That
+is the only financial data sent, and no vehicle data is; both should stay deliberate rules
+rather than accidents.
 
 ## Owner actions, in order
 
@@ -159,7 +162,7 @@ is sent today, and that should stay a deliberate rule rather than an accident.
    `/api/v1/webhooks/messaging/unifonic`, signed with `MESSAGING_WEBHOOK_SECRET`.
 4. Set `MESSAGING_TRANSPORT=unifonic` (for Msegat, `msegat`; steps 2 and 3 do not apply to it) and `OTP_TRANSPORT=live`; restart; read
    `GET /diagnostics/integrations` and confirm `messaging` and `otp_sms`.
-5. Send one test OTP to a staff phone in Arabic and in English, and confirm the
+5. Send one test OTP to a staff phone, compare it with its registered template, and confirm the
    delivery report moves the row to `delivered`.
 6. Record the sender approval and the template approvals in the deployment's evidence
    store, so the next audit does not have to ask.

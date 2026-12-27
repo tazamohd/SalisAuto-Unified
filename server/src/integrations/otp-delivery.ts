@@ -20,6 +20,20 @@ import { ApiError } from '../http/errors'
 import { EMAIL_KEYS, WHATSAPP_KEYS, smsKeysFor, type IntegrationConfig } from './config'
 import type { EmailSender } from './email'
 import type { SmsSender } from './messaging'
+import { REGISTERED_CODE_MINUTES } from './templates'
+
+/** Refuses a configuration whose live texts would state the wrong lifetime:
+ *  the registered SMS wording says 10 minutes and cannot follow the setting.
+ *  Called by `loadConfig`, before the process opens a database connection. */
+export function assertRegisteredCodeLifetime(auth: AuthConfig, integration: IntegrationConfig): void {
+  const textsAreLive = auth.OTP_TRANSPORT === 'live' && integration.messagingConfigured
+  if (!textsAreLive || auth.OTP_TTL_MINUTES === REGISTERED_CODE_MINUTES) return
+  throw new Error(
+    `OTP_TTL_MINUTES is ${auth.OTP_TTL_MINUTES}, but it must be ${REGISTERED_CODE_MINUTES} while OTP_TRANSPORT=live sends texts: ` +
+      `the SMS wording registered with the provider says a code is valid for ${REGISTERED_CODE_MINUTES} minutes. ` +
+      `Set OTP_TTL_MINUTES=${REGISTERED_CODE_MINUTES} or remove it.`,
+  )
+}
 
 export function liveOtpTransport(input: {
   sms: SmsSender | null
@@ -94,6 +108,7 @@ export function liveOtpTransport(input: {
             purpose: message.purpose ?? 'verification',
             locale,
             ttlMinutes: auth.OTP_TTL_MINUTES,
+            ...(message.approval ? { approval: message.approval } : {}),
             ...(message.via ? { via: message.via } : {}),
           })
           .catch(asTransportFailure)

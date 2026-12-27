@@ -121,7 +121,7 @@ export function EstimateApproval() {
   const [declineReason, setDeclineReason] = useState('')
   const [declineCode, setDeclineCode] = useState<DeclineReasonCode | null>(null)
   const [changesReason, setChangesReason] = useState('')
-  const [challengeId, setChallengeId] = useState<string | null>(null)
+  const [challenge, setChallenge] = useState<{ id: string; covers: string } | null>(null)
   const [outcome, setOutcome] = useState<Outcome>({ kind: 'idle' })
 
   const load = useQuery<PublicEstimate, RepositoryError>({
@@ -216,6 +216,14 @@ export function EstimateApproval() {
     : included.length > 0
       ? (quote.data ?? null)
       : { subtotalHalalas: 0, taxHalalas: 0, totalHalalas: 0 }
+
+  /* The code's text names the total being approved, so a code covers the
+   * ticked lines it was asked for: ticking others asks for a new one. Declining
+   * or asking for changes approves no amount, and any verified code will do. */
+  const partial = partialIds && partialIds.length > 0 ? partialIds : undefined
+  const selection = partial?.join(',') ?? 'all'
+  const covers = decision === null || decision === 'approve' ? selection : (challenge?.covers ?? selection)
+  const challengeId = challenge?.covers === covers ? challenge.id : null
 
   const signatureReady =
     signatureMode === 'drawn' ? drawnPath.length > 0 : typedName.trim().length > 0 && typedConsent
@@ -395,7 +403,12 @@ export function EstimateApproval() {
         onTypedConsentChange={setTypedConsent}
       />
 
-      <OtpFlow token={token} onReady={setChallengeId} />
+      <OtpFlow
+        key={covers}
+        token={token}
+        acceptedLineIds={partial}
+        onReady={(id) => setChallenge({ id, covers })}
+      />
     </Frame>
   )
 }
@@ -822,7 +835,15 @@ function DecisionGroup({
 
 /* ----------------------------------------------------- OTP flow */
 
-function OtpFlow({ token, onReady }: { token: string; onReady: (challengeId: string) => void }) {
+function OtpFlow({
+  token,
+  acceptedLineIds,
+  onReady,
+}: {
+  token: string
+  acceptedLineIds?: string[]
+  onReady: (challengeId: string) => void
+}) {
   const { t } = usePreferences()
   const [otp, setOtp] = useState<OtpState>({ kind: 'idle' })
   const [code, setCode] = useState('')
@@ -834,7 +855,7 @@ function OtpFlow({ token, onReady }: { token: string; onReady: (challengeId: str
   async function request() {
     setOtp({ kind: 'requesting' })
     try {
-      const res = await publicEstimateApi!.requestOtp(token)
+      const res = await publicEstimateApi!.requestOtp(token, acceptedLineIds)
       setPendingChallengeId(res.challengeId)
       setOtp({ kind: 'sent', destination: res.destination })
     } catch (cause) {

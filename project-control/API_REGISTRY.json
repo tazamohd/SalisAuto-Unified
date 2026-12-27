@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-26",
+  "generatedAt": "2026-12-27",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -13445,7 +13445,8 @@
       ],
       "capability": "CAP-IDENTITY",
       "tests": [
-        "TS-SERVER-TESTS-CUSTOMER-PIN-PASSKEY-TEST-TS"
+        "TS-SERVER-TESTS-CUSTOMER-PIN-PASSKEY-TEST-TS",
+        "TS-SERVER-TESTS-REGISTERED-SMS-ROUTES-TEST-TS"
       ]
     },
     {
@@ -13938,7 +13939,8 @@
         "TS-SERVER-TESTS-AUTH-TEST-TS",
         "TS-SERVER-TESTS-ESTIMATE-OTP-TEST-TS",
         "TS-SERVER-TESTS-MESSAGING-EMAIL-TEST-TS",
-        "TS-SERVER-TESTS-MFA-SSO-TEST-TS"
+        "TS-SERVER-TESTS-MFA-SSO-TEST-TS",
+        "TS-SERVER-TESTS-REGISTERED-SMS-ROUTES-TEST-TS"
       ]
     },
     {
@@ -52181,7 +52183,8 @@
       "tests": [
         "TS-SERVER-TESTS-AUTH-TEST-TS",
         "TS-SERVER-TESTS-CUSTOMER-PIN-PASSKEY-TEST-TS",
-        "TS-SERVER-TESTS-CUSTOMER-REGISTRATION-TEST-TS"
+        "TS-SERVER-TESTS-CUSTOMER-REGISTRATION-TEST-TS",
+        "TS-SERVER-TESTS-REGISTERED-SMS-ROUTES-TEST-TS"
       ]
     },
     {
@@ -52238,7 +52241,8 @@
       "capability": "CAP-IDENTITY",
       "tests": [
         "TS-SERVER-TESTS-CUSTOMER-PIN-PASSKEY-TEST-TS",
-        "TS-SERVER-TESTS-CUSTOMER-REGISTRATION-TEST-TS"
+        "TS-SERVER-TESTS-CUSTOMER-REGISTRATION-TEST-TS",
+        "TS-SERVER-TESTS-REGISTERED-SMS-ROUTES-TEST-TS"
       ]
     },
     {
@@ -52367,7 +52371,9 @@
       "audited": true,
       "transactional": true,
       "validates": true,
-      "contracts": [],
+      "contracts": [
+        "approval.approvalLinkOtpRequest"
+      ],
       "capability": "CAP-PLATFORM",
       "tests": [
         "TS-SERVER-TESTS-CUSTOMER-APPROVAL-FLOW-TEST-TS",
@@ -55359,6 +55365,7 @@
       ],
       "capability": "CAP-ACCOUNTING",
       "tests": [
+        "TS-SERVER-TESTS-REGISTERED-SMS-ROUTES-TEST-TS",
         "TS-SERVER-TESTS-REPAIR-CASE-EVIDENCE-TEST-TS",
         "TS-SERVER-TESTS-REPAIR-CASES-TEST-TS"
       ]
@@ -55413,6 +55420,7 @@
       "audited": false,
       "capability": "CAP-ACCOUNTING",
       "tests": [
+        "TS-SERVER-TESTS-REGISTERED-SMS-ROUTES-TEST-TS",
         "TS-SERVER-TESTS-REPAIR-CASE-EVIDENCE-TEST-TS"
       ]
     },
@@ -56311,6 +56319,7 @@
       "audited": true,
       "capability": "CAP-ACCOUNTING",
       "tests": [
+        "TS-SERVER-TESTS-REGISTERED-SMS-ROUTES-TEST-TS",
         "TS-SERVER-TESTS-REPAIR-CASE-EVIDENCE-TEST-TS"
       ]
     },

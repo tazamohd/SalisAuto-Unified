@@ -267,6 +267,11 @@ export type ApprovalLinkDeliveryOutcome = z.infer<typeof approvalLinkDeliveryOut
 export const approvalLinkQuote = z.object({ acceptedLineIds: z.array(ulid).min(1).max(500) }).strict()
 export type ApprovalLinkQuote = z.infer<typeof approvalLinkQuote>
 
+/** `POST /public/estimates/:token/request-otp`. The lines the customer is about
+ *  to sign for, so the text names that total; omitted means the whole estimate. */
+export const approvalLinkOtpRequest = z.object({ acceptedLineIds: z.array(ulid).min(1).max(500).optional() }).strict()
+export type ApprovalLinkOtpRequest = z.infer<typeof approvalLinkOtpRequest>
+
 export const approvalLinkQuoteResult = z.object({
   subtotalHalalas: halalas,
   taxHalalas: halalas,

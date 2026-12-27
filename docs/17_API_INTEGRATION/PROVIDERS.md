@@ -116,7 +116,8 @@ Code: `server/src/integrations/messaging.ts` (Unifonic client, message ledger, c
   - customer self-registration codes;
   - estimate-approval codes (`POST /estimates/:id/request-approval-otp`).
 
-  The wording depends on the purpose (sign-in, activation, approval), and messages are Arabic by default (`MESSAGING_DEFAULT_LOCALE`). `request-otp` accepts `locale: "en"`.
+  The SMS wording depends on the purpose (sign-in, activation, number check, estimate approval, insurance consent, repair sign-off, change of sign-in method). Each is one text, Arabic then English, exactly as registered with the provider (`REGISTERED_SMS` in `server/src/integrations/templates.ts`); a change of wording needs a new registration first. `locale` and `MESSAGING_DEFAULT_LOCALE` still choose the language of emails and WhatsApp templates, not of these texts.
+- **Registered texts.** A value longer than 30 characters is never sent: a workshop's name is cut at a whole letter, and anything else is refused with the reason. `OTP_TTL_MINUTES` must be 10, which the texts state; the server refuses to start on another value while it sends texts. The estimate link and its reminder carry `APPROVAL_LINK_URL_BASE`. Where that is not the registered `https://app.salisauto.app/estimate-approval` (staging), the link still goes out and the log warns that the provider may refuse it.
 - **Campaigns.** `POST /crm/campaigns/:id/send` takes `{ recipients: [...], message, locale }` (at most 100 recipients per call).
   - The response reports `dispatch.accepted` and `dispatch.refused`. `reach` is never inflated; accepted is not delivered.
   - A WhatsApp campaign uses the `WHATSAPP_CAMPAIGN_TEMPLATE` template with the message as its single variable.
@@ -195,7 +196,7 @@ Go-live:
 2. **Add the API server's public IP address in the Msegat account settings.** New accounts have this protection on with no address registered, and refuse every send with `M0037` until it is done.
 3. Put `MSEGAT_USERNAME`, `MSEGAT_API_KEY` and `MSEGAT_SENDER` in the server's secret store. Set `MESSAGING_TRANSPORT=msegat` and `OTP_TRANSPORT=live`, then restart.
 4. `GET /api/v1/diagnostics/integrations` says `live: Msegat SMS` on `messaging`. That proves the settings are present, not that Msegat accepts them.
-5. Send one code to a staff phone in Arabic and one in English.
+5. Send one code to a staff phone and compare the text with its registered template.
 
 The free trial sender (`auth-mseg`) carries only Msegat's own two fixed texts, so our codes are refused on it with `1064`. A real test needs an active sender name.
 
@@ -349,6 +350,8 @@ Contract tests run each live adapter against a local HTTP (or SMTP) mock of the 
 | --- | --- |
 | `server/tests/payments-gateway.test.ts` | Moyasar: hosted and token checkout, webhook secret (missing, wrong), dedup, capture-once under racing confirms, forged-status re-read, GL postings, credit-note refunds, failed-refund retry, idempotent replay, unconfigured 503 |
 | `server/tests/messaging-email.test.ts` | Unifonic SMS/WhatsApp OTP and campaigns, per-number limit and 429, delivery-report HMAC, SMTP reset/invite/receipt in both languages, unconfigured 503 |
+| `server/tests/registered-sms-texts.test.ts`, `server/tests/registered-sms-routes.test.ts` | The registered SMS texts letter for letter, their longest values, what is refused, and which text each route sends |
+| `server/tests/approval-by-text-flow.test.ts` | The customer approving by text through the live wiring, with every text compared whole, and the refusals: wrong code, expired link, second use, five messages an hour |
 | `server/tests/messaging-twilio.test.ts` | Twilio: the Messages API request, a refusal as a 503, ledger attribution, WhatsApp refused, a half-configured deployment naming the TWILIO_* keys |
 | `server/tests/messaging-msegat.test.ts` | Msegat: the `sendsms.php` request, HTTP 200 refusals as a 503, one repeat for `M0042` and none for anything else, the API key kept out of errors and the ledger, WhatsApp refused, a half-configured deployment naming the MSEGAT_* keys |
 | `server/tests/messaging-smsgate.test.ts` | SMSGate test gateway: the third-party API request, a refusal as a 503, ledger attribution, WhatsApp refused, a half-configured deployment naming the SMSGATE_* keys, every status surface calling it a test gateway |

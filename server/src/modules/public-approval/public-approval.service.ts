@@ -32,6 +32,8 @@ import {
 } from '../../services/approval-link-service'
 import { unlinkFindings } from '../estimates/estimates.service'
 import { ESTIMATE_CHANGED } from '../estimates/refusals'
+import { approvalTextValues } from '../estimate-otp/signable-estimate'
+import type { ApprovalTextValues } from '../../integrations/templates'
 import * as repo from './public-approval.repository'
 import type { EstimateLineRow, EstimatePatch, EstimateRow } from './public-approval.repository'
 
@@ -308,6 +310,26 @@ export async function phoneToSendTo(tx: Tx, principal: Principal, estimateId: st
     )
   }
   return phone
+}
+
+/** What the code's text names: the workshop, and the total of the lines the
+ *  customer is about to sign for. Every line ticked, or none named, is the
+ *  estimate's own total, as `sign` leaves it. */
+export async function codeText(
+  tx: Tx,
+  principal: Principal,
+  estimateId: string,
+  acceptedLineIds?: string[],
+): Promise<ApprovalTextValues> {
+  const est = await repo.findEstimateDiscount(tx, estimateId)
+  if (!est) throw notFound('Estimate')
+  let totalHalalas = est.totalHalalas
+  if (acceptedLineIds) {
+    const lines = await repo.listLivePricedLines(tx, est.id)
+    const selected = await quote(tx, est.id, acceptedLineIds)
+    if (new Set(acceptedLineIds).size < lines.length) totalHalalas = selected.totalHalalas
+  }
+  return approvalTextValues(totalHalalas, await repo.findWorkshopName(tx, principal.orgId))
 }
 
 /** The phone `/verify-otp` checks the code against; a 400 when there is none. */

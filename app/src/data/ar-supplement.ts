@@ -15,6 +15,17 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "Signing confirms you authorise the ticked work at the price shown.": "التوقيع يؤكد موافقتك على الأعمال المحددة بالسعر المعروض.",
   "Approve {accepted} of {total}": "اعتماد {accepted} من أصل {total}",
 
+  // ── Approval link by SMS (RA6, 2026-12) ─────────────────────────────────────
+  // Where the link is about to go, the two ways left with no messaging, and
+  // what a draft became when its link could not be created.
+  "Goes by {channel} to the number ending in {digits}.": "يُرسل عبر {channel} إلى الرقم المنتهي بـ {digits}.",
+  "Goes by {channel} to the number on the customer’s record.": "يُرسل عبر {channel} إلى الرقم المسجل في ملف العميل.",
+  "Messages are not connected on this server. Copy the link and send it yourself, or sign on the customer’s behalf.": "خدمة الرسائل غير مرتبطة على هذا الخادم. انسخ الرابط وأرسله بنفسك، أو وقّع نيابةً عن العميل.",
+  "Link created": "أُنشئ الرابط",
+  "The estimate is marked as sent, but the customer has no link yet. Try again.": "عرض السعر مُعلَّم كمُرسل، لكن لم يصل العميل رابط بعد. حاول مرة أخرى.",
+  "The estimate is still a draft. Nothing was sent.": "ما زال عرض السعر مسودة. لم يُرسل شيء.",
+  "The estimate may already be marked as sent. Reload the page to check.": "ربما أصبح عرض السعر مُعلَّمًا كمُرسل. أعد تحميل الصفحة للتأكد.",
+
   // ── Approval-link retry (FIX-011, 2026-12) ──────────────────────────────────
   // Shown beside Try again after a failed send: a new link replaces the old.
   "The message could not be sent. Try again, or copy the link and send it yourself.": "تعذّر إرسال الرسالة. حاول مرة أخرى، أو انسخ الرابط وأرسله بنفسك.",

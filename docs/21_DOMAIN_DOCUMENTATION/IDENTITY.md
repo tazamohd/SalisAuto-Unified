@@ -12,7 +12,7 @@
 
 # Domain — Identity and access
 
-**Status:** GENERATED · **Capability:** CAP-IDENTITY · **Sources as of:** 2026-12-18
+**Status:** GENERATED · **Capability:** CAP-IDENTITY · **Sources as of:** 2026-12-27
 
 ## Purpose and scope
 
@@ -56,7 +56,7 @@ _No entity is owned exclusively by this domain._
 | GET | `/api/v1/auth/customer/pin/devices` | — | explicit | — | 1 |
 | POST | `/api/v1/auth/customer/pin/devices` | — | explicit | — | 1 |
 | DELETE | `/api/v1/auth/customer/pin/devices/:id` | — | explicit | — | 1 |
-| POST | `/api/v1/auth/customer/pin/request-otp` | — | explicit | — | 1 |
+| POST | `/api/v1/auth/customer/pin/request-otp` | — | explicit | — | 2 |
 | POST | `/api/v1/auth/customer/pin/sign-in` | — | explicit | — | 2 |
 | POST | `/api/v1/auth/delete-account` | — | explicit | — | 3 |
 | POST | `/api/v1/auth/forgot-password` | — | explicit | — | 3 |
@@ -70,7 +70,7 @@ _No entity is owned exclusively by this domain._
 | GET | `/api/v1/auth/providers` | — | explicit | — | 6 |
 | POST | `/api/v1/auth/refresh` | — | explicit | — | 19 |
 | POST | `/api/v1/auth/register` | — | explicit | — | 7 |
-| POST | `/api/v1/auth/request-otp` | — | explicit | — | 8 |
+| POST | `/api/v1/auth/request-otp` | — | explicit | — | 9 |
 | POST | `/api/v1/auth/reset-password` | — | explicit | — | 4 |
 | GET | `/api/v1/auth/sessions` | — | explicit | — | 4 |
 | DELETE | `/api/v1/auth/sessions/:id` | — | explicit | — | 4 |
@@ -80,9 +80,9 @@ _No entity is owned exclusively by this domain._
 | POST | `/api/v1/auth/sso/start` | — | explicit | — | 4 |
 | POST | `/api/v1/auth/switch-role` | — | explicit | — | 5 |
 | POST | `/api/v1/auth/verify-otp` | — | explicit | — | 8 |
-| POST | `/api/v1/public/customers/register` | — | explicit | — | 3 |
+| POST | `/api/v1/public/customers/register` | — | explicit | — | 4 |
 | POST | `/api/v1/public/customers/resend-otp` | — | explicit | — | 2 |
-| POST | `/api/v1/public/customers/verify-otp` | — | explicit | — | 2 |
+| POST | `/api/v1/public/customers/verify-otp` | — | explicit | — | 3 |
 
 ## Business rules
 
