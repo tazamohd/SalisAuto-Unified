@@ -1,5 +1,14 @@
 {
-  "generatedAt": "2026-12-01",
-  "open": 0,
-  "blockers": []
+  "generatedAt": "2026-12-22",
+  "open": 1,
+  "blockers": [
+    {
+      "id": "BLK-010",
+      "severity": "MEDIUM",
+      "title": "2 screen files are unreachable from any route",
+      "detail": "src/screens/restaurant-app/RestaurantBranchPanel.tsx, src/screens/restaurant-app/restaurant-bits.ts",
+      "owner": "02",
+      "wave": "W0"
+    }
+  ]
 }

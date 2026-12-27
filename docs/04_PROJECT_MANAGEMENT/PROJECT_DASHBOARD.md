@@ -32,10 +32,10 @@ A view over the canonical registers. Nothing here is entered by hand; if a numbe
 | Golden paths passing | 23 of 23 | `GOLDEN_PATHS.json` |
 | Arabic verified | 471 of 471 | `STATUS.json` |
 | Tablet verified | 471 of 471 | `STATUS.json` |
-| API endpoints | 1572 | the route files |
-| Test cases | 11501 | the spec files |
+| API endpoints | 1576 | the route files |
+| Test cases | 11564 | the spec files |
 | Open risks | 9 of 13 | `RISK_REGISTER.json` |
-| Open blockers | 0 | `BLOCKERS.json` |
+| Open blockers | 1 | `BLOCKERS.json` |
 | Unresolved findings | 0 of 49 | `FINDINGS.json` |
 | Release gates passing | 13 of 14 (measured 2026-12-22) | `RELEASE_GATES.json` |
 
@@ -45,7 +45,9 @@ A view over the canonical registers. Nothing here is entered by hand; if a numbe
 
 ## Open blockers
 
-_None open._
+| ID | Severity | Title | What to do | Owner |
+| --- | --- | --- | --- | --- |
+| BLK-010 | MEDIUM | 2 screen files are unreachable from any route | src/screens/restaurant-app/RestaurantBranchPanel.tsx, src/screens/restaurant-app/restaurant-bits.ts | 02 |
 
 ## Open risks
 

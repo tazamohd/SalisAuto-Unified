@@ -73,6 +73,7 @@ Every screen renders and every screen has an end-to-end assertion on its content
 | CAP-WEBSITE | 43 | 7 | 7 | 7 | 7 | 43 |
 | CAP-CUSTOMERAPP | 11 | 11 | 11 | 11 | 11 | 11 |
 | CAP-DESIGNSYSTEM | 28 | 0 | 6 | 0 | 6 | 28 |
+| CAP-RESTAURANTS | 0 | 0 | 0 | 0 | 0 | 0 |
 
 ## Full registry
 

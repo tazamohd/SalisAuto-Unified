@@ -168,6 +168,7 @@ export const RULES = [
   { match: 'SALIS_V5_HANDOFF.md', action: 'KEEP', target: '04_PROJECT_MANAGEMENT', why: 'v5.0 session handoff; a working record beside salis/.' },
   { match: 'step-templates-design.md', action: 'KEEP', target: '16_SYSTEM_DESIGN', why: 'CC-11 step-level service templates: a design proposal awaiting approval, no code yet.' },
   { match: 'architecture/archive-integration-map.md', action: 'KEEP', target: '14_SOLUTION_ARCHITECTURE', why: 'Map of the archived applications to the capabilities integrated from them.' },
+  { match: 'plans/', action: 'KEEP', target: '05_PLANNING', why: 'Per-vertical build plans written as the work lands; currently the restaurant branch configuration plan, derived from the owner recording. Living planning record, correctly placed; indexed from the planning section.' },
 
   // ── point-in-time records
   { match: 'unification/ARCHITECTURE_DECISIONS.md', action: 'UPDATE', target: '31_ARCHITECTURE_DECISIONS', why: 'Decisions from the consolidation; each still in force becomes an ADR.' },

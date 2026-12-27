@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1207,
-    "cases": 11501,
+    "suites": 1211,
+    "cases": 11564,
     "byKind": {
       "INVENTORY_INTEGRITY": 462,
       "ACCESSIBILITY": 22,
       "E2E": 967,
       "FINANCIAL_INTEGRITY": 697,
       "SECURITY": 347,
-      "UNIT_OR_API": 8288,
+      "UNIT_OR_API": 8351,
       "CONTRACT": 695,
       "DATA_FIDELITY": 23
     }
@@ -14493,6 +14493,33 @@
       "touches": [],
       "touchesRoles": [
         "owner"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-RESTAURANT-BRANCH-PANEL-TEST-TSX",
+      "file": "app/tests/component/restaurant-branch-panel.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "RestaurantBranchPanel"
+      ],
+      "cases": [
+        "shows the branch the server sent, with the archetype it derived",
+        "turning a capability on calls the server and replaces the derived panels",
+        "a refused capability puts the chip back and shows the error",
+        "shows the loading state while the profile is on its way",
+        "shows the error state when the profile cannot be loaded",
+        "shows the empty state when the branch takes no orders",
+        "shows the tip as Canadian money",
+        "starts the branch from a template the operator picked",
+        "starts the branch from scratch with no capabilities",
+        "shows the order flow and the tickets the server routed",
+        "fixture build (no API): renders nothing rather than a substitute"
+      ],
+      "caseCount": 11,
+      "touches": [],
+      "touchesRoles": [
+        "customer"
       ]
     },
     {
@@ -52993,6 +53020,111 @@
         "owner",
         "technician"
       ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-RESTAURANT-BRANCH-TEST-TS",
+      "file": "server/tests/restaurant-branch.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "restaurant branch templates",
+        "the two-person pizza shop",
+        "the one-person operator",
+        "the counterpart rules",
+        "a branch with two kitchens and a bar",
+        "the archetype of a branch"
+      ],
+      "cases": [
+        "gives every template a name, a capability set and a tip",
+        "starts a scratch branch with nothing",
+        "runs on a cashier and a cook",
+        "takes pickup and delivery, and no tables",
+        "prints the kitchen ticket and scans the barcode",
+        "is a pizza shop, by name",
+        "is one person who takes the order, makes the food and works the register",
+        "is not a pizza shop",
+        "gives a dine-in branch tables and a client session",
+        "gives a branch with waiters tables",
+        "gives a second kitchen the first",
+        "takes the second kitchen away with the first",
+        "keeps one tip mode at a time",
+        "gives a card terminal the debit payment it is for",
+        "leaves no tables behind when the tables go",
+        "runs two kitchens, a bar and an expo",
+        "prints at three places",
+        "offers the sessions a table of guests needs",
+        "calls a drinks-only branch drinks only",
+        "calls a delivery-only kitchen a ghost kitchen"
+      ],
+      "caseCount": 20,
+      "touches": [],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-SERVER-TESTS-RESTAURANT-ORDER-FLOW-TEST-TS",
+      "file": "server/tests/restaurant-order-flow.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "the seven steps",
+        "the tickets that leave",
+        "the table that belongs to a waiter",
+        "the bill of each guest at a table"
+      ],
+      "cases": [
+        "runs from the session opening to the settlement",
+        "lets the waiter accept and serve when the branch has waiters",
+        "lets the guest accept their own order when there is no waiter",
+        "moves an order one step at a time",
+        "ends an order that is rejected or cancelled",
+        "lets the kitchen accept and nobody else",
+        "prints one ticket per prep station that has items on it",
+        "carries only its own items",
+        "scans the barcode only when the branch has a scanner",
+        "prints nothing when the branch has no printer",
+        "gives a named section a station of its own",
+        "sends drinks to the bar, or to the kitchen when there is no bar",
+        "belongs to the waiter who accepted the order",
+        "is handed over when the owner agrees",
+        "is not taken away without the owner",
+        "cannot be handed to the waiter who already owns it",
+        "adds up to the whole",
+        "gives each guest their own bill",
+        "splits the discount and the tip by what each guest ordered",
+        "splits a fixed tip evenly and keeps the last cent"
+      ],
+      "caseCount": 20,
+      "touches": [],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-SERVER-TESTS-RESTAURANT-PROMOTIONS-TEST-TS",
+      "file": "server/tests/restaurant-promotions.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "the birthday",
+        "the anniversary",
+        "loyalty",
+        "the rules between themselves"
+      ],
+      "cases": [
+        "takes ten percent off when it is the guest birthday",
+        "does not pay out twice in the same year",
+        "pays out again the next year",
+        "says nothing on a day that is not the birthday",
+        "takes the flat amount off",
+        "never takes more than the order is worth",
+        "pays out when the guest has the points",
+        "does not pay out when the guest does not",
+        "stops at a rule that does not stack",
+        "waits for a manager when the rule says so",
+        "applies it once a manager has approved it",
+        "ignores a rule that is switched off"
+      ],
+      "caseCount": 12,
+      "touches": [],
+      "touchesRoles": []
     },
     {
       "id": "TS-SERVER-TESTS-RETENTION-COVERAGE-TEST-TS",

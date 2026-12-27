@@ -12,7 +12,7 @@
 
 # Domain documentation
 
-**Status:** GENERATED · **Sources as of:** 2026-12-22 · 18 domains
+**Status:** GENERATED · **Sources as of:** 2026-12-22 · 19 domains
 
 One document per domain, all to the same standard: purpose, actors and their data scopes, entities and relationships, API surface, business rules, lifecycles, screens, and the gaps. Derived from the registries, so a domain document cannot quietly fall behind the code it describes.
 
@@ -36,3 +36,4 @@ One document per domain, all to the same standard: purpose, actors and their dat
 | Public website and acquisition | [CAP-WEBSITE](WEBSITE.md) | 43 | 2 | 0 | 7 of 43 | 36 content only, 7 data-backed |
 | Customer mobile application | [CAP-CUSTOMERAPP](CUSTOMERAPP.md) | 11 | 23 | 0 | 11 of 11 | 11 data-backed |
 | Design system and reference surfaces | [CAP-DESIGNSYSTEM](DESIGNSYSTEM.md) | 28 | 0 | 0 | 0 of 28 | 28 reference only |
+| Restaurant branch operations | [CAP-RESTAURANTS](RESTAURANTS.md) | 0 | 4 | 0 | 0 of 0 | — |

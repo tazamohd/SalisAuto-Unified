@@ -12,7 +12,7 @@
 
 # Requirements catalogue
 
-**Status:** GENERATED · **Sources as of:** 2026-12-22 · 399 requirements
+**Status:** GENERATED · **Sources as of:** 2026-12-22 · 400 requirements
 
 ## What these requirements are, and what they are not
 
@@ -54,6 +54,7 @@ It does **not** answer: *what did the business ask for, and did we build it.* Th
 | FR-WEBSITE-001 | The system provides public website and acquisition through 43 screens and 2 API endpoints, with no permission module of its own — the public website is unauthenticated. | CAP-WEBSITE | 2 | 43 | `project-control/CAPABILITY_REGISTRY.json` |
 | FR-CUSTOMERAPP-001 | The system provides customer mobile application through 11 screens and 23 API endpoints, with no permission module of its own — the customer app renders inside the portal's `portalcustomer` module. | CAP-CUSTOMERAPP | 23 | 11 | `project-control/CAPABILITY_REGISTRY.json` |
 | FR-DESIGNSYSTEM-001 | The system provides design system and reference surfaces through 28 screens and 0 API endpoints, with no permission module of its own — the design system is not a business surface. | CAP-DESIGNSYSTEM | — | 28 | `project-control/CAPABILITY_REGISTRY.json` |
+| FR-RESTAURANTS-001 | The system provides restaurant branch operations through 0 screens and 4 API endpoints, with no permission module of its own yet — `restaurants` is not in the enforced module enum, so its endpoints fail closed (403) until the RBAC matrix gains it. | CAP-RESTAURANTS | 4 | — | `project-control/CAPABILITY_REGISTRY.json` |
 | FR-RULE-APPROVALS-checkApprovalCeiling | A value above the role's ceiling must escalate rather than be approved. | — | — | — | `packages/contract/src/rules/approvals.ts` |
 | FR-RULE-APPROVALS-checkQcIndependence | A technician cannot pass QC on a repair they performed. | — | — | — | `packages/contract/src/rules/approvals.ts` |
 | FR-RULE-APPROVALS-checkSelfApproval | The approver must not be the submitter — the first and most-broken SOD pair, and the one that lets a single person move money on their own say-so. | — | — | — | `packages/contract/src/rules/approvals.ts` |

@@ -9,7 +9,7 @@
 
 # Planning
 
-**Status:** GENERATED · **Sources as of:** 2026-12-09
+**Status:** GENERATED · **Sources as of:** 2026-12-22
 
 Roadmap, work breakdown, milestones, dependencies, release plan.
 
@@ -30,6 +30,7 @@ The documents here are views; these are the sources. When a number disagrees, th
 | Document | Title | Disposition |
 | --- | --- | --- |
 | [`docs/MASTER_DEPENDENCY_GRAPH.md`](../MASTER_DEPENDENCY_GRAPH.md) | SALIS AUTO — Dependency Graph | `MOVE` |
+| [`docs/plans/RESTAURANT-DYNAMIC-CONFIG.md`](../plans/RESTAURANT-DYNAMIC-CONFIG.md) | Restaurant management — branch configuration (Canada) | `KEEP` |
 | [`docs/project-management/planning/capacity-rollback-plan.md`](../project-management/planning/capacity-rollback-plan.md) | SALIS AUTO -- Capacity & Rollback Plan | `MOVE` |
 | [`docs/project-management/planning/deployment-plan.md`](../project-management/planning/deployment-plan.md) | SALIS AUTO -- Deployment Plan | `MOVE` |
 | [`docs/project-management/planning/go-to-market-plan.md`](../project-management/planning/go-to-market-plan.md) | SALIS AUTO -- Go-to-Market Plan | `MOVE` |

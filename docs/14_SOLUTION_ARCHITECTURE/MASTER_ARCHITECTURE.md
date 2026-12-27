@@ -1,12 +1,14 @@
 # Master architecture
 
-**Status:** NORMATIVE · **Owner:** Solution architect · **Scope:** CURRENT unless a section says `TARGET` · **Last reviewed:** 2026-12-03 against `origin/main` 4bb887113
+**Status:** NORMATIVE · **Owner:** Solution architect · **Scope:** CURRENT unless a section says `TARGET` · **Last reviewed:** 2026-12-03 against `origin/main` 4bb887113 · **Scope addition:** 2026-12-27 — the restaurant branch vertical, one line in §1, not a re-review
 
 Everything below describes what is in the repository today. Where an intent differs from the implementation it is in the `TARGET` section at the end and labelled as such. An architecture document that describes an intended component in the present tense is worse than no document, because a reader plans against something that does not exist.
 
 ## 1. What SALIS AUTO is
 
 A multi-tenant workshop management system for the Saudi automotive aftermarket. One deployment serves many garages; each garage is an organization, and organizations may have branches. The product spans the workshop floor (job cards, estimates, quality control), the parts and procurement chain, invoicing and accounting under ZATCA VAT rules, CRM, HR and payroll, insurance and loan workflows, and four external-facing portals.
+
+One adjacent vertical stands beside that scope and is not part of it yet: restaurant branch configuration — a branch's capability set, the seven-step order flow with its ticket fan-out, and the promotions evaluated at payment. It exists as contract, service and route code with no tables, no permission module and no routed screen, so it is capability code rather than a live surface: its endpoints are guarded but answer 403 for every caller until the permission matrix gains the module. The plan is [RESTAURANT-DYNAMIC-CONFIG](../plans/RESTAURANT-DYNAMIC-CONFIG.md) and the capability it maps to is `CAP-RESTAURANTS`.
 
 Scale, measured rather than estimated: the current counts of tables, endpoints, permission cells, screens and test suites are in [the documentation status](../00_DOCUMENT_CONTROL/DOCUMENTATION_STATUS.md) and in the registries under `project-control/`. They are not repeated here, because a number written into prose is wrong the next time a table or a route is added and nobody notices.
 

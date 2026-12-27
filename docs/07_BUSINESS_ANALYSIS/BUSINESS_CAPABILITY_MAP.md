@@ -9,13 +9,13 @@
 
 # Business capability map
 
-**Status:** GENERATED · **Sources as of:** 2026-12-22 · 18 capabilities
+**Status:** GENERATED · **Sources as of:** 2026-12-22 · 19 capabilities
 
 ## How capabilities are defined here
 
 A capability is a grouping of **permission modules** and **screen domains** — the two taxonomies the implementation already agrees on. Inventing a third taxonomy for the documentation would give a map that looks tidy and drifts from the product within a release.
 
-All 471 registered screens and all 1572 endpoints map to exactly one capability. That is a property this generator checks, not a claim: an unmapped screen or endpoint is a failure in `docs:check`.
+All 471 registered screens and all 1576 endpoints map to exactly one capability. That is a property this generator checks, not a claim: an unmapped screen or endpoint is a failure in `docs:check`.
 
 ## Objectives to capabilities
 
@@ -64,6 +64,8 @@ flowchart LR
   OBJ_RETENTION --> CAP_CUSTOMERAPP
   CAP_DESIGNSYSTEM["Design system and reference surfaces<br/>28 screens · 0 endpoints"]
   OBJ_VISIBILITY --> CAP_DESIGNSYSTEM
+  CAP_RESTAURANTS["Restaurant branch operations<br/>0 screens · 4 endpoints"]
+  OBJ_VISIBILITY --> CAP_RESTAURANTS
 ```
 
 ## Capabilities
@@ -88,6 +90,7 @@ flowchart LR
 | CAP-WEBSITE | Public website and acquisition | OBJ-RETENTION | _(screen domain: website)_ | 43 | 7 | 2 | 0 | 0 |
 | CAP-CUSTOMERAPP | Customer mobile application | OBJ-RETENTION | _(screen domain: customerapp)_ | 11 | 11 | 23 | 0 | 0 |
 | CAP-DESIGNSYSTEM | Design system and reference surfaces | OBJ-VISIBILITY | _(screen domain: ui, featuremap)_ | 28 | 0 | 0 | 0 | 0 |
+| CAP-RESTAURANTS | Restaurant branch operations | OBJ-VISIBILITY | _(screen domain: restaurants, restaurant-app)_ | 0 | 0 | 4 | 0 | 0 |
 
 ## Objectives and the benefit each is for
 
@@ -355,6 +358,20 @@ flowchart LR
 | Screen domains | `ui`, `featuremap` |
 | Screens | 28 (0 data-backed) |
 | Endpoints | 0 |
+| Entities | — |
+| Roles with any grant | — |
+| Rule guards | — |
+
+### CAP-RESTAURANTS — Restaurant branch operations
+
+**Objective:** OBJ-VISIBILITY (Give owners operational visibility)
+
+| Aspect | Value |
+| --- | --- |
+| Permission modules | — |
+| Screen domains | `restaurants`, `restaurant-app` |
+| Screens | 0 (0 data-backed) |
+| Endpoints | 4 |
 | Entities | — |
 | Roles with any grant | — |
 | Rule guards | — |

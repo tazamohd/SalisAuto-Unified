@@ -12,7 +12,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-12-22
 
-1207 spec files containing 11501 test cases.
+1211 spec files containing 11564 test cases.
 
 ## What this document claims, and what it does not
 
@@ -22,7 +22,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
-| UNIT_OR_API | 880 | 8288 | Handler behaviour, repository seam, presentation |
+| UNIT_OR_API | 884 | 8351 | Handler behaviour, repository seam, presentation |
 | E2E | 141 | 967 | Whole journeys through the browser, including content assertions |
 | FINANCIAL_INTEGRITY | 64 | 697 | Money arithmetic, VAT, invoice and payment consistency |
 | CONTRACT | 57 | 695 | The shared rule functions both sides depend on |
@@ -35,8 +35,8 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Surface | Suites | Cases |
 | --- | --- | --- |
-| server | 404 | 5155 |
-| app | 603 | 4904 |
+| server | 407 | 5207 |
+| app | 604 | 4915 |
 | browser | 160 | 1099 |
 
 ## Suites
@@ -467,6 +467,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/component/registry-boards.test.tsx` | UNIT_OR_API | 7 | owner, technician |
 | `app/tests/component/registry-technicians.test.tsx` | UNIT_OR_API | 5 | owner, technician |
 | `app/tests/component/reporting-screens.test.tsx` | UNIT_OR_API | 5 | owner |
+| `app/tests/component/restaurant-branch-panel.test.tsx` | UNIT_OR_API | 11 | customer |
 | `app/tests/component/retained-earnings.test.tsx` | UNIT_OR_API | 14 | accountant, advisor |
 | `app/tests/component/RouteLoader.test.tsx` | UNIT_OR_API | 2 | — |
 | `app/tests/component/routing-optimizer.test.tsx` | UNIT_OR_API | 4 | advisor |
@@ -1171,6 +1172,9 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `server/tests/repair-cases.test.ts` | UNIT_OR_API | 14 | technician, accountant, owner |
 | `server/tests/report-collections.test.ts` | UNIT_OR_API | 8 | accountant, technician, manager, owner |
 | `server/tests/repository-swap.test.ts` | UNIT_OR_API | 6 | owner, technician |
+| `server/tests/restaurant-branch.test.ts` | UNIT_OR_API | 20 | — |
+| `server/tests/restaurant-order-flow.test.ts` | UNIT_OR_API | 20 | — |
+| `server/tests/restaurant-promotions.test.ts` | UNIT_OR_API | 12 | — |
 | `server/tests/retention-coverage.test.ts` | UNIT_OR_API | 7 | customer, technician |
 | `server/tests/retention.test.ts` | UNIT_OR_API | 31 | owner, manager, frontdesk, technician, customer |
 | `server/tests/rls-gap-tables.test.ts` | UNIT_OR_API | 7 | — |

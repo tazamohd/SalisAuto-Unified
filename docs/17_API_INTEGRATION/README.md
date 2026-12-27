@@ -9,7 +9,7 @@
 
 # API and integration
 
-**Status:** GENERATED · **Sources as of:** 2026-12-09
+**Status:** GENERATED · **Sources as of:** 2026-12-22
 
 The API surface, per domain, generated from the routers.
 
@@ -48,6 +48,7 @@ The API surface, per domain, generated from the routers.
 | [`endpoints/portaltech.md`](endpoints/portaltech.md) | API — portaltech | generated |
 | [`endpoints/procurement.md`](endpoints/procurement.md) | API — procurement | generated |
 | [`endpoints/quality.md`](endpoints/quality.md) | API — quality | generated |
+| [`endpoints/restaurants.md`](endpoints/restaurants.md) | API — restaurants | generated |
 | [`endpoints/safety.md`](endpoints/safety.md) | API — safety | generated |
 | [`endpoints/settings.md`](endpoints/settings.md) | API — settings | generated |
 | [`endpoints/superadmin.md`](endpoints/superadmin.md) | API — superadmin | generated |

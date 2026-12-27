@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-20",
+  "generatedAt": "2026-12-22",
   "totals": {
     "capabilities": 471,
     "product": 410,
@@ -34,7 +34,7 @@
     "crudUpdate": 75,
     "crudDelete": 47,
     "unregisteredDesigns": 0,
-    "orphanScreenFiles": 0,
+    "orphanScreenFiles": 2,
     "productionReady": 374
   },
   "statusLadder": {

@@ -44,6 +44,7 @@ Every link below is derived from a real identifier — a permission module, a ta
 | OBJ-RETENTION | CAP-WEBSITE | FR-WEBSITE-001 | 0 | 2 | 0 | 43 | 0 | 6 |
 | OBJ-RETENTION | CAP-CUSTOMERAPP | FR-CUSTOMERAPP-001 | 0 | 23 | 0 | 11 | 0 | 12 |
 | OBJ-VISIBILITY | CAP-DESIGNSYSTEM | FR-DESIGNSYSTEM-001 | 0 | 0 | 0 | 28 | 0 | **0** |
+| OBJ-VISIBILITY | CAP-RESTAURANTS | FR-RESTAURANTS-001 | 0 | 4 | 0 | 0 | 0 | **0** |
 
 ## Reverse: from an artefact back to why it exists
 
@@ -62,19 +63,25 @@ Given a table, an endpoint, a permission or a screen, the registries answer the 
 
 The honest part of a traceability matrix is the list of links that do not exist.
 
-### Capabilities with no linked test suite (1 of 18)
+### Capabilities with no linked test suite (2 of 19)
 
 | Capability | Endpoints | Screens |
 | --- | --- | --- |
 | CAP-DESIGNSYSTEM | 0 | 28 |
+| CAP-RESTAURANTS | 4 | 0 |
 
 A capability with endpoints but no linked suite is a real gap. A capability with **no endpoints** — the website, the design system, the feature map — is linked through the screen registry’s end-to-end coverage instead, which is the appropriate evidence for a surface with no API behind it.
 
-### Endpoints with no linked test (0 of 1572)
+### Endpoints with no linked test (4 of 1576)
 
 Linkage is by normalised path — parameters and literal ids wildcarded on both sides — and by HTTP method where the spec states one. A test that exercises an endpoint indirectly, through a golden path or a wrapper that hides the path, will not match, so this over-reports. It is still the right number to drive down.
 
-_None._
+| Method | Path | Permission |
+| --- | --- | --- |
+| POST | `/api/v1/restaurant/branches` | restaurants:e |
+| POST | `/api/v1/restaurant/branches/:id/capabilities` | restaurants:e |
+| GET | `/api/v1/restaurant/branches/:id/order-flow` | restaurants:v |
+| GET | `/api/v1/restaurant/branches/:id/profile` | restaurants:v |
 
 
 ### Rule guards with no test naming them (0 of 33)

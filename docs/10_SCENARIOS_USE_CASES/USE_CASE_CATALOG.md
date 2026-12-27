@@ -11,11 +11,11 @@
 
 # Use case catalogue
 
-**Status:** GENERATED · **Sources as of:** 2026-12-12
+**Status:** GENERATED · **Sources as of:** 2026-12-22
 
 One use case per write endpoint that has behaviour of its own. The generated collection routes — create, update, delete on a described collection — are uniform and are covered by a single pattern rather than 172 near-identical entries; that pattern is stated at the end.
 
-378 behavioural use cases.
+380 behavioural use cases.
 
 | UC | Goal | Primary actor | Permission | Approval | Idempotent | Transactional | Validates | Implemented in |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -337,6 +337,8 @@ One use case per write endpoint that has behaviour of its own. The generated col
 | UC-POST-REPAIR-CASES-ID-VERIFICATION-COMPLETE | POST /repair-cases/:id/verification-complete | accountant, test | insurance:e | — | — | — | — | `server/src/routes/repair-cases.ts` |
 | UC-POST-REPAIR-CASES-ID-VERIFY-HOLDER | POST /repair-cases/:id/verify-holder | accountant, test | insurance:e | — | — | — | yes | `server/src/routes/repair-cases.ts` |
 | UC-POST-REPAIR-CASES-ID-VOID | POST /repair-cases/:id/void | accountant, test | insurance:e | — | — | — | yes | `server/src/routes/repair-cases.ts` |
+| UC-POST-RESTAURANT-BRANCHES | POST /restaurant/branches | — | restaurants:e | — | — | — | yes | `server/src/routes/restaurants.ts` |
+| UC-POST-RESTAURANT-BRANCHES-ID-CAPABILITIES | POST /restaurant/branches/:id/capabilities | — | restaurants:e | — | — | — | yes | `server/src/routes/restaurants.ts` |
 | UC-POST-RETENTION-RUNS | POST /retention/runs | owner, superadmin, test | admin:e | — | — | — | — | `server/src/routes/retention.ts` |
 | UC-POST-SALES-TARGETS | POST /sales-targets | owner, manager, advisor, accountant, frontdesk +1 | invoices:c | — | — | — | yes | `server/src/routes/sales-targets.ts` |
 | UC-DELETE-SALES-TARGETS-ID | DELETE /sales-targets/:id | owner, accountant, test | invoices:d | — | — | — | — | `server/src/routes/sales-targets.ts` |

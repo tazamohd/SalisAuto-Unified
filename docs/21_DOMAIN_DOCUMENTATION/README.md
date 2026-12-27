@@ -9,7 +9,7 @@
 
 # Domain documentation
 
-**Status:** GENERATED · **Sources as of:** 2026-12-09
+**Status:** GENERATED · **Sources as of:** 2026-12-22
 
 One document per business domain, to a single standard.
 
@@ -34,6 +34,7 @@ One document per business domain, to a single standard.
 | [`PORTALS.md`](PORTALS.md) | Domain — Portals and channels | generated |
 | [`PROCUREMENT.md`](PROCUREMENT.md) | Domain — Procurement | generated |
 | [`REPORTING.md`](REPORTING.md) | Domain — Reporting and analytics | generated |
+| [`RESTAURANTS.md`](RESTAURANTS.md) | Domain — Restaurant branch operations | generated |
 | [`VEHICLES.md`](VEHICLES.md) | Domain — Vehicle management | generated |
 | [`WEBSITE.md`](WEBSITE.md) | Domain — Public website and acquisition | generated |
 | [`WORKSHOP.md`](WORKSHOP.md) | Domain — Workshop operations | generated |

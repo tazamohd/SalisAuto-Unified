@@ -36,11 +36,14 @@
     "crudUpdate": 75,
     "crudDelete": 47,
     "unregisteredDesigns": 0,
-    "orphanScreenFiles": 0,
+    "orphanScreenFiles": 2,
     "productionReady": 374
   },
   "unregisteredDesigns": [],
-  "orphanScreenFiles": [],
+  "orphanScreenFiles": [
+    "src/screens/restaurant-app/RestaurantBranchPanel.tsx",
+    "src/screens/restaurant-app/restaurant-bits.ts"
+  ],
   "entries": [
     {
       "screenId": "D-AccountLocked",

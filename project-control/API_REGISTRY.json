@@ -9,11 +9,11 @@
   ],
   "handEdit": "Never. Edit the source, then regenerate.",
   "totals": {
-    "endpoints": 1572,
+    "endpoints": 1576,
     "generated": 757,
-    "explicit": 815,
+    "explicit": 819,
     "unauthenticated": 35,
-    "withPermissionGuard": 1472,
+    "withPermissionGuard": 1476,
     "withOtherNamedGuard": 23,
     "idempotent": 20,
     "withTests": 1572
@@ -53584,6 +53584,156 @@
       "tests": [
         "TS-SERVER-TESTS-WORKSHOP-REPORTS-TEST-TS"
       ]
+    },
+    {
+      "id": "API-POST-RESTAURANT-BRANCHES",
+      "method": "POST",
+      "path": "/api/v1/restaurant/branches",
+      "source": "server/src/routes/restaurants.ts",
+      "kind": "EXPLICIT",
+      "domain": "restaurants",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "restaurants",
+      "permissionAction": "e",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "restaurants",
+          "action": "e"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": true,
+      "contracts": [
+        "restaurant-branch.restaurantBranchCreate"
+      ],
+      "capability": "CAP-RESTAURANTS",
+      "tests": []
+    },
+    {
+      "id": "API-POST-RESTAURANT-BRANCHES-ID-CAPABILITIES",
+      "method": "POST",
+      "path": "/api/v1/restaurant/branches/:id/capabilities",
+      "source": "server/src/routes/restaurants.ts",
+      "kind": "EXPLICIT",
+      "domain": "restaurants",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "restaurants",
+      "permissionAction": "e",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "restaurants",
+          "action": "e"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": true,
+      "contracts": [
+        "restaurant-branch.RestaurantBranchProfile",
+        "restaurant-branch.RestaurantCapability",
+        "restaurant-branch.RestaurantChannel",
+        "restaurant-branch.RestaurantDerivedBranch",
+        "restaurant-branch.RestaurantPaymentMethod",
+        "restaurant-branch.RestaurantSessionKind",
+        "restaurant-branch.RestaurantTipMode",
+        "restaurant-branch.restaurantBranchParams",
+        "restaurant-branch.restaurantCapabilityToggle",
+        "restaurant-order.RestaurantPromotionRule"
+      ],
+      "capability": "CAP-RESTAURANTS",
+      "tests": []
+    },
+    {
+      "id": "API-GET-RESTAURANT-BRANCHES-ID-ORDER-FLOW",
+      "method": "GET",
+      "path": "/api/v1/restaurant/branches/:id/order-flow",
+      "source": "server/src/routes/restaurants.ts",
+      "kind": "EXPLICIT",
+      "domain": "restaurants",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "restaurants",
+      "permissionAction": "v",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "restaurants",
+          "action": "v"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": true,
+      "contracts": [
+        "restaurant-branch.RestaurantCapability",
+        "restaurant-branch.RestaurantChannel",
+        "restaurant-branch.RestaurantDerivedBranch",
+        "restaurant-branch.RestaurantPaymentMethod",
+        "restaurant-branch.RestaurantSessionKind",
+        "restaurant-branch.RestaurantTipMode",
+        "restaurant-branch.restaurantBranchParams",
+        "restaurant-order.RestaurantFlowStep",
+        "restaurant-order.RestaurantOrderFlowResponse",
+        "restaurant-order.RestaurantPromotionRule"
+      ],
+      "capability": "CAP-RESTAURANTS",
+      "tests": []
+    },
+    {
+      "id": "API-GET-RESTAURANT-BRANCHES-ID-PROFILE",
+      "method": "GET",
+      "path": "/api/v1/restaurant/branches/:id/profile",
+      "source": "server/src/routes/restaurants.ts",
+      "kind": "EXPLICIT",
+      "domain": "restaurants",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "restaurants",
+      "permissionAction": "v",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "restaurants",
+          "action": "v"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": true,
+      "contracts": [
+        "restaurant-branch.RestaurantBranchProfile",
+        "restaurant-branch.RestaurantCapability",
+        "restaurant-branch.RestaurantChannel",
+        "restaurant-branch.RestaurantDerivedBranch",
+        "restaurant-branch.RestaurantPaymentMethod",
+        "restaurant-branch.RestaurantSessionKind",
+        "restaurant-branch.RestaurantTipMode",
+        "restaurant-branch.restaurantBranchParams",
+        "restaurant-order.RestaurantPromotionRule"
+      ],
+      "capability": "CAP-RESTAURANTS",
+      "tests": []
     },
     {
       "id": "API-GET-RETENTION-POLICIES",

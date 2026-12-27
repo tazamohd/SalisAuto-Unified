@@ -1,6 +1,6 @@
 # Security architecture
 
-**Status:** NORMATIVE · **Owner:** Security architect · **Scope:** CURRENT · **Last reviewed:** 2026-12-03 against `origin/main` 4bb887113 (approval ceilings re-checked against `ROLE_META`; threat-model rows for references and transitions updated)
+**Status:** NORMATIVE · **Owner:** Security architect · **Scope:** CURRENT · **Last reviewed:** 2026-12-03 against `origin/main` 4bb887113 (approval ceilings re-checked against `ROLE_META`; threat-model rows for references and transitions updated) · **Scope addition:** 2026-12-27 — the restaurant branch routes, one bullet in §7, not a re-review
 
 What protects this system today, which layer each control lives in, and what is not protected. Generated companions to this document — the [RBAC matrix](RBAC_MATRIX.md) and [tenant isolation](TENANT_ISOLATION.md) — carry the data; this one carries the reasoning.
 
@@ -121,3 +121,4 @@ It is also the only role `/auth/switch-role` will act as another one from.
 - **Production security monitoring.** Prometheus alert rules, Alertmanager routing and an on-call roster template exist in `deploy/monitoring/` (see [observability](../29_OPERATIONS_DEVOPS/OBSERVABILITY.md) and [on-call](../29_OPERATIONS_DEVOPS/ON_CALL.md)), but nothing is deployed, so no alert can fire today. There is no SIEM integration.
 - **Compliance sufficiency.** This document describes controls. Whether they satisfy a specific regulation is marked `LEGAL_REVIEW_REQUIRED` in `26_LEGAL_COMPLIANCE/`.
 - **Infrastructure and network security.** Documented only as far as `Dockerfile`, `nginx.conf` and the deployment configs show it.
+- **The restaurant vertical's routes are guarded by a module the matrix does not hold.** `server/src/routes/restaurants.ts` calls `requirePermission(principal, 'restaurants', …)`, and `restaurants` is not one of the modules the server enforces, so every branch endpoint fails closed with 403 for every caller. The failure mode is the safe one — no route is left unguarded and no tenant boundary is crossed — but the vertical is unreachable until the permission matrix gains the module and the grant rows that belong to it, and the matrix is asserted identical in `packages/contract/src/rbac.ts` and `app/src/data/rbac.ts`.

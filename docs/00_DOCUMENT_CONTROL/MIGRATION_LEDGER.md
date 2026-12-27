@@ -8,15 +8,15 @@
 
 # Migration ledger
 
-**Status:** GENERATED · **Sources as of:** 2026-12-17
+**Status:** GENERATED · **Sources as of:** 2026-12-22
 
-Every one of the 643 documents outside the numbered architecture, with its disposition. The reasoning is in the [migration manifest](DOCUMENTATION_MIGRATION_MANIFEST.md); the rules that produce each row are `tools/docs/lib/migration.mjs`. A legacy document with no rule fails `docs:check`.
+Every one of the 644 documents outside the numbered architecture, with its disposition. The reasoning is in the [migration manifest](DOCUMENTATION_MIGRATION_MANIFEST.md); the rules that produce each row are `tools/docs/lib/migration.mjs`. A legacy document with no rule fails `docs:check`.
 
 ## Totals
 
 | Action | Documents | Meaning |
 | --- | --- | --- |
-| `KEEP` | 314 | Accurate and correctly placed. Stays; indexed from its numbered section. |
+| `KEEP` | 315 | Accurate and correctly placed. Stays; indexed from its numbered section. |
 | `MOVE` | 276 | Accurate, wrong place. Relocate into the target section unchanged. |
 | `MERGE` | 11 | Overlaps a surviving document. Fold the accurate content in; archive the rest. |
 | `SPLIT` | 1 | Covers several sections. Divide along the section boundaries. |
@@ -538,6 +538,12 @@ Already executed and still in the tree as a pointer: 1. Already moved to `99_ARC
 | [`orchestration/README.md`](../orchestration/README.md) | SALIS AUTO — backlog orchestration plan | `KEEP` | `04_PROJECT_MANAGEMENT` | Execution plan for the remediation backlog: agent guide, lane assignments, decision gates and the append-only run log. A living working record beside tasks/. |
 | [`orchestration/RUN-LOG.md`](../orchestration/RUN-LOG.md) | Run log | `KEEP` | `04_PROJECT_MANAGEMENT` | Execution plan for the remediation backlog: agent guide, lane assignments, decision gates and the append-only run log. A living working record beside tasks/. |
 | [`orchestration/S-04-CREDENTIAL-EXPOSURE-RUNBOOK.md`](../orchestration/S-04-CREDENTIAL-EXPOSURE-RUNBOOK.md) | S-04 — the committed database dump: purge and rotation runbook | `KEEP` | `19_SECURITY` | Purge-and-rotation runbook for the committed database dump (S-04); a security procedure awaiting the owner, indexed from the security section. |
+
+### `docs/plans/`
+
+| Document | Title | Action | Target | Why |
+| --- | --- | --- | --- | --- |
+| [`plans/RESTAURANT-DYNAMIC-CONFIG.md`](../plans/RESTAURANT-DYNAMIC-CONFIG.md) | Restaurant management — branch configuration (Canada) | `KEEP` | `05_PLANNING` | Per-vertical build plans written as the work lands; currently the restaurant branch configuration plan, derived from the owner recording. Living planning record, correctly placed; indexed from the planning section. |
 
 ### `docs/project-management/agile/`
 

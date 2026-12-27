@@ -2014,4 +2014,33 @@ export const AR_OVERRIDES_4: Record<string, string> = {
   "Download example": "تنزيل مثال",
   "Money is in halalas (18.40 SAR is 1840). From Excel, save as CSV UTF-8. Up to this many rows per file:":
     "المبالغ بالهللات (18.40 ريال = 1840). من Excel احفظ الملف بصيغة CSV UTF-8. الحد الأقصى للصفوف في الملف:",
+  // ── Restaurant management · branch configuration panel (2026-12) ──
+  // The branch panel's own strings: the capability drop-down, the derived
+  // panels and the sentences that say what the server did not derive.
+  "Start from": "ابدأ من",
+  "Template to clone": "قالب لنسخه",
+  "Capabilities": "القدرات",
+  "No tip": "بدون بقشيش",
+  "Tip": "البقشيش",
+  "Kitchens": "المطابخ",
+  "Dining tables": "طاولات الطعام",
+  "Printer": "الطابعة",
+  "Staffing": "التوظيف",
+  "Payments and tips": "المدفوعات والبقشيش",
+  "Promotions": "العروض الترويجية",
+  "Order flow": "مسار الطلب",
+  "Branch configuration": "إعداد الفرع",
+  "Stations and ticket routing": "المحطات وتوجيه التذاكر",
+  "No order channels yet": "لا توجد قنوات طلب بعد",
+  "This branch takes no orders yet. Turn a channel on above to open it.":
+    "لا يستقبل هذا الفرع الطلبات بعد. فعّل إحدى القنوات أعلاه لفتحه.",
+  "The server has derived no staff for this branch.": "لم يستنتج الخادم أي موظف لهذا الفرع.",
+  "The server has routed no station for this branch.": "لم يوجّه الخادم أي محطة لهذا الفرع.",
+  "The server has derived no session for this branch.": "لم يستنتج الخادم أي جلسة لهذا الفرع.",
+  "The server has derived no payment method for this branch.": "لم يستنتج الخادم أي وسيلة دفع لهذا الفرع.",
+  "The server has derived no promotion for this branch.": "لم يستنتج الخادم أي عرض ترويجي لهذا الفرع.",
+  "The branch could not be loaded.": "تعذّر تحميل الفرع.",
+  "The branch could not be created.": "تعذّر إنشاء الفرع.",
+  "The capability could not be changed.": "تعذّر تغيير القدرة.",
+  "The order flow could not be loaded.": "تعذّر تحميل مسار الطلب.",
 }

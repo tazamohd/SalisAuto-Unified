@@ -49,17 +49,26 @@ const CAPABILITIES = [
   { id: 'CAP-PORTALS', name: 'Portals and channels', modules: ['portaltech', 'portalcustomer', 'portalsupplier', 'portalprocure', 'kiosk'], domains: ['portals'], objective: 'OBJ-RETENTION' },
   { id: 'CAP-AI', name: 'AI and automation', modules: ['ai', 'aiadmin'], objective: 'OBJ-THROUGHPUT' },
   { id: 'CAP-PLATFORM', name: 'Administration and platform', modules: ['admin', 'departments', 'settings', 'superadmin', 'dashboard', 'network', 'ungated', 'platform'], domains: ['admin'], objective: 'OBJ-CONTROL' },
-  // Four capabilities carry screens but no permission module of their own.
+  // Five capabilities carry screens but no permission module of their own.
   // The screen registry files them under `surface` and `domain` instead:
   // authentication is pre-authorization by definition, the public website is
-  // unauthenticated, the customer app renders inside the portal's module, and
-  // the design system is not a business surface. `surfaces` is the claim these
-  // four make on a whole rendering surface (see capabilityOfScreen below);
+  // unauthenticated, the customer app renders inside the portal's module, the
+  // design system is not a business surface, and the restaurant plane has no
+  // module in the enforced enum yet. `surfaces` is the claim the first four
+  // make on a whole rendering surface (see capabilityOfScreen below);
   // `domains` is the fallback for a screen whose module says nothing.
   { id: 'CAP-IDENTITY', name: 'Identity and access', modules: [], domains: ['auth'], surfaces: ['auth'], objective: 'OBJ-CONTROL', gate: 'with no permission module of its own — the identity plane is pre-authorization, and its routes are gated by the caller holding their own session' },
   { id: 'CAP-WEBSITE', name: 'Public website and acquisition', modules: [], domains: ['website'], surfaces: ['public'], objective: 'OBJ-RETENTION', gate: 'with no permission module of its own — the public website is unauthenticated' },
   { id: 'CAP-CUSTOMERAPP', name: 'Customer mobile application', modules: [], domains: ['customerapp'], surfaces: ['customer-app'], objective: 'OBJ-RETENTION', gate: "with no permission module of its own — the customer app renders inside the portal's `portalcustomer` module" },
   { id: 'CAP-DESIGNSYSTEM', name: 'Design system and reference surfaces', modules: [], domains: ['ui', 'featuremap'], surfaces: ['reference'], objective: 'OBJ-VISIBILITY', gate: 'with no permission module of its own — the design system is not a business surface' },
+  /* The restaurant plane is the fifth: branches, sessions, tickets, promotions
+   * and the branch panel are implemented, but `restaurants` is not yet a module
+   * in the 39-module enum the server enforces, so `requirePermission(principal,
+   * 'restaurants', …)` fails closed and every branch endpoint answers 403 until
+   * the RBAC matrix gains it. It owns the route domain and the screen domain
+   * instead — the treatment the identity plane already gets — rather than
+   * claiming a permission no code enforces. */
+  { id: 'CAP-RESTAURANTS', name: 'Restaurant branch operations', modules: [], domains: ['restaurants', 'restaurant-app'], objective: 'OBJ-VISIBILITY', gate: 'with no permission module of its own yet — `restaurants` is not in the enforced module enum, so its endpoints fail closed (403) until the RBAC matrix gains it' },
 ]
 
 /* ── BLK-013 pack T: time & attendance ── */
@@ -135,6 +144,10 @@ function capabilityOfEndpoint(endpoint) {
    * is attributed by it. Claiming a module here would put a permission in the
    * documentation that no code enforces. */
   if (endpoint.domain === 'auth') return DOMAIN_CAPABILITY.get('auth') ?? null
+  /* The restaurant plane is the same case as the identity plane: `restaurants`
+   * is a route domain today, not a module in the enforced enum, so the domain
+   * is what owns its endpoints until the RBAC matrix gains the module. */
+  if (endpoint.domain === 'restaurants') return DOMAIN_CAPABILITY.get('restaurants') ?? null
   return MODULE_CAPABILITY.get(endpoint.domain) ?? null
 }
 

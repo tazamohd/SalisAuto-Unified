@@ -233,3 +233,7 @@ export * from './zatca-admin'
 /* -- HR: employee cost breakdown -- */
 export * from './employee-cost'
 /* -- end employee cost breakdown -- */
+/* -- Restaurant management (Canada): the branch capabilities and the order -- */
+export * from './restaurant-branch'
+export * from './restaurant-order'
+/* -- end restaurant management -- */

@@ -47,11 +47,11 @@
     }
   ],
   "totals": {
-    "capabilities": 18,
+    "capabilities": 19,
     "screensMapped": 471,
     "screensTotal": 471,
-    "endpointsMapped": 1572,
-    "endpointsTotal": 1572
+    "endpointsMapped": 1576,
+    "endpointsTotal": 1576
   },
   "capabilities": [
     {
@@ -2858,6 +2858,32 @@
         "D-UI.TableView",
         "D-UI.TimelineView"
       ],
+      "dataBackedScreens": 0,
+      "entities": [],
+      "rules": [],
+      "roles": [],
+      "goldenPaths": []
+    },
+    {
+      "id": "CAP-RESTAURANTS",
+      "name": "Restaurant branch operations",
+      "modules": [],
+      "domains": [
+        "restaurants",
+        "restaurant-app"
+      ],
+      "objective": "OBJ-VISIBILITY",
+      "gate": "with no permission module of its own yet — `restaurants` is not in the enforced module enum, so its endpoints fail closed (403) until the RBAC matrix gains it",
+      "objectiveName": "Give owners operational visibility",
+      "endpointCount": 4,
+      "endpoints": [
+        "API-POST-RESTAURANT-BRANCHES",
+        "API-POST-RESTAURANT-BRANCHES-ID-CAPABILITIES",
+        "API-GET-RESTAURANT-BRANCHES-ID-ORDER-FLOW",
+        "API-GET-RESTAURANT-BRANCHES-ID-PROFILE"
+      ],
+      "screenCount": 0,
+      "screens": [],
       "dataBackedScreens": 0,
       "entities": [],
       "rules": [],
