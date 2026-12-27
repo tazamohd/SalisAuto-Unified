@@ -245,7 +245,7 @@ describe('RAC9 · the reported authority matches what the post route does', () =
     const paid = await harness.app.inject({
       method: 'POST',
       url: `/api/v1/accounting/supplier-bills/${payable._id}/payments`,
-      headers: { authorization: `Bearer ${acting}`, 'idempotency-key': 'rac9-impersonated-pay' },
+      headers: { authorization: `Bearer ${acting}`, 'idempotency-key': `pay-${Date.now()}` },
       payload: { method: 'Cash', amountHalalas: 100 },
     })
     expect(paid.statusCode, paid.body).toBe(403)
