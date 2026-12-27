@@ -14,8 +14,8 @@
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| GET | `/api/v1/customers` | customers:? | token | `customers` | — | 48 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| POST | `/api/v1/customers` | customers:? | token | `customers` | — | 59 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/customers` | customers:? | token | `customers` | — | 49 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| POST | `/api/v1/customers` | customers:? | token | `customers` | — | 60 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | DELETE | `/api/v1/customers/:id` | customers:? | token | `customers` | — | 11 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/customers/:id` | customers:? | token | `customers` | — | 16 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | PATCH | `/api/v1/customers/:id` | customers:? | token | `customers` | — | 11 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |

@@ -157,27 +157,29 @@ test.describe('Public routes load without auth', () => {
 })
 
 test.describe('Role-based nav visibility', () => {
-  /** Only test roles that reach the dashboard with an aside. Some roles
-   *  (like cashier) may redirect or render a different shell. */
-  const cases: { role: string; group: string; visible: boolean }[] = [
-    { role: 'owner', group: 'ACCOUNTING', visible: true },
-    { role: 'technician', group: 'ACCOUNTING', visible: false },
-    { role: 'owner', group: 'WORKSHOP', visible: true },
+  /** Each role is checked in the menu it is actually drawn: the operational
+   *  sidebar, or for a technician their own menu, since the dashboard sends
+   *  them to it (RT5). The viewport is pinned so the mobile project draws it
+   *  too, and a missing menu fails rather than skipping the assertion. */
+  test.use({ viewport: { width: 1280, height: 720 } })
+
+  const SIDEBAR = 'aside'
+  const TECHNICIAN_MENU = '[data-shell-nav="rail"]'
+
+  const cases: { role: string; group: string; visible: boolean; menu: string }[] = [
+    { role: 'owner', group: 'ACCOUNTING', visible: true, menu: SIDEBAR },
+    { role: 'technician', group: 'ACCOUNTING', visible: false, menu: TECHNICIAN_MENU },
+    { role: 'owner', group: 'WORKSHOP', visible: true, menu: SIDEBAR },
   ]
 
-  for (const { role, group, visible } of cases) {
+  for (const { role, group, visible, menu } of cases) {
     test(`${role} ${visible ? 'sees' : 'does not see'} ${group}`, async ({ browser }) => {
       const ctx = await browser.newContext()
       await seedRole(ctx, role)
       const page = await ctx.newPage()
       await gotoReady(page, '/dashboard')
-      const asideCount = await page.locator('aside').count()
-      if (asideCount === 0) {
-        // This role does not render the operational sidebar — skip the check
-        await ctx.close()
-        return
-      }
-      const sidebar = await page.locator('aside').innerText()
+      await expect(page.locator(menu)).toBeVisible()
+      const sidebar = await page.locator(menu).innerText()
       if (visible) {
         expect(sidebar.toUpperCase()).toContain(group)
       } else {
