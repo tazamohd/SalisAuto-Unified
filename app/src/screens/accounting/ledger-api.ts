@@ -52,7 +52,7 @@ export const ledger = {
   entryLines(id: string) {
     return require().entryLines(id)
   },
-  reverseEntry(id: string, input: { reason: string; entryDate?: string }) {
+  reverseEntry(id: string, input: { reason: string; entryDate?: string; acknowledgeNegativeBalance?: boolean }) {
     return require().reverseEntry(id, input)
   },
   periods(months?: number) {
@@ -211,4 +211,11 @@ export function ledgerFailureMessage(
     return error.message || fallback
   }
   return error instanceof Error ? error.message : fallback
+}
+
+/** True when the server refused an entry only because it would leave a bank or
+ *  cash account below zero: the one refusal the poster may answer with "yes, it
+ *  is meant to" (`acknowledgeNegativeBalance` in the contract). */
+export function asksAboutNegativeBalance(error: unknown): boolean {
+  return error instanceof RepositoryError && error.field === 'acknowledgeNegativeBalance'
 }
