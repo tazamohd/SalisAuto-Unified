@@ -74,7 +74,7 @@ async function issueInvoice(customerId: string, name: string): Promise<{ _id: st
     'POST',
     '/invoices',
     owner,
-    { customerId, customerName: name, dueDate: '2027-06-30', lines: [{ description: 'Service', kind: 'labour', qty: 1, unitPriceHalalas: 10_000 }] },
+    { customerId, customerName: name, dueDate: '2031-12-31', lines: [{ description: 'Service', kind: 'labour', qty: 1, unitPriceHalalas: 10_000 }] },
     key(),
   )
   expect(created.statusCode, created.body).toBe(201)
@@ -347,7 +347,7 @@ describe('POST /accounting/payments · the Register Payment wizard', () => {
       'POST',
       '/invoices',
       await harness.token('owner'),
-      { customerId: c.id, customerName: 'AP Wizard Refusals', dueDate: '2027-06-30', lines: [{ description: 'Service', kind: 'labour', qty: 1, unitPriceHalalas: 10_000 }] },
+      { customerId: c.id, customerName: 'AP Wizard Refusals', dueDate: '2031-12-31', lines: [{ description: 'Service', kind: 'labour', qty: 1, unitPriceHalalas: 10_000 }] },
       key(),
     )
     const refused = await wizard({ paymentType: 'inbound', invoiceIds: [(draft.json() as { _id: string })._id] })

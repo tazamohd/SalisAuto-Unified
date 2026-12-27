@@ -130,7 +130,7 @@ async function issuedInvoice(client: ReturnType<typeof online>) {
       undefined,
       {
         customerName: 'Coverage Card Payer',
-        dueDate: '2026-12-31',
+        dueDate: '2031-12-31',
         lines: [{ description: 'Brake service', kind: 'labour', qty: 1, unitPriceHalalas: 100_000 }],
       },
       idemKey('cov-inv'),

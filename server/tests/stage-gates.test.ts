@@ -130,7 +130,7 @@ async function signOffDelivery(jobId: string, customerName: string): Promise<voi
 }
 
 async function issuedInvoiceFor(jobId: string, customerName: string): Promise<string> {
-  const created = await send('POST', '/invoices', owner, { jobCardId: jobId, customerName, dueDate: '2026-12-31', lines: [LINE] })
+  const created = await send('POST', '/invoices', owner, { jobCardId: jobId, customerName, dueDate: '2031-12-31', lines: [LINE] })
   expect(created.statusCode, created.body).toBe(201)
   const invoiceId = (created.json() as { _id: string })._id
   const issued = await send('POST', `/invoices/${invoiceId}/issue`, owner)

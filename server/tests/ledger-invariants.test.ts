@@ -135,7 +135,7 @@ describe('invoices: paid stays within 0..total', () => {
     const accountant = await harness.token('accountant')
     const created = await post('/invoices', accountant, {
       customerName: 'Ledger Invariant Customer',
-      dueDate: '2026-12-31',
+      dueDate: '2031-12-31',
       lines: [{ description: 'Labour', kind: 'labour', qty: 1, unitPriceHalalas: 100_000 }],
     })
     expect(created.statusCode, created.body).toBe(201)
@@ -463,7 +463,7 @@ describe('journal entries: the lines balance', () => {
     const accountant = await harness.token('accountant')
     const created = await post('/invoices', accountant, {
       customerName: 'Posting Path Customer',
-      dueDate: '2026-12-31',
+      dueDate: '2031-12-31',
       lines: [
         { description: 'Pads', kind: 'part', qty: 1, unitPriceHalalas: 45_000 },
         { description: 'Labour, 1.5h', kind: 'labour', qty: 1.5, unitPriceHalalas: 15_000 },

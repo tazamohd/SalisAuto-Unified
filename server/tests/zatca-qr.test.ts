@@ -81,7 +81,7 @@ async function createInvoice(token: string, unitPriceHalalas = 100_000) {
     url: '/api/v1/invoices',
     ...json(token, {
       customerName: 'Ahmed Al-Rashid',
-      dueDate: '2026-09-01',
+      dueDate: '2031-12-31',
       lines: [{ description: 'Brake pads', kind: 'part', qty: 1, unitPriceHalalas }],
     }),
   })

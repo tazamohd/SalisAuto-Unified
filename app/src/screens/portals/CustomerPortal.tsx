@@ -13,6 +13,8 @@ import { StatusBadge } from '@/components/ui/Badge'
 import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
+import { invoiceIsLate } from '@/screens/finance/invoice-status'
+import { InvoiceStatusBadge } from '@/screens/registry/badges'
 import { useCollection } from '@/data/useCollection'
 import { railIndexFor, type JobRow } from '@/screens/workshop/stages'
 import {
@@ -308,9 +310,8 @@ export function CustomerPortal() {
                     <span className="text-xs font-semibold text-orange-ink">
                       {t('Balance')} <Money sar={balance} bare className="text-xs" />
                     </span>
-                  ) : (
-                    <StatusBadge value={invoice.status} label={t(invoice.status)} />
-                  )}
+                  ) : null}
+                  <InvoiceStatusBadge value={invoice.status} late={invoiceIsLate(invoice)} />
                 </span>
               </li>
             )

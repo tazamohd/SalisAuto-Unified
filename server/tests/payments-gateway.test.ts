@@ -114,7 +114,7 @@ async function issuedInvoice(app: FastifyInstance, bearer: string, unitPriceHala
     bearer,
     {
       customerName: 'Card Payer',
-      dueDate: '2026-12-31',
+      dueDate: '2031-12-31',
       lines: [{ description: 'Brake service', kind: 'labour', qty: 1, unitPriceHalalas }],
     },
     `inv-${Math.random().toString(36).slice(2)}`,
