@@ -196,3 +196,34 @@ describe('NewCustomer', () => {
     expect(screen.queryByRole('button', { name: /Save customer and vehicle/ })).toBeNull()
   })
 })
+
+describe('the plate on the new customer page', () => {
+  const start = () => {
+    renderScreen(NewCustomer, { role: 'frontdesk', route: '/customers/new' })
+    fillMobile('0551112233')
+    fill(/Full name/, 'New Person')
+    fillVehicle()
+  }
+
+  it('says why a plate with a letter no plate carries is refused', () => {
+    start()
+    fill('Plate letters', 'ABC')
+    expect(save()).toBeDisabled()
+    expect(screen.getByText(/This is not a Saudi plate/)).toBeInTheDocument()
+    fill('Plate letters', 'ا ب ح')
+    fill('Plate digits', '١٢٣٤')
+    expect(save()).toBeEnabled()
+  })
+
+  it('takes a foreign plate whole as Other plate, and sends the choice', async () => {
+    create.customers.mockResolvedValue({ _id: '01J00000000000000000000NEW', name: 'New Person' })
+    create.vehicles.mockResolvedValue({ _id: '01HVEH' })
+    start()
+    fireEvent.click(screen.getByRole('checkbox', { name: /Other plate/ }))
+    expect(save()).toBeDisabled()
+    fill('Plate', 'DXB A 54321')
+    fireEvent.click(save())
+    await waitFor(() => expect(create.vehicles).toHaveBeenCalledTimes(1))
+    expect(create.vehicles.mock.calls[0]![0].input).toMatchObject({ plate: 'DXB A 54321', plateOther: true })
+  })
+})

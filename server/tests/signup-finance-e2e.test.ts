@@ -101,7 +101,7 @@ describe('a fresh tenant, from sign-up to a paid invoice', () => {
     const customerId = customer.json()._id as string
 
     const vehicle = await call('POST', '/vehicles', {
-      plate: 'ABC 1234',
+      plate: 'ABJ 1234',
       makeModel: 'Toyota Camry 2022',
       customerId,
       ownerName: 'Khalid Al-Mutairi',

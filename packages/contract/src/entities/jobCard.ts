@@ -5,7 +5,7 @@
  *  modelled: `status` for the board, `stage` for the gate machine, because a
  *  gate cannot be skipped and the board must still say `in_progress`. */
 import { z } from 'zod'
-import { isoDateTime, nonEmpty, plate, ulid } from '../primitives'
+import { isoDateTime, nonEmpty, plate, plateOther, ulid } from '../primitives'
 import { arrivalSignature } from './arrivalSignoff'
 import { appRow } from './common'
 import { odometerOverride } from './odometer'
@@ -118,6 +118,7 @@ export const jobCardCreate = z.object({
    *  or registers it, when the caller may add vehicles — and stores the link
    *  in `vehicleId`. Ignored when `vehicleId` is sent. */
   vehiclePlate: plate.optional(),
+  plateOther,
   vehicleLabel: nonEmpty.max(120),
   vehicleBrand: nonEmpty.max(60).optional(),
   /* `nullable`: the update is `partial()` of this shape and a PATCH is JSON,

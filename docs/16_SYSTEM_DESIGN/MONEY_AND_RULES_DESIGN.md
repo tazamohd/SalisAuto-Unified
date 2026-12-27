@@ -8,7 +8,7 @@
 
 # Money and business-rule design
 
-**Status:** GENERATED · **Sources as of:** 2026-12-26
+**Status:** GENERATED · **Sources as of:** 2026-12-27
 
 ## Money is an integer count of halalas
 
@@ -130,6 +130,14 @@ A rule that lives only in a component is a rule a second component will contradi
 | BR-PAYABLES-apAgingBucket | The aging bucket of a bill due on `dueDate`, as of `asOf`. Days past due is `asOf − dueDate`. Zero or fewer (not yet due, or due today) is `current`; then 1–30, 31–60, 61–90, and over 90. The server's summary computes the same CASE in SQL (`routes/payables.ts`), and `server/tests/supplier-bills.test.ts` holds the two to the same fixtures. | HELPER | payables | `payables.ts` |
 | BR-PAYABLES-checkBillPaidOn | A payment's date lies between the bill's own date and today, both inclusive. Before `billDate` there was nothing to pay: the supplier's tax invoice did not exist, and the ledger would carry a Dr 2000 settling a payable that was only credited later. After `today` it is a payment not yet made, and the entry would sit in a period nobody has reached. All three are plain `YYYY-MM-DD` calendar dates, so the string comparison is the date comparison. No clock here: the caller passes `today` — the server its Riyadh calendar date (`riyadhToday` in `routes/payables.ts`), the screen the same. The field is the route's own body field, `paidOn`. | GUARD | payables | `payables.ts` |
 | BR-PAYABLES-checkBillPayment | A payment against a bill may not exceed what is still owed on it, and must move something. The field is the route's own body field, `amountHalalas`. | GUARD | payables | `payables.ts` |
+| BR-PLATES-isSaudiPlate | `isSaudiPlate` | HELPER | plates | `plates.ts` |
+| BR-PLATES-normalizeSaudiPlate | `ABJ 1234`, whatever way an ordinary Saudi plate was typed, or null when the text is not one. Spacing and the separators `plateKey` ignores do not count. | HELPER | plates | `plates.ts` |
+| BR-PLATES-PLATE_FORMAT_HINT | Shown beside the box, and said when a plate is refused. English source strings: the app's catalogue carries the Arabic, and the server sends both. | CONSTANT | plates | `plates.ts` |
+| BR-PLATES-PLATE_FORMAT_REFUSAL | `PLATE_FORMAT_REFUSAL` | CONSTANT | plates | `plates.ts` |
+| BR-PLATES-PLATE_FORMAT_REFUSAL_AR | `PLATE_FORMAT_REFUSAL_AR` | CONSTANT | plates | `plates.ts` |
+| BR-PLATES-plateAccepted | Whether a new or changed plate may be saved. `saved` is the plate the record already carries: an old plate is never re-judged while it stays the same. | HELPER | plates | `plates.ts` |
+| BR-PLATES-SAUDI_PLATE_LETTERS | The 17 letters, each Arabic letter with the Latin one printed beside it. | CONSTANT | plates | `plates.ts` |
+| BR-PLATES-saudiPlateKeys | Every `plate_key` an ordinary Saudi plate may already be stored under: a plate saved before it had one written form keeps the alphabet and the order it was typed in. Empty for a plate that does not follow the format. | HELPER | plates | `plates.ts` |
 | BR-PREDICTIVE-marginBps | Gross margin on the sell price, `(price − cost) / price`, in basis points rounded toward zero. `null` when either figure is missing or the price is not positive — a margin on a zero price is not a number. | HELPER | predictive | `predictive.ts` |
 | BR-PREDICTIVE-marginSuggestion | Where a part's margin sits against the organization's target band, and the price that would bring it to the nearest edge. A suggestion only — nothing here changes a price. `null` when the margin cannot be computed or the band is inverted. | HELPER | predictive | `predictive.ts` |
 | BR-PREDICTIVE-priceForMarginBps | The lowest whole-halala sell price that earns at least `targetBps` gross margin on `costHalalas`. `null` for a target of 100 % or more, which no finite price reaches. | HELPER | predictive | `predictive.ts` |

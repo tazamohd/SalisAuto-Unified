@@ -72,6 +72,7 @@ describe('Golden Path 1 · new customer to paid invoice', () => {
     // 2. Their vehicle arrives with the check-in odometer reading.
     const vehicle = await send('POST', '/vehicles', owner, {
       plate,
+      plateOther: true,
       makeModel: vehicleLabel,
       customerId,
       mileageKm: 48213,

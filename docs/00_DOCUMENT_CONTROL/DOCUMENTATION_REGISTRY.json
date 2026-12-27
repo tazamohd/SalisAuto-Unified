@@ -816,7 +816,7 @@
     {
       "path": "12_UML_BPMN_MODELS/STATE_MACHINES.md",
       "section": "12_UML_BPMN_MODELS",
-      "bytes": 105333,
+      "bytes": 105394,
       "lines": 2441,
       "type": "GENERATED",
       "archived": false,
@@ -948,8 +948,8 @@
     {
       "path": "16_SYSTEM_DESIGN/MONEY_AND_RULES_DESIGN.md",
       "section": "16_SYSTEM_DESIGN",
-      "bytes": 65869,
-      "lines": 245,
+      "bytes": 67212,
+      "lines": 253,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1443,7 +1443,7 @@
     {
       "path": "17_API_INTEGRATION/endpoints/vehicles.md",
       "section": "17_API_INTEGRATION",
-      "bytes": 21987,
+      "bytes": 21988,
       "lines": 172,
       "type": "GENERATED",
       "archived": false,
@@ -1806,7 +1806,7 @@
     {
       "path": "21_DOMAIN_DOCUMENTATION/VEHICLES.md",
       "section": "21_DOMAIN_DOCUMENTATION",
-      "bytes": 18341,
+      "bytes": 18342,
       "lines": 339,
       "type": "GENERATED",
       "archived": false,
@@ -1927,8 +1927,8 @@
     {
       "path": "27_TESTING_VALIDATION/TEST_CATALOG.md",
       "section": "27_TESTING_VALIDATION",
-      "bytes": 120749,
-      "lines": 1438,
+      "bytes": 120973,
+      "lines": 1441,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,

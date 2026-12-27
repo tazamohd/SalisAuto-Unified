@@ -44,6 +44,10 @@ export default defineConfig({
       '@contract/rules/procurement': fileURLToPath(
         new URL('../packages/contract/src/rules/procurement', import.meta.url),
       ),
+      // The Saudi plate rule alone, mirroring vite.config.ts.
+      '@contract/rules/plates': fileURLToPath(
+        new URL('../packages/contract/src/rules/plates', import.meta.url),
+      ),
       // The permission-matrix entity alone, mirroring vite.config.ts.
       '@contract/rbac-matrix': fileURLToPath(
         new URL('../packages/contract/src/entities/rbac-matrix', import.meta.url),

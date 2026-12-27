@@ -121,6 +121,8 @@ test.describe('Live API — write integrity (Batch 1)', () => {
 
     const dialog = page.getByRole('dialog')
     await dialog.locator('input[name="plate"]').fill(plate)
+    // More digits than a Saudi plate has, so the plate stays unique per run.
+    await dialog.getByRole('checkbox', { name: /Other plate/ }).check()
     await dialog.locator('input[name="makeModel"]').fill('Toyota Camry 2026')
     await dialog.getByRole('button', { name: /Add Vehicle/ }).click()
     await expect(dialog).toBeHidden()
@@ -303,7 +305,7 @@ test.describe('Live API — write integrity (Batch 1)', () => {
     const token = await apiToken(request)
     const createdResponse = await request.post('/api/v1/vehicles', {
       headers: { authorization: `Bearer ${token}` },
-      data: { plate, makeModel: 'Toyota Camry 2026', mileageKm: 100 },
+      data: { plate, plateOther: true, makeModel: 'Toyota Camry 2026', mileageKm: 100 },
     })
     expect(createdResponse.status(), await createdResponse.text()).toBe(201)
     const created = (await createdResponse.json()) as ApiRow

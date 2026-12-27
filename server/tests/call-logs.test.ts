@@ -135,12 +135,12 @@ beforeAll(async () => {
 
   vehicleA = (
     await created(
-      await req('POST', '/vehicles', owner, { plate: 'CAL 1001', makeModel: 'Toyota Camry 2022', customerId: customerA.id }),
+      await req('POST', '/vehicles', owner, { plate: 'KAL 1001', makeModel: 'Toyota Camry 2022', customerId: customerA.id }),
     )
   )._id as string
   vehicleB = (
     await created(
-      await req('POST', '/vehicles', owner, { plate: 'CAL 2002', makeModel: 'Nissan Patrol 2021', customerId: customerB.id }),
+      await req('POST', '/vehicles', owner, { plate: 'KAL 2002', makeModel: 'Nissan Patrol 2021', customerId: customerB.id }),
     )
   )._id as string
 
@@ -155,7 +155,7 @@ beforeAll(async () => {
         customerName: customerA.name,
         vehicleId: vehicleA,
         vehicleLabel: 'Toyota Camry 2022',
-        plate: 'CAL 1001',
+        plate: 'KAL 1001',
         serviceLabel: 'Oil change',
         bay: 'Call Bay 1',
       }),
@@ -498,7 +498,7 @@ describe('call logs · links are same-org and their labels come from the row', (
     })
     expect(row.customerId).toBe(customerA.id)
     expect(row.customerName).toBe(customerA.name)
-    expect(row.vehicleLabel).toBe('Toyota Camry 2022 · CAL 1001')
+    expect(row.vehicleLabel).toBe('Toyota Camry 2022 · KAL 1001')
     expect(row.appointmentLabel).toBe('2031-03-04 10:30 AM')
     expect(row.jobCode).toBe(jobA.code)
   })

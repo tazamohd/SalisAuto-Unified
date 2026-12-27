@@ -22,6 +22,7 @@ import {
 } from 'drizzle-orm'
 import type { PgColumn } from 'drizzle-orm/pg-core'
 import type { ListQuery, PageMeta } from '@salis/contract'
+import { saudiPlateKeys } from '@salis/contract/rules'
 import { badRequest, notFound } from './http/errors'
 import type { CollectionDef, RelationSearch } from './registry'
 /* OC-02: sealed columns are searched through a keyed blind index. */
@@ -96,6 +97,9 @@ export async function listRows(
   if (query.q) {
     const term = `%${query.q.replace(/[%_]/g, (m: string) => `\\${m}`)}%`
     const matches: SQL[] = []
+    /* A whole Saudi plate also finds its other spellings: it is stored in Latin
+     * letters even when it was typed, and is searched for, in Arabic. */
+    const plateKeys = saudiPlateKeys(query.q)
     for (const name of def.search) {
       /* A sealed column (OC-02) holds ciphertext, so `ilike` over it matches
        * nothing — and would do so *silently*, which is the failure mode worth
@@ -117,6 +121,9 @@ export async function listRows(
       }
       const col = cols[name]
       if (col) matches.push(ilike(col, term))
+      if (col && name === 'plate' && plateKeys.length > 0) {
+        matches.push(inArray(sql`public.salis_plate_key(${col})`, plateKeys))
+      }
     }
     /* The related rows: a journal entry is also found by the accounts it
      * posted to, and the words a reader remembers live there. */

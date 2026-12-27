@@ -11,17 +11,17 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1392,
-    "cases": 13230,
+    "suites": 1395,
+    "cases": 13255,
     "byKind": {
       "INVENTORY_INTEGRITY": 504,
       "ACCESSIBILITY": 22,
       "E2E": 992,
       "FINANCIAL_INTEGRITY": 926,
       "SECURITY": 365,
-      "UNIT_OR_API": 9628,
+      "UNIT_OR_API": 9646,
       "DATA_FIDELITY": 27,
-      "CONTRACT": 766
+      "CONTRACT": 773
     }
   },
   "suites": [
@@ -15347,6 +15347,28 @@
       "touchesRoles": []
     },
     {
+      "id": "TS-APP-TESTS-COMPONENT-PLATE-FORMAT-TEST-TSX",
+      "file": "app/tests/component/plate-format.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "a plate that is already saved"
+      ],
+      "cases": [
+        "sends an ordinary plate alone, in Latin or Arabic letters",
+        "sends \"Other plate\" with a plate that is not a Saudi one",
+        "does not stop another field of the car being changed",
+        "is judged once it is changed",
+        "books in as it is when the booking was opened from that car"
+      ],
+      "caseCount": 5,
+      "touches": [],
+      "touchesRoles": [
+        "owner",
+        "customer"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-COMPONENT-PLATFORM-ADMIN-IDENTITY-TEST-TSX",
       "file": "app/tests/component/platform-admin-identity.test.tsx",
       "kind": "UNIT_OR_API",
@@ -22705,6 +22727,7 @@
       "cases": [
         "shows the vehicle on that plate and no other",
         "ignores the spacing and case a touch keyboard produces",
+        "knows a plate typed in Arabic letters and digits",
         "discards a free-text hit that is not that plate",
         "offers a walk-in path rather than somebody else’s car when nothing matches",
         "resolves the customer and lists their vehicles",
@@ -22714,7 +22737,7 @@
         "files a walk-in with no customer rather than attaching a stranger",
         "leaves nothing of the last person on the terminal"
       ],
-      "caseCount": 10,
+      "caseCount": 11,
       "touches": [],
       "touchesRoles": [
         "frontdesk"
@@ -23149,7 +23172,8 @@
       "surface": "app",
       "describes": [
         "mobile numbers",
-        "NewCustomer"
+        "NewCustomer",
+        "the plate on the new customer page"
       ],
       "cases": [
         "reads the national number however it was typed",
@@ -23159,9 +23183,11 @@
         "keeps the customer when the vehicle is refused, and retries the vehicle alone",
         "decodes the VIN offline: the maker fills an empty make, no model is invented",
         "refuses a VIN whose mandatory check digit is wrong",
-        "tells a role that cannot create customers instead of offering the form"
+        "tells a role that cannot create customers instead of offering the form",
+        "says why a plate with a letter no plate carries is refused",
+        "takes a foreign plate whole as Other plate, and sends the choice"
       ],
-      "caseCount": 8,
+      "caseCount": 10,
       "touches": [
         {
           "method": null,
@@ -30031,6 +30057,29 @@
         "no longer answers to the old name that read like a number of days"
       ],
       "caseCount": 2,
+      "touches": [],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-PACKAGES-CONTRACT-TEST-PLATES-TEST-TS",
+      "file": "packages/contract/test/plates.test.ts",
+      "kind": "CONTRACT",
+      "surface": "contract",
+      "describes": [
+        "an ordinary Saudi plate",
+        "the ways a plate may already be stored",
+        "what a form may save"
+      ],
+      "cases": [
+        "reads through the invisible direction marks a pasted plate carries",
+        "is the 17 printed letters, each with its Latin partner",
+        "takes one to four digits and keeps a leading zero",
+        "are both alphabets in both orders, as the database key spells them",
+        "are none for a plate that does not follow the format",
+        "takes any plate as Other plate",
+        "leaves a saved plate alone, and re-judges it once it changes"
+      ],
+      "caseCount": 7,
       "touches": [],
       "touchesRoles": []
     },
@@ -54696,6 +54745,76 @@
         "supplier",
         "accountant",
         "superadmin"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-PLATE-FORMAT-TEST-TS",
+      "file": "server/tests/plate-format.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "a new plate",
+        "a plate already on file",
+        "an import"
+      ],
+      "cases": [
+        "that is not a Saudi one is refused with the reason, on the box it was typed in",
+        "is taken as it is written when the caller says it is another kind, and the choice is not kept",
+        "is one car in both alphabets and both orders",
+        "is found in the lists whichever way it is typed",
+        "belongs to one organization: the neighbour’s same plate does not block it",
+        "in Arabic letters is the same car as its Latin form",
+        "that does not follow the format still books in and opens a job card",
+        "is left alone while it is unchanged, and judged when it changes",
+        "on a booking does not stop the booking being changed",
+        "takes the plates in the file as they are"
+      ],
+      "caseCount": 10,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/vehicles",
+          "norm": "vehicles"
+        },
+        {
+          "method": "POST",
+          "path": "/appointments",
+          "norm": "appointments"
+        },
+        {
+          "method": "POST",
+          "path": "/jobs",
+          "norm": "jobs"
+        },
+        {
+          "method": null,
+          "path": "/vehicles",
+          "norm": "vehicles"
+        },
+        {
+          "method": null,
+          "path": "/appointments",
+          "norm": "appointments"
+        },
+        {
+          "method": "PATCH",
+          "path": "/vehicles/${id}",
+          "norm": "vehicles/*"
+        },
+        {
+          "method": "PATCH",
+          "path": "/appointments/${made.body._id}",
+          "norm": "appointments/*"
+        },
+        {
+          "method": "POST",
+          "path": "/data-import/vehicles",
+          "norm": "data-import/vehicles"
+        }
+      ],
+      "touchesRoles": [
+        "advisor",
+        "owner"
       ]
     },
     {

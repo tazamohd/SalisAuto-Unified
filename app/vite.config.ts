@@ -42,6 +42,10 @@ export default defineConfig({
       '@contract/rules/procurement': fileURLToPath(
         new URL('../packages/contract/src/rules/procurement', import.meta.url),
       ),
+      /* The Saudi plate rule alone, for the forms that check a plate. */
+      '@contract/rules/plates': fileURLToPath(
+        new URL('../packages/contract/src/rules/plates', import.meta.url),
+      ),
       /* The permission-matrix entity alone, for the two route-split admin
        * screens that ask which modules a tenant may not override. */
       '@contract/rbac-matrix': fileURLToPath(

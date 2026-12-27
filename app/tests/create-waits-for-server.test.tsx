@@ -59,7 +59,7 @@ const NEW_BOOKING = {
   ...BOOKED,
   _id: '01APPTBBBBBBBBBBBBBBBBBBBB',
   cust: 'Customer Two',
-  plate: 'RSC 1234',
+  plate: 'RSA 1234',
   status: 'awaiting',
   scheduledDate: '2032-03-02',
 }
@@ -123,7 +123,7 @@ describe('the bookings list while a new booking is being saved', () => {
     await screen.findByRole('group', { name: 'Services' })
     await screen.findByRole('option', { name: /BAY-01/ })
     setField('customerName', 'Customer Two')
-    setField('plate', 'RSC 1234')
+    setField('plate', 'RSA 1234')
     setField('vehicleBrand', 'toyota')
     setField('vehicleYear', '2024')
     fireEvent.click(screen.getByRole('checkbox', { name: /^Oil Change/ }))
@@ -151,7 +151,7 @@ describe('the bookings list while a new booking is being saved', () => {
       answer.accept(NEW_BOOKING)
     })
     expect(await screen.findByText('All 2')).toBeInTheDocument()
-    expect(screen.getByText('RSC 1234')).toBeInTheDocument()
+    expect(screen.getByText('RSA 1234')).toBeInTheDocument()
     expect(screen.getByText('Awaiting 1')).toBeInTheDocument()
   })
 

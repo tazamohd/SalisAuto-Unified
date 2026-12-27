@@ -2,8 +2,10 @@
 import { useMemo, useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import { customerCreate, decodeVin, vehicleCreate, type CustomerType } from '@contract'
+import { isSaudiPlate, normalizeSaudiPlate, PLATE_FORMAT_HINT, PLATE_FORMAT_REFUSAL } from '@contract/rules/plates'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
+import { OtherPlateChoice } from '@/components/ui/Form'
 import { Icon } from '@/components/ui/Icon'
 import { ErrorState, Loading, SuccessState } from '@/components/ui/States'
 import { PhoneBoard } from '@/components/shell/BoardPage'
@@ -78,11 +80,6 @@ interface Saved {
 
 const BACK_TO = '/customers'
 
-/** Plate letters: one to three, Arabic or Latin, spaces ignored. */
-const PLATE_LETTERS = /^[\p{L}]{1,3}$/u
-/** Plate digits: one to four. */
-const PLATE_DIGITS = /^\d{1,4}$/
-
 export function NewCustomer() {
   const { t, language } = usePreferences()
   const { can } = useSession()
@@ -95,6 +92,9 @@ export function NewCustomer() {
   const [phone, setPhone] = useState('')
   const [letters, setLetters] = useState('')
   const [digits, setDigits] = useState('')
+  /** A foreign, diplomatic, temporary or custom plate, typed whole. */
+  const [plateOther, setPlateOther] = useState(false)
+  const [otherPlate, setOtherPlate] = useState('')
   const [vin, setVin] = useState('')
   const [makeModel, setMakeModel] = useState('')
   /** The VIN the advisor last pressed Decode for. */
@@ -134,9 +134,11 @@ export function NewCustomer() {
   /** The lookup answered and nobody has this number: a new profile. */
   const empty = phoneOk && !created && !checking && !lookupFailed && matches.length === 0
 
-  const compactLetters = letters.replace(/\s/g, '')
-  const plateOk = PLATE_LETTERS.test(compactLetters) && PLATE_DIGITS.test(digits.trim())
-  const plate = `${letters.trim().replace(/\s+/g, ' ')} ${digits.trim()}`
+  const saudiPlate = `${letters.trim()} ${digits.trim()}`
+  const plate = plateOther ? otherPlate.trim() : (normalizeSaudiPlate(saudiPlate) ?? saudiPlate)
+  const plateOk = plateOther ? plate.length >= 3 && plate.length <= 16 : isSaudiPlate(saudiPlate)
+  /* Said once both halves are there; until then the plate is only incomplete. */
+  const plateRefused = !plateOther && !plateOk && letters.replace(/\s/g, '').length >= 3 && Boolean(digits.trim())
   const vinCheck = checkVin(vin)
   const normalVin = normalizeVin(vin)
   const decoded = useMemo(
@@ -158,7 +160,9 @@ export function NewCustomer() {
           : matches.length > 0 && !linkTo
             ? 'Resolve the duplicate'
             : !plateOk
-              ? 'Complete the plate'
+              ? plateRefused
+                ? PLATE_FORMAT_REFUSAL
+                : 'Complete the plate'
               : !makeModel.trim()
                 ? 'Enter the make and model'
                 : vinCheck.status === 'format'
@@ -197,6 +201,7 @@ export function NewCustomer() {
       }
       const vehicle = vehicleCreate.safeParse({
         plate,
+        ...(plateOther ? { plateOther } : {}),
         makeModel: makeModel.trim(),
         ownerName: target.name,
         ...(target.id ? { customerId: target.id } : {}),
@@ -322,26 +327,45 @@ export function NewCustomer() {
     <Section n={2} title="Vehicle">
       <div className="flex flex-col gap-1.5">
         <span className="text-sm font-semibold text-heading">
-          {t('Plate')} <span className="text-xs font-normal text-muted">{t('Letters, then digits')}</span>
+          {t('Plate')}{' '}
+          {plateOther ? null : <span className="text-xs font-normal text-muted">{t('Letters, then digits')}</span>}
         </span>
-        <span className="flex max-w-[360px] gap-2">
+        {plateOther ? (
           <input
-            value={letters}
-            onChange={(e) => setLetters(e.target.value)}
-            aria-label={t('Plate letters')}
+            value={otherPlate}
+            onChange={(e) => setOtherPlate(e.target.value)}
+            aria-label={t('Plate')}
+            aria-describedby="new-customer-plate-format"
+            maxLength={16}
             disabled={pending}
-            className={cn(INPUT, 'min-w-0 flex-1 text-center text-lg font-semibold tracking-[0.2em]')}
+            className={cn(INPUT, 'max-w-[360px] text-center font-mono text-lg font-semibold')}
           />
-          <input
-            value={digits}
-            onChange={(e) => setDigits(e.target.value)}
-            aria-label={t('Plate digits')}
-            inputMode="numeric"
-            dir="ltr"
-            disabled={pending}
-            className={cn(INPUT, 'min-w-0 flex-1 text-center font-mono text-lg font-semibold')}
-          />
+        ) : (
+          <span className="flex max-w-[360px] gap-2">
+            <input
+              value={letters}
+              onChange={(e) => setLetters(e.target.value)}
+              aria-label={t('Plate letters')}
+              aria-describedby="new-customer-plate-format"
+              disabled={pending}
+              className={cn(INPUT, 'min-w-0 flex-1 text-center text-lg font-semibold tracking-[0.2em]')}
+            />
+            <input
+              value={digits}
+              onChange={(e) => setDigits(e.target.value)}
+              aria-label={t('Plate digits')}
+              aria-describedby="new-customer-plate-format"
+              inputMode="numeric"
+              dir="ltr"
+              disabled={pending}
+              className={cn(INPUT, 'min-w-0 flex-1 text-center font-mono text-lg font-semibold')}
+            />
+          </span>
+        )}
+        <span id="new-customer-plate-format" className="text-xs text-muted">
+          {t(plateOther ? 'As written on the plate, 3 to 16 characters.' : PLATE_FORMAT_HINT)}
         </span>
+        <OtherPlateChoice id="new-customer-plate-other" checked={plateOther} onChange={setPlateOther} disabled={pending} />
       </div>
       <div className="flex flex-col gap-1.5">
         <label htmlFor="new-customer-vin" className="text-sm font-semibold text-heading">
