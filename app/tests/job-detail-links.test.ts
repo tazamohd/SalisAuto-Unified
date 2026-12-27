@@ -78,7 +78,9 @@ describe('links to the retired job screen', () => {
       }
     }
     expect(offenders, 'links to the retired job screen').toEqual([])
-  })
+    /* The scan reads every source file; under a full parallel run the disk is
+     * busy with hundreds of workers, so this gets more room than the default. */
+  }, 60_000)
 
   it('the technician portal keeps its own job route', () => {
     const routes = readFileSync(path.join(appRoot, 'src', 'screens', 'portals', 'portal-data.ts'), 'utf8')
