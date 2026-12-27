@@ -37,8 +37,9 @@ const STATUS_LABEL: Record<string, string> = {
   'no-show': 'No Show',
 }
 
-function filterLabel(option: string): string {
-  return option === 'all' ? 'All' : (STATUS_LABEL[option] ?? option[0].toUpperCase() + option.slice(1))
+function filterLabel(option: string | null | undefined): string {
+  const key = option ?? ''
+  return key === 'all' ? 'All' : (STATUS_LABEL[key] ?? (key ? key[0]!.toUpperCase() + key.slice(1) : '—'))
 }
 
 /** One technician the workshop can hand a car to. */
@@ -176,11 +177,12 @@ export function Appointments() {
     [appointments, filter]
   )
 
-  const statusBadge = (value: string) => {
-    const tone = toneOf(value)
+  const statusBadge = (value: string | null | undefined) => {
+    const status = value ?? ''
+    const tone = toneOf(status)
     return (
       <StatusChip tone={tone} icon={tone === 'attention' ? <Icon name="AlertTriangle" size={12} /> : undefined}>
-        {t(STATUS_LABEL[value] ?? filterLabel(value))}
+        {t(STATUS_LABEL[status] ?? filterLabel(status))}
       </StatusChip>
     )
   }

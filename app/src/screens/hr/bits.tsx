@@ -46,9 +46,18 @@ const STATUS_TONE: Record<string, StatusTone> = {
   /* ── end pack U ── */
 }
 
-export function StatusPill({ value, label }: { value: string; label?: string }) {
+export function StatusPill({ value, label }: { value: string | null | undefined; label?: string }) {
   const { t } = usePreferences()
-  return <StatusChip tone={STATUS_TONE[value] ?? 'neutral'}>{label ?? t(value.replace(/_/g, ' '))}</StatusChip>
+  /* A row without a presented status is not a reason to take the screen down:
+   *  `value.replace` threw on `undefined` when a create's form input reached
+   *  the list before the server answered. Until there is a status the pill
+   *  says so with a dash and invents no word for it. */
+  const status = typeof value === 'string' ? value : ''
+  return (
+    <StatusChip tone={STATUS_TONE[status] ?? 'neutral'}>
+      {label ?? (status ? t(status.replace(/_/g, ' ')) : '—')}
+    </StatusChip>
+  )
 }
 
 /** One figure in the stat rail. A server-computed aggregate or a simple row
