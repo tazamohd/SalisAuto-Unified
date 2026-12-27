@@ -6,7 +6,7 @@ import { Input } from '@/components/ui/Input'
 import { PlateTag } from '@/components/ui/PlateTag'
 import { EmptyState, ErrorState, Loading, PermissionDenied } from '@/components/ui/States'
 import { PhoneBoard } from '@/components/shell/BoardPage'
-import { vehicleCostApi, type VehicleCostReport } from '@/data/repository'
+import { isLive, vehicleCostApi, type VehicleCostReport } from '@/data/repository'
 import { useRecord } from '@/data/useCollection'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { cn } from '@/lib/cn'
@@ -157,7 +157,7 @@ export function FleetInvoice() {
   const [month, setMonth] = useState(() => monthOf(new Date()))
   const latestMonth = monthOf(new Date())
 
-  const fleets = useRecord('fleets', ref, { naturalKey: (row) => row.name })
+  const fleets = useRecord('fleets', ref, { naturalKey: (row) => row.name, orFirst: !isLive })
   const fleet = fleets.data as FleetRow | undefined
   const fleetId = fleet ? rowId(fleet) : undefined
   const canRead = useCanReadFleetCosts()
@@ -228,7 +228,7 @@ export function FleetInvoice() {
       <Card className="p-6">
         <EmptyState
           icon="Search"
-          title="Fleet not found"
+          title={ref ? 'Fleet not found' : 'No fleet chosen'}
           description="Open the statement from a fleet account, so it knows which fleet to show."
           action={
             <Link to="/fleet-management" className="text-sm font-semibold text-salis-blue no-underline">

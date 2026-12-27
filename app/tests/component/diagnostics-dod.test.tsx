@@ -171,6 +171,23 @@ describe('Diagnostic Report — load states', () => {
     expect(screen.queryByRole('heading', { name: 'Diagnostic Report' })).not.toBeInTheDocument()
   })
 
+  it.each([
+    ['en', 1280],
+    ['en', 390],
+    ['ar', 1280],
+    ['ar', 390],
+  ] as const)('SAL-22-unfiltered-diagnostic-report-empty-copy-names-the-resource (%s, %i px)', async (language, width) => {
+    setViewportWidth(width)
+    for (const key of DIAG_KEYS) overrides.set(key, { data: [] })
+    report('/diagnostic-report?jobCardId=JOB-EMPTY', language)
+    const say = (source: string) => (language === 'ar' ? ar(source) : source)
+    /* Nothing on this page filters, so nothing may blame a filter. */
+    expect(await screen.findByText(say('Findings appear here once they are recorded.'))).toBeInTheDocument()
+    expect(screen.getByText(say('Labour appears here once it is added.'))).toBeInTheDocument()
+    expect(screen.getByText(say('Parts appear here once they are added.'))).toBeInTheDocument()
+    expect(screen.queryByText(say('Nothing matches the current filters.'))).not.toBeInTheDocument()
+  })
+
   it('shows every section empty for a job card with nothing recorded', async () => {
     for (const key of DIAG_KEYS) overrides.set(key, { data: [] })
     report('/diagnostic-report?jobCardId=JOB-EMPTY')

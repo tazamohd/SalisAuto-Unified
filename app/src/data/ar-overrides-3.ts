@@ -386,7 +386,7 @@ export const AR_OVERRIDES_3: Record<string, string> = {
   "No AI provider is configured": "لم يُهيّأ أي مزوّد ذكاء اصطناعي",
   "Ran": "وقت التشغيل",
   "Rule saved": "تم حفظ القاعدة",
-  "Search job cards": "ابحث في أوامر العمل",
+  "Search job cards": "ابحث في بطاقات العمل",
   "archived": "مؤرشفة",
   "drafts": "مسودات",
   "flagged": "مُعلَّمة",

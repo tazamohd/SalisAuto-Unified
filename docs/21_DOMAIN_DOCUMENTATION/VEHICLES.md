@@ -72,8 +72,8 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/document-expiry/settings` | vehicles:v | explicit | — | 1 |
 | PUT | `/api/v1/document-expiry/settings` | vehicles:e | explicit | — | 1 |
 | POST | `/api/v1/document-expiry/sweep` | vehicles:e | explicit | — | 2 |
-| GET | `/api/v1/drivers` | vehicles:? | generated | — | 4 |
-| POST | `/api/v1/drivers` | vehicles:? | generated | — | 4 |
+| GET | `/api/v1/drivers` | vehicles:? | generated | — | 5 |
+| POST | `/api/v1/drivers` | vehicles:? | generated | — | 5 |
 | DELETE | `/api/v1/drivers/:id` | vehicles:? | generated | — | 1 |
 | GET | `/api/v1/drivers/:id` | vehicles:? | generated | — | 3 |
 | PATCH | `/api/v1/drivers/:id` | vehicles:? | generated | — | 2 |
@@ -178,8 +178,8 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/vehicle-storage/items` | vehicles:c | explicit | — | 2 |
 | POST | `/api/v1/vehicle-storage/items/:id/release` | vehicles:e | explicit | — | 1 |
 | GET | `/api/v1/vehicle-storage/summary` | vehicles:v | explicit | — | 1 |
-| GET | `/api/v1/vehicles` | vehicles:? | generated | — | 29 |
-| POST | `/api/v1/vehicles` | vehicles:? | generated | — | 40 |
+| GET | `/api/v1/vehicles` | vehicles:? | generated | — | 30 |
+| POST | `/api/v1/vehicles` | vehicles:? | generated | — | 41 |
 | DELETE | `/api/v1/vehicles/:id` | vehicles:? | generated | — | 5 |
 | GET | `/api/v1/vehicles/:id` | vehicles:? | generated | — | 12 |
 | PATCH | `/api/v1/vehicles/:id` | vehicles:? | generated | — | 9 |
