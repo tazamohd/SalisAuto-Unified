@@ -21,7 +21,7 @@ import {
   type SQL,
 } from 'drizzle-orm'
 import type { PgColumn } from 'drizzle-orm/pg-core'
-import type { ListQuery, PageMeta } from '@salis/contract'
+import { normalizePhone, type ListQuery, type PageMeta } from '@salis/contract'
 import { badRequest, notFound } from './http/errors'
 import type { CollectionDef, RelationSearch } from './registry'
 /* OC-02: sealed columns are searched through a keyed blind index. */
@@ -96,6 +96,10 @@ export async function listRows(
   if (query.q) {
     const term = `%${query.q.replace(/[%_]/g, (m: string) => `\\${m}`)}%`
     const matches: SQL[] = []
+    /* A whole phone number also finds itself written another way: a customer's
+     * is stored in E.164 (drizzle/0185) but read, shown and typed as
+     * `055 123 4567` or `+966 55 123 4567`, neither of which is in the text. */
+    const phone = normalizePhone(query.q)
     for (const name of def.search) {
       /* A sealed column (OC-02) holds ciphertext, so `ilike` over it matches
        * nothing — and would do so *silently*, which is the failure mode worth
@@ -117,6 +121,9 @@ export async function listRows(
       }
       const col = cols[name]
       if (col) matches.push(ilike(col, term))
+      if (col && name === 'phone' && phone) {
+        matches.push(cols.phoneKey ? eq(cols.phoneKey, phone) : sql`public.salis_phone_key(${col}) = ${phone}`)
+      }
     }
     /* The related rows: a journal entry is also found by the accounts it
      * posted to, and the words a reader remembers live there. */
