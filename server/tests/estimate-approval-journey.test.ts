@@ -651,6 +651,106 @@ describe('when the link cannot be used', () => {
   })
 })
 
+describe('a number a test environment may not text', () => {
+  const REGISTERED = '+966555000997'
+  const UNKNOWN = '+966555000996'
+  const BLOCKED_CUSTOMER = { userId: ulid(), customerId: '' }
+  let caseId = ''
+
+  beforeAll(async () => {
+    const customer = await customerWithCar(REGISTERED)
+    BLOCKED_CUSTOMER.customerId = customer.customerId
+    await admin`insert into users (id, org_id, branch_id, email, phone, name, role, customer_id, status)
+                values (${BLOCKED_CUSTOMER.userId}, ${SEED.orgId}, ${SEED.mainBranchId}, ${`blocked-${ulid().toLowerCase()}@fixture.test`},
+                        ${REGISTERED}, 'Blocked Customer', 'customer', ${customer.customerId}, 'active')`
+
+    const references = {
+      policyNo: 'MTR-7048821',
+      claimRef: 'CLM-2026-704812',
+      najmRef: 'RD26704455',
+      lossDate: new Date(Date.now() - 2 * 86_400_000).toISOString().slice(0, 10),
+    }
+    const opened = await ok<{ _id: string }>(
+      201,
+      send('POST', '/repair-cases', 'accountant', {
+        ...references,
+        insurerName: 'Wadi Cooperative Insurance',
+        insurerNameAr: 'الوادي للتأمين التعاوني',
+        vehicleMake: 'Toyota Camry',
+        vehicleYear: 2023,
+        vehiclePlate: 'RKB 7821',
+        vehicleVin: '4T1B11HK5PU704821',
+        policyVin: '4T1B11HK5PU704821',
+        policyPlate: 'RKB 7821',
+        holderName: 'Policy Holder',
+        holderIdLast4: '4471',
+        holderPhone: REGISTERED,
+        deductibleHalalas: 50_000,
+      }),
+    )
+    caseId = opened._id
+    await ok(200, send('POST', `/repair-cases/${caseId}/confirm-references`, 'accountant', references))
+    await ok(200, send('POST', `/repair-cases/${caseId}/verify-holder`, 'accountant', { idLast4: '4471' }))
+  }, 60_000)
+
+  /** What the caller is told, without the request's own id. */
+  const refusal = async (response: ReturnType<typeof send>) => {
+    const refused = await response
+    expect(refused.statusCode, refused.body).toBe(503)
+    const { requestId: _, ...error } = (refused.json() as { error: Record<string, unknown> }).error
+    expect(error).toMatchObject({ messages: { ar: expect.stringMatching(/بيئة اختبار/), en: expect.stringMatching(/test environment/) } })
+    return error
+  }
+  const codesFor = async (phone: string) => {
+    const [row] = await admin<{ count: number }[]>`select count(*)::int as count from otp_challenges where destination = ${phone}`
+    return row!.count
+  }
+
+  it.each([
+    [
+      'registration',
+      () =>
+        send('POST', '/public/customers/register', null, {
+          garageId: SEED.orgId,
+          name: 'New Customer',
+          phone: REGISTERED,
+          email: 'blocked-registration@fixture.test',
+          password: `Aa1!${ulid()}`,
+        }),
+    ],
+    ['resend', () => send('POST', '/public/customers/resend-otp', null, { phone: REGISTERED })],
+    [
+      'customer PIN',
+      async () => {
+        const bearer = await harness.token('customer', { sub: BLOCKED_CUSTOMER.userId, customerId: BLOCKED_CUSTOMER.customerId })
+        return send('POST', '/auth/customer/pin/request-otp', null, undefined, { authorization: `Bearer ${bearer}` })
+      },
+    ],
+    ['repair case', () => send('POST', `/repair-cases/${caseId}/consent-otp/request`, 'accountant')],
+  ])('%s: refused with the reason both times, and no code is made', async (_, ask) => {
+    const sentBefore = gateway.texts.length
+    expect(await refusal(ask())).toEqual(await refusal(ask()))
+    expect(await codesFor(REGISTERED)).toBe(0)
+    expect(gateway.texts).toHaveLength(sentBefore)
+  })
+
+  it('leaves no pending account behind a refused registration', async () => {
+    const [row] = await admin<{ count: number }[]>`
+      select count(*)::int as count from users where email = 'blocked-registration@fixture.test'`
+    expect(row!.count).toBe(0)
+  })
+
+  it('refuses a registered number and an unknown one in the same words', async () => {
+    for (const ask of [
+      (phone: string) => send('POST', '/auth/request-otp', null, { channel: 'sms', destination: phone, purpose: 'login' }),
+      (phone: string) => send('POST', '/public/customers/resend-otp', null, { phone }),
+    ]) {
+      expect(await refusal(ask(REGISTERED))).toEqual(await refusal(ask(UNKNOWN)))
+    }
+    expect(await codesFor(UNKNOWN)).toBe(0)
+  })
+})
+
 describe('production', () => {
   it('does not start with a test list set', async () => {
     await expect(
