@@ -152,7 +152,7 @@ The active implementation is selected by the `VITE_API_BASE_URL` environment var
 | `useCollection(key)` | List rows with search/sort/filter |
 | `usePagedCollection` | Same, with pagination envelope |
 | `useEntity(key, id)` | Single record by ULID or code |
-| `useCreate(key)` | Optimistic create with rollback |
+| `useCreate(key)` | Create; the row joins the lists once the server answers |
 | `useUpdate(key)` | Optimistic update + version check |
 | `useDelete(key)` | Optimistic delete with rollback |
 | `useBulk(key)` | Bulk update/delete |
