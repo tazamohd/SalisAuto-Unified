@@ -835,7 +835,8 @@
         "priority",
         "service",
         "assignedTechId",
-        "appointmentId"
+        "appointmentId",
+        "vehicleId"
       ],
       "codeColumn": "code",
       "defaultSort": {
@@ -11836,6 +11837,7 @@
         "TS-APP-E2E-RESPONSIVE-SPEC-TS",
         "TS-APP-TESTS-COMPONENT-APPOINTMENTS-BOARD-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-APPOINTMENTS-DOD-TEST-TSX",
+        "TS-APP-TESTS-COMPONENT-ROLE-NAVIGATION-TEST-TSX",
         "TS-SERVER-TESTS-APPOINTMENT-SERIES-TEST-TS",
         "TS-SERVER-TESTS-APPOINTMENT-SERVICES-TEST-TS",
         "TS-SERVER-TESTS-COLLECTIONS-TEST-TS",
@@ -11908,6 +11910,7 @@
         "TS-APP-E2E-RESPONSIVE-SPEC-TS",
         "TS-APP-TESTS-COMPONENT-APPOINTMENTS-BOARD-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-APPOINTMENTS-DOD-TEST-TSX",
+        "TS-APP-TESTS-COMPONENT-ROLE-NAVIGATION-TEST-TSX",
         "TS-SERVER-TESTS-APPOINTMENT-BAY-CLASH-TEST-TS",
         "TS-SERVER-TESTS-APPOINTMENT-BAY-LINK-TEST-TS",
         "TS-SERVER-TESTS-APPOINTMENT-SERVICES-TEST-TS",
@@ -13657,6 +13660,7 @@
         "TS-APP-E2E-LIVE-TWO-FACTOR-SPEC-TS",
         "TS-APP-TESTS-COMPONENT-NOTIFICATIONS-LIVE-SEAM-TEST-TSX",
         "TS-APP-TESTS-LOGIN-LIVE-TEST-TSX",
+        "TS-APP-TESTS-SESSION-REMEMBER-ME-TEST-TSX",
         "TS-SERVER-TESTS-ACCOUNT-DELETION-TEST-TS",
         "TS-SERVER-TESTS-ADMIN-IP-ALLOWLIST-TEST-TS",
         "TS-SERVER-TESTS-ADVERSARIAL-SWEEP-TEST-TS",
@@ -22845,6 +22849,7 @@
         "TS-APP-TESTS-COMPONENT-CUSTOMERS-PORT-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-DEEP-RECORD-RESOLUTION-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-DETAIL-PAGE-TEST-TSX",
+        "TS-APP-TESTS-COMPONENT-ROLE-NAVIGATION-TEST-TSX",
         "TS-APP-TESTS-ROUTE-REDIRECTS-TEST-TSX",
         "TS-SERVER-TESTS-ACCESS-POLICY-FAILURE-TEST-TS",
         "TS-SERVER-TESTS-ADVERSARIAL-SWEEP-TEST-TS",
@@ -22930,6 +22935,7 @@
         "TS-APP-TESTS-COMPONENT-CUSTOMERS-PORT-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-DEEP-RECORD-RESOLUTION-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-DETAIL-PAGE-TEST-TSX",
+        "TS-APP-TESTS-COMPONENT-ROLE-NAVIGATION-TEST-TSX",
         "TS-APP-TESTS-ROUTE-REDIRECTS-TEST-TSX",
         "TS-SERVER-TESTS-ACCOUNT-PAYMENTS-TEST-TS",
         "TS-SERVER-TESTS-ADVERSARIAL-SWEEP-TEST-TS",
@@ -23935,6 +23941,7 @@
       "capability": "CAP-WORKSHOP",
       "tests": [
         "TS-APP-E2E-LIVE-WF10-DECLINED-WORK-FOLLOW-UP-SPEC-TS",
+        "TS-APP-TESTS-COMPONENT-ROLE-NAVIGATION-TEST-TSX",
         "TS-SERVER-TESTS-DECLINED-JOBS-TEST-TS",
         "TS-SERVER-TESTS-ESTIMATE-LIFECYCLE-TEST-TS",
         "TS-SERVER-TESTS-LIFECYCLE-TRANSITIONS-TEST-TS"
@@ -23984,6 +23991,7 @@
       "capability": "CAP-WORKSHOP",
       "tests": [
         "TS-APP-E2E-LIVE-WF10-DECLINED-WORK-FOLLOW-UP-SPEC-TS",
+        "TS-APP-TESTS-COMPONENT-ROLE-NAVIGATION-TEST-TSX",
         "TS-SERVER-TESTS-DECLINED-JOBS-TEST-TS",
         "TS-SERVER-TESTS-LIFECYCLE-TRANSITIONS-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-02-TEST-TS"
@@ -29757,6 +29765,7 @@
         "TS-APP-E2E-LIVE-TECHNICIAN-MY-JOBS-SPEC-TS",
         "TS-APP-E2E-NAVIGATION-SPEC-TS",
         "TS-APP-TESTS-AI-ASSISTANT-LIVE-TEST-TSX",
+        "TS-APP-TESTS-COMPONENT-ESTIMATE-CHOSEN-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-REGISTRY-BOARDS-TEST-TSX",
         "TS-SERVER-TESTS-AI-SAFETY-EVALS-TEST-TS",
         "TS-SERVER-TESTS-BRAND-PROFILE-TEST-TS",
@@ -29806,6 +29815,7 @@
         "TS-APP-E2E-LIVE-TECHNICIAN-MY-JOBS-SPEC-TS",
         "TS-APP-E2E-NAVIGATION-SPEC-TS",
         "TS-APP-TESTS-AI-ASSISTANT-LIVE-TEST-TSX",
+        "TS-APP-TESTS-COMPONENT-ESTIMATE-CHOSEN-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-REGISTRY-BOARDS-TEST-TSX",
         "TS-SERVER-TESTS-AI-SAFETY-EVALS-TEST-TS",
         "TS-SERVER-TESTS-API-TEST-TS",
@@ -36618,6 +36628,7 @@
         "TS-APP-E2E-QUADRANTS-SUPPLIERS-SPEC-TS",
         "TS-APP-E2E-REDIRECTS-SPEC-TS",
         "TS-APP-E2E-SECURITY-HEADERS-SPEC-TS",
+        "TS-APP-TESTS-COMPONENT-ROLE-NAVIGATION-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-SUPPLIERS-PORT-TEST-TSX",
         "TS-APP-TESTS-PURCHASE-ORDER-PORT-TEST-TSX",
         "TS-APP-TESTS-ROUTE-REDIRECTS-TEST-TSX",
@@ -36685,6 +36696,7 @@
         "TS-APP-E2E-QUADRANTS-SUPPLIERS-SPEC-TS",
         "TS-APP-E2E-REDIRECTS-SPEC-TS",
         "TS-APP-E2E-SECURITY-HEADERS-SPEC-TS",
+        "TS-APP-TESTS-COMPONENT-ROLE-NAVIGATION-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-SUPPLIERS-PORT-TEST-TSX",
         "TS-APP-TESTS-PURCHASE-ORDER-PORT-TEST-TSX",
         "TS-APP-TESTS-ROUTE-REDIRECTS-TEST-TSX",
@@ -39434,7 +39446,8 @@
         "priority",
         "service",
         "assignedTechId",
-        "appointmentId"
+        "appointmentId",
+        "vehicleId"
       ],
       "defaultSort": {
         "column": "createdAt",
@@ -39463,6 +39476,7 @@
         "TS-SERVER-TESTS-JOB-TECH-TENANT-TEST-TS",
         "TS-SERVER-TESTS-JOBS-BY-APPOINTMENT-TEST-TS",
         "TS-SERVER-TESTS-LOGGER-REDACTION-TEST-TS",
+        "TS-SERVER-TESTS-PART-WARRANTIES-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-01-TEST-TS",
         "TS-SERVER-TESTS-SERVICE-TRACKING-TEST-TS",
         "TS-SERVER-TESTS-TECHNICIAN-ASSIGNED-COUNT-TEST-TS",
@@ -39511,7 +39525,8 @@
         "priority",
         "service",
         "assignedTechId",
-        "appointmentId"
+        "appointmentId",
+        "vehicleId"
       ],
       "defaultSort": {
         "column": "createdAt",
@@ -39600,7 +39615,8 @@
         "priority",
         "service",
         "assignedTechId",
-        "appointmentId"
+        "appointmentId",
+        "vehicleId"
       ],
       "defaultSort": {
         "column": "createdAt",
@@ -39664,7 +39680,8 @@
         "priority",
         "service",
         "assignedTechId",
-        "appointmentId"
+        "appointmentId",
+        "vehicleId"
       ],
       "defaultSort": {
         "column": "createdAt",
@@ -39675,6 +39692,7 @@
       "capability": "CAP-WORKSHOP",
       "tests": [
         "TS-APP-E2E-LIVE-JOURNEY-FULL-SPEC-TS",
+        "TS-APP-E2E-LIVE-SAL-08-STATUS-EVERYWHERE-SPEC-TS",
         "TS-APP-E2E-LIVE-TECHNICIAN-BOARD-SPEC-TS",
         "TS-APP-E2E-LIVE-TECHNICIAN-MY-JOBS-SPEC-TS",
         "TS-APP-E2E-LIVE-WF2-CHECK-IN-BECOMES-JOB-CARD-SPEC-TS",
@@ -39748,7 +39766,8 @@
         "priority",
         "service",
         "assignedTechId",
-        "appointmentId"
+        "appointmentId",
+        "vehicleId"
       ],
       "defaultSort": {
         "column": "createdAt",
@@ -40642,7 +40661,8 @@
         "priority",
         "service",
         "assignedTechId",
-        "appointmentId"
+        "appointmentId",
+        "vehicleId"
       ],
       "defaultSort": {
         "column": "createdAt",
@@ -40706,7 +40726,8 @@
         "priority",
         "service",
         "assignedTechId",
-        "appointmentId"
+        "appointmentId",
+        "vehicleId"
       ],
       "defaultSort": {
         "column": "createdAt",
@@ -40769,7 +40790,8 @@
         "priority",
         "service",
         "assignedTechId",
-        "appointmentId"
+        "appointmentId",
+        "vehicleId"
       ],
       "defaultSort": {
         "column": "createdAt",
@@ -40780,6 +40802,7 @@
       "capability": "CAP-WORKSHOP",
       "tests": [
         "TS-APP-E2E-LIVE-JOURNEY-FULL-SPEC-TS",
+        "TS-APP-E2E-LIVE-SAL-08-STATUS-EVERYWHERE-SPEC-TS",
         "TS-APP-E2E-LIVE-TECHNICIAN-BOARD-SPEC-TS",
         "TS-APP-E2E-LIVE-TECHNICIAN-MY-JOBS-SPEC-TS",
         "TS-APP-E2E-LIVE-WF2-CHECK-IN-BECOMES-JOB-CARD-SPEC-TS",
@@ -56641,6 +56664,7 @@
       "contracts": [],
       "capability": "CAP-WORKSHOP",
       "tests": [
+        "TS-APP-E2E-LIVE-SAL-08-STATUS-EVERYWHERE-SPEC-TS",
         "TS-SERVER-TESTS-WORKSHOP-REPORTS-TEST-TS"
       ]
     },
@@ -61140,6 +61164,7 @@
       "tests": [
         "TS-APP-E2E-NAVIGATION-SPEC-TS",
         "TS-APP-E2E-TECHNICIAN-PORTAL-SPEC-TS",
+        "TS-APP-TESTS-COMPONENT-ROLE-NAVIGATION-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-TECHNICIAN-MANAGEMENT-TEST-TSX",
         "TS-SERVER-TESTS-COLLECTIONS-READS-WORKSHOP-TEST-TS",
         "TS-SERVER-TESTS-COLLECTIONS-TEST-TS",
@@ -61191,6 +61216,7 @@
       "tests": [
         "TS-APP-E2E-NAVIGATION-SPEC-TS",
         "TS-APP-E2E-TECHNICIAN-PORTAL-SPEC-TS",
+        "TS-APP-TESTS-COMPONENT-ROLE-NAVIGATION-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-TECHNICIAN-MANAGEMENT-TEST-TSX",
         "TS-SERVER-TESTS-COLLECTIONS-READS-WORKSHOP-TEST-TS",
         "TS-SERVER-TESTS-COLLECTIONS-TEST-TS",
@@ -67255,6 +67281,7 @@
         "TS-APP-E2E-QUADRANTS-VEHICLES-SPEC-TS",
         "TS-APP-E2E-REDIRECTS-SPEC-TS",
         "TS-APP-E2E-SAL-BATCH-1-SPEC-TS",
+        "TS-APP-TESTS-COMPONENT-ROLE-NAVIGATION-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-SERVER-SEARCH-REGISTRIES-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-VEHICLES-BOARD-TEST-TSX",
         "TS-APP-TESTS-ROUTE-REDIRECTS-TEST-TSX",
@@ -67332,6 +67359,7 @@
         "TS-APP-E2E-QUADRANTS-VEHICLES-SPEC-TS",
         "TS-APP-E2E-REDIRECTS-SPEC-TS",
         "TS-APP-E2E-SAL-BATCH-1-SPEC-TS",
+        "TS-APP-TESTS-COMPONENT-ROLE-NAVIGATION-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-SERVER-SEARCH-REGISTRIES-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-VEHICLES-BOARD-TEST-TSX",
         "TS-APP-TESTS-ROUTE-REDIRECTS-TEST-TSX",

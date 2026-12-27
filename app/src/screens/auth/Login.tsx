@@ -117,7 +117,9 @@ export function Login() {
   const [returnTo] = useState(() => returnPathFromState(location.state))
   const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
-  const [remember, setRemember] = useState(true)
+  /* Starts unticked: a workshop's front desk shares one computer, and the longer
+   * session must be something a person asks for, not something they missed. */
+  const [remember, setRemember] = useState(false)
   const [busy, setBusy] = useState(false)
   const [touched, setTouched] = useState({ email: false, password: false })
   const [submitted, setSubmitted] = useState(false)
@@ -189,7 +191,7 @@ export function Login() {
 
     const normalized = email.trim().toLowerCase()
     setBusy(true)
-    const result = await signInWithPassword(normalized, password)
+    const result = await signInWithPassword(normalized, password, remember)
     setBusy(false)
     if ('mfaRequired' in result) {
       /* The password was right and an authenticator is enrolled: the server

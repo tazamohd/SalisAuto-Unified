@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1393,
-    "cases": 13231,
+    "suites": 1398,
+    "cases": 13262,
     "byKind": {
       "INVENTORY_INTEGRITY": 504,
       "ACCESSIBILITY": 22,
-      "E2E": 992,
+      "E2E": 994,
       "FINANCIAL_INTEGRITY": 928,
       "SECURITY": 365,
-      "UNIT_OR_API": 9627,
+      "UNIT_OR_API": 9656,
       "DATA_FIDELITY": 27,
       "CONTRACT": 766
     }
@@ -1511,6 +1511,42 @@
       ]
     },
     {
+      "id": "TS-APP-E2E-LIVE-API-044-REPLACED-PARTS-SPEC-TS",
+      "file": "app/e2e/live/api-044-replaced-parts.spec.ts",
+      "kind": "E2E",
+      "surface": "browser",
+      "describes": [],
+      "cases": [
+        "API-044 — a replaced part is recorded, closed, claimed on, and stays with its own car"
+      ],
+      "caseCount": 1,
+      "touches": [
+        {
+          "method": null,
+          "path": "/job-card-detail",
+          "norm": "job-card-detail"
+        },
+        {
+          "method": null,
+          "path": "/photos",
+          "norm": "photos"
+        },
+        {
+          "method": null,
+          "path": "/vehicle-detail",
+          "norm": "vehicle-detail"
+        },
+        {
+          "method": null,
+          "path": "/customer-detail",
+          "norm": "customer-detail"
+        }
+      ],
+      "touchesRoles": [
+        "supplier"
+      ]
+    },
+    {
       "id": "TS-APP-E2E-LIVE-APPROVALS-SPEC-TS",
       "file": "app/e2e/live/approvals.spec.ts",
       "kind": "E2E",
@@ -2395,6 +2431,52 @@
       ],
       "touchesRoles": [
         "technician"
+      ]
+    },
+    {
+      "id": "TS-APP-E2E-LIVE-SAL-08-STATUS-EVERYWHERE-SPEC-TS",
+      "file": "app/e2e/live/sal-08-status-everywhere.spec.ts",
+      "kind": "E2E",
+      "surface": "browser",
+      "describes": [],
+      "cases": [
+        "SAL-08-live-stage-transition-updates-all-views"
+      ],
+      "caseCount": 1,
+      "touches": [
+        {
+          "method": "GET",
+          "path": "/api/v1/reports/workshop",
+          "norm": "reports/workshop"
+        },
+        {
+          "method": null,
+          "path": "/job-card-detail",
+          "norm": "job-card-detail"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/jobs/${id}",
+          "norm": "jobs/*"
+        },
+        {
+          "method": null,
+          "path": "/dashboard",
+          "norm": "dashboard"
+        },
+        {
+          "method": null,
+          "path": "/job-cards",
+          "norm": "job-cards"
+        },
+        {
+          "method": null,
+          "path": "/workshop-check-in",
+          "norm": "workshop-check-in"
+        }
+      ],
+      "touchesRoles": [
+        "owner"
       ]
     },
     {
@@ -3308,7 +3390,7 @@
       "cases": [
         "sidebar",
         "owner sees every group and link in the design order, all open",
-        "technician keeps the portal chrome, with no operational rail or Finance link",
+        "technician has the Workshop group, and no Finance group or link",
         "a folded group stays folded while the user moves around, its own page included",
         "the menu search narrows the tree, opens a folded group and gives it back"
       ],
@@ -11618,6 +11700,7 @@
       "surface": "app",
       "describes": [
         "CustomerDetail",
+        "CustomerDetail beside a customer of the same name",
         "VehicleDetail"
       ],
       "cases": [
@@ -11633,9 +11716,13 @@
         "deletes from the profile after a confirmation that names the record",
         "opens the edit modal on the record",
         "translates its chrome and leaves the record own words alone",
+        "lists neither their job cards nor their cars",
         "leads with the make on desktop and carries the plate and VIN beneath",
         "opens a history row to the card’s approved work, its billed total and a link to the card",
         "shows deferred work still open for this car, and nothing for another car or a closed one",
+        "leaves out another customer’s car of the same make, and keeps a linked card whose label changed",
+        "keeps an estimate whose job card is older than the first page of the history",
+        "reports a history that could not be read instead of an empty one",
         "draws no deferred-work card when nothing is deferred",
         "shows the phone board at 390 — the make over plate and owner, the VIN card and the job-card bar",
         "accepts the plate as the reference, as the registry links do",
@@ -11643,7 +11730,7 @@
         "shows an empty related panel with copy rather than a blank card",
         "gives an accountant a read-only vehicle"
       ],
-      "caseCount": 21,
+      "caseCount": 25,
       "touches": [
         {
           "method": null,
@@ -12797,6 +12884,39 @@
       "touchesRoles": []
     },
     {
+      "id": "TS-APP-TESTS-COMPONENT-DASHBOARD-OPEN-JOBS-TEST-TSX",
+      "file": "app/tests/component/dashboard-open-jobs.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "SAL-08 — a dashboard past its first page of job cards"
+      ],
+      "cases": [
+        "lists only work in progress to quality control",
+        "says a list could not be read rather than that there is no work",
+        "counts the open cards on the welcome page"
+      ],
+      "caseCount": 3,
+      "touches": [
+        {
+          "method": null,
+          "path": "/dashboard",
+          "norm": "dashboard"
+        },
+        {
+          "method": null,
+          "path": "/welcome-page",
+          "norm": "welcome-page"
+        }
+      ],
+      "touchesRoles": [
+        "owner",
+        "manager",
+        "technician",
+        "qc"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-COMPONENT-DASHBOARD-ROLE-ADAPTIVE-TEST-TSX",
       "file": "app/tests/component/dashboard-role-adaptive.test.tsx",
       "kind": "UNIT_OR_API",
@@ -13351,6 +13471,46 @@
       "cases": [],
       "caseCount": 0,
       "touches": [],
+      "touchesRoles": [
+        "owner"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-ESTIMATE-CHOSEN-TEST-TSX",
+      "file": "app/tests/component/estimate-chosen.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [],
+      "cases": [
+        "opened with none chosen, says so and never reads the first on file",
+        "does not show one that a list left behind",
+        "still says a link to a missing record is out of date",
+        "reads in Arabic",
+        "offers the list of estimates instead"
+      ],
+      "caseCount": 5,
+      "touches": [
+        {
+          "method": null,
+          "path": "/estimate-detail",
+          "norm": "estimate-detail"
+        },
+        {
+          "method": null,
+          "path": "/estimate-print",
+          "norm": "estimate-print"
+        },
+        {
+          "method": null,
+          "path": "/job-card-print",
+          "norm": "job-card-print"
+        },
+        {
+          "method": null,
+          "path": "/estimates",
+          "norm": "estimates"
+        }
+      ],
       "touchesRoles": [
         "owner"
       ]
@@ -15128,6 +15288,36 @@
       ]
     },
     {
+      "id": "TS-APP-TESTS-COMPONENT-PART-WARRANTY-PANEL-TEST-TSX",
+      "file": "app/tests/component/part-warranty-panel.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "recording a replaced part",
+        "photos and closing",
+        "claims"
+      ],
+      "cases": [
+        "says what is missing until the part can be saved, then sends it",
+        "takes the number and name from the invoice line",
+        "keeps what was typed when the server refuses it",
+        "reads past the first 25 parts, and reports a failed read as a failure",
+        "uploads each photo as the side it shows",
+        "holds the close until both photos are there where the garage requires them",
+        "closes the line",
+        "claims against the supplier chosen",
+        "says so when there is no supplier to claim against",
+        "names the supplier on a claim, and settles it as chosen"
+      ],
+      "caseCount": 10,
+      "touches": [],
+      "touchesRoles": [
+        "owner",
+        "accountant",
+        "supplier"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-COMPONENT-PARTS-CATALOG-SEAM-TEST-TSX",
       "file": "app/tests/component/parts-catalog-seam.test.tsx",
       "kind": "UNIT_OR_API",
@@ -16698,9 +16888,12 @@
         "keeps Arabic on the Gregorian calendar with Latin digits",
         "translates the value",
         "offers reception no link to a section it cannot open",
-        "never shows the raw key, and leaves a code that is already readable"
+        "resolves a record that no list page was asked for",
+        "does not call a record unavailable while it is loading",
+        "tells a failed request apart from a missing record",
+        "leaves a code that is already readable"
       ],
-      "caseCount": 4,
+      "caseCount": 7,
       "touches": [
         {
           "method": null,
@@ -16719,16 +16912,19 @@
       "surface": "app",
       "describes": [
         "each role's menu",
-        "the phone tab bar"
+        "the phone tab bar",
+        "what the technician is actually shown"
       ],
       "cases": [
         "has an expectation for every role",
         "${role}: is exactly the reviewed list",
         "${role}: a typed address for a screen outside the menu is refused",
         "${role}: offers the new check-in action",
-        "${role}: has no create action it could not complete"
+        "${role}: has no create action it could not complete",
+        "draws the reviewed list in the operational sidebar",
+        "draws the portal menu on a portal screen"
       ],
-      "caseCount": 5,
+      "caseCount": 7,
       "touches": [
         {
           "method": null,
@@ -16749,6 +16945,116 @@
           "method": null,
           "path": "/job-cards",
           "norm": "job-cards"
+        },
+        {
+          "method": null,
+          "path": "/technician-portal",
+          "norm": "technician-portal"
+        },
+        {
+          "method": null,
+          "path": "/technician-portal-my-jobs",
+          "norm": "technician-portal-my-jobs"
+        },
+        {
+          "method": null,
+          "path": "/technician-portal-time-clock",
+          "norm": "technician-portal-time-clock"
+        },
+        {
+          "method": null,
+          "path": "/technician-portal-job-timer",
+          "norm": "technician-portal-job-timer"
+        },
+        {
+          "method": null,
+          "path": "/technician-portal-parts",
+          "norm": "technician-portal-parts"
+        },
+        {
+          "method": null,
+          "path": "/technician-portal-dashboard",
+          "norm": "technician-portal-dashboard"
+        },
+        {
+          "method": null,
+          "path": "/technician-portal-attendance",
+          "norm": "technician-portal-attendance"
+        },
+        {
+          "method": null,
+          "path": "/my-training",
+          "norm": "my-training"
+        },
+        {
+          "method": null,
+          "path": "/technician-portal-guides",
+          "norm": "technician-portal-guides"
+        },
+        {
+          "method": null,
+          "path": "/technician-schedule",
+          "norm": "technician-schedule"
+        },
+        {
+          "method": null,
+          "path": "/technician-kb",
+          "norm": "technician-kb"
+        },
+        {
+          "method": null,
+          "path": "/technician-portal-software",
+          "norm": "technician-portal-software"
+        },
+        {
+          "method": null,
+          "path": "/technician-portal-documentation",
+          "norm": "technician-portal-documentation"
+        },
+        {
+          "method": null,
+          "path": "/technician-portal-profile",
+          "norm": "technician-portal-profile"
+        },
+        {
+          "method": null,
+          "path": "/dashboard",
+          "norm": "dashboard"
+        },
+        {
+          "method": null,
+          "path": "/appointments",
+          "norm": "appointments"
+        },
+        {
+          "method": null,
+          "path": "/declined-jobs",
+          "norm": "declined-jobs"
+        },
+        {
+          "method": null,
+          "path": "/customers",
+          "norm": "customers"
+        },
+        {
+          "method": null,
+          "path": "/vehicles",
+          "norm": "vehicles"
+        },
+        {
+          "method": null,
+          "path": "/fleet-management",
+          "norm": "fleet-management"
+        },
+        {
+          "method": null,
+          "path": "/inventory",
+          "norm": "inventory"
+        },
+        {
+          "method": null,
+          "path": "/technicians",
+          "norm": "technicians"
         }
       ],
       "touchesRoles": [
@@ -18200,37 +18506,6 @@
       "touches": [],
       "touchesRoles": [
         "technician"
-      ]
-    },
-    {
-      "id": "TS-APP-TESTS-COMPONENT-TECHNICIAN-ROUTES-TEST-TSX",
-      "file": "app/tests/component/technician-routes.test.tsx",
-      "kind": "UNIT_OR_API",
-      "surface": "app",
-      "describes": [
-        "the technician on an operational screen"
-      ],
-      "cases": [
-        "${name} opens in the portal chrome",
-        "leaves another role in the operational shell",
-        "still resolves every technician portal address"
-      ],
-      "caseCount": 3,
-      "touches": [
-        {
-          "method": null,
-          "path": "/x",
-          "norm": "x"
-        },
-        {
-          "method": null,
-          "path": "/technician",
-          "norm": "technician"
-        }
-      ],
-      "touchesRoles": [
-        "technician",
-        "manager"
       ]
     },
     {
@@ -23646,9 +23921,10 @@
         "shows the status in the server’s words with the missing fields named, and a way to the Integration Center",
         "renders a refused lookup with the server’s reason, in Arabic when the reader is",
         "labels a mock answer as one and never reads it as results",
-        "lets a reader without the edit grant see references but not record them"
+        "lets a reader without the edit grant see references but not record them",
+        "does not force an Arabic date left-to-right, which would scramble it"
       ],
-      "caseCount": 4,
+      "caseCount": 5,
       "touches": [
         {
           "method": null,
@@ -25670,6 +25946,34 @@
       "touchesRoles": [
         "owner"
       ]
+    },
+    {
+      "id": "TS-APP-TESTS-SESSION-REMEMBER-ME-TEST-TSX",
+      "file": "app/tests/session-remember-me.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "Login — Remember me reaches the server"
+      ],
+      "cases": [
+        "starts unticked and asks for the ordinary session",
+        "asks for the remembered session when the box is ticked",
+        "asks for the ordinary session again when the box is unticked"
+      ],
+      "caseCount": 3,
+      "touches": [
+        {
+          "method": null,
+          "path": "/auth/login",
+          "norm": "auth/login"
+        },
+        {
+          "method": null,
+          "path": "/login",
+          "norm": "login"
+        }
+      ],
+      "touchesRoles": []
     },
     {
       "id": "TS-APP-TESTS-SESSION-TWOFACTOR-TEST-TSX",
@@ -53072,6 +53376,7 @@
         "part lines on a job card",
         "closing a part line — the photo rule",
         "the vehicle history",
+        "a vehicle’s job cards",
         "claims against the supplier or the OEM"
       ],
       "cases": [
@@ -53086,11 +53391,12 @@
         "refuses a photo without a kind, and another tenant’s line is a 404",
         "holds the part-photo parent shape in the database",
         "lists a vehicle’s part warranties with their expiry, and their photos with the job card",
+        "are found by the vehicle, not by a label two cars share, and never across tenants",
         "raises a numbered claim and walks it to settled",
         "requires a supplier for a supplier claim, and a fitted part for any claim",
         "keeps claims away from a technician and from another tenant"
       ],
-      "caseCount": 14,
+      "caseCount": 15,
       "touches": [
         {
           "method": "POST",
@@ -53131,6 +53437,11 @@
           "method": "GET",
           "path": "/workshop-photos",
           "norm": "workshop-photos"
+        },
+        {
+          "method": "GET",
+          "path": "/jobs",
+          "norm": "jobs"
         },
         {
           "method": "POST",

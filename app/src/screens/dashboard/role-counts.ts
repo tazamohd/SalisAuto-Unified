@@ -37,7 +37,8 @@ import {
   type WorkshopReport,
 } from '@/data/repository'
 import { useLowStock } from '@/data/stock-reports'
-import { usePagedCollection, useWholeCollection } from '@/data/useCollection'
+import { useCollection, usePagedCollection, useWholeCollection } from '@/data/useCollection'
+import { jobStatusFor, type BoardStatus } from '@/screens/workshop/stages'
 
 /** The server's count of the rows a query selects.
  *
@@ -104,6 +105,12 @@ export interface JobStatusCounts {
  *  would refuse.
  */
 export function useJobStatusCounts(): JobStatusCounts | null {
+  return useJobStatusRead().counts
+}
+
+/** The same counts with the state of the read behind them, for a screen that
+ *  tells "still counting" from "could not be counted". */
+export function useJobStatusRead() {
   const report = useQuery<WorkshopReport, RepositoryError>({
     queryKey: WORKSHOP_REPORT_KEY,
     queryFn: () => workshopReports!.workshop(),
@@ -111,12 +118,15 @@ export function useJobStatusCounts(): JobStatusCounts | null {
   })
   const everyJob = useWholeCollection('jobs', undefined, { enabled: workshopReports === null })
 
+  const read = workshopReports !== null ? report : everyJob
+  const state = { isLoading: read.isLoading, isError: read.isError, error: read.error, refetch: read.refetch }
+
   if (workshopReports !== null) {
     const data = report.data
-    if (!data) return null
+    if (!data) return { ...state, counts: null }
     const byStatus: Record<string, number> = {}
     for (const row of data.jobs.byStatus) byStatus[row.status] = row.count
-    return { total: data.jobs.total, byStatus }
+    return { ...state, counts: { total: data.jobs.total, byStatus } }
   }
 
   /* No server to ask: the fixture repository is the server in this build, and
@@ -128,7 +138,7 @@ export function useJobStatusCounts(): JobStatusCounts | null {
     total += 1
     byStatus[job.st] = (byStatus[job.st] ?? 0) + 1
   }
-  return { total, byStatus }
+  return { ...state, counts: { total, byStatus } }
 }
 
 /** The job cards that are not finished — the board's "active" set: everything
@@ -149,6 +159,38 @@ export function jobStatusCount(counts: JobStatusCounts | null, ...statuses: stri
   for (const status of statuses) sum += counts.byStatus[status] ?? 0
   return sum
 }
+
+/** The job cards in the given statuses, longest-waiting first.
+ *
+ *  Asked of the server by status. The generic list answers with its 25 oldest
+ *  cards, so a list picked out of that page showed a busy workshop none of its
+ *  open ones beside a figure that counted them all (SAL-08). The rows are put
+ *  through `jobStatusFor` again because a move is shown before the server
+ *  answers, and a card that has just left the status must leave the list. */
+export function useJobsInStatus(statuses: readonly BoardStatus[], limit: number) {
+  const byStatus = statuses.map((status) =>
+    useCollection('jobs', { filter: { status }, sort: 'createdAt:asc', pageSize: limit }, { enabled: isLive }),
+  )
+  const everyJob = useWholeCollection('jobs', undefined, { enabled: !isLive })
+  const reads = isLive ? byStatus : [everyJob]
+  return {
+    rows: reads
+      .flatMap((read) => read.data ?? [])
+      .filter((job) => statuses.includes(jobStatusFor(job).key))
+      .sort((a, b) => (a._createdAt ?? '').localeCompare(b._createdAt ?? ''))
+      .slice(0, limit),
+    isLoading: reads.some((read) => read.isLoading),
+    isError: reads.some((read) => read.isError),
+    error: reads.find((read) => read.isError)?.error ?? null,
+    refetch: () => {
+      for (const read of reads) if (read.isError) void read.refetch()
+    },
+  }
+}
+
+/** Work still on the floor, and every card `activeJobCount` counts. */
+export const WORKING_STATUSES = ['pending', 'in_progress'] as const satisfies readonly BoardStatus[]
+export const ACTIVE_STATUSES = [...WORKING_STATUSES, 'completed'] as const satisfies readonly BoardStatus[]
 
 /** The server's count of the parts below their reorder level.
  *

@@ -223,7 +223,7 @@ interface SessionValue {
   /** Live mode. The role in the success case comes from the server's response,
    *  so the caller can route on it without having guessed it from the form. An
    *  enrolled second factor answers with the ticket instead of a session. */
-  signInWithPassword: (email: string, password: string) => Promise<PasswordSignInResult>
+  signInWithPassword: (email: string, password: string, rememberMe?: boolean) => Promise<PasswordSignInResult>
   /** Sign in with a passkey — `POST /auth/biometric/challenge`, the device's
    *  own fingerprint or face check, then `POST /auth/biometric/verify`. The
    *  session it answers is adopted exactly as the password one is, and the
@@ -579,8 +579,10 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     [adopt],
   )
   const signInWithPassword = useCallback(
-    async (email: string, password: string): Promise<PasswordSignInResult> => {
-      const result = await exchangeForSession('/login', { email, password }, 'That email or password is not correct.')
+    async (email: string, password: string, rememberMe = false): Promise<PasswordSignInResult> => {
+      // A second factor keeps the "Remember me" choice on its ticket.
+      const body = { email, password, rememberMe }
+      const result = await exchangeForSession('/login', body, 'That email or password is not correct.')
       /* The password was right and the server owes a code: the ticket is this
        * step's outcome, as it is for a phone code. */
       return withSecondFactor(result)
