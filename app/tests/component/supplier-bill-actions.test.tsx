@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { screen, waitFor } from '@testing-library/react'
+import { fireEvent, screen, waitFor } from '@testing-library/react'
 import { repository, type PayablesSummary } from '@/data/repository'
 import { seedFixtureRows } from '@/data/repository/mock'
 import { can as roleCan } from '@/data/rbac'
@@ -33,6 +33,7 @@ type Authority = PayablesSummary['authority']
 
 const ACCOUNTANT: Authority = { ceilingHalalas: 2_500_000, canCreate: true, canEdit: true, canPost: true, canPay: true, canVoid: true, authoredDraftIds: [] }
 const OWNER: Authority = { ceilingHalalas: null, canCreate: false, canEdit: false, canPost: true, canPay: true, canVoid: true, authoredDraftIds: [] }
+const MANAGER: Authority = { ceilingHalalas: 5_000_000, canCreate: false, canEdit: false, canPost: false, canPay: true, canVoid: false, authoredDraftIds: [] }
 const SUPERADMIN: Authority = { ceilingHalalas: null, canCreate: false, canEdit: false, canPost: false, canPay: false, canVoid: false, authoredDraftIds: [] }
 
 const summary = (authority: Authority): PayablesSummary => ({
@@ -93,6 +94,7 @@ beforeEach(() => {
 const CASES = [
   { role: 'owner', authority: OWNER, states: { draft: ['Post'], posted: ['Record payment', 'Void'], partially_paid: ['Record payment'], paid: [], void: [] } },
   { role: 'accountant', authority: ACCOUNTANT, states: { draft: ['Post', 'Void'], posted: ['Record payment', 'Void'], partially_paid: ['Record payment'], paid: [], void: [] } },
+  { role: 'manager', authority: MANAGER, states: { draft: [], posted: ['Record payment'], partially_paid: ['Record payment'], paid: [], void: [] } },
   { role: 'superadmin', authority: SUPERADMIN, states: { draft: [], posted: [], partially_paid: [], paid: [], void: [] } },
 ] as const
 
@@ -125,6 +127,65 @@ describe('supplier bill actions, per role and state', () => {
       const view = renderWithProviders(<AccountsPayable />, { role: 'accountant', route })
       expect(await screen.findByText('You recorded or edited this bill, so someone else must post it.')).toBeInTheDocument()
       expect(screen.getByRole('button', { name: `Post ${code}` })).toBeDisabled()
+      view.unmount()
+    }
+  })
+})
+
+const ROLE_REFUSAL = 'Your role cannot post bills'
+
+describe('while the standing is not known', () => {
+  it('disables Post on the form as still being checked, not as a role refusal', async () => {
+    const { code } = await seedBill('draft')
+    live.api = { summary: vi.fn(() => new Promise(() => {})) }
+    renderWithProviders(<AccountsPayable />, { role: 'owner', route: `/accounts-payable?bill=${code}` })
+    const post = await screen.findByRole('button', { name: `Post ${code}` })
+    expect(post).toBeDisabled()
+    expect(post).toHaveAttribute('title', 'Checking what you can do with this bill...')
+    expect(screen.queryByTestId('state-error')).toBeNull()
+  })
+
+  it('does not call New bill a role refusal either, before or after the check fails', async () => {
+    let fail: (cause: Error) => void = () => {}
+    live.api = { summary: vi.fn(() => new Promise((_resolve, reject) => (fail = reject))) }
+    renderWithProviders(<AccountsPayable />, { role: 'accountant', route: '/accounts-payable' })
+    const button = await screen.findByRole('button', { name: /New bill/ })
+    expect(button).toHaveAttribute('title', 'Checking what you can do here...')
+    fail(new Error('The server could not be reached.'))
+    await waitFor(() => expect(button).toHaveAttribute('title', 'What you can do here could not be checked. Try again.'))
+    expect(button).toBeDisabled()
+  })
+
+  it('says the check failed, and a retry that works enables Post', async () => {
+    const { code } = await seedBill('draft')
+    const read = vi.fn(async () => summary(OWNER))
+    read.mockRejectedValueOnce(new Error('The server could not be reached.'))
+    live.api = { summary: read }
+    renderWithProviders(<AccountsPayable />, { role: 'owner', route: `/accounts-payable?bill=${code}` })
+    expect(await screen.findByText('The server could not be reached.')).toBeInTheDocument()
+    const post = screen.getByRole('button', { name: `Post ${code}` })
+    expect(post).toBeDisabled()
+    expect(post).toHaveAttribute('title', 'What you can do with this bill could not be checked. Try again.')
+    expect(post).not.toHaveAttribute('title', ROLE_REFUSAL)
+
+    fireEvent.click(screen.getByRole('button', { name: 'Retry' }))
+    await waitFor(() => expect(screen.getByRole('button', { name: `Post ${code}` })).toBeEnabled())
+    expect(screen.queryByTestId('state-error')).toBeNull()
+    expect(read).toHaveBeenCalledTimes(2)
+  })
+})
+
+describe('while support is acting as the owner', () => {
+  it('disables Record payment with that reason in words, and leaves Void available', async () => {
+    const { code } = await seedBill('posted')
+    live.api = { summary: vi.fn(async () => summary({ ...OWNER, canPay: false, payBlockedByImpersonation: true })) }
+    for (const route of ['/accounts-payable', `/accounts-payable?bill=${code}`]) {
+      const view = renderWithProviders(<AccountsPayable />, { role: 'owner', route })
+      expect(
+        await screen.findByText('Supplier payments cannot be recorded while acting as another user. End the impersonation first.'),
+      ).toBeInTheDocument()
+      expect(screen.getByRole('button', { name: `Record payment ${code}` })).toBeDisabled()
+      expect(screen.getByRole('button', { name: `Void ${code}` })).toBeEnabled()
       view.unmount()
     }
   })

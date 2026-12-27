@@ -279,6 +279,8 @@ export function AccountsPayable() {
         <VendorBillView
           billRef={billRef}
           summary={summary.data}
+          summaryError={summary.error}
+          onRetrySummary={() => void summary.refetch()}
           listHref={LIST_ROUTE}
           actions={{
             onPost: (bill) => setDialog({ kind: 'post', bill }),
@@ -341,13 +343,26 @@ export function AccountsPayable() {
                 size="sm"
                 onClick={() => setDialog({ kind: 'create' })}
                 disabled={!canCreate}
-                title={canCreate ? undefined : isLive ? t('Your role cannot record bills') : liveNote}
+                title={
+                  canCreate
+                    ? undefined
+                    : !isLive
+                      ? liveNote
+                      : authority
+                        ? t('Your role cannot record bills')
+                        : t(summary.isError ? 'What you can do here could not be checked. Try again.' : 'Checking what you can do here...')
+                }
               >
                 <Icon name="Plus" size={14} />
                 {t('New bill')}
               </Button>
             ) : null}
           </div>
+
+          {/* True of every open bill alike, so it is said once, not per card. */}
+          {rows.some((bill) => billActions({ bill, can, authority }).pay?.block === 'impersonating') ? (
+            <Alert variant="info">{blockReason('impersonating', { t, role: '', ceilingNote })}</Alert>
+          ) : null}
 
           {/* SupplierBills.dc.html's first region is «Bills due». Without the
               server it keeps that heading and says, in user words, that the

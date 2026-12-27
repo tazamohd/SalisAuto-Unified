@@ -99,11 +99,16 @@ export interface VendorBillActions {
 export function VendorBillView({
   billRef,
   summary,
+  summaryError,
+  onRetrySummary,
   listHref,
   actions,
 }: {
   billRef: string
   summary: PayablesSummary | undefined
+  /** Why the summary, and the caller's standing with it, could not be read. */
+  summaryError: Error | null
+  onRetrySummary: () => void
   listHref: string
   actions: VendorBillActions
 }) {
@@ -131,7 +136,16 @@ export function VendorBillView({
       </div>
     )
   }
-  return <BillForm bill={bill.data as SupplierBillRow} summary={summary} listHref={listHref} actions={actions} />
+  return (
+    <BillForm
+      bill={bill.data as SupplierBillRow}
+      summary={summary}
+      summaryError={summaryError}
+      onRetrySummary={onRetrySummary}
+      listHref={listHref}
+      actions={actions}
+    />
+  )
 }
 
 /** The purchase-order match of one bill, derived and never stored.
@@ -193,11 +207,15 @@ export function useBillMatch(bill: SupplierBillRow) {
 function BillForm({
   bill,
   summary,
+  summaryError,
+  onRetrySummary,
   listHref,
   actions,
 }: {
   bill: SupplierBillRow
   summary: PayablesSummary | undefined
+  summaryError: Error | null
+  onRetrySummary: () => void
   listHref: string
   actions: VendorBillActions
 }) {
@@ -216,7 +234,7 @@ function BillForm({
     useBillMatch(bill)
 
   const ceilingNote = ceiling === null ? '' : `${t('Above your approval ceiling of')} ${sarText(ceiling)} — ${t('escalate')}`
-  const allowed = billActions({ bill, can, authority, overBilled })
+  const allowed = billActions({ bill, can, authority, authorityFailed: summaryError !== null, overBilled })
   const reason = (block: BillActionBlock | null, role: string) =>
     isLive ? blockReason(block, { t, role, ceilingNote }) : t('Recording and paying bills needs the live API')
 
@@ -309,6 +327,16 @@ function BillForm({
         />
       )}
 
+      {isLive && !authority && summaryError && (allowed.post || allowed.pay || allowed.void) ? (
+        <ErrorState
+          title={t('What you can do with this bill could not be checked. Try again.')}
+          description={summaryError.message}
+          onRetry={onRetrySummary}
+        />
+      ) : null}
+      {isLive && allowed.pay?.block === 'impersonating' ? (
+        <Alert variant="info">{reason('impersonating', '')}</Alert>
+      ) : null}
       {isLive && allowed.post?.block === 'ceiling' ? <Alert variant="warning">{ceilingNote}</Alert> : null}
       {isLive && allowed.post?.block === 'authored' ? (
         <Alert variant="info">{reason('authored', '')}</Alert>

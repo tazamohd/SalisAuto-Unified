@@ -5,7 +5,8 @@
  *
  *   - post          accounting:a, within the ceiling, not by whoever recorded
  *                   or edited the bill, net within the received value
- *   - pay           payments:c + accounting:v + approvals:a, below the ceiling
+ *   - pay           payments:c + accounting:v + approvals:a, below the ceiling,
+ *                   not while support is impersonating the user
  *   - void a draft  accounting:e
  *   - void a posted accounting:a, within the ceiling
  *
@@ -17,8 +18,17 @@
  *  reason. The server re-checks every one. */
 import type { PayablesSummary, SupplierBillRow } from '@/data/repository'
 
-/** Why a granted action is refused on this bill. */
-export type BillActionBlock = 'role' | 'ceiling' | 'authored' | 'over billed'
+/** Why a granted action is not available on this bill. `checking` and `not
+ *  checked` are not refusals: the server's standing is still loading, or could
+ *  not be read, so nobody yet knows what it would say. */
+export type BillActionBlock =
+  | 'checking'
+  | 'not checked'
+  | 'role'
+  | 'impersonating'
+  | 'ceiling'
+  | 'authored'
+  | 'over billed'
 
 export interface BillAction {
   block: BillActionBlock | null
@@ -36,12 +46,15 @@ export function billActions({
   bill,
   can,
   authority,
+  authorityFailed = false,
   overBilled = false,
 }: {
   bill: Pick<SupplierBillRow, '_id' | 'status' | 'grossHalalas' | 'paidHalalas'>
   can: Can
   /** The caller's standing as the server reports it; undefined until loaded. */
   authority: PayablesSummary['authority'] | undefined
+  /** The standing could not be read, as against still loading. */
+  authorityFailed?: boolean
   /** The net is above the linked order's received value not yet billed. */
   overBilled?: boolean
 }): BillActions {
@@ -51,20 +64,30 @@ export function billActions({
   const open = bill.status === 'posted' || bill.status === 'partially_paid'
   const authored = bill._id !== undefined && (authority?.authoredDraftIds ?? []).includes(bill._id)
 
+  const unknown: BillActionBlock = authorityFailed ? 'not checked' : 'checking'
+
   const postBlock = (): BillActionBlock | null => {
-    if (!authority?.canPost) return 'role'
+    if (!authority) return unknown
+    if (!authority.canPost) return 'role'
     if (!withinCeiling) return 'ceiling'
     if (authored) return 'authored'
     return overBilled ? 'over billed' : null
   }
   const payBlock = (): BillActionBlock | null => {
-    if (!authority?.canPay) return 'role'
+    if (!authority) return unknown
+    if (authority.payBlockedByImpersonation) return 'impersonating'
+    if (!authority.canPay) return 'role'
     /* The ceiling is on the running paid total, so once it is reached no
      * further amount is accepted; below it, the pay form bounds the amount. */
     return ceiling !== null && bill.paidHalalas >= ceiling ? 'ceiling' : null
   }
+  const voidDraftBlock = (): BillActionBlock | null => {
+    if (!authority) return unknown
+    return authority.canEdit ? null : 'role'
+  }
   const voidPostedBlock = (): BillActionBlock | null => {
-    if (!authority?.canPost) return 'role'
+    if (!authority) return unknown
+    if (!authority.canPost) return 'role'
     return withinCeiling ? null : 'ceiling'
   }
 
@@ -74,7 +97,7 @@ export function billActions({
     pay: open && mayPay ? { block: payBlock() } : null,
     void:
       draft && can('accounting', 'e')
-        ? { block: authority?.canEdit ? null : 'role' }
+        ? { block: voidDraftBlock() }
         : bill.status === 'posted' && can('accounting', 'a')
           ? { block: voidPostedBlock() }
           : null,
@@ -90,6 +113,12 @@ export function blockReason(
   switch (block) {
     case null:
       return undefined
+    case 'checking':
+      return words.t('Checking what you can do with this bill...')
+    case 'not checked':
+      return words.t('What you can do with this bill could not be checked. Try again.')
+    case 'impersonating':
+      return words.t('Supplier payments cannot be recorded while acting as another user. End the impersonation first.')
     case 'role':
       return words.t(words.role)
     case 'ceiling':

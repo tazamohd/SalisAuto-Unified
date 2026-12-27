@@ -381,6 +381,9 @@ export interface PayablesSummary {
     canEdit: boolean
     canPost: boolean
     canPay: boolean
+    /** Support is acting as this user, so the server takes no payment whatever
+     *  the role holds. Absent from a server that predates it. */
+    payBlockedByImpersonation?: boolean
     /** Drafts (`_id`) the caller recorded or edited, which segregation of
      *  duties bars it from posting. Absent from a server that predates it. */
     authoredDraftIds?: readonly string[]
