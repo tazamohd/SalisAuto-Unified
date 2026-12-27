@@ -79,7 +79,7 @@ export function PurchaseOrderDetail() {
   const isMobile = useIsMobile()
   const [params] = useSearchParams()
   const orderId = params.get('id')
-  const branchName = useBranchName(rtl)
+  const branchName = useBranchName()
 
   const record = useRecord('purchaseOrders', orderId)
   const order = record.data

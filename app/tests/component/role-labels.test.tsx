@@ -4,16 +4,12 @@ import { screen, within } from '@testing-library/react'
 import { ServiceBadge, StatusBadge } from '@/components/ui/Badge'
 import { AccountingMenu } from '@/screens/accounting/AccountingMenu'
 import { when } from '@/screens/workshop-ops/OpsKit'
-import { dateLocale, formatDate } from '@/lib/format'
-import { localeFor } from '@/lib/formatDate'
+import { useJobCardCode } from '@/data/useRecordLabel'
+import { formatDate } from '@/lib/format'
 import { arabic, renderWithProviders } from '../helpers/render'
 
-describe('one date format per language', () => {
+describe('the shared date formatter', () => {
   const ISO = '2026-07-15T09:00:00Z'
-
-  it('both date helpers use the same locale', () => {
-    for (const language of ['en', 'ar'] as const) expect(localeFor(language)).toBe(dateLocale(language))
-  })
 
   it('keeps Arabic on the Gregorian calendar with Latin digits', () => {
     expect(formatDate(ISO, 'ar')).toContain('2026')
@@ -43,5 +39,19 @@ describe('AccountingMenu on a screen reached from outside accounting', () => {
     renderWithProviders(<AccountingMenu active="accounting" />, { role: 'frontdesk' })
     const nav = screen.getByRole('navigation', { name: 'Accounting menu' })
     expect(within(nav).getAllByRole('link').map((a) => a.getAttribute('href'))).toEqual(['/invoices'])
+  })
+})
+
+describe('a record pointed at by its key', () => {
+  const Codes = ({ values }: { values: string[] }) => {
+    const code = useJobCardCode()
+    return <ul>{values.map((value) => <li key={value}>{code(value)}</li>)}</ul>
+  }
+
+  it('never shows the raw key, and leaves a code that is already readable', () => {
+    renderWithProviders(<Codes values={['01JQC000000000000000000002', 'JC-1042']} />)
+    expect(screen.queryByText('01JQC000000000000000000002')).toBeNull()
+    expect(screen.getByText('Not available')).toBeInTheDocument()
+    expect(screen.getByText('JC-1042')).toBeInTheDocument()
   })
 })
