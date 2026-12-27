@@ -3321,7 +3321,7 @@ export const AR_OVERRIDES_3: Record<string, string> = {
   "The order records no lines.":
     "لا يسجّل أمر الشراء أي بنود.",
   "The order’s lines total":
-    "بنود أمر الشراء totaled",
+    "إجمالي بنود أمر الشراء",
   "These are the lines of the purchase order this bill was raised against. The supplier’s own line detail is not recorded.":
     "هذه هي بنود أمر الشراء الذي رُفعت هذه الفاتورة مقابله. تفاصيل بنود المورد نفسه غير مسجّلة.",
   "This bill is not linked to a purchase order":

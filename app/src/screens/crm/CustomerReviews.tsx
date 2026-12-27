@@ -8,6 +8,7 @@ import { cn } from '@/lib/cn'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useCollection, type RowOf } from '@/data/useCollection'
+import { useJobCardCode } from '@/data/useRecordLabel'
 import { crmReports } from '@/data/repository'
 import { useFeedbackSummary } from './useCrmReports'
 
@@ -131,6 +132,7 @@ function FilterPills({ value, onChange, total }: { value: Filter; onChange: (f: 
 
 function ReviewList({ rows }: { rows: Review[] }) {
   const { t } = usePreferences()
+  const jobCode = useJobCardCode()
   if (rows.length === 0) {
     return <p className="m-0 p-5 text-center text-muted">{t('No reviews match this filter')}</p>
   }
@@ -152,7 +154,7 @@ function ReviewList({ rows }: { rows: Review[] }) {
           </span>
           {r.comment ? <span className="text-[14px] leading-relaxed text-body">“{r.comment}”</span> : null}
           {r.jobCardId ? (
-            <span className="font-mono text-label text-muted" dir="ltr">{r.jobCardId}</span>
+            <span className="font-mono text-label text-muted" dir="ltr">{jobCode(r.jobCardId)}</span>
           ) : null}
         </li>
       ))}
