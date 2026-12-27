@@ -7,7 +7,7 @@ import { Icon } from '@/components/ui/Icon'
 import { Money } from '@/components/ui/Money'
 import { MonoId } from '@/components/ui/MonoId'
 import { StatusChip, toneOf } from '@/components/ui/StatusChip'
-import { EmptyState, Loading, Skeleton } from '@/components/ui/States'
+import { EmptyState, ErrorState, Loading, Skeleton } from '@/components/ui/States'
 import { Button } from '@/components/ui/Button'
 import { Bilingual } from '@/components/ui/Bilingual'
 import { isLive, type DeclinedJobRow } from '@/data/repository'
@@ -166,11 +166,16 @@ export function ServiceHistory({
   jobs,
   billed,
   loading,
+  error,
+  onRetry,
 }: {
   jobs: readonly JobWithKm[]
   /** Issued invoice totals in halalas, keyed by the job card's own id. */
   billed: ReadonlyMap<string, number>
   loading: boolean
+  /** A failed read is not an empty history. */
+  error: Error | null
+  onRetry: () => void
 }) {
   const { t, language } = usePreferences()
   const [open, setOpen] = useState('')
@@ -179,12 +184,14 @@ export function ServiceHistory({
       title="Service history"
       aside={
         <span dir="ltr" className="text-xs text-muted">
-          {jobs.length}
+          {loading || error ? null : jobs.length}
         </span>
       }
     >
       {loading ? (
         <Loading label={t('Loading...')} />
+      ) : error ? (
+        <ErrorState title="The service history could not be loaded" description={error.message} onRetry={onRetry} />
       ) : jobs.length === 0 ? (
         <EmptyState icon="Wrench" title="No job cards yet" description="A job card is raised at check-in." />
       ) : (
