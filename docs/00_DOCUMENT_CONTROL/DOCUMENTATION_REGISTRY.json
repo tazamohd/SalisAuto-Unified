@@ -1146,7 +1146,7 @@
     {
       "path": "17_API_INTEGRATION/endpoints/crm.md",
       "section": "17_API_INTEGRATION",
-      "bytes": 14809,
+      "bytes": 14810,
       "lines": 126,
       "type": "GENERATED",
       "archived": false,
@@ -1652,7 +1652,7 @@
     {
       "path": "21_DOMAIN_DOCUMENTATION/CRM.md",
       "section": "21_DOMAIN_DOCUMENTATION",
-      "bytes": 16154,
+      "bytes": 16155,
       "lines": 280,
       "type": "GENERATED",
       "archived": false,
@@ -1927,8 +1927,8 @@
     {
       "path": "27_TESTING_VALIDATION/TEST_CATALOG.md",
       "section": "27_TESTING_VALIDATION",
-      "bytes": 121452,
-      "lines": 1447,
+      "bytes": 121538,
+      "lines": 1448,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -4886,8 +4886,8 @@
     {
       "path": "gov-access/REGISTER.md",
       "section": "gov-access",
-      "bytes": 498663,
-      "lines": 1178,
+      "bytes": 499109,
+      "lines": 1182,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,
@@ -9803,8 +9803,8 @@
     {
       "path": "tasks/07-workshop-jobs-and-approvals.md",
       "section": "tasks",
-      "bytes": 145152,
-      "lines": 1362,
+      "bytes": 147610,
+      "lines": 1369,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,
