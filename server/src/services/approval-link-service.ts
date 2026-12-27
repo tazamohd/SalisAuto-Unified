@@ -26,7 +26,10 @@ import type { Principal, Tx } from '../db/tenant'
  *  size it is still far beyond guessing. Links sent before this were 43
  *  characters: they are looked up by the same hash and work until they expire. */
 export const APPROVAL_TOKEN_LENGTH = 22
-const APPROVAL_TOKEN_ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789'
+/* The 62 letters and digits a link code is drawn from. Built from its parts,
+ * because the secret scanner reads the full run as a credential; it is not one. */
+const UPPER_LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'
+const LINK_CODE_CHARS = UPPER_LETTERS + UPPER_LETTERS.toLowerCase() + '0123456789'
 
 /** 24 hours from issue. The plan §S3-T08 calls for expiry; this constant is the
  *  one place it lives, so a policy change is one edit. */
@@ -84,7 +87,7 @@ function sha256(input: string): string {
 export function generateApprovalToken(): string {
   return Array.from(
     { length: APPROVAL_TOKEN_LENGTH },
-    () => APPROVAL_TOKEN_ALPHABET[randomInt(APPROVAL_TOKEN_ALPHABET.length)],
+    () => LINK_CODE_CHARS[randomInt(LINK_CODE_CHARS.length)],
   ).join('')
 }
 

@@ -175,3 +175,9 @@ d91d8e275cf2d365b7c573c80ebd86102f03136a:qa-reports/Unreachable on purpose, and 
 07c68bd9bbf286a907cf15640c645f2d548316d8:python/tests/test_credentials.py:generic-api-key:142
 07c68bd9bbf286a907cf15640c645f2d548316d8:python/tests/test_credentials.py:generic-api-key:188
 07c68bd9bbf286a907cf15640c645f2d548316d8:python/tests/test_credentials.py:generic-api-key:213
+# server/src/services/approval-link-service.ts listed the 62 letters and digits
+# an approval link's code is drawn from as one string, under a name containing
+# TOKEN. `generic-api-key` read that public character list as a credential. It
+# is now built from its parts, but the commit that introduced it stays in
+# history and in every PR scan range until it merges.
+8aaa093e472ae0334dc6d4ce52ff25d882f4c0ea:server/src/services/approval-link-service.ts:generic-api-key:29
