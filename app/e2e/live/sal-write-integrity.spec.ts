@@ -146,7 +146,19 @@ test.describe('Live API — write integrity (Batch 1)', () => {
     const comment = `Live feedback ${stamp}`
 
     await signIn(page)
+    /* Opened with no job card, the page offers the finished ones and no form
+     * (API-043). The card rated here is this test's own. */
     await page.goto('/customer-feedback')
+    await expect(page.getByRole('heading', { name: 'Choose the job card to rate' })).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Submit Feedback' })).toHaveCount(0)
+    const token = await apiToken(request)
+    const created = await request.post('/api/v1/jobs', {
+      headers: { authorization: `Bearer ${token}` },
+      data: { customerName: `Feedback ${stamp}`, vehicleLabel: 'Toyota Camry 2022', service: 'maintenance' },
+    })
+    expect(created.status(), `setup job: ${await created.text()}`).toBe(201)
+    const job = (await created.json()) as ApiRow & { id: string }
+    await page.goto(`/customer-feedback?job=${encodeURIComponent(job.id)}`)
 
     const rating = page
       .getByRole('radiogroup', { name: 'Overall rating' })
@@ -160,10 +172,9 @@ test.describe('Live API — write integrity (Batch 1)', () => {
     await page.reload()
     await expect(rating).toHaveAttribute('aria-checked', 'false')
 
-    const token = await apiToken(request)
     const stored = await apiList<ApiRow & { rating: number; comment: string }>(request, token, 'customer-feedback', comment)
     expect(stored).toHaveLength(1)
-    expect(stored[0]).toMatchObject({ rating: 5 })
+    expect(stored[0]).toMatchObject({ rating: 5, jobCardId: job._id })
     expect(stored[0]!.comment).toContain(comment)
     expect(stored[0]!.comment).toContain('(Work Quality 4/5)')
 
