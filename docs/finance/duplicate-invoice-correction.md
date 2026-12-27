@@ -35,69 +35,108 @@ section 3. New duplicates are refused.
 
 ## 2. Preconditions: read-only checks
 
-Run these in a read-only transaction and keep the output with the approval.
-Replace `:org` with the organization's id.
+**Connect** with `psql` as the application role: the one in the API's
+`DATABASE_URL`, `salis_app` on the standard stack. Do not use the role in
+`DATABASE_ADMIN_URL`, or the backup role. Those can bypass row-level security and
+read every workshop's records. An invoice code such as `INV-2026-0005` is unique
+only within one organization, so every query below names the organization itself
+and gives the same answer whichever role runs it. That is a second line of
+defence, not permission to use the admin role.
+
+**Identify the organization.** Take its id from `GET /api/v1/auth/me` while signed
+in as the workshop's own owner (`user.orgId`). Never look it up by a name or by an
+invoice code. Then set it in `psql`, between the quotes shown:
+
+```
+\set org '01XXXXXXXXXXXXXXXXXXXXXXXX'
+```
+
+`:'org'` below is how `psql` puts that value into a query, already quoted. Paste
+the whole block, and keep the output with the approval.
 
 ```sql
+set default_transaction_read_only = on;
 begin transaction read only;
-select set_config('app.org_id', :org, true), set_config('app.scope', 'all', true);
+select set_config('app.org_id', :'org', true), set_config('app.scope', 'all', true);
 
--- 2.1 The two invoices.
-select i.code, i.id, i.status, i.issued_at, i.due_date, i.customer_name,
+-- 2.0 Who is asking, and about whom. Exactly one row. Stop unless read_only is
+--     "on", bypasses_rls is false, and the name, CR and VAT numbers are this
+--     workshop's.
+select current_user as connected_as,
+       (select rolsuper or rolbypassrls from pg_roles where rolname = current_user) as bypasses_rls,
+       current_setting('transaction_read_only') as read_only,
+       o.id as org_id, o.name, o.name_ar, o.cr_number, o.vat_number
+  from organizations o
+ where o.id = :'org';
+
+-- 2.1 The two invoices. Exactly two rows.
+select i.org_id, i.code, i.id, i.status, i.issued_at, i.due_date, i.customer_name,
        i.subtotal_halalas, i.tax_halalas, i.total_halalas,
        i.paid_halalas, i.credited_halalas, i.job_card_id,
        kept.code as duplicate_of, i.zatca_status, i.zatca_profile
   from invoices i
-  left join invoices kept on kept.id = i.job_card_duplicate_of
- where i.code in ('INV-2026-0004', 'INV-2026-0005') and i.deleted_at is null;
+  left join invoices kept on kept.id = i.job_card_duplicate_of and kept.org_id = i.org_id
+ where i.org_id = :'org'
+   and i.code in ('INV-2026-0004', 'INV-2026-0005') and i.deleted_at is null
+ order by i.code;
 
 -- 2.2 What the duplicate posted.
-select e.code, e.entry_date, e.status, l.account_code, l.debit_halalas, l.credit_halalas
-  from journal_entries e
-  join journal_lines l on l.journal_entry_id = e.id
- where e.source = 'invoice'
-   and e.source_id = (select id from invoices where code = 'INV-2026-0005' and deleted_at is null)
+select e.org_id, e.code, e.entry_date, e.status, l.account_code, l.debit_halalas, l.credit_halalas
+  from invoices i
+  join journal_entries e on e.source = 'invoice' and e.source_id = i.id and e.org_id = i.org_id
+  join journal_lines l on l.journal_entry_id = e.id and l.org_id = e.org_id
+ where i.org_id = :'org' and i.code = 'INV-2026-0005'
+   and i.deleted_at is null and e.deleted_at is null
  order by l.sort;
 
--- 2.3 Payments and credit notes already against it. Both must be empty.
-select 'payment' as kind, p.id, p.amount_halalas from payments p
- where p.invoice_id = (select id from invoices where code = 'INV-2026-0005' and deleted_at is null)
-   and p.deleted_at is null
+-- 2.3 Payments and credit notes already against it. Must return nothing.
+select 'payment' as kind, p.org_id, p.id, p.amount_halalas
+  from invoices i
+  join payments p on p.invoice_id = i.id and p.org_id = i.org_id and p.deleted_at is null
+ where i.org_id = :'org' and i.code = 'INV-2026-0005' and i.deleted_at is null
 union all
-select 'credit note', c.id, c.total_halalas from credit_notes c
- where c.invoice_id = (select id from invoices where code = 'INV-2026-0005' and deleted_at is null)
-   and c.deleted_at is null;
+select 'credit note', c.org_id, c.id, c.total_halalas
+  from invoices i
+  join credit_notes c on c.invoice_id = i.id and c.org_id = i.org_id and c.deleted_at is null
+ where i.org_id = :'org' and i.code = 'INV-2026-0005' and i.deleted_at is null;
 
 -- 2.4 Balances before.
-select code, name, balance_halalas from chart_of_accounts
- where deleted_at is null
+select org_id, code, name, balance_halalas from chart_of_accounts
+ where org_id = :'org' and deleted_at is null
    and (type = 'Revenue' or account_type in ('asset_receivable', 'asset_cash') or code = '2100')
  order by code;
 
 -- 2.5 Everything that moved the bank account.
-select e.code, e.entry_date, e.source, e.ref, e.narration, e.created_by, e.created_at,
+select e.org_id, e.code, e.entry_date, e.source, e.ref, e.narration, e.created_by, e.created_at,
        l.debit_halalas, l.credit_halalas, e.reversed_entry_id
   from journal_lines l
-  join journal_entries e on e.id = l.journal_entry_id
- where l.account_code = '1010' and e.deleted_at is null
+  join journal_entries e on e.id = l.journal_entry_id and e.org_id = l.org_id
+ where l.org_id = :'org' and l.account_code = '1010' and e.deleted_at is null
  order by e.entry_date, e.created_at;
 
 rollback;
 ```
 
+`server/tests/duplicate-invoice-procedure.test.ts` reads this block from this file
+and runs it as the application role and as the admin role, with a second
+organization that holds the same invoice codes.
+
 Go on with A only if **all** of these hold. Otherwise stop and record what
 differs:
 
-1. `INV-2026-0005` is `unpaid` with a total of 11,500 halalas (115.00 SAR: 100.00
-   net, 15.00 VAT), and `duplicate_of` names the other invoice.
-2. Both invoices carry the same `job_card_id`, and the workshop confirms that the
+1. Query 2.0 returned one row: this workshop, read-only, as a role that does not
+   bypass row-level security.
+2. `INV-2026-0005` is `unpaid` with a total of 11,500 halalas (115.00 SAR: 100.00
+   net, 15.00 VAT), `paid_halalas` is 0,
+   and `duplicate_of` names the other invoice.
+3. Both invoices carry the same `job_card_id`, and the workshop confirms that the
    work was done and sold **once**.
-3. `INV-2026-0005` is the wrong one of the two. If the customer was sent, or paid,
+4. `INV-2026-0005` is the wrong one of the two. If the customer was sent, or paid,
    `INV-2026-0005` and not the other, credit the other one instead: the figures
    below are the same, the documents are not.
-4. Query 2.3 returns nothing. If the duplicate was paid, a full credit note makes
+5. Query 2.3 returns nothing. If the duplicate was paid, a full credit note makes
    the money refundable, and a refund needs its own approval.
-5. The current month is open in the ledger. A credit note is posted on the day it
+6. The current month is open in the ledger. A credit note is posted on the day it
    is issued, never back-dated into the invoice's month. If that month's VAT return
    was filed, the reduction belongs in the current return.
 
