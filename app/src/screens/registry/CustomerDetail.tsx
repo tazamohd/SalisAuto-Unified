@@ -29,6 +29,7 @@ import { CustomerFormModal } from './CustomerForm'
 import { VehicleFormModal } from './VehicleForm'
 import { Consequence, DeleteRecordModal } from './DeleteRecordModal'
 import { VehicleStatusBadge } from './badges'
+import { sameCustomer } from './same-record'
 import { rowId } from './writes'
 import { PartnerAccountingCard } from './PartnerAccountingCard'
 
@@ -231,13 +232,14 @@ export function CustomerDetail() {
     )
   }
 
-  const owned = (vehicles.data ?? []).filter(
-    (v: Vehicle) => (id && v.customerId === id) || v.owner === customerName,
-  )
-  const billed = (invoices.data ?? []).filter((row: Invoice) => row.cust === customerName)
-  const worked = (jobs.data ?? []).filter((row: Job) => row.cust === customerName)
+  /* The search is on the name, and two customers can share one. */
+  const mine = (customerId: string | null | undefined, name: string) =>
+    sameCustomer({ customerId, name }, { customerId: id, name: customerName })
+  const owned = (vehicles.data ?? []).filter((v: Vehicle) => mine(v.customerId, v.owner))
+  const billed = (invoices.data ?? []).filter((row: Invoice) => mine(row.customerId, row.cust))
+  const worked = (jobs.data ?? []).filter((row: Job) => mine(row.customerId, row.cust))
   const booked = (appointments.data ?? [])
-    .filter((row: Appointment) => (id && row.customerId === id) || row.cust === customerName)
+    .filter((row: Appointment) => mine(row.customerId, row.cust))
     .sort((a, b) => (b.scheduledDate ?? '').localeCompare(a.scheduledDate ?? ''))
 
   const hideContact = fieldHidden('Customer contact details')

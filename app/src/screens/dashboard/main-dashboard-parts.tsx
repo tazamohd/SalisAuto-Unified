@@ -15,16 +15,16 @@ import { useInvoicesSummary } from '@/screens/accounting/useFinanceReports'
 import { netInvoiced } from '@/screens/dashboard-metrics'
 import { fromHalalas } from '@/screens/finance/money'
 import { useWorkshopTimeZone, workshopToday } from '@/lib/workshopTimeZone'
-import { isDone } from '@/screens/portals/portal-data'
 import { isJobStage, jobStatusFor, railIndexFor, type JobRow } from '@/screens/workshop/stages'
 import { useBayBoard } from '@/screens/workshop-ops/useWorkshopOps'
-import { WORKSHOP_REPORT_KEY } from '@/screens/dashboard/role-counts'
+import { useJobsInStatus, WORKING_STATUSES, WORKSHOP_REPORT_KEY } from '@/screens/dashboard/role-counts'
 
 /** The data behind `Main.dc.html` and `Dashboard.Mobile.dc.html`.
  *
  *  Every figure the board draws as a count is a count over the whole tenant
  *  scope, so it comes from a server aggregate and never from the page of rows
- *  a list read returns (§A10 — `useCollection('jobs')` is page 1 of 25):
+ *  a list read returns (§A10 — `useCollection('jobs')` is page 1 of 25), and the
+ *  active cards are asked for by status for the same reason:
  *
  *   - open, in repair, ready, and the six pipeline tiles — `GET /reports/workshop`
  *     `jobs.byStage`, the same aggregate Live Service Tracking reads;
@@ -73,7 +73,7 @@ export function useMainDashboard() {
   })
   const awaiting = usePagedCollection('estimates', { pageSize: 1, filter: { status: 'sent' } })
   const revenue = useInvoicesSummary({ from: today, to: today })
-  const jobs = useCollection('jobs')
+  const jobs = useJobsInStatus(WORKING_STATUSES, ACTIVE_ROWS)
   const appointments = useCollection('appointments', {
     filter: { scheduledDate: today },
     sort: 'startMinute:asc',
@@ -99,7 +99,7 @@ export function useMainDashboard() {
     awaiting,
     revenue,
     jobs,
-    activeJobs: ((jobs.data ?? []) as readonly JobRow[]).filter((job) => !isDone(job)),
+    activeJobs: jobs.rows as readonly JobRow[],
     appointments,
     bays,
   }
@@ -302,7 +302,7 @@ export function ActiveJobsPanel({ data, compact = false }: { data: MainDashboard
   const { t, language } = usePreferences()
   const rows = data.activeJobs.slice(0, compact ? 3 : ACTIVE_ROWS)
   const body = data.jobs.isError ? (
-    <ErrorState description={data.jobs.error?.message} onRetry={() => void data.jobs.refetch()} />
+    <ErrorState description={data.jobs.error?.message} onRetry={data.jobs.refetch} />
   ) : data.jobs.isLoading ? (
     <Loading label={t('Loading job cards...')} />
   ) : rows.length === 0 ? (

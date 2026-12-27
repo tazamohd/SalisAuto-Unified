@@ -17,12 +17,15 @@ import { MainDashboard } from './dashboard/MainDashboard'
 import { MiniList, MetricCard } from '@/components/dashboard/DashboardCards'
 import { ExpiryAlertsCard } from './dashboard/ExpiryAlertsCard'
 import {
+  ACTIVE_STATUSES,
   activeJobCount,
   jobStatusCount,
+  useJobsInStatus,
   useJobStatusCounts,
   useLowStockCount,
   useOpenPurchaseOrderCount,
   useServerCount,
+  WORKING_STATUSES,
 } from './dashboard/role-counts'
 import { assignedFigure, useTechnicianJobSummary } from './portals/technician/technician-job-summary'
 
@@ -35,6 +38,7 @@ import { assignedFigure, useTechnicianJobSummary } from './portals/technician/te
  *  asked for everything would let a figure computed from those rows pass for
  *  the server's count, which is exactly the bug this file had. */
 const LIST_PAGE = 25
+const GLANCE_ROWS = 6
 
 /** A count, or a dash when the server has not answered with one.
  *
@@ -160,7 +164,7 @@ function useAwaitingApprovalCount(): number | undefined {
  *  running, who's assigned, what's waiting on a decision. */
 function ManagerDashboard() {
   const { t } = usePreferences()
-  const jobs = useCollection('jobs', { pageSize: LIST_PAGE })
+  const jobs = useJobsInStatus(ACTIVE_STATUSES, GLANCE_ROWS)
 
   /* The figures are the server's counts — every job card, every appointment,
    * every technician, every estimate awaiting a decision — not the rows this
@@ -173,7 +177,6 @@ function ManagerDashboard() {
   if (jobs.isLoading) return <Loading label="Loading dashboard..." />
   if (jobs.isError) return <ErrorState description={jobs.error?.message} onRetry={() => void jobs.refetch()} />
 
-  const jobRows = jobs.data ?? []
   const activeJobs = activeJobCount(jobCounts)
 
   return (
@@ -214,8 +217,8 @@ function ManagerDashboard() {
       <MiniList
         title={t('Active Job Cards')}
         viewAllHref="/job-cards"
-        rows={jobRows.slice(0, 6)}
-        emptyLabel={t('No job cards yet')}
+        rows={jobs.rows}
+        emptyLabel={t('No active job cards')}
         renderRow={(job) => (
           <div className="flex items-center justify-between gap-3">
             <div className="min-w-0">
@@ -321,7 +324,7 @@ function AdvisorDashboard() {
  *  no customer roster — this role holds neither. */
 function TechnicianDashboard() {
   const { t } = usePreferences()
-  const { data: jobs = [], isLoading, isError, error, refetch } = useCollection('jobs', { pageSize: LIST_PAGE })
+  const { rows: jobs, isLoading, isError, error, refetch } = useJobsInStatus(WORKING_STATUSES, LIST_PAGE)
 
   /* The server counts the technician's own job cards — the row-level security
    * leaves them only their own — so the figure is their own count, not the
@@ -396,14 +399,13 @@ function TechnicianDashboard() {
  *  the honest proxy for "not yet signed off." */
 function QCDashboard() {
   const { t } = usePreferences()
-  const { data: jobs = [], isLoading, isError, error, refetch } = useCollection('jobs', { pageSize: LIST_PAGE })
+  const { rows: inProgressRows, isLoading, isError, error, refetch } = useJobsInStatus(['in_progress'], LIST_PAGE)
 
   const jobCounts = useJobStatusCounts()
 
   if (isLoading) return <Loading label="Loading dashboard..." />
   if (isError) return <ErrorState description={error?.message} onRetry={() => void refetch()} />
 
-  const inProgressRows = jobs.filter((j) => j.st === 'in_progress')
   const inProgress = jobStatusCount(jobCounts, 'in_progress')
   const completed = jobStatusCount(jobCounts, 'completed')
   const active = activeJobCount(jobCounts)

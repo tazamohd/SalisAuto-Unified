@@ -835,7 +835,8 @@
         "priority",
         "service",
         "assignedTechId",
-        "appointmentId"
+        "appointmentId",
+        "vehicleId"
       ],
       "codeColumn": "code",
       "defaultSort": {
@@ -18266,6 +18267,7 @@
         "TS-SERVER-TESTS-FINANCE-PERIOD-CONSISTENCY-TEST-TS",
         "TS-SERVER-TESTS-INVOICE-CORRECTNESS-TEST-TS",
         "TS-SERVER-TESTS-INVOICE-MOVES-TEST-TS",
+        "TS-SERVER-TESTS-INVOICE-OUTSTANDING-OVERDUE-TEST-TS",
         "TS-SERVER-TESTS-INVOICE-WORKSHOP-DAY-TEST-TS",
         "TS-SERVER-TESTS-LEDGER-WORKSHOP-DAY-TEST-TS",
         "TS-SERVER-TESTS-MOVES-AND-ITEMS-TEST-TS",
@@ -22321,7 +22323,8 @@
       "capability": "CAP-CUSTOMERAPP",
       "tests": [
         "TS-SERVER-TESTS-CUSTOMER-EVERY-BRANCH-TEST-TS",
-        "TS-SERVER-TESTS-CUSTOMER-WORK-TEST-TS"
+        "TS-SERVER-TESTS-CUSTOMER-WORK-TEST-TS",
+        "TS-SERVER-TESTS-INVOICE-CORRECTNESS-TEST-TS"
       ]
     },
     {
@@ -29760,6 +29763,7 @@
         "TS-APP-E2E-LIVE-TECHNICIAN-MY-JOBS-SPEC-TS",
         "TS-APP-E2E-NAVIGATION-SPEC-TS",
         "TS-APP-TESTS-AI-ASSISTANT-LIVE-TEST-TSX",
+        "TS-APP-TESTS-COMPONENT-ESTIMATE-CHOSEN-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-REGISTRY-BOARDS-TEST-TSX",
         "TS-SERVER-TESTS-AI-SAFETY-EVALS-TEST-TS",
         "TS-SERVER-TESTS-BRAND-PROFILE-TEST-TS",
@@ -29809,6 +29813,7 @@
         "TS-APP-E2E-LIVE-TECHNICIAN-MY-JOBS-SPEC-TS",
         "TS-APP-E2E-NAVIGATION-SPEC-TS",
         "TS-APP-TESTS-AI-ASSISTANT-LIVE-TEST-TSX",
+        "TS-APP-TESTS-COMPONENT-ESTIMATE-CHOSEN-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-REGISTRY-BOARDS-TEST-TSX",
         "TS-SERVER-TESTS-AI-SAFETY-EVALS-TEST-TS",
         "TS-SERVER-TESTS-API-TEST-TS",
@@ -37629,6 +37634,7 @@
         "TS-SERVER-TESTS-INVOICE-ESTIMATE-LINK-TEST-TS",
         "TS-SERVER-TESTS-INVOICE-JOB-CARD-ONCE-TEST-TS",
         "TS-SERVER-TESTS-INVOICE-MOVES-TEST-TS",
+        "TS-SERVER-TESTS-INVOICE-OUTSTANDING-OVERDUE-TEST-TS",
         "TS-SERVER-TESTS-INVOICE-OVERDUE-SUMMARY-TEST-TS",
         "TS-SERVER-TESTS-INVOICE-PAYMENT-FLOW-TEST-TS",
         "TS-SERVER-TESTS-INVOICE-WORKSHOP-DAY-TEST-TS",
@@ -37735,6 +37741,7 @@
         "TS-SERVER-TESTS-INVOICE-DEFAULT-DUE-DATE-TEST-TS",
         "TS-SERVER-TESTS-INVOICE-ESTIMATE-LINK-TEST-TS",
         "TS-SERVER-TESTS-INVOICE-MOVES-TEST-TS",
+        "TS-SERVER-TESTS-INVOICE-OUTSTANDING-OVERDUE-TEST-TS",
         "TS-SERVER-TESTS-INVOICE-OVERDUE-SUMMARY-TEST-TS",
         "TS-SERVER-TESTS-INVOICE-PAYMENT-FLOW-TEST-TS",
         "TS-SERVER-TESTS-INVOICE-SUMMARY-ROLLUP-TEST-TS",
@@ -37795,6 +37802,7 @@
         "TS-SERVER-TESTS-INVOICE-CORRECTNESS-TEST-TS",
         "TS-SERVER-TESTS-INVOICE-ESTIMATE-LINK-TEST-TS",
         "TS-SERVER-TESTS-INVOICE-JOB-CARD-ONCE-TEST-TS",
+        "TS-SERVER-TESTS-INVOICE-OUTSTANDING-OVERDUE-TEST-TS",
         "TS-SERVER-TESTS-INVOICE-OVERDUE-SUMMARY-TEST-TS",
         "TS-SERVER-TESTS-INVOICE-PAYMENT-FLOW-TEST-TS",
         "TS-SERVER-TESTS-INVOICE-SUMMARY-ROLLUP-TEST-TS",
@@ -37998,6 +38006,7 @@
         "TS-SERVER-TESTS-FINANCE-PERIOD-CONSISTENCY-TEST-TS",
         "TS-SERVER-TESTS-INVOICE-CORRECTNESS-TEST-TS",
         "TS-SERVER-TESTS-INVOICE-MOVES-TEST-TS",
+        "TS-SERVER-TESTS-INVOICE-OUTSTANDING-OVERDUE-TEST-TS",
         "TS-SERVER-TESTS-INVOICE-WORKSHOP-DAY-TEST-TS",
         "TS-SERVER-TESTS-LEDGER-IMMUTABILITY-TEST-TS",
         "TS-SERVER-TESTS-LEDGER-WORKSHOP-DAY-TEST-TS",
@@ -38215,6 +38224,7 @@
         "TS-SERVER-TESTS-INVOICE-CORRECTNESS-TEST-TS",
         "TS-SERVER-TESTS-INVOICE-DEFAULT-DUE-DATE-TEST-TS",
         "TS-SERVER-TESTS-INVOICE-ESTIMATE-LINK-TEST-TS",
+        "TS-SERVER-TESTS-INVOICE-OUTSTANDING-OVERDUE-TEST-TS",
         "TS-SERVER-TESTS-INVOICE-OVERDUE-SUMMARY-TEST-TS",
         "TS-SERVER-TESTS-INVOICE-PAYMENT-FLOW-TEST-TS",
         "TS-SERVER-TESTS-INVOICE-WORKSHOP-DAY-TEST-TS",
@@ -38286,6 +38296,7 @@
         "TS-SERVER-TESTS-FINANCE-BRANCH-CASH-TEST-TS",
         "TS-SERVER-TESTS-FINANCE-PERIOD-CONSISTENCY-TEST-TS",
         "TS-SERVER-TESTS-INVOICE-CORRECTNESS-TEST-TS",
+        "TS-SERVER-TESTS-INVOICE-OUTSTANDING-OVERDUE-TEST-TS",
         "TS-SERVER-TESTS-INVOICE-PAYMENT-FLOW-TEST-TS",
         "TS-SERVER-TESTS-LEDGER-IMMUTABILITY-TEST-TS",
         "TS-SERVER-TESTS-LINE-QUANTITY-TEST-TS",
@@ -38380,6 +38391,7 @@
         "TS-SERVER-TESTS-GOLDEN-PATH-1-MONEY-TEST-TS",
         "TS-SERVER-TESTS-IMPERSONATION-TEST-TS",
         "TS-SERVER-TESTS-INVOICE-MOVES-TEST-TS",
+        "TS-SERVER-TESTS-INVOICE-OUTSTANDING-OVERDUE-TEST-TS",
         "TS-SERVER-TESTS-INVOICE-PAYMENT-FLOW-TEST-TS",
         "TS-SERVER-TESTS-INVOICE-SUMMARY-ROLLUP-TEST-TS",
         "TS-SERVER-TESTS-INVOICE-WORKSHOP-DAY-TEST-TS",
@@ -38451,6 +38463,7 @@
         "TS-SERVER-TESTS-INVOICE-DEFAULT-DUE-DATE-TEST-TS",
         "TS-SERVER-TESTS-INVOICE-ESTIMATE-LINK-TEST-TS",
         "TS-SERVER-TESTS-INVOICE-MOVES-TEST-TS",
+        "TS-SERVER-TESTS-INVOICE-OUTSTANDING-OVERDUE-TEST-TS",
         "TS-SERVER-TESTS-INVOICE-PAYMENT-FLOW-TEST-TS",
         "TS-SERVER-TESTS-INVOICE-SUMMARY-ROLLUP-TEST-TS",
         "TS-SERVER-TESTS-INVOICE-WORKSHOP-DAY-TEST-TS",
@@ -38525,6 +38538,7 @@
         "TS-SERVER-TESTS-INVOICE-CORRECTNESS-TEST-TS",
         "TS-SERVER-TESTS-INVOICE-ESTIMATE-LINK-TEST-TS",
         "TS-SERVER-TESTS-INVOICE-MOVES-TEST-TS",
+        "TS-SERVER-TESTS-INVOICE-OUTSTANDING-OVERDUE-TEST-TS",
         "TS-SERVER-TESTS-INVOICE-PAYMENT-FLOW-TEST-TS",
         "TS-SERVER-TESTS-INVOICE-SUMMARY-ROLLUP-TEST-TS",
         "TS-SERVER-TESTS-ISOLATION-TEST-TS",
@@ -38586,6 +38600,7 @@
         "TS-SERVER-TESTS-INVOICE-CORRECTNESS-TEST-TS",
         "TS-SERVER-TESTS-INVOICE-ESTIMATE-LINK-TEST-TS",
         "TS-SERVER-TESTS-INVOICE-MOVES-TEST-TS",
+        "TS-SERVER-TESTS-INVOICE-OUTSTANDING-OVERDUE-TEST-TS",
         "TS-SERVER-TESTS-INVOICE-OVERDUE-SUMMARY-TEST-TS",
         "TS-SERVER-TESTS-INVOICE-PAYMENT-FLOW-TEST-TS",
         "TS-SERVER-TESTS-INVOICE-SUMMARY-ROLLUP-TEST-TS",
@@ -39437,7 +39452,8 @@
         "priority",
         "service",
         "assignedTechId",
-        "appointmentId"
+        "appointmentId",
+        "vehicleId"
       ],
       "defaultSort": {
         "column": "createdAt",
@@ -39466,6 +39482,7 @@
         "TS-SERVER-TESTS-JOB-TECH-TENANT-TEST-TS",
         "TS-SERVER-TESTS-JOBS-BY-APPOINTMENT-TEST-TS",
         "TS-SERVER-TESTS-LOGGER-REDACTION-TEST-TS",
+        "TS-SERVER-TESTS-PART-WARRANTIES-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-01-TEST-TS",
         "TS-SERVER-TESTS-SERVICE-TRACKING-TEST-TS",
         "TS-SERVER-TESTS-TECHNICIAN-ASSIGNED-COUNT-TEST-TS",
@@ -39514,7 +39531,8 @@
         "priority",
         "service",
         "assignedTechId",
-        "appointmentId"
+        "appointmentId",
+        "vehicleId"
       ],
       "defaultSort": {
         "column": "createdAt",
@@ -39603,7 +39621,8 @@
         "priority",
         "service",
         "assignedTechId",
-        "appointmentId"
+        "appointmentId",
+        "vehicleId"
       ],
       "defaultSort": {
         "column": "createdAt",
@@ -39667,7 +39686,8 @@
         "priority",
         "service",
         "assignedTechId",
-        "appointmentId"
+        "appointmentId",
+        "vehicleId"
       ],
       "defaultSort": {
         "column": "createdAt",
@@ -39678,6 +39698,7 @@
       "capability": "CAP-WORKSHOP",
       "tests": [
         "TS-APP-E2E-LIVE-JOURNEY-FULL-SPEC-TS",
+        "TS-APP-E2E-LIVE-SAL-08-STATUS-EVERYWHERE-SPEC-TS",
         "TS-APP-E2E-LIVE-TECHNICIAN-BOARD-SPEC-TS",
         "TS-APP-E2E-LIVE-TECHNICIAN-MY-JOBS-SPEC-TS",
         "TS-APP-E2E-LIVE-WF2-CHECK-IN-BECOMES-JOB-CARD-SPEC-TS",
@@ -39751,7 +39772,8 @@
         "priority",
         "service",
         "assignedTechId",
-        "appointmentId"
+        "appointmentId",
+        "vehicleId"
       ],
       "defaultSort": {
         "column": "createdAt",
@@ -40645,7 +40667,8 @@
         "priority",
         "service",
         "assignedTechId",
-        "appointmentId"
+        "appointmentId",
+        "vehicleId"
       ],
       "defaultSort": {
         "column": "createdAt",
@@ -40709,7 +40732,8 @@
         "priority",
         "service",
         "assignedTechId",
-        "appointmentId"
+        "appointmentId",
+        "vehicleId"
       ],
       "defaultSort": {
         "column": "createdAt",
@@ -40772,7 +40796,8 @@
         "priority",
         "service",
         "assignedTechId",
-        "appointmentId"
+        "appointmentId",
+        "vehicleId"
       ],
       "defaultSort": {
         "column": "createdAt",
@@ -40783,6 +40808,7 @@
       "capability": "CAP-WORKSHOP",
       "tests": [
         "TS-APP-E2E-LIVE-JOURNEY-FULL-SPEC-TS",
+        "TS-APP-E2E-LIVE-SAL-08-STATUS-EVERYWHERE-SPEC-TS",
         "TS-APP-E2E-LIVE-TECHNICIAN-BOARD-SPEC-TS",
         "TS-APP-E2E-LIVE-TECHNICIAN-MY-JOBS-SPEC-TS",
         "TS-APP-E2E-LIVE-WF2-CHECK-IN-BECOMES-JOB-CARD-SPEC-TS",
@@ -56644,6 +56670,7 @@
       "contracts": [],
       "capability": "CAP-WORKSHOP",
       "tests": [
+        "TS-APP-E2E-LIVE-SAL-08-STATUS-EVERYWHERE-SPEC-TS",
         "TS-SERVER-TESTS-WORKSHOP-REPORTS-TEST-TS"
       ]
     },
