@@ -1176,4 +1176,6 @@ port, adapter, credential, `gov_integrations` row or endpoint was added.
 
 **Approval links without an estimate, empty job-card sections, and the Arabic job search (SAL-12, SAL-22, SAL-23), checked, 2026-12-27** — none found, none added; no row in the table above changed. The pages read the workshop's own estimates and job cards.
 
+**Estimate page opened with no estimate chosen (API-043 follow-up), checked, 2026-12-27** — none found, none added; no row in the table above changed. The page reads the workshop's own estimates.
+
 **Workshop setup and the business registration (FIX-013), checked, 2026-12-27** — none found, none added; no row in the table above changed. Setup saves the workshop's own details and never submits the registration behind row G-05; it links to the form that does.
