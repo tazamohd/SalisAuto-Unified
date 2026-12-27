@@ -103,9 +103,13 @@ export function SetupStepper({ step, compact, onPick }: { step: number; compact:
 export const MIN_BAYS = 1
 export const MAX_BAYS = 20
 
-/** The board's bay count: − and + around a left-to-right figure, with one
+/** `min` is how many bays the workshop already has: this step adds bays and
+ *  never removes one, so the count cannot go below it. Registration creates
+ *  five starter bays, so a new workshop starts there.
+ *
+ *  The board's bay count: − and + around a left-to-right figure, with one
  *  chip per bay so the number reads as bays rather than a bare digit. */
-export function BayStepper({ value, onChange }: { value: number; onChange: (next: number) => void }) {
+export function BayStepper({ value, min = 0, onChange }: { value: number; min?: number; onChange: (next: number) => void }) {
   const { t } = usePreferences()
   const button =
     'inline-flex h-11 w-11 items-center justify-center rounded-lg border border-border bg-card text-heading hover:bg-blue-tint disabled:cursor-not-allowed disabled:bg-chip disabled:text-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-salis-blue'
@@ -115,7 +119,7 @@ export function BayStepper({ value, onChange }: { value: number; onChange: (next
         {t('Service Bays')}
       </span>
       <span className="flex items-center gap-3">
-        <button type="button" className={button} aria-label={t('Fewer bays')} disabled={value <= MIN_BAYS} onClick={() => onChange(value - 1)}>
+        <button type="button" className={button} aria-label={t('Fewer bays')} disabled={value <= Math.max(min, MIN_BAYS)} onClick={() => onChange(value - 1)}>
           <Icon name="Minus" size={18} aria-hidden />
         </button>
         <output id="ob-bays" aria-live="polite" dir="ltr" className="min-w-10 text-center font-mono text-xl font-semibold text-heading">
@@ -133,6 +137,11 @@ export function BayStepper({ value, onChange }: { value: number; onChange: (next
         ))}
       </span>
       <span className="text-xs text-muted">{t('How many cars can be worked on at once.')}</span>
+      {min >= MIN_BAYS ? (
+        <span className="text-xs text-muted">
+          {t('Bays already set up')}: <span dir="ltr">{min}</span>. {t('To take one out of use, block it from Service Bays.')}
+        </span>
+      ) : null}
     </div>
   )
 }

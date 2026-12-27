@@ -12,7 +12,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-12-27
 
-1398 spec files containing 13250 test cases.
+1399 spec files containing 13258 test cases.
 
 ## What this document claims, and what it does not
 
@@ -22,8 +22,8 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
-| UNIT_OR_API | 1013 | 9641 | Handler behaviour, repository seam, presentation |
-| E2E | 161 | 999 | Whole journeys through the browser, including content assertions |
+| UNIT_OR_API | 1013 | 9647 | Handler behaviour, repository seam, presentation |
+| E2E | 162 | 1001 | Whole journeys through the browser, including content assertions |
 | FINANCIAL_INTEGRITY | 86 | 926 | Money arithmetic, VAT, invoice and payment consistency |
 | CONTRACT | 68 | 766 | The shared rule functions both sides depend on |
 | INVENTORY_INTEGRITY | 37 | 504 | Stock movement, reservation, procurement receipt arithmetic |
@@ -36,8 +36,8 @@ It claims the suites **exist and contain these cases**, because it was generated
 | Surface | Suites | Cases |
 | --- | --- | --- |
 | server | 471 | 5978 |
-| app | 695 | 5734 |
-| browser | 180 | 1131 |
+| app | 695 | 5740 |
+| browser | 181 | 1133 |
 
 ## Suites
 
@@ -89,6 +89,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/e2e/live/estimate-approval.spec.ts` | E2E | 2 | — |
 | `app/e2e/live/fd3-appointment-reschedule.spec.ts` | E2E | 2 | — |
 | `app/e2e/live/fi8-zatca-qr.spec.ts` | E2E | 2 | — |
+| `app/e2e/live/fix-013-workshop-setup.spec.ts` | E2E | 2 | — |
 | `app/e2e/live/inspection-templates.spec.ts` | E2E | 1 | — |
 | `app/e2e/live/invite-acceptance.spec.ts` | E2E | 3 | advisor, technician |
 | `app/e2e/live/invoice-paid.spec.ts` | FINANCIAL_INTEGRITY | 2 | — |
@@ -255,7 +256,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/auth-chain.test.tsx` | UNIT_OR_API | 12 | — |
 | `app/tests/auth-login.test.tsx` | UNIT_OR_API | 9 | — |
 | `app/tests/auth-logout-confirmation.test.tsx` | UNIT_OR_API | 5 | owner |
-| `app/tests/auth-onboarding.test.tsx` | UNIT_OR_API | 24 | frontdesk, technician |
+| `app/tests/auth-onboarding.test.tsx` | UNIT_OR_API | 30 | frontdesk, technician |
 | `app/tests/auth-organization-selection.test.tsx` | UNIT_OR_API | 10 | owner, technician |
 | `app/tests/auth-password-screens-live.test.tsx` | UNIT_OR_API | 10 | — |
 | `app/tests/auth-password-screens-no-api.test.tsx` | UNIT_OR_API | 4 | — |

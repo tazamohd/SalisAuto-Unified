@@ -1175,3 +1175,5 @@ port, adapter, credential, `gov_integrations` row or endpoint was added.
 **One job card, one status on every view (SAL-08), checked, 2026-12-27** — none found, none added; no row in the table above changed. The dashboards read the workshop's own job cards.
 
 **Approval links without an estimate, empty job-card sections, and the Arabic job search (SAL-12, SAL-22, SAL-23), checked, 2026-12-27** — none found, none added; no row in the table above changed. The pages read the workshop's own estimates and job cards.
+
+**Workshop setup and the business registration (FIX-013), checked, 2026-12-27** — none found, none added; no row in the table above changed. Setup saves the workshop's own details and never submits the registration behind row G-05; it links to the form that does.
