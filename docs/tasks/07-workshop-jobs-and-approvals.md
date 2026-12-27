@@ -91,14 +91,15 @@ These are the existing direct task dependencies outside this section. This list 
 
 Acceptance: Inspect existing job-assignment contract and permission; valid selection persists and survives reload; invalid and unauthorized assignment fails safely.
 
-- [ ] Evidence and closure disposition recorded.
+- [x] Evidence and closure disposition recorded.
 
-Evidence (2026-12-18, A015, in review; not closed):
+Evidence (2026-12-18, A015, closed 2026-12-27):
 - Contract and permission inspected: no new endpoint. The technician uses `POST /jobs/:id/assign` (`server/src/routes/workshop.ts`), and the bay uses `PUT /jobs/:id/bay` (`server/src/routes/workshop-ops/service-bays.ts`, body `jobBayAssignBody`). Both are gated on `jobcards:e`, and the server owns the stage, blocked-bay, occupied-bay and version rules.
 - `app/src/screens/workshop/WorkshopCheckIn.tsx` gains a "Technician and bay" panel. It holds `AssignTechnicianControl`, reused from the job card, and the new `CheckInBay.tsx`. Each write happens when its button is pressed, not in the check-in draft, and the current bay is read back from `GET /workshop/bays/board`, so it survives a reload.
 - Only free, in-service bays are offered. A server refusal is shown in the server's own words, and a role without `jobcards:e` sees no controls.
 - Tests: `app/tests/component/workshop-check-in-assignment.test.tsx`.
 - Decided by the product owner (2026-12-18): technician and bay assignment at check-in stays with roles that hold `jobcards:e` (advisor, manager, owner). `frontdesk` keeps `jobcards: 'vc'` and does not see the panel. No RBAC change.
+- **Disposition:** closed. The product owner decided this on 2026-12-27, based on the evidence above.
 
 ### FIX-006
 
@@ -112,12 +113,13 @@ Evidence (2026-12-18, A015, in review; not closed):
 
 Acceptance: Resolve competing strips; one stage filter supplies correct counts and reads/writes the URL; associated tests pass.
 
-- [ ] Evidence and closure disposition recorded.
+- [x] Evidence and closure disposition recorded.
 
-Evidence (2026-12-18, A015, in review; not closed):
+Evidence (2026-12-18, A015, closed 2026-12-27):
 - The competing strips were the stage pipeline (`?stage=`) and a row of board-status tabs (`?status=`). Both reached `app/src/screens/workshop/JobCards.tsx` through merge `442f251f`. The pipeline counted every card regardless of search, technician, period or status, so a stage could promise rows it would not show. The design (`project/workshop-flow/JobCards.dc.html`) draws one stage strip with counts.
 - The pipeline strip is now the one stage filter and still reads and writes `?stage=`. Its counts are taken over the list with every other filter applied. Board status moved from tabs to a field filter (a Status select beside Technician), still in the URL as `?status=` and listing the shared `BOARD_STATUSES` instead of a local copy.
 - Tests: `app/tests/component/job-cards-stage-filter.test.tsx` (7). Run against the previous screen, 4 fail (the second strip, and counts through status, search, and stage plus status); the 3 URL tests pass on both, since URL handling already worked.
+- **Disposition:** closed. The product owner decided this on 2026-12-27, based on the evidence above.
 
 ### FIX-007
 
@@ -153,9 +155,9 @@ Disposition (2026-12-18, A015): **closed as an approved exclusion.** The product
 
 Acceptance: Inspect the implementation commit and board, define required readings and source; deliver real data with units and missing-state behavior, or record approved exclusion.
 
-- [ ] Evidence and closure disposition recorded.
+- [x] Evidence and closure disposition recorded.
 
-Evidence (2026-12-18, A015, in review; not closed):
+Evidence (2026-12-18, A015, closed 2026-12-27):
 - **What was missing.** The deferral is recorded in `project-control/design-port/WAVE-0.md`: the inspection board shows pad thickness, tread depth and battery voltage and charge, but `inspection_findings` had no number or unit column. This was re-checked against the schema before building, and `diag_findings` has none either.
 - **Readings defined.** The product owner chose to build only the board's own readings:
   - `pad_thickness` (mm) on Brake Pads
@@ -178,6 +180,7 @@ Evidence (2026-12-18, A015, in review; not closed):
 - **Tests.**
   - `server/tests/inspection-finding-measurements.test.ts` (23, against PostgreSQL 16; a second CHECK refuses a negative, fractional or missing value written straight to the table)
   - `app/tests/component/workshop-inspection-readings.test.tsx` (10)
+- **Disposition:** closed. The product owner decided this on 2026-12-27, based on the evidence above and with the limits it records.
 
 ### FIX-009
 
@@ -191,9 +194,9 @@ Evidence (2026-12-18, A015, in review; not closed):
 
 Acceptance: Define authoritative total calculation/currency and source; render correct real totals with missing-state handling, or record approved exclusion.
 
-- [ ] Evidence and closure disposition recorded.
+- [x] Evidence and closure disposition recorded.
 
-Evidence (2026-12-19, A015, in review; not closed):
+Evidence (2026-12-19, A015, closed 2026-12-27):
 - **What was missing.** `project-control/design-port/WAVE-0.md` records the job-card board's Total column as owed: a job card holds no money, and the list row had nothing to show. This was re-checked before building. `job_cards` has no money column; invoices and estimates each carry a `job_card_id` and a server-computed `total_halalas`.
 - **Total defined.** The product owner chose this rule on 2026-12-19. The contract's `entities/job-total.ts` holds it:
   1. the job's live invoices (every status but `cancelled` and `rejected`), summed, each net of credit notes (`total − credited`); a draft counts. A fully credited invoice counts as zero and still hides the estimate behind it. Debit notes are not added;
@@ -221,6 +224,7 @@ Evidence (2026-12-19, A015, in review; not closed):
   - `server/tests/job-totals.test.ts` (22, against PostgreSQL 16; removing the job-card filter makes the own-scope and deleted-card tests fail)
   - `packages/contract/test/job-total.test.ts` (5)
   - `app/tests/component/job-cards-totals.test.tsx` (8)
+- **Disposition:** closed. The product owner decided this on 2026-12-27, based on the evidence above and with the limits it records.
 
 ### FIX-010
 
@@ -234,9 +238,9 @@ Evidence (2026-12-19, A015, in review; not closed):
 
 Acceptance: Define expiry source and date/time interpretation; render correct validity and missing-state behavior, or record approved exclusion.
 
-- [ ] Evidence and closure disposition recorded.
+- [x] Evidence and closure disposition recorded.
 
-Evidence (2026-12-19, A015, in review; not closed):
+Evidence (2026-12-19, A015, closed 2026-12-27):
 - **What was deferred, re-checked.** `project-control/design-port/WAVE-0.md` held the estimate board's "Valid until 31 Oct 2026" line back because `validUntil` "is not a field on `estimateRow`". That was half true. The column `estimates.valid_until` (`timestamptz`) exists and has been accepted on create since the router was written. The registry has also served it on every estimate row since the approval screens needed it (`registry/domains/workshop.ts`, covered by `server/tests/estimate-money.test.ts`). Only the contract row did not declare it. No migration or route change was needed.
 - **Expiry source.** `estimates.valid_until` and nothing else. `estimateRow.validUntil` now declares it as a nullable instant. When it is empty, no period is assumed: a validity date is a term of a priced document, and a screen inventing one would be quoting for the shop.
 - **Date and time interpretation** (`app/src/lib/estimate-validity.ts`):
@@ -262,6 +266,7 @@ Evidence (2026-12-19, A015, in review; not closed):
   - `app/tests/unit/estimate-validity.test.ts` (12, including parity with `checkEstimateFresh`)
   - `app/tests/component/workshop-estimate-validity.test.tsx` (7; removing the lapsed guard on the Approve button makes the lapsed test fail)
   - `app/tests/component/estimate-print-validity.test.tsx` (2; this test found the 30-day term)
+- **Disposition:** closed. The product owner decided this on 2026-12-27, based on the evidence above and with the limits it records.
 
 ### FIX-011
 
@@ -275,9 +280,9 @@ Evidence (2026-12-19, A015, in review; not closed):
 
 Acceptance: Verify real WhatsApp/SMS delivery and failure/retry feedback for agreed channels, or record approved exclusion.
 
-- [ ] Evidence and closure disposition recorded.
+- [x] Evidence and closure disposition recorded.
 
-Evidence (2026-12-19, A015, in review; not closed). The product owner chose "feedback and retry only" on 2026-12-19: no migration, and real delivery is verified by a person in staging.
+Evidence (2026-12-19, A015, closed 2026-12-27). The product owner chose "feedback and retry only" on 2026-12-19: no migration, and real delivery is verified by a person in staging.
 - **What already existed, re-checked.**
   - Sending works today from two places: the estimate board's customer panel (`EstimateCustomerPanel.tsx`) and the customer-approval screen's card (`SendApprovalLinkCard.tsx`).
   - Both call `POST /estimates/:id/issue-approval-link` with a channel (WhatsApp or SMS). The server mints a single-use link, sends it through the messaging transport (Unifonic live, an honest test transport, or a refusing default), audits the outcome, and returns one of six results: `accepted`, `sent_mock`, `failed`, `unavailable`, `opted_out`, `no_phone`.
@@ -293,7 +298,7 @@ Evidence (2026-12-19, A015, in review; not closed). The product owner chose "fee
   - Try again resends on the channel that failed, not on whatever the picker has moved to since. A note beside it says that a new link is issued and the current one stops working, which is what the server does.
   - Both screens use the table, so they no longer disagree.
 - **Still says "accepted", never "delivered".** The provider's later delivery report lands in `message_deliveries` through the signed Unifonic webhook. But that row carries no link to the approval link (only a `purpose` and a masked number), so no screen can say the customer received the message. Linking them needs a migration, and the product owner left it out of scope.
-- **Not verified here: real delivery.** This needs a person with a staging deployment and the provider's live credentials. The variable names are in `MESSAGING_KEYS` and `WHATSAPP_KEYS` in `server/src/integrations/config.ts`, and `MESSAGING_WEBHOOK_SECRET` is needed for reports. The check:
+- **Not verified: real delivery (excluded from this release, see Disposition).** This needs a person with a staging deployment and the provider's live credentials. The variable names are in `MESSAGING_KEYS` and `WHATSAPP_KEYS` in `server/src/integrations/config.ts`, and `MESSAGING_WEBHOOK_SECRET` is needed for reports. The check:
   1. send an approval link by SMS and by WhatsApp to a phone you hold;
   2. confirm the panel reads "Sent. The provider accepted the message.";
   3. confirm the message arrives and its link opens the estimate;
@@ -302,6 +307,7 @@ Evidence (2026-12-19, A015, in review; not closed). The product owner chose "fee
 - **Tests.**
   - `app/tests/component/approval-link-retry.test.tsx` (12). It covers the six-outcome sort; the warning, retry and link replacement on both screens; and no retry where it cannot help. If Try again sends on the picker's channel instead, both retry tests fail.
   - The existing `customer-approval-send-link.test.tsx` still passes unchanged.
+- **Disposition:** closed with an approved exclusion. On 2026-12-27 the product owner left real WhatsApp and SMS delivery of the estimate approval link out of this release. No message has been confirmed as arriving on a phone. Nothing is switched off: with provider credentials set, the Send button still sends, so run the check above before a workshop relies on it. Without them, staff copy the link and send it themselves.
 
 ### FIX-012
 
@@ -345,7 +351,7 @@ Acceptance: Verify acceptedLineIds persists, staff/customer links reach the corr
 **Port and verify AppointmentsCalendar**
 
 - Priority / suggested owner: P1 / Unassigned
-- Status: Proposed — scope dependent
+- Status: Built and checked; the owner accepted the differences (2026-12-27)
 - Workstream / phase: Design port / 2
 - Dependencies: SET-001; SET-002; SET-004; REM-T00; SET-006; SET-007; SET-010; FIX-014; BOARD-076; BOARD-077; FIX-005; REM-T04; REM-T05; REM-T13; REM-T14
 - Source: DESIGN; OLD-TASKS BOARD-004
@@ -354,9 +360,9 @@ Candidate: `AppointmentCalendar` `/appointment-calendar`. Identity: counterpart 
 
 Acceptance: Apply the shared board acceptance checklist below. Confirm identity before implementation; inspect existing work and implement only remaining gaps. Close all applicable required follow-ups or link approved deviations.
 
-- [ ] Evidence and closure disposition recorded.
+- [x] Evidence and closure disposition recorded.
 
-Evidence (2026-12-22, A015, in progress; not closed — product questions open):
+Evidence (2026-12-22, A015, closed 2026-12-27):
 - **Identity.** The board `AppointmentsCalendar` is the routed screen `AppointmentCalendar` at `/appointment-calendar` (`app/src/screens/workshop/AppointmentCalendar.tsx`). Both alias maps carry it, and it is ported per `project-control/design-port/WAVE-0.md` ("Screens — appointments", 2026-11-12), with its four recorded gaps.
 - **Defect found and fixed: whole days fell off the calendar.** The screen read one list page of appointments, at most 200 rows, sorted by start minute across every date. Once a garage had more than 200 bookings on its books, whole days dropped off the grid with no message. Saving a booking did not bring them back.
   - It now reads only the days on screen: the selected day in the day view and on the phone, and the Sunday-to-Saturday week the grid draws in the week view (`weekDays`, now shared with `CalendarGrid.tsx`).
@@ -382,14 +388,15 @@ Evidence (2026-12-22, A015, in progress; not closed — product questions open):
   - the phone card's Confirm solid blue, so the Book bar is the view's one orange.
   - Tests: `app/tests/component/appointment-calendar-board.test.tsx` (6), each failing against the code before the fixes; `workshop-schedule.test.tsx` now asserts the paired tab and link names.
 - **Gate-keeper (salis-gate-keeper) and the sweeps re-run after the fixes.** Gates, logical CSS, aria copy and typecheck clean; every new `chrome-pairs.ts` value equals the dictionaries'. The sweeps re-ran on a fresh build: quadrants 28/28, axe/tablet/RTL 12/12, the Arabic audit clean in all three runs. Two defects it found are fixed: the empty book showed two Book links (the header's now steps aside while the empty state carries one; `tests/read-empty-states.test.tsx` caught it), and the phone Confirm's busy ring was blue on blue, so `Button` gained a `blue` variant whose ring takes the white label colour (`tests/component/Button.test.tsx`). Its advisories stay open: the Arabic "منصة محجوزة" (the board's wording) can read as "booked" on a booking calendar and uses منصة where the screen says مسار الخدمة; the desktop panel's Confirm is orange beside the orange Book link; a blocked bay has no blocked state on the phone; 11px text in the column heads; and the local `Pair` repeats `Bilingual`'s inline mode with `tPair`.
-- **Still open.** WAVE-0's three data gaps (open-slot count, customer phone, "Suggestion only" card). The segmented group-by control (no such component; the `Tabs` pill stays), the block's third line, the legend's clock time and small phone sizes. Product owner's decision (2026-12-22): solid blue reads "Completed" — appointments' only solid-blue status is `completed`, and the legend, blocks and phone cards already say so, so no change. Product owner's decision (2026-12-22): the panel's main action follows the booking's stage, on the desktop panel and the phone card alike — unconfirmed: Confirm booking; confirmed and due today: Check in, to the arrivals board where the arrival is recorded and the job card opened; completed: Open job card, the card the booking became, read with `GET /jobs?filter[appointmentId]=` (the server's `jobs` collection now filters on `job_cards.appointment_id`, indexed since DF-007; `server/tests/jobs-by-appointment.test.ts` proves the read and that another organization reads nothing); anything else, or a completed booking whose card cannot be read: Open booking. Tests: the stage block in `app/tests/component/appointment-calendar-board.test.tsx` (the Check in, Open job card and phone tests fail against the previous screen). The database review (salis-db-guard) approved the filter: RLS stays the boundary, the value is a bound parameter, an unknown or malformed id reads an empty list, and another organization reads an empty list. Its follow-up, not blocking at today's scale: the tenant policy's `OR` keeps `org_id` out of the index condition, so `job_cards_appointment_idx (org_id, appointment_id)` is walked across all tenants for this lookup (about 3 ms on a 300k-row synthetic copy, against 0.03 ms with `org_id` in the condition). Either an `org_id` predicate added by the generic reader or an index led by `appointment_id` would fix it; measure with `EXPLAIN` on the drill dataset first. Product owner's decision (2026-12-22): the calendar opens with the next booking selected, in the desktop panel and as the open card on the phone. Next means the first booking of the day that is not completed, cancelled or a no-show and, today, has not yet ended, judged when the day is opened so that time passing does not change the panel; a past day, the week view, or a day with nothing left opens on none, and a booking picked by hand stays picked while its day is shown. Tests: the next-booking block in `app/tests/component/appointment-calendar-board.test.tsx`, with the clock pinned. No product question remains open on this board. The axe inventory for this route (`app/e2e/a11y-inventory.spec.ts`, which CI runs only on `main`) found the paired labels' faded second reading below AA contrast on the phone's Arrivals link; both readings now keep the full colour, and axe, tablet and RTL pass for the route (13/13), as do its four quadrants (28/28).
+- **Still open (accepted 2026-12-27, see Disposition).** WAVE-0's three data gaps (open-slot count, customer phone, "Suggestion only" card). The segmented group-by control (no such component; the `Tabs` pill stays), the block's third line, the legend's clock time and small phone sizes. Product owner's decision (2026-12-22): solid blue reads "Completed" — appointments' only solid-blue status is `completed`, and the legend, blocks and phone cards already say so, so no change. Product owner's decision (2026-12-22): the panel's main action follows the booking's stage, on the desktop panel and the phone card alike — unconfirmed: Confirm booking; confirmed and due today: Check in, to the arrivals board where the arrival is recorded and the job card opened; completed: Open job card, the card the booking became, read with `GET /jobs?filter[appointmentId]=` (the server's `jobs` collection now filters on `job_cards.appointment_id`, indexed since DF-007; `server/tests/jobs-by-appointment.test.ts` proves the read and that another organization reads nothing); anything else, or a completed booking whose card cannot be read: Open booking. Tests: the stage block in `app/tests/component/appointment-calendar-board.test.tsx` (the Check in, Open job card and phone tests fail against the previous screen). The database review (salis-db-guard) approved the filter: RLS stays the boundary, the value is a bound parameter, an unknown or malformed id reads an empty list, and another organization reads an empty list. Its follow-up, not blocking at today's scale: the tenant policy's `OR` keeps `org_id` out of the index condition, so `job_cards_appointment_idx (org_id, appointment_id)` is walked across all tenants for this lookup (about 3 ms on a 300k-row synthetic copy, against 0.03 ms with `org_id` in the condition). Either an `org_id` predicate added by the generic reader or an index led by `appointment_id` would fix it; measure with `EXPLAIN` on the drill dataset first. Product owner's decision (2026-12-22): the calendar opens with the next booking selected, in the desktop panel and as the open card on the phone. Next means the first booking of the day that is not completed, cancelled or a no-show and, today, has not yet ended, judged when the day is opened so that time passing does not change the panel; a past day, the week view, or a day with nothing left opens on none, and a booking picked by hand stays picked while its day is shown. Tests: the next-booking block in `app/tests/component/appointment-calendar-board.test.tsx`, with the clock pinned. No product question remains open on this board. The axe inventory for this route (`app/e2e/a11y-inventory.spec.ts`, which CI runs only on `main`) found the paired labels' faded second reading below AA contrast on the phone's Arrivals link; both readings now keep the full colour, and axe, tablet and RTL pass for the route (13/13), as do its four quadrants (28/28).
+- **Disposition:** closed. The product owner accepted the differences from the design on 2026-12-27: no open-slot count, customer phone or "Suggestion only" card, and the small visual differences listed under "Still open" above. Anything still wanted gets its own card. The gate-keeper's advisories above are recorded, not fixed.
 
 ### BOARD-005
 
 **Port and verify CheckIn**
 
 - Priority / suggested owner: P1 / Unassigned
-- Status: Proposed — scope dependent
+- Status: Built and checked; the owner accepted the differences (2026-12-27)
 - Workstream / phase: Design port / 2
 - Dependencies: SET-001; SET-002; SET-004; REM-T00; SET-006; SET-007; SET-010; FIX-014; BOARD-076; BOARD-077; FIX-005; FIX-004; REM-T04; REM-T05; REM-T13; REM-T14
 - Source: DESIGN; OLD-TASKS BOARD-005
@@ -398,9 +405,9 @@ Candidate: `WorkshopCheckIn` `/workshop-check-in`. Identity: counterpart reporte
 
 Acceptance: Apply the shared board acceptance checklist below. Confirm identity before implementation; inspect existing work and implement only remaining gaps. Close all applicable required follow-ups or link approved deviations.
 
-- [ ] Evidence and closure disposition recorded.
+- [x] Evidence and closure disposition recorded.
 
-Evidence (2026-12-23, A015, in progress; not closed, product questions open):
+Evidence (2026-12-23, A015, closed 2026-12-27):
 - **Identity.** The board `CheckIn` is the routed screen `WorkshopCheckIn` at `/workshop-check-in`. Variants: desktop, desktop dark, phone, phone dark.
 - **Defects found and fixed.** Each has a test in `app/tests/component/workshop-check-in-behaviour.test.tsx` unless named otherwise.
   - The waiting list read the first 100 job cards ever opened and kept those at check-in, so an older workshop was told nobody was waiting. It now asks the server for `filter[stage]=checkin`, and a failed read says so.
@@ -425,7 +432,8 @@ Evidence (2026-12-23, A015, in progress; not closed, product questions open):
   - **Promised time** is `job_cards.promised_at` (0198), kept apart from the computed `etaAt`. It must be later than now and within a year, judged when it is given or changed. The job card shows it, and `jobcards:e` can change or remove it there. Saving sends the customer no message.
   - **Signature on arrival** is one `arrival_signoffs` row per card (0199): the drawing, the name, and the condition as the server held it at that moment (odometer, fuel, belongings, complaint, damage marks, number of photos and marks on them), so a later correction does not rewrite what was signed. There is no route to edit it. The screen clears the signature when the condition changes after signing, and never keeps it in the device's draft. Erasing a customer removes the name and the drawing (its own retention class, `arrival_signature`), and an export leaves the drawing out.
   - Tests: `server/tests/workshop-check-in-signature.test.ts`, `app/tests/component/workshop-check-in-promise-signature.test.tsx`, `app/e2e/live/workshop-check-in.spec.ts`.
-- **Still open, needs a decision or a store.** Named photo angles; editing or scanning the plate; a draft that follows the user between devices; vehicle colour; a warning triangle in the belongings.
+- **Still open (accepted 2026-12-27, see Disposition).** Named photo angles; editing or scanning the plate; a draft that follows the user between devices; vehicle colour; a warning triangle in the belongings.
+- **Disposition:** closed. The product owner accepted the differences from the design on 2026-12-27: no named photo angles, plate editing or scanning, draft shared between devices, vehicle colour, or warning triangle in the belongings. Anything still wanted gets its own card.
 
 ### BOARD-006
 
@@ -1101,7 +1109,11 @@ Acceptance: Reproduce on the identified build and role; record data mode and exp
 - **Permitted job only.** The list and the card are `GET /jobs` and `GET /jobs/:id`, under row-level security: another workshop's card, or one a technician is not assigned to, is 404 and reads "Job card not found". No server change was needed.
 - **Wrong stage and read-only.** Unchanged: each screen's action still asks `useJobStage` for the grant of its own move, and the server decides (`workshop-stage-grants.test.tsx`, `workshop-stage-gate-targets.test.tsx`).
 - **Tests.** `app/tests/component/workshop-chosen-job.test.tsx` opens all eight screens with no card and checks the list, that no action is offered and that the server is never asked for the first card; it also covers paging, empty, failed and Arabic states, a link to a missing card, and the technician's page. `app/e2e/live/api-043-chosen-job.spec.ts` does it in a browser against the real API and database.
-- **Not changed.** `/estimate-detail` opened with no `?id=` still shows the first estimate, with its approve and reject buttons. That is an estimate, not a job card, so it is recorded here as a follow-up.
+- **Estimate page, fixed afterwards (2026-12-27, PR 630).** `/estimate-detail` opened with no `?id=` used to show the first estimate, with its approve, reject and decline-line actions. With a server behind it, it now says "No estimate chosen", offers no action and links to the list of estimates; `/estimate-print` and `/job-card-print` no longer print the first record either. The demo build keeps its first row for reference. Tests: `app/tests/component/estimate-chosen.test.tsx`.
+- **The other pages, fixed afterwards (2026-12-27).** With a server behind them, no page listed here reads the first record on file any more when the link names none.
+  - `/fleet-contract` lists the fleet accounts, searched and paged on the server; the Fleet menu's "Contracts" tab and the contract register open it that way. `/customer-feedback` lists the finished job cards, newest first, with a search, and a rating is filed only against the card in the link.
+  - `/customer-detail`, `/vehicle-detail`, `/driver-detail`, `/lead-detail`, `/supplier-bill-detail`, `/purchase-order-detail`, `/fleet-plan` and `/fleet-invoice` say that none was chosen, offer no action and link to their list. `/fleet-plan` was recorded here as read-only, but it books the fleet's vehicles in.
+  - `?name=`, `?plate=` and `?licence=` links still open their record, and the demo build keeps its first row. Tests: `app/tests/component/record-chosen.test.tsx`, and the feedback case in `app/e2e/live/sal-write-integrity.spec.ts` against the real API and database.
 - **Disposition:** connected for this release. The product owner decided this on 2026-12-26, based on the evidence above.
 
 - [x] Evidence and closure disposition recorded.
@@ -1129,9 +1141,9 @@ Acceptance: Reproduce on the identified build and role; record data mode and exp
 - **Permissions and tenants.** Recording needs job-card edit, claims need procurement; another workshop's card, part or vehicle is 404 or absent under row-level security (`server/tests/part-warranties.test.ts`).
 - **Tests.** `app/tests/component/part-warranty-panel.test.tsx`, `app/tests/component/crm-detail-screens.test.tsx`, and `app/e2e/live/api-044-replaced-parts.spec.ts`, which records, photographs, closes and claims on a part in a browser against the real API and database, then checks a same-named customer's same-named car has none of it.
 - **Not built.** No screen switches on the "photos required" rule (`PUT /part-warranty-settings` exists), and a part recorded by mistake cannot be corrected or removed.
-- **Disposition:** proposed as connected for this release. The product owner has not decided yet.
+- **Disposition:** connected for this release. The product owner decided this on 2026-12-27, based on the evidence above.
 
-- [ ] Evidence and closure disposition recorded.
+- [x] Evidence and closure disposition recorded.
 
 ### SAL-D2
 
@@ -1188,11 +1200,11 @@ Document-derived finding; source diagnoses and proposed regressions have not bee
 
 Acceptance: The same job shows the same canonical status on Dashboard, Job Cards, and detail before and after a transition; aggregate counts reconcile to the same scope.
 
-- [ ] Evidence and closure disposition recorded.
+- [x] Evidence and closure disposition recorded.
   - **Partly closed, 2026-12-24.** The dashboard's active list read a card with no recorded stage as "Check-In" while Job Cards and the job card said "In Progress"; it now shows the shared board status (`jobStatusFor`). `SAL-08-same-job-status-matches-dashboard-list-and-detail` had gone stale because no CI job ran it; it now reads the card's own row on each screen and runs in CI (`workshop-journeys`), on desktop and phone. Still open: `SAL-08-live-stage-transition-updates-all-views`.
   - **Remaining part done, 2026-12-27.** `SAL-08-live-stage-transition-updates-all-views` (`app/e2e/live/sal-08-status-everywhere.spec.ts`) loads the dashboard, Job Cards and a card, completes check-in, and returns to each by links inside the app: status, stage and the dashboard's counts all move, with no reload.
   - **Pagination defect found and fixed.** The dashboards picked their open cards out of the API's first page, its 25 oldest. A workshop whose oldest 25 cards were finished saw "No active job cards" under a figure that counted its open ones; the branch manager's "Active Job Cards" listed finished cards. The main, manager, technician and quality-control boards now ask the server for the cards by status, longest-waiting first (`useJobsInStatus` in `app/src/screens/dashboard/role-counts.ts`), and `/welcome-page` shows the server's counts. `app/tests/component/dashboard-open-jobs.test.tsx` covers a workshop past its first page.
-  - **Disposition:** proposed as closed. The product owner has not decided yet.
+  - **Disposition:** closed. The product owner decided this on 2026-12-27, based on the evidence above.
 
 <details><summary>Preserved source scope, implementation notes and regression evidence requirements</summary>
 
@@ -1259,7 +1271,11 @@ Document-derived finding; source diagnoses and proposed regressions have not bee
 
 Acceptance: Missing ID produces only a clear recovery message; no fixture business detail leaks; valid ID still renders exact server lines/totals; invalid ID is not treated as valid.
 
-- [ ] Evidence and closure disposition recorded.
+- [x] Evidence and closure disposition recorded.
+  - **Already built; checked 2026-12-27.** `/customer-approval` with no id, or with an id the server does not have, shows one state ("No estimate attached") with no customer, vehicle, work, total or approval control. The three `SAL-12-*` tests in `app/e2e/sal-batch-2.spec.ts` run in CI on the fixture build.
+  - **Checked against the real API.** `app/e2e/live/sal-12-missing-estimate.spec.ts` opens the page with no id, an unknown code, an unknown record id, a blank, a quote, a slash and dots, and gets that state each time. A real estimate, opened by code and by record id, shows the server's two lines, subtotal, VAT and total.
+  - **Related, not changed.** `/control-tracker` lists sample approvals that open this page without an estimate, so each leads to the missing-link state.
+  - **Disposition:** closed. The product owner decided this on 2026-12-27, based on the evidence above.
 
 <details><summary>Preserved source scope, implementation notes and regression evidence requirements</summary>
 
@@ -1290,7 +1306,12 @@ Document-derived finding; source diagnoses and proposed regressions have not bee
 
 Acceptance: Empty detail sections explain the actual empty resource; filtered lists still use filter copy; no invented notes/work items are introduced to make the state disappear.
 
-- [ ] Evidence and closure disposition recorded.
+- [x] Evidence and closure disposition recorded.
+  - **Job card pages checked, 2026-12-27.** Every empty section on `/job-detail` and `/job-card-detail` already says what is missing; the deployed "Work items" and "Technician notes" sections no longer exist.
+  - **Fixed.** The same filter sentence still showed on pages about a job card that have no filter: findings, labour and parts on the Diagnostic Report, the quality audit trail, Vehicle Inspections, and the findings on the Workshop Estimate when the card cannot be read. Each now has its own text in English and Arabic. The shared default in `States.tsx` is unchanged.
+  - **Tests.** `SAL-22-unfiltered-job-detail-empty-copy-names-the-resource`, `SAL-22-filtered-empty-copy-remains-filter-specific`, `SAL-22-unfiltered-diagnostic-report-empty-copy-names-the-resource`, and `app/e2e/live/sal-22-empty-job-sections.spec.ts`, which opens a new job card's three pages against the real API.
+  - **Not changed.** Screens outside job cards still pass a title without a sentence and so inherit the filter wording, for example in accounting, purchasing and the portals.
+  - **Disposition:** closed. The product owner decided this on 2026-12-27, based on the evidence above.
 
 <details><summary>Preserved source scope, implementation notes and regression evidence requirements</summary>
 
@@ -1321,7 +1342,12 @@ Document-derived finding; source diagnoses and proposed regressions have not bee
 
 Acceptance: Arabic placeholder and accessible name are Arabic; `lang=ar`, `dir=rtl`, document width remains 390 px with no horizontal overflow; drawer opens; search still filters.
 
-- [ ] Evidence and closure disposition recorded.
+- [x] Evidence and closure disposition recorded.
+  - **Checked 2026-12-27.** The English placeholder in the finding is not in the app. The phone search shows "رقم البطاقة أو اللوحة أو العميل".
+  - **Fixed.** The field's name for screen readers was Arabic but said "work orders" (أوامر العمل), while the page and menu say "job cards" (بطاقات العمل). It now says "ابحث في بطاقات العمل".
+  - **Test.** `SAL-23-arabic-mobile-job-search-placeholder-label-and-layout` in `app/e2e/sal-batch-2.spec.ts`, which CI runs, opens Job Cards at 390 × 844 in Arabic: placeholder, name, `lang`, `dir`, a page exactly 390 px wide with the menu closed and open, and a search that filters and clears.
+  - **Needs a person.** An Arabic reader should confirm the wording.
+  - **Disposition:** closed. The product owner decided this on 2026-12-27, based on the evidence above.
 
 <details><summary>Preserved source scope, implementation notes and regression evidence requirements</summary>
 

@@ -32,10 +32,11 @@ import {
   type SupplierBillStatus,
 } from '@/data/repository'
 import { actionFailureMessage, isRefusal, newIdempotencyKey, payables } from './payables-api'
+import { billActions, blockReason } from './supplier-bill-actions'
 import { AccountingMenu } from './AccountingMenu'
 import { AgingPanel } from './AgingPanel'
 import { VendorBillView } from './VendorBillView'
-import { PaymentRunSummary, SupplierBillCard, SupplierCreditPanel, isOpenBill } from './supplier-bills-board'
+import { PaymentRunSummary, SupplierBillCard, SupplierBillRowActions, SupplierCreditPanel, isOpenBill } from './supplier-bills-board'
 import { defaultInputVat, halalasToInput, zeroVatWarning } from './supplier-bill-vat'
 import { useMobileAppBar } from '@/components/shell/MobileAppBar'
 import { bilingualReason } from '@/lib/refusal-text'
@@ -150,13 +151,12 @@ export function AccountsPayable() {
   useMobileAppBar({ title: t('Accounts Payable') })
   /* Action-level RBAC (S3-3): the matrix's half of the check, beside the
    * server-reported authority. Recording a bill is `accounting:c`; posting,
-   * paying and voiding are edits of the bill's lifecycle (`accounting:e`) —
-   * the same module the screen is mapped to. A control the role lacks is
-   * hidden, not disabled; the authority/ceiling logic still disables what the
-   * server's standing refuses. Both halves must hold. */
+   * paying and voiding each have the server's own gate (`billActions`). A
+   * control the role lacks is hidden, not disabled; what the server would
+   * refuse on this one bill is disabled, with the reason. Both halves must
+   * hold. */
   const { can } = useSession()
   const mayCreate = can('accounting', 'c')
-  const mayEdit = can('accounting', 'e')
   const isMobile = useIsMobile()
   /* A card opens the bill itself — its invoice lines, the journal items it
    * posted and the order behind it. The bill's own code is the link, because
@@ -190,62 +190,7 @@ export function AccountsPayable() {
   const asOf = summary.data?.asOf
   const liveNote = t("Recording a bill needs the workshop's server, which this build is not connected to.")
 
-  const withinCeiling = (bill: SupplierBillRow) => ceiling === null || bill.grossHalalas <= ceiling
   const ceilingNote = ceiling === null ? '' : `${t('Above your approval ceiling of')} ${sar(ceiling)} — ${t('escalate')}`
-
-  function rowActions(bill: SupplierBillRow): ReactNode {
-    if (!isLive || !authority || !mayEdit) return null
-    const buttons: ReactNode[] = []
-    if (bill.status === 'draft') {
-      const canPost = authority.canPost && withinCeiling(bill)
-      buttons.push(
-        <Button
-          key="post"
-          size="sm"
-          type="button"
-          onClick={() => setDialog({ kind: 'post', bill })}
-          disabled={!canPost}
-          title={canPost ? undefined : authority.canPost ? ceilingNote : t('Your role cannot post bills')}
-          aria-label={`${t('Post')} ${bill.code}`}
-        >
-          {t('Post')}
-        </Button>,
-      )
-    }
-    if (isOpen(bill)) {
-      buttons.push(
-        <Button
-          key="pay"
-          size="sm"
-          type="button"
-          onClick={() => setDialog({ kind: 'pay', bill })}
-          disabled={!authority.canPay}
-          title={authority.canPay ? undefined : t('Your role cannot pay bills')}
-          aria-label={`${t('Record payment')} ${bill.code}`}
-        >
-          {t('Record payment')}
-        </Button>,
-      )
-    }
-    if (bill.status === 'draft' || bill.status === 'posted') {
-      const mayVoid = bill.status === 'draft' ? authority.canEdit : authority.canPost && withinCeiling(bill)
-      buttons.push(
-        <Button
-          key="void"
-          size="sm"
-          type="button"
-          variant="outline"
-          onClick={() => setDialog({ kind: 'void', bill })}
-          disabled={!mayVoid}
-          title={mayVoid ? undefined : t('Your role cannot void this bill')}
-          aria-label={`${t('Void')} ${bill.code}`}
-        >
-          {t('Void')}
-        </Button>,
-      )
-    }
-    return buttons.length ? <div className="flex flex-wrap justify-end gap-1.5">{buttons}</div> : null
-  }
 
   const header = isMobile ? (
     <MobilePageHeader icon="ArrowUpRight" title={t('Accounts Payable')} subtitle={t('Accounting')} />
@@ -271,6 +216,8 @@ export function AccountsPayable() {
         <VendorBillView
           billRef={billRef}
           summary={summary.data}
+          summaryError={summary.error}
+          onRetrySummary={() => void summary.refetch()}
           listHref={LIST_ROUTE}
           actions={{
             onPost: (bill) => setDialog({ kind: 'post', bill }),
@@ -333,13 +280,26 @@ export function AccountsPayable() {
                 size="sm"
                 onClick={() => setDialog({ kind: 'create' })}
                 disabled={!canCreate}
-                title={canCreate ? undefined : isLive ? t('Your role cannot record bills') : liveNote}
+                title={
+                  canCreate
+                    ? undefined
+                    : !isLive
+                      ? liveNote
+                      : authority
+                        ? t('Your role cannot record bills')
+                        : t(summary.isError ? 'What you can do here could not be checked. Try again.' : 'Checking what you can do here...')
+                }
               >
                 <Icon name="Plus" size={14} />
                 {t('New bill')}
               </Button>
             ) : null}
           </div>
+
+          {/* True of every open bill alike, so it is said once, not per card. */}
+          {rows.some((bill) => billActions({ bill, can, authority }).pay?.block === 'impersonating') ? (
+            <Alert variant="info">{blockReason('impersonating', { t, role: '', ceilingNote })}</Alert>
+          ) : null}
 
           {/* SupplierBills.dc.html's first region is «Bills due». Without the
               server it keeps that heading and says, in user words, that the
@@ -383,7 +343,17 @@ export function AccountsPayable() {
                   openHref={`/supplier-bill-detail?id=${encodeURIComponent(bill.code)}`}
                   ceiling={ceiling}
                   ageLabel={asOf && isOpen(bill) ? t(BUCKET_LABEL[agingBucket(bill.dueDate, asOf)]) : null}
-                  actions={rowActions(bill)}
+                  actions={(overBilled) =>
+                    isLive && authority ? (
+                      <SupplierBillRowActions
+                        bill={bill}
+                        authority={authority}
+                        overBilled={overBilled}
+                        ceilingNote={ceilingNote}
+                        onAction={(kind) => setDialog({ kind, bill })}
+                      />
+                    ) : null
+                  }
                 />
               ))}
             </ul>

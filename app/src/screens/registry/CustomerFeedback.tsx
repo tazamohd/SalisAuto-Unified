@@ -9,9 +9,11 @@ import { cn } from '@/lib/cn'
 import { Card } from '@/components/ui/Card'
 import { Icon } from '@/components/ui/Icon'
 import { EmptyState, ErrorState, Loading, SuccessState } from '@/components/ui/States'
+import { isLive } from '@/data/repository'
 import { useCollection, useCreate, useRecord, type RowOf } from '@/data/useCollection'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
+import { FinishedJobChooser } from './RecordChooser'
 import { NoWritesNotice, asPatch, repositoryMessage } from './writes'
 
 /** Customer Feedback — `CustomerFeedback.dc.html` and `.Mobile.dc.html`.
@@ -30,8 +32,8 @@ import { NoWritesNotice, asPatch, repositoryMessage } from './writes'
  *  VITE_API_URL" state.
  *
  *  The service summary is real, not the prototype's invented Camry: it is the
- *  completed job named by `?job=<code>`, or the most recent completed/delivered
- *  job. A job card carries no amount, so the design's SAR figure is omitted
+ *  job named by `?job=<code>`. Opened without one, a live build lists the
+ *  finished job cards to choose from; the demo build shows its first one. A job card carries no amount, so the design's SAR figure is omitted
  *  rather than guessed. */
 type Job = RowOf<'jobs'> & { _id?: string }
 
@@ -46,35 +48,10 @@ const CATEGORIES = [
 
 const DONE = new Set(['completed', 'delivered'])
 
-export function CustomerFeedback() {
+function FeedbackFrame({ children }: { children: ReactNode }) {
   const { t, rtl } = usePreferences()
   const isMobile = useIsMobile()
-  const { can } = useSession()
-  const [params] = useSearchParams()
-  const jobRef = params.get('job') ?? ''
-
-  /* `?job=` names one job card, so it is fetched by that id (the server
-   * resolves the code) — not found in page 1 of the job list, where a job
-   * past row 25 vanished on reload (DEF-002). Without it, the design's own
-   * fallback stands: the first finished job on page 1, else the first job.
-   * Both reads share the `['jobs']` page-1 cache entry. */
-  const record = useRecord('jobs', jobRef || null)
-  const list = useCollection('jobs', undefined, { enabled: !jobRef })
-  const jobs = jobRef ? record : list
-  const submit = useCreate('feedback')
-
-  const [rating, setRating] = useState(0)
-  const [categories, setCategories] = useState<Record<string, number>>({})
-  const [comment, setComment] = useState('')
-  const [submitted, setSubmitted] = useState(false)
-  const [error, setError] = useState<string | null>(null)
-
-  const rows = (list.data ?? []) as readonly Job[]
-  const job = jobRef
-    ? (record.data as Job | undefined)
-    : rows.find((row) => DONE.has(row.st)) ?? rows[0]
-
-  const shell = (children: ReactNode) => (
+  return (
     <div className="mx-auto flex w-full max-w-[460px] flex-col gap-4">
       <div className="flex items-start gap-2.5">
         {isMobile ? null : (
@@ -91,6 +68,50 @@ export function CustomerFeedback() {
       {children}
     </div>
   )
+}
+
+/** With a server behind it, a rating is filed only against the job card the
+ *  link names; with none named, the page offers the finished ones (API-043).
+ *  Keyed by the card, so one card's stars never carry over to the next. */
+export function CustomerFeedback() {
+  const [params] = useSearchParams()
+  const jobRef = params.get('job') ?? ''
+  if (isLive && !jobRef) {
+    return (
+      <FeedbackFrame>
+        <FinishedJobChooser />
+      </FeedbackFrame>
+    )
+  }
+  return <FeedbackForm key={jobRef} jobRef={jobRef} />
+}
+
+function FeedbackForm({ jobRef }: { jobRef: string }) {
+  const { t, rtl } = usePreferences()
+  const { can } = useSession()
+
+  /* `?job=` names one job card, so it is fetched by that id (the server
+   * resolves the code) — not found in page 1 of the job list, where a job
+   * past row 25 vanished on reload (DEF-002). Without it, only the demo build
+   * gets here, and keeps the design's own fallback: the first finished job on
+   * page 1, else the first job. */
+  const record = useRecord('jobs', jobRef || null, { orFirst: !isLive })
+  const list = useCollection('jobs', undefined, { enabled: !isLive && !jobRef })
+  const jobs = jobRef ? record : list
+  const submit = useCreate('feedback')
+
+  const [rating, setRating] = useState(0)
+  const [categories, setCategories] = useState<Record<string, number>>({})
+  const [comment, setComment] = useState('')
+  const [submitted, setSubmitted] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+
+  const rows = (list.data ?? []) as readonly Job[]
+  const job = jobRef
+    ? (record.data as Job | undefined)
+    : rows.find((row) => DONE.has(row.st)) ?? rows[0]
+
+  const shell = (children: ReactNode) => <FeedbackFrame>{children}</FeedbackFrame>
 
   if (jobs.isLoading) return shell(<Loading label="Loading..." />)
 
@@ -107,8 +128,12 @@ export function CustomerFeedback() {
       <Card className="p-5">
         <EmptyState
           icon="MessageSquare"
-          title={t('No completed service to rate')}
-          description={t('Feedback can be captured once a job card has been completed or delivered.')}
+          title={jobRef ? 'Job card not found' : 'No completed service to rate'}
+          description={
+            jobRef
+              ? 'It may have been deleted, or the link is out of date.'
+              : 'Feedback can be captured once a job card has been completed or delivered.'
+          }
         />
       </Card>
     )
