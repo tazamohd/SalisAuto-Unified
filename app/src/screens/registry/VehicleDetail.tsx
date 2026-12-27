@@ -15,7 +15,7 @@ import { PhoneBoard } from '@/components/shell/BoardPage'
 import { CHECK_IN_ROUTE } from '@/data/design-nav'
 import { downloadDocument, useLinkedDocuments } from '@/data/linked-documents'
 import { maintenanceApi, type DeclinedJobRow } from '@/data/repository'
-import { MAX_PAGE_SIZE, useCollection, useDelete, useRecord, type RowOf } from '@/data/useCollection'
+import { MAX_PAGE_SIZE, useCollection, useDelete, useRecord, useWholeCollection, type RowOf } from '@/data/useCollection'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
@@ -42,6 +42,7 @@ import {
   type JobWithKm,
   type VehicleWithParts,
 } from './vehicle-detail-parts'
+import { jobIsForCar, labelledForCar, type CarLink } from './same-record'
 import { rowId } from './writes'
 
 /** Vehicle profile — one car's page, drawn to
@@ -59,9 +60,9 @@ import { rowId } from './writes'
  *
  *  Where each panel comes from:
  *
- *  - **Deferred work** — `declinedJobs` still open for follow-up, joined on
- *    the vehicle label as job cards are; absent when there are none, and for
- *    a role without `estimates:v`.
+ *  - **Deferred work** — `declinedJobs` still open for follow-up, joined through
+ *    their job card or estimate; absent when there are none, and for a role
+ *    without `estimates:v`.
  *  - **Service history** — the job cards raised against this car, newest
  *    first; each opens to the card's approved work lines (live builds) and a
  *    link to the card. The amount is the total of the card's issued invoices,
@@ -83,7 +84,6 @@ import { rowId } from './writes'
  *  and they are what this screen was for: Book appointment, Edit, Delete, the
  *  estimates, party roles, part warranties, document verification and the
  *  filed documents. */
-type Job = RowOf<'jobs'>
 type Invoice = RowOf<'invoices'>
 type VehicleParty = RowOf<'vehicleParties'>
 type Reading = RowOf<'odometerReadings'>
@@ -121,15 +121,23 @@ export function VehicleDetail() {
   const vehicleId = rowId(vehicle)
   const customerId = vehicle?.customerId ?? ''
 
-  /* Jobs, estimates and declined lines name the vehicle rather than link it,
-   * so the panels search the server on the make (each searches its
-   * `vehicleLabel`) at the page-size ceiling and keep the exact matches. */
-  const byVehicle = { q: vehicleMake, pageSize: MAX_PAGE_SIZE }
-  const panelOpts = { enabled: Boolean(vehicleMake) }
-  const jobs = useCollection('jobs', byVehicle, panelOpts)
-  const estimates = useCollection('estimates', byVehicle, panelOpts)
-  const canSeeDeferred = can('estimates', 'v')
-  const declined = useCollection('declinedJobs', byVehicle, { enabled: Boolean(vehicleMake) && canSeeDeferred })
+  /* A job card is linked to the vehicle, unless it was opened with a label
+   * only; those are found by a search on the make. Estimates and declined lines
+   * reach the vehicle through their job card, or by the same label. What each
+   * read brings back is then matched in `same-record`: another customer's car
+   * of the same make is not this car. All pages are read, because a card missing
+   * from these lists is taken to be another car's. */
+  const byLabel = { q: vehicleMake, sort: 'createdAt:desc' }
+  const canSeeJobs = can('jobcards', 'v')
+  const canSeeEstimates = can('estimates', 'v')
+  const linkedJobs = useWholeCollection(
+    'jobs',
+    { filter: { vehicleId: vehicleId ?? '' }, sort: 'createdAt:desc' },
+    { enabled: Boolean(vehicleId) && canSeeJobs },
+  )
+  const labelledJobs = useWholeCollection('jobs', byLabel, { enabled: Boolean(vehicleMake) && canSeeJobs })
+  const estimates = useWholeCollection('estimates', byLabel, { enabled: Boolean(vehicleMake) && canSeeEstimates })
+  const declined = useWholeCollection('declinedJobs', byLabel, { enabled: Boolean(vehicleMake) && canSeeEstimates })
   /* An invoice carries the job card's own id, so the owner's invoices give
    * each card in the history what was billed for it. */
   const invoices = useCollection(
@@ -211,12 +219,31 @@ export function VehicleDetail() {
     )
   }
 
-  const worked = ((jobs.data ?? []) as readonly JobWithKm[])
-    .filter((row: Job) => row.veh === vehicleMake)
-    .sort((a, b) => (b._createdAt ?? '').localeCompare(a._createdAt ?? ''))
-  const quoted = (estimates.data ?? []).filter((row) => row.veh === vehicleMake)
+  const car: CarLink = { id: vehicleId, label: vehicleMake, customerId, owner: vehicle.owner }
+  const jobReads = [linkedJobs, labelledJobs]
+  const jobsRead = {
+    loading: jobReads.some((read) => read.isLoading),
+    error: jobReads.find((read) => read.isError)?.error ?? null,
+    retry: () => jobReads.forEach((read) => read.isError && void read.refetch()),
+  }
+  const found = new Map<string, JobWithKm>()
+  for (const row of jobReads.flatMap((read) => (read.data ?? []) as readonly JobWithKm[])) {
+    if (jobIsForCar(row, car)) found.set(row.id, row)
+  }
+  const worked = [...found.values()].sort((a, b) => (b._createdAt ?? '').localeCompare(a._createdAt ?? ''))
+  const workedIds = new Set(worked.map((row) => row._id))
+  /* A role that may not read job cards cannot follow the link, so there the
+   * label and the customer decide. */
+  const forThisCar = (jobCardId: string | null | undefined, row: { label: string; customerId?: string | null; name: string }) =>
+    jobCardId && canSeeJobs ? workedIds.has(jobCardId) : labelledForCar(row, car)
+  const quoted = (estimates.data ?? []).filter((row) =>
+    forThisCar(row.jobCardId, { label: row.veh, customerId: row.customerId, name: row.cust }),
+  )
+  const quotedIds = new Set(quoted.map((row) => row._id))
   const deferred = ((declined.data ?? []) as readonly DeclinedJobRow[]).filter(
-    (row) => row.vehicle === vehicleMake && DEFERRED_OPEN.has(row.status),
+    (row) =>
+      DEFERRED_OPEN.has(row.status) &&
+      (quotedIds.has(row.estimateId) || forThisCar(row.jobCardId, { label: row.vehicle, name: row.customer })),
   )
   const billed = new Map<string, number>()
   for (const invoice of (invoices.data ?? []) as readonly Invoice[]) {
@@ -281,8 +308,16 @@ export function VehicleDetail() {
   const readOnly = canEdit ? null : (
     <ReadOnlyNotice message={t('Read-only — your role can view this vehicle but not change it.')} />
   )
-  const deferredCard = canSeeDeferred ? <DeferredWork rows={deferred} /> : null
-  const history = <ServiceHistory jobs={worked} billed={billed} loading={jobs.isLoading} />
+  const deferredCard = canSeeEstimates ? <DeferredWork rows={deferred} /> : null
+  const history = canSeeJobs ? (
+    <ServiceHistory
+      jobs={worked}
+      billed={billed}
+      loading={jobsRead.loading}
+      error={jobsRead.error}
+      onRetry={jobsRead.retry}
+    />
+  ) : null
   const documentsPanel = (
     <Panel title="Documents & expiry">
       <VehicleExpiryPanel vehicleId={vehicleId} />
@@ -347,7 +382,9 @@ export function VehicleDetail() {
           code
           consequences={
             <>
-              <Consequence count={worked.length} label="Job cards keep this vehicle's history" />
+              <Consequence
+                count={canSeeJobs && !jobsRead.loading && !jobsRead.error ? worked.length : undefined}
+                label="Job cards keep this vehicle's history" />
               <Consequence label="The owner's customer record is not affected" />
             </>
           }
@@ -427,7 +464,7 @@ export function VehicleDetail() {
     )
   }
 
-  const estimatesPanel = (
+  const estimatesPanel = canSeeEstimates ? (
     <Panel
       title="Estimates"
       aside={
@@ -436,8 +473,16 @@ export function VehicleDetail() {
         </span>
       }
     >
-      {estimates.isLoading ? (
+      {estimates.isLoading || jobsRead.loading ? (
         <Loading label={t('Loading...')} />
+      ) : estimates.isError || jobsRead.error ? (
+        <ErrorState
+          description={(estimates.error ?? jobsRead.error)?.message}
+          onRetry={() => {
+            if (estimates.isError) void estimates.refetch()
+            jobsRead.retry()
+          }}
+        />
       ) : quoted.length === 0 ? (
         <EmptyState icon="FileText" title="No estimates yet" description="Estimates are raised after inspection." />
       ) : (
@@ -460,7 +505,7 @@ export function VehicleDetail() {
         </ul>
       )}
     </Panel>
-  )
+  ) : null
 
   return (
     <>
