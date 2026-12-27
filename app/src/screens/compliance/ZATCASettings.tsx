@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Link } from 'react-router'
-import { ZATCA_ONBOARDING_STEPS, zatcaStepDone, type ZatcaOnboardingStep } from '@contract'
+import { ZATCA_CERTIFICATE_WARNING_DAYS, ZATCA_ONBOARDING_STEPS, zatcaStepDone, type ZatcaOnboardingStep } from '@contract'
 import { PhoneBoard } from '@/components/shell/BoardPage'
 import { Card } from '@/components/ui/Card'
 import { Icon } from '@/components/ui/Icon'
@@ -34,7 +34,9 @@ import { SellerProblemNotes, ZatcaOnboardingPanel } from './ZatcaOnboardingPanel
  *  organization-wide roles only): each row's document type, clearance or
  *  reporting, attempts and deadline, and the stored queue status. A finished
  *  row reads "cleared" or "reported" because that is what the server records
- *  on the document when the authority accepts it; nothing on this screen is a
+ *  on the document when the authority accepts it. Above the rows, how many
+ *  documents wait with under six hours left and how many are past the limit,
+ *  the thresholds the inbox warnings use (`zatcaDeadlineStage`). Nothing on this screen is a
  *  certification or a compliance status, and none is claimed
  *  (`VERIFIED_CLAIMS.md` §5).
  *
@@ -148,7 +150,8 @@ export function ZATCASettings() {
     return t('Done')
   }
 
-  const daysLeft = unit?.certificate ? Math.ceil((Date.parse(unit.certificate.expiresAt) - Date.now()) / DAY_MS) : null
+  const certificateDays = unit?.certificate ? (Date.parse(unit.certificate.expiresAt) - Date.now()) / DAY_MS : null
+  const daysLeft = certificateDays === null ? null : Math.ceil(certificateDays)
 
   const onboarding: ReactNode =
     zatcaAdminApi === null ? (
@@ -205,7 +208,7 @@ export function ZATCASettings() {
         {daysLeft !== null && daysLeft <= 0 ? (
           <NoteLine tone="warn">{t('The production certificate has expired.')}</NoteLine>
         ) : daysLeft !== null ? (
-          <NoteLine>
+          <NoteLine tone={certificateDays! < ZATCA_CERTIFICATE_WARNING_DAYS ? 'warn' : 'info'}>
             {t('Days until the certificate expires:')} <span dir="ltr" className="font-mono">{daysLeft}</span>
           </NoteLine>
         ) : null}
@@ -223,6 +226,23 @@ export function ZATCASettings() {
     )
 
   /* ── submissions ────────────────────────────────────────────────────── */
+  /* Either answer carries the counts: an accountant may read the queue and
+   * not the status. */
+  const deadlines = status.data?.deadlines ?? submissions.data?.deadlines
+  const deadlineWarnings: ReactNode = deadlines ? (
+    <>
+      {deadlines.passed > 0 ? (
+        <NoteLine tone="warn">
+          {t('Documents still waiting past the time limit:')} <span dir="ltr" className="font-mono">{deadlines.passed}</span>
+        </NoteLine>
+      ) : null}
+      {deadlines.close > 0 ? (
+        <NoteLine tone="warn">
+          {t('Documents waiting with under 6 hours left:')} <span dir="ltr" className="font-mono">{deadlines.close}</span>
+        </NoteLine>
+      ) : null}
+    </>
+  ) : null
   const latest: ReactNode =
     zatcaAdminApi === null ? (
       <NoteLine>{t("Submissions are read from the workshop's server, which this build is not connected to, so none is shown.")}</NoteLine>
@@ -336,7 +356,10 @@ export function ZATCASettings() {
   const sections = (
     <>
       <Section title={t('Onboarding status')}>{onboarding}</Section>
-      <Section title={t('Latest submissions')}>{latest}</Section>
+      <Section title={t('Latest submissions')}>
+        {deadlineWarnings}
+        {latest}
+      </Section>
     </>
   )
   const sellerSection = <Section title={t('Seller details on invoices')}>{seller}</Section>

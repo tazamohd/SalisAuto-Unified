@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-26",
+  "generatedAt": "2026-12-27",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -15,7 +15,7 @@
     "audited": 282,
     "withMoneyColumns": 88,
     "rlsEnabled": 302,
-    "columns": 5599
+    "columns": 5602
   },
   "entities": [
     {
@@ -40681,6 +40681,21 @@
           "presentational": false
         },
         {
+          "property": "certificateWarnedAt",
+          "column": "certificate_warned_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
           "property": "createdAt",
           "column": "created_at",
           "type": "timestamptz",
@@ -40960,6 +40975,36 @@
           "via": null,
           "length": null,
           "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "deadlineWarnedAt",
+          "column": "deadline_warned_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "overdueWarnedAt",
+          "column": "overdue_warned_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": false,
           "primaryKey": false,
           "unique": false,
           "hasDefault": false,
@@ -100942,6 +100987,7 @@
       ],
       "rlsEnabled": true,
       "tests": [
+        "TS-APP-TESTS-COMPLIANCE-TAX-SCREENS-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-REGISTRATION-LEGAL-LINKS-TEST-TSX",
         "TS-APP-TESTS-PARTNER-ONBOARDING-SCREENS-TEST-TSX",
         "TS-APP-TESTS-RBAC-MATRIX-TEST-TS",

@@ -8,7 +8,7 @@
 
 # Entity catalogue
 
-**Status:** GENERATED · **Source of truth:** `server/src/db/schema/` · **Sources as of:** 2026-12-26
+**Status:** GENERATED · **Source of truth:** `server/src/db/schema/` · **Sources as of:** 2026-12-27
 
 304 tables. 293 are tenant-scoped (carry `org_id`) and 302 have row-level security enabled and forced.
 
@@ -131,8 +131,8 @@
 | ENT-DEBIT-NOTE-LINES | `debit_note_lines` | 19 | yes | yes | yes | yes | yes | yes | 1 | 0 |
 | ENT-DEBIT-NOTE-PAYMENTS | `debit_note_payments` | 15 | yes | yes | yes | yes | yes | yes | 1 | 0 |
 | ENT-DOCUMENT-SEQUENCES | `document_sequences` | 6 | yes | no | no | no | no | yes | — | 0 |
-| ENT-ZATCA-EGS-UNITS | `zatca_egs_units` | 31 | yes | no | no | yes | yes | yes | — | 0 |
-| ENT-ZATCA-SUBMISSIONS | `zatca_submissions` | 15 | yes | no | no | no | no | yes | — | 0 |
+| ENT-ZATCA-EGS-UNITS | `zatca_egs_units` | 32 | yes | no | no | yes | yes | yes | — | 0 |
+| ENT-ZATCA-SUBMISSIONS | `zatca_submissions` | 17 | yes | no | no | no | no | yes | — | 0 |
 | ENT-PAYMENTS | `payments` | 16 | yes | yes | yes | yes | yes | yes | 1 | 3 |
 | ENT-DAILY-CLOSES | `daily_closes` | 21 | yes | yes | yes | yes | yes | yes | 5 | 0 |
 | ENT-RECEIPTS | `receipts` | 16 | yes | yes | yes | yes | yes | yes | 1 | 3 |

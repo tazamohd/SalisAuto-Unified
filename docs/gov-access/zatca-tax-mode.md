@@ -162,7 +162,10 @@ request ids and statuses — those are the point.
 
 ## 7. What must still be built before the mode can be flipped
 
-These are engineering items, discovered while preparing this pack. None is a legal question and none is done.
+These are engineering items, discovered while preparing this pack. None is a legal question. Reviewed 2026-12-27:
+items 1 and 4 are done; retries after a restart (`server/src/jobs/zatca-drain.ts`) and the ZATCA settings in the
+environment templates (`deploy/env/*/.env.example`) are too. The rest is open. Nothing in this section was tested
+against a ZATCA address: only against the local mock.
 
 1. **Done (earlier).** ~~The ZATCA settings screen states the wrong thing once the mode is not `off`.~~ It reads
    `GET /zatca/status`; since 2026-12-13 it also drives the four onboarding steps for `admin:e`
@@ -176,17 +179,25 @@ These are engineering items, discovered while preparing this pack. None is a leg
    `GET /zatca/status` requires `admin:v`, which an accountant does not hold (`packages/contract/src/rbac.ts:245`).
    Wiring the screen as it stands would answer 403 for the accountant. Which audience should see the deployment's
    tax mode is a permission decision, not a code decision.
-3. **Certificate renewal** (§13 of the design): `certificate_expires_at` is stored and the settings screen shows the
-   days left, but nothing renews it. Until a renewal route exists, the way through is to revoke the unit and onboard a
+3. **Certificate renewal** (§13 of the design). Open. The owner, managers and accountants get one inbox warning when
+   a live unit's certificate has under 30 days left, and the E-invoicing page shows the days left as a warning, but
+   nothing renews it. Until a renewal route exists, the way through is to revoke the unit and onboard a
    new one (a new OTP from the portal); the chain is organisation-wide, so the new unit continues it. A CSID that
    expires mid-pilot stops issuance.
-4. **Reporting-deadline breach** (§13): a submission still pending past `deadline_at` (24 h) raises no alert today;
-   it is only visible in `GET /zatca/submissions`.
-5. **KEK rotation** (§13): the decrypt-and-reseal script does not exist. Rotation is a production event, not an
+4. **Done (2026-12-27).** ~~Reporting-deadline breach (§13): a submission still pending past `deadline_at` raises no
+   alert.~~ A document still waiting with under 6 hours left files one inbox warning, and one more once the limit has
+   passed (`server/src/jobs/zatca-warnings.ts`). The E-invoicing page counts both.
+5. **KEK rotation** (§13). Open: the decrypt-and-reseal script does not exist. Rotation is a production event, not an
    urgent one, but it must exist before the first rotation is needed.
 6. **Bilingual refusal.** The 503 for an unconfigured authority carries one English sentence. Every government port
    under `server/src/gov/` carries both languages; ZATCA predates that rule and lives outside it. If the onboarding
    screens are built, the refusal should carry Arabic too — an open question, not a change made here.
+7. **VAT groups.** Open. One line in the repository touches them: the certificate request's organisational unit (OU) is
+   "the branch or organisational unit (for a VAT group, the TIN)" (a comment in `server/src/zatca/keys.ts`, which
+   names no source). So for a group member the branch field must hold the member's tax number. Nothing here settles
+   how a group's VAT number is recognised, what shape the member's number has, or which number the invoices then
+   carry. So the onboarding form asks for the branch name and
+   does not check it. A workshop in a VAT group is not onboarded until Q19 is answered.
 
 ---
 
@@ -247,6 +258,7 @@ it points at it.
 | Q13 | Who may see the deployment's tax mode (item 2 in §7) | Owner / security |
 | Q14 | Should the unconfigured refusal carry Arabic as well (item 6 in §7) | Engineering owner |
 | Q15–Q18 | The VAT period of advances, late invoices, late notes and the special bases (§4a) | Qualified tax adviser |
+| Q19 | Is any pilot workshop a member of a VAT group, and if so what must the certificate request and the invoices carry (item 7 in §7) | Owner says whether; qualified tax adviser says what |
 
 Until Q1–Q12 are answered and §9 is filled in, the required state is `ZATCA_MODE=off`: invoices issue as Phase-1
 documents, every onboarding route answers 503, and nothing claims a clearance. That is tested, not asserted — see

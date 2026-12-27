@@ -390,8 +390,7 @@ The **real onboarding OTP** for each organization comes from the Fatoora portal 
 
 - **Debit notes.** A debit note is a separate receivable from the invoice. The app has no screen yet that shows an invoice together with its notes' balances, or that drafts a debit-note reversal (the API exists, §4.1).
 - **KEK rotation script** (§7): decrypt and re-seal every org's sealed columns.
-- **Certificate renewal.** CSIDs expire (`certificate_expires_at` is stored). The renewal flow (`PATCH /production/csids`) is not built, and neither is an alert ahead of expiry.
-- **Reporting deadline breach.** A submission still pending past `deadline_at` should raise an alert. Today it is only visible in `GET /zatca/submissions`.
+- **Certificate renewal.** CSIDs expire (`certificate_expires_at` is stored). The renewal flow (`PATCH /production/csids`) is not built. `server/src/jobs/zatca-warnings.ts` warns the workshop once, when a live unit's certificate has under 30 days left; the way through is to revoke the unit and onboard again with a new code.
 - **Cleared copy.** The authority's cleared XML is stored and served. Printing the invoice from it, with ZATCA's own QR, is for the invoice-print work.
 - **App screens.** The API is complete: the new statuses are in the shared contract, and the app typechecks with them. The onboarding and queue screens, with their bilingual copy, are for the frontend track.
 

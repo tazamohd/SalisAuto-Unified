@@ -148,6 +148,7 @@ export async function status(tx: Tx, zatca: ZatcaService, orgId: string) {
     unit: unit ? presentUnit(unit) : null,
     seller: await orgSellerIdentity(tx, orgId),
     queue: Object.fromEntries(queue.map((q) => [q.status, q.count])),
+    deadlines: await repo.countDeadlines(tx, orgId, new Date()),
   }
 }
 
@@ -389,6 +390,7 @@ export async function recordProductionCsid(
     productionSecretSealed: seal(kek, principal.orgId, 'production-secret', csid.secret.reveal()),
     certificate: facts.base64,
     certificateExpiresAt: facts.notAfter,
+    certificateWarnedAt: null,
     updatedBy: principal.userId,
   })
   if (!after) throw conflict('The EGS unit changed while its production CSID was being issued. Reload.')
@@ -437,9 +439,10 @@ export function verifyOrgChain(tx: Tx, principal: Principal) {
 
 /* ──────────────────────────────────────────────────────────── queue */
 
-export async function submissions(tx: Tx, status: string | undefined) {
+export async function submissions(tx: Tx, orgId: string, status: string | undefined) {
   const rows = await repo.listSubmissions(tx, status)
   return {
+    deadlines: await repo.countDeadlines(tx, orgId, new Date()),
     rows: rows.map((r) => ({
       id: r.id,
       documentType: r.documentType,

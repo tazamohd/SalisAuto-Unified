@@ -12,7 +12,7 @@
 
 # Requirements catalogue
 
-**Status:** GENERATED · **Sources as of:** 2026-12-26 · 419 requirements
+**Status:** GENERATED · **Sources as of:** 2026-12-27 · 419 requirements
 
 ## What these requirements are, and what they are not
 
@@ -223,8 +223,8 @@ Each one names what measures it. An NFR with nothing measuring it would be an as
 | DR-DEBIT-NOTE-LINES | `debit_note_lines` holds 19 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
 | DR-DEBIT-NOTE-PAYMENTS | `debit_note_payments` holds 15 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
 | DR-DOCUMENT-SEQUENCES | `document_sequences` holds 6 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
-| DR-ZATCA-EGS-UNITS | `zatca_egs_units` holds 31 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
-| DR-ZATCA-SUBMISSIONS | `zatca_submissions` holds 15 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
+| DR-ZATCA-EGS-UNITS | `zatca_egs_units` holds 32 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
+| DR-ZATCA-SUBMISSIONS | `zatca_submissions` holds 17 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
 | DR-PAYMENTS | `payments` holds 16 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
 | DR-DAILY-CLOSES | `daily_closes` holds 21 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
 | DR-RECEIPTS | `receipts` holds 16 columns, is tenant-scoped on `org_id` and is protected by row-level security. |

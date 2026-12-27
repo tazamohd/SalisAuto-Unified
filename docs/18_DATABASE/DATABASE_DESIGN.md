@@ -8,9 +8,9 @@
 
 # Database design
 
-**Status:** GENERATED · **Sources as of:** 2026-12-26
+**Status:** GENERATED · **Sources as of:** 2026-12-27
 
-PostgreSQL, accessed through Drizzle ORM. 304 tables, 5599 columns, 218 migrations.
+PostgreSQL, accessed through Drizzle ORM. 304 tables, 5602 columns, 219 migrations.
 
 ## Migrations
 
@@ -234,6 +234,7 @@ PostgreSQL, accessed through Drizzle ORM. 304 tables, 5599 columns, 218 migratio
 | `server/drizzle/0215_technician_skills_and_efficiency_target.sql` | — |
 | `server/drizzle/0216_customer_cash_by_invoice_branch.sql` | — |
 | `server/drizzle/0217_customer_records_at_every_branch.sql` | — |
+| `server/drizzle/0218_zatca_warnings_sent.sql` | — |
 
 ## Structural guarantees
 

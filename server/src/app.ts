@@ -238,6 +238,7 @@ import {
 import { startRetentionScheduler, type RetentionScheduler } from './jobs/retention'
 import { startExpiryScheduler, type ExpiryScheduler } from './jobs/document-expiry'
 import { startStuckJobScheduler, type StuckJobScheduler } from './jobs/stuck-jobs'
+import { startZatcaWarningScheduler } from './jobs/zatca-warnings'
 import { startZatcaDrainScheduler, type ZatcaDrainTiming } from './jobs/zatca-drain'
 import type { Database } from './db/client'
 import type { Env } from './env'
@@ -1393,6 +1394,14 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
     zatca.close()
     await zatcaDrain?.stop()
   })
+
+  /* ZATCA time-limit and certificate warnings (`jobs/zatca-warnings.ts`).
+   * Started whenever the mode is on, even with a setting missing: that is when
+   * nothing is sending the documents that wait. */
+  if (integrationConfig.ZATCA_MODE !== 'off') {
+    const zatcaWarnings = startZatcaWarningScheduler({ db: deps.db, log: app.log, notifier })
+    app.addHook('onClose', async () => zatcaWarnings.stop())
+  }
 
   /* Card checkouts nobody came back from (`jobs/card-payments.ts`). Not
    * started without a real gateway to re-read them from. */

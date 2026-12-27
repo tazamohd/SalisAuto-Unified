@@ -1525,6 +1525,13 @@
       "when": 1795710286160,
       "tag": "0217_customer_records_at_every_branch",
       "breakpoints": true
+    },
+    {
+      "idx": 218,
+      "version": "7",
+      "when": 1795710287160,
+      "tag": "0218_zatca_warnings_sent",
+      "breakpoints": true
     }
   ]
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { zatcaStatusView, zatcaStepDone, zatcaSubmissionsView } from '../src/entities'
+import { zatcaCertificateWarningBefore, zatcaDeadlineStage, zatcaStatusView, zatcaStepDone, zatcaSubmissionsView } from '../src/entities'
 
 describe('zatcaStepDone', () => {
   it('follows the order the server enforces', () => {
@@ -15,9 +15,27 @@ describe('zatcaStepDone', () => {
   })
 })
 
+describe('the warning thresholds', () => {
+  const now = new Date()
+  const after = (ms: number) => new Date(now.getTime() + ms)
+  const HOUR = 3_600_000
+
+  it('a document is close under six hours, and passed from the deadline on', () => {
+    expect(zatcaDeadlineStage(after(6 * HOUR), now)).toBeNull()
+    expect(zatcaDeadlineStage(after(6 * HOUR - 1), now)).toBe('close')
+    expect(zatcaDeadlineStage(after(1), now)).toBe('close')
+    expect(zatcaDeadlineStage(now, now)).toBe('passed')
+    expect(zatcaDeadlineStage(after(-HOUR), now)).toBe('passed')
+  })
+
+  it('a certificate is warned about under thirty days', () => {
+    expect(zatcaCertificateWarningBefore(now).getTime() - now.getTime()).toBe(30 * 24 * HOUR)
+  })
+})
+
 describe('zatcaStatusView', () => {
   it('reads an unconfigured deployment with no unit', () => {
-    const parsed = zatcaStatusView.parse({ mode: 'off', configured: false, missing: [], unit: null, seller: { name: 'Garage', vatNumber: null, crNumber: null, problems: ['vat_missing', 'cr_missing'] }, queue: {} })
+    const parsed = zatcaStatusView.parse({ mode: 'off', configured: false, missing: [], unit: null, seller: { name: 'Garage', vatNumber: null, crNumber: null, problems: ['vat_missing', 'cr_missing'] }, queue: {}, deadlines: { close: 0, passed: 0 } })
     expect(parsed.unit).toBeNull()
   })
 
@@ -41,7 +59,8 @@ describe('zatcaSubmissionsView', () => {
       lastError: null,
       response: null,
     }
-    expect(zatcaSubmissionsView.safeParse({ rows: [row] }).success).toBe(false)
-    expect(zatcaSubmissionsView.safeParse({ rows: [{ ...row, status: 'done' }] }).success).toBe(true)
+    const deadlines = { close: 0, passed: 0 }
+    expect(zatcaSubmissionsView.safeParse({ rows: [row], deadlines }).success).toBe(false)
+    expect(zatcaSubmissionsView.safeParse({ rows: [{ ...row, status: 'done' }], deadlines }).success).toBe(true)
   })
 })

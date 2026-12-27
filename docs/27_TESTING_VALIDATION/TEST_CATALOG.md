@@ -12,7 +12,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-12-27
 
-1391 spec files containing 13233 test cases.
+1392 spec files containing 13245 test cases.
 
 ## What this document claims, and what it does not
 
@@ -22,10 +22,10 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
-| UNIT_OR_API | 1010 | 9627 | Handler behaviour, repository seam, presentation |
+| UNIT_OR_API | 1011 | 9637 | Handler behaviour, repository seam, presentation |
 | E2E | 157 | 992 | Whole journeys through the browser, including content assertions |
 | FINANCIAL_INTEGRITY | 86 | 926 | Money arithmetic, VAT, invoice and payment consistency |
-| CONTRACT | 68 | 770 | The shared rule functions both sides depend on |
+| CONTRACT | 68 | 772 | The shared rule functions both sides depend on |
 | INVENTORY_INTEGRITY | 37 | 504 | Stock movement, reservation, procurement receipt arithmetic |
 | SECURITY | 23 | 365 | Permission grants, tenant isolation, segregation of duties, session handling |
 | ACCESSIBILITY | 5 | 22 | Axe sweeps, ratcheted per route and viewport |
@@ -35,8 +35,8 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Surface | Suites | Cases |
 | --- | --- | --- |
-| server | 472 | 5989 |
-| app | 691 | 5709 |
+| server | 473 | 5997 |
+| app | 691 | 5711 |
 | browser | 176 | 1124 |
 
 ## Suites
@@ -271,7 +271,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/client-portal-approvals.test.tsx` | UNIT_OR_API | 10 | customer |
 | `app/tests/client-portal-statement.test.tsx` | UNIT_OR_API | 5 | customer |
 | `app/tests/close-month.test.ts` | UNIT_OR_API | 5 | — |
-| `app/tests/compliance-tax-screens.test.tsx` | UNIT_OR_API | 29 | accountant, owner, superadmin, manager, test, technician, frontdesk, parts, advisor, qc, hr, customer, supplier |
+| `app/tests/compliance-tax-screens.test.tsx` | UNIT_OR_API | 31 | accountant, owner, superadmin, manager, test, technician, frontdesk, parts, advisor, qc, hr, customer, supplier |
 | `app/tests/component/a11y-regions.test.tsx` | ACCESSIBILITY | 7 | — |
 | `app/tests/component/access-policy-panel.test.tsx` | UNIT_OR_API | 13 | advisor, owner, technician |
 | `app/tests/component/Accordion.test.tsx` | UNIT_OR_API | 11 | — |
@@ -960,7 +960,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `packages/contract/test/tax.test.ts` | CONTRACT | 15 | — |
 | `packages/contract/test/technician-board.test.ts` | CONTRACT | 4 | — |
 | `packages/contract/test/year-end-close.test.ts` | CONTRACT | 5 | — |
-| `packages/contract/test/zatca-admin.test.ts` | CONTRACT | 5 | — |
+| `packages/contract/test/zatca-admin.test.ts` | CONTRACT | 7 | — |
 | `packages/contract/test/zatca-seller.test.ts` | CONTRACT | 10 | — |
 | `server/tests/access-cache-staleness.test.ts` | UNIT_OR_API | 4 | owner |
 | `server/tests/access-policy-failure.test.ts` | UNIT_OR_API | 9 | accountant, owner |
@@ -1434,3 +1434,4 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `server/tests/zatca-seller-identity.test.ts` | UNIT_OR_API | 11 | owner |
 | `server/tests/zatca-signing.test.ts` | UNIT_OR_API | 20 | — |
 | `server/tests/zatca-tax-mode-boundary.test.ts` | UNIT_OR_API | 9 | owner |
+| `server/tests/zatca-warnings.test.ts` | UNIT_OR_API | 8 | owner, accountant |

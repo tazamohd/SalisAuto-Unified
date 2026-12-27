@@ -177,7 +177,7 @@ export function registerZatcaRoutes(app: FastifyInstance, deps: ZatcaRouteDeps):
      * every branch, so a branch-scoped role does not read it. */
     requireOrgWide(principal, 'The submission queue is the organization’s; reading it needs an organization-wide role.')
     const status = (request.query as { status?: string }).status
-    return withTenant(deps.db, principal, (tx) => service.submissions(tx, status))
+    return withTenant(deps.db, principal, (tx) => service.submissions(tx, principal.orgId, status))
   })
 
   /** Submits the org's due documents now, instead of at the next timer or

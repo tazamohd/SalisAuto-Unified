@@ -11,17 +11,17 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1391,
-    "cases": 13233,
+    "suites": 1392,
+    "cases": 13245,
     "byKind": {
       "INVENTORY_INTEGRITY": 504,
       "ACCESSIBILITY": 22,
       "E2E": 992,
       "FINANCIAL_INTEGRITY": 926,
       "SECURITY": 365,
-      "UNIT_OR_API": 9627,
+      "UNIT_OR_API": 9637,
       "DATA_FIDELITY": 27,
-      "CONTRACT": 770
+      "CONTRACT": 772
     }
   },
   "suites": [
@@ -9190,6 +9190,8 @@
         "drops the fabricated status, phase and sync, and offers no write control",
         "live: presents the unit, the certificate expiry and the stored submission status",
         "names the sample VAT and the placeholder CR as stand-ins, in Arabic and on a phone",
+        "warns of documents near or past the limit and of a certificate under thirty days, on a computer and an Arabic phone",
+        "counts the documents near the limit for an accountant, who may read the queue and not the status",
         "live: a branch-scoped refusal of the queue is named, not retried",
         "drops the fabricated organization TIN entirely — nothing records one",
         "live: neither registration number recorded is said once, and the rows still name each field",
@@ -9202,7 +9204,7 @@
         "live: a missing organization record is an empty state, not a retry",
         "fixture: reads no registration number rather than inventing one"
       ],
-      "caseCount": 29,
+      "caseCount": 31,
       "touches": [],
       "touchesRoles": [
         "accountant",
@@ -30243,17 +30245,20 @@
       "surface": "contract",
       "describes": [
         "zatcaStepDone",
+        "the warning thresholds",
         "zatcaStatusView",
         "zatcaSubmissionsView"
       ],
       "cases": [
         "follows the order the server enforces",
         "completes nothing without a unit, or for a revoked one",
+        "a document is close under six hours, and passed from the deadline on",
+        "a certificate is warned about under thirty days",
         "reads an unconfigured deployment with no unit",
         "refuses a mode the server cannot send",
         "refuses a status outside the table constraint"
       ],
-      "caseCount": 5,
+      "caseCount": 7,
       "touches": [],
       "touchesRoles": []
     },
@@ -67043,6 +67048,54 @@
       ],
       "touchesRoles": [
         "owner"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-ZATCA-WARNINGS-TEST-TS",
+      "file": "server/tests/zatca-warnings.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "a document still waiting",
+        "stopping",
+        "the certificate"
+      ],
+      "cases": [
+        "warns once after the 18th hour and once after the limit, and never repeats either",
+        "is told about once, as past the limit, when first seen after it",
+        "two workers at once warn once",
+        "never warns once ZATCA has answered",
+        "no other organization sees the warning or the counts",
+        "waits for a tick in flight, and starts no other",
+        "warns once under thirty days, naming the unit and the workshop’s day",
+        "never warns for a revoked unit"
+      ],
+      "caseCount": 8,
+      "touches": [
+        {
+          "method": null,
+          "path": "/zatca-settings",
+          "norm": "zatca-settings"
+        },
+        {
+          "method": null,
+          "path": "/zatca/status",
+          "norm": "zatca/status"
+        },
+        {
+          "method": null,
+          "path": "/zatca/submissions",
+          "norm": "zatca/submissions"
+        },
+        {
+          "method": null,
+          "path": "/notifications",
+          "norm": "notifications"
+        }
+      ],
+      "touchesRoles": [
+        "owner",
+        "accountant"
       ]
     }
   ]

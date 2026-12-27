@@ -295,8 +295,8 @@ export const ALERT_CATALOGUE: readonly CatalogueAlert[] = [
     watchedBy: 'sql-check',
     responderRole: 'L1 on-call, L3 on a passed deadline',
     summary: {
-      en: 'A pending ZATCA submission is within 6 hours of its 24-hour deadline (A-14), or a live unit certificate expires within 30 days (A-15). A 15-minute/daily SQL check, not a metric.',
-      ar: 'إرسال معلق لهيئة الزكاة والضريبة والجمارك يبعد أقل من 6 ساعات عن موعده النهائي (A-14)، أو شهادة وحدة نشطة تنتهي خلال 30 يومًا (A-15). فحص SQL دوري وليس مقياسًا.',
+      en: 'A pending ZATCA submission is within 6 hours of its 24-hour deadline (A-14), or a live unit certificate expires within 30 days (A-15). The app tells the workshop itself; this SQL check tells on-call. Not a metric.',
+      ar: 'إرسال معلق لهيئة الزكاة والضريبة والجمارك يبعد أقل من 6 ساعات عن موعده النهائي (A-14)، أو شهادة وحدة نشطة تنتهي خلال 30 يومًا (A-15). يُبلغ التطبيق الورشة بنفسه، وهذا الفحص الدوري بـ SQL يُبلغ المناوب. ليس مقياسًا.',
     },
   },
   {

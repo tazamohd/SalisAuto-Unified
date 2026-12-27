@@ -217,6 +217,33 @@ export type ZatcaCsrRequest = z.input<typeof zatcaCsrRequest>
 export const zatcaOtpRequest = z.object({ otp: z.string().regex(/^\d{6}$/, 'the Fatoora OTP is six digits') })
 export type ZatcaOtpRequest = z.infer<typeof zatcaOtpRequest>
 
+/** The warning thresholds, shared by the server's warnings
+ *  (`server/src/jobs/zatca-warnings.ts`) and the E-invoicing page. They are the
+ *  on-call alerts A-14 and A-15 (`docs/29_OPERATIONS_DEVOPS/ON_CALL.md`, §5). */
+export const ZATCA_DEADLINE_WARNING_HOURS = 6
+export const ZATCA_CERTIFICATE_WARNING_DAYS = 30
+
+/** A deadline before this instant has under six hours left at `now`. */
+export const zatcaDeadlineWarningBefore = (now: Date): Date => new Date(now.getTime() + ZATCA_DEADLINE_WARNING_HOURS * 3_600_000)
+
+/** An expiry before this instant has under thirty days left at `now`. */
+export const zatcaCertificateWarningBefore = (now: Date): Date =>
+  new Date(now.getTime() + ZATCA_CERTIFICATE_WARNING_DAYS * 86_400_000)
+
+/** Where a waiting document stands against its limit: `close` with under six
+ *  hours left, `passed` from the deadline on, null before that. */
+export function zatcaDeadlineStage(deadlineAt: Date, now: Date): 'close' | 'passed' | null {
+  if (deadlineAt.getTime() <= now.getTime()) return 'passed'
+  return deadlineAt.getTime() < zatcaDeadlineWarningBefore(now).getTime() ? 'close' : null
+}
+
+/** The waiting documents near or past their limit, for the whole queue. */
+export const zatcaDeadlines = z.object({
+  close: z.number().int().nonnegative(),
+  passed: z.number().int().nonnegative(),
+})
+export type ZatcaDeadlines = z.infer<typeof zatcaDeadlines>
+
 /** `GET /zatca/status`. `queue` counts submissions per status; a status with
  *  no rows is absent rather than zero. */
 export const zatcaStatusView = z.object({
@@ -229,6 +256,7 @@ export const zatcaStatusView = z.object({
    * exhaustive, and the whole point here is that a status with no rows is
    * absent rather than zero. */
   queue: z.partialRecord(zatcaSubmissionStatus, z.number().int().nonnegative()),
+  deadlines: zatcaDeadlines,
 })
 export type ZatcaStatusView = z.infer<typeof zatcaStatusView>
 
@@ -248,7 +276,9 @@ export const zatcaSubmissionView = z.object({
 })
 export type ZatcaSubmissionView = z.infer<typeof zatcaSubmissionView>
 
-export const zatcaSubmissionsView = z.object({ rows: z.array(zatcaSubmissionView) })
+/** `deadlines` counts the whole queue, not the rows listed: an accountant may
+ *  read this answer and not `GET /zatca/status`. */
+export const zatcaSubmissionsView = z.object({ rows: z.array(zatcaSubmissionView), deadlines: zatcaDeadlines })
 export type ZatcaSubmissionsView = z.infer<typeof zatcaSubmissionsView>
 
 /** The onboarding steps in the order the server enforces them, and the unit

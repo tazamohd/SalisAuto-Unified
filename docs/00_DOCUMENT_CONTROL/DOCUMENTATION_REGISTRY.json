@@ -827,8 +827,8 @@
     {
       "path": "13_DATA_MODELING/DATA_DICTIONARY.md",
       "section": "13_DATA_MODELING",
-      "bytes": 526008,
-      "lines": 9061,
+      "bytes": 526196,
+      "lines": 9064,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1454,8 +1454,8 @@
     {
       "path": "18_DATABASE/DATABASE_DESIGN.md",
       "section": "18_DATABASE",
-      "bytes": 65113,
-      "lines": 879,
+      "bytes": 65167,
+      "lines": 880,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1905,8 +1905,8 @@
     {
       "path": "26_LEGAL_COMPLIANCE/ZATCA_PHASE2_DESIGN.md",
       "section": "26_LEGAL_COMPLIANCE",
-      "bytes": 36018,
-      "lines": 399,
+      "bytes": 36010,
+      "lines": 398,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,
@@ -1927,8 +1927,8 @@
     {
       "path": "27_TESTING_VALIDATION/TEST_CATALOG.md",
       "section": "27_TESTING_VALIDATION",
-      "bytes": 120631,
-      "lines": 1437,
+      "bytes": 120711,
+      "lines": 1438,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -2356,7 +2356,7 @@
     {
       "path": "29_OPERATIONS_DEVOPS/ON_CALL.md",
       "section": "29_OPERATIONS_DEVOPS",
-      "bytes": 35295,
+      "bytes": 35498,
       "lines": 377,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
@@ -4886,7 +4886,7 @@
     {
       "path": "gov-access/REGISTER.md",
       "section": "gov-access",
-      "bytes": 497950,
+      "bytes": 498721,
       "lines": 1172,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
@@ -5458,8 +5458,8 @@
     {
       "path": "gov-access/zatca-tax-mode.md",
       "section": "gov-access",
-      "bytes": 25038,
-      "lines": 254,
+      "bytes": 26387,
+      "lines": 266,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,
