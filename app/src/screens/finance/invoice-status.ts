@@ -24,3 +24,17 @@ export function invoiceStatusLabel(status: string | null | undefined): string {
   if (status && Object.hasOwn(INVOICE_STATUS_LABEL, status)) return INVOICE_STATUS_LABEL[status as InvoiceStatus]
   return 'Unknown status'
 }
+
+/** Whether an invoice is late, as the server answered it on the row
+ *  (`overdue`: the contract's one rule on the workshop's own day). The stored
+ *  status is not that answer: nothing moves it when a due date goes by. It is
+ *  read only for a fixture row, which carries no such column. */
+export function invoiceIsLate(invoice: { status: string }): boolean {
+  return (invoice as { overdue?: boolean }).overdue ?? invoice.status === 'overdue'
+}
+
+/** The code of the invoice this one repeats, while both still bill one job
+ *  card; null for every other row. */
+export function duplicateOfInvoice(invoice: object): string | null {
+  return (invoice as { duplicateOf?: string | null }).duplicateOf ?? null
+}

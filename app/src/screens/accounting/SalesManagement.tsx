@@ -23,6 +23,7 @@ import {
 import { useCollection, type RowOf } from '@/data/useCollection'
 import { RepositoryError, salesTargetsApi, type SalesTargetRow } from '@/data/repository'
 import { fromHalalas, invoiceMoney, toHalalas } from '@/screens/finance/money'
+import { invoiceIsLate } from '@/screens/finance/invoice-status'
 import { useInvoicesSummary } from './useFinanceReports'
 import { useSalesTargets } from './useFinanceStatements'
 
@@ -60,6 +61,7 @@ interface SaleRow {
 const STATUS_PALETTE: Record<string, readonly [string, string]> = {
   paid: ['var(--tint-blue)', 'var(--salis-blue)'],
   issued: ['var(--tint-orange)', 'var(--salis-orange-ink)'],
+  overdue: ['var(--tint-orange)', 'var(--salis-orange-ink)'],
   draft: ['var(--tint-neutral)', 'var(--text-muted)'],
   void: ['var(--tint-neutral)', 'var(--text-muted)'],
   cancelled: ['var(--tint-neutral)', 'var(--text-muted)'],
@@ -81,7 +83,8 @@ export function SalesManagement() {
         customer: r.customerName ?? r.cust ?? '',
         date: r.issuedAt ? r.issuedAt.slice(0, 10) : '',
         amountHalalas: invoiceMoney(r).totalHalalas,
-        status: r.status ?? '',
+        /* One word per row, so a late invoice reads and filters as overdue. */
+        status: invoiceIsLate({ ...r, status: r.status ?? '' }) ? 'overdue' : (r.status ?? ''),
       })),
     [invoices],
   )

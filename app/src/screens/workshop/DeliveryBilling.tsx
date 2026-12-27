@@ -25,6 +25,8 @@ import {
   writeFailureMessage,
 } from '@/screens/finance/api'
 import { fromHalalas, invoiceMoney, lineUnitHalalas, roundHalfUp } from '@/screens/finance/money'
+import { bilingualReason } from '@/lib/refusal-text'
+import { invoiceIsLate } from '@/screens/finance/invoice-status'
 import { useInvoiceDueDate } from '@/screens/finance/useInvoiceDueDate'
 import { zatcaLabel } from '@/screens/finance/zatca-label'
 import {
@@ -273,7 +275,7 @@ export function DeliveryBilling({
     } catch (cause) {
       toast.show({
         title: t('Could not issue the invoice'),
-        description: writeFailureMessage(cause, t('The invoice could not be issued.')),
+        description: bilingualReason(cause, rtl) ?? writeFailureMessage(cause, t('The invoice could not be issued.')),
         error: true,
       })
       return false
@@ -294,7 +296,7 @@ export function DeliveryBilling({
         } catch (cause) {
           toast.show({
             title: t('Could not raise the invoice'),
-            description: writeFailureMessage(cause, t('The invoice could not be raised.')),
+            description: bilingualReason(cause, rtl) ?? writeFailureMessage(cause, t('The invoice could not be raised.')),
             error: true,
           })
           return
@@ -444,6 +446,7 @@ export function DeliveryBilling({
                   <span className="flex min-w-0 flex-wrap items-center gap-2">
                     <MonoId id={row.id} />
                     <StatusChip tone={statusTone(row.status)}>{t(row.status.replace(/_/g, ' '))}</StatusChip>
+                    {invoiceIsLate(row) && row.status !== 'overdue' ? <StatusChip tone="attention">{t('Overdue')}</StatusChip> : null}
                   </span>
                   {row.balanceHalalas != null && statesAmountDue(row.status) ? (
                     <span className="text-sm text-muted">

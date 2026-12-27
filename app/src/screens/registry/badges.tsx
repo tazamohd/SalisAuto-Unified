@@ -55,10 +55,15 @@ export function FleetContractBadge({ value }: { value: string }) {
   )
 }
 
-/** Invoice settlement, as the customer's detail page lists it. */
-export function InvoiceStatusBadge({ value }: { value: string }) {
+/** Invoice settlement, as the customer's own pages list it: one word, so a late
+ *  invoice reads "Overdue" (`invoiceIsLate`) in place of unpaid or partial. An
+ *  invoice that was credited or cancelled asks for nothing and must not read as
+ *  unpaid. */
+export function InvoiceStatusBadge({ value, late = false }: { value: string; late?: boolean }) {
   if (value === 'paid') return <TintBadge tint="done" label="Paid" />
-  if (value === 'overdue') return <TintBadge tint="orange" label="Overdue" />
+  if (value === 'credited') return <TintBadge tint="slate" label="Credited" />
+  if (value === 'cancelled') return <TintBadge tint="slate" label="Cancelled" />
+  if (late || value === 'overdue') return <TintBadge tint="orange" label="Overdue" />
   if (value === 'partial') return <TintBadge tint="bright" label="Partial" />
   return <TintBadge tint="orange" label="Unpaid" />
 }
