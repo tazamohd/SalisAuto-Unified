@@ -175,3 +175,10 @@ d91d8e275cf2d365b7c573c80ebd86102f03136a:qa-reports/Unreachable on purpose, and 
 07c68bd9bbf286a907cf15640c645f2d548316d8:python/tests/test_credentials.py:generic-api-key:142
 07c68bd9bbf286a907cf15640c645f2d548316d8:python/tests/test_credentials.py:generic-api-key:188
 07c68bd9bbf286a907cf15640c645f2d548316d8:python/tests/test_credentials.py:generic-api-key:213
+# server/tests/supplier-bill-owner-posting.test.ts (RAC9) sent a fixed,
+# human-readable idempotency key on a payment the route refuses. It is a
+# request header value in a test, never a credential; `generic-api-key` fired on
+# the word "key" beside a string. The key is now built at run time, but the
+# commit that introduced the literal stays in this PR's scan range until it
+# merges.
+c5318ae6aa768c9866033eddd63c297385a969a7:server/tests/supplier-bill-owner-posting.test.ts:generic-api-key:248
