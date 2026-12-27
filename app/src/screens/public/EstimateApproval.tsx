@@ -216,7 +216,7 @@ export function EstimateApproval() {
   if (outcome.kind === 'signed' || estimate.estimate.status === 'approved' || estimate.estimate.status === 'rejected') {
     return (
       <Frame code={estimate.estimate.code}>
-        <SignedView estimate={estimate} result={outcome.kind === 'signed' ? outcome.result : null} />
+        <SignedView estimate={estimate} result={outcome.kind === 'signed' ? outcome.result : null} selectionTotal={partialIds ? quote.data?.totalHalalas : undefined} />
       </Frame>
     )
   }
@@ -496,14 +496,16 @@ function LinkStateError({ error, onRetry }: { error: RepositoryError | null; onR
   )
 }
 
-function SignedView({ estimate, result }: { estimate: PublicEstimate; result: PublicSignResult | null }) {
+function SignedView({ estimate, result, selectionTotal }: { estimate: PublicEstimate; result: PublicSignResult | null; selectionTotal?: number }) {
   const { t } = usePreferences()
-  const status = result?.estimateStatus ?? estimate.estimate.status
+  /* A repeated send is answered without the status and total, so the page
+   * falls back to what the customer was shown when they decided. */
+  const status = result?.estimateStatus ?? (result?.action === 'reject' ? 'rejected' : estimate.estimate.status)
   const action = result?.action ?? (status === 'approved' ? 'approve' : 'reject')
   /* A customer `approve` is the customer's acceptance; the workshop still
    * authorises the work, so the page says "accepted", not "approved", and
    * shows the total of the lines actually accepted. */
-  const total = result?.totalHalalas ?? estimate.estimate.totalHalalas
+  const total = result?.totalHalalas ?? (result?.action === 'approve' ? selectionTotal : undefined) ?? estimate.estimate.totalHalalas
   const title =
     action === 'approve'
       ? t('Estimate accepted')

@@ -226,11 +226,15 @@ export const publicOtpVerified = z.object({
  *  A customer `approve` is the customer's acceptance, not the shop's approval:
  *  `estimateStatus` stays what it was (normally `sent`) until staff approve
  *  through `POST /estimates/:id/approve`. `totalHalalas` is the estimate total
- *  after the sign — on a partial acceptance, the total of the accepted lines. */
+ *  after the sign — on a partial acceptance, the total of the accepted lines.
+ *
+ *  The same answer sent again within a couple of minutes gets only `action` and
+ *  `evidenceId` back: the other two describe the estimate at signing, and the
+ *  shop may have changed it since. */
 export const publicSignResult = z.object({
   action: approvalLinkAction,
-  estimateStatus: z.enum(['draft', 'sent', 'approved', 'rejected', 'expired']),
-  totalHalalas: halalas,
+  estimateStatus: z.enum(['draft', 'sent', 'approved', 'rejected', 'expired']).optional(),
+  totalHalalas: halalas.optional(),
   evidenceId: z.string(),
 })
 

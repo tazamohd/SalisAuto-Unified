@@ -79,7 +79,7 @@ async function startGateway() {
   }
 }
 
-const TEST_NUMBERS = Array.from({ length: 30 }, (_, index) => `+9665000009${String(index).padStart(2, '0')}`)
+const TEST_NUMBERS = Array.from({ length: 50 }, (_, index) => `+9665000009${String(index).padStart(2, '0')}`)
 /** Belongs to nobody on the test list. */
 const REAL_CUSTOMER = '+966555000999'
 const ANOTHER_CUSTOMER = '+966555000998'
@@ -195,7 +195,7 @@ async function proveThePhone(card: Card, token: string): Promise<string> {
   return challengeId
 }
 
-const answer = (card: Card, token: string, challengeId: string, action: 'approve' | 'reject', extra: object = {}) =>
+const answer = (card: Card, token: string, challengeId: string, action: 'approve' | 'reject' | 'request_changes', extra: object = {}) =>
   send('POST', `/public/estimates/${token}/sign`, null, {
     action,
     signatureShape: 'typed',
@@ -203,8 +203,23 @@ const answer = (card: Card, token: string, challengeId: string, action: 'approve
     consent: true,
     challengeId,
     ...(action === 'reject' ? { reason: 'Too expensive', reasonCategory: 'cost' } : {}),
+    ...(action === 'request_changes' ? { reason: 'Leave out the wipers' } : {}),
     ...extra,
   })
+
+interface Signed {
+  action: string
+  evidenceId: string
+  estimateStatus?: string
+  totalHalalas?: number
+}
+/** All a repeat is told: the first answer's action and evidence, no more. */
+const repeatOf = ({ action, evidenceId }: Signed) => ({ action, evidenceId })
+const linkUsed = async (response: ReturnType<typeof send>) => {
+  const refused = await response
+  expect(refused.statusCode, refused.body).toBe(410)
+  expect(refused.json()).toMatchObject({ error: { code: 'link_used' } })
+}
 
 const stageOf = async (card: Card) => (await ok<{ stage: string }>(200, send('GET', `/jobs/${card.jobId}`, 'manager'))).stage
 const estimateRow = async (card: Card) => {
@@ -391,10 +406,10 @@ describe('the customer’s answer, sent again or changed', () => {
     const { token } = await sendLink(card)
     const challengeId = await proveThePhone(card, token)
 
-    const first = await ok<{ evidenceId: string; estimateStatus: string }>(200, answer(card, token, challengeId, 'reject'))
+    const first = await ok<Signed>(200, answer(card, token, challengeId, 'reject'))
     expect(first.estimateStatus).toBe('rejected')
     const again = await ok(200, answer(card, token, challengeId, 'reject'))
-    expect(again).toEqual(first)
+    expect(again).toEqual(repeatOf(first))
 
     const changed = await send('POST', `/public/estimates/${token}/sign`, null, {
       action: 'approve', signatureShape: 'typed', fullName: card.customerName, consent: true, challengeId,
@@ -412,10 +427,10 @@ describe('the customer’s answer, sent again or changed', () => {
     const card = await cardWithEstimate(nextNumber())
     const { token } = await sendLink(card)
     const challengeId = await proveThePhone(card, token)
-    const first = await ok(200, answer(card, token, challengeId, 'approve'))
+    const first = await ok<Signed>(200, answer(card, token, challengeId, 'approve'))
     const signedAt = (await estimateRow(card)).customer_signed_at
 
-    expect(await ok(200, answer(card, token, challengeId, 'approve'))).toEqual(first)
+    expect(await ok(200, answer(card, token, challengeId, 'approve'))).toEqual(repeatOf(first))
     expect((await answer(card, token, challengeId, 'reject')).statusCode).toBe(410)
     expect((await answer(card, token, challengeId, 'approve', { acceptedLineIds: [ulid()] })).statusCode).toBe(410)
     // The link alone does not read the answer back: the verified code has to match.
@@ -436,7 +451,7 @@ describe('the customer’s answer, sent again or changed', () => {
     const both = await Promise.all([answer(card, token, challengeId, one), answer(card, token, challengeId, two)])
     const statuses = both.map((response) => response.statusCode).sort()
     expect(statuses, both.map((response) => response.body).join('\n')).toEqual(one === two ? [200, 200] : [200, 410])
-    if (one === two) expect(both[0]!.json()).toEqual(both[1]!.json())
+    if (one === two) expect(repeatOf(both[0]!.json() as Signed)).toEqual(repeatOf(both[1]!.json() as Signed))
     else expect(both.find((response) => response.statusCode === 410)!.json()).toMatchObject({ error: { code: 'link_used' } })
     expect(await evidence(card)).toHaveLength(1)
   })
@@ -452,21 +467,105 @@ describe('the customer’s answer, sent again or changed', () => {
     const { token } = await sendLink(card)
     const challengeId = await proveThePhone(card, token)
 
-    let recorded: unknown
+    let recorded: Signed | undefined
     between.reads = async () => {
-      recorded = await ok(200, answer(card, token, challengeId, first))
+      recorded = await ok<Signed>(200, answer(card, token, challengeId, first))
     }
     const overtaken = await answer(card, token, challengeId, second)
 
     expect(recorded).toBeDefined()
     if (first === second) {
       expect(overtaken.statusCode, overtaken.body).toBe(200)
-      expect(overtaken.json()).toEqual(recorded)
+      expect(overtaken.json()).toEqual(repeatOf(recorded!))
     } else {
       expect(overtaken.statusCode, overtaken.body).toBe(410)
       expect(overtaken.json()).toMatchObject({ error: { code: 'link_used' } })
     }
     expect(await evidence(card)).toHaveLength(1)
+  })
+
+  it.each(['approve', 'reject', 'request_changes'] as const)('tells a repeated %s nothing the shop has done since', async (action) => {
+    const card = await cardWithEstimate(nextNumber())
+    const { token } = await sendLink(card)
+    const challengeId = await proveThePhone(card, token)
+    const first = await ok<Signed>(200, answer(card, token, challengeId, action))
+
+    await admin`update estimates set total_halalas = total_halalas + 77700, status = 'draft' where id = ${card.estimateId}`
+    expect(await ok(200, answer(card, token, challengeId, action))).toEqual(repeatOf(first))
+    await admin`update estimates set total_halalas = total_halalas - 77700, status = ${first.estimateStatus!} where id = ${card.estimateId}`
+
+    if (action === 'approve') {
+      await ok(200, send('POST', `/estimates/${card.estimateId}/approve`, 'manager', {}))
+      expect(await ok(200, answer(card, token, challengeId, action))).toEqual(repeatOf(first))
+    }
+  })
+
+  it.each([
+    ['the link has expired', 'expires_at'],
+    ['a few minutes have passed', 'used_at'],
+  ] as const)('does not repeat the answer once %s', async (_, column) => {
+    for (const action of ['approve', 'request_changes'] as const) {
+      const card = await cardWithEstimate(nextNumber())
+      const { token } = await sendLink(card)
+      const challengeId = await proveThePhone(card, token)
+      await ok(200, answer(card, token, challengeId, action))
+      await ok(200, answer(card, token, challengeId, action))
+      await admin`update approval_links set ${admin(column)} = now() - interval '3 minutes' where estimate_id = ${card.estimateId}`
+      await linkUsed(answer(card, token, challengeId, action))
+    }
+  })
+
+  it('refuses a repeat that differs in any field', async () => {
+    const drawn = { signatureShape: 'drawn', signatureSvgPath: 'M0 0L10 10', fullName: undefined, consent: undefined }
+
+    const typed = await cardWithEstimate(nextNumber())
+    const typedLink = await sendLink(typed)
+    const typedCode = await proveThePhone(typed, typedLink.token)
+    await ok(200, answer(typed, typedLink.token, typedCode, 'reject'))
+    // Another estimate declined under another code is no part of this answer.
+    const other = await cardWithEstimate(nextNumber())
+    const otherLink = await sendLink(other)
+    await ok(200, answer(other, otherLink.token, await proveThePhone(other, otherLink.token), 'reject', { reasonCategory: 'trust' }))
+    for (const changed of [
+      { fullName: 'Somebody Else' },
+      { reasonCategory: 'trust' },
+      { reason: 'Another reason' },
+      drawn,
+      { signatureSvgPath: 'M0 0L10 10' },
+    ]) {
+      await linkUsed(answer(typed, typedLink.token, typedCode, 'reject', changed))
+    }
+    await ok(200, answer(typed, typedLink.token, typedCode, 'reject'))
+
+    const signed = await cardWithEstimate(nextNumber())
+    const signedLink = await sendLink(signed)
+    const signedCode = await proveThePhone(signed, signedLink.token)
+    await ok(200, answer(signed, signedLink.token, signedCode, 'approve', drawn))
+    await linkUsed(answer(signed, signedLink.token, signedCode, 'approve', { ...drawn, signatureSvgPath: 'M0 0L99 99' }))
+    await linkUsed(answer(signed, signedLink.token, signedCode, 'approve', { ...drawn, fullName: 'Somebody Else' }))
+    await linkUsed(answer(signed, signedLink.token, signedCode, 'approve', { ...drawn, reasonCategory: 'cost' }))
+    await ok(200, answer(signed, signedLink.token, signedCode, 'approve', drawn))
+  })
+
+  it('never reads back another workshop’s evidence', async () => {
+    const card = await cardWithEstimate(nextNumber())
+    const { token } = await sendLink(card)
+    const challengeId = await proveThePhone(card, token)
+
+    /* The link is spent, and the only evidence naming it belongs to another
+     * workshop: the worst a mix-up could leave. */
+    const [link] = await admin<{ id: string }[]>`
+      update approval_links set used_at = now(), consumed_by_action = 'approve' where estimate_id = ${card.estimateId} returning id`
+    const other = ulid()
+    await admin`insert into organizations (id, name, slug) values (${other}, 'Other Workshop', ${`other-${other.toLowerCase()}`})`
+    const plant = (orgId: string, branchId: string | null) => admin`
+      insert into approval_evidence (id, org_id, branch_id, approval_link_id, estimate_id, estimate_version, signature_shape, full_name, action, challenge_id)
+      values (${ulid()}, ${orgId}, ${branchId}, ${link!.id}, ${card.estimateId}, 1, 'typed', ${card.customerName}, 'approve', ${challengeId})`
+    await plant(other, null)
+    await linkUsed(answer(card, token, challengeId, 'approve'))
+    // The same row in the link's own workshop is read back, so the refusal above was the workshop.
+    await plant(SEED.orgId, SEED.mainBranchId)
+    await ok(200, answer(card, token, challengeId, 'approve'))
   })
 
   it('still says the estimate changed when the shop revised it and nobody answered', async () => {

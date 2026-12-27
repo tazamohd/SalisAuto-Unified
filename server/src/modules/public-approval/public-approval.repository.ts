@@ -234,7 +234,8 @@ export async function findLinkUse(tx: Tx, linkId: string) {
   return row
 }
 
-/** The answer a spent link recorded, with the estimate as it stands now. */
+/** The answer a spent link recorded: what the customer sent, and nothing about
+ *  the estimate, which may have moved on since. */
 export async function findRecordedAnswer(tx: Tx, linkId: string) {
   const [row] = await tx
     .select({
@@ -242,14 +243,32 @@ export async function findRecordedAnswer(tx: Tx, linkId: string) {
       action: approvalEvidence.action,
       acceptedLineIds: approvalEvidence.acceptedLineIds,
       reason: approvalEvidence.reason,
-      estimateStatus: estimates.status,
-      totalHalalas: estimates.totalHalalas,
+      signatureShape: approvalEvidence.signatureShape,
+      signatureSvgPath: approvalEvidence.signatureSvgPath,
+      fullName: approvalEvidence.fullName,
     })
     .from(approvalEvidence)
-    .innerJoin(estimates, eq(estimates.id, approvalEvidence.estimateId))
     .where(eq(approvalEvidence.approvalLinkId, linkId))
     .limit(1)
   return row
+}
+
+/** The reason codes a decline was filed under. The evidence row does not keep
+ *  the code; the declined lines written with it do, and one transaction gives
+ *  them all the same `created_at`. */
+export async function listDeclineCodes(tx: Tx, evidenceId: string): Promise<string[]> {
+  const rows = await tx
+    .selectDistinct({ code: declinedJobs.reasonCategory })
+    .from(declinedJobs)
+    .innerJoin(
+      approvalEvidence,
+      and(
+        eq(approvalEvidence.estimateId, declinedJobs.estimateId),
+        eq(approvalEvidence.createdAt, declinedJobs.createdAt),
+      ),
+    )
+    .where(eq(approvalEvidence.id, evidenceId))
+  return rows.map((row) => row.code)
 }
 
 export function listLiveLines(tx: Tx, estimateId: string): Promise<EstimateLineRow[]> {

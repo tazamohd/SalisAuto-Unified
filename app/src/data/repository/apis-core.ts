@@ -746,10 +746,11 @@ export interface PublicSignResult {
   action: 'approve' | 'reject' | 'request_changes'
   /** On `approve` this is still the pre-sign status (normally `sent`): the
    *  customer's acceptance is not the workshop's approval. */
-  estimateStatus: 'draft' | 'sent' | 'approved' | 'rejected' | 'expired'
+  estimateStatus?: 'draft' | 'sent' | 'approved' | 'rejected' | 'expired'
   /** The estimate total after the sign — on a partial acceptance, the total of
-   *  the accepted lines. */
-  totalHalalas: number
+   *  the accepted lines. Both are absent when a repeat of the same answer
+   *  is told what is already recorded. */
+  totalHalalas?: number
   evidenceId: string
 }
 

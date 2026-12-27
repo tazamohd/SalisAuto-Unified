@@ -19,6 +19,7 @@ import { applyTenantContext, systemPrincipal, type Principal, type Tx } from '..
 import type { RequestMeta } from '../../http/context'
 import { ApiError, badRequest, conflict, notFound, ruleViolated } from '../../http/errors'
 import {
+  APPROVAL_REPEAT_WINDOW_MS,
   LinkExpired,
   LinkNotFound,
   LinkUsed,
@@ -407,32 +408,55 @@ const sameLines = (a: readonly string[] | null | undefined, b: readonly string[]
   return key(a) === key(b)
 }
 
+/** Whether `input` is, field for field, what the evidence row recorded. A field
+ *  the row did not keep — a name beside a drawn signature, a reason code on an
+ *  approval — cannot be shown to be the same, so it counts as different. */
+function sameAnswer(
+  answer: NonNullable<Awaited<ReturnType<typeof repo.findRecordedAnswer>>>,
+  declineCodes: string[],
+  input: ApprovalLinkSign,
+): boolean {
+  const drawn = answer.signatureShape === 'drawn'
+  return (
+    answer.action === input.action &&
+    answer.signatureShape === input.signatureShape &&
+    answer.signatureSvgPath === (input.signatureSvgPath ?? null) &&
+    answer.fullName === (input.fullName ?? null) &&
+    (drawn ? input.consent === undefined : input.consent === true) &&
+    sameLines(answer.acceptedLineIds, input.acceptedLineIds) &&
+    answer.reason === (input.reason ?? null) &&
+    (input.action === 'reject'
+      ? declineCodes.length === 1 && declineCodes[0] === input.reasonCategory
+      : input.reasonCategory === undefined)
+  )
+}
+
 /** What a spent link already recorded, when this is the same answer sent
- *  again: a double press, or a retry after the first response was lost. Same
- *  action, same verified code, same lines, same words. Nothing is written.
+ *  again: a double press, or a retry after the first response was lost.
+ *  Nothing is written.
  *
- *  Null for anything else — a decline after an approval, another selection, a
- *  link that was replaced or withdrawn — which stays a refusal. Holding the
- *  link is not enough to read the answer back: the code's challenge id has to
- *  match too. */
-export async function recordedAnswer(db: Database, token: string, input: ApprovalLinkSign) {
+ *  Null for anything else — any field that differs, a link that was replaced,
+ *  withdrawn or has expired, or a repeat after `APPROVAL_REPEAT_WINDOW_MS` —
+ *  which stays a refusal. Holding the link is not enough to read the answer
+ *  back: the code's challenge id has to match too.
+ *
+ *  Only the action and the evidence id come back. The estimate's status and
+ *  total are not kept with the answer, and reading them now would show a token
+ *  holder what the shop has done since. */
+export async function recordedAnswer(db: Database, token: string, input: ApprovalLinkSign, now = new Date()) {
   return db.transaction(async (tx) => {
     await applyTenantContext(tx as Tx, lookupPrincipal)
     const link = await findLinkRow(tx as Tx, token)
     if (!link?.usedAt || link.consumedByAction !== input.action) return null
     if (link.signatureChallengeId !== input.challengeId) return null
+    if (link.expiresAt.getTime() <= now.getTime()) return null
+    if (now.getTime() - link.usedAt.getTime() > APPROVAL_REPEAT_WINDOW_MS) return null
 
     await applyTenantContext(tx as Tx, publicPrincipal(link.orgId, link.branchId))
     const answer = await repo.findRecordedAnswer(tx as Tx, link.id)
-    if (!answer || answer.action !== input.action) return null
-    if (!sameLines(answer.acceptedLineIds as string[] | null, input.acceptedLineIds)) return null
-    if ((answer.reason ?? null) !== (input.reason ?? null)) return null
-    return {
-      action: input.action,
-      estimateStatus: answer.estimateStatus,
-      totalHalalas: answer.totalHalalas,
-      evidenceId: answer.evidenceId,
-    }
+    if (!answer) return null
+    const declineCodes = answer.action === 'reject' ? await repo.listDeclineCodes(tx as Tx, answer.evidenceId) : []
+    return sameAnswer(answer, declineCodes, input) ? { action: input.action, evidenceId: answer.evidenceId } : null
   })
 }
 

@@ -100,6 +100,22 @@ describe('per-line acceptance on the approval link', () => {
     expect(screen.queryByText(/PDF/)).not.toBeInTheDocument()
   })
 
+  it('shows the total the customer accepted when a retry is answered without one', async () => {
+    api.sign.mockResolvedValue({ action: 'approve', evidenceId: '01EVID000000000000000000E1' })
+    renderWithProviders(<EstimateApproval />, { route: ROUTE })
+
+    const [, wipers] = await screen.findAllByRole('button', { name: 'Exclude line' })
+    await userEvent.click(wipers!)
+    await userEvent.click(screen.getByRole('radio', { name: /^Approve/ }))
+    await signAndVerify()
+    await userEvent.click(await screen.findByRole('button', { name: /^Approve 483\.00 SAR of 690\.00 SAR/ }))
+
+    expect(await screen.findByRole('heading', { name: 'Estimate accepted' })).toBeInTheDocument()
+    expect(screen.getByText(/483\.00/)).toBeInTheDocument()
+    expect(screen.queryByText(/690\.00/)).not.toBeInTheDocument()
+    expect(screen.getByText('Accepted')).toBeInTheDocument()
+  })
+
   it('sends every line when none is excluded', async () => {
     api.sign.mockResolvedValue({ action: 'approve', estimateStatus: 'sent', totalHalalas: 69000, evidenceId: '01EVID000000000000000000E2' })
     renderWithProviders(<EstimateApproval />, { route: ROUTE })

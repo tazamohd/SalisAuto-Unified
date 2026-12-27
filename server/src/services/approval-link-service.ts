@@ -35,6 +35,11 @@ export const APPROVAL_LINK_TTL_HOURS = 24
 export const APPROVAL_REMINDER_INTERVAL_HOURS = 8
 export const APPROVAL_MAX_REMINDERS = 2
 
+/** How long after signing the same answer sent again still gets the first
+ *  one's result. A double press or a retry over a bad connection is seconds;
+ *  after this the link is simply spent. */
+export const APPROVAL_REPEAT_WINDOW_MS = 2 * 60 * 1000
+
 export class LinkNotFound extends Error {
   constructor() {
     super('approval link not found')
