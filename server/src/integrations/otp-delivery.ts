@@ -68,6 +68,9 @@ export function liveOtpTransport(input: {
       channel === 'sms'
         ? Boolean(sms) && (via !== 'whatsapp' || Boolean(sms?.whatsapp))
         : Boolean(email && (email.configured || email.name === 'mock')),
+    assertRecipient: (channel, destination) => {
+      if (channel === 'sms') sms?.assertRecipient?.(destination)
+    },
     async codeUsed(destination) {
       await sms?.confirmOtp(destination)
     },

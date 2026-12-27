@@ -530,11 +530,21 @@ describe('when the link cannot be used', () => {
 
     const issued = await sendLink(card)
     expect(issued.delivery.outcome).toBe('test_blocked')
-    const code = await send('POST', `/public/estimates/${issued.token}/request-otp`, null)
-    expect(code.statusCode, code.body).toBe(503)
-    expect(code.json()).toMatchObject({ error: { messages: { ar: expect.stringMatching(/بيئة اختبار/) } } })
-    const signIn = await send('POST', '/auth/request-otp', null, { channel: 'sms', destination: ANOTHER_CUSTOMER })
-    expect(signIn.statusCode, signIn.body).toBe(503)
+    /* Pressed twice each: the second one gets the same reason, not the resend
+     * wait, because no code was made. */
+    for (const ask of [
+      () => send('POST', `/public/estimates/${issued.token}/request-otp`, null),
+      () => send('POST', `/estimates/${card.estimateId}/request-approval-otp`, 'advisor'),
+      () => send('POST', '/auth/request-otp', null, { channel: 'sms', destination: ANOTHER_CUSTOMER }),
+    ]) {
+      for (const response of [await ask(), await ask()]) {
+        expect(response.statusCode, response.body).toBe(503)
+        expect(response.json()).toMatchObject({ error: { messages: { ar: expect.stringMatching(/بيئة اختبار/) } } })
+      }
+    }
+    const [challenges] = await admin<{ count: number }[]>`
+      select count(*)::int as count from otp_challenges where destination in (${REAL_CUSTOMER}, ${ANOTHER_CUSTOMER})`
+    expect(challenges!.count).toBe(0)
 
     expect(gateway.texts).toHaveLength(sentBefore)
     expect(gateway.texts.every((text) => TEST_NUMBERS.includes(text.to))).toBe(true)

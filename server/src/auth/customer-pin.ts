@@ -339,7 +339,7 @@ export function createCustomerPinService(deps: {
     async requestCode(principal: Principal) {
       requireCustomer(principal)
       const phone = await phoneOf(principal)
-      assertCanDeliver(transport, 'sms')
+      assertCanDeliver(transport, 'sms', phone)
       const challenge = await issueBoundChallengeOnAuthPlane(
         db,
         { destination: phone, binding: { purpose: 'customer_pin', subjectId: principal.userId } },

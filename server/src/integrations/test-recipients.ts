@@ -10,13 +10,16 @@
  *  The check wraps the provider client (`smsClientFor`), below every sender —
  *  one-time codes, approval links, reminders, campaigns, automation — so a new
  *  sender cannot forget it. A refused message is thrown, never reported as
- *  sent, and its ledger row is marked failed with the reason.
+ *  sent, and its ledger row is marked failed with the reason. A route that
+ *  issues a one-time code asks first (`assertCanDeliver` in `auth/otp.ts`), so
+ *  a refused number leaves neither a code nor a ledger row.
  *
  *  Production has no list. `recipientPolicyFor` refuses to boot when one is
  *  set there, because a customer's message silently held back would be the
  *  worse fault.
  *
- *  Email is not covered: it goes by SMTP, not through this client. */
+ *  Not covered: email, which goes by SMTP, and the separate Twilio Verify
+ *  service under `python/`, which has its own credentials. */
 import type { AppEnv } from '../env'
 import { ApiError } from '../http/errors'
 import type { IntegrationConfig } from './config'
@@ -84,6 +87,7 @@ export function restrictRecipients(client: UnifonicClient, policy: RecipientPoli
     provider: client.provider,
     whatsapp: client.whatsapp,
     testRecipients: policy.size,
+    assertRecipient: assertAllowed,
     async sendSms(to, body) {
       assertAllowed(to)
       return client.sendSms(to, body)

@@ -151,7 +151,7 @@ describe('WhatsApp channel', () => {
     expect(transport.canSend?.('sms', 'whatsapp')).toBe(false)
     let refusal: unknown
     try {
-      assertCanDeliver(transport, 'sms', 'whatsapp')
+      assertCanDeliver(transport, 'sms', PHONE, 'whatsapp')
     } catch (error) {
       refusal = error
     }

@@ -306,6 +306,9 @@ export interface UnifonicClient {
   readonly whatsapp: boolean
   /** How many numbers a client held to the test list may reach. */
   readonly testRecipients?: number
+  /** Throws for a number that list does not name. Absent when any may be sent
+   *  to. The sends refuse it too; this is for asking before writing. */
+  assertRecipient?(to: string): void
   /** Present only when one-time codes go through a code-delivery service
    *  (Twilio Verify) instead of a plain SMS. */
   readonly verify?: CodeDelivery
@@ -668,6 +671,8 @@ export interface SmsSender {
   /** Whether WhatsApp credentials are present, so a code can be sent there
    *  when the person picks it. */
   readonly whatsapp: boolean
+  /** `UnifonicClient.assertRecipient`. */
+  assertRecipient?(to: string): void
   /** `via` is the person's choice; absent, `channel` applies. Choosing
    *  WhatsApp with no WhatsApp credentials throws `MessagingUnavailable`
    *  naming them — it never quietly sends an SMS the person did not ask for. */
@@ -722,6 +727,7 @@ export function createSmsSender(
     provider,
     channel: fallback,
     whatsapp: client.whatsapp,
+    ...(client.assertRecipient ? { assertRecipient: client.assertRecipient } : {}),
     async confirmOtp(to) {
       const recipient = normalizeMsisdn(to)
       const entry = recipient ? pendingVerify.get(recipient) : undefined

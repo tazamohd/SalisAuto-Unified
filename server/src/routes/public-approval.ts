@@ -232,8 +232,8 @@ export function registerPublicApprovalRoutes(app: FastifyInstance, deps: PublicA
        * it can neither be spent at `/auth/verify-otp` nor be satisfied by a
        * login code. Still delivered as an SMS. */
       /* Refuse before the row exists: a committed challenge starts the resend
-       * cooldown, so an unconfigured transport must not leave one behind. */
-      assertCanDeliver(app.auth.transport, 'sms')
+       * cooldown, so a refusal known in advance must not leave one behind. */
+      assertCanDeliver(app.auth.transport, 'sms', phone)
       const challenge = await issueBoundChallengeOnAuthPlane(
         deps.db,
         { destination: phone, binding: { purpose: 'estimate_approval', subjectId: found.link.estimateId } },
