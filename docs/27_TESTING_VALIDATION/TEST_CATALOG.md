@@ -10,9 +10,9 @@
 
 # Test catalogue
 
-**Status:** GENERATED · **Sources as of:** 2026-12-26
+**Status:** GENERATED · **Sources as of:** 2026-12-27
 
-1389 spec files containing 13207 test cases.
+1391 spec files containing 13222 test cases.
 
 ## What this document claims, and what it does not
 
@@ -22,8 +22,8 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
-| UNIT_OR_API | 1009 | 9614 | Handler behaviour, repository seam, presentation |
-| E2E | 157 | 992 | Whole journeys through the browser, including content assertions |
+| UNIT_OR_API | 1010 | 9628 | Handler behaviour, repository seam, presentation |
+| E2E | 158 | 993 | Whole journeys through the browser, including content assertions |
 | FINANCIAL_INTEGRITY | 85 | 917 | Money arithmetic, VAT, invoice and payment consistency |
 | CONTRACT | 68 | 766 | The shared rule functions both sides depend on |
 | INVENTORY_INTEGRITY | 37 | 504 | Stock movement, reservation, procurement receipt arithmetic |
@@ -35,9 +35,9 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Surface | Suites | Cases |
 | --- | --- | --- |
-| server | 470 | 5968 |
-| app | 691 | 5708 |
-| browser | 176 | 1124 |
+| server | 470 | 5969 |
+| app | 692 | 5721 |
+| browser | 177 | 1125 |
 
 ## Suites
 
@@ -74,6 +74,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/e2e/live/api-002-reception-queue.spec.ts` | E2E | 2 | — |
 | `app/e2e/live/api-003-blocked-work.spec.ts` | E2E | 2 | parts, advisor |
 | `app/e2e/live/api-043-chosen-job.spec.ts` | E2E | 3 | owner |
+| `app/e2e/live/api-044-replaced-parts.spec.ts` | E2E | 1 | supplier |
 | `app/e2e/live/approvals.spec.ts` | E2E | 1 | hr, owner, advisor |
 | `app/e2e/live/arrivals.spec.ts` | E2E | 1 | — |
 | `app/e2e/live/book-appointment.spec.ts` | E2E | 1 | owner, frontdesk |
@@ -354,7 +355,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/component/crm-campaign-segment-send.test.tsx` | UNIT_OR_API | 4 | owner |
 | `app/tests/component/crm-campaign-send.test.tsx` | UNIT_OR_API | 3 | owner, technician |
 | `app/tests/component/crm-customers.test.tsx` | UNIT_OR_API | 14 | owner, technician, advisor |
-| `app/tests/component/crm-detail-screens.test.tsx` | UNIT_OR_API | 21 | owner, technician, accountant |
+| `app/tests/component/crm-detail-screens.test.tsx` | UNIT_OR_API | 24 | owner, technician, accountant |
 | `app/tests/component/crm-lead-fleet-detail.test.tsx` | UNIT_OR_API | 18 | owner |
 | `app/tests/component/crm-screens.test.tsx` | UNIT_OR_API | 11 | owner |
 | `app/tests/component/crm-vehicles.test.tsx` | UNIT_OR_API | 7 | owner, qc |
@@ -467,6 +468,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/component/pack-aa-bi.test.tsx` | UNIT_OR_API | 15 | owner |
 | `app/tests/component/pack-aa-finance.test.tsx` | FINANCIAL_INTEGRITY | 11 | accountant, owner, manager |
 | `app/tests/component/pack-ah-admin.test.tsx` | UNIT_OR_API | 7 | owner, test, manager |
+| `app/tests/component/part-warranty-panel.test.tsx` | UNIT_OR_API | 10 | owner, accountant, supplier |
 | `app/tests/component/parts-catalog-seam.test.tsx` | UNIT_OR_API | 10 | parts, procurement |
 | `app/tests/component/parts-network-quotations-mobile.test.tsx` | UNIT_OR_API | 3 | procurement |
 | `app/tests/component/parts-network.test.tsx` | UNIT_OR_API | 47 | procurement, superadmin, supplier, manager |
@@ -1266,7 +1268,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `server/tests/part-cost-backfill.test.ts` | UNIT_OR_API | 9 | parts, owner |
 | `server/tests/part-cost-required.test.ts` | UNIT_OR_API | 8 | owner, parts |
 | `server/tests/part-requests.test.ts` | UNIT_OR_API | 21 | technician, manager, parts, owner |
-| `server/tests/part-warranties.test.ts` | UNIT_OR_API | 14 | owner, frontdesk, technician, advisor, manager, procurement, supplier |
+| `server/tests/part-warranties.test.ts` | UNIT_OR_API | 15 | owner, frontdesk, technician, advisor, manager, procurement, supplier |
 | `server/tests/partners.test.ts` | UNIT_OR_API | 8 | customer, supplier, owner, procurement, technician, advisor, accountant |
 | `server/tests/parts-catalog.test.ts` | UNIT_OR_API | 22 | parts, customer, supplier, technician, manager, owner, advisor |
 | `server/tests/parts-network-accepted-quotation-regression.test.ts` | UNIT_OR_API | 2 | procurement |

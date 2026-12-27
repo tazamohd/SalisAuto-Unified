@@ -32,6 +32,7 @@ const h = vi.hoisted(() => ({
     workLineCalls: [] as string[],
     deleted: [] as string[],
     failList: false,
+    failJobs: false,
   },
 }))
 
@@ -43,7 +44,7 @@ vi.mock('@/data/repository', async (importOriginal) => {
 
   const collection = (key: string) => ({
     async list() {
-      if (state.failList) {
+      if (state.failList || (state.failJobs && key === 'jobs')) {
         throw new actual.RepositoryError('network', 'The server could not be reached.')
       }
       const rows = rowsOf(key)
@@ -115,6 +116,7 @@ const { VehicleDetail } = await import('@/screens/registry/VehicleDetail')
 
 beforeEach(() => {
   h.state.failList = false
+  h.state.failJobs = false
   h.state.deleted = []
   h.state.declinedJobs = []
   h.state.workLineCalls = []
@@ -339,6 +341,26 @@ describe('CustomerDetail', () => {
   })
 })
 
+describe('CustomerDetail beside a customer of the same name', () => {
+  it('lists neither their job cards nor their cars', async () => {
+    const other = '01HQ8ZK3M4N5P6R7S8T9V0OTHER'
+    const job = { cust: 'Ahmed Al-Rashid', veh: 'Toyota Camry 2022', svc: 'maintenance', st: 'in_progress', pr: 'medium' }
+    h.state.jobs = [
+      { ...job, _id: 'J1', id: 'MINE0001', customerId: CUSTOMER_ID },
+      { ...job, _id: 'J2', id: 'OTHER001', customerId: other },
+    ]
+    h.state.vehicles = [
+      ...h.state.vehicles,
+      { ...h.state.vehicles[0], _id: 'V2', plate: 'JED 9999', customerId: other },
+    ]
+    renderWithProviders(<CustomerDetail />, at(`/customer-detail?id=${CUSTOMER_ID}`))
+    expect((await screen.findAllByText('MINE0001')).length).toBeGreaterThan(0)
+    expect(screen.queryByText('OTHER001')).toBeNull()
+    expect((await screen.findAllByText('RUH 4821')).length).toBeGreaterThan(0)
+    expect(screen.queryByText('JED 9999')).toBeNull()
+  })
+})
+
 describe('VehicleDetail', () => {
   it('leads with the make on desktop and carries the plate and VIN beneath', async () => {
     renderWithProviders(<VehicleDetail />, at(`/vehicle-detail?id=${VEHICLE_ID}`))
@@ -398,9 +420,9 @@ describe('VehicleDetail', () => {
 
   it('shows deferred work still open for this car, and nothing for another car or a closed one', async () => {
     h.state.declinedJobs = [
-      { _id: 'D1', estimateId: 'E1', vehicle: 'Toyota Camry 2022', description: 'Rear brake pads', valueHalalas: 46000, value: '460.00 SAR', status: 'declined', declinedAt: '2026-11-10T09:00:00.000Z', followUpDate: null },
-      { _id: 'D2', estimateId: 'E1', vehicle: 'Toyota Camry 2022', description: 'Wiper blades', valueHalalas: 9000, value: '90.00 SAR', status: 'approved_later', declinedAt: null, followUpDate: null },
-      { _id: 'D3', estimateId: 'E2', vehicle: 'Nissan Patrol 2021', description: 'Timing belt', valueHalalas: 120000, value: '1,200.00 SAR', status: 'declined', declinedAt: null, followUpDate: null },
+      { _id: 'D1', estimateId: 'E1', vehicle: 'Toyota Camry 2022', customer: 'Ahmed Al-Rashid', description: 'Rear brake pads', valueHalalas: 46000, value: '460.00 SAR', status: 'declined', declinedAt: '2026-11-10T09:00:00.000Z', followUpDate: null },
+      { _id: 'D2', estimateId: 'E1', vehicle: 'Toyota Camry 2022', customer: 'Ahmed Al-Rashid', description: 'Wiper blades', valueHalalas: 9000, value: '90.00 SAR', status: 'approved_later', declinedAt: null, followUpDate: null },
+      { _id: 'D3', estimateId: 'E2', vehicle: 'Nissan Patrol 2021', customer: 'Ahmed Al-Rashid', description: 'Timing belt', valueHalalas: 120000, value: '1,200.00 SAR', status: 'declined', declinedAt: null, followUpDate: null },
     ]
     renderWithProviders(<VehicleDetail />, at(`/vehicle-detail?id=${VEHICLE_ID}`))
     await screen.findByRole('heading', { level: 1, name: 'Toyota Camry 2022' })
@@ -410,6 +432,55 @@ describe('VehicleDetail', () => {
     expect(within(card).getByText(/460\.00/)).toBeInTheDocument()
     expect(within(card).queryByText('Wiper blades')).not.toBeInTheDocument()
     expect(within(card).queryByText('Timing belt')).not.toBeInTheDocument()
+  })
+
+  it('leaves out another customer’s car of the same make, and keeps a linked card whose label changed', async () => {
+    const other = '01HQ8ZK3M4N5P6R7S8T9V0OTHER'
+    const job = (id: string, over: object) => ({
+      _id: `ULID-${id}`, id, cust: 'Ahmed Al-Rashid', veh: 'Toyota Camry 2022', svc: 'maintenance', st: 'completed', pr: 'medium', ...over,
+    })
+    h.state.jobs = [
+      job('MINE0001', { vehicleId: VEHICLE_ID, customerId: CUSTOMER_ID, veh: 'Camry (old label)' }),
+      job('MINE0002', { vehicleId: null, customerId: CUSTOMER_ID }),
+      // Another car, though the owner and the label match.
+      job('OTHER001', { vehicleId: '01HQ8ZK3M4N5P6R7S8T9V0WXY2', customerId: CUSTOMER_ID }),
+      // Another customer who shares the name as well as the make.
+      job('OTHER002', { vehicleId: null, customerId: other }),
+      job('OTHER003', { vehicleId: null, customerId: null, cust: 'Sara Nasser' }),
+    ]
+    const estimate = (id: string, over: object) => ({
+      _id: `ULID-${id}`, id, cust: 'Ahmed Al-Rashid', veh: 'Toyota Camry 2022', amount: '100.00 SAR', status: 'sent', ...over,
+    })
+    h.state.estimates = [
+      estimate('EST-MINE', { jobCardId: 'ULID-MINE0001', customerId: other }),
+      estimate('EST-LOOSE', { jobCardId: null, customerId: CUSTOMER_ID }),
+      estimate('EST-OTHER1', { jobCardId: 'ULID-OTHER001', customerId: CUSTOMER_ID }),
+      estimate('EST-OTHER2', { jobCardId: null, customerId: other }),
+    ]
+    const declined = (estimateId: string, description: string) => ({
+      _id: description, estimateId, vehicle: 'Toyota Camry 2022', customer: 'Ahmed Al-Rashid', description,
+      jobCardId: `ULID-${estimateId === 'ULID-EST-MINE' ? 'MINE0001' : 'OTHER001'}`,
+      valueHalalas: 100, status: 'declined', declinedAt: null, followUpDate: null,
+    })
+    h.state.declinedJobs = [declined('ULID-EST-MINE', 'My brakes'), declined('ULID-EST-OTHER1', 'Their belt')]
+    renderWithProviders(<VehicleDetail />, at(`/vehicle-detail?id=${VEHICLE_ID}`))
+
+    expect(await screen.findByRole('button', { name: /MINE0001/ })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /MINE0002/ })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /OTHER00/ })).toBeNull()
+    expect(screen.getByRole('link', { name: /EST-MINE/ })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /EST-LOOSE/ })).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: /EST-OTHER/ })).toBeNull()
+    expect(await screen.findByText('My brakes')).toBeInTheDocument()
+    expect(screen.queryByText('Their belt')).toBeNull()
+  })
+
+  it('reports a history that could not be read instead of an empty one', async () => {
+    h.state.failJobs = true
+    renderWithProviders(<VehicleDetail />, at(`/vehicle-detail?id=${VEHICLE_ID}`))
+    expect(await screen.findByText('The service history could not be loaded')).toBeInTheDocument()
+    expect(screen.queryByText('No job cards yet')).toBeNull()
+    expect(screen.queryByText('No estimates yet')).toBeNull()
   })
 
   it('draws no deferred-work card when nothing is deferred', async () => {
