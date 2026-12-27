@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1402,
-    "cases": 13292,
+    "suites": 1403,
+    "cases": 13307,
     "byKind": {
       "INVENTORY_INTEGRITY": 504,
       "ACCESSIBILITY": 22,
       "E2E": 999,
       "FINANCIAL_INTEGRITY": 926,
       "SECURITY": 365,
-      "UNIT_OR_API": 9683,
+      "UNIT_OR_API": 9698,
       "DATA_FIDELITY": 27,
       "CONTRACT": 766
     }
@@ -2576,6 +2576,11 @@
           "method": null,
           "path": "/customer-feedback",
           "norm": "customer-feedback"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/jobs",
+          "norm": "jobs"
         },
         {
           "method": null,
@@ -16642,6 +16647,126 @@
       "touches": [],
       "touchesRoles": [
         "qc"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-RECORD-CHOSEN-TEST-TSX",
+      "file": "app/tests/component/record-chosen.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "links that name a record another way",
+        "fleet contract, opened with no fleet",
+        "customer feedback, opened with no job card"
+      ],
+      "cases": [
+        "opened with none chosen, says so, links to the list and offers nothing to act on",
+        "does not show one that a list left behind",
+        "still says a link to a missing record is out of date",
+        "reads in Arabic",
+        "lists the fleets, each opening its own contract, and nothing to act on",
+        "opens the fleet picked",
+        "pages and searches on the server",
+        "reads in Arabic",
+        "lists the finished cards, newest first, with no form to submit",
+        "does not rate a card that a list left behind",
+        "files the rating against the card picked",
+        "says when older cards are not listed, and finds one by searching",
+        "says a link to a missing card is out of date",
+        "says so when the cards could not be read",
+        "reads in Arabic"
+      ],
+      "caseCount": 15,
+      "touches": [
+        {
+          "method": null,
+          "path": "/fleet-plan",
+          "norm": "fleet-plan"
+        },
+        {
+          "method": null,
+          "path": "/fleet-management",
+          "norm": "fleet-management"
+        },
+        {
+          "method": null,
+          "path": "/fleet-invoice",
+          "norm": "fleet-invoice"
+        },
+        {
+          "method": null,
+          "path": "/customer-detail",
+          "norm": "customer-detail"
+        },
+        {
+          "method": null,
+          "path": "/customers",
+          "norm": "customers"
+        },
+        {
+          "method": null,
+          "path": "/vehicle-detail",
+          "norm": "vehicle-detail"
+        },
+        {
+          "method": null,
+          "path": "/vehicles",
+          "norm": "vehicles"
+        },
+        {
+          "method": null,
+          "path": "/driver-detail",
+          "norm": "driver-detail"
+        },
+        {
+          "method": null,
+          "path": "/drivers",
+          "norm": "drivers"
+        },
+        {
+          "method": null,
+          "path": "/lead-detail",
+          "norm": "lead-detail"
+        },
+        {
+          "method": null,
+          "path": "/lead-pipeline",
+          "norm": "lead-pipeline"
+        },
+        {
+          "method": null,
+          "path": "/supplier-bill-detail",
+          "norm": "supplier-bill-detail"
+        },
+        {
+          "method": null,
+          "path": "/accounts-payable",
+          "norm": "accounts-payable"
+        },
+        {
+          "method": null,
+          "path": "/purchase-order-detail",
+          "norm": "purchase-order-detail"
+        },
+        {
+          "method": null,
+          "path": "/purchase-orders",
+          "norm": "purchase-orders"
+        },
+        {
+          "method": null,
+          "path": "/fleet-contract",
+          "norm": "fleet-contract"
+        },
+        {
+          "method": null,
+          "path": "/customer-feedback",
+          "norm": "customer-feedback"
+        }
+      ],
+      "touchesRoles": [
+        "customer",
+        "owner"
       ]
     },
     {

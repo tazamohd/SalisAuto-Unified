@@ -79,7 +79,7 @@ export function PurchaseOrderDetail() {
   const [params] = useSearchParams()
   const orderId = params.get('id')
 
-  const record = useRecord('purchaseOrders', orderId)
+  const record = useRecord('purchaseOrders', orderId, { orFirst: !isLive })
   const order = record.data
   const lines = useOrderLines(order)
 
@@ -100,8 +100,10 @@ export function PurchaseOrderDetail() {
       <Card className="p-6">
         <EmptyState
           icon="FileQuestion"
-          title={t('Purchase order not found')}
-          description={t('It may have been deleted, or the link is out of date.')}
+          title={t(orderId ? 'Purchase order not found' : 'No purchase order chosen')}
+          description={t(
+            orderId ? 'It may have been deleted, or the link is out of date.' : 'Open one from the list of purchase orders.',
+          )}
           action={
             <Link to="/purchase-orders" className="font-action text-[13px] font-medium">
               {t('Purchase Orders')}
