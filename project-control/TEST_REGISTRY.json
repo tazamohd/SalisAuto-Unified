@@ -12,14 +12,14 @@
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
     "suites": 1398,
-    "cases": 13278,
+    "cases": 13279,
     "byKind": {
       "INVENTORY_INTEGRITY": 504,
       "ACCESSIBILITY": 22,
       "E2E": 994,
       "FINANCIAL_INTEGRITY": 926,
       "SECURITY": 365,
-      "UNIT_OR_API": 9674,
+      "UNIT_OR_API": 9675,
       "DATA_FIDELITY": 27,
       "CONTRACT": 766
     }
@@ -2263,6 +2263,11 @@
           "method": "GET",
           "path": "/api/v1/customers",
           "norm": "customers"
+        },
+        {
+          "method": null,
+          "path": "/issue-approval-link",
+          "norm": "issue-approval-link"
         },
         {
           "method": "GET",
@@ -63734,6 +63739,7 @@
       "surface": "server",
       "describes": [
         "who a live provider may message outside production",
+        "a development deployment with no provider",
         "production"
       ],
       "cases": [
@@ -63743,12 +63749,15 @@
         "applies in every environment that is not production",
         "says so in Arabic and English, names no number, and is a 503",
         "refuses a list entry that is not a phone number, by position and without printing it",
+        "is not held to the list: there is no live client to guard, and the log transport refuses no number",
         "messages any number",
         "refuses to boot with a test list, which would hold customers’ messages back"
       ],
-      "caseCount": 8,
+      "caseCount": 9,
       "touches": [],
-      "touchesRoles": []
+      "touchesRoles": [
+        "test"
+      ]
     },
     {
       "id": "TS-SERVER-TESTS-TIME-CLOCK-ATTENDANCE-TEST-TS",
