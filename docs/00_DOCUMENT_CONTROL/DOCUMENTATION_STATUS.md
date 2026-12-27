@@ -8,18 +8,18 @@
 
 # Documentation status
 
-**Sources as of:** 2026-12-26
+**Sources as of:** 2026-12-27
 
 ## Coverage
 
 | Measure | Value |
 | --- | --- |
-| Documents in `docs/` | 924 |
-| In the numbered architecture | 278 |
+| Documents in `docs/` | 925 |
+| In the numbered architecture | 279 |
 | In the pre-existing folders (classified, not yet migrated) | 646 |
 | Machine-generated from source | 139 |
-| Authored | 733 |
-| Substantive (> 1.2 kB) | 803 |
+| Authored | 734 |
+| Substantive (> 1.2 kB) | 804 |
 | Thin — placeholder or stub | 121 |
 | Required documents present | 37 of 37 |
 
@@ -31,7 +31,7 @@
 | Relationship catalogue | `server/src/db/schema/` | 937 relationships |
 | API reference | the route files | 1675 endpoints |
 | RBAC matrix, roles, SOD, field redaction | `packages/contract/src/rbac.ts` | 615 cells |
-| Business rules | `packages/contract/src/rules/*.ts` | 184 rules |
+| Business rules | `packages/contract/src/rules/*.ts` | 186 rules |
 | State machines | `packages/contract/src/entities/*.ts` | 107 lifecycles |
 | Isolation and policies | `server/drizzle/*.sql` | 1240 policies |
 | Test catalogue | the spec files | 1389 suites |

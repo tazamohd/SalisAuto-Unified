@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-26",
+  "generatedAt": "2026-12-27",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -894,6 +894,8 @@
         "BR-INVENTORY-checkReservationRelease",
         "BR-INVENTORY-movementDelta",
         "BR-INVENTORY-nextMovingAverageCost",
+        "BR-INVENTORY-partNameKey",
+        "BR-INVENTORY-partRequestDescriptionMatches",
         "BR-INVENTORY-shelfDraw",
         "BR-INVENTORY-STOCK_ACCOUNT",
         "BR-INVENTORY-stockMovementPosting"

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-26",
+  "generatedAt": "2026-12-27",
   "generator": "tools/docs/generators/control.mjs",
   "statusValues": [
     "MISSING",
@@ -11,13 +11,13 @@
   ],
   "note": "A document is GENERATED only if it carries the generator banner; nothing may claim the status without it. VERIFIED is never set by this generator — it requires a human or a test run as evidence, and self-certification is exactly what this registry exists to prevent.",
   "totals": {
-    "documents": 924,
-    "inNumberedArchitecture": 278,
+    "documents": 925,
+    "inNumberedArchitecture": 279,
     "legacy": 646,
     "generated": 139,
-    "authored": 733,
+    "authored": 734,
     "archived": 53,
-    "substantive": 803,
+    "substantive": 804,
     "thin": 121,
     "requiredTotal": 37,
     "requiredPresent": 37,
@@ -343,8 +343,8 @@
     {
       "path": "00_DOCUMENT_CONTROL/DOCUMENTATION_REGISTRY.json",
       "section": "00_DOCUMENT_CONTROL",
-      "bytes": 291199,
-      "lines": 10454,
+      "bytes": 291531,
+      "lines": 10465,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,
@@ -618,7 +618,7 @@
     {
       "path": "07_BUSINESS_ANALYSIS/BUSINESS_CAPABILITY_MAP.md",
       "section": "07_BUSINESS_ANALYSIS",
-      "bytes": 17859,
+      "bytes": 17929,
       "lines": 361,
       "type": "GENERATED",
       "archived": false,
@@ -695,7 +695,7 @@
     {
       "path": "09_SYSTEM_ANALYSIS/REQUIREMENTS_TRACEABILITY_MATRIX.md",
       "section": "09_SYSTEM_ANALYSIS",
-      "bytes": 5254,
+      "bytes": 5255,
       "lines": 90,
       "type": "GENERATED",
       "archived": false,
@@ -816,7 +816,7 @@
     {
       "path": "12_UML_BPMN_MODELS/STATE_MACHINES.md",
       "section": "12_UML_BPMN_MODELS",
-      "bytes": 105333,
+      "bytes": 105409,
       "lines": 2441,
       "type": "GENERATED",
       "archived": false,
@@ -948,8 +948,8 @@
     {
       "path": "16_SYSTEM_DESIGN/MONEY_AND_RULES_DESIGN.md",
       "section": "16_SYSTEM_DESIGN",
-      "bytes": 65869,
-      "lines": 245,
+      "bytes": 67036,
+      "lines": 247,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1740,8 +1740,8 @@
     {
       "path": "21_DOMAIN_DOCUMENTATION/INVENTORY.md",
       "section": "21_DOMAIN_DOCUMENTATION",
-      "bytes": 15499,
-      "lines": 236,
+      "bytes": 16698,
+      "lines": 238,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -2332,6 +2332,17 @@
       "status": "DRAFT"
     },
     {
+      "path": "29_OPERATIONS_DEVOPS/INVENTORY_VALUATION_AND_SKU_CORRECTIONS.md",
+      "section": "29_OPERATIONS_DEVOPS",
+      "bytes": 24804,
+      "lines": 269,
+      "type": "NORMATIVE_OR_AUTHORED",
+      "archived": false,
+      "substantive": true,
+      "sourceOfTruth": "this document",
+      "status": "DRAFT"
+    },
+    {
       "path": "29_OPERATIONS_DEVOPS/MOBILE_BUILDS.md",
       "section": "29_OPERATIONS_DEVOPS",
       "bytes": 3977,
@@ -2378,8 +2389,8 @@
     {
       "path": "29_OPERATIONS_DEVOPS/README.md",
       "section": "29_OPERATIONS_DEVOPS",
-      "bytes": 4623,
-      "lines": 67,
+      "bytes": 4796,
+      "lines": 68,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -2389,8 +2400,8 @@
     {
       "path": "29_OPERATIONS_DEVOPS/RUNBOOK_INDEX.md",
       "section": "29_OPERATIONS_DEVOPS",
-      "bytes": 13574,
-      "lines": 102,
+      "bytes": 13940,
+      "lines": 103,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,
