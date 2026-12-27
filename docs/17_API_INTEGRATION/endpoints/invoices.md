@@ -28,8 +28,8 @@
 | GET | `/api/v1/invoice-lines/:id` | invoices:? | token | `invoiceLines` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/invoice-lines/:id/history` | invoices:v | token | — | — | 1 | `server/src/routes/history.ts` |
 | GET | `/api/v1/invoice-lines/export` | invoices:? | token | `invoiceLines` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| GET | `/api/v1/invoices` | invoices:? | token | `invoices` | — | 29 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| POST | `/api/v1/invoices` | invoices:c | token | — | yes | 83 | `server/src/routes/invoices.ts` |
+| GET | `/api/v1/invoices` | invoices:? | token | `invoices` | — | 30 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| POST | `/api/v1/invoices` | invoices:c | token | — | yes | 84 | `server/src/routes/invoices.ts` |
 | GET | `/api/v1/invoices/:id` | invoices:? | token | `invoices` | — | 35 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | PATCH | `/api/v1/invoices/:id` | invoices:e | token | — | — | 18 | `server/src/routes/invoices.ts` |
 | DELETE | `/api/v1/invoices/:id/apply-discount-code` | invoices:c | token | — | — | 2 | `server/src/routes/promotions.ts` |

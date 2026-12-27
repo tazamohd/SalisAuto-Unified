@@ -8,6 +8,7 @@ import { cn } from '@/lib/cn'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useCollection, type RowOf } from '@/data/useCollection'
+import { JobCardCode } from '@/components/ui/RecordLabel'
 import { crmReports } from '@/data/repository'
 import { useFeedbackSummary } from './useCrmReports'
 
@@ -152,7 +153,7 @@ function ReviewList({ rows }: { rows: Review[] }) {
           </span>
           {r.comment ? <span className="text-[14px] leading-relaxed text-body">“{r.comment}”</span> : null}
           {r.jobCardId ? (
-            <span className="font-mono text-label text-muted" dir="ltr">{r.jobCardId}</span>
+            <JobCardCode id={r.jobCardId} />
           ) : null}
         </li>
       ))}

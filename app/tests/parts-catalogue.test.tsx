@@ -138,4 +138,14 @@ describe('PartsCatalogue', () => {
     expect(h.references).toHaveBeenCalledWith('P1')
     expect(screen.getByText('Selected part', { exact: false })).toBeInTheDocument()
   })
+
+  it('does not force an Arabic date left-to-right, which would scramble it', async () => {
+    h.lookups.mockResolvedValue({
+      lookups: [{ id: 'L1', query: 'GDB1728', searchType: 'article_number', resultCount: 0, source: 'live', mock: false, cached: false, fetchedAt: '2026-07-15T09:00:00.000Z' }],
+      total: 1,
+    })
+    renderWithProviders(<PartsCatalogue />, { role: 'parts', language: 'ar', route: '/parts-catalogue' })
+    const date = await screen.findByText(/يوليو/)
+    expect(date.closest('[dir="ltr"]')).toBeNull()
+  })
 })
