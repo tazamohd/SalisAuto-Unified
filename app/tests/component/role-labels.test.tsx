@@ -47,39 +47,39 @@ describe('AccountingMenu on a screen reached from outside accounting', () => {
 })
 
 describe('a record pointed at by its key', () => {
-  const KEY = '01JQC000000000000000000002'
+  const RECORD_ID = '01JQC000000000000000000002'
   const jobs = repository.jobs
   afterEach(() => vi.restoreAllMocks())
 
   it('resolves a record that no list page was asked for', async () => {
     const list = vi.spyOn(jobs, 'list')
-    const get = vi.spyOn(jobs, 'get').mockResolvedValue({ _id: KEY, id: 'JC-9001' } as never)
-    renderWithProviders(<><JobCardCode id={KEY} /><JobCardCode id={KEY} /></>)
+    const get = vi.spyOn(jobs, 'get').mockResolvedValue({ _id: RECORD_ID, id: 'JC-9001' } as never)
+    renderWithProviders(<><JobCardCode id={RECORD_ID} /><JobCardCode id={RECORD_ID} /></>)
     expect(await screen.findAllByText('JC-9001')).toHaveLength(2)
     expect(get).toHaveBeenCalledTimes(1)
     expect(list).not.toHaveBeenCalled()
-    expect(screen.queryByText(KEY)).toBeNull()
+    expect(screen.queryByText(RECORD_ID)).toBeNull()
   })
 
   it('does not call a record unavailable while it is loading', () => {
     vi.spyOn(jobs, 'get').mockReturnValue(new Promise(() => {}))
-    renderWithProviders(<JobCardCode id={KEY} />)
+    renderWithProviders(<JobCardCode id={RECORD_ID} />)
     expect(screen.getByText('…')).toBeInTheDocument()
     expect(screen.queryByText('Not available')).toBeNull()
   })
 
   it('tells a failed request apart from a missing record', async () => {
     vi.spyOn(jobs, 'get').mockRejectedValue(new RepositoryError('internal', 'boom'))
-    renderWithProviders(<JobCardCode id={KEY} />)
+    renderWithProviders(<JobCardCode id={RECORD_ID} />)
     expect(await screen.findByText('Could not load')).toBeInTheDocument()
     expect(screen.queryByText('Not available')).toBeNull()
   })
 
   it.each(['not_found', 'forbidden'] as const)('says not available when the answer is %s', async (code) => {
     vi.spyOn(jobs, 'get').mockRejectedValue(new RepositoryError(code, 'no'))
-    renderWithProviders(<JobCardCode id={KEY} />)
+    renderWithProviders(<JobCardCode id={RECORD_ID} />)
     expect(await screen.findByText('Not available')).toBeInTheDocument()
-    expect(screen.queryByText(KEY)).toBeNull()
+    expect(screen.queryByText(RECORD_ID)).toBeNull()
   })
 
   it('leaves a code that is already readable', () => {
