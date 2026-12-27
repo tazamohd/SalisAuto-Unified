@@ -10,7 +10,7 @@
 
 # API — estimates
 
-**Status:** GENERATED · **Sources as of:** 2026-12-26 · 50 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-12-27 · 50 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -22,8 +22,8 @@
 | GET | `/api/v1/canned-jobs/:id/history` | estimates:v | token | — | — | 1 | `server/src/routes/history.ts` |
 | GET | `/api/v1/canned-jobs/:id/lines` | estimates:v | token | — | — | 4 | `server/src/routes/canned-jobs.ts` |
 | GET | `/api/v1/canned-jobs/export` | estimates:? | token | `cannedJobs` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| GET | `/api/v1/declined-jobs` | estimates:? | token | `declinedJobs` | — | 4 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| POST | `/api/v1/declined-jobs` | estimates:? | token | `declinedJobs` | — | 4 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/declined-jobs` | estimates:? | token | `declinedJobs` | — | 5 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| POST | `/api/v1/declined-jobs` | estimates:? | token | `declinedJobs` | — | 5 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | DELETE | `/api/v1/declined-jobs/:id` | estimates:? | token | `declinedJobs` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/declined-jobs/:id` | estimates:? | token | `declinedJobs` | — | 3 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | PATCH | `/api/v1/declined-jobs/:id` | estimates:? | token | `declinedJobs` | — | 4 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
