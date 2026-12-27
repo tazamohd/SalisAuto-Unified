@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/Button'
 import { Icon } from '@/components/ui/Icon'
 import { useModal } from '@/components/ui/Modal'
 import { useToast } from '@/components/ui/Toast'
+import { bilingualReason } from '@/lib/refusal-text'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { queryKeys } from '@/data/useCollection'
@@ -19,7 +20,7 @@ import { invoiceEligibility, type PayableInvoice } from './eligibility'
  *  reports what the API said; none of them changes anything locally and hopes.
  */
 export function useInvoiceLifecycle() {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const toast = useToast()
   const modal = useModal()
   const client = useQueryClient()
@@ -65,7 +66,7 @@ export function useInvoiceLifecycle() {
       } catch (error) {
         toast.show({
           title: t('Not issued'),
-          description: t(writeFailureMessage(error, 'The invoice could not be issued.')),
+          description: bilingualReason(error, rtl) ?? t(writeFailureMessage(error, 'The invoice could not be issued.')),
           error: true,
         })
         return false
@@ -73,7 +74,7 @@ export function useInvoiceLifecycle() {
         setBusy(null)
       }
     },
-    [canApprove, modal, refresh, t, toast]
+    [canApprove, modal, refresh, rtl, t, toast]
   )
 
   const cancel = useCallback(

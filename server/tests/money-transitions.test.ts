@@ -237,7 +237,7 @@ describe('invoice lifecycle', () => {
       token,
       {
         customerName: 'Lifecycle Invoice Customer',
-        dueDate: '2026-12-31',
+        dueDate: '2031-12-31',
         lines: [{ description: 'Labour', kind: 'labour', qty: 1, unitPriceHalalas: 100_000 }],
       },
       201,

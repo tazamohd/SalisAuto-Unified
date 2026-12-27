@@ -188,7 +188,7 @@ describe('the taxes collection', () => {
       await harness.token('owner'),
       {
         customerName: 'Tax Delete Customer',
-        dueDate: '2027-06-30',
+        dueDate: '2031-12-31',
         lines: [{ description: 'Service', kind: 'labour', qty: 1, unitPriceHalalas: 10_000, taxId: vat._id }],
       },
       crypto.randomUUID(),

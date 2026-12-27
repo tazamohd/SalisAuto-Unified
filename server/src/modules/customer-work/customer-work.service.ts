@@ -20,7 +20,9 @@ import {
   type CustomerWorkTracking,
   type JobStage,
 } from '@salis/contract'
+import { isInvoiceOverdue } from '@salis/contract/rules'
 import { writeAudit } from '../../audit/audit'
+import { dayInZone, orgTimeZoneForCaller } from '../../db/org-timezone'
 import { applyTenantContext, systemPrincipal, type Principal, type Tx } from '../../db/tenant'
 import type { RequestMeta } from '../../http/context'
 import { conflict, notFound } from '../../http/errors'
@@ -62,6 +64,7 @@ export async function workCards(tx: Tx, principal: Principal, customerId: string
   const openLinks = await repo.openApprovalLinks(tx, jobIds, customerId)
   const passes = await latestGatePasses(tx, jobIds)
   const invoiceRows = await repo.visibleInvoicesForJobs(tx, jobIds, customerId)
+  const today = dayInZone(await orgTimeZoneForCaller(tx, principal))
 
   const now = Date.now()
   const cards: CustomerWorkCard[] = []
@@ -73,6 +76,7 @@ export async function workCards(tx: Tx, principal: Principal, customerId: string
         id: invoice.id,
         code: invoice.code,
         status: invoice.status,
+        overdue: isInvoiceOverdue({ dueDate: invoice.dueDate, status: invoice.status, today }),
         totalHalalas: invoice.totalHalalas,
         paidHalalas: invoice.paidHalalas,
         balanceHalalas: balanceOf(invoice),
