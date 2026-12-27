@@ -2298,4 +2298,19 @@ export const AR_OVERRIDES_4: Record<string, string> = {
   "Billed hours as a share of clocked hours (%)": "نسبة الساعات المفوترة إلى ساعات الحضور (%)",
   "Shown beside each technician’s efficiency on their page. Blank means no target is shown.": "يظهر بجانب كفاءة كل فني في صفحته. إذا تُرك فارغاً فلن يظهر أي هدف.",
   "Enter a whole number from 1 to 200.": "أدخل رقماً صحيحاً من 1 إلى 200.",
+  // ── Estimate approval: link delivery, codes and the counter ──
+  "WhatsApp is not connected for this garage. Send by SMS instead.": "واتساب غير متصل لهذه الورشة. أرسل برسالة نصية بدلًا من ذلك.",
+  "Nothing was sent: this is a test environment, and this number is not one of its approved test numbers.":
+    "لم يُرسَل شيء: هذه بيئة اختبار، وهذا الرقم ليس من أرقام الاختبار المعتمدة.",
+  "The customer can read the estimate on this link but cannot sign it, because one-time codes cannot be texted from here yet. Take their answer in person or by phone, then use “Sign on the customer's behalf”.":
+    "يستطيع العميل قراءة عرض السعر عبر هذا الرابط لكنه لا يستطيع توقيعه، لأن رموز التحقق لا يمكن إرسالها برسالة نصية من هنا بعد. خذ ردّه حضوريًا أو بالهاتف، ثم استخدم «التوقيع نيابةً عن العميل».",
+  "Codes cannot be sent by text message right now. Ask the workshop to take your answer by phone or in person.":
+    "لا يمكن إرسال الرموز برسالة نصية الآن. اطلب من الورشة أخذ ردّك بالهاتف أو حضوريًا.",
+  "Codes cannot be sent by text message right now. Take the customer's answer in person or by phone, then use “Sign on the customer's behalf”.":
+    "لا يمكن إرسال الرموز برسالة نصية الآن. خذ ردّ العميل حضوريًا أو بالهاتف، ثم استخدم «التوقيع نيابةً عن العميل».",
+  "Your code is no longer valid. Send a new one, then send your decision again.":
+    "لم يعد رمزك صالحًا. أرسل رمزًا جديدًا، ثم أرسل قرارك مرة أخرى.",
+  "Open an estimate to send it to the customer or take their approval at the counter.":
+    "افتح عرض سعر لإرساله إلى العميل أو لأخذ موافقته عند الاستقبال.",
+  "Go to estimates": "الانتقال إلى عروض الأسعار",
 }
