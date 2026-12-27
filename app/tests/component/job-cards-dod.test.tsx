@@ -83,6 +83,17 @@ describe('Job Cards — load states on desktop', () => {
     expect(await screen.findByText('Ahmed Al-Rashid')).toBeInTheDocument()
   })
 
+  it('SAL-22-filtered-empty-copy-remains-filter-specific', async () => {
+    const user = userEvent.setup()
+    renderWithProviders(<JobCards />, { role: 'owner' })
+    await screen.findByText('Ahmed Al-Rashid')
+    await user.type(screen.getByRole('searchbox', { name: /Search job cards/ }), 'zz-no-such-card')
+    expect(await screen.findByText('Try a different customer, vehicle or job number.')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Clear filters' })).toBeInTheDocument()
+    /* A search with no match is not an empty workshop. */
+    expect(screen.queryByText('No job cards yet')).not.toBeInTheDocument()
+  })
+
   it('marks the table busy while the read is in flight, without an empty state or rows', async () => {
     overrides.set('jobs', { isLoading: true })
     const { container } = renderWithProviders(<JobCards />, { role: 'owner' })
