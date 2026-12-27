@@ -106,6 +106,19 @@ describe('Job Detail — desktop and phone', () => {
   })
 })
 
+describe('Job Detail — empty sections', () => {
+  it.each(['en', 'ar'] as const)('SAL-22-unfiltered-job-detail-empty-copy-names-the-resource (%s)', async (language) => {
+    renderWithProviders(<JobDetail />, { route, language })
+    await screen.findByRole('heading', { level: 1, name: FIRST.id })
+    const say = (source: string) => (language === 'ar' ? arabic(source) : source)
+    expect(screen.getByText(say('No photos or videos were recorded at check-in or inspection.'))).toBeInTheDocument()
+    expect(screen.getAllByTestId('state-empty').length).toBeGreaterThan(0)
+    /* The page has no filter, so no section may say one hid its records. */
+    expect(screen.queryByText(say('Nothing matches the current filters.'))).not.toBeInTheDocument()
+    expect(screen.queryByText(say('No results'))).not.toBeInTheDocument()
+  })
+})
+
 describe('Job Detail — Arabic, right to left', () => {
   it('turns the document right to left and keeps the card number left to right', async () => {
     renderWithProviders(<JobDetail />, { route, language: 'ar' })
