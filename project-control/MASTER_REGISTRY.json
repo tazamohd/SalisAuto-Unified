@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-26",
+  "generatedAt": "2026-12-27",
   "generator": "app/scripts/build-registry.mjs",
   "note": "Discovered from the repository. Never hand-edit; re-run the generator.",
   "totals": {
@@ -7390,8 +7390,8 @@
       "dataSource": [
         "auth/me",
         "org-settings",
-        "org-settings/org",
-        "organization"
+        "organization",
+        "registration"
       ],
       "crud": {
         "create": false,
@@ -18902,8 +18902,7 @@
       "dataBacked": true,
       "dataSource": [
         "appointments",
-        "invoices",
-        "jobs"
+        "invoices"
       ],
       "crud": {
         "create": false,

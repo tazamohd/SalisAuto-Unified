@@ -18,11 +18,14 @@ import {
   timeClockEntries,
 } from '../../db/schema'
 import type { Tx } from '../../db/tenant'
+import { NOT_OPEN_STATUSES } from '../technician-jobs/technician-jobs.repository'
 import { netMinutesSoFar } from '../job-timer/job-timer.repository'
 
 type Int = number | string
 
 const FLOOR = sql.raw(BAY_OCCUPYING_STAGES.map((stage) => `'${stage}'`).join(','))
+
+const CLOSED = sql.raw(NOT_OPEN_STATUSES.map((status) => `'${status}'`).join(','))
 
 async function rows<T>(tx: Tx, query: SQL): Promise<T[]> {
   return (await tx.execute(query)) as unknown as T[]
@@ -32,18 +35,23 @@ export interface BoardTechnicianRow {
   id: string
   name: string
   specialty: string | null
+  user_id: string | null
   active_jobs: Int
   bay_code: string | null
   bay_job_code: string | null
   bay_vehicle: string | null
 }
 
-/** Every live technician, with a bay holding a job assigned to them. */
+/** Every live technician, with a bay holding a job assigned to them and their
+ *  open job cards, counted by the directory's own rule (LIVE-D07). */
 export function boardTechnicians(tx: Tx, orgId: string): Promise<BoardTechnicianRow[]> {
   return rows(
     tx,
     sql`
-      select t.id, t.name, t.specialty, t.active_jobs,
+      select t.id, t.name, t.specialty, t.user_id,
+             (select count(*)::int from ${jobCards} o
+               where o.org_id = t.org_id and o.assigned_tech_id = t.id
+                 and o.deleted_at is null and o.status not in (${CLOSED})) as active_jobs,
              b.code as bay_code, b.job_code as bay_job_code, b.vehicle_label as bay_vehicle
         from ${technicians} t
         left join lateral (

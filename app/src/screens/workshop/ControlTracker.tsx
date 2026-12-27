@@ -88,7 +88,7 @@ export function ControlTracker() {
   const stats: Stat[] = [
     { label: 'Active Jobs', value: activeJobs.length + 1, highlight: true, icon: 'Wrench' },
     { label: 'Bay Utilization', value: `${occupiedBays}/${BAY_DATA.length}`, icon: 'LayoutGrid', tone: occupiedBays >= 5 ? 'warning' : 'info', caption: occupiedBays >= 5 ? 'Near capacity' : 'Bays available' },
-    { label: 'Technicians On-Floor', value: `${technicians.length}/${technicians.length + 1}`, icon: 'Users', tone: 'info', caption: `${technicians.reduce((s, tech) => s + tech.jobs, 0)} jobs assigned` },
+    { label: 'Technicians On-Floor', value: `${technicians.length}/${technicians.length + 1}`, icon: 'Users', tone: 'info', caption: `${technicians.reduce((s, tech) => s + (tech.jobs ?? 0), 0)} jobs assigned` },
     { label: 'Pending Approvals', value: APPROVAL_QUEUE.length, icon: 'Clock', tone: 'warning', caption: 'Awaiting customer sign-off' },
   ]
 
@@ -345,7 +345,7 @@ function TeamView({
   technicians,
   appointments,
 }: {
-  technicians: readonly { name: string; specialty: string; jobs: number; rating: string }[]
+  technicians: readonly { name: string; specialty: string; jobs: number | null; rating: string }[]
   appointments: readonly { tech: string; bay: string; svc: string; cust: string; status: string; mins: number }[]
 }) {
   const { t } = usePreferences()
@@ -363,7 +363,7 @@ function TeamView({
     <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
       {technicians.map((tech) => {
         const appts = techAppointments[tech.name] ?? []
-        const utilization = Math.min(100, Math.round((tech.jobs / 6) * 100))
+        const utilization = Math.min(100, Math.round(((tech.jobs ?? 0) / 6) * 100))
 
         return (
           <Card key={tech.name} className="flex flex-col gap-3 p-4">
@@ -374,7 +374,7 @@ function TeamView({
                 <p className="text-[11px] text-muted">{t(tech.specialty)}</p>
               </div>
               <div className="text-end">
-                <p className="font-mono text-[13px] font-bold text-heading">{tech.jobs}</p>
+                <p className="font-mono text-[13px] font-bold text-heading">{tech.jobs ?? '—'}</p>
                 <p className="text-[11px] text-muted">{t('active jobs')}</p>
               </div>
             </div>

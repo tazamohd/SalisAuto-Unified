@@ -14,6 +14,7 @@ import { minuteOfDay, recurrenceDates, type AppointmentSeriesCreate } from '@sal
 import { checkBayFree } from '@salis/contract/rules'
 import { writeAudit } from '../../audit/audit'
 import { lockBayDates } from '../../db/bay-lock'
+import { assertTechnicianBookable } from '../../db/technician-lock'
 import type { Principal, Tx } from '../../db/tenant'
 import type { RequestMeta } from '../../http/context'
 import { conflict, notFound, ruleViolated } from '../../http/errors'
@@ -130,6 +131,7 @@ export async function bookSeries(
   meta: AuditMeta = {},
 ): Promise<{ series: SeriesRow; booked: number; conflicts: { date: string; message: string }[] }> {
   const { dates, startMinute, seriesId } = plan
+  await assertTechnicianBookable(tx, body.technicianId)
   const bayId = (await resolveBayLink(tx, principal.orgId, body)) ?? null
   /* One set of services for every date, priced once, as the plan is one. */
   const services = (await resolveBookingServices(tx, principal.orgId, body)) ?? []

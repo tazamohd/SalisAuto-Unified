@@ -24,6 +24,7 @@ import {
   serviceMoveForPauseReason,
 } from '@salis/contract/rules'
 import { writeAudit } from '../../audit/audit'
+import { holdTechnician } from '../../db/technician-lock'
 import type { Principal, Tx } from '../../db/tenant'
 import type { RequestMeta } from '../../http/context'
 import { badRequest, conflict, notFound, ruleViolated } from '../../http/errors'
@@ -57,9 +58,11 @@ async function ownTechnician(tx: Tx, principal: Principal) {
   return (await repo.findTechnicianByUser(tx, principal.userId)) ?? null
 }
 
+const notLinked = () => ruleViolated('This account is not linked to a technician record.', 'technician')
+
 async function requireTechnician(tx: Tx, principal: Principal) {
   const row = await ownTechnician(tx, principal)
-  if (!row) throw ruleViolated('This account is not linked to a technician record.', 'technician')
+  if (!row) throw notLinked()
   return row
 }
 
@@ -218,6 +221,7 @@ export async function startTimer(
   meta: AuditMeta = {},
 ): Promise<EntryRow> {
   const technician = await requireTechnician(tx, principal)
+  if (!(await holdTechnician(tx, technician.id))) throw notLinked()
   const settings = await loadSettings(tx, principal.orgId)
   if (settings.requireOpenShift) {
     const open = await repo.findOpenShift(tx, technician.id)

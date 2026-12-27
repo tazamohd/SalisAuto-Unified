@@ -13,7 +13,7 @@ import type { JobRow } from './stages'
  *  Two faces of one list. With no card on file the page IS the picker — the
  *  cards waiting at check-in, and the way to raise a new one for a role that may — instead of the
  *  bare «بطاقة العمل غير موجودة» over a dead form the sidebar's «رحلة العمل»
- *  used to land on. With a card loaded from the design's first-card fallback
+ *  used to land on. With the demo build's first card on the page
  *  (no `?id` in the URL), the same list is the strip above the form: every
  *  OTHER waiting card is one click away, named by its code, customer and
  *  vehicle, and the new-card button goes where cards are raised. */

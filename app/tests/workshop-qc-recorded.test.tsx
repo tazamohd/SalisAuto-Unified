@@ -71,7 +71,7 @@ beforeEach(() => {
 describe('WorkshopQC recorded', () => {
   it('checks the garage’s own list and records the pass before moving the card', async () => {
     recordQcResult.mockResolvedValue({})
-    renderWithProviders(<WorkshopQC />, { role: 'qc' })
+    renderWithProviders(<WorkshopQC />, { route: '/workshop-qc?id=JOB-1', role: 'qc' })
 
     await tick('Test Drive')
     await tick('Cleaned')
@@ -90,7 +90,7 @@ describe('WorkshopQC recorded', () => {
 
   it('needs a reason to send the car back, and records it with what failed', async () => {
     recordQcResult.mockResolvedValue({})
-    renderWithProviders(<WorkshopQC />, { role: 'qc' })
+    renderWithProviders(<WorkshopQC />, { route: '/workshop-qc?id=JOB-1', role: 'qc' })
 
     await tick('Cleaned')
     // Test Drive is left unticked, which reaches the server as not passed.
@@ -151,7 +151,7 @@ describe('WorkshopQC recorded', () => {
     })
 
     try {
-      renderWithProviders(<WorkshopQC />, { role: 'qc' })
+      renderWithProviders(<WorkshopQC />, { route: '/workshop-qc?id=JOB-1', role: 'qc' })
 
       const panel = await screen.findByTestId('qc-saved-result')
       /* The panel says 'Passed', and so does the one checklist row it shows -
@@ -175,7 +175,7 @@ describe('WorkshopQC recorded', () => {
   })
 
   it('counts the ticks, and moves the bar and each row’s chip with them', async () => {
-    renderWithProviders(<WorkshopQC />, { role: 'qc' })
+    renderWithProviders(<WorkshopQC />, { route: '/workshop-qc?id=JOB-1', role: 'qc' })
 
     // The garage's own two points, not the standard seven.
     expect(await screen.findAllByRole('checkbox')).toHaveLength(2)
@@ -201,7 +201,7 @@ describe('WorkshopQC recorded', () => {
   it('moves nothing when the server refuses the record', async () => {
     const { RepositoryError } = await import('@/data/repository')
     recordQcResult.mockRejectedValue(new RepositoryError('rule_violated', 'A pass needs every item passed.'))
-    renderWithProviders(<WorkshopQC />, { role: 'qc' })
+    renderWithProviders(<WorkshopQC />, { route: '/workshop-qc?id=JOB-1', role: 'qc' })
 
     await tick('Test Drive')
     await tick('Cleaned')
@@ -212,7 +212,7 @@ describe('WorkshopQC recorded', () => {
   })
 
   it('will not pass a card with a point unticked, and records nothing', async () => {
-    renderWithProviders(<WorkshopQC />, { role: 'qc' })
+    renderWithProviders(<WorkshopQC />, { route: '/workshop-qc?id=JOB-1', role: 'qc' })
     await tick('Cleaned')
     await userEvent.click(screen.getByRole('button', { name: /Approve QC/ }))
 
@@ -223,7 +223,7 @@ describe('WorkshopQC recorded', () => {
 
   it('saves the road test and the notes with a pass', async () => {
     recordQcResult.mockResolvedValue({})
-    renderWithProviders(<WorkshopQC />, { role: 'qc' })
+    renderWithProviders(<WorkshopQC />, { route: '/workshop-qc?id=JOB-1', role: 'qc' })
     await tick('Test Drive')
     await tick('Cleaned')
     await userEvent.type(screen.getByRole('textbox', { name: 'Distance' }), '6.4')
@@ -238,7 +238,7 @@ describe('WorkshopQC recorded', () => {
   })
 
   it('holds both decisions while a road-test figure cannot be right', async () => {
-    renderWithProviders(<WorkshopQC />, { role: 'qc' })
+    renderWithProviders(<WorkshopQC />, { route: '/workshop-qc?id=JOB-1', role: 'qc' })
     await tick('Test Drive')
     await tick('Cleaned')
     await userEvent.type(notes(), 'Pulls left')
@@ -265,7 +265,7 @@ describe('WorkshopQC recorded', () => {
 
   it('shows an error with a retry when the checklist cannot be read, never the standard points', async () => {
     fetchQcChecklist.mockRejectedValue(new Error('offline'))
-    renderWithProviders(<WorkshopQC />, { role: 'qc' })
+    renderWithProviders(<WorkshopQC />, { route: '/workshop-qc?id=JOB-1', role: 'qc' })
     expect(await screen.findByText('Could not load the checklist')).toBeInTheDocument()
     expect(screen.queryByRole('checkbox')).toBeNull()
     await userEvent.type(notes(), 'Pulls left')
@@ -281,7 +281,7 @@ describe('WorkshopQC recorded', () => {
       configured: true,
       items: [{ key: 'torque', label: 'Wheel torque set', labelAr: 'عزم العجلات' }, { key: 'zz', label: 'Zz only' }],
     })
-    renderWithProviders(<WorkshopQC />, { role: 'qc', language: 'ar' })
+    renderWithProviders(<WorkshopQC />, { route: '/workshop-qc?id=JOB-1', role: 'qc', language: 'ar' })
     expect(await screen.findByRole('checkbox', { name: 'عزم العجلات' })).toBeInTheDocument()
     expect(screen.getByText('Wheel torque set')).toBeInTheDocument()
     expect(screen.getAllByText('Zz only')).toHaveLength(1)

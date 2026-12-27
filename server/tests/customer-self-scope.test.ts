@@ -217,7 +217,9 @@ describe('one customer cannot reach another', () => {
   })
 })
 
-describe('booking an appointment', () => {
+/* Customers book through `/customer-app/bookings` (`customer-booking.test.ts`).
+ * This is the desk's route, which takes a bay and any date and knows no limit. */
+describe('booking through the desk’s route', () => {
   const booking = {
     scheduledDate: '2026-08-14',
     timeLabel: '11:00 AM',
@@ -228,90 +230,54 @@ describe('booking an appointment', () => {
     plate: 'ABC 1234',
     serviceLabel: 'Oil Change',
     bay: 'Reception',
-    status: 'awaiting',
+    status: 'confirmed',
   }
 
-  async function book(bearer: string, body: Record<string, unknown>) {
-    return app.inject({
+  const book = (bearer: string, body: Record<string, unknown>) =>
+    app.inject({
       method: 'POST',
       url: '/api/v1/appointments',
       headers: { authorization: `Bearer ${bearer}`, 'content-type': 'application/json' },
       payload: JSON.stringify(body),
     })
-  }
 
-  it('lands against the booking customer, and they can read it back', async () => {
+  const count = async () =>
+    ((await withAuthPlane(admin.db, (tx) => tx.execute(sql`select count(*)::int as n from appointments`))) as unknown as {
+      n: number
+    }[])[0]?.n
+
+  it('is refused to a customer in both languages, naming where they book, and writes nothing', async () => {
     const bearer = await customerToken(ahmed.customerId)
-    const created = await book(bearer, booking)
-    expect(created.statusCode).toBe(201)
-
-    const id = (JSON.parse(created.payload) as { _id: string })._id
-    const rows = await withAuthPlane(admin.db, (tx) =>
-      tx.execute(sql`select customer_id from appointments where id = ${id}`),
-    )
-    expect((rows as unknown as { customer_id: string }[])[0]?.customer_id).toBe(ahmed.customerId)
-    expect((await get(`/appointments/${id}`, bearer)).statusCode).toBe(200)
-  })
-
-  it('cannot be filed against somebody else by asking', async () => {
-    /* The body names the customer as a string, and the server has never read an
-     * id from it. This asserts that stays true: whatever the request says, the
-     * row is stamped from the principal. */
-    const bearer = await customerToken(ahmed.customerId)
-    const created = await book(bearer, {
-      ...booking,
-      timeLabel: '12:00 PM',
-      startMinute: 720,
-      customerId: fatima.customerId,
-      customerName: 'Fatima Al-Zahrani',
-    })
-    if (created.statusCode === 201) {
-      const id = (JSON.parse(created.payload) as { _id: string })._id
-      const rows = await withAuthPlane(admin.db, (tx) =>
-        tx.execute(sql`select customer_id from appointments where id = ${id}`),
-      )
-      expect((rows as unknown as { customer_id: string }[])[0]?.customer_id).toBe(ahmed.customerId)
-    } else {
-      /* Refusing the unknown key outright is the other acceptable answer, and
-       * the stricter one. What must not happen is a 201 against Fatima. */
-      expect(created.statusCode).toBeGreaterThanOrEqual(400)
-      expect(created.statusCode).toBeLessThan(500)
+    const before = await count()
+    for (const body of [booking, { ...booking, customerId: fatima.customerId }, {}]) {
+      const refused = await book(bearer, body)
+      expect(refused.statusCode, refused.payload).toBe(403)
+      const { error } = JSON.parse(refused.payload) as { error: { messages?: { en: string; ar: string } } }
+      expect(error.messages?.en).toContain('/customer-portal/booking')
+      expect(error.messages?.ar).toMatch(/صفحة الحجز.*\/customer-portal\/booking/)
     }
+    expect(await count()).toBe(before)
   })
 
-  it("cannot take a bay slot another customer already holds, and learns nothing about it", async () => {
-    const slot = { ...booking, scheduledDate: '2026-08-21', timeLabel: '09:00 AM', startMinute: 540 }
-    const first = await book(await customerToken(ahmed.customerId), slot)
-    expect(first.statusCode).toBe(201)
+  it('still books for the desk, and the customer still cannot change what it booked', async () => {
+    const made = await book(await harness.token('frontdesk'), booking)
+    expect(made.statusCode, made.payload).toBe(201)
+    const { _id: id, status } = JSON.parse(made.payload) as { _id: string; status: string }
+    expect(status).toBe('confirmed')
 
-    const second = await book(await customerToken(fatima.customerId), {
-      ...slot,
-      customerName: 'Fatima Al-Zahrani',
-      timeLabel: '09:30 AM',
-      startMinute: 570,
-    })
-    expect(second.statusCode).toBe(422)
-    expect(second.payload).not.toContain('Ahmed')
-    expect(second.payload).not.toContain('ABC 1234')
-  })
-
-  it('starts as a request: status forced to awaiting and no technician taken from the body', async () => {
     const bearer = await customerToken(ahmed.customerId)
-    const created = await book(bearer, {
-      ...booking,
-      scheduledDate: '2026-08-28',
-      timeLabel: '02:00 PM',
-      startMinute: 840,
-      status: 'confirmed',
-      technicianName: 'Chosen By Customer',
-    })
-    expect(created.statusCode).toBe(201)
-    const id = (JSON.parse(created.payload) as { _id: string })._id
-    const rows = (await withAuthPlane(admin.db, (tx) =>
-      tx.execute(sql`select status, technician_name from appointments where id = ${id}`),
-    )) as unknown as { status: string; technician_name: string | null }[]
-    expect(rows[0]?.status).toBe('awaiting')
-    expect(rows[0]?.technician_name).toBeNull()
+    const send = (method: 'PATCH' | 'POST' | 'DELETE', url: string, body?: unknown) =>
+      app.inject({
+        method,
+        url: `/api/v1${url}`,
+        headers: { authorization: `Bearer ${bearer}`, 'content-type': 'application/json' },
+        payload: JSON.stringify(body ?? {}),
+      })
+    expect((await send('PATCH', `/appointments/${id}`, { bay: 'Bay 1' })).statusCode).toBe(403)
+    expect((await send('POST', '/appointments/bulk-update', { ids: [id], patch: { bay: 'Bay 1' } })).statusCode).toBe(403)
+    expect((await send('DELETE', `/appointments/${id}`)).statusCode).toBe(403)
+    expect((await send('POST', '/appointments/bulk-delete', { ids: [id] })).statusCode).toBe(403)
+    expect((await send('POST', '/appointment-series')).statusCode).toBe(403)
   })
 })
 

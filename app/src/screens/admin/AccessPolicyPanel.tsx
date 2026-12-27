@@ -9,7 +9,7 @@ import { Loading } from '@/components/ui/States'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { isLive } from '@/data/repository'
-import { PERMS, can as staticCan } from '@/data/rbac'
+import { PERMS, can as staticCan, isRoleId, roleMeta } from '@/data/rbac'
 import { RBAC_MODULES_NOT_OVERRIDABLE } from '@contract/rbac-matrix'
 import {
   actionFailureMessage,
@@ -108,7 +108,7 @@ const ACTION_LETTERS: readonly [string, string][] = [
 ]
 
 export function AccessPolicyPanel() {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const toast = useToast()
   const { role } = useSession()
 
@@ -410,7 +410,7 @@ export function AccessPolicyPanel() {
                     <option value="">{t('Select a person')}</option>
                     {staff.map((person) => (
                       <option key={person.id} value={person.id}>
-                        {person.name} · {person.role}
+                        {person.name} · {isRoleId(person.role) ? (rtl ? roleMeta(person.role).ar : roleMeta(person.role).label) : person.role}
                       </option>
                     ))}
                   </select>

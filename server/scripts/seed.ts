@@ -91,11 +91,6 @@ const EXTRA_APPOINTMENT_TECHS = UNROSTERED_APPOINTMENT_TECHS.filter(
 )
 
 export const SEED_COHERENCE_EXTRAS: Readonly<Record<string, number>> = {
-  /** The technician rows the appointment board names but the roster omits:
-   *  Saeed Al-Zahrani (also the demo user's own row, F-015) plus every other
-   *  unrostered name the board uses, so `technician_id` on every appointment
-   *  resolves to a real roster row and the schedule groups correctly (F-030). */
-  technicians: UNROSTERED_APPOINTMENT_TECHS.length,
   /** Customer feedback the design's capture form implies but never seeded —
    *  a handful of rated comments so the read-back has something coherent to
    *  return under tenant scope (F-027). */
@@ -240,6 +235,19 @@ export const SEED_COHERENCE_EXTRAS: Readonly<Record<string, number>> = {
    *  the acknowledgement is coherent) and one partial draft (Ahmed). */
   performanceReviews: 2,
   /* ── end pack U ── */
+}
+
+/** Who each demo job card is assigned to, by job code (LIVE-D07). A
+ *  technician's workload is counted from these cards, never typed in.
+ *
+ *  Mirrored by `JOB_TECHNICIANS` in `app/src/data/repository/mock.ts`;
+ *  `tests/repository-swap.test.ts` compares the two row for row. */
+const JOB_TECHNICIANS: Readonly<Record<string, string>> = {
+  A3F8B2C1: 'Saeed Al-Zahrani',
+  B7E4D9A2: 'Yousef Al-Otaibi',
+  C2A9F4E3: 'Bandar Al-Qahtani',
+  D8C1B6F4: 'Faisal Al-Harbi',
+  E5D7A3B5: 'Nasser Al-Dosari',
 }
 
 /** Which warehouse zone each seeded part is racked in (BLK-004), by SKU.
@@ -669,7 +677,6 @@ export async function seed(tx: Tx, orgId: string, branchId: string | null): Prom
       row({
         name: t.name,
         specialty: t.specialty,
-        activeJobs: t.jobs,
         rating: Number(t.rating),
       }),
     ),
@@ -680,21 +687,14 @@ export async function seed(tx: Tx, orgId: string, branchId: string | null): Prom
    * `technicians.user_id` — shows that user nothing. Saeed Al-Zahrani is the
    * design's own choice: he is the technician on the appointment board,
    * including the 9:00 Toyota Camry slot that is job A3F8B2C1. Inserted after
-   * the fixture rows so they still list first, and counted in
-   * SEED_COHERENCE_EXTRAS. */
+   * the design's four, the order `TECHNICIAN_FIXTURE` lists them in too. */
   const saeed = row({
     name: 'Saeed Al-Zahrani',
     specialty: 'General Service',
-    activeJobs: 1,
     rating: null,
     userId: SEED.techUserId,
   })
   await tx.insert(s.technicians).values(saeed)
-  await tx
-    .update(s.jobCards)
-    .set({ assignedTechId: saeed.id })
-    .where(sql`${s.jobCards.code} = ${SEED.assignedJobCode} and ${s.jobCards.orgId} = ${orgId}`)
-
   /* F-030: seed the remaining unrostered technicians the appointment board
    * names (Majed Al-Otaibi, Yousef Al-Ghamdi), then set a real technician_id on
    * every appointment by joining on the display name — which now always
@@ -705,9 +705,21 @@ export async function seed(tx: Tx, orgId: string, branchId: string | null): Prom
   if (EXTRA_APPOINTMENT_TECHS.length > 0) {
     await tx.insert(s.technicians).values(
       EXTRA_APPOINTMENT_TECHS.map((name) =>
-        row({ name, specialty: 'General Service', activeJobs: 0, rating: null }),
+        row({ name, specialty: 'General Service', rating: null }),
       ),
     )
+  }
+  for (const [code, name] of Object.entries(JOB_TECHNICIANS)) {
+    await tx.execute(sql`
+      update job_cards j
+      set assigned_tech_id = t.id
+      from technicians t
+      where j.org_id = ${orgId}
+        and j.code = ${code}
+        and t.org_id = ${orgId}
+        and t.deleted_at is null
+        and t.name = ${name}
+    `)
   }
   await tx.execute(sql`
     update appointments a

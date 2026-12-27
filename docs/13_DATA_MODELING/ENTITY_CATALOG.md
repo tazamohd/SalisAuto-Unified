@@ -192,7 +192,7 @@
 | ENT-PARTS-NETWORK-REQUEST-LINES | `parts_network_request_lines` | 16 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-PARTS-NETWORK-QUOTATION-LINES | `parts_network_quotation_lines` | 13 | yes | yes | yes | yes | yes | yes | 1 | 0 |
 | ENT-PARTS-NETWORK-ORDER-LINES | `parts_network_order_lines` | 16 | yes | yes | yes | yes | yes | yes | 2 | 0 |
-| ENT-TECHNICIANS | `technicians` | 15 | yes | yes | yes | yes | yes | yes | — | 3 |
+| ENT-TECHNICIANS | `technicians` | 15 | yes | yes | yes | yes | yes | yes | — | 8 |
 | ENT-EMPLOYEES | `employees` | 18 | yes | yes | yes | yes | yes | yes | 1 | 8 |
 | ENT-PAYROLL-RUNS | `payroll_runs` | 17 | yes | yes | yes | yes | yes | yes | 4 | 0 |
 | ENT-PAYROLL-LINES | `payroll_lines` | 16 | yes | yes | yes | yes | yes | yes | 4 | 0 |

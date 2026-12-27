@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-25",
+  "generatedAt": "2026-12-26",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -50,8 +50,8 @@
     "capabilities": 18,
     "screensMapped": 474,
     "screensTotal": 474,
-    "endpointsMapped": 1671,
-    "endpointsTotal": 1671
+    "endpointsMapped": 1676,
+    "endpointsTotal": 1676
   },
   "capabilities": [
     {
@@ -1500,7 +1500,7 @@
       ],
       "objective": "OBJ-CAPACITY",
       "objectiveName": "Use technician capacity well",
-      "endpointCount": 166,
+      "endpointCount": 171,
       "endpoints": [
         "API-POST-CERTIFICATIONS-DOCUMENTS",
         "API-GET-CERTIFICATIONS-RECORDS",
@@ -1616,9 +1616,14 @@
         "API-STAFFSCHEDULES-POSTBULK-UPDATE",
         "API-STAFFSCHEDULES-GETEXPORT",
         "API-TECHNICIANS-GET-LIST",
+        "API-TECHNICIANS-POST-LIST",
+        "API-TECHNICIANS-DELETEID",
         "API-TECHNICIANS-GETID",
+        "API-TECHNICIANS-PATCHID",
         "API-GET-TECHNICIANS-ID-HISTORY",
         "API-PUT-TECHNICIANS-ID-SKILLS",
+        "API-TECHNICIANS-POSTBULK-DELETE",
+        "API-TECHNICIANS-POSTBULK-UPDATE",
         "API-TECHNICIANS-GETEXPORT",
         "API-POST-TIME-CLOCK-BREAK-END",
         "API-POST-TIME-CLOCK-BREAK-START",

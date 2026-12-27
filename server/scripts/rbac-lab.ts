@@ -69,6 +69,10 @@ interface Surface {
   method: 'GET' | 'POST' | 'PATCH' | 'PUT' | 'DELETE'
   url: string
   body?: unknown
+  /** Roles that hold the letter and are refused here all the same, because
+   *  they act through a route of their own. Such a role getting past the gate
+   *  is reported like any other disagreement. */
+  refusedRoles?: readonly RoleId[]
 }
 
 /** `granted()` on the surface's module, or on any of its `alsoModules`. */
@@ -126,6 +130,12 @@ export interface LabReport {
  *  matrix never described. The bespoke probe further down reads the same
  *  route with its real module and action. */
 const BESPOKE_CREATE: ReadonlySet<string> = new Set(['branches'])
+
+/** Collections whose create refuses the customer's own scope: they hold
+ *  `appointments:c` for `POST /customer-app/bookings`, not for the desk's route
+ *  (`CUSTOMER_CREATES_ELSEWHERE` in `routes/collections.ts`). That a customer
+ *  can book there is `tests/customer-booking.test.ts`. */
+const CREATE_REFUSES_SELF: ReadonlySet<string> = new Set(['appointments'])
 
 /** The generic collection router (`routes/collections.ts`) gives every
  *  collection a `v` (list) surface, an `x` (export) surface — `GET
@@ -187,6 +197,7 @@ function collectionSurfaces(): Surface[] {
         method: 'POST',
         url: `/${c.path}`,
         body: {},
+        ...(CREATE_REFUSES_SELF.has(c.key) ? { refusedRoles: ROLE_IDS.filter((role) => scopeOf(role) === 'self') } : {}),
       })
     }
     surfaces.push({
@@ -842,7 +853,8 @@ export async function runRbacLab(harness: Harness): Promise<LabReport> {
 
   for (const surface of surfaces) {
     for (const role of ROLE_IDS) {
-      const expected = grantedOn(surface.module, surface.alsoModules, surface.action, role)
+      const expected =
+        grantedOn(surface.module, surface.alsoModules, surface.action, role) && !surface.refusedRoles?.includes(role)
       const injected = await inject(harness, surface, tokens.get(role) as string)
       const gate = gateOutcome(injected)
       cells.push({

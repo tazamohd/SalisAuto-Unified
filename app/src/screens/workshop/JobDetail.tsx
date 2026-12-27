@@ -13,6 +13,7 @@ import { useMobileAppBar } from '@/components/shell/MobileAppBar'
 import { BottomActionBar } from '@/components/shell/BottomActionBar'
 import { Timeline, type TimelineStep } from '@/components/ui/Timeline'
 import { Money } from '@/components/ui/Money'
+import { ChosenJob } from './ChosenJob'
 import { IssuedPartRows, issuedPartsFailure, useIssuedParts } from './issued-parts'
 import { useModal } from '@/components/ui/Modal'
 import { Attachments, type AttachmentFile } from '@/components/ui/Attachments'
@@ -22,6 +23,7 @@ import { useToast } from '@/components/ui/Toast'
 import { WORKSHOP_STAGES, WorkflowStepper } from '@/components/ui/WorkflowStepper'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
+import { isLive } from '@/data/repository'
 import { MAX_PAGE_SIZE, useCollection, useDelete, useEntity, useRecord, type RowOf } from '@/data/useCollection'
 import { history, RepositoryError, type EntityHistory, type InspectionMediaRow } from '@/data/repository'
 import { DATE_TIME, formatDate } from '@/lib/format'
@@ -45,6 +47,14 @@ import { isDone } from '@/screens/portals/portal-data'
  *  lines, and the totals are the ones the server computed.
  */
 export function JobDetail() {
+  return (
+    <ChosenJob screen="repair">
+      <JobDetailForJob />
+    </ChosenJob>
+  )
+}
+
+function JobDetailForJob() {
   const { t, language } = usePreferences()
   const { fieldHidden, can } = useSession()
   const isMobile = useIsMobile()
@@ -55,8 +65,9 @@ export function JobDetail() {
   const jobId = params.get('id')
   /* Fetched by the id the link carries (the server resolves the code), not
    * found in `useCollection('jobs')` — page 1 of 25, where a card past row 25
-   * was "not found" after a reload (DEF-002). No id shows the first card. */
-  const jobs = useRecord('jobs', jobId)
+   * was "not found" after a reload (DEF-002). With no id `ChosenJob` offers the cards; only the demo build
+   * shows its first card (API-043). */
+  const jobs = useRecord('jobs', jobId, { orFirst: !isLive })
   const remove = useDelete('jobs')
   const [editing, setEditing] = useState(false)
 

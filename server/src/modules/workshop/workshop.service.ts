@@ -35,6 +35,7 @@ import {
 import { writeAudit } from '../../audit/audit'
 import type { Database } from '../../db/client'
 import { orgTimeZone } from '../../db/org-timezone'
+import { holdTechnician } from '../../db/technician-lock'
 import type { Principal, Tx } from '../../db/tenant'
 import type { RequestMeta } from '../../http/context'
 import { badRequest, conflict, forbidden, notFound, ruleViolated } from '../../http/errors'
@@ -444,7 +445,7 @@ export async function assignJob(
   /* The technician is looked up under the caller's own RLS context, so a
    * job cannot be assigned to someone in another organization by id. */
   const tech = await repo.findTechnician(tx, body.techId)
-  if (!tech) throw notFound('Technician')
+  if (!tech || !(await holdTechnician(tx, tech.id))) throw notFound('Technician')
 
   const expected = await resolveAssignedExpected(tx, principal, before, body, flow)
 
@@ -536,6 +537,11 @@ export async function openJobCardFromAppointment(
       branchId: appointment.branchId ?? principal.branchId,
     }, { adoptOwner: false }))
 
+  /* The booked technician carries over when there was one, unless they have
+   * been removed since: then the card waits for someone else. */
+  const booked = appointment.technicianId
+  const assignedTechId = booked && (await holdTechnician(tx, booked)) ? booked : null
+
   const jobId = ulid()
   const code = jobCode()
   const timeZone = await orgTimeZone(tx, principal.orgId)
@@ -562,8 +568,7 @@ export async function openJobCardFromAppointment(
       status: 'pending',
       stage: 'checkin',
       priority: input.priority ?? 'medium',
-      /* The booked technician carries over when there was one. */
-      assignedTechId: appointment.technicianId,
+      assignedTechId,
       /* The appointment's own words, kept where a technician will read
        * them, since they cannot be mapped into `service`. */
       complaint: input.complaint ?? appointment.serviceLabel,

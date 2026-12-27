@@ -18,6 +18,7 @@ import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { MAX_PAGE_SIZE, queryKeys, useCollection, useEntity, useUpdate, type RowOf } from '@/data/useCollection'
 import type { InspectionMeasurement } from '@/data/repository'
+import { ChosenJob } from './ChosenJob'
 import { StageNotice, stageBusy, stageLabel } from './StageNotice'
 import { StageTrail } from './StageFrame'
 import { useJobStage } from './useJobStage'
@@ -51,6 +52,14 @@ const CHECKLIST_KEYS: ReadonlySet<string> = new Set(
  *  board's three results stand over the record's five severities; "needs
  *  repair" opens the three that mean it. */
 export function WorkshopInspection() {
+  return (
+    <ChosenJob screen="inspection">
+      <InspectionForJob />
+    </ChosenJob>
+  )
+}
+
+function InspectionForJob() {
   const { t } = usePreferences()
   /* Action-level RBAC (S3-3): recording a finding, editing its severity and
    * notes, and attaching media are all `jobcards:e` on the server

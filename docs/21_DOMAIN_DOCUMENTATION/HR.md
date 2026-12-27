@@ -12,11 +12,11 @@
 
 # Domain — HR and payroll
 
-**Status:** GENERATED · **Capability:** CAP-HR · **Sources as of:** 2026-12-26
+**Status:** GENERATED · **Capability:** CAP-HR · **Sources as of:** 2026-12-27
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-CAPACITY** (Use technician capacity well). It comprises 22 screens, 166 API endpoints and 3 entities, gated by the `hr`, `technicians`, `performance`, `timeclock` permission modules.
+This domain serves the objective **OBJ-CAPACITY** (Use technician capacity well). It comprises 22 screens, 171 API endpoints and 3 entities, gated by the `hr`, `technicians`, `performance`, `timeclock` permission modules.
 
 
 ## Actors
@@ -99,7 +99,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/job-timer/reasons` | timeclock:v | explicit | — | 1 |
 | POST | `/api/v1/job-timer/resume` | timeclock:c | explicit | — | 2 |
 | GET | `/api/v1/job-timer/settings` | timeclock:v | explicit | — | 1 |
-| POST | `/api/v1/job-timer/start` | timeclock:c | explicit | — | 4 |
+| POST | `/api/v1/job-timer/start` | timeclock:c | explicit | — | 5 |
 | POST | `/api/v1/job-timer/stop` | timeclock:c | explicit | — | 5 |
 | GET | `/api/v1/leave-requests` | hr:? | generated | — | 7 |
 | POST | `/api/v1/leave-requests` | hr:? | generated | — | 10 |
@@ -178,14 +178,19 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/staff-schedules/bulk-delete` | technicians:? | generated | — | 2 |
 | POST | `/api/v1/staff-schedules/bulk-update` | technicians:? | generated | — | 2 |
 | GET | `/api/v1/staff-schedules/export` | technicians:? | generated | — | 2 |
-| GET | `/api/v1/technicians` | technicians:? | generated | — | 11 |
-| GET | `/api/v1/technicians/:id` | technicians:? | generated | — | 3 |
+| GET | `/api/v1/technicians` | technicians:? | generated | — | 14 |
+| POST | `/api/v1/technicians` | technicians:? | generated | — | 7 |
+| DELETE | `/api/v1/technicians/:id` | technicians:? | generated | — | 4 |
+| GET | `/api/v1/technicians/:id` | technicians:? | generated | — | 4 |
+| PATCH | `/api/v1/technicians/:id` | technicians:? | generated | — | 3 |
 | GET | `/api/v1/technicians/:id/history` | technicians:v | explicit | — | 1 |
 | PUT | `/api/v1/technicians/:id/skills` | technicians:e | explicit | — | 1 |
-| GET | `/api/v1/technicians/export` | technicians:? | generated | — | 3 |
+| POST | `/api/v1/technicians/bulk-delete` | technicians:? | generated | — | 3 |
+| POST | `/api/v1/technicians/bulk-update` | technicians:? | generated | — | 2 |
+| GET | `/api/v1/technicians/export` | technicians:? | generated | — | 4 |
 | POST | `/api/v1/time-clock/break/end` | timeclock:c | explicit | — | 1 |
 | POST | `/api/v1/time-clock/break/start` | timeclock:c | explicit | — | 1 |
-| POST | `/api/v1/time-clock/clock-in` | timeclock:c | explicit | — | 5 |
+| POST | `/api/v1/time-clock/clock-in` | timeclock:c | explicit | — | 6 |
 | POST | `/api/v1/time-clock/clock-out` | timeclock:c | explicit | — | 3 |
 | GET | `/api/v1/time-clock/current` | timeclock:v | explicit | — | 2 |
 | GET | `/api/v1/time-clock/entries` | timeclock:? | generated | — | 1 |

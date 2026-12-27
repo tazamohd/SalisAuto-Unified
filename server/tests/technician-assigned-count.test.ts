@@ -15,7 +15,7 @@
  *  - **one number**: the same endpoint answers for every technician board, so
  *    the portal's and the dashboard's figures cannot drift apart. */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { sql } from 'drizzle-orm'
+import { eq, sql } from 'drizzle-orm'
 import { ulid } from 'ulid'
 import type { FastifyInstance } from 'fastify'
 import { withAuthPlane } from '../src/auth/context'
@@ -218,5 +218,68 @@ describe('the technician\'s assigned count', () => {
     const body = res.json() as Summary
     expect(body.assigned).toBe(31)
     expect(body.total).toBe(34)
+  })
+})
+
+/** LIVE-D07: the directory used to show a stored number nobody updated. */
+describe('the technician directory shows the same count', () => {
+  interface RosterRow { _id: string; name: string; jobs: number | null }
+  const roster = async (bearer: string) => {
+    const res = await call('GET', '/technicians?pageSize=200', bearer)
+    expect(res.statusCode, res.body).toBe(200)
+    return (res.json() as { rows: RosterRow[] }).rows
+  }
+  const jobsOf = (rows: RosterRow[]) => rows.find((row) => row._id === second.technicianId)?.jobs
+
+  it('is the open job cards assigned to the technician, and equals their own summary', async () => {
+    const summary = (await call('GET', '/portal/technician/job-summary', await asSecond())).json() as Summary
+    const profile = (await call('GET', '/technician-profile/me', await asSecond())).json() as {
+      technician: { activeJobs: number }
+    }
+    expect(jobsOf(await roster(await asManager()))).toBe(summary.assigned)
+    expect(profile.technician.activeJobs).toBe(summary.assigned)
+  })
+
+  it('moves with the cards: finishing or handing one over changes it at once', async () => {
+    const manager = await asManager()
+    const before = jobsOf(await roster(manager)) as number
+    const set = (values: Partial<typeof jobCards.$inferInsert>) =>
+      asPlatform((tx) => tx.update(jobCards).set(values).where(eq(jobCards.code, 'ASG-PENDING')))
+    try {
+      await set({ status: 'completed' })
+      expect(jobsOf(await roster(manager))).toBe(before - 1)
+      await set({ status: 'pending' })
+      expect(jobsOf(await roster(manager))).toBe(before)
+      await set({ assignedTechId: null })
+      expect(jobsOf(await roster(manager))).toBe(before - 1)
+      await set({ assignedTechId: second.technicianId, deletedAt: new Date() })
+      expect(jobsOf(await roster(manager))).toBe(before - 1)
+    } finally {
+      await set({ status: 'pending', assignedTechId: second.technicianId, deletedAt: null })
+    }
+  })
+
+  it('gives a technician their own count, and no figure for colleagues rather than a false zero', async () => {
+    const summary = (await call('GET', '/portal/technician/job-summary', await asSecond())).json() as Summary
+    const rows = await roster(await asSecond())
+    expect(jobsOf(rows)).toBe(summary.assigned)
+    const colleagues = rows.filter((row) => row._id !== second.technicianId)
+    expect(colleagues.length).toBeGreaterThan(0)
+    expect(colleagues.every((row) => row.jobs === null)).toBe(true)
+  })
+
+  it('says nothing of this workshop to another one', async () => {
+    expect(jobsOf(await roster(await asNeighbour()))).toBeUndefined()
+  })
+
+  it('adds up to the open assigned job cards in the seeded workshop', async () => {
+    const rows = await roster(await harness.token('owner'))
+    const jobs = (await call('GET', '/jobs?pageSize=200', await harness.token('owner'))).json() as {
+      rows: Array<{ st: string; assignedTechId: string | null }>
+    }
+    const open = jobs.rows.filter(
+      (job) => job.assignedTechId && !['completed', 'delivered', 'cancelled'].includes(job.st),
+    )
+    expect(rows.reduce((sum, row) => sum + (row.jobs ?? 0), 0)).toBe(open.length)
   })
 })

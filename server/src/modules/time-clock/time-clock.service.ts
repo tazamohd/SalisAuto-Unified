@@ -39,6 +39,7 @@ import type { z } from 'zod'
 import type { AuthenticationResponseJSON } from '@simplewebauthn/server'
 import { writeAudit } from '../../audit/audit'
 import { PasskeyRefused, type WebAuthnService } from '../../auth/webauthn'
+import { holdTechnician } from '../../db/technician-lock'
 import type { Principal, Tx } from '../../db/tenant'
 import type { RequestMeta } from '../../http/context'
 import {
@@ -201,9 +202,11 @@ async function evaluateAttendance(
 
 /* ─────────────────────────────────────────────────────────────── helpers */
 
+const notLinked = () => ruleViolated('This account is not linked to a technician record.', 'technician')
+
 async function requireTechnician(tx: Tx, principal: Principal) {
   const row = await repo.findTechnicianByUser(tx, principal.userId)
-  if (!row) throw ruleViolated('This account is not linked to a technician record.', 'technician')
+  if (!row) throw notLinked()
   return row
 }
 
@@ -291,6 +294,7 @@ export async function clockIn(
   meta: AuditMeta = {},
 ): Promise<EntryRecord> {
   const technician = await requireTechnician(tx, principal)
+  if (!(await holdTechnician(tx, technician.id))) throw notLinked()
   if (await repo.findLiveEntry(tx, technician.id, { forUpdate: true })) {
     throw conflict('You are already clocked in.')
   }

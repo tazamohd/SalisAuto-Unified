@@ -21,6 +21,7 @@ import type { DeliverySignoffChecklist, EstimateRow, InvoiceRow } from '@/data/r
 import { DELIVERY_HANDOVER_CHECKS } from '@contract'
 import { useAuthenticatedMediaUrl } from '@/data/useAuthenticatedMedia'
 import { asPatch } from '@/screens/registry/writes'
+import { ChosenJob } from './ChosenJob'
 import { StageNotice, stageBusy } from './StageNotice'
 import { StageActions, StageHeader, StagePanel } from './StageFrame'
 import { useJobStage } from './useJobStage'
@@ -88,7 +89,11 @@ export function WorkshopDelivery() {
   const [params] = useSearchParams()
   // Query-string navigation does not unmount the route. Reset the handover
   // draft with its job so another vehicle never inherits checks or mileage.
-  return <DeliveryForJob key={params.get('id') ?? ''} />
+  return (
+    <ChosenJob screen="delivery">
+      <DeliveryForJob key={params.get('id') ?? ''} />
+    </ChosenJob>
+  )
 }
 
 function DeliveryForJob() {

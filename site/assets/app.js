@@ -310,3 +310,34 @@ if (!reduce && window.matchMedia("(hover: hover)").matches) {
     note.className = "form-note ok";
   });
 })();
+
+/* ---------- Home: each card arrives slightly tilted and straightens as it takes its place ---------- */
+(function stackingCards() {
+  const list = document.getElementById("whoCards");
+  if (!list) return;
+  const cards = [...list.children], stacked = window.matchMedia("(min-width: 901px) and (min-height: 560px)");
+  const tilt = [-1.4, 1.1, -0.8, 1.4];
+  let queued = false;
+  function place() {
+    queued = false;
+    const vh = window.innerHeight;
+    cards.forEach((c, i) => {
+      const inner = c.firstElementChild;
+      if (!stacked.matches || reduce) { inner.style.transform = ""; return; }
+      const r = c.getBoundingClientRect();
+      const left = 1 - Math.max(0, Math.min(1, (vh - r.top) / (r.height * 0.75)));
+      inner.style.transform = left ? "rotate(" + (tilt[i % 4] * left).toFixed(3) + "deg)" : "";
+    });
+  }
+  const queue = () => { if (!queued) { queued = true; requestAnimationFrame(place); } };
+  window.addEventListener("scroll", queue, { passive: true });
+  window.addEventListener("resize", queue);
+  place();
+  /* Keyboard: bring a covered card back into view when its link gets focus. */
+  list.addEventListener("focusin", (e) => {
+    if (!stacked.matches || !e.target.matches(":focus-visible")) return;
+    const i = cards.findIndex((c) => c.contains(e.target));
+    const step = cards[0].offsetHeight + parseFloat(getComputedStyle(list).rowGap);
+    window.scrollTo({ top: list.getBoundingClientRect().top + scrollY + i * step - parseFloat(getComputedStyle(cards[i]).top) - 1 });
+  });
+})();

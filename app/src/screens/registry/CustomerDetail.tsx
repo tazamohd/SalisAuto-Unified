@@ -14,6 +14,7 @@ import { Attachments, type AttachmentFile } from '@/components/ui/Attachments'
 import { PHONE_ICON_BUTTON, PhoneBoard } from '@/components/shell/BoardPage'
 import { CHECK_IN_ROUTE } from '@/data/design-nav'
 import { downloadDocument, useLinkedDocuments } from '@/data/linked-documents'
+import { isLive } from '@/data/repository'
 import { MAX_PAGE_SIZE, useCollection, useDelete, useRecord, type RowOf } from '@/data/useCollection'
 import { formatDate } from '@/lib/format'
 import { cn } from '@/lib/cn'
@@ -28,6 +29,7 @@ import { CustomerFormModal } from './CustomerForm'
 import { VehicleFormModal } from './VehicleForm'
 import { Consequence, DeleteRecordModal } from './DeleteRecordModal'
 import { VehicleStatusBadge } from './badges'
+import { sameCustomer } from './same-record'
 import { rowId } from './writes'
 import { PartnerAccountingCard } from './PartnerAccountingCard'
 
@@ -165,8 +167,9 @@ export function CustomerDetail() {
    * to a server search on the name for `?name=` links and for rows that have
    * no id (the demo fixtures). Never `.find()` over `useCollection`: that is
    * page 1 of 25, and a customer past it was "not found" after a reload
-   * (DEF-002). */
-  const customers = useRecord('customers', ref, { naturalKey: (row) => row.name })
+   * (DEF-002). Against the server a link that names none reads none: the first on file is
+   * a record nobody chose (API-043). */
+  const customers = useRecord('customers', ref, { naturalKey: (row) => row.name, orFirst: !isLive })
   const customer = customers.data as Customer | undefined
   const customerName = customer?.name ?? ''
   const id = rowId(customer)
@@ -237,20 +240,28 @@ export function CustomerDetail() {
       <Card className="p-6">
         <EmptyState
           icon="Search"
-          title="Customer not found"
-          description="It may have been deleted, or the link is out of date."
+          title={ref ? 'Customer not found' : 'No customer chosen'}
+          description={
+            ref ? 'It may have been deleted, or the link is out of date.' : 'Open one from the list of customers.'
+          }
+          action={
+            <Link to={backTo} className="text-sm font-semibold text-salis-blue no-underline">
+              {t('Customers')}
+            </Link>
+          }
         />
       </Card>,
     )
   }
 
-  const owned = (vehicles.data ?? []).filter(
-    (v: Vehicle) => (id && v.customerId === id) || v.owner === customerName,
-  )
-  const billed = (invoices.data ?? []).filter((row: Invoice) => row.cust === customerName)
-  const worked = (jobs.data ?? []).filter((row: Job) => row.cust === customerName)
+  /* The search is on the name, and two customers can share one. */
+  const mine = (customerId: string | null | undefined, name: string) =>
+    sameCustomer({ customerId, name }, { customerId: id, name: customerName })
+  const owned = (vehicles.data ?? []).filter((v: Vehicle) => mine(v.customerId, v.owner))
+  const billed = (invoices.data ?? []).filter((row: Invoice) => mine(row.customerId, row.cust))
+  const worked = (jobs.data ?? []).filter((row: Job) => mine(row.customerId, row.cust))
   const booked = (appointments.data ?? [])
-    .filter((row: Appointment) => (id && row.customerId === id) || row.cust === customerName)
+    .filter((row: Appointment) => mine(row.customerId, row.cust))
     .sort((a, b) => (b.scheduledDate ?? '').localeCompare(a.scheduledDate ?? ''))
 
   const hideContact = fieldHidden('Customer contact details')

@@ -15,6 +15,7 @@ import { writeAudit } from '../../audit/audit'
 import type { Principal, Tx } from '../../db/tenant'
 import type { RequestMeta } from '../../http/context'
 import { conflict, ruleViolated } from '../../http/errors'
+import { countAssignedJobs } from '../technician-jobs/technician-jobs.repository'
 import * as repo from './technician-profile.repository'
 import type { TechnicianProfileRow, TechnicianRow } from './technician-profile.repository'
 
@@ -36,6 +37,12 @@ export function presentProfile(row: TechnicianProfileRow | null) {
 /** The technician record the caller is linked to, or `null`. */
 export async function ownTechnician(tx: Tx, principal: Principal): Promise<TechnicianRow | null> {
   return (await repo.findTechnicianByUser(tx, principal.userId)) ?? null
+}
+
+/** The technician's open job cards: the same count as their job summary and the
+ *  technician directory (LIVE-D07). */
+export async function ownOpenJobs(tx: Tx, technicianId: string): Promise<number> {
+  return (await countAssignedJobs(tx, technicianId)).assigned
 }
 
 /** The technician's profile row, or `null` when none was ever saved. */

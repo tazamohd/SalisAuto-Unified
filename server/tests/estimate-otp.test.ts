@@ -24,6 +24,7 @@
  *  harness cannot inject the memory OTP transport the codes are read back from.
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { ulid } from 'ulid'
 import { sql } from 'drizzle-orm'
 import { SignJWT } from 'jose'
 import type { FastifyInstance } from 'fastify'
@@ -735,5 +736,95 @@ describe('a signature covers only the estimate the customer was shown', () => {
     const again = await requestOtp(id, bearer)
     expect(again.statusCode, again.body).toBe(422)
     expect(await challengeCount(phone)).toBe(0)
+  })
+})
+
+describe('an estimate at another branch than the one in the login (0217)', () => {
+  it('is signed by its customer, settles its finding, and moves the car on to repair there', async () => {
+    const branch = '01JEOTPSECONDBRANCH000001X'
+    const job = '01JEOTPAWAYJOB000000000001'
+    const estimate = '01JEOTPAWAYESTIMATE000001X'
+    const line = '01JEOTPAWAYLINE00000000001'
+    const finding = '01JEOTPAWAYFINDING0000001X'
+    await freshPhone(ahmed.customerId, '+966500000150')
+    await asOrg(SEED.orgId, async (tx) => {
+      await tx.execute(sql`insert into branches (id, org_id, name) values (${branch}, ${SEED.orgId}, 'Olaya Branch')`)
+      await tx.execute(sql`insert into job_cards (id, org_id, branch_id, code, customer_id, customer_name, vehicle_label, service, status, stage)
+        values (${job}, ${SEED.orgId}, ${branch}, 'OTP-AWAY', ${ahmed.customerId}, 'Ahmed Al-Rashid', 'Toyota Camry 2022', 'maintenance', 'in_progress', 'estimate')`)
+      await tx.execute(sql`insert into estimates (id, org_id, branch_id, code, job_card_id, customer_id, customer_name, vehicle_label, subtotal_halalas, tax_halalas, total_halalas, status, submitted_by, approved_by, approved_at)
+        values (${estimate}, ${SEED.orgId}, ${branch}, 'EST-AWAY', ${job}, ${ahmed.customerId}, 'Ahmed Al-Rashid', 'Toyota Camry 2022', 10000, 1500, 11500, 'approved', ${ADVISOR}, ${MANAGER}, now())`)
+      await tx.execute(sql`insert into estimate_lines (id, org_id, branch_id, estimate_id, description, kind, qty, unit_price_halalas, sort)
+        values (${line}, ${SEED.orgId}, ${branch}, ${estimate}, 'Front brake pads', 'part', 1, 10000, 0)`)
+      await tx.execute(sql`insert into inspection_findings (id, org_id, branch_id, job_card_id, category, item, severity, estimate_line_id, review_status, check_requested_by, check_requested_at, supervisor_decided_by, supervisor_decided_at, advisor_released_by, advisor_released_at, customer_price_halalas)
+        values (${finding}, ${SEED.orgId}, ${branch}, ${job}, 'brakes', 'Front brakes', 'unsafe', ${line}, 'advisor_released', ${ADVISOR}, now(), ${MANAGER}, now(), ${ADVISOR}, now(), 10000)`)
+    })
+
+    /* The neighbour is still refused, as at the login's own branch. */
+    const neighbour = await tokenFor('customer', { sub: '01JEOTPFATIMAUSER00000001X', customerId: fatima.customerId })
+    expect((await requestOtp(estimate, neighbour)).statusCode).toBe(404)
+    expect((await signEstimate(estimate, neighbour, NO_CHALLENGE)).statusCode).toBe(404)
+
+    const bearer = await ahmedToken()
+    const requested = await requestOtp(estimate, bearer)
+    expect(requested.statusCode, requested.body).toBe(202)
+    const verified = await verifyOtp(estimate, bearer, challengeOf(requested), codes.codeFor('+966500000150') as string)
+    expect(verified.statusCode, verified.body).toBe(200)
+    const signed = await signEstimate(estimate, bearer, challengeOf(requested))
+    expect(signed.statusCode, signed.body).toBe(200)
+
+    const after = await asOrg(SEED.orgId, (tx) =>
+      one<{ signed: boolean; review: string; stage: string; evidence: string }>(
+        tx,
+        sql`select e.customer_signed_at is not null as signed, f.review_status as review, j.stage, v.branch_id as evidence
+              from estimates e
+              join inspection_findings f on f.id = ${finding}
+              join job_cards j on j.id = e.job_card_id
+              join approval_evidence v on v.estimate_id = e.id
+             where e.id = ${estimate}`,
+      ),
+    )
+    expect(after).toEqual({ signed: true, review: 'customer_approved', stage: 'repair', evidence: branch })
+  })
+
+  it('is approved from the approval page the app opens, with the code sent to the customer registered elsewhere', async () => {
+    const branch = '01JEOTPSECONDBRANCH000001X'
+    const job = ulid()
+    const estimate = ulid()
+    const line = ulid()
+    const vehicle = ulid()
+    const sender = ulid()
+    await freshPhone(ahmed.customerId, '+966500000151')
+    await asOrg(SEED.orgId, async (tx) => {
+      await tx.execute(sql`insert into users (id, org_id, branch_id, email, name, role)
+        values (${sender}, ${SEED.orgId}, ${SEED.mainBranchId}, ${`${sender.toLowerCase()}@example.sa`}, 'Huda Salem', 'advisor')`)
+      await tx.execute(sql`insert into vehicles (id, org_id, branch_id, customer_id, plate, make_model)
+        values (${vehicle}, ${SEED.orgId}, ${SEED.mainBranchId}, ${ahmed.customerId}, 'OTP 7788', 'Toyota Camry')`)
+      await tx.execute(sql`insert into job_cards (id, org_id, branch_id, code, customer_id, customer_name, vehicle_id, vehicle_label, service, status, stage)
+        values (${job}, ${SEED.orgId}, ${branch}, 'OTP-AWAY-2', ${ahmed.customerId}, 'Ahmed Al-Rashid', ${vehicle}, 'Toyota Camry 2022', 'maintenance', 'in_progress', 'estimate')`)
+      await tx.execute(sql`insert into estimates (id, org_id, branch_id, code, job_card_id, customer_id, customer_name, vehicle_id, vehicle_label, subtotal_halalas, tax_halalas, total_halalas, status, submitted_by)
+        values (${estimate}, ${SEED.orgId}, ${branch}, 'EST-AWAY-2', ${job}, ${ahmed.customerId}, 'Ahmed Al-Rashid', ${vehicle}, 'Toyota Camry 2022', 10000, 1500, 11500, 'sent', ${ADVISOR})`)
+      await tx.execute(sql`insert into estimate_lines (id, org_id, branch_id, estimate_id, description, kind, qty, unit_price_halalas, sort)
+        values (${line}, ${SEED.orgId}, ${branch}, ${estimate}, 'Front brake pads', 'part', 1, 10000, 0)`)
+      await tx.execute(sql`insert into approval_links (id, org_id, branch_id, customer_id, estimate_id, estimate_version, token_hash, expires_at, created_by)
+        values (${ulid()}, ${SEED.orgId}, ${branch}, ${ahmed.customerId}, ${estimate}, 1, 'sent-by-text', now() + interval '1 hour', ${sender})`)
+    })
+    const opened = await send('POST', `/customer-app/work/${job}/approval-link`, await ahmedToken())
+    expect(opened.statusCode, opened.body).toBe(201)
+    const token = new URL((opened.json() as { path: string }).path, 'http://x').searchParams.get('token')!
+    const open = (step: string, body: unknown) =>
+      app.inject({ method: 'POST', url: `/api/v1/public/estimates/${encodeURIComponent(token)}/${step}`, payload: body as object })
+
+    const page = await app.inject({ method: 'GET', url: `/api/v1/public/estimates/${encodeURIComponent(token)}` })
+    expect(page.statusCode, page.body).toBe(200)
+    expect(page.json()).toMatchObject({ customer: { name: 'Ahmed Al-Rashid' }, vehicle: { plate: 'OTP 7788' }, advisor: { name: 'Huda Salem' } })
+
+    const requested = await open('request-otp', {})
+    expect(requested.statusCode, requested.body).toBe(202)
+    const challengeId = challengeOf(requested)
+    const verified = await open('verify-otp', { challengeId, code: codes.codeFor('+966500000151') })
+    expect(verified.statusCode, verified.body).toBe(200)
+    const signed = await open('sign', { action: 'approve', challengeId, signatureShape: 'typed', fullName: 'Ahmed Al-Rashid', consent: true })
+    expect(signed.statusCode, signed.body).toBe(200)
+    expect((await estimateState(estimate)).customer_signed_at).not.toBeNull()
   })
 })
