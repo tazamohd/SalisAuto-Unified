@@ -24,6 +24,7 @@ import type { Database } from '../../db/client'
 import type { Principal, Tx } from '../../db/tenant'
 import type { RequestMeta } from '../../http/context'
 import { badRequest, conflict, forbidden, notFound, ruleViolated } from '../../http/errors'
+import { NOT_LINKED_TO_TECHNICIAN } from '../../http/refusals'
 import { requireDifferentApprover } from '../../security/permissions'
 import { readOrgDecision } from '../../services/org-decisions'
 import { assertTransition } from '../../writers/writers'
@@ -102,7 +103,13 @@ function requireApprover(principal: Principal, roles: readonly string[] | null, 
     )
   }
   if (!roles.includes(principal.role)) {
-    throw forbidden(`The ${principal.role} role is not one this organization lets approve part requests.`)
+    throw forbidden(
+      {
+        en: 'Your role is not one this organization lets approve part requests.',
+        ar: 'دورك ليس من الأدوار التي تسمح لها هذه المنشأة باعتماد طلبات القطع.',
+      },
+      `The ${principal.role} role is not one this organization lets approve part requests.`,
+    )
   }
   requireDifferentApprover(principal, row.requestedBy)
 }
@@ -154,7 +161,7 @@ export async function createRequest(
   }
 
   const tech = await repo.findTechnicianByUser(tx, principal.userId)
-  if (!tech) throw forbidden('This account is not linked to a technician record.')
+  if (!tech) throw forbidden(NOT_LINKED_TO_TECHNICIAN)
 
   /* The SKU names a part in this organization's own catalogue, and the server
    * resolves it rather than taking the technician's word for it: a request

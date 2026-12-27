@@ -339,7 +339,7 @@ function registerOne(app: FastifyInstance, deps: RouteDeps, def: CollectionDef):
       const principal = principalOf(request)
       requireCollectionPermission(principal, def, 'c')
       const elsewhere = CUSTOMER_CREATES_ELSEWHERE[def.key]
-      if (elsewhere && principal.scope === 'self') throw forbidden(elsewhere.en, elsewhere)
+      if (elsewhere && principal.scope === 'self') throw forbidden(elsewhere)
       blockedWhileImpersonating(principal)
       const parsed = collections.validateCreate(writer, request.body)
 

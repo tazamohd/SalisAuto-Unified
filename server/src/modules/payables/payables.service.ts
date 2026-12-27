@@ -108,7 +108,7 @@ const EDITED_BY_POSTER = {
  *  RLS, org-scoped: the read cannot see another tenant's rows. */
 async function requireNotAnEditor(tx: Tx, principal: Principal, billId: string): Promise<void> {
   if (await repo.hasEditedBill(tx, billId, principal.userId)) {
-    throw forbidden(EDITED_BY_POSTER.en, EDITED_BY_POSTER)
+    throw forbidden(EDITED_BY_POSTER)
   }
 }
 

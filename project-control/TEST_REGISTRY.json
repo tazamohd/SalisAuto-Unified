@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1399,
-    "cases": 13265,
+    "suites": 1401,
+    "cases": 13272,
     "byKind": {
       "INVENTORY_INTEGRITY": 504,
       "ACCESSIBILITY": 22,
       "E2E": 999,
       "FINANCIAL_INTEGRITY": 926,
       "SECURITY": 365,
-      "UNIT_OR_API": 9656,
+      "UNIT_OR_API": 9663,
       "DATA_FIDELITY": 27,
       "CONTRACT": 766
     }
@@ -27575,6 +27575,24 @@
         "callcenter",
         "frontdesk"
       ]
+    },
+    {
+      "id": "TS-APP-TESTS-UNIT-ERROR-WORDING-TEST-TS",
+      "file": "app/tests/unit/error-wording.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "the wording of a refused request"
+      ],
+      "cases": [
+        "is the Arabic half in an Arabic session, and keeps both",
+        "is the English half in an English session, not the API message",
+        "is the server message when no Arabic was sent",
+        "falls back when the server said nothing"
+      ],
+      "caseCount": 4,
+      "touches": [],
+      "touchesRoles": []
     },
     {
       "id": "TS-APP-TESTS-UNIT-ESTIMATE-ELIGIBILITY-TEST-TS",
@@ -60301,6 +60319,26 @@
         }
       ],
       "touchesRoles": []
+    },
+    {
+      "id": "TS-SERVER-TESTS-REFUSAL-BOTH-LANGUAGES-TEST-TS",
+      "file": "server/tests/refusal-both-languages.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "a refusal in both languages"
+      ],
+      "cases": [
+        "names the platform operator",
+        "tells an approver over their limit the amount and the limit",
+        "words a row the database refuses"
+      ],
+      "caseCount": 3,
+      "touches": [],
+      "touchesRoles": [
+        "owner",
+        "manager"
+      ]
     },
     {
       "id": "TS-SERVER-TESTS-REGISTERS-AH1-TEST-TS",

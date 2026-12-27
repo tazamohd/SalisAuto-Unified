@@ -20,7 +20,10 @@ import * as jobNotes from '../modules/job-notes/job-notes.service'
 
 function requireStaff(principal: Principal): void {
   if (principal.scope === 'self' || principal.scope === 'external') {
-    throw forbidden('Job card notes are for workshop staff.')
+    throw forbidden({
+      en: 'Job card notes are for workshop staff.',
+      ar: 'ملاحظات بطاقة العمل مخصصة لموظفي الورشة.',
+    })
   }
 }
 
