@@ -86,7 +86,7 @@ describe('estimate edits', () => {
     expect(read).toMatchObject({ status: 'draft', approvedBy: null })
 
     /* So an estimate nobody approved can never be invoiced. */
-    const invoiced = await api('owner').post('/api/v1/estimates/:id/invoice', { id: estimate.id }, { dueDate: '2026-12-31' })
+    const invoiced = await api('owner').post('/api/v1/estimates/:id/invoice', { id: estimate.id }, { dueDate: '2031-12-31' })
     expectStatus(invoiced, 422)
 
     /* The workflow states that are not decisions still move by edit. */
@@ -111,7 +111,7 @@ describe('approve → invoice', () => {
     expect(approved.status).toBe('approved')
     expectStatus(await api('advisor').patch('/api/v1/estimates/:id', { id: estimate.id }, { notes: 'late edit' }), 409)
 
-    const invoiced = await api('accountant').post('/api/v1/estimates/:id/invoice', { id: estimate.id }, { dueDate: '2026-12-31' }, {
+    const invoiced = await api('accountant').post('/api/v1/estimates/:id/invoice', { id: estimate.id }, { dueDate: '2031-12-31' }, {
       headers: { 'idempotency-key': idemKey('est-inv') },
     })
     const invoice = expectStatus(invoiced, 201)
@@ -122,7 +122,7 @@ describe('approve → invoice', () => {
       totalHalalas: estimate.totalHalalas,
       status: 'draft',
     })
-    const again = await api('accountant').post('/api/v1/estimates/:id/invoice', { id: estimate.id }, { dueDate: '2026-12-31' }, {
+    const again = await api('accountant').post('/api/v1/estimates/:id/invoice', { id: estimate.id }, { dueDate: '2031-12-31' }, {
       headers: { 'idempotency-key': idemKey('est-inv') },
     })
     expectStatus(again, 409)

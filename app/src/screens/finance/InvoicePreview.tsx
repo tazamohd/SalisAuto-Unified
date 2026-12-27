@@ -9,6 +9,7 @@ import { useSession } from '@/providers/SessionProvider'
 import { useCollection, useEntity, MAX_PAGE_SIZE } from '@/data/useCollection'
 import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { InvoiceStatusBadge } from './Invoices'
+import { invoiceIsLate } from './invoice-status'
 import { fromHalalas, invoiceMoney, lineUnitHalalas, roundHalfUp } from './money'
 
 /** The print/PDF-oriented view of one invoice — the document a customer keeps.
@@ -143,7 +144,7 @@ export function InvoicePreview() {
       title={String(invoice.id)}
       titleCode
       subtitle={t('Tax invoice')}
-      status={<InvoiceStatusBadge status={invoice.status} />}
+      status={<InvoiceStatusBadge status={invoice.status} late={invoiceIsLate(invoice)} />}
       actions={
         <Button size={isMobile ? 'sm' : 'md'} onClick={() => window.print()}>
           <Icon name="Printer" size={15} />

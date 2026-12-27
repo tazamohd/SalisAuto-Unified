@@ -52,7 +52,7 @@ async function issuedInvoice(opts: { issue?: boolean } = {}): Promise<{ _id: str
     owner,
     {
       customerName: 'Debit Test Customer',
-      dueDate: '2026-12-31',
+      dueDate: '2031-12-31',
       lines: [{ description: 'Brake pads', kind: 'part', qty: 2, unitPriceHalalas: 18_500 }],
     },
     key('inv'),

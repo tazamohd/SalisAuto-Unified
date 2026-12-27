@@ -1,5 +1,6 @@
 import { StatusChip, type StatusTone } from '@/components/ui/StatusChip'
 import { usePreferences } from '@/providers/PreferencesProvider'
+import { INVOICE_STATUS_LABEL } from '@/screens/finance/invoice-status'
 
 /** Status pills for the registry screens — customers, vehicles, fleets,
  *  estimates and the invoice rows a customer's detail page lists.
@@ -55,10 +56,15 @@ export function FleetContractBadge({ value }: { value: string }) {
   )
 }
 
-/** Invoice settlement, as the customer's detail page lists it. */
-export function InvoiceStatusBadge({ value }: { value: string }) {
+/** Invoice settlement, as the customer's own pages list it: one word, so a late
+ *  invoice reads "Overdue" (`invoiceIsLate`) in place of unpaid or partial. An
+ *  invoice that was credited or cancelled asks for nothing and must not read as
+ *  unpaid. */
+export function InvoiceStatusBadge({ value, late = false }: { value: string; late?: boolean }) {
   if (value === 'paid') return <TintBadge tint="done" label="Paid" />
-  if (value === 'overdue') return <TintBadge tint="orange" label="Overdue" />
+  if (value === 'credited') return <TintBadge tint="slate" label={INVOICE_STATUS_LABEL.credited} />
+  if (value === 'cancelled') return <TintBadge tint="slate" label="Cancelled" />
+  if (late || value === 'overdue') return <TintBadge tint="orange" label="Overdue" />
   if (value === 'partial') return <TintBadge tint="bright" label="Partial" />
   return <TintBadge tint="orange" label="Unpaid" />
 }
