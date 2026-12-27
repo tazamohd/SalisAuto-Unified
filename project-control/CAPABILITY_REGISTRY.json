@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-26",
+  "generatedAt": "2026-12-27",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -402,7 +402,6 @@
         "D-Estimates",
         "D-JobCardDetail",
         "D-JobCards",
-        "D-JobDetail",
         "D-OBDDiagnostics",
         "D-Smart-Damage-Assessment",
         "D-WorkshopCheckIn",
@@ -441,7 +440,8 @@
         "F-058",
         "F-090",
         "F-091",
-        "F-207"
+        "F-207",
+        "R-job-detail"
       ],
       "dataBackedScreens": 50,
       "entities": [

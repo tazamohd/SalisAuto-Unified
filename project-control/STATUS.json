@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-12-26",
+  "generatedAt": "2026-12-27",
   "totals": {
     "capabilities": 474,
-    "product": 406,
+    "product": 405,
     "referenceOnly": 28,
     "externalDependency": 33,
-    "redirect": 7,
+    "redirect": 8,
     "rendered": 474,
     "placeholder": 0,
     "designedMobileOwed": 0,
@@ -30,13 +30,13 @@
     "goldenPathsPassing": 23,
     "goldenPathsFailing": 0,
     "goldenPathsUnwritten": 0,
-    "crudCreate": 74,
+    "crudCreate": 75,
     "crudRead": 241,
     "crudUpdate": 78,
     "crudDelete": 48,
     "unregisteredDesigns": 0,
     "orphanScreenFiles": 0,
-    "productionReady": 369
+    "productionReady": 368
   },
   "statusLadder": {
     "note": "Cumulative rungs from app/scripts/build-registry.mjs. REFERENCE_ONLY and REDIRECT are categories rather than rungs, and BLOCKED replaces whatever rung an entry with an open blocker would otherwise hold.",
@@ -46,10 +46,10 @@
       "DATA_BACKED": 0,
       "TESTED": 0,
       "VISUAL_VERIFIED": 0,
-      "PRODUCTION_READY": 369,
+      "PRODUCTION_READY": 368,
       "BLOCKED": 33,
       "REFERENCE_ONLY": 28,
-      "REDIRECT": 7
+      "REDIRECT": 8
     },
     "topRung": {
       "capabilitiesOneRungBelow": 0,

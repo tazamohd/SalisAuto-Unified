@@ -346,7 +346,7 @@ export function CustomerDetail() {
           </>
         ),
         dot: job.st === 'completed' || job.st === 'delivered' ? 'done' : 'blue',
-        to: `/job-detail?id=${encodeURIComponent(job.id)}`,
+        to: `/job-card-detail?id=${encodeURIComponent(job.id)}`,
       }),
     ),
     ...billed

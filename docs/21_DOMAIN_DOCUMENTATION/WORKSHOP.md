@@ -12,7 +12,7 @@
 
 # Domain — Workshop operations
 
-**Status:** GENERATED · **Capability:** CAP-WORKSHOP · **Sources as of:** 2026-12-26
+**Status:** GENERATED · **Capability:** CAP-WORKSHOP · **Sources as of:** 2026-12-27
 
 ## Purpose and scope
 
@@ -618,7 +618,6 @@ stateDiagram-v2
 | D-Estimates | `/estimates` | app | data-backed | yes | yes | yes | verified | yes |
 | D-JobCardDetail | `/job-card-detail` | app | data-backed | yes | yes | yes | verified | yes |
 | D-JobCards | `/job-cards` | app | data-backed | yes | yes | yes | verified | yes |
-| D-JobDetail | `/job-detail` | app | data-backed | yes | yes | yes | verified | yes |
 | D-OBDDiagnostics | `/obddiagnostics` | app | data-backed | yes | yes | yes | verified | yes |
 | D-Smart-Damage-Assessment | `/smart-damage-assessment` | app | data-backed | yes | yes | yes | verified | yes |
 | D-WorkshopCheckIn | `/workshop-check-in` | app | data-backed | yes | yes | yes | verified | yes |
@@ -658,6 +657,7 @@ stateDiagram-v2
 | F-090 | `/technician-portal-dashboard` | app | data-backed | yes | yes | yes | verified | yes |
 | F-091 | `/technician-portal-my-jobs` | app | data-backed | yes | yes | yes | verified | yes |
 | F-207 | `/drone-inspection` | app | external dependency | — | — | — | verified | yes |
+| R-job-detail | `/job-detail` | app | data-backed | yes | yes | yes | verified | yes |
 
 ## Known gaps in this domain
 

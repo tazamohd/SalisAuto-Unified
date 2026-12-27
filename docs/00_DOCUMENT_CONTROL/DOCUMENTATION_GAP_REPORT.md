@@ -8,7 +8,7 @@
 
 # Documentation gap report
 
-**Sources as of:** 2026-12-26
+**Sources as of:** 2026-12-27
 
 This report exists to be read before anything else in the set is relied on. It is generated, so it cannot be quietly improved by editing it.
 
@@ -29,7 +29,7 @@ This report exists to be read before anything else in the set is relied on. It i
 | Screens registered and mapped to a capability | 474 of 474 |
 | Screens wired to the live API | 361 of 474 |
 | Product screens still to connect (no backend collection, or reading fixtures) | 1 of 474 |
-| Test suites catalogued | 1389 containing 13207 cases |
+| Test suites catalogued | 1391 containing 13211 cases |
 | Capabilities with no linked test suite | 1 |
 | Canonical registers at least 3 days behind the newest | 6 of 9 |
 | Direct contradictions between registers | 2 |
@@ -150,16 +150,16 @@ One of them is closed only in part, and says so rather than reading as finished:
 
 ## The canonical registers disagree with each other
 
-The registries under `project-control/` are each generated at their own time by their own tooling, and nothing makes them agree. The newest is `BLOCKERS.json` at 2026-12-26; 6 registers are at least 3 days behind it.
+The registries under `project-control/` are each generated at their own time by their own tooling, and nothing makes them agree. The newest is `BLOCKERS.json` at 2026-12-27; 6 registers are at least 3 days behind it.
 
 | Register | Generated | Days behind the newest |
 | --- | --- | --- |
-| `project-control/FINDINGS.json` | 2026-09-22 | 95 |
-| `project-control/DEPENDENCIES.json` | 2026-09-25 | 92 |
-| `project-control/BASELINE.json` | 2026-09-26 | 91 |
-| `project-control/RISK_REGISTER.json` | 2026-10-05 | 82 |
-| `project-control/GOLDEN_PATHS.json` | 2026-12-22 | 4 |
-| `project-control/RELEASE_GATES.json` | 2026-12-22 | 4 |
+| `project-control/FINDINGS.json` | 2026-09-22 | 96 |
+| `project-control/DEPENDENCIES.json` | 2026-09-25 | 93 |
+| `project-control/BASELINE.json` | 2026-09-26 | 92 |
+| `project-control/RISK_REGISTER.json` | 2026-10-05 | 83 |
+| `project-control/GOLDEN_PATHS.json` | 2026-12-22 | 5 |
+| `project-control/RELEASE_GATES.json` | 2026-12-22 | 5 |
 
 Staleness alone would be tolerable. These are direct contradictions — one register quoting another's numbers from an earlier state, and reading as authoritative while disagreeing with the register it cites:
 

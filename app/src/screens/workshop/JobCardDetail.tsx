@@ -1,4 +1,4 @@
-import { useId, type ReactNode } from 'react'
+import { useId, useState, type ReactNode } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
 import { useQuery } from '@tanstack/react-query'
 import type { JobPartRequestRow } from '@contract'
@@ -28,6 +28,7 @@ import { CloseJobCardButton } from './CloseJobCard'
 import { isJobStage, railIndexFor, railLabelFor, jobStatusFor, nextStageOf, stageScreenFor, type JobRow, type JobStatusSummary } from './stages'
 import { useJobStage } from './useJobStage'
 import { AdvanceButton, JobCardMenu } from './JobCardHeaderActions'
+import { JobCardForm } from './JobCardForm'
 import { ChosenJob } from './ChosenJob'
 import { StageNotice } from './StageNotice'
 import { jobDeletable } from './job-delete'
@@ -40,6 +41,7 @@ import {
   ActivityCard,
   Cell,
   CustomerPanel,
+  EvidencePanel,
   ExpectedDone,
   Figure,
   NOT_RECORDED,
@@ -115,6 +117,10 @@ function JobCardForJob() {
   const isMobile = useIsMobile()
   const [params] = useSearchParams()
   const stageController = useJobStage()
+  /* Editing the card's own fields — the grant the retired job screen offered
+   * (`jobcards:e`). The form is the same one the board opens for a new card,
+   * so a card is written the same way wherever it is written from. */
+  const [editing, setEditing] = useState(false)
 
   /* Fetched by the id the link carries — the server resolves the job's code
    * (`JOB…`) or its ULID. Never found in `useCollection('jobs')`, which is
@@ -313,6 +319,15 @@ function JobCardForJob() {
       }}
     />
   )
+  /* The one Edit action both layouts draw; a role without `jobcards:e` is
+   * offered no button the server would refuse. */
+  const editAction = can('jobcards', 'e') ? (
+    <Button variant="secondary" size="md" icon="Pencil" onClick={() => setEditing(true)}>
+      {t('Edit')}
+    </Button>
+  ) : null
+  const cardForm = <JobCardForm open={editing} onClose={() => setEditing(false)} job={job} />
+
   const shared: SharedProps = {
     job,
     customer,
@@ -361,6 +376,8 @@ function JobCardForJob() {
         </Button>
       ) : null,
     advance,
+    editAction,
+    cardForm,
     /* Never on a card past QC: the shared rule the server's delete guard
      * applies, so the menu does not offer what would be refused. */
     menu: <JobCardMenu job={job} mayDelete={chosen && can('jobcards', 'd') && jobDeletable(job)} />,
@@ -408,6 +425,7 @@ function JobCardForJob() {
               </Button>
             ) : null}
             {shared.requestParts}
+            {shared.editAction}
             {advance(false)}
             {shared.menu}
           </div>
@@ -452,8 +470,10 @@ function JobCardForJob() {
           <CustomerPanel job={job} customer={customer} vehicle={vehicle} estimate={approvedEstimate} hideContact={hideContact} />
           <CostSummary invoice={invoice} invoiceRead={invoiceRead} job={job} heading />
           <ActivityCard job={job} rows={workRows} estimate={approvedEstimate} />
+          <EvidencePanel jobCardId={job._id ?? job.id} />
         </aside>
       </div>
+      {shared.cardForm}
     </div>
   )
 }
@@ -588,6 +608,8 @@ function MobileLayout({
   messageCustomer,
   requestParts,
   advance,
+  editAction,
+  cardForm,
   menu,
 }: SharedProps & { stageLabel: string }) {
   const { t, rtl } = usePreferences()
@@ -620,6 +642,7 @@ function MobileLayout({
 
       <div className="flex flex-col gap-3 p-4">
         {notice}
+        {editAction}
         <NextStep job={job} invoice={invoice} chosen={chosen} message={messageCustomer}>
           {advance(true)}
         </NextStep>
@@ -694,6 +717,7 @@ function MobileLayout({
         <PartsPanel parts={issuedParts} read={partsRead} />
         {chosen ? <PartWarrantyPanel jobCardId={job._id} lines={lines} /> : null}
         <CostSummary invoice={invoice} invoiceRead={invoiceRead} job={job} heading />
+        <EvidencePanel jobCardId={job._id ?? job.id} />
         <CustomerPanel job={job} customer={customer} vehicle={vehicle} estimate={estimate} hideContact={hideContact} />
         {requestParts}
         {/* Past delivery there is no bottom bar to hold the message button. */}
@@ -702,6 +726,7 @@ function MobileLayout({
             {messageCustomer.label}
           </Button>
         ) : null}
+        {cardForm}
       </div>
     </div>
   )
@@ -898,6 +923,10 @@ interface SharedProps {
   messageCustomer?: MessageAction
   requestParts: ReactNode
   advance: (secondary: boolean) => ReactNode
+  /** The Edit action when the role holds `jobcards:e`, else null. */
+  editAction: ReactNode
+  /** The edit form, mounted closed and opened by Edit. */
+  cardForm: ReactNode
   menu: ReactNode
   stepSecondary: boolean
 }

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-26",
+  "generatedAt": "2026-12-27",
   "generator": "tools/docs/generators/control.mjs",
   "statusValues": [
     "MISSING",
@@ -1828,7 +1828,7 @@
     {
       "path": "21_DOMAIN_DOCUMENTATION/WORKSHOP.md",
       "section": "21_DOMAIN_DOCUMENTATION",
-      "bytes": 40207,
+      "bytes": 40208,
       "lines": 679,
       "type": "GENERATED",
       "archived": false,
@@ -1927,8 +1927,8 @@
     {
       "path": "27_TESTING_VALIDATION/TEST_CATALOG.md",
       "section": "27_TESTING_VALIDATION",
-      "bytes": 120467,
-      "lines": 1435,
+      "bytes": 120609,
+      "lines": 1437,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -3995,7 +3995,7 @@
     {
       "path": "SALIS_AUTO_MASTER_MATRIX.md",
       "section": "(root)",
-      "bytes": 71538,
+      "bytes": 71531,
       "lines": 483,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,

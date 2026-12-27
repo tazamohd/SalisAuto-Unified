@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-26",
+  "generatedAt": "2026-12-27",
   "domains": [
     {
       "id": "workshop",
@@ -91,15 +91,6 @@
         {
           "name": "JobCards",
           "route": "/job-cards",
-          "status": "built",
-          "mobile": "designed",
-          "mobileDone": true,
-          "source": "design",
-          "category": "PRODUCT"
-        },
-        {
-          "name": "JobDetail",
-          "route": "/job-detail",
           "status": "built",
           "mobile": "designed",
           "mobileDone": true,
@@ -465,6 +456,15 @@
           "mobileDone": true,
           "source": "design",
           "category": "PRODUCT"
+        },
+        {
+          "name": "Job Detail",
+          "route": "/job-detail",
+          "status": "built",
+          "mobile": "designed",
+          "mobileDone": true,
+          "source": "design",
+          "category": "REDIRECT"
         }
       ]
     },

@@ -1,18 +1,18 @@
 {
   "total": 474,
   "counts": {
-    "DONE": 405,
+    "DONE": 404,
     "POST-MVP": 28,
     "EXTERNAL DEPENDENCY": 9,
     "FUTURE": 24,
-    "MVP GAP": 8
+    "MVP GAP": 9
   },
   "scopeClasses": {
     "MVP": 307,
     "FULL": 139,
     "REFERENCE": 28
   },
-  "generatedAt": "2026-12-26",
+  "generatedAt": "2026-12-27",
   "capabilitySlices": [
     {
       "capability": "CAP-ACCOUNTING",
@@ -353,7 +353,7 @@
       },
       {
         "id": "GP-MVP-02",
-        "screens": 29,
+        "screens": 28,
         "endpoints": 46,
         "capabilities": [
           "CAP-BILLING",
