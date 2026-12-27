@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1392,
-    "cases": 13227,
+    "suites": 1393,
+    "cases": 13232,
     "byKind": {
       "INVENTORY_INTEGRITY": 504,
       "ACCESSIBILITY": 22,
       "E2E": 992,
       "FINANCIAL_INTEGRITY": 926,
       "SECURITY": 365,
-      "UNIT_OR_API": 9625,
+      "UNIT_OR_API": 9630,
       "DATA_FIDELITY": 27,
       "CONTRACT": 766
     }
@@ -62917,6 +62917,52 @@
         "customer",
         "owner",
         "qc"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-TECHNICIAN-BOOKINGS-TEST-TS",
+      "file": "server/tests/technician-bookings.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "what a technician sees",
+        "what everyone else sees is as before"
+      ],
+      "cases": [
+        "lists the bookings given to them and the ones they made, and no others",
+        "answers 404 for every other booking, and counts only their own",
+        "changes nothing of a colleague, even below the routes",
+        "shows a customer only their own",
+        "still refuses a role without appointments"
+      ],
+      "caseCount": 5,
+      "touches": [
+        {
+          "method": "GET",
+          "path": "/appointments",
+          "norm": "appointments"
+        },
+        {
+          "method": "GET",
+          "path": "/appointments/${booking[name]}",
+          "norm": "appointments/*"
+        },
+        {
+          "method": "GET",
+          "path": "/appointments/counts",
+          "norm": "appointments/counts"
+        }
+      ],
+      "touchesRoles": [
+        "technician",
+        "owner",
+        "superadmin",
+        "manager",
+        "advisor",
+        "frontdesk",
+        "callcenter",
+        "customer",
+        "accountant"
       ]
     },
     {

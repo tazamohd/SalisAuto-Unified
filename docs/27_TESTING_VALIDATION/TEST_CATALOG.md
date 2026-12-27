@@ -12,7 +12,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-12-27
 
-1392 spec files containing 13227 test cases.
+1393 spec files containing 13232 test cases.
 
 ## What this document claims, and what it does not
 
@@ -22,7 +22,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
-| UNIT_OR_API | 1011 | 9625 | Handler behaviour, repository seam, presentation |
+| UNIT_OR_API | 1012 | 9630 | Handler behaviour, repository seam, presentation |
 | E2E | 157 | 992 | Whole journeys through the browser, including content assertions |
 | FINANCIAL_INTEGRITY | 86 | 926 | Money arithmetic, VAT, invoice and payment consistency |
 | CONTRACT | 68 | 766 | The shared rule functions both sides depend on |
@@ -35,7 +35,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Surface | Suites | Cases |
 | --- | --- | --- |
-| server | 472 | 5983 |
+| server | 473 | 5988 |
 | app | 692 | 5713 |
 | browser | 176 | 1124 |
 
@@ -1377,6 +1377,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `server/tests/technician-active.test.ts` | UNIT_OR_API | 3 | technician, owner |
 | `server/tests/technician-assigned-count.test.ts` | UNIT_OR_API | 14 | technician, manager, owner |
 | `server/tests/technician-board.test.ts` | UNIT_OR_API | 14 | technician, parts, manager, advisor, accountant, customer, owner, qc |
+| `server/tests/technician-bookings.test.ts` | UNIT_OR_API | 5 | technician, owner, superadmin, manager, advisor, frontdesk, callcenter, customer, accountant |
 | `server/tests/technician-kpis-series.test.ts` | UNIT_OR_API | 2 | — |
 | `server/tests/technician-kpis.test.ts` | UNIT_OR_API | 7 | technician, hr, manager |
 | `server/tests/technician-leaderboard.test.ts` | UNIT_OR_API | 9 | manager, owner, advisor, technician, qc, frontdesk, supplier, hr, accountant |
