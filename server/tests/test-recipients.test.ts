@@ -1,0 +1,140 @@
+/** The guard that keeps a test environment from texting a real customer
+ *  (`integrations/test-recipients.ts`). Providers are faked at the fetch
+ *  boundary: a refused number must produce no request at all, so every refusal
+ *  here also asserts an empty call list. */
+import { describe, expect, it } from 'vitest'
+import { APP_ENVS } from '../src/env'
+import { ApiError } from '../src/http/errors'
+import { loadIntegrationConfig } from '../src/integrations/config'
+import { messagingStatus, messagingTransportFor, type MessageLedger } from '../src/integrations/messaging'
+import { RecipientNotAllowed, recipientPolicyFor, smsClientFor } from '../src/integrations/test-recipients'
+
+const TESTER = '+966500000001'
+const CUSTOMER = '+966555123456'
+
+const PROVIDERS: Record<string, Record<string, string>> = {
+  unifonic: {
+    MESSAGING_TRANSPORT: 'unifonic',
+    MESSAGING_PROVIDER_URL: 'https://unifonic.invalid',
+    MESSAGING_PROVIDER_TOKEN: 'app-sid',
+    MESSAGING_SENDER_ID: 'SALISAUTO',
+    MESSAGING_WEBHOOK_SECRET: 'webhook-secret',
+    WHATSAPP_PROVIDER_URL: 'https://unifonic.invalid',
+    WHATSAPP_PUBLIC_ID: 'public-id',
+    WHATSAPP_SECRET: 'whatsapp-secret',
+  },
+  twilio: {
+    MESSAGING_TRANSPORT: 'twilio',
+    TWILIO_ACCOUNT_SID: 'AC00000000000000000000000000000000',
+    TWILIO_AUTH_TOKEN: 'auth-token',
+    TWILIO_FROM: '+15005550006',
+    TWILIO_API_BASE: 'https://twilio.invalid',
+    TWILIO_VERIFY_SERVICE_SID: 'VA00000000000000000000000000000000',
+    TWILIO_VERIFY_API_BASE: 'https://verify.invalid',
+  },
+  msegat: {
+    MESSAGING_TRANSPORT: 'msegat',
+    MSEGAT_USERNAME: 'workshop',
+    MSEGAT_API_KEY: 'api-key',
+    MSEGAT_SENDER: 'SALIS',
+    MSEGAT_API_BASE: 'https://msegat.invalid/gw',
+  },
+  smsgate: {
+    MESSAGING_TRANSPORT: 'smsgate',
+    SMSGATE_API_BASE: 'https://smsgate.invalid',
+    SMSGATE_USERNAME: 'ABCDEF',
+    SMSGATE_PASSWORD: 'password',
+  },
+}
+
+function countingFetch() {
+  const calls: string[] = []
+  const fetchImpl = (async (url: string | URL | Request) => {
+    calls.push(String(url))
+    return new Response(JSON.stringify({ id: 'message-1', state: 'Pending' }), { status: 202 })
+  }) as typeof fetch
+  return { calls, fetchImpl }
+}
+
+const config = (env: Record<string, string>) => loadIntegrationConfig(env as NodeJS.ProcessEnv)
+
+describe('who a live provider may message outside production', () => {
+  for (const [provider, env] of Object.entries(PROVIDERS)) {
+    it(`${provider}: refuses every number while the list is blank, without calling the provider`, async () => {
+      const { calls, fetchImpl } = countingFetch()
+      const loaded = config(env)
+      const client = smsClientFor(loaded, recipientPolicyFor(loaded, 'stage'), fetchImpl)!
+      await expect(client.sendSms(CUSTOMER, 'hello')).rejects.toBeInstanceOf(RecipientNotAllowed)
+      await expect(client.sendWhatsAppTemplate(CUSTOMER, 'salis_otp', 'ar', ['1'])).rejects.toBeInstanceOf(RecipientNotAllowed)
+      expect(calls).toEqual([])
+    })
+  }
+
+  it('holds the Twilio Verify code path to the same list', async () => {
+    const { calls, fetchImpl } = countingFetch()
+    const loaded = config({ ...PROVIDERS.twilio!, MESSAGING_TEST_RECIPIENTS: TESTER })
+    const client = smsClientFor(loaded, recipientPolicyFor(loaded, 'stage'), fetchImpl)!
+    expect(client.verify).toBeDefined()
+    await expect(client.verify!.send(CUSTOMER, '123456', 'ar')).rejects.toBeInstanceOf(RecipientNotAllowed)
+    expect(calls).toEqual([])
+  })
+
+  it('sends to a listed number however it is written, and still to no other', async () => {
+    const { calls, fetchImpl } = countingFetch()
+    const loaded = config({ ...PROVIDERS.smsgate!, MESSAGING_TEST_RECIPIENTS: ` 0500000001 , +966 50 000 0002,` })
+    const client = smsClientFor(loaded, recipientPolicyFor(loaded, 'stage'), fetchImpl)!
+    await client.sendSms(TESTER, 'one')
+    await client.sendSms('00966500000002', 'two')
+    expect(calls).toHaveLength(2)
+    await expect(client.sendSms(CUSTOMER, 'three')).rejects.toBeInstanceOf(RecipientNotAllowed)
+    expect(calls).toHaveLength(2)
+  })
+
+  it('applies in every environment that is not production', async () => {
+    const loaded = config(PROVIDERS.smsgate!)
+    for (const appEnv of APP_ENVS.filter((env) => env !== 'production')) {
+      const policy = recipientPolicyFor(loaded, appEnv)
+      expect(policy, appEnv).not.toBeNull()
+      expect(policy!.size, appEnv).toBe(0)
+    }
+  })
+
+  it('says so in Arabic and English, names no number, and is a 503', () => {
+    const error = new RecipientNotAllowed()
+    expect(error).toBeInstanceOf(ApiError)
+    expect(error.code).toBe('external_dependency_unavailable')
+    expect(error.messages).toEqual({ en: expect.stringMatching(/test environment/), ar: expect.stringMatching(/بيئة اختبار/) })
+  })
+
+  it('refuses a list entry that is not a phone number, by position and without printing it', () => {
+    const loaded = config({ MESSAGING_TEST_RECIPIENTS: `${TESTER},not-a-number` })
+    expect(() => recipientPolicyFor(loaded, 'stage')).toThrow(/entry 2/)
+    expect(() => recipientPolicyFor(loaded, 'stage')).not.toThrow(/not-a-number/)
+  })
+
+  it('is visible on the messaging status, and absent from it in production', () => {
+    const { fetchImpl } = countingFetch()
+    const ledger = {} as MessageLedger
+    const loaded = config({ ...PROVIDERS.smsgate!, MESSAGING_TEST_RECIPIENTS: TESTER })
+    const stage = messagingTransportFor(loaded, { client: smsClientFor(loaded, recipientPolicyFor(loaded, 'stage'), fetchImpl)!, ledger })
+    expect(messagingStatus(loaded, stage).state).toContain('only the 1 number(s) in MESSAGING_TEST_RECIPIENTS')
+
+    const live = config(PROVIDERS.smsgate!)
+    const production = messagingTransportFor(live, { client: smsClientFor(live, recipientPolicyFor(live, 'production'), fetchImpl)!, ledger })
+    expect(messagingStatus(live, production).state).not.toContain('MESSAGING_TEST_RECIPIENTS')
+  })
+})
+
+describe('production', () => {
+  it('messages any number', async () => {
+    const { calls, fetchImpl } = countingFetch()
+    const loaded = config(PROVIDERS.smsgate!)
+    await smsClientFor(loaded, recipientPolicyFor(loaded, 'production'), fetchImpl)!.sendSms(CUSTOMER, 'hello')
+    expect(calls).toHaveLength(1)
+  })
+
+  it('refuses to boot with a test list, which would hold customers’ messages back', () => {
+    const loaded = config({ MESSAGING_TEST_RECIPIENTS: TESTER })
+    expect(() => recipientPolicyFor(loaded, 'production')).toThrow(/MESSAGING_TEST_RECIPIENTS must be empty/)
+  })
+})

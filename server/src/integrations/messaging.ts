@@ -102,6 +102,9 @@ export interface MessagingResult {
 export interface MessagingTransport {
   readonly name: string
   readonly configured: boolean
+  /** Outside production, how many numbers this transport may reach at all
+   *  (`test-recipients.ts`). Absent when it may reach any. */
+  readonly testRecipients?: number
   dispatch(message: MessagingDispatch): Promise<MessagingResult>
   /** Sends one appointment reminder. Optional so an existing transport that
    *  predates reminders keeps compiling; a transport without it is treated as
@@ -301,6 +304,8 @@ export interface UnifonicClient {
   sendSms(to: string, body: string): Promise<{ messageId: string | null }>
   sendWhatsAppTemplate(to: string, template: string, locale: Locale, params: string[]): Promise<{ messageId: string | null }>
   readonly whatsapp: boolean
+  /** How many numbers a client held to the test list may reach. */
+  readonly testRecipients?: number
   /** Present only when one-time codes go through a code-delivery service
    *  (Twilio Verify) instead of a plain SMS. */
   readonly verify?: CodeDelivery
@@ -817,6 +822,7 @@ export function unifonicMessagingTransport(
   return {
     name: provider,
     configured: true,
+    ...(client.testRecipients === undefined ? {} : { testRecipients: client.testRecipients }),
     async dispatch(message) {
       if (message.kind === 'message') return sendOne(message)
       const recipients = message.recipients ?? []
@@ -899,12 +905,16 @@ export function messagingStatus(config: IntegrationConfig, transport: MessagingT
   const twilio = config.MESSAGING_TRANSPORT === 'twilio'
   const msegat = config.MESSAGING_TRANSPORT === 'msegat'
   const smsgate = config.MESSAGING_TRANSPORT === 'smsgate'
+  const restricted =
+    transport.configured && transport.testRecipients !== undefined
+      ? `; test environment: only the ${transport.testRecipients} number(s) in MESSAGING_TEST_RECIPIENTS can be reached`
+      : ''
   return {
     id: 'messaging',
     configured: transport.configured,
     requires: smsKeysFor(config),
     state:
-      transport.name === 'unifonic'
+      (transport.name === 'unifonic'
         ? `live: Unifonic SMS${config.whatsappConfigured ? ' and WhatsApp' : ' (WhatsApp not configured)'}; ` +
           `${config.MESSAGING_PER_NUMBER_PER_HOUR} messages per number per hour`
         : transport.name === 'twilio'
@@ -917,7 +927,7 @@ export function messagingStatus(config: IntegrationConfig, transport: MessagingT
                 ? 'mock transport: dispatch accepted deterministically, no provider is called'
                 : config.MESSAGING_TRANSPORT === 'unifonic' || twilio || msegat || smsgate
                   ? `unconfigured: MESSAGING_TRANSPORT=${config.MESSAGING_TRANSPORT} but ${config.missing.messaging.join(', ')} missing`
-                  : 'unconfigured: campaign, automation and reminder dispatch refuse with 503 until a provider is deployed',
+                  : 'unconfigured: campaign, automation and reminder dispatch refuse with 503 until a provider is deployed') + restricted,
     dependency: twilio
       ? 'SMS provider (Twilio)'
       : msegat

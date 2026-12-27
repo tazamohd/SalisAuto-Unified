@@ -37,6 +37,13 @@ const WA = { publicId: 'wa-public-id', secret: 'wa-secret' }
 const WEBHOOK_SECRET = 'unifonic-webhook-secret'
 const SMTP_CREDS = { user: 'mailer', pass: 'mail-password' }
 
+/** The live app texts only the numbers on `MESSAGING_TEST_RECIPIENTS`, which is
+ *  read once at boot, so the suite's numbers are drawn up front. */
+const TEST_NUMBERS = Array.from(
+  { length: 40 },
+  (_, index) => `05${String(Math.floor(Math.random() * 1e6)).padStart(6, '0')}${String(index).padStart(2, '0')}`,
+)
+
 let harness: Harness
 let unifonic: UnifonicMock
 let smtp: SmtpMock
@@ -67,6 +74,7 @@ beforeAll(async () => {
     WHATSAPP_PUBLIC_ID: WA.publicId,
     WHATSAPP_SECRET: WA.secret,
     MESSAGING_PER_NUMBER_PER_HOUR: '3',
+    MESSAGING_TEST_RECIPIENTS: TEST_NUMBERS.join(','),
     OTP_TRANSPORT: 'live',
     EMAIL_TRANSPORT: 'smtp',
     SMTP_HOST: smtp.host,
@@ -106,9 +114,12 @@ async function rows<T>(statement: ReturnType<typeof sql>): Promise<T[]> {
   return withAuthPlane(harness.handle.db, async (tx) => (await tx.execute(statement)) as unknown as T[])
 }
 
-/** A random Saudi mobile, so tests never share a rate-limit bucket. */
+/** The next unused test number, so tests never share a rate-limit bucket. */
+let numbersUsed = 0
 function mobile(): string {
-  return `05${String(Math.floor(Math.random() * 1e8)).padStart(8, '0')}`
+  const number = TEST_NUMBERS[numbersUsed++]
+  if (!number) throw new Error('TEST_NUMBERS is used up: make it longer')
+  return number
 }
 
 /** Decodes a raw RFC 5322 message's quoted-printable and base64 bodies into
