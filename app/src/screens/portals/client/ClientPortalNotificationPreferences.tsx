@@ -6,6 +6,7 @@ import { Icon } from '@/components/ui/Icon'
 import { Toggle } from '@/components/ui/Toggle'
 import { EmptyState, Loading } from '@/components/ui/States'
 import { useIsMobile } from '@/lib/useMediaQuery'
+import { formatDate } from '@/lib/format'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import {
   customerNotificationPreferencesApi,
@@ -234,7 +235,7 @@ export function ClientPortalNotificationPreferences() {
     if (!consent?.decidedAt) return <>{t('No decision recorded yet.')}</>
     return (
       <>
-        {new Date(consent.decidedAt).toLocaleDateString(language === 'en' ? 'en' : 'ar')} · {consent.policyVersion}
+        {formatDate(consent.decidedAt, language)} · {consent.policyVersion}
       </>
     )
   }

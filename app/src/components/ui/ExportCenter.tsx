@@ -150,7 +150,7 @@ export function ExportCenter({
 
         {totalRows != null ? (
           <p className="text-xs text-muted">
-            {totalRows.toLocaleString()} {t('rows will be exported')}
+            {totalRows.toLocaleString('en-US')} {t('rows will be exported')}
           </p>
         ) : null}
 

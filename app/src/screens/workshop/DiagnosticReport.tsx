@@ -203,7 +203,7 @@ export function DiagnosticReport() {
       columns={partsColumns}
       rows={partRows as Part[]}
       rowKey={(part, index) => part._id ?? `${part.part}-${index}`}
-      empty={<EmptyState icon="Package" title={t('No parts listed')} />}
+      empty={<EmptyState icon="Package" title={t('No parts listed')} description={t('Parts appear here once they are added.')} />}
       mobileCard={(part) => (
         <>
           <MobileCardHeader
@@ -302,7 +302,11 @@ export function DiagnosticReport() {
           </div>
           {findingRows.length === 0 ? (
             <div className="p-4">
-              <EmptyState icon="SearchCheck" title={t('No findings recorded')} />
+              <EmptyState
+                icon="SearchCheck"
+                title={t('No findings recorded')}
+                description={t('Findings appear here once they are recorded.')}
+              />
             </div>
           ) : (
             <MobileList>
@@ -352,7 +356,11 @@ export function DiagnosticReport() {
           </div>
           {labourRows.length === 0 ? (
             <div className="p-4">
-              <EmptyState icon="Clock" title={t('No labour lines yet')} />
+              <EmptyState
+                icon="Clock"
+                title={t('No labour lines yet')}
+                description={t('Labour appears here once it is added.')}
+              />
             </div>
           ) : (
             <MobileList>
@@ -493,7 +501,11 @@ export function DiagnosticReport() {
             </div>
             {findingRows.length === 0 ? (
               <div className="p-4">
-                <EmptyState icon="SearchCheck" title={t('No findings recorded')} />
+                <EmptyState
+                  icon="SearchCheck"
+                  title={t('No findings recorded')}
+                  description={t('Findings appear here once they are recorded.')}
+                />
               </div>
             ) : (
               <ul className="m-0 flex list-none flex-col p-0">
@@ -554,7 +566,11 @@ export function DiagnosticReport() {
             </div>
             {labourRows.length === 0 ? (
               <div className="p-4">
-                <EmptyState icon="Clock" title={t('No labour lines yet')} />
+                <EmptyState
+                  icon="Clock"
+                  title={t('No labour lines yet')}
+                  description={t('Labour appears here once it is added.')}
+                />
               </div>
             ) : (
               <ul className="m-0 flex list-none flex-col p-0">

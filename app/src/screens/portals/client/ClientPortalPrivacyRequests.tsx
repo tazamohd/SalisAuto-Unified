@@ -7,6 +7,7 @@ import { Select } from '@/components/ui/Select'
 import { Textarea } from '@/components/ui/Textarea'
 import { EmptyState, Loading } from '@/components/ui/States'
 import { useIsMobile } from '@/lib/useMediaQuery'
+import { formatDate } from '@/lib/format'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import {
   customerPrivacyRequestsApi,
@@ -126,7 +127,7 @@ export function ClientPortalPrivacyRequests() {
   }
 
   const data = requests.data
-  const dateOf = (value: string) => new Date(value).toLocaleDateString(language === 'en' ? 'en' : 'ar')
+  const dateOf = (value: string) => formatDate(value, language)
   const canSend = detail.trim().length > 0 && !submit.isPending
   const erasureNote = t(
     'An erasure is handled separately, because the workshop has to establish that the request came from you before it removes anything. Ask the workshop directly — by phone, by email or in person — and they will record it and come back to you. Invoices and the accounting records the law requires them to keep are not deleted.',
