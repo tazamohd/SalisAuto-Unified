@@ -3,6 +3,7 @@ import { PrintLayout, InfoRow, SignatureLine } from '@/components/ui/PrintLayout
 import { Money } from '@/components/ui/Money'
 import { Loading, EmptyState, ErrorState } from '@/components/ui/States'
 import { usePreferences } from '@/providers/PreferencesProvider'
+import { isLive } from '@/data/repository'
 import { useCollection, useEntity, useRecord, type RowOf } from '@/data/useCollection'
 import { railLabelFor, type JobRow } from './stages'
 
@@ -27,8 +28,9 @@ export function JobCardPrint() {
   const jobId = params.get('id')
   /* Fetched by the id the link carries (the server resolves the code), not
    * found in `useCollection('jobs')` — page 1 of 25, where a card past row 25
-   * was "not found" after a reload (DEF-002). No id shows the first card. */
-  const jobs = useRecord('jobs', jobId)
+   * was "not found" after a reload (DEF-002). With no id only the demo build
+   * shows the first card: against the server that is a card nobody chose. */
+  const jobs = useRecord('jobs', jobId, { orFirst: !isLive })
   const job = jobs.data as JobRow | undefined
 
   /* Asked only once the id they filter by is known: an empty `filter[…]=`
@@ -82,8 +84,10 @@ export function JobCardPrint() {
     return (
       <EmptyState
         icon="FileQuestion"
-        title={t('Job card not found')}
-        description={t('It may have been deleted, or the link is out of date.')}
+        title={t(jobId ? 'Job card not found' : 'No job card chosen')}
+        description={t(
+          jobId ? 'It may have been deleted, or the link is out of date.' : 'Open one from the list of job cards.',
+        )}
       />
     )
   }
