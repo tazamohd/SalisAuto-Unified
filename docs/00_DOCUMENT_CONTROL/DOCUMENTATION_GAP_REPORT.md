@@ -22,14 +22,14 @@ This report exists to be read before anything else in the set is relied on. It i
 | Documents marked VERIFIED | **0** — see "What is not verified" below |
 | Entities documented | 304 of 304 |
 | Relationships documented | 937 (516 FK-backed, 421 convention only) |
-| Endpoints documented | 1675 of 1675 |
-| Endpoints with a linked test | 1671 of 1675 |
+| Endpoints documented | 1679 of 1679 |
+| Endpoints with a linked test | 1675 of 1679 |
 | Business rules documented | 185, each naming its enforcing function |
 | Lifecycles with a declared transition table | 76 of 107 |
 | Screens registered and mapped to a capability | 474 of 474 |
 | Screens wired to the live API | 361 of 474 |
 | Product screens still to connect (no backend collection, or reading fixtures) | 1 of 474 |
-| Test suites catalogued | 1412 containing 13360 cases |
+| Test suites catalogued | 1413 containing 13391 cases |
 | Capabilities with no linked test suite | 1 |
 | Canonical registers at least 3 days behind the newest | 5 of 9 |
 | Direct contradictions between registers | 2 |
@@ -58,7 +58,7 @@ Marking documents VERIFIED because a generator wrote them is precisely the self-
 
 _None._
 
-**24 are deliberate self-service**: non-public routes of the auth plane, which act on the caller's own session or account (profile, password, sessions, role switch) and are gated by holding that session rather than by a module grant.
+**28 are deliberate self-service**: non-public routes of the auth plane, which act on the caller's own session or account (profile, password, sessions, role switch) and are gated by holding that session rather than by a module grant.
 
 | Method | Path | Declared in |
 | --- | --- | --- |
@@ -85,6 +85,10 @@ _None._
 | GET | `/api/v1/auth/sessions` | `server/src/auth/routes.ts` |
 | DELETE | `/api/v1/auth/sessions/:id` | `server/src/auth/routes.ts` |
 | POST | `/api/v1/auth/sessions/revoke-all` | `server/src/auth/routes.ts` |
+| GET | `/api/v1/auth/sign-in-number` | `server/src/auth/sign-in-number-routes.ts` |
+| POST | `/api/v1/auth/sign-in-number/confirm` | `server/src/auth/sign-in-number-routes.ts` |
+| POST | `/api/v1/auth/sign-in-number/remove` | `server/src/auth/sign-in-number-routes.ts` |
+| POST | `/api/v1/auth/sign-in-number/request-code` | `server/src/auth/sign-in-number-routes.ts` |
 | POST | `/api/v1/auth/switch-role` | `server/src/auth/routes.ts` |
 
 **15 are tenant- or session-scoped rather than grant-gated**: they open no module gate but run inside `withTenant`, so row-level security narrows every row to the caller's organization (the shell reads: `/organization`, the feature-flag read, the push-token devices); a scope refusal names its audience (`org-settings/effective`); the impersonation banner's end route is gated by the session token naming the impersonation it runs under; and one helper (`assertOwnBranch`, named per row in the parser output) carries a local gate whose module is not statically resolvable.
@@ -250,7 +254,7 @@ _None — every required document is present._
 
 1. **Establish a requirements baseline.** Everything else in this set traces to the implementation; nothing traces to a stated business need. This is the largest structural gap.
 2. **Declare transition tables for the remaining 31 lifecycles**, or document in each domain document where the transition is guarded. An invoice or a purchase order moving between states unguarded is a financial-control gap, not a documentation one.
-3. **Confirm the 38 endpoints with no stated guard.** Each is either guarded through a helper (fix the documentation) or genuinely open (fix the code).
+3. **Confirm the 42 endpoints with no stated guard.** Each is either guarded through a helper (fix the documentation) or genuinely open (fix the code).
 4. **Drive the 4 test-unmatched endpoints down**, starting with the write endpoints that move money or stock.
 5. **Decide the foreign-key position explicitly.** Either add constraints or record an ADR saying integrity is the application's job and why.
 6. **Connect the remaining 1 product screens to the API** (1 with no backend collection, 0 still on design fixtures). This is the bulk of the product work still outstanding. The other 112 unwired screens read no collection by design.

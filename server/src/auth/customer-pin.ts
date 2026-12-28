@@ -102,7 +102,8 @@ function requireCustomer(principal: Principal): asserts principal is Principal &
   }
 }
 
-function maskPhone(phone: string): string {
+/** All but the last three digits hidden: what a screen or an audit line may show. */
+export function maskPhone(phone: string): string {
   const digits = phone.replace(/\s+/g, '')
   return digits.length <= 3 ? '***' : `${'*'.repeat(Math.max(0, digits.length - 3))}${digits.slice(-3)}`
 }
