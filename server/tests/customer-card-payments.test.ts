@@ -113,7 +113,7 @@ async function confirm(id: string): Promise<CustomerCardPayment> {
 
 async function webhook(paymentId: string, eventId = ulid()) {
   const [row] = await plane((tx) => tx.select().from(gatewayPayments).where(eq(gatewayPayments.id, paymentId)))
-  return call('POST', `/webhooks/payments/moyasar/${SEED.orgId}`, '', {
+  return call('POST', `/webhooks/payments/moyasar/${SEED.orgId}/ACCOUNT`, '', {
     eventId,
     type: 'payment_paid',
     providerRef: row!.providerRef,
@@ -539,7 +539,7 @@ describe('a token charge whose reply is lost', () => {
     return { id, ref, paymentId }
   }
   const paidWebhook = (ref: string, paymentId: string) =>
-    call('POST', `/webhooks/payments/moyasar/${SEED.orgId}`, '', {
+    call('POST', `/webhooks/payments/moyasar/${SEED.orgId}/ACCOUNT`, '', {
       eventId: ulid(),
       type: 'payment_paid',
       providerRef: ref,
@@ -693,9 +693,9 @@ describe('what staff are told, and what the job leaves alone', () => {
 
   it('files the checkout under the invoice’s branch', async () => {
     const id = await invoice()
-    await plane((tx) => tx.execute(sql`update invoices set branch_id = null where id = ${id}`))
+    await plane((tx) => tx.execute(sql`update invoices set branch_id = ${SEED.secondBranchId} where id = ${id}`))
     const paymentId = (await tokenCheckout(id)).json().gatewayPayment._id as string
-    expect((await gatewayRow(paymentId)).branchId).toBeNull()
+    expect((await gatewayRow(paymentId)).branchId).toBe(SEED.secondBranchId)
   })
 
   it('leaves another provider’s rows to staff', async () => {

@@ -8,9 +8,9 @@
 
 # Data dictionary
 
-**Status:** GENERATED · **Source of truth:** `server/src/db/schema/` · **Sources as of:** 2026-12-26
+**Status:** GENERATED · **Source of truth:** `server/src/db/schema/` · **Sources as of:** 2026-12-28
 
-Every column of every table, 5599 in total.
+Every column of every table, 5636 in total.
 
 ## `organizations`
 
@@ -3414,6 +3414,66 @@ The branch's end-of-day cash-up (`drizzle/0146`). One row per branch per busines
 | `receipts_org_code_idx` | yes | orgId, code |
 | `receipts_org_id_key` | yes | orgId, id |
 
+## `card_accounts`
+
+One of a workshop's Moyasar accounts (`drizzle/0218`). `id` is what `gateway_payments.account_ref` names, and is in its notification address. A closed account takes no new payment and keeps its keys, so money already taken on it can still be read and refunded.
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `name` | varchar(80) | NOT NULL | — | — | — |
+| `credentials_sealed` | text | nullable | — | — | — |
+| `credentials_digest` | varchar(64) | nullable | — | — | — |
+| `credentials_updated_at` | timestamptz | nullable | — | — | — |
+| `secret_digest` | varchar(64) | nullable | — | — | — |
+| `payments_enabled` | boolean | NOT NULL | — | false | — |
+| `checked_digest` | varchar(64) | nullable | — | — | — |
+| `health_ok` | boolean | nullable | — | — | — |
+| `health_mode` | varchar(8) | nullable | — | — | — |
+| `health_checked_at` | timestamptz | nullable | — | — | — |
+| `health_detail` | text | nullable | — | — | — |
+| `health_detail_ar` | text | nullable | — | — | — |
+| `webhook_code` | varchar(12) | nullable | — | — | — |
+| `webhook_code_at` | timestamptz | nullable | — | — | — |
+| `webhook_received_at` | timestamptz | nullable | — | — | — |
+| `closed_at` | timestamptz | nullable | — | — | — |
+| `closed_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `card_accounts_org_name_idx` | yes | orgId, name |
+| `card_accounts_org_secret_idx` | yes | orgId, secretDigest |
+
+## `branch_card_accounts`
+
+The account a branch's card payments go to (`drizzle/0218`). One row per branch, `branch_id` being the branch itself; no account, no card payment.
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `card_account_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `branch_card_accounts_branch_idx` | yes | orgId, branchId |
+| `branch_card_accounts_account_idx` | no | orgId, cardAccountId |
+
 ## `gateway_payments`
 
 A card payment taken through a gateway (`integrations/payments.ts`), from the moment a checkout is opened until it is captured, failed or refunded. The row exists *before* any money moves so that a webhook or a browser callback always has something to reconcile against, and so a capture is an idempotent state transition on a locked row rather than an insert that a retried webhook could repeat. `payment_id` is the `payments` row the capture produced — the same row a counter payment produces, posted to the ledger by the same function.
@@ -3446,6 +3506,7 @@ A card payment taken through a gateway (`integrations/payments.ts`), from the mo
 | `mock` | boolean | NOT NULL | — | false | — |
 | `captured_halalas` | bigint | nullable | — | — | money — integer halalas |
 | `receipt_code` | varchar(32) | nullable | — | — | — |
+| `confirmed_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
 | `checked_at` | timestamptz | nullable | — | — | — |
 
 | Index | Unique | Columns |
@@ -3453,6 +3514,7 @@ A card payment taken through a gateway (`integrations/payments.ts`), from the mo
 | `gateway_payments_one_open_idx` | yes | orgId, invoiceId |
 | `gateway_payments_invoice_idx` | no | orgId, invoiceId |
 | `gateway_payments_provider_ref_idx` | yes | provider, providerRef |
+| `gateway_payments_account_idx` | no | orgId, accountRef |
 
 ## `gateway_refunds`
 

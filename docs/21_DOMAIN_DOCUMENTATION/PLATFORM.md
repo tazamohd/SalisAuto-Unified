@@ -16,7 +16,7 @@
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-CONTROL** (Keep financial control auditable). It comprises 59 screens, 243 API endpoints and 5 entities, gated by the `admin`, `departments`, `settings`, `superadmin`, `dashboard`, `network`, `ungated`, `platform` permission modules.
+This domain serves the objective **OBJ-CONTROL** (Keep financial control auditable). It comprises 59 screens, 250 API endpoints and 5 entities, gated by the `admin`, `departments`, `settings`, `superadmin`, `dashboard`, `network`, `ungated`, `platform` permission modules.
 
 
 ## Actors
@@ -120,6 +120,15 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/branded-documents/:id/file` | (dynamic: MODULE_FOR_KIND[row.kind as BrandedKind]):? | explicit | — | 1 |
 | POST | `/api/v1/branded-documents/:id/send` | (dynamic: MODULE_FOR_KIND[row.kind as BrandedKind]):? | explicit | — | 1 |
 | POST | `/api/v1/branded-documents/preview` | (dynamic: MODULE_FOR_KIND[input.kind]):v | explicit | — | 1 |
+| GET | `/api/v1/card-accounts` | settings:v | explicit | — | 2 |
+| POST | `/api/v1/card-accounts` | settings:e | explicit | — | 3 |
+| DELETE | `/api/v1/card-accounts/:id` | settings:e | explicit | — | 3 |
+| PATCH | `/api/v1/card-accounts/:id` | settings:e | explicit | — | 2 |
+| POST | `/api/v1/card-accounts/:id/check` | settings:e | explicit | — | 3 |
+| PUT | `/api/v1/card-accounts/:id/closed` | settings:e | explicit | — | 2 |
+| PUT | `/api/v1/card-accounts/:id/enabled` | settings:e | explicit | — | 2 |
+| PUT | `/api/v1/card-accounts/:id/keys` | settings:e | explicit | — | 2 |
+| PUT | `/api/v1/card-accounts/branches/:branchId` | settings:e | explicit | — | 2 |
 | GET | `/api/v1/certifications/mine` | — | explicit | — | 1 |
 | PUT | `/api/v1/crm/loyalty/settings` | settings:e | explicit | — | 1 |
 | GET | `/api/v1/dashboard-widgets` | dashboard:? | generated | — | 3 |
@@ -175,15 +184,13 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/franchise/units/bulk-update` | admin:? | generated | — | 1 |
 | GET | `/api/v1/franchise/units/export` | admin:? | generated | — | 2 |
 | GET | `/api/v1/integration-center` | settings:v | explicit | — | 2 |
-| GET | `/api/v1/integration-center/:key` | settings:v | explicit | — | 3 |
-| DELETE | `/api/v1/integration-center/:key/credentials` | settings:e | explicit | — | 2 |
-| PUT | `/api/v1/integration-center/:key/credentials` | settings:e | explicit | — | 3 |
+| GET | `/api/v1/integration-center/:key` | settings:v | explicit | — | 2 |
+| DELETE | `/api/v1/integration-center/:key/credentials` | settings:e | explicit | — | 1 |
+| PUT | `/api/v1/integration-center/:key/credentials` | settings:e | explicit | — | 2 |
 | GET | `/api/v1/integration-center/:key/events` | settings:v | explicit | — | 1 |
-| POST | `/api/v1/integration-center/:key/health-check` | settings:e | explicit | — | 3 |
+| POST | `/api/v1/integration-center/:key/health-check` | settings:e | explicit | — | 2 |
 | POST | `/api/v1/integration-center/:key/sync` | settings:e | explicit | — | 1 |
 | PUT | `/api/v1/integration-center/:key/sync` | settings:e | explicit | — | 1 |
-| GET | `/api/v1/integration-center/card_gateway/card-payments` | settings:v | explicit | — | 1 |
-| PUT | `/api/v1/integration-center/card_gateway/card-payments` | settings:e | explicit | — | 1 |
 | GET | `/api/v1/integrations` | settings:? | generated | — | 5 |
 | GET | `/api/v1/integrations/:id` | settings:? | generated | — | 4 |
 | GET | `/api/v1/integrations/:id/history` | settings:v | explicit | — | 2 |
@@ -303,7 +310,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/user-preferences` | dashboard:v | explicit | — | 1 |
 | PATCH | `/api/v1/user-preferences` | dashboard:v | explicit | — | 1 |
 | POST | `/api/v1/webhooks/messaging/unifonic` | — | explicit | — | 2 |
-| POST | `/api/v1/webhooks/payments/moyasar/:workshop` | — | explicit | — | 6 |
+| POST | `/api/v1/webhooks/payments/moyasar/:workshop/:account` | — | explicit | — | 4 |
 | POST | `/api/v1/workshop/qc/:jobId/photos` | — | explicit | — | 1 |
 | POST | `/api/v1/workshop/qc/photos/:id/vision-score` | — | explicit | — | 1 |
 | POST | `/api/v1/zatca/onboarding/compliance-checks` | admin:e | explicit | — | 4 |

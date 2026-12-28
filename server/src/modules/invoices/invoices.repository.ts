@@ -135,9 +135,9 @@ export async function findInvoiceCodeForEstimate(
 export async function findJobStage(
   tx: Tx,
   jobCardId: string,
-): Promise<{ stage: string; status: string } | undefined> {
+): Promise<{ stage: string; status: string; branchId: string | null } | undefined> {
   const [row] = await tx
-    .select({ stage: jobCards.stage, status: jobCards.status })
+    .select({ stage: jobCards.stage, status: jobCards.status, branchId: jobCards.branchId })
     .from(jobCards)
     .where(and(eq(jobCards.id, jobCardId), isNull(jobCards.deletedAt)))
     .limit(1)

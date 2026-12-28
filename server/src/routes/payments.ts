@@ -9,9 +9,9 @@
  *   1. `POST /invoices/:id/checkout` opens a `gateway_payments` row *first*,
  *      then asks the gateway for a hosted page or charges a browser-tokenised
  *      card. Nothing is recorded as paid here.
- *   2. The customer pays. Moyasar calls the workshop's own
- *      `POST /webhooks/payments/moyasar/:workshop` (proved by that workshop's
- *      secret, deduplicated by event id) and/or the browser comes
+ *   2. The customer pays. Moyasar calls that account's own
+ *      `POST /webhooks/payments/moyasar/:workshop/:account` (proved by the
+ *      account's secret, deduplicated by event id) and/or the browser comes
  *      back and the app calls `POST /gateway-payments/:id/confirm`.
  *   3. Both converge on `applyGatewayView`: re-read from the gateway with the
  *      secret key, then an idempotent transition on the **locked** row —
@@ -37,7 +37,7 @@ import { badRequest, conflict, unauthenticated } from '../http/errors'
 import { metaOf, principalOf } from '../http/context'
 import { findReplay, hashBody, recordResult } from '../http/idempotency'
 import { isDefiniteRefundRefusal, type PaymentGateway, type WorkshopGateways } from '../integrations/payments'
-import { recordWebhook } from '../modules/payments/card-account.service'
+import { invoiceCardBranch, recordWebhook } from '../modules/payments/card-account.service'
 import type { CardPaymentsAttentionResponse } from '@salis/contract'
 import { requirePermission } from '../security/permissions'
 import { outstandingOf } from '../modules/invoices/invoices.service'
@@ -51,6 +51,7 @@ import {
   closeCheckout,
   gatewayRefundForUpdate,
   cardRefundsHeldOnNote,
+  inBranchOf,
   recordCapturedAmount,
   noteUnknownRefund,
   refreshCheckout,
@@ -60,6 +61,7 @@ import {
   claimWebhookEvent,
   gatewayPaymentsForInvoice,
   getGatewayPayment,
+  getInvoice,
   getGatewayPaymentByRef,
   getGatewayPaymentForWebhook,
   sameAccount,
@@ -102,6 +104,8 @@ export function ledgerFor(request: FastifyRequest | null): PaymentsLedger {
     outstanding: outstandingOf,
   }
 }
+
+const gatewayQuery = z.object({ invoiceId: z.string().trim().min(1).max(40) })
 
 const checkoutBody = z.object({
   mode: z.enum(['hosted', 'token']),
@@ -194,16 +198,31 @@ function presentInvoiceMoney(row: InvoiceRow | undefined) {
 
 export function registerPaymentRoutes(app: FastifyInstance, deps: PaymentRouteDeps): void {
   const { gateways } = deps
-  /** The signed-in workshop's own account, for money already taken. */
-  const accountOf = (principal: Principal) => gateways.forWorkshop(principal.orgId)
+  const checkoutDeps = { db: deps.db, gateways, ledger: ledgerFor(null) }
+  /** The account a payment was opened with: the only one that can say what
+   *  became of it, or refund it. */
+  const accountOf = (row: GatewayPaymentRow) => gateways.forAccount(row.orgId, row.accountRef)
+  /** A deployment with no gateway says so before anything else is looked at. */
+  const assertCardsConfigured = async (principal: Principal) => {
+    if (gateways.name === 'unconfigured') assertGatewayUsable(await gateways.forAccount(principal.orgId, null))
+  }
+  const paymentAndAccount = async (principal: Principal, id: string) => {
+    await assertCardsConfigured(principal)
+    const payment = await withTenant(deps.db, principal, (tx) => getGatewayPayment(tx, id))
+    return { payment, gateway: await accountOf(payment) }
+  }
 
-  /** What the browser needs to render a card form: provider, publishable key,
-   *  currency. 503 when there is no gateway, so the payment screen can say so
+  /** What the browser needs to render a card form for one invoice: provider,
+   *  the publishable key of its branch's account, currency. 503 when there is no gateway, so the payment screen can say so
    *  instead of drawing a form that cannot submit. */
   app.get('/payments/gateway', async (request) => {
     const principal = principalOf(request)
     requirePermission(principal, 'payments', 'v')
-    return (await gateways.forCheckout(principal.orgId)).publicConfig()
+    await assertCardsConfigured(principal)
+    const { invoiceId } = parse(gatewayQuery, request.query)
+    const invoice = await withTenant(deps.db, principal, (tx) => getInvoice(tx, invoiceId))
+    const branchId = await invoiceCardBranch(deps.db, principal.orgId, invoice.id)
+    return (await gateways.forBranch(principal.orgId, branchId)).publicConfig()
   })
 
   app.post('/invoices/:id/checkout', async (request, reply) => {
@@ -215,7 +234,7 @@ export function registerPaymentRoutes(app: FastifyInstance, deps: PaymentRouteDe
     assertNotImpersonating(principal, 'payments')
     const body = parse(checkoutBody, request.body)
     if (body.mode === 'token' && !body.token) throw badRequest('A tokenised card is required.', 'token')
-    const gateway = await gateways.forCheckout(principal.orgId)
+    await assertCardsConfigured(principal)
     const { id } = request.params as { id: string }
 
     /* D-4: a checkout opens a charge, so a retry must not open a second one.
@@ -241,7 +260,7 @@ export function registerPaymentRoutes(app: FastifyInstance, deps: PaymentRouteDe
     /* The row first, then the gateway outside any transaction; an invoice
      * with a checkout already open gets that one back (`startCheckout`). */
     const started = await startCheckout(
-      { db: deps.db, gateway, ledger: ledgerFor(null) },
+      checkoutDeps,
       principal,
       { invoiceRef: id, mode: body.mode, token: body.token, amountHalalas: body.amountHalalas, currency: deps.currency },
       metaOf(request),
@@ -283,15 +302,15 @@ export function registerPaymentRoutes(app: FastifyInstance, deps: PaymentRouteDe
       return { outcome: 'already', gatewayPayment: presentGatewayPayment(current), invoice: null }
     }
     if (!current.providerRef) throw conflict('This checkout never reached the gateway.')
-    const gateway = await accountOf(principal)
+    const gateway = await accountOf(current)
     if (!sameAccount(current, gateway)) {
       assertGatewayUsable(gateway)
-      throw conflict(`This checkout was opened with another ${current.provider} account or gateway than the active one.`)
+      throw conflict(`This checkout was opened with a ${current.provider} account or gateway that is not available here.`)
     }
 
     const view = await gateway.fetchCheckout(current.mode as 'hosted' | 'token', current.providerRef)
     const result = await withTenant(deps.db, principal, (tx) =>
-      applyGatewayView(tx, principal, ledgerFor(null), id, view, metaOf(request)),
+      applyGatewayView(tx, principal, ledgerFor(null), id, view, { ...metaOf(request), confirmedBy: principal.userId }),
     )
     return {
       outcome: result.outcome,
@@ -340,7 +359,7 @@ export function registerPaymentRoutes(app: FastifyInstance, deps: PaymentRouteDe
     assertNotImpersonating(principal, 'payments')
     const body = parse(cardRefundBody, request.body)
     const key = idempotencyKeyOf(request, 'A card refund') as string
-    const gateway = await accountOf(principal)
+    const { gateway } = await paymentAndAccount(principal, body.gatewayPaymentId)
     assertGatewayUsable(gateway)
     const { id } = request.params as { id: string }
     const endpoint = 'POST /credit-notes/:id/card-refund'
@@ -390,7 +409,8 @@ export function registerPaymentRoutes(app: FastifyInstance, deps: PaymentRouteDe
     }
     /* Held by others only: this refund's own money is what is being booked. */
     const heldByOthers = (t: Tx, id: string) => cardRefundsHeldOnNote(t, id, refund.id)
-    const recorded = await recordCreditNoteRefund(tx, request, principal, refund.creditNoteId as string, input, heldByOthers)
+    const poster = inBranchOf(refund, principal)
+    const recorded = await recordCreditNoteRefund(tx, request, poster, refund.creditNoteId as string, input, heldByOthers)
     const row = await linkCreditNoteRefund(tx, principal, refund, recorded.refund._id)
     return { ...recorded, gatewayRefund: presentGatewayRefund(row) }
   }
@@ -463,11 +483,11 @@ export function registerPaymentRoutes(app: FastifyInstance, deps: PaymentRouteDe
     requirePermission(principal, 'invoices', 'e')
     assertNotImpersonating(principal, 'payments')
     const key = idempotencyKeyOf(request, 'A card refund') as string
-    const gateway = await accountOf(principal)
-    assertGatewayUsable(gateway)
     const { id } = request.params as { id: string }
+    const { gateway } = await paymentAndAccount(principal, id)
+    assertGatewayUsable(gateway)
 
-    await recordCapturedAmount({ db: deps.db, gateway }, principal, id)
+    await recordCapturedAmount(checkoutDeps, principal, id)
     const reserved = await withTenant(deps.db, principal, (tx) =>
       reserveUnappliedRefund(tx, principal, { gatewayPaymentId: id, key, gateway }),
     )
@@ -485,9 +505,8 @@ export function registerPaymentRoutes(app: FastifyInstance, deps: PaymentRouteDe
     const principal = principalOf(request)
     requirePermission(principal, 'payments', 'v')
     const found = await withTenant(deps.db, principal, (tx) => cardPaymentsNeedingAttention(tx, principal.orgId))
-    const gateway = await accountOf(principal)
     return {
-      available: gateway.name !== 'unconfigured',
+      available: (await gateways.allAccounts(principal.orgId)).length > 0,
       payments: found.payments.map((r) => {
         const refund = found.refunds.find((f) => f.gatewayPaymentId === r.payment.id)
         return {
@@ -517,7 +536,7 @@ export function registerPaymentRoutes(app: FastifyInstance, deps: PaymentRouteDe
     requirePermission(principal, 'payments', 'c')
     assertNotImpersonating(principal, 'payments')
     const { id } = request.params as { id: string }
-    await recordCapturedAmount({ db: deps.db, gateway: await accountOf(principal) }, principal, id)
+    await recordCapturedAmount(checkoutDeps, principal, id)
     const applied = await withTenant(deps.db, principal, (tx) =>
       applyUnappliedPayment(tx, principal, ledgerFor(null), { gatewayPaymentId: id, currency: deps.currency }, metaOf(request)),
     )
@@ -533,8 +552,7 @@ export function registerPaymentRoutes(app: FastifyInstance, deps: PaymentRouteDe
     const { id } = request.params as { id: string }
     const meta = metaOf(request)
     const current = await withTenant(deps.db, principal, (tx) => getGatewayPayment(tx, id))
-    const gateway = await accountOf(principal)
-    let { row } = await refreshCheckout({ db: deps.db, gateway, ledger: ledgerFor(null) }, principal, current, meta)
+    let { row } = await refreshCheckout(checkoutDeps, principal, current, { ...meta, confirmedBy: principal.userId })
     if (row.status === 'initiated') {
       row = await withTenant(deps.db, principal, (tx) =>
         closeCheckout(tx, principal, row.id, 'cancelled', 'cancelled by staff', meta),
@@ -551,8 +569,7 @@ export function registerPaymentRoutes(app: FastifyInstance, deps: PaymentRouteDe
     requirePermission(principal, 'invoices', 'e')
     assertNotImpersonating(principal, 'payments')
     const { id } = request.params as { id: string }
-    const gateway = await accountOf(principal)
-    const resolved = await resolveRefund({ db: deps.db, gateway }, principal, id, new Date(), metaOf(request))
+    const resolved = await resolveRefund(checkoutDeps, principal, id, new Date(), metaOf(request))
     let refund = resolved.refund
     if (refund.status === 'refunded' && refund.creditNoteId) {
       refund = await withTenant(deps.db, principal, async (tx) => {
@@ -607,35 +624,37 @@ export function captureRawBody(app: FastifyInstance): void {
   app.addContentTypeParser('application/x-www-form-urlencoded', { parseAs: 'string', bodyLimit: 256 * 1024 }, parser)
 }
 
-const WORKSHOP_ID = /^[0-9A-Za-z]{1,26}$/
+const ADDRESS_ID = /^[0-9A-Za-z]{1,26}$/
 
-/** `POST /webhooks/payments/moyasar/:workshop`, one address per workshop.
- *  Public (`app.ts` `PUBLIC_PATHS`): the workshop's own webhook secret is the
+/** `POST /webhooks/payments/moyasar/:workshop/:account`, one address per card
+ *  account. Public (`app.ts` `PUBLIC_PATHS`): that account's webhook secret is the
  *  authentication, chosen by the address before the body is trusted. Then
  *  everything is read and written inside that workshop's tenant context, and
  *  only Moyasar's own answer, asked with its secret key, decides whether money
- *  moved. An unknown workshop, one with no keys and a wrong secret are refused
- *  alike. */
+ *  moved. A payment opened with another account is not this address's to touch.
+ *  An unknown workshop or account, one with no keys and a wrong secret are
+ *  refused alike. A closed account is still heard. */
 export function registerPaymentWebhooks(app: FastifyInstance, deps: PaymentRouteDeps): void {
-  app.post('/webhooks/payments/moyasar/:workshop', async (request, reply) => {
-    const { workshop: orgId } = request.params as { workshop: string }
-    const gateway = WORKSHOP_ID.test(orgId) ? await deps.gateways.forWorkshop(orgId) : null
+  app.post('/webhooks/payments/moyasar/:workshop/:account', async (request, reply) => {
+    const { workshop: orgId, account } = request.params as { workshop: string; account: string }
+    const known = ADDRESS_ID.test(orgId) && ADDRESS_ID.test(account)
+    const gateway = known ? await deps.gateways.forAccount(orgId, account) : null
     if (!gateway?.verifyWebhook(request.rawBody ?? '')) {
       request.log.warn({ path: request.url }, 'payment webhook refused')
       throw unauthenticated('The webhook signature is not valid.')
     }
     const event = gateway.parseWebhook(request.body)
-    await recordWebhook(deps.db, orgId, event.verificationCode)
+    await recordWebhook(deps.db, orgId, account, event.verificationCode)
     if (event.type === 'webhook_verification') {
       return reply.code(200).send({ received: true, outcome: 'verification' })
     }
 
-    /* The event id is the workshop's own: one account's ids never mark
+    /* The event id is the account's own: one account's ids never mark
      * another's delivery as seen. */
     const record = (tx: Tx, outcome: 'processed' | 'ignored' | 'failed'): Promise<boolean> =>
       claimWebhookEvent(
         tx,
-        { id: ulid(), provider: 'moyasar', eventId: `${orgId}:${event.eventId}`.slice(0, 160), eventType: event.type },
+        { id: ulid(), provider: 'moyasar', eventId: `${account}:${event.eventId}`.slice(0, 160), eventType: event.type },
         outcome,
       )
     const ignore = async () => {

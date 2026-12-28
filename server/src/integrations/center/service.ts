@@ -50,7 +50,7 @@ import { healthOf, IntegrationNotConfigured } from './port'
  *  No read path in the Center loads the ciphertext at all — the field names
  *  (`credentialKeys`) answer "what is on record" and the digest answers "has
  *  it changed", so a credential value is never in memory on a read. */
-interface IntegrationRecord {
+export interface IntegrationRecord {
   id: string
   providerKey: string | null
   status: string
@@ -174,7 +174,11 @@ export function present(entry: IntegrationCatalogEntry, record: IntegrationRecor
  *  `provider_key` alone would match one arbitrary organization's row out of
  *  however many have it. The Center always answers for the caller's own
  *  organization. */
-export async function listIntegrations(tx: Tx, orgId: string): Promise<IntegrationCenterList> {
+export async function listIntegrations(
+  tx: Tx,
+  orgId: string,
+  cardGateway: IntegrationRecord | null,
+): Promise<IntegrationCenterList> {
   /* Only the Center's own rows. The same table also holds the design
    * bundle's provider list, which carries no `provider_key` and is served by
    * the `integrations` collection as it always was. */
@@ -185,6 +189,9 @@ export async function listIntegrations(tx: Tx, orgId: string): Promise<Integrati
       and(eq(integrations.orgId, orgId), isNotNull(integrations.providerKey), isNull(integrations.deletedAt)),
     )) as IntegrationRecord[]
   const byKey = new Map(rows.map((row) => [row.providerKey as string, row]))
+  /* Card payment keeps its accounts in its own table, several to a workshop. */
+  if (cardGateway) byKey.set('card_gateway', cardGateway)
+  else byKey.delete('card_gateway')
 
   const presented = INTEGRATION_CATALOG.map((entry) => present(entry, byKey.get(entry.key) ?? null))
   const byStatus = { not_connected: 0, needs_credentials: 0, sandbox: 0, live: 0 }
@@ -220,7 +227,7 @@ export function entryOrThrow(key: string, notFound: () => Error): IntegrationCat
 
 /** A digest over the field names and values — enough to notice a credential
  *  changed, and not enough to recover one. */
-function digestOf(values: Record<string, string>): string {
+export function credentialsDigestOf(values: Record<string, string>): string {
   const canonical = Object.keys(values)
     .sort()
     .map((key) => `${key}=${createHash('sha256').update(values[key] as string).digest('hex')}`)
@@ -379,7 +386,7 @@ export async function saveCredentials(
     .update(integrations)
     .set({
       credentialsSealed: box.seal(JSON.stringify(values)),
-      credentialsDigest: digestOf(values),
+      credentialsDigest: credentialsDigestOf(values),
       credentialsUpdatedAt: new Date(occurredAt),
       credentialKeys: keys,
       /* A new credential set invalidates the old verdict: whatever the last
@@ -753,8 +760,10 @@ export async function readIntegration(
   tx: Tx,
   orgId: string,
   entry: IntegrationCatalogEntry,
+  /** Given for an entry whose record is kept elsewhere (`card_gateway`). */
+  record?: IntegrationRecord | null,
 ): Promise<IntegrationCenterRow> {
-  return present(entry, await loadRecord(tx, orgId, entry.key))
+  return present(entry, record === undefined ? await loadRecord(tx, orgId, entry.key) : record)
 }
 
 /** The lazy credential sealer, the shape `auth/sso.ts` settled on: a box is

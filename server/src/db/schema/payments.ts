@@ -9,6 +9,7 @@ import {
   pgTable,
   text,
   timestamp,
+  unique,
   uniqueIndex,
   varchar,
 } from 'drizzle-orm/pg-core'
@@ -16,6 +17,7 @@ import { sql } from 'drizzle-orm'
 import { money, ULID_LENGTH } from './_columns'
 import { tenant } from './_tenant'
 import { invoices } from './invoicing'
+import { branches } from './tenancy'
 
 export const payments = pgTable(
   'payments',
@@ -92,6 +94,71 @@ export const receipts = pgTable(
   }),
 )
 
+/** One of a workshop's Moyasar accounts (`drizzle/0218`). `id` is what
+ *  `gateway_payments.account_ref` names, and is in its notification address.
+ *  A closed account takes no new payment and keeps its keys, so money already
+ *  taken on it can still be read and refunded. */
+export const cardAccounts = pgTable(
+  'card_accounts',
+  {
+    ...tenant,
+    name: varchar('name', { length: 80 }).notNull(),
+    credentialsSealed: text('credentials_sealed'),
+    credentialsDigest: varchar('credentials_digest', { length: 64 }),
+    credentialsUpdatedAt: timestamp('credentials_updated_at', { withTimezone: true }),
+    /** Digest of the secret key alone: the same account is not stored twice. */
+    secretDigest: varchar('secret_digest', { length: 64 }),
+    paymentsEnabled: boolean('payments_enabled').notNull().default(false),
+    /** `credentials_digest` of the keys Moyasar last accepted. */
+    checkedDigest: varchar('checked_digest', { length: 64 }),
+    healthOk: boolean('health_ok'),
+    healthMode: varchar('health_mode', { length: 8 }),
+    healthCheckedAt: timestamp('health_checked_at', { withTimezone: true }),
+    healthDetail: text('health_detail'),
+    healthDetailAr: text('health_detail_ar'),
+    /** Moyasar's webhook verification code, for the owner to enter there. */
+    webhookCode: varchar('webhook_code', { length: 12 }),
+    webhookCodeAt: timestamp('webhook_code_at', { withTimezone: true }),
+    webhookReceivedAt: timestamp('webhook_received_at', { withTimezone: true }),
+    closedAt: timestamp('closed_at', { withTimezone: true }),
+    closedBy: varchar('closed_by', { length: ULID_LENGTH }),
+  },
+  (t) => ({
+    orgScopedId: unique('card_accounts_org_id_key').on(t.orgId, t.id),
+    onePerName: uniqueIndex('card_accounts_org_name_idx')
+      .on(t.orgId, sql`lower(${t.name})`)
+      .where(sql`${t.deletedAt} IS NULL`),
+    onePerSecret: uniqueIndex('card_accounts_org_secret_idx')
+      .on(t.orgId, t.secretDigest)
+      .where(sql`${t.secretDigest} IS NOT NULL`),
+  }),
+)
+
+/** The account a branch's card payments go to (`drizzle/0218`). One row per
+ *  branch, `branch_id` being the branch itself; no account, no card payment. */
+export const branchCardAccounts = pgTable(
+  'branch_card_accounts',
+  {
+    ...tenant,
+    branchId: varchar('branch_id', { length: ULID_LENGTH }).notNull(),
+    cardAccountId: varchar('card_account_id', { length: ULID_LENGTH }),
+  },
+  (t) => ({
+    onePerBranch: uniqueIndex('branch_card_accounts_branch_idx').on(t.orgId, t.branchId),
+    byAccount: index('branch_card_accounts_account_idx').on(t.orgId, t.cardAccountId),
+    branch: foreignKey({
+      name: 'branch_card_accounts_branch_fk',
+      columns: [t.orgId, t.branchId],
+      foreignColumns: [branches.orgId, branches.id],
+    }).onDelete('restrict'),
+    account: foreignKey({
+      name: 'branch_card_accounts_account_fk',
+      columns: [t.orgId, t.cardAccountId],
+      foreignColumns: [cardAccounts.orgId, cardAccounts.id],
+    }).onDelete('restrict'),
+  }),
+)
+
 /** A card payment taken through a gateway (`integrations/payments.ts`), from
  *  the moment a checkout is opened until it is captured, failed or refunded.
  *
@@ -106,7 +173,8 @@ export const gatewayPayments = pgTable(
   {
     ...tenant,
     invoiceId: varchar('invoice_id', { length: ULID_LENGTH }).notNull(),
-    /** Which of the workshop's gateway accounts took it (`drizzle/0212`). */
+    /** The workshop's account it was opened with, for good (`card_accounts`):
+     *  linking the branch to another account does not change it. */
     accountRef: varchar('account_ref', { length: ULID_LENGTH }),
     /** `moyasar` · `mock`. */
     provider: varchar('provider', { length: 24 }).notNull(),
@@ -132,6 +200,9 @@ export const gatewayPayments = pgTable(
     /** What the gateway took, set once it says the money moved. */
     capturedHalalas: money('captured_halalas'),
     receiptCode: varchar('receipt_code', { length: 32 }),
+    /** Whose request confirmed it. Null when a notification or the
+     *  reconciliation job did. */
+    confirmedBy: varchar('confirmed_by', { length: ULID_LENGTH }),
     /** When reconciliation last asked the gateway. */
     checkedAt: timestamp('checked_at', { withTimezone: true }),
   },
@@ -141,6 +212,12 @@ export const gatewayPayments = pgTable(
       .where(sql`status = 'initiated' AND deleted_at IS NULL`),
     byInvoice: index('gateway_payments_invoice_idx').on(t.orgId, t.invoiceId),
     byRef: uniqueIndex('gateway_payments_provider_ref_idx').on(t.provider, t.providerRef),
+    byAccount: index('gateway_payments_account_idx').on(t.orgId, t.accountRef).where(sql`${t.accountRef} IS NOT NULL`),
+    account: foreignKey({
+      name: 'gateway_payments_account_fk',
+      columns: [t.orgId, t.accountRef],
+      foreignColumns: [cardAccounts.orgId, cardAccounts.id],
+    }).onDelete('restrict'),
   }),
 )
 
