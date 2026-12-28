@@ -3502,10 +3502,7 @@ export const AR_OVERRIDES_2: Record<string, string> = {
   "Total vehicles": "إجمالي المركبات",
   "Vehicles in the workshop now": "المركبات في الورشة الآن",
   "By kilometres or date": "حسب الكيلومترات أو التاريخ",
-  "Docs expiring within 30 days": "وثائق تنتهي خلال 30 يوماً",
   "Docs expiring": "وثائق تنتهي",
-  "Inspection · registration · insurance": "فحص دوري · استمارة · تأمين",
-  "Expiry alerts could not be loaded": "تعذّر تحميل تنبيهات الانتهاء",
   // Parts request, workshop-flow port (PartsRequest → PartsNetwork.SendRequest).
   // Arabic from the PartsRequest board where it writes the term.
   "Requested part & availability": "القطعة المطلوبة وتوفرها",

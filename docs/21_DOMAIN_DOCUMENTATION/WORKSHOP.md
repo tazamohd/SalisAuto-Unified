@@ -248,7 +248,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/job-totals` | jobcards:v | explicit | — | 1 |
 | GET | `/api/v1/job-totals/:id` | jobcards:v | explicit | — | 1 |
 | GET | `/api/v1/jobs` | jobcards:? | generated | — | 26 |
-| POST | `/api/v1/jobs` | jobcards:? | generated | — | 42 |
+| POST | `/api/v1/jobs` | jobcards:? | generated | — | 43 |
 | DELETE | `/api/v1/jobs/:id` | jobcards:? | generated | — | 11 |
 | GET | `/api/v1/jobs/:id` | jobcards:? | generated | — | 35 |
 | PATCH | `/api/v1/jobs/:id` | jobcards:? | generated | — | 16 |
@@ -263,7 +263,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/jobs/:id/expected-duration` | jobcards:v | explicit | — | 2 |
 | GET | `/api/v1/jobs/:id/health-check-report` | jobcards:v | explicit | — | 5 |
 | GET | `/api/v1/jobs/:id/history` | jobcards:v | explicit | — | 4 |
-| POST | `/api/v1/jobs/:id/holds` | jobcards:e | explicit | — | 4 |
+| POST | `/api/v1/jobs/:id/holds` | jobcards:e | explicit | — | 5 |
 | GET | `/api/v1/jobs/:id/issued-parts` | jobcards:v | explicit | — | 1 |
 | GET | `/api/v1/jobs/:id/notes` | jobcards:v | explicit | — | 1 |
 | POST | `/api/v1/jobs/:id/notes` | jobcards:e | explicit | — | 1 |

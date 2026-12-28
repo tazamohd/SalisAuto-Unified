@@ -1197,3 +1197,5 @@ port, adapter, credential, `gov_integrations` row or endpoint was added.
 **Customer list with plates, visits and balances (BOARD-011), checked, 2026-12-28** — none found, none added; no row in the table above changed. Every figure is read from our own tables.
 
 **Customer profile with staff notes, contact preference and consent (BOARD-012), checked, 2026-12-28** — no authority or provider added; no row in the table above changed. **G-07**: staff may read a customer's marketing decisions and contact preference and change neither, and the text of a staff note is cleared on erasure (`customer_note`; `docs/gov-access/pdpl-retention.md`).
+
+**Vehicle list with visits, services and papers (BOARD-013), checked, 2026-12-28** — none found, none added; no row in the table above changed. The dates of a registration, an insurance or a periodic inspection are the ones staff typed in; nothing is looked up with an authority.
