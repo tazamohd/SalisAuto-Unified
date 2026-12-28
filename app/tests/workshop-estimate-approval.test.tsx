@@ -66,6 +66,35 @@ describe('EstimateCustomerPanel', () => {
     expect(screen.getByRole('button', { name: /Copy link/ })).toBeInTheDocument()
   })
 
+  it('does not call an unsent link sent, and points to the counter when no code can be texted', async () => {
+    issue.mockResolvedValueOnce({ ...link('unavailable'), codeAvailable: false })
+    renderWithProviders(<EstimateCustomerPanel estimate={{ id: 'EST-1', status: 'sent', customerSignedAt: null }} />, { role: 'advisor' })
+
+    await userEvent.click(screen.getByRole('button', { name: /Send approval link/ }))
+    expect(await screen.findByText(/can read the estimate on this link but cannot sign it/)).toBeInTheDocument()
+    expect(screen.queryByText('Link sent')).toBeNull()
+  })
+
+  it('says nothing about codes when they can be texted', async () => {
+    issue.mockResolvedValueOnce({ ...link('accepted'), codeAvailable: true })
+    renderWithProviders(<EstimateCustomerPanel estimate={{ id: 'EST-1', status: 'sent', customerSignedAt: null }} />, { role: 'advisor' })
+    await userEvent.click(screen.getByRole('button', { name: /Send approval link/ }))
+    expect(await screen.findByText('Link sent')).toBeInTheDocument()
+    expect(screen.queryByText(/cannot sign it/)).toBeNull()
+  })
+
+  it.each([
+    ['channel_unavailable', /WhatsApp is not connected for this garage/],
+    ['test_blocked', /this is a test environment/],
+  ])('explains a %s send and offers no retry that cannot work', async (outcome, words) => {
+    issue.mockResolvedValueOnce({ ...link(outcome), codeAvailable: true })
+    renderWithProviders(<EstimateCustomerPanel estimate={{ id: 'EST-1', status: 'sent', customerSignedAt: null }} />, { role: 'advisor' })
+    await userEvent.click(screen.getByRole('button', { name: /Send approval link/ }))
+    expect(await screen.findByText(words)).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /Try again/ })).toBeNull()
+    expect(screen.queryByText('Link sent')).toBeNull()
+  })
+
   it('offers nothing to send once the estimate is approved and signed', () => {
     renderWithProviders(
       <EstimateCustomerPanel estimate={{ id: 'EST-1', status: 'approved', customerSignedAt: '2026-10-30T08:00:00Z' }} />,
