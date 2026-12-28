@@ -1537,8 +1537,8 @@ const EXPECTED_TEXT = {
   '/notification-settings': "Notification-Settings",
   '/system-status': "System-Status",
   '/accounting/configuration': "Accounting-Config",
-  '/supplier-bill-detail': "Supplier bill not found",
-  '/purchase-order-detail': "Purchase order not found",
+  '/supplier-bill-detail': "No supplier bill chosen",
+  '/purchase-order-detail': "No purchase order chosen",
   '/part-detail': "Part not found",
   '/goods-receipt': "Purchase order not found",
   '/certifications': "Certifications",
@@ -1567,9 +1567,9 @@ Object.assign(EXPECTED_TEXT, {
   // path.
   '/customer-approval': 'No estimate attached',
   // Both detail pages are opened from a row (`?id=`); bare, they render
-  // their own not-found state, which is still their screen and not a crash.
-  '/supplier-bill-detail': 'Supplier bill not found',
-  '/purchase-order-detail': 'Purchase order not found',
+  // their own nothing-chosen state, which is still their screen and not a crash.
+  '/supplier-bill-detail': 'No supplier bill chosen',
+  '/purchase-order-detail': 'No purchase order chosen',
   '/accounting/configuration': 'Accounting Settings',
   '/accounting/configuration/import-odoo': 'Import from Odoo',
   '/blocked-work': 'Blocked Work',

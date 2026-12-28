@@ -11,6 +11,7 @@ import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { Textarea } from '@/components/ui/Textarea'
 import { useToast } from '@/components/ui/Toast'
 import { useIsMobile } from '@/lib/useMediaQuery'
+import { formatDate } from '@/lib/format'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { queryKeys, useEntity } from '@/data/useCollection'
@@ -149,7 +150,7 @@ function SectionTitle({ children }: { children: ReactNode }) {
 }
 
 function ClaimBody({ claim, holder, insurer }: { claim: InsuranceClaimRow; holder?: string; insurer?: string }) {
-  const { t, rtl } = usePreferences()
+  const { t, rtl, language } = usePreferences()
   const { role } = useSession()
   const toast = useToast()
   const client = useQueryClient()
@@ -309,7 +310,7 @@ function ClaimBody({ claim, holder, insurer }: { claim: InsuranceClaimRow; holde
         ) : null}
         {caseSummary.nextUpdateDue ? (
           <Fact label="Next update">
-            <span dir="ltr">{new Date(caseSummary.nextUpdateDue).toLocaleDateString()}</span>
+            {formatDate(caseSummary.nextUpdateDue, language)}
           </Fact>
         ) : null}
         {caseSummary.parties.length > 0 ? (

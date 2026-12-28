@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1397,
-    "cases": 13245,
+    "suites": 1406,
+    "cases": 13315,
     "byKind": {
       "INVENTORY_INTEGRITY": 504,
       "ACCESSIBILITY": 22,
-      "E2E": 993,
-      "FINANCIAL_INTEGRITY": 926,
+      "E2E": 1000,
+      "FINANCIAL_INTEGRITY": 928,
       "SECURITY": 365,
-      "UNIT_OR_API": 9642,
+      "UNIT_OR_API": 9703,
       "DATA_FIDELITY": 27,
       "CONTRACT": 766
     }
@@ -2040,6 +2040,38 @@
       "touchesRoles": []
     },
     {
+      "id": "TS-APP-E2E-LIVE-FIX-013-WORKSHOP-SETUP-SPEC-TS",
+      "file": "app/e2e/live/fix-013-workshop-setup.spec.ts",
+      "kind": "E2E",
+      "surface": "browser",
+      "describes": [
+        "Live API — workshop setup"
+      ],
+      "cases": [
+        "Live API — workshop setup",
+        "a new workshop’s city, branch, bays and hours are stored, once"
+      ],
+      "caseCount": 2,
+      "touches": [
+        {
+          "method": null,
+          "path": "/register",
+          "norm": "register"
+        },
+        {
+          "method": null,
+          "path": "/onboarding",
+          "norm": "onboarding"
+        },
+        {
+          "method": null,
+          "path": "/service-bay-dashboard",
+          "norm": "service-bay-dashboard"
+        }
+      ],
+      "touchesRoles": []
+    },
+    {
       "id": "TS-APP-E2E-LIVE-INSPECTION-TEMPLATES-SPEC-TS",
       "file": "app/e2e/live/inspection-templates.spec.ts",
       "kind": "E2E",
@@ -2480,6 +2512,52 @@
       ]
     },
     {
+      "id": "TS-APP-E2E-LIVE-SAL-12-MISSING-ESTIMATE-SPEC-TS",
+      "file": "app/e2e/live/sal-12-missing-estimate.spec.ts",
+      "kind": "E2E",
+      "surface": "browser",
+      "describes": [],
+      "cases": [
+        "SAL-12-live-link-without-an-estimate-shows-only-the-missing-link-state",
+        "SAL-12-live-valid-link-shows-the-servers-lines-and-total"
+      ],
+      "caseCount": 2,
+      "touches": [
+        {
+          "method": null,
+          "path": "/customer-approval",
+          "norm": "customer-approval"
+        }
+      ],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-E2E-LIVE-SAL-22-EMPTY-JOB-SECTIONS-SPEC-TS",
+      "file": "app/e2e/live/sal-22-empty-job-sections.spec.ts",
+      "kind": "E2E",
+      "surface": "browser",
+      "describes": [],
+      "cases": [
+        "SAL-22-live-new-job-card-empty-sections-name-what-is-missing"
+      ],
+      "caseCount": 1,
+      "touches": [
+        {
+          "method": null,
+          "path": "/job-card-detail",
+          "norm": "job-card-detail"
+        },
+        {
+          "method": null,
+          "path": "/diagnostic-report",
+          "norm": "diagnostic-report"
+        }
+      ],
+      "touchesRoles": [
+        "owner"
+      ]
+    },
+    {
       "id": "TS-APP-E2E-LIVE-SAL-WRITE-INTEGRITY-SPEC-TS",
       "file": "app/e2e/live/sal-write-integrity.spec.ts",
       "kind": "E2E",
@@ -2525,6 +2603,11 @@
           "method": null,
           "path": "/customer-feedback",
           "norm": "customer-feedback"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/jobs",
+          "norm": "jobs"
         },
         {
           "method": null,
@@ -6788,7 +6871,8 @@
         "SAL-09 — a count is not money",
         "SAL-D2 — staff may decide a draft",
         "SAL-10 — a licence is not a connection",
-        "SAL-12 — a link with no estimate behind it"
+        "SAL-12 — a link with no estimate behind it",
+        "SAL-23 — the phone job search in Arabic"
       ],
       "cases": [
         "SAL-07 — a paid invoice is final",
@@ -6810,9 +6894,11 @@
         "SAL-12 — a link with no estimate behind it",
         "SAL-12-missing-estimate-renders-only-missing-link-state",
         "SAL-12-valid-estimate-preview-remains-intact",
-        "SAL-12-an-unknown-estimate-is-not-treated-as-valid"
+        "SAL-12-an-unknown-estimate-is-not-treated-as-valid",
+        "SAL-23 — the phone job search in Arabic",
+        "SAL-23-arabic-mobile-job-search-placeholder-label-and-layout"
       ],
-      "caseCount": 20,
+      "caseCount": 22,
       "touches": [
         {
           "method": null,
@@ -8508,6 +8594,7 @@
         "refuses to continue past a malformed registration, and spends no request on it",
         "states the format of the registration and VAT numbers as they are typed",
         "fills the first step from what registration recorded, and writes back what is typed",
+        "fills in the commercial registration typed at sign-up",
         "says a refused save in the catalogue wording, never the server’s sentence",
         "shows the logo picker as not available without a session, never a picker that stores nothing",
         "uploads the logo and writes it onto the brand profile",
@@ -8523,13 +8610,19 @@
         "keeps a refused invitation on the step, says why, and does not resend the ones that went",
         "lets the team step be skipped without sending anything",
         "reviews what was entered, admits nothing was stored, and finishes on the dashboard",
-        "lists the city as not stored, since no write on this flow carries one",
+        "stores the city, the branch name and the bays, and marks each one saved",
+        "finishes the bays a failure left out, without adding the others twice",
+        "changes nothing on a second visit: the city, bays and hours on record stay",
+        "keeps each day’s own hours when only the working days change",
+        "never clears a registration number it could not read",
+        "does not count bays for a workshop with several branches",
+        "adds no bays to a workshop with several branches, even when the first read failed",
         "saves the current step and leaves on Save and exit",
         "lands a signed-in account on the dashboard when the wizard is finished",
         "writes the organization once, however many times the wizard is opened",
         "does not send the team invitations again"
       ],
-      "caseCount": 24,
+      "caseCount": 31,
       "touches": [
         {
           "method": null,
@@ -8540,6 +8633,11 @@
           "method": null,
           "path": "/dashboard",
           "norm": "dashboard"
+        },
+        {
+          "method": null,
+          "path": "/settings",
+          "norm": "settings"
         }
       ],
       "touchesRoles": [
@@ -14407,6 +14505,7 @@
         "says the read failed, in an alert whose Retry reads again, and draws no table",
         "tells a garage with no cards how the first one is opened",
         "says a search matched nothing, and Clear filters brings the cards back",
+        "SAL-22-filtered-empty-copy-remains-filter-specific",
         "marks the table busy while the read is in flight, without an empty state or rows",
         "draws each card with its number, customer and vehicle, and no table",
         "shows the same empty state on the phone",
@@ -14415,7 +14514,7 @@
         "writes both empty states in Arabic",
         "writes the no-match state and its way out in Arabic"
       ],
-      "caseCount": 10,
+      "caseCount": 11,
       "touches": [
         {
           "method": null,
@@ -16544,6 +16643,126 @@
       ]
     },
     {
+      "id": "TS-APP-TESTS-COMPONENT-RECORD-CHOSEN-TEST-TSX",
+      "file": "app/tests/component/record-chosen.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "links that name a record another way",
+        "fleet contract, opened with no fleet",
+        "customer feedback, opened with no job card"
+      ],
+      "cases": [
+        "opened with none chosen, says so, links to the list and offers nothing to act on",
+        "does not show one that a list left behind",
+        "still says a link to a missing record is out of date",
+        "reads in Arabic",
+        "lists the fleets, each opening its own contract, and nothing to act on",
+        "opens the fleet picked",
+        "pages and searches on the server",
+        "reads in Arabic",
+        "lists the finished cards, newest first, with no form to submit",
+        "does not rate a card that a list left behind",
+        "files the rating against the card picked",
+        "says when older cards are not listed, and finds one by searching",
+        "says a link to a missing card is out of date",
+        "says so when the cards could not be read",
+        "reads in Arabic"
+      ],
+      "caseCount": 15,
+      "touches": [
+        {
+          "method": null,
+          "path": "/fleet-plan",
+          "norm": "fleet-plan"
+        },
+        {
+          "method": null,
+          "path": "/fleet-management",
+          "norm": "fleet-management"
+        },
+        {
+          "method": null,
+          "path": "/fleet-invoice",
+          "norm": "fleet-invoice"
+        },
+        {
+          "method": null,
+          "path": "/customer-detail",
+          "norm": "customer-detail"
+        },
+        {
+          "method": null,
+          "path": "/customers",
+          "norm": "customers"
+        },
+        {
+          "method": null,
+          "path": "/vehicle-detail",
+          "norm": "vehicle-detail"
+        },
+        {
+          "method": null,
+          "path": "/vehicles",
+          "norm": "vehicles"
+        },
+        {
+          "method": null,
+          "path": "/driver-detail",
+          "norm": "driver-detail"
+        },
+        {
+          "method": null,
+          "path": "/drivers",
+          "norm": "drivers"
+        },
+        {
+          "method": null,
+          "path": "/lead-detail",
+          "norm": "lead-detail"
+        },
+        {
+          "method": null,
+          "path": "/lead-pipeline",
+          "norm": "lead-pipeline"
+        },
+        {
+          "method": null,
+          "path": "/supplier-bill-detail",
+          "norm": "supplier-bill-detail"
+        },
+        {
+          "method": null,
+          "path": "/accounts-payable",
+          "norm": "accounts-payable"
+        },
+        {
+          "method": null,
+          "path": "/purchase-order-detail",
+          "norm": "purchase-order-detail"
+        },
+        {
+          "method": null,
+          "path": "/purchase-orders",
+          "norm": "purchase-orders"
+        },
+        {
+          "method": null,
+          "path": "/fleet-contract",
+          "norm": "fleet-contract"
+        },
+        {
+          "method": null,
+          "path": "/customer-feedback",
+          "norm": "customer-feedback"
+        }
+      ],
+      "touchesRoles": [
+        "customer",
+        "owner"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-COMPONENT-REFERENCE-ARABIC-TEST-TSX",
       "file": "app/tests/component/reference-arabic.test.tsx",
       "kind": "UNIT_OR_API",
@@ -16854,6 +17073,202 @@
       "touchesRoles": [
         "accountant",
         "advisor"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-ROLE-LABELS-TEST-TSX",
+      "file": "app/tests/component/role-labels.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "the shared date formatter",
+        "a status chip with no label of its own",
+        "AccountingMenu on a screen reached from outside accounting",
+        "a record pointed at by its key"
+      ],
+      "cases": [
+        "keeps Arabic on the Gregorian calendar with Latin digits",
+        "translates the value",
+        "offers reception no link to a section it cannot open",
+        "resolves a record that no list page was asked for",
+        "does not call a record unavailable while it is loading",
+        "tells a failed request apart from a missing record",
+        "leaves a code that is already readable"
+      ],
+      "caseCount": 7,
+      "touches": [
+        {
+          "method": null,
+          "path": "/invoices",
+          "norm": "invoices"
+        }
+      ],
+      "touchesRoles": [
+        "frontdesk"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-ROLE-NAVIGATION-TEST-TSX",
+      "file": "app/tests/component/role-navigation.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "each role's menu",
+        "the phone tab bar",
+        "what the technician is actually shown"
+      ],
+      "cases": [
+        "has an expectation for every role",
+        "${role}: is exactly the reviewed list",
+        "${role}: a typed address for a screen outside the menu is refused",
+        "${role}: offers the new check-in action",
+        "${role}: has no create action it could not complete",
+        "draws the reviewed list in the operational sidebar",
+        "draws the portal menu on a portal screen"
+      ],
+      "caseCount": 7,
+      "touches": [
+        {
+          "method": null,
+          "path": "/unauthorized",
+          "norm": "unauthorized"
+        },
+        {
+          "method": null,
+          "path": "/x",
+          "norm": "x"
+        },
+        {
+          "method": null,
+          "path": "/workshop-check-in",
+          "norm": "workshop-check-in"
+        },
+        {
+          "method": null,
+          "path": "/job-cards",
+          "norm": "job-cards"
+        },
+        {
+          "method": null,
+          "path": "/technician-portal",
+          "norm": "technician-portal"
+        },
+        {
+          "method": null,
+          "path": "/technician-portal-my-jobs",
+          "norm": "technician-portal-my-jobs"
+        },
+        {
+          "method": null,
+          "path": "/technician-portal-time-clock",
+          "norm": "technician-portal-time-clock"
+        },
+        {
+          "method": null,
+          "path": "/technician-portal-job-timer",
+          "norm": "technician-portal-job-timer"
+        },
+        {
+          "method": null,
+          "path": "/technician-portal-parts",
+          "norm": "technician-portal-parts"
+        },
+        {
+          "method": null,
+          "path": "/technician-portal-dashboard",
+          "norm": "technician-portal-dashboard"
+        },
+        {
+          "method": null,
+          "path": "/technician-portal-attendance",
+          "norm": "technician-portal-attendance"
+        },
+        {
+          "method": null,
+          "path": "/my-training",
+          "norm": "my-training"
+        },
+        {
+          "method": null,
+          "path": "/technician-portal-guides",
+          "norm": "technician-portal-guides"
+        },
+        {
+          "method": null,
+          "path": "/technician-schedule",
+          "norm": "technician-schedule"
+        },
+        {
+          "method": null,
+          "path": "/technician-kb",
+          "norm": "technician-kb"
+        },
+        {
+          "method": null,
+          "path": "/technician-portal-software",
+          "norm": "technician-portal-software"
+        },
+        {
+          "method": null,
+          "path": "/technician-portal-documentation",
+          "norm": "technician-portal-documentation"
+        },
+        {
+          "method": null,
+          "path": "/technician-portal-profile",
+          "norm": "technician-portal-profile"
+        },
+        {
+          "method": null,
+          "path": "/dashboard",
+          "norm": "dashboard"
+        },
+        {
+          "method": null,
+          "path": "/appointments",
+          "norm": "appointments"
+        },
+        {
+          "method": null,
+          "path": "/declined-jobs",
+          "norm": "declined-jobs"
+        },
+        {
+          "method": null,
+          "path": "/customers",
+          "norm": "customers"
+        },
+        {
+          "method": null,
+          "path": "/vehicles",
+          "norm": "vehicles"
+        },
+        {
+          "method": null,
+          "path": "/fleet-management",
+          "norm": "fleet-management"
+        },
+        {
+          "method": null,
+          "path": "/inventory",
+          "norm": "inventory"
+        },
+        {
+          "method": null,
+          "path": "/technicians",
+          "norm": "technicians"
+        }
+      ],
+      "touchesRoles": [
+        "owner",
+        "manager",
+        "advisor",
+        "frontdesk",
+        "technician",
+        "qc",
+        "parts",
+        "accountant",
+        "callcenter"
       ]
     },
     {
@@ -17503,6 +17918,50 @@
         "owner",
         "test",
         "manager"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-SUPPLIER-BILL-ACTIONS-TEST-TSX",
+      "file": "app/tests/component/supplier-bill-actions.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "supplier bill actions, per role and state",
+        "while the standing is not known",
+        "while support is acting as the owner",
+        "the bill record page",
+        "billActions"
+      ],
+      "cases": [
+        "${role} · ${status}: ${expected.join(', ') || 'no action'}, on the board and the form alike",
+        "disables Post for whoever recorded the bill, and says why in words",
+        "disables Post on the form as still being checked, not as a role refusal",
+        "does not call New bill a role refusal either, before or after the check fails",
+        "says the check failed, and a retry that works enables Post",
+        "disables Record payment with that reason in words, and leaves Void available",
+        "sends the owner of a draft on to posting, and offers a view-only role nothing",
+        "blocks a draft above the ceiling, and one above the value received",
+        "blocks payment once the running paid total reaches the ceiling, and not before",
+        "offers nothing to post without accounting:a, whatever the server reports"
+      ],
+      "caseCount": 10,
+      "touches": [
+        {
+          "method": null,
+          "path": "/accounts-payable",
+          "norm": "accounts-payable"
+        },
+        {
+          "method": null,
+          "path": "/supplier-bill-detail",
+          "norm": "supplier-bill-detail"
+        }
+      ],
+      "touchesRoles": [
+        "owner",
+        "accountant",
+        "manager",
+        "superadmin"
       ]
     },
     {
@@ -21339,7 +21798,8 @@
       "kind": "FINANCIAL_INTEGRITY",
       "surface": "app",
       "describes": [
-        "DailyClose"
+        "DailyClose",
+        "DailyClose for a role that may only view"
       ],
       "cases": [
         "shows the server's expected totals for the day",
@@ -21351,13 +21811,28 @@
         "marks the close done on a closed day and says the deposit is not recorded",
         "fills the counted cash from the denomination count",
         "will not close on an invalid recount, even after a valid one filled the total",
-        "says why when the day cannot be read, and retries"
+        "says why when the day cannot be read, and retries",
+        "says why it cannot be closed, and links nowhere reception cannot go",
+        "shows no such note to a role that may close"
       ],
-      "caseCount": 10,
-      "touches": [],
+      "caseCount": 12,
+      "touches": [
+        {
+          "method": null,
+          "path": "/accounting",
+          "norm": "accounting"
+        },
+        {
+          "method": null,
+          "path": "/bank-reconciliation",
+          "norm": "bank-reconciliation"
+        }
+      ],
       "touchesRoles": [
         "manager",
-        "advisor"
+        "advisor",
+        "frontdesk",
+        "accountant"
       ]
     },
     {
@@ -23743,9 +24218,10 @@
         "shows the status in the server’s words with the missing fields named, and a way to the Integration Center",
         "renders a refused lookup with the server’s reason, in Arabic when the reader is",
         "labels a mock answer as one and never reads it as results",
-        "lets a reader without the edit grant see references but not record them"
+        "lets a reader without the edit grant see references but not record them",
+        "does not force an Arabic date left-to-right, which would scramble it"
       ],
-      "caseCount": 4,
+      "caseCount": 5,
       "touches": [
         {
           "method": null,
@@ -25250,11 +25726,12 @@
         "Register — with the API configured"
       ],
       "cases": [
-        "posts the account to the registration route and lands the owner on their dashboard",
+        "posts the account to the registration route and opens workshop setup for the new owner",
+        "takes a new fleet to its own screen, not to workshop setup",
         "sends one request when the form is submitted twice",
         "shows the refusal when the address already has an account"
       ],
-      "caseCount": 3,
+      "caseCount": 4,
       "touches": [
         {
           "method": null,
@@ -25263,8 +25740,8 @@
         },
         {
           "method": null,
-          "path": "/dashboard",
-          "norm": "dashboard"
+          "path": "/onboarding",
+          "norm": "onboarding"
         },
         {
           "method": null,
@@ -25778,6 +26255,34 @@
       "touchesRoles": [
         "owner"
       ]
+    },
+    {
+      "id": "TS-APP-TESTS-SESSION-REMEMBER-ME-TEST-TSX",
+      "file": "app/tests/session-remember-me.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "Login — Remember me reaches the server"
+      ],
+      "cases": [
+        "starts unticked and asks for the ordinary session",
+        "asks for the remembered session when the box is ticked",
+        "asks for the ordinary session again when the box is unticked"
+      ],
+      "caseCount": 3,
+      "touches": [
+        {
+          "method": null,
+          "path": "/auth/login",
+          "norm": "auth/login"
+        },
+        {
+          "method": null,
+          "path": "/login",
+          "norm": "login"
+        }
+      ],
+      "touchesRoles": []
     },
     {
       "id": "TS-APP-TESTS-SESSION-TWOFACTOR-TEST-TSX",
@@ -41680,6 +42185,7 @@
         "sums the day's payments per tender for the caller's own branch, net of same-day refunds",
         "refuses a date that is not a real day",
         "is refused to a role without payments access",
+        "lets reception read the day but neither open nor close it",
         "needs payments approval, not only payments create",
         "refuses a write without an Idempotency-Key",
         "opens the day with a provisional count and the server-computed expected cash",
@@ -41692,7 +42198,7 @@
         "refuses a branch that is not one of the organization\\'s, as not found",
         "never shows one tenant another tenant's close"
       ],
-      "caseCount": 14,
+      "caseCount": 15,
       "touches": [
         {
           "method": "POST",
@@ -41708,6 +42214,7 @@
       "touchesRoles": [
         "manager",
         "technician",
+        "frontdesk",
         "advisor",
         "owner"
       ]
@@ -62514,6 +63021,80 @@
         "owner",
         "manager",
         "technician"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-SUPPLIER-BILL-OWNER-POSTING-TEST-TS",
+      "file": "server/tests/supplier-bill-owner-posting.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "RAC9 · one accountant records, the owner posts",
+        "RAC9 · who the API refuses",
+        "RAC9 · the reported authority matches what the post route does"
+      ],
+      "cases": [
+        "moves the bill to posted with Dr 6000 40.00, Dr 1400 6.00, Cr 2000 46.00, and the VAT return claims 6.00",
+        "refuses a second post with 409 and leaves one journal and one VAT claim",
+        "posts once under concurrent requests from two people",
+        "answers 403 to every same-tenant role without accounting:a, and 404 across tenants",
+        "lists a draft under whoever recorded or ever edited it, and nobody else",
+        "never lists another tenant's draft, even one the same user id authored",
+        "withdraws payment, and only payment, from an impersonated owner, as the routes do",
+        "follows this organization's matrix overrides, and still bars an owner who recorded the bill"
+      ],
+      "caseCount": 8,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/accounting/supplier-bills",
+          "norm": "accounting/supplier-bills"
+        },
+        {
+          "method": "POST",
+          "path": "/accounting/supplier-bills/${id}/post",
+          "norm": "accounting/supplier-bills/*/post"
+        },
+        {
+          "method": "GET",
+          "path": "/accounting/tax/return",
+          "norm": "accounting/tax/return"
+        },
+        {
+          "method": "GET",
+          "path": "/accounting/payables/summary",
+          "norm": "accounting/payables/summary"
+        },
+        {
+          "method": "POST",
+          "path": "/procurement/suppliers",
+          "norm": "procurement/suppliers"
+        },
+        {
+          "method": "PATCH",
+          "path": "/accounting/supplier-bills/${bill._id}",
+          "norm": "accounting/supplier-bills/*"
+        },
+        {
+          "method": "POST",
+          "path": "/platform/impersonation",
+          "norm": "platform/impersonation"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/accounting/supplier-bills/${payable._id}/payments",
+          "norm": "accounting/supplier-bills/*/payments"
+        },
+        {
+          "method": "POST",
+          "path": "/admin/rbac-matrix",
+          "norm": "admin/rbac-matrix"
+        }
+      ],
+      "touchesRoles": [
+        "accountant",
+        "owner",
+        "superadmin"
       ]
     },
     {

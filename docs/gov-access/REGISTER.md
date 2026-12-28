@@ -1173,3 +1173,11 @@ port, adapter, credential, `gov_integrations` row or endpoint was added.
 **Replaced parts, their warranty claims, and vehicle and customer histories (API-044), checked, 2026-12-27** — none found, none added; no row in the table above changed. A claim is a record in the workshop's own database; nothing is sent to a supplier or manufacturer.
 
 **One job card, one status on every view (SAL-08), checked, 2026-12-27** — none found, none added; no row in the table above changed. The dashboards read the workshop's own job cards.
+
+**Approval links without an estimate, empty job-card sections, and the Arabic job search (SAL-12, SAL-22, SAL-23), checked, 2026-12-27** — none found, none added; no row in the table above changed. The pages read the workshop's own estimates and job cards.
+
+**Estimate page opened with no estimate chosen (API-043 follow-up), checked, 2026-12-27** — none found, none added; no row in the table above changed. The page reads the workshop's own estimates.
+
+**Fleet, customer, vehicle, driver, lead, feedback and purchasing pages opened with no record chosen (API-043 follow-up), checked, 2026-12-27** — none found, none added; no row in the table above changed. The pages read the workshop's own records.
+
+**Workshop setup and the business registration (FIX-013), checked, 2026-12-27** — none found, none added; no row in the table above changed. Setup saves the workshop's own details and never submits the registration behind row G-05; it links to the form that does.

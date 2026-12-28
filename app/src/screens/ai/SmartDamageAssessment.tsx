@@ -14,6 +14,7 @@ import { MobilePageHeader } from '@/components/shell/MobileShell'
 import { aiApi, type DamageAssessment, type DamageObservation, type DamageZone } from '@/data/repository'
 import { useCollection } from '@/data/useCollection'
 import { useIsMobile } from '@/lib/useMediaQuery'
+import { formatDate, DATE_TIME } from '@/lib/format'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { AiApiGap, DeterministicNote, ExplainPanel, aiErrorMessage } from './AiShared'
 
@@ -99,7 +100,7 @@ function Draft({ assessment, onDiscard, busy }: { assessment: DamageAssessment; 
           {assessment.status === 'discarded' ? (
             <Badge background="var(--tint-neutral)" color="var(--text-muted)">{t('Discarded')}</Badge>
           ) : null}
-          <span className="text-[11px] text-muted">{new Date(assessment.createdAt).toLocaleString()}</span>
+          <span className="text-[11px] text-muted">{formatDate(assessment.createdAt, language, DATE_TIME)}</span>
         </div>
         {assessment.status === 'advisory' ? (
           <Button variant="ghost" size="sm" onClick={onDiscard} disabled={busy}>
