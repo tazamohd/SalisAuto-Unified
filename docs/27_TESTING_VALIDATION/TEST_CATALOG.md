@@ -12,7 +12,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-12-28
 
-1411 spec files containing 13360 test cases.
+1420 spec files containing 13387 test cases.
 
 ## What this document claims, and what it does not
 
@@ -22,7 +22,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
-| UNIT_OR_API | 1020 | 9716 | Handler behaviour, repository seam, presentation |
+| UNIT_OR_API | 1029 | 9743 | Handler behaviour, repository seam, presentation |
 | E2E | 164 | 1003 | Whole journeys through the browser, including content assertions |
 | FINANCIAL_INTEGRITY | 89 | 955 | Money arithmetic, VAT, invoice and payment consistency |
 | CONTRACT | 68 | 768 | The shared rule functions both sides depend on |
@@ -35,8 +35,8 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Surface | Suites | Cases |
 | --- | --- | --- |
-| server | 474 | 6005 |
-| app | 702 | 5811 |
+| server | 478 | 6023 |
+| app | 707 | 5820 |
 | browser | 183 | 1135 |
 
 ## Suites
@@ -254,6 +254,9 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/admin-users-teams.test.tsx` | UNIT_OR_API | 3 | owner, parts, hr, qc, technician |
 | `app/tests/ai-assistant-live.test.tsx` | UNIT_OR_API | 5 | owner |
 | `app/tests/ai-platform-fixture.test.tsx` | UNIT_OR_API | 1 | owner |
+| `app/tests/appointment-arrival-checkin.test.tsx` | UNIT_OR_API | 1 | manager |
+| `app/tests/appointment-bay-picker-submit.test.tsx` | UNIT_OR_API | 1 | owner |
+| `app/tests/appointments-chronological.test.tsx` | UNIT_OR_API | 1 | owner |
 | `app/tests/auth-404-maintenance.test.tsx` | UNIT_OR_API | 8 | owner |
 | `app/tests/auth-chain.test.tsx` | UNIT_OR_API | 12 | — |
 | `app/tests/auth-login.test.tsx` | UNIT_OR_API | 9 | — |
@@ -310,9 +313,11 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/component/appointment-calendar-board.test.tsx` | UNIT_OR_API | 18 | advisor |
 | `app/tests/component/appointment-calendar-days.test.tsx` | UNIT_OR_API | 2 | advisor |
 | `app/tests/component/appointment-reminders.test.tsx` | UNIT_OR_API | 5 | frontdesk |
+| `app/tests/component/appointment-reschedule-carries.test.tsx` | UNIT_OR_API | 1 | owner |
 | `app/tests/component/appointment-series.test.tsx` | UNIT_OR_API | 6 | frontdesk |
 | `app/tests/component/appointments-board.test.tsx` | UNIT_OR_API | 6 | advisor, technician |
 | `app/tests/component/appointments-dod.test.tsx` | UNIT_OR_API | 10 | advisor, technician |
+| `app/tests/component/appointments-list.test.tsx` | UNIT_OR_API | 4 | frontdesk |
 | `app/tests/component/appointments-port.test.tsx` | UNIT_OR_API | 10 | — |
 | `app/tests/component/appointments-registry.test.tsx` | UNIT_OR_API | 5 | advisor, technician |
 | `app/tests/component/approval-dod.test.tsx` | UNIT_OR_API | 16 | owner, customer |
@@ -329,7 +334,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/component/bank-account-management.test.tsx` | UNIT_OR_API | 6 | owner |
 | `app/tests/component/barcode-scanner.test.tsx` | UNIT_OR_API | 4 | owner |
 | `app/tests/component/bay-picker-empty.test.tsx` | UNIT_OR_API | 1 | advisor |
-| `app/tests/component/bay-picker.test.tsx` | UNIT_OR_API | 4 | advisor |
+| `app/tests/component/bay-picker.test.tsx` | UNIT_OR_API | 5 | advisor |
 | `app/tests/component/BiLabel.test.tsx` | UNIT_OR_API | 6 | — |
 | `app/tests/component/billing/SalesManagement.test.tsx` | UNIT_OR_API | 2 | — |
 | `app/tests/component/board-approvals-roles-gaps.test.tsx` | UNIT_OR_API | 12 | owner |
@@ -1005,6 +1010,9 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `server/tests/api.test.ts` | UNIT_OR_API | 45 | frontdesk, technician, owner, manager, accountant, advisor, parts, customer |
 | `server/tests/appointment-bay-clash.test.ts` | UNIT_OR_API | 5 | advisor |
 | `server/tests/appointment-bay-link.test.ts` | UNIT_OR_API | 11 | advisor |
+| `server/tests/appointment-chronology.test.ts` | UNIT_OR_API | 2 | manager |
+| `server/tests/appointment-list.test.ts` | UNIT_OR_API | 6 | frontdesk, owner, accountant |
+| `server/tests/appointment-own-scope.test.ts` | UNIT_OR_API | 4 | technician, manager |
 | `server/tests/appointment-reminders.test.ts` | UNIT_OR_API | 11 | frontdesk, customer, accountant, technician, owner |
 | `server/tests/appointment-series.test.ts` | UNIT_OR_API | 16 | advisor, technician, customer, owner |
 | `server/tests/appointment-services.test.ts` | UNIT_OR_API | 18 | owner, manager, advisor, customer |
@@ -1120,7 +1128,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `server/tests/deploy-migrate.test.ts` | UNIT_OR_API | 8 | test |
 | `server/tests/diagnostic-report-scope.test.ts` | UNIT_OR_API | 5 | owner, procurement |
 | `server/tests/diagnostics-write.test.ts` | UNIT_OR_API | 8 | technician, parts, owner, advisor, frontdesk, procurement |
-| `server/tests/document-chain.test.ts` | UNIT_OR_API | 13 | advisor, owner, accountant, parts, frontdesk, manager, callcenter |
+| `server/tests/document-chain.test.ts` | UNIT_OR_API | 14 | advisor, owner, accountant, parts, frontdesk, manager, callcenter |
 | `server/tests/document-expiry.test.ts` | UNIT_OR_API | 23 | parts, owner, manager, advisor, frontdesk, technician, qc, accountant, callcenter, hr, customer |
 | `server/tests/document-numbering.test.ts` | UNIT_OR_API | 14 | manager, owner, customer |
 | `server/tests/document-storage-boundary.test.ts` | UNIT_OR_API | 9 | — |
@@ -1396,6 +1404,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `server/tests/technician-active.test.ts` | UNIT_OR_API | 3 | technician, owner |
 | `server/tests/technician-assigned-count.test.ts` | UNIT_OR_API | 14 | technician, manager, owner |
 | `server/tests/technician-board.test.ts` | UNIT_OR_API | 14 | technician, parts, manager, advisor, accountant, customer, owner, qc |
+| `server/tests/technician-bookings.test.ts` | UNIT_OR_API | 5 | technician, owner, superadmin, manager, advisor, frontdesk, callcenter, customer, accountant |
 | `server/tests/technician-kpis-series.test.ts` | UNIT_OR_API | 2 | — |
 | `server/tests/technician-kpis.test.ts` | UNIT_OR_API | 7 | technician, hr, manager |
 | `server/tests/technician-leaderboard.test.ts` | UNIT_OR_API | 9 | manager, owner, advisor, technician, qc, frontdesk, supplier, hr, accountant |

@@ -173,7 +173,7 @@
 | GET | `/api/v1/repair-guides/:id` | jobcards:v | token | — | — | 1 | `server/src/routes/repair-guides.ts` |
 | PUT | `/api/v1/repair-guides/:id` | jobcards:c | token | — | — | 1 | `server/src/routes/repair-guides.ts` |
 | GET | `/api/v1/reports/workshop` | jobcards:v | token | — | — | 2 | `server/src/routes/workshop-reports.ts` |
-| GET | `/api/v1/service-bays` | jobcards:? | token | `serviceBays` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/service-bays` | jobcards:? | token | `serviceBays` | — | 3 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/service-bays` | jobcards:? | token | `serviceBays` | — | 3 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | DELETE | `/api/v1/service-bays/:id` | jobcards:? | token | `serviceBays` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/service-bays/:id` | jobcards:? | token | `serviceBays` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |

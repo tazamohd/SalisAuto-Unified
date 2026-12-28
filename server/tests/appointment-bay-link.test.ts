@@ -240,6 +240,10 @@ describe('0196 · appointments link to the organization\'s service bays', () => 
         await tx.unsafe(`alter table appointments owner to bay_link_owner`)
         await tx.unsafe(`alter table appointment_series owner to bay_link_owner`)
         await tx.unsafe(`alter table service_bays owner to bay_link_owner`)
+        /* `appointments.r_own` names the technician's record (0218), so whoever
+         * reads bookings must be able to read `technicians`, as production's
+         * owner of every table can. */
+        await tx.unsafe(`alter table technicians owner to bay_link_owner`)
         await tx.unsafe(`set local role bay_link_owner`)
         for (const statement of statements) await tx.unsafe(statement)
         const [scope] = await tx.unsafe(`select current_setting('app.scope', true) as scope`)

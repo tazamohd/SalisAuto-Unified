@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-26",
+  "generatedAt": "2026-12-27",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -50,8 +50,8 @@
     "capabilities": 18,
     "screensMapped": 474,
     "screensTotal": 474,
-    "endpointsMapped": 1675,
-    "endpointsTotal": 1675
+    "endpointsMapped": 1676,
+    "endpointsTotal": 1676
   },
   "capabilities": [
     {
@@ -68,7 +68,7 @@
       ],
       "objective": "OBJ-THROUGHPUT",
       "objectiveName": "Increase workshop throughput",
-      "endpointCount": 318,
+      "endpointCount": 319,
       "endpoints": [
         "API-GET-AI-DAMAGE-ASSESSMENTS",
         "API-POST-AI-DAMAGE-ASSESSMENTS",
@@ -99,6 +99,7 @@
         "API-POST-APPOINTMENTS-ID-REMINDERS",
         "API-APPOINTMENTS-POSTBULK-DELETE",
         "API-APPOINTMENTS-POSTBULK-UPDATE",
+        "API-GET-APPOINTMENTS-COUNTS",
         "API-APPOINTMENTS-GETEXPORT",
         "API-ARRIVALSIGNOFFS-GET-LIST",
         "API-ARRIVALSIGNOFFS-GETID",

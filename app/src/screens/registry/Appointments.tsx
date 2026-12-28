@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { ListPage } from '@/components/shell/ListPage'
 import { PhoneBoard } from '@/components/shell/BoardPage'
@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 import { Icon } from '@/components/ui/Icon'
 import { PlateTag } from '@/components/ui/PlateTag'
+import { Search } from '@/components/ui/Search'
 import { Select } from '@/components/ui/Select'
 import { StatusChip, toneOf } from '@/components/ui/StatusChip'
 import { ErrorState } from '@/components/ui/States'
@@ -18,15 +19,29 @@ import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { Chip, ChipGroup } from '@/components/ui/Chip'
-import { isLive } from '@/data/repository'
-import { MAX_PAGE_SIZE, useCollection, useUpdate, type RowOf } from '@/data/useCollection'
+import { isLive, type Query } from '@/data/repository'
+import { useAppointmentCounts } from '@/data/useAppointmentCounts'
+import { MAX_PAGE_SIZE, useCollection, usePagedCollection, useUpdate, type RowOf } from '@/data/useCollection'
+import { useDebouncedValue } from '@/lib/useDebouncedValue'
+import { useWorkshopTimeZone, workshopToday } from '@/lib/workshopTimeZone'
 import { AppointmentForm } from '@/screens/workshop/AppointmentForm'
+import { minuteOf } from '@/screens/workshop/schedule'
 import { BayPicker } from '@/components/appointments/BayPicker'
 import { rowId } from './writes'
 
 type Appointment = RowOf<'appointments'>
 
 const FILTERS = ['all', 'confirmed', 'awaiting', 'no-show'] as const
+
+const PAGE_SIZE = 25
+
+/** The two halves of the book, split on the workshop's day. */
+const WHEN = [
+  { key: 'upcoming', label: 'Today and upcoming' },
+  { key: 'past', label: 'Past bookings' },
+] as const
+
+type When = (typeof WHEN)[number]['key']
 
 /** What each status says in words. `awaiting` is an unconfirmed booking and
  *  `no-show` one nobody came to: both are the attention tone (`toneOf`), and
@@ -40,6 +55,45 @@ const STATUS_LABEL: Record<string, string> = {
 function filterLabel(option: string | null | undefined): string {
   const key = option ?? ''
   return key === 'all' ? 'All' : (STATUS_LABEL[key] ?? (key ? key[0]!.toUpperCase() + key.slice(1) : '—'))
+}
+
+/** The booking's day, read as a local calendar day.
+ *
+ *  The live API carries `scheduledDate` — a bare `YYYY-MM-DD` — while the
+ *  design fixtures carry no day at all. `new Date('2026-10-24')` is UTC
+ *  midnight, which is the day before in any timezone west of Greenwich, so
+ *  the parts are read into a local date rather than parsed whole (the rule
+ *  `CalendarGrid.apptDate` follows). A booking that carries no day shows
+ *  "—": the list says what it knows, not what a fixture happened to leave
+ *  out. */
+function appointmentDay(a: Appointment): Date | null {
+  const raw = a.scheduledDate ?? null
+  if (!raw) return null
+  const ymd = /^(\d{4})-(\d{2})-(\d{2})$/.exec(raw)
+  if (ymd) return new Date(Number(ymd[1]), Number(ymd[2]) - 1, Number(ymd[3]))
+  const parsed = new Date(raw)
+  return Number.isNaN(parsed.getTime()) ? null : parsed
+}
+
+/** Orders the list chronologically: date first, then the start time within
+ *  that date, soonest first or newest first as asked. A row with no day is kept
+ *  at the end rather than sorted to the top as an epoch date, and a row with
+ *  no readable time follows the timed ones on its day. */
+function compareAppointments(a: Appointment, b: Appointment, dir: 'asc' | 'desc' = 'asc'): number {
+  const sign = dir === 'desc' ? -1 : 1
+  const dayA = appointmentDay(a)?.getTime() ?? null
+  const dayB = appointmentDay(b)?.getTime() ?? null
+  if (dayA !== dayB) {
+    if (dayA === null) return 1
+    if (dayB === null) return -1
+    return (dayA - dayB) * sign
+  }
+  const minuteA = minuteOf(a)
+  const minuteB = minuteOf(b)
+  if (minuteA === minuteB) return 0
+  if (minuteA === null) return 1
+  if (minuteB === null) return -1
+  return (minuteA - minuteB) * sign
 }
 
 /** One technician the workshop can hand a car to. */
@@ -157,25 +211,64 @@ function TechnicianPicker({
   )
 }
 
-/** The bookings list — the table form of the calendar. Filter chips narrow by
- *  status, the table becomes a card list under 860 px, and "New Appointment"
- *  opens the same booking form the calendar does. */
+/** The bookings list — the table form of the calendar. It opens on today and
+ *  what comes next, soonest first, with past bookings one choice away. The
+ *  server orders, searches, filters and pages the list and counts the status
+ *  chips, so they hold for every page. The table becomes a card list under
+ *  860 px, and "New Appointment" opens the same booking form the calendar
+ *  does. */
 export function Appointments() {
   const { t, language } = usePreferences()
   const { can } = useSession()
   const isMobile = useIsMobile()
   const navigate = useNavigate()
-  const { data: appointments = [], isLoading, isError, error, refetch } = useCollection('appointments')
   /* The workshop's roster, for the technician picker. */
   const technicians = useCollection('technicians', { pageSize: MAX_PAGE_SIZE })
   const roster = useMemo(() => activeRoster(technicians.data), [technicians.data])
   const [filter, setFilter] = useState<string>('all')
+  const [when, setWhen] = useState<When>('upcoming')
+  const [search, setSearch] = useState('')
+  const [page, setPage] = useState(1)
   const [booking, setBooking] = useState(false)
 
-  const filtered = useMemo(
-    () => (filter === 'all' ? appointments : appointments.filter((a) => a.status === filter)),
-    [appointments, filter]
+  const today = workshopToday(useWorkshopTimeZone())
+  const q = useDebouncedValue(search.trim())
+  /* The demo's bookings carry no day, so there is no past to split them by. */
+  const dates: Record<string, string> = !isLive ? {} : when === 'past' ? { before: today } : { from: today }
+  const narrowing: Query = { ...(q ? { q } : {}), filter: dates }
+  const { data, isLoading, isError, error, refetch, isPlaceholderData } = usePagedCollection(
+    'appointments',
+    {
+      ...narrowing,
+      filter: { ...dates, ...(filter === 'all' ? {} : { status: filter }) },
+      sort: when === 'past' ? 'scheduledDate:desc' : 'scheduledDate:asc',
+      page,
+      pageSize: PAGE_SIZE,
+    },
+    { keepPrevious: true },
   )
+  /* The server orders each page by day and time; the screen keeps that order
+   * for whatever rows it is handed (fixtures and offline data included):
+   * soonest first for today and upcoming, newest first for past bookings,
+   * with an undated booking last. */
+  const rows = useMemo(
+    () => [...(data?.rows ?? [])].sort((a, b) => compareAppointments(a, b, when === 'past' ? 'desc' : 'asc')),
+    [data?.rows, when],
+  )
+  const counts = useAppointmentCounts(narrowing)
+
+  /* A page that no longer exists (its last booking was moved or removed)
+   * steps back to the last one that does. */
+  const lastPage = data && !isPlaceholderData ? Math.max(1, data.page.totalPages) : null
+  useEffect(() => {
+    if (lastPage !== null && page > lastPage) setPage(lastPage)
+  }, [page, lastPage])
+
+  /* A new search, filter or half starts at its first page. */
+  const narrow = <T,>(set: (value: T) => void) => (value: T) => {
+    set(value)
+    setPage(1)
+  }
 
   const statusBadge = (value: string | null | undefined) => {
     const status = value ?? ''
@@ -193,26 +286,8 @@ export function Appointments() {
     </span>
   )
 
-  /** The booking's day, read as a local calendar day.
-   *
-   *  The live API carries `scheduledDate` — a bare `YYYY-MM-DD` — while the
-   *  design fixtures carry no day at all. `new Date('2026-10-24')` is UTC
-   *  midnight, which is the day before in any timezone west of Greenwich, so
-   *  the parts are read into a local date rather than parsed whole (the rule
-   *  `CalendarGrid.apptDate` follows). A booking that carries no day shows
-   *  "—": the list says what it knows, not what a fixture happened to leave
-   *  out. */
-  const day = (a: Appointment): Date | null => {
-    const raw = a.scheduledDate ?? null
-    if (!raw) return null
-    const ymd = /^(\d{4})-(\d{2})-(\d{2})$/.exec(raw)
-    if (ymd) return new Date(Number(ymd[1]), Number(ymd[2]) - 1, Number(ymd[3]))
-    const parsed = new Date(raw)
-    return Number.isNaN(parsed.getTime()) ? null : parsed
-  }
-
   const dateCell = (a: Appointment) => {
-    const value = day(a)
+    const value = appointmentDay(a)
     if (!value) return <span className="text-muted">—</span>
     return (
       <span dir="ltr" className="whitespace-nowrap font-mono text-[13px]">
@@ -244,19 +319,40 @@ export function Appointments() {
   ]
 
   const filters = (
-    <ChipGroup label={t('Status')}>
-      {FILTERS.map((option) => {
-        const count = option === 'all' ? appointments.length : appointments.filter((a) => a.status === option).length
-        return (
-          <Chip
-            key={option}
-            label={`${t(filterLabel(option))} ${count}`}
-            selected={filter === option}
-            onToggle={() => setFilter(option)}
-          />
-        )
-      })}
-    </ChipGroup>
+    <div className="flex flex-col gap-3">
+      <Search
+        value={search}
+        onChange={narrow(setSearch)}
+        label="Search bookings"
+        placeholder={t('Search bookings')}
+        className="w-full sm:w-[320px]"
+      />
+      {isLive ? (
+        <ChipGroup label={t('When')}>
+          {WHEN.map((option) => (
+            <Chip
+              key={option.key}
+              label={t(option.label)}
+              selected={when === option.key}
+              onToggle={() => narrow(setWhen)(option.key)}
+            />
+          ))}
+        </ChipGroup>
+      ) : null}
+      <ChipGroup label={t('Status')}>
+        {FILTERS.map((option) => {
+          const count = counts && (option === 'all' ? counts.total : (counts.byStatus[option] ?? 0))
+          return (
+            <Chip
+              key={option}
+              label={count === undefined ? t(filterLabel(option)) : `${t(filterLabel(option))} ${count}`}
+              selected={filter === option}
+              onToggle={() => narrow(setFilter)(option)}
+            />
+          )
+        })}
+      </ChipGroup>
+    </div>
   )
 
   const body = isError ? (
@@ -267,9 +363,21 @@ export function Appointments() {
     <DataTable
       caption="Appointments"
       columns={columns}
-      rows={filtered}
+      rows={rows}
+      pagination={
+        data && (data.page.total > PAGE_SIZE || page > 1)
+          ? {
+              page,
+              pageSize: PAGE_SIZE,
+              total: data.page.total,
+              totalIsLowerBound: data.page.totalIsLowerBound,
+              onPageChange: setPage,
+            }
+          : undefined
+      }
       rowKey={(a, index) => `${a.plate}-${index}`}
-      loading={isLoading}
+      /* The rows of the last question are not shown under the next one. */
+      loading={isLoading || isPlaceholderData}
       minWidth={980}
       mobileCard={(a) => (
         <>

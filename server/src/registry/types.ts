@@ -62,6 +62,16 @@ export interface CollectionDef {
   /** Columns `?filter[x]=` accepts, matched for equality. */
   filterable: readonly string[]
   defaultSort: { column: string; dir: 'asc' | 'desc' }
+  /** A second key for one sort, in the same direction: sorted by the named
+   *  column, rows that tie are ordered by this one before the id. A booking
+   *  list is read by day and then by time, and the two are two columns. */
+  thenBy?: Readonly<Record<string, string>>
+  /** `?filter[name]=YYYY-MM-DD` bounds on a date column, beside the equality
+   *  filters: `from` keeps that day and later, `before` the days before it. */
+  dateBounds?: Readonly<Record<string, { column: string; op: 'from' | 'before' }>>
+  /** The column `GET /<path>/counts` groups by, for a list that shows how
+   *  many rows each value has. */
+  countBy?: string
   /** Human business code, when the design shows one (`INV-2026-0142`). Detail
    *  routes accept either it or the ULID. */
   codeColumn?: string

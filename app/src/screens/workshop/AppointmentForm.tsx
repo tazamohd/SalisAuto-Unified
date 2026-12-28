@@ -26,7 +26,7 @@ import { useServerSearch } from '@/data/useServerSearch'
 import { appointmentsApi, isLive, remindersApi, RepositoryError, type AppointmentRow, type ServiceBayRow, type ServiceCatalogRow } from '@/data/repository'
 import { normalizeVin, vinAcceptable } from '@/lib/vin'
 import { rowId } from '../registry/writes'
-import { isValidTimeLabel, labelOfMinute, parseTimeLabel } from './schedule'
+import { guessJobService, isValidTimeLabel, labelOfMinute, parseTimeLabel } from './schedule'
 import {
   VehicleFields,
   vehicleFormFields,
@@ -42,6 +42,7 @@ import { BookingCustomer, customerSearchTerm, type PickedVehicle } from './Booki
 import { BOOKING_REMINDERS, BookingReminders, reminderAhead, type ReminderChoice } from './BookingReminders'
 import { BookingPageLayout } from './BookingPageLayout'
 import { BookingSlots } from './BookingSlots'
+import { BayPicker } from '@/components/appointments/BayPicker'
 import { ServiceTiles } from './ServiceTiles'
 import { bookableServices, serviceTotals } from './booking-services'
 
@@ -204,20 +205,6 @@ const CONFLICT_OPTIONS: readonly FieldOption[] = [
   { value: 'fail', label: 'Refuse The Whole Series' },
 ]
 
-/** The garage's booking label that most plainly names a job-card service, so
- *  the hand-off opens pre-selected on the obvious choice. */
-function guessJobService(serviceLabel: string): string {
-  const needle = serviceLabel.toLowerCase()
-  if (/tire|tyre|wheel|align/.test(needle)) return 'tire_service'
-  if (/body|paint|dent/.test(needle)) return 'body_paint'
-  if (/\ba\/?c\b|air ?con|cool/.test(needle)) return 'ac_service'
-  if (/oil/.test(needle)) return 'oil_change'
-  if (/inspect|check|mot/.test(needle)) return 'inspection'
-  if (/diagnos|obd|scan|fault/.test(needle)) return 'diagnostic'
-  if (/repair|fix|brake|engine|gearbox|transmission/.test(needle)) return 'repair'
-  return 'maintenance'
-}
-
 /** What a booking made on the page reports back, for its confirmation. */
 export interface BookedSummary {
   customerName: string
@@ -305,17 +292,16 @@ export function AppointmentForm({
       .filter((option) => option.value)
   }, [technicians.data])
 
-  const bayOptions = useMemo<FieldOption[]>(() => {
-    const rows = (bays.data ?? []) as readonly ServiceBayRow[]
-    return rows.filter((bay) => bay.status === 'active').map((bay) => ({ value: bay.name, label: bay.name, hint: bay.code }))
-  }, [bays.data])
-
   /* What the page's time grid and bay suggestion choose from. */
   const bookableBays = useMemo(
     () =>
       ((bays.data ?? []) as readonly ServiceBayRow[])
         .filter((bay) => bay.status === 'active')
-        .map((bay) => ({ name: bay.name, label: language === 'ar' && bay.nameAr ? bay.nameAr : bay.name })),
+        .map((bay) => ({
+          id: bay._id ?? bay.id,
+          name: bay.name,
+          label: language === 'ar' && bay.nameAr ? bay.nameAr : bay.name,
+        })),
     [bays.data, language],
   )
   const roster = useMemo(
@@ -670,17 +656,7 @@ export function AppointmentForm({
     <Field name="notes" label="Notes" kind="textarea" rows={3} placeholder="Example: a noise from the front" />
   )
 
-  const bayField = bayPicker ?? (
-    <Field
-      name="bay"
-      label="Bay"
-      kind="combobox"
-      required
-      options={bayOptions}
-      placeholder={bayOptions[0]?.label ?? 'Bay 1'}
-      hint={bayOptions.length === 0 && !bays.isLoading ? 'No bays set up yet — type the bay name.' : undefined}
-    />
-  )
+  const bayField = bayPicker ?? <BayPicker />
   const durationField = <Field name="durationMins" label="Duration" kind="number" unit="min" min={5} required />
 
   const technicianField = (

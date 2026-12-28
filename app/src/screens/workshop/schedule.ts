@@ -71,3 +71,18 @@ export function durationOf(appt: Appointment): number {
   const raw = (appt as { mins?: number }).mins
   return typeof raw === 'number' && raw > 0 ? raw : 30
 }
+
+/** The garage's booking label that most plainly names a job-card service, so
+ *  a check-in opened from an appointment starts on the obvious choice. Shared
+ *  by the appointment form's hand-off and the reception queue's check-in. */
+export function guessJobService(serviceLabel: string): string {
+  const needle = serviceLabel.toLowerCase()
+  if (/tire|tyre|wheel|align/.test(needle)) return 'tire_service'
+  if (/body|paint|dent/.test(needle)) return 'body_paint'
+  if (/\ba\/?c\b|air ?con|cool/.test(needle)) return 'ac_service'
+  if (/oil/.test(needle)) return 'oil_change'
+  if (/inspect|check|mot/.test(needle)) return 'inspection'
+  if (/diagnos|obd|scan|fault/.test(needle)) return 'diagnostic'
+  if (/repair|fix|brake|engine|gearbox|transmission/.test(needle)) return 'repair'
+  return 'maintenance'
+}

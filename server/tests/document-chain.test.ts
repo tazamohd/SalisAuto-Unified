@@ -17,7 +17,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { and, eq, isNull } from 'drizzle-orm'
 import { withAuthPlane } from '../src/auth/context'
-import { estimates, invoiceLines, invoices, jobCards } from '../src/db/schema'
+import { estimates, invoiceLines, invoices, jobCards, technicians, vehicles } from '../src/db/schema'
 import { SEED, startHarness, type Harness } from './harness'
 
 let harness: Harness
@@ -305,6 +305,48 @@ describe('POST /appointments/:id/job-card', () => {
     /* And the booking is closed out — the work is the job card's to track now. */
     const after = await get(`/appointments/${appointment._id}`, manager)
     expect((after.json() as { status: string }).status).toBe('completed')
+  })
+
+  it('carries the customer, service, vehicle year, plate and assigned technician', async () => {
+    const [tech] = await withAuthPlane(harness.handle.db, (tx) =>
+      tx
+        .select({ id: technicians.id })
+        .from(technicians)
+        .where(and(eq(technicians.orgId, SEED.orgId), eq(technicians.userId, SEED.techUserId)))
+        .limit(1),
+    )
+    if (!tech) throw new Error('the seed creates no technician row for the demo login')
+    const appointment = await booking({
+      customerName: 'Carry Over Customer',
+      plate: 'CRY 7788',
+      vehicleLabel: 'Hyundai Tucson 2023',
+      vehicleBrand: 'Hyundai',
+      vehicleSeries: 'Tucson',
+      vehicleModel: 'Tucson',
+      vehicleYear: 2023,
+      technicianId: tech.id,
+      technicianName: 'Saeed Al-Zahrani',
+    })
+    const manager = await harness.token('manager')
+    const opened = await post(`/appointments/${appointment._id}/job-card`, manager, {
+      service: 'oil_change',
+      complaint: 'Oil change',
+    })
+    expect(opened.statusCode, opened.body).toBe(201)
+    const job = opened.json() as { _id: string }
+    const [row] = await withAuthPlane(harness.handle.db, (tx) =>
+      tx.select().from(jobCards).where(eq(jobCards.id, job._id)),
+    )
+    expect(row!.customerName).toBe('Carry Over Customer')
+    expect(row!.service).toBe('oil_change')
+    expect(row!.vehicleLabel).toBe('Hyundai Tucson 2023')
+    expect(row!.vehicleYear).toBe(2023)
+    expect(row!.assignedTechId).toBe(tech.id)
+    expect(row!.vehicleId).toBeTruthy()
+    const [vehicle] = await withAuthPlane(harness.handle.db, (tx) =>
+      tx.select({ plate: vehicles.plate }).from(vehicles).where(eq(vehicles.id, row!.vehicleId!)),
+    )
+    expect(vehicle?.plate).toBe('CRY 7788')
   })
 
   it('refuses an appointment that was cancelled or a no-show', async () => {

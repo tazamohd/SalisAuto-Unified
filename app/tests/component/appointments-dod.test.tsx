@@ -36,6 +36,23 @@ vi.mock('@/data/useCollection', async (importOriginal) => {
         refetch,
       }
     },
+    /* The list itself is one page of the collection, with its envelope. */
+    usePagedCollection: (key: string, query?: unknown, opts?: unknown) => {
+      const o = overrides.get(key)
+      if (!o) return (actual.usePagedCollection as (...a: unknown[]) => unknown)(key, query, opts)
+      const failed = Boolean(o.isError)
+      const loading = Boolean(o.isLoading)
+      const rows = o.data ?? []
+      return {
+        data: failed || loading ? undefined : { rows, page: { page: 1, pageSize: 25, total: rows.length, totalPages: 1 } },
+        isLoading: loading,
+        isPending: loading,
+        isPlaceholderData: false,
+        isError: failed,
+        error: failed ? { message: 'The appointments read failed.', code: 'internal' } : null,
+        refetch,
+      }
+    },
   }
 })
 

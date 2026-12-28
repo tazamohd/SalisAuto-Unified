@@ -264,6 +264,7 @@ import { registerAppointmentReminderRoutes } from './routes/appointment-reminder
 import { registerServiceReminderRoutes } from './routes/service-reminders'
 /* ── MM-10: recurring appointments ── */
 import { registerAppointmentSeriesRoutes } from './routes/appointment-series'
+import { registerAppointmentListRoutes } from './routes/appointment-list'
 import { registerMaintenanceScheduleRoutes } from './routes/maintenance-schedules'
 import { registerChatRoutes } from './routes/chat'
 // ── BLK-013 wave 2 · pack AH2 ──
@@ -1219,6 +1220,7 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       })
       /* ── MM-10: recurring appointments ── */
       registerAppointmentSeriesRoutes(api, { db: deps.db })
+      registerAppointmentListRoutes(api, { db: deps.db })
       registerChatRoutes(api, { db: deps.db })
       // ── BLK-013 wave 2 · pack AD ──
       registerVinRoutes(api, { db: deps.db, vinService })
