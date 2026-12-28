@@ -60,8 +60,8 @@ const NEW_BOOKING = {
   scheduledDate: '2032-03-02',
 }
 
-const RUN = { _id: '01RUNAAAAAAAAAAAAAAAAAAAAA', period: '2032-01', status: 'draft', netPayHalalas: null, postedAt: null }
-const NEW_RUN = { ...RUN, _id: '01RUNBBBBBBBBBBBBBBBBBBBBB', period: '2032-02' }
+const RUN = { _id: '01RUNAAAAAAAAAAAAAAAAAAAAA', period: '2024-01', status: 'draft', netPayHalalas: null, postedAt: null }
+const NEW_RUN = { ...RUN, _id: '01RUNBBBBBBBBBBBBBBBBBBBBB', period: '2024-02' }
 
 const BAY = {
   _id: '01BAYAAAAAAAAAAAAAAAAAAAAA',
@@ -152,21 +152,21 @@ describe('useCreate when the server refuses', () => {
 describe('the payroll runs when the server refuses a new draft', () => {
   it('keeps the dialog open and the list unchanged, shows why, and creates the run on retry', async () => {
     h.runCreate.mockRejectedValueOnce(
-      new RepositoryError('rule_violated', 'A payroll run for 2032-02 already exists.'),
+      new RepositoryError('rule_violated', 'A payroll run for 2024-02 already exists.'),
     )
     const user = userEvent.setup()
     renderScreen(PayrollManagement, { role: 'hr' })
-    await screen.findByText('2032-01')
+    await screen.findByText('2024-01')
 
     await user.click(screen.getByRole('button', { name: 'New draft run' }))
-    fireEvent.change(screen.getByLabelText('Period (YYYY-MM)'), { target: { value: '2032-02' } })
+    fireEvent.change(screen.getByLabelText('Period (YYYY-MM)'), { target: { value: '2024-02' } })
     await user.click(screen.getByRole('button', { name: 'Create draft' }))
 
     expect(await screen.findByText('Could not create the run')).toBeInTheDocument()
     expect((await screen.findAllByText(/already exists/)).length).toBeGreaterThan(0)
-    expect(screen.getByText('2032-01')).toBeInTheDocument()
+    expect(screen.getByText('2024-01')).toBeInTheDocument()
     expect(screen.getAllByText('draft')).toHaveLength(1)
-    expect(screen.queryByText('2032-02')).toBeNull()
+    expect(screen.queryByText('2024-02')).toBeNull()
     expect(screen.getByRole('button', { name: 'Create draft' })).toBeInTheDocument()
 
     /* The same dialog retries: one run is created, listed once. */
@@ -176,8 +176,8 @@ describe('the payroll runs when the server refuses a new draft', () => {
     expect(await screen.findByText('Draft run created')).toBeInTheDocument()
     await waitFor(() => expect(screen.getAllByText('draft')).toHaveLength(2))
     /* The period shows in the new row (and in the toast description). */
-    expect(screen.getAllByText('2032-02').filter((el) => el.closest('li'))).toHaveLength(1)
-    expect(screen.getByText('2032-01')).toBeInTheDocument()
+    expect(screen.getAllByText('2024-02').filter((el) => el.closest('li'))).toHaveLength(1)
+    expect(screen.getByText('2024-01')).toBeInTheDocument()
   })
 })
 
