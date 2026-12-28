@@ -5,12 +5,13 @@
  *  row is one the caller's row-level security admits. A related table is asked
  *  once for the whole set (`id in (select …)`), never once per customer.
  */
-import { and, desc, eq, ilike, inArray, isNull, notInArray, or, sql, type SQL } from 'drizzle-orm'
+import { and, desc, eq, ilike, inArray, isNull, ne, notInArray, or, sql, type SQL } from 'drizzle-orm'
 import {
   INVOICE_PAYABLE_STATUSES,
   SERVICE_NEAR_DAYS,
   SERVICE_NEAR_KM,
   normalizePhone,
+  plateKey,
   type CustomerRegisterView,
 } from '@salis/contract'
 import {
@@ -86,14 +87,15 @@ function searchCondition(q: string, see: { contact: boolean; plates: boolean }):
     if (phone) matches.push(eq(customers.phoneKey, phone))
   }
   if (see.plates) {
-    /* Spaces are ignored, so `RUH4821` finds `RUH 4821`. */
-    const compact = q.replace(/\s+/g, '')
-    if (compact) {
-      const plate = `%${compact.replace(/[\\%_]/g, (c) => `\\${c}`)}%`
+    /* By the key the database keeps for each plate, so `ruh-4821` and one
+     * typed in Arabic digits find `RUH 4821`. */
+    const key = plateKey(q)
+    if (key) {
+      const plate = `%${key.replace(/[\\%_]/g, (c) => `\\${c}`)}%`
       matches.push(sql`${customers.id} in (
         select v.customer_id from ${vehicles} v
          where v.deleted_at is null and v.customer_id is not null
-           and replace(v.plate, ' ', '') ilike ${plate})`)
+           and v.plate_key like ${plate})`)
     }
   }
   return or(...matches)
@@ -131,6 +133,7 @@ export async function vehiclesOf(tx: Tx, ids: readonly string[]) {
     .groupBy(vehicles.customerId)
 }
 
+/** A cancelled job is not a visit: the car may never have come in. */
 export async function visitsOf(tx: Tx, ids: readonly string[]) {
   if (ids.length === 0) return []
   return tx
@@ -140,7 +143,7 @@ export async function visitsOf(tx: Tx, ids: readonly string[]) {
       inShop: sql<boolean>`bool_or(${jobCards.status} in ${IN_SHOP})`,
     })
     .from(jobCards)
-    .where(and(inArray(jobCards.customerId, [...ids]), isNull(jobCards.deletedAt)))
+    .where(and(inArray(jobCards.customerId, [...ids]), isNull(jobCards.deletedAt), ne(jobCards.status, 'cancelled')))
     .groupBy(jobCards.customerId)
 }
 
@@ -217,7 +220,7 @@ export async function figures(tx: Tx, input: { timeZone: string; activeDays: num
           where v.deleted_at is null and v.customer_id in (select id from c where type = 'fleet')) as corporate_vehicles,
         count(*) filter (where c.id in (
           select j.customer_id from ${jobCards} j
-           where j.deleted_at is null and j.customer_id is not null
+           where j.deleted_at is null and j.customer_id is not null and j.status <> 'cancelled'
              and j.created_at >= now() - make_interval(days => ${input.activeDays})))::int as active,
         count(*) filter (where c.id in (${dueCustomers}))::int as due,
         count(*) filter (where c.id in (${owingCustomers}))::int as owing
