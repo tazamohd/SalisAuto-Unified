@@ -98,10 +98,16 @@ export async function recordOdometerReading(
      * person has not authenticated on this request, so stamping their id would
      * forge the audit trail. A supervisor records the rollback themselves. */
     if (input.override?.supervisorId && input.override.supervisorId !== principal.userId) {
-      throw forbidden('A rollback override is recorded by the supervisor who is signed in; it cannot be given on their behalf.')
+      throw forbidden({
+        en: 'A rollback override is recorded by the supervisor who is signed in; it cannot be given on their behalf.',
+        ar: 'يسجّل المشرف تجاوز انخفاض العداد بنفسه من حسابه، ولا يُسجَّل نيابةً عنه.',
+      })
     }
     if (!mayApprove(principal)) {
-      throw forbidden('Only a supervisor with approval authority may override a lower odometer reading.')
+      throw forbidden({
+        en: 'Only a supervisor with approval authority may override a lower odometer reading.',
+        ar: 'لا يعتمد قراءة عداد أقل من السابقة إلا مشرف له صلاحية الاعتماد.',
+      })
     }
     flagged = true
     overrideBy = principal.userId

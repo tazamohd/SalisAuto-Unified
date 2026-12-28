@@ -2440,6 +2440,50 @@ for (const s of SPEC_SCREENS) {
   })
 }
 
+/** A hand-off whose old screen is no longer in the design inventory (4.1.3).
+ *
+ *  `route-redirects.json` is the one list the router, the smoke run and the
+ *  e2e spec read. A pair whose old route is also a feature-map screen is
+ *  recorded REDIRECT by the SPEC loop above. A pair whose old screen was a
+ *  design board that has since been retired has no row left to carry the
+ *  route, so the hand-off itself is recorded here, borrowing the canonical
+ *  screen's coverage metadata: the old address is not a screen, it renders
+ *  nothing and is skipped by the sweeps like every other REDIRECT entry. */
+const redirectRoutes = new Set(entries.map((e) => e.route))
+for (const [from, to] of Object.entries(ROUTE_REDIRECTS)) {
+  if (redirectRoutes.has(from)) continue
+  const dest = entries.find((e) => e.route === to)
+  const slug = from.replace(/^\//, '').replace(/[^a-zA-Z0-9]+/g, '-').replace(/^-|-$/g, '')
+  const name = slug.split('-').filter(Boolean).map((w) => w[0].toUpperCase() + w.slice(1)).join('-')
+  entries.push({
+    ...(dest ?? {}),
+    screenId: `R-${slug}`,
+    name,
+    title: name.replace(/-/g, ' '),
+    route: from,
+    surface: dest?.surface ?? 'app',
+    shell: dest?.shell ?? 'AppShell',
+    module: dest?.module ?? null,
+    permissions: dest?.permissions ?? [],
+    category: 'REDIRECT',
+    domain: dest?.domain ?? 'workshop',
+    owner: dest?.owner ?? '08',
+    source: ['route-redirect'],
+    designSource: null,
+    designMobileSource: null,
+    featureMapSource: null,
+    mobileType: dest?.mobileType ?? 'B-responsive',
+    purpose: `Hands off to ${to}.`,
+    e2eContent: SMOKE_CONTENT_ROUTES.has(to),
+    inNav: false,
+    status: 'IMPLEMENTED',
+    blockers: [],
+    dependencies: [],
+    evidence: [],
+    flags: [],
+  })
+}
+
 /** Every route `routes/index.tsx` names must have a registry entry — its own,
  *  or, for a print view, that of the screen it is a view of. Without this a
  *  screen routed outside the generated tables is not in the registry, and

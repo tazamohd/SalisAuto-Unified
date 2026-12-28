@@ -2,6 +2,7 @@
 import { Fragment, useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { normalizeCrNumber, normalizeVatNumber } from '@contract/primitives'
 import { Button } from '@/components/ui/Button'
 import { Icon } from '@/components/ui/Icon'
 import { Input } from '@/components/ui/Input'
@@ -202,8 +203,8 @@ export function Onboarding() {
       Object.entries({
         name: trade || undefined,
         nameAr: form.name.trim() || cleared,
-        crNumber: form.commercialRegistration || cleared,
-        vatNumber: form.vatNumber || cleared,
+        crNumber: normalizeCrNumber(form.commercialRegistration) ?? cleared,
+        vatNumber: normalizeVatNumber(form.vatNumber) ?? cleared,
       }).filter(([, value]) => value !== undefined)
     )
     setSaving(true)

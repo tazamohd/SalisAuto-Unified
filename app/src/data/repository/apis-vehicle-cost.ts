@@ -1,4 +1,4 @@
-import { accessToken, request, type ErrorBody } from './http'
+import { errorWording, accessToken, request, type ErrorBody } from './http'
 import { RepositoryError } from './types'
 import { API_URL } from './active'
 import type { ReportRange } from './apis-core'
@@ -167,7 +167,7 @@ export function createVehicleCostApi(baseUrl: string): VehicleCostApi {
       if (!response.ok) {
         let message = `Export failed with status ${response.status}.`
         try {
-          message = (JSON.parse(text) as ErrorBody).error?.message ?? message
+          message = errorWording((JSON.parse(text) as ErrorBody).error, message)
         } catch {
           /* Not an envelope; keep the status line. */
         }

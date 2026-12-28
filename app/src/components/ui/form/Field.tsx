@@ -1,4 +1,5 @@
 import { useEffect, type ReactNode } from 'react'
+import { asciiDigits } from '@contract/primitives'
 import { cn } from '@/lib/cn'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { errorText as errorTextFor } from '@/lib/errorMessage'
@@ -365,7 +366,7 @@ export function Field({
           maxLength={15}
           inputMode="numeric"
           value={typeof raw === 'string' ? raw : ''}
-          onChange={(event) => form.setValue(name, event.target.value.replace(/\D/g, ''))}
+          onChange={(event) => form.setValue(name, asciiDigits(event.target.value).replace(/\D/g, ''))}
           invalid={showError}
           autoFilled={autoFilled}
           size={size}

@@ -236,7 +236,7 @@ export async function transitionJob(
       actorUserId: principal.userId,
       performedByUserId: await assignedTechUserId(tx, before.assignedTechId),
     })
-    if (conflictFound) throw forbidden(conflictFound.message, { en: conflictFound.message, ar: OWN_REPAIR_AR })
+    if (conflictFound) throw forbidden({ en: conflictFound.message, ar: OWN_REPAIR_AR })
     await requireSodClear(db, tx, principal, {
       activity: 'Pass quality check',
       entity: 'job_card',

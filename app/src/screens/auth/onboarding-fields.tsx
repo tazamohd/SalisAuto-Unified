@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { asciiDigits, isCrNumber, isVatNumber } from '@contract/primitives'
 import { Icon } from '@/components/ui/Icon'
 import { Input } from '@/components/ui/Input'
 import { usePreferences } from '@/providers/PreferencesProvider'
@@ -29,9 +30,9 @@ export function PairedField({ label, pair, htmlFor, children }: { label: string;
   )
 }
 
-/** Only the digits of what was typed or pasted, Arabic-Indic ones included. */
-export const digitsOf = (value: string): string =>
-  value.replace(/[\u0660-\u0669]/g, (digit) => String(digit.charCodeAt(0) - 0x0660)).replace(/\D/g, '')
+/** Only the digits of what was typed or pasted, as ASCII: spaces and hyphens
+ *  dropped, digits from an Arabic keyboard taken. */
+export const digitsOf = (value: string): string => asciiDigits(value).replace(/\D/g, '')
 
 type NumberRule = {
   length: number
@@ -49,14 +50,14 @@ export const CR_RULE: NumberRule = {
   length: 10,
   hint: '10 digits',
   error: 'The commercial registration is 10 digits.',
-  complete: (v) => /^\d{10}$/.test(v),
+  complete: isCrNumber,
   wrong: (v) => v.length > 10,
 }
 export const VAT_RULE: NumberRule = {
   length: 15,
   hint: '15 digits, starting and ending with 3',
   error: 'The VAT number is 15 digits, starting and ending with 3.',
-  complete: (v) => /^3\d{13}3$/.test(v),
+  complete: isVatNumber,
   wrong: (v) => v.length > 15 || (v !== '' && !v.startsWith('3')) || (v.length === 15 && !v.endsWith('3')),
 }
 

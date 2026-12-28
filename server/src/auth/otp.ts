@@ -48,9 +48,16 @@ export type OtpChannel = 'email' | 'sms' | 'reset' | 'invite' | 'approval'
  *  repair (`routes/repair-cases.ts`); or a customer proving they hold their
  *  phone before setting or changing their PIN, or trusting a device for PIN
  *  sign-in (`customer_pin`, subject = the account's user id —
- *  `auth/customer-pin.ts`). Separate purposes so no code can be spent as
- *  another. */
-export type OtpPurpose = 'estimate_approval' | 'repair_case_consent' | 'repair_case_signoff' | 'customer_pin'
+ *  `auth/customer-pin.ts`); or a member of staff proving they hold the phone
+ *  they want to sign in with (`sign_in_number`, subject = the account's user
+ *  id — `auth/sign-in-number.ts`). Separate purposes so no code can be spent
+ *  as another. */
+export type OtpPurpose =
+  | 'estimate_approval'
+  | 'repair_case_consent'
+  | 'repair_case_signoff'
+  | 'customer_pin'
+  | 'sign_in_number'
 
 /** The channels a *login* code lives on. `verifyChallenge` without an explicit
  *  channel is restricted to these, so `/auth/verify-otp` can never match an

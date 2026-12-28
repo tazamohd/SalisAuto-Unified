@@ -78,7 +78,10 @@ export interface PartsCatalogDeps extends RouteDeps {
  *  way the Integration Center does it. */
 function requireStaff(principal: Principal): void {
   if (principal.scope === 'self' || principal.scope === 'external') {
-    throw forbidden('The parts catalogue is a workshop view.')
+    throw forbidden({
+      en: 'The parts catalogue is a workshop view.',
+      ar: 'كتالوج القطع مخصص لموظفي الورشة.',
+    })
   }
 }
 

@@ -1,6 +1,7 @@
 import { useMemo, useRef, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
 import { z } from 'zod'
+import { isVatNumber, normalizeVatNumber } from '@contract/primitives'
 import { Card } from '@/components/ui/Card'
 import { Button } from '@/components/ui/Button'
 import { Icon } from '@/components/ui/Icon'
@@ -220,7 +221,7 @@ export function InvoiceCreateForm({ prefill }: { prefill?: JobPrefill }) {
                 message: 'Enter a percentage from 0 to 100, with at most two decimals.',
               })
             }
-            if (values.buyerVatNumber.trim() && !/^3\d{13}3$/.test(values.buyerVatNumber.trim())) {
+            if (values.buyerVatNumber.trim() && !isVatNumber(values.buyerVatNumber)) {
               ctx.addIssue({
                 code: z.ZodIssueCode.custom,
                 path: ['buyerVatNumber'],
@@ -254,9 +255,7 @@ export function InvoiceCreateForm({ prefill }: { prefill?: JobPrefill }) {
             dueDate: values.dueDate,
             lines: values.lines.map((line) => toLineInput(line, defaultTaxId)),
             ...typedDiscount(values.discount, values.discountPercent),
-            ...(values.buyerVatNumber.trim()
-              ? { buyerVatNumber: values.buyerVatNumber.trim() }
-              : {}),
+            ...(values.buyerVatNumber.trim() ? { buyerVatNumber: normalizeVatNumber(values.buyerVatNumber) ?? undefined } : {}),
             ...(values.notes.trim() ? { notes: values.notes.trim() } : {}),
           },
           { idempotencyKey: draftKey }

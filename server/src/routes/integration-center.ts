@@ -106,7 +106,10 @@ const CARD = 'card_gateway'
  *  a future matrix change granted one by accident. */
 function requireStaff(principal: Principal): void {
   if (principal.scope === 'self' || principal.scope === 'external') {
-    throw forbidden('The Integration Center is an administrator view.')
+    throw forbidden({
+      en: 'The Integration Center is an administrator view.',
+      ar: 'مركز التكاملات مخصص لمسؤولي النظام.',
+    })
   }
 }
 

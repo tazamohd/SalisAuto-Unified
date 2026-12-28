@@ -1,10 +1,10 @@
 import { afterEach, describe, expect, it } from 'vitest'
-import { screen, waitFor } from '@testing-library/react'
+import { cleanup, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useLocation } from 'react-router'
 import { JobCardDetail } from '@/screens/workshop/JobCardDetail'
 import { JOBS } from '@/data/generated/tables'
-import { repository, type JobRow } from '@/data/repository'
+import { repository, type InspectionMediaRow, type JobRow } from '@/data/repository'
 import { removeFixtureRows, seedFixtureRows } from '@/data/repository/mock'
 import { setViewportWidth } from '@/test-setup'
 import { renderWithProviders } from '../helpers/render'
@@ -237,5 +237,79 @@ describe('JobCardDetail — finish estimate', () => {
     expect(screen.getAllByText('Paused')).toHaveLength(2)
     // Neither reader leaks the withdrawn time, with or without its year.
     expect(screen.queryByText(new RegExp(`\\b${ETA_DAY}\\b`))).not.toBeInTheDocument()
+  })
+})
+
+/** 4.1.3 — what the retired `JobDetail` screen held now lives on the card:
+ *  the edit action (`jobcards:e`) and the inspection evidence panel. The
+ *  duplicate screen is gone; these say the capabilities did not go with it. */
+describe('JobCardDetail — edit and inspection evidence', () => {
+  const SEEDED_MEDIA: InspectionMediaRow[] = []
+
+  afterEach(() => {
+    removeFixtureRows(repository.inspectionMedia, (row) => SEEDED_MEDIA.some((s) => s._id === row._id))
+    SEEDED_MEDIA.length = 0
+  })
+
+  it('offers Edit to a role holding jobcards:e and opens the card form', async () => {
+    const user = userEvent.setup()
+    renderWithProviders(<JobCardDetail />, { route: '/job-card-detail', role: 'owner' })
+    await screen.findByRole('heading', { level: 1, name: FIRST.id })
+
+    await user.click(screen.getByRole('button', { name: 'Edit' }))
+    const dialog = await screen.findByRole('dialog')
+    expect(within(dialog).getByText('Edit Job Card')).toBeInTheDocument()
+  })
+
+  it('offers Edit to the technician, and withholds it from parts', async () => {
+    renderWithProviders(<JobCardDetail />, { route: '/job-card-detail', role: 'technician' })
+    await screen.findByRole('heading', { level: 1, name: FIRST.id })
+    expect(screen.getByRole('button', { name: 'Edit' })).toBeInTheDocument()
+
+    cleanup()
+    renderWithProviders(<JobCardDetail />, { route: '/job-card-detail', role: 'parts' })
+    await screen.findByRole('heading', { level: 1, name: FIRST.id })
+    expect(screen.queryByRole('button', { name: 'Edit' })).toBeNull()
+  })
+
+  it('shows the inspection evidence panel with its honest empty state', async () => {
+    renderWithProviders(<JobCardDetail />, { route: '/job-card-detail' })
+    await screen.findByRole('heading', { level: 1, name: FIRST.id })
+
+    expect(screen.getByText('Inspection evidence')).toBeInTheDocument()
+    expect(screen.getByText('No photos or videos were recorded at check-in or inspection.')).toBeInTheDocument()
+  })
+
+  it('lists the card’s own inspection photos with their before/after label', async () => {
+    SEEDED_MEDIA.push(
+      ...seedFixtureRows(repository.inspectionMedia, [
+        {
+          findingId: 'F1',
+          jobCardId: FIRST.id,
+          kind: 'photo',
+          stage: 'before',
+          mimeType: 'image/png',
+          sizeBytes: 2048,
+          annotations: [],
+          uploadedBy: null,
+          url: 'https://example.test/photo.png',
+        } as unknown as InspectionMediaRow,
+      ]),
+    )
+
+    renderWithProviders(<JobCardDetail />, { route: '/job-card-detail' })
+    await screen.findByRole('heading', { level: 1, name: FIRST.id })
+
+    expect(await screen.findByText('Photo · Before')).toBeInTheDocument()
+    expect(screen.getByText(/2 KB/)).toBeInTheDocument()
+  })
+
+  it('carries Edit and the evidence panel onto the phone layout', async () => {
+    setViewportWidth(390)
+    renderWithProviders(<JobCardDetail />, { route: '/job-card-detail', role: 'owner' })
+    await screen.findByRole('heading', { level: 1, name: FIRST.id })
+
+    expect(screen.getByRole('button', { name: 'Edit' })).toBeInTheDocument()
+    expect(screen.getByText('Inspection evidence')).toBeInTheDocument()
   })
 })

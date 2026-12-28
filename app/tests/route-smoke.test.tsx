@@ -99,7 +99,7 @@ function domainOf(name: string): string {
   if (AUTH.has(name)) return 'Auth & Onboarding'
 
   const WORKSHOP = new Set([
-    'Dashboard', 'JobCards', 'JobDetail', 'JobCardDetail', 'AppointmentCalendar',
+    'Dashboard', 'JobCards', 'JobCardDetail', 'AppointmentCalendar',
     'ApprovalInbox', 'CustomerApproval', 'DiagnosticReport', 'EstimateDetail',
     'OBDDiagnostics', 'TechnicianKB', 'TechnicianSchedule', 'WorkshopCheckIn',
     'WorkshopInspection', 'WorkshopEstimate', 'WorkshopQC', 'WorkshopSignature',
