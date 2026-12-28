@@ -385,14 +385,17 @@ describe('drizzle/0185 over data that already collides', () => {
   const notices: string[] = []
 
   beforeAll(async () => {
-    /* A database migrated to 0185 only: the journal is cut before 0185 in a
-     * copy of the folder, so the drizzle migrator stops there. */
+    /* A database migrated to 0184 only: the journal is cut before 0185 in a
+     * copy of the folder, so the drizzle migrator stops there and 0185 is
+     * applied by hand below, once the colliding data is in place. Later
+     * migrations must not run here: they can depend on what 0185 creates
+     * (0219's plate guard calls salis_plate_key()). */
     folder = mkdtempSync(path.join(tmpdir(), 'salis-0185-'))
     cpSync(drizzleDir, folder, { recursive: true })
-    for (const file of readdirSync(folder)) if (file.startsWith('0185_')) rmSync(path.join(folder, file))
+    for (const file of readdirSync(folder)) if (file.endsWith('.sql') && file >= '0185_') rmSync(path.join(folder, file))
     const journalPath = path.join(folder, 'meta', '_journal.json')
     const journal = JSON.parse(readFileSync(journalPath, 'utf8')) as { entries: { tag: string }[] }
-    journal.entries = journal.entries.filter((entry) => !entry.tag.startsWith('0185_'))
+    journal.entries = journal.entries.filter((entry) => entry.tag < '0185_')
     writeFileSync(journalPath, JSON.stringify(journal))
 
     database = `salis_0185_${ulid().toLowerCase().slice(-10)}`
