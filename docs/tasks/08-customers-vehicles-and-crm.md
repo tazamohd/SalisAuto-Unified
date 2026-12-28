@@ -232,7 +232,7 @@ Evidence (2026-12-28, A015, closed 2026-12-28):
 **Port and verify CustomerProfile**
 
 - Priority / suggested owner: P2 / Unassigned
-- Status: Proposed — scope dependent
+- Status: Closed — ported and accepted (product owner, 2026-12-28)
 - Workstream / phase: Design port / 5
 - Dependencies: SET-001; SET-002; SET-004; REM-T00; SET-006; SET-007; SET-010; FIX-014; BOARD-076; BOARD-077; FIX-005; REM-T04; REM-T05; REM-T13; REM-T14
 - Source: DESIGN; OLD-TASKS BOARD-012
@@ -241,9 +241,10 @@ Candidate: `CustomerDetail` `/customer-detail`. Identity: counterpart reported. 
 
 Acceptance: Apply the shared board acceptance checklist below. Confirm identity before implementation; inspect existing work and implement only remaining gaps. Close all applicable required follow-ups or link approved deviations.
 
-- [ ] Evidence and closure disposition recorded.
+- [x] Evidence and closure disposition recorded.
 
-Evidence (2026-12-28, A015), awaiting the product owner's acceptance:
+Evidence (2026-12-28, A015, closed 2026-12-28):
+- **Disposition:** closed. The product owner accepted the differences from the design listed below on 2026-12-28.
 - **Identity.** `CustomerDetail` at `/customer-detail` is the board's counterpart.
 - **New read.** `GET /customer-register/:id` (`customers:v`): the tier, visits, average invoice, balance, each car's state and next service, declined work, ratings, contact preference and marketing decisions. A part the person's role may not read arrives as null and is not drawn.
 - **Staff notes.** The Notes tab, over a new table (`server/drizzle/0220_customer_notes.sql`). `GET` and `POST /customer-register/:id/notes`: whoever may open the customer reads them, whoever may edit the customer adds one. Each keeps its author and time, and none can be edited or removed. The customer reads none, in the route and in the database. The audit trail records that a note was added, not its text.
@@ -251,7 +252,7 @@ Evidence (2026-12-28, A015), awaiting the product owner's acceptance:
 - **Contact and consent, read-only.** The language and channels the customer chose in their portal, and their latest marketing decision on each channel with its date. A technician is not shown the contact preference: the database lets them read only their own.
 - **Actions.** WhatsApp opens a chat with the customer's mobile. A car added from the profile is the customer's, and a job card opened from it is already in their name. A service that has come due is suggested, and its reminder is sent only when somebody presses Send.
 - **Tests.** `server/tests/customer-register.test.ts`, `server/tests/customer-notes.test.ts`, `server/tests/retention-coverage.test.ts`, `app/tests/component/customer-profile.test.tsx`, `app/tests/component/crm-detail-screens.test.tsx`, `app/e2e/quadrants/CustomerProfile.spec.ts` (both languages, both themes), and `app/e2e/live/customer-profile.spec.ts` against the real API and PostgreSQL.
-- **Differences from the design, to accept.**
+- **Differences from the design, accepted.**
   - The marketing switch is a status. Only the customer changes it, from their own account.
   - Service updates lists the channels the customer chose, or says none was chosen. The board draws WhatsApp as always on.
   - The workshop's own loyalty tier name is shown instead of "VIP".
@@ -264,7 +265,7 @@ Evidence (2026-12-28, A015), awaiting the product owner's acceptance:
 **Port and verify Vehicles**
 
 - Priority / suggested owner: P2 / Unassigned
-- Status: Proposed — scope dependent
+- Status: Closed — ported and accepted (product owner, 2026-12-28)
 - Workstream / phase: Design port / 5
 - Dependencies: SET-001; SET-002; SET-004; REM-T00; SET-006; SET-007; SET-010; FIX-014; BOARD-076; BOARD-077; FIX-005; REM-T04; REM-T05; REM-T13; REM-T14
 - Source: DESIGN; OLD-TASKS BOARD-013
@@ -273,9 +274,10 @@ Candidate: `Vehicles` `/vehicles`. Identity: counterpart reported. Historical re
 
 Acceptance: Apply the shared board acceptance checklist below. Confirm identity before implementation; inspect existing work and implement only remaining gaps. Close all applicable required follow-ups or link approved deviations.
 
-- [ ] Evidence and closure disposition recorded.
+- [x] Evidence and closure disposition recorded.
 
-Evidence (2026-12-28, A015):
+Evidence (2026-12-28, A015, closed 2026-12-28):
+- **Disposition:** closed. The product owner accepted the differences from the design listed below on 2026-12-28.
 - **Identity.** `Vehicles` at `/vehicles` is the board's counterpart.
 - **New read.** `GET /vehicle-register` and `GET /vehicle-register/figures` (`vehicles:v`), over the existing tables and behind row-level security; no migration. A part the person's role may not read (whose car it is, the shop, bookings) arrives as null and is not drawn.
 - **Figures.** All vehicles split into individuals and fleet, in the shop now split into those in a bay and those waiting, service due, and papers ending within 30 days. The last three open the list narrowed to the vehicles they count.
@@ -283,7 +285,7 @@ Evidence (2026-12-28, A015):
 - **Search and views.** The views are All, In shop, Service due, Docs expiring, Fleet and Inactive, each with its count, over every vehicle rather than the page on screen. The chosen one is kept in the address. The list says how many of the total are shown. A plate is found with or without its space.
 - **Definitions.** In shop is a job card not yet delivered or cancelled; in a bay is one of those with a bay set. Waiting for parts is an open parts hold on such a card. Service due is a maintenance reminder that is due, or whose date or mileage has passed; near is within 1,000 km or 30 days. A paper that has already ended counts with those ending within 30 days. Fleet is a vehicle owned by a corporate customer.
 - **Tests.** `server/tests/vehicle-register.test.ts`, `app/tests/component/vehicles-board.test.tsx`, `app/tests/component/crm-vehicles.test.tsx`, `app/e2e/quadrants/Vehicles.spec.ts` (both languages, both themes), and `app/e2e/live/vehicles-register.spec.ts` against the real API and PostgreSQL.
-- **Differences from the design, to accept.**
+- **Differences from the design, accepted.**
   - "Add New Vehicle" opens the vehicle form, for a car whose owner is already on file. The page for a new customer and their car, which the board's button opens, is offered beside it.
   - "Inactive" is added to the views, because a retired car could not be found otherwise.
   - "Scan VIN" is a camera button beside the search, in the phone app only.
