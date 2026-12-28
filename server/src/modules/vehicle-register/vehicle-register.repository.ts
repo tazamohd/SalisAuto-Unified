@@ -5,8 +5,8 @@
  *  row is one the caller's row-level security admits. A related table is asked
  *  once for the whole page, never once per vehicle.
  */
-import { eq, ilike, or, sql, type SQL } from 'drizzle-orm'
-import { PAPER_EXPIRY_DAYS, SERVICE_NEAR_DAYS, SERVICE_NEAR_KM, type VehicleRegisterView } from '@salis/contract'
+import { eq, ilike, like, or, sql, type SQL } from 'drizzle-orm'
+import { PAPER_EXPIRY_DAYS, SERVICE_NEAR_DAYS, SERVICE_NEAR_KM, plateKey, type VehicleRegisterView } from '@salis/contract'
 import {
   appointments,
   customers,
@@ -62,15 +62,16 @@ function viewCondition(view: VehicleRegisterView): SQL | undefined {
 
 const pattern = (text: string) => `%${text.replace(/[\\%_]/g, (c) => `\\${c}`)}%`
 
-/** Plate, make and model, owner and VIN. Spaces in a plate are ignored, so
- *  `RUH4821` finds `RUH 4821`. */
+/** Plate, make and model, owner and VIN. A plate is matched on the key the
+ *  database keeps for it, so `ruh-4821` and one typed in Arabic digits find
+ *  `RUH 4821`. */
 function searchCondition(q: string): SQL | undefined {
-  const compact = q.replace(/\s+/g, '')
+  const key = plateKey(q)
   return or(
     ilike(vehicles.makeModel, pattern(q)),
     ilike(vehicles.ownerName, pattern(q)),
     ilike(vehicles.vin, pattern(q)),
-    compact ? sql`replace(${vehicles.plate}, ' ', '') ilike ${pattern(compact)}` : undefined,
+    key ? like(vehicles.plateKey, pattern(key)) : undefined,
   )
 }
 
@@ -110,6 +111,7 @@ export interface VisitRow {
   waiting_for_parts: boolean
 }
 
+/** A cancelled job is not a visit: the car may never have come in. */
 export async function visitsOf(tx: Tx, ids: readonly string[]): Promise<VisitRow[]> {
   if (ids.length === 0) return []
   return rows<VisitRow>(
@@ -123,7 +125,7 @@ export async function visitsOf(tx: Tx, ids: readonly string[]): Promise<VisitRow
                 where h.job_card_id = j.id and h.reason = 'parts'
                   and h.released_at is null and h.deleted_at is null)) as waiting_for_parts
         from ${jobCards} j
-       where j.vehicle_id in ${among(ids)} and j.deleted_at is null
+       where j.vehicle_id in ${among(ids)} and j.deleted_at is null and j.status <> 'cancelled'
        group by j.vehicle_id
     `,
   )

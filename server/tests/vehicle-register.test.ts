@@ -133,12 +133,13 @@ beforeAll(async () => {
 
   const overdue = await car('VRC 1003', { customerId: company, km: 90_000 })
   await job(overdue, 'delivered', 120)
+  await job(overdue, 'cancelled', 3)
   await hold(await job(overdue, 'delivered', 130), false)
   await reminder(overdue, 'pending', { date: day(200) })
   await reminder(overdue, 'pending', { km: 85_000 })
   await paper(overdue, 'registration', day(-40))
 
-  await car('VRD 1004', { status: 'inactive' })
+  await job(await car('VRD 1004', { status: 'inactive' }), 'cancelled', 5)
   await booking('vrd-1004', null, 900, 'confirmed')
   await booking('VRD 1004', null, 540, 'cancelled')
 
@@ -161,6 +162,12 @@ describe('what the list says about a vehicle', () => {
     expect(facts).toMatchObject({ inShop: true, waitingForParts: false, fleet: false })
     expect(Date.now() - Date.parse(facts.lastVisitAt!)).toBeLessThan(3 * DAY)
     expect((await only(manager, 'VRE 1005')).facts).toMatchObject({ inShop: false, lastVisitAt: null })
+  })
+
+  it('does not take a cancelled job for a visit', async () => {
+    const { lastVisitAt } = (await only(manager, 'VRC 1003')).facts
+    expect(Date.now() - Date.parse(lastVisitAt!)).toBeGreaterThan(119 * DAY)
+    expect((await only(manager, 'VRD 1004')).facts.lastVisitAt).toBeNull()
   })
 
   it('marks one waiting for parts only while an open card is held for them', async () => {
@@ -194,6 +201,11 @@ describe('the views and the search', () => {
     expect(await platesIn('papers')).toEqual(['VRA 1001', 'VRC 1003'])
     expect(await platesIn('fleet')).toEqual(['VRB 1002', 'VRC 1003'])
     expect(await platesIn('inactive')).toEqual(['VRD 1004'])
+  })
+
+  it.each(['VRA-1001', 'vra 1001', 'VRA ١٠٠١'])('finds a plate typed as %s', async (q) => {
+    const { rows } = await list(manager, `q=${encodeURIComponent(q)}`)
+    expect(rows.map((row) => row.plate)).toEqual(['VRA 1001'])
   })
 
   it('finds a plate typed without its space, and a VIN', async () => {
