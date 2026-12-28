@@ -12,9 +12,8 @@ import { expectDialogClean, expectNoEndpointText } from '../not-available'
  *  The demo build has no API, so the «Service due» and papers-expiring figures
  *  and the «Next service» column are absent here by design — they are
  *  live-only reads (see the screen's header comment) — and the figures row
- *  holds the two the fixtures can fill. The fleet split, the fleet and
- *  waiting-for-parts tags and the «Due» / «Docs expiring» chips are not drawn;
- *  see WAVE-0.
+ *  holds the two the fixtures can fill. What the server adds is in
+ *  `vehicles-board.test.tsx` and `e2e/live/vehicles-register.spec.ts`.
  *
  *  NOTHING IS LOCATED BY A LABEL — every string on screen is translated.
  */
@@ -44,7 +43,7 @@ test.describe('Vehicles — desktop', () => {
     const { context, page, lang } = await open(browser, info)
     try {
       const main = page.locator('main')
-      await expectDialogClean(page, main.getByRole('button', { name: say(lang, 'Add Vehicle') }).first())
+      await expectDialogClean(page, main.getByRole('button', { name: say(lang, 'Add New Vehicle') }).first())
       await expectDialogClean(page, main.getByRole('button', { name: new RegExp(`^${say(lang, 'Edit')} `) }).first())
       await expectDialogClean(page, main.getByRole('button', { name: new RegExp(`^${say(lang, 'Delete')} `) }).first())
       await expectNoEndpointText(page)

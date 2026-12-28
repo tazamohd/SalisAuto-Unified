@@ -2192,6 +2192,11 @@ vehicles, Individuals, Corporate, Corporate customer, Tags, Name, mobile or emai
 
 ## Screens — Vehicles, 2026-11-12
 
+**Later (2026-12-28, BOARD-013).** `GET /vehicle-register` now serves most of what this section
+lists as omitted: the fleet split, the bays and waiting split, the waiting-for-parts tag, the Due
+and Docs expiring views over every row, and the count of rows shown. `vehicles-api.ts` is gone. The
+current state is on the BOARD-013 card in `docs/tasks/08-customers-vehicles-and-crm.md`.
+
 `Vehicles{,.Mobile}.dc.html` → `Vehicles` at `/vehicles`, both compositions. The names match, so
 neither alias map changed; the route is in `OWNS_MOBILE_CHROME`. The screen moved out of
 `Registries.tsx` into `screens/registry/Vehicles.tsx` (with `vehicles-parts.tsx` and
