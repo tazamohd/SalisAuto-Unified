@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-28",
+  "generatedAt": "2026-12-29",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -9,14 +9,14 @@
   ],
   "handEdit": "Never. Edit the source, then regenerate.",
   "totals": {
-    "endpoints": 1694,
+    "endpoints": 1696,
     "generated": 773,
-    "explicit": 921,
+    "explicit": 923,
     "unauthenticated": 37,
-    "withPermissionGuard": 1575,
+    "withPermissionGuard": 1577,
     "withOtherNamedGuard": 26,
     "idempotent": 22,
-    "withTests": 1690
+    "withTests": 1692
   },
   "collections": [
     {
@@ -23850,6 +23850,7 @@
         "TS-APP-E2E-QUADRANTS-CUSTOMERS-SPEC-TS",
         "TS-APP-E2E-QUADRANTS-NEWCUSTOMER-SPEC-TS",
         "TS-APP-TESTS-COMPONENT-CUSTOMERS-REGISTER-TEST-TSX",
+        "TS-APP-TESTS-COMPONENT-VEHICLES-BOARD-TEST-TSX",
         "TS-APP-TESTS-NEW-CUSTOMER-TEST-TSX",
         "TS-SERVER-TESTS-API-TEST-TS",
         "TS-SERVER-TESTS-AUTHZ-MATRIX-TEST-TS",
@@ -23906,6 +23907,7 @@
         "TS-APP-E2E-QUADRANTS-CUSTOMERS-SPEC-TS",
         "TS-APP-E2E-QUADRANTS-NEWCUSTOMER-SPEC-TS",
         "TS-APP-TESTS-COMPONENT-CUSTOMERS-REGISTER-TEST-TSX",
+        "TS-APP-TESTS-COMPONENT-VEHICLES-BOARD-TEST-TSX",
         "TS-APP-TESTS-NEW-CUSTOMER-TEST-TSX",
         "TS-SERVER-TESTS-ADVERSARIAL-SWEEP-TEST-TS",
         "TS-SERVER-TESTS-API-TEST-TS",
@@ -23968,6 +23970,7 @@
         "TS-APP-E2E-QUADRANTS-CUSTOMERS-SPEC-TS",
         "TS-APP-E2E-QUADRANTS-NEWCUSTOMER-SPEC-TS",
         "TS-APP-TESTS-COMPONENT-CUSTOMERS-REGISTER-TEST-TSX",
+        "TS-APP-TESTS-COMPONENT-VEHICLES-BOARD-TEST-TSX",
         "TS-APP-TESTS-NEW-CUSTOMER-TEST-TSX",
         "TS-SERVER-TESTS-ADVERSARIAL-SWEEP-TEST-TS",
         "TS-SERVER-TESTS-API-TEST-TS",
@@ -40365,6 +40368,7 @@
       "tests": [
         "TS-APP-E2E-LIVE-CUSTOMERS-REGISTER-SPEC-TS",
         "TS-APP-E2E-LIVE-SAL-WRITE-INTEGRITY-SPEC-TS",
+        "TS-APP-E2E-LIVE-VEHICLES-REGISTER-SPEC-TS",
         "TS-APP-E2E-LIVE-WORKSHOP-CHECK-IN-SPEC-TS",
         "TS-SERVER-TESTS-AI-AUTOMATION-DURABILITY-TEST-TS",
         "TS-SERVER-TESTS-AI-AUTOMATION-TEST-TS",
@@ -41076,6 +41080,7 @@
       "capability": "CAP-WORKSHOP",
       "tests": [
         "TS-APP-E2E-LIVE-API-003-BLOCKED-WORK-SPEC-TS",
+        "TS-APP-E2E-LIVE-VEHICLES-REGISTER-SPEC-TS",
         "TS-SERVER-TESTS-JOB-CANCEL-TEST-TS",
         "TS-SERVER-TESTS-STAGE-GATES-TEST-TS",
         "TS-SERVER-TESTS-WORKSHOP-FLOOR-TEST-TS"
@@ -67243,6 +67248,7 @@
       ],
       "capability": "CAP-VEHICLES",
       "tests": [
+        "TS-APP-E2E-LIVE-VEHICLES-REGISTER-SPEC-TS",
         "TS-SERVER-TESTS-VEHICLE-CARE-ROUTES-TEST-TS",
         "TS-SERVER-TESTS-WORKSHOP-VEHICLE-JOURNEY-TEST-TS"
       ]
@@ -67887,6 +67893,81 @@
       ]
     },
     {
+      "id": "API-GET-VEHICLE-REGISTER",
+      "method": "GET",
+      "path": "/api/v1/vehicle-register",
+      "source": "server/src/routes/vehicle-register.ts",
+      "kind": "EXPLICIT",
+      "domain": "vehicles",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "vehicles",
+      "permissionAction": "v",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "vehicles",
+          "action": "v"
+        },
+        {
+          "kind": "staff-only"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": true,
+      "contracts": [
+        "vehicle-register.VehicleRegisterPage",
+        "vehicle-register.VehicleRegisterQuery",
+        "vehicle-register.VehicleRegisterRow",
+        "vehicle-register.vehicleRegisterQuery"
+      ],
+      "capability": "CAP-VEHICLES",
+      "tests": [
+        "TS-SERVER-TESTS-VEHICLE-REGISTER-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-GET-VEHICLE-REGISTER-FIGURES",
+      "method": "GET",
+      "path": "/api/v1/vehicle-register/figures",
+      "source": "server/src/routes/vehicle-register.ts",
+      "kind": "EXPLICIT",
+      "domain": "vehicles",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "vehicles",
+      "permissionAction": "v",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "vehicles",
+          "action": "v"
+        },
+        {
+          "kind": "staff-only"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": false,
+      "contracts": [
+        "vehicle-register.VehicleRegisterFigures"
+      ],
+      "capability": "CAP-VEHICLES",
+      "tests": [
+        "TS-SERVER-TESTS-VEHICLE-REGISTER-TEST-TS"
+      ]
+    },
+    {
       "id": "API-POST-VEHICLE-STORAGE-ITEMS",
       "method": "POST",
       "path": "/api/v1/vehicle-storage/items",
@@ -68271,6 +68352,7 @@
         "TS-APP-E2E-LIVE-ARRIVALS-SPEC-TS",
         "TS-APP-E2E-LIVE-CUSTOMER-PROFILE-SPEC-TS",
         "TS-APP-E2E-LIVE-SAL-WRITE-INTEGRITY-SPEC-TS",
+        "TS-APP-E2E-LIVE-VEHICLES-REGISTER-SPEC-TS",
         "TS-APP-E2E-LIVE-WORKSHOP-STAGE-SPEC-TS",
         "TS-APP-E2E-NATIVE-CAPTURE-SPEC-TS",
         "TS-APP-E2E-NAVIGATION-SPEC-TS",
@@ -68348,6 +68430,7 @@
         "TS-APP-E2E-LIVE-ARRIVALS-SPEC-TS",
         "TS-APP-E2E-LIVE-JOURNEY-FULL-SPEC-TS",
         "TS-APP-E2E-LIVE-SAL-WRITE-INTEGRITY-SPEC-TS",
+        "TS-APP-E2E-LIVE-VEHICLES-REGISTER-SPEC-TS",
         "TS-APP-E2E-LIVE-WORKSHOP-CHECK-IN-SPEC-TS",
         "TS-APP-E2E-LIVE-WORKSHOP-FULL-FLOW-SPEC-TS",
         "TS-APP-E2E-LIVE-WORKSHOP-STAGE-SPEC-TS",

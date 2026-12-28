@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-28",
+  "generatedAt": "2026-12-29",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -50,8 +50,8 @@
     "capabilities": 18,
     "screensMapped": 475,
     "screensTotal": 475,
-    "endpointsMapped": 1694,
-    "endpointsTotal": 1694
+    "endpointsMapped": 1696,
+    "endpointsTotal": 1696
   },
   "capabilities": [
     {
@@ -589,7 +589,7 @@
       ],
       "objective": "OBJ-THROUGHPUT",
       "objectiveName": "Increase workshop throughput",
-      "endpointCount": 135,
+      "endpointCount": 137,
       "endpoints": [
         "API-GET-AI-PREDICT-MAINTENANCE",
         "API-GET-DOCUMENT-EXPIRIES",
@@ -700,6 +700,8 @@
         "API-VEHICLEPARTIES-POSTBULK-DELETE",
         "API-VEHICLEPARTIES-POSTBULK-UPDATE",
         "API-VEHICLEPARTIES-GETEXPORT",
+        "API-GET-VEHICLE-REGISTER",
+        "API-GET-VEHICLE-REGISTER-FIGURES",
         "API-POST-VEHICLE-STORAGE-ITEMS",
         "API-POST-VEHICLE-STORAGE-ITEMS-ID-RELEASE",
         "API-GET-VEHICLE-STORAGE-SUMMARY",
