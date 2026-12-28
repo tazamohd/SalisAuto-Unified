@@ -23,10 +23,11 @@ const isType = (view: CustomerRegisterView): view is 'individual' | 'fleet' => v
 export function useCustomersList(view: CustomerRegisterView) {
   const [query, setQueryText] = useState('')
   /* The page belongs to the view and the search it was opened in: changing
-   * either starts again at the first. */
+   * either starts again at the first, and so does coming back to it. */
   const [opened, setOpened] = useState({ of: '', page: 1 })
   const q = query.trim()
   const of = `${view}\n${q}`
+  if (opened.of !== of) setOpened({ of, page: 1 })
   const page = opened.of === of ? opened.page : 1
 
   const register = useQuery({

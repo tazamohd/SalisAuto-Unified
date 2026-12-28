@@ -140,6 +140,35 @@ describe('Customers with a server — figures and views', () => {
     expect(screen.getByRole('radio', { name: 'Service due (214)' })).toBeChecked()
   })
 
+  it('starts at the first page again when a view is left and opened once more', async () => {
+    const user = userEvent.setup()
+    renderWithProviders(<Customers />, { role: 'owner', route: '/customers' })
+    await rowOf('Ahmed Al-Rashid')
+    const pages = () => screen.getByRole('navigation', { name: 'Pagination' })
+    await user.click(screen.getByRole('button', { name: /Next/ }))
+    await waitFor(() => expect(pages()).toHaveTextContent('26–50 of 60'))
+
+    await user.click(screen.getByRole('radio', { name: /Corporate/ }))
+    await waitFor(() => expect(h.calls.at(-1)).toMatchObject({ view: 'fleet', page: 1 }))
+    await user.click(screen.getByRole('radio', { name: /^All/ }))
+    await waitFor(() => expect(screen.getByRole('radio', { name: /^All/ })).toBeChecked())
+    expect(pages()).toHaveTextContent('1–25 of 60')
+  })
+
+  it('starts at the first page again when a search is cleared', async () => {
+    const user = userEvent.setup()
+    renderWithProviders(<Customers />, { role: 'owner', route: '/customers' })
+    await rowOf('Ahmed Al-Rashid')
+    await user.click(screen.getByRole('button', { name: /Next/ }))
+    await waitFor(() => expect(h.calls.at(-1)).toMatchObject({ page: 2 }))
+
+    const search = screen.getByRole('searchbox')
+    await user.type(search, 'Nokhba')
+    await waitFor(() => expect(h.calls.at(-1)).toMatchObject({ q: 'Nokhba', page: 1 }))
+    await user.clear(search)
+    await waitFor(() => expect(screen.getByRole('navigation', { name: 'Pagination' })).toHaveTextContent('1–25 of 60'))
+  })
+
   it('opens the view the address names, and falls back from one it does not know', async () => {
     const { unmount } = renderWithProviders(<Customers />, { role: 'owner', route: '/customers?view=balance' })
     expect(await screen.findByRole('radio', { name: 'Owing a balance (52)' })).toBeChecked()
