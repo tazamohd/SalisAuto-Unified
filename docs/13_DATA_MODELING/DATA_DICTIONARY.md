@@ -10,7 +10,7 @@
 
 **Status:** GENERATED · **Source of truth:** `server/src/db/schema/` · **Sources as of:** 2026-12-28
 
-Every column of every table, 5637 in total.
+Every column of every table, 5649 in total.
 
 ## `organizations`
 
@@ -1053,6 +1053,29 @@ What a vehicle was put in, and when (MM-04, `drizzle/0088_fuel_logs.sql`). A rec
 | `customers_org_idx` | no | orgId, branchId |
 | `customers_org_phone_idx` | yes | orgId, phoneKey |
 | `customers_org_id_key` | yes | orgId, id |
+
+## `customer_notes`
+
+Notes staff write about a customer (0220). Add-only, and never shown to the customer: RLS gives `self` and `external` no row. `branchId` stays null; a note is visible to whoever may read its customer.
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `customer_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
+| `author_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
+| `body` | text | NOT NULL | — | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `customer_notes_customer_idx` | no | orgId, customerId, createdAt |
 
 ## `vehicles`
 

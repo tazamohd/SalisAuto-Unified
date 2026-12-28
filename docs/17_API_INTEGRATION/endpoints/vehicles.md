@@ -64,7 +64,7 @@
 | GET | `/api/v1/odometer-readings/:id/history` | vehicles:v | token | — | — | 1 | `server/src/routes/history.ts` |
 | GET | `/api/v1/odometer-readings/export` | vehicles:? | token | `odometerReadings` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/service-reminders` | vehicles:v | token | — | — | 1 | `server/src/routes/service-reminders.ts` |
-| POST | `/api/v1/service-reminders` | vehicles:c | token | — | — | 2 | `server/src/routes/service-reminders.ts` |
+| POST | `/api/v1/service-reminders` | vehicles:c | token | — | — | 3 | `server/src/routes/service-reminders.ts` |
 | POST | `/api/v1/service-reminders/:id/send` | vehicles:e | token | — | — | 1 | `server/src/routes/service-reminders.ts` |
 | PATCH | `/api/v1/service-reminders/:id/status` | vehicles:e | token | — | — | 1 | `server/src/routes/service-reminders.ts` |
 | GET | `/api/v1/storage-slots` | vehicles:? | token | `storageSlots` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
@@ -126,7 +126,7 @@
 | POST | `/api/v1/vehicle-storage/items` | vehicles:c | token | — | — | 2 | `server/src/routes/workshop-ops/vehicle-storage.ts` |
 | POST | `/api/v1/vehicle-storage/items/:id/release` | vehicles:e | token | — | — | 1 | `server/src/routes/workshop-ops/vehicle-storage.ts` |
 | GET | `/api/v1/vehicle-storage/summary` | vehicles:v | token | — | — | 1 | `server/src/routes/workshop-ops/vehicle-storage.ts` |
-| GET | `/api/v1/vehicles` | vehicles:? | token | `vehicles` | — | 31 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/vehicles` | vehicles:? | token | `vehicles` | — | 32 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/vehicles` | vehicles:? | token | `vehicles` | — | 42 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | DELETE | `/api/v1/vehicles/:id` | vehicles:? | token | `vehicles` | — | 6 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/vehicles/:id` | vehicles:? | token | `vehicles` | — | 12 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |

@@ -5,9 +5,27 @@
  *  row is one the caller's row-level security admits. A related table is asked
  *  once for the whole set (`id in (select …)`), never once per customer.
  */
-import { and, eq, ilike, inArray, isNull, or, sql, type SQL } from 'drizzle-orm'
-import { INVOICE_PAYABLE_STATUSES, normalizePhone, type CustomerRegisterView } from '@salis/contract'
-import { customers, invoices, jobCards, loyaltyEntries, serviceReminders, vehicles } from '../../db/schema'
+import { and, desc, eq, ilike, inArray, isNull, notInArray, or, sql, type SQL } from 'drizzle-orm'
+import {
+  INVOICE_PAYABLE_STATUSES,
+  SERVICE_NEAR_DAYS,
+  SERVICE_NEAR_KM,
+  normalizePhone,
+  type CustomerRegisterView,
+} from '@salis/contract'
+import {
+  customerFeedback,
+  customers,
+  declinedJobs,
+  invoices,
+  jobCards,
+  loyaltyEntries,
+  marketingConsentRecords,
+  portalContactPrefs,
+  serviceReminders,
+  users,
+  vehicles,
+} from '../../db/schema'
 import type { Tx } from '../../db/tenant'
 import { listRows, type ListResult } from '../../query'
 import { collectionByKey } from '../../registry'
@@ -207,4 +225,143 @@ export async function figures(tx: Tx, input: { timeZone: string; activeDays: num
     `,
   )
   return row!
+}
+
+/* ──────────────────────────────────────────────── one customer's profile */
+
+/** How much of each history the profile's activity carries. */
+const HISTORY_LIMIT = 50
+
+export async function findCustomer(tx: Tx, id: string) {
+  const [row] = await tx
+    .select({ id: customers.id, orgId: customers.orgId })
+    .from(customers)
+    .where(and(eq(customers.id, id), isNull(customers.deletedAt)))
+    .limit(1)
+  return row
+}
+
+/** What the customer chose in the portal, by their login. */
+export async function contactChoicesOf(tx: Tx, id: string) {
+  const [row] = await tx
+    .select({
+      language: portalContactPrefs.preferredLanguage,
+      whatsapp: portalContactPrefs.notifyWhatsapp,
+      sms: portalContactPrefs.notifySms,
+      email: portalContactPrefs.notifyEmail,
+    })
+    .from(portalContactPrefs)
+    .innerJoin(users, and(eq(users.orgId, portalContactPrefs.orgId), eq(users.id, portalContactPrefs.userId)))
+    .where(and(eq(users.customerId, id), isNull(users.deletedAt), isNull(portalContactPrefs.deletedAt)))
+    .orderBy(desc(portalContactPrefs.updatedAt))
+    .limit(1)
+  return row
+}
+
+/** Their newest marketing decision on each channel. The records are
+ *  append-only, so an older grant never outranks a later withdrawal. */
+export function marketingDecisionsOf(tx: Tx, id: string) {
+  return tx
+    .selectDistinctOn([marketingConsentRecords.channel], {
+      channel: marketingConsentRecords.channel,
+      decision: marketingConsentRecords.decision,
+      createdAt: marketingConsentRecords.createdAt,
+    })
+    .from(marketingConsentRecords)
+    .where(eq(marketingConsentRecords.customerId, id))
+    .orderBy(marketingConsentRecords.channel, desc(marketingConsentRecords.createdAt), desc(marketingConsentRecords.id))
+}
+
+export async function visitCountOf(tx: Tx, id: string): Promise<number> {
+  const [row] = await tx
+    .select({ count: sql<number>`count(*)::int` })
+    .from(jobCards)
+    .where(and(eq(jobCards.customerId, id), isNull(jobCards.deletedAt)))
+  return row?.count ?? 0
+}
+
+/** The mean of the invoices that billed them: a draft was never issued, and a
+ *  cancelled or rejected one bills nobody. */
+export async function averageInvoiceOf(tx: Tx, id: string): Promise<number | null> {
+  const [row] = await tx
+    .select({ average: sql<string | null>`round(avg(${invoices.totalHalalas}))::bigint` })
+    .from(invoices)
+    .where(
+      and(
+        eq(invoices.customerId, id),
+        isNull(invoices.deletedAt),
+        notInArray(invoices.status, ['draft', 'cancelled', 'rejected']),
+      ),
+    )
+  return row?.average == null ? null : Number(row.average)
+}
+
+export interface ProfileVehicleRow {
+  id: string
+  in_shop: boolean
+  reminder_id: string | null
+  service_type: string | null
+  due_km: number | null
+  due_date: string | null
+  km_left: number | null
+  due: boolean | null
+}
+
+/** Their live vehicles, each with whether it is in the shop and the one
+ *  reminder that is due or near: a due one first, then the soonest. */
+export async function profileVehiclesOf(tx: Tx, id: string): Promise<ProfileVehicleRow[]> {
+  return rows<ProfileVehicleRow>(
+    tx,
+    sql`
+      select v.id,
+             exists (select 1 from ${jobCards} j
+                      where j.vehicle_id = v.id and j.deleted_at is null and j.status in ${IN_SHOP}) as in_shop,
+             n.id as reminder_id, n.service_type, n.due_km, n.due_date::text as due_date,
+             (n.due_km - v.mileage_km)::int as km_left, n.is_due as due
+        from ${vehicles} v
+        left join lateral (
+          select r.id, r.service_type, r.due_km, r.due_date, coalesce(${REMINDER_DUE}, false) as is_due
+            from ${serviceReminders} r
+           where r.vehicle_id = v.id
+             and (${REMINDER_DUE}
+               or (r.deleted_at is null and r.status = 'pending'
+                   and (r.due_km - v.mileage_km <= ${SERVICE_NEAR_KM}
+                     or r.due_date <= (now() at time zone 'utc')::date + ${SERVICE_NEAR_DAYS}::int)))
+           order by is_due desc, r.due_date nulls last, r.due_km nulls last, r.id
+           limit 1
+        ) n on true
+       where v.customer_id = ${id} and v.deleted_at is null
+       order by v.created_at, v.id
+    `,
+  )
+}
+
+export async function declinedOf(tx: Tx, id: string) {
+  return tx
+    .select({
+      id: declinedJobs.id,
+      description: declinedJobs.description,
+      vehicleLabel: declinedJobs.vehicleLabel,
+      valueHalalas: declinedJobs.valueHalalas,
+      declinedAt: declinedJobs.declinedAt,
+      estimateId: declinedJobs.estimateId,
+    })
+    .from(declinedJobs)
+    .where(and(eq(declinedJobs.customerId, id), isNull(declinedJobs.deletedAt)))
+    .orderBy(desc(declinedJobs.declinedAt), desc(declinedJobs.id))
+    .limit(HISTORY_LIMIT)
+}
+
+export async function reviewsOf(tx: Tx, id: string) {
+  return tx
+    .select({
+      id: customerFeedback.id,
+      rating: customerFeedback.rating,
+      comment: customerFeedback.comment,
+      createdAt: customerFeedback.createdAt,
+    })
+    .from(customerFeedback)
+    .where(and(eq(customerFeedback.customerId, id), isNull(customerFeedback.deletedAt)))
+    .orderBy(desc(customerFeedback.createdAt), desc(customerFeedback.id))
+    .limit(HISTORY_LIMIT)
 }

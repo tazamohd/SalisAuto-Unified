@@ -9,14 +9,14 @@
   ],
   "handEdit": "Never. Edit the source, then regenerate.",
   "totals": {
-    "endpoints": 1690,
+    "endpoints": 1693,
     "generated": 773,
-    "explicit": 917,
+    "explicit": 920,
     "unauthenticated": 37,
-    "withPermissionGuard": 1571,
+    "withPermissionGuard": 1574,
     "withOtherNamedGuard": 26,
     "idempotent": 22,
-    "withTests": 1686
+    "withTests": 1689
   },
   "collections": [
     {
@@ -1083,7 +1083,9 @@
       "writable": true,
       "bespoke": false,
       "deletable": true,
-      "contracts": []
+      "contracts": [
+        "customer-note.customerNote"
+      ]
     },
     {
       "key": "inspectionMedia",
@@ -23393,6 +23395,121 @@
       ]
     },
     {
+      "id": "API-GET-CUSTOMER-REGISTER-ID",
+      "method": "GET",
+      "path": "/api/v1/customer-register/:id",
+      "source": "server/src/routes/customer-register.ts",
+      "kind": "EXPLICIT",
+      "domain": "customers",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "customers",
+      "permissionAction": "v",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "customers",
+          "action": "v"
+        },
+        {
+          "kind": "staff-only"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": false,
+      "contracts": [
+        "crm-loyalty.tierFor",
+        "customer-notification-preferences.customerNotificationChannel",
+        "customer-register.CustomerProfile"
+      ],
+      "capability": "CAP-CUSTOMERS",
+      "tests": [
+        "TS-SERVER-TESTS-CUSTOMER-REGISTER-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-GET-CUSTOMER-REGISTER-ID-NOTES",
+      "method": "GET",
+      "path": "/api/v1/customer-register/:id/notes",
+      "source": "server/src/routes/customer-notes.ts",
+      "kind": "EXPLICIT",
+      "domain": "customers",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "customers",
+      "permissionAction": "v",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "customers",
+          "action": "v"
+        },
+        {
+          "kind": "staff-only"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": false,
+      "contracts": [
+        "customer-note.CUSTOMER_NOTES_LIMIT",
+        "customer-note.CustomerNotes",
+        "customer-note.customerNotes"
+      ],
+      "capability": "CAP-CUSTOMERS",
+      "tests": [
+        "TS-SERVER-TESTS-CUSTOMER-NOTES-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-POST-CUSTOMER-REGISTER-ID-NOTES",
+      "method": "POST",
+      "path": "/api/v1/customer-register/:id/notes",
+      "source": "server/src/routes/customer-notes.ts",
+      "kind": "EXPLICIT",
+      "domain": "customers",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "customers",
+      "permissionAction": "e",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "customers",
+          "action": "e"
+        },
+        {
+          "kind": "staff-only"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": true,
+      "transactional": false,
+      "validates": true,
+      "contracts": [
+        "customer-note.CUSTOMER_NOTES_LIMIT",
+        "customer-note.CustomerNotes",
+        "customer-note.customerNoteCreate",
+        "customer-note.customerNotes"
+      ],
+      "capability": "CAP-CUSTOMERS",
+      "tests": [
+        "TS-SERVER-TESTS-CUSTOMER-NOTES-TEST-TS"
+      ]
+    },
+    {
       "id": "API-GET-CUSTOMER-REGISTER-FIGURES",
       "method": "GET",
       "path": "/api/v1/customer-register/figures",
@@ -23566,6 +23683,7 @@
         "TS-APP-E2E-DATA-TABLE-SPEC-TS",
         "TS-APP-E2E-KEYBOARD-SPEC-TS",
         "TS-APP-E2E-LIVE-CUSTOMER-PERSISTENCE-SPEC-TS",
+        "TS-APP-E2E-LIVE-CUSTOMER-PROFILE-SPEC-TS",
         "TS-APP-E2E-LIVE-CUSTOMERS-REGISTER-SPEC-TS",
         "TS-APP-E2E-LIVE-DEEP-PAGE-SPEC-TS",
         "TS-APP-E2E-LIVE-SAL-WRITE-INTEGRITY-SPEC-TS",
@@ -33368,7 +33486,9 @@
       "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
       "kind": "GENERATED",
       "domain": "jobcards",
-      "contracts": [],
+      "contracts": [
+        "customer-note.customerNote"
+      ],
       "purpose": "List the collection with search, sort, filter and pagination — inspection_finding.",
       "authentication": "Bearer access token (required; app.ts authenticates by default)",
       "permissionModule": "jobcards",
@@ -33415,7 +33535,9 @@
       "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
       "kind": "GENERATED",
       "domain": "jobcards",
-      "contracts": [],
+      "contracts": [
+        "customer-note.customerNote"
+      ],
       "purpose": "Create one row — inspection_finding.",
       "authentication": "Bearer access token (required; app.ts authenticates by default)",
       "permissionModule": "jobcards",
@@ -33458,7 +33580,9 @@
       "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
       "kind": "GENERATED",
       "domain": "jobcards",
-      "contracts": [],
+      "contracts": [
+        "customer-note.customerNote"
+      ],
       "purpose": "Soft-delete one row — inspection_finding.",
       "authentication": "Bearer access token (required; app.ts authenticates by default)",
       "permissionModule": "jobcards",
@@ -33500,7 +33624,9 @@
       "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
       "kind": "GENERATED",
       "domain": "jobcards",
-      "contracts": [],
+      "contracts": [
+        "customer-note.customerNote"
+      ],
       "purpose": "Read one row by ULID or business code — inspection_finding.",
       "authentication": "Bearer access token (required; app.ts authenticates by default)",
       "permissionModule": "jobcards",
@@ -33546,7 +33672,9 @@
       "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
       "kind": "GENERATED",
       "domain": "jobcards",
-      "contracts": [],
+      "contracts": [
+        "customer-note.customerNote"
+      ],
       "purpose": "Update one row (optimistic concurrency on version) — inspection_finding.",
       "authentication": "Bearer access token (required; app.ts authenticates by default)",
       "permissionModule": "jobcards",
@@ -33612,6 +33740,7 @@
       "transactional": false,
       "validates": true,
       "contracts": [
+        "customer-note.customerNote",
         "estimate.EstimateRow",
         "estimate.estimateMayEdit",
         "inspection.InspectionFindingReviewStatus",
@@ -33651,7 +33780,9 @@
       "audited": false,
       "transactional": false,
       "validates": false,
-      "contracts": [],
+      "contracts": [
+        "customer-note.customerNote"
+      ],
       "capability": "CAP-WORKSHOP",
       "tests": [
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-02-TEST-TS"
@@ -33787,7 +33918,9 @@
       "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
       "kind": "GENERATED",
       "domain": "jobcards",
-      "contracts": [],
+      "contracts": [
+        "customer-note.customerNote"
+      ],
       "purpose": "Soft-delete many rows — inspection_finding.",
       "authentication": "Bearer access token (required; app.ts authenticates by default)",
       "permissionModule": "jobcards",
@@ -33829,7 +33962,9 @@
       "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
       "kind": "GENERATED",
       "domain": "jobcards",
-      "contracts": [],
+      "contracts": [
+        "customer-note.customerNote"
+      ],
       "purpose": "Apply one patch to many rows — inspection_finding.",
       "authentication": "Bearer access token (required; app.ts authenticates by default)",
       "permissionModule": "jobcards",
@@ -33871,7 +34006,9 @@
       "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
       "kind": "GENERATED",
       "domain": "jobcards",
-      "contracts": [],
+      "contracts": [
+        "customer-note.customerNote"
+      ],
       "purpose": "Export the filtered collection as a file — inspection_finding.",
       "authentication": "Bearer access token (required; app.ts authenticates by default)",
       "permissionModule": "jobcards",
@@ -39495,6 +39632,7 @@
       "transactional": false,
       "validates": true,
       "contracts": [
+        "customer-note.customerNote",
         "inspection.inspectionFindingCreateBody",
         "inspection.isPlainArrivalWalkaround"
       ],
@@ -40085,6 +40223,7 @@
       "audited": false,
       "capability": "CAP-WORKSHOP",
       "tests": [
+        "TS-APP-E2E-LIVE-CUSTOMER-PROFILE-SPEC-TS",
         "TS-APP-E2E-LIVE-REPAIR-GUIDE-SPEC-TS",
         "TS-APP-E2E-LIVE-TECHNICIAN-PROFILE-SPEC-TS",
         "TS-SERVER-TESTS-API-TEST-TS",
@@ -40784,6 +40923,7 @@
       "transactional": false,
       "validates": false,
       "contracts": [
+        "customer-note.customerNote",
         "inspection.HealthCheckReport",
         "inspection.InspectionAnnotation",
         "inspection.InspectionMediaKind",
@@ -50809,7 +50949,9 @@
       "audited": false,
       "transactional": false,
       "validates": false,
-      "contracts": [],
+      "contracts": [
+        "customer-register.customerProfile"
+      ],
       "capability": "CAP-PORTALS",
       "tests": [
         "TS-SERVER-TESTS-CUSTOMER-SELF-PROFILE-TEST-TS",
@@ -53057,6 +53199,7 @@
       "transactional": true,
       "validates": true,
       "contracts": [
+        "customer-note.customerNote",
         "inspection.InspectionMeasurement"
       ],
       "capability": "CAP-PLATFORM",
@@ -56629,6 +56772,7 @@
       "transactional": false,
       "validates": true,
       "contracts": [
+        "customer-register.customerProfile",
         "invoice.zatcaProfile",
         "repair-case.RepairCaseLinkInvoicesBody",
         "repair-case.repairCaseLinkInvoicesBody"
@@ -60125,6 +60269,7 @@
       ],
       "capability": "CAP-VEHICLES",
       "tests": [
+        "TS-APP-E2E-LIVE-CUSTOMER-PROFILE-SPEC-TS",
         "TS-SERVER-TESTS-SERVICE-REMINDERS-TEST-TS",
         "TS-SERVER-TESTS-VEHICLE-CARE-ROUTES-TEST-TS"
       ]
@@ -68063,6 +68208,7 @@
       "tests": [
         "TS-APP-E2E-CUSTOMERS-SPEC-TS",
         "TS-APP-E2E-LIVE-ARRIVALS-SPEC-TS",
+        "TS-APP-E2E-LIVE-CUSTOMER-PROFILE-SPEC-TS",
         "TS-APP-E2E-LIVE-SAL-WRITE-INTEGRITY-SPEC-TS",
         "TS-APP-E2E-LIVE-WORKSHOP-STAGE-SPEC-TS",
         "TS-APP-E2E-NATIVE-CAPTURE-SPEC-TS",

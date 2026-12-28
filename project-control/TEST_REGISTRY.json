@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1449,
-    "cases": 13836,
+    "suites": 1452,
+    "cases": 13873,
     "byKind": {
       "INVENTORY_INTEGRITY": 516,
       "ACCESSIBILITY": 22,
-      "E2E": 1005,
+      "E2E": 1006,
       "FINANCIAL_INTEGRITY": 990,
       "SECURITY": 366,
-      "UNIT_OR_API": 10131,
+      "UNIT_OR_API": 10167,
       "DATA_FIDELITY": 27,
       "CONTRACT": 779
     }
@@ -1879,6 +1879,45 @@
           "method": null,
           "path": "/customers",
           "norm": "customers"
+        }
+      ],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-E2E-LIVE-CUSTOMER-PROFILE-SPEC-TS",
+      "file": "app/e2e/live/customer-profile.spec.ts",
+      "kind": "E2E",
+      "surface": "browser",
+      "describes": [],
+      "cases": [
+        "a car and a job card started from the profile are that customer’s, and a due service is suggested"
+      ],
+      "caseCount": 1,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/api/v1/customers",
+          "norm": "customers"
+        },
+        {
+          "method": null,
+          "path": "/customer-detail",
+          "norm": "customer-detail"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/vehicles",
+          "norm": "vehicles"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/service-reminders",
+          "norm": "service-reminders"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/jobs",
+          "norm": "jobs"
         }
       ],
       "touchesRoles": []
@@ -4704,11 +4743,6 @@
           "method": null,
           "path": "/customer-detail",
           "norm": "customer-detail"
-        },
-        {
-          "method": null,
-          "path": "/workshop-check-in",
-          "norm": "workshop-check-in"
         }
       ],
       "touchesRoles": [
@@ -12144,11 +12178,6 @@
         },
         {
           "method": null,
-          "path": "/workshop-check-in",
-          "norm": "workshop-check-in"
-        },
-        {
-          "method": null,
           "path": "/vehicle-detail",
           "norm": "vehicle-detail"
         },
@@ -12161,6 +12190,11 @@
           "method": null,
           "path": "/invoice-detail",
           "norm": "invoice-detail"
+        },
+        {
+          "method": null,
+          "path": "/workshop-check-in",
+          "norm": "workshop-check-in"
         }
       ],
       "touchesRoles": [
@@ -13155,6 +13189,58 @@
       "touchesRoles": [
         "customer",
         "owner"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-CUSTOMER-PROFILE-TEST-TSX",
+      "file": "app/tests/component/customer-profile.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "CustomerDetail — what the server adds",
+        "CustomerDetail — how they asked to be contacted",
+        "CustomerDetail — staff notes",
+        "CustomerDetail — the service suggestion",
+        "CustomerDetail — actions for this customer"
+      ],
+      "cases": [
+        "shows the tier and the figures over every record, not over the rows on the page",
+        "opens the invoices from the balance",
+        "lists declined work and ratings in the activity",
+        "says which car is in the shop and which has a service soon",
+        "leaves unknown what this person may not read",
+        "says it on the card and in the consent panel, with nothing to switch",
+        "says it on a phone too",
+        "says no channel was chosen, and nothing at all where it cannot be read",
+        "adds a note and shows it with its author",
+        "keeps the text when it could not be saved",
+        "lets a role that may not change customers read, and not write",
+        "names the nearest service and says it cannot be sent yet",
+        "puts a due service first and sends its reminder",
+        "says so when the reminder did not go",
+        "offers no send without a provider, or to a role that may not change vehicles",
+        "opens a WhatsApp chat with their mobile, and offers none for a landline",
+        "opens a job card already in their name",
+        "adds a vehicle as theirs",
+        "puts the suggestion before the vehicles on a phone"
+      ],
+      "caseCount": 19,
+      "touches": [
+        {
+          "method": null,
+          "path": "/customer-detail",
+          "norm": "customer-detail"
+        },
+        {
+          "method": null,
+          "path": "/estimate-detail",
+          "norm": "estimate-detail"
+        }
+      ],
+      "touchesRoles": [
+        "owner",
+        "technician",
+        "accountant"
       ]
     },
     {
@@ -42846,6 +42932,43 @@
       ]
     },
     {
+      "id": "TS-SERVER-TESTS-CUSTOMER-NOTES-TEST-TS",
+      "file": "server/tests/customer-notes.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "writing a note",
+        "who may read and write"
+      ],
+      "cases": [
+        "adds it newest first, with its author and time",
+        "records in the trail that a note was added, not what it said",
+        "refuses an empty note, one that is too long, and a field it does not know",
+        "cannot be changed or removed",
+        "returns the newest hundred and says how many there are",
+        "lets staff who may only view the customer read, and refuses them the writing",
+        "shows a customer none, in the route and in the database",
+        "follows the customer from branch to branch",
+        "answers 404 for another organization’s customer, both ways"
+      ],
+      "caseCount": 9,
+      "touches": [
+        {
+          "method": null,
+          "path": "/customer-register/${id}/notes",
+          "norm": "customer-register/*/notes"
+        }
+      ],
+      "touchesRoles": [
+        "owner",
+        "manager",
+        "accountant",
+        "hr",
+        "customer",
+        "supplier"
+      ]
+    },
+    {
       "id": "TS-SERVER-TESTS-CUSTOMER-NOTIFICATION-PREFERENCES-TEST-TS",
       "file": "server/tests/customer-notification-preferences.test.ts",
       "kind": "UNIT_OR_API",
@@ -43127,7 +43250,8 @@
         "the loyalty tier",
         "search and views",
         "the figures",
-        "who may read what"
+        "who may read what",
+        "one customer’s profile"
       ],
       "cases": [
         "names the first vehicle and counts the live ones",
@@ -43143,9 +43267,17 @@
         "count every customer in scope and agree with the views",
         "keeps money, contact details and other people’s visits from a technician",
         "does not let a hidden mobile number be confirmed by searching for it",
-        "never shows another organization’s customers"
+        "never shows another organization’s customers",
+        "counts every visit and averages the invoices that billed them",
+        "has no average for a customer never invoiced",
+        "says for each live vehicle whether it is in the shop and what service is due or near",
+        "marks what it calls due as due, so it can be sent",
+        "lists the work they declined, newest first, and their ratings",
+        "says how they asked to be contacted, and their latest marketing decision on each channel",
+        "keeps from a technician what the technician may not read",
+        "refuses a customer login, and reads as not found from another organization or for no one"
       ],
-      "caseCount": 14,
+      "caseCount": 22,
       "touches": [
         {
           "method": null,
@@ -43161,6 +43293,11 @@
           "method": "GET",
           "path": "/customer-register/figures",
           "norm": "customer-register/figures"
+        },
+        {
+          "method": "GET",
+          "path": "/customer-register/${of}",
+          "norm": "customer-register/*"
         }
       ],
       "touchesRoles": [
