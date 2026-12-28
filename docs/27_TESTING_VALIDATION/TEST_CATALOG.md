@@ -12,7 +12,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-12-28
 
-1454 spec files containing 13894 test cases.
+1454 spec files containing 13899 test cases.
 
 ## What this document claims, and what it does not
 
@@ -22,7 +22,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
-| UNIT_OR_API | 1055 | 10187 | Handler behaviour, repository seam, presentation |
+| UNIT_OR_API | 1055 | 10192 | Handler behaviour, repository seam, presentation |
 | E2E | 169 | 1007 | Whole journeys through the browser, including content assertions |
 | FINANCIAL_INTEGRITY | 91 | 990 | Money arithmetic, VAT, invoice and payment consistency |
 | CONTRACT | 69 | 779 | The shared rule functions both sides depend on |
@@ -35,7 +35,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Surface | Suites | Cases |
 | --- | --- | --- |
-| server | 492 | 6250 |
+| server | 492 | 6255 |
 | app | 721 | 6076 |
 | browser | 188 | 1139 |
 
@@ -1336,7 +1336,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `server/tests/payroll-draft.test.ts` | UNIT_OR_API | 11 | hr, manager, owner, technician |
 | `server/tests/payroll-period.test.ts` | UNIT_OR_API | 13 | hr |
 | `server/tests/payroll-posted-delete-regression.test.ts` | UNIT_OR_API | 2 | hr, owner |
-| `server/tests/payroll-posting-controls.test.ts` | UNIT_OR_API | 9 | hr, owner, accountant, manager |
+| `server/tests/payroll-posting-controls.test.ts` | UNIT_OR_API | 14 | hr, owner, accountant, manager |
 | `server/tests/pdpl.test.ts` | UNIT_OR_API | 21 | customer, owner, manager, advisor, technician |
 | `server/tests/performance-reviews.test.ts` | UNIT_OR_API | 34 | owner, manager, hr, technician, customer, supplier, accountant, superadmin |
 | `server/tests/platform-admin.test.ts` | UNIT_OR_API | 25 | superadmin, owner, test, accountant |
