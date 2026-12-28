@@ -24,15 +24,11 @@
  *  invoice in hand. Whatever they type wins, and the API contract is
  *  unchanged: the money is still the caller's explicit figure, and the server
  *  still recomputes gross = net + VAT. */
+import { isVatNumber } from '@contract/primitives'
 import { VAT_RATE_BPS } from '@/screens/finance/money'
 
-/** A VAT registration number as the contract's `vatNumber` primitive accepts
- *  it: `3`, thirteen digits, `3`. */
-export const VAT_NUMBER = /^3\d{13}3$/
-
-export function isVatNumber(value: string | null | undefined): value is string {
-  return typeof value === 'string' && VAT_NUMBER.test(value.trim())
-}
+/** The contract's own check, passed on to this module's callers. */
+export { isVatNumber }
 
 /** The standard rate on a net amount, rounded once, half-up, to the halala —
  *  the same figure the contract's `computeInvoiceTotals` reaches with BigInt

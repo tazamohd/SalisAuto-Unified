@@ -34,7 +34,10 @@ export const orgWide = (p: Principal) => !BRANCH_SCOPES.includes(p.scope)
 /** A branch-scoped principal acts on its own branch only. */
 export function assertOwnBranch(principal: Principal, branchId: string): void {
   if (!orgWide(principal) && branchId !== principal.branchId) {
-    throw forbidden('A branch-scoped role changes only its own branch settings.')
+    throw forbidden({
+      en: 'A branch-scoped role changes only its own branch settings.',
+      ar: 'دورك مرتبط بفرع واحد، لذا يمكنك تغيير إعدادات فرعك فقط.',
+    })
   }
 }
 

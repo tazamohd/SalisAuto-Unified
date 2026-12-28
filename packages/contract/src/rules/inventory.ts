@@ -286,3 +286,38 @@ export function shelfDraw(args: {
   }
   return { fromBranch, fromUnallocated }
 }
+
+
+/* ── part-request identity: the description and the catalogue SKU ───────── */
+
+/** A part name reduced to the words that identify it: letters and digits
+ *  only, lower-cased, runs of spacing/punctuation folded to one space.
+ *  Arabic-Indic digits fold to ASCII the same way `salis_sku_key` folds a
+ *  SKU, so "Brake Pads (Front)", "brake pads — front" and "BRAKE PADS FRONT"
+ *  are the same part name. Used only to compare a request's description with
+ *  the catalogue part its SKU names — never to look a part up. */
+export function partNameKey(name: string): string {
+  return name
+    .normalize('NFKC')
+    .replace(/[\u0660-\u0669]/g, (d) => String(d.charCodeAt(0) - 0x0660))
+    .replace(/[\u06F0-\u06F9]/g, (d) => String(d.charCodeAt(0) - 0x06f0))
+    .toLowerCase()
+    .replace(/[\u0640]/g, '')
+    .replace(/[^\p{L}\p{N}]+/gu, ' ')
+    .trim()
+}
+
+/** Whether a part request's description names the catalogue part its SKU
+ *  binds it to.
+ *
+ *  A technician can ask for "Air filter" and bind the request to a brake-pad
+ *  SKU; the row then says one thing in words and another in its SKU, and a
+ *  storekeeper issuing "the part the request names" hands over brake pads for
+ *  an air-filter request (RP10). New requests take the catalogue part's own
+ *  name as their description, so they always match; this rule is what the
+ *  issue step checks so a row that says something else — an older row, or one
+ *  written by hand — is refused until it is corrected rather than issued. */
+export function partRequestDescriptionMatches(description: string, partName: string): boolean {
+  const wanted = partNameKey(description)
+  return wanted.length > 0 && wanted === partNameKey(partName)
+}

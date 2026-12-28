@@ -517,6 +517,18 @@ describe('contacts', () => {
     expect(row?.email).toBe('sara@example.sa')
   })
 
+  it('stores a VAT and a CR number written in Arabic digits as ASCII', async () => {
+    const csv = 'id,Name,VAT,Company Registry\nx.arabic,Arabic Digits Partner,٣٠٠٠٠٠٣٣٣٠٠٠٠٠٣,١٠١٠٠٠٠٠٠٣\n'
+    const result = await run(org, 'odoo-partners', csv)
+    expect(result.findings.map((f) => f.kind)).not.toContain('vat_invalid')
+    expect(result.findings.map((f) => f.kind)).not.toContain('cr_invalid')
+    const stored = await rows<{ vat_number: string | null; cr_number: string | null }>(
+      org,
+      sql`select vat_number, cr_number from partners where org_id = ${org.orgId} and name = 'Arabic Digits Partner'`,
+    )
+    expect(stored).toEqual([{ vat_number: '300000333000003', cr_number: '1010000003' }])
+  })
+
   it('flags a payment term and an account it cannot find, and leaves them empty', async () => {
     const csv =
       'id,Name,Customer Payment Terms,Account Receivable,VAT,Zip\n' +

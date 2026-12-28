@@ -168,7 +168,10 @@ export function registerPartWarrantyRoutes(app: FastifyInstance, deps: PartWarra
     const principal = principalOf(request)
     requirePermission(principal, 'settings', 'e')
     if (!ORG_WIDE_SCOPES.includes(principal.scope)) {
-      throw forbidden('The part photo rule is set for the whole organization.')
+      throw forbidden({
+        en: 'The part photo rule is set for the whole organization.',
+        ar: 'قاعدة صور القطع تُحدَّد للمنشأة كلها، لا لفرع واحد.',
+      })
     }
     const body = parseBody(partWarrantySettings, request.body, 'Invalid part warranty settings.')
 

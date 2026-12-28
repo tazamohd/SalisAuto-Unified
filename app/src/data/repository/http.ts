@@ -74,6 +74,19 @@ export interface ErrorBody {
   }
 }
 
+/** The sentence a refusal is shown in: the reader's half when the server sent
+ *  both languages, else its one message, else `fallback`.
+ *
+ *  Chosen here because most screens print `error.message` as it is, and an
+ *  Arabic reader was given English although the Arabic had arrived. The
+ *  document's `lang` is what `PreferencesProvider` keeps in step with the
+ *  language switch. Code that tests the wording reads `messages.en`. */
+export function errorWording(error: ErrorBody['error'], fallback: string): string {
+  const page = (globalThis as { document?: { documentElement?: { lang?: string } } }).document
+  const language = page?.documentElement?.lang === 'ar' ? 'ar' : 'en'
+  return error?.messages?.[language] ?? error?.message ?? fallback
+}
+
 /** Everything `request()` accepts on top of `fetch`'s own init. Each extra is
  *  stripped before `fetch` sees the init. */
 export interface RequestOptions extends RequestInit {
@@ -187,7 +200,7 @@ export async function request<TResult>(url: string, init: RequestOptions = {}): 
         : (fallbackMessage ?? `Request failed with status ${response.status}.`)
     throw new RepositoryError(
       (envelope.error?.code as RepositoryErrorCode) ?? 'internal',
-      envelope.error?.message ?? fallback,
+      errorWording(envelope.error, fallback),
       {
         field: envelope.error?.field,
         status: response.status,

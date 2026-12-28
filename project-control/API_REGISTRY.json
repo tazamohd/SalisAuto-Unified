@@ -9,14 +9,14 @@
   ],
   "handEdit": "Never. Edit the source, then regenerate.",
   "totals": {
-    "endpoints": 1675,
+    "endpoints": 1679,
     "generated": 773,
-    "explicit": 902,
+    "explicit": 906,
     "unauthenticated": 37,
     "withPermissionGuard": 1560,
     "withOtherNamedGuard": 26,
     "idempotent": 22,
-    "withTests": 1671
+    "withTests": 1675
   },
   "collections": [
     {
@@ -13641,6 +13641,8 @@
         "TS-SERVER-TESTS-AUTH-INVITE-PREVIEW-THROTTLE-TEST-TS",
         "TS-SERVER-TESTS-AUTH-TEST-TS",
         "TS-SERVER-TESTS-EMAIL-DELIVERY-BOUNDARY-TEST-TS",
+        "TS-SERVER-TESTS-HTTP-CONTEXT-TEST-TS",
+        "TS-SERVER-TESTS-LOGGER-REDACTION-TEST-TS",
         "TS-SERVER-TESTS-PROOF-ACTIONS-2-TEST-TS",
         "TS-SERVER-TESTS-STAFF-EMPLOYEE-RECORD-TEST-TS"
       ]
@@ -13694,6 +13696,7 @@
         "TS-SERVER-TESTS-SECURITY-SUMMARY-TEST-TS",
         "TS-SERVER-TESTS-SECURITY-TEST-TS",
         "TS-SERVER-TESTS-SEED-E2E-TEST-TS",
+        "TS-SERVER-TESTS-SIGN-IN-NUMBER-TEST-TS",
         "TS-SERVER-TESTS-UAT-TENANT-TEST-TS"
       ]
     },
@@ -13922,6 +13925,7 @@
         "TS-SERVER-TESTS-BUSINESS-REGISTRATION-TEST-TS",
         "TS-SERVER-TESTS-ORG-DEFAULTS-TEST-TS",
         "TS-SERVER-TESTS-REFRESH-COOKIE-TEST-TS",
+        "TS-SERVER-TESTS-SIGN-IN-NUMBER-TEST-TS",
         "TS-SERVER-TESTS-SIGNUP-FINANCE-E2E-TEST-TS"
       ]
     },
@@ -13954,7 +13958,8 @@
         "TS-SERVER-TESTS-AUTH-TEST-TS",
         "TS-SERVER-TESTS-ESTIMATE-OTP-TEST-TS",
         "TS-SERVER-TESTS-MESSAGING-EMAIL-TEST-TS",
-        "TS-SERVER-TESTS-MFA-SSO-TEST-TS"
+        "TS-SERVER-TESTS-MFA-SSO-TEST-TS",
+        "TS-SERVER-TESTS-SIGN-IN-NUMBER-TEST-TS"
       ]
     },
     {
@@ -14078,6 +14083,130 @@
         "TS-SERVER-TESTS-AUTH-TEST-TS",
         "TS-SERVER-TESTS-IDENTITY-AREA-TEST-TS",
         "TS-SERVER-TESTS-PROOF-ACTIONS-2-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-GET-AUTH-SIGN-IN-NUMBER",
+      "method": "GET",
+      "path": "/api/v1/auth/sign-in-number",
+      "source": "server/src/auth/sign-in-number-routes.ts",
+      "kind": "EXPLICIT",
+      "domain": "auth",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": null,
+      "permissionAction": null,
+      "guards": [
+        {
+          "kind": "self-service"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": false,
+      "contracts": [],
+      "capability": "CAP-IDENTITY",
+      "tests": [
+        "TS-SERVER-TESTS-SIGN-IN-NUMBER-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-POST-AUTH-SIGN-IN-NUMBER-CONFIRM",
+      "method": "POST",
+      "path": "/api/v1/auth/sign-in-number/confirm",
+      "source": "server/src/auth/sign-in-number-routes.ts",
+      "kind": "EXPLICIT",
+      "domain": "auth",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": null,
+      "permissionAction": null,
+      "guards": [
+        {
+          "kind": "self-service"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": true,
+      "contracts": [
+        "auth.signInNumberConfirmation"
+      ],
+      "capability": "CAP-IDENTITY",
+      "tests": [
+        "TS-APP-TESTS-SIGN-IN-NUMBER-TEST-TSX",
+        "TS-SERVER-TESTS-SIGN-IN-NUMBER-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-POST-AUTH-SIGN-IN-NUMBER-REMOVE",
+      "method": "POST",
+      "path": "/api/v1/auth/sign-in-number/remove",
+      "source": "server/src/auth/sign-in-number-routes.ts",
+      "kind": "EXPLICIT",
+      "domain": "auth",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": null,
+      "permissionAction": null,
+      "guards": [
+        {
+          "kind": "self-service"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": true,
+      "contracts": [
+        "auth.signInNumberRemoval"
+      ],
+      "capability": "CAP-IDENTITY",
+      "tests": [
+        "TS-SERVER-TESTS-SIGN-IN-NUMBER-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-POST-AUTH-SIGN-IN-NUMBER-REQUEST-CODE",
+      "method": "POST",
+      "path": "/api/v1/auth/sign-in-number/request-code",
+      "source": "server/src/auth/sign-in-number-routes.ts",
+      "kind": "EXPLICIT",
+      "domain": "auth",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": null,
+      "permissionAction": null,
+      "guards": [
+        {
+          "kind": "self-service"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": true,
+      "contracts": [
+        "auth.signInNumberCodeRequest"
+      ],
+      "capability": "CAP-IDENTITY",
+      "tests": [
+        "TS-APP-TESTS-SIGN-IN-NUMBER-TEST-TSX",
+        "TS-SERVER-TESTS-SIGN-IN-NUMBER-TEST-TS"
       ]
     },
     {
@@ -14224,7 +14353,8 @@
         "TS-SERVER-TESTS-AUTH-TEST-TS",
         "TS-SERVER-TESTS-ESTIMATE-OTP-TEST-TS",
         "TS-SERVER-TESTS-MESSAGING-EMAIL-TEST-TS",
-        "TS-SERVER-TESTS-MFA-SSO-TEST-TS"
+        "TS-SERVER-TESTS-MFA-SSO-TEST-TS",
+        "TS-SERVER-TESTS-SIGN-IN-NUMBER-TEST-TS"
       ]
     },
     {
@@ -36660,6 +36790,7 @@
         "TS-APP-TESTS-COMPONENT-SUPPLIERS-PORT-TEST-TSX",
         "TS-APP-TESTS-PURCHASE-ORDER-PORT-TEST-TSX",
         "TS-APP-TESTS-ROUTE-REDIRECTS-TEST-TSX",
+        "TS-APP-TESTS-TECHNICIAN-ONE-MENU-TEST-TSX",
         "TS-SERVER-TESTS-API-TEST-TS",
         "TS-SERVER-TESTS-AUTHZ-SOD-TEST-TS",
         "TS-SERVER-TESTS-COLLECTIONS-TEST-TS",
@@ -36728,6 +36859,7 @@
         "TS-APP-TESTS-COMPONENT-SUPPLIERS-PORT-TEST-TSX",
         "TS-APP-TESTS-PURCHASE-ORDER-PORT-TEST-TSX",
         "TS-APP-TESTS-ROUTE-REDIRECTS-TEST-TSX",
+        "TS-APP-TESTS-TECHNICIAN-ONE-MENU-TEST-TSX",
         "TS-SERVER-TESTS-BRANCH-STOCK-TEST-TS",
         "TS-SERVER-TESTS-COLLECTIONS-TEST-TS",
         "TS-SERVER-TESTS-ERRORS-TEST-TS",
@@ -47873,6 +48005,7 @@
       "capability": "CAP-HR",
       "tests": [
         "TS-SERVER-TESTS-COVERAGE-HR-PERFORMANCE-TEST-TS",
+        "TS-SERVER-TESTS-PAYROLL-DRAFT-TEST-TS",
         "TS-SERVER-TESTS-PROOF-ACTIONS-3-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-05-TEST-TS"
       ]
@@ -49441,6 +49574,7 @@
       "capability": "CAP-PLATFORM",
       "tests": [
         "TS-SERVER-TESTS-IMPERSONATION-TEST-TS",
+        "TS-SERVER-TESTS-SIGN-IN-NUMBER-TEST-TS",
         "TS-SERVER-TESTS-SUPPLIER-BILL-OWNER-POSTING-TEST-TS"
       ]
     },
@@ -52349,6 +52483,7 @@
         "TS-SERVER-TESTS-EMAIL-DELIVERY-BOUNDARY-TEST-TS",
         "TS-SERVER-TESTS-ESTIMATE-APPROVAL-LINK-SEND-TEST-TS",
         "TS-SERVER-TESTS-ESTIMATE-OTP-TEST-TS",
+        "TS-SERVER-TESTS-LOGGER-REDACTION-TEST-TS",
         "TS-SERVER-TESTS-PROOF-ACTIONS-2-TEST-TS",
         "TS-SERVER-TESTS-PUBLIC-ESTIMATE-FINDINGS-TEST-TS",
         "TS-SERVER-TESTS-WORKSHOP-FULL-FLOW-TEST-TS"
@@ -52485,7 +52620,9 @@
       "tests": [
         "TS-SERVER-TESTS-CUSTOMER-APPROVAL-FLOW-TEST-TS",
         "TS-SERVER-TESTS-ESTIMATE-OTP-TEST-TS",
+        "TS-SERVER-TESTS-HTTP-CONTEXT-TEST-TS",
         "TS-SERVER-TESTS-INSPECTION-FINDING-REVIEW-TEST-TS",
+        "TS-SERVER-TESTS-LOGGER-REDACTION-TEST-TS",
         "TS-SERVER-TESTS-WORKSHOP-FULL-FLOW-TEST-TS"
       ]
     },
@@ -52612,6 +52749,7 @@
       ],
       "capability": "CAP-PLATFORM",
       "tests": [
+        "TS-SERVER-TESTS-LOGGER-REDACTION-TEST-TS",
         "TS-SERVER-TESTS-VEHICLE-HISTORY-SHARE-TEST-TS"
       ]
     },
@@ -52641,6 +52779,7 @@
       ],
       "capability": "CAP-PLATFORM",
       "tests": [
+        "TS-SERVER-TESTS-LOGGER-REDACTION-TEST-TS",
         "TS-SERVER-TESTS-WORKSHOP-FLOOR-TEST-TS"
       ]
     },

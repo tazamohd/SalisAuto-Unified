@@ -2,6 +2,8 @@ import { Fragment } from 'react'
 import { Link } from 'react-router'
 import { cn } from '@/lib/cn'
 import { usePreferences } from '@/providers/PreferencesProvider'
+import { useSession } from '@/providers/SessionProvider'
+import { routeForRole } from '@/lib/technician-routes'
 import type { BreadcrumbItem } from '@/lib/useBreadcrumbs'
 import { Icon } from './Icon'
 
@@ -40,6 +42,7 @@ export function Breadcrumbs({
   testId?: string
 }) {
   const { t, rtl } = usePreferences()
+  const { role } = useSession()
   if (items.length === 0) return null
   const text = (item: Crumb) => (item.code ? item.label : t(item.label))
   const dir = (item: Crumb) => (item.code ? 'ltr' : undefined)
@@ -54,7 +57,7 @@ export function Breadcrumbs({
               <li key={`${item.label}-${index}`} className="flex items-center gap-2">
                 {item.to && !last ? (
                   <Link
-                    to={item.to}
+                    to={routeForRole(item.to, role)}
                     dir={dir(item)}
                     className="rounded-sm text-muted no-underline hover:text-link hover:underline focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-salis-blue"
                   >
@@ -93,7 +96,7 @@ export function Breadcrumbs({
               <li className="flex min-w-0 items-center">
                 {item.to && !last ? (
                   <Link
-                    to={item.to}
+                    to={routeForRole(item.to, role)}
                     dir={dir(item)}
                     className={cn(
                       'truncate rounded px-0.5 no-underline transition-colors hover:text-salis-blue hover:no-underline',

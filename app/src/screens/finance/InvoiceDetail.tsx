@@ -22,6 +22,7 @@ import { DraftDueDate } from './DraftDueDate'
 import { AccountPaymentStateChip } from '@/components/ui/AccountPaymentStateChip'
 import { PaymentStateChip } from '@/components/ui/PaymentStateChip'
 import { invoiceActionsFor, useInvoiceLifecycle } from './InvoiceActions'
+import { FullCreditNoteDialog } from './FullCreditNote'
 import { InvoiceQr } from './InvoiceQr'
 import type { PayableInvoice } from './RecordPaymentModal'
 import { NotAvailable } from '@/components/shell/NotAvailable'
@@ -184,6 +185,10 @@ export function InvoiceDetail() {
   const entries = (journal.data ?? []).filter((entry) => entry.ref === invoice?.id)
 
   const { issue, cancel, busy, dialog: issueDialog } = useInvoiceLifecycle()
+  /* The full-credit-note dialog opened from this invoice's "Credit note"
+   * button, which credits what is still creditable on THIS invoice instead of
+   * sending the user to the credit-notes list to pick it again. */
+  const [crediting, setCrediting] = useState(false)
 
   if (isLoading) return <Loading label="Loading invoice..." />
 
@@ -569,9 +574,10 @@ export function InvoiceDetail() {
             </Button>
           ) : null}
           {/* An issued invoice is never edited: it is credited (ZATCA type
-           * 381) from the credit-note screen, which raises the note. */}
+           * 381). The button opens the full-credit-note dialog for this
+           * invoice; the credit-notes screen still lists and refunds notes. */}
           {mayCredit ? (
-            <Button variant="secondary" onClick={() => navigate('/refund-management')}>
+            <Button variant="secondary" onClick={() => setCrediting(true)}>
               <Icon name="FilePlus" size={15} />
               {t('Credit note')}
             </Button>
@@ -637,6 +643,15 @@ export function InvoiceDetail() {
         </div>
       </div>
 
+      {crediting ? (
+        <FullCreditNoteDialog
+          invoice={payable}
+          creditableHalalas={
+            money.fromServer ? Math.max(0, money.totalHalalas - (extras.creditedHalalas ?? 0)) : null
+          }
+          onClose={() => setCrediting(false)}
+        />
+      ) : null}
     </div>
   )
 }
