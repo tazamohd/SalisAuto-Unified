@@ -14,11 +14,13 @@ import type { Principal, Tx } from '../../db/tenant'
 import { dateUS, sarString } from '../../present'
 import { liveRunsFor, stepStanding } from '../../workflow/runner'
 import { ceilingHalalas, hasPermission, mayApprove } from '../../security/permissions'
+import { mayDecidePartRequest, partRequestApproverRoles } from '../part-requests/part-requests.service'
 import * as repo from './approvals.repository'
 
 /** The sources the queue carries. Each one has a real endpoint that decides it.
- *  The four money documents enforce a ceiling and segregation of duties; a
- *  contract revision enforces segregation of duties; a leave request enforces
+ *  The five money documents enforce a ceiling and segregation of duties; a
+ *  part request is decided by the roles the organization lists under D-096,
+ *  never by whoever raised it; a contract revision enforces segregation of duties; a leave request enforces
  *  the `hr:a` grant alone. Each row's standing says exactly what its own
  *  endpoint would. */
 export type ApprovalKind =
@@ -26,6 +28,8 @@ export type ApprovalKind =
   | 'requisition'
   | 'purchase_order'
   | 'insurance_claim'
+  | 'expense'
+  | 'part_request'
   | 'leave_request'
   | 'contract_version'
 
@@ -52,8 +56,8 @@ export interface ApprovalItem {
   /** What the document is about: the vehicle, the department, the claimed
    *  vehicle. Empty when the source has nothing to put here. */
   subject: string
-  /** Null where the document carries no amount: a leave request, or a contract
-   *  revision that names no value. */
+  /** Null where the document carries no amount: a leave request, a part
+   *  request (it holds no price), or a contract revision that names no value. */
   amountHalalas: number | null
   amount: string | null
   /** What the person who raised it wrote, word for word. Null when they wrote
@@ -73,13 +77,17 @@ export interface ApprovalItem {
   /** The endpoint that approves this row, relative to the API root. */
   approvePath: string
   /** The endpoint that rejects it, or null where the source has none — a
-   *  purchase order is edited or left unapproved, never rejected. */
+   *  purchase order is edited or left unapproved, and an expense has no reject
+   *  route. */
   rejectPath: string | null
   /** What the deciding endpoint needs in the body, where one endpoint takes
    *  both decisions. Null where the path alone says it. A rejection's reason
    *  is added by the client either way. */
   approveBody: { decision: 'approved' } | null
   rejectBody: { decision: 'rejected' } | null
+  /** The body field the reject endpoint reads the reason from: `note` on a
+   *  part request, `reason` everywhere else. */
+  rejectReasonField: 'reason' | 'note'
   /** The caller's standing on this row. `canApprove` already folds in the
    *  ceiling and the submitter-may-not-approve rule, so a screen can enable the
    *  button from one boolean while still holding `amountHalalas`/`module` to
@@ -128,7 +136,13 @@ function standing(
 }
 
 /** The fields only one kind fills in, empty for the rest. */
-const PLAIN = { leave: null, contract: null, approveBody: null, rejectBody: null } as const
+const PLAIN = {
+  leave: null,
+  contract: null,
+  approveBody: null,
+  rejectBody: null,
+  rejectReasonField: 'reason',
+} as const
 
 /** A note as written, or null when there is nothing in it. */
 function noteOf(text: string | null | undefined): string | null {
@@ -319,6 +333,90 @@ async function insuranceClaimItems(tx: Tx, principal: Principal): Promise<Approv
   }))
 }
 
+/** Pending expenses. `POST /accounting/expenses/:id/approve` asks for
+ *  `expenses:a`, the ceiling against the expense's amount, and an approver who
+ *  did not record it — the same three questions `standing` answers. A caller
+ *  with `expenses:v` alone (a manager) sees the row and that it waits for
+ *  another approver. */
+async function expenseItems(tx: Tx, principal: Principal): Promise<ApprovalItem[]> {
+  const rows = await repo.pendingExpenses(tx)
+
+  const module: ModuleId = 'expenses'
+  return rows.map((row) => {
+    const party = row.vendor || row.category || row.code
+    return {
+      _id: row.id,
+      _version: row.version,
+      _createdAt: new Date(row.createdAt).toISOString(),
+      _updatedAt: new Date(row.updatedAt).toISOString(),
+      kind: 'expense' as const,
+      module,
+      entityId: row.id,
+      reference: row.code,
+      title: party,
+      party,
+      /* Without a vendor the category is already the name of the row. */
+      subject: row.vendor ? (row.category ?? '') : '',
+      amountHalalas: row.amountHalalas,
+      amount: sarString(row.amountHalalas),
+      /* An expense records no note. */
+      note: null,
+      ...PLAIN,
+      submittedBy: row.createdBy ?? null,
+      status: row.status,
+      submittedAt: new Date(row.createdAt).toISOString(),
+      approvePath: `accounting/expenses/${row.id}/approve`,
+      /* Rejecting an expense is not built (`routes/expenses.ts`). */
+      rejectPath: null,
+      approval: standing(principal, row.amountHalalas, module, row.createdBy ?? null),
+      workflow: null,
+    }
+  })
+}
+
+/** Undecided part requests. Who decides is the organization's D-096 list, not a
+ *  grant letter, and never the requester; the rule is the one the approve and
+ *  decline routes apply (`mayDecidePartRequest`). A part request holds no
+ *  price, so no amount and no ceiling. Anyone who may read the job sees it
+ *  waiting, as they do on `GET /part-requests`. */
+async function partRequestItems(tx: Tx, principal: Principal): Promise<ApprovalItem[]> {
+  const rows = await repo.pendingPartRequests(tx)
+  if (rows.length === 0) return []
+  const roles = await partRequestApproverRoles(tx, principal)
+
+  const module: ModuleId = 'jobcards'
+  return rows.map((row) => ({
+    _id: row.id,
+    _version: row.version,
+    _createdAt: new Date(row.createdAt).toISOString(),
+    _updatedAt: new Date(row.updatedAt).toISOString(),
+    kind: 'part_request' as const,
+    module,
+    entityId: row.id,
+    reference: row.code,
+    title: `${row.description} × ${row.qty}`,
+    party: row.technicianName,
+    subject: `${row.description} × ${row.qty} · ${row.jobCode}`,
+    amountHalalas: null,
+    amount: null,
+    note: noteOf(row.reason),
+    ...PLAIN,
+    rejectReasonField: 'note' as const,
+    submittedBy: row.requestedBy,
+    status: row.status,
+    submittedAt: new Date(row.createdAt).toISOString(),
+    approvePath: `part-requests/${row.id}/approve`,
+    rejectPath: `part-requests/${row.id}/decline`,
+    approval: {
+      canApprove: mayDecidePartRequest(principal, roles, row),
+      ceilingHalalas: ceilingHalalas(principal.role),
+      withinCeiling: true,
+      isSubmitter: row.requestedBy === principal.userId,
+    },
+    workflow: null,
+  }))
+}
+
 /** Pending leave requests. `POST /leave-requests/:id/approve` asks for `hr:a`
  *  and nothing else: no amount, so no ceiling, and no submitter check. The
  *  standing reports that rather than a rule the endpoint does not apply. */
@@ -326,7 +424,9 @@ async function leaveItems(tx: Tx, principal: Principal): Promise<ApprovalItem[]>
   const rows = await repo.pendingLeaveRequests(tx)
 
   const module: ModuleId = 'hr'
-  return rows.map((row) => ({
+  /* The decision refuses the employee whose leave it is, whoever filed it. */
+  const isOwn = (employeeUserId: string | null) => employeeUserId !== null && employeeUserId === principal.userId
+  return rows.map(({ leave: row, employeeUserId }) => ({
     _id: row.id,
     _version: row.version,
     _createdAt: new Date(row.createdAt).toISOString(),
@@ -350,10 +450,10 @@ async function leaveItems(tx: Tx, principal: Principal): Promise<ApprovalItem[]>
     approvePath: `leave-requests/${row.id}/approve`,
     rejectPath: `leave-requests/${row.id}/reject`,
     approval: {
-      canApprove: hasPermission(principal, module, 'a'),
+      canApprove: !isOwn(employeeUserId) && hasPermission(principal, module, 'a'),
       ceilingHalalas: ceilingHalalas(principal.role),
       withinCeiling: true,
-      isSubmitter: false,
+      isSubmitter: isOwn(employeeUserId),
     },
     workflow: null,
   }))
@@ -410,7 +510,7 @@ async function contractItems(tx: Tx, principal: Principal): Promise<ApprovalItem
 /** The sources, each with the grant the caller must hold before its rows are
  *  folded in. Adding a source is adding a line here.
  *
- *  The money documents fold in on view. Leave requests and contract revisions
+ *  The money documents and part requests fold in on view. Leave requests and contract revisions
  *  fold in only for someone who may decide them: a leave reason is personal,
  *  and nobody who cannot answer it needs it in their queue. */
 const SOURCES: { module: ModuleId; action: 'v' | 'e' | 'a'; items: typeof estimateItems }[] = [
@@ -418,6 +518,8 @@ const SOURCES: { module: ModuleId; action: 'v' | 'e' | 'a'; items: typeof estima
   { module: 'procurement', action: 'v', items: requisitionItems },
   { module: 'procurement', action: 'v', items: purchaseOrderItems },
   { module: 'insurance', action: 'v', items: insuranceClaimItems },
+  { module: 'expenses', action: 'v', items: expenseItems },
+  { module: 'jobcards', action: 'v', items: partRequestItems },
   { module: 'hr', action: 'a', items: leaveItems },
   { module: 'customers', action: 'e', items: contractItems },
 ]

@@ -3,6 +3,7 @@ import { Badge } from '@/components/ui/Badge'
 import { DataTable, type Column } from '@/components/ui/DataTable'
 import { Loading, ErrorState } from '@/components/ui/States'
 import { MobileCardHeader, MobileCardRow, MobilePageHeader } from '@/components/shell/MobileShell'
+import { formatDate } from '@/lib/format'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { Money, formatHalalas } from '@/components/ui/Money'
 import { usePreferences } from '@/providers/PreferencesProvider'
@@ -43,7 +44,7 @@ const STATUS_STYLES: Record<PurchaseOrder['status'], { bg: string; fg: string }>
  * compute) becomes "Open Order Value": the real total of orders still
  * with a supplier. */
 export function PurchaseAgentDashboard() {
-  const { t } = usePreferences()
+  const { t, language } = usePreferences()
   const isMobile = useIsMobile()
   const orders = useCollection('purchaseOrders')
   const suppliers = useCollection('suppliers')
@@ -122,7 +123,7 @@ export function PurchaseAgentDashboard() {
     { header: t('Order'), cell: (o) => o.code, code: true },
     { header: t('Supplier'), cell: (o) => o.supplierName },
     { header: t('Total'), cell: (o) => <Money sar={o.totalHalalas / 100} /> },
-    { header: t('Ordered'), cell: (o) => o.orderedAt ?? '—' },
+    { header: t('Ordered'), cell: (o) => o.orderedAt ? formatDate(o.orderedAt, language) : '—' },
     { header: t('Status'), cell: (o) => <Badge background={STATUS_STYLES[o.status].bg} color={STATUS_STYLES[o.status].fg}>{t(STATUS_LABEL[o.status])}</Badge> },
   ]
 

@@ -173,7 +173,7 @@ export const jobCards = pgTable(
     byOrg: index('job_cards_org_idx').on(t.orgId, t.branchId, t.status),
     byTech: index('job_cards_tech_idx').on(t.orgId, t.assignedTechId),
     byAppointment: index('job_cards_appointment_idx').on(t.orgId, t.appointmentId),
-    /** A customer's latest live card, read by 0219's triggers while they hold
+    /** A customer's latest live card, read by 0220's triggers while they hold
      *  the customer's row. */
     byCustomerVisit: index('job_cards_customer_visit_idx')
       .on(t.orgId, t.customerId, t.createdAt)

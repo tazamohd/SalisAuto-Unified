@@ -38,7 +38,7 @@
  *    back so the next tick retries. Pushes go out after the commit; the inbox
  *    row, not the nudge, is the record.
  */
-import { and, eq, inArray, isNull, lt, lte, sql } from 'drizzle-orm'
+import { and, eq, inArray, isNull, lt, lte, ne, sql } from 'drizzle-orm'
 import type { FastifyBaseLogger } from 'fastify'
 import {
   STUCK_JOB_DECISIONS,
@@ -130,6 +130,7 @@ export async function readStuckJobs(
          * every organization, and these are this organization's thresholds. */
         eq(jobCards.orgId, orgId),
         isNull(jobCards.deletedAt),
+        ne(jobCards.status, 'cancelled'),
         inArray(jobCards.stage, [...live]),
         lt(jobCards.stageEnteredAt, cutoff),
         ...(options.onlyUnescalated ? [isNull(jobCards.stageEscalatedAt)] : []),
@@ -181,6 +182,7 @@ export async function markEscalated(
         lte(jobCards.stageEnteredAt, new Date(now.getTime() - item.thresholdMinutes * 60_000)),
         isNull(jobCards.stageEscalatedAt),
         isNull(jobCards.deletedAt),
+        ne(jobCards.status, 'cancelled'),
       ),
     )
     .returning({ branchId: jobCards.branchId, stageEscalatedAt: jobCards.stageEscalatedAt })
@@ -261,6 +263,7 @@ async function tenantsToCheck(db: Database): Promise<string[]> {
         and(
           isNull(jobCards.deletedAt),
           sql`${jobCards.stage} <> 'closed'`,
+          ne(jobCards.status, 'cancelled'),
           isNull(jobCards.stageEscalatedAt),
           lt(jobCards.stageEnteredAt, sql`now() - interval '1 minute'`),
         ),

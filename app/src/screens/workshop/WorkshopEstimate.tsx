@@ -179,8 +179,8 @@ function EstimateForJob() {
    * still the server's own numbers, never re-derived here. Absent until the
    * lines have loaded, so the summary never shows a 0.00 that means
    * "not loaded". */
-  const partsSar = parts.reduce((sum, row) => sum + (row.qty * row.unitPriceHalalas) / 100, 0)
-  const labourSar = labour.reduce((sum, row) => sum + (row.qty * row.unitPriceHalalas) / 100, 0)
+  const partsSar = parts.reduce((sum, row) => sum + (row.qty * (row.unitPriceHalalas ?? 0)) / 100, 0)
+  const labourSar = labour.reduce((sum, row) => sum + (row.qty * (row.unitPriceHalalas ?? 0)) / 100, 0)
 
   const subtotal = estimate?.subtotalHalalas != null ? estimate.subtotalHalalas / 100 : 0
   const vat = estimate?.taxHalalas != null ? estimate.taxHalalas / 100 : 0

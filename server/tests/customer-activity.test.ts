@@ -1,5 +1,5 @@
 /** A customer's vehicle count and last visit, kept from the vehicles and the
- *  job cards (`drizzle/0219`, audit C2 and RAC21).
+ *  job cards (`drizzle/0220`, audit C2 and RAC21).
  *
  *  The customer list, segments, the marketing audiences and the eraser of old
  *  customer data all read `customers.vehicle_count` and `last_visit_at`, and
@@ -288,7 +288,7 @@ describe('customer_activity_rebuild', () => {
     const kept = await activity(customer)
     expect(kept.vehicles).toBe(1)
 
-    /* The state before 0219: nothing had ever written either column. */
+    /* The state before 0220: nothing had ever written either column. */
     await asPlatform(kit, sql`update customers set vehicle_count = 0, last_visit_at = null where id = ${customer}`)
     await asPlatform(kit, sql`update customers set vehicle_count = 9, last_visit_at = now() where id = ${idle}`)
     await asPlatform(kit, sql`select customer_activity_rebuild()`)

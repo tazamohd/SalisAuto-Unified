@@ -128,7 +128,7 @@ export function QuoteNew() {
         description: row.description,
         kind: row.kind === 'part' ? 'part' : 'labour',
         qty: String(row.qty),
-        price: sarText(row.unitPriceHalalas),
+        price: row.unitPriceHalalas === null ? '' : sarText(row.unitPriceHalalas),
         ...(row.descriptionAr ? { descriptionAr: row.descriptionAr } : {}),
         ...(row.partSku ? { partSku: row.partSku } : {}),
         pkg: id,
@@ -221,7 +221,7 @@ export function QuoteNew() {
         title="Quick quote"
         titleEn="Quick quote"
         subtitle="Phone enquiry"
-        breadcrumb={[{ label: t('Quotations'), to: '/quotes' }, { label: t('Quick quote') }]}
+        breadcrumb={[{ label: t('Quotations before check-in'), to: '/quotes' }, { label: t('Quick quote') }]}
       />
       {issues.length ? <ValidationSummary issues={issues} /> : null}
 

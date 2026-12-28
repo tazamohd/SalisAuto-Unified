@@ -148,11 +148,14 @@ import {
   workflowBuilder as workflowBuilderTable,
 } from '../db/schema'
 import { badRequest, conflict, forbidden, notFound, ruleViolated } from '../http/errors'
+import { assertPeriodNotFuture } from '../payroll-period'
 /* OC-02: sealed identifier columns (`security/encrypted-fields.ts`). */
 import { blindIndexOrNull, context, sealOrNull } from '../security/encrypted-fields'
+import { assertMayEditJobFields } from '../modules/workshop/own-work'
 import { resolveBayLink, type BayChoice } from '../modules/appointment-bays/appointment-bays.service'
 import { assertFleetContractUsable } from '../modules/fleets/fleets.service'
 import { assertNotApplicableIsBare } from '../modules/inspection/not-applicable'
+import { assertCardNotCancelled } from '../modules/workshop/job-cancel.service'
 import { assignEmployeeNumber } from '../modules/staff-records/staff-records.service'
 import { recordOdometerReading } from '../odometer'
 import {
@@ -517,6 +520,8 @@ const RAW_WRITERS: Record<string, Writer> = {
     lifecycle: 'jobStatus',
     async toColumns(input, ctx, existing) {
       const value = { ...input } as Record<string, unknown>
+      /* Single and bulk edits both come through here. */
+      if (existing) assertMayEditJobFields(ctx.principal, value)
       if (!existing) {
         /* A job card opens at the start of the stage machine, always. The
          * create schema still defaults `stage`/`status` (the app pins those
@@ -1024,19 +1029,28 @@ const RAW_WRITERS: Record<string, Writer> = {
      * this guard sees it; the guard is the backstop should that schema ever
      * grow one. */
     lifecycle: 'payrollRun',
-    async toColumns(input, _ctx, existing) {
+    async toColumns(input, ctx, existing) {
+      if (existing?.status === 'posted') {
+        throw conflict('A posted payroll run cannot be edited.')
+      }
+      const period = (input as { period?: string }).period
+      if (period !== undefined) await assertPeriodNotFuture(ctx.tx, ctx.principal.orgId, period)
       if (existing) {
-        if (existing.status === 'posted') {
-          throw conflict('A posted payroll run cannot be edited.')
-        }
         return { ...input }
       }
       return { ...input, status: 'draft' }
     },
     /* Terminal means terminal (STATE_MACHINES.md): deleting a posted run is
      * reopening it by other means — its period becomes free for a new run. */
-    async beforeDelete(_ctx, existing) {
-      if (existing.status === 'posted') {
+    async beforeDelete(ctx, existing) {
+      /* Read again under a lock: `existing` was read without one, and a posting
+       * that committed since would leave its ledger entry without a run. */
+      const [current] = await ctx.tx
+        .select({ status: payrollRuns.status })
+        .from(payrollRuns)
+        .where(eq(payrollRuns.id, String(existing.id)))
+        .for('update')
+      if ((current ?? existing).status === 'posted') {
         throw conflict('A posted payroll run cannot be deleted.')
       }
     },
@@ -1090,6 +1104,7 @@ const RAW_WRITERS: Record<string, Writer> = {
         .from(payrollRuns)
         .where(eq(payrollRuns.id, String(existing.payrollRunId)))
         .limit(1)
+        .for('share')
       if (run?.status === 'posted') {
         throw conflict('A posted payroll run cannot have its lines changed.')
       }
@@ -1680,7 +1695,8 @@ const RAW_WRITERS: Record<string, Writer> = {
      * front of the customer, so it is refused. The internal note stays
      * editable — the customer never sees it. `reviewStatus` itself is not in
      * `inspectionFindingUpdate`, so no PATCH moves a finding past a gate. */
-    async toColumns(input, _ctx, existing) {
+    async toColumns(input, ctx, existing) {
+      if (existing) await assertCardNotCancelled(ctx.tx, String(existing.jobCardId))
       if (existing && CUSTOMER_VISIBLE_REVIEW_STATUSES.includes(existing.reviewStatus as InspectionFindingReviewStatus)) {
         /* FIX-008: the readings travel with the severity they support. */
         const frozen = ['customerNote', 'severity', 'estimateLineId', 'measurements'].filter((key) => key in input)
@@ -2385,13 +2401,15 @@ async function nextCourseCode(tx: Tx, orgId: string): Promise<string> {
 
 /** Loads a payroll run the caller may see and refuses a line write against one
  *  that is already posted (§5b). A run outside the tenant is invisible under RLS
- *  and 404s rather than leaking. */
+ *  and 404s rather than leaking. The shared lock makes a line write and the
+ *  posting take turns, so no line lands in a run while it is being posted. */
 async function loadRunForWrite(tx: Tx, runId: string): Promise<{ id: string; status: string }> {
   const [run] = await tx
     .select({ id: payrollRuns.id, status: payrollRuns.status })
     .from(payrollRuns)
     .where(and(eq(payrollRuns.id, runId), isNull(payrollRuns.deletedAt)))
     .limit(1)
+    .for('share')
   if (!run) throw notFound('Payroll run')
   if (run.status === 'posted') {
     throw conflict('A posted payroll run cannot have its lines changed.')

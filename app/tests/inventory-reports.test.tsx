@@ -3,6 +3,7 @@ import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { InventoryReports } from '@/screens/feature/InventoryReports'
 import type { MovementApi, MovementRow } from '@/screens/feature/Inventory'
+import { repository } from '@/data/repository'
 import { AR } from '@/data/generated/ar'
 import { PARTS } from '@/data/generated/tables'
 import { renderWithProviders } from './helpers/render'
@@ -57,6 +58,15 @@ describe('Inventory Reports over the real parts data', () => {
     expect(screen.getByRole('columnheader', { name: /reorder level/i })).toBeInTheDocument()
     const table = screen.getByRole('table')
     for (const part of PARTS) expect(within(table).getByText(part.name)).toBeInTheDocument()
+  })
+
+  it('says nothing of the units on hand until the parts are read', async () => {
+    const spy = vi.spyOn(repository.parts, 'list').mockReturnValue(new Promise(() => undefined))
+    renderWithProviders(<InventoryReports api={null} />)
+    const tile = (await screen.findByText('Units On Hand')).parentElement!.parentElement!
+    expect(tile).toHaveTextContent('—')
+    expect(tile.textContent).not.toMatch(/\d/)
+    spy.mockRestore()
   })
 
   it('offers the period tabs and an export control', async () => {
@@ -135,7 +145,10 @@ describe('Inventory Reports over the real parts data', () => {
 
   it('renders in Arabic without leaving the title in English', async () => {
     renderWithProviders(<InventoryReports api={null} />, { language: 'ar' })
-    await waitFor(() => expect(screen.getAllByText(PARTS[0]!.name).length).toBeGreaterThan(0))
+    /* The details table names a part in the reader's language. The value
+     * breakdown, which printed it in English, is empty here: the fixture
+     * parts carry no cost, so none of them has a value. */
+    await waitFor(() => expect(screen.getAllByText(PARTS[0]!.sku).length).toBeGreaterThan(0))
     expect(
       screen.getByText(AR['Inventory Reports'] ?? 'Inventory Reports')
     ).toBeInTheDocument()

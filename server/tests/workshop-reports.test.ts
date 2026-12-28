@@ -15,6 +15,7 @@ import { buildApp } from '../src/app'
 import { createDb, type DbHandle } from '../src/db/client'
 import type { Env } from '../src/env'
 import { resetDatabase, SEED, presetOrgDecisions } from './harness'
+import { recordBefore } from './stage-records'
 
 let app: FastifyInstance
 let handle: DbHandle
@@ -116,7 +117,8 @@ describe('GET /reports/workshop', () => {
     })
     const manager = await token('manager', MANAGER)
     for (const to of ['inspection', 'estimate', 'repair', 'qc'] as const) {
-      expect((await post(`/jobs/${jobId}/transition`, manager, { to })).statusCode).toBe(200)
+      const body = { to, ...(await recordBefore(app, manager, jobId, to)) }
+      expect((await post(`/jobs/${jobId}/transition`, manager, body)).statusCode).toBe(200)
     }
     const owner = await token('owner', OWNER)
     expect((await post(`/jobs/${jobId}/transition`, owner, { to: 'delivery' })).statusCode).toBe(200)

@@ -65,6 +65,8 @@ test.describe('Live API — vehicle, job card and stage persist', () => {
     /* ---- Move a stage: check-in → inspection through the check-in screen. */
     await page.goto(`/workshop-check-in?id=${encodeURIComponent(code!)}`)
     await page.locator('#odometer').fill('48213')
+    await page.getByRole('radio', { name: '1/2' }).click()
+    await page.getByLabel('Reported Issues').fill('Grinding when braking')
     const complete = page.getByRole('button', { name: 'Complete Check-In' })
     await expect(complete).toBeEnabled()
     await complete.click()

@@ -1,4 +1,5 @@
 // Design: project/workshop-flow/CustomerJob.dc.html
+import { CustomerOwnPortal } from '@/components/shell/CustomerOwnPortal'
 import { Fragment, type ReactNode } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Link, useNavigate, useSearchParams } from 'react-router'
@@ -71,6 +72,14 @@ function useName(): (named: { ar: string | null | undefined; en: string }) => st
 }
 
 export function CustomerAppServiceTracking() {
+  return (
+    <CustomerOwnPortal>
+      <CustomerAppServiceTrackingRecords />
+    </CustomerOwnPortal>
+  )
+}
+
+function CustomerAppServiceTrackingRecords() {
   const { t } = usePreferences()
   const navigate = useNavigate()
   const [params] = useSearchParams()

@@ -12,7 +12,7 @@
   },
   "totals": {
     "screens": 475,
-    "endpoints": 1679,
+    "endpoints": 1688,
     "byDeliveryClass": {
       "DONE": 405,
       "POST-MVP": 28,
@@ -32,7 +32,7 @@
       "CAP-WORKSHOP": 51,
       "CAP-GOVERNANCE": 8,
       "CAP-INVENTORY": 13,
-      "CAP-ACCOUNTING": 43,
+      "CAP-ACCOUNTING": 44,
       "CAP-REPORTING": 18,
       "CAP-CRM": 30,
       "CAP-CUSTOMERAPP": 11,
@@ -41,7 +41,7 @@
       "CAP-VEHICLES": 19,
       "CAP-DESIGNSYSTEM": 28,
       "CAP-HR": 23,
-      "CAP-BILLING": 13,
+      "CAP-BILLING": 12,
       "CAP-WEBSITE": 43,
       "CAP-PROCUREMENT": 17
     },
@@ -64,8 +64,8 @@
       "ok": true
     },
     "endpoints": {
-      "total": 1679,
-      "attributed": 1679,
+      "total": 1688,
+      "attributed": 1688,
       "ok": true
     },
     "surfaces": [
@@ -6606,9 +6606,9 @@
     },
     {
       "screenId": "F-152",
-      "capability": "CAP-BILLING",
+      "capability": "CAP-ACCOUNTING",
       "surface": "app",
-      "module": "invoices",
+      "module": "accounting",
       "route": "/accounts-receivable",
       "domain": "featuremap",
       "accountAbilityOwner": "08–17",

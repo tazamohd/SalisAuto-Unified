@@ -1,3 +1,4 @@
+import { CustomerOwnPortal } from '@/components/shell/CustomerOwnPortal'
 import { useState } from 'react'
 import { PlateTag } from '@/components/ui/PlateTag'
 import { Link } from 'react-router'
@@ -85,6 +86,14 @@ type VehicleRecord = VehicleRow & {
 }
 
 export function CustomerPortalVehicles() {
+  return (
+    <CustomerOwnPortal>
+      <CustomerPortalVehiclesRecords />
+    </CustomerOwnPortal>
+  )
+}
+
+function CustomerPortalVehiclesRecords() {
   const { t, rtl } = usePreferences()
   const { can } = useSession()
   const isMobile = useIsMobile()

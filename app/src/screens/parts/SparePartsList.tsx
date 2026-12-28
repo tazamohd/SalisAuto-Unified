@@ -6,7 +6,9 @@ import { Icon } from '@/components/ui/Icon'
 import { Badge } from '@/components/ui/Badge'
 import { Input } from '@/components/ui/Input'
 import { Search } from '@/components/ui/Search'
-import { Money, parseSar } from '@/components/ui/Money'
+import { Money } from '@/components/ui/Money'
+import { useSession } from '@/providers/SessionProvider'
+import { priceHalalasOf } from '../feature/inventory/part-row'
 import { DataTable, type Column } from '@/components/ui/DataTable'
 import { ErrorState, Loading } from '@/components/ui/States'
 import { useIsMobile } from '@/lib/useMediaQuery'
@@ -36,12 +38,14 @@ function statusColor(status: Status) {
   return { background: 'var(--tint-blue)', color: 'var(--salis-blue)' }
 }
 
-function priceHalalasOf(part: Part): number {
-  return typeof part.priceHalalas === 'number' ? part.priceHalalas : Math.round(parseSar(part.price) * 100)
+function PartPrice({ part }: { part: Part }) {
+  const halalas = priceHalalasOf(part)
+  return halalas === null ? <span className="text-muted">—</span> : <Money halalas={halalas} />
 }
 
 export function SparePartsList() {
   const { t } = usePreferences()
+  const showPrice = !useSession().fieldHidden('Estimate prices')
   const isMobile = useIsMobile()
   const [search, setSearch] = useState('')
   const { data: parts = [], isLoading, isError, error, refetch } = useCollection('parts')
@@ -69,7 +73,7 @@ export function SparePartsList() {
   const columns: Column<Part>[] = [
     { header: 'Part #', kind: 'id', cell: (part) => part.sku, to: (part) => `/parts/${encodeURIComponent(part.sku)}` },
     { header: 'Name', cell: (part) => <span className="font-medium text-heading">{part.name}</span> },
-    { header: 'Price', cell: (part) => <Money halalas={priceHalalasOf(part)} /> },
+    ...(showPrice ? [{ header: 'Price', cell: (part: Part) => <PartPrice part={part} /> }] : []),
     { header: 'Stock', cell: (part) => <span className="font-mono text-heading" dir="ltr">{part.stock}</span> },
     { header: 'Reorder At', cell: (part) => <span className="font-mono text-heading" dir="ltr">{part.reorder}</span> },
     { header: 'Status', cell: (part) => <Badge {...statusColor(statusOf(part))}>{t(statusOf(part))}</Badge> },
@@ -98,7 +102,7 @@ export function SparePartsList() {
           />
           <MobileCardRow label={t('Stock')} value={String(part.stock)} />
           <MobileCardRow label={t('Reorder At')} value={String(part.reorder)} />
-          <MobileCardRow label={t('Price')}><Money halalas={priceHalalasOf(part)} /></MobileCardRow>
+          {showPrice ? <MobileCardRow label={t('Price')}><PartPrice part={part} /></MobileCardRow> : null}
         </>
       )}
     />

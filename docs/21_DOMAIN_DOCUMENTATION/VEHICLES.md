@@ -178,8 +178,8 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/vehicle-storage/items` | vehicles:c | explicit | — | 2 |
 | POST | `/api/v1/vehicle-storage/items/:id/release` | vehicles:e | explicit | — | 1 |
 | GET | `/api/v1/vehicle-storage/summary` | vehicles:v | explicit | — | 1 |
-| GET | `/api/v1/vehicles` | vehicles:? | generated | — | 32 |
-| POST | `/api/v1/vehicles` | vehicles:? | generated | — | 44 |
+| GET | `/api/v1/vehicles` | vehicles:? | generated | — | 31 |
+| POST | `/api/v1/vehicles` | vehicles:? | generated | — | 42 |
 | DELETE | `/api/v1/vehicles/:id` | vehicles:? | generated | — | 6 |
 | GET | `/api/v1/vehicles/:id` | vehicles:? | generated | — | 12 |
 | PATCH | `/api/v1/vehicles/:id` | vehicles:? | generated | — | 10 |
@@ -190,8 +190,8 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/vehicles/:id/maintenance` | vehicles:v | explicit | — | 1 |
 | POST | `/api/v1/vehicles/:id/maintenance` | vehicles:c | explicit | — | 1 |
 | PUT | `/api/v1/vehicles/:id/vehicle-type` | vehicles:e | explicit | — | 1 |
-| POST | `/api/v1/vehicles/bulk-delete` | vehicles:? | generated | — | 5 |
-| POST | `/api/v1/vehicles/bulk-update` | vehicles:? | generated | — | 6 |
+| POST | `/api/v1/vehicles/bulk-delete` | vehicles:? | generated | — | 6 |
+| POST | `/api/v1/vehicles/bulk-update` | vehicles:? | generated | — | 7 |
 | GET | `/api/v1/vehicles/export` | vehicles:? | generated | — | 12 |
 | GET | `/api/v1/vehicles/tyres/summary` | vehicles:v | explicit | — | 1 |
 | POST | `/api/v1/vin/decode` | vehicles:c | explicit | — | 2 |

@@ -38,7 +38,7 @@ const payment = (status: string, extra: Record<string, unknown> = {}) => ({
 beforeEach(() => {
   window.localStorage.clear()
   live.api = {
-    cardPayments: vi.fn().mockResolvedValue({ online: { available: true, mock: false }, rows: [payment('initiated')] }),
+    cardPayments: vi.fn().mockResolvedValue({ online: { available: true, mock: false, invoiceIds: ['i1'] }, rows: [payment('initiated')] }),
     confirmCardPayment: vi.fn(),
     cancelCardPayment: vi.fn(),
     startCardPayment: vi.fn(),

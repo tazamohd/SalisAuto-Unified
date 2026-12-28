@@ -62,8 +62,10 @@ async function freshJob(bearer: string): Promise<string> {
   return res.body._id as string
 }
 
+/** A complete check-in; each case states only what it is about. */
+const COMPLETE = { odometerKm: 41_250, fuelLevel: 'half', reportedIssues: 'Grinding when braking' }
 const checkIn = (jobId: string, bearer: string, intake: Json) =>
-  call('POST', `/jobs/${jobId}/transition`, bearer, { to: 'inspection', intake })
+  call('POST', `/jobs/${jobId}/transition`, bearer, { to: 'inspection', intake: { ...COMPLETE, ...intake } })
 
 const signoffsOf = async (jobId: string, bearer: string) => {
   const res = await call('GET', `/arrival-signoffs?filter[jobCardId]=${jobId}`, bearer)

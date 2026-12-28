@@ -1,3 +1,4 @@
+import { CustomerOwnPortal } from '@/components/shell/CustomerOwnPortal'
 import { KpiCard } from '@/components/ui/KpiCard'
 import { DataTable, type Column } from '@/components/ui/DataTable'
 import { EmptyState, ErrorState } from '@/components/ui/States'
@@ -70,6 +71,14 @@ function BalanceCell({ invoice }: { invoice: Invoice }) {
 }
 
 export function ClientPortalInvoices() {
+  return (
+    <CustomerOwnPortal>
+      <ClientPortalInvoicesRecords />
+    </CustomerOwnPortal>
+  )
+}
+
+function ClientPortalInvoicesRecords() {
   const { t } = usePreferences()
   const isMobile = useIsMobile()
   const { data, isLoading, isError, error, refetch } = usePagedCollection('invoices')

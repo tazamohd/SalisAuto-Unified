@@ -32,6 +32,7 @@
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import postgres from 'postgres'
+import { recordInspection } from './stage-records'
 import { ulid } from 'ulid'
 import { memoryTransport, type MemoryTransport } from '../src/auth/otp'
 import { presetOrgDecisions, startHarness, SEED, type Harness } from './harness'
@@ -87,7 +88,8 @@ function upload(url: string, role: Role) {
   })
 }
 
-const move = (card: Card, to: Stage, role: Role) => send('POST', `/jobs/${card.jobId}/transition`, role, { to })
+const move = (card: Card, to: Stage, role: Role, extra: Record<string, unknown> = {}) =>
+  send('POST', `/jobs/${card.jobId}/transition`, role, { to, ...extra })
 const stageOf = async (card: Card): Promise<string> =>
   ((await send('GET', `/jobs/${card.jobId}`, 'manager')).json() as { stage: string }).stage
 
@@ -141,7 +143,8 @@ async function openCard(): Promise<Card> {
 }
 
 async function checkIn(card: Card): Promise<void> {
-  const moved = await move(card, 'inspection', 'advisor')
+  const intake = { odometerKm: 48_213, fuelLevel: 'half' }
+  const moved = await move(card, 'inspection', 'advisor', { intake })
   expect(moved.statusCode, moved.body).toBe(200)
 }
 
@@ -169,6 +172,7 @@ async function supervisorDecides(card: Card): Promise<void> {
 }
 
 async function toEstimate(card: Card): Promise<void> {
+  await recordInspection(harness.app, tokens.advisor, card.jobId)
   const moved = await move(card, 'estimate', 'advisor')
   expect(moved.statusCode, moved.body).toBe(200)
 }

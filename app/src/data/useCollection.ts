@@ -141,6 +141,7 @@ export function useWholeCollection<K extends CollectionKey>(
 ) {
   const base: Query = { ...(query ?? {}), pageSize: MAX_PAGE_SIZE }
   const maxPages = opts?.maxPages ?? 50
+  const retry = useRetryRule()
   return useQuery<readonly RowOf<K>[], RepositoryError>({
     queryKey: [key, base, 'whole'] as const,
     queryFn: async () => {
@@ -154,6 +155,7 @@ export function useWholeCollection<K extends CollectionKey>(
       return rows
     },
     enabled: opts?.enabled ?? true,
+    retry,
   })
 }
 

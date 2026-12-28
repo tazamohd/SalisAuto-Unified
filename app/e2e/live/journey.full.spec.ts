@@ -167,6 +167,7 @@ test.describe('Live API — journey.full: one car, the whole journey', () => {
       await frontdesk.goto(`/workshop-check-in?id=${encodeURIComponent(code)}`)
       await frontdesk.locator('#odometer').fill('48213')
       await frontdesk.getByRole('radio', { name: '1/2' }).click()
+      await frontdesk.getByLabel('Reported Issues').fill('Grinding when braking')
       await frontdesk.getByRole('button', { name: 'Complete Check-In' }).click()
       await expect(frontdesk).toHaveURL(/\/workshop-inspection\?id=/)
       await expectStage(frontdesk.request, managerToken, code, 'inspection')

@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeAll, afterAll } from 'vitest'
-import { api, setupDb, teardownDb, login, EMAILS } from './helpers.js'
+import { api, setupDb, teardownDb, login, EMAILS, rawInject } from './helpers.js'
+import { recordBefore } from './stage-records'
 
 /** Write-path behaviour: round-trips, RBAC by action, schema refusals and the
  *  job stage machine.
@@ -185,7 +186,7 @@ describe('job transition — server-side state machine', () => {
     const res = await api
       .post('/api/v1/jobs/B7E4D9A2/transition')
       .set(auth(ownerToken))
-      .send({ to: 'inspection' })
+      .send({ to: 'inspection', ...(await recordBefore(rawInject(), ownerToken, 'B7E4D9A2', 'inspection')) })
     expect(res.status, JSON.stringify(res.body)).toBe(200)
     expect(res.body).toMatchObject({ id: 'B7E4D9A2' })
     expect(res.body.pk).toBeUndefined()

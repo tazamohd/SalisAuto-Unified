@@ -95,6 +95,8 @@ export interface AuditLogEntry {
 export interface AuditLogQuery {
   category?: 'auth' | 'data' | 'system'
   q?: string
+  /** Include the routine session renewals, which are left out by default. */
+  sessionRenewals?: boolean
   limit?: number
 }
 
@@ -106,7 +108,7 @@ export interface AuditLogApi {
   list(query?: AuditLogQuery): Promise<AuditLogEntry[]>
   /** `GET /audit-log/export` as CSV text. Needs `audit:x`; the server records
    *  the export in the trail itself. */
-  exportCsv(query?: Pick<AuditLogQuery, 'category' | 'q'>): Promise<string>
+  exportCsv(query?: Omit<AuditLogQuery, 'limit'>): Promise<string>
 }
 
 export function createAuditLogApi(baseUrl: string): AuditLogApi {
@@ -116,6 +118,7 @@ export function createAuditLogApi(baseUrl: string): AuditLogApi {
       const url = apiUrl(`${root}/audit-log`)
       if (query.category) url.searchParams.set('category', query.category)
       if (query.q) url.searchParams.set('q', query.q)
+      if (query.sessionRenewals) url.searchParams.set('sessionRenewals', 'true')
       if (query.limit) url.searchParams.set('limit', String(query.limit))
       const { entries } = await request<{ entries: AuditLogEntry[] }>(url.toString())
       return entries
@@ -124,6 +127,7 @@ export function createAuditLogApi(baseUrl: string): AuditLogApi {
       const url = apiUrl(`${root}/audit-log/export`)
       if (query.category) url.searchParams.set('category', query.category)
       if (query.q) url.searchParams.set('q', query.q)
+      if (query.sessionRenewals) url.searchParams.set('sessionRenewals', 'true')
       /* Text, not JSON, so this cannot go through `request()`; the token and
        * the error envelope are handled the same way it would be. */
       const headers = new Headers({ accept: 'text/csv' })
@@ -190,7 +194,11 @@ export interface InvoiceSummary {
   count: number
   invoicedHalalas: number
   subtotalHalalas: number
+  /** VAT on the invoices alone. */
   vatHalalas: number
+  /** Output VAT as the VAT return nets it: plus debit notes, less credit
+   *  notes. Null when the request picked one status, which a note has not. */
+  outputVatHalalas?: number | null
   discountHalalas: number
   paidHalalas: number
   outstandingHalalas: number
@@ -928,9 +936,10 @@ export interface WorkshopReport {
   }[]
   diagnostics: {
     rateBps: number
-    subtotalHalalas: number
-    taxHalalas: number
-    totalHalalas: number
+    /** The money is null for a role the prices are hidden from. */
+    subtotalHalalas: number | null
+    taxHalalas: number | null
+    totalHalalas: number | null
   }
 }
 

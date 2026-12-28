@@ -16,9 +16,10 @@ import { useMobileAppBar } from '@/components/shell/MobileAppBar'
 import { cn } from '@/lib/cn'
 import { useIsMobile, useMediaQuery } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
+import { useSession } from '@/providers/SessionProvider'
 import { StageNotice } from './StageNotice'
 import { useJobVehicle } from './jobLinks'
-import { RAIL_STAGES, STAGE_ROUTES, railLabelFor, type JobRow } from './stages'
+import { RAIL_STAGES, STAGE_ROUTES, STAGE_ROUTE_SCREENS, railLabelFor, type JobRow } from './stages'
 import type { JobStageValue } from './useJobStage'
 
 
@@ -167,6 +168,7 @@ export function StageRail({
   className?: string
 }) {
   const { t } = usePreferences()
+  const { canScreen } = useSession()
   const currentIndex = WORKSHOP_STAGES.indexOf(current as (typeof WORKSHOP_STAGES)[number])
   const query = job ? `?id=${encodeURIComponent(job.id)}` : ''
 
@@ -177,7 +179,7 @@ export function StageRail({
           const isCurrent = index === currentIndex
           const isDone = index < currentIndex
           const route = STAGE_ROUTES[stage.id]
-          const linked = Boolean(job) && Boolean(route) && isDone
+          const linked = Boolean(job) && Boolean(route) && isDone && canScreen(STAGE_ROUTE_SCREENS[stage.id])
           const body = (
             <>
               <span

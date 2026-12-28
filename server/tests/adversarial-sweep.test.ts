@@ -412,7 +412,7 @@ describe('provider webhooks', () => {
     ] as const) {
       const response = await providerApp.inject({
         method: 'POST',
-        url: `/api/v1/webhooks/payments/moyasar/${workshop}`,
+        url: `/api/v1/webhooks/payments/moyasar/${workshop}/${ulid()}`,
         headers: { 'content-type': 'application/json' },
         payload: JSON.stringify(body),
       })

@@ -101,23 +101,23 @@ describe('creating payroll runs through the API', () => {
   it('accepts a December run and the next January run as two different periods', async () => {
     const hr = await harness.token('hr')
     const created: string[] = []
-    for (const period of ['2033-12', '2034-01']) {
+    for (const period of ['2023-12', '2024-01']) {
       const res = await harness.app.inject({ method: 'POST', url: '/api/v1/payroll/runs', ...json(hr, { period }) })
       expect(res.statusCode, res.body).toBe(201)
       created.push((res.json() as { period: string }).period)
     }
-    expect(created).toEqual(['2033-12', '2034-01'])
+    expect(created).toEqual(['2023-12', '2024-01'])
   })
 
   it('refuses re-labelling a draft run to month 13', async () => {
     const hr = await harness.token('hr')
-    const res = await harness.app.inject({ method: 'POST', url: '/api/v1/payroll/runs', ...json(hr, { period: '2035-11' }) })
+    const res = await harness.app.inject({ method: 'POST', url: '/api/v1/payroll/runs', ...json(hr, { period: '2025-11' }) })
     expect(res.statusCode, res.body).toBe(201)
     const { _id } = res.json() as { _id: string }
     const patch = await harness.app.inject({
       method: 'PATCH',
       url: `/api/v1/payroll/runs/${_id}`,
-      ...json(hr, { period: '2035-13' }),
+      ...json(hr, { period: '2025-13' }),
     })
     expect(patch.statusCode, patch.body).toBe(400)
   })
