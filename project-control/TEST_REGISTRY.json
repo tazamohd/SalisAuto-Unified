@@ -11,24 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-<<<<<<< HEAD
     "suites": 1430,
-    "cases": 13569,
-=======
-    "suites": 1426,
-    "cases": 13524,
->>>>>>> origin/main
+    "cases": 13575,
     "byKind": {
       "INVENTORY_INTEGRITY": 507,
       "ACCESSIBILITY": 22,
       "E2E": 1003,
       "FINANCIAL_INTEGRITY": 987,
       "SECURITY": 365,
-<<<<<<< HEAD
-      "UNIT_OR_API": 9885,
-=======
-      "UNIT_OR_API": 9867,
->>>>>>> origin/main
+      "UNIT_OR_API": 9891,
       "DATA_FIDELITY": 27,
       "CONTRACT": 773
     }
