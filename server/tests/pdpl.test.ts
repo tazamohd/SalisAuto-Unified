@@ -156,7 +156,7 @@ async function issueInvoiceFor(customerId: string, customerName: string): Promis
   const created = await call('POST', '/invoices', manager, {
     customerId,
     customerName,
-    dueDate: '2026-12-31',
+    dueDate: '2031-12-31',
     lines: [{ description: 'Brake pads', kind: 'labour', qty: 1, unitPriceHalalas: 25_000 }],
   })
   expect(created.status, created.raw).toBe(201)

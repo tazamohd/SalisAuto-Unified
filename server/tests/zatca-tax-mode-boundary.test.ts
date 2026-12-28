@@ -161,7 +161,7 @@ describe('a deployment with ZATCA switched off (the pilot default)', () => {
       'POST',
       '/invoices',
       owner,
-      { customerName: 'Walk-in Customer', dueDate: '2026-12-31', lines: LINES },
+      { customerName: 'Walk-in Customer', dueDate: '2031-12-31', lines: LINES },
       `inv-${crypto.randomUUID()}`,
     )
     expect(draft.statusCode, draft.body).toBe(201)
@@ -219,7 +219,7 @@ describe('a deployment with ZATCA switched off (the pilot default)', () => {
       'POST',
       '/invoices',
       owner,
-      { customerName: 'Walk-in Customer', dueDate: '2026-12-31', lines: LINES },
+      { customerName: 'Walk-in Customer', dueDate: '2031-12-31', lines: LINES },
       `inv-${crypto.randomUUID()}`,
     )
     const id = (draft.json() as { _id: string })._id
@@ -309,7 +309,7 @@ describe('a deployment switched on for Phase 2 but not configured', () => {
       'POST',
       '/invoices',
       owner,
-      { customerName: 'Fleet Logistics Co', dueDate: '2026-12-31', lines: LINES, buyerVatNumber: '311111111100003' },
+      { customerName: 'Fleet Logistics Co', dueDate: '2031-12-31', lines: LINES, buyerVatNumber: '311111111100003' },
       `inv-${crypto.randomUUID()}`,
     )
     expect(draft.statusCode, draft.body).toBe(201)

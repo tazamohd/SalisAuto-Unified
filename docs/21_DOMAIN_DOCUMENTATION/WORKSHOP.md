@@ -12,7 +12,7 @@
 
 # Domain — Workshop operations
 
-**Status:** GENERATED · **Capability:** CAP-WORKSHOP · **Sources as of:** 2026-12-27
+**Status:** GENERATED · **Capability:** CAP-WORKSHOP · **Sources as of:** 2026-12-28
 
 ## Purpose and scope
 
@@ -184,7 +184,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/estimate-videos/:id/history` | estimates:v | explicit | — | 1 |
 | GET | `/api/v1/estimate-videos/export` | estimates:? | generated | — | 1 |
 | GET | `/api/v1/estimates` | estimates:? | generated | — | 17 |
-| POST | `/api/v1/estimates` | estimates:c | explicit | — | 38 |
+| POST | `/api/v1/estimates` | estimates:c | explicit | — | 39 |
 | GET | `/api/v1/estimates/:id` | estimates:? | generated | — | 15 |
 | PATCH | `/api/v1/estimates/:id` | estimates:e | explicit | — | 24 |
 | DELETE | `/api/v1/estimates/:id/apply-discount-code` | estimates:c | explicit | — | 2 |

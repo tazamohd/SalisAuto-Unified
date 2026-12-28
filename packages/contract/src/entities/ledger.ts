@@ -63,6 +63,17 @@ export const journalEntryLine = z
   )
 export type JournalEntryLine = z.infer<typeof journalEntryLine>
 
+/** The poster has seen that this entry leaves a bank or cash account below zero
+ *  and means it.
+ *
+ *  A bank account can be overdrawn and a correction can pass through a negative
+ *  figure, so a negative balance is not refused for good. But it is far more
+ *  often a mistyped side, so without this flag the server refuses the entry
+ *  (422, `field: 'acknowledgeNegativeBalance'`), names the account and the
+ *  balance it would reach, and writes nothing. With it the entry is posted and
+ *  the audit row records which accounts went below zero. */
+const acknowledgeNegativeBalance = z.boolean().optional()
+
 /** A complete manual journal entry.
  *
  *  Twenty lines is not an accounting limit, it is a screen limit: past twenty
@@ -80,6 +91,7 @@ export const journalEntryCreate = z
     ref: z.string().trim().max(64).optional(),
     narration: z.string().trim().min(1, 'Say what this entry is for.').max(500),
     lines: z.array(journalEntryLine).min(2, 'A journal entry needs at least two lines.').max(20),
+    acknowledgeNegativeBalance,
   })
   .strict()
 export type JournalEntryCreate = z.infer<typeof journalEntryCreate>
@@ -92,6 +104,7 @@ export const journalEntryReverse = z
   .object({
     reason: z.string().trim().min(1, 'Say why this entry is being reversed.').max(500),
     entryDate: isoDate.optional(),
+    acknowledgeNegativeBalance,
   })
   .strict()
 export type JournalEntryReverse = z.infer<typeof journalEntryReverse>

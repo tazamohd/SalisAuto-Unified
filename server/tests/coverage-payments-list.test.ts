@@ -52,7 +52,7 @@ async function paidInvoice(
   const draft = expectStatus(
     await caller.post('/api/v1/invoices', undefined, {
       customerName: 'Payments List Customer',
-      dueDate: '2026-12-31',
+      dueDate: '2031-12-31',
       lines: [{ description: 'Labour', kind: 'labour', qty: 1, unitPriceHalalas: amountHalalas }],
     }),
     201,

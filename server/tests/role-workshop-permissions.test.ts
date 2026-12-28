@@ -132,7 +132,7 @@ describe('the accountant invoices a job card exactly when it is invoiceable', ()
     const res = await api('POST', '/invoices', await harness.token('accountant'), {
       customerName: 'Role Fixtures Customer',
       jobCardId: jobId,
-      dueDate: '2026-12-31',
+      dueDate: '2031-12-31',
       lines: [{ description: 'Maintenance — oil change', kind: 'labour', qty: 1, unitPriceHalalas: 59_000 }],
     })
     expect(res.statusCode).toBe(422)

@@ -89,7 +89,7 @@ async function draftInvoice() {
   const owner = await harness.token('owner')
   const created = await call('POST', '/invoices', owner, {
     customerName: 'Brand Draft Customer',
-    dueDate: '2026-12-31',
+    dueDate: '2031-12-31',
     lines: [{ description: 'Oil filter', kind: 'part', qty: 1, unitPriceHalalas: 4_000 }],
   })
   expect(created.statusCode, created.body).toBe(201)
@@ -100,7 +100,7 @@ async function issuedInvoice() {
   const owner = await harness.token('owner')
   const created = await call('POST', '/invoices', owner, {
     customerName: 'Brand Test Customer',
-    dueDate: '2026-12-31',
+    dueDate: '2031-12-31',
     lines: [{ description: 'Brake pads', kind: 'part', qty: 2, unitPriceHalalas: 18_500 }],
   })
   expect(created.statusCode, created.body).toBe(201)

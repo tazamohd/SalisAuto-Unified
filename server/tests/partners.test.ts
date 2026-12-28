@@ -277,7 +277,7 @@ describe('journal entries name their partner', () => {
       payload: {
         customerId: customer._id,
         customerName: 'Ledger Partner Customer',
-        dueDate: '2026-12-31',
+        dueDate: '2031-12-31',
         lines: [{ description: 'Oil change', kind: 'labour', qty: 1, unitPriceHalalas: 10_000 }],
       },
     })

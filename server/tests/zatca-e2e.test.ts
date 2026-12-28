@@ -97,7 +97,7 @@ async function draft(
     {
       customerName: opts.b2b ? 'Fleet Logistics Co' : 'Walk-in Customer',
       ...(opts.customerId ? { customerId: opts.customerId } : {}),
-      dueDate: opts.dueDate ?? '2026-12-31',
+      dueDate: opts.dueDate ?? '2031-12-31',
       lines: opts.lines ?? LINES,
       discountHalalas: opts.discountHalalas ?? 1_000,
       ...(opts.b2b ? { buyerVatNumber: BUYER.vat } : {}),
