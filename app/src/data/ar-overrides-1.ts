@@ -3492,4 +3492,9 @@ export const AR_OVERRIDES_1: Record<string, string> = {
   "Not passed": "لم يجتز",
   "This result has already been recorded and cannot be changed here.": "تم تسجيل هذه النتيجة بالفعل ولا يمكن تغييرها هنا.",
   "The number looks right.": "رقم صحيح.",
+  "15 digits, starting and ending with 3": "15 رقمًا، يبدأ وينتهي بالرقم 3",
+  "Each step is saved when you continue.": "تُحفظ كل خطوة عند المتابعة.",
+  "Import customers and vehicles": "استيراد العملاء والمركبات",
+  "Import your customers and vehicles from a spreadsheet saved as CSV, so they are there when you book and check in cars.": "استورد عملاءك ومركباتهم من جدول محفوظ بصيغة CSV لتظهر عند الحجز والاستلام.",
+  "Open e-invoicing settings": "فتح إعدادات الفوترة الإلكترونية",
 }
