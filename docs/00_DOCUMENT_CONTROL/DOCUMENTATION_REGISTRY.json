@@ -816,7 +816,7 @@
     {
       "path": "12_UML_BPMN_MODELS/STATE_MACHINES.md",
       "section": "12_UML_BPMN_MODELS",
-      "bytes": 106276,
+      "bytes": 106337,
       "lines": 2447,
       "type": "GENERATED",
       "archived": false,
@@ -827,8 +827,8 @@
     {
       "path": "13_DATA_MODELING/DATA_DICTIONARY.md",
       "section": "13_DATA_MODELING",
-      "bytes": 529405,
-      "lines": 9125,
+      "bytes": 529476,
+      "lines": 9126,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -860,7 +860,7 @@
     {
       "path": "13_DATA_MODELING/RELATIONSHIP_CATALOG.md",
       "section": "13_DATA_MODELING",
-      "bytes": 132974,
+      "bytes": 132975,
       "lines": 1080,
       "type": "GENERATED",
       "archived": false,
@@ -948,8 +948,8 @@
     {
       "path": "16_SYSTEM_DESIGN/MONEY_AND_RULES_DESIGN.md",
       "section": "16_SYSTEM_DESIGN",
-      "bytes": 70246,
-      "lines": 257,
+      "bytes": 71589,
+      "lines": 265,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1003,8 +1003,8 @@
     {
       "path": "17_API_INTEGRATION/PROVIDERS.md",
       "section": "17_API_INTEGRATION",
-      "bytes": 43204,
-      "lines": 434,
+      "bytes": 46390,
+      "lines": 459,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,
@@ -1036,7 +1036,7 @@
     {
       "path": "17_API_INTEGRATION/endpoints/accounting.md",
       "section": "17_API_INTEGRATION",
-      "bytes": 25061,
+      "bytes": 25062,
       "lines": 181,
       "type": "GENERATED",
       "archived": false,
@@ -1454,8 +1454,8 @@
     {
       "path": "18_DATABASE/DATABASE_DESIGN.md",
       "section": "18_DATABASE",
-      "bytes": 65722,
-      "lines": 887,
+      "bytes": 65875,
+      "lines": 889,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1553,8 +1553,8 @@
     {
       "path": "19_SECURITY/TENANT_ISOLATION.md",
       "section": "19_SECURITY",
-      "bytes": 211428,
-      "lines": 1673,
+      "bytes": 212427,
+      "lines": 1680,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1608,7 +1608,7 @@
     {
       "path": "21_DOMAIN_DOCUMENTATION/ACCOUNTING.md",
       "section": "21_DOMAIN_DOCUMENTATION",
-      "bytes": 32132,
+      "bytes": 32133,
       "lines": 530,
       "type": "GENERATED",
       "archived": false,
@@ -1927,8 +1927,8 @@
     {
       "path": "27_TESTING_VALIDATION/TEST_CATALOG.md",
       "section": "27_TESTING_VALIDATION",
-      "bytes": 125391,
-      "lines": 1486,
+      "bytes": 126391,
+      "lines": 1497,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -4919,8 +4919,8 @@
     {
       "path": "gov-access/REGISTER.md",
       "section": "gov-access",
-      "bytes": 502047,
-      "lines": 1196,
+      "bytes": 502783,
+      "lines": 1198,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,
@@ -5139,8 +5139,8 @@
     {
       "path": "gov-access/messaging-and-otp.md",
       "section": "gov-access",
-      "bytes": 12343,
-      "lines": 191,
+      "bytes": 13544,
+      "lines": 208,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,

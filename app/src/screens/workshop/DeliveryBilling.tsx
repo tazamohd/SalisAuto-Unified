@@ -20,7 +20,6 @@ import type { EstimateRow, InvoiceRow } from '@/data/repository'
 import { INVOICE_PAYABLE_STATUSES, invoiceHoldsJobCard } from '@contract'
 import {
   invoiceFromEstimate,
-  issueInvoice,
   newIdempotencyKey,
   registerPayment,
   writeFailureMessage,
@@ -28,6 +27,7 @@ import {
 import { fromHalalas, invoiceMoney, lineUnitHalalas, roundHalfUp } from '@/screens/finance/money'
 import { bilingualReason } from '@/lib/refusal-text'
 import { useInvoiceDueDate } from '@/screens/finance/useInvoiceDueDate'
+import { usePastDueIssue } from '@/screens/finance/usePastDueIssue'
 import { zatcaLabel } from '@/screens/finance/zatca-label'
 import {
   RecordPaymentModal,
@@ -228,6 +228,7 @@ export function DeliveryBilling({
   const toast = useToast()
   const client = useQueryClient()
   const [busy, setBusy] = useState(false)
+  const pastDue = usePastDueIssue()
   const [paying, setPaying] = useState<PayableInvoice | null>(null)
   const [method, setMethod] = useState<PaymentMethod>('Mada')
   /* Each open invoice is settled on its own: its choice and its partial
@@ -267,19 +268,22 @@ export function DeliveryBilling({
     onChanged?.()
   }
 
-  async function issue(ref: string, code: string) {
-    try {
-      await issueInvoice(ref)
+  async function issue(ref: string, code: string, dueDate?: string | null, customerId?: string | null) {
+    const outcome = await pastDue.issue({ ref, code, dueDate, customerId }, { onCommit: () => setBusy(true) })
+    if (outcome.kind === 'back') return false
+    if (outcome.kind === 'issued') {
       toast.show({ title: t('Invoice issued'), description: code })
       return true
-    } catch (cause) {
-      toast.show({
-        title: t('Could not issue the invoice'),
-        description: bilingualReason(cause, rtl) ?? writeFailureMessage(cause, t('The invoice could not be issued.')),
-        error: true,
-      })
-      return false
     }
+    const reason =
+      bilingualReason(outcome.error, rtl) ??
+      t(writeFailureMessage(outcome.error, 'The invoice could not be issued.', outcome.savedDueDate !== null))
+    toast.show({
+      title: t(outcome.savedDueDate ? 'Saved, not issued' : 'Could not issue the invoice'),
+      description: outcome.savedDueDate ? `${t('The new due date is saved on the draft.')} ${reason}` : reason,
+      error: true,
+    })
+    return false
   }
 
   async function raise(rows: readonly EstimateRow[], dueDate: string) {
@@ -302,7 +306,8 @@ export function DeliveryBilling({
           return
         }
         /* The server presents every row with `_id`; `id` is the INV code. */
-        if (!(await issue(String(created._id ?? created.id), created.id ?? estimate.id))) return
+        const issued = await issue(String(created._id ?? created.id), created.id ?? estimate.id, dueDate, estimate.customerId)
+        if (!issued) return
       }
     } finally {
       setBusy(false)
@@ -339,9 +344,8 @@ export function DeliveryBilling({
   }
 
   async function issueDraft(row: InvoiceRow) {
-    setBusy(true)
     try {
-      await issue(row._id ?? row.id, row.id)
+      await issue(row._id ?? row.id, row.id, row.dueDate, row.customerId)
     } finally {
       setBusy(false)
       await refresh()
@@ -360,6 +364,7 @@ export function DeliveryBilling({
 
   return (
     <div className="flex flex-col gap-4">
+      {pastDue.dialog}
       {nothing ? (
         <p className="m-0 text-sm text-muted">
           {t('No approved estimate on this job card to invoice yet.')}

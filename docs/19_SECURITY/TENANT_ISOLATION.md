@@ -1647,6 +1647,13 @@ Multiple PERMISSIVE policies are OR-ed. A "branch scope" permissive policy besid
 | `job_guide_steps_bump_version` | `job_guide_steps` | `bump_version` | `server/drizzle/0214_repair_guide_steps.sql` |
 | `card_accounts_bump_version` | `card_accounts` | `bump_version` | `server/drizzle/0219_card_accounts_per_branch.sql` |
 | `branch_card_accounts_bump_version` | `branch_card_accounts` | `bump_version` | `server/drizzle/0219_card_accounts_per_branch.sql` |
+| `customers_bump_version` | `customers` | `customers_bump_version` | `server/drizzle/0220_customer_vehicle_count_last_visit.sql` |
+| `vehicles_customer_count_insert` | `vehicles` | `customer_vehicle_count_apply` | `server/drizzle/0220_customer_vehicle_count_last_visit.sql` |
+| `vehicles_customer_count_update` | `vehicles` | `customer_vehicle_count_apply` | `server/drizzle/0220_customer_vehicle_count_last_visit.sql` |
+| `vehicles_customer_count_delete` | `vehicles` | `customer_vehicle_count_apply` | `server/drizzle/0220_customer_vehicle_count_last_visit.sql` |
+| `job_cards_customer_visit_insert` | `job_cards` | `customer_last_visit_apply` | `server/drizzle/0220_customer_vehicle_count_last_visit.sql` |
+| `job_cards_customer_visit_update` | `job_cards` | `customer_last_visit_apply` | `server/drizzle/0220_customer_vehicle_count_last_visit.sql` |
+| `job_cards_customer_visit_delete` | `job_cards` | `customer_last_visit_apply` | `server/drizzle/0220_customer_vehicle_count_last_visit.sql` |
 
 ## Sequence: a request that reads tenant data
 

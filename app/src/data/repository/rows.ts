@@ -913,6 +913,9 @@ export type InvoiceRow = WithMeta<(typeof T.INVOICES)[number]> & {
   balanceHalalas?: number
   jobCardId?: string | null
   estimateId?: string | null
+  /** The due date as a calendar day, `YYYY-MM-DD`; `due` is it drawn for an
+   *  English reader. */
+  dueDate?: string | null
 } & InvoiceAccountingFacts
 
 /** The VAT breakdown and approval chain `GET /estimates` serves beside the

@@ -3,7 +3,8 @@
  *
  *  | channel  | provider                | message                          |
  *  |----------|-------------------------|----------------------------------|
- *  | `sms`    | Unifonic SMS / WhatsApp, or Twilio / Msegat SMS | the code, AR/EN template; `via` |
+ *  | `sms`    | Unifonic SMS / WhatsApp, or Twilio / Msegat SMS, | the code, AR/EN template; `via` |
+ *  |          | with WhatsApp by Twilio beside any of them |                             |
  *  |          |                         | picks SMS or WhatsApp per send   |
  *  | `email`  | SMTP                    | the code                         |
  *  | `reset`  | SMTP                    | a link to `/reset-password`      |
@@ -17,7 +18,7 @@
 import { TransportUnavailable, type OtpTransport } from '../auth/otp'
 import type { AuthConfig } from '../auth/config'
 import { ApiError } from '../http/errors'
-import { EMAIL_KEYS, WHATSAPP_KEYS, smsKeysFor, type IntegrationConfig } from './config'
+import { EMAIL_KEYS, WHATSAPP_KEYS, smsKeysFor, twilioWhatsappKeysFor, type IntegrationConfig } from './config'
 import type { EmailSender } from './email'
 import type { SmsSender } from './messaging'
 import { RecipientNotAllowed } from './test-recipients'
@@ -83,9 +84,15 @@ export function liveOtpTransport(input: {
           )
         }
         if (message.via === 'whatsapp' && !sms.whatsapp) {
+          if (integration.WHATSAPP_CODES_TRANSPORT === 'twilio') {
+            throw new TransportUnavailable(
+              `WhatsApp codes through Twilio need ${(integration.missing.whatsappCodes.length ? integration.missing.whatsappCodes : twilioWhatsappKeysFor(integration)).join(', ')}.`,
+            )
+          }
           if (twilio || msegat || smsgate) {
             throw new TransportUnavailable(
               `WhatsApp codes are not available through the ${twilio ? 'Twilio SMS adapter' : msegat ? 'Msegat SMS adapter' : 'SMSGate test gateway'}. Pick a text message, ` +
+                `set WHATSAPP_CODES_TRANSPORT=twilio with ${twilioWhatsappKeysFor(integration).join(', ')}, ` +
                 `or use MESSAGING_TRANSPORT=unifonic with ${WHATSAPP_KEYS.join(', ')} and an approved WHATSAPP_OTP_TEMPLATE.`,
             )
           }

@@ -1,4 +1,23 @@
 export const AR_SUPPLEMENT: Record<string, string> = {
+  // ── Cash below zero, and reversing a manual entry (FI6, 2026-12) ────────────
+  "Accounts this entry takes below zero": "حسابات ينزل بها هذا القيد إلى ما دون الصفر",
+  "The balance now could not be read.": "تعذّرت قراءة الرصيد الحالي.",
+  "Balance now": "الرصيد الآن",
+  "Balance after": "الرصيد بعد القيد",
+  "Reverse this entry?": "عكس هذا القيد؟",
+  "A new entry is posted with every debit and credit swapped. This one stays in the ledger as it is.": "يُرحَّل قيد جديد يتبدّل فيه كل مدين ودائن. ويبقى هذا القيد في الدفتر كما هو.",
+  "The entry could not be reversed.": "تعذّر عكس القيد.",
+  "The entry's lines could not be read.": "تعذّرت قراءة سطور القيد.",
+
+  // ── A past due date, before an invoice is issued (FI14, 2026-12) ────────────
+  "The due date has passed": "انقضى تاريخ الاستحقاق",
+  "This invoice was due on {date}. Choose a new due date to issue it.": "كان استحقاق هذه الفاتورة في {date}. اختر تاريخ استحقاق جديدًا لإصدارها.",
+  "Issue with the new date": "إصدار بالتاريخ الجديد",
+  "Choose today or a later date.": "اختر تاريخ اليوم أو تاريخًا لاحقًا.",
+  "The new due date is saved on the draft.": "حُفظ تاريخ الاستحقاق الجديد في المسودة.",
+  "This due date has passed.": "انقضى تاريخ الاستحقاق هذا.",
+
+
   // ── CR number at sign-up (2026-12) ──────────────────────────────────────────
   "Optional. Checked now, and filled in on your business registration.": "اختياري. يُتحقق منه الآن ويُعبَّأ تلقائيًا في تسجيل نشاطك التجاري.",
   "The commercial registration number is 10 digits.": "رقم السجل التجاري مكوّن من 10 أرقام.",

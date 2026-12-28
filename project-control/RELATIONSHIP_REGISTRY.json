@@ -2511,7 +2511,7 @@
       "onDelete": "database restrict (composite, tenant-scoped: (org_id, customer_id) → customers (org_id, id))",
       "tenantScope": "org_id",
       "branchScope": "branch_id",
-      "indexed": false,
+      "indexed": true,
       "evidence": "server/src/db/schema/"
     },
     {

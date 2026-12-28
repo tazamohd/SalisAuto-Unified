@@ -52,6 +52,13 @@ export type JournalEntryRow = WithMeta<(typeof T.JOURNAL_ENTRIES)[number]> & {
   /** Finance F1-05: the counterparty, resolved to its partner. */
   partnerName?: string | null
   partnerNameAr?: string | null
+  /** What posted the entry (`invoice`, `supplier_bill`, `reversal`), or null for
+   *  one written by hand. */
+  source?: string | null
+  /** Whether another entry already reverses this one, and, on a reversal, the
+   *  entry it reverses. */
+  reversed?: boolean
+  reversedEntryId?: string | null
 }
 
 /** A journal (Odoo `account.journal`), as `GET /accounting/journals` presents

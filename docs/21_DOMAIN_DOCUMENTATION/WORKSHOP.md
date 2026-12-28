@@ -91,11 +91,11 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/appointment-series/:id/occurrences/cancel` | appointments:e | explicit | — | 1 |
 | POST | `/api/v1/appointment-series/:id/occurrences/skip` | appointments:e | explicit | — | 1 |
 | GET | `/api/v1/appointment-series/export` | appointments:? | generated | — | 1 |
-| GET | `/api/v1/appointments` | appointments:? | generated | — | 22 |
-| POST | `/api/v1/appointments` | appointments:? | generated | — | 29 |
+| GET | `/api/v1/appointments` | appointments:? | generated | — | 23 |
+| POST | `/api/v1/appointments` | appointments:? | generated | — | 30 |
 | DELETE | `/api/v1/appointments/:id` | appointments:? | generated | — | 4 |
 | GET | `/api/v1/appointments/:id` | appointments:? | generated | — | 12 |
-| PATCH | `/api/v1/appointments/:id` | appointments:? | generated | — | 11 |
+| PATCH | `/api/v1/appointments/:id` | appointments:? | generated | — | 12 |
 | POST | `/api/v1/appointments/:id/arrive` | appointments:c | explicit | — | 1 |
 | GET | `/api/v1/appointments/:id/history` | appointments:v | explicit | — | 2 |
 | POST | `/api/v1/appointments/:id/job-card` | jobcards:c | explicit | — | 15 |
@@ -198,7 +198,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/estimates/:id/passkey-sign` | — | explicit | — | 2 |
 | POST | `/api/v1/estimates/:id/passkey-sign/options` | — | explicit | — | 1 |
 | POST | `/api/v1/estimates/:id/reject` | estimates:a | explicit | — | 8 |
-| POST | `/api/v1/estimates/:id/request-approval-otp` | estimates:e | explicit | — | 7 |
+| POST | `/api/v1/estimates/:id/request-approval-otp` | estimates:e | explicit | — | 8 |
 | POST | `/api/v1/estimates/:id/revoke-approval-link` | estimates:e | explicit | — | 2 |
 | POST | `/api/v1/estimates/:id/sign-on-behalf` | signonbehalf:c | explicit | — | 6 |
 | POST | `/api/v1/estimates/:id/sign-with-pin` | — | explicit | — | 2 |
@@ -248,7 +248,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/job-totals` | jobcards:v | explicit | — | 1 |
 | GET | `/api/v1/job-totals/:id` | jobcards:v | explicit | — | 1 |
 | GET | `/api/v1/jobs` | jobcards:? | generated | — | 25 |
-| POST | `/api/v1/jobs` | jobcards:? | generated | — | 41 |
+| POST | `/api/v1/jobs` | jobcards:? | generated | — | 43 |
 | DELETE | `/api/v1/jobs/:id` | jobcards:? | generated | — | 11 |
 | GET | `/api/v1/jobs/:id` | jobcards:? | generated | — | 35 |
 | PATCH | `/api/v1/jobs/:id` | jobcards:? | generated | — | 16 |
