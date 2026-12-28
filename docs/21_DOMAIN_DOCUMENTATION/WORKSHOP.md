@@ -199,7 +199,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/estimates/:id/passkey-sign` | — | explicit | — | 2 |
 | POST | `/api/v1/estimates/:id/passkey-sign/options` | — | explicit | — | 1 |
 | POST | `/api/v1/estimates/:id/reject` | estimates:a | explicit | — | 8 |
-| POST | `/api/v1/estimates/:id/request-approval-otp` | estimates:e | explicit | — | 7 |
+| POST | `/api/v1/estimates/:id/request-approval-otp` | estimates:e | explicit | — | 8 |
 | POST | `/api/v1/estimates/:id/revoke-approval-link` | estimates:e | explicit | — | 2 |
 | POST | `/api/v1/estimates/:id/sign-on-behalf` | signonbehalf:c | explicit | — | 6 |
 | POST | `/api/v1/estimates/:id/sign-with-pin` | — | explicit | — | 2 |

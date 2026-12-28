@@ -132,11 +132,31 @@ export function zatcaAdapter(deps: AdapterDeps): IntegrationAdapter {
   }
 }
 
+/** The WhatsApp sentence for a provider that carries none itself: codes may
+ *  still go through Twilio (`WHATSAPP_CODES_TRANSPORT=twilio`). */
+function whatsappSentence(config: IntegrationConfig): { en: string; ar: string } {
+  if (config.twilioWhatsappConfigured) {
+    return {
+      en: 'WhatsApp carries sign-in and verification codes only, through Twilio.',
+      ar: 'واتساب ينقل رموز الدخول والتحقق فقط، عبر Twilio.',
+    }
+  }
+  if (config.WHATSAPP_CODES_TRANSPORT === 'twilio') {
+    const missing = config.missing.whatsappCodes.join(', ')
+    return {
+      en: `WhatsApp codes through Twilio are selected but this deployment is missing ${missing}, so a WhatsApp code refuses.`,
+      ar: `تم اختيار رموز واتساب عبر Twilio لكن هذا النظام تفتقده الإعدادات التالية: ${missing}، لذلك يُرفض إرسال الرمز عبر واتساب.`,
+    }
+  }
+  return { en: 'WhatsApp is not available on this provider.', ar: 'واتساب غير متاح عبر هذا المزوّد.' }
+}
+
 /** SMS and WhatsApp (catalog key `sms_whatsapp`).
  *
- *  One entry for both channels because they are one provider account here:
+ *  One entry for both channels. On Unifonic they are one provider account:
  *  WhatsApp rides on the SMS credentials plus its own, and with the WhatsApp
- *  half missing an SMS send still works. The detail says which channels are
+ *  half missing an SMS send still works. On any other SMS provider, WhatsApp
+ *  codes can go through Twilio beside it. The detail says which channels are
  *  actually available rather than implying both. */
 export function messagingAdapter(deps: AdapterDeps): IntegrationAdapter {
   return {
@@ -144,6 +164,7 @@ export function messagingAdapter(deps: AdapterDeps): IntegrationAdapter {
     supportsSync: false,
     async health(): Promise<IntegrationHealthResult> {
       const { config, messaging } = deps
+      const whatsapp = whatsappSentence(config)
       if (messaging.name === 'unifonic' && messaging.configured) {
         return {
           ok: true,
@@ -166,8 +187,8 @@ export function messagingAdapter(deps: AdapterDeps): IntegrationAdapter {
           mode: 'live',
           missingCredentialKeys: [],
           detail: {
-            en: 'Live messaging through Twilio: plain SMS only. WhatsApp is not available on this provider, and there are no delivery reports yet, so a send stops at "sent".',
-            ar: 'مراسلة فعلية عبر Twilio: رسائل نصية فقط. واتساب غير متاح عبر هذا المزوّد، ولا توجد تقارير تسليم بعد، فيتوقف الإرسال عند حالة «أُرسلت».',
+            en: `Live messaging through Twilio: SMS. ${whatsapp.en} There are no delivery reports yet, so a send stops at "sent".`,
+            ar: `مراسلة فعلية عبر Twilio: رسائل نصية. ${whatsapp.ar} لا توجد تقارير تسليم بعد، فيتوقف الإرسال عند حالة «أُرسلت».`,
           },
         }
       }
@@ -177,8 +198,8 @@ export function messagingAdapter(deps: AdapterDeps): IntegrationAdapter {
           mode: 'live',
           missingCredentialKeys: [],
           detail: {
-            en: 'Live messaging through Msegat: plain SMS from the sender name active on the account. WhatsApp is not available on this provider, and there are no delivery reports yet, so a send stops at "sent".',
-            ar: 'مراسلة فعلية عبر مسجات: رسائل نصية فقط من اسم المُرسل المفعّل في الحساب. واتساب غير متاح عبر هذا المزوّد، ولا توجد تقارير تسليم بعد، فيتوقف الإرسال عند حالة «أُرسلت».',
+            en: `Live messaging through Msegat: SMS from the sender name active on the account. ${whatsapp.en} There are no delivery reports yet, so a send stops at "sent".`,
+            ar: `مراسلة فعلية عبر مسجات: رسائل نصية من اسم المُرسل المفعّل في الحساب. ${whatsapp.ar} لا توجد تقارير تسليم بعد، فيتوقف الإرسال عند حالة «أُرسلت».`,
           },
         }
       }

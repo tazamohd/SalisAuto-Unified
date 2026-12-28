@@ -7,7 +7,8 @@
  *  is called. An empty list refuses them all: connecting a provider never opens
  *  the environment to customers by itself.
  *
- *  The check wraps the provider client (`smsClientFor`), below every sender —
+ *  The check wraps the provider client (`smsClientFor`, and
+ *  `whatsappCodeClientFor` for WhatsApp codes through Twilio), below every sender —
  *  one-time codes, approval links, reminders, campaigns, automation — so a new
  *  sender cannot forget it. A refused message is thrown, never reported as
  *  sent, and its ledger row is marked failed with the reason. A route that
@@ -29,8 +30,10 @@ import {
   normalizeMsisdn,
   smsgateClient,
   twilioClient,
+  twilioWhatsAppCodes,
   unifonicClient,
   type UnifonicClient,
+  type WhatsAppCodeClient,
 } from './messaging'
 
 /** `null` means unrestricted, which only production is. */
@@ -75,13 +78,15 @@ export function recipientPolicyFor(
   )
 }
 
+const refuseUnlisted = (policy: ReadonlySet<string>) => (to: string) => {
+  const number = normalizeMsisdn(to)
+  if (!number || !policy.has(number)) throw new RecipientNotAllowed()
+}
+
 /** The same client, refusing any number the policy does not name. */
 export function restrictRecipients(client: UnifonicClient, policy: RecipientPolicy): UnifonicClient {
   if (policy === null) return client
-  const assertAllowed = (to: string) => {
-    const number = normalizeMsisdn(to)
-    if (!number || !policy.has(number)) throw new RecipientNotAllowed()
-  }
+  const assertAllowed = refuseUnlisted(policy)
   const { verify } = client
   return {
     provider: client.provider,
@@ -127,4 +132,25 @@ export function smsClientFor(
     smsgate: smsgateClient,
   }[config.MESSAGING_TRANSPORT as 'unifonic' | 'twilio' | 'msegat' | 'smsgate']
   return restrictRecipients(build(config, fetchImpl), policy)
+}
+
+/** The client behind `WHATSAPP_CODES_TRANSPORT=twilio`, held to the same
+ *  policy, or null when it is not selected or not fully configured. The one
+ *  place the app builds a WhatsApp code client. */
+export function whatsappCodeClientFor(
+  config: IntegrationConfig,
+  policy: RecipientPolicy,
+  fetchImpl: FetchLike = fetch,
+): WhatsAppCodeClient | null {
+  if (!config.twilioWhatsappConfigured) return null
+  const client = twilioWhatsAppCodes(config, fetchImpl)
+  if (policy === null) return client
+  const assertAllowed = refuseUnlisted(policy)
+  return {
+    provider: client.provider,
+    async sendCode(to, code, locale) {
+      assertAllowed(to)
+      return client.sendCode(to, code, locale)
+    },
+  }
 }

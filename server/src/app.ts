@@ -205,7 +205,7 @@ import {
   recipientScope,
   type MessagingTransport,
 } from './integrations/messaging'
-import { recipientPolicyFor, smsClientFor } from './integrations/test-recipients'
+import { recipientPolicyFor, smsClientFor, whatsappCodeClientFor } from './integrations/test-recipients'
 import { emailSenderFor, emailStatus, type EmailSender } from './integrations/email'
 import { emailSecurityAlerts } from './integrations/security-alerts'
 import { liveOtpTransport } from './integrations/otp-delivery'
@@ -556,6 +556,10 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       `live messaging provider connected; ${recipientScope(unifonic.testRecipients)}`,
     )
   }
+  /* WhatsApp one-time codes have their own selector, so Twilio can carry them
+   * while another provider carries SMS (`WHATSAPP_CODES_TRANSPORT`). Held to
+   * the same recipient policy. */
+  const whatsappCodes = whatsappCodeClientFor(integrationConfig, recipientPolicy)
   const messagingTransport =
     deps.messagingTransport ??
     messagingTransportFor(integrationConfig, unifonic ? { client: unifonic, ledger: messageLedger } : undefined)
@@ -566,7 +570,7 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
    * Unifonic, email codes and recovery links by SMTP — each only when its own
    * provider is configured. */
   const liveTransport = liveOtpTransport({
-    sms: unifonic ? createSmsSender(integrationConfig, unifonic, messageLedger) : null,
+    sms: unifonic ? createSmsSender(integrationConfig, unifonic, messageLedger, whatsappCodes) : null,
     email: emailSender,
     integration: integrationConfig,
     auth: loadAuthConfig(),
