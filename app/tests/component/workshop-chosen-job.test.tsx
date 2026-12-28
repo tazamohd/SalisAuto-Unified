@@ -29,7 +29,6 @@ const { WorkshopQC } = await import('@/screens/workshop/WorkshopQC')
 const { WorkshopDelivery } = await import('@/screens/workshop/WorkshopDelivery')
 const { WorkshopSignature } = await import('@/screens/workshop/WorkshopSignature')
 const { JobCardDetail } = await import('@/screens/workshop/JobCardDetail')
-const { JobDetail } = await import('@/screens/workshop/JobDetail')
 const { TechnicianPortalJobDetail } = await import('@/screens/portals/TechnicianPortalJobDetail')
 const { RepositoryError } = await import('@/data/repository')
 const { useCollection } = await import('@/data/useCollection')
@@ -74,7 +73,6 @@ const SCREENS: [string, ReactElement, string, string[]][] = [
   ['delivery', <WorkshopDelivery />, '/workshop-delivery', ['delivery', 'invoiced']],
   ['signature', <WorkshopSignature />, '/workshop-signature', ['delivery', 'invoiced']],
   ['job card', <JobCardDetail />, '/job-card-detail', ['repair']],
-  ['job detail', <JobDetail />, '/job-detail', ['repair']],
 ]
 
 describe.each(SCREENS)('%s, opened with no job card', (_name, element, route, stages) => {

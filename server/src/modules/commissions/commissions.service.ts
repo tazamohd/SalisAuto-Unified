@@ -128,7 +128,7 @@ export async function updateRule(
   const before = await loadRule(tx, id, true)
   if (payHidden && before.employeeId) {
     const message = 'Your role cannot see salaries, so it cannot change one employee’s commission.'
-    throw forbidden(message, { en: message, ar: 'دورك لا يطّلع على الرواتب، لذا لا يمكنه تغيير عمولة موظف بعينه.' })
+    throw forbidden({ en: message, ar: 'دورك لا يطّلع على الرواتب، لذا لا يمكنه تغيير عمولة موظف بعينه.' })
   }
   const merged = {
     scope: input.scope ?? before.scope,

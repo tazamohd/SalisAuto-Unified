@@ -1,7 +1,7 @@
 import * as T from '../generated/tables'
 import { type EntityMeta, type Query, RepositoryError, type RepositoryErrorCode } from './types'
 import type { WithMeta } from './rows'
-import { accessToken, apiUrl, buildUrl, type ErrorBody, request } from './http'
+import { errorWording, accessToken, apiUrl, buildUrl, type ErrorBody, request } from './http'
 import { API_URL } from './active'
 import type { VinServiceLookup } from '@contract'
 
@@ -610,8 +610,8 @@ export function createVideoEstimatesApi(baseUrl: string): VideoEstimatesApi {
         const envelope = (body ?? {}) as ErrorBody
         throw new RepositoryError(
           (envelope.error?.code as RepositoryErrorCode) ?? 'internal',
-          envelope.error?.message ?? `Request failed with status ${response.status}.`,
-          { field: envelope.error?.field, status: response.status, requestId: envelope.error?.requestId },
+          errorWording(envelope.error, `Request failed with status ${response.status}.`),
+          { field: envelope.error?.field, status: response.status, requestId: envelope.error?.requestId, messages: envelope.error?.messages },
         )
       }
       return body as EstimateVideoRow

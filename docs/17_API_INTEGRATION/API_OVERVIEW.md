@@ -10,15 +10,15 @@
 
 # API overview
 
-**Status:** GENERATED · **Source of truth:** the route files · **Sources as of:** 2026-12-27
+**Status:** GENERATED · **Source of truth:** the route files · **Sources as of:** 2026-12-28
 
-1676 endpoints under `/api/v1`, plus the two unauthenticated probes.
+1680 endpoints under `/api/v1`, plus the two unauthenticated probes.
 
 ## How the surface is built
 
 **773 of them are generated.** `server/src/registry.ts` describes each of the 140 collections once — its table, the permission module that gates it, the columns `?q=` searches and `?sort=`/`?filter[]=` accept, and how a row is presented — and `server/src/routes/collections.ts` produces the uniform routes from that description. The alternative, 140 hand-written routers, guarantees that one of them forgets the soft-delete filter or the permission check.
 
-**903 are written out.** Anything with behaviour of its own: estimates and invoices carry line items, derived money and idempotency; procurement carries approval ceilings; authentication is its own surface.
+**907 are written out.** Anything with behaviour of its own: estimates and invoices carry line items, derived money and idempotency; procurement carries approval ceilings; authentication is its own surface.
 
 ## Cross-cutting contract
 
@@ -87,7 +87,7 @@ Everything reachable without a token, in full. This list is short on purpose and
 | appointments | 39 | 19 | 20 | 39 |
 | approvals | 5 | 3 | 2 | 5 |
 | audit | 3 | 0 | 3 | 3 |
-| auth | 48 | 0 | 48 | 0 |
+| auth | 52 | 0 | 52 | 0 |
 | callcenter | 20 | 11 | 9 | 20 |
 | compliance | 25 | 16 | 9 | 25 |
 | crm | 95 | 51 | 44 | 95 |

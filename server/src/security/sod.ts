@@ -298,5 +298,5 @@ export async function requireSodClear(
   })
 
   const refusal = sodRefusal(check.activity, check.entity)
-  throw forbidden(refusal.en, refusal)
+  throw forbidden(refusal)
 }

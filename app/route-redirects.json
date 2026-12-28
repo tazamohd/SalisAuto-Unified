@@ -1,10 +1,11 @@
 {
-  "$comment": "Routes that hand off to a canonical screen. The one list: src/routes/redirects.tsx renders each as <Navigate replace>, scripts/build-registry.mjs records the old route as REDIRECT, scripts/smoke.mjs expects the landing path and e2e/redirects.spec.ts walks every pair. Each old route was a duplicate of the same concept. The old screen components stay in their barrels unrouted, as reference. Before adding a pair, check the canonical screen does everything the old one did.",
+  "$comment": "Routes that hand off to a canonical screen. The one list: src/routes/redirects.tsx renders each as <Navigate replace> and keeps the query string the old address was opened with (a `?id=` still names its card). scripts/build-registry.mjs records the old route as REDIRECT, scripts/smoke.mjs expects the landing path and e2e/redirects.spec.ts walks every pair. Each old route was a duplicate of the same concept. Before adding a pair, check the canonical screen does everything the old one did.",
   "/customers-list": "/customers",
   "/vehicles-list": "/vehicles",
   "/inventory-management": "/inventory",
   "/dashboard-home": "/dashboard",
   "/dashboard-main": "/dashboard",
   "/system-settings": "/settings",
-  "/user-settings": "/profile"
+  "/user-settings": "/profile",
+  "/job-detail": "/job-card-detail"
 }

@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { partRequestDescriptionMatches } from '@contract/rules/inventory'
 import { Button } from '@/components/ui/Button'
 import { Bilingual } from '@/components/ui/Bilingual'
 import { Card, CardHeader } from '@/components/ui/Card'
@@ -70,7 +71,6 @@ export function PartRequestsPanel() {
   })
   const [dialog, setDialog] = useState<Dialog | null>(null)
   const [note, setNote] = useState('')
-  const [partRef, setPartRef] = useState('')
 
   if (!visible) return null
 
@@ -142,7 +142,7 @@ export function PartRequestsPanel() {
                     </>
                   ) : null}
                   {mayIssue ? (
-                    <Button variant="secondary" size="sm" disabled={busy} onClick={() => { setPartRef(row.partSku ?? ''); setDialog({ kind: 'issue', row }) }}>
+                    <Button variant="secondary" size="sm" disabled={busy} onClick={() => setDialog({ kind: 'issue', row })}>
                       <Icon name="Package" size={14} />
                       {t('Issue from stock')}
                     </Button>
@@ -190,42 +190,103 @@ export function PartRequestsPanel() {
         </div>
       </Modal>
 
-      <Modal
-        open={dialog?.kind === 'issue'}
-        onClose={closeDialog}
-        title="Issue part from stock"
-        icon="Package"
-        footer={
-          <>
-            <Button variant="outline" onClick={closeDialog}>
-              {t('Cancel')}
-            </Button>
-            <Button
-              disabled={partRef.trim().length === 0 || issue.isPending}
-              onClick={() => { if (dialog) issue.mutate({ id: dialog.row.id, partId: partRef.trim() }) }}
-            >
-              {t('Issue from stock')}
-            </Button>
-          </>
-        }
-      >
-        <div className="flex flex-col gap-1">
-          <p className="m-0 mb-2 text-[13px] text-body">
-            {dialog ? `${dialog.row.description} × ${dialog.row.qty}` : ''}
-          </p>
-          <label htmlFor="pr-issue-part" className="text-[12.5px] font-semibold text-heading">
-            {t('Part SKU')}
-          </label>
-          <Input id="pr-issue-part" inputSize="md" dir="ltr" maxLength={64} value={partRef} onChange={(e) => setPartRef(e.target.value)} />
-          <p className="m-0 mt-1 text-[12px] text-muted">{t('Issuing books a stock-out movement and reduces on-hand stock.')}</p>
-          {issue.isError ? (
-            <p role="alert" className="m-0 text-[12.5px] font-medium text-salis-orange-ink">
-              {writeErrorMessage(issue.error, t('The part could not be issued.'))}
-            </p>
-          ) : null}
-        </div>
-      </Modal>
+      {dialog?.kind === 'issue' ? (
+        <IssueDialog
+          key={dialog.row.id}
+          row={dialog.row}
+          onClose={closeDialog}
+          onIssue={(partId) => issue.mutate({ id: dialog.row.id, partId })}
+          pending={issue.isPending}
+          error={issue.error}
+        />
+      ) : null}
     </div>,
+  )
+}
+
+/** What the storekeeper sees when issuing one approved request.
+ *
+ *  A request that names its part carries the SKU the catalogue holds, so the
+ *  field is fixed: the storekeeper does not choose a different shelf for it.
+ *  When the catalogue's own name for that SKU does not match the request's
+ *  wording (RP10 — "Air filter" carrying the brake-pad SKU), nothing is issued:
+ *  the dialog says so and the button stays off, because only correcting the
+ *  request or declining it and raising it again says which part was meant.
+ *  The server refuses the same case, so a stale or edited page cannot book it.
+ *  A request with no SKU still needs the part named here. */
+function IssueDialog({
+  row,
+  onClose,
+  onIssue,
+  pending,
+  error,
+}: {
+  row: PartRequest
+  onClose: () => void
+  onIssue: (partId?: string) => void
+  pending: boolean
+  error: Error | null
+}) {
+  const { t } = usePreferences()
+  const parts = useWholeCollection('parts')
+  const [partRef, setPartRef] = useState(row.partSku ?? '')
+  const named = Boolean(row.partSku)
+  const namedPart = named
+    ? (parts.data ?? []).find((part) => part.sku.trim().toUpperCase() === row.partSku!.trim().toUpperCase())
+    : undefined
+  const mismatch = namedPart !== undefined && !partRequestDescriptionMatches(row.description, namedPart.name)
+  const ready = named ? !mismatch : partRef.trim().length > 0
+  const submit = () => {
+    if (!ready || pending) return
+    onIssue(named ? row.partSku! : partRef.trim())
+  }
+  return (
+    <Modal
+      open
+      onClose={onClose}
+      title="Issue part from stock"
+      icon="Package"
+      footer={
+        <>
+          <Button variant="outline" onClick={onClose}>
+            {t('Cancel')}
+          </Button>
+          <Button disabled={!ready || pending} onClick={submit}>
+            {t('Issue from stock')}
+          </Button>
+        </>
+      }
+    >
+      <div className="flex flex-col gap-1">
+        <p className="m-0 mb-2 text-[13px] text-body">
+          {row.description} × {row.qty}
+        </p>
+        {mismatch ? (
+          <p role="alert" className="m-0 mb-2 text-[12.5px] font-medium text-salis-orange-ink">
+            {t('This request describes a different part from the SKU it carries, so it cannot be issued. Correct the request, or decline it and raise it again for the right part.')}
+          </p>
+        ) : null}
+        <label htmlFor="pr-issue-part" className="text-[12.5px] font-semibold text-heading">
+          {t('Part SKU')}
+        </label>
+        <Input
+          id="pr-issue-part"
+          inputSize="md"
+          dir="ltr"
+          maxLength={64}
+          value={partRef}
+          readOnly={named}
+          onChange={(e) => { if (!named) setPartRef(e.target.value) }}
+        />
+        {namedPart && !mismatch ? <p className="m-0 mt-1 text-[12.5px] font-semibold text-heading">{namedPart.name}</p> : null}
+        <p className="m-0 mt-1 text-[12px] text-muted">{t('Issuing books a stock-out movement and reduces on-hand stock.')}</p>
+        {error ? (
+          <p role="alert" className="m-0 mt-1 text-[12.5px] font-medium text-salis-orange-ink">
+            {writeErrorMessage(error, t('The part could not be issued.'))}
+          </p>
+        ) : null}
+      </div>
+    </Modal>
   )
 }
 
@@ -241,11 +302,12 @@ const REQUEST_TONE: Record<PartRequest['status'], StatusTone> = {
 type Part = RowOf<'parts'>
 
 /** Where a requested line stands against the catalogue's unreserved stock. */
-type StockState = 'in_stock' | 'short' | 'unmatched'
+type StockState = 'in_stock' | 'short' | 'mismatch' | 'unmatched'
 
 const STOCK_LABEL: Record<StockState, string> = {
   in_stock: 'In stock',
   short: 'Short in stock',
+  mismatch: 'Description and SKU disagree',
   unmatched: 'No catalogue stock figure',
 }
 
@@ -253,9 +315,12 @@ const STOCK_LABEL: Record<StockState, string> = {
  *  price for the requested quantity. A line with no SKU, a SKU the catalogue
  *  does not carry, or a part read without its stock figure is `unmatched`. */
 function stockOf(row: PartRequest, bySku: ReadonlyMap<string, Part>): { state: StockState; priceHalalas?: number } {
-  const part = row.partSku ? bySku.get(row.partSku.toUpperCase()) : undefined
+  const part = row.partSku ? bySku.get(row.partSku.trim().toUpperCase()) : undefined
   const priceHalalas = part?.priceHalalas === undefined ? undefined : part.priceHalalas * row.qty
   if (!part || part.available === undefined) return { state: 'unmatched', priceHalalas }
+  /* A row whose wording names another part than the SKU it carries (RP10) is
+   * neither in stock nor short: it cannot be issued until corrected. */
+  if (!partRequestDescriptionMatches(row.description, part.name)) return { state: 'mismatch', priceHalalas }
   return { state: part.available >= row.qty ? 'in_stock' : 'short', priceHalalas }
 }
 
@@ -283,7 +348,7 @@ function RequestLines({
 function StockedLines({ rows, actions }: { rows: readonly PartRequest[]; actions: (row: PartRequest) => ReactNode }) {
   const { t } = usePreferences()
   const parts = useWholeCollection('parts')
-  const bySku = new Map((parts.data ?? []).map((part) => [part.sku.toUpperCase(), part] as const))
+  const bySku = new Map((parts.data ?? []).map((part) => [part.sku.trim().toUpperCase(), part] as const))
   return (
     <div className="flex flex-wrap gap-6">
       <div className="flex min-w-0 flex-[999_1_560px] flex-col">
@@ -314,6 +379,8 @@ function LinesTable({
       <StatusChip tone="progress">{t(STOCK_LABEL.in_stock)}</StatusChip>
     ) : state === 'short' ? (
       <StatusChip tone="attention">{t(STOCK_LABEL.short)}</StatusChip>
+    ) : state === 'mismatch' ? (
+      <StatusChip tone="attention">{t(STOCK_LABEL.mismatch)}</StatusChip>
     ) : (
       <span className="text-[13px] text-muted">{t(STOCK_LABEL.unmatched)}</span>
     )
@@ -415,7 +482,7 @@ function StockSummary({
       </Card>
     )
   }
-  const counts: Record<StockState, number> = { in_stock: 0, short: 0, unmatched: 0 }
+  const counts: Record<StockState, number> = { in_stock: 0, short: 0, mismatch: 0, unmatched: 0 }
   let total = 0
   let priced = 0
   for (const row of rows) {
@@ -432,7 +499,7 @@ function StockSummary({
       <Card padded className="flex flex-col gap-3" aria-busy={loading || undefined}>
         <CardHeader icon="PackageSearch" title={<Bilingual en="Stock check" inline />} />
         <dl className="m-0 flex flex-col gap-2 text-sm">
-          {(['in_stock', 'short', 'unmatched'] as const).map((state) => (
+          {(['in_stock', 'short', 'mismatch', 'unmatched'] as const).map((state) => (
             <div key={state} className="flex items-baseline justify-between gap-3">
               <dt className="text-body">{t(STOCK_LABEL[state])}</dt>
               <dd className="m-0">{value(counts[state])}</dd>
