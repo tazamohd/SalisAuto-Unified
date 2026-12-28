@@ -125,8 +125,10 @@ export function JobCardForm({
   onClose: () => void
   job?: JobRow
   /** What the counter already knows about a new card — a reception ticket's
-   *  customer, registered vehicle and reason for the visit. Ignored on an edit. */
-  prefill?: { customerName?: string; vehicleId?: string; complaint?: string }
+   *  customer, registered vehicle and reason for the visit. Ignored on an edit.
+   *  The id goes with the name it came with: a name typed over it is somebody
+   *  else. */
+  prefill?: { customerName?: string; customerId?: string; vehicleId?: string; complaint?: string }
   /** Runs once a new card is saved, before the screen opens it. A failure here
    *  is reported and does not undo the card. */
   onCreated?: (saved: RowOf<'jobs'>) => Promise<void> | void
@@ -178,6 +180,9 @@ export function JobCardForm({
         values
       const input = {
         ...rest,
+        ...(!job && prefill?.customerId && rest.customerName === prefill.customerName?.trim()
+          ? { customerId: prefill.customerId }
+          : {}),
         ...(vehicleId && !job ? { vehicleId } : {}),
         ...(!vehicleId && vehiclePlate && !job ? { vehiclePlate } : {}),
         ...(odometerOverrideReason ? { odometerOverride: { reason: odometerOverrideReason } } : {}),
