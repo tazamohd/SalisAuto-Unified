@@ -12,12 +12,12 @@
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
     "suites": 1428,
-    "cases": 13530,
+    "cases": 13534,
     "byKind": {
       "INVENTORY_INTEGRITY": 507,
       "ACCESSIBILITY": 22,
       "E2E": 1003,
-      "FINANCIAL_INTEGRITY": 983,
+      "FINANCIAL_INTEGRITY": 987,
       "SECURITY": 365,
       "UNIT_OR_API": 9850,
       "DATA_FIDELITY": 27,
@@ -14481,6 +14481,7 @@
       "surface": "app",
       "describes": [
         "from the register, the invoice page and the payments page",
+        "what the reader chose and what is pending",
         "from the new-invoice form",
         "from the delivery desk"
       ],
@@ -14494,6 +14495,10 @@
         "still takes a typed date when the default could not be read, and not one that has passed",
         "offers 30 days from today when no term is set",
         "asks in Arabic on a phone, with the two choices",
+        "forgets the chosen date once the reader goes back",
+        "still says nothing was saved when the new date did not reach the server",
+        "keeps the first pending when the second is backed out of, until its own answer",
+        "keeps the first pending when the second is cancelled",
         "says nothing of today",
         "warns when the saved draft’s date has gone by since; going back leaves it, and a new date issues it",
         "sends at once when the date is ahead",
@@ -14501,7 +14506,7 @@
         "warns about a draft already on the card, and each choice does what it says",
         "raises and issues on today’s date, and shows the server’s refusal of a past one"
       ],
-      "caseCount": 15,
+      "caseCount": 19,
       "touches": [
         {
           "method": null,

@@ -12,7 +12,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-12-28
 
-1428 spec files containing 13530 test cases.
+1428 spec files containing 13534 test cases.
 
 ## What this document claims, and what it does not
 
@@ -24,7 +24,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | --- | --- | --- | --- |
 | UNIT_OR_API | 1033 | 9850 | Handler behaviour, repository seam, presentation |
 | E2E | 165 | 1003 | Whole journeys through the browser, including content assertions |
-| FINANCIAL_INTEGRITY | 91 | 983 | Money arithmetic, VAT, invoice and payment consistency |
+| FINANCIAL_INTEGRITY | 91 | 987 | Money arithmetic, VAT, invoice and payment consistency |
 | CONTRACT | 69 | 773 | The shared rule functions both sides depend on |
 | INVENTORY_INTEGRITY | 37 | 507 | Stock movement, reservation, procurement receipt arithmetic |
 | SECURITY | 23 | 365 | Permission grants, tenant isolation, segregation of duties, session handling |
@@ -36,7 +36,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | Surface | Suites | Cases |
 | --- | --- | --- |
 | server | 478 | 6051 |
-| app | 713 | 5927 |
+| app | 713 | 5931 |
 | browser | 184 | 1135 |
 
 ## Suites
@@ -443,7 +443,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/component/invoice-customer-due-date.test.tsx` | FINANCIAL_INTEGRITY | 16 | frontdesk, owner |
 | `app/tests/component/invoice-default-due-date.test.tsx` | FINANCIAL_INTEGRITY | 10 | frontdesk, owner |
 | `app/tests/component/invoice-overdue-everywhere.test.tsx` | FINANCIAL_INTEGRITY | 6 | accountant |
-| `app/tests/component/invoice-past-due-issue.test.tsx` | FINANCIAL_INTEGRITY | 15 | accountant, owner |
+| `app/tests/component/invoice-past-due-issue.test.tsx` | FINANCIAL_INTEGRITY | 19 | accountant, owner |
 | `app/tests/component/invoice-status-everywhere.test.tsx` | FINANCIAL_INTEGRITY | 4 | customer, owner |
 | `app/tests/component/job-card-detail-live.test.tsx` | UNIT_OR_API | 21 | owner, qc, technician |
 | `app/tests/component/job-card-technician-name.test.tsx` | UNIT_OR_API | 3 | accountant |
