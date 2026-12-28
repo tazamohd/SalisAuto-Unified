@@ -125,7 +125,7 @@ describe('GET /accounting/journal-items/invoice/:id', () => {
     const accountant = await harness.token('accountant')
     const created = await post('/invoices', accountant, {
       customerName: 'Journal Items Customer',
-      dueDate: '2026-09-02',
+      dueDate: '2031-12-31',
       lines: [{ description: 'Oil change', kind: 'labour', qty: 1, unitPriceHalalas: 100_000 }],
     })
     expect(created.statusCode, created.body).toBe(201)
@@ -168,7 +168,7 @@ describe('GET /accounting/journal-items/invoice/:id', () => {
     const accountant = await harness.token('accountant')
     const created = await post('/invoices', accountant, {
       customerName: 'Journal Items By Code',
-      dueDate: '2026-09-02',
+      dueDate: '2031-12-31',
       lines: [{ description: 'Filters', kind: 'part', qty: 1, unitPriceHalalas: 50_000 }],
     })
     expect(created.statusCode, created.body).toBe(201)
@@ -184,7 +184,7 @@ describe('GET /accounting/journal-items/invoice/:id', () => {
     const accountant = await harness.token('accountant')
     const created = await post('/invoices', accountant, {
       customerName: 'Journal Items Draft',
-      dueDate: '2026-09-02',
+      dueDate: '2031-12-31',
       lines: [{ description: 'Brake pads', kind: 'part', qty: 1, unitPriceHalalas: 40_000 }],
     })
     expect(created.statusCode, created.body).toBe(201)

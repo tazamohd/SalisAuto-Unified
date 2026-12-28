@@ -145,8 +145,11 @@ export async function findJobStage(
 }
 
 /** The invoice that holds a job card (`drizzle/0184`): any invoice that is
- *  not soft-deleted, not flagged as a legacy duplicate, and not in a status
- *  that releases the job. Read under the caller's RLS context. */
+ *  not soft-deleted and not in a status that releases the job. The kept invoice
+ *  is named before a flagged legacy duplicate of it. A duplicate alone still
+ *  holds the job: the unique index leaves it out, so crediting the kept invoice
+ *  first would otherwise let the job be billed twice again. Read under the
+ *  caller's RLS context. */
 export async function findJobCardHolder(
   tx: Tx,
   jobCardId: string,
@@ -159,10 +162,10 @@ export async function findJobCardHolder(
       and(
         eq(invoices.jobCardId, jobCardId),
         isNull(invoices.deletedAt),
-        isNull(invoices.jobCardDuplicateOf),
         notInArray(invoices.status, [...releasedStatuses]),
       ),
     )
+    .orderBy(sql`${invoices.jobCardDuplicateOf} is not null`, invoices.createdAt)
     .limit(1)
   return row
 }

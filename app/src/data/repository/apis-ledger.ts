@@ -37,6 +37,9 @@ export interface JournalEntryInput {
   ref?: string
   narration: string
   lines: JournalEntryLineInput[]
+  /** Sent only after the server refused the entry for leaving a bank or cash
+   *  account below zero and the person confirmed it is meant to. */
+  acknowledgeNegativeBalance?: boolean
 }
 
 export interface JournalEntryLineRow {
@@ -159,7 +162,7 @@ export interface LedgerApi {
    *  attempt is a 409 from the database's own unique index. */
   reverseEntry(
     id: string,
-    input: { reason: string; entryDate?: string },
+    input: { reason: string; entryDate?: string; acknowledgeNegativeBalance?: boolean },
   ): Promise<{ original: string; reversal: JournalEntryRow }>
   periods(months?: number): Promise<{ rows: FiscalPeriodRow[] }>
   /** The close register, the retained-earnings balance and what is closable. */
