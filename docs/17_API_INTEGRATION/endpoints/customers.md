@@ -20,7 +20,7 @@
 | POST | `/api/v1/customer-register/:id/notes` | customers:e | token | — | — | 1 | `server/src/routes/customer-notes.ts` |
 | GET | `/api/v1/customer-register/figures` | customers:v | token | — | — | 1 | `server/src/routes/customer-register.ts` |
 | GET | `/api/v1/customers` | customers:? | token | `customers` | — | 51 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| POST | `/api/v1/customers` | customers:? | token | `customers` | — | 66 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| POST | `/api/v1/customers` | customers:? | token | `customers` | — | 67 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | DELETE | `/api/v1/customers/:id` | customers:? | token | `customers` | — | 14 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/customers/:id` | customers:? | token | `customers` | — | 19 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | PATCH | `/api/v1/customers/:id` | customers:? | token | `customers` | — | 14 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |

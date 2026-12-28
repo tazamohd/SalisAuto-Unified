@@ -271,8 +271,8 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/repair-case-photos/:id/history` | insurance:v | explicit | — | 1 |
 | GET | `/api/v1/repair-case-photos/export` | insurance:? | generated | — | 1 |
 | GET | `/api/v1/repair-cases` | insurance:? | generated | — | 2 |
-| POST | `/api/v1/repair-cases` | insurance:c | explicit | — | 3 |
-| GET | `/api/v1/repair-cases/:id` | insurance:? | generated | — | 1 |
+| POST | `/api/v1/repair-cases` | insurance:c | explicit | — | 4 |
+| GET | `/api/v1/repair-cases/:id` | insurance:? | generated | — | 2 |
 | POST | `/api/v1/repair-cases/:id/close` | insurance:a | explicit | — | 1 |
 | POST | `/api/v1/repair-cases/:id/complete` | insurance:e | explicit | — | 1 |
 | POST | `/api/v1/repair-cases/:id/confirm-references` | insurance:e | explicit | — | 3 |
@@ -298,7 +298,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/repair-cases/:id/verify-holder` | insurance:e | explicit | — | 3 |
 | POST | `/api/v1/repair-cases/:id/void` | insurance:e | explicit | — | 1 |
 | GET | `/api/v1/repair-cases/:id/workspace` | insurance:v | explicit | — | 1 |
-| GET | `/api/v1/repair-cases/export` | insurance:? | generated | — | 1 |
+| GET | `/api/v1/repair-cases/export` | insurance:? | generated | — | 2 |
 | GET | `/api/v1/saved-reports` | accounting:? | generated | — | 3 |
 | POST | `/api/v1/saved-reports` | accounting:? | generated | — | 3 |
 | DELETE | `/api/v1/saved-reports/:id` | accounting:? | generated | — | 2 |

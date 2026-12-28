@@ -271,7 +271,7 @@
 | My-Training | `/my-training` | app | dashboard | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | MISSING | 13 roles | route | IMPLEMENTED |
 | Part-Detail | `/part-detail` | app | inventory | DONE | DONE | DONE | VERIFIED | VERIFIED | DONE | 9 roles | route | PRODUCTION_READY |
 | Goods-Receipt | `/goods-receipt` | app | procurement | DONE | DONE | DONE | VERIFIED | VERIFIED | DONE | 8 roles | route | PRODUCTION_READY |
-| EstimateApproval | `/estimate-approval` | public | ungated | DONE | DONE | DONE | VERIFIED | VERIFIED | DONE | — | route | PRODUCTION_READY |
+| EstimateApproval | `/estimate-approval` | public | ungated | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | — | route | TESTED |
 | WaitingRoomBoard | `/waiting-room` | public | ungated | DONE | DONE | DONE | VERIFIED | VERIFIED | DONE | — | route | PRODUCTION_READY |
 | SharedVehicleHistory | `/shared-vehicle-history` | public | ungated | DONE | DONE | DONE | VERIFIED | VERIFIED | DONE | — | route | PRODUCTION_READY |
 | Dashboard Home | `/dashboard-home` | app | dashboard | DONE | DONE | DONE | VERIFIED | VERIFIED | DONE | 13 roles | route | REDIRECT |

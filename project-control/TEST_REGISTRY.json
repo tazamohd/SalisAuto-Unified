@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1454,
-    "cases": 13900,
+    "suites": 1458,
+    "cases": 13942,
     "byKind": {
       "INVENTORY_INTEGRITY": 516,
       "ACCESSIBILITY": 22,
       "E2E": 1007,
       "FINANCIAL_INTEGRITY": 990,
       "SECURITY": 366,
-      "UNIT_OR_API": 10193,
+      "UNIT_OR_API": 10235,
       "DATA_FIDELITY": 27,
       "CONTRACT": 779
     }
@@ -10968,6 +10968,33 @@
       ]
     },
     {
+      "id": "TS-APP-TESTS-COMPONENT-APPROVAL-LINK-CHANNELS-TEST-TSX",
+      "file": "app/tests/component/approval-link-channels.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "the estimate board’s customer panel",
+        "the customer-approval screen’s send card",
+        "in Arabic, on a phone"
+      ],
+      "cases": [
+        "offers both ways, starting on SMS, and shows only the last four digits",
+        "shows no choice when SMS is the only way",
+        "with no way to send, says so, copies the link instead and keeps the on-behalf signature",
+        "says a draft is now marked as sent when only the link failed, and does not mark it twice",
+        "says a draft is still a draft when it could not be put forward",
+        "offers both ways, starting on SMS, with the last four digits",
+        "shows no choice when SMS is the only way",
+        "copies the link when no message can be sent",
+        "the panel with none"
+      ],
+      "caseCount": 9,
+      "touches": [],
+      "touchesRoles": [
+        "advisor"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-COMPONENT-APPROVAL-LINK-RETRY-TEST-TSX",
       "file": "app/tests/component/approval-link-retry.test.tsx",
       "kind": "UNIT_OR_API",
@@ -17152,6 +17179,7 @@
       ],
       "cases": [
         "sends only the lines left ticked, and shows the accepted total afterwards",
+        "asks for the code of the ticked lines, and for a new one when the ticks change",
         "shows the total the customer accepted when a retry is answered without one",
         "sends every line when none is excluded",
         "refuses to send an approval with every line excluded",
@@ -17162,7 +17190,7 @@
         "tells the customer to call the workshop when codes cannot be sent, not which setting is missing",
         "goes back to the code step when the link no longer holds the proven code"
       ],
-      "caseCount": 10,
+      "caseCount": 11,
       "touches": [
         {
           "method": null,
@@ -21257,7 +21285,7 @@
         "applies a package beside the stored lines",
         "reopens an expired quote with a new date, which then is not sendable until saved",
         "refuses a day that has gone",
-        "sends by a channel choice, shows the number, and opens the printable quote",
+        "sends by a channel choice, shows the number’s last digits, and opens the printable quote",
         "names a line in Arabic first for an Arabic reader, with the English under it",
         "says an unread total and unread lines are unread, with a retry, not zero or none",
         "claims no total, no findings and no estimate for a job card it could not read",
@@ -34473,6 +34501,107 @@
       ]
     },
     {
+      "id": "TS-SERVER-TESTS-APPROVAL-BY-TEXT-FLOW-TEST-TS",
+      "file": "server/tests/approval-by-text-flow.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "the customer approves by text",
+        "a link sent with the old, longer code",
+        "what is refused"
+      ],
+      "cases": [
+        "sends the link, takes a declined line and a signature, and the card moves to repair",
+        "names the whole total when every line is kept, or none is named",
+        "names the whole total when staff send the code from the estimate",
+        "reminds in the registered words, with the hours left",
+        "still opens, takes a code and signs until it expires",
+        "a wrong code does not sign",
+        "an expired link opens nothing and sends no code",
+        "the same link cannot be used twice",
+        "a code for another estimate’s line is never sent",
+        "a number gets five messages an hour, links and codes together"
+      ],
+      "caseCount": 10,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/customers",
+          "norm": "customers"
+        },
+        {
+          "method": "POST",
+          "path": "/jobs",
+          "norm": "jobs"
+        },
+        {
+          "method": "POST",
+          "path": "/jobs/${job._id}/transition",
+          "norm": "jobs/*/transition"
+        },
+        {
+          "method": "POST",
+          "path": "/estimates",
+          "norm": "estimates"
+        },
+        {
+          "method": "POST",
+          "path": "/estimates/${quote.estimateId}/issue-approval-link",
+          "norm": "estimates/*/issue-approval-link"
+        },
+        {
+          "method": "POST",
+          "path": "/public/estimates/${token}/request-otp",
+          "norm": "public/estimates/*/request-otp"
+        },
+        {
+          "method": "POST",
+          "path": "/public/estimates/${token}/sign",
+          "norm": "public/estimates/*/sign"
+        },
+        {
+          "method": "POST",
+          "path": "/public/estimates/${token}/verify-otp",
+          "norm": "public/estimates/*/verify-otp"
+        },
+        {
+          "method": "GET",
+          "path": "/jobs/${quote.jobId}",
+          "norm": "jobs/*"
+        },
+        {
+          "method": "GET",
+          "path": "/public/estimates/${token}",
+          "norm": "public/estimates/*"
+        },
+        {
+          "method": "POST",
+          "path": "/estimates/${quote.estimateId}/approve",
+          "norm": "estimates/*/approve"
+        },
+        {
+          "method": "GET",
+          "path": "/declined-jobs",
+          "norm": "declined-jobs"
+        },
+        {
+          "method": "PATCH",
+          "path": "/estimates/${quote.estimateId}",
+          "norm": "estimates/*"
+        },
+        {
+          "method": "POST",
+          "path": "/estimates/${quote.estimateId}/request-approval-otp",
+          "norm": "estimates/*/request-approval-otp"
+        }
+      ],
+      "touchesRoles": [
+        "advisor",
+        "manager",
+        "test"
+      ]
+    },
+    {
       "id": "TS-SERVER-TESTS-APPROVAL-LINK-REVIEW-TEST-TS",
       "file": "server/tests/approval-link-review.test.ts",
       "kind": "UNIT_OR_API",
@@ -34497,10 +34626,12 @@
         "binds the link to the estimate's customer and revocation evidence to its version",
         "does not remind a fresh link on the next tick",
         "finds a due link under forced RLS and sends a link that actually opens it",
+        "says nothing to a customer who turned estimate texts off, and leaves the link alone",
+        "sends no reminder in the last hour, whose text would have to say 0 hours",
         "sends nothing once the customer signed at the counter, or the estimate changed since the link",
         "leaves the old token live when the provider refuses the reminder"
       ],
-      "caseCount": 13,
+      "caseCount": 15,
       "touches": [
         {
           "method": null,
@@ -34599,7 +34730,7 @@
         "reminder shape"
       ],
       "cases": [
-        "returns a 256-bit token and stamps expires_at 24h out",
+        "returns a 22-letter code and stamps expires_at 24h out",
         "stores only the SHA-256 hash, never the plaintext",
         "invalidates any prior active link for the same estimate",
         "returns the link for a valid token",
@@ -54339,8 +54470,8 @@
         "unconfigured (the default)"
       ],
       "cases": [
-        "sends an Arabic code to the normalised number, and that code verifies",
-        "sends English when asked",
+        "sends one Arabic and English text to the normalised number, and that code verifies",
+        "sends the same registered text when English is asked for",
         "caps each number per hour across campaigns and OTP, answering 429 with retry-after",
         "answers 503 and records the failure when Unifonic refuses",
         "delivers the estimate-approval code with the approval wording",
@@ -58281,9 +58412,10 @@
       "cases": [
         "returns every configuration group from the one source",
         "stops on an invalid value in the base environment",
+        "refuses a code lifetime the registered SMS texts do not state",
         "is true for stage, delivery and production only"
       ],
-      "caseCount": 3,
+      "caseCount": 4,
       "touches": [],
       "touchesRoles": [
         "test"
@@ -63344,6 +63476,95 @@
       "touchesRoles": [
         "owner",
         "manager"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-REGISTERED-SMS-ROUTES-TEST-TS",
+      "file": "server/tests/registered-sms-routes.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "the customer’s own account",
+        "an insurance repair case"
+      ],
+      "cases": [
+        "verifies a number in the T03 words",
+        "activates a new account in the T02 words, then signs in with the T01 words",
+        "changes how they sign in in the T18 words",
+        "asks consent in the T05 words and sign-off in the T06 words, and neither code does the other’s job"
+      ],
+      "caseCount": 4,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/auth/request-otp",
+          "norm": "auth/request-otp"
+        },
+        {
+          "method": "POST",
+          "path": "/public/customers/register",
+          "norm": "public/customers/register"
+        },
+        {
+          "method": "POST",
+          "path": "/public/customers/verify-otp",
+          "norm": "public/customers/verify-otp"
+        },
+        {
+          "method": "POST",
+          "path": "/auth/customer/pin/request-otp",
+          "norm": "auth/customer/pin/request-otp"
+        },
+        {
+          "method": "POST",
+          "path": "/repair-cases",
+          "norm": "repair-cases"
+        },
+        {
+          "method": null,
+          "path": "/repair-cases/${created._id}",
+          "norm": "repair-cases/*"
+        }
+      ],
+      "touchesRoles": [
+        "test",
+        "customer",
+        "accountant"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-REGISTERED-SMS-TEXTS-TEST-TS",
+      "file": "server/tests/registered-sms-texts.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "the registered wording",
+        "the values",
+        "the 10 minutes the texts state",
+        "the approval address",
+        "the approval link code",
+        "the brand"
+      ],
+      "cases": [
+        "is held in templates.ts exactly, letter for letter",
+        "sends the estimate link and its reminder exactly",
+        "takes every value at its longest",
+        "writes the amount in riyals, two decimals, Latin digits",
+        "cuts a workshop name to 30 characters without splitting a letter",
+        "refuses a missing or oversized value and says which",
+        "sends nothing, and spends none of the hourly messages, when a value is missing",
+        "stops the server starting on another lifetime while texts are live",
+        "starts on 10, and on any lifetime when no text is sent",
+        "never sends a text that states the wrong time",
+        "sends the deployment’s own address and warns when it is not the registered one",
+        "is 22 letters and digits, drawn from all 62, and fits the registered value",
+        "is the registered spelling in every text and email",
+        "appears in its old spelling nowhere in the server’s message sources"
+      ],
+      "caseCount": 14,
+      "touches": [],
+      "touchesRoles": [
+        "test"
       ]
     },
     {
@@ -69383,12 +69604,14 @@
       "surface": "server",
       "describes": [
         "one job card, check-in to closed, every gate on",
+        "one job card, check-in to closed, without one text message",
         "each gate refuses its move with its own field (422)",
         "a gate the garage switched off",
         "closing a card by hand (phase 6)"
       ],
       "cases": [
         "walks every stage through its own route and role, and the system makes the three automatic moves",
+        "takes a line the staff declined and a signature recorded on the customer’s behalf",
         "inspection → estimate waits for the finding under review (findingsReviewed)",
         "estimate → repair waits for the shop’s approval after the customer signed (customerApproval)",
         "repair → qc waits for every approved line to be done (workDone)",
@@ -69398,7 +69621,7 @@
         "lets the move through that the gate would have refused",
         "refuses a technician and the QC inspector, holds an advisor and a manager to the gate, and lets the manager close once the garage switched it off"
       ],
-      "caseCount": 9,
+      "caseCount": 10,
       "touches": [
         {
           "method": "POST",
@@ -69544,6 +69767,21 @@
           "method": null,
           "path": "/job-cards/${card.jobId}/delivery-signoff",
           "norm": "job-cards/*/delivery-signoff"
+        },
+        {
+          "method": null,
+          "path": "/estimates/${card.estimateId}/lines/${discs.id}/decline",
+          "norm": "estimates/*/lines/*/decline"
+        },
+        {
+          "method": "GET",
+          "path": "/declined-jobs",
+          "norm": "declined-jobs"
+        },
+        {
+          "method": "POST",
+          "path": "/estimates/${card.estimateId}/sign-on-behalf",
+          "norm": "estimates/*/sign-on-behalf"
         }
       ],
       "touchesRoles": [

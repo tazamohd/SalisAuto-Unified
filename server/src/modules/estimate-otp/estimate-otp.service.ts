@@ -21,7 +21,8 @@ import type { RequestMeta } from '../../http/context'
 import { badRequest, conflict, notFound } from '../../http/errors'
 import * as repo from './estimate-otp.repository'
 import type { EstimateRow } from './estimate-otp.repository'
-import { assertAsShown, assertStillOpen, type ShownEstimate } from './signable-estimate'
+import type { ApprovalTextValues } from '../../integrations/templates'
+import { approvalTextValues, assertAsShown, assertStillOpen, type ShownEstimate } from './signable-estimate'
 
 export type { EstimateRow } from './estimate-otp.repository'
 
@@ -77,7 +78,7 @@ export function requireOwnEstimate(principal: Principal, estimate: { customerId:
   if (!principal.customerId || estimate.customerId !== principal.customerId) throw notFound('Estimate')
 }
 
-/** The estimate and the phone a code is sent to, checked under the caller's
+/** The estimate, the phone a code is sent to and what its text names, checked under the caller's
  *  own scope so a refusal comes before any code is issued. An estimate no
  *  longer on offer gets no code: there is nothing left to sign with it. */
 export async function requestTarget(
@@ -85,7 +86,7 @@ export async function requestTarget(
   principal: Principal,
   ref: string,
   asCustomer: boolean,
-): Promise<{ estimateId: string; phone: string }> {
+): Promise<{ estimateId: string; phone: string; approval: ApprovalTextValues }> {
   const estimate = await loadEstimate(tx, ref)
   if (asCustomer) requireOwnEstimate(principal, estimate)
   assertStillOpen(estimate)
@@ -93,7 +94,9 @@ export async function requestTarget(
   if (!phone) {
     throw badRequest('This estimate has no customer phone on record to send a code to.', 'customerId')
   }
-  return { estimateId: estimate.id, phone }
+  /* This path signs the whole estimate, so the text names its whole total. */
+  const approval = approvalTextValues(estimate.totalHalalas, await repo.findWorkshopName(tx, estimate.orgId))
+  return { estimateId: estimate.id, phone, approval }
 }
 
 /** The audit row for a code sent. The code is never in it. */

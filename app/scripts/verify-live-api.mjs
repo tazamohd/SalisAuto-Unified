@@ -559,9 +559,10 @@ async function main() {
     body: '{}',
   })
   const link = await json(linkRes)
+  // 22 characters: the registered SMS text carries the code in at most 30.
   check(
     'the approval link is issued with a one-time token',
-    linkRes.status === 201 && typeof link?.token === 'string' && link.token.length >= 32,
+    linkRes.status === 201 && typeof link?.token === 'string' && link.token.length === 22,
     `status ${linkRes.status}`,
   )
 

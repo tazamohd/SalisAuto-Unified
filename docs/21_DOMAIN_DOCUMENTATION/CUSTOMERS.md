@@ -73,7 +73,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/customer-register/:id/notes` | customers:e | explicit | — | 1 |
 | GET | `/api/v1/customer-register/figures` | customers:v | explicit | — | 1 |
 | GET | `/api/v1/customers` | customers:? | generated | — | 51 |
-| POST | `/api/v1/customers` | customers:? | generated | — | 66 |
+| POST | `/api/v1/customers` | customers:? | generated | — | 67 |
 | DELETE | `/api/v1/customers/:id` | customers:? | generated | — | 14 |
 | GET | `/api/v1/customers/:id` | customers:? | generated | — | 19 |
 | PATCH | `/api/v1/customers/:id` | customers:? | generated | — | 14 |

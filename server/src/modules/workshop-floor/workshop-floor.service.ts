@@ -45,7 +45,7 @@ export type AuditMeta = Partial<RequestMeta>
  *  blocked by anything; they are finished. */
 const FLOOR_STAGES: readonly JobStage[] = ['checkin', 'inspection', 'estimate', 'repair', 'qc', 'delivery']
 
-/** 32 bytes — the approval link's entropy (`APPROVAL_TOKEN_BYTES`). */
+/** 32 bytes: a wall display's link stays up for months. */
 const DISPLAY_TOKEN_BYTES = 32
 
 const sha256 = (value: string) => createHash('sha256').update(value).digest('hex')
