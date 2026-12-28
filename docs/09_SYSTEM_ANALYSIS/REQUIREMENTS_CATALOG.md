@@ -12,7 +12,7 @@
 
 # Requirements catalogue
 
-**Status:** GENERATED · **Sources as of:** 2026-12-28 · 423 requirements
+**Status:** GENERATED · **Sources as of:** 2026-12-28 · 424 requirements
 
 ## What these requirements are, and what they are not
 
@@ -37,7 +37,7 @@ It does **not** answer: *what did the business ask for, and did we build it.* Th
 | ID | Statement | Capability | Endpoints | Screens | Evidence |
 | --- | --- | --- | --- | --- | --- |
 | FR-WORKSHOP-001 | The system provides workshop operations through 51 screens and 320 API endpoints, gated by the `jobcards`, `appointments`, `estimates`, `signonbehalf` permission modules. | CAP-WORKSHOP | 320 | 51 | `project-control/CAPABILITY_REGISTRY.json` |
-| FR-CUSTOMERS-001 | The system provides customer management through 5 screens and 34 API endpoints, gated by the `customers` permission module. | CAP-CUSTOMERS | 34 | 5 | `project-control/CAPABILITY_REGISTRY.json` |
+| FR-CUSTOMERS-001 | The system provides customer management through 5 screens and 39 API endpoints, gated by the `customers` permission module. | CAP-CUSTOMERS | 39 | 5 | `project-control/CAPABILITY_REGISTRY.json` |
 | FR-VEHICLES-001 | The system provides vehicle management through 19 screens and 135 API endpoints, gated by the `vehicles` permission module. | CAP-VEHICLES | 135 | 19 | `project-control/CAPABILITY_REGISTRY.json` |
 | FR-INVENTORY-001 | The system provides parts and inventory through 13 screens and 75 API endpoints, gated by the `inventory` permission module. | CAP-INVENTORY | 75 | 13 | `project-control/CAPABILITY_REGISTRY.json` |
 | FR-PROCUREMENT-001 | The system provides procurement through 17 screens and 40 API endpoints, gated by the `procurement` permission module. | CAP-PROCUREMENT | 40 | 17 | `project-control/CAPABILITY_REGISTRY.json` |
@@ -157,6 +157,7 @@ Each one names what measures it. An NFR with nothing measuring it would be an as
 | DR-FLEET-ESTIMATE-DECISIONS | `fleet_estimate_decisions` holds 16 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
 | DR-FUEL-LOGS | `fuel_logs` holds 20 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
 | DR-CUSTOMERS | `customers` holds 22 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
+| DR-CUSTOMER-NOTES | `customer_notes` holds 12 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
 | DR-VEHICLES | `vehicles` holds 26 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
 | DR-VEHICLE-PARTIES | `vehicle_parties` holds 18 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
 | DR-VEHICLE-HISTORY-SHARES | `vehicle_history_shares` holds 18 columns, is tenant-scoped on `org_id` and is protected by row-level security. |

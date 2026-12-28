@@ -112,7 +112,7 @@ describe('Customers — row actions', () => {
 
     const call = await screen.findByRole('link', { name: 'Call Ahmed Al-Rashid' })
     expect(call).toHaveAttribute('href', 'tel:+966552104471')
-    expect(screen.getByRole('link', { name: 'Open Ahmed Al-Rashid' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'Open profile Ahmed Al-Rashid' })).toHaveAttribute(
       'href',
       '/customer-detail?id=C1',
     )
@@ -121,7 +121,7 @@ describe('Customers — row actions', () => {
   it('drops Call where contact details are redacted for the role', async () => {
     renderWithProviders(<Customers />, { role: 'technician', route: '/customers' })
 
-    await screen.findByRole('link', { name: 'Open Ahmed Al-Rashid' })
+    await screen.findByRole('link', { name: 'Open profile Ahmed Al-Rashid' })
     expect(screen.queryByRole('link', { name: /^Call / })).not.toBeInTheDocument()
   })
 })
@@ -133,7 +133,7 @@ describe('Customers — Import', () => {
     ['manager', false],
   ] as const)('is a way to the data import screen only for a role that may run one (%s)', async (role, shown) => {
     renderWithProviders(<Customers />, { role, route: '/customers' })
-    await screen.findByRole('link', { name: 'Open Ahmed Al-Rashid' })
+    await screen.findByRole('link', { name: 'Open profile Ahmed Al-Rashid' })
 
     const link = screen.queryByRole('link', { name: 'Import' })
     if (shown) expect(link).toHaveAttribute('href', '/data-import-export')

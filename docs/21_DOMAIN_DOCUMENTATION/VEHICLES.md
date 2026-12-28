@@ -116,7 +116,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/odometer-readings/:id/history` | vehicles:v | explicit | — | 1 |
 | GET | `/api/v1/odometer-readings/export` | vehicles:? | generated | — | 1 |
 | GET | `/api/v1/service-reminders` | vehicles:v | explicit | — | 1 |
-| POST | `/api/v1/service-reminders` | vehicles:c | explicit | — | 2 |
+| POST | `/api/v1/service-reminders` | vehicles:c | explicit | — | 3 |
 | POST | `/api/v1/service-reminders/:id/send` | vehicles:e | explicit | — | 1 |
 | PATCH | `/api/v1/service-reminders/:id/status` | vehicles:e | explicit | — | 1 |
 | GET | `/api/v1/storage-slots` | vehicles:? | generated | — | 1 |
@@ -178,7 +178,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/vehicle-storage/items` | vehicles:c | explicit | — | 2 |
 | POST | `/api/v1/vehicle-storage/items/:id/release` | vehicles:e | explicit | — | 1 |
 | GET | `/api/v1/vehicle-storage/summary` | vehicles:v | explicit | — | 1 |
-| GET | `/api/v1/vehicles` | vehicles:? | generated | — | 32 |
+| GET | `/api/v1/vehicles` | vehicles:? | generated | — | 33 |
 | POST | `/api/v1/vehicles` | vehicles:? | generated | — | 44 |
 | DELETE | `/api/v1/vehicles/:id` | vehicles:? | generated | — | 7 |
 | GET | `/api/v1/vehicles/:id` | vehicles:? | generated | — | 12 |

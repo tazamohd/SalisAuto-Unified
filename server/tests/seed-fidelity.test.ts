@@ -48,7 +48,7 @@ const FIXTURES: Record<string, readonly unknown[]> = {
   appointmentSeries: [],
   estimates: T.ESTIMATES,
   /** Without `last`, the design's words ("2 weeks ago"): the API sends the date
-   *  of the last job card instead (0220), pinned in tests/customer-activity.test.ts.
+   *  of the last job card instead (0221), pinned in tests/customer-activity.test.ts.
    *  `vehicles` is likewise the cars the seed holds, not the design's figure. */
   customers: T.CUSTOMERS.map(({ last: _words, ...customer }) => ({
     ...customer,

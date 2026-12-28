@@ -2133,6 +2133,12 @@ orchestrator commits. Class A, a reskin. The board's name and the registry's are
   filter counts are one-row reads of the server's `page.total`, shown with «+» when that total
   is a lower bound. Nothing is computed from the page on screen.
 
+**Later (2026-12-28, BOARD-011).** `GET /customer-register` now serves most of what this section
+lists as omitted: the four figures, the due and balance views, the balance column, the car by
+name and plate, plate search, and the In shop, Service due and loyalty tier tags. The orange
+action opens `/customers/new`; «Add Customer» stays beside it. What still differs is on the
+BOARD-011 card in `docs/tasks/08-customers-vehicles-and-crm.md`.
+
 **Omitted, because nothing can serve them:**
 
 - «نشطون 90 يوماً · Active 90 days» figure — the customer row carries `last` as a display label;

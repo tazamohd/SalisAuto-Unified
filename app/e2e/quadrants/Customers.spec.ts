@@ -10,8 +10,9 @@ import { expectDialogClean, expectNoEndpointText } from '../not-available'
  *
  *  SCOPE. Both compositions, on the demo build, as the owner. The «Active 90
  *  days» and «Service due» figures, the balance filter and column, and the
- *  «In shop», «VIP» and «Due» tags are deliberately absent; see WAVE-0,
- *  *Customers*. The demo build has no API, so Import (a way to the data import
+ *  «In shop», tier and «Service due» tags need the server's visits, reminders
+ *  and invoices, so they are absent here and covered by
+ *  `e2e/live/customers-register.spec.ts`. The demo build has no API, so Import (a way to the data import
  *  screen) is not offered there either.
  *
  *  NOTHING IS LOCATED BY A LABEL — every string on screen is translated.
@@ -72,6 +73,8 @@ test.describe('Customers — desktop', () => {
       await expect(main.getByRole('radio', { checked: true })).toHaveCount(1)
       await expect(main.locator('input[type="search"]')).toHaveCount(1)
       await expect(main.locator('table')).toHaveCount(1)
+      // The board's orange action: a customer and their car on one page.
+      await expect(main.locator('a[href="/customers/new"]')).toHaveCount(1)
       // Every row opens the customer's profile.
       await expect(main.locator('tbody a[href^="/customer-detail?"]').first()).toBeVisible()
       await expectNoEndpointText(page)
