@@ -75,14 +75,11 @@ import {
  *  page-size ceiling, then narrowed to the exact name or id — so they list this
  *  customer's records wherever they sit in the collection, not only page 1.
  *
- *  Not drawn because nothing holds them (design gaps, see the port report):
- *  the VIP tier (no loyalty tier on the customer row — the account type takes
- *  the slot), the preferred channel and language line, WhatsApp (no
- *  staff-initiated WhatsApp action exists), the internal notes tab (no table
- *  stores a staff note about a customer), the maintenance suggestion card (no
- *  service-interval source) and the PDPL consent panel (the consent register
- *  is org-wide under `compliance`, with no per-customer read; and marketing
- *  consent is the customer's own grant, which staff may not flip for them).
+ *  Not drawn: the internal notes tab (no table stores a staff note about a
+ *  customer), and the preferred channel and consent panel (staff have no
+ *  per-customer read of either; marketing consent is the customer's own grant,
+ *  which staff may not flip for them). WhatsApp opens a chat on the staff
+ *  member's own device; nothing is sent from here.
  *
  *  Kept from the screen before the port, because the boards do not draw them
  *  and they are what this screen was for: Delete, Book appointment and the
