@@ -3632,6 +3632,7 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
+        "customer-register",
         "customers"
       ],
       "crud": {

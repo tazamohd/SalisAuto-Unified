@@ -12,11 +12,11 @@
 
 # Domain — Customer management
 
-**Status:** GENERATED · **Capability:** CAP-CUSTOMERS · **Sources as of:** 2026-12-27
+**Status:** GENERATED · **Capability:** CAP-CUSTOMERS · **Sources as of:** 2026-12-28
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-RETENTION** (Retain customers). It comprises 5 screens, 34 API endpoints and 3 entities, gated by the `customers` permission module.
+This domain serves the objective **OBJ-RETENTION** (Retain customers). It comprises 5 screens, 36 API endpoints and 3 entities, gated by the `customers` permission module.
 
 
 ## Actors
@@ -67,11 +67,13 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 
 | Method | Path | Permission | Kind | Idempotent | Tests |
 | --- | --- | --- | --- | --- | --- |
-| GET | `/api/v1/customers` | customers:? | generated | — | 49 |
-| POST | `/api/v1/customers` | customers:? | generated | — | 62 |
-| DELETE | `/api/v1/customers/:id` | customers:? | generated | — | 11 |
-| GET | `/api/v1/customers/:id` | customers:? | generated | — | 16 |
-| PATCH | `/api/v1/customers/:id` | customers:? | generated | — | 11 |
+| GET | `/api/v1/customer-register` | customers:v | explicit | — | 6 |
+| GET | `/api/v1/customer-register/figures` | customers:v | explicit | — | 1 |
+| GET | `/api/v1/customers` | customers:? | generated | — | 51 |
+| POST | `/api/v1/customers` | customers:? | generated | — | 64 |
+| DELETE | `/api/v1/customers/:id` | customers:? | generated | — | 13 |
+| GET | `/api/v1/customers/:id` | customers:? | generated | — | 18 |
+| PATCH | `/api/v1/customers/:id` | customers:? | generated | — | 13 |
 | GET | `/api/v1/customers/:id/history` | customers:v | explicit | — | 1 |
 | POST | `/api/v1/customers/:id/portal-access` | customers:e | explicit | — | 4 |
 | POST | `/api/v1/customers/bulk-delete` | customers:? | generated | — | 3 |
@@ -171,7 +173,7 @@ stateDiagram-v2
 | Fact | Source |
 | --- | --- |
 | Entities and columns | `server/src/db/schema/` |
-| Endpoints and guards | `server/src/routes/collections.ts (generated from server/src/registry.ts)`, `server/src/routes/history.ts`, `server/src/auth/routes.ts`, `server/src/routes/fleets.ts` |
+| Endpoints and guards | `server/src/routes/customer-register.ts`, `server/src/routes/collections.ts (generated from server/src/registry.ts)`, `server/src/routes/history.ts`, `server/src/auth/routes.ts` |
 | Permissions | `packages/contract/src/rbac.ts` |
 | Rules | `packages/contract/src/rules/customer-booking.ts` |
 | Screens | `project-control/MASTER_REGISTRY.json` |

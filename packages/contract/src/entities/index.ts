@@ -249,3 +249,5 @@ export * from './employee-cost'
 /* BOARD-049: the technicians and bays board. */
 export * from './technician-board'
 export * from './technician-kpis'
+/* BOARD-011: the staff customer list and its figures. */
+export * from './customer-register'

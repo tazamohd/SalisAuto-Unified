@@ -1191,3 +1191,5 @@ port, adapter, credential, `gov_integrations` row or endpoint was added.
 **Phone sign-in and its code step (BOARD-001, BOARD-002), checked, 2026-12-28** — none found, none added; no row in the table above changed. Codes still go through the message transport the server already has, and the live test reads them from the development log.
 
 **Workshop setup wizard (BOARD-003), checked, 2026-12-28** — none found, none added; no row in the table above changed. The CR and VAT fields check the shape of the number only; nothing is sent to a registry.
+
+**Customer list with plates, visits and balances (BOARD-011), checked, 2026-12-28** — none found, none added; no row in the table above changed. Every figure is read from our own tables.
