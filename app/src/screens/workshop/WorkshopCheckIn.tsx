@@ -118,9 +118,9 @@ function CheckInForm() {
   const navigate = useNavigate()
   const toast = useToast()
   /* Whether the URL names a card. The sidebar's «رحلة العمل» opens this
-   * route bare; the first card on file then loads as the design draws it,
-   * and the picker strip below offers the rest — including raising a new
-   * one — instead of pretending bare meant "nothing to check in". */
+   * route bare; the page is then the picker, with the way to raise a new
+   * card. Only the demo build, which cannot save, draws its first card under
+   * the picker strip (API-043). */
   const [params] = useSearchParams()
   const requested = params.get('id')
   /* The card's customer and vehicle by the ids the card carries, and by name

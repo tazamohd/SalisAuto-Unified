@@ -1161,3 +1161,25 @@ port, adapter, credential, `gov_integrations` row or endpoint was added.
 **The VAT period of a sale, reviewed against the published rules, 2026-12-26** — two rows **touched**: **G-24 (VAT return)** and **G-06 (ZATCA e-invoicing)**; none added. No VAT code, XML, hash chain or QR was changed and nothing was called; the documents were read from ZATCA's public site. Our code stops at `taxReturn` in `server/src/modules/finance/finance-reports.service.ts`, which returns each invoice and each note by its own issue instant on Riyadh days. Four open questions for the tax adviser (advance payments, work finished before the period it is invoiced in, notes issued after their cause, cash accounting and government supplies): `docs/gov-access/zatca-tax-mode.md` §4a. Would use the answers: the VAT return screen and its export, Register Payment (on-account money), job completion, and credit and debit note issue.
 
 **Collected cash by the invoice's branch (migration 0216), checked, 2026-12-26** — none found, none added; no row in the table above changed. It is a management report over the workshop's own payments. The VAT return, the e-invoice and the ledger do not read it.
+
+**Technician workload counted from job cards (LIVE-D07), checked, 2026-12-26** — none found, none added; no row in the table above changed. The count is the workshop's own job cards.
+
+**Technicians list writes, customers booking only through their own page, and customers' records at every branch (migration 0217), checked, 2026-12-26** — none found, none added; no row in the table above changed. All three are the workshop's own records; card payments still go through the existing payment port.
+
+**Removing a technician at the moment they are given work, checked, 2026-12-26** — none found, none added; no row in the table above changed. It is a lock inside the workshop's own database.
+
+**Job screens that act only on the chosen job card (API-043), checked, 2026-12-26** — none found, none added; no row in the table above changed. The screens read the workshop's own job cards.
+
+**Replaced parts, their warranty claims, and vehicle and customer histories (API-044), checked, 2026-12-27** — none found, none added; no row in the table above changed. A claim is a record in the workshop's own database; nothing is sent to a supplier or manufacturer.
+
+**One job card, one status on every view (SAL-08), checked, 2026-12-27** — none found, none added; no row in the table above changed. The dashboards read the workshop's own job cards.
+
+**Approval links without an estimate, empty job-card sections, and the Arabic job search (SAL-12, SAL-22, SAL-23), checked, 2026-12-27** — none found, none added; no row in the table above changed. The pages read the workshop's own estimates and job cards.
+
+**Estimate page opened with no estimate chosen (API-043 follow-up), checked, 2026-12-27** — none found, none added; no row in the table above changed. The page reads the workshop's own estimates.
+
+**Fleet, customer, vehicle, driver, lead, feedback and purchasing pages opened with no record chosen (API-043 follow-up), checked, 2026-12-27** — none found, none added; no row in the table above changed. The pages read the workshop's own records.
+
+**Workshop setup and the business registration (FIX-013), checked, 2026-12-27** — none found, none added; no row in the table above changed. Setup saves the workshop's own details and never submits the registration behind row G-05; it links to the form that does.
+
+**Manual call logging and finding a caller by number (API-009), checked, 2026-12-27** — none found, none added; no row in the table above changed. A call is still typed in by hand and nothing dials or rings (G-17 is untouched). The number search uses the phone key the customer record already holds (**G-07**), and stores nothing new.

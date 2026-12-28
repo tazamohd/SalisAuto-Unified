@@ -49,8 +49,8 @@ export function PurchaseAgentInventory() {
   const lowStockCount = parts.filter((p) => p.stock <= p.reorder).length
 
   const kpis = [
-    { label: t('Total SKUs'), value: parts.length.toLocaleString(), icon: 'Package', bg: 'var(--tint-blue)', fg: 'var(--salis-blue)' },
-    { label: t('Units on Hand'), value: totalUnits.toLocaleString(), icon: 'Boxes', bg: 'var(--tint-bright)', fg: 'var(--salis-bright-ink)' },
+    { label: t('Total SKUs'), value: parts.length.toLocaleString('en-US'), icon: 'Package', bg: 'var(--tint-blue)', fg: 'var(--salis-blue)' },
+    { label: t('Units on Hand'), value: totalUnits.toLocaleString('en-US'), icon: 'Boxes', bg: 'var(--tint-bright)', fg: 'var(--salis-bright-ink)' },
     { label: t('Inventory Value'), value: formatHalalas(totalValueHalalas), icon: 'DollarSign', bg: 'var(--tint-blue)', fg: 'var(--salis-blue)' },
     { label: t('Low Stock Alerts'), value: String(lowStockCount), icon: 'AlertTriangle', bg: 'var(--tint-orange)', fg: 'var(--salis-orange-ink)' },
   ]
@@ -58,7 +58,7 @@ export function PurchaseAgentInventory() {
   const columns: Column<Part>[] = [
     { header: t('Part Name'), cell: (p) => p.name },
     { header: t('Part #'), cell: (p) => p.sku, code: true },
-    { header: t('Qty'), cell: (p) => p.stock.toLocaleString() },
+    { header: t('Qty'), cell: (p) => p.stock.toLocaleString('en-US') },
     { header: t('Reorder Lvl'), cell: (p) => p.reorder },
     { header: t('Unit Price'), cell: (p) => <Money halalas={priceHalalasOf(p)} /> },
     { header: t('Status'), cell: (p) => <Badge background={statusStyle[statusOf(p)].bg} color={statusStyle[statusOf(p)].fg}>{t(statusOf(p))}</Badge> },
@@ -91,7 +91,7 @@ export function PurchaseAgentInventory() {
           <>
             <MobileCardHeader title={p.name} trailing={<Badge background={statusStyle[statusOf(p)].bg} color={statusStyle[statusOf(p)].fg}>{t(statusOf(p))}</Badge>} />
             <MobileCardRow label={t('Part #')}>{p.sku}</MobileCardRow>
-            <MobileCardRow label={t('Qty on Hand')}>{p.stock.toLocaleString()}</MobileCardRow>
+            <MobileCardRow label={t('Qty on Hand')}>{p.stock.toLocaleString('en-US')}</MobileCardRow>
             <MobileCardRow label={t('Unit Price')}><Money halalas={priceHalalasOf(p)} /></MobileCardRow>
           </>
         )}

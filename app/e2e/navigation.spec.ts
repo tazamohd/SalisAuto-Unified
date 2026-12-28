@@ -154,8 +154,11 @@ test.describe('Public routes load without auth', () => {
 })
 
 test.describe('Role-based nav visibility', () => {
-  /** Only test roles that reach the dashboard with an aside. Some roles
-   *  (like cashier) may redirect or render a different shell. */
+  /** Every role here reaches the dashboard with the operational sidebar. The
+   *  viewport is pinned so the mobile project draws it too, and a missing
+   *  sidebar fails rather than skipping the assertion. */
+  test.use({ viewport: { width: 1280, height: 720 } })
+
   const cases: { role: string; group: string; visible: boolean }[] = [
     { role: 'owner', group: 'ACCOUNTING', visible: true },
     { role: 'technician', group: 'ACCOUNTING', visible: false },
@@ -168,12 +171,7 @@ test.describe('Role-based nav visibility', () => {
       await seedRole(ctx, role)
       const page = await ctx.newPage()
       await gotoReady(page, '/dashboard')
-      const asideCount = await page.locator('aside').count()
-      if (asideCount === 0) {
-        // This role does not render the operational sidebar — skip the check
-        await ctx.close()
-        return
-      }
+      await expect(page.locator('aside')).toBeVisible()
       const sidebar = await page.locator('aside').innerText()
       if (visible) {
         expect(sidebar.toUpperCase()).toContain(group)

@@ -12,7 +12,7 @@
 
 # Domain — Administration and platform
 
-**Status:** GENERATED · **Capability:** CAP-PLATFORM · **Sources as of:** 2026-12-26
+**Status:** GENERATED · **Capability:** CAP-PLATFORM · **Sources as of:** 2026-12-27
 
 ## Purpose and scope
 
@@ -86,7 +86,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | DELETE | `/api/v1/admin/feature-flags/:key` | admin:d | explicit | — | 1 |
 | PUT | `/api/v1/admin/feature-flags/:key` | admin:e | explicit | — | 1 |
 | GET | `/api/v1/admin/rbac-matrix` | admin:v | explicit | — | 1 |
-| POST | `/api/v1/admin/rbac-matrix` | admin:c | explicit | — | 1 |
+| POST | `/api/v1/admin/rbac-matrix` | admin:c | explicit | — | 2 |
 | GET | `/api/v1/admin/rbac-matrix/:id/history` | admin:v | explicit | — | 1 |
 | GET | `/api/v1/admin/rbac-matrix/:module` | admin:v | explicit | — | 1 |
 | DELETE | `/api/v1/admin/rbac-matrix/:module/:role` | admin:d | explicit | — | 3 |
@@ -97,7 +97,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/admin/sso` | admin:v | explicit | — | 1 |
 | PUT | `/api/v1/admin/sso` | admin:e | explicit | — | 2 |
 | GET | `/api/v1/admin/staff` | admin:v | explicit | — | 3 |
-| POST | `/api/v1/admin/staff` | admin:c | explicit | — | 12 |
+| POST | `/api/v1/admin/staff` | admin:c | explicit | — | 13 |
 | PATCH | `/api/v1/admin/staff/:id/expiry` | admin:e | explicit | — | 1 |
 | POST | `/api/v1/admin/staff/:id/reset-password` | admin:e | explicit | — | 3 |
 | GET | `/api/v1/admin/user-access-grants` | admin:v | explicit | — | 1 |
@@ -258,7 +258,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/parts-network/requests/export` | network:? | generated | — | 4 |
 | GET | `/api/v1/platform/audit` | — | explicit | — | 1 |
 | GET | `/api/v1/platform/impersonation` | — | explicit | — | 1 |
-| POST | `/api/v1/platform/impersonation` | — | explicit | — | 1 |
+| POST | `/api/v1/platform/impersonation` | — | explicit | — | 2 |
 | DELETE | `/api/v1/platform/impersonation/:id` | — | explicit | — | 1 |
 | GET | `/api/v1/platform/organizations` | — | explicit | — | 3 |
 | GET | `/api/v1/platform/organizations/:id` | — | explicit | — | 1 |
@@ -275,12 +275,12 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/portal/fleet/estimates/:id/decision` | (persona: CUSTOMER):e | explicit | — | 1 |
 | GET | `/api/v1/portal/fleet/overview` | (persona: CUSTOMER):v | explicit | — | 1 |
 | GET | `/api/v1/procurement/reports/price-compare` | network:v | explicit | — | 2 |
-| GET | `/api/v1/public/estimates/:token` | — | explicit | — | 9 |
+| GET | `/api/v1/public/estimates/:token` | — | explicit | — | 11 |
 | GET | `/api/v1/public/estimates/:token/photos/:photoId` | — | explicit | — | 1 |
-| POST | `/api/v1/public/estimates/:token/quote` | — | explicit | — | 2 |
-| POST | `/api/v1/public/estimates/:token/request-otp` | — | explicit | — | 4 |
-| POST | `/api/v1/public/estimates/:token/sign` | — | explicit | — | 3 |
-| POST | `/api/v1/public/estimates/:token/verify-otp` | — | explicit | — | 4 |
+| POST | `/api/v1/public/estimates/:token/quote` | — | explicit | — | 3 |
+| POST | `/api/v1/public/estimates/:token/request-otp` | — | explicit | — | 5 |
+| POST | `/api/v1/public/estimates/:token/sign` | — | explicit | — | 4 |
+| POST | `/api/v1/public/estimates/:token/verify-otp` | — | explicit | — | 5 |
 | GET | `/api/v1/public/vehicle-history/:token` | — | explicit | — | 1 |
 | GET | `/api/v1/public/waiting-room/:token` | — | explicit | — | 1 |
 | GET | `/api/v1/registration` | admin:v | explicit | — | 1 |

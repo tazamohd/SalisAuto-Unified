@@ -28,6 +28,7 @@ import { DraftLinesEditor } from './DraftLinesEditor'
 import { EstimateCustomerPanel } from './EstimateCustomerPanel'
 import { EstimateLineTables } from './EstimateLineTables'
 import { ValidityEditor, ValidityLine } from './EstimateValidity'
+import { ChosenJob } from './ChosenJob'
 import { StageNotice } from './StageNotice'
 import { useJobCustomer, useJobVehicle } from './jobLinks'
 import { useJobStage } from './useJobStage'
@@ -70,6 +71,14 @@ const SEVERITY_LABEL: Record<string, string> = {
 }
 
 export function WorkshopEstimate() {
+  return (
+    <ChosenJob screen="estimate">
+      <EstimateForJob />
+    </ChosenJob>
+  )
+}
+
+function EstimateForJob() {
   const { t, rtl } = usePreferences()
   const { can, canApprove, fieldHidden, roleMeta } = useSession()
   const toast = useToast()
@@ -83,13 +92,7 @@ export function WorkshopEstimate() {
 
   const jobId = stage.job?._id
   const estimates = useCollection('estimates', { filter: { jobCardId: jobId ?? '' } }, { enabled: Boolean(jobId) })
-  /* While "Create the estimate" is in flight, useCreate puts the request body
-   * into every estimates list as an `_optimistic` row: no code, no status, no
-   * totals — and not filtered to this card. The screen shows only an estimate
-   * the server returned, so the create panel stays up until it has one. */
-  const estimateRows = ((estimates.data ?? []) as readonly Estimate[]).filter(
-    (row) => !(row as { _optimistic?: boolean })._optimistic,
-  )
+  const estimateRows = (estimates.data ?? []) as readonly Estimate[]
   /* A card can hold several: a rejected quote and the one raised after it, or
    * extra work quoted once the first was signed. The list is oldest first, and
    * the one being worked on is the newest that was not rejected. */
@@ -423,7 +426,11 @@ export function WorkshopEstimate() {
             onRetry={() => void jobFindings.refetch()}
           />
         ) : cardUnread ? (
-          <EmptyState icon="SearchCheck" title="The findings could not be loaded." />
+          <EmptyState
+            icon="SearchCheck"
+            title={t('The findings could not be loaded.')}
+            description={t('The job card could not be read, so its findings are not known.')}
+          />
         ) : openFindings.length === 0 ? (
           <EmptyState
             icon="SearchCheck"

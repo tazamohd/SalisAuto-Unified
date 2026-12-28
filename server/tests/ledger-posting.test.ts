@@ -65,7 +65,7 @@ async function draftInvoice(bearer: string, overrides: Record<string, unknown> =
     bearer,
     {
       customerName: 'Ledger Test Customer',
-      dueDate: '2026-12-31',
+      dueDate: '2031-12-31',
       lines: [{ description: 'Labour', kind: 'labour', qty: 1, unitPriceHalalas: 100_000 }],
       ...overrides,
     },

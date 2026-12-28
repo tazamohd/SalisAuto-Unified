@@ -8,7 +8,7 @@
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import * as T from '../../app/src/data/generated/tables'
-import { TRAINING_COURSE_FIXTURE, WAREHOUSE_ZONE_FIXTURE } from '../../app/src/data/repository/mock'
+import { TECHNICIAN_FIXTURE, TRAINING_COURSE_FIXTURE, WAREHOUSE_ZONE_FIXTURE } from '../../app/src/data/repository/mock'
 import { SEED_COHERENCE_EXTRAS } from '../scripts/seed'
 import { COLLECTIONS } from '../src/registry'
 import { WORKSHOP_OPS_COLLECTIONS } from '../src/registry/domains/workshop-ops'
@@ -69,7 +69,9 @@ const FIXTURES: Record<string, readonly unknown[]> = {
    *  `employees` fixture is empty by design, so every seeded enrolment is a
    *  declared coherence extra. */
   trainingEnrolments: [],
-  technicians: T.TECHS,
+  /* The design's four, the people its appointment board also names, and a
+   * workload counted from the job cards rather than typed (LIVE-D07). */
+  technicians: TECHNICIAN_FIXTURE,
   services: T.SERVICES,
   /** The same eight whole (0204). The design gives them no time or price, and
    *  the seed makes none up. */

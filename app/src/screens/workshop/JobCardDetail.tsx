@@ -28,6 +28,7 @@ import { CloseJobCardButton } from './CloseJobCard'
 import { isJobStage, railIndexFor, railLabelFor, jobStatusFor, nextStageOf, stageScreenFor, type JobRow, type JobStatusSummary } from './stages'
 import { useJobStage } from './useJobStage'
 import { AdvanceButton, JobCardMenu } from './JobCardHeaderActions'
+import { ChosenJob } from './ChosenJob'
 import { StageNotice } from './StageNotice'
 import { jobDeletable } from './job-delete'
 import { isAccessRefusal } from './job-card-access'
@@ -100,6 +101,14 @@ function readOf(
  *  `project-control/design-port/WAVE-0.md` with the reason.
  */
 export function JobCardDetail() {
+  return (
+    <ChosenJob screen="repair">
+      <JobCardForJob />
+    </ChosenJob>
+  )
+}
+
+function JobCardForJob() {
   const { t, language } = usePreferences()
   const { can, fieldHidden, role } = useSession()
   const navigate = useNavigate()
@@ -110,9 +119,10 @@ export function JobCardDetail() {
   /* Fetched by the id the link carries — the server resolves the job's code
    * (`JOB…`) or its ULID. Never found in `useCollection('jobs')`, which is
    * page 1 of 25: a job card past it was "not found" after a reload
-   * (DEF-002). No id shows the first job, as the design does. */
+   * (DEF-002). With no id `ChosenJob` offers the cards; only the demo build
+   * shows its first card (API-043). */
   const requested = params.get('id')
-  const jobs = useRecord('jobs', requested)
+  const jobs = useRecord('jobs', requested, { orFirst: !isLive })
   const job = jobs.data as JobRow | undefined
 
   /* The links the API models: an invoice names its job card, a line names its
@@ -436,7 +446,7 @@ export function JobCardDetail() {
           <PartsPanel parts={issuedRows} read={partsRead} />
           {/* The replaced parts' warranties belong to the Parts section above:
             * a sub-heading, so the page keeps the board's six sections. */}
-          {chosen ? <PartWarrantyPanel jobCardId={job._id} lines={shared.lines} headingLevel={3} /> : null}
+          {chosen ? <PartWarrantyPanel jobCardId={job._id} lines={shared.lines} closed={job.stage === 'closed'} headingLevel={3} /> : null}
         </div>
         <aside className="flex min-w-0 flex-[1_1_320px] flex-col gap-6" aria-label={t('Summary')}>
           <CustomerPanel job={job} customer={customer} vehicle={vehicle} estimate={approvedEstimate} hideContact={hideContact} />
@@ -682,7 +692,7 @@ function MobileLayout({
 
         <ServicesPanel job={job} />
         <PartsPanel parts={issuedParts} read={partsRead} />
-        {chosen ? <PartWarrantyPanel jobCardId={job._id} lines={lines} /> : null}
+        {chosen ? <PartWarrantyPanel jobCardId={job._id} lines={lines} closed={job.stage === 'closed'} /> : null}
         <CostSummary invoice={invoice} invoiceRead={invoiceRead} job={job} heading />
         <CustomerPanel job={job} customer={customer} vehicle={vehicle} estimate={estimate} hideContact={hideContact} />
         {requestParts}

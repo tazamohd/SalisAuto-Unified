@@ -21,7 +21,7 @@ import { markPlatformReadRecorded, notePlatformRead } from '../audit/platform-re
 import type { Database } from '../db/client'
 import { withTenant, type Principal } from '../db/tenant'
 import type { MessagingTransport } from '../integrations/messaging'
-import { badRequest } from '../http/errors'
+import { badRequest, forbidden } from '../http/errors'
 import { metaOf, parseListQuery, principalOf } from '../http/context'
 import * as collections from '../modules/collections/collections.service'
 import { MAX_EXPORT_ROWS } from '../modules/collections/collections.service'
@@ -42,6 +42,18 @@ import { WRITERS, type Writer } from '../writers/writers'
  *  stay here — only the create moves.
  */
 const BESPOKE_CREATE: ReadonlySet<string> = new Set(['branches'])
+
+/** Collections a customer creates through a route of their own, with what they
+ *  are told when they try the desk's. `POST /appointments` takes a bay and any
+ *  date and knows no limit on open bookings; `POST /customer-app/bookings`
+ *  decides all three. Create only: the `customer` role holds no edit or delete
+ *  on appointments. */
+const CUSTOMER_CREATES_ELSEWHERE: Readonly<Record<string, { en: string; ar: string }>> = {
+  appointments: {
+    en: 'Customers book from the booking page: /customer-portal/booking',
+    ar: 'يحجز العملاء من صفحة الحجز: /customer-portal/booking',
+  },
+}
 
 export interface RouteDeps {
   db: Database
@@ -326,6 +338,8 @@ function registerOne(app: FastifyInstance, deps: RouteDeps, def: CollectionDef):
     app.post(base, async (request, reply) => {
       const principal = principalOf(request)
       requireCollectionPermission(principal, def, 'c')
+      const elsewhere = CUSTOMER_CREATES_ELSEWHERE[def.key]
+      if (elsewhere && principal.scope === 'self') throw forbidden(elsewhere.en, elsewhere)
       blockedWhileImpersonating(principal)
       const parsed = collections.validateCreate(writer, request.body)
 

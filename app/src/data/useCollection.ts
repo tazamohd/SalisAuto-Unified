@@ -1,11 +1,12 @@
 /** TanStack Query bindings for the repository seam.
  *
  *  Persistence logic lives here and nowhere else — a visual component should
- *  never know about cache keys, rollback or version conflicts. The mutation
- *  hooks all follow the same shape required by the optimistic-update rule:
- *  apply, then on success reconcile, on failure roll back **and** surface the
- *  error, then invalidate. The UI is never left showing a state the server
- *  rejected.
+ *  never know about cache keys, rollback or version conflicts. Update, delete
+ *  and bulk follow the shape required by the optimistic-update rule: apply,
+ *  then on success reconcile, on failure roll back **and** surface the error,
+ *  then invalidate. Create has no complete row to apply until the server
+ *  answers, so it adds the row then (see `useCreate`). The UI is never left
+ *  showing a state the server rejected.
  */
 import {
   keepPreviousData,
@@ -202,6 +203,10 @@ export interface RecordOptions<K extends CollectionKey> {
    *  fleets) have no business-code column on the server, the demo fixtures
    *  carry no id at all, and the design links by `?name=` / `?plate=`. */
   naturalKey?: (row: RowOf<K>) => string | undefined
+  /** False on a screen that acts on the record: with no `ref` it then reads
+   *  nothing, rather than the first record on file, which nobody chose
+   *  (API-043). Default true. */
+  orFirst?: boolean
 }
 
 export interface RecordResult<TRow> {
@@ -224,7 +229,8 @@ export interface RecordResult<TRow> {
  *     on every row, not only the first 25.
  *  3. With no `ref` at all, the first row of page 1 — the design's own
  *     "no id, show the first record" behaviour. That read shares its cache
- *     with `useCollection(key)`.
+ *     with `useCollection(key)`. With `orFirst: false` there is no such read
+ *     and no record.
  *
  *  A miss with no natural key is not an error: `data` is undefined and
  *  `isError` false, so the screen shows its own "not found" state rather than
@@ -239,6 +245,7 @@ export function useRecord<K extends CollectionKey>(
   const collection = repository[key] as Collection<RowOf<K>>
   const id = ref || undefined
   const naturalKey = opts?.naturalKey
+  const orFirst = opts?.orFirst ?? true
 
   const byId = useQuery<RowOf<K>, RepositoryError>({
     queryKey: queryKeys.entity(key, id ?? ''),
@@ -260,10 +267,15 @@ export function useRecord<K extends CollectionKey>(
   const first = useQuery<Paged<RowOf<K>>, RepositoryError, RowOf<K> | undefined>({
     queryKey: queryKeys.list(key),
     queryFn: () => collection.list(undefined) as Promise<Paged<RowOf<K>>>,
-    enabled: !id,
+    enabled: !id && orFirst,
     select: (paged) => paged.rows[0],
   })
 
+  /* A read that is switched off still hands back what another screen left in
+     the cache, so nothing of `first` may be passed on here. */
+  if (!id && !orFirst) {
+    return { data: undefined, isLoading: false, isError: false, error: null, refetch: () => undefined }
+  }
   if (!id) {
     return {
       data: first.data,
@@ -319,19 +331,22 @@ function restoreLists<K extends CollectionKey>(client: QueryClient, snapshot: Li
   }
 }
 
+/** `pageDelta` is the change to each list's total: one number for every list,
+ *  or a function of the rows when it depends on what the list already holds. */
 function patchLists<K extends CollectionKey>(
   client: QueryClient,
   key: K,
   apply: (rows: readonly RowOf<K>[]) => readonly RowOf<K>[],
-  pageDelta = 0,
+  pageDelta: number | ((rows: readonly RowOf<K>[]) => number) = 0,
 ) {
   for (const [queryKey, data] of client.getQueriesData<Paged<RowOf<K>>>({
     queryKey: queryKeys.all(key),
   })) {
     if (!data || !Array.isArray(data.rows)) continue
+    const delta = typeof pageDelta === 'function' ? pageDelta(data.rows) : pageDelta
     const page: PageMeta = {
       ...data.page,
-      total: Math.max(0, data.page.total + pageDelta),
+      total: Math.max(0, data.page.total + delta),
     }
     client.setQueryData(queryKey, { rows: apply(data.rows), page })
   }
@@ -359,42 +374,40 @@ export interface UseCreateInput<K extends CollectionKey> {
   options?: MutationOptions
 }
 
-/** Creates a row, showing it immediately and removing it again if the server
- *  refuses. The optimistic row is marked with a temporary id so the success
- *  handler can replace exactly the row it added. */
+/** Creates a row and adds it to every cached list once the server answers.
+ *
+ *  Unlike update and delete, nothing is shown before the answer. All this
+ *  build holds until then is the form's input, and that is not a row: it has
+ *  no id, no code, no status and no totals, because the server sets them. It
+ *  used to be put in the lists while the save was in flight, and every screen
+ *  that reads such a field from its rows crashed on it (the bookings list and
+ *  the payroll runs on `status`, the leads board on `value`). The form that
+ *  sent the create shows that it is saving; a refused create has nothing to
+ *  roll back. */
 export function useCreate<K extends CollectionKey>(
   key: K,
-): UseMutationResult<RowOf<K>, RepositoryError, UseCreateInput<K>, MutationContext<K>> {
+): UseMutationResult<RowOf<K>, RepositoryError, UseCreateInput<K>> {
   const client = useQueryClient()
   return useMutation({
     mutationFn: ({ input, options }: UseCreateInput<K>) =>
       (repository[key] as Collection<RowOf<K>>).create(input, options),
 
-    async onMutate({ input }) {
-      await client.cancelQueries({ queryKey: queryKeys.all(key) })
-      const snapshot = snapshotLists<K>(client, key)
-      const optimistic = { ...(input as object), _optimistic: true } as RowOf<K>
-      patchLists<K>(client, key, (rows) => [...rows, optimistic], 1)
-      return { snapshot }
-    },
-
-    onError(_error, _variables, context) {
-      if (context) restoreLists<K>(client, context.snapshot)
-    },
-
     onSuccess(created) {
-      patchLists<K>(client, key, (rows) =>
-        rows.map((row) =>
-          (row as { _optimistic?: boolean })._optimistic ? created : row,
-        ),
-      )
       const id = identify(created)
+      /* A list re-read while the save was in flight can hold the row already. */
+      const holds = (rows: readonly RowOf<K>[]) => id !== undefined && rows.some((row) => identify(row) === id)
+      patchLists<K>(
+        client,
+        key,
+        (rows) => (holds(rows) ? rows.map((row) => (identify(row) === id ? created : row)) : [...rows, created]),
+        (rows) => (holds(rows) ? 0 : 1),
+      )
       if (id) client.setQueryData(queryKeys.entity(key, id), created)
     },
 
     onSettled() {
-      /* The server is the authority on derived fields — totals, counts, codes —
-       * so the optimistic row is always replaced by a real read. */
+      /* The server is the authority on order, filters, totals and counts, so
+       * the lists are always replaced by a real read. */
       void client.invalidateQueries({ queryKey: queryKeys.all(key) })
     },
   })

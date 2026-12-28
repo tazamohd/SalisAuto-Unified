@@ -155,6 +155,13 @@ export function listApprovedWorkLines(tx: Tx, jobCardId: string) {
 
 /* ──────────────────────────────────────────────────────────── the move */
 
+/** The branch a card is at, read under the caller's own scope: undefined when
+ *  they cannot see the card, null when it has no branch. */
+export async function findJobBranch(tx: Tx, jobCardId: string): Promise<string | null | undefined> {
+  const [job] = await tx.select({ branchId: jobCards.branchId }).from(jobCards).where(eq(jobCards.id, jobCardId)).limit(1)
+  return job?.branchId
+}
+
 /** The live card, locked for the move. */
 export async function findJobForUpdate(tx: Tx, jobCardId: string): Promise<JobRow | undefined> {
   const [job] = await tx

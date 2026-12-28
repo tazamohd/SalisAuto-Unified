@@ -38,7 +38,7 @@ import type {
   SessionUser,
   TokenResponse,
 } from './session-types'
-import { clearStored, readStored, writeStored, STORAGE_KEYS } from '@/lib/storage'
+import { clearSession as clearTabStorage, clearStored, readStored, writeStored, STORAGE_KEYS } from '@/lib/storage'
 /** The role a self-registered account holds: the owner of the organization it
  *  just created, exactly as the server's `POST /auth/register` decides it. Used
  *  only as the fallback when the server returns a role this client does not
@@ -145,11 +145,15 @@ export type RegisterInput = {
    *  spare parts store or supplier. Omitted means garage. Not a role: every
    *  kind's first account is the `owner` of its own tenant. */
   organizationKind?: OrganizationKind
+  /** The business's commercial registration number, when it gives one. The
+   *  server only checks it is not already held; the claim is made when the
+   *  registration is submitted. */
+  crNumber?: string
 }
 
 export type RegisterResult =
   | { ok: true; role: RoleId; organizationKind: OrganizationKind }
-  | { ok: false; message: string; field?: string }
+  | { ok: false; message: string; field?: string; messages?: { en: string; ar: string } }
 
 export type SwitchRoleResult = { ok: true; role: RoleId } | { ok: false; message: string }
 
@@ -219,7 +223,7 @@ interface SessionValue {
   /** Live mode. The role in the success case comes from the server's response,
    *  so the caller can route on it without having guessed it from the form. An
    *  enrolled second factor answers with the ticket instead of a session. */
-  signInWithPassword: (email: string, password: string) => Promise<PasswordSignInResult>
+  signInWithPassword: (email: string, password: string, rememberMe?: boolean) => Promise<PasswordSignInResult>
   /** Sign in with a passkey — `POST /auth/biometric/challenge`, the device's
    *  own fingerprint or face check, then `POST /auth/biometric/verify`. The
    *  session it answers is adopted exactly as the password one is, and the
@@ -350,6 +354,9 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     renewTimer.current = null
     clearStored(REFRESH_KEY)
     clearStored(REFRESH_MODE_KEY)
+    /* A CR number carried from sign-up belongs to that account. Left behind, the
+     * next account in this tab would have it filled into its own registration. */
+    clearTabStorage(STORAGE_KEYS.pendingCrNumber)
     setUser(null)
     setGrants(null)
     setImpersonation(null)
@@ -572,8 +579,10 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     [adopt],
   )
   const signInWithPassword = useCallback(
-    async (email: string, password: string): Promise<PasswordSignInResult> => {
-      const result = await exchangeForSession('/login', { email, password }, 'That email or password is not correct.')
+    async (email: string, password: string, rememberMe = false): Promise<PasswordSignInResult> => {
+      // A second factor keeps the "Remember me" choice on its ticket.
+      const body = { email, password, rememberMe }
+      const result = await exchangeForSession('/login', body, 'That email or password is not correct.')
       /* The password was right and the server owes a code: the ticket is this
        * step's outcome, as it is for a phone code. */
       return withSecondFactor(result)
@@ -800,7 +809,9 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         body: JSON.stringify(input),
       })
       if (!result.ok) {
-        const body = result.body as { error?: { message?: string; field?: string } } | null
+        const body = result.body as {
+          error?: { message?: string; field?: string; messages?: { en: string; ar: string } }
+        } | null
         return {
           ok: false,
           message:
@@ -808,6 +819,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
               ? 'The server could not be reached.'
               : errorMessage(result.body, 'That registration was refused.'),
           field: body?.error?.field,
+          messages: body?.error?.messages,
         }
       }
       const tokens = result.body as TokenResponse & { organizationKind?: unknown }

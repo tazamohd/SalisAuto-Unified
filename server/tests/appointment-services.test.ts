@@ -8,6 +8,7 @@
  *  not see leaves the server — by the booking or by its history. */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { sql } from 'drizzle-orm'
+import type { CustomerBookingMade, CustomerBookingOptions } from '@salis/contract'
 import { withAuthPlane } from '../src/auth/context'
 import { SEED, startHarness, type Harness } from './harness'
 
@@ -16,6 +17,7 @@ let owner: string
 let manager: string
 let advisor: string
 let customer: string
+let car: string
 let otherOwner: string
 
 type Body = Record<string, unknown>
@@ -66,6 +68,17 @@ async function book(extra: Body = {}, bearer = advisor): Promise<Booking> {
   return made.body
 }
 
+/** A visit the customer books for themselves, on the booking page's own route. */
+async function bookOwn(startMinute: number): Promise<CustomerBookingMade & { _id: string }> {
+  const options = await call<CustomerBookingOptions>('GET', '/customer-app/booking', customer)
+  const scheduledDate = options.body.days.filter((entry) => !entry.closed).at(-1)!.date
+  const made = await call<CustomerBookingMade>('POST', '/customer-app/bookings', customer, {
+    vehicleId: car, serviceIds: [oil._id], scheduledDate, startMinute,
+  })
+  expect(made.status, made.raw).toBe(201)
+  return { ...made.body, _id: made.body.id }
+}
+
 async function addService(label: string, extra: Body = {}): Promise<Service> {
   const made = await call<Service>('POST', '/service-catalog', manager, { label, ...extra })
   expect(made.status, made.raw).toBe(201)
@@ -83,8 +96,10 @@ beforeAll(async () => {
   advisor = await h.token('advisor')
   otherOwner = await h.token('owner', { orgId: SEED.otherOrgId, branchId: SEED.otherBranchId })
   const [ahmed] = (await withAuthPlane(h.handle.db, (tx) =>
-    tx.execute(sql`select id from customers where name = 'Ahmed Al-Rashid' and org_id = ${SEED.orgId} limit 1`),
-  )) as unknown as { id: string }[]
+    tx.execute(sql`select c.id, v.id as car from customers c join vehicles v on v.customer_id = c.id
+      where c.name = 'Ahmed Al-Rashid' and c.org_id = ${SEED.orgId} limit 1`),
+  )) as unknown as { id: string; car: string }[]
+  car = ahmed!.car
   customer = await h.token('customer', { customerId: ahmed!.id } as never)
   oil = await addService('0204 Oil', { labelAr: 'زيت 0204', durationMins: 45, priceHalalas: 18000 })
   brakes = await addService('0204 Brakes', { durationMins: 90, priceHalalas: 27050 })
@@ -239,7 +254,7 @@ describe('booking numbers', () => {
     const first = await book()
     expect(first.number).toMatch(new RegExp(`^APT-${year}-\\d{5}$`))
     const counter = (value: string | null) => Number(value!.split('-')[2])
-    const rest = await Promise.all(Array.from({ length: 6 }, (_, index) => book({}, index % 2 ? customer : advisor)))
+    const rest = await Promise.all(Array.from({ length: 6 }, (_, index) => (index === 3 ? bookOwn(540) : book())))
     expect(rest.map((row) => counter(row.number)).sort((a, b) => a - b)).toEqual(
       Array.from({ length: 6 }, (_, index) => counter(first.number) + index + 1),
     )
@@ -284,7 +299,7 @@ describe('booking numbers', () => {
 
 describe('what a customer sees of their own booking', () => {
   it('is its number and services, never the note', async () => {
-    const mine = await book({ serviceIds: [oil._id] }, customer)
+    const mine = await bookOwn(660)
     expect(mine.number).not.toBeNull()
     expect((await call('PATCH', `/appointments/${mine._id}`, advisor, { notes: 'Difficult customer' })).status).toBe(200)
 

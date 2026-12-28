@@ -262,10 +262,9 @@ export async function seedE2e(tx: Tx, passwordHash: string | null): Promise<void
       ...base,
       name: 'E2E Technician',
       specialty: 'General Service',
-      activeJobs: 1,
       userId: E2E.userIds.technician,
     })
-    .onConflictDoUpdate({ target: s.technicians.id, set: { name: 'E2E Technician', userId: E2E.userIds.technician, activeJobs: 1 } })
+    .onConflictDoUpdate({ target: s.technicians.id, set: { name: 'E2E Technician', userId: E2E.userIds.technician } })
 
   /* Employees, for the HR leave spec. One is the technician login's own
    * record (leave requests name an employee, and the scenario wants a real

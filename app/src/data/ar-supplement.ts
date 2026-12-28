@@ -1,4 +1,7 @@
 export const AR_SUPPLEMENT: Record<string, string> = {
+  // ── CR number at sign-up (2026-12) ──────────────────────────────────────────
+  "Optional. Checked now, and filled in on your business registration.": "اختياري. يُتحقق منه الآن ويُعبَّأ تلقائيًا في تسجيل نشاطك التجاري.",
+  "The commercial registration number is 10 digits.": "رقم السجل التجاري مكوّن من 10 أرقام.",
 
   // ── Estimate approval eligibility (SAL-D2, 2026-12) ─────────────────────────
   // Staff may now decide a draft; only a lapsed or decided estimate is refused.
@@ -883,10 +886,8 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "OEM Software Subscriptions": "اشتراكات برامج الشركات المصنّعة",
   "Of allocated": "من المخصَّص",
   "Seats In Use": "المقاعد المستخدمة",
-  "Average load": "متوسط الحِمل",
   "Bandar Al-Qahtani": "بندر القحطاني",
   "In this period": "في هذه الفترة",
-  "Jobs per Technician": "الأعمال لكل فني",
   "On strength": "على رأس العمل",
   "Yousef Al-Otaibi": "يوسف العتيبي",
   "Add Opportunity": "إضافة فرصة",
@@ -4447,7 +4448,7 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "Scheduled jobs": "المهام المجدولة",
   "Database": "قاعدة البيانات",
   "The alert routes and this screen ship in every build. What the operator configures is the sink, the external checks and the named on-call roster.":
-    "مسارات التنبيه وهذاcreen part of every build. ما يضبطه المشغّل هو الوجهة والفحوص الخارجية وقائمة المستجيبين المسمّاة.",
+    "مسارات التنبيه وهذه الشاشة موجودة في كل إصدار. ما يضبطه المشغّل هو الوجهة والفحوص الخارجية وقائمة المستجيبين المسمّاة.",
   "An absent page or an absent scrape is not a missing feature: this screen separates the code that ships from the configuration an operator turns on.":
     "غياب صفحة أو غياب التقاط ليس نقصًا في الميزة: هذه الشاشة تفصل الشيفرة المضمّنة عن الإعداد الذي يشغّله المشغّل.",
 
@@ -5543,4 +5544,46 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "You can always replace the keys of the same account. While payments are open or a refund is unfinished, you cannot remove the keys or move to another account.": "يمكنك دائمًا استبدال مفاتيح الحساب نفسه. ما دامت هناك مدفوعات مفتوحة أو استرداد غير مكتمل، لا يمكنك إزالة المفاتيح أو الانتقال إلى حساب آخر.",
   "After a move to another account, refund earlier payments from the old account’s Moyasar dashboard.": "بعد الانتقال إلى حساب آخر، استرد المدفوعات السابقة من لوحة تحكم «ميسر» للحساب القديم.",
   "Pay with mada, Visa or Mastercard.": "ادفع بمدى أو فيزا أو ماستركارد.",
+
+  /* ── LIVE-D07: technician load ── */
+  "General Service": "خدمة عامة",
+  "Open job cards assigned to each technician. Finished, cancelled and unassigned cards are not counted.": "بطاقات العمل المفتوحة المسندة إلى كل فني. لا تُحتسب البطاقات المنتهية أو الملغاة أو غير المسندة.",
+
+  /* ── API-043: a job screen opened with no job card chosen ── */
+  "All job cards": "كل بطاقات العمل",
+  "No job cards at this stage": "لا توجد بطاقات عمل في هذه المرحلة",
+  "A job card appears here when it reaches this stage.": "تظهر بطاقة العمل هنا عند وصولها إلى هذه المرحلة.",
+  "Open one of your jobs from the home page to work on it.": "افتح إحدى مهامك من الصفحة الرئيسية للعمل عليها.",
+
+  /* ── An estimate or a print page opened with nothing chosen ── */
+  "No estimate chosen": "لم يُختر عرض سعر",
+  "Open one from the list of estimates.": "افتح عرض سعر من قائمة عروض الأسعار.",
+  "Open one from the list of job cards.": "افتح بطاقة عمل من قائمة بطاقات العمل.",
+  "No customer chosen": "لم يُختر عميل",
+  "Open one from the list of customers.": "افتح عميلًا من قائمة العملاء.",
+  "No vehicle chosen": "لم تُختر مركبة",
+  "Open one from the list of vehicles.": "افتح مركبة من قائمة المركبات.",
+  "No driver chosen": "لم يُختر سائق",
+  "Open one from the list of drivers.": "افتح سائقًا من قائمة السائقين.",
+  "No lead chosen": "لم يُختر عميل محتمل",
+  "Open one from the lead pipeline.": "افتح عميلًا محتملًا من خط أنابيب العملاء المحتملين.",
+  "No fleet chosen": "لم يُختر أسطول",
+  "No supplier bill chosen": "لم تُختر فاتورة مورد",
+  "Open one from Accounts Payable.": "افتح فاتورة من صفحة الذمم الدائنة.",
+  "No purchase order chosen": "لم يُختر أمر شراء",
+  "Open one from the list of purchase orders.": "افتح أمر شراء من قائمة أوامر الشراء.",
+  "Choose a fleet account": "اختر حساب أسطول",
+  "Search fleet accounts": "البحث في حسابات الأساطيل",
+  "Choose the job card to rate": "اختر بطاقة العمل المراد تقييمها",
+  "Search finished job cards": "البحث في بطاقات العمل المنتهية",
+  "Only the latest job cards are listed. Search by number, customer or vehicle to find an older one.": "تُعرض أحدث بطاقات العمل فقط. ابحث بالرقم أو العميل أو المركبة للعثور على بطاقة أقدم.",
+
+  /* ── API-044: what is still missing before a replaced part is recorded ── */
+  "Enter the part number as invoiced.": "أدخل رقم القطعة كما في الفاتورة.",
+  "Name the part.": "أدخل اسم القطعة.",
+  "Enter the warranty start and end dates.": "أدخل تاريخي بداية الضمان ونهايته.",
+  "The warranty cannot end before it starts.": "لا يمكن أن ينتهي الضمان قبل بدايته.",
+  "The labour warranty cannot end before the warranty starts.": "لا يمكن أن ينتهي ضمان العمل قبل بداية الضمان.",
+  "A part cannot be manufactured after its warranty starts.": "لا يمكن أن يكون تاريخ تصنيع القطعة بعد بداية ضمانها.",
+  "No suppliers on file. Add one under Procurement first.": "لا يوجد موردون مسجلون. أضف موردًا من قسم المشتريات أولًا.",
 }

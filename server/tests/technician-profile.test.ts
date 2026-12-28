@@ -79,7 +79,7 @@ describe('technician profile · self-service', () => {
     expect(response.statusCode, response.body).toBe(200)
     expect(response.json()).toEqual({
       linked: true,
-      technician: { id: A.id, name: 'Profile Tech A', specialty: 'Electrical', rating: 4.5, activeJobs: 2 },
+      technician: { id: A.id, name: 'Profile Tech A', specialty: 'Electrical', rating: 4.5, activeJobs: 0 },
       profile: null,
     })
   })

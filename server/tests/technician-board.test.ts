@@ -215,6 +215,17 @@ describe('technicians board · what each person is doing', () => {
     expect(rowOf(body, gone).state).toBe('off')
   })
 
+  it('counts each person’s open job cards, not the number stored on the technician', async () => {
+    await run(sql`update technicians set active_jobs = 9 where id in (${worker.id}, ${idle.id})`)
+    const body = await board('manager')
+    for (const who of [worker, idle]) {
+      const [found] = (await run(sql`select count(*)::int as n from job_cards where assigned_tech_id = ${who.id}
+        and deleted_at is null and status not in ('completed', 'delivered', 'cancelled')`)) as unknown as { n: number }[]
+      expect(rowOf(body, who).activeJobs).toBe(found!.n)
+    }
+    expect(rowOf(body, worker).activeJobs).toBeGreaterThan(0)
+  })
+
   it('reads a forgotten clock-out as off and in need of correction, and ignores its timer', async () => {
     const body = await board('manager')
     expect(rowOf(body, forgot)).toMatchObject({ state: 'off', needsCorrection: true, currentJob: null })
@@ -264,6 +275,8 @@ describe('technicians board · who sees what', () => {
     const body = await board('technician', { sub: idle.userId })
     expect(body.totals).toBeNull()
     expect(body.technicians.every((row) => row.state === null && row.efficiencyBps === null)).toBe(true)
+    expect(rowOf(body, idle).activeJobs).not.toBeNull()
+    expect(body.technicians.filter((row) => row.id !== idle.id).every((row) => row.activeJobs === null)).toBe(true)
   })
 
   it('refuses a role without the roster, and shows another organization nothing', async () => {

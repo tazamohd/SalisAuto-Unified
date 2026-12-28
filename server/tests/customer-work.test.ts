@@ -74,7 +74,7 @@ async function invoice(customerId: string, jobCardId: string, code: string, tota
       code,
       customerId,
       customerName: 'Test Customer',
-      dueDate: '2026-12-31',
+      dueDate: '2031-12-31',
       jobCardId,
       /* An issued invoice: D-221's settlement count only sees issued ones. */
       issuedAt: new Date(),
@@ -470,10 +470,7 @@ describe('GET /customer-app/work/:id', () => {
     const [registered] = await plane((tx) => tx.select({ branchId: customers.branchId }).from(customers).where(eq(customers.id, ahmed.customerId)))
     expect(registered!.branchId).not.toBe(elsewhere)
 
-    /* `r_branch` holds a customer's jobs to the branch in their login, so the
-     * login is the one at the car's branch. */
-    const bearer = await harness.token('customer', { customerId: ahmed.customerId, sub: ahmed.userId, branchId: elsewhere })
-    const res = await track(bearer, away)
+    const res = await track(await asAhmed(), away)
     expect(res.statusCode, res.body).toBe(200)
     expect(res.json()).toMatchObject({ branch: { name: 'Olaya Branch', nameAr: 'فرع العليا', phone: '+966 11 765 4321' }, technician: null })
   })

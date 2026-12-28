@@ -84,7 +84,8 @@ export interface TechnicianBoardRow {
   id: string
   name: string
   specialty: string | null
-  activeJobs: number
+  /** Null when the reader may not see this person's job cards. */
+  activeJobs: number | null
   /** Null when the reader may not see attendance. */
   state: TechnicianBoardState | null
   currentJob: { id: string; code: string; vehicle: string | null; workedMinutes: number } | null

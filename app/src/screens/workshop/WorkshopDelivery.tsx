@@ -16,11 +16,13 @@ import { useIsMobile } from '@/lib/useMediaQuery'
 import { useToast } from '@/components/ui/Toast'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
+import { invoiceStanding } from '@/screens/finance/invoice-status'
 import { useCollection, useUpdate, type RowOf } from '@/data/useCollection'
 import type { DeliverySignoffChecklist, EstimateRow, InvoiceRow } from '@/data/repository'
 import { DELIVERY_HANDOVER_CHECKS } from '@contract'
 import { useAuthenticatedMediaUrl } from '@/data/useAuthenticatedMedia'
 import { asPatch } from '@/screens/registry/writes'
+import { ChosenJob } from './ChosenJob'
 import { StageNotice, stageBusy } from './StageNotice'
 import { StageActions, StageHeader, StagePanel } from './StageFrame'
 import { useJobStage } from './useJobStage'
@@ -88,7 +90,11 @@ export function WorkshopDelivery() {
   const [params] = useSearchParams()
   // Query-string navigation does not unmount the route. Reset the handover
   // draft with its job so another vehicle never inherits checks or mileage.
-  return <DeliveryForJob key={params.get('id') ?? ''} />
+  return (
+    <ChosenJob screen="delivery">
+      <DeliveryForJob key={params.get('id') ?? ''} />
+    </ChosenJob>
+  )
 }
 
 function DeliveryForJob() {
@@ -353,7 +359,7 @@ function DeliveryForJob() {
             {invoiceRows.map((invoice) => (
               <span key={invoice._id ?? invoice.id} className="flex items-center gap-2">
                 <MonoId id={invoice.id} />
-                <StatusChip tone={toneOf(invoice.status)}>{t(invoice.status)}</StatusChip>
+                <StatusChip tone={toneOf(invoiceStanding(invoice).status)}>{t(invoiceStanding(invoice).label)}</StatusChip>
               </span>
             ))}
             {isMobile ? null : (

@@ -32,6 +32,7 @@ import { DetailPage, type DetailSection, type DetailStat } from '@/components/sh
 import { MobileCardHeader, MobileCardRow } from '@/components/shell/MobileShell'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useRecord } from '@/data/useCollection'
+import { DeliveryBranch } from '@/components/ui/RecordLabel'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import {
   isLive,
@@ -79,7 +80,7 @@ export function PurchaseOrderDetail() {
   const [params] = useSearchParams()
   const orderId = params.get('id')
 
-  const record = useRecord('purchaseOrders', orderId)
+  const record = useRecord('purchaseOrders', orderId, { orFirst: !isLive })
   const order = record.data
   const lines = useOrderLines(order)
 
@@ -100,8 +101,10 @@ export function PurchaseOrderDetail() {
       <Card className="p-6">
         <EmptyState
           icon="FileQuestion"
-          title={t('Purchase order not found')}
-          description={t('It may have been deleted, or the link is out of date.')}
+          title={t(orderId ? 'Purchase order not found' : 'No purchase order chosen')}
+          description={t(
+            orderId ? 'It may have been deleted, or the link is out of date.' : 'Open one from the list of purchase orders.',
+          )}
           action={
             <Link to="/purchase-orders" className="font-action text-[13px] font-medium">
               {t('Purchase Orders')}
@@ -279,18 +282,7 @@ export function PurchaseOrderDetail() {
             <Fact label={t('Received on')} value={order.receivedAt ? order.receivedAt.slice(0, 10) : '—'} code />
           </dl>
           <div className="flex flex-col gap-1">
-            <p className="text-[11px] font-semibold uppercase tracking-[.04em] text-muted">
-              {t('Deliver To')}
-            </p>
-            <p className="text-[13px] text-body">
-              {order.branchId ? (
-                <span className="font-mono" dir="ltr">
-                  {order.branchId}
-                </span>
-              ) : (
-                t('The order is not assigned to a branch.')
-              )}
-            </p>
+            <DeliveryBranch id={order.branchId} />
             <p className="text-[11px] text-muted">
               {t(
                 'The branch is the workshop the goods are delivered to. The order records the branch it belongs to; it holds no delivery address of its own.',

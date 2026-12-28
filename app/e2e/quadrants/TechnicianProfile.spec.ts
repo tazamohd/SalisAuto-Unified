@@ -98,7 +98,10 @@ test.describe('TechnicianProfile — board regions', () => {
       // hours and the log. The live spec proves them with real records.
       await expectNotAvailable(page, lang, 'Hours and utilisation')
       await expect(page.getByRole('region', { name: say(lang, 'Key figures') })).toBeVisible()
-      await expect(page.getByRole('group', { name: say(lang, 'Active Jobs') })).toContainText('5')
+      // Counted from the demo job cards: Yousef has one open card, B7E4D9A2.
+      await expect(page.getByRole('group', { name: say(lang, 'Active Jobs') })).toContainText('1')
+      await expect(page.getByRole('group', { name: say(lang, 'Open job cards') })).toContainText('1')
+      await expect(page.locator('main').getByText('B7E4D9A2').first()).toBeVisible()
       await expect(page.locator('main').getByRole('heading', { level: 2, name: say(lang, 'Assigned job cards') }).first()).toBeVisible()
       await expect(page.locator('main').getByRole('heading', { level: 2, name: say(lang, 'Skills and certificates') }).first()).toBeVisible()
       await expectNotAvailable(page, lang, 'Certificates')

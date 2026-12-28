@@ -84,7 +84,7 @@ Screens consume the repository exclusively through TanStack Query hooks defined 
 | `useDelete(key)`      | Delete    | Invalidates `[collectionKey]` prefix |
 | `useBulk(key)`        | Bulk ops  | Invalidates `[collectionKey]` prefix |
 
-Mutation hooks implement optimistic updates: the TanStack Query cache is patched immediately on mutation, and rolled back if the repository call fails. This provides instant UI feedback in both mock mode (where the "server" call is synchronous) and live mode (where the HTTP round-trip introduces latency).
+The update, delete and bulk hooks implement optimistic updates: the TanStack Query cache is patched immediately on mutation, and rolled back if the repository call fails. This provides instant UI feedback in both mock mode (where the "server" call is synchronous) and live mode (where the HTTP round-trip introduces latency). `useCreate` waits for the server's row before listing it, because the form's input has no id, status or totals.
 
 ## Consequences
 
