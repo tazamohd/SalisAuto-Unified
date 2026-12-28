@@ -202,12 +202,10 @@ import {
   createSmsSender,
   assertMessagingTransportAllowed,
   messagingTransportFor,
-  msegatClient,
-  smsgateClient,
-  twilioClient,
-  unifonicClient,
+  recipientScope,
   type MessagingTransport,
 } from './integrations/messaging'
+import { recipientPolicyFor, smsClientFor } from './integrations/test-recipients'
 import { emailSenderFor, emailStatus, type EmailSender } from './integrations/email'
 import { emailSecurityAlerts } from './integrations/security-alerts'
 import { liveOtpTransport } from './integrations/otp-delivery'
@@ -551,16 +549,15 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
   /* The SMS client behind `MESSAGING_TRANSPORT`: Unifonic (SMS and WhatsApp),
    * Twilio or Msegat (SMS only), or the SMSGate test gateway (SMS only). All are
    * live-only and refuse with 503 when their credentials are missing, never a
-   * simulated send. */
-  const unifonic = integrationConfig.messagingConfigured
-    ? integrationConfig.MESSAGING_TRANSPORT === 'twilio'
-      ? twilioClient(integrationConfig)
-      : integrationConfig.MESSAGING_TRANSPORT === 'msegat'
-        ? msegatClient(integrationConfig)
-        : integrationConfig.MESSAGING_TRANSPORT === 'smsgate'
-          ? smsgateClient(integrationConfig)
-          : unifonicClient(integrationConfig)
-    : null
+   * simulated send. Outside production it reaches approved test numbers only. */
+  const recipientPolicy = recipientPolicyFor(integrationConfig, deps.env.APP_ENV)
+  const unifonic = smsClientFor(integrationConfig, recipientPolicy)
+  if (unifonic) {
+    app.log.info(
+      { appEnv: deps.env.APP_ENV, transport: integrationConfig.MESSAGING_TRANSPORT },
+      `live messaging provider connected; ${recipientScope(unifonic.testRecipients)}`,
+    )
+  }
   const messagingTransport =
     deps.messagingTransport ??
     messagingTransportFor(integrationConfig, unifonic ? { client: unifonic, ledger: messageLedger } : undefined)

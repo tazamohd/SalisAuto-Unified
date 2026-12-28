@@ -53,6 +53,8 @@ import {
   type PublicSignInput,
   type PublicSignResult,
 } from '@/data/repository'
+import { codeStillAnswerable, codeVerdictText, type CodeVerdict } from '@/lib/code-verdict'
+import { bilingualReason, refusalText } from '@/lib/refusal-text'
 import { isExternalDependency } from '@/screens/workshop/api'
 import { EstimateContext } from './estimate-context'
 import { FindingBlock } from './estimate-findings'
@@ -97,7 +99,7 @@ type OtpState =
   | { kind: 'sent'; destination: string }
   | { kind: 'verifying' }
   | { kind: 'verified'; challengeId: string }
-  | { kind: 'rejected'; reason: string }
+  | ({ kind: 'rejected' } & CodeVerdict)
   | { kind: 'unavailable'; message: string }
   | { kind: 'error'; message: string }
 
@@ -108,7 +110,7 @@ type Outcome =
   | { kind: 'failed'; message: string }
 
 export function EstimateApproval() {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const [params] = useSearchParams()
   const token = params.get('token')
 
@@ -122,6 +124,8 @@ export function EstimateApproval() {
   const [declineCode, setDeclineCode] = useState<DeclineReasonCode | null>(null)
   const [changesReason, setChangesReason] = useState('')
   const [challengeId, setChallengeId] = useState<string | null>(null)
+  /** Counts the codes asked for: a new number starts the code step again. */
+  const [codeRound, setCodeRound] = useState(0)
   const [outcome, setOutcome] = useState<Outcome>({ kind: 'idle' })
 
   const load = useQuery<PublicEstimate, RepositoryError>({
@@ -135,7 +139,21 @@ export function EstimateApproval() {
     mutationFn: async (body) => publicEstimateApi!.sign(token as string, body),
     onMutate: () => setOutcome({ kind: 'submitting' }),
     onSuccess: (result) => setOutcome({ kind: 'signed', result }),
-    onError: (error) => setOutcome({ kind: 'failed', message: error.message || t('Something went wrong.') }),
+    onError: (error) => {
+      if (error.field === 'challengeId') {
+        /* The link no longer holds the code proven here (another was verified
+         * since, in a second tab say). Back to the code step, or the page
+         * would keep offering a send that cannot succeed. */
+        setChallengeId(null)
+        setCodeRound((round) => round + 1)
+        setOutcome({ kind: 'failed', message: t('Your code is no longer valid. Send a new one, then send your decision again.') })
+        return
+      }
+      /* The server's reason is what the customer acts on, so it is shown even
+       * where it wrote only one language. */
+      const reason = error instanceof RepositoryError && error.code !== 'network' ? error.message : undefined
+      setOutcome({ kind: 'failed', message: bilingualReason(error, rtl) ?? (reason || refusalText(error, t, rtl)) })
+    },
   })
 
   /* A partial selection is priced by the server (`/quote`), with the same
@@ -198,7 +216,7 @@ export function EstimateApproval() {
   if (outcome.kind === 'signed' || estimate.estimate.status === 'approved' || estimate.estimate.status === 'rejected') {
     return (
       <Frame code={estimate.estimate.code}>
-        <SignedView estimate={estimate} result={outcome.kind === 'signed' ? outcome.result : null} />
+        <SignedView estimate={estimate} result={outcome.kind === 'signed' ? outcome.result : null} selectionTotal={partialIds ? quote.data?.totalHalalas : undefined} />
       </Frame>
     )
   }
@@ -395,7 +413,7 @@ export function EstimateApproval() {
         onTypedConsentChange={setTypedConsent}
       />
 
-      <OtpFlow token={token} onReady={setChallengeId} />
+      <OtpFlow key={codeRound} token={token} onReady={setChallengeId} />
     </Frame>
   )
 }
@@ -453,7 +471,7 @@ function Frame({
 /* ------------------------------------------------------------------ pieces */
 
 function LinkStateError({ error, onRetry }: { error: RepositoryError | null; onRetry: () => void }) {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const code = (error?.code ?? '').toString()
   const title =
     code === 'link_expired'
@@ -467,10 +485,10 @@ function LinkStateError({ error, onRetry }: { error: RepositoryError | null; onR
   return (
     <ErrorState
       title={title}
-      /* The server's sentence is English; these three have their own title. */
+      /* These three have their own title. */
       description={
         error && !['link_expired', 'link_used', 'not_found'].includes(code)
-          ? error.message
+          ? refusalText(error, t, rtl)
           : t('The link may have been used or revoked. Ask the advisor to issue a fresh one.')
       }
       onRetry={onRetry}
@@ -478,14 +496,16 @@ function LinkStateError({ error, onRetry }: { error: RepositoryError | null; onR
   )
 }
 
-function SignedView({ estimate, result }: { estimate: PublicEstimate; result: PublicSignResult | null }) {
+function SignedView({ estimate, result, selectionTotal }: { estimate: PublicEstimate; result: PublicSignResult | null; selectionTotal?: number }) {
   const { t } = usePreferences()
-  const status = result?.estimateStatus ?? estimate.estimate.status
+  /* A repeated send is answered without the status and total, so the page
+   * falls back to what the customer was shown when they decided. */
+  const status = result?.estimateStatus ?? (result?.action === 'reject' ? 'rejected' : estimate.estimate.status)
   const action = result?.action ?? (status === 'approved' ? 'approve' : 'reject')
   /* A customer `approve` is the customer's acceptance; the workshop still
    * authorises the work, so the page says "accepted", not "approved", and
    * shows the total of the lines actually accepted. */
-  const total = result?.totalHalalas ?? estimate.estimate.totalHalalas
+  const total = result?.totalHalalas ?? (result?.action === 'approve' ? selectionTotal : undefined) ?? estimate.estimate.totalHalalas
   const title =
     action === 'approve'
       ? t('Estimate accepted')
@@ -823,7 +843,7 @@ function DecisionGroup({
 /* ----------------------------------------------------- OTP flow */
 
 function OtpFlow({ token, onReady }: { token: string; onReady: (challengeId: string) => void }) {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const [otp, setOtp] = useState<OtpState>({ kind: 'idle' })
   const [code, setCode] = useState('')
   /* The challenge the request opened. Verification names it: a code is bound
@@ -833,17 +853,21 @@ function OtpFlow({ token, onReady }: { token: string; onReady: (challengeId: str
 
   async function request() {
     setOtp({ kind: 'requesting' })
+    setCode('')
     try {
       const res = await publicEstimateApi!.requestOtp(token)
       setPendingChallengeId(res.challengeId)
       setOtp({ kind: 'sent', destination: res.destination })
     } catch (cause) {
       if (isExternalDependency(cause)) {
-        const err = cause as RepositoryError
-        setOtp({ kind: 'unavailable', message: err.message })
+        setOtp({
+          kind: 'unavailable',
+          message:
+            bilingualReason(cause, rtl) ??
+            t('Codes cannot be sent by text message right now. Ask the workshop to take your answer by phone or in person.'),
+        })
       } else {
-        const message = cause instanceof RepositoryError ? cause.message : t('Something went wrong.')
-        setOtp({ kind: 'error', message })
+        setOtp({ kind: 'error', message: refusalText(cause, t, rtl) })
       }
     }
   }
@@ -853,28 +877,31 @@ function OtpFlow({ token, onReady }: { token: string; onReady: (challengeId: str
     setOtp({ kind: 'verifying' })
     try {
       const res = await publicEstimateApi!.verifyOtp(token, pendingChallengeId, code)
-      if ('verified' in res && res.verified) {
+      if (res.verified) {
         setOtp({ kind: 'verified', challengeId: res.challengeId })
         onReady(res.challengeId)
       } else {
-        setOtp({ kind: 'rejected', reason: 'reason' in res ? res.reason : t('The code did not match.') })
+        setOtp({ kind: 'rejected', reason: res.reason, attemptsLeft: res.attemptsLeft })
       }
     } catch (cause) {
-      const message = cause instanceof RepositoryError ? cause.message : t('Something went wrong.')
-      setOtp({ kind: 'error', message })
+      setOtp({ kind: 'error', message: refusalText(cause, t, rtl) })
     }
   }
+
+  /* A code that expired or ran out of attempts cannot be typed again: the step
+   * goes back to sending one. */
+  const deadCode = otp.kind === 'rejected' && !codeStillAnswerable(otp)
 
   return (
     <Card className="rounded-xl p-4">
       <p className="m-0 mb-1 text-[15px] font-bold text-heading">{t("Confirm it's you")}</p>
       <p className="m-0 mb-3 text-xs leading-relaxed text-muted">
-        {otp.kind === 'sent' || otp.kind === 'verifying' || otp.kind === 'verified' || otp.kind === 'rejected'
+        {otp.kind === 'sent' || otp.kind === 'verifying' || otp.kind === 'verified' || (otp.kind === 'rejected' && !deadCode)
           ? t('Enter the 6-digit code we sent you.')
           : t('We will send a one-time code to the phone on file.')}
       </p>
 
-      {otp.kind === 'idle' || otp.kind === 'requesting' || otp.kind === 'unavailable' || otp.kind === 'error' ? (
+      {otp.kind === 'idle' || otp.kind === 'requesting' || otp.kind === 'unavailable' || otp.kind === 'error' || deadCode ? (
         <Button
           variant="secondary"
           size="md"
@@ -893,7 +920,7 @@ function OtpFlow({ token, onReady }: { token: string; onReady: (challengeId: str
         </p>
       ) : null}
 
-      {otp.kind === 'sent' || otp.kind === 'verifying' || otp.kind === 'rejected' ? (
+      {otp.kind === 'sent' || otp.kind === 'verifying' || (otp.kind === 'rejected' && !deadCode) ? (
         <>
           <Input
             value={code}
@@ -915,8 +942,13 @@ function OtpFlow({ token, onReady }: { token: string; onReady: (challengeId: str
             <Icon name="Check" size={14} />
             {otp.kind === 'verifying' ? t('Verifying...') : t('Verify and sign')}
           </Button>
-          {otp.kind === 'rejected' ? <p className="m-0 mt-2 text-xs text-orange-ink">{otp.reason}</p> : null}
         </>
+      ) : null}
+
+      {otp.kind === 'rejected' ? (
+        <p role="alert" className="m-0 mt-2 text-xs text-orange-ink">
+          {codeVerdictText(otp, t)}
+        </p>
       ) : null}
 
       {otp.kind === 'verified' ? (
