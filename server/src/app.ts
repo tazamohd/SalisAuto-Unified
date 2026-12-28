@@ -200,6 +200,7 @@ import { obdBridgeFor, type ObdBridge } from './integrations/obd'
 import {
   createMessageLedger,
   createSmsSender,
+  assertMessagingTransportAllowed,
   messagingTransportFor,
   msegatClient,
   smsgateClient,
@@ -538,6 +539,7 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
    * EXTERNAL_DEPENDENCY, live only with every credential present, and a test
    * overrides them with a mock rather than the app pretending they are live. */
   const integrationConfig = deps.integrationConfig ?? loadIntegrationConfig()
+  assertMessagingTransportAllowed(integrationConfig, deps.env.APP_ENV)
   const obdBridge = deps.obdBridge ?? obdBridgeFor(integrationConfig)
   const partsCatalog = deps.partsCatalog ?? partsCatalogFor(integrationConfig)
   const vinService = deps.vinService ?? vinServiceFor(integrationConfig)
