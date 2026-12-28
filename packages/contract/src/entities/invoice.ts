@@ -338,6 +338,9 @@ export const invoiceRow = appRow({
   /** The buyer as the invoice carries it. A VAT number makes it standard. */
   buyerVatNumber: z.string().nullable().optional(),
   buyerAddress: buyerAddress.nullable().optional(),
+  /** Why ZATCA rejected the invoice, in its own words. Empty for any other
+   *  invoice, and for the customer it bills. */
+  zatcaErrors: z.array(z.string()).optional(),
 })
 
 export type InvoiceRow = z.infer<typeof invoiceRow>

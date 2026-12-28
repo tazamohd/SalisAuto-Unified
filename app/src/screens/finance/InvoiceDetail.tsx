@@ -20,6 +20,7 @@ import { InvoiceStatusBadge, paymentStateOf } from './Invoices'
 import { duplicateOfInvoice, invoiceIsLate } from './invoice-status'
 import { DraftDueDate } from './DraftDueDate'
 import { InvoiceBuyer } from './InvoiceBuyer'
+import { RejectedInvoice } from './RejectedInvoice'
 import { AccountPaymentStateChip } from '@/components/ui/AccountPaymentStateChip'
 import { PaymentStateChip } from '@/components/ui/PaymentStateChip'
 import { invoiceActionsFor, useInvoiceLifecycle } from './InvoiceActions'
@@ -234,7 +235,7 @@ export function InvoiceDetail() {
   const qrCode = extras.qrCode ?? null
   const rail = invoiceRail({ ...extras, status: invoice.status, paidHalalas: money.paidHalalas })
   const issued = invoice.status !== 'draft' && invoice.status !== 'cancelled'
-  const mayCredit = issued && invoice.status !== 'credited' && canScreen('Refund-Management')
+  const mayCredit = issued && invoice.status !== 'credited' && invoice.status !== 'rejected' && canScreen('Refund-Management')
 
   /* Not a total — a check. Rounded the way the server rounds a subtotal so the
    * comparison cannot fail on a half-halala the server never had. */
@@ -311,6 +312,8 @@ export function InvoiceDetail() {
           </span>
         </Notice>
       ) : null}
+
+      {serverId ? <RejectedInvoice invoice={invoice} invoiceRef={serverId} /> : null}
 
       <div className="flex flex-wrap gap-2">
         <button

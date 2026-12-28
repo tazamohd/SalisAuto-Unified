@@ -1927,8 +1927,8 @@
     {
       "path": "27_TESTING_VALIDATION/TEST_CATALOG.md",
       "section": "27_TESTING_VALIDATION",
-      "bytes": 126332,
-      "lines": 1495,
+      "bytes": 126553,
+      "lines": 1497,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -4919,7 +4919,7 @@
     {
       "path": "gov-access/REGISTER.md",
       "section": "gov-access",
-      "bytes": 503290,
+      "bytes": 503476,
       "lines": 1198,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
@@ -5491,8 +5491,8 @@
     {
       "path": "gov-access/zatca-tax-mode.md",
       "section": "gov-access",
-      "bytes": 24927,
-      "lines": 254,
+      "bytes": 25296,
+      "lines": 256,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,

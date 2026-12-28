@@ -11,13 +11,13 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1449,
-    "cases": 13833,
+    "suites": 1451,
+    "cases": 13841,
     "byKind": {
       "INVENTORY_INTEGRITY": 516,
       "ACCESSIBILITY": 22,
       "E2E": 1004,
-      "FINANCIAL_INTEGRITY": 1014,
+      "FINANCIAL_INTEGRITY": 1022,
       "SECURITY": 366,
       "UNIT_OR_API": 10105,
       "DATA_FIDELITY": 27,
@@ -14812,6 +14812,40 @@
       ],
       "touchesRoles": [
         "customer",
+        "owner"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-INVOICE-ZATCA-REJECTED-TEST-TSX",
+      "file": "app/tests/component/invoice-zatca-rejected.test.tsx",
+      "kind": "FINANCIAL_INTEGRITY",
+      "surface": "app",
+      "describes": [
+        "a rejected invoice’s page",
+        "the delivery desk"
+      ],
+      "cases": [
+        "shows the reasons, cancels with one, and offers to bill the job again",
+        "keeps the reason typed when the server refuses",
+        "offers no cancel without invoices:e",
+        "reads in Arabic on a phone"
+      ],
+      "caseCount": 4,
+      "touches": [
+        {
+          "method": null,
+          "path": "/invoice-detail",
+          "norm": "invoice-detail"
+        },
+        {
+          "method": null,
+          "path": "/invoice-create",
+          "norm": "invoice-create"
+        }
+      ],
+      "touchesRoles": [
+        "accountant",
+        "advisor",
         "owner"
       ]
     },
@@ -70488,6 +70522,54 @@
       ],
       "touchesRoles": [
         "accountant"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-ZATCA-REJECTED-INVOICE-TEST-TS",
+      "file": "server/tests/zatca-rejected-invoice.test.ts",
+      "kind": "FINANCIAL_INTEGRITY",
+      "surface": "server",
+      "describes": [
+        "a rejected invoice"
+      ],
+      "cases": [
+        "serves the reasons to staff, and not to the customer it bills",
+        "holds its job card until it is cancelled",
+        "is cancelled only with invoices:e and a reason",
+        "leaves the same job card and estimate free to be invoiced again, and the new one clears"
+      ],
+      "caseCount": 4,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/estimates/${estimateId}/invoice",
+          "norm": "estimates/*/invoice"
+        },
+        {
+          "method": null,
+          "path": "/invoices/clearance/single",
+          "norm": "invoices/clearance/single"
+        },
+        {
+          "method": "POST",
+          "path": "/invoices/${rejected}/issue",
+          "norm": "invoices/*/issue"
+        },
+        {
+          "method": "POST",
+          "path": "/zatca/invoices/${rejected}/cancel",
+          "norm": "zatca/invoices/*/cancel"
+        },
+        {
+          "method": "GET",
+          "path": "/invoices/${rejected}",
+          "norm": "invoices/*"
+        }
+      ],
+      "touchesRoles": [
+        "accountant",
+        "advisor",
+        "customer"
       ]
     },
     {

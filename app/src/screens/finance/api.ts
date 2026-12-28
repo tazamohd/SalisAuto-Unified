@@ -223,6 +223,12 @@ export function cancelInvoice(ref: string, options: MutationOptions = {}): Promi
   return updateInvoice(ref, { status: 'cancelled' }, options)
 }
 
+/** Cancels an invoice ZATCA rejected, with the reason. Needs `invoices:e`; the
+ *  route takes no other invoice. */
+export function cancelRejectedInvoice(ref: string, reason: string): Promise<{ id: string; status: string }> {
+  return apiCall('POST', `zatca/invoices/${encodeURIComponent(ref)}/cancel`, { body: { reason } })
+}
+
 /** Issues a draft: assigns the ZATCA hash and QR, and opens it for payment.
  *
  *  The server re-checks the issuer's approval ceiling here, so a user who can

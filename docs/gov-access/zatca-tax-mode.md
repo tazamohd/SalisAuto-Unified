@@ -62,6 +62,8 @@ The retention *period* is deliberately not implemented. It is a legal question, 
 | Deployment mode, whether it is configured, what is missing, the org's unit, queue counts | `GET /zatca/status` | `admin:v` (owner, superadmin, manager with `v`) |
 | The organisation's submission queue | `GET /zatca/submissions` | `invoices:v` + an organisation-wide scope |
 | A signed or cleared document (XML) | `GET /zatca/documents/:type/:id` | `invoices:v`; 404 when nothing is signed, 409 while a standard document awaits clearance |
+| Why ZATCA rejected an invoice (`zatcaErrors` on the row; empty for the customer it bills), on the invoice's own page | `GET /invoices/:id` | `invoices:v` |
+| Cancelling a rejected invoice with a reason, from the same page. It takes no other invoice, so a simplified one refused at reporting is not cancelled there | `POST /zatca/invoices/:id/cancel` | `invoices:e` |
 | Chain integrity, document by document | `GET /zatca/chain/verify` | `audit:v` + an organisation-wide scope |
 | Onboarding steps | `POST /zatca/onboarding/{csr,compliance-csid,compliance-checks,production-csid,revoke}` | `admin:e` |
 

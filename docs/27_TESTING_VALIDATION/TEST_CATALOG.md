@@ -12,7 +12,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-12-28
 
-1449 spec files containing 13833 test cases.
+1451 spec files containing 13841 test cases.
 
 ## What this document claims, and what it does not
 
@@ -24,7 +24,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | --- | --- | --- | --- |
 | UNIT_OR_API | 1050 | 10105 | Handler behaviour, repository seam, presentation |
 | E2E | 166 | 1004 | Whole journeys through the browser, including content assertions |
-| FINANCIAL_INTEGRITY | 94 | 1014 | Money arithmetic, VAT, invoice and payment consistency |
+| FINANCIAL_INTEGRITY | 96 | 1022 | Money arithmetic, VAT, invoice and payment consistency |
 | CONTRACT | 69 | 779 | The shared rule functions both sides depend on |
 | INVENTORY_INTEGRITY | 37 | 516 | Stock movement, reservation, procurement receipt arithmetic |
 | SECURITY | 23 | 366 | Permission grants, tenant isolation, segregation of duties, session handling |
@@ -35,8 +35,8 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Surface | Suites | Cases |
 | --- | --- | --- |
-| server | 491 | 6217 |
-| app | 720 | 6051 |
+| server | 492 | 6221 |
+| app | 721 | 6055 |
 | browser | 185 | 1136 |
 
 ## Suites
@@ -449,6 +449,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/component/invoice-overdue-everywhere.test.tsx` | FINANCIAL_INTEGRITY | 6 | accountant |
 | `app/tests/component/invoice-past-due-issue.test.tsx` | FINANCIAL_INTEGRITY | 19 | accountant, owner |
 | `app/tests/component/invoice-status-everywhere.test.tsx` | FINANCIAL_INTEGRITY | 4 | customer, owner |
+| `app/tests/component/invoice-zatca-rejected.test.tsx` | FINANCIAL_INTEGRITY | 4 | accountant, advisor, owner |
 | `app/tests/component/job-card-detail-live.test.tsx` | UNIT_OR_API | 21 | owner, qc, technician |
 | `app/tests/component/job-card-stage-gaps.test.tsx` | UNIT_OR_API | 10 | owner, technician, advisor, manager, qc |
 | `app/tests/component/job-card-technician-name.test.tsx` | UNIT_OR_API | 3 | accountant |
@@ -1488,6 +1489,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `server/tests/zatca-e2e.test.ts` | UNIT_OR_API | 37 | owner, manager, accountant, advisor |
 | `server/tests/zatca-fatoora-client.test.ts` | UNIT_OR_API | 7 | — |
 | `server/tests/zatca-qr.test.ts` | UNIT_OR_API | 6 | accountant |
+| `server/tests/zatca-rejected-invoice.test.ts` | FINANCIAL_INTEGRITY | 4 | accountant, advisor, customer |
 | `server/tests/zatca-sandbox-onboarding.test.ts` | UNIT_OR_API | 15 | — |
 | `server/tests/zatca-seller-identity.test.ts` | UNIT_OR_API | 8 | owner |
 | `server/tests/zatca-signing.test.ts` | UNIT_OR_API | 20 | — |

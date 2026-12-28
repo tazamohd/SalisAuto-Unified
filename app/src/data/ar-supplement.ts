@@ -5626,4 +5626,13 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "The buyer’s address is missing": "عنوان المشتري ناقص",
   "This invoice was not issued. An invoice to a company needs the buyer’s national address first. Add it to the draft, then issue it again.": "لم تصدر هذه الفاتورة. تحتاج فاتورة المنشأة إلى العنوان الوطني للمشتري أولًا. أضفه إلى المسودة ثم أصدرها مرة أخرى.",
   "Add the address": "إضافة العنوان",
+  // ZATCA-3: an invoice ZATCA rejected
+  "ZATCA rejected this invoice": "رفضت هيئة الزكاة والضريبة والجمارك هذه الفاتورة",
+  "Cancelled after ZATCA rejected it": "أُلغيت بعد أن رفضتها هيئة الزكاة والضريبة والجمارك",
+  "The reasons ZATCA gave:": "الأسباب التي ذكرتها الهيئة:",
+  "No reason was recorded with the rejection.": "لم يُسجَّل سبب مع الرفض.",
+  "Cancel the rejected invoice": "إلغاء الفاتورة المرفوضة",
+  "Create a corrected invoice": "إنشاء فاتورة مصححة",
+  "It stays on record as cancelled, and what it billed can be invoiced again.": "تبقى في السجل كفاتورة ملغاة، ويمكن إصدار فاتورة جديدة لما شملته.",
+  "Reason for cancelling": "سبب الإلغاء",
 }
