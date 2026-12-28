@@ -12,7 +12,7 @@ test('SAL-22-live-new-job-card-empty-sections-name-what-is-missing', async ({ pa
   await signIn(page, E2E_LOGIN.owner)
   const main = page.getByRole('main')
   const pages = [
-    [`/job-detail?id=${job.id}`, 'No photos or videos were recorded at check-in or inspection.'],
+    [`/job-card-detail?id=${job.id}`, 'No photos or videos were recorded at check-in or inspection.'],
     [`/job-card-detail?id=${job.id}`, 'No technician assigned yet'],
     [`/diagnostic-report?jobCardId=${job._id}`, 'Findings appear here once they are recorded.'],
   ] as const

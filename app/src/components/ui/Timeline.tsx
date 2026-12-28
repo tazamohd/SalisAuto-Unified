@@ -18,7 +18,7 @@ export interface TimelineStep {
  *  work is still open, every one before it "Done". `finished` says the work is
  *  over, so no step is still in progress.
  *
- *  Used by JobDetail and the workshop stage screens. */
+ *  Used by the workshop stage screens. */
 export function Timeline({ steps, finished = false }: { steps: readonly TimelineStep[]; finished?: boolean }) {
   const { t } = usePreferences()
 

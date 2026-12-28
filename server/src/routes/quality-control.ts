@@ -43,7 +43,10 @@ import { parseBody } from './workshop-ops/shared'
 
 function requireStaff(principal: Principal): void {
   if (principal.scope === 'self' || principal.scope === 'external') {
-    throw forbidden('Quality control is a workshop staff view.')
+    throw forbidden({
+      en: 'Quality control is a workshop staff view.',
+      ar: 'صفحة مراقبة الجودة مخصصة لموظفي الورشة.',
+    })
   }
 }
 

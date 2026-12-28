@@ -15,8 +15,9 @@
  *   - the roster: exactly the active employees, each with one line at their
  *     own salary, and nobody else — an employee on leave or terminated is not
  *     paid, and one who joins the roster is;
- *   - the totals: a draft run's totals stay at zero, and posting freezes them
- *     from the lines;
+ *   - the totals: a draft run's stored columns stay at zero, a read shows the
+ *     sums of its live lines instead (null for a role hidden from pay), and
+ *     posting freezes the same figures onto the row;
  *   - the refusals: a posted run, a run that already carries lines, a role
  *     without the edit grant, and another tenant's run;
  *   - the boundary: the roster is read in the caller's tenant, so another
@@ -162,20 +163,59 @@ describe('drafting a payroll run', () => {
     expect((await linesOf(next._id)).map((candidate) => candidate.employeeId)).not.toContain(hired._id)
   })
 
-  it('leaves the run\'s totals at zero and freezes them from the lines when it is posted', async () => {
+  it('keeps the stored totals at zero while draft, reads its lines\' sums, and freezes them on posting', async () => {
     const roster = (await employees()).filter((employee) => employee.status === 'active')
     const run = await draftRun('2032-05')
     expectStatus(await api('hr').post('/api/v1/payroll/runs/:id/draft', { id: run._id }), 200)
 
-    /* The totals are frozen from the lines when the run is posted, not
-     * written by the draft. */
+    const expected = roster.reduce((sum, employee) => sum + (employee.salaryHalalas ?? 0), 0)
+
+    /* The draft writes lines, not totals: the stored columns stay zero until
+     * posting writes the freeze. Read straight from the table. */
+    const admin = postgres(harness.env.DATABASE_ADMIN_URL ?? harness.env.DATABASE_URL, { max: 1, onnotice: () => {} })
+    try {
+      const [stored] = await admin<{ gross_halalas: string; net_halalas: string }[]>`
+        select gross_halalas, net_halalas from payroll_runs where id = ${run._id}`
+      expect(Number(stored!.gross_halalas)).toBe(0)
+      expect(Number(stored!.net_halalas)).toBe(0)
+    } finally {
+      await admin.end()
+    }
+
+    /* Read through the API, a draft's totals are the sums of its live lines —
+     * on the record and in the list of runs alike. */
     expect(expectStatus(await api('hr').get('/api/v1/payroll/runs/:id', { id: run._id }), 200)).toMatchObject({
       status: 'draft',
-      grossPayHalalas: 0,
-      netPayHalalas: 0,
+      grossPayHalalas: expected,
+      allowancesHalalas: 0,
+      deductionsHalalas: 0,
+      netPayHalalas: expected,
+    })
+    const listed = expectStatus(
+      await api('hr').get('/api/v1/payroll/runs', undefined, { query: { pageSize: 100 } }),
+      200,
+    ).rows as RunRow[]
+    expect(listed.find((row) => row._id === run._id)).toMatchObject({
+      status: 'draft',
+      grossPayHalalas: expected,
+      netPayHalalas: expected,
     })
 
-    const expected = roster.reduce((sum, employee) => sum + (employee.salaryHalalas ?? 0), 0)
+    /* A role the salary rule hides pay from gets null for the summed totals,
+     * never zero and never the figure. */
+    expect(expectStatus(await api('manager').get('/api/v1/payroll/runs/:id', { id: run._id }), 200)).toMatchObject({
+      status: 'draft',
+      grossPay: null,
+      grossPayHalalas: null,
+      allowances: null,
+      allowancesHalalas: null,
+      deductions: null,
+      deductionsHalalas: null,
+      netPay: null,
+      netPayHalalas: null,
+    })
+
+    /* Posting freezes the same totals onto the row. */
     expect(expectStatus(await api('hr').post('/api/v1/payroll/runs/:id/post', { id: run._id }), 200)).toMatchObject({
       status: 'posted',
       grossPayHalalas: expected,

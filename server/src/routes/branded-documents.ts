@@ -69,7 +69,10 @@ const NON_STAFF_SCOPES: readonly string[] = ['self', 'external']
 
 function staffOnly(principal: Principal): void {
   if (NON_STAFF_SCOPES.includes(principal.scope)) {
-    throw forbidden('Branded documents are produced by staff. A customer opens their copy from the portal.')
+    throw forbidden({
+      en: 'Branded documents are produced by staff. A customer opens their copy from the portal.',
+      ar: 'يُصدر الموظفون هذه المستندات، ويفتح العميل نسخته من البوابة.',
+    })
   }
 }
 

@@ -14,7 +14,7 @@ import { PartWarrantyCoverBadge, PartWarrantyExpiry } from './PartWarrantyCover'
  *  `GET /part-warranties` (soonest expiry first); the photos are the job
  *  card's own `workshop_photos`, read per part line. */
 
-const jobLink = (row: PartWarrantyRow) => `/job-detail?id=${encodeURIComponent(row.jobCardId)}`
+const jobLink = (row: PartWarrantyRow) => `/job-card-detail?id=${encodeURIComponent(row.jobCardId)}`
 
 function PartPhotos({ id }: { id: string }) {
   const { t } = usePreferences()

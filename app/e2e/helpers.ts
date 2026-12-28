@@ -120,7 +120,7 @@ export async function seedPrefs(
 export const HERO_ROUTES = [
   '/dashboard',
   '/job-cards',
-  '/job-detail',
+  '/job-card-detail',
   '/customers',
   '/customer-detail',
   '/vehicles',

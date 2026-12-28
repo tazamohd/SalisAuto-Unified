@@ -9,6 +9,7 @@ import type { FastifyReply, FastifyRequest } from 'fastify'
 import type { ZodTypeAny, output as ZodOutput } from 'zod'
 import type { Principal } from '../db/tenant'
 import { badRequest, forbidden } from '../http/errors'
+import { STAFF_TOOL_ONLY } from '../http/refusals'
 import { messagingStatus, type MessagingTransport, type MessagingUnavailable } from '../integrations/messaging'
 import type { IntegrationConfig } from '../integrations/config'
 
@@ -42,7 +43,7 @@ export function parseBody<S extends ZodTypeAny>(schema: S, body: unknown, fallba
  *  list loads, never so a customer can read the workshop's reminder log.
  *  Refused as a permission question, before any row is looked at. */
 export function requireStaff(principal: Principal): void {
-  if (principal.scope === 'self') throw forbidden('This is a workshop staff tool.')
+  if (principal.scope === 'self') throw forbidden(STAFF_TOOL_ONLY)
 }
 
 /** The customer-portal reads: a `self`-scoped login reading its own rows.
@@ -50,7 +51,10 @@ export function requireStaff(principal: Principal): void {
  *  not a customer and have no ledger or chat of their own to read here. */
 export function requireCustomerPortal(principal: Principal): void {
   if (principal.scope !== 'self') {
-    throw forbidden('This endpoint serves a signed-in customer their own records.')
+    throw forbidden({
+      en: 'This endpoint serves a signed-in customer their own records.',
+      ar: 'هذه الصفحة تعرض للعميل سجلاته هو فقط.',
+    })
   }
 }
 
