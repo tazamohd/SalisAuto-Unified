@@ -1195,3 +1195,7 @@ port, adapter, credential, `gov_integrations` row or endpoint was added.
 **Several card accounts per workshop, checked, 2026-12-28.** No government authority is called and no provider was added. **G-16**: a workshop may hold several Moyasar accounts of the one company it is; an invoice is paid into the account of its own branch, and a payment keeps the account it was opened with. Same port, same adapter. Open questions: `docs/gov-access/online-payment.md`. Would reuse it: nothing new found.
 
 **Workshop setup wizard (BOARD-003), checked, 2026-12-28** — none found, none added; no row in the table above changed. The CR and VAT fields check the shape of the number only; nothing is sent to a registry.
+
+**Customer list with plates, visits and balances (BOARD-011), checked, 2026-12-28** — none found, none added; no row in the table above changed. Every figure is read from our own tables.
+
+**Customer profile with staff notes, contact preference and consent (BOARD-012), checked, 2026-12-28** — no authority or provider added; no row in the table above changed. **G-07**: staff may read a customer's marketing decisions and contact preference and change neither, and the text of a staff note is cleared on erasure (`customer_note`; `docs/gov-access/pdpl-retention.md`).

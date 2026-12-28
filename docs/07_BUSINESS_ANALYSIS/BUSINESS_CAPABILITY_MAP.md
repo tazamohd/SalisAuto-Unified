@@ -15,7 +15,7 @@
 
 A capability is a grouping of **permission modules** and **screen domains** — the two taxonomies the implementation already agrees on. Inventing a third taxonomy for the documentation would give a map that looks tidy and drifts from the product within a release.
 
-All 475 registered screens and all 1689 endpoints map to exactly one capability. That is a property this generator checks, not a claim: an unmapped screen or endpoint is a failure in `docs:check`.
+All 475 registered screens and all 1694 endpoints map to exactly one capability. That is a property this generator checks, not a claim: an unmapped screen or endpoint is a failure in `docs:check`.
 
 ## Objectives to capabilities
 
@@ -30,7 +30,7 @@ flowchart LR
   OBJ_CONTROL["Keep financial control auditable"]
   CAP_WORKSHOP["Workshop operations<br/>51 screens · 320 endpoints"]
   OBJ_THROUGHPUT --> CAP_WORKSHOP
-  CAP_CUSTOMERS["Customer management<br/>5 screens · 34 endpoints"]
+  CAP_CUSTOMERS["Customer management<br/>5 screens · 39 endpoints"]
   OBJ_RETENTION --> CAP_CUSTOMERS
   CAP_VEHICLES["Vehicle management<br/>19 screens · 135 endpoints"]
   OBJ_THROUGHPUT --> CAP_VEHICLES
@@ -71,7 +71,7 @@ flowchart LR
 | Capability | Name | Objective | Permission modules | Screens | Data-backed | Endpoints | Entities | Roles with access |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | CAP-WORKSHOP | Workshop operations | OBJ-THROUGHPUT | `jobcards`, `appointments`, `estimates`, `signonbehalf` | 51 | 50 | 320 | 32 | 12 |
-| CAP-CUSTOMERS | Customer management | OBJ-RETENTION | `customers` | 5 | 5 | 34 | 3 | 9 |
+| CAP-CUSTOMERS | Customer management | OBJ-RETENTION | `customers` | 5 | 5 | 39 | 3 | 9 |
 | CAP-VEHICLES | Vehicle management | OBJ-THROUGHPUT | `vehicles` | 19 | 14 | 135 | 13 | 11 |
 | CAP-INVENTORY | Parts and inventory | OBJ-MARGIN | `inventory` | 13 | 13 | 75 | 6 | 9 |
 | CAP-PROCUREMENT | Procurement | OBJ-MARGIN | `procurement` | 17 | 17 | 40 | 4 | 8 |
@@ -130,7 +130,7 @@ flowchart LR
 | Permission modules | `customers` |
 | Screen domains | — |
 | Screens | 5 (5 data-backed) |
-| Endpoints | 34 |
+| Endpoints | 39 |
 | Entities | `customers`, `fleets`, `partners` |
 | Roles with any grant | owner, superadmin, manager, advisor, technician, accountant, frontdesk, callcenter, test |
 | Rule guards | BR-CUSTOMER-BOOKING-customerBookingSlots, BR-CUSTOMER-BOOKING-customerBookingWindow, BR-CUSTOMER-BOOKING-customerVisitMinutes, BR-CUSTOMER-BOOKING-DEFAULT_SERVICE_MINUTES |

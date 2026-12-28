@@ -29,7 +29,7 @@
 | GET | `/api/v1/invoice-lines/:id/history` | invoices:v | token | — | — | 1 | `server/src/routes/history.ts` |
 | GET | `/api/v1/invoice-lines/export` | invoices:? | token | `invoiceLines` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/invoices` | invoices:? | token | `invoices` | — | 31 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| POST | `/api/v1/invoices` | invoices:c | token | — | yes | 89 | `server/src/routes/invoices.ts` |
+| POST | `/api/v1/invoices` | invoices:c | token | — | yes | 90 | `server/src/routes/invoices.ts` |
 | GET | `/api/v1/invoices/:id` | invoices:? | token | `invoices` | — | 40 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | PATCH | `/api/v1/invoices/:id` | invoices:e | token | — | — | 22 | `server/src/routes/invoices.ts` |
 | DELETE | `/api/v1/invoices/:id/apply-discount-code` | invoices:c | token | — | — | 2 | `server/src/routes/promotions.ts` |
@@ -39,7 +39,7 @@
 | GET | `/api/v1/invoices/:id/debit-notes` | invoices:v | token | — | — | 2 | `server/src/routes/debit-notes.ts` |
 | POST | `/api/v1/invoices/:id/debit-notes` | invoices:e | token | — | yes | 7 | `server/src/routes/debit-notes.ts` |
 | GET | `/api/v1/invoices/:id/history` | invoices:v | token | — | — | 1 | `server/src/routes/history.ts` |
-| POST | `/api/v1/invoices/:id/issue` | invoices:e | token | — | — | 63 | `server/src/routes/invoices.ts` |
+| POST | `/api/v1/invoices/:id/issue` | invoices:e | token | — | — | 64 | `server/src/routes/invoices.ts` |
 | GET | `/api/v1/invoices/:id/lines` | invoices:v | token | — | — | 10 | `server/src/routes/invoices.ts` |
 | GET | `/api/v1/invoices/default-buyer` | invoices:c | token | — | — | 30 | `server/src/routes/invoices.ts` |
 | GET | `/api/v1/invoices/default-due-date` | invoices:c | token | — | — | 33 | `server/src/routes/invoices.ts` |

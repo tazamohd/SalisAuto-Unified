@@ -1539,6 +1539,13 @@
       "when": 1795710406160,
       "tag": "0219_card_accounts_per_branch",
       "breakpoints": true
+    },
+    {
+      "idx": 220,
+      "version": "7",
+      "when": 1795710466160,
+      "tag": "0220_customer_notes",
+      "breakpoints": true
     }
   ]
 }

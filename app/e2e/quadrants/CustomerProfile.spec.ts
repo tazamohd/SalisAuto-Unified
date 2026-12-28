@@ -11,9 +11,8 @@ import { expectNoEndpointText } from '../not-available'
  *  name the gate looks for.
  *
  *  SCOPE. Both compositions, on the demo build, opened on a fixture customer by
- *  name. The VIP tier, the preferred-channel line, WhatsApp, the internal notes
- *  tab, the maintenance suggestion and the PDPL consent panel are deliberately
- *  absent; see the port report.
+ *  name. The demo holds no tier, service reminder, declined work or rating, so
+ *  none is drawn here; `customer-profile.test.tsx` covers them.
  *
  *  NOTHING IS LOCATED BY A LABEL — every string on screen is translated.
  */
@@ -56,8 +55,9 @@ test.describe('CustomerProfile — desktop', () => {
       await expect(main.getByRole('tablist')).toHaveCount(1)
       await expect(main.getByRole('tab')).toHaveCount(4)
       await expect(main.getByRole('tab', { selected: true })).toHaveCount(1)
-      // The one orange action goes to check-in.
-      await expect(main.locator('a[href="/workshop-check-in"]')).toHaveCount(1)
+      // The one orange action opens the job card form, in this customer's name.
+      await main.locator('button.bg-salis-orange').click()
+      await expect(page.getByRole('dialog').locator('input').first()).toHaveValue('Ahmed Al-Rashid')
       await expectNoEndpointText(page)
     } finally {
       await context.close()
@@ -102,7 +102,7 @@ test.describe('CustomerProfile — mobile', () => {
       // The call link sits beside the page title now, and the new job card is
       // the action bar's primary.
       await expect(page.locator('main a[href^="tel:"][aria-label]')).toHaveCount(1)
-      await expectInBottomActionBar(page, page.locator('main a[href="/workshop-check-in"]'))
+      await expectInBottomActionBar(page, page.locator('main button.bg-salis-orange'))
 
       const sideways = await page.evaluate(
         () => document.documentElement.scrollWidth - document.documentElement.clientWidth,

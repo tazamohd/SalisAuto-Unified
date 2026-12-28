@@ -196,7 +196,7 @@ Evidence (2026-12-28, A015, closed 2026-12-28):
 **Port and verify Customers**
 
 - Priority / suggested owner: P2 / Unassigned
-- Status: Proposed — scope dependent
+- Status: Closed — ported and accepted (product owner, 2026-12-28)
 - Workstream / phase: Design port / 5
 - Dependencies: SET-001; SET-002; SET-004; REM-T00; SET-006; SET-007; SET-010; FIX-014; BOARD-076; BOARD-077; FIX-005; REM-T04; REM-T05; REM-T13; REM-T14
 - Source: DESIGN; OLD-TASKS BOARD-011
@@ -205,7 +205,27 @@ Candidate: `Customers` `/customers`. Identity: counterpart reported. Historical 
 
 Acceptance: Apply the shared board acceptance checklist below. Confirm identity before implementation; inspect existing work and implement only remaining gaps. Close all applicable required follow-ups or link approved deviations.
 
-- [ ] Evidence and closure disposition recorded.
+- [x] Evidence and closure disposition recorded.
+
+Evidence (2026-12-28, A015, closed 2026-12-28):
+- **Disposition:** closed. The product owner accepted the differences from the design listed below on 2026-12-28.
+- **Identity.** `Customers` at `/customers` is the board's counterpart.
+- **New read.** `GET /customer-register` and `GET /customer-register/figures` (`customers:v`), over the existing tables and behind row-level security; no migration. A part the person's role may not read (vehicles, visits, invoices, loyalty) arrives as null and is not drawn.
+- **Figures.** Customers with this month's additions, active in 90 days with their share, service due, and corporate with their vehicles. Service due opens the list narrowed to those customers.
+- **Rows.** The first car by name and plate with how many more, a company's cars as a number, the real date of the last visit, the balance still owed (orange when there is one), and tags for corporate, in shop, service due and the loyalty tier. The phone cards say the same.
+- **Search and views.** Search also reaches plates, with or without the space. The views are All, Individuals, Corporate, Service due and Owing a balance, each with its count, and the chosen one is kept in the address.
+- **New customer.** The orange action opens the page that takes a customer and their car together, which nothing linked to before.
+- **Definitions.** Balance is what is unpaid on issued invoices linked to the customer. Service due is a maintenance reminder that is due, or whose date or mileage has passed. In shop is a job card not yet delivered or cancelled. Last visit is the newest job card.
+- **Tests.** `server/tests/customer-register.test.ts`, `app/tests/component/customers-register.test.tsx`, `app/tests/component/customers-port.test.tsx`, `app/e2e/quadrants/Customers.spec.ts` (both languages, both themes), and `app/e2e/live/customers-register.spec.ts` against the real API and PostgreSQL.
+- **Differences from the design, accepted.**
+  - The Service due figure opens the list; it does not offer to send reminders to everyone at once.
+  - The workshop's own loyalty tier name is shown instead of "VIP".
+  - "Add Customer" stays beside the orange action, for someone with no car yet. A role that may not add vehicles sees only that button.
+  - Edit and Delete stay on each row. The board has only Call and Open. "Open" reads "Open profile", because "Open" alone is translated as a state in Arabic.
+  - A company opens its customer profile, not the fleet account.
+  - The import takes a CSV file, not Excel.
+  - The branch name is not shown under the title.
+  - The demo build has no invoices, visits or reminders, so it keeps two figures, three views and the lifetime spend.
 
 ### BOARD-012
 
@@ -222,6 +242,22 @@ Candidate: `CustomerDetail` `/customer-detail`. Identity: counterpart reported. 
 Acceptance: Apply the shared board acceptance checklist below. Confirm identity before implementation; inspect existing work and implement only remaining gaps. Close all applicable required follow-ups or link approved deviations.
 
 - [ ] Evidence and closure disposition recorded.
+
+Evidence (2026-12-28, A015), awaiting the product owner's acceptance:
+- **Identity.** `CustomerDetail` at `/customer-detail` is the board's counterpart.
+- **New read.** `GET /customer-register/:id` (`customers:v`): the tier, visits, average invoice, balance, each car's state and next service, declined work, ratings, contact preference and marketing decisions. A part the person's role may not read arrives as null and is not drawn.
+- **Staff notes.** The Notes tab, over a new table (`server/drizzle/0220_customer_notes.sql`). `GET` and `POST /customer-register/:id/notes`: whoever may open the customer reads them, whoever may edit the customer adds one. Each keeps its author and time, and none can be edited or removed. The customer reads none, in the route and in the database. The audit trail records that a note was added, not its text.
+- **Erasure.** Erasing a customer clears the text of the notes about them, as it clears `customers.notes`; who wrote each and when stay. It is a retention class of its own (`customer_note`).
+- **Contact and consent, read-only.** The language and channels the customer chose in their portal, and their latest marketing decision on each channel with its date. A technician is not shown the contact preference: the database lets them read only their own.
+- **Actions.** WhatsApp opens a chat with the customer's mobile. A car added from the profile is the customer's, and a job card opened from it is already in their name. A service that has come due is suggested, and its reminder is sent only when somebody presses Send.
+- **Tests.** `server/tests/customer-register.test.ts`, `server/tests/customer-notes.test.ts`, `server/tests/retention-coverage.test.ts`, `app/tests/component/customer-profile.test.tsx`, `app/tests/component/crm-detail-screens.test.tsx`, `app/e2e/quadrants/CustomerProfile.spec.ts` (both languages, both themes), and `app/e2e/live/customer-profile.spec.ts` against the real API and PostgreSQL.
+- **Differences from the design, to accept.**
+  - The marketing switch is a status. Only the customer changes it, from their own account.
+  - Service updates lists the channels the customer chose, or says none was chosen. The board draws WhatsApp as always on.
+  - The workshop's own loyalty tier name is shown instead of "VIP".
+  - The suggestion names a service that is due or near from the car's own reminder; the board's wording assumes a predicted one.
+  - The Calls and Accounting tabs, the documents, and Edit and Delete stay; the board has none of them.
+  - The demo build has no server, so it shows no notes, consent, suggestion or tier.
 
 ### BOARD-013
 

@@ -7,15 +7,15 @@
   ],
   "handEdit": "Never. Edit the source, then regenerate.",
   "totals": {
-    "entities": 306,
-    "tenantScoped": 295,
-    "branchScoped": 288,
-    "softDelete": 286,
-    "versioned": 288,
-    "audited": 284,
+    "entities": 307,
+    "tenantScoped": 296,
+    "branchScoped": 289,
+    "softDelete": 287,
+    "versioned": 289,
+    "audited": 285,
     "withMoneyColumns": 88,
-    "rlsEnabled": 304,
-    "columns": 5637
+    "rlsEnabled": 305,
+    "columns": 5649
   },
   "entities": [
     {
@@ -350,6 +350,7 @@
         "REL-FLEET-ESTIMATE-DECISIONS-ORG-ID",
         "REL-FUEL-LOGS-ORG-ID",
         "REL-CUSTOMERS-ORG-ID",
+        "REL-CUSTOMER-NOTES-ORG-ID",
         "REL-VEHICLES-ORG-ID",
         "REL-VEHICLE-PARTIES-ORG-ID",
         "REL-VEHICLE-HISTORY-SHARES-ORG-ID",
@@ -1806,6 +1807,7 @@
         "REL-FLEET-ESTIMATE-DECISIONS-BRANCH-ID",
         "REL-FUEL-LOGS-BRANCH-ID",
         "REL-CUSTOMERS-BRANCH-ID",
+        "REL-CUSTOMER-NOTES-BRANCH-ID",
         "REL-VEHICLES-BRANCH-ID",
         "REL-VEHICLE-PARTIES-BRANCH-ID",
         "REL-VEHICLE-HISTORY-SHARES-BRANCH-ID",
@@ -12569,6 +12571,7 @@
       "relationshipsIn": [
         "REL-USERS-CUSTOMER-ID",
         "REL-CUSTOMER-PINS-CUSTOMER-ID",
+        "REL-CUSTOMER-NOTES-CUSTOMER-ID",
         "REL-VEHICLES-CUSTOMER-ID",
         "REL-JOB-CARDS-CUSTOMER-ID",
         "REL-DECLINED-JOBS-CUSTOMER-ID",
@@ -12617,6 +12620,8 @@
         "TS-APP-E2E-RESPONSIVE-SPEC-TS",
         "TS-APP-TESTS-COMPONENT-CRM-CUSTOMERS-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-CRM-LEAD-FLEET-DETAIL-TEST-TSX",
+        "TS-APP-TESTS-COMPONENT-CUSTOMER-PROFILE-TEST-TSX",
+        "TS-APP-TESTS-COMPONENT-CUSTOMERS-REGISTER-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-DASHBOARD-ROLE-ADAPTIVE-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-UX-STATES-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-WORKSHOP-LIVE-WIRING-TEST-TSX",
@@ -12629,6 +12634,7 @@
         "TS-SERVER-TESTS-CARD-PAYMENT-PER-WORKSHOP-TEST-TS",
         "TS-SERVER-TESTS-CUSTOMER-BOOKING-TEST-TS",
         "TS-SERVER-TESTS-CUSTOMER-PIN-PASSKEY-TEST-TS",
+        "TS-SERVER-TESTS-CUSTOMER-REGISTER-TEST-TS",
         "TS-SERVER-TESTS-CUSTOMER-SEGMENTS-TEST-TS",
         "TS-SERVER-TESTS-EXPORT-TEST-TS",
         "TS-SERVER-TESTS-LOYALTY-TEST-TS",
@@ -12641,6 +12647,265 @@
         "TS-SERVER-TESTS-TEST-RECIPIENTS-TEST-TS",
         "TS-SERVER-TESTS-WRITES-TEST-TS"
       ]
+    },
+    {
+      "id": "ENT-CUSTOMER-NOTES",
+      "property": "customerNotes",
+      "table": "customer_notes",
+      "description": "Notes staff write about a customer (0220). Add-only, and never shown to the customer: RLS gives `self` and `external` no row. `branchId` stays null; a note is visible to whoever may read its customer.",
+      "columns": [
+        {
+          "property": "id",
+          "column": "id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": true,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "orgId",
+          "column": "org_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": {
+            "table": "organizations",
+            "column": "id",
+            "onDelete": "restrict"
+          },
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "branchId",
+          "column": "branch_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "createdAt",
+          "column": "created_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "now()",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "updatedAt",
+          "column": "updated_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "now()",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "createdBy",
+          "column": "created_by",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "updatedBy",
+          "column": "updated_by",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "deletedAt",
+          "column": "deleted_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "version",
+          "column": "version",
+          "type": "integer",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "1",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "customerId",
+          "column": "customer_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "authorId",
+          "column": "author_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "body",
+          "column": "body",
+          "type": "text",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        }
+      ],
+      "indexes": [
+        {
+          "name": "customer_notes_customer_idx",
+          "unique": false,
+          "columns": [
+            "orgId",
+            "customerId",
+            "createdAt"
+          ]
+        }
+      ],
+      "primaryKey": [
+        "id"
+      ],
+      "foreignKeys": [
+        {
+          "column": "org_id",
+          "referencesProperty": "organizations",
+          "referencesColumn": "id",
+          "onDelete": "restrict",
+          "referencesTable": "organizations"
+        }
+      ],
+      "compositeForeignKeys": [
+        {
+          "name": "customer_notes_customer_fk",
+          "columns": [
+            "orgId",
+            "customerId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "customers",
+              "column": "orgId"
+            },
+            {
+              "table": "customers",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "customer_id"
+          ],
+          "referencesTable": "customers",
+          "referencesColumn": "id"
+        }
+      ],
+      "tenantScoped": true,
+      "branchScoped": true,
+      "softDelete": true,
+      "versioned": true,
+      "audited": true,
+      "moneyColumns": [],
+      "presentationalColumns": [],
+      "missingUniversal": [],
+      "endpoints": [],
+      "collection": null,
+      "relationshipsOut": [
+        "REL-CUSTOMER-NOTES-ORG-ID",
+        "REL-CUSTOMER-NOTES-BRANCH-ID",
+        "REL-CUSTOMER-NOTES-CUSTOMER-ID"
+      ],
+      "relationshipsIn": [],
+      "rlsEnabled": true,
+      "tests": []
     },
     {
       "id": "ENT-VEHICLES",
@@ -13206,6 +13471,8 @@
         "TS-APP-TESTS-COMPONENT-CRM-LEAD-FLEET-DETAIL-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-CUSTOMER-APP-HOME-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-CUSTOMER-PORTAL-PHONE-TEST-TSX",
+        "TS-APP-TESTS-COMPONENT-CUSTOMER-PROFILE-TEST-TSX",
+        "TS-APP-TESTS-COMPONENT-CUSTOMERS-REGISTER-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-DOCUMENT-EXPIRY-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-FLEET-PORTAL-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-GATE-PASS-TEST-TSX",
@@ -36218,6 +36485,8 @@
         "TS-APP-TESTS-COMPONENT-CRM-DETAIL-SCREENS-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-CUSTOMER-APP-ORDERS-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-CUSTOMER-PORTAL-PHONE-TEST-TSX",
+        "TS-APP-TESTS-COMPONENT-CUSTOMER-PROFILE-TEST-TSX",
+        "TS-APP-TESTS-COMPONENT-CUSTOMERS-REGISTER-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-FINANCE-INVOICE-CREATE-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-FINANCE-INVOICES-OVERDUE-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-FINANCE-INVOICES-TEST-TSX",
@@ -36251,6 +36520,7 @@
         "TS-SERVER-TESTS-COLLECTIONS-TEST-TS",
         "TS-SERVER-TESTS-CREDIT-NOTE-RULES-TEST-TS",
         "TS-SERVER-TESTS-CREDIT-NOTES-LIST-TEST-TS",
+        "TS-SERVER-TESTS-CUSTOMER-REGISTER-TEST-TS",
         "TS-SERVER-TESTS-CUSTOMER-SEGMENTS-TEST-TS",
         "TS-SERVER-TESTS-CUSTOMER-WORK-TEST-TS",
         "TS-SERVER-TESTS-DEBIT-NOTES-TEST-TS",
@@ -41543,6 +41813,7 @@
         "TS-SERVER-TESTS-COVERAGE-PAYMENTS-GATEWAY-READS-TEST-TS",
         "TS-SERVER-TESTS-COVERAGE-PAYMENTS-LIST-TEST-TS",
         "TS-SERVER-TESTS-CREDIT-NOTE-RULES-TEST-TS",
+        "TS-SERVER-TESTS-CUSTOMER-REGISTER-TEST-TS",
         "TS-SERVER-TESTS-DAILY-CLOSE-TEST-TS",
         "TS-SERVER-TESTS-FINANCE-BRANCH-CASH-TEST-TS",
         "TS-SERVER-TESTS-FINANCE-LEDGERS-TEST-TS",
@@ -74887,6 +75158,7 @@
         "TS-APP-TESTS-COMPONENT-BILABEL-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-CRM-DETAIL-SCREENS-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-CUSTOMER-APP-SERVICE-TRACKING-TEST-TSX",
+        "TS-APP-TESTS-COMPONENT-CUSTOMERS-REGISTER-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-DASHBOARD-ROLE-ADAPTIVE-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-PORTAL-SELF-SERVICE-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-SIDEBAR-TEST-TSX",
