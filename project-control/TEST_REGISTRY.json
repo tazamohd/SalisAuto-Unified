@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1446,
-    "cases": 13814,
+    "suites": 1449,
+    "cases": 13841,
     "byKind": {
       "INVENTORY_INTEGRITY": 516,
       "ACCESSIBILITY": 22,
-      "E2E": 1004,
+      "E2E": 1005,
       "FINANCIAL_INTEGRITY": 990,
       "SECURITY": 366,
-      "UNIT_OR_API": 10110,
+      "UNIT_OR_API": 10136,
       "DATA_FIDELITY": 27,
       "CONTRACT": 779
     }
@@ -1918,6 +1918,45 @@
       "touchesRoles": []
     },
     {
+      "id": "TS-APP-E2E-LIVE-CUSTOMERS-REGISTER-SPEC-TS",
+      "file": "app/e2e/live/customers-register.spec.ts",
+      "kind": "E2E",
+      "surface": "browser",
+      "describes": [],
+      "cases": [
+        "a customer added with their car is found by plate, and the list says they are in the shop and owe"
+      ],
+      "caseCount": 1,
+      "touches": [
+        {
+          "method": null,
+          "path": "/customers",
+          "norm": "customers"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/customer-register",
+          "norm": "customer-register"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/jobs",
+          "norm": "jobs"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/invoices",
+          "norm": "invoices"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/invoices/${invoiceId}/issue",
+          "norm": "invoices/*/issue"
+        }
+      ],
+      "touchesRoles": []
+    },
+    {
       "id": "TS-APP-E2E-LIVE-DEEP-PAGE-SPEC-TS",
       "file": "app/e2e/live/deep-page.spec.ts",
       "kind": "E2E",
@@ -1941,6 +1980,11 @@
           "method": null,
           "path": "/customers",
           "norm": "customers"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/customer-register",
+          "norm": "customer-register"
         },
         {
           "method": null,
@@ -4702,6 +4746,11 @@
           "method": null,
           "path": "/vehicles",
           "norm": "vehicles"
+        },
+        {
+          "method": null,
+          "path": "/customers/new",
+          "norm": "customers/new"
         },
         {
           "method": null,
@@ -13228,6 +13277,51 @@
         "technician",
         "manager",
         "accountant"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-CUSTOMERS-REGISTER-TEST-TSX",
+      "file": "app/tests/component/customers-register.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "Customers with a server — the row",
+        "Customers with a server — figures and views",
+        "Customers — a new customer",
+        "Customers with a server — phone"
+      ],
+      "cases": [
+        "names the car, the visit, what is owed and what needs attention",
+        "counts a company’s cars rather than naming one",
+        "shows neither a balance nor its view to a role without invoices",
+        "draws the board’s four figures with their context",
+        "opens the customers with a service due from the figure, on the first page",
+        "starts at the first page again when a view is left and opened once more",
+        "starts at the first page again when a search is cleared",
+        "opens the view the address names, and falls back from one it does not know",
+        "keeps the list when the figures cannot be read, and invents no number",
+        "leads to the page that takes the customer and their car, and still adds one without a car",
+        "does not offer that page to a role that may not add vehicles",
+        "says the same on a card"
+      ],
+      "caseCount": 12,
+      "touches": [
+        {
+          "method": null,
+          "path": "/customers",
+          "norm": "customers"
+        },
+        {
+          "method": null,
+          "path": "/customers/new",
+          "norm": "customers/new"
+        }
+      ],
+      "touchesRoles": [
+        "owner",
+        "technician",
+        "advisor",
+        "callcenter"
       ]
     },
     {
@@ -43021,6 +43115,62 @@
         "advisor",
         "owner",
         "manager"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-CUSTOMER-REGISTER-TEST-TS",
+      "file": "server/tests/customer-register.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "what the list says about a customer",
+        "the loyalty tier",
+        "search and views",
+        "the figures",
+        "who may read what"
+      ],
+      "cases": [
+        "names the first vehicle and counts the live ones",
+        "adds up what is owed on issued invoices only, net of payments and credit",
+        "dates the last visit by the newest job card and says who is in the shop",
+        "marks a service due once its kilometres or its date is reached",
+        "is the highest one their earned points reach, and only for a role that reads loyalty",
+        "does not find an owner by a deleted vehicle",
+        "reads % and _ as the characters typed",
+        "narrows to the customers who owe and to those with a service due",
+        "pages on the server and reports the whole total",
+        "refuses a view it does not know",
+        "count every customer in scope and agree with the views",
+        "keeps money, contact details and other people’s visits from a technician",
+        "does not let a hidden mobile number be confirmed by searching for it",
+        "never shows another organization’s customers"
+      ],
+      "caseCount": 14,
+      "touches": [
+        {
+          "method": null,
+          "path": "/customer-register/figures",
+          "norm": "customer-register/figures"
+        },
+        {
+          "method": "GET",
+          "path": "/customer-register",
+          "norm": "customer-register"
+        },
+        {
+          "method": "GET",
+          "path": "/customer-register/figures",
+          "norm": "customer-register/figures"
+        }
+      ],
+      "touchesRoles": [
+        "manager",
+        "accountant",
+        "technician",
+        "qc",
+        "parts",
+        "customer",
+        "supplier"
       ]
     },
     {

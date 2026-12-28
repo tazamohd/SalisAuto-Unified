@@ -5027,6 +5027,14 @@ export const AR_OVERRIDES_3: Record<string, string> = {
   // Customer list, workshop-flow port (Customers).
   "Customers & vehicles": "العملاء والمركبات",
   "Corporate": "شركات",
+  /* Customers (BOARD-011): the figures, views and tags the board writes. */
+  "Active 90 days": "نشطون 90 يوماً",
+  "of all customers": "من إجمالي العملاء",
+  "this month": "هذا الشهر",
+  "Show these customers": "عرض هؤلاء العملاء",
+  "Owing a balance": "عليهم رصيد",
+  "In shop": "في الورشة",
+  "Name, mobile or plate": "الاسم أو الجوال أو اللوحة",
   "Corporate customer": "شركة",
   "Tags": "الوسوم",
   "Name, mobile or email": "الاسم أو الجوال أو البريد الإلكتروني",

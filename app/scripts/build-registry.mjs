@@ -1206,6 +1206,11 @@ const WRITE_ONLY_ENDPOINTS = new Set(['public/leads', 'auth/biometric/enrol', 'a
  *  barrel-import rule above cannot credit it. */
 const DAILY_CLOSE_API_CALL = /\bdailyCloseApi\s*[!?]?\.\s*(?:get|save)\(/
 
+/** `registry/customers-list.ts`'s hook: `GET /customer-register` with a server,
+ *  the `customers` fixtures without one. The screen's only other seam call is
+ *  `useDelete`, so without this it read as a screen that only writes. */
+const CUSTOMER_REGISTER_CALL = /\buseCustomersList\(/
+
 /** Which letter of CRUD each seam hook is.
  *
  *  `crud` was `{ create: false, read: built, update: false, delete: false }` on
@@ -1334,10 +1339,12 @@ const dataBackedScreens = (() => {
         if (letter === 'read') authRead = true
       }
       const usesDailyCloseApi = DAILY_CLOSE_API_CALL.test(body)
+      const usesCustomerRegister = CUSTOMER_REGISTER_CALL.test(body)
+      if (usesCustomerRegister) keys.add('customer-register')
       if (usesDailyCloseApi) keys.add('daily-close')
       const crud = crudFrom(calls, body)
       if (authRead) crud.read = true
-      if (reportCalls.length || usesProcurementApi || usesHealthCheckApi || usesStaffApi || usesDailyCloseApi) crud.read = true
+      if (reportCalls.length || usesProcurementApi || usesHealthCheckApi || usesStaffApi || usesDailyCloseApi || usesCustomerRegister) crud.read = true
       if (usesProfileApi) crud.update = true
       /* Every seam call a write and nothing else reached (no report hook, no
        * bespoke accessor): a form like QuoteNew, which POSTs and reads
@@ -1394,6 +1401,7 @@ const dataBackedScreens = (() => {
           && !STAFF_API_CALL.test(src)
           && !AUTH_ENDPOINT_CALLS.some(([pattern]) => pattern.test(src))
           && !DAILY_CLOSE_API_CALL.test(src)
+          && !CUSTOMER_REGISTER_CALL.test(src)
           && !/data\/repository(?:\/[\w-]+)?['"]/.test(src)) {
           /* No seam of its own, but it may compose panels that have one. */
           const relative = relativeImports(src)
