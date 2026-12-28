@@ -4,6 +4,7 @@
 import { sql } from 'drizzle-orm'
 import {
   boolean,
+  check,
   date,
   foreignKey,
   index,
@@ -66,6 +67,28 @@ export const customers = pgTable(
       columns: [t.orgId, t.duplicateOfId],
       foreignColumns: [t.orgId, t.id],
     }).onDelete('restrict'),
+  }),
+)
+
+/** Notes staff write about a customer (0220). Add-only, and never shown to the
+ *  customer: RLS gives `self` and `external` no row. `branchId` stays null; a
+ *  note is visible to whoever may read its customer. */
+export const customerNotes = pgTable(
+  'customer_notes',
+  {
+    ...tenant,
+    customerId: varchar('customer_id', { length: ULID_LENGTH }).notNull(),
+    authorId: varchar('author_id', { length: ULID_LENGTH }).notNull(),
+    body: text('body').notNull(),
+  },
+  (t) => ({
+    customer: foreignKey({
+      name: 'customer_notes_customer_fk',
+      columns: [t.orgId, t.customerId],
+      foreignColumns: [customers.orgId, customers.id],
+    }).onDelete('restrict'),
+    byCustomer: index('customer_notes_customer_idx').on(t.orgId, t.customerId, t.createdAt),
+    bodyLength: check('customer_notes_body_length', sql`char_length(btrim(${t.body})) between 1 and 2000`),
   }),
 )
 

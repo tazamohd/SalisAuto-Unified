@@ -10,14 +10,17 @@
 
 # API — customers
 
-**Status:** GENERATED · **Sources as of:** 2026-12-28 · 36 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-12-28 · 39 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | GET | `/api/v1/customer-register` | customers:v | token | — | — | 7 | `server/src/routes/customer-register.ts` |
+| GET | `/api/v1/customer-register/:id` | customers:v | token | — | — | 1 | `server/src/routes/customer-register.ts` |
+| GET | `/api/v1/customer-register/:id/notes` | customers:v | token | — | — | 1 | `server/src/routes/customer-notes.ts` |
+| POST | `/api/v1/customer-register/:id/notes` | customers:e | token | — | — | 1 | `server/src/routes/customer-notes.ts` |
 | GET | `/api/v1/customer-register/figures` | customers:v | token | — | — | 1 | `server/src/routes/customer-register.ts` |
 | GET | `/api/v1/customers` | customers:? | token | `customers` | — | 51 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| POST | `/api/v1/customers` | customers:? | token | `customers` | — | 66 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| POST | `/api/v1/customers` | customers:? | token | `customers` | — | 67 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | DELETE | `/api/v1/customers/:id` | customers:? | token | `customers` | — | 13 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/customers/:id` | customers:? | token | `customers` | — | 18 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | PATCH | `/api/v1/customers/:id` | customers:? | token | `customers` | — | 13 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
