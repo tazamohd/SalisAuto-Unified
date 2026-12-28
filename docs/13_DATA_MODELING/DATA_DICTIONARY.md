@@ -8,9 +8,9 @@
 
 # Data dictionary
 
-**Status:** GENERATED · **Source of truth:** `server/src/db/schema/` · **Sources as of:** 2026-12-26
+**Status:** GENERATED · **Source of truth:** `server/src/db/schema/` · **Sources as of:** 2026-12-28
 
-Every column of every table, 5599 in total.
+Every column of every table, 5600 in total.
 
 ## `organizations`
 
@@ -1918,6 +1918,7 @@ A technician's request for more parts on a job (`drizzle/0135`). `requested → 
 | `requested_by` | varchar(ULID_LENGTH) | NOT NULL | — | — | — |
 | `description` | varchar(200) | NOT NULL | — | — | — |
 | `part_sku` | varchar(64) | nullable | — | — | — |
+| `part_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
 | `qty` | integer | NOT NULL | — | — | — |
 | `reason` | varchar(500) | NOT NULL | — | — | — |
 | `status` | varchar(16) | NOT NULL | — | 'requested' | — |
@@ -1932,6 +1933,7 @@ A technician's request for more parts on a job (`drizzle/0135`). `requested → 
 
 | Index | Unique | Columns |
 | --- | --- | --- |
+| `job_part_requests_part_idx` | no | orgId, partId |
 | `job_part_requests_org_code_idx` | yes | orgId, code |
 | `job_part_requests_job_idx` | no | orgId, jobCardId |
 | `job_part_requests_requester_idx` | no | orgId, requestedBy |

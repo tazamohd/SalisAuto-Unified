@@ -63,6 +63,7 @@ export function presentPartRequest(row: RequestRow): JobPartRequestRow {
     requestedBy: row.requestedBy,
     description: row.description,
     partSku: row.partSku,
+    partId: row.partId,
     qty: row.qty,
     reason: row.reason,
     decidedBy: row.decidedBy,
@@ -170,6 +171,7 @@ export async function createRequest(
    * nobody can act on. The part is read under the caller's row-level
    * security, so a SKU from another organization is not found here either. */
   let partSku: string | null = null
+  let partId: string | null = null
   /* When the technician binds the request to a catalogue part, the request's
    * description becomes that part's own name — the catalogue's spelling of
    * the SKU and the catalogue's words for it travel together. Typing "Air
@@ -183,6 +185,7 @@ export async function createRequest(
       throw badRequest('That SKU is not a part this organization carries.', 'partSku')
     }
     partSku = part.sku
+    partId = part.id
     description = part.name
   }
 
@@ -198,6 +201,7 @@ export async function createRequest(
     requestedBy: principal.userId,
     description,
     partSku,
+    partId,
     qty: body.qty,
     reason: body.reason,
     status: 'requested',
@@ -338,22 +342,24 @@ export async function issueRequest(
    *  the technician asked) is refused rather than matched against nothing:
    *  skipping the check would let any part be booked against it.
    *
-   *  A request whose description does not name the part its SKU carries
+   *  A request that recorded its part (`part_id`, 0218) is matched by that id
+   *  alone, so renaming the part or its SKU afterwards changes nothing.
+   *
+   *  An older request has only words and a SKU. One whose description does not name the part its SKU carries
    *  ("Air filter" carrying the brake-pad SKU, RP10) is refused as well: the
    *  row says two different things about what the job needs, and issuing
-   *  either one would guess which half the technician meant. New requests
-   *  take the catalogue part's own name as their description, so only a row
-   *  written before that rule, or by hand, can be in this state; it is
-   *  corrected (or declined and raised again) rather than issued. */
+   *  either one would guess which half the technician meant. It is declined
+   *  and raised again rather than issued. */
   let partRef: string
-  if (row.partSku) {
-    const requested = await findPart(tx, row.partSku)
+  const named = row.partId ?? row.partSku
+  if (named) {
+    const requested = await findPart(tx, named)
     if (!requested) {
       throw ruleViolated("The part this request names is no longer in this organization's catalogue.", 'partId')
     }
-    if (!partRequestDescriptionMatches(row.description, requested.name)) {
+    if (!row.partId && !partRequestDescriptionMatches(row.description, requested.name)) {
       throw ruleViolated(
-        'This request describes a different part from the SKU it carries, so it cannot be issued. Correct the request, or decline it and raise it again for the right part.',
+        'This request describes a different part from the SKU it carries, so it cannot be issued. Decline it and raise it again for the right part.',
         'partId',
       )
     }
