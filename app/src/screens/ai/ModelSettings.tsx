@@ -12,6 +12,7 @@ import { useToast } from '@/components/ui/Toast'
 import { MobilePageHeader } from '@/components/shell/MobileShell'
 import { aiApi, type AiSettings } from '@/data/repository'
 import { useIsMobile } from '@/lib/useMediaQuery'
+import { formatDate, DATE_TIME } from '@/lib/format'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { AiApiGap, AiLabel, aiErrorMessage } from './AiShared'
@@ -35,7 +36,7 @@ import { AiApiGap, AiLabel, aiErrorMessage } from './AiShared'
  *  The model itself is deployment configuration (`AI_MODEL`), shown read-only:
  *  an org can turn AI on or off, not point it at a different provider. */
 export function ModelSettings() {
-  const { t } = usePreferences()
+  const { t, language } = usePreferences()
   /* Action-level RBAC (S3-3): `PUT` on the AI settings requires `aiadmin:e`
    * (`server/src/routes/ai.ts`). Without it the switches, the consent ticks
    * and the budget save are hidden — the read-only facts still render. */
@@ -124,7 +125,7 @@ export function ModelSettings() {
         <Card className="flex flex-col gap-1 p-4">
           <span className="text-[12px] text-muted">{t('Tokens used this month')}</span>
           <span className="text-sm font-semibold text-heading">
-            {s.tokensUsedThisMonth.toLocaleString()} / {s.monthlyTokenBudget.toLocaleString()}
+            {s.tokensUsedThisMonth.toLocaleString('en-US')} / {s.monthlyTokenBudget.toLocaleString('en-US')}
           </span>
           <div className="h-1.5 w-full rounded-full bg-inset" role="presentation">
             <div className="h-1.5 rounded-full bg-salis-gradient" style={{ width: `${usedShare}%` }} />
@@ -143,7 +144,7 @@ export function ModelSettings() {
             </p>
             {s.enabled && s.consentAt ? (
               <p className="mt-1 text-[12px] text-muted">
-                {t('Consent recorded')} {new Date(s.consentAt).toLocaleString()}
+                {t('Consent recorded')} {formatDate(s.consentAt, language, DATE_TIME)}
               </p>
             ) : null}
           </div>
@@ -230,7 +231,7 @@ export function ModelSettings() {
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <AiLabel model={o.model} templateId={o.templateId} />
                   <span className="text-[11px] text-muted">
-                    {new Date(o.createdAt).toLocaleString()} · {(o.inputTokens + o.outputTokens).toLocaleString()} {t('tokens')}
+                    {formatDate(o.createdAt, language, DATE_TIME)} · {(o.inputTokens + o.outputTokens).toLocaleString('en-US')} {t('tokens')}
                   </span>
                 </div>
                 <p className="line-clamp-2 text-[13px] text-body">{o.content}</p>

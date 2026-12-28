@@ -10,6 +10,7 @@ import { PageHeader } from '@/components/ui/PageHeader'
 import { usePagedCollection, type RowOf } from '@/data/useCollection'
 import { useCustomerOutstanding } from '../useCustomerOutstanding'
 import { InvoiceStatusBadge } from '@/screens/registry/badges'
+import { invoiceIsLate } from '@/screens/finance/invoice-status'
 import { derived, UNKNOWN } from '@/screens/registry/writes'
 import { fromHalalas, invoiceMoney } from '@/screens/finance/money'
 import { AGGREGATE_GAP } from '@/screens/accounting/reporting'
@@ -75,7 +76,7 @@ export function ClientPortalInvoices() {
   const rows = (data?.rows ?? []) as readonly Invoice[]
   const total = data?.page.total
 
-  const overdue = rows.filter((inv) => inv.status === 'overdue').length
+  const overdue = rows.filter(invoiceIsLate).length
   /* The server's own sum over this customer's invoices, not a page total. */
   const outstanding = useCustomerOutstanding()
 
@@ -93,7 +94,7 @@ export function ClientPortalInvoices() {
     { header: t('Due'), cell: (inv) => derived(inv.due) },
     { header: t('Amount'), cell: (inv) => <Money sar={fromHalalas(invoiceMoney(inv).totalHalalas)} /> },
     { header: t('Balance'), cell: (inv) => <BalanceCell invoice={inv} /> },
-    { header: t('Status'), cell: (inv) => <InvoiceStatusBadge value={inv.status} /> },
+    { header: t('Status'), cell: (inv) => <InvoiceStatusBadge value={inv.status} late={invoiceIsLate(inv)} /> },
   ]
 
   return (
@@ -139,7 +140,7 @@ export function ClientPortalInvoices() {
           }
           mobileCard={(inv) => (
             <>
-              <MobileCardHeader title={inv.id} code trailing={<InvoiceStatusBadge value={inv.status} />} />
+              <MobileCardHeader title={inv.id} code trailing={<InvoiceStatusBadge value={inv.status} late={invoiceIsLate(inv)} />} />
               <MobileCardRow label={t('Service')}>{derived(inv.svc)}</MobileCardRow>
               <MobileCardRow label={t('Due')}>{derived(inv.due)}</MobileCardRow>
               <MobileCardRow label={t('Amount')}>

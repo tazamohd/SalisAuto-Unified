@@ -129,7 +129,7 @@ export function SuperAdmin() {
 
   const { summary, rows } = organizations.data
   const activity = audit.data.rows
-  const count = (n: number) => n.toLocaleString(language === 'ar' ? 'ar-SA' : 'en-US')
+  const count = (n: number) => n.toLocaleString('en-US')
 
   return shell(
     <>

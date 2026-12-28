@@ -71,14 +71,26 @@ These are the existing direct task dependencies outside this section. This list 
 **Resolve onboarding submission contract**
 
 - Priority / suggested owner: P1 / Unassigned
-- Status: Proposed — scope dependent
+- Status: Closed — contract accepted (product owner, 2026-12-27)
 - Workstream / phase: Design port / 5
 - Dependencies: SET-006; REM-T02; REM-T03; REM-T07; REM-T00
 - Source: DESIGN; OLD-TASKS FIX-013
 
 Acceptance: Agree complete versus partial submission; collect required representative/legal/address/license fields as applicable; payload validates and persists with recoverable errors.
 
-- [ ] Evidence and closure disposition recorded.
+- [x] Evidence and closure disposition recorded.
+
+Evidence (2026-12-27, A015, closed 2026-12-27):
+- **The contract: setup is partial, the legal registration is complete.**
+  - The wizard at `/onboarding` (`app/src/screens/auth/Onboarding.tsx`) is a partial submission. Each step saves by itself, no field is required, and a step can be sent again.
+  - The complete submission is `POST /registration` (`registrationSubmit`): legal form, national address, licences and authorized representative. Its form stays in Settings (`BusinessRegistration.tsx`) and a platform operator decides it. The wizard never sends it. Its last step says whether one was submitted and links to Settings.
+- **Everything the wizard asks for is now stored.** The city, the branch name and the bay count used to be asked for and dropped. They go through `PATCH /branches/:id` and `POST /service-bays` (`app/src/screens/auth/onboarding-branch.ts`). No route, contract or migration changed.
+- **Recoverable.** Each save reads what the server holds and writes the difference, so a retry after a failure adds only the missing bays, and a second visit changes nothing. Bays are never removed: registration creates five starter bays, so the count starts there, and the step says to block one that does not exist. With several branches the wizard does not count bays, because the bay list does not say which branch a bay belongs to.
+- **Two ways to lose data, fixed.**
+  1. When the organization could not be read, Continue sent blank commercial registration and VAT numbers as `null`, which cleared the stored ones and blocked invoicing.
+  2. The working week was never read back, so opening the wizard again replaced the stored hours with the defaults. Days with their own hours keep them.
+- **Tests.** `app/tests/auth-onboarding.test.tsx` (33) and `app/tests/onboarding-save.test.tsx` (5); live, `app/e2e/live/fix-013-workshop-setup.spec.ts` registers a new workshop, walks the wizard, and reads every value back.
+- **Reached from sign-up.** Registering a garage opens the wizard (decided by the owner, 2026-12-27), and a commercial registration number typed at sign-up is filled in. Fleets, insurers, parts stores and suppliers still go to their own first screen, because the wizard asks about service bays.
 
 ### BOARD-001
 
@@ -375,7 +387,7 @@ Acceptance: Confirm intended calendar date policy; default to current month or p
 **Customer feedback save**
 
 - Priority / suggested owner: P1 / Unassigned
-- Status: Open
+- Status: Closed — connected for this release (product owner, 2026-12-27)
 - Workstream / phase: Capability disposition / API/product scope
 - Dependencies: REM-T00; REM-T05; REM-T18; SAL-PARITY; SAL-D1
 - Source: LIVE unavailable-feature table and page inventory; FOCUSED SAL-04
@@ -384,7 +396,13 @@ Observed unavailable/partial in the deployed demo, not proof of missing reposito
 
 Acceptance: Reproduce on the identified build and role; record data mode and expected scope. If authorized for the target release, identify and connect the real contract/API/provider, then verify the named capability with permissions, tenant boundaries, loading/error behavior and persistence or source-backed output as applicable. If intentionally unavailable, record a named product disposition and truthful not-configured UI; do not enable fabricated success. Focused SAL-04: Fixture mode shows an error, retains a non-success state, and never claims recording. Live success appears only after the API accepts the write and the record can be read back after reload/fresh session. Category ratings and comments retain the documented serialization.
 
-- [ ] Evidence and closure disposition recorded.
+- [x] Evidence and closure disposition recorded.
+
+Evidence (2026-12-27, A015, closed 2026-12-27):
+- **Connected.** `/customer-feedback` saves through `POST /customer-feedback` into `customer_feedback`, behind the `crm` module's create right. The thank-you panel appears only after the server accepts the write.
+- **Demo build.** The submit is refused in plain words, the form stays, and nothing says it was recorded.
+- **What is kept.** The overall rating, the comment, and the job card. The four category ratings are written into the comment, for example `(Work Quality 4/5)`.
+- **Tests.** `SAL-04-fixture-feedback-refusal-never-claims-recorded` (`app/e2e/sal-batch-1.spec.ts`) and `SAL-04-live-feedback-success-requires-reload-persistence` (`app/e2e/live/sal-write-integrity.spec.ts`), both passing. The live one reads the row back after a reload and from a fresh session. No code changed for this card.
 
 <details><summary>Preserved source scope, implementation notes and regression evidence requirements</summary>
 
@@ -420,7 +438,7 @@ Regression lane mapping from source §9:
 **Manual call logging and telephony disposition**
 
 - Priority / suggested owner: P1 / Unassigned
-- Status: Open
+- Status: Closed — manual logging connected; telephony not integrated (product owner, 2026-12-27)
 - Workstream / phase: Capability disposition / API/product scope
 - Dependencies: REM-T00; REM-T05; REM-T18
 - Source: LIVE unavailable-feature table and page inventory
@@ -429,14 +447,23 @@ Observed unavailable/partial in the deployed demo, not proof of missing reposito
 
 Acceptance: Reproduce on the identified build and role; record data mode and expected scope. If authorized for the target release, identify and connect the real contract/API/provider, then verify the named capability with permissions, tenant boundaries, loading/error behavior and persistence or source-backed output as applicable. If intentionally unavailable, record a named product disposition and truthful not-configured UI; do not enable fabricated success.
 
-- [ ] Evidence and closure disposition recorded.
+- [x] Evidence and closure disposition recorded.
+
+Evidence (2026-12-27, A015, closed 2026-12-27):
+- **Disposition.** Manual call logging is connected. Telephony is not integrated: no provider has been chosen (G-17, `docs/gov-access/telephony.md`). The console says so, and draws no ringing call, answer button, timer or queue.
+- **Manual logging.** `/call-center` writes `/call-logs` and works the follow-up queue; `/call-center/logs` lists, filters and exports. Only the call centre role records; the owner and manager read and export; advisors and the front desk read. In the demo build the form is disabled and records nothing.
+- **Three faults found and fixed.**
+  1. A caller typed as `055…` was not found, because customers' numbers are stored as `+966…` and the search compared the text. The screen then said no customer has the number. A whole number now matches however it is written, in every search that covers a phone (`server/src/query.ts`).
+  2. The caller card picked "Booked today" and the last job card by customer name, so it could show another customer's with the same name. It now goes by the customer record, and the link lists leave out rows that name somebody else.
+  3. The card said "Incoming call" when the agent had picked Outbound.
+- **Tests.** `server/tests/call-logs.test.ts` (roles, tenant isolation, links, lifecycle, number spellings); `app/tests/component/call-center.test.tsx` and `call-center-logs.test.tsx`; live, `app/e2e/live/api-009-call-logging.spec.ts` logs a call, reads it back after a reload and from a fresh session, and resolves its follow-up.
 
 ### SAL-02
 
 **Lead creation throws after a success toast (High)**
 
 - Priority / suggested owner: P1 / Unassigned
-- Status: Open — release/source reproduction required
+- Status: Closed (product owner, 2026-12-27)
 - Workstream / phase: Focused bug fix / Focused four-batch remediation
 - Dependencies: SAL-PARITY; SAL-D1
 - Source: FOCUSED SAL-02
@@ -445,7 +472,11 @@ Document-derived finding; source diagnoses and proposed regressions have not bee
 
 Acceptance: A complete valid lead either returns an honest fixture refusal or renders as a coherent row; success and runtime failure never coexist; all rendered enum values are known and localized; live creation persists.
 
-- [ ] Evidence and closure disposition recorded.
+- [x] Evidence and closure disposition recorded.
+
+Evidence (2026-12-27, A015, closed 2026-12-27):
+- **Not reproduced on current code.** A valid lead is saved and shown as a whole card, and is still there after a reload and from a fresh session. The demo build refuses the save, with no "Lead added" and no page error.
+- **Tests, all passing.** `SAL-02-created-lead-row-has-normalized-display-values` (`app/tests/component/sal-batch-1.test.tsx`), `SAL-02-lead-create-never-combines-success-and-pageerror` (`app/e2e/sal-batch-1.spec.ts`) and `SAL-02-live-lead-create-reload` (`app/e2e/live/sal-write-integrity.spec.ts`). No code changed for this card.
 
 <details><summary>Preserved source scope, implementation notes and regression evidence requirements</summary>
 
@@ -477,7 +508,7 @@ Regression lane mapping from source §9:
 **Convert to Opportunity is a silent no-op (High)**
 
 - Priority / suggested owner: P1 / Unassigned
-- Status: Open — release/source reproduction required
+- Status: Closed (product owner, 2026-12-27)
 - Workstream / phase: Focused bug fix / Focused four-batch remediation
 - Dependencies: SAL-PARITY; SAL-D1
 - Source: FOCUSED SAL-03
@@ -486,7 +517,11 @@ Document-derived finding; source diagnoses and proposed regressions have not bee
 
 Acceptance: Every click produces an observable result. Fixture mode refuses honestly; writable mode creates exactly one opportunity and persists the converted lead after reload/fresh session; repeat conversion is idempotent or returns the existing result without duplication.
 
-- [ ] Evidence and closure disposition recorded.
+- [x] Evidence and closure disposition recorded.
+
+Evidence (2026-12-27, A015, closed 2026-12-27):
+- **Not reproduced on current code.** Converting opens a dialog. On a real server it creates one opportunity and the lead stays converted after a reload. Converting again does not create a second one. The demo build refuses in plain words and leaves the lead as it was.
+- **Tests, all passing.** `SAL-03-fixture-conversion-has-visible-refusal-and-no-state-change` (`app/e2e/sal-batch-1.spec.ts`), `SAL-03-live-conversion-creates-one-opportunity-and-persists` and `SAL-03-conversion-repeat-does-not-duplicate` (`app/e2e/live/sal-write-integrity.spec.ts`). No code changed for this card.
 
 <details><summary>Preserved source scope, implementation notes and regression evidence requirements</summary>
 

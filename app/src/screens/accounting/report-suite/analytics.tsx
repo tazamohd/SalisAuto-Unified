@@ -8,6 +8,7 @@ import { Icon } from '@/components/ui/Icon'
 import { Money, formatSar } from '@/components/ui/Money'
 import { BarList, CountBars } from '@/components/ui/Charts'
 import { usePreferences } from '@/providers/PreferencesProvider'
+import { invoiceStanding } from '@/screens/finance/invoice-status'
 import { useCollection } from '@/data/useCollection'
 import { isLive } from '@/data/repository'
 import { fromHalalas, invoiceMoney } from '@/screens/finance/money'
@@ -29,7 +30,7 @@ export function ReportsAnalytics() {
   const expenseRows = expenses.data ?? []
   const accountRows = accounts.data ?? []
 
-  const byStatus = useMemo(() => countBy(invoiceRows, (i) => i.status), [invoiceRows])
+  const byStatus = useMemo(() => countBy(invoiceRows, (i) => invoiceStanding(i).label), [invoiceRows])
   const byCategory = useMemo(() => countBy(expenseRows, (e) => e.category || 'Uncategorized'), [expenseRows])
   const byType = useMemo(() => countBy(accountRows, (a) => a.type), [accountRows])
 

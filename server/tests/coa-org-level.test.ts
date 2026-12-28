@@ -88,7 +88,7 @@ describe('DEF-005: the chart of accounts is org-level', () => {
   it('lets a second-branch manager issue and settle an invoice, posting under branch 2', async () => {
     const created = await call('POST', '/invoices', branch2Manager, {
       customerName: 'Branch Two Walk-in',
-      dueDate: '2026-12-31',
+      dueDate: '2031-12-31',
       lines: [{ description: 'Diagnostics', kind: 'labour', qty: 1, unitPriceHalalas: 25_000 }],
     })
     expect(created.statusCode, created.body).toBe(201)

@@ -1179,3 +1179,7 @@ port, adapter, credential, `gov_integrations` row or endpoint was added.
 **Estimate page opened with no estimate chosen (API-043 follow-up), checked, 2026-12-27** — none found, none added; no row in the table above changed. The page reads the workshop's own estimates.
 
 **Fleet, customer, vehicle, driver, lead, feedback and purchasing pages opened with no record chosen (API-043 follow-up), checked, 2026-12-27** — none found, none added; no row in the table above changed. The pages read the workshop's own records.
+
+**Workshop setup and the business registration (FIX-013), checked, 2026-12-27** — none found, none added; no row in the table above changed. Setup saves the workshop's own details and never submits the registration behind row G-05; it links to the form that does.
+
+**Manual call logging and finding a caller by number (API-009), checked, 2026-12-27** — none found, none added; no row in the table above changed. A call is still typed in by hand and nothing dials or rings (G-17 is untouched). The number search uses the phone key the customer record already holds (**G-07**), and stores nothing new.

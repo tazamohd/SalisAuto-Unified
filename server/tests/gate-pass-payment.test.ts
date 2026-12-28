@@ -88,7 +88,7 @@ async function issuedInvoiceFor(card: Card): Promise<string> {
   const created = await send('POST', '/invoices', owner, {
     jobCardId: card.jobId,
     customerName: card.customerName,
-    dueDate: '2026-12-31',
+    dueDate: '2031-12-31',
     lines: [LINE],
   })
   expect(created.statusCode, created.body).toBe(201)

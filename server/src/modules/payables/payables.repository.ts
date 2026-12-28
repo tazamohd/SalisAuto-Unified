@@ -9,7 +9,7 @@
  *  Sums over bigint columns are run as raw SQL and arrive as strings; the
  *  functions here turn them into numbers before returning.
  */
-import { and, eq, inArray, isNull, sql, type SQL } from 'drizzle-orm'
+import { and, eq, inArray, isNull, or, sql, type SQL } from 'drizzle-orm'
 import type { ApAgingBucket } from '@salis/contract'
 import { agingBucketCase } from '../../accounting/aging'
 import { auditLog, journalEntries, purchaseOrderLines, purchaseOrders, supplierBillPayments, supplierBills } from '../../db/schema'
@@ -73,6 +73,36 @@ export async function hasEditedBill(tx: Tx, billId: string, userId: string): Pro
     )
     .limit(1)
   return hit !== undefined
+}
+
+/** The live drafts `userId` recorded, last edited or ever edited: the set the
+ *  post action refuses that person, by the same three checks. */
+export async function draftIdsAuthoredBy(tx: Tx, userId: string): Promise<string[]> {
+  const authored = tx
+    .select({ id: auditLog.entityId })
+    .from(auditLog)
+    .where(
+      and(
+        eq(auditLog.entity, 'supplier_bill'),
+        inArray(auditLog.action, ['create', 'update']),
+        eq(auditLog.actorId, userId),
+      ),
+    )
+  const found = await tx
+    .select({ id: supplierBills.id })
+    .from(supplierBills)
+    .where(
+      and(
+        isNull(supplierBills.deletedAt),
+        eq(supplierBills.status, 'draft'),
+        or(
+          eq(supplierBills.createdBy, userId),
+          eq(supplierBills.updatedBy, userId),
+          inArray(supplierBills.id, authored),
+        ),
+      ),
+    )
+  return found.map((row) => row.id)
 }
 
 /* -------------------------------------------------------- purchase orders */
