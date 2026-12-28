@@ -161,12 +161,23 @@ export async function nextCode(tx: Tx, prefix: 'INV' | 'RCP' | 'CN'): Promise<st
  *  an invoice to a job, so neither can drift from the other. The card is read
  *  under the caller's RLS context, so another tenant's (or a deleted) card is
  *  the same 400 as a card that never existed. */
-async function assertJobInvoiceable(tx: Tx, jobCardId: string): Promise<void> {
+async function assertJobInvoiceable(tx: Tx, jobCardId: string): Promise<{ branchId: string | null }> {
   const job = await repo.findJobStage(tx, jobCardId)
   if (!job) throw badRequest('That job card does not exist.', 'jobCardId')
   const stageFailure = checkInvoiceable({ stage: job.stage as never, status: job.status })
   if (stageFailure) throw ruleViolated(stageFailure.message, 'jobCardId')
+  return job
 }
+
+/** The branch a new invoice belongs to: the one that did the work, which is
+ *  the job card's, else the estimate's. Only when neither names one does it take
+ *  the branch of whoever writes it. It decides whose card account is paid, so an
+ *  invoice typed at head office must not carry head office's branch. */
+const branchOfWork = (
+  principal: Principal,
+  job: { branchId: string | null } | undefined,
+  estimate: { branchId: string | null } | undefined,
+): string | null => job?.branchId ?? estimate?.branchId ?? principal.branchId
 
 /** One live invoice per job card (`drizzle/0184`). Shared by the two ways of
  *  linking an invoice to a job, like `assertJobInvoiceable`.
@@ -248,12 +259,12 @@ async function assertDueDate(tx: Tx, orgId: string, dueDate: string): Promise<vo
 
 type DraftLine = InvoiceCreate['lines'][number]
 
-function invoiceLineRows(principal: Principal, invoiceId: string, lines: readonly DraftLine[], taxIds: readonly string[]) {
+function invoiceLineRows(principal: Principal, invoice: Pick<InvoiceRow, 'id' | 'branchId'>, lines: readonly DraftLine[], taxIds: readonly string[]) {
   return lines.map((line, index) => ({
     id: ulid(),
     orgId: principal.orgId,
-    branchId: principal.branchId,
-    invoiceId,
+    branchId: invoice.branchId,
+    invoiceId: invoice.id,
     description: line.description,
     descriptionAr: line.descriptionAr ?? null,
     kind: line.kind,
@@ -280,8 +291,9 @@ export async function createInvoice(
   /* DF-002: only when a job card is named. An invoice with no job card behind
    * it — a parts-only sale, a fee — is a real case; that remaining gap is
    * recorded in project-control/DOCUMENTATION_FINDINGS.json. */
+  let job: { branchId: string | null } | undefined
   if (input.jobCardId) {
-    await assertJobInvoiceable(tx, input.jobCardId)
+    job = await assertJobInvoiceable(tx, input.jobCardId)
     await assertJobNotInvoiced(tx, input.jobCardId)
   }
   const estimate = input.estimateId ? await lockEstimateToBill(tx, input.estimateId, input.jobCardId) : undefined
@@ -316,7 +328,7 @@ export async function createInvoice(
   const invoice = await repo.insertInvoice(tx, {
     id,
     orgId: principal.orgId,
-    branchId: principal.branchId,
+    branchId: branchOfWork(principal, job, estimate),
     code: await nextCode(tx, 'INV'),
     customerId: billingCustomerId,
     customerName: billingCustomerName,
@@ -339,7 +351,7 @@ export async function createInvoice(
   if (!invoice) throw notFound('Invoice')
 
   const lineTaxIds = await prepareDocumentLines(tx, principal, input.lines)
-  await repo.insertInvoiceLines(tx, invoiceLineRows(principal, id, input.lines, lineTaxIds))
+  await repo.insertInvoiceLines(tx, invoiceLineRows(principal, invoice, input.lines, lineTaxIds))
 
   if (estimate && discountCodeId) {
     await repo.moveRedemptionToInvoice(tx, {
@@ -426,7 +438,7 @@ export async function updateInvoice(
     Object.assign(patch, totals)
     const patchTaxIds = await prepareDocumentLines(tx, principal, input.lines)
     await repo.deleteInvoiceLines(tx, before.id)
-    await repo.insertInvoiceLines(tx, invoiceLineRows(principal, before.id, input.lines, patchTaxIds))
+    await repo.insertInvoiceLines(tx, invoiceLineRows(principal, before, input.lines, patchTaxIds))
   }
 
   const after = await repo.updateInvoiceAtVersion(tx, before.id, before.version, patch)
@@ -466,7 +478,7 @@ export async function invoiceFromEstimate(
 
   /* DEF-007: the same job-card guard as invoice create, before any insert, so
    * a refusal writes nothing and consumes no INV number. */
-  if (estimate.jobCardId) await assertJobInvoiceable(tx, estimate.jobCardId)
+  const job = estimate.jobCardId ? await assertJobInvoiceable(tx, estimate.jobCardId) : undefined
 
   /* SALIS §12 rule 2: the invoice carries the estimate's customer, so the
    * fleet-contract gate applies here too. */
@@ -500,7 +512,7 @@ export async function invoiceFromEstimate(
   const invoice = await repo.insertInvoice(tx, {
     id: invoiceId,
     orgId: principal.orgId,
-    branchId: principal.branchId,
+    branchId: branchOfWork(principal, job, estimate),
     code: await nextCode(tx, 'INV'),
     customerId: estimate.customerId,
     customerName: estimate.customerName,
@@ -532,7 +544,7 @@ export async function invoiceFromEstimate(
     lines.map((line, index) => ({
       id: ulid(),
       orgId: principal.orgId,
-      branchId: principal.branchId,
+      branchId: invoice.branchId,
       invoiceId,
       description: line.description,
       descriptionAr: line.descriptionAr,
@@ -1476,7 +1488,8 @@ export async function invoiceCreditNotes(tx: Tx, ref: string) {
       creditedHalalas: invoice.creditedHalalas,
       creditAppliedHalalas: invoice.creditAppliedHalalas,
       remainingCreditableHalalas: invoice.totalHalalas - invoice.creditedHalalas,
-      balanceHalalas: invoice.totalHalalas - invoice.paidHalalas - invoice.creditAppliedHalalas,
+      balanceHalalas:
+        invoice.status === 'cancelled' ? 0 : invoice.totalHalalas - invoice.paidHalalas - invoice.creditAppliedHalalas,
       lines: lines.map((line) => {
         const creditedMilli = credited.get(line.id) ?? 0
         return {

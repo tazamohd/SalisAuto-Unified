@@ -143,7 +143,10 @@ describe('BookAppointment', () => {
     expect(within(done).getByText('Booking made')).toBeInTheDocument()
     expect(within(done).getByText(/Test Customer · Bay 1/)).toBeInTheDocument()
     expect(within(done).getByText(/9:00 AM/)).toBeInTheDocument()
-    expect(within(done).getByRole('link', { name: /View in calendar/ })).toHaveAttribute('href', '/appointment-calendar')
+    expect(within(done).getByRole('link', { name: /View in calendar/ })).toHaveAttribute(
+      'href',
+      `/appointment-calendar?date=${(create.mock.calls[0]![0] as { scheduledDate: string }).scheduledDate}`,
+    )
     expect(within(done).getByRole('button', { name: /Book another/ })).toBeInTheDocument()
 
     expect(create).toHaveBeenCalledTimes(1)

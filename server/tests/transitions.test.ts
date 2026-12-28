@@ -721,6 +721,11 @@ describe('checkStageTransition · parity with JOB_STAGE_TRANSITIONS after the mo
 })
 
 describe('checkTransition · the generic collection writer guard', () => {
+  /** The payroll writer reads the organization's time zone to judge a month;
+   *  no settings row means the default zone. */
+  const noSettings = { select: () => ({ from: () => ({ where: () => ({ limit: async () => [] }) }) }) }
+  const payrollCtx = { tx: noSettings, principal: { orgId: 'org' } } as never
+
   it('declares the payroll-run lifecycle on its writer', () => {
     expect(WRITERS.payrollRuns!.lifecycle).toBe('payrollRun')
   })
@@ -742,13 +747,13 @@ describe('checkTransition · the generic collection writer guard', () => {
       WRITERS.payrollRuns!.toColumns({ period: '2099-01' }, {} as never, { status: 'posted' }),
     ).rejects.toMatchObject({ code: 'conflict', status: 409 })
     await expect(
-      WRITERS.payrollRuns!.toColumns({ period: '2099-01' }, {} as never, { status: 'draft' }),
-    ).resolves.toEqual({ period: '2099-01' })
+      WRITERS.payrollRuns!.toColumns({ period: '2021-01' }, payrollCtx, { status: 'draft' }),
+    ).resolves.toEqual({ period: '2021-01' })
   })
 
   it('does not treat a create as a transition', async () => {
-    await expect(WRITERS.payrollRuns!.toColumns({ period: '2099-02' }, {} as never, null)).resolves.toEqual({
-      period: '2099-02',
+    await expect(WRITERS.payrollRuns!.toColumns({ period: '2021-02' }, payrollCtx, null)).resolves.toEqual({
+      period: '2021-02',
       status: 'draft',
     })
   })

@@ -263,9 +263,13 @@ export function CallCenterLogs() {
     { header: 'Status', cell: statusCell },
     {
       header: 'Follow-up due',
+      /* A resolved call owes nothing: its date stays, as history. */
       cell: (r) => (
-        <span dir="ltr" className="font-mono">
-          {r.followUpDue ?? '—'}
+        <span className={r.status === 'resolved' ? 'text-muted' : undefined}>
+          {r.followUpDue && r.status === 'resolved' ? `${t('Was due')} ` : ''}
+          <span dir="ltr" className="font-mono">
+            {r.followUpDue ?? '—'}
+          </span>
         </span>
       ),
     },
@@ -349,7 +353,7 @@ export function CallCenterLogs() {
             <MobileCardRow label={t('Disposition')} value={t(labelOf(CALL_DISPOSITION_LABEL, r.disposition))} />
             <MobileCardRow label={t('Duration')} value={formatDuration(r.durationSeconds)} />
             <MobileCardRow label={t('Agent')} value={r.agentName || '—'} />
-            {r.followUpDue ? <MobileCardRow label={t('Follow-up due')} value={r.followUpDue} /> : null}
+            {r.followUpDue ? <MobileCardRow label={t(r.status === 'resolved' ? 'Follow-up was due' : 'Follow-up due')} value={r.followUpDue} /> : null}
             {canEdit && rowStatusOptions(r).length > 1 ? (
               <MobileCardRow label={t('Status')} value={statusCell(r)} />
             ) : null}

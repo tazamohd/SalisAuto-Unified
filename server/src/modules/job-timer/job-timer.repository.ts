@@ -6,9 +6,11 @@
  *  level security already limits it to what the caller may see) and returns
  *  rows, or `undefined` when nothing matched. Every time written here is the
  *  database's `now()`, never the request's: inside one transaction `now()` is
- *  fixed, so every stamp one action writes is the same instant.
+ *  fixed, so every stamp one action writes is the same instant. The one
+ *  exception is a timer stopped by the end of a shift, which ends when the
+ *  shift does.
  */
-import { and, eq, inArray, isNull, sql, type SQL } from 'drizzle-orm'
+import { and, eq, inArray, isNull, sql, type AnyColumn, type SQL } from 'drizzle-orm'
 import {
   jobCards,
   jobPauseReasons,
@@ -50,7 +52,9 @@ export async function findTechnicianByUser(tx: Tx, userId: string): Promise<{ id
   return row
 }
 
-/** The technician's open (or on-break) time-clock shift, if any. */
+/** The technician's open (or on-break) time-clock shift, if any, locked: a
+ *  timer started beside a clock-out waits for it, so the timer is either
+ *  refused or there for the clock-out to stop. */
 export async function findOpenShift(tx: Tx, technicianId: string): Promise<{ id: string } | undefined> {
   const [row] = await tx
     .select({ id: timeClockEntries.id })
@@ -63,15 +67,19 @@ export async function findOpenShift(tx: Tx, technicianId: string): Promise<{ id:
       ),
     )
     .limit(1)
+    .for('update')
   return row
 }
 
+/** The card, locked: a timer and a cancellation starting together are taken in
+ *  turn, so neither misses the other. */
 export async function findJobCard(tx: Tx, id: string) {
   const [row] = await tx
-    .select({ id: jobCards.id, code: jobCards.code, assignedTechId: jobCards.assignedTechId })
+    .select({ id: jobCards.id, code: jobCards.code, status: jobCards.status, assignedTechId: jobCards.assignedTechId })
     .from(jobCards)
     .where(and(eq(jobCards.id, id), isNull(jobCards.deletedAt)))
     .limit(1)
+    .for('no key update')
   return row
 }
 
@@ -182,14 +190,45 @@ export async function updateEntryAtVersion(
   return row
 }
 
-/** Stop a timer at the database's `now()`, at the version it was loaded at. */
+/** `at`, or the database's `now()` when none is given, but never at or before
+ *  `startedAt`: the end-after-start checks refuse that, and a clock-out can be
+ *  corrected to a time before the timer or its pause began. */
+const endingAt = (at: Date | null, startedAt: AnyColumn) =>
+  sql`greatest(${at ? sql`${at.toISOString()}::timestamptz` : sql`now()`}, ${startedAt} + interval '1 microsecond')`
+
+/** Stop a timer at `at` (the database's `now()` when null), at the version it
+ *  was loaded at. */
 export async function stopEntryAtVersion(
   tx: Tx,
   id: string,
   version: number,
   updatedBy: string,
+  at: Date | null = null,
 ): Promise<EntryRow | undefined> {
-  return updateEntryAtVersion(tx, id, version, { status: 'stopped', endedAt: sql`now()`, updatedBy })
+  return updateEntryAtVersion(tx, id, version, {
+    status: 'stopped',
+    endedAt: endingAt(at, jobTimeEntries.startedAt),
+    updatedBy,
+  })
+}
+
+/** Recounts the ended pauses that ran past `at`, the end of their timer, so
+ *  only the minutes inside the timer are taken off it. Their recorded start
+ *  and end stay as they were. */
+export async function clipPausesTo(tx: Tx, entryId: string, at: Date, updatedBy: string): Promise<void> {
+  await tx
+    .update(jobPauses)
+    .set({
+      minutes: sql`greatest(0, floor(extract(epoch from (${at.toISOString()}::timestamptz - ${jobPauses.startedAt})) / 60))::int`,
+      updatedBy,
+    } as never)
+    .where(
+      and(
+        eq(jobPauses.jobTimeEntryId, entryId),
+        sql`${jobPauses.endedAt} > ${at.toISOString()}::timestamptz`,
+        isNull(jobPauses.deletedAt),
+      ),
+    )
 }
 
 /** The minutes of a timer's pauses that count as pause time (automatic or
@@ -263,18 +302,21 @@ export async function insertPause(
   return row
 }
 
-/** End an open pause at the database's `now()` and record its whole minutes. */
+/** End an open pause at `at` (the database's `now()` when null) and record its
+ *  whole minutes. */
 export async function endPauseAtVersion(
   tx: Tx,
   id: string,
   version: number,
   updatedBy: string,
+  at: Date | null = null,
 ): Promise<PauseRow | undefined> {
+  const endedAt = endingAt(at, jobPauses.startedAt)
   const [row] = await tx
     .update(jobPauses)
     .set({
-      endedAt: sql`now()`,
-      minutes: sql`floor(extract(epoch from (now() - ${jobPauses.startedAt})) / 60)::int`,
+      endedAt,
+      minutes: sql`floor(extract(epoch from (${endedAt} - ${jobPauses.startedAt})) / 60)::int`,
       updatedBy,
     } as never)
     .where(and(eq(jobPauses.id, id), eq(jobPauses.version, version)))

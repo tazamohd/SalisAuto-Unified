@@ -1,6 +1,7 @@
 // Design: project/workshop-flow/TechBoard.dc.html
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router'
+import { isOwnWorkScope } from '@contract'
 import { BoardPage } from '@/components/shell/BoardPage'
 import { NotAvailable } from '@/components/shell/NotAvailable'
 import { useIsMobile } from '@/lib/useMediaQuery'
@@ -61,7 +62,7 @@ export function ServiceBayDashboard() {
   const { t, language } = usePreferences()
   const isMobile = useIsMobile()
   const [tab, setTab] = useState<BoardTab>('bays')
-  const { can } = useSession()
+  const { can, roleMeta } = useSession()
   const board = useBayBoard()
   const mayReadTechnicians = can('technicians', 'v')
   const techBoard = useTechnicianBoard(mayReadTechnicians)
@@ -75,6 +76,8 @@ export function ServiceBayDashboard() {
   const action = useOpsAction(['jobs'])
   const mayCreate = can('jobcards', 'c')
   const mayEdit = can('jobcards', 'e')
+  /* A technician works on their own cards; the desk moves the cars. */
+  const mayMove = mayEdit && !isOwnWorkScope(roleMeta.scope)
 
   const [adding, setAdding] = useState(false)
   const [draft, setDraft] = useState({ name: '', code: '', kind: 'general' })
@@ -163,7 +166,7 @@ export function ServiceBayDashboard() {
 
   const actions = (
     <>
-      {mayEdit ? (
+      {mayMove ? (
         <Button variant="secondary" onClick={() => setAssigning(true)} disabled={!opsApi}>
           <Icon name="ArrowRightLeft" size={18} />
           {t('Move Car Into Bay')}
@@ -190,7 +193,7 @@ export function ServiceBayDashboard() {
   const bayActions = (bay: BayBoardEntry) =>
     mayEdit ? (
       <>
-        {bay.job ? (
+        {bay.job && mayMove ? (
           <Button size="sm" className="min-h-[44px]" variant="secondary" onClick={() => free(bay)}>
             <Icon name="LogOut" size={13} />
             {t('Take Car Out')}

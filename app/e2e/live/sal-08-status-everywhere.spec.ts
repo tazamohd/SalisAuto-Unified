@@ -77,6 +77,8 @@ test('SAL-08-live-stage-transition-updates-all-views', async ({ page, request, s
 
   await inApp(page, `/workshop-check-in?id=${job.id}`)
   await page.locator('#odometer').fill('48213')
+  await page.getByRole('radio', { name: '1/2' }).click()
+  await page.getByRole('textbox', { name: 'Reported Issues' }).fill('Periodic service')
   await page.getByRole('button', { name: 'Complete Check-In' }).click()
   await expect(page).toHaveURL(/\/workshop-inspection\?id=/)
 

@@ -7,8 +7,8 @@
  *  `r_own_*` policies for a technician, the branch policies for staff) decides
  *  which rows can answer. Nothing here selects a price.
  */
-import { and, eq, isNull, sql, type SQL } from 'drizzle-orm'
-import { jobCards, jobPartRequests, technicians } from '../../db/schema'
+import { and, eq, inArray, isNull, sql, type SQL } from 'drizzle-orm'
+import { estimateLines, estimates, jobCards, jobPartRequests, technicians } from '../../db/schema'
 import type { Tx } from '../../db/tenant'
 
 export type RequestRow = typeof jobPartRequests.$inferSelect
@@ -62,6 +62,55 @@ export function listRequests(tx: Tx, status: string | undefined): Promise<Reques
     .orderBy(jobPartRequests.createdAt, jobPartRequests.id)
 }
 
+/** The part lines of a card's approved estimates: SKU and quantity, no price. */
+export function listApprovedPartLines(tx: Tx, jobCardId: string) {
+  return tx
+    .select({ partSku: estimateLines.partSku, qty: estimateLines.qty })
+    .from(estimateLines)
+    .innerJoin(estimates, eq(estimates.id, estimateLines.estimateId))
+    .where(
+      and(
+        eq(estimates.jobCardId, jobCardId),
+        eq(estimates.status, 'approved'),
+        eq(estimateLines.kind, 'part'),
+        isNull(estimates.deletedAt),
+        isNull(estimateLines.deletedAt),
+      ),
+    )
+}
+
+/** Which of these cards have an approved estimate. */
+export async function jobsWithApprovedEstimate(tx: Tx, jobCardIds: readonly string[]): Promise<Set<string>> {
+  if (jobCardIds.length === 0) return new Set()
+  const rows = await tx
+    .selectDistinct({ jobCardId: estimates.jobCardId })
+    .from(estimates)
+    .where(
+      and(
+        inArray(estimates.jobCardId, [...jobCardIds]),
+        eq(estimates.status, 'approved'),
+        isNull(estimates.deletedAt),
+      ),
+    )
+  return new Set(rows.flatMap((row) => (row.jobCardId ? [row.jobCardId] : [])))
+}
+
+/** Every open or issued request on these cards, for spotting a repeat. */
+export async function listLiveRequestsOnJobs(tx: Tx, jobCardIds: readonly string[]): Promise<RequestRow[]> {
+  if (jobCardIds.length === 0) return []
+  return tx
+    .select()
+    .from(jobPartRequests)
+    .where(
+      and(
+        inArray(jobPartRequests.jobCardId, [...jobCardIds]),
+        inArray(jobPartRequests.status, ['requested', 'approved', 'issued']),
+        isNull(jobPartRequests.deletedAt),
+      ),
+    )
+    .orderBy(jobPartRequests.createdAt, jobPartRequests.id)
+}
+
 export async function findRequestForUpdate(tx: Tx, id: string): Promise<RequestRow | undefined> {
   const [row] = await tx
     .select()
@@ -72,6 +121,8 @@ export async function findRequestForUpdate(tx: Tx, id: string): Promise<RequestR
   return row
 }
 
+/** The card a request is raised on, locked: a cancellation at the same moment
+ *  either closes the request or is seen by it. */
 export async function findJob(tx: Tx, id: string) {
   const [job] = await tx
     .select({
@@ -84,6 +135,7 @@ export async function findJob(tx: Tx, id: string) {
     .from(jobCards)
     .where(and(eq(jobCards.id, id), isNull(jobCards.deletedAt)))
     .limit(1)
+    .for('no key update')
   return job
 }
 

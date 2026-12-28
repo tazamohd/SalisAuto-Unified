@@ -49,6 +49,13 @@ vi.mock('@/data/useCollection', async () => {
       error: null,
       refetch: () => undefined,
     }),
+    useWholeCollection: (key: string) => ({
+      data: key === 'receipts' ? state.receipts : key === 'bankStatements' ? state.statements : [],
+      isLoading: false,
+      isError: false,
+      error: null,
+      refetch: () => undefined,
+    }),
   }
 })
 

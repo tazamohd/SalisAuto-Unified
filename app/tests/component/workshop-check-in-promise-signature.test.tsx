@@ -206,7 +206,7 @@ describe('after check-in', () => {
 })
 
 describe('the promise on the job card', () => {
-  const card = (job: Record<string, unknown>, role: 'owner' | 'frontdesk' = 'owner') =>
+  const card = (job: Record<string, unknown>, role: 'owner' | 'frontdesk' | 'technician' = 'owner') =>
     renderWithProviders(<PromisedTimeControl job={job as never} />, { role })
   const held = { ...JOB, stage: 'repair', promisedAt: '2026-12-24T11:30:00.000Z' }
 
@@ -217,6 +217,11 @@ describe('the promise on the job card', () => {
     fireEvent.change(screen.getByLabelText('New promised time'), { target: { value: at.value } })
     await userEvent.click(screen.getByRole('button', { name: /Save promised time/ }))
     await waitFor(() => expect(mutateAsync).toHaveBeenCalledWith({ id: JOB._id, patch: { promisedAt: at.iso }, options: { version: 3 } }))
+  })
+
+  it('is not a technician’s to move', () => {
+    card(held, 'technician')
+    expect(screen.queryByRole('button', { name: /promised time/i })).toBeNull()
   })
 
   it('withdraws it, and keeps the form open when the server refuses', async () => {

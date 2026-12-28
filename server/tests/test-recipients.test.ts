@@ -9,7 +9,7 @@ import { APP_ENVS } from '../src/env'
 import { ApiError } from '../src/http/errors'
 import { loadIntegrationConfig } from '../src/integrations/config'
 import { messagingStatus, messagingTransportFor, type MessageLedger } from '../src/integrations/messaging'
-import { RecipientNotAllowed, recipientPolicyFor, smsClientFor } from '../src/integrations/test-recipients'
+import { RecipientNotAllowed, recipientPolicyFor, smsClientFor, whatsappCodeClientFor } from '../src/integrations/test-recipients'
 
 const TESTER = '+966500000001'
 const CUSTOMER = '+966555123456'
@@ -57,6 +57,16 @@ function countingFetch() {
   const fetchImpl = (async (url: string | URL | Request) => {
     calls.push(String(url))
     return new Response(JSON.stringify({ id: 'message-1', state: 'Pending' }), { status: 202 })
+  }) as typeof fetch
+  return { calls, fetchImpl }
+}
+
+/** The same, answering as Twilio does: with a message SID. */
+function twilioFetch() {
+  const calls: string[] = []
+  const fetchImpl = (async (url: string | URL | Request) => {
+    calls.push(String(url))
+    return new Response(JSON.stringify({ sid: 'SM1' }), { status: 201 })
   }) as typeof fetch
   return { calls, fetchImpl }
 }
@@ -160,5 +170,44 @@ describe('production', () => {
   it('refuses to boot with a test list, which would hold customers’ messages back', () => {
     const loaded = config({ MESSAGING_TEST_RECIPIENTS: TESTER })
     expect(() => recipientPolicyFor(loaded, 'production')).toThrow(/MESSAGING_TEST_RECIPIENTS must be empty/)
+  })
+})
+
+describe('WhatsApp codes through Twilio, beside another SMS provider', () => {
+  const env = {
+    ...PROVIDERS.msegat!,
+    WHATSAPP_CODES_TRANSPORT: 'twilio',
+    TWILIO_ACCOUNT_SID: `AC${'0'.repeat(32)}`,
+    TWILIO_AUTH_TOKEN: madeUp(),
+    TWILIO_API_BASE: 'https://twilio.invalid',
+    TWILIO_WHATSAPP_FROM: '+966500000000',
+    TWILIO_WHATSAPP_OTP_CONTENT_SID_AR: `HX${'a'.repeat(32)}`,
+    TWILIO_WHATSAPP_OTP_CONTENT_SID_EN: `HX${'b'.repeat(32)}`,
+  }
+
+  it.each(APP_ENVS.filter((appEnv) => appEnv !== 'production'))('%s: refuses every number while the list is blank', async (appEnv) => {
+    const { calls, fetchImpl } = countingFetch()
+    const loaded = config(env)
+    const codes = whatsappCodeClientFor(loaded, recipientPolicyFor(loaded, appEnv), fetchImpl)!
+    await expect(codes.sendCode(TESTER, '123456', 'ar')).rejects.toBeInstanceOf(RecipientNotAllowed)
+    expect(calls).toEqual([])
+  })
+
+  it('sends to a listed number only, and to anyone in production', async () => {
+    const { calls, fetchImpl } = twilioFetch()
+    const stage = config({ ...env, MESSAGING_TEST_RECIPIENTS: TESTER })
+    const guarded = whatsappCodeClientFor(stage, recipientPolicyFor(stage, 'stage'), fetchImpl)!
+    await guarded.sendCode('966500000001', '123456', 'ar')
+    await expect(guarded.sendCode(CUSTOMER, '123456', 'ar')).rejects.toBeInstanceOf(RecipientNotAllowed)
+    expect(calls).toHaveLength(1)
+
+    const live = config(env)
+    await whatsappCodeClientFor(live, recipientPolicyFor(live, 'production'), fetchImpl)!.sendCode(CUSTOMER, '123456', 'ar')
+    expect(calls).toHaveLength(2)
+  })
+
+  it('is absent when Twilio is not selected for codes', () => {
+    const loaded = config(PROVIDERS.msegat!)
+    expect(whatsappCodeClientFor(loaded, recipientPolicyFor(loaded, 'stage'))).toBeNull()
   })
 })

@@ -10,12 +10,12 @@
 
 # API — expenses
 
-**Status:** GENERATED · **Sources as of:** 2026-12-24 · 8 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-12-28 · 8 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | GET | `/api/v1/accounting/expenses` | expenses:? | token | `expenses` | — | 5 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| POST | `/api/v1/accounting/expenses` | expenses:c | token | — | yes | 6 | `server/src/routes/expenses.ts` |
+| POST | `/api/v1/accounting/expenses` | expenses:c | token | — | yes | 7 | `server/src/routes/expenses.ts` |
 | GET | `/api/v1/accounting/expenses/:id` | expenses:? | token | `expenses` | — | 6 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/accounting/expenses/:id/approve` | expenses:a | token | — | — | 5 | `server/src/routes/expenses.ts` |
 | GET | `/api/v1/accounting/expenses/:id/history` | expenses:v | token | — | — | 2 | `server/src/routes/history.ts` |

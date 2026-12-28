@@ -2,6 +2,7 @@
 import { randomBytes } from 'node:crypto'
 import { sql } from 'drizzle-orm'
 import type { FastifyInstance } from 'fastify'
+import type { CardAccountsSetup } from '@salis/contract'
 import { withAuthPlane } from '../src/auth'
 import { loadIntegrationConfig } from '../src/integrations/config'
 import { SEED, type Harness } from './harness'
@@ -34,27 +35,42 @@ export const setVatNumber = (harness: Harness, orgId: string, vatNumber: string 
     tx.execute(sql`update organizations set vat_number = ${vatNumber} where id = ${orgId}`),
   )
 
-/** VAT number, keys, connection check, switch on: each must succeed. */
+export const WORKSHOP: Workshop = { orgId: SEED.orgId, branchId: SEED.mainBranchId }
+export interface Workshop {
+  orgId: string
+  branchId: string
+}
+
+/** The notification address of one account. */
+export const webhookUrl = (orgId: string, accountId: string) => `/api/v1/webhooks/payments/moyasar/${orgId}/${accountId}`
+
+/** Adds an account as the owner does: VAT number, keys, connection check,
+ *  switch on, and the branches it serves (the workshop's own when not named).
+ *  Each step must succeed. Returns the account's id. */
 export async function connectWorkshop(
   app: FastifyInstance,
   harness: Harness,
   keys: WorkshopKeys,
-  workshop: { orgId: string; branchId: string } = { orgId: SEED.orgId, branchId: SEED.mainBranchId },
-): Promise<void> {
+  workshop: Workshop = WORKSHOP,
+  branches: readonly string[] = [workshop.branchId],
+): Promise<string> {
   await setVatNumber(harness, workshop.orgId, VAT_NUMBER)
   const bearer = await harness.token('owner', workshop)
-  const steps = [
-    { method: 'PUT', url: 'credentials', payload: { values: keyValues(keys) } },
-    { method: 'POST', url: 'health-check', payload: {} },
-    { method: 'PUT', url: 'card-payments', payload: { enabled: true } },
-  ] as const
-  for (const step of steps) {
+  const owner = async (method: 'POST' | 'PUT', url: string, payload: object): Promise<CardAccountsSetup> => {
     const response = await app.inject({
-      method: step.method,
-      url: `/api/v1/integration-center/card_gateway/${step.url}`,
+      method,
+      url: `/api/v1/card-accounts${url}`,
       headers: { authorization: `Bearer ${bearer}` },
-      payload: step.payload,
+      payload,
     })
-    if (response.statusCode >= 300) throw new Error(`card setup, ${step.url}: ${response.body}`)
+    if (response.statusCode >= 300) throw new Error(`card setup, ${method} ${url}: ${response.body}`)
+    return response.json()
   }
+  const name = keys.publishableKey
+  const added = await owner('POST', '', { name, keys: keyValues(keys) })
+  const id = added.accounts.find((account) => account.name === name)?.id as string
+  await owner('POST', `/${id}/check`, {})
+  await owner('PUT', `/${id}/enabled`, { enabled: true })
+  for (const branchId of branches) await owner('PUT', `/branches/${branchId}`, { accountId: id })
+  return id
 }

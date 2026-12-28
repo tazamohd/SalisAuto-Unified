@@ -109,10 +109,13 @@ export function VehicleFormModal({
   onClose,
   /** Absent to create, present to edit. */
   vehicle,
+  owner,
 }: {
   open: boolean
   onClose: () => void
   vehicle?: Vehicle
+  /** Whose vehicle a new one is, when it is added from their profile. */
+  owner?: { id?: string; name: string }
 }) {
   const { t, rtl } = usePreferences()
   const toast = useToast()
@@ -150,13 +153,17 @@ export function VehicleFormModal({
   if (current && vehicle?.owner && !known.current.has(current)) {
     known.current.set(current, { value: current, name: vehicle.owner, id: vehicle.customerId ?? undefined })
   }
+  const givenOwner = !vehicle && owner ? (owner.id ?? owner.name) : ''
+  if (owner && givenOwner && !known.current.has(givenOwner)) {
+    known.current.set(givenOwner, { value: givenOwner, name: owner.name, id: owner.id })
+  }
   for (const owner of results) known.current.set(owner.value, owner)
 
   const schema = useMemo(() => vehicleForm((ref) => known.current.get(ref), vehicle?.vin ?? ''), [vehicle?.vin])
 
   // Read from the record, not from the list — the list is asynchronous and the
   // form's initial values are captured once, at mount.
-  const initialOwner = vehicle?.customerId ?? (vehicle?.owner || '')
+  const initialOwner = vehicle?.customerId ?? (vehicle?.owner || givenOwner)
 
   const form = useZodForm({
     schema,

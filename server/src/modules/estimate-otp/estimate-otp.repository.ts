@@ -8,7 +8,7 @@
  *  is auth-plane material and is not read or written here (`auth/otp.ts`).
  */
 import { and, eq, isNull, sql } from 'drizzle-orm'
-import { approvalEvidence, customers, estimateLines, estimates } from '../../db/schema'
+import { approvalEvidence, customers, estimateLines, estimates, organizations } from '../../db/schema'
 import type { Tx } from '../../db/tenant'
 
 export type EstimateRow = typeof estimates.$inferSelect
@@ -31,6 +31,12 @@ export async function findCustomerPhone(tx: Tx, customerId: string): Promise<{ p
     .where(and(eq(customers.id, customerId), isNull(customers.deletedAt)))
     .limit(1)
   return row
+}
+
+/** The name a workshop trades under. */
+export async function findWorkshopName(tx: Tx, orgId: string): Promise<string | undefined> {
+  const [row] = await tx.select({ name: organizations.name }).from(organizations).where(eq(organizations.id, orgId)).limit(1)
+  return row?.name
 }
 
 /** One live estimate by id, locked for the rest of the transaction, so two

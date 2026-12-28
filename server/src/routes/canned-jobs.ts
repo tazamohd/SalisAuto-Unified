@@ -19,7 +19,7 @@
  *  queries in `canned-jobs.repository.ts`; this file is the HTTP layer.
  */
 import type { FastifyInstance } from 'fastify'
-import { cannedJobCreate, cannedJobUpdate } from '@salis/contract'
+import { cannedJobCreate, cannedJobUpdate, fieldHidden } from '@salis/contract'
 import { withTenant } from '../db/tenant'
 import { badRequest } from '../http/errors'
 import { metaOf, principalOf } from '../http/context'
@@ -78,6 +78,7 @@ export function registerCannedJobRoutes(app: FastifyInstance, deps: RouteDeps): 
     requirePermission(principal, 'estimates', 'v')
     const { id } = request.params as { id: string }
     const rows = await withTenant(deps.db, principal, (tx) => cannedJobs.cannedJobLines(tx, id))
-    return { rows }
+    const hidePrices = fieldHidden('Estimate prices', principal.role)
+    return { rows: hidePrices ? rows.map((row) => ({ ...row, unitPriceHalalas: null })) : rows }
   })
 }

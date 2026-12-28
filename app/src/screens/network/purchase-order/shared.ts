@@ -62,13 +62,14 @@ export function checkReceive(args: {
  *  itself now (F-020). */
 
 /** The purchase cost to prefill: the recorded cost where the role may see it,
- *  the sell price otherwise — clearly editable either way. */
-export function defaultUnitCostHalalas(part: Part, costHidden: boolean): number {
+ *  the sell price otherwise — clearly editable either way. Null when neither
+ *  is given to the role, so the cost is left to be typed. */
+export function defaultUnitCostHalalas(part: Part, costHidden: boolean): number | null {
   const cost = part.costHalalas
   if (!costHidden && typeof cost === 'number') return cost
   const price = part.priceHalalas
   if (typeof price === 'number') return price
-  return Math.round(parseSar(part.price) * 100)
+  return part.price === null ? null : Math.round(parseSar(part.price) * 100)
 }
 
 export function isLowStock(part: Part): boolean {

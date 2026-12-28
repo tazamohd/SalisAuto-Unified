@@ -17,6 +17,12 @@ import { weekDays } from '@/screens/workshop/CalendarGrid'
  *  on screen by `filter[scheduledDate]`, paged to its end; in fixture mode it
  *  reads the whole collection. Both variants fail against the old read. */
 
+const phone = vi.hoisted(() => ({ on: false }))
+vi.mock('@/lib/useMediaQuery', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/lib/useMediaQuery')>()),
+  useIsMobile: () => phone.on,
+}))
+
 const live = vi.hoisted(() => ({ isLive: undefined as boolean | undefined }))
 
 vi.mock('@/data/repository', async (importOriginal) => {
@@ -132,6 +138,44 @@ describe('Appointment calendar — the days on screen (BOARD-004)', () => {
       expect(typeof (options as { version?: number } | undefined)?.version).toBe('number')
     } finally {
       update.mockRestore()
+    }
+  })
+
+  it('moves the phone strip by a week either way, leaving out no day', async () => {
+    phone.on = true
+    try {
+      const now = new Date()
+      const later = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 7)
+      const sixth = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 6)
+      arrange('appointments', [booking('B4-NEXT', 'Next Week Customer', isoDay(later), 10 * 60), booking('B4-SIX', 'Sixth Day Customer', isoDay(sixth), 10 * 60)])
+      const user = userEvent.setup()
+      renderWithProviders(<AppointmentCalendar />, { role: 'advisor' })
+      const strip = await screen.findByRole('tablist', { name: 'Day' })
+      expect(within(strip).getAllByRole('tab')).toHaveLength(7)
+      await user.click(within(strip).getAllByRole('tab')[6]!)
+      expect(await screen.findByText('Sixth Day Customer')).toBeInTheDocument()
+      await user.click(within(strip).getByRole('tab', { name: /Today/ }))
+      await user.click(screen.getByRole('button', { name: 'Next week' }))
+      expect(await screen.findByText('Next Week Customer')).toBeInTheDocument()
+      expect(within(strip).queryByRole('tab', { name: /Today/ })).toBeNull()
+      await user.click(screen.getByRole('button', { name: 'Previous week' }))
+      expect(within(strip).getByRole('tab', { name: /Today/ })).toHaveAttribute('aria-selected', 'true')
+    } finally {
+      phone.on = false
+    }
+  })
+
+  it('opens on the day the link names, and on today for a day that does not exist', async () => {
+    phone.on = true
+    try {
+      arrange('appointments', [booking('B4-LINK', 'Linked Customer', '2027-03-09', 10 * 60)])
+      const { unmount } = renderWithProviders(<AppointmentCalendar />, { role: 'advisor', route: '/appointment-calendar?date=2027-03-09' })
+      expect(await screen.findByText('Linked Customer')).toBeInTheDocument()
+      unmount()
+      renderWithProviders(<AppointmentCalendar />, { role: 'advisor', route: '/appointment-calendar?date=2027-02-31' })
+      expect(await screen.findByRole('tab', { name: /Today/ })).toHaveAttribute('aria-selected', 'true')
+    } finally {
+      phone.on = false
     }
   })
 })

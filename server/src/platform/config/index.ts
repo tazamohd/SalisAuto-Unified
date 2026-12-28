@@ -17,6 +17,7 @@ import { loadAiConfig, type AiConfig } from '../../ai/config'
 import { loadAuthConfig, type AuthConfig } from '../../auth/config'
 import { loadEnv, type AppEnv, type Env } from '../../env'
 import { loadIntegrationConfig, type IntegrationConfig } from '../../integrations/config'
+import { assertRegisteredCodeLifetime } from '../../integrations/otp-delivery'
 
 export interface AppConfig {
   /** Process, database, HTTP and security settings. */
@@ -32,12 +33,10 @@ export function loadConfig(source: NodeJS.ProcessEnv = process.env): AppConfig {
   /* `loadEnv` first: given `process.env` it folds `server/.env` into it, and
    * the other three then read the same, completed, source. */
   const env = loadEnv(source)
-  return {
-    env,
-    auth: loadAuthConfig(source),
-    integrations: loadIntegrationConfig(source),
-    ai: loadAiConfig(source),
-  }
+  const auth = loadAuthConfig(source)
+  const integrations = loadIntegrationConfig(source)
+  assertRegisteredCodeLifetime(auth, integrations)
+  return { env, auth, integrations, ai: loadAiConfig(source) }
 }
 
 /** True for the three environments a deployment runs in (`stage`, `delivery`,

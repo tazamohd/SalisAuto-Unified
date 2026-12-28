@@ -832,8 +832,8 @@ const stateImplemented = (() => {
  *  for a collection, not that what it renders is right. `useRecord` (one row by
  *  id: GET /:collection/:id) is a read through the same seam as `useEntity`. */
 const SEAM_CALL =
-  /\buse(PagedCollection|WholeCollection|Collection|Entity|Record|Create|Update|Delete|Bulk|ServerSearch|RegistryPage)\s*(?:<[^>]*>)?\s*\(\s*['"]([\w./-]+)['"]/g
-const SEAM_ANY = /\buse(?:PagedCollection|WholeCollection|Collection|Entity|Record|Create|Update|Delete|Bulk|ServerSearch|RegistryPage|Repository)\b/
+  /\buse(PagedCollection|WholeCollection|Collection|Entity|Record|Create|Update|Delete|Bulk|ServerSearch|RegistryPage|RegisterList)\s*(?:<[^>]*>)?\s*\(\s*['"]([\w./-]+)['"]/g
+const SEAM_ANY = /\buse(?:PagedCollection|WholeCollection|Collection|Entity|Record|Create|Update|Delete|Bulk|ServerSearch|RegistryPage|RegisterList|Repository)\b/
 
 /** Screens that render the honest gap state instead of fixture rows: the
  *  `GapCard` component (BLK-004 bucket C) or the hand-written card the
@@ -1206,6 +1206,13 @@ const WRITE_ONLY_ENDPOINTS = new Set(['public/leads', 'auth/biometric/enrol', 'a
  *  barrel-import rule above cannot credit it. */
 const DAILY_CLOSE_API_CALL = /\bdailyCloseApi\s*[!?]?\.\s*(?:get|save)\(/
 
+/** `registry/customers-list.ts`'s hook: `GET /customer-register` with a server,
+ *  the `customers` fixtures without one. The screen's only other seam call is
+ *  `useDelete`, so without this it read as a screen that only writes. */
+const CUSTOMER_REGISTER_CALL = /\buseCustomersList\(/
+/** `registry/vehicles-list.ts`'s hook, the same shape over `GET /vehicle-register`. */
+const VEHICLE_REGISTER_CALL = /\buseVehiclesList\(/
+
 /** Which letter of CRUD each seam hook is.
  *
  *  `crud` was `{ create: false, read: built, update: false, delete: false }` on
@@ -1230,7 +1237,7 @@ const DAILY_CLOSE_API_CALL = /\bdailyCloseApi\s*[!?]?\.\s*(?:get|save)\(/
  *  must not stop at page 1, and the screen lost its read and the CRUD total
  *  one — while its data source still said `parts`. */
 const CRUD_OF_HOOK = {
-  Collection: 'read', PagedCollection: 'read', WholeCollection: 'read', Entity: 'read', Record: 'read', ServerSearch: 'read', RegistryPage: 'read',
+  Collection: 'read', PagedCollection: 'read', WholeCollection: 'read', Entity: 'read', Record: 'read', ServerSearch: 'read', RegistryPage: 'read', RegisterList: 'read',
   Create: 'create', Update: 'update', Delete: 'delete',
 }
 const NO_CRUD = { create: false, read: false, update: false, delete: false }
@@ -1334,10 +1341,14 @@ const dataBackedScreens = (() => {
         if (letter === 'read') authRead = true
       }
       const usesDailyCloseApi = DAILY_CLOSE_API_CALL.test(body)
+      const usesCustomerRegister = CUSTOMER_REGISTER_CALL.test(body)
+      if (usesCustomerRegister) keys.add('customer-register')
+      const usesVehicleRegister = VEHICLE_REGISTER_CALL.test(body)
+      if (usesVehicleRegister) keys.add('vehicle-register')
       if (usesDailyCloseApi) keys.add('daily-close')
       const crud = crudFrom(calls, body)
       if (authRead) crud.read = true
-      if (reportCalls.length || usesProcurementApi || usesHealthCheckApi || usesStaffApi || usesDailyCloseApi) crud.read = true
+      if (reportCalls.length || usesProcurementApi || usesHealthCheckApi || usesStaffApi || usesDailyCloseApi || usesCustomerRegister || usesVehicleRegister) crud.read = true
       if (usesProfileApi) crud.update = true
       /* Every seam call a write and nothing else reached (no report hook, no
        * bespoke accessor): a form like QuoteNew, which POSTs and reads
@@ -1394,6 +1405,7 @@ const dataBackedScreens = (() => {
           && !STAFF_API_CALL.test(src)
           && !AUTH_ENDPOINT_CALLS.some(([pattern]) => pattern.test(src))
           && !DAILY_CLOSE_API_CALL.test(src)
+          && !CUSTOMER_REGISTER_CALL.test(src)
           && !/data\/repository(?:\/[\w-]+)?['"]/.test(src)) {
           /* No seam of its own, but it may compose panels that have one. */
           const relative = relativeImports(src)

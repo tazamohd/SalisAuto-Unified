@@ -38,7 +38,8 @@ export function SearchSelectField({
   options: readonly FieldOption[]
   value: string
   invalid?: boolean
-  onBlur: () => void
+  /** Marks the field touched. Omit it outside a form. */
+  onBlur?: () => void
   onChange: (value: string) => void
   describedBy?: string
   onSearch?: (term: string) => void
@@ -73,7 +74,7 @@ export function SearchSelectField({
     const handler = (event: MouseEvent) => {
       if (containerRef.current && !containerRef.current.contains(event.target as Node)) {
         setOpen(false)
-        onBlur()
+        onBlur?.()
       }
     }
     document.addEventListener('mousedown', handler)
@@ -155,7 +156,7 @@ export function SearchSelectField({
                       onChange(option.value)
                       setOpen(false)
                       updateSearch('')
-                      onBlur()
+                      onBlur?.()
                     }}
                     className={cn(
                       'flex w-full cursor-pointer items-center gap-2.5 border-none px-3 py-2 text-start text-sm transition-colors',

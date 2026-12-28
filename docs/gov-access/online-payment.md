@@ -9,7 +9,8 @@ record nothing. The earlier refusing port (`OnlinePaymentProvider`) was retired 
 ## Owner decisions, 26 Dec 2026 (for the 22 Feb 2027 launch)
 
 Provider: **Moyasar**. **Each workshop has its own Moyasar account**, and the money goes to
-that workshop's bank. SALIS never collects it.
+that workshop's bank. SALIS never collects it. (Changed on 28 Dec 2026: a workshop may have
+several accounts; see below. The eight points still stand.)
 
 1. Card refunds: owner, manager or accountant, within their current limits, against an issued credit note.
 2. No part payment by card: the full outstanding balance only.
@@ -20,30 +21,62 @@ that workshop's bank. SALIS never collects it.
 7. The workshop pays Moyasar's fee. It is never added to the customer's bill.
 8. A payment that could not be applied to an invoice is refunded on the Payments screen by the owner, manager or accountant.
 
+## Owner decision, 28 Dec 2026: several accounts in one workshop
+
+1. A workshop can have several Moyasar accounts, each with its own keys, check, switch,
+   notification address and secret.
+2. Each branch is linked to one account; branches may share one. A branch with no link, or
+   whose account is not ready, takes no card payment. There is no fallback account.
+3. The account comes from the invoice's branch, never from the payer or the staff member. An
+   invoice with no branch cannot be paid by card.
+4. Each payment keeps the account it was opened with: notifications, checks and refunds use
+   it even after the branch moves. An old account is closed to new payments and keeps its keys.
+5. Only the workshop's owner adds accounts or links branches, and every change is logged.
+6. All accounts of a workshop belong to one company. A branch owned by another company is set
+   up as its own workshop.
+
 ## How a workshop takes card payments
 
 `PAYMENT_GATEWAY=moyasar` is the deployment's switch. No Moyasar key is read from the
-environment: each workshop's three keys are sealed on its own `card_gateway` integration
-record. A workshop offers card payment only when the switch is on, its keys are stored, the
-connection check passed for those keys, its organisation record holds a valid VAT number
-and its owner turned card payment on. Production and delivery accept live keys only.
-Turning it off stops new checkouts; open payments, notifications, reconciliation and
-refunds keep working.
+environment: each account's three keys are sealed on its own row of `card_accounts`, and
+`branch_card_accounts` holds the account each branch is paid into. An invoice is offered card
+payment only when the switch is on, the invoice has a branch, that branch is linked to an
+account, the account's keys are stored and passed the connection check, the organisation
+record holds a valid VAT number and the owner turned that account on. Production and delivery
+accept live keys only. The link and the account are read again, under a lock, as the payment
+is recorded.
 
-While a payment is open, a refund unresolved, or a card charge of the last week unconfirmed, the keys can be replaced for the same
-account only. After a move to another account, earlier payments are refunded from the old
-account's Moyasar dashboard.
+An invoice whose branch differs from its job card's (or, with no job card, its estimate's) is
+refused rather than guessed about. A new invoice takes the branch of the work it bills, not
+of the person who creates it; one typed in with neither takes its creator's branch.
+
+Turning an account off, or closing it, stops new checkouts; its open payments, notifications,
+reconciliation and refunds keep working. `gateway_payments.account_ref` names the account a
+payment was opened with and is a foreign key. A page already open when its branch moves stays
+payable to the account it was opened on until it expires, and no second page is opened beside
+it. An account that has taken a payment can be closed and not removed, and its keys can be
+replaced only by keys of the same Moyasar account; another one is added as a new account.
+
+A payment confirmed by staff, its receipt and any card refund are filed under the invoice's branch;
+`gateway_payments.confirmed_by` says who confirmed it.
+
+An account stored before this change moves over switched off and linked to no branch. Its
+notification address changes, so its owner must enter the new one in Moyasar.
+
+From the moment that change reaches the database until the new release is running, and after
+going back to an older release, card checkout, notifications and card refunds do not work: the
+older release looks for the keys where they no longer are. Counter payments are unaffected.
 
 Hosted checkout uses `POST /invoices` with `success_url` and `back_url` (there
 `callback_url` is a server notification, so it is not sent). The methods offered are those
-enabled on the workshop's Moyasar account: the invoices API takes no method list, and
+enabled on that Moyasar account: the invoices API takes no method list, and
 `POST /checkouts` would need Moyasar to enable it per account. The app does not name Apple
 Pay, because the server cannot know whether an account has it.
 
-Each workshop has its own notification address,
-`POST /api/v1/webhooks/payments/moyasar/{organisation id}`, proved by the `secret_token`
-Moyasar echoes in the body. A capture is always re-read from Moyasar with the workshop's
-secret key. A `webhook_verification` code is shown to the owner, who enters it in the
+Each account has its own notification address,
+`POST /api/v1/webhooks/payments/moyasar/{organisation id}/{account id}`, proved by the
+`secret_token` Moyasar echoes in the body. A notification settles only a payment opened with
+that account. A capture is always re-read from Moyasar with that account's secret key. A `webhook_verification` code is shown to the owner, who enters it in the
 Moyasar dashboard.
 
 The return address is `/customer-app/orders?card-return=1`. It believes no parameter:
@@ -66,23 +99,14 @@ Moyasar's published documentation and is exercised against local fakes only.
   job or by `POST /gateway-refunds/:id/resolve`. A total that covers it means it happened.
   No refund beyond those on file, five minutes on, means it did not. A record without the
   field settles nothing: check the provider's dashboard.
-  The job asks in batches of fifty and less often as a request ages, and only about money
-  taken through the gateway now configured; other rows are left to staff.
+  The job asks in batches of fifty per account and less often as a request ages, and only
+  about money taken through the gateway now configured; other rows are left to staff.
 - **Refunded and not yet in the books** (a locked month, a crash): it stays on the Payments
   screen and still counts against its credit note, so neither the card nor the counter can
   pay it again. "Record in the books", or the same request again, books it once.
-- **Token charge sent twice**: every `POST /payments` carries `given_id`, one UUID per
-  attempt. Moyasar uses it as the id of the payment and, sent again, returns the payment
-  already made ([Idempotency](https://docs.moyasar.com/api/idempotency), read 28 Dec 2026).
-  It is derived from the attempt's own `gateway_payments.id` (`givenIdFor`), which is
-  committed before Moyasar is called; a new attempt has a new row, so a new id. After a
-  timeout, a dropped reply or a 5xx the same request is sent once more, 0.3 seconds later.
-  A `used_given_id` refusal is answered by reading that payment and continuing with it when
-  it carries our ids, amount and currency; otherwise the outcome is unknown.
-  Opening a hosted page (`POST /invoices`) charges nobody and has no `given_id`.
-- **Token charge with no answer**, the second send included: the row stays open for 24 hours, blocking a second
+- **Token charge with no answer**: the row stays open for 24 hours, blocking a second
   charge; the paid webhook adopts the reference when the gateway's record carries our ids.
-  Without a webhook the job does not ask Moyasar about it (question 11). After 24 hours it
+  Without a webhook we hold no reference to ask about. After 24 hours it
   is closed and stays listed on the Payments screen as a charge to check.
 - **Money taken and not applied**: listed on the Payments screen. Staff apply the captured
   amount to the invoice or refund all of it. No new checkout opens on the invoice until then.
@@ -98,14 +122,8 @@ Moyasar's published documentation and is exercised against local fakes only.
 7. What personal data does Moyasar receive (today: invoice code, customer name, our ids) and what does PDPL require us to tell the customer?
 8. Does an online receipt change anything on the issued invoice (see G-06)?
 9. Should the owner alone also be able to turn card payment off, or should a manager be able to? Built as owner only.
-10. `given_id`, not settled by Moyasar's pages and to be checked in the sandbox: what is
-    compared to call a payment "different" (`used_given_id`), what is answered while the
-    first request is still being processed, whether an id is private to one account, and
-    how long it is remembered. Until known, any refusal of a second send leaves the
-    outcome unknown rather than failed.
-11. A lost charge's payment id is now known in advance. Should the job read
-    `GET /payments/{given_id}` for it instead of waiting for the webhook, and may a "not
-    found" free the invoice before the 24 hours are up? Not built.
+17. Should staff choose the branch of an invoice typed in with no job card or estimate? Built as: the creator's branch, and no card payment when they have none.
+18. Invoices made before 28 Dec 2026 may carry their creator's branch. Built as: card payment is refused where it differs from the job card's or estimate's, and no old record is changed.
 
 ## Control Room · platform subscription billing (2026-11-12)
 

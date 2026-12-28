@@ -20,7 +20,7 @@ import { AR_SUPPLEMENT } from '@/data/ar-supplement'
 import { loadArOverrides } from '@/data/ar-overrides'
 import { JOURNEY_GROUPS, journeyNav } from '@/data/nav-journey'
 import { designNavFor } from '@/data/design-nav'
-import { canScreen, featureOff } from '@/data/rbac'
+import { can, canScreen, featureOff } from '@/data/rbac'
 
 const AR_OVERRIDES = await loadArOverrides()
 /* The same three dictionaries `t()` merges. */
@@ -31,6 +31,7 @@ const sidebar = (role: string) =>
   designNavFor(
     (screen) => canScreen(screen, role),
     (screen) => featureOff(screen),
+    (module, action) => can(module, action, role),
   )
 const text = (role: string) =>
   sidebar(role)

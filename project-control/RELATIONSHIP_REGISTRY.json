@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-26",
+  "generatedAt": "2026-12-28",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -8,10 +8,10 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "caveat": "Only relationships marked DECLARED are backed by a database foreign key. INFERRED relationships are naming-convention links with no constraint behind them; referential integrity for those rests on application code and row-level security.",
   "totals": {
-    "relationships": 937,
-    "declared": 516,
-    "inferred": 421,
-    "orphanReferenceColumns": 107
+    "relationships": 946,
+    "declared": 523,
+    "inferred": 423,
+    "orphanReferenceColumns": 108
   },
   "orphanReferences": [
     {
@@ -49,6 +49,10 @@
     {
       "table": "vehicle_driver_documents",
       "column": "subject_id"
+    },
+    {
+      "table": "customer_notes",
+      "column": "author_id"
     },
     {
       "table": "vehicle_parties",
@@ -1840,6 +1844,51 @@
       "evidence": "server/src/db/schema/"
     },
     {
+      "id": "REL-CUSTOMER-NOTES-ORG-ID",
+      "from": "customer_notes",
+      "fromColumn": "org_id",
+      "to": "organizations",
+      "toColumn": "id",
+      "cardinality": "many-to-one",
+      "optionality": "mandatory",
+      "enforcement": "DECLARED",
+      "onDelete": "database restrict",
+      "tenantScope": "org_id",
+      "branchScope": "branch_id",
+      "indexed": true,
+      "evidence": "server/src/db/schema/"
+    },
+    {
+      "id": "REL-CUSTOMER-NOTES-BRANCH-ID",
+      "from": "customer_notes",
+      "fromColumn": "branch_id",
+      "to": "branches",
+      "toColumn": "id",
+      "cardinality": "many-to-one",
+      "optionality": "optional",
+      "enforcement": "INFERRED",
+      "onDelete": "application-enforced; no database cascade",
+      "tenantScope": "org_id",
+      "branchScope": "branch_id",
+      "indexed": false,
+      "evidence": "server/src/db/schema/"
+    },
+    {
+      "id": "REL-CUSTOMER-NOTES-CUSTOMER-ID",
+      "from": "customer_notes",
+      "fromColumn": "customer_id",
+      "to": "customers",
+      "toColumn": "id",
+      "cardinality": "many-to-one",
+      "optionality": "mandatory",
+      "enforcement": "DECLARED",
+      "onDelete": "database restrict (composite, tenant-scoped: (org_id, customer_id) → customers (org_id, id))",
+      "tenantScope": "org_id",
+      "branchScope": "branch_id",
+      "indexed": true,
+      "evidence": "server/src/db/schema/"
+    },
+    {
       "id": "REL-VEHICLES-ORG-ID",
       "from": "vehicles",
       "fromColumn": "org_id",
@@ -3304,6 +3353,21 @@
       "optionality": "mandatory",
       "enforcement": "DECLARED",
       "onDelete": "database restrict (composite, tenant-scoped: (org_id, job_card_id) → job_cards (org_id, id))",
+      "tenantScope": "org_id",
+      "branchScope": "branch_id",
+      "indexed": true,
+      "evidence": "server/src/db/schema/"
+    },
+    {
+      "id": "REL-JOB-PART-REQUESTS-PART-ID",
+      "from": "job_part_requests",
+      "fromColumn": "part_id",
+      "to": "parts",
+      "toColumn": "id",
+      "cardinality": "many-to-one",
+      "optionality": "optional",
+      "enforcement": "DECLARED",
+      "onDelete": "database restrict (composite, tenant-scoped: (org_id, part_id) → parts (org_id, id))",
       "tenantScope": "org_id",
       "branchScope": "branch_id",
       "indexed": true,
@@ -5887,6 +5951,81 @@
       "tenantScope": "org_id",
       "branchScope": "branch_id",
       "indexed": false,
+      "evidence": "server/src/db/schema/"
+    },
+    {
+      "id": "REL-CARD-ACCOUNTS-ORG-ID",
+      "from": "card_accounts",
+      "fromColumn": "org_id",
+      "to": "organizations",
+      "toColumn": "id",
+      "cardinality": "many-to-one",
+      "optionality": "mandatory",
+      "enforcement": "DECLARED",
+      "onDelete": "database restrict",
+      "tenantScope": "org_id",
+      "branchScope": "branch_id",
+      "indexed": true,
+      "evidence": "server/src/db/schema/"
+    },
+    {
+      "id": "REL-CARD-ACCOUNTS-BRANCH-ID",
+      "from": "card_accounts",
+      "fromColumn": "branch_id",
+      "to": "branches",
+      "toColumn": "id",
+      "cardinality": "many-to-one",
+      "optionality": "optional",
+      "enforcement": "INFERRED",
+      "onDelete": "application-enforced; no database cascade",
+      "tenantScope": "org_id",
+      "branchScope": "branch_id",
+      "indexed": false,
+      "evidence": "server/src/db/schema/"
+    },
+    {
+      "id": "REL-BRANCH-CARD-ACCOUNTS-ORG-ID",
+      "from": "branch_card_accounts",
+      "fromColumn": "org_id",
+      "to": "organizations",
+      "toColumn": "id",
+      "cardinality": "many-to-one",
+      "optionality": "mandatory",
+      "enforcement": "DECLARED",
+      "onDelete": "database restrict",
+      "tenantScope": "org_id",
+      "branchScope": "branch_id",
+      "indexed": true,
+      "evidence": "server/src/db/schema/"
+    },
+    {
+      "id": "REL-BRANCH-CARD-ACCOUNTS-BRANCH-ID",
+      "from": "branch_card_accounts",
+      "fromColumn": "branch_id",
+      "to": "branches",
+      "toColumn": "id",
+      "cardinality": "many-to-one",
+      "optionality": "mandatory",
+      "enforcement": "DECLARED",
+      "onDelete": "database restrict (composite, tenant-scoped: (org_id, branch_id) → branches (org_id, id))",
+      "tenantScope": "org_id",
+      "branchScope": "branch_id",
+      "indexed": true,
+      "evidence": "server/src/db/schema/"
+    },
+    {
+      "id": "REL-BRANCH-CARD-ACCOUNTS-CARD-ACCOUNT-ID",
+      "from": "branch_card_accounts",
+      "fromColumn": "card_account_id",
+      "to": "card_accounts",
+      "toColumn": "id",
+      "cardinality": "many-to-one",
+      "optionality": "optional",
+      "enforcement": "DECLARED",
+      "onDelete": "database restrict (composite, tenant-scoped: (org_id, card_account_id) → card_accounts (org_id, id))",
+      "tenantScope": "org_id",
+      "branchScope": "branch_id",
+      "indexed": true,
       "evidence": "server/src/db/schema/"
     },
     {

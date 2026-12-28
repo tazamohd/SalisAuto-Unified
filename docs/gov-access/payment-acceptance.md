@@ -45,12 +45,12 @@ suite's own mock on `127.0.0.1` (`server/tests/provider-mocks.ts`).
 |---|---|---|
 | `unconfigured` (default) | nothing, or a workshop that has not completed its card setup | HTTP 503 `external_dependency_unavailable`; the webhook is refused |
 | `mock` | `PAYMENT_GATEWAY=mock` | deterministic checkout that is paid on confirm, every response `mock: true`, `configured: false` in diagnostics; **no webhook is accepted** |
-| live | `PAYMENT_GATEWAY=moyasar`, `PAYMENT_CALLBACK_URL` and the workshop's own stored, checked keys, VAT number and owner's switch | the Moyasar adapter (`moyasarGateway`) on that workshop's account |
+| live | `PAYMENT_GATEWAY=moyasar`, `PAYMENT_CALLBACK_URL` and a linked account for the invoice's branch with stored, checked keys and the owner's switch, and the VAT number | the Moyasar adapter (`moyasarGateway`) on that account |
 
 The routes (`server/src/routes/payments.ts`): `POST /invoices/:id/checkout` (:326),
 `POST /gateway-payments/:id/confirm` (:426), `GET /invoices/:id/gateway-payments` (:451),
 `POST /credit-notes/:id/card-refund` (:490), `GET /gateway-payments/:id/refunds` (:704),
-`POST /webhooks/payments/moyasar/{organisation id}`. Every one is behind `requirePermission(...)`; the three
+`POST /webhooks/payments/moyasar/{organisation id}/{account id}`. Every one is behind `requirePermission(...)`; the three
 money-moving routes (checkout :332, confirm :429, card refund :496) additionally refuse an impersonated session (`assertNotImpersonating`). The `main` line of this sentence counts four money-moving routes refusing an impersonated session; the three-route and four-route counts are both kept here and are not reconciled.
 
 The invariants the code already keeps, and where:

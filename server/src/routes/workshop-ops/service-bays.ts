@@ -16,8 +16,8 @@
  *  everyone — `job_cards_live_bay_idx` is enforced beneath RLS.)
  *
  *  Gated on `jobcards` — the module the workshop floor lives under. Reading the
- *  board is `v`; moving a car into or out of a bay is `e`, the technician's and
- *  advisor's grant for work on a job card.
+ *  board is `v`; moving a car into or out of a bay is `e`, and the desk's to
+ *  do: a technician holds `e` for the work on their own cards and is refused.
  *
  *  The rules live in `modules/service-bays/service-bays.service.ts` and the
  *  queries in `service-bays.repository.ts`; this file is the HTTP half.
@@ -29,6 +29,7 @@ import { metaOf, principalOf } from '../../http/context'
 import { requirePermission } from '../../security/permissions'
 import { presentRow, type RouteDeps } from '../collections'
 import { def, parseBody } from './shared'
+import { assertMayMoveCar } from '../../modules/workshop/own-work'
 import * as serviceBays from '../../modules/service-bays/service-bays.service'
 
 export function registerServiceBayRoutes(app: FastifyInstance, deps: RouteDeps): void {
@@ -44,6 +45,7 @@ export function registerServiceBayRoutes(app: FastifyInstance, deps: RouteDeps):
   app.put('/jobs/:id/bay', async (request) => {
     const principal = principalOf(request)
     requirePermission(principal, 'jobcards', 'e')
+    assertMayMoveCar(principal)
     const body = parseBody(jobBayAssignBody, request.body, 'Expected { bayId }.')
     const { id } = request.params as { id: string }
 

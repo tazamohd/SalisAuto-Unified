@@ -1,169 +1,215 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Button } from '@/components/ui/Button'
 import { Icon } from '@/components/ui/Icon'
+import { useModal } from '@/components/ui/Modal'
+import { Select } from '@/components/ui/Select'
 import { ErrorState, Loading } from '@/components/ui/States'
-import { Toggle } from '@/components/ui/Toggle'
 import { useToast } from '@/components/ui/Toast'
-import { useDateFormat } from '@/lib/formatDate'
 import { usePreferences } from '@/providers/PreferencesProvider'
-import { API_URL, integrationCenterApi, RepositoryError, type CardPaymentsSetupView } from '@/data/repository'
+import {
+  cardAccountsApi,
+  RepositoryError,
+  type CardAccountBranch,
+  type CardAccountsApi,
+  type CardAccountsSetup,
+} from '@/data/repository'
+import { CardAccountForm, type CardFormError } from './CardAccountForm'
+import { CardAccountPanel, SetupNote, type RunCardChange } from './CardAccountPanel'
 
-/** Card payment for this workshop, on its own Moyasar account. The server says
- *  who may change it, whether it is offered and why not; this shows that and
- *  computes none of it. */
+/** Card payment for this workshop: its Moyasar accounts and which one each
+ *  branch is paid into. The server says who may change it, what is ready and
+ *  why not; this shows that and computes none of it. */
 
-export const CARD_SETUP_KEY = ['integration-center', 'card-payments'] as const
+const CARD_SETUP_KEY = ['card-accounts'] as const
 
-export function useCardSetup() {
-  return useQuery({
-    queryKey: CARD_SETUP_KEY,
-    queryFn: () => integrationCenterApi!.cardPayments(),
-    enabled: integrationCenterApi !== null,
-  })
-}
-
-/** The address Moyasar must call: this API's public origin plus the path. */
-export function webhookAddress(path: string): string {
-  return new URL(API_URL.replace(/\/api\/v1\/?$/, '') + path, window.location.origin).href
-}
-
-export function CardPaymentSetup({ setup }: { setup: ReturnType<typeof useCardSetup> }) {
+export function CardPaymentSetup() {
   const { t, rtl } = usePreferences()
-  const { dateTime } = useDateFormat()
   const toast = useToast()
+  const { confirm } = useModal()
   const queryClient = useQueryClient()
-  const [copied, setCopied] = useState(false)
+  const [adding, setAdding] = useState(false)
+  const [refused, setRefused] = useState<CardFormError | null>(null)
+  const addButton = useRef<HTMLButtonElement>(null)
 
-  const change = useMutation({
-    mutationFn: (enabled: boolean) => integrationCenterApi!.setCardPayments(enabled),
-    onSuccess: () => void queryClient.invalidateQueries({ queryKey: ['integration-center'] }),
-    onError: (error: unknown) => {
-      const message =
-        error instanceof RepositoryError ? (rtl ? error.messages?.ar : error.messages?.en) ?? error.message : null
-      toast.show({ title: t('Not done'), description: message ?? t('The action could not be completed.'), error: true })
-    },
+  const setup = useQuery({
+    queryKey: CARD_SETUP_KEY,
+    queryFn: () => cardAccountsApi!.setup(),
+    enabled: cardAccountsApi !== null,
   })
-
-  if (setup.isLoading) return <Loading label={t('Reading the card payment settings…')} />
-  if (setup.isError || !setup.data) {
-    return (
-      <ErrorState title={t('Could not read the card payment settings')} onRetry={() => void setup.refetch()} />
-    )
+  const change = useMutation({
+    mutationFn: (write: (api: CardAccountsApi) => Promise<CardAccountsSetup>) => write(cardAccountsApi!),
+    onSuccess: (data) => {
+      queryClient.setQueryData(CARD_SETUP_KEY, data)
+      void queryClient.invalidateQueries({ queryKey: ['integration-center'] })
+    },
+    onError: () => void setup.refetch(),
+  })
+  const reason = (error: unknown): CardFormError => {
+    const known = error instanceof RepositoryError ? error : null
+    const message = (rtl ? known?.messages?.ar : known?.messages?.en) ?? known?.message
+    return { field: known?.field, message: message ?? t('The action could not be completed.') }
+  }
+  const run: RunCardChange = (write, onDone, onRefused) =>
+    change.mutate(write, {
+      onSuccess: onDone,
+      onError: (error) => {
+        if (onRefused) onRefused(reason(error))
+        else toast.show({ title: t('Not done'), description: reason(error).message, error: true })
+      },
+    })
+  /* The form goes away, so the focus goes back to the button that opened it. */
+  const leave = () => {
+    setAdding(false)
+    addButton.current?.focus()
   }
 
-  const data: CardPaymentsSetupView = setup.data
-  /* The switch can go on only when nothing but the switch itself is missing. */
-  const blockedBy = data.blockers.filter((blocker) => blocker.code !== 'switched_off')
-  const address = webhookAddress(data.webhookPath)
-  const note = (icon: string, text: string, warning = false) => (
-    <p className="m-0 flex items-start gap-1.5 text-xs text-muted">
-      <Icon
-        name={icon}
-        size={12}
-        className={warning ? 'mt-0.5 flex-shrink-0 text-salis-orange-ink' : 'mt-0.5 flex-shrink-0 text-salis-blue'}
-        aria-hidden
-      />
-      <span>{text}</span>
-    </p>
-  )
+  if (setup.isLoading) return <Loading label={t('Reading the card payment settings…')} />
+  if (!setup.data) {
+    return <ErrorState title={t('Could not read the card payment settings')} onRetry={() => void setup.refetch()} />
+  }
+
+  const { accounts, branches, canManage, mock } = setup.data
+  const branchName = (branch: CardAccountBranch) => (rtl ? branch.nameAr ?? branch.name : branch.name)
+  const link = async (branch: CardAccountBranch, accountId: string | null) => {
+    const agreed = await confirm({
+      title: 'Change where this branch is paid?',
+      subject: branchName(branch),
+      subjectIsName: true,
+      description: accountId
+        ? 'New card payments of this branch go to the account you chose. Payments already started, and their refunds, stay with the account they were opened on.'
+        : 'This branch stops taking card payments. Payments already started, and their refunds, stay with the account they were opened on.',
+      confirmLabel: 'Change account',
+    })
+    if (agreed) run((api) => api.linkBranch(branch.id, accountId))
+  }
 
   return (
-    <div className="mt-3 flex flex-col gap-2 border-t border-border pt-3">
+    <div className="mt-3 flex flex-col gap-3 border-t border-border pt-3">
       <p role="status" className="m-0 text-sm font-semibold text-heading">
-        {data.offered ? t('Customers can pay by card') : t('Card payment is not offered')}
+        {branches.some((branch) => branch.takesCards) ? t('Customers can pay by card') : t('Card payment is not offered')}
       </p>
-      {data.blockers.map((blocker) => (
-        <div key={blocker.code}>{note('TriangleAlert', rtl ? blocker.message.ar : blocker.message.en, true)}</div>
+      {setup.isError ? <SetupNote icon="TriangleAlert" text={t('Could not read the card payment settings')} warning /> : null}
+      {mock ? <SetupNote icon="FlaskConical" text={t('Test payment. No card is charged.')} /> : null}
+      <SetupNote
+        text={t(
+          'All accounts here belong to one company. A branch owned by another company is set up as its own workshop.',
+        )}
+      />
+      {canManage ? null : <SetupNote text={t('Only the workshop owner can change card payment settings.')} />}
+
+      {accounts.length === 0 ? <p className="m-0 text-xs text-muted">{t('No Moyasar account has been added yet.')}</p> : null}
+      {accounts.map((account) => (
+        <CardAccountPanel
+          key={account.id}
+          account={account}
+          canManage={canManage}
+          mock={mock}
+          busy={change.isPending}
+          run={run}
+          reading={setup.isFetching}
+          refresh={() => void setup.refetch()}
+          onRemoved={() => addButton.current?.focus()}
+        />
       ))}
-      {data.mock ? note('FlaskConical', t('Test payment. No card is charged.')) : null}
-      {!data.mock && data.testMode ? note('FlaskConical', t('Test keys: no real card can be charged.')) : null}
+      {canManage ? (
+        <div>
+          <Button
+            ref={addButton}
+            variant="outline"
+            aria-expanded={adding}
+            onClick={() => {
+              setRefused(null)
+              setAdding(!adding)
+            }}
+          >
+            <Icon name="Plus" size={14} aria-hidden />
+            {t('Add a Moyasar account')}
+          </Button>
+        </div>
+      ) : null}
+      {canManage && adding ? (
+        <CardAccountForm
+          withName
+          busy={change.isPending}
+          error={refused}
+          onSave={(keys, name) => run((api) => api.add(name, keys), leave, setRefused)}
+          onCancel={leave}
+        />
+      ) : null}
 
-      {!data.canManage ? (
-        note('Info', t('Only the workshop owner can change card payment settings.'))
-      ) : (
-        <>
-          <span className="flex items-center gap-2 text-xs text-body">
-            <Toggle
-              on={data.enabled}
-              onToggle={() => change.mutate(!data.enabled)}
-              label={t('Turn card payment on or off')}
-              disabled={change.isPending || (!data.enabled && blockedBy.length > 0)}
-            />
-            {t('Card payment')}
-          </span>
-          {note(
-            'Info',
-            t(
-              'Turning it off stops new payments only. Payments already started, and refunds of money already taken, keep working.',
-            ),
+      <div className="flex flex-col gap-2">
+        <h3 className="m-0 text-sm font-semibold text-heading">{t('Account of each branch')}</h3>
+        <SetupNote
+          text={t(
+            'An invoice is paid into the account of its own branch. A branch with no account, or whose account is not ready, takes no card payment.',
           )}
-
-          <div className="flex flex-col gap-1">
-            <span className="text-xs font-semibold text-heading">{t('Webhook address to add in Moyasar')}</span>
-            <span dir="ltr" translate="no" className="self-start break-all font-mono text-xs text-body">
-              {address}
-            </span>
-            <div>
-              <Button
-                variant="outline"
-                onClick={() => void navigator.clipboard.writeText(address).then(() => setCopied(true))}
-              >
-                <Icon name="Copy" size={14} aria-hidden />
-                {copied ? t('Copied') : t('Copy address')}
-              </Button>
-            </div>
-          </div>
-          {note(
-            'Info',
-            t(
-              'Save the three keys here first. Then add this address in your Moyasar dashboard with the same webhook secret, for the events payment_paid, payment_failed and payment_captured.',
-            ),
-          )}
-          {data.verificationCode ? (
-            <p role="status" className="m-0 flex flex-wrap items-center gap-2 text-sm text-heading">
-              {t('Moyasar verification code')}
-              <span dir="ltr" translate="no" className="font-mono font-semibold">
-                {data.verificationCode}
+        />
+        <ul className="m-0 flex list-none flex-col gap-2 p-0">
+          {branches.map((branch) => (
+            <li key={branch.id} className="flex flex-wrap items-center gap-2 text-xs text-body">
+              <span className="min-w-32 font-semibold text-heading">
+                <bdi>{branchName(branch)}</bdi>
               </span>
-            </p>
-          ) : (
-            <>
-              {note(
-                'Info',
-                t('If Moyasar asks you to verify the webhook, choose Verify Webhook there, then show the code here.'),
+              {canManage ? (
+                <Select
+                  className="min-w-0 max-w-full"
+                  aria-label={`${t('Card account')}: ${branchName(branch)}`}
+                  value={branch.accountId ?? ''}
+                  disabled={change.isPending}
+                  onChange={(event) => void link(branch, event.target.value || null)}
+                >
+                  <option value="">{t('No account')}</option>
+                  {accounts.map((account) => (
+                    <option key={account.id} value={account.id} dir="auto" disabled={account.closed}>
+                      {account.closed ? `${account.name} (${t('Closed')})` : account.name}
+                    </option>
+                  ))}
+                </Select>
+              ) : (
+                <bdi>{accounts.find((account) => account.id === branch.accountId)?.name ?? t('No account')}</bdi>
               )}
-              <div>
-                <Button variant="ghost" onClick={() => void setup.refetch()}>
-                  <Icon name="RefreshCw" size={14} aria-hidden />
-                  {t('Show the verification code')}
-                </Button>
-              </div>
-            </>
-          )}
-          {data.webhookReceivedAt ? (
-            <p className="m-0 text-xs text-muted">
-              {t('Last message from Moyasar')}: {dateTime(data.webhookReceivedAt)}
-            </p>
-          ) : null}
-          {note(
-            'Info',
-            t(
-              'In your Moyasar account, add this server’s IP address to Allowed IPs, and turn on mada, Visa and Mastercard only. The return page for payers is set for you.',
-            ),
-          )}
-          {note(
-            'Info',
-            t(
-              'You can always replace the keys of the same account. While payments are open or a refund is unfinished, you cannot remove the keys or move to another account.',
-            ),
-          )}
-          {note(
-            'Info',
-            t('After a move to another account, refund earlier payments from the old account’s Moyasar dashboard.'),
-          )}
+              <span className="flex items-center gap-1 text-muted">
+                <Icon
+                  name={branch.takesCards ? 'CircleCheck' : 'TriangleAlert'}
+                  size={12}
+                  className={branch.takesCards ? 'text-salis-blue' : 'text-salis-orange-ink'}
+                  aria-hidden
+                />
+                {branch.takesCards ? t('Takes cards') : t('Does not take cards')}
+              </span>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      {canManage ? (
+        <>
+          <SetupNote
+            text={t(
+              'Turning it off stops new payments only. Payments already started, and refunds of money already taken, keep working.',
+            )}
+          />
+          <SetupNote
+            text={t(
+              'Save the three keys here first. Then add this account’s address in its Moyasar dashboard with the same webhook secret, for the events payment_paid, payment_failed and payment_captured.',
+            )}
+          />
+          <SetupNote
+            text={t('If Moyasar asks you to verify the webhook, choose Verify Webhook there, then show the code here.')}
+          />
+          <SetupNote
+            text={t(
+              'In each Moyasar account, add this server’s IP address to Allowed IPs, and turn on mada, Visa and Mastercard only. The return page for payers is set for you.',
+            )}
+          />
+          <SetupNote
+            text={t(
+              'You can replace the keys of the same Moyasar account. For a different one, add it as a new account and close the old one, so refunds of earlier payments keep working.',
+            )}
+          />
         </>
-      )}
+      ) : null}
     </div>
   )
 }

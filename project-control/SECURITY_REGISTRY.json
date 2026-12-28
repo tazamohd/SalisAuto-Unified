@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-26",
+  "generatedAt": "2026-12-28",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -41,6 +41,7 @@
       "bank_statements",
       "bi_dashboard_widgets",
       "bi_insights",
+      "branch_card_accounts",
       "branches",
       "brand_branch_details",
       "brand_profiles",
@@ -54,6 +55,7 @@
       "canned_job_lines",
       "canned_jobs",
       "capital_assets",
+      "card_accounts",
       "cash_flow_entries",
       "certificate_types",
       "chart_of_accounts",
@@ -78,6 +80,7 @@
       "crm_tasks",
       "customer_feedback",
       "customer_ltv",
+      "customer_notes",
       "customer_notification_preferences",
       "customer_notifications",
       "customer_part_warranties",
@@ -377,6 +380,7 @@
       "bank_statements",
       "bi_dashboard_widgets",
       "bi_insights",
+      "branch_card_accounts",
       "branches",
       "brand_branch_details",
       "brand_profiles",
@@ -390,6 +394,7 @@
       "canned_job_lines",
       "canned_jobs",
       "capital_assets",
+      "card_accounts",
       "cash_flow_entries",
       "certificate_types",
       "chart_of_accounts",
@@ -414,6 +419,7 @@
       "crm_tasks",
       "customer_feedback",
       "customer_ltv",
+      "customer_notes",
       "customer_notification_preferences",
       "customer_notifications",
       "customer_part_warranties",
@@ -11840,6 +11846,132 @@
         "predicate": "(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())",
         "purpose": null,
         "file": "server/drizzle/0217_customer_records_at_every_branch.sql"
+      },
+      {
+        "name": "p_tenant",
+        "appliesTo": "card_accounts",
+        "type": "PERMISSIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())",
+        "purpose": null,
+        "file": "server/drizzle/0219_card_accounts_per_branch.sql"
+      },
+      {
+        "name": "r_self",
+        "appliesTo": "card_accounts",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) <> 'self'",
+        "purpose": null,
+        "file": "server/drizzle/0219_card_accounts_per_branch.sql"
+      },
+      {
+        "name": "r_external",
+        "appliesTo": "card_accounts",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) <> 'external'",
+        "purpose": null,
+        "file": "server/drizzle/0219_card_accounts_per_branch.sql"
+      },
+      {
+        "name": "r_own",
+        "appliesTo": "card_accounts",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) NOT IN ('own','assigned')",
+        "purpose": null,
+        "file": "server/drizzle/0219_card_accounts_per_branch.sql"
+      },
+      {
+        "name": "p_tenant",
+        "appliesTo": "branch_card_accounts",
+        "type": "PERMISSIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())",
+        "purpose": null,
+        "file": "server/drizzle/0219_card_accounts_per_branch.sql"
+      },
+      {
+        "name": "r_branch",
+        "appliesTo": "branch_card_accounts",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id = (SELECT app_branch())",
+        "purpose": null,
+        "file": "server/drizzle/0219_card_accounts_per_branch.sql"
+      },
+      {
+        "name": "r_self",
+        "appliesTo": "branch_card_accounts",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) <> 'self'",
+        "purpose": null,
+        "file": "server/drizzle/0219_card_accounts_per_branch.sql"
+      },
+      {
+        "name": "r_external",
+        "appliesTo": "branch_card_accounts",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) <> 'external'",
+        "purpose": null,
+        "file": "server/drizzle/0219_card_accounts_per_branch.sql"
+      },
+      {
+        "name": "r_own",
+        "appliesTo": "branch_card_accounts",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) NOT IN ('own','assigned')",
+        "purpose": null,
+        "file": "server/drizzle/0219_card_accounts_per_branch.sql"
+      },
+      {
+        "name": "p_tenant",
+        "appliesTo": "customer_notes",
+        "type": "PERMISSIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())",
+        "purpose": null,
+        "file": "server/drizzle/0220_customer_notes.sql"
+      },
+      {
+        "name": "r_branch",
+        "appliesTo": "customer_notes",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())",
+        "purpose": null,
+        "file": "server/drizzle/0220_customer_notes.sql"
+      },
+      {
+        "name": "r_customer",
+        "appliesTo": "customer_notes",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) NOT IN ('branch','own','assigned') OR customer_id IN (SELECT id FROM customers)",
+        "purpose": null,
+        "file": "server/drizzle/0220_customer_notes.sql"
+      },
+      {
+        "name": "r_self",
+        "appliesTo": "customer_notes",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) <> 'self'",
+        "purpose": null,
+        "file": "server/drizzle/0220_customer_notes.sql"
+      },
+      {
+        "name": "r_external",
+        "appliesTo": "customer_notes",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) <> 'external'",
+        "purpose": null,
+        "file": "server/drizzle/0220_customer_notes.sql"
       }
     ],
     "triggers": [
@@ -13979,6 +14111,24 @@
         "table": "job_guide_steps",
         "function": "bump_version",
         "file": "server/drizzle/0214_repair_guide_steps.sql"
+      },
+      {
+        "name": "card_accounts_bump_version",
+        "table": "card_accounts",
+        "function": "bump_version",
+        "file": "server/drizzle/0219_card_accounts_per_branch.sql"
+      },
+      {
+        "name": "branch_card_accounts_bump_version",
+        "table": "branch_card_accounts",
+        "function": "bump_version",
+        "file": "server/drizzle/0219_card_accounts_per_branch.sql"
+      },
+      {
+        "name": "customer_notes_bump_version",
+        "table": "customer_notes",
+        "function": "bump_version",
+        "file": "server/drizzle/0220_customer_notes.sql"
       }
     ],
     "contextFunctions": [
@@ -13988,9 +14138,9 @@
       "app_scope()"
     ],
     "coverage": {
-      "tenantScopedTables": 293,
-      "rlsEnabled": 334,
-      "forced": 334,
+      "tenantScopedTables": 296,
+      "rlsEnabled": 337,
+      "forced": 337,
       "tenantScopedWithoutRls": [],
       "rlsWithoutForce": []
     },
@@ -14212,7 +14362,10 @@
       "server/drizzle/0214_repair_guide_steps.sql",
       "server/drizzle/0215_technician_skills_and_efficiency_target.sql",
       "server/drizzle/0216_customer_cash_by_invoice_branch.sql",
-      "server/drizzle/0217_customer_records_at_every_branch.sql"
+      "server/drizzle/0217_customer_records_at_every_branch.sql",
+      "server/drizzle/0218_part_request_names_its_part.sql",
+      "server/drizzle/0219_card_accounts_per_branch.sql",
+      "server/drizzle/0220_customer_notes.sql"
     ]
   },
   "authenticationSurface": [
@@ -14388,7 +14541,7 @@
     },
     {
       "method": "POST",
-      "path": "/api/v1/webhooks/payments/moyasar/:workshop",
+      "path": "/api/v1/webhooks/payments/moyasar/:workshop/:account",
       "source": "server/src/routes/payments.ts"
     },
     {

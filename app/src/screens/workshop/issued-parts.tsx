@@ -1,6 +1,9 @@
 import { useQuery } from '@tanstack/react-query'
 import type { JobPartRequestRow } from '@contract'
+import { Icon } from '@/components/ui/Icon'
 import { ErrorState } from '@/components/ui/States'
+import { StatusChip } from '@/components/ui/StatusChip'
+import { usePreferences } from '@/providers/PreferencesProvider'
 import { isLive } from '@/data/repository'
 import { fetchIssuedParts } from './api'
 
@@ -32,12 +35,63 @@ export function issuedPartsFailure(read: ReturnType<typeof useIssuedParts>) {
   return <ErrorState description={read.error.message} onRetry={() => void read.refetch()} />
 }
 
+/** An issued part, with the server's count of units no estimate covers. */
+type IssuedRow = JobPartRequestRow & { notOnEstimateQty?: number }
+
+function NotOnEstimate({ row }: { row: IssuedRow }) {
+  const { t } = usePreferences()
+  const uncovered = row.notOnEstimateQty ?? 0
+  if (uncovered <= 0) return null
+  return (
+    <p className="m-0 mt-1 flex flex-wrap items-center gap-1.5 text-xs text-muted">
+      <StatusChip tone="attention">{t('Not on an estimate')}</StatusChip>
+      {uncovered < row.qty ? (
+        <span dir="ltr" className="font-mono">
+          {uncovered} / {row.qty}
+        </span>
+      ) : null}
+    </p>
+  )
+}
+
+/** Said above a new invoice for a job: the parts issued to it that no approved
+ *  estimate line covers, and so are not in the lines pulled from the estimate.
+ *  It warns; it adds nothing to the invoice and stops nothing. */
+export function UnquotedPartsNotice({ jobRef }: { jobRef: string }) {
+  const { t } = usePreferences()
+  const read = useIssuedParts(jobRef)
+  if (!isLive) return null
+  if (read.isError) {
+    return (
+      <p role="status" className="m-0 rounded border border-border bg-chip px-3 py-2 text-[13px] text-body">
+        {t('The parts issued to this job could not be read, so check them before invoicing.')}
+      </p>
+    )
+  }
+  const rows = (read.data?.rows ?? []).filter((row) => row.notOnEstimateQty > 0)
+  if (rows.length === 0) return null
+  return (
+    <section
+      role="status"
+      aria-label={t('Issued parts not on an estimate')}
+      className="flex flex-col gap-1 rounded border border-border bg-tint-orange px-3 py-2"
+    >
+      <p className="m-0 flex items-start gap-1.5 text-[13px] font-semibold text-salis-orange-ink">
+        <Icon name="AlertTriangle" size={16} className="mt-0.5 flex-shrink-0" />
+        {t('These parts were issued to the job but are not on an approved estimate. Add them to the invoice if the customer should pay for them.')}
+      </p>
+      <IssuedPartRows rows={rows} />
+    </section>
+  )
+}
+
 /** The issued parts as a list: what was asked for, the SKU it was issued
  *  under, and how many.
  *
  *  No price: a part request carries none. What the job was billed is on the
- *  invoice, and the money is on the totals card. */
-export function IssuedPartRows({ rows }: { rows: readonly JobPartRequestRow[] }) {
+ *  invoice, and the money is on the totals card. A part the server found on no
+ *  approved estimate line is labelled, because it can leave unbilled. */
+export function IssuedPartRows({ rows }: { rows: readonly IssuedRow[] }) {
   return (
     <ul className="m-0 flex list-none flex-col p-0">
       {rows.map((row) => (
@@ -49,6 +103,7 @@ export function IssuedPartRows({ rows }: { rows: readonly JobPartRequestRow[] })
                 {row.issuedPartSku ?? row.partSku}
               </p>
             ) : null}
+            <NotOnEstimate row={row} />
           </div>
           <span className="flex-shrink-0 font-mono text-xs text-muted" dir="ltr">
             ×{row.qty}

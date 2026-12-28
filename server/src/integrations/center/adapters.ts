@@ -1,9 +1,9 @@
 /** The reference adapters (V5-03; the OBD bridge joined with MVP-16 §5.1).
  *
- *  ZATCA e-invoicing, the card gateway, the SMS/WhatsApp provider and the OBD
- *  scan-tool bridge are the integrations this build can actually talk to, so
- *  they are the ones the Center reports on honestly — and the shape every
- *  later adapter copies.
+ *  ZATCA e-invoicing, the SMS/WhatsApp provider and the OBD scan-tool bridge
+ *  are integrations this build can actually talk to, so they are the ones the
+ *  Center reports on honestly — and the shape every later adapter copies. The
+ *  card gateway is checked account by account, in the payments module.
  *
  *  **Nothing here changes how any of them behaves.** Each adapter reads state
  *  those modules already compute: `IntegrationConfig`'s `zatcaConfigured` /
@@ -11,7 +11,7 @@
  *  transport's own `configured` and `name` (`integrations/messaging.ts`), and
  *  for ZATCA the organization's own EGS-unit row (`zatca/service.ts`
  *  `activeUnit`). No request is routed through this file, no credential is
- *  re-read from a new place, and the existing ZATCA and payment tests are
+ *  re-read from a new place, and the existing ZATCA tests are
  *  untouched by it.
  *
  *  **Mode is read from configuration, never assumed.** A mock transport
@@ -30,12 +30,10 @@ import type { IntegrationAdapter, IntegrationHealthContext, IntegrationHealthRes
 import { missingCatalogCredentials } from '../tecdoc'
 
 /** What every adapter here is handed. A transaction is included because the
- *  ZATCA adapter asks the organization's own onboarding state; the other two
+ *  ZATCA adapter asks the organization's own onboarding state; the others
  *  do not use it. */
 export interface AdapterDeps {
   config: IntegrationConfig
-  /** The workshop's own card account, checked. */
-  checkCard: () => Promise<IntegrationHealthResult>
   messaging: MessagingTransport
   tx: Tx
 }
@@ -134,23 +132,31 @@ export function zatcaAdapter(deps: AdapterDeps): IntegrationAdapter {
   }
 }
 
-/** The card payment gateway (catalog key `card_gateway`): each workshop's own
- *  account. The check itself is `modules/payments/card-account.service.ts`,
- *  handed in by the route; it asks Moyasar whether the stored secret key is
- *  accepted, the one request a check here sends to a provider. */
-export function cardGatewayAdapter(deps: AdapterDeps): IntegrationAdapter {
-  return {
-    key: 'card_gateway',
-    supportsSync: false,
-    health: () => deps.checkCard(),
+/** The WhatsApp sentence for a provider that carries none itself: codes may
+ *  still go through Twilio (`WHATSAPP_CODES_TRANSPORT=twilio`). */
+function whatsappSentence(config: IntegrationConfig): { en: string; ar: string } {
+  if (config.twilioWhatsappConfigured) {
+    return {
+      en: 'WhatsApp carries sign-in and verification codes only, through Twilio.',
+      ar: 'واتساب ينقل رموز الدخول والتحقق فقط، عبر Twilio.',
+    }
   }
+  if (config.WHATSAPP_CODES_TRANSPORT === 'twilio') {
+    const missing = config.missing.whatsappCodes.join(', ')
+    return {
+      en: `WhatsApp codes through Twilio are selected but this deployment is missing ${missing}, so a WhatsApp code refuses.`,
+      ar: `تم اختيار رموز واتساب عبر Twilio لكن هذا النظام تفتقده الإعدادات التالية: ${missing}، لذلك يُرفض إرسال الرمز عبر واتساب.`,
+    }
+  }
+  return { en: 'WhatsApp is not available on this provider.', ar: 'واتساب غير متاح عبر هذا المزوّد.' }
 }
 
 /** SMS and WhatsApp (catalog key `sms_whatsapp`).
  *
- *  One entry for both channels because they are one provider account here:
+ *  One entry for both channels. On Unifonic they are one provider account:
  *  WhatsApp rides on the SMS credentials plus its own, and with the WhatsApp
- *  half missing an SMS send still works. The detail says which channels are
+ *  half missing an SMS send still works. On any other SMS provider, WhatsApp
+ *  codes can go through Twilio beside it. The detail says which channels are
  *  actually available rather than implying both. */
 export function messagingAdapter(deps: AdapterDeps): IntegrationAdapter {
   return {
@@ -158,6 +164,7 @@ export function messagingAdapter(deps: AdapterDeps): IntegrationAdapter {
     supportsSync: false,
     async health(): Promise<IntegrationHealthResult> {
       const { config, messaging } = deps
+      const whatsapp = whatsappSentence(config)
       if (messaging.name === 'unifonic' && messaging.configured) {
         return {
           ok: true,
@@ -180,8 +187,8 @@ export function messagingAdapter(deps: AdapterDeps): IntegrationAdapter {
           mode: 'live',
           missingCredentialKeys: [],
           detail: {
-            en: 'Live messaging through Twilio: plain SMS only. WhatsApp is not available on this provider, and there are no delivery reports yet, so a send stops at "sent".',
-            ar: 'مراسلة فعلية عبر Twilio: رسائل نصية فقط. واتساب غير متاح عبر هذا المزوّد، ولا توجد تقارير تسليم بعد، فيتوقف الإرسال عند حالة «أُرسلت».',
+            en: `Live messaging through Twilio: SMS. ${whatsapp.en} There are no delivery reports yet, so a send stops at "sent".`,
+            ar: `مراسلة فعلية عبر Twilio: رسائل نصية. ${whatsapp.ar} لا توجد تقارير تسليم بعد، فيتوقف الإرسال عند حالة «أُرسلت».`,
           },
         }
       }
@@ -191,8 +198,8 @@ export function messagingAdapter(deps: AdapterDeps): IntegrationAdapter {
           mode: 'live',
           missingCredentialKeys: [],
           detail: {
-            en: 'Live messaging through Msegat: plain SMS from the sender name active on the account. WhatsApp is not available on this provider, and there are no delivery reports yet, so a send stops at "sent".',
-            ar: 'مراسلة فعلية عبر مسجات: رسائل نصية فقط من اسم المُرسل المفعّل في الحساب. واتساب غير متاح عبر هذا المزوّد، ولا توجد تقارير تسليم بعد، فيتوقف الإرسال عند حالة «أُرسلت».',
+            en: `Live messaging through Msegat: SMS from the sender name active on the account. ${whatsapp.en} There are no delivery reports yet, so a send stops at "sent".`,
+            ar: `مراسلة فعلية عبر مسجات: رسائل نصية من اسم المُرسل المفعّل في الحساب. ${whatsapp.ar} لا توجد تقارير تسليم بعد، فيتوقف الإرسال عند حالة «أُرسلت».`,
           },
         }
       }
@@ -350,12 +357,12 @@ export function tecdocAdapter(deps: AdapterDeps): IntegrationAdapter {
   }
 }
 
-/** The adapters this build ships, by catalog key. Five — and the catalog
- *  lists thirty, which is why `hasAdapter` is on every row. */
+/** The adapters this build ships, by catalog key. Four — and the catalog
+ *  lists thirty, which is why `hasAdapter` is on every row. Card payment also
+ *  has one, but checks each account through `routes/card-accounts.ts`. */
 export function shippedAdapters(deps: AdapterDeps): Map<string, IntegrationAdapter> {
   const list = [
     zatcaAdapter(deps),
-    cardGatewayAdapter(deps),
     messagingAdapter(deps),
     obdBridgeAdapter(deps),
     tecdocAdapter(deps),

@@ -201,6 +201,25 @@ describe('PurchaseOrderDetail on a phone', () => {
     expect(totalsBlock()).toHaveClass('flex-col')
   })
 
+  it('offers Receive to a role that may, for an order goods can come in against', async () => {
+    setViewportWidth(390)
+    rows.purchaseOrders = [serverOrder({ status: 'sent' })]
+    const route = '/purchase-order-detail?id=PO-0001'
+    const { unmount } = renderScreen(PurchaseOrderDetail, { role: 'procurement', route })
+    expect(await screen.findByRole('button', { name: 'Receive goods' })).toBeInTheDocument()
+    unmount()
+
+    const reader = renderScreen(PurchaseOrderDetail, { role: 'accountant', route })
+    expect(await screen.findByText('Brake pads')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Receive goods' })).toBeNull()
+    reader.unmount()
+
+    rows.purchaseOrders = [serverOrder({ status: 'draft' })]
+    renderScreen(PurchaseOrderDetail, { role: 'procurement', route })
+    expect(await screen.findByText('Brake pads')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Receive goods' })).toBeNull()
+  })
+
   it('keeps the totals in one row on a wide screen', async () => {
     renderScreen(PurchaseOrderDetail, { role: 'accountant', route: '/purchase-order-detail?id=PO-0001' })
     expect(await screen.findByText('Brake pads')).toBeInTheDocument()

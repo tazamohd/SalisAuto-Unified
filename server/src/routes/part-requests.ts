@@ -5,7 +5,7 @@
  *    GET  /jobs/:id/issued-parts             jobcards:v  the parts issued to the workshop for a card
  *    GET  /part-requests                     jobcards:v  the approval and issue queue
  *    POST /part-requests/:id/approve         D-096 role  approve
- *    POST /part-requests/:id/decline         D-096 role  decline, with a note
+ *    POST /part-requests/:id/decline         D-096 role  decline (waiting or approved), with a note
  *    POST /part-requests/:id/issue           inventory:e issue an approved request from stock
  *
  *  The technician reads their own requests on `GET /portal/technician/parts`
@@ -96,9 +96,11 @@ export function registerPartRequestRoutes(app: FastifyInstance, deps: RouteDeps)
     if (status !== undefined && !jobPartRequestStatus.safeParse(status).success) {
       throw badRequest(`Unknown part request status (${status}).`, 'status')
     }
-    const { rows, roles } = await withTenant(deps.db, principal, (tx) => partRequests.queue(tx, principal, status))
+    const { rows, roles, warnings } = await withTenant(deps.db, principal, (tx) => partRequests.queue(tx, principal, status))
     return {
       rows: rows.map(presentPartRequest),
+      /* Per open request, by id: no approved estimate, or a repeat. */
+      warnings,
       approval: {
         decision: DECISION_ID,
         key: PART_REQUEST_APPROVER_ROLES_KEY,

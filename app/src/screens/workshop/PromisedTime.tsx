@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
+import { isOwnWorkScope } from '@contract'
 import { Button } from '@/components/ui/Button'
 import { Icon } from '@/components/ui/Icon'
 import { Input } from '@/components/ui/Input'
@@ -82,7 +83,7 @@ export function PromisedTimeControl({
   readOnly?: boolean
 }) {
   const { t, language } = usePreferences()
-  const { can } = useSession()
+  const { can, roleMeta } = useSession()
   const fieldId = useId()
   const update = useUpdate('jobs')
   const [editing, setEditing] = useState(false)
@@ -92,8 +93,15 @@ export function PromisedTimeControl({
   const [failure, setFailure] = useState<{ message: string; refused: boolean } | null>(null)
 
   /* At check-in the promise is part of the intake, and a closed card's is
-   * history. The server still decides. */
-  const allowed = !readOnly && isLive && can('jobcards', 'e') && job.stage !== 'checkin' && job.stage !== 'closed'
+   * history. A technician holds the edit grant for the work, not for what the
+   * customer was told. The server still decides. */
+  const allowed =
+    !readOnly &&
+    isLive &&
+    can('jobcards', 'e') &&
+    !isOwnWorkScope(roleMeta.scope) &&
+    job.stage !== 'checkin' &&
+    job.stage !== 'closed'
   const read = readPromisedTime(value, incomplete)
 
   function open() {

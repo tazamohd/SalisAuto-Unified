@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useState } from 'react'
 import { DATE_TIME, formatDate } from '@/lib/format'
 import { useSearchParams } from 'react-router'
 import { Card } from '@/components/ui/Card'
@@ -8,7 +8,7 @@ import { StatusChip, toneOf } from '@/components/ui/StatusChip'
 import { MonoId } from '@/components/ui/MonoId'
 import { Button } from '@/components/ui/Button'
 import { ACTION_BAR_CLEARANCE, BottomActionBar } from '@/components/shell/BottomActionBar'
-import { Money, SummaryRow, parseSar } from '@/components/ui/Money'
+import { MaybeHiddenMoney, Money, SummaryRow } from '@/components/ui/Money'
 import { Tabs, Tab, TabList, TabPanel } from '@/components/ui/Tabs'
 import { SignaturePad } from '@/components/ui/SignaturePad'
 import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
@@ -47,6 +47,7 @@ type Estimate = RowOf<'estimates'> & SignatureFields & {
   taxHalalas?: number
   discountHalalas?: number
   validUntil?: string | null
+  customerId?: string | null
   customerSignedAt?: string | null
   customerSignatureChannel?: string | null
 }
@@ -130,6 +131,9 @@ export function CustomerApproval() {
 
   const estimateQuery = useEntity('estimates', estimateId)
   const estimate = estimateQuery.data as Estimate | undefined
+  /* Whose phone an approval link goes to. A role that may not read customers
+   * gets no digits, and the link still sends. */
+  const customerQuery = useEntity('customers', estimate?.customerId ?? undefined)
   const ref = estimate?._id ?? estimate?.id
 
   /* The estimate's reference, as the customer reads it out to an advisor — the
@@ -155,11 +159,6 @@ export function CustomerApproval() {
     enabled: Boolean(ref),
     retry: false,
   })
-
-  const amount = useMemo(() => {
-    if (!estimate) return 0
-    return estimate.totalHalalas != null ? estimate.totalHalalas / 100 : parseSar(estimate.amount)
-  }, [estimate])
 
   /* Shop approval (`status === 'approved'`) and customer signature
    * (`customerSignedAt`) are separate states: the shop may authorize the spend
@@ -386,7 +385,7 @@ export function CustomerApproval() {
           ) : null}
           <div className="flex items-baseline justify-between border-t border-border pt-2 text-[15px] font-bold text-heading first:border-t-0 first:pt-0">
             <span>{t('Total due')}</span>
-            <Money sar={amount} className="text-[17px] font-bold" />
+            <MaybeHiddenMoney halalas={estimate.totalHalalas} amount={estimate.amount} className="text-[17px] font-bold" />
           </div>
           {estimate.validUntil && !expired ? (
             <p className="mt-1 text-xs text-muted">
@@ -663,6 +662,8 @@ export function CustomerApproval() {
         key={estimateId}
         targetId={otpTarget}
         loadingEstimate={estimateQuery.isLoading}
+        draft={estimate?.status === 'draft'}
+        customerPhone={customerQuery.data?.phone}
         onIssued={estimate?.status === 'draft' ? () => void estimateQuery.refetch() : undefined}
       />
     ) : null
@@ -806,7 +807,7 @@ export function CustomerApproval() {
                     </span>
                   </div>
                   <div className="flex flex-shrink-0 flex-col items-end gap-1 text-end">
-                    <Money sar={line.unitPriceHalalas / 100} className="font-mono text-sm font-semibold text-heading" />
+                    <MaybeHiddenMoney halalas={line.unitPriceHalalas} className="font-mono text-sm font-semibold text-heading" />
                     <span className="text-xs text-muted">
                       {t('Quantity')}{' '}
                       <span dir="ltr" className="font-mono">
@@ -923,9 +924,15 @@ export function CustomerApproval() {
                     </div>
                     <div className="flex-shrink-0 text-end">
                       <p className="text-xs text-muted">
-                        {line.qty} × <Money sar={line.unitPriceHalalas / 100} bare className="text-muted" />
+                        {line.qty}
+                        {line.unitPriceHalalas === null ? null : (
+                          <>
+                            {' × '}
+                            <Money sar={line.unitPriceHalalas / 100} bare className="text-muted" />
+                          </>
+                        )}
                       </p>
-                      <Money sar={line.unitPriceHalalas / 100} className="text-xs text-heading" />
+                      <MaybeHiddenMoney halalas={line.unitPriceHalalas} className="text-xs text-heading" />
                     </div>
                   </li>
                 ))}

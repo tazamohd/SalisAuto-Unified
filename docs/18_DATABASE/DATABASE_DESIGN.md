@@ -8,9 +8,9 @@
 
 # Database design
 
-**Status:** GENERATED · **Sources as of:** 2026-12-26
+**Status:** GENERATED · **Sources as of:** 2026-12-28
 
-PostgreSQL, accessed through Drizzle ORM. 304 tables, 5599 columns, 218 migrations.
+PostgreSQL, accessed through Drizzle ORM. 307 tables, 5649 columns, 221 migrations.
 
 ## Migrations
 
@@ -234,24 +234,27 @@ PostgreSQL, accessed through Drizzle ORM. 304 tables, 5599 columns, 218 migratio
 | `server/drizzle/0215_technician_skills_and_efficiency_target.sql` | — |
 | `server/drizzle/0216_customer_cash_by_invoice_branch.sql` | — |
 | `server/drizzle/0217_customer_records_at_every_branch.sql` | — |
+| `server/drizzle/0218_part_request_names_its_part.sql` | — |
+| `server/drizzle/0219_card_accounts_per_branch.sql` | — |
+| `server/drizzle/0220_customer_notes.sql` | — |
 
 ## Structural guarantees
 
 | Guarantee | Mechanism | Coverage |
 | --- | --- | --- |
-| Tenant isolation | RLS policy `p_tenant` on `org_id`, PERMISSIVE | 334 tables |
-| Branch narrowing | RLS policy `r_branch`, RESTRICTIVE so it is AND-ed | 334 tables |
-| Row ownership | RLS policy `r_own` for the own/self/assigned scopes | 53 tables |
-| Owner cannot bypass | `FORCE ROW LEVEL SECURITY` | 334 tables |
+| Tenant isolation | RLS policy `p_tenant` on `org_id`, PERMISSIVE | 337 tables |
+| Branch narrowing | RLS policy `r_branch`, RESTRICTIVE so it is AND-ed | 337 tables |
+| Row ownership | RLS policy `r_own` for the own/self/assigned scopes | 55 tables |
+| Owner cannot bypass | `FORCE ROW LEVEL SECURITY` | 337 tables |
 | Optimistic concurrency | `bump_version` BEFORE UPDATE trigger | every table in the tenant array |
 | Audit immutability | Trigger raising `insufficient_privilege` on UPDATE/DELETE | `audit_log` |
 | Idempotency | Unique index on `(org_id, key, endpoint)` + stored response | `idempotency_keys` |
-| Soft delete | `deleted_at`, filtered by the generic router | 284 tables |
+| Soft delete | `deleted_at`, filtered by the generic router | 287 tables |
 | Money integrity | `bigint` halalas, never `numeric` | 88 tables carry money |
 
 ## Referential integrity — read this before drawing conclusions from an ERD
 
-Only **516 of 937** relationships are backed by a database foreign key, and those are almost entirely `org_id`. The remaining 421 are `*_id` columns with no constraint. Integrity for those is the application's job, and there is no cascade.
+Only **523 of 946** relationships are backed by a database foreign key, and those are almost entirely `org_id`. The remaining 423 are `*_id` columns with no constraint. Integrity for those is the application's job, and there is no cascade.
 
 The practical consequences: an orphaned reference is possible and will not be refused by the database; deleting a parent does not clean up children (though deletes are soft anyway); and a join that assumes a row exists needs to handle its absence.
 
@@ -325,6 +328,7 @@ The practical consequences: an orphaned reference is possible and will not be re
 | `customers` | `customers_org_idx` | no | orgId, branchId |
 | `customers` | `customers_org_phone_idx` | yes | orgId, phoneKey |
 | `customers` | `customers_org_id_key` | yes | orgId, id |
+| `customer_notes` | `customer_notes_customer_idx` | no | orgId, customerId, createdAt |
 | `vehicles` | `vehicles_org_idx` | no | orgId, branchId |
 | `vehicles` | `vehicles_org_plate_idx` | yes | orgId, plateKey |
 | `vehicles` | `vehicles_org_vin_idx` | yes | orgId, vin |
@@ -387,6 +391,7 @@ The practical consequences: an orphaned reference is possible and will not be re
 | `quality_control` | `quality_control_org_idx` | no | orgId, branchId |
 | `job_service_moves` | `job_service_moves_once_idx` | yes | orgId, jobCardId, event, sourceRef |
 | `job_service_moves` | `job_service_moves_job_idx` | no | orgId, jobCardId |
+| `job_part_requests` | `job_part_requests_part_idx` | no | orgId, partId |
 | `job_part_requests` | `job_part_requests_org_code_idx` | yes | orgId, code |
 | `job_part_requests` | `job_part_requests_job_idx` | no | orgId, jobCardId |
 | `job_part_requests` | `job_part_requests_requester_idx` | no | orgId, requestedBy |
@@ -508,9 +513,14 @@ The practical consequences: an orphaned reference is possible and will not be re
 | `daily_closes` | `daily_closes_branch_day_idx` | yes | orgId, branchId, businessDate |
 | `receipts` | `receipts_org_code_idx` | yes | orgId, code |
 | `receipts` | `receipts_org_id_key` | yes | orgId, id |
+| `card_accounts` | `card_accounts_org_name_idx` | yes | orgId, name |
+| `card_accounts` | `card_accounts_org_secret_idx` | yes | orgId, secretDigest |
+| `branch_card_accounts` | `branch_card_accounts_branch_idx` | yes | orgId, branchId |
+| `branch_card_accounts` | `branch_card_accounts_account_idx` | no | orgId, cardAccountId |
 | `gateway_payments` | `gateway_payments_one_open_idx` | yes | orgId, invoiceId |
 | `gateway_payments` | `gateway_payments_invoice_idx` | no | orgId, invoiceId |
 | `gateway_payments` | `gateway_payments_provider_ref_idx` | yes | provider, providerRef |
+| `gateway_payments` | `gateway_payments_account_idx` | no | orgId, accountRef |
 | `gateway_refunds` | `gateway_refunds_org_key_idx` | yes | orgId, idempotencyKey |
 | `gateway_refunds` | `gateway_refunds_payment_idx` | no | orgId, gatewayPaymentId |
 | `gateway_refunds` | `gateway_refunds_note_idx` | no | orgId, creditNoteId |

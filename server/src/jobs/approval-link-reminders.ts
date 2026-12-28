@@ -5,7 +5,7 @@
  *  third 8-hour tick would land after expiry, so the cap is the count of
  *  *useful* reminders.
  *
- *  Five rules the worker enforces:
+ *  Seven rules the worker enforces:
  *
  *  - It refuses to claim "reminder sent" for a message the transport did not
  *    deliver. The default transport throws `TransportUnavailable`; the worker
@@ -33,6 +33,12 @@
  *    reminder bookkeeping commit only if the provider accepted the message;
  *    a failed send rolls them back and the old URL stays live.
  *
+ *  - The message is the registered reminder text, with the whole hours left,
+ *    rounded down. A link with less than an hour left gets no reminder: the
+ *    text cannot say so truthfully.
+ *  - A customer who turned off estimate messages by SMS gets none, by the same
+ *    rule the link itself was sent under (`notifications/customer-preferences`).
+ *
  *  The worker runs as an in-process `setInterval` started by `buildApp`. It is
  *  a single-process scheduler — sufficient for the demo and test environments —
  *  and the tick takes the job's lease (`jobs/lease.ts`) before it sends
@@ -40,7 +46,6 @@
  *  same customer. A separate job-runner remains the open item; the same query
  *  runs unchanged.
  */
-import { randomBytes } from 'node:crypto'
 import { and, eq, isNull, sql } from 'drizzle-orm'
 import type { FastifyBaseLogger } from 'fastify'
 import type { OtpTransport } from '../auth/otp'
@@ -52,9 +57,11 @@ import { systemPrincipal, withTenant, type Principal, type Tx } from '../db/tena
 import {
   APPROVAL_MAX_REMINDERS,
   APPROVAL_REMINDER_INTERVAL_HOURS,
-  APPROVAL_TOKEN_BYTES,
+  generateApprovalToken,
   hashToken,
 } from '../services/approval-link-service'
+import { renderEstimateReminderSms, unregisteredApprovalBase } from '../integrations/templates'
+import { partitionRecipientsInTx } from '../notifications/customer-preferences'
 import { withJobLease } from './lease'
 
 /** The tick cadence. A 15-minute interval is the longest gap during which a
@@ -100,13 +107,6 @@ function lastThree(phone: string): string {
   return digits.length <= 3 ? '***' : `${'*'.repeat(Math.max(0, digits.length - 3))}${digits.slice(-3)}`
 }
 
-function buildBody(input: { linkUrl: string; hoursLeft: number }): string {
-  return (
-    `Your SALIS AUTO estimate is still awaiting your approval. ` +
-    `${input.hoursLeft}h left to sign — tap to finish: ${input.linkUrl}`
-  )
-}
-
 async function findCandidates(deps: ReminderDeps): Promise<Candidate[]> {
   /* Only `approval_links` is read here — the phone is resolved per candidate,
    * under that candidate's own org, because no other table is visible to the
@@ -135,17 +135,20 @@ async function findCandidates(deps: ReminderDeps): Promise<Candidate[]> {
   )
 }
 
-/** The customer's phone, resolved through the estimate — the authoritative
+/** The customer's phone, or null when there is no number or they turned
+ *  estimate messages off. Resolved through the estimate — the authoritative
  *  customer link (a link row issued before the `customer_id` fix carries the
  *  issuing staff member's id there, not a customer's). */
-async function customerPhone(tx: Tx, estimateId: string): Promise<string | null> {
+async function reachablePhone(tx: Tx, estimateId: string): Promise<string | null> {
   const [row] = await tx
-    .select({ phone: customers.phone })
+    .select({ id: customers.id, phone: customers.phone })
     .from(estimates)
     .innerJoin(customers, and(eq(customers.id, estimates.customerId), isNull(customers.deletedAt)))
     .where(and(eq(estimates.id, estimateId), isNull(estimates.deletedAt)))
     .limit(1)
-  return row?.phone ?? null
+  if (!row?.phone) return null
+  const { allowed } = await partitionRecipientsInTx(tx, { customerIds: [row.id], channel: 'sms', event: 'estimate' })
+  return allowed.has(row.id) ? row.phone : null
 }
 
 /** One tick of the worker. Iterates candidates and sends a reminder to each
@@ -188,23 +191,29 @@ async function remindEachCandidate(deps: ReminderDeps): Promise<{
   let skipped = 0
   let failed = 0
 
-  const base = deps.publicUrlBase.replace(/\/$/, '')
+  const base = deps.publicUrlBase
+  const unregistered = candidates.length > 0 ? unregisteredApprovalBase(base) : null
+  if (unregistered) deps.log.warn({ job: 'approval-reminders' }, unregistered)
 
   for (const candidate of candidates) {
-    const hoursLeft = Math.max(0, Math.floor((candidate.expiresAt.getTime() - Date.now()) / 3_600_000))
+    const hoursLeft = Math.floor((candidate.expiresAt.getTime() - Date.now()) / 3_600_000)
+    if (hoursLeft < 1) {
+      skipped += 1
+      continue
+    }
 
     try {
       const outcome = await withTenant(deps.db, systemPrincipal(candidate.orgId, 'job-approval-reminder'), async (tx) => {
-        const phone = await customerPhone(tx, candidate.estimateId)
-        /* A missing phone is a soft skip — the link still expires on
-         * schedule, the customer just won't get a reminder. */
+        const phone = await reachablePhone(tx, candidate.estimateId)
+        /* A soft skip — the link still expires on schedule, the customer just
+         * won't get a reminder. */
         if (!phone) return { kind: 'skipped' as const }
 
         /* Rotate the credential (see the header). The guard on `used_at`,
          * `expires_at` and the reminder count makes a concurrent tick — or a
          * sign that landed since discovery — a clean no-op rather than a
          * second reminder or a rotated token on a consumed link. */
-        const token = randomBytes(APPROVAL_TOKEN_BYTES).toString('base64url')
+        const token = generateApprovalToken()
         const [rotated] = await tx
           .update(approvalLinks)
           .set({
@@ -227,11 +236,10 @@ async function remindEachCandidate(deps: ReminderDeps): Promise<{
           .returning({ id: approvalLinks.id })
         if (!rotated) return { kind: 'skipped' as const }
 
-        const linkUrl = `${base}?token=${encodeURIComponent(token)}`
         /* Inside the transaction on purpose: if the provider refuses, the
          * throw rolls the rotation back and the customer's current URL keeps
          * working. The token itself is never logged. */
-        await transport.notify!({ channel: 'sms', destination: phone, body: buildBody({ linkUrl, hoursLeft }) })
+        await transport.notify!({ channel: 'sms', destination: phone, body: renderEstimateReminderSms({ base, token, hours: hoursLeft }) })
         return { kind: 'sent' as const, phone }
       })
 
