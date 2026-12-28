@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-27",
+  "generatedAt": "2026-12-28",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -12,12 +12,12 @@
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
     "suites": 1409,
-    "cases": 13350,
+    "cases": 13354,
     "byKind": {
       "INVENTORY_INTEGRITY": 504,
       "ACCESSIBILITY": 22,
       "E2E": 1002,
-      "FINANCIAL_INTEGRITY": 955,
+      "FINANCIAL_INTEGRITY": 959,
       "SECURITY": 365,
       "UNIT_OR_API": 9707,
       "DATA_FIDELITY": 27,
@@ -13798,6 +13798,10 @@
         "prints the invoice and the totals the server computed",
         "prints the invoice’s own lines",
         "says the invoice was not found when the register holds no such row",
+        "opens the full credit note for this invoice from the Credit note button",
+        "drafts and issues the full credit note against this invoice",
+        "keeps the draft when the issue is refused and retries that same draft, never drafting a second",
+        "lets the draft left by a refused issue be cancelled, touching neither the invoice nor a second draft",
         "shows the load error when the invoice cannot be read",
         "marks a duplicate, names the invoice it repeats, and says how it is put right",
         "says nothing about duplicates or lateness when the server says neither",
@@ -13805,7 +13809,7 @@
         "shows the server\\'s refusal in Arabic to an Arabic reader",
         "leaves a draft due today alone"
       ],
-      "caseCount": 9,
+      "caseCount": 13,
       "touches": [
         {
           "method": null,
