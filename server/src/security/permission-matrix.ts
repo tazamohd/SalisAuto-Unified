@@ -22,8 +22,9 @@ import { PERMS } from '@salis/contract'
 import { rbacMatrix } from '../db/schema'
 import type { Database } from '../db/client'
 import { withTenant, type Principal } from '../db/tenant'
-import { accessPolicyUnavailable, forbidden } from '../http/errors'
+import { accessPolicyUnavailable } from '../http/errors'
 import { describeAction, type GrantAction } from './actions'
+import { grantRefused } from './grant-refusal'
 
 /** module → role → granted letters. Unknown module/role ⇒ denied. */
 export type PermissionMatrix = Readonly<Record<string, Readonly<Record<string, string>>>>
@@ -173,7 +174,7 @@ export async function requirePermissionFor(
   action: GrantAction,
 ): Promise<void> {
   if (await hasPermissionFor(db, principal, module, action)) return
-  throw forbidden(`The ${principal.role} role may not ${describeAction(action)} ${module}.`)
+  throw grantRefused(principal.role, action, module)
 }
 
 /** Static fallback, for callers that have no DB handle (seed, lab oracle). */

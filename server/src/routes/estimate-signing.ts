@@ -69,7 +69,10 @@ import type { RouteDeps } from './collections'
 /** Only the customer themselves uses their passkey or PIN. Staff record a
  *  signature with `/sign-on-behalf` or the texted code. */
 function requireCustomerSigner(principal: Principal): void {
-  if (!signsAsCustomer(principal)) throw forbidden('Only the customer can sign with their own passkey or PIN.')
+  if (!signsAsCustomer(principal)) throw forbidden({
+    en: 'Only the customer can sign with their own passkey or PIN.',
+    ar: 'لا يوقّع بمفتاح المرور أو الرمز السري إلا العميل نفسه.',
+  })
 }
 
 async function loadOwn(deps: RouteDeps, principal: Principal, ref: string) {
@@ -98,8 +101,17 @@ async function sign(
   )
 }
 
-function errorReply(reply: FastifyReply, request: FastifyRequest, status: number, code: string, message: string) {
-  return reply.code(status).send({ error: { code, message, requestId: request.id } })
+function errorReply(
+  reply: FastifyReply,
+  request: FastifyRequest,
+  status: number,
+  code: string,
+  message: string,
+  messages?: { en: string; ar: string },
+) {
+  return reply
+    .code(status)
+    .send({ error: { code, message, ...(messages ? { messages } : {}), requestId: request.id } })
 }
 
 /** The factor modules' refusals onto the shared envelope. */
@@ -109,7 +121,7 @@ function handleFactor(reply: FastifyReply, request: FastifyRequest, error: unkno
     return errorReply(reply, request, 503, 'external_dependency_unavailable', error.message)
   }
   if (error instanceof PasskeyRefused) return errorReply(reply, request, 400, 'bad_request', error.message)
-  if (error instanceof PinRefused) return errorReply(reply, request, 403, 'forbidden', error.message)
+  if (error instanceof PinRefused) return errorReply(reply, request, 403, 'forbidden', error.message, error.messages)
   throw error
 }
 

@@ -20,8 +20,8 @@ import type {
   RepairCaseRow,
   RepairCaseWorkspace,
 } from './rows-repair-cases'
-import type { MutationOptions } from './types'
-import { getAccessToken, request } from './http'
+import type { MutationOptions, RepositoryErrorCode } from './types'
+import { errorWording, getAccessToken, request, type ErrorBody } from './http'
 import { RepositoryError } from './types'
 
 export interface RepairCaseCreateInput {
@@ -179,9 +179,12 @@ export function createRepairCasesApi(baseUrl: string): RepairCasesApi {
       }
       const parsed: unknown = await response.json().catch(() => ({}))
       if (!response.ok) {
-        const message =
-          (parsed as { error?: { message?: string } })?.error?.message ?? 'The photo could not be uploaded.'
-        throw new RepositoryError('bad_request', message, { status: response.status })
+        const error = (parsed as ErrorBody | null)?.error
+        throw new RepositoryError(
+          (error?.code as RepositoryErrorCode) ?? 'bad_request',
+          errorWording(error, 'The photo could not be uploaded.'),
+          { status: response.status, messages: error?.messages },
+        )
       }
       return parsed as RepairCasePhotoRow
     },

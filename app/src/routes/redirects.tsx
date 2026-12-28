@@ -1,4 +1,4 @@
-import { Navigate, Route } from 'react-router'
+import { Navigate, Route, useLocation } from 'react-router'
 import redirectTable from '../../route-redirects.json'
 
 /** The duplicate-concept routes and the canonical screen each hands off to.
@@ -15,10 +15,17 @@ export function canonicalRouteOf(route: string): string | undefined {
   return ROUTE_REDIRECTS.get(route)
 }
 
+/** The old address opened with its own query string: `?id=JC-1` lands on the
+ *  canonical screen with the same `?id=JC-1`, never on a bare list. */
+function RedirectTo({ to }: { to: string }) {
+  const { search, hash } = useLocation()
+  return <Navigate to={{ pathname: to, search, hash }} replace />
+}
+
 /** One `<Route>` per retired address. `replace`, so Back never lands on it.
  *  No guard here: the canonical route runs its own `RequireAccess`. */
 export function redirectRouteElements() {
   return [...ROUTE_REDIRECTS].map(([from, to]) => (
-    <Route key={from} path={from} element={<Navigate to={to} replace />} />
+    <Route key={from} path={from} element={<RedirectTo to={to} />} />
   ))
 }

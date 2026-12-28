@@ -25,6 +25,20 @@ const h = vi.hoisted(() => ({
   rejectGet: null as unknown,
 }))
 
+/* The credit-note seam, so the tests can read what the dialog asks the
+ * server to do without a live API. */
+const refundsMock = vi.hoisted(() => ({
+  create: vi.fn(async () => ({ _id: 'CN-1', code: 'CN-2026-0001' })),
+  issue: vi.fn(async () => ({})),
+  cancel: vi.fn(async () => ({})),
+  refund: vi.fn(async () => ({})),
+}))
+
+vi.mock('@/screens/accounting/refunds-api', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/screens/accounting/refunds-api')>()
+  return { ...actual, refunds: refundsMock }
+})
+
 vi.mock('@/data/repository', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@/data/repository')>()
   const collection = (key: string) => ({
@@ -88,6 +102,10 @@ beforeEach(() => {
     journalEntries: [],
   }
   h.rejectGet = null
+  for (const fn of Object.values(refundsMock)) fn.mockReset()
+  refundsMock.create.mockResolvedValue({ _id: 'CN-1', code: 'CN-2026-0001' })
+  refundsMock.issue.mockResolvedValue({})
+  refundsMock.cancel.mockResolvedValue({})
 })
 
 describe('Invoice detail', () => {
@@ -119,6 +137,102 @@ describe('Invoice detail', () => {
 
     expect(await screen.findByText('Invoice not found')).toBeInTheDocument()
     expect(screen.getByText('It may have been deleted, or the link is out of date.')).toBeInTheDocument()
+  })
+
+  /* An issued invoice is never edited or cancelled: the Credit note button
+   * opens the full credit note for the invoice in hand, prefilled with it. */
+  it('opens the full credit note for this invoice from the Credit note button', async () => {
+    renderWithProviders(<InvoiceDetail />, { route: '/invoice-detail?id=INV-2026-0142', role: 'owner' })
+
+    await screen.findByText('Customer invoice')
+    fireEvent.click(screen.getByRole('button', { name: 'Credit note' }))
+
+    expect(await screen.findByRole('heading', { name: 'Issue a full credit note' })).toBeInTheDocument()
+    expect(
+      screen.getByText(/credits everything still creditable on the invoice, and any part already paid becomes a refund/),
+    ).toBeInTheDocument()
+    // The full amount still creditable: the server total less what is already credited.
+    expect(screen.getByText(/2300\.00 SAR/)).toBeInTheDocument()
+  })
+
+  it('drafts and issues the full credit note against this invoice', async () => {
+    renderWithProviders(<InvoiceDetail />, { route: '/invoice-detail?id=INV-2026-0142', role: 'owner' })
+
+    await screen.findByText('Customer invoice')
+    fireEvent.click(screen.getByRole('button', { name: 'Credit note' }))
+    fireEvent.change(await screen.findByLabelText('Reason in words'), {
+      target: { value: 'The customer cancelled the supply.' },
+    })
+    fireEvent.click(screen.getByRole('button', { name: 'Issue full credit note' }))
+
+    // No lines: the contract reads the omitted lines as the whole remaining
+    // amount — the full credit — and the note is issued straight after.
+    await waitFor(() =>
+      expect(refundsMock.create).toHaveBeenCalledWith('INV-2026-0142', {
+        reasonCode: 'cancellation',
+        reason: 'The customer cancelled the supply.',
+      }),
+    )
+    await waitFor(() => expect(refundsMock.issue).toHaveBeenCalledWith('CN-1'))
+    await waitFor(() =>
+      expect(screen.queryByRole('heading', { name: 'Issue a full credit note' })).not.toBeInTheDocument(),
+    )
+  })
+
+  it('keeps the draft when the issue is refused and retries that same draft, never drafting a second', async () => {
+    refundsMock.issue.mockRejectedValueOnce(
+      new RepositoryError('approval_required', 'Above your approval ceiling of 5,000.00 SAR.', {
+        messages: { en: 'Above your approval ceiling of 5,000.00 SAR.', ar: 'يتجاوز سقف الموافقة.' },
+      }),
+    )
+    renderWithProviders(<InvoiceDetail />, { route: '/invoice-detail?id=INV-2026-0142', role: 'owner' })
+
+    await screen.findByText('Customer invoice')
+    fireEvent.click(screen.getByRole('button', { name: 'Credit note' }))
+    fireEvent.change(await screen.findByLabelText('Reason in words'), {
+      target: { value: 'The customer cancelled the supply.' },
+    })
+    fireEvent.click(screen.getByRole('button', { name: 'Issue full credit note' }))
+
+    // The refusal is shown in place, the draft is named, and no second draft is made.
+    expect(await screen.findByText('Above your approval ceiling of 5,000.00 SAR.')).toBeInTheDocument()
+    expect(screen.getByRole('status')).toHaveTextContent('CN-2026-0001')
+    expect(refundsMock.create).toHaveBeenCalledTimes(1)
+
+    fireEvent.click(screen.getByRole('button', { name: 'Issue credit note' }))
+    await waitFor(() => expect(refundsMock.issue).toHaveBeenCalledTimes(2))
+    expect(refundsMock.issue).toHaveBeenLastCalledWith('CN-1')
+    expect(refundsMock.create).toHaveBeenCalledTimes(1)
+    await waitFor(() =>
+      expect(screen.queryByRole('heading', { name: 'Issue a full credit note' })).not.toBeInTheDocument(),
+    )
+  })
+
+  it('lets the draft left by a refused issue be cancelled, touching neither the invoice nor a second draft', async () => {
+    refundsMock.issue.mockRejectedValueOnce(
+      new RepositoryError('rule_violated', 'INV-2026-0142 has nothing left to credit.', {
+        field: 'lines',
+        messages: { en: 'INV-2026-0142 has nothing left to credit.', ar: 'لم يتبقَّ شيء.' },
+      }),
+    )
+    renderWithProviders(<InvoiceDetail />, { route: '/invoice-detail?id=INV-2026-0142', role: 'owner' })
+
+    await screen.findByText('Customer invoice')
+    fireEvent.click(screen.getByRole('button', { name: 'Credit note' }))
+    fireEvent.change(await screen.findByLabelText('Reason in words'), {
+      target: { value: 'Duplicate invoice.' },
+    })
+    fireEvent.click(screen.getByRole('button', { name: 'Issue full credit note' }))
+
+    expect(await screen.findByText('INV-2026-0142 has nothing left to credit.')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel draft' }))
+
+    await waitFor(() => expect(refundsMock.cancel).toHaveBeenCalledWith('CN-1'))
+    expect(refundsMock.create).toHaveBeenCalledTimes(1)
+    expect(refundsMock.issue).toHaveBeenCalledTimes(1)
+    await waitFor(() =>
+      expect(screen.queryByRole('heading', { name: 'Issue a full credit note' })).not.toBeInTheDocument(),
+    )
   })
 
   it('shows the load error when the invoice cannot be read', async () => {

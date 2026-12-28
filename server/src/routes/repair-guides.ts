@@ -27,7 +27,10 @@ import * as guides from '../modules/repair-guides/repair-guides.service'
 
 function requireStaff(principal: Principal): void {
   if (principal.scope === 'self' || principal.scope === 'external') {
-    throw forbidden('Repair guides are for workshop staff.')
+    throw forbidden({
+      en: 'Repair guides are for workshop staff.',
+      ar: 'أدلة الإصلاح مخصصة لموظفي الورشة.',
+    })
   }
 }
 

@@ -48,9 +48,17 @@ export default defineConfig({
       '@contract/rules/plates': fileURLToPath(
         new URL('../packages/contract/src/rules/plates', import.meta.url),
       ),
+      // The inventory rules alone, mirroring vite.config.ts.
+      '@contract/rules/inventory': fileURLToPath(
+        new URL('../packages/contract/src/rules/inventory', import.meta.url),
+      ),
       // The permission-matrix entity alone, mirroring vite.config.ts.
       '@contract/rbac-matrix': fileURLToPath(
         new URL('../packages/contract/src/entities/rbac-matrix', import.meta.url),
+      ),
+      // The primitives alone, mirroring vite.config.ts.
+      '@contract/primitives': fileURLToPath(
+        new URL('../packages/contract/src/primitives', import.meta.url),
       ),
       '@contract': fileURLToPath(new URL('../packages/contract/src/index', import.meta.url)),
       zod: fileURLToPath(new URL('./node_modules/zod', import.meta.url)),

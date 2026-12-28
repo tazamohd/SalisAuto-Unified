@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { isCrNumber, isVatNumber, normalizeCrNumber, normalizeVatNumber } from '@contract/primitives'
 import { Button } from '@/components/ui/Button'
 import { Icon } from '@/components/ui/Icon'
 import { Input } from '@/components/ui/Input'
@@ -43,9 +44,9 @@ const EN = { setup: 'Workshop setup · about 10 minutes' } as const
 
 /** Format checks the board states under each field. They test shape only —
  *  whether a registration exists is the registry's answer, not this screen's. */
-const crError = (v: string) => (v !== '' && !/^\d{10}$/.test(v) ? 'The commercial registration is 10 digits.' : null)
+const crError = (v: string) => (v !== '' && !isCrNumber(v) ? 'The commercial registration is 10 digits.' : null)
 const vatError = (v: string) =>
-  v !== '' && !/^3\d{13}3$/.test(v) ? 'The VAT number is 15 digits, starting and ending with 3.' : null
+  v !== '' && !isVatNumber(v) ? 'The VAT number is 15 digits, starting and ending with 3.' : null
 
 /** First-run workshop setup (`/onboarding`, `WorkshopSetup.dc.html` and its
  *  Dark and Mobile boards): business details, branch and bays, team, ready.
@@ -201,8 +202,8 @@ export function Onboarding() {
       Object.entries({
         name: trade || undefined,
         nameAr: form.name.trim() || cleared,
-        crNumber: form.commercialRegistration || cleared,
-        vatNumber: form.vatNumber || cleared,
+        crNumber: normalizeCrNumber(form.commercialRegistration) ?? cleared,
+        vatNumber: normalizeVatNumber(form.vatNumber) ?? cleared,
       }).filter(([, value]) => value !== undefined)
     )
     setSaving(true)

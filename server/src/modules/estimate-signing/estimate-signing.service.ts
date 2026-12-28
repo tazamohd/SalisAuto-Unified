@@ -87,7 +87,7 @@ function assertMaySignOnBehalf(principal: Principal, row: EstimateRow): void {
   /* Segregation of duties, mirrored on `/approve`: the shop's approver
    * cannot also be the one who says the customer agreed. */
   if (row.approvedBy && row.approvedBy === principal.userId) {
-    throw forbidden(APPROVED_BY_SIGNER.en, APPROVED_BY_SIGNER)
+    throw forbidden(APPROVED_BY_SIGNER)
   }
 }
 

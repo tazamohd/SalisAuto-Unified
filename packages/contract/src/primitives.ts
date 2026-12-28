@@ -208,11 +208,58 @@ export const vin = z
   .transform((v) => v.replace(/\s/g, '').toUpperCase())
   .pipe(z.string().length(17).regex(/^[A-HJ-NPR-Z0-9]{17}$/, 'not a VIN'))
 
-/** 15-digit Saudi VAT registration number, starting and ending with 3. */
-export const vatNumber = z.string().regex(/^3\d{13}3$/, 'not a VAT number')
+/* ── VAT and commercial registration numbers ─────────────────────────────────
+ *
+ * The one copy of both formats: the server's guard, every form and the stored
+ * value go through these. They test shape only. A number that passes is a
+ * number that could exist — nothing here asks ZATCA or the Ministry of
+ * Commerce, so passing is never "verified". */
 
-/** Commercial registration number. */
-export const crNumber = z.string().regex(/^\d{10}$/, 'not a CR number')
+const VAT_NUMBER_FORMAT = /^3\d{13}3$/
+const CR_NUMBER_FORMAT = /^\d{10}$/
+
+/** ASCII digits, no surrounding whitespace: what is checked, and stored. */
+const registrationNumberText = (value: string): string => asciiDigits(value).trim()
+
+/** A VAT registration number as it is stored — 15 ASCII digits, starting and
+ *  ending with 3 — or `null` when the text is not one. */
+export function normalizeVatNumber(value: string): string | null {
+  const text = registrationNumberText(value)
+  return VAT_NUMBER_FORMAT.test(text) ? text : null
+}
+
+/** A commercial registration number as it is stored — 10 ASCII digits — or
+ *  `null` when the text is not one. Any first digit: older registrations do
+ *  not follow the current numbering. */
+export function normalizeCrNumber(value: string): string | null {
+  const text = registrationNumberText(value)
+  return CR_NUMBER_FORMAT.test(text) ? text : null
+}
+
+/** Whether the text has the shape of a VAT registration number, in either
+ *  digit script. Send or store `normalizeVatNumber`'s answer, not the text. */
+export function isVatNumber(value: string | null | undefined): value is string {
+  return typeof value === 'string' && normalizeVatNumber(value) !== null
+}
+
+/** Whether the text has the shape of a CR number, in either digit script.
+ *  Send or store `normalizeCrNumber`'s answer, not the text. */
+export function isCrNumber(value: string | null | undefined): value is string {
+  return typeof value === 'string' && normalizeCrNumber(value) !== null
+}
+
+/** 15-digit Saudi VAT registration number, starting and ending with 3. Parses
+ *  to its ASCII form, so what a route stores is never Arabic digits. */
+export const vatNumber = z
+  .string()
+  .transform(registrationNumberText)
+  .pipe(z.string().regex(VAT_NUMBER_FORMAT, 'not a VAT number'))
+
+/** Commercial registration number. Parses to its ASCII form, as `vatNumber`. */
+export const crNumber = z
+  .string()
+  .transform(registrationNumberText)
+  .pipe(z.string().regex(CR_NUMBER_FORMAT, 'not a CR number'))
 
 export const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'expected YYYY-MM-DD')
 export const isoDateTime = z.string().datetime({ offset: true })

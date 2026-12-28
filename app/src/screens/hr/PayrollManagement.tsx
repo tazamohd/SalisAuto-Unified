@@ -205,6 +205,8 @@ function RunDetail({ run, onClose }: { run: PayrollRunRow; onClose: () => void }
     } finally {
       /* After a refusal too: "already has lines" means this list is stale. */
       void client.invalidateQueries({ queryKey: queryKeys.all('payrollLines') })
+      /* The run list shows a draft's totals from its lines now. */
+      void client.invalidateQueries({ queryKey: queryKeys.all('payrollRuns') })
       setFilling(false)
     }
   }
@@ -447,6 +449,8 @@ function LineForm({ runId, line, onClose }: { runId: string; line?: PayrollLineR
         await create.mutateAsync({ input: input as unknown as Partial<PayrollLineRow> })
       }
       void client.invalidateQueries({ queryKey: queryKeys.all('payrollLines') })
+      /* A draft run's listed total is the sum of its lines. */
+      void client.invalidateQueries({ queryKey: queryKeys.all('payrollRuns') })
       toast.show({ title: t(line ? 'Line saved' : 'Line added') })
       onClose()
     } catch (cause) {

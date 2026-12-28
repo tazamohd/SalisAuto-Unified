@@ -22,14 +22,19 @@ afterEach(() => {
  *  one header with its primary action on the job card, and the stage frame
  *  the six stage screens share. */
 describe('JobCards — pipeline strip', () => {
-  it('counts every job card into exactly one stage', async () => {
+  it('counts every job card on the floor into exactly one stage, and none past it', async () => {
     renderWithProviders(<JobCards />, { role: 'owner' })
     await screen.findByText(FIRST.id)
     const strip = screen.getByRole('list', { name: 'Job pipeline' })
     const steps = within(strip).getAllByRole('button')
     expect(steps).toHaveLength(RAIL_STAGES.length)
     const counted = steps.reduce((sum, step) => sum + Number(step.textContent?.match(/\d+/)?.[0] ?? 0), 0)
-    expect(counted).toBe(JOBS.length)
+    const onFloor = JOBS.filter((job) => railIndexForJob(job) >= 0).length
+    expect(counted).toBe(onFloor)
+    // The delivered fixture card has left the floor: it is on no tile, so the
+    // Delivery tile is the one completed card, not the handed-back one (D2).
+    expect(JOBS.some((job) => job.st === 'delivered')).toBe(true)
+    expect(within(strip).getByRole('button', { name: /Delivery/ })).toHaveTextContent('1')
   })
 
   it('reads the stage from the URL and filters the list to it', async () => {

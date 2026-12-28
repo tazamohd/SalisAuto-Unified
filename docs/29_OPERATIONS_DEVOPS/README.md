@@ -23,6 +23,7 @@ Environments, deployment, observability, backup, runbooks.
 | [`ENVIRONMENTS_AND_DEPLOYMENT.md`](ENVIRONMENTS_AND_DEPLOYMENT.md) | Environments and deployment | authored |
 | [`GITHUB_ACTIONS_OUTAGE_DEF-091.md`](GITHUB_ACTIONS_OUTAGE_DEF-091.md) | GitHub Actions outage on this repository — DEF-091 support package | authored |
 | [`GO_LIVE_RUNBOOK.md`](GO_LIVE_RUNBOOK.md) | Go-live runbook | authored |
+| [`INVENTORY_VALUATION_AND_SKU_CORRECTIONS.md`](INVENTORY_VALUATION_AND_SKU_CORRECTIONS.md) | Inventory valuation reconciliation and existing-data corrections | authored |
 | [`MOBILE_BUILDS.md`](MOBILE_BUILDS.md) | Mobile builds — signing, versioning, CI | authored |
 | [`OBSERVABILITY.md`](OBSERVABILITY.md) | Observability | authored |
 | [`ON_CALL.md`](ON_CALL.md) | On-call | authored |

@@ -1505,7 +1505,10 @@ const RAW_WRITERS: Record<string, Writer> = {
           .from(partsNetworkMembers)
           .where(isNull(partsNetworkMembers.deletedAt))
           .limit(1)
-        if (!own) throw forbidden('This supplier login is not linked to a member of the parts network.')
+        if (!own) throw forbidden({
+          en: 'This supplier login is not linked to a member of the parts network.',
+          ar: 'حساب المورّد هذا غير مرتبط بعضو في شبكة القطع.',
+        })
         value.memberId = own.id
         value.code = `NQT-EXT-${ulid().slice(-12)}`
       } else if (!existing) {
@@ -2232,7 +2235,7 @@ function guardLifecycles(writers: Record<string, Writer>): Readonly<Record<strin
  *  organization adds: it would be writing over a figure it cannot read. */
 function assertMayWritePay(principal: Principal): void {
   if (fieldHidden('Employee salary', principal.role)) {
-    throw forbidden('Your role cannot see salaries, so it cannot change pay.', { en: 'Your role cannot see salaries, so it cannot change pay.', ar: 'دورك لا يطّلع على الرواتب، لذا لا يمكنه تغيير الأجور.' })
+    throw forbidden({ en: 'Your role cannot see salaries, so it cannot change pay.', ar: 'دورك لا يطّلع على الرواتب، لذا لا يمكنه تغيير الأجور.' })
   }
 }
 

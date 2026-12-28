@@ -22,6 +22,7 @@ const TITLES: Record<string, RegExp> = {
   '/dashboard': /^(Good (morning|afternoon|evening)|Dashboard)/,
   '/settings': /^Settings$/,
   '/profile': /^Profile$/,
+  '/job-card-detail': /^(Job Card|[A-Z0-9]{6,})$/,
 }
 
 test.describe('redirects', () => {

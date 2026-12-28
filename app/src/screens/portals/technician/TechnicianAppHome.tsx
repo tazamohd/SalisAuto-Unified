@@ -211,7 +211,7 @@ export function TechnicianAppHome() {
       </KpiGrid>
 
       {/* Current Job — the board's blue-bordered card. It opens the job rather
-          than acting on it: the stage transition runs on JobDetail, under the
+          than acting on it: the stage transition runs on the job card, under the
           server's checks. */}
       {currentJob ? (
         <Card className="flex flex-col gap-3 border border-solid border-salis-blue p-4">

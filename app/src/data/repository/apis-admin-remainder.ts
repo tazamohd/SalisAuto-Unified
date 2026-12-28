@@ -4,7 +4,7 @@
  * for the same 1,000-line budget that spun out `apis-vehicle-cost` and
  * `apis-maintenance` before it. The names are unchanged for every importer. */
 import { type EntityMeta, RepositoryError, type RepositoryErrorCode } from './types'
-import { accessToken, type ErrorBody, request } from './http'
+import { errorWording, accessToken, type ErrorBody, request } from './http'
 import { API_URL } from './active'
 
 // ── BLK-013 wave 2 · pack AH2 ──
@@ -309,8 +309,8 @@ export function createAdminRemainderApi(baseUrl: string): AdminRemainderApi {
         const envelope = (body ?? {}) as ErrorBody
         throw new RepositoryError(
           (envelope.error?.code as RepositoryErrorCode) ?? 'internal',
-          envelope.error?.message ?? `Request failed with status ${response.status}.`,
-          { field: envelope.error?.field, status: response.status, requestId: envelope.error?.requestId },
+          errorWording(envelope.error, `Request failed with status ${response.status}.`),
+          { field: envelope.error?.field, status: response.status, requestId: envelope.error?.requestId, messages: envelope.error?.messages },
         )
       }
       return body as DocumentRow

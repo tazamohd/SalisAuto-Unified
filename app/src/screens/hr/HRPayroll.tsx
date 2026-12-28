@@ -10,7 +10,7 @@ import { useCollection, usePagedCollection } from '@/data/useCollection'
 import { isLive, type LeaveRequestRow, type PayrollRunRow } from '@/data/repository'
 import { ConnectApi, Pay, StatCard, StatusPill } from './bits'
 
-/** HR & Payroll overview (`HRPayroll`, `/hr-payroll`) — the landing screen.
+/** HR & Payroll overview (`HRPayroll`, `/hrpayroll`) — the landing screen.
  *
  *  The pixel-designed HR screen (`project/HRPayroll.dc.html`): headcount, who is
  *  on leave, the current payroll run's status and pending leave, with routes into
@@ -28,6 +28,7 @@ const LINKS: readonly [string, string, string, string][] = [
   ['/payroll-management', 'CreditCard', 'Payroll Management', 'Runs, lines and posting'],
   ['/timesheet-management', 'Clock', 'Timesheets', 'Clock records and worked hours'],
   ['/leave-requests', 'CalendarClock', 'Leave Requests', 'Review and decide leave'],
+  ['/hr-reports', 'FileBarChart', 'HR Reports', 'Headcount, payroll and recorded time'],
 ]
 
 export function HRPayroll() {

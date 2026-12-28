@@ -3,7 +3,7 @@
  *  `tests/unit/design-nav.test.ts` pins the data; this pins what a user sees:
  *  the groups and links in the design's order, a folded group staying folded
  *  while the user moves around, the menu search narrowing the tree, and a
- *  technician never seeing the Finance group. */
+ *  technician never seeing the Finance group: they have their own menu. */
 import { test, expect, type Page } from '@playwright/test'
 import { DESIGN_NAV } from '../src/data/design-nav'
 import { seedRole, gotoReady } from './helpers'
@@ -41,17 +41,20 @@ test.describe('sidebar', () => {
     }
   })
 
-  test('technician has the Workshop group, and no Finance group or link', async ({ page, context }) => {
+  test('technician has their own menu, and no Finance group or link', async ({ page, context }) => {
     await seedRole(context, 'technician')
     await gotoReady(page, '/dashboard')
-    // The rail is there and filled, so the absences below mean something.
-    await expect(heading(page, 'workshop')).toBeVisible()
-    await expect(heading(page, 'finance')).toHaveCount(0)
-    await expect(list(page, 'finance')).toHaveCount(0)
+    // A technician has one menu: the staff sidebar is not drawn for them at all.
+    await expect(page).toHaveURL(/\/technician-portal$/)
+    const menu = page.locator('[data-shell-nav="rail"]')
+    // The menu is there and filled, so the absences below mean something.
+    await expect(menu).toBeVisible()
+    expect(await menu.getByRole('link').count()).toBeGreaterThan(0)
+    await expect(sidebar(page)).toHaveCount(0)
 
     const finance = DESIGN_NAV.find((group) => group.key === 'finance')!
     const denied = finance.items.flatMap((item) => [item.route, ...(item.tabs ?? []).map((tab) => tab.route)])
-    const drawn = (await drawnTree(page)).flatMap((group) => group.routes)
+    const drawn = await menu.getByRole('link').evaluateAll((links) => links.map((a) => a.getAttribute('href')))
     expect(drawn.filter((route) => denied.includes(route ?? ''))).toEqual([])
   })
 

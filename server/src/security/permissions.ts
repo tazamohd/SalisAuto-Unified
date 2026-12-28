@@ -17,8 +17,9 @@ import { fieldHidden } from '@salis/contract'
 import { checkSelfApproval } from '@salis/contract/rules'
 import { approvalRequired, forbidden } from '../http/errors'
 import type { Principal } from '../db/tenant'
-import { describeAction, granted, type GrantAction, type ModuleId } from './actions'
+import { granted, type GrantAction, type ModuleId } from './actions'
 import { approvalDecision, canApprove } from './approvals'
+import { grantRefused } from './grant-refusal'
 
 export { GRANT_ACTIONS, describeAction, granted, isGrantAction } from './actions'
 export type { GrantAction } from './actions'
@@ -41,7 +42,7 @@ export function requirePermission(
   action: GrantAction,
 ): void {
   if (!granted(module, action, principal.role, principal.permissionMatrix)) {
-    throw forbidden(`The ${principal.role} role may not ${describeAction(action)} ${module}.`)
+    throw grantRefused(principal.role, action, module)
   }
 }
 
@@ -79,7 +80,7 @@ export function requireStaticPermission(
   action: GrantAction,
 ): void {
   if (!granted(module, action, principal.role)) {
-    throw forbidden(`The ${principal.role} role may not ${describeAction(action)} ${module}.`)
+    throw grantRefused(principal.role, action, module)
   }
 }
 
@@ -97,9 +98,12 @@ export function requireApproval(
   const decision = approvalDecision(principal.role, amountHalalas, module, principal.permissionMatrix)
   if (decision.allowed) return
   if (decision.reason === 'authority') {
-    throw forbidden(decision.message ?? `The ${principal.role} role may not approve ${module}.`)
+    throw grantRefused(principal.role, 'a', module, decision.message)
   }
-  throw approvalRequired(decision.message ?? "That amount is above this role's approval ceiling.")
+  throw approvalRequired(
+    decision.message ?? "That amount is above this role's approval ceiling.",
+    decision.messages,
+  )
 }
 
 export function mayApprove(
@@ -126,7 +130,7 @@ export function requireDifferentApprover(
     actorUserId: principal.userId,
     submittedByUserId,
   })
-  if (failure) throw forbidden(failure.message, { en: failure.message, ar: SELF_APPROVAL_AR })
+  if (failure) throw forbidden({ en: failure.message, ar: SELF_APPROVAL_AR })
 }
 
 /** What decides whether a role is given a field: a named `FIELD_RULES` entry,

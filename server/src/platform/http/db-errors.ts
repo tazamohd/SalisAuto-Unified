@@ -51,6 +51,11 @@ export function uniqueViolationField(driver: DriverError): string | undefined {
 
 /** What a deadlock's loser is told. PostgreSQL rolled its work back, so doing
  *  the same thing again is safe. */
+const OUTSIDE_ACCESS = {
+  en: 'That record is outside what your access may reach.',
+  ar: 'هذا السجل خارج نطاق صلاحيتك.',
+}
+
 const TRY_AGAIN = {
   en: 'Someone else was changing the same records at the same time. Nothing was saved. Try again.',
   ar: 'كان شخص آخر يغيّر السجلات نفسها في الوقت ذاته. لم يُحفظ شيء. حاول مرة أخرى.',
@@ -99,7 +104,8 @@ export function translateDbError(error: unknown): DbErrorReply | undefined {
       status: 403,
       error: {
         code: 'forbidden',
-        message: 'That record is outside what your access may reach.',
+        message: OUTSIDE_ACCESS.en,
+        messages: OUTSIDE_ACCESS,
       },
     }
   }
