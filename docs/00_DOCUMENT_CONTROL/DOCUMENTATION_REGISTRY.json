@@ -1036,7 +1036,7 @@
     {
       "path": "17_API_INTEGRATION/endpoints/accounting.md",
       "section": "17_API_INTEGRATION",
-      "bytes": 25061,
+      "bytes": 25062,
       "lines": 181,
       "type": "GENERATED",
       "archived": false,
@@ -1608,7 +1608,7 @@
     {
       "path": "21_DOMAIN_DOCUMENTATION/ACCOUNTING.md",
       "section": "21_DOMAIN_DOCUMENTATION",
-      "bytes": 32132,
+      "bytes": 32133,
       "lines": 530,
       "type": "GENERATED",
       "archived": false,
@@ -1927,8 +1927,8 @@
     {
       "path": "27_TESTING_VALIDATION/TEST_CATALOG.md",
       "section": "27_TESTING_VALIDATION",
-      "bytes": 125545,
-      "lines": 1488,
+      "bytes": 125979,
+      "lines": 1492,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,

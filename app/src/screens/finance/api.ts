@@ -476,11 +476,16 @@ export async function importBankStatement(input: {
  *  English, so the payment and quote screens put a refusal in front of the
  *  reader through `refusalText` (`@/lib/refusal-text`) instead: the server's
  *  reason in both languages when it sent them (`messages`, which `request()`
- *  keeps), a translated sentence for the error's code otherwise. */
-export function writeFailureMessage(error: unknown, fallback: string): string {
+ *  keeps), a translated sentence for the error's code otherwise.
+ *
+ *  `partlySaved`: an earlier step of the same action was saved, so a lost
+ *  connection must not be told as "Nothing was saved". */
+export function writeFailureMessage(error: unknown, fallback: string, partlySaved = false): string {
   if (error instanceof RepositoryError) {
     if (error.code === 'unauthenticated') return 'Your session has ended. Sign in and try again.'
-    if (error.code === 'network') return 'The server could not be reached. Nothing was saved.'
+    if (error.code === 'network') {
+      return partlySaved ? 'The server could not be reached.' : 'The server could not be reached. Nothing was saved.'
+    }
     return error.message || fallback
   }
   return error instanceof Error && error.message ? error.message : fallback

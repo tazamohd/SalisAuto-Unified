@@ -184,7 +184,7 @@ export function InvoiceDetail() {
   )
   const entries = (journal.data ?? []).filter((entry) => entry.ref === invoice?.id)
 
-  const { issue, cancel, busy } = useInvoiceLifecycle()
+  const { issue, cancel, busy, dialog: issueDialog } = useInvoiceLifecycle()
   /* The full-credit-note dialog opened from this invoice's "Credit note"
    * button, which credits what is still creditable on THIS invoice instead of
    * sending the user to the credit-notes list to pick it again. */
@@ -223,7 +223,7 @@ export function InvoiceDetail() {
 
   const payable = invoice as unknown as PayableInvoice
   const allowed = invoiceActionsFor(payable, can)
-  const pending = busy === invoice.id
+  const pending = busy.has(invoice.id)
   /* ZATCA: the issue date is printed in both calendars (MASTER §9); it is
    * stored Gregorian and only the display converts. */
   const issuedAt = extras.issuedAt ?? null
@@ -252,6 +252,7 @@ export function InvoiceDetail() {
 
   return (
     <div className="flex max-w-[1280px] flex-col gap-5">
+      {issueDialog}
       <AccountingMenu active="customers" />
 
       {isMobile ? (
