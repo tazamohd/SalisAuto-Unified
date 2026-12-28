@@ -15,6 +15,7 @@ import { pushBackHandler } from '@/lib/back-stack'
 import { cycleFocus } from '@/lib/focusTrap'
 import { cn } from '@/lib/cn'
 import { useIsMobile } from '@/lib/useMediaQuery'
+import { routeForRole } from '@/lib/technician-routes'
 
 /* ── Types ─────────────────────────────────────────────────────────────────── */
 
@@ -256,7 +257,7 @@ export function GlobalSearchPalette({
   onClose: () => void
 }) {
   const { t } = usePreferences()
-  const { can } = useSession()
+  const { can, role } = useSession()
   const navigate = useNavigate()
   const isMobile = useIsMobile()
 
@@ -374,10 +375,10 @@ export function GlobalSearchPalette({
     (result: SearchResult) => {
       if (query.trim()) addRecent(query.trim())
       setRecentSearches(readRecent())
-      navigate(result.route)
+      navigate(routeForRole(result.route, role))
       onClose()
     },
-    [navigate, onClose, query],
+    [navigate, onClose, query, role],
   )
 
   /** Navigate to a recent search term. */

@@ -18,18 +18,18 @@ This report exists to be read before anything else in the set is relied on. It i
 | --- | --- |
 | Required documents | 37 present of 37 |
 | Documents generated from source | 139 |
-| Documents authored by hand | 734 |
+| Documents authored by hand | 735 |
 | Documents marked VERIFIED | **0** — see "What is not verified" below |
 | Entities documented | 304 of 304 |
 | Relationships documented | 937 (516 FK-backed, 421 convention only) |
-| Endpoints documented | 1675 of 1675 |
-| Endpoints with a linked test | 1671 of 1675 |
-| Business rules documented | 185, each naming its enforcing function |
+| Endpoints documented | 1679 of 1679 |
+| Endpoints with a linked test | 1675 of 1679 |
+| Business rules documented | 187, each naming its enforcing function |
 | Lifecycles with a declared transition table | 76 of 107 |
 | Screens registered and mapped to a capability | 475 of 475 |
 | Screens wired to the live API | 362 of 475 |
 | Product screens still to connect (no backend collection, or reading fixtures) | 1 of 475 |
-| Test suites catalogued | 1412 containing 13382 cases |
+| Test suites catalogued | 1424 containing 13483 cases |
 | Capabilities with no linked test suite | 1 |
 | Canonical registers at least 3 days behind the newest | 5 of 9 |
 | Direct contradictions between registers | 2 |
@@ -58,7 +58,7 @@ Marking documents VERIFIED because a generator wrote them is precisely the self-
 
 _None._
 
-**24 are deliberate self-service**: non-public routes of the auth plane, which act on the caller's own session or account (profile, password, sessions, role switch) and are gated by holding that session rather than by a module grant.
+**28 are deliberate self-service**: non-public routes of the auth plane, which act on the caller's own session or account (profile, password, sessions, role switch) and are gated by holding that session rather than by a module grant.
 
 | Method | Path | Declared in |
 | --- | --- | --- |
@@ -85,6 +85,10 @@ _None._
 | GET | `/api/v1/auth/sessions` | `server/src/auth/routes.ts` |
 | DELETE | `/api/v1/auth/sessions/:id` | `server/src/auth/routes.ts` |
 | POST | `/api/v1/auth/sessions/revoke-all` | `server/src/auth/routes.ts` |
+| GET | `/api/v1/auth/sign-in-number` | `server/src/auth/sign-in-number-routes.ts` |
+| POST | `/api/v1/auth/sign-in-number/confirm` | `server/src/auth/sign-in-number-routes.ts` |
+| POST | `/api/v1/auth/sign-in-number/remove` | `server/src/auth/sign-in-number-routes.ts` |
+| POST | `/api/v1/auth/sign-in-number/request-code` | `server/src/auth/sign-in-number-routes.ts` |
 | POST | `/api/v1/auth/switch-role` | `server/src/auth/routes.ts` |
 
 **15 are tenant- or session-scoped rather than grant-gated**: they open no module gate but run inside `withTenant`, so row-level security narrows every row to the caller's organization (the shell reads: `/organization`, the feature-flag read, the push-token devices); a scope refusal names its audience (`org-settings/effective`); the impersonation banner's end route is gated by the session token naming the impersonation it runs under; and one helper (`assertOwnBranch`, named per row in the parser output) carries a local gate whose module is not statically resolvable.
@@ -150,15 +154,15 @@ One of them is closed only in part, and says so rather than reading as finished:
 
 ## The canonical registers disagree with each other
 
-The registries under `project-control/` are each generated at their own time by their own tooling, and nothing makes them agree. The newest is `RISK_REGISTER.json` at 2026-12-27; 5 registers are at least 3 days behind it.
+The registries under `project-control/` are each generated at their own time by their own tooling, and nothing makes them agree. The newest is `STATUS.json` at 2026-12-28; 5 registers are at least 3 days behind it.
 
 | Register | Generated | Days behind the newest |
 | --- | --- | --- |
-| `project-control/FINDINGS.json` | 2026-09-22 | 96 |
-| `project-control/DEPENDENCIES.json` | 2026-09-25 | 93 |
-| `project-control/BASELINE.json` | 2026-09-26 | 92 |
-| `project-control/GOLDEN_PATHS.json` | 2026-12-22 | 5 |
-| `project-control/RELEASE_GATES.json` | 2026-12-22 | 5 |
+| `project-control/FINDINGS.json` | 2026-09-22 | 97 |
+| `project-control/DEPENDENCIES.json` | 2026-09-25 | 94 |
+| `project-control/BASELINE.json` | 2026-09-26 | 93 |
+| `project-control/GOLDEN_PATHS.json` | 2026-12-22 | 6 |
+| `project-control/RELEASE_GATES.json` | 2026-12-22 | 6 |
 
 Staleness alone would be tolerable. These are direct contradictions — one register quoting another's numbers from an earlier state, and reading as authoritative while disagreeing with the register it cites:
 
@@ -250,7 +254,7 @@ _None — every required document is present._
 
 1. **Establish a requirements baseline.** Everything else in this set traces to the implementation; nothing traces to a stated business need. This is the largest structural gap.
 2. **Declare transition tables for the remaining 31 lifecycles**, or document in each domain document where the transition is guarded. An invoice or a purchase order moving between states unguarded is a financial-control gap, not a documentation one.
-3. **Confirm the 38 endpoints with no stated guard.** Each is either guarded through a helper (fix the documentation) or genuinely open (fix the code).
+3. **Confirm the 42 endpoints with no stated guard.** Each is either guarded through a helper (fix the documentation) or genuinely open (fix the code).
 4. **Drive the 4 test-unmatched endpoints down**, starting with the write endpoints that move money or stock.
 5. **Decide the foreign-key position explicitly.** Either add constraints or record an ADR saying integrity is the application's job and why.
 6. **Connect the remaining 1 product screens to the API** (1 with no backend collection, 0 still on design fixtures). This is the bulk of the product work still outstanding. The other 112 unwired screens read no collection by design.

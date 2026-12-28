@@ -10,7 +10,7 @@
 
 # API — platform
 
-**Status:** GENERATED · **Sources as of:** 2026-12-27 · 53 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-12-28 · 53 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -34,7 +34,7 @@
 | GET | `/api/v1/organization` | — | token | — | — | 6 | `server/src/routes/organization.ts` |
 | GET | `/api/v1/platform/audit` | — | token | — | — | 1 | `server/src/routes/platform.ts` |
 | GET | `/api/v1/platform/impersonation` | — | token | — | — | 1 | `server/src/routes/platform-impersonation.ts` |
-| POST | `/api/v1/platform/impersonation` | — | token | — | — | 2 | `server/src/routes/platform-impersonation.ts` |
+| POST | `/api/v1/platform/impersonation` | — | token | — | — | 3 | `server/src/routes/platform-impersonation.ts` |
 | DELETE | `/api/v1/platform/impersonation/:id` | — | token | — | — | 1 | `server/src/routes/platform-impersonation.ts` |
 | GET | `/api/v1/platform/organizations` | — | token | — | — | 3 | `server/src/routes/platform.ts` |
 | GET | `/api/v1/platform/organizations/:id` | — | token | — | — | 1 | `server/src/routes/platform.ts` |
@@ -50,15 +50,15 @@
 | GET | `/api/v1/portal/customer/job-cards/:id/gate-pass` | (persona: CUSTOMER):v | token | — | — | 2 | `server/src/routes/gate-pass.ts` |
 | POST | `/api/v1/portal/fleet/estimates/:id/decision` | (persona: CUSTOMER):e | token | — | — | 1 | `server/src/routes/fleet-portal.ts` |
 | GET | `/api/v1/portal/fleet/overview` | (persona: CUSTOMER):v | token | — | — | 1 | `server/src/routes/fleet-portal.ts` |
-| GET | `/api/v1/public/estimates/:token` | — | public | — | — | 11 | `server/src/routes/public-approval.ts` |
+| GET | `/api/v1/public/estimates/:token` | — | public | — | — | 12 | `server/src/routes/public-approval.ts` |
 | GET | `/api/v1/public/estimates/:token/photos/:photoId` | — | public | — | — | 1 | `server/src/routes/public-approval.ts` |
 | POST | `/api/v1/public/estimates/:token/quote` | — | public | — | — | 3 | `server/src/routes/public-approval.ts` |
 | POST | `/api/v1/public/estimates/:token/request-otp` | — | public | — | — | 5 | `server/src/routes/public-approval.ts` |
-| POST | `/api/v1/public/estimates/:token/sign` | — | public | — | — | 4 | `server/src/routes/public-approval.ts` |
+| POST | `/api/v1/public/estimates/:token/sign` | — | public | — | — | 6 | `server/src/routes/public-approval.ts` |
 | POST | `/api/v1/public/estimates/:token/verify-otp` | — | public | — | — | 5 | `server/src/routes/public-approval.ts` |
 | POST | `/api/v1/public/leads` | — | public | — | — | 5 | `server/src/routes/public.ts` |
-| GET | `/api/v1/public/vehicle-history/:token` | — | public | — | — | 1 | `server/src/routes/public-vehicle-history.ts` |
-| GET | `/api/v1/public/waiting-room/:token` | — | public | — | — | 1 | `server/src/routes/public-waiting-room.ts` |
+| GET | `/api/v1/public/vehicle-history/:token` | — | public | — | — | 2 | `server/src/routes/public-vehicle-history.ts` |
+| GET | `/api/v1/public/waiting-room/:token` | — | public | — | — | 2 | `server/src/routes/public-waiting-room.ts` |
 | GET | `/api/v1/security/summary` | — | token | — | — | 3 | `server/src/routes/security.ts` |
 | GET | `/api/v1/training/mine` | — | token | — | — | 1 | `server/src/routes/training-sessions.ts` |
 | POST | `/api/v1/webhooks/messaging/unifonic` | — | public | — | — | 2 | `server/src/routes/messaging.ts` |

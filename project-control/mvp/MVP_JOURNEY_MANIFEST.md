@@ -1,6 +1,6 @@
 # MVP journey manifest
 
-Generated: 2026-12-27 from `project-control/mvp/lib/journeys.mjs`, validated against the screen, API, permission and entity registries. Machine-readable twin: `MVP_JOURNEY_MANIFEST.json`.
+Generated: 2026-12-28 from `project-control/mvp/lib/journeys.mjs`, validated against the screen, API, permission and entity registries. Machine-readable twin: `MVP_JOURNEY_MANIFEST.json`.
 
 **This is a scope manifest, not a certification.** It records which screens, calls, roles, tables, failure states and provider boundaries a journey needs, and which checked-in tests assert parts of it. It does not claim that any journey has been run end to end, that a provider is configured, or that a test passes.
 
@@ -10,11 +10,11 @@ Generated: 2026-12-27 from `project-control/mvp/lib/journeys.mjs`, validated aga
 |---|---:|
 | Journeys | 3 |
 | Steps | 33 |
-| Screens named by a step | 51 |
+| Screens named by a step | 50 |
 | Endpoint calls named by a step | 105 |
 | Screens in the scope ledger | 475 |
-| Endpoints in the API registry | 1675 |
-| MVP screens not named by a step | 257 |
+| Endpoints in the API registry | 1679 |
+| MVP screens not named by a step | 258 |
 | FULL screens (in the product, not this MVP) | 139 |
 | REFERENCE screens | 28 |
 | Screens in an explicit exclusion | 77 |
@@ -79,7 +79,7 @@ A private customer registers, adds a vehicle, finds a garage, books, receives an
 
 The garage takes an appointment through check-in, inspection, diagnosis, estimate and approval, then job card, technician assignment, parts, repair, quality control, invoice, payment and delivery.
 
-**Roles:** frontdesk, advisor, technician, qc, parts, accountant, manager · **Screens:** 29 · **Steps:** 14 · **Capabilities:** CAP-BILLING, CAP-CUSTOMERS, CAP-HR, CAP-INVENTORY, CAP-PORTALS, CAP-VEHICLES, CAP-WORKSHOP
+**Roles:** frontdesk, advisor, technician, qc, parts, accountant, manager · **Screens:** 28 · **Steps:** 14 · **Capabilities:** CAP-BILLING, CAP-CUSTOMERS, CAP-HR, CAP-INVENTORY, CAP-PORTALS, CAP-VEHICLES, CAP-WORKSHOP
 
 **Supporting golden paths (measured elsewhere, not re-run here):** new-customer-to-paid-invoice, existing-customer-service, technician-job-completion, technician-portal, inventory-consumption, org-branch-setup, user-invitation-rbac
 
@@ -91,10 +91,10 @@ The garage takes an appointment through check-in, inspection, diagnosis, estimat
 | CYC-04 — Diagnosis | D-DiagnosticReport<br/>D-OBDDiagnostics | technician | `GET /api/v1/diagnostics/devices/:id/readings`<br/>`GET /api/v1/kb/dtc` | 2 | `server/tests/registers-ah1.test.ts`<br/>`server/tests/coverage-jobcards.test.ts` |
 | CYC-05 — Estimate | D-WorkshopEstimate<br/>D-Estimates<br/>D-EstimateDetail | advisor | `POST /api/v1/estimates`<br/>`PATCH /api/v1/estimates/:id`<br/>`POST /api/v1/estimates/:id/apply-discount-code` | 2 | `server/tests/estimate-money.test.ts`<br/>`server/tests/estimate-status-patch-regression.test.ts` |
 | CYC-06 — Customer approval | D-CustomerApproval | customer, advisor | `POST /api/v1/estimates/:id/issue-approval-link`<br/>`POST /api/v1/estimates/:id/request-approval-otp`<br/>`POST /api/v1/estimates/:id/verify-approval-otp`<br/>`POST /api/v1/estimates/:id/approve` | 2 | `server/tests/customer-approval-flow.test.ts`<br/>`server/tests/estimate-otp.test.ts` |
-| CYC-07 — Job card and stage control | D-JobCards<br/>D-JobCardDetail<br/>D-JobDetail | advisor, technician | `POST /api/v1/jobs/:id/transition`<br/>`GET /api/v1/jobs/:id/assignment`<br/>`GET /api/v1/jobs/:id/history` | 2 | `server/tests/authz-sod.test.ts`<br/>`server/tests/job-create-stage-regression.test.ts` |
+| CYC-07 — Job card and stage control | D-JobCards<br/>D-JobCardDetail | advisor, technician | `POST /api/v1/jobs/:id/transition`<br/>`GET /api/v1/jobs/:id/assignment`<br/>`GET /api/v1/jobs/:id/history` | 2 | `server/tests/authz-sod.test.ts`<br/>`server/tests/job-create-stage-regression.test.ts` |
 | CYC-08 — Assign the technician | D-Technicians<br/>D-TechnicianSchedule<br/>D-TechnicianPortal | advisor, technician | `POST /api/v1/jobs/:id/assign`<br/>`POST /api/v1/jobs/:id/assignment/respond`<br/>`GET /api/v1/staff-schedules`<br/>`GET /api/v1/technician-profile/me` | 3 | `server/tests/jobs-assign.test.ts`<br/>`server/tests/portal-technician.test.ts`<br/>`server/tests/job-tech-tenant.test.ts` |
 | CYC-09 — Parts issue | D-Inventory<br/>D-TechnicianPortal.JobDetail | technician, parts | `POST /api/v1/inventory/:id/reservation`<br/>`POST /api/v1/inventory/:id/movement`<br/>`GET /api/v1/inventory/:id/movements` | 3 | `server/tests/inventory-enforcement.test.ts`<br/>`server/tests/inventory-stock-writes.test.ts`<br/>`app/e2e/inventory-consumption.spec.ts` |
-| CYC-10 — Repair and recorded time | D-TechnicianPortal<br/>D-TechnicianPortal.JobDetail<br/>D-JobDetail | technician | `POST /api/v1/job-timer/start`<br/>`POST /api/v1/job-timer/stop`<br/>`GET /api/v1/job-timer/current` | 3 | `server/tests/job-timer.test.ts`<br/>`server/tests/portal-technician.test.ts`<br/>`app/e2e/technician-job-completion.spec.ts` |
+| CYC-10 — Repair and recorded time | D-TechnicianPortal<br/>D-TechnicianPortal.JobDetail<br/>D-JobCardDetail | technician | `POST /api/v1/job-timer/start`<br/>`POST /api/v1/job-timer/stop`<br/>`GET /api/v1/job-timer/current` | 3 | `server/tests/job-timer.test.ts`<br/>`server/tests/portal-technician.test.ts`<br/>`app/e2e/technician-job-completion.spec.ts` |
 | CYC-11 — Quality control | D-WorkshopQC | qc, manager | `GET /api/v1/quality-control`<br/>`GET /api/v1/workshop/qc/summary`<br/>`POST /api/v1/jobs/:id/transition`<br/>`POST /api/v1/quality/nonconformities` | 3 | `server/tests/authz-sod.test.ts`<br/>`server/tests/coverage-quality.test.ts`<br/>`server/tests/authz-matrix.test.ts` |
 | CYC-12 — Invoice | D-Invoices<br/>D-InvoiceCreate<br/>D-InvoiceDetail | advisor, accountant | `POST /api/v1/estimates/:id/invoice`<br/>`POST /api/v1/invoices/:id/issue`<br/>`GET /api/v1/zatca/submissions` | 3 | `server/tests/estimate-invoice-stage.test.ts`<br/>`server/tests/invoice-summary-rollup.test.ts`<br/>`server/tests/zatca-*` |
 | CYC-13 — Payment | D-Payments<br/>D-Receipts | accountant, advisor | `POST /api/v1/invoices/:id/payments`<br/>`POST /api/v1/receipts`<br/>`GET /api/v1/payments` | 3 | `server/tests/payment-idempotency.test.ts`<br/>`server/tests/invoice-payment-flow.test.ts` |
@@ -221,13 +221,13 @@ A parts requirement becomes an RFQ, suppliers quote, the garage compares and ord
 
 ## MVP screens not named by a journey step
 
-The freeze keeps a capability whole, so the 257 screens below are MVP because their capability is frozen, not because a step above names them. They are listed here by capability so the difference between "on a journey" and "in the MVP" is visible rather than implied.
+The freeze keeps a capability whole, so the 258 screens below are MVP because their capability is frozen, not because a step above names them. They are listed here by capability so the difference between "on a journey" and "in the MVP" is visible rather than implied.
 
 | Capability | Supporting MVP screens | Count |
 |---|---|---:|
 | CAP-PLATFORM | D-AdvancedSettings, D-Backup, D-Branches, D-Dashboard, D-Departments, D-ForcePasswordChange, D-GlobalSearch, D-Integrations, D-NotificationCenter, D-OEMIntegrations, D-Organizations, D-PartsNetwork.Incoming, D-PartsNetwork.Members, D-PartsNetwork.Orders, D-PartsSupplyNetwork, D-Profile, D-RolesPermissions, D-Settings, D-Subscription, D-SuperAdmin, D-SystemIntegrations, D-Templates, D-UsersTeams, D-Booking-Services, D-Notification-Settings, D-System-Status, D-My-Training, F-001, F-002, F-003, F-040, F-065, F-071, F-073, F-074, F-087, F-138, F-181, F-190, F-191, F-219, F-221, F-222, F-224, F-225, F-226, F-228, F-229, F-233 | 49 |
 | CAP-ACCOUNTING | D-Close-The-Month, D-BankReconciliation, D-ChartOfAccounts, D-Expenses, D-FinancialReports, D-FinancialStatements, D-JournalEntries, D-TaxManagement, D-Supplier-Bill-Detail, D-Odoo-Import, D-Accounting-Config, D-Claim-Settlement, D-ClaimDetail, D-ClaimSubmit, D-Accounting-Dashboard, F-146, F-148, F-149, F-150, F-151, F-154, F-155, F-156, F-157, F-158, F-159, F-160, F-161, F-162, F-163, F-164, F-165, F-167, F-168, F-169, F-170, F-171, F-183, F-184, F-185, F-238 | 41 |
-| CAP-WORKSHOP | D-DeclinedJobs, D-CannedJobs, D-HealthCheckReport, D-Smart-Damage-Assessment, D-Blocked-Work, D-Reception-Queue, D-BookAppointment, D-Floor-Board, D-GatePass, D-Quotes, D-Quote-New, F-013, F-014, F-015, F-016, F-017, F-018, F-021, F-022, F-032, F-033, F-035, F-037, F-038, F-042, F-043, F-044, F-045, F-049, F-057, F-058, F-090, F-091 | 33 |
+| CAP-WORKSHOP | D-DeclinedJobs, D-CannedJobs, D-HealthCheckReport, D-Smart-Damage-Assessment, D-Blocked-Work, D-Reception-Queue, D-BookAppointment, D-Floor-Board, D-GatePass, D-Quotes, D-Quote-New, F-013, F-014, F-015, F-016, F-017, F-018, F-021, F-022, F-032, F-033, F-035, F-037, F-038, F-042, F-043, F-044, F-045, F-049, F-057, F-058, F-090, F-091, R-job-detail | 34 |
 | CAP-PORTALS | D-CustomerPortal, D-ProcurementPortal, D-FleetPortal, F-070, F-093, F-094, F-095, F-097, F-098, F-103, F-106, F-107, F-108, F-109, F-110, F-111, F-112, F-113, F-114, F-115, F-116, F-118, F-119, F-120, F-122, F-123, F-124, F-125, F-126, F-236, F-240, F-241 | 32 |
 | CAP-IDENTITY | D-AccountLocked, D-BiometricSetup, D-CookiePolicy, D-CreatePIN, D-Error404, D-ForgotPassword, D-InviteAcceptance, D-LanguageSelection, D-Login, D-LogoutConfirmation, D-Maintenance, D-Onboarding, D-OrganizationSelection, D-PrivacyPolicy, D-ProfileCompletion, D-RegionSelection, D-Register, D-ResetPassword, D-RoleSelection, D-SessionExpired, D-SocialLogin, D-Splash, D-SSOLogin, D-TermsConditions, D-TwoFactorVerification, D-Unauthorized, D-Welcome, D-WorkspaceSelection | 28 |
 | CAP-PROCUREMENT | D-Purchase-Order-Detail, D-Goods-Receipt, F-056, F-060, F-068, F-069, F-079, F-080, F-081, F-082, F-083, F-084, F-085, F-086, F-088, F-089 | 16 |

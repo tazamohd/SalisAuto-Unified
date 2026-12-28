@@ -11,17 +11,17 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1412,
-    "cases": 13382,
+    "suites": 1424,
+    "cases": 13483,
     "byKind": {
-      "INVENTORY_INTEGRITY": 504,
+      "INVENTORY_INTEGRITY": 507,
       "ACCESSIBILITY": 22,
-      "E2E": 1004,
-      "FINANCIAL_INTEGRITY": 955,
+      "E2E": 1003,
+      "FINANCIAL_INTEGRITY": 960,
       "SECURITY": 365,
-      "UNIT_OR_API": 9737,
+      "UNIT_OR_API": 9826,
       "DATA_FIDELITY": 27,
-      "CONTRACT": 768
+      "CONTRACT": 773
     }
   },
   "suites": [
@@ -2631,11 +2631,6 @@
       "touches": [
         {
           "method": null,
-          "path": "/job-detail",
-          "norm": "job-detail"
-        },
-        {
-          "method": null,
           "path": "/job-card-detail",
           "norm": "job-card-detail"
         },
@@ -3051,8 +3046,8 @@
       "touches": [
         {
           "method": null,
-          "path": "/job-detail",
-          "norm": "job-detail"
+          "path": "/job-card-detail",
+          "norm": "job-card-detail"
         },
         {
           "method": "GET",
@@ -3565,7 +3560,7 @@
       "cases": [
         "sidebar",
         "owner sees every group and link in the design order, all open",
-        "technician has the Workshop group, and no Finance group or link",
+        "technician has their own menu, and no Finance group or link",
         "a folded group stays folded while the user moves around, its own page included",
         "the menu search narrows the tree, opens a folded group and gives it back"
       ],
@@ -3602,7 +3597,7 @@
       "cases": [
         "Sidebar navigation",
         "sidebar shows expected nav groups for owner",
-        "technician cannot see ACCOUNTING in sidebar",
+        "technician gets their own menu, with no ACCOUNTING in it",
         "owner sees ACCOUNTING in sidebar",
         "clicking a sidebar link navigates to the target page",
         "sidebar navigation to Customers renders",
@@ -6585,6 +6580,11 @@
           "method": null,
           "path": "/profile",
           "norm": "profile"
+        },
+        {
+          "method": null,
+          "path": "/job-card-detail",
+          "norm": "job-card-detail"
         }
       ],
       "touchesRoles": [
@@ -7721,7 +7721,6 @@
         "Workshop flow",
         "job cards list loads",
         "job card detail loads with timeline",
-        "job detail loads with timeline",
         "workshop check-in renders",
         "workshop inspection renders",
         "workshop QC renders",
@@ -7733,7 +7732,7 @@
         "Workshop full lifecycle",
         "check-in → inspection → estimate → QC → signature → delivery"
       ],
-      "caseCount": 14,
+      "caseCount": 13,
       "touches": [
         {
           "method": null,
@@ -7744,11 +7743,6 @@
           "method": null,
           "path": "/job-card-detail",
           "norm": "job-card-detail"
-        },
-        {
-          "method": null,
-          "path": "/job-detail",
-          "norm": "job-detail"
         },
         {
           "method": null,
@@ -11948,18 +11942,13 @@
         },
         {
           "method": null,
-          "path": "/job-detail",
-          "norm": "job-detail"
+          "path": "/job-card-detail",
+          "norm": "job-card-detail"
         },
         {
           "method": null,
           "path": "/invoice-detail",
           "norm": "invoice-detail"
-        },
-        {
-          "method": null,
-          "path": "/job-card-detail",
-          "norm": "job-card-detail"
         }
       ],
       "touchesRoles": [
@@ -13818,6 +13807,7 @@
       "cases": [
         "bills a job card at the approved estimate, discount included",
         "names no estimate for a job card that has none approved",
+        "sends a buyer VAT number typed in Arabic digits as ASCII",
         "refuses the screen to a role that may not raise invoices",
         "refuses a draft that names no customer",
         "opens with one empty line and 0.00 SAR, and refuses to save it that way (P0-3)",
@@ -13826,7 +13816,7 @@
         "refuses a percentage the server could not take exactly",
         "shows the server refusal on the form when the draft is refused"
       ],
-      "caseCount": 9,
+      "caseCount": 10,
       "touches": [
         {
           "method": null,
@@ -13852,6 +13842,10 @@
         "prints the invoice and the totals the server computed",
         "prints the invoice’s own lines",
         "says the invoice was not found when the register holds no such row",
+        "opens the full credit note for this invoice from the Credit note button",
+        "drafts and issues the full credit note against this invoice",
+        "keeps the draft when the issue is refused and retries that same draft, never drafting a second",
+        "lets the draft left by a refused issue be cancelled, touching neither the invoice nor a second draft",
         "shows the load error when the invoice cannot be read",
         "marks a duplicate, names the invoice it repeats, and says how it is put right",
         "says nothing about duplicates or lateness when the server says neither",
@@ -13859,7 +13853,7 @@
         "shows the server\\'s refusal in Arabic to an Arabic reader",
         "leaves a draft due today alone"
       ],
-      "caseCount": 9,
+      "caseCount": 13,
       "touches": [
         {
           "method": null,
@@ -14614,6 +14608,31 @@
       ]
     },
     {
+      "id": "TS-APP-TESTS-COMPONENT-JOB-CARDS-DASHBOARD-COUNTS-TEST-TSX",
+      "file": "app/tests/component/job-cards-dashboard-counts.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "dashboard counts agree with the job-card pipeline"
+      ],
+      "cases": [
+        "gives each floor tile the count the server report gives, and leaves past-floor cards out",
+        "keeps a cancelled card in the stage the server still records for it"
+      ],
+      "caseCount": 2,
+      "touches": [
+        {
+          "method": null,
+          "path": "/job-cards",
+          "norm": "job-cards"
+        }
+      ],
+      "touchesRoles": [
+        "qc",
+        "owner"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-COMPONENT-JOB-CARDS-DOD-TEST-TSX",
       "file": "app/tests/component/job-cards-dod.test.tsx",
       "kind": "UNIT_OR_API",
@@ -14711,43 +14730,6 @@
         "qc",
         "technician"
       ]
-    },
-    {
-      "id": "TS-APP-TESTS-COMPONENT-JOB-DETAIL-DOD-TEST-TSX",
-      "file": "app/tests/component/job-detail-dod.test.tsx",
-      "kind": "UNIT_OR_API",
-      "surface": "app",
-      "describes": [
-        "Job Detail — load states",
-        "Job Detail — desktop and phone",
-        "Job Detail — empty sections",
-        "Job Detail — Arabic, right to left"
-      ],
-      "cases": [
-        "says it is loading the job card, and draws none of it yet",
-        "says the read failed, in an alert whose Retry reads again",
-        "says a stale link names no job card, and leads back to the list",
-        "shows the breadcrumb trail back to the list on desktop",
-        "drops the breadcrumb on a phone and keeps Print in reach",
-        "shows the same not-found state on a phone",
-        "turns the document right to left and keeps the card number left to right",
-        "writes the not-found state and its way back in Arabic",
-        "writes the failure in Arabic"
-      ],
-      "caseCount": 9,
-      "touches": [
-        {
-          "method": null,
-          "path": "/job-detail",
-          "norm": "job-detail"
-        },
-        {
-          "method": null,
-          "path": "/job-cards",
-          "norm": "job-cards"
-        }
-      ],
-      "touchesRoles": []
     },
     {
       "id": "TS-APP-TESTS-COMPONENT-JOURNAL-ENTRY-NEGATIVE-BALANCE-TEST-TSX",
@@ -15657,6 +15639,7 @@
         "narrows the list by search",
         "shows a read-only notice instead of Send Request for a role without create",
         "reports the count the server holds for each figure, not the rows on screen",
+        "reports open incoming requests as their own figure, matching the incoming list",
         "opens the list the figure counts, with the same filter",
         "finds an incoming request that sits after 25 outgoing ones",
         "pages the outgoing requests by the server\\'s total, and page two is not page one",
@@ -15698,17 +15681,17 @@
         "keeps the row actions reachable in the request cards at 390px",
         "hides the send action from a role without network create, on the phone too"
       ],
-      "caseCount": 47,
+      "caseCount": 48,
       "touches": [
-        {
-          "method": null,
-          "path": "/parts-network/requests",
-          "norm": "parts-network/requests"
-        },
         {
           "method": null,
           "path": "/parts-network/incoming",
           "norm": "parts-network/incoming"
+        },
+        {
+          "method": null,
+          "path": "/parts-network/requests",
+          "norm": "parts-network/requests"
         },
         {
           "method": null,
@@ -17103,6 +17086,35 @@
       ]
     },
     {
+      "id": "TS-APP-TESTS-COMPONENT-REGISTRATION-NUMBER-DIGITS-TEST-TSX",
+      "file": "app/tests/component/registration-number-digits.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "Organization profile, in Arabic on a phone",
+        "the shared VAT form field"
+      ],
+      "cases": [
+        "is showing the Arabic labels and messages",
+        "accepts either Arabic digit script and sends ASCII",
+        "shows the existing messages for a wrong number, and does not save it",
+        "reads Arabic digits as they are typed instead of dropping them",
+        "sends a partner’s VAT and CR numbers as ASCII"
+      ],
+      "caseCount": 5,
+      "touches": [
+        {
+          "method": null,
+          "path": "/invoice-create",
+          "norm": "invoice-create"
+        }
+      ],
+      "touchesRoles": [
+        "owner",
+        "customer"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-COMPONENT-REGISTRY-BOARDS-TEST-TSX",
       "file": "app/tests/component/registry-boards.test.tsx",
       "kind": "UNIT_OR_API",
@@ -18158,9 +18170,10 @@
         "whatever the user types wins, and keeps winning when the net changes",
         "a VAT typed as zero is the user’s call, warned about and still recordable",
         "records the figure the form shows: the default is what the server receives",
+        "takes a VAT number typed in Arabic digits, and records it as ASCII",
         "records the standard rate the same way, when no order is linked"
       ],
-      "caseCount": 8,
+      "caseCount": 9,
       "touches": [],
       "touchesRoles": [
         "accountant"
@@ -18513,6 +18526,36 @@
       ]
     },
     {
+      "id": "TS-APP-TESTS-COMPONENT-TECHNICIAN-JOB-QUEUE-TEST-TSX",
+      "file": "app/tests/component/technician-job-queue.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "the technician's job queue"
+      ],
+      "cases": [
+        "offers the open cards only, on the job timer",
+        "shows the server's assigned count on the job timer",
+        "lists the same open cards on the parts request"
+      ],
+      "caseCount": 3,
+      "touches": [
+        {
+          "method": null,
+          "path": "/technician-portal-job-timer",
+          "norm": "technician-portal-job-timer"
+        },
+        {
+          "method": null,
+          "path": "/technician-portal-parts",
+          "norm": "technician-portal-parts"
+        }
+      ],
+      "touchesRoles": [
+        "technician"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-COMPONENT-TECHNICIAN-JOB-TIMER-TEST-TSX",
       "file": "app/tests/component/technician-job-timer.test.tsx",
       "kind": "UNIT_OR_API",
@@ -18788,13 +18831,15 @@
         "approves through the server",
         "declines only with a reason",
         "issues an approved request from stock with its SKU, and shows a stock refusal",
+        "fixes the SKU of a named request, and refuses to issue one whose wording names another part",
+        "issues the named part for a request whose wording matches the catalogue",
         "says the queue needs a live server on the fixture build",
         "shows one section at a time on a pill rail, with counts",
         "keeps all four sections and the two-column form on a desktop",
         "keeps the loading, empty and no-API states on a phone",
         "says so on a phone when the read fails"
       ],
-      "caseCount": 13,
+      "caseCount": 15,
       "touches": [],
       "touchesRoles": [
         "technician",
@@ -20217,11 +20262,6 @@
         },
         {
           "method": null,
-          "path": "/job-detail",
-          "norm": "job-detail"
-        },
-        {
-          "method": null,
           "path": "/technician-portal/job-detail",
           "norm": "technician-portal/job-detail"
         },
@@ -20782,7 +20822,8 @@
         "JobCardDetail — desktop",
         "JobCardDetail — Arabic",
         "JobCardDetail — mobile at 390",
-        "JobCardDetail — finish estimate"
+        "JobCardDetail — finish estimate",
+        "JobCardDetail — edit and inspection evidence"
       ],
       "cases": [
         "renders the job card named in the query string, not the first row",
@@ -20799,9 +20840,14 @@
         "replaces the desktop rail with the six-segment stage bar",
         "gives the customer’s phone a tel: link a thumb can use",
         "shows the server’s live estimate in the Est. Completion cell",
-        "says the work is paused instead of a time the server has withdrawn"
+        "says the work is paused instead of a time the server has withdrawn",
+        "offers Edit to a role holding jobcards:e and opens the card form",
+        "offers Edit to the technician, and withholds it from parts",
+        "shows the inspection evidence panel with its honest empty state",
+        "lists the card’s own inspection photos with their before/after label",
+        "carries Edit and the evidence panel onto the phone layout"
       ],
-      "caseCount": 15,
+      "caseCount": 20,
       "touches": [
         {
           "method": null,
@@ -20822,7 +20868,8 @@
       "touchesRoles": [
         "accountant",
         "technician",
-        "owner"
+        "owner",
+        "parts"
       ]
     },
     {
@@ -20892,47 +20939,6 @@
       "touchesRoles": [
         "owner",
         "technician"
-      ]
-    },
-    {
-      "id": "TS-APP-TESTS-COMPONENT-WORKSHOP-JOB-DETAIL-TEST-TSX",
-      "file": "app/tests/component/workshop-job-detail.test.tsx",
-      "kind": "UNIT_OR_API",
-      "surface": "app",
-      "describes": [
-        "JobDetail"
-      ],
-      "cases": [
-        "never invents a technician, a part or a total the record does not have",
-        "names the technician the card is assigned to",
-        "draws the timeline from the record’s stage rather than fixed timestamps",
-        "opens the print view from the print button",
-        "asks before deleting, and only offers it to a role holding the grant",
-        "offers each control to exactly the grant that carries it",
-        "links across to the full job card"
-      ],
-      "caseCount": 7,
-      "touches": [
-        {
-          "method": null,
-          "path": "/job-detail",
-          "norm": "job-detail"
-        },
-        {
-          "method": null,
-          "path": "/job-card-print",
-          "norm": "job-card-print"
-        },
-        {
-          "method": null,
-          "path": "/job-card-detail",
-          "norm": "job-card-detail"
-        }
-      ],
-      "touchesRoles": [
-        "owner",
-        "technician",
-        "parts"
       ]
     },
     {
@@ -21282,7 +21288,7 @@
         "WorkshopSignature and WorkshopDelivery — the resolved record"
       ],
       "cases": [
-        "counts every job card into exactly one stage",
+        "counts every job card on the floor into exactly one stage, and none past it",
         "reads the stage from the URL and filters the list to it",
         "pressing a stage writes it to the URL, pressing it again clears it",
         "sorts on the headers that carry a sort value",
@@ -22690,13 +22696,14 @@
         "requires a reason to reject, then posts it",
         "hides the decision from a role without the approve grant",
         "offers the form to hr, lists employees who have not left, and submits the inclusive days",
+        "offers every employee, not only the first page of 25",
         "refuses a reversed range: the end date must be on or after the start date",
         "keeps the form closed to a view-only role without hr:c",
         "reports a refusal from the server and leaves the form open",
         "draws the form in Arabic, right to left",
         "counts calendar days inclusively and refuses a reversed or malformed range"
       ],
-      "caseCount": 11,
+      "caseCount": 12,
       "touches": [],
       "touchesRoles": [
         "hr",
@@ -23549,6 +23556,66 @@
       "touchesRoles": []
     },
     {
+      "id": "TS-APP-TESTS-JOB-DETAIL-LINKS-TEST-TS",
+      "file": "app/tests/job-detail-links.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "links to the retired job screen"
+      ],
+      "cases": [
+        "are gone from the app source, the end-to-end specs and the scripts",
+        "the technician portal keeps its own job route"
+      ],
+      "caseCount": 2,
+      "touches": [
+        {
+          "method": null,
+          "path": "/job-detail",
+          "norm": "job-detail"
+        },
+        {
+          "method": null,
+          "path": "/job-card-detail",
+          "norm": "job-card-detail"
+        },
+        {
+          "method": null,
+          "path": "/technician-portal/job-detail",
+          "norm": "technician-portal/job-detail"
+        }
+      ],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-TESTS-JOB-DETAIL-RETIRED-TEST-TS",
+      "file": "app/tests/job-detail-retired.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "the retired job screen"
+      ],
+      "cases": [
+        "has no screen file left",
+        "has no test file left",
+        "is imported by nothing",
+        "is not named in the route table as a screen",
+        "is not in the design inventory any more",
+        "is not in the master registry",
+        "has no design boards or screen-map row left",
+        "leaves the technician portal screen alone"
+      ],
+      "caseCount": 8,
+      "touches": [
+        {
+          "method": null,
+          "path": "/job-detail",
+          "norm": "job-detail"
+        }
+      ],
+      "touchesRoles": []
+    },
+    {
       "id": "TS-APP-TESTS-KIOSK-IDENTIFY-TEST-TSX",
       "file": "app/tests/kiosk-identify.test.tsx",
       "kind": "UNIT_OR_API",
@@ -24065,11 +24132,12 @@
       "cases": [
         "fills the English trade name from the organization the registration created",
         "saves the identity through PATCH /organization and moves on",
+        "saves numbers typed in Arabic digits as ASCII",
         "stays on step one and says why when the server refuses",
         "does not call the server with a malformed VAT number",
         "offers a retry when the organization cannot be read"
       ],
-      "caseCount": 5,
+      "caseCount": 6,
       "touches": [],
       "touchesRoles": [
         "owner"
@@ -24692,13 +24760,14 @@
         "toggles the interface language from the header",
         "binds an unregistered surface through portalShellFor without editing the table",
         "claims the technician screens registered as flat routes",
-        "keeps the technician app on its own surface, apart from the portal",
+        "gives a technician the one menu on the phone app screens too (RT5)",
+        "keeps the technician app surface for everyone else",
         "gives a deep nav a rail, and the phone bar only its primary tabs",
         "keeps every allowed tab when RBAC shrinks a deep nav back under the threshold",
         "leaves the short portals on inline tabs, with no rail",
         "still renders working chrome for a portal route nobody registered"
       ],
-      "caseCount": 13,
+      "caseCount": 14,
       "touches": [
         {
           "method": null,
@@ -24755,8 +24824,8 @@
         "customer",
         "technician",
         "procurement",
-        "parts",
-        "owner"
+        "owner",
+        "parts"
       ]
     },
     {
@@ -25917,11 +25986,12 @@
       ],
       "cases": [
         "posts the account to the registration route and opens workshop setup for the new owner",
+        "sends a commercial registration typed in Arabic digits as ASCII",
         "takes a new fleet to its own screen, not to workshop setup",
         "sends one request when the form is submitted twice",
         "shows the refusal when the address already has an account"
       ],
-      "caseCount": 4,
+      "caseCount": 5,
       "touches": [
         {
           "method": null,
@@ -26101,12 +26171,13 @@
         "access is still decided at the destination"
       ],
       "cases": [
-        "are exactly the seven pairs in route-redirects.json",
+        "are exactly the pairs in route-redirects.json",
+        "keeps the query string, so /job-detail?id= still names its card",
         "replaces the old address, so Back skips it",
         "a role the canonical screen refuses is refused through the old address",
         "a visitor who is not signed in is sent to sign in"
       ],
-      "caseCount": 4,
+      "caseCount": 5,
       "touches": [
         {
           "method": null,
@@ -26172,6 +26243,16 @@
           "method": null,
           "path": "/profile",
           "norm": "profile"
+        },
+        {
+          "method": null,
+          "path": "/job-detail",
+          "norm": "job-detail"
+        },
+        {
+          "method": null,
+          "path": "/job-card-detail",
+          "norm": "job-card-detail"
         },
         {
           "method": null,
@@ -26738,6 +26819,63 @@
       "touchesRoles": []
     },
     {
+      "id": "TS-APP-TESTS-SIGN-IN-NUMBER-TEST-TSX",
+      "file": "app/tests/sign-in-number.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "adding, changing and removing",
+        "refusals",
+        "where it is shown"
+      ],
+      "cases": [
+        "adds a number: password and number, then the code, and only then says saved",
+        "changes it through the same two steps",
+        "removes it on the password, and keeps it when the password is wrong",
+        "says how long to wait after too many tries",
+        "with no SMS service: says so, offers no way to add one, and still lets a number go",
+        "reads in Arabic, refusals included",
+        "has no card for a customer"
+      ],
+      "caseCount": 7,
+      "touches": [
+        {
+          "method": null,
+          "path": "/2fa",
+          "norm": "2fa"
+        },
+        {
+          "method": null,
+          "path": "/sign-in-number/request-code",
+          "norm": "sign-in-number/request-code"
+        },
+        {
+          "method": null,
+          "path": "/sign-in-number/confirm",
+          "norm": "sign-in-number/confirm"
+        },
+        {
+          "method": null,
+          "path": "/sign-in-number/remove",
+          "norm": "sign-in-number/remove"
+        },
+        {
+          "method": null,
+          "path": "/auth/sign-in-number/request-code",
+          "norm": "auth/sign-in-number/request-code"
+        },
+        {
+          "method": null,
+          "path": "/auth/sign-in-number/confirm",
+          "norm": "auth/sign-in-number/confirm"
+        }
+      ],
+      "touchesRoles": [
+        "technician",
+        "customer"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-SSO-LOGIN-TEST-TSX",
       "file": "app/tests/sso-login.test.tsx",
       "kind": "UNIT_OR_API",
@@ -26899,6 +27037,97 @@
       "caseCount": 36,
       "touches": [],
       "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-TESTS-TECHNICIAN-ONE-MENU-TEST-TSX",
+      "file": "app/tests/technician-one-menu.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "every screen a technician can open",
+        "a job card link",
+        "other roles",
+        "a workshop screen in the technician shell"
+      ],
+      "cases": [
+        "draws the technician menu, or hands over to the technician version",
+        "includes every page that has a technician version",
+        "is offered to a technician unchanged",
+        "are offered the same addresses as before",
+        "links home and to the job list by the technician addresses",
+        "keeps search, notifications and a way back on a phone, in Arabic",
+        "has a search that offers the technician job list, not the workshop one",
+        "offers no back button on a screen that is in the menu",
+        "goes back to the technician home when there is nothing behind it"
+      ],
+      "caseCount": 9,
+      "touches": [
+        {
+          "method": null,
+          "path": "/dashboard",
+          "norm": "dashboard"
+        },
+        {
+          "method": null,
+          "path": "/technician-portal",
+          "norm": "technician-portal"
+        },
+        {
+          "method": null,
+          "path": "/job-cards",
+          "norm": "job-cards"
+        },
+        {
+          "method": null,
+          "path": "/technician-portal-my-jobs",
+          "norm": "technician-portal-my-jobs"
+        },
+        {
+          "method": null,
+          "path": "/workshop-check-in",
+          "norm": "workshop-check-in"
+        },
+        {
+          "method": null,
+          "path": "/technician-app-home",
+          "norm": "technician-app-home"
+        },
+        {
+          "method": null,
+          "path": "/job-card-detail",
+          "norm": "job-card-detail"
+        },
+        {
+          "method": null,
+          "path": "/Job-Card-Detail/",
+          "norm": "Job-Card-Detail"
+        },
+        {
+          "method": null,
+          "path": "/job-detail",
+          "norm": "job-detail"
+        },
+        {
+          "method": null,
+          "path": "/technician-schedule",
+          "norm": "technician-schedule"
+        },
+        {
+          "method": null,
+          "path": "/inventory",
+          "norm": "inventory"
+        },
+        {
+          "method": null,
+          "path": "/workshop-inspection",
+          "norm": "workshop-inspection"
+        }
+      ],
+      "touchesRoles": [
+        "technician",
+        "advisor",
+        "manager"
+      ]
     },
     {
       "id": "TS-APP-TESTS-TECHNICIAN-REPAIR-PANEL-TEST-TSX",
@@ -27077,6 +27306,56 @@
         }
       ],
       "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-TESTS-TWO-STEP-SIGN-IN-TEST-TSX",
+      "file": "app/tests/two-step-sign-in.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "turning two-step sign-in on",
+        "when it is already on",
+        "refusals",
+        "where it is shown"
+      ],
+      "cases": [
+        "shows the QR and the key, refuses a wrong code, then turns on with the right one",
+        "shows the recovery codes once, copies them, and keeps them nowhere",
+        "says so when the browser will not copy",
+        "gives new recovery codes for a code from the app",
+        "turns off for a code, not before",
+        "offers nothing on a server with no encryption key, and says why",
+        "says the same when the server answers 503 to the press",
+        "reads in Arabic, refusals included",
+        "has no card for a customer"
+      ],
+      "caseCount": 9,
+      "touches": [
+        {
+          "method": null,
+          "path": "/enrol",
+          "norm": "enrol"
+        },
+        {
+          "method": null,
+          "path": "/confirm",
+          "norm": "confirm"
+        },
+        {
+          "method": null,
+          "path": "/recovery-codes",
+          "norm": "recovery-codes"
+        },
+        {
+          "method": null,
+          "path": "/disable",
+          "norm": "disable"
+        }
+      ],
+      "touchesRoles": [
+        "technician",
+        "customer"
+      ]
     },
     {
       "id": "TS-APP-TESTS-UNIT-AUTH-ENDPOINTS-TEST-TS",
@@ -28095,6 +28374,24 @@
         "callcenter",
         "frontdesk"
       ]
+    },
+    {
+      "id": "TS-APP-TESTS-UNIT-ERROR-WORDING-TEST-TS",
+      "file": "app/tests/unit/error-wording.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "the wording of a refused request"
+      ],
+      "cases": [
+        "is the Arabic half in an Arabic session, and keeps both",
+        "is the English half in an English session, not the API message",
+        "is the server message when no Arabic was sent",
+        "falls back when the server said nothing"
+      ],
+      "caseCount": 4,
+      "touches": [],
+      "touchesRoles": []
     },
     {
       "id": "TS-APP-TESTS-UNIT-ESTIMATE-ELIGIBILITY-TEST-TS",
@@ -30450,16 +30747,20 @@
       "kind": "INVENTORY_INTEGRITY",
       "surface": "contract",
       "describes": [
-        "nextMovingAverageCost"
+        "nextMovingAverageCost",
+        "partRequestDescriptionMatches"
       ],
       "cases": [
         "adopts the receipt cost when an empty part has no valuation basis",
         "averages known existing stock and a stated inbound cost",
         "rounds a fractional halala to the nearest whole halala",
         "does not invent a cost for existing stock whose value is unknown",
-        "leaves the existing basis unchanged across a negative-stock receipt"
+        "leaves the existing basis unchanged across a negative-stock receipt",
+        "treats the same part name typed with different case, spacing or punctuation as a match",
+        "refuses a description that names a different part from the SKU it carries",
+        "never matches an empty description or an empty part name"
       ],
-      "caseCount": 5,
+      "caseCount": 8,
       "touches": [],
       "touchesRoles": []
     },
@@ -31004,6 +31305,27 @@
         "manager",
         "owner"
       ]
+    },
+    {
+      "id": "TS-PACKAGES-CONTRACT-TEST-REGISTRATION-NUMBERS-TEST-TS",
+      "file": "packages/contract/test/registration-numbers.test.ts",
+      "kind": "CONTRACT",
+      "surface": "contract",
+      "describes": [
+        "the VAT registration number rule",
+        "the commercial registration number rule",
+        "where the rule is used"
+      ],
+      "cases": [
+        "refuses with the message it always had",
+        "refuses with the message it always had",
+        "takes a missing value for what it is",
+        "hands a route the ASCII form, and still lets a number be cleared",
+        "does not let a recorded number that is not in its stored form onto a CSR"
+      ],
+      "caseCount": 5,
+      "touches": [],
+      "touchesRoles": []
     },
     {
       "id": "TS-PACKAGES-CONTRACT-TEST-REPAIR-GUIDE-TEST-TS",
@@ -31721,11 +32043,12 @@
         "returns a key to \"not configured\" on DELETE, audited, and only with the module’s edit grant",
         "cannot clear another organization’s value",
         "lets the owner record the VAT and CR numbers, and GET /organization reads them back",
+        "stores ASCII digits when the numbers were typed in Arabic ones",
         "refuses a malformed VAT number rather than stamping it on invoices",
         "refuses a branch manager (admin view only) and a technician",
         "changes only the caller’s own organization"
       ],
-      "caseCount": 7,
+      "caseCount": 8,
       "touches": [
         {
           "method": "GET",
@@ -35456,6 +35779,7 @@
         "lists the queue for the platform, and only for the platform",
         "keeps the registration out of a customer-portal login",
         "refuses a number another organization already holds, in both languages, on the CR field",
+        "is the same number in Arabic digits, so the second registration is still refused",
         "says nothing about who holds the number",
         "accepts a different number from the other organization",
         "lets an organization resubmit its own registration with its own number",
@@ -35478,7 +35802,7 @@
         "does not take a verified holder\\u2019s number away",
         "makes exactly one of two simultaneous submissions the holder"
       ],
-      "caseCount": 41,
+      "caseCount": 42,
       "touches": [
         {
           "method": "POST",
@@ -46861,6 +47185,38 @@
       ]
     },
     {
+      "id": "TS-SERVER-TESTS-HTTP-CONTEXT-TEST-TS",
+      "file": "server/tests/http-context.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "principalOf wiring error"
+      ],
+      "cases": [
+        "names the route template rather than the concrete token path",
+        "redacts query strings and token path segments when no route template is set"
+      ],
+      "caseCount": 2,
+      "touches": [
+        {
+          "method": null,
+          "path": "/api/v1/public/estimates/01JTOKEN.secret/sign",
+          "norm": "public/estimates/01JTOKEN.secret/sign"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/public/estimates/:token/sign",
+          "norm": "public/estimates/*/sign"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/auth/invite/01JINVITE.secret/accept",
+          "norm": "auth/invite/01JINVITE.secret/accept"
+        }
+      ],
+      "touchesRoles": []
+    },
+    {
       "id": "TS-SERVER-TESTS-IDENTITY-AREA-TEST-TS",
       "file": "server/tests/identity-area.test.ts",
       "kind": "UNIT_OR_API",
@@ -51539,6 +51895,9 @@
         "redacts the first \"?\" onwards, not the last",
         "keeps an empty path when the URL is nothing but a query string",
         "redacts a non-URL key outright, whatever its value looks like",
+        "redacts a bearer token carried as a path segment and keeps the route",
+        "redacts a token path segment and a query string together",
+        "redacts a token path segment inside an absolute URL too",
         "reads the last path segment, so a nested req.url is still a URL key",
         "redacts a non-string value even under a URL key",
         "redacts when the path array is empty, rather than throwing",
@@ -51548,9 +51907,11 @@
         "still redacts the non-URL keys outright",
         "does not touch a `path` nested under another key",
         "redacts a nested req.url, and the serializer and the censor compose",
-        "keeps the query string out of the automatic request log"
+        "keeps the query string out of the automatic request log",
+        "keeps a token path segment out of the automatic request log",
+        "redacts a token path segment in a `path` binding"
       ],
-      "caseCount": 15,
+      "caseCount": 20,
       "touches": [
         {
           "method": null,
@@ -51566,6 +51927,31 @@
           "method": null,
           "path": "/a",
           "norm": "a"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/public/estimates/01JTOKEN.abcdef/sign",
+          "norm": "public/estimates/01JTOKEN.abcdef/sign"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/auth/invite/01JINVITE.secret/accept",
+          "norm": "auth/invite/01JINVITE.secret/accept"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/public/waiting-room/wr-secret",
+          "norm": "public/waiting-room/wr-secret"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/public/vehicle-history/vh-secret",
+          "norm": "public/vehicle-history/vh-secret"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/public/estimates/01JTOKEN.abcdef",
+          "norm": "public/estimates/01JTOKEN.abcdef"
         },
         {
           "method": null,
@@ -51593,11 +51979,6 @@
           "norm": "auth/invite/01JCHALLENGE.483921"
         },
         {
-          "method": null,
-          "path": "/api/v1/auth/invite/01JCHALLENGE.483921",
-          "norm": "auth/invite/01JCHALLENGE.483921"
-        },
-        {
           "method": "GET",
           "path": "/probe",
           "norm": "probe"
@@ -51606,6 +51987,16 @@
           "method": null,
           "path": "/probe",
           "norm": "probe"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/public/estimates/:token/sign",
+          "norm": "public/estimates/*/sign"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/public/estimates/01JAPPROVAL.secret123/sign",
+          "norm": "public/estimates/01JAPPROVAL.secret123/sign"
         }
       ],
       "touchesRoles": []
@@ -52294,6 +52685,29 @@
       "caseCount": 15,
       "touches": [],
       "touchesRoles": []
+    },
+    {
+      "id": "TS-SERVER-TESTS-MESSAGING-TRANSPORT-GUARD-TEST-TS",
+      "file": "server/tests/messaging-transport-guard.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "assertMessagingTransportAllowed",
+        "assertOtpTransportAllowed"
+      ],
+      "cases": [
+        "refuses ${transport} with APP_ENV=${appEnv}",
+        "allows a live provider and the unconfigured default in production and delivery",
+        "allows test transports in local, test and stage",
+        "refuses ${transport} with APP_ENV=${appEnv}",
+        "allows live and unconfigured in production and delivery",
+        "allows log and memory in local, test and stage"
+      ],
+      "caseCount": 6,
+      "touches": [],
+      "touchesRoles": [
+        "test"
+      ]
     },
     {
       "id": "TS-SERVER-TESTS-MESSAGING-TWILIO-TEST-TS",
@@ -53517,6 +53931,7 @@
         "a second run changes 0 rows",
         "matches by VAT number when the file has no Odoo id, and never duplicates",
         "matches by name and phone when there is neither an id nor a VAT number",
+        "stores a VAT and a CR number written in Arabic digits as ASCII",
         "flags a payment term and an account it cannot find, and leaves them empty",
         "keeps the mirrored name of a partner that is a customer’s, and still enriches it",
         "re-imports a partner that was deleted since, instead of failing on its stale index row",
@@ -53526,7 +53941,7 @@
         "a real run needs admin:c: the accountant may check a file but only the owner commits it",
         "writes an audit row per record, tagged as an import, and one for the batch"
       ],
-      "caseCount": 31,
+      "caseCount": 32,
       "touches": [],
       "touchesRoles": [
         "owner",
@@ -53931,6 +54346,7 @@
         "records a request on the technician’s own job, with the job and technician read from the records",
         "refuses another technician’s job as not found, and a delivered job as a rule",
         "refuses a SKU that is not a part this organization carries",
+        "takes the catalogue part’s own name as the description when a SKU is chosen",
         "needs a quantity and a reason",
         "is a technician’s act: a manager is not a technician here",
         "refuses every decision while D-096 is unset, and names the open decision",
@@ -53941,6 +54357,8 @@
         "cannot issue an unapproved request, and books nothing trying",
         "reduces on-hand by the request’s quantity through one `out` ledger row, once",
         "refuses to issue a part the request does not name, and books nothing",
+        "refuses an issue when the description names another part than the SKU, and books nothing",
+        "refuses an issue that chose another part by its SKU text, and books nothing",
         "refuses an issue when the part the request names has left the catalogue, and books nothing",
         "obeys the stock rule: more than is on hand is refused and the request stays approved",
         "needs inventory:e — a manager-approved request is not issued by a technician",
@@ -53950,7 +54368,7 @@
         "gives the queue to staff, with the approval configuration, and 404s another tenant",
         "refuses an unknown status filter"
       ],
-      "caseCount": 21,
+      "caseCount": 24,
       "touches": [
         {
           "method": "POST",
@@ -54109,11 +54527,12 @@
         "does the same for a supplier, Arabic name included",
         "is invisible to another organization",
         "stores identification and the National Address, and refuses a VAT number that fails the 15-digit rule",
+        "stores a VAT and a CR number typed in Arabic digits as ASCII",
         "refuses an override account of the wrong type and an edit of a mirrored field",
         "needs the module of each side its kind covers",
         "resolves a partner id and an F1-04 customer id alike"
       ],
-      "caseCount": 8,
+      "caseCount": 9,
       "touches": [
         {
           "method": "POST",
@@ -60970,6 +61389,26 @@
       "touchesRoles": []
     },
     {
+      "id": "TS-SERVER-TESTS-REFUSAL-BOTH-LANGUAGES-TEST-TS",
+      "file": "server/tests/refusal-both-languages.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "a refusal in both languages"
+      ],
+      "cases": [
+        "names the platform operator",
+        "tells an approver over their limit the amount and the limit",
+        "words a row the database refuses"
+      ],
+      "caseCount": 3,
+      "touches": [],
+      "touchesRoles": [
+        "owner",
+        "manager"
+      ]
+    },
+    {
       "id": "TS-SERVER-TESTS-REGISTERS-AH1-TEST-TS",
       "file": "server/tests/registers-ah1.test.ts",
       "kind": "UNIT_OR_API",
@@ -62809,6 +63248,113 @@
         "customer",
         "manager",
         "qc"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-SIGN-IN-NUMBER-TEST-TS",
+      "file": "server/tests/sign-in-number.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "the holder sets their own number",
+        "what is refused before a code goes out",
+        "the code",
+        "who may not",
+        "another organization"
+      ],
+      "cases": [
+        "adds a number, and a code texted to it then signs them in",
+        "changes it: the new number signs in and the old one no longer does",
+        "removes it on the password alone, and phone sign-in stops",
+        "leaves one audit line per change, with neither the number nor the code in it",
+        "works for a role that cannot see the other accounts, and still finds the number taken",
+        "a wrong password, and then every attempt once the shared budget is spent",
+        "a number that is not one, the current one, and one already used — without saying whose",
+        "a second code to the same number inside the resend cooldown",
+        "everything, with no SMS service: it says so and nothing is written",
+        "is refused when wrong, and dies after too many wrong tries",
+        "is refused when it has expired",
+        "works once",
+        "is bound to the number and the account it was asked for",
+        "is bound to its purpose: not a sign-in code, and a sign-in code is not one of these",
+        "does not take a number somebody else in the organization stored first",
+        "a support session acting as someone else changes nothing, and may still look",
+        "a customer account, whose number its PIN and passkey changes rely on",
+        "anyone not signed in",
+        "keeps its own numbers: the same one can be added there, and changing it moves nobody else"
+      ],
+      "caseCount": 19,
+      "touches": [
+        {
+          "method": null,
+          "path": "/auth/sign-in-number",
+          "norm": "auth/sign-in-number"
+        },
+        {
+          "method": "POST",
+          "path": "/auth/sign-in-number/request-code",
+          "norm": "auth/sign-in-number/request-code"
+        },
+        {
+          "method": "POST",
+          "path": "/auth/sign-in-number/confirm",
+          "norm": "auth/sign-in-number/confirm"
+        },
+        {
+          "method": "POST",
+          "path": "/auth/request-otp",
+          "norm": "auth/request-otp"
+        },
+        {
+          "method": "POST",
+          "path": "/auth/verify-otp",
+          "norm": "auth/verify-otp"
+        },
+        {
+          "method": "POST",
+          "path": "/auth/login",
+          "norm": "auth/login"
+        },
+        {
+          "method": "GET",
+          "path": "/auth/sign-in-number",
+          "norm": "auth/sign-in-number"
+        },
+        {
+          "method": "POST",
+          "path": "/auth/sign-in-number/remove",
+          "norm": "auth/sign-in-number/remove"
+        },
+        {
+          "method": "POST",
+          "path": "/platform/impersonation",
+          "norm": "platform/impersonation"
+        },
+        {
+          "method": null,
+          "path": "/auth/sign-in-number/request-code",
+          "norm": "auth/sign-in-number/request-code"
+        },
+        {
+          "method": null,
+          "path": "/auth/sign-in-number/confirm",
+          "norm": "auth/sign-in-number/confirm"
+        },
+        {
+          "method": null,
+          "path": "/auth/sign-in-number/remove",
+          "norm": "auth/sign-in-number/remove"
+        },
+        {
+          "method": "POST",
+          "path": "/auth/register",
+          "norm": "auth/register"
+        }
+      ],
+      "touchesRoles": [
+        "technician",
+        "superadmin",
+        "customer"
       ]
     },
     {

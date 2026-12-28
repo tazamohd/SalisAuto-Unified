@@ -581,7 +581,7 @@ function requireUndecidedBy(principal: Principal, view: RunView, step: StepRow):
     const en =
       `You already decided "${already.stepTitle}" on this request. Another holder of the ` +
       `${step.approverRole} role has to decide "${step.stepTitle}".`
-    throw forbidden(en, {
+    throw forbidden({
       en,
       ar:
         `سبق أن اتخذت القرار في «${already.stepTitle}» لهذا الطلب. ` +
@@ -592,9 +592,10 @@ function requireUndecidedBy(principal: Principal, view: RunView, step: StepRow):
 
 function requireCurrentApprover(principal: Principal, step: StepRow): void {
   if (principal.role !== (step.approverRole as RoleId)) {
-    throw forbidden(
-      `"${step.stepTitle}" is decided by the ${step.approverRole} role, not ${principal.role}.`,
-    )
+    throw forbidden({
+      en: `"${step.stepTitle}" is decided by the ${step.approverRole} role, not ${principal.role}.`,
+      ar: `القرار في «${step.stepTitle}» يعود إلى دور آخر غير دورك.`,
+    })
   }
 }
 

@@ -7,7 +7,7 @@
 
 # Screen registry
 
-**Status:** GENERATED (a view over a registry this documentation does not own) · **Sources as of:** 2026-12-27
+**Status:** GENERATED (a view over a registry this documentation does not own) · **Sources as of:** 2026-12-28
 
 `project-control/MASTER_REGISTRY.json` is built by `app/scripts/build-registry.mjs` from the screen sources and the design bundle. This document is a reading of it, not a second copy — the numbers below change when that registry is rebuilt, never when someone edits this file.
 
@@ -16,7 +16,7 @@
 | Measure | Count | Of |
 | --- | --- | --- |
 | Registered capabilities | 475 | — |
-| Product screens | 407 | 475 |
+| Product screens | 406 | 475 |
 | Reference-only | 28 | 475 |
 | Rendered | 475 | 475 |
 | Placeholder | 0 | 475 |

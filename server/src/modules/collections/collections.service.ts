@@ -98,7 +98,10 @@ function assertSortAllowed(def: CollectionDef, principal: Principal, query: List
   const field = query.sort?.split(':')[0]
   const gate = field ? SORT_REDACTIONS[def.key]?.[field] : undefined
   if (gate && withheld(principal, gate)) {
-    throw forbidden(`Your role cannot sort on "${field}".`)
+    throw forbidden({
+      en: `Your role cannot sort on "${field}".`,
+      ar: 'لا يسمح دورك بالترتيب حسب هذا العمود.',
+    })
   }
 }
 
@@ -362,7 +365,10 @@ export async function softDelete(
   id: string,
   principal: Principal,
 ): Promise<void> {
-  if (!repo.isSoftDeletable(def)) throw forbidden('This collection cannot be deleted.')
+  if (!repo.isSoftDeletable(def)) throw forbidden({
+    en: 'This collection cannot be deleted.',
+    ar: 'لا يمكن حذف السجلات من هذا النوع.',
+  })
   const row = await repo.markDeleted(tx, def, id, principal.userId)
   if (!row) throw notFound(def.entity)
 }

@@ -1,5 +1,5 @@
 import { RepositoryError } from './types'
-import { accessToken, type ErrorBody, request } from './http'
+import { errorWording, accessToken, type ErrorBody, request } from './http'
 import { API_URL } from './active'
 import type { OdooImportEntityKey, OdooImportResult, ImportEntityKey, ImportResultView } from './apis-data-import'
 import { IMPORT_EXPORT_PATHS } from './apis-data-import'
@@ -476,7 +476,7 @@ export function createDataTransferApi(baseUrl: string): DataTransferApi {
       if (!response.ok) {
         let message = `Export failed with status ${response.status}.`
         try {
-          message = (JSON.parse(text) as ErrorBody).error?.message ?? message
+          message = errorWording((JSON.parse(text) as ErrorBody).error, message)
         } catch {
           /* Not an envelope; keep the status line. */
         }

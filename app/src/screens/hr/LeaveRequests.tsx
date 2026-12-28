@@ -16,7 +16,7 @@ import { useIsMobile } from '@/lib/useMediaQuery'
 import { cn } from '@/lib/cn'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
-import { useCollection, useCreate, queryKeys } from '@/data/useCollection'
+import { useCollection, useCreate, useWholeCollection, queryKeys } from '@/data/useCollection'
 import { can } from '@/data/rbac'
 import { isLive, type EmployeeRow, type LeaveRequestRow } from '@/data/repository'
 import { actionFailureMessage, approveLeave, isRefusal } from './api'
@@ -277,7 +277,9 @@ function NewLeaveRequest({ onClose }: { onClose: () => void }) {
   const toast = useToast()
   const client = useQueryClient()
   const create = useCreate('leaveRequests')
-  const employees = useCollection('employees', { sort: 'name:asc' })
+  /* Every page: the picker has no search, so an employee past page one could
+   * otherwise never be filed for. */
+  const employees = useWholeCollection('employees', { sort: 'name:asc' })
   const empRows = ((employees.data ?? []) as readonly EmployeeRow[]).filter(
     (employee) => employee.status !== 'terminated',
   )
