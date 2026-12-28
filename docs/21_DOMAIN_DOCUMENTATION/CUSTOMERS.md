@@ -16,7 +16,7 @@
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-RETENTION** (Retain customers). It comprises 5 screens, 36 API endpoints and 3 entities, gated by the `customers` permission module.
+This domain serves the objective **OBJ-RETENTION** (Retain customers). It comprises 5 screens, 39 API endpoints and 3 entities, gated by the `customers` permission module.
 
 
 ## Actors
@@ -68,9 +68,12 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | Method | Path | Permission | Kind | Idempotent | Tests |
 | --- | --- | --- | --- | --- | --- |
 | GET | `/api/v1/customer-register` | customers:v | explicit | — | 7 |
+| GET | `/api/v1/customer-register/:id` | customers:v | explicit | — | 1 |
+| GET | `/api/v1/customer-register/:id/notes` | customers:v | explicit | — | 1 |
+| POST | `/api/v1/customer-register/:id/notes` | customers:e | explicit | — | 1 |
 | GET | `/api/v1/customer-register/figures` | customers:v | explicit | — | 1 |
 | GET | `/api/v1/customers` | customers:? | generated | — | 51 |
-| POST | `/api/v1/customers` | customers:? | generated | — | 65 |
+| POST | `/api/v1/customers` | customers:? | generated | — | 66 |
 | DELETE | `/api/v1/customers/:id` | customers:? | generated | — | 13 |
 | GET | `/api/v1/customers/:id` | customers:? | generated | — | 18 |
 | PATCH | `/api/v1/customers/:id` | customers:? | generated | — | 13 |
@@ -173,7 +176,7 @@ stateDiagram-v2
 | Fact | Source |
 | --- | --- |
 | Entities and columns | `server/src/db/schema/` |
-| Endpoints and guards | `server/src/routes/customer-register.ts`, `server/src/routes/collections.ts (generated from server/src/registry.ts)`, `server/src/routes/history.ts`, `server/src/auth/routes.ts` |
+| Endpoints and guards | `server/src/routes/customer-register.ts`, `server/src/routes/customer-notes.ts`, `server/src/routes/collections.ts (generated from server/src/registry.ts)`, `server/src/routes/history.ts` |
 | Permissions | `packages/contract/src/rbac.ts` |
 | Rules | `packages/contract/src/rules/customer-booking.ts` |
 | Screens | `project-control/MASTER_REGISTRY.json` |

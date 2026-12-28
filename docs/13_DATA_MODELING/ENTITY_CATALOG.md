@@ -10,7 +10,7 @@
 
 **Status:** GENERATED · **Source of truth:** `server/src/db/schema/` · **Sources as of:** 2026-12-28
 
-306 tables. 295 are tenant-scoped (carry `org_id`) and 304 have row-level security enabled and forced.
+307 tables. 296 are tenant-scoped (carry `org_id`) and 305 have row-level security enabled and forced.
 
 ## Conventions the schema holds everywhere
 
@@ -63,6 +63,7 @@
 | ENT-FLEET-ESTIMATE-DECISIONS | `fleet_estimate_decisions` | 16 | yes | yes | yes | yes | yes | yes | 1 | 0 |
 | ENT-FUEL-LOGS | `fuel_logs` | 20 | yes | yes | yes | yes | yes | yes | 1 | 0 |
 | ENT-CUSTOMERS | `customers` | 22 | yes | yes | yes | yes | yes | yes | 1 | 8 |
+| ENT-CUSTOMER-NOTES | `customer_notes` | 12 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-VEHICLES | `vehicles` | 26 | yes | yes | yes | yes | yes | yes | — | 8 |
 | ENT-VEHICLE-PARTIES | `vehicle_parties` | 18 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-VEHICLE-HISTORY-SHARES | `vehicle_history_shares` | 18 | yes | yes | yes | yes | yes | yes | — | 0 |

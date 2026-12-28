@@ -108,7 +108,7 @@
       "scope": "MVP_REQUIRED",
       "screens": 5,
       "dataBacked": 5,
-      "endpoints": 36
+      "endpoints": 39
     },
     {
       "capability": "CAP-DESIGNSYSTEM",
@@ -302,8 +302,8 @@
       "ok": true
     },
     "endpoints": {
-      "total": 1690,
-      "attributed": 1690,
+      "total": 1693,
+      "attributed": 1693,
       "ok": true
     },
     "surfaces": [

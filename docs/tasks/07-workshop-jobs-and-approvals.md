@@ -1262,7 +1262,7 @@ Regression lane mapping from source §9:
 **Customer approval shows work without an estimate (Medium)**
 
 - Priority / suggested owner: P2 / Unassigned
-- Status: Open — release/source reproduction required
+- Status: Closed — already built (product owner, 2026-12-27)
 - Workstream / phase: Focused bug fix / Focused four-batch remediation
 - Dependencies: SAL-PARITY; REM-T05
 - Source: FOCUSED SAL-12
@@ -1297,7 +1297,7 @@ Regression lane mapping from source §9:
 **Empty job-card sections use filter copy (Low)**
 
 - Priority / suggested owner: P3 / Unassigned
-- Status: Open — release/source reproduction required
+- Status: Closed — fixed (product owner, 2026-12-27)
 - Workstream / phase: Focused bug fix / Focused four-batch remediation
 - Dependencies: SAL-PARITY
 - Source: FOCUSED SAL-22
@@ -1333,7 +1333,7 @@ Regression lane mapping from source §9:
 **Arabic mobile Job Cards placeholder remains English (Low)**
 
 - Priority / suggested owner: P3 / Unassigned
-- Status: Open — release/source reproduction required
+- Status: Closed — fixed (product owner, 2026-12-27)
 - Workstream / phase: Focused bug fix / Focused four-batch remediation
 - Dependencies: SAL-PARITY
 - Source: FOCUSED SAL-23

@@ -32,6 +32,7 @@ import {
   appointments,
   callLogs,
   customerFeedback,
+  customerNotes,
   customers,
   declinedJobs,
   deliverySignoffs,
@@ -1150,6 +1151,29 @@ export const feedbackContactEraser: DataClassEraser = operationalEraser({
   clear: () => ({ customerName: 'Erased customer' }),
 })
 
+/* ── customer_note ─────────────────────────────────────────────────────────── */
+
+/** What staff wrote about a customer on their profile (0220).
+ *
+ *  **Cleared:** `body`. It is free text about the person, as `customers.notes`
+ *  is, and not the record of a job.
+ *
+ *  **Kept:** that a note was written, by whom and when.
+ *
+ *  **Counted from** `created_at` — a note has no other date. */
+export const customerNoteEraser: DataClassEraser = operationalEraser({
+  dataClass: 'customer_note',
+  sourceTable: 'customer_notes',
+  table: customerNotes,
+  id: customerNotes.id,
+  orgId: customerNotes.orgId,
+  deletedAt: customerNotes.deletedAt,
+  subjectColumn: 'customer_id',
+  subject: customerNotes.customerId,
+  clock: sql`${customerNotes.createdAt}`,
+  clear: () => ({ body: 'Erased note' }),
+})
+
 /* ── loaner_contact ────────────────────────────────────────────────────────── */
 
 /** A courtesy-car agreement.
@@ -1283,6 +1307,7 @@ export const SHIPPED_ERASERS: readonly DataClassEraser[] = [
   estimateContactEraser,
   declinedJobContactEraser,
   feedbackContactEraser,
+  customerNoteEraser,
   loanerContactEraser,
   gatePassContactEraser,
   receptionQueueContactEraser,
