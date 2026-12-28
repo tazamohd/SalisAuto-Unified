@@ -319,7 +319,7 @@ describe('invoices and payments', () => {
       url: '/api/v1/invoices',
       ...json(token, {
         customerName: 'Ahmed Al-Rashid',
-        dueDate: '2026-09-01',
+        dueDate: '2031-12-31',
         lines: [
           { description: 'Brake pads', kind: 'part', qty: 1, unitPriceHalalas },
         ],
@@ -340,7 +340,7 @@ describe('invoices and payments', () => {
     const token = await harness.token('accountant')
     const payload = {
       customerName: 'Idempotent Customer',
-      dueDate: '2026-09-02',
+      dueDate: '2031-12-31',
       lines: [{ description: 'Oil change', kind: 'labour', qty: 1, unitPriceHalalas: 20_000 }],
     }
     const headers = {
@@ -378,7 +378,7 @@ describe('invoices and payments', () => {
       headers,
       payload: {
         customerName: 'A',
-        dueDate: '2026-09-03',
+        dueDate: '2031-12-31',
         lines: [{ description: 'x', kind: 'fee', qty: 1, unitPriceHalalas: 1_000 }],
       },
     })
@@ -388,7 +388,7 @@ describe('invoices and payments', () => {
       headers,
       payload: {
         customerName: 'B',
-        dueDate: '2026-09-03',
+        dueDate: '2031-12-31',
         lines: [{ description: 'x', kind: 'fee', qty: 1, unitPriceHalalas: 9_000 }],
       },
     })
@@ -471,7 +471,7 @@ describe('invoices and payments', () => {
       url: '/api/v1/invoices',
       ...json(token, {
         customerName: 'Neighbour Customer',
-        dueDate: '2026-09-01',
+        dueDate: '2031-12-31',
         lines: [{ description: 'Oil change', kind: 'labour', qty: 1, unitPriceHalalas: 50_000 }],
       }),
     })

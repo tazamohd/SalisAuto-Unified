@@ -7390,8 +7390,8 @@
       "dataSource": [
         "auth/me",
         "org-settings",
-        "org-settings/org",
-        "organization"
+        "organization",
+        "registration"
       ],
       "crud": {
         "create": false,
@@ -8398,7 +8398,8 @@
       "dataBacked": true,
       "dataSource": [
         "accountPayments",
-        "invoices"
+        "invoices",
+        "invoices/summary"
       ],
       "crud": {
         "create": false,

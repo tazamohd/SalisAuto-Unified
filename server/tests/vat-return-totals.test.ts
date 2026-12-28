@@ -67,7 +67,7 @@ async function stamp(table: 'invoices' | 'supplier_bills', id: string, issuedAt:
 async function draftInvoice(netHalalas: number): Promise<{ _id: string; taxHalalas: number }> {
   const res = await call('POST', '/invoices', await h.token('accountant'), {
     customerName: 'VAT Return Totals Customer',
-    dueDate: '2026-12-31',
+    dueDate: '2031-12-31',
     lines: [{ description: 'Service', kind: 'labour', qty: 1, unitPriceHalalas: netHalalas }],
   })
   expect(res.statusCode, res.body).toBe(201)

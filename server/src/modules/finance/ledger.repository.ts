@@ -7,7 +7,7 @@
  *  this file holds only the reads and the one upsert the ledger routes make
  *  themselves.
  */
-import { and, asc, eq, inArray, isNull, sql } from 'drizzle-orm'
+import { and, asc, eq, inArray, isNull, lt, sql } from 'drizzle-orm'
 import { accountJournals, chartOfAccounts, fiscalPeriods, journalEntries, journalLines } from '../../db/schema'
 import type { Tx } from '../../db/tenant'
 
@@ -47,6 +47,33 @@ export function listLines(tx: Tx, entryId: string): Promise<LineRow[]> {
     .from(journalLines)
     .where(and(eq(journalLines.journalEntryId, entryId), isNull(journalLines.deletedAt)))
     .orderBy(asc(journalLines.sort))
+}
+
+/** The bank and cash accounts (`asset_cash`) this entry took money out of, net,
+ *  that now stand below zero. */
+export function listOverdrawnCashAccounts(
+  tx: Tx,
+  entryId: string,
+): Promise<{ code: string; name: string; nameAr: string | null; balanceHalalas: number }[]> {
+  return tx
+    .select({
+      code: chartOfAccounts.code,
+      name: chartOfAccounts.name,
+      nameAr: chartOfAccounts.nameAr,
+      balanceHalalas: chartOfAccounts.balanceHalalas,
+    })
+    .from(journalLines)
+    .innerJoin(chartOfAccounts, eq(chartOfAccounts.id, journalLines.accountId))
+    .where(
+      and(
+        eq(journalLines.journalEntryId, entryId),
+        eq(chartOfAccounts.accountType, 'asset_cash'),
+        lt(chartOfAccounts.balanceHalalas, 0),
+      ),
+    )
+    .groupBy(chartOfAccounts.id)
+    .having(sql`sum(${journalLines.debitHalalas}) < sum(${journalLines.creditHalalas})`)
+    .orderBy(asc(chartOfAccounts.code))
 }
 
 /** The code of the journal with this id — `MISC`, `INV` — when it is live. */

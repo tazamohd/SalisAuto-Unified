@@ -144,7 +144,7 @@ describe('Golden Path 1 · new customer to paid invoice', () => {
       customerId,
       vehicleId,
       customerName,
-      dueDate: '2026-12-31',
+      dueDate: '2031-12-31',
       lines: [line],
     })
     expect(invoice.statusCode, invoice.body).toBe(201)
@@ -258,7 +258,7 @@ describe('Golden Path 1 · new customer to paid invoice', () => {
     const owner = await harness.token('owner')
     const planted = await send('POST', '/invoices', owner, {
       customerName: 'Isolation Probe',
-      dueDate: '2026-12-31',
+      dueDate: '2031-12-31',
       lines: [{ description: 'Probe', kind: 'fee', qty: 1, unitPriceHalalas: 100 }],
     })
     expect(planted.statusCode, planted.body).toBe(201)

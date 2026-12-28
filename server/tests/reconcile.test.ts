@@ -66,7 +66,7 @@ async function invoiceLine(c: { id: string }, name: string): Promise<string> {
     'POST',
     '/invoices',
     owner,
-    { customerId: c.id, customerName: name, dueDate: '2027-06-30', lines: [{ description: 'Service', kind: 'labour', qty: 1, unitPriceHalalas: 10_000 }] },
+    { customerId: c.id, customerName: name, dueDate: '2031-12-31', lines: [{ description: 'Service', kind: 'labour', qty: 1, unitPriceHalalas: 10_000 }] },
     key(),
   )
   expect(created.statusCode, created.body).toBe(201)

@@ -12,7 +12,7 @@
 
 # Domain — CRM and sales
 
-**Status:** GENERATED · **Capability:** CAP-CRM · **Sources as of:** 2026-12-26
+**Status:** GENERATED · **Capability:** CAP-CRM · **Sources as of:** 2026-12-27
 
 ## Purpose and scope
 
@@ -62,15 +62,15 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | Method | Path | Permission | Kind | Idempotent | Tests |
 | --- | --- | --- | --- | --- | --- |
 | GET | `/api/v1/call-center/follow-ups` | callcenter:v | explicit | — | 2 |
-| GET | `/api/v1/call-logs` | callcenter:? | generated | — | 3 |
-| POST | `/api/v1/call-logs` | callcenter:? | generated | — | 3 |
+| GET | `/api/v1/call-logs` | callcenter:? | generated | — | 4 |
+| POST | `/api/v1/call-logs` | callcenter:? | generated | — | 4 |
 | DELETE | `/api/v1/call-logs/:id` | callcenter:? | generated | — | 1 |
-| GET | `/api/v1/call-logs/:id` | callcenter:? | generated | — | 2 |
+| GET | `/api/v1/call-logs/:id` | callcenter:? | generated | — | 3 |
 | PATCH | `/api/v1/call-logs/:id` | callcenter:? | generated | — | 1 |
 | GET | `/api/v1/call-logs/:id/history` | callcenter:v | explicit | — | 1 |
 | POST | `/api/v1/call-logs/bulk-delete` | callcenter:? | generated | — | 1 |
 | POST | `/api/v1/call-logs/bulk-update` | callcenter:? | generated | — | 1 |
-| GET | `/api/v1/call-logs/export` | callcenter:? | generated | — | 2 |
+| GET | `/api/v1/call-logs/export` | callcenter:? | generated | — | 3 |
 | GET | `/api/v1/crm/automation/rules` | crm:v | explicit | — | 1 |
 | POST | `/api/v1/crm/automation/rules` | crm:c | explicit | — | 2 |
 | PATCH | `/api/v1/crm/automation/rules/:id` | crm:e | explicit | — | 1 |
@@ -147,8 +147,8 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/crm/tasks/bulk-delete` | crm:? | generated | — | 2 |
 | POST | `/api/v1/crm/tasks/bulk-update` | crm:? | generated | — | 2 |
 | GET | `/api/v1/crm/tasks/export` | crm:? | generated | — | 2 |
-| GET | `/api/v1/customer-feedback` | crm:? | generated | — | 9 |
-| POST | `/api/v1/customer-feedback` | crm:? | generated | — | 11 |
+| GET | `/api/v1/customer-feedback` | crm:? | generated | — | 10 |
+| POST | `/api/v1/customer-feedback` | crm:? | generated | — | 12 |
 | DELETE | `/api/v1/customer-feedback/:id` | crm:? | generated | — | 2 |
 | GET | `/api/v1/customer-feedback/:id` | crm:? | generated | — | 2 |
 | PATCH | `/api/v1/customer-feedback/:id` | crm:? | generated | — | 2 |

@@ -100,7 +100,7 @@ async function issueInvoice(): Promise<{ _id: string; totalHalalas: number; cust
     owner,
     {
       customerName: 'Moves Test Customer',
-      dueDate: '2026-12-31',
+      dueDate: '2031-12-31',
       lines: [{ description: 'Brake pads', kind: 'part', qty: 2, unitPriceHalalas: 18_500 }],
     },
     key('inv'),
@@ -123,13 +123,13 @@ describe('a customer invoice is an out_invoice move', () => {
     expect(move.status).toBe('posted')
     expect(move.state).toBe('posted')
     expect(move.partner_id).toBe(invoice.customerId)
-    expect(move.invoice_date_due).toBe('2026-12-31')
+    expect(move.invoice_date_due).toBe('2031-12-31')
     expect(move.invoice_date).toMatch(/^\d{4}-\d{2}-\d{2}$/)
     expect(move.reversed_entry_id).toBeNull()
 
     const items = await itemsOf(move.id)
     const receivable = items.find((item) => item.account_code === '1100')!
-    expect(receivable.date_maturity).toBe('2026-12-31')
+    expect(receivable.date_maturity).toBe('2031-12-31')
     expect(receivable.partner_id).toBe(invoice.customerId)
     expect(receivable.name).toBe(`Invoice ${invoice.code}`)
     // The invoice's own twin: not paid, the whole receivable open.
@@ -301,7 +301,7 @@ describe('the presenter shows the new fields', () => {
       moveType: 'out_invoice',
       state: 'posted',
       partnerId: invoice.customerId,
-      invoiceDateDue: '2026-12-31',
+      invoiceDateDue: '2031-12-31',
       reversedEntryId: null,
       paymentState: 'not_paid',
       amountResidualHalalas: invoice.totalHalalas,

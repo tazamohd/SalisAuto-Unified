@@ -100,7 +100,7 @@ async function issued(extra: Record<string, unknown> = {}): Promise<InvoiceWire>
     'POST',
     '/invoices',
     owner,
-    { customerName: 'Moves Customer', dueDate: '2027-06-30', lines: LINES, discountHalalas: 5_000, ...extra },
+    { customerName: 'Moves Customer', dueDate: '2031-12-31', lines: LINES, discountHalalas: 5_000, ...extra },
     crypto.randomUUID(),
   )
   expect(created.statusCode, created.body).toBe(201)
@@ -180,7 +180,7 @@ describe('an issued invoice is a per-line move', () => {
       accountant,
       {
         customerName: 'Override Customer',
-        dueDate: '2027-06-30',
+        dueDate: '2031-12-31',
         lines: [{ description: 'Labour booked as parts', kind: 'labour', qty: 1, unitPriceHalalas: 10_000, incomeAccountId: parts!.id, taxId: await taxId('VAT15S') }],
       },
       crypto.randomUUID(),
@@ -197,7 +197,7 @@ describe('an issued invoice is a per-line move', () => {
       await harness.token('advisor'),
       {
         customerName: 'Override Customer',
-        dueDate: '2027-06-30',
+        dueDate: '2031-12-31',
         lines: [{ description: 'x', kind: 'labour', qty: 1, unitPriceHalalas: 10_000, incomeAccountId: parts!.id }],
       },
       crypto.randomUUID(),
@@ -214,7 +214,7 @@ describe('an issued invoice is a per-line move', () => {
       accountant,
       {
         customerName: 'Override Customer',
-        dueDate: '2027-06-30',
+        dueDate: '2031-12-31',
         lines: [{ description: 'x', kind: 'labour', qty: 1, unitPriceHalalas: 10_000, incomeAccountId: receivable!.id }],
       },
       crypto.randomUUID(),
@@ -245,7 +245,7 @@ describe('a tax whose rate differs from the header rate is refused', () => {
       await harness.token('owner'),
       {
         customerName: 'Rate Customer',
-        dueDate: '2027-06-30',
+        dueDate: '2031-12-31',
         lines: [{ description: 'x', kind: 'labour', qty: 1, unitPriceHalalas: 10_000, taxId: (five.json() as { _id: string })._id }],
       },
       crypto.randomUUID(),
@@ -261,7 +261,7 @@ describe('a tax whose rate differs from the header rate is refused', () => {
       await harness.token('owner'),
       {
         customerName: 'Rate Customer',
-        dueDate: '2027-06-30',
+        dueDate: '2031-12-31',
         lines: [{ description: 'x', kind: 'labour', qty: 1, unitPriceHalalas: 10_000, taxId: await taxId('VAT15P') }],
       },
       crypto.randomUUID(),
@@ -348,7 +348,7 @@ describe('the presenters expose the move and its payment state', () => {
 
   it('shows a draft invoice with no move yet', async () => {
     const owner = await harness.token('owner')
-    const created = await call('POST', '/invoices', owner, { customerName: 'Draft Customer', dueDate: '2027-06-30', lines: LINES }, crypto.randomUUID())
+    const created = await call('POST', '/invoices', owner, { customerName: 'Draft Customer', dueDate: '2031-12-31', lines: LINES }, crypto.randomUUID())
     expect(created.statusCode, created.body).toBe(201)
     expect(created.json()).toMatchObject({ moveId: null, paymentState: null, residualHalalas: null })
   })

@@ -72,7 +72,7 @@ async function taxIdOf(code: string): Promise<{ id: string; accountId: string | 
 
 async function issue(lines: Record<string, unknown>[]): Promise<{ _id: string; taxHalalas: number }> {
   const owner = await harness.token('owner')
-  const created = await call('POST', '/invoices', owner, { customerName: 'Tax Edge Customer', dueDate: '2027-06-30', lines }, crypto.randomUUID())
+  const created = await call('POST', '/invoices', owner, { customerName: 'Tax Edge Customer', dueDate: '2031-12-31', lines }, crypto.randomUUID())
   expect(created.statusCode, created.body).toBe(201)
   const res = await call('POST', `/invoices/${(created.json() as { _id: string })._id}/issue`, owner, {})
   expect(res.statusCode, res.body).toBe(200)

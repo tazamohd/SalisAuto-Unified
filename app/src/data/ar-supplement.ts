@@ -4448,7 +4448,7 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "Scheduled jobs": "المهام المجدولة",
   "Database": "قاعدة البيانات",
   "The alert routes and this screen ship in every build. What the operator configures is the sink, the external checks and the named on-call roster.":
-    "مسارات التنبيه وهذاcreen part of every build. ما يضبطه المشغّل هو الوجهة والفحوص الخارجية وقائمة المستجيبين المسمّاة.",
+    "مسارات التنبيه وهذه الشاشة موجودة في كل إصدار. ما يضبطه المشغّل هو الوجهة والفحوص الخارجية وقائمة المستجيبين المسمّاة.",
   "An absent page or an absent scrape is not a missing feature: this screen separates the code that ships from the configuration an operator turns on.":
     "غياب صفحة أو غياب التقاط ليس نقصًا في الميزة: هذه الشاشة تفصل الشيفرة المضمّنة عن الإعداد الذي يشغّله المشغّل.",
 
@@ -5559,6 +5559,24 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "No estimate chosen": "لم يُختر عرض سعر",
   "Open one from the list of estimates.": "افتح عرض سعر من قائمة عروض الأسعار.",
   "Open one from the list of job cards.": "افتح بطاقة عمل من قائمة بطاقات العمل.",
+  "No customer chosen": "لم يُختر عميل",
+  "Open one from the list of customers.": "افتح عميلًا من قائمة العملاء.",
+  "No vehicle chosen": "لم تُختر مركبة",
+  "Open one from the list of vehicles.": "افتح مركبة من قائمة المركبات.",
+  "No driver chosen": "لم يُختر سائق",
+  "Open one from the list of drivers.": "افتح سائقًا من قائمة السائقين.",
+  "No lead chosen": "لم يُختر عميل محتمل",
+  "Open one from the lead pipeline.": "افتح عميلًا محتملًا من خط أنابيب العملاء المحتملين.",
+  "No fleet chosen": "لم يُختر أسطول",
+  "No supplier bill chosen": "لم تُختر فاتورة مورد",
+  "Open one from Accounts Payable.": "افتح فاتورة من صفحة الذمم الدائنة.",
+  "No purchase order chosen": "لم يُختر أمر شراء",
+  "Open one from the list of purchase orders.": "افتح أمر شراء من قائمة أوامر الشراء.",
+  "Choose a fleet account": "اختر حساب أسطول",
+  "Search fleet accounts": "البحث في حسابات الأساطيل",
+  "Choose the job card to rate": "اختر بطاقة العمل المراد تقييمها",
+  "Search finished job cards": "البحث في بطاقات العمل المنتهية",
+  "Only the latest job cards are listed. Search by number, customer or vehicle to find an older one.": "تُعرض أحدث بطاقات العمل فقط. ابحث بالرقم أو العميل أو المركبة للعثور على بطاقة أقدم.",
 
   /* ── API-044: what is still missing before a replaced part is recorded ── */
   "Enter the part number as invoiced.": "أدخل رقم القطعة كما في الفاتورة.",
