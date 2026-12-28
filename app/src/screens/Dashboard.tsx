@@ -4,6 +4,7 @@ import { PageHeader as CompactHeader } from '@/components/ui/PageHeader'
 import { ErrorState, Loading } from '@/components/ui/States'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
+import { invoiceStatusLabel } from '@/screens/finance/invoice-status'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { useCollection, usePagedCollection } from '@/data/useCollection'
 import type { RoleId } from '@/data/types'
@@ -595,7 +596,7 @@ function AccountantDashboard() {
               </p>
             </div>
             <div className="flex flex-shrink-0 flex-wrap items-center justify-end gap-1.5">
-              <StatusBadge value={inv.status} label={t(inv.status)} />
+              <StatusBadge value={inv.status} label={t(invoiceStatusLabel(inv.status))} />
               {inv.status !== 'overdue' && isLate(inv) ? (
                 <StatusChip tone="attention">{t('Overdue')}</StatusChip>
               ) : null}

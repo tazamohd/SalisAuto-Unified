@@ -33,7 +33,7 @@ const auth = (t: string) => ({ Authorization: `Bearer ${t}` })
 /** A complete, schema-valid invoice. VAT is never sent by the client. */
 const invoiceBody = (customerName: string) => ({
   customerName,
-  dueDate: '2026-09-30',
+  dueDate: '2031-12-31',
   lines: [{ description: 'Oil change', kind: 'labour' as const, qty: 1, unitPriceHalalas: 120_000 }],
 })
 
@@ -130,7 +130,7 @@ describe('write RBAC — gated by action, not just module', () => {
 
 describe('write validation — 400 when the body does not match the schema', () => {
   it('rejects a missing required field', async () => {
-    const res = await api.post('/api/v1/invoices').set(auth(ownerToken)).send({ dueDate: '2026-09-30' })
+    const res = await api.post('/api/v1/invoices').set(auth(ownerToken)).send({ dueDate: '2031-12-31' })
     expect(res.status).toBe(400)
     expect(res.body.error.code).toBe('bad_request')
     expect(res.body.error.field).toBeDefined()

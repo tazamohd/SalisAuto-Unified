@@ -184,7 +184,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/estimate-videos/:id/history` | estimates:v | explicit | — | 1 |
 | GET | `/api/v1/estimate-videos/export` | estimates:? | generated | — | 1 |
 | GET | `/api/v1/estimates` | estimates:? | generated | — | 17 |
-| POST | `/api/v1/estimates` | estimates:c | explicit | — | 37 |
+| POST | `/api/v1/estimates` | estimates:c | explicit | — | 38 |
 | GET | `/api/v1/estimates/:id` | estimates:? | generated | — | 15 |
 | PATCH | `/api/v1/estimates/:id` | estimates:e | explicit | — | 23 |
 | DELETE | `/api/v1/estimates/:id/apply-discount-code` | estimates:c | explicit | — | 2 |
