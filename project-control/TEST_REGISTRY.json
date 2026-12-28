@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-27",
+  "generatedAt": "2026-12-28",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1416,
-    "cases": 13365,
+    "suites": 1419,
+    "cases": 13381,
     "byKind": {
       "INVENTORY_INTEGRITY": 504,
       "ACCESSIBILITY": 22,
       "E2E": 1002,
       "FINANCIAL_INTEGRITY": 955,
       "SECURITY": 365,
-      "UNIT_OR_API": 9722,
+      "UNIT_OR_API": 9738,
       "DATA_FIDELITY": 27,
       "CONTRACT": 768
     }
@@ -10630,6 +10630,26 @@
       ]
     },
     {
+      "id": "TS-APP-TESTS-COMPONENT-APPOINTMENTS-LIST-TEST-TSX",
+      "file": "app/tests/component/appointments-list.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "the bookings list from the server"
+      ],
+      "cases": [
+        "opens on today and what comes next, by day, with past bookings one choice away",
+        "pages the list and shows the counts of every page",
+        "sends the search to the server, from the first page, for the rows and the counts",
+        "works on a phone in Arabic"
+      ],
+      "caseCount": 4,
+      "touches": [],
+      "touchesRoles": [
+        "frontdesk"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-COMPONENT-APPOINTMENTS-PORT-TEST-TSX",
       "file": "app/tests/component/appointments-port.test.tsx",
       "kind": "UNIT_OR_API",
@@ -11053,12 +11073,13 @@
         "BayPicker"
       ],
       "cases": [
+        "asks for the name to be typed with no bay, and shows the list as soon as one exists",
         "lists active bays with Arabic and English labels, hides blocked ones, and submits name + id",
         "keeps the bay that was picked when another bay has the same name",
         "puts the Arabic name first when the session language is Arabic",
         "is the bay picker the Appointments screen shows on its booking form"
       ],
-      "caseCount": 4,
+      "caseCount": 5,
       "touches": [],
       "touchesRoles": [
         "advisor"
@@ -33051,6 +33072,42 @@
       ],
       "touchesRoles": [
         "manager"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-APPOINTMENT-LIST-TEST-TS",
+      "file": "server/tests/appointment-list.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "the order of the list",
+        "pages and counts"
+      ],
+      "cases": [
+        "runs by day and then by time, soonest first, and newest first when reversed",
+        "refuses a bound that is not a date",
+        "puts the 26th booking on page 2 and still counts it",
+        "counts for the list filter, keeping every status beside the chosen one",
+        "never mixes two organizations",
+        "refuses a role without appointments"
+      ],
+      "caseCount": 6,
+      "touches": [
+        {
+          "method": "GET",
+          "path": "/appointments",
+          "norm": "appointments"
+        },
+        {
+          "method": "GET",
+          "path": "/appointments/counts",
+          "norm": "appointments/counts"
+        }
+      ],
+      "touchesRoles": [
+        "frontdesk",
+        "owner",
+        "accountant"
       ]
     },
     {
@@ -64043,6 +64100,52 @@
         "customer",
         "owner",
         "qc"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-TECHNICIAN-BOOKINGS-TEST-TS",
+      "file": "server/tests/technician-bookings.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "what a technician sees",
+        "what everyone else sees is as before"
+      ],
+      "cases": [
+        "lists the bookings given to them and the ones they made, and no others",
+        "answers 404 for every other booking, and counts only their own",
+        "changes nothing of a colleague, even below the routes",
+        "shows a customer only their own",
+        "still refuses a role without appointments"
+      ],
+      "caseCount": 5,
+      "touches": [
+        {
+          "method": "GET",
+          "path": "/appointments",
+          "norm": "appointments"
+        },
+        {
+          "method": "GET",
+          "path": "/appointments/${booking[name]}",
+          "norm": "appointments/*"
+        },
+        {
+          "method": "GET",
+          "path": "/appointments/counts",
+          "norm": "appointments/counts"
+        }
+      ],
+      "touchesRoles": [
+        "technician",
+        "owner",
+        "superadmin",
+        "manager",
+        "advisor",
+        "frontdesk",
+        "callcenter",
+        "customer",
+        "accountant"
       ]
     },
     {

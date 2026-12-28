@@ -5586,4 +5586,9 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "The labour warranty cannot end before the warranty starts.": "لا يمكن أن ينتهي ضمان العمل قبل بداية الضمان.",
   "A part cannot be manufactured after its warranty starts.": "لا يمكن أن يكون تاريخ تصنيع القطعة بعد بداية ضمانها.",
   "No suppliers on file. Add one under Procurement first.": "لا يوجد موردون مسجلون. أضف موردًا من قسم المشتريات أولًا.",
+
+  /* ── RD6: the bookings list ── */
+  "Today and upcoming": "اليوم والقادم",
+  "Past bookings": "الحجوزات السابقة",
+  "Search bookings": "البحث في الحجوزات",
 }

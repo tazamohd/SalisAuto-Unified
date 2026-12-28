@@ -13,9 +13,11 @@ import {
   eq,
   exists,
   getTableColumns,
+  gte,
   ilike,
   inArray,
   isNull,
+  lt,
   or,
   sql,
   type SQL,
@@ -80,12 +82,26 @@ export interface ListResult {
  *  and not a guess, however deep the caller has paged. */
 export const COUNT_CEILING = 5_000
 
-export async function listRows(
+/** A bound is compared as a date, so it must be a real one: `2026-02-30`
+ *  would otherwise reach PostgreSQL and come back as a 500. */
+function dayBound(value: string | number | boolean, field: string): string {
+  const day = String(value)
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || Number.isNaN(Date.parse(`${day}T00:00:00Z`)) ||
+      new Date(`${day}T00:00:00Z`).toISOString().slice(0, 10) !== day) {
+    throw badRequest(`"${day}" is not a date (YYYY-MM-DD).`, field)
+  }
+  return day
+}
+
+/** Which rows a list query names: soft delete, search, filters and the
+ *  route's own predicates. A list and the counts beside it share it, so the
+ *  two cannot disagree. */
+export function listConditions(
   tx: Tx,
   def: CollectionDef,
   query: ListQuery,
   options: ListOptions = {},
-): Promise<ListResult> {
+): SQL | undefined {
   const cols = columnsOf(def)
   const conditions: SQL[] = [...(options.extra ?? [])]
 
@@ -138,6 +154,13 @@ export async function listRows(
   }
 
   for (const [field, value] of Object.entries(query.filter ?? {})) {
+    const bound = def.dateBounds?.[field]
+    if (bound) {
+      const col = column(def, bound.column)
+      const day = dayBound(value as string | number | boolean, field)
+      conditions.push(bound.op === 'from' ? gte(col, day) : lt(col, day))
+      continue
+    }
     if (!def.filterable.includes(field)) {
       throw badRequest(`"${field}" cannot be filtered on this collection.`, field)
     }
@@ -156,10 +179,26 @@ export async function listRows(
     conditions.push(eq(col, coerce(col, value as string | number | boolean)))
   }
 
-  const where = conditions.length > 0 ? and(...conditions) : undefined
+  return conditions.length > 0 ? and(...conditions) : undefined
+}
+
+export async function listRows(
+  tx: Tx,
+  def: CollectionDef,
+  query: ListQuery,
+  options: ListOptions = {},
+): Promise<ListResult> {
+  const cols = columnsOf(def)
+  const where = listConditions(tx, def, query, options)
 
   const sort = parseSort(def, query.sort)
-  const sortColumn = column(def, sort.column)
+  const direction = sort.dir === 'asc' ? asc : desc
+  const secondary = def.thenBy?.[sort.column]
+  const order = [
+    direction(column(def, sort.column)),
+    ...(secondary ? [direction(column(def, secondary))] : []),
+    asc(cols.id as PgColumn),
+  ]
 
   const offset = (query.page - 1) * query.pageSize
   /* Count no further than the ceiling (plus the one row that says "there is
@@ -177,25 +216,11 @@ export async function listRows(
   const totalIsLowerBound = counted > ceiling
   const total = totalIsLowerBound ? ceiling : counted
 
-  /* The default order can name a tie-breaker after its first column — an
-   * appointment is a day and a time, and ordering by the minute alone puts
-   * tomorrow morning above today afternoon. An explicit `?sort=` keeps its
-   * single column; the id still breaks any remaining tie so paging is
-   * stable. */
-  const orderBy = [
-    sort.dir === 'asc' ? asc(sortColumn) : desc(sortColumn),
-    ...(sort.then ?? []).map((tie) => {
-      const tieColumn = column(def, tie.column)
-      return tie.dir === 'asc' ? asc(tieColumn) : desc(tieColumn)
-    }),
-    asc(cols.id as PgColumn),
-  ]
-
   const rows = (await tx
     .select()
     .from(def.table)
     .where(where)
-    .orderBy(...orderBy)
+    .orderBy(...order)
     .limit(query.pageSize)
     .offset(offset)) as unknown as Record<string, unknown>[]
 
