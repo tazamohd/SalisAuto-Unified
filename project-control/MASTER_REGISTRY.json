@@ -38,7 +38,7 @@
     "crudDelete": 48,
     "unregisteredDesigns": 0,
     "orphanScreenFiles": 0,
-    "productionReady": 369
+    "productionReady": 368
   },
   "unregisteredDesigns": [],
   "orphanScreenFiles": [],
@@ -18596,8 +18596,8 @@
       "purpose": "Routed with no session: reached from a link or a display, ungated by design.",
       "desktop": "DONE",
       "tablet": "DONE",
-      "mobile": "DONE",
-      "responsive": "DONE",
+      "mobile": "PARTIAL",
+      "responsive": "PARTIAL",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
@@ -18635,7 +18635,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "PRODUCTION_READY",
+      "status": "TESTED",
       "blockers": [],
       "dependencies": [],
       "evidence": [],

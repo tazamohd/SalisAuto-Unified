@@ -32,7 +32,7 @@ import {
   type DraftState,
   type LinkChannel,
 } from './approval-link-channels'
-import { APPROVAL_LINK_OUTCOME_TEXT, approvalLinkDeliveryKind } from './approval-link-delivery'
+import { APPROVAL_LINK_OUTCOME_TEXT, CODE_UNAVAILABLE_TEXT, approvalLinkDeliveryKind } from './approval-link-delivery'
 
 interface EstimateApprovalState extends SignatureFields {
   _id?: string
@@ -168,10 +168,14 @@ export function EstimateCustomerPanel({
               <StatusChip tone="done" icon={<Icon name="Check" size={12} />}>
                 {t('Signed')} · <span dir="ltr">{formatDate(estimate.customerSignedAt as string, language, DATE_TIME)}</span>
               </StatusChip>
+            ) : deliveryKind === 'sent' ? (
+              <StatusChip tone="progress" icon={<Icon name="Send" size={12} />}>{t('Link sent')}</StatusChip>
             ) : issued ? (
-              <StatusChip tone="progress" icon={<Icon name={deliveryKind === 'sent' ? 'Send' : 'Link'} size={12} />}>
-                {deliveryKind === 'sent' ? t('Link sent') : t('Link created')}
-              </StatusChip>
+              /* A link nobody was sent: it exists, and the signature still waits. */
+              <span className="flex flex-wrap items-center gap-2">
+                <StatusChip tone="progress" icon={<Icon name="Link" size={12} />}>{t('Link created')}</StatusChip>
+                <StatusChip tone="attention" icon={<Icon name="Clock" size={12} />}>{t('Waiting')}</StatusChip>
+              </span>
             ) : (
               <StatusChip tone="attention" icon={<Icon name="Clock" size={12} />}>{t('Waiting')}</StatusChip>
             )}
@@ -262,6 +266,12 @@ export function EstimateCustomerPanel({
                       className="mt-0.5 flex-shrink-0"
                     />
                     {t(APPROVAL_LINK_OUTCOME_TEXT[issued.delivery.outcome])}
+                  </p>
+                ) : null}
+                {issued.codeAvailable === false ? (
+                  <p role="note" className="m-0 flex items-start gap-1.5 text-sm text-salis-orange-ink">
+                    <Icon name="AlertTriangle" size={16} className="mt-0.5 flex-shrink-0" />
+                    <span>{t(CODE_UNAVAILABLE_TEXT)}</span>
                   </p>
                 ) : null}
                 {retryChannel && maySend ? (

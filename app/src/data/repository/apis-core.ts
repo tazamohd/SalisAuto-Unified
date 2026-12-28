@@ -657,10 +657,21 @@ export interface ApprovalLinkIssued {
   /** Present when the link was sent to the customer: the channel, and what the
    *  messaging boundary answered — an acceptance at best, never a delivery. */
   delivery?: { channel: 'sms' | 'whatsapp'; outcome: ApprovalLinkDeliveryOutcome } | null
+  /** Whether the one-time code the link asks for can be texted. False: the
+   *  customer can read the estimate there but cannot sign it. */
+  codeAvailable?: boolean
 }
 
 /** Mirrors `approvalLinkDeliveryOutcome` in `packages/contract/src/entities/approval.ts`. */
-export type ApprovalLinkDeliveryOutcome = 'accepted' | 'sent_mock' | 'unavailable' | 'opted_out' | 'no_phone' | 'failed'
+export type ApprovalLinkDeliveryOutcome =
+  | 'accepted'
+  | 'sent_mock'
+  | 'unavailable'
+  | 'channel_unavailable'
+  | 'test_blocked'
+  | 'opted_out'
+  | 'no_phone'
+  | 'failed'
 
 /** The totals of a partial selection, as `POST /public/estimates/:token/quote` computes them. */
 export interface PublicQuote {
@@ -735,10 +746,11 @@ export interface PublicSignResult {
   action: 'approve' | 'reject' | 'request_changes'
   /** On `approve` this is still the pre-sign status (normally `sent`): the
    *  customer's acceptance is not the workshop's approval. */
-  estimateStatus: 'draft' | 'sent' | 'approved' | 'rejected' | 'expired'
+  estimateStatus?: 'draft' | 'sent' | 'approved' | 'rejected' | 'expired'
   /** The estimate total after the sign — on a partial acceptance, the total of
-   *  the accepted lines. */
-  totalHalalas: number
+   *  the accepted lines. Both are absent when a repeat of the same answer
+   *  is told what is already recorded. */
+  totalHalalas?: number
   evidenceId: string
 }
 
@@ -816,6 +828,14 @@ export interface PublicEstimateApi {
   quote(token: string, acceptedLineIds: readonly string[]): Promise<PublicQuote>
 }
 
+/** A code that did not verify is answered 401 or 410 with `{ verified: false }`:
+ *  a verdict for the screen to word, not a failed request. */
+const isCodeVerdict = (status: number, body: unknown): boolean =>
+  (status === 401 || status === 410) &&
+  typeof body === 'object' &&
+  body !== null &&
+  (body as { verified?: unknown }).verified === false
+
 export function createPublicEstimateApi(baseUrl: string): PublicEstimateApi {
   const root = baseUrl.replace(/\/$/, '')
   const est = (token: string) => `${root}/public/estimates/${encodeURIComponent(token)}`
@@ -838,6 +858,7 @@ export function createPublicEstimateApi(baseUrl: string): PublicEstimateApi {
       return request(`${est(token)}/verify-otp`, {
         method: 'POST',
         body: JSON.stringify({ challengeId, code }),
+        acceptBody: isCodeVerdict,
       })
     },
     async sign(token, body) {
@@ -866,11 +887,7 @@ export function createEstimateOtpApi(baseUrl: string): EstimateOtpApi {
       return request(`${estimate(estimateId)}/verify-approval-otp`, {
         method: 'POST',
         body: JSON.stringify({ challengeId, code }),
-        acceptBody: (status, body) =>
-          (status === 401 || status === 410) &&
-          typeof body === 'object' &&
-          body !== null &&
-          (body as { verified?: unknown }).verified === false,
+        acceptBody: isCodeVerdict,
       })
     },
     async sign(estimateId, body) {

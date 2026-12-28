@@ -182,8 +182,8 @@ export function registerEstimateOtpRoutes(app: FastifyInstance, deps: RouteDeps)
       /* Bound to this estimate on its own row channel (DEF-004); still
        * delivered as an SMS below. */
       /* Refuse before the row exists: a committed challenge starts the resend
-       * cooldown, so an unconfigured transport must not leave one behind. */
-      assertCanDeliver(app.auth.transport, 'sms')
+       * cooldown, so a refusal known in advance must not leave one behind. */
+      assertCanDeliver(app.auth.transport, 'sms', phone)
       const challenge = await issueBoundChallengeOnAuthPlane(
         deps.db,
         { destination: phone, binding: { purpose: 'estimate_approval', subjectId: estimateId } },

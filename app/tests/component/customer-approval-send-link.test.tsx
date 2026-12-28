@@ -366,3 +366,40 @@ describe('CustomerApproval — Send approval link', () => {
     expect(screen.getByRole('button', { name: arabic('Copy link') })).toBeInTheDocument()
   })
 })
+
+describe('CustomerApproval — when codes cannot be texted', () => {
+  const RAW = 'One-time codes cannot be delivered. Phone codes need MESSAGING_TRANSPORT=unifonic and MESSAGING_PROVIDER_TOKEN.'
+  const refuse = (messages?: { en: string; ar: string }) => {
+    wire.estimateGet = () => Promise.resolve({ ...SENT_ESTIMATE, _version: 2 })
+    wire.otpRequest.mockRejectedValue(new RepositoryError('external_dependency_unavailable', RAW, { status: 503, messages }))
+  }
+
+  it('points staff to the counter and never shows the server configuration text', async () => {
+    refuse()
+    renderWithProviders(<CustomerApproval />, { role: 'advisor', route: '/customer-approval?estimate=EST-9001' })
+    await userEvent.click(await screen.findByRole('button', { name: /Send one-time code/ }))
+    expect(await screen.findByText('SMS not connected')).toBeInTheDocument()
+    expect(screen.getByText(/Take the customer's answer in person or by phone/)).toBeInTheDocument()
+    expect(screen.queryByText(/MESSAGING_TRANSPORT/)).toBeNull()
+  })
+
+  it('shows the reason the server gave in the reader’s language', async () => {
+    refuse({ en: 'This is a test environment.', ar: 'هذه بيئة اختبار.' })
+    renderWithProviders(<CustomerApproval />, { role: 'advisor', language: 'ar', route: '/customer-approval?estimate=EST-9001' })
+    await userEvent.click(await screen.findByRole('button', { name: arabic('Send one-time code') }))
+    expect(await screen.findByText('هذه بيئة اختبار.')).toBeInTheDocument()
+  })
+})
+
+describe('CustomerApproval — opened with no estimate', () => {
+  it('sends staff to the estimates list', () => {
+    renderWithProviders(<CustomerApproval />, { role: 'advisor', route: '/customer-approval' })
+    expect(screen.getByRole('link', { name: 'Go to estimates' })).toHaveAttribute('href', expect.stringMatching(/\/estimates$/))
+  })
+
+  it('tells a customer to ask for a new link, and shows no staff list', () => {
+    renderWithProviders(<CustomerApproval />, { role: 'customer', route: '/customer-approval' })
+    expect(screen.getByText(/Ask your advisor to send you a new link/)).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Go to estimates' })).toBeNull()
+  })
+})

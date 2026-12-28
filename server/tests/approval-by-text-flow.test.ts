@@ -25,13 +25,15 @@ let sms: LiveSms
 let advisor: string
 let manager: string
 let workshop: string
+/** One number per estimate, all on the server's list of test recipients. */
+const PHONES = Array.from({ length: 30 }, (_, i) => `+9665${String(Date.now()).slice(-5)}${String(i + 1).padStart(3, '0')}`)
 let phones = 0
 
 const PADS = { description: 'Brake pads', kind: 'part', qty: 1, unitPriceHalalas: 120_000 }
 const WIPERS = { description: 'Wiper blades', kind: 'part', qty: 2, unitPriceHalalas: 9_000 }
 
 beforeAll(async () => {
-  sms = await startLiveSms()
+  sms = await startLiveSms(PHONES)
   advisor = await sms.harness.token('advisor')
   manager = await sms.harness.token('manager')
   const [org] = await inOrg((tx) => tx.execute(sql`select name from organizations where id = ${SEED.orgId}`)) as unknown as { name: string }[]
@@ -76,7 +78,8 @@ interface Quote {
 
 /** A card at the estimate stage with a two-line draft, each on its own phone. */
 async function quoted(): Promise<Quote> {
-  const phone = `+9665${String(Date.now()).slice(-5)}${String(++phones).padStart(3, '0')}`
+  const phone = PHONES[phones++]
+  if (!phone) throw new Error('PHONES has no number left for another estimate')
   const customerName = `Text flow ${ulid()}`
   const customer = await ok<{ _id: string }>(send('POST', '/customers', { name: customerName, phone }, advisor), 201)
   const card = { customerId: customer._id, customerName, vehicleLabel: 'Toyota Camry 2022' }
@@ -257,9 +260,11 @@ describe('what is refused', () => {
     const token = await sendLink(quote)
     const { challengeId } = await ok<{ challengeId: string }>(requestCode(token), 202)
     await ok(verify(token, challengeId, sms.codeTo(quote.phone)))
-    await ok(sign(token, challengeId))
-    const again = await sign(token, challengeId)
-    expect(again.statusCode, again.body).toBe(410)
+    const first = await ok<{ evidenceId: string }>(sign(token, challengeId))
+    /* The same answer again is told what is on record, and records nothing. */
+    expect(await ok(sign(token, challengeId))).toEqual({ action: 'approve', evidenceId: first.evidenceId })
+    const other = await sign(token, challengeId, [quote.lineIds.pads])
+    expect(other.statusCode, other.body).toBe(410)
     expect((await requestCode(token)).statusCode).toBe(410)
   })
 

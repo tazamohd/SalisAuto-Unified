@@ -609,10 +609,32 @@ async function main() {
     }),
   })
   const resigned = await json(resignRes)
+  // A repeat of the same answer (a double press, a retried request) is the
+  // answer already on record, not a second one and not an error.
   check(
-    'signing the spent link again is refused 410 link_used',
-    resignRes.status === 410 && resigned?.error?.code === 'link_used',
-    `status ${resignRes.status} ${resigned?.error?.code}`,
+    'repeating the same answer returns the recorded one, no second acceptance',
+    resignRes.status === 200 && resigned?.action === 'approve' && resigned?.evidenceId === signed?.evidenceId,
+    `status ${resignRes.status} evidence ${resigned?.evidenceId === signed?.evidenceId}`,
+  )
+
+  const otherAnswerRes = await fetch(`${BASE}/public/estimates/${encodeURIComponent(link.token)}/sign`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', accept: 'application/json' },
+    body: JSON.stringify({
+      action: 'reject',
+      reason: 'Too expensive',
+      reasonCategory: 'cost',
+      signatureShape: 'typed',
+      fullName: journeyCustomer.name,
+      consent: true,
+      challengeId: otp.challengeId,
+    }),
+  })
+  const otherAnswer = await json(otherAnswerRes)
+  check(
+    'a different answer on the spent link is refused 410 link_used',
+    otherAnswerRes.status === 410 && otherAnswer?.error?.code === 'link_used',
+    `status ${otherAnswerRes.status} ${otherAnswer?.error?.code}`,
   )
 
   // The shop's approval is a different decision by a different person: the

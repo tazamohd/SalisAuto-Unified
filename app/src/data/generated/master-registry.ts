@@ -3,7 +3,7 @@
 // from this, so a capability cannot exist without appearing in coverage.
 import type { RegistryEntry } from '../registry-types'
 
-export const REGISTRY_GENERATED_AT = '2026-12-27'
+export const REGISTRY_GENERATED_AT = '2026-12-28'
 
 export const REGISTRY: readonly RegistryEntry[] = [
   {
@@ -5159,7 +5159,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "portals",
     "owner": "16",
     "mobileType": "B-responsive",
-    "status": "PRODUCTION_READY",
+    "status": "TESTED",
     "flags": [],
     "inNav": false,
     "designSource": "project/workshop-flow/CustomerEstimate.dc.html",

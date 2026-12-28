@@ -16,7 +16,7 @@ import {
   useLinkChannels,
   type LinkChannel,
 } from './approval-link-channels'
-import { APPROVAL_LINK_OUTCOME_TEXT, approvalLinkDeliveryKind } from './approval-link-delivery'
+import { APPROVAL_LINK_OUTCOME_TEXT, CODE_UNAVAILABLE_TEXT, approvalLinkDeliveryKind } from './approval-link-delivery'
 
 /** Staff-only remote link dispatch (`estimates:e`), shown alongside the
  *  in-person OTP flow. The customer still opens the link, requests and enters
@@ -166,6 +166,13 @@ export function SendApprovalLinkCard({
                     className="mt-0.5 flex-shrink-0"
                   />
                   <span>{t(APPROVAL_LINK_OUTCOME_TEXT[issued.delivery.outcome])}</span>
+                </p>
+              ) : null}
+
+              {issued.codeAvailable === false ? (
+                <p role="note" className="m-0 flex items-start gap-1.5 text-xs text-salis-orange-ink">
+                  <Icon name="AlertTriangle" size={15} className="mt-0.5 flex-shrink-0" />
+                  <span>{t(CODE_UNAVAILABLE_TEXT)}</span>
                 </p>
               ) : null}
 

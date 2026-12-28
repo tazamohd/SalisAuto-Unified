@@ -516,6 +516,20 @@ describe('findings 7, 8 and 9: the reminder worker', () => {
     expect(transport.messagesFor(phone)[0]).toMatch(/ within 1 hours\.$/)
   })
 
+  it('sends nothing once the customer signed at the counter, or the estimate changed since the link', async () => {
+    const phone = await freshPhone()
+    const signed = await freshEstimate()
+    const changed = await freshEstimate()
+    const links = [await issue(signed.id), await issue(changed.id)]
+    for (const link of links) await backdate(link.id, 9)
+    await inSeedOrg((tx) => tx.execute(sql`update estimates set customer_signed_at = now(), customer_signature_channel = 'sms' where id = ${signed.id}`))
+    await inSeedOrg((tx) => tx.execute(sql`update estimates set version = version + 1 where id = ${changed.id}`))
+
+    await tick()
+    expect(transport.messagesFor(phone)).toEqual([])
+    for (const link of links) expect((await linkRow(link.id)).reminderCount).toBe(0)
+  })
+
   it('leaves the old token live when the provider refuses the reminder', async () => {
     const phone = await freshPhone()
     const est = await freshEstimate()

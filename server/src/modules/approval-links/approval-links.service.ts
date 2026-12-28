@@ -16,6 +16,7 @@ import type { RequestMeta } from '../../http/context'
 import { badRequest, conflict, notFound, ruleViolated } from '../../http/errors'
 import { MessagingUnavailable, type MessagingTransport } from '../../integrations/messaging'
 import { renderEstimateReadySms, renderEstimateReadyWhatsapp, unregisteredApprovalBase } from '../../integrations/templates'
+import { RecipientNotAllowed } from '../../integrations/test-recipients'
 import { mayContact } from '../../notifications/customer-preferences'
 import { issueLink, revokeLink, type IssuedLink } from '../../services/approval-link-service'
 import { ESTIMATE_ALREADY_SIGNED, ESTIMATE_LAPSED } from '../estimates/refusals'
@@ -124,7 +125,9 @@ export async function deliverLink(
     })
     return result.mock ? 'sent_mock' : 'accepted'
   } catch (error) {
-    if (error instanceof MessagingUnavailable) return 'unavailable'
+    if (error instanceof RecipientNotAllowed) return 'test_blocked'
+    /* A configured transport that refuses this way refused the channel. */
+    if (error instanceof MessagingUnavailable) return deps.messaging.configured ? 'channel_unavailable' : 'unavailable'
     /* The reason only, never the text: it carries the link. */
     log?.warn({ linkId: link.id, reason: error instanceof Error ? error.message : String(error) }, 'approval link not sent')
     return 'failed'

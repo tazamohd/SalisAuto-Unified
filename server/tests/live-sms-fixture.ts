@@ -38,7 +38,9 @@ export interface LiveSms {
   close(): Promise<void>
 }
 
-export async function startLiveSms(): Promise<LiveSms> {
+/** `testRecipients`: the numbers a test texts. Outside production the server
+ *  refuses every other one before the provider is called. */
+export async function startLiveSms(testRecipients: readonly string[]): Promise<LiveSms> {
   const texts: SentText[] = []
   const realFetch = globalThis.fetch
   globalThis.fetch = (async (input: string | URL | Request, init?: RequestInit) => {
@@ -70,6 +72,7 @@ export async function startLiveSms(): Promise<LiveSms> {
         MSEGAT_API_KEY: 'not-a-real-key',
         MSEGAT_SENDER: 'SALIS',
         MSEGAT_API_BASE: PROVIDER,
+        MESSAGING_TEST_RECIPIENTS: testRecipients.join(','),
       }),
     })
   } catch (error) {

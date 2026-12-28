@@ -21,6 +21,7 @@ Environments, deployment, observability, backup, runbooks.
 | [`BRANCH_PROTECTION.md`](BRANCH_PROTECTION.md) | Branch protection for main | authored |
 | [`DEPLOY_ROLLBACK_REHEARSAL.md`](DEPLOY_ROLLBACK_REHEARSAL.md) | Deployment, migration, rollback and recovery — the staging procedure set | authored |
 | [`ENVIRONMENTS_AND_DEPLOYMENT.md`](ENVIRONMENTS_AND_DEPLOYMENT.md) | Environments and deployment | authored |
+| [`ESTIMATE_APPROVAL_STAGING_TEST.md`](ESTIMATE_APPROVAL_STAGING_TEST.md) | How to prove the estimate approval journey on staging safely | authored |
 | [`GITHUB_ACTIONS_OUTAGE_DEF-091.md`](GITHUB_ACTIONS_OUTAGE_DEF-091.md) | GitHub Actions outage on this repository — DEF-091 support package | authored |
 | [`GO_LIVE_RUNBOOK.md`](GO_LIVE_RUNBOOK.md) | Go-live runbook | authored |
 | [`INVENTORY_VALUATION_AND_SKU_CORRECTIONS.md`](INVENTORY_VALUATION_AND_SKU_CORRECTIONS.md) | Inventory valuation reconciliation and existing-data corrections | authored |

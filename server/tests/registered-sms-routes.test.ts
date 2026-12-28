@@ -16,7 +16,7 @@ import { tokenFor } from './signing-fixtures'
 let sms: LiveSms
 
 beforeAll(async () => {
-  sms = await startLiveSms()
+  sms = await startLiveSms(['+966500007002', '+966500007003', '+966500007005', '+966500007018'])
 }, 120_000)
 
 afterAll(async () => {
