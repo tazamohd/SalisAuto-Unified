@@ -189,6 +189,11 @@ const schema = z.object({
    *  campaigns. The OTP resend throttle is per destination per minute; this is
    *  the ceiling above it that stops a number being used to run up a bill. */
   MESSAGING_PER_NUMBER_PER_HOUR: count(5, 1000),
+  /** Outside `APP_ENV=production`, the only phone numbers a live SMS or WhatsApp
+   *  client may reach, comma-separated. Empty means none, so a provider
+   *  connected on stage cannot text a customer. Must stay empty in production,
+   *  which refuses to boot with it set (`integrations/test-recipients.ts`). */
+  MESSAGING_TEST_RECIPIENTS: z.string().default(''),
   /** The language a message goes out in when the caller does not say. */
   MESSAGING_DEFAULT_LOCALE: z.enum(['ar', 'en']).default('ar'),
 

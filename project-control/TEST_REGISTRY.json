@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1435,
-    "cases": 13674,
+    "suites": 1437,
+    "cases": 13709,
     "byKind": {
       "INVENTORY_INTEGRITY": 516,
       "ACCESSIBILITY": 22,
       "E2E": 1003,
       "FINANCIAL_INTEGRITY": 964,
       "SECURITY": 366,
-      "UNIT_OR_API": 9997,
+      "UNIT_OR_API": 10032,
       "DATA_FIDELITY": 27,
       "CONTRACT": 779
     }
@@ -2382,6 +2382,11 @@
           "method": "GET",
           "path": "/api/v1/customers",
           "norm": "customers"
+        },
+        {
+          "method": null,
+          "path": "/issue-approval-link",
+          "norm": "issue-approval-link"
         },
         {
           "method": "GET",
@@ -12845,7 +12850,9 @@
       "kind": "UNIT_OR_API",
       "surface": "app",
       "describes": [
-        "CustomerApproval — Send approval link"
+        "CustomerApproval — Send approval link",
+        "CustomerApproval — when codes cannot be texted",
+        "CustomerApproval — opened with no estimate"
       ],
       "cases": [
         "lets staff with estimates:e send via WhatsApp or SMS alongside the in-person OTP flow without bypassing OTP",
@@ -12854,9 +12861,13 @@
         "falls back cleanly when navigator.clipboard is unavailable",
         "shows an error alert if the approval-links API refuses the request",
         "hides Send approval link for shop-approved, customer-signed, rejected, or expired estimates while keeping OTP open for shop-approved unsigned estimates",
-        "renders the Send approval link option in Arabic/RTL and on mobile viewports"
+        "renders the Send approval link option in Arabic/RTL and on mobile viewports",
+        "points staff to the counter and never shows the server configuration text",
+        "shows the reason the server gave in the reader’s language",
+        "sends staff to the estimates list",
+        "tells a customer to ask for a new link, and shows no staff list"
       ],
-      "caseCount": 7,
+      "caseCount": 11,
       "touches": [
         {
           "method": null,
@@ -16734,17 +16745,22 @@
       "describes": [
         "per-line acceptance on the approval link",
         "after the decision",
-        "a link that can no longer be used"
+        "a link that can no longer be used",
+        "the one-time code on the approval link"
       ],
       "cases": [
         "sends only the lines left ticked, and shows the accepted total afterwards",
+        "shows the total the customer accepted when a retry is answered without one",
         "sends every line when none is excluded",
         "refuses to send an approval with every line excluded",
         "keeps the page and shows the server’s reason when the sign is refused",
         "words the partial total through t(), keeping both amounts in Arabic",
-        "says a decline went to the workshop, without promising a collection booking"
+        "says a decline went to the workshop, without promising a collection booking",
+        "words a wrong code with the attempts left and keeps the box open",
+        "tells the customer to call the workshop when codes cannot be sent, not which setting is missing",
+        "goes back to the code step when the link no longer holds the proven code"
       ],
-      "caseCount": 6,
+      "caseCount": 10,
       "touches": [
         {
           "method": null,
@@ -28777,7 +28793,8 @@
       "describes": [
         "estimate OTP — request",
         "estimate OTP — verify",
-        "estimate OTP — sign (DF-007 step 3)"
+        "estimate OTP — sign (DF-007 step 3)",
+        "the public approval link — verify"
       ],
       "cases": [
         "POSTs {} to the encoded estimate path",
@@ -28789,9 +28806,10 @@
         "still rejects a 401 that carries the error envelope (no session)",
         "POSTs the signature with the proven challenge to customer-sign",
         "rejects an unverified or outlived challenge as the 400 it is",
-        "rejects a replayed challenge as the 409 conflict it is"
+        "rejects a replayed challenge as the 409 conflict it is",
+        "still rejects a 410 that says the link itself is spent"
       ],
-      "caseCount": 10,
+      "caseCount": 11,
       "touches": [],
       "touchesRoles": []
     },
@@ -30324,10 +30342,12 @@
         "shows what repair is still waiting for",
         "sends the link on the chosen channel and says the provider accepted it",
         "tells the advisor to copy the link when messaging is not set up",
+        "does not call an unsent link sent, and points to the counter when no code can be texted",
+        "says nothing about codes when they can be texted",
         "offers nothing to send once the estimate is approved and signed",
         "does not let a role without estimate edit send a link"
       ],
-      "caseCount": 5,
+      "caseCount": 7,
       "touches": [],
       "touchesRoles": [
         "advisor",
@@ -34018,9 +34038,10 @@
         "binds the link to the estimate's customer and revocation evidence to its version",
         "does not remind a fresh link on the next tick",
         "finds a due link under forced RLS and sends a link that actually opens it",
+        "sends nothing once the customer signed at the counter, or the estimate changed since the link",
         "leaves the old token live when the provider refuses the reminder"
       ],
-      "caseCount": 12,
+      "caseCount": 13,
       "touches": [
         {
           "method": null,
@@ -44685,6 +44706,216 @@
       "touchesRoles": [
         "owner",
         "parts"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-ESTIMATE-APPROVAL-JOURNEY-TEST-TS",
+      "file": "server/tests/estimate-approval-journey.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "the full journey",
+        "the customer’s answer, sent again or changed",
+        "when the link cannot be used",
+        "a number a test environment may not text",
+        "production"
+      ],
+      "cases": [
+        "walk-in: from the reception queue, approved on the texted link, to a closed card",
+        "job card with no messaging provider: approved at the counter on the customer’s behalf, to a closed card",
+        "keeps a decline, holds the card at estimate, and refuses an approval after it",
+        "answers a repeated approval with the first one, and refuses a decline or another selection after it",
+        "refuses a repeat that differs in any field",
+        "never reads back another workshop’s evidence",
+        "still says the estimate changed when the shop revised it and nobody answered",
+        "says an expired link expired, in both languages, and a new one works",
+        "reports a delivery the provider refused, and sending again goes through",
+        "says WhatsApp is the problem when the provider carries SMS only",
+        "texts nothing to a number that is not on the test list: neither the link nor the code",
+        "leaves no pending account behind a refused registration",
+        "refuses a registered number and an unknown one in the same words",
+        "does not start with a test list set"
+      ],
+      "caseCount": 14,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/customers",
+          "norm": "customers"
+        },
+        {
+          "method": "POST",
+          "path": "/vehicles",
+          "norm": "vehicles"
+        },
+        {
+          "method": "POST",
+          "path": "/jobs/${jobId}/transition",
+          "norm": "jobs/*/transition"
+        },
+        {
+          "method": "POST",
+          "path": "/estimates",
+          "norm": "estimates"
+        },
+        {
+          "method": "POST",
+          "path": "/jobs",
+          "norm": "jobs"
+        },
+        {
+          "method": "POST",
+          "path": "/estimates/${card.estimateId}/issue-approval-link",
+          "norm": "estimates/*/issue-approval-link"
+        },
+        {
+          "method": "POST",
+          "path": "/public/estimates/${token}/request-otp",
+          "norm": "public/estimates/*/request-otp"
+        },
+        {
+          "method": "POST",
+          "path": "/public/estimates/${token}/verify-otp",
+          "norm": "public/estimates/*/verify-otp"
+        },
+        {
+          "method": "POST",
+          "path": "/public/estimates/${token}/sign",
+          "norm": "public/estimates/*/sign"
+        },
+        {
+          "method": "GET",
+          "path": "/jobs/${card.jobId}",
+          "norm": "jobs/*"
+        },
+        {
+          "method": "POST",
+          "path": "/estimates/${card.estimateId}/approve",
+          "norm": "estimates/*/approve"
+        },
+        {
+          "method": "POST",
+          "path": "/jobs/${card.jobId}/assign",
+          "norm": "jobs/*/assign"
+        },
+        {
+          "method": "GET",
+          "path": "/jobs/${card.jobId}/work-lines",
+          "norm": "jobs/*/work-lines"
+        },
+        {
+          "method": "POST",
+          "path": "/jobs/${card.jobId}/work-lines/${line.lineId}/done",
+          "norm": "jobs/*/work-lines/*/done"
+        },
+        {
+          "method": "GET",
+          "path": "/workshop/qc-checklist",
+          "norm": "workshop/qc-checklist"
+        },
+        {
+          "method": "POST",
+          "path": "/jobs/${card.jobId}/qc-result",
+          "norm": "jobs/*/qc-result"
+        },
+        {
+          "method": "POST",
+          "path": "/estimates/${card.estimateId}/invoice",
+          "norm": "estimates/*/invoice"
+        },
+        {
+          "method": "POST",
+          "path": "/invoices/${invoice._id}/issue",
+          "norm": "invoices/*/issue"
+        },
+        {
+          "method": "GET",
+          "path": "/invoices/${invoice._id}",
+          "norm": "invoices/*"
+        },
+        {
+          "method": "POST",
+          "path": "/invoices/${invoice._id}/payments",
+          "norm": "invoices/*/payments"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/job-cards/${card.jobId}/delivery-signoff",
+          "norm": "job-cards/*/delivery-signoff"
+        },
+        {
+          "method": "POST",
+          "path": "/reception/queue",
+          "norm": "reception/queue"
+        },
+        {
+          "method": "POST",
+          "path": "/reception/queue/${ticketId}/transition",
+          "norm": "reception/queue/*/transition"
+        },
+        {
+          "method": "GET",
+          "path": "/public/estimates/${token}",
+          "norm": "public/estimates/*"
+        },
+        {
+          "method": "POST",
+          "path": "/estimates/${card.estimateId}/sign-on-behalf",
+          "norm": "estimates/*/sign-on-behalf"
+        },
+        {
+          "method": "POST",
+          "path": "/estimates/${card.estimateId}/request-approval-otp",
+          "norm": "estimates/*/request-approval-otp"
+        },
+        {
+          "method": "POST",
+          "path": "/auth/request-otp",
+          "norm": "auth/request-otp"
+        },
+        {
+          "method": "POST",
+          "path": "/repair-cases",
+          "norm": "repair-cases"
+        },
+        {
+          "method": "POST",
+          "path": "/repair-cases/${caseId}/confirm-references",
+          "norm": "repair-cases/*/confirm-references"
+        },
+        {
+          "method": "POST",
+          "path": "/repair-cases/${caseId}/verify-holder",
+          "norm": "repair-cases/*/verify-holder"
+        },
+        {
+          "method": "POST",
+          "path": "/public/customers/register",
+          "norm": "public/customers/register"
+        },
+        {
+          "method": "POST",
+          "path": "/public/customers/resend-otp",
+          "norm": "public/customers/resend-otp"
+        },
+        {
+          "method": "POST",
+          "path": "/auth/customer/pin/request-otp",
+          "norm": "auth/customer/pin/request-otp"
+        },
+        {
+          "method": "POST",
+          "path": "/repair-cases/${caseId}/consent-otp/request",
+          "norm": "repair-cases/*/consent-otp/request"
+        }
+      ],
+      "touchesRoles": [
+        "advisor",
+        "manager",
+        "technician",
+        "qc",
+        "accountant",
+        "customer"
       ]
     },
     {
@@ -66009,6 +66240,33 @@
         "parts",
         "customer",
         "hr"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-TEST-RECIPIENTS-TEST-TS",
+      "file": "server/tests/test-recipients.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "who a live provider may message outside production",
+        "a development deployment with no provider",
+        "production"
+      ],
+      "cases": [
+        "${provider}: refuses every number while the list is blank, without calling the provider",
+        "holds the Twilio Verify code path to the same list",
+        "sends to a listed number however it is written, and still to no other",
+        "applies in every environment that is not production",
+        "says so in Arabic and English, names no number, and is a 503",
+        "refuses a list entry that is not a phone number, by position and without printing it",
+        "is not held to the list: there is no live client to guard, and the log transport refuses no number",
+        "messages any number",
+        "refuses to boot with a test list, which would hold customers’ messages back"
+      ],
+      "caseCount": 9,
+      "touches": [],
+      "touchesRoles": [
+        "test"
       ]
     },
     {

@@ -19,6 +19,8 @@ import { useSession } from '@/providers/SessionProvider'
 import { useEntity, type RowOf } from '@/data/useCollection'
 import { useQuery } from '@tanstack/react-query'
 import { estimateOtp, RepositoryError } from '@/data/repository'
+import { bilingualReason } from '@/lib/refusal-text'
+import { codeVerdictText } from '@/lib/code-verdict'
 import { signingApi } from '@/lib/customerSigning'
 import { serverMessage } from './delivery-api'
 import { Header, MissingEstimateLink } from './CustomerApprovalFrame'
@@ -60,7 +62,7 @@ interface ShownEstimate {
  *  provider is configured — the screen says so rather than reporting a code as
  *  sent that was not. `rejected` carries the server's verdict token
  *  (`wrong_code` / `expired` / `exhausted` / `no_challenge`), which is turned
- *  into copy by `rejectionCopy` — the raw token never reaches the page.
+ *  into copy by `codeVerdictText` — the raw token never reaches the page.
  *
  *  A verified code on its own signs nothing (DF-007): `codeVerified` holds the
  *  proven challenge while the customer captures a signature, and only the
@@ -77,29 +79,6 @@ type OtpState =
   | { kind: 'rejected'; reason?: string; attemptsLeft?: number }
   | { kind: 'unavailable'; message: string }
   | { kind: 'error'; message: string }
-
-/** Human copy for a verify verdict. Only a wrong code leaves the challenge
- *  alive (the input stays, with the attempts the server says remain); every
- *  other reason means a new code must be sent. */
-function rejectionCopy(
-  otp: { reason?: string; attemptsLeft?: number },
-  t: (key: string) => string,
-): string {
-  switch (otp.reason) {
-    case 'expired':
-      return t('This code has expired. Send a new one.')
-    case 'exhausted':
-      return t('Too many attempts. Send a new code.')
-    case 'no_challenge':
-      return t('No code is pending for this estimate. Send a new one.')
-    case 'wrong_code':
-      return otp.attemptsLeft != null
-        ? `${t('The code did not match.')} ${t('Attempts left')}: ${otp.attemptsLeft}`
-        : t('The code did not match.')
-    default:
-      return t('The code did not match.')
-  }
-}
 
 /** The server's verify body is `z.string().min(4).max(12)`; a shorter code
  *  cannot be right and would only spend an attempt. */
@@ -228,6 +207,18 @@ export function CustomerApproval() {
     return serverMessage(cause, language, transitionFailureMessage(cause, t('Something went wrong.')))
   }
 
+  /** Why no code can be sent. The server's plain English names environment
+   *  variables, for the log and not for this screen, so only a reason it wrote
+   *  for people — in both languages — is shown. */
+  function unavailableMessage(cause: unknown): string {
+    return (
+      bilingualReason(cause, rtl) ??
+      (role === 'customer'
+        ? t('Codes cannot be sent by text message right now. Ask the workshop to take your answer by phone or in person.')
+        : t("Codes cannot be sent by text message right now. Take the customer's answer in person or by phone, then use “Sign on the customer's behalf”."))
+    )
+  }
+
   async function requestCode() {
     if (!estimateOtp || !otpTarget || !onScreen) return
     setOtp({ kind: 'requesting' })
@@ -245,7 +236,7 @@ export function CustomerApproval() {
       setOtp({ kind: 'sent', destination: res.destination })
     } catch (cause) {
       if (isExternalDependency(cause)) {
-        setOtp({ kind: 'unavailable', message: (cause as RepositoryError).message })
+        setOtp({ kind: 'unavailable', message: unavailableMessage(cause) })
       } else {
         setOtp({ kind: 'error', message: refusalMessage(cause) })
       }
@@ -264,13 +255,13 @@ export function CustomerApproval() {
         setOtp({ kind: 'codeVerified', challengeId: res.challengeId ?? challengeId })
       } else {
         /* Only a wrong code leaves the challenge answerable; every other
-         * reason asks for a new code (see `rejectionCopy`). */
+         * reason asks for a new code (see `codeVerdictText`). */
         if (res.reason !== 'wrong_code') setChallengeId(null)
         setOtp({ kind: 'rejected', reason: res.reason, attemptsLeft: res.attemptsLeft })
       }
     } catch (cause) {
       if (isExternalDependency(cause)) {
-        setOtp({ kind: 'unavailable', message: (cause as RepositoryError).message })
+        setOtp({ kind: 'unavailable', message: unavailableMessage(cause) })
       } else {
         setOtp({ kind: 'error', message: refusalMessage(cause) })
       }
@@ -318,7 +309,7 @@ export function CustomerApproval() {
           message: t('This estimate changed while you were signing. Check the new total, then send a new code.'),
         })
       } else if (isExternalDependency(cause)) {
-        setOtp({ kind: 'unavailable', message: error.message })
+        setOtp({ kind: 'unavailable', message: unavailableMessage(cause) })
       } else {
         /* A proof that no longer counts (the challenge expired between code
          * and signature) comes back 400: ask for a fresh code rather than
@@ -588,7 +579,7 @@ export function CustomerApproval() {
 
               {otp.kind === 'rejected' ? (
                 <p role="alert" className="text-xs text-salis-orange-ink">
-                  {rejectionCopy(otp, t)}
+                  {codeVerdictText(otp, t)}
                 </p>
               ) : null}
 

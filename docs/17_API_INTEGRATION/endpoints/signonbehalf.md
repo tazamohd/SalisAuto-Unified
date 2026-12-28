@@ -14,7 +14,7 @@
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| POST | `/api/v1/estimates/:id/sign-on-behalf` | signonbehalf:c | token | — | — | 5 | `server/src/routes/estimate-signing.ts` |
+| POST | `/api/v1/estimates/:id/sign-on-behalf` | signonbehalf:c | token | — | — | 6 | `server/src/routes/estimate-signing.ts` |
 
 ## Query contract for generated collection routes
 
