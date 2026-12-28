@@ -12,7 +12,7 @@
 
 ## The one thing to read first
 
-Of 943 relationships in the model, **521 are backed by a database foreign key** and **422 are not**. The declared ones are almost entirely `org_id` — the tenancy anchor, spread into every tenant-owned table. Every other association between business entities is a `*_id` column with no constraint behind it.
+Of 946 relationships in the model, **523 are backed by a database foreign key** and **423 are not**. The declared ones are almost entirely `org_id` — the tenancy anchor, spread into every tenant-owned table. Every other association between business entities is a `*_id` column with no constraint behind it.
 
 Referential integrity for those rests on application code and on row-level security, not on the database. That is a deliberate architectural position and it has consequences a reader needs to know about: an orphaned `customer_id` is possible, a cascade is not automatic, and a `DELETE` is a soft delete anyway. It is recorded here rather than smoothed over, because an ERD that draws all 164 lines identically implies a guarantee that 103 of them do not carry.
 
@@ -113,6 +113,9 @@ Referential integrity for those rests on application code and on row-level secur
 | REL-CUSTOMERS-ORG-ID | `customers` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
 | REL-CUSTOMERS-BRANCH-ID | `customers` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | yes |
 | REL-CUSTOMERS-FLEET-ID | `customers` | `fleet_id` | `fleets` | many-to-one | optional | DECLARED (FK) | no |
+| REL-CUSTOMER-NOTES-ORG-ID | `customer_notes` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-CUSTOMER-NOTES-BRANCH-ID | `customer_notes` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
+| REL-CUSTOMER-NOTES-CUSTOMER-ID | `customer_notes` | `customer_id` | `customers` | many-to-one | mandatory | DECLARED (FK) | yes |
 | REL-VEHICLES-ORG-ID | `vehicles` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
 | REL-VEHICLES-BRANCH-ID | `vehicles` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | yes |
 | REL-VEHICLES-CUSTOMER-ID | `vehicles` | `customer_id` | `customers` | one-to-many | optional | DECLARED (FK) | no |
@@ -979,6 +982,7 @@ A `*_id` column whose name does not resolve to a table. Some are legitimate (`au
 | `webauthn_credentials` | `credential_id` |
 | `org_identity_providers` | `client_id` |
 | `vehicle_driver_documents` | `subject_id` |
+| `customer_notes` | `author_id` |
 | `vehicle_parties` | `party_id` |
 | `expiry_alerts` | `subject_id` |
 | `service_reminders` | `source_id` |
