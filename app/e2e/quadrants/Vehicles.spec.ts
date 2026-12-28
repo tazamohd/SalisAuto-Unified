@@ -43,7 +43,7 @@ test.describe('Vehicles — desktop', () => {
     const { context, page, lang } = await open(browser, info)
     try {
       const main = page.locator('main')
-      await expectDialogClean(page, main.getByRole('button', { name: say(lang, 'Add Vehicle') }).first())
+      await expectDialogClean(page, main.getByRole('button', { name: say(lang, 'Add New Vehicle') }).first())
       await expectDialogClean(page, main.getByRole('button', { name: new RegExp(`^${say(lang, 'Edit')} `) }).first())
       await expectDialogClean(page, main.getByRole('button', { name: new RegExp(`^${say(lang, 'Delete')} `) }).first())
       await expectNoEndpointText(page)
