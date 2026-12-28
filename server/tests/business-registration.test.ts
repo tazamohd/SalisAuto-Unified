@@ -646,6 +646,15 @@ describe('a commercial registration number belongs to one registration', () => {
     expect(rows).toHaveLength(0)
   })
 
+  it('is the same number in Arabic digits, so the second registration is still refused', async () => {
+    await clearRegistrations()
+    await submit({ crNumber: '1010101010' })
+
+    const response = await submitAsOther({ crNumber: '١٠١٠١٠١٠١٠' })
+    expect(response.statusCode, response.body).toBe(409)
+    expect(response.json().error.field).toBe('crNumber')
+  })
+
   it('says nothing about who holds the number', async () => {
     await clearRegistrations()
     await submit({ crNumber: '1010101010', legalName: 'Al Salis Workshop Establishment' })

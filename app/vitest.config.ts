@@ -52,6 +52,10 @@ export default defineConfig({
       '@contract/rbac-matrix': fileURLToPath(
         new URL('../packages/contract/src/entities/rbac-matrix', import.meta.url),
       ),
+      // The primitives alone, mirroring vite.config.ts.
+      '@contract/primitives': fileURLToPath(
+        new URL('../packages/contract/src/primitives', import.meta.url),
+      ),
       '@contract': fileURLToPath(new URL('../packages/contract/src/index', import.meta.url)),
       zod: fileURLToPath(new URL('./node_modules/zod', import.meta.url)),
     },

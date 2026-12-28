@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { isCrNumber, isVatNumber, normalizeCrNumber, normalizeVatNumber } from '@contract/primitives'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 import { Icon } from '@/components/ui/Icon'
@@ -250,8 +251,8 @@ function RegistrationCard({
   const [notes, setNotes] = useState(current?.notes ?? '')
 
   const sites = current?.locations ?? form.locations
-  const crValid = crNumber.trim() === '' || /^\d{10}$/.test(crNumber.trim())
-  const vatValid = !vatRequired || /^3\d{13}3$/.test(vatNumber.trim())
+  const crValid = crNumber.trim() === '' || isCrNumber(crNumber)
+  const vatValid = !vatRequired || isVatNumber(vatNumber)
   const addressTouched = Object.values(address).some((value) => value.trim() !== '')
   const addressComplete =
     !addressTouched ||
@@ -287,18 +288,19 @@ function RegistrationCard({
     setProblem(null)
     setCrProblem(null)
     const trimmedAddress = addressTouched ? cleanAddress(address) : undefined
+    const sentCr = normalizeCrNumber(crNumber)
     const body: RegistrationSubmitBody = {
       legalName: legalName.trim(),
       ...(legalNameAr.trim() ? { legalNameAr: legalNameAr.trim() } : {}),
       legalEntityType: entityType,
-      ...(crNumber.trim() ? { crNumber: crNumber.trim() } : {}),
-      ...(crNumber.trim() && crStanding
+      ...(sentCr ? { crNumber: sentCr } : {}),
+      ...(sentCr && crStanding
         ? { crStanding: crStanding as RegistrationSubmitBody['crStanding'] }
         : {}),
       ...(crIssuedOn ? { crIssuedOn } : {}),
       ...(crExpiresOn ? { crExpiresOn } : {}),
       vatRequired,
-      ...(vatRequired ? { vatNumber: vatNumber.trim() } : {}),
+      ...(vatRequired ? { vatNumber: normalizeVatNumber(vatNumber) ?? undefined } : {}),
       ...(trimmedAddress ? { nationalAddress: trimmedAddress } : {}),
       activities,
       licences: licences
