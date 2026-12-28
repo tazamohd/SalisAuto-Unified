@@ -47,6 +47,11 @@ export default defineConfig({
       '@contract/rbac-matrix': fileURLToPath(
         new URL('../packages/contract/src/entities/rbac-matrix', import.meta.url),
       ),
+      /* The primitives alone, for the screens and the shared form field that
+       * check a VAT or CR number or read Arabic digits. */
+      '@contract/primitives': fileURLToPath(
+        new URL('../packages/contract/src/primitives', import.meta.url),
+      ),
       '@contract': fileURLToPath(new URL('../packages/contract/src/index', import.meta.url)),
       zod: fileURLToPath(new URL('./node_modules/zod', import.meta.url)),
     },
