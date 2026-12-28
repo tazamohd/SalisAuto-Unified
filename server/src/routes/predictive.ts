@@ -36,6 +36,7 @@ import type { FastifyInstance, FastifyRequest } from 'fastify'
 import { fieldHidden } from '@salis/contract'
 import { withTenant, type Principal } from '../db/tenant'
 import { badRequest, forbidden, notFound } from '../http/errors'
+import { STAFF_VIEW_ONLY } from '../http/refusals'
 import { principalOf } from '../http/context'
 import { hasPermission, requirePermission } from '../security/permissions'
 import * as predictive from '../modules/predictive/predictive.service'
@@ -43,7 +44,7 @@ import type { RouteDeps } from './collections'
 
 function requireStaff(principal: Principal): void {
   if (principal.scope === 'external' || principal.scope === 'self') {
-    throw forbidden('This view is for workshop staff.')
+    throw forbidden(STAFF_VIEW_ONLY)
   }
 }
 

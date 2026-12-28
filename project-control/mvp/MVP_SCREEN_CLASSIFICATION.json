@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-27",
+  "generatedAt": "2026-12-28",
   "source": "project-control/MASTER_REGISTRY.json + CAPABILITY_REGISTRY.json + API_REGISTRY.json",
   "rule": {
     "screenAttribution": "surface, then permission module, then domain",
@@ -11,17 +11,17 @@
     }
   },
   "totals": {
-    "screens": 474,
-    "endpoints": 1676,
+    "screens": 475,
+    "endpoints": 1679,
     "byDeliveryClass": {
       "DONE": 405,
       "POST-MVP": 28,
       "EXTERNAL DEPENDENCY": 9,
       "FUTURE": 24,
-      "MVP GAP": 8
+      "MVP GAP": 9
     },
     "byScopeClass": {
-      "MVP": 307,
+      "MVP": 308,
       "FULL": 139,
       "REFERENCE": 28
     },
@@ -40,14 +40,14 @@
       "CAP-PORTALS": 42,
       "CAP-VEHICLES": 19,
       "CAP-DESIGNSYSTEM": 28,
-      "CAP-HR": 22,
+      "CAP-HR": 23,
       "CAP-BILLING": 13,
       "CAP-WEBSITE": 43,
       "CAP-PROCUREMENT": 17
     },
     "bySurface": {
       "auth": 30,
-      "app": 348,
+      "app": 349,
       "call-center": 2,
       "customer-app": 11,
       "portal": 9,
@@ -59,13 +59,13 @@
   },
   "reconciliation": {
     "screens": {
-      "total": 474,
-      "attributed": 474,
+      "total": 475,
+      "attributed": 475,
       "ok": true
     },
     "endpoints": {
-      "total": 1676,
-      "attributed": 1676,
+      "total": 1679,
+      "attributed": 1679,
       "ok": true
     },
     "surfaces": [
@@ -115,7 +115,7 @@
       },
       {
         "id": "GP-MVP-02",
-        "screens": 29,
+        "screens": 28,
         "endpoints": 46,
         "capabilities": [
           "CAP-BILLING",
@@ -1303,6 +1303,22 @@
       "journeys": []
     },
     {
+      "screenId": "D-HRReports",
+      "capability": "CAP-HR",
+      "surface": "app",
+      "module": "hr",
+      "route": "/hr-reports",
+      "domain": "admin",
+      "accountAbilityOwner": "—",
+      "repoStatus": "PRODUCTION_READY",
+      "dataBacked": true,
+      "deliveryClassification": "DONE",
+      "scopeClass": "MVP",
+      "slice": "MINIMUM_MECHANICS",
+      "sliceScope": "MVP_REQUIRED",
+      "journeys": []
+    },
+    {
       "screenId": "D-Index",
       "capability": "CAP-DESIGNSYSTEM",
       "surface": "reference",
@@ -1496,24 +1512,6 @@
       "surface": "app",
       "module": "jobcards",
       "route": "/job-cards",
-      "domain": "workshop",
-      "accountAbilityOwner": "08",
-      "repoStatus": "PRODUCTION_READY",
-      "dataBacked": true,
-      "deliveryClassification": "DONE",
-      "scopeClass": "MVP",
-      "slice": "ALL",
-      "sliceScope": "MVP_REQUIRED",
-      "journeys": [
-        "GP-MVP-02"
-      ]
-    },
-    {
-      "screenId": "D-JobDetail",
-      "capability": "CAP-WORKSHOP",
-      "surface": "app",
-      "module": "jobcards",
-      "route": "/job-detail",
       "domain": "workshop",
       "accountAbilityOwner": "08",
       "repoStatus": "PRODUCTION_READY",
@@ -7835,6 +7833,22 @@
       "repoStatus": "PRODUCTION_READY",
       "dataBacked": true,
       "deliveryClassification": "DONE",
+      "scopeClass": "MVP",
+      "slice": "ALL",
+      "sliceScope": "MVP_REQUIRED",
+      "journeys": []
+    },
+    {
+      "screenId": "R-job-detail",
+      "capability": "CAP-WORKSHOP",
+      "surface": "app",
+      "module": "jobcards",
+      "route": "/job-detail",
+      "domain": "workshop",
+      "accountAbilityOwner": "08",
+      "repoStatus": "REDIRECT",
+      "dataBacked": true,
+      "deliveryClassification": "MVP GAP",
       "scopeClass": "MVP",
       "slice": "ALL",
       "sliceScope": "MVP_REQUIRED",

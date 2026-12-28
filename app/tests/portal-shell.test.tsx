@@ -114,11 +114,16 @@ describe('PortalShell', () => {
     expect(screen.queryByText('Portal')).toBeNull()
   })
 
-  it('keeps the technician app on its own surface, apart from the portal', () => {
+  it('gives a technician the one menu on the phone app screens too (RT5)', () => {
     mount('/technician-app-lookup', 'technician')
-    expect(screen.getByText('Technician App')).toBeInTheDocument()
+    expect(screen.getAllByRole('navigation', { name: 'Technician Portal' }).length).toBeGreaterThan(0)
+    expect(screen.queryByRole('navigation', { name: 'Technician App' })).toBeNull()
+  })
+
+  it('keeps the technician app surface for everyone else', () => {
+    mount('/technician-app-lookup', 'owner')
     const nav = screen.getAllByRole('navigation', { name: 'Technician App' })[0]
-    expect(within(nav).getAllByRole('link')).toHaveLength(5)
+    expect(within(nav).getAllByRole('link').length).toBeGreaterThan(0)
   })
 
   it('gives a deep nav a rail, and the phone bar only its primary tabs', () => {

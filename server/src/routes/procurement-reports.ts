@@ -23,6 +23,7 @@
 import type { FastifyInstance, FastifyRequest } from 'fastify'
 import { withTenant } from '../db/tenant'
 import { badRequest, forbidden } from '../http/errors'
+import { STAFF_VIEW_ONLY } from '../http/refusals'
 import { principalOf } from '../http/context'
 import * as reports from '../modules/procurement/procurement-reports.service'
 import { requirePermission } from '../security/permissions'
@@ -70,7 +71,7 @@ function parsePage(request: FastifyRequest, defaultSize: number): { page: number
  *  scope. Refused outright rather than left to row narrowing. */
 function requireStaff(principal: { scope: string }): void {
   if (principal.scope === 'external' || principal.scope === 'self') {
-    throw forbidden('This view is for workshop staff.')
+    throw forbidden(STAFF_VIEW_ONLY)
   }
 }
 

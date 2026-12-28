@@ -105,6 +105,20 @@ describe('Create invoice', () => {
     expect(h.created[0]).not.toHaveProperty('estimateId')
   })
 
+  it('sends a buyer VAT number typed in Arabic digits as ASCII', async () => {
+    h.rows.jobs = [{ _id: 'J1', id: 'A1B2C3D4', cust: 'Noura Al-Qahtani', customerId: 'C1' }]
+    const user = userEvent.setup()
+    renderWithProviders(<InvoiceCreate />, { role: 'owner', route: '/invoice-create?job=J1' })
+
+    await user.type(await screen.findByLabelText('Description'), 'Oil service')
+    await user.type(screen.getByLabelText('Unit Price'), '200')
+    await user.type(screen.getByLabelText(/VAT registration/), '٣٠٠٠٠٠١١١٠٠٠٠٠٣')
+    await user.click(screen.getByRole('button', { name: 'Save Draft' }))
+
+    await waitFor(() => expect(h.created).toHaveLength(1))
+    expect(h.created[0]).toMatchObject({ buyerVatNumber: '300000111000003' })
+  })
+
   it('refuses the screen to a role that may not raise invoices', async () => {
     renderWithProviders(<InvoiceCreate />, { role: 'technician' })
 

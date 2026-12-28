@@ -159,6 +159,12 @@ export const NAV: readonly NavGroup[] = [
         "route": "/hrpayroll"
       },
       {
+        "label": "HR Reports",
+        "key": "hr-reports",
+        "screen": "HRReports",
+        "route": "/hr-reports"
+      },
+      {
         "label": "Technician Knowledge Base",
         "key": "technician-kb",
         "screen": "TechnicianKB",

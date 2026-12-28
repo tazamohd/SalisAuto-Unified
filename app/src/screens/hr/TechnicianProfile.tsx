@@ -143,7 +143,7 @@ export function TechnicianProfile({
   const open = rows.filter((job) => !FINISHED.has(job.st) && job.st !== 'cancelled').length
 
   const columns: Column<JobRow>[] = [
-    { header: 'Job Card', kind: 'id', cell: (job) => job.id, to: (job) => `/job-detail?id=${encodeURIComponent(job.id)}` },
+    { header: 'Job Card', kind: 'id', cell: (job) => job.id, to: (job) => `/job-card-detail?id=${encodeURIComponent(job.id)}` },
     { header: 'Vehicle', cell: (job) => <span className="font-semibold text-heading">{job.veh}</span> },
     { header: 'Customer', cell: (job) => job.cust },
     { header: 'Stage', cell: (job) => t(railLabelFor(job.stage)) },
@@ -297,7 +297,7 @@ export function TechnicianProfile({
                   <MobileCardRow label={t('Stage')}>{t(railLabelFor(job.stage))}</MobileCardRow>
                 </>
               )}
-              onRowClick={(job) => navigate(`/job-detail?id=${encodeURIComponent(job.id)}`)}
+              onRowClick={(job) => navigate(`/job-card-detail?id=${encodeURIComponent(job.id)}`)}
             />
           )}
         </section>

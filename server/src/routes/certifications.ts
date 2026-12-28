@@ -41,7 +41,10 @@ const MODULE = 'hr'
 
 function refuseNonStaff(principal: Principal): void {
   if (principal.scope === 'self' || principal.scope === 'external') {
-    throw forbidden('Certificates are for staff accounts.')
+    throw forbidden({
+      en: 'Certificates are for staff accounts.',
+      ar: 'الشهادات متاحة لحسابات الموظفين فقط.',
+    })
   }
 }
 

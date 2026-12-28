@@ -76,7 +76,10 @@ export function registerBrandProfileRoutes(app: FastifyInstance, deps: RouteDeps
   app.put('/brand-profile', async (request, reply) => {
     const principal = principalOf(request)
     requirePermission(principal, MODULE, 'e')
-    if (!orgWide(principal)) throw forbidden('The brand identity is changed by an owner.')
+    if (!orgWide(principal)) throw forbidden({
+      en: 'The brand identity is changed by an owner.',
+      ar: 'لا يغيّر الهوية التجارية إلا المالك.',
+    })
     const input = parse(brandProfileUpsert, request.body)
 
     const result = await withTenant(deps.db, principal, (tx) =>
@@ -91,7 +94,10 @@ export function registerBrandProfileRoutes(app: FastifyInstance, deps: RouteDeps
     requirePermission(principal, MODULE, 'e')
     const { branchId } = request.params as { branchId: string }
     if (!orgWide(principal) && branchId !== principal.branchId) {
-      throw forbidden('A branch-scoped role changes only its own branch details.')
+      throw forbidden({
+        en: 'A branch-scoped role changes only its own branch details.',
+        ar: 'دورك مرتبط بفرع واحد، لذا يمكنك تغيير بيانات فرعك فقط.',
+      })
     }
     const input = parse(brandBranchUpsert, request.body)
 
