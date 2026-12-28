@@ -353,7 +353,8 @@ After each merge every other open lane merges main in and re-runs its checks.
 35. From #645: should the server refuse to start with a live message provider when its environment is not named? Does the
     list of test numbers also apply to the delivery environment, sign-in codes included? Should e-mail get the same limit?
 36. From #676: do the check-in and 21-point inspection requirements stay on by default (D-230, D-231)? Who posts payroll in a
-    workshop with one owner and no HR account, which cannot post today? Is handing out a part with no estimate blocked, or
+    workshop with one owner and no HR account? Answered 28 Dec: the owner, on their own, until another owner or HR account is
+    active. Built in the pull request "Let a sole owner post payroll". Is handing out a part with no estimate blocked, or
     only flagged as now?
 
 ## Staging results

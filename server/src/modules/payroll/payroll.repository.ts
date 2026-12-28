@@ -6,8 +6,8 @@
  *  Each function takes the caller's `tx` (opened by `withTenant()`) and
  *  returns rows, or `undefined` when nothing matched.
  */
-import { and, eq, inArray, isNull, or, sql } from 'drizzle-orm'
-import { auditLog, employees, payrollLines, payrollRuns } from '../../db/schema'
+import { and, eq, gt, inArray, isNull, ne, or, sql } from 'drizzle-orm'
+import { auditLog, employees, payrollLines, payrollRuns, users } from '../../db/schema'
 import type { Tx } from '../../db/tenant'
 
 export type PayrollRunRecord = typeof payrollRuns.$inferSelect
@@ -143,6 +143,31 @@ export async function hasPreparedRun(tx: Tx, runId: string, userId: string): Pro
             inArray(auditLog.action, ['create', 'update', 'bulk_update', 'delete', 'bulk_delete']),
           ),
         ),
+      ),
+    )
+    .limit(1)
+  return hit !== undefined
+}
+
+/** Whether the organization has an account other than `userId`, in one of
+ *  `roles`, that can sign in today: active, not deleted and not expired. */
+export async function hasOtherActiveAccount(
+  tx: Tx,
+  orgId: string,
+  userId: string,
+  roles: readonly string[],
+): Promise<boolean> {
+  const [hit] = await tx
+    .select({ id: users.id })
+    .from(users)
+    .where(
+      and(
+        eq(users.orgId, orgId),
+        ne(users.id, userId),
+        inArray(users.role, [...roles]),
+        eq(users.status, 'active'),
+        isNull(users.deletedAt),
+        or(isNull(users.expiresAt), gt(users.expiresAt, sql`now()`)),
       ),
     )
     .limit(1)

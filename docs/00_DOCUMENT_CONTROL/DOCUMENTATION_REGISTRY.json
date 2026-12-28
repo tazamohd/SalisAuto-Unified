@@ -761,7 +761,7 @@
     {
       "path": "11_PROCESS_FLOW_MODELS/PROCESS_CATALOG.md",
       "section": "11_PROCESS_FLOW_MODELS",
-      "bytes": 66041,
+      "bytes": 66233,
       "lines": 657,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
@@ -1927,7 +1927,7 @@
     {
       "path": "27_TESTING_VALIDATION/TEST_CATALOG.md",
       "section": "27_TESTING_VALIDATION",
-      "bytes": 125979,
+      "bytes": 125980,
       "lines": 1492,
       "type": "GENERATED",
       "archived": false,
@@ -2774,8 +2774,8 @@
     {
       "path": "31_ARCHITECTURE_DECISIONS/ADR_012_PAYROLL_POSTING_APPROVAL.md",
       "section": "31_ARCHITECTURE_DECISIONS",
-      "bytes": 6799,
-      "lines": 85,
+      "bytes": 8380,
+      "lines": 99,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,
@@ -4545,7 +4545,7 @@
     {
       "path": "enablement/how-to/13-post-a-payroll-run.md",
       "section": "enablement",
-      "bytes": 3267,
+      "bytes": 3585,
       "lines": 40,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
