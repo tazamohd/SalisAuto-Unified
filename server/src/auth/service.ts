@@ -1340,7 +1340,7 @@ export function createAuthService(deps: AuthDeps) {
        * pending account and its challenge would be kept for a code that can
        * never be sent, and the challenge would start the resend cooldown
        * against the visitor's retry. */
-      assertCanDeliver(transport, 'sms')
+      assertCanDeliver(transport, 'sms', phone)
 
       /* One message and one code for "no such garage", "suspended garage" and
        * "deleted garage" alike: an unauthenticated caller must not be able to
@@ -1604,7 +1604,7 @@ export function createAuthService(deps: AuthDeps) {
       const destination = normalizeLoginPhone(phone)
       /* Before the lookup, so a deployment with no provider answers every
        * number alike instead of refusing only those awaiting a code. */
-      assertCanDeliver(transport, 'sms')
+      assertCanDeliver(transport, 'sms', destination)
       if (!destination) return
       const pending = await withAuthPlane(db, async (tx) =>
         tx
@@ -3042,7 +3042,7 @@ export function createAuthService(deps: AuthDeps) {
         }
         destination = normalized
       }
-      assertCanDeliver(transport, channel, via)
+      assertCanDeliver(transport, channel, destination, via)
       const challenge = await withAuthPlane(db, async (tx) =>
         issueChallenge(tx, { channel, destination }, config),
       )

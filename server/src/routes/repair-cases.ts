@@ -211,8 +211,8 @@ export function registerRepairCaseRoutes(app: FastifyInstance, deps: RepairCaseR
         return { id: row.id, holderPhone: row.holderPhone }
       })
       /* Refuse before the row exists: a committed challenge starts the
-       * resend cooldown, so an unconfigured transport must not leave one. */
-      assertCanDeliver(app.auth.transport, 'sms')
+       * resend cooldown, so a refusal known in advance must not leave one. */
+      assertCanDeliver(app.auth.transport, 'sms', found.holderPhone)
       const challenge = await issueBoundChallengeOnAuthPlane(
         deps.db,
         {

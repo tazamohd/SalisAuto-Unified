@@ -264,12 +264,16 @@ export function createSignInNumberService(deps: {
       /* First of all, so with no SMS service nothing at all is written, the
        * password attempt included. `GET` says the same, so it discloses
        * nothing. */
-      assertCanDeliver(transport, 'sms')
+      assertCanDeliver(transport, 'sms', null)
       const phone = normalizeLoginPhone(input.phone)
       if (!phone) throw new SignInNumberRefused('invalid_phone')
       const row = await provePassword(principal, input.currentPassword)
       if (row.phone === phone) throw new SignInNumberRefused('same_number')
       if (await takenInOrganization(principal, phone)) throw new SignInNumberRefused('number_taken')
+      /* Now that the number is known: a number this environment may not
+       * message is refused before a challenge is written, so no resend
+       * cooldown starts for a code that was never sent. */
+      assertCanDeliver(transport, 'sms', phone)
       const challenge = await issueBoundChallengeOnAuthPlane(
         db,
         { destination: phone, binding: { purpose: PURPOSE, subjectId: principal.userId } },
