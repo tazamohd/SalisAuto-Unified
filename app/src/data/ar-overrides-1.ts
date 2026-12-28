@@ -3384,6 +3384,7 @@ export const AR_OVERRIDES_1: Record<string, string> = {
   "Audience with consent": "الجمهور الموافق",
   "Chat, the customer portal and calls in one place": "المحادثات وبوابة العملاء والمكالمات في مكان واحد",
   "Incoming call": "مكالمة واردة",
+  "Outgoing call": "مكالمة صادرة",
   "Last job card": "آخر بطاقة عمل",
   "No telephony is integrated, so the call is the one you are on: type the number and confirm the customer.": "لا يوجد نظام اتصالات مربوط، فالمكالمة هي التي تجريها الآن: اكتب الرقم وأكّد العميل.",
   "The server counts the audience when you send.": "يحسب الخادم الجمهور عند الإرسال.",

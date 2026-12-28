@@ -8,8 +8,8 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "Every entry names the function that enforces it. A rule with no function here is a rule nothing enforces.",
   "totals": {
-    "rules": 192,
-    "guards": 33,
+    "rules": 193,
+    "guards": 34,
     "calculations": 4,
     "constants": 43
   },
@@ -998,6 +998,20 @@
       "value": "1500",
       "enforcedIn": "packages/contract/src/rules/money.ts",
       "evidence": "packages/contract/src/rules/money.ts"
+    },
+    {
+      "id": "BR-OVERDUE-checkInvoiceDueDate",
+      "name": "checkInvoiceDueDate",
+      "domain": "overdue",
+      "kind": "GUARD",
+      "statement": "Why an invoice may not be written or issued with this due date, or null when it may. An invoice is always dated the day it is issued (the ZATCA tax point), and that is never earlier than today. So a due date before `invoiceDate` (today on the organization's calendar) is a due date before the issue date: the customer would owe the money before being billed, and the receivable would enter the ledger already aged. Due today is allowed; a cash sale is. One rule for every way in: the form, `POST /invoices`, an edit of a draft, an invoice raised from an estimate, and issuing a draft that was saved long enough ago for its date to have gone by. The server refuses; it never moves the date itself, because the date is what was agreed with the customer.",
+      "section": null,
+      "messages": [
+        "string; messages: { en: string; ar: string } } | null {",
+        "en, messages: { en, ar } }"
+      ],
+      "enforcedIn": "packages/contract/src/rules/overdue.ts",
+      "evidence": "packages/contract/src/rules/overdue.ts"
     },
     {
       "id": "BR-OVERDUE-isInvoiceOverdue",

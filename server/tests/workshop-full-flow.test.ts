@@ -276,7 +276,7 @@ async function toDelivery(card: Card): Promise<void> {
 
 /** The invoice is raised from the approved estimate and issued. */
 async function invoiceIssued(card: Card): Promise<void> {
-  const raised = await send('POST', `/estimates/${card.estimateId}/invoice`, 'accountant', { dueDate: '2026-12-31' }, {
+  const raised = await send('POST', `/estimates/${card.estimateId}/invoice`, 'accountant', { dueDate: '2031-12-31' }, {
     'idempotency-key': `full-flow-invoice-${card.estimateId}`,
   })
   expect(raised.statusCode, raised.body).toBe(201)

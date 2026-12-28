@@ -180,6 +180,37 @@ afterAll(async () => {
 
 /* ------------------------------------------------------------------- CRUD */
 
+describe('call logs · finding the caller by number', () => {
+  const found = async (path: string, q: string, bearer: string) => {
+    const response = await req('GET', `/${path}?q=${encodeURIComponent(q)}`, bearer)
+    expect(response.statusCode, response.body).toBe(200)
+    return (response.json() as { rows: { _id: string }[] }).rows.map((row) => row._id)
+  }
+
+  it('finds a customer however the agent types the number', async () => {
+    const bearer = await agent()
+    /* Customer A was saved as 0551112222 and is stored as +966551112222. */
+    for (const typed of ['0551112222', '055 111 2222', '551112222', '+966 55 111 2222', '00966551112222', '٠٥٥١١١٢٢٢٢']) {
+      expect(await found('customers', typed, bearer), typed).toEqual([customerA.id])
+    }
+    /* Part of a number is still matched as text, and a stranger's is nobody's. */
+    expect(await found('customers', '5511122', bearer)).toEqual([customerA.id])
+    expect(await found('customers', '0559998877', bearer)).toEqual([])
+  })
+
+  it('finds a logged call by its number in another spelling', async () => {
+    const bearer = await agent()
+    const call = await logCall(bearer, { phone: '+966 59 777 0002' })
+    expect(await found('call-logs', '0597770002', bearer)).toEqual([call._id])
+  })
+
+  it("never finds a neighbour's customer or call by number", async () => {
+    const stranger = await neighbour()
+    expect(await found('customers', '0551112222', stranger)).toEqual([])
+    expect(await found('call-logs', '0597770002', stranger)).toEqual([])
+  })
+})
+
 describe('call logs · CRUD through the generic router', () => {
   it('creates a call with a CALL code, the principal as agent and a derived duration', async () => {
     const bearer = await agent()

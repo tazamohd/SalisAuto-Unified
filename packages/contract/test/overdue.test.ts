@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { isInvoiceOverdue, isPastDue, riyadhToday, workshopDay } from '../src/rules'
+import { checkInvoiceDueDate, isInvoiceOverdue, isPastDue, riyadhToday, workshopDay } from '../src/rules'
 
 /** The one overdue rule, and the day it is counted in.
  *
@@ -91,5 +91,24 @@ describe('isInvoiceOverdue', () => {
     expect(isInvoiceOverdue({ dueDate: null, status: 'unpaid', today })).toBe(false)
     expect(isInvoiceOverdue({ dueDate: undefined, status: 'unpaid', today })).toBe(false)
     expect(isInvoiceOverdue({ dueDate: '', status: 'unpaid', today })).toBe(false)
+  })
+})
+
+describe('checkInvoiceDueDate — a due date is not before the invoice', () => {
+  const invoiceDate = '2026-12-17'
+
+  it('allows the invoice date itself and any later day', () => {
+    expect(checkInvoiceDueDate({ dueDate: '2026-12-17', invoiceDate })).toBeNull()
+    expect(checkInvoiceDueDate({ dueDate: '2027-01-16', invoiceDate })).toBeNull()
+  })
+
+  it('refuses an earlier day, naming both dates in both languages', () => {
+    const refusal = checkInvoiceDueDate({ dueDate: '2026-12-16', invoiceDate })
+    expect(refusal?.message).toBe(refusal?.messages.en)
+    for (const text of [refusal!.messages.en, refusal!.messages.ar]) {
+      expect(text).toContain('2026-12-16')
+      expect(text).toContain(invoiceDate)
+    }
+    expect(refusal!.messages.ar).toMatch(/تاريخ الاستحقاق/)
   })
 })

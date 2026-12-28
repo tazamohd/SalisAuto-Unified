@@ -517,7 +517,7 @@ describe('the posting path writes its lines before the entry is posted', () => {
       accountant,
       {
         customerName: 'Posting Order Customer',
-        dueDate: '2026-12-31',
+        dueDate: '2031-12-31',
         lines: [{ description: 'Labour', kind: 'labour', qty: 1, unitPriceHalalas: 30_000 }],
       },
       `inv-${id()}`,
@@ -569,7 +569,7 @@ describe('the correction path still works', () => {
       accountant,
       {
         customerName: 'Immutability Correction Customer',
-        dueDate: '2026-12-31',
+        dueDate: '2031-12-31',
         lines: [{ description: 'Brake pads', kind: 'part', qty: 2, unitPriceHalalas: 20_000 }],
       },
       `inv-${id()}`,
@@ -638,7 +638,7 @@ describe('a payment is canceled by a mirror entry (finance F1-07)', () => {
     const created = await post(
       '/invoices',
       accountant,
-      { customerName: 'Immutability Payment Customer', dueDate: '2026-12-31', lines: [{ description: 'Oil', kind: 'part', qty: 1, unitPriceHalalas: 10_000 }] },
+      { customerName: 'Immutability Payment Customer', dueDate: '2031-12-31', lines: [{ description: 'Oil', kind: 'part', qty: 1, unitPriceHalalas: 10_000 }] },
       `inv-${id()}`,
     )
     expect(created.statusCode, created.body).toBe(201)

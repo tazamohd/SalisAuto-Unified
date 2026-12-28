@@ -141,7 +141,7 @@ describe('TaxManagement — the output-VAT list', () => {
       partial: 'Partial',
       paid: 'Paid',
       overdue: 'Overdue',
-      credited: 'Credited',
+      credited: 'Credited in full',
     }
     for (const [status, label] of Object.entries(labels) as [(typeof ISSUED)[number], string][]) {
       expect(within(row(`ISSUED-${status}`)).getByText(label)).toBeInTheDocument()
