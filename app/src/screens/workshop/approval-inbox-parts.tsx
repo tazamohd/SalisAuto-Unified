@@ -9,7 +9,7 @@ import { MonoId } from '@/components/ui/MonoId'
 import { StatusChip } from '@/components/ui/StatusChip'
 import { NotAvailable } from '@/components/shell/NotAvailable'
 import type { ApprovalItem } from '@/data/repository'
-import { nextApproverRole } from '@/data/rbac'
+import { nextApproverRole } from '@/data/next-approver'
 import { usePreferences } from '@/providers/PreferencesProvider'
 
 /** The one shape the list renders, whichever backend fed it. The live queue

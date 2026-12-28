@@ -12,7 +12,7 @@ import { useSession } from '@/providers/SessionProvider'
 import type { RoleId } from '@/data/types'
 import { DemoBadge } from './DemoBadge'
 import { GlobalSearchPalette, useGlobalSearch } from './GlobalSearch'
-import { RunningTimerBanner } from './RunningTimerBanner'
+import { RunningTimerBannerMount } from './RunningTimerBannerMount'
 import { SkipLink } from './SkipLink'
 
 /** The chrome for a single-audience portal — technician, customer, and later
@@ -874,7 +874,7 @@ function PortalFrame({
           )}
         >
           {technician ? <OfflineBanner className="mb-3" /> : null}
-          {technician ? <RunningTimerBanner className="mb-3" /> : null}
+          {technician ? <RunningTimerBannerMount className="mb-3" /> : null}
           {children}
         </main>
       </div>

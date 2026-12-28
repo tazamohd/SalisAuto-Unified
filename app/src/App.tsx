@@ -7,7 +7,7 @@ import { ToastProvider } from '@/components/ui/Toast'
 import { RepositoryProvider } from '@/providers/RepositoryProvider'
 import { AppRoutes } from '@/routes'
 import { UpdatePrompt } from '@/components/shell/UpdatePrompt'
-import { TestRoleBar } from '@/components/shell/TestRoleBar'
+import { TestRoleBarMount } from '@/components/shell/TestRoleBarMount'
 import { ImpersonationBannerMount } from '@/components/shell/ImpersonationBannerMount'
 import { NativeBridge } from '@/providers/NativeProvider'
 import { PushBridge } from '@/providers/PushBridge'
@@ -53,7 +53,7 @@ export function App() {
                       all-access test identity. Mounted here rather than in a
                       shell because the roles it can act as span three of
                       them. */}
-                  <TestRoleBar />
+                  <TestRoleBarMount />
                   {/* Renders nothing until a newer build is installed and
                       waiting. At the root so every shell and the sign-in page
                       can offer it. */}
