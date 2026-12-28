@@ -27,6 +27,7 @@
  *  with `apiCall` (`data/api-call.ts`), through the same `request()`, bearer
  *  token and error envelope the collections use.
  */
+import type { BuyerAddress } from '@contract'
 import { apiCall } from '@/data/api-call'
 import {
   API_URL,
@@ -66,7 +67,9 @@ export interface InvoiceCreateInput {
   dueDate: string
   lines: readonly InvoiceLineInput[]
   discountHalalas?: number
-  buyerVatNumber?: string
+  /** Left out together, the server fills both from the customer's record. */
+  buyerVatNumber?: string | null
+  buyerAddress?: BuyerAddress | null
   notes?: string
 }
 
@@ -77,6 +80,8 @@ export interface InvoiceUpdateInput {
   status?: 'draft' | 'cancelled'
   lines?: readonly InvoiceLineInput[]
   discountHalalas?: number
+  buyerVatNumber?: string | null
+  buyerAddress?: BuyerAddress | null
 }
 
 export type PaymentMethod =

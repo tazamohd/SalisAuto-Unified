@@ -30,6 +30,7 @@ import {
   creditNoteRefundCreate,
   creditNoteStatus,
   idempotencyKey as idempotencyKeySchema,
+  invoiceBuyerDefaultQuery,
   invoiceCreate,
   invoiceDueDefaultQuery,
   invoiceUpdate,
@@ -54,6 +55,7 @@ import { events } from '../notifications/events'
 import type { ZatcaService } from '../zatca/service'
 import { zatcaShareable } from '../zatca/share'
 import * as invoicesService from '../modules/invoices/invoices.service'
+import { buyerDefault } from '../modules/invoices/invoice-buyer.service'
 import { defaultDueDate } from '../modules/invoices/invoice-due-default.service'
 import { cardRefundsHeldOnNote } from '../modules/payments/payments.service'
 import {
@@ -286,6 +288,16 @@ export function registerInvoiceRoutes(app: FastifyInstance, deps: InvoiceRouteDe
     requirePermission(principal, 'invoices', 'c')
     const { customerId } = parse(invoiceDueDefaultQuery, request.query, 'query')
     return withTenant(deps.db, principal, (tx) => defaultDueDate(tx, principal.orgId, new Date(), customerId))
+  })
+
+  /** `GET /invoices/default-buyer?customerId=` — the VAT number and national
+   *  address on that customer's partner record, for the form to start from.
+   *  The same readers as the partner's own registration fields. */
+  app.get('/invoices/default-buyer', async (request) => {
+    const principal = principalOf(request)
+    requirePermission(principal, 'invoices', 'c')
+    const { customerId } = parse(invoiceBuyerDefaultQuery, request.query, 'query')
+    return withTenant(deps.db, principal, (tx) => buyerDefault(tx, principal.orgId, customerId))
   })
 
   /* --------------------------------------------------------------- create */

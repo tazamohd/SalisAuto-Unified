@@ -12,7 +12,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-12-28
 
-1446 spec files containing 13809 test cases.
+1449 spec files containing 13833 test cases.
 
 ## What this document claims, and what it does not
 
@@ -24,7 +24,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | --- | --- | --- | --- |
 | UNIT_OR_API | 1050 | 10105 | Handler behaviour, repository seam, presentation |
 | E2E | 166 | 1004 | Whole journeys through the browser, including content assertions |
-| FINANCIAL_INTEGRITY | 91 | 990 | Money arithmetic, VAT, invoice and payment consistency |
+| FINANCIAL_INTEGRITY | 94 | 1014 | Money arithmetic, VAT, invoice and payment consistency |
 | CONTRACT | 69 | 779 | The shared rule functions both sides depend on |
 | INVENTORY_INTEGRITY | 37 | 516 | Stock movement, reservation, procurement receipt arithmetic |
 | SECURITY | 23 | 366 | Permission grants, tenant isolation, segregation of duties, session handling |
@@ -35,8 +35,8 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Surface | Suites | Cases |
 | --- | --- | --- |
-| server | 489 | 6206 |
-| app | 719 | 6038 |
+| server | 491 | 6217 |
+| app | 720 | 6051 |
 | browser | 185 | 1136 |
 
 ## Suites
@@ -443,6 +443,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/component/internal-warehouse.test.tsx` | UNIT_OR_API | 6 | parts, technician |
 | `app/tests/component/inventory-management.test.tsx` | INVENTORY_INTEGRITY | 2 | owner |
 | `app/tests/component/inventory-procurement-screens.test.tsx` | INVENTORY_INTEGRITY | 53 | — |
+| `app/tests/component/invoice-company-buyer.test.tsx` | FINANCIAL_INTEGRITY | 13 | frontdesk, accountant, advisor, owner |
 | `app/tests/component/invoice-customer-due-date.test.tsx` | FINANCIAL_INTEGRITY | 16 | frontdesk, owner |
 | `app/tests/component/invoice-default-due-date.test.tsx` | FINANCIAL_INTEGRITY | 10 | frontdesk, owner |
 | `app/tests/component/invoice-overdue-everywhere.test.tsx` | FINANCIAL_INTEGRITY | 6 | accountant |
@@ -1226,6 +1227,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `server/tests/inventory-enforcement.test.ts` | INVENTORY_INTEGRITY | 22 | owner, parts, supplier |
 | `server/tests/inventory-stock-writes.test.ts` | INVENTORY_INTEGRITY | 17 | owner, parts, advisor, accountant |
 | `server/tests/inventory-valuation.test.ts` | INVENTORY_INTEGRITY | 16 | owner, advisor, parts, hr, callcenter |
+| `server/tests/invoice-buyer-default.test.ts` | FINANCIAL_INTEGRITY | 7 | frontdesk, accountant, technician, callcenter, customer, owner |
 | `server/tests/invoice-correctness.test.ts` | FINANCIAL_INTEGRITY | 15 | accountant, owner, advisor, superadmin, customer |
 | `server/tests/invoice-default-due-date.test.ts` | FINANCIAL_INTEGRITY | 8 | accountant, owner, frontdesk, advisor, technician, callcenter, customer |
 | `server/tests/invoice-discount-percent.test.ts` | FINANCIAL_INTEGRITY | 0 | accountant |
@@ -1481,6 +1483,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `server/tests/writes.test.ts` | UNIT_OR_API | 17 | — |
 | `server/tests/year-end-close.test.ts` | UNIT_OR_API | 16 | accountant, manager |
 | `server/tests/zatca-chain-migration.test.ts` | UNIT_OR_API | 9 | — |
+| `server/tests/zatca-company-invoice.test.ts` | FINANCIAL_INTEGRITY | 4 | accountant |
 | `server/tests/zatca-compliance-checks.test.ts` | UNIT_OR_API | 7 | owner |
 | `server/tests/zatca-e2e.test.ts` | UNIT_OR_API | 37 | owner, manager, accountant, advisor |
 | `server/tests/zatca-fatoora-client.test.ts` | UNIT_OR_API | 7 | — |

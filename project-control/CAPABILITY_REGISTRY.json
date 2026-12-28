@@ -50,8 +50,8 @@
     "capabilities": 18,
     "screensMapped": 475,
     "screensTotal": 475,
-    "endpointsMapped": 1688,
-    "endpointsTotal": 1688
+    "endpointsMapped": 1689,
+    "endpointsTotal": 1689
   },
   "capabilities": [
     {
@@ -1031,7 +1031,7 @@
       ],
       "objective": "OBJ-CASH",
       "objectiveName": "Shorten the cash cycle",
-      "endpointCount": 66,
+      "endpointCount": 67,
       "endpoints": [
         "API-POST-ACCOUNTING-SUPPLIER-BILLS-ID-PAYMENTS",
         "API-GET-CREDIT-NOTES",
@@ -1077,6 +1077,7 @@
         "API-GET-INVOICES-ID-LINES",
         "API-GET-INVOICES-ID-PAYMENTS",
         "API-POST-INVOICES-ID-PAYMENTS",
+        "API-GET-INVOICES-DEFAULT-BUYER",
         "API-GET-INVOICES-DEFAULT-DUE-DATE",
         "API-INVOICES-GETEXPORT",
         "API-GET-INVOICES-SUMMARY",

@@ -179,6 +179,7 @@ export const INVOICING_COLLECTIONS: readonly CollectionDef[] = [
        * `POST /invoices/:id/issue` is what captures it, from the organization,
        * onto the row. */
       buyerVatNumber: row.buyerVatNumber ?? null,
+      buyerAddress: row.buyerAddress ?? null,
       sellerVatNumber: row.sellerVatNumber ?? null,
     }),
   }),

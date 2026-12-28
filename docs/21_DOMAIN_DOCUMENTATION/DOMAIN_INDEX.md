@@ -23,7 +23,7 @@ One document per domain, all to the same standard: purpose, actors and their dat
 | Vehicle management | [CAP-VEHICLES](VEHICLES.md) | 19 | 135 | 13 | 14 of 19 | 14 data-backed, 5 external dependency |
 | Parts and inventory | [CAP-INVENTORY](INVENTORY.md) | 13 | 75 | 6 | 13 of 13 | 13 data-backed |
 | Procurement | [CAP-PROCUREMENT](PROCUREMENT.md) | 17 | 40 | 4 | 17 of 17 | 17 data-backed |
-| Invoicing and payments | [CAP-BILLING](BILLING.md) | 12 | 66 | 4 | 11 of 12 | 11 data-backed, 1 external dependency |
+| Invoicing and payments | [CAP-BILLING](BILLING.md) | 12 | 67 | 4 | 11 of 12 | 11 data-backed, 1 external dependency |
 | Accounting and finance | [CAP-ACCOUNTING](ACCOUNTING.md) | 44 | 253 | 29 | 43 of 44 | 43 data-backed, 1 external dependency |
 | HR and payroll | [CAP-HR](HR.md) | 23 | 171 | 12 | 21 of 23 | 21 data-backed, 2 external dependency |
 | CRM and sales | [CAP-CRM](CRM.md) | 30 | 114 | 9 | 25 of 30 | 25 data-backed, 5 external dependency |

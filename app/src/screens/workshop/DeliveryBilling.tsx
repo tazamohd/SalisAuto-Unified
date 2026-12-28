@@ -275,6 +275,7 @@ export function DeliveryBilling({
       toast.show({ title: t('Invoice issued'), description: code })
       return true
     }
+    if (outcome.told) return false
     const reason =
       bilingualReason(outcome.error, rtl) ??
       t(writeFailureMessage(outcome.error, 'The invoice could not be issued.', outcome.savedDueDate !== null))

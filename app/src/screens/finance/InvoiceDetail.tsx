@@ -19,6 +19,7 @@ import { AccountingMenu } from '@/screens/accounting/AccountingMenu'
 import { InvoiceStatusBadge, paymentStateOf } from './Invoices'
 import { duplicateOfInvoice, invoiceIsLate } from './invoice-status'
 import { DraftDueDate } from './DraftDueDate'
+import { InvoiceBuyer } from './InvoiceBuyer'
 import { AccountPaymentStateChip } from '@/components/ui/AccountPaymentStateChip'
 import { PaymentStateChip } from '@/components/ui/PaymentStateChip'
 import { invoiceActionsFor, useInvoiceLifecycle } from './InvoiceActions'
@@ -381,6 +382,7 @@ export function InvoiceDetail() {
               ) : null}
             </KeyValue>
           </dl>
+          {serverId ? <InvoiceBuyer invoice={invoice} invoiceRef={serverId} editable={allowed.issue} /> : null}
           <NotAvailable
             title="The workshop letterhead and the vehicle are not available yet"
             reason="The invoice carries no workshop name, VAT or CR number, and no vehicle, so the board's header block is not drawn."

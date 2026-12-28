@@ -21,6 +21,7 @@ const REDACT_PATHS = [
   'req.body.phone',
   'req.body.email',
   'req.body.buyerVatNumber',
+  'req.body.buyerAddress',
   'req.query.token',
   'req.params.token',
   '*.password',
