@@ -1183,3 +1183,5 @@ port, adapter, credential, `gov_integrations` row or endpoint was added.
 **Workshop setup and the business registration (FIX-013), checked, 2026-12-27** — none found, none added; no row in the table above changed. Setup saves the workshop's own details and never submits the registration behind row G-05; it links to the form that does.
 
 **Manual call logging and finding a caller by number (API-009), checked, 2026-12-27** — none found, none added; no row in the table above changed. A call is still typed in by hand and nothing dials or rings (G-17 is untouched). The number search uses the phone key the customer record already holds (**G-07**), and stores nothing new.
+
+**CRM calendar, demo edits and registration consent (LIVE-D09, SAL-05, SAL-17), checked, 2026-12-27** — none found, none added; no row in the table above changed.

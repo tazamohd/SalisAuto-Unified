@@ -2641,6 +2641,7 @@ export const AR_OVERRIDES_1: Record<string, string> = {
   "No tasks found": "لم يُعثر على مهام",
   "No tasks match the current search.": "لا توجد مهام تطابق البحث الحالي.",
   "No tasks on this day.": "لا مهام في هذا اليوم.",
+  "No tasks this month.": "لا مهام في هذا الشهر.",
   "No tasks yet": "لا مهام بعد",
   "No tax codes configured yet": "لم تُهيَّأ رموز ضريبية بعد",
   "No technician assigned yet": "لم يُعيَّن فني بعد",
