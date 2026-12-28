@@ -12,7 +12,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-12-28
 
-1412 spec files containing 13369 test cases.
+1413 spec files containing 13379 test cases.
 
 ## What this document claims, and what it does not
 
@@ -22,8 +22,8 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
-| UNIT_OR_API | 1021 | 9725 | Handler behaviour, repository seam, presentation |
-| E2E | 164 | 1003 | Whole journeys through the browser, including content assertions |
+| UNIT_OR_API | 1021 | 9734 | Handler behaviour, repository seam, presentation |
+| E2E | 165 | 1004 | Whole journeys through the browser, including content assertions |
 | FINANCIAL_INTEGRITY | 89 | 955 | Money arithmetic, VAT, invoice and payment consistency |
 | CONTRACT | 68 | 768 | The shared rule functions both sides depend on |
 | INVENTORY_INTEGRITY | 37 | 504 | Stock movement, reservation, procurement receipt arithmetic |
@@ -36,8 +36,8 @@ It claims the suites **exist and contain these cases**, because it was generated
 | Surface | Suites | Cases |
 | --- | --- | --- |
 | server | 476 | 6018 |
-| app | 701 | 5807 |
-| browser | 183 | 1135 |
+| app | 701 | 5816 |
+| browser | 184 | 1136 |
 
 ## Suites
 
@@ -78,6 +78,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/e2e/live/api-044-replaced-parts.spec.ts` | E2E | 1 | supplier |
 | `app/e2e/live/approvals.spec.ts` | E2E | 1 | hr, owner, advisor |
 | `app/e2e/live/arrivals.spec.ts` | E2E | 1 | — |
+| `app/e2e/live/board-002-phone-sign-in.spec.ts` | E2E | 1 | — |
 | `app/e2e/live/book-appointment.spec.ts` | E2E | 1 | owner, frontdesk |
 | `app/e2e/live/book-demo.spec.ts` | E2E | 5 | — |
 | `app/e2e/live/booking-services.spec.ts` | E2E | 1 | frontdesk |
@@ -269,7 +270,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/auth-twofactor-refusals.test.tsx` | UNIT_OR_API | 7 | — |
 | `app/tests/auth-unauthorized.test.tsx` | UNIT_OR_API | 6 | technician |
 | `app/tests/auth-verification-live.test.tsx` | UNIT_OR_API | 5 | — |
-| `app/tests/auth-verification.test.tsx` | UNIT_OR_API | 12 | — |
+| `app/tests/auth-verification.test.tsx` | UNIT_OR_API | 13 | — |
 | `app/tests/bank-import-section.test.tsx` | UNIT_OR_API | 7 | accountant, owner |
 | `app/tests/bank-recon-match.test.tsx` | UNIT_OR_API | 11 | accountant |
 | `app/tests/claim-detail.test.tsx` | UNIT_OR_API | 15 | accountant |
@@ -749,7 +750,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/ledger-balance.test.ts` | UNIT_OR_API | 12 | — |
 | `app/tests/ledger-tabs.test.tsx` | UNIT_OR_API | 15 | accountant, advisor |
 | `app/tests/login-live.test.tsx` | UNIT_OR_API | 11 | owner |
-| `app/tests/login-phone.test.tsx` | UNIT_OR_API | 8 | owner |
+| `app/tests/login-phone.test.tsx` | UNIT_OR_API | 16 | owner |
 | `app/tests/money-f007.test.ts` | FINANCIAL_INTEGRITY | 8 | — |
 | `app/tests/mvp-scope-reconciliation.test.ts` | UNIT_OR_API | 13 | — |
 | `app/tests/native-bridge.test.tsx` | UNIT_OR_API | 7 | — |
