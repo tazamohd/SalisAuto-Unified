@@ -4,7 +4,7 @@
  *  Each function takes the caller's `tx` (opened by `withTenant()`); RLS
  *  confines every one to the caller's organization, and a technician to the
  *  cards that are theirs. */
-import { and, asc, desc, eq, inArray, isNull, sql } from 'drizzle-orm'
+import { and, asc, desc, eq, inArray, isNull, ne, sql } from 'drizzle-orm'
 import type { JobStage } from '@salis/contract'
 import { jobCards, jobGuideSteps, kbProcedures, users } from '../../db/schema'
 import type { Tx } from '../../db/tenant'
@@ -74,6 +74,7 @@ export function listTicksOnCards(tx: Tx, procedureId: string, stages: readonly J
     eq(jobGuideSteps.procedureId, procedureId),
     isNull(jobGuideSteps.deletedAt),
     isNull(jobCards.deletedAt),
+    ne(jobCards.status, 'cancelled'),
     inArray(jobCards.stage, [...stages]),
   )
   const lastTicked = tx

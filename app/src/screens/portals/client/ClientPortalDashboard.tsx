@@ -1,3 +1,4 @@
+import { CustomerOwnPortal } from '@/components/shell/CustomerOwnPortal'
 import { Card } from '@/components/ui/Card'
 import { Icon } from '@/components/ui/Icon'
 import { KpiCard } from '@/components/ui/KpiCard'
@@ -20,6 +21,14 @@ import { todayIso, type AppointmentRow, type InvoiceRow, type VehicleRow } from 
  * "recent activity" row-level content, so that section is an honest GAP
  * state instead of invented rows. */
 export function ClientPortalDashboard() {
+  return (
+    <CustomerOwnPortal>
+      <ClientPortalDashboardRecords />
+    </CustomerOwnPortal>
+  )
+}
+
+function ClientPortalDashboardRecords() {
   const { t, rtl } = usePreferences()
   const { userName } = useSession()
   const isMobile = useIsMobile()

@@ -47,10 +47,13 @@ export function useFloorJobs(search: string) {
     const failed = live.find((result) => result.isError)
     return {
       columns: live.map((result): FloorColumn => {
-        const rows = (result.data?.rows ?? []).filter((job) => !OFF_FLOOR_STATUSES.has(job.st))
+        const listed = result.data?.rows ?? []
+        const rows = listed.filter((job) => !OFF_FLOOR_STATUSES.has(job.st))
         return {
           rows,
-          total: result.data?.page.total ?? rows.length,
+          /* A cancelled card keeps the stage it stopped at, so the server's
+           * count for the stage includes it. */
+          total: (result.data?.page.total ?? listed.length) - (listed.length - rows.length),
           totalIsLowerBound: result.data?.page.totalIsLowerBound ?? false,
         }
       }),

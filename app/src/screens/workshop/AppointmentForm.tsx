@@ -207,6 +207,8 @@ const CONFLICT_OPTIONS: readonly FieldOption[] = [
 
 /** What a booking made on the page reports back, for its confirmation. */
 export interface BookedSummary {
+  /** The booking's own id. Absent for a repeating booking. */
+  id?: string
   customerName: string
   scheduledDate: string
   timeLabel: string
@@ -492,6 +494,7 @@ export function AppointmentForm({
       form.reset()
       if (layout === 'page') {
         onBooked?.({
+          id: bookedId,
           customerName: values.customerName,
           scheduledDate: values.scheduledDate,
           timeLabel: values.timeLabel,
@@ -666,7 +669,7 @@ export function AppointmentForm({
       kind="select"
       options={technicianOptions}
       placeholder="Unassigned"
-      hint={technicianOptions.length === 0 && !technicians.isLoading ? 'No technicians on the roster yet.' : undefined}
+      hint={technicians.isError ? 'The technician list is not available to you. The workshop can assign one later.' : technicianOptions.length === 0 && !technicians.isLoading ? 'No technicians on the roster yet.' : undefined}
     />
   )
 

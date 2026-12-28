@@ -9,7 +9,7 @@ import { useToast } from '@/components/ui/Toast'
 import { queryKeys, useCollection, type RowOf } from '@/data/useCollection'
 import { refusalText } from '@/lib/refusal-text'
 import { usePreferences } from '@/providers/PreferencesProvider'
-import { fetchCannedJobLines } from './canned-job-api'
+import { cannedJobLabel, fetchCannedJobLines, isPriced } from './canned-job-api'
 import { lineToInput, replaceEstimateLines, type EstimateLineRow } from './api'
 
 /** Applies a canned job's lines onto a draft, through the same full-replace
@@ -37,12 +37,24 @@ export function ApplyCannedJobPanel({
 
   async function apply() {
     if (!selected) return
+    /* Applying writes every line back, so a price this role was not sent would
+     * be overwritten. Nobody who may edit an estimate is in that position. */
+    const priced = lines.filter(isPriced)
+    if (priced.length !== lines.length) {
+      toast.show({ title: t('Could not apply package'), description: t('Hidden for your role'), error: true })
+      return
+    }
     setApplying(true)
     try {
       const { rows } = await fetchCannedJobLines(selected)
+      const added = rows.filter(isPriced)
+      if (added.length !== rows.length) {
+        toast.show({ title: t('Could not apply package'), description: t('Hidden for your role'), error: true })
+        return
+      }
       await replaceEstimateLines(estimateRef, [
-        ...lines.map((line) => ({ id: line.id, ...lineToInput(line) })),
-        ...rows.map(lineToInput),
+        ...priced.map((line) => ({ id: line.id, ...lineToInput(line) })),
+        ...added.map(lineToInput),
       ])
       await client.invalidateQueries({ queryKey: ['estimate-lines', estimateRef] })
       await client.invalidateQueries({ queryKey: queryKeys.all('estimates') })
@@ -78,7 +90,7 @@ export function ApplyCannedJobPanel({
             <option value="">{t('Choose a package...')}</option>
             {active.map((job) => (
               <option key={job._id} value={job._id}>
-                {`${(rtl && job.nameAr) || job.name} · \u2066${(job.priceHalalas / 100).toFixed(2)} SAR\u2069`}
+                {cannedJobLabel(job, rtl)}
               </option>
             ))}
           </Select>

@@ -22,7 +22,9 @@ import { useToast } from '@/components/ui/Toast'
 import { useCreate, useUpdate } from '@/data/useCollection'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { asPatch } from '@/screens/registry/writes'
-import { type Part, partRef, reservedOf, availableOf, costHalalasOf } from './part-row'
+import { sellsBelowCost } from '@contract/rules/inventory'
+import { useSession } from '@/providers/SessionProvider'
+import { type Part, partRef, reservedOf, availableOf, costHalalasOf, priceHalalasOf } from './part-row'
 import { checkReservation, checkReservationRelease } from './ledger'
 import { type ReservationInput, type MovementApi } from './transport'
 import { MovementHistory } from './ledger-views'
@@ -34,7 +36,7 @@ import {
   asFormError,
   idempotencyKey,
 } from './movement-modal'
-import { Figure } from './bits'
+import { BelowCostWarning, Figure } from './bits'
 
 /* ─────────────────────────────────────────────────────── the part's ledger */
 
@@ -374,6 +376,7 @@ const partSchema = z.object({
  *  the §A11 equation a constant rather than something a screen can revise. */
 export function AddPartModal({ onClose }: { onClose: () => void }) {
   const { t } = usePreferences()
+  const { fieldHidden } = useSession()
   const toast = useToast()
   const create = useCreate('parts')
 
@@ -413,6 +416,10 @@ export function AddPartModal({ onClose }: { onClose: () => void }) {
     })
   }, [confirmDiscard, onClose])
 
+  const belowCost =
+    !fieldHidden('Part cost / margin') &&
+    sellsBelowCost(typedCostHalalas(form.values.price), typedCostHalalas(form.values.cost))
+
   return (
     <Modal
       open
@@ -434,6 +441,7 @@ export function AddPartModal({ onClose }: { onClose: () => void }) {
           required
           hint="What the books value a unit at. Stock movements are valued at this cost and reach the chart of accounts at this amount. A part cannot be added without one: an unpriced part's stock never reaches the accounts."
         />
+        {belowCost ? <BelowCostWarning /> : null}
         <Field
           name="reorder"
           label="Reorder At"
@@ -470,6 +478,7 @@ const partCostSchema = z.object({ cost: costSchema })
  *  refused; zero is a fact a person may state. */
 export function SetPartCostModal({ part, onClose }: { part: Part; onClose: () => void }) {
   const { t } = usePreferences()
+  const { fieldHidden } = useSession()
   const toast = useToast()
   const client = useQueryClient()
   const update = useUpdate('parts')
@@ -503,6 +512,11 @@ export function SetPartCostModal({ part, onClose }: { part: Part; onClose: () =>
     })
   }, [confirmDiscard, onClose])
 
+  const belowCost =
+    !fieldHidden('Part cost / margin') &&
+    !fieldHidden('Supplier purchase price') &&
+    sellsBelowCost(priceHalalasOf(part), typedCostHalalas(form.values.cost))
+
   return (
     <Modal
       open
@@ -521,6 +535,7 @@ export function SetPartCostModal({ part, onClose }: { part: Part; onClose: () =>
           required
           hint="What the books value a unit at. A part cannot be saved without a cost: the stock it holds is valued at this amount and reaches the chart of accounts at this amount."
         />
+        {belowCost ? <BelowCostWarning /> : null}
         <FormActions note>
           <Button variant="subtle" size="lg" onClick={close} disabled={form.pending}>
             {t('Cancel')}

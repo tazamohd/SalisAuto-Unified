@@ -1,3 +1,4 @@
+import { PARTNER_FIELD_ACCESS } from '@salis/contract'
 import type { FieldGate, RedactionRule } from '../security/permissions'
 
 /** A driver's licence and iqama are given to the people who keep them: the
@@ -28,7 +29,19 @@ export const REDACTIONS: Readonly<Record<string, readonly RedactionRule[]>> = {
       ],
     },
   ],
-  parts: [{ ruleField: 'Part cost / margin', rowKeys: ['costHalalas'] }],
+  /* The sell price is what an estimate is built from, so it follows the same
+   * rule: a technician reads what is in stock, not what it is sold for. */
+  parts: [
+    /* `valuedHalalas` is on the part's stock movements in its history: a cost
+     * once divided by the quantity beside it. */
+    { ruleField: 'Part cost / margin', rowKeys: ['costHalalas', 'valuedHalalas'] },
+    { ruleField: 'Estimate prices', rowKeys: ['price', 'priceHalalas'] },
+  ],
+  diagParts: [{ ruleField: 'Estimate prices', rowKeys: ['price', 'priceHalalas'] }],
+  diagLabour: [{ ruleField: 'Estimate prices', rowKeys: ['rate', 'rateHalalas'] }],
+  /* A package's line prices live on `GET /canned-jobs/:id/lines`, which
+   * applies the same rule itself. */
+  cannedJobs: [{ ruleField: 'Estimate prices', rowKeys: ['priceHalalas'] }],
   /* P0-2: contact details (the original gap) and, now, spend — both the
    * formatted `spent` string and the raw halalas the presenter emits beside
    * it. A technician's customer list names the cars' owners and nothing
@@ -50,6 +63,8 @@ export const REDACTIONS: Readonly<Record<string, readonly RedactionRule[]>> = {
   partners: [
     { ruleField: 'Customer contact details', rowKeys: ['phone', 'email'] },
     { ruleField: 'Bank account details', rowKeys: ['iban', 'bankName'] },
+    { needsAny: PARTNER_FIELD_ACCESS.accounting.read, rowKeys: PARTNER_FIELD_ACCESS.accounting.fields },
+    { needsAny: PARTNER_FIELD_ACCESS.registration.read, rowKeys: PARTNER_FIELD_ACCESS.registration.fields },
   ],
   /* A booking's price is an estimate before one is written, and its note is
    * the workshop's own: the customer who reads their booking gets neither
@@ -85,6 +100,8 @@ export const REDACTIONS: Readonly<Record<string, readonly RedactionRule[]>> = {
    * supervisor's judgement) are the same kind of shop-only note. */
   inspectionFindings: [
     { ruleField: 'Inspection internal notes', rowKeys: ['internalNote', 'checkRequestNote', 'supervisorNote'] },
+    /* What the customer is asked to pay for the finding. */
+    { ruleField: 'Estimate prices', rowKeys: ['customerPriceHalalas'] },
   ],
   /* ── BLK-013 pack R: call center ── A caller's number is customer contact
    * data wherever it appears. Defence in depth: no role the rule hides it from
@@ -96,6 +113,9 @@ export const REDACTIONS: Readonly<Record<string, readonly RedactionRule[]>> = {
 /** Sort keys that would rank rows by a figure the role is not given: ordering
  *  payroll lines by net pay tells who earns more without showing a number. */
 export const SORT_REDACTIONS: Readonly<Record<string, Readonly<Record<string, FieldGate>>>> = {
+  parts: { priceHalalas: { ruleField: 'Estimate prices' } },
+  cannedJobs: { priceHalalas: { ruleField: 'Estimate prices' } },
+  estimates: { totalHalalas: { ruleField: 'Estimate prices' } },
   payrollRuns: { netHalalas: { ruleField: 'Employee salary' } },
   payrollLines: { netHalalas: { ruleField: 'Employee salary' } },
   declinedJobs: { valueHalalas: { ruleField: 'Estimate prices' } },
@@ -106,4 +126,8 @@ export const SORT_REDACTIONS: Readonly<Record<string, Readonly<Record<string, Fi
  *  number. The search still runs on the collection's other columns. */
 export const SEARCH_REDACTIONS: Readonly<Record<string, Readonly<Record<string, FieldGate>>>> = {
   drivers: { licenceNumber: DRIVER_PAPERS },
+  partners: {
+    vatNumber: { needsAny: PARTNER_FIELD_ACCESS.registration.read },
+    crNumber: { needsAny: PARTNER_FIELD_ACCESS.registration.read },
+  },
 }

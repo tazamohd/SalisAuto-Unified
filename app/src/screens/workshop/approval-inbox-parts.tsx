@@ -9,6 +9,7 @@ import { MonoId } from '@/components/ui/MonoId'
 import { StatusChip } from '@/components/ui/StatusChip'
 import { NotAvailable } from '@/components/shell/NotAvailable'
 import type { ApprovalItem } from '@/data/repository'
+import { nextApproverRole } from '@/data/next-approver'
 import { usePreferences } from '@/providers/PreferencesProvider'
 
 /** The one shape the list renders, whichever backend fed it. The live queue
@@ -28,6 +29,8 @@ export interface InboxItem {
   /** The row's version when it was read; a later one is a document sent again. */
   version: number
   kind: ApprovalItem['kind']
+  /** The module the decision is gated on. */
+  module: string
   reference: string
   party: string
   subject: string
@@ -44,6 +47,7 @@ export interface InboxItem {
   rejectPath: string | null
   approveBody: ApprovalItem['approveBody']
   rejectBody: ApprovalItem['rejectBody']
+  rejectReasonField: 'reason' | 'note'
   /** Whether this row's state allows the decision at all (SAL-D2). An
    *  estimate may be approved as a draft or once sent; the other sources carry
    *  their own pending state, which the server has already filtered on. */
@@ -68,6 +72,8 @@ const KIND_LABEL: Record<Kind, string> = {
   requisition: 'Requisition',
   purchase_order: 'Purchase order',
   insurance_claim: 'Insurance claim',
+  expense: 'Expense',
+  part_request: 'Part request',
   leave_request: 'Leave request',
   contract_version: 'Contract terms',
 }
@@ -79,6 +85,8 @@ const KIND_RULE: Record<Kind, string> = {
   requisition: 'Every requisition needs approval',
   purchase_order: 'Every purchase order needs approval',
   insurance_claim: 'Every insurance claim needs approval',
+  expense: 'Every expense needs approval',
+  part_request: 'Every part request needs approval',
   leave_request: 'Every leave request needs approval',
   contract_version: 'A change to contract terms',
 }
@@ -90,6 +98,8 @@ const KIND_NO_AUTHORITY: Record<Kind, string> = {
   requisition: 'Your role cannot approve requisitions',
   purchase_order: 'Your role cannot approve purchase orders',
   insurance_claim: 'Your role cannot approve insurance claims',
+  expense: 'Waiting for another approver. Your role cannot approve expenses.',
+  part_request: 'Waiting for another approver. Your role cannot approve part requests.',
   leave_request: 'Your role cannot approve leave requests',
   contract_version: 'Your role cannot approve contract terms',
 }
@@ -108,6 +118,15 @@ const LEAVE_LABEL: Readonly<Record<string, string>> = {
   sick: 'Sick leave',
   unpaid: 'Unpaid leave',
   other: 'Other leave',
+}
+
+/** Who a row above the caller's limit goes to, by name of role. */
+function useEscalation() {
+  const { t } = usePreferences()
+  return (role: string, module: string, amountSar: number): string => {
+    const next = nextApproverRole(role, module, amountSar)
+    return next ? t('escalate to {role}').replace('{role}', t(next.label)) : t('needs a different approver')
+  }
 }
 
 /** A card heading in both languages, the second one quieter, as the board
@@ -154,9 +173,10 @@ function Facts({ item }: { item: InboxItem }) {
     const { currentValueHalalas: from, newValueHalalas: to } = item.contract
     if (from !== null && to !== null) facts.push(range(formatHalalas(from, { bare: true }), formatHalalas(to, { bare: true })))
   }
-  /* A requisition's subject is its department, a fixed list; the others are
-   * what somebody typed. */
-  if (item.subject) facts.push(item.kind === 'requisition' ? t(item.subject) : item.subject)
+  /* A requisition's subject is its department and an expense's its category,
+   * both picked from a list; the others are what somebody typed. */
+  if (item.subject)
+    facts.push(item.kind === 'requisition' || item.kind === 'expense' ? t(item.subject) : item.subject)
   const status = STATUS_NOTE[`${item.kind}:${item.status}`]
   if (status) facts.push(t(status))
   return (
@@ -181,6 +201,7 @@ export function ApprovalRow({
   busy,
   reason,
   ceiling,
+  role,
   onReason,
   onDecide,
 }: {
@@ -189,10 +210,12 @@ export function ApprovalRow({
   busy: boolean
   reason: string
   ceiling: number | null
+  role: string
   onReason: (next: string) => void
   onDecide: (action: 'approve' | 'reject') => void
 }) {
   const { t } = usePreferences()
+  const escalation = useEscalation()
   const blocked = !item.withinCeiling
   const allowed = item.canApprove && item.mayApprove
   const titleId = `approval-${item.key}`
@@ -205,7 +228,7 @@ export function ApprovalRow({
     : item.isSubmitter
       ? t('You raised this — it needs a different approver.')
       : blocked
-        ? `${t('Above your approval limit')} (${formatSar(ceiling ?? 0)}) — ${t('escalate to a manager')}`
+        ? `${t('Above your approval limit')} (${formatSar(ceiling ?? 0)}) — ${escalation(role, item.module, (item.amountHalalas ?? 0) / 100)}`
         : item.workflow && !item.workflow.isCurrentApprover
           ? t('This step waits for another approver.')
           : t(KIND_NO_AUTHORITY[item.kind])
@@ -324,25 +347,32 @@ export function ApprovalRow({
  *  per workshop, and its suggestion has no source; both say so. */
 export function ApprovalRules({
   ceiling,
+  role,
   live,
   canEdit,
 }: {
   ceiling: number | null
+  role: string
   live: boolean
   canEdit: boolean
 }) {
   const { t } = usePreferences()
+  const escalation = useEscalation()
+  const rules: [string, string][] = [
+    [t('Your approval limit'), ceiling === null ? t('Unlimited') : formatSar(ceiling)],
+    [t('A document you raised'), t('needs a different approver')],
+    /* No limit, nothing above it. Otherwise whoever may approve any amount. */
+    ...(ceiling === null
+      ? []
+      : [[t('Above your limit'), escalation(role, 'approvals', Infinity)] as [string, string]]),
+  ]
   return (
     <>
       <section className="flex min-w-0 flex-col gap-2 rounded-xl border border-border bg-card px-3.5 py-3.5 md:px-5 md:py-4">
         <h2 className="m-0 flex flex-wrap items-baseline gap-2 text-base font-bold text-heading">
           <PairedLabel label="Approval rules" />
         </h2>
-        {[
-          [t('Your approval limit'), ceiling === null ? t('Unlimited') : formatSar(ceiling)],
-          [t('A document you raised'), t('needs a different approver')],
-          [t('Above your limit'), t('escalate to a manager')],
-        ].map(([label, value]) => (
+        {rules.map(([label, value]) => (
           <div
             key={label}
             className="flex min-h-10 items-center justify-between gap-2 border-0 border-t border-solid border-border text-[13px]"
@@ -356,7 +386,7 @@ export function ApprovalRules({
           <p className="m-0 mt-0.5 text-xs leading-5 text-muted">
             {live
               ? t(
-                  'An estimate, purchase, claim or contract change you raised cannot be approved by you. It is marked in the queue, and the server refuses it either way.'
+                  'An estimate, purchase, claim, expense, part request or contract change you raised, or your own leave, cannot be approved by you. It is marked in the queue, and the server refuses it either way.'
                 )
               : t(
                   'An estimate raised by you cannot be approved by you. The server refuses that on submit — this inbox cannot show it in advance, because the estimate does not carry who raised it.'

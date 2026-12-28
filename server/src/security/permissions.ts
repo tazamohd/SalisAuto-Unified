@@ -136,12 +136,23 @@ export function requireDifferentApprover(
 /** What decides whether a role is given a field: a named `FIELD_RULES` entry,
  *  or a grant the caller must hold in this organization's own matrix. */
 export type FieldGate =
-  | { ruleField: string; needs?: never }
-  | { needs: { module: ModuleId; action: GrantAction }; ruleField?: never }
+  | { ruleField: string; needs?: never; needsAny?: never }
+  | { needs: { module: ModuleId; action: GrantAction }; ruleField?: never; needsAny?: never }
+  /** Any one of these `module:action` grants is enough. */
+  | { needsAny: readonly `${ModuleId}:${GrantAction}`[]; ruleField?: never; needs?: never }
 
 export type RedactionRule = FieldGate & { rowKeys: readonly string[] }
 
+/** Whether the principal holds at least one of the `module:action` grants. */
+export function holdsAny(principal: Principal, grants: readonly `${ModuleId}:${GrantAction}`[]): boolean {
+  return grants.some((grant) => {
+    const [module, action] = grant.split(':') as [ModuleId, GrantAction]
+    return hasPermission(principal, module, action)
+  })
+}
+
 export function withheld(principal: Principal, gate: FieldGate): boolean {
+  if (gate.needsAny) return !holdsAny(principal, gate.needsAny)
   return gate.needs
     ? !hasPermission(principal, gate.needs.module, gate.needs.action)
     : fieldHidden(gate.ruleField, principal.role)

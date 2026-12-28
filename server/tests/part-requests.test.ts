@@ -4,8 +4,8 @@
  *
  *  What this file holds the line on:
  *
- *  - the lifecycle: requested → approved | declined, approved → issued, and
- *    nothing else — an unapproved request cannot be issued, a declined one
+ *  - the lifecycle: requested → approved | declined, approved → issued |
+ *    declined, and nothing else — an unapproved request cannot be issued, a declined one
  *    cannot be approved, an issued one cannot be issued twice;
  *  - who approves: only a role the organization lists under D-096, nobody
  *    while D-096 is unset, and never the requester — refused by the route and
@@ -22,7 +22,7 @@ import { ulid } from 'ulid'
 import type { FastifyInstance } from 'fastify'
 import { withAuthPlane } from '../src/auth/context'
 import { createDb, type DbHandle } from '../src/db/client'
-import { inventoryMovements, jobCards, jobPartRequests, parts, technicians, users } from '../src/db/schema'
+import { estimates, inventoryMovements, jobCards, jobPartRequests, parts, technicians, users } from '../src/db/schema'
 import { withTenant, type Principal } from '../src/db/tenant'
 import { startHarness, SEED, type Harness } from './harness'
 
@@ -262,6 +262,69 @@ describe('approval', () => {
   })
 })
 
+describe('declining an approved request', () => {
+  it('needs an approver and a reason, frees nothing it never held, and is final', async () => {
+    await setApprovers(['manager'])
+    const created = await raiseOnSaeedsJob(1)
+    expect((await call('POST', `/part-requests/${created.id}/approve`, await asManager(), {})).statusCode).toBe(200)
+    /* An older row, with no part recorded, whose words and SKU disagree: it can
+     * never be issued. */
+    await asPlatform((tx) =>
+      tx.execute(sql`update job_part_requests set description = 'Air filter', part_id = null where id = ${created.id}`),
+    )
+    const before = await onHand()
+    expect((await call('POST', `/part-requests/${created.id}/issue`, await asStorekeeper(), {})).statusCode).toBe(422)
+
+    /* The rules of declining a waiting one: a listed role, and a reason. */
+    expect((await call('POST', `/part-requests/${created.id}/decline`, await asStorekeeper(), { note: 'Wrong part' })).statusCode).toBe(403)
+    expect((await call('POST', `/part-requests/${created.id}/decline`, await asManager(), {})).statusCode).toBe(400)
+
+    const declined = await call('POST', `/part-requests/${created.id}/decline`, await asManager(), { note: 'Wrong part named' })
+    expect(declined.statusCode, declined.body).toBe(200)
+    expect(declined.json()).toMatchObject({ status: 'declined', decisionNote: 'Wrong part named' })
+    expect(await onHand()).toBe(before)
+    expect((await call('POST', `/part-requests/${created.id}/issue`, await asStorekeeper(), {})).statusCode).toBe(422)
+  })
+
+  it('cannot decline a request already issued', async () => {
+    await setApprovers(['manager'])
+    const created = await raiseOnSaeedsJob(1)
+    expect((await call('POST', `/part-requests/${created.id}/approve`, await asManager(), {})).statusCode).toBe(200)
+    expect((await call('POST', `/part-requests/${created.id}/issue`, await asStorekeeper(), {})).statusCode).toBe(200)
+    expect((await call('POST', `/part-requests/${created.id}/decline`, await asManager(), { note: 'Too late' })).statusCode).toBe(422)
+  })
+})
+
+describe('warnings on the queue', () => {
+  it('names a repeat for the same job and SKU, and a job with no approved estimate, without refusing either', async () => {
+    await setApprovers(['manager'])
+    const first = await raiseOnSaeedsJob(1)
+    const second = await raiseOnSaeedsJob(1)
+    const other = await raiseOnSaeedsJob(1, { partSku: otherPart.sku, description: 'Oil filter' })
+    type Queue = { warnings: Record<string, { noApprovedEstimate: boolean; duplicateCodes: string[] }> }
+    const queue = async () => (await call('GET', '/part-requests', await asManager())).json() as Queue
+
+    const before = await queue()
+    expect(before.warnings[second.id]!.duplicateCodes).toContain(first.code)
+    expect(before.warnings[second.id]!.duplicateCodes).not.toContain(second.code)
+    expect(before.warnings[other.id]!.duplicateCodes).toEqual([])
+    expect(before.warnings[second.id]!.noApprovedEstimate).toBe(true)
+
+    const estimateId = ulid()
+    await asPlatform((tx) =>
+      tx.insert(estimates).values({
+        id: estimateId, orgId: SEED.orgId, branchId: SEED.mainBranchId, code: 'EST-GL05', jobCardId: saeed.jobId,
+        customerName: 'GL-05 Customer', vehicleLabel: 'Toyota Camry 2022', status: 'approved',
+      }),
+    )
+    expect((await queue()).warnings[second.id]!.noApprovedEstimate).toBe(false)
+    expect((await call('POST', `/part-requests/${second.id}/approve`, await asManager(), {})).statusCode).toBe(200)
+    for (const id of [first.id, second.id, other.id]) {
+      expect((await call('POST', `/part-requests/${id}/decline`, await asManager(), { note: 'Test over' })).statusCode).toBe(200)
+    }
+  })
+})
+
 describe('issuing through the inventory ledger', () => {
   it('cannot issue an unapproved request, and books nothing trying', async () => {
     const created = await raiseOnSaeedsJob(1)
@@ -319,7 +382,8 @@ describe('issuing through the inventory ledger', () => {
     const created = await raiseOnSaeedsJob(1)
     expect((await call('POST', `/part-requests/${created.id}/approve`, await asManager(), {})).statusCode).toBe(200)
     await asPlatform((tx) =>
-      tx.execute(sql`update job_part_requests set description = 'Air filter' where id = ${created.id}`),
+      /* A row from before 0218 has no recorded part: only words and a SKU. */
+      tx.execute(sql`update job_part_requests set description = 'Air filter', part_id = null where id = ${created.id}`),
     )
 
     const before = await onHand()
@@ -330,13 +394,56 @@ describe('issuing through the inventory ledger', () => {
         code: 'rule_violated',
         field: 'partId',
         message:
-          'This request describes a different part from the SKU it carries, so it cannot be issued. Correct the request, or decline it and raise it again for the right part.',
+          'This request describes a different part from the SKU it carries, so it cannot be issued. Decline it and raise it again for the right part.',
       },
     })
     expect(await onHand()).toBe(before)
     expect(await movementsFor(created.code)).toHaveLength(0)
     const [stored] = await asPlatform((tx) => tx.select().from(jobPartRequests).where(eq(jobPartRequests.id, created.id)))
     expect(stored!.status).toBe('approved')
+
+    /* It is not stuck: the approver closes it, with a reason. */
+    const declined = await call('POST', `/part-requests/${created.id}/decline`, await asManager(), { note: 'Raise it again for the right part' })
+    expect(declined.statusCode, declined.body).toBe(200)
+    expect(declined.json()).toMatchObject({ status: 'declined', decisionNote: 'Raise it again for the right part' })
+    expect((await call('POST', `/part-requests/${created.id}/issue`, await asStorekeeper(), {})).statusCode).toBe(422)
+    expect(await onHand()).toBe(before)
+  })
+
+  it('still issues an approved request after its part is given a new name and a new SKU', async () => {
+    await setApprovers(['manager'])
+    const created = await raiseOnSaeedsJob(1)
+    expect((await call('POST', `/part-requests/${created.id}/approve`, await asManager(), {})).statusCode).toBe(200)
+
+    const before = await onHand()
+    await asPlatform((tx) =>
+      tx.update(parts).set({ name: 'Front pad set, ceramic', sku: 'GL05-PAD-RENAMED' }).where(eq(parts.id, part.id)),
+    )
+    try {
+      const issued = await call('POST', `/part-requests/${created.id}/issue`, await asStorekeeper(), {})
+      expect(issued.statusCode, issued.body).toBe(200)
+      expect(issued.json().request).toMatchObject({ status: 'issued', partId: part.id, issuedPartSku: 'GL05-PAD-RENAMED' })
+      expect(await onHand()).toBe(before - 1)
+    } finally {
+      await asPlatform((tx) => tx.update(parts).set({ name: 'Brake pads — front', sku: part.sku }).where(eq(parts.id, part.id)))
+    }
+  })
+
+  it('refuses another part on a request that recorded its own, at the row too', async () => {
+    await setApprovers(['manager'])
+    const created = await raiseOnSaeedsJob(1)
+    await expect(
+      asPlatform((tx) => tx.execute(sql`update job_part_requests set issued_part_id = ${otherPart.id} where id = ${created.id}`)),
+    ).rejects.toMatchObject({ cause: { constraint_name: 'job_part_requests_issued_part_chk' } })
+  })
+
+  it('does not decline a request whose part was already handed over', async () => {
+    await setApprovers(['manager'])
+    const created = await raiseOnSaeedsJob(1)
+    expect((await call('POST', `/part-requests/${created.id}/approve`, await asManager(), {})).statusCode).toBe(200)
+    expect((await call('POST', `/part-requests/${created.id}/issue`, await asStorekeeper(), {})).statusCode).toBe(200)
+    const declined = await call('POST', `/part-requests/${created.id}/decline`, await asManager(), { note: 'Too late' })
+    expect(declined.statusCode, declined.body).toBe(422)
   })
 
   it('refuses an issue that chose another part by its SKU text, and books nothing', async () => {

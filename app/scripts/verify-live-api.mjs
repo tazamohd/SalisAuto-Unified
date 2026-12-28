@@ -61,6 +61,16 @@ if (!PASSWORD) {
   process.exit(1)
 }
 
+/** The inspection points, read out of the contract source for the same reason. */
+const INSPECTION_TS = resolve(dirname(fileURLToPath(import.meta.url)), '../../packages/contract/src/entities/inspection-points.ts')
+const INSPECTION_CHECKLIST = [
+  ...readFileSync(INSPECTION_TS, 'utf8').matchAll(/label: '([^']+)',\s*items: \[([^\]]+)\]/g),
+].map(([, label, items]) => ({ label, items: [...items.matchAll(/'([^']+)'/g)].map(([, item]) => item) }))
+if (INSPECTION_CHECKLIST.length === 0) {
+  console.error(`verify-live-api: no inspection points found in ${INSPECTION_TS}`)
+  process.exit(1)
+}
+
 let failures = 0
 function check(label, ok, detail = '') {
   console.log(`${ok ? '  ok  ' : ' FAIL '} ${label}${detail ? ` — ${detail}` : ''}`)
@@ -235,6 +245,34 @@ async function main() {
     `${bad?.error?.code} ${bad?.error?.field}`,
   )
 
+  /** What a card needs recorded before it moves to `to`, as staff record it: the
+   *  check-in intake goes with the move to inspection, and every inspection
+   *  point has a result before the estimate. Returns the extra body fields. */
+  async function recordBeforeStage(jobRef, bearer, to) {
+    const headers = { 'content-type': 'application/json', accept: 'application/json', authorization: `Bearer ${bearer}` }
+    if (to === 'inspection') {
+      const jobBody = await json(await fetch(`${BASE}/jobs/${jobRef}`, { headers }))
+      const vehicle = jobBody?.vehicleId
+        ? await json(await fetch(`${BASE}/vehicles/${jobBody.vehicleId}`, { headers }))
+        : null
+      return {
+        intake: { odometerKm: vehicle?.mileageKm ?? 54_000, fuelLevel: 'half', reportedIssues: 'Periodic service' },
+      }
+    }
+    if (to === 'estimate') {
+      for (const { label, items } of INSPECTION_CHECKLIST) {
+        for (const item of items) {
+          await fetch(`${BASE}/job-cards/${jobRef}/inspection-findings`, {
+            method: 'POST',
+            headers,
+            body: JSON.stringify({ category: label, item, severity: 'ok' }),
+          })
+        }
+      }
+    }
+    return {}
+  }
+
   // 7) STATE ACTION: a job-card stage transition through the server-side
   //    machine. Create a fresh job so the run is deterministic; `id` is
   //    server-owned and a new card always opens at check-in.
@@ -258,7 +296,7 @@ async function main() {
   const transRes = await fetch(`${BASE}/jobs/${job?._id}/transition`, {
     method: 'POST',
     headers: jsonHeaders(),
-    body: JSON.stringify({ to: 'inspection' }),
+    body: JSON.stringify({ to: 'inspection', ...(await recordBeforeStage(job?._id, token, 'inspection')) }),
   })
   const transitioned = await json(transRes)
   check(
@@ -398,10 +436,11 @@ async function main() {
   //     their own work is a 403, proved on a second card so the journey card
   //     itself stays clean.
   async function moveJob(jobRef, bearer, to) {
+    const recorded = await recordBeforeStage(jobRef, bearer, to)
     const res = await fetch(`${BASE}/jobs/${jobRef}/transition`, {
       method: 'POST',
       headers: asUser(bearer),
-      body: JSON.stringify({ to }),
+      body: JSON.stringify({ to, ...recorded }),
     })
     return { res, body: await json(res) }
   }
@@ -608,10 +647,32 @@ async function main() {
     }),
   })
   const resigned = await json(resignRes)
+  // A repeat of the same answer (a double press, a retried request) is the
+  // answer already on record, not a second one and not an error.
   check(
-    'signing the spent link again is refused 410 link_used',
-    resignRes.status === 410 && resigned?.error?.code === 'link_used',
-    `status ${resignRes.status} ${resigned?.error?.code}`,
+    'repeating the same answer returns the recorded one, no second acceptance',
+    resignRes.status === 200 && resigned?.action === 'approve' && resigned?.evidenceId === signed?.evidenceId,
+    `status ${resignRes.status} evidence ${resigned?.evidenceId === signed?.evidenceId}`,
+  )
+
+  const otherAnswerRes = await fetch(`${BASE}/public/estimates/${encodeURIComponent(link.token)}/sign`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', accept: 'application/json' },
+    body: JSON.stringify({
+      action: 'reject',
+      reason: 'Too expensive',
+      reasonCategory: 'cost',
+      signatureShape: 'typed',
+      fullName: journeyCustomer.name,
+      consent: true,
+      challengeId: otp.challengeId,
+    }),
+  })
+  const otherAnswer = await json(otherAnswerRes)
+  check(
+    'a different answer on the spent link is refused 410 link_used',
+    otherAnswerRes.status === 410 && otherAnswer?.error?.code === 'link_used',
+    `status ${otherAnswerRes.status} ${otherAnswer?.error?.code}`,
   )
 
   // The shop's approval is a different decision by a different person: the

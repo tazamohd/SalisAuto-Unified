@@ -184,4 +184,13 @@ describe('CallCenterLogs', () => {
     renderWithProviders(<CallCenterLogs />, { role: 'callcenter' })
     expect(await screen.findByText('Could not load the call log')).toBeInTheDocument()
   })
+
+  it('keeps a resolved call’s follow-up date as history, not as due', async () => {
+    await seed({ status: 'resolved', followUpDue: '2026-09-21', phone: '0550000009' })
+    const { CallCenterLogs } = await import('@/screens/call-center/CallCenterLogs')
+    renderWithProviders(<CallCenterLogs />, { role: 'callcenter' })
+    const [phone] = await screen.findAllByText('0550000009')
+    const row = phone!.closest('tr')!
+    expect(row).toHaveTextContent('Was due 2026-09-21')
+  })
 })

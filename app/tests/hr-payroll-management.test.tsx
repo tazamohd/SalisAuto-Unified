@@ -127,11 +127,37 @@ describe('the runs list and lines', () => {
 })
 
 describe('posting a draft run', () => {
-  it('posts through the action endpoint', async () => {
+  async function askToPost() {
+    rows.payrollRuns = [draftRun({ netPayHalalas: 689_000 })]
     renderScreen(PayrollManagement, { role: 'hr' })
     fireEvent.click(screen.getByRole('button', { name: 'Open' }))
     fireEvent.click(screen.getByRole('button', { name: 'Post run' }))
+    return screen.findByRole('dialog', { name: /Post this payroll run\?/ })
+  }
+
+  it('names the month and the amount, says it cannot be undone, then posts', async () => {
+    const dialog = await askToPost()
+    expect(dialog).toHaveTextContent('2026-07')
+    expect(dialog).toHaveTextContent('6,890.00 SAR')
+    expect(dialog).toHaveTextContent(/cannot be undone/)
+    expect(post).not.toHaveBeenCalled()
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Post run' }))
     await waitFor(() => expect(post).toHaveBeenCalledWith('01RUN0001'))
+  })
+
+  it('posts nothing when the confirmation is turned down', async () => {
+    const dialog = await askToPost()
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Cancel' }))
+    await waitFor(() => expect(screen.queryByText(/Post this payroll run/)).toBeNull())
+    expect(post).not.toHaveBeenCalled()
+  })
+
+  it('refuses a month that has not started when a run is created', () => {
+    renderScreen(PayrollManagement, { role: 'hr' })
+    fireEvent.click(screen.getByRole('button', { name: 'New draft run' }))
+    fireEvent.change(screen.getByLabelText('Period (YYYY-MM)'), { target: { value: '2099-01' } })
+    expect(screen.getByRole('alert')).toHaveTextContent('This payroll month has not started yet')
+    expect(screen.getByRole('button', { name: 'Create draft' })).toBeDisabled()
   })
 
   it('cannot post a run with no lines', () => {

@@ -8,13 +8,13 @@
 
 # Tenant and branch isolation
 
-**Status:** GENERATED · **Source of truth:** the migrations · **Sources as of:** 2026-12-27
+**Status:** GENERATED · **Source of truth:** the migrations · **Sources as of:** 2026-12-28
 
 ## Position
 
 Isolation is a database policy, not a `WHERE` clause. A `WHERE` clause is something a developer has to remember; a policy is something the database applies whether they remembered or not.
 
-**334 tables have row-level security enabled**, all of them with `FORCE` so the migration role that owns the table is subject to the same policies — without `FORCE` the owner silently bypasses isolation. Of 293 tenant-scoped tables, **0 lack a policy**.
+**336 tables have row-level security enabled**, all of them with `FORCE` so the migration role that owns the table is subject to the same policies — without `FORCE` the owner silently bypasses isolation. Of 295 tenant-scoped tables, **0 lack a policy**.
 
 ## Request context
 
@@ -1275,6 +1275,15 @@ Multiple PERMISSIVE policies are OR-ed. A "branch scope" permissive policy besid
 | `r_branch_insert` | `insurance_case_events` | RESTRICTIVE | INSERT | — |
 | `r_branch_update` | `insurance_case_events` | RESTRICTIVE | UPDATE | `(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())` |
 | `r_branch_delete` | `insurance_case_events` | RESTRICTIVE | DELETE | `(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())` |
+| `p_tenant` | `card_accounts` | PERMISSIVE | ALL | `(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())` |
+| `r_self` | `card_accounts` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'self'` |
+| `r_external` | `card_accounts` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'external'` |
+| `r_own` | `card_accounts` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('own','assigned')` |
+| `p_tenant` | `branch_card_accounts` | PERMISSIVE | ALL | `(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())` |
+| `r_branch` | `branch_card_accounts` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id = (SELECT app_branch())` |
+| `r_self` | `branch_card_accounts` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'self'` |
+| `r_external` | `branch_card_accounts` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'external'` |
+| `r_own` | `branch_card_accounts` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('own','assigned')` |
 | `r_own` | `appointments` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('own','assigned') OR created_by = (SELECT app_user()) OR technician_id IN (SELECT id FROM technicians WHERE user_id = (SELECT app_user()))` |
 
 ## Triggers
@@ -1637,6 +1646,8 @@ Multiple PERMISSIVE policies are OR-ed. A "branch scope" permissive policy besid
 | `training_enrolments_keep_certified` | `training_enrolments` | `training_enrolments_keep_certified` | `server/drizzle/0210_staff_certificates.sql` |
 | `training_sessions_bump_version` | `training_sessions` | `bump_version` | `server/drizzle/0211_training_sessions.sql` |
 | `job_guide_steps_bump_version` | `job_guide_steps` | `bump_version` | `server/drizzle/0214_repair_guide_steps.sql` |
+| `card_accounts_bump_version` | `card_accounts` | `bump_version` | `server/drizzle/0219_card_accounts_per_branch.sql` |
+| `branch_card_accounts_bump_version` | `branch_card_accounts` | `bump_version` | `server/drizzle/0219_card_accounts_per_branch.sql` |
 
 ## Sequence: a request that reads tenant data
 

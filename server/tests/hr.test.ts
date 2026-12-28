@@ -207,10 +207,10 @@ describe('the payroll-posting invariant', () => {
     const hr = await harness.token('hr')
     const employeeId = await firstEmployeeId(hr)
     /* A fresh draft run for a period the seed does not use. Each call takes
-     * the next real month of 2031: the old `2026-1${random 0–8}` produced
+     * the next real month of 2021: the old `2026-1${random 0–8}` produced
      * 2026-13…2026-18, which is how a run labelled 2026-13 came to exist. */
     nextRunMonth += 1
-    const period = `2031-${String(nextRunMonth).padStart(2, '0')}`
+    const period = `2021-${String(nextRunMonth).padStart(2, '0')}`
     const run = await harness.app.inject({
       method: 'POST',
       url: '/api/v1/payroll/runs',
@@ -239,11 +239,13 @@ describe('the payroll-posting invariant', () => {
 
   it('posts a draft run, freezing totals from the lines, then refuses a second post', async () => {
     const { runId, token } = await draftRunWithLine()
+    /* HR prepared the run, so someone else has to post it. */
+    const poster = await harness.token('owner')
 
     const posted = await harness.app.inject({
       method: 'POST',
       url: `/api/v1/payroll/runs/${runId}/post`,
-      ...json(token, {}),
+      ...json(poster, {}),
     })
     expect(posted.statusCode, posted.body).toBe(200)
     const run = posted.json() as { status: string; grossPayHalalas: number; netPayHalalas: number }
@@ -255,7 +257,7 @@ describe('the payroll-posting invariant', () => {
     const again = await harness.app.inject({
       method: 'POST',
       url: `/api/v1/payroll/runs/${runId}/post`,
-      ...json(token, {}),
+      ...json(poster, {}),
     })
     expect(again.statusCode).toBe(409)
 

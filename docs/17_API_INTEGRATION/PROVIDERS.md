@@ -16,7 +16,7 @@ Every external dependency the API can call: what each one does, the environment 
 | `mock` | `…=mock` | Deterministic behaviour, every response flagged `mock: true`, no provider called. Development and tests only. |
 | live | `…=moyasar` / `unifonic` / `smtp` / `s3` / `obd` (`OBD_TRANSPORT=live`), or the auth keys set | The real provider, reached **only with every credential present in the environment**. |
 
-A live value with a credential missing does **not** fall back to the mock or to local disk. It stays unconfigured, and the 503 and the status endpoints name exactly the keys that are still missing. Credentials come from the environment only. There is no settings screen that stores a provider secret in the database, except for settings that belong to one organisation, sealed with `AUTH_ENCRYPTION_KEY`: OIDC client secrets (§6.3) and the Integration Center's per-workshop keys, which include each workshop's Moyasar account (§3).
+A live value with a credential missing does **not** fall back to the mock or to local disk. It stays unconfigured, and the 503 and the status endpoints name exactly the keys that are still missing. Credentials come from the environment only. There is no settings screen that stores a provider secret in the database, except for settings that belong to one organisation, sealed with `AUTH_ENCRYPTION_KEY`: OIDC client secrets (§6.3) and the Integration Center's per-workshop keys, and each workshop's Moyasar accounts (§3).
 
 A provider that fails at runtime (timeout, refusal, bad credentials) also answers 503 with our request id. The provider's own error body goes to the server log, never to the client.
 
@@ -24,7 +24,7 @@ A provider that fails at runtime (timeout, refusal, bad credentials) also answer
 
 | Pack | Provider | Selector | Required keys (live) | Webhook |
 | --- | --- | --- | --- | --- |
-| V | Moyasar card payments | `PAYMENT_GATEWAY=moyasar` | Deployment: `PAYMENT_CALLBACK_URL`, `AUTH_ENCRYPTION_KEY`. Each workshop, in the Integration Center: `MOYASAR_SECRET_KEY`, `MOYASAR_PUBLISHABLE_KEY`, `MOYASAR_WEBHOOK_SECRET` | `POST /api/v1/webhooks/payments/moyasar/{organisation id}` |
+| V | Moyasar card payments | `PAYMENT_GATEWAY=moyasar` | Deployment: `PAYMENT_CALLBACK_URL`, `AUTH_ENCRYPTION_KEY`. Each workshop, in the Integration Center: `MOYASAR_SECRET_KEY`, `MOYASAR_PUBLISHABLE_KEY`, `MOYASAR_WEBHOOK_SECRET` | `POST /api/v1/webhooks/payments/moyasar/{organisation id}/{account id}` |
 | W | Unifonic SMS | `MESSAGING_TRANSPORT=unifonic` | `MESSAGING_PROVIDER_URL`, `MESSAGING_PROVIDER_TOKEN`, `MESSAGING_SENDER_ID`, `MESSAGING_WEBHOOK_SECRET` | `POST /api/v1/webhooks/messaging/unifonic` |
 | W | Unifonic WhatsApp (optional, on top of SMS) | as above | `WHATSAPP_PROVIDER_URL`, `WHATSAPP_PUBLIC_ID`, `WHATSAPP_SECRET` | same |
 | W | Twilio SMS | `MESSAGING_TRANSPORT=twilio` | `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_FROM` | — |
@@ -71,7 +71,7 @@ Code: `server/src/integrations/payments.ts` (the adapter), `server/src/routes/pa
 
 ### 3.2 Keys
 
-Each workshop has its own Moyasar account; money goes to the workshop's bank. No Moyasar key is read from the environment. A deployment that still has the old `MOYASAR_*` key variables set boots and ignores them.
+A workshop has one or more Moyasar accounts of its own, and each branch is linked to one of them; money goes to the bank of the account its branch is linked to. No Moyasar key is read from the environment. A deployment that still has the old `MOYASAR_*` key variables set boots and ignores them.
 
 | Deployment variable | What it is |
 | --- | --- |
@@ -79,9 +79,9 @@ Each workshop has its own Moyasar account; money goes to the workshop's bank. No
 | `PAYMENT_CALLBACK_URL` | Where the payer lands after paying: the app's `/customer-app/orders?card-return=1` |
 | `PAYMENT_CURRENCY` | Default `SAR` |
 | `MOYASAR_API_BASE` | Default `https://api.moyasar.com/v1` |
-| `AUTH_ENCRYPTION_KEY` | Seals each workshop's keys |
+| `AUTH_ENCRYPTION_KEY` | Seals each account's keys |
 
-The workshop's three keys (`MOYASAR_SECRET_KEY`, `MOYASAR_PUBLISHABLE_KEY`, `MOYASAR_WEBHOOK_SECRET`) are entered by its owner only and are never returned. Production and delivery accept live keys only.
+An account's three keys (`MOYASAR_SECRET_KEY`, `MOYASAR_PUBLISHABLE_KEY`, `MOYASAR_WEBHOOK_SECRET`) are entered by its owner only and are never returned. Production and delivery accept live keys only.
 
 ### 3.3 Go-live
 
@@ -92,12 +92,12 @@ Once per deployment:
 
 Per workshop, by its owner:
 
-1. The organisation record holds the VAT registration number, and Moyasar has approved the workshop's account for live payments.
-2. In Moyasar: add the server's IP address to **Allowed IPs** (the live secret key works from those addresses only), and enable mada, Visa and Mastercard (and Apple Pay if Moyasar offers it).
-3. In SALIS, Integration Center, Card payment gateway: save the live secret key, live publishable key and a webhook secret of at least 16 characters (`openssl rand -hex 32`), then run **Check connection**.
-4. In Moyasar, Settings, Webhooks: add the address SALIS shows, with the same secret, for `payment_paid`, `payment_failed` and `payment_captured`. If it is marked unverified, choose **Verify Webhook** and enter the code SALIS then shows (valid 30 minutes).
-5. In SALIS, turn card payment on.
-6. Run a small live payment and refund it against a credit note. Compare `gateway_payments`, the journal entries (`source = 'payment'`, `'credit_note'`, `'credit_note_refund'`), `gateway_refunds` and the Moyasar dashboard.
+1. The organisation record holds the VAT registration number, and Moyasar has approved each account for live payments. All accounts belong to the one company the workshop is.
+2. In each Moyasar account: add the server's IP address to **Allowed IPs** (the live secret key works from those addresses only), and enable mada, Visa and Mastercard (and Apple Pay if Moyasar offers it).
+3. In SALIS, Integration Center, Card payment gateway: choose **Add a Moyasar account**, name it, enter the live secret key, live publishable key and a webhook secret of at least 16 characters (`openssl rand -hex 32`; a different one for each account), then run **Check connection**.
+4. In Moyasar, Settings, Webhooks: add the address SALIS shows for that account, with the same secret, for `payment_paid`, `payment_failed` and `payment_captured`. If it is marked unverified, choose **Verify Webhook** and enter the code SALIS then shows (valid 30 minutes).
+5. In SALIS, turn the account on, then choose the account of each branch. A branch with no account takes no card payment.
+6. For each account, run a small live payment on an invoice of a branch linked to it and refund it against a credit note. Compare `gateway_payments`, the journal entries (`source = 'payment'`, `'credit_note'`, `'credit_note_refund'`), `gateway_refunds` and the Moyasar dashboard.
 7. **Before calling card acceptance complete**, run the operator scenarios and record the evidence in `docs/gov-access/payment-acceptance.md` §4–§6. The fixture half is `server/tests/payment-acceptance-boundary.test.ts`.
 
 Nothing has yet been run against a Moyasar sandbox or live account.
@@ -122,6 +122,9 @@ Code: `server/src/integrations/messaging.ts` (Unifonic client, message ledger, c
   - A WhatsApp campaign uses the `WHATSAPP_CAMPAIGN_TEMPLATE` template with the message as its single variable.
 - **Per-number rate limit.** Every send (OTP, campaign and email) goes through `message_deliveries`. No number may receive more than `MESSAGING_PER_NUMBER_PER_HOUR` messages in a rolling hour. The limit is enforced under a per-number advisory lock. OTP routes answer 429 with `retry-after`, and campaigns count the number as refused. Only a SHA-256 of each number and a masked form are stored.
 - **One quick retry on a momentary refusal.** Every SMS send (Unifonic, Twilio, Twilio Verify, Msegat, SMSGate) is tried once more, about 300 ms later, when the provider answers 429 or 503 or the connection never opened. A `Retry-After` up to 2 seconds is honoured; a longer one is not waited out. A timeout, a 502 or 504, or any other status is never retried, because the provider may already have sent the text and a retry would put a second code on the customer's phone (`server/src/integrations/http.ts`, `SMS_SEND_RETRY`).
+- **Test environments reach test phones only.** Everywhere but `APP_ENV=production`, every SMS and WhatsApp message the API in `server/` sends (codes, links, reminders, campaigns) goes through `server/src/integrations/test-recipients.ts`, which refuses a number that is not in `MESSAGING_TEST_RECIPIENTS` before the provider is called. OTP routes answer 503 with the reason in Arabic and English, an approval link reports `test_blocked`, and campaigns count the number as refused. A refused code is not created, so asking again gives the same reason and not the resend wait. The `messaging` line in diagnostics, and the API's startup log, say `recipients: restricted to N listed numbers` or `recipients: unrestricted (production)`.
+  - **Not covered:** email, including `POST /branded-documents/:id/send`; and `python/app/verify_service.py`, a separate Twilio Verify sender with its own credentials, which neither `deploy/` nor the workflows run.
+  - **Depends on `APP_ENV`.** Blank with `NODE_ENV=production` means production, so the guard is off. `deploy/stack` always sets it from `SALIS_ENV`; set it yourself on a test server started any other way.
 - **Delivery reports.** They arrive at `POST /api/v1/webhooks/messaging/unifonic`, which:
   - requires an HMAC-SHA256 of the raw body under `MESSAGING_WEBHOOK_SECRET` in `x-unifonic-signature`;
   - moves only rows this API created, and a late `sent` never overwrites `delivered`.
@@ -144,6 +147,7 @@ Code: `server/src/integrations/messaging.ts` (Unifonic client, message ledger, c
 | `WHATSAPP_OTP_TEMPLATE`, `WHATSAPP_CAMPAIGN_TEMPLATE` | Approved template names (defaults `salis_otp`, `salis_campaign`) |
 | `OTP_SMS_CHANNEL` | `sms` (default) \| `whatsapp` |
 | `MESSAGING_PER_NUMBER_PER_HOUR` | Default 5 |
+| `MESSAGING_TEST_RECIPIENTS` | Outside `APP_ENV=production`: the only numbers a live provider may text, comma-separated. Blank means none. In production it must be blank, or the API refuses to boot |
 | `MESSAGING_DEFAULT_LOCALE` | `ar` (default) \| `en` |
 | `OTP_TRANSPORT` | Set `live` to deliver codes through the providers |
 
@@ -162,6 +166,8 @@ Code: `server/src/integrations/messaging.ts` (Unifonic client, message ledger, c
 7. Campaigns are subject to the recipient's marketing consent under the PDPL and CST rules. The API sends only to numbers the caller supplies, and it does not manage consent.
 
 ### 4.4 Testing before a provider is approved
+
+To prove the estimate approval journey on staging, follow [`ESTIMATE_APPROVAL_STAGING_TEST.md`](../29_OPERATIONS_DEVOPS/ESTIMATE_APPROVAL_STAGING_TEST.md). With any live transport below, list the test phones in `MESSAGING_TEST_RECIPIENTS` first; nothing is sent to any other number.
 
 A provider account and its sender-name approval take time (§4.3, and the CST questions in `docs/gov-access/messaging-and-otp.md`). Until they exist, three stand-ins let the code flows be exercised. None is a provider, and none replaces one in production.
 

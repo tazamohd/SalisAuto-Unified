@@ -7,6 +7,7 @@ import { inArray } from 'drizzle-orm'
 import * as s from '../../db/schema'
 import { count, dateUS, meta, sarString } from '../../present'
 import { partnersByAnyId, partnerOfRow } from '../derive'
+import { maySetBankAlone } from '../../security/partner-bank'
 import { define, type CollectionDef } from '../types'
 
 export const ACCOUNTING_COLLECTIONS: readonly CollectionDef[] = [
@@ -306,13 +307,15 @@ export const ACCOUNTING_COLLECTIONS: readonly CollectionDef[] = [
    * by triggers) plus the accounting fields neither carries. Read on
    * `customers:v` or `procurement:v` (the supplier directory's module); a
    * write needs `c` / `e` on the module of each side the partner's kind
-   * covers (`WRITERS.partners`). Archived with `active`, never deleted. */
+   * covers (`WRITERS.partners`), or, for a supplier's bank details alone,
+   * `accounting:e` (`maySetBankAlone`). Archived with `active`, never deleted. */
   define({
     key: 'partners',
     path: 'partners',
     table: s.partners,
     module: 'customers',
     alsoModules: ['procurement'],
+    mayPatch: maySetBankAlone,
     entity: 'partner',
     search: ['name', 'nameAr', 'ref', 'vatNumber', 'crNumber', 'phone', 'email'],
     sortable: ['name', 'ref', 'kind', 'createdAt'],

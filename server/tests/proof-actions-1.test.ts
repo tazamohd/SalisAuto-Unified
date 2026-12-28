@@ -13,7 +13,8 @@
  *  body delivery-signoff.test.ts uses.
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { api, EMAILS, login, setupDb, teardownDb } from './helpers'
+import { api, EMAILS, login, rawInject, setupDb, teardownDb } from './helpers'
+import { recordBefore } from './stage-records'
 
 let token = ''
 const auth = () => ({ Authorization: `Bearer ${token}` })
@@ -90,7 +91,7 @@ describe('bespoke proof: jobs actions', () => {
     const res = await api
       .post(rid('/api/v1/jobs/:id/transition', 'id', jobId))
       .set(auth())
-      .send({ to })
+      .send({ to, ...(await recordBefore(rawInject(), token, jobId, to)) })
     if (stage !== 'closed') {
       expect(res.status, JSON.stringify(res.body)).toBe(200)
       expect(res.body.stage).toBe(to)

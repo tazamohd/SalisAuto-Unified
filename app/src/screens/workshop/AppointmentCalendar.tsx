@@ -1,7 +1,7 @@
 // Design: project/workshop-flow/AppointmentsCalendar.dc.html
 import { useMemo, useState, type ReactNode } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { Link, useNavigate } from 'react-router'
+import { Link, useNavigate, useSearchParams } from 'react-router'
 import { cn } from '@/lib/cn'
 import { formatDate, formatDualDate } from '@/lib/format'
 import { useIsMobile } from '@/lib/useMediaQuery'
@@ -84,7 +84,8 @@ function nextBookingKey(rows: readonly Appointment[], day: Date, now: Date): str
  *  its reason: the record has no end time, so the day is all it can cover.
  *
  *  Phone, under the shell's app bar: `PhoneBoard`'s `h1` with the arrivals
- *  link beside it, a five-day strip, the bay filter, the day's bookings as
+ *  link beside it, a strip of the seven days from today with a week's step
+ *  either way, the bay filter, the day's bookings as
  *  cards that open in place, and "Book appointment" in a `BottomActionBar`. */
 const NAV_BUTTON =
   'flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-border bg-card text-body ' +
@@ -142,6 +143,25 @@ function lanesFor(
   return lanes
 }
 
+/** The day a link asks the calendar to open on (`?date=2026-12-28`), as the
+ *  confirmation of a new booking does. Anything that is not a real day is
+ *  ignored, and the calendar opens on today. */
+function dayFromLink(value: string | null): Date | null {
+  const ymd = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value ?? '')
+  if (!ymd) return null
+  const day = new Date(Number(ymd[1]), Number(ymd[2]) - 1, Number(ymd[3]))
+  return isoDay(day) === value ? day : null
+}
+
+/** The seven days the phone's strip shows: the week counted from today that
+ *  holds `cursor`, so a step of a week either way leaves out no day. */
+function stripDays(cursor: Date, today: Date): Date[] {
+  const midday = (day: Date) => Date.UTC(day.getFullYear(), day.getMonth(), day.getDate())
+  const apart = Math.round((midday(cursor) - midday(today)) / 86_400_000)
+  const first = Math.floor(apart / 7) * 7
+  return Array.from({ length: 7 }, (_, i) => new Date(today.getFullYear(), today.getMonth(), today.getDate() + first + i))
+}
+
 /** The bookings of the days on screen, every one of them.
  *
  *  The list API caps a page at 200 rows and filters by exact value only, so
@@ -195,9 +215,10 @@ export function AppointmentCalendar() {
   /* The day shown and the moment it was opened: "next" is judged as of then, so
    * time passing does not swap the panel's booking under a hand about to press
    * its action. */
+  const [params] = useSearchParams()
   const [{ cursor, openedAt }, setShown] = useState(() => {
     const now = new Date()
-    return { cursor: now, openedAt: now }
+    return { cursor: dayFromLink(params.get('date')) ?? now, openedAt: now }
   })
   /* Only the days on screen are read; see `useScheduleRows`. The phone shows
    * one day at a time, as the desktop's day view does. */
@@ -570,7 +591,8 @@ function PanelFact({ label, children }: { label: string; children: ReactNode }) 
   )
 }
 
-/** AppointmentsCalendar.Mobile.dc.html — navy header, five-day strip, bay
+/** AppointmentsCalendar.Mobile.dc.html — navy header, the week's strip with a
+ *  step either way, bay
  *  filter, the day's bookings as cards that open in place, and the booking
  *  link in the action bar. */
 function MobileCalendar({
@@ -598,17 +620,15 @@ function MobileCalendar({
   onConfirm: (appt: Appointment) => void
   onOpen: (appt: Appointment) => void
 }) {
-  const { t, language } = usePreferences()
+  const { t, language, rtl } = usePreferences()
   const [bay, setBay] = useState('all')
   /* The card opened or closed by hand, for the day it was on; until then the
    * day's next booking opens. */
   const [touched, setTouched] = useState<{ day: string; key: string | null } | null>(null)
   const [today] = useState(() => new Date())
-  const strip = Array.from({ length: 5 }, (_, i) => {
-    const day = new Date(today)
-    day.setDate(today.getDate() + i)
-    return day
-  })
+  const strip = stripDays(cursor, today)
+  const moveWeek = (direction: -1 | 1) =>
+    onPickDay(new Date(cursor.getFullYear(), cursor.getMonth(), cursor.getDate() + direction * 7))
   const items = rows
     .filter((appt) => minuteOf(appt) !== null && sameDay(apptDate(appt, cursor), cursor))
     .filter((appt) => bay === 'all' || bayOf(appt) === bay)
@@ -638,8 +658,19 @@ function MobileCalendar({
         ) : undefined
       }
     >
-      <div role="tablist" aria-label={t('Day')} className="flex gap-1.5">
-        {strip.map((day, index) => {
+      <div className="flex items-center justify-between gap-2">
+        <button type="button" aria-label={t('Previous week')} onClick={() => moveWeek(-1)} className={NAV_BUTTON}>
+          <Icon name={rtl ? 'ChevronRight' : 'ChevronLeft'} size={18} />
+        </button>
+        <span aria-live="polite" className="text-sm font-semibold text-heading">
+          {formatDate(cursor, language, { day: 'numeric', month: 'long', year: 'numeric' })}
+        </span>
+        <button type="button" aria-label={t('Next week')} onClick={() => moveWeek(1)} className={NAV_BUTTON}>
+          <Icon name={rtl ? 'ChevronLeft' : 'ChevronRight'} size={18} />
+        </button>
+      </div>
+      <div role="tablist" aria-label={t('Day')} className="flex gap-1">
+        {strip.map((day) => {
           const on = sameDay(day, cursor)
           return (
             <button
@@ -654,10 +685,10 @@ function MobileCalendar({
               )}
             >
               <span className="max-w-full truncate text-xs font-semibold">
-                {index === 0 ? t('Today') : formatDate(day, language, { weekday: 'long' })}
+                {sameDay(day, today) ? t('Today') : formatDate(day, language, { weekday: 'short' })}
               </span>
               <span dir="ltr" lang="en" className="font-mono text-[11px]">
-                {formatDate(day, 'en', { weekday: 'short', day: 'numeric' })}
+                {formatDate(day, 'en', { day: 'numeric' })}
               </span>
             </button>
           )

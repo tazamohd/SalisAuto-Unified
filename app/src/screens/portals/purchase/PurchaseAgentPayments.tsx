@@ -310,7 +310,13 @@ function CaptureDialog({ order, onClose }: { order: OpenPayablesOrder; onClose: 
   const [busy, setBusy] = useState(false)
 
   const amountHalalas = toHalalas(amount)
-  const valid = amountHalalas !== null && Number.isInteger(amountHalalas) && amountHalalas > 0 && amountHalalas <= balance
+  const amountProblem =
+    amountHalalas === null || !Number.isInteger(amountHalalas) || amountHalalas <= 0
+      ? 'A payment must be greater than zero.'
+      : amountHalalas > balance
+        ? 'A payment cannot exceed the outstanding balance.'
+        : null
+  const valid = amountProblem === null
 
   async function submit() {
     if (!valid || !order.billId) return
@@ -384,9 +390,15 @@ function CaptureDialog({ order, onClose }: { order: OpenPayablesOrder; onClose: 
           dir="ltr"
           value={amount}
           invalid={!valid}
+          aria-describedby={amountProblem ? 'capture-amount-error' : undefined}
           disabled={busy}
           onChange={(event) => setAmount(event.target.value)}
         />
+        {amountProblem ? (
+          <p id="capture-amount-error" role="alert" className="text-[11px] text-salis-orange-ink">
+            {t(amountProblem)}
+          </p>
+        ) : null}
       </Field>
       <Field id="capture-method" label={t('Payment method')}>
         <Select id="capture-method" value={method} disabled={busy} onChange={(event) => setMethod(event.target.value)}>

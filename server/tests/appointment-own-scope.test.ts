@@ -3,7 +3,7 @@
  *  `appointments.technician_id` stores `technicians.id`, while the old
  *  `r_own` policy compared it with `app_user()` (a users.id). The seeded
  *  technician therefore saw none of their own bookings, and only a booking
- *  they created themselves. Migration 0218 resolves the assignment through
+ *  they created themselves. Migration 0220 resolves the assignment through
  *  `technicians.user_id`, the same way `job_cards` already does.
  *
  *  This suite mints a real technician token (own scope) and proves list and

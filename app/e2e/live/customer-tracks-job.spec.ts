@@ -8,7 +8,7 @@
  *  did not release, and what staff wrote among themselves, are nowhere on it.
  */
 import { apiCreateJob, apiIssueApprovalLink, apiSendEstimate, apiToken, expect, test, uniq } from './fixtures'
-import { signInTo } from './e2e-org'
+import { recordBeforeStage, signInTo } from './e2e-org'
 
 const CUSTOMER = { email: 'ahmed@example.sa', name: 'Ahmed Al-Rashid' }
 const ADVISOR = { email: 'advisor@salisauto.sa', name: 'Service Advisor' }
@@ -59,7 +59,11 @@ test('a customer follows their job, sees what was released to them, and opens th
     return row._id
   }
   for (const to of ['inspection', 'estimate']) {
-    await post(owner, `jobs/${job._id}/transition`, { to, reason: `internal reason ${stamp}` }, 200)
+    await post(owner, `jobs/${job._id}/transition`, {
+      to,
+      reason: `internal reason ${stamp}`,
+      ...(await recordBeforeStage(request, owner, job._id, to)),
+    }, 200)
   }
   const draft = (description: string) =>
     post<{ _id: string; id: string }>(advisor, 'estimates', {

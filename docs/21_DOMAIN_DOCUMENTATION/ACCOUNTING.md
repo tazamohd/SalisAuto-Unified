@@ -12,11 +12,11 @@
 
 # Domain — Accounting and finance
 
-**Status:** GENERATED · **Capability:** CAP-ACCOUNTING · **Sources as of:** 2026-12-27
+**Status:** GENERATED · **Capability:** CAP-ACCOUNTING · **Sources as of:** 2026-12-28
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-CASH** (Shorten the cash cycle). It comprises 43 screens, 253 API endpoints and 2 entities, gated by the `accounting`, `insurance`, `expenses` permission modules.
+This domain serves the objective **OBJ-CASH** (Shorten the cash cycle). It comprises 44 screens, 253 API endpoints and 2 entities, gated by the `accounting`, `insurance`, `expenses` permission modules.
 
 
 ## Actors
@@ -76,7 +76,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/accounting/coa/bulk-update` | accounting:? | generated | — | 2 |
 | GET | `/api/v1/accounting/coa/export` | accounting:? | generated | — | 3 |
 | GET | `/api/v1/accounting/expenses` | expenses:? | generated | — | 5 |
-| POST | `/api/v1/accounting/expenses` | expenses:c | explicit | yes | 6 |
+| POST | `/api/v1/accounting/expenses` | expenses:c | explicit | yes | 7 |
 | GET | `/api/v1/accounting/expenses/:id` | expenses:? | generated | — | 6 |
 | POST | `/api/v1/accounting/expenses/:id/approve` | expenses:a | explicit | — | 5 |
 | GET | `/api/v1/accounting/expenses/:id/history` | expenses:v | explicit | — | 2 |
@@ -271,13 +271,13 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/repair-case-photos/:id/history` | insurance:v | explicit | — | 1 |
 | GET | `/api/v1/repair-case-photos/export` | insurance:? | generated | — | 1 |
 | GET | `/api/v1/repair-cases` | insurance:? | generated | — | 2 |
-| POST | `/api/v1/repair-cases` | insurance:c | explicit | — | 2 |
+| POST | `/api/v1/repair-cases` | insurance:c | explicit | — | 3 |
 | GET | `/api/v1/repair-cases/:id` | insurance:? | generated | — | 1 |
 | POST | `/api/v1/repair-cases/:id/close` | insurance:a | explicit | — | 1 |
 | POST | `/api/v1/repair-cases/:id/complete` | insurance:e | explicit | — | 1 |
-| POST | `/api/v1/repair-cases/:id/confirm-references` | insurance:e | explicit | — | 2 |
+| POST | `/api/v1/repair-cases/:id/confirm-references` | insurance:e | explicit | — | 3 |
 | POST | `/api/v1/repair-cases/:id/consent` | insurance:e | explicit | — | 2 |
-| POST | `/api/v1/repair-cases/:id/consent-otp/request` | insurance:e | explicit | — | 1 |
+| POST | `/api/v1/repair-cases/:id/consent-otp/request` | insurance:e | explicit | — | 2 |
 | POST | `/api/v1/repair-cases/:id/consent-otp/verify` | insurance:e | explicit | — | 1 |
 | POST | `/api/v1/repair-cases/:id/consent/withdraw` | insurance:e | explicit | — | 1 |
 | POST | `/api/v1/repair-cases/:id/decision` | insurance:a | explicit | — | 2 |
@@ -295,7 +295,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/repair-cases/:id/submit` | insurance:e | explicit | — | 2 |
 | POST | `/api/v1/repair-cases/:id/supplement` | insurance:e | explicit | — | 1 |
 | POST | `/api/v1/repair-cases/:id/verification-complete` | insurance:e | explicit | — | 2 |
-| POST | `/api/v1/repair-cases/:id/verify-holder` | insurance:e | explicit | — | 2 |
+| POST | `/api/v1/repair-cases/:id/verify-holder` | insurance:e | explicit | — | 3 |
 | POST | `/api/v1/repair-cases/:id/void` | insurance:e | explicit | — | 1 |
 | GET | `/api/v1/repair-cases/:id/workspace` | insurance:v | explicit | — | 1 |
 | GET | `/api/v1/repair-cases/export` | insurance:? | generated | — | 1 |
@@ -486,6 +486,7 @@ stateDiagram-v2
 | F-149 | `/balance-sheet` | app | data-backed | yes | yes | yes | verified | yes |
 | F-150 | `/income-statement` | app | data-backed | yes | yes | yes | verified | yes |
 | F-151 | `/cash-flow-statement` | app | data-backed | yes | yes | yes | verified | yes |
+| F-152 | `/accounts-receivable` | app | data-backed | yes | yes | yes | verified | yes |
 | F-153 | `/accounts-payable` | app | data-backed | yes | yes | yes | verified | yes |
 | F-154 | `/bank-account-management` | app | data-backed | yes | yes | yes | verified | yes |
 | F-155 | `/budget-management` | app | data-backed | yes | yes | yes | verified | yes |
@@ -515,7 +516,7 @@ stateDiagram-v2
 - **3 lifecycles (`insuranceFaultStatus`, `insuranceLiabilityStatus`, `insuranceCoverageStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
 - **2 of 6 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.
-- **1 of 43 screens declare no error state**, and 1 declare no loading state. Acceptable for a static reference screen; a defect for one that fetches.
+- **1 of 44 screens declare no error state**, and 1 declare no loading state. Acceptable for a static reference screen; a defect for one that fetches.
 
 ## Evidence
 

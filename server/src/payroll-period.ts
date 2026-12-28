@@ -1,3 +1,7 @@
+import { orgTimeZone } from './db/org-timezone'
+import type { Tx } from './db/tenant'
+import { ruleViolated } from './http/errors'
+
 /** The payroll period (`YYYY-MM`) a moment falls in, by the organization's own
  *  calendar.
  *
@@ -20,4 +24,17 @@ export function periodInZone(at: Date, timeZone: string): string {
   const month = parts.find((p) => p.type === 'month')?.value
   if (!year || !month) throw new Error(`could not resolve a period for ${at.toISOString()} in ${timeZone}`)
   return `${year}-${month}`
+}
+
+const FUTURE_PERIOD = {
+  en: 'This payroll month has not started yet. Choose the current month or an earlier one.',
+  ar: 'لم يبدأ شهر الرواتب هذا بعد. اختر الشهر الحالي أو شهرًا سابقًا.',
+}
+
+/** Refuses a payroll month after the one the organization is in now, by its own
+ *  calendar. `YYYY-MM` sorts as text in calendar order. */
+export async function assertPeriodNotFuture(tx: Tx, orgId: string, period: string, now: Date = new Date()): Promise<void> {
+  if (period > periodInZone(now, await orgTimeZone(tx, orgId))) {
+    throw ruleViolated(FUTURE_PERIOD.en, 'period', FUTURE_PERIOD)
+  }
 }

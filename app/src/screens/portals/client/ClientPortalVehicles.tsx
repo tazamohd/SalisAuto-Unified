@@ -1,3 +1,4 @@
+import { CustomerOwnPortal } from '@/components/shell/CustomerOwnPortal'
 import { useState } from 'react'
 import { DataTable, type Column } from '@/components/ui/DataTable'
 import { EmptyState, ErrorState } from '@/components/ui/States'
@@ -33,6 +34,14 @@ type Vehicle = RowOf<'vehicles'> & {
 }
 
 export function ClientPortalVehicles() {
+  return (
+    <CustomerOwnPortal>
+      <ClientPortalVehiclesRecords />
+    </CustomerOwnPortal>
+  )
+}
+
+function ClientPortalVehiclesRecords() {
   const { t } = usePreferences()
   const isMobile = useIsMobile()
   const [status, setStatus] = useState('all')

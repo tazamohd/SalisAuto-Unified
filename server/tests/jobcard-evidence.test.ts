@@ -9,6 +9,7 @@
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { SEED, startHarness, type Harness } from './harness'
+import { recordBefore } from './stage-records'
 import { auditFor, client, expectStatus, fill } from './route-client'
 
 let harness: Harness
@@ -218,7 +219,10 @@ describe('job card actions', () => {
   it('moves a job only along the stage machine and assigns it within the tenant', async () => {
     const job = await newJob()
     expectStatus(await api('manager').post('/api/v1/jobs/:id/transition', { id: job._id }, { to: 'repair' }), 422)
-    const moved = await api('manager').post('/api/v1/jobs/:id/transition', { id: job._id }, { to: 'inspection' })
+    const moved = await api('manager').post('/api/v1/jobs/:id/transition', { id: job._id }, {
+      to: 'inspection',
+      ...(await recordBefore(harness.app, await harness.token('manager'), String(job._id), 'inspection')),
+    })
     expect(expectStatus(moved, 200).stage).toBe('inspection')
     expectStatus(await api('parts').post('/api/v1/jobs/:id/transition', { id: job._id }, { to: 'estimate' }), 403)
 

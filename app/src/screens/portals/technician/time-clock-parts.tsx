@@ -13,6 +13,7 @@ import { EmptyState, ErrorState, Loading, ReadOnlyNotice, TableSkeleton } from '
 import { Textarea } from '@/components/ui/Textarea'
 import { MobileCardRow } from '@/components/shell/MobileShell'
 import { dateLocale } from '@/lib/format'
+import { formatHm, useServerClock } from '@/lib/server-clock'
 import { PunchEvidenceError, type PunchEvidenceReason } from '@/lib/punchAttendance'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import {
@@ -56,13 +57,7 @@ export type PunchAction = 'in' | 'out' | 'break' | 'resume'
 
 /* ---------------------------------------------------------------- formats */
 
-/** Minutes as `H:MM` — digits only, so it reads the same in both languages
- *  and needs no translated unit. */
-export function formatHm(minutes: number | null | undefined): string {
-  if (minutes == null) return '—'
-  const whole = Math.max(0, Math.round(minutes))
-  return `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, '0')}`
-}
+export { formatHm, useServerClock }
 
 /** A calendar date (`YYYY-MM-DD`) of an instant in a named time zone. */
 export function localDate(iso: string, timeZone: string): string {
@@ -104,22 +99,6 @@ export function useClockFormat(timeZone: string | undefined) {
 }
 
 export type ClockFormat = ReturnType<typeof useClockFormat>
-
-/** The server's clock, ticking locally for display only. The offset between
- *  `serverNow` and this device's clock is taken once per read, so a device
- *  clock that is wrong by an hour still shows the right elapsed time. */
-export function useServerClock(serverNow: string | undefined, everyMs = 30_000): number {
-  const [tick, setTick] = useState(() => Date.now())
-  const [offset, setOffset] = useState(0)
-  useEffect(() => {
-    if (serverNow) setOffset(Date.parse(serverNow) - Date.now())
-  }, [serverNow])
-  useEffect(() => {
-    const id = window.setInterval(() => setTick(Date.now()), everyMs)
-    return () => window.clearInterval(id)
-  }, [everyMs])
-  return tick + offset
-}
 
 /** The message an API refusal carries, for inline display beside the field
  *  it names. */

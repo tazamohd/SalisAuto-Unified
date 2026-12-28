@@ -95,6 +95,8 @@ export interface AuditLogEntry {
 export interface AuditLogQuery {
   category?: 'auth' | 'data' | 'system'
   q?: string
+  /** Include the routine session renewals, which are left out by default. */
+  sessionRenewals?: boolean
   limit?: number
 }
 
@@ -106,7 +108,7 @@ export interface AuditLogApi {
   list(query?: AuditLogQuery): Promise<AuditLogEntry[]>
   /** `GET /audit-log/export` as CSV text. Needs `audit:x`; the server records
    *  the export in the trail itself. */
-  exportCsv(query?: Pick<AuditLogQuery, 'category' | 'q'>): Promise<string>
+  exportCsv(query?: Omit<AuditLogQuery, 'limit'>): Promise<string>
 }
 
 export function createAuditLogApi(baseUrl: string): AuditLogApi {
@@ -116,6 +118,7 @@ export function createAuditLogApi(baseUrl: string): AuditLogApi {
       const url = apiUrl(`${root}/audit-log`)
       if (query.category) url.searchParams.set('category', query.category)
       if (query.q) url.searchParams.set('q', query.q)
+      if (query.sessionRenewals) url.searchParams.set('sessionRenewals', 'true')
       if (query.limit) url.searchParams.set('limit', String(query.limit))
       const { entries } = await request<{ entries: AuditLogEntry[] }>(url.toString())
       return entries
@@ -124,6 +127,7 @@ export function createAuditLogApi(baseUrl: string): AuditLogApi {
       const url = apiUrl(`${root}/audit-log/export`)
       if (query.category) url.searchParams.set('category', query.category)
       if (query.q) url.searchParams.set('q', query.q)
+      if (query.sessionRenewals) url.searchParams.set('sessionRenewals', 'true')
       /* Text, not JSON, so this cannot go through `request()`; the token and
        * the error envelope are handled the same way it would be. */
       const headers = new Headers({ accept: 'text/csv' })
@@ -190,7 +194,11 @@ export interface InvoiceSummary {
   count: number
   invoicedHalalas: number
   subtotalHalalas: number
+  /** VAT on the invoices alone. */
   vatHalalas: number
+  /** Output VAT as the VAT return nets it: plus debit notes, less credit
+   *  notes. Null when the request picked one status, which a note has not. */
+  outputVatHalalas?: number | null
   discountHalalas: number
   paidHalalas: number
   outstandingHalalas: number
@@ -657,10 +665,21 @@ export interface ApprovalLinkIssued {
   /** Present when the link was sent to the customer: the channel, and what the
    *  messaging boundary answered — an acceptance at best, never a delivery. */
   delivery?: { channel: 'sms' | 'whatsapp'; outcome: ApprovalLinkDeliveryOutcome } | null
+  /** Whether the one-time code the link asks for can be texted. False: the
+   *  customer can read the estimate there but cannot sign it. */
+  codeAvailable?: boolean
 }
 
 /** Mirrors `approvalLinkDeliveryOutcome` in `packages/contract/src/entities/approval.ts`. */
-export type ApprovalLinkDeliveryOutcome = 'accepted' | 'sent_mock' | 'unavailable' | 'opted_out' | 'no_phone' | 'failed'
+export type ApprovalLinkDeliveryOutcome =
+  | 'accepted'
+  | 'sent_mock'
+  | 'unavailable'
+  | 'channel_unavailable'
+  | 'test_blocked'
+  | 'opted_out'
+  | 'no_phone'
+  | 'failed'
 
 /** The totals of a partial selection, as `POST /public/estimates/:token/quote` computes them. */
 export interface PublicQuote {
@@ -735,10 +754,11 @@ export interface PublicSignResult {
   action: 'approve' | 'reject' | 'request_changes'
   /** On `approve` this is still the pre-sign status (normally `sent`): the
    *  customer's acceptance is not the workshop's approval. */
-  estimateStatus: 'draft' | 'sent' | 'approved' | 'rejected' | 'expired'
+  estimateStatus?: 'draft' | 'sent' | 'approved' | 'rejected' | 'expired'
   /** The estimate total after the sign — on a partial acceptance, the total of
-   *  the accepted lines. */
-  totalHalalas: number
+   *  the accepted lines. Both are absent when a repeat of the same answer
+   *  is told what is already recorded. */
+  totalHalalas?: number
   evidenceId: string
 }
 
@@ -814,6 +834,14 @@ export interface PublicEstimateApi {
   quote(token: string, acceptedLineIds: readonly string[]): Promise<PublicQuote>
 }
 
+/** A code that did not verify is answered 401 or 410 with `{ verified: false }`:
+ *  a verdict for the screen to word, not a failed request. */
+const isCodeVerdict = (status: number, body: unknown): boolean =>
+  (status === 401 || status === 410) &&
+  typeof body === 'object' &&
+  body !== null &&
+  (body as { verified?: unknown }).verified === false
+
 export function createPublicEstimateApi(baseUrl: string): PublicEstimateApi {
   const root = baseUrl.replace(/\/$/, '')
   const est = (token: string) => `${root}/public/estimates/${encodeURIComponent(token)}`
@@ -836,6 +864,7 @@ export function createPublicEstimateApi(baseUrl: string): PublicEstimateApi {
       return request(`${est(token)}/verify-otp`, {
         method: 'POST',
         body: JSON.stringify({ challengeId, code }),
+        acceptBody: isCodeVerdict,
       })
     },
     async sign(token, body) {
@@ -864,11 +893,7 @@ export function createEstimateOtpApi(baseUrl: string): EstimateOtpApi {
       return request(`${estimate(estimateId)}/verify-approval-otp`, {
         method: 'POST',
         body: JSON.stringify({ challengeId, code }),
-        acceptBody: (status, body) =>
-          (status === 401 || status === 410) &&
-          typeof body === 'object' &&
-          body !== null &&
-          (body as { verified?: unknown }).verified === false,
+        acceptBody: isCodeVerdict,
       })
     },
     async sign(estimateId, body) {
@@ -911,9 +936,10 @@ export interface WorkshopReport {
   }[]
   diagnostics: {
     rateBps: number
-    subtotalHalalas: number
-    taxHalalas: number
-    totalHalalas: number
+    /** The money is null for a role the prices are hidden from. */
+    subtotalHalalas: number | null
+    taxHalalas: number | null
+    totalHalalas: number | null
   }
 }
 

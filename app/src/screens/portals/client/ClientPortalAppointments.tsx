@@ -1,3 +1,4 @@
+import { CustomerOwnPortal } from '@/components/shell/CustomerOwnPortal'
 import { useState } from 'react'
 import { KpiCard } from '@/components/ui/KpiCard'
 import { Badge } from '@/components/ui/Badge'
@@ -64,6 +65,14 @@ function StatusPill({ value }: { value: string }) {
 }
 
 export function ClientPortalAppointments() {
+  return (
+    <CustomerOwnPortal>
+      <ClientPortalAppointmentsRecords />
+    </CustomerOwnPortal>
+  )
+}
+
+function ClientPortalAppointmentsRecords() {
   const { t } = usePreferences()
   const isMobile = useIsMobile()
   const [status, setStatus] = useState('all')

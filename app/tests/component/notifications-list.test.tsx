@@ -121,4 +121,12 @@ describe('NotificationsList (fixture build)', () => {
     expect(screen.queryByRole('button', { name: /Dismiss/ })).toBeNull()
     expect(screen.getByRole('button', { name: /Mark all read/ })).toBeDisabled()
   })
+
+  it('shows a title in Arabic to an Arabic reader, as the Notification Center does', async () => {
+    seed({ title: 'Invoice', message: 'INV-1', category: 'invoice' })
+    renderWithProviders(<NotificationsList />, { role: 'advisor', language: 'ar' })
+    /* Once as the title and once as the category. */
+    expect((await screen.findAllByText('الفاتورة')).length).toBeGreaterThan(1)
+    expect(screen.queryByText('Invoice')).toBeNull()
+  })
 })

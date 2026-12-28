@@ -63,8 +63,9 @@ interface LowStockView {
 const PAGE_SIZE = 25
 
 /** The sell price of a part, in halalas, as the collection records it. */
-function priceHalalasOf(part: Part): number {
-  return typeof part.priceHalalas === 'number' ? part.priceHalalas : Math.round(parseSar(part.price) * 100)
+function priceHalalasOf(part: Part): number | null {
+  if (typeof part.priceHalalas === 'number') return part.priceHalalas
+  return part.price === null ? null : Math.round(parseSar(part.price) * 100)
 }
 
 export function InventoryManagement({ reader }: { reader?: InventoryManagementReader | null } = {}) {
@@ -142,8 +143,8 @@ export function InventoryManagement({ reader }: { reader?: InventoryManagementRe
       : hidePrice
         ? { label: t('Units On Hand'), value: String(unitsOnHand), icon: 'Boxes' }
         : {
-            label: t('Stock Value'),
-            value: formatSar((figures?.valueHalalas ?? 0) / 100, { bare: true }),
+            label: figures?.basis === 'retail' ? t('Retail value') : t('Stock Value'),
+            value: figures?.valueHalalas == null ? '—' : formatSar(figures.valueHalalas / 100, { bare: true }),
             icon: 'Wallet',
           },
   ] as const

@@ -14,6 +14,7 @@ import type { Principal, Tx } from '../../db/tenant'
 import type { RequestMeta } from '../../http/context'
 import { badRequest, conflict, notFound, ruleViolated } from '../../http/errors'
 import { MessagingUnavailable, type MessagingTransport } from '../../integrations/messaging'
+import { RecipientNotAllowed } from '../../integrations/test-recipients'
 import { mayContact } from '../../notifications/customer-preferences'
 import { issueLink, revokeLink, type IssuedLink } from '../../services/approval-link-service'
 import { ESTIMATE_ALREADY_SIGNED, ESTIMATE_LAPSED } from '../estimates/refusals'
@@ -118,7 +119,10 @@ export async function deliverLink(
     })
     return result.mock ? 'sent_mock' : 'accepted'
   } catch (error) {
-    return error instanceof MessagingUnavailable ? 'unavailable' : 'failed'
+    if (error instanceof RecipientNotAllowed) return 'test_blocked'
+    if (!(error instanceof MessagingUnavailable)) return 'failed'
+    /* A configured transport that refuses this way refused the channel. */
+    return deps.messaging.configured ? 'channel_unavailable' : 'unavailable'
   }
 }
 

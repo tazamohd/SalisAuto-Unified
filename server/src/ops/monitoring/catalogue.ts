@@ -259,7 +259,7 @@ export const ALERT_CATALOGUE: readonly CatalogueAlert[] = [
     implements: ['A-06'],
     prometheusAlert: 'SalisProviderRoute5xx',
     expression:
-      "sum by (route) (rate(http_requests_total{job=\"salis-api\",status_class=\"5xx\",route=~\"/api/v1/(invoices/:id/checkout|webhooks/payments/moyasar)\"}[10m])) > 0",
+      "sum by (route) (rate(http_requests_total{job=\"salis-api\",status_class=\"5xx\",route=~\"/api/v1/(invoices/:id/checkout|webhooks/payments/moyasar/:workshop/:account)\"}[10m])) > 0",
     for: '10m',
     watchedBy: 'metrics',
     responderRole: 'L1 on-call',

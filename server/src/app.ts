@@ -202,19 +202,18 @@ import {
   createSmsSender,
   assertMessagingTransportAllowed,
   messagingTransportFor,
-  msegatClient,
-  smsgateClient,
-  twilioClient,
-  unifonicClient,
+  recipientScope,
   type MessagingTransport,
 } from './integrations/messaging'
+import { recipientPolicyFor, smsClientFor } from './integrations/test-recipients'
 import { emailSenderFor, emailStatus, type EmailSender } from './integrations/email'
 import { emailSecurityAlerts } from './integrations/security-alerts'
 import { liveOtpTransport } from './integrations/otp-delivery'
 import { registerMessagingRoutes, registerMessagingWebhooks } from './routes/messaging'
 import { assertPaymentGatewayAllowed, fixedGateways, paymentsStatus, type PaymentGateway } from './integrations/payments'
 import type { FetchLike } from './integrations/http'
-import { workshopGateways } from './modules/payments/card-account.service'
+import { workshopGateways, type CardAccountDeps } from './modules/payments/card-account.service'
+import { registerCardAccountRoutes } from './routes/card-accounts'
 import { credentialSealer } from './integrations/center/service'
 import { captureRawBody, ledgerFor, registerPaymentRoutes, registerPaymentWebhooks } from './routes/payments'
 import { registerCustomerPaymentRoutes } from './routes/customer-payments'
@@ -308,7 +307,7 @@ const PUBLIC_PATHS = new Set([
   /* Provider webhooks. The provider has no access token; each handler
    * authenticates the delivery by its signature over the raw body instead,
    * and refuses before parsing when it does not verify. */
-  '/api/v1/webhooks/payments/moyasar/:workshop',
+  '/api/v1/webhooks/payments/moyasar/:workshop/:account',
   '/api/v1/webhooks/messaging/unifonic',
 ])
 
@@ -548,16 +547,15 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
   /* The SMS client behind `MESSAGING_TRANSPORT`: Unifonic (SMS and WhatsApp),
    * Twilio or Msegat (SMS only), or the SMSGate test gateway (SMS only). All are
    * live-only and refuse with 503 when their credentials are missing, never a
-   * simulated send. */
-  const unifonic = integrationConfig.messagingConfigured
-    ? integrationConfig.MESSAGING_TRANSPORT === 'twilio'
-      ? twilioClient(integrationConfig)
-      : integrationConfig.MESSAGING_TRANSPORT === 'msegat'
-        ? msegatClient(integrationConfig)
-        : integrationConfig.MESSAGING_TRANSPORT === 'smsgate'
-          ? smsgateClient(integrationConfig)
-          : unifonicClient(integrationConfig)
-    : null
+   * simulated send. Outside production it reaches approved test numbers only. */
+  const recipientPolicy = recipientPolicyFor(integrationConfig, deps.env.APP_ENV)
+  const unifonic = smsClientFor(integrationConfig, recipientPolicy)
+  if (unifonic) {
+    app.log.info(
+      { appEnv: deps.env.APP_ENV, transport: integrationConfig.MESSAGING_TRANSPORT },
+      `live messaging provider connected; ${recipientScope(unifonic.testRecipients)}`,
+    )
+  }
   const messagingTransport =
     deps.messagingTransport ??
     messagingTransportFor(integrationConfig, unifonic ? { client: unifonic, ledger: messageLedger } : undefined)
@@ -588,17 +586,16 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
   })
   app.decorate('auth', auth)
 
-  /* Card payment: `PAYMENT_GATEWAY` is the switch, each workshop's sealed keys
-   * the account. */
-  const paymentGateways = deps.paymentGateway
-    ? fixedGateways(deps.paymentGateway)
-    : workshopGateways({
-        db: deps.db,
-        config: integrationConfig,
-        appEnv: deps.env.APP_ENV,
-        sealer: credentialSealer(auth.config.AUTH_ENCRYPTION_KEY, auth.config.encryptionConfigured),
-        fetchImpl: deps.paymentFetch,
-      })
+  /* Card payment: `PAYMENT_GATEWAY` is the switch; each workshop's accounts are
+   * its own, and the invoice's branch picks one. */
+  const cardAccounts: CardAccountDeps = {
+    db: deps.db,
+    config: integrationConfig,
+    appEnv: deps.env.APP_ENV,
+    sealer: credentialSealer(auth.config.AUTH_ENCRYPTION_KEY, auth.config.encryptionConfigured),
+    fetchImpl: deps.paymentFetch,
+  }
+  const paymentGateways = deps.paymentGateway ? fixedGateways(deps.paymentGateway) : workshopGateways(cardAccounts)
   assertPaymentGatewayAllowed(paymentGateways, deps.env.APP_ENV)
   const mediaStore = mediaStoreFor(integrationConfig, deps.env.MEDIA_STORAGE_DIR)
   const notifier = createNotifier({ db: deps.db, push: pushTransport }, app.log)
@@ -1242,9 +1239,8 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
         config: integrationConfig,
         authConfig: auth.config,
         messaging: messagingTransport,
-        appEnv: deps.env.APP_ENV,
-        paymentFetch: deps.paymentFetch,
       })
+      registerCardAccountRoutes(api, cardAccounts)
       /* ── TecDoc parts catalogue: the port's boundary, the lookup log and a
        * part's catalogue references. The workshop's credentials live in the
        * Center (key `tecdoc`); no live adapter ships. */

@@ -1,7 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { act, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { repository, type CollectionKey } from '@/data/repository'
+import { Route, Routes, useLocation } from 'react-router'
+import { RepositoryError, repository, type CollectionKey } from '@/data/repository'
 import { fixtureRows } from '@/data/repository/mock'
 import { addDays, weekdayOf } from '@/screens/workshop/booking-availability'
 import { labelOfMinute } from '@/screens/workshop/schedule'
@@ -336,6 +337,48 @@ describe('BookAppointment: booking with reminders', () => {
     })
     expect(live.reminders.schedule.mock.calls).toEqual([['APT1', { channel: 'whatsapp', offsetMinutes: 1440 }]])
     expect(screen.getByText('Reminders added to the list. Staff send them when they fall due.')).toBeInTheDocument()
+  })
+
+  it.each([
+    ['of a customer on record', true],
+    ['of someone not on record', false],
+  ])('shows the number %s and goes back to the call with the booking', async (_, onRecord) => {
+    created()
+    const user = userEvent.setup()
+    const customerId = idOf('customers', 'name', CUSTOMER.name)
+    const { BookAppointment } = await import('@/screens/workshop/BookAppointment')
+    const back: { state: unknown }[] = []
+    function Console() {
+      back.push(useLocation())
+      return null
+    }
+    const call = { direction: 'inbound', phone: '0559134470', customer: onRecord ? { id: customerId, label: CUSTOMER.name } : null, appointment: null }
+    renderWithProviders(
+      <Routes>
+        <Route path="/" element={<BookAppointment />} />
+        <Route path="/call-center" element={<Console />} />
+      </Routes>,
+      { role: 'callcenter', routerState: { call } },
+    )
+    expect(await screen.findByText('0559134470')).toBeInTheDocument()
+    await user.type(await screen.findByRole('combobox', { name: /^Customer/ }), 'Sultan')
+    await user.click(await screen.findByRole('option', { name: /Sultan Al-Harbi/ }))
+    await screen.findByText('RUH 3417')
+    await user.click(services().getAllByRole('checkbox')[0]!)
+    await pickDay(user, 2)
+    await user.click(times().getByRole('radio', { name: new RegExp(`^${labelOfMinute(600)}`) }))
+    await user.click(await screen.findByRole('button', { name: 'Use this suggestion' }))
+    await user.click(screen.getByRole('button', { name: /Confirm booking/ }))
+    expect(await screen.findByRole('link', { name: 'View in calendar' })).toHaveAttribute('href', `/appointment-calendar?date=${DAY}`)
+    await user.click(screen.getByRole('button', { name: 'Back to the call' }))
+    expect(back[0]!.state).toMatchObject({ call: { phone: '0559134470', appointment: { id: 'APT1' } } })
+  })
+
+  it('does not call a refused technician list an empty roster', async () => {
+    vi.spyOn(repository.technicians, 'list').mockRejectedValue(new RepositoryError('forbidden', 'No.'))
+    await openPage()
+    expect(await screen.findByText('The technician list is not available to you. The workshop can assign one later.')).toBeInTheDocument()
+    expect(screen.queryByText('No technicians on the roster yet.')).toBeNull()
   })
 
   it('keeps the booking and says so when a reminder is refused', async () => {

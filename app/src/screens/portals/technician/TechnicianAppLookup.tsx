@@ -6,7 +6,6 @@ import { DataTable, type Column } from '@/components/ui/DataTable'
 import { EmptyState, Loading, ErrorState } from '@/components/ui/States'
 import { MobileCardHeader, MobileCardRow, MobileFilterPills, MobilePageHeader } from '@/components/shell/MobileShell'
 import { useIsMobile } from '@/lib/useMediaQuery'
-import { Money, parseSar } from '@/components/ui/Money'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { useCollection, type RowOf } from '@/data/useCollection'
@@ -53,7 +52,6 @@ export function TechnicianAppLookup() {
     { header: t('Part No.'), cell: (p) => p.sku, code: true },
     { header: t('Name'), cell: (p) => p.name },
     { header: t('Stock'), cell: (p) => p.stock },
-    { header: t('Price'), cell: (p) => <Money sar={parseSar(p.price)} /> },
     { header: t('Status'), cell: (p) => <Badge background={statusStyle[statusOf(p)].bg} color={statusStyle[statusOf(p)].fg}>{t(statusOf(p))}</Badge> },
   ]
 
@@ -114,7 +112,6 @@ export function TechnicianAppLookup() {
             <MobileCardRow label={t('Stock')}>
               <span dir="ltr" className="font-mono">{p.stock}</span>
             </MobileCardRow>
-            <MobileCardRow label={t('Price')}><Money sar={parseSar(p.price)} /></MobileCardRow>
           </>
         )}
       />
@@ -163,7 +160,6 @@ export function TechnicianAppLookup() {
             <MobileCardRow label={t('Stock')}>
               <span dir="ltr" className="font-mono">{p.stock}</span>
             </MobileCardRow>
-            <MobileCardRow label={t('Price')}><Money sar={parseSar(p.price)} /></MobileCardRow>
           </>
         )}
       />

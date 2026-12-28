@@ -214,7 +214,9 @@ export function PurchaseOrder({ api: injected }: { api?: ProcurementApi | null }
         stock: part.stock,
         reorder: part.reorder,
         qty: Math.max(part.reorder - part.stock, 1),
-        unitPriceHalalas: defaultUnitCostHalalas(part, costHidden),
+        /* No role that may raise an order has the sell price withheld, so the
+         * zero is only for a part without a price on file. */
+        unitPriceHalalas: defaultUnitCostHalalas(part, costHidden) ?? 0,
       },
     ])
   }
