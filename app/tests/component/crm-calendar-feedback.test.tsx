@@ -1,5 +1,5 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { screen } from '@testing-library/react'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { renderWithProviders } from '../helpers/render'
 /* Static named imports so the registry's component-test detector credits this
@@ -33,9 +33,13 @@ vi.mock('@/data/repository', async (importOriginal) => {
     (state as unknown as Record<string, Record<string, unknown>[]>)[key] ?? []
 
   const collection = (key: string) => ({
-    async list() {
+    async list(query?: { page?: number; pageSize?: number }) {
       if (state.failList) throw new actual.RepositoryError('network', 'The server could not be reached.')
-      const rows = rowsOf(key)
+      const all = rowsOf(key)
+      /* Pages like the server: 25 rows unless asked for more. */
+      const size = query?.pageSize ?? 25
+      const from = ((query?.page ?? 1) - 1) * size
+      const rows = all.slice(from, from + size)
       return { rows, page: { page: 1, pageSize: rows.length || 1, total: rows.length, totalPages: 1 } }
     },
     async get(id: string) {
@@ -87,7 +91,81 @@ beforeEach(() => {
 const at = (route: string) => ({ route, role: 'owner' as const })
 
 describe('CRMCalendar', () => {
-  it('opens on the month that holds tasks and places each on its due day', async () => {
+  /* Only the date is pinned; timers stay real for user-event. */
+  const on = (instant: string) => vi.setSystemTime(new Date(instant))
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    on('2026-07-23T09:00:00Z')
+  })
+  afterEach(() => {
+    vi.useRealTimers()
+  })
+
+  it('opens on the current month, not on the month with the most tasks (LIVE-D09)', async () => {
+    on('2026-11-11T09:00:00Z')
+    const user = userEvent.setup()
+    renderWithProviders(<CRMCalendar />, at('/crmcalendar'))
+
+    expect(await screen.findByText('November 2026')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /^11 November 2026/ })).toHaveAttribute('aria-current', 'date')
+    expect(screen.getByText('No tasks this month.')).toBeInTheDocument()
+
+    /* The empty month points at the nearest one with tasks, and Today returns. */
+    await user.click(screen.getByRole('button', { name: 'Go to July 2026' }))
+    expect(screen.getByText('July 2026')).toBeInTheDocument()
+    expect(screen.getAllByText('Call: Tariq Al-Dosari').length).toBeGreaterThan(0)
+    expect(screen.queryByText('No tasks this month.')).not.toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Today' }))
+    expect(screen.getByText('November 2026')).toBeInTheDocument()
+  })
+
+  it('takes the month from the workshop clock, not from UTC', async () => {
+    /* 21:30 UTC on 31 July is already 1 August in Riyadh. */
+    on('2026-07-31T21:30:00Z')
+    renderWithProviders(<CRMCalendar />, at('/crmcalendar'))
+    expect(await screen.findByText('August 2026')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /^1 August 2026/ })).toHaveAttribute('aria-current', 'date')
+  })
+
+  it('pages across the turn of the year in both directions', async () => {
+    on('2026-12-15T09:00:00Z')
+    const user = userEvent.setup()
+    renderWithProviders(<CRMCalendar />, at('/crmcalendar'))
+    await screen.findByText('December 2026')
+    await user.click(screen.getByRole('button', { name: 'Next month' }))
+    expect(screen.getByText('January 2027')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Previous month' }))
+    expect(screen.getByText('December 2026')).toBeInTheDocument()
+  })
+
+  it('shows tasks past the first page of the list', async () => {
+    h.state.crmTasks = Array.from({ length: 230 }, (_, i) => ({
+      _id: `P${i}`, title: `Task ${i}`, assigned: '', due: i === 229 ? 'Jul 9, 2026' : 'Jul 10, 2026',
+      priority: 'low', status: 'todo', type: 'call',
+    }))
+    renderWithProviders(<CRMCalendar />, at('/crmcalendar'))
+    const day = await screen.findByRole('button', { name: /^9 July 2026, 1 / })
+    expect(within(day).getByText('Task 229')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /^10 July 2026, 229 / })).toBeInTheDocument()
+  })
+
+  it('lists every day of the month on a phone, where there is no grid to tap', async () => {
+    const original = window.matchMedia
+    window.matchMedia = ((query: string) => ({
+      matches: true, media: query, onchange: null, addListener() {}, removeListener() {},
+      addEventListener() {}, removeEventListener() {}, dispatchEvent: () => false,
+    })) as typeof window.matchMedia
+    try {
+      renderWithProviders(<CRMCalendar />, at('/crmcalendar'))
+      expect(await screen.findByText('Call: Tariq Al-Dosari')).toBeInTheDocument()
+      expect(screen.getByText('Demo: Al-Mamlaka')).toBeInTheDocument()
+      expect(screen.getByRole('button', { name: /New Task/ })).toBeInTheDocument()
+    } finally {
+      window.matchMedia = original
+    }
+  })
+
+  it('places each task on its due day', async () => {
     renderWithProviders(<CRMCalendar />, at('/crmcalendar'))
 
     expect(await screen.findByText('July 2026')).toBeInTheDocument()
@@ -110,7 +188,7 @@ describe('CRMCalendar', () => {
     await screen.findByText('July 2026')
 
     await user.click(screen.getByRole('button', { name: /New Task/ }))
-    // The due date defaults to the day the calendar is showing (Jul 23).
+    // The due date defaults to the day the calendar is showing (today, Jul 23).
     expect(await screen.findByDisplayValue('2026-07-23')).toBeInTheDocument()
 
     await user.type(screen.getByLabelText(/Task Title/), 'Prepare quarterly review')

@@ -8,7 +8,8 @@ import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 import { Icon } from '@/components/ui/Icon'
 import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
-import { useCollection, type RowOf } from '@/data/useCollection'
+import { useWholeCollection, type RowOf } from '@/data/useCollection'
+import { useWorkshopTimeZone, workshopToday } from '@/lib/workshopTimeZone'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { TASK_TINT } from './crm-badges'
@@ -19,7 +20,9 @@ import { CrmTaskFormModal } from './CrmTaskFormModal'
  *  A month grid over `crmTasks`, plus the design's two right-rail panels: the
  *  agenda for the focused day and the type legend. The prototype hardcoded a
  *  July 2026 board; this places every real task on its own `due` date, colours
- *  it by `type`, and lets the month be paged.
+ *  it by `type`, and lets the month be paged. It opens on today's month on the
+ *  workshop's clock (LIVE-D09); a month without tasks says so and offers the
+ *  nearest month that has some.
  *
  *  This is the CRM-task view, distinct from any `appointments` calendar agent 08
  *  builds — a different collection, a different surface, in its own file.
@@ -82,15 +85,35 @@ function parseDue(value: string | undefined | null): { y: number; m: number; d: 
 
 const toneOf = (task: Task) => TASK_TINT[(task.type ?? '').toLowerCase()] ?? 'slate'
 
+/** The first month after `view` holding tasks, or else the last one before it.
+ *  `days` are `y-m-d` keys with a zero-based month. */
+function nearestBusyMonth(days: Iterable<string>, view: { y: number; m: number }): { y: number; m: number } | null {
+  const here = view.y * 12 + view.m
+  let after: number | null = null
+  let before: number | null = null
+  for (const key of days) {
+    const [y, m] = key.split('-').map(Number)
+    const month = y * 12 + m
+    if (month > here && (after === null || month < after)) after = month
+    if (month < here && (before === null || month > before)) before = month
+  }
+  const found = after ?? before
+  return found === null ? null : { y: Math.floor(found / 12), m: found % 12 }
+}
+
 export function CRMCalendar() {
   const { t, rtl } = usePreferences()
   const { can } = useSession()
   const isMobile = useIsMobile()
   const navigate = useNavigate()
   const [creating, setCreating] = useState(false)
-  const tasks = useCollection('crmTasks')
+  /* Every task, not page 1: with 25 rows a busy month would look quiet. Latest
+   * due dates first, so a collection past the page cap loses old days only. */
+  const tasks = useWholeCollection('crmTasks', { sort: 'dueDate:desc' })
+  const today = parseDue(workshopToday(useWorkshopTimeZone()))!
+  const todayKey = `${today.y}-${today.m}-${today.d}`
 
-  const rows = (tasks.data ?? []) as readonly Task[]
+  const rows = useMemo(() => (tasks.data ?? []) as readonly Task[], [tasks.data])
 
   // Each task pinned to its due day, keyed `y-m-d`.
   const byDay = useMemo(() => {
@@ -106,34 +129,11 @@ export function CRMCalendar() {
     return map
   }, [rows])
 
-  // Open on the month that actually holds tasks, so the first paint is not an
-  // empty grid the user has to page away from.
-  const busiestMonth = useMemo(() => {
-    const counts = new Map<string, { y: number; m: number; n: number }>()
-    for (const task of rows) {
-      const due = parseDue(task.due)
-      if (!due) continue
-      const key = `${due.y}-${due.m}`
-      const entry = counts.get(key) ?? { y: due.y, m: due.m, n: 0 }
-      entry.n += 1
-      counts.set(key, entry)
-    }
-    let best: { y: number; m: number; n: number } | null = null
-    for (const entry of counts.values()) {
-      if (!best || entry.n > best.n || (entry.n === best.n && (entry.y < best.y || (entry.y === best.y && entry.m < best.m)))) {
-        best = entry
-      }
-    }
-    const now = new Date()
-    return best ?? { y: now.getUTCFullYear(), m: now.getUTCMonth() }
-  }, [rows])
-
-  // Null until the user pages, so the view follows `busiestMonth` as the data
-  // lands — a `useState(busiestMonth)` would freeze on the empty-first-render
-  // month (today's) and never move to the month the tasks are actually in.
+  // Null until the user pages, so the view stays on today's month.
   const [paged, setPaged] = useState<{ y: number; m: number } | null>(null)
   const [selected, setSelected] = useState<string | null>(null)
-  const view = paged ?? busiestMonth
+  const view = paged ?? { y: today.y, m: today.m }
+  const isCurrentMonth = view.y === today.y && view.m === today.m
 
   if (tasks.isLoading) {
     return (
@@ -170,18 +170,50 @@ export function CRMCalendar() {
     setPaged({ y: next.getUTCFullYear(), m: next.getUTCMonth() })
   }
 
-  // The agenda follows the selected day, or the first day this month with tasks.
-  const firstBusy = cells.find((c) => c && byDay.has(c.key)) as { day: number; key: string } | undefined
-  const agendaKey = selected ?? firstBusy?.key ?? null
+  const goToday = () => {
+    setSelected(null)
+    setPaged(null)
+  }
+
+  // The agenda follows the selected day; else today, or in another month the
+  // first day with tasks.
+  const busyDays = cells.filter((c): c is { day: number; key: string } => c !== null && byDay.has(c.key))
+  const agendaKey = selected ?? (isCurrentMonth ? todayKey : (busyDays[0]?.key ?? null))
   const agendaTasks = agendaKey ? (byDay.get(agendaKey) ?? []) : []
   const agendaDay = agendaKey ? Number(agendaKey.split('-')[2]) : null
 
-  const monthLabel = `${t(MONTHS[view.m])} ${view.y}`
+  const labelOf = (month: { y: number; m: number }) => `${t(MONTHS[month.m])} ${month.y}`
+  const monthLabel = labelOf(view)
   const hasAnyTasks = byDay.size > 0
   const canCreate = can('crm', 'c')
 
-  // The day a new task defaults to: the one in view (selected, or the first
-  // with tasks). `y-m-d` with a zero-based month → an ISO `YYYY-MM-DD`.
+  // Where to look when this month is empty: the next month with tasks, or
+  // failing that the latest one before it.
+  const nearest = busyDays.length > 0 ? null : nearestBusyMonth(byDay.keys(), view)
+  const emptyMonth = busyDays.length > 0 ? null : (
+    <div className="flex flex-wrap items-center gap-2 text-[13px] text-muted">
+      <span>{t('No tasks this month.')}</span>
+      {nearest ? (
+        <Button
+          variant="subtle"
+          size="sm"
+          onClick={() => {
+            setSelected(null)
+            setPaged(nearest)
+          }}
+        >
+          {t('Go to')} {labelOf(nearest)}
+        </Button>
+      ) : null}
+    </div>
+  )
+  const todayButton = (
+    <Button variant="subtle" size="sm" onClick={goToday}>
+      {t('Today')}
+    </Button>
+  )
+
+  // The day a new task defaults to: the one the agenda is on. `y-m-d` with a zero-based month → an ISO `YYYY-MM-DD`.
   const defaultDue = agendaKey
     ? (() => {
         const [y, m, d] = agendaKey.split('-').map(Number)
@@ -195,7 +227,8 @@ export function CRMCalendar() {
         <MobilePageHeader icon="CalendarDays" title={t('CRM Calendar')} subtitle={t('CRM & Marketing')} />
         <div className="flex items-center justify-between gap-2">
           <MonthButton icon={rtl ? 'ChevronRight' : 'ChevronLeft'} label={t('Previous month')} onClick={() => step(-1)} />
-          <h2 className="text-[14px] font-bold text-heading">{monthLabel}</h2>
+          <h2 className="flex-1 text-center text-[14px] font-bold text-heading">{monthLabel}</h2>
+          {todayButton}
           <MonthButton icon={rtl ? 'ChevronLeft' : 'ChevronRight'} label={t('Next month')} onClick={() => step(1)} />
         </div>
         {!hasAnyTasks ? (
@@ -205,35 +238,29 @@ export function CRMCalendar() {
           </Card>
         ) : (
           <>
-            <Card className="flex flex-col gap-3 p-4">
-              <h2 className="text-[14px] font-bold text-heading">
-                {agendaDay ? `${agendaDay} ${monthLabel.split(' ')[0]}` : t("Day's Tasks")}
-              </h2>
-              {agendaTasks.length === 0 ? (
-                <p className="text-[13px] text-muted">{t('No tasks on this day.')}</p>
-              ) : (
-                <ul className="m-0 flex list-none flex-col gap-2.5 p-0">
-                  {agendaTasks.map((task) => (
-                    <li key={task._id ?? task.title} className="flex gap-2.5 rounded-lg border border-border bg-inset p-2.5">
-                      <span aria-hidden className={cn('w-[3px] flex-shrink-0 rounded-full', DOT_TONE[toneOf(task)])} />
-                      <div className="min-w-0 flex-1">
-                        <p className="m-0 truncate text-xs font-semibold text-heading">{task.title}</p>
-                        <p className="m-0 mt-0.5 truncate text-[11px] text-muted">
-                          {[task.assigned, task.type ? t(task.type) : null].filter(Boolean).join(' · ')}
-                        </p>
-                      </div>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </Card>
-            <div className="flex justify-center">
-              <Button variant="subtle" size="sm" onClick={() => navigate('/crmtasks')}>
-                <Icon name="ListChecks" size={14} /> {t('All Tasks')}
-              </Button>
-            </div>
+            {emptyMonth ? <Card className="p-4">{emptyMonth}</Card> : null}
+            {/* No grid to tap on a phone, so the month is listed day by day. */}
+            {busyDays.map((day) => (
+              <Card key={day.key} className="flex flex-col gap-3 p-4">
+                <h3 className="text-[14px] font-bold text-heading">
+                  {day.day} {t(MONTHS[view.m])}
+                  {day.key === todayKey ? ` · ${t('Today')}` : ''}
+                </h3>
+                <TaskList tasks={byDay.get(day.key) ?? []} />
+              </Card>
+            ))}
           </>
         )}
+        <div className="flex justify-center gap-2">
+          {canCreate ? (
+            <Button size="sm" onClick={() => setCreating(true)}>
+              <Icon name="Plus" size={14} /> {t('New Task')}
+            </Button>
+          ) : null}
+          <Button variant="subtle" size="sm" onClick={() => navigate('/crmtasks')}>
+            <Icon name="ListChecks" size={14} /> {t('All Tasks')}
+          </Button>
+        </div>
         {creating ? <CrmTaskFormModal open onClose={() => setCreating(false)} defaultDueDate={defaultDue} /> : null}
       </div>
     )
@@ -275,6 +302,7 @@ export function CRMCalendar() {
             <div className="flex items-center gap-2.5 border-0 border-b border-solid border-border px-5 py-3.5">
               <h2 className="text-base font-bold text-heading">{monthLabel}</h2>
               <span className="flex-1" />
+              {todayButton}
               <MonthButton
                 icon={rtl ? 'ChevronRight' : 'ChevronLeft'}
                 label={t('Previous month')}
@@ -286,6 +314,10 @@ export function CRMCalendar() {
                 onClick={() => step(1)}
               />
             </div>
+
+            {emptyMonth ? (
+              <div className="border-0 border-b border-solid border-border px-5 py-3">{emptyMonth}</div>
+            ) : null}
 
             <div className="grid grid-cols-7">
               {DAY_KEYS.map((key) => (
@@ -310,12 +342,14 @@ export function CRMCalendar() {
                 }
                 const dayTasks = byDay.get(cell.key) ?? []
                 const isSelected = cell.key === agendaKey
+                const isToday = cell.key === todayKey
                 return (
                   <button
                     key={cell.key}
                     type="button"
                     onClick={() => setSelected(cell.key)}
                     aria-pressed={isSelected}
+                    aria-current={isToday ? 'date' : undefined}
                     aria-label={`${cell.day} ${monthLabel}, ${dayTasks.length} ${t('tasks')}`}
                     className={cn(
                       'flex min-h-[76px] cursor-pointer flex-col items-stretch gap-1 border-0 border-b border-e border-solid border-border bg-transparent p-1.5 text-start sm:min-h-[92px]',
@@ -326,10 +360,11 @@ export function CRMCalendar() {
                     <span
                       className={cn(
                         'text-xs',
-                        isSelected ? 'font-bold text-salis-blue' : 'font-normal text-body'
+                        isSelected || isToday ? 'font-bold text-salis-blue' : 'font-normal text-body'
                       )}
                     >
                       {cell.day}
+                      {isToday ? ` · ${t('Today')}` : ''}
                     </span>
                     <span className="flex flex-col gap-1">
                       {dayTasks.slice(0, 2).map((task) => (
@@ -359,30 +394,12 @@ export function CRMCalendar() {
           <div className="flex flex-col gap-5">
             <Card className="flex flex-col gap-3 p-5">
               <h2 className="text-[15px] font-bold text-heading">
-                {agendaDay ? `${agendaDay} ${monthLabel.split(' ')[0]}` : t("Day's Tasks")}
+                {agendaDay ? `${agendaDay} ${t(MONTHS[view.m])}` : t("Day's Tasks")}
               </h2>
               {agendaTasks.length === 0 ? (
                 <p className="text-[13px] text-muted">{t('No tasks on this day.')}</p>
               ) : (
-                <ul className="m-0 flex list-none flex-col gap-2.5 p-0">
-                  {agendaTasks.map((task) => (
-                    <li
-                      key={task._id ?? task.title}
-                      className="flex gap-2.5 rounded-lg border border-border bg-inset p-2.5"
-                    >
-                      <span
-                        aria-hidden
-                        className={cn('w-[3px] flex-shrink-0 rounded-full', DOT_TONE[toneOf(task)])}
-                      />
-                      <div className="min-w-0 flex-1">
-                        <p className="m-0 truncate text-xs font-semibold text-heading">{task.title}</p>
-                        <p className="m-0 mt-0.5 truncate text-[11px] text-muted">
-                          {[task.assigned, task.type ? t(task.type) : null].filter(Boolean).join(' · ')}
-                        </p>
-                      </div>
-                    </li>
-                  ))}
-                </ul>
+                <TaskList tasks={agendaTasks} />
               )}
             </Card>
 
@@ -408,6 +425,26 @@ export function CRMCalendar() {
         <CrmTaskFormModal open onClose={() => setCreating(false)} defaultDueDate={defaultDue} />
       ) : null}
     </div>
+  )
+}
+
+/** One day's tasks, as the desktop agenda and the phone's day cards show them. */
+function TaskList({ tasks }: { tasks: readonly Task[] }) {
+  const { t } = usePreferences()
+  return (
+    <ul className="m-0 flex list-none flex-col gap-2.5 p-0">
+      {tasks.map((task) => (
+        <li key={task._id ?? task.title} className="flex gap-2.5 rounded-lg border border-border bg-inset p-2.5">
+          <span aria-hidden className={cn('w-[3px] flex-shrink-0 rounded-full', DOT_TONE[toneOf(task)])} />
+          <div className="min-w-0 flex-1">
+            <p className="m-0 truncate text-xs font-semibold text-heading">{task.title}</p>
+            <p className="m-0 mt-0.5 truncate text-[11px] text-muted">
+              {[task.assigned, task.type ? t(task.type) : null].filter(Boolean).join(' · ')}
+            </p>
+          </div>
+        </li>
+      ))}
+    </ul>
   )
 }
 
