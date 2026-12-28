@@ -32,13 +32,13 @@ export const customers = pgTable(
      *  every customer on `fleet_id` (`drizzle/0162`). Set only by staff through
      *  `PUT /fleets/:id/portal-settings`; never accepted from a client. */
     fleetPortalManager: boolean('fleet_portal_manager').notNull().default(false),
-    /** Derived from `vehicles` by triggers (`drizzle/0218`); never accepted
+    /** Derived from `vehicles` by triggers (`drizzle/0219`); never accepted
      *  from a client. */
     vehicleCount: integer('vehicle_count').notNull().default(0),
     /** Derived from paid invoices; never accepted from a client. */
     totalSpentHalalas: money('total_spent_halalas').notNull().default(0),
     /** When the latest live job card linked to this customer was opened; kept
-     *  by triggers (`drizzle/0218`). */
+     *  by triggers (`drizzle/0219`). */
     lastVisitAt: timestamp('last_visit_at', { withTimezone: true }),
     /** The design seed's words. No longer read: screens date `lastVisitAt`. */
     lastVisitLabel: varchar('last_visit_label', { length: 64 }),

@@ -8,9 +8,9 @@
 
 # Database design
 
-**Status:** GENERATED · **Sources as of:** 2026-12-27
+**Status:** GENERATED · **Sources as of:** 2026-12-28
 
-PostgreSQL, accessed through Drizzle ORM. 304 tables, 5599 columns, 219 migrations.
+PostgreSQL, accessed through Drizzle ORM. 304 tables, 5600 columns, 219 migrations.
 
 ## Migrations
 
@@ -234,7 +234,7 @@ PostgreSQL, accessed through Drizzle ORM. 304 tables, 5599 columns, 219 migratio
 | `server/drizzle/0215_technician_skills_and_efficiency_target.sql` | — |
 | `server/drizzle/0216_customer_cash_by_invoice_branch.sql` | — |
 | `server/drizzle/0217_customer_records_at_every_branch.sql` | — |
-| `server/drizzle/0218_customer_vehicle_count_last_visit.sql` | — |
+| `server/drizzle/0218_part_request_names_its_part.sql` | — |
 
 ## Structural guarantees
 
@@ -252,7 +252,7 @@ PostgreSQL, accessed through Drizzle ORM. 304 tables, 5599 columns, 219 migratio
 
 ## Referential integrity — read this before drawing conclusions from an ERD
 
-Only **516 of 937** relationships are backed by a database foreign key, and those are almost entirely `org_id`. The remaining 421 are `*_id` columns with no constraint. Integrity for those is the application's job, and there is no cascade.
+Only **517 of 938** relationships are backed by a database foreign key, and those are almost entirely `org_id`. The remaining 421 are `*_id` columns with no constraint. Integrity for those is the application's job, and there is no cascade.
 
 The practical consequences: an orphaned reference is possible and will not be refused by the database; deleting a parent does not clean up children (though deletes are soft anyway); and a join that assumes a row exists needs to handle its absence.
 
@@ -360,7 +360,6 @@ The practical consequences: an orphaned reference is possible and will not be re
 | `job_cards` | `job_cards_org_idx` | no | orgId, branchId, status |
 | `job_cards` | `job_cards_tech_idx` | no | orgId, assignedTechId |
 | `job_cards` | `job_cards_appointment_idx` | no | orgId, appointmentId |
-| `job_cards` | `job_cards_customer_visit_idx` | no | orgId, customerId, createdAt |
 | `job_cards` | `job_cards_stage_clock_idx` | no | orgId, stageEnteredAt |
 | `job_cards` | `job_cards_redoes_idx` | no | orgId, redoesJobCardId |
 | `declined_jobs` | `declined_jobs_org_idx` | no | orgId, branchId, status |
@@ -389,6 +388,7 @@ The practical consequences: an orphaned reference is possible and will not be re
 | `quality_control` | `quality_control_org_idx` | no | orgId, branchId |
 | `job_service_moves` | `job_service_moves_once_idx` | yes | orgId, jobCardId, event, sourceRef |
 | `job_service_moves` | `job_service_moves_job_idx` | no | orgId, jobCardId |
+| `job_part_requests` | `job_part_requests_part_idx` | no | orgId, partId |
 | `job_part_requests` | `job_part_requests_org_code_idx` | yes | orgId, code |
 | `job_part_requests` | `job_part_requests_job_idx` | no | orgId, jobCardId |
 | `job_part_requests` | `job_part_requests_requester_idx` | no | orgId, requestedBy |

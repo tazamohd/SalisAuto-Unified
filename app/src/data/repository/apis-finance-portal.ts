@@ -643,6 +643,8 @@ export interface PartRequest {
   requestedBy: string
   description: string
   partSku: string | null
+  /** The catalogue part it was raised for; null when none was picked. */
+  partId: string | null
   qty: number
   reason: string
   decidedBy: string | null

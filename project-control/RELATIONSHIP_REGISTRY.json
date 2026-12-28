@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-27",
+  "generatedAt": "2026-12-28",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -8,8 +8,8 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "caveat": "Only relationships marked DECLARED are backed by a database foreign key. INFERRED relationships are naming-convention links with no constraint behind them; referential integrity for those rests on application code and row-level security.",
   "totals": {
-    "relationships": 937,
-    "declared": 516,
+    "relationships": 938,
+    "declared": 517,
     "inferred": 421,
     "orphanReferenceColumns": 107
   },
@@ -2511,7 +2511,7 @@
       "onDelete": "database restrict (composite, tenant-scoped: (org_id, customer_id) → customers (org_id, id))",
       "tenantScope": "org_id",
       "branchScope": "branch_id",
-      "indexed": true,
+      "indexed": false,
       "evidence": "server/src/db/schema/"
     },
     {
@@ -3304,6 +3304,21 @@
       "optionality": "mandatory",
       "enforcement": "DECLARED",
       "onDelete": "database restrict (composite, tenant-scoped: (org_id, job_card_id) → job_cards (org_id, id))",
+      "tenantScope": "org_id",
+      "branchScope": "branch_id",
+      "indexed": true,
+      "evidence": "server/src/db/schema/"
+    },
+    {
+      "id": "REL-JOB-PART-REQUESTS-PART-ID",
+      "from": "job_part_requests",
+      "fromColumn": "part_id",
+      "to": "parts",
+      "toColumn": "id",
+      "cardinality": "many-to-one",
+      "optionality": "optional",
+      "enforcement": "DECLARED",
+      "onDelete": "database restrict (composite, tenant-scoped: (org_id, part_id) → parts (org_id, id))",
       "tenantScope": "org_id",
       "branchScope": "branch_id",
       "indexed": true,

@@ -28871,34 +28871,6 @@
           "method": "btree",
           "with": {}
         },
-        "job_cards_customer_visit_idx": {
-          "name": "job_cards_customer_visit_idx",
-          "columns": [
-            {
-              "expression": "org_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "customer_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "created_at",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "where": "\"job_cards\".\"deleted_at\" is null and \"job_cards\".\"customer_id\" is not null",
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
         "job_cards_stage_clock_idx": {
           "name": "job_cards_stage_clock_idx",
           "columns": [
@@ -29748,6 +29720,12 @@
           "primaryKey": false,
           "notNull": false
         },
+        "part_id": {
+          "name": "part_id",
+          "type": "varchar(26)",
+          "primaryKey": false,
+          "notNull": false
+        },
         "qty": {
           "name": "qty",
           "type": "integer",
@@ -29817,6 +29795,28 @@
         }
       },
       "indexes": {
+        "job_part_requests_part_idx": {
+          "name": "job_part_requests_part_idx",
+          "columns": [
+            {
+              "expression": "org_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "part_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "where": "\"job_part_requests\".\"part_id\" is not null",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
         "job_part_requests_org_code_idx": {
           "name": "job_part_requests_org_code_idx",
           "columns": [
@@ -29924,6 +29924,21 @@
           "columnsFrom": [
             "org_id",
             "job_card_id"
+          ],
+          "columnsTo": [
+            "org_id",
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        },
+        "job_part_requests_part_fk": {
+          "name": "job_part_requests_part_fk",
+          "tableFrom": "job_part_requests",
+          "tableTo": "parts",
+          "columnsFrom": [
+            "org_id",
+            "part_id"
           ],
           "columnsTo": [
             "org_id",
@@ -61271,6 +61286,6 @@
     "tables": {},
     "columns": {}
   },
-  "id": "f7c02fd9-e9f3-42c8-a5ca-17a374acd32e",
+  "id": "9fbb2ad4-f30f-4aec-8a90-9aa798c79536",
   "prevId": "e11c70b2-ff4f-4379-b3df-d32f0daa3060"
 }

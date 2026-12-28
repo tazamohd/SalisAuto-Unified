@@ -21,6 +21,7 @@ import { money, quantity, ULID_LENGTH } from './_columns'
 import { tenant } from './_tenant'
 import { customers, vehicles } from './customers-vehicles'
 import { estimateLines, estimates } from './estimates-approvals'
+import { parts } from './inventory'
 import { serviceBays } from './workshop-floor'
 
 export const services = pgTable('services', {
@@ -172,7 +173,7 @@ export const jobCards = pgTable(
     byOrg: index('job_cards_org_idx').on(t.orgId, t.branchId, t.status),
     byTech: index('job_cards_tech_idx').on(t.orgId, t.assignedTechId),
     byAppointment: index('job_cards_appointment_idx').on(t.orgId, t.appointmentId),
-    /** A customer's latest live card, read by 0218's triggers while they hold
+    /** A customer's latest live card, read by 0219's triggers while they hold
      *  the customer's row. */
     byCustomerVisit: index('job_cards_customer_visit_idx')
       .on(t.orgId, t.customerId, t.createdAt)
@@ -704,6 +705,9 @@ export const jobPartRequests = pgTable(
     requestedBy: varchar('requested_by', { length: ULID_LENGTH }).notNull(),
     description: varchar('description', { length: 200 }).notNull(),
     partSku: varchar('part_sku', { length: 64 }),
+    /** The catalogue part the technician picked (`drizzle/0218`). Null when
+     *  they picked none, and on requests older than the column. */
+    partId: varchar('part_id', { length: ULID_LENGTH }),
     qty: integer('qty').notNull(),
     reason: varchar('reason', { length: 500 }).notNull(),
     status: varchar('status', { length: 16 }).notNull().default('requested'),
@@ -724,6 +728,12 @@ export const jobPartRequests = pgTable(
       columns: [t.orgId, t.jobCardId],
       foreignColumns: [jobCards.orgId, jobCards.id],
     }).onDelete('restrict'),
+    part: foreignKey({
+      name: 'job_part_requests_part_fk',
+      columns: [t.orgId, t.partId],
+      foreignColumns: [parts.orgId, parts.id],
+    }).onDelete('restrict'),
+    byPart: index('job_part_requests_part_idx').on(t.orgId, t.partId).where(sql`${t.partId} is not null`),
     byCode: uniqueIndex('job_part_requests_org_code_idx').on(t.orgId, t.code),
     byJob: index('job_part_requests_job_idx').on(t.orgId, t.jobCardId),
     byRequester: index('job_part_requests_requester_idx').on(t.orgId, t.requestedBy),

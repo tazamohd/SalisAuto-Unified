@@ -360,7 +360,7 @@ export async function seed(tx: Tx, orgId: string, branchId: string | null): Prom
       name: c.name,
       phone: c.phone,
       type: 'individual',
-      /* `vehicle_count` is left to 0218's triggers, which count the seeded cars. */
+      /* `vehicle_count` is left to 0219's triggers, which count the seeded cars. */
       totalSpentHalalas: parseSarToHalalas(c.spent),
       lastVisitLabel: c.last,
     }),

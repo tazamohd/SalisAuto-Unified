@@ -61,7 +61,7 @@ describe('httpRepository serves what mockRepository serves', () => {
         const subset: Record<string, unknown> = {}
         const comparable = { ...(expected as Record<string, unknown>) }
         /* The design's words for a customer's last visit ("2 weeks ago"). The
-         * API sends the date of the last job card instead (0218), pinned in
+         * API sends the date of the last job card instead (0219), pinned in
          * tests/customer-activity.test.ts. The vehicle count is the cars the
          * seed holds, not the design's figure. */
         if (key === 'customers') {
