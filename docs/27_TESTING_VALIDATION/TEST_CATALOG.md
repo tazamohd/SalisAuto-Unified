@@ -12,7 +12,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-12-28
 
-1411 spec files containing 13354 test cases.
+1412 spec files containing 13360 test cases.
 
 ## What this document claims, and what it does not
 
@@ -22,8 +22,8 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
-| UNIT_OR_API | 1021 | 9712 | Handler behaviour, repository seam, presentation |
-| E2E | 163 | 1001 | Whole journeys through the browser, including content assertions |
+| UNIT_OR_API | 1021 | 9717 | Handler behaviour, repository seam, presentation |
+| E2E | 164 | 1002 | Whole journeys through the browser, including content assertions |
 | FINANCIAL_INTEGRITY | 89 | 955 | Money arithmetic, VAT, invoice and payment consistency |
 | CONTRACT | 68 | 768 | The shared rule functions both sides depend on |
 | INVENTORY_INTEGRITY | 37 | 504 | Stock movement, reservation, procurement receipt arithmetic |
@@ -36,8 +36,8 @@ It claims the suites **exist and contain these cases**, because it was generated
 | Surface | Suites | Cases |
 | --- | --- | --- |
 | server | 474 | 6005 |
-| app | 703 | 5807 |
-| browser | 182 | 1133 |
+| app | 703 | 5812 |
+| browser | 183 | 1134 |
 
 ## Suites
 
@@ -95,6 +95,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/e2e/live/invite-acceptance.spec.ts` | E2E | 3 | advisor, technician |
 | `app/e2e/live/invoice-paid.spec.ts` | FINANCIAL_INTEGRITY | 2 | — |
 | `app/e2e/live/journey.full.spec.ts` | E2E | 2 | qc |
+| `app/e2e/live/live-d09-crm-calendar.spec.ts` | E2E | 1 | — |
 | `app/e2e/live/ra6-estimate-create-send.spec.ts` | E2E | 2 | owner |
 | `app/e2e/live/repair-guide.spec.ts` | E2E | 1 | — |
 | `app/e2e/live/rh13-leave-decisions.spec.ts` | E2E | 2 | — |
@@ -356,7 +357,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/component/compliance-registers.test.tsx` | UNIT_OR_API | 16 | qc, technician, manager, hr, accountant, owner |
 | `app/tests/component/computer-vision-qc.test.tsx` | UNIT_OR_API | 4 | qc |
 | `app/tests/component/cost-centers.test.tsx` | UNIT_OR_API | 2 | accountant |
-| `app/tests/component/crm-calendar-feedback.test.tsx` | UNIT_OR_API | 10 | owner |
+| `app/tests/component/crm-calendar-feedback.test.tsx` | UNIT_OR_API | 15 | owner |
 | `app/tests/component/crm-campaign-segment-send.test.tsx` | UNIT_OR_API | 4 | owner |
 | `app/tests/component/crm-campaign-send.test.tsx` | UNIT_OR_API | 3 | owner, technician |
 | `app/tests/component/crm-customers.test.tsx` | UNIT_OR_API | 14 | owner, technician, advisor |
