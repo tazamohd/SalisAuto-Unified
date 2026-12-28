@@ -192,8 +192,8 @@ describe('CustomerDetail', () => {
     expect(screen.getByText(/Customer since Mar 2024/)).toBeInTheDocument()
     // Call dials the record's own number.
     expect(screen.getByRole('link', { name: /Call/ })).toHaveAttribute('href', 'tel:+966552104471')
-    // The one orange action starts a job card at check-in.
-    expect(screen.getByRole('link', { name: /New job card/ })).toHaveAttribute('href', '/workshop-check-in')
+    // The one orange action starts a job card in this customer's name.
+    expect(screen.getByRole('button', { name: /New job card/ })).toBeInTheDocument()
 
     // The figures, from the joined records: one job card, the row's lifetime
     // spend, and the one unpaid invoice as both the average and the balance.
@@ -310,7 +310,8 @@ describe('CustomerDetail', () => {
     expect(screen.getByRole('region', { name: 'Summary' })).toBeInTheDocument()
     expect(screen.getByText('Toyota Camry 2022')).toBeInTheDocument()
     expect(screen.getByRole('tablist')).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: /New job card/ })).toHaveAttribute('href', '/workshop-check-in')
+    await userEvent.click(screen.getByRole('button', { name: /New job card/ }))
+    expect(within(await screen.findByRole('dialog')).getByDisplayValue('Ahmed Al-Rashid')).toBeInTheDocument()
   })
 
   it('redacts contact details for a technician rather than blanking them', async () => {
@@ -363,7 +364,7 @@ describe('CustomerDetail', () => {
     expect(screen.getByText('الزيارات')).toBeInTheDocument()
     expect(screen.getByText('الرصيد المستحق')).toBeInTheDocument()
     expect(screen.getByRole('tab', { name: 'النشاط' })).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: /بطاقة عمل جديدة/ })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /بطاقة عمل جديدة/ })).toBeInTheDocument()
   })
 })
 

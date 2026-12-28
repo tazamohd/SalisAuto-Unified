@@ -12,7 +12,6 @@ import { Tab, TabList, TabPanel, Tabs } from '@/components/ui/Tabs'
 import { EmptyState, ErrorState, Loading, ReadOnlyNotice } from '@/components/ui/States'
 import { Attachments, type AttachmentFile } from '@/components/ui/Attachments'
 import { PHONE_ICON_BUTTON, PhoneBoard } from '@/components/shell/BoardPage'
-import { CHECK_IN_ROUTE } from '@/data/design-nav'
 import { downloadDocument, useLinkedDocuments } from '@/data/linked-documents'
 import { isLive } from '@/data/repository'
 import { MAX_PAGE_SIZE, useCollection, useDelete, useRecord, type RowOf } from '@/data/useCollection'
@@ -26,6 +25,7 @@ import { invoiceMoney, toHalalas } from '@/screens/finance/money'
 import { statusText } from '@/screens/workshop/CalendarGrid'
 import { invoiceStanding } from '@/screens/finance/invoice-status'
 import { AppointmentForm } from '@/screens/workshop/AppointmentForm'
+import { JobCardForm } from '@/screens/workshop/JobCardForm'
 import { CustomerFormModal } from './CustomerForm'
 import { VehicleFormModal } from './VehicleForm'
 import { Consequence, DeleteRecordModal } from './DeleteRecordModal'
@@ -35,6 +35,14 @@ import { rowId } from './writes'
 import { PartnerAccountingCard } from './PartnerAccountingCard'
 import { usePartnerFieldAccess } from './partner-access'
 import { CustomerCalls } from './CustomerCalls'
+import {
+  ServiceSuggestion,
+  VehicleFlags,
+  useCustomerProfile,
+  useProfileActivity,
+  whatsAppHref,
+  type ProfileActivityLine,
+} from './customer-profile-parts'
 
 /** Customer profile — the staff side, drawn to
  *  `CustomerProfile{,.Mobile}.dc.html` (the canvas's name; the registry's is
@@ -48,6 +56,10 @@ import { CustomerCalls } from './CustomerCalls'
  *  new job card.
  *
  *  Where each figure comes from, all in integer halalas:
+ *
+ *  Visits, Avg ticket and Balance are the server's own figures over every
+ *  record (`GET /customer-register/:id`); the demo build works them out from
+ *  the rows it has:
  *
  *  - **Visits** — the job cards opened for this customer.
  *  - **Lifetime** — the customer row's `totalSpentHalalas`, which the server
@@ -103,7 +115,7 @@ const LINK_BUTTON =
 const LINK_SECONDARY = `${LINK_BUTTON} border-border bg-card text-heading hover:text-salis-blue`
 const LINK_PRIMARY = `${LINK_BUTTON} border-salis-orange bg-salis-orange text-on-orange`
 
-function Figure({ label, value, tint }: { label: string; value: ReactNode; tint?: boolean }) {
+function Figure({ label, value, tint, action }: { label: string; value: ReactNode; tint?: boolean; action?: ReactNode }) {
   const { t } = usePreferences()
   return (
     <Card tint={tint ? 'orange' : undefined} className="flex flex-col gap-0.5 px-4 py-3.5">
@@ -117,21 +129,12 @@ function Figure({ label, value, tint }: { label: string; value: ReactNode; tint?
       >
         {value}
       </span>
+      {action}
     </Card>
   )
 }
 
-/** One line of the activity tab: a job card opened or an invoice raised. */
-interface ActivityLine {
-  key: string
-  at?: string
-  title: ReactNode
-  detail: ReactNode
-  dot: 'blue' | 'orange' | 'done'
-  to: string
-}
-
-const DOT: Record<ActivityLine['dot'], string> = {
+const DOT: Record<ProfileActivityLine['dot'], string> = {
   blue: 'bg-salis-blue',
   orange: 'bg-salis-orange',
   done: 'bg-border-strong',
@@ -150,6 +153,7 @@ export function CustomerDetail() {
   const [deleting, setDeleting] = useState(false)
   const [booking, setBooking] = useState(false)
   const [addingVehicle, setAddingVehicle] = useState(false)
+  const [openingCard, setOpeningCard] = useState(false)
 
   const ref = params.get('id') ?? params.get('name') ?? ''
 
@@ -171,6 +175,9 @@ export function CustomerDetail() {
   const jobs = useCollection('jobs', byCustomer, panelOpts)
   const appointments = useCollection('appointments', byCustomer, panelOpts)
   const remove = useDelete('customers')
+  const profile = useCustomerProfile(id)
+  const facts = profile.data
+  const profileActivity = useProfileActivity(facts)
 
   /* The papers actually filed against this customer through Document
    * Management; nothing is invented when none have been uploaded. */
@@ -272,15 +279,35 @@ export function CustomerDetail() {
   const owed = billed.filter((row) => OWED.has(row.status))
   const balanceKnown = owed.every((row) => invoiceMoney(row).fromServer || row.status !== 'partial')
   const balance = balanceKnown ? owed.reduce((sum, row) => sum + invoiceMoney(row).balanceHalalas, 0) : null
-  const figureValue = (value: number | null) =>
-    invoices.isLoading ? '…' : value == null ? '—' : <Money halalas={value} bare />
+  /* With a server, its own count over every record; the panels' rows only in
+   * the demo build, which has nothing else. */
+  const served = isLive && !profile.isPending
+  const waiting = profile.isLoading || (!served && invoices.isLoading)
+  const figureValue = (value: number | null) => (waiting ? '…' : value == null ? '—' : <Money halalas={value} bare />)
+  const visits = profile.isLoading || (!facts && jobs.isLoading) ? '…' : facts ? (facts.visits ?? '—') : worked.length
+  const owes = facts ? facts.balanceHalalas : balance
 
   const figures = (
     <section aria-label={t('Summary')} className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-      <Figure label="Visits" value={jobs.isLoading ? '…' : worked.length} />
+      <Figure label="Visits" value={visits} />
       <Figure label="Lifetime" value={lifetime == null ? '—' : <Money halalas={lifetime} bare />} />
-      <Figure label="Avg ticket" value={figureValue(avgTicket)} />
-      <Figure label="Balance due" value={figureValue(balance)} tint={Boolean(balance && balance > 0)} />
+      <Figure label="Avg ticket" value={figureValue(facts ? facts.averageInvoiceHalalas : avgTicket)} />
+      <Figure
+        label="Balance due"
+        value={figureValue(owes)}
+        tint={Boolean(owes && owes > 0)}
+        action={
+          owes && owes > 0 ? (
+            <button
+              type="button"
+              onClick={() => setTab('invoices')}
+              className="inline-flex min-h-11 cursor-pointer items-center self-start border-none bg-transparent p-0 text-[13px] font-semibold text-orange-ink underline"
+            >
+              {t('Show invoices')}
+            </button>
+          ) : null
+        }
+      />
     </section>
   )
 
@@ -303,7 +330,7 @@ export function CustomerDetail() {
             <li key={vehicle.plate} className="border-t border-border">
               <Link
                 to={`/vehicle-detail?plate=${encodeURIComponent(vehicle.plate)}`}
-                className="flex min-h-16 items-center gap-3 text-body no-underline hover:text-salis-blue"
+                className="flex min-h-16 items-center gap-3 py-2.5 text-body no-underline hover:text-salis-blue"
               >
                 <span className="flex min-w-0 flex-1 flex-col gap-1">
                   <span dir="ltr" className="truncate text-start text-sm font-semibold text-heading rtl:text-end">
@@ -315,6 +342,7 @@ export function CustomerDetail() {
                       {vehicle.mileage}
                     </span>
                   </span>
+                  <VehicleFlags profile={facts} vehicleId={rowId(vehicle)} />
                 </span>
                 <VehicleStatusBadge value={vehicle.status} />
               </Link>
@@ -335,9 +363,9 @@ export function CustomerDetail() {
   )
 
   // ── The profile tabs ──────────────────────────────────────────────────────
-  const activity: ActivityLine[] = [
+  const activity: ProfileActivityLine[] = [
     ...worked.map(
-      (job): ActivityLine => ({
+      (job): ProfileActivityLine => ({
         key: `job-${job.id}`,
         at: job._createdAt,
         title: `${t(job.svc.replace(/_/g, ' '))} · ${job.veh}`,
@@ -353,7 +381,7 @@ export function CustomerDetail() {
     ...billed
       .filter((row) => row.status !== 'draft')
       .map(
-        (invoice): ActivityLine => ({
+        (invoice): ProfileActivityLine => ({
           key: `inv-${invoice.id}`,
           at: invoice._createdAt,
           title: (
@@ -370,6 +398,7 @@ export function CustomerDetail() {
           to: `/invoice-detail?id=${encodeURIComponent(invoice.id)}`,
         }),
       ),
+    ...profileActivity,
   ].sort((a, b) => (b.at ?? '').localeCompare(a.at ?? ''))
 
   const activityPanel =
@@ -388,9 +417,11 @@ export function CustomerDetail() {
                 {line.at ? <span className="whitespace-nowrap text-xs text-muted">{date(line.at)}</span> : null}
               </span>
               <span className="text-[13px] text-muted">{line.detail}</span>
-              <Link to={line.to} className="self-start py-1.5 text-[13px] font-semibold text-link no-underline hover:text-salis-blue">
-                {t('View')}
-              </Link>
+              {line.to ? (
+                <Link to={line.to} className="self-start py-1.5 text-[13px] font-semibold text-link no-underline hover:text-salis-blue">
+                  {t('View')}
+                </Link>
+              ) : null}
             </span>
           </li>
         ))}
@@ -499,6 +530,25 @@ export function CustomerDetail() {
    * number means no Call at all rather than a dead control. */
   const dialHref = !hideContact && customer.phone ? `tel:${customer.phone.replace(/\s+/g, '')}` : null
 
+  const chatHref = hideContact ? null : whatsAppHref(customer.phone)
+
+  /* One car is the car; of several, the form asks which. */
+  const onlyVehicle = owned.length === 1 ? owned[0] : undefined
+
+  const suggestion = <ServiceSuggestion profile={facts} vehicles={owned} onSent={() => void profile.refetch()} />
+
+  const documents =
+    linkedDocuments.files.length > 0 ? (
+      <Attachments files={linkedDocuments.files} title={t('Documents')} onDownload={(file) => onDownloadDocument(file)} />
+    ) : null
+
+  const tierChip = facts?.loyaltyTier ? (
+    /* The workshop's own name for the tier, so it is not translated. */
+    <StatusChip tone="done">
+      <bdi>{facts.loyaltyTier}</bdi>
+    </StatusChip>
+  ) : null
+
   const manageButtons = (
     <>
       {canEdit ? (
@@ -519,10 +569,26 @@ export function CustomerDetail() {
   const modals = (
     <>
       {booking ? (
-        <AppointmentForm open onClose={() => setBooking(false)} prefill={{ customerName: customer.name, customerId: id }} />
+        <AppointmentForm open onClose={() => setBooking(false)} prefill={{ customerName: customer.name, customerId: id, plate: onlyVehicle?.plate }} />
       ) : null}
       {editing ? <CustomerFormModal open onClose={() => setEditing(false)} customer={customer} /> : null}
-      {addingVehicle ? <VehicleFormModal open onClose={() => setAddingVehicle(false)} /> : null}
+      {addingVehicle ? (
+        <VehicleFormModal
+          open
+          owner={{ id, name: customer.name }}
+          onClose={() => {
+            setAddingVehicle(false)
+            if (isLive) void profile.refetch()
+          }}
+        />
+      ) : null}
+      {openingCard ? (
+        <JobCardForm
+          open
+          onClose={() => setOpeningCard(false)}
+          prefill={{ customerName: customer.name, customerId: id, vehicleId: rowId(onlyVehicle) }}
+        />
+      ) : null}
       {deleting ? (
         <DeleteRecordModal
           open
@@ -548,7 +614,7 @@ export function CustomerDetail() {
     </>
   )
 
-  const onDownloadDocument = (file: AttachmentFile) => {
+  function onDownloadDocument(file: AttachmentFile) {
     const row = linkedDocuments.rowById(file.id)
     if (!row) return
     void downloadDocument(row).catch((cause: unknown) => {
@@ -566,9 +632,12 @@ export function CustomerDetail() {
         {frame(
           <>
             {readOnly}
+            {tierChip}
             {figures}
+            {suggestion}
             {vehiclePanel}
             {tabs}
+            {documents}
             {canEdit || canDelete ? <div className="flex flex-wrap gap-2">{manageButtons}</div> : null}
           </>,
           {
@@ -585,18 +654,21 @@ export function CustomerDetail() {
               </>
             ),
             headerAction: dialHref ? (
-              <a
-                href={dialHref}
-                aria-label={t('Call')}
-                className={PHONE_ICON_BUTTON}
-              >
-                <Icon name="Phone" size={18} />
-              </a>
+              <span className="flex gap-2">
+                <a href={dialHref} aria-label={t('Call')} className={PHONE_ICON_BUTTON}>
+                  <Icon name="Phone" size={18} />
+                </a>
+                {chatHref ? (
+                  <a href={chatHref} target="_blank" rel="noreferrer" aria-label={t('WhatsApp')} className={PHONE_ICON_BUTTON}>
+                    <Icon name="MessageCircle" size={18} />
+                  </a>
+                ) : null}
+              </span>
             ) : null,
             bar: canJobCard ? (
-              <Link to={CHECK_IN_ROUTE} className={`${LINK_PRIMARY} min-h-[52px] w-full`}>
+              <button type="button" onClick={() => setOpeningCard(true)} className={`${LINK_PRIMARY} min-h-[52px] w-full cursor-pointer`}>
                 {`+ ${t('New job card')}`}
-              </Link>
+              </button>
             ) : undefined,
           },
         )}
@@ -621,6 +693,7 @@ export function CustomerDetail() {
               <span className="flex flex-wrap items-center gap-2">
                 <h1 className="m-0 font-display text-[28px] font-bold leading-9 text-heading">{customer.name}</h1>
                 <StatusChip tone={customer.type === 'fleet' ? 'progress' : 'neutral'}>{typeLabel}</StatusChip>
+                {tierChip}
               </span>
               <span className="flex flex-wrap items-center gap-x-1 text-sm text-muted">
                 {hideContact ? null : (
@@ -641,6 +714,12 @@ export function CustomerDetail() {
                   {t('Call')}
                 </a>
               ) : null}
+              {chatHref ? (
+                <a href={chatHref} target="_blank" rel="noreferrer" className={LINK_SECONDARY}>
+                  <Icon name="MessageCircle" size={18} />
+                  {t('WhatsApp')}
+                </a>
+              ) : null}
               {canBook ? (
                 <Button variant="secondary" onClick={() => setBooking(true)}>
                   <Icon name="CalendarPlus" size={16} />
@@ -648,9 +727,9 @@ export function CustomerDetail() {
                 </Button>
               ) : null}
               {canJobCard ? (
-                <Link to={CHECK_IN_ROUTE} className={LINK_PRIMARY}>
+                <button type="button" onClick={() => setOpeningCard(true)} className={`${LINK_PRIMARY} cursor-pointer`}>
                   {`+ ${t('New job card')}`}
-                </Link>
+                </button>
               ) : null}
             </span>
           </Card>
@@ -659,9 +738,8 @@ export function CustomerDetail() {
             <div className="flex min-w-0 flex-[999_1_520px] flex-col gap-4">{tabs}</div>
             <div className="flex flex-[1_1_320px] flex-col gap-4">
               {vehiclePanel}
-              {linkedDocuments.files.length > 0 ? (
-                <Attachments files={linkedDocuments.files} title={t('Documents')} onDownload={onDownloadDocument} />
-              ) : null}
+              {suggestion}
+              {documents}
             </div>
           </div>
         </>,

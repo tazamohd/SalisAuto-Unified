@@ -5209,4 +5209,12 @@ export const AR_OVERRIDES_3: Record<string, string> = {
   "Workflow created": "تم إنشاء سير العمل",
   "Workflow updated": "تم تحديث سير العمل",
   "e.g. Parts approval": "مثال: اعتماد القطع",
+  "Messages are only simulated here. Nothing reaches a phone.": "الرسائل هنا محاكاة فقط، ولا يصل شيء إلى أي هاتف.",
+  "Send reminder by text": "إرسال تذكير برسالة نصية",
+  "Service soon": "صيانة قريبة",
+  "Show invoices": "عرض الفواتير",
+  "Text messages are not set up, so it cannot be sent from here.": "الرسائل النصية غير مُعدّة، لذا لا يمكن إرساله من هنا.",
+  "The reminder can be sent once the service is due.": "يمكن إرسال التذكير عند حلول موعد الصيانة.",
+  "The reminder was not sent": "لم يُرسَل التذكير",
+  "No comment": "بلا تعليق",
 }

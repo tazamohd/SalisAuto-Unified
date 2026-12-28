@@ -1,8 +1,8 @@
-/** BOARD-011: the staff customer list. Imported directly by the lazy screen
+/** BOARD-011: the staff customer list, and BOARD-012: one customer's profile. Imported directly by the lazy screen
  *  that needs it, not through `repository.ts`, so it stays out of the entry
  *  chunk. Live only: the demo build has no invoices, visits or reminders to
  *  read these facts from, and invents none. */
-import type { CustomerRegisterFacts, CustomerRegisterFigures, CustomerRegisterView } from '@contract'
+import type { CustomerProfile, CustomerRegisterFacts, CustomerRegisterFigures, CustomerRegisterView } from '@contract'
 import { apiUrl, request } from './http'
 import { API_URL } from './active'
 import type { PageMeta } from './types'
@@ -18,6 +18,10 @@ export interface CustomerRegisterApi {
     page: PageMeta
   }>
   figures(): Promise<CustomerRegisterFigures>
+  /** What one customer's profile adds to their row. */
+  profile(id: string): Promise<CustomerProfile>
+  /** Texts the owner of the car a due service reminder is about. */
+  sendReminder(id: string): Promise<unknown>
 }
 
 export function createCustomerRegisterApi(baseUrl: string): CustomerRegisterApi {
@@ -33,6 +37,12 @@ export function createCustomerRegisterApi(baseUrl: string): CustomerRegisterApi 
     },
     async figures() {
       return request<CustomerRegisterFigures>(`${root}/figures`)
+    },
+    async profile(id) {
+      return request<CustomerProfile>(`${root}/${encodeURIComponent(id)}`)
+    },
+    async sendReminder(id) {
+      return request(`${baseUrl.replace(/\/$/, '')}/service-reminders/${encodeURIComponent(id)}/send`, { method: 'POST' })
     },
   }
 }

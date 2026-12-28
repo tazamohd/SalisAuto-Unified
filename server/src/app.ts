@@ -1223,7 +1223,12 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       // ── BLK-013 wave 2 · pack AD ──
       registerVinRoutes(api, { db: deps.db, vinService })
       registerTowingRoutes(api, { db: deps.db })
-      registerCustomerRegisterRoutes(api, { db: deps.db })
+      registerCustomerRegisterRoutes(api, {
+        db: deps.db,
+        messaging: messagingTransport,
+        config: integrationConfig,
+        notifier,
+      })
       registerVehicleHealthRoutes(api, { db: deps.db })
       /* ── MM-03: maintenance schedules and service-due reminders ── */
       registerMaintenanceScheduleRoutes(api, { db: deps.db, notifier })
