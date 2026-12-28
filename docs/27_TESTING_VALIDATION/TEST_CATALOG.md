@@ -10,9 +10,9 @@
 
 # Test catalogue
 
-**Status:** GENERATED · **Sources as of:** 2026-12-27
+**Status:** GENERATED · **Sources as of:** 2026-12-28
 
-1409 spec files containing 13350 test cases.
+1409 spec files containing 13359 test cases.
 
 ## What this document claims, and what it does not
 
@@ -24,7 +24,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | --- | --- | --- | --- |
 | UNIT_OR_API | 1019 | 9707 | Handler behaviour, repository seam, presentation |
 | E2E | 163 | 1002 | Whole journeys through the browser, including content assertions |
-| FINANCIAL_INTEGRITY | 89 | 955 | Money arithmetic, VAT, invoice and payment consistency |
+| FINANCIAL_INTEGRITY | 89 | 964 | Money arithmetic, VAT, invoice and payment consistency |
 | CONTRACT | 68 | 768 | The shared rule functions both sides depend on |
 | INVENTORY_INTEGRITY | 37 | 504 | Stock movement, reservation, procurement receipt arithmetic |
 | SECURITY | 23 | 365 | Permission grants, tenant isolation, segregation of duties, session handling |
@@ -35,7 +35,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Surface | Suites | Cases |
 | --- | --- | --- |
-| server | 474 | 6005 |
+| server | 474 | 6014 |
 | app | 701 | 5802 |
 | browser | 182 | 1134 |
 
@@ -1046,7 +1046,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `server/tests/business-rules-section-12.test.ts` | CONTRACT | 19 | customer, parts |
 | `server/tests/call-logs.test.ts` | UNIT_OR_API | 37 | callcenter, owner, manager, advisor, frontdesk, technician, qc, parts, accountant, hr, procurement, supplier, customer |
 | `server/tests/canned-jobs.test.ts` | UNIT_OR_API | 12 | advisor, manager, technician, customer |
-| `server/tests/card-payment-per-workshop.test.ts` | FINANCIAL_INTEGRITY | 25 | owner, accountant, manager, advisor, superadmin, test |
+| `server/tests/card-payment-per-workshop.test.ts` | FINANCIAL_INTEGRITY | 26 | owner, accountant, manager, advisor, superadmin, test |
 | `server/tests/certifications.test.ts` | UNIT_OR_API | 24 | hr, technician, owner, customer, manager, advisor |
 | `server/tests/chat.test.ts` | UNIT_OR_API | 10 | callcenter, owner, technician, customer |
 | `server/tests/check-in-policy-rules.test.ts` | CONTRACT | 13 | — |
@@ -1095,7 +1095,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `server/tests/customer-app.test.ts` | UNIT_OR_API | 41 | test, customer, owner, manager, advisor, frontdesk, callcenter, superadmin, technician, parts |
 | `server/tests/customer-approval-flow.test.ts` | UNIT_OR_API | 3 | test, advisor |
 | `server/tests/customer-booking.test.ts` | UNIT_OR_API | 18 | owner, customer, advisor, frontdesk, technician |
-| `server/tests/customer-card-payments.test.ts` | FINANCIAL_INTEGRITY | 39 | customer, accountant, owner |
+| `server/tests/customer-card-payments.test.ts` | FINANCIAL_INTEGRITY | 41 | customer, accountant, owner, test |
 | `server/tests/customer-every-branch.test.ts` | UNIT_OR_API | 11 | advisor, customer |
 | `server/tests/customer-fleet-link-regression.test.ts` | UNIT_OR_API | 4 | manager, frontdesk |
 | `server/tests/customer-notification-preferences.test.ts` | UNIT_OR_API | 13 | manager, owner, customer, advisor |
@@ -1296,7 +1296,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `server/tests/payment-idempotency.test.ts` | FINANCIAL_INTEGRITY | 9 | accountant, technician |
 | `server/tests/payment-method-lines.test.ts` | FINANCIAL_INTEGRITY | 4 | accountant, advisor, owner |
 | `server/tests/payment-terms.test.ts` | FINANCIAL_INTEGRITY | 13 | accountant, owner, advisor, procurement |
-| `server/tests/payments-gateway.test.ts` | FINANCIAL_INTEGRITY | 22 | accountant, owner, advisor, manager |
+| `server/tests/payments-gateway.test.ts` | FINANCIAL_INTEGRITY | 28 | accountant, owner, advisor, manager |
 | `server/tests/payroll-draft.test.ts` | UNIT_OR_API | 11 | hr, technician, owner, manager |
 | `server/tests/payroll-period.test.ts` | UNIT_OR_API | 13 | hr |
 | `server/tests/payroll-posted-delete-regression.test.ts` | UNIT_OR_API | 2 | hr |

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-27",
+  "generatedAt": "2026-12-28",
   "generator": "tools/docs/generators/control.mjs",
   "statusValues": [
     "MISSING",
@@ -1003,8 +1003,8 @@
     {
       "path": "17_API_INTEGRATION/PROVIDERS.md",
       "section": "17_API_INTEGRATION",
-      "bytes": 41184,
-      "lines": 428,
+      "bytes": 41647,
+      "lines": 429,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,
@@ -1927,7 +1927,7 @@
     {
       "path": "27_TESTING_VALIDATION/TEST_CATALOG.md",
       "section": "27_TESTING_VALIDATION",
-      "bytes": 122312,
+      "bytes": 122318,
       "lines": 1455,
       "type": "GENERATED",
       "archived": false,
@@ -5216,8 +5216,8 @@
     {
       "path": "gov-access/online-payment.md",
       "section": "gov-access",
-      "bytes": 8353,
-      "lines": 123,
+      "bytes": 9803,
+      "lines": 140,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,
