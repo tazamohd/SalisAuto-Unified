@@ -64,10 +64,13 @@ vi.mock('@/screens/finance/api', async (importOriginal) => ({
 
 const NOURA = 'Noura Al-Qahtani'
 const FAHAD = 'Fahad Al-Harbi'
-const DATES: Record<string, string> = { C1: '2027-01-08', C2: '2027-03-25' }
-const DEFAULT = '2027-01-24'
+/** Counted from today: a date that has passed is asked about before issuing
+ *  (FI14), so a written-down one would change what these tests exercise. */
+const inDays = (days: number) => new Date(Date.now() + days * 86_400_000).toISOString().slice(0, 10)
+const DATES: Record<string, string> = { C1: inDays(14), C2: inDays(90) }
+const DEFAULT = inDays(30)
 const answerFor = (customerId?: string): Answer => ({
-  invoiceDate: '2026-12-25',
+  invoiceDate: inDays(0),
   dueDate: customerId ? DATES[customerId]! : DEFAULT,
 })
 const FAILED = new RepositoryError('internal', 'Unavailable.', { status: 500 })

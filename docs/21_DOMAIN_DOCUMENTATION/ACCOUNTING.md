@@ -66,7 +66,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/accounting/account-groups/export` | accounting:? | generated | — | 2 |
 | PUT | `/api/v1/accounting/bank-accounts/opening-balance` | accounting:e | explicit | — | 1 |
 | GET | `/api/v1/accounting/bank-accounts/summary` | accounting:v | explicit | — | 2 |
-| GET | `/api/v1/accounting/coa` | accounting:? | generated | — | 9 |
+| GET | `/api/v1/accounting/coa` | accounting:? | generated | — | 10 |
 | POST | `/api/v1/accounting/coa` | accounting:? | generated | — | 7 |
 | DELETE | `/api/v1/accounting/coa/:id` | accounting:? | generated | — | 3 |
 | GET | `/api/v1/accounting/coa/:id` | accounting:? | generated | — | 3 |
@@ -83,7 +83,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/accounting/expenses/:id/pay` | expenses:e | explicit | — | 6 |
 | GET | `/api/v1/accounting/expenses/export` | expenses:? | generated | — | 3 |
 | GET | `/api/v1/accounting/expenses/summary` | expenses:v | explicit | — | 6 |
-| GET | `/api/v1/accounting/journal-entries` | accounting:? | generated | — | 8 |
+| GET | `/api/v1/accounting/journal-entries` | accounting:? | generated | — | 9 |
 | POST | `/api/v1/accounting/journal-entries` | accounting:c | explicit | — | 11 |
 | GET | `/api/v1/accounting/journal-entries/:id` | accounting:? | generated | — | 4 |
 | GET | `/api/v1/accounting/journal-entries/:id/history` | accounting:v | explicit | — | 1 |

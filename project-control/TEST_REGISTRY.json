@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1445,
-    "cases": 13785,
+    "suites": 1449,
+    "cases": 13836,
     "byKind": {
       "INVENTORY_INTEGRITY": 516,
       "ACCESSIBILITY": 22,
       "E2E": 1005,
-      "FINANCIAL_INTEGRITY": 963,
+      "FINANCIAL_INTEGRITY": 990,
       "SECURITY": 366,
-      "UNIT_OR_API": 10107,
+      "UNIT_OR_API": 10131,
       "DATA_FIDELITY": 27,
       "CONTRACT": 779
     }
@@ -14747,6 +14747,95 @@
       ]
     },
     {
+      "id": "TS-APP-TESTS-COMPONENT-INVOICE-OVERDUE-EVERYWHERE-TEST-TSX",
+      "file": "app/tests/component/invoice-overdue-everywhere.test.tsx",
+      "kind": "FINANCIAL_INTEGRITY",
+      "surface": "app",
+      "describes": [
+        "Payments",
+        "The other staff screens that draw the same badge"
+      ],
+      "cases": [
+        "says Overdue in the table for what is late, once, and for nothing else",
+        "says it on the phone card too, in Arabic",
+        "the invoice page says it",
+        "the invoice page says nothing of an invoice due today",
+        "the printable invoice says it",
+        "the revenue report says it, in the table and on a phone"
+      ],
+      "caseCount": 6,
+      "touches": [
+        {
+          "method": null,
+          "path": "/invoice-detail",
+          "norm": "invoice-detail"
+        },
+        {
+          "method": null,
+          "path": "/invoice-preview",
+          "norm": "invoice-preview"
+        }
+      ],
+      "touchesRoles": [
+        "accountant"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-INVOICE-PAST-DUE-ISSUE-TEST-TSX",
+      "file": "app/tests/component/invoice-past-due-issue.test.tsx",
+      "kind": "FINANCIAL_INTEGRITY",
+      "surface": "app",
+      "describes": [
+        "from the register, the invoice page and the payments page",
+        "what the reader chose and what is pending",
+        "from the new-invoice form",
+        "from the delivery desk"
+      ],
+      "cases": [
+        "issues with the new date: saves it on the draft first",
+        "offers no way to issue on the date that has passed",
+        "goes back without saving, issuing, or opening the row behind the dialog",
+        "says the draft was saved but not issued when the issue is refused after the save",
+        "gives the refusal in the reader’s language, after saying what was saved",
+        "issues nothing when the new date could not be saved",
+        "still takes a typed date when the default could not be read, and not one that has passed",
+        "offers 30 days from today when no term is set",
+        "asks in Arabic on a phone, with the two choices",
+        "forgets the chosen date once the reader goes back",
+        "still says nothing was saved when the new date did not reach the server",
+        "keeps the first pending when the second is backed out of, until its own answer",
+        "keeps the first pending when the second is cancelled",
+        "says nothing of today",
+        "warns when the saved draft’s date has gone by since; going back leaves it, and a new date issues it",
+        "sends at once when the date is ahead",
+        "shows the warning under the field in Arabic on a phone",
+        "warns about a draft already on the card, and each choice does what it says",
+        "raises and issues on today’s date, and shows the server’s refusal of a past one"
+      ],
+      "caseCount": 19,
+      "touches": [
+        {
+          "method": null,
+          "path": "/invoices",
+          "norm": "invoices"
+        },
+        {
+          "method": null,
+          "path": "/invoice-detail",
+          "norm": "invoice-detail"
+        },
+        {
+          "method": null,
+          "path": "/payments",
+          "norm": "payments"
+        }
+      ],
+      "touchesRoles": [
+        "accountant",
+        "owner"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-COMPONENT-INVOICE-STATUS-EVERYWHERE-TEST-TSX",
       "file": "app/tests/component/invoice-status-everywhere.test.tsx",
       "kind": "FINANCIAL_INTEGRITY",
@@ -15074,6 +15163,40 @@
         "owner",
         "qc",
         "technician"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-JOURNAL-ENTRY-BELOW-ZERO-AND-REVERSE-TEST-TSX",
+      "file": "app/tests/component/journal-entry-below-zero-and-reverse.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "posting an entry that would take cash below zero",
+        "reversing an entry from the Journal Entries screen",
+        "when the mirror would take cash below zero"
+      ],
+      "cases": [
+        "names the account, its balance now and after, and posts once confirmed",
+        "keeps the form while it asks, and cancelling posts nothing",
+        "takes the balances away once the entry is changed",
+        "finds an account past the first page",
+        "says the balance could not be read, and can still be posted",
+        "asks in Arabic on a phone",
+        "never offers it to a manager",
+        "shows the lines, needs a reason, sends no date, and then shows both entries",
+        "shows a refusal in the server’s own words and stays open",
+        "names the account, its balance now and after, and reverses once confirmed",
+        "reverses nothing when cancelled, and asks afresh the next time",
+        "can still be confirmed when the balance could not be read",
+        "asks in Arabic on a phone",
+        "is on the phone card too, in Arabic"
+      ],
+      "caseCount": 14,
+      "touches": [],
+      "touchesRoles": [
+        "accountant",
+        "owner",
+        "manager"
       ]
     },
     {
@@ -18526,6 +18649,45 @@
         "accountant",
         "manager",
         "superadmin"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-SUPPLIER-BILL-OWNER-POST-TEST-TSX",
+      "file": "app/tests/component/supplier-bill-owner-post.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "the owner posts a bill the accountant recorded",
+        "the other roles",
+        "SupplierBillDetail leads to the bill’s actions"
+      ],
+      "cases": [
+        "from the list",
+        "from the bill, in Arabic, on a phone",
+        "may void and pay a posted bill, on the bill as in the list",
+        "the manager, view and export only, sees no action in the list or on the bill",
+        "the accountant still sees Post and Void on a draft, and Post stays disabled above their ceiling",
+        "shows the recorder the server’s own refusal, in the reader’s language",
+        "links the owner to the same bill on Accounts payable, thumb-sized on a phone and in Arabic",
+        "offers no link to a role with no action, nor on a bill with nothing left to do"
+      ],
+      "caseCount": 8,
+      "touches": [
+        {
+          "method": null,
+          "path": "/accounts-payable",
+          "norm": "accounts-payable"
+        },
+        {
+          "method": null,
+          "path": "/supplier-bill-detail",
+          "norm": "supplier-bill-detail"
+        }
+      ],
+      "touchesRoles": [
+        "owner",
+        "accountant",
+        "manager"
       ]
     },
     {
@@ -52744,13 +52906,14 @@
         "is accounting:c — a technician cannot post one",
         "posts the mirror of every line and returns both balances to where they were",
         "reverses an entry once, and refuses to reverse a reversal",
+        "lists what posted each entry, and marks one that has been reversed",
         "needs a reason, and is accounting:a — an accountant has it, a technician does not",
         "lists months with no stored row as open",
         "locks a month, then refuses every posting dated into it — a manual entry and an invoice alike",
         "refuses a second lock, reopens only with a reason, and lets the month be posted into again",
         "refuses a period that is not a month, and is accounting:a"
       ],
-      "caseCount": 11,
+      "caseCount": 12,
       "touches": [
         {
           "method": "POST",
@@ -52766,6 +52929,11 @@
           "method": "POST",
           "path": "/accounting/journal-entries/${created.body._id}/reverse",
           "norm": "accounting/journal-entries/*/reverse"
+        },
+        {
+          "method": "GET",
+          "path": "/accounting/journal-entries",
+          "norm": "accounting/journal-entries"
         },
         {
           "method": "GET",
@@ -56921,6 +57089,7 @@
       "kind": "FINANCIAL_INTEGRITY",
       "surface": "server",
       "describes": [
+        "a draft whose due date has passed (FI14)",
         "the template terms",
         "the payment-terms collection",
         "the ledger carries the invoice’s own due date",
@@ -56928,6 +57097,8 @@
         "the vendor side"
       ],
       "cases": [
+        "issues on the new date the reader chose: the list and the ledger entry both carry it",
+        "is refused at issue while the date is past, and stays a draft; moved to today, it issues",
         "are seeded for the organization, bilingual, and a second seed adds none",
         "refuses invalid lines on POST and PATCH",
         "refuses to delete a term a partner uses, in both languages",
@@ -56942,7 +57113,7 @@
         "a vendor’s term sets the bill’s due date and its payable override is credited, then debited by the payment",
         "a receipt-accrued bill is paid against the payable the receipt credited, even after the override changed"
       ],
-      "caseCount": 13,
+      "caseCount": 15,
       "touches": [
         {
           "method": "GET",
@@ -56968,6 +57139,21 @@
           "method": "POST",
           "path": "/invoices/${invoiceId}/payments",
           "norm": "invoices/*/payments"
+        },
+        {
+          "method": "GET",
+          "path": "/invoices",
+          "norm": "invoices"
+        },
+        {
+          "method": "PATCH",
+          "path": "/invoices/${invoice._id}",
+          "norm": "invoices/*"
+        },
+        {
+          "method": "POST",
+          "path": "/invoices/${invoice._id}/issue",
+          "norm": "invoices/*/issue"
         },
         {
           "method": "POST",
@@ -67580,9 +67766,10 @@
         "echoes the contract rate the VAT was charged at, whatever the env says",
         "reports input VAT as recorded from supplier bills, with a net payable",
         "sums the VAT of posted bills dated in the period, and nothing else",
+        "rises by exactly the bill’s VAT, with account 1400, when the owner posts the accountant’s bill",
         "a debit note adds output VAT in its own period, and its reversal takes it off in the reversal’s"
       ],
-      "caseCount": 9,
+      "caseCount": 10,
       "touches": [
         {
           "method": "GET",
@@ -67628,6 +67815,11 @@
           "method": "POST",
           "path": "/accounting/supplier-bills/${voided}/void",
           "norm": "accounting/supplier-bills/*/void"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/accounting/coa",
+          "norm": "accounting/coa"
         },
         {
           "method": "POST",
