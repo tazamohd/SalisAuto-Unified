@@ -129,9 +129,7 @@ describe('CRM writes against the fixtures say so rather than fake it', () => {
   it('CRMCalendar new task shows the honest no-API notice', async () => {
     const user = userEvent.setup()
     renderWithProviders(<CRMCalendar />, at('/crmcalendar'))
-    await screen.findByText('July 2026')
-
-    await user.click(screen.getByRole('button', { name: /New Task/ }))
+    await user.click(await screen.findByRole('button', { name: /New Task/ }))
     expect(await screen.findByText(NOTICE)).toBeInTheDocument()
   })
 
