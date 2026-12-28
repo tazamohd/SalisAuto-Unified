@@ -44,6 +44,12 @@ const EN = {
   branch: 'Welcome back — choose a branch',
 } as const
 
+/** The board's paired labels, in either session (`EnglishPair`). */
+const PAIR = {
+  changeNumber: { en: 'Change number', ar: 'تغيير الرقم' },
+  verify: { en: 'Verify', ar: 'تحقق' },
+} as const
+
 /** A string the flow that sent a reader here carried in router state under
  *  `key`, or null when it carried none. */
 function stateString(state: unknown, key: string): string | null {
@@ -245,6 +251,7 @@ export function OTPVerification() {
     <Link to="/login" className="inline-flex min-h-11 items-center gap-1 self-start text-sm font-semibold">
       <Icon name={rtl ? 'ChevronRight' : 'ChevronLeft'} size={18} aria-hidden />
       {t('Change number')}
+      <EnglishPair text={PAIR.changeNumber.en} ar={PAIR.changeNumber.ar} inline />
     </Link>
   )
 
@@ -308,6 +315,7 @@ export function OTPVerification() {
                   onComplete={(entered) => void verify(entered)}
                   length={CODE_LENGTH}
                   label={t('Verification code')}
+                  describedBy="otp-code-message"
                   invalid={Boolean(refusal)}
                   disabled={busy}
                   autoFocus
@@ -326,7 +334,14 @@ export function OTPVerification() {
               </div>
 
               <Button size="lg" className="w-full" onClick={() => void verify(code)} disabled={busy}>
-                {busy ? t('Verifying…') : t('Verify')}
+                {busy ? (
+                  t('Verifying…')
+                ) : (
+                  <>
+                    {t('Verify')}
+                    <EnglishPair text={PAIR.verify.en} ar={PAIR.verify.ar} inline />
+                  </>
+                )}
               </Button>
 
               {localCode ? (

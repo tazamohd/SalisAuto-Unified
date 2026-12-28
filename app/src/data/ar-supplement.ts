@@ -138,7 +138,6 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "Enter the six-digit code.": "أدخل الرمز المكوّن من ستة أرقام.",
   "Enter the six-digit code sent to your mobile number.": "أدخل الرمز المكوّن من ستة أرقام المرسل إلى رقم جوالك.",
   "Resend code": "إعادة إرسال الرمز",
-  "Change mobile number": "تغيير رقم الجوال",
   "Sending code…": "جارٍ إرسال الرمز…",
   "Verify and sign in": "تحقق وسجّل الدخول",
   "Code not sent": "لم يُرسل الرمز",
