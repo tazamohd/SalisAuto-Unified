@@ -223,7 +223,7 @@ export function InvoiceDetail() {
 
   const payable = invoice as unknown as PayableInvoice
   const allowed = invoiceActionsFor(payable, can)
-  const pending = busy === invoice.id
+  const pending = busy.has(invoice.id)
   /* ZATCA: the issue date is printed in both calendars (MASTER §9); it is
    * stored Gregorian and only the display converts. */
   const issuedAt = extras.issuedAt ?? null

@@ -276,7 +276,8 @@ export function DeliveryBilling({
       return true
     }
     const reason =
-      bilingualReason(outcome.error, rtl) ?? writeFailureMessage(outcome.error, t('The invoice could not be issued.'))
+      bilingualReason(outcome.error, rtl) ??
+      t(writeFailureMessage(outcome.error, 'The invoice could not be issued.', outcome.savedDueDate !== null))
     toast.show({
       title: t(outcome.savedDueDate ? 'Saved, not issued' : 'Could not issue the invoice'),
       description: outcome.savedDueDate ? `${t('The new due date is saved on the draft.')} ${reason}` : reason,

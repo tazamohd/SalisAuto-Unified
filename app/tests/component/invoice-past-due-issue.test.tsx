@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { fireEvent, screen, waitFor, within } from '@testing-library/react'
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { Route, Routes, useLocation } from 'react-router'
 import { InvoiceCreate } from '@/screens/finance/InvoiceCreate'
@@ -27,6 +27,7 @@ const h = vi.hoisted(() => ({
   read: vi.fn(),
   update: vi.fn(),
   issue: vi.fn(),
+  cancel: vi.fn(),
   fromEstimate: vi.fn(),
 }))
 
@@ -61,6 +62,7 @@ vi.mock('@/screens/finance/api', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/screens/finance/api')>()),
   updateInvoice: h.update,
   issueInvoice: h.issue,
+  cancelInvoice: h.cancel,
   invoiceFromEstimate: h.fromEstimate,
 }))
 
@@ -104,6 +106,7 @@ beforeEach(() => {
   h.read.mockReset().mockResolvedValue({ invoiceDate: day(0), dueDate: TERM })
   h.update.mockReset().mockResolvedValue({})
   h.issue.mockReset().mockResolvedValue({ _id: 'ROW-1', id: 'INV-DRAFT', status: 'unpaid' })
+  h.cancel.mockReset().mockResolvedValue({})
   h.create.mockReset().mockImplementation(async (input: { dueDate: string }) =>
     refusePast(input.dueDate, { ...input, _id: 'NEW-1', id: 'INV-NEW', status: 'draft' }))
   h.fromEstimate.mockReset().mockImplementation(async (_ref: string, input: { dueDate: string }) =>
@@ -281,6 +284,153 @@ describe('from the register, the invoice page and the payments page', () => {
     press(dialog, arabic('Issue with the new date'))
     await waitFor(() => expect(h.issue).toHaveBeenCalledWith('ROW-1'))
     expect(h.update).toHaveBeenCalledWith('ROW-1', { dueDate: TERM })
+  })
+})
+
+/** English at desktop width and Arabic on a phone, for each promise below. */
+const READERS = [
+  ['English on a desktop', 'en', 1280],
+  ['Arabic on a phone', 'ar', 390],
+] as const
+const sayIn = (language: 'en' | 'ar') => (source: string) => (language === 'ar' ? arabic(source) : source)
+
+describe('what the reader chose and what is pending', () => {
+  afterEach(() => {
+    vi.restoreAllMocks()
+  })
+
+  it.each(READERS)('names the stored due day to a reader west of UTC: %s', async (_name, language, width) => {
+    /* A worker cannot change its own zone reliably, so a formatter that names
+     * no zone gets a western one here, as it would in that reader's browser. */
+    const Real = Intl.DateTimeFormat
+    vi.spyOn(Intl, 'DateTimeFormat').mockImplementation(function (locale, options) {
+      return new Real(locale, { ...options, timeZone: options?.timeZone ?? 'America/Los_Angeles' })
+    } as typeof Intl.DateTimeFormat)
+    const shown = (date: string) =>
+      new Real(language === 'ar' ? 'ar-SA-u-ca-gregory-nu-latn' : 'en-US', {
+        day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC',
+      }).format(new Date(`${date}T00:00:00Z`))
+    setViewportWidth(width)
+    renderWithProviders(<Invoices />, { role: 'accountant', language })
+    fireEvent.click(await screen.findByRole('button', { name: sayIn(language)('Issue') }))
+    const dialog = await screen.findByRole('dialog')
+    expect(within(dialog).getByText(shown(PAST))).toBeInTheDocument()
+    expect(within(dialog).queryByText(shown(day(-3)))).toBeNull()
+  })
+
+  it.each([
+    ['the register, desktop to phone in English', Invoices, 'en', 1280, 390],
+    ['the register, phone to desktop in Arabic', Invoices, 'ar', 390, 1280],
+    ['the payments page, desktop to phone in Arabic', Payments, 'ar', 1280, 390],
+    ['the payments page, phone to desktop in English', Payments, 'en', 390, 1280],
+  ] as const)('keeps the chosen date when the layout changes: %s', async (_name, Screen, language, from, to) => {
+    const say = sayIn(language)
+    setViewportWidth(from)
+    renderWithProviders(<Screen />, { role: 'accountant', language })
+    fireEvent.click(await screen.findByRole('button', { name: say('Issue') }))
+    const field = await screen.findByLabelText(say('New due date'))
+    await waitFor(() => expect(field).toHaveValue(TERM))
+    fireEvent.change(field, { target: { value: day(7) } })
+
+    act(() => setViewportWidth(to))
+    /* The other layout drew a dialog of its own. */
+    expect(field).not.toBeInTheDocument()
+    await waitFor(() => expect(h.read).toHaveBeenCalledTimes(2))
+    expect(screen.getByLabelText(say('New due date'))).toHaveValue(day(7))
+    press(screen.getByRole('dialog'), say('Issue with the new date'))
+    await waitFor(() => expect(h.issue).toHaveBeenCalledWith('ROW-1'))
+    expect(h.update).toHaveBeenCalledWith('ROW-1', { dueDate: day(7) })
+  })
+
+  it('forgets the chosen date once the reader goes back', async () => {
+    renderWithProviders(<Invoices />, { role: 'accountant' })
+    const button = await screen.findByRole('button', { name: 'Issue' })
+    fireEvent.click(button)
+    let dialog = await warning()
+    fireEvent.change(within(dialog).getByLabelText('New due date'), { target: { value: day(7) } })
+    press(dialog, 'Go back')
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+    fireEvent.click(button)
+    dialog = await warning()
+    await waitFor(() => expect(within(dialog).getByLabelText('New due date')).toHaveValue(TERM))
+  })
+
+  const DESK = () => <DeliveryBilling invoices={[draft(PAST) as unknown as InvoiceRow]} estimates={[]} />
+  it.each([
+    ['the register in English on a desktop', Invoices, 'accountant', 'Issue', 'en', 1280],
+    ['the register in Arabic on a phone', Invoices, 'accountant', 'Issue', 'ar', 390],
+    ['the delivery desk in English on a desktop', DESK, 'owner', 'Issue invoice', 'en', 1280],
+    ['the delivery desk in Arabic on a phone', DESK, 'owner', 'Issue invoice', 'ar', 390],
+  ] as const)('%s does not say nothing was saved once the new date is saved', async (_name, Screen, role, name, language, width) => {
+    h.issue.mockRejectedValue(new RepositoryError('network', 'Failed to fetch'))
+    const say = sayIn(language)
+    setViewportWidth(width)
+    renderWithProviders(<Screen />, { role, language })
+    fireEvent.click(await screen.findByRole('button', { name: say(name) }))
+    const dialog = await screen.findByRole('dialog')
+    const confirm = within(dialog).getByRole('button', { name: say('Issue with the new date') })
+    await waitFor(() => expect(confirm).toBeEnabled())
+    fireEvent.click(confirm)
+    expect(await screen.findByText(say('Saved, not issued'))).toBeInTheDocument()
+    expect(
+      screen.getByText(`${say('The new due date is saved on the draft.')} ${say('The server could not be reached.')}`),
+    ).toBeInTheDocument()
+  })
+
+  it('still says nothing was saved when the new date did not reach the server', async () => {
+    h.update.mockRejectedValue(new RepositoryError('network', 'Failed to fetch'))
+    renderWithProviders(<Invoices />, { role: 'accountant' })
+    fireEvent.click(await screen.findByRole('button', { name: 'Issue' }))
+    const dialog = await warning()
+    await waitFor(() => expect(within(dialog).getByRole('button', { name: 'Issue with the new date' })).toBeEnabled())
+    press(dialog, 'Issue with the new date')
+    expect(await screen.findByText('The server could not be reached. Nothing was saved.')).toBeInTheDocument()
+  })
+
+  describe.each(READERS)('two drafts, %s', (_name, language, width) => {
+    const say = sayIn(language)
+    const buttons = (name: string) => screen.getAllByRole('button', { name: say(name) })
+
+    /** Draft A's issue request is sent and left unanswered. */
+    async function issueFirst() {
+      let answer!: () => void
+      h.issue.mockImplementationOnce(
+        () => new Promise((resolve) => { answer = () => resolve({ _id: 'ROW-1', id: 'INV-DRAFT', status: 'unpaid' }) }),
+      )
+      h.invoices = [draft(day(5)), { ...draft(day(5)), _id: 'ROW-2', id: 'INV-OTHER' }]
+      setViewportWidth(width)
+      renderWithProviders(<Invoices />, { role: 'accountant', language })
+      await waitFor(() => expect(buttons('Issue')).toHaveLength(2))
+      fireEvent.click(buttons('Issue')[0]!)
+      press(await screen.findByRole('dialog'), say('Issue invoice'))
+      await waitFor(() => expect(h.issue).toHaveBeenCalledWith('ROW-1'))
+      await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+      expect(buttons('Issue')[0]).toBeDisabled()
+      expect(buttons('Issue')[1]).toBeEnabled()
+      return () => answer()
+    }
+
+    it('keeps the first pending when the second is backed out of, until its own answer', async () => {
+      const answer = await issueFirst()
+      fireEvent.click(buttons('Issue')[1]!)
+      press(await screen.findByRole('dialog'), say('Cancel'))
+      await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+      await act(async () => {})
+      expect(buttons('Issue')[0]).toBeDisabled()
+      expect(buttons('Cancel invoice')[0]).toBeDisabled()
+      await act(async () => answer())
+      await waitFor(() => expect(buttons('Issue')[0]).toBeEnabled())
+    })
+
+    it('keeps the first pending when the second is cancelled', async () => {
+      await issueFirst()
+      fireEvent.click(buttons('Cancel invoice')[1]!)
+      press(await screen.findByRole('dialog'), say('Cancel invoice'))
+      expect(await screen.findByText(say('Invoice cancelled'))).toBeInTheDocument()
+      await waitFor(() => expect(buttons('Cancel invoice')[1]).toBeEnabled())
+      expect(h.cancel).toHaveBeenCalledWith('ROW-2')
+      expect(buttons('Issue')[0]).toBeDisabled()
+    })
   })
 })
 

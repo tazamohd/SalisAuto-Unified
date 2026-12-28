@@ -2,7 +2,7 @@ import { useCallback, useId, useRef, useState, type ReactNode } from 'react'
 import { Button } from '@/components/ui/Button'
 import { Input } from '@/components/ui/Input'
 import { Modal } from '@/components/ui/Modal'
-import { formatDate } from '@/lib/format'
+import { DATE, formatDate } from '@/lib/format'
 import { useWorkshopTimeZone, workshopToday } from '@/lib/workshopTimeZone'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { isPastDue } from '@contract/rules/overdue'
@@ -56,6 +56,9 @@ interface Question {
 export function usePastDueIssue() {
   const timeZone = useWorkshopTimeZone()
   const [question, setQuestion] = useState<Question | null>(null)
+  /* Kept beside the question, not in the dialog: a screen that changes layout
+   * at the phone breakpoint remounts the dialog while it is still being asked. */
+  const [typed, setTyped] = useState<string | null>(null)
   /* The zone may be read after the caller captured this hook's functions. */
   const zone = useRef(timeZone)
   zone.current = timeZone
@@ -70,6 +73,7 @@ export function usePastDueIssue() {
 
       if (subject.dueDate && isPastDue(subject.dueDate, today)) {
         const answer = await new Promise<Answer>((resolve) => {
+          setTyped(null)
           setQuestion({ subject, note: confirm?.note, today, answer: resolve })
         })
         setQuestion(null)
@@ -94,15 +98,25 @@ export function usePastDueIssue() {
     [],
   )
 
-  const dialog: ReactNode = question ? <PastDueDialog {...question} /> : null
+  const dialog: ReactNode = question ? <PastDueDialog {...question} typed={typed} onType={setTyped} /> : null
   return { issue, dialog }
 }
 
-function PastDueDialog({ subject, note, today, answer }: Question) {
+function PastDueDialog({
+  subject,
+  note,
+  today,
+  answer,
+  typed,
+  onType,
+}: Question & {
+  /** The date the reader chose; null while the default is offered. */
+  typed: string | null
+  onType: (dueDate: string) => void
+}) {
   const { t, language } = usePreferences()
   const id = useId()
   const due = useInvoiceDueDate(DAYS_WITHOUT_A_TERM, subject.customerId)
-  const [typed, setTyped] = useState<string | null>(null)
   const dueDate = typed ?? due.value
   const complete = /^\d{4}-\d{2}-\d{2}$/.test(dueDate)
   const stillPast = complete && isPastDue(dueDate, today)
@@ -127,7 +141,8 @@ function PastDueDialog({ subject, note, today, answer }: Question) {
           values={{
             date: (
               <span dir="ltr" className="font-mono font-semibold text-heading">
-                {formatDate(subject.dueDate ?? '', language)}
+                {/* A calendar date, not an instant: read in UTC so no browser zone moves the day. */}
+                {formatDate(subject.dueDate ?? '', language, { ...DATE, timeZone: 'UTC' })}
               </span>
             ),
           }}
@@ -158,7 +173,7 @@ function PastDueDialog({ subject, note, today, answer }: Question) {
           min={today}
           value={dueDate}
           invalid={stillPast}
-          onChange={(event) => setTyped(event.target.value)}
+          onChange={(event) => onType(event.target.value)}
           aria-describedby={problem ? `${id}-problem` : undefined}
           dir="ltr"
           className="font-mono"

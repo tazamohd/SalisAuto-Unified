@@ -28,7 +28,11 @@ export function useInvoiceLifecycle() {
   const modal = useModal()
   const client = useQueryClient()
   const { canApprove } = useSession()
-  const [busy, setBusy] = useState<string | null>(null)
+  /* The invoices with a request outstanding. A set, because one can still be
+   * pending while another is asked about, sent or backed out of. */
+  const [busy, setBusy] = useState<ReadonlySet<string>>(() => new Set())
+  const start = useCallback((id: string) => setBusy((ids) => new Set(ids).add(id)), [])
+  const finish = useCallback((id: string) => setBusy((ids) => new Set([...ids].filter((other) => other !== id))), [])
   const { issue: issueChecked, dialog } = usePastDueIssue()
 
   const refresh = useCallback(() => {
@@ -67,13 +71,14 @@ export function useInvoiceLifecycle() {
                   variant: 'lifecycle',
                 }),
             },
-            onCommit: () => setBusy(invoice.id),
+            onCommit: () => start(invoice.id),
           },
         )
         if (outcome.kind === 'back') return false
         if (outcome.kind === 'refused') {
           const reason =
-            bilingualReason(outcome.error, rtl) ?? t(writeFailureMessage(outcome.error, 'The invoice could not be issued.'))
+            bilingualReason(outcome.error, rtl) ??
+            t(writeFailureMessage(outcome.error, 'The invoice could not be issued.', outcome.savedDueDate !== null))
           toast.show({
             title: t(outcome.savedDueDate ? 'Saved, not issued' : 'Not issued'),
             description: outcome.savedDueDate ? `${t('The new due date is saved on the draft.')} ${reason}` : reason,
@@ -89,10 +94,10 @@ export function useInvoiceLifecycle() {
         })
         return true
       } finally {
-        setBusy(null)
+        finish(invoice.id)
       }
     },
-    [canApprove, issueChecked, modal, refresh, rtl, t, toast]
+    [canApprove, finish, issueChecked, modal, refresh, rtl, start, t, toast]
   )
 
   const cancel = useCallback(
@@ -109,7 +114,7 @@ export function useInvoiceLifecycle() {
       })
       if (!confirmed) return false
 
-      setBusy(invoice.id)
+      start(invoice.id)
       try {
         await cancelInvoice(invoice._id ?? invoice.id)
         refresh()
@@ -123,10 +128,10 @@ export function useInvoiceLifecycle() {
         })
         return false
       } finally {
-        setBusy(null)
+        finish(invoice.id)
       }
     },
-    [modal, refresh, t, toast]
+    [finish, modal, refresh, start, t, toast]
   )
 
   return { issue, cancel, busy, dialog }
@@ -175,7 +180,7 @@ export function InvoiceRowActions({
   const { can } = useSession()
   const { issue, cancel, busy } = lifecycle
   const allowed = invoiceActionsFor(invoice, can)
-  const pending = busy === invoice.id
+  const pending = busy.has(invoice.id)
 
   if (!allowed.pay && !allowed.issue && !allowed.cancel) {
     return <span className="text-xs text-muted">{t('No actions')}</span>
