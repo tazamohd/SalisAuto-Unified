@@ -117,12 +117,11 @@ export function FirstVisitConversion({ query }: { query: PeriodQuery }) {
             <span dir="ltr" className="font-mono text-body">
               {data.returnWindow.days}
             </span>{' '}
-            {t('days')} <span dir="ltr" translate="no" className="font-mono">({data.returnWindow.decision})</span>
+            {t('days')}
           </p>
         ) : (
           <p className="mt-1 mb-0 text-muted">
-            {t('How many days after a first visit counts as a return is the organization’s decision, and it has not been set, so nobody is counted as converted.')}{' '}
-            <span dir="ltr" translate="no" className="font-mono">({data.returnWindow.decision})</span>
+            {t('How many days after a first visit counts as a return is the organization’s decision, and it has not been set, so nobody is counted as converted.')}
           </p>
         )}
       </NotTrackedNote>

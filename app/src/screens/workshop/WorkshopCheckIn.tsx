@@ -4,8 +4,10 @@ import { useQuery } from '@tanstack/react-query'
 import {
   CHECK_IN_BELONGINGS,
   FUEL_LEVELS,
+  FUEL_LEVEL_EIGHTHS,
   decodeVin,
   fuelLevel,
+  rules,
   type CheckInBelonging,
   type FuelLevel,
   type JobCheckInIntake,
@@ -39,6 +41,7 @@ import { BELONGING_KEYS, BELONGING_LABEL, FUEL_LABEL } from './check-in-options'
 import { PromisedTimeField } from './PromisedTime'
 import { readPromisedTime } from './promised-time'
 import { RecordedIntake } from './RecordedIntake'
+import { StageGap } from './StageGap'
 import { StageNotice, stageBusy } from './StageNotice'
 import { InfoField, StageActions, StageHeader, StagePanel } from './StageFrame'
 import { useJobCustomer, useJobVehicle } from './jobLinks'
@@ -304,10 +307,10 @@ function CheckInForm() {
   /* One submission at a time. The server refuses a repeat by the stage
    * machine anyway; this is so a double tap never sends the second request
    * at all, and so the form is not cleared or navigated twice. */
-  async function complete() {
-    if (submitting.current) return
+  async function complete(exception?: string): Promise<boolean> {
+    if (submitting.current) return false
     setSubmitted(true)
-    if (odometerError || damageEntry || promised.error || signed.error) return
+    if (odometerError || damageEntry || promised.error || signed.error) return false
     /* A blank field is `null` — nothing was read, nothing is recorded and the
      * vehicle's mileage is left alone — where "0" is a real reading and is
      * sent as one. The vehicle is not named here: the server takes the reading
@@ -325,9 +328,10 @@ function CheckInForm() {
     }
     submitting.current = true
     try {
-      if (!(await damageRecord.record())) return
+      if (!(await damageRecord.record())) return false
       const moved = await stage.advance('inspection', {
         intake,
+        ...(exception ? { exception } : {}),
         then: '/workshop-inspection',
         onRefused: (cause) => {
           if (isOdometerRollback(cause)) {
@@ -339,6 +343,7 @@ function CheckInForm() {
         },
       })
       if (moved) clear()
+      return moved
     } finally {
       submitting.current = false
     }
@@ -832,6 +837,20 @@ function CheckInForm() {
           <Icon name="AlertTriangle" size={18} className="flex-shrink-0" />
           {policyBlock}
         </Card>
+      ) : null}
+
+      {!recorded && !policyBlock && job.stage === 'checkin' && job.st !== 'cancelled' ? (
+        <StageGap
+          stage={stage}
+          to="inspection"
+          missing={rules.missingCheckInItems({
+            odometerKm: odometer.trim() === '' ? null : Number(odometer.trim()),
+            fuelEighths: fuel ? FUEL_LEVEL_EIGHTHS[fuel] : null,
+            complaint: job.complaint,
+            reportedIssues: issues,
+          })}
+          onException={(reason) => complete(reason)}
+        />
       ) : null}
 
       {recorded ? (

@@ -373,7 +373,7 @@ function registerOne(app: FastifyInstance, deps: RouteDeps, def: CollectionDef):
 
   app.patch(`${base}/:id`, async (request) => {
     const principal = principalOf(request)
-    requireCollectionPermission(principal, def, 'e')
+    if (!def.mayPatch?.(principal, request.body)) requireCollectionPermission(principal, def, 'e')
     blockedWhileImpersonating(principal)
     const parsed = collections.validatePatch(writer, request.body)
     const { id } = request.params as { id: string }

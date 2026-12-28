@@ -40,7 +40,7 @@ export function LiveServiceTracking() {
     enabled: workshopReports !== null,
   })
 
-  const active = ((jobs.data ?? []) as readonly JobRow[]).filter((job) => !isDone(job))
+  const active = ((jobs.data ?? []) as readonly JobRow[]).filter((job) => !isDone(job) && job.st !== 'cancelled')
   const lanes = WORKSHOP_STAGES.slice(0, 5).map((label, index) => ({
     label,
     jobs: active.filter((job) => railIndexFor(job.stage) === index),

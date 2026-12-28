@@ -49,6 +49,18 @@ function loadRegistry() {
 
 const REGISTRY = loadRegistry()
 
+/** What staff read on a customer's own screens: the sweep below runs as the
+ *  owner, who has no records there. The same screens are opened as a customer
+ *  in the customer-app check, with the text a customer reads. */
+const STAFF_IN_CUSTOMER_PORTAL = 'This is the customer’s own portal'
+const CUSTOMER_OWN_SCREENS = {
+  '/customer-app/home': 'My Vehicles',
+  '/customer-app/garage': 'My Garage',
+  '/customer-app/orders': 'My Orders',
+  '/customer-app/service-tracking': 'Progress',
+  '/customer-portal/booking': 'Booking',
+}
+
 /** Content each rebuilt screen must actually show. Route coverage proves a
  *  screen mounts; these prove it mounted the right screen — a router that sent
  *  every path to the dashboard would otherwise pass. Screens not listed are
@@ -118,12 +130,12 @@ const EXPECTED_TEXT = {
   '/agent-dashboard': 'Tasks Handled',
   '/conversation-history': 'Conversation History',
   '/integrations': 'Connected',
-  '/customer-app/home': 'My Vehicles',
-  '/customer-app/garage': 'My Garage',
+  '/customer-app/home': STAFF_IN_CUSTOMER_PORTAL,
+  '/customer-app/garage': STAFF_IN_CUSTOMER_PORTAL,
   '/customer-app/wallet': 'No wallet balance is shown',
-  '/customer-app/orders': 'My Orders',
+  '/customer-app/orders': STAFF_IN_CUSTOMER_PORTAL,
   '/customer-app/marketplace': 'Marketplace',
-  '/customer-app/service-tracking': 'Progress',
+  '/customer-app/service-tracking': STAFF_IN_CUSTOMER_PORTAL,
   '/customer-app/notifications': 'Notifications',
   '/customer-app/profile': 'Logout',
   '/forgot-password': 'Reset Password',
@@ -1634,7 +1646,7 @@ Object.assign(EXPECTED_TEXT, {
   '/customer-app/appointments': 'Bookings',
   '/customer-app/insurance': 'Insurance',
   '/customer-app/loans': 'Loans',
-  '/customer-portal/booking': 'Booking',
+  '/customer-portal/booking': STAFF_IN_CUSTOMER_PORTAL,
   '/customer-portal/vehicles': 'My Vehicles',
   '/customer-register': 'Register as a car owner',
   '/find-a-garage': 'Find a Garage',
@@ -2401,6 +2413,18 @@ const recordExternalFailure = (url, error) => {
   if (width > 431) problems.push(`frame was ${Math.round(width)}px; expected <= 430`)
   if (problems.length) failures.push({ route: 'customer app shell', problems })
   else console.log('  ok  customer app renders its own 430px frame')
+
+  const unread = []
+  for (const [route, text] of Object.entries(CUSTOMER_OWN_SCREENS)) {
+    await page.goto(BASE + route, { waitUntil: 'domcontentloaded' })
+    const shown = await page
+      .waitForFunction((needle) => document.body.innerText.includes(needle), text, { timeout: 10_000 })
+      .then(() => true, () => false)
+    if (!shown) unread.push(`${route}: expected text "${text}" not found`)
+    if ((await page.innerText('body')).includes(STAFF_IN_CUSTOMER_PORTAL)) unread.push(`${route}: a customer read the staff notice`)
+  }
+  if (unread.length) failures.push({ route: 'customer own screens', problems: unread })
+  else console.log(`  ok  a customer reads their own ${Object.keys(CUSTOMER_OWN_SCREENS).length} screens`)
   await context.close()
 }
 

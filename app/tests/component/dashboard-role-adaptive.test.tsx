@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { screen } from '@testing-library/react'
 import { Dashboard } from '@/screens/Dashboard'
+import { workshopToday } from '@/lib/workshopTimeZone'
+import { arrange } from '../helpers/fixture-arrange'
 import { renderScreen } from '../helpers/render'
 
 /** `Dashboard.tsx` used to show every one of the 13 internal staff roles the
@@ -118,5 +120,24 @@ describe('Dashboard — role-adaptive', () => {
     expect(screen.getByText('Open purchase orders')).toBeInTheDocument()
     expect(screen.getByText('Suppliers')).toBeInTheDocument()
     expect(screen.queryByText('Total Revenue')).toBeNull()
+  })
+
+  it('frontdesk sees only today’s bookings, by time, with the date', async () => {
+    const today = workshopToday()
+    const row = (id: string, cust: string, scheduledDate: string, startMinute: number) => ({
+      id, cust, scheduledDate, startMinute, veh: 'Toyota Camry', plate: 'RUH 1234', svc: 'Oil change', status: 'confirmed', bay: 'Bay 1', tech: '', mins: 30, time: '',
+    })
+    arrange('appointments', [
+      row('D-1', 'Afternoon Customer', today, 15 * 60),
+      row('D-2', 'Old Customer', '2020-01-05', 8 * 60),
+      row('D-3', 'Morning Customer', today, 9 * 60),
+    ])
+    renderScreen(Dashboard, { role: 'frontdesk' })
+    const morning = await screen.findByText(/Morning Customer/)
+    const afternoon = screen.getByText(/Afternoon Customer/)
+    expect(morning.compareDocumentPosition(afternoon) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(screen.queryByText(/Old Customer/)).toBeNull()
+    const day = String(Number(today.slice(8)))
+    expect(screen.getByRole('heading', { name: new RegExp(`Today's appointments.*\\b${day}\\b`) })).toBeInTheDocument()
   })
 })

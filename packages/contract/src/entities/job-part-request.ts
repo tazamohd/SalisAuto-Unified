@@ -113,3 +113,19 @@ export const jobPartRequestRow = z.object({
   createdAt: z.string().nullable(),
 })
 export type JobPartRequestRow = z.infer<typeof jobPartRequestRow>
+
+/** One part issued to a job (`GET /jobs/:id/issued-parts`): the request, and
+ *  how many of its units no approved estimate line covers. Zero means the
+ *  quote covers it; anything above it may go unbilled. No price. */
+export const issuedPartRow = jobPartRequestRow.extend({ notOnEstimateQty: z.number().nonnegative() })
+export type IssuedPartRow = z.infer<typeof issuedPartRow>
+
+/** What an approver or a storekeeper should know before acting on an open
+ *  request. Warnings only: neither refuses the action. */
+export const jobPartRequestWarnings = z.object({
+  /** The job has no approved estimate, so the part may never be billed. */
+  noApprovedEstimate: z.boolean(),
+  /** Codes of the job's other open or issued requests for the same SKU. */
+  duplicateCodes: z.array(z.string()),
+})
+export type JobPartRequestWarnings = z.infer<typeof jobPartRequestWarnings>

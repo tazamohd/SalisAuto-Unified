@@ -1,9 +1,8 @@
-import { useMemo } from 'react'
 import { useSearchParams } from 'react-router'
 import { useQuery } from '@tanstack/react-query'
 import { PrintLayout, InfoRow, SignatureLine } from '@/components/ui/PrintLayout'
 import { Icon } from '@/components/ui/Icon'
-import { Money, parseSar } from '@/components/ui/Money'
+import { MaybeHiddenMoney, Money } from '@/components/ui/Money'
 import { Loading, EmptyState, ErrorState } from '@/components/ui/States'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { formatDualDate } from '@/lib/format'
@@ -17,10 +16,6 @@ import {
 
 type Estimate = RowOf<'estimates'> & {
   _id?: string
-  totalHalalas?: number
-  subtotalHalalas?: number
-  taxHalalas?: number
-  discountHalalas?: number
   custPhone?: string | null
   custVat?: string | null
   plate?: string | null
@@ -53,11 +48,6 @@ export function EstimatePrint() {
     enabled: Boolean(ref),
     retry: false,
   })
-
-  const amount = useMemo(() => {
-    if (!estimate) return 0
-    return estimate.totalHalalas != null ? estimate.totalHalalas / 100 : parseSar(estimate.amount)
-  }, [estimate])
 
   if (estimates.isLoading) return <Loading label={t('Loading estimate...')} />
   /* A failed read is not a missing estimate, and a quotation whose lines
@@ -190,7 +180,7 @@ export function EstimatePrint() {
               </tr>
             ) : (
               lineRows.map((line, index) => {
-                const lineTotal = line.qty * line.unitPriceHalalas
+                const lineTotal = line.unitPriceHalalas === null ? null : line.qty * line.unitPriceHalalas
                 return (
                   <tr key={line.id} className="border-b border-border">
                     <td className="px-3 py-2.5 text-xs text-muted">{index + 1}</td>
@@ -209,10 +199,10 @@ export function EstimatePrint() {
                       <span dir="ltr" className="font-mono">{line.qty}</span>
                     </td>
                     <td className="px-3 py-2.5 text-end">
-                      <Money sar={line.unitPriceHalalas / 100} className="text-body" />
+                      <MaybeHiddenMoney halalas={line.unitPriceHalalas} className="text-body" />
                     </td>
                     <td className="px-3 py-2.5 text-end">
-                      <Money sar={lineTotal / 100} className="font-semibold text-heading" />
+                      <MaybeHiddenMoney halalas={lineTotal} className="font-semibold text-heading" />
                     </td>
                   </tr>
                 )
@@ -236,7 +226,7 @@ export function EstimatePrint() {
           ) : null}
           <div className="flex justify-between border-t-2 border-salis-navy pt-2 text-base font-bold text-salis-navy">
             <span>{t('Estimated Total')}</span>
-            <Money sar={amount} className="font-bold" />
+            <MaybeHiddenMoney halalas={estimate.totalHalalas} amount={estimate.amount} className="font-bold" />
           </div>
           <p className="text-xs text-muted">
             {t('VAT is included and computed server-side at the ZATCA rate.')}

@@ -15,7 +15,7 @@
  *  invariance: every event here is balanced, so the difference after the full
  *  flow equals the difference before it.
  *
- *  Periods 2031-01..03 are used so no run collides with the seeded 2026-07.
+ *  Periods 2021-01..03 are used so no run collides with the seeded 2026-07.
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { sql } from 'drizzle-orm'
@@ -191,14 +191,14 @@ describe('payroll run post → ledger', () => {
     )
     expect(provisioned, 'catalogue accounts do not exist before first use').toEqual([])
 
-    runId = await draftRun(hr, '2031-01')
+    runId = await draftRun(hr, '2021-01')
     await addLine(hr, runId, {
       grossHalalas: 800_000,
       allowancesHalalas: 200_000,
       deductionsHalalas: 100_000,
     })
 
-    const posted = await post(`/payroll/runs/${runId}/post`, hr)
+    const posted = await post(`/payroll/runs/${runId}/post`, await harness.token('owner'))
     expect(posted.statusCode, posted.body).toBe(200)
     expect((posted.json() as { status: string }).status).toBe('posted')
 
@@ -207,7 +207,7 @@ describe('payroll run post → ledger', () => {
       '2200': { credit: 900_000 },
       '2210': { credit: 100_000 },
     })
-    expect(entry.entry_date).toBe('2031-01-31')
+    expect(entry.entry_date).toBe('2021-01-31')
 
     /* Opened at zero, moved only by this posting. */
     expect(await balances(['6100', '2200', '2210'])).toEqual({
@@ -225,15 +225,15 @@ describe('payroll run post → ledger', () => {
   })
 
   it('never posts a run twice — the 409, and behind it the source check', async () => {
-    const hr = await harness.token('hr')
-    const again = await post(`/payroll/runs/${runId}/post`, hr)
+    const again = await post(`/payroll/runs/${runId}/post`, await harness.token('owner'))
     expect(again.statusCode).toBe(409)
     expect(await entries('payroll_run', runId)).toHaveLength(1)
 
     /* Belt: force the run back to draft behind the API's back and post again.
-     * The status guard is gone; `postOnce` still finds the entry. */
+     * The status guard is gone; `postOnce` still finds the entry. A second
+     * approver posts, because the first one is now the run's last editor. */
     await rows(sql`update payroll_runs set status = 'draft' where id = ${runId}`)
-    const forced = await post(`/payroll/runs/${runId}/post`, hr)
+    const forced = await post(`/payroll/runs/${runId}/post`, await harness.token('owner', { sub: '01JUSERSECONDPERSONXXXXXXX' }))
     expect(forced.statusCode, forced.body).toBe(200)
     expect(await entries('payroll_run', runId)).toHaveLength(1)
     expect(await accountBalance('6100')).toBe(1_000_000)
@@ -241,8 +241,8 @@ describe('payroll run post → ledger', () => {
 
   it('posts an empty run without a journal entry', async () => {
     const hr = await harness.token('hr')
-    const emptyId = await draftRun(hr, '2031-02')
-    const posted = await post(`/payroll/runs/${emptyId}/post`, hr)
+    const emptyId = await draftRun(hr, '2021-02')
+    const posted = await post(`/payroll/runs/${emptyId}/post`, await harness.token('owner'))
     expect(posted.statusCode, posted.body).toBe(200)
     expect((posted.json() as { status: string }).status).toBe('posted')
     expect(await entries('payroll_run', emptyId)).toHaveLength(0)
@@ -250,9 +250,9 @@ describe('payroll run post → ledger', () => {
 
   it('refuses a run whose deductions exceed its pay, and leaves it a draft', async () => {
     const hr = await harness.token('hr')
-    const negativeId = await draftRun(hr, '2031-03')
+    const negativeId = await draftRun(hr, '2021-03')
     await addLine(hr, negativeId, { grossHalalas: 100, deductionsHalalas: 500 })
-    const posted = await post(`/payroll/runs/${negativeId}/post`, hr)
+    const posted = await post(`/payroll/runs/${negativeId}/post`, await harness.token('owner'))
     expect(posted.statusCode, posted.body).toBe(422)
     const [run] = await rows<{ status: string }>(
       sql`select status from payroll_runs where id = ${negativeId}`,

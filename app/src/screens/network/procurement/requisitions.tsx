@@ -33,6 +33,7 @@ import {
   type ReqView,
   REQ_TABS,
   reqStatusLabel,
+  reqWhen,
   reqTone,
   priorityTone,
   reqFromRow,
@@ -239,7 +240,7 @@ export function ProcurementRequisitions({ api: injected }: { api?: ProcurementAp
         )
       },
     },
-    { header: 'When', cell: (r) => <span className="text-[13px] text-muted">{t(r.when)}</span> },
+    { header: 'When', cell: (r) => <span className="text-[13px] text-muted">{reqWhen(r, t)}</span> },
     {
       header: 'Estimated',
       cell: (r) => <Money sar={r.amountHalalas / 100} className="font-semibold" />,
@@ -265,9 +266,14 @@ export function ProcurementRequisitions({ api: injected }: { api?: ProcurementAp
       <RequisitionFormModal
         api={api}
         onClose={() => setCreating(false)}
-        onSaved={() => {
+        onSaved={(saved) => {
           setCreating(false)
           refresh()
+          /* A new request is a draft, which the default tab does not list:
+           * show it where it is, open, so it can be checked and submitted. */
+          setSearch('')
+          setTab('draft')
+          setOpenRef(saved.id)
         }}
       />
     ) : (
@@ -394,7 +400,7 @@ export function ProcurementRequisitions({ api: injected }: { api?: ProcurementAp
                     <MobileCardRow label={t('Priority')}>
                       {t(r.priority[0].toUpperCase() + r.priority.slice(1))}
                     </MobileCardRow>
-                    <MobileCardRow label={t('When')}>{t(r.when)}</MobileCardRow>
+                    <MobileCardRow label={t('When')}>{reqWhen(r, t)}</MobileCardRow>
                     <MobileCardRow label={t('Estimated')}>
                       <Money sar={r.amountHalalas / 100} className="font-semibold text-heading" />
                     </MobileCardRow>

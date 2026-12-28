@@ -19,6 +19,7 @@
 import { beforeAll, describe, expect, it } from 'vitest'
 import { api, EMAILS, login, rawInject, setupDb, testEnv } from './helpers'
 import { presetOrgDecisions } from './harness'
+import { recordBefore } from './stage-records'
 
 let token = ''
 const auth = () => ({ Authorization: `Bearer ${token}` })
@@ -295,7 +296,7 @@ describe('bespoke proof: job-card delivery signoff', () => {
       const res = await api
         .post(rid('/api/v1/jobs/:id/transition', 'id', jobId))
         .set(actor)
-        .send({ to })
+        .send({ to, ...(await recordBefore(rawInject(), token, jobId, to!)) })
       expect(res.status, `transition to ${to}: ${JSON.stringify(res.body)}`).toBe(200)
       stage = to
     }

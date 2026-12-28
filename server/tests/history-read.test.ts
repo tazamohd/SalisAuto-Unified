@@ -17,6 +17,7 @@ import { buildApp } from '../src/app'
 import type { FastifyInstance } from 'fastify'
 import type { Env } from '../src/env'
 import { resetDatabase, SEED, presetOrgDecisions } from './harness'
+import { recordBefore } from './stage-records'
 import { SignJWT } from 'jose'
 
 let app: FastifyInstance
@@ -168,7 +169,7 @@ describe('GET /jobs/:id/history', () => {
     const jobId = await freshJob('HIST-JOB-1')
     const manager = await token('manager', MANAGER)
     for (const to of ['inspection', 'estimate', 'repair', 'qc'] as const) {
-      const step = await post(`/jobs/${jobId}/transition`, manager, { to })
+      const step = await post(`/jobs/${jobId}/transition`, manager, { to, ...(await recordBefore(app, manager, jobId, to)) })
       expect(step.statusCode, step.body).toBe(200)
     }
     const owner = await token('owner', OWNER)

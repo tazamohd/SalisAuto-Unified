@@ -1,10 +1,10 @@
 // Design: project/workshop-flow/TechMyJobs.dc.html
 import { useState, type ReactNode } from 'react'
-import { useQuery } from '@tanstack/react-query'
 import { StatusChip } from '@/components/ui/StatusChip'
 import { Card } from '@/components/ui/Card'
 import { BoardPage } from '@/components/shell/BoardPage'
-import { isLive, jobTimerApi } from '@/data/repository'
+import { isLive } from '@/data/repository'
+import { isTimedJob, useRunningTimer } from '@/data/running-timer'
 import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
@@ -12,7 +12,7 @@ import { MAX_PAGE_SIZE, useCollection } from '@/data/useCollection'
 import { formatDualDate } from '@/lib/format'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import type { JobRow } from '@/screens/workshop/stages'
-import { isDone } from '../portal-data'
+import { isDone, isStillOpen } from '../portal-data'
 import { useRepairWork } from '../repair-work'
 import { assignedFigure, useTechnicianJobSummary } from './technician-job-summary'
 import { JobList, SendAction, SentCard, TasksCard, TimerCard, VehicleCard, type SentJob } from './my-jobs-parts'
@@ -46,7 +46,7 @@ const WAITING_LABEL: Readonly<Record<string, string>> = {
  *  is deciding) and QC (the inspector has it) wait on somebody else, and the
  *  rest are up next. The board draws one job; a technician with several sees
  *  the others behind it, and the one their timer is on is always the one in
- *  hand.
+ *  hand, whatever stage it has moved to.
  *
  *  This is the technician's one job list. `/technician-app-jobs` and
  *  `/technician-mobile` were retired into it and redirect here; the counts at
@@ -61,24 +61,20 @@ export function TechnicianPortalMyJobs() {
    * open jobs from being pushed off a 25-row default page by finished ones. */
   const { data, isLoading, isError, error, refetch } = useCollection('jobs', { pageSize: MAX_PAGE_SIZE })
   const jobs = (data ?? []) as readonly JobRow[]
-  const timer = useQuery({
-    queryKey: ['job-timer', 'current'],
-    queryFn: () => jobTimerApi!.current(),
-    enabled: jobTimerApi !== null,
-  })
+  const timer = useRunningTimer()
   const entry = timer.data?.entry ?? null
   const today = formatDualDate(new Date())
 
-  const open = jobs.filter((j) => !isDone(j) && j.st !== 'cancelled')
+  const open = jobs.filter(isStillOpen)
   const inHand = open.filter((j) => NOW_STAGES.has(j.stage ?? ''))
-  const waiting = open.filter((j) => WAITING_LABEL[j.stage ?? ''])
-  const upcoming = open.filter((j) => !NOW_STAGES.has(j.stage ?? '') && !WAITING_LABEL[j.stage ?? ''])
 
   const focus =
-    inHand.find((job) => entry !== null && (entry.jobCardId === job._id || entry.jobCode === job.id)) ??
+    jobs.find((job) => isTimedJob(entry, job)) ??
     inHand.find((job) => job.stage === 'repair') ??
     inHand[0] ??
     null
+  const waiting = open.filter((j) => j !== focus && WAITING_LABEL[j.stage ?? ''])
+  const upcoming = open.filter((j) => j !== focus && !NOW_STAGES.has(j.stage ?? '') && !WAITING_LABEL[j.stage ?? ''])
 
   /* The sent job may still read as in hand until the list is read again. */
   const behind = sent ? inHand.filter((job) => job.id !== sent.job.id) : inHand.filter((job) => job !== focus)

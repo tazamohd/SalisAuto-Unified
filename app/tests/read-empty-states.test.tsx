@@ -135,7 +135,7 @@ describe('job-backed screens on an empty jobs read', () => {
 
   it('ClientPortalServiceHistory explains the empty history', async () => {
     const { ClientPortalServiceHistory } = await import('@/screens/portals/client/ClientPortalServiceHistory')
-    renderWithProviders(<ClientPortalServiceHistory />, { role: 'owner' })
+    renderWithProviders(<ClientPortalServiceHistory />, { role: 'customer' })
     expect(await screen.findByText('No completed service yet')).toBeInTheDocument()
     expect(screen.getByText('Completed and delivered job cards will appear here.')).toBeInTheDocument()
   })

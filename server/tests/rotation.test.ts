@@ -573,7 +573,7 @@ describe('generating beside other writers', () => {
     for (const [index, number] of ['0-C', '0-D', '0-A'].entries()) {
       await query(sql`update employees set employee_number = ${number} where id = ${people[index]!}`)
     }
-    const run = await ok<{ _id: string }>('POST', '/payroll/runs', owner, { period: '2031-01' })
+    const run = await ok<{ _id: string }>('POST', '/payroll/runs', owner, { period: '2021-01' })
 
     const drafted = await besideGeneration(
       sql`select id from employees where id = ${people[1]!} for update`,

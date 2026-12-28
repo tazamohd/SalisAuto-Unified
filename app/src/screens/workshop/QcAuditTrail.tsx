@@ -3,7 +3,10 @@ import { Card } from '@/components/ui/Card'
 import { Icon } from '@/components/ui/Icon'
 import { EmptyState, Loading } from '@/components/ui/States'
 import type { EntityHistory, RepositoryError } from '@/data/repository'
+import { DATE, formatDate } from '@/lib/format'
+import { isRoleId, roleMeta } from '@/data/rbac'
 import { usePreferences } from '@/providers/PreferencesProvider'
+import { AUDIT_ACTION } from './stages'
 
 /** Who did what on this card, from the server-computed trail, with the rows of
  *  anyone holding two duties marked. Not on the board; it is the record the
@@ -15,7 +18,12 @@ export function QcAuditTrail({
   trail: UseQueryResult<EntityHistory, RepositoryError>
   conflictActorIds: ReadonlySet<string>
 }) {
-  const { t } = usePreferences()
+  const { t, rtl, language } = usePreferences()
+  const roleName = (role: string | null | undefined): string => {
+    if (!isRoleId(role)) return t('unknown role')
+    const meta = roleMeta(role)
+    return rtl ? meta.ar : meta.label
+  }
   return (
     <Card className="overflow-hidden p-0">
       <div className="flex items-center gap-2.5 border-0 border-b border-solid border-border p-3.5">
@@ -61,7 +69,7 @@ export function QcAuditTrail({
                     />
                     <div className="min-w-0 flex-1">
                       <p className="text-sm font-semibold text-heading">
-                        {t(entry.action)}
+                        {t(AUDIT_ACTION[entry.action] ?? entry.action)}
                         {entry.activities.length ? (
                           <span className="ms-1.5 font-normal text-muted">
                             · {entry.activities.map((a) => t(a)).join(', ')}
@@ -69,8 +77,10 @@ export function QcAuditTrail({
                         ) : null}
                       </p>
                       <p className="mt-0.5 text-xs text-muted">
-                        {entry.actorRole || t('unknown role')}
-                        {entry.at ? ` · ${t(entry.at)}` : ''}
+                        {roleName(entry.actorRole)}
+                        {entry.at
+                          ? ` · ${formatDate(entry.at, language, { ...DATE, hour: '2-digit', minute: '2-digit' })}`
+                          : ''}
                       </p>
                     </div>
                   </li>

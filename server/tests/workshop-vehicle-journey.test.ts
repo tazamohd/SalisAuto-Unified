@@ -31,6 +31,7 @@ import { ulid } from 'ulid'
 import { withAuthPlane } from '../src/auth/context'
 import { runExpirySweepTick } from '../src/jobs/document-expiry'
 import { SEED, startHarness, type Harness } from './harness'
+import { recordBefore } from './stage-records'
 import { client, expectStatus, idemKey } from './route-client'
 
 let harness: Harness
@@ -267,7 +268,10 @@ beforeAll(async () => {
   const checkedIn = await api('advisor', { sub: ADVISOR }).post(
     '/api/v1/jobs/:id/transition',
     { id: openedCard._id },
-    { to: 'inspection' },
+    {
+      to: 'inspection',
+      ...(await recordBefore(harness.app, await harness.token('advisor', { sub: ADVISOR }), String(openedCard._id), 'inspection')),
+    },
   )
   expectStatus(checkedIn, 200)
 

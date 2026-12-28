@@ -1,4 +1,5 @@
 // Design: project/workshop-flow/CustomerBooking.dc.html
+import { CustomerOwnPortal } from '@/components/shell/CustomerOwnPortal'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import { z } from 'zod'
@@ -83,6 +84,14 @@ function useServiceName() {
 }
 
 export function CustomerPortalBooking() {
+  return (
+    <CustomerOwnPortal>
+      <CustomerPortalBookingRecords />
+    </CustomerOwnPortal>
+  )
+}
+
+function CustomerPortalBookingRecords() {
   const { t, rtl, language } = usePreferences()
   const isMobile = useIsMobile()
   const nameOf = useServiceName()

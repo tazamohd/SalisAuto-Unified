@@ -1,3 +1,4 @@
+import { CustomerOwnPortal } from '@/components/shell/CustomerOwnPortal'
 import { useMemo, useState } from 'react'
 import { Button } from '@/components/ui/Button'
 import { Icon } from '@/components/ui/Icon'
@@ -48,6 +49,14 @@ const monthOf = (date: Date) => `${date.getFullYear()}-${String(date.getMonth() 
 const sum = (values: readonly number[]) => values.reduce((total, value) => total + value, 0)
 
 export function ClientPortalStatement() {
+  return (
+    <CustomerOwnPortal>
+      <ClientPortalStatementRecords />
+    </CustomerOwnPortal>
+  )
+}
+
+function ClientPortalStatementRecords() {
   const { t } = usePreferences()
   const isMobile = useIsMobile()
   const [month, setMonth] = useState(() => monthOf(new Date()))

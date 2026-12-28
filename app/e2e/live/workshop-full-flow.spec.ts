@@ -311,6 +311,8 @@ test.describe('Live API — one job card walked from check-in to closed', () => 
       await advisor.getByRole('button', { name: 'Continue check-in' }).click()
       await expect(advisor).toHaveURL(/\/workshop-check-in\?id=/)
       await advisor.locator('#odometer').fill('48213')
+      await advisor.getByRole('radio', { name: '1/2' }).click()
+      await advisor.getByLabel('Reported Issues').fill('Grinding when braking')
       await advisor.getByRole('button', { name: 'Complete Check-In' }).click()
       await expect(advisor).toHaveURL(/\/workshop-inspection\?id=/)
       await expectCardAt(advisor, managerToken, code, 'inspection')

@@ -1,46 +1,31 @@
+import {
+  INSPECTION_CHECKLIST,
+  INSPECTION_POINT_COUNT,
+} from '../../../../packages/contract/src/entities/inspection-points'
+
 /** The inspection checklist: six vehicle systems and the points asked under each.
  *
- *  Plain data with no imports, so the end-to-end specs can count the points
- *  without loading the screen and everything it depends on. */
-export const INSPECTION_CATEGORIES = [
-  {
-    icon: 'Cog',
-    label: 'Engine & Transmission',
-    items: ['Oil Level', 'Coolant', 'Transmission Fluid', 'Engine Noise'],
-  },
-  {
-    icon: 'Disc',
-    label: 'Brakes & Suspension',
-    items: ['Brake Pads', 'Brake Discs', 'Brake Fluid', 'Shock Absorbers'],
-  },
-  { icon: 'CircleDot', label: 'Tires & Wheels', items: ['Tire Tread', 'Tire Pressure', 'Wheel Alignment'] },
-  {
-    icon: 'Zap',
-    label: 'Electrical & Lighting',
-    items: ['Battery', 'Headlights', 'Tail Lights', 'Indicators'],
-  },
-  /* «Coolant» was on the checklist twice — item 2 under Engine & Transmission
-   *  and again here as item 16 — so the same point was asked and answered
-   *  twice and the board counted it twice. It is checked once, under the
-   *  system it belongs to. */
-  { icon: 'Droplets', label: 'Fluids & Filters', items: ['Power Steering', 'Air Filter'] },
-  {
-    icon: 'Car',
-    label: 'Body & Interior',
-    items: ['Windshield', 'Paint Condition', 'Interior Trim', 'Seats'],
-  },
-] as const
+ *  The points are the contract's own list, which the server counts before a
+ *  card leaves inspection; this adds the icon each system is drawn with. The
+ *  one import is a module of plain data, so the end-to-end specs and the
+ *  public estimate can still read this without the rest of the contract. */
+const CATEGORY_ICON: Readonly<Record<(typeof INSPECTION_CHECKLIST)[number]['label'], string>> = {
+  'Engine & Transmission': 'Cog',
+  'Brakes & Suspension': 'Disc',
+  'Tires & Wheels': 'CircleDot',
+  'Electrical & Lighting': 'Zap',
+  'Fluids & Filters': 'Droplets',
+  'Body & Interior': 'Car',
+}
 
-/** How many points the checklist asks.
- *
- *  The count belongs to the checklist, not to the page it is drawn on, so it
- *  is exported rather than written down in a test. The end-to-end specs use
- *  it to know how many verdicts to record; a literal twenty-two in the spec
- *  was stale the moment «Coolant» was de-duplicated, and counting the
- *  radiogroups off the page instead is circular — on the live lane the cards
- *  arrive after the job card does, so the count is zero when the assertion
- *  runs. */
-export const INSPECTION_POINT_COUNT = INSPECTION_CATEGORIES.reduce((sum, category) => sum + category.items.length, 0)
+export const INSPECTION_CATEGORIES = INSPECTION_CHECKLIST.map((category) => ({
+  icon: CATEGORY_ICON[category.label],
+  ...category,
+}))
+
+/** How many points the checklist asks. The end-to-end specs use it to know how
+ *  many verdicts to record, rather than counting them off the page. */
+export { INSPECTION_POINT_COUNT }
 
 /** FIX-008 · the readings each point takes, and what they are measured in.
  *

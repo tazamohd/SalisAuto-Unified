@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { PERMS, ROLES, SCREEN_MODULE, SCREEN_ROLES, canScreen } from '@/data/rbac'
+import { PERMS, ROLES, SCREEN_MODULE, SCREEN_ROLES, can, canScreen } from '@/data/rbac'
 import { DESIGN_NAV, designNavFor } from '@/data/design-nav'
 
 /** Audit RM1/RA1/RD1/RQ1/RP1/RH1/RAC1: every role's sidebar, built from the
@@ -9,8 +9,15 @@ const mayView = (role: string, screen: string): boolean => {
   const mod = SCREEN_MODULE[screen]
   const only = SCREEN_ROLES[screen]
   if (only && !only.includes(role)) return false
-  return mod ? (PERMS[mod]?.[role] ?? '').includes('v') : false
+  if (!mod || !(PERMS[mod]?.[role] ?? '').includes('v')) return false
+  return (NEEDS.get(screen) ?? []).every((need) => (PERMS[need]?.[role] ?? '').includes('v'))
 }
+
+/** The modules a tab's page reads besides its own: without every one of them
+ *  the page opens on a refusal, so the tab must be absent. */
+const NEEDS = new Map(
+  DESIGN_NAV.flatMap((g) => g.items.flatMap((i) => i.tabs ?? [])).map((t) => [t.screen, t.alsoNeeds ?? []] as const),
+)
 
 const ALL_SCREENS = DESIGN_NAV.flatMap((g) =>
   g.items.flatMap((i) => [i.screen, ...(i.tabs ?? []).map((t) => t.screen)]),
@@ -26,6 +33,7 @@ describe('sidebar against the role matrix', () => {
       const groups = designNavFor(
         (screen) => canScreen(screen, role),
         () => false,
+        (module, action) => can(module, action, role),
       )
       const shown = new Set(groups.flatMap((g) => g.items.flatMap((i) => (i.tabs?.length ? i.tabs.map((t) => t.screen) : [i.screen]))))
       for (const group of groups)
