@@ -1,3 +1,4 @@
+import { CustomerOwnPortal } from '@/components/shell/CustomerOwnPortal'
 import { Card } from '@/components/ui/Card'
 import { Icon } from '@/components/ui/Icon'
 import { StatusBadge } from '@/components/ui/Badge'
@@ -33,11 +34,19 @@ const STEPS = ['Check-In', 'Inspection', 'Estimate', 'Repair', 'QC', 'Pickup'] a
  * re-derived here, and they show even when no job is "active" any more (a
  * delivered car waiting on its pickup code). */
 export function ClientPortalLiveTracking() {
+  return (
+    <CustomerOwnPortal>
+      <ClientPortalLiveTrackingRecords />
+    </CustomerOwnPortal>
+  )
+}
+
+function ClientPortalLiveTrackingRecords() {
   const { t, language } = usePreferences()
   const isMobile = useIsMobile()
   const { data, isLoading, isError, error, refetch } = useCollection('jobs')
   const rows = (data ?? []) as readonly JobRow[]
-  const active = rows.filter((j) => !isDone(j))
+  const active = rows.filter((j) => !isDone(j) && j.st !== 'cancelled')
 
   const progressOf = (job: JobRow) => {
     const reached = railIndexFor(job.stage)

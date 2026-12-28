@@ -29,7 +29,7 @@ afterAll(async () => {
 describe('deleting from a posted payroll run', () => {
   it('refuses every delete path with 409 and keeps lines and totals in agreement', async () => {
     const [employee] = expectStatus(await api('hr').get('/api/v1/employees'), 200).rows as { _id: string }[]
-    const run = expectStatus(await api('hr').post('/api/v1/payroll/runs', undefined, { period: '2031-08' }), 201)
+    const run = expectStatus(await api('hr').post('/api/v1/payroll/runs', undefined, { period: '2021-08' }), 201)
     const line = expectStatus(
       await api('hr').post('/api/v1/payroll/lines', undefined, {
         payrollRunId: run._id,
@@ -38,7 +38,7 @@ describe('deleting from a posted payroll run', () => {
       }),
       201,
     )
-    expectStatus(await api('hr').post('/api/v1/payroll/runs/:id/post', { id: run._id }), 200)
+    expectStatus(await api('owner').post('/api/v1/payroll/runs/:id/post', { id: run._id }), 200)
 
     expectStatus(await api('hr').delete('/api/v1/payroll/lines/:id', { id: line._id }), 409)
     expectStatus(await api('hr').post('/api/v1/payroll/lines/bulk-delete', undefined, { ids: [line._id] }), 409)
@@ -55,13 +55,13 @@ describe('deleting from a posted payroll run', () => {
 
     /* The period stays taken: a second run for it cannot be raised behind the
      * posted one's back. */
-    const again = await api('hr').post('/api/v1/payroll/runs', undefined, { period: '2031-08' })
+    const again = await api('hr').post('/api/v1/payroll/runs', undefined, { period: '2021-08' })
     expect(again.status, again.text).not.toBe(201)
   })
 
   it('still deletes a draft run and its lines', async () => {
     const [employee] = expectStatus(await api('hr').get('/api/v1/employees'), 200).rows as { _id: string }[]
-    const run = expectStatus(await api('hr').post('/api/v1/payroll/runs', undefined, { period: '2031-09' }), 201)
+    const run = expectStatus(await api('hr').post('/api/v1/payroll/runs', undefined, { period: '2021-09' }), 201)
     const line = expectStatus(
       await api('hr').post('/api/v1/payroll/lines', undefined, {
         payrollRunId: run._id,

@@ -291,8 +291,8 @@ export function figuresFromCollection(
     outCount: parts.filter((part) => matchesFilter(part, 'out')).length,
     valueHalalas: atCost
       ? parts.reduce((sum, part) => sum + (costHalalasOf(part) ?? 0) * part.stock, 0)
-      : !hidePrice
-        ? parts.reduce((sum, part) => sum + priceHalalasOf(part) * part.stock, 0)
+      : !hidePrice && parts.every((part) => priceHalalasOf(part) !== null)
+        ? parts.reduce((sum, part) => sum + (priceHalalasOf(part) ?? 0) * part.stock, 0)
         : null,
     basis,
     partsWithoutCost: parts.filter((part) => costHalalasOf(part) === null).length,
@@ -510,8 +510,8 @@ export function StockFigures({
     />
   ) : figures.basis === 'retail' && figures.valueHalalas !== null ? (
     <KpiCard
-      label={t('Stock Value')}
-      labelEn="Stock Value"
+      label={t('Retail value')}
+      labelEn="Retail value"
       icon="Coins"
       value={formatSar(figures.valueHalalas / 100, { bare: true })}
       context={

@@ -21,6 +21,11 @@ export function isDone(job: JobRow): boolean {
   return job.st === 'completed' || job.st === 'delivered'
 }
 
+/** A card with work still ahead of it: neither finished nor cancelled. */
+export function isStillOpen(job: JobRow): boolean {
+  return !isDone(job) && job.st !== 'cancelled'
+}
+
 export function isInProgress(job: JobRow): boolean {
   return !isDone(job) && job.st === 'in_progress'
 }

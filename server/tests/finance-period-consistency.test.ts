@@ -117,6 +117,7 @@ interface Summary {
   count: number
   invoicedHalalas: number
   vatHalalas: number
+  outputVatHalalas: number | null
   paidHalalas: number
   outstandingHalalas: number
   period: Activity | null
@@ -146,6 +147,8 @@ async function period(from: string, to: string): Promise<Summary & { period: Act
 
   expect(vat.invoiceCount).toBe(summary.count)
   expect(vat.invoicedOutputVatHalalas).toBe(summary.vatHalalas)
+  /* The sales report's output VAT is the return's: net of notes. */
+  expect(vat.outputVatHalalas).toBe(summary.outputVatHalalas)
   expect(vat.creditNoteCount).toBe(activity.creditNoteCount)
   expect(vat.creditNoteGrossHalalas).toBe(activity.creditNoteHalalas)
   expect(vat.debitNoteGrossHalalas).toBe(activity.debitNoteHalalas)
@@ -345,6 +348,29 @@ describe('what the period figures are for', () => {
     expect(all.period).toBeNull()
     const one = await call<Summary>('GET', '/invoices/summary?from=2014-06-01&to=2014-06-30&filter[status]=paid', 200)
     expect(one.period).toBeNull()
+    /* A note has no invoice status, so one status has no net output VAT. */
+    expect(one.outputVatHalalas).toBeNull()
+  })
+
+  it('nets the notes out of output VAT with no dates given either', async () => {
+    const invoice = await issued('2014-08-10T10:00:00+03:00')
+    const before = await call<Summary>('GET', '/invoices/summary', 200)
+    await credited(invoice, '2014-08-12T10:00:00+03:00')
+    const after = await call<Summary>('GET', '/invoices/summary', 200)
+    expect(after.vatHalalas).toBe(before.vatHalalas)
+    expect(after.outputVatHalalas).toBe(before.outputVatHalalas! - 1_500)
+  })
+
+  it('shows nothing owed on a cancelled invoice, in the list and in both summaries', async () => {
+    const invoice = await issued('2014-09-10T10:00:00+03:00')
+    await admin`update invoices set status = 'cancelled' where id = ${invoice._id}`
+    const row = await call<{ balanceHalalas: number; totalHalalas: number }>('GET', `/invoices/${invoice._id}`, 200)
+    expect(row).toMatchObject({ totalHalalas: TOTAL, balanceHalalas: 0 })
+    type Split = { byStatus: { status: string; outstandingHalalas: number }[] }
+    for (const query of ['', '?from=2014-09-01&to=2014-09-30']) {
+      const { byStatus } = await call<Split>('GET', `/invoices/summary${query}`, 200)
+      expect(byStatus.find((s) => s.status === 'cancelled')).toMatchObject({ outstandingHalalas: 0 })
+    }
   })
 
   it('adds the months of a year back up to the year', async () => {

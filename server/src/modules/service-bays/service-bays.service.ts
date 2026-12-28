@@ -15,6 +15,7 @@ import type { RequestMeta } from '../../http/context'
 import { conflict, notFound, ruleViolated } from '../../http/errors'
 import { hasPermission } from '../../security/permissions'
 import { loadTimeClockPolicy } from '../../writers/writers'
+import { assertNotCancelled } from '../workshop/job-cancel.service'
 import * as repo from './service-bays.repository'
 
 export type { BayJobRow } from './service-bays.repository'
@@ -123,6 +124,7 @@ export async function assignJobBay(
   if (!job) throw notFound('Job card')
 
   if (bayId !== null) {
+    assertNotCancelled(job)
     if (!(BAY_OCCUPYING_STAGES as readonly string[]).includes(job.stage)) {
       throw ruleViolated(
         `A job at ${job.stage} is past the workshop floor, so it cannot be put in a bay.`,

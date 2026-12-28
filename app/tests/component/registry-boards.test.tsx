@@ -1,7 +1,10 @@
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it } from 'vitest'
 import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { Estimates, FleetManagement } from '@/screens/registry/Registries'
+import { repository, type EstimateRow } from '@/data/repository'
+import { removeFixtureRows, seedFixtureRows } from '@/data/repository/mock'
+import { setViewportWidth } from '@/test-setup'
 import { arabic, renderWithProviders } from '../helpers/render'
 
 /** The two registry boards that had no suite importing them directly:
@@ -37,6 +40,28 @@ describe('Estimates board', () => {
     expect(h1).toHaveTextContent(arabic('Estimates'))
     expect(h1).not.toHaveTextContent(/^Estimates$/)
     expect(await screen.findByText('EST-0231')).toBeInTheDocument()
+  })
+})
+
+describe('Estimates board — a role the server withholds prices from', () => {
+  const HIDDEN = {
+    id: 'EST-HIDDEN',
+    cust: 'Hidden Price Customer',
+    veh: 'Kia Cerato 2021',
+    status: 'sent',
+    amount: null,
+    totalHalalas: null,
+  } as unknown as EstimateRow
+
+  afterEach(() => removeFixtureRows(repository.estimates, (row) => row.id === HIDDEN.id))
+
+  it.each([1280, 390])('says the amount is hidden, at %i px, and never shows a zero', async (width) => {
+    setViewportWidth(width)
+    seedFixtureRows(repository.estimates, [HIDDEN])
+    renderWithProviders(<Estimates />, { role: 'technician' })
+    expect(await screen.findByText('EST-HIDDEN')).toBeInTheDocument()
+    expect(screen.getAllByText('Hidden for your role')).toHaveLength(1)
+    expect(screen.queryByText('0.00 SAR')).toBeNull()
   })
 })
 

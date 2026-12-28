@@ -1,3 +1,5 @@
+import { REPORT_NEEDS } from './report-needs'
+
 /** The lean sidebar (Sidebar Redesign, option B): ten groups, twenty-eight
  *  links, every one with its Arabic and English name.
  *
@@ -52,7 +54,14 @@ export interface DesignNavTab {
   ar: string
   route: string
   screen: string
+  /** Modules the page reads besides the one its screen is gated on. The tab
+   *  shows only to a role that may view every one, so it never leads to a page
+   *  that is refused halfway down. */
+  alsoNeeds?: readonly string[]
 }
+
+/** Whether the session holds `action` on `module`. */
+export type MayDo = (module: string, action: 'v' | 'e' | 'a') => boolean
 
 export interface DesignNavItem {
   key: DesignNavKey
@@ -68,6 +77,9 @@ export interface DesignNavItem {
   /** The pages folded into this link, own route first. Absent or a single
    *  tab: no tab strip. */
   tabs?: readonly DesignNavTab[]
+  /** The tab this link opens for a session whose work on the item is that one
+   *  page, and the name it then takes. The other tabs stay in the strip. */
+  leadsWith?: { screen: string; when: (may: MayDo) => boolean }
   /** Query parameters a tab link keeps when moving between this item's tabs
    *  — the job journey's steps all act on the card in `?id=`, so switching
    *  step keeps that card. The sidebar link itself never carries them. */
@@ -107,7 +119,8 @@ export const CHECK_IN_SCREEN = 'WorkshopCheckIn'
 export const APPROVALS_ROUTE = '/approval-inbox'
 export const APPROVALS_SCREEN = 'ApprovalInbox'
 
-const tab = (en: string, ar: string, route: string, screen: string): DesignNavTab => ({ en, ar, route, screen })
+const tab = (en: string, ar: string, route: string, screen: string, alsoNeeds?: readonly string[]): DesignNavTab =>
+  alsoNeeds ? { en, ar, route, screen, alsoNeeds } : { en, ar, route, screen }
 
 export const DESIGN_NAV: readonly DesignNavGroup[] = [
   {
@@ -128,6 +141,7 @@ export const DESIGN_NAV: readonly DesignNavGroup[] = [
         tabs: [
           tab('List', 'القائمة', '/appointments', 'Appointments'),
           tab('Calendar', 'التقويم', '/appointment-calendar', 'AppointmentCalendar'),
+          tab('Reception queue', 'طابور الاستقبال', '/reception-queue', 'Reception-Queue'),
         ],
       },
       {
@@ -153,6 +167,9 @@ export const DESIGN_NAV: readonly DesignNavGroup[] = [
       {
         key: 'journey', en: 'Job journey', ar: 'رحلة العمل', icon: 'Route', route: CHECK_IN_ROUTE, screen: CHECK_IN_SCREEN,
         carries: ['id'],
+        /* Whoever approves job cards and never edits them is here to pass the
+         * quality check, so the link opens there and says so. */
+        leadsWith: { screen: 'WorkshopQC', when: (may) => may('jobcards', 'a') && !may('jobcards', 'e') },
         tabs: [
           tab('Check-in', 'الاستلام', CHECK_IN_ROUTE, CHECK_IN_SCREEN),
           tab('Inspection', 'الفحص', '/workshop-inspection', 'WorkshopInspection'),
@@ -166,7 +183,8 @@ export const DESIGN_NAV: readonly DesignNavGroup[] = [
         key: 'jobs', en: 'Job cards', ar: 'بطاقات العمل', icon: 'ClipboardList', route: '/job-cards', screen: 'JobCards',
         tabs: [
           tab('Job cards', 'البطاقات', '/job-cards', 'JobCards'),
-          tab('Quotations', 'عروض الأسعار', '/quotes', 'Quotes'),
+          tab('Estimates', 'عروض الأسعار', '/estimates', 'Estimates'),
+          tab('Quotations', 'عروض قبل الاستلام', '/quotes', 'Quotes'),
           tab('Inspections & guides', 'الفحوص والأدلة', '/service-templates', 'Service-Templates'),
           tab('Insurance claims', 'مطالبات التأمين', '/insurance-claims', 'Insurance-Claims'),
         ],
@@ -176,6 +194,7 @@ export const DESIGN_NAV: readonly DesignNavGroup[] = [
         tabs: [
           tab('Technician schedule', 'جدول الفنيين', '/technician-schedule', 'TechnicianSchedule'),
           tab('Technicians & bays', 'الفنيون والمنصات', '/floor-board', 'Floor-Board'),
+          tab('Blocked work', 'الأعمال المتوقفة', '/blocked-work', 'Blocked-Work'),
         ],
       },
       { key: 'declined', en: 'Declined work', ar: 'المهام المرفوضة', icon: 'CircleX', route: '/declined-jobs', screen: 'DeclinedJobs' },
@@ -217,7 +236,13 @@ export const DESIGN_NAV: readonly DesignNavGroup[] = [
           tab('Receipts', 'الإيصالات', '/receipts', 'Receipts'),
         ],
       },
-      { key: 'expenses', en: 'Expenses', ar: 'المصروفات', icon: 'Wallet', route: '/expenses', screen: 'Expenses' },
+      {
+        key: 'expenses', en: 'Expenses', ar: 'المصروفات', icon: 'Wallet', route: '/expenses', screen: 'Expenses',
+        tabs: [
+          tab('Expenses', 'المصروفات', '/expenses', 'Expenses'),
+          tab('Review & approve', 'المراجعة والاعتماد', '/expenses-management', 'Expenses-Management'),
+        ],
+      },
       {
         key: 'accounting', en: 'Accounting', ar: 'المحاسبة', icon: 'FolderTree', route: '/chart-of-accounts', screen: 'ChartOfAccounts',
         tabs: [
@@ -241,6 +266,7 @@ export const DESIGN_NAV: readonly DesignNavGroup[] = [
         tabs: [
           tab('Purchase orders', 'أوامر الشراء', '/purchase-orders', 'Purchase-Orders'),
           tab('Suppliers', 'الموردون', '/suppliers', 'Suppliers'),
+          tab('Requisitions', 'طلبات الشراء', '/procurement-portal/requisitions', 'ProcurementPortal.Requisitions'),
         ],
       },
       {
@@ -317,11 +343,12 @@ export const DESIGN_NAV: readonly DesignNavGroup[] = [
         tabs: [
           tab('Overview', 'نظرة عامة', '/reports', 'Reports'),
           tab('Executive', 'التنفيذية', '/executive-reports', 'ExecutiveReports'),
-          tab('Operational', 'التشغيلية', '/operational-reports', 'OperationalReports'),
+          tab('Operational', 'التشغيلية', '/operational-reports', 'OperationalReports', REPORT_NEEDS.OperationalReports),
           tab('Sales', 'المبيعات', '/sales-reports', 'SalesReports'),
-          tab('Inventory', 'المخزون', '/inventory-reports', 'InventoryReports'),
+          tab('Inventory', 'المخزون', '/inventory-reports', 'InventoryReports', REPORT_NEEDS.InventoryReports),
           tab('Financial', 'المالية', '/financial-reports', 'FinancialReports'),
-          tab('Custom', 'مخصصة', '/custom-reports', 'CustomReports'),
+          tab('Custom', 'مخصصة', '/custom-reports', 'CustomReports', REPORT_NEEDS.CustomReports),
+          tab('Staff', 'الموظفون', '/hr-reports', 'HRReports'),
           tab('Business indicators', 'مؤشرات الأعمال', '/bidashboard', 'BIDashboard'),
         ],
       },
@@ -393,17 +420,23 @@ export const PENDING_ROUTES: readonly { key: DesignNavKey; route: string; wants:
  *  and the link opens the first tab it may open. Folding pages into tabs must
  *  not take away a destination the role had as a link of its own. When only
  *  one tab is left, the link takes that tab's name, so the label says where
- *  it goes. */
+ *  it goes.
+ *
+ *  `may` answers the grants a page needs beyond its own screen (`alsoNeeds`)
+ *  and which tab the link leads with (`leadsWith`). */
 export function designNavFor(
   canScreen: (screen: string) => boolean,
-  featureOff: (screen: string) => boolean
+  featureOff: (screen: string) => boolean,
+  may: MayDo
 ): DesignNavGroup[] {
   const open = (screen: string) => canScreen(screen) && !featureOff(screen)
   return DESIGN_NAV.map((group) => ({
     ...group,
     items: group.items.flatMap((item): DesignNavItem[] => {
       if (!item.tabs) return open(item.screen) ? [item] : []
-      const tabs = item.tabs.filter((t) => open(t.screen))
+      const tabs = item.tabs.filter((t) => open(t.screen) && (t.alsoNeeds ?? []).every((mod) => may(mod, 'v')))
+      const lead = item.leadsWith?.when(may) ? tabs.find((t) => t.screen === item.leadsWith?.screen) : undefined
+      if (lead) return [{ ...item, en: lead.en, ar: lead.ar, route: lead.route, screen: lead.screen, tabs }]
       if (open(item.screen)) return [{ ...item, tabs }]
       const first = tabs[0]
       if (!first) return []

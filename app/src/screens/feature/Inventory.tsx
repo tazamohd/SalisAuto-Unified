@@ -9,7 +9,7 @@ import { Chip, ChipGroup } from '@/components/ui/Chip'
 import { DataTable, type Column } from '@/components/ui/DataTable'
 import { Icon } from '@/components/ui/Icon'
 import { Input } from '@/components/ui/Input'
-import { Money } from '@/components/ui/Money'
+import { MaybeHiddenMoney, Money } from '@/components/ui/Money'
 import { Select } from '@/components/ui/Select'
 import { EmptyState, ErrorState, ReadOnlyNotice } from '@/components/ui/States'
 import { procurementInsights, type ProcurementInsightsApi } from '@/data/repository'
@@ -341,7 +341,7 @@ export function Inventory({
             {
               header: 'Price',
               align: 'end' as const,
-              cell: (part: Part) => <Money sar={priceHalalasOf(part) / 100} />,
+              cell: (part: Part) => <MaybeHiddenMoney halalas={priceHalalasOf(part)} />,
             },
           ]),
     {

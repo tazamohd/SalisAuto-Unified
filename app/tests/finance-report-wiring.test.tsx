@@ -102,6 +102,13 @@ vi.mock('@/data/useCollection', async () => {
       error: null,
       refetch: () => undefined,
     }),
+    useWholeCollection: (key: string) => ({
+      data: store()[key] ?? [],
+      isLoading: false,
+      isError: false,
+      error: null,
+      refetch: () => undefined,
+    }),
     usePagedCollection: (key: string) => ({
       data: {
         rows: store()[key] ?? [],

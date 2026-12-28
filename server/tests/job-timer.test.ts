@@ -328,3 +328,189 @@ describe('RBAC', () => {
     expect(queue.json().rows).toEqual([])
   })
 })
+
+/** The end of a shift ends the technician's job timer: nobody logs labour
+ *  after they have gone home. */
+describe('the end of a shift stops the job timer', () => {
+  type ShiftBody = { _id: string; _version: number; clockOutAt: string | null }
+  type TimerRow = {
+    status: string
+    ended_ms: number | null
+    started_ms: number
+    paused_minutes: number
+    net_minutes: number | null
+    version: number
+  }
+
+  async function onShift(name: string) {
+    const tech = await newTech(name)
+    const job = await newJob(tech.id)
+    const shift = await call('POST', '/time-clock/clock-in', tech.token)
+    expect(shift.statusCode, shift.body).toBe(201)
+    const start = await call('POST', '/job-timer/start', tech.token, { jobCardId: job.id })
+    expect(start.statusCode, start.body).toBe(201)
+    return { tech, job, shift: shift.json() as ShiftBody, entry: start.json() as EntryBody }
+  }
+
+  async function timer(id: string): Promise<TimerRow> {
+    const [row] = await rows<TimerRow>(sql`
+      select status, paused_minutes, net_minutes, version,
+             (extract(epoch from started_at) * 1000)::float8 as started_ms,
+             (extract(epoch from ended_at) * 1000)::float8 as ended_ms
+        from job_time_entries where id = ${id}`)
+    return row!
+  }
+
+  async function backdateShift(id: string, minutes: number) {
+    await asOrg(SEED.orgId, (tx) =>
+      tx.execute(sql`update time_clock_entries set clock_in_at = now() - make_interval(mins => ${minutes}::int) where id = ${id}`),
+    )
+  }
+
+  const minutesAgo = (minutes: number) => new Date(Date.now() - minutes * 60_000).toISOString()
+
+  /** A manager's correction of someone else's shift. */
+  function correct(shift: ShiftBody, body: Record<string, unknown>) {
+    return call('POST', `/time-clock/entries/${shift._id}/correct`, manager, { reason: 'forgot to clock out', ...body })
+  }
+
+  it('stops a running timer at the clock-out time, once', async () => {
+    const { tech, shift, entry } = await onShift('Shift End Running')
+    await backdateShift(shift._id, 120)
+    await backdateEntry(entry._id, 90)
+    const out = await call('POST', '/time-clock/clock-out', tech.token)
+    expect(out.statusCode, out.body).toBe(200)
+
+    const stopped = await timer(entry._id)
+    expect(stopped).toMatchObject({ status: 'stopped', net_minutes: 90, paused_minutes: 0 })
+    expect(Math.abs(Number(stopped.ended_ms) - Date.parse(out.json().clockOutAt))).toBeLessThan(2)
+    expect((await call('GET', '/job-timer/current', tech.token)).json().entry).toBeNull()
+
+    /* Clocking out again is refused, and changes nothing on the timer. */
+    expect((await call('POST', '/time-clock/clock-out', tech.token)).statusCode).toBe(409)
+    expect(await timer(entry._id)).toEqual(stopped)
+
+    const audits = await rows<{ n: number }>(sql`
+      select count(*)::int as n from audit_log
+       where entity = 'job_time_entry' and entity_id = ${entry._id} and action = 'transition'`)
+    expect(Number(audits[0]!.n)).toBe(1)
+  })
+
+  it('ends the open pause of a paused timer and counts it once', async () => {
+    const { tech, entry } = await onShift('Shift End Paused')
+    await backdateEntry(entry._id, 100)
+    const pause = await call('POST', '/job-timer/pause', tech.token, { reasonCode: 'short_break' })
+    expect(pause.statusCode, pause.body).toBe(200)
+    await backdatePause(pause.json().pause._id, 30)
+
+    expect((await call('POST', '/time-clock/clock-out', tech.token)).statusCode).toBe(200)
+    expect(await timer(entry._id)).toMatchObject({ status: 'stopped', paused_minutes: 30, net_minutes: 70 })
+    const [ended] = await rows<{ minutes: number; open: boolean }>(
+      sql`select minutes, ended_at is null as open from job_pauses where id = ${pause.json().pause._id}`,
+    )
+    expect(ended).toMatchObject({ minutes: 30, open: false })
+  })
+
+  it('clocks out with no timer, and beside a stop sent at the same moment', async () => {
+    const idle = await newTech('Shift End Idle')
+    expect((await call('POST', '/time-clock/clock-in', idle.token)).statusCode).toBe(201)
+    expect((await call('POST', '/time-clock/clock-out', idle.token)).statusCode).toBe(200)
+
+    const { tech, entry } = await onShift('Shift End Race')
+    await backdateEntry(entry._id, 45)
+    const [out, stop] = await Promise.all([
+      call('POST', '/time-clock/clock-out', tech.token),
+      call('POST', '/job-timer/stop', tech.token),
+    ])
+    expect(out.statusCode, out.body).toBe(200)
+    expect([200, 409]).toContain(stop.statusCode)
+    expect(await timer(entry._id)).toMatchObject({ status: 'stopped', net_minutes: 45 })
+  })
+
+  it('never leaves a timer that was started beside the clock-out running', async () => {
+    for (let round = 0; round < 4; round += 1) {
+      const tech = await newTech(`Shift End Start Race ${round}`)
+      const job = await newJob(tech.id)
+      expect((await call('POST', '/time-clock/clock-in', tech.token)).statusCode).toBe(201)
+      const [out, start] = await Promise.all([
+        call('POST', '/time-clock/clock-out', tech.token),
+        call('POST', '/job-timer/start', tech.token, { jobCardId: job.id }),
+      ])
+      expect(out.statusCode, out.body).toBe(200)
+      expect([201, 422]).toContain(start.statusCode)
+      expect((await call('GET', '/job-timer/current', tech.token)).json().entry).toBeNull()
+    }
+  })
+
+  it('leaves the timer alone when a shift break starts and ends', async () => {
+    const { tech, entry } = await onShift('Shift Break')
+    expect((await call('POST', '/time-clock/break/start', tech.token)).statusCode).toBe(200)
+    expect((await timer(entry._id)).status).toBe('running')
+    expect((await call('POST', '/time-clock/break/end', tech.token)).statusCode).toBe(200)
+    expect((await timer(entry._id)).status).toBe('running')
+  })
+
+  it('stops the timer at the clock-out a manager records, pauses after it uncounted', async () => {
+    const { tech, shift, entry } = await onShift('Shift Closed By Manager')
+    await backdateShift(shift._id, 300)
+    await backdateEntry(entry._id, 240)
+    /* A counted break that straddles the corrected clock-out: 20 of its 50
+     * minutes fall inside the shift. */
+    const pause = await call('POST', '/job-timer/pause', tech.token, { reasonCode: 'short_break' })
+    await call('POST', '/job-timer/resume', tech.token)
+    await asOrg(SEED.orgId, (tx) =>
+      tx.execute(sql`
+        update job_pauses set started_at = now() - interval '140 minutes', ended_at = now() - interval '90 minutes', minutes = 50
+         where id = ${pause.json().pause._id}`),
+    )
+    const clockOutAt = minutesAgo(120)
+    const fixed = await correct(shift, { clockOutAt })
+    expect(fixed.statusCode, fixed.body).toBe(200)
+    expect(fixed.json().status).toBe('closed')
+    const stopped = await timer(entry._id)
+    expect(stopped.status).toBe('stopped')
+    expect(Math.abs(Number(stopped.ended_ms) - Date.parse(clockOutAt))).toBeLessThan(2)
+    expect(stopped.paused_minutes).toBeGreaterThanOrEqual(19)
+    expect(stopped.paused_minutes).toBeLessThanOrEqual(20)
+    expect(stopped.net_minutes! + stopped.paused_minutes).toBeGreaterThanOrEqual(119)
+    expect(stopped.net_minutes! + stopped.paused_minutes).toBeLessThanOrEqual(120)
+  })
+
+  it('logs nothing on a timer started after the clock-out a manager records', async () => {
+    const { shift, entry } = await onShift('Shift Closed Before Timer')
+    await backdateShift(shift._id, 300)
+    await backdateEntry(entry._id, 60)
+    const fixed = await correct(shift, { clockOutAt: minutesAgo(120) })
+    expect(fixed.statusCode, fixed.body).toBe(200)
+    expect(await timer(entry._id)).toMatchObject({ status: 'stopped', net_minutes: 0, paused_minutes: 0 })
+  })
+
+  it('keeps the timer running through a correction that leaves the shift open', async () => {
+    const { shift, entry } = await onShift('Shift Still Open')
+    const fixed = await correct(shift, { clockInAt: minutesAgo(30) })
+    expect(fixed.statusCode, fixed.body).toBe(200)
+    expect((await timer(entry._id)).status).toBe('running')
+  })
+
+  it("does not touch today's timer when an older, closed shift is corrected", async () => {
+    const { tech, shift, entry } = await onShift('Older Shift Corrected')
+    await backdateShift(shift._id, 600)
+    await call('POST', '/time-clock/clock-out', tech.token)
+    expect((await call('POST', '/time-clock/clock-in', tech.token)).statusCode).toBe(201)
+    const job = await newJob(tech.id)
+    const start = await call('POST', '/job-timer/start', tech.token, { jobCardId: job.id })
+    expect(start.statusCode, start.body).toBe(201)
+    const fixed = await correct(shift, { clockOutAt: minutesAgo(420) })
+    expect(fixed.statusCode, fixed.body).toBe(200)
+    expect((await timer(start.json()._id)).status).toBe('running')
+    expect((await timer(entry._id)).status).toBe('stopped')
+  })
+
+  it('stops the timer when a manager voids the live shift', async () => {
+    const { shift, entry } = await onShift('Shift Voided')
+    await backdateEntry(entry._id, 25)
+    const voided = await call('POST', `/time-clock/entries/${shift._id}/void`, manager, { reason: 'wrong person' })
+    expect(voided.statusCode, voided.body).toBe(200)
+    expect(await timer(entry._id)).toMatchObject({ status: 'stopped', net_minutes: 25 })
+  })
+})

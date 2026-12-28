@@ -8,7 +8,7 @@
     "screensOnJourneys": 50,
     "screenCalls": 105,
     "screensInScopeLedger": 475,
-    "endpointsInRegistry": 1681,
+    "endpointsInRegistry": 1683,
     "excludedScreens": 77,
     "supportingMvpScreens": 258,
     "notOnJourneys": {
@@ -95,6 +95,7 @@
         "F-149",
         "F-150",
         "F-151",
+        "F-152",
         "F-154",
         "F-155",
         "F-156",
@@ -319,7 +320,6 @@
         "D-Daily-Close",
         "D-RecordPayment",
         "F-053",
-        "F-152",
         "F-166"
       ]
     },

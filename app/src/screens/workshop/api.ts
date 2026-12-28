@@ -36,8 +36,9 @@ import type {
   DiagnosticLabourCreateBody,
   DiagnosticPartCreateBody,
   DiagnosticStageCreateBody,
+  JobCancellation,
   JobCheckInIntake,
-  JobPartRequestRow,
+  IssuedPartRow,
 } from '@contract'
 import type { JobStage } from './stages'
 
@@ -83,12 +84,27 @@ export function transitionJob(
   ref: string,
   to: JobStage,
   reason?: string,
-  intake?: JobCheckInIntake
+  intake?: JobCheckInIntake,
+  /** Why the move goes ahead with records missing. The server takes it only
+   *  from a role that may remove a card, and audits it on its own. */
+  exception?: string
 ): Promise<Record<string, unknown>> {
   const body: Record<string, unknown> = { to }
   if (reason) body.reason = reason
   if (intake) body.intake = intake
+  if (exception) body.exception = { reason: exception }
   return post(`jobs/${encodeURIComponent(ref)}/transition`, body)
+}
+
+/** Cancels a card opened by mistake. The server refuses one with work or
+ *  money on it, and answers a repeat with the card as it already is. */
+export function cancelJob(ref: string, reason: string): Promise<Record<string, unknown>> {
+  return post(`jobs/${encodeURIComponent(ref)}/cancel`, { reason })
+}
+
+/** Why a cancelled card was cancelled, when and by whom. */
+export function fetchJobCancellation(ref: string): Promise<JobCancellation> {
+  return get(`jobs/${encodeURIComponent(ref)}/cancellation`)
 }
 
 /** The expected duration an assignment sets (CC-02): the minutes, and where
@@ -274,14 +290,15 @@ export function approveQueueItem(path: string, body?: Record<string, unknown> | 
 }
 
 /** Rejects one row of the queue. Every source that has a reject route requires
- *  a reason; a row whose `rejectPath` is null has no reject route at all and
+ *  a reason, in the body field the row names (`note` on a part request); a row whose `rejectPath` is null has no reject route at all and
  *  must not reach here. */
 export function rejectQueueItem(
   path: string,
   reason: string,
-  body?: Record<string, unknown> | null
+  body?: Record<string, unknown> | null,
+  reasonField: 'reason' | 'note' = 'reason'
 ): Promise<Record<string, unknown>> {
-  return post(requireApiPath(path), { ...body, reason })
+  return post(requireApiPath(path), { ...body, [reasonField]: reason })
 }
 
 /** A relative, single-rooted API path: no scheme, no host, no leading slash and
@@ -310,7 +327,8 @@ export interface EstimateLineRow {
   descriptionAr?: string | null
   kind: string
   qty: number
-  unitPriceHalalas: number
+  /** Null for a role that may not see estimate prices. */
+  unitPriceHalalas: number | null
   partSku?: string | null
   sort: number
 }
@@ -459,7 +477,7 @@ export function fetchWorkLines(jobRef: string): Promise<JobWorkLines> {
 export interface IssuedParts {
   jobCardId: string
   jobCode: string
-  rows: JobPartRequestRow[]
+  rows: IssuedPartRow[]
 }
 
 /** `GET /jobs/:id/issued-parts` — the parts the storekeeper issued to the

@@ -353,7 +353,7 @@ function CallRecord({ row }: { row: CallLogRow | undefined }) {
     },
     { en: 'Agent', value: row.agentName || '—' },
   ]
-  if (row.followUpDue) facts.push({ en: 'Follow-up due', value: <span dir="ltr" className="font-mono">{row.followUpDue}</span> })
+  if (row.followUpDue) facts.push({ en: row.status === 'resolved' ? 'Follow-up was due' : 'Follow-up due', value: <span dir="ltr" className="font-mono">{row.followUpDue}</span> })
   return (
     <ThreadShell
       title={row.customerName || row.phone}

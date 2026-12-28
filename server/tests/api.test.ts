@@ -9,6 +9,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { and, eq } from 'drizzle-orm'
 import { auditLog, payments } from '../src/db/schema'
 import { SEED, startHarness, type Harness } from './harness'
+import { recordBefore } from './stage-records'
 
 let harness: Harness
 
@@ -731,7 +732,7 @@ describe('workshop stage machine', () => {
     const legal = await harness.app.inject({
       method: 'POST',
       url: `/api/v1/jobs/${id}/transition`,
-      ...json(token, { to: 'inspection' }),
+      ...json(token, { to: 'inspection', ...(await recordBefore(harness.app, token, id, 'inspection')) }),
     })
     expect(legal.statusCode, legal.body).toBe(200)
     expect(legal.json().stage).toBe('inspection')

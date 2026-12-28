@@ -1674,13 +1674,13 @@
       "id": "SM-JOBCARD-JOB_STATUS_TRANSITIONS",
       "entity": "jobCard",
       "name": "JOB_STATUS_TRANSITIONS",
-      "statement": "The job board status (enforced by `checkTransition('jobStatus', …)`). Not a lifecycle of its own: it is the projection of the stage machine below through `STATUS_FOR_STAGE` in `server/src/routes/workshop.ts`, and it moves only when the stage does (`POST /jobs/:id/transition`). The update schema carries no status, and a consistency test proves every stage edge projects onto an edge here. `delivered` is final. Nothing writes `cancelled` today; it is declared final so a cancelled job is never revived.",
+      "statement": "The job board status (enforced by `checkTransition('jobStatus', …)`). Not a lifecycle of its own: it is the projection of the stage machine below through `STATUS_FOR_STAGE` in `server/src/routes/workshop.ts`, and it moves only when the stage does (`POST /jobs/:id/transition`). The update schema carries no status, and a consistency test proves every stage edge projects onto an edge here. `delivered` is final. `cancelled` is the one status the stage does not project: only `POST /jobs/:id/cancel` writes it, the stage stays where the card was, and it is final, so a cancelled job is never revived.",
       "states": [
         "pending",
         "in_progress",
+        "cancelled",
         "completed",
-        "delivered",
-        "cancelled"
+        "delivered"
       ],
       "transitions": [
         {
@@ -1688,8 +1688,16 @@
           "to": "in_progress"
         },
         {
+          "from": "pending",
+          "to": "cancelled"
+        },
+        {
           "from": "in_progress",
           "to": "completed"
+        },
+        {
+          "from": "in_progress",
+          "to": "cancelled"
         },
         {
           "from": "completed",
@@ -1705,8 +1713,8 @@
         }
       ],
       "terminal": [
-        "delivered",
-        "cancelled"
+        "cancelled",
+        "delivered"
       ],
       "evidence": "packages/contract/src/entities/jobCard.ts"
     },

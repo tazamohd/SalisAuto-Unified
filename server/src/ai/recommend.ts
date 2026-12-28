@@ -9,7 +9,8 @@
  *  history reported as the whole of it.
  */
 import { sql, type SQL } from 'drizzle-orm'
-import type { Tx } from '../db/tenant'
+import { fieldHidden } from '@salis/contract'
+import type { Principal, Tx } from '../db/tenant'
 import { notFound } from '../http/errors'
 import {
   forecastInventory,
@@ -68,7 +69,7 @@ async function jobFacts(tx: Tx, jobCardId: string): Promise<JobFacts> {
   return job
 }
 
-export async function recommendParts(tx: Tx, jobCardId: string): Promise<PartsResult> {
+export async function recommendParts(tx: Tx, principal: Principal, jobCardId: string): Promise<PartsResult> {
   const job = await jobFacts(tx, jobCardId)
   const make = job.make_model
   const [counts] = await rows<{ service_estimates: number | string; make_estimates: number | string }>(
@@ -111,7 +112,7 @@ export async function recommendParts(tx: Tx, jobCardId: string): Promise<PartsRe
       { sku: r.sku, name: r.name, onHand: n(r.on_hand), reserved: n(r.reserved), priceHalalas: n(r.price_halalas) },
     ]),
   )
-  return rankParts({
+  const result = rankParts({
     service: job.service,
     makeModel: make,
     serviceEstimates: n(counts?.service_estimates),
@@ -119,6 +120,8 @@ export async function recommendParts(tx: Tx, jobCardId: string): Promise<PartsRe
     usage: usage.map((u) => ({ sku: u.sku, serviceHits: n(u.service_hits), makeHits: n(u.make_hits) })),
     stock,
   })
+  if (!fieldHidden('Estimate prices', principal.role)) return result
+  return { ...result, recommendations: result.recommendations.map((part) => ({ ...part, priceHalalas: null })) }
 }
 
 export async function recommendAssignment(tx: Tx, jobCardId: string): Promise<AssignmentResult> {

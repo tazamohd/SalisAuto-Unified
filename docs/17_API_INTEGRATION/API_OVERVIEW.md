@@ -12,13 +12,13 @@
 
 **Status:** GENERATED · **Source of truth:** the route files · **Sources as of:** 2026-12-28
 
-1681 endpoints under `/api/v1`, plus the two unauthenticated probes.
+1683 endpoints under `/api/v1`, plus the two unauthenticated probes.
 
 ## How the surface is built
 
 **773 of them are generated.** `server/src/registry.ts` describes each of the 140 collections once — its table, the permission module that gates it, the columns `?q=` searches and `?sort=`/`?filter[]=` accept, and how a row is presented — and `server/src/routes/collections.ts` produces the uniform routes from that description. The alternative, 140 hand-written routers, guarantees that one of them forgets the soft-delete filter or the permission check.
 
-**908 are written out.** Anything with behaviour of its own: estimates and invoices carry line items, derived money and idempotency; procurement carries approval ceilings; authentication is its own surface.
+**910 are written out.** Anything with behaviour of its own: estimates and invoices carry line items, derived money and idempotency; procurement carries approval ceilings; authentication is its own surface.
 
 ## Cross-cutting contract
 
@@ -81,7 +81,7 @@ Everything reachable without a token, in full. This list is short on purpose and
 | Domain | Endpoints | Generated | Explicit | With a stated permission guard |
 | --- | --- | --- | --- | --- |
 | accounting | 143 | 85 | 58 | 142 |
-| admin | 85 | 24 | 61 | 85 |
+| admin | 86 | 24 | 62 | 86 |
 | ai | 35 | 20 | 15 | 35 |
 | aiadmin | 16 | 6 | 10 | 16 |
 | appointments | 38 | 19 | 19 | 38 |
@@ -101,11 +101,11 @@ Everything reachable without a token, in full. This list is short on purpose and
 | insurance | 102 | 47 | 55 | 102 |
 | inventory | 75 | 38 | 37 | 75 |
 | invoices | 38 | 6 | 32 | 38 |
-| jobcards | 229 | 123 | 106 | 223 |
+| jobcards | 231 | 123 | 108 | 224 |
 | network | 38 | 32 | 6 | 38 |
 | payments | 28 | 6 | 22 | 28 |
 | performance | 12 | 8 | 4 | 10 |
-| platform | 53 | 0 | 53 | 0 |
+| platform | 52 | 0 | 52 | 0 |
 | portalcustomer | 38 | 0 | 38 | 38 |
 | portalsupplier | 1 | 0 | 1 | 1 |
 | portaltech | 7 | 0 | 7 | 7 |

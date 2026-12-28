@@ -28,10 +28,13 @@ type Estimate = RowOf<'estimates'> & { _id?: string; totalHalalas?: number }
  *  while something is above the caller's ceiling. */
 type Filter = 'all' | 'money' | 'operations' | 'overLimit'
 
+/** The kinds that move people or parts rather than money. */
+const OPERATIONAL: ReadonlySet<InboxItem['kind']> = new Set(['leave_request', 'part_request'])
+
 const MATCHES: Record<Filter, (item: InboxItem) => boolean> = {
   all: () => true,
-  money: (item) => item.kind !== 'leave_request',
-  operations: (item) => item.kind === 'leave_request',
+  money: (item) => !OPERATIONAL.has(item.kind),
+  operations: (item) => OPERATIONAL.has(item.kind),
   overLimit: (item) => !item.withinCeiling,
 }
 
@@ -42,6 +45,8 @@ const READ_BY: Record<InboxItem['kind'], readonly (readonly unknown[])[]> = {
   requisition: [queryKeys.all('requisitions'), ['procurement-requisitions']],
   purchase_order: [queryKeys.all('purchaseOrders'), ['procurement-purchase-orders']],
   insurance_claim: [queryKeys.all('insuranceClaims'), ['insurance', 'claims']],
+  expense: [queryKeys.all('expenses'), ['expenses-summary']],
+  part_request: [['part-requests']],
   leave_request: [queryKeys.all('leaveRequests')],
   contract_version: [queryKeys.all('fleets'), ['fleet-versions'], ['fleet-metrics']],
 }
@@ -74,8 +79,9 @@ const LINK_BUTTON =
  *  the raiser's note and, for a row the caller may decide, Approve and a Reject
  *  that needs a written reason (the server requires one; the reason typed here
  *  is the one sent). A decided row stays in place and says what was decided.
- *  `GET /approvals` aggregates six sources — estimates, requisitions, purchase
- *  orders, insurance claims, leave requests and fleet contract revisions —
+ *  `GET /approvals` aggregates eight sources — estimates, requisitions, purchase
+ *  orders, insurance claims, expenses, part requests, leave requests and fleet
+ *  contract revisions —
  *  each row naming the endpoint that decides it. The server decides which
  *  sources a caller gets, so this screen renders whatever came back.
  *
@@ -139,6 +145,7 @@ export function ApprovalInbox() {
         key: `${row.kind}:${row.entityId}`,
         version: row._version ?? 0,
         kind: row.kind,
+        module: row.module,
         reference: row.reference,
         party: row.party,
         subject: row.subject,
@@ -155,6 +162,7 @@ export function ApprovalInbox() {
         rejectPath: row.rejectPath,
         approveBody: row.approveBody ?? null,
         rejectBody: row.rejectBody ?? null,
+        rejectReasonField: row.rejectReasonField ?? 'reason',
         /* The server already lists only what is pending, but the client does
          * not take that on trust: an estimate may be decided only as a draft
          * or once sent (SAL-D2). */
@@ -169,31 +177,35 @@ export function ApprovalInbox() {
     return rows
       .filter((e) => estimateMayApprove(e.status))
       .map((e) => {
-        const amountSar = e.totalHalalas != null ? e.totalHalalas / 100 : parseSar(e.amount)
-        const withinCeiling = clientCeiling === null || amountSar <= clientCeiling
+        /* Null when the server withheld the price from this role. */
+        const priced = e.amount === null ? null : parseSar(e.amount)
+        const amountSar = e.totalHalalas != null ? e.totalHalalas / 100 : priced
+        const withinCeiling = clientCeiling === null || (amountSar !== null && amountSar <= clientCeiling)
         const ref = e._id ?? e.id
         return {
           key: `estimate:${ref}`,
           version: 0,
           kind: 'estimate' as const,
+          module: 'estimates',
           reference: e.id,
           party: e.cust,
           subject: e.veh,
           status: e.status,
-          amountHalalas: e.totalHalalas ?? Math.round(amountSar * 100),
+          amountHalalas: e.totalHalalas ?? (amountSar === null ? null : Math.round(amountSar * 100)),
           note: null,
           leave: null,
           contract: null,
           workflow: null,
           // The client proxy answers authority + ceiling; the server re-checks,
           // and re-checks the segregation of duties the fixture cannot know.
-          canApprove: canApprove(role, amountSar, 'estimates'),
+          canApprove: amountSar !== null && canApprove(role, amountSar, 'estimates'),
           withinCeiling,
           isSubmitter: false,
           approvePath: `estimates/${encodeURIComponent(ref)}/approve`,
           rejectPath: `estimates/${encodeURIComponent(ref)}/reject`,
           approveBody: null,
           rejectBody: null,
+          rejectReasonField: 'reason' as const,
           mayApprove: estimateMayApprove(e.status),
           mayReject: estimateMayReject(e.status),
         }
@@ -239,7 +251,7 @@ export function ApprovalInbox() {
         })
       } else {
         /* Non-null by the guard above. */
-        await rejectQueueItem(rejectPath!, reason, item.rejectBody)
+        await rejectQueueItem(rejectPath!, reason, item.rejectBody, item.rejectReasonField)
         toast.show({ title: t('Rejected'), description: name, error: true })
         setReasons((prev) => Object.fromEntries(Object.entries(prev).filter(([k]) => k !== key)))
       }
@@ -352,6 +364,7 @@ export function ApprovalInbox() {
                 busy={busy === item.key}
                 reason={reasons[item.key] ?? ''}
                 ceiling={ceiling}
+                role={role}
                 onReason={(next) => setReasons((prev) => ({ ...prev, [item.key]: next }))}
                 onDecide={(action) => void decide(item, action)}
               />
@@ -366,7 +379,7 @@ export function ApprovalInbox() {
         ) : null}
       </section>
       <div className="flex min-w-0 flex-[1_1_320px] flex-col gap-3 md:gap-4">
-        <ApprovalRules ceiling={ceiling} live={Boolean(approvals)} canEdit={canEditRules} />
+        <ApprovalRules ceiling={ceiling} role={role} live={Boolean(approvals)} canEdit={canEditRules} />
       </div>
     </div>
   )

@@ -1,5 +1,5 @@
 import { Icon } from '@/components/ui/Icon'
-import { Money } from '@/components/ui/Money'
+import { MaybeHiddenMoney } from '@/components/ui/Money'
 import { Skeleton } from '@/components/ui/States'
 import { NotAvailable } from '@/components/shell/NotAvailable'
 import type { CannedJobRow } from '@/data/repository'
@@ -78,7 +78,7 @@ export function QuotePriceList({
                     <span className="font-semibold">{language === 'ar' && pkg.nameAr ? pkg.nameAr : pkg.name}</span>
                     {secondary ? <span className="text-xs text-muted">{secondary}</span> : null}
                   </span>
-                  <Money halalas={pkg.priceHalalas} className="font-semibold" />
+                  <MaybeHiddenMoney halalas={pkg.priceHalalas} className="font-semibold" />
                 </button>
               </li>
             )

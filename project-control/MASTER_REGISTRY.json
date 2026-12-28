@@ -33,7 +33,7 @@
     "goldenPathsFailing": 0,
     "goldenPathsUnwritten": 0,
     "crudCreate": 75,
-    "crudRead": 242,
+    "crudRead": 243,
     "crudUpdate": 78,
     "crudDelete": 48,
     "unregisteredDesigns": 0,
@@ -8608,7 +8608,7 @@
       ],
       "crud": {
         "create": false,
-        "read": false,
+        "read": true,
         "update": false,
         "delete": false
       },
@@ -13262,7 +13262,6 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "job-timer/current",
         "jobs"
       ],
       "crud": {
@@ -24535,7 +24534,6 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "job-timer/current",
         "jobs"
       ],
       "crud": {
@@ -28349,14 +28347,11 @@
       "route": "/accounts-receivable",
       "surface": "app",
       "shell": "AppShell",
-      "module": "invoices",
+      "module": "accounting",
       "permissions": [
-        "owner:vcedax",
-        "manager:vceax",
-        "advisor:vc",
+        "owner:vax",
+        "manager:vx",
         "accountant:vcedax",
-        "frontdesk:vc",
-        "callcenter:v",
         "superadmin:v",
         "test:vcedax"
       ],

@@ -1,4 +1,5 @@
 // Design: project/workshop-flow/CustomerHome.dc.html (Home)
+import { CustomerOwnPortal } from '@/components/shell/CustomerOwnPortal'
 import { useState, type ReactNode } from 'react'
 import { Link, useNavigate } from 'react-router'
 import {
@@ -87,6 +88,14 @@ const TERMINAL_APPOINTMENT: ReadonlySet<string> = new Set(['completed', 'cancell
 const OTHER_VEHICLES_SHOWN = 2
 
 export function CustomerAppHome() {
+  return (
+    <CustomerOwnPortal>
+      <CustomerAppHomeRecords />
+    </CustomerOwnPortal>
+  )
+}
+
+function CustomerAppHomeRecords() {
   const { t, rtl, language } = usePreferences()
   const { userName } = useSession()
   const navigate = useNavigate()
@@ -379,6 +388,14 @@ export { CustomerAppGarage } from './CustomerAppGarage'
  *  customer session gets back are already theirs.
  */
 export function CustomerAppAppointments() {
+  return (
+    <CustomerOwnPortal>
+      <CustomerAppAppointmentsRecords />
+    </CustomerOwnPortal>
+  )
+}
+
+function CustomerAppAppointmentsRecords() {
   const { t } = usePreferences()
   const navigate = useNavigate()
   const { data: appointments = [], isLoading, isError, error, refetch } = useWholeCollection('appointments')

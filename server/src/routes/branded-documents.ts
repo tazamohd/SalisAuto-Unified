@@ -37,6 +37,7 @@ import type { FastifyInstance } from 'fastify'
 import {
   brandedDocumentRequest,
   brandedDocumentSend,
+  fieldHidden,
   type BrandedDocumentArchiveRow,
   type BrandedKind,
   type BrandedLocale,
@@ -66,6 +67,8 @@ const MODULE_FOR_KIND: Readonly<Record<BrandedKind, string>> = {
 
 const KINDS: readonly BrandedKind[] = ['invoice', 'estimate', 'job-card']
 const NON_STAFF_SCOPES: readonly string[] = ['self', 'external']
+/** Documents that print what the customer is charged. */
+const PRICED_KINDS: readonly BrandedKind[] = ['invoice', 'estimate']
 
 function staffOnly(principal: Principal): void {
   if (NON_STAFF_SCOPES.includes(principal.scope)) {
@@ -74,6 +77,18 @@ function staffOnly(principal: Principal): void {
       ar: 'يُصدر الموظفون هذه المستندات، ويفتح العميل نسخته من البوابة.',
     })
   }
+}
+
+/** The document's own module, and the prices printed in it. A finished page
+ *  cannot have a figure taken out of it, so a role the prices are hidden from
+ *  is refused the document rather than given one without them. */
+function requireDocument(principal: Principal, kind: BrandedKind, action: 'v' | 'c'): void {
+  requirePermission(principal, MODULE_FOR_KIND[kind], action)
+  if (!PRICED_KINDS.includes(kind) || !fieldHidden('Estimate prices', principal.role)) return
+  throw forbidden({
+    en: 'This document shows prices, which are hidden for your role. Ask the service advisor for a copy.',
+    ar: 'يعرض هذا المستند أسعارًا مخفية عن دورك. اطلب نسخة من مستشار الخدمة.',
+  })
 }
 
 function parse<T>(schema: { safeParse(v: unknown): { success: true; data: T } | { success: false; error: { issues: Array<{ message: string; path: PropertyKey[] }> } } }, body: unknown): T {
@@ -104,7 +119,7 @@ export function registerBrandedDocumentRoutes(app: FastifyInstance, deps: Brande
     const principal = principalOf(request)
     staffOnly(principal)
     const input = parse(brandedDocumentRequest, request.body)
-    requirePermission(principal, MODULE_FOR_KIND[input.kind], 'v')
+    requireDocument(principal, input.kind, 'v')
     return withTenant(deps.db, principal, (tx) => branded.preview(tx, deps, principal, input))
   })
 
@@ -113,7 +128,7 @@ export function registerBrandedDocumentRoutes(app: FastifyInstance, deps: Brande
     staffOnly(principal)
     const input = parse(brandedDocumentRequest, request.body)
     if (input.sample) throw badRequest('A sample is not archived.', 'sample')
-    requirePermission(principal, MODULE_FOR_KIND[input.kind], 'c')
+    requireDocument(principal, input.kind, 'c')
 
     const row = await withTenant(deps.db, principal, (tx) => branded.archive(tx, deps, principal, input, metaOf(request)))
     reply.code(201)
@@ -126,7 +141,8 @@ export function registerBrandedDocumentRoutes(app: FastifyInstance, deps: Brande
     const query = (request.query ?? {}) as { kind?: string; record?: string }
     const kind = KINDS.find((k) => k === query.kind)
     if (query.kind && !kind) throw badRequest('Unknown document kind.', 'kind')
-    requirePermission(principal, kind ? MODULE_FOR_KIND[kind] : 'admin', 'v')
+    if (kind) requireDocument(principal, kind, 'v')
+    else requirePermission(principal, 'admin', 'v')
     const rows = await withTenant(deps.db, principal, (tx) =>
       branded.listArchive(tx, { kind, recordCode: query.record }),
     )
@@ -136,7 +152,7 @@ export function registerBrandedDocumentRoutes(app: FastifyInstance, deps: Brande
   async function archived(principal: Principal, id: string, action: 'v' | 'c') {
     staffOnly(principal)
     const row = await withTenant(deps.db, principal, (tx) => branded.archivedDocument(tx, id))
-    requirePermission(principal, MODULE_FOR_KIND[row.kind as BrandedKind], action)
+    requireDocument(principal, row.kind as BrandedKind, action)
     return row
   }
 

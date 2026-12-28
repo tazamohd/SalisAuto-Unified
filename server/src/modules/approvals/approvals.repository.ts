@@ -1,6 +1,7 @@
 /** Approvals: the queries behind the unified approval queue — one read per
  *  source of pending decisions (estimates, requisitions, purchase orders,
- *  insurance claims, leave requests, fleet contract revisions).
+ *  insurance claims, expenses, part requests, leave requests, fleet contract
+ *  revisions).
  *
  *  Each function takes the caller's `tx` (opened by `withTenant()`) and returns
  *  the source's pending rows, newest first. None names the organization: the
@@ -8,11 +9,14 @@
  */
 import { and, desc, eq, inArray, isNull } from 'drizzle-orm'
 import {
+  employees,
   estimates,
+  expenses,
   fleetContractVersionDecisions,
   fleetContractVersions,
   fleets,
   insuranceClaims,
+  jobPartRequests,
   leaveRequests,
   purchaseOrders,
   requisitions,
@@ -61,11 +65,30 @@ export function pendingInsuranceClaims(tx: Tx) {
     .orderBy(desc(insuranceClaims.createdAt))
 }
 
+/** Pending expenses: the `pending` state, the only one the approve route moves. */
+export function pendingExpenses(tx: Tx) {
+  return tx
+    .select()
+    .from(expenses)
+    .where(and(isNull(expenses.deletedAt), eq(expenses.status, 'pending')))
+    .orderBy(desc(expenses.createdAt))
+}
+
+/** Undecided part requests: the `requested` state. */
+export function pendingPartRequests(tx: Tx) {
+  return tx
+    .select()
+    .from(jobPartRequests)
+    .where(and(isNull(jobPartRequests.deletedAt), eq(jobPartRequests.status, 'requested')))
+    .orderBy(desc(jobPartRequests.createdAt))
+}
+
 /** Pending leave requests: the `submitted` state. */
 export function pendingLeaveRequests(tx: Tx) {
   return tx
-    .select()
+    .select({ leave: leaveRequests, employeeUserId: employees.userId })
     .from(leaveRequests)
+    .leftJoin(employees, and(eq(employees.orgId, leaveRequests.orgId), eq(employees.id, leaveRequests.employeeId)))
     .where(and(isNull(leaveRequests.deletedAt), eq(leaveRequests.status, 'submitted')))
     .orderBy(desc(leaveRequests.createdAt))
 }
