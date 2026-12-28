@@ -3585,7 +3585,6 @@ export const AR_OVERRIDES_3: Record<string, string> = {
     "أعداد «بانتظار موافقة العميل» و«بانتظار قطع الغيار» تُقرأ من الخادم المباشر، وهذه النسخة غير متصلة به.",
   "An estimate is waiting for your approval.": "عرض سعر بانتظار موافقتك.",
   "Approval needed": "مطلوب اعتمادك",
-  "Online payment is not available yet. Please pay at the workshop.": "الدفع عبر الإنترنت غير متاح بعد. يرجى السداد في الورشة.",
   "Pay online": "الدفع عبر الإنترنت",
   "Ready for pickup": "جاهزة للاستلام",
   "Review and approve": "مراجعة واعتماد",

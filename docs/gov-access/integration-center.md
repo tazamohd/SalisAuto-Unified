@@ -12,8 +12,9 @@ Source files where our code stops:
   route answers as `external_dependency_unavailable` (503) with the reason in
   Arabic and English.
 - `server/src/integrations/center/adapters.ts` — the four adapters this build
-  ships (ZATCA, the card gateway, SMS/WhatsApp, and the OBD scan-tool bridge
-  since MVP-16 §5.1). They report what those modules already decide and change
+  ships (ZATCA, SMS/WhatsApp, the OBD scan-tool bridge since MVP-16 §5.1, and
+  TecDoc). Card payment is checked account by account instead, by
+  `server/src/modules/payments/card-account.service.ts`. They report what those modules already decide and change
   nothing about how they behave.
 - `server/src/integrations/center/service.ts` — the status rule, the sealed
   credential store, the trail.
@@ -53,7 +54,9 @@ Source files where our code stops:
 
 ## Open questions for a human
 
-1. **Per-tenant credentials for the three shipped adapters.** Their
+1. **Per-tenant credentials for the shipped adapters.** Answered for card
+   payment on 26 and 28 Dec 2026: each workshop connects its own Moyasar
+   accounts (`docs/gov-access/online-payment.md`). As first asked: their
    credentials are deployment-scoped today: one Moyasar account and one
    Unifonic account per deployment, read from the environment at boot. A
    workshop with its own merchant account or its own CST-approved sender name

@@ -169,7 +169,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "sum by (route) (rate(http_requests_total{job=\"salis-api\",status_class=\"5xx\",route=~\"/api/v1/(invoices/:id/checkout|webhooks/payments/moyasar)\"}[10m]))",
+          "expr": "sum by (route) (rate(http_requests_total{job=\"salis-api\",status_class=\"5xx\",route=~\"/api/v1/(invoices/:id/checkout|webhooks/payments/moyasar/:workshop/:account)\"}[10m]))",
           "legendFormat": "{{route}}"
         }
       ],

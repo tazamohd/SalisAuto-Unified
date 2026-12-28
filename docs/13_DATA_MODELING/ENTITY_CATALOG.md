@@ -10,7 +10,7 @@
 
 **Status:** GENERATED · **Source of truth:** `server/src/db/schema/` · **Sources as of:** 2026-12-28
 
-304 tables. 293 are tenant-scoped (carry `org_id`) and 302 have row-level security enabled and forced.
+306 tables. 295 are tenant-scoped (carry `org_id`) and 304 have row-level security enabled and forced.
 
 ## Conventions the schema holds everywhere
 
@@ -136,7 +136,9 @@
 | ENT-PAYMENTS | `payments` | 16 | yes | yes | yes | yes | yes | yes | 1 | 3 |
 | ENT-DAILY-CLOSES | `daily_closes` | 21 | yes | yes | yes | yes | yes | yes | 5 | 0 |
 | ENT-RECEIPTS | `receipts` | 16 | yes | yes | yes | yes | yes | yes | 1 | 3 |
-| ENT-GATEWAY-PAYMENTS | `gateway_payments` | 27 | yes | yes | yes | yes | yes | yes | 3 | 0 |
+| ENT-CARD-ACCOUNTS | `card_accounts` | 26 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-BRANCH-CARD-ACCOUNTS | `branch_card_accounts` | 10 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-GATEWAY-PAYMENTS | `gateway_payments` | 28 | yes | yes | yes | yes | yes | yes | 3 | 0 |
 | ENT-GATEWAY-REFUNDS | `gateway_refunds` | 20 | yes | yes | yes | yes | yes | yes | 1 | 0 |
 | ENT-WEBHOOK-EVENTS | `webhook_events` | 6 | no | no | no | no | no | **no** | — | 0 |
 | ENT-PAYMENT-TOKENS | `payment_tokens` | 18 | yes | yes | yes | yes | yes | yes | — | 0 |
