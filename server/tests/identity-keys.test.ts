@@ -61,7 +61,7 @@ const errorOf = (response: { json(): unknown }) =>
 /** A number no seeded customer holds, in local form. */
 let serial = 0
 const localMobile = () => `05${String(70_000_000 + Date.now() % 10_000_000 + (serial += 1)).slice(-8)}`
-const freshPlate = () => `TST ${String(Date.now() % 10_000 + (serial += 1)).padStart(4, '0')}`
+const freshPlate = () => `TST ${String((Date.now() + (serial += 1)) % 10_000).padStart(4, '0')}`
 
 describe('the SQL key functions match the contract', () => {
   it.each(PHONE_CASES)('phone %j', async (input, e164, key) => {
