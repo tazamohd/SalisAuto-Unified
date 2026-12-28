@@ -15,7 +15,7 @@
 
 One use case per write endpoint that has behaviour of its own. The generated collection routes — create, update, delete on a described collection — are uniform and are covered by a single pattern rather than 172 near-identical entries; that pattern is stated at the end.
 
-434 behavioural use cases.
+435 behavioural use cases.
 
 | UC | Goal | Primary actor | Permission | Approval | Idempotent | Transactional | Validates | Implemented in |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -168,6 +168,7 @@ One use case per write endpoint that has behaviour of its own. The generated col
 | UC-POST-CUSTOMER-APP-WALLET-TOKENS | POST /customer-app/wallet/tokens | owner, superadmin, manager, advisor, frontdesk +3 | portalcustomer:v | — | — | — | yes | `server/src/routes/customer-app.ts` |
 | UC-DELETE-CUSTOMER-APP-WALLET-TOKENS-ID | DELETE /customer-app/wallet/tokens/:id | owner, superadmin, manager, advisor, frontdesk +3 | portalcustomer:v | — | — | — | — | `server/src/routes/customer-app.ts` |
 | UC-POST-CUSTOMER-APP-WORK-ID-APPROVAL-LINK | POST /customer-app/work/:id/approval-link | owner, superadmin, manager, advisor, frontdesk +3 | portalcustomer:v | — | — | — | yes | `server/src/routes/customer-work.ts` |
+| UC-POST-CUSTOMER-REGISTER-ID-NOTES | POST /customer-register/:id/notes | owner, manager, advisor, frontdesk, callcenter +1 | customers:e | — | — | — | yes | `server/src/routes/customer-notes.ts` |
 | UC-POST-CUSTOMERS-ID-PORTAL-ACCESS | POST /customers/:id/portal-access | owner, manager, advisor, frontdesk, callcenter +1 | customers:e | — | — | — | — | `server/src/auth/routes.ts` |
 | UC-POST-DAILY-CLOSE | POST /daily-close | owner, manager, accountant, test | payments:a | — | yes | — | yes | `server/src/routes/daily-close.ts` |
 | UC-POST-DATA-IMPORT-ENTITY | POST /data-import/:entity | owner, superadmin, test | admin:c | — | — | — | yes | `server/src/routes/data-import.ts` |

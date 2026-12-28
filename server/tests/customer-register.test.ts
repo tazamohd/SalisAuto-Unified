@@ -1,5 +1,6 @@
 /** The staff customer list (BOARD-011): `GET /customer-register` and
- *  `/customer-register/figures`, on the real database.
+ *  `/customer-register/figures`, on the real database. And the profile of one
+ *  customer (BOARD-012), `GET /customer-register/:id`.
  *
  *  Rows are inserted directly, because what is pinned is how the list reads
  *  invoices, job cards, reminders and points that other features write.
@@ -7,7 +8,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { sql } from 'drizzle-orm'
 import { ulid } from 'ulid'
-import type { CustomerRegisterFigures, CustomerRegisterPage, CustomerRegisterRow } from '@salis/contract'
+import type { CustomerProfile, CustomerRegisterFigures, CustomerRegisterPage, CustomerRegisterRow } from '@salis/contract'
 import { SEED, startHarness, type Harness } from './harness'
 import { asPlatform, requester } from './workshop-ops-b-helpers'
 
@@ -264,5 +265,156 @@ describe('who may read what', () => {
     const other = await harness.token('manager', { orgId: SEED.otherOrgId, branchId: null })
     expect((await list(other, 'q=Zz')).rows).toEqual([])
     expect((await list(other, 'q=ZRA4821')).rows).toEqual([])
+  })
+})
+
+describe('one customer’s profile', () => {
+  const day = (offset: number) => ago(-offset).slice(0, 10)
+  let id: string
+  let near: string
+  let due: string
+  let far: string
+
+  async function profile(bearer: string, of = id): Promise<CustomerProfile> {
+    const response = await http.get(`/customer-register/${of}`, bearer)
+    expect(response.statusCode, response.body).toBe(200)
+    return response.json() as CustomerProfile
+  }
+
+  beforeAll(async () => {
+    id = await customer('Pp Profile')
+    near = await car(id, 'PPA 1001', 'Hyundai Elantra', { km: 84_400, order: 0 })
+    due = await car(id, 'PPB 1002', 'Toyota Camry', { km: 48_200, order: 1 })
+    far = await car(id, 'PPD 1003', 'Lexus ES', { km: 100, order: 2 })
+    await car(id, 'PPE 1004', 'Sold car', { deleted: true })
+    await reminder(near, 'pending', { km: 85_000 })
+    await reminder(near, 'pending', { km: 200_000 })
+    /* Its date has passed and nothing has marked it due yet. */
+    await reminder(due, 'pending', { date: day(-2) })
+    await reminder(due, 'pending', { km: 48_900 })
+    await reminder(due, 'dismissed', { km: 10 })
+    await reminder(far, 'pending', { km: 9_000, date: day(200) })
+    await job(id, 'delivered', 50)
+    await job(id, 'cancelled', 40)
+    await asPlatform(harness, (tx) =>
+      tx.execute(sql`
+        insert into job_cards (id, org_id, branch_id, code, customer_id, customer_name, vehicle_id, vehicle_label, service, status)
+        values (${ulid()}, ${SEED.orgId}, ${SEED.mainBranchId}, 'JC-PROFILE-IN', ${id}, 'Pp Profile', ${due}, 'Toyota Camry', 'Oil change', 'in_progress')`),
+    )
+    await invoice(id, 'paid', { total: 10_000, paid: 10_000 })
+    await invoice(id, 'partial', { total: 20_001, paid: 5_001 })
+    await invoice(id, 'draft', { total: 900_000 })
+    await invoice(id, 'cancelled', { total: 900_000 })
+    await asPlatform(harness, async (tx) => {
+      const estimateId = ulid()
+      await tx.execute(sql`
+        insert into estimates (id, org_id, branch_id, code, customer_id, customer_name, vehicle_label)
+        values (${estimateId}, ${SEED.orgId}, ${SEED.mainBranchId}, 'EST-PROFILE', ${id}, 'Pp Profile', 'Toyota Camry')`)
+      await tx.execute(sql`
+        insert into declined_jobs (id, org_id, branch_id, estimate_id, customer_id, customer_name, vehicle_label, description, value_halalas, declined_at)
+        values (${ulid()}, ${SEED.orgId}, ${SEED.mainBranchId}, ${estimateId}, ${id}, 'Pp Profile', 'Toyota Camry', 'Rear discs', 42_000, ${ago(9)}::timestamptz),
+               (${ulid()}, ${SEED.orgId}, ${SEED.mainBranchId}, ${estimateId}, ${id}, 'Pp Profile', 'Toyota Camry', 'Wiper blades', 8_000, ${ago(3)}::timestamptz)`)
+      await tx.execute(sql`
+        insert into customer_feedback (id, org_id, branch_id, rating, comment, customer_id, customer_name)
+        values (${ulid()}, ${SEED.orgId}, ${SEED.mainBranchId}, 5, 'Quick and clear', ${id}, 'Pp Profile')`)
+    })
+  }, 60_000)
+
+  it('counts every visit and averages the invoices that billed them', async () => {
+    expect(await profile(manager)).toMatchObject({ visits: 3, averageInvoiceHalalas: 15_001, balanceHalalas: 15_000 })
+  })
+
+  it('has no average for a customer never invoiced', async () => {
+    const fresh = await customer('Pp Fresh')
+    expect(await profile(manager, fresh)).toMatchObject({
+      visits: 0,
+      averageInvoiceHalalas: null,
+      balanceHalalas: 0,
+      loyaltyTier: null,
+      vehicles: [],
+      declined: [],
+      reviews: [],
+    })
+  })
+
+  it('says for each live vehicle whether it is in the shop and what service is due or near', async () => {
+    const { vehicles } = await profile(manager)
+    expect(vehicles!.map((vehicle) => vehicle.id)).toEqual([near, due, far])
+    expect(vehicles![0]).toMatchObject({ inShop: false, reminder: { dueKm: 85_000, kmLeft: 600, due: false } })
+    expect(vehicles![1]).toMatchObject({ inShop: true, reminder: { dueKm: null, dueDate: day(-2), due: true } })
+    expect(vehicles![2]).toMatchObject({ inShop: false, reminder: null })
+  })
+
+  it('marks what it calls due as due, so it can be sent', async () => {
+    const { vehicles } = await profile(manager)
+    const reminderId = vehicles![1]!.reminder!.id
+    const [row] = (await asPlatform(harness, (tx) =>
+      tx.execute(sql`select status from service_reminders where id = ${reminderId}`),
+    )) as unknown as { status: string }[]
+    expect(row!.status).toBe('due')
+  })
+
+  it('lists the work they declined, newest first, and their ratings', async () => {
+    const found = await profile(manager)
+    expect(found.declined!.map((row) => [row.description, row.valueHalalas])).toEqual([
+      ['Wiper blades', 8_000],
+      ['Rear discs', 42_000],
+    ])
+    expect(found.reviews).toMatchObject([{ rating: 5, comment: 'Quick and clear' }])
+  })
+
+  it('says how they asked to be contacted, and their latest marketing decision on each channel', async () => {
+    expect(await profile(manager)).toMatchObject({
+      contact: { language: null, channels: [] },
+      marketing: ['email', 'sms', 'whatsapp'].map((channel) => ({ channel, granted: null, decidedAt: null })),
+    })
+
+    const told = await customer('Pp Told')
+    await asPlatform(harness, async (tx) => {
+      const userId = ulid()
+      await tx.execute(sql`
+        insert into users (id, org_id, branch_id, email, name, role, status, customer_id)
+        values (${userId}, ${SEED.orgId}, ${SEED.mainBranchId}, ${`${userId.toLowerCase()}@told.test`}, 'Pp Told', 'customer', 'active', ${told})`)
+      await tx.execute(sql`
+        insert into portal_contact_prefs (id, org_id, branch_id, user_id, preferred_language, notify_whatsapp, notify_email)
+        values (${ulid()}, ${SEED.orgId}, ${SEED.mainBranchId}, ${userId}, 'ar', true, true)`)
+      await tx.execute(sql`
+        insert into marketing_consent_records (id, org_id, customer_id, channel, decision, policy_version, locale, created_at)
+        values (${ulid()}, ${SEED.orgId}, ${told}, 'sms', 'granted', '1', 'ar', ${ago(20)}::timestamptz),
+               (${ulid()}, ${SEED.orgId}, ${told}, 'sms', 'withdrawn', '1', 'ar', ${ago(5)}::timestamptz),
+               (${ulid()}, ${SEED.orgId}, ${told}, 'whatsapp', 'granted', '1', 'ar', ${ago(4)}::timestamptz)`)
+    })
+    const marketing = [
+      { channel: 'email', granted: null, decidedAt: null },
+      { channel: 'sms', granted: false, decidedAt: expect.stringContaining(day(-5)) },
+      { channel: 'whatsapp', granted: true, decidedAt: expect.stringContaining(day(-4)) },
+    ]
+    expect(await profile(manager, told)).toMatchObject({
+      contact: { language: 'ar', channels: ['whatsapp', 'email'] },
+      marketing,
+    })
+    /* The database shows a technician only their own contact choices, so theirs
+     * is "unknown", never "none chosen". */
+    expect(await profile(await harness.token('technician'), told)).toMatchObject({ contact: null, marketing })
+  })
+
+  it('keeps from a technician what the technician may not read', async () => {
+    const found = await profile(await harness.token('technician'))
+    expect(found).toMatchObject({
+      visits: null,
+      averageInvoiceHalalas: null,
+      balanceHalalas: null,
+      loyaltyTier: null,
+      reviews: null,
+    })
+    expect(found.vehicles!.map((vehicle) => vehicle.inShop)).toEqual([null, null, null])
+    for (const row of found.declined ?? []) expect(row.valueHalalas).toBeNull()
+  })
+
+  it('refuses a customer login, and reads as not found from another organization or for no one', async () => {
+    expect((await http.get(`/customer-register/${id}`, await harness.token('customer'))).statusCode).toBe(403)
+    const other = await harness.token('manager', { orgId: SEED.otherOrgId, branchId: null })
+    expect((await http.get(`/customer-register/${id}`, other)).statusCode).toBe(404)
+    expect((await http.get(`/customer-register/${ulid()}`, manager)).statusCode).toBe(404)
   })
 })

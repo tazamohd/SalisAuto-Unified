@@ -1544,7 +1544,14 @@
       "idx": 220,
       "version": "7",
       "when": 1795710466160,
-      "tag": "0220_appointment_own_scope_technician",
+      "tag": "0220_customer_notes",
+      "breakpoints": true
+    },
+    {
+      "idx": 221,
+      "version": "7",
+      "when": 1795710476160,
+      "tag": "0221_appointment_own_scope_technician",
       "breakpoints": true
     }
   ]
