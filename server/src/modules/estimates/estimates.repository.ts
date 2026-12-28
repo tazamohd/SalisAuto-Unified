@@ -202,16 +202,18 @@ export async function updateFinding(
 
 /* ─────────────────────────────────────────────────────────── job cards */
 
-/** A live job card's customer and vehicle, under the caller's RLS. */
+/** A live job card's customer, vehicle and status, under the caller's RLS.
+ *  Locked, so an estimate is not opened on a card being cancelled. */
 export async function findJobParties(
   tx: Tx,
   jobCardId: string,
-): Promise<{ customerId: string | null; vehicleId: string | null } | undefined> {
+): Promise<{ customerId: string | null; vehicleId: string | null; status: string } | undefined> {
   const [job] = await tx
-    .select({ customerId: jobCards.customerId, vehicleId: jobCards.vehicleId })
+    .select({ customerId: jobCards.customerId, vehicleId: jobCards.vehicleId, status: jobCards.status })
     .from(jobCards)
     .where(and(eq(jobCards.id, jobCardId), isNull(jobCards.deletedAt)))
     .limit(1)
+    .for('no key update')
   return job
 }
 

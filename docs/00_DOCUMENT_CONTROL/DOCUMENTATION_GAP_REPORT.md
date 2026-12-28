@@ -22,14 +22,14 @@ This report exists to be read before anything else in the set is relied on. It i
 | Documents marked VERIFIED | **0** — see "What is not verified" below |
 | Entities documented | 304 of 304 |
 | Relationships documented | 938 (517 FK-backed, 421 convention only) |
-| Endpoints documented | 1679 of 1679 |
-| Endpoints with a linked test | 1675 of 1679 |
-| Business rules documented | 187, each naming its enforcing function |
+| Endpoints documented | 1681 of 1681 |
+| Endpoints with a linked test | 1677 of 1681 |
+| Business rules documented | 196, each naming its enforcing function |
 | Lifecycles with a declared transition table | 76 of 107 |
 | Screens registered and mapped to a capability | 475 of 475 |
 | Screens wired to the live API | 362 of 475 |
 | Product screens still to connect (no backend collection, or reading fixtures) | 1 of 475 |
-| Test suites catalogued | 1431 containing 13578 cases |
+| Test suites catalogued | 1442 containing 13769 cases |
 | Capabilities with no linked test suite | 1 |
 | Canonical registers at least 3 days behind the newest | 5 of 9 |
 | Direct contradictions between registers | 2 |
@@ -97,7 +97,6 @@ _None._
 | --- | --- | --- |
 | POST | `/api/v1/auth/impersonation/end` | `server/src/routes/platform-impersonation.ts` |
 | POST | `/api/v1/bank-statements/import` | `server/src/routes/bank.ts` |
-| GET | `/api/v1/branded-documents` | `server/src/routes/branded-documents.ts` |
 | DELETE | `/api/v1/devices/push-token` | `server/src/routes/push.ts` |
 | POST | `/api/v1/devices/push-token` | `server/src/routes/push.ts` |
 | GET | `/api/v1/devices/push-tokens` | `server/src/routes/push.ts` |
@@ -105,6 +104,7 @@ _None._
 | POST | `/api/v1/estimates/:id/passkey-sign/options` | `server/src/routes/estimate-signing.ts` |
 | POST | `/api/v1/estimates/:id/sign-with-pin` | `server/src/routes/estimate-signing.ts` |
 | GET | `/api/v1/feature-flags` | `server/src/routes/feature-flags.ts` |
+| POST | `/api/v1/jobs/:id/cancel` | `server/src/routes/workshop.ts` |
 | GET | `/api/v1/notification-preferences` | `server/src/routes/push.ts` |
 | PUT | `/api/v1/notification-preferences/:category` | `server/src/routes/push.ts` |
 | GET | `/api/v1/org-settings/effective` | `server/src/routes/org-settings.ts` |

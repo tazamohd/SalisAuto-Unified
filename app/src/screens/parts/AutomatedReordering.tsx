@@ -417,8 +417,7 @@ export function AutomatedReordering() {
             <Icon name="Info" size={16} className="mt-0.5 flex-shrink-0 text-salis-orange" />
             <p className="m-0 text-[13px] text-body">
               {t('Lead time not configured, so drafts carry no needed-by date. The organization decides it in settings:')}{' '}
-              <span dir="ltr" translate="no" className="font-mono">{data.leadTime.key}</span>{' '}
-              <span dir="ltr" translate="no" className="font-mono text-muted">({data.leadTime.decision})</span>
+              <span dir="ltr" translate="no" className="font-mono">{data.leadTime.key}</span>
             </p>
           </Card>
         )

@@ -1,6 +1,6 @@
 // Design: project/workshop-flow/CallScreen.dc.html
 import { useState, type ReactNode } from 'react'
-import { useNavigate } from 'react-router'
+import { useLocation, useNavigate } from 'react-router'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Bilingual } from '@/components/ui/Bilingual'
 import { Button } from '@/components/ui/Button'
@@ -42,6 +42,7 @@ import {
   type CallDisposition,
   type CallLogStatus,
 } from './call-log'
+import { callInHand, type CallInHand } from './call-in-hand'
 
 /** The follow-up queue's cache prefix. Deliberately **not** under
  *  `['callLogs']`: `useCreate`/`useUpdate` patch every list under that prefix
@@ -144,18 +145,21 @@ export function CallCenter() {
   const update = useUpdate('callLogs')
 
   /* ---- the log-a-call form ---- */
-  const [direction, setDirection] = useState<CallDirection>('inbound')
-  const [phone, setPhone] = useState('')
-  const [disposition, setDisposition] = useState<CallDisposition>('answered')
-  const [status, setStatus] = useState<CallLogStatus>('logged')
-  const [startedAt, setStartedAt] = useState(() => localDateTimeInput())
-  const [endedAt, setEndedAt] = useState('')
-  const [customer, setCustomer] = useState<LinkOption | null>(null)
-  const [vehicleId, setVehicleId] = useState('')
-  const [appointmentId, setAppointmentId] = useState('')
-  const [jobCardId, setJobCardId] = useState('')
-  const [notes, setNotes] = useState('')
-  const [followUpDue, setFollowUpDue] = useState('')
+  /* The call this agent was on when they left to book for the caller. */
+  const { state: arrivedWith } = useLocation()
+  const [resumed] = useState(() => callInHand(arrivedWith))
+  const [direction, setDirection] = useState<CallDirection>((resumed?.direction as CallDirection) ?? 'inbound')
+  const [phone, setPhone] = useState(resumed?.phone ?? '')
+  const [disposition, setDisposition] = useState<CallDisposition>((resumed?.disposition as CallDisposition) ?? 'answered')
+  const [status, setStatus] = useState<CallLogStatus>((resumed?.status as CallLogStatus) ?? 'logged')
+  const [startedAt, setStartedAt] = useState(() => resumed?.startedAt ?? localDateTimeInput())
+  const [endedAt, setEndedAt] = useState(resumed?.endedAt ?? '')
+  const [customer, setCustomer] = useState<LinkOption | null>(resumed?.customer ?? null)
+  const [vehicleId, setVehicleId] = useState(resumed?.vehicleId ?? '')
+  const [appointmentId, setAppointmentId] = useState(resumed?.appointment?.id ?? '')
+  const [jobCardId, setJobCardId] = useState(resumed?.jobCardId ?? '')
+  const [notes, setNotes] = useState(resumed?.notes ?? '')
+  const [followUpDue, setFollowUpDue] = useState(resumed?.followUpDue ?? '')
   const [fieldError, setFieldError] = useState<{ field: string; message: string } | null>(null)
 
   /* Caller match by phone: the server searches name, phone and email over
@@ -201,6 +205,12 @@ export function CallCenter() {
     ].filter(mayBeCallers),
     (r) => `${text(r.scheduledDate)} ${text(r.time)} · ${text(r.veh)}`,
   )
+  /* The booking just made for this caller is offered whether or not the lists
+   * above have caught up with it. */
+  const justBooked = resumed?.appointment
+  if (justBooked && customerId === (resumed.customer?.id ?? '') && !appointmentOptions.some((option) => option.id === justBooked.id)) {
+    appointmentOptions.unshift(justBooked)
+  }
   const jobOptions = linkOptions(jobs.data?.filter(mayBeCallers), (r) => `${text(r.id)} · ${text(r.veh)}`)
 
   const linkCustomer = (option: LinkOption | null) => {
@@ -262,6 +272,9 @@ export function CallCenter() {
         onSuccess: (row) => {
           toast.show({ title: t('Call logged'), description: row.code })
           resetForm()
+          /* The call brought back from the booking page is saved now. Left in
+           * the history entry, a reload would fill it in to be saved again. */
+          if (resumed) void navigate('.', { replace: true, state: null })
           invalidateFollowUps()
         },
         onError: (error) => {
@@ -452,7 +465,7 @@ export function CallCenter() {
           {errorFor('customerId')}
         </div>
 
-        {customer ? (
+        {customer || appointmentId ? (
           <div className="grid gap-3 sm:grid-cols-3">
             <LinkSelect
               id="call-vehicle"
@@ -681,14 +694,33 @@ export function CallCenter() {
   )
 
   /* Quick actions as the artboard's aside card: real navigation only. */
+  const pickedPlate = text((linkedVehicles.find((row) => row._id === vehicleId) ?? (linkedVehicles.length === 1 ? linkedVehicles[0] : undefined))?.plate)
   const bookingLink = customer
-    ? `/book-appointment?${new URLSearchParams({ customerId: customer.id, customerName: customer.label }).toString()}`
+    ? `/book-appointment?${new URLSearchParams({
+        customerId: customer.id,
+        customerName: customer.label,
+        ...(pickedPlate ? { plate: pickedPlate } : {}),
+      }).toString()}`
     : '/book-appointment'
+  const call: CallInHand = {
+    direction,
+    phone,
+    disposition,
+    startedAt,
+    endedAt,
+    notes,
+    status,
+    followUpDue,
+    customer,
+    vehicleId,
+    jobCardId,
+    appointment: null,
+  }
   const quickActions = (
     <Card className={isMobile ? 'p-4' : 'p-5'}>
       <SectionTitle icon="ListChecks" title="Quick Actions" />
       <div className="grid gap-2 sm:grid-cols-2">
-        <Button variant="secondary" onClick={() => navigate(bookingLink)}>
+        <Button variant="secondary" onClick={() => navigate(bookingLink, canRecord && (phoneQuery || customer) ? { state: { call } } : undefined)}>
           <Icon name="CalendarPlus" size={15} />
           {t('Book Appointment')}
         </Button>
@@ -703,10 +735,12 @@ export function CallCenter() {
             {t('New customer')}
           </Button>
         )}
-        <Button variant="secondary" onClick={() => navigate('/job-cards')}>
-          <Icon name="ClipboardPlus" size={15} />
-          {t('New Job Card')}
-        </Button>
+        {can('jobcards', 'c') ? (
+          <Button variant="secondary" onClick={() => navigate('/job-cards')}>
+            <Icon name="ClipboardPlus" size={15} />
+            {t('New Job Card')}
+          </Button>
+        ) : null}
         <Button variant="ghost" onClick={() => navigate('/call-center/logs')}>
           <Icon name="List" size={15} />
           {t('View call logs')}

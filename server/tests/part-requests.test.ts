@@ -22,7 +22,7 @@ import { ulid } from 'ulid'
 import type { FastifyInstance } from 'fastify'
 import { withAuthPlane } from '../src/auth/context'
 import { createDb, type DbHandle } from '../src/db/client'
-import { inventoryMovements, jobCards, jobPartRequests, parts, technicians, users } from '../src/db/schema'
+import { estimates, inventoryMovements, jobCards, jobPartRequests, parts, technicians, users } from '../src/db/schema'
 import { withTenant, type Principal } from '../src/db/tenant'
 import { startHarness, SEED, type Harness } from './harness'
 
@@ -259,6 +259,69 @@ describe('approval', () => {
     expect((await call('POST', `/part-requests/${created.id}/approve`, await asManager(), {})).statusCode).toBe(422)
     expect((await call('POST', `/part-requests/${created.id}/issue`, await asStorekeeper(), {})).statusCode).toBe(422)
     expect((await call('POST', `/part-requests/${created.id}/decline`, await asManager(), { note: 'again' })).statusCode).toBe(409)
+  })
+})
+
+describe('declining an approved request', () => {
+  it('needs an approver and a reason, frees nothing it never held, and is final', async () => {
+    await setApprovers(['manager'])
+    const created = await raiseOnSaeedsJob(1)
+    expect((await call('POST', `/part-requests/${created.id}/approve`, await asManager(), {})).statusCode).toBe(200)
+    /* An older row, with no part recorded, whose words and SKU disagree: it can
+     * never be issued. */
+    await asPlatform((tx) =>
+      tx.execute(sql`update job_part_requests set description = 'Air filter', part_id = null where id = ${created.id}`),
+    )
+    const before = await onHand()
+    expect((await call('POST', `/part-requests/${created.id}/issue`, await asStorekeeper(), {})).statusCode).toBe(422)
+
+    /* The rules of declining a waiting one: a listed role, and a reason. */
+    expect((await call('POST', `/part-requests/${created.id}/decline`, await asStorekeeper(), { note: 'Wrong part' })).statusCode).toBe(403)
+    expect((await call('POST', `/part-requests/${created.id}/decline`, await asManager(), {})).statusCode).toBe(400)
+
+    const declined = await call('POST', `/part-requests/${created.id}/decline`, await asManager(), { note: 'Wrong part named' })
+    expect(declined.statusCode, declined.body).toBe(200)
+    expect(declined.json()).toMatchObject({ status: 'declined', decisionNote: 'Wrong part named' })
+    expect(await onHand()).toBe(before)
+    expect((await call('POST', `/part-requests/${created.id}/issue`, await asStorekeeper(), {})).statusCode).toBe(422)
+  })
+
+  it('cannot decline a request already issued', async () => {
+    await setApprovers(['manager'])
+    const created = await raiseOnSaeedsJob(1)
+    expect((await call('POST', `/part-requests/${created.id}/approve`, await asManager(), {})).statusCode).toBe(200)
+    expect((await call('POST', `/part-requests/${created.id}/issue`, await asStorekeeper(), {})).statusCode).toBe(200)
+    expect((await call('POST', `/part-requests/${created.id}/decline`, await asManager(), { note: 'Too late' })).statusCode).toBe(422)
+  })
+})
+
+describe('warnings on the queue', () => {
+  it('names a repeat for the same job and SKU, and a job with no approved estimate, without refusing either', async () => {
+    await setApprovers(['manager'])
+    const first = await raiseOnSaeedsJob(1)
+    const second = await raiseOnSaeedsJob(1)
+    const other = await raiseOnSaeedsJob(1, { partSku: otherPart.sku, description: 'Oil filter' })
+    type Queue = { warnings: Record<string, { noApprovedEstimate: boolean; duplicateCodes: string[] }> }
+    const queue = async () => (await call('GET', '/part-requests', await asManager())).json() as Queue
+
+    const before = await queue()
+    expect(before.warnings[second.id]!.duplicateCodes).toContain(first.code)
+    expect(before.warnings[second.id]!.duplicateCodes).not.toContain(second.code)
+    expect(before.warnings[other.id]!.duplicateCodes).toEqual([])
+    expect(before.warnings[second.id]!.noApprovedEstimate).toBe(true)
+
+    const estimateId = ulid()
+    await asPlatform((tx) =>
+      tx.insert(estimates).values({
+        id: estimateId, orgId: SEED.orgId, branchId: SEED.mainBranchId, code: 'EST-GL05', jobCardId: saeed.jobId,
+        customerName: 'GL-05 Customer', vehicleLabel: 'Toyota Camry 2022', status: 'approved',
+      }),
+    )
+    expect((await queue()).warnings[second.id]!.noApprovedEstimate).toBe(false)
+    expect((await call('POST', `/part-requests/${second.id}/approve`, await asManager(), {})).statusCode).toBe(200)
+    for (const id of [first.id, second.id, other.id]) {
+      expect((await call('POST', `/part-requests/${id}/decline`, await asManager(), { note: 'Test over' })).statusCode).toBe(200)
+    }
   })
 })
 

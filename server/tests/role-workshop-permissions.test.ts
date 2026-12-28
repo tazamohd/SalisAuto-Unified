@@ -21,6 +21,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import type { FastifyInstance } from 'fastify'
 import { startHarness, type Harness } from './harness'
+import { recordBefore } from './stage-records'
 
 let harness: Harness
 let app: FastifyInstance
@@ -64,6 +65,7 @@ describe('reception completes the check-in it opened', () => {
     const res = await api('POST', `/jobs/${jobId}/transition`, await harness.token('frontdesk'), {
       to: 'inspection',
       reason: 'odometer 48213 km · fuel 1/2',
+      ...(await recordBefore(app, await harness.token('frontdesk'), jobId, 'inspection')),
     })
     expect(res.statusCode, res.body).toBe(200)
   })
@@ -77,6 +79,7 @@ describe('reception completes the check-in it opened', () => {
   })
 
   it('the carve-out is check-in only — sending a quote back (estimate → inspection) still needs jobcards:e', async () => {
+    await recordBefore(app, await harness.token('owner'), jobId, 'estimate')
     const moved = await api('POST', `/jobs/${jobId}/transition`, await harness.token('owner'), { to: 'estimate' })
     expect(moved.statusCode, moved.body).toBe(200)
 

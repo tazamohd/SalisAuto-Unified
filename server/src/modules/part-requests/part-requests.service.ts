@@ -14,11 +14,13 @@
 import { ulid } from 'ulid'
 import {
   PART_REQUEST_APPROVER_ROLES_KEY,
+  type IssuedPartRow,
   type JobPartRequestCreate,
   type JobPartRequestRow,
   type JobPartRequestStatus,
+  type JobPartRequestWarnings,
 } from '@salis/contract'
-import { partRequestDescriptionMatches } from '@salis/contract/rules'
+import { partRequestDescriptionMatches, uncoveredIssuedQty } from '@salis/contract/rules'
 import { writeAudit } from '../../audit/audit'
 import { randomCode } from '../../writers/compliance-writers'
 import type { Database } from '../../db/client'
@@ -32,6 +34,7 @@ import { assertTransition } from '../../writers/writers'
 import { bookMovement } from '../inventory/inventory.service'
 import { findPart } from '../inventory/inventory.repository'
 import { iso } from '../portal/portal.service'
+import { assertCardNotCancelled } from '../workshop/job-cancel.service'
 import { loadJob } from '../workshop/workshop.service'
 import * as repo from './part-requests.repository'
 import type { RequestRow } from './part-requests.repository'
@@ -91,8 +94,19 @@ async function lockRequest(tx: Tx, id: string): Promise<RequestRow> {
 }
 
 /** The approver roles the organization configured, or null when D-096 is open. */
-async function approverRoles(tx: Tx, principal: Principal): Promise<readonly string[] | null> {
+export async function partRequestApproverRoles(tx: Tx, principal: Principal): Promise<readonly string[] | null> {
   return readOrgDecision(tx, principal.orgId, PART_REQUEST_APPROVER_ROLES_KEY)
+}
+
+/** Whether `principal` may decide `row`: the same three conditions
+ *  `requireApprover` refuses on, as an answer rather than an error, for the
+ *  approval queue. */
+export function mayDecidePartRequest(
+  principal: Principal,
+  roles: readonly string[] | null,
+  row: Pick<RequestRow, 'requestedBy'>,
+): boolean {
+  return roles !== null && roles.includes(principal.role) && row.requestedBy !== principal.userId
 }
 
 /** Throws unless `principal` may decide `row`: D-096 configured, the
@@ -235,27 +249,69 @@ export async function createRequest(
  *  The card is resolved through `loadJob`, so a card the caller cannot see
  *  (another technician's, another branch's, another tenant's) is the same
  *  404 a missing card is. No price is returned: a part request carries none,
- *  and what a part cost is not the technician's business. */
+ *  and what a part cost is not the technician's business.
+ *
+ *  Each row says how many of its units no approved estimate line on the card
+ *  covers, by SKU and quantity: those can leave the workshop unbilled. */
 export async function issuedPartsOnJob(
   tx: Tx,
   ref: string,
-): Promise<{ jobCardId: string; jobCode: string; rows: JobPartRequestRow[] }> {
+): Promise<{ jobCardId: string; jobCode: string; rows: IssuedPartRow[] }> {
   const job = await loadJob(tx, ref)
   const rows = await repo.listIssuedRequestsOnJob(tx, job.id)
-  return { jobCardId: job.id, jobCode: job.code, rows: rows.map(presentPartRequest) }
+  const quoted = await repo.listApprovedPartLines(tx, job.id)
+  const uncovered = uncoveredIssuedQty(
+    quoted.map((line) => ({ partSku: line.partSku, qty: Number(line.qty) })),
+    rows.map((row) => ({ sku: row.issuedPartSku ?? row.partSku, qty: row.qty })),
+  )
+  return {
+    jobCardId: job.id,
+    jobCode: job.code,
+    rows: rows.map((row, index) => ({ ...presentPartRequest(row), notOnEstimateQty: uncovered[index] ?? 0 })),
+  }
 }
 
 /* ─────────────────────────────────────────────────────────────── queue */
 
-/** The queue and the D-096 approver roles (null while the decision is open). */
+const liveSku = (row: RequestRow): string => (row.issuedPartSku ?? row.partSku ?? '').trim().toUpperCase()
+
+/** What to know before approving or issuing each open request: its job has no
+ *  approved estimate, or the job already has another open or issued request
+ *  for the same SKU. Warnings only — whether either should stop the request is
+ *  the organization's decision, so nothing here refuses. */
+async function queueWarnings(tx: Tx, rows: readonly RequestRow[]): Promise<Record<string, JobPartRequestWarnings>> {
+  const open = rows.filter((row) => row.status === 'requested' || row.status === 'approved')
+  const jobIds = [...new Set(open.map((row) => row.jobCardId))]
+  const estimated = await repo.jobsWithApprovedEstimate(tx, jobIds)
+  const live = await repo.listLiveRequestsOnJobs(tx, jobIds)
+  return Object.fromEntries(
+    open.map((row) => {
+      const sku = liveSku(row)
+      const duplicateCodes = sku
+        ? live
+            .filter((other) => other.id !== row.id && other.jobCardId === row.jobCardId && liveSku(other) === sku)
+            .map((other) => other.code)
+        : []
+      return [row.id, { noApprovedEstimate: !estimated.has(row.jobCardId), duplicateCodes }]
+    }),
+  )
+}
+
+/** The queue, its warnings, and the D-096 approver roles (null while the
+ *  decision is open). */
 export async function queue(
   tx: Tx,
   principal: Principal,
   status: string | undefined,
-): Promise<{ rows: RequestRow[]; roles: readonly string[] | null }> {
+): Promise<{
+  rows: RequestRow[]
+  roles: readonly string[] | null
+  warnings: Record<string, JobPartRequestWarnings>
+}> {
   const rows = await repo.listRequests(tx, status)
-  const roles = await approverRoles(tx, principal)
-  return { rows, roles }
+  const roles = await partRequestApproverRoles(tx, principal)
+  const warnings = await queueWarnings(tx, rows)
+  return { rows, roles, warnings }
 }
 
 /* ──────────────────────────────────────────────────── approve, decline */
@@ -270,8 +326,9 @@ async function decide(
   meta: AuditMeta,
 ): Promise<RequestRow> {
   const row = await lockRequest(tx, id)
-  requireApprover(principal, await approverRoles(tx, principal), row)
+  requireApprover(principal, await partRequestApproverRoles(tx, principal), row)
   requireMove(row, to)
+  if (to === 'approved') await assertCardNotCancelled(tx, row.jobCardId)
 
   const after = await repo.markDecided(tx, row, {
     status: to,
@@ -326,6 +383,7 @@ export async function issueRequest(
   /* Only an approved request moves to issued: a `requested` one is refused
    * by the lifecycle (422), an `issued` one is a 409 and books nothing. */
   requireMove(row, 'issued')
+  await assertCardNotCancelled(tx, row.jobCardId)
 
   /* The part issued must be the part the request names — the same row of the
    * catalogue, not merely a SKU that looks like it. A storekeeper who issues

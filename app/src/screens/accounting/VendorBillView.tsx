@@ -559,7 +559,7 @@ function MatchSection({
           <thead>
             <tr className="border-b border-border text-xs font-semibold text-muted">
               <th scope="col" className="px-2.5 py-2 text-start">{t('Part')}</th>
-              <th scope="col" className="px-2.5 py-2 text-end">{t('Ordered')}</th>
+              <th scope="col" className="px-2.5 py-2 text-end">{t('Ordered qty')}</th>
               <th scope="col" className="px-2.5 py-2 text-end">{t('Received')}</th>
               <th scope="col" className="px-2.5 py-2 text-end">{t('PO price')}</th>
               <th scope="col" className="px-2.5 py-2 text-start">{t('Status')}</th>

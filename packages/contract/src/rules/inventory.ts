@@ -1,3 +1,5 @@
+import { skuKey } from '../primitives'
+
 /** Stock invariants (`MASTER_BUSINESS_RULES.md` §Inventory). */
 import type { MovementType } from '../entities/part'
 import type { RuleFailure } from './money'
@@ -319,4 +321,42 @@ export function partNameKey(name: string): string {
 export function partRequestDescriptionMatches(description: string, partName: string): boolean {
   const wanted = partNameKey(description)
   return wanted.length > 0 && wanted === partNameKey(partName)
+}
+
+/** How many units of each issued part no approved estimate line covers.
+ *
+ *  Matched on SKU and quantity, in the order given (oldest issue first): two
+ *  brake pads quoted and three issued leaves one uncovered, on the last issue.
+ *  A part with no SKU, or a quoted line with none, matches nothing: the two
+ *  descriptions are words, and words are not proof the part was quoted. */
+export function uncoveredIssuedQty(
+  quoted: readonly { partSku: string | null; qty: number }[],
+  issued: readonly { sku: string | null; qty: number }[],
+): number[] {
+  const left = new Map<string, number>()
+  for (const line of quoted) {
+    const key = line.partSku === null ? null : skuKey(line.partSku)
+    if (key) left.set(key, (left.get(key) ?? 0) + line.qty)
+  }
+  return issued.map((part) => {
+    const key = part.sku === null ? null : skuKey(part.sku)
+    const available = key ? (left.get(key) ?? 0) : 0
+    const covered = Math.min(available, part.qty)
+    if (key) left.set(key, available - covered)
+    return part.qty - covered
+  })
+}
+
+/** Whether a sell price is below what the part cost.
+ *
+ *  False while either figure is unknown: an unknown cost is not zero, and
+ *  nothing can be said about a margin nobody can compute. It warns and never
+ *  blocks — a clearance price is a decision a workshop may take. Only shown to
+ *  a role that may see cost. */
+export function sellsBelowCost(
+  priceHalalas: number | null | undefined,
+  costHalalas: number | null | undefined,
+): boolean {
+  if (priceHalalas == null || costHalalas == null) return false
+  return priceHalalas < costHalalas
 }

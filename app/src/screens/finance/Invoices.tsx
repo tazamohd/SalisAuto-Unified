@@ -155,7 +155,7 @@ function payable(invoice: Invoice): PayableInvoice {
  *  - «Collected today» and its method split: the payment rows carry a
  *    display date, not an instant, so a day's takings cannot be read from them
  *    without guessing;
- *  - «Credit note»: no credit-note screen exists to open from the register. */
+ *  - «Credit note»: raised from the invoice itself, not from the register. */
 const INVOICE_EXPORT_COLUMNS: ExportColumn[] = [
   { key: 'id', label: 'Invoice #' },
   { key: 'cust', label: 'Customer' },
@@ -174,7 +174,7 @@ export function Invoices() {
    * the page as the board's mobile canvas does; without this it fell back
    * to the wordmark or the nav section's label. */
   useMobileAppBar({ title: t('Invoices') })
-  const { can } = useSession()
+  const { can, canScreen } = useSession()
   const isMobile = useIsMobile()
   const navigate = useNavigate()
   /* The whole register, not its first page.
@@ -441,8 +441,8 @@ export function Invoices() {
           {tabs}
           {periodPicker}
           <NotAvailable
-            title="Collected today and the credit note are not available yet"
-            reason="Payments carry a display date rather than an instant, so a day's takings cannot be read from them, and there is no credit-note screen to open from here."
+            title="Collected today is not available yet"
+            reason="Payments carry a display date rather than an instant, so a day's takings cannot be read from them. To credit an invoice, open it and choose Credit note."
           />
           {error ? (
             <Card className="p-4">
@@ -524,9 +524,11 @@ export function Invoices() {
         subtitle="ZATCA tax invoices, VAT 15% on every line"
         secondaryActions={
           <>
-            <Button variant="ghost" size="md" onClick={() => navigate('/accounts-receivable')}>
-              {t('Accounts Receivable')}
-            </Button>
+            {canScreen('Accounts-Receivable') ? (
+              <Button variant="ghost" size="md" onClick={() => navigate('/accounts-receivable')}>
+                {t('Accounts Receivable')}
+              </Button>
+            ) : null}
             {can('payments', 'v') ? (
               <Button variant="ghost" size="md" onClick={() => navigate('/daily-close')}>
                 {t('Daily close')}
@@ -616,8 +618,8 @@ export function Invoices() {
       </KpiGrid>
 
       <NotAvailable
-        title="Collected today and the credit note are not available yet"
-        reason="Payments carry a display date rather than an instant, so a day's takings cannot be read from them, and there is no credit-note screen to open from here."
+        title="Collected today is not available yet"
+        reason="Payments carry a display date rather than an instant, so a day's takings cannot be read from them. To credit an invoice, open it and choose Credit note."
       />
 
       {showExport ? (

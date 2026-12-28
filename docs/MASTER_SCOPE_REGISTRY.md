@@ -38,7 +38,7 @@ Every capability the product must ship, by surface and domain. Regenerate rather
 | golden paths failing | 0 |
 | golden paths unwritten | 0 |
 | crud create | 75 |
-| crud read | 242 |
+| crud read | 243 |
 | crud update | 78 |
 | crud delete | 48 |
 | unregistered designs | 0 |
@@ -82,7 +82,7 @@ Every capability the product must ship, by surface and domain. Regenerate rather
 
 | Module | Capabilities | Rendering |
 |---|---|---|
-| accounting | 36 | 36 |
+| accounting | 37 | 37 |
 | admin | 10 | 10 |
 | ai | 16 | 16 |
 | aiadmin | 6 | 6 |
@@ -101,7 +101,7 @@ Every capability the product must ship, by surface and domain. Regenerate rather
 | hr | 14 | 14 |
 | insurance | 4 | 4 |
 | inventory | 13 | 13 |
-| invoices | 8 | 8 |
+| invoices | 7 | 7 |
 | jobcards | 32 | 32 |
 | kiosk | 1 | 1 |
 | network | 13 | 13 |

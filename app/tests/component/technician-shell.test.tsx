@@ -1,9 +1,35 @@
-import { describe, expect, it } from 'vitest'
-import { screen } from '@testing-library/react'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { screen, waitFor, within } from '@testing-library/react'
 import { Route, Routes } from 'react-router'
 import { TechnicianShell } from '@/components/shell/TechnicianShell'
 import { surfaceFor } from '@/components/shell/PortalShell'
 import { renderWithProviders } from '../helpers/render'
+
+const h = vi.hoisted(() => ({ jobTimerApi: null as { current: () => Promise<unknown> } | null }))
+vi.mock('@/data/repository', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/data/repository')>()
+  return {
+    ...actual,
+    get jobTimerApi() {
+      return h.jobTimerApi
+    },
+  }
+})
+
+const timerOn = (jobCode: string) => ({
+  current: async () => ({
+    serverNow: new Date().toISOString(),
+    linked: true,
+    technician: null,
+    entry: { jobCardId: `id-${jobCode}`, jobCode, startedAt: new Date(Date.now() - 65.5 * 60_000).toISOString(), status: 'running', pausedMinutes: 0 },
+    activePause: null,
+    settings: { requireOpenShift: false, configured: true },
+  }),
+})
+
+afterEach(() => {
+  h.jobTimerApi = null
+})
 
 /** 4.3.3 (RT5) — the technician stays in one shell.
  *
@@ -55,5 +81,37 @@ describe('the technician surface', () => {
   it('leaves every other role the surface the route belongs to', () => {
     expect(surfaceFor('/technician-portal-my-jobs').title).toBe('Technician Portal')
     expect(surfaceFor('/client-portal-invoices').title).toBe('Customer Portal')
+  })
+})
+
+describe('the running timer', () => {
+  it('is named on every technician page, with a link to its job', async () => {
+    h.jobTimerApi = timerOn('JC-77')
+    mount('technician')
+
+    const banner = await screen.findByRole('region', { name: 'Running job timer' })
+    expect(banner).toHaveTextContent('Running')
+    expect(banner).toHaveTextContent('1:05')
+    expect(within(banner).getByRole('link', { name: /JC-77/ })).toHaveAttribute(
+      'href',
+      '/technician-portal/job-detail?id=JC-77',
+    )
+    expect(within(banner).getByRole('link', { name: 'Open the job timer' })).toHaveAttribute(
+      'href',
+      '/technician-portal-job-timer',
+    )
+  })
+
+  it('is absent when nothing runs, and never asked for by another role', async () => {
+    const current = vi.fn(async () => ({ serverNow: new Date().toISOString(), entry: null, activePause: null }))
+    h.jobTimerApi = { current }
+    const { unmount } = mount('technician')
+    await waitFor(() => expect(current).toHaveBeenCalled())
+    expect(screen.queryByRole('region', { name: 'Running job timer' })).toBeNull()
+    unmount()
+
+    current.mockClear()
+    mount('manager')
+    expect(current).not.toHaveBeenCalled()
   })
 })

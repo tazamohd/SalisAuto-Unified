@@ -6,6 +6,7 @@ import {
   type TimeClockCurrent,
   type TimeClockPunchInput,
 } from '@/data/repository'
+import { JOB_TIMER_KEY } from '@/data/running-timer'
 import {
   capturePunchLocation,
   requestPunchBiometric,
@@ -65,6 +66,9 @@ export function usePunch(current: TimeClockCurrent | undefined) {
   const refresh = useCallback(() => {
     void queryClient.invalidateQueries({ queryKey: TIME_CLOCK_KEYS.all })
     void queryClient.invalidateQueries({ queryKey: ['timeClockEntries'] })
+    /* A clock-out stops the job timer on the server, and logs its time. */
+    void queryClient.invalidateQueries({ queryKey: JOB_TIMER_KEY })
+    void queryClient.invalidateQueries({ queryKey: ['job-work-lines'] })
   }, [queryClient])
 
   /** Gathers what this garage demands. Throws `PunchEvidenceError` when the

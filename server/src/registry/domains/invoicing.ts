@@ -153,11 +153,14 @@ export const INVOICING_COLLECTIONS: readonly CollectionDef[] = [
       paidHalalas: count(row.paidHalalas),
       /* Issued credit notes (`drizzle/0032`): the total credited, and the part
        * of it that reduced the receivable. The balance is net of the latter —
-       * the rest of a credit was already paid and is refundable instead. */
+       * the rest of a credit was already paid and is refundable instead. A
+       * cancelled invoice is owed by nobody, whatever its total was. */
       creditedHalalas: count(row.creditedHalalas),
       creditAppliedHalalas: count(row.creditAppliedHalalas),
       balanceHalalas:
-        count(row.totalHalalas) - count(row.paidHalalas) - count(row.creditAppliedHalalas),
+        row.status === 'cancelled'
+          ? 0
+          : count(row.totalHalalas) - count(row.paidHalalas) - count(row.creditAppliedHalalas),
       issuedAt: row.issuedAt ? new Date(row.issuedAt).toISOString() : null,
       /* ZATCA Phase 2: a standard invoice is not shareable until cleared, so
        * its QR is withheld while it is pending clearance or was rejected. */

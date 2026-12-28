@@ -93,8 +93,15 @@ export interface ReqView {
   requester: string
   department: string
   when: string
+  /** The day the request is needed by (YYYY-MM-DD), when it names one. */
+  neededBy?: string
   notes: string
   amountHalalas: number
+}
+
+/** The «When» text in the reader's language. */
+export function reqWhen(row: ReqView, t: (key: string) => string): string {
+  return row.neededBy ? `${t('Needed by')} ${row.neededBy}` : t(row.when)
 }
 
 export const REQ_TABS: readonly (ReqStatus | 'all')[] = [
@@ -139,6 +146,7 @@ export function reqFromRow(row: RequisitionRow): ReqView {
     requester: row.requester,
     department: row.department ?? '',
     when: row.neededBy ? `Needed ${row.neededBy}` : '',
+    ...(row.neededBy ? { neededBy: row.neededBy.slice(0, 10) } : {}),
     notes: row.notes ?? '',
     amountHalalas: row.estimatedTotalHalalas,
   }

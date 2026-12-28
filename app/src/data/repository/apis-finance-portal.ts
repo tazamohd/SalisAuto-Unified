@@ -667,6 +667,8 @@ export interface PartRequestCreate {
 /** `GET /part-requests`: the queue, and who may decide it (D-096). */
 export interface PartRequestQueue {
   rows: PartRequest[]
+  /** Per open request, by id: what to know before approving or issuing it. */
+  warnings?: Record<string, { noApprovedEstimate: boolean; duplicateCodes: string[] }>
   approval: { decision: string; key: string; configured: boolean; roles: string[]; canDecide: boolean }
   canIssue: boolean
 }

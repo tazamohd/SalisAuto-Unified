@@ -16,6 +16,8 @@ export interface ApprovalItem extends EntityMeta {
     | 'requisition'
     | 'purchase_order'
     | 'insurance_claim'
+    | 'expense'
+    | 'part_request'
     | 'leave_request'
     | 'contract_version'
   module: string
@@ -26,7 +28,7 @@ export interface ApprovalItem extends EntityMeta {
   party: string
   /** What it is about — vehicle, department. Empty where the source has none. */
   subject: string
-  /** Null where the document carries no amount (a leave request). */
+  /** Null where the document carries no amount (a leave or part request). */
   amountHalalas: number | null
   amount: string | null
   /** What the person who raised it wrote. */
@@ -37,11 +39,13 @@ export interface ApprovalItem extends EntityMeta {
   status: string
   submittedAt: string
   approvePath: string
-  /** Null where the source has no reject endpoint (a purchase order). */
+  /** Null where the source has no reject endpoint (a purchase order, an expense). */
   rejectPath: string | null
   /** The body that tells the two decisions apart where one endpoint takes both. */
   approveBody: { decision: string } | null
   rejectBody: { decision: string } | null
+  /** The body field the reject endpoint reads the reason from. */
+  rejectReasonField?: 'reason' | 'note'
   approval: {
     canApprove: boolean
     ceilingHalalas: number | null

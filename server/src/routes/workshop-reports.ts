@@ -28,6 +28,7 @@
  *  and the queries in its repository.
  */
 import type { FastifyInstance } from 'fastify'
+import { fieldHidden } from '@salis/contract'
 import { withTenant } from '../db/tenant'
 import { principalOf } from '../http/context'
 import { requirePermission } from '../security/permissions'
@@ -47,6 +48,9 @@ export function registerWorkshopReportRoutes(app: FastifyInstance, deps: Worksho
     const principal = principalOf(request)
     requirePermission(principal, 'jobcards', 'v')
 
-    return withTenant(deps.db, principal, (tx) => workshopReports.buildWorkshopReport(tx, deps.env.VAT_RATE_BPS))
+    const pricesVisible = !fieldHidden('Estimate prices', principal.role)
+    return withTenant(deps.db, principal, (tx) =>
+      workshopReports.buildWorkshopReport(tx, deps.env.VAT_RATE_BPS, pricesVisible),
+    )
   })
 }

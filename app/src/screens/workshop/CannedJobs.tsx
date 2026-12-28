@@ -7,7 +7,7 @@ import { Icon } from '@/components/ui/Icon'
 import { Input } from '@/components/ui/Input'
 import { Select } from '@/components/ui/Select'
 import { StatusChip } from '@/components/ui/StatusChip'
-import { Money } from '@/components/ui/Money'
+import { MaybeHiddenMoney, Money } from '@/components/ui/Money'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { Search } from '@/components/ui/Search'
 import { Modal } from '@/components/ui/Modal'
@@ -185,7 +185,7 @@ export function CannedJobs() {
                 <StatusChip tone="neutral">{t('Inactive')}</StatusChip>
               )}
             </div>
-            <Money sar={job.priceHalalas / 100} className="text-lg font-semibold text-heading" />
+            <MaybeHiddenMoney halalas={job.priceHalalas} className="text-lg font-semibold text-heading" />
             <p className="m-0 text-xs text-muted">
               {job.lineCount} {t(job.lineCount === 1 ? 'line item' : 'line items')}
             </p>
@@ -296,7 +296,7 @@ function CannedJobEditor({
                 desc: row.description,
                 kind: row.kind === 'labour' ? 'labour' : 'part',
                 qty: String(row.qty),
-                unit: (row.unitPriceHalalas / 100).toFixed(2),
+                unit: row.unitPriceHalalas === null ? '' : (row.unitPriceHalalas / 100).toFixed(2),
               }))
             : [blankLine(1)]
         )

@@ -131,8 +131,7 @@ export function CustomerLtvAnalysis() {
             </p>
           ) : (
             <NotTrackedNote title="Lapsing customers are not identified">
-              {t('How long without an invoice makes a customer lapsing is the organization’s decision, and it has not been set, so no customer is labelled at risk.')}{' '}
-              <span dir="ltr" translate="no" className="font-mono">({data.lapse.decision})</span>
+              {t('How long without an invoice makes a customer lapsing is the organization’s decision, and it has not been set, so no customer is labelled at risk.')}
             </NotTrackedNote>
           )}
           <DataTable

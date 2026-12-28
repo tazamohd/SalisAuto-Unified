@@ -1,4 +1,4 @@
-import { useId, useState } from 'react'
+import { useId, useState, type ReactNode } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
@@ -45,6 +45,14 @@ export function useEntryReversal(onReversed: (code: string) => void) {
       </Badge>
     ) : null
 
+  /** An entry's status chip with the badge beside it, for the phone card. */
+  const status = (row: JournalEntry, chip: ReactNode) => (
+    <span className="inline-flex flex-wrap items-center gap-1">
+      {chip}
+      {badge(row)}
+    </span>
+  )
+
   const button = (row: JournalEntry) =>
     allowed && canReverseEntry(row) ? (
       <Button variant="secondary" size="sm" onClick={() => setEntry(row)} aria-label={`${t('Reverse')} ${row.id}`}>
@@ -63,7 +71,7 @@ export function useEntryReversal(onReversed: (code: string) => void) {
     />
   ) : null
 
-  return { allowed, badge, button, dialog }
+  return { allowed, badge, status, button, dialog }
 }
 
 /** Reverses a manual entry: shows its lines, asks why, and posts the mirror

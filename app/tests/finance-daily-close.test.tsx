@@ -148,6 +148,8 @@ describe('DailyClose', () => {
 
     await user.type(await screen.findByLabelText(/Number of notes of 500\.00 SAR/), '2')
     await user.type(screen.getByLabelText(/Number of notes of 100\.00 SAR/), '12')
+    /* The 20 riyal note is in circulation and is counted like the rest. */
+    expect(screen.getByLabelText(/Number of notes of 20\.00 SAR/)).toBeInTheDocument()
     await user.type(screen.getByLabelText('Coins (SAR)'), '0.50')
     expect(screen.getByLabelText(/Counted cash/)).toHaveValue('2200.50')
     expect(screen.getByRole('status', { name: 'Variance' })).toHaveTextContent('-1,342.09 SAR')

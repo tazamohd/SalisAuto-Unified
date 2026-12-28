@@ -31,7 +31,7 @@ export function DashboardHome() {
     [jobs]
   )
   const todayJobs = useMemo(
-    () => jobs.filter((j) => j.st !== 'completed' && j.st !== 'delivered').length,
+    () => jobs.filter((j) => j.st !== 'completed' && j.st !== 'delivered' && j.st !== 'cancelled').length,
     [jobs]
   )
 

@@ -127,7 +127,7 @@ test.describe('Quotes — board regions', () => {
       // The shell's one navy app bar names the page (the board's mobile
       // canvas puts the title there); the screen draws no navy header of its
       // own, and the page keeps one h1.
-      await expectShellAppBar(page, say(lang, 'Quotations'))
+      await expectShellAppBar(page, say(lang, 'Quotations before check-in'))
       expect(await sideways(page)).toBeLessThanOrEqual(1)
       await expectNoEndpointText(page)
     } finally {
