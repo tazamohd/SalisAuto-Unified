@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-27",
+  "generatedAt": "2026-12-28",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1414,
-    "cases": 13389,
+    "suites": 1415,
+    "cases": 13395,
     "byKind": {
       "INVENTORY_INTEGRITY": 504,
       "ACCESSIBILITY": 22,
-      "E2E": 1002,
+      "E2E": 1003,
       "FINANCIAL_INTEGRITY": 955,
       "SECURITY": 365,
-      "UNIT_OR_API": 9739,
+      "UNIT_OR_API": 9744,
       "DATA_FIDELITY": 27,
       "CONTRACT": 775
     }
@@ -2310,6 +2310,30 @@
       "touchesRoles": [
         "qc"
       ]
+    },
+    {
+      "id": "TS-APP-E2E-LIVE-LIVE-D09-CRM-CALENDAR-SPEC-TS",
+      "file": "app/e2e/live/live-d09-crm-calendar.spec.ts",
+      "kind": "E2E",
+      "surface": "browser",
+      "describes": [],
+      "cases": [
+        "LIVE-D09-crm-calendar-opens-on-today-with-every-task"
+      ],
+      "caseCount": 1,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/api/v1/crm/tasks",
+          "norm": "crm/tasks"
+        },
+        {
+          "method": null,
+          "path": "/crmcalendar",
+          "norm": "crmcalendar"
+        }
+      ],
+      "touchesRoles": []
     },
     {
       "id": "TS-APP-E2E-LIVE-RA6-ESTIMATE-CREATE-SEND-SPEC-TS",
@@ -11733,7 +11757,12 @@
         "CustomerFeedback"
       ],
       "cases": [
-        "opens on the month that holds tasks and places each on its due day",
+        "opens on the current month, not on the month with the most tasks (LIVE-D09)",
+        "takes the month from the workshop clock, not from UTC",
+        "pages across the turn of the year in both directions",
+        "shows tasks past the first page of the list",
+        "lists every day of the month on a phone, where there is no grid to tap",
+        "places each task on its due day",
         "offers New Task now the collection is writable, and still links to the list",
         "creates a task through the writable collection, pre-filled on the day in view",
         "pages to the next month on demand",
@@ -11744,7 +11773,7 @@
         "folds the category ratings into the stored comment so none is dropped",
         "shows an honest empty state when there is no completed service"
       ],
-      "caseCount": 10,
+      "caseCount": 15,
       "touches": [
         {
           "method": null,
