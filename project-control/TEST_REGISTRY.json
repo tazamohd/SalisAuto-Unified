@@ -12,14 +12,14 @@
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
     "suites": 1427,
-    "cases": 13521,
+    "cases": 13527,
     "byKind": {
       "INVENTORY_INTEGRITY": 507,
       "ACCESSIBILITY": 22,
       "E2E": 1004,
       "FINANCIAL_INTEGRITY": 960,
       "SECURITY": 365,
-      "UNIT_OR_API": 9863,
+      "UNIT_OR_API": 9869,
       "DATA_FIDELITY": 27,
       "CONTRACT": 773
     }
@@ -18902,13 +18902,15 @@
         "issues an approved request from stock with its SKU, and shows a stock refusal",
         "fixes the SKU of a named request, and refuses to issue one whose wording names another part",
         "issues the named part for a request whose wording matches the catalogue",
+        "follows the recorded part through a rename: no disagreement, and it is issued by its id",
+        "lets the approver decline an approved request that has not been issued, and not approve it twice",
         "says the queue needs a live server on the fixture build",
         "shows one section at a time on a pill rail, with counts",
         "keeps all four sections and the two-column form on a desktop",
         "keeps the loading, empty and no-API states on a phone",
         "says so on a phone when the read fails"
       ],
-      "caseCount": 15,
+      "caseCount": 17,
       "touches": [],
       "touchesRoles": [
         "technician",
@@ -24586,6 +24588,7 @@
         "asks for over-receipt approval before sending overReceiptApproved",
         "tells a role that may view but not receive why it cannot",
         "issues an approved part request waiting on one of the order SKUs",
+        "issues the part the request recorded, not the SKU it had when it was raised",
         "says the server's refusal of an issue in the reader's language",
         "shows the empty state for an order with no lines",
         "shows a load error with Retry when the order cannot be read",
@@ -24617,7 +24620,7 @@
         "reads the part from ?id=",
         "with no part offers the parts to choose from rather than the first one"
       ],
-      "caseCount": 35,
+      "caseCount": 36,
       "touches": [
         {
           "method": null,
@@ -54642,6 +54645,9 @@
         "reduces on-hand by the request’s quantity through one `out` ledger row, once",
         "refuses to issue a part the request does not name, and books nothing",
         "refuses an issue when the description names another part than the SKU, and books nothing",
+        "still issues an approved request after its part is given a new name and a new SKU",
+        "refuses another part on a request that recorded its own, at the row too",
+        "does not decline a request whose part was already handed over",
         "refuses an issue that chose another part by its SKU text, and books nothing",
         "refuses an issue when the part the request names has left the catalogue, and books nothing",
         "obeys the stock rule: more than is on hand is refused and the request stays approved",
@@ -54652,7 +54658,7 @@
         "gives the queue to staff, with the approval configuration, and 404s another tenant",
         "refuses an unknown status filter"
       ],
-      "caseCount": 24,
+      "caseCount": 27,
       "touches": [
         {
           "method": "POST",

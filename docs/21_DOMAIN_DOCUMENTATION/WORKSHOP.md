@@ -12,7 +12,7 @@
 
 # Domain — Workshop operations
 
-**Status:** GENERATED · **Capability:** CAP-WORKSHOP · **Sources as of:** 2026-12-27
+**Status:** GENERATED · **Capability:** CAP-WORKSHOP · **Sources as of:** 2026-12-28
 
 ## Purpose and scope
 
@@ -486,13 +486,14 @@ stateDiagram-v2
 
 ### `JOB_PART_REQUEST_STATUS_TRANSITIONS` (job-part-request)
 
-**Declared transition table** — 4 states, 3 legal transitions, enforced for every caller.
+**Declared transition table** — 4 states, 4 legal transitions, enforced for every caller.
 
 ```mermaid
 stateDiagram-v2
   requested --> approved
   requested --> declined
   approved --> issued
+  approved --> declined
 ```
 
 ### `JOB_STATUS_TRANSITIONS` (jobCard)
