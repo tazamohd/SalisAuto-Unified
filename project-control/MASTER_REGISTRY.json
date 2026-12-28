@@ -15450,6 +15450,7 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
+        "vehicle-register",
         "vehicles"
       ],
       "crud": {

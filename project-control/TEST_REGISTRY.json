@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1456,
-    "cases": 13920,
+    "suites": 1458,
+    "cases": 13942,
     "byKind": {
       "INVENTORY_INTEGRITY": 516,
       "ACCESSIBILITY": 22,
-      "E2E": 1006,
+      "E2E": 1007,
       "FINANCIAL_INTEGRITY": 990,
       "SECURITY": 366,
-      "UNIT_OR_API": 10214,
+      "UNIT_OR_API": 10235,
       "DATA_FIDELITY": 27,
       "CONTRACT": 779
     }
@@ -3158,6 +3158,47 @@
         }
       ],
       "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-E2E-LIVE-VEHICLES-REGISTER-SPEC-TS",
+      "file": "app/e2e/live/vehicles-register.spec.ts",
+      "kind": "E2E",
+      "surface": "browser",
+      "describes": [],
+      "cases": [
+        "a car in the shop, waiting for parts and short of a paper is found by each view"
+      ],
+      "caseCount": 1,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/vehicles",
+          "norm": "vehicles"
+        },
+        {
+          "method": null,
+          "path": "/vehicles",
+          "norm": "vehicles"
+        },
+        {
+          "method": "POST",
+          "path": "/jobs",
+          "norm": "jobs"
+        },
+        {
+          "method": "POST",
+          "path": "/jobs/${job._id}/holds",
+          "norm": "jobs/*/holds"
+        },
+        {
+          "method": "POST",
+          "path": "/vehicle-documents",
+          "norm": "vehicle-documents"
+        }
+      ],
+      "touchesRoles": [
+        "parts"
+      ]
     },
     {
       "id": "TS-APP-E2E-LIVE-W7-INSPECTION-PHOTOS-SPEC-TS",
@@ -20300,23 +20341,38 @@
       "kind": "UNIT_OR_API",
       "surface": "app",
       "describes": [
-        "Vehicles board — live signals"
+        "Vehicles with a server: the row",
+        "Vehicles with a server: figures and views",
+        "Vehicles with a server: adding one"
       ],
       "cases": [
-        "shows the due reminder as next service and tags the row",
-        "tags only the vehicle whose paper ends inside 30 days",
-        "fills the figures from the server’s counts, not the page"
+        "tags a car that is in the shop, held for parts, owned by a company and short of a paper",
+        "says what is due now, what is close, and what is still ahead",
+        "shows today’s booking until the car has arrived",
+        "falls back to the recorded status when the shop is not theirs to see",
+        "draws the four figures with their splits, each a way to the cars it counts",
+        "opens on the view in the address, and says how much of the list is shown",
+        "starts again at the first page when the search changes",
+        "shows a dash, not a zero, when the figures cannot be read",
+        "offers the page for a new customer with their car beside the vehicle form",
+        "keeps both on the phone, with the next service on the card"
       ],
-      "caseCount": 3,
+      "caseCount": 10,
       "touches": [
         {
           "method": null,
           "path": "/vehicles",
           "norm": "vehicles"
+        },
+        {
+          "method": null,
+          "path": "/customers/new",
+          "norm": "customers/new"
         }
       ],
       "touchesRoles": [
-        "owner"
+        "owner",
+        "technician"
       ]
     },
     {
@@ -68629,6 +68685,64 @@
       "touchesRoles": [
         "owner",
         "customer"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-VEHICLE-REGISTER-TEST-TS",
+      "file": "server/tests/vehicle-register.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "what the list says about a vehicle",
+        "the views and the search",
+        "the figures",
+        "who may read what"
+      ],
+      "cases": [
+        "says it is in the shop and dates the last visit by the newest job card",
+        "does not take a cancelled job for a visit",
+        "marks one waiting for parts only while an open card is held for them",
+        "names the reminder that matters: due, then near, then ahead",
+        "names the paper that ends first, and says when it already has",
+        "finds today’s open booking by the plate, however it was typed",
+        "narrows over every row",
+        "finds a plate typed without its space, and a VIN",
+        "pages",
+        "refuses a view or a parameter it does not know",
+        "counts each vehicle once, and splits the shop by who stands in a bay",
+        "says nothing of the shop, the owner or bookings to a technician, and refuses the views built on them",
+        "is refused to a customer and to a visitor",
+        "never lists another organization’s vehicle"
+      ],
+      "caseCount": 14,
+      "touches": [
+        {
+          "method": "GET",
+          "path": "/vehicle-register",
+          "norm": "vehicle-register"
+        },
+        {
+          "method": "GET",
+          "path": "/vehicle-register/figures",
+          "norm": "vehicle-register/figures"
+        },
+        {
+          "method": null,
+          "path": "/vehicle-register",
+          "norm": "vehicle-register"
+        },
+        {
+          "method": null,
+          "path": "/vehicle-register/figures",
+          "norm": "vehicle-register/figures"
+        }
+      ],
+      "touchesRoles": [
+        "parts",
+        "manager",
+        "technician",
+        "customer",
+        "owner"
       ]
     },
     {
