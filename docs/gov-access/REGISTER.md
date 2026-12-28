@@ -1187,3 +1187,5 @@ port, adapter, credential, `gov_integrations` row or endpoint was added.
 **Manual call logging and finding a caller by number (API-009), checked, 2026-12-27** — none found, none added; no row in the table above changed. A call is still typed in by hand and nothing dials or rings (G-17 is untouched). The number search uses the phone key the customer record already holds (**G-07**), and stores nothing new.
 
 **CRM calendar, demo edits and registration consent (LIVE-D09, SAL-05, SAL-17), checked, 2026-12-27** — none found, none added; no row in the table above changed.
+
+**Phone sign-in and its code step (BOARD-001, BOARD-002), checked, 2026-12-28** — none found, none added; no row in the table above changed. Codes still go through the message transport the server already has, and the live test reads them from the development log.
