@@ -3493,4 +3493,5 @@ export const AR_OVERRIDES_1: Record<string, string> = {
   "Recorded result": "النتيجة المسجلة",
   "Not passed": "لم يجتز",
   "This result has already been recorded and cannot be changed here.": "تم تسجيل هذه النتيجة بالفعل ولا يمكن تغييرها هنا.",
+  "The number looks right.": "رقم صحيح.",
 }

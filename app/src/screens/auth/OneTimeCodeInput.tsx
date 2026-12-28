@@ -22,6 +22,7 @@ export function OneTimeCodeInput({
   invalid,
   disabled,
   id,
+  describedBy,
 }: {
   value: string
   onChange: (next: string) => void
@@ -34,14 +35,24 @@ export function OneTimeCodeInput({
   invalid?: boolean
   disabled?: boolean
   id?: string
+  /** Ids of the text that explains the field: where the code went, and what
+   *  was wrong with the last one. */
+  describedBy?: string
 }) {
   const [focused, setFocused] = useState(false)
+  const inputRef = useRef<HTMLInputElement>(null)
   const completeRef = useRef(onComplete)
   completeRef.current = onComplete
 
   useEffect(() => {
     if (value.length === length) completeRef.current?.(value)
   }, [value, length])
+
+  /* A field disabled while the code was checked has lost focus. When the code
+   * was refused the next thing typed is another one, so focus comes back. */
+  useEffect(() => {
+    if (autoFocus && invalid && !disabled) inputRef.current?.focus()
+  }, [autoFocus, invalid, disabled])
 
   const sanitise = (raw: string) => raw.replace(/\D/g, '').slice(0, length)
 
@@ -83,6 +94,7 @@ export function OneTimeCodeInput({
         })}
       </div>
       <input
+        ref={inputRef}
         id={id}
         value={value}
         onChange={(event) => onChange(sanitise(event.target.value))}
@@ -98,6 +110,7 @@ export function OneTimeCodeInput({
         disabled={disabled}
         aria-label={label}
         aria-invalid={invalid || undefined}
+        aria-describedby={describedBy}
         data-testid="one-time-code"
         // Transparent, over the cells: focusable and tappable, never seen.
         className="absolute inset-0 h-full w-full cursor-text bg-transparent text-transparent caret-transparent opacity-0 outline-none"
