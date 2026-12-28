@@ -18,19 +18,23 @@
  *
  *  The screen is the finance lane's read of a procurement document: the
  *  accountant may open an order (`procurement:v`), and the order it sits
- *  behind is the one a bill clears. Raising, approving and receiving an order
- *  stay where they are — the procurement screen owns them. */
+ *  behind is the one a bill clears. Raising and approving an order stay on the
+ *  procurement screen; receiving opens the goods receipt, for a role that may
+ *  receive and an order that can be received against. */
 import { useQuery } from '@tanstack/react-query'
-import { Link, useSearchParams } from 'react-router'
+import { Link, useNavigate, useSearchParams } from 'react-router'
 import type { ReactNode } from 'react'
 import { Badge } from '@/components/ui/Badge'
+import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 import { DataTable, EmptyState, type Column } from '@/components/ui/DataTable'
+import { Icon } from '@/components/ui/Icon'
 import { Money } from '@/components/ui/Money'
 import { ErrorState, Loading } from '@/components/ui/States'
 import { DetailPage, type DetailSection, type DetailStat } from '@/components/shell/DetailPage'
 import { MobileCardHeader, MobileCardRow } from '@/components/shell/MobileShell'
 import { usePreferences } from '@/providers/PreferencesProvider'
+import { useSession } from '@/providers/SessionProvider'
 import { useRecord } from '@/data/useCollection'
 import { DeliveryBranch } from '@/components/ui/RecordLabel'
 import { useIsMobile } from '@/lib/useMediaQuery'
@@ -40,6 +44,7 @@ import {
   type PurchaseOrderLineRow,
   type PurchaseOrderRow,
 } from '@/data/repository'
+import { mayReceiveGoods, goodsReceiptPath } from '@/screens/network/receivable'
 import { JournalItemsPanel } from './journal-items-panel'
 
 /** The order's status, as a pill. Odoo words these differently; ours are the
@@ -77,6 +82,8 @@ function useOrderLines(order: PurchaseOrderRow | undefined) {
 export function PurchaseOrderDetail() {
   const { t, rtl } = usePreferences()
   const isMobile = useIsMobile()
+  const navigate = useNavigate()
+  const { can } = useSession()
   const [params] = useSearchParams()
   const orderId = params.get('id')
 
@@ -144,7 +151,7 @@ export function PurchaseOrderDetail() {
       ),
     },
     {
-      header: 'Ordered',
+      header: 'Ordered qty',
       cell: (line) => (
         <span className="font-mono text-[13px] text-body" dir="ltr">
           {line.qty}
@@ -237,7 +244,7 @@ export function PurchaseOrderDetail() {
                       {line.partSku ?? '—'}
                     </span>
                   </MobileCardRow>
-                  <MobileCardRow label={t('Ordered')}>
+                  <MobileCardRow label={t('Ordered qty')}>
                     <span className="font-mono" dir="ltr">
                       {line.qty}
                     </span>
@@ -311,6 +318,14 @@ export function PurchaseOrderDetail() {
         { icon: 'Calendar', label: t('Expected date'), value: order.expectedAt ? order.expectedAt.slice(0, 10) : '—', code: true },
       ]}
       summary={stats}
+      actions={
+        mayReceiveGoods(order.status, can) ? (
+          <Button onClick={() => navigate(goodsReceiptPath(order.code))}>
+            <Icon name="PackageCheck" size={16} />
+            {t('Receive goods')}
+          </Button>
+        ) : undefined
+      }
       tabs={[
         { id: 'products', label: 'Products', icon: 'Package' },
         { id: 'journal', label: 'Journal Items', icon: 'BookOpen' },

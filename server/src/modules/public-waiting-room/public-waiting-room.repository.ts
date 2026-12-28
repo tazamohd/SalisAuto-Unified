@@ -4,7 +4,7 @@
  *  context by the service, and returns rows, or `undefined` when nothing
  *  matched. The selects name only the columns a public screen may show.
  */
-import { and, asc, eq, inArray, isNull, sql } from 'drizzle-orm'
+import { and, asc, eq, inArray, isNull, ne, sql } from 'drizzle-orm'
 import { jobCards, receptionQueueEntries, waitingRoomDisplays } from '../../db/schema'
 import type { Tx } from '../../db/tenant'
 
@@ -29,7 +29,14 @@ export function listBoardJobs(tx: Tx, branchId: string, stages: readonly string[
   return tx
     .select({ code: jobCards.code, stage: jobCards.stage })
     .from(jobCards)
-    .where(and(eq(jobCards.branchId, branchId), isNull(jobCards.deletedAt), inArray(jobCards.stage, [...stages])))
+    .where(
+      and(
+        eq(jobCards.branchId, branchId),
+        isNull(jobCards.deletedAt),
+        ne(jobCards.status, 'cancelled'),
+        inArray(jobCards.stage, [...stages]),
+      ),
+    )
     .orderBy(asc(jobCards.createdAt))
     .limit(limit)
 }

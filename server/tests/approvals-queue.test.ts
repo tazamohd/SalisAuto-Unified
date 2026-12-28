@@ -18,8 +18,11 @@
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import type { RoleId } from '@salis/contract'
+import { eq, sql } from 'drizzle-orm'
+import { ulid } from 'ulid'
 import { withAuthPlane } from '../src/auth/context'
-import { insertUser, principalId, startHarness, type Harness } from './harness'
+import { jobCards, jobPartRequests } from '../src/db/schema'
+import { SEED, insertUser, principalId, startHarness, type Harness } from './harness'
 
 let harness: Harness
 
@@ -56,6 +59,7 @@ interface ApprovalRow {
   rejectPath: string | null
   approveBody: Record<string, string> | null
   rejectBody: Record<string, string> | null
+  rejectReasonField: 'reason' | 'note'
   submittedBy: string | null
   approval: { canApprove: boolean; ceilingHalalas: number | null; withinCeiling: boolean; isSubmitter: boolean }
 }
@@ -414,6 +418,32 @@ describe('GET /approvals carries leave requests and contract revisions for whoev
     }
   })
 
+  it('nobody decides their own leave: the queue says so and the decision refuses it', async () => {
+    const id = await fileLeave('My own leave')
+    const row = (await queueFor('hr')).rows.find((r) => r.entityId === id)!
+    expect(row.approval).toMatchObject({ canApprove: true, isSubmitter: false })
+    const link = (userId: string | null) =>
+      harness.handle.db.transaction(async (tx) => {
+        await tx.execute(sql`select set_config('app.org_id', ${SEED.orgId}, true), set_config('app.scope', 'all', true)`)
+        const done = await tx.execute(sql`
+          update employees set user_id = ${userId}
+          where org_id = ${SEED.orgId} and id = (select employee_id from leave_requests where id = ${id}) returning id`)
+        expect(done).toHaveLength(1)
+      })
+    await link(principalId('hr'))
+    try {
+      const own = (await queueFor('hr')).rows.find((r) => r.entityId === id)!
+      expect(own.approval).toMatchObject({ canApprove: false, isSubmitter: true })
+      const hr = await harness.token('hr')
+      expect((await post(`/${own.approvePath}`, hr)).statusCode).toBe(403)
+      expect((await post(`/${own.rejectPath}`, hr, { reason: 'No' })).statusCode).toBe(403)
+      /* Still open for someone else to decide. */
+      expect((await queueFor('owner')).rows.find((r) => r.entityId === id)?.approval).toMatchObject({ canApprove: true, isSubmitter: false })
+    } finally {
+      await link(null)
+    }
+  })
+
   it('the paths a leave row names approve one request and reject another', async () => {
     const [first, second] = [await fileLeave('First'), await fileLeave('Second')]
     const hr = await harness.token('hr')
@@ -494,5 +524,150 @@ describe('GET /approvals carries leave requests and contract revisions for whoev
     const queue = await queueFor('manager')
     expect(queue.rows.find((r) => r.entityId === noted)!.note).toBe('For the elite fleet')
     expect(queue.rows.find((r) => r.entityId === plain)!.note).toBeNull()
+  })
+})
+
+/* ------------------------------------------------- expenses and part requests */
+
+describe('GET /approvals carries pending expenses and undecided part requests', () => {
+  /** Records an expense as the owner, so the accountant is not its submitter. */
+  async function recordExpense(role: RoleId = 'owner', amountHalalas = 90_000): Promise<string> {
+    const res = await post('/accounting/expenses', await harness.token(role), {
+      expenseDate: '2026-07-01',
+      category: 'Utilities',
+      vendor: 'Saudi Electricity Company',
+      amountHalalas,
+    })
+    expect(res.statusCode, res.body).toBe(201)
+    return (res.json() as { _id: string })._id
+  }
+
+  /** An undecided part request on a job of this organization. */
+  async function raisePartRequest(requestedBy: string = SEED.techUserId): Promise<string> {
+    const id = ulid()
+    await withAuthPlane(harness.handle.db, async (tx) => {
+      const [job] = await tx
+        .select()
+        .from(jobCards)
+        .where(eq(jobCards.branchId, SEED.mainBranchId))
+        .limit(1)
+      if (!job) throw new Error('the seed holds no job card')
+      await tx.insert(jobPartRequests).values({
+        id,
+        orgId: SEED.orgId,
+        branchId: SEED.mainBranchId,
+        code: `JPR-${id.slice(-6)}`,
+        jobCardId: job.id,
+        jobCode: job.code,
+        vehicleLabel: job.vehicleLabel,
+        technicianName: 'Saeed',
+        requestedBy,
+        description: 'Brake pads',
+        qty: 2,
+        reason: 'Worn to the backing plate',
+        status: 'requested',
+        createdBy: requestedBy,
+        updatedBy: requestedBy,
+      })
+    })
+    return id
+  }
+
+  const rowIn = (queue: Queue, id: string) => queue.rows.find((r) => r.entityId === id)
+
+  async function setApprovers(value: string[]): Promise<void> {
+    const res = await harness.app.inject({
+      method: 'PUT',
+      url: '/api/v1/org-decisions/inventory.partRequestApproverRoles',
+      ...json(await harness.token('owner'), { value }),
+    })
+    expect(res.statusCode, res.body).toBe(200)
+  }
+
+  /* A decision, and a request, name a `users` row. */
+  beforeAll(async () => {
+    await withAuthPlane(harness.handle.db, (tx) => insertUser(tx, { id: principalId('manager'), role: 'manager' }))
+  })
+
+  it('offers a part request to nobody while the organization has not named its approvers (D-096)', async () => {
+    const id = await raisePartRequest()
+    for (const role of ['owner', 'manager', 'parts'] as const) {
+      expect(rowIn(await queueFor(role), id)!.approval.canApprove, role).toBe(false)
+    }
+    await setApprovers(['owner', 'manager', 'parts'])
+    expect(rowIn(await queueFor('parts'), id)!.approval.canApprove).toBe(true)
+  })
+
+  it('shows a pending expense with its amount, no reject path, and approves it at its own route', async () => {
+    const id = await recordExpense()
+    const row = rowIn(await queueFor('accountant'), id)!
+    expect(row).toMatchObject({
+      kind: 'expense',
+      module: 'expenses',
+      party: 'Saudi Electricity Company',
+      subject: 'Utilities',
+      amountHalalas: 90_000,
+      rejectPath: null,
+      approval: { canApprove: true, withinCeiling: true, isSubmitter: false },
+    })
+    const approved = await post(`/${row.approvePath}`, await harness.token('accountant'), {})
+    expect(approved.statusCode, approved.body).toBe(200)
+    expect(rowIn(await queueFor('accountant'), id)).toBeUndefined()
+  })
+
+  it('answers an expense the way its approve route does: recorder, ceiling and authority', async () => {
+    const small = await recordExpense()
+    /* Over the accountant's SAR 25,000. */
+    const large = await recordExpense('owner', 2_600_000)
+
+    expect(rowIn(await queueFor('owner'), small)!.approval).toMatchObject({ isSubmitter: true, canApprove: false })
+    expect(rowIn(await queueFor('accountant'), large)!.approval).toMatchObject({ withinCeiling: false, canApprove: false })
+    /* `expenses:vx`: the manager sees it wait and may not decide it. */
+    const seen = rowIn(await queueFor('manager'), small)!
+    expect(seen.approval).toMatchObject({ isSubmitter: false, canApprove: false })
+    const refused = await post(`/${seen.approvePath}`, await harness.token('manager'), {})
+    expect(refused.statusCode).toBe(403)
+    /* No `expenses:v`, no row. */
+    expect(rowIn(await queueFor('advisor'), small)).toBeUndefined()
+  })
+
+  it('shows an undecided part request, without an amount, to whoever may read the job', async () => {
+    const id = await raisePartRequest()
+    const decider = rowIn(await queueFor('parts'), id)!
+    expect(decider).toMatchObject({
+      kind: 'part_request',
+      party: 'Saeed',
+      amountHalalas: null,
+      note: 'Worn to the backing plate',
+      rejectReasonField: 'note',
+      approval: { canApprove: true, isSubmitter: false },
+    })
+    expect(decider.subject).toContain('Brake pads × 2')
+    /* An advisor reads job cards and is not a D-096 approver role. */
+    expect(rowIn(await queueFor('advisor'), id)!.approval).toMatchObject({ canApprove: false, isSubmitter: false })
+    /* `jobcards: ''`. */
+    expect(rowIn(await queueFor('hr'), id)).toBeUndefined()
+  })
+
+  it('never lets the person who asked for the part decide it', async () => {
+    const id = await raisePartRequest(principalId('manager'))
+    const mine = rowIn(await queueFor('manager'), id)!
+    expect(mine.approval).toMatchObject({ isSubmitter: true, canApprove: false })
+    const refused = await post(`/${mine.approvePath}`, await harness.token('manager'), {})
+    expect(refused.statusCode).toBe(403)
+  })
+
+  it('the paths and reason field a part request names decide it, both ways', async () => {
+    const [first, second] = [await raisePartRequest(), await raisePartRequest()]
+    const token = await harness.token('manager')
+    const queue = await queueFor('manager')
+    const approved = await post(`/${rowIn(queue, first)!.approvePath}`, token, {})
+    expect(approved.statusCode, approved.body).toBe(200)
+    const row = rowIn(queue, second)!
+    const declined = await post(`/${row.rejectPath}`, token, { [row.rejectReasonField]: 'Use the stock on the shelf' })
+    expect(declined.statusCode, declined.body).toBe(200)
+    const after = await queueFor('manager')
+    expect(rowIn(after, first)).toBeUndefined()
+    expect(rowIn(after, second)).toBeUndefined()
   })
 })

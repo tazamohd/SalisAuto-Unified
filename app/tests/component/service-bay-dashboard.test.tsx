@@ -164,6 +164,15 @@ describe('ServiceBayDashboard', () => {
     for (const fabricated of ['Avg', 'min in bay', 'Utilization']) expect(container.textContent).not.toContain(fabricated)
   })
 
+  it.each([['advisor', true], ['technician', false]] as const)('offers the %s the car moves: %s', async (role, offered) => {
+    live.api = serve()
+    renderWithProviders(<ServiceBayDashboard />, { role })
+    expect(await screen.findByText('Laser head recalibration')).toBeInTheDocument()
+    for (const name of [/Move Car Into Bay/, /Take Car Out/]) {
+      expect(screen.queryAllByRole('button', { name }).length > 0, String(name)).toBe(offered)
+    }
+  })
+
   it('shows the loading state while the board is read, and the error state when it fails', async () => {
     live.api = serve({ bayBoard: () => new Promise(() => {}) })
     const { ServiceBayDashboard } = await import('@/screens/workshop-ops/ServiceBayDashboard')

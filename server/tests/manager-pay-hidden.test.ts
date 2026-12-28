@@ -41,7 +41,7 @@ beforeAll(async () => {
   await withAuthPlane(h.handle.db, (tx) => insertUser(tx, { id: principalId('hr'), role: 'hr', name: 'HR Tester' }))
   const employees = (await call('hr', 'GET', '/employees?pageSize=1')).json() as { rows: Row[] }
   employeeId = employees.rows[0]!._id as string
-  const run = await call('hr', 'POST', '/payroll/runs', { period: '2044-03' })
+  const run = await call('hr', 'POST', '/payroll/runs', { period: '2024-03' })
   expect(run.statusCode, run.body).toBe(201)
   runId = (run.json() as Row)._id as string
   const line = await call('hr', 'POST', '/payroll/lines', {
@@ -49,7 +49,7 @@ beforeAll(async () => {
   })
   expect(line.statusCode, line.body).toBe(201)
   lineId = (line.json() as Row)._id as string
-  const posted = await call('hr', 'POST', `/payroll/runs/${runId}/post`)
+  const posted = await call('owner', 'POST', `/payroll/runs/${runId}/post`)
   expect(posted.statusCode, posted.body).toBe(200)
 }, 120_000)
 

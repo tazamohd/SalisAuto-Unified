@@ -271,6 +271,18 @@ export const ORG_DECISIONS = {
    * until it switches a gate off. Each key is read by the
    * `POST /jobs/:id/transition` gate and by the automatic moves, through
    * `readStageGatePolicy`, so the two cannot disagree. */
+  'workshop.gateCheckInComplete': {
+    schema: z.boolean(),
+    module: 'settings',
+    decision: 'D-230',
+    description: 'Whether a job card cannot leave check-in until the odometer, the fuel level and a complaint are recorded.',
+  },
+  'workshop.gateInspectionComplete': {
+    schema: z.boolean(),
+    module: 'settings',
+    decision: 'D-231',
+    description: 'Whether a job card cannot leave inspection until every point on the inspection checklist has a result.',
+  },
   'workshop.gateFindingsReviewed': {
     schema: z.boolean(),
     module: 'settings',

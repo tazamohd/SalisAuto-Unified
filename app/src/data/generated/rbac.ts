@@ -1322,6 +1322,9 @@ export const RBAC_UNGATED: readonly string[] = [
  * every role holding `portalcustomer:v` also holds `estimates:v`, so no role
  * is listed a screen whose read answers 403. Signing goes through
  * `CustomerApproval`'s one-time-code routes, which check the caller there. */
+// "Accounts-Receivable" is `accounting`, not `invoices`: it totals what every
+// customer owes, and an advisor or the front desk holds `invoices` to bill one
+// customer at a time. No grant moves; the summary route is unchanged.
 export const SCREEN_MODULE: Record<string, string> = {
   "TechnicianPortal": "portaltech",
   "TechnicianPortal.JobDetail": "portaltech",
@@ -1687,7 +1690,7 @@ export const SCREEN_MODULE: Record<string, string> = {
   "Financial-Settings": "accounting",
   "Contract-Management": "accounting",
   "Smart-Contracts": "accounting",
-  "Accounts-Receivable": "invoices",
+  "Accounts-Receivable": "accounting",
   "Sales-Management": "invoices",
   "Compliance-Management": "compliance",
   "Environmental-Compliance": "compliance",

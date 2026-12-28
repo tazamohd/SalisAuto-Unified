@@ -2,6 +2,7 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { App } from './App'
 import { initialLanguage, preloadArabic } from './providers/PreferencesProvider'
+import { reloadOnMissingChunk } from './lib/app-update'
 import { initServiceWorker } from './lib/service-worker'
 import './styles/index.css'
 
@@ -9,6 +10,9 @@ const container = document.getElementById('root')
 if (!container) throw new Error('#root not found')
 
 const root = createRoot(container)
+
+/* Before anything lazy is asked for. */
+reloadOnMissingChunk()
 
 function mount(): void {
   root.render(

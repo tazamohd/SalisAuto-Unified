@@ -1,17 +1,24 @@
 import { describe, expect, it } from 'vitest'
 import { JOB_STAGE_TRANSITIONS } from '../src/entities/jobCard'
+import { INSPECTION_CHECKLIST, INSPECTION_POINT_COUNT } from '../src/entities/inspection-points'
 import { ORG_DECISIONS } from '../src/entities/org-decisions'
 import {
   NO_STAGE_GATE_FACTS,
   STAGE_GATE_DECISIONS,
   checkStageGates,
+  checkJobCancellable,
   checkStageTransition,
+  isWaivableStageGate,
+  missingCheckInItems,
+  missingInspectionPoints,
   mayCloseJobByHand,
   type StageGatePolicy,
 } from '../src/rules/workshop'
 
 /** The workshop flow's stage gates (phase 2), judged without a database. */
 const ALL_ON: StageGatePolicy = {
+  checkInComplete: true,
+  inspectionComplete: true,
   findingsReviewed: true,
   customerApproval: true,
   workDone: true,
@@ -20,6 +27,8 @@ const ALL_ON: StageGatePolicy = {
   qcRecorded: true,
 }
 const ALL_OFF: StageGatePolicy = {
+  checkInComplete: false,
+  inspectionComplete: false,
   findingsReviewed: false,
   customerApproval: false,
   workDone: false,
@@ -115,5 +124,61 @@ describe('closing a job card by hand', () => {
     expect(['owner', 'manager', 'advisor'].every((role) => mayCloseJobByHand(role as 'owner'))).toBe(true)
     expect(mayCloseJobByHand('qc')).toBe(false)
     expect(mayCloseJobByHand('technician')).toBe(false)
+  })
+})
+
+describe('a check-in and an inspection must be recorded before the card moves on', () => {
+  const findings = INSPECTION_CHECKLIST.flatMap((c) => c.items.map((item) => ({ category: c.label as string, item: item as string })))
+
+  it('needs the odometer, the fuel level and a complaint, and takes zero as a reading', () => {
+    expect(missingCheckInItems({}).map((m) => m.en)).toEqual(['Odometer Reading', 'Fuel Level', "Customer's complaint"])
+    expect(missingCheckInItems({ odometerKm: 0, fuelEighths: 0, complaint: 'Noise' })).toEqual([])
+    expect(missingCheckInItems({ odometerKm: 0, fuelEighths: 0, reportedIssues: 'Noise', complaint: ' ' })).toEqual([])
+    expect(missingCheckInItems({ odometerKm: 0, fuelEighths: 0, reportedIssues: ' ' })).toHaveLength(1)
+  })
+
+  it('names what is missing in both languages, and honours the switch', () => {
+    const missing = facts({ checkInMissing: missingCheckInItems({ odometerKm: 5 }) })
+    const refused = checkStageGates('checkin', 'inspection', ALL_ON, missing)
+    expect(refused?.field).toBe('checkInComplete')
+    expect(refused?.messages?.en).toContain('Fuel Level')
+    expect(refused?.messages?.ar).toContain('مستوى الوقود')
+    expect(checkStageGates('checkin', 'inspection', ALL_OFF, missing)).toBeNull()
+  })
+
+  it('counts distinct checklist points, not rows', () => {
+    expect(INSPECTION_POINT_COUNT).toBe(21)
+    expect(missingInspectionPoints(findings)).toEqual([])
+    const repeated = Array.from({ length: 30 }, () => findings[0]!)
+    expect(missingInspectionPoints(repeated)).toHaveLength(20)
+    expect(missingInspectionPoints([{ category: 'Walkaround', item: 'Oil Level' }])).toHaveLength(21)
+    expect(missingInspectionPoints([]).every((point) => /[\u0600-\u06FF]/.test(point.ar))).toBe(true)
+  })
+
+  it('judges what cannot be waived before what can', () => {
+    const both = facts({ findingsAwaitingCheck: 1, inspectionMissing: missingInspectionPoints([]) })
+    expect(checkStageGates('inspection', 'estimate', ALL_ON, both)?.field).toBe('findingsReviewed')
+    expect(isWaivableStageGate('findingsReviewed')).toBe(false)
+    expect(isWaivableStageGate('customerApproval')).toBe(false)
+    expect(isWaivableStageGate('inspectionComplete')).toBe(true)
+  })
+})
+
+describe('checkJobCancellable', () => {
+  const clean = { stage: 'repair', status: 'in_progress', invoices: 0, payments: 0, issuedParts: 0, liveTimers: 0, signedEstimates: 0 }
+
+  it('allows a card nothing was done on, up to repair', () => {
+    for (const stage of ['checkin', 'inspection', 'estimate', 'repair']) {
+      expect(checkJobCancellable({ ...clean, stage })).toBeNull()
+    }
+    for (const stage of ['qc', 'delivery', 'invoiced', 'closed']) {
+      expect(checkJobCancellable({ ...clean, stage })?.field).toBe('stage')
+    }
+  })
+
+  it('refuses each record that must be kept, naming it', () => {
+    for (const field of ['invoices', 'payments', 'issuedParts', 'liveTimers', 'signedEstimates'] as const) {
+      expect(checkJobCancellable({ ...clean, [field]: 1 })?.field).toBe(field)
+    }
   })
 })

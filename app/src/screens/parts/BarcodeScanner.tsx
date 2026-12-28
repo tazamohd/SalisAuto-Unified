@@ -4,7 +4,8 @@ import { ScanButton } from '@/components/ui/CameraCapture'
 import { Card } from '@/components/ui/Card'
 import { Icon } from '@/components/ui/Icon'
 import { Input } from '@/components/ui/Input'
-import { Money, parseSar } from '@/components/ui/Money'
+import { Money } from '@/components/ui/Money'
+import { priceHalalasOf } from '../feature/inventory/part-row'
 import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { MobilePageHeader } from '@/components/shell/MobileShell'
 import { PageHeader } from '@/components/ui/PageHeader'
@@ -146,8 +147,7 @@ export function BarcodeScanner() {
 
 function PartMatch({ part }: { part: Part }) {
   const { t } = usePreferences()
-  const priceSar =
-    typeof part.priceHalalas === 'number' ? part.priceHalalas / 100 : parseSar(part.price)
+  const priceHalalas = priceHalalasOf(part)
   return (
     <Card className="flex flex-col gap-3 p-4" role="status" data-testid="part-match">
       <div className="flex items-center gap-3">
@@ -172,12 +172,14 @@ function PartMatch({ part }: { part: Part }) {
             {part.zoneCode ?? '—'}
           </dd>
         </div>
-        <div>
-          <dt className="text-muted">{t('Price')}</dt>
-          <dd className="text-sm text-heading">
-            <Money sar={priceSar} />
-          </dd>
-        </div>
+        {priceHalalas === null ? null : (
+          <div>
+            <dt className="text-muted">{t('Price')}</dt>
+            <dd className="text-sm text-heading">
+              <Money halalas={priceHalalas} />
+            </dd>
+          </div>
+        )}
       </dl>
     </Card>
   )

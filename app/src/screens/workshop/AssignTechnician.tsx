@@ -1,5 +1,6 @@
 import { useId, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { isOwnWorkScope } from '@contract'
 import { Button } from '@/components/ui/Button'
 import { Icon } from '@/components/ui/Icon'
 import { Input } from '@/components/ui/Input'
@@ -67,13 +68,13 @@ export function AssignTechnicianControl({
 }) {
   const Heading = headingLevel === 2 ? 'h2' : 'h3'
   const { t } = usePreferences()
-  const { can } = useSession()
+  const { can, roleMeta } = useSession()
   const client = useQueryClient()
   const searchId = useId()
   const pickId = useId()
   const minutesId = useId()
   const jobRef = job._id ?? job.id
-  const allowed = isLive && can('jobcards', 'e')
+  const allowed = isLive && can('jobcards', 'e') && !isOwnWorkScope(roleMeta.scope)
 
   const advice = useQuery({
     queryKey: adviceKey(jobRef),

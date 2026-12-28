@@ -9,14 +9,14 @@
   ],
   "handEdit": "Never. Edit the source, then regenerate.",
   "totals": {
-    "endpoints": 1686,
+    "endpoints": 1688,
     "generated": 773,
-    "explicit": 913,
+    "explicit": 915,
     "unauthenticated": 37,
-    "withPermissionGuard": 1567,
+    "withPermissionGuard": 1569,
     "withOtherNamedGuard": 26,
     "idempotent": 22,
-    "withTests": 1682
+    "withTests": 1684
   },
   "collections": [
     {
@@ -5359,6 +5359,7 @@
       ],
       "capability": "CAP-ACCOUNTING",
       "tests": [
+        "TS-SERVER-TESTS-APPROVALS-QUEUE-TEST-TS",
         "TS-SERVER-TESTS-COLLECTIONS-READS-OFFICE-TEST-TS",
         "TS-SERVER-TESTS-COLLECTIONS-TEST-TS",
         "TS-SERVER-TESTS-EXPENSE-PERMISSION-OVERRIDES-TEST-TS",
@@ -10840,7 +10841,8 @@
       ],
       "capability": "CAP-WORKSHOP",
       "tests": [
-        "TS-SERVER-TESTS-AI-RECOMMEND-TEST-TS"
+        "TS-SERVER-TESTS-AI-RECOMMEND-TEST-TS",
+        "TS-SERVER-TESTS-FIELD-ACCESS-TEST-TS"
       ]
     },
     {
@@ -10873,7 +10875,8 @@
       ],
       "capability": "CAP-WORKSHOP",
       "tests": [
-        "TS-SERVER-TESTS-AI-RECOMMEND-TEST-TS"
+        "TS-SERVER-TESTS-AI-RECOMMEND-TEST-TS",
+        "TS-SERVER-TESTS-FIELD-ACCESS-TEST-TS"
       ]
     },
     {
@@ -11136,7 +11139,8 @@
       ],
       "capability": "CAP-WORKSHOP",
       "tests": [
-        "TS-SERVER-TESTS-AI-RECOMMEND-TEST-TS"
+        "TS-SERVER-TESTS-AI-RECOMMEND-TEST-TS",
+        "TS-SERVER-TESTS-FIELD-ACCESS-TEST-TS"
       ]
     },
     {
@@ -15310,21 +15314,20 @@
       "path": "/api/v1/branded-documents",
       "source": "server/src/routes/branded-documents.ts",
       "kind": "EXPLICIT",
-      "domain": "platform",
+      "domain": "admin",
       "purpose": null,
       "authentication": "Bearer access token (required)",
-      "permissionModule": null,
-      "permissionAction": null,
+      "permissionModule": "admin",
+      "permissionAction": "v",
       "guards": [
         {
+          "kind": "permission",
+          "module": "admin",
+          "action": "v",
+          "via": "requireDocument"
+        },
+        {
           "kind": "scope-refusal"
-        },
-        {
-          "kind": "tenant-scoped"
-        },
-        {
-          "kind": "local-guard-helper",
-          "helper": "staffOnly"
         }
       ],
       "requiresApproval": false,
@@ -15339,7 +15342,8 @@
       ],
       "capability": "CAP-PLATFORM",
       "tests": [
-        "TS-SERVER-TESTS-BRAND-PROFILE-TEST-TS"
+        "TS-SERVER-TESTS-BRAND-PROFILE-TEST-TS",
+        "TS-SERVER-TESTS-FIELD-ACCESS-TEST-TS"
       ]
     },
     {
@@ -15351,13 +15355,14 @@
       "domain": "platform",
       "purpose": null,
       "authentication": "Bearer access token (required)",
-      "permissionModule": "(dynamic: MODULE_FOR_KIND[input.kind])",
-      "permissionAction": "c",
+      "permissionModule": "(dynamic: MODULE_FOR_KIND[kind])",
+      "permissionAction": null,
       "guards": [
         {
           "kind": "permission",
-          "module": "(dynamic: MODULE_FOR_KIND[input.kind])",
-          "action": "c"
+          "module": "(dynamic: MODULE_FOR_KIND[kind])",
+          "action": null,
+          "via": "requireDocument"
         },
         {
           "kind": "scope-refusal"
@@ -15381,7 +15386,8 @@
       ],
       "capability": "CAP-PLATFORM",
       "tests": [
-        "TS-SERVER-TESTS-BRAND-PROFILE-TEST-TS"
+        "TS-SERVER-TESTS-BRAND-PROFILE-TEST-TS",
+        "TS-SERVER-TESTS-FIELD-ACCESS-TEST-TS"
       ]
     },
     {
@@ -15393,12 +15399,12 @@
       "domain": "platform",
       "purpose": null,
       "authentication": "Bearer access token (required)",
-      "permissionModule": "(dynamic: MODULE_FOR_KIND[row.kind as BrandedKind])",
+      "permissionModule": "(dynamic: MODULE_FOR_KIND[kind])",
       "permissionAction": null,
       "guards": [
         {
           "kind": "permission",
-          "module": "(dynamic: MODULE_FOR_KIND[row.kind as BrandedKind])",
+          "module": "(dynamic: MODULE_FOR_KIND[kind])",
           "action": null,
           "via": "archived"
         },
@@ -15430,12 +15436,12 @@
       "domain": "platform",
       "purpose": null,
       "authentication": "Bearer access token (required)",
-      "permissionModule": "(dynamic: MODULE_FOR_KIND[row.kind as BrandedKind])",
+      "permissionModule": "(dynamic: MODULE_FOR_KIND[kind])",
       "permissionAction": null,
       "guards": [
         {
           "kind": "permission",
-          "module": "(dynamic: MODULE_FOR_KIND[row.kind as BrandedKind])",
+          "module": "(dynamic: MODULE_FOR_KIND[kind])",
           "action": null,
           "via": "archived"
         },
@@ -15469,13 +15475,14 @@
       "domain": "platform",
       "purpose": null,
       "authentication": "Bearer access token (required)",
-      "permissionModule": "(dynamic: MODULE_FOR_KIND[input.kind])",
-      "permissionAction": "v",
+      "permissionModule": "(dynamic: MODULE_FOR_KIND[kind])",
+      "permissionAction": null,
       "guards": [
         {
           "kind": "permission",
-          "module": "(dynamic: MODULE_FOR_KIND[input.kind])",
-          "action": "v"
+          "module": "(dynamic: MODULE_FOR_KIND[kind])",
+          "action": null,
+          "via": "requireDocument"
         },
         {
           "kind": "scope-refusal"
@@ -15490,6 +15497,7 @@
       "validates": true,
       "contracts": [
         "brand-profile.BrandedDocumentPreview",
+        "brand-profile.BrandedKind",
         "brand-profile.BrandedLocale",
         "brand-profile.brandedDocumentRequest",
         "brand-profile.renderBrandedDocument",
@@ -15497,7 +15505,8 @@
       ],
       "capability": "CAP-PLATFORM",
       "tests": [
-        "TS-SERVER-TESTS-BRAND-PROFILE-TEST-TS"
+        "TS-SERVER-TESTS-BRAND-PROFILE-TEST-TS",
+        "TS-SERVER-TESTS-FIELD-ACCESS-TEST-TS"
       ]
     },
     {
@@ -16222,6 +16231,7 @@
       "tests": [
         "TS-SERVER-TESTS-CANNED-JOBS-TEST-TS",
         "TS-SERVER-TESTS-COLLECTIONS-READS-OFFICE-TEST-TS",
+        "TS-SERVER-TESTS-FIELD-ACCESS-TEST-TS",
         "TS-SERVER-TESTS-PROOF-ACTIONS-1-TEST-TS"
       ]
     },
@@ -16259,6 +16269,7 @@
       "tests": [
         "TS-SERVER-TESTS-CANNED-JOBS-TEST-TS",
         "TS-SERVER-TESTS-COLLECTIONS-READS-OFFICE-TEST-TS",
+        "TS-SERVER-TESTS-FIELD-ACCESS-TEST-TS",
         "TS-SERVER-TESTS-LINE-QUANTITY-TEST-TS",
         "TS-SERVER-TESTS-WORKSHOP-OPS-TEST-TS"
       ]
@@ -16301,6 +16312,7 @@
       "capability": "CAP-WORKSHOP",
       "tests": [
         "TS-SERVER-TESTS-COLLECTIONS-READS-OFFICE-TEST-TS",
+        "TS-SERVER-TESTS-FIELD-ACCESS-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-07-TEST-TS"
       ]
     },
@@ -16338,6 +16350,7 @@
       "tests": [
         "TS-SERVER-TESTS-CANNED-JOBS-TEST-TS",
         "TS-SERVER-TESTS-COLLECTIONS-READS-OFFICE-TEST-TS",
+        "TS-SERVER-TESTS-FIELD-ACCESS-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-07-TEST-TS"
       ]
     },
@@ -16369,6 +16382,7 @@
       "contracts": [],
       "capability": "CAP-WORKSHOP",
       "tests": [
+        "TS-SERVER-TESTS-FIELD-ACCESS-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-07-TEST-TS"
       ]
     },
@@ -16404,6 +16418,7 @@
       "tests": [
         "TS-SERVER-TESTS-CANNED-JOBS-TEST-TS",
         "TS-SERVER-TESTS-COLLECTIONS-READS-OFFICE-TEST-TS",
+        "TS-SERVER-TESTS-FIELD-ACCESS-TEST-TS",
         "TS-SERVER-TESTS-LINE-QUANTITY-TEST-TS",
         "TS-SERVER-TESTS-PROOF-ACTIONS-1-TEST-TS"
       ]
@@ -16446,6 +16461,7 @@
       "capability": "CAP-WORKSHOP",
       "tests": [
         "TS-SERVER-TESTS-COLLECTIONS-READS-OFFICE-TEST-TS",
+        "TS-SERVER-TESTS-FIELD-ACCESS-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-07-TEST-TS"
       ]
     },
@@ -23496,6 +23512,7 @@
         "TS-SERVER-TESTS-ESTIMATE-APPROVAL-JOURNEY-TEST-TS",
         "TS-SERVER-TESTS-ESTIMATE-APPROVAL-LINK-SEND-TEST-TS",
         "TS-SERVER-TESTS-EXPORT-TEST-TS",
+        "TS-SERVER-TESTS-FIELD-ACCESS-TEST-TS",
         "TS-SERVER-TESTS-FINANCE-BRANCH-CASH-TEST-TS",
         "TS-SERVER-TESTS-FINANCE-PERIOD-CONSISTENCY-TEST-TS",
         "TS-SERVER-TESTS-FLEET-CONTRACT-ELIGIBILITY-TEST-TS",
@@ -25973,6 +25990,7 @@
       "capability": "CAP-WORKSHOP",
       "tests": [
         "TS-SERVER-TESTS-COLLECTIONS-READS-WORKSHOP-TEST-TS",
+        "TS-SERVER-TESTS-FIELD-ACCESS-TEST-TS",
         "TS-SERVER-TESTS-PROOF-ACTIONS-2-TEST-TS"
       ]
     },
@@ -26148,6 +26166,7 @@
       "capability": "CAP-WORKSHOP",
       "tests": [
         "TS-SERVER-TESTS-COLLECTIONS-READS-WORKSHOP-TEST-TS",
+        "TS-SERVER-TESTS-FIELD-ACCESS-TEST-TS",
         "TS-SERVER-TESTS-PROOF-ACTIONS-2-TEST-TS"
       ]
     },
@@ -30315,11 +30334,13 @@
         "TS-APP-TESTS-AI-ASSISTANT-LIVE-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-ESTIMATE-CHOSEN-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-REGISTRY-BOARDS-TEST-TSX",
+        "TS-APP-TESTS-UNIT-DESIGN-NAV-TEST-TS",
         "TS-SERVER-TESTS-AI-SAFETY-EVALS-TEST-TS",
         "TS-SERVER-TESTS-BRAND-PROFILE-TEST-TS",
         "TS-SERVER-TESTS-COLLECTIONS-TEST-TS",
         "TS-SERVER-TESTS-CUSTOMER-EVERY-BRANCH-TEST-TS",
         "TS-SERVER-TESTS-CUSTOMER-SELF-SCOPE-TEST-TS",
+        "TS-SERVER-TESTS-FIELD-ACCESS-TEST-TS",
         "TS-SERVER-TESTS-INVOICE-DEFAULT-DUE-DATE-TEST-TS",
         "TS-SERVER-TESTS-LINE-QUANTITY-TEST-TS",
         "TS-SERVER-TESTS-PROOF-ACTIONS-1-TEST-TS",
@@ -30365,6 +30386,7 @@
         "TS-APP-TESTS-AI-ASSISTANT-LIVE-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-ESTIMATE-CHOSEN-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-REGISTRY-BOARDS-TEST-TSX",
+        "TS-APP-TESTS-UNIT-DESIGN-NAV-TEST-TS",
         "TS-SERVER-TESTS-AI-SAFETY-EVALS-TEST-TS",
         "TS-SERVER-TESTS-API-TEST-TS",
         "TS-SERVER-TESTS-CARD-ACCOUNTS-BY-BRANCH-TEST-TS",
@@ -30382,6 +30404,7 @@
         "TS-SERVER-TESTS-ESTIMATE-LIFECYCLE-TEST-TS",
         "TS-SERVER-TESTS-ESTIMATE-MONEY-TEST-TS",
         "TS-SERVER-TESTS-ESTIMATE-STATUS-PATCH-REGRESSION-TEST-TS",
+        "TS-SERVER-TESTS-FIELD-ACCESS-TEST-TS",
         "TS-SERVER-TESTS-FLEET-CONTRACT-ELIGIBILITY-TEST-TS",
         "TS-SERVER-TESTS-GOLDEN-PATH-1-MONEY-TEST-TS",
         "TS-SERVER-TESTS-HISTORY-READ-TEST-TS",
@@ -30392,12 +30415,14 @@
         "TS-SERVER-TESTS-INVOICE-DEFAULT-DUE-DATE-TEST-TS",
         "TS-SERVER-TESTS-INVOICE-ESTIMATE-LINK-TEST-TS",
         "TS-SERVER-TESTS-INVOICE-JOB-CARD-ONCE-TEST-TS",
+        "TS-SERVER-TESTS-JOB-CANCEL-TEST-TS",
         "TS-SERVER-TESTS-LIFECYCLE-TRANSITIONS-TEST-TS",
         "TS-SERVER-TESTS-LINE-QUANTITY-TEST-TS",
         "TS-SERVER-TESTS-MONEY-TRANSITIONS-TEST-TS",
         "TS-SERVER-TESTS-PROCUREMENT-INVENTORY-CHAIN-TEST-TS",
         "TS-SERVER-TESTS-PROMOTIONS-TEST-TS",
         "TS-SERVER-TESTS-STAGE-GATES-TEST-TS",
+        "TS-SERVER-TESTS-STAGE-RECORD-GATES-TEST-TS",
         "TS-SERVER-TESTS-WORKSHOP-FULL-FLOW-TEST-TS"
       ]
     },
@@ -30498,6 +30523,7 @@
         "TS-SERVER-TESTS-API-TEST-TS",
         "TS-SERVER-TESTS-CARD-ACCOUNTS-BY-BRANCH-TEST-TS",
         "TS-SERVER-TESTS-CUSTOMER-EVERY-BRANCH-TEST-TS",
+        "TS-SERVER-TESTS-CUSTOMER-SELF-SCOPE-TEST-TS",
         "TS-SERVER-TESTS-DECLINED-JOBS-TEST-TS",
         "TS-SERVER-TESTS-DOCUMENT-CHAIN-TEST-TS",
         "TS-SERVER-TESTS-ESTIMATE-EDIT-RULES-TEST-TS",
@@ -30510,6 +30536,7 @@
         "TS-SERVER-TESTS-INVOICE-DEFAULT-DUE-DATE-TEST-TS",
         "TS-SERVER-TESTS-INVOICE-ESTIMATE-LINK-TEST-TS",
         "TS-SERVER-TESTS-INVOICE-JOB-CARD-ONCE-TEST-TS",
+        "TS-SERVER-TESTS-JOB-CANCEL-TEST-TS",
         "TS-SERVER-TESTS-LINE-QUANTITY-TEST-TS",
         "TS-SERVER-TESTS-MONEY-TRANSITIONS-TEST-TS",
         "TS-SERVER-TESTS-MVP-COVERAGE-CHECK-TEST-TS",
@@ -30517,6 +30544,7 @@
         "TS-SERVER-TESTS-PROMOTIONS-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-07-TEST-TS",
         "TS-SERVER-TESTS-STAGE-GATES-TEST-TS",
+        "TS-SERVER-TESTS-STAGE-RECORD-GATES-TEST-TS",
         "TS-SERVER-TESTS-WORKSHOP-FULL-FLOW-TEST-TS"
       ]
     },
@@ -30650,6 +30678,7 @@
         "TS-SERVER-TESTS-PROCUREMENT-INVENTORY-CHAIN-TEST-TS",
         "TS-SERVER-TESTS-PROMOTIONS-TEST-TS",
         "TS-SERVER-TESTS-STAGE-GATES-TEST-TS",
+        "TS-SERVER-TESTS-STAGE-RECORD-GATES-TEST-TS",
         "TS-SERVER-TESTS-VIDEO-ESTIMATES-TEST-TS",
         "TS-SERVER-TESTS-WORKSHOP-FULL-FLOW-TEST-TS"
       ]
@@ -31131,6 +31160,7 @@
         "TS-SERVER-TESTS-ESTIMATE-APPROVAL-JOURNEY-TEST-TS",
         "TS-SERVER-TESTS-ESTIMATE-EDIT-RULES-TEST-TS",
         "TS-SERVER-TESTS-ESTIMATE-SIGN-ON-BEHALF-TEST-TS",
+        "TS-SERVER-TESTS-JOB-CANCEL-TEST-TS",
         "TS-SERVER-TESTS-VIDEO-ESTIMATES-TEST-TS"
       ]
     },
@@ -33278,6 +33308,7 @@
       "tests": [
         "TS-APP-E2E-LIVE-WORKSHOP-FULL-FLOW-SPEC-TS",
         "TS-SERVER-TESTS-COVERAGE-JOBCARDS-TEST-TS",
+        "TS-SERVER-TESTS-FIELD-ACCESS-TEST-TS",
         "TS-SERVER-TESTS-INSPECTION-FINDING-MEASUREMENTS-TEST-TS",
         "TS-SERVER-TESTS-INSPECTION-FINDING-NOT-APPLICABLE-TEST-TS",
         "TS-SERVER-TESTS-INSPECTION-FINDING-REVIEW-TEST-TS",
@@ -33322,6 +33353,7 @@
       "audited": true,
       "capability": "CAP-WORKSHOP",
       "tests": [
+        "TS-SERVER-TESTS-FIELD-ACCESS-TEST-TS",
         "TS-SERVER-TESTS-INSPECTION-FINDINGS-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-02-TEST-TS"
       ]
@@ -33456,6 +33488,7 @@
         "TS-SERVER-TESTS-INSPECTION-FINDING-NOT-APPLICABLE-TEST-TS",
         "TS-SERVER-TESTS-INSPECTION-FINDING-REVIEW-TEST-TS",
         "TS-SERVER-TESTS-INSPECTION-FINDINGS-TEST-TS",
+        "TS-SERVER-TESTS-JOB-CANCEL-TEST-TS",
         "TS-SERVER-TESTS-JOBCARD-EVIDENCE-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-02-TEST-TS"
       ]
@@ -33608,6 +33641,7 @@
         "TS-SERVER-TESTS-INSPECTION-FINDING-NOT-APPLICABLE-TEST-TS",
         "TS-SERVER-TESTS-INSPECTION-FINDING-REVIEW-TEST-TS",
         "TS-SERVER-TESTS-INSPECTION-FINDINGS-TEST-TS",
+        "TS-SERVER-TESTS-JOB-CANCEL-TEST-TS",
         "TS-SERVER-TESTS-WORKSHOP-FULL-FLOW-TEST-TS"
       ]
     },
@@ -37095,6 +37129,7 @@
         "TS-SERVER-TESTS-COLLECTIONS-TEST-TS",
         "TS-SERVER-TESTS-CUSTOMER-SELF-SCOPE-TEST-TS",
         "TS-SERVER-TESTS-ERRORS-TEST-TS",
+        "TS-SERVER-TESTS-FIELD-ACCESS-TEST-TS",
         "TS-SERVER-TESTS-INVENTORY-STOCK-WRITES-TEST-TS",
         "TS-SERVER-TESTS-INVENTORY-VALUATION-TEST-TS",
         "TS-SERVER-TESTS-NOTIFY-EVENTS-TEST-TS",
@@ -37162,6 +37197,7 @@
         "TS-SERVER-TESTS-BRANCH-STOCK-TEST-TS",
         "TS-SERVER-TESTS-COLLECTIONS-TEST-TS",
         "TS-SERVER-TESTS-ERRORS-TEST-TS",
+        "TS-SERVER-TESTS-FIELD-ACCESS-TEST-TS",
         "TS-SERVER-TESTS-IDENTITY-KEYS-TEST-TS",
         "TS-SERVER-TESTS-INVENTORY-ENFORCEMENT-TEST-TS",
         "TS-SERVER-TESTS-INVENTORY-STOCK-WRITES-TEST-TS",
@@ -37262,6 +37298,7 @@
       "capability": "CAP-INVENTORY",
       "tests": [
         "TS-SERVER-TESTS-BRANCH-STOCK-TEST-TS",
+        "TS-SERVER-TESTS-FIELD-ACCESS-TEST-TS",
         "TS-SERVER-TESTS-INVENTORY-ENFORCEMENT-TEST-TS",
         "TS-SERVER-TESTS-INVENTORY-STOCK-WRITES-TEST-TS",
         "TS-SERVER-TESTS-PREDICTIVE-TEST-TS",
@@ -37312,6 +37349,7 @@
       "audited": true,
       "capability": "CAP-INVENTORY",
       "tests": [
+        "TS-SERVER-TESTS-FIELD-ACCESS-TEST-TS",
         "TS-SERVER-TESTS-INVENTORY-STOCK-WRITES-TEST-TS",
         "TS-SERVER-TESTS-PART-COST-REQUIRED-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-02-TEST-TS",
@@ -37346,6 +37384,7 @@
       "contracts": [],
       "capability": "CAP-INVENTORY",
       "tests": [
+        "TS-SERVER-TESTS-FIELD-ACCESS-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-02-TEST-TS"
       ]
     },
@@ -37389,6 +37428,7 @@
         "TS-SERVER-TESTS-API-TEST-TS",
         "TS-SERVER-TESTS-AUTHZ-SOD-TEST-TS",
         "TS-SERVER-TESTS-BRANCH-STOCK-TEST-TS",
+        "TS-SERVER-TESTS-FIELD-ACCESS-TEST-TS",
         "TS-SERVER-TESTS-INVENTORY-ENFORCEMENT-TEST-TS",
         "TS-SERVER-TESTS-INVENTORY-STOCK-WRITES-TEST-TS",
         "TS-SERVER-TESTS-INVENTORY-VALUATION-TEST-TS",
@@ -37544,6 +37584,7 @@
       "capability": "CAP-INVENTORY",
       "tests": [
         "TS-SERVER-TESTS-BRANCH-STOCK-TEST-TS",
+        "TS-SERVER-TESTS-FIELD-ACCESS-TEST-TS",
         "TS-SERVER-TESTS-INVENTORY-ENFORCEMENT-TEST-TS",
         "TS-SERVER-TESTS-INVENTORY-STOCK-WRITES-TEST-TS",
         "TS-SERVER-TESTS-PREDICTIVE-TEST-TS",
@@ -37679,6 +37720,7 @@
       "capability": "CAP-INVENTORY",
       "tests": [
         "TS-SERVER-TESTS-BRANCH-STOCK-TEST-TS",
+        "TS-SERVER-TESTS-FIELD-ACCESS-TEST-TS",
         "TS-SERVER-TESTS-INVENTORY-ENFORCEMENT-TEST-TS",
         "TS-SERVER-TESTS-INVENTORY-STOCK-WRITES-TEST-TS",
         "TS-SERVER-TESTS-PREDICTIVE-TEST-TS",
@@ -38102,6 +38144,7 @@
         "TS-SERVER-TESTS-INVOICE-OVERDUE-SUMMARY-TEST-TS",
         "TS-SERVER-TESTS-INVOICE-PAYMENT-FLOW-TEST-TS",
         "TS-SERVER-TESTS-INVOICE-WORKSHOP-DAY-TEST-TS",
+        "TS-SERVER-TESTS-JOB-CANCEL-TEST-TS",
         "TS-SERVER-TESTS-JOURNAL-ITEMS-TEST-TS",
         "TS-SERVER-TESTS-LEDGER-IMMUTABILITY-TEST-TS",
         "TS-SERVER-TESTS-LEDGER-INVARIANTS-TEST-TS",
@@ -38262,6 +38305,7 @@
         "TS-SERVER-TESTS-API-TEST-TS",
         "TS-SERVER-TESTS-BI-REPORTS-TEST-TS",
         "TS-SERVER-TESTS-CUSTOMER-EVERY-BRANCH-TEST-TS",
+        "TS-SERVER-TESTS-CUSTOMER-SELF-SCOPE-TEST-TS",
         "TS-SERVER-TESTS-FINANCE-PERIOD-CONSISTENCY-TEST-TS",
         "TS-SERVER-TESTS-FINANCE-REPORTS-TEST-TS",
         "TS-SERVER-TESTS-INVOICE-CORRECTNESS-TEST-TS",
@@ -38922,6 +38966,7 @@
         "TS-SERVER-TESTS-CUSTOMER-EVERY-BRANCH-TEST-TS",
         "TS-SERVER-TESTS-CUSTOMER-SELF-SCOPE-TEST-TS",
         "TS-SERVER-TESTS-ESTIMATE-APPROVAL-JOURNEY-TEST-TS",
+        "TS-SERVER-TESTS-FINANCE-PERIOD-CONSISTENCY-TEST-TS",
         "TS-SERVER-TESTS-GATE-PASS-ON-ACCOUNT-TEST-TS",
         "TS-SERVER-TESTS-GATE-PASS-PAYMENT-TEST-TS",
         "TS-SERVER-TESTS-GOLDEN-PATH-1-MONEY-TEST-TS",
@@ -38999,6 +39044,7 @@
         "TS-SERVER-TESTS-CUSTOMER-EVERY-BRANCH-TEST-TS",
         "TS-SERVER-TESTS-CUSTOMER-SELF-SCOPE-TEST-TS",
         "TS-SERVER-TESTS-ESTIMATE-APPROVAL-JOURNEY-TEST-TS",
+        "TS-SERVER-TESTS-FINANCE-PERIOD-CONSISTENCY-TEST-TS",
         "TS-SERVER-TESTS-GATE-PASS-ON-ACCOUNT-TEST-TS",
         "TS-SERVER-TESTS-GATE-PASS-PAYMENT-TEST-TS",
         "TS-SERVER-TESTS-GOLDEN-PATH-1-MONEY-TEST-TS",
@@ -39111,6 +39157,7 @@
       "contracts": [
         "deliverySignoff.DELIVERY_SIGNATURE_MAX_BYTES",
         "deliverySignoff.DELIVERY_SIGNATURE_MIME_TYPE",
+        "inspection-points.missingInspectionPoints",
         "jobCard.JobStage",
         "jobCard.JobWorkLine"
       ],
@@ -39216,7 +39263,8 @@
       "contracts": [],
       "capability": "CAP-WORKSHOP",
       "tests": [
-        "TS-SERVER-TESTS-DIAGNOSTICS-WRITE-TEST-TS"
+        "TS-SERVER-TESTS-DIAGNOSTICS-WRITE-TEST-TS",
+        "TS-SERVER-TESTS-FIELD-ACCESS-TEST-TS"
       ]
     },
     {
@@ -39247,7 +39295,8 @@
       "contracts": [],
       "capability": "CAP-WORKSHOP",
       "tests": [
-        "TS-SERVER-TESTS-DIAGNOSTICS-WRITE-TEST-TS"
+        "TS-SERVER-TESTS-DIAGNOSTICS-WRITE-TEST-TS",
+        "TS-SERVER-TESTS-FIELD-ACCESS-TEST-TS"
       ]
     },
     {
@@ -39352,12 +39401,15 @@
       "capability": "CAP-WORKSHOP",
       "tests": [
         "TS-SERVER-TESTS-DIAGNOSTICS-WRITE-TEST-TS",
+        "TS-SERVER-TESTS-FIELD-ACCESS-TEST-TS",
         "TS-SERVER-TESTS-INSPECTION-FINDING-MEASUREMENTS-TEST-TS",
         "TS-SERVER-TESTS-INSPECTION-FINDING-NOT-APPLICABLE-TEST-TS",
         "TS-SERVER-TESTS-INSPECTION-FINDING-REVIEW-TEST-TS",
         "TS-SERVER-TESTS-INSPECTION-FINDINGS-TEST-TS",
+        "TS-SERVER-TESTS-JOB-CANCEL-TEST-TS",
         "TS-SERVER-TESTS-JOBCARD-EVIDENCE-TEST-TS",
         "TS-SERVER-TESTS-PROOF-ACTIONS-2-TEST-TS",
+        "TS-SERVER-TESTS-STAGE-RECORD-GATES-TEST-TS",
         "TS-SERVER-TESTS-STORAGE-S3-TEST-TS",
         "TS-SERVER-TESTS-WORKSHOP-FULL-FLOW-TEST-TS"
       ]
@@ -39766,6 +39818,7 @@
       "tests": [
         "TS-APP-E2E-LIVE-TECHNICIAN-BOARD-SPEC-TS",
         "TS-APP-E2E-LIVE-TECHNICIAN-MY-JOBS-SPEC-TS",
+        "TS-SERVER-TESTS-JOB-CANCEL-TEST-TS",
         "TS-SERVER-TESTS-JOB-TIMER-TEST-TS",
         "TS-SERVER-TESTS-SERVICE-TRACKING-TEST-TS",
         "TS-SERVER-TESTS-TECHNICIAN-REMOVAL-RACE-TEST-TS"
@@ -40027,10 +40080,12 @@
         "TS-SERVER-TESTS-DIAGNOSTICS-WRITE-TEST-TS",
         "TS-SERVER-TESTS-ESTIMATE-APPROVAL-JOURNEY-TEST-TS",
         "TS-SERVER-TESTS-ESTIMATE-APPROVAL-LINK-SEND-TEST-TS",
+        "TS-SERVER-TESTS-FIELD-ACCESS-TEST-TS",
         "TS-SERVER-TESTS-FLEET-CONTRACT-ELIGIBILITY-TEST-TS",
         "TS-SERVER-TESTS-FLEET-CONTRACT-VERSIONS-TEST-TS",
         "TS-SERVER-TESTS-GOLDEN-PATH-1-MONEY-TEST-TS",
         "TS-SERVER-TESTS-IDENTITY-KEYS-TEST-TS",
+        "TS-SERVER-TESTS-JOB-CANCEL-TEST-TS",
         "TS-SERVER-TESTS-JOB-CARD-PLATE-TEST-TS",
         "TS-SERVER-TESTS-JOB-CARD-PROTECTION-ESCALATION-TEST-TS",
         "TS-SERVER-TESTS-JOB-CREATE-STAGE-REGRESSION-TEST-TS",
@@ -40044,6 +40099,7 @@
         "TS-SERVER-TESTS-SERVICE-REMINDERS-TEST-TS",
         "TS-SERVER-TESTS-SIGNUP-FINANCE-E2E-TEST-TS",
         "TS-SERVER-TESTS-STAGE-GATES-TEST-TS",
+        "TS-SERVER-TESTS-STAGE-RECORD-GATES-TEST-TS",
         "TS-SERVER-TESTS-VEHICLE-IDENTITY-TEST-TS",
         "TS-SERVER-TESTS-VEHICLE-PARTIES-TEST-TS",
         "TS-SERVER-TESTS-WORKSHOP-CHECK-IN-INTAKE-TEST-TS",
@@ -40182,6 +40238,7 @@
         "TS-SERVER-TESTS-ESTIMATE-APPROVAL-JOURNEY-TEST-TS",
         "TS-SERVER-TESTS-ESTIMATE-APPROVAL-LINK-SEND-TEST-TS",
         "TS-SERVER-TESTS-GATE-PASS-PAYMENT-TEST-TS",
+        "TS-SERVER-TESTS-GATE-PASS-TEST-TS",
         "TS-SERVER-TESTS-GOLDEN-PATH-1-MONEY-TEST-TS",
         "TS-SERVER-TESTS-ISOLATION-TEST-TS",
         "TS-SERVER-TESTS-JOB-CARD-ASSIGNED-TECH-NAME-TEST-TS",
@@ -40194,6 +40251,7 @@
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-01-TEST-TS",
         "TS-SERVER-TESTS-SEED-E2E-TEST-TS",
         "TS-SERVER-TESTS-STAGE-GATES-TEST-TS",
+        "TS-SERVER-TESTS-STAGE-RECORD-GATES-TEST-TS",
         "TS-SERVER-TESTS-TECHNICIAN-SCOPE-TEST-TS",
         "TS-SERVER-TESTS-WORKSHOP-CHECK-IN-INTAKE-TEST-TS",
         "TS-SERVER-TESTS-WORKSHOP-CHECK-IN-SIGNATURE-TEST-TS",
@@ -40266,6 +40324,7 @@
         "TS-SERVER-TESTS-PROOF-ACTIONS-1-TEST-TS",
         "TS-SERVER-TESTS-PROOF-ACTIONS-3-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-01-TEST-TS",
+        "TS-SERVER-TESTS-TECHNICIAN-JOB-WRITES-TEST-TS",
         "TS-SERVER-TESTS-TECHNICIAN-REMOVAL-RACE-TEST-TS",
         "TS-SERVER-TESTS-WORKSHOP-CHECK-IN-INTAKE-TEST-TS",
         "TS-SERVER-TESTS-WORKSHOP-CHECK-IN-SIGNATURE-TEST-TS",
@@ -40311,11 +40370,13 @@
         "TS-SERVER-TESTS-ESTIMATE-APPROVAL-JOURNEY-TEST-TS",
         "TS-SERVER-TESTS-EXPECTED-DURATION-TEST-TS",
         "TS-SERVER-TESTS-JOB-ASSIGNMENT-RESPONSE-TEST-TS",
+        "TS-SERVER-TESTS-JOB-CANCEL-TEST-TS",
         "TS-SERVER-TESTS-JOB-TECH-TENANT-TEST-TS",
         "TS-SERVER-TESTS-JOBCARD-EVIDENCE-TEST-TS",
         "TS-SERVER-TESTS-JOBS-ASSIGN-TEST-TS",
         "TS-SERVER-TESTS-LOGGER-REDACTION-TEST-TS",
         "TS-SERVER-TESTS-PROOF-ACTIONS-1-TEST-TS",
+        "TS-SERVER-TESTS-TECHNICIAN-JOB-WRITES-TEST-TS",
         "TS-SERVER-TESTS-TECHNICIAN-REMOVAL-RACE-TEST-TS",
         "TS-SERVER-TESTS-WORKSHOP-FULL-FLOW-TEST-TS"
       ]
@@ -40420,7 +40481,8 @@
       ],
       "capability": "CAP-WORKSHOP",
       "tests": [
-        "TS-SERVER-TESTS-JOB-ASSIGNMENT-RESPONSE-TEST-TS"
+        "TS-SERVER-TESTS-JOB-ASSIGNMENT-RESPONSE-TEST-TS",
+        "TS-SERVER-TESTS-TECHNICIAN-JOB-WRITES-TEST-TS"
       ]
     },
     {
@@ -40455,7 +40517,72 @@
       "capability": "CAP-WORKSHOP",
       "tests": [
         "TS-APP-E2E-LIVE-TECHNICIAN-BOARD-SPEC-TS",
+        "TS-SERVER-TESTS-JOB-CANCEL-TEST-TS",
         "TS-SERVER-TESTS-WORKSHOP-OPS-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-POST-JOBS-ID-CANCEL",
+      "method": "POST",
+      "path": "/api/v1/jobs/:id/cancel",
+      "source": "server/src/routes/workshop.ts",
+      "kind": "EXPLICIT",
+      "domain": "jobcards",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": null,
+      "permissionAction": null,
+      "guards": [
+        {
+          "kind": "tenant-scoped"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": true,
+      "transactional": false,
+      "validates": true,
+      "contracts": [
+        "jobCard.jobCancelBody"
+      ],
+      "capability": "CAP-WORKSHOP",
+      "tests": [
+        "TS-SERVER-TESTS-JOB-CANCEL-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-GET-JOBS-ID-CANCELLATION",
+      "method": "GET",
+      "path": "/api/v1/jobs/:id/cancellation",
+      "source": "server/src/routes/workshop.ts",
+      "kind": "EXPLICIT",
+      "domain": "jobcards",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "jobcards",
+      "permissionAction": "v",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "jobcards",
+          "action": "v"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": false,
+      "contracts": [
+        "jobCard.JobCancellation"
+      ],
+      "capability": "CAP-WORKSHOP",
+      "tests": [
+        "TS-SERVER-TESTS-JOB-CANCEL-TEST-TS"
       ]
     },
     {
@@ -40489,7 +40616,8 @@
       ],
       "capability": "CAP-WORKSHOP",
       "tests": [
-        "TS-SERVER-TESTS-EXPECTED-DURATION-TEST-TS"
+        "TS-SERVER-TESTS-EXPECTED-DURATION-TEST-TS",
+        "TS-SERVER-TESTS-FIELD-ACCESS-TEST-TS"
       ]
     },
     {
@@ -40520,11 +40648,13 @@
       "contracts": [
         "jobCard.ExpectedSource",
         "jobCard.JobCardRow",
-        "jobCard.expectedDurationAdvice"
+        "jobCard.expectedDurationAdvice",
+        "jobCard.isOwnWorkScope"
       ],
       "capability": "CAP-WORKSHOP",
       "tests": [
-        "TS-SERVER-TESTS-EXPECTED-DURATION-TEST-TS"
+        "TS-SERVER-TESTS-EXPECTED-DURATION-TEST-TS",
+        "TS-SERVER-TESTS-TECHNICIAN-JOB-WRITES-TEST-TS"
       ]
     },
     {
@@ -40645,6 +40775,7 @@
       "capability": "CAP-WORKSHOP",
       "tests": [
         "TS-APP-E2E-LIVE-API-003-BLOCKED-WORK-SPEC-TS",
+        "TS-SERVER-TESTS-JOB-CANCEL-TEST-TS",
         "TS-SERVER-TESTS-STAGE-GATES-TEST-TS",
         "TS-SERVER-TESTS-WORKSHOP-FLOOR-TEST-TS"
       ]
@@ -40675,7 +40806,9 @@
       "transactional": false,
       "validates": false,
       "contracts": [
-        "job-part-request.JobPartRequestRow"
+        "job-part-request.IssuedPartRow",
+        "job-part-request.JobPartRequestRow",
+        "job-part-request.JobPartRequestStatus"
       ],
       "capability": "CAP-WORKSHOP",
       "tests": [
@@ -40969,6 +41102,7 @@
         "TS-SERVER-TESTS-GATE-PASS-PAYMENT-TEST-TS",
         "TS-SERVER-TESTS-GOLDEN-PATH-1-MONEY-TEST-TS",
         "TS-SERVER-TESTS-HISTORY-READ-TEST-TS",
+        "TS-SERVER-TESTS-JOB-CANCEL-TEST-TS",
         "TS-SERVER-TESTS-JOB-CREATE-STAGE-REGRESSION-TEST-TS",
         "TS-SERVER-TESTS-JOBCARD-EVIDENCE-TEST-TS",
         "TS-SERVER-TESTS-PROOF-ACTIONS-1-TEST-TS",
@@ -40977,6 +41111,8 @@
         "TS-SERVER-TESTS-ROLE-WORKSHOP-PERMISSIONS-TEST-TS",
         "TS-SERVER-TESTS-SERVICE-TRACKING-TEST-TS",
         "TS-SERVER-TESTS-STAGE-GATES-TEST-TS",
+        "TS-SERVER-TESTS-STAGE-RECORD-GATES-TEST-TS",
+        "TS-SERVER-TESTS-TECHNICIAN-JOB-WRITES-TEST-TS",
         "TS-SERVER-TESTS-WORKSHOP-CHECK-IN-INTAKE-TEST-TS",
         "TS-SERVER-TESTS-WORKSHOP-CHECK-IN-SIGNATURE-TEST-TS",
         "TS-SERVER-TESTS-WORKSHOP-FULL-FLOW-TEST-TS",
@@ -41229,6 +41365,7 @@
         "TS-SERVER-TESTS-PROOF-ACTIONS-1-TEST-TS",
         "TS-SERVER-TESTS-PROOF-ACTIONS-3-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-01-TEST-TS",
+        "TS-SERVER-TESTS-TECHNICIAN-JOB-WRITES-TEST-TS",
         "TS-SERVER-TESTS-WORKSHOP-VEHICLE-JOURNEY-TEST-TS"
       ]
     },
@@ -41298,6 +41435,7 @@
         "TS-SERVER-TESTS-ESTIMATE-APPROVAL-JOURNEY-TEST-TS",
         "TS-SERVER-TESTS-ESTIMATE-APPROVAL-LINK-SEND-TEST-TS",
         "TS-SERVER-TESTS-GATE-PASS-PAYMENT-TEST-TS",
+        "TS-SERVER-TESTS-GATE-PASS-TEST-TS",
         "TS-SERVER-TESTS-GOLDEN-PATH-1-MONEY-TEST-TS",
         "TS-SERVER-TESTS-ISOLATION-TEST-TS",
         "TS-SERVER-TESTS-JOB-CARD-ASSIGNED-TECH-NAME-TEST-TS",
@@ -41310,6 +41448,7 @@
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-01-TEST-TS",
         "TS-SERVER-TESTS-SEED-E2E-TEST-TS",
         "TS-SERVER-TESTS-STAGE-GATES-TEST-TS",
+        "TS-SERVER-TESTS-STAGE-RECORD-GATES-TEST-TS",
         "TS-SERVER-TESTS-TECHNICIAN-SCOPE-TEST-TS",
         "TS-SERVER-TESTS-WORKSHOP-CHECK-IN-INTAKE-TEST-TS",
         "TS-SERVER-TESTS-WORKSHOP-CHECK-IN-SIGNATURE-TEST-TS",
@@ -41884,6 +42023,10 @@
           "kind": "permission",
           "module": "hr",
           "action": "a"
+        },
+        {
+          "kind": "approval",
+          "helper": "requireDifferentApprover"
         }
       ],
       "requiresApproval": false,
@@ -41949,6 +42092,10 @@
           "kind": "permission",
           "module": "hr",
           "action": "a"
+        },
+        {
+          "kind": "approval",
+          "helper": "requireDifferentApprover"
         }
       ],
       "requiresApproval": false,
@@ -44273,6 +44420,7 @@
       "capability": "CAP-PLATFORM",
       "tests": [
         "TS-SERVER-TESTS-ADMIN-PLATFORM-TEST-TS",
+        "TS-SERVER-TESTS-APPROVALS-QUEUE-TEST-TS",
         "TS-SERVER-TESTS-BI-REPORTS-TEST-TS",
         "TS-SERVER-TESTS-CHECK-IN-POLICY-TEST-TS",
         "TS-SERVER-TESTS-COMPLIANCE-REGISTERS-TEST-TS",
@@ -44286,6 +44434,7 @@
         "TS-SERVER-TESTS-PORTAL-CUSTOMER-TEST-TS",
         "TS-SERVER-TESTS-PREDICTIVE-TEST-TS",
         "TS-SERVER-TESTS-REORDER-PROCUREMENT-TEST-TS",
+        "TS-SERVER-TESTS-STAGE-RECORD-GATES-TEST-TS",
         "TS-SERVER-TESTS-YEAR-END-CLOSE-TEST-TS"
       ]
     },
@@ -44571,6 +44720,7 @@
       "transactional": false,
       "validates": true,
       "contracts": [
+        "job-part-request.JobPartRequestWarnings",
         "job-part-request.PART_REQUEST_APPROVER_ROLES_KEY",
         "job-part-request.jobPartRequestStatus"
       ],
@@ -45319,6 +45469,7 @@
       "capability": "CAP-CUSTOMERS",
       "tests": [
         "TS-SERVER-TESTS-COLLECTIONS-WRITABLE-ACCOUNTING-TEST-TS",
+        "TS-SERVER-TESTS-FIELD-ACCESS-TEST-TS",
         "TS-SERVER-TESTS-PARTNERS-TEST-TS"
       ]
     },
@@ -45370,6 +45521,7 @@
       "capability": "CAP-CUSTOMERS",
       "tests": [
         "TS-SERVER-TESTS-COLLECTIONS-WRITABLE-ACCOUNTING-TEST-TS",
+        "TS-SERVER-TESTS-FIELD-ACCESS-TEST-TS",
         "TS-SERVER-TESTS-PARTNERS-TEST-TS"
       ]
     },
@@ -45423,6 +45575,7 @@
         "TS-APP-TESTS-PARTNER-ONBOARDING-SCREENS-TEST-TSX",
         "TS-APP-TESTS-UNIT-AUTH-ENDPOINTS-TEST-TS",
         "TS-SERVER-TESTS-COLLECTIONS-WRITABLE-ACCOUNTING-TEST-TS",
+        "TS-SERVER-TESTS-FIELD-ACCESS-TEST-TS",
         "TS-SERVER-TESTS-PARTNERS-TEST-TS"
       ]
     },
@@ -45478,6 +45631,7 @@
         "TS-SERVER-TESTS-ACCOUNT-PAYMENTS-TEST-TS",
         "TS-SERVER-TESTS-BANK-RECONCILIATION-TEST-TS",
         "TS-SERVER-TESTS-COLLECTIONS-WRITABLE-ACCOUNTING-TEST-TS",
+        "TS-SERVER-TESTS-FIELD-ACCESS-TEST-TS",
         "TS-SERVER-TESTS-GATE-PASS-ON-ACCOUNT-TEST-TS",
         "TS-SERVER-TESTS-INVOICE-DEFAULT-DUE-DATE-TEST-TS",
         "TS-SERVER-TESTS-INVOICE-WORKSHOP-DAY-TEST-TS",
@@ -45514,7 +45668,8 @@
       "contracts": [],
       "capability": "CAP-CUSTOMERS",
       "tests": [
-        "TS-SERVER-TESTS-COLLECTIONS-WRITABLE-ACCOUNTING-TEST-TS"
+        "TS-SERVER-TESTS-COLLECTIONS-WRITABLE-ACCOUNTING-TEST-TS",
+        "TS-SERVER-TESTS-FIELD-ACCESS-TEST-TS"
       ]
     },
     {
@@ -45564,7 +45719,8 @@
       "audited": true,
       "capability": "CAP-CUSTOMERS",
       "tests": [
-        "TS-SERVER-TESTS-COLLECTIONS-WRITABLE-ACCOUNTING-TEST-TS"
+        "TS-SERVER-TESTS-COLLECTIONS-WRITABLE-ACCOUNTING-TEST-TS",
+        "TS-SERVER-TESTS-FIELD-ACCESS-TEST-TS"
       ]
     },
     {
@@ -45615,6 +45771,7 @@
       "capability": "CAP-CUSTOMERS",
       "tests": [
         "TS-SERVER-TESTS-COLLECTIONS-WRITABLE-ACCOUNTING-TEST-TS",
+        "TS-SERVER-TESTS-FIELD-ACCESS-TEST-TS",
         "TS-SERVER-TESTS-PARTNERS-TEST-TS"
       ]
     },
@@ -47996,6 +48153,7 @@
         "TS-SERVER-TESTS-MANAGER-PAY-HIDDEN-TEST-TS",
         "TS-SERVER-TESTS-PAYROLL-DRAFT-TEST-TS",
         "TS-SERVER-TESTS-PAYROLL-POSTED-DELETE-REGRESSION-TEST-TS",
+        "TS-SERVER-TESTS-PAYROLL-POSTING-CONTROLS-TEST-TS",
         "TS-SERVER-TESTS-PORTAL-TECHNICIAN-TEST-TS",
         "TS-SERVER-TESTS-POSTING-ROLES-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-06-TEST-TS"
@@ -48040,6 +48198,7 @@
         "TS-SERVER-TESTS-FINANCE-LEDGERS-TEST-TS",
         "TS-SERVER-TESTS-MANAGER-PAY-HIDDEN-TEST-TS",
         "TS-SERVER-TESTS-PAYROLL-POSTED-DELETE-REGRESSION-TEST-TS",
+        "TS-SERVER-TESTS-PAYROLL-POSTING-CONTROLS-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-06-TEST-TS"
       ]
     },
@@ -48120,6 +48279,7 @@
       "capability": "CAP-HR",
       "tests": [
         "TS-SERVER-TESTS-FINANCE-LEDGERS-TEST-TS",
+        "TS-SERVER-TESTS-PAYROLL-POSTING-CONTROLS-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-06-TEST-TS"
       ]
     },
@@ -48366,6 +48526,7 @@
         "TS-SERVER-TESTS-PAYROLL-DRAFT-TEST-TS",
         "TS-SERVER-TESTS-PAYROLL-PERIOD-TEST-TS",
         "TS-SERVER-TESTS-PAYROLL-POSTED-DELETE-REGRESSION-TEST-TS",
+        "TS-SERVER-TESTS-PAYROLL-POSTING-CONTROLS-TEST-TS",
         "TS-SERVER-TESTS-POSTING-ROLES-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-01-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-02-TEST-TS",
@@ -48510,6 +48671,7 @@
         "TS-SERVER-TESTS-HR-TEST-TS",
         "TS-SERVER-TESTS-MONEY-TRANSITIONS-TEST-TS",
         "TS-SERVER-TESTS-PAYROLL-PERIOD-TEST-TS",
+        "TS-SERVER-TESTS-PAYROLL-POSTING-CONTROLS-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-05-TEST-TS"
       ]
     },
@@ -48587,15 +48749,23 @@
       "purpose": null,
       "authentication": "Bearer access token (required)",
       "permissionModule": "hr",
-      "permissionAction": "e",
+      "permissionAction": "a",
       "guards": [
         {
           "kind": "permission",
           "module": "hr",
-          "action": "e"
+          "action": "a"
+        },
+        {
+          "kind": "approval",
+          "helper": "requireApproval"
+        },
+        {
+          "kind": "approval",
+          "helper": "requireDifferentApprover"
         }
       ],
-      "requiresApproval": false,
+      "requiresApproval": true,
       "tenantScope": "org_id via Postgres row-level security",
       "branchScope": "branch_id where the principal is branch-scoped",
       "idempotent": false,
@@ -48612,6 +48782,7 @@
         "TS-SERVER-TESTS-MONEY-TRANSITIONS-TEST-TS",
         "TS-SERVER-TESTS-PAYROLL-DRAFT-TEST-TS",
         "TS-SERVER-TESTS-PAYROLL-POSTED-DELETE-REGRESSION-TEST-TS",
+        "TS-SERVER-TESTS-PAYROLL-POSTING-CONTROLS-TEST-TS",
         "TS-SERVER-TESTS-POSTING-ROLES-TEST-TS",
         "TS-SERVER-TESTS-PROOF-ACTIONS-3-TEST-TS"
       ]
@@ -51075,6 +51246,7 @@
       ],
       "capability": "CAP-INVENTORY",
       "tests": [
+        "TS-SERVER-TESTS-FIELD-ACCESS-TEST-TS",
         "TS-SERVER-TESTS-PREDICTIVE-TEST-TS"
       ]
     },
@@ -51109,6 +51281,7 @@
       "contracts": [],
       "capability": "CAP-INVENTORY",
       "tests": [
+        "TS-SERVER-TESTS-FIELD-ACCESS-TEST-TS",
         "TS-SERVER-TESTS-PREDICTIVE-TEST-TS"
       ]
     },
@@ -57172,6 +57345,8 @@
       "capability": "CAP-WORKSHOP",
       "tests": [
         "TS-APP-E2E-LIVE-SAL-08-STATUS-EVERYWHERE-SPEC-TS",
+        "TS-SERVER-TESTS-FIELD-ACCESS-TEST-TS",
+        "TS-SERVER-TESTS-JOB-CANCEL-TEST-TS",
         "TS-SERVER-TESTS-WORKSHOP-REPORTS-TEST-TS"
       ]
     },
@@ -62076,6 +62251,7 @@
       ],
       "capability": "CAP-HR",
       "tests": [
+        "TS-SERVER-TESTS-JOB-TIMER-TEST-TS",
         "TS-SERVER-TESTS-TIME-CLOCK-TEST-TS"
       ]
     },
@@ -62109,6 +62285,7 @@
       ],
       "capability": "CAP-HR",
       "tests": [
+        "TS-SERVER-TESTS-JOB-TIMER-TEST-TS",
         "TS-SERVER-TESTS-TIME-CLOCK-TEST-TS"
       ]
     },
@@ -62146,6 +62323,7 @@
       "tests": [
         "TS-APP-E2E-LIVE-TECHNICIAN-BOARD-SPEC-TS",
         "TS-APP-E2E-LIVE-TECHNICIAN-MY-JOBS-SPEC-TS",
+        "TS-SERVER-TESTS-JOB-CANCEL-TEST-TS",
         "TS-SERVER-TESTS-JOB-TIMER-TEST-TS",
         "TS-SERVER-TESTS-TECHNICIAN-REMOVAL-RACE-TEST-TS",
         "TS-SERVER-TESTS-TIME-CLOCK-ATTENDANCE-TEST-TS",
@@ -62186,6 +62364,7 @@
       "tests": [
         "TS-APP-E2E-LIVE-RT6-TECHNICIAN-CLOCK-JOB-TIMER-SPEC-TS",
         "TS-APP-E2E-LIVE-TECHNICIAN-MY-JOBS-SPEC-TS",
+        "TS-SERVER-TESTS-JOB-TIMER-TEST-TS",
         "TS-SERVER-TESTS-TIME-CLOCK-TEST-TS"
       ]
     },
@@ -62343,6 +62522,7 @@
       ],
       "capability": "CAP-HR",
       "tests": [
+        "TS-SERVER-TESTS-JOB-TIMER-TEST-TS",
         "TS-SERVER-TESTS-TIME-CLOCK-TEST-TS"
       ]
     },
@@ -62443,6 +62623,7 @@
       ],
       "capability": "CAP-HR",
       "tests": [
+        "TS-SERVER-TESTS-JOB-TIMER-TEST-TS",
         "TS-SERVER-TESTS-TIME-CLOCK-TEST-TS"
       ]
     },
@@ -67944,6 +68125,7 @@
         "TS-APP-E2E-LIVE-WORKSHOP-CHECK-IN-SPEC-TS",
         "TS-SERVER-TESTS-COLLECTIONS-CRM-BULK-TEST-TS",
         "TS-SERVER-TESTS-CUSTOMER-EVERY-BRANCH-TEST-TS",
+        "TS-SERVER-TESTS-CUSTOMER-SELF-SCOPE-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-07-TEST-TS",
         "TS-SERVER-TESTS-WORKSHOP-VEHICLE-JOURNEY-TEST-TS"
       ]
@@ -68052,6 +68234,7 @@
         "TS-APP-E2E-LIVE-WORKSHOP-CHECK-IN-SPEC-TS",
         "TS-SERVER-TESTS-COLLECTIONS-CRM-BULK-TEST-TS",
         "TS-SERVER-TESTS-CUSTOMER-EVERY-BRANCH-TEST-TS",
+        "TS-SERVER-TESTS-CUSTOMER-SELF-SCOPE-TEST-TS",
         "TS-SERVER-TESTS-FUEL-LOGS-TEST-TS",
         "TS-SERVER-TESTS-LIFECYCLE-TRANSITIONS-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-07-TEST-TS",
@@ -68351,6 +68534,7 @@
         "TS-APP-E2E-LIVE-WORKSHOP-CHECK-IN-SPEC-TS",
         "TS-SERVER-TESTS-COLLECTIONS-CRM-BULK-TEST-TS",
         "TS-SERVER-TESTS-CUSTOMER-EVERY-BRANCH-TEST-TS",
+        "TS-SERVER-TESTS-CUSTOMER-SELF-SCOPE-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-07-TEST-TS",
         "TS-SERVER-TESTS-WORKSHOP-VEHICLE-JOURNEY-TEST-TS"
       ]
@@ -68401,6 +68585,7 @@
         "TS-APP-E2E-LIVE-WORKSHOP-CHECK-IN-SPEC-TS",
         "TS-SERVER-TESTS-COLLECTIONS-CRM-BULK-TEST-TS",
         "TS-SERVER-TESTS-CUSTOMER-EVERY-BRANCH-TEST-TS",
+        "TS-SERVER-TESTS-CUSTOMER-SELF-SCOPE-TEST-TS",
         "TS-SERVER-TESTS-LIFECYCLE-TRANSITIONS-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-07-TEST-TS",
         "TS-SERVER-TESTS-WORKSHOP-VEHICLE-JOURNEY-TEST-TS"
@@ -71661,6 +71846,7 @@
       "contracts": [],
       "capability": "CAP-WORKSHOP",
       "tests": [
+        "TS-SERVER-TESTS-JOB-CANCEL-TEST-TS",
         "TS-SERVER-TESTS-JOB-CARD-PROTECTION-ESCALATION-TEST-TS"
       ]
     },

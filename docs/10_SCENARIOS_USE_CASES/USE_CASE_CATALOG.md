@@ -15,7 +15,7 @@
 
 One use case per write endpoint that has behaviour of its own. The generated collection routes — create, update, delete on a described collection — are uniform and are covered by a single pattern rather than 172 near-identical entries; that pattern is stated at the end.
 
-433 behavioural use cases.
+434 behavioural use cases.
 
 | UC | Goal | Primary actor | Permission | Approval | Idempotent | Transactional | Validates | Implemented in |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -110,9 +110,9 @@ One use case per write endpoint that has behaviour of its own. The generated col
 | UC-POST-BANK-STATEMENTS-IMPORT | POST /bank-statements/import | — | public / auth | — | — | — | yes | `server/src/routes/bank.ts` |
 | UC-POST-BANK-STATEMENTS-SYNC | POST /bank-statements/sync | accountant, test | accounting:c | — | — | — | — | `server/src/routes/bank.ts` |
 | UC-POST-BRANCHES | POST /branches | owner, superadmin, test | admin:c | — | — | — | yes | `server/src/routes/branches.ts` |
-| UC-POST-BRANDED-DOCUMENTS | POST /branded-documents | — | (dynamic: MODULE_FOR_KIND[input.kind]):c | — | — | — | yes | `server/src/routes/branded-documents.ts` |
-| UC-POST-BRANDED-DOCUMENTS-ID-SEND | POST /branded-documents/:id/send | — | (dynamic: MODULE_FOR_KIND[row.kind as BrandedKind]):? | — | — | — | yes | `server/src/routes/branded-documents.ts` |
-| UC-POST-BRANDED-DOCUMENTS-PREVIEW | POST /branded-documents/preview | — | (dynamic: MODULE_FOR_KIND[input.kind]):v | — | — | — | yes | `server/src/routes/branded-documents.ts` |
+| UC-POST-BRANDED-DOCUMENTS | POST /branded-documents | — | (dynamic: MODULE_FOR_KIND[kind]):? | — | — | — | yes | `server/src/routes/branded-documents.ts` |
+| UC-POST-BRANDED-DOCUMENTS-ID-SEND | POST /branded-documents/:id/send | — | (dynamic: MODULE_FOR_KIND[kind]):? | — | — | — | yes | `server/src/routes/branded-documents.ts` |
+| UC-POST-BRANDED-DOCUMENTS-PREVIEW | POST /branded-documents/preview | — | (dynamic: MODULE_FOR_KIND[kind]):? | — | — | — | yes | `server/src/routes/branded-documents.ts` |
 | UC-POST-BUDGETS | POST /budgets | accountant, test | accounting:c | — | — | — | yes | `server/src/routes/budgets.ts` |
 | UC-PATCH-BUDGETS-ID | PATCH /budgets/:id | accountant, test | accounting:e | — | — | — | yes | `server/src/routes/budgets.ts` |
 | UC-POST-BUDGETS-ID-TRANSITION | POST /budgets/:id/transition | owner, superadmin, manager, accountant, test | accounting:v | yes | — | — | yes | `server/src/routes/budgets.ts` |
@@ -273,6 +273,7 @@ One use case per write endpoint that has behaviour of its own. The generated col
 | UC-POST-JOBS-ID-ASSIGN | POST /jobs/:id/assign | owner, manager, advisor, technician, test | jobcards:e | — | — | — | yes | `server/src/routes/workshop.ts` |
 | UC-POST-JOBS-ID-ASSIGNMENT-ANSWER | POST /jobs/:id/assignment/answer | owner, manager, advisor, technician, test | jobcards:e | — | — | — | yes | `server/src/routes/job-assignment.ts` |
 | UC-POST-JOBS-ID-ASSIGNMENT-RESPOND | POST /jobs/:id/assignment/respond | owner, manager, advisor, technician, test | jobcards:e | — | — | — | yes | `server/src/routes/job-assignment.ts` |
+| UC-POST-JOBS-ID-CANCEL | POST /jobs/:id/cancel | — | public / auth | — | — | — | yes | `server/src/routes/workshop.ts` |
 | UC-POST-JOBS-ID-HOLDS | POST /jobs/:id/holds | owner, manager, advisor, technician, test | jobcards:e | — | — | — | yes | `server/src/routes/workshop-floor.ts` |
 | UC-POST-JOBS-ID-NOTES | POST /jobs/:id/notes | owner, manager, advisor, technician, test | jobcards:e | — | — | — | yes | `server/src/routes/job-notes.ts` |
 | UC-POST-JOBS-ID-QC-RESULT | POST /jobs/:id/qc-result | owner, manager, advisor, qc, test | jobcards:a | — | — | — | yes | `server/src/routes/qc-results.ts` |
@@ -306,7 +307,7 @@ One use case per write endpoint that has behaviour of its own. The generated col
 | UC-POST-PARTS-PARTID-CATALOG-REFERENCES | POST /parts/:partId/catalog-references | owner, manager, parts, procurement, test | inventory:e | — | — | — | yes | `server/src/routes/parts-catalog.ts` |
 | UC-DELETE-PARTS-PARTID-CATALOG-REFERENCES-ID | DELETE /parts/:partId/catalog-references/:id | owner, manager, parts, test | inventory:d | — | — | — | — | `server/src/routes/parts-catalog.ts` |
 | UC-POST-PAYROLL-RUNS-ID-DRAFT | POST /payroll/runs/:id/draft | owner, hr, test | hr:e | — | — | — | — | `server/src/routes/payroll.ts` |
-| UC-POST-PAYROLL-RUNS-ID-POST | POST /payroll/runs/:id/post | owner, hr, test | hr:e | — | — | — | — | `server/src/routes/payroll.ts` |
+| UC-POST-PAYROLL-RUNS-ID-POST | POST /payroll/runs/:id/post | owner, hr, test | hr:a | yes | — | — | — | `server/src/routes/payroll.ts` |
 | UC-POST-PDPL-CONSENT-RECORDS | POST /pdpl/consent-records | owner, manager, test | compliance:c | — | — | — | yes | `server/src/routes/pdpl.ts` |
 | UC-PATCH-PDPL-REQUESTS-ID | PATCH /pdpl/requests/:id | owner, manager, test | compliance:e | — | — | — | yes | `server/src/routes/pdpl.ts` |
 | UC-PATCH-PDPL-SETTINGS | PATCH /pdpl/settings | owner, manager, test | compliance:c | — | — | — | yes | `server/src/routes/pdpl.ts` |

@@ -6,7 +6,7 @@
  *  to the caller's organization.
  */
 import { and, eq, isNull, sql } from 'drizzle-orm'
-import { leaveRequests } from '../../db/schema'
+import { employees, leaveRequests } from '../../db/schema'
 import type { Tx } from '../../db/tenant'
 
 export type LeaveRow = typeof leaveRequests.$inferSelect
@@ -20,6 +20,13 @@ export async function findLiveLeaveForUpdate(tx: Tx, id: string): Promise<LeaveR
     .limit(1)
     .for('update')
   return row
+}
+
+/** The login of the employee the leave is for, or `null` when their record is
+ *  linked to none. */
+export async function leaveEmployeeUserId(tx: Tx, employeeId: string): Promise<string | null> {
+  const [row] = await tx.select({ userId: employees.userId }).from(employees).where(eq(employees.id, employeeId)).limit(1)
+  return row?.userId ?? null
 }
 
 /** Records the decision when the row is still at `version`; `undefined` when

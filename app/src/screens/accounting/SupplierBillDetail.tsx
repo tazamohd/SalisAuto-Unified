@@ -359,7 +359,7 @@ export function SupplierBillDetail() {
                     ),
                   },
                   {
-                    header: 'Ordered',
+                    header: 'Ordered qty',
                     cell: (line) => (
                       <span className="font-mono text-[13px] text-body" dir="ltr">
                         {line.qty}

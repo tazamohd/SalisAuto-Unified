@@ -103,7 +103,8 @@ export function LineModal({
     const part = parts.find((p) => p.sku === sku)
     if (part) {
       form.setValue('description', part.name)
-      form.setValue('unitCost', (defaultUnitCostHalalas(part, costHidden) / 100).toFixed(2))
+      const cost = defaultUnitCostHalalas(part, costHidden)
+      form.setValue('unitCost', cost === null ? '' : (cost / 100).toFixed(2))
     }
   }
 
@@ -422,7 +423,7 @@ export function ReceiveLineModal({
         throw asProcurementFormError(error)
       }
       toast.show({
-        title: t('Receipt recorded'),
+        title: t('Goods receipt recorded'),
         description: `${line.description} — ${qty} ${t('units')}`,
       })
       onReceived()
@@ -451,7 +452,7 @@ export function ReceiveLineModal({
             <span className="text-sm font-semibold text-heading">{line.description}</span>
           </span>
           <span className="flex flex-col">
-            <span className="text-[11px] text-muted">{t('Ordered')}</span>
+            <span className="text-[11px] text-muted">{t('Ordered qty')}</span>
             <span dir="ltr" className="font-mono text-sm font-semibold text-heading">
               {line.qty}
             </span>

@@ -10,9 +10,10 @@ import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { useCollection, useWholeCollection } from '@/data/useCollection'
 import type { TimeClockEntryRow } from '@/data/repository'
+import { isTimedJob, useRunningTimer } from '@/data/running-timer'
 import { railIndexFor, railLabelFor, type JobRow } from '@/screens/workshop/stages'
 import { WORKSHOP_STAGES } from '@/components/ui/WorkflowStepper'
-import { detailRoute, isDone, isInProgress, todayIso, type AppointmentRow } from './portal-data'
+import { detailRoute, isDone, isInProgress, isStillOpen, todayIso, type AppointmentRow } from './portal-data'
 import { assignedFigure, useTechnicianJobSummary } from './technician/technician-job-summary'
 
 /** The technician's home — their jobs, today's schedule, and where each job
@@ -59,8 +60,10 @@ export function TechnicianPortal() {
 
   const summary = useTechnicianJobSummary()
   const rows = (jobs.data ?? []) as readonly JobRow[]
-  const active = rows.filter((row) => !isDone(row))
-  const current = rows.find(isInProgress) ?? active[0]
+  const active = rows.filter(isStillOpen)
+  /* The job being timed is the current one, whatever stage it has moved to. */
+  const timedEntry = useRunningTimer().data?.entry
+  const current = rows.find((row) => isTimedJob(timedEntry, row)) ?? rows.find(isInProgress) ?? active[0]
   const queue = active.filter((row) => row !== current)
 
   const today = todayIso()

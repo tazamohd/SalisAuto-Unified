@@ -6,7 +6,7 @@ import { DetailPage, type DetailSection } from '@/components/shell/DetailPage'
 import { Button } from '@/components/ui/Button'
 import { Icon } from '@/components/ui/Icon'
 import { StatusBadge } from '@/components/ui/Badge'
-import { Money, parseSar } from '@/components/ui/Money'
+import { MaybeHiddenMoney, Money, parseSar } from '@/components/ui/Money'
 import { EmptyState, Loading } from '@/components/ui/States'
 import { useToast } from '@/components/ui/Toast'
 import { useModal } from '@/components/ui/Modal'
@@ -34,10 +34,6 @@ import {
  *  grand total alone. */
 type Estimate = RowOf<'estimates'> & {
   _id?: string
-  totalHalalas?: number
-  subtotalHalalas?: number
-  taxHalalas?: number
-  discountHalalas?: number
   submittedBy?: string | null
   approvedBy?: string | null
   customerSignedAt?: string | null
@@ -121,9 +117,11 @@ export function EstimateDetail() {
     retry: false,
   })
 
+  /* Null when the server withheld the price from this role. */
   const amount = useMemo(() => {
-    if (!estimate) return 0
-    return estimate.totalHalalas != null ? estimate.totalHalalas / 100 : parseSar(estimate.amount)
+    if (!estimate) return null
+    if (estimate.totalHalalas != null) return estimate.totalHalalas / 100
+    return estimate.amount === null ? null : parseSar(estimate.amount)
   }, [estimate])
 
   async function decide(action: 'approve' | 'reject') {
@@ -253,6 +251,7 @@ export function EstimateDetail() {
    * rule — this is the button agreeing with the server, not replacing it. */
   const mayApprove =
     can('estimates', 'a') &&
+    amount !== null &&
     canApprove(role, amount, 'estimates') &&
     !decided &&
     estimateMayApprove(estimate.status)
@@ -295,14 +294,20 @@ export function EstimateDetail() {
                     {line.description}
                   </p>
                   <p className="mt-0.5 text-[11px] text-muted">
-                    {line.qty} × <Money sar={line.unitPriceHalalas / 100} bare className="text-muted" />
+                    {line.qty}
+                    {line.unitPriceHalalas === null ? null : (
+                      <>
+                        {' × '}
+                        <Money sar={line.unitPriceHalalas / 100} bare className="text-muted" />
+                      </>
+                    )}
                     {line.partSku ? ` · ${line.partSku}` : ''}
                   </p>
                 </div>
                 {/* Unit price is stored; a per-line total is a client money
                     calculation, so the qty and unit are shown and the server
                     total below is the only summed figure. */}
-                <Money sar={line.unitPriceHalalas / 100} className="flex-shrink-0 text-[13px] text-muted" />
+                <MaybeHiddenMoney halalas={line.unitPriceHalalas} className="flex-shrink-0 text-[13px] text-muted" />
                 {/* Declined Job Tracking (Sprint 1, P0): a line already tracked
                     shows a badge, not a second decline button the server would
                     refuse. Gated on the same authority as the whole-estimate
@@ -383,7 +388,7 @@ export function EstimateDetail() {
           ) : null}
           <div className="flex items-baseline justify-between border-t border-border pt-2 text-base font-bold text-heading first:border-t-0 first:pt-0">
             <span>{t('Grand total')}</span>
-            <Money sar={amount} className="font-bold" />
+            <MaybeHiddenMoney halalas={estimate.totalHalalas} amount={estimate.amount} className="font-bold" />
           </div>
           <p className="text-[11px] leading-relaxed text-muted">
             {t('VAT is included and computed server-side at the ZATCA rate.')}
@@ -500,7 +505,7 @@ export function EstimateDetail() {
       subtitle={`${estimate.cust} · ${estimate.veh}`}
       avatar={{ icon: 'FileCheck' }}
       status={<StatusBadge value={estimate.status} label={t(estimate.status)} />}
-      summary={[{ label: 'Amount', value: <Money sar={amount} />, icon: 'Banknote' }]}
+      summary={[{ label: 'Amount', value: <MaybeHiddenMoney halalas={estimate.totalHalalas} amount={estimate.amount} />, icon: 'Banknote' }]}
       actions={
         <>
           {mayApprove ? (

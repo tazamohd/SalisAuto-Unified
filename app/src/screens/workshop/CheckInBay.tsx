@@ -1,6 +1,7 @@
 import { useId, useState } from 'react'
 import { Link } from 'react-router'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { isOwnWorkScope } from '@contract'
 import { Button } from '@/components/ui/Button'
 import { Icon } from '@/components/ui/Icon'
 import { Select } from '@/components/ui/Select'
@@ -16,7 +17,7 @@ import type { JobRow } from './stages'
 /** FIX-004 · the service bay, chosen at the counter.
  *
  *  `PUT /jobs/:id/bay` is the one writer of `job_cards.bay_id` (the bay board
- *  uses it too), gated on `jobcards:e`. The server owns every rule — the card
+ *  uses it too), gated on `jobcards:e` and refused to a technician. The server owns every rule — the card
  *  must be on the workshop floor, the bay in service and not holding another
  *  live card — and its refusal is shown in its own words; nothing here
  *  re-decides them. The choice is written when the button is pressed, not
@@ -28,7 +29,7 @@ import type { JobRow } from './stages'
  *  gives, so the two screens cannot disagree. */
 export function CheckInBayControl({ job }: { job: JobRow }) {
   const { t, language } = usePreferences()
-  const { can } = useSession()
+  const { can, roleMeta } = useSession()
   const client = useQueryClient()
   const pickId = useId()
   const board = useBayBoard()
@@ -37,7 +38,7 @@ export function CheckInBayControl({ job }: { job: JobRow }) {
   const [done, setDone] = useState<'Car moved into the bay' | 'Car taken out of the bay' | null>(null)
 
   const jobRef = job._id ?? job.id
-  const allowed = opsApi !== null && can('jobcards', 'e')
+  const allowed = opsApi !== null && can('jobcards', 'e') && !isOwnWorkScope(roleMeta.scope)
 
   const move = useMutation({
     mutationFn: (bayId: string | null) => opsApi!.assignBay(jobRef, bayId),

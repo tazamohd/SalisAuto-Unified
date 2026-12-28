@@ -1488,7 +1488,8 @@ export async function invoiceCreditNotes(tx: Tx, ref: string) {
       creditedHalalas: invoice.creditedHalalas,
       creditAppliedHalalas: invoice.creditAppliedHalalas,
       remainingCreditableHalalas: invoice.totalHalalas - invoice.creditedHalalas,
-      balanceHalalas: invoice.totalHalalas - invoice.paidHalalas - invoice.creditAppliedHalalas,
+      balanceHalalas:
+        invoice.status === 'cancelled' ? 0 : invoice.totalHalalas - invoice.paidHalalas - invoice.creditAppliedHalalas,
       lines: lines.map((line) => {
         const creditedMilli = credited.get(line.id) ?? 0
         return {

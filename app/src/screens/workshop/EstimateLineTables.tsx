@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 import { useBiLabel } from '@/components/ui/BiLabel'
 import { DataTable, type Column } from '@/components/ui/DataTable'
 import { Panel } from '@/components/ui/FieldGrid'
-import { Money } from '@/components/ui/Money'
+import { MaybeHiddenMoney } from '@/components/ui/Money'
 import { MobileCardHeader, MobileCardRow } from '@/components/shell/MobileShell'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import type { EstimateLineRow } from './api'
@@ -35,9 +35,11 @@ export function EstimateLineTables({
   const partsTitle = useBiLabel('Parts').both
   const labourTitle = useBiLabel('Labor').both
 
-  const price = (halalas: number, className?: string) =>
-    pricesHidden ? '—' : <Money sar={halalas / 100} className={className} />
-  const amount = (row: EstimateLineRow) => price(row.qty * row.unitPriceHalalas, 'font-semibold')
+  const price = (halalas: number | null, className?: string) => (
+    <MaybeHiddenMoney halalas={pricesHidden ? null : halalas} className={className} />
+  )
+  const amount = (row: EstimateLineRow) =>
+    price(row.unitPriceHalalas === null ? null : row.qty * row.unitPriceHalalas, 'font-semibold')
   const name = (row: EstimateLineRow) => <LineDescription line={row} recommended={recommendedLineIds.has(row.id)} />
 
   const partsColumns: Column<EstimateLineRow>[] = [
