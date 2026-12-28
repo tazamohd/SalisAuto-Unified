@@ -33,7 +33,7 @@ export const customerRegisterFacts = z.object({
   vehicleCount: z.number().int().min(0).nullable(),
   /** The vehicle added first, named on the row. */
   firstVehicle: z.object({ plate: z.string(), makeModel: z.string() }).nullable(),
-  /** When their latest job card was opened. */
+  /** When their latest job card was opened, leaving out cancelled ones. */
   lastVisitAt: z.string().nullable(),
   /** Whether the caller can see every job card: when false, `lastVisitAt` and
    *  `inShop` are unknown rather than empty. */
