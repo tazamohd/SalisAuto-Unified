@@ -18,6 +18,7 @@ import {
   type JobPartRequestRow,
   type JobPartRequestStatus,
 } from '@salis/contract'
+import { partRequestDescriptionMatches } from '@salis/contract/rules'
 import { writeAudit } from '../../audit/audit'
 import { randomCode } from '../../writers/compliance-writers'
 import type { Database } from '../../db/client'
@@ -162,13 +163,20 @@ export async function createRequest(
    * nobody can act on. The part is read under the caller's row-level
    * security, so a SKU from another organization is not found here either. */
   let partSku: string | null = null
+  /* When the technician binds the request to a catalogue part, the request's
+   * description becomes that part's own name — the catalogue's spelling of
+   * the SKU and the catalogue's words for it travel together. Typing "Air
+   * filter" and picking a brake-pad SKU then cannot produce a row that says
+   * one thing in words and another in its SKU (RP10): the row names the
+   * brake pads, and the technician's own wording stays on the reason. */
+  let description = body.description
   if (body.partSku) {
     const part = await findPart(tx, body.partSku)
     if (!part) {
       throw badRequest('That SKU is not a part this organization carries.', 'partSku')
     }
-    /* The catalogue's own spelling of the SKU, not the one typed. */
     partSku = part.sku
+    description = part.name
   }
 
   const row = await repo.insertRequest(tx, {
@@ -181,7 +189,7 @@ export async function createRequest(
     vehicleLabel: job.vehicleLabel,
     technicianName: tech.name,
     requestedBy: principal.userId,
-    description: body.description,
+    description,
     partSku,
     qty: body.qty,
     reason: body.reason,
@@ -308,31 +316,53 @@ export async function issueRequest(
    * by the lifecycle (422), an `issued` one is a 409 and books nothing. */
   requireMove(row, 'issued')
 
-  const partRef = body.partId ?? row.partSku
-  if (!partRef) {
-    throw badRequest('This request names no SKU; choose the part to issue.', 'partId')
-  }
-
-  /* The part issued must be the part the request names. A storekeeper who
-   * issues a different part from the one the technician asked for — the
-   * wrong shelf, or a near-identical line — books stock the job never
-   * asked for, and the request row then says the technician asked for it.
+  /* The part issued must be the part the request names — the same row of the
+   * catalogue, not merely a SKU that looks like it. A storekeeper who issues
+   * a different part from the one the technician asked for — the wrong
+   * shelf, a near-identical line, or the other half of a duplicate SKU pair
+   * — books stock the job never asked for, and the request row then says the
+   * technician asked for it.
    *
    *  A request that names no part (the technician did not know the SKU) has
-   *  nothing to match against: the storekeeper's choice is the point of it.
+   *  nothing to match against: the storekeeper's choice is the point of it,
+   *  and it must be named explicitly.
    *
    *  A request whose named part is no longer in the catalogue (removed since
    *  the technician asked) is refused rather than matched against nothing:
-   *  skipping the check would let any part be booked against it. */
-  if (body.partId && row.partSku) {
+   *  skipping the check would let any part be booked against it.
+   *
+   *  A request whose description does not name the part its SKU carries
+   *  ("Air filter" carrying the brake-pad SKU, RP10) is refused as well: the
+   *  row says two different things about what the job needs, and issuing
+   *  either one would guess which half the technician meant. New requests
+   *  take the catalogue part's own name as their description, so only a row
+   *  written before that rule, or by hand, can be in this state; it is
+   *  corrected (or declined and raised again) rather than issued. */
+  let partRef: string
+  if (row.partSku) {
     const requested = await findPart(tx, row.partSku)
     if (!requested) {
       throw ruleViolated("The part this request names is no longer in this organization's catalogue.", 'partId')
     }
-    const chosen = await findPart(tx, body.partId)
-    if (chosen && requested.id !== chosen.id) {
-      throw ruleViolated('That part is not the one this request names.', 'partId')
+    if (!partRequestDescriptionMatches(row.description, requested.name)) {
+      throw ruleViolated(
+        'This request describes a different part from the SKU it carries, so it cannot be issued. Correct the request, or decline it and raise it again for the right part.',
+        'partId',
+      )
     }
+    if (body.partId) {
+      const chosen = await findPart(tx, body.partId)
+      if (!chosen) throw notFound('Part')
+      if (chosen.id !== requested.id) {
+        throw ruleViolated('That part is not the one this request names.', 'partId')
+      }
+    }
+    partRef = requested.id
+  } else {
+    if (!body.partId) {
+      throw badRequest('This request names no SKU; choose the part to issue.', 'partId')
+    }
+    partRef = body.partId
   }
   const booked = await bookMovement(db, tx, principal, meta, partRef, {
     type: 'out',

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { nextMovingAverageCost } from '../src/rules/inventory'
+import { nextMovingAverageCost, partRequestDescriptionMatches } from '../src/rules/inventory'
 
 describe('nextMovingAverageCost', () => {
   it('adopts the receipt cost when an empty part has no valuation basis', () => {
@@ -45,5 +45,24 @@ describe('nextMovingAverageCost', () => {
       incomingQty: 3,
       incomingUnitCostHalalas: 1_250,
     })).toBe(900)
+  })
+})
+
+
+describe('partRequestDescriptionMatches', () => {
+  it('treats the same part name typed with different case, spacing or punctuation as a match', () => {
+    expect(partRequestDescriptionMatches('Brake pads — front', 'Brake Pads (Front)')).toBe(true)
+    expect(partRequestDescriptionMatches('BRAKE PADS FRONT', 'Brake Pads (Front)')).toBe(true)
+    expect(partRequestDescriptionMatches('Brake Pads (Front)', 'Brake pads (front)')).toBe(true)
+  })
+
+  it('refuses a description that names a different part from the SKU it carries', () => {
+    expect(partRequestDescriptionMatches('Air filter', 'Brake Pads (Front)')).toBe(false)
+    expect(partRequestDescriptionMatches('Air filter', 'Oil Filter (Universal)')).toBe(false)
+  })
+
+  it('never matches an empty description or an empty part name', () => {
+    expect(partRequestDescriptionMatches('   ', 'Brake Pads (Front)')).toBe(false)
+    expect(partRequestDescriptionMatches('Air filter', '   ')).toBe(false)
   })
 })

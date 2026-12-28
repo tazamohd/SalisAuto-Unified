@@ -8,7 +8,7 @@
 
 # SALIS AUTO documentation index
 
-**Sources as of:** 2026-12-28 · 925 documents, 278 in the numbered architecture
+**Sources as of:** 2026-12-28 · 926 documents, 279 in the numbered architecture
 
 ## Start here
 
@@ -59,7 +59,7 @@ An executive or an agent should be able to understand the state of this project 
 | `26_LEGAL_COMPLIANCE/` | ZATCA, VAT, privacy, retention — system requirements, not legal advice. | 2 |
 | `27_TESTING_VALIDATION/` | Strategy, catalogue, coverage and the requirement-to-test trace. | 29 |
 | `28_ITIL_SERVICE_MANAGEMENT/` | Service catalogue, SLAs, incident, problem, change, release. | 3 |
-| `29_OPERATIONS_DEVOPS/` | Environments, deployment, observability, backup, runbooks. | 12 |
+| `29_OPERATIONS_DEVOPS/` | Environments, deployment, observability, backup, runbooks. | 13 |
 | `30_RELEASE_CERTIFICATION/` | Release plan, readiness, known limitations, certification against evidence. | 29 |
 | `31_ARCHITECTURE_DECISIONS/` | ADRs for the decisions the code actually reflects. | 5 |
 | `32_METRICS_KPI_REPORTING/` | What is measured, where the number comes from, and what it is for. | 1 |
@@ -112,9 +112,9 @@ The Markdown is a view. These are the canonical form, and what `docs:check` and 
 | `project-control/RELATIONSHIP_REGISTRY.json` | 937 relationships, declared versus inferred | `server/src/db/schema/` |
 | `project-control/API_REGISTRY.json` | 1675 endpoints with guards and scopes | the route files |
 | `project-control/PERMISSION_REGISTRY.json` | 615 permission cells, scopes, ceilings, SOD | `packages/contract/src/rbac.ts` |
-| `project-control/BUSINESS_RULES.json` | 185 rules, each naming its function | `packages/contract/src/rules/*.ts` |
+| `project-control/BUSINESS_RULES.json` | 187 rules, each naming its function | `packages/contract/src/rules/*.ts` |
 | `project-control/STATE_MACHINE_REGISTRY.json` | 107 lifecycles | `packages/contract/src/entities/*.ts` |
-| `project-control/TEST_REGISTRY.json` | 1413 suites, 13379 cases | the spec files |
+| `project-control/TEST_REGISTRY.json` | 1410 suites, 13365 cases | the spec files |
 | `project-control/CAPABILITY_REGISTRY.json` | 18 capabilities linked to everything below them | modules + screen domains |
 | `project-control/SECURITY_REGISTRY.json` | RLS policies, triggers, unauthenticated surface | `server/drizzle/*.sql` |
 | `project-control/MASTER_REGISTRY.json` | 474 screens — **owned by `app/scripts/build-registry.mjs`, not by this system** | the screen sources |

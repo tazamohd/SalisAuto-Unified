@@ -42,6 +42,12 @@ export default defineConfig({
       '@contract/rules/procurement': fileURLToPath(
         new URL('../packages/contract/src/rules/procurement', import.meta.url),
       ),
+      /* The inventory rules alone: one rule decides whether a part request's
+       * wording names the catalogue part its SKU carries (RP10), shared with
+       * the server. */
+      '@contract/rules/inventory': fileURLToPath(
+        new URL('../packages/contract/src/rules/inventory', import.meta.url),
+      ),
       /* The permission-matrix entity alone, for the two route-split admin
        * screens that ask which modules a tenant may not override. */
       '@contract/rbac-matrix': fileURLToPath(

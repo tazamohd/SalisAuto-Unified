@@ -5554,6 +5554,11 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "A job card appears here when it reaches this stage.": "تظهر بطاقة العمل هنا عند وصولها إلى هذه المرحلة.",
   "Open one of your jobs from the home page to work on it.": "افتح إحدى مهامك من الصفحة الرئيسية للعمل عليها.",
 
+  /* ── P1-2: part request wording against its SKU (RP10), network incoming figure (RPR9) ── */
+  "Description and SKU disagree": "الوصف ورمز الصنف غير متطابقين",
+  "This request describes a different part from the SKU it carries, so it cannot be issued. Correct the request, or decline it and raise it again for the right part.": "هذا الطلب يصف قطعة مختلفة عن رمز الصنف الذي يحمله، لذا لا يمكن صرفه. صحّح الطلب، أو ارفضه وأعد رفعه للقطعة الصحيحة.",
+  "Awaiting a reply": "في انتظار الرد",
+
   /* ── An estimate or a print page opened with nothing chosen ── */
   "No estimate chosen": "لم يُختر عرض سعر",
   "Open one from the list of estimates.": "افتح عرض سعر من قائمة عروض الأسعار.",

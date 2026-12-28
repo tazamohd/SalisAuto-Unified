@@ -311,6 +311,20 @@ function PartRequestForm({
     if (selected) setJobCardId(selected)
   }, [selected])
 
+  /* The request travels with the catalogue part's own name. Picking a part
+   * fills an empty description from the catalogue, and replaces a wording
+   * that only echoed the previous pick; a wording the technician typed for
+   * themselves is left for the server, which takes the catalogue name when a
+   * part is chosen (RP10). */
+  const onPickPart = (sku: string) => {
+    const next = catalogue.find((part) => part.sku === sku)
+    const previous = catalogue.find((part) => part.sku === partSku)
+    if (next && (description.trim().length === 0 || (previous !== undefined && description === previous.name))) {
+      setDescription(next.name)
+    }
+    setPartSku(sku)
+  }
+
   const qtyNumber = Number(qty)
   const ready =
     jobCardId.length > 0 &&
@@ -342,7 +356,7 @@ function PartRequestForm({
         <Input id="pr-description" inputSize="md" maxLength={200} value={description} onChange={(e) => setDescription(e.target.value)} />
       </FormRow>
       <FormRow id="pr-part" label={t('Part')}>
-        <Select id="pr-part" size="md" className="w-full" value={partSku} onChange={(e) => setPartSku(e.target.value)}>
+        <Select id="pr-part" size="md" className="w-full" value={partSku} onChange={(e) => onPickPart(e.target.value)}>
           <option value="">{t('Choose a part')}</option>
           {catalogue.map((part) => (
             <option key={part.sku} value={part.sku}>

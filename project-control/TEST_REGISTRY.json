@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1413,
-    "cases": 13379,
+    "suites": 1410,
+    "cases": 13365,
     "byKind": {
-      "INVENTORY_INTEGRITY": 504,
+      "INVENTORY_INTEGRITY": 507,
       "ACCESSIBILITY": 22,
-      "E2E": 1004,
+      "E2E": 1003,
       "FINANCIAL_INTEGRITY": 955,
       "SECURITY": 365,
-      "UNIT_OR_API": 9734,
+      "UNIT_OR_API": 9718,
       "DATA_FIDELITY": 27,
       "CONTRACT": 768
     }
@@ -1658,30 +1658,6 @@
           "method": "PATCH",
           "path": "/api/v1/appointments/${asked}",
           "norm": "appointments/*"
-        }
-      ],
-      "touchesRoles": []
-    },
-    {
-      "id": "TS-APP-E2E-LIVE-BOARD-002-PHONE-SIGN-IN-SPEC-TS",
-      "file": "app/e2e/live/board-002-phone-sign-in.spec.ts",
-      "kind": "E2E",
-      "surface": "browser",
-      "describes": [],
-      "cases": [
-        "BOARD-002-phone-sign-in-refuses-a-wrong-code-and-opens-a-session-on-the-right-one"
-      ],
-      "caseCount": 1,
-      "touches": [
-        {
-          "method": "POST",
-          "path": "/api/v1/auth/register",
-          "norm": "auth/register"
-        },
-        {
-          "method": null,
-          "path": "/login",
-          "norm": "login"
         }
       ],
       "touchesRoles": []
@@ -9165,12 +9141,11 @@
         "says a wrong code under the field, in the catalogue wording",
         "offers no WhatsApp send in a build with no API, where nothing could deliver it",
         "links back to sign-in to change the number",
-        "pairs Change number and Verify with their Arabic, and ties the message to the field",
         "clears a rejected code so the next attempt starts empty",
         "throttles resend for a minute and announces the wait politely",
         "auto-submits the authenticator code"
       ],
-      "caseCount": 13,
+      "caseCount": 12,
       "touches": [
         {
           "method": null,
@@ -15657,6 +15632,7 @@
         "narrows the list by search",
         "shows a read-only notice instead of Send Request for a role without create",
         "reports the count the server holds for each figure, not the rows on screen",
+        "reports open incoming requests as their own figure, matching the incoming list",
         "opens the list the figure counts, with the same filter",
         "finds an incoming request that sits after 25 outgoing ones",
         "pages the outgoing requests by the server\\'s total, and page two is not page one",
@@ -15698,17 +15674,17 @@
         "keeps the row actions reachable in the request cards at 390px",
         "hides the send action from a role without network create, on the phone too"
       ],
-      "caseCount": 47,
+      "caseCount": 48,
       "touches": [
-        {
-          "method": null,
-          "path": "/parts-network/requests",
-          "norm": "parts-network/requests"
-        },
         {
           "method": null,
           "path": "/parts-network/incoming",
           "norm": "parts-network/incoming"
+        },
+        {
+          "method": null,
+          "path": "/parts-network/requests",
+          "norm": "parts-network/requests"
         },
         {
           "method": null,
@@ -18788,13 +18764,15 @@
         "approves through the server",
         "declines only with a reason",
         "issues an approved request from stock with its SKU, and shows a stock refusal",
+        "fixes the SKU of a named request, and refuses to issue one whose wording names another part",
+        "issues the named part for a request whose wording matches the catalogue",
         "says the queue needs a live server on the fixture build",
         "shows one section at a time on a pill rail, with counts",
         "keeps all four sections and the two-column form on a desktop",
         "keeps the loading, empty and no-API states on a phone",
         "says so on a phone when the read fails"
       ],
-      "caseCount": 13,
+      "caseCount": 15,
       "touches": [],
       "touchesRoles": [
         "technician",
@@ -23701,17 +23679,9 @@
         "greys out a channel the server cannot carry and opens on one it can",
         "explains an unconfigured SMS provider and keeps the number editable",
         "localizes a refused code instead of displaying the server sentence",
-        "offers a new account on the phone tab too, as the board does",
-        "says a number is well formed as it is typed, tied to the field",
-        "turns into the code screen: its own title, one autofill field, no tabs",
-        "says a refused code under the field, empties it and puts the reader back in it",
-        "keeps a code the server never judged, so it can be sent again",
-        "does not send a short code",
-        "shows the wait as a clock and re-sends by the channel picked, without rewriting where the last code went",
-        "goes back to the number, kept for correcting",
         "renders the mobile flow and its validation in Arabic"
       ],
-      "caseCount": 16,
+      "caseCount": 8,
       "touches": [
         {
           "method": null,
@@ -23752,16 +23722,6 @@
           "method": null,
           "path": "/auth/providers",
           "norm": "auth/providers"
-        },
-        {
-          "method": null,
-          "path": "/register",
-          "norm": "register"
-        },
-        {
-          "method": null,
-          "path": "/find-a-garage",
-          "norm": "find-a-garage"
         }
       ],
       "touchesRoles": [
@@ -30405,16 +30365,20 @@
       "kind": "INVENTORY_INTEGRITY",
       "surface": "contract",
       "describes": [
-        "nextMovingAverageCost"
+        "nextMovingAverageCost",
+        "partRequestDescriptionMatches"
       ],
       "cases": [
         "adopts the receipt cost when an empty part has no valuation basis",
         "averages known existing stock and a stated inbound cost",
         "rounds a fractional halala to the nearest whole halala",
         "does not invent a cost for existing stock whose value is unknown",
-        "leaves the existing basis unchanged across a negative-stock receipt"
+        "leaves the existing basis unchanged across a negative-stock receipt",
+        "treats the same part name typed with different case, spacing or punctuation as a match",
+        "refuses a description that names a different part from the SKU it carries",
+        "never matches an empty description or an empty part name"
       ],
-      "caseCount": 5,
+      "caseCount": 8,
       "touches": [],
       "touchesRoles": []
     },
@@ -46816,38 +46780,6 @@
       ]
     },
     {
-      "id": "TS-SERVER-TESTS-HTTP-CONTEXT-TEST-TS",
-      "file": "server/tests/http-context.test.ts",
-      "kind": "UNIT_OR_API",
-      "surface": "server",
-      "describes": [
-        "principalOf wiring error"
-      ],
-      "cases": [
-        "names the route template rather than the concrete token path",
-        "redacts query strings and token path segments when no route template is set"
-      ],
-      "caseCount": 2,
-      "touches": [
-        {
-          "method": null,
-          "path": "/api/v1/public/estimates/01JTOKEN.secret/sign",
-          "norm": "public/estimates/01JTOKEN.secret/sign"
-        },
-        {
-          "method": null,
-          "path": "/api/v1/public/estimates/:token/sign",
-          "norm": "public/estimates/*/sign"
-        },
-        {
-          "method": null,
-          "path": "/api/v1/auth/invite/01JINVITE.secret/accept",
-          "norm": "auth/invite/01JINVITE.secret/accept"
-        }
-      ],
-      "touchesRoles": []
-    },
-    {
       "id": "TS-SERVER-TESTS-IDENTITY-AREA-TEST-TS",
       "file": "server/tests/identity-area.test.ts",
       "kind": "UNIT_OR_API",
@@ -51526,9 +51458,6 @@
         "redacts the first \"?\" onwards, not the last",
         "keeps an empty path when the URL is nothing but a query string",
         "redacts a non-URL key outright, whatever its value looks like",
-        "redacts a bearer token carried as a path segment and keeps the route",
-        "redacts a token path segment and a query string together",
-        "redacts a token path segment inside an absolute URL too",
         "reads the last path segment, so a nested req.url is still a URL key",
         "redacts a non-string value even under a URL key",
         "redacts when the path array is empty, rather than throwing",
@@ -51538,11 +51467,9 @@
         "still redacts the non-URL keys outright",
         "does not touch a `path` nested under another key",
         "redacts a nested req.url, and the serializer and the censor compose",
-        "keeps the query string out of the automatic request log",
-        "keeps a token path segment out of the automatic request log",
-        "redacts a token path segment in a `path` binding"
+        "keeps the query string out of the automatic request log"
       ],
-      "caseCount": 20,
+      "caseCount": 15,
       "touches": [
         {
           "method": null,
@@ -51558,31 +51485,6 @@
           "method": null,
           "path": "/a",
           "norm": "a"
-        },
-        {
-          "method": null,
-          "path": "/api/v1/public/estimates/01JTOKEN.abcdef/sign",
-          "norm": "public/estimates/01JTOKEN.abcdef/sign"
-        },
-        {
-          "method": null,
-          "path": "/api/v1/auth/invite/01JINVITE.secret/accept",
-          "norm": "auth/invite/01JINVITE.secret/accept"
-        },
-        {
-          "method": null,
-          "path": "/api/v1/public/waiting-room/wr-secret",
-          "norm": "public/waiting-room/wr-secret"
-        },
-        {
-          "method": null,
-          "path": "/api/v1/public/vehicle-history/vh-secret",
-          "norm": "public/vehicle-history/vh-secret"
-        },
-        {
-          "method": null,
-          "path": "/api/v1/public/estimates/01JTOKEN.abcdef",
-          "norm": "public/estimates/01JTOKEN.abcdef"
         },
         {
           "method": null,
@@ -51610,6 +51512,11 @@
           "norm": "auth/invite/01JCHALLENGE.483921"
         },
         {
+          "method": null,
+          "path": "/api/v1/auth/invite/01JCHALLENGE.483921",
+          "norm": "auth/invite/01JCHALLENGE.483921"
+        },
+        {
           "method": "GET",
           "path": "/probe",
           "norm": "probe"
@@ -51618,16 +51525,6 @@
           "method": null,
           "path": "/probe",
           "norm": "probe"
-        },
-        {
-          "method": "GET",
-          "path": "/api/v1/public/estimates/:token/sign",
-          "norm": "public/estimates/*/sign"
-        },
-        {
-          "method": "GET",
-          "path": "/api/v1/public/estimates/01JAPPROVAL.secret123/sign",
-          "norm": "public/estimates/01JAPPROVAL.secret123/sign"
         }
       ],
       "touchesRoles": []
@@ -52316,29 +52213,6 @@
       "caseCount": 15,
       "touches": [],
       "touchesRoles": []
-    },
-    {
-      "id": "TS-SERVER-TESTS-MESSAGING-TRANSPORT-GUARD-TEST-TS",
-      "file": "server/tests/messaging-transport-guard.test.ts",
-      "kind": "UNIT_OR_API",
-      "surface": "server",
-      "describes": [
-        "assertMessagingTransportAllowed",
-        "assertOtpTransportAllowed"
-      ],
-      "cases": [
-        "refuses ${transport} with APP_ENV=${appEnv}",
-        "allows a live provider and the unconfigured default in production and delivery",
-        "allows test transports in local, test and stage",
-        "refuses ${transport} with APP_ENV=${appEnv}",
-        "allows live and unconfigured in production and delivery",
-        "allows log and memory in local, test and stage"
-      ],
-      "caseCount": 6,
-      "touches": [],
-      "touchesRoles": [
-        "test"
-      ]
     },
     {
       "id": "TS-SERVER-TESTS-MESSAGING-TWILIO-TEST-TS",
@@ -53976,6 +53850,7 @@
         "records a request on the technician’s own job, with the job and technician read from the records",
         "refuses another technician’s job as not found, and a delivered job as a rule",
         "refuses a SKU that is not a part this organization carries",
+        "takes the catalogue part’s own name as the description when a SKU is chosen",
         "needs a quantity and a reason",
         "is a technician’s act: a manager is not a technician here",
         "refuses every decision while D-096 is unset, and names the open decision",
@@ -53986,6 +53861,8 @@
         "cannot issue an unapproved request, and books nothing trying",
         "reduces on-hand by the request’s quantity through one `out` ledger row, once",
         "refuses to issue a part the request does not name, and books nothing",
+        "refuses an issue when the description names another part than the SKU, and books nothing",
+        "refuses an issue that chose another part by its SKU text, and books nothing",
         "refuses an issue when the part the request names has left the catalogue, and books nothing",
         "obeys the stock rule: more than is on hand is refused and the request stays approved",
         "needs inventory:e — a manager-approved request is not issued by a technician",
@@ -53995,7 +53872,7 @@
         "gives the queue to staff, with the approval configuration, and 404s another tenant",
         "refuses an unknown status filter"
       ],
-      "caseCount": 21,
+      "caseCount": 24,
       "touches": [
         {
           "method": "POST",
