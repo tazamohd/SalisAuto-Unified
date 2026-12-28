@@ -42,14 +42,14 @@
  *    that car's VIN and history in their portal. The counter sets the owner.
  */
 import { ulid } from 'ulid'
-import { and, desc, eq, inArray, isNull, ne, or, sql } from 'drizzle-orm'
+import { and, desc, eq, isNull, ne, sql } from 'drizzle-orm'
 import {
   normalizeSaudiPlate,
   PLATE_FORMAT_REFUSAL,
   PLATE_FORMAT_REFUSAL_AR,
-  saudiPlateKeys,
 } from '@salis/contract/rules'
 import { plateKey } from '@salis/contract'
+import { driverErrorOf } from './db/driver-error'
 import { vehicles } from './db/schema'
 import type { Principal, Tx } from './db/tenant'
 import { ApiError, notFound } from './http/errors'
@@ -99,13 +99,12 @@ export async function findVehicleByPlate(tx: Tx, plate: string): Promise<Registe
   return row ?? null
 }
 
-/** The rows whose plate is this one. The key is the database's own; a Saudi
- *  plate also matches the other ways it may have been saved before it had one
- *  written form (`saudiPlateKeys`). */
+/** The rows whose plate is this one. `plate_canon` (`drizzle/0219`) is the
+ *  database's own equivalence key: an ordinary Saudi plate matches every way
+ *  it may have been saved before it had one written form, in either alphabet
+ *  or order, and anything else matches its `plate_key` as before. */
 function samePlate(plate: string) {
-  const typed = eq(vehicles.plateKey, sql`public.salis_plate_key(${plate})`)
-  const keys = saudiPlateKeys(plate)
-  return keys.length > 0 ? or(typed, inArray(vehicles.plateKey, keys)) : typed
+  return eq(vehicles.plateCanon, sql`public.salis_plate_canon(${plate})`)
 }
 
 /** The Saudi plate format, asked of a new or changed plate (audit C6): what to
@@ -163,7 +162,11 @@ export async function vehiclePlateToSave(
 
 /** The plate a booking or a job card names. The format is asked of a plate the
  *  workshop has not met: one already in the register, or already on this
- *  booking, is not new, however it was saved. */
+ *  booking, is not new, however it was saved. A car already in the register
+ *  keeps the spelling it was typed in — it is only normalised to the one
+ *  written form when it is about to be registered as a new car, so a pair of
+ *  older records in two spellings still resolves to the one the caller named
+ *  (`resolveJobVehicle`). */
 export async function visitPlateToSave(
   tx: Tx,
   plate: string,
@@ -171,8 +174,10 @@ export async function visitPlateToSave(
   field: string,
   saved: unknown = null,
 ): Promise<string> {
-  if (typeof saved === 'string' && plateKey(saved) === plateKey(plate)) return plate
-  return acceptPlate(plate, other, field, async () => (await findVehicleByPlate(tx, plate)) !== null)
+  const typed = plate.trim()
+  if (typeof saved === 'string' && plateKey(saved) === plateKey(typed)) return typed
+  if (await findVehicleByPlate(tx, typed)) return typed
+  return acceptPlate(typed, other, field)
 }
 
 export interface JobVehicleInput {
@@ -204,11 +209,17 @@ export async function resolveJobVehicle(
   } else {
     const typed = input.vehiclePlate?.trim()
     if (!typed) return null
-    const plate = normalizeSaudiPlate(typed) ?? typed
-    vehicle = await findVehicleByPlate(tx, plate)
+    /* The plate is resolved as it was typed first: `findVehicleByPlate` prefers
+     * a row stored under exactly that text, and only falls back to the other
+     * spellings of the same plate. Normalising before this lookup would throw
+     * the typed spelling away and could attach the card to a different record
+     * when both spellings already exist. Only a car about to be registered is
+     * stored in the one written form. */
+    vehicle = await findVehicleByPlate(tx, typed)
     if (!vehicle) {
       if (!hasPermission(principal, 'vehicles', 'c')) return null
-      return registerVehicle(tx, principal, { ...input, vehiclePlate: plate })
+      const written = normalizeSaudiPlate(typed) ?? typed
+      return registerVehicle(tx, principal, { ...input, vehiclePlate: written })
     }
   }
   if (options.adoptOwner !== false) {
@@ -269,7 +280,21 @@ async function registerVehicle(tx: Tx, principal: Principal, input: JobVehicleIn
    * where this caller cannot see it. Re-read by plate under the caller's RLS
    * so a visible winner is linked instead of leaving the card unlinked; an
    * invisible plate still reads as absent and returns null. */
-  const [inserted] = await tx.insert(vehicles).values(values).onConflictDoNothing().returning({ id: vehicles.id })
+  let inserted: { id: string } | undefined
+  try {
+    /* A savepoint: the canonical-plate trigger (`drizzle/0219`) raises its
+     * 23505 instead of a unique index skipping the row, and an error aborts
+     * the whole transaction unless it is rolled back to here. */
+    inserted = await tx.transaction(async (sp) => {
+      const [row] = await sp.insert(vehicles).values(values).onConflictDoNothing().returning({ id: vehicles.id })
+      return row
+    })
+  } catch (error) {
+    const driver = driverErrorOf(error)
+    const constraint = driver?.constraint_name ?? driver?.constraint
+    if (driver?.code !== '23505' || constraint !== 'vehicles_org_plate_canon_idx') throw error
+    inserted = undefined
+  }
   if (!inserted) {
     const winner = await findVehicleByPlate(tx, input.vehiclePlate as string)
     return winner?.id ?? null

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-27",
+  "generatedAt": "2026-12-28",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -15,7 +15,7 @@
     "audited": 282,
     "withMoneyColumns": 88,
     "rlsEnabled": 302,
-    "columns": 5599
+    "columns": 5600
   },
   "entities": [
     {
@@ -13022,6 +13022,21 @@
           "presentational": false
         },
         {
+          "property": "plateCanon",
+          "column": "plate_canon",
+          "type": "varchar",
+          "via": null,
+          "length": "32",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
           "property": "duplicateOfId",
           "column": "duplicate_of_id",
           "type": "varchar",
@@ -13052,6 +13067,14 @@
           "columns": [
             "orgId",
             "plateKey"
+          ]
+        },
+        {
+          "name": "vehicles_org_plate_canon_idx",
+          "unique": false,
+          "columns": [
+            "orgId",
+            "plateCanon"
           ]
         },
         {

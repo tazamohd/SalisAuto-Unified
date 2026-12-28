@@ -8,7 +8,7 @@
 
 # Tenant and branch isolation
 
-**Status:** GENERATED · **Source of truth:** the migrations · **Sources as of:** 2026-12-27
+**Status:** GENERATED · **Source of truth:** the migrations · **Sources as of:** 2026-12-28
 
 ## Position
 
@@ -1643,6 +1643,7 @@ Multiple PERMISSIVE policies are OR-ed. A "branch scope" permissive policy besid
 | `job_cards_customer_visit_insert` | `job_cards` | `customer_last_visit_apply` | `server/drizzle/0218_customer_vehicle_count_last_visit.sql` |
 | `job_cards_customer_visit_update` | `job_cards` | `customer_last_visit_apply` | `server/drizzle/0218_customer_vehicle_count_last_visit.sql` |
 | `job_cards_customer_visit_delete` | `job_cards` | `customer_last_visit_apply` | `server/drizzle/0218_customer_vehicle_count_last_visit.sql` |
+| `vehicles_plate_canon_guard` | `vehicles` | `vehicles_plate_canon_guard` | `server/drizzle/0219_plate_equivalence.sql` |
 
 ## Sequence: a request that reads tenant data
 

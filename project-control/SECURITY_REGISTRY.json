@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-27",
+  "generatedAt": "2026-12-28",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -14021,6 +14021,12 @@
         "table": "job_cards",
         "function": "customer_last_visit_apply",
         "file": "server/drizzle/0218_customer_vehicle_count_last_visit.sql"
+      },
+      {
+        "name": "vehicles_plate_canon_guard",
+        "table": "vehicles",
+        "function": "vehicles_plate_canon_guard",
+        "file": "server/drizzle/0219_plate_equivalence.sql"
       }
     ],
     "contextFunctions": [
@@ -14255,7 +14261,8 @@
       "server/drizzle/0215_technician_skills_and_efficiency_target.sql",
       "server/drizzle/0216_customer_cash_by_invoice_branch.sql",
       "server/drizzle/0217_customer_records_at_every_branch.sql",
-      "server/drizzle/0218_customer_vehicle_count_last_visit.sql"
+      "server/drizzle/0218_customer_vehicle_count_last_visit.sql",
+      "server/drizzle/0219_plate_equivalence.sql"
     ]
   },
   "authenticationSurface": [

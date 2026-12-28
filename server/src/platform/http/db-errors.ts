@@ -40,6 +40,9 @@ export interface DbErrorReply {
 export function uniqueViolationField(driver: DriverError): string | undefined {
   const constraint = driver.constraint_name ?? driver.constraint
   if (typeof constraint !== 'string') return undefined
+  /* The canonical-plate guard trigger (`drizzle/0219`) raises 23505 under this
+   * name; the form field it belongs to is the same plate box. */
+  if (constraint === 'vehicles_org_plate_canon_idx') return 'plate'
   const match = /^[a-z0-9_]+_org_([a-z0-9_]+)_idx$/.exec(constraint)
   if (!match?.[1]) return undefined
   /* Column names are snake_case; row fields are camelCase. */

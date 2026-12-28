@@ -165,6 +165,110 @@ describe('a plate already on file', () => {
   })
 })
 
+describe('plate equivalence is enforced by the database (0219)', () => {
+  const canon = async (value: string) =>
+    (await asPlatform<{ k: string | null }>(kit, sql`select public.salis_plate_canon(${value}) as k`))[0]?.k
+
+  it('gives one canonical key to every spelling of an ordinary plate, and the plain key to anything else', async () => {
+    for (const spelling of ['ABJ 1234', 'ابح ١٢٣٤', '1234 abj', '١٢٣٤ أبح', 'ABJ-1234', 'ABJ 1234\u200f']) {
+      expect(await canon(spelling), spelling).toBe('ABJ1234')
+    }
+    expect(await canon('AUDIT 0001')).toBe('AUDIT0001')
+    expect(await canon('TEMP 778899')).toBe('TEMP778899')
+  })
+
+  it('refuses the Latin spelling of a car held in Arabic in a branch the caller cannot see', async () => {
+    /* A car saved before the one written form, in the second branch. An
+     * advisor scoped to the main branch cannot see it, so the request's own
+     * lookup misses it; the database guard is what refuses the second car. */
+    const arabic = 'س ص ع ٥٤٠١'
+    await savedCar(arabic, SEED.orgId, SEED.secondBranchId)
+    const branchAdvisor = await kit.token('advisor', { branchId: SEED.mainBranchId })
+
+    const car = await call(kit.app, 'POST', '/vehicles', branchAdvisor, { plate: 'SXE 5401', makeModel: 'Toyota Camry' })
+    expect(car.status, car.raw).toBe(409)
+    expect(car.body).toMatchObject({ error: { code: 'conflict', field: 'plate' } })
+    const reversed = await call(kit.app, 'POST', '/vehicles', branchAdvisor, { plate: '5401 س ص ع', makeModel: 'Toyota Camry' })
+    expect(reversed.status).toBe(409)
+
+    /* A job card names the plate; the insert the card attempts is refused by
+     * the guard, rolled back to its savepoint and the card opens unlinked. */
+    const card = await call(kit.app, 'POST', '/jobs', branchAdvisor, {
+      customerName: 'Plate Test',
+      vehicleLabel: 'Toyota Camry',
+      service: 'repair',
+      odometerKm: 1000,
+      vehiclePlate: 'SXE 5401',
+    })
+    expect(card.status, card.raw).toBe(201)
+    expect(await vehicleOf(card.body._id)).toBeNull()
+
+    const live = await asPlatform<{ n: number }>(
+      kit,
+      sql`select count(*)::int as n from vehicles
+           where org_id = ${SEED.orgId} and deleted_at is null and duplicate_of_id is null
+             and public.salis_plate_canon(plate) = 'SXE5401'`,
+    )
+    expect(live[0]?.n).toBe(1)
+  })
+
+  it('keeps the neighbour organization’s same plate free even when it is held in Arabic', async () => {
+    await savedCar('ه ن و ٧٠٠٢', SEED.otherOrgId, SEED.otherBranchId)
+    expect((await addCar('HNU 7002')).status).toBe(201)
+  })
+
+  it('preserves the typed spelling for an existing car and prefers the record stored under it', async () => {
+    /* Two live rows of one equivalence class, as data saved before 0219 can
+     * hold. The guard is lifted for this fixture only and put straight back. */
+    const arabic = 'ابح ٧٧٠١'
+    const latin = 'ABJ 7701'
+    const arabicId = ulid()
+    const latinId = ulid()
+    await asPlatform(kit, sql`alter table vehicles disable trigger vehicles_plate_canon_guard`)
+    try {
+      await asPlatform(
+        kit,
+        sql`insert into vehicles (id, org_id, branch_id, plate, make_model) values
+          (${arabicId}, ${SEED.orgId}, ${SEED.mainBranchId}, ${arabic}, 'Toyota Camry'),
+          (${latinId}, ${SEED.orgId}, ${SEED.mainBranchId}, ${latin}, 'Toyota Camry')`,
+      )
+    } finally {
+      await asPlatform(kit, sql`alter table vehicles enable trigger vehicles_plate_canon_guard`)
+    }
+
+    /* The booking keeps the Arabic spelling the caller typed… */
+    const booking = await book(arabic)
+    expect(booking.status, booking.raw).toBe(201)
+    const [stored] = (await asPlatform<{ plate: string }>(
+      kit,
+      sql`select plate from appointments where id = ${booking.body._id}`,
+    )) as unknown as [{ plate: string }]
+    expect(stored?.plate).toBe(arabic)
+
+    /* …and the job card links the record stored under that spelling, not its
+     * twin, while the Latin spelling links the Latin record. */
+    const openedArabic = await openCard(arabic)
+    expect(openedArabic.status, openedArabic.raw).toBe(201)
+    expect(await vehicleOf(openedArabic.body._id)).toBe(arabicId)
+    const openedLatin = await openCard(latin)
+    expect(openedLatin.status, openedLatin.raw).toBe(201)
+    expect(await vehicleOf(openedLatin.body._id)).toBe(latinId)
+
+    /* The pair is grandfathered for edits, and a third car of that class is
+     * refused by the database guard even when written through raw SQL. */
+    const edited = await call(kit.app, 'PATCH', `/vehicles/${arabicId}`, advisor, { plate: arabic, makeModel: 'Toyota Camry 2023' })
+    expect(edited.status, edited.raw).toBe(200)
+    await expect(savedCar('١٢٣٤ ابح')).rejects.toThrow()
+    const live = await asPlatform<{ n: number }>(
+      kit,
+      sql`select count(*)::int as n from vehicles
+           where org_id = ${SEED.orgId} and deleted_at is null and duplicate_of_id is null
+             and public.salis_plate_canon(plate) = 'ABJ7701'`,
+    )
+    expect(live[0]?.n).toBe(2)
+  })
+})
+
 describe('an import', () => {
   it('takes the plates in the file as they are', async () => {
     const owner = await kit.token('owner')

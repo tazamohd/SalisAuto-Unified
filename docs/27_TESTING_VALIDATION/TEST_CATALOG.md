@@ -10,9 +10,9 @@
 
 # Test catalogue
 
-**Status:** GENERATED · **Sources as of:** 2026-12-27
+**Status:** GENERATED · **Sources as of:** 2026-12-28
 
-1414 spec files containing 13389 test cases.
+1414 spec files containing 13393 test cases.
 
 ## What this document claims, and what it does not
 
@@ -22,7 +22,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
-| UNIT_OR_API | 1023 | 9739 | Handler behaviour, repository seam, presentation |
+| UNIT_OR_API | 1023 | 9743 | Handler behaviour, repository seam, presentation |
 | E2E | 163 | 1002 | Whole journeys through the browser, including content assertions |
 | FINANCIAL_INTEGRITY | 89 | 955 | Money arithmetic, VAT, invoice and payment consistency |
 | CONTRACT | 69 | 775 | The shared rule functions both sides depend on |
@@ -35,7 +35,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Surface | Suites | Cases |
 | --- | --- | --- |
-| server | 476 | 6029 |
+| server | 476 | 6033 |
 | app | 703 | 5810 |
 | browser | 182 | 1134 |
 
@@ -1306,7 +1306,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `server/tests/payroll-posted-delete-regression.test.ts` | UNIT_OR_API | 2 | hr |
 | `server/tests/pdpl.test.ts` | UNIT_OR_API | 21 | customer, owner, manager, advisor, technician |
 | `server/tests/performance-reviews.test.ts` | UNIT_OR_API | 34 | owner, manager, hr, technician, customer, supplier, accountant, superadmin |
-| `server/tests/plate-format.test.ts` | UNIT_OR_API | 10 | advisor, owner |
+| `server/tests/plate-format.test.ts` | UNIT_OR_API | 14 | advisor, owner |
 | `server/tests/platform-admin.test.ts` | UNIT_OR_API | 25 | superadmin, owner, test, accountant |
 | `server/tests/platform-audit.test.ts` | UNIT_OR_API | 18 | superadmin, owner, customer, parts |
 | `server/tests/platform-config.test.ts` | UNIT_OR_API | 3 | test |

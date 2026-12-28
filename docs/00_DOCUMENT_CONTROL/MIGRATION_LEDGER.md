@@ -8,15 +8,15 @@
 
 # Migration ledger
 
-**Status:** GENERATED · **Sources as of:** 2026-12-27
+**Status:** GENERATED · **Sources as of:** 2026-12-28
 
-Every one of the 647 documents outside the numbered architecture, with its disposition. The reasoning is in the [migration manifest](DOCUMENTATION_MIGRATION_MANIFEST.md); the rules that produce each row are `tools/docs/lib/migration.mjs`. A legacy document with no rule fails `docs:check`.
+Every one of the 648 documents outside the numbered architecture, with its disposition. The reasoning is in the [migration manifest](DOCUMENTATION_MIGRATION_MANIFEST.md); the rules that produce each row are `tools/docs/lib/migration.mjs`. A legacy document with no rule fails `docs:check`.
 
 ## Totals
 
 | Action | Documents | Meaning |
 | --- | --- | --- |
-| `KEEP` | 318 | Accurate and correctly placed. Stays; indexed from its numbered section. |
+| `KEEP` | 319 | Accurate and correctly placed. Stays; indexed from its numbered section. |
 | `MOVE` | 276 | Accurate, wrong place. Relocate into the target section unchanged. |
 | `MERGE` | 11 | Overlaps a surviving document. Fold the accurate content in; archive the rest. |
 | `SPLIT` | 1 | Covers several sections. Divide along the section boundaries. |
@@ -760,6 +760,12 @@ Already executed and still in the tree as a pointer: 1. Already moved to `99_ARC
 | Document | Title | Action | Target | Why |
 | --- | --- | --- | --- | --- |
 | [`research/image-to-code-skill-research.md`](../research/image-to-code-skill-research.md) | Image-to-Code Skill Research | `ARCHIVE` | `99_ARCHIVE` | Tooling research, not product documentation. |
+
+### `docs/runbooks/`
+
+| Document | Title | Action | Target | Why |
+| --- | --- | --- | --- | --- |
+| [`runbooks/customer-plate-integrity-650.md`](../runbooks/customer-plate-integrity-650.md) | Customer and plate integrity (#650): legacy duplicates and last-visit retention | `KEEP` | `29_OPERATIONS_DEVOPS` | Owner-authorized data correction and retention review procedures; prepared for the owner and never executed by a task. |
 
 ### `docs/salis/`
 

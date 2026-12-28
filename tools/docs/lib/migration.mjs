@@ -79,6 +79,7 @@ export const RULES = [
   // ── system/
   { match: 'system/adr/', action: 'KEEP', target: '31_ARCHITECTURE_DECISIONS', why: 'ADRs are immutable by convention; indexed, never rewritten.' },
   { match: 'system/runbooks/', action: 'KEEP', target: '29_OPERATIONS_DEVOPS', why: 'Accurate procedures; indexed from RUNBOOK_INDEX.md.' },
+  { match: 'runbooks/', action: 'KEEP', target: '29_OPERATIONS_DEVOPS', why: 'Owner-authorized data correction and retention review procedures; prepared for the owner and never executed by a task.' },
   { match: 'system/operations/', action: 'KEEP', target: '29_OPERATIONS_DEVOPS', why: 'Environment, monitoring, backup and recovery; indexed.' },
   { match: 'system/architecture/database-design.md', action: 'MERGE', target: '18_DATABASE/DATABASE_DESIGN.md', why: 'Keep the design rationale; drop the transcribed schema.' },
   { match: 'system/architecture/', action: 'MOVE', target: '16_SYSTEM_DESIGN', why: 'Per-mechanism design.' },

@@ -12,7 +12,7 @@
 
 # Domain — Vehicle management
 
-**Status:** GENERATED · **Capability:** CAP-VEHICLES · **Sources as of:** 2026-12-27
+**Status:** GENERATED · **Capability:** CAP-VEHICLES · **Sources as of:** 2026-12-28
 
 ## Purpose and scope
 
@@ -42,7 +42,7 @@ The grant says *which module*. The data scope says *which rows*, and it is enfor
 | Table | Columns | Tenant | Branch | Soft delete | RLS | Money columns |
 | --- | --- | --- | --- | --- | --- | --- |
 | `drivers` | 21 | yes | yes | yes | yes | — |
-| `vehicles` | 26 | yes | yes | yes | yes | — |
+| `vehicles` | 27 | yes | yes | yes | yes | — |
 | `tyres` | 17 | yes | yes | yes | yes | — |
 
 ### Relationships

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-27",
+  "generatedAt": "2026-12-28",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -12,14 +12,14 @@
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
     "suites": 1414,
-    "cases": 13389,
+    "cases": 13393,
     "byKind": {
       "INVENTORY_INTEGRITY": 504,
       "ACCESSIBILITY": 22,
       "E2E": 1002,
       "FINANCIAL_INTEGRITY": 955,
       "SECURITY": 365,
-      "UNIT_OR_API": 9739,
+      "UNIT_OR_API": 9743,
       "DATA_FIDELITY": 27,
       "CONTRACT": 775
     }
@@ -55706,6 +55706,7 @@
       "describes": [
         "a new plate",
         "a plate already on file",
+        "plate equivalence is enforced by the database (0219)",
         "an import"
       ],
       "cases": [
@@ -55718,9 +55719,13 @@
         "that does not follow the format still books in and opens a job card",
         "is left alone while it is unchanged, and judged when it changes",
         "on a booking does not stop the booking being changed",
+        "gives one canonical key to every spelling of an ordinary plate, and the plain key to anything else",
+        "refuses the Latin spelling of a car held in Arabic in a branch the caller cannot see",
+        "keeps the neighbour organization’s same plate free even when it is held in Arabic",
+        "preserves the typed spelling for an existing car and prefers the record stored under it",
         "takes the plates in the file as they are"
       ],
-      "caseCount": 10,
+      "caseCount": 14,
       "touches": [
         {
           "method": "POST",
