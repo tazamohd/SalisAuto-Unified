@@ -230,7 +230,7 @@ function RunDetail({ run, onClose }: { run: PayrollRunRow; onClose: () => void }
       description: [
         `${t('Payroll month')}: ${run.period}.`,
         amount === null ? null : `${t('Total net pay')}: ${amount}.`,
-        t('Posting records the payroll in the accounts and cannot be undone. Someone other than the person who prepared the run must post it.'),
+        t('Posting records the payroll in the accounts and cannot be undone. Someone other than the person who prepared the run must post it, unless that is the owner and nobody else can post payroll.'),
       ]
         .filter(Boolean)
         .join(' '),
