@@ -10,9 +10,9 @@
 
 # Test catalogue
 
-**Status:** GENERATED · **Sources as of:** 2026-12-28
+**Status:** GENERATED · **Sources as of:** 2026-12-27
 
-1410 spec files containing 13357 test cases.
+1410 spec files containing 13358 test cases.
 
 ## What this document claims, and what it does not
 
@@ -22,7 +22,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
-| UNIT_OR_API | 1020 | 9714 | Handler behaviour, repository seam, presentation |
+| UNIT_OR_API | 1020 | 9715 | Handler behaviour, repository seam, presentation |
 | E2E | 163 | 1002 | Whole journeys through the browser, including content assertions |
 | FINANCIAL_INTEGRITY | 89 | 955 | Money arithmetic, VAT, invoice and payment consistency |
 | CONTRACT | 68 | 768 | The shared rule functions both sides depend on |
@@ -36,7 +36,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | Surface | Suites | Cases |
 | --- | --- | --- |
 | server | 475 | 6012 |
-| app | 701 | 5802 |
+| app | 701 | 5803 |
 | browser | 182 | 1134 |
 
 ## Suites
@@ -620,7 +620,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/component/vehicle-inspections.test.tsx` | UNIT_OR_API | 4 | technician |
 | `app/tests/component/vehicle-odometer-history.test.tsx` | UNIT_OR_API | 2 | owner |
 | `app/tests/component/vehicle-storage.test.tsx` | UNIT_OR_API | 4 | frontdesk |
-| `app/tests/component/vehicles-board.test.tsx` | UNIT_OR_API | 3 | owner |
+| `app/tests/component/vehicles-board.test.tsx` | UNIT_OR_API | 4 | owner |
 | `app/tests/component/vendor-bill-view.test.tsx` | UNIT_OR_API | 10 | accountant, procurement |
 | `app/tests/component/video-estimates.test.tsx` | UNIT_OR_API | 5 | advisor, technician |
 | `app/tests/component/vin-decoder.test.tsx` | UNIT_OR_API | 11 | advisor, technician |

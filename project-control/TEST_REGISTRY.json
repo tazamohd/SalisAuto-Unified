@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-28",
+  "generatedAt": "2026-12-27",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -12,14 +12,14 @@
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
     "suites": 1410,
-    "cases": 13357,
+    "cases": 13358,
     "byKind": {
       "INVENTORY_INTEGRITY": 504,
       "ACCESSIBILITY": 22,
       "E2E": 1002,
       "FINANCIAL_INTEGRITY": 955,
       "SECURITY": 365,
-      "UNIT_OR_API": 9714,
+      "UNIT_OR_API": 9715,
       "DATA_FIDELITY": 27,
       "CONTRACT": 768
     }
@@ -19523,9 +19523,10 @@
       "cases": [
         "shows the due reminder as next service and tags the row",
         "tags only the vehicle whose paper ends inside 30 days",
-        "fills the figures from the server’s counts, not the page"
+        "fills the figures from the server’s counts, not the page",
+        "shows the same vehicles-in-the-workshop count on the phone"
       ],
-      "caseCount": 3,
+      "caseCount": 4,
       "touches": [
         {
           "method": null,

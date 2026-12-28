@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { screen, within } from '@testing-library/react'
 import { renderWithProviders } from '../helpers/render'
+import { setViewportWidth } from '@/test-setup'
 
 /** The Vehicles board's live-only reads (workshop-flow port): the next service
  *  per row and the «Service due» figure from `GET /service-reminders`, and the
@@ -163,8 +164,25 @@ describe('Vehicles board — live signals', () => {
     expect(await within(due).findByText('7')).toBeInTheDocument()
     const docs = screen.getByRole('group', { name: 'Docs expiring within 30 days' })
     expect(await within(docs).findByText('1')).toBeInTheDocument()
-    const inService = screen.getByRole('group', { name: 'In Service' })
-    expect(await within(inService).findByText('2')).toBeInTheDocument()
+    const inWorkshop = screen.getByRole('group', { name: 'In the workshop now' })
+    expect(await within(inWorkshop).findByText('2')).toBeInTheDocument()
+    /* The register's own status field says one vehicle is «service», while
+     * the tile is the server's count of vehicles with an open job card — two
+     * different numbers, so the tile is not called «In Service» and does not
+     * read the chip's count. */
+    expect(screen.queryByRole('group', { name: 'In Service' })).toBeNull()
+    expect(within(inWorkshop).getByText('Vehicles with an open job card')).toBeInTheDocument()
     expect(await screen.findByRole('radio', { name: 'All (3)' })).toBeInTheDocument()
+  })
+
+  it('shows the same vehicles-in-the-workshop count on the phone', async () => {
+    setViewportWidth(390)
+    renderWithProviders(<Vehicles />, { role: 'owner', route: '/vehicles' })
+
+    /* The phone board has no figure strip: the count rides under the total,
+     * with the same figure the wide board's tile shows. */
+    const row = (await screen.findByText('In the workshop now')).closest('div')
+    expect(row).not.toBeNull()
+    expect(await within(row as HTMLElement).findByText('2')).toBeInTheDocument()
   })
 })
