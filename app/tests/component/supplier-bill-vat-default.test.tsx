@@ -228,6 +228,19 @@ describe('Record a supplier bill — the input VAT it is offered (RAC9)', () => 
     expect(idempotencyKey).toEqual(expect.any(String))
   })
 
+  it('takes a VAT number typed in Arabic digits, and records it as ASCII', async () => {
+    const [supplier] = seed('suppliers', [{ code: 'SUP-0001', name: 'Gulf Parts Trading' }])
+    const dialog = await openBillForm(supplier)
+
+    fireEvent.change(within(dialog).getByLabelText('Net (SAR)'), { target: { value: '1000.00' } })
+    fireEvent.change(within(dialog).getByLabelText('Supplier VAT number'), { target: { value: '٣٠٠٠٠٠٠٠٠٠٠٠٠٠٣' } })
+    expect(vatField(dialog).value).toBe('150.00')
+
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Record bill' }))
+    await waitFor(() => expect(live.api?.create).toHaveBeenCalledTimes(1))
+    expect(live.api!.create.mock.calls[0]![0]).toMatchObject({ vatHalalas: 15_000, supplierVatNumber: VAT })
+  })
+
   it('records the standard rate the same way, when no order is linked', async () => {
     const [supplier] = seed('suppliers', [{ code: 'SUP-0001', name: 'Gulf Parts Trading' }])
     const dialog = await openBillForm(supplier)

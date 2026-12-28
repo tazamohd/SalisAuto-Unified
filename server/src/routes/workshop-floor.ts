@@ -46,6 +46,7 @@ import {
 } from '@salis/contract'
 import { withTenant, type Principal } from '../db/tenant'
 import { badRequest, forbidden } from '../http/errors'
+import { WORKSHOP_FLOOR_STAFF_ONLY } from '../http/refusals'
 import { metaOf, principalOf } from '../http/context'
 import { requirePermission } from '../security/permissions'
 import * as floor from '../modules/workshop-floor/workshop-floor.service'
@@ -56,7 +57,7 @@ import { readStuckJobs } from '../jobs/stuck-jobs'
 /** The floor screens are staff surfaces. */
 function requireStaff(principal: Principal): void {
   if (principal.scope === 'self' || principal.scope === 'external') {
-    throw forbidden('The workshop floor is read by workshop staff.')
+    throw forbidden(WORKSHOP_FLOOR_STAFF_ONLY)
   }
 }
 

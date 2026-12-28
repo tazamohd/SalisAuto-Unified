@@ -49,11 +49,12 @@ export interface Persona {
   module: 'portalcustomer' | 'portaltech' | 'portalsupplier'
   scope: DataScope
   who: string
+  whoAr: string
 }
 
-export const CUSTOMER: Persona = { module: 'portalcustomer', scope: 'self', who: 'customer' }
-export const TECHNICIAN: Persona = { module: 'portaltech', scope: 'own', who: 'technician' }
-const SUPPLIER: Persona = { module: 'portalsupplier', scope: 'external', who: 'supplier' }
+export const CUSTOMER: Persona = { module: 'portalcustomer', scope: 'self', who: 'customer', whoAr: 'العميل' }
+export const TECHNICIAN: Persona = { module: 'portaltech', scope: 'own', who: 'technician', whoAr: 'الفني' }
+const SUPPLIER: Persona = { module: 'portalsupplier', scope: 'external', who: 'supplier', whoAr: 'المورّد' }
 
 /** The module grant, then the persona. A role without the module is refused by
  *  `requirePermission` in the usual words; a role with it but the wrong scope
@@ -62,6 +63,10 @@ export function requirePersona(principal: Principal, persona: Persona, action: G
   requirePermission(principal, persona.module, action)
   if (principal.scope !== persona.scope) {
     throw forbidden(
+      {
+        en: `This is the ${persona.who}'s own portal, so it has no records for your role.`,
+        ar: `هذه بوابة ${persona.whoAr}، لذا لا توجد فيها سجلات لدورك.`,
+      },
       `This is the ${persona.who}'s own portal. The ${principal.role} role is not a ${persona.who}, so it has no rows of its own here.`,
     )
   }

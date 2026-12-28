@@ -15,7 +15,7 @@
  *  submission's `done` means the authority answered for that one document.
  */
 import { z } from 'zod'
-import { crNumber, isoDateTime, vatNumber } from '../primitives'
+import { isoDateTime, normalizeCrNumber, normalizeVatNumber } from '../primitives'
 
 /** `ZATCA_MODE` — `off` means this deployment submits nothing. */
 export const zatcaDeploymentMode = z.enum(['off', 'mock', 'sandbox', 'simulation', 'production'])
@@ -147,14 +147,18 @@ export type ZatcaSellerProblem = z.infer<typeof zatcaSellerProblem>
 
 /** Checks the organization's own VAT and CR numbers — the ones a CSR, every
  *  signed document and every QR code carry. Pure: the same answer on the
- *  server, which refuses on it, and on the screen, which explains it. */
+ *  server, which refuses on it, and on the screen, which explains it.
+ *
+ *  These are recorded values about to be signed as they stand, so each must
+ *  already be in its stored form: one that only passes once normalised is
+ *  still invalid here. */
 export function zatcaSellerProblems(org: { vatNumber: string | null; crNumber: string | null }): ZatcaSellerProblem[] {
   const problems: ZatcaSellerProblem[] = []
   if (!org.vatNumber) problems.push('vat_missing')
-  else if (!vatNumber.safeParse(org.vatNumber).success) problems.push('vat_invalid')
+  else if (normalizeVatNumber(org.vatNumber) !== org.vatNumber) problems.push('vat_invalid')
   else if (ZATCA_TEST_VAT_NUMBERS.includes(org.vatNumber)) problems.push('vat_test_number')
   if (!org.crNumber) problems.push('cr_missing')
-  else if (!crNumber.safeParse(org.crNumber).success) problems.push('cr_invalid')
+  else if (normalizeCrNumber(org.crNumber) !== org.crNumber) problems.push('cr_invalid')
   else if (ZATCA_TEST_CR_NUMBERS.includes(org.crNumber)) problems.push('cr_test_number')
   return problems
 }

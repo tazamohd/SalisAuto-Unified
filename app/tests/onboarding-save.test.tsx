@@ -98,6 +98,19 @@ describe('Onboarding — signed in', () => {
     expect(await screen.findByLabelText('Branch Name')).toBeInTheDocument()
   })
 
+  it('saves numbers typed in Arabic digits as ASCII', async () => {
+    updateProfile.mockResolvedValue(PROFILE)
+    await openSignedIn()
+    await screen.findByDisplayValue('Salis Garage')
+
+    fireEvent.change(document.getElementById('ob-vat') as HTMLInputElement, { target: { value: '٣٠٠٠٠٠١١١٠٠٠٠٠٣' } })
+    fireEvent.change(document.getElementById('ob-cr') as HTMLInputElement, { target: { value: '۴۰۳۰۰۰۰۰۰۱' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Continue' }))
+
+    await waitFor(() => expect(updateProfile).toHaveBeenCalledTimes(1))
+    expect(updateProfile.mock.calls[0]![0]).toMatchObject({ vatNumber: '300000111000003', crNumber: '4030000001' })
+  })
+
   it('stays on step one and says why when the server refuses', async () => {
     updateProfile.mockRejectedValue(new Error('Forbidden'))
     await openSignedIn()

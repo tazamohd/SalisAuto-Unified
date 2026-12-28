@@ -11,13 +11,13 @@ Base at start: `main` @ `3e1ae523` (PR #531). Main holds migration 0182.
 
 ## Lanes
 
-Status of main, #559 and the migration numbers as checked on 2026-12-28; other rows as of 26 Dec. Main is at `2871b52c4`
-(#660) and holds migrations up to 0217. "Green" means every check that ran on that head passed (optional sweeps skipped).
+Status of main, #559 and the migration numbers as checked on 2026-12-28; other rows as of 26 Dec. Main is at `b8fcb5cd8`
+(#654) and holds migrations up to 0217. "Green" means every check that ran on that head passed (optional sweeps skipped).
 
 **Lanes 1 and 2 are merged, and so are #510 and #591 of lane 3, #509, #516, #517, #557, #582 and #588 of lane 4, #566 and #560 of lane 5a,
 lane 5b (#555, #556), #511 and #540 of lane 6, and #558 of lane 7.** Lane 3 (#559) is the only lane pull request still open.
-Merged from 24 to 26 Dec. Of the pull requests merged after #620, only #622 and #623 are listed; 23 others from other
-sessions, up to #660, are not:
+Merged from 24 to 28 Dec. Of the pull requests merged after #620, only #622, #623, #654, #664 and #667 are
+listed; 23 others from other sessions, up to #660, are not:
 
 | PR | What it did |
 |---|---|
@@ -67,6 +67,11 @@ sessions, up to #660, are not:
 | #620 | a branch's collected cash counts toward the branch of the invoice it settles, not the branch that took the money; follow-up to #615 (other session, merged 26 Dec) |
 | #623 | this file (merged 26 Dec) |
 | #622 | technician workloads and saving; customers see their own cars at every branch; the old booking route closed. Brought migration 0217 (other session, merged 26 Dec) |
+| #664 | this file (merged 28 Dec) |
+| #667 | the sign-in and code screens: BOARD-001 and 002 (other session, merged 28 Dec) |
+| #654 | the app's test runner uses fewer workers, so that it does not run out of memory (other session, merged 28 Dec) |
+
+#635 is not in this table because it was merged into the branch of #559 on 28 Dec, not into main. It reaches main only with #559.
 
 Several sessions work on this repository at the same time. On 24 Dec two of them built the same thing twice
 (#581 and the first version of #582, and the date fix in #585). Before starting an item, check the open pull
@@ -83,7 +88,7 @@ requests and say in the pull request which audit ID it covers.
 | 2 | Menus and permissions | #500 | | merged 22 Dec; RM1 not done (ID undefined) | none |
 | 3 | Parts and purchasing (3.1.1 to 3.7.2) | #510 | | merged 24 Dec | none |
 | 3 | Pricing tools: required part cost and cost backfill (3.3.1, 3.3.3) | #591 | | merged 24 Dec | none |
-| 3 | Part cost required by the database, vehicles in the workshop (3.3.4, 3.8.1) | #559 | `a488778d0` | open; a draft again since 28 Dec at the owner's request, so that it cannot be merged by accident. Caught up with main on 28 Dec, after #660, and green. **Not to be merged without a new request from the owner, and only once every existing part has a cost** | 0218 in the branch |
+| 3 | Part cost required by the database, vehicles in the workshop (3.3.4, 3.8.1, 3.8.2) | #559 | `b800924d2` | open; a draft at the owner's request, so that it cannot be merged by accident (marked ready and made a draft again on 28 Dec). Now includes #635: the "In the workshop now" tile and the same number on the phone. This version has not had the full checks, because it conflicts with main, in generated files only; the last green version was `a488778d0`. Still to fix: that number does not update after a vehicle is deleted. **Not to be merged without a new request from the owner, and only once every existing part has a cost** | 0218 in the branch |
 | 4 | VAT and statements | #509 | | merged 24 Dec | none |
 | 4 | Terms and overdue | #516 | | merged 24 Dec | none |
 | 4 | Bills, expenses, bank | #517 | | merged 24 Dec | 0192, 0193 and 0194 on main |
@@ -204,7 +209,8 @@ Decided by the owner on 26 Dec 2026, for the launch on 22 Feb 2027:
 
 `check-migrations` compares each file's number with its journal position, so a branch can only
 be green in CI when its migration sits directly after main's last one. Main holds 0217 (#622), so the next
-free number is **0218**. Five open pull requests carry a migration with that number: #559, #640, #647, #650 and #653.
+free number is **0218**. Six open pull requests carry a migration with that number: #559, #639, #647, #650, #653 and
+#666. #640 was merged into the branch of #639 on 28 Dec. #666 carries the same 0218 file as #650, and a 0219 as well.
 Whichever merges first keeps 0218; each of the others must merge main in and take the next free number. #559 waits for
 the part costs, so expect it to move again. #605 still carries 0192, a number main has already used.
 

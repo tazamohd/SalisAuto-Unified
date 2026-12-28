@@ -52,7 +52,10 @@ const MODULE = 'performance'
  *  no employee record, so "my reviews" is not a question it can ask. */
 function refuseNonStaff(principal: Principal): void {
   if (principal.scope === 'self' || principal.scope === 'external') {
-    throw forbidden('Performance reviews are for staff accounts.')
+    throw forbidden({
+      en: 'Performance reviews are for staff accounts.',
+      ar: 'تقييمات الأداء متاحة لحسابات الموظفين فقط.',
+    })
   }
 }
 
