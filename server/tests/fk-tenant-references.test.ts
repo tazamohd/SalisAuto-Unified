@@ -204,6 +204,7 @@ const EXPECTED_FKS: ReadonlyArray<{ conname: string; references: string }> = [
   { conname: 'job_holds_job_card_fk', references: 'FOREIGN KEY (org_id, job_card_id) REFERENCES job_cards(org_id, id) ON DELETE RESTRICT' },
   { conname: 'job_line_progress_job_card_fk', references: 'FOREIGN KEY (org_id, job_card_id) REFERENCES job_cards(org_id, id) ON DELETE RESTRICT' },
   { conname: 'job_part_requests_job_card_fk', references: 'FOREIGN KEY (org_id, job_card_id) REFERENCES job_cards(org_id, id) ON DELETE RESTRICT' },
+  { conname: 'job_part_requests_part_fk', references: 'FOREIGN KEY (org_id, part_id) REFERENCES parts(org_id, id) ON DELETE RESTRICT' },
   { conname: 'loaner_agreements_customer_fk', references: 'FOREIGN KEY (org_id, customer_id) REFERENCES customers(org_id, id) ON DELETE RESTRICT' },
   { conname: 'loaner_agreements_job_card_fk', references: 'FOREIGN KEY (org_id, job_card_id) REFERENCES job_cards(org_id, id) ON DELETE RESTRICT' },
   { conname: 'marketing_consent_records_customer_fk', references: 'FOREIGN KEY (org_id, customer_id) REFERENCES customers(org_id, id) ON DELETE RESTRICT' },
