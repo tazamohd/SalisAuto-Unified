@@ -104,6 +104,9 @@ export interface MessagingResult {
 export interface MessagingTransport {
   readonly name: string
   readonly configured: boolean
+  /** Outside production, how many numbers this transport may reach at all
+   *  (`test-recipients.ts`). Absent when it may reach any. */
+  readonly testRecipients?: number
   dispatch(message: MessagingDispatch): Promise<MessagingResult>
   /** Sends one appointment reminder. Optional so an existing transport that
    *  predates reminders keeps compiling; a transport without it is treated as
@@ -303,6 +306,11 @@ export interface UnifonicClient {
   sendSms(to: string, body: string): Promise<{ messageId: string | null }>
   sendWhatsAppTemplate(to: string, template: string, locale: Locale, params: string[]): Promise<{ messageId: string | null }>
   readonly whatsapp: boolean
+  /** How many numbers a client held to the test list may reach. */
+  readonly testRecipients?: number
+  /** Throws for a number that list does not name. Absent when any may be sent
+   *  to. The sends refuse it too; this is for asking before writing. */
+  assertRecipient?(to: string): void
   /** Present only when one-time codes go through a code-delivery service
    *  (Twilio Verify) instead of a plain SMS. */
   readonly verify?: CodeDelivery
@@ -719,6 +727,8 @@ export interface SmsSender {
   /** Whether WhatsApp credentials are present, so a code can be sent there
    *  when the person picks it. */
   readonly whatsapp: boolean
+  /** `UnifonicClient.assertRecipient`. */
+  assertRecipient?(to: string): void
   /** `via` is the person's choice; absent, `channel` applies. Choosing
    *  WhatsApp with no WhatsApp credentials throws `MessagingUnavailable`
    *  naming them — it never quietly sends an SMS the person did not ask for. */
@@ -783,6 +793,7 @@ export function createSmsSender(
     provider,
     channel: fallback,
     whatsapp,
+    ...(client.assertRecipient ? { assertRecipient: client.assertRecipient } : {}),
     async confirmOtp(to) {
       const recipient = normalizeMsisdn(to)
       const entry = recipient ? pendingVerify.get(recipient) : undefined
@@ -893,6 +904,7 @@ export function unifonicMessagingTransport(
   return {
     name: provider,
     configured: true,
+    ...(client.testRecipients === undefined ? {} : { testRecipients: client.testRecipients }),
     async dispatch(message) {
       if (message.kind === 'message') return sendOne(message)
       const recipients = message.recipients ?? []
@@ -949,6 +961,23 @@ export function unifonicMessagingTransport(
   }
 }
 
+/** Test-only SMS transports cannot run where real customers are, the same
+ *  rule the mock payment gateway follows (`assertPaymentGatewayAllowed`).
+ *  `smsgate` texts from a staff phone's SIM with no approved sender name;
+ *  `mock` talks to no provider and reports mock results, which in a live
+ *  deployment would look as if messages had been accepted. */
+export function assertMessagingTransportAllowed(
+  config: Pick<IntegrationConfig, 'MESSAGING_TRANSPORT'>,
+  appEnv: string,
+): void {
+  if (config.MESSAGING_TRANSPORT !== 'mock' && config.MESSAGING_TRANSPORT !== 'smsgate') return
+  if (appEnv !== 'production' && appEnv !== 'delivery') return
+  throw new Error(
+    `MESSAGING_TRANSPORT=${config.MESSAGING_TRANSPORT} is a test-only transport and cannot run with APP_ENV=${appEnv}. ` +
+      'Set MESSAGING_TRANSPORT to a live provider (unifonic, twilio or msegat) or leave it unset.',
+  )
+}
+
 export function messagingTransportFor(
   config: IntegrationConfig,
   live?: { client: UnifonicClient; ledger: MessageLedger },
@@ -971,6 +1000,15 @@ export function messagingTransportFor(
   }
 }
 
+/** Who a live provider may message here, in words an owner can check before
+ *  sending. `testRecipients` is absent only on an unguarded client, which
+ *  `recipientPolicyFor` gives to production alone. */
+export function recipientScope(testRecipients: number | undefined): string {
+  return testRecipients === undefined
+    ? 'recipients: unrestricted (production)'
+    : `recipients: restricted to ${testRecipients} listed number${testRecipients === 1 ? '' : 's'} (MESSAGING_TEST_RECIPIENTS)`
+}
+
 export function messagingStatus(config: IntegrationConfig, transport: MessagingTransport): IntegrationStatus {
   const twilio = config.MESSAGING_TRANSPORT === 'twilio'
   const msegat = config.MESSAGING_TRANSPORT === 'msegat'
@@ -981,12 +1019,13 @@ export function messagingStatus(config: IntegrationConfig, transport: MessagingT
     : config.WHATSAPP_CODES_TRANSPORT === 'twilio'
       ? `WhatsApp codes selected but ${config.missing.whatsappCodes.join(', ')} missing`
       : 'no WhatsApp'
+  const recipients = transport.configured && transport.name !== 'mock' ? `; ${recipientScope(transport.testRecipients)}` : ''
   return {
     id: 'messaging',
     configured: transport.configured,
     requires: smsKeysFor(config),
     state:
-      transport.name === 'unifonic'
+      (transport.name === 'unifonic'
         ? `live: Unifonic SMS${config.whatsappConfigured ? ' and WhatsApp' : ' (WhatsApp not configured)'}` +
           `${config.WHATSAPP_CODES_TRANSPORT === 'twilio' ? ` (${whatsappClause})` : ''}; ` +
           `${config.MESSAGING_PER_NUMBER_PER_HOUR} messages per number per hour`
@@ -1000,7 +1039,7 @@ export function messagingStatus(config: IntegrationConfig, transport: MessagingT
                 ? 'mock transport: dispatch accepted deterministically, no provider is called'
                 : config.MESSAGING_TRANSPORT === 'unifonic' || twilio || msegat || smsgate
                   ? `unconfigured: MESSAGING_TRANSPORT=${config.MESSAGING_TRANSPORT} but ${config.missing.messaging.join(', ')} missing`
-                  : 'unconfigured: campaign, automation and reminder dispatch refuse with 503 until a provider is deployed',
+                  : 'unconfigured: campaign, automation and reminder dispatch refuse with 503 until a provider is deployed') + recipients,
     dependency: twilio
       ? 'SMS provider (Twilio)'
       : msegat

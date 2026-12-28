@@ -2,9 +2,40 @@
  *
  *  Part of `COLLECTIONS` (`registry/collections.ts`), which spreads these in
  *  place, so the order below is the order of the final list. */
+import type { Tx } from '../../db/tenant'
 import * as s from '../../db/schema'
+import { sumLiveLinesByRun } from '../../modules/payroll/payroll.repository'
 import { count, dateUS, meta, sarString } from '../../present'
-import { define, type CollectionDef } from '../types'
+import { define, type CollectionDef, type DbRow } from '../types'
+
+/** A draft run's listed totals are the sums of its live lines.
+ *
+ *  The run row's own columns stay zero until posting freezes them (the §5b
+ *  rule: posting writes the column sums onto the row once). A draft that has
+ *  lines therefore read 0.00 in the list of runs even though its lines added
+ *  up to 4,000.00. This read-time hook fills a draft's totals from its lines
+ *  (one grouped query per page, inside the caller's RLS transaction) and
+ *  leaves a posted run's frozen columns untouched. The stored row is never
+ *  written; a role the salary rule hides pay from still receives null,
+ *  because the presenter's redaction runs after this. */
+async function withDraftRunTotals(tx: Tx, rows: DbRow[]): Promise<DbRow[]> {
+  const draftIds = rows.filter((row) => row.status === 'draft').map((row) => String(row.id))
+  if (draftIds.length === 0) return rows
+  const sums = await sumLiveLinesByRun(tx, draftIds)
+  const byRun = new Map(sums.map((sum) => [String(sum.payrollRunId), sum]))
+  return rows.map((row) => {
+    if (row.status !== 'draft') return row
+    const total = byRun.get(String(row.id))
+    if (!total) return row
+    return {
+      ...row,
+      grossHalalas: Number(total.gross),
+      allowancesHalalas: Number(total.allowances),
+      deductionsHalalas: Number(total.deductions),
+      netHalalas: Number(total.net),
+    }
+  })
+}
 
 export const HR_COLLECTIONS: readonly CollectionDef[] = [
   /* ------------------------------------------------------------------- HR */
@@ -54,6 +85,9 @@ export const HR_COLLECTIONS: readonly CollectionDef[] = [
      *  generic router for create/edit of a *draft*; the totals are frozen from
      *  the lines by the bespoke `POST /payroll/runs/:id/post` route, and a posted
      *  run cannot be reopened or edited (§5b, enforced in the payroll writer).
+     *  For a draft, the read hook `augment` sums its live lines into the
+     *  presented totals, so the list of runs matches its lines before posting;
+     *  the stored columns are still written only at posting.
      *  Gated on `hr`. Pay figures carry both the formatted string and raw
      *  halalas; both are nulled for a role the `Employee salary` rule hides pay
      *  from (halalas by GLOBAL_REDACTIONS, strings by this collection's
@@ -68,6 +102,7 @@ export const HR_COLLECTIONS: readonly CollectionDef[] = [
     filterable: ['status', 'period'],
     defaultSort: { column: 'period', dir: 'desc' },
     writable: true,
+    augment: withDraftRunTotals,
     present: (row) => ({
       ...meta(row),
       period: row.period,

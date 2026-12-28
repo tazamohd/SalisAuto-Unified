@@ -708,7 +708,7 @@ export async function setOpeningBalance(
 ): Promise<AccountSummaryRow> {
   const { account, openingBalanceHalalas, asOf } = input
   if (!seesEveryLine(principal)) {
-    throw forbidden('Only an account with access to all branches can record a bank opening balance.', { en: 'Only an account with access to all branches can record a bank opening balance.', ar: 'لا يسجّل الرصيد الافتتاحي للبنك إلا حساب يطّلع على جميع الفروع.' })
+    throw forbidden({ en: 'Only an account with access to all branches can record a bank opening balance.', ar: 'لا يسجّل الرصيد الافتتاحي للبنك إلا حساب يطّلع على جميع الفروع.' })
   }
   /* Before the read: a figure read ahead of the lock can be replaced while
    * this transaction waits, and the audit entry would name the wrong one. */

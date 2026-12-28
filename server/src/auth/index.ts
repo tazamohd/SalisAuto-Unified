@@ -8,7 +8,7 @@ import type { FastifyInstance } from 'fastify'
 import type { Database } from '../db/client'
 import type { Env } from '../env'
 import { memoryAlerts, unconfiguredAlerts, type MemoryAlerts, type SecurityAlertSink } from './alerts'
-import { loadAuthConfig, type AuthConfig } from './config'
+import { assertOtpTransportAllowed, loadAuthConfig, type AuthConfig } from './config'
 import { memoryTransport, transportFor, type MemoryTransport, type OtpTransport } from './otp'
 import { buildProviders, type Providers } from './providers'
 import { registerAuthRoutes } from './routes'
@@ -18,6 +18,8 @@ import { createSsoService, type SsoService } from './sso'
 import { createWebAuthnService, type WebAuthnService } from './webauthn'
 import { createCustomerPinService, type CustomerPinService } from './customer-pin'
 import { registerCustomerPinRoutes } from './customer-pin-routes'
+import { createSignInNumberService, type SignInNumberService } from './sign-in-number'
+import { registerSignInNumberRoutes } from './sign-in-number-routes'
 import { createAuthService, LoginThrottle, type AuthService } from './service'
 import { createTokenSigner, type TokenSigner } from './tokens'
 
@@ -46,6 +48,8 @@ export interface AuthModule {
   webauthn: WebAuthnService
   /** The customer PIN: an alternative to a texted code (`customer-pin.ts`). */
   customerPin: CustomerPinService
+  /** A staff member's own phone sign-in number (`sign-in-number.ts`). */
+  signInNumber: SignInNumberService
   sso: SsoService
   /** Carried so `registerAuth` can mark the refresh cookie `Secure` even on a
    *  loopback host in production. */
@@ -70,6 +74,9 @@ export interface BuildAuthOptions {
 
 export function buildAuth(options: BuildAuthOptions): AuthModule {
   const config = loadAuthConfig()
+  /* A test override (`options.transport`) is allowed; the deployment's own
+   * configured transport is held to the environment rule. */
+  if (!options.transport) assertOtpTransportAllowed(config, options.env.APP_ENV)
   const signer = createTokenSigner({
     secret: options.env.JWT_SECRET ?? '',
     issuer: options.env.JWT_ISSUER,
@@ -98,6 +105,7 @@ export function buildAuth(options: BuildAuthOptions): AuthModule {
   const mfa = createMfaService({ db: options.db, config, signer, service, throttle })
   const webauthn = createWebAuthnService({ db: options.db, config, service })
   const customerPin = createCustomerPinService({ db: options.db, config, service, transport })
+  const signInNumber = createSignInNumberService({ db: options.db, config, transport, throttle })
   const sso = createSsoService({
     db: options.db,
     config,
@@ -116,6 +124,7 @@ export function buildAuth(options: BuildAuthOptions): AuthModule {
     mfa,
     webauthn,
     customerPin,
+    signInNumber,
     sso,
     production: options.env.NODE_ENV === 'production',
   }
@@ -130,6 +139,7 @@ export function registerAuth(app: FastifyInstance, module: AuthModule): void {
     production: module.production,
   })
   registerCustomerPinRoutes(app, { config: module.config, customerPin: module.customerPin })
+  registerSignInNumberRoutes(app, { config: module.config, signInNumber: module.signInNumber })
   registerFactorRoutes(app, {
     config: module.config,
     service: module.service,

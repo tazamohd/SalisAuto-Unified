@@ -67,6 +67,7 @@ import {
 import type { Database } from '../db/client'
 import { withTenant, type Principal } from '../db/tenant'
 import { badRequest, forbidden } from '../http/errors'
+import { NOT_LINKED_TO_CUSTOMER } from '../http/refusals'
 import { metaOf, principalOf } from '../http/context'
 import { requirePermission } from '../security/permissions'
 import {
@@ -94,10 +95,13 @@ export interface PdplDeps {
 function requireSubject(principal: Principal): string {
   requirePermission(principal, 'portalcustomer', 'v')
   if (principal.scope !== 'self') {
-    throw forbidden('Privacy requests belong to the data subject and are not readable by staff here.')
+    throw forbidden({
+      en: 'Privacy requests belong to the data subject and are not readable by staff here.',
+      ar: 'طلبات الخصوصية تخص صاحب البيانات، ولا يمكن للموظفين الاطلاع عليها هنا.',
+    })
   }
   if (!principal.customerId) {
-    throw forbidden('This account is not linked to a customer record.')
+    throw forbidden(NOT_LINKED_TO_CUSTOMER)
   }
   return principal.customerId
 }

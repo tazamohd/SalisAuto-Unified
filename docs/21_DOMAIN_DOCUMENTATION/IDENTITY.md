@@ -16,7 +16,7 @@
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-CONTROL** (Keep financial control auditable). It comprises 30 screens, 47 API endpoints and 0 entities, with no permission module of its own — the identity plane is pre-authorization, and its routes are gated by the caller holding their own session.
+This domain serves the objective **OBJ-CONTROL** (Keep financial control auditable). It comprises 30 screens, 51 API endpoints and 0 entities, with no permission module of its own — the identity plane is pre-authorization, and its routes are gated by the caller holding their own session.
 
 **This domain has no permission module of its own.** Its screens are grouped by their registry `domain` instead — the registry files them that way because they are pre-authorization, unauthenticated, or reference material rather than a gated business surface.
 
@@ -56,32 +56,36 @@ _No entity is owned exclusively by this domain._
 | GET | `/api/v1/auth/customer/pin/devices` | — | explicit | — | 1 |
 | POST | `/api/v1/auth/customer/pin/devices` | — | explicit | — | 1 |
 | DELETE | `/api/v1/auth/customer/pin/devices/:id` | — | explicit | — | 1 |
-| POST | `/api/v1/auth/customer/pin/request-otp` | — | explicit | — | 1 |
+| POST | `/api/v1/auth/customer/pin/request-otp` | — | explicit | — | 2 |
 | POST | `/api/v1/auth/customer/pin/sign-in` | — | explicit | — | 2 |
 | POST | `/api/v1/auth/delete-account` | — | explicit | — | 3 |
 | POST | `/api/v1/auth/forgot-password` | — | explicit | — | 3 |
 | POST | `/api/v1/auth/impersonation/end` | — | explicit | — | 2 |
 | GET | `/api/v1/auth/invite/:token` | — | explicit | — | 8 |
-| POST | `/api/v1/auth/invite/:token/accept` | — | explicit | — | 7 |
-| POST | `/api/v1/auth/login` | — | explicit | — | 28 |
+| POST | `/api/v1/auth/invite/:token/accept` | — | explicit | — | 9 |
+| POST | `/api/v1/auth/login` | — | explicit | — | 29 |
 | POST | `/api/v1/auth/logout` | — | explicit | — | 5 |
 | GET | `/api/v1/auth/me` | — | explicit | — | 21 |
 | PATCH | `/api/v1/auth/me` | — | explicit | — | 12 |
 | GET | `/api/v1/auth/providers` | — | explicit | — | 7 |
 | POST | `/api/v1/auth/refresh` | — | explicit | — | 19 |
-| POST | `/api/v1/auth/register` | — | explicit | — | 8 |
-| POST | `/api/v1/auth/request-otp` | — | explicit | — | 9 |
+| POST | `/api/v1/auth/register` | — | explicit | — | 9 |
+| POST | `/api/v1/auth/request-otp` | — | explicit | — | 11 |
 | POST | `/api/v1/auth/reset-password` | — | explicit | — | 4 |
 | GET | `/api/v1/auth/sessions` | — | explicit | — | 4 |
 | DELETE | `/api/v1/auth/sessions/:id` | — | explicit | — | 4 |
 | POST | `/api/v1/auth/sessions/revoke-all` | — | explicit | — | 3 |
+| GET | `/api/v1/auth/sign-in-number` | — | explicit | — | 1 |
+| POST | `/api/v1/auth/sign-in-number/confirm` | — | explicit | — | 2 |
+| POST | `/api/v1/auth/sign-in-number/remove` | — | explicit | — | 1 |
+| POST | `/api/v1/auth/sign-in-number/request-code` | — | explicit | — | 2 |
 | POST | `/api/v1/auth/social/:provider` | — | explicit | — | 3 |
 | POST | `/api/v1/auth/sso/callback` | — | explicit | — | 3 |
 | POST | `/api/v1/auth/sso/start` | — | explicit | — | 4 |
 | POST | `/api/v1/auth/switch-role` | — | explicit | — | 5 |
-| POST | `/api/v1/auth/verify-otp` | — | explicit | — | 9 |
-| POST | `/api/v1/public/customers/register` | — | explicit | — | 3 |
-| POST | `/api/v1/public/customers/resend-otp` | — | explicit | — | 2 |
+| POST | `/api/v1/auth/verify-otp` | — | explicit | — | 10 |
+| POST | `/api/v1/public/customers/register` | — | explicit | — | 4 |
+| POST | `/api/v1/public/customers/resend-otp` | — | explicit | — | 3 |
 | POST | `/api/v1/public/customers/verify-otp` | — | explicit | — | 2 |
 
 ## Business rules

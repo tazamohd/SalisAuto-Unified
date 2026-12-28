@@ -12,7 +12,7 @@
 
 # Domain — Administration and platform
 
-**Status:** GENERATED · **Capability:** CAP-PLATFORM · **Sources as of:** 2026-12-27
+**Status:** GENERATED · **Capability:** CAP-PLATFORM · **Sources as of:** 2026-12-28
 
 ## Purpose and scope
 
@@ -258,7 +258,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/parts-network/requests/export` | network:? | generated | — | 4 |
 | GET | `/api/v1/platform/audit` | — | explicit | — | 1 |
 | GET | `/api/v1/platform/impersonation` | — | explicit | — | 1 |
-| POST | `/api/v1/platform/impersonation` | — | explicit | — | 2 |
+| POST | `/api/v1/platform/impersonation` | — | explicit | — | 3 |
 | DELETE | `/api/v1/platform/impersonation/:id` | — | explicit | — | 1 |
 | GET | `/api/v1/platform/organizations` | — | explicit | — | 3 |
 | GET | `/api/v1/platform/organizations/:id` | — | explicit | — | 1 |
@@ -275,14 +275,14 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/portal/fleet/estimates/:id/decision` | (persona: CUSTOMER):e | explicit | — | 1 |
 | GET | `/api/v1/portal/fleet/overview` | (persona: CUSTOMER):v | explicit | — | 1 |
 | GET | `/api/v1/procurement/reports/price-compare` | network:v | explicit | — | 2 |
-| GET | `/api/v1/public/estimates/:token` | — | explicit | — | 11 |
+| GET | `/api/v1/public/estimates/:token` | — | explicit | — | 13 |
 | GET | `/api/v1/public/estimates/:token/photos/:photoId` | — | explicit | — | 1 |
 | POST | `/api/v1/public/estimates/:token/quote` | — | explicit | — | 3 |
-| POST | `/api/v1/public/estimates/:token/request-otp` | — | explicit | — | 5 |
-| POST | `/api/v1/public/estimates/:token/sign` | — | explicit | — | 4 |
-| POST | `/api/v1/public/estimates/:token/verify-otp` | — | explicit | — | 5 |
-| GET | `/api/v1/public/vehicle-history/:token` | — | explicit | — | 1 |
-| GET | `/api/v1/public/waiting-room/:token` | — | explicit | — | 1 |
+| POST | `/api/v1/public/estimates/:token/request-otp` | — | explicit | — | 6 |
+| POST | `/api/v1/public/estimates/:token/sign` | — | explicit | — | 7 |
+| POST | `/api/v1/public/estimates/:token/verify-otp` | — | explicit | — | 6 |
+| GET | `/api/v1/public/vehicle-history/:token` | — | explicit | — | 2 |
+| GET | `/api/v1/public/waiting-room/:token` | — | explicit | — | 2 |
 | GET | `/api/v1/registration` | admin:v | explicit | — | 1 |
 | POST | `/api/v1/registration` | admin:e | explicit | — | 1 |
 | GET | `/api/v1/registration/form` | admin:v | explicit | — | 1 |

@@ -21,6 +21,7 @@ import { ApiError } from '../http/errors'
 import { EMAIL_KEYS, WHATSAPP_KEYS, smsKeysFor, twilioWhatsappKeysFor, type IntegrationConfig } from './config'
 import type { EmailSender } from './email'
 import type { SmsSender } from './messaging'
+import { RecipientNotAllowed } from './test-recipients'
 
 export function liveOtpTransport(input: {
   sms: SmsSender | null
@@ -50,6 +51,9 @@ export function liveOtpTransport(input: {
   /* Provider refusals (timeouts, bad credentials) surface as the transport
    * being unavailable, which is what they are from the caller's side. */
   const asTransportFailure = (error: unknown): never => {
+    /* A test environment held it back: the provider is there, and the refusal
+     * already says why in both languages. */
+    if (error instanceof RecipientNotAllowed) throw error
     if (error instanceof ApiError && error.code === 'external_dependency_unavailable') {
       throw new TransportUnavailable(error.message)
     }
@@ -65,6 +69,9 @@ export function liveOtpTransport(input: {
       channel === 'sms'
         ? Boolean(sms) && (via !== 'whatsapp' || Boolean(sms?.whatsapp))
         : Boolean(email && (email.configured || email.name === 'mock')),
+    assertRecipient: (channel, destination) => {
+      if (channel === 'sms') sms?.assertRecipient?.(destination)
+    },
     async codeUsed(destination) {
       await sms?.confirmOtp(destination)
     },

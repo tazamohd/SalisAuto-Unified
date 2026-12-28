@@ -4,7 +4,8 @@
  *
  *  `whatsapp-codes-twilio.test.ts` pins the client; this pins the wiring — the
  *  picker says WhatsApp is available, a WhatsApp pick reaches Twilio, the code
- *  in it verifies, and an estimate approval still goes by text. */
+ *  in it verifies, an estimate approval still goes by text, and outside
+ *  production only a listed test number is ever messaged. */
 import { createServer, type Server } from 'node:http'
 import type { AddressInfo } from 'node:net'
 import { sql } from 'drizzle-orm'
@@ -17,6 +18,11 @@ import { SEED, startHarness, type Harness } from './harness'
 
 const SID = `AC${'0'.repeat(32)}`
 const AR = `HX${'a'.repeat(32)}`
+
+/** The approved test numbers; the app here is not production. */
+const mobile = () => `05${String(Math.floor(Math.random() * 1e8)).padStart(8, '0')}`
+const PICKER = mobile()
+const SIGNER = mobile()
 
 let harness: Harness
 let live: FastifyInstance
@@ -53,6 +59,7 @@ beforeAll(async () => {
     TWILIO_WHATSAPP_OTP_CONTENT_SID_AR: AR,
     TWILIO_WHATSAPP_OTP_CONTENT_SID_EN: `HX${'b'.repeat(32)}`,
     OTP_SMS_CHANNEL: 'whatsapp',
+    MESSAGING_TEST_RECIPIENTS: `${PICKER},${SIGNER}`,
   }
   Object.assign(process.env, liveEnv)
   try {
@@ -78,15 +85,13 @@ function call(method: 'GET' | 'POST', url: string, body?: Record<string, unknown
   })
 }
 
-const mobile = () => `05${String(Math.floor(Math.random() * 1e8)).padStart(8, '0')}`
-
 describe('WhatsApp codes through Twilio, in the running app', () => {
   it('offers WhatsApp in the picker', async () => {
     expect((await call('GET', '/auth/providers')).json().otpChannels).toMatchObject({ sms: true, whatsapp: true })
   })
 
   it('sends a picked WhatsApp code through Twilio, and that code verifies', async () => {
-    const number = mobile()
+    const number = PICKER
     const asked = await call('POST', '/auth/request-otp', { channel: 'whatsapp', destination: number })
     expect(asked.statusCode, asked.body).toBe(202)
     expect(texts).toHaveLength(0)
@@ -109,8 +114,25 @@ describe('WhatsApp codes through Twilio, in the running app', () => {
     expect(row).toEqual({ channel: 'whatsapp', provider: 'twilio', status: 'sent' })
   })
 
+  it('refuses a WhatsApp code to a number that is not on the test list, and calls no provider', async () => {
+    const [sent, texted] = [twilio.length, texts.length]
+    const number = mobile()
+    const asked = await call('POST', '/auth/request-otp', { channel: 'whatsapp', destination: number })
+    expect(asked.statusCode, asked.body).toBe(503)
+    expect(asked.body).toContain('approved test numbers')
+    expect([twilio.length, texts.length]).toEqual([sent, texted])
+    const written = await withAuthPlane(
+      harness.handle.db,
+      async (tx) =>
+        (await tx.execute(
+          sql`select id from message_deliveries where recipient_hash = ${recipientHash(`966${number.slice(1)}`)}`,
+        )) as unknown as unknown[],
+    )
+    expect(written).toHaveLength(0)
+  })
+
   it('texts an estimate approval code even though codes default to WhatsApp', async () => {
-    const phone = mobile()
+    const phone = SIGNER
     await withAuthPlane(harness.handle.db, async (tx) => {
       const [customer] = (await tx.execute(
         sql`update customers set phone = ${phone}

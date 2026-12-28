@@ -30,6 +30,7 @@ import { fieldHidden, jobTotalParams, jobTotalsQuery } from '@salis/contract'
 import type { Database } from '../db/client'
 import { withTenant, type Principal } from '../db/tenant'
 import { forbidden } from '../http/errors'
+import { STAFF_TOOL_ONLY } from '../http/refusals'
 import { principalOf } from '../http/context'
 import { hasPermission, requirePermission } from '../security/permissions'
 import { readJobTotalBreakdown, readJobTotals, type TotalsVisibility } from '../modules/job-totals/job-totals.service'
@@ -37,7 +38,7 @@ import { parseBody } from './crm-loyalty-common'
 
 function requireWorkshopStaff(principal: Principal): void {
   if (principal.scope === 'self' || principal.scope === 'external' || principal.scope === 'platform') {
-    throw forbidden('This is a workshop staff tool.')
+    throw forbidden(STAFF_TOOL_ONLY)
   }
 }
 

@@ -65,6 +65,12 @@ The PIN-change code is one more consumer of the same transport, bound to its own
 customer's passkey enrolment. The public approval link
 stays OTP-only. The endpoint contract is `docs/gov-access/otp-alternatives-api.md`.
 
+A staff member's own sign-in number is another consumer, under its own purpose
+(`sign_in_number`) with the existing `verification` text. On the profile page the person
+proves their password, the code goes to the new number, and `users.phone` is written only
+when that code comes back (`/auth/sign-in-number/*`). With no SMS service the request is
+refused before anything is written. An administrator cannot set a number for someone else.
+
 Twilio (`MESSAGING_TRANSPORT=twilio`, `TWILIO_ACCOUNT_SID` / `TWILIO_AUTH_TOKEN` /
 `TWILIO_FROM`, with `OTP_TRANSPORT=live`) needs no code change to carry these codes: it is
 a deployment configuration step, and the owner actions below still apply to it.
@@ -109,6 +115,11 @@ for the owner:
 - Per-number rate limit: `MESSAGING_PER_NUMBER_PER_HOUR` (default 5) across OTP,
   campaigns **and email** — one budget, enforced under a per-number advisory lock. Only a
   SHA-256 of each number and a masked form are stored.
+- Outside `APP_ENV=production` a live client sends only to `MESSAGING_TEST_RECIPIENTS`
+  and refuses every other number before the provider is called; blank means none, and
+  production refuses to boot with it set (`server/src/integrations/test-recipients.ts`).
+  This covers SMS and WhatsApp sent by the API in `server/`. It does not cover email, or
+  the separate Twilio Verify sender `python/app/verify_service.py`.
 - No card data, no credentials in the message body; an OTP is a code and an expiry.
 
 ### Credentials, by name only
@@ -117,7 +128,8 @@ for the owner:
 `MESSAGING_SENDER_ID`, `MESSAGING_WEBHOOK_SECRET`, `WHATSAPP_PROVIDER_URL`,
 `WHATSAPP_PUBLIC_ID`, `WHATSAPP_SECRET`, `WHATSAPP_OTP_TEMPLATE`,
 `WHATSAPP_CAMPAIGN_TEMPLATE`, `OTP_SMS_CHANNEL`, `MESSAGING_PER_NUMBER_PER_HOUR`,
-`MESSAGING_DEFAULT_LOCALE`, `OTP_TRANSPORT`. Twilio: `TWILIO_ACCOUNT_SID`,
+`MESSAGING_DEFAULT_LOCALE`, `OTP_TRANSPORT`, `MESSAGING_TEST_RECIPIENTS` (test
+environments only). Twilio: `TWILIO_ACCOUNT_SID`,
 `TWILIO_AUTH_TOKEN`, `TWILIO_FROM`, `TWILIO_API_BASE`, and optionally
 `TWILIO_VERIFY_SERVICE_SID` / `TWILIO_VERIFY_API_BASE` — with a Verify service set,
 one-time codes go out through `POST {TWILIO_VERIFY_API_BASE}/v2/Services/{VA…}/Verifications`

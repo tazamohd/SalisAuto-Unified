@@ -26,6 +26,7 @@ const PAIRS: ReadonlyArray<readonly [string, string]> = [
   ['/dashboard-main', '/dashboard'],
   ['/system-settings', '/settings'],
   ['/user-settings', '/profile'],
+  ['/job-detail', '/job-card-detail'],
 ]
 
 const LANDING = { timeout: 15_000 }
@@ -35,6 +36,7 @@ function Probe() {
   return (
     <>
       <span data-testid="path">{useLocation().pathname}</span>
+      <span data-testid="search">{useLocation().search}</span>
       <button type="button" onClick={() => void navigate(-1)}>
         probe back
       </button>
@@ -72,7 +74,7 @@ beforeEach(() => window.localStorage.clear())
 afterEach(() => window.localStorage.clear())
 
 describe('duplicate-concept routes', () => {
-  it('are exactly the seven pairs in route-redirects.json', () => {
+  it('are exactly the pairs in route-redirects.json', () => {
     expect([...ROUTE_REDIRECTS]).toEqual(PAIRS)
   })
 
@@ -87,6 +89,12 @@ describe('duplicate-concept routes', () => {
     // No chains and no loops: the destination renders its own screen.
     expect(ROUTE_REDIRECTS.has(to)).toBe(false)
   })
+
+  it('keeps the query string, so /job-detail?id= still names its card', async () => {
+    mount(['/job-detail?id=A3F8B2C1'], 'owner')
+    await waitFor(() => expect(path()).toBe('/job-card-detail'), LANDING)
+    expect(screen.getByTestId('search')).toHaveTextContent('?id=A3F8B2C1')
+  }, 20_000)
 
   it('replaces the old address, so Back skips it', async () => {
     mount(['/about', '/customers-list'], 'owner')

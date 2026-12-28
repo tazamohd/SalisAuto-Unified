@@ -25,7 +25,10 @@ import { isPlatformOperator } from '@salis/contract'
 import type { Principal } from '../db/tenant'
 import { forbidden } from '../http/errors'
 
-export const PLATFORM_REFUSAL = 'Platform administration is limited to the platform operator.'
+export const PLATFORM_REFUSAL = {
+  en: 'Platform administration is limited to the platform operator.',
+  ar: 'إدارة المنصة مقصورة على مشغّل المنصة.',
+}
 
 export function requirePlatformOperator(principal: Principal, act: 'v' | 'e'): void {
   if (principal.scope !== 'platform' || !isPlatformOperator(principal.role, act)) {

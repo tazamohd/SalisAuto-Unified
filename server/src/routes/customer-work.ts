@@ -51,6 +51,7 @@ import {
 import type { Database } from '../db/client'
 import { withTenant, type Principal } from '../db/tenant'
 import { badRequest, forbidden } from '../http/errors'
+import { NOT_LINKED_TO_CUSTOMER } from '../http/refusals'
 import { metaOf, principalOf } from '../http/context'
 import { requirePermission } from '../security/permissions'
 import * as customerWork from '../modules/customer-work/customer-work.service'
@@ -65,9 +66,12 @@ const APPROVAL_PAGE_PATH = '/estimate-approval'
 function requireCustomer(principal: Principal): string {
   requirePermission(principal, 'portalcustomer', 'v')
   if (principal.scope !== 'self') {
-    throw forbidden("Work on a vehicle is shown to the customer who owns it and is not readable by staff.")
+    throw forbidden({
+      en: "Work on a vehicle is shown to the customer who owns it and is not readable by staff.",
+      ar: 'تُعرض أعمال المركبة هنا للعميل مالكها، ولا يمكن للموظفين الاطلاع عليها.',
+    })
   }
-  if (!principal.customerId) throw forbidden('This account is not linked to a customer record.')
+  if (!principal.customerId) throw forbidden(NOT_LINKED_TO_CUSTOMER)
   return principal.customerId
 }
 
