@@ -135,7 +135,7 @@ describe('a fresh tenant, from sign-up to a paid invoice', () => {
         customerName: 'Khalid Al-Mutairi',
         jobCardId,
         vehicleId,
-        dueDate: '2026-12-31',
+        dueDate: '2031-12-31',
         lines: [{ description: 'Oil change labour', kind: 'labour', qty: 1, unitPriceHalalas: 20_000 }],
       },
       { 'idempotency-key': idemKey('inv') },

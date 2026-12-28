@@ -111,7 +111,7 @@ describe('invoice paid in full', () => {
   async function issuedInvoice(bearer: string) {
     const created = await call('POST', '/invoices', bearer, {
       customerName: 'Events Customer',
-      dueDate: '2026-11-01',
+      dueDate: '2031-12-31',
       lines: [{ description: 'Brake pads', kind: 'part', qty: 1, unitPriceHalalas: 10_000 }],
     })
     expect(created.statusCode, created.body).toBe(201)

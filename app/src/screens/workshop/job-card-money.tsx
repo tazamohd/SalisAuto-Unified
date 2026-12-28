@@ -11,6 +11,7 @@ import { useBiLabel } from '@/components/ui/BiLabel'
 import { EmptyState } from '@/components/ui/States'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
+import { invoiceStanding } from '@/screens/finance/invoice-status'
 import { jobTotalsApi, type JobTotalBreakdown } from '@/data/repository'
 import { isAccessRefusal } from './job-card-access'
 import { panelState, type InvoiceRow, type PanelRead } from './job-card-detail-parts'
@@ -138,7 +139,7 @@ export function CostSummary({
       {!waiting && billed && invoice ? (
         <p className="m-0 flex flex-wrap items-center gap-2 text-xs text-muted">
           {t('Invoice')} <MonoId id={invoice.id} to={`/invoice-detail?id=${encodeURIComponent(invoice.id)}`} />
-          <StatusChip tone={toneOf(invoice.status)}>{t(invoice.status)}</StatusChip>
+          <StatusChip tone={toneOf(invoiceStanding(invoice).status)}>{t(invoiceStanding(invoice).label)}</StatusChip>
         </p>
       ) : null}
       {!waiting && total?.source === 'estimate' ? (

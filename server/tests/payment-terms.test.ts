@@ -103,7 +103,7 @@ async function customer(name: string, partner: Record<string, unknown> = {}): Pr
 }
 
 /** Issues a SAR 100 + 15% VAT invoice to the customer. */
-async function issueInvoice(customerId: string, name: string, dueDate = '2027-06-30'): Promise<{ _id: string; totalHalalas: number }> {
+async function issueInvoice(customerId: string, name: string, dueDate = '2031-12-31'): Promise<{ _id: string; totalHalalas: number }> {
   const owner = await harness.token('owner')
   const created = await call(
     'POST',
@@ -278,9 +278,9 @@ describe('the ledger carries the invoice’s own due date', () => {
 
   it('with no term, the invoice’s own due date stands', async () => {
     const c = await customer('No Term Customer')
-    const issued = await issueInvoice(c.id, 'No Term Customer', '2027-03-15')
+    const issued = await issueInvoice(c.id, 'No Term Customer', '2031-03-15')
     const { entry } = await entryOf('invoice', issued._id)
-    expect(isoOf(entry.invoice_date_due)).toBe('2027-03-15')
+    expect(isoOf(entry.invoice_date_due)).toBe('2031-03-15')
   })
 })
 

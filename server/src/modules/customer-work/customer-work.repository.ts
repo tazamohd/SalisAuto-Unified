@@ -290,6 +290,7 @@ export function visibleInvoicesForJobs(tx: Tx, jobIds: string[], customerId: str
       code: invoices.code,
       jobCardId: invoices.jobCardId,
       status: invoices.status,
+      dueDate: invoices.dueDate,
       totalHalalas: invoices.totalHalalas,
       paidHalalas: invoices.paidHalalas,
       creditAppliedHalalas: invoices.creditAppliedHalalas,
