@@ -1983,6 +1983,11 @@
         },
         {
           "method": null,
+          "path": "/api/v1/customer-register",
+          "norm": "customer-register"
+        },
+        {
+          "method": null,
           "path": "/job-card-detail",
           "norm": "job-card-detail"
         },

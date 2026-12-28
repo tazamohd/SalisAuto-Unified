@@ -14,7 +14,7 @@
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| GET | `/api/v1/customer-register` | customers:v | token | — | — | 6 | `server/src/routes/customer-register.ts` |
+| GET | `/api/v1/customer-register` | customers:v | token | — | — | 7 | `server/src/routes/customer-register.ts` |
 | GET | `/api/v1/customer-register/figures` | customers:v | token | — | — | 1 | `server/src/routes/customer-register.ts` |
 | GET | `/api/v1/customers` | customers:? | token | `customers` | — | 51 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/customers` | customers:? | token | `customers` | — | 65 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |

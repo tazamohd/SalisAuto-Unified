@@ -67,7 +67,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 
 | Method | Path | Permission | Kind | Idempotent | Tests |
 | --- | --- | --- | --- | --- | --- |
-| GET | `/api/v1/customer-register` | customers:v | explicit | — | 6 |
+| GET | `/api/v1/customer-register` | customers:v | explicit | — | 7 |
 | GET | `/api/v1/customer-register/figures` | customers:v | explicit | — | 1 |
 | GET | `/api/v1/customers` | customers:? | generated | — | 51 |
 | POST | `/api/v1/customers` | customers:? | generated | — | 65 |
