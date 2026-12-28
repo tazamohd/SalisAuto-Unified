@@ -204,7 +204,7 @@ async function createInvoice(over: Record<string, unknown> = {}): Promise<{ _id:
   const accountant = await harness.token('accountant')
   const res = await post('/invoices', accountant, {
     customerName: 'T37 Customer',
-    dueDate: '2026-09-02',
+    dueDate: '2031-12-31',
     lines: [{ description: 'Oil change', kind: 'labour', qty: 1, unitPriceHalalas: 100_000 }],
     ...over,
   })

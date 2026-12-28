@@ -49,10 +49,19 @@ export function dayInZone(timeZone: string, at: Date = new Date()): string {
  *  back before this returns; a failure in between aborts the transaction and
  *  the setting goes with it. Await it on its own, never beside another query
  *  on the same transaction. */
-export async function orgTimeZoneForCaller(tx: Tx, principal: Principal): Promise<string> {
+export async function orgTimeZoneForCaller(tx: Tx, principal: Pick<Principal, 'orgId' | 'scope'>): Promise<string> {
   if (principal.scope !== 'self') return orgTimeZone(tx, principal.orgId)
   await tx.execute(sql`select set_config('app.scope', 'all', true)`)
   const timeZone = await orgTimeZone(tx, principal.orgId)
   await tx.execute(sql`select set_config('app.scope', ${principal.scope}, true)`)
   return timeZone
+}
+
+/** The scope this transaction runs under, as `withTenant()` set it: for code
+ *  that is handed the transaction and not the principal. */
+export async function scopeOf(tx: Tx): Promise<Principal['scope']> {
+  const [row] = (await tx.execute(sql`select current_setting('app.scope', true) as scope`)) as unknown as {
+    scope: Principal['scope']
+  }[]
+  return row?.scope ?? 'self'
 }

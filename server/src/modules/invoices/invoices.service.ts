@@ -26,6 +26,7 @@ import type { BuyerAddress, InvoiceCreate, InvoiceUpdate, CreditNoteCreate } fro
 import {
   applyCreditToInvoice,
   checkCreditQuantity,
+  checkInvoiceDueDate,
   checkInvoiceable,
   checkPayment,
   checkRefund,
@@ -170,9 +171,10 @@ async function assertJobInvoiceable(tx: Tx, jobCardId: string): Promise<void> {
 /** One live invoice per job card (`drizzle/0184`). Shared by the two ways of
  *  linking an invoice to a job, like `assertJobInvoiceable`.
  *
- *  A job card is held by any invoice that is not soft-deleted, not flagged as
- *  a legacy duplicate, and not in a status that releases it
- *  (`INVOICE_JOB_RELEASED_STATUSES`: cancelled, credited). A draft holds it
+ *  A job card is held by any invoice that is not soft-deleted and not in a
+ *  status that releases it (`INVOICE_JOB_RELEASED_STATUSES`: cancelled,
+ *  credited). A legacy duplicate the index leaves out counts here: it bills the
+ *  job until it is credited, whatever became of the invoice it repeats. A draft holds it
  *  too — two drafts for one job is how a job came to be billed twice. The
  *  refusal names the invoice that holds the job, so the user can open it
  *  instead of guessing; to bill the job differently, cancel that draft, or
@@ -236,6 +238,14 @@ async function assertLinkedWithinApproved(tx: Tx, estimateId: string | null, tot
   if (estimate) assertWithinApproved(estimate, totalHalalas)
 }
 
+/** The due date is today or later on the organization's calendar
+ *  (`checkInvoiceDueDate`). Asked by every write that sets a due date, and again
+ *  at issue, where the date is about to become the receivable's. */
+async function assertDueDate(tx: Tx, orgId: string, dueDate: string): Promise<void> {
+  const failure = checkInvoiceDueDate({ dueDate, invoiceDate: await orgDay(tx, orgId) })
+  if (failure) throw ruleViolated(failure.message, 'dueDate', failure.messages)
+}
+
 type DraftLine = InvoiceCreate['lines'][number]
 
 function invoiceLineRows(principal: Principal, invoiceId: string, lines: readonly DraftLine[], taxIds: readonly string[]) {
@@ -266,6 +276,7 @@ export async function createInvoice(
   input: InvoiceCreate,
   meta: AuditMeta,
 ): Promise<InvoiceRow> {
+  await assertDueDate(tx, principal.orgId, input.dueDate)
   /* DF-002: only when a job card is named. An invoice with no job card behind
    * it — a parts-only sale, a fee — is a real case; that remaining gap is
    * recorded in project-control/DOCUMENTATION_FINDINGS.json. */
@@ -392,6 +403,10 @@ export async function updateInvoice(
     throw conflict('An issued invoice is immutable. Raise a credit note instead.')
   }
 
+  /* Only when the date is being changed: a draft left past its date can still be
+   * cancelled, or have its notes corrected, without a new one. */
+  if (input.dueDate && input.dueDate !== before.dueDate) await assertDueDate(tx, before.orgId, input.dueDate)
+
   const patch: Partial<InvoiceInsert> = { updatedBy: principal.userId }
   if (input.customerName) patch.customerName = input.customerName
   if (input.dueDate) patch.dueDate = input.dueDate
@@ -446,6 +461,8 @@ export async function invoiceFromEstimate(
   if (estimate.status !== 'approved') {
     throw ruleViolated(`Only an approved estimate can be invoiced — ${estimate.code} is ${estimate.status}.`, 'status')
   }
+
+  await assertDueDate(tx, principal.orgId, input.dueDate)
 
   /* DEF-007: the same job-card guard as invoice create, before any insert, so
    * a refusal writes nothing and consumes no INV number. */
@@ -579,6 +596,10 @@ export async function issueInvoice(
    * org's chain. */
   if (before.issuedAt) throw conflict('This invoice has already been issued.')
   assertTransition('invoice', before.status, 'unpaid', { allowSame: false })
+
+  /* A draft can wait past the due date it was saved with. It is refused rather
+   * than issued already late, and the date is never moved for the user. */
+  await assertDueDate(tx, before.orgId, before.dueDate)
 
   /* Issuing commits the amount, so it must be within the issuer's ceiling —
    * the same rule the approval inbox applies. */

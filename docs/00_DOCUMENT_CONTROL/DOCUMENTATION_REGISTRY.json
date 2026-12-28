@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-27",
+  "generatedAt": "2026-12-28",
   "generator": "tools/docs/generators/control.mjs",
   "statusValues": [
     "MISSING",
@@ -11,13 +11,13 @@
   ],
   "note": "A document is GENERATED only if it carries the generator banner; nothing may claim the status without it. VERIFIED is never set by this generator — it requires a human or a test run as evidence, and self-certification is exactly what this registry exists to prevent.",
   "totals": {
-    "documents": 924,
+    "documents": 925,
     "inNumberedArchitecture": 278,
-    "legacy": 646,
+    "legacy": 647,
     "generated": 139,
-    "authored": 733,
+    "authored": 734,
     "archived": 53,
-    "substantive": 803,
+    "substantive": 804,
     "thin": 121,
     "requiredTotal": 37,
     "requiredPresent": 37,
@@ -343,8 +343,8 @@
     {
       "path": "00_DOCUMENT_CONTROL/DOCUMENTATION_REGISTRY.json",
       "section": "00_DOCUMENT_CONTROL",
-      "bytes": 291199,
-      "lines": 10454,
+      "bytes": 291494,
+      "lines": 10465,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,
@@ -398,8 +398,8 @@
     {
       "path": "00_DOCUMENT_CONTROL/MIGRATION_LEDGER.md",
       "section": "00_DOCUMENT_CONTROL",
-      "bytes": 166920,
-      "lines": 958,
+      "bytes": 167388,
+      "lines": 959,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -684,8 +684,8 @@
     {
       "path": "09_SYSTEM_ANALYSIS/REQUIREMENTS_CATALOG.md",
       "section": "09_SYSTEM_ANALYSIS",
-      "bytes": 69348,
-      "lines": 475,
+      "bytes": 70197,
+      "lines": 476,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -706,8 +706,8 @@
     {
       "path": "10_SCENARIOS_USE_CASES/EXCEPTION_SCENARIOS.md",
       "section": "10_SCENARIOS_USE_CASES",
-      "bytes": 17008,
-      "lines": 65,
+      "bytes": 17933,
+      "lines": 66,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -816,7 +816,7 @@
     {
       "path": "12_UML_BPMN_MODELS/STATE_MACHINES.md",
       "section": "12_UML_BPMN_MODELS",
-      "bytes": 105333,
+      "bytes": 105397,
       "lines": 2441,
       "type": "GENERATED",
       "archived": false,
@@ -948,8 +948,8 @@
     {
       "path": "16_SYSTEM_DESIGN/MONEY_AND_RULES_DESIGN.md",
       "section": "16_SYSTEM_DESIGN",
-      "bytes": 65869,
-      "lines": 245,
+      "bytes": 66691,
+      "lines": 246,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1256,7 +1256,7 @@
     {
       "path": "17_API_INTEGRATION/endpoints/invoices.md",
       "section": "17_API_INTEGRATION",
-      "bytes": 5641,
+      "bytes": 5642,
       "lines": 64,
       "type": "GENERATED",
       "archived": false,
@@ -1630,7 +1630,7 @@
     {
       "path": "21_DOMAIN_DOCUMENTATION/BILLING.md",
       "section": "21_DOMAIN_DOCUMENTATION",
-      "bytes": 11951,
+      "bytes": 11952,
       "lines": 242,
       "type": "GENERATED",
       "archived": false,
@@ -1872,8 +1872,8 @@
     {
       "path": "24_COMMERCIAL_FINANCIAL/README.md",
       "section": "24_COMMERCIAL_FINANCIAL",
-      "bytes": 3571,
-      "lines": 49,
+      "bytes": 3749,
+      "lines": 50,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1927,8 +1927,8 @@
     {
       "path": "27_TESTING_VALIDATION/TEST_CATALOG.md",
       "section": "27_TESTING_VALIDATION",
-      "bytes": 122089,
-      "lines": 1453,
+      "bytes": 122572,
+      "lines": 1458,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -4763,6 +4763,17 @@
       "status": "DRAFT"
     },
     {
+      "path": "finance/duplicate-invoice-correction.md",
+      "section": "finance",
+      "bytes": 11309,
+      "lines": 233,
+      "type": "NORMATIVE_OR_AUTHORED",
+      "archived": false,
+      "substantive": true,
+      "sourceOfTruth": "this document",
+      "status": "DRAFT"
+    },
+    {
       "path": "finance/outstanding-clearing.md",
       "section": "finance",
       "bytes": 3234,
@@ -4886,8 +4897,8 @@
     {
       "path": "gov-access/REGISTER.md",
       "section": "gov-access",
-      "bytes": 499374,
-      "lines": 1184,
+      "bytes": 499710,
+      "lines": 1186,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,
@@ -9814,8 +9825,8 @@
     {
       "path": "tasks/08-customers-vehicles-and-crm.md",
       "section": "tasks",
-      "bytes": 37668,
-      "lines": 598,
+      "bytes": 41437,
+      "lines": 621,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,

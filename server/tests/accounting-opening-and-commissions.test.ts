@@ -111,7 +111,7 @@ describe('DELETE /invoices/:id/apply-discount-code', () => {
       expectStatus(
         await api('advisor').post('/api/v1/invoices', undefined, {
           customerName: 'Discount Release Customer',
-          dueDate: '2026-12-31',
+          dueDate: '2031-12-31',
           lines: [{ description: 'Brake discs', kind: 'part', qty: 1, unitPriceHalalas: 20_000 }],
         }),
         201,

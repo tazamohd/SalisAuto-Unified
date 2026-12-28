@@ -148,11 +148,16 @@ export const TOOLS: readonly AssistantTool[] = [
   }),
   read({
     name: 'list_invoices',
-    description: 'List invoices, optionally filtered by status (e.g. unpaid, overdue, paid).',
+    description:
+      'List invoices, optionally filtered by status (e.g. unpaid, partial, paid). Unpaid and partial come earliest due date first. Lateness is not a status: each row\'s `overdue` says whether it is late.',
     input_schema: obj({ status: { type: 'string' } }),
     parse: z.object({ status: z.string().max(24).optional() }),
     path: (input: { status?: string }) =>
-      `${API}/invoices${qs({ 'filter[status]': input.status, pageSize: 20, sort: 'createdAt:desc' })}`,
+      `${API}/invoices${qs({
+        'filter[status]': input.status,
+        pageSize: 20,
+        sort: input.status === 'unpaid' || input.status === 'partial' ? 'dueDate:asc' : 'createdAt:desc',
+      })}`,
   }),
   read({
     name: 'recommend_parts',
