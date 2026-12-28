@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1426,
-    "cases": 13524,
+    "suites": 1427,
+    "cases": 13527,
     "byKind": {
       "INVENTORY_INTEGRITY": 507,
       "ACCESSIBILITY": 22,
-      "E2E": 1003,
+      "E2E": 1004,
       "FINANCIAL_INTEGRITY": 960,
       "SECURITY": 365,
-      "UNIT_OR_API": 9867,
+      "UNIT_OR_API": 9869,
       "DATA_FIDELITY": 27,
       "CONTRACT": 773
     }
@@ -2761,6 +2761,47 @@
         }
       ],
       "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-E2E-LIVE-STAFF-SIGN-IN-NUMBER-SPEC-TS",
+      "file": "app/e2e/live/staff-sign-in-number.spec.ts",
+      "kind": "E2E",
+      "surface": "browser",
+      "describes": [],
+      "cases": [
+        "staff-sign-in-number-added-on-the-profile-opens-the-same-account-by-texted-code"
+      ],
+      "caseCount": 1,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/api/v1/admin/staff",
+          "norm": "admin/staff"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/auth/invite/${encodeURIComponent(invite as string)}/accept",
+          "norm": "auth/invite/*/accept"
+        },
+        {
+          "method": null,
+          "path": "/login",
+          "norm": "login"
+        },
+        {
+          "method": null,
+          "path": "/profile",
+          "norm": "profile"
+        },
+        {
+          "method": null,
+          "path": "/auth/verify-otp",
+          "norm": "auth/verify-otp"
+        }
+      ],
+      "touchesRoles": [
+        "advisor"
+      ]
     },
     {
       "id": "TS-APP-E2E-LIVE-TECHNICIAN-BOARD-SPEC-TS",
@@ -8684,7 +8725,9 @@
       "cases": [
         "says which step this is, with the board’s four steps and one title",
         "refuses to continue past a malformed registration, and spends no request on it",
-        "states the format of the registration and VAT numbers as they are typed",
+        "counts a number while it is typed, and calls it wrong only when it is",
+        "takes Arabic digits, and a number pasted with spaces",
+        "takes the reader to the number that stopped them, and to the title of a new step",
         "fills the first step from what registration recorded, and writes back what is typed",
         "fills in the commercial registration typed at sign-up",
         "says a refused save in the catalogue wording, never the server’s sentence",
@@ -8714,7 +8757,7 @@
         "writes the organization once, however many times the wizard is opened",
         "does not send the team invitations again"
       ],
-      "caseCount": 31,
+      "caseCount": 33,
       "touches": [
         {
           "method": null,
@@ -8725,6 +8768,16 @@
           "method": null,
           "path": "/dashboard",
           "norm": "dashboard"
+        },
+        {
+          "method": null,
+          "path": "/data-import-export",
+          "norm": "data-import-export"
+        },
+        {
+          "method": null,
+          "path": "/zatca-settings",
+          "norm": "zatca-settings"
         },
         {
           "method": null,
