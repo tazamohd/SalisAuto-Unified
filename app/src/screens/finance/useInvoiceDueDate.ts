@@ -12,6 +12,10 @@ function addDays(day: string, days: number): string {
   return date.toISOString().slice(0, 10)
 }
 
+/** Days until an invoice falls due when neither the customer nor the
+ *  organization has set a payment term. */
+export const DAYS_WITHOUT_A_TERM = 30
+
 export interface InvoiceDueDate {
   loading: boolean
   /** The default could not be read, so the person has to give the date. */

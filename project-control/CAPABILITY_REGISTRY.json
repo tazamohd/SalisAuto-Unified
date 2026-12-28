@@ -50,8 +50,8 @@
     "capabilities": 18,
     "screensMapped": 475,
     "screensTotal": 475,
-    "endpointsMapped": 1679,
-    "endpointsTotal": 1679
+    "endpointsMapped": 1690,
+    "endpointsTotal": 1690
   },
   "capabilities": [
     {
@@ -68,7 +68,7 @@
       ],
       "objective": "OBJ-THROUGHPUT",
       "objectiveName": "Increase workshop throughput",
-      "endpointCount": 318,
+      "endpointCount": 320,
       "endpoints": [
         "API-GET-AI-DAMAGE-ASSESSMENTS",
         "API-POST-AI-DAMAGE-ASSESSMENTS",
@@ -254,6 +254,8 @@
         "API-POST-JOBS-ID-ASSIGNMENT-ANSWER",
         "API-POST-JOBS-ID-ASSIGNMENT-RESPOND",
         "API-PUT-JOBS-ID-BAY",
+        "API-POST-JOBS-ID-CANCEL",
+        "API-GET-JOBS-ID-CANCELLATION",
         "API-PUT-JOBS-ID-COMEBACK",
         "API-GET-JOBS-ID-EXPECTED-DURATION",
         "API-GET-JOBS-ID-HEALTH-CHECK-REPORT",
@@ -503,8 +505,10 @@
       ],
       "objective": "OBJ-RETENTION",
       "objectiveName": "Retain customers",
-      "endpointCount": 34,
+      "endpointCount": 36,
       "endpoints": [
+        "API-GET-CUSTOMER-REGISTER",
+        "API-GET-CUSTOMER-REGISTER-FIGURES",
         "API-CUSTOMERS-GET-LIST",
         "API-CUSTOMERS-POST-LIST",
         "API-CUSTOMERS-DELETEID",
@@ -896,9 +900,11 @@
         "BR-INVENTORY-nextMovingAverageCost",
         "BR-INVENTORY-partNameKey",
         "BR-INVENTORY-partRequestDescriptionMatches",
+        "BR-INVENTORY-sellsBelowCost",
         "BR-INVENTORY-shelfDraw",
         "BR-INVENTORY-STOCK_ACCOUNT",
-        "BR-INVENTORY-stockMovementPosting"
+        "BR-INVENTORY-stockMovementPosting",
+        "BR-INVENTORY-uncoveredIssuedQty"
       ],
       "roles": [
         "owner",
@@ -1096,7 +1102,7 @@
         "API-GET-ZATCA-SUBMISSIONS",
         "API-POST-ZATCA-SUBMISSIONS-DRAIN"
       ],
-      "screenCount": 13,
+      "screenCount": 12,
       "screens": [
         "D-InvoiceCreate",
         "D-InvoiceDetail",
@@ -1109,10 +1115,9 @@
         "D-RecordPayment",
         "F-052",
         "F-053",
-        "F-152",
         "F-166"
       ],
-      "dataBackedScreens": 12,
+      "dataBackedScreens": 11,
       "entities": [
         "invoiceLines",
         "invoices",
@@ -1399,7 +1404,7 @@
         "API-SAVEDREPORTS-POSTBULK-UPDATE",
         "API-SAVEDREPORTS-GETEXPORT"
       ],
-      "screenCount": 43,
+      "screenCount": 44,
       "screens": [
         "D-Close-The-Month",
         "D-BankReconciliation",
@@ -1421,6 +1426,7 @@
         "F-149",
         "F-150",
         "F-151",
+        "F-152",
         "F-153",
         "F-154",
         "F-155",
@@ -1445,7 +1451,7 @@
         "F-212",
         "F-238"
       ],
-      "dataBackedScreens": 42,
+      "dataBackedScreens": 43,
       "entities": [
         "accountGroups",
         "chartOfAccounts",
@@ -2358,7 +2364,7 @@
       ],
       "objective": "OBJ-CONTROL",
       "objectiveName": "Keep financial control auditable",
-      "endpointCount": 243,
+      "endpointCount": 250,
       "endpoints": [
         "API-GET-ADMIN-ACCESS-POLICY",
         "API-PATCH-ADMIN-ACCESS-POLICY",
@@ -2409,6 +2415,15 @@
         "API-GET-BRANDED-DOCUMENTS-ID-FILE",
         "API-POST-BRANDED-DOCUMENTS-ID-SEND",
         "API-POST-BRANDED-DOCUMENTS-PREVIEW",
+        "API-GET-CARD-ACCOUNTS",
+        "API-POST-CARD-ACCOUNTS",
+        "API-DELETE-CARD-ACCOUNTS-ID",
+        "API-PATCH-CARD-ACCOUNTS-ID",
+        "API-POST-CARD-ACCOUNTS-ID-CHECK",
+        "API-PUT-CARD-ACCOUNTS-ID-CLOSED",
+        "API-PUT-CARD-ACCOUNTS-ID-ENABLED",
+        "API-PUT-CARD-ACCOUNTS-ID-KEYS",
+        "API-PUT-CARD-ACCOUNTS-BRANCHES-BRANCHID",
         "API-GET-CERTIFICATIONS-MINE",
         "API-PUT-CRM-LOYALTY-SETTINGS",
         "API-DASHBOARDWIDGETS-GET-LIST",
@@ -2471,8 +2486,6 @@
         "API-POST-INTEGRATION-CENTER-KEY-HEALTH-CHECK",
         "API-POST-INTEGRATION-CENTER-KEY-SYNC",
         "API-PUT-INTEGRATION-CENTER-KEY-SYNC",
-        "API-GET-INTEGRATION-CENTER-CARD-GATEWAY-CARD-PAYMENTS",
-        "API-PUT-INTEGRATION-CENTER-CARD-GATEWAY-CARD-PAYMENTS",
         "API-INTEGRATIONS-GET-LIST",
         "API-INTEGRATIONS-GETID",
         "API-GET-INTEGRATIONS-ID-HISTORY",
@@ -2592,7 +2605,7 @@
         "API-GET-USER-PREFERENCES",
         "API-PATCH-USER-PREFERENCES",
         "API-POST-WEBHOOKS-MESSAGING-UNIFONIC",
-        "API-POST-WEBHOOKS-PAYMENTS-MOYASAR-WORKSHOP",
+        "API-POST-WEBHOOKS-PAYMENTS-MOYASAR-WORKSHOP-ACCOUNT",
         "API-POST-WORKSHOP-QC-JOBID-PHOTOS",
         "API-POST-WORKSHOP-QC-PHOTOS-ID-VISION-SCORE",
         "API-POST-ZATCA-ONBOARDING-COMPLIANCE-CHECKS",

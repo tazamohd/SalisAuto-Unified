@@ -10,15 +10,15 @@
 
 # API overview
 
-**Status:** GENERATED · **Source of truth:** the route files · **Sources as of:** 2026-12-27
+**Status:** GENERATED · **Source of truth:** the route files · **Sources as of:** 2026-12-28
 
-1679 endpoints under `/api/v1`, plus the two unauthenticated probes.
+1690 endpoints under `/api/v1`, plus the two unauthenticated probes.
 
 ## How the surface is built
 
 **773 of them are generated.** `server/src/registry.ts` describes each of the 140 collections once — its table, the permission module that gates it, the columns `?q=` searches and `?sort=`/`?filter[]=` accept, and how a row is presented — and `server/src/routes/collections.ts` produces the uniform routes from that description. The alternative, 140 hand-written routers, guarantees that one of them forgets the soft-delete filter or the permission check.
 
-**906 are written out.** Anything with behaviour of its own: estimates and invoices carry line items, derived money and idempotency; procurement carries approval ceilings; authentication is its own surface.
+**917 are written out.** Anything with behaviour of its own: estimates and invoices carry line items, derived money and idempotency; procurement carries approval ceilings; authentication is its own surface.
 
 ## Cross-cutting contract
 
@@ -72,7 +72,7 @@ Everything reachable without a token, in full. This list is short on purpose and
 | GET | `/api/v1/public/vehicle-history/:token` | `server/src/routes/public-vehicle-history.ts` |
 | GET | `/api/v1/public/waiting-room/:token` | `server/src/routes/public-waiting-room.ts` |
 | POST | `/api/v1/webhooks/messaging/unifonic` | `server/src/routes/messaging.ts` |
-| POST | `/api/v1/webhooks/payments/moyasar/:workshop` | `server/src/routes/payments.ts` |
+| POST | `/api/v1/webhooks/payments/moyasar/:workshop/:account` | `server/src/routes/payments.ts` |
 | GET | `/health` | `server/src/routes/health.ts` |
 | GET | `/ready` | `server/src/routes/health.ts` |
 
@@ -81,7 +81,7 @@ Everything reachable without a token, in full. This list is short on purpose and
 | Domain | Endpoints | Generated | Explicit | With a stated permission guard |
 | --- | --- | --- | --- | --- |
 | accounting | 143 | 85 | 58 | 142 |
-| admin | 85 | 24 | 61 | 85 |
+| admin | 86 | 24 | 62 | 86 |
 | ai | 35 | 20 | 15 | 35 |
 | aiadmin | 16 | 6 | 10 | 16 |
 | appointments | 38 | 19 | 19 | 38 |
@@ -91,7 +91,7 @@ Everything reachable without a token, in full. This list is short on purpose and
 | callcenter | 20 | 11 | 9 | 20 |
 | compliance | 25 | 16 | 9 | 25 |
 | crm | 95 | 51 | 44 | 95 |
-| customers | 34 | 22 | 12 | 34 |
+| customers | 36 | 22 | 14 | 36 |
 | dashboard | 23 | 16 | 7 | 23 |
 | departments | 9 | 8 | 1 | 9 |
 | estimates | 50 | 17 | 33 | 47 |
@@ -101,18 +101,18 @@ Everything reachable without a token, in full. This list is short on purpose and
 | insurance | 102 | 47 | 55 | 102 |
 | inventory | 75 | 38 | 37 | 75 |
 | invoices | 38 | 6 | 32 | 38 |
-| jobcards | 229 | 123 | 106 | 223 |
+| jobcards | 231 | 123 | 108 | 224 |
 | network | 38 | 32 | 6 | 38 |
 | payments | 28 | 6 | 22 | 28 |
 | performance | 12 | 8 | 4 | 10 |
-| platform | 53 | 0 | 53 | 0 |
+| platform | 52 | 0 | 52 | 0 |
 | portalcustomer | 38 | 0 | 38 | 38 |
 | portalsupplier | 1 | 0 | 1 | 1 |
 | portaltech | 7 | 0 | 7 | 7 |
 | procurement | 40 | 17 | 23 | 39 |
 | quality | 29 | 24 | 5 | 29 |
 | safety | 10 | 8 | 2 | 10 |
-| settings | 36 | 6 | 30 | 36 |
+| settings | 43 | 6 | 37 | 43 |
 | signonbehalf | 1 | 0 | 1 | 1 |
 | superadmin | 2 | 0 | 2 | 2 |
 | technicians | 33 | 16 | 17 | 33 |

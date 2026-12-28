@@ -6,7 +6,11 @@ import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { invoiceStatusLabel } from '@/screens/finance/invoice-status'
 import { useIsMobile } from '@/lib/useMediaQuery'
-import { useCollection, usePagedCollection } from '@/data/useCollection'
+import { useCollection, usePagedCollection, useWholeCollection } from '@/data/useCollection'
+import { isLive } from '@/data/repository'
+import { formatDate } from '@/lib/format'
+import { useWorkshopTimeZone, workshopToday } from '@/lib/workshopTimeZone'
+import { minuteOf } from '@/screens/workshop/schedule'
 import type { RoleId } from '@/data/types'
 import type { ReactNode } from 'react'
 import { useRevenueMetric } from './dashboard/kpis'
@@ -677,8 +681,14 @@ function HRDashboard() {
 
 /** Receptionist — the front-of-house queue: who's booked, who's arriving. */
 function FrontdeskDashboard() {
-  const { t } = usePreferences()
-  const appointments = useCollection('appointments', { pageSize: LIST_PAGE })
+  const { t, language } = usePreferences()
+  /* Today's bookings by the workshop's clock, every one of them, in the order
+   * they arrive. Fixture rows carry no date, so the demo shows its whole book. */
+  const today = workshopToday(useWorkshopTimeZone())
+  const appointments = useWholeCollection('appointments', {
+    sort: 'startMinute:asc',
+    ...(isLive ? { filter: { scheduledDate: today } } : {}),
+  })
   const customers = usePagedCollection('customers', { pageSize: 1 })
 
   /* The server's counts: every appointment, every job card waiting to be
@@ -692,7 +702,9 @@ function FrontdeskDashboard() {
     return <ErrorState description={appointments.error?.message} onRetry={() => void appointments.refetch()} />
   }
 
-  const appointmentRows = appointments.data ?? []
+  const appointmentRows = (appointments.data ?? [])
+    .filter((appt) => !appt.scheduledDate || appt.scheduledDate === today)
+    .sort((a, b) => (minuteOf(a) ?? Infinity) - (minuteOf(b) ?? Infinity))
   const pendingCheckIns = jobStatusCount(jobCounts, 'pending')
 
   return (
@@ -724,10 +736,14 @@ function FrontdeskDashboard() {
       </MetricGrid>
 
       <MiniList
-        title={t('Appointments')}
+        title={`${t("Today's appointments")} · ${formatDate(new Date(`${today}T09:00:00Z`), language, {
+          weekday: 'long',
+          day: 'numeric',
+          month: 'long',
+        })}`}
         viewAllHref="/appointments"
         rows={appointmentRows}
-        emptyLabel={t('No appointments scheduled')}
+        emptyLabel={t('No appointments today')}
         renderRow={(appt) => (
           <div className="flex items-center justify-between gap-3">
             <div className="min-w-0">
@@ -865,7 +881,7 @@ function ProcurementDashboard() {
 
       <MiniList
         title={t('Open Requisitions')}
-        viewAllHref="/parts-network"
+        viewAllHref="/procurement-portal/requisitions"
         rows={openRequisitions}
         emptyLabel={t('No requisitions awaiting action')}
         renderRow={(req) => (

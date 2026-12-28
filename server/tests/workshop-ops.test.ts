@@ -260,6 +260,23 @@ describe('service bays', () => {
     expect(board.bays.find((b: Json) => b.id === bay._id).occupancy).toBe('unknown')
   })
 
+  it('refuses a technician moving their own car into or out of a bay', async () => {
+    const owner = await token('owner', U.owner)
+    const technician = await token('technician', SEED.techUserId)
+    const bay = await newBay(owner)
+    const job = await freshJob('repair')
+    await asOrg(SEED.orgId, (tx) => tx.execute(sql`
+      update job_cards set assigned_tech_id = (select id from technicians where user_id = ${SEED.techUserId} and deleted_at is null limit 1)
+       where id = ${job.id}`))
+    expect((await get(`/jobs/${job.id}`, technician)).status).toBe(200)
+
+    expect((await call('PUT', `/jobs/${job.id}/bay`, technician, { bayId: bay._id })).status).toBe(403)
+    expect((await call('PUT', `/jobs/${job.id}/bay`, owner, { bayId: bay._id })).status).toBe(200)
+    expect((await call('PUT', `/jobs/${job.id}/bay`, technician, { bayId: null })).status).toBe(403)
+    const board = (await get('/workshop/bays/board', owner)).body
+    expect(board.bays.find((b: Json) => b.id === bay._id).job.id).toBe(job.id)
+  })
+
   it('isolates tenants (404, never 403) and narrows by branch', async () => {
     const owner = await token('owner', U.owner)
     const bay = await newBay(owner)

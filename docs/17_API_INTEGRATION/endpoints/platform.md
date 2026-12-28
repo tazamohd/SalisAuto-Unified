@@ -10,15 +10,14 @@
 
 # API — platform
 
-**Status:** GENERATED · **Sources as of:** 2026-12-28 · 53 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-12-28 · 52 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| GET | `/api/v1/branded-documents` | — | token | — | — | 1 | `server/src/routes/branded-documents.ts` |
-| POST | `/api/v1/branded-documents` | (dynamic: MODULE_FOR_KIND[input.kind]):c | token | — | — | 1 | `server/src/routes/branded-documents.ts` |
-| GET | `/api/v1/branded-documents/:id/file` | (dynamic: MODULE_FOR_KIND[row.kind as BrandedKind]):? | token | — | — | 1 | `server/src/routes/branded-documents.ts` |
-| POST | `/api/v1/branded-documents/:id/send` | (dynamic: MODULE_FOR_KIND[row.kind as BrandedKind]):? | token | — | — | 1 | `server/src/routes/branded-documents.ts` |
-| POST | `/api/v1/branded-documents/preview` | (dynamic: MODULE_FOR_KIND[input.kind]):v | token | — | — | 1 | `server/src/routes/branded-documents.ts` |
+| POST | `/api/v1/branded-documents` | (dynamic: MODULE_FOR_KIND[kind]):? | token | — | — | 2 | `server/src/routes/branded-documents.ts` |
+| GET | `/api/v1/branded-documents/:id/file` | (dynamic: MODULE_FOR_KIND[kind]):? | token | — | — | 1 | `server/src/routes/branded-documents.ts` |
+| POST | `/api/v1/branded-documents/:id/send` | (dynamic: MODULE_FOR_KIND[kind]):? | token | — | — | 1 | `server/src/routes/branded-documents.ts` |
+| POST | `/api/v1/branded-documents/preview` | (dynamic: MODULE_FOR_KIND[kind]):? | token | — | — | 2 | `server/src/routes/branded-documents.ts` |
 | GET | `/api/v1/certifications/mine` | — | token | — | — | 1 | `server/src/routes/certifications.ts` |
 | PATCH | `/api/v1/customer-app/catalogue/canned-jobs/:id` | (dynamic: module):e | token | — | — | 1 | `server/src/routes/customer-app.ts` |
 | PATCH | `/api/v1/customer-app/catalogue/parts/:id` | (dynamic: module):e | token | — | — | 1 | `server/src/routes/customer-app.ts` |
@@ -29,7 +28,7 @@
 | GET | `/api/v1/notification-preferences` | — | token | — | — | 1 | `server/src/routes/push.ts` |
 | PUT | `/api/v1/notification-preferences/:category` | — | token | — | — | 1 | `server/src/routes/push.ts` |
 | DELETE | `/api/v1/org-decisions/:key` | (dynamic: def.module):? | token | — | — | 3 | `server/src/routes/org-decisions.ts` |
-| PUT | `/api/v1/org-decisions/:key` | (dynamic: def.module):? | token | — | — | 15 | `server/src/routes/org-decisions.ts` |
+| PUT | `/api/v1/org-decisions/:key` | (dynamic: def.module):? | token | — | — | 17 | `server/src/routes/org-decisions.ts` |
 | GET | `/api/v1/org-settings/effective` | — | token | — | — | 2 | `server/src/routes/org-settings.ts` |
 | GET | `/api/v1/organization` | — | token | — | — | 6 | `server/src/routes/organization.ts` |
 | GET | `/api/v1/platform/audit` | — | token | — | — | 1 | `server/src/routes/platform.ts` |
@@ -62,7 +61,7 @@
 | GET | `/api/v1/security/summary` | — | token | — | — | 3 | `server/src/routes/security.ts` |
 | GET | `/api/v1/training/mine` | — | token | — | — | 1 | `server/src/routes/training-sessions.ts` |
 | POST | `/api/v1/webhooks/messaging/unifonic` | — | public | — | — | 2 | `server/src/routes/messaging.ts` |
-| POST | `/api/v1/webhooks/payments/moyasar/:workshop` | — | public | — | — | 6 | `server/src/routes/payments.ts` |
+| POST | `/api/v1/webhooks/payments/moyasar/:workshop/:account` | — | public | — | — | 4 | `server/src/routes/payments.ts` |
 | POST | `/api/v1/workshop/qc/:jobId/photos` | — | token | — | — | 1 | `server/src/routes/workshop-ops/workshop-qc.ts` |
 | POST | `/api/v1/workshop/qc/photos/:id/vision-score` | — | token | — | — | 1 | `server/src/routes/workshop-ops/workshop-qc.ts` |
 | GET | `/health` | — | public | — | — | 5 | `server/src/routes/health.ts` |

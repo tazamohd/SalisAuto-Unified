@@ -33,6 +33,8 @@ import { VehicleStatusBadge } from './badges'
 import { sameCustomer } from './same-record'
 import { rowId } from './writes'
 import { PartnerAccountingCard } from './PartnerAccountingCard'
+import { usePartnerFieldAccess } from './partner-access'
+import { CustomerCalls } from './CustomerCalls'
 
 /** Customer profile — the staff side, drawn to
  *  `CustomerProfile{,.Mobile}.dc.html` (the canvas's name; the registry's is
@@ -138,6 +140,7 @@ const DOT: Record<ActivityLine['dot'], string> = {
 export function CustomerDetail() {
   const { t, language } = usePreferences()
   const { can, fieldHidden } = useSession()
+  const partnerAccess = usePartnerFieldAccess()
   const isMobile = useIsMobile()
   const toast = useToast()
   const navigate = useNavigate()
@@ -465,16 +468,25 @@ export function CustomerDetail() {
           <Tab id="activity">{t('Activity')}</Tab>
           <Tab id="invoices">{t('Invoices')}</Tab>
           <Tab id="bookings">{t('Bookings')}</Tab>
-          <Tab id="accounting">{t('Accounting')}</Tab>
+          {id && can('callcenter', 'v') ? <Tab id="calls">{t('Calls')}</Tab> : null}
+          {partnerAccess.seesCard ? <Tab id="accounting">{t('Accounting')}</Tab> : null}
         </TabList>
         <TabPanel id="activity">{activityPanel}</TabPanel>
         <TabPanel id="invoices">{invoicePanel}</TabPanel>
         <TabPanel id="bookings">{bookingPanel}</TabPanel>
+        {id && can('callcenter', 'v') ? (
+          <TabPanel id="calls">
+            <CustomerCalls customerId={id} />
+          </TabPanel>
+        ) : null}
         {/* Finance F1-05: the customer's partner — identification, National
-         *  Address, receivable, payment term and credit limit. */}
-        <TabPanel id="accounting">
-          <PartnerAccountingCard partnerId={customer.partnerId} side="customer" />
-        </TabPanel>
+         *  Address, receivable, payment term and credit limit. Absent for a
+         *  role given none of its guarded fields (`PARTNER_FIELD_ACCESS`). */}
+        {partnerAccess.seesCard ? (
+          <TabPanel id="accounting">
+            <PartnerAccountingCard partnerId={customer.partnerId} side="customer" />
+          </TabPanel>
+        ) : null}
       </Tabs>
     </Card>
   )

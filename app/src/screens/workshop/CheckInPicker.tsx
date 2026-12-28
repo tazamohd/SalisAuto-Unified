@@ -29,7 +29,7 @@ export function CheckInPicker({ current }: { current?: string }) {
   /* `stage` is the API's column; the design fixture predates it, so a fixture
    * row is simply never "waiting" and the list says so honestly. */
   const waiting = (jobs.data ?? []).filter(
-    (row) => (row as JobRow).stage === 'checkin' && row.id !== current,
+    (row) => (row as JobRow).stage === 'checkin' && row.st !== 'cancelled' && row.id !== current,
   )
   const nobodyWaiting = !current && !jobs.isLoading && !jobs.isError && waiting.length === 0
 

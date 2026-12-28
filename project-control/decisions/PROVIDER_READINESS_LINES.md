@@ -120,6 +120,8 @@ variable name from `server/src/integrations/config.ts` or
 
 ### 2.1 Payment gateway — Moyasar (`EXT-004`)
 
+> Superseded on 26 and 28 Dec 2026. Keys are no longer set in the environment: each workshop's owner adds its own Moyasar accounts in the app and links each branch to one. Current steps: `docs/17_API_INTEGRATION/PROVIDERS.md` §3.3.
+
 Env keys to set, exactly:
 
 | Key | Set it to |

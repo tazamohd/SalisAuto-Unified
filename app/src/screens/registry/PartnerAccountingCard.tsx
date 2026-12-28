@@ -7,7 +7,9 @@
  *  what accounting needs: identification (VAT and CR numbers, the Saudi
  *  National Address), the receivable or payable account the partner's
  *  documents post to, its payment term, the customer's kind and credit limit,
- *  the vendor's bank and IBAN.
+ *  the vendor's bank and IBAN. A guarded field is absent for a role that is
+ *  not given it, read-only for one that may not set it, and never named in a
+ *  save by either (`partner-access.ts`).
  *
  *  Validated against the contract's `partnerUpdate`, the schema the server
  *  checks the same body with. The VAT number, CR number and address are stored
@@ -23,6 +25,7 @@ import { MAX_PAGE_SIZE, RepositoryError, useCollection, useRecord, useUpdate, ty
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { refusalMessage } from '@/screens/accounting/AccountFormModal'
+import { usePartnerFieldAccess } from './partner-access'
 import { NoWritesNotice, asPatch, serverFieldError } from './writes'
 
 type Partner = RowOf<'partners'>
@@ -117,7 +120,6 @@ export function PartnerAccountingCard({ partnerId, side }: { partnerId: string |
       partnerId={partnerId}
       side={side}
       editable={can(side === 'customer' ? 'customers' : 'procurement', 'e')}
-      seesAccounting={can('accounting', 'v')}
     />
   )
 }
@@ -127,20 +129,19 @@ function PartnerAccountingForm({
   partnerId,
   side,
   editable,
-  seesAccounting,
 }: {
   partner: Partner
   partnerId: string
   side: Side
   editable: boolean
-  seesAccounting: boolean
 }) {
   const { t, rtl } = usePreferences()
   const toast = useToast()
   const update = useUpdate('partners')
+  const access = usePartnerFieldAccess()
+  const seesAccounting = access.sees('accounting')
   const accountType = side === 'customer' ? 'asset_receivable' : 'liability_payable'
-  /* The chart and the terms are accounting's; a role without sight of them
-   * keeps the current choice and cannot pick another. */
+  /* The chart and the terms are accounting's, and so are the fields they fill. */
   const accounts = useCollection(
     'chartOfAccounts',
     { filter: { accountType, deprecated: false }, pageSize: MAX_PAGE_SIZE },
@@ -165,7 +166,7 @@ function PartnerAccountingForm({
   ]
   const kindOptions = CUSTOMER_KINDS.map((kind) => ({ value: kind.value, label: rtl ? kind.ar : kind.en }))
 
-  const sent = new Set<string>([...SIDE_FIELDS[side], ...SHARED_FIELDS])
+  const sent = new Set<string>([...SIDE_FIELDS[side], ...SHARED_FIELDS].filter(access.setsField))
   const initial = initialOf(partner)
   /* What the record holds, in the body's own terms, so only a field the
    * person changed is sent: a value the field rules hide from this role (an
@@ -194,6 +195,8 @@ function PartnerAccountingForm({
   })
 
   const readOnly = !editable
+  const lockedUnless = (group: Parameters<typeof access.sets>[0]) => readOnly || !access.sets(group)
+  const setsBank = side === 'supplier' && (editable ? access.sets('bank') : access.setsBankAlone)
   const busy = form.pending
 
   return (
@@ -203,40 +206,58 @@ function PartnerAccountingForm({
       <div className="grid gap-x-4 gap-y-3 sm:grid-cols-2">
         {side === 'customer' ? (
           <>
-            <Field name="customerKind" label="Customer Kind" kind="select" options={kindOptions} readOnly={readOnly} />
-            <Field
-              name="receivableAccountId"
-              label="Receivable Account"
-              kind="searchselect"
-              options={accountOptions}
-              readOnly={readOnly || !seesAccounting}
-              hint="Corporate, insurer and fleet customers post to the corporate receivable unless an account is chosen."
-            />
-            <Field name="paymentTermId" label="Payment Term" kind="select" options={termOptions} readOnly={readOnly || !seesAccounting} />
-            <Field name="creditLimit" label="Credit Limit" kind="currency" readOnly={readOnly} hint="Leave empty for no limit." />
+            <Field name="customerKind" label="Customer Kind" kind="select" options={kindOptions} readOnly={lockedUnless('customerKind')} />
+            {seesAccounting ? (
+              <>
+                <Field
+                  name="receivableAccountId"
+                  label="Receivable Account"
+                  kind="searchselect"
+                  options={accountOptions}
+                  readOnly={lockedUnless('accounting')}
+                  hint="Corporate, insurer and fleet customers post to the corporate receivable unless an account is chosen."
+                />
+                <Field name="paymentTermId" label="Payment Term" kind="select" options={termOptions} readOnly={lockedUnless('accounting')} />
+                <Field name="creditLimit" label="Credit Limit" kind="currency" readOnly={lockedUnless('accounting')} hint="Leave empty for no limit." />
+              </>
+            ) : null}
           </>
         ) : (
           <>
-            <Field
-              name="payableAccountId"
-              label="Payable Account"
-              kind="searchselect"
-              options={accountOptions}
-              readOnly={readOnly || !seesAccounting}
-            />
-            <Field
-              name="supplierPaymentTermId"
-              label="Payment Term"
-              kind="select"
-              options={termOptions}
-              readOnly={readOnly || !seesAccounting}
-            />
-            <Field name="bankName" label="Bank Name" readOnly={readOnly} />
-            <Field name="iban" label="IBAN" placeholder="SA00 0000 0000 0000 0000 0000" readOnly={readOnly} />
+            {seesAccounting ? (
+              <>
+                <Field
+                  name="payableAccountId"
+                  label="Payable Account"
+                  kind="searchselect"
+                  options={accountOptions}
+                  readOnly={lockedUnless('accounting')}
+                />
+                <Field
+                  name="supplierPaymentTermId"
+                  label="Payment Term"
+                  kind="select"
+                  options={termOptions}
+                  readOnly={lockedUnless('accounting')}
+                />
+              </>
+            ) : null}
+            <Field name="bankName" label="Bank Name" readOnly={!setsBank} />
+            <Field name="iban" label="IBAN" placeholder="SA00 0000 0000 0000 0000 0000" readOnly={!setsBank} />
           </>
         )}
-        <Field name="vatNumber" label="VAT Number" kind="vat" readOnly={readOnly} hint="15 digits, starting and ending with 3." />
-        <Field name="crNumber" label="CR Number" readOnly={readOnly} hint="10 digits." />
+        {access.sees('registration') ? (
+          <>
+            <Field
+              name="vatNumber"
+              label="VAT Number"
+              kind="vat"
+              readOnly={lockedUnless('registration')}
+              hint="15 digits, starting and ending with 3."
+            />
+            <Field name="crNumber" label="CR Number" readOnly={lockedUnless('registration')} hint="10 digits." />
+          </>
+        ) : null}
       </div>
 
       <div className="mt-2 text-[13px] font-semibold text-heading">{t('National Address')}</div>
@@ -254,7 +275,7 @@ function PartnerAccountingForm({
         <Field name="shortAddress" label="Short Address" placeholder="RRRD2929" readOnly={readOnly} />
       </div>
 
-      {editable ? (
+      {editable || setsBank ? (
         <div className="flex justify-end">
           <Button onClick={() => form.submit()} disabled={busy || !form.dirty}>
             {busy ? t('Saving...') : t('Save Accounting Details')}

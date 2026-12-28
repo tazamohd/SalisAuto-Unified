@@ -13,7 +13,7 @@ Generated: 2026-12-28 from `project-control/mvp/lib/journeys.mjs`, validated aga
 | Screens named by a step | 50 |
 | Endpoint calls named by a step | 105 |
 | Screens in the scope ledger | 475 |
-| Endpoints in the API registry | 1679 |
+| Endpoints in the API registry | 1690 |
 | MVP screens not named by a step | 258 |
 | FULL screens (in the product, not this MVP) | 139 |
 | REFERENCE screens | 28 |
@@ -226,7 +226,7 @@ The freeze keeps a capability whole, so the 258 screens below are MVP because th
 | Capability | Supporting MVP screens | Count |
 |---|---|---:|
 | CAP-PLATFORM | D-AdvancedSettings, D-Backup, D-Branches, D-Dashboard, D-Departments, D-ForcePasswordChange, D-GlobalSearch, D-Integrations, D-NotificationCenter, D-OEMIntegrations, D-Organizations, D-PartsNetwork.Incoming, D-PartsNetwork.Members, D-PartsNetwork.Orders, D-PartsSupplyNetwork, D-Profile, D-RolesPermissions, D-Settings, D-Subscription, D-SuperAdmin, D-SystemIntegrations, D-Templates, D-UsersTeams, D-Booking-Services, D-Notification-Settings, D-System-Status, D-My-Training, F-001, F-002, F-003, F-040, F-065, F-071, F-073, F-074, F-087, F-138, F-181, F-190, F-191, F-219, F-221, F-222, F-224, F-225, F-226, F-228, F-229, F-233 | 49 |
-| CAP-ACCOUNTING | D-Close-The-Month, D-BankReconciliation, D-ChartOfAccounts, D-Expenses, D-FinancialReports, D-FinancialStatements, D-JournalEntries, D-TaxManagement, D-Supplier-Bill-Detail, D-Odoo-Import, D-Accounting-Config, D-Claim-Settlement, D-ClaimDetail, D-ClaimSubmit, D-Accounting-Dashboard, F-146, F-148, F-149, F-150, F-151, F-154, F-155, F-156, F-157, F-158, F-159, F-160, F-161, F-162, F-163, F-164, F-165, F-167, F-168, F-169, F-170, F-171, F-183, F-184, F-185, F-238 | 41 |
+| CAP-ACCOUNTING | D-Close-The-Month, D-BankReconciliation, D-ChartOfAccounts, D-Expenses, D-FinancialReports, D-FinancialStatements, D-JournalEntries, D-TaxManagement, D-Supplier-Bill-Detail, D-Odoo-Import, D-Accounting-Config, D-Claim-Settlement, D-ClaimDetail, D-ClaimSubmit, D-Accounting-Dashboard, F-146, F-148, F-149, F-150, F-151, F-152, F-154, F-155, F-156, F-157, F-158, F-159, F-160, F-161, F-162, F-163, F-164, F-165, F-167, F-168, F-169, F-170, F-171, F-183, F-184, F-185, F-238 | 42 |
 | CAP-WORKSHOP | D-DeclinedJobs, D-CannedJobs, D-HealthCheckReport, D-Smart-Damage-Assessment, D-Blocked-Work, D-Reception-Queue, D-BookAppointment, D-Floor-Board, D-GatePass, D-Quotes, D-Quote-New, F-013, F-014, F-015, F-016, F-017, F-018, F-021, F-022, F-032, F-033, F-035, F-037, F-038, F-042, F-043, F-044, F-045, F-049, F-057, F-058, F-090, F-091, R-job-detail | 34 |
 | CAP-PORTALS | D-CustomerPortal, D-ProcurementPortal, D-FleetPortal, F-070, F-093, F-094, F-095, F-097, F-098, F-103, F-106, F-107, F-108, F-109, F-110, F-111, F-112, F-113, F-114, F-115, F-116, F-118, F-119, F-120, F-122, F-123, F-124, F-125, F-126, F-236, F-240, F-241 | 32 |
 | CAP-IDENTITY | D-AccountLocked, D-BiometricSetup, D-CookiePolicy, D-CreatePIN, D-Error404, D-ForgotPassword, D-InviteAcceptance, D-LanguageSelection, D-Login, D-LogoutConfirmation, D-Maintenance, D-Onboarding, D-OrganizationSelection, D-PrivacyPolicy, D-ProfileCompletion, D-RegionSelection, D-Register, D-ResetPassword, D-RoleSelection, D-SessionExpired, D-SocialLogin, D-Splash, D-SSOLogin, D-TermsConditions, D-TwoFactorVerification, D-Unauthorized, D-Welcome, D-WorkspaceSelection | 28 |
@@ -235,7 +235,7 @@ The freeze keeps a capability whole, so the 258 screens below are MVP because th
 | CAP-VEHICLES | D-FleetContract, D-FleetManagement, D-FleetPlan, F-020, F-023, F-024, F-026, F-027, F-030, F-031, F-039, F-237 | 12 |
 | CAP-HR | D-HRReports, D-TechnicianKB, D-Certifications, F-092, F-096, F-099, F-100, F-101, F-105, F-134, F-137, F-139 | 12 |
 | CAP-GOVERNANCE | D-AuditLog, F-182, F-186, F-187, F-188, F-189, F-239 | 7 |
-| CAP-BILLING | D-InvoicePreview, D-FleetInvoice, D-Daily-Close, D-RecordPayment, F-053, F-152, F-166 | 7 |
+| CAP-BILLING | D-InvoicePreview, D-FleetInvoice, D-Daily-Close, D-RecordPayment, F-053, F-166 | 6 |
 | CAP-CUSTOMERS | D-CustomerDetail, D-CustomerFeedback, D-NewCustomer, F-004 | 4 |
 | CAP-WEBSITE | D-PublicPortal.BookDemo, D-PublicPortal.Contact, D-PublicPortal.RequestDemo | 3 |
 | CAP-CUSTOMERAPP | D-CustomerApp.Profile | 1 |

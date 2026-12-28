@@ -37,6 +37,7 @@ import { metaOf, principalOf } from '../http/context'
 import { requirePermission } from '../security/permissions'
 import { collectionByKey } from '../registry'
 import { presentRow, type RouteDeps } from './collections'
+import { assertMayEditJobFields } from '../modules/workshop/own-work'
 import * as expectedDuration from '../modules/expected-duration/expected-duration.service'
 
 function def() {
@@ -75,6 +76,9 @@ export function registerExpectedDurationRoutes(app: FastifyInstance, deps: Route
     if (!parsed.success) {
       throw badRequest('Expected { redoesJobCardId } — a job card id, or null to unlink.', 'redoesJobCardId')
     }
+    /* The link counts towards a technician's own rework figure, so a
+     * technician neither makes nor removes one. */
+    assertMayEditJobFields(principal, { redoesJobCardId: parsed.data.redoesJobCardId })
     const { id } = request.params as { id: string }
     const target = parsed.data.redoesJobCardId
 

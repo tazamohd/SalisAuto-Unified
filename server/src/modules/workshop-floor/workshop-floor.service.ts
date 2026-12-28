@@ -34,6 +34,7 @@ import { writeAudit } from '../../audit/audit'
 import type { Principal, Tx } from '../../db/tenant'
 import type { RequestMeta } from '../../http/context'
 import { badRequest, conflict, forbidden, notFound, ruleViolated } from '../../http/errors'
+import { assertNotCancelled } from '../workshop/job-cancel.service'
 import * as repo from './workshop-floor.repository'
 import type { DisplayRow, HoldRow, QueueRow } from './workshop-floor.repository'
 
@@ -164,6 +165,7 @@ export async function placeHold(
   meta: AuditMeta = {},
 ): Promise<HoldRow> {
   const job = await loadFloorJob(tx, jobId)
+  assertNotCancelled(job)
   if (!FLOOR_STAGES.includes(job.stage as JobStage)) {
     throw ruleViolated(`Job card ${job.code} is ${job.stage}; it has left the floor and cannot be put on hold.`, 'stage')
   }

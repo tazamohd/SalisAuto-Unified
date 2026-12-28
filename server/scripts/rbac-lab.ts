@@ -294,7 +294,7 @@ const BESPOKE_SURFACES: readonly Surface[] = [
   },
   {
     module: 'hr',
-    action: 'e',
+    action: 'a',
     label: 'POST /payroll/runs/:id/post',
     method: 'POST',
     url: `/payroll/runs/${ABSENT_ID}/post`,
@@ -524,7 +524,8 @@ const GENERATED_BESPOKE_SURFACES: readonly Surface[] = [
   s('network', 'a', 'POST', `/parts-network/quotations/${ABSENT_ID}/accept`, {}), // parts-network.ts:77
   s('vehicles', 'e', 'POST', `/vin/decodes/${ABSENT_ID}/save-to-vehicle`, {}), // vin.ts:101
   s('vehicles', 'e', 'POST', `/loaners/agreements/${ABSENT_ID}/return`, {}), // workshop-ops/loaners.ts:123
-  s('jobcards', 'e', 'PUT', `/jobs/${ABSENT_ID}/bay`, {}), // workshop-ops/service-bays.ts:139
+  /* Moving a car between bays is the desk's: a technician is refused. */
+  { ...s('jobcards', 'e', 'PUT', `/jobs/${ABSENT_ID}/bay`, {}), refusedRoles: ['technician'] }, // workshop-ops/service-bays.ts
   s('vehicles', 'e', 'POST', `/vehicle-storage/items/${ABSENT_ID}/release`, {}), // workshop-ops/vehicle-storage.ts:146
   s('jobcards', 'c', 'POST', `/appointments/${ABSENT_ID}/job-card`, {}), // workshop.ts:226
   s('invoices', 'e', 'POST', `/zatca/invoices/${ABSENT_ID}/cancel`, {}), // zatca.ts:232

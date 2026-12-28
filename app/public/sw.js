@@ -234,9 +234,10 @@ async function staleWhileRevalidate(request) {
 
 self.addEventListener('message', (event) => {
   const type = event.data && event.data.type
-  /* The page's explicit "take over now" — sent only when there is no existing
-   * controller, so there is no running page whose chunks could be pulled out
-   * from under it. See `lib/service-worker.ts`. */
+  /* The page's explicit "take over now": on a first installation, which has no
+   * running page to disturb, or when the person pressed Reload on the update
+   * prompt, and the page reloads as soon as this worker is in charge. See
+   * `lib/service-worker.ts` and `lib/app-update.ts`. */
   if (type === 'SKIP_WAITING') self.skipWaiting()
   /* Sign-out empties everything this worker holds. None of it is user data —
    * that is the point of the API exclusion above — but a shared device should

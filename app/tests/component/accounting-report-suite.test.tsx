@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { screen, waitFor } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import { ReportsAnalytics } from '@/screens/accounting/report-suite/analytics'
 import { SalesReports } from '@/screens/accounting/report-suite/sales'
 import { CustomReports } from '@/screens/accounting/report-suite/builder'
@@ -100,6 +100,16 @@ describe('CustomReports', () => {
      * what the report is built from before running it. */
     expect(screen.getByText('Data source')).toBeInTheDocument()
     expect(screen.getByText('Chart of accounts')).toBeInTheDocument()
+  })
+
+  it('offers only the sources the role may read, and says so when there are none', async () => {
+    /* An advisor reads invoices and payments, not expenses or the ledger. */
+    const { unmount } = renderWithProviders(<CustomReports />, { role: 'advisor' })
+    const options = within(await screen.findByLabelText('Data source')).getAllByRole('option').map((o) => o.textContent)
+    expect(options).toEqual(['Invoices', 'Receipts'])
+    unmount()
+    renderWithProviders(<CustomReports />, { role: 'qc' })
+    expect(await screen.findByText('No report source is open to your role')).toBeInTheDocument()
   })
 })
 

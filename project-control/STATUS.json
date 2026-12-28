@@ -31,7 +31,7 @@
     "goldenPathsFailing": 0,
     "goldenPathsUnwritten": 0,
     "crudCreate": 75,
-    "crudRead": 242,
+    "crudRead": 243,
     "crudUpdate": 78,
     "crudDelete": 48,
     "unregisteredDesigns": 0,
@@ -318,12 +318,12 @@
       "dataBacked": 13
     },
     "accounting": {
-      "total": 36,
-      "rendered": 36,
+      "total": 37,
+      "rendered": 37,
       "placeholder": 0,
       "mobileOwed": 0,
-      "e2e": 36,
-      "dataBacked": 35
+      "e2e": 37,
+      "dataBacked": 36
     },
     "jobcards": {
       "total": 32,
@@ -446,12 +446,12 @@
       "dataBacked": 13
     },
     "invoices": {
-      "total": 8,
-      "rendered": 8,
+      "total": 7,
+      "rendered": 7,
       "placeholder": 0,
       "mobileOwed": 0,
-      "e2e": 8,
-      "dataBacked": 8
+      "e2e": 7,
+      "dataBacked": 7
     },
     "kiosk": {
       "total": 1,

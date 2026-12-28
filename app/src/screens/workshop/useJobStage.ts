@@ -20,6 +20,8 @@ export interface StageAdvanceOptions {
   /** The check-in's structured fields — read by the server on
    *  `checkin → inspection` alone, stored on the card with the move. */
   intake?: JobCheckInIntake
+  /** The reason the move goes ahead with records missing (`jobcards:d`). */
+  exception?: string
   /** Called with the server's refusal, for the screen that has a field to offer
    *  in answer to it (a lower odometer reading). The message is shown anyway. */
   onRefused?: (cause: unknown) => void
@@ -126,7 +128,7 @@ export function useJobStage(): JobStageValue {
       setError(null)
       setRefused(false)
       try {
-        await transitionJob(job._id ?? job.id, to, options.reason, options.intake)
+        await transitionJob(job._id ?? job.id, to, options.reason, options.intake, ...(options.exception ? [options.exception] : []))
       } catch (cause) {
         setStatus('error')
         setRefused(isRefusal(cause))
@@ -181,7 +183,8 @@ export function useJobStage(): JobStageValue {
    *  accepted `c` for this move since P1-5; only the screen had not caught up,
    *  so a real receptionist could not complete a check-in at all. */
   const mayAdvanceTo = (to: JobStage | undefined): boolean => {
-    if (!to) return false
+    /* A cancelled card moves nowhere, for anyone. */
+    if (!to || job?.st === 'cancelled') return false
     if (to === 'delivery' || to === 'closed') return can('jobcards', 'a')
     if (to === 'inspection' && job?.stage === 'checkin') {
       return can('jobcards', 'c') || can('jobcards', 'e')

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
-import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { useQueryClient } from '@tanstack/react-query'
 import { Card } from '@/components/ui/Card'
 import { Button } from '@/components/ui/Button'
 import { BottomActionBar } from '@/components/shell/BottomActionBar'
@@ -14,7 +14,8 @@ import { WORKSHOP_STAGES } from '@/components/ui/WorkflowStepper'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { useRecord, queryKeys } from '@/data/useCollection'
-import { isLive, jobTimerApi } from '@/data/repository'
+import { isLive } from '@/data/repository'
+import { isTimedJob, useRunningTimer } from '@/data/running-timer'
 import { formatDate } from '@/lib/format'
 import { formatHm, useServerClock } from './technician/time-clock-parts'
 import { sodRuleFor } from '@/data/rbac'
@@ -254,6 +255,8 @@ export function TechnicianPortalJobDetail() {
           Absent once answered, and absent for a job that was never offered. */}
       <TechnicianAssignmentActions jobRef={job._id ?? job.id} />
 
+      <CustomerComplaint complaint={job.complaint} reportedIssues={job.reportedIssues} />
+
       {/* What went wrong, when something did. */}
       {failure ? (
         <Card role="alert" className="flex items-start gap-3 border-salis-orange/40 p-3.5">
@@ -323,11 +326,24 @@ export function TechnicianPortalJobDetail() {
             {t('This job is through quality control. Delivery and invoicing happen at the front desk.')}
           </p>
         </Card>
+      ) : job.stage === 'inspection' ? (
+        <Card className="flex flex-wrap items-center gap-2.5 p-3.5">
+          <Icon name="ClipboardCheck" size={16} className="flex-shrink-0 text-salis-blue" />
+          <p className="min-w-0 flex-1 text-xs text-muted">{t('This job is waiting for its inspection.')}</p>
+          {can('jobcards', 'e') ? (
+            <Link
+              to={`/workshop-inspection?id=${encodeURIComponent(job.id)}`}
+              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-salis-blue px-5 font-action text-sm font-semibold text-white no-underline hover:no-underline focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-salis-blue"
+            >
+              {t('Continue inspection')}
+            </Link>
+          ) : null}
+        </Card>
       ) : (
         <Card className="flex items-center gap-2.5 p-3.5">
           <Icon name="Clock" size={16} className="flex-shrink-0 text-muted" />
           <p className="text-xs text-muted">
-            {t('This job has not reached the repair bay yet — check-in, inspection and the estimate move at the service desk.')}
+            {t('This job has not reached the repair bay yet — check-in and the estimate are handled at the service desk.')}
           </p>
         </Card>
       )}
@@ -437,6 +453,35 @@ function IssuedParts({ jobRef }: { jobRef: string }) {
 
 const SHORT_STAMP: Intl.DateTimeFormatOptions = { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }
 
+/** The customer's own words, from check-in. The two fields often hold the same
+ *  text, which is then shown once. */
+function CustomerComplaint({ complaint, reportedIssues }: Pick<JobRow, 'complaint' | 'reportedIssues'>) {
+  const { t } = usePreferences()
+  const said = complaint?.trim() ?? ''
+  const also = reportedIssues?.trim() ?? ''
+  const main = said || also
+  if (!main) return null
+  return (
+    <Card className="flex flex-col gap-1.5 p-4">
+      <h2 className="m-0 flex items-center gap-1.5 text-[13px] font-bold text-heading">
+        <Icon name="MessageSquare" size={14} className="text-salis-blue" />
+        {t('What the customer reported')}
+      </h2>
+      <p dir="auto" className="m-0 whitespace-pre-line text-sm text-body">
+        {main}
+      </p>
+      {also && also !== main ? (
+        <>
+          <h3 className="m-0 mt-1 text-xs font-semibold text-muted">{t('Also reported')}</h3>
+          <p dir="auto" className="m-0 whitespace-pre-line text-sm text-body">
+            {also}
+          </p>
+        </>
+      ) : null}
+    </Card>
+  )
+}
+
 /** The header's mono timer: the technician's live `GET /job-timer/current`
  *  entry, net of approved pauses, only when it is on this job. Pausing needs a
  *  reason the supervisor reviews, so «Pause» opens the job-timer screen that
@@ -444,14 +489,10 @@ const SHORT_STAMP: Intl.DateTimeFormatOptions = { month: 'short', day: 'numeric'
  *  this job: nothing is drawn — never a clock at zero. */
 function HeaderTimer({ job }: { job: JobRow }) {
   const { t } = usePreferences()
-  const timer = useQuery({
-    queryKey: ['job-timer', 'current'],
-    queryFn: () => jobTimerApi!.current(),
-    enabled: jobTimerApi !== null,
-  })
+  const timer = useRunningTimer()
   const nowMs = useServerClock(timer.data?.serverNow)
   const entry = timer.data?.entry ?? null
-  if (!entry || (entry.jobCardId !== job._id && entry.jobCode !== job.id)) return null
+  if (!entry || !isTimedJob(entry, job)) return null
   const net = Math.max(0, Math.floor((nowMs - Date.parse(entry.startedAt)) / 60_000) - entry.pausedMinutes)
   const paused = entry.status === 'paused'
   return (

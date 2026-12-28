@@ -214,7 +214,7 @@ async function progressOf(tx: Tx, job: JobRow, guideId: string): Promise<JobGuid
     jobCardId: job.id,
     jobCode: job.code,
     guideId,
-    open: canFollowGuide(job.stage as JobStage),
+    open: job.status !== 'cancelled' && canFollowGuide(job.stage as JobStage),
     ticks: ticks.map(({ key, text, textAr, byName, at }) => ({ key, text, textAr, byName, at: at.toISOString() })),
   }
 }
@@ -257,7 +257,7 @@ export async function tickStep(
 ): Promise<JobGuideProgress> {
   const job = await loadJob(tx, jobRef, { forUpdate: true })
   const guide = await loadGuide(tx, guideId)
-  if (!canFollowGuide(job.stage as JobStage)) throw ruleViolated(CARD_CLOSED.en, 'stage', CARD_CLOSED)
+  if (job.status === 'cancelled' || !canFollowGuide(job.stage as JobStage)) throw ruleViolated(CARD_CLOSED.en, 'stage', CARD_CLOSED)
 
   const live = (await repo.listTicks(tx, job.id, guide.id)).find((tick) => tick.key === stepKey)
   if (input.done) {

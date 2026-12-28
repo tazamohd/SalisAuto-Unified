@@ -499,8 +499,6 @@ export const AR_OVERRIDES_3: Record<string, string> = {
   "Messages from the workshop about your service, estimates and invoices appear here.": "تظهر هنا رسائل الورشة بشأن خدمتك وتقديراتك وفواتيرك.",
   "Restore-drill results": "نتائج تمارين الاستعادة",
   "A passing restore drill is on record.": "يوجد تمرين استعادة ناجح مسجَّل.",
-  "No drill recorded — release blocker": "لا يوجد تمرين مسجَّل — عائق إصدار",
-  "No passing drill recorded — release blocker": "لا يوجد تمرين ناجح مسجَّل — عائق إصدار",
   "A backup is not verified until a restore succeeds. Record the result of a restore drill to clear this.": "لا تُعد النسخة الاحتياطية موثَّقة حتى تنجح الاستعادة. سجّل نتيجة تمرين استعادة لإزالة هذا العائق.",
   "Backup schedules, sizes and storage destinations are not shown: backups run on the hosting platform, outside this system, and nothing here can read them.": "لا تُعرض جداول النسخ الاحتياطي وأحجامها ووجهات تخزينها: فالنسخ الاحتياطي يعمل على منصة الاستضافة خارج هذا النظام، ولا شيء هنا يستطيع قراءتها.",
   "No restore drill recorded": "لا يوجد تمرين استعادة مسجَّل",
@@ -3462,6 +3460,26 @@ export const AR_OVERRIDES_3: Record<string, string> = {
   "Stage changed": "تغيّرت المرحلة",
 
   // ── Workshop flow, phase 2: stage gates (D-214..D-218) ──
+  "Inspection waits for a complete check-in": "الفحص ينتظر اكتمال الاستلام",
+  "A job card cannot leave check-in until the odometer, the fuel level and the complaint are recorded. An owner or manager may make a written exception. On unless switched off.": "لا تغادر بطاقة العمل مرحلة الاستلام قبل تسجيل قراءة العداد ومستوى الوقود والشكوى. ويجوز للمالك أو المدير الاستثناء بسبب مكتوب. مفعّل ما لم يُوقف.",
+  "Estimate waits for a complete inspection": "التقدير ينتظر اكتمال الفحص",
+  "A job card cannot leave inspection until every inspection point has a result. An owner or manager may make a written exception. On unless switched off.": "لا تغادر بطاقة العمل مرحلة الفحص قبل تسجيل نتيجة كل نقطة فحص. ويجوز للمالك أو المدير الاستثناء بسبب مكتوب. مفعّل ما لم يُوقف.",
+  "When the card was opened": "عند فتح البطاقة",
+  "At check-in": "عند الاستلام",
+  "Customer's complaint": "شكوى العميل",
+  "Required. It is kept in the job card history with your name.": "مطلوب. يُحفظ في سجل بطاقة العمل مع اسمك.",
+  "Still missing before the inspection": "ما زال ناقصًا قبل الفحص",
+  "Inspection points with no result yet": "نقاط فحص بلا نتيجة بعد",
+  "Still missing before the next stage": "ما زال ناقصًا قبل المرحلة التالية",
+  "Continue with an exception": "المتابعة باستثناء",
+  "Continue without these records?": "المتابعة دون هذه السجلات؟",
+  "The job card moves on with these items missing. Say why. This is recorded separately in the history.": "تنتقل بطاقة العمل مع بقاء هذه العناصر ناقصة. اذكر السبب. يُسجَّل ذلك منفصلًا في السجل.",
+  "Its open estimates, approval links, part requests and technician offers close with it. This cannot be undone.": "تُغلق معها التقديرات المفتوحة وروابط الموافقة وطلبات القطع وعروض الفنيين. لا يمكن التراجع عن ذلك.",
+  "This job card was cancelled.": "أُلغيت بطاقة العمل هذه.",
+  "Quoted, awaiting approval": "مُسعَّر بانتظار الموافقة",
+  "Including VAT. Not part of the total until it is approved.": "شامل ضريبة القيمة المضافة. لا يدخل في الإجمالي حتى تتم الموافقة عليه.",
+  "Go back": "رجوع",
+  "Cancel this job card?": "إلغاء بطاقة العمل هذه؟",
   "Hold inspection for supervisor checks": "إيقاف الفحص حتى مراجعة المشرف",
   "A job card cannot leave inspection while a finding is still waiting on a supervisor check. On unless switched off.":
     "لا تغادر بطاقة العمل مرحلة الفحص ما دامت ملاحظة بانتظار مراجعة المشرف. مفعّل ما لم يُوقف.",
@@ -3567,7 +3585,6 @@ export const AR_OVERRIDES_3: Record<string, string> = {
     "أعداد «بانتظار موافقة العميل» و«بانتظار قطع الغيار» تُقرأ من الخادم المباشر، وهذه النسخة غير متصلة به.",
   "An estimate is waiting for your approval.": "عرض سعر بانتظار موافقتك.",
   "Approval needed": "مطلوب اعتمادك",
-  "Online payment is not available yet. Please pay at the workshop.": "الدفع عبر الإنترنت غير متاح بعد. يرجى السداد في الورشة.",
   "Pay online": "الدفع عبر الإنترنت",
   "Ready for pickup": "جاهزة للاستلام",
   "Review and approve": "مراجعة واعتماد",
@@ -5010,6 +5027,14 @@ export const AR_OVERRIDES_3: Record<string, string> = {
   // Customer list, workshop-flow port (Customers).
   "Customers & vehicles": "العملاء والمركبات",
   "Corporate": "شركات",
+  /* Customers (BOARD-011): the figures, views and tags the board writes. */
+  "Active 90 days": "نشطون 90 يوماً",
+  "of all customers": "من إجمالي العملاء",
+  "this month": "هذا الشهر",
+  "Show these customers": "عرض هؤلاء العملاء",
+  "Owing a balance": "عليهم رصيد",
+  "In shop": "في الورشة",
+  "Name, mobile or plate": "الاسم أو الجوال أو اللوحة",
   "Corporate customer": "شركة",
   "Tags": "الوسوم",
   "Name, mobile or email": "الاسم أو الجوال أو البريد الإلكتروني",
@@ -5184,53 +5209,4 @@ export const AR_OVERRIDES_3: Record<string, string> = {
   "Workflow created": "تم إنشاء سير العمل",
   "Workflow updated": "تم تحديث سير العمل",
   "e.g. Parts approval": "مثال: اعتماد القطع",
-  // Welcome (first-run step 1): the three value lines under the brand.
-  "Every job from check-in to delivery": "كل أمر عمل من الاستلام حتى التسليم",
-  "Estimates, invoices and payments in SAR": "عروض الأسعار والفواتير والمدفوعات بالريال السعودي",
-  "Arabic and English on any device": "العربية والإنجليزية على أي جهاز",
-  // Message templates: the editor panel while no template is open.
-  "A template you create opens here for editing.": "يُفتح هنا القالب الذي تنشئه لتحريره.",
-  "Pick a template from the list to edit it here.": "اختر قالبًا من القائمة لتحريره هنا.",
-  // Audit log: the Export button.
-  "Could not export the audit log": "تعذّر تصدير سجل التدقيق",
-  // Supplier portal: the purchase-order status and the orders export.
-  "receiving": "قيد الاستلام",
-  "Could not export the orders": "تعذّر تصدير الطلبات",
-  // The unsaved-changes guard, the purchase-order approval, and the job-card
-  // modal: English that reached the screen without the translator.
-  "Discard your changes?": "هل تريد تجاهل تغييراتك؟",
-  "Keep Editing": "متابعة التعديل",
-  "This form has edits that have not been saved. Leaving now loses them.":
-    "يحتوي هذا النموذج على تعديلات لم تُحفظ. مغادرة الصفحة الآن تفقدها.",
-  "Approve this purchase order?": "هل تعتمد أمر الشراء هذا؟",
-  "Approval commits the order total against the budget and releases it to the supplier.":
-    "الاعتماد يخصم إجمالي الأمر من الميزانية ويحرّره للمورّد.",
-  // The send step: the order is published to the supplier's portal.
-  "Send this order to the supplier?": "هل ترسل هذا الأمر إلى المورّد؟",
-  "Sending publishes the order to the supplier portal, where they can act on it.":
-    "الإرسال ينشر الأمر في بوابة المورّد، حيث يمكنه التصرف فيه.",
-  "Send to supplier": "إرسال إلى المورّد",
-  "Send the order": "إرسال الأمر",
-  "Purchase order sent": "تم إرسال أمر الشراء",
-  "The order was not sent": "لم يتم إرسال الأمر",
-  "Change expected date": "تغيير التاريخ المتوقع",
-  "Only the expected delivery date of an approved order can change.": "لا يمكن تغيير سوى تاريخ التسليم المتوقع للطلب المعتمد.",
-  "Expected date updated": "تم تحديث التاريخ المتوقع",
-  "Save date": "حفظ التاريخ",
-  "Opens the card at Check-In. The stage moves as the work does.":
-    "تُفتح البطاقة عند الاستلام. تتقدّم المرحلة مع سير العمل.",
-  "Stage and status are not editable here — they move through the workflow.":
-    "المرحلة والحالة لا تُعدَّلان هنا — ينتقلان عبر مسار العمل.",
-  // ── Timesheet Management (F-139) · Customer app bookings & garage · Portal appointments ──
-  "Timesheet records for": "سجلات الدوام",
-  "Timesheet approved": "تم اعتماد الدوام",
-  "Timesheet rejected": "تم رفض الدوام",
-  "Timesheet sent back for correction": "أُعيد الدوام للتعديل",
-  "Could not update the timesheet": "تعذّر تحديث سجل الدوام",
-  "Resubmit": "إعادة تقديم",
-  "Past": "السابقة",
-  "Booking details": "تفاصيل الحجز",
-  "Add a car in My Vehicles and it appears here.": "أضف مركبة في «مركباتي» فتظهر هنا.",
-  "Try another status filter.": "جرّب مرشّح حالة أخرى.",
-
 }

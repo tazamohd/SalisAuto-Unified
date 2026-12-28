@@ -14,6 +14,7 @@ matter; inbound messaging is row **G-18** and is a different dependency.
 | WhatsApp template send | `server/src/integrations/messaging.ts:340` | `POST {waBase}/v1/messages`, headers `PublicId` / `Secret` |
 | Twilio SMS send | `server/src/integrations/messaging.ts:394` | `POST {TWILIO_API_BASE}/2010-04-01/Accounts/{AccountSid}/Messages.json`, HTTP Basic auth (`MESSAGING_TRANSPORT=twilio`, SMS only) |
 | Msegat SMS send | `msegatClient` in `server/src/integrations/messaging.ts` | `POST {MSEGAT_API_BASE}/sendsms.php`, JSON body (`MESSAGING_TRANSPORT=msegat`, SMS only) |
+| WhatsApp code send, Twilio | `twilioWhatsAppCodes` in `server/src/integrations/messaging.ts` | Same `Messages.json` call with `whatsapp:` addresses and an approved template (`WHATSAPP_CODES_TRANSPORT=twilio`, one-time codes only) |
 | One-time code | `server/src/integrations/messaging.ts:455-467` | SMS or WhatsApp template, chosen by `OTP_SMS_CHANNEL` |
 | Refusal | `server/src/integrations/messaging.ts:114`, `:334`, `:458`, `:461` | `MessagingUnavailable` → 503 `external_dependency_unavailable`, naming the missing keys |
 | Delivery-report webhook | `server/src/routes/messaging.ts:51` | HMAC-SHA256 over the raw body under `MESSAGING_WEBHOOK_SECRET`, header `x-unifonic-signature` |
@@ -89,6 +90,20 @@ Go-live steps: `docs/17_API_INTEGRATION/PROVIDERS.md` §4.5. Open questions for 
 4. Is delivery status wanted? Msegat has no callback in its guide, only a status query;
    polling it is not built.
 
+### WhatsApp codes through Twilio (2026-12-28)
+
+`WHATSAPP_CODES_TRANSPORT=twilio` carries one-time codes over WhatsApp beside whichever
+provider carries SMS. Written from Twilio's published guide; no request has been made to a
+real account. Go-live steps: `docs/17_API_INTEGRATION/PROVIDERS.md` §4.6. Open questions
+for the owner:
+
+1. Is the Saudi sender registered on the Twilio account, and has Meta verified the business?
+2. Are the Arabic and English code templates approved, with an expiry equal to
+   `OTP_TTL_MINUTES`?
+3. Twilio's and Meta's data regions and message retention are not recorded here and were
+   not verified (the two sections below apply to them).
+4. Is delivery status wanted? Twilio offers a status callback; receiving it is not built.
+
 ### Webhook and security
 
 - Signature: HMAC-SHA256 of the **raw** request body, hex digest, constant-time
@@ -120,7 +135,9 @@ environments only). Twilio: `TWILIO_ACCOUNT_SID`,
 one-time codes go out through `POST {TWILIO_VERIFY_API_BASE}/v2/Services/{VA…}/Verifications`
 as custom codes (the server still generates and checks them), and an accepted code is
 reported back as `Status=approved`. Msegat: `MSEGAT_USERNAME`, `MSEGAT_API_KEY`,
-`MSEGAT_SENDER`, and optionally `MSEGAT_API_BASE`.
+`MSEGAT_SENDER`, and optionally `MSEGAT_API_BASE`. WhatsApp codes through Twilio:
+`WHATSAPP_CODES_TRANSPORT`, `TWILIO_WHATSAPP_FROM`, `TWILIO_WHATSAPP_OTP_CONTENT_SID_AR`,
+`TWILIO_WHATSAPP_OTP_CONTENT_SID_EN` (`docs/17_API_INTEGRATION/PROVIDERS.md` §4.6).
 
 ## KSA authorization evidence the owner must obtain and record
 

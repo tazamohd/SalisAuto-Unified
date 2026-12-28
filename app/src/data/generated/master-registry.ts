@@ -7662,7 +7662,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "route": "/accounts-receivable",
     "surface": "app",
     "shell": "AppShell",
-    "module": "invoices",
+    "module": "accounting",
     "category": "PRODUCT",
     "domain": "featuremap",
     "owner": "08–17",

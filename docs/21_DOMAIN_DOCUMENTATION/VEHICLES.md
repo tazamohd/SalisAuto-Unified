@@ -12,7 +12,7 @@
 
 # Domain — Vehicle management
 
-**Status:** GENERATED · **Capability:** CAP-VEHICLES · **Sources as of:** 2026-12-27
+**Status:** GENERATED · **Capability:** CAP-VEHICLES · **Sources as of:** 2026-12-28
 
 ## Purpose and scope
 
@@ -180,9 +180,9 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/vehicle-storage/summary` | vehicles:v | explicit | — | 1 |
 | GET | `/api/v1/vehicles` | vehicles:? | generated | — | 31 |
 | POST | `/api/v1/vehicles` | vehicles:? | generated | — | 42 |
-| DELETE | `/api/v1/vehicles/:id` | vehicles:? | generated | — | 5 |
+| DELETE | `/api/v1/vehicles/:id` | vehicles:? | generated | — | 6 |
 | GET | `/api/v1/vehicles/:id` | vehicles:? | generated | — | 12 |
-| PATCH | `/api/v1/vehicles/:id` | vehicles:? | generated | — | 9 |
+| PATCH | `/api/v1/vehicles/:id` | vehicles:? | generated | — | 10 |
 | GET | `/api/v1/vehicles/:id/history` | vehicles:v | explicit | — | 1 |
 | GET | `/api/v1/vehicles/:id/history-shares` | vehicles:v | explicit | — | 1 |
 | POST | `/api/v1/vehicles/:id/history-shares` | vehicles:e | explicit | — | 1 |
@@ -190,8 +190,8 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/vehicles/:id/maintenance` | vehicles:v | explicit | — | 1 |
 | POST | `/api/v1/vehicles/:id/maintenance` | vehicles:c | explicit | — | 1 |
 | PUT | `/api/v1/vehicles/:id/vehicle-type` | vehicles:e | explicit | — | 1 |
-| POST | `/api/v1/vehicles/bulk-delete` | vehicles:? | generated | — | 5 |
-| POST | `/api/v1/vehicles/bulk-update` | vehicles:? | generated | — | 6 |
+| POST | `/api/v1/vehicles/bulk-delete` | vehicles:? | generated | — | 6 |
+| POST | `/api/v1/vehicles/bulk-update` | vehicles:? | generated | — | 7 |
 | GET | `/api/v1/vehicles/export` | vehicles:? | generated | — | 12 |
 | GET | `/api/v1/vehicles/tyres/summary` | vehicles:v | explicit | — | 1 |
 | POST | `/api/v1/vin/decode` | vehicles:c | explicit | — | 2 |

@@ -17,6 +17,7 @@ export * from './part'
 export * from './crm'
 export * from './declined-job'
 export * from './inspection'
+export * from './inspection-points'
 export * from './job-total'
 export * from './job-card-note'
 export * from './repair-guide'
@@ -190,6 +191,7 @@ export * from './registration'
 /* -- end V5-01 -- */
 /* -- V5-03: the Integration Center's one status model -- */
 export * from './integration-center'
+export * from './card-accounts'
 export * from './parts-catalog'
 /* -- end V5-03 -- */
 /* -- V5-04: data retention policies and the data-class taxonomy -- */
@@ -249,3 +251,6 @@ export * from './employee-cost'
 /* BOARD-049: the technicians and bays board. */
 export * from './technician-board'
 export * from './technician-kpis'
+/* BOARD-011: the staff customer list and its figures. */
+export * from './customer-register'
+export * from './audit-phrases'

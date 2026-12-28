@@ -119,10 +119,7 @@ export function KPIDashboard() {
           <ServerTotalsNote endpoint="GET /bi/reports/kpis" />
           {unset.length > 0 ? (
             <NotTrackedNote title="Some targets are not configured">
-              {t('A target is the organization’s decision, so none is assumed. Each KPI without one shows its actual only, with the decision that would set it:')}{' '}
-              <span dir="ltr" translate="no" className="font-mono">
-                {unset.map((k) => k.decision).join(', ')}
-              </span>
+              {t('A target is the organization’s decision, so none is assumed. Each KPI without one shows its actual only.')}
             </NotTrackedNote>
           ) : null}
           {quietMonth ? (
@@ -190,8 +187,7 @@ function KpiTile({ kpi }: { kpi: KpiFigure }) {
         </div>
       ) : (
         <p className="m-0 text-[12px] text-muted">
-          {t('Target not configured')}{' '}
-          <span dir="ltr" translate="no" className="font-mono">({kpi.decision})</span>
+          {t('Target not configured')}
         </p>
       )}
     </Card>

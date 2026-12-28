@@ -12,7 +12,7 @@
 
 # Domain — Parts and inventory
 
-**Status:** GENERATED · **Capability:** CAP-INVENTORY · **Sources as of:** 2026-12-27
+**Status:** GENERATED · **Capability:** CAP-INVENTORY · **Sources as of:** 2026-12-28
 
 ## Purpose and scope
 
@@ -55,20 +55,20 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | Method | Path | Permission | Kind | Idempotent | Tests |
 | --- | --- | --- | --- | --- | --- |
 | GET | `/api/v1/ai/predict/inventory` | inventory:v | explicit | — | 2 |
-| GET | `/api/v1/inventory` | inventory:? | generated | — | 29 |
-| POST | `/api/v1/inventory` | inventory:? | generated | — | 36 |
+| GET | `/api/v1/inventory` | inventory:? | generated | — | 30 |
+| POST | `/api/v1/inventory` | inventory:? | generated | — | 37 |
 | DELETE | `/api/v1/inventory/:id` | inventory:? | generated | — | 2 |
-| GET | `/api/v1/inventory/:id` | inventory:? | generated | — | 11 |
-| PATCH | `/api/v1/inventory/:id` | inventory:? | generated | — | 4 |
-| GET | `/api/v1/inventory/:id/history` | inventory:v | explicit | — | 1 |
-| POST | `/api/v1/inventory/:id/movement` | inventory:e | explicit | yes | 13 |
+| GET | `/api/v1/inventory/:id` | inventory:? | generated | — | 12 |
+| PATCH | `/api/v1/inventory/:id` | inventory:? | generated | — | 5 |
+| GET | `/api/v1/inventory/:id/history` | inventory:v | explicit | — | 2 |
+| POST | `/api/v1/inventory/:id/movement` | inventory:e | explicit | yes | 14 |
 | GET | `/api/v1/inventory/:id/movements` | inventory:v | explicit | — | 5 |
 | DELETE | `/api/v1/inventory/:id/reservation` | inventory:e | explicit | — | 3 |
 | POST | `/api/v1/inventory/:id/reservation` | inventory:e | explicit | — | 5 |
-| GET | `/api/v1/inventory/branch-stock` | inventory:v | explicit | — | 11 |
+| GET | `/api/v1/inventory/branch-stock` | inventory:v | explicit | — | 12 |
 | POST | `/api/v1/inventory/bulk-delete` | inventory:? | generated | — | 2 |
 | POST | `/api/v1/inventory/bulk-update` | inventory:? | generated | — | 2 |
-| GET | `/api/v1/inventory/export` | inventory:? | generated | — | 11 |
+| GET | `/api/v1/inventory/export` | inventory:? | generated | — | 12 |
 | GET | `/api/v1/inventory/reports/availability` | inventory:v | explicit | — | 1 |
 | GET | `/api/v1/inventory/reports/low-stock` | inventory:v | explicit | — | 1 |
 | GET | `/api/v1/inventory/reports/valuation` | inventory:v | explicit | — | 1 |
@@ -80,8 +80,8 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/parts/:partId/catalog-references` | inventory:v | explicit | — | 1 |
 | POST | `/api/v1/parts/:partId/catalog-references` | inventory:e | explicit | — | 1 |
 | DELETE | `/api/v1/parts/:partId/catalog-references/:id` | inventory:d | explicit | — | 1 |
-| GET | `/api/v1/predictive/pricing` | inventory:v | explicit | — | 1 |
-| GET | `/api/v1/predictive/pricing/:partId/history` | inventory:v | explicit | — | 1 |
+| GET | `/api/v1/predictive/pricing` | inventory:v | explicit | — | 2 |
+| GET | `/api/v1/predictive/pricing/:partId/history` | inventory:v | explicit | — | 2 |
 | POST | `/api/v1/procurement/reorder/evaluate` | inventory:v | explicit | — | 1 |
 | GET | `/api/v1/procurement/reorder/status` | inventory:v | explicit | — | 1 |
 | GET | `/api/v1/reorder-rules` | inventory:? | generated | — | 1 |
@@ -141,10 +141,12 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | BR-INVENTORY-movementDelta | The sign a movement type applies to on-hand quantity. For a transfer this is the sign of the *debit* row. The route writes the paired credit row (+qty against the destination branch) in the same transaction, so the org's books conserve; this function answers "what does the requested row do", which is also the feasibility question the guard below asks. | HELPER | `packages/contract/src/rules/inventory.ts` |
 | BR-INVENTORY-nextMovingAverageCost | The moving-average unit cost after stock arrives at a stated cost. The first valued receipt into an empty part establishes its basis. Later receipts against known positive stock average the old and new value, rounded to the nearest halala. Positive stock whose existing cost is unknown stays unknown rather than pretending the new receipt valued the old units too. Negative-stock receipts retain their existing basis; backorder settlement needs its own accounting policy and must not be hidden in this average. | HELPER | `packages/contract/src/rules/inventory.ts` |
 | BR-INVENTORY-partNameKey | A part name reduced to the words that identify it: letters and digits only, lower-cased, runs of spacing/punctuation folded to one space. Arabic-Indic digits fold to ASCII the same way `salis_sku_key` folds a SKU, so "Brake Pads (Front)", "brake pads — front" and "BRAKE PADS FRONT" are the same part name. Used only to compare a request's description with the catalogue part its SKU names — never to look a part up. | HELPER | `packages/contract/src/rules/inventory.ts` |
-| BR-INVENTORY-partRequestDescriptionMatches | Whether a part request's description names the catalogue part its SKU binds it to. A technician can ask for "Air filter" and bind the request to a brake-pad SKU; the row then says one thing in words and another in its SKU, and a storekeeper issuing "the part the request names" hands over brake pads for an air-filter request (RP10). New requests take the catalogue part's own name as their description, so they always match; this rule is what the issue step checks so a row that says something else — an older row, or one written by hand — is refused until it is corrected rather than issued. | HELPER | `packages/contract/src/rules/inventory.ts` |
+| BR-INVENTORY-partRequestDescriptionMatches | Whether a part request's description names the catalogue part its SKU binds it to. A technician can ask for "Air filter" and bind the request to a brake-pad SKU; the row then says one thing in words and another in its SKU, and a storekeeper issuing "the part the request names" hands over brake pads for an air-filter request (RP10). A request that recorded its part's id needs no such check, and must not have one: the part may have been renamed since. This rule is for the older rows that carry only words and a SKU. | HELPER | `packages/contract/src/rules/inventory.ts` |
+| BR-INVENTORY-sellsBelowCost | Whether a sell price is below what the part cost. False while either figure is unknown: an unknown cost is not zero, and nothing can be said about a margin nobody can compute. It warns and never blocks — a clearance price is a decision a workshop may take. Only shown to a role that may see cost. | HELPER | `packages/contract/src/rules/inventory.ts` |
 | BR-INVENTORY-shelfDraw | How a quantity leaving a branch's shelf is sourced (2030-XBS, 0137). A branch draws first on its own shelf and then on the stock not yet allocated to any branch — the stock a part created organization-wide, or held before 0137 on a part with no home branch, still has. It never draws on another branch's shelf: that stock has to be transferred first, which is the whole reason the split exists. A backorderable part may go past zero, and the shortfall lands in the unallocated remainder, never on a shelf. `branchHeld` is null when the movement names no branch at all, so only the unallocated remainder is in play. | HELPER | `packages/contract/src/rules/inventory.ts` |
 | BR-INVENTORY-STOCK_ACCOUNT | The accounts a stock movement posts to, by the code the seeded chart uses. Every code here is in the seeded chart (`1200`, `2000`, `5000`, `6000`), so the posting lands on accounts an organization already has rather than on ones it has to be given first. `5000` is the chart's "Cost of Services" and is the only cost-of-sales account the chart carries: parts consumed on a job are cost of sales, and a chart without a second cost account has one home for it. | CONSTANT | `packages/contract/src/rules/inventory.ts` |
 | BR-INVENTORY-stockMovementPosting | What a stock movement does to the chart of accounts. A movement is a quantity until it is valued, and a valued movement is a double entry: stock is an asset, so every movement that changes what the organization holds has to move an asset and something else by the same amount. Without this rule the stock ledger and the trial balance describe two different organizations — the quantity is right and the value is missing, which is the failure this function exists to remove. Returns null when the movement posts nothing: - A transfer. The stock leaves one branch and arrives at another inside the same organization, so the organization's inventory does not change and an entry would only move value between two of its own rows. - A movement whose value is unknown. An unknown cost is not a zero cost: a zero-valued entry would leave the books looking right and the stock wrong, and the caller is told why instead. | HELPER | `packages/contract/src/rules/inventory.ts` |
+| BR-INVENTORY-uncoveredIssuedQty | How many units of each issued part no approved estimate line covers. Matched on SKU and quantity, in the order given (oldest issue first): two brake pads quoted and three issued leaves one uncovered, on the last issue. A part with no SKU, or a quoted line with none, matches nothing: the two descriptions are words, and words are not proof the part was quoted. | HELPER | `packages/contract/src/rules/inventory.ts` |
 
 ## Lifecycles
 

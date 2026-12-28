@@ -12,7 +12,7 @@
  *  `@salis/contract/rules` — the same module the leaderboard divides with, and
  *  the only place either formula is written.
  */
-import { expectedDurationAdvice, type ExpectedSource, type RoleId } from '@salis/contract'
+import { expectedDurationAdvice, isOwnWorkScope, type ExpectedSource, type RoleId } from '@salis/contract'
 import { SUGGESTION_MIN_SAMPLES, suggestedExpectedMinutes } from '@salis/contract/rules'
 import { writeAudit } from '../../audit/audit'
 import type { Principal, Tx } from '../../db/tenant'
@@ -149,7 +149,7 @@ export async function adviceForJob(tx: Tx, principal: Principal, ref: string) {
     autoFill: advice.autoFill,
     prefill: advice.prefill,
     prefillSource: advice.prefillSource,
-    mayAssign: roleMayAssign(principal.role, allowedRoles),
+    mayAssign: !isOwnWorkScope(principal.scope) && roleMayAssign(principal.role, allowedRoles),
     allowedRoles,
   })
 }

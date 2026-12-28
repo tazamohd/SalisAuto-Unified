@@ -75,7 +75,9 @@ export function registerFinanceReportRoutes(app: FastifyInstance, deps: FinanceR
    * draft has no issue date and is in no dated period. `period` adds what
    * happened in those dates whatever the invoice's own month: notes by the day
    * they were issued and cash by the day it was paid, the cash null without
-   * `payments:v`. Gated on
+   * `payments:v`. `vatHalalas` is the VAT on those invoices;
+   * `outputVatHalalas` nets the notes as the VAT return does, and is null when
+   * one status is asked for. Gated on
    * `invoices:v` — the same grant the Sales Reports card is shown under
    * (server/src/registry.ts, ReportSuite). */
   app.get('/invoices/summary', async (request) => {
