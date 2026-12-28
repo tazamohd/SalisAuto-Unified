@@ -113,4 +113,5 @@ export const AR_OVERRIDES_6: Record<string, string> = {
   "Everything marked Saved is stored, and you can change it later in Settings. This setup does not submit your business registration.": "كل ما عليه علامة «محفوظ» تم حفظه، ويمكنك تغييره لاحقاً من الإعدادات. هذا الإعداد لا يرسل تسجيل منشأتك.",
   "The branch name, the bays and the working hours are saved when you continue. Bays are added, never removed.": "يُحفظ اسم الفرع ومسارات الخدمة وساعات العمل عند المتابعة. تُضاف المسارات ولا تُحذف.",
   "Your workshop has more than one branch. Add bays for each one from Service Bays.": "لورشتك أكثر من فرع. أضف مسارات كل فرع من صفحة مسارات الخدمة.",
+  "Closing needs payment approval.": "الإقفال يتطلب صلاحية اعتماد المدفوعات.",
 }

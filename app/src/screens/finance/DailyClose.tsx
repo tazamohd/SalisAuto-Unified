@@ -100,6 +100,7 @@ type Header = (meta?: string, primary?: ReactNode) => ReactNode
 
 export function DailyClose() {
   const { t } = usePreferences()
+  const { can } = useSession()
   /* On a phone the shell's navy app bar is the only header, and it names
    * the page as the board's mobile canvas does; without this it fell back
    * to the wordmark or the nav section's label. */
@@ -118,8 +119,18 @@ export function DailyClose() {
       <PageHeader
         title="Daily close"
         titleEn="Daily close"
-        subtitle="One session per business day: count the drawer against the day's payments, then close it."
-        breadcrumb={[{ label: 'Accounting', to: ACCOUNTING_DASHBOARD_ROUTE }, { label: 'Daily close' }]}
+        /* `POST /daily-close` needs `payments:a`; say so rather than leave a
+         * view-only reader a form that is silently disabled. */
+        subtitle={
+          can('payments', 'a')
+            ? "One session per business day: count the drawer against the day's payments, then close it."
+            : 'Closing needs payment approval.'
+        }
+        breadcrumb={[
+          /* Reception reaches this screen without the accounting module. */
+          { label: 'Accounting', to: can('accounting', 'v') ? ACCOUNTING_DASHBOARD_ROUTE : undefined },
+          { label: 'Daily close' },
+        ]}
         primaryAction={primary}
       >
         <DatePill date={meta ? `${meta}T12:00:00` : undefined} />
