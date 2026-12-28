@@ -16,7 +16,7 @@
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-THROUGHPUT** (Increase workshop throughput). It comprises 19 screens, 135 API endpoints and 3 entities, gated by the `vehicles` permission module.
+This domain serves the objective **OBJ-THROUGHPUT** (Increase workshop throughput). It comprises 19 screens, 137 API endpoints and 3 entities, gated by the `vehicles` permission module.
 
 
 ## Actors
@@ -158,7 +158,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/vehicle-costs` | vehicles:v | explicit | — | 1 |
 | GET | `/api/v1/vehicle-costs/export` | vehicles:v | explicit | — | 1 |
 | GET | `/api/v1/vehicle-documents` | vehicles:v | explicit | — | 1 |
-| POST | `/api/v1/vehicle-documents` | vehicles:c | explicit | — | 2 |
+| POST | `/api/v1/vehicle-documents` | vehicles:c | explicit | — | 3 |
 | DELETE | `/api/v1/vehicle-documents/:id` | vehicles:d | explicit | — | 1 |
 | PATCH | `/api/v1/vehicle-documents/:id` | vehicles:e | explicit | — | 1 |
 | GET | `/api/v1/vehicle-driver-documents` | vehicles:v | explicit | — | 1 |
@@ -175,11 +175,13 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/vehicle-parties/bulk-delete` | vehicles:? | generated | — | 1 |
 | POST | `/api/v1/vehicle-parties/bulk-update` | vehicles:? | generated | — | 1 |
 | GET | `/api/v1/vehicle-parties/export` | vehicles:? | generated | — | 1 |
+| GET | `/api/v1/vehicle-register` | vehicles:v | explicit | — | 1 |
+| GET | `/api/v1/vehicle-register/figures` | vehicles:v | explicit | — | 1 |
 | POST | `/api/v1/vehicle-storage/items` | vehicles:c | explicit | — | 2 |
 | POST | `/api/v1/vehicle-storage/items/:id/release` | vehicles:e | explicit | — | 1 |
 | GET | `/api/v1/vehicle-storage/summary` | vehicles:v | explicit | — | 1 |
-| GET | `/api/v1/vehicles` | vehicles:? | generated | — | 32 |
-| POST | `/api/v1/vehicles` | vehicles:? | generated | — | 42 |
+| GET | `/api/v1/vehicles` | vehicles:? | generated | — | 33 |
+| POST | `/api/v1/vehicles` | vehicles:? | generated | — | 43 |
 | DELETE | `/api/v1/vehicles/:id` | vehicles:? | generated | — | 6 |
 | GET | `/api/v1/vehicles/:id` | vehicles:? | generated | — | 12 |
 | PATCH | `/api/v1/vehicles/:id` | vehicles:? | generated | — | 10 |

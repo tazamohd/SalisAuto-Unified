@@ -275,6 +275,22 @@ Acceptance: Apply the shared board acceptance checklist below. Confirm identity 
 
 - [ ] Evidence and closure disposition recorded.
 
+Evidence (2026-12-28, A015):
+- **Identity.** `Vehicles` at `/vehicles` is the board's counterpart.
+- **New read.** `GET /vehicle-register` and `GET /vehicle-register/figures` (`vehicles:v`), over the existing tables and behind row-level security; no migration. A part the person's role may not read (whose car it is, the shop, bookings) arrives as null and is not drawn.
+- **Figures.** All vehicles split into individuals and fleet, in the shop now split into those in a bay and those waiting, service due, and papers ending within 30 days. The last three open the list narrowed to the vehicles they count.
+- **Rows.** The real date of the last visit, or today's booking until the car arrives; the next service as due now, about how many kilometres are left, or when it falls; and tags for in shop, waiting for parts, service due, the paper that is ending by name, and fleet.
+- **Search and views.** The views are All, In shop, Service due, Docs expiring, Fleet and Inactive, each with its count, over every vehicle rather than the page on screen. The chosen one is kept in the address. The list says how many of the total are shown. A plate is found with or without its space.
+- **Definitions.** In shop is a job card not yet delivered or cancelled; in a bay is one of those with a bay set. Waiting for parts is an open parts hold on such a card. Service due is a maintenance reminder that is due, or whose date or mileage has passed; near is within 1,000 km or 30 days. A paper that has already ended counts with those ending within 30 days. Fleet is a vehicle owned by a corporate customer.
+- **Tests.** `server/tests/vehicle-register.test.ts`, `app/tests/component/vehicles-board.test.tsx`, `app/tests/component/crm-vehicles.test.tsx`, `app/e2e/quadrants/Vehicles.spec.ts` (both languages, both themes), and `app/e2e/live/vehicles-register.spec.ts` against the real API and PostgreSQL.
+- **Differences from the design, to accept.**
+  - "Add New Vehicle" opens the vehicle form, for a car whose owner is already on file. The page for a new customer and their car, which the board's button opens, is offered beside it.
+  - "Inactive" is added to the views, because a retired car could not be found otherwise.
+  - "Scan VIN" is a camera button beside the search, in the phone app only.
+  - A technician does not see the shop, fleet or booking parts. They see only their own job cards, so the answer would be wrong.
+  - Edit and Delete stay on each row.
+  - The demo build has no visits, reminders or papers, so it keeps two figures and the status views.
+
 ### BOARD-014
 
 **Port and verify VehicleProfile**

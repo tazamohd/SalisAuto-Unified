@@ -36,13 +36,13 @@ async function rows<T>(tx: Tx, query: SQL): Promise<T[]> {
 
 /** The vehicle is with the workshop until it is delivered: a finished car
  *  waiting to be collected is still in the shop. */
-const IN_SHOP = sql`('pending', 'in_progress', 'completed')`
+export const IN_SHOP = sql`('pending', 'in_progress', 'completed')`
 
 const PAYABLE = sql`(${sql.join(INVOICE_PAYABLE_STATUSES.map((status) => sql`${status}`), sql`, `)})`
 
 /** A reminder that is due, whether or not the reminder list's sweep has marked
  *  it yet: the same two bounds as `sweepDueServiceReminders`. */
-const REMINDER_DUE = sql`r.deleted_at is null and (
+export const REMINDER_DUE = sql`r.deleted_at is null and (
   r.status = 'due'
   or (r.status = 'pending' and (r.due_date <= (now() at time zone 'utc')::date or r.due_km <= v.mileage_km)))`
 

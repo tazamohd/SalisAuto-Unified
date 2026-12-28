@@ -21,9 +21,10 @@ import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { CustomerFormModal } from './CustomerForm'
-import { formatCount, useCustomerFigures, useCustomersList } from './customers-list'
+import { useCustomerFigures, useCustomersList } from './customers-list'
 import { Avatar, Balance, CustomerKpis, Spent, Tags, VehiclesOf, hasTags, useLastVisitOf } from './customers-parts'
 import { Consequence, DeleteRecordModal } from './DeleteRecordModal'
+import { ShownCount } from './register-list'
 import { NoMatches, RowActions } from './registry-shared'
 import { derived, refuseDemoWrite, rowId } from './writes'
 
@@ -201,13 +202,7 @@ export function Customers() {
     />
   )
 
-  const shownLine = isLoading ? null : (
-    <span className="text-[13px] text-muted">
-      <span dir="ltr" className="font-mono">{formatCount(rows.length)}</span> {t('of')}{' '}
-      <span dir="ltr" className="font-mono">{`${formatCount(total)}${totalIsLowerBound ? '+' : ''}`}</span>{' '}
-      {t('shown')}
-    </span>
-  )
+  const shownLine = isLoading ? null : <ShownCount shown={rows.length} total={total} totalIsLowerBound={totalIsLowerBound} />
 
   const filters = (
     <ChipGroup label={t('Filter')} className="flex-nowrap overflow-x-auto">
