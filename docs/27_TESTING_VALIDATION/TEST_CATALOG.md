@@ -12,7 +12,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-12-28
 
-1413 spec files containing 13391 test cases.
+1411 spec files containing 13366 test cases.
 
 ## What this document claims, and what it does not
 
@@ -22,7 +22,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
-| UNIT_OR_API | 1022 | 9747 | Handler behaviour, repository seam, presentation |
+| UNIT_OR_API | 1020 | 9722 | Handler behaviour, repository seam, presentation |
 | E2E | 164 | 1003 | Whole journeys through the browser, including content assertions |
 | FINANCIAL_INTEGRITY | 89 | 955 | Money arithmetic, VAT, invoice and payment consistency |
 | CONTRACT | 68 | 768 | The shared rule functions both sides depend on |
@@ -35,8 +35,8 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Surface | Suites | Cases |
 | --- | --- | --- |
-| server | 475 | 6024 |
-| app | 703 | 5823 |
+| server | 474 | 6005 |
+| app | 702 | 5817 |
 | browser | 183 | 1135 |
 
 ## Suites
@@ -774,7 +774,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/portal-invoices-outstanding.test.tsx` | FINANCIAL_INTEGRITY | 2 | customer |
 | `app/tests/portal-kiosk.test.tsx` | UNIT_OR_API | 9 | frontdesk |
 | `app/tests/portal-seam-wiring.test.tsx` | UNIT_OR_API | 20 | customer, owner, procurement |
-| `app/tests/portal-shell.test.tsx` | UNIT_OR_API | 13 | customer, technician, procurement, parts, owner |
+| `app/tests/portal-shell.test.tsx` | UNIT_OR_API | 14 | customer, technician, procurement, owner, parts |
 | `app/tests/portal-surfaces.test.tsx` | UNIT_OR_API | 11 | technician, procurement, owner, customer, qc |
 | `app/tests/portal-technician.test.tsx` | UNIT_OR_API | 8 | technician, manager |
 | `app/tests/procurement-gaps.test.ts` | INVENTORY_INTEGRITY | 9 | — |
@@ -829,15 +829,14 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/settings-system-settings.test.tsx` | UNIT_OR_API | 7 | owner |
 | `app/tests/settings-user-settings.test.tsx` | UNIT_OR_API | 8 | manager |
 | `app/tests/shared-vehicle-history-route.test.tsx` | UNIT_OR_API | 2 | — |
-| `app/tests/sign-in-number.test.tsx` | UNIT_OR_API | 7 | technician, customer |
 | `app/tests/sso-login.test.tsx` | UNIT_OR_API | 9 | manager |
 | `app/tests/tax-management.test.tsx` | UNIT_OR_API | 4 | accountant, callcenter |
 | `app/tests/technician-jobs-redirect.test.tsx` | UNIT_OR_API | 2 | technician |
 | `app/tests/technician-kpis.test.ts` | UNIT_OR_API | 36 | — |
+| `app/tests/technician-one-menu.test.tsx` | UNIT_OR_API | 9 | technician, advisor, manager |
 | `app/tests/technician-repair-panel.test.tsx` | UNIT_OR_API | 4 | technician |
 | `app/tests/test-account.test.tsx` | UNIT_OR_API | 23 | test, superadmin, owner, manager, advisor, technician, qc, parts, accountant, hr, frontdesk, callcenter, procurement, supplier, customer |
 | `app/tests/tool-rules.test.ts` | CONTRACT | 19 | — |
-| `app/tests/two-step-sign-in.test.tsx` | UNIT_OR_API | 9 | technician, customer |
 | `app/tests/unit/auth-endpoints.test.ts` | UNIT_OR_API | 7 | — |
 | `app/tests/unit/branding-contract-parity.test.ts` | CONTRACT | 2 | — |
 | `app/tests/unit/call-log-transitions.test.ts` | UNIT_OR_API | 7 | — |
@@ -1378,7 +1377,6 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `server/tests/seed-fidelity.test.ts` | DATA_FIDELITY | 3 | owner |
 | `server/tests/service-reminders.test.ts` | UNIT_OR_API | 13 | owner, customer |
 | `server/tests/service-tracking.test.ts` | UNIT_OR_API | 14 | test, technician, customer, manager, qc |
-| `server/tests/sign-in-number.test.ts` | UNIT_OR_API | 19 | technician, superadmin, customer |
 | `server/tests/signup-finance-e2e.test.ts` | FINANCIAL_INTEGRITY | 6 | owner |
 | `server/tests/sso-ssrf.test.ts` | UNIT_OR_API | 11 | owner |
 | `server/tests/staff-duplicate-name.test.ts` | UNIT_OR_API | 4 | customer, owner, advisor |
