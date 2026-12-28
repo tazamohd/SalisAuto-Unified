@@ -204,6 +204,7 @@ import {
   msegatClient,
   smsgateClient,
   twilioClient,
+  twilioWhatsAppCodes,
   unifonicClient,
   type MessagingTransport,
 } from './integrations/messaging'
@@ -555,6 +556,9 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
           ? smsgateClient(integrationConfig)
           : unifonicClient(integrationConfig)
     : null
+  /* WhatsApp one-time codes have their own selector, so Twilio can carry them
+   * while another provider carries SMS (`WHATSAPP_CODES_TRANSPORT`). */
+  const whatsappCodes = integrationConfig.twilioWhatsappConfigured ? twilioWhatsAppCodes(integrationConfig) : null
   const messagingTransport =
     deps.messagingTransport ??
     messagingTransportFor(integrationConfig, unifonic ? { client: unifonic, ledger: messageLedger } : undefined)
@@ -565,7 +569,7 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
    * Unifonic, email codes and recovery links by SMTP — each only when its own
    * provider is configured. */
   const liveTransport = liveOtpTransport({
-    sms: unifonic ? createSmsSender(integrationConfig, unifonic, messageLedger) : null,
+    sms: unifonic ? createSmsSender(integrationConfig, unifonic, messageLedger, whatsappCodes) : null,
     email: emailSender,
     integration: integrationConfig,
     auth: loadAuthConfig(),

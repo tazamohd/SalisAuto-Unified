@@ -1003,8 +1003,8 @@
     {
       "path": "17_API_INTEGRATION/PROVIDERS.md",
       "section": "17_API_INTEGRATION",
-      "bytes": 41184,
-      "lines": 428,
+      "bytes": 44259,
+      "lines": 452,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,
@@ -1927,8 +1927,8 @@
     {
       "path": "27_TESTING_VALIDATION/TEST_CATALOG.md",
       "section": "27_TESTING_VALIDATION",
-      "bytes": 122441,
-      "lines": 1457,
+      "bytes": 122594,
+      "lines": 1459,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -4897,8 +4897,8 @@
     {
       "path": "gov-access/REGISTER.md",
       "section": "gov-access",
-      "bytes": 500140,
-      "lines": 1190,
+      "bytes": 500876,
+      "lines": 1192,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,
@@ -5117,8 +5117,8 @@
     {
       "path": "gov-access/messaging-and-otp.md",
       "section": "gov-access",
-      "bytes": 11431,
-      "lines": 179,
+      "bytes": 12632,
+      "lines": 196,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,

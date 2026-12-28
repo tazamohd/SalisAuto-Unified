@@ -12,7 +12,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-12-28
 
-1411 spec files containing 13366 test cases.
+1413 spec files containing 13383 test cases.
 
 ## What this document claims, and what it does not
 
@@ -22,7 +22,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
-| UNIT_OR_API | 1019 | 9721 | Handler behaviour, repository seam, presentation |
+| UNIT_OR_API | 1021 | 9738 | Handler behaviour, repository seam, presentation |
 | E2E | 165 | 1004 | Whole journeys through the browser, including content assertions |
 | FINANCIAL_INTEGRITY | 89 | 955 | Money arithmetic, VAT, invoice and payment consistency |
 | CONTRACT | 68 | 768 | The shared rule functions both sides depend on |
@@ -35,7 +35,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Surface | Suites | Cases |
 | --- | --- | --- |
-| server | 474 | 6005 |
+| server | 476 | 6022 |
 | app | 701 | 5816 |
 | browser | 184 | 1136 |
 
@@ -1429,6 +1429,8 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `server/tests/vin-decoder.test.ts` | UNIT_OR_API | 11 | advisor, technician, parts, owner, manager, customer, callcenter |
 | `server/tests/vin-service.test.ts` | UNIT_OR_API | 19 | advisor, technician, owner |
 | `server/tests/warehouse-zones.test.ts` | UNIT_OR_API | 16 | parts, technician, customer |
+| `server/tests/whatsapp-codes-twilio-app.test.ts` | UNIT_OR_API | 3 | manager |
+| `server/tests/whatsapp-codes-twilio.test.ts` | UNIT_OR_API | 14 | — |
 | `server/tests/workflow-builder.test.ts` | UNIT_OR_API | 8 | procurement, accountant, owner, manager, advisor |
 | `server/tests/workflow-definitions.test.ts` | UNIT_OR_API | 6 | owner, advisor |
 | `server/tests/workflow-runs.test.ts` | UNIT_OR_API | 28 | owner, procurement, accountant, technician, manager |

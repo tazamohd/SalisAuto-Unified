@@ -29,6 +29,7 @@ A provider that fails at runtime (timeout, refusal, bad credentials) also answer
 | W | Unifonic WhatsApp (optional, on top of SMS) | as above | `WHATSAPP_PROVIDER_URL`, `WHATSAPP_PUBLIC_ID`, `WHATSAPP_SECRET` | same |
 | W | Twilio SMS | `MESSAGING_TRANSPORT=twilio` | `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_FROM` | — |
 | W | Twilio Verify (codes only) | `TWILIO_VERIFY_SERVICE_SID` set, on top of Twilio SMS | `TWILIO_VERIFY_SERVICE_SID` (`VA…`, custom codes enabled) | — |
+| W | WhatsApp codes through Twilio (§4.6) | `WHATSAPP_CODES_TRANSPORT=twilio`, beside any SMS provider | `TWILIO_ACCOUNT_SID` with `TWILIO_AUTH_TOKEN` or the `TWILIO_API_KEY` pair, `TWILIO_WHATSAPP_FROM`, `TWILIO_WHATSAPP_OTP_CONTENT_SID_AR`, `TWILIO_WHATSAPP_OTP_CONTENT_SID_EN` | — |
 | W | Msegat SMS (§4.5) | `MESSAGING_TRANSPORT=msegat` | `MSEGAT_USERNAME`, `MSEGAT_API_KEY`, `MSEGAT_SENDER` | — |
 | W | SMSGate test gateway (self-hosted, open source; §4.4, testing only) | `MESSAGING_TRANSPORT=smsgate` | `SMSGATE_API_BASE`, `SMSGATE_USERNAME`, `SMSGATE_PASSWORD` | — |
 | W | One-time codes | `OTP_TRANSPORT=live` | the messaging keys (phone) and/or the SMTP keys (email) | — |
@@ -142,6 +143,9 @@ Code: `server/src/integrations/messaging.ts` (Unifonic client, message ledger, c
 | `SMSGATE_API_BASE`, `SMSGATE_USERNAME`, `SMSGATE_PASSWORD` | The SMSGate test gateway (`MESSAGING_TRANSPORT=smsgate`, §4.4): the self-hosted server's origin, and the login its Android app generates when the phone registers |
 | `WHATSAPP_PROVIDER_URL`, `WHATSAPP_PUBLIC_ID`, `WHATSAPP_SECRET` | Unifonic WhatsApp Business API root and credentials |
 | `WHATSAPP_OTP_TEMPLATE`, `WHATSAPP_CAMPAIGN_TEMPLATE` | Approved template names (defaults `salis_otp`, `salis_campaign`) |
+| `WHATSAPP_CODES_TRANSPORT` | `unifonic` (default) \| `twilio` (§4.6): who carries a one-time code over WhatsApp |
+| `TWILIO_WHATSAPP_FROM` | The WhatsApp sender registered on the Twilio account, in E.164 |
+| `TWILIO_WHATSAPP_OTP_CONTENT_SID_AR`, `TWILIO_WHATSAPP_OTP_CONTENT_SID_EN` | The approved code template in each language (`HX…`) |
 | `OTP_SMS_CHANNEL` | `sms` (default) \| `whatsapp` |
 | `MESSAGING_PER_NUMBER_PER_HOUR` | Default 5 |
 | `MESSAGING_DEFAULT_LOCALE` | `ar` (default) \| `en` |
@@ -198,6 +202,25 @@ Go-live:
 5. Send one code to a staff phone in Arabic and one in English.
 
 The free trial sender (`auth-mseg`) carries only Msegat's own two fixed texts, so our codes are refused on it with `1064`. A real test needs an active sender name.
+
+### 4.6 WhatsApp codes through Twilio
+
+`WHATSAPP_CODES_TRANSPORT=twilio` sends one-time codes over WhatsApp through Twilio while another provider, such as Msegat, carries SMS. The client is `twilioWhatsAppCodes` in `server/src/integrations/messaging.ts`, written from Twilio's guide to [`whatsapp/authentication` templates](https://www.twilio.com/docs/content/whatsappauthentication). It has been tested against a fake of that API only; no message has been sent through a real account.
+
+How it behaves:
+
+- One `POST /2010-04-01/Accounts/{AccountSid}/Messages.json` per code, with `whatsapp:` addresses, `ContentSid` and the code as the only variable. The API generates and checks every code itself; Twilio Verify is not used.
+- Meta writes the template's words, and they cannot say what a code is for. So an estimate approval code stays on SMS even with `OTP_SMS_CHANNEL=whatsapp`. Campaigns, reminders and automation do not use this route either.
+- It needs a working SMS provider beside it. With a key missing, a WhatsApp pick refuses with 503 and names the key; it never falls back to SMS or to Unifonic's WhatsApp.
+- There are no delivery reports. A number with no WhatsApp account fails after Twilio has accepted the message, so the ledger row stays at `sent` and the person has to pick SMS instead.
+
+Go-live:
+
+1. Register the WhatsApp sender on the Twilio account. A number that is already on WhatsApp has to be removed from it first.
+2. In Twilio's Content Template Builder, create a `whatsapp/authentication` template in Arabic (`ar`) and one in English, each with the security line on, a Copy code button, and an expiry equal to `OTP_TTL_MINUTES` (default 10). Submit both to WhatsApp and wait for approval.
+3. Put the credential, `TWILIO_WHATSAPP_FROM` and the two content SIDs in the server's secret store. Prefer an API key pair over the auth token. Set `WHATSAPP_CODES_TRANSPORT=twilio` and `OTP_TRANSPORT=live`, then restart.
+4. `GET /api/v1/auth/providers` reports `otpChannels.whatsapp: true`, and `GET /api/v1/diagnostics/integrations` says `WhatsApp for codes only, through Twilio` on `messaging`. That proves the settings are present, not that Twilio accepts them.
+5. Send one code to a staff phone in Arabic and one in English.
 
 ---
 
@@ -350,6 +373,7 @@ Contract tests run each live adapter against a local HTTP (or SMTP) mock of the 
 | `server/tests/payments-gateway.test.ts` | Moyasar: hosted and token checkout, webhook secret (missing, wrong), dedup, capture-once under racing confirms, forged-status re-read, GL postings, credit-note refunds, failed-refund retry, idempotent replay, unconfigured 503 |
 | `server/tests/messaging-email.test.ts` | Unifonic SMS/WhatsApp OTP and campaigns, per-number limit and 429, delivery-report HMAC, SMTP reset/invite/receipt in both languages, unconfigured 503 |
 | `server/tests/messaging-twilio.test.ts` | Twilio: the Messages API request, a refusal as a 503, ledger attribution, WhatsApp refused, a half-configured deployment naming the TWILIO_* keys |
+| `server/tests/whatsapp-codes-twilio.test.ts` | WhatsApp codes through Twilio beside Msegat: the request, the language's template, approvals kept on SMS, a missing key refused without a fallback |
 | `server/tests/messaging-msegat.test.ts` | Msegat: the `sendsms.php` request, HTTP 200 refusals as a 503, one repeat for `M0042` and none for anything else, the API key kept out of errors and the ledger, WhatsApp refused, a half-configured deployment naming the MSEGAT_* keys |
 | `server/tests/messaging-smsgate.test.ts` | SMSGate test gateway: the third-party API request, a refusal as a 503, ledger attribution, WhatsApp refused, a half-configured deployment naming the SMSGATE_* keys, every status surface calling it a test gateway |
 | `server/tests/provider-http-retry.test.ts` | The provider HTTP retry: 429 and 503 retried once with `Retry-After` honoured up to the cap, a connection that never opened retried, and a timeout, 4xx, 500, 502 or 504 never retried; Unifonic and Twilio sends recovering from one 503 |
