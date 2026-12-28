@@ -9,6 +9,7 @@ export interface CustomerWorkInvoice {
   id: string
   code: string
   status: string
+  overdue: boolean
   totalHalalas: number
   paidHalalas: number
   balanceHalalas: number

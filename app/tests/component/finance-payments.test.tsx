@@ -6,16 +6,16 @@ import { renderWithProviders } from '../helpers/render'
 
 /** The payments register (`D-Payments`).
  *
- *  Both headline figures are sums of the server's own per-invoice columns —
- *  `balanceHalalas` for what is outstanding, `paidHalalas` for what has been
- *  collected — and nothing in the browser divides, applies a rate or rounds.
- *  The test therefore gives the screen rows with server figures and pins the
- *  two totals it prints.
+ *  Both headline figures and the late part of the first are the server's
+ *  (`GET /invoices/summary`), the same read the invoice register shows, so the
+ *  two screens cannot disagree. Lateness on a row is the server's `overdue`.
  */
 
 const h = vi.hoisted(() => ({
   rows: {} as Record<string, Record<string, unknown>[]>,
   reject: null as { key: string; error: unknown } | null,
+  /** `GET /invoices/summary`; null fails the read. */
+  summary: {} as Record<string, unknown> | null,
 }))
 
 vi.mock('@/data/repository', async (importOriginal) => {
@@ -42,6 +42,12 @@ vi.mock('@/data/repository', async (importOriginal) => {
   return {
     ...actual,
     isLive: true,
+    financeReports: {
+      invoicesSummary: async () => {
+        if (h.summary === null) throw new actual.RepositoryError('network', 'The server could not be reached.')
+        return h.summary
+      },
+    },
     repository: new Proxy({}, { get: (_target, key: string) => collection(key) }),
   } as unknown as typeof import('@/data/repository')
 })
@@ -78,6 +84,12 @@ beforeEach(() => {
     accountPayments: [],
   }
   h.reject = null
+  h.summary = {
+    payableOutstandingHalalas: 140_000,
+    paidHalalas: 469_000,
+    overdueHalalas: 0,
+    byStatus: [],
+  }
 })
 
 describe('Payments register', () => {
@@ -95,8 +107,33 @@ describe('Payments register', () => {
 
     // Outstanding: 140,000 still owed on the part-paid invoice, nothing on the
     // settled one. Collected: 44,000 taken plus the 425,000 already settled.
-    expect(screen.getByText('1,400.00 SAR')).toBeInTheDocument()
+    expect(await screen.findByText('1,400.00 SAR')).toBeInTheDocument()
     expect(screen.getByText('4,690.00 SAR')).toBeInTheDocument()
+  })
+
+  it('shows the server totals, not the sum of the rows it happens to hold', async () => {
+    h.summary = { payableOutstandingHalalas: 900_000, paidHalalas: 1_000_000, overdueHalalas: 250_000, byStatus: [] }
+    renderWithProviders(<Payments />, { role: 'owner' })
+
+    expect(await screen.findByText('9,000.00 SAR')).toBeInTheDocument()
+    expect(screen.getByText('10,000.00 SAR')).toBeInTheDocument()
+    expect(screen.getByText(/of it overdue/)).toHaveTextContent('2,500.00')
+  })
+
+  it('says the totals could not be read rather than adding up its own', async () => {
+    h.summary = null
+    renderWithProviders(<Payments />, { role: 'owner' })
+    await screen.findByText('INV-2026-0142')
+    expect((await screen.findAllByText('The invoice totals could not be read.', {}, { timeout: 5000 })).length).toBeGreaterThan(0)
+    expect(screen.queryByText('1,400.00 SAR')).not.toBeInTheDocument()
+  })
+
+  it('marks as overdue the row the server calls late, though it is stored as part-paid', async () => {
+    h.rows.invoices = [{ ...PART_PAID, overdue: true }, { ...SETTLED, overdue: false }]
+    renderWithProviders(<Payments />, { role: 'owner' })
+    await screen.findByText('INV-2026-0142')
+    expect(screen.getAllByText('Overdue')).toHaveLength(1)
+    expect(screen.getByText('INV-2026-0142').closest('tr')).toHaveTextContent('Overdue')
   })
 
   it('offers to take money only on an invoice that can still take it', async () => {

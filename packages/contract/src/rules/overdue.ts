@@ -86,3 +86,26 @@ export function isInvoiceOverdue(args: {
   if (!(INVOICE_PAYABLE_STATUSES as readonly string[]).includes(args.status)) return false
   return isPastDue(args.dueDate, args.today)
 }
+
+/** Why an invoice may not be written or issued with this due date, or null
+ *  when it may.
+ *
+ *  An invoice is always dated the day it is issued (the ZATCA tax point), and
+ *  that is never earlier than today. So a due date before `invoiceDate` (today
+ *  on the organization's calendar) is a due date before the issue date: the
+ *  customer would owe the money before being billed, and the receivable would
+ *  enter the ledger already aged. Due today is allowed; a cash sale is.
+ *
+ *  One rule for every way in: the form, `POST /invoices`, an edit of a draft,
+ *  an invoice raised from an estimate, and issuing a draft that was saved long
+ *  enough ago for its date to have gone by. The server refuses; it never moves
+ *  the date itself, because the date is what was agreed with the customer. */
+export function checkInvoiceDueDate(args: {
+  dueDate: string
+  invoiceDate: string
+}): { message: string; messages: { en: string; ar: string } } | null {
+  if (args.dueDate >= args.invoiceDate) return null
+  const en = `The due date ${args.dueDate} is before the invoice date ${args.invoiceDate}. Choose ${args.invoiceDate} or a later day.`
+  const ar = `تاريخ الاستحقاق ${args.dueDate} يسبق تاريخ الفاتورة ${args.invoiceDate}. اختر ${args.invoiceDate} أو يوماً بعده.`
+  return { message: en, messages: { en, ar } }
+}

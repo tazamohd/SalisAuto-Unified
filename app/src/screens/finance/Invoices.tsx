@@ -33,7 +33,7 @@ import { financeReports } from '@/data/repository'
 import { INVOICE_PAYABLE_STATUSES } from '@contract'
 import { isInvoiceOverdue } from '@contract/rules/overdue'
 import { useInvoicesSummary } from '../accounting/useFinanceReports'
-import { INVOICE_STATUS_LABEL, invoiceStatusLabel } from './invoice-status'
+import { INVOICE_STATUS_LABEL, duplicateOfInvoice, invoiceStatusLabel } from './invoice-status'
 import { RecordPaymentModal, type PayableInvoice } from './RecordPaymentModal'
 import { fromHalalas, invoiceMoney } from './money'
 import { Sentence } from './sentence'
@@ -51,15 +51,32 @@ type Invoice = RowOf<'invoices'>
  *  (`invoice-status.ts`), so a raw server value never reaches `t()`. */
 export const INVOICE_STATUS: Readonly<Record<string, string>> = INVOICE_STATUS_LABEL
 
-export function InvoiceStatusBadge({ status, paymentState }: { status: string; paymentState?: string | null }) {
+export function InvoiceStatusBadge({
+  status,
+  paymentState,
+  late = false,
+  duplicateOf = null,
+}: {
+  status: string
+  paymentState?: string | null
+  /** The due date has passed (`invoiceIsLate`). Said beside the status, since an
+   *  unpaid or part-paid invoice stays so when it falls due; an invoice whose
+   *  stored status is already `overdue` does not say it twice. */
+  late?: boolean
+  /** The invoice this one repeats (`duplicateOfInvoice`), when it is one. */
+  duplicateOf?: string | null
+}) {
   const { t } = usePreferences()
   const label = invoiceStatusLabel(status)
   const chip = <StatusChip tone={statusTone(status)}>{t(label)}</StatusChip>
-  if (!paymentState) return chip
+  const sayLate = late && status !== 'overdue'
+  if (!paymentState && !sayLate && !duplicateOf) return chip
   return (
     <span className="inline-flex flex-wrap items-center gap-1">
       {chip}
-      <PaymentStateChip state={paymentState} />
+      {paymentState ? <PaymentStateChip state={paymentState} /> : null}
+      {sayLate ? <StatusChip tone="attention">{t('Overdue')}</StatusChip> : null}
+      {duplicateOf ? <StatusChip tone="attention">{t('Repeats another invoice')}</StatusChip> : null}
     </span>
   )
 }
@@ -213,20 +230,12 @@ export function Invoices() {
    *  never calls an invoice on time when the server has already said it is
    *  late. */
   const isLate = (invoice: Invoice) => {
+    const served = (invoice as { overdue?: boolean }).overdue
+    if (served !== undefined) return served
     const dueDate = extrasOf(invoice).dueDate ?? null
     if (!dueDate) return invoice.status === 'overdue'
     return isInvoiceOverdue({ dueDate, status: invoice.status, today })
   }
-
-  /** The overdue chip, on the rows the ageing job has not reached.
-   *
-   *  An invoice whose own status is `overdue` already wears the word on its
-   *  status chip; this is for the ones still saying `unpaid` whose due date
-   *  has passed. Two chips saying the same thing would be noise. */
-  const overdueBadge = (invoice: Invoice) =>
-    invoice.status === 'overdue' || !isLate(invoice) ? null : (
-      <StatusChip tone="attention">{t('Overdue')}</StatusChip>
-    )
 
   const filtered = useMemo(() => {
     let result: readonly Invoice[] = invoices
@@ -328,10 +337,12 @@ export function Invoices() {
     {
       header: 'Status',
       cell: (invoice) => (
-        <span className="inline-flex flex-wrap items-center gap-1">
-          <InvoiceStatusBadge status={invoice.status} paymentState={paymentStateOf(invoice)} />
-          {overdueBadge(invoice)}
-        </span>
+        <InvoiceStatusBadge
+          status={invoice.status}
+          paymentState={paymentStateOf(invoice)}
+          late={isLate(invoice)}
+          duplicateOf={duplicateOfInvoice(invoice)}
+        />
       ),
       sortKey: 'status',
       sortValue: (invoice) => invoice.status,
@@ -363,10 +374,11 @@ export function Invoices() {
         title={invoice.id}
         code
         trailing={
-          <span className="inline-flex flex-wrap items-center gap-1">
-            <InvoiceStatusBadge status={invoice.status} />
-            {overdueBadge(invoice)}
-          </span>
+          <InvoiceStatusBadge
+            status={invoice.status}
+            late={isLate(invoice)}
+            duplicateOf={duplicateOfInvoice(invoice)}
+          />
         }
       />
       <MobileCardRow>{invoice.cust}</MobileCardRow>

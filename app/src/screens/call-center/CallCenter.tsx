@@ -169,20 +169,39 @@ export function CallCenter() {
   const customerId = customer?.id ?? ''
   const customerName = customer?.label ?? ''
   const vehicles = useCollection('vehicles', { filter: { customerId }, pageSize: 50 }, { enabled: canRecord && !!customerId })
-  const appointments = useCollection('appointments', { q: customerName, pageSize: 20 }, { enabled: canRecord && !!customerName })
+  const appointments = useCollection(
+    'appointments',
+    { q: customerName, pageSize: 20, sort: 'scheduledDate:desc' },
+    { enabled: canRecord && !!customerName },
+  )
+  /* Asked for on its own: twenty later bookings would push today's off the page
+   * above. */
+  const todaysAppointments = useCollection(
+    'appointments',
+    { q: customerName, pageSize: 200, filter: { scheduledDate: today } },
+    { enabled: canRecord && !!customerName },
+  )
   const jobs = useCollection(
     'jobs',
     { q: customerName, pageSize: 20, sort: 'createdAt:desc' },
     { enabled: canRecord && !!customerName },
   )
 
+  /* Bookings and job cards are searched by name, and two customers can share
+   * one. A row that names another customer is dropped; a row that names none
+   * may still be linked, by the agent's choice. */
+  const mayBeCallers = (row: { customerId?: string | null }) => !row.customerId || row.customerId === customerId
   const matchOptions = linkOptions(matches.data, (r) => text(r.name))
   const vehicleOptions = linkOptions(vehicles.data, (r) => `${text(r.make)} · ${text(r.plate)}`)
+  const bookedToday = todaysAppointments.data ?? []
   const appointmentOptions = linkOptions(
-    appointments.data,
+    [
+      ...bookedToday,
+      ...(appointments.data ?? []).filter((row) => !bookedToday.some((b) => b._id === row._id)),
+    ].filter(mayBeCallers),
     (r) => `${text(r.scheduledDate)} ${text(r.time)} · ${text(r.veh)}`,
   )
-  const jobOptions = linkOptions(jobs.data, (r) => `${text(r.id)} · ${text(r.veh)}`)
+  const jobOptions = linkOptions(jobs.data?.filter(mayBeCallers), (r) => `${text(r.id)} · ${text(r.veh)}`)
 
   const linkCustomer = (option: LinkOption | null) => {
     setCustomer(option)
@@ -585,27 +604,29 @@ export function CallCenter() {
    * the quick actions. Nothing here is matched without the agent's Link. */
   const linkedVehicles = (vehicles.data ?? []).filter((row) => typeof row._id === 'string')
   const lastJob = customer
-    ? (jobs.data ?? []).find((row) => typeof row._id === 'string' && row.cust === customer.label)
+    ? (jobs.data ?? []).find((row) => typeof row._id === 'string' && row.customerId === customer.id)
     : undefined
   const lastJobStage = lastJob ? text((lastJob as { stage?: unknown }).stage) || lastJob.st : ''
 
   /* The linked customer's booking for today, if any — the board's line under
-   * the caller's number. Read from the same `appointments` lookup the link
-   * selects use; a booking for another day is not "today's". */
+   * the caller's number. A booking for another day is not "today's". */
   const todaysBooking = customer
-    ? (appointments.data ?? []).find(
-        (row) => typeof row._id === 'string' && text(row.scheduledDate) === today && row.cust === customer.label,
+    ? bookedToday.find(
+        (row) => typeof row._id === 'string' && text(row.scheduledDate) === today && row.customerId === customer.id,
       )
     : undefined
 
+  /* The way round the agent has picked: a call they placed is not incoming. */
+  const callTitle = direction === 'outbound' ? t('Outgoing call') : t('Incoming call')
+
   const callerPanel = (
     <section
-      aria-label={t('Incoming call')}
+      aria-label={callTitle}
       className="flex flex-col items-center gap-2.5 rounded-lg bg-salis-navy px-5 py-7 text-center text-white"
     >
       <span className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-white/70">
-        <Icon name="PhoneIncoming" size={14} />
-        {t('Incoming call')}
+        <Icon name={direction === 'outbound' ? 'PhoneOutgoing' : 'PhoneIncoming'} size={14} />
+        {callTitle}
       </span>
       {customer ? (
         <>

@@ -161,7 +161,7 @@ async function issuedInvoice(
     {
       customerName: 'Credit Test Customer',
       ...(opts.customerId ? { customerId: opts.customerId } : {}),
-      dueDate: '2026-12-31',
+      dueDate: '2031-12-31',
       lines: opts.lines ?? DEFAULT_LINES,
       discountHalalas: opts.discountHalalas ?? 500,
     },
@@ -354,7 +354,7 @@ describe('over-credit is refused', () => {
     const draftInv = await post(
       '/invoices',
       owner,
-      { customerName: 'Draft', dueDate: '2026-12-31', lines: DEFAULT_LINES },
+      { customerName: 'Draft', dueDate: '2031-12-31', lines: DEFAULT_LINES },
       freshKey('inv'),
     )
     const onDraft = await draftCredit((draftInv.json() as InvoiceWire)._id)

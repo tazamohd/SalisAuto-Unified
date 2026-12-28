@@ -13,6 +13,7 @@ import { Icon } from '@/components/ui/Icon'
 import { Money } from '@/components/ui/Money'
 import { ErrorState, Loading } from '@/components/ui/States'
 import { usePreferences } from '@/providers/PreferencesProvider'
+import { invoiceStanding } from '@/screens/finance/invoice-status'
 import { customerWorkApi, type CustomerWorkCard, type CustomerWorkInvoice } from '@/data/repository'
 import { fromHalalas } from '@/screens/finance/money'
 import { failureText } from './bits'
@@ -159,7 +160,7 @@ function InvoiceBlock({ invoice, vehicleLabel }: { invoice: CustomerWorkInvoice;
             <p className="m-0 text-[15px] font-bold text-heading">{t('Simplified tax invoice')}</p>
             <MonoId id={invoice.code} className="text-[13px] font-semibold text-heading" />
           </div>
-          <StatusChip tone={toneOf(invoice.status)}>{t(invoice.status)}</StatusChip>
+          <StatusChip tone={toneOf(invoiceStanding(invoice).status)}>{t(invoiceStanding(invoice).label)}</StatusChip>
         </div>
         <p className="m-0 truncate text-xs text-muted">{vehicleLabel}</p>
         <dl className="m-0 flex flex-col gap-1.5 border-t border-border pt-2 text-sm">

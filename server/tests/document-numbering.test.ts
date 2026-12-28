@@ -63,7 +63,7 @@ function createInvoice(token: string) {
     url: '/api/v1/invoices',
     ...json(token, {
       customerName: `Numbering Customer ${counter}`,
-      dueDate: '2026-12-31',
+      dueDate: '2031-12-31',
       lines: [{ description: 'Diagnostics', kind: 'labour', qty: 1, unitPriceHalalas: 10_000 }],
     }),
   })
