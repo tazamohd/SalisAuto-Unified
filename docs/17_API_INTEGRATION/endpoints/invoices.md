@@ -17,29 +17,29 @@
 | GET | `/api/v1/credit-notes` | invoices:v | token | — | — | 2 | `server/src/routes/invoices.ts` |
 | GET | `/api/v1/credit-notes/:id` | invoices:v | token | — | — | 3 | `server/src/routes/invoices.ts` |
 | POST | `/api/v1/credit-notes/:id/cancel` | invoices:e | token | — | — | 2 | `server/src/routes/invoices.ts` |
-| POST | `/api/v1/credit-notes/:id/issue` | invoices:e | token | — | — | 19 | `server/src/routes/invoices.ts` |
+| POST | `/api/v1/credit-notes/:id/issue` | invoices:e | token | — | — | 20 | `server/src/routes/invoices.ts` |
 | GET | `/api/v1/debit-notes/:id` | invoices:v | token | — | — | 1 | `server/src/routes/debit-notes.ts` |
 | POST | `/api/v1/debit-notes/:id/cancel` | invoices:e | token | — | — | 1 | `server/src/routes/debit-notes.ts` |
 | GET | `/api/v1/debit-notes/:id/credit-notes` | invoices:v | token | — | — | 2 | `server/src/routes/debit-notes.ts` |
 | POST | `/api/v1/debit-notes/:id/credit-notes` | invoices:e | token | — | yes | 5 | `server/src/routes/debit-notes.ts` |
 | POST | `/api/v1/debit-notes/:id/issue` | invoices:e | token | — | — | 7 | `server/src/routes/debit-notes.ts` |
-| POST | `/api/v1/estimates/:id/invoice` | invoices:c | token | — | yes | 16 | `server/src/routes/invoices.ts` |
+| POST | `/api/v1/estimates/:id/invoice` | invoices:c | token | — | yes | 17 | `server/src/routes/invoices.ts` |
 | GET | `/api/v1/invoice-lines` | invoices:? | token | `invoiceLines` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/invoice-lines/:id` | invoices:? | token | `invoiceLines` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/invoice-lines/:id/history` | invoices:v | token | — | — | 1 | `server/src/routes/history.ts` |
 | GET | `/api/v1/invoice-lines/export` | invoices:? | token | `invoiceLines` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/invoices` | invoices:? | token | `invoices` | — | 29 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| POST | `/api/v1/invoices` | invoices:c | token | — | yes | 86 | `server/src/routes/invoices.ts` |
+| POST | `/api/v1/invoices` | invoices:c | token | — | yes | 87 | `server/src/routes/invoices.ts` |
 | GET | `/api/v1/invoices/:id` | invoices:? | token | `invoices` | — | 37 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | PATCH | `/api/v1/invoices/:id` | invoices:e | token | — | — | 19 | `server/src/routes/invoices.ts` |
 | DELETE | `/api/v1/invoices/:id/apply-discount-code` | invoices:c | token | — | — | 2 | `server/src/routes/promotions.ts` |
 | POST | `/api/v1/invoices/:id/apply-discount-code` | invoices:c | token | — | — | 2 | `server/src/routes/promotions.ts` |
 | GET | `/api/v1/invoices/:id/credit-notes` | invoices:v | token | — | — | 2 | `server/src/routes/invoices.ts` |
-| POST | `/api/v1/invoices/:id/credit-notes` | invoices:e | token | — | yes | 18 | `server/src/routes/invoices.ts` |
+| POST | `/api/v1/invoices/:id/credit-notes` | invoices:e | token | — | yes | 19 | `server/src/routes/invoices.ts` |
 | GET | `/api/v1/invoices/:id/debit-notes` | invoices:v | token | — | — | 2 | `server/src/routes/debit-notes.ts` |
 | POST | `/api/v1/invoices/:id/debit-notes` | invoices:e | token | — | yes | 7 | `server/src/routes/debit-notes.ts` |
 | GET | `/api/v1/invoices/:id/history` | invoices:v | token | — | — | 1 | `server/src/routes/history.ts` |
-| POST | `/api/v1/invoices/:id/issue` | invoices:e | token | — | — | 59 | `server/src/routes/invoices.ts` |
+| POST | `/api/v1/invoices/:id/issue` | invoices:e | token | — | — | 60 | `server/src/routes/invoices.ts` |
 | GET | `/api/v1/invoices/:id/lines` | invoices:v | token | — | — | 10 | `server/src/routes/invoices.ts` |
 | GET | `/api/v1/invoices/default-due-date` | invoices:c | token | — | — | 31 | `server/src/routes/invoices.ts` |
 | GET | `/api/v1/invoices/export` | invoices:? | token | `invoices` | — | 27 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |

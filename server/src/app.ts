@@ -213,7 +213,8 @@ import { liveOtpTransport } from './integrations/otp-delivery'
 import { registerMessagingRoutes, registerMessagingWebhooks } from './routes/messaging'
 import { assertPaymentGatewayAllowed, fixedGateways, paymentsStatus, type PaymentGateway } from './integrations/payments'
 import type { FetchLike } from './integrations/http'
-import { workshopGateways } from './modules/payments/card-account.service'
+import { workshopGateways, type CardAccountDeps } from './modules/payments/card-account.service'
+import { registerCardAccountRoutes } from './routes/card-accounts'
 import { credentialSealer } from './integrations/center/service'
 import { captureRawBody, ledgerFor, registerPaymentRoutes, registerPaymentWebhooks } from './routes/payments'
 import { registerCustomerPaymentRoutes } from './routes/customer-payments'
@@ -306,7 +307,7 @@ const PUBLIC_PATHS = new Set([
   /* Provider webhooks. The provider has no access token; each handler
    * authenticates the delivery by its signature over the raw body instead,
    * and refuses before parsing when it does not verify. */
-  '/api/v1/webhooks/payments/moyasar/:workshop',
+  '/api/v1/webhooks/payments/moyasar/:workshop/:account',
   '/api/v1/webhooks/messaging/unifonic',
 ])
 
@@ -585,17 +586,16 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
   })
   app.decorate('auth', auth)
 
-  /* Card payment: `PAYMENT_GATEWAY` is the switch, each workshop's sealed keys
-   * the account. */
-  const paymentGateways = deps.paymentGateway
-    ? fixedGateways(deps.paymentGateway)
-    : workshopGateways({
-        db: deps.db,
-        config: integrationConfig,
-        appEnv: deps.env.APP_ENV,
-        sealer: credentialSealer(auth.config.AUTH_ENCRYPTION_KEY, auth.config.encryptionConfigured),
-        fetchImpl: deps.paymentFetch,
-      })
+  /* Card payment: `PAYMENT_GATEWAY` is the switch; each workshop's accounts are
+   * its own, and the invoice's branch picks one. */
+  const cardAccounts: CardAccountDeps = {
+    db: deps.db,
+    config: integrationConfig,
+    appEnv: deps.env.APP_ENV,
+    sealer: credentialSealer(auth.config.AUTH_ENCRYPTION_KEY, auth.config.encryptionConfigured),
+    fetchImpl: deps.paymentFetch,
+  }
+  const paymentGateways = deps.paymentGateway ? fixedGateways(deps.paymentGateway) : workshopGateways(cardAccounts)
   assertPaymentGatewayAllowed(paymentGateways, deps.env.APP_ENV)
   const mediaStore = mediaStoreFor(integrationConfig, deps.env.MEDIA_STORAGE_DIR)
   const notifier = createNotifier({ db: deps.db, push: pushTransport }, app.log)
@@ -1239,9 +1239,8 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
         config: integrationConfig,
         authConfig: auth.config,
         messaging: messagingTransport,
-        appEnv: deps.env.APP_ENV,
-        paymentFetch: deps.paymentFetch,
       })
+      registerCardAccountRoutes(api, cardAccounts)
       /* ── TecDoc parts catalogue: the port's boundary, the lookup log and a
        * part's catalogue references. The workshop's credentials live in the
        * Center (key `tecdoc`); no live adapter ships. */

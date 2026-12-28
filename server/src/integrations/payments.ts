@@ -113,8 +113,8 @@ export interface PaymentGateway {
 }
 
 export const CARD_PAYMENT_UNAVAILABLE_MESSAGE = {
-  en: 'Card payment is not set up for this workshop. No checkout was opened and nothing was charged or refunded.',
-  ar: 'الدفع بالبطاقة غير مُفعّل لهذه الورشة. لم تُفتح أي عملية دفع ولم يُخصم أو يُسترد أي مبلغ.',
+  en: 'Card payment is not set up for this branch. No checkout was opened and nothing was charged or refunded.',
+  ar: 'الدفع بالبطاقة غير مُفعّل لهذا الفرع. لم تُفتح أي عملية دفع ولم يُخصم أو يُسترد أي مبلغ.',
 }
 
 /** 503 in both languages — raised as an `ApiError` so the app's error handler
@@ -465,15 +465,19 @@ export async function pingMoyasar(secretKey: string, apiBase: string, fetchImpl:
   )
 }
 
-/** Where a request finds the gateway it must use: its workshop's own. */
+/** Where a request finds the gateway it must use: one of its workshop's own. */
 export interface WorkshopGateways {
   /** The deployment's switch. */
   readonly name: string
-  /** For money already taken or a checkout already open: the workshop's stored
-   *  account, whether or not card payment is still offered. */
-  forWorkshop(orgId: string): Promise<PaymentGateway>
-  /** For a new checkout: throws when the workshop does not offer card payment. */
-  forCheckout(orgId: string): Promise<PaymentGateway>
+  /** For a payment already opened: the account it was opened with, whether or
+   *  not that account still takes new ones. The unconfigured gateway when its
+   *  keys cannot be used. */
+  forAccount(orgId: string, accountRef: string | null): Promise<PaymentGateway>
+  /** Every account whose keys can be used, the closed ones included. */
+  allAccounts(orgId: string): Promise<PaymentGateway[]>
+  /** For a new checkout: the account the branch is linked to. Throws when the
+   *  branch does not take card payment; no other account is tried. */
+  forBranch(orgId: string, branchId: string): Promise<PaymentGateway>
 }
 
 /** One gateway for every workshop: the mock, the unconfigured default, and the
@@ -481,8 +485,9 @@ export interface WorkshopGateways {
 export function fixedGateways(gateway: PaymentGateway): WorkshopGateways {
   return {
     name: gateway.name,
-    forWorkshop: async () => gateway,
-    forCheckout: async () => {
+    forAccount: async () => gateway,
+    allAccounts: async () => (gateway.name === 'unconfigured' ? [] : [gateway]),
+    forBranch: async () => {
       gateway.publicConfig()
       return gateway
     },
@@ -499,7 +504,7 @@ export function paymentsStatus(config: IntegrationConfig, gateway: { name: strin
     state:
       gateway.name === 'moyasar'
         ? config.paymentsConfigured
-          ? 'per workshop: each workshop connects its own Moyasar account in the Integration Center'
+          ? 'per workshop: each workshop connects its own Moyasar accounts in the Integration Center'
           : `unconfigured: PAYMENT_GATEWAY=moyasar but ${config.missing.payments.join(', ')} missing; checkout refuses with 503`
         : gateway.name === 'mock'
           ? 'mock gateway: checkouts are paid on confirm, flagged mock, no card is charged'

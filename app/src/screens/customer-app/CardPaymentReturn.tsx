@@ -115,7 +115,7 @@ export function CardPaymentReturn() {
 
   const row = payment.data
   const state = STATES[row.status]
-  const online = list.data?.online.available === true
+  const online = list.data?.online.invoiceIds.includes(row.invoiceId) === true
   return (
     <div className="flex flex-col gap-3">
       <section

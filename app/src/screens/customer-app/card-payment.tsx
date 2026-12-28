@@ -7,8 +7,8 @@ import { customerWorkApi } from '@/data/repository'
 
 /** Paying one invoice by card, shared by the work cards and the payments list.
  *
- *  The server says whether card payment is offered at all and how much is
- *  charged; nothing here sends an amount. The methods named are the ones every workshop's
+ *  The server says which invoices can be paid by card, which depends on
+ *  the invoice's branch, and how much is charged; nothing here sends an amount. The methods named are the ones every workshop's
  *  account is asked to have on. Which
  *  payment was started is remembered only so the return page knows what to ask
  *  about — never what happened to it. */
@@ -79,7 +79,7 @@ const heldPayment = (payments: CardPayments, invoiceId: string) =>
 export function usePayAtCounter(invoiceId: string): boolean {
   const { data, isError } = useCardPayments()
   if (!data) return isError
-  return !data.online.available && !heldPayment(data, invoiceId)
+  return !data.online.invoiceIds.includes(invoiceId) && !heldPayment(data, invoiceId)
 }
 
 export function CardPayButton({ invoiceId }: { invoiceId: string }) {
@@ -102,9 +102,9 @@ export function CardPayButton({ invoiceId }: { invoiceId: string }) {
       </p>
     )
   }
-  if (!payments.data.online.available) {
+  if (!payments.data.online.invoiceIds.includes(invoiceId)) {
     return (
-      <p className="m-0 text-xs text-muted">{t('Online payment is not available yet. Please pay at the workshop.')}</p>
+      <p className="m-0 text-xs text-muted">{t('This invoice cannot be paid online. Please pay at the workshop.')}</p>
     )
   }
   const open = payments.data.rows.find((row) => row.invoiceId === invoiceId && row.status === 'initiated')
