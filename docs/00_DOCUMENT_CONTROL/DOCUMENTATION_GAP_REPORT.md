@@ -18,7 +18,7 @@ This report exists to be read before anything else in the set is relied on. It i
 | --- | --- |
 | Required documents | 37 present of 37 |
 | Documents generated from source | 139 |
-| Documents authored by hand | 735 |
+| Documents authored by hand | 736 |
 | Documents marked VERIFIED | **0** — see "What is not verified" below |
 | Entities documented | 304 of 304 |
 | Relationships documented | 937 (516 FK-backed, 421 convention only) |
@@ -29,7 +29,7 @@ This report exists to be read before anything else in the set is relied on. It i
 | Screens registered and mapped to a capability | 475 of 475 |
 | Screens wired to the live API | 362 of 475 |
 | Product screens still to connect (no backend collection, or reading fixtures) | 1 of 475 |
-| Test suites catalogued | 1427 containing 13499 cases |
+| Test suites catalogued | 1429 containing 13534 cases |
 | Capabilities with no linked test suite | 1 |
 | Canonical registers at least 3 days behind the newest | 5 of 9 |
 | Direct contradictions between registers | 2 |

@@ -39,8 +39,8 @@
 | GET | `/api/v1/appointments/counts` | appointments:v | token | — | — | 13 | `server/src/routes/appointment-list.ts` |
 | GET | `/api/v1/appointments/export` | appointments:? | token | `appointments` | — | 12 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/reception/queue` | appointments:v | token | — | — | 2 | `server/src/routes/workshop-floor.ts` |
-| POST | `/api/v1/reception/queue` | appointments:c | token | — | — | 2 | `server/src/routes/workshop-floor.ts` |
-| POST | `/api/v1/reception/queue/:id/transition` | appointments:e | token | — | — | 1 | `server/src/routes/workshop-floor.ts` |
+| POST | `/api/v1/reception/queue` | appointments:c | token | — | — | 3 | `server/src/routes/workshop-floor.ts` |
+| POST | `/api/v1/reception/queue/:id/transition` | appointments:e | token | — | — | 2 | `server/src/routes/workshop-floor.ts` |
 | GET | `/api/v1/service-catalog` | appointments:? | token | `services` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/service-catalog` | appointments:? | token | `services` | — | 3 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | DELETE | `/api/v1/service-catalog/:id` | appointments:? | token | `services` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
