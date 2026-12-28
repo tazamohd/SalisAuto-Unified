@@ -32,11 +32,15 @@ export const customers = pgTable(
      *  every customer on `fleet_id` (`drizzle/0162`). Set only by staff through
      *  `PUT /fleets/:id/portal-settings`; never accepted from a client. */
     fleetPortalManager: boolean('fleet_portal_manager').notNull().default(false),
-    /** Derived from `vehicles`; never accepted from a client. */
+    /** Derived from `vehicles` by triggers (`drizzle/0218`); never accepted
+     *  from a client. */
     vehicleCount: integer('vehicle_count').notNull().default(0),
     /** Derived from paid invoices; never accepted from a client. */
     totalSpentHalalas: money('total_spent_halalas').notNull().default(0),
+    /** When the latest live job card linked to this customer was opened; kept
+     *  by triggers (`drizzle/0218`). */
     lastVisitAt: timestamp('last_visit_at', { withTimezone: true }),
+    /** The design seed's words. No longer read: screens date `lastVisitAt`. */
     lastVisitLabel: varchar('last_visit_label', { length: 64 }),
     notes: text('notes'),
     /** What the phone is unique on (`drizzle/0185`): its E.164 form, computed
@@ -108,6 +112,10 @@ export const vehicles = pgTable(
      *  digits, no spacing — `RUH 4821` and `ruh-4821` are one car. Computed by
      *  the database, never written. */
     plateKey: varchar('plate_key', { length: 32 }).generatedAlwaysAs(sql`public.salis_plate_key("plate")`),
+    /** What a plate is the same car on across every spelling an ordinary Saudi
+     *  plate can have (`drizzle/0219`): `ABJ 1234`, `ابح ١٢٣٤` and `1234 ABJ`
+     *  share one key. Computed by the database, never written. */
+    plateCanon: varchar('plate_canon', { length: 32 }).generatedAlwaysAs(sql`public.salis_plate_canon("plate")`),
     /** See `customers.duplicateOfId`. */
     duplicateOfId: varchar('duplicate_of_id', { length: ULID_LENGTH }),
   },
@@ -115,6 +123,12 @@ export const vehicles = pgTable(
     byOrg: index('vehicles_org_idx').on(t.orgId, t.branchId),
     platePerOrg: uniqueIndex('vehicles_org_plate_idx')
       .on(t.orgId, t.plateKey)
+      .where(sql`${t.deletedAt} is null and ${t.duplicateOfId} is null`),
+    /** Lookup for the canonical-plate guard trigger (`drizzle/0219`). Not
+     *  unique: pre-0219 pairs that share a canonical key are left as they are,
+     *  and the trigger is what refuses a new one. */
+    plateCanonLookup: index('vehicles_org_plate_canon_idx')
+      .on(t.orgId, t.plateCanon)
       .where(sql`${t.deletedAt} is null and ${t.duplicateOfId} is null`),
     /** `DATA_MODEL.md`: VIN unique per tenant. */
     vinPerOrg: uniqueIndex('vehicles_org_vin_idx').on(t.orgId, t.vin),

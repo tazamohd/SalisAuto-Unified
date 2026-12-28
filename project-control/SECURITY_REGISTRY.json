@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-26",
+  "generatedAt": "2026-12-28",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -13979,6 +13979,54 @@
         "table": "job_guide_steps",
         "function": "bump_version",
         "file": "server/drizzle/0214_repair_guide_steps.sql"
+      },
+      {
+        "name": "customers_bump_version",
+        "table": "customers",
+        "function": "customers_bump_version",
+        "file": "server/drizzle/0218_customer_vehicle_count_last_visit.sql"
+      },
+      {
+        "name": "vehicles_customer_count_insert",
+        "table": "vehicles",
+        "function": "customer_vehicle_count_apply",
+        "file": "server/drizzle/0218_customer_vehicle_count_last_visit.sql"
+      },
+      {
+        "name": "vehicles_customer_count_update",
+        "table": "vehicles",
+        "function": "customer_vehicle_count_apply",
+        "file": "server/drizzle/0218_customer_vehicle_count_last_visit.sql"
+      },
+      {
+        "name": "vehicles_customer_count_delete",
+        "table": "vehicles",
+        "function": "customer_vehicle_count_apply",
+        "file": "server/drizzle/0218_customer_vehicle_count_last_visit.sql"
+      },
+      {
+        "name": "job_cards_customer_visit_insert",
+        "table": "job_cards",
+        "function": "customer_last_visit_apply",
+        "file": "server/drizzle/0218_customer_vehicle_count_last_visit.sql"
+      },
+      {
+        "name": "job_cards_customer_visit_update",
+        "table": "job_cards",
+        "function": "customer_last_visit_apply",
+        "file": "server/drizzle/0218_customer_vehicle_count_last_visit.sql"
+      },
+      {
+        "name": "job_cards_customer_visit_delete",
+        "table": "job_cards",
+        "function": "customer_last_visit_apply",
+        "file": "server/drizzle/0218_customer_vehicle_count_last_visit.sql"
+      },
+      {
+        "name": "vehicles_plate_canon_guard",
+        "table": "vehicles",
+        "function": "vehicles_plate_canon_guard",
+        "file": "server/drizzle/0219_plate_equivalence.sql"
       }
     ],
     "contextFunctions": [
@@ -14212,7 +14260,9 @@
       "server/drizzle/0214_repair_guide_steps.sql",
       "server/drizzle/0215_technician_skills_and_efficiency_target.sql",
       "server/drizzle/0216_customer_cash_by_invoice_branch.sql",
-      "server/drizzle/0217_customer_records_at_every_branch.sql"
+      "server/drizzle/0217_customer_records_at_every_branch.sql",
+      "server/drizzle/0218_customer_vehicle_count_last_visit.sql",
+      "server/drizzle/0219_plate_equivalence.sql"
     ]
   },
   "authenticationSurface": [

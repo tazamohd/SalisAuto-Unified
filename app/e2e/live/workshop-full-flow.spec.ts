@@ -262,7 +262,7 @@ test.describe('Live API — one job card walked from check-in to closed', () => 
     const customer = await apiCreateCustomer(page.request, advisorToken, { name: customerName, phone })
     const vehicle = await page.request.post('/api/v1/vehicles', {
       headers: { authorization: `Bearer ${advisorToken}` },
-      data: { plate, makeModel: 'Toyota Camry 2024', customerId: customer._id, mileageKm: 48000 },
+      data: { plate, plateOther: true, makeModel: 'Toyota Camry 2024', customerId: customer._id, mileageKm: 48000 },
     })
     expect(vehicle.status(), `setup vehicle: ${await vehicle.text()}`).toBe(201)
 

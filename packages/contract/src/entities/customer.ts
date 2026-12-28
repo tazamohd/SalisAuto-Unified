@@ -31,8 +31,9 @@ export const customerRow = appRow({
   vehicles: z.number().int().min(0),
   /** Lifetime spend, formatted at the boundary: `"12,840 SAR"`. */
   spent: z.string(),
-  /** Last visit, as the design words it: `"2 weeks ago"`, `"In Service"`. */
-  last: z.string(),
+  /** When the customer's latest job card was opened; null when there is none.
+   *  Kept by the database (`drizzle/0218`), shown as a date by the screens. */
+  lastVisitAt: z.string().nullable(),
   type: customerType,
   email: z.string().nullable(),
   /** Lifetime spend in halalas — the value any client-side arithmetic must use

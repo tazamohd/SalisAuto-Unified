@@ -12,7 +12,7 @@
 
 # Domain — Vehicle management
 
-**Status:** GENERATED · **Capability:** CAP-VEHICLES · **Sources as of:** 2026-12-27
+**Status:** GENERATED · **Capability:** CAP-VEHICLES · **Sources as of:** 2026-12-28
 
 ## Purpose and scope
 
@@ -42,7 +42,7 @@ The grant says *which module*. The data scope says *which rows*, and it is enfor
 | Table | Columns | Tenant | Branch | Soft delete | RLS | Money columns |
 | --- | --- | --- | --- | --- | --- | --- |
 | `drivers` | 21 | yes | yes | yes | yes | — |
-| `vehicles` | 26 | yes | yes | yes | yes | — |
+| `vehicles` | 27 | yes | yes | yes | yes | — |
 | `tyres` | 17 | yes | yes | yes | yes | — |
 
 ### Relationships
@@ -178,11 +178,11 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/vehicle-storage/items` | vehicles:c | explicit | — | 2 |
 | POST | `/api/v1/vehicle-storage/items/:id/release` | vehicles:e | explicit | — | 1 |
 | GET | `/api/v1/vehicle-storage/summary` | vehicles:v | explicit | — | 1 |
-| GET | `/api/v1/vehicles` | vehicles:? | generated | — | 31 |
-| POST | `/api/v1/vehicles` | vehicles:? | generated | — | 41 |
-| DELETE | `/api/v1/vehicles/:id` | vehicles:? | generated | — | 5 |
+| GET | `/api/v1/vehicles` | vehicles:? | generated | — | 32 |
+| POST | `/api/v1/vehicles` | vehicles:? | generated | — | 43 |
+| DELETE | `/api/v1/vehicles/:id` | vehicles:? | generated | — | 6 |
 | GET | `/api/v1/vehicles/:id` | vehicles:? | generated | — | 12 |
-| PATCH | `/api/v1/vehicles/:id` | vehicles:? | generated | — | 9 |
+| PATCH | `/api/v1/vehicles/:id` | vehicles:? | generated | — | 10 |
 | GET | `/api/v1/vehicles/:id/history` | vehicles:v | explicit | — | 1 |
 | GET | `/api/v1/vehicles/:id/history-shares` | vehicles:v | explicit | — | 1 |
 | POST | `/api/v1/vehicles/:id/history-shares` | vehicles:e | explicit | — | 1 |

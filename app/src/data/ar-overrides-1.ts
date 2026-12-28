@@ -3493,5 +3493,10 @@ export const AR_OVERRIDES_1: Record<string, string> = {
   "Recorded result": "النتيجة المسجلة",
   "Not passed": "لم يجتز",
   "This result has already been recorded and cannot be changed here.": "تم تسجيل هذه النتيجة بالفعل ولا يمكن تغييرها هنا.",
+  "Other plate": "لوحة أخرى",
+  "Foreign, diplomatic, temporary or custom": "أجنبية أو دبلوماسية أو مؤقتة أو مخصصة",
+  "As written on the plate, 3 to 16 characters.": "كما هي مكتوبة على اللوحة، من 3 إلى 16 خانة.",
+  "Saudi plate: 3 letters and 1 to 4 digits, for example ABJ 1234.": "لوحة سعودية: 3 أحرف و1 إلى 4 أرقام، مثل أ ب ح ١٢٣٤ أو ABJ 1234.",
+  "This is not a Saudi plate. It needs 3 of the letters A B D E G H J K L N R S T U V X Z, or their Arabic forms, and 1 to 4 digits, like ABJ 1234. If the car has another kind of plate, choose Other plate.": "هذه ليست لوحة سعودية. تحتاج إلى 3 من الحروف أ ب ح د ر س ص ط ع ق ك ل م ن هـ و ى، أو ما يقابلها باللاتينية، و1 إلى 4 أرقام، مثل ABJ 1234. إن كانت للسيارة لوحة من نوع آخر فاختر «لوحة أخرى».",
   "The number looks right.": "رقم صحيح.",
 }

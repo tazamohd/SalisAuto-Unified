@@ -9,7 +9,7 @@
 
 # Operations and DevOps
 
-**Status:** GENERATED · **Sources as of:** 2026-12-27
+**Status:** GENERATED · **Sources as of:** 2026-12-28
 
 Environments, deployment, observability, backup, runbooks.
 
@@ -47,6 +47,7 @@ The documents here are views; these are the sources. When a number disagrees, th
 | [`docs/OBSERVABILITY.md`](../OBSERVABILITY.md) | Observability | `MERGE` → [`OBSERVABILITY.md`](OBSERVABILITY.md) |
 | [`docs/OPERATIONS.md`](../OPERATIONS.md) | Operations | `MOVE` |
 | [`docs/orchestration/ARCHITECTURE.md`](../orchestration/ARCHITECTURE.md) | SALIS Fleet — architecture | `MOVE` |
+| [`docs/runbooks/customer-plate-integrity-650.md`](../runbooks/customer-plate-integrity-650.md) | Customer and plate integrity (#650): legacy duplicates and last-visit retention | `KEEP` |
 | [`docs/system/operations/backup-recovery.md`](../system/operations/backup-recovery.md) | Backup and Recovery | `KEEP` |
 | [`docs/system/operations/devops-guide.md`](../system/operations/devops-guide.md) | DevOps Guide | `KEEP` |
 | [`docs/system/operations/environment-setup.md`](../system/operations/environment-setup.md) | Environment Setup | `KEEP` |

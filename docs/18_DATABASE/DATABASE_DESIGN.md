@@ -8,9 +8,9 @@
 
 # Database design
 
-**Status:** GENERATED · **Sources as of:** 2026-12-26
+**Status:** GENERATED · **Sources as of:** 2026-12-28
 
-PostgreSQL, accessed through Drizzle ORM. 304 tables, 5599 columns, 218 migrations.
+PostgreSQL, accessed through Drizzle ORM. 304 tables, 5600 columns, 220 migrations.
 
 ## Migrations
 
@@ -234,6 +234,8 @@ PostgreSQL, accessed through Drizzle ORM. 304 tables, 5599 columns, 218 migratio
 | `server/drizzle/0215_technician_skills_and_efficiency_target.sql` | — |
 | `server/drizzle/0216_customer_cash_by_invoice_branch.sql` | — |
 | `server/drizzle/0217_customer_records_at_every_branch.sql` | — |
+| `server/drizzle/0218_customer_vehicle_count_last_visit.sql` | — |
+| `server/drizzle/0219_plate_equivalence.sql` | — |
 
 ## Structural guarantees
 
@@ -327,6 +329,7 @@ The practical consequences: an orphaned reference is possible and will not be re
 | `customers` | `customers_org_id_key` | yes | orgId, id |
 | `vehicles` | `vehicles_org_idx` | no | orgId, branchId |
 | `vehicles` | `vehicles_org_plate_idx` | yes | orgId, plateKey |
+| `vehicles` | `vehicles_org_plate_canon_idx` | no | orgId, plateCanon |
 | `vehicles` | `vehicles_org_vin_idx` | yes | orgId, vin |
 | `vehicles` | `vehicles_org_id_key` | yes | orgId, id |
 | `vehicle_parties` | `vehicle_parties_org_idx` | no | orgId, branchId |
@@ -359,6 +362,7 @@ The practical consequences: an orphaned reference is possible and will not be re
 | `job_cards` | `job_cards_org_idx` | no | orgId, branchId, status |
 | `job_cards` | `job_cards_tech_idx` | no | orgId, assignedTechId |
 | `job_cards` | `job_cards_appointment_idx` | no | orgId, appointmentId |
+| `job_cards` | `job_cards_customer_visit_idx` | no | orgId, customerId, createdAt |
 | `job_cards` | `job_cards_stage_clock_idx` | no | orgId, stageEnteredAt |
 | `job_cards` | `job_cards_redoes_idx` | no | orgId, redoesJobCardId |
 | `declined_jobs` | `declined_jobs_org_idx` | no | orgId, branchId, status |

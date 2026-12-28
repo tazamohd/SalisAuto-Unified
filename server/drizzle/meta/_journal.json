@@ -1525,6 +1525,20 @@
       "when": 1795710286160,
       "tag": "0217_customer_records_at_every_branch",
       "breakpoints": true
+    },
+    {
+      "idx": 218,
+      "version": "7",
+      "when": 1795710287160,
+      "tag": "0218_customer_vehicle_count_last_visit",
+      "breakpoints": true
+    },
+    {
+      "idx": 219,
+      "version": "7",
+      "when": 1795710288160,
+      "tag": "0219_plate_equivalence",
+      "breakpoints": true
     }
   ]
 }

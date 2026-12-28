@@ -154,7 +154,7 @@ beforeAll(async () => {
 
   /* ── the customer, the car and the booking ───────────────────────────── */
   const stamp = ulid()
-  const plate = `JV ${stamp.slice(-6)}`
+  const plate = `JVV ${String(Date.now()).slice(-4)}`
   const customerName = `Journey Customer ${stamp.slice(-6)}`
 
   const customer = await api('advisor', { sub: ADVISOR }).post('/api/v1/customers', undefined, {
@@ -244,6 +244,7 @@ beforeAll(async () => {
 
   const otherVehicle = await api('owner', otherToken).post('/api/v1/vehicles', undefined, {
     plate: `OTH ${stamp.slice(-6)}`,
+    plateOther: true,
     makeModel: 'Kia Sportage 2021',
   })
   const otherVehicleId = (expectStatus(otherVehicle, 201) as { _id: string })._id

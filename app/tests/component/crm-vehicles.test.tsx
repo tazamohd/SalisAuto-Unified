@@ -137,7 +137,7 @@ describe('Add Vehicle', () => {
     renderWithProviders(<Vehicles />, { role: 'owner' })
     const dialog = await openAddVehicle(user)
 
-    await user.type(within(dialog).getByLabelText(/Plate/), 'DMM 3357')
+    await user.type(within(dialog).getByLabelText(/Plate/), 'DNN 3357')
     await user.type(within(dialog).getByLabelText(/Make & Model/), 'Hyundai Sonata 2023')
     // 17 characters, but `I` and `O` are not valid VIN letters.
     await user.type(within(dialog).getByLabelText(/VIN/), 'IO1BF1FK5CX123456')
@@ -154,7 +154,7 @@ describe('Add Vehicle', () => {
     renderWithProviders(<Vehicles />, { role: 'owner' })
     const dialog = await openAddVehicle(user)
 
-    await user.type(within(dialog).getByLabelText(/Plate/), 'MEC 2290')
+    await user.type(within(dialog).getByLabelText(/Plate/), 'HEL 2290')
     await user.type(within(dialog).getByLabelText(/Make & Model/), 'Ford Explorer 2022')
     await user.type(within(dialog).getByLabelText(/Mileage/), '35.7k')
     await user.click(within(dialog).getByRole('button', { name: /^Add Vehicle$/ }))

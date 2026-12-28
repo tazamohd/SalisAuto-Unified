@@ -8,10 +8,10 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "Every entry names the function that enforces it. A rule with no function here is a rule nothing enforces.",
   "totals": {
-    "rules": 187,
+    "rules": 195,
     "guards": 34,
     "calculations": 4,
-    "constants": 39
+    "constants": 43
   },
   "rules": [
     {
@@ -1128,6 +1128,94 @@
       ],
       "enforcedIn": "packages/contract/src/rules/payables.ts",
       "evidence": "packages/contract/src/rules/payables.ts"
+    },
+    {
+      "id": "BR-PLATES-isSaudiPlate",
+      "name": "isSaudiPlate",
+      "domain": "plates",
+      "kind": "HELPER",
+      "statement": null,
+      "section": null,
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/plates.ts",
+      "evidence": "packages/contract/src/rules/plates.ts"
+    },
+    {
+      "id": "BR-PLATES-normalizeSaudiPlate",
+      "name": "normalizeSaudiPlate",
+      "domain": "plates",
+      "kind": "HELPER",
+      "statement": "`ABJ 1234`, whatever way an ordinary Saudi plate was typed, or null when the text is not one. Spacing and the separators `plateKey` ignores do not count.",
+      "section": null,
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/plates.ts",
+      "evidence": "packages/contract/src/rules/plates.ts"
+    },
+    {
+      "id": "BR-PLATES-PLATE_FORMAT_HINT",
+      "name": "PLATE_FORMAT_HINT",
+      "domain": "plates",
+      "kind": "CONSTANT",
+      "statement": "Shown beside the box, and said when a plate is refused. English source strings: the app's catalogue carries the Arabic, and the server sends both.",
+      "section": null,
+      "value": "'Saudi plate: 3 letters and 1 to 4 digits, for example ABJ 1234.'",
+      "enforcedIn": "packages/contract/src/rules/plates.ts",
+      "evidence": "packages/contract/src/rules/plates.ts"
+    },
+    {
+      "id": "BR-PLATES-PLATE_FORMAT_REFUSAL",
+      "name": "PLATE_FORMAT_REFUSAL",
+      "domain": "plates",
+      "kind": "CONSTANT",
+      "statement": null,
+      "section": null,
+      "value": "'This is not a Saudi plate. It needs 3 of the letters A B D E G H J K L N R S T U V X Z, or their Arabic forms, and 1 to 4 digits, like ABJ 1234. If the car has another kind of plate, choose Other plate.'",
+      "enforcedIn": "packages/contract/src/rules/plates.ts",
+      "evidence": "packages/contract/src/rules/plates.ts"
+    },
+    {
+      "id": "BR-PLATES-PLATE_FORMAT_REFUSAL_AR",
+      "name": "PLATE_FORMAT_REFUSAL_AR",
+      "domain": "plates",
+      "kind": "CONSTANT",
+      "statement": null,
+      "section": null,
+      "value": "'هذه ليست لوحة سعودية. تحتاج إلى 3 من الحروف أ ب ح د ر س ص ط ع ق ك ل م ن هـ و ى، أو ما يقابلها باللاتينية، و1 إلى 4 أرقام، مثل ABJ 1234. إن كانت للسيارة لوحة من نوع آخر فاختر «لوحة أخرى».'",
+      "enforcedIn": "packages/contract/src/rules/plates.ts",
+      "evidence": "packages/contract/src/rules/plates.ts"
+    },
+    {
+      "id": "BR-PLATES-plateAccepted",
+      "name": "plateAccepted",
+      "domain": "plates",
+      "kind": "HELPER",
+      "statement": "Whether a new or changed plate may be saved. `saved` is the plate the record already carries: an old plate is never re-judged while it stays the same.",
+      "section": null,
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/plates.ts",
+      "evidence": "packages/contract/src/rules/plates.ts"
+    },
+    {
+      "id": "BR-PLATES-SAUDI_PLATE_LETTERS",
+      "name": "SAUDI_PLATE_LETTERS",
+      "domain": "plates",
+      "kind": "CONSTANT",
+      "statement": "The 17 letters, each Arabic letter with the Latin one printed beside it.",
+      "section": null,
+      "value": "[",
+      "enforcedIn": "packages/contract/src/rules/plates.ts",
+      "evidence": "packages/contract/src/rules/plates.ts"
+    },
+    {
+      "id": "BR-PLATES-saudiPlateKeys",
+      "name": "saudiPlateKeys",
+      "domain": "plates",
+      "kind": "HELPER",
+      "statement": "Every `plate_key` an ordinary Saudi plate may already be stored under: a plate saved before it had one written form keeps the alphabet and the order it was typed in. Empty for a plate that does not follow the format.",
+      "section": null,
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/plates.ts",
+      "evidence": "packages/contract/src/rules/plates.ts"
     },
     {
       "id": "BR-PREDICTIVE-marginBps",

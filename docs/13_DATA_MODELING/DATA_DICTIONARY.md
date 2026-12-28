@@ -8,9 +8,9 @@
 
 # Data dictionary
 
-**Status:** GENERATED · **Source of truth:** `server/src/db/schema/` · **Sources as of:** 2026-12-26
+**Status:** GENERATED · **Source of truth:** `server/src/db/schema/` · **Sources as of:** 2026-12-28
 
-Every column of every table, 5599 in total.
+Every column of every table, 5600 in total.
 
 ## `organizations`
 
@@ -1083,12 +1083,14 @@ What a vehicle was put in, and when (MM-04, `drizzle/0088_fuel_logs.sql`). A rec
 | `status` | varchar(16) | NOT NULL | — | 'active' | — |
 | `vehicle_type` | varchar(16) | nullable | — | — | — |
 | `plate_key` | varchar(32) | nullable | — | — | — |
+| `plate_canon` | varchar(32) | nullable | — | — | — |
 | `duplicate_of_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
 
 | Index | Unique | Columns |
 | --- | --- | --- |
 | `vehicles_org_idx` | no | orgId, branchId |
 | `vehicles_org_plate_idx` | yes | orgId, plateKey |
+| `vehicles_org_plate_canon_idx` | no | orgId, plateCanon |
 | `vehicles_org_vin_idx` | yes | orgId, vin |
 | `vehicles_org_id_key` | yes | orgId, id |
 
@@ -1493,6 +1495,7 @@ Tread measurements — append-only. A trigger refuses UPDATE and DELETE, the aud
 | `job_cards_org_idx` | no | orgId, branchId, status |
 | `job_cards_tech_idx` | no | orgId, assignedTechId |
 | `job_cards_appointment_idx` | no | orgId, appointmentId |
+| `job_cards_customer_visit_idx` | no | orgId, customerId, createdAt |
 | `job_cards_stage_clock_idx` | no | orgId, stageEnteredAt |
 | `job_cards_redoes_idx` | no | orgId, redoesJobCardId |
 

@@ -8,6 +8,7 @@ import {
   Field,
   Form,
   FormErrorSummary,
+  PlateField,
   useUnsavedChangesGuard,
   useZodForm,
   VIN_CHECK_DIGIT_MESSAGE,
@@ -17,6 +18,7 @@ import { useToast } from '@/components/ui/Toast'
 import { useCreate, useUpdate, useDelete, type RowOf } from '@/data/useCollection'
 import { useServerSearch } from '@/data/useServerSearch'
 import { usePreferences } from '@/providers/PreferencesProvider'
+import { checkPlate } from '@/lib/plate'
 import { normalizeVin, vinAcceptable } from '@/lib/vin'
 import { NoWritesNotice, asPatch, refuseDemoWrite, repositoryMessage, rowId, serverFieldError } from './writes'
 
@@ -69,10 +71,13 @@ function vehicleForm(
    *  the check digit is enforced on a VIN being entered or changed, which is
    *  when a misread or a typo can still be caught at the source. */
   savedVin = '',
+  /** The plate already on the record, left alone for the same reason. */
+  savedPlate = '',
 ) {
-  return z
+  const fields = z
     .object({
       plate: z.string(),
+      plateOther: z.boolean(),
       makeModel: z.string(),
       ownerRef: z.string(),
       mileage: z.string().refine((v) => v.trim() === '' || KILOMETRES.test(v.trim()), {
@@ -85,12 +90,14 @@ function vehicleForm(
         }),
       status: z.string(),
     })
+  return checkPlate(fields, 'plate', [savedPlate])
     .transform((values) => {
       const owner = values.ownerRef ? ownerOf(values.ownerRef) : undefined
       const mileage = values.mileage.replace(/,/g, '').trim()
       const vin = normalizeVin(values.vin)
       return {
         plate: values.plate.trim(),
+        ...(values.plateOther ? { plateOther: true } : {}),
         makeModel: values.makeModel.trim(),
         mileageKm: mileage ? Number(mileage) : 0,
         status: values.status || 'active',
@@ -152,7 +159,10 @@ export function VehicleFormModal({
   }
   for (const owner of results) known.current.set(owner.value, owner)
 
-  const schema = useMemo(() => vehicleForm((ref) => known.current.get(ref), vehicle?.vin ?? ''), [vehicle?.vin])
+  const schema = useMemo(
+    () => vehicleForm((ref) => known.current.get(ref), vehicle?.vin ?? '', vehicle?.plate ?? ''),
+    [vehicle?.vin, vehicle?.plate],
+  )
 
   // Read from the record, not from the list — the list is asynchronous and the
   // form's initial values are captured once, at mount.
@@ -162,6 +172,7 @@ export function VehicleFormModal({
     schema,
     initial: {
       plate: vehicle?.plate ?? '',
+      plateOther: false,
       makeModel: vehicle?.make ?? '',
       ownerRef: initialOwner,
       mileage: vehicle?.mileageKm !== undefined ? String(vehicle.mileageKm) : (vehicle?.mileage ?? '').replace(/[^\d]/g, ''),
@@ -273,7 +284,7 @@ export function VehicleFormModal({
       <NoWritesNotice />
       <Form form={form}>
         <FormErrorSummary />
-        <Field name="plate" label="Plate" required placeholder={t('RUH 4821')} />
+        <PlateField required />
         <Field name="makeModel" label="Make & Model" required placeholder={t('Toyota Camry 2022')} />
         <Field
           name="ownerRef"

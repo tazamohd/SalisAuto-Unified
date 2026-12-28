@@ -132,7 +132,7 @@ describe('sending the approval link', () => {
      * `vehicles.customer_id` and writes no party row, so a card opened for the
      * car with no customer named got none, and the link had no phone. */
     const ownerId = await customer('+966500000191')
-    const vehicle = await send('POST', '/vehicles', { plate: `OWN ${ulid().slice(-6)}`, makeModel: 'Toyota Camry 2022', customerId: ownerId })
+    const vehicle = await send('POST', '/vehicles', { plate: `OWN ${ulid().slice(-6)}`, plateOther: true, makeModel: 'Toyota Camry 2022', customerId: ownerId })
     expect(vehicle.statusCode, vehicle.body).toBe(201)
     const vehicleId = (vehicle.json() as { _id: string })._id
 

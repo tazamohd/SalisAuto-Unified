@@ -119,6 +119,7 @@ async function openCard(): Promise<Card> {
   const customerId = (customer.json() as { _id: string })._id
   const vehicle = await send('POST', '/vehicles', 'advisor', {
     plate: `FF${stamp.slice(-8)}`,
+    plateOther: true,
     makeModel: 'Toyota Camry 2022',
     customerId,
     mileageKm: 48213,
