@@ -104,6 +104,7 @@ const GROUP_TITLES: Record<string, string> = {
   crmtasks: 'CRM Tasks',
   error404: 'Error 404',
   hrpayroll: 'HR Payroll',
+  'hr-reports': 'HR Reports',
   obddiagnostics: 'OBD Diagnostics',
   oemintegrations: 'OEM Integrations',
   otpverification: 'OTP Verification',

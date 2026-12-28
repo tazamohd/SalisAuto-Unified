@@ -15,7 +15,6 @@ export const PILOT_SCREENS: ReadonlySet<string> = new Set([
   'VehicleDetail',
   'JobCards',
   'JobCardDetail',
-  'JobDetail',
   'TechnicianPortal.JobDetail',
   'WorkshopEstimate',
   'Estimates',

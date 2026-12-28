@@ -98,7 +98,10 @@ export async function createTemplate(tx: Tx, principal: Principal, input: ShiftT
   const branchId = input.branchId === undefined && !wholeOrganisation(principal) ? principal.branchId : (input.branchId ?? null)
   if (branchId === null) {
     if (!wholeOrganisation(principal)) {
-      throw forbidden('Only someone who runs the whole organisation can add a template for every branch.')
+      throw forbidden({
+        en: 'Only someone who runs the whole organisation can add a template for every branch.',
+        ar: 'لا يضيف قالبًا لكل الفروع إلا من يدير المنشأة كلها.',
+      })
     }
   } else {
     await requireBranch(tx, principal, branchId)
@@ -120,7 +123,10 @@ async function writableTemplate(tx: Tx, principal: Principal, id: string): Promi
   const row = await repo.lockTemplate(tx, principal.orgId, id)
   if (!row) throw notFound('Shift template')
   if (row.branchId === null && !wholeOrganisation(principal)) {
-    throw forbidden('This template serves every branch. Only someone who runs the whole organisation can change it.')
+    throw forbidden({
+      en: 'This template serves every branch. Only someone who runs the whole organisation can change it.',
+      ar: 'هذا القالب مستخدم في كل الفروع، ولا يغيّره إلا من يدير المنشأة كلها.',
+    })
   }
   return row
 }

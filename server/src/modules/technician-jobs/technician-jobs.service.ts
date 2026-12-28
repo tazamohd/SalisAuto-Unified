@@ -25,6 +25,7 @@
  */
 import type { Principal, Tx } from '../../db/tenant'
 import { forbidden } from '../../http/errors'
+import { NOT_LINKED_TO_TECHNICIAN } from '../../http/refusals'
 import { NOT_OPEN_STATUSES, countAssignedJobs, findTechnicianByUser } from './technician-jobs.repository'
 
 /** The technician's job summary: the one assigned count, and what it covers. */
@@ -48,7 +49,7 @@ export interface TechnicianJobSummary {
 export async function jobSummary(tx: Tx, principal: Principal): Promise<TechnicianJobSummary> {
   const technician = await findTechnicianByUser(tx, principal.userId)
   if (!technician) {
-    throw forbidden('This account is not linked to a technician record.')
+    throw forbidden(NOT_LINKED_TO_TECHNICIAN)
   }
   const counts = await countAssignedJobs(tx, technician.id)
   return {

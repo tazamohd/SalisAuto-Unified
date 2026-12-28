@@ -171,6 +171,22 @@ describe('raising a request', () => {
     expect(res.statusCode, res.body).toBe(400)
   })
 
+  it('takes the catalogue part’s own name as the description when a SKU is chosen', async () => {
+    /* A technician may type any wording — "Air filter" — and bind the request
+     * to a brake-pad SKU. The row then used to say one thing in words and
+     * another in its SKU (RP10); the description now follows the catalogue
+     * part, whose name is what the issue step checks it against. */
+    const res = await raise(await asSaeed(), {
+      jobCardId: saeed.jobId,
+      description: 'Air filter',
+      partSku: part.sku,
+      qty: 1,
+      reason: 'Worn below limit on inspection',
+    })
+    expect(res.statusCode, res.body).toBe(201)
+    expect(res.json()).toMatchObject({ description: 'Brake pads — front', partSku: part.sku, status: 'requested' })
+  })
+
   it('needs a quantity and a reason', async () => {
     const noReason = await raise(await asSaeed(), { jobCardId: saeed.jobId, description: 'Oil filter', qty: 1 })
     expect(noReason.statusCode).toBe(400)
@@ -290,6 +306,50 @@ describe('issuing through the inventory ledger', () => {
     const res = await call('POST', `/part-requests/${created.id}/issue`, await asStorekeeper(), { partId: otherPart.id })
     expect(res.statusCode, res.body).toBe(422)
     /* Nothing was booked: the shelf is as it was and no ledger row landed. */
+    expect(await onHand()).toBe(before)
+    expect(await movementsFor(created.code)).toHaveLength(0)
+  })
+
+  it('refuses an issue when the description names another part than the SKU, and books nothing', async () => {
+    /* The staging shape of JPR-01KW5E: an approved request whose description
+     * reads "Air filter" while its SKU is the brake pads'. Issuing either half
+     * would guess which one the technician meant, so the issue is refused
+     * until the request is corrected or declined and raised again. */
+    await setApprovers(['manager'])
+    const created = await raiseOnSaeedsJob(1)
+    expect((await call('POST', `/part-requests/${created.id}/approve`, await asManager(), {})).statusCode).toBe(200)
+    await asPlatform((tx) =>
+      tx.execute(sql`update job_part_requests set description = 'Air filter' where id = ${created.id}`),
+    )
+
+    const before = await onHand()
+    const res = await call('POST', `/part-requests/${created.id}/issue`, await asStorekeeper(), {})
+    expect(res.statusCode, res.body).toBe(422)
+    expect(res.json()).toMatchObject({
+      error: {
+        code: 'rule_violated',
+        field: 'partId',
+        message:
+          'This request describes a different part from the SKU it carries, so it cannot be issued. Correct the request, or decline it and raise it again for the right part.',
+      },
+    })
+    expect(await onHand()).toBe(before)
+    expect(await movementsFor(created.code)).toHaveLength(0)
+    const [stored] = await asPlatform((tx) => tx.select().from(jobPartRequests).where(eq(jobPartRequests.id, created.id)))
+    expect(stored!.status).toBe('approved')
+  })
+
+  it('refuses an issue that chose another part by its SKU text, and books nothing', async () => {
+    await setApprovers(['manager'])
+    const created = await raiseOnSaeedsJob(1)
+    expect((await call('POST', `/part-requests/${created.id}/approve`, await asManager(), {})).statusCode).toBe(200)
+
+    const before = await onHand()
+    /* The storekeeper types the oil filter's SKU where the request names the
+     * brake pads, and the server resolves it to the other part. */
+    const res = await call('POST', `/part-requests/${created.id}/issue`, await asStorekeeper(), { partId: otherPart.sku })
+    expect(res.statusCode, res.body).toBe(422)
+    expect(res.json()).toMatchObject({ error: { code: 'rule_violated', field: 'partId' } })
     expect(await onHand()).toBe(before)
     expect(await movementsFor(created.code)).toHaveLength(0)
   })

@@ -1,10 +1,11 @@
 import { Navigate, useLocation } from 'react-router'
 import { useEffect, type ReactNode } from 'react'
 import { useSession } from '@/providers/SessionProvider'
-import { AppShell } from '@/components/shell/AppShell'
+import { TechnicianShell } from '@/components/shell/TechnicianShell'
 import { CustomerAppShell } from '@/components/shell/CustomerAppShell'
 import type { Shell } from '@/screens/registry'
 import { PILOT_SCREENS } from '@/lib/pilot-screens'
+import { technicianVersionOf } from '@/lib/technician-routes'
 
 /** Guards an operational route.
  *
@@ -44,7 +45,7 @@ export function RequireAccess({
   /** Which chrome to render inside.
    *
    *  Three meanings, and they are deliberately distinct: omitted is the
-   *  operational shell, `null` is no chrome at all, and a component is whatever
+   *  operational shell (the technician's own shell for a technician), `null` is no chrome at all, and a component is whatever
    *  the owning domain supplies. The last one exists because `PortalShell`,
    *  `PublicShell` and `KioskShell` are not built yet — a string union naming
    *  them would be a file every portal and website agent had to edit at the
@@ -53,7 +54,7 @@ export function RequireAccess({
    *  frame and bottom tab bar, not the operational shell. */
   shell?: 'app' | 'customer-app' | Shell | null
 }) {
-  const { signedIn, canScreen, featureOff, status, expired, mustChangePassword } = useSession()
+  const { role, signedIn, canScreen, featureOff, status, expired, mustChangePassword } = useSession()
   const location = useLocation()
 
   /* Marks the document while a pilot-flow screen is open so the phone
@@ -92,12 +93,21 @@ export function RequireAccess({
   if (featureOff(screen)) {
     return <Navigate to="/unauthorized" replace />
   }
+  /* A technician gets their own version of the pages that have one (RT5).
+   * After the checks above, and only onto a page they may open, so nothing
+   * opens or closes for anyone. */
+  const own = role === 'technician' ? technicianVersionOf(location.pathname) : undefined
+  if (own && canScreen(own.screen) && !featureOff(own.screen)) {
+    return <Navigate to={{ pathname: own.route, search: location.search, hash: location.hash }} replace />
+  }
   const Chrome = resolveShell(shell)
   return Chrome ? <Chrome>{children}</Chrome> : <>{children}</>
 }
 
 function resolveShell(shell: 'app' | 'customer-app' | Shell | null | undefined): Shell | null {
-  if (shell === undefined || shell === 'app') return AppShell
+  /* The operational shell, or the technician's own for a technician (RT5):
+   * chosen here once, not route by route. */
+  if (shell === undefined || shell === 'app') return TechnicianShell
   if (shell === 'customer-app') return CustomerAppShell
   return shell
 }

@@ -88,6 +88,33 @@ describe('censorValue — the replacement itself', () => {
     expect(censorValue('Bearer abc', ['req', 'headers', 'authorization'])).toBe('[redacted]')
   })
 
+  it('redacts a bearer token carried as a path segment and keeps the route', () => {
+    expect(censorValue('/api/v1/public/estimates/01JTOKEN.abcdef/sign', ['path'])).toBe(
+      '/api/v1/public/estimates/[redacted]/sign',
+    )
+    expect(censorValue('/api/v1/auth/invite/01JINVITE.secret/accept', ['path'])).toBe(
+      '/api/v1/auth/invite/[redacted]/accept',
+    )
+    expect(censorValue('/api/v1/public/waiting-room/wr-secret', ['path'])).toBe(
+      '/api/v1/public/waiting-room/[redacted]',
+    )
+    expect(censorValue('/api/v1/public/vehicle-history/vh-secret', ['url'])).toBe(
+      '/api/v1/public/vehicle-history/[redacted]',
+    )
+  })
+
+  it('redacts a token path segment and a query string together', () => {
+    expect(
+      censorValue('/api/v1/public/estimates/01JTOKEN.abcdef?token=query-secret', ['path']),
+    ).toBe('/api/v1/public/estimates/[redacted]?[redacted]')
+  })
+
+  it('redacts a token path segment inside an absolute URL too', () => {
+    expect(
+      censorValue('https://app.salisauto.app/api/v1/auth/invite/01JINVITE.secret', ['url']),
+    ).toBe('https://app.salisauto.app/api/v1/auth/invite/[redacted]')
+  })
+
   it('reads the last path segment, so a nested req.url is still a URL key', () => {
     expect(censorValue('/api/v1/jobs?q=secret', ['req', 'url'])).toBe('/api/v1/jobs?[redacted]')
   })
@@ -183,8 +210,10 @@ describe('the logger as constructed for production', () => {
     )
 
     const [line] = lines()
-    expect(line!.req.url).toBe('/api/v1/auth/invite/01JCHALLENGE.483921')
+    expect(line!.req.url).toBe('/api/v1/auth/invite/[redacted]')
     expect(line!.req.id).toBe('req-1')
+    expect(JSON.stringify(line)).not.toContain('01JCHALLENGE')
+    expect(JSON.stringify(line)).not.toContain('483921')
     expect(JSON.stringify(line)).not.toContain('next=/dashboard')
     expect(JSON.stringify(line)).not.toContain('Bearer leaked')
   })
@@ -203,5 +232,31 @@ describe('the logger as constructed for production', () => {
     const everything = JSON.stringify(lines())
     expect(everything).not.toContain('999111')
     expect(everything).toContain('/probe')
+  })
+
+  it('keeps a token path segment out of the automatic request log', async () => {
+    const { app, lines } = capturing()
+    app.get('/api/v1/public/estimates/:token/sign', async () => ({ ok: true }))
+    await app.ready()
+
+    const response = await app.inject({
+      method: 'GET',
+      url: '/api/v1/public/estimates/01JAPPROVAL.secret123/sign',
+    })
+    expect(response.statusCode).toBe(200)
+
+    const everything = JSON.stringify(lines())
+    expect(everything).not.toContain('01JAPPROVAL')
+    expect(everything).not.toContain('secret123')
+    expect(everything).toContain('/api/v1/public/estimates/[redacted]/sign')
+  })
+
+  it('redacts a token path segment in a `path` binding', async () => {
+    const { app, lines } = capturing()
+    app.log.warn({ path: '/api/v1/public/waiting-room/wr-secret' }, 'refused')
+
+    const [line] = lines()
+    expect(line!.path).toBe('/api/v1/public/waiting-room/[redacted]')
+    expect(JSON.stringify(line)).not.toContain('wr-secret')
   })
 })

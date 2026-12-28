@@ -117,6 +117,22 @@ const schema = z.object({
   WEBAUTHN_RP_NAME: z.string().default('SALIS AUTO'),
 })
 
+/** Development/test OTP transports must not run where real customers are.
+ *  `log` writes every code to the server log; `memory` keeps codes only in
+ *  process memory for the test suite. Neither belongs in `production` or
+ *  `delivery`, where a code is a live credential. */
+export function assertOtpTransportAllowed(
+  config: { OTP_TRANSPORT: string },
+  appEnv: string,
+): void {
+  if (config.OTP_TRANSPORT !== 'log' && config.OTP_TRANSPORT !== 'memory') return
+  if (appEnv !== 'production' && appEnv !== 'delivery') return
+  throw new Error(
+    `OTP_TRANSPORT=${config.OTP_TRANSPORT} is a development/test transport and cannot run with APP_ENV=${appEnv}. ` +
+      'Set OTP_TRANSPORT=live or leave it unset.',
+  )
+}
+
 export interface AuthConfig extends z.infer<typeof schema> {
   accessTokenTtlSeconds: number
   refreshTokenTtlSeconds: number

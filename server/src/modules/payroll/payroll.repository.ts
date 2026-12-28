@@ -6,7 +6,7 @@
  *  Each function takes the caller's `tx` (opened by `withTenant()`) and
  *  returns rows, or `undefined` when nothing matched.
  */
-import { and, eq, isNull, sql } from 'drizzle-orm'
+import { and, eq, inArray, isNull, sql } from 'drizzle-orm'
 import { employees, payrollLines, payrollRuns } from '../../db/schema'
 import type { Tx } from '../../db/tenant'
 
@@ -131,6 +131,24 @@ export async function sumLiveLines(tx: Tx, runId: string) {
     .from(payrollLines)
     .where(and(eq(payrollLines.payrollRunId, runId), isNull(payrollLines.deletedAt)))
   return totals
+}
+
+/** Column sums of the live lines of several runs, one row per run that has
+ *  any. Feeds the run list's read: a draft run's listed totals are its lines'
+ *  totals, while a posted run keeps the frozen columns its posting wrote. */
+export async function sumLiveLinesByRun(tx: Tx, runIds: readonly string[]) {
+  if (runIds.length === 0) return []
+  return tx
+    .select({
+      payrollRunId: payrollLines.payrollRunId,
+      gross: sql<string>`coalesce(sum(${payrollLines.grossHalalas}), 0)`,
+      allowances: sql<string>`coalesce(sum(${payrollLines.allowancesHalalas}), 0)`,
+      deductions: sql<string>`coalesce(sum(${payrollLines.deductionsHalalas}), 0)`,
+      net: sql<string>`coalesce(sum(${payrollLines.netHalalas}), 0)`,
+    })
+    .from(payrollLines)
+    .where(and(inArray(payrollLines.payrollRunId, [...runIds]), isNull(payrollLines.deletedAt)))
+    .groupBy(payrollLines.payrollRunId)
 }
 
 /** Moves the run to `posted` with its frozen totals, only if it is still at

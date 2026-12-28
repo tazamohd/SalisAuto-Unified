@@ -14,13 +14,14 @@ import type { FastifyInstance } from 'fastify'
 import { withTenant, type Principal } from '../../db/tenant'
 import { principalOf } from '../../http/context'
 import { forbidden } from '../../http/errors'
+import { WORKSHOP_FLOOR_STAFF_ONLY } from '../../http/refusals'
 import { requirePermission } from '../../security/permissions'
 import type { RouteDeps } from '../collections'
 import * as board from '../../modules/technician-board/technician-board.service'
 
 function requireStaff(principal: Principal): void {
   if (principal.scope === 'self' || principal.scope === 'external') {
-    throw forbidden('The workshop floor is read by workshop staff.')
+    throw forbidden(WORKSHOP_FLOOR_STAFF_ONLY)
   }
 }
 

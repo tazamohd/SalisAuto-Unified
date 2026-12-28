@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
+import { isCrNumber, normalizeCrNumber } from '@contract/primitives'
 import { cn } from '@/lib/cn'
 import { Icon } from '@/components/ui/Icon'
 import { Input } from '@/components/ui/Input'
@@ -104,7 +105,7 @@ export function validateRegister(values: {
   if (!values.email.trim()) errors.email = 'Please enter your email address.'
   else if (!EMAIL_RE.test(values.email.trim())) errors.email = 'Please enter a valid email address.'
   if (!values.phone.trim()) errors.phone = 'Please enter your phone number.'
-  if (values.crNumber?.trim() && !/^\d{10}$/.test(values.crNumber.trim()))
+  if (values.crNumber?.trim() && !isCrNumber(values.crNumber))
     errors.crNumber = 'The commercial registration number is 10 digits.'
   if (!values.password) errors.password = 'Please enter a password.'
   else if (values.password.length < MIN_PASSWORD_LENGTH)
@@ -164,13 +165,14 @@ export function Register() {
     setErrors(found)
     if (Object.keys(found).length > 0) return
 
+    const sentCr = normalizeCrNumber(crNumber)
     setBusy(true)
     const result = await register({
       name,
       email,
       password,
       phone,
-      ...(crNumber.trim() ? { crNumber: crNumber.trim() } : {}),
+      ...(sentCr ? { crNumber: sentCr } : {}),
       organizationName: organizationName.trim() || undefined,
       organizationKind: kind,
     })
@@ -195,7 +197,7 @@ export function Register() {
 
     /* The number was only checked here. Hand it to the registration form so the
      * business does not type it twice; the claim is made when that form is sent. */
-    if (crNumber.trim()) writeSession(STORAGE_KEYS.pendingCrNumber, crNumber.trim())
+    if (sentCr) writeSession(STORAGE_KEYS.pendingCrNumber, sentCr)
     else clearSession(STORAGE_KEYS.pendingCrNumber)
     toast.show({
       title: t('Account created'),

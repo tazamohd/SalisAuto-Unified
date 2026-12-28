@@ -253,7 +253,10 @@ export function registerDocumentExpiryRoutes(app: FastifyInstance, deps: RouteDe
  *  routes turn them away. */
 function requireStaff(principal: Principal): void {
   if (principal.scope === 'self' || principal.scope === 'external') {
-    throw forbidden('Document expiry is a workshop staff view.')
+    throw forbidden({
+      en: 'Document expiry is a workshop staff view.',
+      ar: 'صفحة انتهاء صلاحية المستندات مخصصة لموظفي الورشة.',
+    })
   }
 }
 
