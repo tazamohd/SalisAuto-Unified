@@ -62,6 +62,8 @@ describe('SAL-17 — the legal links in registration', () => {
       expect(checkbox.contains(terms)).toBe(false)
       expect(checkbox.contains(privacy)).toBe(false)
       expect(checkbox).toHaveAttribute('aria-checked', 'false')
+    /* A screen reader hears what is agreed to, not half a sentence. */
+    expect(checkbox).toHaveAccessibleName(/^I have read and agree to the Terms & Conditions.*Privacy Policy$/)
     }
   })
 
@@ -83,6 +85,8 @@ describe('SAL-17 — the legal links in registration', () => {
     expect(checkbox.contains(terms)).toBe(false)
     expect(checkbox.contains(privacy)).toBe(false)
     expect(checkbox).toHaveAttribute('aria-checked', 'false')
+    /* A screen reader hears what is agreed to, not half a sentence. */
+    expect(checkbox).toHaveAccessibleName(/^I have read and agree to the Terms & Conditions.*Privacy Policy$/)
   })
 
   it('clicking a legal link does not tick the consent box', async () => {
@@ -101,6 +105,8 @@ describe('SAL-17 — the legal links in registration', () => {
      * reading the document is not agreeing to it. */
     await user.click(terms)
     expect(checkbox).toHaveAttribute('aria-checked', 'false')
+    /* A screen reader hears what is agreed to, not half a sentence. */
+    expect(checkbox).toHaveAccessibleName(/^I have read and agree to the Terms & Conditions.*Privacy Policy$/)
 
     /* And the box still works on its own. */
     await user.click(checkbox)
@@ -112,6 +118,8 @@ describe('SAL-17 — the legal links in registration', () => {
     renderWithProviders(<Register />, { role: 'owner', route: '/register' })
     const { checkbox } = consentBlock()
     expect(checkbox).toHaveAttribute('aria-checked', 'false')
+    /* A screen reader hears what is agreed to, not half a sentence. */
+    expect(checkbox).toHaveAccessibleName(/^I have read and agree to the Terms & Conditions.*Privacy Policy$/)
     const label = screen.getByText('I have read and agree to the')
     expect(within(label).queryByRole('link')).toBeNull()
   })
