@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { isCrNumber, isVatNumber, normalizeCrNumber, normalizeVatNumber } from '@contract/primitives'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 import { Icon } from '@/components/ui/Icon'
@@ -50,8 +51,8 @@ function ProfileCard({ profile, canEdit }: { profile: OrgTaxProfile; canEdit: bo
   const [saving, setSaving] = useState(false)
   const [problem, setProblem] = useState<string | null>(null)
 
-  const vatValid = vat.trim() === '' || /^3\d{13}3$/.test(vat.trim())
-  const crValid = cr.trim() === '' || /^\d{10}$/.test(cr.trim())
+  const vatValid = vat.trim() === '' || isVatNumber(vat)
+  const crValid = cr.trim() === '' || isCrNumber(cr)
 
   const save = async () => {
     if (!organizationProfile || !name.trim() || !vatValid || !crValid) return
@@ -61,8 +62,8 @@ function ProfileCard({ profile, canEdit }: { profile: OrgTaxProfile; canEdit: bo
       await organizationProfile.saveProfile({
         name: name.trim(),
         nameAr: nameAr.trim() || null,
-        vatNumber: vat.trim() || null,
-        crNumber: cr.trim() || null,
+        vatNumber: normalizeVatNumber(vat),
+        crNumber: normalizeCrNumber(cr),
       })
       await client.invalidateQueries({ queryKey: ['organization'] })
       /* The e-invoicing onboarding reads these numbers through GET /zatca/status. */

@@ -21,7 +21,7 @@
  *  Amounts here are **halalas**, matching the database. `ROLE_META.limitSar` is
  *  in SAR, which is why the conversion happens in one place.
  */
-import { ROLE_META, formatSar, type RoleId } from '@salis/contract'
+import { ROLE_META, formatSar, type LocalizedMessage, type RoleId } from '@salis/contract'
 import { granted, type ModuleId } from './actions'
 
 /** Approval ceiling in halalas. `null` = unlimited, `0` = may not approve. */
@@ -35,11 +35,16 @@ export function ceilingHalalas(role: string): number | null {
   return meta.limitSar === null ? null : meta.limitSar * 100
 }
 
+/** `formatSar`'s figure with the currency said in Arabic. */
+const inRiyals = (sar: string) => sar.replace(' SAR', ' ر.س')
+
 export interface ApprovalDecision {
   allowed: boolean
   ceilingHalalas: number | null
   /** Why it was refused, in the words the screen should show. */
   message?: string
+  /** The same reason for the reader, in both languages. */
+  messages?: LocalizedMessage
   /** `authority` means no grant at all; `ceiling` means escalate to someone
    *  senior. A screen that conflates them sends the user to ask for a
    *  permission that would not have helped. */
@@ -85,18 +90,26 @@ export function approvalDecision(
       ceilingHalalas: 0,
       reason: 'ceiling',
       message: `The ${role} role may decide on ${module} but may not approve an amount.`,
+      messages: {
+        en: 'Your role may decide on this, but may not approve an amount.',
+        ar: 'يسمح دورك باتخاذ القرار هنا، لكنه لا يسمح باعتماد مبلغ.',
+      },
     }
   }
   if (ceiling === null || amountHalalas === undefined || amountHalalas <= ceiling) {
     return { allowed: true, ceilingHalalas: ceiling }
   }
+  const amount = formatSar(amountHalalas)
+  const limit = formatSar(ceiling)
   return {
     allowed: false,
     ceilingHalalas: ceiling,
     reason: 'ceiling',
-    message:
-      `${formatSar(amountHalalas)} is above this role's ceiling of ${formatSar(ceiling)}. ` +
-      'It must be escalated.',
+    message: `${amount} is above this role's ceiling of ${limit}. It must be escalated.`,
+    messages: {
+      en: `${amount} is above your approval limit of ${limit}. Ask someone with a higher limit to approve it.`,
+      ar: `المبلغ ${inRiyals(amount)} أعلى من حد الاعتماد المسموح لك وهو ${inRiyals(limit)}. اطلب الاعتماد ممن له حد أعلى.`,
+    },
   }
 }
 

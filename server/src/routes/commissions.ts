@@ -62,7 +62,7 @@ export function registerCommissionRoutes(app: FastifyInstance, deps: RouteDeps):
     }
     const input = parsed.data
     if (input.employeeId && payHidden(principal)) {
-      throw forbidden('Your role cannot see salaries, so it cannot set one employee’s commission.', { en: 'Your role cannot see salaries, so it cannot set one employee’s commission.', ar: 'دورك لا يطّلع على الرواتب، لذا لا يمكنه تحديد عمولة موظف بعينه.' })
+      throw forbidden({ en: 'Your role cannot see salaries, so it cannot set one employee’s commission.', ar: 'دورك لا يطّلع على الرواتب، لذا لا يمكنه تحديد عمولة موظف بعينه.' })
     }
 
     const row = await withTenant(deps.db, principal, (tx) =>
@@ -87,7 +87,7 @@ export function registerCommissionRoutes(app: FastifyInstance, deps: RouteDeps):
      * on a rule that is one employee's, which `updateRule` refuses. */
     const { rateBps, fixedHalalas, employeeId, type } = parsed.data
     if (payHidden(principal) && [rateBps, fixedHalalas, employeeId, type].some((value) => value !== undefined)) {
-      throw forbidden('Your role cannot see salaries, so it cannot change a commission amount.', { en: 'Your role cannot see salaries, so it cannot change a commission amount.', ar: 'دورك لا يطّلع على الرواتب، لذا لا يمكنه تغيير مبلغ العمولة.' })
+      throw forbidden({ en: 'Your role cannot see salaries, so it cannot change a commission amount.', ar: 'دورك لا يطّلع على الرواتب، لذا لا يمكنه تغيير مبلغ العمولة.' })
     }
 
     const row = await withTenant(deps.db, principal, (tx) =>

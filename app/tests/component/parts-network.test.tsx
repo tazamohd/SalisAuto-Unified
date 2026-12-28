@@ -292,6 +292,22 @@ describe('Parts Network — past the first page', () => {
     await waitFor(() => expect(figure('Network Members')).toBe(activeMembers.page.total))
   })
 
+  it('reports open incoming requests as their own figure, matching the incoming list', async () => {
+    await seedRequest({ partName: 'Incoming Counted Request', direction: 'incoming', status: 'open' })
+    renderWithProviders(<PartsNetworkDashboard />, { role: 'procurement' })
+    await screen.findByRole('group', { name: 'Incoming Requests' })
+
+    const openIncoming = await repository.partsNetworkRequests.list({
+      filter: { direction: 'incoming', status: 'open' },
+      pageSize: 1,
+    })
+    await waitFor(() => expect(figure('Incoming Requests')).toBe(openIncoming.page.total))
+    expect(screen.getByRole('link', { name: 'Incoming Requests' })).toHaveAttribute(
+      'href',
+      '/parts-network/incoming?status=open'
+    )
+  })
+
   it('opens the list the figure counts, with the same filter', async () => {
     renderWithProviders(<PartsNetworkDashboard />, { role: 'procurement' })
     await screen.findByRole('group', { name: 'Open Requests' })

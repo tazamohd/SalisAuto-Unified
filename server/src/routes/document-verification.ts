@@ -61,7 +61,10 @@ const MODULE = 'vehicles'
  *  workshop's records, read and checked by its staff. */
 function requireStaff(principal: Principal): void {
   if (principal.scope === 'self' || principal.scope === 'external') {
-    throw forbidden('Vehicle and driver documents are a workshop staff view.')
+    throw forbidden({
+      en: 'Vehicle and driver documents are a workshop staff view.',
+      ar: 'مستندات المركبات والسائقين مخصصة لموظفي الورشة.',
+    })
   }
 }
 

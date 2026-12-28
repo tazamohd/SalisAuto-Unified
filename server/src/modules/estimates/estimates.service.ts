@@ -469,7 +469,7 @@ export async function approveEstimate(
    * must stand behind an estimate nobody heard the customer accept
    * through their own device. */
   if (before.customerSignedByUserId && before.customerSignedByUserId === principal.userId) {
-    throw forbidden(SIGNED_BY_APPROVER.en, SIGNED_BY_APPROVER)
+    throw forbidden(SIGNED_BY_APPROVER)
   }
 
   const after = await repo.approveAtVersion(tx, before.id, before.version, principal.userId)
