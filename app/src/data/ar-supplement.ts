@@ -4448,7 +4448,7 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "Scheduled jobs": "المهام المجدولة",
   "Database": "قاعدة البيانات",
   "The alert routes and this screen ship in every build. What the operator configures is the sink, the external checks and the named on-call roster.":
-    "مسارات التنبيه وهذاcreen part of every build. ما يضبطه المشغّل هو الوجهة والفحوص الخارجية وقائمة المستجيبين المسمّاة.",
+    "مسارات التنبيه وهذه الشاشة موجودة في كل إصدار. ما يضبطه المشغّل هو الوجهة والفحوص الخارجية وقائمة المستجيبين المسمّاة.",
   "An absent page or an absent scrape is not a missing feature: this screen separates the code that ships from the configuration an operator turns on.":
     "غياب صفحة أو غياب التقاط ليس نقصًا في الميزة: هذه الشاشة تفصل الشيفرة المضمّنة عن الإعداد الذي يشغّله المشغّل.",
 
