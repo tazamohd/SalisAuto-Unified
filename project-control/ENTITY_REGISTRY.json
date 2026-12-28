@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-27",
+  "generatedAt": "2026-12-28",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -75049,6 +75049,7 @@
         "TS-APP-TESTS-COMPONENT-STAGEPROGRESSBAR-TEST-TSX",
         "TS-APP-TESTS-UNIT-GENERATED-TABLES-TEST-TS",
         "TS-SERVER-TESTS-COLLECTIONS-CRM-BULK-TEST-TS",
+        "TS-SERVER-TESTS-HTTP-CONTEXT-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-09-TEST-TS"
       ]
     },

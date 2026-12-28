@@ -8,7 +8,7 @@ import type { FastifyInstance } from 'fastify'
 import type { Database } from '../db/client'
 import type { Env } from '../env'
 import { memoryAlerts, unconfiguredAlerts, type MemoryAlerts, type SecurityAlertSink } from './alerts'
-import { loadAuthConfig, type AuthConfig } from './config'
+import { assertOtpTransportAllowed, loadAuthConfig, type AuthConfig } from './config'
 import { memoryTransport, transportFor, type MemoryTransport, type OtpTransport } from './otp'
 import { buildProviders, type Providers } from './providers'
 import { registerAuthRoutes } from './routes'
@@ -70,6 +70,9 @@ export interface BuildAuthOptions {
 
 export function buildAuth(options: BuildAuthOptions): AuthModule {
   const config = loadAuthConfig()
+  /* A test override (`options.transport`) is allowed; the deployment's own
+   * configured transport is held to the environment rule. */
+  if (!options.transport) assertOtpTransportAllowed(config, options.env.APP_ENV)
   const signer = createTokenSigner({
     secret: options.env.JWT_SECRET ?? '',
     issuer: options.env.JWT_ISSUER,

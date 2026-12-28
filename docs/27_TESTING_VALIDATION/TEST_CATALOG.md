@@ -12,7 +12,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-12-28
 
-1411 spec files containing 13366 test cases.
+1413 spec files containing 13379 test cases.
 
 ## What this document claims, and what it does not
 
@@ -22,7 +22,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
-| UNIT_OR_API | 1019 | 9721 | Handler behaviour, repository seam, presentation |
+| UNIT_OR_API | 1021 | 9734 | Handler behaviour, repository seam, presentation |
 | E2E | 165 | 1004 | Whole journeys through the browser, including content assertions |
 | FINANCIAL_INTEGRITY | 89 | 955 | Money arithmetic, VAT, invoice and payment consistency |
 | CONTRACT | 68 | 768 | The shared rule functions both sides depend on |
@@ -35,7 +35,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Surface | Suites | Cases |
 | --- | --- | --- |
-| server | 474 | 6005 |
+| server | 476 | 6018 |
 | app | 701 | 5816 |
 | browser | 184 | 1136 |
 
@@ -1183,6 +1183,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `server/tests/history-read.test.ts` | UNIT_OR_API | 6 | manager, owner, supplier, qc |
 | `server/tests/hr-timesheet-summary.test.ts` | UNIT_OR_API | 8 | owner, hr, technician |
 | `server/tests/hr.test.ts` | UNIT_OR_API | 12 | hr, technician, advisor, accountant |
+| `server/tests/http-context.test.ts` | UNIT_OR_API | 2 | — |
 | `server/tests/identity-area.test.ts` | UNIT_OR_API | 9 | technician, manager, advisor, owner |
 | `server/tests/identity-callbacks.test.ts` | UNIT_OR_API | 17 | — |
 | `server/tests/identity-keys.test.ts` | UNIT_OR_API | 14 | owner, frontdesk, advisor, technician, customer |
@@ -1243,7 +1244,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `server/tests/list-count-ceiling.test.ts` | UNIT_OR_API | 4 | owner |
 | `server/tests/list-filter-ids.test.ts` | UNIT_OR_API | 4 | owner |
 | `server/tests/load-test.test.ts` | UNIT_OR_API | 9 | — |
-| `server/tests/logger-redaction.test.ts` | UNIT_OR_API | 15 | — |
+| `server/tests/logger-redaction.test.ts` | UNIT_OR_API | 20 | — |
 | `server/tests/login-lockout.test.ts` | UNIT_OR_API | 12 | — |
 | `server/tests/loop-tables-isolation.test.ts` | SECURITY | 6 | superadmin, owner, manager, technician, customer, supplier, parts |
 | `server/tests/loyalty.test.ts` | UNIT_OR_API | 23 | owner, manager, advisor, technician, customer |
@@ -1255,6 +1256,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `server/tests/messaging-email.test.ts` | UNIT_OR_API | 20 | manager, owner, parts, accountant |
 | `server/tests/messaging-msegat.test.ts` | UNIT_OR_API | 16 | — |
 | `server/tests/messaging-smsgate.test.ts` | UNIT_OR_API | 15 | — |
+| `server/tests/messaging-transport-guard.test.ts` | UNIT_OR_API | 6 | test |
 | `server/tests/messaging-twilio.test.ts` | UNIT_OR_API | 24 | — |
 | `server/tests/metrics.test.ts` | UNIT_OR_API | 6 | owner |
 | `server/tests/mfa-sso.test.ts` | UNIT_OR_API | 11 | owner, technician, manager |
