@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1410,
-    "cases": 13365,
+    "suites": 1411,
+    "cases": 13372,
     "byKind": {
-      "INVENTORY_INTEGRITY": 507,
+      "INVENTORY_INTEGRITY": 504,
       "ACCESSIBILITY": 22,
       "E2E": 1003,
       "FINANCIAL_INTEGRITY": 955,
       "SECURITY": 365,
-      "UNIT_OR_API": 9718,
+      "UNIT_OR_API": 9728,
       "DATA_FIDELITY": 27,
       "CONTRACT": 768
     }
@@ -15632,7 +15632,6 @@
         "narrows the list by search",
         "shows a read-only notice instead of Send Request for a role without create",
         "reports the count the server holds for each figure, not the rows on screen",
-        "reports open incoming requests as their own figure, matching the incoming list",
         "opens the list the figure counts, with the same filter",
         "finds an incoming request that sits after 25 outgoing ones",
         "pages the outgoing requests by the server\\'s total, and page two is not page one",
@@ -15674,17 +15673,17 @@
         "keeps the row actions reachable in the request cards at 390px",
         "hides the send action from a role without network create, on the phone too"
       ],
-      "caseCount": 48,
+      "caseCount": 47,
       "touches": [
-        {
-          "method": null,
-          "path": "/parts-network/incoming",
-          "norm": "parts-network/incoming"
-        },
         {
           "method": null,
           "path": "/parts-network/requests",
           "norm": "parts-network/requests"
+        },
+        {
+          "method": null,
+          "path": "/parts-network/incoming",
+          "norm": "parts-network/incoming"
         },
         {
           "method": null,
@@ -18764,15 +18763,13 @@
         "approves through the server",
         "declines only with a reason",
         "issues an approved request from stock with its SKU, and shows a stock refusal",
-        "fixes the SKU of a named request, and refuses to issue one whose wording names another part",
-        "issues the named part for a request whose wording matches the catalogue",
         "says the queue needs a live server on the fixture build",
         "shows one section at a time on a pill rail, with counts",
         "keeps all four sections and the two-column form on a desktop",
         "keeps the loading, empty and no-API states on a phone",
         "says so on a phone when the read fails"
       ],
-      "caseCount": 15,
+      "caseCount": 13,
       "touches": [],
       "touchesRoles": [
         "technician",
@@ -22657,16 +22654,24 @@
       "surface": "app",
       "describes": [
         "the live leave list",
-        "the decision, gated on hr:a"
+        "the decision, gated on hr:a",
+        "filing a leave request, gated on hr:c",
+        "leaveDays"
       ],
       "cases": [
         "lists a request with employee, type, dates, days and status",
         "filters the list by status",
         "approves a submitted request",
         "requires a reason to reject, then posts it",
-        "hides the decision from a role without the approve grant"
+        "hides the decision from a role without the approve grant",
+        "offers the form to hr, lists employees who have not left, and submits the inclusive days",
+        "refuses a reversed range: the end date must be on or after the start date",
+        "keeps the form closed to a view-only role without hr:c",
+        "reports a refusal from the server and leaves the form open",
+        "draws the form in Arabic, right to left",
+        "counts calendar days inclusively and refuses a reversed or malformed range"
       ],
-      "caseCount": 5,
+      "caseCount": 11,
       "touches": [],
       "touchesRoles": [
         "hr",
@@ -22736,6 +22741,43 @@
       "touchesRoles": [
         "hr",
         "manager"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-HR-REPORTS-TEST-TSX",
+      "file": "app/tests/hr-reports.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "HR Reports",
+        "HR Reports access and hidden pay",
+        "HR Reports on a phone in Arabic"
+      ],
+      "cases": [
+        "counts the headcount from the server, over every row",
+        "shows the payroll runs with the totals the server froze on them",
+        "shows a hidden pay figure as hidden, never as a zero",
+        "shows the recorded time the server totalled",
+        "shows a draft run with the totals the server summed from its lines",
+        "shows the empty state when no payroll run exists yet",
+        "shows the error state with a retry when the headcount read fails",
+        "opens for the roles that hold hr:v and is refused to the rest",
+        "hides pay from a role the salary rule hides it from, never showing zero",
+        "draws the headcount tiles two-up, the runs as cards and the Arabic labels"
+      ],
+      "caseCount": 10,
+      "touches": [],
+      "touchesRoles": [
+        "hr",
+        "owner",
+        "manager",
+        "accountant",
+        "advisor",
+        "technician",
+        "qc",
+        "frontdesk",
+        "parts",
+        "callcenter"
       ]
     },
     {
@@ -30365,20 +30407,16 @@
       "kind": "INVENTORY_INTEGRITY",
       "surface": "contract",
       "describes": [
-        "nextMovingAverageCost",
-        "partRequestDescriptionMatches"
+        "nextMovingAverageCost"
       ],
       "cases": [
         "adopts the receipt cost when an empty part has no valuation basis",
         "averages known existing stock and a stated inbound cost",
         "rounds a fractional halala to the nearest whole halala",
         "does not invent a cost for existing stock whose value is unknown",
-        "leaves the existing basis unchanged across a negative-stock receipt",
-        "treats the same part name typed with different case, spacing or punctuation as a match",
-        "refuses a description that names a different part from the SKU it carries",
-        "never matches an empty description or an empty part name"
+        "leaves the existing basis unchanged across a negative-stock receipt"
       ],
-      "caseCount": 8,
+      "caseCount": 5,
       "touches": [],
       "touchesRoles": []
     },
@@ -53850,7 +53888,6 @@
         "records a request on the technician’s own job, with the job and technician read from the records",
         "refuses another technician’s job as not found, and a delivered job as a rule",
         "refuses a SKU that is not a part this organization carries",
-        "takes the catalogue part’s own name as the description when a SKU is chosen",
         "needs a quantity and a reason",
         "is a technician’s act: a manager is not a technician here",
         "refuses every decision while D-096 is unset, and names the open decision",
@@ -53861,8 +53898,6 @@
         "cannot issue an unapproved request, and books nothing trying",
         "reduces on-hand by the request’s quantity through one `out` ledger row, once",
         "refuses to issue a part the request does not name, and books nothing",
-        "refuses an issue when the description names another part than the SKU, and books nothing",
-        "refuses an issue that chose another part by its SKU text, and books nothing",
         "refuses an issue when the part the request names has left the catalogue, and books nothing",
         "obeys the stock rule: more than is on hand is refused and the request stays approved",
         "needs inventory:e — a manager-approved request is not issued by a technician",
@@ -53872,7 +53907,7 @@
         "gives the queue to staff, with the approval configuration, and 404s another tenant",
         "refuses an unknown status filter"
       ],
-      "caseCount": 24,
+      "caseCount": 21,
       "touches": [
         {
           "method": "POST",
@@ -55194,7 +55229,7 @@
         "adds one line per active employee, each from that employee\\'s salary",
         "leaves an employee who is not active off the roster",
         "pays an employee who joins the roster and drops one who leaves it",
-        "leaves the run\\'s totals at zero and freezes them from the lines when it is posted",
+        "keeps the stored totals at zero while draft, reads its lines\\' sums, and freezes them on posting",
         "refuses a posted run",
         "refuses a run that already carries lines",
         "refuses a role without the edit grant, and drafts nothing",
@@ -55241,6 +55276,11 @@
           "norm": "payroll/runs/*"
         },
         {
+          "method": "GET",
+          "path": "/api/v1/payroll/runs",
+          "norm": "payroll/runs"
+        },
+        {
           "method": "POST",
           "path": "/api/v1/payroll/runs/:id/post",
           "norm": "payroll/runs/*/post"
@@ -55253,9 +55293,9 @@
       ],
       "touchesRoles": [
         "hr",
+        "manager",
         "technician",
-        "owner",
-        "manager"
+        "owner"
       ]
     },
     {

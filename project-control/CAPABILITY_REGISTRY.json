@@ -48,8 +48,8 @@
   ],
   "totals": {
     "capabilities": 18,
-    "screensMapped": 474,
-    "screensTotal": 474,
+    "screensMapped": 475,
+    "screensTotal": 475,
     "endpointsMapped": 1675,
     "endpointsTotal": 1675
   },
@@ -1675,9 +1675,10 @@
         "API-PATCH-TRAINING-SESSIONS-ID-ENROLMENTS-ENROLMENTID",
         "API-GET-WORKSHOP-TECHNICIANS-BOARD"
       ],
-      "screenCount": 22,
+      "screenCount": 23,
       "screens": [
         "D-HRPayroll",
+        "D-HRReports",
         "D-TechnicianKB",
         "D-Technicians",
         "D-TechnicianSchedule",
@@ -1700,7 +1701,7 @@
         "F-144",
         "F-208"
       ],
-      "dataBackedScreens": 20,
+      "dataBackedScreens": 21,
       "entities": [
         "employees",
         "leaveRequests",

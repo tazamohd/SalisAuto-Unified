@@ -7,12 +7,12 @@
     "steps": 33,
     "screensOnJourneys": 51,
     "screenCalls": 105,
-    "screensInScopeLedger": 474,
+    "screensInScopeLedger": 475,
     "endpointsInRegistry": 1675,
     "excludedScreens": 77,
-    "supportingMvpScreens": 256,
+    "supportingMvpScreens": 257,
     "notOnJourneys": {
-      "mvpScreensNotOnAJourney": 256,
+      "mvpScreensNotOnAJourney": 257,
       "full": 139,
       "reference": 28
     }
@@ -284,6 +284,7 @@
     {
       "capability": "CAP-HR",
       "screens": [
+        "D-HRReports",
         "D-TechnicianKB",
         "D-Certifications",
         "F-092",

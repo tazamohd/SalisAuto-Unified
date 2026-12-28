@@ -65130,6 +65130,7 @@
       "rlsEnabled": true,
       "tests": [
         "TS-APP-TESTS-HR-FIXTURE-TEST-TSX",
+        "TS-APP-TESTS-HR-LEAVE-REQUESTS-TEST-TSX",
         "TS-APP-TESTS-HR-ROSTER-WEEK-TEST-TS",
         "TS-APP-TESTS-READ-EMPTY-STATES-TEST-TSX",
         "TS-SERVER-TESTS-DATA-IMPORT-TEST-TS",
@@ -65467,7 +65468,9 @@
         "REL-PAYROLL-LINES-PAYROLL-RUN-ID"
       ],
       "rlsEnabled": true,
-      "tests": []
+      "tests": [
+        "TS-APP-TESTS-HR-REPORTS-TEST-TSX"
+      ]
     },
     {
       "id": "ENT-PAYROLL-LINES",
