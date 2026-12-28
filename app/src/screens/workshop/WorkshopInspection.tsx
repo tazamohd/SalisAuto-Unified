@@ -1,6 +1,6 @@
 import { useMemo, useRef, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
-import { isArrivalWalkaround } from '@contract'
+import { isArrivalWalkaround, rules } from '@contract'
 import { Icon } from '@/components/ui/Icon'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { PlateTag } from '@/components/ui/PlateTag'
@@ -19,6 +19,8 @@ import { useSession } from '@/providers/SessionProvider'
 import { MAX_PAGE_SIZE, queryKeys, useCollection, useEntity, useUpdate, type RowOf } from '@/data/useCollection'
 import type { InspectionMeasurement } from '@/data/repository'
 import { ChosenJob } from './ChosenJob'
+import { ComplaintPanel } from './ComplaintPanel'
+import { StageGap } from './StageGap'
 import { StageNotice, stageBusy, stageLabel } from './StageNotice'
 import { StageTrail } from './StageFrame'
 import { useJobStage } from './useJobStage'
@@ -68,12 +70,13 @@ function InspectionForJob() {
    * role without the grant; `stage.mayAdvance` still carries the live-API
    * half of the check for roles that hold it. */
   const { can } = useSession()
-  const mayInspect = can('jobcards', 'e')
   const isMobile = useIsMobile()
   const toast = useToast()
   const client = useQueryClient()
   const stage = useJobStage()
   const job = stage.job
+  const cancelled = job?.st === 'cancelled'
+  const mayInspect = can('jobcards', 'e') && !cancelled
   const jobRef = job?._id ?? job?.id ?? ''
 
   const { vehicle } = useJobVehicle(job)
@@ -272,6 +275,17 @@ function InspectionForJob() {
     />
   )
 
+  /* Only once the findings have loaded: before that every point looks missing. */
+  const gap =
+    job?.stage === 'inspection' && !cancelled && findingsQuery.data && !findingsQuery.isError ? (
+      <StageGap
+        stage={stage}
+        to="estimate"
+        missing={rules.missingInspectionPoints(findings)}
+        options={{ then: '/workshop-estimate' }}
+      />
+    ) : null
+
   const buildEstimate = mayInspect ? (
     <Button
       variant="primary"
@@ -325,6 +339,8 @@ function InspectionForJob() {
 
       <StageNotice stage={stage} />
 
+      {job ? <ComplaintPanel complaint={job.complaint} reportedIssues={job.reportedIssues} /> : null}
+
       {/* The saved-findings read's states (BLK-013 pack U): a failure offers
         * the retry, and a job nobody has inspected yet says so rather than
         * presenting an unticked checklist as a result. */}
@@ -351,6 +367,7 @@ function InspectionForJob() {
         <>
           {checklist}
           {evidence}
+          {gap}
           {buildEstimate ? <BottomActionBar>{buildEstimate}</BottomActionBar> : null}
         </>
       ) : (
@@ -359,6 +376,7 @@ function InspectionForJob() {
           <aside className="flex min-w-0 flex-[1_1_320px] flex-col gap-6">
             <ResultPanel counts={counts} checked={checked} total={total} findingByKey={findingByKey} />
             {evidence}
+            {gap}
             {buildEstimate}
           </aside>
         </div>

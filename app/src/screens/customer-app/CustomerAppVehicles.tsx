@@ -1,3 +1,4 @@
+import { CustomerOwnPortal } from '@/components/shell/CustomerOwnPortal'
 import { Card } from '@/components/ui/Card'
 import { PlateTag } from '@/components/ui/PlateTag'
 import { KpiCard } from '@/components/ui/KpiCard'
@@ -51,6 +52,14 @@ function AggregateNote() {
 }
 
 export function CustomerAppVehicles() {
+  return (
+    <CustomerOwnPortal>
+      <CustomerAppVehiclesRecords />
+    </CustomerOwnPortal>
+  )
+}
+
+function CustomerAppVehiclesRecords() {
   const { t } = usePreferences()
   const isMobile = useIsMobile()
   const { data, isLoading, isError, error, refetch } = usePagedCollection('vehicles')

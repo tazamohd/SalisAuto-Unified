@@ -126,7 +126,7 @@ test('a technician times, ticks, photographs and hands over a job from My jobs',
   }
 
   /* Pause with a reason, and resume. */
-  const timer = page.getByRole('region', { name: 'Job Timer' })
+  const timer = page.getByRole('region', { name: 'Job Timer', exact: true })
   await expect(timer).toContainText('Running · of 4:30 h estimated')
   await timer.getByRole('group', { name: 'Pause reason' }).getByRole('button', { name: 'Prayer' }).click()
   await expect(timer).toContainText('Paused for')

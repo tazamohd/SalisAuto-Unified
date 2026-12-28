@@ -81,7 +81,7 @@ export function ControlTracker() {
   const { data: parts = [], isLoading: pL } = useCollection('parts')
   const { data: appointments = [], isLoading: aL } = useCollection('appointments')
 
-  const activeJobs = jobs.filter((j) => j.st !== 'delivered' && j.st !== 'completed')
+  const activeJobs = jobs.filter((j) => j.st !== 'delivered' && j.st !== 'completed' && j.st !== 'cancelled')
   const occupiedBays = BAY_DATA.filter((b) => b.status === 'active' || b.status === 'waiting').length
   const lowStockParts = parts.filter((p) => p.stock <= p.reorder)
 
@@ -423,8 +423,8 @@ function PartsView({
   parts,
   lowStock,
 }: {
-  parts: readonly { name: string; sku: string; stock: number; reorder: number; price: string }[]
-  lowStock: readonly { name: string; sku: string; stock: number; reorder: number; price: string }[]
+  parts: readonly { name: string; sku: string; stock: number; reorder: number; price: string | null }[]
+  lowStock: readonly { name: string; sku: string; stock: number; reorder: number; price: string | null }[]
 }) {
   const { t } = usePreferences()
 
@@ -481,7 +481,7 @@ function PartsView({
                 </div>
                 <div className="mt-1 flex items-center justify-between text-[11px] text-muted">
                   <span>{t('Reorder at')} {part.reorder}</span>
-                  <span dir="ltr" className="font-mono">{moneyText(part.price)}</span>
+                  {part.price == null ? null : <span dir="ltr" className="font-mono">{moneyText(part.price)}</span>}
                 </div>
               </div>
             </Card>

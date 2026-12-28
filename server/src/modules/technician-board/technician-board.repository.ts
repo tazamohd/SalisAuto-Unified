@@ -59,7 +59,7 @@ export function boardTechnicians(tx: Tx, orgId: string): Promise<BoardTechnician
             from ${jobCards} c
             join ${serviceBays} sb on sb.id = c.bay_id and sb.org_id = c.org_id and sb.deleted_at is null
            where c.org_id = t.org_id and c.assigned_tech_id = t.id
-             and c.deleted_at is null and c.stage in (${FLOOR})
+             and c.deleted_at is null and c.status <> 'cancelled' and c.stage in (${FLOOR})
            order by sb.code
            limit 1
         ) b on true

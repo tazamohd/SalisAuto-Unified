@@ -155,6 +155,16 @@ describe('Invoices board', () => {
     expect(within(second).getByText('ZATCA: pending clearance')).toBeInTheDocument()
   })
 
+  it('links to the receivables page only for a role that can open it', async () => {
+    const { Invoices } = await import('@/screens/finance/Invoices')
+    const { unmount } = renderScreen(Invoices, { role: 'accountant' })
+    expect(await screen.findByRole('button', { name: 'Accounts Receivable' })).toBeInTheDocument()
+    unmount()
+    renderScreen(Invoices, { role: 'advisor' })
+    await screen.findByRole('heading', { level: 1 })
+    expect(screen.queryByRole('button', { name: 'Accounts Receivable' })).toBeNull()
+  })
+
   it('reads invoiced today from the server summary for today, not from the rows', async () => {
     issuedToday.data = { ...SERVER_SUMMARY, invoicedHalalas: 432_100 }
     const { Invoices } = await import('@/screens/finance/Invoices')
@@ -189,11 +199,11 @@ describe('Invoices board', () => {
     expect(within(valueSlot('Outstanding')).getByText('Needs the live server')).toBeInTheDocument()
   })
 
-  it('says collected today and the credit note are not available, instead of a zero', async () => {
+  it('says collected today is not available, instead of a zero', async () => {
     const { Invoices } = await import('@/screens/finance/Invoices')
     renderScreen(Invoices, { role: 'owner' })
     expect(
-      screen.getByText('Collected today and the credit note are not available yet'),
+      screen.getByText('Collected today is not available yet'),
     ).toBeInTheDocument()
     expect(screen.queryByText(/Collected today$/)).not.toBeInTheDocument()
   })
@@ -217,7 +227,7 @@ describe('Invoices board', () => {
     const { Invoices } = await import('@/screens/finance/Invoices')
     renderScreen(Invoices, { role: 'owner', language: 'ar' })
     expect(
-      screen.getByText(arabic('Collected today and the credit note are not available yet')),
+      screen.getByText(arabic('Collected today is not available yet')),
     ).toBeInTheDocument()
   })
 })

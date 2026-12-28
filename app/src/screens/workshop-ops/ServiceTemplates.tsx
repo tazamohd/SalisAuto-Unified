@@ -7,7 +7,7 @@ import { StatusChip } from '@/components/ui/StatusChip'
 import { DataTable, type Column } from '@/components/ui/DataTable'
 import { Icon } from '@/components/ui/Icon'
 import { Modal } from '@/components/ui/Modal'
-import { Money } from '@/components/ui/Money'
+import { MaybeHiddenMoney } from '@/components/ui/Money'
 import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { MobileCardHeader, MobileCardRow, MobilePageHeader } from '@/components/shell/MobileShell'
 import { useIsMobile } from '@/lib/useMediaQuery'
@@ -15,7 +15,6 @@ import { isLive, type RepositoryError } from '@/data/repository'
 import { useCollection, type RowOf } from '@/data/useCollection'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
-import { fromHalalas } from '@/screens/finance/money'
 import { fetchCannedJobLines, type CannedJobLineRow } from '@/screens/workshop/canned-job-api'
 import { AbsentNote, Section, ServerTotalsNote } from './OpsKit'
 import { opsApi } from './ops-api'
@@ -57,7 +56,7 @@ function TemplateLines({ id }: { id: string }) {
             {rtl && line.descriptionAr ? line.descriptionAr : line.description}
             <span className="text-muted">{` · ${t(line.kind === 'labour' ? 'Labour' : 'Part')} × ${line.qty}`}</span>
           </span>
-          <Money sar={fromHalalas(line.unitPriceHalalas)} className="text-xs text-body" />
+          <MaybeHiddenMoney halalas={line.unitPriceHalalas} className="text-xs text-body" />
         </li>
       ))}
     </ul>
@@ -107,7 +106,7 @@ export function ServiceTemplates() {
     { header: 'Template', cell: (row) => <span className="font-medium text-heading">{name(row)}</span> },
     { header: 'Category', cell: (row) => row.category ?? <span className="text-muted">{t('Uncategorised')}</span> },
     { header: 'Lines', cell: (row) => String(row.lineCount), className: 'text-end' },
-    { header: 'List Price', cell: (row) => <Money sar={fromHalalas(row.priceHalalas)} /> },
+    { header: 'List Price', cell: (row) => <MaybeHiddenMoney halalas={row.priceHalalas} /> },
     { header: 'Status', cell: activeBadge },
   ]
 
@@ -176,7 +175,7 @@ export function ServiceTemplates() {
               <>
                 <MobileCardHeader title={name(row)} trailing={activeBadge(row)} />
                 <MobileCardRow label={t('Lines')} value={String(row.lineCount)} />
-                <MobileCardRow label={t('List Price')} value={<Money sar={fromHalalas(row.priceHalalas)} />} />
+                <MobileCardRow label={t('List Price')} value={<MaybeHiddenMoney halalas={row.priceHalalas} />} />
               </>
             )}
           />

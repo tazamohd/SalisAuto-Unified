@@ -25,6 +25,14 @@ export type { DateRange } from './finance-reports.repository'
 /** The scopes `r_branch` does not narrow to one branch. */
 const WHOLE_ORG_SCOPES: ReadonlySet<DataScope> = new Set(['platform', 'all', 'org'])
 
+/** The issued credit and debit notes of a range, by the day each was issued. */
+async function notesOf(tx: Tx, range: DateRange, timeZone: string) {
+  return {
+    credit: await repo.creditNoteOutputVat(tx, range, timeZone),
+    debit: await repo.debitNoteOutputVat(tx, range, timeZone),
+  }
+}
+
 /** What happened in a dated period, each figure by its own date: notes by the
  *  day the note was issued, cash by the day it was paid.
  *
@@ -48,9 +56,9 @@ export async function periodActivity(
   range: DateRange,
   invoicedHalalas: number,
   timeZone: string,
+  notes?: Awaited<ReturnType<typeof notesOf>>,
 ) {
-  const credit = await repo.creditNoteOutputVat(tx, range, timeZone)
-  const debit = await repo.debitNoteOutputVat(tx, range, timeZone)
+  const { credit, debit } = notes ?? (await notesOf(tx, range, timeZone))
   const readCash = WHOLE_ORG_SCOPES.has(principal.scope) ? repo.customerCash : repo.customerCashForBranch
   const cash = hasPermission(principal, 'payments', 'v') ? await readCash(tx, range) : null
   return {
@@ -117,12 +125,13 @@ export async function invoiceSummary(tx: Tx, principal: Principal, range: DateRa
   }
   /* Only for a dated request over whole sales. A status picks out invoices, and
    * a note or a payment has no invoice status to match; a customer reading
-   * their own invoices is not shown the workshop's cash position. */
+   * their own invoices is not shown the workshop's cash position. The same
+   * holds for the notes' VAT, dated request or not. */
+  const wholeSales = status === null && principal.scope !== 'self'
+  const notes = wholeSales ? await notesOf(tx, range, timeZone) : null
   const dated = range.from !== null || range.to !== null
   const period =
-    dated && status === null && principal.scope !== 'self'
-      ? await periodActivity(tx, principal, range, totals.invoiced, timeZone)
-      : null
+    dated && notes ? await periodActivity(tx, principal, range, totals.invoiced, timeZone, notes) : null
 
   return {
     range,
@@ -132,7 +141,11 @@ export async function invoiceSummary(tx: Tx, principal: Principal, range: DateRa
     count: num(totals?.count),
     invoicedHalalas: num(totals?.invoiced),
     subtotalHalalas: num(totals?.subtotal),
+    /** VAT on the invoices alone. */
     vatHalalas: num(totals?.vat),
+    /** Output VAT as the VAT return nets it: that, plus issued debit notes less
+     *  issued credit notes. Null where notes cannot be placed, as `period` is. */
+    outputVatHalalas: notes ? num(totals?.vat) + num(notes.debit?.output_vat) - num(notes.credit?.output_vat) : null,
     discountHalalas: num(totals?.discount),
     paidHalalas: num(totals?.paid),
     creditedHalalas: num(totals?.credited),

@@ -1,8 +1,10 @@
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it } from 'vitest'
 import { cleanup, screen } from '@testing-library/react'
 import { TechnicianPortal } from '@/screens/portals/TechnicianPortal'
 import { TechnicianPortalJobDetail } from '@/screens/portals/TechnicianPortalJobDetail'
 import { JOBS, APPOINTMENTS } from '@/data/generated/tables'
+import { repository, type JobRow } from '@/data/repository'
+import { removeFixtureRows, seedFixtureRows } from '@/data/repository/mock'
 import { renderWithProviders } from './helpers/render'
 
 /** The technician's two screens, against the fixture repository — the build
@@ -127,5 +129,40 @@ describe('TechnicianPortalJobDetail', () => {
     expect(screen.getByText(/not reached the repair bay yet/)).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /Mark Repair Complete/ })).toBeNull()
     expect(screen.queryByRole('button', { name: /Pass Quality Check/ })).toBeNull()
+  })
+
+  describe('the complaint and the inspection', () => {
+    const JOB = { id: 'JC-COMPLAINT', cust: 'Sara', veh: 'Kia Cerato 2021', svc: 'diagnostics', st: 'in_progress', pr: 'high' }
+    const show = (row: Record<string, unknown>) => {
+      seedFixtureRows(repository.jobs, [{ ...JOB, ...row } as unknown as JobRow])
+      renderWithProviders(<TechnicianPortalJobDetail />, {
+        route: `/technician-portal/job-detail?id=${JOB.id}`,
+        role: 'technician',
+      })
+    }
+    afterEach(() => removeFixtureRows(repository.jobs, (row) => row.id === JOB.id))
+
+    it("shows the customer's own words and opens the inspection at that stage", async () => {
+      show({ stage: 'inspection', complaint: 'Noise from the front left wheel', reportedIssues: 'Brakes also feel soft' })
+      expect(await screen.findByText('Noise from the front left wheel')).toBeInTheDocument()
+      expect(screen.getByText('Brakes also feel soft')).toBeInTheDocument()
+      expect(screen.getByRole('link', { name: 'Continue inspection' })).toHaveAttribute(
+        'href',
+        `/workshop-inspection?id=${JOB.id}`
+      )
+      expect(screen.queryByText(/service desk/)).toBeNull()
+    })
+
+    it('shows one text once when both fields hold it', async () => {
+      show({ stage: 'repair', complaint: 'Noise when braking', reportedIssues: ' Noise when braking ' })
+      expect(await screen.findAllByText(/Noise when braking/)).toHaveLength(1)
+    })
+
+    it('links to no inspection before or after that stage', async () => {
+      show({ stage: 'estimate', complaint: 'Noise when braking' })
+      expect(await screen.findByText('Noise when braking')).toBeInTheDocument()
+      expect(screen.queryByRole('link', { name: 'Continue inspection' })).toBeNull()
+      expect(screen.getByText(/not reached the repair bay yet/)).toBeInTheDocument()
+    })
   })
 })

@@ -5,6 +5,7 @@
  *  derived `category` (auth / data / system) the route's own docstring
  *  defines as a partition of the rows it already reads.
  */
+import { auditSentence } from '@salis/contract'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { sql } from 'drizzle-orm'
 import { ulid } from 'ulid'
@@ -61,6 +62,7 @@ interface RawAuditRow {
   source?: 'api' | 'seed' | 'job' | 'import'
   reason?: string
   ip?: string
+  after?: Record<string, unknown>
   orgId?: string
 }
 
@@ -68,10 +70,11 @@ async function insertAudit(row: RawAuditRow): Promise<string> {
   const id = ulid()
   await asOrg(row.orgId ?? SEED.orgId, async (tx) => {
     await tx.execute(sql`
-      insert into audit_log (id, org_id, actor_id, actor_role, action, entity, entity_id, source, reason, ip)
+      insert into audit_log (id, org_id, actor_id, actor_role, action, entity, entity_id, source, reason, ip, after)
       values (
         ${id}, ${row.orgId ?? SEED.orgId}, ${row.actorId}, ${row.actorRole}, ${row.action},
-        ${row.entity}, ${row.entityId}, ${row.source ?? 'api'}, ${row.reason ?? null}, ${row.ip ?? null}
+        ${row.entity}, ${row.entityId}, ${row.source ?? 'api'}, ${row.reason ?? null}, ${row.ip ?? null},
+        ${row.after ? JSON.stringify(row.after) : null}::jsonb
       )
     `)
   })
@@ -204,6 +207,76 @@ describe('GET /audit-log', () => {
     expect(res.statusCode, res.body).toBe(200)
     const body = res.json() as AuditLogBody
     expect(body.entries.some((e) => (e as { reason?: string }).reason?.includes(needle))).toBe(true)
+  })
+
+  it('?q= finds an entity by the words the screen shows, and a record by its id', async () => {
+    const entityId = `JC-${ulid()}`
+    await insertAudit({ actorId: OWNER, actorRole: 'owner', action: 'update', entity: 'job_card', entityId })
+    const owner = await token('owner', OWNER)
+    for (const term of ['job card', entityId]) {
+      const { entries } = (await get(`/audit-log?q=${encodeURIComponent(term)}&limit=200`, owner)).json() as AuditLogBody
+      expect(entries.map((e) => e.entityId), term).toContain(entityId)
+    }
+  })
+
+  it('?q= finds an entry by the sentence the screen shows, in either language, on the feed and in the file', async () => {
+    const name = `trail-${ulid()}`
+    const at = { actorId: OWNER, actorRole: 'owner' }
+    await insertAudit({ ...at, action: 'create', entity: 'session', entityId: `${name}-in` })
+    await insertAudit({ ...at, action: 'delete', entity: 'session', entityId: `${name}-out` })
+    await insertAudit({ ...at, action: 'transition', entity: 'job_card', entityId: `${name}-move` })
+    await insertAudit({ ...at, action: 'evaluate', entity: 'part', entityId: `${name}-raw` })
+    await insertAudit({ actorId: null, actorRole: 'system', action: 'pay', entity: 'invoice', entityId: `${name}-pay`, source: 'job' })
+    const owner = await token('owner', OWNER)
+    const mine = async (q: string) =>
+      ((await get(`/audit-log?limit=200&q=${encodeURIComponent(q)}`, owner)).json() as AuditLogBody).entries
+        .map((e) => e.entityId ?? '')
+        .filter((id) => id.startsWith(name))
+
+    for (const [q, suffix] of [
+      ['logged in', 'in'],
+      ['Logged  Out', 'out'],
+      [auditSentence({ action: 'create', entity: 'session' }, 'ar'), 'in'],
+      ['moved job card', 'move'],
+      [auditSentence({ action: 'transition', entity: 'job_card' }, 'ar'), 'move'],
+      ['evaluate part', 'raw'],
+      ['System recorded payment on invoice', 'pay'],
+      ['النظام سجّل دفعة على', 'pay'],
+    ] as const) {
+      expect(await mine(q), q).toEqual([`${name}-${suffix}`])
+    }
+    const file = (await get(`/audit-log/export?q=${encodeURIComponent('logged in')}`, owner)).body
+    expect(file).toContain(`${name}-in`)
+    expect(file).not.toContain(`${name}-out`)
+  })
+
+  it('leaves routine session renewals out until they are asked for, and never a reused token', async () => {
+    const renewal = `renewal-${ulid()}`
+    const reuse = `reuse-${ulid()}`
+    const login = `login-${ulid()}`
+    const other = `other-${ulid()}`
+    const row = { actorId: OWNER, actorRole: 'owner', entity: 'session' }
+    await insertAudit({ ...row, action: 'update', entityId: renewal, after: { event: 'refresh_rotated', familyId: 'f' } })
+    await insertAudit({
+      ...row, action: 'reject', entityId: reuse, reason: 'refresh_token_reuse', after: { event: 'refresh_token_reuse' },
+    })
+    await insertAudit({ ...row, action: 'create', entityId: login })
+    /* A session update that carries no event is not a renewal. */
+    await insertAudit({ ...row, action: 'update', entityId: other })
+    const owner = await token('owner', OWNER)
+    const ids = async (query: string) =>
+      ((await get(`/audit-log?limit=200${query}`, owner)).json() as AuditLogBody).entries.map((e) => e.entityId)
+
+    const listed = await ids('')
+    expect(listed).toEqual(expect.arrayContaining([reuse, login, other]))
+    expect(listed).not.toContain(renewal)
+    expect(await ids('&category=auth')).not.toContain(renewal)
+    expect(await ids('&sessionRenewals=true')).toEqual(expect.arrayContaining([renewal, reuse, login, other]))
+
+    const plain = (await get('/audit-log/export', owner)).body
+    expect(plain).not.toContain(renewal)
+    expect(plain).toContain(reuse)
+    expect((await get('/audit-log/export?sessionRenewals=true', owner)).body).toContain(renewal)
   })
 
   it('caps the result at ?limit=', async () => {

@@ -16,6 +16,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import postgres from 'postgres'
 import { ulid } from 'ulid'
 import { presetOrgDecisions, startHarness, SEED, type Harness } from './harness'
+import { recordBefore } from './stage-records'
 import { withTenant } from '../src/db/tenant'
 import { publicPrincipal } from '../src/services/approval-link-service'
 import { autoAdvanceJob } from '../src/modules/stage-gates/stage-gates.service'
@@ -44,6 +45,10 @@ function send(method: 'GET' | 'POST' | 'PATCH', url: string, token: string, body
 const move = (jobId: string, to: string, token = owner) => send('POST', `/jobs/${jobId}/transition`, token, { to })
 const stageOf = async (jobId: string) => ((await send('GET', `/jobs/${jobId}`, owner)).json() as { stage: string }).stage
 
+/** The move, with the records its gate needs made first. */
+const moveRecorded = async (jobId: string, to: string) =>
+  send('POST', `/jobs/${jobId}/transition`, owner, { to, ...(await recordBefore(harness.app, owner, jobId, to)) })
+
 /** A job card opened and walked to `stage` along legal edges, with the gates
  *  each edge needs satisfied the way a garage would satisfy them. */
 async function jobAt(stage: 'inspection' | 'estimate' | 'repair' | 'qc' | 'delivery'): Promise<{ jobId: string; customerName: string }> {
@@ -55,9 +60,9 @@ async function jobAt(stage: 'inspection' | 'estimate' | 'repair' | 'qc' | 'deliv
   })
   expect(created.statusCode, created.body).toBe(201)
   const jobId = (created.json() as { _id: string })._id
-  expect((await move(jobId, 'inspection')).statusCode).toBe(200)
+  expect((await moveRecorded(jobId, 'inspection')).statusCode).toBe(200)
   if (stage === 'inspection') return { jobId, customerName }
-  expect((await move(jobId, 'estimate')).statusCode).toBe(200)
+  expect((await moveRecorded(jobId, 'estimate')).statusCode).toBe(200)
   if (stage === 'estimate') return { jobId, customerName }
 
   const estimateId = await estimateFor(jobId, customerName)
@@ -229,7 +234,7 @@ describe('inspection → estimate waits for findings under review (D-214)', () =
       set review_status = 'supervisor_approved', supervisor_decided_by = ${SEED.systemUserId}, supervisor_decided_at = now()
       where job_card_id = ${jobId}
     `
-    expect((await move(jobId, 'estimate')).statusCode).toBe(200)
+    expect((await moveRecorded(jobId, 'estimate')).statusCode).toBe(200)
   })
 })
 

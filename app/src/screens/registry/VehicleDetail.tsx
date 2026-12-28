@@ -4,7 +4,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 import { Icon } from '@/components/ui/Icon'
-import { Money, parseSar } from '@/components/ui/Money'
+import { MaybeHiddenMoney } from '@/components/ui/Money'
 import { MonoId } from '@/components/ui/MonoId'
 import { PlateTag } from '@/components/ui/PlateTag'
 import { EmptyState, ErrorState, Loading, ReadOnlyNotice } from '@/components/ui/States'
@@ -509,7 +509,7 @@ export function VehicleDetail() {
                   <MonoId id={estimate.id} />
                   <span className="truncate text-xs text-muted">{estimate.cust}</span>
                 </span>
-                <Money sar={parseSar(estimate.amount)} className="text-[13px] font-semibold text-heading" />
+                <MaybeHiddenMoney amount={estimate.amount} className="text-[13px] font-semibold text-heading" />
                 <EstimateStatusBadge value={estimate.status} />
               </Link>
             </li>

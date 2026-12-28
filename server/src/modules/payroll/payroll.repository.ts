@@ -6,8 +6,8 @@
  *  Each function takes the caller's `tx` (opened by `withTenant()`) and
  *  returns rows, or `undefined` when nothing matched.
  */
-import { and, eq, inArray, isNull, sql } from 'drizzle-orm'
-import { employees, payrollLines, payrollRuns } from '../../db/schema'
+import { and, eq, inArray, isNull, or, sql } from 'drizzle-orm'
+import { auditLog, employees, payrollLines, payrollRuns } from '../../db/schema'
 import type { Tx } from '../../db/tenant'
 
 export type PayrollRunRecord = typeof payrollRuns.$inferSelect
@@ -117,6 +117,36 @@ export async function insertDraftLines(
       updatedBy: actor.userId,
     })),
   )
+}
+
+/** Whether `userId` ever prepared this run: created, edited or drafted it, or
+ *  added, changed or removed any of its lines. Read from the audit trail, which
+ *  each of those writes joins in its own transaction, so an edit a later one
+ *  overwrote and a line since removed still count. */
+export async function hasPreparedRun(tx: Tx, runId: string, userId: string): Promise<boolean> {
+  const linesOfRun = tx.select({ id: payrollLines.id }).from(payrollLines).where(eq(payrollLines.payrollRunId, runId))
+  const [hit] = await tx
+    .select({ id: auditLog.id })
+    .from(auditLog)
+    .where(
+      and(
+        eq(auditLog.actorId, userId),
+        or(
+          and(
+            eq(auditLog.entity, 'payroll_run'),
+            eq(auditLog.entityId, runId),
+            inArray(auditLog.action, ['create', 'update', 'bulk_update', 'draft']),
+          ),
+          and(
+            eq(auditLog.entity, 'payroll_line'),
+            inArray(auditLog.entityId, linesOfRun),
+            inArray(auditLog.action, ['create', 'update', 'bulk_update', 'delete', 'bulk_delete']),
+          ),
+        ),
+      ),
+    )
+    .limit(1)
+  return hit !== undefined
 }
 
 /** Column sums of a run's live lines, as the driver returns them (strings). */

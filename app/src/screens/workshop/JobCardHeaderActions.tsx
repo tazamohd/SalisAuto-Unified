@@ -1,12 +1,9 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
-import { useNavigate } from 'react-router'
 import { Button } from '@/components/ui/Button'
 import { Icon } from '@/components/ui/Icon'
-import { useModal } from '@/components/ui/Modal'
 import { useToast } from '@/components/ui/Toast'
-import { useDelete } from '@/data/useCollection'
-import { isLive } from '@/data/repository'
 import { usePreferences } from '@/providers/PreferencesProvider'
+import { CancelJobDialog } from './JobCancellation'
 import { MenuAction } from './StageFrame'
 import { railLabelFor, type JobRow, type JobStage } from './stages'
 
@@ -47,7 +44,7 @@ export function AdvanceButton({
 }
 
 /** The card's other actions: print it, share its link, cancel it. */
-export function JobCardMenu({ job, mayDelete }: { job: JobRow; mayDelete: boolean }) {
+export function JobCardMenu({ job, mayCancel }: { job: JobRow; mayCancel: boolean }) {
   const { t } = usePreferences()
   const [open, setOpen] = useState(false)
   const root = useRef<HTMLDivElement>(null)
@@ -87,10 +84,8 @@ export function JobCardMenu({ job, mayDelete }: { job: JobRow; mayDelete: boolea
     all[to]?.focus()
   }
 
-  const modal = useModal()
   const toast = useToast()
-  const navigate = useNavigate()
-  const remove = useDelete('jobs')
+  const [cancelling, setCancelling] = useState(false)
 
   const share = async () => {
     try {
@@ -99,26 +94,6 @@ export function JobCardMenu({ job, mayDelete }: { job: JobRow; mayDelete: boolea
       toast.show({ title: t('Link copied') })
     } catch (cause) {
       toast.show({ title: t('Could not share the link'), description: cause instanceof Error ? cause.message : String(cause), error: true })
-    }
-  }
-
-  const cancel = async () => {
-    const confirmed = await modal.confirm({
-      title: 'Cancel this job card?',
-      description: 'The job card will be removed from the active workshop queue.',
-      confirmLabel: 'Cancel job',
-      destructive: true,
-    })
-    if (!confirmed) return
-    if (!isLive) {
-      toast.show({ title: t('This screen needs the live API'), error: true })
-      return
-    }
-    try {
-      await remove.mutateAsync({ id: job._id ?? job.id })
-      navigate('/job-cards')
-    } catch (cause) {
-      toast.show({ title: t('Could not cancel the job card'), description: cause instanceof Error ? cause.message : String(cause), error: true })
     }
   }
 
@@ -153,9 +128,10 @@ export function JobCardMenu({ job, mayDelete }: { job: JobRow; mayDelete: boolea
             }}
           />
           <MenuAction icon="Share2" label="Share link" onClick={() => { setOpen(false); void share() }} />
-          {mayDelete ? <MenuAction icon="XCircle" label="Cancel job" destructive onClick={() => { setOpen(false); void cancel() }} /> : null}
+          {mayCancel ? <MenuAction icon="XCircle" label="Cancel job" destructive onClick={() => { setOpen(false); setCancelling(true) }} /> : null}
         </div>
       ) : null}
+      <CancelJobDialog job={job} open={cancelling} onClose={() => setCancelling(false)} />
     </div>
   )
 }

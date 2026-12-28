@@ -115,11 +115,11 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/brand-profile` | admin:v | explicit | — | 1 |
 | PUT | `/api/v1/brand-profile` | admin:e | explicit | — | 1 |
 | PUT | `/api/v1/brand-profile/branches/:branchId` | admin:e | explicit | — | 1 |
-| GET | `/api/v1/branded-documents` | — | explicit | — | 1 |
-| POST | `/api/v1/branded-documents` | (dynamic: MODULE_FOR_KIND[input.kind]):c | explicit | — | 1 |
-| GET | `/api/v1/branded-documents/:id/file` | (dynamic: MODULE_FOR_KIND[row.kind as BrandedKind]):? | explicit | — | 1 |
-| POST | `/api/v1/branded-documents/:id/send` | (dynamic: MODULE_FOR_KIND[row.kind as BrandedKind]):? | explicit | — | 1 |
-| POST | `/api/v1/branded-documents/preview` | (dynamic: MODULE_FOR_KIND[input.kind]):v | explicit | — | 1 |
+| GET | `/api/v1/branded-documents` | admin:v | explicit | — | 2 |
+| POST | `/api/v1/branded-documents` | (dynamic: MODULE_FOR_KIND[kind]):? | explicit | — | 2 |
+| GET | `/api/v1/branded-documents/:id/file` | (dynamic: MODULE_FOR_KIND[kind]):? | explicit | — | 1 |
+| POST | `/api/v1/branded-documents/:id/send` | (dynamic: MODULE_FOR_KIND[kind]):? | explicit | — | 1 |
+| POST | `/api/v1/branded-documents/preview` | (dynamic: MODULE_FOR_KIND[kind]):? | explicit | — | 2 |
 | GET | `/api/v1/certifications/mine` | — | explicit | — | 1 |
 | PUT | `/api/v1/crm/loyalty/settings` | settings:e | explicit | — | 1 |
 | GET | `/api/v1/dashboard-widgets` | dashboard:? | generated | — | 3 |
@@ -210,7 +210,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/notifications/export` | dashboard:? | generated | — | 5 |
 | GET | `/api/v1/org-decisions` | settings:v | explicit | — | 2 |
 | DELETE | `/api/v1/org-decisions/:key` | (dynamic: def.module):? | explicit | — | 3 |
-| PUT | `/api/v1/org-decisions/:key` | (dynamic: def.module):? | explicit | — | 15 |
+| PUT | `/api/v1/org-decisions/:key` | (dynamic: def.module):? | explicit | — | 17 |
 | GET | `/api/v1/org-settings` | settings:v | explicit | — | 5 |
 | DELETE | `/api/v1/org-settings/branches/:branchId` | settings:e | explicit | — | 2 |
 | PATCH | `/api/v1/org-settings/branches/:branchId` | settings:e | explicit | — | 2 |

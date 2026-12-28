@@ -15,6 +15,7 @@ import { MobileCardHeader, MobileCardRow, MobilePageHeader } from '@/components/
 import { PageHeader } from '@/components/ui/PageHeader'
 import { useCollection, type RowOf } from '@/data/useCollection'
 import { formatDate, todayIso } from '@/lib/formatDate'
+import { RECEIVABLE_ORDER_STATUSES, goodsReceiptPath, mayReceiveGoods } from '@/screens/network/receivable'
 import { storedDay, useWorkshopTimeZone } from '@/lib/workshopTimeZone'
 
 /** All purchase orders raised against the workshop's own suppliers (BLK-004):
@@ -42,9 +43,6 @@ const STATUS_TONE: Record<PurchaseOrder['status'], StatusTone> = {
   received: 'done',
   closed: 'neutral',
 }
-
-/** The statuses `GoodsReceipt` books a receipt against. */
-const RECEIVABLE: readonly PurchaseOrder['status'][] = ['approved', 'sent', 'receiving', 'received']
 
 const STATUS_LABEL: Record<PurchaseOrder['status'], string> = {
   draft: 'Draft',
@@ -105,7 +103,7 @@ export function PurchaseOrdersList() {
       cell: (po) => (
         <MonoId
           id={po.code}
-          to={RECEIVABLE.includes(po.status) ? `/goods-receipt/${encodeURIComponent(po.code)}` : undefined}
+          to={RECEIVABLE_ORDER_STATUSES.includes(po.status) ? goodsReceiptPath(po.code) : undefined}
         />
       ),
     },
@@ -155,6 +153,20 @@ export function PurchaseOrdersList() {
               {isOverdue(po, timeZone) ? <StatusChip tone="attention">{t('Overdue')}</StatusChip> : null}
             </span>
           </MobileCardRow>
+          {mayReceiveGoods(po.status, can) ? (
+            <Button
+              variant="secondary"
+              aria-label={`${t('Receive goods')} ${po.code}`}
+              onClick={(event) => {
+                /* The card itself opens the order. */
+                event.stopPropagation()
+                navigate(goodsReceiptPath(po.code))
+              }}
+            >
+              <Icon name="PackageCheck" size={16} />
+              {t('Receive goods')}
+            </Button>
+          ) : null}
         </>
       )}
     />

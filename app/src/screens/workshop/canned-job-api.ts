@@ -31,9 +31,24 @@ export interface CannedJobLineRow {
   descriptionAr?: string | null
   kind: string
   qty: number
-  unitPriceHalalas: number
+  /** Null for a role the prices are hidden from. */
+  unitPriceHalalas: number | null
   partSku?: string | null
   sort: number
+}
+
+/** Whether a line came with its price. Copying one that did not would write
+ *  the missing price into the estimate as zero. */
+export const isPriced = <T extends { unitPriceHalalas: number | null }>(line: T): line is T & { unitPriceHalalas: number } =>
+  line.unitPriceHalalas !== null
+
+/** A package as a list names it: with its price, for a role that is given one. */
+export function cannedJobLabel(
+  job: { name: string; nameAr: string | null; priceHalalas: number | null },
+  rtl: boolean,
+): string {
+  const name = (rtl && job.nameAr) || job.name
+  return job.priceHalalas === null ? name : `${name} · \u2066${(job.priceHalalas / 100).toFixed(2)} SAR\u2069`
 }
 
 export interface CannedJobInput {

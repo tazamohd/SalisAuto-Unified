@@ -29,14 +29,14 @@
 | --- | --- | --- |
 | Entity catalogue, data dictionary, ERDs | `server/src/db/schema/` | 304 tables |
 | Relationship catalogue | `server/src/db/schema/` | 938 relationships |
-| API reference | the route files | 1679 endpoints |
+| API reference | the route files | 1681 endpoints |
 | RBAC matrix, roles, SOD, field redaction | `packages/contract/src/rbac.ts` | 615 cells |
-| Business rules | `packages/contract/src/rules/*.ts` | 187 rules |
+| Business rules | `packages/contract/src/rules/*.ts` | 196 rules |
 | State machines | `packages/contract/src/entities/*.ts` | 107 lifecycles |
 | Isolation and policies | `server/drizzle/*.sql` | 1240 policies |
-| Test catalogue | the spec files | 1429 suites |
+| Test catalogue | the spec files | 1440 suites |
 | Screen registry view | `project-control/MASTER_REGISTRY.json` | 475 screens |
-| Capability map, requirements, traceability | all of the above | 420 requirements |
+| Capability map, requirements, traceability | all of the above | 421 requirements |
 
 `node tools/docs/check.mjs` regenerates all of it and fails if the checked-in copy differs. A generated document cannot drift from the code without breaking the build.
 

@@ -6,7 +6,7 @@
  *  (the only approval timers are the *customer* link's reminders and expiry).
  *  "Escalate" here is the **authority ladder**: an amount above a role's SAR
  *  ceiling stays in the queue flagged for that role ("Above your approval
- *  limit … — escalate to a manager", with a disabled Escalate button), and
+ *  limit … — escalate to Branch Manager", with a disabled Escalate button), and
  *  segregation of duties routes a document away from whoever raised it to a
  *  different approver. With exactly the seven seeded roles, this spec proves
  *  both halves on two requisitions raised by the storekeeper and submitted by
@@ -71,7 +71,7 @@ test.describe('WF9 — an approval that waits is escalated to the next person', 
     await expect(waiting.getByText('Requisition', { exact: true })).toBeVisible()
     await expect(waiting.getByText('Above limit')).toBeVisible()
     await expect(waiting.getByText(/Above your approval limit \(25,000\.00 SAR\)/)).toBeVisible()
-    await expect(waiting.getByText('escalate to a manager')).toBeVisible()
+    await expect(waiting.getByText('escalate to Branch Manager')).toBeVisible()
     // The row's only action is the disabled Escalate button — the queue never
     // offers a button the server would refuse.
     await expect(waiting.getByRole('button', { name: 'Escalate' })).toBeDisabled()

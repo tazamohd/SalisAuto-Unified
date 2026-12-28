@@ -192,6 +192,11 @@ describe('who sees the panel', () => {
     expect(assignBay).not.toHaveBeenCalled()
   })
 
+  it('gives a technician no bay to choose', () => {
+    render('technician')
+    expect(screen.queryByLabelText('Choose a bay')).not.toBeInTheDocument()
+  })
+
   it('is hidden on a bare check-in, where nobody chose a card', async () => {
     record.mockReturnValue({ ...idle, data: undefined })
     entity.mockReturnValue({ ...idle, data: undefined })

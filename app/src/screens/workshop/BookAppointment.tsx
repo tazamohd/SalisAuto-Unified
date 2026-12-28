@@ -1,6 +1,6 @@
 // Design: project/workshop-flow/BookAppointment.dc.html
 import { useEffect, useRef, useState } from 'react'
-import { Link, useSearchParams } from 'react-router'
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { PhoneBoard } from '@/components/shell/BoardPage'
 import { Button } from '@/components/ui/Button'
@@ -14,6 +14,7 @@ import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { AppointmentForm, seriesOutcome, type BookedSummary } from './AppointmentForm'
 import { BookingWhen } from './BookingPageLayout'
+import { callInHand } from '@/screens/call-center/call-in-hand'
 
 /** Book an appointment — the booking form as a page of its own
  *  (BookAppointment.dc.html), linked from the schedule's "Book" and back to it.
@@ -58,6 +59,9 @@ export function BookAppointment() {
   const { can } = useSession()
   const isMobile = useIsMobile()
   const [params] = useSearchParams()
+  /* The call an agent is still on, when they came here from the console. */
+  const call = callInHand(useLocation().state)
+  const navigate = useNavigate()
   const [booked, setBooked] = useState<BookedSummary | null>(null)
   /* A fresh form after "Book another": the key remounts it empty. */
   const [round, setRound] = useState(0)
@@ -143,8 +147,30 @@ export function BookAppointment() {
         </p>
       ) : null}
       <div className="mt-2 flex flex-wrap justify-center gap-2">
+        {call ? (
+          <Button
+            variant="primary"
+            onClick={() =>
+              navigate('/call-center', {
+                state: {
+                  call: {
+                    ...call,
+                    /* A booking for someone else is not this caller's. */
+                    appointment:
+                      booked.id && (!call.customer || call.customer.label === booked.customerName)
+                        ? { id: booked.id, label: `${booked.scheduledDate} ${booked.timeLabel}` }
+                        : null,
+                  },
+                },
+              })
+            }
+          >
+            <Icon name="PhoneCall" size={16} />
+            {t('Back to the call')}
+          </Button>
+        ) : null}
         <Link
-          to="/appointment-calendar"
+          to={`/appointment-calendar?date=${booked.scheduledDate}`}
           className="inline-flex h-11 items-center gap-2 rounded-lg border border-salis-blue bg-card px-5 text-sm font-semibold text-link no-underline hover:no-underline"
         >
           <Icon name="CalendarDays" size={16} />
@@ -172,14 +198,25 @@ export function BookAppointment() {
       onClose={() => undefined}
       onBooked={setBooked}
       notice={
-        nothingSetUp ? (
-          <Card>
-            <EmptyState
-              icon="Wrench"
-              title={t('No services or bays set up yet')}
-              description={t('You can still book: type the service and the bay, and set them up later in the workshop settings.')}
-            />
-          </Card>
+        nothingSetUp || call?.phone ? (
+          <>
+            {call?.phone ? (
+              <p className="m-0 flex items-center gap-2 rounded-lg border border-blue-tint-border bg-blue-tint px-4 py-3 text-sm text-blue-ink">
+                <Icon name="PhoneCall" size={15} className="flex-shrink-0" />
+                {t('Caller')}
+                <span dir="ltr" className="font-mono font-semibold">{call.phone}</span>
+              </p>
+            ) : null}
+            {nothingSetUp ? (
+              <Card>
+                <EmptyState
+                  icon="Wrench"
+                  title={t('No services or bays set up yet')}
+                  description={t('You can still book: type the service and the bay, and set them up later in the workshop settings.')}
+                />
+              </Card>
+            ) : null}
+          </>
         ) : null
       }
     />
