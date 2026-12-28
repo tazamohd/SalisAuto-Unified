@@ -118,6 +118,7 @@ import { registerDashboardWidgetRoutes } from './routes/dashboard-widgets'
 // ── BLK-013 wave 2 · pack AD ──
 import { registerVinRoutes } from './routes/vin'
 import { registerTowingRoutes } from './routes/towing'
+import { registerCustomerRegisterRoutes } from './routes/customer-register'
 import { registerVehicleHealthRoutes } from './routes/vehicle-health'
 /* ── MM-02: the expiry engine's own routes — a vehicle's papers, the alerts
  *  raised from them, and the tenant's lead times ── */
@@ -1228,6 +1229,7 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       // ── BLK-013 wave 2 · pack AD ──
       registerVinRoutes(api, { db: deps.db, vinService })
       registerTowingRoutes(api, { db: deps.db })
+      registerCustomerRegisterRoutes(api, { db: deps.db })
       registerVehicleHealthRoutes(api, { db: deps.db })
       /* ── MM-03: maintenance schedules and service-due reminders ── */
       registerMaintenanceScheduleRoutes(api, { db: deps.db, notifier })

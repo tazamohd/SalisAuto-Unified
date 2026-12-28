@@ -196,7 +196,7 @@ Evidence (2026-12-28, A015, closed 2026-12-28):
 **Port and verify Customers**
 
 - Priority / suggested owner: P2 / Unassigned
-- Status: Proposed — scope dependent
+- Status: Closed — ported and accepted (product owner, 2026-12-28)
 - Workstream / phase: Design port / 5
 - Dependencies: SET-001; SET-002; SET-004; REM-T00; SET-006; SET-007; SET-010; FIX-014; BOARD-076; BOARD-077; FIX-005; REM-T04; REM-T05; REM-T13; REM-T14
 - Source: DESIGN; OLD-TASKS BOARD-011
@@ -205,7 +205,27 @@ Candidate: `Customers` `/customers`. Identity: counterpart reported. Historical 
 
 Acceptance: Apply the shared board acceptance checklist below. Confirm identity before implementation; inspect existing work and implement only remaining gaps. Close all applicable required follow-ups or link approved deviations.
 
-- [ ] Evidence and closure disposition recorded.
+- [x] Evidence and closure disposition recorded.
+
+Evidence (2026-12-28, A015, closed 2026-12-28):
+- **Disposition:** closed. The product owner accepted the differences from the design listed below on 2026-12-28.
+- **Identity.** `Customers` at `/customers` is the board's counterpart.
+- **New read.** `GET /customer-register` and `GET /customer-register/figures` (`customers:v`), over the existing tables and behind row-level security; no migration. A part the person's role may not read (vehicles, visits, invoices, loyalty) arrives as null and is not drawn.
+- **Figures.** Customers with this month's additions, active in 90 days with their share, service due, and corporate with their vehicles. Service due opens the list narrowed to those customers.
+- **Rows.** The first car by name and plate with how many more, a company's cars as a number, the real date of the last visit, the balance still owed (orange when there is one), and tags for corporate, in shop, service due and the loyalty tier. The phone cards say the same.
+- **Search and views.** Search also reaches plates, with or without the space. The views are All, Individuals, Corporate, Service due and Owing a balance, each with its count, and the chosen one is kept in the address.
+- **New customer.** The orange action opens the page that takes a customer and their car together, which nothing linked to before.
+- **Definitions.** Balance is what is unpaid on issued invoices linked to the customer. Service due is a maintenance reminder that is due, or whose date or mileage has passed. In shop is a job card not yet delivered or cancelled. Last visit is the newest job card.
+- **Tests.** `server/tests/customer-register.test.ts`, `app/tests/component/customers-register.test.tsx`, `app/tests/component/customers-port.test.tsx`, `app/e2e/quadrants/Customers.spec.ts` (both languages, both themes), and `app/e2e/live/customers-register.spec.ts` against the real API and PostgreSQL.
+- **Differences from the design, accepted.**
+  - The Service due figure opens the list; it does not offer to send reminders to everyone at once.
+  - The workshop's own loyalty tier name is shown instead of "VIP".
+  - "Add Customer" stays beside the orange action, for someone with no car yet. A role that may not add vehicles sees only that button.
+  - Edit and Delete stay on each row. The board has only Call and Open. "Open" reads "Open profile", because "Open" alone is translated as a state in Arabic.
+  - A company opens its customer profile, not the fleet account.
+  - The import takes a CSV file, not Excel.
+  - The branch name is not shown under the title.
+  - The demo build has no invoices, visits or reminders, so it keeps two figures, three views and the lifetime spend.
 
 ### BOARD-012
 

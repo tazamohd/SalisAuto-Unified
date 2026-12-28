@@ -9,14 +9,14 @@
   ],
   "handEdit": "Never. Edit the source, then regenerate.",
   "totals": {
-    "endpoints": 1689,
+    "endpoints": 1691,
     "generated": 773,
-    "explicit": 916,
+    "explicit": 918,
     "unauthenticated": 37,
-    "withPermissionGuard": 1570,
+    "withPermissionGuard": 1572,
     "withOtherNamedGuard": 26,
     "idempotent": 22,
-    "withTests": 1685
+    "withTests": 1687
   },
   "collections": [
     {
@@ -23409,6 +23409,83 @@
       ]
     },
     {
+      "id": "API-GET-CUSTOMER-REGISTER",
+      "method": "GET",
+      "path": "/api/v1/customer-register",
+      "source": "server/src/routes/customer-register.ts",
+      "kind": "EXPLICIT",
+      "domain": "customers",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "customers",
+      "permissionAction": "v",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "customers",
+          "action": "v"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": true,
+      "contracts": [
+        "crm-loyalty.tierFor",
+        "customer-register.CustomerRegisterPage",
+        "customer-register.CustomerRegisterQuery",
+        "customer-register.CustomerRegisterRow",
+        "customer-register.customerRegisterQuery"
+      ],
+      "capability": "CAP-CUSTOMERS",
+      "tests": [
+        "TS-APP-E2E-LIVE-CUSTOMERS-REGISTER-SPEC-TS",
+        "TS-APP-E2E-LIVE-DEEP-PAGE-SPEC-TS",
+        "TS-APP-TESTS-COMPONENT-AUTH-CUSTOMER-REGISTER-TEST-TSX",
+        "TS-APP-TESTS-COMPONENT-FIND-GARAGE-MOBILE-TEST-TSX",
+        "TS-APP-TESTS-COMPONENT-OTP-ALTERNATIVES-SIGNUP-TEST-TSX",
+        "TS-APP-TESTS-COMPONENT-REGISTRATION-LEGAL-LINKS-TEST-TSX",
+        "TS-SERVER-TESTS-CUSTOMER-REGISTER-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-GET-CUSTOMER-REGISTER-FIGURES",
+      "method": "GET",
+      "path": "/api/v1/customer-register/figures",
+      "source": "server/src/routes/customer-register.ts",
+      "kind": "EXPLICIT",
+      "domain": "customers",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "customers",
+      "permissionAction": "v",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "customers",
+          "action": "v"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": false,
+      "contracts": [
+        "customer-register.ACTIVE_CUSTOMER_DAYS",
+        "customer-register.CustomerRegisterFigures"
+      ],
+      "capability": "CAP-CUSTOMERS",
+      "tests": [
+        "TS-SERVER-TESTS-CUSTOMER-REGISTER-TEST-TS"
+      ]
+    },
+    {
       "id": "API-CUSTOMERS-GET-LIST",
       "method": "GET",
       "path": "/api/v1/customers",
@@ -23456,6 +23533,7 @@
         "TS-APP-E2E-LIVE-API-043-CHOSEN-JOB-SPEC-TS",
         "TS-APP-E2E-LIVE-CUSTOMER-PERSISTENCE-SPEC-TS",
         "TS-APP-E2E-LIVE-CUSTOMER-TRACKS-JOB-SPEC-TS",
+        "TS-APP-E2E-LIVE-CUSTOMERS-REGISTER-SPEC-TS",
         "TS-APP-E2E-LIVE-DEEP-PAGE-SPEC-TS",
         "TS-APP-E2E-LIVE-RA6-ESTIMATE-CREATE-SEND-SPEC-TS",
         "TS-APP-E2E-LIVE-SAL-WRITE-INTEGRITY-SPEC-TS",
@@ -23469,6 +23547,7 @@
         "TS-APP-E2E-SAL-BATCH-1-SPEC-TS",
         "TS-APP-E2E-STATES-SPEC-TS",
         "TS-APP-TESTS-COMPONENT-CUSTOMERS-PORT-TEST-TSX",
+        "TS-APP-TESTS-COMPONENT-CUSTOMERS-REGISTER-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-DEEP-RECORD-RESOLUTION-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-DETAIL-PAGE-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-RECORD-CHOSEN-TEST-TSX",
@@ -23546,6 +23625,7 @@
         "TS-APP-E2E-DATA-TABLE-SPEC-TS",
         "TS-APP-E2E-KEYBOARD-SPEC-TS",
         "TS-APP-E2E-LIVE-CUSTOMER-PERSISTENCE-SPEC-TS",
+        "TS-APP-E2E-LIVE-CUSTOMERS-REGISTER-SPEC-TS",
         "TS-APP-E2E-LIVE-DEEP-PAGE-SPEC-TS",
         "TS-APP-E2E-LIVE-SAL-WRITE-INTEGRITY-SPEC-TS",
         "TS-APP-E2E-NAVIGATION-SPEC-TS",
@@ -23556,6 +23636,7 @@
         "TS-APP-E2E-SAL-BATCH-1-SPEC-TS",
         "TS-APP-E2E-STATES-SPEC-TS",
         "TS-APP-TESTS-COMPONENT-CUSTOMERS-PORT-TEST-TSX",
+        "TS-APP-TESTS-COMPONENT-CUSTOMERS-REGISTER-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-DEEP-RECORD-RESOLUTION-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-DETAIL-PAGE-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-RECORD-CHOSEN-TEST-TSX",
@@ -23647,7 +23728,9 @@
       "audited": true,
       "capability": "CAP-CUSTOMERS",
       "tests": [
+        "TS-APP-E2E-QUADRANTS-CUSTOMERS-SPEC-TS",
         "TS-APP-E2E-QUADRANTS-NEWCUSTOMER-SPEC-TS",
+        "TS-APP-TESTS-COMPONENT-CUSTOMERS-REGISTER-TEST-TSX",
         "TS-APP-TESTS-NEW-CUSTOMER-TEST-TSX",
         "TS-SERVER-TESTS-API-TEST-TS",
         "TS-SERVER-TESTS-AUTHZ-MATRIX-TEST-TS",
@@ -23701,7 +23784,9 @@
       "audited": false,
       "capability": "CAP-CUSTOMERS",
       "tests": [
+        "TS-APP-E2E-QUADRANTS-CUSTOMERS-SPEC-TS",
         "TS-APP-E2E-QUADRANTS-NEWCUSTOMER-SPEC-TS",
+        "TS-APP-TESTS-COMPONENT-CUSTOMERS-REGISTER-TEST-TSX",
         "TS-APP-TESTS-NEW-CUSTOMER-TEST-TSX",
         "TS-SERVER-TESTS-ADVERSARIAL-SWEEP-TEST-TS",
         "TS-SERVER-TESTS-API-TEST-TS",
@@ -23761,7 +23846,9 @@
       "capability": "CAP-CUSTOMERS",
       "tests": [
         "TS-APP-E2E-LIVE-SAL-WRITE-INTEGRITY-SPEC-TS",
+        "TS-APP-E2E-QUADRANTS-CUSTOMERS-SPEC-TS",
         "TS-APP-E2E-QUADRANTS-NEWCUSTOMER-SPEC-TS",
+        "TS-APP-TESTS-COMPONENT-CUSTOMERS-REGISTER-TEST-TSX",
         "TS-APP-TESTS-NEW-CUSTOMER-TEST-TSX",
         "TS-SERVER-TESTS-ADVERSARIAL-SWEEP-TEST-TS",
         "TS-SERVER-TESTS-API-TEST-TS",
@@ -38163,6 +38250,7 @@
       "capability": "CAP-BILLING",
       "tests": [
         "TS-APP-E2E-INVOICES-SPEC-TS",
+        "TS-APP-E2E-LIVE-CUSTOMERS-REGISTER-SPEC-TS",
         "TS-APP-E2E-LIVE-FI8-ZATCA-QR-SPEC-TS",
         "TS-APP-E2E-LIVE-WF14-DAY-CLOSE-SPEC-TS",
         "TS-APP-E2E-NAV-JOURNEY-SPEC-TS",
@@ -38778,6 +38866,7 @@
       ],
       "capability": "CAP-BILLING",
       "tests": [
+        "TS-APP-E2E-LIVE-CUSTOMERS-REGISTER-SPEC-TS",
         "TS-APP-E2E-LIVE-FI8-ZATCA-QR-SPEC-TS",
         "TS-APP-E2E-LIVE-WF14-DAY-CLOSE-SPEC-TS",
         "TS-SERVER-TESTS-ADVERSARIAL-SWEEP-TEST-TS",
@@ -40134,6 +40223,7 @@
       "audited": true,
       "capability": "CAP-WORKSHOP",
       "tests": [
+        "TS-APP-E2E-LIVE-CUSTOMERS-REGISTER-SPEC-TS",
         "TS-APP-E2E-LIVE-SAL-WRITE-INTEGRITY-SPEC-TS",
         "TS-APP-E2E-LIVE-WORKSHOP-CHECK-IN-SPEC-TS",
         "TS-SERVER-TESTS-AI-AUTOMATION-DURABILITY-TEST-TS",

@@ -50,8 +50,8 @@
     "capabilities": 18,
     "screensMapped": 475,
     "screensTotal": 475,
-    "endpointsMapped": 1689,
-    "endpointsTotal": 1689
+    "endpointsMapped": 1691,
+    "endpointsTotal": 1691
   },
   "capabilities": [
     {
@@ -506,8 +506,10 @@
       ],
       "objective": "OBJ-RETENTION",
       "objectiveName": "Retain customers",
-      "endpointCount": 34,
+      "endpointCount": 36,
       "endpoints": [
+        "API-GET-CUSTOMER-REGISTER",
+        "API-GET-CUSTOMER-REGISTER-FIGURES",
         "API-CUSTOMERS-GET-LIST",
         "API-CUSTOMERS-POST-LIST",
         "API-CUSTOMERS-DELETEID",
