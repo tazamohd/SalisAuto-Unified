@@ -161,7 +161,7 @@ Evidence (2026-12-28, A015, closed 2026-12-28):
 **Port and verify WorkshopSetup**
 
 - Priority / suggested owner: P2 / Unassigned
-- Status: Built and checked; waiting for the owner to close
+- Status: Closed — ported and accepted (product owner, 2026-12-28)
 - Workstream / phase: Design port / 5
 - Dependencies: SET-001; SET-002; SET-004; REM-T00; SET-006; SET-007; SET-010; FIX-014; BOARD-076; BOARD-077; FIX-005; FIX-013; REM-T04; REM-T05; REM-T13; REM-T14
 - Source: DESIGN; OLD-TASKS BOARD-003
@@ -170,9 +170,10 @@ Candidate: `Onboarding` `/onboarding`. Identity: counterpart reported. Historica
 
 Acceptance: Apply the shared board acceptance checklist below. Confirm identity before implementation; inspect existing work and implement only remaining gaps. Close all applicable required follow-ups or link approved deviations.
 
-- [ ] Evidence and closure disposition recorded.
+- [x] Evidence and closure disposition recorded.
 
-Evidence (2026-12-28, A015):
+Evidence (2026-12-28, A015, closed 2026-12-28):
+- **Disposition:** closed. The product owner accepted the differences from the design listed below on 2026-12-28.
 - **Identity.** `Onboarding` at `/onboarding` is the board's counterpart. A new owner is taken there after signing up, and FIX-013 made its steps save.
 - **Fixed: the last step said importing customers and vehicles was not available.** It is: `/data-import-export` takes both as CSV. The step now suggests it and links to it, and the e-invoicing line links to `/zatca-settings`.
 - **Fixed: a registration number was called wrong from its first digit.** The CR and VAT fields count the digits while they are typed ("7 / 10"), confirm the shape when it is right, and refuse at once only what cannot become right: too long, a VAT number not starting with 3, or 15 digits not ending with 3. Arabic digits, and numbers pasted with spaces, are taken. The message is tied to its field for a screen reader. It checks shape only, never whether the registration exists.
@@ -181,7 +182,7 @@ Evidence (2026-12-28, A015):
 - **Phone layout.** Title, step, Save and exit and four named step bars are in the navy header; the content has no card around it; the buttons are pinned to the bottom with the reason above them; the bays are one row.
 - **Paired labels** on every field and button, both languages on the cities, visible labels on each team row, and no Back on the first step, where it had nothing to go back to.
 - **Tests.** `app/tests/auth-onboarding.test.tsx`, `app/tests/onboarding-save.test.tsx`, `app/e2e/quadrants/WorkshopSetup.spec.ts` (both languages, both themes), and `app/e2e/live/fix-013-workshop-setup.spec.ts`, which registers an owner and saves the setup against the real API and PostgreSQL.
-- **Differences from the design, for the owner to accept.**
+- **Differences from the design, accepted.**
   - No field is required. The board holds the reader until the trade name, CR and VAT are complete; here a blank one can be filled in later, and only a wrong one stops them.
   - Each step is saved when the reader continues. The board says "Saved automatically".
   - The team is invited by email, not WhatsApp, because no WhatsApp provider is configured. There is no cashier role, so the front desk role is offered.
