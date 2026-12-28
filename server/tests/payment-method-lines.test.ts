@@ -149,7 +149,7 @@ describe('writes', () => {
       'POST',
       '/invoices',
       owner,
-      { customerName: 'PML Branch Customer', dueDate: '2027-06-30', lines: [{ description: 'Service', kind: 'labour', qty: 1, unitPriceHalalas: 10_000 }] },
+      { customerName: 'PML Branch Customer', dueDate: '2031-12-31', lines: [{ description: 'Service', kind: 'labour', qty: 1, unitPriceHalalas: 10_000 }] },
       key(),
     )
     expect(invoice.statusCode, invoice.body).toBe(201)

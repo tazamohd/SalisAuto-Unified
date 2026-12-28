@@ -5,12 +5,14 @@ import { InvoiceDetail } from '@/screens/finance/InvoiceDetail'
 import { InvoicePreview } from '@/screens/finance/InvoicePreview'
 import { SalesReports } from '@/screens/accounting/report-suite/sales'
 import { workshopToday } from '@/lib/workshopTimeZone'
+import { isInvoiceOverdue } from '@contract/rules/overdue'
 import { setViewportWidth } from '@/test-setup'
 import { renderWithProviders } from '../helpers/render'
 
 /** RAC4: an invoice past its due date reads Overdue on every staff screen that
  *  draws its status, not only on the register. The payments page asked the
- *  stored status, which nothing ever moves to `overdue`.
+ *  stored status, which nothing ever moves to `overdue`. The rows here carry
+ *  `overdue` as the server answers it: the contract's one rule, on today.
  *
  *  Dates are counted from the workshop's today, so nothing here expires. */
 
@@ -53,6 +55,7 @@ const invoice = (id: string, status: string, dueDate: string) => ({
   dueDate,
   amount: '1,840 SAR',
   status,
+  overdue: isInvoiceOverdue({ dueDate, status, today: workshopToday() }),
   subtotalHalalas: 160_000,
   taxHalalas: 24_000,
   totalHalalas: 184_000,

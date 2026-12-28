@@ -68,7 +68,7 @@ async function draft(): Promise<{ _id: string; taxHalalas: number }> {
     headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' },
     payload: {
       customerName: 'VAT Return Customer',
-      dueDate: '2026-12-31',
+      dueDate: '2031-12-31',
       lines: [{ description: 'Service', kind: 'labour', qty: 1, unitPriceHalalas: 100_000 }],
     },
   })

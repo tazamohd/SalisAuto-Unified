@@ -25,11 +25,10 @@
  *     can never enable a submission the server would refuse for being
  *     unbalanced.
  *
- *  **Cash and bank accounts are looked at before posting** (FI6). If the entry
- *  would leave one below zero the form names it, with its balance now and
- *  after, and asks. It is a warning: the server accepts such an entry, and when
- *  the balances cannot be read the entry posts and the reader is told that they
- *  were not checked.
+ *  **An entry that takes a cash or bank account below zero is asked about**
+ *  (FI6). The server refuses it once (`acknowledgeNegativeBalance`); the form
+ *  shows each account with its balance now and after, and the next submit posts
+ *  it knowingly. A changed entry is asked about again.
  *
  *  Why a grid rather than Odoo's full line editor: the amount goes on one side
  *  of one line, there is no journal picker (a manual entry is posted in the
@@ -44,11 +43,14 @@ import { Input } from '@/components/ui/Input'
 import { Modal } from '@/components/ui/Modal'
 import { Money } from '@/components/ui/Money'
 import { useToast } from '@/components/ui/Toast'
+import { bilingualReason } from '@/lib/refusal-text'
 import { useOpeningDay } from '@/lib/workshopTimeZone'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { fromHalalas } from '@/screens/finance/money'
+import { BelowZeroList } from './BelowZeroList'
 import { accountsBelowZero, readCashAccounts, type BelowZero } from './cash-below-zero'
 import {
+  asksAboutNegativeBalance,
   emptyLine,
   halalasOf,
   ledger,
@@ -85,13 +87,18 @@ export function JournalEntryFormModal({
   const [lines, setLines] = useState<DraftLine[]>([emptyLine(), emptyLine()])
   const [pending, setPending] = useState(false)
   const [failure, setFailure] = useState<string | null>(null)
-  /** The accounts this entry would take below zero, while the reader decides. */
-  const [belowZero, setBelowZero] = useState<BelowZero[] | null>(null)
+  /* The entry as typed would leave a bank or cash account below zero, and the
+   * server said so: the next submit is the person's answer that it should. */
+  const [confirmNegative, setConfirmNegative] = useState(false)
+  /** Those accounts with their balance now and after, shown while it asks. */
+  const [belowZero, setBelowZero] = useState<BelowZero[]>([])
 
   const totals = useMemo(() => totalsOf(lines), [lines])
   const ready = ledgerWritable && !totals.failure && narration.trim().length > 0 && !pending
 
   const setLine = (index: number, patch: Partial<DraftLine>) => {
+    /* A changed entry is a new question. */
+    setConfirmNegative(false)
     setLines((current) => current.map((line, i) => (i === index ? { ...line, ...patch } : line)))
   }
 
@@ -101,6 +108,7 @@ export function JournalEntryFormModal({
     setNarration('')
     setLines([emptyLine(), emptyLine()])
     setFailure(null)
+    setConfirmNegative(false)
   }
 
   const close = () => {
@@ -109,30 +117,17 @@ export function JournalEntryFormModal({
     onClose()
   }
 
-  const submit = async (confirmed = false) => {
+  const submit = async () => {
     setFailure(null)
     /* A retry after a refusal posts the date it first sent. */
     setEntryDate(entryDate)
     setPending(true)
-    let unchecked = false
-    if (!confirmed) {
-      try {
-        const below = accountsBelowZero(await readCashAccounts(), lines)
-        if (below.length > 0) {
-          setBelowZero(below)
-          setPending(false)
-          return
-        }
-      } catch {
-        unchecked = true
-      }
-    }
-    setBelowZero(null)
     try {
       const posted = await ledger.createEntry({
         entryDate,
         ...(ref.trim() ? { ref: ref.trim() } : {}),
         narration: narration.trim(),
+        ...(confirmNegative ? { acknowledgeNegativeBalance: true } : {}),
         /* Only the lines that carry something. A blank row left at the bottom
          * of the grid is not a line, and sending it as a pair of zeros would
          * be refused by the server for carrying an amount on neither side. */
@@ -154,24 +149,28 @@ export function JournalEntryFormModal({
             }
           }),
       })
-      toast.show({
-        title: t('Journal entry posted'),
-        description: unchecked
-          ? `${posted.code} · ${t('The cash and bank balances could not be read, so they were not checked.')}`
-          : posted.code,
-      })
+      toast.show({ title: t('Journal entry posted'), description: posted.code })
       onPosted?.(posted.code)
       reset()
       onClose()
     } catch (cause) {
-      setFailure(ledgerFailureMessage(cause, t('The entry could not be posted.'), t))
+      const asks = asksAboutNegativeBalance(cause)
+      setConfirmNegative(asks)
+      setFailure(bilingualReason(cause, rtl) ?? ledgerFailureMessage(cause, t('The entry could not be posted.'), t))
+      if (asks) {
+        setBelowZero([])
+        /* The refusal names each account and where it would end; where it
+         * stands now is read here. Unread, the question stands without it. */
+        const accounts = await readCashAccounts().catch(() => null)
+        if (accounts) setBelowZero(accountsBelowZero(accounts, lines))
+        else setFailure((said) => `${said} ${t('The balance now could not be read.')}`)
+      }
     } finally {
       setPending(false)
     }
   }
 
   return (
-    <>
     <Modal
       open={open}
       onClose={close}
@@ -189,7 +188,7 @@ export function JournalEntryFormModal({
             {t('Cancel')}
           </Button>
           <Button size="lg" onClick={() => void submit()} disabled={!ready}>
-            {pending ? t('Posting…') : t('Post Entry')}
+            {pending ? t('Posting…') : confirmNegative ? t('Post with a negative balance') : t('Post Entry')}
           </Button>
         </>
       }
@@ -285,7 +284,10 @@ export function JournalEntryFormModal({
                 /* Two lines is the minimum a balanced entry can have, so the
                  * last two rows cannot be removed. */
                 disabled={lines.length <= 2 || pending}
-                onClick={() => setLines((current) => current.filter((_, i) => i !== index))}
+                onClick={() => {
+                  setConfirmNegative(false)
+                  setLines((current) => current.filter((_, i) => i !== index))
+                }}
                 aria-label={t('Remove this line')}
               >
                 <Icon name="Minus" size={14} />
@@ -334,46 +336,10 @@ export function JournalEntryFormModal({
             {failure}
           </p>
         ) : null}
+        {confirmNegative && belowZero.length > 0 ? (
+          <BelowZeroList accounts={belowZero} />
+        ) : null}
       </div>
     </Modal>
-    {belowZero ? (
-      <Modal
-        open
-        onClose={() => setBelowZero(null)}
-        variant="lifecycle"
-        sheet="bottom"
-        icon="AlertTriangle"
-        title="This entry takes an account below zero"
-        description={t('Check the amounts before posting. The entry can still be posted as it is.')}
-        footer={
-          <>
-            <Button variant="subtle" size="lg" onClick={() => setBelowZero(null)}>
-              {t('Go back')}
-            </Button>
-            <Button size="lg" onClick={() => void submit(true)}>
-              {t('Post anyway')}
-            </Button>
-          </>
-        }
-      >
-        <ul className="m-0 flex list-none flex-col gap-3 p-0">
-          {belowZero.map((account) => (
-            <li key={account.code} className="flex flex-col gap-1 text-[13px]">
-              <span className="font-semibold text-heading">
-                <span dir="ltr" className="font-mono">{account.code}</span> {rtl ? account.nameAr : account.name}
-              </span>
-              <span className="text-muted">
-                {t('Balance now')} <Money sar={fromHalalas(account.nowHalalas)} className="text-heading" />
-              </span>
-              <span className="text-muted">
-                {t('Balance after')}{' '}
-                <Money sar={fromHalalas(account.afterHalalas)} className="font-semibold text-salis-orange-ink" />
-              </span>
-            </li>
-          ))}
-        </ul>
-      </Modal>
-    ) : null}
-    </>
   )
 }

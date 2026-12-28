@@ -27,13 +27,13 @@ import { useSession } from '@/providers/SessionProvider'
 import { useWholeCollection, type RowOf } from '@/data/useCollection'
 import { downloadCsv, num, toCsv } from '@/lib/csv'
 import { InvoiceRowActions, useInvoiceLifecycle } from './InvoiceActions'
-import { InvoiceOverdueChip, invoiceIsLate } from './InvoiceOverdueChip'
 import { NotAvailable } from '@/components/shell/NotAvailable'
 import { Unavailable } from '@/components/ui/Unavailable'
 import { financeReports } from '@/data/repository'
 import { INVOICE_PAYABLE_STATUSES } from '@contract'
+import { isInvoiceOverdue } from '@contract/rules/overdue'
 import { useInvoicesSummary } from '../accounting/useFinanceReports'
-import { INVOICE_STATUS_LABEL, invoiceStatusLabel } from './invoice-status'
+import { INVOICE_STATUS_LABEL, duplicateOfInvoice, invoiceStatusLabel } from './invoice-status'
 import { RecordPaymentModal, type PayableInvoice } from './RecordPaymentModal'
 import { fromHalalas, invoiceMoney } from './money'
 import { Sentence } from './sentence'
@@ -51,15 +51,32 @@ type Invoice = RowOf<'invoices'>
  *  (`invoice-status.ts`), so a raw server value never reaches `t()`. */
 export const INVOICE_STATUS: Readonly<Record<string, string>> = INVOICE_STATUS_LABEL
 
-export function InvoiceStatusBadge({ status, paymentState }: { status: string; paymentState?: string | null }) {
+export function InvoiceStatusBadge({
+  status,
+  paymentState,
+  late = false,
+  duplicateOf = null,
+}: {
+  status: string
+  paymentState?: string | null
+  /** The due date has passed (`invoiceIsLate`). Said beside the status, since an
+   *  unpaid or part-paid invoice stays so when it falls due; an invoice whose
+   *  stored status is already `overdue` does not say it twice. */
+  late?: boolean
+  /** The invoice this one repeats (`duplicateOfInvoice`), when it is one. */
+  duplicateOf?: string | null
+}) {
   const { t } = usePreferences()
   const label = invoiceStatusLabel(status)
   const chip = <StatusChip tone={statusTone(status)}>{t(label)}</StatusChip>
-  if (!paymentState) return chip
+  const sayLate = late && status !== 'overdue'
+  if (!paymentState && !sayLate && !duplicateOf) return chip
   return (
     <span className="inline-flex flex-wrap items-center gap-1">
       {chip}
-      <PaymentStateChip state={paymentState} />
+      {paymentState ? <PaymentStateChip state={paymentState} /> : null}
+      {sayLate ? <StatusChip tone="attention">{t('Overdue')}</StatusChip> : null}
+      {duplicateOf ? <StatusChip tone="attention">{t('Repeats another invoice')}</StatusChip> : null}
     </span>
   )
 }
@@ -79,6 +96,12 @@ interface InvoiceServerExtras {
   issuedAt?: string | null
   jobCardId?: string | null
   zatcaStatus?: string | null
+  /** The due date as a calendar day, `YYYY-MM-DD`.
+   *
+   *  The row's own `due` is that day already drawn for an English reader,
+   *  and a question cannot be asked of a display string. This is what the
+   *  one overdue rule is asked about. */
+  dueDate?: string | null
 }
 const extrasOf = (invoice: unknown) => invoice as InvoiceServerExtras
 
@@ -194,6 +217,27 @@ export function Invoices() {
   const today = workshopToday(timeZone)
   const issuedToday = useInvoicesSummary({ from: today, to: today })
 
+  /** Whether this invoice is late.
+   *
+   *  The one overdue rule, asked about this row: the due date has passed
+   *  and the money can still be paid. The stored `overdue` status is a
+   *  snapshot of a moment — only an ageing job writes it, and no route
+   *  performs one — so an invoice that passed its due date last night was
+   *  still `unpaid`, and a board that filtered on the status said it was
+   *  not late on the day it was.
+   *
+   *  A row with no due date — a fixture build, where the design's display
+   *  string is all there is — falls back to the stored status, so the board
+   *  never calls an invoice on time when the server has already said it is
+   *  late. */
+  const isLate = (invoice: Invoice) => {
+    const served = (invoice as { overdue?: boolean }).overdue
+    if (served !== undefined) return served
+    const dueDate = extrasOf(invoice).dueDate ?? null
+    if (!dueDate) return invoice.status === 'overdue'
+    return isInvoiceOverdue({ dueDate, status: invoice.status, today })
+  }
+
   const filtered = useMemo(() => {
     let result: readonly Invoice[] = invoices
     const needle = query.trim().toLowerCase()
@@ -202,7 +246,7 @@ export function Invoices() {
         [invoice.id, invoice.cust].some((field) => field.toLowerCase().includes(needle))
       )
     }
-    if (tab === 'overdue') result = result.filter((invoice) => invoiceIsLate(invoice, today))
+    if (tab === 'overdue') result = result.filter((invoice) => isLate(invoice))
     else if (tab !== 'all') result = result.filter((invoice) => invoice.status === tab)
     if (period !== 'all') {
       result = result.filter((invoice) => {
@@ -294,10 +338,12 @@ export function Invoices() {
     {
       header: 'Status',
       cell: (invoice) => (
-        <span className="inline-flex flex-wrap items-center gap-1">
-          <InvoiceStatusBadge status={invoice.status} paymentState={paymentStateOf(invoice)} />
-          <InvoiceOverdueChip invoice={invoice} today={today} />
-        </span>
+        <InvoiceStatusBadge
+          status={invoice.status}
+          paymentState={paymentStateOf(invoice)}
+          late={isLate(invoice)}
+          duplicateOf={duplicateOfInvoice(invoice)}
+        />
       ),
       sortKey: 'status',
       sortValue: (invoice) => invoice.status,
@@ -329,10 +375,11 @@ export function Invoices() {
         title={invoice.id}
         code
         trailing={
-          <span className="inline-flex flex-wrap items-center gap-1">
-            <InvoiceStatusBadge status={invoice.status} />
-            <InvoiceOverdueChip invoice={invoice} today={today} />
-          </span>
+          <InvoiceStatusBadge
+            status={invoice.status}
+            late={isLate(invoice)}
+            duplicateOf={duplicateOfInvoice(invoice)}
+          />
         }
       />
       <MobileCardRow>{invoice.cust}</MobileCardRow>

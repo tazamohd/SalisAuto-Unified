@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { Route, Routes, useLocation } from 'react-router'
@@ -14,14 +14,16 @@ import { arabic, renderWithProviders } from '../helpers/render'
 
 /** FI14: a due date that has passed is noticed before an invoice is issued.
  *
- *  A date somebody typed is the one the books use, so it is neither refused nor
- *  changed silently: the reader chooses a new date, the old one, or to go back.
+ *  The server refuses an invoice due before today, when it is saved and again
+ *  when it is issued, and never moves the date itself: the reader chooses a new
+ *  date or goes back. The mocks below refuse a past date as the server does.
  *  The same dialog stands before every place that issues — the register, the
  *  invoice page and the payments page, the new-invoice form, and the delivery
  *  desk. Dates are counted from the workshop's today. */
 
 const h = vi.hoisted(() => ({
   invoices: [] as Record<string, unknown>[],
+  create: vi.fn(),
   read: vi.fn(),
   update: vi.fn(),
   issue: vi.fn(),
@@ -42,7 +44,7 @@ vi.mock('@/data/repository', async (importOriginal) => {
         return row
       },
       async create(input: Record<string, unknown>) {
-        return { ...input, _id: 'NEW-1', id: 'INV-NEW', status: 'draft' }
+        return h.create(input)
       },
     }
   }
@@ -86,6 +88,15 @@ const draft = (dueDate: string) => ({
   balanceHalalas: 184_000,
 })
 
+/** `checkInvoiceDueDate`, as the API answers with it. */
+const PAST_DATE = { en: 'The due date is before the invoice date.', ar: 'تاريخ الاستحقاق يسبق تاريخ الفاتورة.' }
+const pastDate = () =>
+  new RepositoryError('rule_violated', PAST_DATE.en, { status: 422, field: 'dueDate', messages: PAST_DATE })
+const refusePast = <T,>(dueDate: string, answer: T): T => {
+  if (dueDate < workshopToday()) throw pastDate()
+  return answer
+}
+
 const REFUSAL = new RepositoryError('approval_required', 'Above your approval ceiling.', { status: 403 })
 
 beforeEach(() => {
@@ -93,7 +104,10 @@ beforeEach(() => {
   h.read.mockReset().mockResolvedValue({ invoiceDate: day(0), dueDate: TERM })
   h.update.mockReset().mockResolvedValue({})
   h.issue.mockReset().mockResolvedValue({ _id: 'ROW-1', id: 'INV-DRAFT', status: 'unpaid' })
-  h.fromEstimate.mockReset().mockResolvedValue({ _id: 'ROW-2', id: 'INV-DESK', status: 'draft' })
+  h.create.mockReset().mockImplementation(async (input: { dueDate: string }) =>
+    refusePast(input.dueDate, { ...input, _id: 'NEW-1', id: 'INV-NEW', status: 'draft' }))
+  h.fromEstimate.mockReset().mockImplementation(async (_ref: string, input: { dueDate: string }) =>
+    refusePast(input.dueDate, { _id: 'ROW-2', id: 'INV-DESK', status: 'draft' }))
 })
 
 const TITLE = /The due date has passed/
@@ -135,11 +149,26 @@ describe('from the register, the invoice page and the payments page', () => {
     expect(screen.queryByRole('dialog')).toBeNull()
   })
 
-  it('issues with the old date and changes nothing on the draft', async () => {
+  it('offers no way to issue on the date that has passed', async () => {
     renderWithProviders(<Invoices />, { role: 'accountant' })
     fireEvent.click(await screen.findByRole('button', { name: 'Issue' }))
-    press(await warning(), 'Issue with the old date')
-    await waitFor(() => expect(h.issue).toHaveBeenCalledWith('ROW-1'))
+    const dialog = await warning()
+    expect(dialog).toHaveTextContent('Choose a new due date to issue it.')
+    expect(within(dialog).getAllByRole('button', { name: /Issue|Go back/ }).map((button) => button.textContent)).toEqual([
+      'Go back',
+      'Issue with the new date',
+    ])
+  })
+
+  it.each(['en', 'ar'] as const)('gives the server’s refusal in %s when the date passed only there', async (language) => {
+    h.invoices = [draft(day(0))]
+    h.issue.mockRejectedValue(pastDate())
+    const say = (source: string) => (language === 'ar' ? arabic(source) : source)
+    renderWithProviders(<Invoices />, { role: 'accountant', language })
+    fireEvent.click(await screen.findByRole('button', { name: say('Issue') }))
+    press(await screen.findByRole('dialog'), say('Issue invoice'))
+    expect(await screen.findByText(PAST_DATE[language])).toBeInTheDocument()
+    expect(screen.getByText(say('Not issued'))).toBeInTheDocument()
     expect(h.update).not.toHaveBeenCalled()
   })
 
@@ -186,6 +215,20 @@ describe('from the register, the invoice page and the payments page', () => {
     expect(screen.getByText(/The new due date is saved on the draft\..*Above your approval ceiling\./)).toBeInTheDocument()
   })
 
+  it('gives the refusal in the reader’s language, after saying what was saved', async () => {
+    const messages = { en: 'The period is closed.', ar: 'الفترة مقفلة.' }
+    h.issue.mockRejectedValue(new RepositoryError('rule_violated', messages.en, { status: 422, messages }))
+    renderWithProviders(<Invoices />, { role: 'accountant', language: 'ar' })
+    fireEvent.click(await screen.findByRole('button', { name: arabic('Issue') }))
+    const dialog = await screen.findByRole('dialog', { name: /انقضى تاريخ الاستحقاق/ })
+    const confirm = within(dialog).getByRole('button', { name: arabic('Issue with the new date') })
+    await waitFor(() => expect(confirm).toBeEnabled())
+    fireEvent.click(confirm)
+    expect(
+      await screen.findByText(`${arabic('The new due date is saved on the draft.')} ${messages.ar}`),
+    ).toBeInTheDocument()
+  })
+
   it('issues nothing when the new date could not be saved', async () => {
     h.update.mockRejectedValue(new RepositoryError('internal', 'Unavailable.', { status: 500 }))
     renderWithProviders(<Invoices />, { role: 'accountant' })
@@ -224,21 +267,29 @@ describe('from the register, the invoice page and the payments page', () => {
     await waitFor(() => expect(within(dialog).getByLabelText('New due date')).toHaveValue(day(30)))
   })
 
-  it('asks in Arabic on a phone, with the three choices', async () => {
+  it('asks in Arabic on a phone, with the two choices', async () => {
     setViewportWidth(390)
     renderWithProviders(<Payments />, { role: 'accountant', language: 'ar' })
     fireEvent.click(await screen.findByRole('button', { name: arabic('Issue') }))
     const dialog = await screen.findByRole('dialog', { name: /انقضى تاريخ الاستحقاق/ })
-    for (const choice of ['Go back', 'Issue with the old date', 'Issue with the new date']) {
+    for (const choice of ['Go back', 'Issue with the new date']) {
       expect(arabic(choice)).not.toBe(choice)
       expect(within(dialog).getByRole('button', { name: arabic(choice) })).toHaveClass('min-h-11')
     }
-    press(dialog, arabic('Issue with the old date'))
+    expect(dialog).toHaveTextContent('اختر تاريخ استحقاق جديدًا لإصدارها.')
+    await waitFor(() => expect(within(dialog).getByRole('button', { name: arabic('Issue with the new date') })).toBeEnabled())
+    press(dialog, arabic('Issue with the new date'))
     await waitFor(() => expect(h.issue).toHaveBeenCalledWith('ROW-1'))
+    expect(h.update).toHaveBeenCalledWith('ROW-1', { dueDate: TERM })
   })
 })
 
 describe('from the new-invoice form', () => {
+  const HINT = 'This due date has passed. Choose today or a later date.'
+  afterEach(() => {
+    vi.useRealTimers()
+  })
+
   async function fill(dueDate: string) {
     const user = userEvent.setup()
     renderWithProviders(<InvoiceCreate />, { role: 'accountant' })
@@ -249,22 +300,32 @@ describe('from the new-invoice form', () => {
     return user
   }
 
-  it('says under the field that the typed date has passed, and still saves the draft', async () => {
+  it.each([['Save Draft', 'Draft saved'], ['Send Invoice', 'Invoice issued']])('says the typed date has passed, and %s shows the server’s refusal until it is changed', async (button, done) => {
     const user = await fill(PAST)
-    expect(screen.getByText('This due date has passed.')).toBeInTheDocument()
-    await user.click(screen.getByRole('button', { name: 'Save Draft' }))
-    expect(await screen.findByText('Draft saved')).toBeInTheDocument()
+    expect(screen.getByText(HINT)).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: button }))
+    expect((await screen.findAllByText(PAST_DATE.en)).length).toBeGreaterThan(0)
+    expect(screen.queryByText('Draft saved')).toBeNull()
     expect(screen.queryByRole('dialog')).toBeNull()
+    expect(h.issue).not.toHaveBeenCalled()
+
+    fireEvent.change(screen.getByLabelText(/Due date/), { target: { value: day(0) } })
+    await user.click(screen.getByRole('button', { name: button }))
+    expect(await screen.findByText(done)).toBeInTheDocument()
   })
 
   it('says nothing of today', async () => {
     await fill(day(0))
-    expect(screen.queryByText('This due date has passed.')).toBeNull()
+    expect(screen.queryByText(HINT)).toBeNull()
   })
 
-  it('warns before sending; going back leaves the saved draft, which can then be issued on a new date', async () => {
-    const user = await fill(PAST)
-    await user.click(screen.getByRole('button', { name: 'Send Invoice' }))
+  it('warns when the saved draft’s date has gone by since; going back leaves it, and a new date issues it', async () => {
+    const user = await fill(day(0))
+    await user.click(screen.getByRole('button', { name: 'Save Draft' }))
+    const saved = await screen.findByRole('button', { name: 'Issue Invoice' })
+    /* The form is left open past midnight. */
+    vi.useFakeTimers({ toFake: ['Date'], now: Date.now() + 86_400_000 })
+    await user.click(saved)
     press(await warning(), 'Go back')
     const again = await screen.findByRole('button', { name: 'Issue Invoice' })
     expect(h.issue).not.toHaveBeenCalled()
@@ -294,7 +355,9 @@ describe('from the new-invoice form', () => {
     setViewportWidth(390)
     renderWithProviders(<InvoiceCreate />, { role: 'accountant', language: 'ar' })
     fireEvent.change(await screen.findByLabelText(new RegExp(arabic('Due date'))), { target: { value: PAST } })
-    expect(await screen.findByText(arabic('This due date has passed.'))).toBeInTheDocument()
+    expect(
+      await screen.findByText(`${arabic('This due date has passed.')} ${arabic('Choose today or a later date.')}`),
+    ).toBeInTheDocument()
   })
 })
 
@@ -310,20 +373,14 @@ describe('from the delivery desk', () => {
     expect(h.issue).not.toHaveBeenCalled()
 
     fireEvent.click(button)
-    press(await warning(), 'Issue with the old date')
-    await waitFor(() => expect(h.issue).toHaveBeenCalledTimes(1))
-    expect(h.update).not.toHaveBeenCalled()
-
-    await waitFor(() => expect(button).toBeEnabled())
-    fireEvent.click(button)
     const dialog = await warning()
     await waitFor(() => expect(within(dialog).getByRole('button', { name: 'Issue with the new date' })).toBeEnabled())
     press(dialog, 'Issue with the new date')
-    await waitFor(() => expect(h.issue).toHaveBeenCalledTimes(2))
+    await waitFor(() => expect(h.issue).toHaveBeenCalledTimes(1))
     expect(h.update).toHaveBeenCalledWith('ROW-1', { dueDate: TERM })
   })
 
-  it('warns when the desk raises an invoice on a past date, and not on today’s', async () => {
+  it('raises and issues on today’s date, and shows the server’s refusal of a past one', async () => {
     h.read.mockResolvedValue({ invoiceDate: day(0), dueDate: null })
     renderWithProviders(<DeliveryBilling invoices={[]} estimates={[ESTIMATE]} />, { role: 'owner' })
     const field = await screen.findByLabelText('Due date')
@@ -335,7 +392,9 @@ describe('from the delivery desk', () => {
     await waitFor(() => expect(screen.getByRole('button', { name: 'Raise invoice' })).toBeEnabled())
     fireEvent.change(field, { target: { value: PAST } })
     fireEvent.click(screen.getByRole('button', { name: 'Raise invoice' }))
-    expect(await warning()).toHaveTextContent('INV-DESK')
+    expect(await screen.findByText('Could not raise the invoice')).toBeInTheDocument()
+    expect(screen.getByText(PAST_DATE.en)).toBeInTheDocument()
+    expect(screen.queryByRole('dialog')).toBeNull()
     expect(h.issue).toHaveBeenCalledTimes(1)
   })
 })

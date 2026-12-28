@@ -30,7 +30,7 @@ export type IssueOutcome =
    *  already been saved on the draft by then. */
   | { kind: 'refused'; error: unknown; savedDueDate: string | null }
 
-type Answer = { kind: 'back' } | { kind: 'keep' } | { kind: 'change'; dueDate: string }
+type Answer = { kind: 'back' } | { kind: 'change'; dueDate: string }
 
 interface Question {
   subject: IssueSubject
@@ -41,11 +41,12 @@ interface Question {
 
 /** Issues an invoice, and asks first when its due date has already passed.
  *
- *  A due date somebody typed is the one the books use, so a date that has
- *  passed is neither refused nor changed silently: the reader is told, and
- *  chooses a new date, the old one, or to go back. Every place that issues an
- *  invoice goes through here; the caller renders `dialog`, outside any clickable
- *  row, and words the outcome.
+ *  The server refuses to issue an invoice that is due before its issue date
+ *  (`checkInvoiceDueDate`) and never moves the date itself. So the reader is
+ *  told, and either chooses a new date, which is saved on the draft before it
+ *  is issued, or goes back. Every place that issues an invoice goes through
+ *  here; the caller renders `dialog`, outside any clickable row, and words the
+ *  outcome, the server's own refusal included.
  *
  *  `confirm` is the question a place asks before it issues at all, if it asks
  *  one. The past-due dialog carries its `note` and stands in for it, so nobody
@@ -73,7 +74,7 @@ export function usePastDueIssue() {
         })
         setQuestion(null)
         if (answer.kind === 'back') return { kind: 'back' }
-        if (answer.kind === 'change') newDueDate = answer.dueDate
+        newDueDate = answer.dueDate
       } else if (confirm && !(await confirm.ask())) {
         return { kind: 'back' }
       }
@@ -122,7 +123,7 @@ function PastDueDialog({ subject, note, today, answer }: Question) {
       subject={subject.code}
       description={
         <Sentence
-          template={t('This invoice was due on {date}. Issued with that date, it is overdue at once.')}
+          template={t('This invoice was due on {date}. Choose a new due date to issue it.')}
           values={{
             date: (
               <span dir="ltr" className="font-mono font-semibold text-heading">
@@ -136,9 +137,6 @@ function PastDueDialog({ subject, note, today, answer }: Question) {
         <>
           <Button variant="ghost" className="min-h-11" onClick={() => answer({ kind: 'back' })}>
             {t('Go back')}
-          </Button>
-          <Button variant="secondary" className="min-h-11" onClick={() => answer({ kind: 'keep' })}>
-            {t('Issue with the old date')}
           </Button>
           <Button
             className="min-h-11"

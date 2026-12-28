@@ -19,6 +19,7 @@ import {
   useZodForm,
 } from '@/components/ui/Form'
 import { EmptyState, ErrorState, Loading, PermissionDenied } from '@/components/ui/States'
+import { bilingualReason } from '@/lib/refusal-text'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { useToast } from '@/components/ui/Toast'
 import { usePreferences } from '@/providers/PreferencesProvider'
@@ -38,8 +39,7 @@ import {
   type InvoiceResult,
 } from './api'
 import {
-  computeInvoiceTotals,
-  fromHalalas,
+  computeInvoiceTotals, fromHalalas,
   greaterDiscountHalalas,
   isDiscountPercent,
   toHalalas,
@@ -272,7 +272,7 @@ export function InvoiceCreateForm({ prefill }: { prefill?: JobPrefill }) {
          * a real saved draft, which the screen then offers to issue again. */
         if (intent.current === 'issue') await issueSaved(created, values.dueDate)
       } catch (error) {
-        const message = writeFailureMessage(error, 'The invoice could not be saved.')
+        const message = bilingualReason(error, rtl) ?? writeFailureMessage(error, 'The invoice could not be saved.')
         const field = (error as { field?: string } | null)?.field
         throw new ServerValidationError(
           field && field in values ? { [field]: message } : {},
@@ -340,7 +340,7 @@ export function InvoiceCreateForm({ prefill }: { prefill?: JobPrefill }) {
         if (outcome.savedDueDate) setSavedDue(outcome.savedDueDate)
         toast.show({
           title: t('Saved, not issued'),
-          description: t(writeFailureMessage(outcome.error, 'The invoice could not be issued.')),
+          description: bilingualReason(outcome.error, rtl) ?? t(writeFailureMessage(outcome.error, 'The invoice could not be issued.')),
           error: true,
         })
         return

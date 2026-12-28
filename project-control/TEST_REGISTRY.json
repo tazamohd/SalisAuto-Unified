@@ -11,17 +11,17 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1408,
-    "cases": 13354,
+    "suites": 1413,
+    "cases": 13397,
     "byKind": {
       "INVENTORY_INTEGRITY": 504,
       "ACCESSIBILITY": 22,
-      "E2E": 1001,
-      "FINANCIAL_INTEGRITY": 951,
+      "E2E": 1002,
+      "FINANCIAL_INTEGRITY": 978,
       "SECURITY": 365,
-      "UNIT_OR_API": 9718,
+      "UNIT_OR_API": 9731,
       "DATA_FIDELITY": 27,
-      "CONTRACT": 766
+      "CONTRACT": 768
     }
   },
   "suites": [
@@ -1454,6 +1454,45 @@
         "parts",
         "advisor"
       ]
+    },
+    {
+      "id": "TS-APP-E2E-LIVE-API-009-CALL-LOGGING-SPEC-TS",
+      "file": "app/e2e/live/api-009-call-logging.spec.ts",
+      "kind": "E2E",
+      "surface": "browser",
+      "describes": [],
+      "cases": [
+        "API-009-live-call-logged-by-hand-is-kept"
+      ],
+      "caseCount": 1,
+      "touches": [
+        {
+          "method": null,
+          "path": "/call-center",
+          "norm": "call-center"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/call-logs",
+          "norm": "call-logs"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/call-logs/${String(call._id)}",
+          "norm": "call-logs/*"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/call-logs",
+          "norm": "call-logs"
+        },
+        {
+          "method": null,
+          "path": "/call-center/logs",
+          "norm": "call-center/logs"
+        }
+      ],
+      "touchesRoles": []
     },
     {
       "id": "TS-APP-E2E-LIVE-API-043-CHOSEN-JOB-SPEC-TS",
@@ -11229,12 +11268,15 @@
         "keeps the quick actions as real navigation",
         "renders the server's follow-up queue with its overdue badge and counts",
         "submits the facts of the call as ISO timestamps and nothing server-owned",
+        "names the call the way round the agent picked",
+        "never shows or offers another customer's booking or job card because the names match",
+        "finds today’s booking behind a page of later ones",
         "shows a server field refusal inline, next to the field",
         "resolves a follow-up through the collection update, claiming its version",
         "an owner views the console read-only, and is told why",
         "a failed queue read is an error state with a retry, never an invented queue"
       ],
-      "caseCount": 8,
+      "caseCount": 11,
       "touches": [],
       "touchesRoles": [
         "callcenter",
@@ -13749,15 +13791,21 @@
       "kind": "FINANCIAL_INTEGRITY",
       "surface": "app",
       "describes": [
-        "Invoice detail"
+        "Invoice detail",
+        "a draft whose due date has gone by"
       ],
       "cases": [
         "prints the invoice and the totals the server computed",
         "prints the invoice’s own lines",
         "says the invoice was not found when the register holds no such row",
-        "shows the load error when the invoice cannot be read"
+        "shows the load error when the invoice cannot be read",
+        "marks a duplicate, names the invoice it repeats, and says how it is put right",
+        "says nothing about duplicates or lateness when the server says neither",
+        "asks for a new date and sends it",
+        "shows the server\\'s refusal in Arabic to an Arabic reader",
+        "leaves a draft due today alone"
       ],
-      "caseCount": 4,
+      "caseCount": 9,
       "touches": [
         {
           "method": null,
@@ -13765,7 +13813,9 @@
           "norm": "invoice-detail"
         }
       ],
-      "touchesRoles": []
+      "touchesRoles": [
+        "owner"
+      ]
     },
     {
       "id": "TS-APP-TESTS-COMPONENT-FINANCE-INVOICES-OVERDUE-TEST-TSX",
@@ -13826,12 +13876,15 @@
       "cases": [
         "prints the invoices the server holds",
         "adds the outstanding and the collected money from the server figures",
+        "shows the server totals, not the sum of the rows it happens to hold",
+        "says the totals could not be read rather than adding up its own",
+        "marks as overdue the row the server calls late, though it is stored as part-paid",
         "offers to take money only on an invoice that can still take it",
         "says there are no payments yet when no invoice has been raised",
         "shows the load error when the invoices cannot be read",
         "offers the register-payment action only to a role that may record one"
       ],
-      "caseCount": 6,
+      "caseCount": 9,
       "touches": [],
       "touchesRoles": [
         "owner",
@@ -14385,20 +14438,20 @@
       ],
       "cases": [
         "issues with the new date: saves it on the draft first",
-        "issues with the old date and changes nothing on the draft",
+        "offers no way to issue on the date that has passed",
         "goes back without saving, issuing, or opening the row behind the dialog",
         "says the draft was saved but not issued when the issue is refused after the save",
+        "gives the refusal in the reader’s language, after saying what was saved",
         "issues nothing when the new date could not be saved",
         "still takes a typed date when the default could not be read, and not one that has passed",
         "offers 30 days from today when no term is set",
-        "asks in Arabic on a phone, with the three choices",
-        "says under the field that the typed date has passed, and still saves the draft",
+        "asks in Arabic on a phone, with the two choices",
         "says nothing of today",
-        "warns before sending; going back leaves the saved draft, which can then be issued on a new date",
+        "warns when the saved draft’s date has gone by since; going back leaves it, and a new date issues it",
         "sends at once when the date is ahead",
         "shows the warning under the field in Arabic on a phone",
         "warns about a draft already on the card, and each choice does what it says",
-        "warns when the desk raises an invoice on a past date, and not on today’s"
+        "raises and issues on today’s date, and shows the server’s refusal of a past one"
       ],
       "caseCount": 15,
       "touches": [
@@ -14420,6 +14473,35 @@
       ],
       "touchesRoles": [
         "accountant",
+        "owner"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-INVOICE-STATUS-EVERYWHERE-TEST-TSX",
+      "file": "app/tests/component/invoice-status-everywhere.test.tsx",
+      "kind": "FINANCIAL_INTEGRITY",
+      "surface": "app",
+      "describes": [
+        "the customer’s home",
+        "global search",
+        "a credited invoice"
+      ],
+      "cases": [
+        "says a late invoice is overdue, beside what is still owed",
+        "labels an invoice by the same rule",
+        "and in Arabic",
+        "reads as a status in Arabic, not as an amount"
+      ],
+      "caseCount": 4,
+      "touches": [
+        {
+          "method": null,
+          "path": "/customer-portal",
+          "norm": "customer-portal"
+        }
+      ],
+      "touchesRoles": [
+        "customer",
         "owner"
       ]
     },
@@ -14704,26 +14786,50 @@
       "surface": "app",
       "describes": [
         "posting an entry that would take cash below zero",
-        "reversing an entry from the Journal Entries screen"
+        "reversing an entry from the Journal Entries screen",
+        "when the mirror would take cash below zero"
       ],
       "cases": [
         "names the account, its balance now and after, and posts once confirmed",
-        "posts nothing when the reader goes back, and keeps the form",
-        "does not name an account an entry lifts while it is still below zero",
+        "keeps the form while it asks, and cancelling posts nothing",
+        "takes the balances away once the entry is changed",
         "finds an account past the first page",
-        "says the balances were not checked, and still posts, when they cannot be read",
+        "says the balance could not be read, and can still be posted",
         "asks in Arabic on a phone",
         "never offers it to a manager",
         "shows the lines, needs a reason, sends no date, and then shows both entries",
         "shows a refusal in the server’s own words and stays open",
+        "names the account, its balance now and after, and reverses once confirmed",
+        "reverses nothing when cancelled, and asks afresh the next time",
+        "can still be confirmed when the balance could not be read",
+        "asks in Arabic on a phone",
         "is on the phone card too, in Arabic"
       ],
-      "caseCount": 10,
+      "caseCount": 14,
       "touches": [],
       "touchesRoles": [
         "accountant",
         "owner",
         "manager"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-JOURNAL-ENTRY-NEGATIVE-BALANCE-TEST-TSX",
+      "file": "app/tests/component/journal-entry-negative-balance.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "posting an entry that overdraws a bank account"
+      ],
+      "cases": [
+        "shows why it was refused, and posts it only when told to",
+        "asks again once the entry is changed",
+        "does not offer it for any other refusal"
+      ],
+      "caseCount": 3,
+      "touches": [],
+      "touchesRoles": [
+        "accountant"
       ]
     },
     {
@@ -30730,7 +30836,8 @@
         "riyadhToday",
         "workshopDay",
         "isPastDue",
-        "isInvoiceOverdue"
+        "isInvoiceOverdue",
+        "checkInvoiceDueDate — a due date is not before the invoice"
       ],
       "cases": [
         "reads an evening instant as the next day, where UTC would still be on this one",
@@ -30743,9 +30850,11 @@
         "is not late on the day it is due, nor before it",
         "is not late once the money is settled or the document is finished",
         "believes the ageing job when it has already marked the invoice",
-        "is not late without a due date — there is nothing to be late against"
+        "is not late without a due date — there is nothing to be late against",
+        "allows the invoice date itself and any later day",
+        "refuses an earlier day, naming both dates in both languages"
       ],
-      "caseCount": 11,
+      "caseCount": 13,
       "touches": [],
       "touchesRoles": []
     },
@@ -35530,6 +35639,7 @@
       "kind": "UNIT_OR_API",
       "surface": "server",
       "describes": [
+        "call logs · finding the caller by number",
         "call logs · CRUD through the generic router",
         "call logs · RBAC is the matrix, unchanged",
         "call logs · validation names the field",
@@ -35540,6 +35650,9 @@
         "call_logs · the CHECK constraints are the backstop"
       ],
       "cases": [
+        "finds a customer however the agent types the number",
+        "finds a logged call by its number in another spelling",
+        "never finds a neighbour's customer or call by number",
         "creates a call with a CALL code, the principal as agent and a derived duration",
         "has no duration when no end time was logged — unknown, not zero",
         "reads a call by ULID and by code, and edits it under If-Match",
@@ -35575,7 +35688,7 @@
         "serves rows in the list wire shape",
         "accepts a well-formed row"
       ],
-      "caseCount": 34,
+      "caseCount": 37,
       "touches": [
         {
           "method": "POST",
@@ -43393,6 +43506,19 @@
       ]
     },
     {
+      "id": "TS-SERVER-TESTS-DUPLICATE-INVOICE-PROCEDURE-TEST-TS",
+      "file": "server/tests/duplicate-invoice-procedure.test.ts",
+      "kind": "FINANCIAL_INTEGRITY",
+      "surface": "server",
+      "describes": [],
+      "cases": [],
+      "caseCount": 0,
+      "touches": [],
+      "touchesRoles": [
+        "owner"
+      ]
+    },
+    {
       "id": "TS-SERVER-TESTS-EMAIL-DELIVERY-BOUNDARY-TEST-TS",
       "file": "server/tests/email-delivery-boundary.test.ts",
       "kind": "UNIT_OR_API",
@@ -48273,6 +48399,126 @@
         "parts",
         "hr",
         "callcenter"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-INVOICE-CORRECTNESS-TEST-TS",
+      "file": "server/tests/invoice-correctness.test.ts",
+      "kind": "FINANCIAL_INTEGRITY",
+      "surface": "server",
+      "describes": [
+        "ledger revenue against actual sales",
+        "duplicate invoices that predate the rule",
+        "the due date",
+        "overdue on the invoice row",
+        "a hand-made entry that overdraws a bank or cash account"
+      ],
+      "cases": [
+        "reads 600 for 500 of sales while a duplicate is live, and 500 after the approved credit note",
+        "takes a partial credit off revenue without touching the rest",
+        "reports the duplicate to staff, on the list and by itself, and not to the kept invoice",
+        "refuses a third invoice, and keeps refusing while either of the two is live",
+        "lets one of several simultaneous invoices for a job through",
+        "may be today, and may not be earlier, when an invoice is raised",
+        "is held to the same rule on an invoice raised from an estimate",
+        "refuses to issue a draft that has gone past it, until the date is changed",
+        "does not stop a stale draft from being cancelled or annotated",
+        "is the date rule, not the stored status, on the list, the record and the summary alike",
+        "judges each organization on its own day, on a page that holds several",
+        "tells a customer that their own invoice is late, and not that it repeats another",
+        "is refused with the account and the balance, posts nothing, then goes through when confirmed and is audited",
+        "does not ask about money coming in, or about an account that is not bank or cash",
+        "asks before a reversal that would overdraw the account"
+      ],
+      "caseCount": 15,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/invoices",
+          "norm": "invoices"
+        },
+        {
+          "method": "POST",
+          "path": "/invoices/${draft._id}/issue",
+          "norm": "invoices/*/issue"
+        },
+        {
+          "method": "POST",
+          "path": "/invoices/${invoiceId}/credit-notes",
+          "norm": "invoices/*/credit-notes"
+        },
+        {
+          "method": "POST",
+          "path": "/credit-notes/${note._id}/issue",
+          "norm": "credit-notes/*/issue"
+        },
+        {
+          "method": "GET",
+          "path": "/invoices/summary",
+          "norm": "invoices/summary"
+        },
+        {
+          "method": "GET",
+          "path": "/invoices/${duplicate._id}",
+          "norm": "invoices/*"
+        },
+        {
+          "method": "GET",
+          "path": "/invoices/${invoice._id}/lines",
+          "norm": "invoices/*/lines"
+        },
+        {
+          "method": "GET",
+          "path": "/invoices",
+          "norm": "invoices"
+        },
+        {
+          "method": "POST",
+          "path": "/estimates",
+          "norm": "estimates"
+        },
+        {
+          "method": "POST",
+          "path": "/estimates/${estimate._id}/invoice",
+          "norm": "estimates/*/invoice"
+        },
+        {
+          "method": "PATCH",
+          "path": "/invoices/${draft._id}",
+          "norm": "invoices/*"
+        },
+        {
+          "method": "POST",
+          "path": "/customers",
+          "norm": "customers"
+        },
+        {
+          "method": "GET",
+          "path": "/customer-app/work",
+          "norm": "customer-app/work"
+        },
+        {
+          "method": "POST",
+          "path": "/accounting/journal-entries",
+          "norm": "accounting/journal-entries"
+        },
+        {
+          "method": "POST",
+          "path": "/accounting/journal-entries/${posted._id}/reverse",
+          "norm": "accounting/journal-entries/*/reverse"
+        },
+        {
+          "method": null,
+          "path": "/accounting/journal-entries/${deposit._id}/reverse",
+          "norm": "accounting/journal-entries/*/reverse"
+        }
+      ],
+      "touchesRoles": [
+        "accountant",
+        "owner",
+        "advisor",
+        "superadmin",
+        "customer"
       ]
     },
     {
@@ -54820,7 +55066,7 @@
       ],
       "cases": [
         "issues on the new date the reader chose: the list and the ledger entry both carry it",
-        "still issues on the old date: the warning is the screen’s, the server keeps accepting",
+        "is refused at issue while the date is past, and stays a draft; moved to today, it issues",
         "are seeded for the organization, bilingual, and a second seed adds none",
         "refuses invalid lines on POST and PATCH",
         "refuses to delete a term a partner uses, in both languages",

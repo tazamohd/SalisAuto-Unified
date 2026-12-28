@@ -1,11 +1,9 @@
 export const AR_SUPPLEMENT: Record<string, string> = {
   // ── Cash below zero, and reversing a manual entry (FI6, 2026-12) ────────────
-  "This entry takes an account below zero": "هذا القيد ينزل برصيد حساب إلى ما دون الصفر",
-  "Check the amounts before posting. The entry can still be posted as it is.": "راجع المبالغ قبل الترحيل. ما زال بالإمكان ترحيل القيد كما هو.",
-  "Post anyway": "ترحيل على أي حال",
+  "Accounts this entry takes below zero": "حسابات ينزل بها هذا القيد إلى ما دون الصفر",
+  "The balance now could not be read.": "تعذّرت قراءة الرصيد الحالي.",
   "Balance now": "الرصيد الآن",
   "Balance after": "الرصيد بعد القيد",
-  "The cash and bank balances could not be read, so they were not checked.": "تعذّرت قراءة أرصدة النقد والبنوك، لذلك لم يجرِ فحصها.",
   "Reverse this entry?": "عكس هذا القيد؟",
   "A new entry is posted with every debit and credit swapped. This one stays in the ledger as it is.": "يُرحَّل قيد جديد يتبدّل فيه كل مدين ودائن. ويبقى هذا القيد في الدفتر كما هو.",
   "The entry could not be reversed.": "تعذّر عكس القيد.",
@@ -13,10 +11,8 @@ export const AR_SUPPLEMENT: Record<string, string> = {
 
   // ── A past due date, before an invoice is issued (FI14, 2026-12) ────────────
   "The due date has passed": "انقضى تاريخ الاستحقاق",
-  "This invoice was due on {date}. Issued with that date, it is overdue at once.": "كان استحقاق هذه الفاتورة في {date}. إذا صدرت بهذا التاريخ فستكون متأخرة فورًا.",
-  "New due date": "تاريخ الاستحقاق الجديد",
+  "This invoice was due on {date}. Choose a new due date to issue it.": "كان استحقاق هذه الفاتورة في {date}. اختر تاريخ استحقاق جديدًا لإصدارها.",
   "Issue with the new date": "إصدار بالتاريخ الجديد",
-  "Issue with the old date": "إصدار بالتاريخ القديم",
   "Go back": "رجوع",
   "Choose today or a later date.": "اختر تاريخ اليوم أو تاريخًا لاحقًا.",
   "The new due date is saved on the draft.": "حُفظ تاريخ الاستحقاق الجديد في المسودة.",

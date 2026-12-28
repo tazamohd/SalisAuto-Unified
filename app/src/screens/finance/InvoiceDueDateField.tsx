@@ -5,8 +5,8 @@ import { usePreferences } from '@/providers/PreferencesProvider'
 import { isPastDue } from '@contract/rules/overdue'
 
 /** The new-invoice form's due date, with a line under it when the date has
- *  already passed (FI14). A warning, not an error: the draft can still be
- *  saved, and issuing it asks (`usePastDueIssue`). */
+ *  already passed (FI14): the server refuses to save an invoice due before
+ *  today (`checkInvoiceDueDate`), so the line says which dates it takes. */
 export function InvoiceDueDateField({ saved, failed, shown }: {
   saved: boolean
   /** The default could not be read. */
@@ -29,7 +29,7 @@ export function InvoiceDueDateField({ saved, failed, shown }: {
       {!saved && shown && isPastDue(shown, today) ? (
         <p role="status" className="m-0 flex items-center gap-1.5 text-xs text-salis-orange-ink">
           <Icon name="AlertTriangle" size={13} className="flex-shrink-0" />
-          {t('This due date has passed.')}
+          {t('This due date has passed.')} {t('Choose today or a later date.')}
         </p>
       ) : null}
     </div>

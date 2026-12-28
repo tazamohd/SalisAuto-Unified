@@ -8,10 +8,13 @@ import { ErrorState } from '@/components/ui/States'
 import { Textarea } from '@/components/ui/Textarea'
 import { useToast } from '@/components/ui/Toast'
 import type { RowOf } from '@/data/useCollection'
+import { bilingualReason } from '@/lib/refusal-text'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { fromHalalas } from '@/screens/finance/money'
-import { ledger, ledgerFailureMessage } from './ledger-api'
+import { BelowZeroList } from './BelowZeroList'
+import { readCashAccounts, reversalBelowZero, type BelowZero } from './cash-below-zero'
+import { asksAboutNegativeBalance, ledger, ledgerFailureMessage } from './ledger-api'
 
 type JournalEntry = RowOf<'journalEntries'>
 
@@ -65,7 +68,12 @@ export function useEntryReversal(onReversed: (code: string) => void) {
 
 /** Reverses a manual entry: shows its lines, asks why, and posts the mirror
  *  through `POST /accounting/journal-entries/:id/reverse`. No date is sent, so
- *  the server dates the mirror on the workshop's own day. */
+ *  the server dates the mirror on the workshop's own day.
+ *
+ *  A mirror that takes a cash or bank account below zero is refused once
+ *  (`acknowledgeNegativeBalance`), as a new entry is: the dialog then shows
+ *  each account's balance now and after, and the next submit posts it
+ *  knowingly. */
 function ReverseEntryModal({
   entry,
   onClose,
@@ -76,13 +84,16 @@ function ReverseEntryModal({
   /** Called with the reversed entry's own code. */
   onReversed: (code: string) => void
 }) {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const toast = useToast()
   const client = useQueryClient()
   const id = useId()
   const [reason, setReason] = useState('')
   const [busy, setBusy] = useState(false)
   const [refusal, setRefusal] = useState<string | null>(null)
+  /* The server asked about a balance below zero: the next submit confirms it. */
+  const [confirmNegative, setConfirmNegative] = useState(false)
+  const [belowZero, setBelowZero] = useState<BelowZero[]>([])
   const ref = entry._id ?? entry.id
   const lines = useQuery({ queryKey: ['journal-entry-lines', ref], queryFn: () => ledger.entryLines(ref) })
 
@@ -90,13 +101,25 @@ function ReverseEntryModal({
     setBusy(true)
     setRefusal(null)
     try {
-      const { reversal } = await ledger.reverseEntry(ref, { reason: reason.trim() })
+      const { reversal } = await ledger.reverseEntry(ref, {
+        reason: reason.trim(),
+        ...(confirmNegative ? { acknowledgeNegativeBalance: true } : {}),
+      })
       void client.invalidateQueries({ queryKey: ['journalEntries'] })
       void client.invalidateQueries({ queryKey: ['chartOfAccounts'] })
       toast.show({ title: t('Entry reversed'), description: reversal.code })
       onReversed(entry.id)
     } catch (cause) {
-      setRefusal(ledgerFailureMessage(cause, t('The entry could not be reversed.'), t))
+      const asks = asksAboutNegativeBalance(cause)
+      setConfirmNegative(asks)
+      setBelowZero([])
+      setRefusal(bilingualReason(cause, rtl) ?? ledgerFailureMessage(cause, t('The entry could not be reversed.'), t))
+      if (asks) {
+        /* Unread, the question stands without the balances. */
+        const accounts = await readCashAccounts().catch(() => null)
+        if (accounts) setBelowZero(reversalBelowZero(accounts, lines.data?.rows ?? []))
+        else setRefusal((said) => `${said} ${t('The balance now could not be read.')}`)
+      }
       setBusy(false)
     }
   }
@@ -117,7 +140,7 @@ function ReverseEntryModal({
             {t('Cancel')}
           </Button>
           <Button size="lg" onClick={() => void submit()} disabled={busy || !reason.trim() || !lines.data}>
-            {t(busy ? 'Posting…' : 'Reverse')}
+            {busy ? t('Posting…') : confirmNegative ? t('Post with a negative balance') : t('Reverse')}
           </Button>
         </>
       }
@@ -154,6 +177,7 @@ function ReverseEntryModal({
             {refusal}
           </p>
         ) : null}
+        {confirmNegative && belowZero.length > 0 ? <BelowZeroList accounts={belowZero} /> : null}
       </div>
     </Modal>
   )

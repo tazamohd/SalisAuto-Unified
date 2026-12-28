@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/Button'
 import { Icon } from '@/components/ui/Icon'
 import { useModal } from '@/components/ui/Modal'
 import { useToast } from '@/components/ui/Toast'
+import { bilingualReason } from '@/lib/refusal-text'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { queryKeys } from '@/data/useCollection'
@@ -22,7 +23,7 @@ import { usePastDueIssue } from './usePastDueIssue'
  *  The caller renders `dialog`: the question asked before a draft whose due
  *  date has passed is issued. */
 export function useInvoiceLifecycle() {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const toast = useToast()
   const modal = useModal()
   const client = useQueryClient()
@@ -71,7 +72,8 @@ export function useInvoiceLifecycle() {
         )
         if (outcome.kind === 'back') return false
         if (outcome.kind === 'refused') {
-          const reason = t(writeFailureMessage(outcome.error, 'The invoice could not be issued.'))
+          const reason =
+            bilingualReason(outcome.error, rtl) ?? t(writeFailureMessage(outcome.error, 'The invoice could not be issued.'))
           toast.show({
             title: t(outcome.savedDueDate ? 'Saved, not issued' : 'Not issued'),
             description: outcome.savedDueDate ? `${t('The new due date is saved on the draft.')} ${reason}` : reason,
@@ -90,7 +92,7 @@ export function useInvoiceLifecycle() {
         setBusy(null)
       }
     },
-    [canApprove, issueChecked, modal, refresh, t, toast]
+    [canApprove, issueChecked, modal, refresh, rtl, t, toast]
   )
 
   const cancel = useCallback(
