@@ -111,6 +111,8 @@ beforeAll(async () => {
   const gone = await customer('Zz Lapsed', { addedDaysAgo: 400 })
   const lapsedCar = await car(gone, 'ZLA 1420', 'Kia Sportage', { km: 90_000 })
   await job(gone, 'delivered', 120)
+  /* Booked since, and called off: neither a visit nor activity. */
+  await job(gone, 'cancelled', 3)
   await invoice(gone, 'paid', { total: 20_000, paid: 20_000 })
   /* Past its kilometres, though nothing has marked it due yet. */
   await reminder(lapsedCar, 'pending', { km: 85_000 })
@@ -147,6 +149,8 @@ describe('what the list says about a customer', () => {
     expect(Date.now() - Date.parse(regular.lastVisitAt!)).toBeLessThan(3 * DAY)
     const later = (await only(manager, 'Zz Later')).facts
     expect(later).toMatchObject({ inShop: false, lastVisitAt: null, visitsKnown: true })
+    const lapsed = (await only(manager, 'Zz Lapsed')).facts
+    expect(Date.now() - Date.parse(lapsed.lastVisitAt!)).toBeGreaterThan(119 * DAY)
   })
 
   it('marks a service due once its kilometres or its date is reached', async () => {
@@ -182,7 +186,7 @@ describe('the loyalty tier', () => {
 })
 
 describe('search and views', () => {
-  it.each(['ZRB 1190', 'zrb1190', 'ZRB11'])('finds the owner by the plate %s', async (q) => {
+  it.each(['ZRB 1190', 'zrb1190', 'ZRB11', 'zrb-1190', 'ZRB ١١٩٠'])('finds the owner by the plate %s', async (q) => {
     const { rows } = await list(manager, `q=${encodeURIComponent(q)}`)
     expect(rows.map((row) => row.name)).toEqual(['Zz Regular'])
   })
