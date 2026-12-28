@@ -1,6 +1,6 @@
 # MVP progress — multi-agent programme (started 20 Dec 2026)
 
-**Last reviewed:** 2026-12-26
+**Last reviewed:** 2026-12-28
 
 Lead's tracking file for the "finish the SALIS AUTO MVP" programme: 60 of 164 audit scenarios
 passing at the start, target all 164 passing on staging, each with a test. The owner alone
@@ -11,12 +11,13 @@ Base at start: `main` @ `3e1ae523` (PR #531). Main holds migration 0182.
 
 ## Lanes
 
-Status as checked on 2026-12-26 15:50 UTC. Main is at `90876bfdc` (#620) and holds migrations up to
-0216. "Green" means every check that ran on that head passed (optional sweeps skipped).
+Status of main, #559 and the migration numbers as checked on 2026-12-28; other rows as of 26 Dec. Main is at `2871b52c4`
+(#660) and holds migrations up to 0217. "Green" means every check that ran on that head passed (optional sweeps skipped).
 
 **Lanes 1 and 2 are merged, and so are #510 and #591 of lane 3, #509, #516, #517, #557, #582 and #588 of lane 4, #566 and #560 of lane 5a,
 lane 5b (#555, #556), #511 and #540 of lane 6, and #558 of lane 7.** Lane 3 (#559) is the only lane pull request still open.
-Merged from 24 to 26 Dec:
+Merged from 24 to 26 Dec. Of the pull requests merged after #620, only #622 and #623 are listed; 23 others from other
+sessions, up to #660, are not:
 
 | PR | What it did |
 |---|---|
@@ -64,6 +65,8 @@ Merged from 24 to 26 Dec:
 | #597 | eight workshop and customer boards: BOARD-028, 038, 043, 044, 050, 063, 066 and 067 (other session, merged 26 Dec) |
 | #598 | the technicians and bays board shows live state, shift, utilisation and billing figures, and a job with no technician can be assigned from it: BOARD-049 (other session, merged 26 Dec) |
 | #620 | a branch's collected cash counts toward the branch of the invoice it settles, not the branch that took the money; follow-up to #615 (other session, merged 26 Dec) |
+| #623 | this file (merged 26 Dec) |
+| #622 | technician workloads and saving; customers see their own cars at every branch; the old booking route closed. Brought migration 0217 (other session, merged 26 Dec) |
 
 Several sessions work on this repository at the same time. On 24 Dec two of them built the same thing twice
 (#581 and the first version of #582, and the date fix in #585). Before starting an item, check the open pull
@@ -80,7 +83,7 @@ requests and say in the pull request which audit ID it covers.
 | 2 | Menus and permissions | #500 | | merged 22 Dec; RM1 not done (ID undefined) | none |
 | 3 | Parts and purchasing (3.1.1 to 3.7.2) | #510 | | merged 24 Dec | none |
 | 3 | Pricing tools: required part cost and cost backfill (3.3.1, 3.3.3) | #591 | | merged 24 Dec | none |
-| 3 | Part cost required by the database, vehicles in the workshop (3.3.4, 3.8.1) | #559 | `f006aa217` | open and marked ready; caught up with main on 26 Dec, after #620. **Not to be merged without a new request from the owner, and only once every existing part has a cost** | 0217 in the branch |
+| 3 | Part cost required by the database, vehicles in the workshop (3.3.4, 3.8.1) | #559 | `a488778d0` | open; a draft again since 28 Dec at the owner's request, so that it cannot be merged by accident. Caught up with main on 28 Dec, after #660, and green. **Not to be merged without a new request from the owner, and only once every existing part has a cost** | 0218 in the branch |
 | 4 | VAT and statements | #509 | | merged 24 Dec | none |
 | 4 | Terms and overdue | #516 | | merged 24 Dec | none |
 | 4 | Bills, expenses, bank | #517 | | merged 24 Dec | 0192, 0193 and 0194 on main |
@@ -200,9 +203,10 @@ Decided by the owner on 26 Dec 2026, for the launch on 22 Feb 2027:
 ## Migration numbers
 
 `check-migrations` compares each file's number with its journal position, so a branch can only
-be green in CI when its migration sits directly after main's last one. Main holds 0216 (#620). One migration is
-waiting: #559 carries **0217**, the next free number. Other work that merges with a migration first takes 0217 and
-moves #559 on again.
+be green in CI when its migration sits directly after main's last one. Main holds 0217 (#622), so the next
+free number is **0218**. Five open pull requests carry a migration with that number: #559, #640, #647, #650 and #653.
+Whichever merges first keeps 0218; each of the others must merge main in and take the next free number. #559 waits for
+the part costs, so expect it to move again. #605 still carries 0192, a number main has already used.
 
 The migration in #559 makes a part's cost required. It must not be applied to a real database until every
 existing part has a cost. On each database, after a deploy of main that includes #591:

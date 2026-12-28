@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-27",
+  "generatedAt": "2026-12-28",
   "generator": "tools/docs/generators/control.mjs",
   "statusValues": [
     "MISSING",
@@ -1927,8 +1927,8 @@
     {
       "path": "27_TESTING_VALIDATION/TEST_CATALOG.md",
       "section": "27_TESTING_VALIDATION",
-      "bytes": 122511,
-      "lines": 1457,
+      "bytes": 122574,
+      "lines": 1458,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -4908,8 +4908,8 @@
     {
       "path": "gov-access/REGISTER.md",
       "section": "gov-access",
-      "bytes": 500917,
-      "lines": 1188,
+      "bytes": 501081,
+      "lines": 1190,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,
@@ -9836,8 +9836,8 @@
     {
       "path": "tasks/08-customers-vehicles-and-crm.md",
       "section": "tasks",
-      "bytes": 41437,
-      "lines": 621,
+      "bytes": 44086,
+      "lines": 639,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,

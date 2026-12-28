@@ -366,6 +366,7 @@ export function CustomerRegister() {
                 type="button"
                 role="checkbox"
                 aria-checked={agreed}
+                aria-labelledby="consent-label consent-documents"
                 onClick={() => setAgreed((value) => !value)}
                 className="flex cursor-pointer items-center gap-2 border-none bg-transparent p-0 font-action text-[13px] text-body focus-visible:ring-2 focus-visible:ring-salis-blue focus-visible:ring-offset-2"
               >
@@ -377,9 +378,9 @@ export function CustomerRegister() {
                 >
                   <Icon name="Check" size={12} strokeWidth={3} />
                 </span>
-                <span>{t('I have read and agree to the')}</span>
+                <span id="consent-label">{t('I have read and agree to the')}</span>
               </button>
-              <span className="font-action text-[13px] text-body">
+              <span id="consent-documents" className="font-action text-[13px] text-body">
                 <Link to="/terms-conditions" className="font-medium text-salis-blue hover:underline" target="_blank" rel="noopener noreferrer">
                   {t('Terms & Conditions')}
                 </Link>
