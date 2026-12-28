@@ -9,14 +9,14 @@
   ],
   "handEdit": "Never. Edit the source, then regenerate.",
   "totals": {
-    "endpoints": 1681,
+    "endpoints": 1688,
     "generated": 773,
-    "explicit": 908,
+    "explicit": 915,
     "unauthenticated": 37,
-    "withPermissionGuard": 1562,
+    "withPermissionGuard": 1569,
     "withOtherNamedGuard": 26,
     "idempotent": 22,
-    "withTests": 1677
+    "withTests": 1684
   },
   "collections": [
     {
@@ -16468,6 +16468,392 @@
       ]
     },
     {
+      "id": "API-GET-CARD-ACCOUNTS",
+      "method": "GET",
+      "path": "/api/v1/card-accounts",
+      "source": "server/src/routes/card-accounts.ts",
+      "kind": "EXPLICIT",
+      "domain": "settings",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "settings",
+      "permissionAction": "v",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "settings",
+          "action": "v"
+        },
+        {
+          "kind": "impersonation-session"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": true,
+      "contracts": [
+        "card-accounts.CardAccountView",
+        "card-accounts.CardAccountsSetup",
+        "card-accounts.CardPaymentBlockerCode",
+        "document-verification.LocalizedMessage"
+      ],
+      "capability": "CAP-PLATFORM",
+      "tests": [
+        "TS-SERVER-TESTS-CARD-ACCOUNTS-BY-BRANCH-TEST-TS",
+        "TS-SERVER-TESTS-CARD-PAYMENT-PER-WORKSHOP-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-POST-CARD-ACCOUNTS",
+      "method": "POST",
+      "path": "/api/v1/card-accounts",
+      "source": "server/src/routes/card-accounts.ts",
+      "kind": "EXPLICIT",
+      "domain": "settings",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "settings",
+      "permissionAction": "e",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "settings",
+          "action": "e",
+          "via": "owner"
+        },
+        {
+          "kind": "impersonation-session"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": true,
+      "transactional": false,
+      "validates": true,
+      "contracts": [
+        "card-accounts.CardAccountKeys",
+        "card-accounts.CardAccountView",
+        "card-accounts.CardAccountsSetup",
+        "card-accounts.CardPaymentBlockerCode",
+        "card-accounts.cardAccountCreateInput",
+        "document-verification.LocalizedMessage"
+      ],
+      "capability": "CAP-PLATFORM",
+      "tests": [
+        "TS-SERVER-TESTS-CARD-ACCOUNTS-BY-BRANCH-TEST-TS",
+        "TS-SERVER-TESTS-CARD-PAYMENT-PER-WORKSHOP-TEST-TS",
+        "TS-SERVER-TESTS-INTEGRATION-CENTER-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-DELETE-CARD-ACCOUNTS-ID",
+      "method": "DELETE",
+      "path": "/api/v1/card-accounts/:id",
+      "source": "server/src/routes/card-accounts.ts",
+      "kind": "EXPLICIT",
+      "domain": "settings",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "settings",
+      "permissionAction": "e",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "settings",
+          "action": "e",
+          "via": "owner"
+        },
+        {
+          "kind": "impersonation-session"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": true,
+      "transactional": false,
+      "validates": true,
+      "contracts": [
+        "card-accounts.CardAccountView",
+        "card-accounts.CardAccountsSetup",
+        "card-accounts.CardPaymentBlockerCode",
+        "card-accounts.cardAccountParams",
+        "document-verification.LocalizedMessage"
+      ],
+      "capability": "CAP-PLATFORM",
+      "tests": [
+        "TS-SERVER-TESTS-CARD-ACCOUNTS-BY-BRANCH-TEST-TS",
+        "TS-SERVER-TESTS-CARD-PAYMENT-PER-WORKSHOP-TEST-TS",
+        "TS-SERVER-TESTS-INTEGRATION-CENTER-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-PATCH-CARD-ACCOUNTS-ID",
+      "method": "PATCH",
+      "path": "/api/v1/card-accounts/:id",
+      "source": "server/src/routes/card-accounts.ts",
+      "kind": "EXPLICIT",
+      "domain": "settings",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "settings",
+      "permissionAction": "e",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "settings",
+          "action": "e",
+          "via": "owner"
+        },
+        {
+          "kind": "impersonation-session"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": true,
+      "transactional": false,
+      "validates": true,
+      "contracts": [
+        "card-accounts.CardAccountView",
+        "card-accounts.CardAccountsSetup",
+        "card-accounts.CardPaymentBlockerCode",
+        "card-accounts.cardAccountParams",
+        "card-accounts.cardAccountRenameInput",
+        "document-verification.LocalizedMessage"
+      ],
+      "capability": "CAP-PLATFORM",
+      "tests": [
+        "TS-SERVER-TESTS-CARD-ACCOUNTS-BY-BRANCH-TEST-TS",
+        "TS-SERVER-TESTS-CARD-PAYMENT-PER-WORKSHOP-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-POST-CARD-ACCOUNTS-ID-CHECK",
+      "method": "POST",
+      "path": "/api/v1/card-accounts/:id/check",
+      "source": "server/src/routes/card-accounts.ts",
+      "kind": "EXPLICIT",
+      "domain": "settings",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "settings",
+      "permissionAction": "e",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "settings",
+          "action": "e",
+          "via": "owner"
+        },
+        {
+          "kind": "impersonation-session"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": true,
+      "transactional": false,
+      "validates": true,
+      "contracts": [
+        "card-accounts.CardAccountView",
+        "card-accounts.CardAccountsSetup",
+        "card-accounts.CardPaymentBlockerCode",
+        "card-accounts.cardAccountParams",
+        "document-verification.LocalizedMessage"
+      ],
+      "capability": "CAP-PLATFORM",
+      "tests": [
+        "TS-SERVER-TESTS-CARD-ACCOUNTS-BY-BRANCH-TEST-TS",
+        "TS-SERVER-TESTS-CARD-PAYMENT-PER-WORKSHOP-TEST-TS",
+        "TS-SERVER-TESTS-INTEGRATION-CENTER-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-PUT-CARD-ACCOUNTS-ID-CLOSED",
+      "method": "PUT",
+      "path": "/api/v1/card-accounts/:id/closed",
+      "source": "server/src/routes/card-accounts.ts",
+      "kind": "EXPLICIT",
+      "domain": "settings",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "settings",
+      "permissionAction": "e",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "settings",
+          "action": "e",
+          "via": "owner"
+        },
+        {
+          "kind": "impersonation-session"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": true,
+      "transactional": false,
+      "validates": true,
+      "contracts": [
+        "card-accounts.CardAccountView",
+        "card-accounts.CardAccountsSetup",
+        "card-accounts.CardPaymentBlockerCode",
+        "card-accounts.cardAccountClosedInput",
+        "card-accounts.cardAccountParams",
+        "document-verification.LocalizedMessage"
+      ],
+      "capability": "CAP-PLATFORM",
+      "tests": [
+        "TS-SERVER-TESTS-CARD-ACCOUNTS-BY-BRANCH-TEST-TS",
+        "TS-SERVER-TESTS-CARD-PAYMENT-PER-WORKSHOP-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-PUT-CARD-ACCOUNTS-ID-ENABLED",
+      "method": "PUT",
+      "path": "/api/v1/card-accounts/:id/enabled",
+      "source": "server/src/routes/card-accounts.ts",
+      "kind": "EXPLICIT",
+      "domain": "settings",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "settings",
+      "permissionAction": "e",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "settings",
+          "action": "e",
+          "via": "owner"
+        },
+        {
+          "kind": "impersonation-session"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": true,
+      "transactional": false,
+      "validates": true,
+      "contracts": [
+        "card-accounts.CardAccountView",
+        "card-accounts.CardAccountsSetup",
+        "card-accounts.CardPaymentBlockerCode",
+        "card-accounts.cardAccountParams",
+        "card-accounts.cardAccountSwitchInput",
+        "document-verification.LocalizedMessage"
+      ],
+      "capability": "CAP-PLATFORM",
+      "tests": [
+        "TS-SERVER-TESTS-CARD-ACCOUNTS-BY-BRANCH-TEST-TS",
+        "TS-SERVER-TESTS-CARD-PAYMENT-PER-WORKSHOP-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-PUT-CARD-ACCOUNTS-ID-KEYS",
+      "method": "PUT",
+      "path": "/api/v1/card-accounts/:id/keys",
+      "source": "server/src/routes/card-accounts.ts",
+      "kind": "EXPLICIT",
+      "domain": "settings",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "settings",
+      "permissionAction": "e",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "settings",
+          "action": "e",
+          "via": "owner"
+        },
+        {
+          "kind": "impersonation-session"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": true,
+      "transactional": false,
+      "validates": true,
+      "contracts": [
+        "card-accounts.CardAccountKeys",
+        "card-accounts.CardAccountView",
+        "card-accounts.CardAccountsSetup",
+        "card-accounts.CardPaymentBlockerCode",
+        "card-accounts.cardAccountKeysInput",
+        "card-accounts.cardAccountParams",
+        "document-verification.LocalizedMessage"
+      ],
+      "capability": "CAP-PLATFORM",
+      "tests": [
+        "TS-SERVER-TESTS-CARD-ACCOUNTS-BY-BRANCH-TEST-TS",
+        "TS-SERVER-TESTS-CARD-PAYMENT-PER-WORKSHOP-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-PUT-CARD-ACCOUNTS-BRANCHES-BRANCHID",
+      "method": "PUT",
+      "path": "/api/v1/card-accounts/branches/:branchId",
+      "source": "server/src/routes/card-accounts.ts",
+      "kind": "EXPLICIT",
+      "domain": "settings",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "settings",
+      "permissionAction": "e",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "settings",
+          "action": "e",
+          "via": "owner"
+        },
+        {
+          "kind": "impersonation-session"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": true,
+      "transactional": false,
+      "validates": true,
+      "contracts": [
+        "card-accounts.CardAccountView",
+        "card-accounts.CardAccountsSetup",
+        "card-accounts.CardPaymentBlockerCode",
+        "card-accounts.branchCardAccountInput",
+        "card-accounts.branchCardAccountParams",
+        "document-verification.LocalizedMessage"
+      ],
+      "capability": "CAP-PLATFORM",
+      "tests": [
+        "TS-SERVER-TESTS-CARD-ACCOUNTS-BY-BRANCH-TEST-TS",
+        "TS-SERVER-TESTS-CARD-PAYMENT-PER-WORKSHOP-TEST-TS"
+      ]
+    },
+    {
       "id": "API-POST-CERTIFICATIONS-DOCUMENTS",
       "method": "POST",
       "path": "/api/v1/certifications/documents",
@@ -18380,6 +18766,7 @@
       ],
       "capability": "CAP-BILLING",
       "tests": [
+        "TS-SERVER-TESTS-CARD-ACCOUNTS-BY-BRANCH-TEST-TS",
         "TS-SERVER-TESTS-CARD-PAYMENT-PER-WORKSHOP-TEST-TS",
         "TS-SERVER-TESTS-COVERAGE-PAYMENTS-GATEWAY-READS-TEST-TS",
         "TS-SERVER-TESTS-FINANCE-BRANCH-CASH-TEST-TS",
@@ -18425,6 +18812,7 @@
       ],
       "capability": "CAP-BILLING",
       "tests": [
+        "TS-SERVER-TESTS-CARD-ACCOUNTS-BY-BRANCH-TEST-TS",
         "TS-SERVER-TESTS-CARD-PAYMENT-PER-WORKSHOP-TEST-TS",
         "TS-SERVER-TESTS-COMMISSIONS-TEST-TS",
         "TS-SERVER-TESTS-COVERAGE-PAYMENTS-GATEWAY-READS-TEST-TS",
@@ -30003,6 +30391,7 @@
         "TS-APP-TESTS-UNIT-DESIGN-NAV-TEST-TS",
         "TS-SERVER-TESTS-AI-SAFETY-EVALS-TEST-TS",
         "TS-SERVER-TESTS-API-TEST-TS",
+        "TS-SERVER-TESTS-CARD-ACCOUNTS-BY-BRANCH-TEST-TS",
         "TS-SERVER-TESTS-COLLECTIONS-TEST-TS",
         "TS-SERVER-TESTS-CRM-ACTIONS-AND-ADAPTER-REFUSALS-TEST-TS",
         "TS-SERVER-TESTS-CUSTOMER-EVERY-BRANCH-TEST-TS",
@@ -30134,6 +30523,7 @@
       "tests": [
         "TS-APP-E2E-LIVE-TECHNICIAN-MY-JOBS-SPEC-TS",
         "TS-SERVER-TESTS-API-TEST-TS",
+        "TS-SERVER-TESTS-CARD-ACCOUNTS-BY-BRANCH-TEST-TS",
         "TS-SERVER-TESTS-CUSTOMER-EVERY-BRANCH-TEST-TS",
         "TS-SERVER-TESTS-CUSTOMER-SELF-SCOPE-TEST-TS",
         "TS-SERVER-TESTS-DECLINED-JOBS-TEST-TS",
@@ -30273,6 +30663,7 @@
         "TS-SERVER-TESTS-API-TEST-TS",
         "TS-SERVER-TESTS-APPROVAL-LINK-REVIEW-TEST-TS",
         "TS-SERVER-TESTS-APPROVALS-QUEUE-TEST-TS",
+        "TS-SERVER-TESTS-CARD-ACCOUNTS-BY-BRANCH-TEST-TS",
         "TS-SERVER-TESTS-DOCUMENT-CHAIN-TEST-TS",
         "TS-SERVER-TESTS-ESTIMATE-APPROVAL-JOURNEY-TEST-TS",
         "TS-SERVER-TESTS-ESTIMATE-INVOICE-STAGE-TEST-TS",
@@ -30402,6 +30793,7 @@
       "capability": "CAP-BILLING",
       "tests": [
         "TS-SERVER-TESTS-APPROVAL-LINK-REVIEW-TEST-TS",
+        "TS-SERVER-TESTS-CARD-ACCOUNTS-BY-BRANCH-TEST-TS",
         "TS-SERVER-TESTS-DOCUMENT-CHAIN-TEST-TS",
         "TS-SERVER-TESTS-ESTIMATE-APPROVAL-JOURNEY-TEST-TS",
         "TS-SERVER-TESTS-ESTIMATE-INVOICE-STAGE-TEST-TS",
@@ -32644,13 +33036,9 @@
           "kind": "permission",
           "module": "payments",
           "action": "c"
-        },
-        {
-          "kind": "approval",
-          "helper": "requireApproval"
         }
       ],
-      "requiresApproval": true,
+      "requiresApproval": false,
       "tenantScope": "org_id via Postgres row-level security",
       "branchScope": "branch_id where the principal is branch-scoped",
       "idempotent": false,
@@ -32658,7 +33046,6 @@
       "transactional": true,
       "validates": false,
       "contracts": [
-        "creditNote.CreditNoteRefundCreate",
         "invoice.InvoiceRow",
         "invoice.invoiceStatus"
       ],
@@ -32703,6 +33090,7 @@
       ],
       "capability": "CAP-BILLING",
       "tests": [
+        "TS-SERVER-TESTS-CARD-ACCOUNTS-BY-BRANCH-TEST-TS",
         "TS-SERVER-TESTS-CARD-PAYMENT-PER-WORKSHOP-TEST-TS",
         "TS-SERVER-TESTS-COVERAGE-PAYMENTS-GATEWAY-READS-TEST-TS",
         "TS-SERVER-TESTS-FINANCE-BRANCH-CASH-TEST-TS",
@@ -36039,7 +36427,6 @@
       "contracts": [],
       "capability": "CAP-PLATFORM",
       "tests": [
-        "TS-SERVER-TESTS-CARD-PAYMENT-PER-WORKSHOP-TEST-TS",
         "TS-SERVER-TESTS-INTEGRATION-CENTER-TEST-TS",
         "TS-SERVER-TESTS-PARTS-CATALOG-TEST-TS"
       ]
@@ -36060,13 +36447,10 @@
           "kind": "permission",
           "module": "settings",
           "action": "e",
-          "via": "ownerFor"
+          "via": "write"
         },
         {
           "kind": "staff-only"
-        },
-        {
-          "kind": "impersonation-session"
         }
       ],
       "requiresApproval": false,
@@ -36082,7 +36466,6 @@
       ],
       "capability": "CAP-PLATFORM",
       "tests": [
-        "TS-SERVER-TESTS-CARD-PAYMENT-PER-WORKSHOP-TEST-TS",
         "TS-SERVER-TESTS-INTEGRATION-CENTER-TEST-TS"
       ]
     },
@@ -36102,13 +36485,10 @@
           "kind": "permission",
           "module": "settings",
           "action": "e",
-          "via": "ownerFor"
+          "via": "write"
         },
         {
           "kind": "staff-only"
-        },
-        {
-          "kind": "impersonation-session"
         }
       ],
       "requiresApproval": false,
@@ -36119,14 +36499,12 @@
       "transactional": false,
       "validates": true,
       "contracts": [
-        "document-verification.LocalizedMessage",
         "integration-center.IntegrationCatalogEntry",
         "integration-center.IntegrationCenterWriteResult",
         "integration-center.integrationCredentialsInput"
       ],
       "capability": "CAP-PLATFORM",
       "tests": [
-        "TS-SERVER-TESTS-CARD-PAYMENT-PER-WORKSHOP-TEST-TS",
         "TS-SERVER-TESTS-INTEGRATION-CENTER-TEST-TS",
         "TS-SERVER-TESTS-PARTS-CATALOG-TEST-TS"
       ]
@@ -36181,13 +36559,10 @@
           "kind": "permission",
           "module": "settings",
           "action": "e",
-          "via": "ownerFor"
+          "via": "write"
         },
         {
           "kind": "staff-only"
-        },
-        {
-          "kind": "impersonation-session"
         }
       ],
       "requiresApproval": false,
@@ -36196,15 +36571,13 @@
       "idempotent": false,
       "audited": true,
       "transactional": false,
-      "validates": true,
+      "validates": false,
       "contracts": [
-        "document-verification.LocalizedMessage",
         "integration-center.IntegrationCatalogEntry",
         "integration-center.IntegrationCenterWriteResult"
       ],
       "capability": "CAP-PLATFORM",
       "tests": [
-        "TS-SERVER-TESTS-CARD-PAYMENT-PER-WORKSHOP-TEST-TS",
         "TS-SERVER-TESTS-INTEGRATION-CENTER-TEST-TS",
         "TS-SERVER-TESTS-PARTS-CATALOG-TEST-TS"
       ]
@@ -36284,90 +36657,6 @@
       "capability": "CAP-PLATFORM",
       "tests": [
         "TS-SERVER-TESTS-INTEGRATION-CENTER-TEST-TS"
-      ]
-    },
-    {
-      "id": "API-GET-INTEGRATION-CENTER-CARD-GATEWAY-CARD-PAYMENTS",
-      "method": "GET",
-      "path": "/api/v1/integration-center/card_gateway/card-payments",
-      "source": "server/src/routes/integration-center.ts",
-      "kind": "EXPLICIT",
-      "domain": "settings",
-      "purpose": null,
-      "authentication": "Bearer access token (required)",
-      "permissionModule": "settings",
-      "permissionAction": "v",
-      "guards": [
-        {
-          "kind": "permission",
-          "module": "settings",
-          "action": "v"
-        },
-        {
-          "kind": "staff-only"
-        },
-        {
-          "kind": "impersonation-session"
-        }
-      ],
-      "requiresApproval": false,
-      "tenantScope": "org_id via Postgres row-level security",
-      "branchScope": "branch_id where the principal is branch-scoped",
-      "idempotent": false,
-      "audited": false,
-      "transactional": false,
-      "validates": true,
-      "contracts": [
-        "document-verification.LocalizedMessage",
-        "integration-center.CardPaymentBlockerCode",
-        "integration-center.CardPaymentsSetup"
-      ],
-      "capability": "CAP-PLATFORM",
-      "tests": [
-        "TS-SERVER-TESTS-CARD-PAYMENT-PER-WORKSHOP-TEST-TS"
-      ]
-    },
-    {
-      "id": "API-PUT-INTEGRATION-CENTER-CARD-GATEWAY-CARD-PAYMENTS",
-      "method": "PUT",
-      "path": "/api/v1/integration-center/card_gateway/card-payments",
-      "source": "server/src/routes/integration-center.ts",
-      "kind": "EXPLICIT",
-      "domain": "settings",
-      "purpose": null,
-      "authentication": "Bearer access token (required)",
-      "permissionModule": "settings",
-      "permissionAction": "e",
-      "guards": [
-        {
-          "kind": "permission",
-          "module": "settings",
-          "action": "e",
-          "via": "requireWrite"
-        },
-        {
-          "kind": "staff-only"
-        },
-        {
-          "kind": "impersonation-session"
-        }
-      ],
-      "requiresApproval": false,
-      "tenantScope": "org_id via Postgres row-level security",
-      "branchScope": "branch_id where the principal is branch-scoped",
-      "idempotent": false,
-      "audited": true,
-      "transactional": false,
-      "validates": true,
-      "contracts": [
-        "document-verification.LocalizedMessage",
-        "integration-center.CardPaymentBlockerCode",
-        "integration-center.CardPaymentsSetup",
-        "integration-center.cardPaymentsSwitchInput"
-      ],
-      "capability": "CAP-PLATFORM",
-      "tests": [
-        "TS-SERVER-TESTS-CARD-PAYMENT-PER-WORKSHOP-TEST-TS"
       ]
     },
     {
@@ -37830,6 +38119,7 @@
         "TS-SERVER-TESTS-ADVERSARIAL-SWEEP-TEST-TS",
         "TS-SERVER-TESTS-API-TEST-TS",
         "TS-SERVER-TESTS-BRAND-PROFILE-TEST-TS",
+        "TS-SERVER-TESTS-CARD-ACCOUNTS-BY-BRANCH-TEST-TS",
         "TS-SERVER-TESTS-CARD-PAYMENT-PER-WORKSHOP-TEST-TS",
         "TS-SERVER-TESTS-COA-ORG-LEVEL-TEST-TS",
         "TS-SERVER-TESTS-COLLECTIONS-TEST-TS",
@@ -38121,13 +38411,9 @@
           "kind": "permission",
           "module": "payments",
           "action": "c"
-        },
-        {
-          "kind": "approval",
-          "helper": "requireApproval"
         }
       ],
-      "requiresApproval": true,
+      "requiresApproval": false,
       "tenantScope": "org_id via Postgres row-level security",
       "branchScope": "branch_id where the principal is branch-scoped",
       "idempotent": true,
@@ -38135,12 +38421,12 @@
       "transactional": true,
       "validates": true,
       "contracts": [
-        "creditNote.CreditNoteRefundCreate",
         "invoice.InvoiceRow",
         "invoice.invoiceStatus"
       ],
       "capability": "CAP-BILLING",
       "tests": [
+        "TS-SERVER-TESTS-CARD-ACCOUNTS-BY-BRANCH-TEST-TS",
         "TS-SERVER-TESTS-CARD-PAYMENT-PER-WORKSHOP-TEST-TS",
         "TS-SERVER-TESTS-COVERAGE-PAYMENTS-GATEWAY-READS-TEST-TS",
         "TS-SERVER-TESTS-CUSTOMER-CARD-PAYMENTS-TEST-TS",
@@ -38222,6 +38508,7 @@
       ],
       "capability": "CAP-BILLING",
       "tests": [
+        "TS-SERVER-TESTS-CARD-ACCOUNTS-BY-BRANCH-TEST-TS",
         "TS-SERVER-TESTS-CARD-PAYMENT-PER-WORKSHOP-TEST-TS",
         "TS-SERVER-TESTS-COMMISSIONS-TEST-TS",
         "TS-SERVER-TESTS-COVERAGE-PAYMENTS-GATEWAY-READS-TEST-TS",
@@ -38433,6 +38720,7 @@
         "TS-SERVER-TESTS-ADVERSARIAL-SWEEP-TEST-TS",
         "TS-SERVER-TESTS-API-TEST-TS",
         "TS-SERVER-TESTS-BRAND-PROFILE-TEST-TS",
+        "TS-SERVER-TESTS-CARD-ACCOUNTS-BY-BRANCH-TEST-TS",
         "TS-SERVER-TESTS-CARD-PAYMENT-PER-WORKSHOP-TEST-TS",
         "TS-SERVER-TESTS-COA-ORG-LEVEL-TEST-TS",
         "TS-SERVER-TESTS-COVERAGE-PAYMENTS-GATEWAY-READS-TEST-TS",
@@ -47673,6 +47961,7 @@
       "audited": false,
       "capability": "CAP-BILLING",
       "tests": [
+        "TS-SERVER-TESTS-CARD-ACCOUNTS-BY-BRANCH-TEST-TS",
         "TS-SERVER-TESTS-CARD-PAYMENT-PER-WORKSHOP-TEST-TS",
         "TS-SERVER-TESTS-INVOICE-PAYMENT-FLOW-TEST-TS",
         "TS-SERVER-TESTS-PAYMENT-ACCEPTANCE-BOUNDARY-TEST-TS",
@@ -47776,10 +48065,11 @@
       "idempotent": false,
       "audited": false,
       "transactional": false,
-      "validates": false,
+      "validates": true,
       "contracts": [],
       "capability": "CAP-BILLING",
       "tests": [
+        "TS-SERVER-TESTS-CARD-ACCOUNTS-BY-BRANCH-TEST-TS",
         "TS-SERVER-TESTS-CARD-PAYMENT-PER-WORKSHOP-TEST-TS",
         "TS-SERVER-TESTS-INVOICE-PAYMENT-FLOW-TEST-TS",
         "TS-SERVER-TESTS-PAYMENT-ACCEPTANCE-BOUNDARY-TEST-TS",
@@ -69222,9 +69512,9 @@
       ]
     },
     {
-      "id": "API-POST-WEBHOOKS-PAYMENTS-MOYASAR-WORKSHOP",
+      "id": "API-POST-WEBHOOKS-PAYMENTS-MOYASAR-WORKSHOP-ACCOUNT",
       "method": "POST",
-      "path": "/api/v1/webhooks/payments/moyasar/:workshop",
+      "path": "/api/v1/webhooks/payments/moyasar/:workshop/:account",
       "source": "server/src/routes/payments.ts",
       "kind": "EXPLICIT",
       "domain": "platform",
@@ -69260,10 +69550,8 @@
       "tests": [
         "TS-APP-TESTS-COMPONENT-CARD-PAYMENT-SETUP-TEST-TSX",
         "TS-SERVER-TESTS-ADVERSARIAL-SWEEP-TEST-TS",
-        "TS-SERVER-TESTS-CARD-PAYMENT-PER-WORKSHOP-TEST-TS",
         "TS-SERVER-TESTS-CUSTOMER-CARD-PAYMENTS-TEST-TS",
-        "TS-SERVER-TESTS-PAYMENT-ACCEPTANCE-BOUNDARY-TEST-TS",
-        "TS-SERVER-TESTS-PAYMENTS-GATEWAY-TEST-TS"
+        "TS-SERVER-TESTS-PAYMENT-ACCEPTANCE-BOUNDARY-TEST-TS"
       ]
     },
     {

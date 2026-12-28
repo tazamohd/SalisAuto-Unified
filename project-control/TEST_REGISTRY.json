@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1442,
-    "cases": 13769,
+    "suites": 1444,
+    "cases": 13789,
     "byKind": {
       "INVENTORY_INTEGRITY": 516,
       "ACCESSIBILITY": 22,
       "E2E": 1004,
-      "FINANCIAL_INTEGRITY": 991,
+      "FINANCIAL_INTEGRITY": 990,
       "SECURITY": 366,
-      "UNIT_OR_API": 10064,
+      "UNIT_OR_API": 10085,
       "DATA_FIDELITY": 27,
       "CONTRACT": 779
     }
@@ -11559,17 +11559,22 @@
         "the owner"
       ],
       "cases": [
-        "sees the webhook address and turns card payment on; there is no sync control",
-        "is told why it cannot be turned on",
+        "sees each account’s own address and code, and turns that account on",
+        "is told the one-company rule, and why an account cannot be turned on",
+        "adds an account once every field is filled, and the keys leave the page",
+        "keeps what was typed and marks the field when the save is refused and the page cannot be read again",
+        "says so when no verification code has arrived",
+        "links a branch only after confirming",
+        "can close an account that has payments, and not remove it",
         "reads it in Arabic",
         "shows anyone else the status only"
       ],
-      "caseCount": 4,
+      "caseCount": 9,
       "touches": [
         {
           "method": null,
-          "path": "/api/v1/webhooks/payments/moyasar/01JORG",
-          "norm": "webhooks/payments/moyasar/01JORG"
+          "path": "/api/v1/webhooks/payments/moyasar/01JORG/ACC1",
+          "norm": "webhooks/payments/moyasar/01JORG/ACC1"
         }
       ],
       "touchesRoles": []
@@ -33054,8 +33059,8 @@
         },
         {
           "method": "POST",
-          "path": "/api/v1/webhooks/payments/moyasar/${workshop}",
-          "norm": "webhooks/payments/moyasar/*"
+          "path": "/api/v1/webhooks/payments/moyasar/${workshop}/${ulid()}",
+          "norm": "webhooks/payments/moyasar/*/*"
         },
         {
           "method": "POST",
@@ -36746,6 +36751,170 @@
       ]
     },
     {
+      "id": "TS-SERVER-TESTS-CARD-ACCOUNTS-BY-BRANCH-TEST-TS",
+      "file": "server/tests/card-accounts-by-branch.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "the account comes from the invoice’s branch",
+        "the branch an invoice is filed under",
+        "a payment confirmed by staff",
+        "a branch that moves while a payment is open",
+        "a closed account",
+        "setting accounts up"
+      ],
+      "cases": [
+        "sends two branches to the account they share and a third to its own, whoever asks",
+        "takes no card payment for a branch with no link, and falls back to no other account",
+        "takes none while the branch’s account is off, though another account is ready",
+        "refuses an invoice with no branch, and one filed under another branch than its job",
+        "is the job card’s when head office types it in",
+        "is the writer’s when the job card has none, and it can then be paid by card",
+        "is the estimate’s when it is made from one",
+        "is the job card’s when the estimate it bills has one",
+        "is filed with its receipt under the invoice’s branch, and names who confirmed it",
+        "names nobody when Moyasar’s notice settled it",
+        "leaves the payment, its late notice and its refund with the account it was opened on",
+        "refuses one account’s notice at another account’s address, with either secret",
+        "takes no new payment, cannot be linked or removed, and still settles and refunds",
+        "refuses the same Moyasar account twice, a name in use, and another workshop’s branch or account",
+        "shows a branch manager their own branch, not a wrong answer for the others",
+        "logs every change under the owner’s name, and no key value anywhere"
+      ],
+      "caseCount": 16,
+      "touches": [
+        {
+          "method": "PUT",
+          "path": "/card-accounts/branches/${branchId}",
+          "norm": "card-accounts/branches/*"
+        },
+        {
+          "method": "GET",
+          "path": "/card-accounts",
+          "norm": "card-accounts"
+        },
+        {
+          "method": "POST",
+          "path": "/invoices",
+          "norm": "invoices"
+        },
+        {
+          "method": "POST",
+          "path": "/invoices/${made._id}/issue",
+          "norm": "invoices/*/issue"
+        },
+        {
+          "method": "POST",
+          "path": "/invoices/${invoiceId}/checkout",
+          "norm": "invoices/*/checkout"
+        },
+        {
+          "method": "POST",
+          "path": "/invoices/${invoiceId}/credit-notes",
+          "norm": "invoices/*/credit-notes"
+        },
+        {
+          "method": "POST",
+          "path": "/credit-notes/${note._id}/issue",
+          "norm": "credit-notes/*/issue"
+        },
+        {
+          "method": "POST",
+          "path": "/credit-notes/${note._id}/card-refund",
+          "norm": "credit-notes/*/card-refund"
+        },
+        {
+          "method": null,
+          "path": "/refund",
+          "norm": "refund"
+        },
+        {
+          "method": "GET",
+          "path": "/payments/gateway",
+          "norm": "payments/gateway"
+        },
+        {
+          "method": "PUT",
+          "path": "/card-accounts/${idTwo}/enabled",
+          "norm": "card-accounts/*/enabled"
+        },
+        {
+          "method": "POST",
+          "path": "/estimates",
+          "norm": "estimates"
+        },
+        {
+          "method": "PATCH",
+          "path": "/estimates/${estimate._id}",
+          "norm": "estimates/*"
+        },
+        {
+          "method": "POST",
+          "path": "/estimates/${estimate._id}/approve",
+          "norm": "estimates/*/approve"
+        },
+        {
+          "method": "POST",
+          "path": "/estimates/${estimate._id}/invoice",
+          "norm": "estimates/*/invoice"
+        },
+        {
+          "method": "POST",
+          "path": "/gateway-payments/${page.id}/confirm",
+          "norm": "gateway-payments/*/confirm"
+        },
+        {
+          "method": "PUT",
+          "path": "/card-accounts/${idTwo}/closed",
+          "norm": "card-accounts/*/closed"
+        },
+        {
+          "method": "DELETE",
+          "path": "/card-accounts/${idTwo}",
+          "norm": "card-accounts/*"
+        },
+        {
+          "method": "POST",
+          "path": "/card-accounts",
+          "norm": "card-accounts"
+        },
+        {
+          "method": "PATCH",
+          "path": "/card-accounts/${idTwo}",
+          "norm": "card-accounts/*"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/card-accounts/${idOne}/check",
+          "norm": "card-accounts/*/check"
+        }
+      ],
+      "touchesRoles": [
+        "owner",
+        "accountant",
+        "advisor",
+        "manager"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-CARD-ACCOUNTS-MIGRATION-TEST-TS",
+      "file": "server/tests/card-accounts-migration.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "card accounts stored before the move"
+      ],
+      "cases": [
+        "keep their id and keys, switched off and linked to no branch",
+        "leave no second copy of the keys, and every payment with the account it had",
+        "cannot be named by another workshop’s payment",
+        "are moved for a role that the forced policies bind too"
+      ],
+      "caseCount": 4,
+      "touches": [],
+      "touchesRoles": []
+    },
+    {
       "id": "TS-SERVER-TESTS-CARD-PAYMENT-PER-WORKSHOP-TEST-TS",
       "file": "server/tests/card-payment-per-workshop.test.ts",
       "kind": "FINANCIAL_INTEGRITY",
@@ -36755,13 +36924,12 @@
         "the keys and the switch are the owner’s alone",
         "two workshops, two accounts",
         "keys while money is in play",
-        "the migration",
         "things that happen at the same time",
         "key values stay on the server"
       ],
       "cases": [
-        "offers nothing to a workshop with no keys",
-        "needs the keys checked, then a VAT number, then the switch",
+        "offers nothing to a workshop with no account",
+        "needs the keys checked, a VAT number, the switch and a linked branch",
         "stops new checkouts when the VAT number goes",
         "refuses test keys where customers are real, and a mismatched pair anywhere",
         "refuses an owner acting across the platform or through impersonation",
@@ -36774,19 +36942,13 @@
         "refuses removal, another account and an unreadable key; accepts a rotation",
         "keeps open payments, webhooks and refunds working after the owner turns it off",
         "reconciles each workshop on its own account, whatever another’s key does",
-        "after a move to another account, turns off and never sends the old money’s refund there",
-        "does not let an open payment of an unknown account hold the keys for ever",
-        "treats keys stored before accounts were recorded as missing until the owner enters them",
-        "clears a check of the old deployment-wide keys, under row-level security, and leaves stored keys alone",
+        "never lets an account that took money become another one, even with nothing open",
         "a slow connection check holds up neither checkouts nor webhooks, and its verdict never lands on other keys",
-        "a refund prepared on one account is not sent once the keys have moved to another",
-        "a refund whose reply was lost keeps the keys in place",
+        "a refund prepared with one set of keys is not sent once they were replaced",
         "another account’s old rows do not keep a paid checkout from being reconciled",
-        "does not hand out a page that was opened on another account",
-        "a card charge that was never confirmed keeps the keys in place for a week",
         "appears in no response, audit row, integration event or stored column in clear"
       ],
-      "caseCount": 25,
+      "caseCount": 19,
       "touches": [
         {
           "method": null,
@@ -36794,14 +36956,29 @@
           "norm": "payments"
         },
         {
-          "method": null,
-          "path": "/refund",
-          "norm": "refund"
+          "method": "GET",
+          "path": "/card-accounts",
+          "norm": "card-accounts"
         },
         {
-          "method": null,
-          "path": "/integration-center/card_gateway",
-          "norm": "integration-center/card_gateway"
+          "method": "PUT",
+          "path": "/card-accounts/${await accountId(workshop)}/enabled",
+          "norm": "card-accounts/*/enabled"
+        },
+        {
+          "method": "PUT",
+          "path": "/card-accounts/${await accountId(workshop)}/keys",
+          "norm": "card-accounts/*/keys"
+        },
+        {
+          "method": "POST",
+          "path": "/card-accounts/${await accountId(workshop)}/check",
+          "norm": "card-accounts/*/check"
+        },
+        {
+          "method": "DELETE",
+          "path": "/card-accounts/${await accountId(workshop)}",
+          "norm": "card-accounts/*"
         },
         {
           "method": "POST",
@@ -36824,14 +37001,29 @@
           "norm": "gateway-payments/*/confirm"
         },
         {
-          "method": "POST",
-          "path": "/api/v1/webhooks/payments/moyasar/${orgId}",
-          "norm": "webhooks/payments/moyasar/*"
-        },
-        {
           "method": "GET",
           "path": "/payments/gateway",
           "norm": "payments/gateway"
+        },
+        {
+          "method": "POST",
+          "path": "/card-accounts",
+          "norm": "card-accounts"
+        },
+        {
+          "method": "PUT",
+          "path": "/card-accounts/branches/${A.branchId}",
+          "norm": "card-accounts/branches/*"
+        },
+        {
+          "method": "PATCH",
+          "path": "/card-accounts/${id}",
+          "norm": "card-accounts/*"
+        },
+        {
+          "method": "PUT",
+          "path": "/card-accounts/${id}/closed",
+          "norm": "card-accounts/*/closed"
         },
         {
           "method": "POST",
@@ -36847,21 +37039,6 @@
           "method": "POST",
           "path": "/credit-notes/${draft.json()._id}/card-refund",
           "norm": "credit-notes/*/card-refund"
-        },
-        {
-          "method": null,
-          "path": "/integration-center/card_gateway/card-payments",
-          "norm": "integration-center/card_gateway/card-payments"
-        },
-        {
-          "method": null,
-          "path": "/integration-center/card_gateway/credentials",
-          "norm": "integration-center/card_gateway/credentials"
-        },
-        {
-          "method": null,
-          "path": "/integration-center/card_gateway/health-check",
-          "norm": "integration-center/card_gateway/health-check"
         }
       ],
       "touchesRoles": [
@@ -42322,8 +42499,8 @@
         },
         {
           "method": "POST",
-          "path": "/webhooks/payments/moyasar/${SEED.orgId}",
-          "norm": "webhooks/payments/moyasar/*"
+          "path": "/webhooks/payments/moyasar/${SEED.orgId}/ACCOUNT",
+          "norm": "webhooks/payments/moyasar/*/ACCOUNT"
         },
         {
           "method": "POST",
@@ -49426,6 +49603,7 @@
         "lists the whole catalog as not connected on a fresh organization",
         "reports a mock transport as sandbox, labelled, and never as live",
         "reaches live only through a passing live health check, and the database agrees",
+        "sends every card payment change to the card accounts, and stores nothing itself",
         "refuses an integration with no adapter, explicitly, and records the refusal",
         "refuses a credential for an integration whose credentials are not the tenant’s to set",
         "refuses to store a credential at all when the deployment has no encryption key",
@@ -49441,12 +49619,17 @@
         "keeps every portal and unprivileged role out",
         "writes the trail in step with the status, so a status can be traced to its evidence"
       ],
-      "caseCount": 19,
+      "caseCount": 20,
       "touches": [
         {
-          "method": "PUT",
-          "path": "/integration-center/card_gateway/credentials",
-          "norm": "integration-center/card_gateway/credentials"
+          "method": "POST",
+          "path": "/card-accounts",
+          "norm": "card-accounts"
+        },
+        {
+          "method": "POST",
+          "path": "/card-accounts/${id}/check",
+          "norm": "card-accounts/*/check"
         },
         {
           "method": "GET",
@@ -49454,9 +49637,19 @@
           "norm": "integration-center"
         },
         {
+          "method": "DELETE",
+          "path": "/card-accounts/${id}",
+          "norm": "card-accounts/*"
+        },
+        {
           "method": "POST",
-          "path": "/integration-center/card_gateway/health-check",
-          "norm": "integration-center/card_gateway/health-check"
+          "path": "/integration-center/sms_whatsapp/health-check",
+          "norm": "integration-center/sms_whatsapp/health-check"
+        },
+        {
+          "method": null,
+          "path": "/integration-center/card_gateway",
+          "norm": "integration-center/card_gateway"
         },
         {
           "method": "POST",
@@ -49480,11 +49673,6 @@
         },
         {
           "method": "POST",
-          "path": "/integration-center/sms_whatsapp/health-check",
-          "norm": "integration-center/sms_whatsapp/health-check"
-        },
-        {
-          "method": "POST",
           "path": "/integration-center/sms_whatsapp/sync",
           "norm": "integration-center/sms_whatsapp/sync"
         },
@@ -49495,8 +49683,8 @@
         },
         {
           "method": "PUT",
-          "path": "/integration-center/card_gateway/sync",
-          "norm": "integration-center/card_gateway/sync"
+          "path": "/integration-center/sms_whatsapp/sync",
+          "norm": "integration-center/sms_whatsapp/sync"
         },
         {
           "method": "DELETE",
@@ -49509,9 +49697,29 @@
           "norm": "integration-center/not_a_real_provider"
         },
         {
+          "method": "POST",
+          "path": "/integration-center/card_gateway/health-check",
+          "norm": "integration-center/card_gateway/health-check"
+        },
+        {
           "method": "GET",
-          "path": "/integration-center/card_gateway/events",
-          "norm": "integration-center/card_gateway/events"
+          "path": "/integration-center/sms_whatsapp/events",
+          "norm": "integration-center/sms_whatsapp/events"
+        },
+        {
+          "method": null,
+          "path": "/integration-center/card_gateway/credentials",
+          "norm": "integration-center/card_gateway/credentials"
+        },
+        {
+          "method": null,
+          "path": "/integration-center/card_gateway/health-check",
+          "norm": "integration-center/card_gateway/health-check"
+        },
+        {
+          "method": null,
+          "path": "/integration-center/card_gateway/sync",
+          "norm": "integration-center/card_gateway/sync"
         }
       ],
       "touchesRoles": [
@@ -56589,8 +56797,8 @@
         },
         {
           "method": "POST",
-          "path": "/api/v1/webhooks/payments/moyasar/${SEED.orgId}",
-          "norm": "webhooks/payments/moyasar/*"
+          "path": "/api/v1/webhooks/payments/moyasar/${SEED.orgId}/${accountId}",
+          "norm": "webhooks/payments/moyasar/*/*"
         },
         {
           "method": "GET",
@@ -56910,11 +57118,6 @@
       ],
       "caseCount": 22,
       "touches": [
-        {
-          "method": null,
-          "path": "/api/v1/webhooks/payments/moyasar/${SEED.orgId}",
-          "norm": "webhooks/payments/moyasar/*"
-        },
         {
           "method": "POST",
           "path": "/invoices",

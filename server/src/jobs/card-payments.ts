@@ -8,7 +8,7 @@
  *  runs under each organization's own principal, and the job's lease keeps one
  *  replica at it. The lease is a transaction holding only an advisory lock
  *  (`jobs/lease.ts`); no row transaction is open while the gateway is asked.
- *  A tick asks about a bounded batch per organization, and each row less often
+ *  A tick asks about a bounded batch per card account, and each row less often
  *  as it ages. */
 import type { FastifyBaseLogger } from 'fastify'
 import type { Database } from '../db/client'
@@ -46,16 +46,17 @@ export async function runCardReconcileTick(deps: CardReconcileDeps, now: Date = 
     const orgIds = await withTenant(deps.db, discoveryPrincipal, (tx) => orgsToReconcile(tx, now, gateways.name))
     for (const orgId of orgIds) {
       try {
-        /* Each workshop's own account; one with no keys has nobody to ask. */
-        const gateway = await gateways.forWorkshop(orgId)
-        if (gateway.name !== gateways.name) continue
-        const result = await reconcileCheckouts({ db, gateway, ledger }, orgId, now, (err, gatewayPaymentId) =>
-          deps.log?.error({ err, orgId, gatewayPaymentId }, 'card payment reconciliation failed'),
-        )
-        total.checked += result.checked
-        total.captured += result.captured
-        total.closed += result.closed
-        total.failures += result.failures
+        /* Every account of the workshop, the closed ones too: each is asked
+         * only about the payments opened with it. */
+        for (const gateway of await gateways.allAccounts(orgId)) {
+          const result = await reconcileCheckouts({ db, gateways, ledger }, orgId, gateway, now, (err, gatewayPaymentId) =>
+            deps.log?.error({ err, orgId, gatewayPaymentId }, 'card payment reconciliation failed'),
+          )
+          total.checked += result.checked
+          total.captured += result.captured
+          total.closed += result.closed
+          total.failures += result.failures
+        }
       } catch (error) {
         total.failures += 1
         deps.log?.error({ err: error, orgId }, 'card payment reconciliation failed for a tenant')

@@ -151,11 +151,11 @@ test('reads the runtime public list from auth/routes.ts rather than a copy', () 
 test('reads the provider webhooks from app.ts PUBLIC_PATHS (MVP-04)', () => {
   const surface = publicAuthSurface()
   // Full `/api/v1/...` spellings in app.ts arrive stripped of the prefix.
-  assert.ok(surface.paths.has('/webhooks/payments/moyasar/:workshop'))
+  assert.ok(surface.paths.has('/webhooks/payments/moyasar/:workshop/:account'))
   assert.ok(surface.paths.has('/webhooks/messaging/unifonic'))
   // They are HMAC-verified, not bearer-authenticated, in the catalogue.
   const api = extractApi(extractCollections())
-  const webhook = api.find((e) => e.path === '/api/v1/webhooks/payments/moyasar/:workshop')
+  const webhook = api.find((e) => e.path === '/api/v1/webhooks/payments/moyasar/:workshop/:account')
   assert.ok(webhook, 'webhook endpoint extracted')
   assert.ok(webhook.authentication.startsWith('None'))
   assert.ok(webhook.guards.some((g) => g.kind === 'webhook-signature'))
@@ -215,10 +215,13 @@ test('extracted API: integration-center writes are gated via their wrappers', ()
   assert.ok(put, 'endpoint extracted')
   assert.equal(put.permissionModule, 'settings')
   assert.equal(put.permissionAction, 'e')
-  /* The card account's owner check runs first, so the guard is recorded from
-   * there. The write itself still goes through `write`, asserted below on a
-   * route that calls nothing else. */
-  assert.ok(put.guards.some((g2) => g2.kind === 'permission' && g2.via === 'ownerFor'))
+  assert.ok(put.guards.some((g2) => g2.kind === 'permission' && g2.via === 'write'))
+
+  /* Card keys have routes of their own, behind the owner's check. */
+  const keys = api.find((e) => e.path === '/api/v1/card-accounts/:id/keys' && e.method === 'PUT')
+  assert.ok(keys, 'endpoint extracted')
+  assert.equal(keys.permissionModule, 'settings')
+  assert.ok(keys.guards.some((g2) => g2.kind === 'permission' && g2.via === 'owner'))
 
   const sync = api.find((e) => e.path === '/api/v1/integration-center/:key/sync' && e.method === 'PUT')
   assert.ok(sync, 'endpoint extracted')

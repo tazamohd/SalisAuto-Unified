@@ -22,7 +22,7 @@ import { sql } from 'drizzle-orm'
 import type { FastifyInstance } from 'fastify'
 import { withAuthPlane } from '../src/auth'
 import { buildApp } from '../src/app'
-import { cardConfig, connectWorkshop, RETURN_URL, useSealingKey } from './card-account-fixture'
+import { cardConfig, connectWorkshop, RETURN_URL, useSealingKey, webhookUrl } from './card-account-fixture'
 import { workshopGateways } from '../src/modules/payments/card-account.service'
 import { credentialSealer } from '../src/integrations/center/service'
 import { createDb } from '../src/db/client'
@@ -35,7 +35,7 @@ const SECRET_KEY = 'sk_test_contract_suite'
 const WEBHOOK_SECRET = 'whsec_contract_suite'
 
 const KEYS = { secretKey: SECRET_KEY, publishableKey: 'pk_test_contract_suite', webhookSecret: WEBHOOK_SECRET }
-const WEBHOOK_URL = `/api/v1/webhooks/payments/moyasar/${SEED.orgId}`
+let accountId = ''
 
 let harness: Harness
 let moyasar: MoyasarMock
@@ -47,7 +47,7 @@ beforeAll(async () => {
   moyasar = await startMoyasarMock(SECRET_KEY)
   live = await buildApp({ db: harness.handle.db, env: harness.env, integrationConfig: cardConfig(`${moyasar.url}/v1`) })
   await live.ready()
-  await connectWorkshop(live, harness, KEYS)
+  accountId = await connectWorkshop(live, harness, KEYS)
 }, 120_000)
 
 afterAll(async () => {
@@ -130,7 +130,7 @@ async function issuedInvoice(app: FastifyInstance, bearer: string, unitPriceHala
 function signedWebhook(body: Record<string, unknown>, secret = WEBHOOK_SECRET) {
   return live.inject({
     method: 'POST',
-    url: WEBHOOK_URL,
+    url: webhookUrl(SEED.orgId, accountId),
     headers: { 'content-type': 'application/json' },
     payload: JSON.stringify({ ...body, secret_token: secret }),
   })
@@ -164,7 +164,7 @@ describe('unconfigured (the default)', () => {
     const accountant = await harness.token('accountant')
     const invoice = await issuedInvoice(harness.app, accountant)
 
-    const config = await call(harness.app, 'GET', '/payments/gateway', accountant)
+    const config = await call(harness.app, 'GET', `/payments/gateway?invoiceId=${invoice._id}`, accountant)
     expect(config.statusCode).toBe(503)
     expect(config.json().error.code).toBe('external_dependency_unavailable')
     expect(config.json().error.message).not.toContain('MOYASAR')
@@ -179,7 +179,7 @@ describe('unconfigured (the default)', () => {
   it('refuses a webhook rather than accepting it', async () => {
     const response = await harness.app.inject({
       method: 'POST',
-      url: WEBHOOK_URL,
+      url: webhookUrl(SEED.orgId, accountId),
       headers: { 'content-type': 'application/json' },
       payload: JSON.stringify({ id: 'evt', type: 'payment_paid', data: {}, secret_token: WEBHOOK_SECRET }),
     })
@@ -252,7 +252,7 @@ describe('Moyasar hosted checkout → webhook capture', () => {
     const accountant = await harness.token('accountant')
     const invoice = await issuedInvoice(live, accountant)
 
-    const publicConfig = (await call(live, 'GET', '/payments/gateway', accountant)).json()
+    const publicConfig = (await call(live, 'GET', `/payments/gateway?invoiceId=${invoice._id}`, accountant)).json()
     expect(publicConfig).toEqual({ provider: 'moyasar', publishableKey: 'pk_test_contract_suite', currency: 'SAR', mock: false })
     expect(JSON.stringify(publicConfig)).not.toContain(SECRET_KEY)
 
@@ -345,7 +345,7 @@ describe('Moyasar hosted checkout → webhook capture', () => {
     const event = paidEvent('evt_unsigned', { id: 'pay_x', status: 'paid', amount: 1, currency: 'SAR' })
     const unsigned = await live.inject({
       method: 'POST',
-      url: WEBHOOK_URL,
+      url: webhookUrl(SEED.orgId, accountId),
       headers: { 'content-type': 'application/json' },
       payload: JSON.stringify(event),
     })
