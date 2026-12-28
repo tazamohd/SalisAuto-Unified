@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-27",
+  "generatedAt": "2026-12-28",
   "generator": "tools/docs/generators/control.mjs",
   "statusValues": [
     "MISSING",
@@ -1443,8 +1443,8 @@
     {
       "path": "17_API_INTEGRATION/endpoints/vehicles.md",
       "section": "17_API_INTEGRATION",
-      "bytes": 21987,
-      "lines": 172,
+      "bytes": 22099,
+      "lines": 173,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1454,8 +1454,8 @@
     {
       "path": "18_DATABASE/DATABASE_DESIGN.md",
       "section": "18_DATABASE",
-      "bytes": 65113,
-      "lines": 879,
+      "bytes": 65167,
+      "lines": 880,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1806,8 +1806,8 @@
     {
       "path": "21_DOMAIN_DOCUMENTATION/VEHICLES.md",
       "section": "21_DOMAIN_DOCUMENTATION",
-      "bytes": 18341,
-      "lines": 339,
+      "bytes": 18410,
+      "lines": 340,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1927,8 +1927,8 @@
     {
       "path": "27_TESTING_VALIDATION/TEST_CATALOG.md",
       "section": "27_TESTING_VALIDATION",
-      "bytes": 122312,
-      "lines": 1455,
+      "bytes": 122408,
+      "lines": 1456,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,

@@ -18,10 +18,10 @@
  *  - another tenant's stock is another tenant's.
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { eq } from 'drizzle-orm'
+import { sql } from 'drizzle-orm'
 import { withAuthPlane } from '../src/auth/context'
-import { parts } from '../src/db/schema'
 import { startHarness, SEED, type Harness } from './harness'
+import { allowUnpricedParts } from './legacy-parts'
 
 let harness: Harness
 
@@ -147,6 +147,7 @@ async function reserve(partId: string, qty: number) {
 
 beforeAll(async () => {
   harness = await startHarness()
+  await allowUnpricedParts(harness)
 }, 120_000)
 
 afterAll(async () => {
@@ -222,7 +223,7 @@ describe('the valuation covers the whole stock, not the first page', () => {
     /* A part can no longer be added without a cost, so the unpriced one is a
      * legacy row: created, then its cost cleared in the database. */
     await withAuthPlane(harness.handle.db, (tx) =>
-      tx.update(parts).set({ costHalalas: null }).where(eq(parts.id, unpriced._id)),
+      tx.execute(sql`update parts set cost_halalas = null where id = ${unpriced._id}`),
     )
     const after = await valuation('owner')
 

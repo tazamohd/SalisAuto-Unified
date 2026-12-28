@@ -28,6 +28,7 @@ import {
   VehicleTags,
   countText,
   useVehicleCounts,
+  useVehiclePresence,
   useVehicleSignals,
 } from './vehicles-parts'
 import { derived, refuseDemoWrite, rowId } from './writes'
@@ -97,6 +98,7 @@ export function Vehicles() {
   const remove = useDelete('vehicles')
   const counts = useVehicleCounts()
   const signals = useVehicleSignals(can('vehicles', 'v'))
+  const presence = useVehiclePresence(can('vehicles', 'v'))
 
   const [form, setForm] = useState<Vehicle | null | undefined>(undefined)
   const [doomed, setDoomed] = useState<Vehicle | undefined>(undefined)
@@ -336,7 +338,7 @@ export function Vehicles() {
           </div>
           {newVehicle}
         </div>
-        <VehicleFigures counts={counts} signals={signals} />
+        <VehicleFigures counts={counts} signals={signals} presence={presence} />
         {searchAndFilter}
         {table}
       </div>

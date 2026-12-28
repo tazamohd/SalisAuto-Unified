@@ -335,12 +335,12 @@ describe('Rule 5 — one inventory record, shared across channels', () => {
     const sku = 'SKU-' + id()
     await inOrg((tx) =>
       tx.execute(sql`
-        insert into parts (id, org_id, name, sku, price_halalas, on_hand)
-        values (${id()}, ${SEED.orgId}, 'Brake pad', ${sku}, 9000, 7)`),
+        insert into parts (id, org_id, name, sku, price_halalas, cost_halalas, on_hand)
+        values (${id()}, ${SEED.orgId}, 'Brake pad', ${sku}, 9000, 6000, 7)`),
     )
     const error = await errorOf(sql`
-      insert into parts (id, org_id, name, sku, price_halalas, on_hand)
-      values (${id()}, ${SEED.orgId}, 'Brake pad (duplicate SKU)', ${sku}, 9000, 3)`)
+      insert into parts (id, org_id, name, sku, price_halalas, cost_halalas, on_hand)
+      values (${id()}, ${SEED.orgId}, 'Brake pad (duplicate SKU)', ${sku}, 9000, 6000, 3)`)
     expect(error?.code).toBe('23505')
     expect(error?.constraint_name).toBe('parts_org_sku_idx')
   })
@@ -353,8 +353,8 @@ describe('Rule 5 — one inventory record, shared across channels', () => {
     const partId = id()
     await inOrg((tx) =>
       tx.execute(sql`
-        insert into parts (id, org_id, name, sku, price_halalas, on_hand, customer_visible)
-        values (${partId}, ${SEED.orgId}, 'Oil filter', ${'SKU-' + id()}, 4500, 12, false)`),
+        insert into parts (id, org_id, name, sku, price_halalas, cost_halalas, on_hand, customer_visible)
+        values (${partId}, ${SEED.orgId}, 'Oil filter', ${'SKU-' + id()}, 4500, 3000, 12, false)`),
     )
     await inOrg((tx) => tx.execute(sql`update parts set customer_visible = true where id = ${partId}`))
     const [part] = await rowsInOrg<{ on_hand: number; customer_visible: boolean }>(sql`

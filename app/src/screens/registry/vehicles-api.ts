@@ -50,3 +50,45 @@ function createVehicleReminderApi(baseUrl: string): VehicleReminderApi {
 }
 
 export const vehicleReminderApi: VehicleReminderApi | null = API_URL ? createVehicleReminderApi(API_URL) : null
+
+/** The tenant-wide read of `GET /vehicle-presence`: how many of the vehicles
+ *  are in the workshop now.
+ *
+ *  The count is the server's, taken from the open job cards rather than from
+ *  the register's own status flag — a vehicle is in the workshop while one of
+ *  its cards is open, and nothing in the job card's life maintains that flag.
+ *
+ *  Live-only, as the other reads here are: a fixture build has no such route,
+ *  so the screen draws neither the figure nor the tile rather than an
+ *  invented zero. */
+export interface VehiclePresence {
+  /** The moment the figures were taken. */
+  asOf: string
+  /** Every vehicle in the caller's scope. */
+  totalVehicles: number
+  /** The vehicles with an open job card. */
+  inWorkshop: number
+  vehicles: {
+    vehicleId: string
+    plate: string
+    makeModel: string
+    jobCode: string
+    jobStatus: string
+    customerName: string
+  }[]
+}
+
+interface VehiclePresenceApi {
+  read(): Promise<VehiclePresence>
+}
+
+function createVehiclePresenceApi(baseUrl: string): VehiclePresenceApi {
+  const root = baseUrl.replace(/\/$/, '')
+  return {
+    async read() {
+      return request<VehiclePresence>(`${root}/vehicle-presence`)
+    },
+  }
+}
+
+export const vehiclePresenceApi: VehiclePresenceApi | null = API_URL ? createVehiclePresenceApi(API_URL) : null

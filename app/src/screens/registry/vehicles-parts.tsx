@@ -11,7 +11,7 @@ import { cn } from '@/lib/cn'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { VehicleStatusBadge } from './badges'
 import { derived, rowId } from './writes'
-import { vehicleReminderApi, type VehicleReminderRow } from './vehicles-api'
+import { vehiclePresenceApi, vehicleReminderApi, type VehicleReminderRow } from './vehicles-api'
 
 /** The pieces of the Vehicles screen (`Vehicles.tsx`) that both compositions
  *  share: the counts, the per-vehicle signals, the figures, the next-service
@@ -43,7 +43,16 @@ function useVehicleCount(status?: VehicleStatus) {
 }
 
 /** The register's total and each status's share of it. Fixed hook order: one
- *  count per status, always. */
+ *  count per status, always.
+ *
+ *  This is the register's own tally: the share of vehicles whose stored
+ *  `status` says "service". It is what the In Service chip filters, so it
+ *  has to match the rows it filters.
+ *
+ *  The figure above the register — the vehicles in the workshop now — is a
+ *  different number and comes from the server's open job cards
+ *  (`GET /vehicle-presence`): a vehicle is in the workshop while a card is
+ *  open, not while somebody typed a word in a field. */
 export function useVehicleCounts() {
   const all = useVehicleCount()
   const active = useVehicleCount('active')
@@ -136,15 +145,47 @@ export function useVehicleSignals(enabled: boolean) {
 
 type VehicleSignals = ReturnType<typeof useVehicleSignals>
 
+/** How many vehicles are in the workshop now, counted by the server from the
+ *  open job cards (`GET /vehicle-presence`).
+ *
+ *  Live-only, as the other signals are: a fixture build has no such route, so
+ *  the tile is not drawn rather than an invented zero. The route needs
+ *  `vehicles:v`, which the caller passes as `enabled`. */
+export function useVehiclePresence(enabled: boolean) {
+  const on = enabled && vehiclePresenceApi !== null
+  const presence = useQuery({
+    queryKey: ['vehicle-presence'],
+    queryFn: () => vehiclePresenceApi!.read(),
+    enabled: on,
+    retry: false,
+  })
+  return { on, presence }
+}
+
+type VehiclePresenceSignal = ReturnType<typeof useVehiclePresence>
+
 // ── The figures ─────────────────────────────────────────────────────────────
 
 /** The board's four tiles, each drawn only when something can fill it: the
- *  register's total and how many are in for service always; service due and
- *  papers expiring only against the API, which alone holds reminders and
- *  expiry alerts. */
-export function VehicleFigures({ counts, signals }: { counts: VehicleCounts; signals: VehicleSignals }) {
+ *  register's total always; the vehicles in the workshop, the service due and
+ *  the papers expiring only against the API, which alone holds the open job
+ *  cards, the reminders and the expiry alerts. */
+export function VehicleFigures({
+  counts,
+  signals,
+  presence,
+}: {
+  counts: VehicleCounts
+  signals: VehicleSignals
+  presence: VehiclePresenceSignal
+}) {
   const { t } = usePreferences()
   const due = signals.reminders.data?.summary.due
+  const inWorkshopText = presence.presence.data
+    ? presence.presence.data.inWorkshop.toLocaleString('en-US')
+    : presence.presence.isError
+      ? '—'
+      : '…'
   const expiringText = signals.alerts.data
     ? `${signals.expiring.size.toLocaleString('en-US')}${signals.alerts.data.truncated ? '+' : ''}`
     : signals.alerts.isError
@@ -159,13 +200,15 @@ export function VehicleFigures({ counts, signals }: { counts: VehicleCounts; sig
         value={countText(counts.all)}
         context={`${countText(counts.active)} ${t('Active')} · ${countText(counts.inactive)} ${t('Inactive')}`}
       />
-      <KpiCard
-        label={t('In Service')}
-        labelEn="In Service"
-        icon="Wrench"
-        value={countText(counts.service)}
-        context={t('Vehicles in the workshop now')}
-      />
+      {presence.on ? (
+        <KpiCard
+          label={t('In Service')}
+          labelEn="In Service"
+          icon="Wrench"
+          value={inWorkshopText}
+          context={t('Vehicles in the workshop now')}
+        />
+      ) : null}
       {signals.remindersOn ? (
         <KpiCard
           label={t('Service due')}

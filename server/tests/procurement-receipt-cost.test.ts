@@ -10,6 +10,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { sql } from 'drizzle-orm'
 import { withAuthPlane } from '../src/auth/context'
 import { startHarness, type Harness } from './harness'
+import { allowUnpricedParts } from './legacy-parts'
 import { client, expectStatus, idemKey } from './route-client'
 
 let harness: Harness
@@ -17,6 +18,7 @@ let api: ReturnType<typeof client>
 
 beforeAll(async () => {
   harness = await startHarness()
+  await allowUnpricedParts(harness)
   api = client(harness)
 }, 120_000)
 

@@ -142,7 +142,7 @@ export async function findPartBySkuForUpdate(tx: Tx, sku: string): Promise<PartR
 export async function setPartStock(
   tx: Tx,
   partId: string,
-  values: { onHand: number; costHalalas: number | null; updatedBy: string },
+  values: { onHand: number; costHalalas: number; updatedBy: string },
 ): Promise<PartRow | undefined> {
   const [row] = await tx.update(parts).set(values).where(eq(parts.id, partId)).returning()
   return row
