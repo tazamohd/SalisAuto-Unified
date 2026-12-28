@@ -118,7 +118,7 @@
 | GET | `/api/v1/job-totals` | jobcards:v | token | — | — | 1 | `server/src/routes/job-totals.ts` |
 | GET | `/api/v1/job-totals/:id` | jobcards:v | token | — | — | 1 | `server/src/routes/job-totals.ts` |
 | GET | `/api/v1/jobs` | jobcards:? | token | `jobCards` | — | 26 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| POST | `/api/v1/jobs` | jobcards:? | token | `jobCards` | — | 44 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| POST | `/api/v1/jobs` | jobcards:? | token | `jobCards` | — | 45 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | DELETE | `/api/v1/jobs/:id` | jobcards:? | token | `jobCards` | — | 11 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/jobs/:id` | jobcards:? | token | `jobCards` | — | 35 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | PATCH | `/api/v1/jobs/:id` | jobcards:? | token | `jobCards` | — | 16 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
@@ -133,7 +133,7 @@
 | GET | `/api/v1/jobs/:id/expected-duration` | jobcards:v | token | — | — | 2 | `server/src/routes/expected-duration.ts` |
 | GET | `/api/v1/jobs/:id/health-check-report` | jobcards:v | token | — | — | 5 | `server/src/routes/inspection.ts` |
 | GET | `/api/v1/jobs/:id/history` | jobcards:v | token | — | — | 4 | `server/src/routes/history.ts` |
-| POST | `/api/v1/jobs/:id/holds` | jobcards:e | token | — | — | 4 | `server/src/routes/workshop-floor.ts` |
+| POST | `/api/v1/jobs/:id/holds` | jobcards:e | token | — | — | 5 | `server/src/routes/workshop-floor.ts` |
 | GET | `/api/v1/jobs/:id/issued-parts` | jobcards:v | token | — | — | 1 | `server/src/routes/part-requests.ts` |
 | GET | `/api/v1/jobs/:id/notes` | jobcards:v | token | — | — | 1 | `server/src/routes/job-notes.ts` |
 | POST | `/api/v1/jobs/:id/notes` | jobcards:e | token | — | — | 1 | `server/src/routes/job-notes.ts` |

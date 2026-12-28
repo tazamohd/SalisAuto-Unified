@@ -32,8 +32,8 @@ A view over the canonical registers. Nothing here is entered by hand; if a numbe
 | Golden paths passing | 23 of 23 | `GOLDEN_PATHS.json` |
 | Arabic verified | 475 of 475 | `STATUS.json` |
 | Tablet verified | 475 of 475 | `STATUS.json` |
-| API endpoints | 1693 | the route files |
-| Test cases | 13917 | the spec files |
+| API endpoints | 1695 | the route files |
+| Test cases | 13939 | the spec files |
 | Open risks | 7 of 13 | `RISK_REGISTER.json` |
 | Open blockers | 1 | `BLOCKERS.json` |
 | Unresolved findings | 0 of 49 | `FINDINGS.json` |

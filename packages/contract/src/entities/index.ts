@@ -254,4 +254,5 @@ export * from './technician-kpis'
 /* BOARD-011: the staff customer list and its figures. */
 export * from './customer-register'
 export * from './customer-note'
+export * from './vehicle-register'
 export * from './audit-phrases'

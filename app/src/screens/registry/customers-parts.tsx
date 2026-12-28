@@ -3,11 +3,10 @@ import { Money } from '@/components/ui/Money'
 import { StatusChip } from '@/components/ui/StatusChip'
 import type { RegisterCustomer } from '@/data/repository/apis-customer-register'
 import { cn } from '@/lib/cn'
-import { formatDate, workshopDay } from '@/lib/formatDate'
-import { useWorkshopTimeZone, workshopToday } from '@/lib/workshopTimeZone'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { toHalalas } from '@/screens/finance/money'
-import { formatCount, type CustomerFigures } from './customers-list'
+import type { CustomerFigures } from './customers-list'
+import { formatCount, useVisitDay } from './register-list'
 import { derived } from './writes'
 
 /** What one row of the Customers list is made of, shared by the table and the
@@ -83,20 +82,11 @@ export function VehiclesOf({ customer }: { customer: Customer }) {
   )
 }
 
-/** The last visit as this list says it: today, yesterday, or the date on the
- *  workshop's own calendar. */
+/** When they last came; the demo rows carry their own words for it. */
 export function useLastVisitOf(): (customer: Customer) => string | null {
-  const { t, language } = usePreferences()
-  const timeZone = useWorkshopTimeZone()
-  return (customer) => {
-    const { facts } = customer
-    if (!facts) return customer.last ? t(customer.last) : null
-    const day = workshopDay(facts.lastVisitAt, timeZone)
-    if (!day) return null
-    if (day === workshopToday(timeZone)) return t('Today')
-    if (day === workshopToday(timeZone, new Date(Date.now() - 86_400_000))) return t('Yesterday')
-    return formatDate(day, language)
-  }
+  const { t } = usePreferences()
+  const visitDay = useVisitDay()
+  return ({ facts, last }) => (facts ? visitDay(facts.lastVisitAt) : last ? t(last) : null)
 }
 
 export function hasTags({ type, facts }: Customer): boolean {
