@@ -278,6 +278,32 @@ describe('reversing an entry', () => {
     expect(ofReversal.status).toBe(409)
   })
 
+  it('lists what posted each entry, and marks one that has been reversed', async () => {
+    const accountant = await h.token('accountant')
+    const kept = await call('POST', '/accounting/journal-entries', accountant, ENTRY())
+    const undone = await call('POST', '/accounting/journal-entries', accountant, ENTRY())
+    const { body } = await call('POST', `/accounting/journal-entries/${undone.body._id}/reverse`, accountant, {
+      reason: 'Posted twice',
+    })
+
+    const rowOf = async (code: string) => {
+      const list = await call('GET', `/accounting/journal-entries?q=${encodeURIComponent(code)}`, accountant)
+      expect(list.status).toBe(200)
+      return { row: list.body.rows.find((row: any) => row.id === code), codes: list.body.rows.map((row: any) => row.id) }
+    }
+
+    expect((await rowOf(kept.body.code)).row).toMatchObject({ source: null, reversed: false, reversedEntryId: null })
+    const original = await rowOf(undone.body.code)
+    expect(original.row).toMatchObject({ source: null, reversed: true, reversedEntryId: null })
+    /* Searching for the original's number finds its mirror too. */
+    expect(original.codes).toContain(body.reversal.code)
+    expect((await rowOf(body.reversal.code)).row).toMatchObject({
+      source: 'reversal',
+      reversed: false,
+      reversedEntryId: undone.body._id,
+    })
+  })
+
   it('needs a reason, and is accounting:a — an accountant has it, a technician does not', async () => {
     const accountant = await h.token('accountant')
     const created = await call('POST', '/accounting/journal-entries', accountant, ENTRY())
