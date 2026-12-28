@@ -15,6 +15,7 @@ import { Select } from '@/components/ui/Select'
 import { useToast } from '@/components/ui/Toast'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
+import { invoiceStanding, invoiceStatusLabel } from '@/screens/finance/invoice-status'
 import { can } from '@/data/rbac'
 import {
   MobileCardHeader,
@@ -60,6 +61,7 @@ interface SaleRow {
 const STATUS_PALETTE: Record<string, readonly [string, string]> = {
   paid: ['var(--tint-blue)', 'var(--salis-blue)'],
   issued: ['var(--tint-orange)', 'var(--salis-orange-ink)'],
+  overdue: ['var(--tint-orange)', 'var(--salis-orange-ink)'],
   draft: ['var(--tint-neutral)', 'var(--text-muted)'],
   void: ['var(--tint-neutral)', 'var(--text-muted)'],
   cancelled: ['var(--tint-neutral)', 'var(--text-muted)'],
@@ -81,7 +83,8 @@ export function SalesManagement() {
         customer: r.customerName ?? r.cust ?? '',
         date: r.issuedAt ? r.issuedAt.slice(0, 10) : '',
         amountHalalas: invoiceMoney(r).totalHalalas,
-        status: r.status ?? '',
+        /* One word per row, so a late invoice reads and filters as overdue. */
+        status: invoiceStanding({ ...r, status: r.status ?? '' }).status,
       })),
     [invoices],
   )
@@ -113,7 +116,7 @@ export function SalesManagement() {
     { header: 'Amount', cell: (row) => <Money sar={fromHalalas(row.amountHalalas)} className="font-semibold" />, className: 'text-end' },
     { header: 'Status', cell: (row) => {
       const [bg, fg] = STATUS_PALETTE[row.status] ?? STATUS_PALETTE.draft
-      return <Badge background={bg} color={fg}>{t(row.status)}</Badge>
+      return <Badge background={bg} color={fg}>{t(invoiceStatusLabel(row.status))}</Badge>
     } },
   ]
 
@@ -143,7 +146,7 @@ export function SalesManagement() {
         >
           {statuses.map((st) => (
             <option key={st} value={st}>
-              {st === 'All' ? t('All Statuses') : t(st)}
+              {st === 'All' ? t('All Statuses') : t(invoiceStatusLabel(st))}
             </option>
           ))}
         </Select>
@@ -193,7 +196,7 @@ export function SalesManagement() {
           const [bg, fg] = STATUS_PALETTE[row.status] ?? STATUS_PALETTE.draft
           return (
             <>
-              <MobileCardHeader title={row.invoiceNumber} code trailing={<Badge background={bg} color={fg}>{t(row.status)}</Badge>} />
+              <MobileCardHeader title={row.invoiceNumber} code trailing={<Badge background={bg} color={fg}>{t(invoiceStatusLabel(row.status))}</Badge>} />
               <MobileCardRow label={t('Customer')}>{row.customer}</MobileCardRow>
               <MobileCardRow label={t('Amount')}><Money sar={fromHalalas(row.amountHalalas)} className="font-semibold text-heading" /></MobileCardRow>
             </>

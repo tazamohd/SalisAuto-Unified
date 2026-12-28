@@ -10,7 +10,8 @@ import { useSession } from '@/providers/SessionProvider'
 const TABS = [
   { key: 'home', en: 'Home', ar: 'الرئيسية', icon: 'LayoutGrid', route: '/dashboard', screen: 'Dashboard' },
   { key: 'cards', en: 'Job cards', ar: 'البطاقات', icon: 'ClipboardList', route: '/job-cards', screen: 'JobCards' },
-  { key: 'check-in', en: 'Check-in', ar: 'استلام', icon: 'Plus', route: CHECK_IN_ROUTE, screen: CHECK_IN_SCREEN },
+  /* A «+» opens a new intake, which the API accepts only with `jobcards:c`. */
+  { key: 'check-in', en: 'Check-in', ar: 'استلام', icon: 'Plus', route: CHECK_IN_ROUTE, screen: CHECK_IN_SCREEN, create: 'jobcards' },
 ] as const
 
 /** Complete class names, so Tailwind sees them (MASTER §12). */
@@ -45,8 +46,8 @@ export function BottomTabBar({
   moreControls?: string
 }) {
   const { t, rtl } = usePreferences()
-  const { canScreen } = useSession()
-  const tabs = TABS.filter((tab) => canScreen(tab.screen))
+  const { can, canScreen } = useSession()
+  const tabs = TABS.filter((tab) => canScreen(tab.screen) && (!('create' in tab) || can(tab.create, 'c')))
 
   return (
     <nav

@@ -178,8 +178,8 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/staff-schedules/bulk-delete` | technicians:? | generated | — | 2 |
 | POST | `/api/v1/staff-schedules/bulk-update` | technicians:? | generated | — | 2 |
 | GET | `/api/v1/staff-schedules/export` | technicians:? | generated | — | 2 |
-| GET | `/api/v1/technicians` | technicians:? | generated | — | 13 |
-| POST | `/api/v1/technicians` | technicians:? | generated | — | 6 |
+| GET | `/api/v1/technicians` | technicians:? | generated | — | 14 |
+| POST | `/api/v1/technicians` | technicians:? | generated | — | 7 |
 | DELETE | `/api/v1/technicians/:id` | technicians:? | generated | — | 4 |
 | GET | `/api/v1/technicians/:id` | technicians:? | generated | — | 4 |
 | PATCH | `/api/v1/technicians/:id` | technicians:? | generated | — | 3 |

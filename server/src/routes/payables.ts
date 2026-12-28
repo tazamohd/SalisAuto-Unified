@@ -38,14 +38,15 @@ import { badRequest } from '../http/errors'
 import { metaOf, principalOf } from '../http/context'
 import { findReplay, hashBody, recordResult } from '../http/idempotency'
 import { collectionByKey } from '../registry'
-import { ceilingHalalas, granted, requirePermission } from '../security/permissions'
-import { assertNotImpersonating } from '../security/impersonation'
+import { ceilingHalalas, hasPermission, requirePermission } from '../security/permissions'
+import { assertNotImpersonating, isImpersonating } from '../security/impersonation'
 import { count } from '../present'
 import {
   billOrderLines,
   billPayments,
   billWriter,
   createBill,
+  draftsAuthoredByCaller,
   payBill,
   payablesSummary,
   postBill,
@@ -331,7 +332,9 @@ export function registerPayablesRoutes(app: FastifyInstance, deps: RouteDeps): v
    *  its own page would report a page's worth of payables as the whole).
    *
    *  `authority` is the caller's standing, as the server will judge it: the
-   *  ceiling (null = unlimited) and which actions the matrix grants. The
+   *  ceiling (null = unlimited), which actions this organization's matrix
+   *  grants (its overrides included, as `requirePermission` reads them), and
+   *  the drafts segregation of duties bars the caller from posting. The
    *  screen enables its buttons from this, and the server re-checks each
    *  action regardless. */
   app.get('/accounting/payables/summary', async (request) => {
@@ -348,8 +351,9 @@ export function registerPayablesRoutes(app: FastifyInstance, deps: RouteDeps): v
 
     return withTenant(deps.db, principal, async (tx) => {
       const { asOf, totals, byBucket } = await payablesSummary(tx, principal.orgId, asOfDay)
+      const canPost = hasPermission(principal, MODULE, 'a')
+      const impersonating = isImpersonating(principal)
       const buckets = new Map(byBucket.map((row) => [row.bucket, row]))
-      const role = principal.role
       return {
         asOf,
         ...totals,
@@ -359,15 +363,24 @@ export function registerPayablesRoutes(app: FastifyInstance, deps: RouteDeps): v
           balanceHalalas: buckets.get(bucket)?.balanceHalalas ?? 0,
         })),
         authority: {
-          ceilingHalalas: ceilingHalalas(role),
-          canCreate: granted(MODULE, 'c', role),
-          canEdit: granted(MODULE, 'e', role),
-          canPost: granted(MODULE, 'a', role),
-          /* Mirrors the pay route's gate exactly (payments:c + accounting:v +
-           * approval authority); the ceiling above bounds the amount. */
+          ceilingHalalas: ceilingHalalas(principal.role),
+          canCreate: hasPermission(principal, MODULE, 'c'),
+          canEdit: hasPermission(principal, MODULE, 'e'),
+          canPost,
+          /* Mirrors the pay route's gate exactly (not impersonating +
+           * payments:c + accounting:v + approval authority); the ceiling above
+           * bounds the amount. Pay is the only action here an impersonated
+           * session is refused, so the flag is named for it. */
           canPay:
-            granted('payments', 'c', role) && granted(MODULE, 'v', role) && granted(PAY_APPROVAL_MODULE, 'a', role),
-          canVoid: granted(MODULE, 'e', role) || granted(MODULE, 'a', role),
+            !impersonating &&
+            hasPermission(principal, 'payments', 'c') &&
+            hasPermission(principal, MODULE, 'v') &&
+            hasPermission(principal, PAY_APPROVAL_MODULE, 'a'),
+          payBlockedByImpersonation: impersonating,
+          canVoid: hasPermission(principal, MODULE, 'e') || canPost,
+          /* Drafts the caller recorded or edited: `canPost` holds for the
+           * role, and segregation of duties still refuses these. */
+          authoredDraftIds: canPost ? await draftsAuthoredByCaller(tx, principal) : [],
         },
       }
     })

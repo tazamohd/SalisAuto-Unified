@@ -20,6 +20,7 @@ import {
   type AutomationRuleCreate,
 } from '@/data/repository'
 import { useIsMobile } from '@/lib/useMediaQuery'
+import { formatDate, DATE_TIME } from '@/lib/format'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { AiApiGap, aiErrorMessage } from '../ai/AiShared'
@@ -69,7 +70,7 @@ const OUTCOME_LABEL: Record<string, string> = {
 }
 
 export function AutomationRules() {
-  const { t } = usePreferences()
+  const { t, language } = usePreferences()
   /* Action-level RBAC (S3-3): the routes require `aiadmin:c` to create a rule,
    * `aiadmin:e` to toggle one and `aiadmin:d` to delete one
    * (`server/src/routes/ai.ts`) — the same module this screen is mapped to.
@@ -271,7 +272,7 @@ export function AutomationRules() {
                   >
                     {t(OUTCOME_LABEL[run.outcome] ?? run.outcome)}
                   </Badge>
-                  {new Date(run.createdAt).toLocaleString()}
+                  {formatDate(run.createdAt, language, DATE_TIME)}
                 </span>
               </li>
             ))}

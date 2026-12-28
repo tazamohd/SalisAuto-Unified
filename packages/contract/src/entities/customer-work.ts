@@ -46,6 +46,8 @@ export interface CustomerWorkInvoice {
   id: string
   code: string
   status: string
+  /** Late now, by the one rule (`isInvoiceOverdue`) on the workshop's own day. */
+  overdue: boolean
   totalHalalas: number
   paidHalalas: number
   /** Server-computed, never below zero. */

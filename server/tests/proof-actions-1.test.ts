@@ -155,7 +155,7 @@ describe('bespoke proof: document chain actions', () => {
     const res = await api
       .post(rid('/api/v1/estimates/:id/invoice', 'id', approved._id))
       .set(auth())
-      .send({ dueDate: '2026-12-31' })
+      .send({ dueDate: '2031-12-31' })
     if (res.status === 201) {
       expect(res.body._id).toBeTruthy()
     } else {
@@ -164,7 +164,7 @@ describe('bespoke proof: document chain actions', () => {
     const unknown = await api
       .post(rid('/api/v1/estimates/:id/invoice', 'id', MISSING))
       .set(auth())
-      .send({ dueDate: '2026-12-31' })
+      .send({ dueDate: '2031-12-31' })
     expect(unknown.status).toBe(404)
   })
 
