@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1409,
-    "cases": 13350,
+    "suites": 1410,
+    "cases": 13357,
     "byKind": {
       "INVENTORY_INTEGRITY": 504,
       "ACCESSIBILITY": 22,
-      "E2E": 1001,
+      "E2E": 1002,
       "FINANCIAL_INTEGRITY": 955,
       "SECURITY": 365,
-      "UNIT_OR_API": 9708,
+      "UNIT_OR_API": 9714,
       "DATA_FIDELITY": 27,
       "CONTRACT": 768
     }
@@ -1454,6 +1454,45 @@
         "parts",
         "advisor"
       ]
+    },
+    {
+      "id": "TS-APP-E2E-LIVE-API-009-CALL-LOGGING-SPEC-TS",
+      "file": "app/e2e/live/api-009-call-logging.spec.ts",
+      "kind": "E2E",
+      "surface": "browser",
+      "describes": [],
+      "cases": [
+        "API-009-live-call-logged-by-hand-is-kept"
+      ],
+      "caseCount": 1,
+      "touches": [
+        {
+          "method": null,
+          "path": "/call-center",
+          "norm": "call-center"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/call-logs",
+          "norm": "call-logs"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/call-logs/${String(call._id)}",
+          "norm": "call-logs/*"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/call-logs",
+          "norm": "call-logs"
+        },
+        {
+          "method": null,
+          "path": "/call-center/logs",
+          "norm": "call-center/logs"
+        }
+      ],
+      "touchesRoles": []
     },
     {
       "id": "TS-APP-E2E-LIVE-API-043-CHOSEN-JOB-SPEC-TS",
@@ -11229,12 +11268,15 @@
         "keeps the quick actions as real navigation",
         "renders the server's follow-up queue with its overdue badge and counts",
         "submits the facts of the call as ISO timestamps and nothing server-owned",
+        "names the call the way round the agent picked",
+        "never shows or offers another customer's booking or job card because the names match",
+        "finds today’s booking behind a page of later ones",
         "shows a server field refusal inline, next to the field",
         "resolves a follow-up through the collection update, claiming its version",
         "an owner views the console read-only, and is told why",
         "a failed queue read is an error state with a retry, never an invented queue"
       ],
-      "caseCount": 8,
+      "caseCount": 11,
       "touches": [],
       "touchesRoles": [
         "callcenter",
@@ -35440,6 +35482,7 @@
       "kind": "UNIT_OR_API",
       "surface": "server",
       "describes": [
+        "call logs · finding the caller by number",
         "call logs · CRUD through the generic router",
         "call logs · RBAC is the matrix, unchanged",
         "call logs · validation names the field",
@@ -35450,6 +35493,9 @@
         "call_logs · the CHECK constraints are the backstop"
       ],
       "cases": [
+        "finds a customer however the agent types the number",
+        "finds a logged call by its number in another spelling",
+        "never finds a neighbour's customer or call by number",
         "creates a call with a CALL code, the principal as agent and a derived duration",
         "has no duration when no end time was logged — unknown, not zero",
         "reads a call by ULID and by code, and edits it under If-Match",
@@ -35485,7 +35531,7 @@
         "serves rows in the list wire shape",
         "accepts a well-formed row"
       ],
-      "caseCount": 34,
+      "caseCount": 37,
       "touches": [
         {
           "method": "POST",

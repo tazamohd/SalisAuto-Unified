@@ -15605,6 +15605,7 @@
       "capability": "CAP-CRM",
       "tests": [
         "TS-APP-E2E-CALL-CENTER-SPEC-TS",
+        "TS-APP-E2E-LIVE-API-009-CALL-LOGGING-SPEC-TS",
         "TS-SERVER-TESTS-CALL-LOGS-TEST-TS",
         "TS-SERVER-TESTS-COVERAGE-CALLCENTER-SUPPORT-TEST-TS"
       ]
@@ -15664,6 +15665,7 @@
       "capability": "CAP-CRM",
       "tests": [
         "TS-APP-E2E-CALL-CENTER-SPEC-TS",
+        "TS-APP-E2E-LIVE-API-009-CALL-LOGGING-SPEC-TS",
         "TS-SERVER-TESTS-CALL-LOGS-TEST-TS",
         "TS-SERVER-TESTS-COVERAGE-CALLCENTER-SUPPORT-TEST-TS"
       ]
@@ -15779,6 +15781,7 @@
       "audited": false,
       "capability": "CAP-CRM",
       "tests": [
+        "TS-APP-E2E-LIVE-API-009-CALL-LOGGING-SPEC-TS",
         "TS-SERVER-TESTS-CALL-LOGS-TEST-TS",
         "TS-SERVER-TESTS-COVERAGE-CALLCENTER-SUPPORT-TEST-TS"
       ]
@@ -16039,6 +16042,7 @@
       "audited": true,
       "capability": "CAP-CRM",
       "tests": [
+        "TS-APP-E2E-LIVE-API-009-CALL-LOGGING-SPEC-TS",
         "TS-SERVER-TESTS-CALL-LOGS-TEST-TS",
         "TS-SERVER-TESTS-COVERAGE-CALLCENTER-SUPPORT-TEST-TS"
       ]
