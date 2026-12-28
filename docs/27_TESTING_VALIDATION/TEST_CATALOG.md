@@ -12,7 +12,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-12-28
 
-1443 spec files containing 13765 test cases.
+1445 spec files containing 13785 test cases.
 
 ## What this document claims, and what it does not
 
@@ -22,7 +22,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
-| UNIT_OR_API | 1048 | 10087 | Handler behaviour, repository seam, presentation |
+| UNIT_OR_API | 1050 | 10107 | Handler behaviour, repository seam, presentation |
 | E2E | 167 | 1005 | Whole journeys through the browser, including content assertions |
 | FINANCIAL_INTEGRITY | 89 | 963 | Money arithmetic, VAT, invoice and payment consistency |
 | CONTRACT | 69 | 779 | The shared rule functions both sides depend on |
@@ -35,7 +35,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Surface | Suites | Cases |
 | --- | --- | --- |
-| server | 488 | 6196 |
+| server | 490 | 6216 |
 | app | 716 | 6003 |
 | browser | 186 | 1137 |
 
@@ -1436,7 +1436,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `server/tests/technician-scope.test.ts` | UNIT_OR_API | 5 | technician, manager |
 | `server/tests/technician-skills.test.ts` | UNIT_OR_API | 7 | manager, technician, hr, owner |
 | `server/tests/technicians-write.test.ts` | UNIT_OR_API | 10 | owner, manager, technician, advisor, qc, frontdesk, parts, customer, hr |
-| `server/tests/test-recipients.test.ts` | UNIT_OR_API | 9 | test |
+| `server/tests/test-recipients.test.ts` | UNIT_OR_API | 11 | test |
 | `server/tests/time-clock-attendance.test.ts` | UNIT_OR_API | 7 | technician, manager |
 | `server/tests/time-clock-rules.test.ts` | CONTRACT | 12 | — |
 | `server/tests/time-clock.test.ts` | UNIT_OR_API | 34 | technician, manager, owner, advisor, accountant, customer, supplier, hr, superadmin |
@@ -1461,6 +1461,8 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `server/tests/vin-decoder.test.ts` | UNIT_OR_API | 11 | advisor, technician, parts, owner, manager, customer, callcenter |
 | `server/tests/vin-service.test.ts` | UNIT_OR_API | 19 | advisor, technician, owner |
 | `server/tests/warehouse-zones.test.ts` | UNIT_OR_API | 16 | parts, technician, customer |
+| `server/tests/whatsapp-codes-twilio-app.test.ts` | UNIT_OR_API | 4 | manager |
+| `server/tests/whatsapp-codes-twilio.test.ts` | UNIT_OR_API | 14 | — |
 | `server/tests/workflow-builder.test.ts` | UNIT_OR_API | 8 | procurement, accountant, owner, manager, advisor |
 | `server/tests/workflow-definitions.test.ts` | UNIT_OR_API | 6 | owner, advisor |
 | `server/tests/workflow-runs.test.ts` | UNIT_OR_API | 28 | owner, procurement, accountant, technician, manager |

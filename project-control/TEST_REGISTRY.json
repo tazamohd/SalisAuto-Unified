@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1443,
-    "cases": 13765,
+    "suites": 1445,
+    "cases": 13785,
     "byKind": {
       "INVENTORY_INTEGRITY": 516,
       "ACCESSIBILITY": 22,
       "E2E": 1005,
       "FINANCIAL_INTEGRITY": 963,
       "SECURITY": 366,
-      "UNIT_OR_API": 10087,
+      "UNIT_OR_API": 10107,
       "DATA_FIDELITY": 27,
       "CONTRACT": 779
     }
@@ -66662,7 +66662,8 @@
       "describes": [
         "who a live provider may message outside production",
         "a development deployment with no provider",
-        "production"
+        "production",
+        "WhatsApp codes through Twilio, beside another SMS provider"
       ],
       "cases": [
         "${provider}: refuses every number while the list is blank, without calling the provider",
@@ -66673,9 +66674,11 @@
         "refuses a list entry that is not a phone number, by position and without printing it",
         "is not held to the list: there is no live client to guard, and the log transport refuses no number",
         "messages any number",
-        "refuses to boot with a test list, which would hold customers’ messages back"
+        "refuses to boot with a test list, which would hold customers’ messages back",
+        "sends to a listed number only, and to anyone in production",
+        "is absent when Twilio is not selected for codes"
       ],
-      "caseCount": 9,
+      "caseCount": 11,
       "touches": [],
       "touchesRoles": [
         "test"
@@ -68360,6 +68363,82 @@
         "technician",
         "customer"
       ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-WHATSAPP-CODES-TWILIO-APP-TEST-TS",
+      "file": "server/tests/whatsapp-codes-twilio-app.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "WhatsApp codes through Twilio, in the running app"
+      ],
+      "cases": [
+        "offers WhatsApp in the picker",
+        "sends a picked WhatsApp code through Twilio, and that code verifies",
+        "refuses a WhatsApp code to a number that is not on the test list, and calls no provider",
+        "texts an estimate approval code even though codes default to WhatsApp"
+      ],
+      "caseCount": 4,
+      "touches": [
+        {
+          "method": null,
+          "path": "/2010-04-01/Accounts/${SID}/Messages.json",
+          "norm": "2010-04-01/Accounts/*/Messages.json"
+        },
+        {
+          "method": "GET",
+          "path": "/auth/providers",
+          "norm": "auth/providers"
+        },
+        {
+          "method": "POST",
+          "path": "/auth/request-otp",
+          "norm": "auth/request-otp"
+        },
+        {
+          "method": "POST",
+          "path": "/auth/verify-otp",
+          "norm": "auth/verify-otp"
+        },
+        {
+          "method": "POST",
+          "path": "/estimates/EST-0230/request-approval-otp",
+          "norm": "estimates/*/request-approval-otp"
+        }
+      ],
+      "touchesRoles": [
+        "manager"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-WHATSAPP-CODES-TWILIO-TEST-TS",
+      "file": "server/tests/whatsapp-codes-twilio.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "configuration",
+        "sending",
+        "what the deployment says"
+      ],
+      "cases": [
+        "is on beside Msegat with its own keys, and leaves the Unifonic flag alone",
+        "works on the auth token too, and never asks for the SMS number",
+        "is off by default, and a blank selector means the default",
+        "needs a working SMS provider beside it",
+        "refuses to start with a sender or template that cannot be right",
+        "sends the code in the template for the person's language",
+        "leaves a text message with Msegat",
+        "keeps an estimate approval on SMS when codes default to WhatsApp",
+        "reports a Twilio refusal as unavailable, marks the row failed and texts nobody",
+        "does not record a 2xx without a message SID as sent",
+        "offers WhatsApp in the picker only when every key is present",
+        "does not fall back to Unifonic's WhatsApp when Twilio is selected and incomplete",
+        "says so in diagnostics and in the Integration Center, in both languages",
+        "leaves WhatsApp campaigns refused on Msegat"
+      ],
+      "caseCount": 14,
+      "touches": [],
+      "touchesRoles": []
     },
     {
       "id": "TS-SERVER-TESTS-WORKFLOW-BUILDER-TEST-TS",
