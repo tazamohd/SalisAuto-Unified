@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-27",
+  "generatedAt": "2026-12-28",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1410,
-    "cases": 13356,
+    "suites": 1412,
+    "cases": 13369,
     "byKind": {
       "INVENTORY_INTEGRITY": 504,
       "ACCESSIBILITY": 22,
       "E2E": 1003,
       "FINANCIAL_INTEGRITY": 955,
       "SECURITY": 365,
-      "UNIT_OR_API": 9712,
+      "UNIT_OR_API": 9725,
       "DATA_FIDELITY": 27,
       "CONTRACT": 768
     }
@@ -46773,6 +46773,38 @@
       ]
     },
     {
+      "id": "TS-SERVER-TESTS-HTTP-CONTEXT-TEST-TS",
+      "file": "server/tests/http-context.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "principalOf wiring error"
+      ],
+      "cases": [
+        "names the route template rather than the concrete token path",
+        "redacts query strings and token path segments when no route template is set"
+      ],
+      "caseCount": 2,
+      "touches": [
+        {
+          "method": null,
+          "path": "/api/v1/public/estimates/01JTOKEN.secret/sign",
+          "norm": "public/estimates/01JTOKEN.secret/sign"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/public/estimates/:token/sign",
+          "norm": "public/estimates/*/sign"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/auth/invite/01JINVITE.secret/accept",
+          "norm": "auth/invite/01JINVITE.secret/accept"
+        }
+      ],
+      "touchesRoles": []
+    },
+    {
       "id": "TS-SERVER-TESTS-IDENTITY-AREA-TEST-TS",
       "file": "server/tests/identity-area.test.ts",
       "kind": "UNIT_OR_API",
@@ -51451,6 +51483,9 @@
         "redacts the first \"?\" onwards, not the last",
         "keeps an empty path when the URL is nothing but a query string",
         "redacts a non-URL key outright, whatever its value looks like",
+        "redacts a bearer token carried as a path segment and keeps the route",
+        "redacts a token path segment and a query string together",
+        "redacts a token path segment inside an absolute URL too",
         "reads the last path segment, so a nested req.url is still a URL key",
         "redacts a non-string value even under a URL key",
         "redacts when the path array is empty, rather than throwing",
@@ -51460,9 +51495,11 @@
         "still redacts the non-URL keys outright",
         "does not touch a `path` nested under another key",
         "redacts a nested req.url, and the serializer and the censor compose",
-        "keeps the query string out of the automatic request log"
+        "keeps the query string out of the automatic request log",
+        "keeps a token path segment out of the automatic request log",
+        "redacts a token path segment in a `path` binding"
       ],
-      "caseCount": 15,
+      "caseCount": 20,
       "touches": [
         {
           "method": null,
@@ -51478,6 +51515,31 @@
           "method": null,
           "path": "/a",
           "norm": "a"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/public/estimates/01JTOKEN.abcdef/sign",
+          "norm": "public/estimates/01JTOKEN.abcdef/sign"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/auth/invite/01JINVITE.secret/accept",
+          "norm": "auth/invite/01JINVITE.secret/accept"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/public/waiting-room/wr-secret",
+          "norm": "public/waiting-room/wr-secret"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/public/vehicle-history/vh-secret",
+          "norm": "public/vehicle-history/vh-secret"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/public/estimates/01JTOKEN.abcdef",
+          "norm": "public/estimates/01JTOKEN.abcdef"
         },
         {
           "method": null,
@@ -51505,11 +51567,6 @@
           "norm": "auth/invite/01JCHALLENGE.483921"
         },
         {
-          "method": null,
-          "path": "/api/v1/auth/invite/01JCHALLENGE.483921",
-          "norm": "auth/invite/01JCHALLENGE.483921"
-        },
-        {
           "method": "GET",
           "path": "/probe",
           "norm": "probe"
@@ -51518,6 +51575,16 @@
           "method": null,
           "path": "/probe",
           "norm": "probe"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/public/estimates/:token/sign",
+          "norm": "public/estimates/*/sign"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/public/estimates/01JAPPROVAL.secret123/sign",
+          "norm": "public/estimates/01JAPPROVAL.secret123/sign"
         }
       ],
       "touchesRoles": []
@@ -52206,6 +52273,29 @@
       "caseCount": 15,
       "touches": [],
       "touchesRoles": []
+    },
+    {
+      "id": "TS-SERVER-TESTS-MESSAGING-TRANSPORT-GUARD-TEST-TS",
+      "file": "server/tests/messaging-transport-guard.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "assertMessagingTransportAllowed",
+        "assertOtpTransportAllowed"
+      ],
+      "cases": [
+        "refuses ${transport} with APP_ENV=${appEnv}",
+        "allows a live provider and the unconfigured default in production and delivery",
+        "allows test transports in local, test and stage",
+        "refuses ${transport} with APP_ENV=${appEnv}",
+        "allows live and unconfigured in production and delivery",
+        "allows log and memory in local, test and stage"
+      ],
+      "caseCount": 6,
+      "touches": [],
+      "touchesRoles": [
+        "test"
+      ]
     },
     {
       "id": "TS-SERVER-TESTS-MESSAGING-TWILIO-TEST-TS",
