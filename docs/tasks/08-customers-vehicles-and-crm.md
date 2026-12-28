@@ -97,7 +97,7 @@ Evidence (2026-12-27, A015, closed 2026-12-27):
 **Port and verify SignIn**
 
 - Priority / suggested owner: P2 / Unassigned
-- Status: Proposed — scope dependent
+- Status: Closed — ported and accepted (product owner, 2026-12-28)
 - Workstream / phase: Design port / 5
 - Dependencies: SET-001; SET-002; SET-004; REM-T00; SET-006; SET-007; SET-010; FIX-014; BOARD-076; BOARD-077; FIX-005; REM-T04; REM-T05; REM-T13; REM-T14
 - Source: DESIGN; OLD-TASKS BOARD-001
@@ -106,14 +106,31 @@ Candidate: `Login` `/login`. Identity: counterpart reported. Historical report: 
 
 Acceptance: Apply the shared board acceptance checklist below. Confirm identity before implementation; inspect existing work and implement only remaining gaps. Close all applicable required follow-ups or link approved deviations.
 
-- [ ] Evidence and closure disposition recorded.
+- [x] Evidence and closure disposition recorded.
+
+Evidence (2026-12-28, A015, closed 2026-12-28):
+- **Disposition:** closed. The product owner accepted the differences from the design listed below on 2026-12-28.
+- **Identity.** The board `SignIn` is `Login` at `/login` (`app/src/screens/auth/Login.tsx`), already ported. This card closed the gaps that were left.
+- **Fixed: a new workshop saw "Create account" only under Email.** The board shows it whichever way someone signs in. It now stands under both tabs, with "Find a Garage", and steps aside only on the code step.
+- **Fixed: the phone tab had none of the board's paired labels.** The two tabs, the number's label and "Send code" now carry both languages, and a well-formed number is confirmed as it is typed.
+- **Fixed on a phone:** the "New workshop?" card was squeezed beside its button and is now stacked as the board draws it, and the terms line no longer spills out of the form's card. "Create account" is readable in the dark theme.
+- **The code step after "Send code"** is the board `VerifyCode`; see BOARD-002.
+- **Tests.** `app/tests/login-phone.test.tsx`, `app/tests/auth-login.test.tsx` and `app/e2e/quadrants/SignIn.spec.ts`; the live lane signs in through the phone tab (`app/e2e/live/board-002-phone-sign-in.spec.ts`).
+- **Differences from the design, accepted.**
+  - The screen opens on Email; the board opens on Mobile. A texted code needs a message provider, and staff accounts hold no sign-in number (below).
+  - One field takes any mobile number with its country code; the board fixes +966 and counts nine digits.
+  - "Remember me" starts unticked, because a front desk shares one computer.
+  - The buttons stay active and say what is missing; the board greys them out.
+  - On a phone the form is a card over the navy header (`C01-SignIn`), and its button is not pinned to the bottom.
+  - "WhatsApp updates" is listed as not available yet. The page adds language and region, passkey sign-in and "Find a Garage", which the board does not draw.
+- **Found, not changed: staff cannot sign in by phone.** Only an owner who registers a workshop and a customer who signs up get `users.phone`. An account an administrator creates or invites has none, and no screen adds one, so the code it asks for is always refused.
 
 ### BOARD-002
 
 **Port and verify VerifyCode**
 
 - Priority / suggested owner: P2 / Unassigned
-- Status: Proposed — scope dependent
+- Status: Closed — ported and accepted (product owner, 2026-12-28)
 - Workstream / phase: Design port / 5
 - Dependencies: SET-001; SET-002; SET-004; REM-T00; SET-006; SET-007; SET-010; FIX-014; BOARD-076; BOARD-077; FIX-005; REM-T04; REM-T05; REM-T13; REM-T14
 - Source: DESIGN; OLD-TASKS BOARD-002
@@ -122,7 +139,22 @@ Candidate: `OTPVerification` `/otpverification`. Identity: counterpart reported.
 
 Acceptance: Apply the shared board acceptance checklist below. Confirm identity before implementation; inspect existing work and implement only remaining gaps. Close all applicable required follow-ups or link approved deviations.
 
-- [ ] Evidence and closure disposition recorded.
+- [x] Evidence and closure disposition recorded.
+
+Evidence (2026-12-28, A015, closed 2026-12-28):
+- **Disposition:** closed. The product owner accepted the differences from the design listed below on 2026-12-28.
+- **Identity.** The board is two places in the code. `OTPVerification` at `/otpverification` is the port, but nothing in the app opens it. The code a person signing in types is entered on `/login`, after "Send code", and that step had little of the board.
+- **Fixed: the code step of `/login` is now the board's** (`app/src/screens/auth/PhoneCodeStep.tsx`): its own title, "Change number", six cells over one field a phone can fill from the message, the count of digits, and "We never ask for this code by phone". The tabs and the other ways to sign in step aside.
+- **Fixed: a wrong code was said only in a message that disappears.** It is now under the field, the field is emptied, and the cursor goes back to it. A code the server never judged, because it could not be reached, is kept.
+- **Fixed: the resend wait read "(60s)", in English letters on the Arabic page.** It is a clock now. A new code can go by SMS or WhatsApp, whichever the server can send, and is confirmed.
+- **`/otpverification`** gained the paired labels, and both screens tie their message to the field for a screen reader.
+- **Tests.** `app/tests/login-phone.test.tsx`, `app/tests/auth-verification.test.tsx`, and `BOARD-002-phone-sign-in-refuses-a-wrong-code-and-opens-a-session-on-the-right-one` (`app/e2e/live/board-002-phone-sign-in.spec.ts`), which registers an owner, enters a wrong code and then the right one against the real API and PostgreSQL. The code is read from the API's log: delivery by a real provider is not verified.
+- **Differences from the design, accepted.**
+  - No choice of branch after the code. The branch comes with the account, and the server has no route to choose one at sign-in.
+  - No "tries left" on `/login`. The server gives one answer for a wrong code and an unknown number, so nobody can find out which numbers have accounts.
+  - No "Last sign-in" panel: it would show it before the person has proved who they are.
+  - The full number is shown on `/login`, because the person just typed it.
+  - On a phone the button is not pinned to the bottom.
 
 ### BOARD-003
 
