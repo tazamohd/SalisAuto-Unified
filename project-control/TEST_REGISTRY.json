@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1411,
-    "cases": 13366,
+    "suites": 1412,
+    "cases": 13363,
     "byKind": {
       "INVENTORY_INTEGRITY": 504,
       "ACCESSIBILITY": 22,
       "E2E": 1003,
       "FINANCIAL_INTEGRITY": 955,
       "SECURITY": 365,
-      "UNIT_OR_API": 9722,
+      "UNIT_OR_API": 9719,
       "DATA_FIDELITY": 27,
       "CONTRACT": 768
     }
@@ -3541,7 +3541,7 @@
       "cases": [
         "sidebar",
         "owner sees every group and link in the design order, all open",
-        "technician has their own menu, and no Finance group or link",
+        "technician has the Workshop group, and no Finance group or link",
         "a folded group stays folded while the user moves around, its own page included",
         "the menu search narrows the tree, opens a folded group and gives it back"
       ],
@@ -3578,7 +3578,7 @@
       "cases": [
         "Sidebar navigation",
         "sidebar shows expected nav groups for owner",
-        "technician gets their own menu, with no ACCOUNTING in it",
+        "technician cannot see ACCOUNTING in sidebar",
         "owner sees ACCOUNTING in sidebar",
         "clicking a sidebar link navigates to the target page",
         "sidebar navigation to Customers renders",
@@ -24604,14 +24604,13 @@
         "toggles the interface language from the header",
         "binds an unregistered surface through portalShellFor without editing the table",
         "claims the technician screens registered as flat routes",
-        "gives a technician the one menu on the phone app screens too (RT5)",
-        "keeps the technician app surface for everyone else",
+        "keeps the technician app on its own surface, apart from the portal",
         "gives a deep nav a rail, and the phone bar only its primary tabs",
         "keeps every allowed tab when RBAC shrinks a deep nav back under the threshold",
         "leaves the short portals on inline tabs, with no rail",
         "still renders working chrome for a portal route nobody registered"
       ],
-      "caseCount": 14,
+      "caseCount": 13,
       "touches": [
         {
           "method": null,
@@ -24668,8 +24667,8 @@
         "customer",
         "technician",
         "procurement",
-        "owner",
-        "parts"
+        "parts",
+        "owner"
       ]
     },
     {
@@ -26814,97 +26813,6 @@
       "touchesRoles": []
     },
     {
-      "id": "TS-APP-TESTS-TECHNICIAN-ONE-MENU-TEST-TSX",
-      "file": "app/tests/technician-one-menu.test.tsx",
-      "kind": "UNIT_OR_API",
-      "surface": "app",
-      "describes": [
-        "every screen a technician can open",
-        "a job card link",
-        "other roles",
-        "a workshop screen in the technician shell"
-      ],
-      "cases": [
-        "draws the technician menu, or hands over to the technician version",
-        "includes every page that has a technician version",
-        "is offered to a technician unchanged",
-        "are offered the same addresses as before",
-        "links home and to the job list by the technician addresses",
-        "keeps search, notifications and a way back on a phone, in Arabic",
-        "has a search that offers the technician job list, not the workshop one",
-        "offers no back button on a screen that is in the menu",
-        "goes back to the technician home when there is nothing behind it"
-      ],
-      "caseCount": 9,
-      "touches": [
-        {
-          "method": null,
-          "path": "/dashboard",
-          "norm": "dashboard"
-        },
-        {
-          "method": null,
-          "path": "/technician-portal",
-          "norm": "technician-portal"
-        },
-        {
-          "method": null,
-          "path": "/job-cards",
-          "norm": "job-cards"
-        },
-        {
-          "method": null,
-          "path": "/technician-portal-my-jobs",
-          "norm": "technician-portal-my-jobs"
-        },
-        {
-          "method": null,
-          "path": "/workshop-check-in",
-          "norm": "workshop-check-in"
-        },
-        {
-          "method": null,
-          "path": "/technician-app-home",
-          "norm": "technician-app-home"
-        },
-        {
-          "method": null,
-          "path": "/job-card-detail",
-          "norm": "job-card-detail"
-        },
-        {
-          "method": null,
-          "path": "/Job-Card-Detail/",
-          "norm": "Job-Card-Detail"
-        },
-        {
-          "method": null,
-          "path": "/job-detail",
-          "norm": "job-detail"
-        },
-        {
-          "method": null,
-          "path": "/technician-schedule",
-          "norm": "technician-schedule"
-        },
-        {
-          "method": null,
-          "path": "/inventory",
-          "norm": "inventory"
-        },
-        {
-          "method": null,
-          "path": "/workshop-inspection",
-          "norm": "workshop-inspection"
-        }
-      ],
-      "touchesRoles": [
-        "technician",
-        "advisor",
-        "manager"
-      ]
-    },
-    {
       "id": "TS-APP-TESTS-TECHNICIAN-REPAIR-PANEL-TEST-TSX",
       "file": "app/tests/technician-repair-panel.test.tsx",
       "kind": "UNIT_OR_API",
@@ -28099,6 +28007,24 @@
         "callcenter",
         "frontdesk"
       ]
+    },
+    {
+      "id": "TS-APP-TESTS-UNIT-ERROR-WORDING-TEST-TS",
+      "file": "app/tests/unit/error-wording.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "the wording of a refused request"
+      ],
+      "cases": [
+        "is the Arabic half in an Arabic session, and keeps both",
+        "is the English half in an English session, not the API message",
+        "is the server message when no Arabic was sent",
+        "falls back when the server said nothing"
+      ],
+      "caseCount": 4,
+      "touches": [],
+      "touchesRoles": []
     },
     {
       "id": "TS-APP-TESTS-UNIT-ESTIMATE-ELIGIBILITY-TEST-TS",
@@ -60967,6 +60893,26 @@
         }
       ],
       "touchesRoles": []
+    },
+    {
+      "id": "TS-SERVER-TESTS-REFUSAL-BOTH-LANGUAGES-TEST-TS",
+      "file": "server/tests/refusal-both-languages.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "a refusal in both languages"
+      ],
+      "cases": [
+        "names the platform operator",
+        "tells an approver over their limit the amount and the limit",
+        "words a row the database refuses"
+      ],
+      "caseCount": 3,
+      "touches": [],
+      "touchesRoles": [
+        "owner",
+        "manager"
+      ]
     },
     {
       "id": "TS-SERVER-TESTS-REGISTERS-AH1-TEST-TS",

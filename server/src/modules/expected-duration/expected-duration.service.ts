@@ -51,9 +51,10 @@ function roleMayAssign(role: RoleId, allowed: readonly RoleId[] | null): boolean
 export async function assertMayAssign(tx: Tx, principal: Principal): Promise<void> {
   const allowed = await readAssignRoles(tx, principal.orgId)
   if (!roleMayAssign(principal.role, allowed)) {
-    throw forbidden(
-      'This workshop restricts who may assign a job card and set its expected duration, and your role is not on that list.',
-    )
+    throw forbidden({
+      en: 'This workshop restricts who may assign a job card and set its expected duration, and your role is not on that list.',
+      ar: 'تحدّد هذه الورشة من يحق له إسناد بطاقة العمل وتحديد مدتها المتوقعة، ودورك ليس منهم.',
+    })
   }
 }
 

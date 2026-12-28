@@ -110,7 +110,7 @@ export function assertWorkshopOwner(principal: Principal): void {
     en: 'Only the workshop owner can change card payment settings.',
     ar: 'مالك الورشة وحده يمكنه تغيير إعدادات الدفع بالبطاقة.',
   }
-  throw forbidden(messages.en, messages)
+  throw forbidden(messages)
 }
 
 const testKey = (key: string) => /^(sk|pk)_test_/.test(key)

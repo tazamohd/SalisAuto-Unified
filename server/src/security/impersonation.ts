@@ -42,8 +42,10 @@ import {
 import type { Principal } from '../db/tenant'
 import { forbidden, impersonationBlockedError, type ApiError } from '../http/errors'
 
-export const IMPERSONATION_REFUSAL =
-  'Acting as a tenant user is limited to the platform operator.'
+export const IMPERSONATION_REFUSAL = {
+  en: 'Acting as a tenant user is limited to the platform operator.',
+  ar: 'العمل بهوية مستخدم في منشأة مقصور على مشغّل المنصة.',
+}
 
 /** Throws unless `principal` may `act` on impersonations.
  *

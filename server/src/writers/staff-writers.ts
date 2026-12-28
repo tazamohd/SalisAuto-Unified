@@ -322,7 +322,10 @@ export const STAFF_WRITERS: Record<string, Writer> = {
          * under the reviewer's name. HR's `a` may, exactly as the submit
          * route allows it to submit on the reviewer's behalf. */
         if (existing.reviewerId !== ctx.principal.userId && !hasPermission(ctx.principal, 'performance', 'a')) {
-          throw forbidden('Only the reviewer, or HR, may edit this draft.')
+          throw forbidden({
+            en: 'Only the reviewer, or HR, may edit this draft.',
+            ar: 'لا يعدّل هذه المسودة إلا المُراجع أو الموارد البشرية.',
+          })
         }
         const periodStart = String(value.periodStart ?? existing.periodStart)
         const periodEnd = String(value.periodEnd ?? existing.periodEnd)

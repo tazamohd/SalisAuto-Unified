@@ -145,7 +145,10 @@ export function registerOrgSettingsRoutes(app: FastifyInstance, deps: OrgSetting
   app.get('/org-settings/effective', async (request) => {
     const principal = principalOf(request)
     if (OUTSIDE_SCOPES.includes(principal.scope)) {
-      throw forbidden('Organization settings are read by staff of the organization.')
+      throw forbidden({
+        en: 'Organization settings are read by staff of the organization.',
+        ar: 'إعدادات المنشأة متاحة لموظفيها فقط.',
+      })
     }
     const query = (request.query ?? {}) as { branchId?: unknown }
     const asked = typeof query.branchId === 'string' && query.branchId !== '' ? query.branchId : null
@@ -167,7 +170,10 @@ export function registerOrgSettingsRoutes(app: FastifyInstance, deps: OrgSetting
   app.patch('/org-settings/org', async (request, reply) => {
     const principal = principalOf(request)
     requirePermission(principal, MODULE, 'e')
-    if (!orgWide(principal)) throw forbidden('Organization-wide settings are changed by an owner.')
+    if (!orgWide(principal)) throw forbidden({
+      en: 'Organization-wide settings are changed by an owner.',
+      ar: 'لا يغيّر إعدادات المنشأة كلها إلا المالك.',
+    })
     rejectServerOwnedKeys(request.body)
     const values = parsePatch(orgSettingsPatch, request.body)
     const claimed = claimedVersion(request.headers[IF_MATCH_VERSION_HEADER], request.body)

@@ -39,6 +39,7 @@ import {
 import type { Database } from '../db/client'
 import { withTenant, type Principal } from '../db/tenant'
 import { badRequest, forbidden } from '../http/errors'
+import { NOT_LINKED_TO_CUSTOMER } from '../http/refusals'
 import { metaOf, principalOf } from '../http/context'
 import { requirePermission } from '../security/permissions'
 import * as preferences from '../modules/customer-notification-preferences/customer-notification-preferences.service'
@@ -53,7 +54,10 @@ export interface CustomerNotificationPreferencesDeps {
 function requireCustomer(principal: Principal): void {
   requirePermission(principal, 'portalcustomer', 'v')
   if (principal.scope !== 'self') {
-    throw forbidden('Notification preferences belong to the customer and are not readable by staff.')
+    throw forbidden({
+      en: 'Notification preferences belong to the customer and are not readable by staff.',
+      ar: 'تفضيلات الإشعارات تخص العميل، ولا يمكن للموظفين الاطلاع عليها.',
+    })
   }
 }
 
@@ -62,7 +66,7 @@ function requireCustomer(principal: Principal): void {
  *  because there is no customer row to hang it on. */
 function requireLinkedCustomer(principal: Principal): string {
   if (!principal.customerId) {
-    throw forbidden('This account is not linked to a customer record.')
+    throw forbidden(NOT_LINKED_TO_CUSTOMER)
   }
   return principal.customerId
 }
