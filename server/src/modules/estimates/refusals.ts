@@ -30,6 +30,23 @@ export const ESTIMATE_LAPSED = {
   en: 'This estimate is past its validity date. Set a new date before sending it.',
   ar: 'انتهت صلاحية عرض السعر هذا. حدّد تاريخًا جديدًا قبل إرساله.',
 }
+/** The customer's own approval, refused on the approval link. */
+export const APPROVAL_ALREADY_APPROVED = {
+  en: 'This estimate is already approved.',
+  ar: 'عرض السعر هذا معتمد بالفعل.',
+}
+export const APPROVAL_OF_REJECTED = {
+  en: 'This estimate was rejected.',
+  ar: 'رُفض عرض السعر هذا.',
+}
+export const APPROVAL_TOO_LATE = {
+  en: 'This estimate has expired and cannot be approved.',
+  ar: 'انتهت صلاحية عرض السعر هذا ولا يمكن الموافقة عليه.',
+}
+export const NO_PHONE_FOR_CODE = {
+  en: 'This estimate has no customer phone on record to send a code to.',
+  ar: 'لا يوجد رقم هاتف للعميل مسجّل على عرض السعر هذا لإرسال الرمز إليه.',
+}
 export const FINDING_ON_LINE = {
   en: 'This finding is already on an estimate line. Take that line off first.',
   ar: 'هذه الملاحظة موجودة بالفعل في أحد بنود عرض السعر. أزل ذلك البند أولًا.',

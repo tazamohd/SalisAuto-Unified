@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { createEstimateOtpApi, RepositoryError } from '@/data/repository'
+import { createEstimateOtpApi, createPublicEstimateApi, RepositoryError } from '@/data/repository'
 
 /** The estimate-OTP transport (S2-T10): exactly what goes on the wire, and how
  *  each server answer comes back.
@@ -137,5 +137,22 @@ describe('estimate OTP — sign (DF-007 step 3)', () => {
       .catch((e: unknown) => e)
     expect(failure).toBeInstanceOf(RepositoryError)
     expect((failure as RepositoryError).code).toBe('conflict')
+  })
+})
+
+describe('the public approval link — verify', () => {
+  const link = createPublicEstimateApi('https://api.test')
+
+  it.each([
+    [401, { verified: false, reason: 'wrong_code', attemptsLeft: 2 }],
+    [410, { verified: false, reason: 'expired' }],
+  ])('resolves a %i verdict instead of throwing', async (status, verdict) => {
+    respond = () => json(verdict, status)
+    await expect(link.verifyOtp('tok', 'c1', '000000')).resolves.toEqual(verdict)
+  })
+
+  it('still rejects a 410 that says the link itself is spent', async () => {
+    respond = () => json({ error: { code: 'link_used', message: 'x' } }, 410)
+    await expect(link.verifyOtp('tok', 'c1', '000000')).rejects.toMatchObject({ code: 'link_used', status: 410 })
   })
 })
