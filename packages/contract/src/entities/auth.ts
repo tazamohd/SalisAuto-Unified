@@ -77,3 +77,51 @@ export type InviteAcceptance = z.infer<typeof inviteAcceptance>
  *  `normalizePhone` in `primitives.ts`, which is what the `customers` table
  *  stores since `drizzle/0185`. Kept under this name for its existing callers. */
 export const normalizeLoginPhone = normalizePhone
+
+/* ------------------------------------------------------------------------
+ * A staff member's own sign-in number (`/auth/sign-in-number`).
+ *
+ * The number phone sign-in matches (`users.phone`). Only the account's own
+ * holder sets it, and only by proving the password and then a code sent to the
+ * new number: a number nobody has proven must never become a way to sign in. */
+
+/** `GET /auth/sign-in-number`, and the answer to a confirmed change. */
+export const signInNumberStatus = z.object({
+  /** Masked, all but the last three digits; null when none is set. */
+  number: z.string().nullable(),
+  /** Whether this deployment can text a code right now. */
+  canSendCode: z.boolean(),
+})
+export type SignInNumberStatus = z.infer<typeof signInNumberStatus>
+
+export const signInNumberCodeRequest = z
+  .object({
+    currentPassword: z.string().min(1).max(200),
+    phone: z.string().trim().min(1).max(40),
+    locale: z.enum(['ar', 'en']).optional(),
+  })
+  .strict()
+export type SignInNumberCodeRequest = z.infer<typeof signInNumberCodeRequest>
+
+export const signInNumberCodeSent = z.object({
+  challengeId: z.string(),
+  expiresAt: z.string(),
+  /** Masked, like `signInNumberStatus.number`. */
+  destination: z.string(),
+  resendAfterSeconds: z.number().int(),
+})
+export type SignInNumberCodeSent = z.infer<typeof signInNumberCodeSent>
+
+/** The number is sent again because the code is bound to it: a code asked for
+ *  one number cannot save another. */
+export const signInNumberConfirmation = z
+  .object({
+    challengeId: z.string().min(10).max(40),
+    phone: z.string().trim().min(1).max(40),
+    code: z.string().trim().regex(/^\d{6}$/, 'A one-time code is six digits.'),
+  })
+  .strict()
+export type SignInNumberConfirmation = z.infer<typeof signInNumberConfirmation>
+
+export const signInNumberRemoval = z.object({ currentPassword: z.string().min(1).max(200) }).strict()
+export type SignInNumberRemoval = z.infer<typeof signInNumberRemoval>

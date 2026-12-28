@@ -32,7 +32,14 @@ const STATUS: Record<PinRefused['code'], { status: number; code: string }> = {
  *  enrolment route that consumes the same code. */
 export function pinRefusalReply(reply: FastifyReply, request: FastifyRequest, error: PinRefused) {
   const mapped = STATUS[error.code]
-  return reply.code(mapped.status).send({ error: { code: mapped.code, message: error.message, requestId: request.id } })
+  return reply.code(mapped.status).send({
+    error: {
+      code: mapped.code,
+      message: error.message,
+      ...(error.messages ? { messages: error.messages } : {}),
+      requestId: request.id,
+    },
+  })
 }
 
 function handle(reply: FastifyReply, request: FastifyRequest, error: unknown) {

@@ -19,6 +19,8 @@ import { useWholeCollection } from '@/data/useCollection'
 import { portalApi, type PartRequest, type TechnicianParts } from '@/data/repository'
 import { LiveOnlyNotice, PortalLoadError, PortalPage } from '../portal-live'
 import { errorText } from '@/lib/errorMessage'
+import { isOpen } from '../portal-data'
+import type { JobRow } from '@/screens/workshop/stages'
 import { PART_REQUEST_BADGE, PART_REQUEST_LABEL } from './part-request-status'
 
 /* Technician Portal — Parts (BLK-013 wave 2, pack AE; GL-05).
@@ -68,14 +70,20 @@ export function TechnicianPortalParts() {
    * reads the whole set, so the job it links here may sit past row 25, and
    * the row-level scope keeps this to the technician's own jobs. */
   const jobs = useWholeCollection('jobs')
+  /* The technician's own cards that are still open, by the one shared rule
+   * (isOpen: not finished, not cancelled) - the same rule the job timer uses,
+   * and the server's assigned rule (4.3.1) with the finished cards left out.
+   * The two screens used to decide in the browser, each its own way. */
   /* The parts this organization carries. The technician picks the part from
    * the catalogue rather than typing a SKU — the whole collection, not one
    * page, because a part past row 25 is still a part they work with, and
    * the server resolves what they pick. */
   const catalogue = useWholeCollection('parts')
   const openJobs = useMemo(() => {
-    const rows = (jobs.data ?? []) as unknown as Array<{ _id: string; id: string; veh: string; st: string }>
-    return rows.filter((row) => row.st === 'pending' || row.st === 'in_progress')
+    const rows = (jobs.data ?? []) as unknown as JobRow[]
+    return rows
+      .filter(isOpen)
+      .map((job) => ({ _id: job._id ?? job.id, id: job.id, veh: job.veh }))
   }, [jobs.data])
   /* The picker carries the row id; the link carries the job code. Both name
    * the same job, so either answers. A code that is not one of this
@@ -311,6 +319,20 @@ function PartRequestForm({
     if (selected) setJobCardId(selected)
   }, [selected])
 
+  /* The request travels with the catalogue part's own name. Picking a part
+   * fills an empty description from the catalogue, and replaces a wording
+   * that only echoed the previous pick; a wording the technician typed for
+   * themselves is left for the server, which takes the catalogue name when a
+   * part is chosen (RP10). */
+  const onPickPart = (sku: string) => {
+    const next = catalogue.find((part) => part.sku === sku)
+    const previous = catalogue.find((part) => part.sku === partSku)
+    if (next && (description.trim().length === 0 || (previous !== undefined && description === previous.name))) {
+      setDescription(next.name)
+    }
+    setPartSku(sku)
+  }
+
   const qtyNumber = Number(qty)
   const ready =
     jobCardId.length > 0 &&
@@ -342,7 +364,7 @@ function PartRequestForm({
         <Input id="pr-description" inputSize="md" maxLength={200} value={description} onChange={(e) => setDescription(e.target.value)} />
       </FormRow>
       <FormRow id="pr-part" label={t('Part')}>
-        <Select id="pr-part" size="md" className="w-full" value={partSku} onChange={(e) => setPartSku(e.target.value)}>
+        <Select id="pr-part" size="md" className="w-full" value={partSku} onChange={(e) => onPickPart(e.target.value)}>
           <option value="">{t('Choose a part')}</option>
           {catalogue.map((part) => (
             <option key={part.sku} value={part.sku}>

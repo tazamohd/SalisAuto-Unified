@@ -6,6 +6,7 @@
  *  thrown error. Its own file for the 1,000-line budget `check-ux-ratchet`
  *  holds every source file to; nothing outside the provider calls it. */
 import { API_URL, RepositoryError, request } from '@/data/repository'
+import { errorWording, type ErrorBody } from '@/data/repository/http'
 
 /** The server's error envelope, `{ error: { code, message } }`, read off an
  *  `authFetch` body; `fallback` when the body carries none. */
@@ -15,8 +16,7 @@ export function errorCode(body: unknown, fallback: string): string {
 }
 
 export function errorMessage(body: unknown, fallback: string): string {
-  const envelope = body as { error?: { message?: string } } | null
-  return envelope?.error?.message ?? fallback
+  return errorWording((body as ErrorBody | null)?.error, fallback)
 }
 
 function authUrl(path: string): string {

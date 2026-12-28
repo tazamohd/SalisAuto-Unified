@@ -31,6 +31,7 @@ import {
 import type { Database } from '../db/client'
 import { withTenant, type Principal } from '../db/tenant'
 import { badRequest, conflict, externalDependencyUnavailable, forbidden, notFound } from '../http/errors'
+import { NOT_LINKED_TO_CUSTOMER } from '../http/refusals'
 import { metaOf, principalOf } from '../http/context'
 import { PaymentsUnavailable, type WorkshopGateways } from '../integrations/payments'
 import * as customerWork from '../modules/customer-work/customer-work.service'
@@ -47,8 +48,11 @@ export interface CustomerPaymentDeps {
 
 function requireCustomer(principal: Principal): string {
   requirePermission(principal, 'portalcustomer', 'v')
-  if (principal.scope !== 'self') throw forbidden('Only the customer who owns an invoice pays it here.')
-  if (!principal.customerId) throw forbidden('This account is not linked to a customer record.')
+  if (principal.scope !== 'self') throw forbidden({
+    en: 'Only the customer who owns an invoice pays it here.',
+    ar: 'لا يدفع الفاتورة من هنا إلا العميل صاحبها.',
+  })
+  if (!principal.customerId) throw forbidden(NOT_LINKED_TO_CUSTOMER)
   return principal.customerId
 }
 

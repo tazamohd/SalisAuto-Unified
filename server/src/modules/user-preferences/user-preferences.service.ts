@@ -33,7 +33,10 @@ export interface OwnPreferences {
  *  would mean the policy is not narrowing — refuse rather than pick. */
 async function ownPrefs(tx: Tx): Promise<UserPrefsRow | null> {
   const found = await repo.listVisiblePrefs(tx, 2)
-  if (found.length > 1) throw forbidden('Preference rows do not resolve to a single owner.')
+  if (found.length > 1) throw forbidden({
+    en: 'Preference rows do not resolve to a single owner.',
+    ar: 'تعذّر تحديد صاحب هذه التفضيلات.',
+  })
   return found[0] ?? null
 }
 

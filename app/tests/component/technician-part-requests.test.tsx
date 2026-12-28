@@ -98,6 +98,8 @@ describe('technician: requesting parts', () => {
     const job = (await screen.findByLabelText('Job')) as HTMLSelectElement
     fireEvent.change(job, { target: { value: (within(job).getByText(/A3F8B2C1/) as HTMLOptionElement).value } })
     fireEvent.change(picker, { target: { value: option.value } })
+    /* Picking a part fills an empty description with the catalogue's own name. */
+    expect(screen.getByLabelText('Part needed')).toHaveValue(option.textContent!.split(' · ').slice(1).join(' · '))
     fireEvent.change(screen.getByLabelText('Part needed'), { target: { value: 'Brake pads — rear' } })
     fireEvent.change(screen.getByLabelText('Reason'), { target: { value: 'Worn below limit' } })
     fireEvent.click(screen.getByRole('button', { name: /Send request/ }))
@@ -206,6 +208,53 @@ describe('staff: approving and issuing', () => {
     fireEvent.click(within(dialog).getByRole('button', { name: /Issue from stock/ }))
     await waitFor(() => expect(issue).toHaveBeenCalledWith('r1', 'BP-RR-220'))
     expect(await within(dialog).findByRole('alert')).toHaveTextContent('Not enough stock on hand.')
+  })
+
+  it('fixes the SKU of a named request, and refuses to issue one whose wording names another part', async () => {
+    const issue = vi.fn(async () => request({ status: 'issued' }))
+    /* The catalogue carries BP-FR-220 as "Brake Pads (Front)"; a request that
+     * says "Air filter" while carrying that SKU is the RP10 row. */
+    live.requests = {
+      list: async () =>
+        queue({
+          canIssue: true,
+          rows: [request({ status: 'approved', description: 'Air filter', partSku: 'BP-FR-220' })],
+        }),
+      issue,
+    }
+    const { PartRequestsPanel } = await import('@/screens/inventory/PartRequestsPanel')
+    renderWithProviders(<PartRequestsPanel />, { role: 'parts' })
+
+    /* The queue already marks the row as disagreeing with the catalogue. */
+    expect(await screen.findByText('Description and SKU disagree')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: /Issue from stock/ }))
+    const dialog = await screen.findByRole('dialog')
+    expect(within(dialog).getByLabelText('Part SKU')).toHaveValue('BP-FR-220')
+    expect(within(dialog).getByLabelText('Part SKU')).toHaveAttribute('readonly')
+    expect(within(dialog).getByRole('alert')).toHaveTextContent(/describes a different part/)
+    const confirm = within(dialog).getByRole('button', { name: /Issue from stock/ })
+    expect(confirm).toBeDisabled()
+    fireEvent.click(confirm)
+    expect(issue).not.toHaveBeenCalled()
+  })
+
+  it('issues the named part for a request whose wording matches the catalogue', async () => {
+    const issue = vi.fn(async () => request({ status: 'issued' }))
+    live.requests = {
+      list: async () =>
+        queue({
+          canIssue: true,
+          rows: [request({ status: 'approved', description: 'Brake Pads (Front)', partSku: 'BP-FR-220' })],
+        }),
+      issue,
+    }
+    const { PartRequestsPanel } = await import('@/screens/inventory/PartRequestsPanel')
+    renderWithProviders(<PartRequestsPanel />, { role: 'parts' })
+    fireEvent.click(await screen.findByRole('button', { name: /Issue from stock/ }))
+    const dialog = await screen.findByRole('dialog')
+    expect(within(dialog).queryByRole('alert')).toBeNull()
+    fireEvent.click(within(dialog).getByRole('button', { name: /Issue from stock/ }))
+    await waitFor(() => expect(issue).toHaveBeenCalledWith('r1', 'BP-FR-220'))
   })
 
   it('says the queue needs a live server on the fixture build', async () => {
