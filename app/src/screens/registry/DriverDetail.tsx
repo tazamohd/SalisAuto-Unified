@@ -1,11 +1,12 @@
 import { useState } from 'react'
-import { useNavigate, useSearchParams } from 'react-router'
+import { Link, useNavigate, useSearchParams } from 'react-router'
 import { DetailPage, type DetailStat } from '@/components/shell/DetailPage'
 import { Button } from '@/components/ui/Button'
 import { DataTable, type Column } from '@/components/ui/DataTable'
 import { Icon } from '@/components/ui/Icon'
 import { EmptyState } from '@/components/ui/States'
 import { useToast } from '@/components/ui/Toast'
+import { isLive } from '@/data/repository'
 import { useDelete, useRecord, type RowOf } from '@/data/useCollection'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
@@ -61,8 +62,9 @@ export function DriverDetail() {
   /* Fetched by id, falling back to a server search on the licence number for
    * `?licence=` links and fixture rows without an id — never `.find()` over
    * page 1 of the roster, where a driver past row 25 was "not found" after a
-   * reload (DEF-002). */
-  const drivers = useRecord('drivers', ref, { naturalKey: (row) => row.licenceNumber ?? undefined })
+   * reload (DEF-002). Against the server a link that names none reads none: the first on file is
+   * a record nobody chose (API-043). */
+  const drivers = useRecord('drivers', ref, { naturalKey: (row) => row.licenceNumber ?? undefined, orFirst: !isLive })
   const driver = drivers.data as Driver | undefined
   const remove = useDelete('drivers')
 
@@ -84,8 +86,15 @@ export function DriverDetail() {
         title={t('All Drivers')}
         back={{ to: '/drivers', label: 'Drivers' }}
         notFound={{
-          title: 'Driver not found',
-          description: 'It may have been deleted, or the link is out of date.',
+          title: ref ? 'Driver not found' : 'No driver chosen',
+          description: ref
+            ? 'It may have been deleted, or the link is out of date.'
+            : 'Open one from the list of drivers.',
+          action: (
+            <Link to="/drivers" className="font-action text-[13px] font-medium">
+              {t('Drivers')}
+            </Link>
+          ),
         }}
       />
     )

@@ -108,7 +108,7 @@ describe('GET /invoices/summary', () => {
       ...auth(owner),
       payload: {
         customerName: 'Summary exclusion check',
-        dueDate: '2026-12-31',
+        dueDate: '2031-12-31',
         lines: [{ description: 'Brake pads', kind: 'part', qty: 1, unitPriceHalalas: 10_000 }],
       },
     })

@@ -36,7 +36,7 @@ describe('SalesManagement', () => {
       expect(row, label).not.toBeNull()
       expect(within(row as HTMLElement).getByText('1,840.00 SAR'), label).toBeInTheDocument()
       expect(within(row as HTMLElement).getByText(t('Ahmed Al-Rashid')), label).toBeInTheDocument()
-      expect(within(row as HTMLElement).getByText(t('unpaid')), label).toBeInTheDocument()
+      expect(within(row as HTMLElement).getByText(t('Unpaid')), label).toBeInTheDocument()
 
       /* Nothing failed: no error state, no retry, and the table is not empty. */
       expect(screen.queryByRole('button', { name: new RegExp(t('Try again'), 'i') }), label).toBeNull()

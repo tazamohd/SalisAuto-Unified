@@ -1,5 +1,5 @@
 import { test, expect, type Page } from '@playwright/test'
-import { seedRole, gotoReady, bodyText } from './helpers'
+import { seedRole, seedLanguage, gotoReady, bodyText } from './helpers'
 
 /** Batch 2 — lifecycle eligibility and shared operational truth.
  *
@@ -247,5 +247,49 @@ test.describe('SAL-12 — a link with no estimate behind it', () => {
     await gotoReady(page, '/customer-approval?estimate=EST-DOES-NOT-EXIST')
     await expect(page.getByText('No estimate attached')).toBeVisible()
     await expect(page.getByRole('button', { name: 'Send one-time code' })).toHaveCount(0)
+  })
+})
+
+test.describe('SAL-23 — the phone job search in Arabic', () => {
+  test('SAL-23-arabic-mobile-job-search-placeholder-label-and-layout', async ({ page, context }) => {
+    await seedRole(context, 'owner')
+    await seedLanguage(context, 'ar')
+    await page.setViewportSize({ width: 390, height: 844 })
+    await gotoReady(page, '/job-cards')
+
+    const html = page.locator('html')
+    await expect(html).toHaveAttribute('lang', 'ar')
+    await expect(html).toHaveAttribute('dir', 'rtl')
+
+    /* The hint and the name a screen reader says, both in Arabic and both
+     * calling the records what the page's own heading calls them. */
+    const main = page.getByRole('main')
+    const search = main.getByRole('searchbox', { name: 'ابحث في بطاقات العمل', exact: true })
+    await expect(search).toBeVisible()
+    await expect(search).toHaveAttribute('placeholder', 'رقم البطاقة أو اللوحة أو العميل')
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('بطاقات العمل')
+
+    /* The page is exactly as wide as the phone, and the field is inside it. */
+    const widths = () => page.evaluate(() => [document.documentElement.scrollWidth, document.body.scrollWidth])
+    expect(await widths()).toEqual([390, 390])
+    const box = (await search.boundingBox())!
+    expect(box.x).toBeGreaterThanOrEqual(0)
+    expect(box.x + box.width).toBeLessThanOrEqual(390)
+
+    /* The search filters: only the card asked for stays, then all come back. */
+    const other = main.getByText('B7E4D9A2')
+    await expect(other.first()).toBeVisible()
+    await search.fill(FIRST_JOB)
+    await expect(main.getByText(FIRST_JOB).first()).toBeVisible()
+    await expect(other).toHaveCount(0)
+    await search.fill('')
+    await expect(other.first()).toBeVisible()
+
+    /* The menu drawer opens over the page without widening it. */
+    const drawer = page.locator('#app-nav-drawer')
+    await expect(drawer).not.toBeVisible()
+    await page.getByRole('button', { name: 'المزيد', exact: true }).click()
+    await expect(drawer).toBeVisible()
+    expect(await widths()).toEqual([390, 390])
   })
 })

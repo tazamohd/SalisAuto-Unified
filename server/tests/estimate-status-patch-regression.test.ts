@@ -51,7 +51,7 @@ describe('PATCH /estimates/:id and the decision statuses', () => {
     expect(read).toMatchObject({ status: 'draft', approvedBy: null })
 
     const invoiced = await api('accountant').post('/api/v1/estimates/:id/invoice', { id: estimate.id }, {
-      dueDate: '2026-12-31',
+      dueDate: '2031-12-31',
     })
     expectStatus(invoiced, 422)
   })

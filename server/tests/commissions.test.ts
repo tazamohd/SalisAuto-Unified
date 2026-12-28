@@ -72,7 +72,7 @@ async function makeInvoice(over: { totalHalalas?: number; labourHalalas?: number
       branchId: SEED.mainBranchId,
       code: `INV-TEST-${invoiceId.slice(-6)}`,
       customerName: 'Commission Test Customer',
-      dueDate: '2026-08-01',
+      dueDate: '2031-12-31',
       status: 'unpaid',
       subtotalHalalas: total,
       taxHalalas: tax,

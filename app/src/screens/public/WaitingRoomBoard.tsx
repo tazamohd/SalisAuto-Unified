@@ -22,6 +22,7 @@ import { Card } from '@/components/ui/Card'
 import { Icon } from '@/components/ui/Icon'
 import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { RepositoryError, waitingRoomBoardApi, type WaitingRoomBoard as Board } from '@/data/repository'
+import { formatTime } from '@/lib/formatDate'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { railLabelFor } from '@/screens/workshop/stages'
 
@@ -93,9 +94,7 @@ function BoardView({ board, stale }: { board: Board; stale: boolean }) {
   const { t, language, toggleLanguage } = usePreferences()
   const called = board.tickets.filter((ticket) => ticket.status === 'called')
   const waiting = board.tickets.filter((ticket) => ticket.status === 'waiting')
-  const updated = new Intl.DateTimeFormat(language === 'ar' ? 'ar-SA' : 'en-GB', { hour: '2-digit', minute: '2-digit' }).format(
-    new Date(board.generatedAt),
-  )
+  const updated = formatTime(board.generatedAt, language)
 
   return (
     <main className="mx-auto flex min-h-screen max-w-[1600px] flex-col gap-6 p-6">
