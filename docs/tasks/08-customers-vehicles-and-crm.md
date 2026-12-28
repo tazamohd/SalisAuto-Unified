@@ -117,13 +117,13 @@ Evidence (2026-12-28, A015, closed 2026-12-28):
 - **The code step after "Send code"** is the board `VerifyCode`; see BOARD-002.
 - **Tests.** `app/tests/login-phone.test.tsx`, `app/tests/auth-login.test.tsx` and `app/e2e/quadrants/SignIn.spec.ts`; the live lane signs in through the phone tab (`app/e2e/live/board-002-phone-sign-in.spec.ts`).
 - **Differences from the design, accepted.**
-  - The screen opens on Email; the board opens on Mobile. A texted code needs a message provider, and staff accounts hold no sign-in number (below).
+  - The screen opens on Email; the board opens on Mobile. A texted code needs a message provider, and a staff account holds no sign-in number until its holder adds one (below).
   - One field takes any mobile number with its country code; the board fixes +966 and counts nine digits.
   - "Remember me" starts unticked, because a front desk shares one computer.
   - The buttons stay active and say what is missing; the board greys them out.
   - On a phone the form is a card over the navy header (`C01-SignIn`), and its button is not pinned to the bottom.
   - "WhatsApp updates" is listed as not available yet. The page adds language and region, passkey sign-in and "Find a Garage", which the board does not draw.
-- **Found, not changed: staff cannot sign in by phone.** Only an owner who registers a workshop and a customer who signs up get `users.phone`. An account an administrator creates or invites has none, and no screen adds one, so the code it asks for is always refused.
+- **Found here, since fixed: staff could not sign in by phone.** An account an administrator creates or invites starts with no `users.phone`. Its holder now adds one on the profile page ("Sign-in number"): their password, then the code sent to that number. A customer a workshop invites still has none, because customer accounts are refused there. Tests: `server/tests/sign-in-number.test.ts`, `app/tests/sign-in-number.test.tsx` and, end to end in the live lane, `app/e2e/live/staff-sign-in-number.spec.ts`.
 
 ### BOARD-002
 

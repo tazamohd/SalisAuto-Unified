@@ -11,12 +11,12 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1424,
-    "cases": 13485,
+    "suites": 1425,
+    "cases": 13486,
     "byKind": {
       "INVENTORY_INTEGRITY": 507,
       "ACCESSIBILITY": 22,
-      "E2E": 1003,
+      "E2E": 1004,
       "FINANCIAL_INTEGRITY": 960,
       "SECURITY": 365,
       "UNIT_OR_API": 9828,
@@ -2756,6 +2756,47 @@
         }
       ],
       "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-E2E-LIVE-STAFF-SIGN-IN-NUMBER-SPEC-TS",
+      "file": "app/e2e/live/staff-sign-in-number.spec.ts",
+      "kind": "E2E",
+      "surface": "browser",
+      "describes": [],
+      "cases": [
+        "staff-sign-in-number-added-on-the-profile-opens-the-same-account-by-texted-code"
+      ],
+      "caseCount": 1,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/api/v1/admin/staff",
+          "norm": "admin/staff"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/auth/invite/${encodeURIComponent(invite as string)}/accept",
+          "norm": "auth/invite/*/accept"
+        },
+        {
+          "method": null,
+          "path": "/login",
+          "norm": "login"
+        },
+        {
+          "method": null,
+          "path": "/profile",
+          "norm": "profile"
+        },
+        {
+          "method": null,
+          "path": "/auth/verify-otp",
+          "norm": "auth/verify-otp"
+        }
+      ],
+      "touchesRoles": [
+        "advisor"
+      ]
     },
     {
       "id": "TS-APP-E2E-LIVE-TECHNICIAN-BOARD-SPEC-TS",

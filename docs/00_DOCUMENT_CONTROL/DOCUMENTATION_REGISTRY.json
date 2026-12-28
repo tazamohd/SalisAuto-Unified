@@ -1113,7 +1113,7 @@
     {
       "path": "17_API_INTEGRATION/endpoints/auth.md",
       "section": "17_API_INTEGRATION",
-      "bytes": 5974,
+      "bytes": 5976,
       "lines": 75,
       "type": "GENERATED",
       "archived": false,
@@ -1729,7 +1729,7 @@
     {
       "path": "21_DOMAIN_DOCUMENTATION/IDENTITY.md",
       "section": "21_DOMAIN_DOCUMENTATION",
-      "bytes": 8773,
+      "bytes": 8775,
       "lines": 147,
       "type": "GENERATED",
       "archived": false,
@@ -1927,8 +1927,8 @@
     {
       "path": "27_TESTING_VALIDATION/TEST_CATALOG.md",
       "section": "27_TESTING_VALIDATION",
-      "bytes": 123548,
-      "lines": 1470,
+      "bytes": 123616,
+      "lines": 1471,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -9836,7 +9836,7 @@
     {
       "path": "tasks/08-customers-vehicles-and-crm.md",
       "section": "tasks",
-      "bytes": 51273,
+      "bytes": 51543,
       "lines": 689,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,

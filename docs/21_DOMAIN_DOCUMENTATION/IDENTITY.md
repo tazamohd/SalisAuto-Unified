@@ -62,7 +62,7 @@ _No entity is owned exclusively by this domain._
 | POST | `/api/v1/auth/forgot-password` | — | explicit | — | 3 |
 | POST | `/api/v1/auth/impersonation/end` | — | explicit | — | 2 |
 | GET | `/api/v1/auth/invite/:token` | — | explicit | — | 8 |
-| POST | `/api/v1/auth/invite/:token/accept` | — | explicit | — | 9 |
+| POST | `/api/v1/auth/invite/:token/accept` | — | explicit | — | 10 |
 | POST | `/api/v1/auth/login` | — | explicit | — | 29 |
 | POST | `/api/v1/auth/logout` | — | explicit | — | 5 |
 | GET | `/api/v1/auth/me` | — | explicit | — | 21 |
@@ -83,7 +83,7 @@ _No entity is owned exclusively by this domain._
 | POST | `/api/v1/auth/sso/callback` | — | explicit | — | 3 |
 | POST | `/api/v1/auth/sso/start` | — | explicit | — | 4 |
 | POST | `/api/v1/auth/switch-role` | — | explicit | — | 5 |
-| POST | `/api/v1/auth/verify-otp` | — | explicit | — | 9 |
+| POST | `/api/v1/auth/verify-otp` | — | explicit | — | 10 |
 | POST | `/api/v1/public/customers/register` | — | explicit | — | 3 |
 | POST | `/api/v1/public/customers/resend-otp` | — | explicit | — | 2 |
 | POST | `/api/v1/public/customers/verify-otp` | — | explicit | — | 2 |

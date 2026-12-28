@@ -40,7 +40,7 @@
 | POST | `/api/v1/auth/forgot-password` | — | public | — | — | 3 | `server/src/auth/routes.ts` |
 | POST | `/api/v1/auth/impersonation/end` | — | token | — | — | 2 | `server/src/routes/platform-impersonation.ts` |
 | GET | `/api/v1/auth/invite/:token` | — | public | — | — | 8 | `server/src/auth/routes.ts` |
-| POST | `/api/v1/auth/invite/:token/accept` | — | public | — | — | 9 | `server/src/auth/routes.ts` |
+| POST | `/api/v1/auth/invite/:token/accept` | — | public | — | — | 10 | `server/src/auth/routes.ts` |
 | POST | `/api/v1/auth/login` | — | public | — | — | 29 | `server/src/auth/routes.ts` |
 | POST | `/api/v1/auth/logout` | — | public | — | — | 5 | `server/src/auth/routes.ts` |
 | GET | `/api/v1/auth/me` | — | token | — | — | 21 | `server/src/auth/routes.ts` |
@@ -61,7 +61,7 @@
 | POST | `/api/v1/auth/sso/callback` | — | public | — | — | 3 | `server/src/auth/factor-routes.ts` |
 | POST | `/api/v1/auth/sso/start` | — | public | — | — | 4 | `server/src/auth/factor-routes.ts` |
 | POST | `/api/v1/auth/switch-role` | — | token | — | — | 5 | `server/src/auth/routes.ts` |
-| POST | `/api/v1/auth/verify-otp` | — | public | — | — | 9 | `server/src/auth/routes.ts` |
+| POST | `/api/v1/auth/verify-otp` | — | public | — | — | 10 | `server/src/auth/routes.ts` |
 | POST | `/api/v1/public/customers/register` | — | public | — | — | 3 | `server/src/auth/routes.ts` |
 | POST | `/api/v1/public/customers/resend-otp` | — | public | — | — | 2 | `server/src/auth/routes.ts` |
 | POST | `/api/v1/public/customers/verify-otp` | — | public | — | — | 2 | `server/src/auth/routes.ts` |

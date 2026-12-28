@@ -12,7 +12,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-12-28
 
-1424 spec files containing 13485 test cases.
+1425 spec files containing 13486 test cases.
 
 ## What this document claims, and what it does not
 
@@ -23,7 +23,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
 | UNIT_OR_API | 1031 | 9828 | Handler behaviour, repository seam, presentation |
-| E2E | 165 | 1003 | Whole journeys through the browser, including content assertions |
+| E2E | 166 | 1004 | Whole journeys through the browser, including content assertions |
 | FINANCIAL_INTEGRITY | 89 | 960 | Money arithmetic, VAT, invoice and payment consistency |
 | CONTRACT | 69 | 773 | The shared rule functions both sides depend on |
 | INVENTORY_INTEGRITY | 37 | 507 | Stock movement, reservation, procurement receipt arithmetic |
@@ -37,7 +37,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | --- | --- | --- |
 | server | 478 | 6047 |
 | app | 709 | 5886 |
-| browser | 184 | 1135 |
+| browser | 185 | 1136 |
 
 ## Suites
 
@@ -107,6 +107,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/e2e/live/sal-22-empty-job-sections.spec.ts` | E2E | 1 | owner |
 | `app/e2e/live/sal-write-integrity.spec.ts` | E2E | 10 | — |
 | `app/e2e/live/session-reload.spec.ts` | E2E | 3 | — |
+| `app/e2e/live/staff-sign-in-number.spec.ts` | E2E | 1 | advisor |
 | `app/e2e/live/technician-board.spec.ts` | E2E | 1 | technician, owner |
 | `app/e2e/live/technician-my-jobs.spec.ts` | E2E | 1 | owner, advisor, technician, qc |
 | `app/e2e/live/technician-profile.spec.ts` | E2E | 2 | technician, owner |
