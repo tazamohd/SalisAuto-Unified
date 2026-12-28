@@ -7,8 +7,8 @@
  *  pass is spendable, and when it is not issued the card says why in a
  *  closed set of reasons the screen translates.
  *
- *  Paying online is a card checkout on the deployment's payment gateway
- *  (`/customer-app/card-payments`). With none configured the server refuses
+ *  Paying online is a card checkout on the account of the invoice's branch
+ *  (`/customer-app/card-payments`). With none ready the server refuses
  *  with `ONLINE_PAYMENT_NOT_CONFIGURED_MESSAGE` and records nothing.
  */
 import { z } from 'zod'
@@ -157,7 +157,9 @@ export interface CustomerCardPayment {
 
 /** `GET /customer-app/card-payments`. */
 export interface CustomerCardPaymentsResponse {
-  online: { available: boolean; mock: boolean }
+  /** `invoiceIds` are the unpaid invoices whose own branch takes cards now:
+   *  the branches of one workshop can differ. */
+  online: { available: boolean; mock: boolean; invoiceIds: string[] }
   rows: CustomerCardPayment[]
 }
 

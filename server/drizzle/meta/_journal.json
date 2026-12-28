@@ -1532,6 +1532,13 @@
       "when": 1795710346160,
       "tag": "0218_part_request_names_its_part",
       "breakpoints": true
+    },
+    {
+      "idx": 219,
+      "version": "7",
+      "when": 1795710406160,
+      "tag": "0219_card_accounts_per_branch",
+      "breakpoints": true
     }
   ]
 }

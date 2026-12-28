@@ -25,7 +25,7 @@ import {
   type IntegrationEventView,
   type LocalizedText,
 } from '@/data/repository'
-import { CardPaymentSetup, useCardSetup } from './CardPaymentSetup'
+import { CardPaymentSetup } from './CardPaymentSetup'
 import { ApiRequiredNotice } from '@/screens/marketing/crm-loyalty-ui'
 
 const CENTER_KEY = ['integration-center'] as const
@@ -114,10 +114,8 @@ export function SystemIntegrations() {
     enabled: integrationCenterApi !== null,
   })
 
-  const cardSetup = useCardSetup()
-  /** The card gateway's keys and check are the owner's alone; it has no sync. */
+  /** Card payment is set up account by account, in `CardPaymentSetup`. */
   const isCard = (row: IntegrationCenterView) => row.providerKey === 'card_gateway'
-  const readOnly = (row: IntegrationCenterView) => isCard(row) && !cardSetup.data?.canManage
 
   const trail = useQuery({
     queryKey: ['integration-center', 'events', openKey],
@@ -282,19 +280,15 @@ export function SystemIntegrations() {
       (runSync.isPending && runSync.variables === row.providerKey)
     return (
       <div className="flex flex-wrap items-center gap-2">
-        {readOnly(row) ? null : (
-          <Button
-            variant="outline"
-            onClick={() => check.mutate(row.providerKey)}
-            disabled={!row.hasAdapter || busy}
-            aria-label={t('Check this connection')}
-          >
-            <Icon name="RefreshCw" size={14} aria-hidden />
-            {t('Check connection')}
-          </Button>
-        )}
-        {isCard(row) ? null : (
-          <>
+        <Button
+          variant="outline"
+          onClick={() => check.mutate(row.providerKey)}
+          disabled={!row.hasAdapter || busy}
+          aria-label={t('Check this connection')}
+        >
+          <Icon name="RefreshCw" size={14} aria-hidden />
+          {t('Check connection')}
+        </Button>
         <Button
           variant="outline"
           onClick={() => runSync.mutate(row.providerKey)}
@@ -313,8 +307,6 @@ export function SystemIntegrations() {
           />
           {t('Sync')}
         </span>
-          </>
-        )}
         <Button
           variant="ghost"
           onClick={() => setOpenKey(openKey === row.providerKey ? null : row.providerKey)}
@@ -332,7 +324,7 @@ export function SystemIntegrations() {
    *  invents none, because a field no adapter reads is a secret collected for
    *  nothing. */
   const credentials = (row: IntegrationCenterView) => {
-    if (row.scope !== 'tenant' || row.credentialKeys.length === 0 || readOnly(row)) return null
+    if (row.scope !== 'tenant' || row.credentialKeys.length === 0) return null
     const draft = drafts[row.providerKey] ?? {}
     /* Saving replaces the whole set, as a PUT should, so a save needs every
      * field: sending three of four would silently drop the fourth. */
@@ -469,6 +461,17 @@ export function SystemIntegrations() {
     )
   }
 
+  const details = (row: IntegrationCenterView) =>
+    isCard(row) ? (
+      <CardPaymentSetup />
+    ) : (
+      <>
+        <div className={isMobile ? undefined : 'mt-3'}>{controls(row)}</div>
+        {credentials(row)}
+        {history(row)}
+      </>
+    )
+
   return (
     <div className={shell}>
       {header}
@@ -518,11 +521,8 @@ export function SystemIntegrations() {
                     trailing={<IntegrationStatusBadge status={row.status} />}
                   />
                   {/* Not a MobileCardRow: that cuts a sentence short. */}
-                  <div className="text-[13px] text-body">{evidence(row)}</div>
-                  {controls(row)}
-                  {credentials(row)}
-                  {isCard(row) ? <CardPaymentSetup setup={cardSetup} /> : null}
-                  {history(row)}
+                  {isCard(row) ? null : <div className="text-[13px] text-body">{evidence(row)}</div>}
+                  {details(row)}
                 </MobileCard>
               ) : (
                 <div key={row.providerKey} data-provider={row.providerKey} className="rounded-lg border border-border p-4">
@@ -533,15 +533,12 @@ export function SystemIntegrations() {
                       </span>
                       <div className="flex flex-col gap-1">
                         <p className="text-sm font-semibold text-heading">{name(row)}</p>
-                        {evidence(row)}
+                        {isCard(row) ? null : evidence(row)}
                       </div>
                     </div>
                     <IntegrationStatusBadge status={row.status} />
                   </div>
-                  <div className="mt-3">{controls(row)}</div>
-                  {credentials(row)}
-                  {isCard(row) ? <CardPaymentSetup setup={cardSetup} /> : null}
-                  {history(row)}
+                  {details(row)}
                 </div>
               ),
             )}

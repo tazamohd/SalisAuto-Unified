@@ -53,7 +53,7 @@ beforeEach(() => {
   live.api = {
     list: vi.fn(),
     openApproval: vi.fn(),
-    cardPayments: vi.fn().mockResolvedValue({ online: { available: true, mock: false }, rows: [] }),
+    cardPayments: vi.fn().mockResolvedValue({ online: { available: true, mock: false, invoiceIds: ['i1'] }, rows: [] }),
     startCardPayment: vi.fn(),
   }
   window.localStorage.clear()
@@ -139,10 +139,15 @@ describe('CustomerWorkCards', () => {
   })
 
   it.each([
-    ['no gateway is offered', { online: { available: false, mock: false }, rows: [] }, /not available yet/, true],
+    [
+      'the invoice’s branch takes no card, though another invoice can be paid',
+      { online: { available: true, mock: false, invoiceIds: ['i2'] }, rows: [] },
+      /cannot be paid online/,
+      true,
+    ],
     [
       'money for the invoice is waiting on the workshop',
-      { online: { available: true, mock: false }, rows: [{ id: 'p1', invoiceId: 'i1', status: 'unapplied' }] },
+      { online: { available: true, mock: false, invoiceIds: ['i1'] }, rows: [{ id: 'p1', invoiceId: 'i1', status: 'unapplied' }] },
       /waiting for the workshop/,
       false,
     ],

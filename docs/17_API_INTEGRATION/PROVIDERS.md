@@ -16,7 +16,7 @@ Every external dependency the API can call: what each one does, the environment 
 | `mock` | `…=mock` | Deterministic behaviour, every response flagged `mock: true`, no provider called. Development and tests only. |
 | live | `…=moyasar` / `unifonic` / `smtp` / `s3` / `obd` (`OBD_TRANSPORT=live`), or the auth keys set | The real provider, reached **only with every credential present in the environment**. |
 
-A live value with a credential missing does **not** fall back to the mock or to local disk. It stays unconfigured, and the 503 and the status endpoints name exactly the keys that are still missing. Credentials come from the environment only. There is no settings screen that stores a provider secret in the database, except for settings that belong to one organisation, sealed with `AUTH_ENCRYPTION_KEY`: OIDC client secrets (§6.3) and the Integration Center's per-workshop keys, which include each workshop's Moyasar account (§3).
+A live value with a credential missing does **not** fall back to the mock or to local disk. It stays unconfigured, and the 503 and the status endpoints name exactly the keys that are still missing. Credentials come from the environment only. There is no settings screen that stores a provider secret in the database, except for settings that belong to one organisation, sealed with `AUTH_ENCRYPTION_KEY`: OIDC client secrets (§6.3) and the Integration Center's per-workshop keys, and each workshop's Moyasar accounts (§3).
 
 A provider that fails at runtime (timeout, refusal, bad credentials) also answers 503 with our request id. The provider's own error body goes to the server log, never to the client.
 
@@ -24,7 +24,7 @@ A provider that fails at runtime (timeout, refusal, bad credentials) also answer
 
 | Pack | Provider | Selector | Required keys (live) | Webhook |
 | --- | --- | --- | --- | --- |
-| V | Moyasar card payments | `PAYMENT_GATEWAY=moyasar` | Deployment: `PAYMENT_CALLBACK_URL`, `AUTH_ENCRYPTION_KEY`. Each workshop, in the Integration Center: `MOYASAR_SECRET_KEY`, `MOYASAR_PUBLISHABLE_KEY`, `MOYASAR_WEBHOOK_SECRET` | `POST /api/v1/webhooks/payments/moyasar/{organisation id}` |
+| V | Moyasar card payments | `PAYMENT_GATEWAY=moyasar` | Deployment: `PAYMENT_CALLBACK_URL`, `AUTH_ENCRYPTION_KEY`. Each workshop, in the Integration Center: `MOYASAR_SECRET_KEY`, `MOYASAR_PUBLISHABLE_KEY`, `MOYASAR_WEBHOOK_SECRET` | `POST /api/v1/webhooks/payments/moyasar/{organisation id}/{account id}` |
 | W | Unifonic SMS | `MESSAGING_TRANSPORT=unifonic` | `MESSAGING_PROVIDER_URL`, `MESSAGING_PROVIDER_TOKEN`, `MESSAGING_SENDER_ID`, `MESSAGING_WEBHOOK_SECRET` | `POST /api/v1/webhooks/messaging/unifonic` |
 | W | Unifonic WhatsApp (optional, on top of SMS) | as above | `WHATSAPP_PROVIDER_URL`, `WHATSAPP_PUBLIC_ID`, `WHATSAPP_SECRET` | same |
 | W | Twilio SMS | `MESSAGING_TRANSPORT=twilio` | `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_FROM` | — |
@@ -72,7 +72,7 @@ Code: `server/src/integrations/payments.ts` (the adapter), `server/src/routes/pa
 
 ### 3.2 Keys
 
-Each workshop has its own Moyasar account; money goes to the workshop's bank. No Moyasar key is read from the environment. A deployment that still has the old `MOYASAR_*` key variables set boots and ignores them.
+A workshop has one or more Moyasar accounts of its own, and each branch is linked to one of them; money goes to the bank of the account its branch is linked to. No Moyasar key is read from the environment. A deployment that still has the old `MOYASAR_*` key variables set boots and ignores them.
 
 | Deployment variable | What it is |
 | --- | --- |
@@ -80,9 +80,9 @@ Each workshop has its own Moyasar account; money goes to the workshop's bank. No
 | `PAYMENT_CALLBACK_URL` | Where the payer lands after paying: the app's `/customer-app/orders?card-return=1` |
 | `PAYMENT_CURRENCY` | Default `SAR` |
 | `MOYASAR_API_BASE` | Default `https://api.moyasar.com/v1` |
-| `AUTH_ENCRYPTION_KEY` | Seals each workshop's keys |
+| `AUTH_ENCRYPTION_KEY` | Seals each account's keys |
 
-The workshop's three keys (`MOYASAR_SECRET_KEY`, `MOYASAR_PUBLISHABLE_KEY`, `MOYASAR_WEBHOOK_SECRET`) are entered by its owner only and are never returned. Production and delivery accept live keys only.
+An account's three keys (`MOYASAR_SECRET_KEY`, `MOYASAR_PUBLISHABLE_KEY`, `MOYASAR_WEBHOOK_SECRET`) are entered by its owner only and are never returned. Production and delivery accept live keys only.
 
 ### 3.3 Go-live
 
@@ -93,12 +93,12 @@ Once per deployment:
 
 Per workshop, by its owner:
 
-1. The organisation record holds the VAT registration number, and Moyasar has approved the workshop's account for live payments.
-2. In Moyasar: add the server's IP address to **Allowed IPs** (the live secret key works from those addresses only), and enable mada, Visa and Mastercard (and Apple Pay if Moyasar offers it).
-3. In SALIS, Integration Center, Card payment gateway: save the live secret key, live publishable key and a webhook secret of at least 16 characters (`openssl rand -hex 32`), then run **Check connection**.
-4. In Moyasar, Settings, Webhooks: add the address SALIS shows, with the same secret, for `payment_paid`, `payment_failed` and `payment_captured`. If it is marked unverified, choose **Verify Webhook** and enter the code SALIS then shows (valid 30 minutes).
-5. In SALIS, turn card payment on.
-6. Run a small live payment and refund it against a credit note. Compare `gateway_payments`, the journal entries (`source = 'payment'`, `'credit_note'`, `'credit_note_refund'`), `gateway_refunds` and the Moyasar dashboard.
+1. The organisation record holds the VAT registration number, and Moyasar has approved each account for live payments. All accounts belong to the one company the workshop is.
+2. In each Moyasar account: add the server's IP address to **Allowed IPs** (the live secret key works from those addresses only), and enable mada, Visa and Mastercard (and Apple Pay if Moyasar offers it).
+3. In SALIS, Integration Center, Card payment gateway: choose **Add a Moyasar account**, name it, enter the live secret key, live publishable key and a webhook secret of at least 16 characters (`openssl rand -hex 32`; a different one for each account), then run **Check connection**.
+4. In Moyasar, Settings, Webhooks: add the address SALIS shows for that account, with the same secret, for `payment_paid`, `payment_failed` and `payment_captured`. If it is marked unverified, choose **Verify Webhook** and enter the code SALIS then shows (valid 30 minutes).
+5. In SALIS, turn the account on, then choose the account of each branch. A branch with no account takes no card payment.
+6. For each account, run a small live payment on an invoice of a branch linked to it and refund it against a credit note. Compare `gateway_payments`, the journal entries (`source = 'payment'`, `'credit_note'`, `'credit_note_refund'`), `gateway_refunds` and the Moyasar dashboard.
 7. **Before calling card acceptance complete**, run the operator scenarios and record the evidence in `docs/gov-access/payment-acceptance.md` §4–§6. The fixture half is `server/tests/payment-acceptance-boundary.test.ts`.
 
 Nothing has yet been run against a Moyasar sandbox or live account.

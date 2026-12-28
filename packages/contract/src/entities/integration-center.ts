@@ -717,37 +717,3 @@ export const integrationEventList = z.object({
 })
 
 export type IntegrationEventList = z.infer<typeof integrationEventList>
-
-/* ── card payment per workshop (`GET|PUT /integration-center/card_gateway/card-payments`) ── */
-
-/** Turning a workshop's card payment on or off. The owner only. */
-export const cardPaymentsSwitchInput = z.object({ enabled: z.boolean() })
-export type CardPaymentsSwitchInput = z.infer<typeof cardPaymentsSwitchInput>
-
-/** Why a workshop does not offer card payment. */
-export type CardPaymentBlockerCode =
-  | 'deployment_off'
-  | 'return_address_missing'
-  | 'keys_missing'
-  | 'keys_unusable'
-  | 'check_needed'
-  | 'vat_missing'
-  | 'switched_off'
-
-export interface CardPaymentsSetup {
-  /** True only for the workshop's owner, signed in as themselves. */
-  canManage: boolean
-  /** The deployment runs the mock gateway: no money moves. */
-  mock: boolean
-  enabled: boolean
-  /** Whether customers can start a card payment now. */
-  offered: boolean
-  testMode: boolean | null
-  blockers: { code: CardPaymentBlockerCode; message: LocalizedMessage }[]
-  /** This workshop's webhook path on the API, to add in its Moyasar account. */
-  webhookPath: string
-  /** Moyasar's webhook verification code while it is valid; owner only. */
-  verificationCode: string | null
-  /** When a notification last proved itself with the stored secret. */
-  webhookReceivedAt: string | null
-}

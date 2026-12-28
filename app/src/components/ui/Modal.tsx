@@ -81,6 +81,9 @@ export interface ModalProps {
   /** A record ID shown after the title in mono, left to right — the
    *  board's «إلغاء بطاقة العمل JC-26-04185؟». Data, so never translated. */
   subject?: string
+  /** The subject is a person's or a thing's name, not an ID: it keeps its own
+   *  direction and the title's font. */
+  subjectIsName?: boolean
   /** One or two lines under the title. Also becomes `aria-describedby`. */
   description?: ReactNode
   /** Trailing detail beside the title, e.g. the design's "5 selected". */
@@ -108,6 +111,7 @@ export function Modal({
   layout,
   icon,
   subject,
+  subjectIsName,
   description,
   meta,
   footer,
@@ -231,9 +235,13 @@ export function Modal({
       {subject ? (
         <>
           {' '}
-          <span dir="ltr" className="font-mono">
-            {subject}
-          </span>
+          {subjectIsName ? (
+            <bdi>{subject}</bdi>
+          ) : (
+            <span dir="ltr" className="font-mono">
+              {subject}
+            </span>
+          )}
         </>
       ) : null}
     </>
@@ -370,6 +378,8 @@ export interface ConfirmRequest {
   icon?: string
   /** Record ID shown after the title in mono, e.g. `JC-26-04185`. */
   subject?: string
+  /** The subject is a name: see `subjectIsName` on the modal. */
+  subjectIsName?: boolean
   confirmLabel?: string
   /** Defaults to «رجوع · Keep it» for a destructive confirmation — the
    *  board's wording, which says what the safe answer *keeps* — and to
@@ -464,6 +474,7 @@ function ConfirmDialog({
       description={request.description ? t(request.description) : undefined}
       icon={request.icon}
       subject={request.subject}
+      subjectIsName={request.subjectIsName}
       destructive={request.destructive}
       footer={
         <>

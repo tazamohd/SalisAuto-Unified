@@ -7,15 +7,15 @@
   ],
   "handEdit": "Never. Edit the source, then regenerate.",
   "totals": {
-    "entities": 304,
-    "tenantScoped": 293,
-    "branchScoped": 286,
-    "softDelete": 284,
-    "versioned": 286,
-    "audited": 282,
+    "entities": 306,
+    "tenantScoped": 295,
+    "branchScoped": 288,
+    "softDelete": 286,
+    "versioned": 288,
+    "audited": 284,
     "withMoneyColumns": 88,
-    "rlsEnabled": 302,
-    "columns": 5600
+    "rlsEnabled": 304,
+    "columns": 5637
   },
   "entities": [
     {
@@ -423,6 +423,8 @@
         "REL-PAYMENTS-ORG-ID",
         "REL-DAILY-CLOSES-ORG-ID",
         "REL-RECEIPTS-ORG-ID",
+        "REL-CARD-ACCOUNTS-ORG-ID",
+        "REL-BRANCH-CARD-ACCOUNTS-ORG-ID",
         "REL-GATEWAY-PAYMENTS-ORG-ID",
         "REL-GATEWAY-REFUNDS-ORG-ID",
         "REL-PAYMENT-TOKENS-ORG-ID",
@@ -1874,6 +1876,8 @@
         "REL-PAYMENTS-BRANCH-ID",
         "REL-DAILY-CLOSES-BRANCH-ID",
         "REL-RECEIPTS-BRANCH-ID",
+        "REL-CARD-ACCOUNTS-BRANCH-ID",
+        "REL-BRANCH-CARD-ACCOUNTS-BRANCH-ID",
         "REL-GATEWAY-PAYMENTS-BRANCH-ID",
         "REL-GATEWAY-REFUNDS-BRANCH-ID",
         "REL-PAYMENT-TOKENS-BRANCH-ID",
@@ -2072,6 +2076,7 @@
         "TS-APP-TESTS-COMPONENT-PLATFORM-BRANCHES-LIVE-TEST-TSX",
         "TS-APP-TESTS-INVENTORY-BRANCH-STOCK-TEST-TSX",
         "TS-SERVER-TESTS-ADMIN-REMAINDER-TEST-TS",
+        "TS-SERVER-TESTS-CARD-ACCOUNTS-BY-BRANCH-TEST-TS",
         "TS-SERVER-TESTS-CUSTOMER-EVERY-BRANCH-TEST-TS",
         "TS-SERVER-TESTS-DOCUMENT-NUMBERING-TEST-TS",
         "TS-SERVER-TESTS-FINANCE-BRANCH-CASH-TEST-TS",
@@ -41520,6 +41525,7 @@
         "TS-APP-E2E-INVOICES-SPEC-TS",
         "TS-APP-E2E-LIVE-WF14-DAY-CLOSE-SPEC-TS",
         "TS-APP-E2E-NEW-CUSTOMER-TO-PAID-INVOICE-SPEC-TS",
+        "TS-APP-TESTS-COMPONENT-CARD-PAYMENT-SETUP-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-FINANCE-PAYMENTS-TEST-TSX",
         "TS-APP-TESTS-FINANCE-DAILY-CLOSE-TEST-TSX",
         "TS-APP-TESTS-FINANCE-INTEGRITY-TEST-TS",
@@ -42254,6 +42260,720 @@
       ]
     },
     {
+      "id": "ENT-CARD-ACCOUNTS",
+      "property": "cardAccounts",
+      "table": "card_accounts",
+      "description": "One of a workshop's Moyasar accounts (`drizzle/0219`). `id` is what `gateway_payments.account_ref` names, and is in its notification address. A closed account takes no new payment and keeps its keys, so money already taken on it can still be read and refunded.",
+      "columns": [
+        {
+          "property": "id",
+          "column": "id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": true,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "orgId",
+          "column": "org_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": {
+            "table": "organizations",
+            "column": "id",
+            "onDelete": "restrict"
+          },
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "branchId",
+          "column": "branch_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "createdAt",
+          "column": "created_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "now()",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "updatedAt",
+          "column": "updated_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "now()",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "createdBy",
+          "column": "created_by",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "updatedBy",
+          "column": "updated_by",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "deletedAt",
+          "column": "deleted_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "version",
+          "column": "version",
+          "type": "integer",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "1",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "name",
+          "column": "name",
+          "type": "varchar",
+          "via": null,
+          "length": "80",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "credentialsSealed",
+          "column": "credentials_sealed",
+          "type": "text",
+          "via": null,
+          "length": null,
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "credentialsDigest",
+          "column": "credentials_digest",
+          "type": "varchar",
+          "via": null,
+          "length": "64",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "credentialsUpdatedAt",
+          "column": "credentials_updated_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "secretDigest",
+          "column": "secret_digest",
+          "type": "varchar",
+          "via": null,
+          "length": "64",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "paymentsEnabled",
+          "column": "payments_enabled",
+          "type": "boolean",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "false",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "checkedDigest",
+          "column": "checked_digest",
+          "type": "varchar",
+          "via": null,
+          "length": "64",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "healthOk",
+          "column": "health_ok",
+          "type": "boolean",
+          "via": null,
+          "length": null,
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "healthMode",
+          "column": "health_mode",
+          "type": "varchar",
+          "via": null,
+          "length": "8",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "healthCheckedAt",
+          "column": "health_checked_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "healthDetail",
+          "column": "health_detail",
+          "type": "text",
+          "via": null,
+          "length": null,
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "healthDetailAr",
+          "column": "health_detail_ar",
+          "type": "text",
+          "via": null,
+          "length": null,
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "webhookCode",
+          "column": "webhook_code",
+          "type": "varchar",
+          "via": null,
+          "length": "12",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "webhookCodeAt",
+          "column": "webhook_code_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "webhookReceivedAt",
+          "column": "webhook_received_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "closedAt",
+          "column": "closed_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "closedBy",
+          "column": "closed_by",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        }
+      ],
+      "indexes": [
+        {
+          "name": "card_accounts_org_name_idx",
+          "unique": true,
+          "columns": [
+            "orgId",
+            "name"
+          ]
+        },
+        {
+          "name": "card_accounts_org_secret_idx",
+          "unique": true,
+          "columns": [
+            "orgId",
+            "secretDigest"
+          ]
+        }
+      ],
+      "primaryKey": [
+        "id"
+      ],
+      "foreignKeys": [
+        {
+          "column": "org_id",
+          "referencesProperty": "organizations",
+          "referencesColumn": "id",
+          "onDelete": "restrict",
+          "referencesTable": "organizations"
+        }
+      ],
+      "compositeForeignKeys": [],
+      "tenantScoped": true,
+      "branchScoped": true,
+      "softDelete": true,
+      "versioned": true,
+      "audited": true,
+      "moneyColumns": [],
+      "presentationalColumns": [],
+      "missingUniversal": [],
+      "endpoints": [],
+      "collection": null,
+      "relationshipsOut": [
+        "REL-CARD-ACCOUNTS-ORG-ID",
+        "REL-CARD-ACCOUNTS-BRANCH-ID"
+      ],
+      "relationshipsIn": [
+        "REL-BRANCH-CARD-ACCOUNTS-CARD-ACCOUNT-ID"
+      ],
+      "rlsEnabled": true,
+      "tests": [
+        "TS-SERVER-TESTS-INTEGRATION-CENTER-TEST-TS"
+      ]
+    },
+    {
+      "id": "ENT-BRANCH-CARD-ACCOUNTS",
+      "property": "branchCardAccounts",
+      "table": "branch_card_accounts",
+      "description": "The account a branch's card payments go to (`drizzle/0219`). One row per branch, `branch_id` being the branch itself; no account, no card payment.",
+      "columns": [
+        {
+          "property": "id",
+          "column": "id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": true,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "orgId",
+          "column": "org_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": {
+            "table": "organizations",
+            "column": "id",
+            "onDelete": "restrict"
+          },
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "branchId",
+          "column": "branch_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "createdAt",
+          "column": "created_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "now()",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "updatedAt",
+          "column": "updated_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "now()",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "createdBy",
+          "column": "created_by",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "updatedBy",
+          "column": "updated_by",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "deletedAt",
+          "column": "deleted_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "version",
+          "column": "version",
+          "type": "integer",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "1",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "cardAccountId",
+          "column": "card_account_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        }
+      ],
+      "indexes": [
+        {
+          "name": "branch_card_accounts_branch_idx",
+          "unique": true,
+          "columns": [
+            "orgId",
+            "branchId"
+          ]
+        },
+        {
+          "name": "branch_card_accounts_account_idx",
+          "unique": false,
+          "columns": [
+            "orgId",
+            "cardAccountId"
+          ]
+        }
+      ],
+      "primaryKey": [
+        "id"
+      ],
+      "foreignKeys": [
+        {
+          "column": "org_id",
+          "referencesProperty": "organizations",
+          "referencesColumn": "id",
+          "onDelete": "restrict",
+          "referencesTable": "organizations"
+        }
+      ],
+      "compositeForeignKeys": [
+        {
+          "name": "branch_card_accounts_branch_fk",
+          "columns": [
+            "orgId",
+            "branchId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "branches",
+              "column": "orgId"
+            },
+            {
+              "table": "branches",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "branch_id"
+          ],
+          "referencesTable": "branches",
+          "referencesColumn": "id"
+        },
+        {
+          "name": "branch_card_accounts_account_fk",
+          "columns": [
+            "orgId",
+            "cardAccountId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "cardAccounts",
+              "column": "orgId"
+            },
+            {
+              "table": "cardAccounts",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "card_account_id"
+          ],
+          "referencesTable": "card_accounts",
+          "referencesColumn": "id"
+        }
+      ],
+      "tenantScoped": true,
+      "branchScoped": true,
+      "softDelete": true,
+      "versioned": true,
+      "audited": true,
+      "moneyColumns": [],
+      "presentationalColumns": [],
+      "missingUniversal": [],
+      "endpoints": [],
+      "collection": null,
+      "relationshipsOut": [
+        "REL-BRANCH-CARD-ACCOUNTS-ORG-ID",
+        "REL-BRANCH-CARD-ACCOUNTS-BRANCH-ID",
+        "REL-BRANCH-CARD-ACCOUNTS-CARD-ACCOUNT-ID"
+      ],
+      "relationshipsIn": [],
+      "rlsEnabled": true,
+      "tests": []
+    },
+    {
       "id": "ENT-GATEWAY-PAYMENTS",
       "property": "gatewayPayments",
       "table": "gateway_payments",
@@ -42654,6 +43374,21 @@
           "presentational": false
         },
         {
+          "property": "confirmedBy",
+          "column": "confirmed_by",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
           "property": "checkedAt",
           "column": "checked_at",
           "type": "timestamptz",
@@ -42693,6 +43428,14 @@
             "provider",
             "providerRef"
           ]
+        },
+        {
+          "name": "gateway_payments_account_idx",
+          "unique": false,
+          "columns": [
+            "orgId",
+            "accountRef"
+          ]
         }
       ],
       "primaryKey": [
@@ -42707,7 +43450,32 @@
           "referencesTable": "organizations"
         }
       ],
-      "compositeForeignKeys": [],
+      "compositeForeignKeys": [
+        {
+          "name": "gateway_payments_account_fk",
+          "columns": [
+            "orgId",
+            "accountRef"
+          ],
+          "foreignColumns": [
+            {
+              "table": "cardAccounts",
+              "column": "orgId"
+            },
+            {
+              "table": "cardAccounts",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "account_ref"
+          ],
+          "referencesTable": "card_accounts",
+          "referencesColumn": "id"
+        }
+      ],
       "tenantScoped": true,
       "branchScoped": true,
       "softDelete": true,

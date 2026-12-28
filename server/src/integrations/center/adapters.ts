@@ -1,9 +1,9 @@
 /** The reference adapters (V5-03; the OBD bridge joined with MVP-16 §5.1).
  *
- *  ZATCA e-invoicing, the card gateway, the SMS/WhatsApp provider and the OBD
- *  scan-tool bridge are the integrations this build can actually talk to, so
- *  they are the ones the Center reports on honestly — and the shape every
- *  later adapter copies.
+ *  ZATCA e-invoicing, the SMS/WhatsApp provider and the OBD scan-tool bridge
+ *  are integrations this build can actually talk to, so they are the ones the
+ *  Center reports on honestly — and the shape every later adapter copies. The
+ *  card gateway is checked account by account, in the payments module.
  *
  *  **Nothing here changes how any of them behaves.** Each adapter reads state
  *  those modules already compute: `IntegrationConfig`'s `zatcaConfigured` /
@@ -11,7 +11,7 @@
  *  transport's own `configured` and `name` (`integrations/messaging.ts`), and
  *  for ZATCA the organization's own EGS-unit row (`zatca/service.ts`
  *  `activeUnit`). No request is routed through this file, no credential is
- *  re-read from a new place, and the existing ZATCA and payment tests are
+ *  re-read from a new place, and the existing ZATCA tests are
  *  untouched by it.
  *
  *  **Mode is read from configuration, never assumed.** A mock transport
@@ -30,12 +30,10 @@ import type { IntegrationAdapter, IntegrationHealthContext, IntegrationHealthRes
 import { missingCatalogCredentials } from '../tecdoc'
 
 /** What every adapter here is handed. A transaction is included because the
- *  ZATCA adapter asks the organization's own onboarding state; the other two
+ *  ZATCA adapter asks the organization's own onboarding state; the others
  *  do not use it. */
 export interface AdapterDeps {
   config: IntegrationConfig
-  /** The workshop's own card account, checked. */
-  checkCard: () => Promise<IntegrationHealthResult>
   messaging: MessagingTransport
   tx: Tx
 }
@@ -131,18 +129,6 @@ export function zatcaAdapter(deps: AdapterDeps): IntegrationAdapter {
               },
       }
     },
-  }
-}
-
-/** The card payment gateway (catalog key `card_gateway`): each workshop's own
- *  account. The check itself is `modules/payments/card-account.service.ts`,
- *  handed in by the route; it asks Moyasar whether the stored secret key is
- *  accepted, the one request a check here sends to a provider. */
-export function cardGatewayAdapter(deps: AdapterDeps): IntegrationAdapter {
-  return {
-    key: 'card_gateway',
-    supportsSync: false,
-    health: () => deps.checkCard(),
   }
 }
 
@@ -371,12 +357,12 @@ export function tecdocAdapter(deps: AdapterDeps): IntegrationAdapter {
   }
 }
 
-/** The adapters this build ships, by catalog key. Five — and the catalog
- *  lists thirty, which is why `hasAdapter` is on every row. */
+/** The adapters this build ships, by catalog key. Four — and the catalog
+ *  lists thirty, which is why `hasAdapter` is on every row. Card payment also
+ *  has one, but checks each account through `routes/card-accounts.ts`. */
 export function shippedAdapters(deps: AdapterDeps): Map<string, IntegrationAdapter> {
   const list = [
     zatcaAdapter(deps),
-    cardGatewayAdapter(deps),
     messagingAdapter(deps),
     obdBridgeAdapter(deps),
     tecdocAdapter(deps),
