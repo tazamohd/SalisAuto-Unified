@@ -23,16 +23,16 @@ Whether the traceability chain actually resolves, measured rather than asserted.
 | Objective → capability | 18 | 18 | Declared in `tools/docs/lib/model.mjs` — the only hand-asserted link |
 | Capability → requirement | 18 | 18 | One functional requirement generated per capability |
 | Capability → endpoint | 1679 | 1679 | Permission module |
-| Capability → screen | 474 | 474 | Permission module, or screen domain where the screen has none |
+| Capability → screen | 475 | 475 | Permission module, or screen domain where the screen has none |
 | Endpoint → entity | 773 | 1679 | Table name via the collection definition |
 | Endpoint → permission | 1560 | 1679 | `requirePermission` call in the handler |
 | Entity → relationship | 298 | 304 | Column name resolving to a table name |
-| Rule → enforcing function | 185 | 185 | The exported function itself |
+| Rule → enforcing function | 187 | 187 | The exported function itself |
 | Endpoint → test | 1675 | 1679 | Normalised path (+ method where visible) appearing in a spec file |
 
 ## Where it is intact
 
-Every screen and every endpoint maps to a capability — 474 and 1679 respectively, with no orphans. That is enforced: `docs:check` fails when a screen or an endpoint maps to nothing, so a new endpoint with an unmapped permission module breaks the build on the day it is added rather than becoming an untraced orphan found during an audit.
+Every screen and every endpoint maps to a capability — 475 and 1679 respectively, with no orphans. That is enforced: `docs:check` fails when a screen or an endpoint maps to nothing, so a new endpoint with an unmapped permission module breaks the build on the day it is added rather than becoming an untraced orphan found during an audit.
 
 Every business rule names the function that enforces it, every entity is catalogued from the schema, and every permission cell is read from the matrix the server enforces with.
 

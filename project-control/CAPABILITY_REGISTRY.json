@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-27",
+  "generatedAt": "2026-12-28",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -48,8 +48,8 @@
   ],
   "totals": {
     "capabilities": 18,
-    "screensMapped": 474,
-    "screensTotal": 474,
+    "screensMapped": 475,
+    "screensTotal": 475,
     "endpointsMapped": 1679,
     "endpointsTotal": 1679
   },
@@ -402,7 +402,6 @@
         "D-Estimates",
         "D-JobCardDetail",
         "D-JobCards",
-        "D-JobDetail",
         "D-OBDDiagnostics",
         "D-Smart-Damage-Assessment",
         "D-WorkshopCheckIn",
@@ -441,7 +440,8 @@
         "F-058",
         "F-090",
         "F-091",
-        "F-207"
+        "F-207",
+        "R-job-detail"
       ],
       "dataBackedScreens": 50,
       "entities": [
@@ -894,6 +894,8 @@
         "BR-INVENTORY-checkReservationRelease",
         "BR-INVENTORY-movementDelta",
         "BR-INVENTORY-nextMovingAverageCost",
+        "BR-INVENTORY-partNameKey",
+        "BR-INVENTORY-partRequestDescriptionMatches",
         "BR-INVENTORY-shelfDraw",
         "BR-INVENTORY-STOCK_ACCOUNT",
         "BR-INVENTORY-stockMovementPosting"
@@ -1673,9 +1675,10 @@
         "API-PATCH-TRAINING-SESSIONS-ID-ENROLMENTS-ENROLMENTID",
         "API-GET-WORKSHOP-TECHNICIANS-BOARD"
       ],
-      "screenCount": 22,
+      "screenCount": 23,
       "screens": [
         "D-HRPayroll",
+        "D-HRReports",
         "D-TechnicianKB",
         "D-Technicians",
         "D-TechnicianSchedule",
@@ -1698,7 +1701,7 @@
         "F-144",
         "F-208"
       ],
-      "dataBackedScreens": 20,
+      "dataBackedScreens": 21,
       "entities": [
         "employees",
         "leaveRequests",
