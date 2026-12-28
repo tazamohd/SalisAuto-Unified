@@ -1592,25 +1592,6 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "featureMapSource": null
   },
   {
-    "screenId": "D-JobDetail",
-    "name": "JobDetail",
-    "title": "JobDetail",
-    "route": "/job-detail",
-    "surface": "app",
-    "shell": "AppShell",
-    "module": "jobcards",
-    "category": "PRODUCT",
-    "domain": "workshop",
-    "owner": "08",
-    "mobileType": "A-designed",
-    "status": "PRODUCTION_READY",
-    "flags": [],
-    "inNav": false,
-    "designSource": "project/JobDetail.dc.html",
-    "designMobileSource": "project/JobDetail.Mobile.dc.html",
-    "featureMapSource": null
-  },
-  {
     "screenId": "D-JournalEntries",
     "name": "JournalEntries",
     "title": "JournalEntries",
@@ -9136,5 +9117,24 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "designSource": null,
     "designMobileSource": null,
     "featureMapSource": "project/spec-shots/241-Client-Portal-Approvals.png"
+  },
+  {
+    "screenId": "R-job-detail",
+    "name": "Job-Detail",
+    "title": "Job Detail",
+    "route": "/job-detail",
+    "surface": "app",
+    "shell": "AppShell",
+    "module": "jobcards",
+    "category": "REDIRECT",
+    "domain": "workshop",
+    "owner": "08",
+    "mobileType": "A-designed",
+    "status": "REDIRECT",
+    "flags": [],
+    "inNav": false,
+    "designSource": null,
+    "designMobileSource": null,
+    "featureMapSource": null
   }
 ]

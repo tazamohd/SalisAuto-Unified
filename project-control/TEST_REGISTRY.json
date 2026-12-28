@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1411,
-    "cases": 13372,
+    "suites": 1412,
+    "cases": 13360,
     "byKind": {
       "INVENTORY_INTEGRITY": 504,
       "ACCESSIBILITY": 22,
-      "E2E": 1003,
+      "E2E": 1002,
       "FINANCIAL_INTEGRITY": 955,
       "SECURITY": 365,
-      "UNIT_OR_API": 9728,
+      "UNIT_OR_API": 9717,
       "DATA_FIDELITY": 27,
       "CONTRACT": 768
     }
@@ -2607,11 +2607,6 @@
       "touches": [
         {
           "method": null,
-          "path": "/job-detail",
-          "norm": "job-detail"
-        },
-        {
-          "method": null,
           "path": "/job-card-detail",
           "norm": "job-card-detail"
         },
@@ -3027,8 +3022,8 @@
       "touches": [
         {
           "method": null,
-          "path": "/job-detail",
-          "norm": "job-detail"
+          "path": "/job-card-detail",
+          "norm": "job-card-detail"
         },
         {
           "method": "GET",
@@ -6561,6 +6556,11 @@
           "method": null,
           "path": "/profile",
           "norm": "profile"
+        },
+        {
+          "method": null,
+          "path": "/job-card-detail",
+          "norm": "job-card-detail"
         }
       ],
       "touchesRoles": [
@@ -7697,7 +7697,6 @@
         "Workshop flow",
         "job cards list loads",
         "job card detail loads with timeline",
-        "job detail loads with timeline",
         "workshop check-in renders",
         "workshop inspection renders",
         "workshop QC renders",
@@ -7709,7 +7708,7 @@
         "Workshop full lifecycle",
         "check-in → inspection → estimate → QC → signature → delivery"
       ],
-      "caseCount": 14,
+      "caseCount": 13,
       "touches": [
         {
           "method": null,
@@ -7720,11 +7719,6 @@
           "method": null,
           "path": "/job-card-detail",
           "norm": "job-card-detail"
-        },
-        {
-          "method": null,
-          "path": "/job-detail",
-          "norm": "job-detail"
         },
         {
           "method": null,
@@ -11923,18 +11917,13 @@
         },
         {
           "method": null,
-          "path": "/job-detail",
-          "norm": "job-detail"
+          "path": "/job-card-detail",
+          "norm": "job-card-detail"
         },
         {
           "method": null,
           "path": "/invoice-detail",
           "norm": "invoice-detail"
-        },
-        {
-          "method": null,
-          "path": "/job-card-detail",
-          "norm": "job-card-detail"
         }
       ],
       "touchesRoles": [
@@ -14589,6 +14578,31 @@
       ]
     },
     {
+      "id": "TS-APP-TESTS-COMPONENT-JOB-CARDS-DASHBOARD-COUNTS-TEST-TSX",
+      "file": "app/tests/component/job-cards-dashboard-counts.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "dashboard counts agree with the job-card pipeline"
+      ],
+      "cases": [
+        "gives each floor tile the count the server report gives, and leaves past-floor cards out",
+        "keeps a cancelled card in the stage the server still records for it"
+      ],
+      "caseCount": 2,
+      "touches": [
+        {
+          "method": null,
+          "path": "/job-cards",
+          "norm": "job-cards"
+        }
+      ],
+      "touchesRoles": [
+        "qc",
+        "owner"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-COMPONENT-JOB-CARDS-DOD-TEST-TSX",
       "file": "app/tests/component/job-cards-dod.test.tsx",
       "kind": "UNIT_OR_API",
@@ -14686,43 +14700,6 @@
         "qc",
         "technician"
       ]
-    },
-    {
-      "id": "TS-APP-TESTS-COMPONENT-JOB-DETAIL-DOD-TEST-TSX",
-      "file": "app/tests/component/job-detail-dod.test.tsx",
-      "kind": "UNIT_OR_API",
-      "surface": "app",
-      "describes": [
-        "Job Detail — load states",
-        "Job Detail — desktop and phone",
-        "Job Detail — empty sections",
-        "Job Detail — Arabic, right to left"
-      ],
-      "cases": [
-        "says it is loading the job card, and draws none of it yet",
-        "says the read failed, in an alert whose Retry reads again",
-        "says a stale link names no job card, and leads back to the list",
-        "shows the breadcrumb trail back to the list on desktop",
-        "drops the breadcrumb on a phone and keeps Print in reach",
-        "shows the same not-found state on a phone",
-        "turns the document right to left and keeps the card number left to right",
-        "writes the not-found state and its way back in Arabic",
-        "writes the failure in Arabic"
-      ],
-      "caseCount": 9,
-      "touches": [
-        {
-          "method": null,
-          "path": "/job-detail",
-          "norm": "job-detail"
-        },
-        {
-          "method": null,
-          "path": "/job-cards",
-          "norm": "job-cards"
-        }
-      ],
-      "touchesRoles": []
     },
     {
       "id": "TS-APP-TESTS-COMPONENT-JOURNAL-ENTRY-NEGATIVE-BALANCE-TEST-TSX",
@@ -18488,6 +18465,36 @@
       ]
     },
     {
+      "id": "TS-APP-TESTS-COMPONENT-TECHNICIAN-JOB-QUEUE-TEST-TSX",
+      "file": "app/tests/component/technician-job-queue.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "the technician's job queue"
+      ],
+      "cases": [
+        "offers the open cards only, on the job timer",
+        "shows the server's assigned count on the job timer",
+        "lists the same open cards on the parts request"
+      ],
+      "caseCount": 3,
+      "touches": [
+        {
+          "method": null,
+          "path": "/technician-portal-job-timer",
+          "norm": "technician-portal-job-timer"
+        },
+        {
+          "method": null,
+          "path": "/technician-portal-parts",
+          "norm": "technician-portal-parts"
+        }
+      ],
+      "touchesRoles": [
+        "technician"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-COMPONENT-TECHNICIAN-JOB-TIMER-TEST-TSX",
       "file": "app/tests/component/technician-job-timer.test.tsx",
       "kind": "UNIT_OR_API",
@@ -20192,11 +20199,6 @@
         },
         {
           "method": null,
-          "path": "/job-detail",
-          "norm": "job-detail"
-        },
-        {
-          "method": null,
           "path": "/technician-portal/job-detail",
           "norm": "technician-portal/job-detail"
         },
@@ -20757,7 +20759,8 @@
         "JobCardDetail — desktop",
         "JobCardDetail — Arabic",
         "JobCardDetail — mobile at 390",
-        "JobCardDetail — finish estimate"
+        "JobCardDetail — finish estimate",
+        "JobCardDetail — edit and inspection evidence"
       ],
       "cases": [
         "renders the job card named in the query string, not the first row",
@@ -20774,9 +20777,14 @@
         "replaces the desktop rail with the six-segment stage bar",
         "gives the customer’s phone a tel: link a thumb can use",
         "shows the server’s live estimate in the Est. Completion cell",
-        "says the work is paused instead of a time the server has withdrawn"
+        "says the work is paused instead of a time the server has withdrawn",
+        "offers Edit to a role holding jobcards:e and opens the card form",
+        "offers Edit to the technician, and withholds it from parts",
+        "shows the inspection evidence panel with its honest empty state",
+        "lists the card’s own inspection photos with their before/after label",
+        "carries Edit and the evidence panel onto the phone layout"
       ],
-      "caseCount": 15,
+      "caseCount": 20,
       "touches": [
         {
           "method": null,
@@ -20797,7 +20805,8 @@
       "touchesRoles": [
         "accountant",
         "technician",
-        "owner"
+        "owner",
+        "parts"
       ]
     },
     {
@@ -20867,47 +20876,6 @@
       "touchesRoles": [
         "owner",
         "technician"
-      ]
-    },
-    {
-      "id": "TS-APP-TESTS-COMPONENT-WORKSHOP-JOB-DETAIL-TEST-TSX",
-      "file": "app/tests/component/workshop-job-detail.test.tsx",
-      "kind": "UNIT_OR_API",
-      "surface": "app",
-      "describes": [
-        "JobDetail"
-      ],
-      "cases": [
-        "never invents a technician, a part or a total the record does not have",
-        "names the technician the card is assigned to",
-        "draws the timeline from the record’s stage rather than fixed timestamps",
-        "opens the print view from the print button",
-        "asks before deleting, and only offers it to a role holding the grant",
-        "offers each control to exactly the grant that carries it",
-        "links across to the full job card"
-      ],
-      "caseCount": 7,
-      "touches": [
-        {
-          "method": null,
-          "path": "/job-detail",
-          "norm": "job-detail"
-        },
-        {
-          "method": null,
-          "path": "/job-card-print",
-          "norm": "job-card-print"
-        },
-        {
-          "method": null,
-          "path": "/job-card-detail",
-          "norm": "job-card-detail"
-        }
-      ],
-      "touchesRoles": [
-        "owner",
-        "technician",
-        "parts"
       ]
     },
     {
@@ -21257,7 +21225,7 @@
         "WorkshopSignature and WorkshopDelivery — the resolved record"
       ],
       "cases": [
-        "counts every job card into exactly one stage",
+        "counts every job card on the floor into exactly one stage, and none past it",
         "reads the stage from the URL and filters the list to it",
         "pressing a stage writes it to the URL, pressing it again clears it",
         "sorts on the headers that carry a sort value",
@@ -22654,24 +22622,16 @@
       "surface": "app",
       "describes": [
         "the live leave list",
-        "the decision, gated on hr:a",
-        "filing a leave request, gated on hr:c",
-        "leaveDays"
+        "the decision, gated on hr:a"
       ],
       "cases": [
         "lists a request with employee, type, dates, days and status",
         "filters the list by status",
         "approves a submitted request",
         "requires a reason to reject, then posts it",
-        "hides the decision from a role without the approve grant",
-        "offers the form to hr, lists employees who have not left, and submits the inclusive days",
-        "refuses a reversed range: the end date must be on or after the start date",
-        "keeps the form closed to a view-only role without hr:c",
-        "reports a refusal from the server and leaves the form open",
-        "draws the form in Arabic, right to left",
-        "counts calendar days inclusively and refuses a reversed or malformed range"
+        "hides the decision from a role without the approve grant"
       ],
-      "caseCount": 11,
+      "caseCount": 5,
       "touches": [],
       "touchesRoles": [
         "hr",
@@ -22741,43 +22701,6 @@
       "touchesRoles": [
         "hr",
         "manager"
-      ]
-    },
-    {
-      "id": "TS-APP-TESTS-HR-REPORTS-TEST-TSX",
-      "file": "app/tests/hr-reports.test.tsx",
-      "kind": "UNIT_OR_API",
-      "surface": "app",
-      "describes": [
-        "HR Reports",
-        "HR Reports access and hidden pay",
-        "HR Reports on a phone in Arabic"
-      ],
-      "cases": [
-        "counts the headcount from the server, over every row",
-        "shows the payroll runs with the totals the server froze on them",
-        "shows a hidden pay figure as hidden, never as a zero",
-        "shows the recorded time the server totalled",
-        "shows a draft run with the totals the server summed from its lines",
-        "shows the empty state when no payroll run exists yet",
-        "shows the error state with a retry when the headcount read fails",
-        "opens for the roles that hold hr:v and is refused to the rest",
-        "hides pay from a role the salary rule hides it from, never showing zero",
-        "draws the headcount tiles two-up, the runs as cards and the Arabic labels"
-      ],
-      "caseCount": 10,
-      "touches": [],
-      "touchesRoles": [
-        "hr",
-        "owner",
-        "manager",
-        "accountant",
-        "advisor",
-        "technician",
-        "qc",
-        "frontdesk",
-        "parts",
-        "callcenter"
       ]
     },
     {
@@ -23521,6 +23444,66 @@
       ],
       "caseCount": 1,
       "touches": [],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-TESTS-JOB-DETAIL-LINKS-TEST-TS",
+      "file": "app/tests/job-detail-links.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "links to the retired job screen"
+      ],
+      "cases": [
+        "are gone from the app source, the end-to-end specs and the scripts",
+        "the technician portal keeps its own job route"
+      ],
+      "caseCount": 2,
+      "touches": [
+        {
+          "method": null,
+          "path": "/job-detail",
+          "norm": "job-detail"
+        },
+        {
+          "method": null,
+          "path": "/job-card-detail",
+          "norm": "job-card-detail"
+        },
+        {
+          "method": null,
+          "path": "/technician-portal/job-detail",
+          "norm": "technician-portal/job-detail"
+        }
+      ],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-TESTS-JOB-DETAIL-RETIRED-TEST-TS",
+      "file": "app/tests/job-detail-retired.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "the retired job screen"
+      ],
+      "cases": [
+        "has no screen file left",
+        "has no test file left",
+        "is imported by nothing",
+        "is not named in the route table as a screen",
+        "is not in the design inventory any more",
+        "is not in the master registry",
+        "has no design boards or screen-map row left",
+        "leaves the technician portal screen alone"
+      ],
+      "caseCount": 8,
+      "touches": [
+        {
+          "method": null,
+          "path": "/job-detail",
+          "norm": "job-detail"
+        }
+      ],
       "touchesRoles": []
     },
     {
@@ -26058,12 +26041,13 @@
         "access is still decided at the destination"
       ],
       "cases": [
-        "are exactly the seven pairs in route-redirects.json",
+        "are exactly the pairs in route-redirects.json",
+        "keeps the query string, so /job-detail?id= still names its card",
         "replaces the old address, so Back skips it",
         "a role the canonical screen refuses is refused through the old address",
         "a visitor who is not signed in is sent to sign in"
       ],
-      "caseCount": 4,
+      "caseCount": 5,
       "touches": [
         {
           "method": null,
@@ -26129,6 +26113,16 @@
           "method": null,
           "path": "/profile",
           "norm": "profile"
+        },
+        {
+          "method": null,
+          "path": "/job-detail",
+          "norm": "job-detail"
+        },
+        {
+          "method": null,
+          "path": "/job-card-detail",
+          "norm": "job-card-detail"
         },
         {
           "method": null,
@@ -55229,7 +55223,7 @@
         "adds one line per active employee, each from that employee\\'s salary",
         "leaves an employee who is not active off the roster",
         "pays an employee who joins the roster and drops one who leaves it",
-        "keeps the stored totals at zero while draft, reads its lines\\' sums, and freezes them on posting",
+        "leaves the run\\'s totals at zero and freezes them from the lines when it is posted",
         "refuses a posted run",
         "refuses a run that already carries lines",
         "refuses a role without the edit grant, and drafts nothing",
@@ -55276,11 +55270,6 @@
           "norm": "payroll/runs/*"
         },
         {
-          "method": "GET",
-          "path": "/api/v1/payroll/runs",
-          "norm": "payroll/runs"
-        },
-        {
           "method": "POST",
           "path": "/api/v1/payroll/runs/:id/post",
           "norm": "payroll/runs/*/post"
@@ -55293,9 +55282,9 @@
       ],
       "touchesRoles": [
         "hr",
-        "manager",
         "technician",
-        "owner"
+        "owner",
+        "manager"
       ]
     },
     {

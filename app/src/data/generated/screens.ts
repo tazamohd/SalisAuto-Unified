@@ -530,19 +530,13 @@ export const SCREENS: readonly ScreenMeta[] = [
     "name": "JobCardDetail",
     "route": "/job-card-detail",
     "hasMobile": true,
-    "purpose": "Alias for JobDetail"
+    "purpose": "Deep-dive on a single job card"
   },
   {
     "name": "JobCards",
     "route": "/job-cards",
     "hasMobile": true,
     "purpose": "List of active job cards"
-  },
-  {
-    "name": "JobDetail",
-    "route": "/job-detail",
-    "hasMobile": true,
-    "purpose": "Deep-dive on a single job"
   },
   {
     "name": "JournalEntries",

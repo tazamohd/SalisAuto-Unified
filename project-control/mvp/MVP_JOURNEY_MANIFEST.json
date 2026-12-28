@@ -5,7 +5,7 @@
   "totals": {
     "journeys": 3,
     "steps": 33,
-    "screensOnJourneys": 51,
+    "screensOnJourneys": 50,
     "screenCalls": 105,
     "screensInScopeLedger": 475,
     "endpointsInRegistry": 1675,
@@ -153,7 +153,8 @@
         "F-057",
         "F-058",
         "F-090",
-        "F-091"
+        "F-091",
+        "R-job-detail"
       ]
     },
     {
@@ -732,7 +733,7 @@
       ],
       "counts": {
         "steps": 14,
-        "screens": 29,
+        "screens": 28,
         "endpointCalls": 46,
         "capabilities": 7
       },
@@ -765,7 +766,6 @@
         "D-Invoices",
         "D-JobCardDetail",
         "D-JobCards",
-        "D-JobDetail",
         "D-KioskCheckIn",
         "D-OBDDiagnostics",
         "D-Payments",
@@ -995,8 +995,7 @@
           ],
           "screens": [
             "D-JobCards",
-            "D-JobCardDetail",
-            "D-JobDetail"
+            "D-JobCardDetail"
           ],
           "endpoints": [
             "POST /api/v1/jobs/:id/transition",
@@ -1104,7 +1103,7 @@
           "screens": [
             "D-TechnicianPortal",
             "D-TechnicianPortal.JobDetail",
-            "D-JobDetail"
+            "D-JobCardDetail"
           ],
           "endpoints": [
             "POST /api/v1/job-timer/start",

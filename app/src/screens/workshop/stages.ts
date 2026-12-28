@@ -129,18 +129,27 @@ export const STAGE_ROUTES: Readonly<Record<(typeof RAIL_STAGES)[number]['id'], s
   checkin: '/workshop-check-in',
   inspection: '/workshop-inspection',
   estimate: '/workshop-estimate',
-  repair: '/job-detail',
+  repair: '/job-card-detail',
   qc: '/workshop-qc',
   delivery: '/workshop-delivery',
 }
 
+/** The floor-stage tile a job card belongs to, or `-1` once it has left the
+ *  workshop floor.
+ *
+ *  The dashboard's six pipeline tiles read `GET /reports/workshop`
+ *  `jobs.byStage`: the server groups every live card by its recorded `stage`
+ *  and the tiles take only the six floor stages — `invoiced` and `closed`
+ *  sit on no tile (D2). This mirrors that rule on the row: a recorded stage
+ *  is authoritative and lands on its own tile, or on none when it is past the
+ *  floor. Fixture and older rows carry no stage, so the board-status
+ *  projection names the stage instead; a delivered or cancelled card has left
+ *  the floor and is counted on no tile rather than inflated into Delivery. */
 export function railIndexForJob(job: { st?: string; stage?: string }): number {
-  /* A recorded stage is authoritative. Fixture and older rows carry only the
-   * board projection, so use its canonical stage rather than counting every
-   * such card at check-in. */
-  return isJobStage(job.stage)
-    ? railIndexFor(job.stage)
-    : railIndexFor(STAGE_FOR_STATUS[jobStatusFor(job).key])
+  const stage: JobStage = isJobStage(job.stage)
+    ? job.stage
+    : STAGE_FOR_STATUS[jobStatusFor(job).key]
+  return stage === 'invoiced' || stage === 'closed' ? -1 : railIndexFor(stage)
 }
 
 export function nextStageOf(stage: string | undefined): JobStage | undefined {
@@ -301,7 +310,7 @@ export function stageScreenFor(job: { id: string; stage?: string }): { href: str
  *  not listed shows as the server names it.
  *
  *  Here rather than in one screen because two screens render the same trail —
- *  `JobDetail`'s activity list and `JobCardDetail`'s activity timeline — and
+ *  `JobCardDetail`'s activity timeline — and
  *  the same audit row must not read as two different events depending on which
  *  one you opened. */
 export const AUDIT_ACTION: Readonly<Record<string, string>> = {

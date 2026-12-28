@@ -123,7 +123,6 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "Code not sent": "لم يُرسل الرمز",
   "That phone number or code is not correct.": "رقم الجوال أو الرمز غير صحيح.",
   "SMS delivery is not configured on this server. Ask your administrator to configure messaging, or use email and password.": "خدمة الرسائل النصية غير مُعدّة على هذا الخادم. اطلب من المشرف إعداد الرسائل، أو استخدم البريد الإلكتروني وكلمة المرور.",
-  "Job detail": "تفاصيل العمل",
   "Bulk actions": "إجراءات جماعية",
   "Suggestion only": "اقتراح فقط",
   "of target": "من الهدف",

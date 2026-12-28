@@ -98,15 +98,6 @@
           "category": "PRODUCT"
         },
         {
-          "name": "JobDetail",
-          "route": "/job-detail",
-          "status": "built",
-          "mobile": "designed",
-          "mobileDone": true,
-          "source": "design",
-          "category": "PRODUCT"
-        },
-        {
           "name": "OBDDiagnostics",
           "route": "/obddiagnostics",
           "status": "built",
@@ -465,6 +456,15 @@
           "mobileDone": true,
           "source": "design",
           "category": "PRODUCT"
+        },
+        {
+          "name": "Job Detail",
+          "route": "/job-detail",
+          "status": "built",
+          "mobile": "designed",
+          "mobileDone": true,
+          "source": "design",
+          "category": "REDIRECT"
         }
       ]
     },
