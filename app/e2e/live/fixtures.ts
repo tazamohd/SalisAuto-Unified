@@ -206,7 +206,7 @@ export async function otpCodeSince(offset: number): Promise<string> {
     .poll(
       () => {
         const tail = readFileSync(apiLogPath(), 'utf8').slice(offset)
-        code = [...tail.matchAll(/code (\d{4,8}) for sms:/g)].map((match) => match[1]).pop()
+        code = [...tail.matchAll(/code (\d{4,8}) for sms(?:\/\w+)?:/g)].map((match) => match[1]).pop()
         return code
       },
       { message: 'the development OTP transport writes the code to the API log' },
