@@ -32,13 +32,15 @@ vi.mock('@/data/useCollection', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@/data/useCollection')>()
   return {
     ...actual,
+    /* One page, as the server answers when no page size is asked for. */
     useCollection: (key: string) => ({
-      data: rows[key] ?? [],
+      data: (rows[key] ?? []).slice(0, 25),
       isLoading: false,
       isError: false,
       error: null,
       refetch: () => undefined,
     }),
+    useWholeCollection: (key: string) => ({ data: rows[key] ?? [] }),
     useCreate: () => ({ mutateAsync: create }),
   }
 })
@@ -181,6 +183,15 @@ describe('filing a leave request, gated on hr:c', () => {
     )
     expect(await screen.findByText('Leave request submitted')).toBeInTheDocument()
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+  })
+
+  it('offers every employee, not only the first page of 25', () => {
+    rows.employees = Array.from({ length: 30 }, (_, index) => {
+      const n = String(index + 1).padStart(4, '0')
+      return { _id: `01EMP${n}`, employeeNumber: `EMP-${n}`, name: `Employee ${n}`, status: 'active' }
+    })
+    const dialog = openForm()
+    expect(within(dialog).getByText(/Employee 0030/)).toBeInTheDocument()
   })
 
   it('refuses a reversed range: the end date must be on or after the start date', () => {

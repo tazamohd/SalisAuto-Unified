@@ -12,14 +12,14 @@
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
     "suites": 1424,
-    "cases": 13482,
+    "cases": 13483,
     "byKind": {
       "INVENTORY_INTEGRITY": 507,
       "ACCESSIBILITY": 22,
       "E2E": 1003,
       "FINANCIAL_INTEGRITY": 960,
       "SECURITY": 365,
-      "UNIT_OR_API": 9825,
+      "UNIT_OR_API": 9826,
       "DATA_FIDELITY": 27,
       "CONTRACT": 773
     }
@@ -22696,13 +22696,14 @@
         "requires a reason to reject, then posts it",
         "hides the decision from a role without the approve grant",
         "offers the form to hr, lists employees who have not left, and submits the inclusive days",
+        "offers every employee, not only the first page of 25",
         "refuses a reversed range: the end date must be on or after the start date",
         "keeps the form closed to a view-only role without hr:c",
         "reports a refusal from the server and leaves the form open",
         "draws the form in Arabic, right to left",
         "counts calendar days inclusively and refuses a reversed or malformed range"
       ],
-      "caseCount": 11,
+      "caseCount": 12,
       "touches": [],
       "touchesRoles": [
         "hr",

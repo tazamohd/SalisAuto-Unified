@@ -12,7 +12,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-12-28
 
-1424 spec files containing 13482 test cases.
+1424 spec files containing 13483 test cases.
 
 ## What this document claims, and what it does not
 
@@ -22,7 +22,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
-| UNIT_OR_API | 1031 | 9825 | Handler behaviour, repository seam, presentation |
+| UNIT_OR_API | 1031 | 9826 | Handler behaviour, repository seam, presentation |
 | E2E | 165 | 1003 | Whole journeys through the browser, including content assertions |
 | FINANCIAL_INTEGRITY | 89 | 960 | Money arithmetic, VAT, invoice and payment consistency |
 | CONTRACT | 69 | 773 | The shared rule functions both sides depend on |
@@ -36,7 +36,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | Surface | Suites | Cases |
 | --- | --- | --- |
 | server | 478 | 6047 |
-| app | 709 | 5883 |
+| app | 709 | 5884 |
 | browser | 184 | 1135 |
 
 ## Suites
@@ -720,7 +720,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/hr-employee-cost-parity.test.ts` | UNIT_OR_API | 4 | — |
 | `app/tests/hr-employee-cost.test.tsx` | UNIT_OR_API | 7 | hr, accountant, manager |
 | `app/tests/hr-fixture.test.tsx` | UNIT_OR_API | 7 | hr |
-| `app/tests/hr-leave-requests.test.tsx` | UNIT_OR_API | 11 | hr, manager |
+| `app/tests/hr-leave-requests.test.tsx` | UNIT_OR_API | 12 | hr, manager |
 | `app/tests/hr-overview.test.tsx` | UNIT_OR_API | 3 | hr |
 | `app/tests/hr-payroll-management.test.tsx` | UNIT_OR_API | 13 | hr, manager |
 | `app/tests/hr-reports.test.tsx` | UNIT_OR_API | 10 | hr, owner, manager, accountant, advisor, technician, qc, frontdesk, parts, callcenter |
