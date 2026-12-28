@@ -56,7 +56,10 @@ export interface RetentionRouteDeps extends RouteDeps {
 /** Refuses the portal scopes outright. See the file header. */
 function requireStaff(principal: Principal): void {
   if (principal.scope === 'self' || principal.scope === 'external') {
-    throw forbidden('Data retention is an administrative view.')
+    throw forbidden({
+      en: 'Data retention is an administrative view.',
+      ar: 'صفحة الاحتفاظ بالبيانات مخصصة للإدارة.',
+    })
   }
 }
 

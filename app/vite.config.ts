@@ -46,10 +46,21 @@ export default defineConfig({
       '@contract/rules/plates': fileURLToPath(
         new URL('../packages/contract/src/rules/plates', import.meta.url),
       ),
+      /* The inventory rules alone: one rule decides whether a part request's
+       * wording names the catalogue part its SKU carries (RP10), shared with
+       * the server. */
+      '@contract/rules/inventory': fileURLToPath(
+        new URL('../packages/contract/src/rules/inventory', import.meta.url),
+      ),
       /* The permission-matrix entity alone, for the two route-split admin
        * screens that ask which modules a tenant may not override. */
       '@contract/rbac-matrix': fileURLToPath(
         new URL('../packages/contract/src/entities/rbac-matrix', import.meta.url),
+      ),
+      /* The primitives alone, for the screens and the shared form field that
+       * check a VAT or CR number or read Arabic digits. */
+      '@contract/primitives': fileURLToPath(
+        new URL('../packages/contract/src/primitives', import.meta.url),
       ),
       '@contract': fileURLToPath(new URL('../packages/contract/src/index', import.meta.url)),
       zod: fileURLToPath(new URL('./node_modules/zod', import.meta.url)),

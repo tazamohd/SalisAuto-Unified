@@ -86,6 +86,18 @@ export function PartsNetworkDashboard() {
         to: '/parts-network/requests?status=open',
       },
       {
+        /* The requests other garages sent this one, counted under the same
+         * incoming/open filter its list opens with. Kept as its own figure
+         * beside the outgoing one (RPR9): an open incoming request is not a
+         * request this garage sent, and reporting one total over both scopes
+         * made the dashboard disagree with the lists. */
+        label: 'Incoming Requests',
+        value: openIncoming.data?.page.total ?? 0,
+        caption: 'Awaiting a reply',
+        tone: (openIncoming.data?.page.total ?? 0) > 0 ? 'warning' : 'info',
+        to: '/parts-network/incoming?status=open',
+      },
+      {
         label: 'Pending Quotations',
         value: pendingQuotations.data?.page.total ?? 0,
         caption: 'To compare',
@@ -98,7 +110,7 @@ export function PartsNetworkDashboard() {
         tone: 'info',
       },
     ],
-    [activeMembers.data, openOutgoing.data, pendingQuotations.data, shippedOrders.data],
+    [activeMembers.data, openOutgoing.data, openIncoming.data, pendingQuotations.data, shippedOrders.data],
   )
 
   const incomingCount = openIncoming.data?.page.total ?? 0
@@ -232,7 +244,7 @@ export function PartsNetworkDashboard() {
                 }
               />
               <p className="m-0 text-[13px] text-muted">{t(action.desc)}</p>
-              {action.to === '/parts-network/incoming' && incomingCount > 0 ? (
+              {action.to.startsWith('/parts-network/incoming') && incomingCount > 0 ? (
                 <p className="m-0 text-[13px] font-semibold text-heading">
                   {incomingCount} {t('awaiting a reply')}
                 </p>
@@ -277,7 +289,7 @@ export function PartsNetworkDashboard() {
             <div className="min-w-0 flex-1">
               <h2 className="font-display text-base font-bold text-heading">{t(action.title)}</h2>
               <p className="mt-1 text-[13px] text-muted">{t(action.desc)}</p>
-              {action.to === '/parts-network/incoming' && incomingCount > 0 ? (
+              {action.to.startsWith('/parts-network/incoming') && incomingCount > 0 ? (
                 <p className="mt-1 text-[13px] font-semibold text-heading">
                   {incomingCount} {t('awaiting a reply')}
                 </p>

@@ -111,7 +111,10 @@ export function registerBranchRoutes(app: FastifyInstance, deps: BranchRoutesDep
     const principal = principalOf(request)
     requirePermission(principal, MODULE, 'c')
     if (!orgWide(principal)) {
-      throw forbidden('A branch is an organization-wide fact, so a branch-scoped role cannot create one.')
+      throw forbidden({
+        en: 'A branch is an organization-wide fact, so a branch-scoped role cannot create one.',
+        ar: 'الفروع تخص المنشأة كلها، لذا لا يمكن لدور مرتبط بفرع واحد إنشاء فرع.',
+      })
     }
     refuseServerOwnedKeys(request.body)
     const input = parseCreate(request.body)

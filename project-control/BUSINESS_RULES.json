@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-27",
+  "generatedAt": "2026-12-28",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -8,7 +8,7 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "Every entry names the function that enforces it. A rule with no function here is a rule nothing enforces.",
   "totals": {
-    "rules": 193,
+    "rules": 195,
     "guards": 34,
     "calculations": 4,
     "constants": 43
@@ -593,6 +593,28 @@
       "domain": "inventory",
       "kind": "HELPER",
       "statement": "The moving-average unit cost after stock arrives at a stated cost. The first valued receipt into an empty part establishes its basis. Later receipts against known positive stock average the old and new value, rounded to the nearest halala. Positive stock whose existing cost is unknown stays unknown rather than pretending the new receipt valued the old units too. Negative-stock receipts retain their existing basis; backorder settlement needs its own accounting policy and must not be hidden in this average.",
+      "section": "§Inventory",
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/inventory.ts",
+      "evidence": "packages/contract/src/rules/inventory.ts"
+    },
+    {
+      "id": "BR-INVENTORY-partNameKey",
+      "name": "partNameKey",
+      "domain": "inventory",
+      "kind": "HELPER",
+      "statement": "A part name reduced to the words that identify it: letters and digits only, lower-cased, runs of spacing/punctuation folded to one space. Arabic-Indic digits fold to ASCII the same way `salis_sku_key` folds a SKU, so \"Brake Pads (Front)\", \"brake pads — front\" and \"BRAKE PADS FRONT\" are the same part name. Used only to compare a request's description with the catalogue part its SKU names — never to look a part up.",
+      "section": "§Inventory",
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/inventory.ts",
+      "evidence": "packages/contract/src/rules/inventory.ts"
+    },
+    {
+      "id": "BR-INVENTORY-partRequestDescriptionMatches",
+      "name": "partRequestDescriptionMatches",
+      "domain": "inventory",
+      "kind": "HELPER",
+      "statement": "Whether a part request's description names the catalogue part its SKU binds it to. A technician can ask for \"Air filter\" and bind the request to a brake-pad SKU; the row then says one thing in words and another in its SKU, and a storekeeper issuing \"the part the request names\" hands over brake pads for an air-filter request (RP10). New requests take the catalogue part's own name as their description, so they always match; this rule is what the issue step checks so a row that says something else — an older row, or one written by hand — is refused until it is corrected rather than issued.",
       "section": "§Inventory",
       "messages": [],
       "enforcedIn": "packages/contract/src/rules/inventory.ts",
