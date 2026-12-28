@@ -59,6 +59,12 @@ export default defineConfig({
   test: {
     environment: 'jsdom',
     pool: 'forks',
+    /* A machine with many cores forks one jsdom worker per test file — 700
+     * test files on 27 Dec 2026. At 22-way concurrency those forks exhausted
+     * the machine's free memory: workers died with "Zone Allocation failed -
+     * process out of memory" and the rest hit the 20 s test timeout. Capping
+     * the pool bounds memory; a CI runner already had fewer cores than this. */
+    maxWorkers: 8,
     globals: false,
     setupFiles: ['./src/test-setup.ts'],
     // `src/**` is included too: five co-located suites (ar-coverage, the two
