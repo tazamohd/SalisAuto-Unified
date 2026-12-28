@@ -6,7 +6,7 @@ import { ulid } from 'ulid'
 import type { CustomerCardPayment, CustomerCardPaymentsResponse } from '@salis/contract'
 import { ONLINE_PAYMENT_NOT_CONFIGURED_MESSAGE } from '@salis/contract'
 import { buildApp } from '../src/app'
-import { fixedGateways } from '../src/integrations/payments'
+import { fixedGateways, givenIdFor } from '../src/integrations/payments'
 import { withAuthPlane } from '../src/auth/context'
 import { createDb, type DbHandle } from '../src/db/client'
 import { branches, customers, gatewayPayments, invoices } from '../src/db/schema'
@@ -552,6 +552,36 @@ describe('a token charge whose reply is lost', () => {
     expect((await start(id)).status).toBe(409)
     expect((await paidWebhook(ref, paymentId)).json().outcome).toBe('captured')
     expect(await booked(id)).toMatchObject({ paid: 20_000, payments: 1 })
+  })
+
+  it('has its attempt, and so its given_id, committed before the gateway is called', async () => {
+    const id = await invoice()
+    const real = fake.gateway.createCheckout
+    let stored: { id: string; status: string; amountHalalas: number }[] = []
+    let sent = { gatewayPaymentId: '', givenId: '' }
+    await swap('createCheckout', async (request) => {
+      sent = request
+      /* Another connection: it sees only what is committed. */
+      stored = await plane((tx) => tx.select().from(gatewayPayments).where(eq(gatewayPayments.invoiceId, id)))
+      return real(request)
+    }, async () => {
+      expect((await tokenCheckout(id)).statusCode).toBe(201)
+    })
+    expect(stored).toHaveLength(1)
+    expect(stored[0]).toMatchObject({ id: sent.gatewayPaymentId, status: 'initiated', amountHalalas: 20_000 })
+    expect(sent.givenId).toBe(givenIdFor(stored[0]!.id))
+  })
+
+  it('is one charge at the mock gateway however often it is sent, and never another amount', async () => {
+    const gateway = mockGateway()
+    const gatewayPaymentId = ulid()
+    const request = {
+      gatewayPaymentId, givenId: givenIdFor(gatewayPaymentId), orgId: SEED.orgId, mode: 'token' as const,
+      amountHalalas: 20_000, currency: 'SAR', description: 'test', token: 'tok_testtesttest',
+    }
+    const first = await gateway.createCheckout(request)
+    expect((await gateway.createCheckout(request)).providerRef).toBe(first.providerRef)
+    await expect(gateway.createCheckout({ ...request, amountHalalas: 1 })).rejects.toMatchObject({ upstreamStatus: 400 })
   })
 
   it('ignores a webhook naming a charge whose metadata is another row', async () => {

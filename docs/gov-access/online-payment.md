@@ -71,9 +71,18 @@ Moyasar's published documentation and is exercised against local fakes only.
 - **Refunded and not yet in the books** (a locked month, a crash): it stays on the Payments
   screen and still counts against its credit note, so neither the card nor the counter can
   pay it again. "Record in the books", or the same request again, books it once.
-- **Token charge with no answer**: the row stays open for 24 hours, blocking a second
+- **Token charge sent twice**: every `POST /payments` carries `given_id`, one UUID per
+  attempt. Moyasar uses it as the id of the payment and, sent again, returns the payment
+  already made ([Idempotency](https://docs.moyasar.com/api/idempotency), read 28 Dec 2026).
+  It is derived from the attempt's own `gateway_payments.id` (`givenIdFor`), which is
+  committed before Moyasar is called; a new attempt has a new row, so a new id. After a
+  timeout, a dropped reply or a 5xx the same request is sent once more, 0.3 seconds later.
+  A `used_given_id` refusal is answered by reading that payment and continuing with it when
+  it carries our ids, amount and currency; otherwise the outcome is unknown.
+  Opening a hosted page (`POST /invoices`) charges nobody and has no `given_id`.
+- **Token charge with no answer**, the second send included: the row stays open for 24 hours, blocking a second
   charge; the paid webhook adopts the reference when the gateway's record carries our ids.
-  Without a webhook we hold no reference to ask about. After 24 hours it
+  Without a webhook the job does not ask Moyasar about it (question 11). After 24 hours it
   is closed and stays listed on the Payments screen as a charge to check.
 - **Money taken and not applied**: listed on the Payments screen. Staff apply the captured
   amount to the invoice or refund all of it. No new checkout opens on the invoice until then.
@@ -89,6 +98,14 @@ Moyasar's published documentation and is exercised against local fakes only.
 7. What personal data does Moyasar receive (today: invoice code, customer name, our ids) and what does PDPL require us to tell the customer?
 8. Does an online receipt change anything on the issued invoice (see G-06)?
 9. Should the owner alone also be able to turn card payment off, or should a manager be able to? Built as owner only.
+10. `given_id`, not settled by Moyasar's pages and to be checked in the sandbox: what is
+    compared to call a payment "different" (`used_given_id`), what is answered while the
+    first request is still being processed, whether an id is private to one account, and
+    how long it is remembered. Until known, any refusal of a second send leaves the
+    outcome unknown rather than failed.
+11. A lost charge's payment id is now known in advance. Should the job read
+    `GET /payments/{given_id}` for it instead of waiting for the webhook, and may a "not
+    found" free the invoice before the 24 hours are up? Not built.
 
 ## Control Room · platform subscription billing (2026-11-12)
 

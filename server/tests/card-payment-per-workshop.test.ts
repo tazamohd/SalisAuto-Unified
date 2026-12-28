@@ -11,6 +11,7 @@ import { buildApp } from '../src/app'
 import { runCardReconcileTick } from '../src/jobs/card-payments'
 import { credentialSealer } from '../src/integrations/center/service'
 import type { FetchLike } from '../src/integrations/http'
+import { givenIdFor } from '../src/integrations/payments'
 import { assertWorkshopOwner, keyProblem, workshopGateways } from '../src/modules/payments/card-account.service'
 import { reserveUnappliedRefund } from '../src/modules/payments/payments.service'
 import { ledgerFor } from '../src/routes/payments'
@@ -231,6 +232,22 @@ describe('two workshops, two accounts', () => {
     const mine = await opened(B, accountB)
     expect([accountA.invoices.size, accountB.invoices.size]).toEqual([before[0], before[1]! + 1])
     expect((await confirm(mine.id, A)).statusCode).toBe(404)
+  })
+
+  it('never gives two workshops’ card charges the same given_id', async () => {
+    const charge = async (workshop: typeof A, account: MoyasarMock) => {
+      const response = await checkout((await invoice(workshop))._id, workshop, { mode: 'token', token: 'token_two_workshops' })
+      expect(response.statusCode, response.body).toBe(201)
+      const sent = account.requests.filter((r) => r.method === 'POST' && r.path === '/v1/payments').at(-1)!
+      const { given_id: givenId } = JSON.parse(sent.body) as { given_id: string }
+      expect(givenId).toBe(givenIdFor(response.json().gatewayPayment._id))
+      return givenId
+    }
+    const ids = [await charge(A, accountA), await charge(B, accountB), await charge(A, accountA), await charge(B, accountB)]
+    expect(new Set(ids).size).toBe(4)
+    expect(ids.map((id) => [accountA.payments.has(id), accountB.payments.has(id)])).toEqual([
+      [true, false], [false, true], [true, false], [false, true],
+    ])
   })
 
   it('refuses the full balance being split', async () => {
