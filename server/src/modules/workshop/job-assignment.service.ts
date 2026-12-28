@@ -115,7 +115,10 @@ export async function respond(
 
   const tech = await requireOwnTechnician(tx, principal)
   if (offer.technicianId !== tech.id) {
-    throw forbidden('This job was offered to another technician, so only they can answer it.')
+    throw forbidden({
+      en: 'This job was offered to another technician, so only they can answer it.',
+      ar: 'عُرض هذا العمل على فني آخر، ولا يمكن لأحد سواه الرد عليه.',
+    })
   }
 
   const failure = checkAssignmentResponse(input)

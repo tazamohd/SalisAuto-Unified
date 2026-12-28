@@ -11,11 +11,11 @@
 
 # Use case catalogue
 
-**Status:** GENERATED · **Sources as of:** 2026-12-26
+**Status:** GENERATED · **Sources as of:** 2026-12-27
 
 One use case per write endpoint that has behaviour of its own. The generated collection routes — create, update, delete on a described collection — are uniform and are covered by a single pattern rather than 172 near-identical entries; that pattern is stated at the end.
 
-426 behavioural use cases.
+429 behavioural use cases.
 
 | UC | Goal | Primary actor | Permission | Approval | Idempotent | Transactional | Validates | Implemented in |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -97,6 +97,9 @@ One use case per write endpoint that has behaviour of its own. The generated col
 | UC-POST-AUTH-RESET-PASSWORD | POST /auth/reset-password | — | public / auth | — | — | — | yes | `server/src/auth/routes.ts` |
 | UC-DELETE-AUTH-SESSIONS-ID | DELETE /auth/sessions/:id | — | public / auth | — | — | — | — | `server/src/auth/routes.ts` |
 | UC-POST-AUTH-SESSIONS-REVOKE-ALL | POST /auth/sessions/revoke-all | — | public / auth | — | — | — | yes | `server/src/auth/routes.ts` |
+| UC-POST-AUTH-SIGN-IN-NUMBER-CONFIRM | POST /auth/sign-in-number/confirm | — | public / auth | — | — | — | yes | `server/src/auth/sign-in-number-routes.ts` |
+| UC-POST-AUTH-SIGN-IN-NUMBER-REMOVE | POST /auth/sign-in-number/remove | — | public / auth | — | — | — | yes | `server/src/auth/sign-in-number-routes.ts` |
+| UC-POST-AUTH-SIGN-IN-NUMBER-REQUEST-CODE | POST /auth/sign-in-number/request-code | — | public / auth | — | — | — | yes | `server/src/auth/sign-in-number-routes.ts` |
 | UC-POST-AUTH-SOCIAL-PROVIDER | POST /auth/social/:provider | — | public / auth | — | — | — | — | `server/src/auth/routes.ts` |
 | UC-POST-AUTH-SSO-CALLBACK | POST /auth/sso/callback | — | public / auth | — | — | — | yes | `server/src/auth/factor-routes.ts` |
 | UC-POST-AUTH-SSO-START | POST /auth/sso/start | — | public / auth | — | — | — | yes | `server/src/auth/factor-routes.ts` |

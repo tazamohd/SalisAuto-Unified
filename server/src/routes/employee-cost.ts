@@ -168,7 +168,7 @@ export function registerEmployeeCostRoutes(app: FastifyInstance, deps: RouteDeps
      * outcome that depends on the hidden salary would reveal it. */
     if (fieldHidden(SALARY_RULE, principal.role)) {
       const message = 'Your role cannot see salaries, so it cannot change a cost breakdown.'
-      throw forbidden(message, { en: message, ar: 'دورك لا يطّلع على الرواتب، لذا لا يمكنه تغيير تفصيل التكلفة.' })
+      throw forbidden({ en: message, ar: 'دورك لا يطّلع على الرواتب، لذا لا يمكنه تغيير تفصيل التكلفة.' })
     }
     const { id } = request.params as { id: string }
     const parsed = employeeCostBreakdownSave.safeParse(request.body ?? {})

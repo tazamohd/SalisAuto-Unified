@@ -105,6 +105,13 @@ describe('OTPVerification', () => {
     expect(screen.getByRole('link', { name: 'Change number' })).toHaveAttribute('href', '/login')
   })
 
+  it('pairs Change number and Verify with their Arabic, and ties the message to the field', () => {
+    mount('/otpverification')
+    expect(screen.getByRole('link', { name: 'Change number' })).toHaveTextContent('Change number · تغيير الرقم')
+    expect(screen.getByRole('button', { name: 'Verify' })).toHaveTextContent('Verify · تحقق')
+    expect(field()).toHaveAccessibleDescription('0 / 6')
+  })
+
   it('clears a rejected code so the next attempt starts empty', async () => {
     const user = userEvent.setup()
     mount('/otpverification')
@@ -112,6 +119,7 @@ describe('OTPVerification', () => {
     await user.keyboard(wrongCode())
     await waitFor(() => expect(field().value).toBe(''))
     expect(field()).toHaveAttribute('aria-invalid', 'true')
+    expect(field()).toHaveFocus()
     expect(screen.queryByText('Dashboard landed')).not.toBeInTheDocument()
   })
 

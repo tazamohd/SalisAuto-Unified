@@ -91,7 +91,10 @@ export function registerFeatureGate(app: FastifyInstance, deps: { db: Database }
     const reader = systemPrincipal(principal.orgId, principal.userId)
     const off = await withTenant(deps.db, reader, (tx) => featureFlags.isSwitchedOff(tx, principal.orgId, feature))
     if (off) {
-      throw forbidden('This feature is not enabled for your organization.')
+      throw forbidden({
+        en: 'This feature is not enabled for your organization.',
+        ar: 'هذه الميزة غير مفعّلة لمنشأتك.',
+      })
     }
   })
 }

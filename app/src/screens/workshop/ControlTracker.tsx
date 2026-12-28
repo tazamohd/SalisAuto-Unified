@@ -198,8 +198,8 @@ function PipelineView({
                       role="button"
                       tabIndex={0}
                       className="cursor-pointer rounded-lg border border-border bg-inset p-2.5 transition-colors hover:border-salis-blue/30 focus-visible:ring-2 focus-visible:ring-salis-blue focus-visible:ring-offset-2 focus-visible:outline-none"
-                      onClick={() => navigate(`/job-detail?id=${job.id}`)}
-                      onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') navigate(`/job-detail?id=${job.id}`) }}
+                      onClick={() => navigate(`/job-card-detail?id=${job.id}`)}
+                      onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') navigate(`/job-card-detail?id=${job.id}`) }}
                     >
                       <div className="flex items-center justify-between">
                         <span className="font-mono text-[11px] font-semibold text-salis-blue">{job.id.slice(0, 8)}</span>
@@ -290,7 +290,7 @@ function BayMapView() {
                 colors.border,
                 bay.job && 'cursor-pointer hover:shadow-md'
               )}
-              onClick={bay.job ? () => navigate(`/job-detail?id=${bay.job}`) : undefined}
+              onClick={bay.job ? () => navigate(`/job-card-detail?id=${bay.job}`) : undefined}
             >
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2.5">

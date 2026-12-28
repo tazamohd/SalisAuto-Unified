@@ -127,6 +127,17 @@ describe('Register — with the API configured', () => {
     expect(await screen.findByText('Setup landed')).toBeInTheDocument()
   })
 
+  it('sends a commercial registration typed in Arabic digits as ASCII', async () => {
+    const user = userEvent.setup()
+    mount()
+    await fillForm(user, 'sara@example.sa')
+    await user.type(screen.getByLabelText('Commercial registration number'), '٤٠٣٠٠٠٠٠٠١')
+    await user.click(screen.getByRole('button', { name: 'Register' }))
+
+    await waitFor(() => expect(registerCalls()).toHaveLength(1))
+    expect(JSON.parse(registerCalls()[0]![1].body as string)).toMatchObject({ crNumber: '4030000001' })
+  })
+
   it('takes a new fleet to its own screen, not to workshop setup', async () => {
     const answer = fetchMock.getMockImplementation()!
     fetchMock.mockImplementation(async (url: string) =>
