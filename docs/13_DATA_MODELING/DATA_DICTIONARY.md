@@ -10,7 +10,7 @@
 
 **Status:** GENERATED · **Source of truth:** `server/src/db/schema/` · **Sources as of:** 2026-12-28
 
-Every column of every table, 5636 in total.
+Every column of every table, 5637 in total.
 
 ## `organizations`
 
@@ -1918,6 +1918,7 @@ A technician's request for more parts on a job (`drizzle/0135`). `requested → 
 | `requested_by` | varchar(ULID_LENGTH) | NOT NULL | — | — | — |
 | `description` | varchar(200) | NOT NULL | — | — | — |
 | `part_sku` | varchar(64) | nullable | — | — | — |
+| `part_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
 | `qty` | integer | NOT NULL | — | — | — |
 | `reason` | varchar(500) | NOT NULL | — | — | — |
 | `status` | varchar(16) | NOT NULL | — | 'requested' | — |
@@ -1932,6 +1933,7 @@ A technician's request for more parts on a job (`drizzle/0135`). `requested → 
 
 | Index | Unique | Columns |
 | --- | --- | --- |
+| `job_part_requests_part_idx` | no | orgId, partId |
 | `job_part_requests_org_code_idx` | yes | orgId, code |
 | `job_part_requests_job_idx` | no | orgId, jobCardId |
 | `job_part_requests_requester_idx` | no | orgId, requestedBy |
@@ -3416,7 +3418,7 @@ The branch's end-of-day cash-up (`drizzle/0146`). One row per branch per busines
 
 ## `card_accounts`
 
-One of a workshop's Moyasar accounts (`drizzle/0218`). `id` is what `gateway_payments.account_ref` names, and is in its notification address. A closed account takes no new payment and keeps its keys, so money already taken on it can still be read and refunded.
+One of a workshop's Moyasar accounts (`drizzle/0219`). `id` is what `gateway_payments.account_ref` names, and is in its notification address. A closed account takes no new payment and keeps its keys, so money already taken on it can still be read and refunded.
 
 | Column | Type | Null | Key | Default | Notes |
 | --- | --- | --- | --- | --- | --- |
@@ -3454,7 +3456,7 @@ One of a workshop's Moyasar accounts (`drizzle/0218`). `id` is what `gateway_pay
 
 ## `branch_card_accounts`
 
-The account a branch's card payments go to (`drizzle/0218`). One row per branch, `branch_id` being the branch itself; no account, no card payment.
+The account a branch's card payments go to (`drizzle/0219`). One row per branch, `branch_id` being the branch itself; no account, no card payment.
 
 | Column | Type | Null | Key | Default | Notes |
 | --- | --- | --- | --- | --- | --- |

@@ -1645,8 +1645,8 @@ Multiple PERMISSIVE policies are OR-ed. A "branch scope" permissive policy besid
 | `training_enrolments_keep_certified` | `training_enrolments` | `training_enrolments_keep_certified` | `server/drizzle/0210_staff_certificates.sql` |
 | `training_sessions_bump_version` | `training_sessions` | `bump_version` | `server/drizzle/0211_training_sessions.sql` |
 | `job_guide_steps_bump_version` | `job_guide_steps` | `bump_version` | `server/drizzle/0214_repair_guide_steps.sql` |
-| `card_accounts_bump_version` | `card_accounts` | `bump_version` | `server/drizzle/0218_card_accounts_per_branch.sql` |
-| `branch_card_accounts_bump_version` | `branch_card_accounts` | `bump_version` | `server/drizzle/0218_card_accounts_per_branch.sql` |
+| `card_accounts_bump_version` | `card_accounts` | `bump_version` | `server/drizzle/0219_card_accounts_per_branch.sql` |
+| `branch_card_accounts_bump_version` | `branch_card_accounts` | `bump_version` | `server/drizzle/0219_card_accounts_per_branch.sql` |
 
 ## Sequence: a request that reads tenant data
 

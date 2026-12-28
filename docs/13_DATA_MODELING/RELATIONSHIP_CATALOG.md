@@ -12,7 +12,7 @@
 
 ## The one thing to read first
 
-Of 942 relationships in the model, **520 are backed by a database foreign key** and **422 are not**. The declared ones are almost entirely `org_id` — the tenancy anchor, spread into every tenant-owned table. Every other association between business entities is a `*_id` column with no constraint behind it.
+Of 943 relationships in the model, **521 are backed by a database foreign key** and **422 are not**. The declared ones are almost entirely `org_id` — the tenancy anchor, spread into every tenant-owned table. Every other association between business entities is a `*_id` column with no constraint behind it.
 
 Referential integrity for those rests on application code and on row-level security, not on the database. That is a deliberate architectural position and it has consequences a reader needs to know about: an orphaned `customer_id` is possible, a cascade is not automatic, and a `DELETE` is a soft delete anyway. It is recorded here rather than smoothed over, because an ERD that draws all 164 lines identically implies a guarantee that 103 of them do not carry.
 
@@ -211,6 +211,7 @@ Referential integrity for those rests on application code and on row-level secur
 | REL-JOB-PART-REQUESTS-ORG-ID | `job_part_requests` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
 | REL-JOB-PART-REQUESTS-BRANCH-ID | `job_part_requests` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
 | REL-JOB-PART-REQUESTS-JOB-CARD-ID | `job_part_requests` | `job_card_id` | `job_cards` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-JOB-PART-REQUESTS-PART-ID | `job_part_requests` | `part_id` | `parts` | many-to-one | optional | DECLARED (FK) | yes |
 | REL-JOB-ASSIGNMENT-OFFERS-ORG-ID | `job_assignment_offers` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
 | REL-JOB-ASSIGNMENT-OFFERS-BRANCH-ID | `job_assignment_offers` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | yes |
 | REL-JOB-ASSIGNMENT-OFFERS-JOB-CARD-ID | `job_assignment_offers` | `job_card_id` | `job_cards` | many-to-one | mandatory | **INFERRED** | yes |

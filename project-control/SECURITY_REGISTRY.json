@@ -11852,7 +11852,7 @@
         "command": "ALL",
         "predicate": "(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())",
         "purpose": null,
-        "file": "server/drizzle/0218_card_accounts_per_branch.sql"
+        "file": "server/drizzle/0219_card_accounts_per_branch.sql"
       },
       {
         "name": "r_self",
@@ -11861,7 +11861,7 @@
         "command": "ALL",
         "predicate": "(SELECT app_scope()) <> 'self'",
         "purpose": null,
-        "file": "server/drizzle/0218_card_accounts_per_branch.sql"
+        "file": "server/drizzle/0219_card_accounts_per_branch.sql"
       },
       {
         "name": "r_external",
@@ -11870,7 +11870,7 @@
         "command": "ALL",
         "predicate": "(SELECT app_scope()) <> 'external'",
         "purpose": null,
-        "file": "server/drizzle/0218_card_accounts_per_branch.sql"
+        "file": "server/drizzle/0219_card_accounts_per_branch.sql"
       },
       {
         "name": "r_own",
@@ -11879,7 +11879,7 @@
         "command": "ALL",
         "predicate": "(SELECT app_scope()) NOT IN ('own','assigned')",
         "purpose": null,
-        "file": "server/drizzle/0218_card_accounts_per_branch.sql"
+        "file": "server/drizzle/0219_card_accounts_per_branch.sql"
       },
       {
         "name": "p_tenant",
@@ -11888,7 +11888,7 @@
         "command": "ALL",
         "predicate": "(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())",
         "purpose": null,
-        "file": "server/drizzle/0218_card_accounts_per_branch.sql"
+        "file": "server/drizzle/0219_card_accounts_per_branch.sql"
       },
       {
         "name": "r_branch",
@@ -11897,7 +11897,7 @@
         "command": "ALL",
         "predicate": "(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id = (SELECT app_branch())",
         "purpose": null,
-        "file": "server/drizzle/0218_card_accounts_per_branch.sql"
+        "file": "server/drizzle/0219_card_accounts_per_branch.sql"
       },
       {
         "name": "r_self",
@@ -11906,7 +11906,7 @@
         "command": "ALL",
         "predicate": "(SELECT app_scope()) <> 'self'",
         "purpose": null,
-        "file": "server/drizzle/0218_card_accounts_per_branch.sql"
+        "file": "server/drizzle/0219_card_accounts_per_branch.sql"
       },
       {
         "name": "r_external",
@@ -11915,7 +11915,7 @@
         "command": "ALL",
         "predicate": "(SELECT app_scope()) <> 'external'",
         "purpose": null,
-        "file": "server/drizzle/0218_card_accounts_per_branch.sql"
+        "file": "server/drizzle/0219_card_accounts_per_branch.sql"
       },
       {
         "name": "r_own",
@@ -11924,7 +11924,7 @@
         "command": "ALL",
         "predicate": "(SELECT app_scope()) NOT IN ('own','assigned')",
         "purpose": null,
-        "file": "server/drizzle/0218_card_accounts_per_branch.sql"
+        "file": "server/drizzle/0219_card_accounts_per_branch.sql"
       }
     ],
     "triggers": [
@@ -14069,13 +14069,13 @@
         "name": "card_accounts_bump_version",
         "table": "card_accounts",
         "function": "bump_version",
-        "file": "server/drizzle/0218_card_accounts_per_branch.sql"
+        "file": "server/drizzle/0219_card_accounts_per_branch.sql"
       },
       {
         "name": "branch_card_accounts_bump_version",
         "table": "branch_card_accounts",
         "function": "bump_version",
-        "file": "server/drizzle/0218_card_accounts_per_branch.sql"
+        "file": "server/drizzle/0219_card_accounts_per_branch.sql"
       }
     ],
     "contextFunctions": [
@@ -14310,7 +14310,8 @@
       "server/drizzle/0215_technician_skills_and_efficiency_target.sql",
       "server/drizzle/0216_customer_cash_by_invoice_branch.sql",
       "server/drizzle/0217_customer_records_at_every_branch.sql",
-      "server/drizzle/0218_card_accounts_per_branch.sql"
+      "server/drizzle/0218_part_request_names_its_part.sql",
+      "server/drizzle/0219_card_accounts_per_branch.sql"
     ]
   },
   "authenticationSurface": [

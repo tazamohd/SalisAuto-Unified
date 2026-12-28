@@ -10,7 +10,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-12-28
 
-PostgreSQL, accessed through Drizzle ORM. 306 tables, 5636 columns, 219 migrations.
+PostgreSQL, accessed through Drizzle ORM. 306 tables, 5637 columns, 220 migrations.
 
 ## Migrations
 
@@ -234,7 +234,8 @@ PostgreSQL, accessed through Drizzle ORM. 306 tables, 5636 columns, 219 migratio
 | `server/drizzle/0215_technician_skills_and_efficiency_target.sql` | — |
 | `server/drizzle/0216_customer_cash_by_invoice_branch.sql` | — |
 | `server/drizzle/0217_customer_records_at_every_branch.sql` | — |
-| `server/drizzle/0218_card_accounts_per_branch.sql` | — |
+| `server/drizzle/0218_part_request_names_its_part.sql` | — |
+| `server/drizzle/0219_card_accounts_per_branch.sql` | — |
 
 ## Structural guarantees
 
@@ -252,7 +253,7 @@ PostgreSQL, accessed through Drizzle ORM. 306 tables, 5636 columns, 219 migratio
 
 ## Referential integrity — read this before drawing conclusions from an ERD
 
-Only **520 of 942** relationships are backed by a database foreign key, and those are almost entirely `org_id`. The remaining 422 are `*_id` columns with no constraint. Integrity for those is the application's job, and there is no cascade.
+Only **521 of 943** relationships are backed by a database foreign key, and those are almost entirely `org_id`. The remaining 422 are `*_id` columns with no constraint. Integrity for those is the application's job, and there is no cascade.
 
 The practical consequences: an orphaned reference is possible and will not be refused by the database; deleting a parent does not clean up children (though deletes are soft anyway); and a join that assumes a row exists needs to handle its absence.
 
@@ -388,6 +389,7 @@ The practical consequences: an orphaned reference is possible and will not be re
 | `quality_control` | `quality_control_org_idx` | no | orgId, branchId |
 | `job_service_moves` | `job_service_moves_once_idx` | yes | orgId, jobCardId, event, sourceRef |
 | `job_service_moves` | `job_service_moves_job_idx` | no | orgId, jobCardId |
+| `job_part_requests` | `job_part_requests_part_idx` | no | orgId, partId |
 | `job_part_requests` | `job_part_requests_org_code_idx` | yes | orgId, code |
 | `job_part_requests` | `job_part_requests_job_idx` | no | orgId, jobCardId |
 | `job_part_requests` | `job_part_requests_requester_idx` | no | orgId, requestedBy |

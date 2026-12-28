@@ -90,7 +90,7 @@
 | ENT-CANNED-JOB-LINES | `canned_job_lines` | 17 | yes | yes | yes | yes | yes | yes | 1 | 0 |
 | ENT-QUALITY-CONTROL | `quality_control` | 19 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-JOB-SERVICE-MOVES | `job_service_moves` | 16 | yes | yes | yes | yes | yes | yes | — | 0 |
-| ENT-JOB-PART-REQUESTS | `job_part_requests` | 28 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-JOB-PART-REQUESTS | `job_part_requests` | 29 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-JOB-ASSIGNMENT-OFFERS | `job_assignment_offers` | 21 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-RECEPTION-QUEUE-ENTRIES | `reception_queue_entries` | 26 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-WAITING-ROOM-DISPLAYS | `waiting_room_displays` | 14 | yes | yes | yes | yes | yes | yes | — | 0 |

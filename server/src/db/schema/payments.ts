@@ -94,7 +94,7 @@ export const receipts = pgTable(
   }),
 )
 
-/** One of a workshop's Moyasar accounts (`drizzle/0218`). `id` is what
+/** One of a workshop's Moyasar accounts (`drizzle/0219`). `id` is what
  *  `gateway_payments.account_ref` names, and is in its notification address.
  *  A closed account takes no new payment and keeps its keys, so money already
  *  taken on it can still be read and refunded. */
@@ -134,7 +134,7 @@ export const cardAccounts = pgTable(
   }),
 )
 
-/** The account a branch's card payments go to (`drizzle/0218`). One row per
+/** The account a branch's card payments go to (`drizzle/0219`). One row per
  *  branch, `branch_id` being the branch itself; no account, no card payment. */
 export const branchCardAccounts = pgTable(
   'branch_card_accounts',

@@ -15,7 +15,7 @@
     "audited": 284,
     "withMoneyColumns": 88,
     "rlsEnabled": 304,
-    "columns": 5636
+    "columns": 5637
   },
   "entities": [
     {
@@ -23125,6 +23125,21 @@
           "presentational": false
         },
         {
+          "property": "partId",
+          "column": "part_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
           "property": "qty",
           "column": "qty",
           "type": "integer",
@@ -23292,6 +23307,14 @@
       ],
       "indexes": [
         {
+          "name": "job_part_requests_part_idx",
+          "unique": false,
+          "columns": [
+            "orgId",
+            "partId"
+          ]
+        },
+        {
           "name": "job_part_requests_org_code_idx",
           "unique": true,
           "columns": [
@@ -23360,6 +23383,30 @@
           ],
           "referencesTable": "job_cards",
           "referencesColumn": "id"
+        },
+        {
+          "name": "job_part_requests_part_fk",
+          "columns": [
+            "orgId",
+            "partId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "parts",
+              "column": "orgId"
+            },
+            {
+              "table": "parts",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "part_id"
+          ],
+          "referencesTable": "parts",
+          "referencesColumn": "id"
         }
       ],
       "tenantScoped": true,
@@ -23377,7 +23424,8 @@
       "relationshipsOut": [
         "REL-JOB-PART-REQUESTS-ORG-ID",
         "REL-JOB-PART-REQUESTS-BRANCH-ID",
-        "REL-JOB-PART-REQUESTS-JOB-CARD-ID"
+        "REL-JOB-PART-REQUESTS-JOB-CARD-ID",
+        "REL-JOB-PART-REQUESTS-PART-ID"
       ],
       "relationshipsIn": [],
       "rlsEnabled": true,
@@ -42211,7 +42259,7 @@
       "id": "ENT-CARD-ACCOUNTS",
       "property": "cardAccounts",
       "table": "card_accounts",
-      "description": "One of a workshop's Moyasar accounts (`drizzle/0218`). `id` is what `gateway_payments.account_ref` names, and is in its notification address. A closed account takes no new payment and keeps its keys, so money already taken on it can still be read and refunded.",
+      "description": "One of a workshop's Moyasar accounts (`drizzle/0219`). `id` is what `gateway_payments.account_ref` names, and is in its notification address. A closed account takes no new payment and keeps its keys, so money already taken on it can still be read and refunded.",
       "columns": [
         {
           "property": "id",
@@ -42665,7 +42713,7 @@
       "id": "ENT-BRANCH-CARD-ACCOUNTS",
       "property": "branchCardAccounts",
       "table": "branch_card_accounts",
-      "description": "The account a branch's card payments go to (`drizzle/0218`). One row per branch, `branch_id` being the branch itself; no account, no card payment.",
+      "description": "The account a branch's card payments go to (`drizzle/0219`). One row per branch, `branch_id` being the branch itself; no account, no card payment.",
       "columns": [
         {
           "property": "id",
@@ -56454,6 +56502,7 @@
         "REL-PARTS-BRANCH-ID"
       ],
       "relationshipsIn": [
+        "REL-JOB-PART-REQUESTS-PART-ID",
         "REL-JOURNAL-LINES-PART-ID",
         "REL-INVENTORY-MOVEMENTS-PART-ID",
         "REL-PART-BRANCH-STOCK-PART-ID",

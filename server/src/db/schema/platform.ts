@@ -66,7 +66,7 @@ export const integrations = pgTable(
     syncEnabled: boolean('sync_enabled').notNull().default(false),
     lastSyncAt: timestamp('last_sync_at', { withTimezone: true }),
     lastSyncOutcome: varchar('last_sync_outcome', { length: 16 }),
-    /* ── moved to `card_accounts` (`drizzle/0218`) and read by nothing here;
+    /* ── moved to `card_accounts` (`drizzle/0219`) and read by nothing here;
      *  kept so the release before it still runs during a deployment ── */
     cardPaymentsEnabled: boolean('card_payments_enabled').notNull().default(false),
     cardAccountRef: varchar('card_account_ref', { length: ULID_LENGTH }),

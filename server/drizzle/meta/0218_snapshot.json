@@ -5795,169 +5795,6 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public.branch_card_accounts": {
-      "name": "branch_card_accounts",
-      "schema": "",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "varchar(26)",
-          "primaryKey": true,
-          "notNull": true
-        },
-        "org_id": {
-          "name": "org_id",
-          "type": "varchar(26)",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "branch_id": {
-          "name": "branch_id",
-          "type": "varchar(26)",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "created_at": {
-          "name": "created_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        },
-        "updated_at": {
-          "name": "updated_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        },
-        "created_by": {
-          "name": "created_by",
-          "type": "varchar(26)",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "updated_by": {
-          "name": "updated_by",
-          "type": "varchar(26)",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "deleted_at": {
-          "name": "deleted_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "version": {
-          "name": "version",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "default": 1
-        },
-        "card_account_id": {
-          "name": "card_account_id",
-          "type": "varchar(26)",
-          "primaryKey": false,
-          "notNull": false
-        }
-      },
-      "indexes": {
-        "branch_card_accounts_branch_idx": {
-          "name": "branch_card_accounts_branch_idx",
-          "columns": [
-            {
-              "expression": "org_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "branch_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "branch_card_accounts_account_idx": {
-          "name": "branch_card_accounts_account_idx",
-          "columns": [
-            {
-              "expression": "org_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "card_account_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        }
-      },
-      "foreignKeys": {
-        "branch_card_accounts_org_id_organizations_id_fk": {
-          "name": "branch_card_accounts_org_id_organizations_id_fk",
-          "tableFrom": "branch_card_accounts",
-          "tableTo": "organizations",
-          "columnsFrom": [
-            "org_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
-        },
-        "branch_card_accounts_branch_fk": {
-          "name": "branch_card_accounts_branch_fk",
-          "tableFrom": "branch_card_accounts",
-          "tableTo": "branches",
-          "columnsFrom": [
-            "org_id",
-            "branch_id"
-          ],
-          "columnsTo": [
-            "org_id",
-            "id"
-          ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
-        },
-        "branch_card_accounts_account_fk": {
-          "name": "branch_card_accounts_account_fk",
-          "tableFrom": "branch_card_accounts",
-          "tableTo": "card_accounts",
-          "columnsFrom": [
-            "org_id",
-            "card_account_id"
-          ],
-          "columnsTo": [
-            "org_id",
-            "id"
-          ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
-    },
     "public.branches": {
       "name": "branches",
       "schema": "",
@@ -8224,247 +8061,6 @@
       },
       "compositePrimaryKeys": {},
       "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
-    },
-    "public.card_accounts": {
-      "name": "card_accounts",
-      "schema": "",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "varchar(26)",
-          "primaryKey": true,
-          "notNull": true
-        },
-        "org_id": {
-          "name": "org_id",
-          "type": "varchar(26)",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "branch_id": {
-          "name": "branch_id",
-          "type": "varchar(26)",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "created_at": {
-          "name": "created_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        },
-        "updated_at": {
-          "name": "updated_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        },
-        "created_by": {
-          "name": "created_by",
-          "type": "varchar(26)",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "updated_by": {
-          "name": "updated_by",
-          "type": "varchar(26)",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "deleted_at": {
-          "name": "deleted_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "version": {
-          "name": "version",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "default": 1
-        },
-        "name": {
-          "name": "name",
-          "type": "varchar(80)",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "credentials_sealed": {
-          "name": "credentials_sealed",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "credentials_digest": {
-          "name": "credentials_digest",
-          "type": "varchar(64)",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "credentials_updated_at": {
-          "name": "credentials_updated_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "secret_digest": {
-          "name": "secret_digest",
-          "type": "varchar(64)",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "payments_enabled": {
-          "name": "payments_enabled",
-          "type": "boolean",
-          "primaryKey": false,
-          "notNull": true,
-          "default": false
-        },
-        "checked_digest": {
-          "name": "checked_digest",
-          "type": "varchar(64)",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "health_ok": {
-          "name": "health_ok",
-          "type": "boolean",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "health_mode": {
-          "name": "health_mode",
-          "type": "varchar(8)",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "health_checked_at": {
-          "name": "health_checked_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "health_detail": {
-          "name": "health_detail",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "health_detail_ar": {
-          "name": "health_detail_ar",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "webhook_code": {
-          "name": "webhook_code",
-          "type": "varchar(12)",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "webhook_code_at": {
-          "name": "webhook_code_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "webhook_received_at": {
-          "name": "webhook_received_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "closed_at": {
-          "name": "closed_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "closed_by": {
-          "name": "closed_by",
-          "type": "varchar(26)",
-          "primaryKey": false,
-          "notNull": false
-        }
-      },
-      "indexes": {
-        "card_accounts_org_name_idx": {
-          "name": "card_accounts_org_name_idx",
-          "columns": [
-            {
-              "expression": "org_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "lower(\"name\")",
-              "asc": true,
-              "isExpression": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
-          "where": "\"card_accounts\".\"deleted_at\" IS NULL",
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "card_accounts_org_secret_idx": {
-          "name": "card_accounts_org_secret_idx",
-          "columns": [
-            {
-              "expression": "org_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "secret_digest",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
-          "where": "\"card_accounts\".\"secret_digest\" IS NOT NULL",
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        }
-      },
-      "foreignKeys": {
-        "card_accounts_org_id_organizations_id_fk": {
-          "name": "card_accounts_org_id_organizations_id_fk",
-          "tableFrom": "card_accounts",
-          "tableTo": "organizations",
-          "columnsFrom": [
-            "org_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {
-        "card_accounts_org_id_key": {
-          "name": "card_accounts_org_id_key",
-          "nullsNotDistinct": false,
-          "columns": [
-            "org_id",
-            "id"
-          ]
-        }
-      },
       "policies": {},
       "checkConstraints": {},
       "isRLSEnabled": false
@@ -23883,12 +23479,6 @@
           "primaryKey": false,
           "notNull": false
         },
-        "confirmed_by": {
-          "name": "confirmed_by",
-          "type": "varchar(26)",
-          "primaryKey": false,
-          "notNull": false
-        },
         "checked_at": {
           "name": "checked_at",
           "type": "timestamp with time zone",
@@ -23960,28 +23550,6 @@
           "concurrently": false,
           "method": "btree",
           "with": {}
-        },
-        "gateway_payments_account_idx": {
-          "name": "gateway_payments_account_idx",
-          "columns": [
-            {
-              "expression": "org_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "account_ref",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "where": "\"gateway_payments\".\"account_ref\" IS NOT NULL",
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
         }
       },
       "foreignKeys": {
@@ -23993,21 +23561,6 @@
             "org_id"
           ],
           "columnsTo": [
-            "id"
-          ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
-        },
-        "gateway_payments_account_fk": {
-          "name": "gateway_payments_account_fk",
-          "tableFrom": "gateway_payments",
-          "tableTo": "card_accounts",
-          "columnsFrom": [
-            "org_id",
-            "account_ref"
-          ],
-          "columnsTo": [
-            "org_id",
             "id"
           ],
           "onDelete": "restrict",
@@ -30167,6 +29720,12 @@
           "primaryKey": false,
           "notNull": false
         },
+        "part_id": {
+          "name": "part_id",
+          "type": "varchar(26)",
+          "primaryKey": false,
+          "notNull": false
+        },
         "qty": {
           "name": "qty",
           "type": "integer",
@@ -30236,6 +29795,28 @@
         }
       },
       "indexes": {
+        "job_part_requests_part_idx": {
+          "name": "job_part_requests_part_idx",
+          "columns": [
+            {
+              "expression": "org_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "part_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "where": "\"job_part_requests\".\"part_id\" is not null",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
         "job_part_requests_org_code_idx": {
           "name": "job_part_requests_org_code_idx",
           "columns": [
@@ -30343,6 +29924,21 @@
           "columnsFrom": [
             "org_id",
             "job_card_id"
+          ],
+          "columnsTo": [
+            "org_id",
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        },
+        "job_part_requests_part_fk": {
+          "name": "job_part_requests_part_fk",
+          "tableFrom": "job_part_requests",
+          "tableTo": "parts",
+          "columnsFrom": [
+            "org_id",
+            "part_id"
           ],
           "columnsTo": [
             "org_id",
@@ -61690,6 +61286,6 @@
     "tables": {},
     "columns": {}
   },
-  "id": "b5874172-f79c-4842-a4e3-63c01d0ca032",
+  "id": "9fbb2ad4-f30f-4aec-8a90-9aa798c79536",
   "prevId": "e11c70b2-ff4f-4379-b3df-d32f0daa3060"
 }
