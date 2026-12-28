@@ -8,7 +8,10 @@ import { arabic, renderWithProviders } from '../helpers/render'
  *
  *  The API sends the count as `vehicles` and the visit as the instant of the
  *  last job card. The screens print that instant as a date in the reader's
- *  language, on the workshop's calendar, and a dash when there was no visit. */
+ *  language, on the workshop's calendar, and a dash when there was no visit.
+ *
+ *  The Customers page is main's own screen and reads these from the customer
+ *  register; `customers-register.test.tsx` covers it there. */
 
 const h = vi.hoisted(() => ({ rows: [] as Record<string, unknown>[] }))
 
@@ -29,7 +32,6 @@ vi.mock('@/data/repository', async (importOriginal) => {
   }
 })
 
-const { Customers } = await import('@/screens/registry/Customers')
 const { CustomersList } = await import('@/screens/crm/CustomersList')
 
 /** Ten days ago at 22:30 UTC, which is 01:30 the NEXT day in Riyadh. */
@@ -48,7 +50,6 @@ beforeEach(() => {
 })
 
 const screens = [
-  { name: 'Customers', Screen: Customers, route: '/customers' },
   { name: 'CustomersList', Screen: CustomersList, route: '/customers-list' },
 ] as const
 
