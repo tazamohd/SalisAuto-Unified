@@ -17,7 +17,9 @@
  *  Drafting is gated on `hr:e`. Posting commits the month's payroll, so it is
  *  an approval: `hr:a`, the run's cost within the caller's ceiling, and a
  *  different person from everyone who created the run or edited it or its
- *  lines. A month after the organization's current one is refused, when the
+ *  lines. One exception, audited as such: an owner may post their own run when
+ *  no other active account could (no second owner, no HR account, and nobody
+ *  else given the approve grant). A month after the organization's current one is refused, when the
  *  run is created and again when it is posted.
  *
  *  **The ledger.** Posting a run also posts it to the general ledger, in the

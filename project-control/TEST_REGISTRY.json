@@ -12,14 +12,14 @@
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
     "suites": 1456,
-    "cases": 13915,
+    "cases": 13920,
     "byKind": {
       "INVENTORY_INTEGRITY": 516,
       "ACCESSIBILITY": 22,
       "E2E": 1006,
       "FINANCIAL_INTEGRITY": 990,
       "SECURITY": 366,
-      "UNIT_OR_API": 10209,
+      "UNIT_OR_API": 10214,
       "DATA_FIDELITY": 27,
       "CONTRACT": 779
     }
@@ -57820,6 +57820,7 @@
       "surface": "server",
       "describes": [
         "who may post a payroll run",
+        "a workshop where only the owner can post payroll",
         "the approval limit",
         "a month that has not started"
       ],
@@ -57830,11 +57831,16 @@
         "refuses someone who only edited a line, even after another person edited it again",
         "refuses someone who added a line and removed it again",
         "refuses a role with no approve grant on payroll",
+        "lets the owner post the run they prepared, once, and says so in the audit trail",
+        "does not mark a run someone else prepared as an exception",
+        "does not count an account that has expired or been deleted",
+        "needs the second person once another role is given the right to post",
+        "makes no exception for HR, who is held to a second person as before",
         "holds HR to its ceiling by what the month costs, not by the net after deductions",
         "is refused when the run is created and when a draft is moved to it",
         "is refused at posting for a run that already carries one"
       ],
-      "caseCount": 9,
+      "caseCount": 14,
       "touches": [
         {
           "method": null,
@@ -57860,6 +57866,11 @@
           "method": "DELETE",
           "path": "/api/v1/payroll/lines/:id",
           "norm": "payroll/lines/*"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/admin/rbac-matrix",
+          "norm": "admin/rbac-matrix"
         },
         {
           "method": "PATCH",

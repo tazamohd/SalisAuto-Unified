@@ -621,7 +621,7 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "VAT on invoices": "ضريبة القيمة المضافة على الفواتير",
   "Post this payroll run?": "ترحيل مسير الرواتب هذا؟",
   "Payroll month": "شهر الرواتب",
-  "Posting records the payroll in the accounts and cannot be undone. Someone other than the person who prepared the run must post it.": "يسجّل الترحيل الرواتب في الحسابات ولا يمكن التراجع عنه. يجب أن يرحّل المسير شخص غير الذي أعدّه.",
+  "Posting records the payroll in the accounts and cannot be undone. Someone other than the person who prepared the run must post it, unless that is the owner and nobody else can post payroll.": "يسجّل الترحيل الرواتب في الحسابات ولا يمكن التراجع عنه. يجب أن يرحّل المسير شخص غير الذي أعدّه، إلا إذا أعدّه المالك ولم يكن هناك من يستطيع ترحيل الرواتب غيره.",
   "This payroll month has not started yet. Choose the current month or an earlier one.": "لم يبدأ شهر الرواتب هذا بعد. اختر الشهر الحالي أو شهرًا سابقًا.",
   "Accounts": "الحسابات",
   "In the ledger": "في دفتر الأستاذ",
