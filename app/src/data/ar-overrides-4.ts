@@ -2311,4 +2311,5 @@ export const AR_OVERRIDES_4: Record<string, string> = {
   "Actions appear here as people work on this job card.": "تظهر الإجراءات هنا مع تقدّم العمل على بطاقة العمل هذه.",
   "Findings appear here once an inspection records them.": "تظهر الملاحظات هنا بعد أن يسجّلها الفحص.",
   "The job card could not be read, so its findings are not known.": "تعذّرت قراءة بطاقة العمل، لذا فإن ملاحظاتها غير معروفة.",
+  "Could not load": "تعذّر التحميل",
 }

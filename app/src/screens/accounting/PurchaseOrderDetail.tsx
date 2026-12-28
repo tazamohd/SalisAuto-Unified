@@ -32,6 +32,7 @@ import { DetailPage, type DetailSection, type DetailStat } from '@/components/sh
 import { MobileCardHeader, MobileCardRow } from '@/components/shell/MobileShell'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useRecord } from '@/data/useCollection'
+import { DeliveryBranch } from '@/components/ui/RecordLabel'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import {
   isLive,
@@ -281,18 +282,7 @@ export function PurchaseOrderDetail() {
             <Fact label={t('Received on')} value={order.receivedAt ? order.receivedAt.slice(0, 10) : '—'} code />
           </dl>
           <div className="flex flex-col gap-1">
-            <p className="text-[11px] font-semibold uppercase tracking-[.04em] text-muted">
-              {t('Deliver To')}
-            </p>
-            <p className="text-[13px] text-body">
-              {order.branchId ? (
-                <span className="font-mono" dir="ltr">
-                  {order.branchId}
-                </span>
-              ) : (
-                t('The order is not assigned to a branch.')
-              )}
-            </p>
+            <DeliveryBranch id={order.branchId} />
             <p className="text-[11px] text-muted">
               {t(
                 'The branch is the workshop the goods are delivered to. The order records the branch it belongs to; it holds no delivery address of its own.',
