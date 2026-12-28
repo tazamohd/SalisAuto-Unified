@@ -1,6 +1,7 @@
 import { useMemo, useState, type ReactNode } from 'react'
 import { useSearchParams } from 'react-router'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { isVatNumber, normalizeVatNumber } from '@contract/primitives'
 import { Alert } from '@/components/ui/Alert'
 import { NotAvailable } from '@/components/shell/NotAvailable'
 import { Button } from '@/components/ui/Button'
@@ -541,7 +542,7 @@ function NewBillDialog({ onClose }: { onClose: () => void }) {
   const vatDefault = defaultInputVat(vatFigures)
   const vatHalalas = vatTyped ? (vat.trim() ? toHalalas(vat) : 0) : vatDefault.halalas
   const vatWarning = zeroVatWarning({ ...vatFigures, vatHalalas })
-  const needsVatNumber = vatHalalas > 0 && !/^3\d{13}3$/.test(vatNumber.trim())
+  const needsVatNumber = vatHalalas > 0 && !isVatNumber(vatNumber)
   const valid =
     Boolean(supplierId) &&
     number.trim().length > 0 &&
@@ -567,7 +568,7 @@ function NewBillDialog({ onClose }: { onClose: () => void }) {
           dueDate,
           netHalalas,
           vatHalalas,
-          ...(vatNumber.trim() ? { supplierVatNumber: vatNumber.trim() } : {}),
+          ...(vatNumber.trim() ? { supplierVatNumber: normalizeVatNumber(vatNumber) ?? vatNumber.trim() } : {}),
           ...(purchaseOrderId ? { purchaseOrderId } : {}),
           expenseAccountCode: account,
           ...(notes.trim() ? { notes: notes.trim() } : {}),

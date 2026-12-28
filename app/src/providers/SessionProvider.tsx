@@ -895,8 +895,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       token: accessTokenRef.current,
     })
     if (!result.ok) {
-      const body = result.body as { error?: { message?: string } }
-      return { ok: false, message: body.error?.message ?? 'The impersonation could not be ended.' }
+      return { ok: false, message: errorMessage(result.body, 'The impersonation could not be ended.') }
     }
     clearSession('anonymous')
     return { ok: true }

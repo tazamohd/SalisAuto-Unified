@@ -92,7 +92,13 @@ const PRIORITY_ORDER: readonly string[] = ['low', 'medium', 'high', 'urgent']
  *  is the stage filter, in the URL as `?stage=`; board status is a field
  *  filter beside the technician, in the URL as `?status=`. Every count on
  *  the strip reads the list with every other filter applied, so a stage's
- *  number is the number of rows choosing it shows. */
+ *  number is the number of rows choosing it shows.
+ *
+ *  D2 · the six tiles are the workshop floor's own stages — the same six
+ *  `GET /reports/workshop` counts for the dashboard (`jobs.byStage`). A card
+ *  past the floor (`invoiced`/`closed`, or a delivered/cancelled row without
+ *  a recorded stage) sits on no tile, so the strip and the dashboard cannot
+ *  disagree about Delivery by counting a handed-back car. */
 export function JobCards() {
   const { t, language } = usePreferences()
   const { can, fieldHidden } = useSession()

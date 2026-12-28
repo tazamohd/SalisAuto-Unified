@@ -25,7 +25,10 @@ import { requirePermission } from '../security/permissions'
 
 function requireStaff(principal: Principal): void {
   if (principal.scope === 'self' || principal.scope === 'external') {
-    throw forbidden('System status is an administrator view.')
+    throw forbidden({
+      en: 'System status is an administrator view.',
+      ar: 'صفحة حالة النظام مخصصة لمسؤولي النظام.',
+    })
   }
 }
 

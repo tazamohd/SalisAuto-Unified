@@ -64,7 +64,10 @@ const MODULE = 'admin'
  *  of the matter, not the requester's to read mid-flight. */
 function requireStaff(principal: Principal): void {
   if (principal.scope === 'self' || principal.scope === 'external') {
-    throw forbidden('Erasure requests are an administrative view.')
+    throw forbidden({
+      en: 'Erasure requests are an administrative view.',
+      ar: 'صفحة طلبات محو البيانات مخصصة للإدارة.',
+    })
   }
 }
 

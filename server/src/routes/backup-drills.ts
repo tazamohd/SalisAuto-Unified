@@ -48,7 +48,10 @@ const MODULE = 'superadmin'
  *  a role with no grant at all is refused by the same path as everywhere else. */
 function requireOwner(principal: Principal): void {
   if (principal.role !== 'owner') {
-    throw forbidden("Restore-drill results are the business owner's to read and record.")
+    throw forbidden({
+      en: "Restore-drill results are the business owner's to read and record.",
+      ar: 'نتائج تمارين الاستعادة يطّلع عليها ويسجّلها مالك المنشأة فقط.',
+    })
   }
 }
 

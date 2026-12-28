@@ -70,7 +70,10 @@ async function riyadhToday(tx: Tx): Promise<string> {
 async function resolveBranch(tx: Tx, principal: Principal, requested: string | undefined | null): Promise<string> {
   if (principal.branchId) {
     if (requested && requested !== principal.branchId) {
-      throw forbidden('You can only act for your own branch.')
+      throw forbidden({
+        en: 'You can only act for your own branch.',
+        ar: 'يمكنك تنفيذ الإجراءات لفرعك فقط.',
+      })
     }
     return principal.branchId
   }

@@ -462,7 +462,7 @@ export async function correctEntry(
 ): Promise<Record<string, unknown>> {
   const before = await findOne(tx, entries(), id)
   if (String(before.userId) === principal.userId) {
-    throw forbidden(OWN_ENTRY.en, OWN_ENTRY)
+    throw forbidden(OWN_ENTRY)
   }
   const writer = WRITERS.timeClockEntries
   if (!writer) throw new Error('writer "timeClockEntries" is not registered')
@@ -498,7 +498,7 @@ export async function voidEntry(
 ): Promise<EntryRecord> {
   const before = (await findOne(tx, entries(), id)) as unknown as EntryRecord
   if (before.userId === principal.userId) {
-    throw forbidden(OWN_ENTRY.en, OWN_ENTRY)
+    throw forbidden(OWN_ENTRY)
   }
   if (before.status === 'voided') throw conflict('This time entry is already voided.')
   assertTransition('timeClockEntry', before.status, 'voided', { via: 'action', allowSame: false })
@@ -536,7 +536,7 @@ export async function decideLocationApproval(
 ): Promise<EntryRecord> {
   const before = (await findOne(tx, entries(), id)) as unknown as EntryRecord
   if (before.userId === principal.userId) {
-    throw forbidden(OWN_PUNCH.en, OWN_PUNCH)
+    throw forbidden(OWN_PUNCH)
   }
   if (before.approvalStatus === 'none') throw conflict('This punch does not need a location approval.')
   if (before.approvalStatus !== 'pending') throw conflict('This punch has already been decided.')

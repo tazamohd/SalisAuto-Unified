@@ -82,7 +82,13 @@ function assertIntakeOnly(principal: Principal, job: Record<string, unknown>, is
 }
 
 const intakeOnly = (principal: Principal) =>
-  forbidden(`The ${principal.role} role may only add arrival photos, while the job card is at check-in.`)
+  forbidden(
+    {
+      en: 'Your role may only add arrival photos, while the job card is at check-in.',
+      ar: 'لا يسمح دورك إلا بإضافة صور الوصول، وخلال مرحلة الاستقبال فقط.',
+    },
+    `The ${principal.role} role may only add arrival photos, while the job card is at check-in.`,
+  )
 
 /** The part of that rule an upload's own headers settle, so the route can
  *  refuse a video without first reading it. */

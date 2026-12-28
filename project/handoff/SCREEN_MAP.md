@@ -68,9 +68,8 @@ Legend: 🖥 desktop only · 📱 mobile only · 🖥📱 both.
 | **InvoiceDetail** | `/invoice-detail` | 🖥📱 `InvoiceDetail.dc.html` · `InvoiceDetail.Mobile.dc.html` | Full invoice — line items + totals + ZATCA |
 | **InvoicePreview** | `/invoice-preview` | 🖥📱 `InvoicePreview.dc.html` · `InvoicePreview.Mobile.dc.html` | PDF-style invoice preview |
 | **Invoices** | `/invoices` | 🖥📱 `Invoices.dc.html` · `Invoices.Mobile.dc.html` | Invoice ledger |
-| **JobCardDetail** | `/job-card-detail` | 🖥📱 `JobCardDetail.dc.html` · `JobCardDetail.Mobile.dc.html` | Alias for JobDetail |
+| **JobCardDetail** | `/job-card-detail` | 🖥📱 `JobCardDetail.dc.html` · `JobCardDetail.Mobile.dc.html` | Deep-dive on a single job card |
 | **JobCards** | `/job-cards` | 🖥📱 `JobCards.dc.html` · `JobCards.Mobile.dc.html` | List of active job cards |
-| **JobDetail** | `/job-detail` | 🖥📱 `JobDetail.dc.html` · `JobDetail.Mobile.dc.html` | Deep-dive on a single job |
 | **JournalEntries** | `/journal-entries` | 🖥📱 `JournalEntries.dc.html` · `JournalEntries.Mobile.dc.html` | Accounting — journal entries |
 | **KioskCheckIn** | `/kiosk-check-in` | 🖥 `KioskCheckIn.dc.html` | In-branch tablet for walk-ins |
 | **KnowledgeBase** | `/knowledge-base` | 🖥📱 `KnowledgeBase.dc.html` · `KnowledgeBase.Mobile.dc.html` | Knowledge base articles |
