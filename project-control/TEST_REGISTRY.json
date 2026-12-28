@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1412,
-    "cases": 13385,
+    "suites": 1413,
+    "cases": 13395,
     "byKind": {
       "INVENTORY_INTEGRITY": 504,
       "ACCESSIBILITY": 22,
-      "E2E": 1003,
+      "E2E": 1004,
       "FINANCIAL_INTEGRITY": 955,
       "SECURITY": 365,
-      "UNIT_OR_API": 9735,
+      "UNIT_OR_API": 9744,
       "DATA_FIDELITY": 27,
       "CONTRACT": 774
     }
@@ -1658,6 +1658,30 @@
           "method": "PATCH",
           "path": "/api/v1/appointments/${asked}",
           "norm": "appointments/*"
+        }
+      ],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-E2E-LIVE-BOARD-002-PHONE-SIGN-IN-SPEC-TS",
+      "file": "app/e2e/live/board-002-phone-sign-in.spec.ts",
+      "kind": "E2E",
+      "surface": "browser",
+      "describes": [],
+      "cases": [
+        "BOARD-002-phone-sign-in-refuses-a-wrong-code-and-opens-a-session-on-the-right-one"
+      ],
+      "caseCount": 1,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/api/v1/auth/register",
+          "norm": "auth/register"
+        },
+        {
+          "method": null,
+          "path": "/login",
+          "norm": "login"
         }
       ],
       "touchesRoles": []
@@ -9141,11 +9165,12 @@
         "says a wrong code under the field, in the catalogue wording",
         "offers no WhatsApp send in a build with no API, where nothing could deliver it",
         "links back to sign-in to change the number",
+        "pairs Change number and Verify with their Arabic, and ties the message to the field",
         "clears a rejected code so the next attempt starts empty",
         "throttles resend for a minute and announces the wait politely",
         "auto-submits the authenticator code"
       ],
-      "caseCount": 12,
+      "caseCount": 13,
       "touches": [
         {
           "method": null,
@@ -23679,9 +23704,17 @@
         "greys out a channel the server cannot carry and opens on one it can",
         "explains an unconfigured SMS provider and keeps the number editable",
         "localizes a refused code instead of displaying the server sentence",
+        "offers a new account on the phone tab too, as the board does",
+        "says a number is well formed as it is typed, tied to the field",
+        "turns into the code screen: its own title, one autofill field, no tabs",
+        "says a refused code under the field, empties it and puts the reader back in it",
+        "keeps a code the server never judged, so it can be sent again",
+        "does not send a short code",
+        "shows the wait as a clock and re-sends by the channel picked, without rewriting where the last code went",
+        "goes back to the number, kept for correcting",
         "renders the mobile flow and its validation in Arabic"
       ],
-      "caseCount": 8,
+      "caseCount": 16,
       "touches": [
         {
           "method": null,
@@ -23722,6 +23755,16 @@
           "method": null,
           "path": "/auth/providers",
           "norm": "auth/providers"
+        },
+        {
+          "method": null,
+          "path": "/register",
+          "norm": "register"
+        },
+        {
+          "method": null,
+          "path": "/find-a-garage",
+          "norm": "find-a-garage"
         }
       ],
       "touchesRoles": [
