@@ -54,6 +54,37 @@ The staging difference reported by the gap list is 3,079.89 − 580.00 = **2,499
 
 Run these as a read-only role (or inside `begin transaction read only`) against the staging database, one organization at a time, replacing `:org_id` with the organization's id. None of them writes. Keep the output with the change request.
 
+### 2.1 Staging reconciliation requirements (what the owner must provide)
+
+The 2,499.89 SAR difference (valuation 3,079.89 SAR / 307,989 halalas against ledger 1200 of 580 SAR / 58,000 halalas) stays **unattributed** until the following is done on staging. Nothing here has been executed by P1-2, and none of it may be run against production.
+
+**Access needed**
+
+- A **read-only** connection to the staging PostgreSQL database: a role holding SELECT on `parts`, `inventory_movements`, `journal_entries`, `journal_lines`, `chart_of_accounts` and `company_accounting_settings`, or the existing application role used inside `BEGIN TRANSACTION READ ONLY`. No owner/write/migration role, no service-account write key, no production credentials.
+- The staging **organization id** (`:org_id`) whose inventory screen shows 3,079.89 SAR, and confirmation of which account is mapped as the inventory account (role `inventory` in `ACCOUNT_ROLES`; `company_accounting_settings.inventory_account_id`, fallback code `1200`).
+- A named person to run the queries (owner, accountant or operator) and a change/request reference to attach the output to. The connection secret is entered by that person in their own environment; it is never pasted into this repository, a report, or a chat.
+- The organization's `fiscal_lock_date` (read with a small `SELECT org_id, fiscal_lock_date FROM company_accounting_settings WHERE org_id = :org_id`) so any later correction is posted in an open period.
+
+**Queries to run, in this order (all from section 2, read-only, one organization at a time)**
+
+1. **Q1** — the baseline: valuation, ledger 1200, the difference in halalas and the unpriced-stock part count. Confirm the staging figure reconciles to 307,989 − 58,000 = 249,989 halalas (2,499.89 SAR); if it differs, record the actual figures and date/time.
+2. **Q2** — parts with `on_hand` not explained by `inventory_movements` (`opening_stock_implied`, class R1) and unpriced stock (class R2/R3).
+3. **Q3** — `goods_receipt` entries that debited the inventory account, cross-checked to the part's `cost_halalas` (class R3/R4).
+4. **Q4** — non-transfer `inventory_movements` with no `inventory_movement` journal entry; separate before and after 10 November 2026 (class R7).
+5. **Q5** — soft-deleted parts that still carry movement or ledger history (class R6).
+6. **Q6** — flagged duplicate SKUs for the organization (class / PP2 pair `AUDIT-BP-01` / `audit-bp-01`); also run `npm run db:identity-collisions -- --json` (read-only) and keep its output for the organization.
+7. **JPR-01KW5E read** — `SELECT id, code, status, description, part_sku, qty, decided_by, decided_at, decision_note FROM job_part_requests WHERE code = 'JPR-01KW5E' AND org_id = :org_id;` (and the catalogue name for its SKU) so section 4's Option A/B decision is made on the live row, not on this report's summary.
+
+**Output that must be recorded with the change request**
+
+- Date/time in UTC, staging environment name, `:org_id`, database migration version (`SELECT * FROM schema_migrations ORDER BY id DESC LIMIT 1` or the deployment/commit shown by staging), and the queries as run.
+- Full result sets of Q1–Q6 (CSV/JSON; no customer/staff personal data is in these results — parts, stock, ledger and SKU/request rows only). Do not export broader tables.
+- A filled **attribution worksheet** (section 3.1) whose R-class rows add up to Q1's difference; any unexplained remainder is written as "unattributed" and blocks any correction.
+- The **owner decisions** recorded against that worksheet: (a) valuation policy — reconciliation-only or automatic revaluation (section 3.3); (b) the specific correction entries and the open period/accountant directing them; (c) JPR-01KW5E Option A or B (section 4); (d) the duplicate keeper and merge approval (section 5.2). None of these has been decided or executed yet.
+- Afterwards (only after owner approval), the correction transaction's audit record and a re-run of Q1 showing the remaining difference is explained by documented classes.
+
+**Not part of this reconciliation**: no database write, no migration, no cost backfill (PR #559 stays separate, section 6), no edit to a part's cost or historical journal entry, no change to `AUDIT-BP-01` / `audit-bp-01` or JPR-01KW5E, and no use of the shared PostgreSQL on 127.0.0.1:55432 that another session runs.
+
 ### Q1 — valuation against the ledger inventory account
 
 ```sql
