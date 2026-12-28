@@ -910,7 +910,6 @@ export const AR_OVERRIDES_4: Record<string, string> = {
   "A new code can be requested when the timer ends.": "يمكن طلب رمز جديد عند انتهاء العدّاد.",
   "A new code could not be sent. Try again.": "تعذّر إرسال رمز جديد. حاول مرة أخرى.",
   "A new code was issued in this build.": "أُصدر رمز جديد في هذه النسخة.",
-  "A suggestion to import your customers and vehicles from a spreadsheet would appear here. Suggestions are not generated yet.": "سيظهر هنا اقتراح باستيراد عملائك ومركباتك من ملف جدول بيانات. لا تُولَّد الاقتراحات بعد.",
   "Add at least one member, or skip this step.": "أضف عضوًا واحدًا على الأقل، أو تخطَّ هذه الخطوة.",
   "Add member": "إضافة عضو",
   "Branch and bays": "الفرع والمنصات",

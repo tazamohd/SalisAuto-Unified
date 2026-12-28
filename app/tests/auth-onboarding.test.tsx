@@ -154,7 +154,7 @@ describe('Onboarding', () => {
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1)
     expect(document.body.textContent).toContain('Welcome to SALIS AUTO')
     stepIs(1)
-    expect(screen.getByRole('button', { name: 'Back' })).toBeDisabled()
+    expect(screen.queryByRole('button', { name: 'Back' })).toBeNull()
     const stepper = screen.getByRole('list', { name: 'Workshop setup steps' })
     const items = within(stepper).getAllByRole('listitem')
     expect(items).toHaveLength(4)
@@ -181,22 +181,57 @@ describe('Onboarding', () => {
     expect(api.updateProfile).not.toHaveBeenCalled()
   })
 
-  it('states the format of the registration and VAT numbers as they are typed', async () => {
+  it('counts a number while it is typed, and calls it wrong only when it is', async () => {
     const user = userEvent.setup()
     mount()
-    expect(screen.queryByRole('alert')).toBeNull()
+    const cr = screen.getByLabelText('Commercial Registration')
+    const vat = screen.getByLabelText('VAT Number')
+    expect(vat).toHaveAccessibleDescription('15 digits, starting and ending with 3')
 
-    await user.type(screen.getByLabelText('Commercial Registration'), '123')
+    await user.type(cr, '123')
+    expect(cr).toHaveAccessibleDescription('3 / 10')
+    expect(screen.queryByRole('alert')).toBeNull()
+    await user.type(cr, '4567890')
+    expect(cr).toHaveAccessibleDescription('The number looks right.')
+    await user.type(cr, '1')
     expect(screen.getByRole('alert')).toHaveTextContent('The commercial registration is 10 digits.')
-    await user.clear(screen.getByLabelText('Commercial Registration'))
-    await user.type(screen.getByLabelText('Commercial Registration'), '1010123456')
-    expect(screen.queryByText('The commercial registration is 10 digits.')).toBeNull()
-
-    await user.type(screen.getByLabelText('VAT Number'), '123')
-    expect(screen.getByRole('alert')).toHaveTextContent('The VAT number is 15 digits, starting and ending with 3.')
-    await user.clear(screen.getByLabelText('VAT Number'))
-    await user.type(screen.getByLabelText('VAT Number'), '300000000000003')
+    expect(cr).toHaveAttribute('aria-invalid', 'true')
+    await user.type(cr, '{Backspace}')
     expect(screen.queryByRole('alert')).toBeNull()
+
+    await user.type(vat, '1')
+    expect(screen.getByRole('alert')).toHaveTextContent('The VAT number is 15 digits, starting and ending with 3.')
+    await user.clear(vat)
+    await user.type(vat, '30000000000000')
+    expect(vat).toHaveAccessibleDescription('14 / 15')
+    await user.type(vat, '3')
+    expect(vat).toHaveAccessibleDescription('The number looks right.')
+  })
+
+  it('takes Arabic digits, and a number pasted with spaces', async () => {
+    const user = userEvent.setup()
+    mount()
+    const cr = screen.getByLabelText('Commercial Registration')
+    await user.type(cr, '١٠١٠١٢٣٤٥٦')
+    expect(cr).toHaveValue('1010123456')
+    await user.clear(cr)
+    await user.click(cr)
+    await user.paste('1010 123-456')
+    expect(cr).toHaveValue('1010123456')
+  })
+
+  it('takes the reader to the number that stopped them, and to the title of a new step', async () => {
+    const user = userEvent.setup()
+    mount()
+    const vat = screen.getByLabelText('VAT Number')
+    await user.type(vat, '31')
+    await cont(user)
+    expect(vat).toHaveFocus()
+    expect(screen.getByRole('alert')).toHaveTextContent('The VAT number is 15 digits, starting and ending with 3.')
+    await user.clear(vat)
+    await cont(user)
+    stepIs(2)
+    expect(heading()).toHaveFocus()
   })
 
   it('fills the first step from what registration recorded, and writes back what is typed', async () => {
@@ -459,6 +494,8 @@ describe('Onboarding', () => {
     await user.click(screen.getByRole('button', { name: 'Skip' }))
     stepIs(4)
     expect(live.createStaff).not.toHaveBeenCalled()
+    expect(screen.getByRole('link', { name: 'Import customers and vehicles' })).toHaveAttribute('href', '/data-import-export')
+    expect(screen.getByRole('link', { name: 'Open e-invoicing settings' })).toHaveAttribute('href', '/zatca-settings')
   })
 
   it('reviews what was entered, admits nothing was stored, and finishes on the dashboard', async () => {
@@ -475,7 +512,9 @@ describe('Onboarding', () => {
     expect(document.body.textContent).toContain('Main Workshop')
     expect(screen.getByText(/nothing you entered was stored/)).toBeInTheDocument()
     expect(screen.queryByText('Workspace ready')).toBeNull()
-    expect(screen.getByRole('group', { name: 'Suggestion only · Not available yet' })).toBeInTheDocument()
+    expect(screen.getByRole('region', { name: 'Suggestion only' })).toHaveTextContent('saved as CSV')
+    /* Importing needs an account, so there is nowhere to send this reader yet. */
+    expect(screen.queryByRole('link', { name: 'Import customers and vehicles' })).toBeNull()
 
     await user.click(screen.getByRole('button', { name: 'Open dashboard' }))
     expect(await screen.findByText('Dashboard landed')).toBeInTheDocument()

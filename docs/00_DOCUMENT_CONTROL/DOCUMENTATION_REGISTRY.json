@@ -4897,8 +4897,8 @@
     {
       "path": "gov-access/REGISTER.md",
       "section": "gov-access",
-      "bytes": 500140,
-      "lines": 1190,
+      "bytes": 500350,
+      "lines": 1192,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,
@@ -9825,8 +9825,8 @@
     {
       "path": "tasks/08-customers-vehicles-and-crm.md",
       "section": "tasks",
-      "bytes": 48607,
-      "lines": 671,
+      "bytes": 51273,
+      "lines": 689,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,
