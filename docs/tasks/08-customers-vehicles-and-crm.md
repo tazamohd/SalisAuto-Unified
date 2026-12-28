@@ -369,7 +369,7 @@ Acceptance: Apply the shared board acceptance checklist below. Confirm identity 
 **CRM calendar opens on an old month**
 
 - Priority / suggested owner: P3 / Unassigned
-- Status: Open
+- Status: Built and checked; waiting for the owner to close
 - Workstream / phase: Live finding / Product correctness
 - Dependencies: REM-T00; REM-T18
 - Source: LIVE §D09
@@ -381,6 +381,14 @@ Acceptance: Apply the shared board acceptance checklist below. Confirm identity 
 Acceptance: Confirm intended calendar date policy; default to current month or prominently disclose pinned demo period. Verify next/previous navigation and timezone boundary behavior.
 
 - [ ] Evidence and closure disposition recorded.
+
+Evidence (2026-12-27, A015):
+- **Reproduced and fixed.** `/crmcalendar` opened on whichever month held the most tasks. It now opens on the current month by the workshop's own clock, with today marked and its tasks listed. In the demo build, whose tasks are all from July 2026, an empty month says so and offers "Go to July 2026".
+- **Navigation.** Previous, Next and a Today button, also across the turn of the year. A new task is offered the selected day, which starts as today.
+- **Two more faults found and fixed.**
+  1. The calendar read the first 25 tasks only, oldest first, so new tasks were missing in a workshop with more. It now reads them all.
+  2. On a phone, which has no grid to tap, only the first busy day of a month could be seen. The whole month is now listed day by day, and New Task is there too.
+- **Tests.** `app/tests/component/crm-calendar-feedback.test.tsx` covers the current month, 21:30 UTC on 31 July opening on August in Riyadh, the turn of the year, 230 tasks, and the phone list. Live, `app/e2e/live/live-d09-crm-calendar.spec.ts` adds 26 old tasks and one for today, and reads today's back after a reload and from a fresh session.
 
 ### API-005
 
@@ -554,7 +562,7 @@ Regression lane mapping from source §9:
 **Seeded customer and vehicle edits fail with missing IDs (Medium)**
 
 - Priority / suggested owner: P2 / Unassigned
-- Status: Open — release/source reproduction required
+- Status: Built and checked; waiting for the owner to close
 - Workstream / phase: Focused bug fix / Focused four-batch remediation
 - Dependencies: SAL-PARITY; SAL-D1
 - Source: FOCUSED SAL-05
@@ -564,6 +572,11 @@ Document-derived finding; source diagnoses and proposed regressions have not bee
 Acceptance: Fixture users see a product-level demo refusal/disabled explanation; no implementation-only ID error. Live unchanged and changed edits succeed with a valid server ID, persist after reload, and stale versions are rejected without overwriting newer data.
 
 - [ ] Evidence and closure disposition recorded.
+
+Evidence (2026-12-27, A015):
+- **Not reproduced on current code.** In the demo build, saving a seeded customer or vehicle says that the build shows demo data and saving needs the workshop's server. The "no id" message stays only as a guard behind it.
+- **On a real server** both edits go by the server's id and survive a reload, and an edit made from an old version is refused without overwriting the newer one.
+- **Tests, all passing.** `SAL-05-seeded-fixture-edit-uses-demo-boundary-copy` (`app/e2e/sal-batch-1.spec.ts`), and `SAL-05-live-customer-edit-persists-by-server-id-and-refuses-stale-version` and its vehicle twin (`app/e2e/live/sal-write-integrity.spec.ts`). No code changed for this card.
 
 <details><summary>Preserved source scope, implementation notes and regression evidence requirements</summary>
 
@@ -592,7 +605,7 @@ Regression lane mapping from source §9:
 **Registration consent has no legal links (Medium)**
 
 - Priority / suggested owner: P2 / Unassigned
-- Status: Open — release/source reproduction required
+- Status: Built and checked; waiting for the owner to close
 - Workstream / phase: Focused bug fix / Focused four-batch remediation
 - Dependencies: SAL-PARITY
 - Source: FOCUSED SAL-17
@@ -602,6 +615,11 @@ Document-derived finding; source diagnoses and proposed regressions have not bee
 Acceptance: Both legal links are keyboard accessible and navigate to the named documents; consent remains required; clicking a link does not check the box; no nested interactive control.
 
 - [ ] Evidence and closure disposition recorded.
+
+Evidence (2026-12-27, A015):
+- **The links were already there.** Staff and customer registration both link to `/terms-conditions` and `/privacy-policy`, beside the consent box and not inside it. Opening a document does not tick the box, and consent stays required.
+- **Fixed here.** A screen reader announced the box as "I have read and agree to the" and stopped. Its name now includes both documents.
+- **Tests.** `app/tests/component/registration-legal-links.test.tsx` covers both forms; `SAL-17-staff-and-customer-registration-expose-working-legal-links` (`app/e2e/sal-batch-3.spec.ts`) covers the staff form in a browser.
 
 <details><summary>Preserved source scope, implementation notes and regression evidence requirements</summary>
 
