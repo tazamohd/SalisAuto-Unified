@@ -26,6 +26,7 @@ import type { Database } from '../db/client'
 import type { Tx } from '../db/tenant'
 import { withAuthPlane } from './context'
 import type { AuthConfig } from './config'
+import { ApiError } from '../http/errors'
 
 export const OTP_LENGTH = 6
 
@@ -106,6 +107,10 @@ export interface OtpTransport {
    *  would throw `TransportUnavailable` without attempting anything; omitted
    *  means the transport carries every channel it is configured for. */
   canSend?(channel: OtpChannel, via?: PhoneDelivery): boolean
+  /** Throws when this environment may not message `destination` at all — a test
+   *  environment held to its list of numbers. Omitted, any destination may be
+   *  tried. `send` refuses the same ones; this is how a caller asks first. */
+  assertRecipient?(channel: OtpChannel, destination: string): void
   /** The person entered the code sent to `destination` correctly. Lets a
    *  code-delivery provider (Twilio Verify) mark its verification approved.
    *  Optional, advisory, and must never throw: `reportCodeUsed` calls it
@@ -131,13 +136,23 @@ export class TransportUnavailable extends Error {
 }
 
 /** Refuses up front, before anything is written, when no provider could carry a
- *  code on `channel`. Callers that write a challenge and then send — the send
+ *  code on `channel`, or when this environment may not message `destination`
+ *  (null: not a usable address, which the caller answers itself). Callers that write a challenge and then send — the send
  *  must stay outside the transaction, since a live send opens its own ledger
- *  transaction on the pool — use this so a deployment with no provider does not
+ *  transaction on the pool — use this so a refusal known in advance does not
  *  leave behind a challenge whose `created_at` starts the resend cooldown for a
- *  code that was never sent. */
-export function assertCanDeliver(transport: OtpTransport, channel: OtpChannel, via?: PhoneDelivery): void {
-  if (canDeliver(transport, channel, via)) return
+ *  code that was never sent, and hides the reason behind "too soon" on the next
+ *  press. */
+export function assertCanDeliver(
+  transport: OtpTransport,
+  channel: OtpChannel,
+  destination: string | null,
+  via?: PhoneDelivery,
+): void {
+  if (canDeliver(transport, channel, via)) {
+    if (destination !== null) transport.assertRecipient?.(channel, destination)
+    return
+  }
   const what = channel === 'sms' && via ? via : channel
   throw new TransportUnavailable(
     `No messaging provider on this deployment can deliver ${what} codes. ` +
@@ -145,8 +160,23 @@ export function assertCanDeliver(transport: OtpTransport, channel: OtpChannel, v
   )
 }
 
+/** Whether a code could reach `destination` on `channel`: a provider carries
+ *  the channel and this environment may message that address. The same answer
+ *  `assertCanDeliver` gives, for callers that report it instead of refusing.
+ *  Null (no usable address) is false. */
+export function canDeliverTo(transport: OtpTransport, channel: OtpChannel, destination: string | null): boolean {
+  if (destination === null) return false
+  try {
+    assertCanDeliver(transport, channel, destination)
+    return true
+  } catch (error) {
+    if (error instanceof TransportUnavailable || error instanceof ApiError) return false
+    throw error
+  }
+}
+
 /** Whether `transport` has a provider to try for `channel` (and, for a phone,
- *  `via`). The same test `assertCanDeliver` refuses on, as a boolean. */
+ *  `via`). Says nothing about a particular destination. */
 export function canDeliver(transport: OtpTransport, channel: OtpChannel, via?: PhoneDelivery): boolean {
   return transport.configured && transport.canSend?.(channel, via) !== false
 }

@@ -1,10 +1,12 @@
 /** The frame of the customer approval page: its header, and the page shown when
  *  a link has no estimate behind it. */
+import { Link } from 'react-router'
 import { Card } from '@/components/ui/Card'
 import { Icon } from '@/components/ui/Icon'
 import { StatusChip } from '@/components/ui/StatusChip'
 import { EmptyState } from '@/components/ui/States'
 import { usePreferences } from '@/providers/PreferencesProvider'
+import { useSession } from '@/providers/SessionProvider'
 
 /** Who the page is from, and whose estimate it is. */
 export function Header({ estimate }: { estimate?: { cust: string; veh: string } }) {
@@ -47,6 +49,10 @@ export function Header({ estimate }: { estimate?: { cust: string; veh: string } 
  *  lines, no totals, no controls. */
 export function MissingEstimateLink({ id }: { id?: string }) {
   const { t } = usePreferences()
+  const { can } = useSession()
+  /* Staff reach this page from the menu with nothing chosen: they are told how
+   * to choose an estimate, not to ask an advisor for a link. */
+  const staff = can('estimates', 'e')
   return (
     <div className="mx-auto flex max-w-[1180px] animate-fade-up flex-col gap-4 motion-reduce:animate-none">
       <Header />
@@ -54,10 +60,21 @@ export function MissingEstimateLink({ id }: { id?: string }) {
         <EmptyState
           icon="FileQuestion"
           title={t('No estimate attached')}
-          description={t(
-            'This link does not point at an estimate. Ask your advisor to send you a new link with the estimate attached.',
-          )}
+          description={
+            staff
+              ? t('Open an estimate to send it to the customer or take their approval at the counter.')
+              : t(
+                  'This link does not point at an estimate. Ask your advisor to send you a new link with the estimate attached.',
+                )
+          }
         />
+        {staff ? (
+          <p className="mt-2 text-center text-sm">
+            <Link to="/estimates" className="inline-flex min-h-11 items-center font-semibold text-salis-blue">
+              {t('Go to estimates')}
+            </Link>
+          </p>
+        ) : null}
         {id ? (
           <p className="mt-1 text-center text-[11px] text-muted" dir="ltr">
             {id}
