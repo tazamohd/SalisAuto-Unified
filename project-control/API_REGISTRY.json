@@ -13972,6 +13972,7 @@
       ],
       "capability": "CAP-IDENTITY",
       "tests": [
+        "TS-APP-E2E-LIVE-BOARD-002-PHONE-SIGN-IN-SPEC-TS",
         "TS-APP-TESTS-REGISTER-LIVE-TEST-TSX",
         "TS-SERVER-TESTS-AUTH-TEST-ACCOUNT-TEST-TS",
         "TS-SERVER-TESTS-AUTH-TEST-TS",
