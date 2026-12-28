@@ -29,18 +29,18 @@ Every link below is derived from a real identifier — a permission module, a ta
 | OBJ-THROUGHPUT | CAP-WORKSHOP | FR-WORKSHOP-001 | 32 | 318 | 12 | 51 | 0 | 183 |
 | OBJ-RETENTION | CAP-CUSTOMERS | FR-CUSTOMERS-001 | 3 | 34 | 9 | 5 | 4 | 89 |
 | OBJ-THROUGHPUT | CAP-VEHICLES | FR-VEHICLES-001 | 13 | 135 | 11 | 19 | 0 | 70 |
-| OBJ-MARGIN | CAP-INVENTORY | FR-INVENTORY-001 | 6 | 75 | 9 | 13 | 9 | 53 |
+| OBJ-MARGIN | CAP-INVENTORY | FR-INVENTORY-001 | 6 | 75 | 9 | 13 | 11 | 54 |
 | OBJ-MARGIN | CAP-PROCUREMENT | FR-PROCUREMENT-001 | 4 | 40 | 8 | 17 | 8 | 36 |
 | OBJ-CASH | CAP-BILLING | FR-BILLING-001 | 4 | 66 | 9 | 13 | 0 | 120 |
 | OBJ-CASH | CAP-ACCOUNTING | FR-ACCOUNTING-001 | 29 | 253 | 5 | 43 | 0 | 94 |
-| OBJ-CAPACITY | CAP-HR | FR-HR-001 | 12 | 171 | 10 | 22 | 24 | 70 |
+| OBJ-CAPACITY | CAP-HR | FR-HR-001 | 12 | 171 | 10 | 23 | 24 | 70 |
 | OBJ-RETENTION | CAP-CRM | FR-CRM-001 | 9 | 114 | 7 | 30 | 0 | 42 |
 | OBJ-VISIBILITY | CAP-REPORTING | FR-REPORTING-001 | 0 | 5 | 10 | 18 | 0 | 5 |
 | OBJ-CONTROL | CAP-GOVERNANCE | FR-GOVERNANCE-001 | 7 | 72 | 10 | 8 | 4 | 20 |
 | OBJ-RETENTION | CAP-PORTALS | FR-PORTALS-001 | 0 | 19 | 14 | 42 | 0 | 16 |
 | OBJ-THROUGHPUT | CAP-AI | FR-AI-001 | 6 | 51 | 6 | 22 | 0 | 22 |
-| OBJ-CONTROL | CAP-PLATFORM | FR-PLATFORM-001 | 13 | 243 | 14 | 59 | 0 | 167 |
-| OBJ-CONTROL | CAP-IDENTITY | FR-IDENTITY-001 | 0 | 47 | 0 | 30 | 0 | 56 |
+| OBJ-CONTROL | CAP-PLATFORM | FR-PLATFORM-001 | 13 | 243 | 14 | 59 | 0 | 170 |
+| OBJ-CONTROL | CAP-IDENTITY | FR-IDENTITY-001 | 0 | 51 | 0 | 30 | 0 | 59 |
 | OBJ-RETENTION | CAP-WEBSITE | FR-WEBSITE-001 | 0 | 2 | 0 | 43 | 0 | 6 |
 | OBJ-RETENTION | CAP-CUSTOMERAPP | FR-CUSTOMERAPP-001 | 0 | 30 | 0 | 11 | 0 | 21 |
 | OBJ-VISIBILITY | CAP-DESIGNSYSTEM | FR-DESIGNSYSTEM-001 | 0 | 0 | 0 | 28 | 0 | **0** |
@@ -70,7 +70,7 @@ The honest part of a traceability matrix is the list of links that do not exist.
 
 A capability with endpoints but no linked suite is a real gap. A capability with **no endpoints** — the website, the design system, the feature map — is linked through the screen registry’s end-to-end coverage instead, which is the appropriate evidence for a surface with no API behind it.
 
-### Endpoints with no linked test (4 of 1675)
+### Endpoints with no linked test (4 of 1679)
 
 Linkage is by normalised path — parameters and literal ids wildcarded on both sides — and by HTTP method where the spec states one. A test that exercises an endpoint indirectly, through a golden path or a wrapper that hides the path, will not match, so this over-reports. It is still the right number to drive down.
 

@@ -33,10 +33,13 @@ function assertWholeOrganization(principal: Principal): void {
   /* Drafting and posting write pay: not for a role that cannot read it, even
    * when an organization grants it the edit. */
   if (fieldHidden('Employee salary', principal.role)) {
-    throw forbidden('Your role cannot see salaries, so it cannot draft or post a payroll run.', { en: 'Your role cannot see salaries, so it cannot draft or post a payroll run.', ar: 'دورك لا يطّلع على الرواتب، لذا لا يمكنه إعداد مسير الرواتب أو ترحيله.' })
+    throw forbidden({ en: 'Your role cannot see salaries, so it cannot draft or post a payroll run.', ar: 'دورك لا يطّلع على الرواتب، لذا لا يمكنه إعداد مسير الرواتب أو ترحيله.' })
   }
   if (principal.scope === 'all' || principal.scope === 'platform') return
-  throw forbidden('A payroll run covers every branch. Only an account with access to all branches can draft or post it.')
+  throw forbidden({
+    en: 'A payroll run covers every branch. Only an account with access to all branches can draft or post it.',
+    ar: 'يشمل مسير الرواتب كل الفروع، لذا لا يُعدّه أو يرحّله إلا حساب له صلاحية على جميع الفروع.',
+  })
 }
 
 async function loadRun(tx: Tx, ref: string, options: { forUpdate?: boolean } = {}): Promise<PayrollRunRecord> {

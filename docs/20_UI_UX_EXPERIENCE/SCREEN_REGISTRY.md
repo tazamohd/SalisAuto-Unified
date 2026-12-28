@@ -7,7 +7,7 @@
 
 # Screen registry
 
-**Status:** GENERATED (a view over a registry this documentation does not own) · **Sources as of:** 2026-12-27
+**Status:** GENERATED (a view over a registry this documentation does not own) · **Sources as of:** 2026-12-28
 
 `project-control/MASTER_REGISTRY.json` is built by `app/scripts/build-registry.mjs` from the screen sources and the design bundle. This document is a reading of it, not a second copy — the numbers below change when that registry is rebuilt, never when someone edits this file.
 
@@ -15,34 +15,34 @@
 
 | Measure | Count | Of |
 | --- | --- | --- |
-| Registered capabilities | 474 | — |
-| Product screens | 405 | 474 |
-| Reference-only | 28 | 474 |
-| Rendered | 474 | 474 |
-| Placeholder | 0 | 474 |
-| Data-backed (live API) | 361 | 474 |
-| Mock-only (design fixtures) | 0 | 474 |
-| No backend collection yet | 1 | 474 |
-| End-to-end covered | 474 | 474 |
-| Content-asserted (not just routed) | 474 | 474 |
-| Has a loading state | 351 | 474 |
-| Has an error state | 344 | 474 |
-| Has an empty state | 354 | 474 |
-| Arabic verified | 474 | 474 |
+| Registered capabilities | 475 | — |
+| Product screens | 406 | 475 |
+| Reference-only | 28 | 475 |
+| Rendered | 475 | 475 |
+| Placeholder | 0 | 475 |
+| Data-backed (live API) | 362 | 475 |
+| Mock-only (design fixtures) | 0 | 475 |
+| No backend collection yet | 1 | 475 |
+| End-to-end covered | 475 | 475 |
+| Content-asserted (not just routed) | 475 | 475 |
+| Has a loading state | 352 | 475 |
+| Has an error state | 345 | 475 |
+| Has an empty state | 355 | 475 |
+| Arabic verified | 475 | 475 |
 | RTL hazards | 0 | — |
-| Tablet verified | 474 | 474 |
+| Tablet verified | 475 | 475 |
 | Golden paths passing | 23 of 23 | — |
 
 ## The gap this table is really showing
 
-Every screen renders and every screen has an end-to-end assertion on its content. But **1 of 474 product screens are not yet connected to the API** (1 with no backend collection, 0 on design fixtures), and only 474 are tablet-verified. "Rendered and asserted" is a real achievement and it is not the same as "wired to production data" — conflating the two is how a project reports itself ready and then discovers the last third of the work.
+Every screen renders and every screen has an end-to-end assertion on its content. But **1 of 475 product screens are not yet connected to the API** (1 with no backend collection, 0 on design fixtures), and only 475 are tablet-verified. "Rendered and asserted" is a real achievement and it is not the same as "wired to production data" — conflating the two is how a project reports itself ready and then discovers the last third of the work.
 
 ## By surface
 
 | Surface | Screens | Data-backed | In navigation |
 | --- | --- | --- | --- |
 | auth | 30 | 14 | 0 |
-| app | 348 | 317 | 93 |
+| app | 349 | 318 | 94 |
 | call-center | 2 | 2 | 2 |
 | customer-app | 11 | 11 | 0 |
 | portal | 9 | 9 | 4 |
@@ -62,7 +62,7 @@ Every screen renders and every screen has an end-to-end assertion on its content
 | CAP-PROCUREMENT | 17 | 17 | 17 | 17 | 17 | 17 |
 | CAP-BILLING | 13 | 12 | 12 | 12 | 12 | 13 |
 | CAP-ACCOUNTING | 43 | 42 | 42 | 42 | 42 | 43 |
-| CAP-HR | 22 | 20 | 20 | 20 | 20 | 22 |
+| CAP-HR | 23 | 21 | 21 | 21 | 21 | 23 |
 | CAP-CRM | 30 | 25 | 25 | 25 | 25 | 30 |
 | CAP-REPORTING | 18 | 18 | 18 | 18 | 18 | 18 |
 | CAP-GOVERNANCE | 8 | 8 | 8 | 8 | 8 | 8 |

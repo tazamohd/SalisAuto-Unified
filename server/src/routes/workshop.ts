@@ -122,7 +122,10 @@ export function registerWorkshopRoutes(app: FastifyInstance, deps: RouteDeps): v
     /* And only advisors and managers (and the owner) close by hand: the QC
      * inspector holds `a` to pass QC, not to sign the job off. */
     if (parsed.data.to === 'closed' && !mayCloseJobByHand(principal.role)) {
-      throw forbidden('Only an advisor or a manager can close a job card by hand.')
+      throw forbidden({
+        en: 'Only an advisor or a manager can close a job card by hand.',
+        ar: 'لا يغلق بطاقة العمل يدويًا إلا مستشار خدمة أو مدير.',
+      })
     }
     const { id } = request.params as { id: string }
 
@@ -208,7 +211,10 @@ export function registerWorkshopRoutes(app: FastifyInstance, deps: RouteDeps): v
   app.get('/workshop/check-in-policy', async (request) => {
     const principal = principalOf(request)
     if (principal.scope === 'self' || principal.scope === 'external') {
-      throw forbidden('Workshop check-in policy is read by workshop staff.')
+      throw forbidden({
+        en: 'Workshop check-in policy is read by workshop staff.',
+        ar: 'سياسة استقبال المركبات في الورشة متاحة لموظفي الورشة فقط.',
+      })
     }
     requirePermission(principal, 'jobcards', 'v')
 

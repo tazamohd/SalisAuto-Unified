@@ -17,8 +17,9 @@
  *
  *  The account is one no other spec in this lane signs in as, and the factor is
  *  removed again in `afterAll`, so a run that fails in the middle cannot leave
- *  the lane's other accounts behind a second factor. The app has no screen to
- *  enrol an authenticator yet, so enrolment goes through the API.
+ *  the lane's other accounts behind a second factor. Enrolment goes through the
+ *  API: the profile page's own card has its component test
+ *  (`tests/two-step-sign-in.test.tsx`), and this spec is about signing in.
  *
  *  The API under test must be started with `AUTH_ENCRYPTION_KEY` set to 32
  *  bytes (64 hex characters): without it every `/auth/2fa` route answers 503

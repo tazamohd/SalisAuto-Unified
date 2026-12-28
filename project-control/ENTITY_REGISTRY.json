@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-27",
+  "generatedAt": "2026-12-28",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -65132,6 +65132,7 @@
       "rlsEnabled": true,
       "tests": [
         "TS-APP-TESTS-HR-FIXTURE-TEST-TSX",
+        "TS-APP-TESTS-HR-LEAVE-REQUESTS-TEST-TSX",
         "TS-APP-TESTS-HR-ROSTER-WEEK-TEST-TS",
         "TS-APP-TESTS-READ-EMPTY-STATES-TEST-TSX",
         "TS-SERVER-TESTS-DATA-IMPORT-TEST-TS",
@@ -65469,7 +65470,9 @@
         "REL-PAYROLL-LINES-PAYROLL-RUN-ID"
       ],
       "rlsEnabled": true,
-      "tests": []
+      "tests": [
+        "TS-APP-TESTS-HR-REPORTS-TEST-TSX"
+      ]
     },
     {
       "id": "ENT-PAYROLL-LINES",
@@ -75050,6 +75053,7 @@
         "TS-APP-TESTS-COMPONENT-STAGEPROGRESSBAR-TEST-TSX",
         "TS-APP-TESTS-UNIT-GENERATED-TABLES-TEST-TS",
         "TS-SERVER-TESTS-COLLECTIONS-CRM-BULK-TEST-TS",
+        "TS-SERVER-TESTS-HTTP-CONTEXT-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-09-TEST-TS"
       ]
     },
@@ -80538,6 +80542,7 @@
         "TS-APP-E2E-QUADRANTS-NOTIFICATIONSETTINGS-SPEC-TS",
         "TS-APP-TESTS-COMPONENT-NOTIFICATIONS-LIVE-SEAM-TEST-TSX",
         "TS-APP-TESTS-SETTINGS-SYSTEM-SETTINGS-TEST-TSX",
+        "TS-APP-TESTS-TECHNICIAN-ONE-MENU-TEST-TSX",
         "TS-SERVER-TESTS-COVERAGE-DASHBOARD-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-04-TEST-TS"
       ]

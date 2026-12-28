@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-27",
+  "generatedAt": "2026-12-28",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -48,10 +48,10 @@
   ],
   "totals": {
     "capabilities": 18,
-    "screensMapped": 474,
-    "screensTotal": 474,
-    "endpointsMapped": 1675,
-    "endpointsTotal": 1675
+    "screensMapped": 475,
+    "screensTotal": 475,
+    "endpointsMapped": 1679,
+    "endpointsTotal": 1679
   },
   "capabilities": [
     {
@@ -894,6 +894,8 @@
         "BR-INVENTORY-checkReservationRelease",
         "BR-INVENTORY-movementDelta",
         "BR-INVENTORY-nextMovingAverageCost",
+        "BR-INVENTORY-partNameKey",
+        "BR-INVENTORY-partRequestDescriptionMatches",
         "BR-INVENTORY-shelfDraw",
         "BR-INVENTORY-STOCK_ACCOUNT",
         "BR-INVENTORY-stockMovementPosting"
@@ -1673,9 +1675,10 @@
         "API-PATCH-TRAINING-SESSIONS-ID-ENROLMENTS-ENROLMENTID",
         "API-GET-WORKSHOP-TECHNICIANS-BOARD"
       ],
-      "screenCount": 22,
+      "screenCount": 23,
       "screens": [
         "D-HRPayroll",
+        "D-HRReports",
         "D-TechnicianKB",
         "D-Technicians",
         "D-TechnicianSchedule",
@@ -1698,7 +1701,7 @@
         "F-144",
         "F-208"
       ],
-      "dataBackedScreens": 20,
+      "dataBackedScreens": 21,
       "entities": [
         "employees",
         "leaveRequests",
@@ -2711,7 +2714,7 @@
       "objective": "OBJ-CONTROL",
       "gate": "with no permission module of its own — the identity plane is pre-authorization, and its routes are gated by the caller holding their own session",
       "objectiveName": "Keep financial control auditable",
-      "endpointCount": 47,
+      "endpointCount": 51,
       "endpoints": [
         "API-GET-AUTH-2FA",
         "API-POST-AUTH-2FA-CONFIRM",
@@ -2752,6 +2755,10 @@
         "API-GET-AUTH-SESSIONS",
         "API-DELETE-AUTH-SESSIONS-ID",
         "API-POST-AUTH-SESSIONS-REVOKE-ALL",
+        "API-GET-AUTH-SIGN-IN-NUMBER",
+        "API-POST-AUTH-SIGN-IN-NUMBER-CONFIRM",
+        "API-POST-AUTH-SIGN-IN-NUMBER-REMOVE",
+        "API-POST-AUTH-SIGN-IN-NUMBER-REQUEST-CODE",
         "API-POST-AUTH-SOCIAL-PROVIDER",
         "API-POST-AUTH-SSO-CALLBACK",
         "API-POST-AUTH-SSO-START",

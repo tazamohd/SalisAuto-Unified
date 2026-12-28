@@ -37,7 +37,10 @@ const FINAL: readonly FleetPortalDecisionKind[] = ['approved', 'declined']
  *  customer, a driver, a manager whose fleet row is gone — is refused. */
 async function ownFleet(tx: Tx): Promise<FleetRow> {
   const row = await repo.findOwnFleet(tx)
-  if (!row) throw forbidden('This account is not a fleet portal manager.')
+  if (!row) throw forbidden({
+    en: 'This account is not a fleet portal manager.',
+    ar: 'هذا الحساب ليس حساب مدير أسطول.',
+  })
   return row
 }
 

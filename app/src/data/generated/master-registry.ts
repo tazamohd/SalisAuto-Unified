@@ -1345,6 +1345,25 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "featureMapSource": null
   },
   {
+    "screenId": "D-HRReports",
+    "name": "HRReports",
+    "title": "HRReports",
+    "route": "/hr-reports",
+    "surface": "app",
+    "shell": "AppShell",
+    "module": "hr",
+    "category": "PRODUCT",
+    "domain": "admin",
+    "owner": "—",
+    "mobileType": "B-responsive",
+    "status": "PRODUCTION_READY",
+    "flags": [],
+    "inNav": true,
+    "designSource": null,
+    "designMobileSource": null,
+    "featureMapSource": null
+  },
+  {
     "screenId": "D-Index",
     "name": "Index",
     "title": "Index",
