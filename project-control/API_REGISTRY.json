@@ -21014,6 +21014,7 @@
       "audited": true,
       "capability": "CAP-CRM",
       "tests": [
+        "TS-APP-E2E-LIVE-LIVE-D09-CRM-CALENDAR-SPEC-TS",
         "TS-SERVER-TESTS-COLLECTIONS-CRM-BULK-TEST-TS",
         "TS-SERVER-TESTS-COLLECTIONS-TEST-TS",
         "TS-SERVER-TESTS-CRM-FLEET-TEST-TS",
