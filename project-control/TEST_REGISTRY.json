@@ -11,17 +11,17 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1411,
-    "cases": 13368,
+    "suites": 1410,
+    "cases": 13360,
     "byKind": {
       "INVENTORY_INTEGRITY": 504,
       "ACCESSIBILITY": 22,
-      "E2E": 1002,
-      "FINANCIAL_INTEGRITY": 956,
+      "E2E": 1003,
+      "FINANCIAL_INTEGRITY": 959,
       "SECURITY": 365,
-      "UNIT_OR_API": 9719,
+      "UNIT_OR_API": 9712,
       "DATA_FIDELITY": 27,
-      "CONTRACT": 773
+      "CONTRACT": 768
     }
   },
   "suites": [
@@ -2310,6 +2310,30 @@
       "touchesRoles": [
         "qc"
       ]
+    },
+    {
+      "id": "TS-APP-E2E-LIVE-LIVE-D09-CRM-CALENDAR-SPEC-TS",
+      "file": "app/e2e/live/live-d09-crm-calendar.spec.ts",
+      "kind": "E2E",
+      "surface": "browser",
+      "describes": [],
+      "cases": [
+        "LIVE-D09-crm-calendar-opens-on-today-with-every-task"
+      ],
+      "caseCount": 1,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/api/v1/crm/tasks",
+          "norm": "crm/tasks"
+        },
+        {
+          "method": null,
+          "path": "/crmcalendar",
+          "norm": "crmcalendar"
+        }
+      ],
+      "touchesRoles": []
     },
     {
       "id": "TS-APP-E2E-LIVE-RA6-ESTIMATE-CREATE-SEND-SPEC-TS",
@@ -11733,7 +11757,12 @@
         "CustomerFeedback"
       ],
       "cases": [
-        "opens on the month that holds tasks and places each on its due day",
+        "opens on the current month, not on the month with the most tasks (LIVE-D09)",
+        "takes the month from the workshop clock, not from UTC",
+        "pages across the turn of the year in both directions",
+        "shows tasks past the first page of the list",
+        "lists every day of the month on a phone, where there is no grid to tap",
+        "places each task on its due day",
         "offers New Task now the collection is writable, and still links to the list",
         "creates a task through the writable collection, pre-filled on the day in view",
         "pages to the next month on demand",
@@ -11744,7 +11773,7 @@
         "folds the category ratings into the stored comment so none is dropped",
         "shows an honest empty state when there is no completed service"
       ],
-      "caseCount": 10,
+      "caseCount": 15,
       "touches": [
         {
           "method": null,
@@ -13764,7 +13793,6 @@
       "cases": [
         "bills a job card at the approved estimate, discount included",
         "names no estimate for a job card that has none approved",
-        "sends a buyer VAT number typed in Arabic digits as ASCII",
         "refuses the screen to a role that may not raise invoices",
         "refuses a draft that names no customer",
         "opens with one empty line and 0.00 SAR, and refuses to save it that way (P0-3)",
@@ -13773,7 +13801,7 @@
         "refuses a percentage the server could not take exactly",
         "shows the server refusal on the form when the draft is refused"
       ],
-      "caseCount": 10,
+      "caseCount": 9,
       "touches": [
         {
           "method": null,
@@ -13799,6 +13827,10 @@
         "prints the invoice and the totals the server computed",
         "prints the invoice’s own lines",
         "says the invoice was not found when the register holds no such row",
+        "opens the full credit note for this invoice from the Credit note button",
+        "drafts and issues the full credit note against this invoice",
+        "keeps the draft when the issue is refused and retries that same draft, never drafting a second",
+        "lets the draft left by a refused issue be cancelled, touching neither the invoice nor a second draft",
         "shows the load error when the invoice cannot be read",
         "marks a duplicate, names the invoice it repeats, and says how it is put right",
         "says nothing about duplicates or lateness when the server says neither",
@@ -13806,7 +13838,7 @@
         "shows the server\\'s refusal in Arabic to an Arabic reader",
         "leaves a draft due today alone"
       ],
-      "caseCount": 9,
+      "caseCount": 13,
       "touches": [
         {
           "method": null,
@@ -17050,35 +17082,6 @@
       ]
     },
     {
-      "id": "TS-APP-TESTS-COMPONENT-REGISTRATION-NUMBER-DIGITS-TEST-TSX",
-      "file": "app/tests/component/registration-number-digits.test.tsx",
-      "kind": "UNIT_OR_API",
-      "surface": "app",
-      "describes": [
-        "Organization profile, in Arabic on a phone",
-        "the shared VAT form field"
-      ],
-      "cases": [
-        "is showing the Arabic labels and messages",
-        "accepts either Arabic digit script and sends ASCII",
-        "shows the existing messages for a wrong number, and does not save it",
-        "reads Arabic digits as they are typed instead of dropping them",
-        "sends a partner’s VAT and CR numbers as ASCII"
-      ],
-      "caseCount": 5,
-      "touches": [
-        {
-          "method": null,
-          "path": "/invoice-create",
-          "norm": "invoice-create"
-        }
-      ],
-      "touchesRoles": [
-        "owner",
-        "customer"
-      ]
-    },
-    {
       "id": "TS-APP-TESTS-COMPONENT-REGISTRY-BOARDS-TEST-TSX",
       "file": "app/tests/component/registry-boards.test.tsx",
       "kind": "UNIT_OR_API",
@@ -18134,10 +18137,9 @@
         "whatever the user types wins, and keeps winning when the net changes",
         "a VAT typed as zero is the user’s call, warned about and still recordable",
         "records the figure the form shows: the default is what the server receives",
-        "takes a VAT number typed in Arabic digits, and records it as ASCII",
         "records the standard rate the same way, when no order is linked"
       ],
-      "caseCount": 9,
+      "caseCount": 8,
       "touches": [],
       "touchesRoles": [
         "accountant"
@@ -23979,12 +23981,11 @@
       "cases": [
         "fills the English trade name from the organization the registration created",
         "saves the identity through PATCH /organization and moves on",
-        "saves numbers typed in Arabic digits as ASCII",
         "stays on step one and says why when the server refuses",
         "does not call the server with a malformed VAT number",
         "offers a retry when the organization cannot be read"
       ],
-      "caseCount": 6,
+      "caseCount": 5,
       "touches": [],
       "touchesRoles": [
         "owner"
@@ -25832,12 +25833,11 @@
       ],
       "cases": [
         "posts the account to the registration route and opens workshop setup for the new owner",
-        "sends a commercial registration typed in Arabic digits as ASCII",
         "takes a new fleet to its own screen, not to workshop setup",
         "sends one request when the form is submitted twice",
         "shows the refusal when the address already has an account"
       ],
-      "caseCount": 5,
+      "caseCount": 4,
       "touches": [
         {
           "method": null,
@@ -30922,27 +30922,6 @@
       ]
     },
     {
-      "id": "TS-PACKAGES-CONTRACT-TEST-REGISTRATION-NUMBERS-TEST-TS",
-      "file": "packages/contract/test/registration-numbers.test.ts",
-      "kind": "CONTRACT",
-      "surface": "contract",
-      "describes": [
-        "the VAT registration number rule",
-        "the commercial registration number rule",
-        "where the rule is used"
-      ],
-      "cases": [
-        "refuses with the message it always had",
-        "refuses with the message it always had",
-        "takes a missing value for what it is",
-        "hands a route the ASCII form, and still lets a number be cleared",
-        "does not let a recorded number that is not in its stored form onto a CSR"
-      ],
-      "caseCount": 5,
-      "touches": [],
-      "touchesRoles": []
-    },
-    {
       "id": "TS-PACKAGES-CONTRACT-TEST-REPAIR-GUIDE-TEST-TS",
       "file": "packages/contract/test/repair-guide.test.ts",
       "kind": "CONTRACT",
@@ -31658,12 +31637,11 @@
         "returns a key to \"not configured\" on DELETE, audited, and only with the module’s edit grant",
         "cannot clear another organization’s value",
         "lets the owner record the VAT and CR numbers, and GET /organization reads them back",
-        "stores ASCII digits when the numbers were typed in Arabic ones",
         "refuses a malformed VAT number rather than stamping it on invoices",
         "refuses a branch manager (admin view only) and a technician",
         "changes only the caller’s own organization"
       ],
-      "caseCount": 8,
+      "caseCount": 7,
       "touches": [
         {
           "method": "GET",
@@ -35394,7 +35372,6 @@
         "lists the queue for the platform, and only for the platform",
         "keeps the registration out of a customer-portal login",
         "refuses a number another organization already holds, in both languages, on the CR field",
-        "is the same number in Arabic digits, so the second registration is still refused",
         "says nothing about who holds the number",
         "accepts a different number from the other organization",
         "lets an organization resubmit its own registration with its own number",
@@ -35417,7 +35394,7 @@
         "does not take a verified holder\\u2019s number away",
         "makes exactly one of two simultaneous submissions the holder"
       ],
-      "caseCount": 42,
+      "caseCount": 41,
       "touches": [
         {
           "method": "POST",
@@ -53456,7 +53433,6 @@
         "a second run changes 0 rows",
         "matches by VAT number when the file has no Odoo id, and never duplicates",
         "matches by name and phone when there is neither an id nor a VAT number",
-        "stores a VAT and a CR number written in Arabic digits as ASCII",
         "flags a payment term and an account it cannot find, and leaves them empty",
         "keeps the mirrored name of a partner that is a customer’s, and still enriches it",
         "re-imports a partner that was deleted since, instead of failing on its stale index row",
@@ -53466,7 +53442,7 @@
         "a real run needs admin:c: the accountant may check a file but only the owner commits it",
         "writes an audit row per record, tagged as an import, and one for the batch"
       ],
-      "caseCount": 32,
+      "caseCount": 31,
       "touches": [],
       "touchesRoles": [
         "owner",
@@ -54049,12 +54025,11 @@
         "does the same for a supplier, Arabic name included",
         "is invisible to another organization",
         "stores identification and the National Address, and refuses a VAT number that fails the 15-digit rule",
-        "stores a VAT and a CR number typed in Arabic digits as ASCII",
         "refuses an override account of the wrong type and an edit of a mirrored field",
         "needs the module of each side its kind covers",
         "resolves a partner id and an F1-04 customer id alike"
       ],
-      "caseCount": 9,
+      "caseCount": 8,
       "touches": [
         {
           "method": "POST",
