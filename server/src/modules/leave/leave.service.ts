@@ -12,6 +12,7 @@ import { writeAudit } from '../../audit/audit'
 import type { Principal, Tx } from '../../db/tenant'
 import type { RequestMeta } from '../../http/context'
 import { conflict, notFound } from '../../http/errors'
+import { requireDifferentApprover } from '../../security/permissions'
 import { assertTransition } from '../../writers/writers'
 import * as repo from './leave.repository'
 import type { LeaveRow } from './leave.repository'
@@ -22,12 +23,15 @@ export type { LeaveRow } from './leave.repository'
 export type AuditMeta = Partial<RequestMeta>
 
 /** Loads a request that may still be decided. A cross-tenant request is
- *  invisible under RLS and 404s; one already approved or rejected conflicts. */
-async function loadDecidable(tx: Tx, ref: string): Promise<LeaveRow> {
+ *  invisible under RLS and 404s; one already approved or rejected conflicts.
+ *  Nobody decides their own leave: it is the employee's request whoever typed
+ *  it in, so the test is whose record it is, not who created the row. */
+async function loadDecidable(tx: Tx, principal: Principal, ref: string): Promise<LeaveRow> {
   const row = await repo.findLiveLeaveForUpdate(tx, ref)
   if (!row) throw notFound('Leave request')
   if (row.status === 'approved') throw conflict('This leave request is already approved.')
   if (row.status === 'rejected') throw conflict('This leave request is already rejected.')
+  requireDifferentApprover(principal, await repo.leaveEmployeeUserId(tx, row.employeeId))
   return row
 }
 
@@ -40,7 +44,7 @@ export async function approveLeaveRequest(
   note: string | undefined,
   meta: AuditMeta = {},
 ): Promise<LeaveRow> {
-  const before = await loadDecidable(tx, id)
+  const before = await loadDecidable(tx, principal, id)
   /* After `loadDecidable`'s "already approved/rejected" 409s, so those keep
    * their words; the table refuses anything else (a legacy status). */
   assertTransition('leaveRequest', before.status, 'approved', { allowSame: false })
@@ -73,7 +77,7 @@ export async function rejectLeaveRequest(
   reason: string,
   meta: AuditMeta = {},
 ): Promise<LeaveRow> {
-  const before = await loadDecidable(tx, id)
+  const before = await loadDecidable(tx, principal, id)
   assertTransition('leaveRequest', before.status, 'rejected', { allowSame: false })
   const after = await repo.recordLeaveDecision(tx, before.id, before.version, {
     status: 'rejected',

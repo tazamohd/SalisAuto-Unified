@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 import { Icon } from '@/components/ui/Icon'
 import { Input } from '@/components/ui/Input'
-import { Money, parseSar } from '@/components/ui/Money'
+import { MaybeHiddenMoney } from '@/components/ui/Money'
 import { ErrorState } from '@/components/ui/States'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
@@ -67,7 +67,7 @@ export function Estimates() {
     { header: 'Estimate #', cell: (e) => e.id, code: true },
     { header: 'Customer', cell: (e) => e.cust },
     { header: 'Vehicle', cell: (e) => e.veh },
-    { header: 'Amount', cell: (e) => <Money sar={parseSar(e.amount)} className="font-semibold" /> },
+    { header: 'Amount', cell: (e) => <MaybeHiddenMoney amount={e.amount} className="font-semibold" /> },
     { header: 'Status', cell: (e) => statusBadge(e.status) },
   ]
 
@@ -89,7 +89,7 @@ export function Estimates() {
               <MobileCardRow>{e.cust}</MobileCardRow>
               <MobileCardRow>{e.veh}</MobileCardRow>
               <MobileCardRow label={t('Amount')}>
-                <Money sar={parseSar(e.amount)} className="font-semibold text-heading" />
+                <MaybeHiddenMoney amount={e.amount} className="font-semibold text-heading" />
               </MobileCardRow>
             </>
           )}
@@ -127,7 +127,7 @@ export function Estimates() {
             <MobileCardRow>{e.cust}</MobileCardRow>
             <MobileCardRow>{e.veh}</MobileCardRow>
             <MobileCardRow label={t('Amount')}>
-              <Money sar={parseSar(e.amount)} className="font-semibold text-heading" />
+              <MaybeHiddenMoney amount={e.amount} className="font-semibold text-heading" />
             </MobileCardRow>
           </>
         )}

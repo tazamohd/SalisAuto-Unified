@@ -6,7 +6,6 @@ import { Card } from '@/components/ui/Card'
 import { Button } from '@/components/ui/Button'
 import { Icon } from '@/components/ui/Icon'
 import { PageHeader } from '@/components/ui/PageHeader'
-import { StatusChip } from '@/components/ui/StatusChip'
 import { Input } from '@/components/ui/Input'
 import { Select } from '@/components/ui/Select'
 import { Money, SummaryRow } from '@/components/ui/Money'
@@ -374,11 +373,7 @@ export function InvoiceCreateForm({ prefill }: { prefill?: JobPrefill }) {
             {saved?.id ?? t('Number assigned on save')}
           </span>
         }
-      >
-        <StatusChip tone="progress" icon={<Icon name="ShieldCheck" size={14} />}>
-          {t('ZATCA Ready')}
-        </StatusChip>
-      </PageHeader>
+      />
 
       {/* Where the draft's lines came from, when the screen was opened from a
           card: the estimate the customer approved, or the honest absence of
@@ -848,7 +843,7 @@ export function InvoiceCreateForm({ prefill }: { prefill?: JobPrefill }) {
                 <p className="font-action text-xs font-bold text-heading">{t('Tax Invoice')}</p>
               </div>
               <p className="text-xs leading-[1.5] text-muted">
-                {t('ZATCA-compliant e-invoice. Scan the QR to verify with the tax authority.')}
+                {t('The invoice number, QR code and ZATCA status are set when the invoice is issued.')}
               </p>
               <div className="mt-1 flex flex-col gap-1 border-t border-border pt-2 text-xs">
                 {/* The registration a document is actually issued under is

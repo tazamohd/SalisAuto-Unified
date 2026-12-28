@@ -51,6 +51,10 @@ export type AuditAction =
   /** A job card that stayed at one stage past the garage's threshold was
    *  flagged to managers (`jobs/stuck-jobs.ts`). Once per stay. */
   | 'escalate'
+  /** A manager moved a job card past an incomplete check-in or inspection
+   *  (`jobTransitionBody.exception`). Beside the `transition` row, with its own
+   *  reason, so every waived gate can be searched for. */
+  | 'override'
   | 'seed'
   /** One bulk import (BLK-013 wave 2, pack AH): the batch as one row, beside
    *  the per-record `create` rows it made (each with `source: 'import'`). */

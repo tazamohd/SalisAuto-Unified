@@ -45,6 +45,14 @@ export async function countFindingsAwaitingCheck(tx: Tx, jobCardId: string): Pro
   return Number(row?.n ?? 0)
 }
 
+/** The category and item of every live finding on the card, each once. */
+export function listRecordedPoints(tx: Tx, jobCardId: string) {
+  return tx
+    .selectDistinct({ category: inspectionFindings.category, item: inspectionFindings.item })
+    .from(inspectionFindings)
+    .where(and(eq(inspectionFindings.jobCardId, jobCardId), isNull(inspectionFindings.deletedAt)))
+}
+
 /** Estimates on the card that are approved and carry the customer's signature. */
 export async function countApprovedSignedEstimates(tx: Tx, jobCardId: string): Promise<number> {
   const [row] = await tx
@@ -85,6 +93,21 @@ export async function countLiveTimers(tx: Tx, jobCardId: string): Promise<number
       ),
     )
   return Number(timers?.n ?? 0)
+}
+
+/** What the card already says of its check-in. */
+export async function findIntake(tx: Tx, jobCardId: string) {
+  const [job] = await tx
+    .select({
+      odometerKm: jobCards.odometerKm,
+      fuelEighths: jobCards.fuelEighths,
+      complaint: jobCards.complaint,
+      reportedIssues: jobCards.reportedIssues,
+    })
+    .from(jobCards)
+    .where(eq(jobCards.id, jobCardId))
+    .limit(1)
+  return job
 }
 
 /** Holds on the card not yet released. */

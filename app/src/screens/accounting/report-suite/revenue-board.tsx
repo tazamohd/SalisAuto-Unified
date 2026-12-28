@@ -82,8 +82,9 @@ export function RevenueBoardView({ summary }: { summary: InvoiceSummary }) {
             <dd className="m-0 text-end"><Money halalas={summary.paidHalalas} /></dd>
             <dt className="text-body">{t('Outstanding')}</dt>
             <dd className="m-0 text-end"><Money halalas={summary.outstandingHalalas} /></dd>
-            <dt className="text-body">{t('Output VAT')}</dt>
-            <dd className="m-0 text-end"><Money halalas={summary.vatHalalas} /></dd>
+            {/* Net of credit and debit notes, as the VAT return is; without them it is only the invoices' VAT. */}
+            <dt className="text-body">{summary.outputVatHalalas == null ? t('VAT on invoices') : t('Output VAT')}</dt>
+            <dd className="m-0 text-end"><Money halalas={summary.outputVatHalalas ?? summary.vatHalalas} /></dd>
             {summary.period ? (
               <>
                 <dt className="text-body">{t('Debit notes')}</dt>

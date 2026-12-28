@@ -13,7 +13,8 @@ import { ErrorState, Loading } from '@/components/ui/States'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { useCollection, type RowOf } from '@/data/useCollection'
-import { isLive } from '@/data/repository'
+import { callCenterApi, isLive } from '@/data/repository'
+import { FollowUps } from '@/screens/call-center/inbox/FollowUps'
 import { CrmTaskFormModal } from './CrmTaskFormModal'
 import { PRIORITY_TONE, STATUS_TONE, Tone } from './shared'
 
@@ -42,6 +43,11 @@ export function CRMTasks() {
 
   if (isError) return <Card className="p-6"><ErrorState description={error?.message} onRetry={() => void refetch()} /></Card>
 
+  /* Calls that are owed a follow-up are work for the same person, so they are
+   * listed with the tasks. The panel hides itself from a role without the
+   * call log, and a demo build has no queue to read. */
+  const followUps = callCenterApi !== null ? <FollowUps /> : null
+
   const columns: Column<CrmTask>[] = [
     {
       header: 'Task',
@@ -62,6 +68,7 @@ export function CRMTasks() {
     return (
       <>
         <MobilePageHeader icon="CheckSquare" title={t('CRM Tasks')} subtitle={t('CRM')} />
+        {followUps}
         <ChipGroup label={t('Status')}>
           {(['all', 'todo', 'in_progress', 'done'] as const).map((option) => {
             const count = option === 'all' ? tasks.length : tasks.filter((x) => x.status === option).length
@@ -110,6 +117,7 @@ export function CRMTasks() {
         }
       />
       <CrmTaskFormModal open={creating} onClose={() => setCreating(false)} />
+      {followUps}
 
       <ChipGroup label={t('Status')}>
         {(['all', 'todo', 'in_progress', 'done'] as const).map((option) => {

@@ -5,7 +5,7 @@
  *  through two people who are not the technician:
  *
  *    requested ──approve──▶ approved ──issue──▶ issued
- *        └──────decline──▶ declined
+ *        └──────decline──▶ declined ◀──decline──┘ (approved, not yet issued)
  *
  *  - **The approver** is whoever holds a role the organization lists under
  *    `inventory.partRequestApproverRoles` (D-096). A new organization starts
@@ -34,7 +34,11 @@ export const JOB_PART_REQUEST_STATUS_TRANSITIONS: Readonly<
   Record<JobPartRequestStatus, readonly JobPartRequestStatus[]>
 > = {
   requested: ['approved', 'declined'],
-  approved: ['issued'],
+  /* An approved request that turns out to be wrong — its words and its SKU
+   * name different parts, so it can never be issued — is declined by the same
+   * approver rule and with the same reason as a waiting one. Approving holds
+   * no stock, so there is no reservation to release. */
+  approved: ['issued', 'declined'],
   declined: [],
   issued: [],
 }
@@ -107,3 +111,19 @@ export const jobPartRequestRow = z.object({
   createdAt: z.string().nullable(),
 })
 export type JobPartRequestRow = z.infer<typeof jobPartRequestRow>
+
+/** One part issued to a job (`GET /jobs/:id/issued-parts`): the request, and
+ *  how many of its units no approved estimate line covers. Zero means the
+ *  quote covers it; anything above it may go unbilled. No price. */
+export const issuedPartRow = jobPartRequestRow.extend({ notOnEstimateQty: z.number().nonnegative() })
+export type IssuedPartRow = z.infer<typeof issuedPartRow>
+
+/** What an approver or a storekeeper should know before acting on an open
+ *  request. Warnings only: neither refuses the action. */
+export const jobPartRequestWarnings = z.object({
+  /** The job has no approved estimate, so the part may never be billed. */
+  noApprovedEstimate: z.boolean(),
+  /** Codes of the job's other open or issued requests for the same SKU. */
+  duplicateCodes: z.array(z.string()),
+})
+export type JobPartRequestWarnings = z.infer<typeof jobPartRequestWarnings>

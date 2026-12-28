@@ -9,7 +9,8 @@
  *     the partner's kind covers — `customers` for a customer, `procurement`
  *     (the supplier directory's module) for a vendor, both for `both` — and,
  *     on a kind change, on the sides of the old kind too. The generic router
- *     has already admitted the caller on one of the two;
+ *     has already admitted the caller on one of the two. A supplier's bank
+ *     details alone may be changed on `accounting:e` instead;
  *   - a partner that mirrors a customer or supplier keeps that side in its
  *     kind, and its mirrored fields (name, phone, e-mail; the supplier's
  *     Arabic name) are edited on the customer or supplier, never here;
@@ -27,6 +28,8 @@
  */
 import { and, eq, isNull, ne, or } from 'drizzle-orm'
 import {
+  PARTNER_FIELD_ACCESS,
+  fieldHidden,
   partnerCreate,
   partnerIsCustomer,
   partnerIsVendor,
@@ -36,9 +39,10 @@ import {
   type ModuleId,
 } from '@salis/contract'
 import { chartOfAccounts, partners, paymentTerms } from '../db/schema'
-import type { Tx } from '../db/tenant'
-import { badRequest, conflict } from '../http/errors'
-import { requirePermission } from '../security/permissions'
+import type { Principal, Tx } from '../db/tenant'
+import { badRequest, conflict, forbidden } from '../http/errors'
+import { maySetBankAlone } from '../security/partner-bank'
+import { holdsAny, requirePermission } from '../security/permissions'
 import type { Writer } from './writers'
 
 const bilingual = (en: string, ar: string) => conflict(en, { en, ar })
@@ -49,6 +53,36 @@ function modulesOfKind(kind: string | null | undefined): ModuleId[] {
   if (partnerIsCustomer(kind)) modules.push('customers')
   if (partnerIsVendor(kind)) modules.push('procurement')
   return modules
+}
+
+const FIELD_REFUSALS = {
+  accounting: {
+    en: 'Your role cannot set a partner’s ledger account, payment term or credit limit.',
+    ar: 'لا يسمح دورك بتحديد حساب الأستاذ أو شرط الدفع أو الحد الائتماني للشريك.',
+  },
+  registration: {
+    en: 'Your role cannot set a partner’s VAT or commercial registration number.',
+    ar: 'لا يسمح دورك بتحديد الرقم الضريبي أو رقم السجل التجاري للشريك.',
+  },
+  customerKind: {
+    en: 'Your role cannot change the kind of customer, which decides how its invoices are settled.',
+    ar: 'لا يسمح دورك بتغيير نوع العميل، فهو يحدد طريقة تسوية فواتيره.',
+  },
+  bank: {
+    en: 'Your role cannot set a partner’s bank details.',
+    ar: 'لا يسمح دورك بتحديد البيانات البنكية للشريك.',
+  },
+} satisfies Record<keyof typeof PARTNER_FIELD_ACCESS, { en: string; ar: string }>
+
+/** Refuses a body that names a field this role may not set, whatever value it
+ *  carries: comparing with the stored value would tell the caller what it is. */
+function assertMaySetFields(principal: Principal, value: Record<string, unknown>): void {
+  for (const group of Object.keys(PARTNER_FIELD_ACCESS) as (keyof typeof PARTNER_FIELD_ACCESS)[]) {
+    const access = PARTNER_FIELD_ACCESS[group]
+    if (!access.fields.some((field) => value[field] !== undefined)) continue
+    const hidden = 'unlessHidden' in access && fieldHidden(access.unlessHidden, principal.role)
+    if (hidden || !holdsAny(principal, access.write)) throw forbidden(FIELD_REFUSALS[group])
+  }
 }
 
 const ACCOUNT_OVERRIDES = [
@@ -97,7 +131,10 @@ export const PARTNER_WRITERS: Record<string, Writer> = {
       const kind = String(value.kind ?? existing?.kind)
 
       const needed = new Set([...modulesOfKind(kind), ...modulesOfKind(existing?.kind as string | undefined)])
-      for (const module of needed) requirePermission(principal, module, existing ? 'e' : 'c')
+      const bankAlone =
+        existing !== undefined && existing !== null && partnerIsVendor(String(existing.kind)) && maySetBankAlone(principal, input)
+      if (!bankAlone) for (const module of needed) requirePermission(principal, module, existing ? 'e' : 'c')
+      assertMaySetFields(principal, value)
 
       if (existing?.customerId && !partnerIsCustomer(kind)) {
         throw badRequest('This partner is a customer’s; its kind must stay customer or both.', 'kind')

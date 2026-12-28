@@ -342,9 +342,9 @@ export function PartDetail({
         <KpiCard
           label={t('Sell price')}
           labelEn="Sell price"
-          value={<Money halalas={price} bare />}
+          value={price === null ? '—' : <Money halalas={price} bare />}
           context={
-            cost !== null && price > 0 ? `${t('margin')} ${Math.round(((price - cost) * 100) / price)}%` : t('SAR')
+            price === null ? t('Not shown for your role') : cost !== null && price > 0 ? `${t('margin')} ${Math.round(((price - cost) * 100) / price)}%` : t('SAR')
           }
         />
       </div>

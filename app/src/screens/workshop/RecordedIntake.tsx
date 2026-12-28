@@ -4,6 +4,7 @@ import { usePreferences } from '@/providers/PreferencesProvider'
 import { BELONGING_KEYS, BELONGING_LABEL, FUEL_LABEL } from './check-in-options'
 import { DATE_TIME, formatDate } from '@/lib/format'
 import { RecordedArrivalSignature } from './ArrivalSignature'
+import { ComplaintFields } from './ComplaintPanel'
 import { InfoField, StagePanel } from './StageFrame'
 import type { JobRow } from './stages'
 
@@ -29,7 +30,7 @@ export function RecordedIntake({ job }: { job: JobRow }) {
           label={<BiLabel label="Fuel Level" inline />}
           value={fuel ? t(FUEL_LABEL[fuel]) : job.fuelEighths == null ? none : `${job.fuelEighths}/8`}
         />
-        <InfoField label={<BiLabel label="Reported Issues" inline />} value={job.reportedIssues?.trim() || none} />
+        <ComplaintFields complaint={job.complaint} reportedIssues={job.reportedIssues} />
         <InfoField label={<BiLabel label="Personal Belongings" inline />} value={belongings.length ? belongings.join(' · ') : none} />
         {job.addOnsAccepted?.length ? (
           <InfoField label={<BiLabel label="Add-On Suggestions" inline />} value={job.addOnsAccepted.join(' · ')} />

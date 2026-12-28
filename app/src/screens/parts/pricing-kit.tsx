@@ -5,6 +5,7 @@
  *  through the ordinary part update, `PATCH /inventory/:id`. */
 import { useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { sellsBelowCost } from '@contract/rules/inventory'
 import { Button } from '@/components/ui/Button'
 import { DataTable, type Column } from '@/components/ui/DataTable'
 import { Input } from '@/components/ui/Input'
@@ -15,6 +16,8 @@ import { usePreferences } from '@/providers/PreferencesProvider'
 import { predictiveApi, type PriceHistory, type PricingRow } from '@/data/repository'
 import { RepositoryError, useUpdate } from '@/data/useCollection'
 import { asPatch } from '@/screens/registry/writes'
+import { useSession } from '@/providers/SessionProvider'
+import { BelowCostWarning } from '@/screens/feature/inventory/bits'
 import { DateCell, Halalas } from '@/screens/portals/purchase/insights'
 import { halalasToSarInput, sarInputToHalalas } from '@/screens/compliance/shared'
 import { SettingsPanel, pct } from '@/screens/ai/predictive-kit'
@@ -66,6 +69,7 @@ export function PriceHistoryModal({ part, onClose }: { part: PricingRow | null; 
  *  row's version so a concurrent change is refused rather than overwritten. */
 export function PriceChangeModal({ part, onClose }: { part: PricingRow | null; onClose: () => void }) {
   const { t } = usePreferences()
+  const { fieldHidden } = useSession()
   const toast = useToast()
   const client = useQueryClient()
   const update = useUpdate('parts')
@@ -124,6 +128,7 @@ export function PriceChangeModal({ part, onClose }: { part: PricingRow | null; o
             <span className="text-[11px] font-medium text-muted">{t('New sell price (SAR)')}</span>
             <Input value={value} onChange={(event) => setValue(event.target.value)} inputMode="decimal" dir="ltr" aria-label={t('New sell price (SAR)')} className="w-40 font-mono" />
           </label>
+          {!fieldHidden('Part cost / margin') && sellsBelowCost(halalas, part.costHalalas) ? <BelowCostWarning /> : null}
           <p className="m-0 text-[12.5px] text-muted">{t('This changes the part’s sell price for future estimates and invoices. Nothing already invoiced changes.')}</p>
         </div>
       ) : null}

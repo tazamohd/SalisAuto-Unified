@@ -259,6 +259,18 @@ describe('reading a gate pass', () => {
     expect(scanned.statusCode).toBe(404)
   })
 
+  it('refuses a technician issuing a pass, on their own job card too', async () => {
+    const jobId = await freshJob('GATE-TECH-1')
+    await asPlatform((tx) => tx.execute(sql`
+      update job_cards set assigned_tech_id = (select id from technicians where user_id = ${SEED.techUserId} and deleted_at is null limit 1)
+       where id = ${jobId}`))
+    const technician = await token('technician', SEED.techUserId)
+    expect((await get(`/jobs/${jobId}`, technician)).statusCode).toBe(200)
+    expect((await post(`/job-cards/${jobId}/gate-pass`, technician, {})).statusCode).toBe(403)
+    /* 201, not 200: the refused request left no pass behind. */
+    expect((await post(`/job-cards/${jobId}/gate-pass`, await token('advisor', ADVISOR), {})).statusCode).toBe(201)
+  })
+
   it('refuses a pass issued for another advisor’s job card', async () => {
     const jobId = await freshJob('GATE-READ-3')
     const advisor = await token('advisor', ADVISOR)

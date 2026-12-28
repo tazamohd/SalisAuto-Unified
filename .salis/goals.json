@@ -635,7 +635,7 @@
       "title": "agency-minimal-change-engineer",
       "desc": "Keep every bug fix a minimum-viable diff, so a fix does not become a refactor avalanche.",
       "owner": "",
-      "status": "todo",
+      "status": "active",
       "up": [
         "D5"
       ]

@@ -137,6 +137,56 @@ export const partnerUpdate = partnerShape.partial()
 export type PartnerCreate = z.infer<typeof partnerCreate>
 export type PartnerUpdate = z.infer<typeof partnerUpdate>
 
+/** Who is given a partner's accounting and registration fields, as grants the
+ *  caller holds any one of. The server redacts and refuses by these; the
+ *  accounting card hides by them.
+ *
+ *  `accounting` fields decide what a counterparty may owe and where it posts:
+ *  seen with `accounting:v`, changed with a write or approve grant there.
+ *  `registration` fields print on a tax invoice: they go to whoever raises
+ *  invoices, runs suppliers or keeps the books, and the customer's kind — it
+ *  picks the receivable and the on-account release — is changed by the same
+ *  people. `bank` fields are changed by whoever runs suppliers or the books,
+ *  and only by a role the `Bank account details` field rule shows them to
+ *  (`unlessHidden`): nobody replaces an account number they cannot read.
+ *  `alone` is the grant that changes them on an existing supplier without
+ *  editing the rest of it: the accountant's, who keeps the books but does not
+ *  run suppliers. */
+export const PARTNER_FIELD_ACCESS = {
+  accounting: {
+    fields: ['receivableAccountId', 'creditLimitHalalas', 'paymentTermId', 'payableAccountId', 'supplierPaymentTermId'],
+    read: ['accounting:v'],
+    write: ['accounting:c', 'accounting:e', 'accounting:a'],
+  },
+  registration: {
+    fields: ['vatNumber', 'crNumber'],
+    read: ['invoices:c', 'procurement:v', 'accounting:v'],
+    write: ['invoices:c', 'procurement:c', 'procurement:e', 'accounting:c', 'accounting:e', 'accounting:a'],
+  },
+  customerKind: {
+    fields: ['customerKind'],
+    read: null,
+    write: ['invoices:c', 'procurement:c', 'procurement:e', 'accounting:c', 'accounting:e', 'accounting:a'],
+  },
+  bank: {
+    fields: ['bankName', 'iban'],
+    read: null,
+    unlessHidden: 'Bank account details',
+    alone: ['accounting:e'],
+    /* Not `procurement:c`: that would let the manager, who edits no supplier,
+     * choose the account a new one is paid into. */
+    write: ['procurement:e', 'accounting:c', 'accounting:e', 'accounting:a'],
+  },
+} as const satisfies Record<string, { fields: readonly string[]; read: readonly PartnerGrant[] | null; write: readonly PartnerGrant[]; unlessHidden?: string; alone?: readonly PartnerGrant[] }>
+export type PartnerGrant = `${'accounting' | 'invoices' | 'procurement'}:${'v' | 'c' | 'e' | 'a'}`
+
+/** Whether a body changes a partner's bank details and nothing else. */
+export function changesOnlyBankFields(body: unknown): boolean {
+  if (typeof body !== 'object' || body === null) return false
+  const named = Object.keys(body).filter((key) => key !== '_version')
+  return named.length > 0 && named.every((key) => (PARTNER_FIELD_ACCESS.bank.fields as readonly string[]).includes(key))
+}
+
 /** The partner fields a customer or supplier owns: on a partner mirroring one,
  *  they are edited on the customer or supplier and copied by the database. */
 export const PARTNER_MIRRORED_FIELDS = ['name', 'phone', 'email'] as const

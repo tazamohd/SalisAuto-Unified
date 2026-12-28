@@ -11,17 +11,17 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1424,
-    "cases": 13483,
+    "suites": 1435,
+    "cases": 13674,
     "byKind": {
-      "INVENTORY_INTEGRITY": 507,
+      "INVENTORY_INTEGRITY": 516,
       "ACCESSIBILITY": 22,
       "E2E": 1003,
-      "FINANCIAL_INTEGRITY": 960,
-      "SECURITY": 365,
-      "UNIT_OR_API": 9826,
+      "FINANCIAL_INTEGRITY": 964,
+      "SECURITY": 366,
+      "UNIT_OR_API": 9997,
       "DATA_FIDELITY": 27,
-      "CONTRACT": 773
+      "CONTRACT": 779
     }
   },
   "suites": [
@@ -8452,6 +8452,50 @@
       ]
     },
     {
+      "id": "TS-APP-TESTS-APP-UPDATE-TEST-TSX",
+      "file": "app/tests/app-update.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "watchForUpdates",
+        "the update prompt",
+        "reloadOnMissingChunk"
+      ],
+      "cases": [
+        "checks at an interval and on return to the tab, but not twice in a minute",
+        "does not call a first installation an update",
+        "offers the new build, and reloads only when pressed",
+        "shows nothing while the page is current",
+        "reloads once per build and then lets the error show",
+        "does not reload a page somebody has typed on, but does for the next screen",
+        "does not reload while offline, or without storage to remember it in"
+      ],
+      "caseCount": 7,
+      "touches": [
+        {
+          "method": null,
+          "path": "/assets/index-A.js",
+          "norm": "assets/index-A.js"
+        },
+        {
+          "method": null,
+          "path": "/assets/index-B.js",
+          "norm": "assets/index-B.js"
+        },
+        {
+          "method": null,
+          "path": "/assets/index-T.js",
+          "norm": "assets/index-T.js"
+        },
+        {
+          "method": null,
+          "path": "/another-screen",
+          "norm": "another-screen"
+        }
+      ],
+      "touchesRoles": []
+    },
+    {
       "id": "TS-APP-TESTS-AUTH-404-MAINTENANCE-TEST-TSX",
       "file": "app/tests/auth-404-maintenance.test.tsx",
       "kind": "UNIT_OR_API",
@@ -9228,6 +9272,7 @@
         "collects the receipts lines are already matched to",
         "shows the counts, not a sum, and puts the rail on Match while a line is open",
         "marks the open line suggested and pre-selects the same-amount receipt",
+        "calls a receipt reconciled only when a statement line is matched to it",
         "sends no book entry when the reader chooses \"no receipt\"",
         "shows a matched line as matched, with no reconcile action",
         "offers the server\\u2019s ranked candidates, with their reasons, and sends the right kind",
@@ -9235,7 +9280,7 @@
         "reveals the import panel from the header, and only on a live build",
         "keeps the workshop-flow phone composition below the breakpoint"
       ],
-      "caseCount": 11,
+      "caseCount": 12,
       "touches": [],
       "touchesRoles": [
         "accountant"
@@ -9624,12 +9669,15 @@
         "says so when there is nothing to analyse",
         "reports the sales the records carry",
         "opens on the report builder and names the collections it can report on",
+        "offers only the sources the role may read, and says so when there are none",
         "each name the source they are missing rather than showing a zero"
       ],
-      "caseCount": 5,
+      "caseCount": 6,
       "touches": [],
       "touchesRoles": [
-        "owner"
+        "owner",
+        "advisor",
+        "qc"
       ]
     },
     {
@@ -10134,10 +10182,11 @@
         "lists what the server recorded, groups entries by day, and pins IPs LTR",
         "filters by category chip and reports an honest empty state",
         "exports the chosen category as a CSV file the browser saves",
+        "asks for session renewals only when told to, and exports what the screen is filtered to",
         "says so when the export is refused, rather than doing nothing",
         "offers no Export to a role without the audit export grant"
       ],
-      "caseCount": 10,
+      "caseCount": 11,
       "touches": [
         {
           "method": null,
@@ -10477,10 +10526,18 @@
       ],
       "cases": [
         "reads every day of the week in week view — against the API",
-        "confirms a booking from the calendar with its version, so a stale edit meets a conflict"
+        "confirms a booking from the calendar with its version, so a stale edit meets a conflict",
+        "moves the phone strip by a week either way, leaving out no day",
+        "opens on the day the link names, and on today for a day that does not exist"
       ],
-      "caseCount": 2,
-      "touches": [],
+      "caseCount": 4,
+      "touches": [
+        {
+          "method": null,
+          "path": "/appointment-calendar",
+          "norm": "appointment-calendar"
+        }
+      ],
       "touchesRoles": [
         "advisor"
       ]
@@ -10694,7 +10751,9 @@
       "kind": "UNIT_OR_API",
       "surface": "app",
       "describes": [
-        "ApprovalInbox — the board on the live queue"
+        "ApprovalInbox — the board on the live queue",
+        "expenses and part requests",
+        "who a row above the limit goes to"
       ],
       "cases": [
         "draws a leave request with its kind of leave, days and reason, and no amount",
@@ -10706,14 +10765,24 @@
         "says nothing is waiting once the last row is decided",
         "shows a document that came back to the queue as waiting again",
         "leaves the row undecided when the server refuses",
+        "approves an expense at its own route and offers no reject",
+        "declines a part request with the reason in the field its route reads",
+        "says a row waits for another approver, and does not count it",
+        "sends a manager to the owner, never to a manager",
+        "sends an accountant to the lowest role whose limit covers the amount",
+        "passes over a role that has the limit and not the authority",
+        "tells an owner nothing about a limit they do not have",
         "puts leave under operational requests and the rest under financial"
       ],
-      "caseCount": 10,
+      "caseCount": 17,
       "touches": [],
       "touchesRoles": [
         "procurement",
         "hr",
-        "owner"
+        "owner",
+        "accountant",
+        "parts",
+        "manager"
       ]
     },
     {
@@ -10914,7 +10983,7 @@
       "describes": [],
       "cases": [
         "fixture build: names the endpoint and states that schedules and sizes are not shown",
-        "no drill recorded: shows the release blocker",
+        "no drill recorded: says so",
         "a passing drill clears the blocker and lists what was recorded",
         "records a drill without a performer field — the server stamps the caller",
         "a non-owner is told the results are the owner\\'s"
@@ -11171,6 +11240,7 @@
         "will not book with none picked, and says so by the services",
         "takes a typed service where the workshop has no list",
         "books the saved car and puts the ticked reminders on the list",
+        "does not call a refused technician list an empty roster",
         "keeps the booking and says so when a reminder is refused",
         "offers no reminder for a customer who is not on record",
         "moves focus to the confirmation, then to the new form",
@@ -11180,8 +11250,18 @@
         "keeps a service since taken off the list while another is added",
         "keeps the words of a booking made before services were picked"
       ],
-      "caseCount": 25,
+      "caseCount": 26,
       "touches": [
+        {
+          "method": null,
+          "path": "/call-center",
+          "norm": "call-center"
+        },
+        {
+          "method": null,
+          "path": "/appointment-calendar",
+          "norm": "appointment-calendar"
+        },
         {
           "method": null,
           "path": "/book-appointment",
@@ -11189,7 +11269,8 @@
         }
       ],
       "touchesRoles": [
-        "owner"
+        "owner",
+        "callcenter"
       ]
     },
     {
@@ -11287,9 +11368,10 @@
         "moves a status through the collection update",
         "a view-only role sees statuses as badges, not selects",
         "a manager in a live build may export",
-        "a failed read is an error state with a retry"
+        "a failed read is an error state with a retry",
+        "keeps a resolved call’s follow-up date as history, not as due"
       ],
-      "caseCount": 9,
+      "caseCount": 10,
       "touches": [],
       "touchesRoles": [
         "callcenter",
@@ -11309,20 +11391,35 @@
       "cases": [
         "renders the console with the form disabled and nothing invented",
         "keeps the quick actions as real navigation",
+        "offers a new job card only to a role that may create one",
         "renders the server's follow-up queue with its overdue badge and counts",
         "submits the facts of the call as ISO timestamps and nothing server-owned",
+        "lists overdue call follow-ups with the CRM tasks, for a role that reads the call log",
         "names the call the way round the agent picked",
         "never shows or offers another customer's booking or job card because the names match",
         "finds today’s booking behind a page of later ones",
         "shows a server field refusal inline, next to the field",
         "resolves a follow-up through the collection update, claiming its version",
         "an owner views the console read-only, and is told why",
-        "a failed queue read is an error state with a retry, never an invented queue"
+        "a failed queue read is an error state with a retry, never an invented queue",
+        "takes the caller, their number and their car to the booking, and keeps the call when it comes back"
       ],
-      "caseCount": 11,
-      "touches": [],
+      "caseCount": 14,
+      "touches": [
+        {
+          "method": null,
+          "path": "/call-center",
+          "norm": "call-center"
+        },
+        {
+          "method": null,
+          "path": "/book-appointment",
+          "norm": "book-appointment"
+        }
+      ],
       "touchesRoles": [
         "callcenter",
+        "frontdesk",
         "owner"
       ]
     },
@@ -11897,7 +11994,10 @@
         "VehicleDetail"
       ],
       "cases": [
+        "keeps the calls tab from a role without the call log",
+        "lists the calls logged with this customer",
         "renders the profile, the four figures, the tabs and the vehicles the board draws",
+        "has no Accounting tab for a role given none of its fields",
         "lists real job cards and invoices as activity, never notes made from them",
         "switches to the invoices and bookings tabs",
         "says so when a tab has nothing in it",
@@ -11923,7 +12023,7 @@
         "shows an empty related panel with copy rather than a blank card",
         "gives an accountant a read-only vehicle"
       ],
-      "caseCount": 25,
+      "caseCount": 28,
       "touches": [
         {
           "method": null,
@@ -11953,8 +12053,9 @@
       ],
       "touchesRoles": [
         "owner",
-        "technician",
-        "accountant"
+        "accountant",
+        "callcenter",
+        "technician"
       ]
     },
     {
@@ -12840,6 +12941,26 @@
       ]
     },
     {
+      "id": "TS-APP-TESTS-COMPONENT-CUSTOMER-OWN-PORTAL-TEST-TSX",
+      "file": "app/tests/component/customer-own-portal.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "the customer’s own portal"
+      ],
+      "cases": [
+        "says it in Arabic"
+      ],
+      "caseCount": 1,
+      "touches": [],
+      "touchesRoles": [
+        "owner",
+        "advisor",
+        "callcenter",
+        "customer"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-COMPONENT-CUSTOMER-PORTAL-LIVE-PHONE-TEST-TSX",
       "file": "app/tests/component/customer-portal-live-phone.test.tsx",
       "kind": "UNIT_OR_API",
@@ -13124,9 +13245,10 @@
         "hr sees headcount and leave requests, never a pay figure",
         "frontdesk sees the front-of-house queue",
         "callcenter sees leads and opportunities, not a call-log figure no collection backs",
-        "procurement sees requisitions and purchase orders"
+        "procurement sees requisitions and purchase orders",
+        "frontdesk sees only today’s bookings, by time, with the date"
       ],
-      "caseCount": 12,
+      "caseCount": 13,
       "touches": [],
       "touchesRoles": [
         "owner",
@@ -13734,22 +13856,43 @@
       "kind": "UNIT_OR_API",
       "surface": "app",
       "describes": [
-        "EstimatePrint — validity (FIX-010)"
+        "EstimatePrint — validity (FIX-010)",
+        "an estimate whose prices the server withheld"
       ],
       "cases": [
         "prints the day in Riyadh with its Hijri reading, not the raw instant",
-        "says no date was set rather than printing a period nobody agreed"
+        "says no date was set rather than printing a period nobody agreed",
+        "prints the work and says the prices are hidden",
+        "opens the estimate, lists its lines and offers no decision",
+        "lists the quote",
+        "lists it on the vehicle's page"
       ],
-      "caseCount": 2,
+      "caseCount": 6,
       "touches": [
         {
           "method": null,
           "path": "/estimate-print",
           "norm": "estimate-print"
+        },
+        {
+          "method": null,
+          "path": "/estimate-detail",
+          "norm": "estimate-detail"
+        },
+        {
+          "method": null,
+          "path": "/quotes",
+          "norm": "quotes"
+        },
+        {
+          "method": null,
+          "path": "/vehicle-detail",
+          "norm": "vehicle-detail"
         }
       ],
       "touchesRoles": [
-        "advisor"
+        "advisor",
+        "technician"
       ]
     },
     {
@@ -14543,6 +14686,45 @@
       ]
     },
     {
+      "id": "TS-APP-TESTS-COMPONENT-JOB-CARD-STAGE-GAPS-TEST-TSX",
+      "file": "app/tests/component/job-card-stage-gaps.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "the complaint",
+        "the quoted total",
+        "what the next stage still needs",
+        "cancelling the card"
+      ],
+      "cases": [
+        "shows the one the card was opened with when check-in added nothing",
+        "shows both when the counter wrote something else",
+        "names each open estimate apart from the totals",
+        "shows no figure when the server withheld it",
+        "is not drawn for a role that may not read money",
+        "names the missing check-in items in Arabic, and keeps the exception from an advisor",
+        "lists only the unrecorded points, and sends a manager’s written exception on its own",
+        "says nothing once everything is recorded",
+        "needs a reason, and shows the server’s refusal in the dialog",
+        "shows why a cancelled card was cancelled, and offers no work on it"
+      ],
+      "caseCount": 10,
+      "touches": [
+        {
+          "method": null,
+          "path": "/job-card-detail",
+          "norm": "job-card-detail"
+        }
+      ],
+      "touchesRoles": [
+        "owner",
+        "technician",
+        "advisor",
+        "manager",
+        "qc"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-COMPONENT-JOB-CARD-TECHNICIAN-NAME-TEST-TSX",
       "file": "app/tests/component/job-card-technician-name.test.tsx",
       "kind": "UNIT_OR_API",
@@ -14960,9 +15142,10 @@
         "lists a seeded notification and refuses to mark it as read in the demo build",
         "dismisses a notification after confirming, and the demo build refuses and keeps it",
         "refuses the bulk mark-all-read in the demo build and keeps every row unread",
-        "hides every write action from a role with no dashboard write grant"
+        "hides every write action from a role with no dashboard write grant",
+        "shows a title in Arabic to an Arabic reader, as the Notification Center does"
       ],
-      "caseCount": 4,
+      "caseCount": 5,
       "touches": [
         {
           "method": null,
@@ -15456,11 +15639,11 @@
         "the BI Dashboard lists only months with activity",
         "Business Heatmaps says the grid is UTC and names D-016 while unset",
         "Profit Analysis shows the server margin and shares",
-        "the KPI Dashboard shows a configured target, and names the decision for the rest",
-        "Customer LTV Analysis calls the figure value to date and labels nobody lapsing without D-017",
+        "the KPI Dashboard shows a configured target, and says plainly which have none",
+        "Customer LTV Analysis calls the figure value to date and labels nobody lapsing while the window is unset",
         "Technician Performance divides the server counts at display and shows no efficiency",
         "Profit Analysis shows revenue by service type beside the invoices it reconciles to",
-        "Customer LTV Analysis states what a conversion is, and names D-018 while the window is unset",
+        "Customer LTV Analysis states what a conversion is, and says so while the window is unset",
         "a dashboard with a live API says Live, and one without says Demo",
         "reads the figures two to a row and the roster as cards",
         "keeps the stat row and the table on a desktop",
@@ -16098,7 +16281,7 @@
       ],
       "cases": [
         "stacks the garage as cards with labelled rows, and puts «Add Vehicle» in the action bar",
-        "keeps the empty state, and refuses the add action to a role that may not create",
+        "keeps the empty state, and gives staff neither the cars nor the add action",
         "says so when the garage cannot be read",
         "keeps the wide page on a desktop: no action bar, no label/value rows"
       ],
@@ -16116,7 +16299,6 @@
         }
       ],
       "touchesRoles": [
-        "owner",
         "customer",
         "technician"
       ]
@@ -16462,7 +16644,7 @@
         "lays quotations side by side and never claims a saving",
         "renders the server totals and states that savings are not tracked",
         "shows stock per part and withholds what the role may not see",
-        "says the lead time is not configured and names the decision, rather than assuming one",
+        "says the lead time is not configured, rather than assuming one",
         "runs the evaluation and reports the drafts it created",
         "fixture build: shows the recorded network (empty here) and no invented listings",
         "shows one supplier per card with the cheapest and the fastest marked"
@@ -16699,10 +16881,11 @@
       ],
       "cases": [
         "shows the lines as cards and stacks the totals under them",
+        "offers Receive to a role that may, for an order goods can come in against",
         "keeps the totals in one row on a wide screen",
         "stacks the totals and turns the link to the order into a full-width button"
       ],
-      "caseCount": 3,
+      "caseCount": 4,
       "touches": [
         {
           "method": null,
@@ -16716,7 +16899,8 @@
         }
       ],
       "touchesRoles": [
-        "accountant"
+        "accountant",
+        "procurement"
       ]
     },
     {
@@ -16801,6 +16985,27 @@
       "touches": [],
       "touchesRoles": [
         "qc"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-READABLE-CODES-TEST-TSX",
+      "file": "app/tests/component/readable-codes.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "the quality-control history",
+        "the purchasing portal orders"
+      ],
+      "cases": [
+        "says what happened, who did it by role name, and when",
+        "names the role in Arabic",
+        "dates an order for a reader and counts the approved ones"
+      ],
+      "caseCount": 3,
+      "touches": [],
+      "touchesRoles": [
+        "qc",
+        "procurement"
       ]
     },
     {
@@ -17121,6 +17326,7 @@
       "surface": "app",
       "describes": [
         "Estimates board",
+        "Estimates board — a role the server withholds prices from",
         "Fleet Management board"
       ],
       "cases": [
@@ -18472,12 +18678,25 @@
       "cases": [
         "holds the repair-stage job in the Current Job card, with its rail progress",
         "lists the assigned-but-not-started jobs under Up Next",
+        "holds the timed job on the portal home as well",
         "says the clock is not connected instead of drawing the board’s logged hours"
       ],
-      "caseCount": 3,
-      "touches": [],
+      "caseCount": 4,
+      "touches": [
+        {
+          "method": null,
+          "path": "/technician-portal",
+          "norm": "technician-portal"
+        },
+        {
+          "method": null,
+          "path": "/technician-portal/job-detail",
+          "norm": "technician-portal/job-detail"
+        }
+      ],
       "touchesRoles": [
-        "technician"
+        "technician",
+        "qc"
       ]
     },
     {
@@ -18756,7 +18975,8 @@
         "My jobs — the vehicle in hand",
         "My jobs — the timer",
         "My jobs — the tasks",
-        "My jobs — the hand-over"
+        "My jobs — the hand-over",
+        "My jobs — a timer on a job that moved on"
       ],
       "cases": [
         "names the car, the plate, the bay, the promised time and the work not to fit",
@@ -18830,6 +19050,9 @@
         "names the open decision and offers no approval while D-096 is unset",
         "approves through the server",
         "declines only with a reason",
+        "declines an approved request that can no longer be issued",
+        "offers no decline on an approved request to a role that may not decide",
+        "warns about a job with no approved estimate and about a repeated part, and still allows both",
         "issues an approved request from stock with its SKU, and shows a stock refusal",
         "fixes the SKU of a named request, and refuses to issue one whose wording names another part",
         "issues the named part for a request whose wording matches the catalogue",
@@ -18839,7 +19062,7 @@
         "keeps the loading, empty and no-API states on a phone",
         "says so on a phone when the read fails"
       ],
-      "caseCount": 15,
+      "caseCount": 18,
       "touches": [],
       "touchesRoles": [
         "technician",
@@ -18984,16 +19207,19 @@
       "surface": "app",
       "describes": [
         "the technician's chrome",
-        "the technician surface"
+        "the technician surface",
+        "the running timer"
       ],
       "cases": [
         "is the portal chrome on the workshop screens the technician opens",
         "leaves another role the operational shell",
         "claims the two workshop screens the technician opens",
         "is the technician's own chrome on any other screen they may open",
-        "leaves every other role the surface the route belongs to"
+        "leaves every other role the surface the route belongs to",
+        "is named on every technician page, with a link to its job",
+        "is absent when nothing runs, and never asked for by another role"
       ],
-      "caseCount": 5,
+      "caseCount": 7,
       "touches": [
         {
           "method": null,
@@ -19019,6 +19245,16 @@
           "method": null,
           "path": "/client-portal-invoices",
           "norm": "client-portal-invoices"
+        },
+        {
+          "method": null,
+          "path": "/technician-portal/job-detail",
+          "norm": "technician-portal/job-detail"
+        },
+        {
+          "method": null,
+          "path": "/technician-portal-job-timer",
+          "norm": "technician-portal-job-timer"
         }
       ],
       "touchesRoles": [
@@ -19062,6 +19298,7 @@
       "cases": [
         "demo: offers no punch, says why, and invents no hours",
         "live: shows the open shift and clocks out through the API",
+        "live: a clock-out reads the job timer again, because the server stopped it",
         "live: the hour tiles are the server's totals, not a sum of the rows",
         "live: tells an unlinked technician so, with no punch button",
         "live: shows no privacy notice while the garage requires neither check",
@@ -19073,7 +19310,7 @@
         "keeps the roomy desktop card on a wide viewport",
         "keeps the loading, empty and error states on a phone"
       ],
-      "caseCount": 12,
+      "caseCount": 13,
       "touches": [],
       "touchesRoles": [
         "technician"
@@ -19773,6 +20010,23 @@
       ]
     },
     {
+      "id": "TS-APP-TESTS-COMPONENT-WITHHELD-PART-PRICE-TEST-TSX",
+      "file": "app/tests/component/withheld-part-price.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "a withheld part price"
+      ],
+      "cases": [
+        "leaves an order line’s cost to be typed"
+      ],
+      "caseCount": 1,
+      "touches": [],
+      "touchesRoles": [
+        "procurement"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-COMPONENT-WORKFLOW-BUILDER-WIRING-TEST-TSX",
       "file": "app/tests/component/workflow-builder-wiring.test.tsx",
       "kind": "UNIT_OR_API",
@@ -20014,10 +20268,11 @@
         "says when no bay is free, and check-in stays available",
         "assigns through the job card writer",
         "is hidden from the front desk, which holds no jobcards:e and would be refused",
+        "gives a technician no bay to choose",
         "is hidden on a bare check-in, where nobody chose a card",
         "reads in Arabic"
       ],
-      "caseCount": 8,
+      "caseCount": 9,
       "touches": [
         {
           "method": null,
@@ -20184,11 +20439,12 @@
         "reads the signature back as a drawing with the name",
         "says when nobody signed, and in Arabic",
         "moves it, on the version that was read",
+        "is not a technician’s to move",
         "withdraws it, and keeps the form open when the server refuses",
         "gives the reason in Arabic",
         "offers no change to a role the server refuses, or on a closed card"
       ],
-      "caseCount": 16,
+      "caseCount": 17,
       "touches": [
         {
           "method": null,
@@ -20198,7 +20454,8 @@
       ],
       "touchesRoles": [
         "owner",
-        "frontdesk"
+        "frontdesk",
+        "technician"
       ]
     },
     {
@@ -20411,6 +20668,7 @@
       ],
       "touchesRoles": [
         "advisor",
+        "technician",
         "frontdesk"
       ]
     },
@@ -22756,7 +23014,9 @@
       "cases": [
         "lists a run with its period, status and net pay",
         "opens a run and shows its per-employee lines with server figures",
-        "posts through the action endpoint",
+        "names the month and the amount, says it cannot be undone, then posts",
+        "posts nothing when the confirmation is turned down",
+        "refuses a month that has not started when a run is created",
         "cannot post a run with no lines",
         "fills an empty draft through the action endpoint",
         "says so when the server refuses",
@@ -22768,7 +23028,7 @@
         "offers no edit or post affordance once a run is posted, only a read-only notice",
         "disables creating and posting for a view-only role"
       ],
-      "caseCount": 13,
+      "caseCount": 15,
       "touches": [],
       "touchesRoles": [
         "hr",
@@ -23223,6 +23483,7 @@
       ],
       "cases": [
         "derives the KPIs and lists every part in the details table",
+        "says nothing of the units on hand until the parts are read",
         "offers the period tabs and an export control",
         "filters the details table to parts below their reorder point",
         "says the movement trend needs the API when there is no transport",
@@ -23231,7 +23492,7 @@
         "renders in Arabic without leaving the title in English",
         "surfaces a failed parts load with a retry"
       ],
-      "caseCount": 8,
+      "caseCount": 9,
       "touches": [],
       "touchesRoles": []
     },
@@ -23489,11 +23750,12 @@
       ],
       "cases": [
         "shows the Job code and each invoice’s ZATCA state in words",
+        "links to the receivables page only for a role that can open it",
         "reads invoiced today from the server summary for today, not from the rows",
         "adds no invoice rows up: invoiced today needs the server, and the ZATCA tile counts",
         "reads outstanding and its overdue part from the server summary, payable statuses only",
         "says outstanding needs the live server when there is no summary",
-        "says collected today and the credit note are not available, instead of a zero",
+        "says collected today is not available, instead of a zero",
         "filters by status tab and by period over the loaded register",
         "carries the not-available note in Arabic",
         "takes a payment on the routed page, not in a dialog",
@@ -23503,7 +23765,7 @@
         "titles the page as the board and counts open invoices from the server, not the loaded page",
         "says ageing is not available when the API gives none, rather than showing zeros"
       ],
-      "caseCount": 14,
+      "caseCount": 15,
       "touches": [
         {
           "method": null,
@@ -23517,7 +23779,9 @@
         }
       ],
       "touchesRoles": [
-        "owner"
+        "owner",
+        "accountant",
+        "advisor"
       ]
     },
     {
@@ -24208,14 +24472,22 @@
       "cases": [
         "shows the partner’s accounting fields and sends only what changed",
         "is read-only for a role that cannot edit the customer, and bilingual",
+        "leaves out what the role is not given, and saves without naming a field it may not set",
+        "shows the call centre neither the ledger nor the registration numbers",
+        "lets the accountant save a supplier’s IBAN and nothing else on the card",
         "says so when no partner is linked"
       ],
-      "caseCount": 3,
+      "caseCount": 6,
       "touches": [],
       "touchesRoles": [
         "customer",
         "owner",
-        "technician"
+        "technician",
+        "advisor",
+        "callcenter",
+        "procurement",
+        "accountant",
+        "manager"
       ]
     },
     {
@@ -24595,6 +24867,30 @@
         "manager",
         "procurement",
         "accountant"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-PARTS-VALUE-AND-COST-TEST-TSX",
+      "file": "app/tests/parts-value-and-cost.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "the prices tab",
+        "the inventory report total",
+        "issued parts on a job"
+      ],
+      "cases": [
+        "values each part at cost, leaves an unknown cost unknown, and warns below cost",
+        "says nothing about cost to a role that may not see it",
+        "is the server's valuation at cost, and says which parts it leaves out",
+        "is unknown, not zero, when no part has a cost",
+        "labels a part no approved estimate covers, with how many units"
+      ],
+      "caseCount": 5,
+      "touches": [],
+      "touchesRoles": [
+        "owner",
+        "advisor"
       ]
     },
     {
@@ -24979,7 +25275,8 @@
       "surface": "app",
       "describes": [
         "TechnicianPortal",
-        "TechnicianPortalJobDetail"
+        "TechnicianPortalJobDetail",
+        "the complaint and the inspection"
       ],
       "cases": [
         "computes the header stats from the records, not constants",
@@ -24989,9 +25286,12 @@
         "says so when the link points at a job that does not exist",
         "draws the task list from the record’s stage, not component state",
         "shows the parts issued for the job, not the invoice the technician cannot read",
-        "offers no stage move on a job that has not reached the repair bay"
+        "offers no stage move on a job that has not reached the repair bay",
+        "shows the customer's own words and opens the inspection at that stage",
+        "shows one text once when both fields hold it",
+        "links to no inspection before or after that stage"
       ],
-      "caseCount": 8,
+      "caseCount": 11,
       "touches": [
         {
           "method": null,
@@ -25002,6 +25302,11 @@
           "method": null,
           "path": "/technician-portal/job-detail",
           "norm": "technician-portal/job-detail"
+        },
+        {
+          "method": null,
+          "path": "/workshop-inspection",
+          "norm": "workshop-inspection"
         }
       ],
       "touchesRoles": [
@@ -25101,6 +25406,8 @@
         "a requisition opens read-only: no lifecycle actions, and the reason on show",
         "reads live rows from the transport, not the design fixture",
         "creates a requisition from a line array: validation first, then integer halalas on the wire",
+        "shows the saved requisition, open, under Draft",
+        "sends the SKU of the catalogue part chosen for a line",
         "submits a draft requisition into the approval queue",
         "approves a submitted requisition within the ceiling",
         "refuses to approve above the ceiling: 28,000 escalates, nothing is sent",
@@ -25123,7 +25430,7 @@
         "keeps a named field on its control",
         "shows a lifecycle refusal (field 'status') as the form-level line in the server's words"
       ],
-      "caseCount": 30,
+      "caseCount": 32,
       "touches": [
         {
           "method": null,
@@ -25555,6 +25862,7 @@
         "keeps an order total and a bill balance apart",
         "says the difference in a sentence rather than subtracting it",
         "records the payment against the bill, with an idempotency key",
+        "says why an amount above the balance, or of nothing, cannot be recorded",
         "offers the action disabled, with the reason, where no bill exists",
         "offers the action disabled, with the reason, for a bill already paid",
         "offers the action disabled, with the reason, to a role that may not capture",
@@ -25565,7 +25873,7 @@
         "names the capture action after the order it belongs to",
         "gives the table an accessible caption"
       ],
-      "caseCount": 13,
+      "caseCount": 14,
       "touches": [],
       "touchesRoles": [
         "procurement"
@@ -25629,9 +25937,10 @@
         "writes the expected date as the day it names, for a reader west of Greenwich",
         "offers a role that may raise an order the button to raise one",
         "offers no button to a role that may not raise an order",
+        "offers Receive on a phone for an order goods can come in against, to a role that may",
         "flags an order that is late, and only an order that is late"
       ],
-      "caseCount": 5,
+      "caseCount": 6,
       "touches": [
         {
           "method": null,
@@ -25891,6 +26200,7 @@
       ],
       "touchesRoles": [
         "owner",
+        "customer",
         "manager",
         "hr"
       ]
@@ -28293,9 +28603,13 @@
         "drops links whose feature the tenant switched off",
         "resolves a nested path to the nav item that owns it",
         "finds the tab a path is on and tells nav roots from records",
-        "matches a menu search against names and folded-in tabs"
+        "matches a menu search against names and folded-in tabs",
+        "reaches each daily screen from a tab of an existing link, never a new link",
+        "opens the job journey on Quality check for QC, and on Check-in for everyone who edits a card",
+        "offers no report tab whose figures the role cannot read",
+        "gives Estimates and Quotations different names in both languages"
       ],
-      "caseCount": 15,
+      "caseCount": 19,
       "touches": [
         {
           "method": null,
@@ -28321,6 +28635,11 @@
           "method": null,
           "path": "/floor-board",
           "norm": "floor-board"
+        },
+        {
+          "method": null,
+          "path": "/blocked-work",
+          "norm": "blocked-work"
         },
         {
           "method": null,
@@ -28361,6 +28680,36 @@
           "method": null,
           "path": "/call-center",
           "norm": "call-center"
+        },
+        {
+          "method": null,
+          "path": "/expenses-management",
+          "norm": "expenses-management"
+        },
+        {
+          "method": null,
+          "path": "/reception-queue",
+          "norm": "reception-queue"
+        },
+        {
+          "method": null,
+          "path": "/estimates",
+          "norm": "estimates"
+        },
+        {
+          "method": null,
+          "path": "/procurement-portal/requisitions",
+          "norm": "procurement-portal/requisitions"
+        },
+        {
+          "method": null,
+          "path": "/hr-reports",
+          "norm": "hr-reports"
+        },
+        {
+          "method": null,
+          "path": "/quotes",
+          "norm": "quotes"
         }
       ],
       "touchesRoles": [
@@ -28372,7 +28721,9 @@
         "advisor",
         "accountant",
         "callcenter",
-        "frontdesk"
+        "frontdesk",
+        "qc",
+        "hr"
       ]
     },
     {
@@ -29170,6 +29521,7 @@
         "never confers a write without the matching read",
         "uses exactly the six grant letters the Action union declares",
         "confines grant letters to the declared Action union",
+        "opens the receivables page to accounting only, not to everyone who can bill",
         "gates every mapped screen on its module and lets no role past the module check",
         "confines a self-scoped role to its portal, whatever the matrix grants it",
         "gates Productivity on hr, and keeps it shut to the roles without that grant",
@@ -29251,7 +29603,7 @@
         "navFor(): a group whose only item loses its module grant disappears",
         "omitting `grants` leaves every check on the static table (demo mode)"
       ],
-      "caseCount": 87,
+      "caseCount": 88,
       "touches": [
         {
           "method": null,
@@ -29287,17 +29639,17 @@
       "touchesRoles": [
         "owner",
         "superadmin",
-        "customer",
-        "technician",
-        "hr",
-        "callcenter",
-        "advisor",
-        "supplier",
-        "qc",
-        "frontdesk",
-        "parts",
         "manager",
         "accountant",
+        "advisor",
+        "frontdesk",
+        "callcenter",
+        "technician",
+        "customer",
+        "hr",
+        "supplier",
+        "qc",
+        "parts",
         "test",
         "procurement"
       ]
@@ -29619,9 +29971,10 @@
         "useWholeCollection"
       ],
       "cases": [
-        "asks for the largest page and then every page after it, in order"
+        "asks for the largest page and then every page after it, in order",
+        "asks once for a collection the role may not read, whatever the client retries"
       ],
-      "caseCount": 1,
+      "caseCount": 2,
       "touches": [],
       "touchesRoles": []
     },
@@ -29890,12 +30243,13 @@
       "cases": [
         "renders for a manager and lists the technicians the server returns",
         "is hidden for a role without edit on job cards (QC), and never asks the server for advice",
-        "is hidden for a technician when the garage has not put that role on its assign list",
+        "is hidden for a technician whatever the garage list says, and never asks the server for advice",
+        "is hidden for a manager the garage has left off its assign list",
         "calls assignJob with the chosen technician and the prefilled standard duration",
         "sends a typed duration as manual, and none when the field is emptied",
         "shows the server's refusal as worded"
       ],
-      "caseCount": 6,
+      "caseCount": 7,
       "touches": [
         {
           "method": null,
@@ -29906,7 +30260,8 @@
       "touchesRoles": [
         "manager",
         "technician",
-        "qc"
+        "qc",
+        "owner"
       ]
     },
     {
@@ -30042,14 +30397,17 @@
       "surface": "app",
       "describes": [
         "stageScreenFor",
+        "a stage the role may not open",
         "JobCardDetail next step"
       ],
       "cases": [
         "sends every floor stage to its stage screen, with the card on the link",
         "has no stage screen past delivery, and reads a card with no stage as check-in",
+        "has no stage screen for that role",
+        "draws a passed stage as a link only for a role that may open it",
         "opens the stage screen for this card"
       ],
-      "caseCount": 3,
+      "caseCount": 5,
       "touches": [
         {
           "method": null,
@@ -30748,7 +31106,9 @@
       "surface": "contract",
       "describes": [
         "nextMovingAverageCost",
-        "partRequestDescriptionMatches"
+        "partRequestDescriptionMatches",
+        "uncoveredIssuedQty",
+        "sellsBelowCost"
       ],
       "cases": [
         "adopts the receipt cost when an empty part has no valuation basis",
@@ -30758,9 +31118,15 @@
         "leaves the existing basis unchanged across a negative-stock receipt",
         "treats the same part name typed with different case, spacing or punctuation as a match",
         "refuses a description that names a different part from the SKU it carries",
-        "never matches an empty description or an empty part name"
+        "never matches an empty description or an empty part name",
+        "leaves nothing uncovered when the estimate quotes the part and the quantity",
+        "counts only the units past the quoted quantity, on the last issue",
+        "adds up the same part quoted on two lines",
+        "covers nothing with a line or a part that names no SKU",
+        "is true only when the price is under a known cost",
+        "says nothing while either figure is unknown"
       ],
-      "caseCount": 8,
+      "caseCount": 14,
       "touches": [],
       "touchesRoles": []
     },
@@ -31355,7 +31721,9 @@
       "describes": [
         "checkStageGates",
         "repair → estimate",
-        "closing a job card by hand"
+        "closing a job card by hand",
+        "a check-in and an inspection must be recorded before the card moves on",
+        "checkJobCancellable"
       ],
       "cases": [
         "holds inspection while a finding waits on a supervisor check",
@@ -31369,9 +31737,15 @@
         "never fails a gate the garage switched off",
         "names a catalogued org decision for every gate",
         "is a legal edge, for work found mid-repair",
-        "is for advisors, managers and the owner — not the QC inspector or the technician"
+        "is for advisors, managers and the owner — not the QC inspector or the technician",
+        "needs the odometer, the fuel level and a complaint, and takes zero as a reading",
+        "names what is missing in both languages, and honours the switch",
+        "counts distinct checklist points, not rows",
+        "judges what cannot be waived before what can",
+        "allows a card nothing was done on, up to repair",
+        "refuses each record that must be kept, naming it"
       ],
-      "caseCount": 12,
+      "caseCount": 18,
       "touches": [],
       "touchesRoles": [
         "qc",
@@ -33800,7 +34174,8 @@
       "describes": [
         "GET /approvals",
         "GET /approvals carries every source with a ceiling-gated approve route",
-        "GET /approvals carries leave requests and contract revisions for whoever decides them"
+        "GET /approvals carries leave requests and contract revisions for whoever decides them",
+        "GET /approvals carries pending expenses and undecided part requests"
       ],
       "cases": [
         "returns the seeded pending estimate with its amount and module",
@@ -33818,13 +34193,20 @@
         "carries no payroll row, because posting a run is not an approval",
         "shows a submitted leave request to HR with its days and reason, and no amount",
         "keeps a leave reason from a role that may view HR but not decide leave",
+        "nobody decides their own leave: the queue says so and the decision refuses it",
         "the paths a leave row names approve one request and reject another",
         "shows an undecided contract revision with what it would change",
         "the path and body a revision names decide it, both ways",
         "does not surface another organization's leave or revisions",
-        "carries the note a requisition was raised with, and null when there is none"
+        "carries the note a requisition was raised with, and null when there is none",
+        "offers a part request to nobody while the organization has not named its approvers (D-096)",
+        "shows a pending expense with its amount, no reject path, and approves it at its own route",
+        "answers an expense the way its approve route does: recorder, ceiling and authority",
+        "shows an undecided part request, without an amount, to whoever may read the job",
+        "never lets the person who asked for the part decide it",
+        "the paths and reason field a part request names decide it, both ways"
       ],
-      "caseCount": 20,
+      "caseCount": 27,
       "touches": [
         {
           "method": null,
@@ -33885,6 +34267,16 @@
           "method": "GET",
           "path": "/fleets/${id}",
           "norm": "fleets/*"
+        },
+        {
+          "method": "POST",
+          "path": "/accounting/expenses",
+          "norm": "accounting/expenses"
+        },
+        {
+          "method": "PUT",
+          "path": "/api/v1/org-decisions/inventory.partRequestApproverRoles",
+          "norm": "org-decisions/inventory.partRequestApproverRoles"
         }
       ],
       "touchesRoles": [
@@ -33894,7 +34286,8 @@
         "owner",
         "accountant",
         "procurement",
-        "hr"
+        "hr",
+        "parts"
       ]
     },
     {
@@ -33913,12 +34306,15 @@
         "classifies session and password_reset rows as auth, unattended/non-api rows as system, everything else as data",
         "?category=auth narrows to session and password_reset rows only",
         "?q= searches action, entity and reason",
+        "?q= finds an entity by the words the screen shows, and a record by its id",
+        "?q= finds an entry by the sentence the screen shows, in either language, on the feed and in the file",
+        "leaves routine session renewals out until they are asked for, and never a reused token",
         "caps the result at ?limit=",
         "refuses a role without the export grant on audit (403), even one that may not view it",
         "returns the caller organization's own trail as CSV, narrowed like the feed, never another tenant's",
         "records itself: an export row with the count and the narrowing, written as the export happens"
       ],
-      "caseCount": 10,
+      "caseCount": 13,
       "touches": [
         {
           "method": "GET",
@@ -42458,13 +42854,14 @@
         "does not list the neighbour’s rows",
         "is answered 404, not 403, when it asks by id",
         "is answered 404 on the neighbour’s estimate and its lines — what /customer-approval reads (API-004)",
+        "gives another organization’s customer nothing, even claiming this customer’s id",
         "sees nothing at all when the account carries no customer link",
         "is refused to a customer in both languages, naming where they book, and writes nothing",
         "still books for the desk, and the customer still cannot change what it booked",
         "covers every table row-level security is enabled on",
         "leaves the technician’s own-scope policy alone"
       ],
-      "caseCount": 12,
+      "caseCount": 13,
       "touches": [
         {
           "method": "POST",
@@ -42550,6 +42947,21 @@
           "method": "GET",
           "path": "/estimates/${fatima.estimateId}/lines",
           "norm": "estimates/*/lines"
+        },
+        {
+          "method": null,
+          "path": "/vehicles/${ahmed.vehicleId}",
+          "norm": "vehicles/*"
+        },
+        {
+          "method": null,
+          "path": "/invoices/${ahmed.invoiceId}",
+          "norm": "invoices/*"
+        },
+        {
+          "method": null,
+          "path": "/estimates/${ahmed.estimateId}",
+          "norm": "estimates/*"
         },
         {
           "method": null,
@@ -45451,6 +45863,247 @@
       ]
     },
     {
+      "id": "TS-SERVER-TESTS-FIELD-ACCESS-TEST-TS",
+      "file": "server/tests/field-access.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "partners · read",
+        "partners · write",
+        "partners · bank details",
+        "parts · a technician is given no price",
+        "a technician is given no price from the rest of the job"
+      ],
+      "cases": [
+        "gives the call centre neither the accounting nor the registration fields",
+        "does not confirm a VAT number through the search or the history",
+        "refuses the call centre a new partner carrying them, and allows one without",
+        "keeps the address for the call centre and the VAT number for the desk",
+        "refuses procurement a new supplier partner carrying them, and still allows the rest",
+        "lets the accountant change them on a supplier, and nothing else",
+        "leaves the manager, who edits no supplier, without it",
+        "lets the owner, who sees them, set them",
+        "in the list, the search and the record",
+        "in its history, nor by ranking the list on it",
+        "in the value of a stock movement in its history",
+        "in the pricing pages, which are refused",
+        "in a diagnostic report’s parts, a damage draft or a recommendation",
+        "while the advisor and the parts desk still read it",
+        "in a printed estimate, which is refused whole",
+        "in a printed job card, which has none and stays open",
+        "in a package, its lines or its history",
+        "in the diagnostic labour or the workshop report’s totals",
+        "in an inspection finding the customer has been asked to pay for",
+        "by ranking estimates or packages on it",
+        "and may not mark or unmark a card as a comeback"
+      ],
+      "caseCount": 21,
+      "touches": [
+        {
+          "method": "GET",
+          "path": "/partners/${partnerId}",
+          "norm": "partners/*"
+        },
+        {
+          "method": "POST",
+          "path": "/customers",
+          "norm": "customers"
+        },
+        {
+          "method": "PATCH",
+          "path": "/partners/${partnerId}",
+          "norm": "partners/*"
+        },
+        {
+          "method": "GET",
+          "path": "/partners",
+          "norm": "partners"
+        },
+        {
+          "method": "GET",
+          "path": "/partners/${partnerId}/history",
+          "norm": "partners/*/history"
+        },
+        {
+          "method": "POST",
+          "path": "/partners/bulk-update",
+          "norm": "partners/bulk-update"
+        },
+        {
+          "method": "POST",
+          "path": "/partners",
+          "norm": "partners"
+        },
+        {
+          "method": "POST",
+          "path": "/inventory",
+          "norm": "inventory"
+        },
+        {
+          "method": null,
+          "path": "/inventory",
+          "norm": "inventory"
+        },
+        {
+          "method": "GET",
+          "path": "/inventory/${part._id}",
+          "norm": "inventory/*"
+        },
+        {
+          "method": "PATCH",
+          "path": "/inventory/${part._id}",
+          "norm": "inventory/*"
+        },
+        {
+          "method": "GET",
+          "path": "/inventory/${part._id}/history",
+          "norm": "inventory/*/history"
+        },
+        {
+          "method": "GET",
+          "path": "/inventory",
+          "norm": "inventory"
+        },
+        {
+          "method": "POST",
+          "path": "/inventory/${part._id}/movement",
+          "norm": "inventory/*/movement"
+        },
+        {
+          "method": "GET",
+          "path": "/predictive/pricing",
+          "norm": "predictive/pricing"
+        },
+        {
+          "method": "GET",
+          "path": "/predictive/pricing/${part._id}/history",
+          "norm": "predictive/pricing/*/history"
+        },
+        {
+          "method": "POST",
+          "path": "/jobs",
+          "norm": "jobs"
+        },
+        {
+          "method": "POST",
+          "path": "/job-cards/${job._id}/diagnostic-parts",
+          "norm": "job-cards/*/diagnostic-parts"
+        },
+        {
+          "method": "GET",
+          "path": "/diagnostics/parts",
+          "norm": "diagnostics/parts"
+        },
+        {
+          "method": "POST",
+          "path": "/ai/damage-assessments",
+          "norm": "ai/damage-assessments"
+        },
+        {
+          "method": "GET",
+          "path": "/ai/damage-assessments",
+          "norm": "ai/damage-assessments"
+        },
+        {
+          "method": "POST",
+          "path": "/estimates",
+          "norm": "estimates"
+        },
+        {
+          "method": "GET",
+          "path": "/ai/recommend/parts",
+          "norm": "ai/recommend/parts"
+        },
+        {
+          "method": "POST",
+          "path": "/canned-jobs",
+          "norm": "canned-jobs"
+        },
+        {
+          "method": "POST",
+          "path": "/job-cards/${jobId}/diagnostic-labour",
+          "norm": "job-cards/*/diagnostic-labour"
+        },
+        {
+          "method": "POST",
+          "path": "/branded-documents/preview",
+          "norm": "branded-documents/preview"
+        },
+        {
+          "method": "GET",
+          "path": "/branded-documents",
+          "norm": "branded-documents"
+        },
+        {
+          "method": "POST",
+          "path": "/branded-documents",
+          "norm": "branded-documents"
+        },
+        {
+          "method": null,
+          "path": "/canned-jobs",
+          "norm": "canned-jobs"
+        },
+        {
+          "method": null,
+          "path": "/canned-jobs/${cannedId}",
+          "norm": "canned-jobs/*"
+        },
+        {
+          "method": null,
+          "path": "/canned-jobs/${cannedId}/lines",
+          "norm": "canned-jobs/*/lines"
+        },
+        {
+          "method": "GET",
+          "path": "/canned-jobs/${cannedId}/history",
+          "norm": "canned-jobs/*/history"
+        },
+        {
+          "method": null,
+          "path": "/diagnostics/labour",
+          "norm": "diagnostics/labour"
+        },
+        {
+          "method": "GET",
+          "path": "/reports/workshop",
+          "norm": "reports/workshop"
+        },
+        {
+          "method": "POST",
+          "path": "/job-cards/${jobId}/inspection-findings",
+          "norm": "job-cards/*/inspection-findings"
+        },
+        {
+          "method": null,
+          "path": "/inspection-findings",
+          "norm": "inspection-findings"
+        },
+        {
+          "method": null,
+          "path": "/estimates",
+          "norm": "estimates"
+        },
+        {
+          "method": "PUT",
+          "path": "/jobs/${jobId}/comeback",
+          "norm": "jobs/*/comeback"
+        }
+      ],
+      "touchesRoles": [
+        "owner",
+        "callcenter",
+        "advisor",
+        "frontdesk",
+        "manager",
+        "accountant",
+        "customer",
+        "procurement",
+        "technician",
+        "parts"
+      ]
+    },
+    {
       "id": "TS-SERVER-TESTS-FIELD-CRYPTO-TEST-TS",
       "file": "server/tests/field-crypto.test.ts",
       "kind": "UNIT_OR_API",
@@ -45877,11 +46530,13 @@
         "counts a registered payment once, on its date, and its cancellation when it was reversed",
         "takes a refund off the month it was paid back in, not the note’s month",
         "sends them for a dated request over all sales only",
+        "nets the notes out of output VAT with no dates given either",
+        "shows nothing owed on a cancelled invoice, in the list and in both summaries",
         "adds the months of a year back up to the year",
         "is not changed by reading any report",
         "posts revenue on the Riyadh day of issue and reverses it on the credit note’s day"
       ],
-      "caseCount": 14,
+      "caseCount": 16,
       "touches": [
         {
           "method": "POST",
@@ -45972,6 +46627,11 @@
           "method": "POST",
           "path": "/credit-notes/${note}/refund",
           "norm": "credit-notes/*/refund"
+        },
+        {
+          "method": "GET",
+          "path": "/invoices/${invoice._id}",
+          "norm": "invoices/*"
         }
       ],
       "touchesRoles": [
@@ -46789,9 +47449,10 @@
         "refuses a role that holds create but not edit on job cards",
         "lists the pass on the job card it was issued for",
         "refuses a technician the pass for a job that is not theirs",
+        "refuses a technician issuing a pass, on their own job card too",
         "refuses a pass issued for another advisor’s job card"
       ],
-      "caseCount": 13,
+      "caseCount": 14,
       "touches": [
         {
           "method": "POST",
@@ -46817,6 +47478,11 @@
           "method": "GET",
           "path": "/gate-passes",
           "norm": "gate-passes"
+        },
+        {
+          "method": "GET",
+          "path": "/jobs/${jobId}",
+          "norm": "jobs/*"
         }
       ],
       "touchesRoles": [
@@ -47181,6 +47847,7 @@
         "hr",
         "technician",
         "advisor",
+        "owner",
         "accountant"
       ]
     },
@@ -49800,6 +50467,140 @@
       ]
     },
     {
+      "id": "TS-SERVER-TESTS-JOB-CANCEL-TEST-TS",
+      "file": "server/tests/job-cancel.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "work on a cancelled card",
+        "who may cancel, and with what",
+        "cancelling",
+        "a card something was done on is kept"
+      ],
+      "cases": [
+        "cannot be assigned or timed",
+        "is refused to every role that cannot remove a card, and to another tenant",
+        "needs a reason",
+        "records the reason once, reads it back, and answers a repeat without a second entry",
+        "closes the estimate, its link, holds, part requests, offers and the bay together",
+        "lets nothing more happen on the card",
+        "closes an approved or expired estimate, so neither can be signed or reopened",
+        "takes no more inspection findings",
+        "leaves the open-work counts and the stuck-card list",
+        "refuses from quality check on",
+        "refuses a signed estimate",
+        "refuses an invoice, and a payment on it, at any branch",
+        "refuses a live timer",
+        "waits for a part being issued at the same moment, then refuses",
+        "refuses parts already taken from stock for the card"
+      ],
+      "caseCount": 15,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/jobs/${jobId}/cancel",
+          "norm": "jobs/*/cancel"
+        },
+        {
+          "method": "POST",
+          "path": "/jobs",
+          "norm": "jobs"
+        },
+        {
+          "method": "POST",
+          "path": "/estimates",
+          "norm": "estimates"
+        },
+        {
+          "method": "PATCH",
+          "path": "/estimates/${id}",
+          "norm": "estimates/*"
+        },
+        {
+          "method": "POST",
+          "path": "/jobs/${jobId}/assign",
+          "norm": "jobs/*/assign"
+        },
+        {
+          "method": "POST",
+          "path": "/time-clock/clock-in",
+          "norm": "time-clock/clock-in"
+        },
+        {
+          "method": "POST",
+          "path": "/job-timer/start",
+          "norm": "job-timer/start"
+        },
+        {
+          "method": "GET",
+          "path": "/jobs/${jobId}/cancellation",
+          "norm": "jobs/*/cancellation"
+        },
+        {
+          "method": "PUT",
+          "path": "/jobs/${jobId}/bay",
+          "norm": "jobs/*/bay"
+        },
+        {
+          "method": "POST",
+          "path": "/jobs/${jobId}/transition",
+          "norm": "jobs/*/transition"
+        },
+        {
+          "method": "POST",
+          "path": "/invoices",
+          "norm": "invoices"
+        },
+        {
+          "method": "POST",
+          "path": "/jobs/${jobId}/holds",
+          "norm": "jobs/*/holds"
+        },
+        {
+          "method": "POST",
+          "path": "/estimates/${estimateId}/sign-on-behalf",
+          "norm": "estimates/*/sign-on-behalf"
+        },
+        {
+          "method": "POST",
+          "path": "/job-cards/${jobId}/inspection-findings",
+          "norm": "job-cards/*/inspection-findings"
+        },
+        {
+          "method": "PATCH",
+          "path": "/inspection-findings/${id}",
+          "norm": "inspection-findings/*"
+        },
+        {
+          "method": "POST",
+          "path": "/inspection-findings/${id}/request-check",
+          "norm": "inspection-findings/*/request-check"
+        },
+        {
+          "method": "GET",
+          "path": "/reports/workshop",
+          "norm": "reports/workshop"
+        },
+        {
+          "method": "GET",
+          "path": "/workshop/stuck-jobs",
+          "norm": "workshop/stuck-jobs"
+        }
+      ],
+      "touchesRoles": [
+        "owner",
+        "manager",
+        "technician",
+        "advisor",
+        "qc",
+        "frontdesk",
+        "accountant",
+        "parts",
+        "callcenter",
+        "customer"
+      ]
+    },
+    {
       "id": "TS-SERVER-TESTS-JOB-CARD-ASSIGNED-TECH-NAME-TEST-TS",
       "file": "server/tests/job-card-assigned-tech-name.test.ts",
       "kind": "UNIT_OR_API",
@@ -49998,9 +50799,10 @@
         "is not found for another tenant either",
         "is readable by the staff who own the card",
         "follows the job when it is reassigned, and stops at the parts that were issued",
+        "says how many issued units no approved estimate line covers, by SKU and quantity",
         "is found by the job code as well as the id"
       ],
-      "caseCount": 8,
+      "caseCount": 9,
       "touches": [
         {
           "method": "PUT",
@@ -50179,7 +50981,8 @@
       "describes": [
         "state machine",
         "pauses and net time",
-        "RBAC"
+        "RBAC",
+        "the end of a shift stops the job timer"
       ],
       "cases": [
         "refuses to start without an open shift under the default setting",
@@ -50191,9 +50994,19 @@
         "approved pause reduces net time; a rejected pause counts as working time",
         "refuses a technician the approval queue and a manager the start action",
         "gates the per-garage setting on settings:e, not timeclock",
-        "shows a technician only their own timers, and another org nothing"
+        "shows a technician only their own timers, and another org nothing",
+        "stops a running timer at the clock-out time, once",
+        "ends the open pause of a paused timer and counts it once",
+        "clocks out with no timer, and beside a stop sent at the same moment",
+        "never leaves a timer that was started beside the clock-out running",
+        "leaves the timer alone when a shift break starts and ends",
+        "stops the timer at the clock-out a manager records, pauses after it uncounted",
+        "logs nothing on a timer started after the clock-out a manager records",
+        "keeps the timer running through a correction that leaves the shift open",
+        "does not touch today's timer when an older, closed shift is corrected",
+        "stops the timer when a manager voids the live shift"
       ],
-      "caseCount": 10,
+      "caseCount": 20,
       "touches": [
         {
           "method": "POST",
@@ -50249,6 +51062,31 @@
           "method": "GET",
           "path": "/job-timer/current",
           "norm": "job-timer/current"
+        },
+        {
+          "method": "POST",
+          "path": "/time-clock/entries/${shift._id}/correct",
+          "norm": "time-clock/entries/*/correct"
+        },
+        {
+          "method": "POST",
+          "path": "/time-clock/clock-out",
+          "norm": "time-clock/clock-out"
+        },
+        {
+          "method": "POST",
+          "path": "/time-clock/break/start",
+          "norm": "time-clock/break/start"
+        },
+        {
+          "method": "POST",
+          "path": "/time-clock/break/end",
+          "norm": "time-clock/break/end"
+        },
+        {
+          "method": "POST",
+          "path": "/time-clock/entries/${shift._id}/void",
+          "norm": "time-clock/entries/*/void"
         }
       ],
       "touchesRoles": [
@@ -52375,8 +53213,8 @@
       ],
       "touchesRoles": [
         "hr",
-        "manager",
         "owner",
+        "manager",
         "accountant",
         "technician"
       ]
@@ -54339,6 +55177,8 @@
       "describes": [
         "raising a request",
         "approval",
+        "declining an approved request",
+        "warnings on the queue",
         "issuing through the inventory ledger",
         "what each person sees"
       ],
@@ -54354,6 +55194,9 @@
         "lets the storekeeper see the queue can decide, and decide, under the list a new organization starts with",
         "refuses self-approval at the row too, whatever wrote it",
         "declines with a note, and a declined request is final",
+        "needs an approver and a reason, frees nothing it never held, and is final",
+        "cannot decline a request already issued",
+        "names a repeat for the same job and SKU, and a job with no approved estimate, without refusing either",
         "cannot issue an unapproved request, and books nothing trying",
         "reduces on-hand by the request’s quantity through one `out` ledger row, once",
         "refuses to issue a part the request does not name, and books nothing",
@@ -54368,7 +55211,7 @@
         "gives the queue to staff, with the approval configuration, and 404s another tenant",
         "refuses an unknown status filter"
       ],
-      "caseCount": 24,
+      "caseCount": 27,
       "touches": [
         {
           "method": "POST",
@@ -55756,8 +56599,8 @@
       "touchesRoles": [
         "hr",
         "manager",
-        "technician",
-        "owner"
+        "owner",
+        "technician"
       ]
     },
     {
@@ -55869,7 +56712,69 @@
         }
       ],
       "touchesRoles": [
-        "hr"
+        "hr",
+        "owner"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-PAYROLL-POSTING-CONTROLS-TEST-TS",
+      "file": "server/tests/payroll-posting-controls.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "who may post a payroll run",
+        "the approval limit",
+        "a month that has not started"
+      ],
+      "cases": [
+        "lets a second approver post what someone else prepared, exactly once",
+        "refuses to delete a run that was posted after the delete read it as a draft",
+        "refuses the person who created it, the owner included, in both languages",
+        "refuses someone who only edited a line, even after another person edited it again",
+        "refuses someone who added a line and removed it again",
+        "refuses a role with no approve grant on payroll",
+        "holds HR to its ceiling by what the month costs, not by the net after deductions",
+        "is refused when the run is created and when a draft is moved to it",
+        "is refused at posting for a run that already carries one"
+      ],
+      "caseCount": 9,
+      "touches": [
+        {
+          "method": null,
+          "path": "/api/v1/payroll/runs/:id/post",
+          "norm": "payroll/runs/*/post"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/payroll/runs",
+          "norm": "payroll/runs"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/payroll/lines",
+          "norm": "payroll/lines"
+        },
+        {
+          "method": "PATCH",
+          "path": "/api/v1/payroll/lines/:id",
+          "norm": "payroll/lines/*"
+        },
+        {
+          "method": "DELETE",
+          "path": "/api/v1/payroll/lines/:id",
+          "norm": "payroll/lines/*"
+        },
+        {
+          "method": "PATCH",
+          "path": "/api/v1/payroll/runs/:id",
+          "norm": "payroll/runs/*"
+        }
+      ],
+      "touchesRoles": [
+        "hr",
+        "owner",
+        "accountant",
+        "manager"
       ]
     },
     {
@@ -63758,6 +64663,78 @@
       ]
     },
     {
+      "id": "TS-SERVER-TESTS-STAGE-RECORD-GATES-TEST-TS",
+      "file": "server/tests/stage-record-gates.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "check-in → inspection needs the intake (D-230)",
+        "inspection → estimate needs every point (D-231)",
+        "the exception",
+        "a garage that switched the two gates off"
+      ],
+      "cases": [
+        "names what is missing in both languages, and an ordinary reason waives nothing",
+        "counts the complaint the card was opened with, and what the same request records",
+        "counts distinct points from the records, whatever the caller claims",
+        "is not moved past by creating or approving an estimate early",
+        "lets a manager move on, with its own reason and its own audit entry",
+        "writes no override entry when nothing had to be waived",
+        "needs a reason, a role above ordinary edit, and one of the two steps",
+        "does not pass a finding still waiting for its check",
+        "moves the card with nothing recorded"
+      ],
+      "caseCount": 9,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/jobs/${jobId}/transition",
+          "norm": "jobs/*/transition"
+        },
+        {
+          "method": "GET",
+          "path": "/jobs/${jobId}",
+          "norm": "jobs/*"
+        },
+        {
+          "method": "POST",
+          "path": "/jobs",
+          "norm": "jobs"
+        },
+        {
+          "method": "POST",
+          "path": "/job-cards/${jobId}/inspection-findings",
+          "norm": "job-cards/*/inspection-findings"
+        },
+        {
+          "method": "POST",
+          "path": "/estimates",
+          "norm": "estimates"
+        },
+        {
+          "method": "PATCH",
+          "path": "/estimates/${estimateId}",
+          "norm": "estimates/*"
+        },
+        {
+          "method": "POST",
+          "path": "/estimates/${estimateId}/approve",
+          "norm": "estimates/*/approve"
+        },
+        {
+          "method": "PUT",
+          "path": "/org-decisions/${key}",
+          "norm": "org-decisions/*"
+        }
+      ],
+      "touchesRoles": [
+        "owner",
+        "manager",
+        "advisor",
+        "frontdesk"
+      ]
+    },
+    {
       "id": "TS-SERVER-TESTS-STOCK-POSTING-TEST-TS",
       "file": "server/tests/stock-posting.test.ts",
       "kind": "UNIT_OR_API",
@@ -64553,6 +65530,71 @@
         "customer",
         "owner",
         "qc"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-TECHNICIAN-JOB-WRITES-TEST-TS",
+      "file": "server/tests/technician-job-writes.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "PATCH /jobs/:id · a technician on their own card",
+        "POST /jobs/:id/assign · a technician",
+        "the technician’s own workflow still works"
+      ],
+      "cases": [
+        "refuses the same fields on the bulk path",
+        "answers 404, not 403, for a card held by a colleague",
+        "leaves the desk’s edit alone",
+        "may not hand a card they hold to a colleague",
+        "may not reassign it to themselves either",
+        "still gets 404 for a card they cannot see",
+        "is told by the assignment advice that it may not assign",
+        "accepts an offered job",
+        "declines an offered job, which returns it to the pool",
+        "may not promise the customer a time through the check-in either"
+      ],
+      "caseCount": 10,
+      "touches": [
+        {
+          "method": null,
+          "path": "/assign",
+          "norm": "assign"
+        },
+        {
+          "method": "PATCH",
+          "path": "/jobs/${id}",
+          "norm": "jobs/*"
+        },
+        {
+          "method": "POST",
+          "path": "/jobs/bulk-update",
+          "norm": "jobs/bulk-update"
+        },
+        {
+          "method": "POST",
+          "path": "/jobs/${id}/assign",
+          "norm": "jobs/*/assign"
+        },
+        {
+          "method": "GET",
+          "path": "/jobs/${id}/expected-duration",
+          "norm": "jobs/*/expected-duration"
+        },
+        {
+          "method": "POST",
+          "path": "/jobs/${id}/assignment/respond",
+          "norm": "jobs/*/assignment/respond"
+        },
+        {
+          "method": "POST",
+          "path": "/jobs/${id}/transition",
+          "norm": "jobs/*/transition"
+        }
+      ],
+      "touchesRoles": [
+        "technician",
+        "manager"
       ]
     },
     {
@@ -67356,6 +68398,7 @@
         "derives blockedSince from the status, and refuses a car into a blocked bay",
         "will not put a job past the floor into a bay",
         "reports an own-scope reader’s empty bays as unknown, not free",
+        "refuses a technician moving their own car into or out of a bay",
         "isolates tenants (404, never 403) and narrows by branch",
         "reads pass and return decisions from the real QC transitions",
         "stores a QC photo in the A1 store, streams it back, and never serves the storage key",
@@ -67384,7 +68427,7 @@
         "counts an overdue loan from its due date",
         "isolates tenants with 404 and shows a customer nothing"
       ],
-      "caseCount": 33,
+      "caseCount": 34,
       "touches": [
         {
           "method": "POST",

@@ -151,7 +151,10 @@ describe('technician: requesting parts', () => {
 })
 
 describe('staff: approving and issuing', () => {
-  const queue = (overrides: { configured?: boolean; canDecide?: boolean; canIssue?: boolean; rows?: unknown[] } = {}) => ({
+  const queue = (
+    overrides: { configured?: boolean; canDecide?: boolean; canIssue?: boolean; rows?: unknown[]; warnings?: unknown } = {},
+  ) => ({
+    warnings: overrides.warnings,
     rows: overrides.rows ?? [request()],
     approval: {
       decision: 'D-096',
@@ -193,6 +196,42 @@ describe('staff: approving and issuing', () => {
     fireEvent.change(within(dialog).getByLabelText('Reason'), { target: { value: 'Not needed' } })
     fireEvent.click(confirm)
     await waitFor(() => expect(decline).toHaveBeenCalledWith('r1', 'Not needed'))
+  })
+
+  it('declines an approved request that can no longer be issued', async () => {
+    const decline = vi.fn(async () => request({ status: 'declined' }))
+    live.requests = { list: async () => queue({ rows: [request({ status: 'approved' })] }), decline }
+    const { PartRequestsPanel } = await import('@/screens/inventory/PartRequestsPanel')
+    renderWithProviders(<PartRequestsPanel />, { role: 'manager' })
+    fireEvent.click(await screen.findByRole('button', { name: /^Decline$/ }))
+    const dialog = await screen.findByRole('dialog')
+    fireEvent.change(within(dialog).getByLabelText('Reason'), { target: { value: 'Wrong part' } })
+    fireEvent.click(within(dialog).getByRole('button', { name: /^Decline$/ }))
+    await waitFor(() => expect(decline).toHaveBeenCalledWith('r1', 'Wrong part'))
+  })
+
+  it('offers no decline on an approved request to a role that may not decide', async () => {
+    live.requests = {
+      list: async () => queue({ canDecide: false, canIssue: true, rows: [request({ status: 'approved' })] }),
+    }
+    const { PartRequestsPanel } = await import('@/screens/inventory/PartRequestsPanel')
+    renderWithProviders(<PartRequestsPanel />, { role: 'parts' })
+    await screen.findByRole('button', { name: /Issue from stock/ })
+    expect(screen.queryByRole('button', { name: /^Decline$/ })).toBeNull()
+  })
+
+  it('warns about a job with no approved estimate and about a repeated part, and still allows both', async () => {
+    const approve = vi.fn(async () => request({ status: 'approved' }))
+    live.requests = {
+      list: async () => queue({ warnings: { r1: { noApprovedEstimate: true, duplicateCodes: ['JPR-OTHER1'] } } }),
+      approve,
+    }
+    const { PartRequestsPanel } = await import('@/screens/inventory/PartRequestsPanel')
+    renderWithProviders(<PartRequestsPanel />, { role: 'manager' })
+    expect(await screen.findByText(/no approved estimate, so this part may go unbilled/)).toBeInTheDocument()
+    expect(screen.getByText(/JPR-OTHER1/)).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: /Approve/ }))
+    await waitFor(() => expect(approve).toHaveBeenCalledWith('r1'))
   })
 
   it('issues an approved request from stock with its SKU, and shows a stock refusal', async () => {

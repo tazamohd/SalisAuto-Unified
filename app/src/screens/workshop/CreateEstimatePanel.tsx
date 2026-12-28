@@ -11,7 +11,7 @@ import { workshopToday } from '@/lib/workshopTimeZone'
 import { queryKeys, useCollection, useCreate, type RowOf } from '@/data/useCollection'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { lineToInput, type EstimateLineInput } from './api'
-import { fetchCannedJobLines } from './canned-job-api'
+import { cannedJobLabel, fetchCannedJobLines, isPriced } from './canned-job-api'
 import { PastDayNote } from './EstimateValidity'
 import { StagePanel } from './StageFrame'
 import type { JobRow } from './stages'
@@ -55,7 +55,9 @@ export function CreateEstimatePanel({ job, onCreated }: { job: JobRow; onCreated
       let lines: EstimateLineInput[]
       if (cannedJobId) {
         const { rows } = await fetchCannedJobLines(cannedJobId)
-        lines = rows.map(lineToInput)
+        const priced = rows.filter(isPriced)
+        if (priced.length !== rows.length) throw new Error(t('Hidden for your role'))
+        lines = priced.map(lineToInput)
       } else {
         lines = [{ description: description.trim(), kind, qty: typedQty as number, unitPriceHalalas: typedPriceHalalas as number }]
       }
@@ -94,7 +96,7 @@ export function CreateEstimatePanel({ job, onCreated }: { job: JobRow; onCreated
             <option value="">{t('No package — type the first line below')}</option>
             {active.map((row) => (
               <option key={row._id} value={row._id}>
-                {`${(rtl && row.nameAr) || row.name} · \u2066${(row.priceHalalas / 100).toFixed(2)} SAR\u2069`}
+                {cannedJobLabel(row, rtl)}
               </option>
             ))}
           </Select>

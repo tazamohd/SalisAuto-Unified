@@ -4,8 +4,8 @@
  *  the same transaction.
  *
  *  A posted run cannot be reopened or edited (§5b invariant). Queries live in
- *  `payroll.repository.ts`; the grant (`hr:e`) is checked by the route, and
- *  the posted run is presented there.
+ *  `payroll.repository.ts`; the grant (`hr:e` to draft, `hr:a` to post) is
+ *  checked by the route, and the posted run is presented there.
  */
 import { ulid } from 'ulid'
 import { fieldHidden } from '@salis/contract'
@@ -15,6 +15,8 @@ import { writeAudit } from '../../audit/audit'
 import type { Principal, Tx } from '../../db/tenant'
 import type { RequestMeta } from '../../http/context'
 import { conflict, forbidden, notFound, ruleViolated } from '../../http/errors'
+import { assertPeriodNotFuture } from '../../payroll-period'
+import { requireApproval, requireDifferentApprover } from '../../security/permissions'
 import { assertTransition } from '../../writers/writers'
 import * as repo from './payroll.repository'
 import type { PayrollRunRecord } from './payroll.repository'
@@ -40,6 +42,31 @@ function assertWholeOrganization(principal: Principal): void {
     en: 'A payroll run covers every branch. Only an account with access to all branches can draft or post it.',
     ar: 'يشمل مسير الرواتب كل الفروع، لذا لا يُعدّه أو يرحّله إلا حساب له صلاحية على جميع الفروع.',
   })
+}
+
+/** The module whose approve grant and ceiling posting a run is held under. */
+const PAYROLL_MODULE = 'hr'
+
+const ALREADY_POSTED = {
+  en: 'This payroll run is already posted and cannot be reopened.',
+  ar: 'مسير الرواتب هذا مُرحَّل بالفعل ولا يمكن إعادة فتحه.',
+}
+const NEGATIVE_NET = {
+  en: 'A payroll run whose deductions exceed its pay cannot be posted.',
+  ar: 'لا يمكن ترحيل مسير رواتب تتجاوز استقطاعاته أجوره.',
+}
+const PREPARED_BY_POSTER = {
+  en: 'The person who prepared or edited this payroll run cannot also post it. Someone else must post it.',
+  ar: 'لا يمكن لمن أعدّ مسير الرواتب هذا أو عدّله أن يرحّله أيضًا. يجب أن يرحّله شخص آخر.',
+}
+
+/** Refuses the post when `principal` ever prepared this run. The creator column
+ *  is checked by the caller; this is the last-editor column and the audit
+ *  trail, which also sees an edit that a later one overwrote. */
+async function requireNotAPreparer(tx: Tx, principal: Principal, run: PayrollRunRecord): Promise<void> {
+  if (run.updatedBy === principal.userId || (await repo.hasPreparedRun(tx, run.id, principal.userId))) {
+    throw forbidden(PREPARED_BY_POSTER)
+  }
 }
 
 async function loadRun(tx: Tx, ref: string, options: { forUpdate?: boolean } = {}): Promise<PayrollRunRecord> {
@@ -120,7 +147,11 @@ export async function draftPayrollRun(
   })
   return run
 }
-/** Posts the run `ref` (ULID or period) and returns the posted row. */
+
+/** Posts the run `ref` (ULID or period) and returns the posted row.
+ *
+ *  Refused above the caller's approval ceiling, to anyone who prepared the run,
+ *  and for a month that has not started. */
 export async function postPayrollRun(
   tx: Tx,
   principal: Principal,
@@ -132,7 +163,7 @@ export async function postPayrollRun(
   /* The invariant: a run posts exactly once. A second post — or any attempt
    * to reopen — is refused rather than silently recomputing frozen totals. */
   if (before.status === 'posted') {
-    throw conflict('This payroll run is already posted and cannot be reopened.')
+    throw conflict(ALREADY_POSTED.en, ALREADY_POSTED)
   }
   /* Any other state is a 422 from the lifecycle table
    * (`PAYROLL_RUN_STATUS_TRANSITIONS`) — a backstop, since draft and
@@ -155,8 +186,16 @@ export async function postPayrollRun(
    * `netPayHalalas` is min(0) on the presented row. Refused before the
    * status moves, so the run stays an editable draft. */
   if (netHalalas < 0) {
-    throw ruleViolated('A payroll run whose deductions exceed its pay cannot be posted.')
+    throw ruleViolated(NEGATIVE_NET.en, undefined, NEGATIVE_NET)
   }
+
+  /* Ceiling first, then segregation of duties, as supplier bills do; all before
+   * any write. The ceiling is held against what the month costs (the debit to
+   * 6100), so a large deduction cannot bring a run under it. */
+  requireApproval(principal, grossHalalas + allowancesHalalas, PAYROLL_MODULE)
+  requireDifferentApprover(principal, before.createdBy)
+  await requireNotAPreparer(tx, principal, before)
+  await assertPeriodNotFuture(tx, before.orgId, before.period)
 
   const after = await repo.markRunPosted(tx, before.id, before.version, {
     grossHalalas,

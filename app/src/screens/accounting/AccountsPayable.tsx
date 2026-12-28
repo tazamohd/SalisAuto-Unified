@@ -797,7 +797,13 @@ function PayDialog({ bill, ceiling, onClose }: { bill: SupplierBillRow; ceiling:
   const [busy, setBusy] = useState(false)
 
   const amountHalalas = toHalalas(amount)
-  const amountValid = Number.isInteger(amountHalalas) && amountHalalas > 0 && amountHalalas <= bill.balanceHalalas
+  const amountProblem =
+    !Number.isInteger(amountHalalas) || amountHalalas <= 0
+      ? 'A payment must be greater than zero.'
+      : amountHalalas > bill.balanceHalalas
+        ? 'A payment cannot exceed the outstanding balance.'
+        : null
+  const amountValid = amountProblem === null
   /* ── a6-defects/minors: paid on, between the bill date and today ── */
   const maxPaidOn = today()
   const dateProblem = paidOnProblem(paidOn, bill.billDate, maxPaidOn)
@@ -858,7 +864,12 @@ function PayDialog({ bill, ceiling, onClose }: { bill: SupplierBillRow; ceiling:
         </Alert>
       ) : null}
       <Field id="pay-amount" label={t('Amount (SAR)')}>
-        <Input id="pay-amount" inputSize="md" inputMode="decimal" dir="ltr" value={amount} invalid={!amountValid} disabled={busy} onChange={(e) => setAmount(e.target.value)} />
+        <Input id="pay-amount" inputSize="md" inputMode="decimal" dir="ltr" value={amount} invalid={!amountValid} aria-describedby={amountProblem ? 'pay-amount-error' : undefined} disabled={busy} onChange={(e) => setAmount(e.target.value)} />
+        {amountProblem ? (
+          <p id="pay-amount-error" role="alert" className="text-[11px] text-salis-orange-ink">
+            {t(amountProblem)}
+          </p>
+        ) : null}
       </Field>
       <Field id="pay-method" label={t('Payment method')}>
         <Select id="pay-method" value={method} disabled={busy} onChange={(e) => setMethod(e.target.value)} className={SELECT_CLASS}>

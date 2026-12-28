@@ -66,7 +66,7 @@ type SessionStage = (typeof SESSION_STAGES)[number]
 
 /** Saudi riyal notes counted one by one; everything smaller is entered as a
  *  coin amount. */
-const NOTES = [500, 200, 100, 50, 10, 5, 1] as const
+const NOTES = [500, 200, 100, 50, 20, 10, 5, 1] as const
 
 /** Where the day's session is, from what the server holds:
  *

@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import type { JobPartRequestWarnings } from '@contract'
 import { partRequestDescriptionMatches } from '@contract/rules/inventory'
 import { Button } from '@/components/ui/Button'
 import { Bilingual } from '@/components/ui/Bilingual'
@@ -125,21 +126,25 @@ export function PartRequestsPanel() {
           actions={(row) => {
             const own = user?.id === row.requestedBy
             const mayDecide = row.status === 'requested' && approval.canDecide && !own
+            /* An approved request may still turn out to be wrong (its words and
+             * SKU disagree), so the same people may decline it until issued. */
+            const mayDecline = approval.canDecide && !own
             const mayIssue = row.status === 'approved' && canIssue
             return (
               <div className="flex flex-col gap-1">
+                <RequestWarnings warnings={queue.data.warnings?.[row.id]} />
                 <div className="flex flex-wrap gap-2">
                   {mayDecide ? (
-                    <>
-                      <Button variant="secondary" size="sm" disabled={busy} onClick={() => approve.mutate(row.id)}>
-                        <Icon name="CheckCircle" size={14} />
-                        {t('Approve')}
-                      </Button>
-                      <Button variant="outline" size="sm" disabled={busy} onClick={() => { setNote(''); setDialog({ kind: 'decline', row }) }}>
-                        <Icon name="CircleX" size={14} />
-                        {t('Decline')}
-                      </Button>
-                    </>
+                    <Button variant="secondary" size="sm" disabled={busy} onClick={() => approve.mutate(row.id)}>
+                      <Icon name="CheckCircle" size={14} />
+                      {t('Approve')}
+                    </Button>
+                  ) : null}
+                  {mayDecline ? (
+                    <Button variant="outline" size="sm" disabled={busy} onClick={() => { setNote(''); setDialog({ kind: 'decline', row }) }}>
+                      <Icon name="CircleX" size={14} />
+                      {t('Decline')}
+                    </Button>
                   ) : null}
                   {mayIssue ? (
                     <Button variant="secondary" size="sm" disabled={busy} onClick={() => setDialog({ kind: 'issue', row })}>
@@ -194,6 +199,7 @@ export function PartRequestsPanel() {
         <IssueDialog
           key={dialog.row.id}
           row={dialog.row}
+          warnings={queue.data.warnings?.[dialog.row.id]}
           onClose={closeDialog}
           onIssue={(partId) => issue.mutate({ id: dialog.row.id, partId })}
           pending={issue.isPending}
@@ -201,6 +207,33 @@ export function PartRequestsPanel() {
         />
       ) : null}
     </div>,
+  )
+}
+
+/** What to know before approving or issuing: the job has no approved estimate,
+ *  or it already has another open or issued request for this SKU. Both warn;
+ *  neither stops the action. */
+function RequestWarnings({ warnings }: { warnings?: JobPartRequestWarnings }) {
+  const { t } = usePreferences()
+  if (!warnings || (!warnings.noApprovedEstimate && warnings.duplicateCodes.length === 0)) return null
+  return (
+    <div role="status" className="mb-1 flex flex-col gap-1 text-[12px] font-medium text-salis-orange-ink">
+      {warnings.noApprovedEstimate ? (
+        <p className="m-0 flex items-start gap-1.5">
+          <Icon name="AlertTriangle" size={14} className="mt-0.5 flex-shrink-0" />
+          {t('This job has no approved estimate, so this part may go unbilled.')}
+        </p>
+      ) : null}
+      {warnings.duplicateCodes.length > 0 ? (
+        <p className="m-0 flex items-start gap-1.5">
+          <Icon name="AlertTriangle" size={14} className="mt-0.5 flex-shrink-0" />
+          <span>
+            {t('This job already has another request for the same part:')}{' '}
+            <span dir="ltr" className="font-mono">{warnings.duplicateCodes.join(', ')}</span>
+          </span>
+        </p>
+      ) : null}
+    </div>
   )
 }
 
@@ -216,12 +249,14 @@ export function PartRequestsPanel() {
  *  A request with no SKU still needs the part named here. */
 function IssueDialog({
   row,
+  warnings,
   onClose,
   onIssue,
   pending,
   error,
 }: {
   row: PartRequest
+  warnings?: JobPartRequestWarnings
   onClose: () => void
   onIssue: (partId?: string) => void
   pending: boolean
@@ -261,6 +296,7 @@ function IssueDialog({
         <p className="m-0 mb-2 text-[13px] text-body">
           {row.description} × {row.qty}
         </p>
+        <RequestWarnings warnings={warnings} />
         {mismatch ? (
           <p role="alert" className="m-0 mb-2 text-[12.5px] font-medium text-salis-orange-ink">
             {t('This request describes a different part from the SKU it carries, so it cannot be issued. Correct the request, or decline it and raise it again for the right part.')}
@@ -316,7 +352,7 @@ const STOCK_LABEL: Record<StockState, string> = {
  *  does not carry, or a part read without its stock figure is `unmatched`. */
 function stockOf(row: PartRequest, bySku: ReadonlyMap<string, Part>): { state: StockState; priceHalalas?: number } {
   const part = row.partSku ? bySku.get(row.partSku.trim().toUpperCase()) : undefined
-  const priceHalalas = part?.priceHalalas === undefined ? undefined : part.priceHalalas * row.qty
+  const priceHalalas = part?.priceHalalas == null ? undefined : part.priceHalalas * row.qty
   if (!part || part.available === undefined) return { state: 'unmatched', priceHalalas }
   /* A row whose wording names another part than the SKU it carries (RP10) is
    * neither in stock nor short: it cannot be issued until corrected. */
@@ -372,6 +408,7 @@ function LinesTable({
   bySku: ReadonlyMap<string, Part> | null
 }) {
   const { t } = usePreferences()
+  const showPrice = !useSession().fieldHidden('Estimate prices')
   const stockCell = (row: PartRequest) => {
     if (!bySku) return <span className="text-muted">—</span>
     const { state } = stockOf(row, bySku)
@@ -413,7 +450,7 @@ function LinesTable({
     },
     { header: 'Qty', cell: (row) => <span dir="ltr" className="font-mono">{row.qty}</span>, align: 'end' },
     { header: 'Stock', cell: stockCell },
-    { header: 'Price', cell: priceCell, align: 'end' },
+    ...(showPrice ? [{ header: 'Price', cell: priceCell, align: 'end' as const }] : []),
     { header: 'Status', cell: statusChip },
     { header: 'Action', cell: actions },
   ]
@@ -449,7 +486,7 @@ function LinesTable({
               <span dir="ltr" className="font-mono">{row.qty}</span>
             </MobileCardRow>
             <MobileCardRow label="Stock">{stockCell(row)}</MobileCardRow>
-            <MobileCardRow label="Price">{priceCell(row)}</MobileCardRow>
+            {showPrice ? <MobileCardRow label="Price">{priceCell(row)}</MobileCardRow> : null}
             {actions(row)}
           </>
         )}
@@ -475,6 +512,7 @@ function StockSummary({
   onRetry: () => void
 }) {
   const { t } = usePreferences()
+  const showPrice = !useSession().fieldHidden('Estimate prices')
   if (failed) {
     return (
       <Card padded>
@@ -508,11 +546,11 @@ function StockSummary({
         </dl>
         <p className="m-0 border-t border-border pt-2 text-xs text-muted">{t('Available is on-hand stock less what is already reserved.')}</p>
       </Card>
-      <Card padded tint="blue" className="flex flex-col gap-3">
+      {showPrice ? <Card padded tint="blue" className="flex flex-col gap-3">
         <CardHeader icon="Calculator" title={<Bilingual en="Estimated total" inline />} />
         <div className="flex items-baseline justify-between gap-3 text-sm">
           <span className="text-blue-ink">{t('Priced lines')}</span>
-          {loading ? '—' : <Money halalas={total} className="text-lg font-semibold text-heading" />}
+          {loading || priced === 0 ? '—' : <Money halalas={total} className="text-lg font-semibold text-heading" />}
         </div>
         <p className="m-0 text-xs text-body">
           {t('Catalogue sell prices before VAT.')}{' '}
@@ -522,7 +560,7 @@ function StockSummary({
             </>
           )}
         </p>
-      </Card>
+      </Card> : null}
     </>
   )
 }

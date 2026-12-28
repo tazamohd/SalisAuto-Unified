@@ -30,6 +30,7 @@ import type { RequestMeta } from '../../http/context'
 import { badRequest, conflict, notFound, ruleViolated } from '../../http/errors'
 import { refreshJobEta } from '../../notifications/service-moves'
 import { assertTransition } from '../../writers/writers'
+import { assertNotCancelled } from '../workshop/job-cancel.service'
 import * as repo from './job-timer.repository'
 import type { EntryRow, PauseRow } from './job-timer.repository'
 
@@ -223,11 +224,11 @@ export async function startTimer(
   const technician = await requireTechnician(tx, principal)
   if (!(await holdTechnician(tx, technician.id))) throw notLinked()
   const settings = await loadSettings(tx, principal.orgId)
-  if (settings.requireOpenShift) {
-    const open = await repo.findOpenShift(tx, technician.id)
-    if (!open) {
-      throw ruleViolated('Start your shift on the time clock before starting a job timer.', 'jobCardId')
-    }
+  /* Read even when no shift is required: the read holds it, so a clock-out at
+   * the same moment sees this timer and stops it. */
+  const shift = await repo.findOpenShift(tx, technician.id)
+  if (settings.requireOpenShift && !shift) {
+    throw ruleViolated('Start your shift on the time clock before starting a job timer.', 'jobCardId')
   }
   if (await repo.lockLiveTimer(tx, technician.id)) throw conflict('You already have a running job timer.')
 
@@ -236,6 +237,7 @@ export async function startTimer(
   if (job.assignedTechId !== technician.id) {
     throw ruleViolated('That job is not assigned to you.', 'jobCardId')
   }
+  assertNotCancelled(job)
 
   let row: EntryRow | undefined
   try {
@@ -352,28 +354,57 @@ export async function resumeTimer(tx: Tx, principal: Principal, meta: AuditMeta 
   return { entry: after, pause: endedPause }
 }
 
-/** Stop the caller's live timer (ending an open pause first) and compute its
- *  net minutes. */
-export async function stopTimer(tx: Tx, principal: Principal, meta: AuditMeta = {}): Promise<EntryRow> {
-  const technician = await requireTechnician(tx, principal)
-  const entry = await repo.lockLiveTimer(tx, technician.id)
-  if (!entry) throw conflict('You have no running job timer.')
+/** Stop a live timer the caller has locked, at `at` (now when null): end its
+ *  open pause first, then compute its net minutes. */
+async function finishTimer(
+  tx: Tx,
+  principal: Principal,
+  entry: EntryRow,
+  at: Date | null,
+  meta: AuditMeta,
+  reason: string | null = null,
+): Promise<EntryRow> {
   assertTransition('jobTimer', entry.status, 'stopped', { via: 'action', allowSame: false })
 
   if (entry.status === 'paused') {
     const pause = await repo.lockOpenPause(tx, entry.id)
     if (pause) {
-      await repo.endPauseAtVersion(tx, pause.id, pause.version, principal.userId)
+      await repo.endPauseAtVersion(tx, pause.id, pause.version, principal.userId, at)
     }
   }
+  if (at) await repo.clipPausesTo(tx, entry.id, at, principal.userId)
 
-  const after = await repo.stopEntryAtVersion(tx, entry.id, entry.version, principal.userId)
+  const after = await repo.stopEntryAtVersion(tx, entry.id, entry.version, principal.userId, at)
   if (!after) throw conflict('This job timer changed since it was loaded.')
 
   const recomputed = await recomputeEntry(tx, after, principal)
-  await transitionAudit(tx, principal, meta, ENTITY, entry, recomputed)
+  await transitionAudit(tx, principal, meta, ENTITY, entry, recomputed, reason)
   await refreshJobEta(tx, entry.jobCardId)
   return recomputed
+}
+
+/** Stop the caller's live timer and compute its net minutes. */
+export async function stopTimer(tx: Tx, principal: Principal, meta: AuditMeta = {}): Promise<EntryRow> {
+  const technician = await requireTechnician(tx, principal)
+  const entry = await repo.lockLiveTimer(tx, technician.id)
+  if (!entry) throw conflict('You have no running job timer.')
+  return finishTimer(tx, principal, entry, null, meta)
+}
+
+/** Stop a technician's live timer because their shift ended at `at` (now when
+ *  null). The time clock calls it in the transaction that ends the shift, for
+ *  whoever ended it. With no live timer, or one a stop sent at the same moment
+ *  already ended, there is nothing to do. */
+export async function stopTimerAtShiftEnd(
+  tx: Tx,
+  principal: Principal,
+  technicianId: string,
+  at: Date | null,
+  reason: string,
+  meta: AuditMeta = {},
+): Promise<void> {
+  const entry = await repo.lockLiveTimer(tx, technicianId)
+  if (entry) await finishTimer(tx, principal, entry, at, meta, reason)
 }
 
 /* ──────────────────────────────────────────────────── approval decisions */

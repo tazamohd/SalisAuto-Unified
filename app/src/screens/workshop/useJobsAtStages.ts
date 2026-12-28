@@ -20,7 +20,7 @@ export function useJobsAtStages(stages: readonly JobStage[], enabled = true) {
         // Bounded as `useWholeCollection` is: 50 pages of 200 per stage.
         for (let page = 1; page <= 50; page += 1) {
           const next = (await repository.jobs.list({ pageSize: MAX_PAGE_SIZE, page, ...(filter ? { filter } : {}) })) as Paged<JobRow>
-          rows.push(...next.rows)
+          rows.push(...next.rows.filter((job) => job.st !== 'cancelled'))
           if (next.rows.length < MAX_PAGE_SIZE || page >= next.page.totalPages) break
         }
         return rows
