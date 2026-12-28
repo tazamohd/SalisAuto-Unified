@@ -30,7 +30,10 @@ const MODULE = 'hr'
 
 function refuseNonStaff(principal: Principal): void {
   if (principal.scope === 'self' || principal.scope === 'external') {
-    throw forbidden('Training records are for staff accounts.')
+    throw forbidden({
+      en: 'Training records are for staff accounts.',
+      ar: 'سجلات التدريب متاحة لحسابات الموظفين فقط.',
+    })
   }
 }
 

@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react'
 import { DeleteAccountSection } from '@/components/account/DeleteAccount'
+import { SignInNumberCard } from '@/components/account/SignInNumber'
+import { TwoStepSignInCard } from '@/components/account/TwoStepSignIn'
 import { Avatar } from '@/components/ui/Avatar'
 import { Card } from '@/components/ui/Card'
 import { Icon } from '@/components/ui/Icon'
@@ -271,6 +273,10 @@ export function Profile() {
           </Button>
         </Card>
 
+        <TwoStepSignInCard compact />
+
+        <SignInNumberCard compact />
+
         <Button className="self-end" onClick={() => void handleSave()} disabled={busy}>
           <Icon name="Check" size={16} />
           {t('Save Changes')}
@@ -334,6 +340,10 @@ export function Profile() {
           {t('Change Password')}
         </Button>
       </Card>
+
+      <TwoStepSignInCard />
+
+      <SignInNumberCard />
 
       <Button className="self-end" onClick={() => void handleSave()} disabled={busy}>
         <Icon name="Check" size={16} />

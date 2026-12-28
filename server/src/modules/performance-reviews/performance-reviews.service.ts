@@ -54,7 +54,10 @@ export async function submitPerformanceReview(tx: Tx, principal: Principal, id: 
   assertTransition('performanceReview', before.status, 'submitted', { allowSame: false })
 
   if (before.reviewerId !== principal.userId && !hasPermission(principal, 'performance', 'a')) {
-    throw forbidden('Only the reviewer, or HR, may submit this review.')
+    throw forbidden({
+      en: 'Only the reviewer, or HR, may submit this review.',
+      ar: 'لا يرسل هذا التقييم إلا المُراجع أو الموارد البشرية.',
+    })
   }
 
   /* Re-read the link: it may have been set after the draft was written. */
@@ -108,7 +111,10 @@ export async function acknowledgePerformanceReview(
   /* Identity, not grant: the owner holds every `performance` letter and
    * still may not acknowledge on the employee's behalf. */
   if (!before.employeeUserId || before.employeeUserId !== principal.userId) {
-    throw forbidden('Only the employee reviewed may acknowledge this review.')
+    throw forbidden({
+      en: 'Only the employee reviewed may acknowledge this review.',
+      ar: 'لا يؤكد الاطلاع على هذا التقييم إلا الموظف الذي جرى تقييمه.',
+    })
   }
   if (before.status === 'acknowledged') throw conflict('This review is already acknowledged.')
   assertTransition('performanceReview', before.status, 'acknowledged', { allowSame: false })

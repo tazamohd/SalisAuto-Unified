@@ -75,6 +75,7 @@ export class PinRefused extends Error {
   constructor(
     readonly code: 'not_customer' | 'no_pin' | 'reset_required' | 'no_phone' | 'code_rejected' | 'trivial_pin',
     message: string,
+    readonly messages?: { en: string; ar: string },
   ) {
     super(message)
     this.name = 'PinRefused'
@@ -96,13 +97,19 @@ export function isCustomerPrincipal(principal: Principal): principal is Principa
   return principal.scope === 'self' && principal.role === 'customer' && Boolean(principal.customerId)
 }
 
+const CUSTOMERS_ONLY = {
+  en: 'Only a customer account has a PIN.',
+  ar: 'الرمز السري متاح لحسابات العملاء فقط.',
+}
+
 function requireCustomer(principal: Principal): asserts principal is Principal & { customerId: string } {
   if (principal.scope !== 'self' || principal.role !== 'customer' || !principal.customerId) {
-    throw new PinRefused('not_customer', 'Only a customer account has a PIN.')
+    throw new PinRefused('not_customer', CUSTOMERS_ONLY.en, CUSTOMERS_ONLY)
   }
 }
 
-function maskPhone(phone: string): string {
+/** All but the last three digits hidden: what a screen or an audit line may show. */
+export function maskPhone(phone: string): string {
   const digits = phone.replace(/\s+/g, '')
   return digits.length <= 3 ? '***' : `${'*'.repeat(Math.max(0, digits.length - 3))}${digits.slice(-3)}`
 }

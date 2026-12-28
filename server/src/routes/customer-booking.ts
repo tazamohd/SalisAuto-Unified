@@ -23,6 +23,7 @@ import type { Database } from '../db/client'
 import { withTenant, type Principal } from '../db/tenant'
 import type { Env } from '../env'
 import { badRequest, forbidden, issueField } from '../http/errors'
+import { NOT_LINKED_TO_CUSTOMER } from '../http/refusals'
 import { metaOf, principalOf } from '../http/context'
 import { requirePermission } from '../security/permissions'
 import * as customerBooking from '../modules/customer-booking/customer-booking.service'
@@ -37,9 +38,12 @@ function requireBooker(principal: Principal, action: 'v' | 'c'): string {
   requirePermission(principal, 'portalcustomer', 'v')
   requirePermission(principal, 'appointments', action)
   if (principal.scope !== 'self') {
-    throw forbidden('This is where a customer books their own visit. Staff book from the appointments screen.')
+    throw forbidden({
+      en: 'This is where a customer books their own visit. Staff book from the appointments screen.',
+      ar: 'هنا يحجز العميل زيارته بنفسه. يحجز الموظفون من شاشة المواعيد.',
+    })
   }
-  if (!principal.customerId) throw forbidden('This account is not linked to a customer record.')
+  if (!principal.customerId) throw forbidden(NOT_LINKED_TO_CUSTOMER)
   return principal.customerId
 }
 

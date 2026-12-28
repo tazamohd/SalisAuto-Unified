@@ -1,7 +1,7 @@
 import { RepositoryError, type EntityMeta } from './types'
 import type { ObdReadingRow } from './rows'
 import type { InspectionMeasurement } from './rows-inspection'
-import { accessToken, apiUrl, request, type ErrorBody } from './http'
+import { errorWording, accessToken, apiUrl, request, type ErrorBody } from './http'
 import type {
   AgingQuery,
   AgingReport,
@@ -139,7 +139,7 @@ export function createAuditLogApi(baseUrl: string): AuditLogApi {
       if (!response.ok) {
         let message = `Export failed with status ${response.status}.`
         try {
-          message = (JSON.parse(text) as ErrorBody).error?.message ?? message
+          message = errorWording((JSON.parse(text) as ErrorBody).error, message)
         } catch {
           /* Not an envelope; keep the status line. */
         }

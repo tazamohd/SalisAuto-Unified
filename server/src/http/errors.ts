@@ -67,10 +67,12 @@ export function issueField(
 export const unauthenticated = (message = 'Authentication is required.') =>
   new ApiError('unauthenticated', message)
 
-/** `messages` carries both languages when the refusal is about who is asking
- *  rather than what their role may do, so the screen can say so. */
-export const forbidden = (message = 'You do not have permission to do that.', messages?: { en: string; ar: string }) =>
-  new ApiError('forbidden', message, messages ? { messages } : {})
+/** A refusal is always worded in both languages: a screen shows the reader's
+ *  half, and one with no Arabic used to reach an Arabic reader in English.
+ *  `message` is what an API caller and the log read when that is more precise
+ *  than the reader's wording (it may name the role and the module). */
+export const forbidden = (messages: { en: string; ar: string }, message = messages.en) =>
+  new ApiError('forbidden', message, { messages })
 
 /** Used for a genuinely absent record **and** for one that exists in another
  *  tenant. The two cases are indistinguishable to the caller on purpose. */
@@ -89,7 +91,8 @@ export const versionConflict = (
 export const ruleViolated = (message: string, field?: string, messages?: { en: string; ar: string }) =>
   new ApiError('rule_violated', message, { field, ...(messages ? { messages } : {}) })
 
-export const approvalRequired = (message: string) => new ApiError('approval_required', message)
+export const approvalRequired = (message: string, messages?: { en: string; ar: string }) =>
+  new ApiError('approval_required', message, messages ? { messages } : {})
 
 export const validationFailed = (message: string, field?: string) =>
   new ApiError('validation_failed', message, { field })

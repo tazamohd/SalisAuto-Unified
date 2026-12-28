@@ -111,7 +111,10 @@ const MODULE = 'admin'
  *  answer instead of a policy violation surfacing as a database error. */
 function requireStaff(principal: Principal): void {
   if (principal.scope === 'self' || principal.scope === 'external') {
-    throw forbidden('A business registration is an administration view.')
+    throw forbidden({
+      en: 'A business registration is an administration view.',
+      ar: 'بيانات تسجيل المنشأة مخصصة للإدارة.',
+    })
   }
 }
 

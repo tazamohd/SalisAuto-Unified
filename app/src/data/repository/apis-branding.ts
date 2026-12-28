@@ -104,7 +104,7 @@ export interface BrandedDocumentArchiveRow {
 }
 
 import { API_URL } from './active'
-import { accessToken, type ErrorBody, request } from './http'
+import { errorWording, accessToken, type ErrorBody, request } from './http'
 import { RepositoryError, type RepositoryErrorCode } from './types'
 
 export interface BrandProfileState {
@@ -166,8 +166,8 @@ export function createBrandingApi(baseUrl: string): BrandingApi {
         }
         throw new RepositoryError(
           (envelope.error?.code as RepositoryErrorCode) ?? 'internal',
-          envelope.error?.message ?? `Request failed with status ${response.status}.`,
-          { status: response.status },
+          errorWording(envelope.error, `Request failed with status ${response.status}.`),
+          { status: response.status, messages: envelope.error?.messages },
         )
       }
       return text

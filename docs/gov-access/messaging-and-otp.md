@@ -64,6 +64,12 @@ The PIN-change code is one more consumer of the same transport, bound to its own
 customer's passkey enrolment. The public approval link
 stays OTP-only. The endpoint contract is `docs/gov-access/otp-alternatives-api.md`.
 
+A staff member's own sign-in number is another consumer, under its own purpose
+(`sign_in_number`) with the existing `verification` text. On the profile page the person
+proves their password, the code goes to the new number, and `users.phone` is written only
+when that code comes back (`/auth/sign-in-number/*`). With no SMS service the request is
+refused before anything is written. An administrator cannot set a number for someone else.
+
 Twilio (`MESSAGING_TRANSPORT=twilio`, `TWILIO_ACCOUNT_SID` / `TWILIO_AUTH_TOKEN` /
 `TWILIO_FROM`, with `OTP_TRANSPORT=live`) needs no code change to carry these codes: it is
 a deployment configuration step, and the owner actions below still apply to it.

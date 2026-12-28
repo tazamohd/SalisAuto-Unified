@@ -904,6 +904,23 @@ export function unifonicMessagingTransport(
   }
 }
 
+/** Test-only SMS transports cannot run where real customers are, the same
+ *  rule the mock payment gateway follows (`assertPaymentGatewayAllowed`).
+ *  `smsgate` texts from a staff phone's SIM with no approved sender name;
+ *  `mock` talks to no provider and reports mock results, which in a live
+ *  deployment would look as if messages had been accepted. */
+export function assertMessagingTransportAllowed(
+  config: Pick<IntegrationConfig, 'MESSAGING_TRANSPORT'>,
+  appEnv: string,
+): void {
+  if (config.MESSAGING_TRANSPORT !== 'mock' && config.MESSAGING_TRANSPORT !== 'smsgate') return
+  if (appEnv !== 'production' && appEnv !== 'delivery') return
+  throw new Error(
+    `MESSAGING_TRANSPORT=${config.MESSAGING_TRANSPORT} is a test-only transport and cannot run with APP_ENV=${appEnv}. ` +
+      'Set MESSAGING_TRANSPORT to a live provider (unifonic, twilio or msegat) or leave it unset.',
+  )
+}
+
 export function messagingTransportFor(
   config: IntegrationConfig,
   live?: { client: UnifonicClient; ledger: MessageLedger },
