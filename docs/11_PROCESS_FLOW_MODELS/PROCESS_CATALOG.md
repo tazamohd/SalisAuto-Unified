@@ -1,4 +1,4 @@
-**Status:** NORMATIVE · **Owner:** Process architect · **Last reviewed:** 2026-12-08 against `otpcode` 89589226ba (PRC-018 carries the purchase-order send step; PRC-002 records the visitor's consent and PRC-027 is the public-lead promotion)
+**Status:** NORMATIVE · **Owner:** Process architect · **Last reviewed:** 2026-12-28 for PRC-022's approval rule; the rest 2026-12-08 against `otpcode` 89589226ba (PRC-018 carries the purchase-order send step; PRC-002 records the visitor's consent and PRC-027 is the public-lead promotion)
 
 # Process catalogue
 
@@ -516,11 +516,11 @@ This file catalogues the material business processes SALIS AUTO actually perform
 | Actors | hr, owner |
 | Trigger | The period closes |
 | Preconditions | The run is at status `draft`; caller holds `hr:e` |
-| Main flow | 1. `POST /api/v1/payroll/runs` and `POST /api/v1/payroll/lines` — the generated create routes, `hr:c`. The `payrollLines` writer computes `netHalalas` with `payrollLineNetHalalas`, which is earnings plus allowances less deductions in integer halalas. 2. `POST /api/v1/payroll/runs/:id/post` — `requirePermission(principal, 'hr', 'e')`. 3. The run is loaded `FOR UPDATE`; already posted answers 409 saying it cannot be reopened; any other non-draft status answers 409. 4. Gross, allowances, deductions and net are summed in SQL over the run's live lines, inside the tenant transaction. 5. Status `posted`, the four totals, `postedAt` and `postedBy` are written under the `version` predicate. 6. `writeAudit` records `post` on `payroll_run`. |
+| Main flow | 1. `POST /api/v1/payroll/runs` and `POST /api/v1/payroll/lines` — the generated create routes, `hr:c`. The `payrollLines` writer computes `netHalalas` with `payrollLineNetHalalas`, which is earnings plus allowances less deductions in integer halalas. 2. `POST /api/v1/payroll/runs/:id/post` — `requirePermission(principal, 'hr', 'a')`. 3. The run is loaded `FOR UPDATE`; already posted answers 409 saying it cannot be reopened; any other non-draft status answers 409. 4. Gross, allowances, deductions and net are summed in SQL over the run's live lines, inside the tenant transaction. 5. Status `posted`, the four totals, `postedAt` and `postedBy` are written under the `version` predicate. 6. `writeAudit` records `post` on `payroll_run`. |
 | Alternative flow | None. There is no un-post. |
 | Exceptions | Second post answers 409. Concurrent change answers 409. |
 | Business rules applied | BR-HR-payrollLineNetHalalas, BR-HR-sumPayrollLines |
-| Approvals and SOD | None. Posting is gated on `hr:e`, not `hr:a`, and `requireApproval` is not called — the route comment is explicit that posting is treated as an edit rather than an approval against a ceiling. SOD pair `Create employee` and `Approve payroll run` is declared but listed in `UNOBSERVABLE` in `server/src/security/sod.ts`. |
+| Approvals and SOD | Posting is an approval: `hr:a`, the run's cost within the caller's ceiling, and a person who neither created the run nor ever edited it or its lines. One exception, decided by the owner on 28 December 2026 and marked `soleOwner` in the audit entry: an owner may post their own run when no other active account could post it (ADR-012). SOD pair `Create employee` and `Approve payroll run` is declared but listed in `UNOBSERVABLE` in `server/src/security/sod.ts`. |
 | Outputs | `payroll_runs` at `posted` with frozen totals |
 | Financial impact | Freezes the payroll figure. NOT IMPLEMENTED — no journal entry, no payment, no bank file. |
 | Inventory impact | None |
