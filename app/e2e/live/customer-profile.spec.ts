@@ -1,6 +1,6 @@
 /** The customer profile on a real server (BOARD-012): a car added from the
  *  profile belongs to that customer, a job card opened from it is linked to
- *  them, and a service that has come due is suggested. */
+ *  them, a service that has come due is suggested, and a staff note is kept. */
 import { axe } from './axe'
 import { apiToken, expect, test, uniq, uniquePhone } from './fixtures'
 
@@ -49,6 +49,17 @@ test('a car and a job card started from the profile are that customer’s, and a
   await expect(main.getByRole('heading', { name: /Service due: Toyota Camry 2022/ })).toBeVisible()
   await expect(main.getByText('48,000 km')).toBeVisible()
   expect(await axe(page)).toEqual([])
+
+  /* A note for the team, still there after a reload. */
+  await expect(main.getByText('No channel chosen')).toBeVisible()
+  await main.getByRole('tab', { name: 'Notes' }).click()
+  await main.getByRole('textbox', { name: 'New note' }).fill('Prefers a call after 4')
+  await main.getByRole('button', { name: 'Add note' }).click()
+  await expect(main.getByRole('listitem').filter({ hasText: 'Prefers a call after 4' })).toBeVisible()
+  expect(await axe(page)).toEqual([])
+  await page.reload()
+  await main.getByRole('tab', { name: 'Notes' }).click()
+  await expect(main.getByText('Prefers a call after 4')).toBeVisible()
 
   await main.getByRole('button', { name: /New job card/ }).click()
   await expect(dialog.getByLabel(/^Customer/).first()).toHaveValue(name)

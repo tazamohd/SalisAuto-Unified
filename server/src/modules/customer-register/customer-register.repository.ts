@@ -20,7 +20,10 @@ import {
   invoices,
   jobCards,
   loyaltyEntries,
+  marketingConsentRecords,
+  portalContactPrefs,
   serviceReminders,
+  users,
   vehicles,
 } from '../../db/schema'
 import type { Tx } from '../../db/tenant'
@@ -236,6 +239,37 @@ export async function findCustomer(tx: Tx, id: string) {
     .where(and(eq(customers.id, id), isNull(customers.deletedAt)))
     .limit(1)
   return row
+}
+
+/** What the customer chose in the portal, by their login. */
+export async function contactChoicesOf(tx: Tx, id: string) {
+  const [row] = await tx
+    .select({
+      language: portalContactPrefs.preferredLanguage,
+      whatsapp: portalContactPrefs.notifyWhatsapp,
+      sms: portalContactPrefs.notifySms,
+      email: portalContactPrefs.notifyEmail,
+    })
+    .from(portalContactPrefs)
+    .innerJoin(users, and(eq(users.orgId, portalContactPrefs.orgId), eq(users.id, portalContactPrefs.userId)))
+    .where(and(eq(users.customerId, id), isNull(users.deletedAt), isNull(portalContactPrefs.deletedAt)))
+    .orderBy(desc(portalContactPrefs.updatedAt))
+    .limit(1)
+  return row
+}
+
+/** Their newest marketing decision on each channel. The records are
+ *  append-only, so an older grant never outranks a later withdrawal. */
+export function marketingDecisionsOf(tx: Tx, id: string) {
+  return tx
+    .selectDistinctOn([marketingConsentRecords.channel], {
+      channel: marketingConsentRecords.channel,
+      decision: marketingConsentRecords.decision,
+      createdAt: marketingConsentRecords.createdAt,
+    })
+    .from(marketingConsentRecords)
+    .where(eq(marketingConsentRecords.customerId, id))
+    .orderBy(marketingConsentRecords.channel, desc(marketingConsentRecords.createdAt), desc(marketingConsentRecords.id))
 }
 
 export async function visitCountOf(tx: Tx, id: string): Promise<number> {

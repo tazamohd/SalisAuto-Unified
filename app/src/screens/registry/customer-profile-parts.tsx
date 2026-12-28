@@ -15,7 +15,7 @@ import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 
 /** What the customer profile draws from `GET /customer-register/:id`: the
- *  tier, the service suggestion, the car's own chips and the activity lines
+ *  tier, the contact choices and consent, the service suggestion, the car's own chips and the activity lines
  *  that are neither a job card nor an invoice. Private to
  *  `CustomerDetail.tsx`; not a screen.
  *
@@ -92,6 +92,68 @@ export function useProfileActivity(profile: CustomerProfile | undefined): Profil
       }),
     ),
   ]
+}
+
+const CHANNEL_NAME = { whatsapp: 'WhatsApp', sms: 'SMS', email: 'Email' } as const
+
+/** The board's «التواصل المفضل · Preferred» line, as the customer set it in
+ *  their portal. Nothing when they set nothing, or when it cannot be read. */
+export function PreferredContact({ profile }: { profile: CustomerProfile | undefined }) {
+  const { t } = usePreferences()
+  const contact = profile?.contact
+  if (!contact || (contact.channels.length === 0 && !contact.language)) return null
+  const said = [
+    ...contact.channels.map((channel) => t(CHANNEL_NAME[channel])),
+    ...(contact.language ? [t(contact.language === 'ar' ? 'Arabic' : 'English')] : []),
+  ]
+  return (
+    <span className="text-[13px] text-muted">
+      {t('Contact preference')}: {said.join(' · ')}
+    </span>
+  )
+}
+
+/** The board's «الموافقات · Consent» panel, to read only: both are the
+ *  customer's own choices, made in their portal, and staff cannot change them
+ *  here. The board draws service updates as always on; here they are the
+ *  channels the customer chose for news about their car. */
+export function ConsentPanel({ profile }: { profile: CustomerProfile | undefined }) {
+  const { t, language } = usePreferences()
+  if (!profile) return null
+  return (
+    <Card className="flex flex-col gap-3 px-5 py-4">
+      <h2 className="m-0 text-[15px] font-bold text-heading">{t('Consent')}</h2>
+      {profile.contact ? (
+        <span className="flex flex-col">
+          <span className="text-sm font-semibold text-heading">{t('Service updates')}</span>
+          <span className="text-xs text-muted">
+            {profile.contact.channels.length > 0
+              ? profile.contact.channels.map((channel) => t(CHANNEL_NAME[channel])).join(' · ')
+              : t('No channel chosen')}
+          </span>
+        </span>
+      ) : null}
+      <div className="flex flex-col gap-1">
+        <h3 className="m-0 text-sm font-semibold text-heading">{t('Marketing')}</h3>
+        <ul className="m-0 flex list-none flex-col gap-2 p-0">
+          {profile.marketing.map((row) => (
+            <li key={row.channel} className="flex items-center gap-3">
+              <span className="flex min-w-0 flex-1 flex-col">
+                <span className="text-[13px] text-body">{t(CHANNEL_NAME[row.channel])}</span>
+                {row.decidedAt ? <span className="text-xs text-muted">{formatDate(row.decidedAt, language)}</span> : null}
+              </span>
+              <StatusChip tone={row.granted ? 'done' : row.granted === false ? 'attention' : 'neutral'}>
+                {t(row.granted ? 'Agreed' : row.granted === false ? 'Consent withdrawn' : 'No decision yet')}
+              </StatusChip>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <p className="m-0 text-xs text-muted">
+        {t('Only the customer can change these, in their own account. Each marketing decision is kept with its date.')}
+      </p>
+    </Card>
+  )
 }
 
 /** The board's chips on a car: in the shop, and its service due or near. */

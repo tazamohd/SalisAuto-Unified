@@ -5,6 +5,7 @@
  *  reads that one, and none of them needs a balance or a reminder per row. */
 import { z } from 'zod'
 import { customerRow } from './customer'
+import { customerNotificationChannel } from './customer-notification-preferences'
 import { ulid } from '../primitives'
 
 /** A customer counts as active when a job card was opened for them in this
@@ -126,6 +127,16 @@ export const customerProfile = z.object({
   reviews: z
     .array(z.object({ id: ulid, rating: z.number().int(), comment: z.string().nullable(), createdAt: z.string() }))
     .nullable(),
+  /** What the customer chose in their own portal: the language and the channels
+   *  for news about their car. No channel means none was chosen. */
+  contact: z
+    .object({ language: z.enum(['ar', 'en']).nullable(), channels: z.array(customerNotificationChannel) })
+    .nullable(),
+  /** Their latest decision about marketing on each channel; `granted` is null
+   *  where they never made one. Read-only: the decision is the customer's. */
+  marketing: z.array(
+    z.object({ channel: customerNotificationChannel, granted: z.boolean().nullable(), decidedAt: z.string().nullable() }),
+  ),
   /** Whether a reminder can be sent from here, and whether it would only be
    *  simulated. */
   messaging: z.object({ configured: z.boolean(), mock: z.boolean() }),

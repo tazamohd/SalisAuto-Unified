@@ -2,7 +2,7 @@
  *  that needs it, not through `repository.ts`, so it stays out of the entry
  *  chunk. Live only: the demo build has no invoices, visits or reminders to
  *  read these facts from, and invents none. */
-import type { CustomerProfile, CustomerRegisterFacts, CustomerRegisterFigures, CustomerRegisterView } from '@contract'
+import type { CustomerNotes, CustomerProfile, CustomerRegisterFacts, CustomerRegisterFigures, CustomerRegisterView } from '@contract'
 import { apiUrl, request } from './http'
 import { API_URL } from './active'
 import type { PageMeta } from './types'
@@ -20,6 +20,10 @@ export interface CustomerRegisterApi {
   figures(): Promise<CustomerRegisterFigures>
   /** What one customer's profile adds to their row. */
   profile(id: string): Promise<CustomerProfile>
+  /** What staff wrote about the customer, newest first. */
+  notes(id: string): Promise<CustomerNotes>
+  /** Adds one, and answers with the notes as they now stand. */
+  addNote(id: string, body: string): Promise<CustomerNotes>
   /** Texts the owner of the car a due service reminder is about. */
   sendReminder(id: string): Promise<unknown>
 }
@@ -40,6 +44,12 @@ export function createCustomerRegisterApi(baseUrl: string): CustomerRegisterApi 
     },
     async profile(id) {
       return request<CustomerProfile>(`${root}/${encodeURIComponent(id)}`)
+    },
+    async notes(id) {
+      return request<CustomerNotes>(`${root}/${encodeURIComponent(id)}/notes`)
+    },
+    async addNote(id, body) {
+      return request<CustomerNotes>(`${root}/${encodeURIComponent(id)}/notes`, { method: 'POST', body: JSON.stringify({ body }) })
     },
     async sendReminder(id) {
       return request(`${baseUrl.replace(/\/$/, '')}/service-reminders/${encodeURIComponent(id)}/send`, { method: 'POST' })

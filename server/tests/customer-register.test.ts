@@ -363,6 +363,41 @@ describe('one customer’s profile', () => {
     expect(found.reviews).toMatchObject([{ rating: 5, comment: 'Quick and clear' }])
   })
 
+  it('says how they asked to be contacted, and their latest marketing decision on each channel', async () => {
+    expect(await profile(manager)).toMatchObject({
+      contact: { language: null, channels: [] },
+      marketing: ['email', 'sms', 'whatsapp'].map((channel) => ({ channel, granted: null, decidedAt: null })),
+    })
+
+    const told = await customer('Pp Told')
+    await asPlatform(harness, async (tx) => {
+      const userId = ulid()
+      await tx.execute(sql`
+        insert into users (id, org_id, branch_id, email, name, role, status, customer_id)
+        values (${userId}, ${SEED.orgId}, ${SEED.mainBranchId}, ${`${userId.toLowerCase()}@told.test`}, 'Pp Told', 'customer', 'active', ${told})`)
+      await tx.execute(sql`
+        insert into portal_contact_prefs (id, org_id, branch_id, user_id, preferred_language, notify_whatsapp, notify_email)
+        values (${ulid()}, ${SEED.orgId}, ${SEED.mainBranchId}, ${userId}, 'ar', true, true)`)
+      await tx.execute(sql`
+        insert into marketing_consent_records (id, org_id, customer_id, channel, decision, policy_version, locale, created_at)
+        values (${ulid()}, ${SEED.orgId}, ${told}, 'sms', 'granted', '1', 'ar', ${ago(20)}::timestamptz),
+               (${ulid()}, ${SEED.orgId}, ${told}, 'sms', 'withdrawn', '1', 'ar', ${ago(5)}::timestamptz),
+               (${ulid()}, ${SEED.orgId}, ${told}, 'whatsapp', 'granted', '1', 'ar', ${ago(4)}::timestamptz)`)
+    })
+    const marketing = [
+      { channel: 'email', granted: null, decidedAt: null },
+      { channel: 'sms', granted: false, decidedAt: expect.stringContaining(day(-5)) },
+      { channel: 'whatsapp', granted: true, decidedAt: expect.stringContaining(day(-4)) },
+    ]
+    expect(await profile(manager, told)).toMatchObject({
+      contact: { language: 'ar', channels: ['whatsapp', 'email'] },
+      marketing,
+    })
+    /* The database shows a technician only their own contact choices, so theirs
+     * is "unknown", never "none chosen". */
+    expect(await profile(await harness.token('technician'), told)).toMatchObject({ contact: null, marketing })
+  })
+
   it('keeps from a technician what the technician may not read', async () => {
     const found = await profile(await harness.token('technician'))
     expect(found).toMatchObject({

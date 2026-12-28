@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { act, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import type { CustomerProfile } from '@contract'
+import type { CustomerNotes, CustomerProfile } from '@contract'
 import { setViewportWidth } from '@/test-setup'
 import { renderWithProviders } from '../helpers/render'
 
@@ -17,6 +17,8 @@ const h = vi.hoisted(() => ({
   profile: null as unknown,
   sent: [] as string[],
   sendFails: false,
+  notes: { customerId: '', total: 0, rows: [] } as CustomerNotes,
+  noteFails: false,
   created: [] as { key: string; input: Record<string, unknown> }[],
 }))
 
@@ -25,6 +27,15 @@ vi.mock('@/data/repository/apis-customer-register', () => ({
     async profile() {
       if (h.profile instanceof Error) throw h.profile
       return h.profile
+    },
+    async notes() {
+      return h.notes
+    },
+    async addNote(_id: string, body: string) {
+      if (h.noteFails) throw new Error('Offline')
+      const row = { id: `N${h.notes.total}`, body, authorName: 'Sara Al-Harbi', createdAt: '2026-12-20T09:00:00.000Z' }
+      h.notes = { ...h.notes, total: h.notes.total + 1, rows: [row, ...h.notes.rows] }
+      return h.notes
     },
     async sendReminder(id: string) {
       if (h.sendFails) throw new Error('No provider')
@@ -73,6 +84,12 @@ const PROFILE: CustomerProfile = {
     { id: 'D1', description: 'Rear discs', vehicleLabel: 'Toyota Camry', valueHalalas: 42_000, declinedAt: '2026-12-01T09:00:00.000Z', estimateId: 'E1' },
   ],
   reviews: [{ id: 'F1', rating: 5, comment: 'Quick and clear', createdAt: '2026-11-01T09:00:00.000Z' }],
+  contact: { language: 'ar', channels: ['whatsapp'] },
+  marketing: [
+    { channel: 'email', granted: null, decidedAt: null },
+    { channel: 'sms', granted: false, decidedAt: '2026-10-05T09:00:00.000Z' },
+    { channel: 'whatsapp', granted: true, decidedAt: '2026-09-02T09:00:00.000Z' },
+  ],
   messaging: { configured: true, mock: false },
 }
 const due = (over: Partial<CustomerProfile> = {}): CustomerProfile => ({
@@ -91,6 +108,8 @@ beforeEach(() => {
   h.profile = PROFILE
   h.sent = []
   h.sendFails = false
+  h.notes = { customerId: CUSTOMER, total: 0, rows: [] }
+  h.noteFails = false
   h.created = []
   h.collections = {
     customers: [{ _id: CUSTOMER, name: 'Ahmed Al-Rashid', phone: '+966 55 482 1190', type: 'individual', totalSpentHalalas: 1_482_050 }],
@@ -139,6 +158,82 @@ describe('CustomerDetail — what the server adds', () => {
     const summary = await screen.findByRole('region', { name: 'Summary' })
     await waitFor(() => expect(within(summary).getAllByText('—')).toHaveLength(3))
     expect(screen.queryByText('Rear discs')).toBeNull()
+  })
+})
+
+describe('CustomerDetail — how they asked to be contacted', () => {
+  it('says it on the card and in the consent panel, with nothing to switch', async () => {
+    open()
+    expect(await screen.findByText('Contact preference: WhatsApp · Arabic')).toBeInTheDocument()
+    const panel = screen.getByRole('heading', { name: 'Consent' }).parentElement!
+    expect(within(panel).getByText('Service updates').parentElement).toHaveTextContent('WhatsApp')
+    const row = (channel: string) => within(panel).getByText(channel, { selector: 'li *' }).closest('li')!
+    expect(row('WhatsApp')).toHaveTextContent('Agreed')
+    expect(row('SMS')).toHaveTextContent('Consent withdrawn')
+    expect(row('Email')).toHaveTextContent('No decision yet')
+    expect(within(panel).queryByRole('switch')).toBeNull()
+    expect(within(panel).queryByRole('button')).toBeNull()
+  })
+
+  it('says it on a phone too', async () => {
+    act(() => setViewportWidth(390))
+    open()
+    expect(await screen.findByText('Contact preference: WhatsApp · Arabic')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Consent' })).toBeInTheDocument()
+  })
+
+  it('says no channel was chosen, and nothing at all where it cannot be read', async () => {
+    h.profile = { ...PROFILE, contact: { language: null, channels: [] } }
+    const { unmount } = open()
+    expect(await screen.findByText('No channel chosen')).toBeInTheDocument()
+    expect(screen.queryByText(/Contact preference/)).toBeNull()
+    unmount()
+    h.profile = { ...PROFILE, contact: null }
+    open('technician')
+    expect(await screen.findByRole('heading', { name: 'Consent' })).toBeInTheDocument()
+    expect(screen.queryByText('Service updates')).toBeNull()
+  })
+})
+
+describe('CustomerDetail — staff notes', () => {
+  const notesTab = async () => userEvent.click(await screen.findByRole('tab', { name: 'Notes' }))
+
+  it('adds a note and shows it with its author', async () => {
+    open()
+    await notesTab()
+    expect(await screen.findByText('No notes yet')).toBeInTheDocument()
+    const box = screen.getByRole('textbox', { name: 'New note' })
+    await userEvent.click(screen.getByRole('button', { name: 'Add note' }))
+    expect(screen.getByRole('alert')).toHaveTextContent('Write a note first.')
+    await userEvent.type(box, 'Prefers a call after 4')
+    await userEvent.click(screen.getByRole('button', { name: 'Add note' }))
+    const note = (await screen.findByText('Prefers a call after 4', { selector: 'p' })).closest('li')!
+    expect(note).toHaveTextContent('Sara Al-Harbi')
+    expect(box).toHaveValue('')
+  })
+
+  it('keeps the text when it could not be saved', async () => {
+    h.noteFails = true
+    open()
+    await notesTab()
+    const box = await screen.findByRole('textbox', { name: 'New note' })
+    await userEvent.type(box, 'Bring the spare key')
+    await userEvent.click(screen.getByRole('button', { name: 'Add note' }))
+    expect(await screen.findByRole('alert')).toHaveTextContent('Offline')
+    expect(box).toHaveValue('Bring the spare key')
+  })
+
+  it('lets a role that may not change customers read, and not write', async () => {
+    h.notes = {
+      customerId: CUSTOMER,
+      total: 120,
+      rows: [{ id: 'N1', body: 'Pays by transfer', authorName: null, createdAt: '2026-12-20T09:00:00.000Z' }],
+    }
+    open('accountant')
+    await notesTab()
+    expect(await screen.findByText('Pays by transfer')).toBeInTheDocument()
+    expect(screen.getByText('Showing the newest 1 of 120 notes.')).toBeInTheDocument()
+    expect(screen.queryByRole('textbox', { name: 'New note' })).toBeNull()
   })
 })
 

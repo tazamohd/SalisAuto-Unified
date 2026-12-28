@@ -243,6 +243,22 @@ Acceptance: Apply the shared board acceptance checklist below. Confirm identity 
 
 - [ ] Evidence and closure disposition recorded.
 
+Evidence (2026-12-28, A015), awaiting the product owner's acceptance:
+- **Identity.** `CustomerDetail` at `/customer-detail` is the board's counterpart.
+- **New read.** `GET /customer-register/:id` (`customers:v`): the tier, visits, average invoice, balance, each car's state and next service, declined work, ratings, contact preference and marketing decisions. A part the person's role may not read arrives as null and is not drawn.
+- **Staff notes.** The Notes tab, over a new table (`server/drizzle/0220_customer_notes.sql`). `GET` and `POST /customer-register/:id/notes`: whoever may open the customer reads them, whoever may edit the customer adds one. Each keeps its author and time, and none can be edited or removed. The customer reads none, in the route and in the database. The audit trail records that a note was added, not its text.
+- **Erasure.** Erasing a customer clears the text of the notes about them, as it clears `customers.notes`; who wrote each and when stay. It is a retention class of its own (`customer_note`).
+- **Contact and consent, read-only.** The language and channels the customer chose in their portal, and their latest marketing decision on each channel with its date. A technician is not shown the contact preference: the database lets them read only their own.
+- **Actions.** WhatsApp opens a chat with the customer's mobile. A car added from the profile is the customer's, and a job card opened from it is already in their name. A service that has come due is suggested, and its reminder is sent only when somebody presses Send.
+- **Tests.** `server/tests/customer-register.test.ts`, `server/tests/customer-notes.test.ts`, `server/tests/retention-coverage.test.ts`, `app/tests/component/customer-profile.test.tsx`, `app/tests/component/crm-detail-screens.test.tsx`, `app/e2e/quadrants/CustomerProfile.spec.ts` (both languages, both themes), and `app/e2e/live/customer-profile.spec.ts` against the real API and PostgreSQL.
+- **Differences from the design, to accept.**
+  - The marketing switch is a status. Only the customer changes it, from their own account.
+  - Service updates lists the channels the customer chose, or says none was chosen. The board draws WhatsApp as always on.
+  - The workshop's own loyalty tier name is shown instead of "VIP".
+  - The suggestion names a service that is due or near from the car's own reminder; the board's wording assumes a predicted one.
+  - The Calls and Accounting tabs, the documents, and Edit and Delete stay; the board has none of them.
+  - The demo build has no server, so it shows no notes, consent, suggestion or tier.
+
 ### BOARD-013
 
 **Port and verify Vehicles**

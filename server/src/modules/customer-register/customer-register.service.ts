@@ -8,6 +8,7 @@
  */
 import {
   ACTIVE_CUSTOMER_DAYS,
+  customerNotificationChannel,
   tierFor,
   type CustomerProfile,
   type CustomerRegisterFacts,
@@ -99,6 +100,8 @@ export interface ProfileSight extends Sight {
   declined: boolean
   /** The value of declined work, an estimate price. */
   prices: boolean
+  /** The contact choices the customer made in the portal. */
+  contactChoices: boolean
 }
 
 /** Everything the profile adds to the customer row, less the messaging state,
@@ -116,6 +119,8 @@ export async function profile(
   const [balance] = sight.invoices ? await repo.balancesOf(tx, [id]) : []
   const cars = sight.vehicles ? await repo.profileVehiclesOf(tx, id) : null
   const declined = sight.declined ? await repo.declinedOf(tx, id) : null
+  const choices = sight.contactChoices ? await repo.contactChoicesOf(tx, id) : undefined
+  const decisions = new Map((await repo.marketingDecisionsOf(tx, id)).map((row) => [row.channel, row]))
   const reviews = sight.loyalty ? await repo.reviewsOf(tx, id) : null
 
   return {
@@ -147,6 +152,20 @@ export async function profile(
           declinedAt: row.declinedAt.toISOString(),
         })) ?? null,
       reviews: reviews?.map((row) => ({ ...row, createdAt: new Date(row.createdAt).toISOString() })) ?? null,
+      contact: sight.contactChoices
+        ? {
+            language: choices?.language === 'ar' || choices?.language === 'en' ? choices.language : null,
+            channels: (['whatsapp', 'sms', 'email'] as const).filter((channel) => choices?.[channel]),
+          }
+        : null,
+      marketing: customerNotificationChannel.options.map((channel) => {
+        const latest = decisions.get(channel)
+        return {
+          channel,
+          granted: latest ? latest.decision === 'granted' : null,
+          decidedAt: latest ? latest.createdAt.toISOString() : null,
+        }
+      }),
     },
   }
 }

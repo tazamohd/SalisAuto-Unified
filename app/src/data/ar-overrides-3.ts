@@ -5217,4 +5217,10 @@ export const AR_OVERRIDES_3: Record<string, string> = {
   "The reminder can be sent once the service is due.": "يمكن إرسال التذكير عند حلول موعد الصيانة.",
   "The reminder was not sent": "لم يُرسَل التذكير",
   "No comment": "بلا تعليق",
+  "Agreed": "موافق",
+  "Contact preference": "التواصل المفضّل",
+  "No channel chosen": "لم تُختر أي قناة",
+  "No decision yet": "لا قرار بعد",
+  "Notes the team writes about this customer appear here.": "تظهر هنا الملاحظات التي يكتبها الفريق عن هذا العميل.",
+  "Only the customer can change these, in their own account. Each marketing decision is kept with its date.": "لا يغيّر هذه الخيارات إلا العميل من حسابه. ويُحفظ كل قرار تسويقي بتاريخه.",
 }

@@ -35,7 +35,10 @@ import { rowId } from './writes'
 import { PartnerAccountingCard } from './PartnerAccountingCard'
 import { usePartnerFieldAccess } from './partner-access'
 import { CustomerCalls } from './CustomerCalls'
+import { CustomerNotes } from './CustomerNotes'
 import {
+  ConsentPanel,
+  PreferredContact,
   ServiceSuggestion,
   VehicleFlags,
   useCustomerProfile,
@@ -75,11 +78,10 @@ import {
  *  page-size ceiling, then narrowed to the exact name or id — so they list this
  *  customer's records wherever they sit in the collection, not only page 1.
  *
- *  Not drawn: the internal notes tab (no table stores a staff note about a
- *  customer), and the preferred channel and consent panel (staff have no
- *  per-customer read of either; marketing consent is the customer's own grant,
- *  which staff may not flip for them). WhatsApp opens a chat on the staff
- *  member's own device; nothing is sent from here.
+ *  The Notes tab is for staff alone. The contact preference and the consent
+ *  panel are the customer's own choices, so they are shown and not switched
+ *  here. WhatsApp opens a chat on the staff member's own device; nothing is
+ *  sent from here.
  *
  *  Kept from the screen before the port, because the boards do not draw them
  *  and they are what this screen was for: Delete, Book appointment and the
@@ -496,12 +498,18 @@ export function CustomerDetail() {
           <Tab id="activity">{t('Activity')}</Tab>
           <Tab id="invoices">{t('Invoices')}</Tab>
           <Tab id="bookings">{t('Bookings')}</Tab>
+          {id && isLive ? <Tab id="notes">{t('Notes')}</Tab> : null}
           {id && can('callcenter', 'v') ? <Tab id="calls">{t('Calls')}</Tab> : null}
           {partnerAccess.seesCard ? <Tab id="accounting">{t('Accounting')}</Tab> : null}
         </TabList>
         <TabPanel id="activity">{activityPanel}</TabPanel>
         <TabPanel id="invoices">{invoicePanel}</TabPanel>
         <TabPanel id="bookings">{bookingPanel}</TabPanel>
+        {id && isLive ? (
+          <TabPanel id="notes">
+            <CustomerNotes customerId={id} />
+          </TabPanel>
+        ) : null}
         {id && can('callcenter', 'v') ? (
           <TabPanel id="calls">
             <CustomerCalls customerId={id} />
@@ -629,11 +637,13 @@ export function CustomerDetail() {
         {frame(
           <>
             {readOnly}
-            {tierChip}
+            {tierChip ? <div className="flex">{tierChip}</div> : null}
+            <PreferredContact profile={facts} />
             {figures}
             {suggestion}
             {vehiclePanel}
             {tabs}
+            <ConsentPanel profile={facts} />
             {documents}
             {canEdit || canDelete ? <div className="flex flex-wrap gap-2">{manageButtons}</div> : null}
           </>,
@@ -703,6 +713,7 @@ export function CustomerDetail() {
                 )}
                 {since ? <span>{`${hideContact ? '' : ' · '}${t('Customer since')} ${since}`}</span> : null}
               </span>
+              <PreferredContact profile={facts} />
             </span>
             <span className="flex flex-wrap gap-2">
               {dialHref ? (
@@ -736,6 +747,7 @@ export function CustomerDetail() {
             <div className="flex flex-[1_1_320px] flex-col gap-4">
               {vehiclePanel}
               {suggestion}
+              <ConsentPanel profile={facts} />
               {documents}
             </div>
           </div>

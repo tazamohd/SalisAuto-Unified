@@ -209,11 +209,9 @@ describe('CustomerDetail', () => {
       '/vehicle-detail?plate=RUH%204821',
     )
 
-    // The board's three tabs and the customer's logged calls, then the customer's Accounting tab (finance F1-05) —
-    // the board's internal-notes tab has no table behind it.
+    // The board's four tabs, then the customer's logged calls and their Accounting tab (finance F1-05).
     const tabs = within(screen.getByRole('tablist')).getAllByRole('tab')
-    expect(tabs.map((tab) => tab.textContent)).toEqual(['Activity', 'Invoices', 'Bookings', 'Calls', 'Accounting'])
-    expect(screen.queryByRole('tab', { name: /Notes/ })).not.toBeInTheDocument()
+    expect(tabs.map((tab) => tab.textContent)).toEqual(['Activity', 'Invoices', 'Bookings', 'Notes', 'Calls', 'Accounting'])
     expect(screen.queryByRole('textbox')).not.toBeInTheDocument()
   })
 

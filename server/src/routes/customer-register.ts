@@ -9,8 +9,10 @@
  *  `jobcards:v`, the balance `invoices:v`, the loyalty tier `crm:v`. Without
  *  the grant the value is null, and the two views built on one (`due`,
  *  `balance`) are refused. The profile adds declined work under `estimates:v`,
- *  its value under the estimate-price rule, and ratings under `crm:v`; it is
- *  for staff, so a portal login is refused.
+ *  its value under the estimate-price rule, and ratings under `crm:v`. It also
+ *  says how the customer asked to be contacted and what they decided about
+ *  marketing: any member of staff who may open the profile reads both, and
+ *  nothing here changes either. It is for staff, so a portal login is refused.
  *
  *  The customer row itself goes through `presentRow`, the collection's own
  *  presenter and redaction, so contact details are hidden here from exactly
@@ -97,6 +99,9 @@ export function registerCustomerRegisterRoutes(app: FastifyInstance, deps: Custo
       ...sightOf(principal),
       declined: hasPermission(principal, 'estimates', 'v'),
       prices: !fieldHidden('Estimate prices', principal.role),
+      /* RLS narrows a technician to their own row in `portal_contact_prefs`, so
+       * for them the answer is unknown rather than "none chosen". */
+      contactChoices: principal.scope !== 'own' && principal.scope !== 'assigned',
     }
 
     /* As every reader of reminders does: a passed date is observed when
