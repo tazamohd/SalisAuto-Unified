@@ -315,10 +315,9 @@ export function partNameKey(name: string): string {
  *  A technician can ask for "Air filter" and bind the request to a brake-pad
  *  SKU; the row then says one thing in words and another in its SKU, and a
  *  storekeeper issuing "the part the request names" hands over brake pads for
- *  an air-filter request (RP10). New requests take the catalogue part's own
- *  name as their description, so they always match; this rule is what the
- *  issue step checks so a row that says something else — an older row, or one
- *  written by hand — is refused until it is corrected rather than issued. */
+ *  an air-filter request (RP10). A request that recorded its part's id needs no
+ *  such check, and must not have one: the part may have been renamed since.
+ *  This rule is for the older rows that carry only words and a SKU. */
 export function partRequestDescriptionMatches(description: string, partName: string): boolean {
   const wanted = partNameKey(description)
   return wanted.length > 0 && wanted === partNameKey(partName)

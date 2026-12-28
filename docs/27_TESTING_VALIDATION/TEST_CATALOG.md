@@ -12,7 +12,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-12-28
 
-1437 spec files containing 13709 test cases.
+1437 spec files containing 13715 test cases.
 
 ## What this document claims, and what it does not
 
@@ -22,7 +22,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
-| UNIT_OR_API | 1044 | 10032 | Handler behaviour, repository seam, presentation |
+| UNIT_OR_API | 1044 | 10038 | Handler behaviour, repository seam, presentation |
 | E2E | 165 | 1003 | Whole journeys through the browser, including content assertions |
 | FINANCIAL_INTEGRITY | 89 | 964 | Money arithmetic, VAT, invoice and payment consistency |
 | CONTRACT | 69 | 779 | The shared rule functions both sides depend on |
@@ -35,8 +35,8 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Surface | Suites | Cases |
 | --- | --- | --- |
-| server | 485 | 6164 |
-| app | 715 | 5981 |
+| server | 485 | 6167 |
+| app | 715 | 5984 |
 | browser | 184 | 1135 |
 
 ## Suites
@@ -597,7 +597,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/component/technician-my-jobs-phone.test.tsx` | UNIT_OR_API | 3 | qc, technician |
 | `app/tests/component/technician-my-jobs-work.test.tsx` | UNIT_OR_API | 15 | technician, qc |
 | `app/tests/component/technician-my-jobs.test.tsx` | UNIT_OR_API | 2 | technician |
-| `app/tests/component/technician-part-requests.test.tsx` | UNIT_OR_API | 18 | technician, manager, parts |
+| `app/tests/component/technician-part-requests.test.tsx` | UNIT_OR_API | 20 | technician, manager, parts |
 | `app/tests/component/technician-portal-dashboard.test.tsx` | UNIT_OR_API | 3 | technician |
 | `app/tests/component/technician-portal-guides.test.tsx` | UNIT_OR_API | 6 | technician |
 | `app/tests/component/technician-portal-scope.test.tsx` | UNIT_OR_API | 3 | technician |
@@ -778,7 +778,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/partner-onboarding-screens.test.tsx` | UNIT_OR_API | 8 | — |
 | `app/tests/partner-supplier-screens.test.tsx` | UNIT_OR_API | 12 | — |
 | `app/tests/parts-catalogue.test.tsx` | UNIT_OR_API | 5 | parts, manager, technician |
-| `app/tests/parts-flow-screens.test.tsx` | UNIT_OR_API | 35 | manager, procurement, accountant |
+| `app/tests/parts-flow-screens.test.tsx` | UNIT_OR_API | 36 | manager, procurement, accountant |
 | `app/tests/parts-value-and-cost.test.tsx` | UNIT_OR_API | 5 | owner, advisor |
 | `app/tests/port-design-authored.test.ts` | UNIT_OR_API | 1 | — |
 | `app/tests/portal-customer.test.tsx` | UNIT_OR_API | 8 | customer |
@@ -1306,7 +1306,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `server/tests/otp-resend-cooldown.test.ts` | UNIT_OR_API | 4 | — |
 | `server/tests/part-cost-backfill.test.ts` | UNIT_OR_API | 9 | parts, owner |
 | `server/tests/part-cost-required.test.ts` | UNIT_OR_API | 8 | owner, parts |
-| `server/tests/part-requests.test.ts` | UNIT_OR_API | 27 | technician, manager, parts, owner |
+| `server/tests/part-requests.test.ts` | UNIT_OR_API | 30 | technician, manager, parts, owner |
 | `server/tests/part-warranties.test.ts` | UNIT_OR_API | 15 | owner, frontdesk, technician, advisor, manager, procurement, supplier |
 | `server/tests/partners.test.ts` | UNIT_OR_API | 9 | customer, supplier, owner, procurement, technician, advisor, accountant |
 | `server/tests/parts-catalog.test.ts` | UNIT_OR_API | 22 | parts, customer, supplier, technician, manager, owner, advisor |

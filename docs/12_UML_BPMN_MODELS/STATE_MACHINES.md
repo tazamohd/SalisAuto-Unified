@@ -962,7 +962,7 @@ Terminal states: `cleared`, `reported`, `rejected`. Enforced by `checkLifecycleT
 
 **DECLARED TRANSITION TABLE** · `packages/contract/src/entities/job-part-request.ts` · 4 states, 4 legal transitions
 
-The request lifecycle. Every move is a named action with its own controls — the approver's role and independence, the storekeeper's stock movement — so nothing here is reachable by a plain edit.
+The request lifecycle. An approved request can still be declined while its part is on the shelf: the part may have left the catalogue, or the wording may name another part than the SKU, and without this it could be neither issued nor closed. Every move is a named action with its own controls — the approver's role and independence, the storekeeper's stock movement — so nothing here is reachable by a plain edit.
 
 ```mermaid
 stateDiagram-v2

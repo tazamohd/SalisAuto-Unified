@@ -188,7 +188,9 @@ export function PartDetail({
   })
   const waiting = (waitingQuery.data?.rows ?? []).filter(
     (row) =>
-      (row.status === 'requested' || row.status === 'approved') && row.partSku?.toUpperCase() === sku.toUpperCase(),
+      (row.status === 'requested' || row.status === 'approved') &&
+      /* The recorded part first: the SKU on the request is the one it had then. */
+      (row.partId ? row.partId === part?._id : row.partSku?.toUpperCase() === sku.toUpperCase()),
   )
   const availabilityQuery = useQuery({
     queryKey: ['part-detail-availability', sku],

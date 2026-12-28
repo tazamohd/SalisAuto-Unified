@@ -1590,7 +1590,7 @@
       "id": "SM-JOB-PART-REQUEST-JOB_PART_REQUEST_STATUS_TRANSITIONS",
       "entity": "job-part-request",
       "name": "JOB_PART_REQUEST_STATUS_TRANSITIONS",
-      "statement": "The request lifecycle. Every move is a named action with its own controls — the approver's role and independence, the storekeeper's stock movement — so nothing here is reachable by a plain edit.",
+      "statement": "The request lifecycle. An approved request can still be declined while its part is on the shelf: the part may have left the catalogue, or the wording may name another part than the SKU, and without this it could be neither issued nor closed. Every move is a named action with its own controls — the approver's role and independence, the storekeeper's stock movement — so nothing here is reachable by a plain edit.",
       "states": [
         "requested",
         "approved",

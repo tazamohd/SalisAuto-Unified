@@ -40,7 +40,7 @@ beforeEach(() => {
 function request(overrides: Record<string, unknown> = {}) {
   return {
     id: 'r1', code: 'JPR-AAAAAA', status: 'requested', jobCardId: 'j1', jobCode: 'A3F8B2C1', vehicle: 'Toyota Camry 2022',
-    technicianName: 'Saeed Al-Zahrani', requestedBy: 'u-tech', description: 'Brake pads — rear', partSku: 'BP-RR-220', qty: 2,
+    technicianName: 'Saeed Al-Zahrani', requestedBy: 'u-tech', description: 'Brake pads — rear', partSku: 'BP-RR-220', partId: null, qty: 2,
     reason: 'Worn below limit', decidedBy: null, decidedAt: null, decisionNote: null, issuedBy: null, issuedAt: null,
     issuedPartSku: null, createdAt: '2026-10-20T08:00:00.000Z',
     ...overrides,
@@ -294,6 +294,49 @@ describe('staff: approving and issuing', () => {
     expect(within(dialog).queryByRole('alert')).toBeNull()
     fireEvent.click(within(dialog).getByRole('button', { name: /Issue from stock/ }))
     await waitFor(() => expect(issue).toHaveBeenCalledWith('r1', 'BP-FR-220'))
+  })
+
+  it('follows the recorded part through a rename: no disagreement, and it is issued by its id', async () => {
+    const { repository } = await import('@/data/repository')
+    const catalogue = await repository.parts.list({ pageSize: 200 })
+    /* The sample catalogue has no ids; the server's rows always do. */
+    const pads = { ...catalogue.rows.find((row) => row.sku === 'BP-FR-220')!, _id: '01PART0001' }
+    const list = vi.spyOn(repository.parts, 'list').mockResolvedValue({ ...catalogue, rows: [pads] })
+    const issue = vi.fn(async () => request({ status: 'issued' }))
+    live.requests = {
+      list: async () =>
+        queue({
+          canIssue: true,
+          /* Raised when the part had another name and another SKU. */
+          rows: [request({ status: 'approved', description: 'Old pad name', partSku: 'OLD-SKU', partId: pads._id })],
+        }),
+      issue,
+    }
+    const { PartRequestsPanel } = await import('@/screens/inventory/PartRequestsPanel')
+    renderWithProviders(<PartRequestsPanel />, { role: 'parts' })
+    fireEvent.click(await screen.findByRole('button', { name: /Issue from stock/ }))
+    const dialog = await screen.findByRole('dialog')
+    await waitFor(() => expect(within(dialog).getByLabelText('Part SKU')).toHaveValue('BP-FR-220'))
+    expect(within(dialog).getByText(pads.name)).toBeInTheDocument()
+    expect(within(dialog).queryByRole('alert')).toBeNull()
+    /* Only the summary card's own label: no line is marked with it. */
+    expect(screen.getAllByText('Description and SKU disagree')).toHaveLength(1)
+    fireEvent.click(within(dialog).getByRole('button', { name: /Issue from stock/ }))
+    await waitFor(() => expect(issue).toHaveBeenCalledWith('r1', pads._id))
+    list.mockRestore()
+  })
+
+  it('lets the approver decline an approved request that has not been issued, and not approve it twice', async () => {
+    const decline = vi.fn(async () => request({ status: 'declined' }))
+    live.requests = { list: async () => queue({ rows: [request({ status: 'approved' })] }), decline }
+    const { PartRequestsPanel } = await import('@/screens/inventory/PartRequestsPanel')
+    renderWithProviders(<PartRequestsPanel />, { role: 'manager' })
+    fireEvent.click(await screen.findByRole('button', { name: /^Decline$/ }))
+    expect(screen.queryByRole('button', { name: /^Approve$/ })).toBeNull()
+    const dialog = await screen.findByRole('dialog')
+    fireEvent.change(within(dialog).getByLabelText('Reason'), { target: { value: 'Raise it again' } })
+    fireEvent.click(within(dialog).getByRole('button', { name: /^Decline$/ }))
+    await waitFor(() => expect(decline).toHaveBeenCalledWith('r1', 'Raise it again'))
   })
 
   it('says the queue needs a live server on the fixture build', async () => {

@@ -2262,7 +2262,7 @@
       "title": "CustomerApp · Appointments",
       "route": "/customer-app/appointments",
       "surface": "customer-app",
-      "shell": "CustomerAppShellMount",
+      "shell": "CustomerAppShell",
       "module": "portalcustomer",
       "permissions": [
         "owner:v",
@@ -2335,7 +2335,7 @@
       "title": "CustomerApp · Garage",
       "route": "/customer-app/garage",
       "surface": "customer-app",
-      "shell": "CustomerAppShellMount",
+      "shell": "CustomerAppShell",
       "module": "portalcustomer",
       "permissions": [
         "owner:v",
@@ -2408,7 +2408,7 @@
       "title": "CustomerApp · Home",
       "route": "/customer-app/home",
       "surface": "customer-app",
-      "shell": "CustomerAppShellMount",
+      "shell": "CustomerAppShell",
       "module": "portalcustomer",
       "permissions": [
         "owner:v",
@@ -2483,7 +2483,7 @@
       "title": "CustomerApp · Insurance",
       "route": "/customer-app/insurance",
       "surface": "customer-app",
-      "shell": "CustomerAppShellMount",
+      "shell": "CustomerAppShell",
       "module": "portalcustomer",
       "permissions": [
         "owner:v",
@@ -2556,7 +2556,7 @@
       "title": "CustomerApp · Loans",
       "route": "/customer-app/loans",
       "surface": "customer-app",
-      "shell": "CustomerAppShellMount",
+      "shell": "CustomerAppShell",
       "module": "portalcustomer",
       "permissions": [
         "owner:v",
@@ -2629,7 +2629,7 @@
       "title": "CustomerApp · Marketplace",
       "route": "/customer-app/marketplace",
       "surface": "customer-app",
-      "shell": "CustomerAppShellMount",
+      "shell": "CustomerAppShell",
       "module": "portalcustomer",
       "permissions": [
         "owner:v",
@@ -2702,7 +2702,7 @@
       "title": "CustomerApp · Notifications",
       "route": "/customer-app/notifications",
       "surface": "customer-app",
-      "shell": "CustomerAppShellMount",
+      "shell": "CustomerAppShell",
       "module": "portalcustomer",
       "permissions": [
         "owner:v",
@@ -2777,7 +2777,7 @@
       "title": "CustomerApp · Orders",
       "route": "/customer-app/orders",
       "surface": "customer-app",
-      "shell": "CustomerAppShellMount",
+      "shell": "CustomerAppShell",
       "module": "portalcustomer",
       "permissions": [
         "owner:v",
@@ -2852,7 +2852,7 @@
       "title": "CustomerApp · Profile",
       "route": "/customer-app/profile",
       "surface": "customer-app",
-      "shell": "CustomerAppShellMount",
+      "shell": "CustomerAppShell",
       "module": "portalcustomer",
       "permissions": [
         "owner:v",
@@ -2926,7 +2926,7 @@
       "title": "CustomerApp · ServiceTracking",
       "route": "/customer-app/service-tracking",
       "surface": "customer-app",
-      "shell": "CustomerAppShellMount",
+      "shell": "CustomerAppShell",
       "module": "portalcustomer",
       "permissions": [
         "owner:v",
@@ -3000,7 +3000,7 @@
       "title": "CustomerApp · Wallet",
       "route": "/customer-app/wallet",
       "surface": "customer-app",
-      "shell": "CustomerAppShellMount",
+      "shell": "CustomerAppShell",
       "module": "portalcustomer",
       "permissions": [
         "owner:v",

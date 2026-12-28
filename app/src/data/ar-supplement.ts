@@ -5558,7 +5558,7 @@ export const AR_SUPPLEMENT: Record<string, string> = {
 
   /* ── P1-2: part request wording against its SKU (RP10), network incoming figure (RPR9) ── */
   "Description and SKU disagree": "الوصف ورمز الصنف غير متطابقين",
-  "This request describes a different part from the SKU it carries, so it cannot be issued. Correct the request, or decline it and raise it again for the right part.": "هذا الطلب يصف قطعة مختلفة عن رمز الصنف الذي يحمله، لذا لا يمكن صرفه. صحّح الطلب، أو ارفضه وأعد رفعه للقطعة الصحيحة.",
+  "This request describes a different part from the SKU it carries, so it cannot be issued. Decline it and raise it again for the right part.": "هذا الطلب يصف قطعة مختلفة عن رمز الصنف الذي يحمله، لذا لا يمكن صرفه. ارفضه وأعد رفعه للقطعة الصحيحة.",
   "Awaiting a reply": "في انتظار الرد",
 
   /* ── An estimate or a print page opened with nothing chosen ── */

@@ -655,7 +655,7 @@ function IssuePanel({
   )
 
   const issue = useMutation({
-    mutationFn: (row: PartRequest) => requestsApi!.issue(row.id, row.partSku ?? undefined),
+    mutationFn: (row: PartRequest) => requestsApi!.issue(row.id, row.partId ?? row.partSku ?? undefined),
     onSuccess: (_result, row) => {
       toast.show({ title: t('Issued to the job card'), description: `${row.code} → ${row.jobCode}` })
       void client.invalidateQueries({ queryKey: ['part-requests'] })
