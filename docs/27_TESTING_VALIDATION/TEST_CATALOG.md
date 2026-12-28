@@ -12,7 +12,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-12-28
 
-1459 spec files containing 13939 test cases.
+1463 spec files containing 13981 test cases.
 
 ## What this document claims, and what it does not
 
@@ -22,7 +22,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
-| UNIT_OR_API | 1059 | 10225 | Handler behaviour, repository seam, presentation |
+| UNIT_OR_API | 1063 | 10267 | Handler behaviour, repository seam, presentation |
 | E2E | 169 | 1007 | Whole journeys through the browser, including content assertions |
 | FINANCIAL_INTEGRITY | 91 | 990 | Money arithmetic, VAT, invoice and payment consistency |
 | CONTRACT | 70 | 786 | The shared rule functions both sides depend on |
@@ -35,8 +35,8 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Surface | Suites | Cases |
 | --- | --- | --- |
-| server | 494 | 6280 |
-| app | 723 | 6084 |
+| server | 497 | 6312 |
+| app | 724 | 6094 |
 | browser | 188 | 1139 |
 
 ## Suites
@@ -323,6 +323,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/component/appointments-registry.test.tsx` | UNIT_OR_API | 5 | advisor, technician |
 | `app/tests/component/approval-dod.test.tsx` | UNIT_OR_API | 16 | owner, customer |
 | `app/tests/component/approval-inbox-live.test.tsx` | UNIT_OR_API | 17 | procurement, hr, owner, accountant, parts, manager |
+| `app/tests/component/approval-link-channels.test.tsx` | UNIT_OR_API | 9 | advisor |
 | `app/tests/component/approval-link-retry.test.tsx` | UNIT_OR_API | 3 | advisor |
 | `app/tests/component/arrivals-board.test.tsx` | UNIT_OR_API | 5 | frontdesk, superadmin |
 | `app/tests/component/auth-content-pages.test.tsx` | UNIT_OR_API | 16 | — |
@@ -533,7 +534,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/component/productivity-tracker.test.tsx` | UNIT_OR_API | 6 | owner |
 | `app/tests/component/public-estimate-approval.test.tsx` | UNIT_OR_API | 2 | — |
 | `app/tests/component/public-estimate-findings.test.tsx` | UNIT_OR_API | 5 | — |
-| `app/tests/component/public-estimate-line-acceptance.test.tsx` | UNIT_OR_API | 10 | — |
+| `app/tests/component/public-estimate-line-acceptance.test.tsx` | UNIT_OR_API | 11 | — |
 | `app/tests/component/public/FindGarage.test.tsx` | UNIT_OR_API | 1 | — |
 | `app/tests/component/public/ProfileCompletion.test.tsx` | UNIT_OR_API | 1 | — |
 | `app/tests/component/public/PublicBookDemo.test.tsx` | UNIT_OR_API | 7 | — |
@@ -1036,7 +1037,8 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `server/tests/appointment-reminders.test.ts` | UNIT_OR_API | 11 | frontdesk, customer, accountant, technician, owner |
 | `server/tests/appointment-series.test.ts` | UNIT_OR_API | 16 | advisor, technician, customer, owner |
 | `server/tests/appointment-services.test.ts` | UNIT_OR_API | 18 | owner, manager, advisor, customer |
-| `server/tests/approval-link-review.test.ts` | UNIT_OR_API | 13 | test, advisor, owner |
+| `server/tests/approval-by-text-flow.test.ts` | UNIT_OR_API | 10 | advisor, manager, test |
+| `server/tests/approval-link-review.test.ts` | UNIT_OR_API | 15 | test, advisor, owner |
 | `server/tests/approval-link-sign-contract.test.ts` | CONTRACT | 10 | — |
 | `server/tests/approval-links.test.ts` | UNIT_OR_API | 15 | test |
 | `server/tests/approval-refusal-wording.test.ts` | UNIT_OR_API | 2 | advisor |
@@ -1346,7 +1348,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `server/tests/plate-format.test.ts` | UNIT_OR_API | 10 | advisor, owner |
 | `server/tests/platform-admin.test.ts` | UNIT_OR_API | 25 | superadmin, owner, test, accountant |
 | `server/tests/platform-audit.test.ts` | UNIT_OR_API | 18 | superadmin, owner, customer, parts |
-| `server/tests/platform-config.test.ts` | UNIT_OR_API | 3 | test |
+| `server/tests/platform-config.test.ts` | UNIT_OR_API | 4 | test |
 | `server/tests/portal-customer.test.ts` | UNIT_OR_API | 31 | customer, owner, manager, advisor, frontdesk, accountant, hr, technician, supplier, qc, parts |
 | `server/tests/portal-supplier.test.ts` | UNIT_OR_API | 10 | supplier, owner, manager, parts, procurement, accountant, hr, technician, customer |
 | `server/tests/portal-technician.test.ts` | UNIT_OR_API | 10 | technician, qc, owner, manager, advisor, hr, accountant, parts, customer, supplier |
@@ -1389,6 +1391,8 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `server/tests/refresh-cookie.test.ts` | UNIT_OR_API | 13 | manager, test |
 | `server/tests/refresh-grace.test.ts` | UNIT_OR_API | 8 | — |
 | `server/tests/refusal-both-languages.test.ts` | UNIT_OR_API | 3 | owner, manager |
+| `server/tests/registered-sms-routes.test.ts` | UNIT_OR_API | 4 | test, customer, accountant |
+| `server/tests/registered-sms-texts.test.ts` | UNIT_OR_API | 14 | test |
 | `server/tests/registers-ah1.test.ts` | UNIT_OR_API | 17 | owner, customer, technician, qc, hr, manager, advisor, procurement |
 | `server/tests/registration-form-definitions-seed.test.ts` | DATA_FIDELITY | 3 | supplier |
 | `server/tests/registry-search-paging.test.ts` | UNIT_OR_API | 4 | owner, customer |
@@ -1483,7 +1487,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `server/tests/workshop-check-in-intake.test.ts` | UNIT_OR_API | 9 | owner, frontdesk, customer |
 | `server/tests/workshop-check-in-signature.test.ts` | UNIT_OR_API | 11 | frontdesk, owner |
 | `server/tests/workshop-floor.test.ts` | UNIT_OR_API | 26 | manager, frontdesk, technician, customer, owner, parts, qc |
-| `server/tests/workshop-full-flow.test.ts` | UNIT_OR_API | 9 | advisor, manager, technician, qc, accountant |
+| `server/tests/workshop-full-flow.test.ts` | UNIT_OR_API | 10 | advisor, manager, technician, qc, accountant |
 | `server/tests/workshop-ops-rules.test.ts` | CONTRACT | 9 | — |
 | `server/tests/workshop-ops.test.ts` | UNIT_OR_API | 34 | owner, technician, manager, qc, accountant, frontdesk, hr, advisor, customer |
 | `server/tests/workshop-qc.test.ts` | UNIT_OR_API | 9 | qc, manager, technician, hr |

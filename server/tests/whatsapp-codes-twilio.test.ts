@@ -185,7 +185,15 @@ describe('sending', () => {
   it('keeps an estimate approval on SMS when codes default to WhatsApp', async () => {
     const { transport, rows } = build({ ...ENV, OTP_SMS_CHANNEL: 'whatsapp' })
     await transport.send({ channel: 'sms', destination: PHONE, code: '123456', purpose: 'login' })
-    await transport.send({ channel: 'sms', destination: PHONE, code: '123456', purpose: 'approval' })
+    /* The registered approval text names the amount and the workshop, so the
+     * send carries them. */
+    await transport.send({
+      channel: 'sms',
+      destination: PHONE,
+      code: '123456',
+      purpose: 'approval',
+      approval: { totalHalalas: 115_000, workshop: 'Salis Auto' },
+    })
     expect(rows).toMatchObject([
       { channel: 'whatsapp', purpose: 'otp', provider: 'twilio' },
       { channel: 'sms', purpose: 'approval', provider: 'msegat' },
