@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-27",
+  "generatedAt": "2026-12-28",
   "generator": "tools/docs/generators/control.mjs",
   "statusValues": [
     "MISSING",
@@ -9825,7 +9825,7 @@
     {
       "path": "tasks/08-customers-vehicles-and-crm.md",
       "section": "tasks",
-      "bytes": 43989,
+      "bytes": 44086,
       "lines": 639,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
