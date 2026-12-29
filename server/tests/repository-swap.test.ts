@@ -104,8 +104,10 @@ describe('the mutation surface the hooks are built on', () => {
   })
 
   it('bulk-updates and bulk-deletes a selection', async () => {
-    const a = await live.vehicles.create({ plate: 'BLK 0001', makeModel: 'Kia Rio 2024' } as never)
-    const b = await live.vehicles.create({ plate: 'BLK 0002', makeModel: 'Kia Rio 2024' } as never)
+    /* Staff name a new vehicle's owner (audit C7). */
+    const owner = meta(await live.customers.create({ name: 'Bulk Owner', phone: '+966 55 000 2323' } as never))._id
+    const a = await live.vehicles.create({ plate: 'BLK 0001', makeModel: 'Kia Rio 2024', customerId: owner } as never)
+    const b = await live.vehicles.create({ plate: 'BLK 0002', makeModel: 'Kia Rio 2024', customerId: owner } as never)
     const ids = [meta(a)._id, meta(b)._id]
 
     const updated = await live.vehicles.bulkUpdate(ids, { status: 'service' } as never)

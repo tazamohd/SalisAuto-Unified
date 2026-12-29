@@ -36,6 +36,9 @@ test.describe('Live API — vehicle, job card and stage persist', () => {
     await expect(vehicleDialog).toBeHidden()
 
     await page.reload()
+    /* Searched for, not read off the first page: every card the other specs
+     * open registers its car now, so the list runs past one page. */
+    await page.getByRole('main').getByRole('searchbox').fill(plate)
     await expect(page.getByRole('table')).toContainText(plate)
 
     /* ---- Job card, through the UI. The form's sr-only submit button is not
