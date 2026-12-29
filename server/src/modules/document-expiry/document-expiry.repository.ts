@@ -6,7 +6,7 @@
  *  rows, or `undefined` when nothing matched.
  */
 import { and, asc, eq, isNull, ne, sql } from 'drizzle-orm'
-import { documentExpirySettings, expiryAlerts, vehicleDocuments, vehicles } from '../../db/schema'
+import { customers, documentExpirySettings, expiryAlerts, organizations, vehicleDocuments, vehicles } from '../../db/schema'
 import type { Tx } from '../../db/tenant'
 
 export type VehicleDocumentDbRow = typeof vehicleDocuments.$inferSelect
@@ -27,8 +27,11 @@ export function listVehicleDocuments(tx: Tx, vehicleId: string) {
       issueDate: vehicleDocuments.issueDate,
       expiryDate: vehicleDocuments.expiryDate,
       notes: vehicleDocuments.notes,
+      lastRemindedAt: vehicleDocuments.lastRemindedAt,
+      plate: vehicles.plate,
     })
     .from(vehicleDocuments)
+    .innerJoin(vehicles, eq(vehicles.id, vehicleDocuments.vehicleId))
     .where(
       and(
         eq(vehicleDocuments.vehicleId, vehicleId),
@@ -39,6 +42,39 @@ export function listVehicleDocuments(tx: Tx, vehicleId: string) {
 }
 
 export type VehicleDocumentListRow = Awaited<ReturnType<typeof listVehicleDocuments>>[number]
+
+/** One live paper, locked, with the car it belongs to. */
+export async function findVehicleDocumentForUpdate(tx: Tx, id: string) {
+  const [row] = await tx
+    .select({
+      id: vehicleDocuments.id,
+      kind: vehicleDocuments.kind,
+      expiryDate: vehicleDocuments.expiryDate,
+      lastRemindedAt: vehicleDocuments.lastRemindedAt,
+      plate: vehicles.plate,
+      customerId: vehicles.customerId,
+    })
+    .from(vehicleDocuments)
+    .innerJoin(vehicles, and(eq(vehicles.id, vehicleDocuments.vehicleId), isNull(vehicles.deletedAt)))
+    .where(and(eq(vehicleDocuments.id, id), isNull(vehicleDocuments.deletedAt)))
+    .limit(1)
+    .for('update', { of: vehicleDocuments })
+  return row
+}
+
+export async function findCustomerPhone(tx: Tx, customerId: string): Promise<string | null> {
+  const [row] = await tx
+    .select({ phone: customers.phone })
+    .from(customers)
+    .where(and(eq(customers.id, customerId), isNull(customers.deletedAt)))
+    .limit(1)
+  return row?.phone ?? null
+}
+
+export async function findWorkshopName(tx: Tx, orgId: string): Promise<string> {
+  const [row] = await tx.select({ name: organizations.name }).from(organizations).where(eq(organizations.id, orgId)).limit(1)
+  return row?.name ?? ''
+}
 
 export async function findLiveVehicle(tx: Tx, vehicleId: string): Promise<{ id: string } | undefined> {
   const [row] = await tx

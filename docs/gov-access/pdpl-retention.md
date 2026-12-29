@@ -198,6 +198,9 @@ later fails a test rather than waiting for an audit.
 The notes staff write on a customer's profile (0220) have a class of their own too,
 `customer_note`.
 
+A customer's name on a car's roles (`vehicle_parties.party_name`) is cleared by `customer_contact`.
+A transfer of ownership (0224) leaves the previous owner there after the car has moved on.
+
 Both signatures on a job card have classes of their own: `arrival_signature` (0199)
 and `delivery_signature` (0200). The second is an image file, so its erasure also
 deletes the file — see `docs/gov-access/object-storage.md`. The signature a customer

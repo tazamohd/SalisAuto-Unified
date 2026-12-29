@@ -22,14 +22,14 @@ This report exists to be read before anything else in the set is relied on. It i
 | Documents marked VERIFIED | **0** — see "What is not verified" below |
 | Entities documented | 307 of 307 |
 | Relationships documented | 946 (523 FK-backed, 423 convention only) |
-| Endpoints documented | 1696 of 1696 |
-| Endpoints with a linked test | 1692 of 1696 |
+| Endpoints documented | 1698 of 1698 |
+| Endpoints with a linked test | 1694 of 1698 |
 | Business rules documented | 204, each naming its enforcing function |
 | Lifecycles with a declared transition table | 76 of 107 |
 | Screens registered and mapped to a capability | 475 of 475 |
 | Screens wired to the live API | 362 of 475 |
 | Product screens still to connect (no backend collection, or reading fixtures) | 1 of 475 |
-| Test suites catalogued | 1468 containing 14037 cases |
+| Test suites catalogued | 1472 containing 14066 cases |
 | Capabilities with no linked test suite | 1 |
 | Canonical registers at least 3 days behind the newest | 5 of 9 |
 | Direct contradictions between registers | 2 |
@@ -154,15 +154,15 @@ One of them is closed only in part, and says so rather than reading as finished:
 
 ## The canonical registers disagree with each other
 
-The registries under `project-control/` are each generated at their own time by their own tooling, and nothing makes them agree. The newest is `STATUS.json` at 2026-12-28; 5 registers are at least 3 days behind it.
+The registries under `project-control/` are each generated at their own time by their own tooling, and nothing makes them agree. The newest is `MASTER_REGISTRY.json` at 2026-12-29; 5 registers are at least 3 days behind it.
 
 | Register | Generated | Days behind the newest |
 | --- | --- | --- |
-| `project-control/FINDINGS.json` | 2026-09-22 | 97 |
-| `project-control/DEPENDENCIES.json` | 2026-09-25 | 94 |
-| `project-control/BASELINE.json` | 2026-09-26 | 93 |
-| `project-control/GOLDEN_PATHS.json` | 2026-12-22 | 6 |
-| `project-control/RELEASE_GATES.json` | 2026-12-22 | 6 |
+| `project-control/FINDINGS.json` | 2026-09-22 | 98 |
+| `project-control/DEPENDENCIES.json` | 2026-09-25 | 95 |
+| `project-control/BASELINE.json` | 2026-09-26 | 94 |
+| `project-control/GOLDEN_PATHS.json` | 2026-12-22 | 7 |
+| `project-control/RELEASE_GATES.json` | 2026-12-22 | 7 |
 
 Staleness alone would be tolerable. These are direct contradictions — one register quoting another's numbers from an earlier state, and reading as authoritative while disagreeing with the register it cites:
 

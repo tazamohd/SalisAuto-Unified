@@ -126,6 +126,12 @@ export const CUSTOMER_COLLECTIONS: readonly CollectionDef[] = [
       vehicleSeries: row.vehicleSeries ?? null,
       vehicleModel: row.vehicleModel ?? null,
       vehicleYear: row.vehicleYear ?? null,
+      engine: row.engine ?? null,
+      gearbox: row.gearbox ?? null,
+      colour: row.colour ?? null,
+      fuel: row.fuel ?? null,
+      engineOil: row.engineOil ?? null,
+      tyreSize: row.tyreSize ?? null,
     }),
   }),
 

@@ -59,6 +59,25 @@ const STATUS_OPTIONS: readonly FieldOption[] = [
   { value: 'inactive', label: 'Inactive' },
 ]
 
+/** What the workshop may note about the car, each optional. Typed by staff:
+ *  the VIN does not say any of it reliably, so nothing fills them in. */
+const SPEC_FIELDS = [
+  { name: 'engine', label: 'Engine', placeholder: '2.5L 4-cyl' },
+  { name: 'gearbox', label: 'Gearbox', placeholder: 'Automatic, 8-speed' },
+  { name: 'colour', label: 'Colour', placeholder: 'Pearl white' },
+  { name: 'fuel', label: 'Fuel', placeholder: 'Petrol 91' },
+  { name: 'engineOil', label: 'Engine oil', placeholder: '0W-20 · 4.5 L' },
+  { name: 'tyreSize', label: 'Tyre size', placeholder: '235/45R18' },
+] as const
+const specShape = {
+  engine: z.string(),
+  gearbox: z.string(),
+  colour: z.string(),
+  fuel: z.string(),
+  engineOil: z.string(),
+  tyreSize: z.string(),
+}
+
 /** Kilometres as typed — `42,180` or `42180`, never a decimal. */
 const KILOMETRES = /^\d{1,3}(,\d{3})*$|^\d+$/
 
@@ -73,6 +92,8 @@ function vehicleForm(
   savedVin = '',
   /** The plate already on the record, left alone for the same reason. */
   savedPlate = '',
+  /** The record being edited, so a spec somebody empties is cleared. */
+  saved?: Vehicle,
 ) {
   const fields = z
     .object({
@@ -89,6 +110,7 @@ function vehicleForm(
           message: VIN_CHECK_DIGIT_MESSAGE,
         }),
       status: z.string(),
+      ...specShape,
     })
   return checkPlate(fields, 'plate', [savedPlate])
     .transform((values) => {
@@ -104,6 +126,12 @@ function vehicleForm(
         ...(owner ? { ownerName: owner.name } : {}),
         ...(owner?.id ? { customerId: owner.id } : {}),
         ...(vin ? { vin } : {}),
+        ...Object.fromEntries(
+          SPEC_FIELDS.flatMap(({ name }): [string, string | null][] => {
+            const typed = values[name].trim()
+            return typed ? [[name, typed]] : saved?.[name] ? [[name, null]] : []
+          }),
+        ),
       }
     })
     .pipe(vehicleCreate as unknown as z.ZodType<z.output<typeof vehicleCreate>, any>)
@@ -167,8 +195,8 @@ export function VehicleFormModal({
   for (const owner of results) known.current.set(owner.value, owner)
 
   const schema = useMemo(
-    () => vehicleForm((ref) => known.current.get(ref), vehicle?.vin ?? '', vehicle?.plate ?? ''),
-    [vehicle?.vin, vehicle?.plate],
+    () => vehicleForm((ref) => known.current.get(ref), vehicle?.vin ?? '', vehicle?.plate ?? '', vehicle),
+    [vehicle],
   )
 
   // Read from the record, not from the list — the list is asynchronous and the
@@ -185,6 +213,12 @@ export function VehicleFormModal({
       mileage: vehicle?.mileageKm !== undefined ? String(vehicle.mileageKm) : (vehicle?.mileage ?? '').replace(/[^\d]/g, ''),
       vin: vehicle?.vin ?? '',
       status: vehicle?.status ?? 'active',
+      engine: vehicle?.engine ?? '',
+      gearbox: vehicle?.gearbox ?? '',
+      colour: vehicle?.colour ?? '',
+      fuel: vehicle?.fuel ?? '',
+      engineOil: vehicle?.engineOil ?? '',
+      tyreSize: vehicle?.tyreSize ?? '',
     } satisfies VehicleFormValues,
     async onSubmit(values) {
       try {
@@ -305,6 +339,14 @@ export function VehicleFormModal({
         <Field name="mileage" label="Mileage" placeholder="42180" hint="Kilometres on the odometer." />
         <Field name="vin" label="VIN" kind="vin" hint="Optional. 17 characters." />
         <Field name="status" label="Status" kind="select" options={STATUS_OPTIONS} required />
+        <fieldset className="m-0 flex flex-col gap-3 border-none p-0">
+          <legend className="mb-1 p-0 text-[12.5px] font-bold text-heading">{t('Specs (optional)')}</legend>
+          <div className="grid gap-3 sm:grid-cols-2">
+            {SPEC_FIELDS.map((spec) => (
+              <Field key={spec.name} name={spec.name} label={spec.label} placeholder={t(spec.placeholder)} />
+            ))}
+          </div>
+        </fieldset>
         <button type="submit" className="sr-only" tabIndex={-1} aria-hidden disabled={busy}>
           {t(editing ? 'Save Changes' : 'Add Vehicle')}
         </button>

@@ -1572,7 +1572,14 @@
       "idx": 224,
       "version": "7",
       "when": 1795710706160,
-      "tag": "0224_technician_own_bookings",
+      "tag": "0224_vehicle_specs_transfer_reminders",
+      "breakpoints": true
+    },
+    {
+      "idx": 225,
+      "version": "7",
+      "when": 1795710766160,
+      "tag": "0225_technician_own_bookings",
       "breakpoints": true
     }
   ]

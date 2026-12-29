@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1468,
-    "cases": 14037,
+    "suites": 1472,
+    "cases": 14066,
     "byKind": {
       "INVENTORY_INTEGRITY": 516,
       "ACCESSIBILITY": 22,
-      "E2E": 1007,
+      "E2E": 1008,
       "FINANCIAL_INTEGRITY": 999,
       "SECURITY": 366,
-      "UNIT_OR_API": 10308,
+      "UNIT_OR_API": 10336,
       "DATA_FIDELITY": 27,
       "CONTRACT": 792
     }
@@ -3155,6 +3155,55 @@
           "method": "POST",
           "path": "/api/v1/auth/2fa/disable",
           "norm": "auth/2fa/disable"
+        }
+      ],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-E2E-LIVE-VEHICLE-PROFILE-SPEC-TS",
+      "file": "app/e2e/live/vehicle-profile.spec.ts",
+      "kind": "E2E",
+      "surface": "browser",
+      "describes": [],
+      "cases": [
+        "staff run a car’s page: specs, a reminder, a paper, a job card and a new owner"
+      ],
+      "caseCount": 1,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/vehicles",
+          "norm": "vehicles"
+        },
+        {
+          "method": "POST",
+          "path": "/vehicle-documents",
+          "norm": "vehicle-documents"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/estimates/${estimate._id}/lines",
+          "norm": "estimates/*/lines"
+        },
+        {
+          "method": "POST",
+          "path": "/estimates/${estimate._id}/lines/${line.id}/decline",
+          "norm": "estimates/*/lines/*/decline"
+        },
+        {
+          "method": null,
+          "path": "/vehicle-detail",
+          "norm": "vehicle-detail"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/vehicles/${vehicle._id}",
+          "norm": "vehicles/*"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/vehicle-parties",
+          "norm": "vehicle-parties"
         }
       ],
       "touchesRoles": []
@@ -6529,11 +6578,6 @@
           "method": null,
           "path": "/customer-detail",
           "norm": "customer-detail"
-        },
-        {
-          "method": null,
-          "path": "/workshop-check-in",
-          "norm": "workshop-check-in"
         },
         {
           "method": null,
@@ -12282,11 +12326,6 @@
           "method": null,
           "path": "/invoice-detail",
           "norm": "invoice-detail"
-        },
-        {
-          "method": null,
-          "path": "/workshop-check-in",
-          "norm": "workshop-check-in"
         }
       ],
       "touchesRoles": [
@@ -12390,10 +12429,11 @@
         "rejects a VIN the contract refuses, on the VIN field",
         "refuses a mileage that is not a whole number of kilometres",
         "opens on the record, including the columns the list does not show",
+        "saves the specs somebody typed, clears the one they emptied, and mentions no other",
         "names the plate in the confirmation and says the job cards survive",
         "gives QC a read-only vehicle registry"
       ],
-      "caseCount": 7,
+      "caseCount": 8,
       "touches": [],
       "touchesRoles": [
         "owner",
@@ -18348,6 +18388,22 @@
       ]
     },
     {
+      "id": "TS-APP-TESTS-COMPONENT-SERVICE-FORECAST-TEST-TS",
+      "file": "app/tests/component/service-forecast.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "serviceForecast"
+      ],
+      "cases": [
+        "projects the nearest mileage ahead from the car’s own rate, whatever order the readings come in",
+        "starts over from a reading a supervisor accepted below the last one"
+      ],
+      "caseCount": 2,
+      "touches": [],
+      "touchesRoles": []
+    },
+    {
       "id": "TS-APP-TESTS-COMPONENT-SERVICE-TEMPLATES-TEST-TSX",
       "file": "app/tests/component/service-templates.test.tsx",
       "kind": "UNIT_OR_API",
@@ -20293,15 +20349,21 @@
       "kind": "UNIT_OR_API",
       "surface": "app",
       "describes": [
-        "VehicleExpiryPanel"
+        "VehicleExpiryPanel",
+        "telling the owner"
       ],
       "cases": [
         "shows the paper and the day it runs out",
         "says a past date is expired, rather than showing a negative number of days",
         "offers no way to record a document to a role that may not change vehicles",
-        "states the date and the days, and no rule about what an expiry permits"
+        "states the date and the days, and no rule about what an expiry permits",
+        "texts the owner about a paper inside thirty days, once a day, and says when",
+        "does not call a simulated text sent",
+        "says why a text was refused",
+        "offers neither with time to spare",
+        "offers the text alone when the number is hidden from this role"
       ],
-      "caseCount": 4,
+      "caseCount": 9,
       "touches": [],
       "touchesRoles": [
         "owner",
@@ -20373,6 +20435,37 @@
       ],
       "touchesRoles": [
         "owner"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-VEHICLE-PROFILE-ACTIONS-TEST-TSX",
+      "file": "app/tests/component/vehicle-profile-actions.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "the vehicle profile"
+      ],
+      "cases": [
+        "shows the specs staff recorded and leaves out the ones nobody did",
+        "moves the car to the customer picked, from the day picked",
+        "puts the server’s refusal on the date, in the reader’s language",
+        "sets a reminder for declined work, filled in at 1,000 km and 30 days, and then shows it",
+        "needs a mileage or a date",
+        "does not offer a second reminder when the first could not be read",
+        "suggests when the next service falls, from the car’s readings, and not from declined work",
+        "gives a role that may not change vehicles neither button"
+      ],
+      "caseCount": 8,
+      "touches": [
+        {
+          "method": null,
+          "path": "/vehicle-detail",
+          "norm": "vehicle-detail"
+        }
+      ],
+      "touchesRoles": [
+        "owner",
+        "hr"
       ]
     },
     {
@@ -69021,6 +69114,95 @@
       "touchesRoles": [
         "owner",
         "customer"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-VEHICLE-PROFILE-ACTIONS-TEST-TS",
+      "file": "server/tests/vehicle-profile-actions.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "the specs",
+        "handing a car to a new owner",
+        "a reminder for declined work",
+        "texting the owner about a paper"
+      ],
+      "cases": [
+        "are kept as typed, cleared with null, and empty until recorded",
+        "moves the car, ends the old roles that day and starts the new one, and leaves past work alone",
+        "writes down who owned a car that had no owner role, and keeps a payer who is somebody else",
+        "refuses the same owner, a future date and one before the current owner began, and changes nothing",
+        "is for staff who may change vehicles, inside their own workshop",
+        "is set once per line until it is closed, and names the line it is for",
+        "refuses a line of another car, of another workshop, or none",
+        "sends one text in both languages, says when, and starts over when the date changes",
+        "does not count a text to the old owner as one to the new",
+        "leaves nothing marked as sent when nothing was",
+        "respects the customer who turned these texts off, and a car with nobody to text",
+        "is for staff who may change vehicles, inside their own workshop"
+      ],
+      "caseCount": 12,
+      "touches": [
+        {
+          "method": "GET",
+          "path": "/vehicles/${id}",
+          "norm": "vehicles/*"
+        },
+        {
+          "method": "PATCH",
+          "path": "/vehicles/${id}",
+          "norm": "vehicles/*"
+        },
+        {
+          "method": "POST",
+          "path": "/jobs",
+          "norm": "jobs"
+        },
+        {
+          "method": "POST",
+          "path": "/vehicle-parties",
+          "norm": "vehicle-parties"
+        },
+        {
+          "method": "POST",
+          "path": "/vehicles/${id}/transfer-owner",
+          "norm": "vehicles/*/transfer-owner"
+        },
+        {
+          "method": "POST",
+          "path": "/service-reminders",
+          "norm": "service-reminders"
+        },
+        {
+          "method": "PATCH",
+          "path": "/service-reminders/${made.body.id}/status",
+          "norm": "service-reminders/*/status"
+        },
+        {
+          "method": "POST",
+          "path": "/vehicle-documents",
+          "norm": "vehicle-documents"
+        },
+        {
+          "method": "GET",
+          "path": "/vehicle-documents",
+          "norm": "vehicle-documents"
+        },
+        {
+          "method": "POST",
+          "path": "/vehicle-documents/${id}/remind",
+          "norm": "vehicle-documents/*/remind"
+        },
+        {
+          "method": "PATCH",
+          "path": "/vehicle-documents/${id}",
+          "norm": "vehicle-documents/*"
+        }
+      ],
+      "touchesRoles": [
+        "owner",
+        "customer",
+        "qc"
       ]
     },
     {

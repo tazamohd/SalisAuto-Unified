@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-28",
+  "generatedAt": "2026-12-29",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -50,8 +50,8 @@
     "capabilities": 18,
     "screensMapped": 475,
     "screensTotal": 475,
-    "endpointsMapped": 1696,
-    "endpointsTotal": 1696
+    "endpointsMapped": 1698,
+    "endpointsTotal": 1698
   },
   "capabilities": [
     {
@@ -589,7 +589,7 @@
       ],
       "objective": "OBJ-THROUGHPUT",
       "objectiveName": "Increase workshop throughput",
-      "endpointCount": 137,
+      "endpointCount": 139,
       "endpoints": [
         "API-GET-AI-PREDICT-MAINTENANCE",
         "API-GET-DOCUMENT-EXPIRIES",
@@ -686,6 +686,7 @@
         "API-POST-VEHICLE-DOCUMENTS",
         "API-DELETE-VEHICLE-DOCUMENTS-ID",
         "API-PATCH-VEHICLE-DOCUMENTS-ID",
+        "API-POST-VEHICLE-DOCUMENTS-ID-REMIND",
         "API-GET-VEHICLE-DRIVER-DOCUMENTS",
         "API-POST-VEHICLE-DRIVER-DOCUMENTS",
         "API-POST-VEHICLE-DRIVER-DOCUMENTS-ID-VERIFY",
@@ -716,6 +717,7 @@
         "API-POST-VEHICLES-ID-HISTORY-SHARES-SHAREID-REVOKE",
         "API-GET-VEHICLES-ID-MAINTENANCE",
         "API-POST-VEHICLES-ID-MAINTENANCE",
+        "API-POST-VEHICLES-ID-TRANSFER-OWNER",
         "API-PUT-VEHICLES-ID-VEHICLE-TYPE",
         "API-VEHICLES-POSTBULK-DELETE",
         "API-VEHICLES-POSTBULK-UPDATE",

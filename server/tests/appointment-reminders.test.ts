@@ -160,7 +160,7 @@ describe('boundaries', () => {
     expect(list.status, list.raw).toBe(200)
     const ids = list.body.rows.map((r: { id: string }) => r.id)
     /* `appointments.r_own` narrows the own scope to bookings whose technician
-     * record is the signed-in user's (0224), and the reminder inherits exactly
+     * record is the signed-in user's (0225), and the reminder inherits exactly
      * that. */
     expect(ids).toContain(a.id)
     expect(ids).not.toContain(b.id)

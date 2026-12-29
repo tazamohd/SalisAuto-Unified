@@ -121,6 +121,7 @@ import { registerTowingRoutes } from './routes/towing'
 import { registerCustomerRegisterRoutes } from './routes/customer-register'
 import { registerCustomerNoteRoutes } from './routes/customer-notes'
 import { registerVehicleRegisterRoutes } from './routes/vehicle-register'
+import { registerVehicleTransferRoutes } from './routes/vehicle-transfer'
 import { registerVehicleHealthRoutes } from './routes/vehicle-health'
 /* ── MM-02: the expiry engine's own routes — a vehicle's papers, the alerts
  *  raised from them, and the tenant's lead times ── */
@@ -1243,11 +1244,12 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       })
       registerCustomerNoteRoutes(api, { db: deps.db })
       registerVehicleRegisterRoutes(api, { db: deps.db, notifier })
+      registerVehicleTransferRoutes(api, { db: deps.db })
       registerVehicleHealthRoutes(api, { db: deps.db })
       /* ── MM-03: maintenance schedules and service-due reminders ── */
       registerMaintenanceScheduleRoutes(api, { db: deps.db, notifier })
       /* ── MM-02: a vehicle's papers, and the alerts raised from them ── */
-      registerDocumentExpiryRoutes(api, { db: deps.db, notifier })
+      registerDocumentExpiryRoutes(api, { db: deps.db, notifier, messaging: messagingTransport })
       /* ── GV-02: vehicle and driver document verification ── */
       registerDocumentVerificationRoutes(api, { db: deps.db })
       /* ── V5-03: the Integration Center — one status model for every
