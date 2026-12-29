@@ -8,7 +8,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { sql } from 'drizzle-orm'
 import { ulid } from 'ulid'
-import type { RoleId } from '@salis/contract'
+import { PERMS, type RoleId } from '@salis/contract'
 import { SignJWT } from 'jose'
 import type { FastifyInstance } from 'fastify'
 import { buildApp } from '../src/app'
@@ -56,7 +56,7 @@ async function asOrg<T>(fn: (tx: Parameters<Parameters<DbHandle['db']['transacti
 }
 
 interface Report {
-  jobs: { total: number; byStatus: { status: string; count: number }[]; byStage: { stage: string; count: number }[]; serviceMix: { service: string; count: number }[] }
+  jobs: { total: number; byStatus: { status: string; count: number }[]; byStage: { stage: string; count: number }[]; atEstimate: { notSent: number; withCustomer: number; withShop: number } | null; serviceMix: { service: string; count: number }[] }
   qc: { decisions: number; passes: number; reworks: number; passRatePct: number | null }
   bay: { appointments: number; totalBayMinutes: number; averageBayMinutes: number }
   technicians: { technicianId: string; name: string; appointments: number; bayMinutes: number; hours: number }[]
@@ -139,6 +139,74 @@ describe('GET /reports/workshop', () => {
     expect(report.diagnostics.totalHalalas).toBe(
       report.diagnostics.subtotalHalalas + report.diagnostics.taxHalalas,
     )
+  })
+
+  it('splits the cards at the estimate stage by who they wait for, from the estimate the job card uses', async () => {
+    const manager = await token('manager', MANAGER)
+    const read = async () => {
+      const { jobs } = (await get('/reports/workshop', manager)).json() as Report
+      return { atStage: jobs.byStage.find((row) => row.stage === 'estimate')?.count ?? 0, split: jobs.atEstimate! }
+    }
+    const before = await read()
+
+    type Quote = { status: string; signed?: boolean; deleted?: boolean }
+    /* One card per situation, its estimates listed oldest first. */
+    const cards: { quotes: Quote[]; stage?: string; status?: string; deleted?: boolean }[] = [
+      // not sent yet: 3
+      { quotes: [] },
+      { quotes: [{ status: 'draft' }] },
+      { quotes: [{ status: 'sent' }, { status: 'draft' }] },
+      // waiting for the customer: 4
+      { quotes: [{ status: 'sent' }] },
+      { quotes: [{ status: 'approved' }] },
+      // a rejected quote is passed over for an older one that still stands
+      { quotes: [{ status: 'sent' }, { status: 'rejected' }] },
+      { quotes: [{ status: 'sent' }, { status: 'draft', deleted: true }] },
+      // waiting for the shop: 5
+      { quotes: [{ status: 'sent', signed: true }] },
+      { quotes: [{ status: 'draft', signed: true }] },
+      { quotes: [{ status: 'approved', signed: true }] },
+      { quotes: [{ status: 'rejected' }] },
+      { quotes: [{ status: 'expired' }] },
+      // in no group: past the stage, cancelled at it, deleted at it
+      { quotes: [{ status: 'approved', signed: true }], stage: 'repair' },
+      { quotes: [{ status: 'sent' }], status: 'cancelled' },
+      { quotes: [{ status: 'sent' }], deleted: true },
+    ]
+    await asOrg(async (tx) => {
+      for (const [n, card] of cards.entries()) {
+        const jobId = ulid()
+        await tx.execute(sql`
+          insert into job_cards (id, org_id, branch_id, code, customer_name, vehicle_label, service, status, stage, deleted_at)
+          values (${jobId}, ${SEED.orgId}, ${SEED.mainBranchId}, ${`WR-EST-${n}`}, 'Split Job', 'Toyota Camry', 'general',
+                  ${card.status ?? 'in_progress'}, ${card.stage ?? 'estimate'}, ${card.deleted ? sql`now()` : null})
+        `)
+        for (const [q, quote] of card.quotes.entries()) {
+          await tx.execute(sql`
+            insert into estimates (id, org_id, branch_id, code, job_card_id, customer_name, vehicle_label, subtotal_halalas,
+                                   tax_halalas, total_halalas, status, customer_signed_at, created_at, deleted_at)
+            values (${ulid()}, ${SEED.orgId}, ${SEED.mainBranchId}, ${`WR-EST-${n}-${q}`}, ${jobId}, 'Split Job', 'Toyota Camry',
+                    10000, 1500, 11500, ${quote.status}, ${quote.signed ? sql`now()` : null},
+                    now() - make_interval(mins => ${100 - q}), ${quote.deleted ? sql`now()` : null})
+          `)
+        }
+      }
+    })
+
+    const { atStage, split } = await read()
+    expect(split.notSent - before.split.notSent).toBe(3)
+    expect(split.withCustomer - before.split.withCustomer).toBe(4)
+    expect(split.withShop - before.split.withShop).toBe(5)
+    expect(atStage - before.atStage).toBe(12)
+    expect(split.notSent + split.withCustomer + split.withShop).toBe(atStage)
+  })
+
+  it('keeps the split from a role that may read job cards but not estimates', async () => {
+    expect(PERMS.jobcards.qc).toContain('v')
+    expect(PERMS.estimates.qc).toBe('')
+    const res = await get('/reports/workshop', await token('qc', '01JWRNOESTIMATE000000001'))
+    expect(res.statusCode).toBe(200)
+    expect((res.json() as Report).jobs.atEstimate).toBeNull()
   })
 
   it('is tenant-scoped: the neighbour org sees none of this org’s jobs or appointments', async () => {

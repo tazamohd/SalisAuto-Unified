@@ -18,6 +18,7 @@ import { portalApi, timeClockApi, type TechnicianParts } from '@/data/repository
 import { isTimedJob, useRunningTimer } from '@/data/running-timer'
 import { WORKSHOP_STAGES } from '@/components/ui/WorkflowStepper'
 import { railIndexFor, type JobRow } from '@/screens/workshop/stages'
+import { StageBadge } from '@/screens/workshop/StageBadge'
 import { isDone, isStillOpen } from '../portal-data'
 import { TIME_CLOCK_KEYS, formatHm, localDate } from './time-clock-parts'
 import { assignedFigure, useTechnicianJobSummary } from './technician-job-summary'
@@ -231,7 +232,7 @@ export function TechnicianAppHome() {
                 {currentJob.id}
               </p>
             </div>
-            <StatusChip tone="progress">{t((currentJob.stage ?? '').replace(/_/g, ' '))}</StatusChip>
+            <StageBadge job={currentJob} />
           </div>
           <div className="grid grid-cols-2 gap-2">
             <div className="min-w-0">

@@ -91,7 +91,8 @@ describe('one stage filter above the list', () => {
     render()
     await userEvent.click(tile(/Check-In/))
     expect(screen.getByTestId('where')).toHaveTextContent('stage=checkin')
-    expect(shownIds().sort()).toEqual(['JC-3', 'JC-5'])
+    // JC-5 is cancelled: it is at no stage, as the server counts it.
+    expect(shownIds()).toEqual(['JC-3'])
 
     await userEvent.click(tile(/Check-In/))
     expect(screen.getByTestId('where')).not.toHaveTextContent('stage=')
@@ -100,17 +101,17 @@ describe('one stage filter above the list', () => {
 })
 
 describe('the counts are the rows each stage shows', () => {
-  it('counts every card when nothing else is chosen', () => {
+  it('counts every card but the cancelled one when nothing else is chosen', () => {
     render()
     expect(tile(/Repair/)).toHaveTextContent('2')
-    expect(tile(/Check-In/)).toHaveTextContent('2')
+    expect(tile(/Check-In/)).toHaveTextContent('1')
   })
 
   it('counts through the board status filter, which stays in the URL', async () => {
     render()
     await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Status' }), 'cancelled')
     expect(screen.getByTestId('where')).toHaveTextContent('status=cancelled')
-    expect(tile(/Check-In/)).toHaveTextContent('1')
+    expect(tile(/Check-In/)).toHaveTextContent('0')
     expect(tile(/Repair/)).toHaveTextContent('0')
     expect(shownIds()).toEqual(['JC-5'])
   })

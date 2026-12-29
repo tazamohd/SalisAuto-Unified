@@ -12,6 +12,7 @@ import { useIsMobile } from '@/lib/useMediaQuery'
 import { ErrorState, Loading } from '@/components/ui/States'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useCollection } from '@/data/useCollection'
+import { activeJobCount, useJobStatusCounts } from './role-counts'
 
 const BAR_COLORS = [
   'var(--salis-blue)',
@@ -35,10 +36,7 @@ export function DashboardMain() {
     () => jobs.reduce((sum, j) => sum + parseSar(asAnyJob(j).total ?? '0'), 0),
     [jobs]
   )
-  const activeJobs = useMemo(
-    () => jobs.filter((j) => j.st !== 'completed' && j.st !== 'delivered' && j.st !== 'cancelled').length,
-    [jobs]
-  )
+  const activeJobs = activeJobCount(useJobStatusCounts())
   const partsValue = useMemo(
     () => jobs.reduce((sum, j) => sum + parseSar(asAnyJob(j).parts ?? '0'), 0),
     [jobs]
@@ -121,7 +119,7 @@ export function DashboardMain() {
 
       <KpiGrid label="Key figures" className={isMobile ? 'grid-cols-2 gap-3' : undefined}>
         <KpiCard dense={isMobile} label={t('Total Revenue')} labelEn="Total Revenue" value={formatSar(totalRevenue)} context={t('All time')} />
-        <KpiCard dense={isMobile} label={t('Active Jobs')} labelEn="Active Jobs" value={String(activeJobs)} context={t('In progress')} to="/job-cards" />
+        <KpiCard dense={isMobile} label={t('Active Jobs')} labelEn="Active Jobs" value={activeJobs === undefined ? '—' : String(activeJobs)} context={t('In progress')} to="/job-cards" />
         <KpiCard dense={isMobile} label={t('Parts Value')} labelEn="Parts Value" value={formatSar(partsValue)} context={t('Allocated')} />
         <KpiCard
           dense={isMobile}

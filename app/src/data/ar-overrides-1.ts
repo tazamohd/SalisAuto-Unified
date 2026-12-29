@@ -899,7 +899,6 @@ export const AR_OVERRIDES_1: Record<string, string> = {
   "Awaiting GET /reports/workshop": "بانتظار GET /reports/workshop",
   "Awaiting Pickup": "بانتظار الاستلام",
   "Awaiting approval": "بانتظار الاعتماد",
-  "Awaiting customer approval": "بانتظار موافقة العميل",
   "B2B portal for buying and selling parts with other garages": "بوابة B2B لشراء وبيع القطع مع الورش الأخرى",
   "BAY": "مسار الخدمة",
   "BI Modules": "وحدات ذكاء الأعمال",

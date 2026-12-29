@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1489,
-    "cases": 14201,
+    "suites": 1490,
+    "cases": 14221,
     "byKind": {
       "INVENTORY_INTEGRITY": 516,
       "ACCESSIBILITY": 22,
       "E2E": 1010,
       "FINANCIAL_INTEGRITY": 1031,
       "SECURITY": 366,
-      "UNIT_OR_API": 10429,
+      "UNIT_OR_API": 10449,
       "DATA_FIDELITY": 27,
       "CONTRACT": 800
     }
@@ -13776,7 +13776,13 @@
         "frontdesk sees only today’s bookings, by time, with the date"
       ],
       "caseCount": 13,
-      "touches": [],
+      "touches": [
+        {
+          "method": null,
+          "path": "/blocked-work",
+          "norm": "blocked-work"
+        }
+      ],
       "touchesRoles": [
         "owner",
         "superadmin",
@@ -15500,7 +15506,7 @@
         "does not match every plate on a lone dash",
         "opens the Job Card screen from the number and from the row",
         "shows a customer by the name on record on a phone, never a translation of it",
-        "says where the work is under an in-progress status",
+        "names the stage as the status of a card on the floor",
         "exports every filtered card with its plate, and a formula in a name as text",
         "says so when the export could not be saved",
         "names a service filter in words, not by its stored code",
@@ -15531,23 +15537,50 @@
       "kind": "UNIT_OR_API",
       "surface": "app",
       "describes": [
-        "dashboard counts agree with the job-card pipeline"
+        "dashboard counts agree with the job cards list",
+        "choosing a figure on the list"
       ],
       "cases": [
-        "gives each floor tile the count the server report gives, and leaves past-floor cards out",
-        "keeps a cancelled card in the stage the server still records for it"
+        "gives the same number for every stage, and the same 7 open (${language}, ${width}px)",
+        "makes 7 open of one card at each stage and one cancelled, and the parts add up to the total",
+        "counts the same 7 on the other dashboard pages",
+        "shows exactly as many rows as its number, for every one of them",
+        "opens the invoiced cards from the dashboard’s link, and keeps closed ones for the Delivered status",
+        "leaves a cancelled card out of the stage it was cancelled at, as the server does"
       ],
-      "caseCount": 2,
+      "caseCount": 6,
       "touches": [
+        {
+          "method": null,
+          "path": "/dashboard",
+          "norm": "dashboard"
+        },
         {
           "method": null,
           "path": "/job-cards",
           "norm": "job-cards"
+        },
+        {
+          "method": null,
+          "path": "/dashboard-home",
+          "norm": "dashboard-home"
+        },
+        {
+          "method": null,
+          "path": "/dashboard-main",
+          "norm": "dashboard-main"
+        },
+        {
+          "method": null,
+          "path": "/welcome-page",
+          "norm": "welcome-page"
         }
       ],
       "touchesRoles": [
-        "qc",
-        "owner"
+        "owner",
+        "manager",
+        "advisor",
+        "qc"
       ]
     },
     {
@@ -15598,7 +15631,7 @@
         "draws the pipeline strip and no second strip of status tabs",
         "reads the stage from the URL and shows only that stage",
         "writes the stage to the URL when chosen, and clears it when chosen again",
-        "counts every card when nothing else is chosen",
+        "counts every card but the cancelled one when nothing else is chosen",
         "counts through the board status filter, which stays in the URL",
         "counts through the search, so a stage never promises rows it will not show",
         "combines a stage and a status from the URL"
@@ -15647,6 +15680,66 @@
         "owner",
         "qc",
         "technician"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-JOB-STAGE-BADGE-AND-STUCK-TEST-TSX",
+      "file": "app/tests/component/job-stage-badge-and-stuck.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "the badge names the stage",
+        "a stuck card is marked",
+        "the estimate tile"
+      ],
+      "cases": [
+        "has a word for all eight stages in both languages, and keeps Cancelled",
+        "says the board status of a row that records no stage, rather than guessing one",
+        "sorts in the order the work moves, cancelled last",
+        "is on every row of the job cards list (${language}, ${width}px)",
+        "is on the job card itself (${language}, ${width}px)",
+        "is on the technician’s own job list in ${language}",
+        "on the list, with how long, and one inside its limit is not (${language}, ${width}px)",
+        "on the card itself (${language}, ${width}px)",
+        "not on a card inside its limit",
+        "no longer once it has moved on from the stage it was stuck at",
+        "nowhere when the read is refused, and the pages still work",
+        "counts the cards at the stage, splits them, and opens them (${language}, ${width}px)",
+        "shows the number alone to a role the server keeps the split from"
+      ],
+      "caseCount": 13,
+      "touches": [
+        {
+          "method": null,
+          "path": "/job-cards",
+          "norm": "job-cards"
+        },
+        {
+          "method": null,
+          "path": "/job-card-detail",
+          "norm": "job-card-detail"
+        },
+        {
+          "method": null,
+          "path": "/dashboard",
+          "norm": "dashboard"
+        },
+        {
+          "method": null,
+          "path": "/technician-portal-my-jobs",
+          "norm": "technician-portal-my-jobs"
+        },
+        {
+          "method": null,
+          "path": "/blocked-work",
+          "norm": "blocked-work"
+        }
+      ],
+      "touchesRoles": [
+        "owner",
+        "manager",
+        "technician",
+        "advisor"
       ]
     },
     {
@@ -18421,6 +18514,11 @@
           "method": null,
           "path": "/appointments",
           "norm": "appointments"
+        },
+        {
+          "method": null,
+          "path": "/blocked-work",
+          "norm": "blocked-work"
         },
         {
           "method": null,
@@ -22481,7 +22579,7 @@
         "WorkshopSignature and WorkshopDelivery — the resolved record"
       ],
       "cases": [
-        "counts every job card on the floor into exactly one stage, and none past it",
+        "counts every open job card into exactly one stage, and no closed one",
         "reads the stage from the URL and filters the list to it",
         "pressing a stage writes it to the URL, pressing it again clears it",
         "sorts on the headers that carry a sort value",
@@ -29529,7 +29627,7 @@
         "design nav"
       ],
       "cases": [
-        "draws option B: ten groups, twenty-eight links",
+        "draws option B: ten groups, twenty-nine links",
         "leads the Workshop group with the job journey, one tab per stage in order",
         "drops a journey stage a role may not open and keeps the rest in order",
         "points every link and tab at a registered screen on its own route",
@@ -29545,11 +29643,12 @@
         "finds the tab a path is on and tells nav roots from records",
         "matches a menu search against names and folded-in tabs",
         "reaches each daily screen from a tab of an existing link, never a new link",
+        "gives Blocked work a workshop link of its own, for the roles that can open it and no other",
         "opens the job journey on Quality check for QC, and on Check-in for everyone who edits a card",
         "offers no report tab whose figures the role cannot read",
         "gives Estimates and Quotations different names in both languages"
       ],
-      "caseCount": 19,
+      "caseCount": 20,
       "touches": [
         {
           "method": null,
@@ -29575,11 +29674,6 @@
           "method": null,
           "path": "/floor-board",
           "norm": "floor-board"
-        },
-        {
-          "method": null,
-          "path": "/blocked-work",
-          "norm": "blocked-work"
         },
         {
           "method": null,
@@ -29648,6 +29742,11 @@
         },
         {
           "method": null,
+          "path": "/blocked-work",
+          "norm": "blocked-work"
+        },
+        {
+          "method": null,
           "path": "/quotes",
           "norm": "quotes"
         }
@@ -29662,8 +29761,9 @@
         "accountant",
         "callcenter",
         "frontdesk",
-        "qc",
-        "hr"
+        "hr",
+        "procurement",
+        "qc"
       ]
     },
     {
@@ -71409,10 +71509,12 @@
         "reports averageBayMinutes as the mean of the booked durations",
         "computes the QC pass rate from the audit trail: one pass reads as 100%",
         "computes the diagnostic-report total: subtotal + VAT at the configured rate",
+        "splits the cards at the estimate stage by who they wait for, from the estimate the job card uses",
+        "keeps the split from a role that may read job cards but not estimates",
         "is tenant-scoped: the neighbour org sees none of this org’s jobs or appointments",
         "refuses a role without job-card view (403)"
       ],
-      "caseCount": 6,
+      "caseCount": 8,
       "touches": [
         {
           "method": "GET",

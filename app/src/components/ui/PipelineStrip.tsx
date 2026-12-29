@@ -78,7 +78,7 @@ export function PipelineStrip({
       className={cn(
         'm-0 flex list-none gap-3 p-0',
         '-mx-4 snap-x snap-mandatory overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:px-0',
-        'sm:grid sm:grid-cols-3 sm:overflow-visible xl:grid-cols-6',
+        'sm:grid sm:grid-cols-4 sm:overflow-visible 2xl:grid-cols-7',
         className
       )}
     >
@@ -97,12 +97,12 @@ export function PipelineStrip({
               <span dir="ltr" className="font-display text-2xl font-black leading-none text-heading tabular-nums">
                 {stage.count}
               </span>
-              <span className="mt-1 truncate text-xs font-medium text-muted">{t(stage.label)}</span>
+              <span className="mt-1 text-xs font-medium leading-tight text-muted">{t(stage.label)}</span>
             </span>
             {index < stages.length - 1 ? (
               <span
                 aria-hidden
-                className="pointer-events-none absolute top-1/2 hidden -translate-y-1/2 text-faint end-[-14px] xl:block"
+                className="pointer-events-none absolute top-1/2 hidden -translate-y-1/2 text-faint end-[-14px] 2xl:block"
               >
                 <Icon name={rtl ? 'ChevronLeft' : 'ChevronRight'} size={14} />
               </span>

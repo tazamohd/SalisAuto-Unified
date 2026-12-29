@@ -17,12 +17,19 @@ function num(value: number | string | null | undefined): number {
 
 /** The whole report. `rateBps` is the configured VAT rate (§A37). Without
  *  `pricesVisible` the diagnostic totals are null: they are sums of selling
- *  prices, and over a single line the sum is the price. */
-export async function buildWorkshopReport(tx: Tx, rateBps: number, pricesVisible: boolean) {
+ *  prices, and over a single line the sum is the price. Without
+ *  `estimatesVisible` the split of the estimate stage is null: it says how each
+ *  card's estimate stands, which is the estimates module's to tell. */
+export async function buildWorkshopReport(
+  tx: Tx,
+  rateBps: number,
+  { pricesVisible, estimatesVisible }: { pricesVisible: boolean; estimatesVisible: boolean },
+) {
   const jobTotals = await repo.countLiveJobs(tx)
 
   const byStatus = await repo.jobsByStatus(tx)
   const byStage = await repo.jobsByStage(tx)
+  const atEstimate = estimatesVisible ? await repo.jobsAtEstimate(tx) : undefined
   const serviceMix = await repo.jobServiceMix(tx)
 
   /* QC pass rate from the audit trail. A move out of the qc stage is a
@@ -52,6 +59,13 @@ export async function buildWorkshopReport(tx: Tx, rateBps: number, pricesVisible
       total: num(jobTotals?.total),
       byStatus: byStatus.map((r) => ({ status: r.key, count: num(r.count) })),
       byStage: byStage.map((r) => ({ stage: r.key, count: num(r.count) })),
+      atEstimate: estimatesVisible
+        ? {
+            notSent: num(atEstimate?.not_sent),
+            withCustomer: num(atEstimate?.with_customer),
+            withShop: num(atEstimate?.with_shop),
+          }
+        : null,
       serviceMix: serviceMix.map((r) => ({ service: r.key, count: num(r.count) })),
     },
     qc: {

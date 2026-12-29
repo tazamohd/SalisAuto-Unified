@@ -7,7 +7,7 @@
  *  figure with `num` regardless.
  */
 import { sql, type SQL } from 'drizzle-orm'
-import { appointments, auditLog, diagLabour, diagParts, jobCards } from '../../db/schema'
+import { appointments, auditLog, diagLabour, diagParts, estimates, jobCards } from '../../db/schema'
 import type { Tx } from '../../db/tenant'
 
 async function rows<T>(tx: Tx, query: SQL): Promise<T[]> {
@@ -36,6 +36,53 @@ export function jobsByStage(tx: Tx) {
     sql`select ${jobCards.stage} as key, count(*)::int as count from ${jobCards}
         where ${jobCards.deletedAt} is null and ${jobCards.status} <> 'cancelled' group by ${jobCards.stage} order by ${jobCards.stage}`,
   )
+}
+
+/** Who the cards at the estimate stage are waiting for (W4).
+ *
+ *  Each card is read from one estimate, the one its estimate screen works on
+ *  (`WorkshopEstimate`): the newest that was not rejected, else the newest.
+ *  Every card lands in exactly one group, so the three add up to the cards
+ *  `jobsByStage` counts at `estimate`:
+ *
+ *   - `not_sent`      — no estimate yet, or a draft the customer has not signed;
+ *   - `with_customer` — sent, or approved by the shop, and still unsigned: the
+ *                       signature is what is missing;
+ *   - `with_shop`     — everything else: signed and waiting for the shop's
+ *                       approval, approved and signed but not moved on, or
+ *                       rejected or expired and needing a new quote. */
+export async function jobsAtEstimate(
+  tx: Tx,
+): Promise<{ not_sent: number; with_customer: number; with_shop: number } | undefined> {
+  const [split] = await rows<{ not_sent: number; with_customer: number; with_shop: number }>(
+    tx,
+    sql`
+      with waiting as (
+        select id from ${jobCards}
+        where deleted_at is null and status <> 'cancelled' and stage = 'estimate'
+      ),
+      working as (
+        select distinct on (job_card_id) job_card_id, status, customer_signed_at is not null as signed
+        from ${estimates}
+        where deleted_at is null and job_card_id in (select id from waiting)
+        order by job_card_id, (status = 'rejected'), created_at desc, id desc
+      ),
+      placed as (
+        select case
+          when working.job_card_id is null or (working.status = 'draft' and not working.signed) then 'not_sent'
+          when working.status in ('sent', 'approved') and not working.signed then 'with_customer'
+          else 'with_shop'
+        end as place
+        from waiting left join working on working.job_card_id = waiting.id
+      )
+      select
+        count(*) filter (where place = 'not_sent')::int as not_sent,
+        count(*) filter (where place = 'with_customer')::int as with_customer,
+        count(*) filter (where place = 'with_shop')::int as with_shop
+      from placed
+    `,
+  )
+  return split
 }
 
 export function jobServiceMix(tx: Tx) {

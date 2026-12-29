@@ -16484,8 +16484,7 @@
       "dataSource": [
         "job-holds/:id/release",
         "jobs/:id/holds",
-        "workshop/blocked-work",
-        "workshop/stuck-jobs"
+        "workshop/blocked-work"
       ],
       "crud": {
         "create": false,
