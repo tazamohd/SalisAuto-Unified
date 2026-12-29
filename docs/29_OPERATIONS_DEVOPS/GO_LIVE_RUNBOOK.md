@@ -23,6 +23,7 @@ Markers: **[H]** is a human action or sign-off that only the owner, or someone t
 | Database | `server/drizzle/` (64 forward-only migrations at the 2026-10-03 drill) | **[D] OA-14** — PostgreSQL 16 (CI and the drill run 16; the client tools must match the major version) | `npm run db:migrate:deploy` (§6, step 9) | Restore the pre-migrate backup (§9.3) |
 | Uploaded files | `MEDIA_STORAGE_DIR`, `DOCUMENT_STORAGE_DIR`, or S3 with `STORAGE_DRIVER=s3` | Persistent volume or an in-region S3-compatible bucket — **[D] OA-22** | Configuration only | Not rolled back; files are additive |
 | ZATCA retry drain | `server/src/jobs/zatca-drain.ts` | The API process itself, every 5 minutes, when ZATCA is configured | With the API. `npm run zatca:drain` (`server/scripts/zatca-drain.ts`) runs the same pass by hand | With the API |
+| Campaign sender | `server/src/jobs/campaign-sends.ts` | The API process itself, every minute. A campaign that comes due while no messaging provider is configured is marked as not sent | With the API | With the API |
 | Mobile apps | `app/android`, `app/ios` | App stores — **[H]** release | `.github/workflows/mobile.yml` (`MOBILE_BUILDS.md`) | Store-side; **not part of this cutover** |
 | Company site | `site/` | Hostinger | `.github/workflows/deploy-hostinger.yml` | Not part of this cutover |
 

@@ -381,6 +381,30 @@ Acceptance: Apply the shared board acceptance checklist below. Confirm identity 
 
 - [ ] Evidence and closure disposition recorded.
 
+Evidence (2026-12-29, A015):
+
+- **Screen.** `/campaigns` shows the four figures, a new campaign, the automated campaigns and the list of what was scheduled and sent. The email, SMS and WhatsApp campaign pages are unchanged.
+- **Scheduling.** A campaign is saved with its audience, words and time (now, Sunday 9 AM on the workshop's clock, or a chosen time up to 90 days ahead). The API sends it in batches (`server/src/jobs/campaign-sends.ts`, migration `0227`), so the audience is not limited to 100. It can be cancelled until it begins. Every message is written down before it leaves and is never sent twice, even after a restart.
+- **Consent.** Only customers who agreed to offers on that channel are counted, listed and written to. It is asked again right before sending. With nobody agreed there is no send. The screen cannot record a consent.
+- **Audiences.** Service due, not in for 6 months, owners of the workshop's most common make, and no A/C service this year. Several can be combined; a customer in any of them is included once, and one phone number gets one message.
+- **Results.** A booking counts when the customer was sent a campaign and booked within 14 days; if several reached them the latest counts. Revenue is what was invoiced on those visits, less credit notes. Cancelled bookings do not count.
+- **Automated campaigns.** All three start switched off. Once a day between 9 AM and noon the API sends those switched on: service due and win-back to customers who agreed, the same one at most once in 90 days, and at most one of the two in 14 days; the booking reminder the day before, once per booking.
+- **Access.** Reading needs CRM view, scheduling and cancelling need CRM edit. Staff who see one branch write to that branch's customers only. The switches are for people who see every branch.
+- **Tests.** `server/tests/campaign-sends.test.ts`, `packages/contract/test/campaigns.test.ts`, `app/tests/component/campaigns-board-consent.test.tsx`, `app/e2e/live/campaigns.spec.ts` (with axe), `app/e2e/quadrants/Campaigns.spec.ts`.
+- **Not verified.** Delivery by a real SMS or WhatsApp provider, and the Arabic wording by a native reader. The live test stack in CI has no way to send messages, so there it checks that the page says so and offers no send; scheduling, cancelling and withdrawing consent were run on it locally with test messages.
+- **Differences from the design, to accept.**
+  - The form also has a campaign name and the message itself. The design shows only a template's name; here a saved template fills in the message, and the link opens the templates page.
+  - It shows how many messages will go, not a price. The system holds no price for an SMS.
+  - The booking reminder shows the share of reminded customers who did not come. The design's "38% fewer no-shows" needs a comparison the system does not have.
+  - The booking reminder goes to every customer who has not turned booking messages off, not only to those who agreed to offers, because it is about their own booking.
+  - Service due and win-back also skip a customer who has a booking coming or a car in the workshop.
+  - A list of scheduled and sent campaigns is added, with Cancel and each one's results.
+  - A notice says when messages are not set up, or are only being tested.
+  - Opt-outs are the customers who stopped offers this month, out of those who agree now plus those who stopped.
+  - Saved customer segments, and the reach, opens and clicks recorded by hand, are on the email, SMS and WhatsApp campaign pages, no longer here.
+  - The text does not add how to stop offers; customers do that in their app's notification settings.
+  - The demo build shows no figures and sends nothing.
+
 ### BOARD-037
 
 **Port and verify CustomerHome**

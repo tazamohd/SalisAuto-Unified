@@ -1527,15 +1527,9 @@ Ported onto the existing `CustomerReviews` (`/customer-reviews-ratings`, a featu
 
 `/campaigns` only: the new `campaigns-board.tsx` renders when `Campaigns` has no `channel`; the email, SMS and WhatsApp wrappers keep their tables (they have boards of their own). Name matches the registry, so no alias pair. Phone: `MobileSubHeader` + one scroller in `OWNS_MOBILE_CHROME`; the board's one action lives inside the composer, so no action bar.
 
-**Consent.** The composer reads, per saved segment and per channel, the server's consented count (`GET /crm/customer-segments/:id` → `live.reachable`, the one rule in `server/src/crm/segments.ts`). Send is offered only with a segment whose count on the campaign's own channel is above zero; otherwise the button is `aria-disabled` and the reason is written beside it. A build with no API shows no count and no send. "Handled by the provider" is not offered from here. Nothing on the screen writes the consent log. Pinned in `tests/component/campaigns-board-consent.test.tsx`.
+**Finished by BOARD-030, 2026-12-29.** The first port left out scheduling, the revenue, opt-in and opt-out figures, the automated campaigns, the audience pills, the channel tabs, the template link, the confirmation line and the notice naming the law, because nothing stored or served them. All are now served (`server/src/routes/campaigns.ts`, migration 0227). What still differs from the board is listed on the card in `docs/tasks/08-customers-vehicles-and-crm.md`. Still absent: anything about replies (G-18, no inbound path).
 
-**The board draws, and nothing can serve (omitted, not stubbed):**
-- Scheduling ("Sunday 9 am", "custom") — `POST /crm/campaigns/:id/send` only sends now.
-- Revenue, opt-in rate and opt-out tiles, and per-campaign revenue — no column holds revenue and no consent aggregate exists. Tiles are reach, open rate, click rate, conversions instead.
-- On/off switches on "automated campaigns" — a campaign row has no automation flag. The list shows status, reach, conversions and spend.
-- Multi-select audience pills ("service due", "Toyota owners"…) with a made-up overlap formula — an audience is one saved segment, whose count is the server's.
-- Template link (SettingsTemplates) and the SMS cost estimate — no template reference on a campaign; no price.
-- Anything about replies — G-18, no inbound path.
+**Consent.** The composer reads the server's count of customers who agreed on the chosen channel (`GET /crm/campaign-audience`, the one rule in `server/src/crm/segments.ts`). With none, or with no count, the button is `aria-disabled` and the reason is written beside it. Nothing on the screen writes the consent log. Pinned in `tests/component/campaigns-board-consent.test.tsx`.
 
 **Design review and sweeps, 2026-11-04 (Reviews and Campaigns).** Omissions the first lists missed:
 - Campaigns: the board's blue "done" confirmation banner ("scheduled for N customers") — the send reports through the existing toast instead.

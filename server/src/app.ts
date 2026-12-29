@@ -58,6 +58,8 @@ import { registerSecurityRoutes } from './routes/security'
 import { registerSubscriptionRoutes } from './routes/subscription'
 import { registerPortalRoutes } from './routes/portal'
 import { registerReviewRoutes } from './routes/reviews'
+import { registerCampaignRoutes } from './routes/campaigns'
+import { startCampaignScheduler } from './jobs/campaign-sends'
 import { registerPartRequestRoutes } from './routes/part-requests'
 import { registerOrgDecisionsRoutes } from './routes/org-decisions'
 import { registerOrgAdminRoutes } from './routes/org-admin'
@@ -196,7 +198,7 @@ import {
   type SecurityAlertSink,
 } from './auth'
 import type { OtpTransport } from './auth'
-import { EMAIL_KEYS, loadIntegrationConfig, type IntegrationConfig } from './integrations/config'
+import { EMAIL_KEYS, WHATSAPP_KEYS, loadIntegrationConfig, type IntegrationConfig } from './integrations/config'
 import type { FatooraClient } from './zatca/fatoora'
 import { ZatcaService } from './zatca/service'
 import { registerZatcaRoutes } from './routes/zatca'
@@ -572,6 +574,11 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
   const messagingTransport =
     deps.messagingTransport ??
     messagingTransportFor(integrationConfig, unifonic ? { client: unifonic, ledger: messageLedger } : undefined)
+  const campaignSender = {
+    transport: messagingTransport,
+    whatsapp: integrationConfig.whatsappConfigured,
+    whatsappRequires: integrationConfig.missing.whatsapp.length ? integrationConfig.missing.whatsapp : WHATSAPP_KEYS,
+  }
   const emailSender = deps.emailSender ?? emailSenderFor(integrationConfig, messageLedger)
   const pushTransport = deps.pushTransport ?? pushTransportFor(integrationConfig)
 
@@ -1077,6 +1084,7 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       registerOrgAdminRoutes(api, { db: deps.db, env: deps.env })
       registerPortalRoutes(api, { db: deps.db, notifier })
       registerReviewRoutes(api, { db: deps.db })
+      registerCampaignRoutes(api, { db: deps.db, sender: campaignSender })
       registerEstimateRoutes(api, { db: deps.db })
       registerApprovalLinkRoutes(api, {
         db: deps.db,
@@ -1403,6 +1411,14 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
   const stuckJobs: StuckJobScheduler = startStuckJobScheduler({ db: deps.db, log: app.log, notifier })
   app.addHook('onClose', async () => {
     stuckJobs.stop()
+  })
+
+  /* Campaigns whose time has come (BOARD-030). Started unconditionally: a
+   * campaign due while messaging is not configured is marked as not sent, and
+   * says why, instead of waiting without a word. */
+  const campaignSends = startCampaignScheduler({ db: deps.db, log: app.log, sender: campaignSender })
+  app.addHook('onClose', async () => {
+    campaignSends.stop()
   })
 
   /* ZATCA documents a restart left unsent (`jobs/zatca-drain.ts`). Started

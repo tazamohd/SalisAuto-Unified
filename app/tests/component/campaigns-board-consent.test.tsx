@@ -1,111 +1,192 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { screen, waitFor } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import type { CampaignOverview } from '@contract'
+import type { CampaignsApi } from '@/data/repository/apis-campaigns'
+import { RepositoryError } from '@/data/useCollection'
 import { renderWithProviders } from '../helpers/render'
 
-/** The Campaigns board's composer and consent (G-07).
- *
- *  A send is allowed only on a consented count the server returned, above
- *  zero, for the campaign's own channel. Pinned: zero consented → the button is
- *  aria-disabled, says why, and a click sends nothing; positive → it sends with
- *  the chosen segment; no segment → nothing; and the screen never calls
- *  anything that could write the consent log (the mocked API has no such
- *  method, so a call would throw). */
+/** The campaigns page (BOARD-030, G-07): nothing can be scheduled without a
+ *  count of customers who agreed, given by the server, above zero, for the
+ *  channel chosen; and the page says why when it cannot. The mocked API has no
+ *  way to write a consent, so a call to one would throw. */
 
-const live = vi.hoisted(() => ({ api: null as Record<string, ReturnType<typeof vi.fn>> | null }))
+const live = vi.hoisted(() => ({ api: null as unknown }))
+vi.mock('@/data/repository/apis-campaigns', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/data/repository/apis-campaigns')>()),
+  get campaignsApi() {
+    return live.api
+  },
+}))
 
-vi.mock('@/data/repository', async (importOriginal) => {
-  const mod = await importOriginal<typeof import('@/data/repository')>()
-  return {
-    ...mod,
-    get segmentsApi() {
-      return live.api
-    },
-  }
+const overviewOf = (patch: Partial<CampaignOverview> = {}): CampaignOverview => ({
+  channels: ['whatsapp', 'sms'],
+  simulated: false,
+  timeZone: 'Asia/Riyadh',
+  figures: { bookings: 7, revenueHalalas: 123_450, optInPercent: 62, optOutPercent: 0.8 },
+  audiences: [
+    { group: 'service_due', count: 268 },
+    { group: 'not_seen', count: 412 },
+    { group: 'make', count: 1180 },
+    { group: 'no_ac_service', count: 905 },
+  ],
+  make: 'Toyota',
+  automations: [
+    { kind: 'service_due', enabled: true, sent: 1420, booked: 286, revenueHalalas: 41_260_000, noShowPercent: null },
+    { kind: 'booking_reminder', enabled: false, sent: 40, booked: null, revenueHalalas: null, noShowPercent: 5 },
+    { kind: 'win_back', enabled: false, sent: 0, booked: 0, revenueHalalas: 0, noShowPercent: null },
+  ],
+  mayAutomate: true,
+  campaigns: [],
+  templates: [{ id: 't1', name: 'Summer check', channel: 'sms', body: 'Hello {{customer.name}}' }],
+  ...patch,
 })
 
-const SEGMENT = {
-  id: 'seg-1',
-  name: 'Lapsed brake customers',
-  criteria: { noVisitForDays: 180 },
-  legacyRules: null,
-  memberCount: 41,
-  countedAt: null,
-  version: 1,
-  summary: null,
-}
-const CAMPAIGN = {
-  name: 'Brake check offer',
-  type: 'whatsapp',
-  status: 'draft',
-  reach: 10,
-  opens: 5,
-  clicks: 2,
-  conversions: 1,
-  spent: '0',
+function api(overview = overviewOf(), agreed = { whatsapp: 166, sms: 0 }) {
+  const mock = {
+    overview: vi.fn(async () => overview),
+    audience: vi.fn(async () => ({ matched: 268, agreed })),
+    schedule: vi.fn(async () => ({ id: 'c1', scheduledAt: '2027-01-03T06:00:00.000Z', agreed: 166 })),
+    cancel: vi.fn(async () => undefined),
+    automate: vi.fn(async () => ({})),
+  } satisfies CampaignsApi
+  live.api = mock
+  return mock
 }
 
-function api(reachable: { email: number; sms: number; whatsapp: number }) {
-  return {
-    list: vi.fn(async () => ({ rows: [SEGMENT] })),
-    get: vi.fn(async () => ({ segment: SEGMENT, live: { count: 41, reachable, sample: [] } })),
-  }
+async function open(role: 'owner' | 'technician' = 'owner') {
+  const { Campaigns } = await import('@/screens/crm/Crm')
+  renderWithProviders(<Campaigns />, { role })
+  return userEvent.setup()
 }
-
-async function open(onSend = vi.fn()) {
-  const { CampaignsBoard } = await import('@/screens/crm/campaigns-board')
-  renderWithProviders(
-    <CampaignsBoard campaigns={[CAMPAIGN]} loading={false} mayDispatch sending={false} onSend={onSend} />,
-    { role: 'owner' },
-  )
-  const select = await screen.findByRole('combobox', { name: 'Audience' })
-  await waitFor(() => expect(screen.getByRole('option', { name: SEGMENT.name })).toBeInTheDocument())
-  await userEvent.selectOptions(select, SEGMENT.id)
-  return onSend
-}
+const composer = () => screen.getByRole('region', { name: 'New campaign' })
+const scheduleButton = () => within(composer()).getByRole('button', { name: 'Schedule campaign' })
+const message = () => within(composer()).getByRole('textbox', { name: 'Message' })
 
 beforeEach(() => {
   live.api = null
 })
 
-describe('Campaigns board — consent', () => {
-  it('blocks the send when no one in the segment has consented on the channel', async () => {
-    live.api = api({ email: 30, sms: 30, whatsapp: 0 })
-    const onSend = await open()
-    const send = await screen.findByRole('button', { name: /send now/i })
-    await waitFor(() => expect(send).toHaveAttribute('aria-disabled', 'true'))
-    // Blocked must also *look* blocked: the grey state, not the live orange one.
-    expect(send.className).toContain('cursor-not-allowed')
-    expect(screen.getByRole('status')).toHaveTextContent(/nothing will be sent/i)
-    await userEvent.click(send)
-    expect(onSend).not.toHaveBeenCalled()
-  })
+describe('Campaigns — scheduling', () => {
+  it('schedules for the customers who agreed, on Sunday morning unless told otherwise', async () => {
+    const mock = api()
+    const user = await open()
+    await waitFor(() => expect(within(composer()).getByText('Agreed to offers').parentElement).toHaveTextContent('166'))
+    expect(scheduleButton()).toHaveAttribute('aria-disabled', 'true')
+    expect(composer()).toHaveTextContent('Write the message first.')
 
-  it('reads the consented count for the campaign’s own channel, and sends with the segment', async () => {
-    live.api = api({ email: 0, sms: 0, whatsapp: 12 })
-    const onSend = await open()
-    const send = await screen.findByRole('button', { name: /send now/i })
-    await waitFor(() => expect(send).toHaveAttribute('aria-disabled', 'false'))
-    expect(send.className).not.toContain('cursor-not-allowed')
-    expect(screen.getByText('12')).toBeInTheDocument()
-    await userEvent.click(send)
-    expect(onSend).toHaveBeenCalledWith(expect.objectContaining({ name: CAMPAIGN.name }), {
-      segmentId: SEGMENT.id,
-      message: undefined,
+    await user.type(message(), 'Your car is due')
+    expect(scheduleButton()).toHaveAttribute('aria-disabled', 'false')
+    await user.click(scheduleButton())
+    expect(mock.schedule).toHaveBeenCalledWith({
+      name: 'Due for service',
+      channel: 'whatsapp',
+      audience: { groups: ['service_due'] },
+      message: 'Your car is due',
+      when: { kind: 'sunday' },
     })
+    const done = await screen.findByText(/Campaign scheduled for 166 customers/)
+    expect(done).toHaveTextContent(/Sunday 3 Jan.*09:00|Sunday,? 3 Jan.*9:00/)
+    /* Emptied, so pressing again cannot send the same thing twice. */
+    expect(message()).toHaveValue('')
+    expect(scheduleButton()).toHaveAttribute('aria-disabled', 'true')
   })
 
-  it('without an API there is no consent count, so there is no send', async () => {
-    live.api = null
-    const { CampaignsBoard } = await import('@/screens/crm/campaigns-board')
-    const onSend = vi.fn()
-    renderWithProviders(
-      <CampaignsBoard campaigns={[CAMPAIGN]} loading={false} mayDispatch sending={false} onSend={onSend} />,
-      { role: 'owner' },
-    )
-    const send = await screen.findByRole('button', { name: /send now/i })
-    expect(send).toHaveAttribute('aria-disabled', 'true')
-    await userEvent.click(send)
-    expect(onSend).not.toHaveBeenCalled()
+  it('asks for the make only with its group, and for a time only when the time is chosen', async () => {
+    const mock = api()
+    const user = await open()
+    await user.click(await screen.findByRole('button', { name: /Toyota owners/ }))
+    await waitFor(() => expect(mock.audience).toHaveBeenLastCalledWith({ groups: ['service_due', 'make'], make: 'Toyota' }))
+    await user.type(message(), 'Hello')
+    await user.click(screen.getByRole('button', { name: 'Custom' }))
+    expect(composer()).toHaveTextContent('Choose a date and a time.')
+    await user.click(scheduleButton())
+    expect(mock.schedule).not.toHaveBeenCalled()
+  })
+
+  it('offers no send when nobody agreed on the channel, or when nobody is chosen', async () => {
+    const mock = api()
+    const user = await open()
+    await user.type(message(), 'Hello')
+    await user.click(await screen.findByRole('button', { name: 'SMS' }))
+    expect(composer()).toHaveTextContent('None of these customers has agreed to offers on this channel')
+    expect(scheduleButton()).toHaveAttribute('aria-disabled', 'true')
+    await user.click(scheduleButton())
+
+    await user.click(screen.getByRole('button', { name: /^Due for service/ }))
+    expect(composer()).toHaveTextContent('Choose who the campaign is for.')
+    await user.click(scheduleButton())
+    expect(mock.schedule).not.toHaveBeenCalled()
+  })
+
+  it('refuses a blank it cannot fill and takes the words of a template', async () => {
+    api(overviewOf({ channels: ['sms'] }), { whatsapp: 0, sms: 3 })
+    const user = await open()
+    await user.selectOptions(await screen.findByRole('combobox', { name: 'Start from a template' }), 't1')
+    expect(message()).toHaveValue('Hello {{customer.name}}')
+    expect(scheduleButton()).toHaveAttribute('aria-disabled', 'false')
+    expect(composer()).toHaveTextContent('About 3 SMS messages')
+    await user.type(message(), ' {{{{invoice.total}}')
+    expect(composer()).toHaveTextContent('A campaign cannot fill in this blank: {{invoice.total}}')
+    expect(scheduleButton()).toHaveAttribute('aria-disabled', 'true')
+  })
+
+  it('says so when messages are not set up, and when they are only being tested', async () => {
+    api(overviewOf({ channels: [] }))
+    await open()
+    expect((await screen.findAllByText('Messages are not set up for this workshop, so no campaign can be sent yet.')).length).toBeGreaterThan(0)
+    expect(scheduleButton()).toHaveAttribute('aria-disabled', 'true')
+  })
+
+  it('without an API there is no count, no figure and no send', async () => {
+    await open()
+    expect(scheduleButton()).toHaveAttribute('aria-disabled', 'true')
+    expect(composer()).toHaveTextContent('which this build is not connected to')
+    for (const toggle of screen.getAllByRole('switch')) expect(toggle).toBeDisabled()
+  })
+
+  it('a reader who may not write sees no composer', async () => {
+    api(overviewOf({ mayAutomate: false }))
+    await open('technician')
+    expect(await screen.findByText('1,234.50')).toBeInTheDocument()
+    expect(screen.queryByRole('region', { name: 'New campaign' })).toBeNull()
+  })
+})
+
+describe('Campaigns — by themselves, and the list', () => {
+  it('switches an automated campaign, and shows the reminders by who did not come', async () => {
+    const mock = api()
+    const user = await open()
+    const card = screen.getByRole('region', { name: 'Automated campaigns' })
+    expect(await within(card).findByText('5%')).toBeInTheDocument()
+    expect(within(card).getByText('412,600.00')).toBeInTheDocument()
+    expect(within(card).getByRole('switch', { name: 'Service due reminder' })).toHaveAttribute('aria-checked', 'true')
+    await user.click(within(card).getByRole('switch', { name: 'Win back inactive customers' }))
+    expect(mock.automate).toHaveBeenCalledWith('win_back', true)
+  })
+
+  it('someone who sees one branch can read the switches but not move them', async () => {
+    api(overviewOf({ mayAutomate: false }))
+    await open()
+    expect(await screen.findByText(/only someone who sees every branch can switch them/)).toBeInTheDocument()
+    for (const toggle of screen.getAllByRole('switch')) expect(toggle).toBeDisabled()
+  })
+
+  it('cancels a campaign that has not begun, and says why when it is too late', async () => {
+    const row = {
+      id: 'c9', name: 'A/C offer', channel: 'sms' as const, status: 'scheduled', scheduledAt: '2099-01-04T06:00:00.000Z',
+      sent: 0, waiting: 0, refused: 0, booked: 0, revenueHalalas: 0, unavailable: false, cancellable: true,
+    }
+    const mock = api(overviewOf({ campaigns: [row, { ...row, id: 'c8', name: 'Old offer', status: 'completed', sent: 12, booked: 2, revenueHalalas: 50_000, cancellable: false }] }))
+    mock.cancel.mockRejectedValueOnce(new RepositoryError('conflict', 'Only a campaign that has not begun can be cancelled.'))
+    const user = await open()
+    const list = screen.getByRole('region', { name: 'Scheduled and sent' })
+    expect(await within(list).findByText('500.00')).toBeInTheDocument()
+    const cancel = within(list).getByRole('button', { name: 'Cancel campaign' })
+    await user.click(cancel)
+    expect(await screen.findByText('Only a campaign that has not begun can be cancelled.')).toBeInTheDocument()
+    await user.click(cancel)
+    expect(await screen.findByText('Campaign cancelled')).toBeInTheDocument()
+    expect(mock.cancel).toHaveBeenLastCalledWith('c9')
   })
 })

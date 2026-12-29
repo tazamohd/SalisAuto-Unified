@@ -5,6 +5,7 @@ import { AR_OVERRIDES_1 } from '../src/data/ar-overrides-1'
 import { AR_OVERRIDES_2 } from '../src/data/ar-overrides-2'
 import { AR_OVERRIDES_3 } from '../src/data/ar-overrides-3'
 import { AR_OVERRIDES_4 } from '../src/data/ar-overrides-4'
+import { AR_OVERRIDES_6 } from '../src/data/ar-overrides-6'
 
 /** The phone frame every app-shell screen shares, asserted the same way in
  *  every quadrant spec.
@@ -23,6 +24,7 @@ const ARABIC: Record<string, string> = {
   ...AR_OVERRIDES_2,
   ...AR_OVERRIDES_3,
   ...AR_OVERRIDES_4,
+  ...AR_OVERRIDES_6,
 }
 
 /** The words the screen shows for an English source string in this session.

@@ -13,7 +13,7 @@ import { writeAudit } from '../../audit/audit'
 import { audience } from '../../crm/segments'
 import type { Principal, Tx } from '../../db/tenant'
 import type { RequestMeta } from '../../http/context'
-import { badRequest, notFound, ruleViolated } from '../../http/errors'
+import { badRequest, conflict, notFound, ruleViolated } from '../../http/errors'
 import type { MessagingChannel, MessagingResult, MessagingTransport } from '../../integrations/messaging'
 import * as repo from './crm.repository'
 import type { CampaignRow, LeadRow, OpportunityRow } from './crm.repository'
@@ -120,6 +120,14 @@ export async function sendCampaign(
       `Only ${SENDABLE_CHANNELS.join('/')} campaigns can be sent from here — an "${campaign.type}" campaign has no provider to dispatch to.`,
       'type',
     )
+  }
+  /* The job has its audience, its consent check and its count of who was
+   * written to; a second send from here would reach the same people twice. */
+  if (campaign.scheduledAt) {
+    throw conflict('This campaign is sent by its own schedule and cannot also be sent by hand.', {
+      en: 'This campaign is sent by its own schedule and cannot also be sent by hand.',
+      ar: 'تُرسل هذه الحملة في موعدها المجدول، ولا يمكن إرسالها يدوياً أيضاً.',
+    })
   }
   if (campaign.status === 'completed') {
     throw badRequest('This campaign is already completed.', 'status')

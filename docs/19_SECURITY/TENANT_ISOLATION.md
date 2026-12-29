@@ -8,13 +8,13 @@
 
 # Tenant and branch isolation
 
-**Status:** GENERATED · **Source of truth:** the migrations · **Sources as of:** 2026-12-28
+**Status:** GENERATED · **Source of truth:** the migrations · **Sources as of:** 2026-12-29
 
 ## Position
 
 Isolation is a database policy, not a `WHERE` clause. A `WHERE` clause is something a developer has to remember; a policy is something the database applies whether they remembered or not.
 
-**337 tables have row-level security enabled**, all of them with `FORCE` so the migration role that owns the table is subject to the same policies — without `FORCE` the owner silently bypasses isolation. Of 296 tenant-scoped tables, **0 lack a policy**.
+**339 tables have row-level security enabled**, all of them with `FORCE` so the migration role that owns the table is subject to the same policies — without `FORCE` the owner silently bypasses isolation. Of 298 tenant-scoped tables, **0 lack a policy**.
 
 ## Request context
 
@@ -1290,6 +1290,15 @@ Multiple PERMISSIVE policies are OR-ed. A "branch scope" permissive policy besid
 | `r_self` | `customer_notes` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'self'` |
 | `r_external` | `customer_notes` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'external'` |
 | `r_own` | `appointments` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('own','assigned') OR created_by = (SELECT app_user()) OR technician_id IN (SELECT id FROM technicians WHERE user_id = (SELECT app_user()))` |
+| `p_tenant` | `campaign_messages` | PERMISSIVE | ALL | `(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())` |
+| `r_branch` | `campaign_messages` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())` |
+| `r_customer` | `campaign_messages` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('branch','own','assigned') OR customer_id IN (SELECT id FROM customers)` |
+| `r_self` | `campaign_messages` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'self'` |
+| `r_external` | `campaign_messages` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'external'` |
+| `p_tenant` | `campaign_settings` | PERMISSIVE | ALL | `(SELECT app_scope()) = 'platform' OR (SELECT app_scope()) = 'external' OR org_id = (SELECT app_org())` |
+| `r_branch` | `campaign_settings` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())` |
+| `r_self` | `campaign_settings` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'self'` |
+| `r_external` | `campaign_settings` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'external' OR (SELECT app_user()) = 'campaign-send-job'` |
 
 ## Triggers
 
@@ -1661,6 +1670,8 @@ Multiple PERMISSIVE policies are OR-ed. A "branch scope" permissive policy besid
 | `job_cards_customer_visit_insert` | `job_cards` | `customer_last_visit_apply` | `server/drizzle/0221_customer_vehicle_count_last_visit.sql` |
 | `job_cards_customer_visit_update` | `job_cards` | `customer_last_visit_apply` | `server/drizzle/0221_customer_vehicle_count_last_visit.sql` |
 | `job_cards_customer_visit_delete` | `job_cards` | `customer_last_visit_apply` | `server/drizzle/0221_customer_vehicle_count_last_visit.sql` |
+| `campaign_messages_bump_version` | `campaign_messages` | `bump_version` | `server/drizzle/0227_campaign_sends.sql` |
+| `campaign_settings_bump_version` | `campaign_settings` | `bump_version` | `server/drizzle/0227_campaign_sends.sql` |
 
 ## Sequence: a request that reads tenant data
 

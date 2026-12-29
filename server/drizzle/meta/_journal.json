@@ -1588,6 +1588,13 @@
       "when": 1795710826160,
       "tag": "0226_review_calls_and_rating_requests",
       "breakpoints": true
+    },
+    {
+      "idx": 227,
+      "version": "7",
+      "when": 1795710886160,
+      "tag": "0227_campaign_sends",
+      "breakpoints": true
     }
   ]
 }

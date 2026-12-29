@@ -3,6 +3,7 @@
 import { sql } from 'drizzle-orm'
 import {
   boolean,
+  check,
   date,
   foreignKey,
   index,
@@ -16,6 +17,8 @@ import {
 } from 'drizzle-orm/pg-core'
 import { money, ULID_LENGTH } from './_columns'
 import { tenant } from './_tenant'
+import { appointments } from './appointments'
+import { customers } from './customers-vehicles'
 
 export const leads = pgTable(
   'leads',
@@ -47,27 +50,125 @@ export const opportunities = pgTable('opportunities', {
   ownerName: varchar('owner_name', { length: 200 }),
 })
 
-export const campaigns = pgTable('campaigns', {
-  ...tenant,
-  name: varchar('name', { length: 200 }).notNull(),
-  type: varchar('type', { length: 24 }).notNull(),
-  status: varchar('status', { length: 24 }).notNull(),
-  startDate: date('start_date'),
-  endDate: date('end_date'),
-  reach: integer('reach').notNull().default(0),
-  opens: integer('opens').notNull().default(0),
-  clicks: integer('clicks').notNull().default(0),
-  conversions: integer('conversions').notNull().default(0),
-  budgetHalalas: money('budget_halalas').notNull().default(0),
-  spentHalalas: money('spent_halalas').notNull().default(0),
-  /** When `POST /crm/campaigns/:id/send` last dispatched this campaign to its
-   *  provider, and whether that dispatch came from the mock transport. Neither
-   *  column claims a recipient was reached — this deployment resolves no
-   *  audience for a campaign, so a dispatch confirms the provider accepted the
-   *  request, nothing about delivery. */
-  lastDispatchedAt: timestamp('last_dispatched_at', { withTimezone: true }),
-  lastDispatchMock: boolean('last_dispatch_mock'),
-})
+export const campaigns = pgTable(
+  'campaigns',
+  {
+    ...tenant,
+    name: varchar('name', { length: 200 }).notNull(),
+    type: varchar('type', { length: 24 }).notNull(),
+    status: varchar('status', { length: 24 }).notNull(),
+    startDate: date('start_date'),
+    endDate: date('end_date'),
+    reach: integer('reach').notNull().default(0),
+    opens: integer('opens').notNull().default(0),
+    clicks: integer('clicks').notNull().default(0),
+    conversions: integer('conversions').notNull().default(0),
+    budgetHalalas: money('budget_halalas').notNull().default(0),
+    spentHalalas: money('spent_halalas').notNull().default(0),
+    /** When `POST /crm/campaigns/:id/send` last dispatched this campaign to its
+     *  provider, and whether that dispatch came from the mock transport. Neither
+     *  column claims a recipient was reached — this deployment resolves no
+     *  audience for a campaign, so a dispatch confirms the provider accepted the
+     *  request, nothing about delivery. */
+    lastDispatchedAt: timestamp('last_dispatched_at', { withTimezone: true }),
+    lastDispatchMock: boolean('last_dispatch_mock'),
+    /* ── BOARD-030 (`drizzle/0227`): a campaign the job sends ── */
+    /** `campaignAudience` in the contract. Null on a campaign sent by hand. */
+    audience: jsonb('audience'),
+    message: text('message'),
+    /** When it goes. Null means the job never touches this campaign. */
+    scheduledAt: timestamp('scheduled_at', { withTimezone: true }),
+    /** Why it did not go: `unavailable`, the provider has no such channel. */
+    failure: varchar('failure', { length: 24 }),
+  },
+  (t) => ({
+    orgScopedId: uniqueIndex('campaigns_org_id_key').on(t.orgId, t.id),
+    byScheduled: index('campaigns_scheduled_idx').on(t.orgId, t.scheduledAt).where(sql`${t.scheduledAt} is not null`),
+  }),
+)
+
+/** One message of a campaign to one customer (0227): what lets a long send stop
+ *  and go on without writing to anybody twice, and what a later booking is
+ *  counted against. No number and no text are kept. */
+export const campaignMessages = pgTable(
+  'campaign_messages',
+  {
+    ...tenant,
+    campaignId: varchar('campaign_id', { length: ULID_LENGTH }),
+    /** `CAMPAIGN_AUTOMATIONS` in the contract; exactly one of the two is set. */
+    automation: varchar('automation', { length: 24 }),
+    customerId: varchar('customer_id', { length: ULID_LENGTH }).notNull(),
+    /** The booking a reminder is about, and only a reminder's. */
+    appointmentId: varchar('appointment_id', { length: ULID_LENGTH }),
+    channel: varchar('channel', { length: 16 }).notNull(),
+    /** `waiting` · `sending` · `sent` (the provider took it) · `refused` ·
+     *  `skipped` (no longer to be sent) · `unknown` (the job stopped between
+     *  handing it over and hearing back, so it is never tried again). */
+    status: varchar('status', { length: 16 }).notNull().default('waiting'),
+    mock: boolean('mock').notNull().default(false),
+    sentAt: timestamp('sent_at', { withTimezone: true }),
+  },
+  (t) => ({
+    campaign: foreignKey({
+      name: 'campaign_messages_campaign_fk',
+      columns: [t.orgId, t.campaignId],
+      foreignColumns: [campaigns.orgId, campaigns.id],
+    }).onDelete('restrict'),
+    customer: foreignKey({
+      name: 'campaign_messages_customer_fk',
+      columns: [t.orgId, t.customerId],
+      foreignColumns: [customers.orgId, customers.id],
+    }).onDelete('restrict'),
+    appointment: foreignKey({
+      name: 'campaign_messages_appointment_fk',
+      columns: [t.orgId, t.appointmentId],
+      foreignColumns: [appointments.orgId, appointments.id],
+    }).onDelete('restrict'),
+    once: uniqueIndex('campaign_messages_once_idx')
+      .on(t.orgId, t.campaignId, t.customerId)
+      .where(sql`${t.campaignId} is not null`),
+    perBooking: uniqueIndex('campaign_messages_booking_idx')
+      .on(t.orgId, t.appointmentId)
+      .where(sql`${t.appointmentId} is not null`),
+    byCustomer: index('campaign_messages_customer_idx').on(t.orgId, t.customerId, t.sentAt),
+    waiting: index('campaign_messages_waiting_idx')
+      .on(t.orgId, t.id)
+      .where(sql`${t.status} in ('waiting','sending')`),
+    source: check('campaign_messages_source_chk', sql`(${t.campaignId} is null) <> (${t.automation} is null)`),
+    automationKind: check(
+      'campaign_messages_automation_chk',
+      sql`${t.automation} in ('service_due','booking_reminder','win_back')`,
+    ),
+    booking: check(
+      'campaign_messages_booking_chk',
+      sql`(${t.appointmentId} is not null) = (${t.automation} is not distinct from 'booking_reminder')`,
+    ),
+    channelKind: check('campaign_messages_channel_chk', sql`${t.channel} in ('sms','whatsapp')`),
+    statusKind: check(
+      'campaign_messages_status_chk',
+      sql`${t.status} in ('waiting','sending','sent','refused','skipped','unknown')`,
+    ),
+    sent: check('campaign_messages_sent_chk', sql`(${t.status} = 'sent') = (${t.sentAt} is not null)`),
+  }),
+)
+
+/** One row per organization (0227): the campaigns that send themselves, all off
+ *  to begin with, and what the job needs to find its work. The only table the
+ *  job may read across organizations. */
+export const campaignSettings = pgTable(
+  'campaign_settings',
+  {
+    ...tenant,
+    serviceDueOn: boolean('service_due_on').notNull().default(false),
+    bookingReminderOn: boolean('booking_reminder_on').notNull().default(false),
+    winBackOn: boolean('win_back_on').notNull().default(false),
+    /** The organization's own calendar day of the last daily run. */
+    lastDailyOn: date('last_daily_on'),
+    /** When the next message or campaign is due; null when none is waiting. */
+    nextSendAt: timestamp('next_send_at', { withTimezone: true }),
+  },
+  (t) => ({ perOrg: uniqueIndex('campaign_settings_org_idx').on(t.orgId) }),
+)
 
 export const segments = pgTable('segments', {
   ...tenant,

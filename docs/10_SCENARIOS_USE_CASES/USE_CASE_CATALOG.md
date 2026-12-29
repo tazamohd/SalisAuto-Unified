@@ -15,7 +15,7 @@
 
 One use case per write endpoint that has behaviour of its own. The generated collection routes — create, update, delete on a described collection — are uniform and are covered by a single pattern rather than 172 near-identical entries; that pattern is stated at the end.
 
-438 behavioural use cases.
+440 behavioural use cases.
 
 | UC | Goal | Primary actor | Permission | Approval | Idempotent | Transactional | Validates | Implemented in |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -137,6 +137,8 @@ One use case per write endpoint that has behaviour of its own. The generated col
 | UC-POST-CRM-AUTOMATION-RULES | POST /crm/automation/rules | owner, manager, advisor, callcenter, test | crm:c | — | — | — | — | `server/src/routes/marketing-automation.ts` |
 | UC-PATCH-CRM-AUTOMATION-RULES-ID | PATCH /crm/automation/rules/:id | owner, manager, advisor, callcenter, test | crm:e | — | — | — | — | `server/src/routes/marketing-automation.ts` |
 | UC-POST-CRM-AUTOMATION-RULES-ID-RUN | POST /crm/automation/rules/:id/run | owner, manager, advisor, callcenter, test | crm:e | — | — | — | — | `server/src/routes/marketing-automation.ts` |
+| UC-POST-CRM-CAMPAIGN-SENDS | POST /crm/campaign-sends | owner, manager, advisor, callcenter, test | crm:? | — | — | — | — | `server/src/routes/campaigns.ts` |
+| UC-POST-CRM-CAMPAIGN-SENDS-ID-CANCEL | POST /crm/campaign-sends/:id/cancel | owner, manager, advisor, callcenter, test | crm:? | — | — | — | — | `server/src/routes/campaigns.ts` |
 | UC-POST-CRM-CAMPAIGNS-ID-SEND | POST /crm/campaigns/:id/send | owner, manager, advisor, callcenter, test | crm:e | — | — | — | yes | `server/src/routes/crm.ts` |
 | UC-POST-CRM-CUSTOMER-SEGMENTS | POST /crm/customer-segments | owner, manager, advisor, callcenter, test | crm:c | — | — | — | yes | `server/src/routes/customer-segments.ts` |
 | UC-DELETE-CRM-CUSTOMER-SEGMENTS-ID | DELETE /crm/customer-segments/:id | owner, manager, callcenter, test | crm:d | — | — | — | — | `server/src/routes/customer-segments.ts` |

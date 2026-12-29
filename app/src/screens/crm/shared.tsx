@@ -38,6 +38,8 @@ export const STATUS_TONE: TonePalette = {
   active: 'progress',
   paused: 'attention',
   draft: 'neutral',
+  cancelled: 'neutral',
+  failed: 'attention',
 }
 
 export function Tone({

@@ -47,6 +47,22 @@ A rule that lives only in a component is a rule a second component will contradi
 | BR-BANK-RECONCILIATION-bankDayGap | Whole days between two `YYYY-MM-DD` dates, or null when either is not one. Read as UTC midnights, so no daylight-saving shift anywhere can make a same-day match read as one day apart — the same reasoning as `apAgingBucket`'s `daysBetween` in `rules/payables.ts`. | HELPER | bank-reconciliation | `bank-reconciliation.ts` |
 | BR-BANK-RECONCILIATION-normaliseBankReference | A reference as it compares: upper case, letters and digits only. Banks write the same reference as `TRF-2026/0041`, `TRF 2026 0041` and `trf20260041` on three different statements of the same account. Comparing the raw strings would read those as three different references, which is how a correct match gets scored as a coincidence. | HELPER | bank-reconciliation | `bank-reconciliation.ts` |
 | BR-BANK-RECONCILIATION-scoreBankMatch | Ranks one candidate against one statement line. Deterministic and total: every input produces a score, including inputs that agree on nothing (score 0, `suggestable` false). An unparseable date scores no date points rather than throwing — the date came out of a database column, and a report that refused to rank would be less useful than one that ranked on the amount alone and said so by omitting the reason. | HELPER | bank-reconciliation | `bank-reconciliation.ts` |
+| BR-CAMPAIGNS-CAMPAIGN_ACTIVE_MONTHS | A customer whose last visit is within this many months is an active one. | CONSTANT | campaigns | `campaigns.ts` |
+| BR-CAMPAIGNS-CAMPAIGN_ATTRIBUTION_DAYS | A booking made within this many days of a message counts as coming from it; when several messages reached the customer, the latest one has it. | CONSTANT | campaigns | `campaigns.ts` |
+| BR-CAMPAIGNS-CAMPAIGN_AUDIENCE_GROUPS | `CAMPAIGN_AUDIENCE_GROUPS` | CONSTANT | campaigns | `campaigns.ts` |
+| BR-CAMPAIGNS-CAMPAIGN_AUTOMATION_GAP_DAYS | «Service due» and «we have missed you» never reach one customer closer together than this, whichever of the two went first. | CONSTANT | campaigns | `campaigns.ts` |
+| BR-CAMPAIGNS-CAMPAIGN_AUTOMATION_REPEAT_DAYS | A customer gets the same automated campaign at most once in this many days. | CONSTANT | campaigns | `campaigns.ts` |
+| BR-CAMPAIGNS-CAMPAIGN_AUTOMATIONS | `CAMPAIGN_AUTOMATIONS` | CONSTANT | campaigns | `campaigns.ts` |
+| BR-CAMPAIGNS-CAMPAIGN_DAILY_FROM_HOUR | The hours, on the workshop's own clock, the daily run may start in. | CONSTANT | campaigns | `campaigns.ts` |
+| BR-CAMPAIGNS-CAMPAIGN_DAILY_UNTIL_HOUR | `CAMPAIGN_DAILY_UNTIL_HOUR` | CONSTANT | campaigns | `campaigns.ts` |
+| BR-CAMPAIGNS-CAMPAIGN_LAPSED_MONTHS | «Not in for six months», for the audience and for the win-back message. | CONSTANT | campaigns | `campaigns.ts` |
+| BR-CAMPAIGNS-CAMPAIGN_MESSAGE_MAX | `CAMPAIGN_MESSAGE_MAX` | CONSTANT | campaigns | `campaigns.ts` |
+| BR-CAMPAIGNS-CAMPAIGN_PLACEHOLDERS | The only blanks a campaign can fill in: it knows who it is written to, not which car, booking or invoice it is about. | CONSTANT | campaigns | `campaigns.ts` |
+| BR-CAMPAIGNS-CAMPAIGN_SCHEDULE_MAX_DAYS | How far ahead a send may be scheduled. | CONSTANT | campaigns | `campaigns.ts` |
+| BR-CAMPAIGNS-CAMPAIGN_WINDOW_DAYS | What the page's figures look back over. | CONSTANT | campaigns | `campaigns.ts` |
+| BR-CAMPAIGNS-renderCampaignMessage | `renderCampaignMessage` | HELPER | campaigns | `campaigns.ts` |
+| BR-CAMPAIGNS-smsParts | How many SMS a text is billed as: 160 plain Latin characters to one, 70 of anything else, a little fewer in each once it takes more than one. | HELPER | campaigns | `campaigns.ts` |
+| BR-CAMPAIGNS-unknownCampaignBlanks | The blanks in `text` a campaign has nothing to put in. | HELPER | campaigns | `campaigns.ts` |
 | BR-CERTIFICATION-addMonthsToDay | `day` plus whole months, held to the end of a shorter month. | HELPER | certification | `certification.ts` |
 | BR-CERTIFICATION-certificateStateOn | A certificate is valid through its expiry date and expired the day after. | HELPER | certification | `certification.ts` |
 | BR-COMMISSIONS-commissionAmountHalalas | The commission a rule earns on a base amount. Non-negative; a percentage of zero is zero, and a fixed rule returns its fixed amount whatever the base. | HELPER | commissions | `commissions.ts` |
