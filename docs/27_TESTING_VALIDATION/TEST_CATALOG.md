@@ -10,9 +10,9 @@
 
 # Test catalogue
 
-**Status:** GENERATED · **Sources as of:** 2026-12-28
+**Status:** GENERATED · **Sources as of:** 2026-12-29
 
-1465 spec files containing 14010 test cases.
+1465 spec files containing 14019 test cases.
 
 ## What this document claims, and what it does not
 
@@ -24,7 +24,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | --- | --- | --- | --- |
 | UNIT_OR_API | 1065 | 10290 | Handler behaviour, repository seam, presentation |
 | E2E | 169 | 1007 | Whole journeys through the browser, including content assertions |
-| FINANCIAL_INTEGRITY | 91 | 990 | Money arithmetic, VAT, invoice and payment consistency |
+| FINANCIAL_INTEGRITY | 91 | 999 | Money arithmetic, VAT, invoice and payment consistency |
 | CONTRACT | 70 | 792 | The shared rule functions both sides depend on |
 | INVENTORY_INTEGRITY | 37 | 516 | Stock movement, reservation, procurement receipt arithmetic |
 | SECURITY | 23 | 366 | Permission grants, tenant isolation, segregation of duties, session handling |
@@ -35,7 +35,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Surface | Suites | Cases |
 | --- | --- | --- |
-| server | 499 | 6332 |
+| server | 499 | 6341 |
 | app | 724 | 6097 |
 | browser | 188 | 1139 |
 
@@ -1080,7 +1080,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `server/tests/canned-jobs.test.ts` | UNIT_OR_API | 12 | advisor, manager, technician, customer |
 | `server/tests/card-accounts-by-branch.test.ts` | UNIT_OR_API | 16 | owner, accountant, advisor, manager |
 | `server/tests/card-accounts-migration.test.ts` | UNIT_OR_API | 4 | — |
-| `server/tests/card-payment-per-workshop.test.ts` | FINANCIAL_INTEGRITY | 19 | owner, accountant, manager, advisor, superadmin, test |
+| `server/tests/card-payment-per-workshop.test.ts` | FINANCIAL_INTEGRITY | 20 | owner, accountant, manager, advisor, superadmin, test |
 | `server/tests/certifications.test.ts` | UNIT_OR_API | 24 | hr, technician, owner, customer, manager, advisor |
 | `server/tests/chat.test.ts` | UNIT_OR_API | 10 | callcenter, owner, technician, customer |
 | `server/tests/check-in-policy-rules.test.ts` | CONTRACT | 13 | — |
@@ -1130,7 +1130,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `server/tests/customer-app.test.ts` | UNIT_OR_API | 41 | test, customer, owner, manager, advisor, frontdesk, callcenter, superadmin, technician, parts |
 | `server/tests/customer-approval-flow.test.ts` | UNIT_OR_API | 3 | test, advisor |
 | `server/tests/customer-booking.test.ts` | UNIT_OR_API | 18 | owner, customer, advisor, frontdesk, technician |
-| `server/tests/customer-card-payments.test.ts` | FINANCIAL_INTEGRITY | 39 | customer, accountant, owner |
+| `server/tests/customer-card-payments.test.ts` | FINANCIAL_INTEGRITY | 41 | customer, accountant, owner, test |
 | `server/tests/customer-every-branch.test.ts` | UNIT_OR_API | 11 | advisor, customer |
 | `server/tests/customer-fleet-link-regression.test.ts` | UNIT_OR_API | 4 | manager, frontdesk |
 | `server/tests/customer-notes.test.ts` | UNIT_OR_API | 9 | owner, manager, accountant, hr, customer, supplier |
@@ -1338,7 +1338,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `server/tests/payment-idempotency.test.ts` | FINANCIAL_INTEGRITY | 9 | accountant, technician |
 | `server/tests/payment-method-lines.test.ts` | FINANCIAL_INTEGRITY | 4 | accountant, advisor, owner |
 | `server/tests/payment-terms.test.ts` | FINANCIAL_INTEGRITY | 15 | accountant, owner, advisor, procurement |
-| `server/tests/payments-gateway.test.ts` | FINANCIAL_INTEGRITY | 22 | accountant, owner, advisor, manager |
+| `server/tests/payments-gateway.test.ts` | FINANCIAL_INTEGRITY | 28 | accountant, owner, advisor, manager |
 | `server/tests/payroll-draft.test.ts` | UNIT_OR_API | 11 | hr, manager, owner, technician |
 | `server/tests/payroll-period.test.ts` | UNIT_OR_API | 13 | hr |
 | `server/tests/payroll-posted-delete-regression.test.ts` | UNIT_OR_API | 2 | hr, owner |
