@@ -370,7 +370,7 @@ Evidence (2026-12-29, A015, closed 2026-12-29):
 **Port and verify Campaigns**
 
 - Priority / suggested owner: P2 / Unassigned
-- Status: Proposed — scope dependent
+- Status: Closed — ported and accepted (product owner, 2026-12-29)
 - Workstream / phase: Design port / 5
 - Dependencies: SET-001; SET-002; SET-004; REM-T00; SET-006; SET-007; SET-010; FIX-014; BOARD-076; BOARD-077; FIX-005; REM-T04; REM-T05; REM-T13; REM-T14
 - Source: DESIGN; OLD-TASKS BOARD-030
@@ -379,10 +379,11 @@ Candidate: `Campaigns` `/campaigns`. Identity: counterpart reported. Historical 
 
 Acceptance: Apply the shared board acceptance checklist below. Confirm identity before implementation; inspect existing work and implement only remaining gaps. Close all applicable required follow-ups or link approved deviations.
 
-- [ ] Evidence and closure disposition recorded.
+- [x] Evidence and closure disposition recorded.
 
-Evidence (2026-12-29, A015):
+Evidence (2026-12-29, A015, closed 2026-12-29):
 
+- **Disposition:** closed. The product owner accepted the differences from the design listed below on 2026-12-29.
 - **Screen.** `/campaigns` shows the four figures, a new campaign, the automated campaigns and the list of what was scheduled and sent. The email, SMS and WhatsApp campaign pages are unchanged.
 - **Scheduling.** A campaign is saved with its audience, words and time (now, Sunday 9 AM on the workshop's clock, or a chosen time up to 90 days ahead). The API sends it in batches (`server/src/jobs/campaign-sends.ts`, migration `0227`), so the audience is not limited to 100. It can be cancelled until it begins. Every message is written down before it leaves and is never sent twice, even after a restart.
 - **Consent.** Only customers who agreed to offers on that channel are counted, listed and written to. It is asked again right before sending. With nobody agreed there is no send. The screen cannot record a consent.
@@ -392,7 +393,7 @@ Evidence (2026-12-29, A015):
 - **Access.** Reading needs CRM view, scheduling and cancelling need CRM edit. Staff who see one branch write to that branch's customers only. The switches are for people who see every branch.
 - **Tests.** `server/tests/campaign-sends.test.ts`, `packages/contract/test/campaigns.test.ts`, `app/tests/component/campaigns-board-consent.test.tsx`, `app/e2e/live/campaigns.spec.ts` (with axe), `app/e2e/quadrants/Campaigns.spec.ts`.
 - **Not verified.** Delivery by a real SMS or WhatsApp provider, and the Arabic wording by a native reader. The live test stack in CI has no way to send messages, so there it checks that the page says so and offers no send; scheduling, cancelling and withdrawing consent were run on it locally with test messages.
-- **Differences from the design, to accept.**
+- **Differences from the design, accepted.**
   - The form also has a campaign name and the message itself. The design shows only a template's name; here a saved template fills in the message, and the link opens the templates page.
   - It shows how many messages will go, not a price. The system holds no price for an SMS.
   - The booking reminder shows the share of reminded customers who did not come. The design's "38% fewer no-shows" needs a comparison the system does not have.
