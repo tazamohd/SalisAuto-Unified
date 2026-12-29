@@ -2167,7 +2167,6 @@ export const AR_OVERRIDES_2: Record<string, string> = {
   "Feedback collected after service completion": "الملاحظات التي تُجمع بعد إتمام الخدمة",
   "Feedback after service": "الملاحظات بعد الخدمة",
   "Five Star": "خمس نجوم",
-  "With a Comment": "مع تعليق",
   "Reviews appear here once customers rate a completed service.": "تظهر المراجعات هنا بعد أن يقيّم العملاء خدمة مكتملة.",
   "Unnamed customer": "عميل بدون اسم",
   "An SMS needs its message text.": "الرسالة النصية تحتاج إلى نص الرسالة.",
@@ -2199,7 +2198,6 @@ export const AR_OVERRIDES_2: Record<string, string> = {
   "Some recorded time belongs to staff who are no longer active, so it is counted in the totals above but not in the table below:": "ينتمي جزء من الوقت المسجل إلى موظفين لم يعودوا نشطين، فهو محسوب في الإجماليات أعلاه دون أن يظهر في الجدول أدناه:",
   "No efficiency or utilisation figure is shown: no timesheet entry references a job, so billable time against recorded time is not measured anywhere.": "لا يُعرض أي رقم للكفاءة أو الاستغلال: لا يرتبط أي سجل دوام بأمر عمل، لذا لا يُقاس الوقت القابل للفوترة مقابل الوقت المسجل في أي مكان.",
   "The reviews below are real; they are one page of them, not every one.": "المراجعات أدناه حقيقية، لكنها صفحة واحدة منها لا جميعها.",
-  "Replies to reviews are not recorded anywhere yet, so no reply or response-rate figure is shown.": "لا يُسجَّل الرد على المراجعات في أي مكان بعد، لذا لا يُعرض أي رقم للردود أو لمعدل الاستجابة.",
   // DashboardWidgets.tsx's real per-org widget preferences (BLK-004).
   "Could not update widget": "تعذر تحديث الأداة",
   "Widget visibility can only be changed on a live deployment.": "لا يمكن تغيير ظهور الأداة إلا في نشر فعلي متصل بالخادم.",

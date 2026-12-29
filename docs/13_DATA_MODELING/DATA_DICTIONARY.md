@@ -10,7 +10,7 @@
 
 **Status:** GENERATED · **Source of truth:** `server/src/db/schema/` · **Sources as of:** 2026-12-29
 
-Every column of every table, 5659 in total.
+Every column of every table, 5660 in total.
 
 ## `organizations`
 
@@ -6129,6 +6129,11 @@ A dated sitting of a course. `branch_id` is the course's branch, NULL for an org
 | `priority` | varchar(16) | NOT NULL | — | 'medium' | — |
 | `status` | varchar(16) | NOT NULL | — | 'todo' | — |
 | `type` | varchar(24) | nullable | — | — | — |
+| `feedback_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `crm_tasks_feedback_idx` | yes | orgId, feedbackId |
 
 ## `public_leads`
 

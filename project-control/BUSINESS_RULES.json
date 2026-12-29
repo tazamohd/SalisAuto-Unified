@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-28",
+  "generatedAt": "2026-12-29",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -8,10 +8,10 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "Every entry names the function that enforces it. A rule with no function here is a rule nothing enforces.",
   "totals": {
-    "rules": 204,
+    "rules": 213,
     "guards": 35,
     "calculations": 4,
-    "constants": 47
+    "constants": 53
   },
   "rules": [
     {
@@ -1479,6 +1479,105 @@
       "messages": [],
       "enforcedIn": "packages/contract/src/rules/promotions.ts",
       "evidence": "packages/contract/src/rules/promotions.ts"
+    },
+    {
+      "id": "BR-REVIEWS-LOW_REVIEW_MAX",
+      "name": "LOW_REVIEW_MAX",
+      "domain": "reviews",
+      "kind": "CONSTANT",
+      "statement": "A review with this many stars or fewer is a low one.",
+      "section": null,
+      "value": "3",
+      "enforcedIn": "packages/contract/src/rules/reviews.ts",
+      "evidence": "packages/contract/src/rules/reviews.ts"
+    },
+    {
+      "id": "BR-REVIEWS-rateVisitMessage",
+      "name": "rateVisitMessage",
+      "domain": "reviews",
+      "kind": "HELPER",
+      "statement": "The notice a customer gets in their app once a finished visit is paid.",
+      "section": null,
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/reviews.ts",
+      "evidence": "packages/contract/src/rules/reviews.ts"
+    },
+    {
+      "id": "BR-REVIEWS-REVIEW_SUMMARY_DAYS",
+      "name": "REVIEW_SUMMARY_DAYS",
+      "domain": "reviews",
+      "kind": "CONSTANT",
+      "statement": "What the page's totals look back over; its heading says «90 days».",
+      "section": null,
+      "value": "90",
+      "enforcedIn": "packages/contract/src/rules/reviews.ts",
+      "evidence": "packages/contract/src/rules/reviews.ts"
+    },
+    {
+      "id": "BR-REVIEWS-REVIEW_TOPIC_MIN_MENTIONS",
+      "name": "REVIEW_TOPIC_MIN_MENTIONS",
+      "domain": "reviews",
+      "kind": "CONSTANT",
+      "statement": null,
+      "section": null,
+      "value": "3",
+      "enforcedIn": "packages/contract/src/rules/reviews.ts",
+      "evidence": "packages/contract/src/rules/reviews.ts"
+    },
+    {
+      "id": "BR-REVIEWS-REVIEW_TOPIC_MIN_REVIEWS",
+      "name": "REVIEW_TOPIC_MIN_REVIEWS",
+      "domain": "reviews",
+      "kind": "CONSTANT",
+      "statement": null,
+      "section": null,
+      "value": "5",
+      "enforcedIn": "packages/contract/src/rules/reviews.ts",
+      "evidence": "packages/contract/src/rules/reviews.ts"
+    },
+    {
+      "id": "BR-REVIEWS-REVIEW_TOPIC_SAMPLE",
+      "name": "REVIEW_TOPIC_SAMPLE",
+      "domain": "reviews",
+      "kind": "CONSTANT",
+      "statement": "How many reviews below five stars are read, how few are too few to say anything, and how often a subject has to come up.",
+      "section": null,
+      "value": "10",
+      "enforcedIn": "packages/contract/src/rules/reviews.ts",
+      "evidence": "packages/contract/src/rules/reviews.ts"
+    },
+    {
+      "id": "BR-REVIEWS-REVIEW_TOPICS",
+      "name": "REVIEW_TOPICS",
+      "domain": "reviews",
+      "kind": "CONSTANT",
+      "statement": null,
+      "section": null,
+      "value": "['waiting', 'price', 'communication', 'quality', 'cleanliness'] as const",
+      "enforcedIn": "packages/contract/src/rules/reviews.ts",
+      "evidence": "packages/contract/src/rules/reviews.ts"
+    },
+    {
+      "id": "BR-REVIEWS-suggestedReviewReply",
+      "name": "suggestedReviewReply",
+      "domain": "reviews",
+      "kind": "HELPER",
+      "statement": "The first draft of an answer, for staff to send or rewrite.",
+      "section": null,
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/reviews.ts",
+      "evidence": "packages/contract/src/rules/reviews.ts"
+    },
+    {
+      "id": "BR-REVIEWS-topReviewTopic",
+      "name": "topReviewTopic",
+      "domain": "reviews",
+      "kind": "HELPER",
+      "statement": "The subject most of these comments name, or null when there are too few comments or no subject comes up often enough. It counts words and nothing else: whether the customer praised or complained is not judged.",
+      "section": null,
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/reviews.ts",
+      "evidence": "packages/contract/src/rules/reviews.ts"
     },
     {
       "id": "BR-ROTATION-datesBetween",

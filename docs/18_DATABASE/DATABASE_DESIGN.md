@@ -10,7 +10,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-12-29
 
-PostgreSQL, accessed through Drizzle ORM. 307 tables, 5659 columns, 225 migrations.
+PostgreSQL, accessed through Drizzle ORM. 307 tables, 5660 columns, 226 migrations.
 
 ## Migrations
 
@@ -241,6 +241,7 @@ PostgreSQL, accessed through Drizzle ORM. 307 tables, 5659 columns, 225 migratio
 | `server/drizzle/0222_zatca_warnings_sent.sql` | — |
 | `server/drizzle/0223_cancelled_job_is_not_a_visit.sql` | — |
 | `server/drizzle/0224_vehicle_specs_transfer_reminders.sql` | — |
+| `server/drizzle/0225_review_calls_and_rating_requests.sql` | — |
 
 ## Structural guarantees
 
@@ -258,7 +259,7 @@ PostgreSQL, accessed through Drizzle ORM. 307 tables, 5659 columns, 225 migratio
 
 ## Referential integrity — read this before drawing conclusions from an ERD
 
-Only **523 of 946** relationships are backed by a database foreign key, and those are almost entirely `org_id`. The remaining 423 are `*_id` columns with no constraint. Integrity for those is the application's job, and there is no cascade.
+Only **524 of 947** relationships are backed by a database foreign key, and those are almost entirely `org_id`. The remaining 423 are `*_id` columns with no constraint. Integrity for those is the application's job, and there is no cascade.
 
 The practical consequences: an orphaned reference is possible and will not be refused by the database; deleting a parent does not clean up children (though deletes are soft anyway); and a join that assumes a row exists needs to handle its absence.
 
@@ -719,6 +720,7 @@ The practical consequences: an orphaned reference is possible and will not be re
 | `employee_certificates` | `employee_certificates_number_idx` | yes | orgId, certificateTypeId, certificateNumber |
 | `training_sessions` | `training_sessions_org_idx` | no | orgId, startsAt |
 | `leads` | `leads_stage_idx` | no | orgId, stage |
+| `crm_tasks` | `crm_tasks_feedback_idx` | yes | orgId, feedbackId |
 | `public_leads` | `public_leads_org_idx` | no | orgId, status |
 | `public_leads` | `public_leads_promoted_lead_idx` | no | promotedLeadId |
 | `customer_feedback` | `customer_feedback_org_id_key` | yes | orgId, id |

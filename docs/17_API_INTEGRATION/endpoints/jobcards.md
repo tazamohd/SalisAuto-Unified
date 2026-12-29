@@ -137,11 +137,11 @@
 | GET | `/api/v1/jobs/:id/issued-parts` | jobcards:v | token | — | — | 1 | `server/src/routes/part-requests.ts` |
 | GET | `/api/v1/jobs/:id/notes` | jobcards:v | token | — | — | 1 | `server/src/routes/job-notes.ts` |
 | POST | `/api/v1/jobs/:id/notes` | jobcards:e | token | — | — | 1 | `server/src/routes/job-notes.ts` |
-| POST | `/api/v1/jobs/:id/qc-result` | jobcards:a | token | — | — | 3 | `server/src/routes/qc-results.ts` |
+| POST | `/api/v1/jobs/:id/qc-result` | jobcards:a | token | — | — | 4 | `server/src/routes/qc-results.ts` |
 | GET | `/api/v1/jobs/:id/repair-guides` | jobcards:v | token | — | — | 2 | `server/src/routes/repair-guides.ts` |
 | GET | `/api/v1/jobs/:id/repair-guides/:guideId` | jobcards:v | token | — | — | 1 | `server/src/routes/repair-guides.ts` |
 | PUT | `/api/v1/jobs/:id/repair-guides/:guideId/steps/:key` | jobcards:e | token | — | — | 1 | `server/src/routes/repair-guides.ts` |
-| POST | `/api/v1/jobs/:id/transition` | jobcards:e | token | — | — | 29 | `server/src/routes/workshop.ts` |
+| POST | `/api/v1/jobs/:id/transition` | jobcards:e | token | — | — | 30 | `server/src/routes/workshop.ts` |
 | GET | `/api/v1/jobs/:id/work-lines` | jobcards:v | token | — | — | 6 | `server/src/routes/job-work-lines.ts` |
 | POST | `/api/v1/jobs/:id/work-lines/:lineId/done` | jobcards:e | token | — | — | 3 | `server/src/routes/job-work-lines.ts` |
 | POST | `/api/v1/jobs/:id/work-lines/:lineId/undone` | jobcards:e | token | — | — | 1 | `server/src/routes/job-work-lines.ts` |
@@ -239,7 +239,7 @@
 | GET | `/api/v1/workshop/blocked-work` | jobcards:v | token | — | — | 2 | `server/src/routes/workshop-floor.ts` |
 | GET | `/api/v1/workshop/check-in-policy` | jobcards:v | token | — | — | 1 | `server/src/routes/workshop.ts` |
 | GET | `/api/v1/workshop/checklists/summary` | jobcards:v | token | — | — | 2 | `server/src/routes/workshop-ops/vehicle-checklists.ts` |
-| GET | `/api/v1/workshop/qc-checklist` | jobcards:v | token | — | — | 3 | `server/src/routes/qc-results.ts` |
+| GET | `/api/v1/workshop/qc-checklist` | jobcards:v | token | — | — | 4 | `server/src/routes/qc-results.ts` |
 | GET | `/api/v1/workshop/qc/results` | jobcards:v | token | — | — | 2 | `server/src/routes/workshop-ops/workshop-qc.ts` |
 | GET | `/api/v1/workshop/qc/summary` | jobcards:v | token | — | — | 1 | `server/src/routes/quality-control.ts` |
 | GET | `/api/v1/workshop/stuck-jobs` | jobcards:v | token | — | — | 2 | `server/src/routes/workshop-floor.ts` |

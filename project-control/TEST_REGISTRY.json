@@ -11,17 +11,17 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1469,
-    "cases": 14050,
+    "suites": 1472,
+    "cases": 14072,
     "byKind": {
       "INVENTORY_INTEGRITY": 516,
       "ACCESSIBILITY": 22,
-      "E2E": 1008,
+      "E2E": 1009,
       "FINANCIAL_INTEGRITY": 999,
       "SECURITY": 366,
-      "UNIT_OR_API": 10320,
+      "UNIT_OR_API": 10337,
       "DATA_FIDELITY": 27,
-      "CONTRACT": 792
+      "CONTRACT": 796
     }
   },
   "suites": [
@@ -2514,6 +2514,42 @@
         }
       ],
       "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-E2E-LIVE-REVIEWS-SPEC-TS",
+      "file": "app/e2e/live/reviews.spec.ts",
+      "kind": "E2E",
+      "surface": "browser",
+      "describes": [],
+      "cases": [
+        "a paid visit is rated, answered and followed up"
+      ],
+      "caseCount": 1,
+      "touches": [
+        {
+          "method": null,
+          "path": "/customer-app/notifications",
+          "norm": "customer-app/notifications"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/notifications",
+          "norm": "notifications"
+        },
+        {
+          "method": null,
+          "path": "/customer-reviews-ratings",
+          "norm": "customer-reviews-ratings"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/portal/customer/messages",
+          "norm": "portal/customer/messages"
+        }
+      ],
+      "touchesRoles": [
+        "qc"
+      ]
     },
     {
       "id": "TS-APP-E2E-LIVE-RH13-LEAVE-DECISIONS-SPEC-TS",
@@ -12844,11 +12880,18 @@
         "fixture build: names the endpoint and invents no notification",
         "empty inbox",
         "shows the server\\'s counts, not a count of the rows on screen, and marks one read",
+        "a notice about a page of the app opens that page, read or not",
         "marks all read",
         "error state"
       ],
-      "caseCount": 5,
-      "touches": [],
+      "caseCount": 6,
+      "touches": [
+        {
+          "method": null,
+          "path": "/customer-app/orders",
+          "norm": "customer-app/orders"
+        }
+      ],
       "touchesRoles": [
         "customer"
       ]
@@ -13374,19 +13417,28 @@
       "kind": "UNIT_OR_API",
       "surface": "app",
       "describes": [
-        "CustomerReviews"
+        "CustomerReviews, demo build",
+        "CustomerReviews, the figures",
+        "CustomerReviews, answering",
+        "CustomerReviews, the call to an unhappy customer"
       ],
       "cases": [
-        "lists a real review from the collection",
-        "fixture build: explains the missing aggregate rather than summing the rows it holds",
-        "live build: shows the server average, not one computed from the visible rows",
-        "live build: says replies are not recorded rather than showing a zero response rate",
-        "live build: an unreviewed workshop shows an em dash, not an average of zero"
+        "lists the rows it holds and explains the missing totals rather than adding them up",
+        "shows the server average, the share who rated and the subject that keeps coming up",
+        "shows a dash, no share and no suggestion when there is nothing to count",
+        "opens on what needs a reply, saves the suggestion and keeps the review on screen as answered",
+        "sends what staff wrote instead, and nothing empty",
+        "offers no reply without a customer, no WhatsApp without a number, and no action to a reader",
+        "switches the filter, and says when nothing is waiting",
+        "gives it to the person picked and then says who has it",
+        "offers it on an older low review in the list too, once each"
       ],
-      "caseCount": 5,
+      "caseCount": 9,
       "touches": [],
       "touchesRoles": [
-        "owner"
+        "manager",
+        "owner",
+        "superadmin"
       ]
     },
     {
@@ -32380,6 +32432,25 @@
       ]
     },
     {
+      "id": "TS-PACKAGES-CONTRACT-TEST-REVIEWS-TEST-TS",
+      "file": "packages/contract/test/reviews.test.ts",
+      "kind": "CONTRACT",
+      "surface": "contract",
+      "describes": [
+        "topReviewTopic",
+        "the wording"
+      ],
+      "cases": [
+        "counts a review once however often it names the subject, in either language",
+        "says nothing from too few reviews, too few mentions, or words that only look alike",
+        "thanks or apologises by first name, and copes with none",
+        "names the job in the request for a rating"
+      ],
+      "caseCount": 4,
+      "touches": [],
+      "touchesRoles": []
+    },
+    {
       "id": "TS-PACKAGES-CONTRACT-TEST-STAGE-GATES-TEST-TS",
       "file": "packages/contract/test/stage-gates.test.ts",
       "kind": "CONTRACT",
@@ -42500,11 +42571,10 @@
         "counts a filed review and places it on its own star",
         "moves the average toward a filed rating, computed over every row and not a page",
         "does not count a blank comment as a comment",
-        "states that replies are not tracked rather than reporting a response rate of zero",
         "is readable by an advisor, who already lists the reviews",
         "is refused to a customer, who holds no crm:v"
       ],
-      "caseCount": 7,
+      "caseCount": 6,
       "touches": [
         {
           "method": "GET",
@@ -64861,6 +64931,111 @@
         "frontdesk",
         "technician",
         "customer"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-REVIEWS-TEST-TS",
+      "file": "server/tests/reviews.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "the list",
+        "the call to an unhappy customer",
+        "a low rating from the customer",
+        "asking for a rating",
+        "the figures"
+      ],
+      "cases": [
+        "shows who said what about which car, with a draft answer, until staff reply",
+        "asks for no answer where the review names nobody, and counts every review whatever the filter",
+        "drafts nothing for a customer whose details were erased",
+        "writes the draft in English for a customer who chose it",
+        "is for staff who work with customers, inside their own workshop",
+        "goes to one person, due today, and the review says who has it",
+        "makes one call when two people press at once",
+        "refuses somebody who cannot take it, a review of another workshop, and a role without the grant",
+        "tells the managers at once, with the stars and the job and not the words",
+        "happens once, when the invoice for the finished visit is paid in full",
+        "waits for the work to finish when the visit was paid for first",
+        "is not sent to somebody who already rated the visit, or who turned every service message off",
+        "cover the last 90 days, the customers who rated, and the subject that keeps coming up"
+      ],
+      "caseCount": 13,
+      "touches": [
+        {
+          "method": "GET",
+          "path": "/crm/reviews",
+          "norm": "crm/reviews"
+        },
+        {
+          "method": "POST",
+          "path": "/crm/portal-messages",
+          "norm": "crm/portal-messages"
+        },
+        {
+          "method": "GET",
+          "path": "/crm/reviews/callers",
+          "norm": "crm/reviews/callers"
+        },
+        {
+          "method": "POST",
+          "path": "/crm/reviews/${id}/call",
+          "norm": "crm/reviews/*/call"
+        },
+        {
+          "method": "GET",
+          "path": "/crm/tasks",
+          "norm": "crm/tasks"
+        },
+        {
+          "method": "POST",
+          "path": "/portal/customer/reviews",
+          "norm": "portal/customer/reviews"
+        },
+        {
+          "method": null,
+          "path": "/customer-reviews-ratings",
+          "norm": "customer-reviews-ratings"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/invoices/${invoiceId}/payments",
+          "norm": "invoices/*/payments"
+        },
+        {
+          "method": null,
+          "path": "/customer-app/orders",
+          "norm": "customer-app/orders"
+        },
+        {
+          "method": "GET",
+          "path": "/workshop/qc-checklist",
+          "norm": "workshop/qc-checklist"
+        },
+        {
+          "method": "POST",
+          "path": "/jobs/${job.id}/qc-result",
+          "norm": "jobs/*/qc-result"
+        },
+        {
+          "method": "POST",
+          "path": "/jobs/${job.id}/transition",
+          "norm": "jobs/*/transition"
+        },
+        {
+          "method": "GET",
+          "path": "/crm/reports/feedback-summary",
+          "norm": "crm/reports/feedback-summary"
+        }
+      ],
+      "touchesRoles": [
+        "owner",
+        "customer",
+        "technician",
+        "accountant",
+        "superadmin",
+        "qc",
+        "manager"
       ]
     },
     {

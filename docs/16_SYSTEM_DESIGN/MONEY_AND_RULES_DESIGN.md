@@ -8,7 +8,7 @@
 
 # Money and business-rule design
 
-**Status:** GENERATED · **Sources as of:** 2026-12-28
+**Status:** GENERATED · **Sources as of:** 2026-12-29
 
 ## Money is an integer count of halalas
 
@@ -163,6 +163,15 @@ A rule that lives only in a component is a rule a second component will contradi
 | BR-PROMOTIONS-normalizeDiscountCode | Normalizes a typed code for lookup and for storage: trimmed, upper-cased, spaces and dashes removed. `save 10` and `SAVE-10` are the same code. | HELPER | promotions | `promotions.ts` |
 | BR-PROMOTIONS-PERCENT_MAX_BPS | 100 % in basis points. A code cannot be worth more than the document. | CONSTANT | promotions | `promotions.ts` |
 | BR-PROMOTIONS-quoteDiscountCode | What a code is worth right now on a document worth `subtotalHalalas`, or the failure that says why it may not be used. The route stores the `discountHalalas` from here and never a figure the client sent. | HELPER | promotions | `promotions.ts` |
+| BR-REVIEWS-LOW_REVIEW_MAX | A review with this many stars or fewer is a low one. | CONSTANT | reviews | `reviews.ts` |
+| BR-REVIEWS-rateVisitMessage | The notice a customer gets in their app once a finished visit is paid. | HELPER | reviews | `reviews.ts` |
+| BR-REVIEWS-REVIEW_SUMMARY_DAYS | What the page's totals look back over; its heading says «90 days». | CONSTANT | reviews | `reviews.ts` |
+| BR-REVIEWS-REVIEW_TOPIC_MIN_MENTIONS | `REVIEW_TOPIC_MIN_MENTIONS` | CONSTANT | reviews | `reviews.ts` |
+| BR-REVIEWS-REVIEW_TOPIC_MIN_REVIEWS | `REVIEW_TOPIC_MIN_REVIEWS` | CONSTANT | reviews | `reviews.ts` |
+| BR-REVIEWS-REVIEW_TOPIC_SAMPLE | How many reviews below five stars are read, how few are too few to say anything, and how often a subject has to come up. | CONSTANT | reviews | `reviews.ts` |
+| BR-REVIEWS-REVIEW_TOPICS | `REVIEW_TOPICS` | CONSTANT | reviews | `reviews.ts` |
+| BR-REVIEWS-suggestedReviewReply | The first draft of an answer, for staff to send or rewrite. | HELPER | reviews | `reviews.ts` |
+| BR-REVIEWS-topReviewTopic | The subject most of these comments name, or null when there are too few comments or no subject comes up often enough. It counts words and nothing else: whether the customer praised or complained is not judged. | HELPER | reviews | `reviews.ts` |
 | BR-ROTATION-datesBetween | Every date in `[from, to]`, in order. | HELPER | rotation | `rotation.ts` |
 | BR-ROTATION-inclusiveDays | Days in `[from, to]`, both ends included; below 1 when `to` is before `from`. | HELPER | rotation | `rotation.ts` |
 | BR-ROTATION-ROTATION_MAX_CYCLE_DAYS | The longest repeating cycle: eight weeks. | CONSTANT | rotation | `rotation.ts` |

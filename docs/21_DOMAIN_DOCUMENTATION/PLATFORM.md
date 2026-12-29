@@ -12,7 +12,7 @@
 
 # Domain — Administration and platform
 
-**Status:** GENERATED · **Capability:** CAP-PLATFORM · **Sources as of:** 2026-12-28
+**Status:** GENERATED · **Capability:** CAP-PLATFORM · **Sources as of:** 2026-12-29
 
 ## Purpose and scope
 
@@ -205,7 +205,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | PUT | `/api/v1/job-timer/settings` | settings:e | explicit | — | 2 |
 | GET | `/api/v1/notification-preferences` | — | explicit | — | 1 |
 | PUT | `/api/v1/notification-preferences/:category` | — | explicit | — | 1 |
-| GET | `/api/v1/notifications` | dashboard:? | generated | — | 9 |
+| GET | `/api/v1/notifications` | dashboard:? | generated | — | 10 |
 | POST | `/api/v1/notifications` | dashboard:? | generated | — | 5 |
 | DELETE | `/api/v1/notifications/:id` | dashboard:? | generated | — | 3 |
 | GET | `/api/v1/notifications/:id` | dashboard:? | generated | — | 6 |

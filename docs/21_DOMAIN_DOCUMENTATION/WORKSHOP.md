@@ -267,11 +267,11 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/jobs/:id/issued-parts` | jobcards:v | explicit | — | 1 |
 | GET | `/api/v1/jobs/:id/notes` | jobcards:v | explicit | — | 1 |
 | POST | `/api/v1/jobs/:id/notes` | jobcards:e | explicit | — | 1 |
-| POST | `/api/v1/jobs/:id/qc-result` | jobcards:a | explicit | — | 3 |
+| POST | `/api/v1/jobs/:id/qc-result` | jobcards:a | explicit | — | 4 |
 | GET | `/api/v1/jobs/:id/repair-guides` | jobcards:v | explicit | — | 2 |
 | GET | `/api/v1/jobs/:id/repair-guides/:guideId` | jobcards:v | explicit | — | 1 |
 | PUT | `/api/v1/jobs/:id/repair-guides/:guideId/steps/:key` | jobcards:e | explicit | — | 1 |
-| POST | `/api/v1/jobs/:id/transition` | jobcards:e | explicit | — | 29 |
+| POST | `/api/v1/jobs/:id/transition` | jobcards:e | explicit | — | 30 |
 | GET | `/api/v1/jobs/:id/work-lines` | jobcards:v | explicit | — | 6 |
 | POST | `/api/v1/jobs/:id/work-lines/:lineId/done` | jobcards:e | explicit | — | 3 |
 | POST | `/api/v1/jobs/:id/work-lines/:lineId/undone` | jobcards:e | explicit | — | 1 |
@@ -386,7 +386,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/workshop/blocked-work` | jobcards:v | explicit | — | 2 |
 | GET | `/api/v1/workshop/check-in-policy` | jobcards:v | explicit | — | 1 |
 | GET | `/api/v1/workshop/checklists/summary` | jobcards:v | explicit | — | 2 |
-| GET | `/api/v1/workshop/qc-checklist` | jobcards:v | explicit | — | 3 |
+| GET | `/api/v1/workshop/qc-checklist` | jobcards:v | explicit | — | 4 |
 | GET | `/api/v1/workshop/qc/results` | jobcards:v | explicit | — | 2 |
 | GET | `/api/v1/workshop/qc/summary` | jobcards:v | explicit | — | 1 |
 | GET | `/api/v1/workshop/service-templates/summary` | estimates:v | explicit | — | 1 |
