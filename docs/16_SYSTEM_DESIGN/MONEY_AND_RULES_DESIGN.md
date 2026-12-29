@@ -8,7 +8,7 @@
 
 # Money and business-rule design
 
-**Status:** GENERATED · **Sources as of:** 2026-12-28
+**Status:** GENERATED · **Sources as of:** 2026-12-29
 
 ## Money is an integer count of halalas
 
@@ -217,6 +217,10 @@ A rule that lives only in a component is a rule a second component will contradi
 | BR-TRANSITIONS-checkTransition | The one transition guard. Checks, in order: the target is a known state; the current state is known (a legacy or corrupt row fails closed — nothing may move from a state the table does not recognise); same-state handling; the edit whitelist; the table. | GUARD | transitions | `transitions.ts` |
 | BR-TRANSITIONS-isTerminalStatus | A declared state with no way out. | HELPER | transitions | `transitions.ts` |
 | BR-TRANSITIONS-isTransitionAllowed | `true` iff the table lists `to` among `from`'s targets. No same-state allowance: a state never lists itself. | HELPER | transitions | `transitions.ts` |
+| BR-VEHICLE-LINKS-JOB_VEHICLE_REQUIRED | Asked when a job card is opened with neither a vehicle picked from the register nor a plate. A card opened from a booking is not asked: it takes what the booking knows, and is marked until it is linked. | CONSTANT | vehicle-links | `vehicle-links.ts` |
+| BR-VEHICLE-LINKS-JOB_VEHICLE_REQUIRED_AR | `JOB_VEHICLE_REQUIRED_AR` | CONSTANT | vehicle-links | `vehicle-links.ts` |
+| BR-VEHICLE-LINKS-VEHICLE_OWNER_REQUIRED | Asked when staff add a vehicle. A customer adding their own car is its owner already, and an import may bring a car whose owner is not known. | CONSTANT | vehicle-links | `vehicle-links.ts` |
+| BR-VEHICLE-LINKS-VEHICLE_OWNER_REQUIRED_AR | `VEHICLE_OWNER_REQUIRED_AR` | CONSTANT | vehicle-links | `vehicle-links.ts` |
 | BR-WORKSHOP-checkAssignmentResponse | Rejecting an assignment, or asking for a change, needs a reason. Accepting does not: the acceptance *is* the answer. For the other two the reason is the whole content of the response — the assigner's next move (reassign, or answer the question) is decided by it — so a blank or whitespace-only reason is refused here rather than stored as an empty string. The column carries the same rule as a CHECK, so a reason cannot be lost by a path that skips this function. | GUARD | workshop | `workshop.ts` |
 | BR-WORKSHOP-checkBayFree | `checkBayFree` | GUARD | workshop | `workshop.ts` |
 | BR-WORKSHOP-checkCheckInPolicy | Whether `checkin → inspection` may proceed under this garage's policy. Three of the four flags gate the move: - `conditionLog` — the walkaround must have been recorded at all. A condition log with no photo yet still counts as logged; that is what makes it a different switch from the next one. - `requirePhoto` — that walkaround must carry at least one photo. The stricter of the two, and a garage may run either alone. - `lateArrivalApproval` — a car more than `LATE_ARRIVAL_GRACE_MINUTES` past its booked start may only be checked in by someone with approve authority. `addOnSuggestions` is deliberately not a gate: the decision it records ("whether the check-in offers add-on suggestions") is an offer the receiver may decline on the customer's behalf, so blocking a vehicle on it would invent a rule the owner was never asked for. It drives what the check-in screen shows, and is listed here so the shape stays the policy's shape. | GUARD | workshop | `workshop.ts` |

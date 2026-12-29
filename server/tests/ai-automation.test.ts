@@ -6,6 +6,7 @@ import { and, eq } from 'drizzle-orm'
 import { withAuthPlane } from '../src/auth/context'
 import { auditLog, automationRuns, jobCards, notifications, parts, requisitions, users } from '../src/db/schema'
 import { SEED, startHarness, type Harness } from './harness'
+import { testPlate } from './plates'
 
 let harness: Harness
 let owner: string
@@ -31,7 +32,7 @@ function send(method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE', url: string, 
 }
 
 async function createJob(service: string, customerName = 'Automation Customer') {
-  const response = await send('POST', '/jobs', manager, { customerName, vehicleLabel: 'Test Car', service })
+  const response = await send('POST', '/jobs', manager, { customerName, vehiclePlate: testPlate(), vehicleLabel: 'Test Car', service })
   expect(response.statusCode).toBe(201)
   await harness.app.automation.drain()
   return response.json()._id as string

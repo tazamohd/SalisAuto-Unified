@@ -24,6 +24,7 @@ export const VIEWS: readonly [VehicleView, string][] = LIVE
       ['due', 'Service due'],
       ['papers', 'Docs expiring'],
       ['fleet', 'Fleet'],
+      ['ownerless', 'No owner on record'],
       ['inactive', 'Inactive'],
     ]
   : [
@@ -75,6 +76,7 @@ export function useVehicleFigures(): VehicleFigures {
       due: count(live?.serviceDue),
       papers: count(live?.papersExpiring),
       fleet: count(live?.fleet),
+      ownerless: count(live?.ownerless),
       inactive: count(live?.inactive),
     },
     live,

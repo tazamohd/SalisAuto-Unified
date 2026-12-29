@@ -44,6 +44,7 @@ import { MAX_RECOVERY_ATTEMPTS } from '../src/ai/automation'
 import { aiOrgSettings, automationEvents, automationRules, automationRuns, jobCards } from '../src/db/schema'
 import type { Principal } from '../src/db/tenant'
 import { SEED, startHarness, type Harness } from './harness'
+import { testPlate } from './plates'
 
 let harness: Harness
 let manager: string
@@ -113,7 +114,7 @@ async function notifyRule(name: string): Promise<string> {
 }
 
 async function createJob(customerName: string, vehicleLabel: string): Promise<string> {
-  const response = await send('POST', '/jobs', manager, { customerName, vehicleLabel, service: 'ac_service' })
+  const response = await send('POST', '/jobs', manager, { customerName, vehiclePlate: testPlate(), vehicleLabel, service: 'ac_service' })
   expect(response.statusCode, response.body).toBe(201)
   return response.json()._id as string
 }
@@ -244,7 +245,7 @@ describe('the automation outbox', () => {
     try {
       const response = await send('POST', '/jobs', manager, {
         customerName: 'Refused Customer',
-        vehicleLabel: 'Refused Car',
+        vehiclePlate: testPlate(), vehicleLabel: 'Refused Car',
         service: 'ac_service',
       })
       /* Not "created": a 2xx promises a durable outbox row, and there is none. */

@@ -12,13 +12,15 @@ import { arabic, renderWithProviders } from '../helpers/render'
 const h = vi.hoisted(() => ({
   created: [] as { key: string; input: Record<string, unknown> }[],
   updated: [] as Record<string, unknown>[],
+  owner: { _id: '01HQ8ZK3M4N5P6R7S8T9V0WXYZ', _version: 1, name: 'Ahmed Al-Rashid', phone: '+966 55 210 4471' },
 }))
 
 vi.mock('@/data/repository', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@/data/repository')>()
   const collection = (key: string) => ({
     async list() {
-      return { rows: [], page: { page: 1, pageSize: 25, total: 0, totalPages: 1 } }
+      const rows = key === 'customers' ? [h.owner] : []
+      return { rows, page: { page: 1, pageSize: 25, total: rows.length, totalPages: 1 } }
     },
     async create(input: Record<string, unknown>) {
       h.created.push({ key, input })
@@ -64,7 +66,11 @@ const FORMS = [
     role: 'owner',
     node: <VehicleFormModal open onClose={nothing} />,
     open: () => undefined,
-    fill: () => setField('makeModel', 'Toyota Camry'),
+    fill: async () => {
+      setField('makeModel', 'Toyota Camry')
+      await waitFor(() => expect(document.querySelector(`[name="ownerRef"] option[value="${h.owner._id}"]`)).not.toBeNull())
+      setField('ownerRef', h.owner._id)
+    },
   },
   {
     name: 'the new job card',
@@ -177,8 +183,8 @@ describe.each(FORMS)('$name', (form) => {
 
 describe('a plate that is already saved', () => {
   const saved = {
-    _id: '01HQ8ZK3M4N5P6R7S8T9V0WXY1', _version: 1, plate: 'AUDIT 0001', make: 'Toyota Camry', owner: '',
-    mileage: '0 km', mileageKm: 0, last: null, status: 'active', customerId: null, vin: null,
+    _id: '01HQ8ZK3M4N5P6R7S8T9V0WXY1', _version: 1, plate: 'AUDIT 0001', make: 'Toyota Camry', owner: h.owner.name,
+    mileage: '0 km', mileageKm: 0, last: null, status: 'active', customerId: h.owner._id, vin: null,
   } as never
 
   it('does not stop another field of the car being changed', async () => {

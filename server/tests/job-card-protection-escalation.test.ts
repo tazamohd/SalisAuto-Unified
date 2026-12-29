@@ -25,6 +25,7 @@ import type { NotificationEvent } from '../src/notifications/notify'
 import { createMockPushTransport } from '../src/notifications/push'
 import { moveJobStage } from '../src/modules/stage-gates/stage-gates.service'
 import { SEED, startHarness, type Harness } from './harness'
+import { testPlate } from './plates'
 
 let harness: Harness
 
@@ -192,7 +193,7 @@ describe('the stage clock', () => {
   it('starts when a card opens', async () => {
     const res = await call('POST', '/jobs', tokens.owner!, {
       customerName: 'Clock Fixture',
-      vehicleLabel: 'Kia Sportage 2022',
+      vehiclePlate: testPlate(), vehicleLabel: 'Kia Sportage 2022',
       service: 'repair',
       stage: 'checkin',
       status: 'pending',

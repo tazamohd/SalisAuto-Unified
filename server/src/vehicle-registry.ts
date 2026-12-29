@@ -40,6 +40,8 @@
  *    makes the booking's customer that car's owner: otherwise anyone could book
  *    with an ownerless car's plate and, once the counter opened the card, see
  *    that car's VIN and history in their portal. The counter sets the owner.
+ *    A car the booking's plate adds to the register starts without one for the
+ *    same reason, and the vehicles list shows it as «No owner».
  */
 import { ulid } from 'ulid'
 import { and, desc, eq, inArray, isNull, ne, or, sql } from 'drizzle-orm'
@@ -47,12 +49,17 @@ import {
   normalizeSaudiPlate,
   PLATE_FORMAT_REFUSAL,
   PLATE_FORMAT_REFUSAL_AR,
+  JOB_VEHICLE_REQUIRED,
+  JOB_VEHICLE_REQUIRED_AR,
+  jobNamesVehicle,
   saudiPlateKeys,
+  VEHICLE_OWNER_REQUIRED,
+  VEHICLE_OWNER_REQUIRED_AR,
 } from '@salis/contract/rules'
 import { plateKey } from '@salis/contract'
-import { vehicles } from './db/schema'
+import { customers, vehicles } from './db/schema'
 import type { Principal, Tx } from './db/tenant'
-import { ApiError, notFound } from './http/errors'
+import { ApiError, badRequest, notFound } from './http/errors'
 import { hasPermission } from './security/permissions'
 import { writeAudit } from './audit/audit'
 
@@ -175,6 +182,45 @@ export async function visitPlateToSave(
   return acceptPlate(plate, other, field, async () => (await findVehicleByPlate(tx, plate)) !== null)
 }
 
+/** The owner columns of a vehicle staff save (audit C7).
+ *
+ *  A new vehicle needs a customer as its owner. An edit may leave the owner
+ *  out: a car that already has none can still have its mileage or status
+ *  corrected, and the form is what asks for the owner then. The customer is
+ *  read under the caller's RLS, and gives the name shown in the lists when the
+ *  caller sent none. */
+export async function vehicleOwnerToSave(
+  tx: Tx,
+  value: Record<string, unknown>,
+  existing: Record<string, unknown> | null,
+): Promise<{ ownerName?: string }> {
+  const customerId = typeof value.customerId === 'string' ? value.customerId : null
+  if (!customerId) {
+    if (existing) return {}
+    throw new ApiError('bad_request', VEHICLE_OWNER_REQUIRED, {
+      field: 'customerId',
+      messages: { en: VEHICLE_OWNER_REQUIRED, ar: VEHICLE_OWNER_REQUIRED_AR },
+    })
+  }
+  if (existing?.customerId === customerId) return {}
+  const [owner] = await tx
+    .select({ name: customers.name })
+    .from(customers)
+    .where(and(eq(customers.id, customerId), isNull(customers.deletedAt)))
+    .limit(1)
+  if (!owner) throw badRequest('No such customer in this organization.', 'customerId')
+  return value.ownerName ? {} : { ownerName: owner.name }
+}
+
+/** Refuses a new job card that names no vehicle at all (audit W11). */
+export function assertJobNamesVehicle(card: { vehicleId?: unknown; vehiclePlate?: unknown }): void {
+  if (jobNamesVehicle(card)) return
+  throw new ApiError('bad_request', JOB_VEHICLE_REQUIRED, {
+    field: 'vehiclePlate',
+    messages: { en: JOB_VEHICLE_REQUIRED, ar: JOB_VEHICLE_REQUIRED_AR },
+  })
+}
+
 export interface JobVehicleInput {
   vehicleId?: string | null
   vehiclePlate?: string | null
@@ -208,7 +254,8 @@ export async function resolveJobVehicle(
     vehicle = await findVehicleByPlate(tx, plate)
     if (!vehicle) {
       if (!hasPermission(principal, 'vehicles', 'c')) return null
-      return registerVehicle(tx, principal, { ...input, vehiclePlate: plate })
+      const owner = options.adoptOwner === false ? { customerId: null } : {}
+      return registerVehicle(tx, principal, { ...input, ...owner, vehiclePlate: plate })
     }
   }
   if (options.adoptOwner !== false) {

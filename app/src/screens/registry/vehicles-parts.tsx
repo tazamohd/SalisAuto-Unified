@@ -98,6 +98,20 @@ export function VehicleTags({ vehicle }: { vehicle: Vehicle }) {
   )
 }
 
+/** Whose car it is. One with no customer behind it says so, with the name that
+ *  was typed or imported for it, if any, beside the notice. The demo rows carry
+ *  no link at all, so nothing is claimed about them. */
+export function OwnerName({ vehicle }: { vehicle: Vehicle }) {
+  const { t } = usePreferences()
+  if (vehicle.customerId !== null) return <>{derived(vehicle.owner)}</>
+  return (
+    <span className="inline-flex flex-wrap items-center gap-1.5">
+      <StatusChip tone="attention">{t('No owner on record')}</StatusChip>
+      {vehicle.owner ? <bdi className="text-muted">{vehicle.owner}</bdi> : null}
+    </span>
+  )
+}
+
 /** The phone board's card: model and plate, owner and odometer, then the next
  *  service and the tags. The whole card opens the vehicle (the table's row
  *  click). */
@@ -110,7 +124,7 @@ export function VehicleCard({ vehicle }: { vehicle: Vehicle }) {
         <PlateTag plate={vehicle.plate} className="border-2 border-heading text-[13px]" />
       </span>
       <span className="text-xs text-muted">
-        {derived(vehicle.owner)}
+        <OwnerName vehicle={vehicle} />
         {' · '}
         <span dir="ltr" className="font-mono">{derived(vehicle.mileage)}</span>
       </span>

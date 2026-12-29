@@ -21,6 +21,7 @@ import { runApprovalReminderTick } from '../src/jobs/approval-link-reminders'
 import { SEED } from './harness'
 import { APPROVAL_BASE, startLiveSms, type LiveSms } from './live-sms-fixture'
 import { recordBefore } from './stage-records'
+import { testPlate } from './plates'
 
 let sms: LiveSms
 let advisor: string
@@ -84,7 +85,7 @@ async function quoted(): Promise<Quote> {
   const customerName = `Text flow ${ulid()}`
   const customer = await ok<{ _id: string }>(send('POST', '/customers', { name: customerName, phone }, advisor), 201)
   const card = { customerId: customer._id, customerName, vehicleLabel: 'Toyota Camry 2022' }
-  const job = await ok<{ _id: string }>(send('POST', '/jobs', { ...card, service: 'repair' }, advisor), 201)
+  const job = await ok<{ _id: string }>(send('POST', '/jobs', { ...card, vehiclePlate: testPlate(), service: 'repair' }, advisor), 201)
   // Each stage's own records are made first: the intake, then a result on every inspection point.
   for (const to of ['inspection', 'estimate']) {
     const records = await recordBefore(sms.harness.app, advisor, job._id, to)

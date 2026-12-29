@@ -8,6 +8,7 @@ import postgres from 'postgres'
 import { ulid } from 'ulid'
 import { startHarness, type Harness } from './harness'
 import { recordBefore, recordInspection } from './stage-records'
+import { testPlate } from './plates'
 
 let harness: Harness
 let admin: ReturnType<typeof postgres>
@@ -33,7 +34,7 @@ const auditOf = (jobId: string, action: string) => admin<{ actor_id: string; rea
   where entity = 'job_card' and entity_id = ${jobId} and action = ${action} order by id`
 
 async function openCard(extra: Record<string, unknown> = {}): Promise<string> {
-  const body = { customerName: `Gate customer ${ulid()}`, vehicleLabel: 'Toyota Camry 2022', service: 'repair', ...extra }
+  const body = { customerName: `Gate customer ${ulid()}`, vehiclePlate: testPlate(), vehicleLabel: 'Toyota Camry 2022', service: 'repair', ...extra }
   const created = await send('POST', '/jobs', owner, body)
   expect(created.statusCode, created.body).toBe(201)
   return (created.json() as { _id: string })._id

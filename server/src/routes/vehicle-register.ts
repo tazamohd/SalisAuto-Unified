@@ -6,8 +6,8 @@
  *  Both need `vehicles:v`, which also covers a vehicle's reminders and papers.
  *  The rest follows the grant that owns it: whose car it is `customers:v`,
  *  visits and the shop `jobcards:v`, today's booking `appointments:v`. Without
- *  the grant the value is null, and the two views built on one (`fleet`,
- *  `shop`) are refused. A technician's scope holds only their own cards, so for
+ *  the grant the value is null, and the views built on one (`fleet`,
+ *  `ownerless`, `shop`) are refused. A technician's scope holds only their own cards, so for
  *  them these are unknown rather than "no". Staff only: a customer reads their
  *  own cars in the portal.
  *
@@ -57,7 +57,8 @@ export function registerVehicleRegisterRoutes(app: FastifyInstance, deps: Vehicl
       throw badRequest(issue?.message ?? 'Invalid list query.', issue?.path.join('.'))
     }
     const sight = sightOf(principal)
-    if ((parsed.data.view === 'fleet' && !sight.owners) || (parsed.data.view === 'shop' && !sight.visits)) {
+    const { view } = parsed.data
+    if (((view === 'fleet' || view === 'ownerless') && !sight.owners) || (view === 'shop' && !sight.visits)) {
       throw forbidden({
         en: 'Your role cannot narrow the vehicle list this way.',
         ar: 'لا يتيح دورك تصفية قائمة المركبات بهذه الطريقة.',
