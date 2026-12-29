@@ -52,6 +52,7 @@ import {
   userSessions,
   users,
   vehicles,
+  vehicleParties,
 } from '../../db/schema'
 import type { Tx } from '../../db/tenant'
 import {
@@ -190,7 +191,9 @@ async function planIds(
  *  **Cleared:** `name`, `phone`, `email`, `notes` — the four columns that
  *  identify the person. The phone carries `'anon:' || id` rather than a
  *  constant, because `customers_org_phone_idx` is UNIQUE per tenant and a
- *  constant would abort the run on the second row.
+ *  constant would abort the run on the second row. Their name on a vehicle's
+ *  roles (`vehicle_parties.party_name`) goes with it: a car they sold is no
+ *  longer filed under them, so `vehicle_owner` would not reach that copy.
  *
  *  **Kept:** the row itself, `vehicle_count`, `total_spent_halalas`,
  *  `last_visit_at` and the branch. They are the workshop's own operating
@@ -254,8 +257,18 @@ export const customerContactEraser: DataClassEraser = {
           .select()
           .from(customers)
           .where(inArray(customers.id, [...plan.sourceIds])),
-      anonymise: (ids, orgId) =>
-        tx
+      anonymise: async (ids, orgId) => {
+        await tx
+          .update(vehicleParties)
+          .set({ partyName: null })
+          .where(
+            and(
+              eq(vehicleParties.orgId, orgId),
+              eq(vehicleParties.partyType, 'customer'),
+              inArray(vehicleParties.partyId, ids),
+            ),
+          )
+        return tx
           .update(customers)
           .set({
             name: 'Erased customer',
@@ -263,7 +276,8 @@ export const customerContactEraser: DataClassEraser = {
             email: null,
             notes: null,
           })
-          .where(and(eq(customers.orgId, orgId), inArray(customers.id, ids))),
+          .where(and(eq(customers.orgId, orgId), inArray(customers.id, ids)))
+      },
     })
   },
 }

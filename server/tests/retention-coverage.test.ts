@@ -116,6 +116,10 @@ async function seedSubject(): Promise<Seeded> {
       insert into vehicles (id, org_id, branch_id, plate, make_model, customer_id, owner_name, vin)
       values (${vehicleId}, ${SEED.orgId}, ${SEED.mainBranchId}, ${plate}, 'Toyota Camry',
               ${customerId}, ${SUBJECT_NAME}, ${`ZZYZXVIN${customerId.slice(-8)}`})`)
+    /* Their ended role on a car, as a transfer to a new owner leaves it. */
+    await tx.execute(sql`
+      insert into vehicle_parties (id, org_id, branch_id, vehicle_id, party_type, party_id, party_name, role, active)
+      values (${ulid()}, ${SEED.orgId}, ${SEED.mainBranchId}, ${vehicleId}, 'customer', ${customerId}, ${SUBJECT_NAME}, 'legal_owner', false)`)
 
     await tx.execute(sql`
       insert into job_cards (id, org_id, branch_id, code, customer_id, customer_name, vehicle_id, vehicle_label, service, status)

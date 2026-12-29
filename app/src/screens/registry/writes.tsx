@@ -38,12 +38,15 @@ export function asPatch<TRow>(values: object): Partial<TRow> {
  *  The API sends `error.field` for anything its Zod guard refuses. It does not
  *  send one for a unique-constraint conflict — a duplicate phone, plate or VIN
  *  arrives as a 409 with "That value is already in use." and no field — so that
- *  one lands on the form rather than on the control that caused it. */
-export function serverFieldError(cause: unknown): ServerValidationError | undefined {
+ *  one lands on the form rather than on the control that caused it.
+ *
+ *  `wording` replaces the server's English when the caller has it in the
+ *  reader's language. */
+export function serverFieldError(cause: unknown, wording?: string): ServerValidationError | undefined {
   if (!(cause instanceof RepositoryError) || !cause.field) return undefined
   // `a.b` paths come from nested bodies; the form addresses top-level controls.
   const field = cause.field.split('.')[0]
-  return new ServerValidationError({ [field]: cause.message })
+  return new ServerValidationError({ [field]: wording ?? cause.message })
 }
 
 /** A column the server derives and a freshly-created row does not carry yet.
