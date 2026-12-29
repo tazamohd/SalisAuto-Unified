@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1490,
-    "cases": 14221,
+    "suites": 1493,
+    "cases": 14228,
     "byKind": {
       "INVENTORY_INTEGRITY": 516,
       "ACCESSIBILITY": 22,
       "E2E": 1010,
       "FINANCIAL_INTEGRITY": 1031,
       "SECURITY": 366,
-      "UNIT_OR_API": 10449,
+      "UNIT_OR_API": 10456,
       "DATA_FIDELITY": 27,
       "CONTRACT": 800
     }
@@ -1711,6 +1711,11 @@
           "method": null,
           "path": "/book-appointment",
           "norm": "book-appointment"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/service-bays",
+          "norm": "service-bays"
         },
         {
           "method": null,
@@ -8780,6 +8785,23 @@
       "touchesRoles": []
     },
     {
+      "id": "TS-APP-TESTS-APPOINTMENT-BAY-PICKER-SUBMIT-TEST-TSX",
+      "file": "app/tests/appointment-bay-picker-submit.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "AppointmentForm bay selector"
+      ],
+      "cases": [
+        "offers the active service bays as a select, hides blocked bays, and submits bay name + id"
+      ],
+      "caseCount": 1,
+      "touches": [],
+      "touchesRoles": [
+        "owner"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-AUTH-404-MAINTENANCE-TEST-TSX",
       "file": "app/tests/auth-404-maintenance.test.tsx",
       "kind": "UNIT_OR_API",
@@ -10860,6 +10882,23 @@
       "touches": [],
       "touchesRoles": [
         "frontdesk"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-APPOINTMENT-RESCHEDULE-CARRIES-TEST-TSX",
+      "file": "app/tests/component/appointment-reschedule-carries.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "AppointmentForm rescheduling"
+      ],
+      "cases": [
+        "sends the new date and time without a status, keeping the assigned technician and booking details"
+      ],
+      "caseCount": 1,
+      "touches": [],
+      "touchesRoles": [
+        "owner"
       ]
     },
     {
@@ -27637,6 +27676,31 @@
       "caseCount": 1,
       "touches": [],
       "touchesRoles": [
+        "owner"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-SAVE-FAILURE-ROLLBACK-TEST-TSX",
+      "file": "app/tests/save-failure-rollback.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "useCreate when the server refuses",
+        "the payroll runs when the server refuses a new draft",
+        "the bookings list",
+        "StatusPill"
+      ],
+      "cases": [
+        "leaves every list unchanged, surfaces the error, and adds the row once on retry",
+        "keeps the dialog open and the list unchanged, shows why, and creates the run on retry",
+        "shows a booking that has no status with a dash instead of taking the screen down",
+        "shows a dash for a missing status instead of taking the screen down",
+        "still labels a real status"
+      ],
+      "caseCount": 5,
+      "touches": [],
+      "touchesRoles": [
+        "hr",
         "owner"
       ]
     },

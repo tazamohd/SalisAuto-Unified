@@ -170,7 +170,11 @@ describe('BookAppointment: the suggestion', () => {
     const card = await screen.findByRole('region', { name: 'Suggestion only' })
     expect(card).toHaveTextContent('Bay 2 · Nawaf — free for the whole visit')
     await user.click(within(card).getByRole('button', { name: 'Use this suggestion' }))
-    expect(screen.getByLabelText(/^Bay/)).toHaveValue('Bay 2')
+    /* The Bay field is the shared picker: its value is the bay row's identity,
+       and the chosen option names Bay 2. */
+    const baySelect = screen.getByLabelText(/^Bay/)
+    expect(baySelect).toHaveValue(idOf('serviceBays', 'name', 'Bay 2'))
+    expect(baySelect).toHaveDisplayValue(/Bay 2/)
     expect(screen.getByLabelText(/^Technician/)).toHaveValue(idOf('technicians', 'name', 'Nawaf'))
     expect(screen.getByLabelText(/^Technician/)).toHaveFocus()
     expect(screen.queryByRole('region', { name: 'Suggestion only' })).toBeNull()

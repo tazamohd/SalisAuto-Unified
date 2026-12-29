@@ -44,6 +44,7 @@ import { BookingCustomer, customerSearchTerm, type PickedVehicle } from './Booki
 import { BOOKING_REMINDERS, BookingReminders, reminderAhead, type ReminderChoice } from './BookingReminders'
 import { BookingPageLayout } from './BookingPageLayout'
 import { BookingSlots } from './BookingSlots'
+import { BayPicker } from '@/components/appointments/BayPicker'
 import { ServiceTiles } from './ServiceTiles'
 import { bookableServices, serviceTotals } from './booking-services'
 import { guessJobService, JOB_PRIORITY_OPTIONS, JOB_SERVICE_OPTIONS } from './job-service'
@@ -277,17 +278,16 @@ export function AppointmentForm({
       .filter((option) => option.value)
   }, [technicians.data])
 
-  const bayOptions = useMemo<FieldOption[]>(() => {
-    const rows = (bays.data ?? []) as readonly ServiceBayRow[]
-    return rows.filter((bay) => bay.status === 'active').map((bay) => ({ value: bay.name, label: bay.name, hint: bay.code }))
-  }, [bays.data])
-
   /* What the page's time grid and bay suggestion choose from. */
   const bookableBays = useMemo(
     () =>
       ((bays.data ?? []) as readonly ServiceBayRow[])
         .filter((bay) => bay.status === 'active')
-        .map((bay) => ({ name: bay.name, label: language === 'ar' && bay.nameAr ? bay.nameAr : bay.name })),
+        .map((bay) => ({
+          id: bay._id ?? bay.id,
+          name: bay.name,
+          label: language === 'ar' && bay.nameAr ? bay.nameAr : bay.name,
+        })),
     [bays.data, language],
   )
   const roster = useMemo(
@@ -657,17 +657,7 @@ export function AppointmentForm({
     <Field name="notes" label="Notes" kind="textarea" rows={3} placeholder="Example: a noise from the front" />
   )
 
-  const bayField = bayPicker ?? (
-    <Field
-      name="bay"
-      label="Bay"
-      kind="combobox"
-      required
-      options={bayOptions}
-      placeholder={bayOptions[0]?.label ?? 'Bay 1'}
-      hint={bayOptions.length === 0 && !bays.isLoading ? 'No bays set up yet — type the bay name.' : undefined}
-    />
-  )
+  const bayField = bayPicker ?? <BayPicker />
   const durationField = <Field name="durationMins" label="Duration" kind="number" unit="min" min={5} required />
 
   const technicianField = (

@@ -51,8 +51,10 @@ const STATUS_LABEL: Record<string, string> = {
   'no-show': 'No Show',
 }
 
-function filterLabel(option: string): string {
-  return option === 'all' ? 'All' : (STATUS_LABEL[option] ?? option[0].toUpperCase() + option.slice(1))
+/** A row with no status reads as a dash rather than taking the list down. */
+function filterLabel(option: string | null | undefined): string {
+  if (!option) return '—'
+  return option === 'all' ? 'All' : (STATUS_LABEL[option] ?? option[0]!.toUpperCase() + option.slice(1))
 }
 
 /** One technician the workshop can hand a car to. */
@@ -222,11 +224,11 @@ export function Appointments() {
     setPage(1)
   }
 
-  const statusBadge = (value: string) => {
-    const tone = toneOf(value)
+  const statusBadge = (value: string | null | undefined) => {
+    const tone = toneOf(value ?? '')
     return (
       <StatusChip tone={tone} icon={tone === 'attention' ? <Icon name="AlertTriangle" size={12} /> : undefined}>
-        {t(STATUS_LABEL[value] ?? filterLabel(value))}
+        {t(filterLabel(value))}
       </StatusChip>
     )
   }
