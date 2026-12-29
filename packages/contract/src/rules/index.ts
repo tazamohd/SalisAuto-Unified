@@ -30,6 +30,7 @@ export * from './promotions'
 /* -- end MM-11 -- */
 /* -- CC-08: customer service-move notifications and live ETA -- */
 export * from './service-tracking'
+export * from './reviews'
 /* -- end CC-08 -- */
 /* -- GL-10: tool requests, late returns and service intervals -- */
 export * from './tools'

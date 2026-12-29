@@ -9,6 +9,7 @@
  *  body that tried to name somebody else is a 400 before it reaches them. */
 import { z } from 'zod'
 import { email, halalas, ulid } from '../primitives'
+import { PORTAL_MESSAGE_MAX } from '../rules/reviews'
 
 /** A phone number as a person types it: digits with optional `+`, spaces,
  *  hyphens and parentheses. Seven to twenty digits — the length of any real
@@ -121,7 +122,7 @@ export const portalCustomerSummaryCounts = z.object({
 export type PortalCustomerSummaryCounts = z.infer<typeof portalCustomerSummaryCounts>
 
 /** A message body, trimmed, never empty. */
-const messageBody = z.string().trim().min(1, 'a message cannot be empty').max(2000)
+const messageBody = z.string().trim().min(1, 'a message cannot be empty').max(PORTAL_MESSAGE_MAX)
 
 /** `POST /portal/customer/messages` — a customer writing to the workshop,
  *  optionally about one of their own reviews or job cards. */
