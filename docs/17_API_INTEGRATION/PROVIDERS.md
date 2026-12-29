@@ -57,6 +57,7 @@ Code: `server/src/integrations/payments.ts` (the adapter), `server/src/routes/pa
   - `mode: "hosted"` opens a Moyasar invoice and returns its payment page URL.
   - `mode: "token"` charges a token that the browser created with Moyasar.js and the **publishable** key. It returns the 3-D Secure URL.
 - **Row first, then gateway.** A `gateway_payments` row (`initiated`) is written before Moyasar is called, so every webhook and callback has something to reconcile against.
+- **A token charge is sent with a `given_id`.** One UUID per `gateway_payments` row, derived from the row's id, so sending the request again cannot make a second payment. A timeout, a dropped reply or a 5xx is sent once more with the same id; if that is not answered either, the row stays open for the webhook. Details: `docs/gov-access/online-payment.md`. Tested against the local mock only.
 - **Capture happens once and is re-verified.** The webhook and `POST /gateway-payments/:id/confirm` (called by the app when the browser returns to `PAYMENT_CALLBACK_URL`) both:
   1. re-read the payment from Moyasar with the secret key;
   2. check amount and currency;
@@ -378,7 +379,7 @@ Contract tests run each live adapter against a local HTTP (or SMTP) mock of the 
 
 | Suite | Covers |
 | --- | --- |
-| `server/tests/payments-gateway.test.ts` | Moyasar: hosted and token checkout, webhook secret (missing, wrong), dedup, capture-once under racing confirms, forged-status re-read, GL postings, credit-note refunds, failed-refund retry, idempotent replay, unconfigured 503 |
+| `server/tests/payments-gateway.test.ts` | Moyasar: hosted and token checkout, webhook secret (missing, wrong), dedup, capture-once under racing confirms, forged-status re-read, one `given_id` and one payment per token charge when a reply is lost, GL postings, credit-note refunds, failed-refund retry, idempotent replay, unconfigured 503 |
 | `server/tests/messaging-email.test.ts` | Unifonic SMS/WhatsApp OTP and campaigns, per-number limit and 429, delivery-report HMAC, SMTP reset/invite/receipt in both languages, unconfigured 503 |
 | `server/tests/registered-sms-texts.test.ts`, `server/tests/registered-sms-routes.test.ts` | The registered SMS texts letter for letter, their longest values, what is refused, and which text each route sends |
 | `server/tests/approval-by-text-flow.test.ts` | The customer approving by text through the live wiring, with every text compared whole, and the refusals: wrong code, expired link, second use, five messages an hour |
