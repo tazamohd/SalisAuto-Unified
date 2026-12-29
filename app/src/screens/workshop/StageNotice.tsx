@@ -3,6 +3,7 @@ import { Card } from '@/components/ui/Card'
 import { Icon } from '@/components/ui/Icon'
 import { ErrorState, Loading, ReadOnlyNotice } from '@/components/ui/States'
 import { usePreferences } from '@/providers/PreferencesProvider'
+import { CancelledNotice } from './JobCancellation'
 import { nextStageOf, type JobStage } from './stages'
 import type { JobStageValue } from './useJobStage'
 
@@ -43,6 +44,8 @@ export function StageNotice({ stage }: { stage: JobStageValue }) {
       </Card>
     )
   }
+
+  if (stage.job.st === 'cancelled') return <CancelledNotice job={stage.job} />
 
   if (stage.error) {
     return (
@@ -129,7 +132,7 @@ export function stageLabel(stage: JobStageValue, idle: string): string {
  *  server refuses it to, and withheld it from the technician the server
  *  accepts. */
 export function stageBusy(stage: JobStageValue, to?: JobStage | null): boolean {
-  if (!stage.job || !stage.ready || stage.status === 'saving') return true
+  if (!stage.job || stage.job.st === 'cancelled' || !stage.ready || stage.status === 'saving') return true
   if (to === null) return false
   return !stage.mayAdvanceTo(to === undefined ? nextStageOf(stage.job.stage) : to)
 }

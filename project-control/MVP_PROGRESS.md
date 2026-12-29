@@ -11,13 +11,13 @@ Base at start: `main` @ `3e1ae523` (PR #531). Main holds migration 0182.
 
 ## Lanes
 
-Status of main, #559 and the migration numbers as checked on 2026-12-28; other rows as of 26 Dec. Main is at `b8fcb5cd8`
-(#654) and holds migrations up to 0217. "Green" means every check that ran on that head passed (optional sweeps skipped).
+Status of main, #559 and the migration numbers as checked on 2026-12-28; other rows as of 26 Dec. Main is at `922d15777`
+(#679) and holds migrations up to 0220. "Green" means every check that ran on that head passed (optional sweeps skipped).
 
 **Lanes 1 and 2 are merged, and so are #510 and #591 of lane 3, #509, #516, #517, #557, #582 and #588 of lane 4, #566 and #560 of lane 5a,
 lane 5b (#555, #556), #511 and #540 of lane 6, and #558 of lane 7.** Lane 3 (#559) is the only lane pull request still open.
-Merged from 24 to 28 Dec. Of the pull requests merged after #620, only #622, #623, #654, #664 and #667 are
-listed; 23 others from other sessions, up to #660, are not:
+Merged from 24 to 28 Dec. Of the pull requests merged after #620, #622, #623, #654, #664 and everything from #667
+on are listed; 24 others from other sessions, up to #661, are not:
 
 | PR | What it did |
 |---|---|
@@ -70,6 +70,20 @@ listed; 23 others from other sessions, up to #660, are not:
 | #664 | this file (merged 28 Dec) |
 | #667 | the sign-in and code screens: BOARD-001 and 002 (other session, merged 28 Dec) |
 | #654 | the app's test runner uses fewer workers, so that it does not run out of memory (other session, merged 28 Dec) |
+| #669 | closes the task cards BOARD-001 and BOARD-002 (other session, merged 28 Dec) |
+| #670 | this file (merged 28 Dec) |
+| #671 | nine pull requests from other sessions checked and merged as one (merged 28 Dec): #636 inventory valuation and part codes; #637 HR reports, draft payroll totals and leave requests; #638 job details, technician and floor counts; #648 staff set up their own two-step sign-in and sign-in number; #652 one menu for the technician; #659 permission refusals in Arabic or English; #663 one rule for VAT and CR numbers; #665 a full credit note from the invoice's button; #668 tokens in URLs are redacted, and test SMS transports are blocked in live environments |
+| #645 | the estimate approval journey, with one answer per link; outside production, SMS and WhatsApp go only to listed test numbers (other session, merged 28 Dec). No real message has been sent |
+| #675 | a part request remembers its part, so a renamed part can still be issued, and an approved request can be declined until it is issued. Brought migration 0218 (other session, merged 28 Dec) |
+| #673 | the workshop setup wizard against its design: BOARD-003 (other session, merged 28 Dec) |
+| #676 | gaps from the staging retest of 28 Dec: payroll posting needs a second person, check-in and inspection must be complete, a job can be cancelled with a reason, role limits on prices and screens (other session, merged 28 Dec). By its own count, of 47 open scenarios 10 now pass locally, 13 are partly done, 7 depend on other pull requests and 17 wait for a decision, a data correction or an outside service |
+| #674 | card payment: several Moyasar accounts per workshop, chosen by the invoice's branch. Brought migration 0219 (merged 28 Dec) |
+| #672 | WhatsApp sign-in codes through Twilio, beside any SMS provider. Off by default and never used with a real Twilio account (other session, merged 28 Dec) |
+| #649 | money and invoices, part 1 of the audit closure: RAC9, RAC4, FI14, FI6. A due date that has passed must be changed before an invoice is issued; an unpaid late invoice shows Overdue on the register, the payments page and the invoice; a manual journal entry can be reversed; a warning before cash goes below zero (other session, merged 28 Dec) |
+| #678 | this file (merged 28 Dec) |
+| #677 | the Customers list against its design: BOARD-011 (other session, merged 28 Dec) |
+| #680 | the customer profile against its design, with staff notes and the customer's contact choices: BOARD-012. Brought migration 0220 (other session, merged 28 Dec) |
+| #679 | a workshop's only owner can post a payroll run they prepared, until another account that can post is active (merged 28 Dec) |
 
 #635 is not in this table because it was merged into the branch of #559 on 28 Dec, not into main. It reaches main only with #559.
 
@@ -88,7 +102,7 @@ requests and say in the pull request which audit ID it covers.
 | 2 | Menus and permissions | #500 | | merged 22 Dec; RM1 not done (ID undefined) | none |
 | 3 | Parts and purchasing (3.1.1 to 3.7.2) | #510 | | merged 24 Dec | none |
 | 3 | Pricing tools: required part cost and cost backfill (3.3.1, 3.3.3) | #591 | | merged 24 Dec | none |
-| 3 | Part cost required by the database, vehicles in the workshop (3.3.4, 3.8.1, 3.8.2) | #559 | `b800924d2` | open; a draft at the owner's request, so that it cannot be merged by accident (marked ready and made a draft again on 28 Dec). Now includes #635: the "In the workshop now" tile and the same number on the phone. This version has not had the full checks, because it conflicts with main, in generated files only; the last green version was `a488778d0`. Still to fix: that number does not update after a vehicle is deleted. **Not to be merged without a new request from the owner, and only once every existing part has a cost** | 0218 in the branch |
+| 3 | Part cost required by the database, vehicles in the workshop (3.3.4, 3.8.1, 3.8.2) | #559 | `b800924d2` | open; a draft at the owner's request, so that it cannot be merged by accident (marked ready and made a draft again twice on 28 Dec). Now includes #635: the "In the workshop now" tile and the same number on the phone. This version has not had the full checks, because it conflicts with main, in generated files only; the last green version was `a488778d0`. Still to fix: that number does not update after a vehicle is deleted. **Not to be merged without a new request from the owner, and only once every existing part has a cost** | 0218 in the branch |
 | 4 | VAT and statements | #509 | | merged 24 Dec | none |
 | 4 | Terms and overdue | #516 | | merged 24 Dec | none |
 | 4 | Bills, expenses, bank | #517 | | merged 24 Dec | 0192, 0193 and 0194 on main |
@@ -116,6 +130,7 @@ requests and say in the pull request which audit ID it covers.
 | — | Technicians and bays board (other session) | #598 | | merged 26 Dec | none |
 | — | Collected cash counted by the invoice's branch (other session) | #620 | | merged 26 Dec | 0216 on main |
 | — | Card payment: one Moyasar account per workshop (follow-up to #607) | #617 | | merged 26 Dec, built to the owner's decisions of 26 Dec. Off for every workshop until its owner turns it on. Never run against Moyasar, not even its test environment | 0212 on main |
+| — | Card payment: several Moyasar accounts per workshop, one per branch (follow-up to #617) | #674 | | merged 28 Dec, built to the owner's change of 28 Dec. Still off everywhere, and never run against Moyasar. The setup screen has not been looked at in a browser | 0219 on main |
 | — | Msegat as the SMS provider | #613 | | merged 26 Dec. Written from Msegat's published guide; not yet used with a real account | none |
 | — | Driver licence and iqama details limited by role | #618 | | merged 26 Dec | none |
 | — | Driver document reminders | #608 | | merged 26 Dec | 0208 on main |
@@ -141,6 +156,9 @@ default back. Neither is on staging or production until main is deployed there.
   - `npm run db:backfill-staff-employees` gives existing staff logins an employee record (#555). A record it creates has
     a salary of 0 until HR sets it, so a payroll run filled before then gives that person a zero line.
   - `npm run db:backfill-org-defaults` gives organizations that have none the default bays and message templates (#540).
+- Migration 0219 (#674) moves a Moyasar account saved under #617 to a new place, switched off and linked to no branch. The
+  workshop's owner links it to branches and enters its new notice address in Moyasar. The keys move with it, so going back
+  to the release before #674 leaves that workshop without card payment.
 - Migration 0196 (#540) links existing bookings to bays by name and prints how many matched. The rest keep their text.
 - The ZATCA sandbox run (#558) needs the owner's Fatoora portal access and a one-time code. It leaves the organization with
   an active signing unit in that database, so use a test organization. The checklist is
@@ -192,6 +210,17 @@ Decided by the owner on 26 Dec 2026, for the launch on 22 Feb 2027:
   7. The workshop pays Moyasar's fee. It is not added to the customer's bill.
   8. A payment that could not be applied to an invoice is refunded by the owner, a manager or an accountant on the
      Payments screen, as #607 already does.
+- 2026-12-28: a workshop can have several Moyasar accounts, because some first workshops need branches paid into different
+  accounts. This replaces "each workshop has its own Moyasar account" above; the eight numbered decisions stand. Built in #674:
+  - Each branch is linked to one account, and branches may share one. The account comes from the invoice's branch. With no
+    branch, no link or an account that is not ready, there is no card payment and no fallback to another account.
+  - A payment keeps the account it was opened with, for notices, checks and refunds, also after the branch moves.
+  - Only the workshop's owner adds accounts or links branches, and every change is logged.
+  - All accounts in a workshop belong to one company. A branch owned by another company is set up as its own workshop.
+  - Four rules confirmed by the owner the same day: an invoice typed in with no job card or estimate takes its creator's
+    branch; an older invoice whose branch differs from its job card's or estimate's is refused for card payment; a payment
+    page already open when a branch moves still pays the old account, for up to 24 hours; an account saved earlier stays
+    off until the owner links it to a branch.
 - The iPhone and Android apps are both in the stores at launch.
 - A driver's licence and iqama details are shown only to roles that may change vehicles: by default the owner, managers,
   advisors and front desk (#618).
@@ -208,11 +237,11 @@ Decided by the owner on 26 Dec 2026, for the launch on 22 Feb 2027:
 ## Migration numbers
 
 `check-migrations` compares each file's number with its journal position, so a branch can only
-be green in CI when its migration sits directly after main's last one. Main holds 0217 (#622), so the next
-free number is **0218**. Six open pull requests carry a migration with that number: #559, #639, #647, #650, #653 and
-#666. #640 was merged into the branch of #639 on 28 Dec. #666 carries the same 0218 file as #650, and a 0219 as well.
-Whichever merges first keeps 0218; each of the others must merge main in and take the next free number. #559 waits for
-the part costs, so expect it to move again. #605 still carries 0192, a number main has already used.
+be green in CI when its migration sits directly after main's last one. Main holds 0218 (#675), 0219 (#674) and 0220 (#680), so
+the next free number is **0221**. #639 already carries 0221. Five open pull requests carry a number that is taken: #559, #647,
+#653 and #666 carry 0218, #666 a 0219 as well, and #650 carries 0220. #650 and #666 hold the same customer-count migration
+under different numbers. Whichever merges next takes 0221; each of the others must merge main in and take the next free number. #559 waits for the part costs, so expect it to move again.
+#605 still carries 0192, a number main has already used.
 
 The migration in #559 makes a part's cost required. It must not be applied to a real database until every
 existing part has a cost. On each database, after a deploy of main that includes #591:
@@ -235,13 +264,16 @@ None of these steps has been run on staging or production yet.
 3. Done on 25 Dec: #555, #556, #557, #540, #558, #595, #596, #527, #560, #599, #600, #601.
 4. Done on 26 Dec: #602, #607, #608, #604, #609, #603, #611, #613, #614, #616, #342, #618, #619, #610, #615, #617, #597, #621,
    #598, #620.
-5. Before deploying main to a database with real data, count the issued invoices that have no issue date. Since #615 they
+5. Merged on 28 Dec: #664, #667, #654, #670, #669, #671, #645, #675, #673, #676, #674, #672, #649, #678,
+   #677, #680, #679. #662 also changes the card payment
+   code and is still open; it conflicts with main since #674 and has to merge main in.
+6. Before deploying main to a database with real data, count the issued invoices that have no issue date. Since #615 they
    no longer appear in today's, this month's or any other dated revenue. Its description holds a read-only query for
    this and asked for the result to be reviewed before merging; no result is recorded there.
-6. Deploy main to staging, run the two backfills, then price the parts there (steps above).
-7. Try a card payment and a refund on staging with a Moyasar test account, before any workshop turns card payment on.
-8. #559, only after the part costs are filled in on every real database.
-9. Lane 9 final audit.
+7. Deploy main to staging, run the two backfills, then price the parts there (steps above).
+8. Try a card payment and a refund on staging with a Moyasar test account, before any workshop turns card payment on.
+9. #559, only after the part costs are filled in on every real database.
+10. Lane 9 final audit.
 
 After each merge every other open lane merges main in and re-runs its checks.
 
@@ -306,7 +338,8 @@ After each merge every other open lane merges main in and re-runs its checks.
     required.
 25. Should an accountant still be able to change the default payment term? Answered 25 Dec: yes, keep it.
 26. Which provider takes card payments in the customer app? The app side is on main since #607. A Moyasar connection exists in the code and has never been run
-    against a real account; any other provider needs a new one. Answered 26 Dec: Moyasar, with one account per workshop, opened by that workshop.
+    against a real account; any other provider needs a new one. Answered 26 Dec: Moyasar, with one account per workshop, opened by that workshop. Changed
+    28 Dec: a workshop can have several accounts (#674).
 27. Which workshop connects to ZATCA first?
 28. Where is the Msegat patch written on 23 Dec? Answered 26 Dec: it was not found, and a new one is on main since #613. Still
     needed from the owner before SMS works: an active sender name, the server's IP address registered with Msegat, and
@@ -323,7 +356,16 @@ After each merge every other open lane merges main in and re-runs its checks.
     Answered 26 Dec, as recorded in #620: the invoice's branch. Built in #620.
 34. From #615, for a tax adviser: how advance payments, work finished in an earlier VAT period, and late credit or debit
     notes are treated. Details in `docs/gov-access/zatca-tax-mode.md` §4a.
+35. From #645: should the server refuse to start with a live message provider when its environment is not named? Does the
+    list of test numbers also apply to the delivery environment, sign-in codes included? Should e-mail get the same limit?
+36. From #676: do the check-in and 21-point inspection requirements stay on by default (D-230, D-231)? Who posts payroll in a
+    workshop with one owner and no HR account? Answered 28 Dec: the owner, on their own, until another owner or HR account is
+    active. Built in #679. Is handing out a part with no estimate blocked, or
+    only flagged as now?
+37. From #649: should looking up reversed journal entries get a database index now, or wait until a ledger is large enough to
+    notice? That pull request suggests adding it with the next change that carries a migration.
 
 ## Staging results
 
-No staging run has been recorded yet.
+No staging run has been recorded in this file yet. #676 refers to a staging retest on 28 Dec; its own changes have not been run
+on staging.

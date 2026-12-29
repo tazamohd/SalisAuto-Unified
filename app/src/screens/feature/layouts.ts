@@ -89,7 +89,7 @@ export const FEATURE_LAYOUTS: Readonly<Record<string, Overrides>> = {
         { header: 'Customer', key: 'name' },
         { header: 'Lifetime Spend', key: 'spent', numeric: true },
         { header: 'Vehicles', key: 'vehicles', numeric: true },
-        { header: 'Last Visit', key: 'last' },
+        { header: 'Last Visit', key: 'lastVisitAt' },
       ],
     },
     quickLinks: [goTo('Customer Segments', 'Layers', '/customer-segments'), goTo('Reports', 'BarChart3', '/reports')],

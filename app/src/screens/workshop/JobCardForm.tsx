@@ -10,10 +10,12 @@ import {
   Field,
   Form,
   FormErrorSummary,
+  PlateField,
   ServerValidationError,
   useUnsavedChangesGuard,
   useZodForm,
 } from '@/components/ui/Form'
+import { checkPlate } from '@/lib/plate'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useCreate, useEntity, useUpdate, useDelete, type RowOf } from '@/data/useCollection'
 import { useServerSearch } from '@/data/useServerSearch'
@@ -84,13 +86,14 @@ const jobCardSchema = <TVehicle extends z.ZodRawShape>(vehicle: TVehicle) =>
      *  registered car on its plate key, or registers it, and links the card
      *  (drizzle/0185) — so a card is never left tied to a label alone. */
     vehiclePlate: z.string().trim().max(16).optional(),
+    plateOther: z.boolean(),
     /** Asked for only after the server refused a reading lower than the
      *  vehicle's highest; sent as the supervisor override. */
     odometerOverrideReason: z.string().trim().max(500).optional(),
   })
 
-const jobCardForm = jobCardSchema(vehicleFormFields)
-const jobCardFormLenient = jobCardSchema(vehicleFormFieldsLenient)
+const jobCardForm = checkPlate(jobCardSchema(vehicleFormFields), 'vehiclePlate')
+const jobCardFormLenient = checkPlate(jobCardSchema(vehicleFormFieldsLenient), 'vehiclePlate')
 
 type JobCardFormValues = z.input<typeof jobCardFormLenient>
 type JobCardFormOutput = z.output<typeof jobCardFormLenient>
@@ -125,8 +128,10 @@ export function JobCardForm({
   onClose: () => void
   job?: JobRow
   /** What the counter already knows about a new card — a reception ticket's
-   *  customer, registered vehicle and reason for the visit. Ignored on an edit. */
-  prefill?: { customerName?: string; vehicleId?: string; complaint?: string }
+   *  customer, registered vehicle and reason for the visit. Ignored on an edit.
+   *  The id goes with the name it came with: a name typed over it is somebody
+   *  else. */
+  prefill?: { customerName?: string; customerId?: string; vehicleId?: string; complaint?: string }
   /** Runs once a new card is saved, before the screen opens it. A failure here
    *  is reported and does not undo the card. */
   onCreated?: (saved: RowOf<'jobs'>) => Promise<void> | void
@@ -171,15 +176,19 @@ export function JobCardForm({
       authorization: '',
       vehicleId: job ? '' : (prefill?.vehicleId ?? ''),
       vehiclePlate: '',
+      plateOther: false,
       odometerOverrideReason: '',
     } satisfies JobCardFormValues,
     async onSubmit(values) {
-      const { vehicleBrand, vehicleSeries, vehicleModel, vehicleYear, vehicleId, vehiclePlate, odometerOverrideReason, ...rest } =
+      const { vehicleBrand, vehicleSeries, vehicleModel, vehicleYear, vehicleId, vehiclePlate, plateOther, odometerOverrideReason, ...rest } =
         values
       const input = {
         ...rest,
+        ...(!job && prefill?.customerId && rest.customerName === prefill.customerName?.trim()
+          ? { customerId: prefill.customerId }
+          : {}),
         ...(vehicleId && !job ? { vehicleId } : {}),
-        ...(!vehicleId && vehiclePlate && !job ? { vehiclePlate } : {}),
+        ...(!vehicleId && vehiclePlate && !job ? { vehiclePlate, ...(plateOther ? { plateOther } : {}) } : {}),
         ...(odometerOverrideReason ? { odometerOverride: { reason: odometerOverrideReason } } : {}),
         ...vehicleSave(
           { vehicleBrand, vehicleSeries, vehicleModel, vehicleYear },
@@ -360,10 +369,8 @@ export function JobCardForm({
           />
         )}
         {editing || chosenVehicle ? null : (
-          <Field
+          <PlateField
             name="vehiclePlate"
-            label="Plate"
-            placeholder={t('RUH 4821')}
             hint="A plate already on file is linked to its vehicle; a new one is added to the register."
           />
         )}

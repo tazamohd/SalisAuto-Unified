@@ -217,7 +217,7 @@ export function registerAiRoutes(app: FastifyInstance, deps: AiRouteDeps): void 
     requirePermission(principal, 'estimates', 'v')
     const query = parse(predictionQuery, request.query, 'query')
     if (!query.jobCardId) throw badRequest('jobCardId is required.', 'jobCardId')
-    return withTenant(deps.db, principal, (tx) => recommendParts(tx, query.jobCardId as string))
+    return withTenant(deps.db, principal, (tx) => recommendParts(tx, principal, query.jobCardId as string))
   })
 
   app.get('/ai/recommend/assignment', async (request) => {
@@ -284,7 +284,7 @@ export function registerAiRoutes(app: FastifyInstance, deps: AiRouteDeps): void 
     const principal = principalOf(request)
     requirePermission(principal, 'jobcards', 'v')
     const query = parse(predictionQuery, request.query, 'query')
-    return { data: await withTenant(deps.db, principal, (tx) => listAssessments(tx, principal.orgId, query.jobCardId)) }
+    return { data: await withTenant(deps.db, principal, (tx) => listAssessments(tx, principal, query.jobCardId)) }
   })
 
   app.post('/ai/damage-assessments', async (request, reply) => {

@@ -4,6 +4,7 @@ import { Loading, ErrorState } from '@/components/ui/States'
 import { useCollection, useRecord } from '@/data/useCollection'
 import { RepositoryError } from '@/data/repository'
 import { fetchEstimateLines, type EstimateLineRow } from '@/screens/workshop/api'
+import { UnquotedPartsNotice } from '@/screens/workshop/issued-parts'
 import type { JobRow } from '@/screens/workshop/stages'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { fromHalalas } from './money'
@@ -123,5 +124,10 @@ export function InvoiceFromJob({ jobRef }: { jobRef: string }) {
     lines: (lines.data?.rows ?? []).map(draftFromEstimateLine),
     discount: discountText(approved?.discountHalalas),
   }
-  return <InvoiceCreateForm prefill={prefill} />
+  return (
+    <>
+      <UnquotedPartsNotice jobRef={jobId ?? jobRef} />
+      <InvoiceCreateForm prefill={prefill} />
+    </>
+  )
 }

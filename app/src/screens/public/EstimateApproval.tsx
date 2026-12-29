@@ -58,11 +58,7 @@ import { bilingualReason, refusalText } from '@/lib/refusal-text'
 import { isExternalDependency } from '@/screens/workshop/api'
 import { EstimateContext } from './estimate-context'
 import { FindingBlock } from './estimate-findings'
-
-/** Where the board's back arrow and "Back to tracking" go: the customer app's
- *  service tracking (`CustomerJob.dc.html`). A visitor from an SMS with no
- *  customer session is sent to sign in by that route's own guard. */
-const TRACKING_ROUTE = '/customer-app/service-tracking'
+import { Frame, TRACKING_ROUTE } from './estimate-frame'
 
 /** The declined-job reason codes, mirrored from `declinedJobReasonCategory`
  *  (`packages/contract/src/entities/declined-job.ts`) because this layer does
@@ -123,7 +119,7 @@ export function EstimateApproval() {
   const [declineReason, setDeclineReason] = useState('')
   const [declineCode, setDeclineCode] = useState<DeclineReasonCode | null>(null)
   const [changesReason, setChangesReason] = useState('')
-  const [challengeId, setChallengeId] = useState<string | null>(null)
+  const [challenge, setChallenge] = useState<{ id: string; covers: string } | null>(null)
   /** Counts the codes asked for: a new number starts the code step again. */
   const [codeRound, setCodeRound] = useState(0)
   const [outcome, setOutcome] = useState<Outcome>({ kind: 'idle' })
@@ -144,7 +140,7 @@ export function EstimateApproval() {
         /* The link no longer holds the code proven here (another was verified
          * since, in a second tab say). Back to the code step, or the page
          * would keep offering a send that cannot succeed. */
-        setChallengeId(null)
+        setChallenge(null)
         setCodeRound((round) => round + 1)
         setOutcome({ kind: 'failed', message: t('Your code is no longer valid. Send a new one, then send your decision again.') })
         return
@@ -234,6 +230,14 @@ export function EstimateApproval() {
     : included.length > 0
       ? (quote.data ?? null)
       : { subtotalHalalas: 0, taxHalalas: 0, totalHalalas: 0 }
+
+  /* The code's text names the total being approved, so a code covers the
+   * ticked lines it was asked for: ticking others asks for a new one. Declining
+   * or asking for changes approves no amount, and any verified code will do. */
+  const partial = partialIds && partialIds.length > 0 ? partialIds : undefined
+  const selection = partial?.join(',') ?? 'all'
+  const covers = decision === null || decision === 'approve' ? selection : (challenge?.covers ?? selection)
+  const challengeId = challenge?.covers === covers ? challenge.id : null
 
   const signatureReady =
     signatureMode === 'drawn' ? drawnPath.length > 0 : typedName.trim().length > 0 && typedConsent
@@ -413,60 +417,17 @@ export function EstimateApproval() {
         onTypedConsentChange={setTypedConsent}
       />
 
-      <OtpFlow key={codeRound} token={token} onReady={setChallengeId} />
+      <OtpFlow
+        key={`${codeRound}:${covers}`}
+        token={token}
+        acceptedLineIds={partial}
+        onReady={(id) => setChallenge({ id, covers })}
+      />
     </Frame>
   )
 }
 
 /* ------------------------------------------------------------------ frame */
-
-/** The board's page: a navy title bar with the back arrow and a two-line
- *  heading, one scrolling column, and an optional action bar pinned at the
- *  foot. The page is outside every app shell, so it draws its own. */
-function Frame({
-  code,
-  jobCode,
-  footer,
-  children,
-}: {
-  code?: string
-  jobCode?: string | null
-  footer?: ReactNode
-  children: ReactNode
-}) {
-  const { t, rtl } = usePreferences()
-  return (
-    <div className="min-h-dvh bg-page text-body">
-      <div className="mx-auto flex min-h-dvh w-full max-w-[480px] flex-col">
-        <header className="sticky top-0 z-10 flex items-center gap-2 bg-salis-navy pb-3 pe-4 ps-2 pt-[calc(0.75rem+var(--safe-top,0px))] text-white">
-          <Link
-            to={TRACKING_ROUTE}
-            aria-label={t('Back')}
-            className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-lg text-white no-underline hover:text-white hover:no-underline focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-salis-bright"
-          >
-            <Icon name={rtl ? 'ChevronRight' : 'ChevronLeft'} size={22} />
-          </Link>
-          <h1 className="m-0 flex min-w-0 flex-1 flex-col text-[17px] font-bold text-on-navy">
-            <span className="truncate">{t('Estimate approval')}</span>
-            {code ? (
-              <span dir="ltr" translate="no" className="max-w-full self-start truncate font-mono text-xs font-normal text-white/70">
-                {jobCode ? `${code} · ${jobCode}` : code}
-              </span>
-            ) : null}
-          </h1>
-        </header>
-
-        <main className="flex flex-1 animate-fade-up flex-col gap-3.5 p-4 motion-reduce:animate-none">{children}</main>
-
-        {footer ? (
-          <div className="sticky bottom-0 flex flex-col gap-1.5 border-t border-border bg-card px-4 pb-[calc(0.75rem+var(--safe-bottom,0px))] pt-3">
-            {footer}
-          </div>
-        ) : null}
-      </div>
-    </div>
-  )
-}
 
 /* ------------------------------------------------------------------ pieces */
 
@@ -842,7 +803,15 @@ function DecisionGroup({
 
 /* ----------------------------------------------------- OTP flow */
 
-function OtpFlow({ token, onReady }: { token: string; onReady: (challengeId: string) => void }) {
+function OtpFlow({
+  token,
+  acceptedLineIds,
+  onReady,
+}: {
+  token: string
+  acceptedLineIds?: string[]
+  onReady: (challengeId: string) => void
+}) {
   const { t, rtl } = usePreferences()
   const [otp, setOtp] = useState<OtpState>({ kind: 'idle' })
   const [code, setCode] = useState('')
@@ -855,7 +824,7 @@ function OtpFlow({ token, onReady }: { token: string; onReady: (challengeId: str
     setOtp({ kind: 'requesting' })
     setCode('')
     try {
-      const res = await publicEstimateApi!.requestOtp(token)
+      const res = await publicEstimateApi!.requestOtp(token, acceptedLineIds)
       setPendingChallengeId(res.challengeId)
       setOtp({ kind: 'sent', destination: res.destination })
     } catch (cause) {

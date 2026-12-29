@@ -160,6 +160,14 @@ describe('can()', () => {
 })
 
 describe('canScreen()', () => {
+  it('opens the receivables page to accounting only, not to everyone who can bill', () => {
+    for (const role of ['owner', 'manager', 'accountant'] as const) expect(canScreen('Accounts-Receivable', role), role).toBe(true)
+    for (const role of ['advisor', 'frontdesk', 'callcenter', 'technician'] as const) {
+      expect(canScreen('Accounts-Receivable', role), role).toBe(false)
+    }
+    expect(canScreen('Invoices', 'advisor')).toBe(true)
+  })
+
   it('gates every mapped screen on its module and lets no role past the module check', () => {
     /* The module check is necessary for every role and sufficient for all but
      * the `self`-scoped ones, which are confined to their own portal on top of

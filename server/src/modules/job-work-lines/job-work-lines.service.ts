@@ -17,6 +17,7 @@ import type { Principal, Tx } from '../../db/tenant'
 import type { RequestMeta } from '../../http/context'
 import { notFound, ruleViolated } from '../../http/errors'
 import { approvedWorkLines } from '../stage-gates/stage-gates.service'
+import { assertNotCancelled } from '../workshop/job-cancel.service'
 import { loadJob } from '../workshop/workshop.service'
 import * as repo from './job-work-lines.repository'
 
@@ -70,6 +71,7 @@ export async function setWorkLineDone(
   meta: AuditMeta = {},
 ): Promise<JobWorkLines> {
   const job = await loadJob(tx, ref, { forUpdate: true })
+  assertNotCancelled(job)
   if (job.stage !== 'repair') {
     throw ruleViolated(`Job card ${job.code} is at ${job.stage}; lines are marked done during repair.`, 'stage')
   }

@@ -59,13 +59,13 @@ const NEW_BOOKING = {
   ...BOOKED,
   _id: '01APPTBBBBBBBBBBBBBBBBBBBB',
   cust: 'Customer Two',
-  plate: 'RSC 1234',
+  plate: 'RSA 1234',
   status: 'awaiting',
   scheduledDate: '2032-03-02',
 }
 
-const RUN = { _id: '01RUNAAAAAAAAAAAAAAAAAAAAA', period: '2032-01', status: 'draft', netPayHalalas: null, postedAt: null }
-const NEW_RUN = { ...RUN, _id: '01RUNBBBBBBBBBBBBBBBBBBBBB', period: '2032-02' }
+const RUN = { _id: '01RUNAAAAAAAAAAAAAAAAAAAAA', period: '2026-01', status: 'draft', netPayHalalas: null, postedAt: null }
+const NEW_RUN = { ...RUN, _id: '01RUNBBBBBBBBBBBBBBBBBBBBB', period: '2026-02' }
 
 const BAY = {
   _id: '01BAYAAAAAAAAAAAAAAAAAAAAA',
@@ -123,7 +123,7 @@ describe('the bookings list while a new booking is being saved', () => {
     await screen.findByRole('group', { name: 'Services' })
     await screen.findByRole('option', { name: /BAY-01/ })
     setField('customerName', 'Customer Two')
-    setField('plate', 'RSC 1234')
+    setField('plate', 'RSA 1234')
     setField('vehicleBrand', 'toyota')
     setField('vehicleYear', '2024')
     fireEvent.click(screen.getByRole('checkbox', { name: /^Oil Change/ }))
@@ -151,7 +151,7 @@ describe('the bookings list while a new booking is being saved', () => {
       answer.accept(NEW_BOOKING)
     })
     expect(await screen.findByText('All 2')).toBeInTheDocument()
-    expect(screen.getByText('RSC 1234')).toBeInTheDocument()
+    expect(screen.getByText('RSA 1234')).toBeInTheDocument()
     expect(screen.getByText('Awaiting 1')).toBeInTheDocument()
   })
 
@@ -175,14 +175,14 @@ describe('the payroll runs while a new run is being saved', () => {
     h.runCreate.mockReturnValue(answer.promise)
     const user = userEvent.setup()
     renderScreen(PayrollManagement, { role: 'hr' })
-    await screen.findByText('2032-01')
+    await screen.findByText('2026-01')
     await user.click(screen.getByRole('button', { name: 'New draft run' }))
-    fireEvent.change(screen.getByLabelText('Period (YYYY-MM)'), { target: { value: '2032-02' } })
+    fireEvent.change(screen.getByLabelText('Period (YYYY-MM)'), { target: { value: '2026-02' } })
     await user.click(screen.getByRole('button', { name: 'Create draft' }))
     await waitFor(() => expect(h.runCreate).toHaveBeenCalledTimes(1))
 
     /* Still saving: one run, and the page that lists it. */
-    expect(screen.getByText('2032-01')).toBeInTheDocument()
+    expect(screen.getByText('2026-01')).toBeInTheDocument()
     expect(screen.getAllByText('draft')).toHaveLength(1)
 
     await act(async () => {
@@ -191,7 +191,7 @@ describe('the payroll runs while a new run is being saved', () => {
     })
     expect(await screen.findByText('Draft run created')).toBeInTheDocument()
     await waitFor(() => expect(screen.getAllByText('draft')).toHaveLength(2))
-    expect(screen.getByText('2032-01')).toBeInTheDocument()
+    expect(screen.getByText('2026-01')).toBeInTheDocument()
   })
 })
 

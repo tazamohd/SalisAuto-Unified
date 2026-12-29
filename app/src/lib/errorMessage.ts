@@ -106,9 +106,9 @@ const CONTRACT_MESSAGES: Record<string, Copy> = {
     en: 'That part is not the one this request names.',
     ar: 'هذه القطعة ليست القطعة التي يشير إليها الطلب.',
   },
-  'This request describes a different part from the SKU it carries, so it cannot be issued. Correct the request, or decline it and raise it again for the right part.': {
-    en: 'This request describes a different part from the SKU it carries, so it cannot be issued. Correct the request, or decline it and raise it again for the right part.',
-    ar: 'هذا الطلب يصف قطعة مختلفة عن رمز الصنف الذي يحمله، لذا لا يمكن صرفه. صحّح الطلب، أو ارفضه وأعد رفعه للقطعة الصحيحة.',
+  'This request describes a different part from the SKU it carries, so it cannot be issued. Decline it and raise it again for the right part.': {
+    en: 'This request describes a different part from the SKU it carries, so it cannot be issued. Decline it and raise it again for the right part.',
+    ar: 'هذا الطلب يصف قطعة مختلفة عن رمز الصنف الذي يحمله، لذا لا يمكن صرفه. ارفضه وأعد رفعه للقطعة الصحيحة.',
   },
 }
 

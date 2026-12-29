@@ -13,8 +13,10 @@ import { useToast } from '@/components/ui/Toast'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { useSession } from '@/providers/SessionProvider'
+import { useDebouncedValue } from '@/lib/useDebouncedValue'
+import { AUDIT_SYSTEM_ACTOR, auditSentence } from '@contract'
 import { saveBlob } from './admin-shared'
-import { auditLogApi, isLive, type AuditLogEntry } from '@/data/repository'
+import { auditLogApi, isLive, type AuditLogEntry, type AuditLogQuery } from '@/data/repository'
 
 type FilterKey = 'all' | 'auth' | 'data' | 'system'
 
@@ -57,46 +59,6 @@ function iconFor(entry: AuditLogEntry): string {
     case 'export': return 'Download'
     default: return 'FileText'
   }
-}
-
-const ACTION_VERBS: Record<string, string> = {
-  create: 'created',
-  update: 'updated',
-  delete: 'deleted',
-  restore: 'restored',
-  bulk_update: 'bulk-updated',
-  bulk_delete: 'bulk-deleted',
-  transition: 'moved',
-  assign: 'assigned',
-  approve: 'approved',
-  reject: 'rejected',
-  decline: 'declined',
-  post: 'posted',
-  issue: 'issued',
-  pay: 'recorded payment on',
-  movement: 'recorded a stock movement on',
-  receive: 'received',
-  reserve: 'reserved',
-  release: 'released',
-  command: 'sent a command to',
-  export: 'exported',
-  seed: 'seeded',
-}
-
-/** What the row reads as: "logged in" / "signed out" for the session
- *  entity, "requested a password reset" for that entity, and otherwise the
- *  mutation verb plus the entity it acted on — exactly what the row's own
- *  `action`/`entity` columns say, never invented detail. */
-function describe(entry: AuditLogEntry, t: (s: string) => string): string {
-  if (entry.entity === 'session') {
-    if (entry.action === 'create') return t('logged in')
-    if (entry.action === 'delete') return t('logged out')
-    if (entry.action === 'reject') return t('had a session revoked for reuse')
-    if (entry.action === 'update') return t('refreshed a session')
-  }
-  if (entry.entity === 'password_reset') return t('requested a password reset')
-  const verb = t(ACTION_VERBS[entry.action] ?? entry.action)
-  return `${verb} ${entry.entity.replace(/_/g, ' ')}`
 }
 
 function detailOf(entry: AuditLogEntry): string {
@@ -145,6 +107,7 @@ export function AuditLog() {
   const isMobile = useIsMobile()
   const [filter, setFilter] = useState<FilterKey>('all')
   const [search, setSearch] = useState('')
+  const [showRenewals, setShowRenewals] = useState(false)
   const [exporting, setExporting] = useState(false)
   const toast = useToast()
   const { can } = useSession()
@@ -152,14 +115,22 @@ export function AuditLog() {
    * is not offered the button. */
   const mayExport = auditLogApi !== null && can('audit', 'x')
 
-  /* The chip's category goes with the file. The search box is not sent: it
-   * also matches the translated sentence each row reads as, which the server
-   * cannot see, so it would narrow the file differently from the screen. */
+  /* The server does the searching, over the whole trail: filtering the page
+   * already read here could only find what is in its newest rows. */
+  const term = useDebouncedValue(search.trim())
+  const filterFor = (q: string): AuditLogQuery => ({
+    ...(filter === 'all' ? {} : { category: filter }),
+    ...(q ? { q } : {}),
+    ...(showRenewals ? { sessionRenewals: true } : {}),
+  })
+
+  /* The file carries the same filters as the screen. The box is read as it
+   * stands, so a term typed just before pressing Export is not missed. */
   const exportCsv = async () => {
     if (!auditLogApi) return
     setExporting(true)
     try {
-      const csv = await auditLogApi.exportCsv({ category: filter === 'all' ? undefined : filter })
+      const csv = await auditLogApi.exportCsv(filterFor(search.trim()))
       saveBlob(new Blob([csv], { type: 'text/csv;charset=utf-8' }), `audit-log-${new Date().toISOString().slice(0, 10)}.csv`)
     } catch (error) {
       toast.show({
@@ -173,23 +144,13 @@ export function AuditLog() {
   }
 
   const query = useQuery<AuditLogEntry[]>({
-    queryKey: ['audit-log', filter],
-    queryFn: () => auditLogApi!.list({ category: filter === 'all' ? undefined : filter }),
+    queryKey: ['audit-log', filter, term, showRenewals],
+    queryFn: () => auditLogApi!.list(filterFor(term)),
     enabled: auditLogApi !== null,
   })
 
-  const filtered = useMemo(() => {
-    const entries = query.data ?? []
-    const q = search.trim().toLowerCase()
-    if (!q) return entries
-    return entries.filter(
-      (e) =>
-        (e.actorName ?? '').toLowerCase().includes(q) ||
-        describe(e, t).toLowerCase().includes(q) ||
-        detailOf(e).toLowerCase().includes(q),
-    )
-  }, [query.data, search, t])
-  const days = useMemo(() => groupByDay(filtered, language), [filtered, language])
+  const entries = query.data
+  const days = useMemo(() => groupByDay(entries ?? [], language), [entries, language])
 
   if (!isLive) {
     return (
@@ -255,6 +216,15 @@ export function AuditLog() {
           aria-label={t('Search audit log')}
         />
       </div>
+      <label className="flex min-h-[44px] w-fit cursor-pointer items-center gap-2 text-[13px] text-body">
+        <input
+          type="checkbox"
+          checked={showRenewals}
+          onChange={(event) => setShowRenewals(event.target.checked)}
+          className="h-[18px] w-[18px] cursor-pointer accent-salis-blue"
+        />
+        {t('Show session renewals')}
+      </label>
 
       {query.isPending ? (
         <Card className="p-4">
@@ -270,13 +240,13 @@ export function AuditLog() {
             onRetry={() => void query.refetch()}
           />
         </Card>
-      ) : filtered.length === 0 ? (
+      ) : days.length === 0 ? (
         <Card className="p-4">
           <EmptyState
             icon="ScrollText"
             title={t('No audit entries')}
             description={
-              search.trim() || filter !== 'all'
+              term || filter !== 'all'
                 ? t('No entries match the current search and filter.')
                 : t('No trail entries recorded yet.')
             }
@@ -302,13 +272,13 @@ export function AuditLog() {
                           <Icon name={iconFor(entry)} size={14} />
                         </span>
                         <span className="text-[13px] font-semibold text-heading">
-                          {entry.actorName ?? t('System')}
+                          {entry.actorName ?? AUDIT_SYSTEM_ACTOR[language]}
                         </span>
                       </div>
                     }
                     trailing={<span className="text-[11px] text-muted">{timeOf(entry, language)}</span>}
                   />
-                  <MobileCardRow label={t('Action')} value={describe(entry, t)} />
+                  <MobileCardRow label={t('Action')} value={auditSentence(entry, language)} />
                   <MobileCardRow label={t('Details')} value={detailOf(entry) || '—'} />
                   <MobileCardRow
                     label={t('IP')}
@@ -360,9 +330,9 @@ export function AuditLog() {
                           <div className="min-w-0 flex-1">
                             <p className="m-0 text-[13px] text-body">
                               <span className="font-semibold text-heading">
-                                {entry.actorName ?? t('System')}
+                                {entry.actorName ?? AUDIT_SYSTEM_ACTOR[language]}
                               </span>{' '}
-                              {describe(entry, t)}
+                              {auditSentence(entry, language)}
                             </p>
                             {detailOf(entry) && (
                               <p className="m-0 mt-0.5 text-[11px] text-muted">{detailOf(entry)}</p>

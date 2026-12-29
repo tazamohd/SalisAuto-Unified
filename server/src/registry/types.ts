@@ -2,7 +2,7 @@
  *  collection file uses to write one. */
 import type { PgTable } from 'drizzle-orm/pg-core'
 import type { ModuleId } from '@salis/contract'
-import type { Tx } from '../db/tenant'
+import type { Principal, Tx } from '../db/tenant'
 
 export type DbRow = Record<string, unknown>
 
@@ -47,6 +47,9 @@ export interface CollectionDef {
    *  holds the letter on `module` or on one of these; the writer narrows a
    *  write to the modules the row's own kind needs. */
   alsoModules?: readonly ModuleId[]
+  /** Admits a single-row `PATCH` by a caller without `e` on those modules, by
+   *  what its body names. The writer still decides on the row itself. */
+  mayPatch?: (principal: Principal, body: unknown) => boolean
   /** Name recorded in the audit log. */
   entity: string
   /** Columns `?q=` searches, as `ilike`. */

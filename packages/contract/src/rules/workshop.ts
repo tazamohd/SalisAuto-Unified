@@ -1,5 +1,6 @@
 /** Workshop and appointment rules (`MASTER_BUSINESS_RULES.md` §Workshop). */
 import type { JobAssignmentAction, JobAssignmentStatus, JobStage } from '../entities/jobCard'
+import { missingInspectionPoints, type InspectionPoint } from '../entities/inspection-points'
 import type { RoleId } from '../rbac'
 import type { RuleFailure } from './money'
 import { isTransitionAllowed } from './transitions'
@@ -246,6 +247,10 @@ export function checkCheckInPolicy(
 /** Which gates a garage holds. Each is a `workshop.gate*` org decision that
  *  reads as **on** when unset (D-214..D-218). */
 export interface StageGatePolicy {
+  /** `checkin → inspection` needs the intake: odometer, fuel and a complaint. */
+  checkInComplete: boolean
+  /** `inspection → estimate` needs a result on every checklist point. */
+  inspectionComplete: boolean
   findingsReviewed: boolean
   customerApproval: boolean
   workDone: boolean
@@ -256,6 +261,8 @@ export interface StageGatePolicy {
 
 /** The org-decision key behind each gate, for the server's one reader. */
 export const STAGE_GATE_DECISIONS = {
+  checkInComplete: 'workshop.gateCheckInComplete',
+  inspectionComplete: 'workshop.gateInspectionComplete',
   findingsReviewed: 'workshop.gateFindingsReviewed',
   customerApproval: 'workshop.gateCustomerApproval',
   workDone: 'workshop.gateWorkDone',
@@ -267,6 +274,10 @@ export const STAGE_GATE_DECISIONS = {
 /** What the gates judge, counted by the server from the job card's own records.
  *  Only the facts the edge needs are read; the rest stay at their neutral value. */
 export interface StageGateFacts {
+  /** What the check-in still has to record, from `missingCheckInItems`. */
+  checkInMissing: readonly InspectionPoint[]
+  /** The checklist points with no recorded result, from `missingInspectionPoints`. */
+  inspectionMissing: readonly InspectionPoint[]
   /** Findings sent for a supervisor check and not yet decided. */
   findingsAwaitingCheck: number
   /** An estimate on this card that the shop approved and the customer signed. */
@@ -290,6 +301,43 @@ export interface StageGateFacts {
   latestQc: 'pass' | 'return' | null
 }
 
+/** The gates a manager may pass by exception (`jobTransitionBody.exception`).
+ *  Only the two that say a step was left unrecorded: customer approval, work,
+ *  QC and money are never waived this way. */
+export const WAIVABLE_STAGE_GATES = ['checkInComplete', 'inspectionComplete'] as const satisfies readonly (keyof StageGatePolicy)[]
+
+export function isWaivableStageGate(field: string | undefined): boolean {
+  return (WAIVABLE_STAGE_GATES as readonly string[]).includes(field ?? '')
+}
+
+/** The grant an exception, and a cancellation, needs: `jobcards:d`, which the
+ *  shipped matrix gives the owner and the manager alone. Named once, so the
+ *  screen offers exactly what the server accepts. */
+export const JOB_GATE_EXCEPTION_GRANT = { module: 'jobcards', action: 'd' } as const
+export const JOB_CANCEL_GRANT = JOB_GATE_EXCEPTION_GRANT
+
+/** What a completed check-in must have recorded, and the card is missing: the
+ *  odometer, the fuel level and a complaint. The complaint may be the one the
+ *  card was opened with or the one typed at the counter. Zero kilometres and an
+ *  empty tank are readings; only null is missing. Photos and the signature stay
+ *  under the garage's own check-in policy (`checkCheckInPolicy`). */
+export function missingCheckInItems(card: {
+  odometerKm?: number | null
+  fuelEighths?: number | null
+  complaint?: string | null
+  reportedIssues?: string | null
+}): InspectionPoint[] {
+  const missing: InspectionPoint[] = []
+  if (card.odometerKm == null) missing.push({ en: 'Odometer Reading', ar: 'قراءة العداد' })
+  if (card.fuelEighths == null) missing.push({ en: 'Fuel Level', ar: 'مستوى الوقود' })
+  if (!card.complaint?.trim() && !card.reportedIssues?.trim()) {
+    missing.push({ en: "Customer's complaint", ar: 'شكوى العميل' })
+  }
+  return missing
+}
+
+export { missingInspectionPoints }
+
 /** The business gate on one stage edge, after `checkStageTransition` has said
  *  the edge exists. Pure, so the route and the automatic moves share it and it
  *  is tested without a database. A gate the garage switched off never fails.
@@ -299,16 +347,46 @@ export function checkStageGates(
   to: JobStage,
   policy: StageGatePolicy,
   facts: StageGateFacts,
-): RuleFailure | null {
+): (RuleFailure & { messages?: { en: string; ar: string } }) | null {
   const fail = (field: keyof StageGatePolicy, message: string): RuleFailure => ({
     code: 'rule_violated',
     message,
     field,
   })
+  const failMissing = (
+    field: keyof StageGatePolicy,
+    missing: readonly InspectionPoint[],
+    en: string,
+    ar: string,
+  ): BilingualRuleFailure => {
+    const messages = {
+      en: `${en} ${missing.map((point) => point.en).join(', ')}.`,
+      ar: `${ar} ${missing.map((point) => point.ar).join('، ')}.`,
+    }
+    return { code: 'rule_violated', message: messages.en, field, messages }
+  }
+  if (from === 'checkin' && to === 'inspection' && policy.checkInComplete && facts.checkInMissing.length > 0) {
+    return failMissing(
+      'checkInComplete',
+      facts.checkInMissing,
+      'Complete the check-in before the inspection. Still missing:',
+      'أكمل الاستلام قبل الفحص. ما زال ناقصًا:',
+    )
+  }
   if (from === 'inspection' && to === 'estimate' && policy.findingsReviewed && facts.findingsAwaitingCheck > 0) {
     return fail(
       'findingsReviewed',
       `${facts.findingsAwaitingCheck} finding(s) are still waiting on a supervisor check. Decide them before the estimate.`,
+    )
+  }
+  /* After the findings check on purpose: an exception waives only a failure of
+   * this gate, so whatever cannot be waived on the edge must be judged first. */
+  if (from === 'inspection' && to === 'estimate' && policy.inspectionComplete && facts.inspectionMissing.length > 0) {
+    return failMissing(
+      'inspectionComplete',
+      facts.inspectionMissing,
+      `Record every inspection point before the estimate. ${facts.inspectionMissing.length} still missing:`,
+      `سجّل نتيجة كل نقاط الفحص قبل التقدير. الناقص ${facts.inspectionMissing.length}:`,
     )
   }
   if (from === 'estimate' && to === 'repair' && policy.customerApproval) {
@@ -444,6 +522,8 @@ export function checkGatePassRelease(args: {
 
 /** Neutral facts: every count zero, nothing approved or signed. */
 export const NO_STAGE_GATE_FACTS: StageGateFacts = {
+  checkInMissing: [],
+  inspectionMissing: [],
   findingsAwaitingCheck: 0,
   approvedAndSigned: false,
   openEstimates: 0,
@@ -455,6 +535,88 @@ export const NO_STAGE_GATE_FACTS: StageGateFacts = {
   signedOff: false,
   latestQc: null,
 }
+
+/* ── Cancelling a card opened by mistake ── */
+
+/** The stages a card may still be cancelled from. From quality check on the
+ *  work was done, and the card is its record. */
+export const JOB_CANCELLABLE_STAGES: readonly JobStage[] = ['checkin', 'inspection', 'estimate', 'repair']
+
+/** What a cancellation judges, counted by the server from the card's records. */
+export interface JobCancelFacts {
+  stage: string
+  status: string
+  invoices: number
+  payments: number
+  issuedParts: number
+  liveTimers: number
+  signedEstimates: number
+}
+
+/** Whether a card may be cancelled. Money, issued parts and a customer's
+ *  signature each make it a record to keep, and a running timer must be stopped
+ *  first; time already logged stays on the cancelled card. A card already
+ *  cancelled is the caller's to answer, not a failure here. */
+export function checkJobCancellable(facts: JobCancelFacts): BilingualRuleFailure | null {
+  const fail = (field: string, en: string, ar: string): BilingualRuleFailure => ({
+    code: 'rule_violated',
+    message: en,
+    field,
+    messages: { en, ar },
+  })
+  if (
+    !(JOB_CANCELLABLE_STAGES as readonly string[]).includes(facts.stage) ||
+    (facts.status !== 'pending' && facts.status !== 'in_progress')
+  ) {
+    return fail(
+      'stage',
+      'A job card that has reached quality check cannot be cancelled.',
+      'لا يمكن إلغاء بطاقة عمل وصلت إلى فحص الجودة.',
+    )
+  }
+  if (facts.payments > 0) {
+    return fail(
+      'payments',
+      'A payment is recorded on this job card, so it cannot be cancelled.',
+      'سُجّلت دفعة على بطاقة العمل هذه، فلا يمكن إلغاؤها.',
+    )
+  }
+  if (facts.invoices > 0) {
+    return fail(
+      'invoices',
+      'This job card has an invoice, so it cannot be cancelled.',
+      'لبطاقة العمل هذه فاتورة، فلا يمكن إلغاؤها.',
+    )
+  }
+  if (facts.signedEstimates > 0) {
+    return fail(
+      'signedEstimates',
+      'The customer has signed an estimate on this job card, so it cannot be cancelled.',
+      'وقّع العميل تقديرًا على بطاقة العمل هذه، فلا يمكن إلغاؤها.',
+    )
+  }
+  if (facts.issuedParts > 0) {
+    return fail(
+      'issuedParts',
+      'Parts were issued to this job card, so it cannot be cancelled.',
+      'صُرفت قطع لبطاقة العمل هذه، فلا يمكن إلغاؤها.',
+    )
+  }
+  if (facts.liveTimers > 0) {
+    return fail(
+      'liveTimers',
+      'A job timer is running or paused on this job card. Stop it before cancelling.',
+      'مؤقت العمل يعمل أو متوقف مؤقتًا على بطاقة العمل هذه. أوقفه نهائيًا قبل الإلغاء.',
+    )
+  }
+  return null
+}
+
+/** The refusal for moving or adding work to a cancelled card. */
+export const JOB_CANCELLED_REFUSAL = {
+  en: 'This job card was cancelled, so nothing more can be done on it.',
+  ar: 'أُلغيت بطاقة العمل هذه، فلا يمكن تنفيذ أي إجراء آخر عليها.',
+} as const
 
 /** Who may close a job card by hand (the owner's decision, 30 Oct 2026):
  *  advisors and managers, and the owner. The QC inspector also holds

@@ -150,7 +150,7 @@ There are no down migrations; the only rollback is the pre-migration backup
 
 1. **Owner approves** losing every write accepted since the backup (and any
    ZATCA-cleared document rewritten by it); a forward fix is often cheaper.
-2. Stop the API and disable the `zatca:drain` cron so nothing writes.
+2. Stop the API so nothing writes (its ZATCA queue worker stops with it).
 3. Restore into a **recreated** database as the owner with the matching client
    major version (16). Do **not** use `pg_restore --clean` over the live
    database. Terminate connections, drop and create the database, then
@@ -194,7 +194,7 @@ During the first 24 hours after the release:
 | Smoke checks | Run `GO_LIVE_RUNBOOK.md` §8 S-01…S-14 applicable subset (S-01/S-02 liveness/readiness, S-05 login, S-06 golden path, S-11/S-12 metrics scrape and non-public check) | `GO_LIVE_RUNBOOK.md` §8 |
 | Backups | The pre-migrate dump is off-host; the nightly backup succeeded; free space on `DEPLOY_BACKUP_DIR` and the media volume | `GO_LIVE_RUNBOOK.md` §11.2; `ON_CALL.md` §5 A-17, A-19 |
 | Audit trail | Spot-check `audit_log` rows exist for the day's mutations with `request_id` set | `GO_LIVE_RUNBOOK.md` §11.2; `OBSERVABILITY.md` §3 |
-| ZATCA / payments / messaging | `GET /api/v1/zatca/status` queue and `zatca-drain.log`; gateway `initiated`/`processing`/`unapplied` rows; message ledger and OTP 503s | `GO_LIVE_RUNBOOK.md` §11.2; `ON_CALL.md` §5 |
+| ZATCA / payments / messaging | `GET /api/v1/zatca/status` queue and the API log's `zatca drain pass` lines; gateway `initiated`/`processing`/`unapplied` rows; message ledger and OTP 503s | `GO_LIVE_RUNBOOK.md` §11.2; `ON_CALL.md` §5 |
 | Daily cadence | Two daily checks (09:00 and 17:00 AST proposed), daily triage and note, hyper-care exit criteria | `GO_LIVE_RUNBOOK.md` §11.2–§11.4; `ON_CALL.md` §3 |
 
 **To confirm:** whether the monitoring stack from `deploy/monitoring/` is

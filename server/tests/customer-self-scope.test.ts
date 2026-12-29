@@ -204,6 +204,23 @@ describe('one customer cannot reach another', () => {
     expect((await get(`/estimates/${fatima.estimateId}/lines`, await harness.token('advisor'))).statusCode).toBe(200)
   })
 
+  it('gives another organization’s customer nothing, even claiming this customer’s id', async () => {
+    const bearer = await harness.token('customer', {
+      customerId: ahmed.customerId,
+      sub: ahmed.userId,
+      orgId: SEED.otherOrgId,
+      branchId: SEED.otherBranchId,
+    })
+    for (const path of ['/vehicles', '/invoices', '/jobs', '/estimates', '/appointments']) {
+      const response = await get(path, bearer)
+      expect(response.statusCode, path).toBe(200)
+      expect(rowsOf(response.payload), path).toHaveLength(0)
+    }
+    for (const path of [`/vehicles/${ahmed.vehicleId}`, `/invoices/${ahmed.invoiceId}`, `/estimates/${ahmed.estimateId}`]) {
+      expect((await get(path, bearer)).statusCode, path).toBe(404)
+    }
+  })
+
   it('sees nothing at all when the account carries no customer link', async () => {
     /* The fail-closed case, and the one a mistake is most likely to produce: a
      * portal account nobody linked. `app_customer()` is NULL, and NULL matches
@@ -227,7 +244,7 @@ describe('booking through the desk’s route', () => {
     durationMins: 60,
     customerName: 'Ahmed Al-Rashid',
     vehicleLabel: 'Toyota Camry',
-    plate: 'ABC 1234',
+    plate: 'ABJ 1234',
     serviceLabel: 'Oil Change',
     bay: 'Reception',
     status: 'confirmed',

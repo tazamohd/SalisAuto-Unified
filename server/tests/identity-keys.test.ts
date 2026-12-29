@@ -61,7 +61,7 @@ const errorOf = (response: { json(): unknown }) =>
 /** A number no seeded customer holds, in local form. */
 let serial = 0
 const localMobile = () => `05${String(70_000_000 + Date.now() % 10_000_000 + (serial += 1)).slice(-8)}`
-const freshPlate = () => `TST ${String(Date.now() % 10_000 + (serial += 1)).padStart(4, '0')}`
+const freshPlate = () => `TST ${String((Date.now() + (serial += 1)) % 10_000).padStart(4, '0')}`
 
 describe('the SQL key functions match the contract', () => {
   it.each(PHONE_CASES)('phone %j', async (input, e164, key) => {
@@ -226,8 +226,9 @@ describe('job cards link to the vehicle register', () => {
 
     const technician = await h.token('technician', { sub: SEED.techUserId })
     const edited = await req('PATCH', `/jobs/${jobId}`, technician, { vehicleId: carId })
-    expect(edited.statusCode, edited.body).toBe(200)
-    expect(await jobVehicleId(jobId)).toBe(carId)
+    /* A technician no longer edits the card at all (technician-job-writes). */
+    expect(edited.statusCode, edited.body).toBe(403)
+    expect(await jobVehicleId(jobId)).not.toBe(carId)
     const after = await vehicleRow(carId)
     expect(after?.customer_id).toBeNull()
     const [linked] = await admin`select count(*)::int as n from audit_log where entity_id = ${carId} and after->>'event' = 'owner_linked_from_job_card'`

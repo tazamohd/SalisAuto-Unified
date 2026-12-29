@@ -3,6 +3,7 @@
  *  over a row the caller has already loaded; nothing here reads or writes. */
 import { checkEstimateFresh } from '@salis/contract/rules'
 import { ruleViolated, versionConflict } from '../../http/errors'
+import type { ApprovalTextValues } from '../../integrations/templates'
 import type { EstimateRow } from './estimate-otp.repository'
 
 /** The revision and total a customer was looking at when they signed. */
@@ -25,6 +26,18 @@ const CLOSED = {
 const MOVED = {
   en: 'This estimate changed since the customer saw it. Reload it and sign again.',
   ar: 'تغيّر عرض السعر هذا بعد أن اطّلع عليه العميل. أعد تحميله ثم وقّع من جديد.',
+}
+
+const NO_WORKSHOP_NAME = {
+  en: 'The code was not sent: the workshop has no name to put in the message. Add it in the organization settings.',
+  ar: 'لم يُرسل الرمز: لا يوجد اسم للورشة لإدراجه في الرسالة. أضفه من إعدادات المنشأة.',
+}
+
+/** What the approval code's text names. Refused before any code is issued when
+ *  the workshop has no name, because that text is never sent with a gap. */
+export function approvalTextValues(totalHalalas: number, workshop: string | null | undefined): ApprovalTextValues {
+  if (!workshop?.trim()) throw ruleViolated(NO_WORKSHOP_NAME.en, undefined, NO_WORKSHOP_NAME)
+  return { totalHalalas, workshop }
 }
 
 /** A rejected or expired estimate, or one past its validity date, is no longer

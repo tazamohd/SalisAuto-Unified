@@ -60,7 +60,11 @@ function transition(jobId: string, bearer: string) {
     method: 'POST',
     url: `/api/v1/jobs/${jobId}/transition`,
     headers: { authorization: `Bearer ${bearer}`, 'content-type': 'application/json' },
-    payload: { to: 'inspection', reason: 'check-in complete' },
+    payload: {
+      to: 'inspection',
+      reason: 'check-in complete',
+      intake: { odometerKm: 54_000, fuelLevel: 'half', reportedIssues: 'Brakes squeal' },
+    },
   })
 }
 

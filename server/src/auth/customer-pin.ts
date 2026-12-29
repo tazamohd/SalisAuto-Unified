@@ -352,7 +352,7 @@ export function createCustomerPinService(deps: {
         { destination: phone, binding: { purpose: 'customer_pin', subjectId: principal.userId } },
         config,
       )
-      await transport.send({ channel: 'sms', destination: phone, code: challenge.code, purpose: 'verification' })
+      await transport.send({ channel: 'sms', destination: phone, code: challenge.code, purpose: 'sign_in_change' })
       return { challengeId: challenge.id, expiresAt: challenge.expiresAt.toISOString(), destination: maskPhone(phone) }
     },
 

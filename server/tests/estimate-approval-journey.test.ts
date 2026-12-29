@@ -27,6 +27,7 @@ import type { RoleId } from '@salis/contract'
 import { buildApp } from '../src/app'
 import { loadIntegrationConfig } from '../src/integrations/config'
 import { SEED, startHarness, type Harness } from './harness'
+import { recordBefore } from './stage-records'
 
 /** Runs once, between a request's read of its link and its read of the
  *  estimate's version. Everything else in the service is the real thing. */
@@ -128,13 +129,17 @@ interface Card {
 
 const nextNumber = () => TEST_NUMBERS[numbersUsed++]!
 
+/** A Saudi-format plate, different for each car this file makes. */
+let plateCount = 0
+const nextPlate = (): string => `JNA ${1000 + plateCount++}`
+
 async function customerWithCar(phone: string) {
   const stamp = ulid()
   const customerName = `Journey ${stamp}`
   const { _id: customerId } = await ok<{ _id: string }>(201, send('POST', '/customers', 'advisor', { name: customerName, phone }))
   const { _id: vehicleId } = await ok<{ _id: string }>(
     201,
-    send('POST', '/vehicles', 'advisor', { plate: `JN${stamp.slice(-8)}`, makeModel: 'Toyota Camry 2022', customerId, mileageKm: 48213 }),
+    send('POST', '/vehicles', 'advisor', { plate: nextPlate(), makeModel: 'Toyota Camry 2022', customerId, mileageKm: 48213 }),
   )
   return { customerId, vehicleId, customerName }
 }
@@ -143,7 +148,10 @@ async function customerWithCar(phone: string) {
 async function cardWithEstimate(phone: string, open?: (customer: Awaited<ReturnType<typeof customerWithCar>>) => Promise<string>): Promise<Card> {
   const customer = await customerWithCar(phone)
   const jobId = open ? await open(customer) : await openJob(customer)
-  for (const to of ['inspection', 'estimate']) await ok(200, send('POST', `/jobs/${jobId}/transition`, 'advisor', { to }))
+  for (const to of ['inspection', 'estimate']) {
+    const recorded = await recordBefore(app, tokens.advisor, jobId, to)
+    await ok(200, send('POST', `/jobs/${jobId}/transition`, 'advisor', { to, ...recorded }))
+  }
   const estimate = await ok<{ _id: string }>(
     201,
     send('POST', '/estimates', 'advisor', {

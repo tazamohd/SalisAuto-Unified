@@ -1,4 +1,4 @@
-/** A technician's own bookings (migration 0218).
+/** A technician's own bookings (migration 0223).
  *
  *  `appointments.technician_id` holds a `technicians.id`, and `r_own` compared
  *  it with the signed-in user's id, so a technician saw none of the bookings

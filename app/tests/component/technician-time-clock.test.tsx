@@ -3,6 +3,7 @@ import { fireEvent, screen, waitFor } from '@testing-library/react'
 import { repository, RepositoryError, type Collection, type CollectionKey } from '@/data/repository'
 import { removeFixtureRows, seedFixtureRows } from '@/data/repository/mock'
 import { setViewportWidth } from '@/test-setup'
+import { TechnicianShell } from '@/components/shell/TechnicianShell'
 import { renderWithProviders } from '../helpers/render'
 
 /** Technician Time Clock — portal and app (BLK-013, pack T).
@@ -20,7 +21,7 @@ import { renderWithProviders } from '../helpers/render'
 
 type Api = Record<string, (...args: unknown[]) => Promise<unknown>>
 
-const live = vi.hoisted(() => ({ api: null as Api | null }))
+const live = vi.hoisted(() => ({ api: null as Api | null, timer: null as Api | null }))
 
 vi.mock('@/data/repository', async (importOriginal) => {
   const mod = await importOriginal<typeof import('@/data/repository')>()
@@ -28,6 +29,9 @@ vi.mock('@/data/repository', async (importOriginal) => {
     ...mod,
     get timeClockApi() {
       return live.api
+    },
+    get jobTimerApi() {
+      return live.timer
     },
   }
 })
@@ -177,6 +181,24 @@ for (const [name, load] of SCREENS) {
       fireEvent.click(out)
       await waitFor(() => expect(api.clockOut).toHaveBeenCalledTimes(1))
       expect(api.clockIn).not.toHaveBeenCalled()
+    })
+
+    it('live: a clock-out reads the job timer again, because the server stopped it', async () => {
+      const current = vi.fn(async () => ({ serverNow: new Date().toISOString(), entry: null, activePause: null }))
+      live.api = liveApi()
+      live.timer = { current }
+      const mod = (await load()) as Record<string, () => JSX.Element>
+      const Screen = mod[name]!
+      renderWithProviders(
+        <TechnicianShell>
+          <Screen />
+        </TechnicianShell>,
+        { role: 'technician' },
+      )
+      const out = await screen.findByRole('button', { name: /Clock Out/ })
+      await waitFor(() => expect(current).toHaveBeenCalledTimes(1))
+      fireEvent.click(out)
+      await waitFor(() => expect(current).toHaveBeenCalledTimes(2))
     })
 
     it("live: the hour tiles are the server's totals, not a sum of the rows", async () => {

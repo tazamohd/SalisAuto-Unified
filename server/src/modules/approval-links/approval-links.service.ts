@@ -9,11 +9,13 @@
 import type { ApprovalLinkDeliveryOutcome } from '@salis/contract'
 import { checkEstimateFresh } from '@salis/contract/rules'
 import { writeAudit } from '../../audit/audit'
+import type { FastifyBaseLogger } from 'fastify'
 import type { Database } from '../../db/client'
 import type { Principal, Tx } from '../../db/tenant'
 import type { RequestMeta } from '../../http/context'
 import { badRequest, conflict, notFound, ruleViolated } from '../../http/errors'
 import { MessagingUnavailable, type MessagingTransport } from '../../integrations/messaging'
+import { renderEstimateReadySms, renderEstimateReadyWhatsapp, unregisteredApprovalBase } from '../../integrations/templates'
 import { RecipientNotAllowed } from '../../integrations/test-recipients'
 import { mayContact } from '../../notifications/customer-preferences'
 import { issueLink, revokeLink, type IssuedLink } from '../../services/approval-link-service'
@@ -98,31 +100,37 @@ export async function issueForEstimate(
  *  Never throws: the link exists either way, and the advisor can still copy
  *  it. Only an acceptance by the provider is ever reported, never a delivery. */
 export async function deliverLink(
-  deps: { db: Database; messaging?: MessagingTransport },
+  deps: { db: Database; messaging?: MessagingTransport; publicUrlBase: string },
   principal: Principal,
-  link: { id: string; url: string; code: string; customerId: string | null; phone: string | null },
+  link: { id: string; token: string; url: string; code: string; customerId: string | null; phone: string | null },
   channel: DeliveryChannel,
+  log?: FastifyBaseLogger,
 ): Promise<ApprovalLinkDeliveryOutcome> {
   if (!link.customerId || !link.phone) return 'no_phone'
   const decision = await mayContact(deps.db, principal, { customerId: link.customerId, channel, event: 'estimate' })
   if (!decision.allowed) return 'opted_out'
   if (!deps.messaging) return 'unavailable'
+  const unregistered = channel === 'sms' ? unregisteredApprovalBase(deps.publicUrlBase) : null
+  if (unregistered) log?.warn({ linkId: link.id }, unregistered)
   try {
     const result = await deps.messaging.dispatch({
       kind: 'message',
       channel,
       to: link.phone,
       body:
-        `عرض السعر ${link.code} جاهز للمراجعة والتوقيع: ${link.url}\n` +
-        `Your estimate ${link.code} is ready to review and sign: ${link.url}`,
+        channel === 'sms'
+          ? renderEstimateReadySms({ estimate: link.code, base: deps.publicUrlBase, token: link.token })
+          : renderEstimateReadyWhatsapp({ estimate: link.code, url: link.url }),
       reference: { entity: 'approval_link', id: link.id },
     })
     return result.mock ? 'sent_mock' : 'accepted'
   } catch (error) {
     if (error instanceof RecipientNotAllowed) return 'test_blocked'
-    if (!(error instanceof MessagingUnavailable)) return 'failed'
     /* A configured transport that refuses this way refused the channel. */
-    return deps.messaging.configured ? 'channel_unavailable' : 'unavailable'
+    if (error instanceof MessagingUnavailable) return deps.messaging.configured ? 'channel_unavailable' : 'unavailable'
+    /* The reason only, never the text: it carries the link. */
+    log?.warn({ linkId: link.id, reason: error instanceof Error ? error.message : String(error) }, 'approval link not sent')
+    return 'failed'
   }
 }
 

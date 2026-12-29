@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react'
-import { useQuery } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { z } from 'zod'
 import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
@@ -31,7 +31,8 @@ import {
   procurementUnavailableReason,
   asProcurementFormError,
 } from './transport'
-import { type ReqView, reqStatusLabel, reqTone, priorityTone } from './requisition-data'
+import { RequisitionLinePart } from './requisition-line-part'
+import { type ReqView, reqStatusLabel, reqWhen, reqTone, priorityTone } from './requisition-data'
 
 /* ─────────────────────────────────────────────── creating / editing a requisition */
 
@@ -57,6 +58,8 @@ interface LineDraftState {
   description: string
   qty: string
   price: string
+  /** The price came from the chosen part, so it goes when the part does. */
+  priceFromPart?: boolean
 }
 
 const emptyLineDraft = (): LineDraftState => ({ partSku: null, description: '', qty: '1', price: '' })
@@ -78,7 +81,8 @@ export function RequisitionFormModal({
   initial?: ReqView
   initialLines?: readonly RequisitionLineRow[]
   onClose: () => void
-  onSaved: () => void
+  /** Called with the saved requisition, so the caller can show it. */
+  onSaved: (saved: RequisitionRow) => void
 }) {
   const { t } = usePreferences()
   const toast = useToast()
@@ -110,7 +114,7 @@ export function RequisitionFormModal({
           priority: (['low', 'normal', 'high', 'urgent'].includes(initial.priority)
             ? initial.priority
             : 'normal') as RequisitionRow['priority'],
-          neededBy: '',
+          neededBy: initial.neededBy ?? '',
           notes: initial.notes,
         }
       : {
@@ -150,12 +154,11 @@ export function RequisitionFormModal({
         ...(values.notes ? { notes: values.notes } : {}),
         lines: parsed,
       }
+      let saved: RequisitionRow
       try {
-        if (initial) {
-          await api.updateRequisition(initial.ref, input)
-        } else {
-          await api.createRequisition(input)
-        }
+        saved = initial
+          ? await api.updateRequisition(initial.ref, input)
+          : await api.createRequisition(input)
       } catch (error) {
         throw asProcurementFormError(error)
       }
@@ -163,7 +166,7 @@ export function RequisitionFormModal({
         title: t(initial ? 'Requisition updated' : 'Requisition drafted'),
         description: values.requesterName,
       })
-      onSaved()
+      onSaved(saved)
     },
   })
 
@@ -227,10 +230,31 @@ export function RequisitionFormModal({
                 key={index}
                 className="flex flex-wrap items-end gap-2 rounded-lg border border-border bg-inset p-2.5"
               >
+                <RequisitionLinePart
+                  partSku={line.partSku}
+                  description={line.description}
+                  onPick={(part) =>
+                    setLine(index, {
+                      partSku: part.partSku,
+                      description: part.description,
+                      /* A price somebody typed is theirs. One an earlier part
+                       * filled in is not: it would price this part as that one. */
+                      ...(line.price.trim() === '' || line.priceFromPart
+                        ? { price: part.price ?? '', priceFromPart: part.price !== null }
+                        : {}),
+                    })
+                  }
+                  onClear={() =>
+                    setLine(index, { partSku: null, ...(line.priceFromPart ? { price: '', priceFromPart: false } : {}) })
+                  }
+                />
                 <label className="flex min-w-[150px] flex-1 flex-col gap-1">
                   <span className="text-[11px] text-muted">{t('Description')}</span>
                   <Input
                     value={line.description}
+                    /* The catalogue's own name while a part is chosen, so the
+                     * words and the SKU cannot name different parts. */
+                    readOnly={line.partSku !== null}
                     onChange={(event) => setLine(index, { description: event.target.value })}
                     placeholder={t('Brake Pads (Front)')}
                     inputSize="sm"
@@ -250,7 +274,7 @@ export function RequisitionFormModal({
                   <span className="text-[11px] text-muted">{t('Est. Unit SAR')}</span>
                   <Input
                     value={line.price}
-                    onChange={(event) => setLine(index, { price: event.target.value })}
+                    onChange={(event) => setLine(index, { price: event.target.value, priceFromPart: false })}
                     inputMode="decimal"
                     dir="ltr"
                     placeholder="0.00"
@@ -363,6 +387,7 @@ export function RequisitionDetailModal({
   const { role, can } = useSession()
   const { confirm } = useModal()
   const toast = useToast()
+  const client = useQueryClient()
   const [editing, setEditing] = useState(false)
   const [rejecting, setRejecting] = useState(false)
   const [busy, setBusy] = useState(false)
@@ -455,9 +480,10 @@ export function RequisitionDetailModal({
         initialLines={lines}
         onClose={() => setEditing(false)}
         onSaved={() => {
+          /* The saved request stays open, on what was just saved. */
           setEditing(false)
+          void client.invalidateQueries({ queryKey: ['requisition-lines', row.ref] })
           onChanged()
-          onClose()
         }}
       />
     )
@@ -555,10 +581,10 @@ export function RequisitionDetailModal({
               <span className="text-heading">{t(row.department)}</span>
             </span>
           ) : null}
-          {row.when ? (
+          {reqWhen(row, t) ? (
             <span className="flex flex-col">
               <span className="text-[11px] text-muted">{t('When')}</span>
-              <span className="text-heading">{t(row.when)}</span>
+              <span className="text-heading">{reqWhen(row, t)}</span>
             </span>
           ) : null}
           <span className="flex flex-col">

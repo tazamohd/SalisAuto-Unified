@@ -12,6 +12,7 @@
  */
 import type { APIRequestContext, Page } from '@playwright/test'
 import { DEMO_PASSWORD } from '../../../packages/contract/src/demo'
+import { INSPECTION_CHECKLIST } from '../../../packages/contract/src/entities/inspection-points'
 import { expect } from './fixtures'
 
 /** The seven e2e logins, by role. Mirrors `E2E_USERS` in the seed script. */
@@ -249,9 +250,39 @@ export async function e2eTechnicianRowId(request: APIRequestContext): Promise<st
   return row!._id
 }
 
+/** What a card needs recorded before it moves to `to`: a complete intake to
+ *  send with the move to inspection, or a result for every inspection point
+ *  before the estimate. The gates stay on; these are the real records. */
+export async function recordBeforeStage(
+  request: APIRequestContext,
+  token: string,
+  jobId: string,
+  to: string,
+): Promise<Record<string, unknown>> {
+  const headers = { authorization: `Bearer ${token}` }
+  if (to === 'inspection') {
+    const job = (await (await request.get(`/api/v1/jobs/${jobId}`, { headers })).json()) as { vehicleId?: string | null }
+    const vehicle = job.vehicleId
+      ? ((await (await request.get(`/api/v1/vehicles/${job.vehicleId}`, { headers })).json()) as { mileageKm?: number | null })
+      : null
+    return { intake: { odometerKm: vehicle?.mileageKm ?? 54_000, fuelLevel: 'half', reportedIssues: 'Periodic service' } }
+  }
+  if (to === 'estimate') {
+    for (const { label, items } of INSPECTION_CHECKLIST) {
+      for (const item of items) {
+        const res = await request.post(`/api/v1/job-cards/${jobId}/inspection-findings`, {
+          headers,
+          data: { category: label, item, severity: 'ok' },
+        })
+        expect(res.status(), `record ${item}: ${await res.text()}`).toBe(201)
+      }
+    }
+  }
+  return {}
+}
+
 /** Moves a job card to a target stage through `POST /jobs/:id/transition`,
- *  one legal edge at a time. The stage gates count facts from the card's own
- *  records, and a card with no findings and no estimates passes them. */
+ *  one legal edge at a time, recording what each stage gate asks for. */
 export async function e2eAdvanceJob(
   request: APIRequestContext,
   role: keyof typeof E2E_LOGIN,
@@ -267,7 +298,7 @@ export async function e2eAdvanceJob(
     const next = order[order.indexOf(stage) + 1]!
     const res = await request.post(`/api/v1/jobs/${jobId}/transition`, {
       headers: { authorization: `Bearer ${token}` },
-      data: { to: next },
+      data: { to: next, ...(await recordBeforeStage(request, token, jobId, next)) },
     })
     expect(res.status(), `transition ${stage} → ${next}: ${await res.text()}`).toBe(200)
     stage = next

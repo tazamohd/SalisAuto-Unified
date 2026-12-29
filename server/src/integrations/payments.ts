@@ -19,6 +19,7 @@
  *  deployment's switch, and each workshop's gateway is built from its own
  *  sealed keys (`modules/payments/card-account.service.ts`).
  */
+import { createHash } from 'node:crypto'
 import { ulid } from 'ulid'
 import { ApiError } from '../http/errors'
 import type { Tx } from '../db/tenant'
@@ -31,9 +32,27 @@ export const CHECKOUT_PAGE_TTL_MS = 24 * 60 * 60_000
 
 export type CheckoutMode = 'hosted' | 'token'
 
+/** Fixed for ever: changing it would give an attempt already sent a new id. */
+const GIVEN_ID_NAMESPACE = Buffer.from('7c2f7f0b5d0e4a86a3b9d3c1f4e85a17', 'hex')
+
+/** The UUID (RFC 9562, version 5) of a payment attempt, derived from its
+ *  `gateway_payments.id`. That id is a ULID, not a UUID, but it is the primary
+ *  key across every organization, never reused, and committed before the
+ *  gateway is called: so the UUID is as good as stored, and can be worked out
+ *  again after a crash. */
+export function givenIdFor(gatewayPaymentId: string): string {
+  const bytes = createHash('sha1').update(GIVEN_ID_NAMESPACE).update(gatewayPaymentId).digest().subarray(0, 16)
+  bytes[6] = (bytes[6]! & 0x0f) | 0x50
+  bytes[8] = (bytes[8]! & 0x3f) | 0x80
+  return bytes.toString('hex').replace(/^(.{8})(.{4})(.{4})(.{4})(.{12})$/, '$1-$2-$3-$4-$5')
+}
+
 export interface CheckoutRequest {
   /** Our `gateway_payments.id`, echoed back in the gateway's metadata. */
   gatewayPaymentId: string
+  /** `givenIdFor(gatewayPaymentId)`: the UUID the gateway knows this attempt
+   *  by. The same on every send, so a resend cannot charge twice. */
+  givenId: string
   orgId: string
   mode: CheckoutMode
   amountHalalas: number
@@ -113,8 +132,8 @@ export interface PaymentGateway {
 }
 
 export const CARD_PAYMENT_UNAVAILABLE_MESSAGE = {
-  en: 'Card payment is not set up for this workshop. No checkout was opened and nothing was charged or refunded.',
-  ar: 'الدفع بالبطاقة غير مُفعّل لهذه الورشة. لم تُفتح أي عملية دفع ولم يُخصم أو يُسترد أي مبلغ.',
+  en: 'Card payment is not set up for this branch. No checkout was opened and nothing was charged or refunded.',
+  ar: 'الدفع بالبطاقة غير مُفعّل لهذا الفرع. لم تُفتح أي عملية دفع ولم يُخصم أو يُسترد أي مبلغ.',
 }
 
 /** 503 in both languages — raised as an `ApiError` so the app's error handler
@@ -175,18 +194,38 @@ export function assertPaymentGatewayAllowed(gateway: { name: string }, appEnv: s
   }
 }
 
+/** Moyasar's error type for a `given_id` that already names a payment. */
+const USED_GIVEN_ID = 'used_given_id'
+
+function isUsedGivenId(error: unknown): boolean {
+  if (!(error instanceof ProviderFailure)) return false
+  const upstream = error.detail?.upstream as { type?: unknown } | null | undefined
+  return upstream?.type === USED_GIVEN_ID
+}
+
 /** Development / test gateway. A checkout is paid in full the moment it is
  *  confirmed, a refund always succeeds, and every result says `mock: true`.
  *  It accepts no webhooks — there is no provider to send one. */
 export function mockGateway(currency = 'SAR'): PaymentGateway {
   const checkouts = new Map<string, { amountHalalas: number; currency: string; metadata: WebhookEvent['metadata'] }>()
+  /** Token charges by `givenId`: as at Moyasar, a resend makes no second one. */
+  const charges = new Map<string, string>()
   const refunded = new Map<string, number>()
   return {
     name: 'mock',
     configured: false,
     publicConfig: () => ({ provider: 'mock', publishableKey: null, currency, mock: true }),
     async createCheckout(request) {
+      const charged = request.mode === 'token' ? charges.get(request.givenId) : undefined
+      if (charged) {
+        const made = checkouts.get(charged)
+        if (made?.amountHalalas !== request.amountHalalas || made.currency !== request.currency) {
+          throw new ProviderFailure('mock', 'The mock gateway refused a reused given_id.', 400, { type: USED_GIVEN_ID })
+        }
+        return { providerRef: charged, redirectUrl: `mock://checkout/${charged}`, mock: true }
+      }
       const providerRef = `mock_${request.mode}_${ulid()}`
+      if (request.mode === 'token') charges.set(request.givenId, providerRef)
       checkouts.set(providerRef, {
         amountHalalas: request.amountHalalas,
         currency: request.currency,
@@ -295,6 +334,14 @@ function outcomeOfPayment(payment: MoyasarPayment): { status: GatewayPaymentView
   }
 }
 
+/** The wait before a token charge is sent again. */
+const RESEND_DELAY_MS = 300
+
+/** No complete answer (a timeout, a dropped connection), or a 5xx. */
+function isWorthResending(error: ProviderFailure): boolean {
+  return error.upstreamStatus === null || error.upstreamStatus >= 500
+}
+
 function outcomeOfInvoice(status: string): GatewayPaymentView['status'] {
   switch (status) {
     case 'failed':
@@ -342,6 +389,56 @@ export function moyasarGateway(
     }
   }
 
+  /** Sends a token charge, and once more when the first answer was lost or a
+   *  5xx: the cases in which Moyasar says to resend with the same `given_id`,
+   *  which returns the payment already made rather than making another. A
+   *  refusal of the resend says nothing about the first send, so the outcome
+   *  stays unknown and the first error is the one reported. */
+  const chargeToken = async (request: CheckoutRequest): Promise<MoyasarPayment> => {
+    const send = async () => {
+      const { body } = await call<MoyasarPayment>('POST', '/payments', {
+        given_id: request.givenId,
+        amount: request.amountHalalas,
+        currency: request.currency,
+        description: request.description,
+        callback_url: settings.returnUrl,
+        source: { type: 'token', token: request.token },
+        metadata: metadataFor(request),
+      })
+      return body
+    }
+    try {
+      return await send()
+    } catch (error) {
+      if (isUsedGivenId(error)) return paymentAlreadyMade(request)
+      if (!(error instanceof ProviderFailure) || !isWorthResending(error)) throw error
+      await new Promise((resolve) => setTimeout(resolve, RESEND_DELAY_MS))
+      return send().catch((second: unknown) => {
+        if (isUsedGivenId(second)) return paymentAlreadyMade(request)
+        throw error
+      })
+    }
+  }
+
+  /** The payment a `used_given_id` refusal is about. A payment under this id
+   *  exists, so whatever goes wrong here is an unknown outcome, never a
+   *  refusal that would free the invoice for a second charge. */
+  const paymentAlreadyMade = async (request: CheckoutRequest): Promise<MoyasarPayment> => {
+    const found = await call<MoyasarPayment>('GET', `/payments/${request.givenId}`).catch(() => null)
+    const payment = found?.body
+    const ours = metadataOf(payment?.metadata)
+    if (
+      payment?.id &&
+      ours.gatewayPaymentId === request.gatewayPaymentId &&
+      ours.orgId === request.orgId &&
+      payment.amount === request.amountHalalas &&
+      payment.currency?.toUpperCase() === request.currency.toUpperCase()
+    ) {
+      return payment
+    }
+    throw new ProviderFailure('Moyasar', 'Moyasar already holds a payment for this attempt, and it could not be confirmed.', null)
+  }
+
   return {
     name: 'moyasar',
     configured: true,
@@ -354,7 +451,9 @@ export function moyasarGateway(
 
     async createCheckout(request) {
       if (request.mode === 'hosted') {
-        /* For an invoice `callback_url` is a server notification, not a
+        /* No `given_id`: Moyasar documents it for payments, not invoices, and
+         * opening an invoice charges nobody.
+         * For an invoice `callback_url` is a server notification, not a
          * redirect: `success_url` and `back_url` bring the payer back. */
         const { body } = await call<MoyasarInvoice>('POST', '/invoices', {
           amount: request.amountHalalas,
@@ -371,14 +470,7 @@ export function moyasarGateway(
         return { providerRef: body.id, redirectUrl: body.url, mock: false }
       }
       if (!request.token) throw new ApiError('bad_request', 'A tokenised card is required.', { field: 'token' })
-      const { body } = await call<MoyasarPayment>('POST', '/payments', {
-        amount: request.amountHalalas,
-        currency: request.currency,
-        description: request.description,
-        callback_url: settings.returnUrl,
-        source: { type: 'token', token: request.token },
-        metadata: metadataFor(request),
-      })
+      const body = await chargeToken(request)
       if (!body?.id) throw new ApiError('external_dependency_unavailable', 'Moyasar did not return a payment.')
       return { providerRef: body.id, redirectUrl: body.source?.transaction_url ?? null, mock: false }
     },
@@ -465,15 +557,19 @@ export async function pingMoyasar(secretKey: string, apiBase: string, fetchImpl:
   )
 }
 
-/** Where a request finds the gateway it must use: its workshop's own. */
+/** Where a request finds the gateway it must use: one of its workshop's own. */
 export interface WorkshopGateways {
   /** The deployment's switch. */
   readonly name: string
-  /** For money already taken or a checkout already open: the workshop's stored
-   *  account, whether or not card payment is still offered. */
-  forWorkshop(orgId: string): Promise<PaymentGateway>
-  /** For a new checkout: throws when the workshop does not offer card payment. */
-  forCheckout(orgId: string): Promise<PaymentGateway>
+  /** For a payment already opened: the account it was opened with, whether or
+   *  not that account still takes new ones. The unconfigured gateway when its
+   *  keys cannot be used. */
+  forAccount(orgId: string, accountRef: string | null): Promise<PaymentGateway>
+  /** Every account whose keys can be used, the closed ones included. */
+  allAccounts(orgId: string): Promise<PaymentGateway[]>
+  /** For a new checkout: the account the branch is linked to. Throws when the
+   *  branch does not take card payment; no other account is tried. */
+  forBranch(orgId: string, branchId: string): Promise<PaymentGateway>
 }
 
 /** One gateway for every workshop: the mock, the unconfigured default, and the
@@ -481,8 +577,9 @@ export interface WorkshopGateways {
 export function fixedGateways(gateway: PaymentGateway): WorkshopGateways {
   return {
     name: gateway.name,
-    forWorkshop: async () => gateway,
-    forCheckout: async () => {
+    forAccount: async () => gateway,
+    allAccounts: async () => (gateway.name === 'unconfigured' ? [] : [gateway]),
+    forBranch: async () => {
       gateway.publicConfig()
       return gateway
     },
@@ -499,7 +596,7 @@ export function paymentsStatus(config: IntegrationConfig, gateway: { name: strin
     state:
       gateway.name === 'moyasar'
         ? config.paymentsConfigured
-          ? 'per workshop: each workshop connects its own Moyasar account in the Integration Center'
+          ? 'per workshop: each workshop connects its own Moyasar accounts in the Integration Center'
           : `unconfigured: PAYMENT_GATEWAY=moyasar but ${config.missing.payments.join(', ')} missing; checkout refuses with 503`
         : gateway.name === 'mock'
           ? 'mock gateway: checkouts are paid on confirm, flagged mock, no card is charged'

@@ -240,7 +240,7 @@ describe('0196 · appointments link to the organization\'s service bays', () => 
         await tx.unsafe(`alter table appointments owner to bay_link_owner`)
         await tx.unsafe(`alter table appointment_series owner to bay_link_owner`)
         await tx.unsafe(`alter table service_bays owner to bay_link_owner`)
-        /* `appointments.r_own` names the technician's record (0218), so whoever
+        /* `appointments.r_own` names the technician's record (0223), so whoever
          * reads bookings must be able to read `technicians`, as production's
          * owner of every table can. */
         await tx.unsafe(`alter table technicians owner to bay_link_owner`)
@@ -412,28 +412,28 @@ describe('6.1.3 · a bay id is checked against the organization, the bay\'s stat
   })
 
   it('accepts the organization\'s own active bay named in English or Arabic, trimmed and case-insensitively', async () => {
-    const english = await book('CHK 0001', 540, activeName, activeBay)
+    const english = await book('KHK 0001', 540, activeName, activeBay)
     expect(english.statusCode, english.body).toBe(201)
-    const arabic = await book('CHK 0002', 660, ` ${activeNameAr} `, activeBay)
+    const arabic = await book('KHK 0002', 660, ` ${activeNameAr} `, activeBay)
     expect(arabic.statusCode, arabic.body).toBe(201)
-    const folded = await book('CHK 0003', 780, '  checked link bay  ', activeBay)
+    const folded = await book('KHK 0003', 780, '  checked link bay  ', activeBay)
     expect(folded.statusCode, folded.body).toBe(201)
 
-    expect(await appointmentRow('CHK 0001')).toMatchObject({ bay: activeName, bay_id: activeBay })
-    expect(await appointmentRow('CHK 0002')).toMatchObject({ bay: activeNameAr, bay_id: activeBay })
-    expect(await appointmentRow('CHK 0003')).toMatchObject({ bay: 'checked link bay', bay_id: activeBay })
+    expect(await appointmentRow('KHK 0001')).toMatchObject({ bay: activeName, bay_id: activeBay })
+    expect(await appointmentRow('KHK 0002')).toMatchObject({ bay: activeNameAr, bay_id: activeBay })
+    expect(await appointmentRow('KHK 0003')).toMatchObject({ bay: 'checked link bay', bay_id: activeBay })
   })
 
   it('refuses another organization\'s bay, an unknown id, a deleted bay, a blocked bay and a name that does not match', async () => {
     const cases = [
       /* Another organization's bay — its name matches the text, its owner does not. */
-      { plate: 'CHK 1001', bay: 'Bay Gamma 0190', bayId: bayGamma, en: /not one of this organization/ },
-      { plate: 'CHK 1002', bay: 'No Such Bay', bayId: ulid(), en: /not one of this organization/ },
-      { plate: 'CHK 1003', bay: 'Deleted Link Bay', bayId: deletedBay, en: /not one of this organization/ },
+      { plate: 'KHK 1001', bay: 'Bay Gamma 0190', bayId: bayGamma, en: /not one of this organization/ },
+      { plate: 'KHK 1002', bay: 'No Such Bay', bayId: ulid(), en: /not one of this organization/ },
+      { plate: 'KHK 1003', bay: 'Deleted Link Bay', bayId: deletedBay, en: /not one of this organization/ },
       /* The garage's own bay, but not in service. */
-      { plate: 'CHK 1004', bay: 'Blocked Link Bay', bayId: blockedBay, en: /not active/ },
+      { plate: 'KHK 1004', bay: 'Blocked Link Bay', bayId: blockedBay, en: /not active/ },
       /* The garage's own active bay, but the booking stores a different name. */
-      { plate: 'CHK 1005', bay: 'Some Other Bay', bayId: activeBay, en: /does not match/ },
+      { plate: 'KHK 1005', bay: 'Some Other Bay', bayId: activeBay, en: /does not match/ },
     ]
     for (const { plate, bay, bayId, en } of cases) {
       const response = await book(plate, 900, bay, bayId)
@@ -448,31 +448,31 @@ describe('6.1.3 · a bay id is checked against the organization, the bay\'s stat
       expect(error.message, plate).toBe(error.messages!.en)
     }
     /* A refused booking writes nothing. */
-    expect(await countWithPlatePrefix('CHK 1')).toBe(0)
+    expect(await countWithPlatePrefix('KHK 1')).toBe(0)
   })
 
   it('links the bay the name says when no id is sent, and follows the name when it is edited', async () => {
-    const created = await book('CHK 2001', 1020, activeNameAr)
+    const created = await book('KHK 2001', 1020, activeNameAr)
     expect(created.statusCode, created.body).toBe(201)
-    const row = await appointmentRow('CHK 2001')
+    const row = await appointmentRow('KHK 2001')
     expect(row).toMatchObject({ bay: activeNameAr, bay_id: activeBay })
     const edit = (body: unknown) => call('PATCH', `/appointments/${row!.id}`, tokens.advisor!, body)
 
     /* A name no bay answers to: the booking keeps the text and has no link. */
     expect((await edit({ bay: 'Typed Over Bay' })).statusCode).toBe(200)
-    expect(await appointmentRow('CHK 2001')).toMatchObject({ bay: 'Typed Over Bay', bay_id: null })
+    expect(await appointmentRow('KHK 2001')).toMatchObject({ bay: 'Typed Over Bay', bay_id: null })
 
     expect((await edit({ bay: activeName })).statusCode).toBe(200)
-    expect(await appointmentRow('CHK 2001')).toMatchObject({ bay: activeName, bay_id: activeBay })
+    expect(await appointmentRow('KHK 2001')).toMatchObject({ bay: activeName, bay_id: activeBay })
 
     /* A name and an id that disagree are still refused, and change nothing. */
     const contradicted = await edit({ bay: 'Typed Over Bay', bayId: activeBay })
     expect(contradicted.statusCode, contradicted.body).toBe(400)
     expect((contradicted.json() as Refusal).error.messages!.en).toMatch(/does not match/)
-    expect(await appointmentRow('CHK 2001')).toMatchObject({ bay: activeName, bay_id: activeBay })
+    expect(await appointmentRow('KHK 2001')).toMatchObject({ bay: activeName, bay_id: activeBay })
 
     expect((await edit({ bayId: null })).statusCode).toBe(200)
-    expect(await appointmentRow('CHK 2001')).toMatchObject({ bay: activeName, bay_id: null })
+    expect(await appointmentRow('KHK 2001')).toMatchObject({ bay: activeName, bay_id: null })
   })
 
   it('lets a booking be moved and cancelled after its bay was blocked or renamed', async () => {
@@ -484,9 +484,9 @@ describe('6.1.3 · a bay id is checked against the organization, the bay\'s stat
         values (${bayId}, ${SEED.orgId}, ${SEED.mainBranchId}, 'BAY-CHK-L', ${name}, 'general', 'active')
       `),
     )
-    const created = await book('CHK 3001', 540, name, bayId)
+    const created = await book('KHK 3001', 540, name, bayId)
     expect(created.statusCode, created.body).toBe(201)
-    const row = await appointmentRow('CHK 3001')
+    const row = await appointmentRow('KHK 3001')
     await platform((tx) =>
       tx.execute(sql`update service_bays set status = 'blocked', name = 'Renamed Bay' where id = ${bayId}`),
     )
@@ -501,7 +501,7 @@ describe('6.1.3 · a bay id is checked against the organization, the bay\'s stat
     expect(moved.statusCode, moved.body).toBe(200)
     const cancelled = await call('PATCH', `/appointments/${row!.id}`, tokens.advisor!, { status: 'cancelled' })
     expect(cancelled.statusCode, cancelled.body).toBe(200)
-    expect(await appointmentRow('CHK 3001')).toMatchObject({ bay: name, bay_id: bayId })
+    expect(await appointmentRow('KHK 3001')).toMatchObject({ bay: name, bay_id: bayId })
   })
 
   it('links every booking of a recurring series', async () => {
@@ -514,13 +514,13 @@ describe('6.1.3 · a bay id is checked against the organization, the bay\'s stat
       durationMins: 60,
       customerName: 'Series Bay Customer',
       vehicleLabel: 'Hyundai Elantra 2023',
-      plate: 'CHK 4001',
+      plate: 'KHK 4001',
       serviceLabel: 'Oil change',
       bay: activeName,
     })
     expect(response.statusCode, response.body).toBe(201)
     const links = await platform(async (tx) =>
-      (await tx.execute(sql`select bay_id from appointments where plate = 'CHK 4001'`)) as unknown as { bay_id: string }[],
+      (await tx.execute(sql`select bay_id from appointments where plate = 'KHK 4001'`)) as unknown as { bay_id: string }[],
     )
     expect(links.map((link) => link.bay_id)).toEqual([activeBay, activeBay, activeBay])
   })

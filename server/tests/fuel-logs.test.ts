@@ -293,7 +293,7 @@ describe('CSV import', () => {
         authorization: `Bearer ${await harness.token('owner', { orgId: SEED.otherOrgId, branchId: SEED.otherBranchId })}`,
         'content-type': 'application/json',
       },
-      payload: { plate: 'XYZ 7788', makeModel: 'Toyota Hilux 2020' },
+      payload: { plate: 'XUZ 7788', makeModel: 'Toyota Hilux 2020' },
     })
     expect(foreign.statusCode, foreign.body).toBe(201)
 

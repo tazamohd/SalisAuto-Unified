@@ -262,7 +262,7 @@ test.describe('Live API — one job card walked from check-in to closed', () => 
     const customer = await apiCreateCustomer(page.request, advisorToken, { name: customerName, phone })
     const vehicle = await page.request.post('/api/v1/vehicles', {
       headers: { authorization: `Bearer ${advisorToken}` },
-      data: { plate, makeModel: 'Toyota Camry 2024', customerId: customer._id, mileageKm: 48000 },
+      data: { plate, plateOther: true, makeModel: 'Toyota Camry 2024', customerId: customer._id, mileageKm: 48000 },
     })
     expect(vehicle.status(), `setup vehicle: ${await vehicle.text()}`).toBe(201)
 
@@ -311,6 +311,8 @@ test.describe('Live API — one job card walked from check-in to closed', () => 
       await advisor.getByRole('button', { name: 'Continue check-in' }).click()
       await expect(advisor).toHaveURL(/\/workshop-check-in\?id=/)
       await advisor.locator('#odometer').fill('48213')
+      await advisor.getByRole('radio', { name: '1/2' }).click()
+      await advisor.getByLabel('Reported Issues').fill('Grinding when braking')
       await advisor.getByRole('button', { name: 'Complete Check-In' }).click()
       await expect(advisor).toHaveURL(/\/workshop-inspection\?id=/)
       await expectCardAt(advisor, managerToken, code, 'inspection')

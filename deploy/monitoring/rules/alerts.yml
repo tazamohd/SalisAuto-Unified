@@ -143,7 +143,7 @@ groups:
   - name: salis-payments
     rules:
       - alert: SalisProviderRoute5xx
-        expr: 'sum by (route) (rate(http_requests_total{job="salis-api",status_class="5xx",route=~"/api/v1/(invoices/:id/checkout|webhooks/payments/moyasar)"}[10m])) > 0'
+        expr: 'sum by (route) (rate(http_requests_total{job="salis-api",status_class="5xx",route=~"/api/v1/(invoices/:id/checkout|webhooks/payments/moyasar/:workshop/:account)"}[10m])) > 0'
         for: 10m
         labels:
           severity: P2

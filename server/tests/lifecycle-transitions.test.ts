@@ -165,7 +165,7 @@ describe('appointment lifecycle', () => {
         durationMins: 60,
         customerName: 'Lifecycle Customer',
         vehicleLabel: 'Toyota Camry 2021',
-        plate: `LCA ${n}`,
+        plate: `LKA ${n}`,
         serviceLabel: 'Full service',
         bay: `Lifecycle Bay ${n}`,
       },
@@ -646,7 +646,7 @@ describe('fleet-contract lifecycle (contractStatus)', () => {
 
 describe('vehicle lifecycle', () => {
   it('moves freely by edit and by bulk-update, and fails closed on a legacy status on both paths', async () => {
-    const id = idOf(await ok('POST', '/vehicles', { plate: `LCV ${next()}`, makeModel: 'Toyota Hilux 2020' }, 201))
+    const id = idOf(await ok('POST', '/vehicles', { plate: `LKV ${next()}`, makeModel: 'Toyota Hilux 2020' }, 201))
     await patchStatus('/vehicles', id, 'service')
     await patchStatus('/vehicles', id, 'active')
     await ok('POST', '/vehicles/bulk-update', { ids: [id], patch: { status: 'service' } })

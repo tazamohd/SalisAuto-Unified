@@ -12,11 +12,11 @@
 
 # Domain — Vehicle management
 
-**Status:** GENERATED · **Capability:** CAP-VEHICLES · **Sources as of:** 2026-12-27
+**Status:** GENERATED · **Capability:** CAP-VEHICLES · **Sources as of:** 2026-12-28
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-THROUGHPUT** (Increase workshop throughput). It comprises 19 screens, 135 API endpoints and 3 entities, gated by the `vehicles` permission module.
+This domain serves the objective **OBJ-THROUGHPUT** (Increase workshop throughput). It comprises 19 screens, 137 API endpoints and 3 entities, gated by the `vehicles` permission module.
 
 
 ## Actors
@@ -116,7 +116,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/odometer-readings/:id/history` | vehicles:v | explicit | — | 1 |
 | GET | `/api/v1/odometer-readings/export` | vehicles:? | generated | — | 1 |
 | GET | `/api/v1/service-reminders` | vehicles:v | explicit | — | 1 |
-| POST | `/api/v1/service-reminders` | vehicles:c | explicit | — | 2 |
+| POST | `/api/v1/service-reminders` | vehicles:c | explicit | — | 3 |
 | POST | `/api/v1/service-reminders/:id/send` | vehicles:e | explicit | — | 1 |
 | PATCH | `/api/v1/service-reminders/:id/status` | vehicles:e | explicit | — | 1 |
 | GET | `/api/v1/storage-slots` | vehicles:? | generated | — | 1 |
@@ -158,7 +158,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/vehicle-costs` | vehicles:v | explicit | — | 1 |
 | GET | `/api/v1/vehicle-costs/export` | vehicles:v | explicit | — | 1 |
 | GET | `/api/v1/vehicle-documents` | vehicles:v | explicit | — | 1 |
-| POST | `/api/v1/vehicle-documents` | vehicles:c | explicit | — | 2 |
+| POST | `/api/v1/vehicle-documents` | vehicles:c | explicit | — | 3 |
 | DELETE | `/api/v1/vehicle-documents/:id` | vehicles:d | explicit | — | 1 |
 | PATCH | `/api/v1/vehicle-documents/:id` | vehicles:e | explicit | — | 1 |
 | GET | `/api/v1/vehicle-driver-documents` | vehicles:v | explicit | — | 1 |
@@ -175,14 +175,16 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/vehicle-parties/bulk-delete` | vehicles:? | generated | — | 1 |
 | POST | `/api/v1/vehicle-parties/bulk-update` | vehicles:? | generated | — | 1 |
 | GET | `/api/v1/vehicle-parties/export` | vehicles:? | generated | — | 1 |
+| GET | `/api/v1/vehicle-register` | vehicles:v | explicit | — | 1 |
+| GET | `/api/v1/vehicle-register/figures` | vehicles:v | explicit | — | 1 |
 | POST | `/api/v1/vehicle-storage/items` | vehicles:c | explicit | — | 2 |
 | POST | `/api/v1/vehicle-storage/items/:id/release` | vehicles:e | explicit | — | 1 |
 | GET | `/api/v1/vehicle-storage/summary` | vehicles:v | explicit | — | 1 |
-| GET | `/api/v1/vehicles` | vehicles:? | generated | — | 31 |
-| POST | `/api/v1/vehicles` | vehicles:? | generated | — | 42 |
-| DELETE | `/api/v1/vehicles/:id` | vehicles:? | generated | — | 5 |
+| GET | `/api/v1/vehicles` | vehicles:? | generated | — | 34 |
+| POST | `/api/v1/vehicles` | vehicles:? | generated | — | 45 |
+| DELETE | `/api/v1/vehicles/:id` | vehicles:? | generated | — | 7 |
 | GET | `/api/v1/vehicles/:id` | vehicles:? | generated | — | 12 |
-| PATCH | `/api/v1/vehicles/:id` | vehicles:? | generated | — | 9 |
+| PATCH | `/api/v1/vehicles/:id` | vehicles:? | generated | — | 11 |
 | GET | `/api/v1/vehicles/:id/history` | vehicles:v | explicit | — | 1 |
 | GET | `/api/v1/vehicles/:id/history-shares` | vehicles:v | explicit | — | 1 |
 | POST | `/api/v1/vehicles/:id/history-shares` | vehicles:e | explicit | — | 1 |
@@ -190,8 +192,8 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/vehicles/:id/maintenance` | vehicles:v | explicit | — | 1 |
 | POST | `/api/v1/vehicles/:id/maintenance` | vehicles:c | explicit | — | 1 |
 | PUT | `/api/v1/vehicles/:id/vehicle-type` | vehicles:e | explicit | — | 1 |
-| POST | `/api/v1/vehicles/bulk-delete` | vehicles:? | generated | — | 5 |
-| POST | `/api/v1/vehicles/bulk-update` | vehicles:? | generated | — | 6 |
+| POST | `/api/v1/vehicles/bulk-delete` | vehicles:? | generated | — | 6 |
+| POST | `/api/v1/vehicles/bulk-update` | vehicles:? | generated | — | 7 |
 | GET | `/api/v1/vehicles/export` | vehicles:? | generated | — | 12 |
 | GET | `/api/v1/vehicles/tyres/summary` | vehicles:v | explicit | — | 1 |
 | POST | `/api/v1/vin/decode` | vehicles:c | explicit | — | 2 |

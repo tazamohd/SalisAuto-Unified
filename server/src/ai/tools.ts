@@ -246,6 +246,10 @@ export const TOOLS: readonly AssistantTool[] = [
         vehicleId: idSchema,
         vehicleLabel: { type: 'string' },
         plate: { type: 'string' },
+        plateOther: {
+          type: 'boolean',
+          description: 'True only when the plate is foreign, diplomatic, temporary or custom, so not a Saudi plate of 3 letters and 1 to 4 digits.',
+        },
         serviceLabel: { type: 'string' },
         bay: { type: 'string' },
         technicianId: idSchema,

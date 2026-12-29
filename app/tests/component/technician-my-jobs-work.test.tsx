@@ -299,3 +299,16 @@ describe('My jobs — the hand-over', () => {
     expect(h.timer.stop).not.toHaveBeenCalled()
   })
 })
+
+describe('My jobs — a timer on a job that moved on', () => {
+  it.each(['checkin', 'estimate', 'qc', 'delivery'])('keeps the timed job in hand at the %s stage', async (stage) => {
+    h.jobs = [{ ...JOB, _id: '01JOB0000000000000000000B2', id: 'JC-2', veh: 'Nissan Patrol' }, { ...JOB, stage }]
+    h.timer.current.mockResolvedValue(timerState({ startedAt: minutesAgo(5) }))
+    show()
+    await waitFor(() => expect(screen.getByRole('region', { name: 'Now' })).toHaveTextContent('JC-1'))
+    expect(screen.getByRole('region', { name: 'Job Timer' })).toHaveTextContent('Running')
+    /* Listed once: in hand, not in the queue or the waiting list as well. */
+    expect(screen.queryByRole('region', { name: 'Waiting' })).toBeNull()
+    expect(screen.getByRole('region', { name: 'Up next' })).not.toHaveTextContent('JC-1')
+  })
+})

@@ -1,3 +1,4 @@
+import { CustomerOwnPortal } from '@/components/shell/CustomerOwnPortal'
 import { useMemo } from 'react'
 import { useNavigate } from 'react-router'
 import { Button } from '@/components/ui/Button'
@@ -79,6 +80,14 @@ function StandingChip({ standing }: { standing: Standing }) {
 }
 
 export function ClientPortalApprovals() {
+  return (
+    <CustomerOwnPortal>
+      <ClientPortalApprovalsRecords />
+    </CustomerOwnPortal>
+  )
+}
+
+function ClientPortalApprovalsRecords() {
   const { t, language } = usePreferences()
   const navigate = useNavigate()
   const isMobile = useIsMobile()
