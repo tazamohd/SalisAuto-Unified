@@ -795,6 +795,13 @@ export type VehicleRow = WithMeta<(typeof T.VEHICLES)[number]> & {
   vin?: string | null
   mileageKm?: number
   customerId?: string | null
+  /** Typed in by staff, null until somebody does (migration 0223). */
+  engine?: string | null
+  gearbox?: string | null
+  colour?: string | null
+  fuel?: string | null
+  engineOil?: string | null
+  tyreSize?: string | null
 }
 
 /** Columns `GET /customers` serves that the design fixture never carried

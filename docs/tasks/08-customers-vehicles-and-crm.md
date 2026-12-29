@@ -309,6 +309,25 @@ Acceptance: Apply the shared board acceptance checklist below. Confirm identity 
 
 - [ ] Evidence and closure disposition recorded.
 
+Evidence (2026-12-29, A015):
+
+- **What was checked.** The page was ported on 2026-11-12. The remaining gaps were the parts the design draws and nothing held: the car's specs, Transfer owner, the reminder for declined work, telling the customer about a paper, and the mileage suggestion. The product owner decided each on 2026-12-29.
+- **Specs.** Engine, gearbox, colour, fuel, engine oil and tyre size are optional fields on the vehicle form (migration `0223`). Staff type them; none is read from the VIN. The page shows only the ones filled in.
+- **Transfer owner.** Staff pick an existing customer and a date. In one save the car moves to them, the old owner's role (and their role as the payer) ends that day, and the new one starts. Past job cards and invoices stay with the old owner. A future date, the same owner, and a date before the current owner's role began are refused.
+- **Deferred work.** "Set reminder" on each line, filled in at 1,000 km and 30 days, both editable. One open reminder per line. When it is due the team is told; nothing is sent to the customer by itself.
+- **Papers.** A paper ending within 30 days, or ended, offers "Text customer" and "WhatsApp". The text goes to the owner's number once a day at most, respects their message choices, and the page says when the last one was sent. It is marked sent only when a real provider accepted it. WhatsApp opens on the member of staff's device with the same message; nothing is recorded, because the system cannot see it.
+- **Suggestion only.** The month of the next service, from the car's own odometer readings and the nearest mileage it is due at. Drawn only with readings at least 60 days apart, and never more than two years ahead.
+- **New job card** opens the job card form with this car and its owner filled in.
+- **Tests.** `server/tests/vehicle-profile-actions.test.ts`, `app/tests/component/vehicle-profile-actions.test.tsx`, `app/tests/component/service-forecast.test.ts`, `app/tests/component/vehicle-expiry.test.tsx`, `app/tests/component/crm-detail-screens.test.tsx`, `app/e2e/quadrants/VehicleProfile.spec.ts` (both languages, both themes), and `app/e2e/live/vehicle-profile.spec.ts` against the real API and PostgreSQL.
+- **Not verified.** Delivery of a real text. The wording has to be registered with the SMS provider before Saudi networks will carry it (G-26).
+- **Differences from the design, to accept.**
+  - The specs are typed by staff, so the caption "decoded from VIN" is not shown.
+  - The declined-work reminder is set by a button. The design words it as automatic.
+  - A paper has two buttons, a text and WhatsApp, where the design has one.
+  - Dates are shown in the app's usual date style. The suggestion shows its month in both calendars.
+  - Kept although the design does not draw them: Book appointment, Edit, Delete, the next service due, estimates, party roles, part warranties and document verification.
+  - The demo build has no papers, declined work or readings, so those parts are empty there.
+
 ### BOARD-029
 
 **Port and verify Reviews**

@@ -2068,19 +2068,12 @@ beside the aside), phone as `MobileSubHeader` (make; plate · owner) over one sc
 
 #### What the boards draw that the data cannot hold — omitted, not stubbed
 
-- **Transfer owner.** No transfer action exists. The owner changes through Edit (the owner
-  picker) or as a dated `legal_owner` party role (V5-05). *Owner question: is a transfer its own
-  action — ending the old owner's role and starting the new one in one step — or is Edit enough?*
-- **The deferred item's "Auto-reminder at 49,200 km or in 30 days".** Nothing schedules a
-  reminder from a declined line; the advisor's `followUpDate` is shown where it is set.
-- **«تذكير العميل · Remind customer» on a document.** No route sends a customer a
-  document-expiry reminder; MM-02's alerts are staff notifications. Omitted (G-03 / G-12 rows
-  unchanged — no authority is asked either way).
-- **Engine, gearbox, colour, fuel, oil, tyres** and "decoded from VIN". No column holds them,
-  and the offline VIN decoder deliberately names no model or engine from the VDS.
-- **«اقتراح فقط · Suggestion only» mileage forecast.** No source for km-per-month or a
-  next-service date projection; the server's **Next service due** panel (MM-03,
-  `VehicleMaintenance`, live builds only) stands in that slot.
+Closed by BOARD-014 on 2026-12-29 (`docs/tasks/08-customers-vehicles-and-crm.md`): Transfer owner,
+the deferred item's reminder (set by staff with a button), «تذكير العميل · Remind customer» (a text,
+or WhatsApp from the member of staff's device), the six specs (typed by staff, migration 0223) and
+the «اقتراح فقط · Suggestion only» forecast. "Decoded from VIN" stays omitted: the offline VIN decoder
+deliberately names no model or engine from the VDS.
+
 - **Hijri dates.** Dates go through `formatDate`, Hijri in Arabic only where the platform locale
   makes it so.
 

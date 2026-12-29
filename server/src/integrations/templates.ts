@@ -14,6 +14,8 @@
  *  rather than depending on the client guessing.
  */
 
+import type { VehicleExpiryDocumentKind } from '@salis/contract'
+
 export type Locale = 'ar' | 'en'
 
 export type OtpPurpose =
@@ -158,6 +160,31 @@ export function renderOtpSms(purpose: OtpPurpose, code: string, approval?: Appro
       ? { amount: riyalFigure(approval.totalHalalas), workshop: workshopForSms(approval.workshop) }
       : {}),
   })
+}
+
+/** What a car's paper is called in a text to its owner. */
+const PAPER: Record<VehicleExpiryDocumentKind, Record<Locale, string>> = {
+  registration: { ar: 'رخصة السير (الاستمارة)', en: 'registration' },
+  insurance: { ar: 'التأمين', en: 'insurance' },
+  periodic_inspection: { ar: 'الفحص الدوري', en: 'periodic inspection' },
+}
+
+/** The text that tells an owner when a paper of their car runs out (BOARD-014).
+ *  The same words serve one that already has. It is **not** one of
+ *  `REGISTERED_SMS`: until this wording is registered with the SMS provider a
+ *  Saudi network may refuse it. */
+export function renderPaperReminder(input: {
+  workshop: string
+  kind: VehicleExpiryDocumentKind
+  plate: string
+  /** `YYYY-MM-DD`. */
+  expiresOn: string
+}): string {
+  const workshop = workshopForSms(input.workshop)
+  return [
+    `تذكير من ${workshop}: تاريخ انتهاء ${PAPER[input.kind].ar} لمركبتك ${input.plate} هو ${input.expiresOn}.`,
+    `Reminder from ${workshop}: the ${PAPER[input.kind].en} of your vehicle ${input.plate} has the expiry date ${input.expiresOn}.`,
+  ].join('\n')
 }
 
 /** The link in a registered text is the deployment's own address, whatever

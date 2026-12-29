@@ -131,6 +131,14 @@ export const vehicles = pgTable(
      *  "not classified": the vehicle then gets only the templates written for
      *  every vehicle. */
     vehicleType: varchar('vehicle_type', { length: 16 }),
+    /** What staff recorded of the car itself (`drizzle/0223`), in their own
+     *  words. Null is "not recorded"; none is taken from the VIN. */
+    engine: varchar('engine', { length: 60 }),
+    gearbox: varchar('gearbox', { length: 40 }),
+    colour: varchar('colour', { length: 40 }),
+    fuel: varchar('fuel', { length: 40 }),
+    engineOil: varchar('engine_oil', { length: 40 }),
+    tyreSize: varchar('tyre_size', { length: 24 }),
     /** What the plate is unique on (`drizzle/0185`): upper case, ASCII
      *  digits, no spacing — `RUH 4821` and `ruh-4821` are one car. Computed by
      *  the database, never written. */
@@ -302,6 +310,9 @@ export const vehicleDocuments = pgTable(
     issueDate: date('issue_date'),
     expiryDate: date('expiry_date').notNull(),
     notes: text('notes'),
+    /** When the messaging provider last accepted a text to the owner about
+     *  this paper (`drizzle/0223`). Cleared when the expiry date changes. */
+    lastRemindedAt: timestamp('last_reminded_at', { withTimezone: true }),
   },
   (t) => ({
     liveKind: uniqueIndex('vehicle_documents_live_kind_idx')
@@ -437,7 +448,7 @@ export const odometerReadings = pgTable(
  *  a mileage (`dueKm`, evaluated at the odometer capture) or on a date
  *  (`dueDate`, evaluated when the reminder list is read — this deployment has
  *  no scheduler), whichever arrives first. `createdFrom` + `sourceId` trace a
- *  reminder back to the job or invoice that suggested it. */
+ *  reminder back to the job, invoice or declined line that suggested it. */
 export const serviceReminders = pgTable(
   'service_reminders',
   {

@@ -8,7 +8,7 @@
 
 # Entity catalogue
 
-**Status:** GENERATED · **Source of truth:** `server/src/db/schema/` · **Sources as of:** 2026-12-28
+**Status:** GENERATED · **Source of truth:** `server/src/db/schema/` · **Sources as of:** 2026-12-29
 
 307 tables. 296 are tenant-scoped (carry `org_id`) and 305 have row-level security enabled and forced.
 
@@ -64,10 +64,10 @@
 | ENT-FUEL-LOGS | `fuel_logs` | 20 | yes | yes | yes | yes | yes | yes | 1 | 0 |
 | ENT-CUSTOMERS | `customers` | 22 | yes | yes | yes | yes | yes | yes | 1 | 8 |
 | ENT-CUSTOMER-NOTES | `customer_notes` | 12 | yes | yes | yes | yes | yes | yes | — | 0 |
-| ENT-VEHICLES | `vehicles` | 26 | yes | yes | yes | yes | yes | yes | — | 8 |
+| ENT-VEHICLES | `vehicles` | 32 | yes | yes | yes | yes | yes | yes | — | 8 |
 | ENT-VEHICLE-PARTIES | `vehicle_parties` | 18 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-VEHICLE-HISTORY-SHARES | `vehicle_history_shares` | 18 | yes | yes | yes | yes | yes | yes | — | 0 |
-| ENT-VEHICLE-DOCUMENTS | `vehicle_documents` | 15 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-VEHICLE-DOCUMENTS | `vehicle_documents` | 16 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-DOCUMENT-EXPIRY-SETTINGS | `document_expiry_settings` | 11 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-EXPIRY-ALERTS | `expiry_alerts` | 20 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-VIN-DECODES | `vin_decodes` | 21 | yes | yes | yes | yes | yes | yes | — | 0 |
