@@ -31,6 +31,7 @@ import {
   useServerCount,
   WORKING_STATUSES,
 } from './dashboard/role-counts'
+import { StageBadge, useStuckJobs } from './workshop/StageBadge'
 import { assignedFigure, useTechnicianJobSummary } from './portals/technician/technician-job-summary'
 
 /** How many rows a role board's own glance list reads.
@@ -164,6 +165,25 @@ function useAwaitingApprovalCount(): number | undefined {
   return drafts !== undefined && sent !== undefined ? drafts + sent : undefined
 }
 
+/** The cards that have waited too long at their stage, opening Blocked work,
+ *  where they are listed. Not drawn for a role that cannot open that page. */
+function StuckJobsCard() {
+  const { t } = usePreferences()
+  const { canScreen } = useSession()
+  const { count } = useStuckJobs()
+  if (!canScreen('Blocked-Work')) return null
+  return (
+    <MetricCard
+      icon="AlertTriangle"
+      iconTint="var(--tint-orange)"
+      iconColor="var(--salis-orange)"
+      label={t('Stuck jobs')}
+      value={figure(count)}
+      to="/blocked-work"
+    />
+  )
+}
+
 /** Branch Manager — floor operations rather than the financial view: what's
  *  running, who's assigned, what's waiting on a decision. */
 function ManagerDashboard() {
@@ -187,7 +207,7 @@ function ManagerDashboard() {
     <>
       <RoleHeader />
 
-      <MetricGrid className="sm:grid-cols-2 xl:grid-cols-4">
+      <MetricGrid className="sm:grid-cols-2 xl:grid-cols-5">
         <MetricCard
           icon="Wrench"
           iconTint="var(--tint-bright)"
@@ -216,6 +236,7 @@ function ManagerDashboard() {
           label={t('Estimates Awaiting Approval')}
           value={figure(pendingEstimates)}
         />
+        <StuckJobsCard />
       </MetricGrid>
 
       <MiniList
@@ -231,7 +252,7 @@ function ManagerDashboard() {
               </p>
               <p className="font-mono text-xs text-muted">{job.id}</p>
             </div>
-            <StatusBadge value={job.st} label={t(job.st.replace(/_/g, ' '))} />
+            <StageBadge job={job} />
           </div>
         )}
       />
@@ -263,7 +284,7 @@ function AdvisorDashboard() {
     <>
       <RoleHeader />
 
-      <MetricGrid className="sm:grid-cols-2 xl:grid-cols-4">
+      <MetricGrid className="sm:grid-cols-2 xl:grid-cols-5">
         <MetricCard
           icon="Wrench"
           iconTint="var(--tint-bright)"
@@ -292,6 +313,7 @@ function AdvisorDashboard() {
           label={t('Declined — Needs Follow-up')}
           value={figure(followUps)}
         />
+        <StuckJobsCard />
       </MetricGrid>
 
       <MiniList
@@ -388,7 +410,7 @@ function TechnicianDashboard() {
               </p>
               <p className="font-mono text-xs text-muted">{job.id}</p>
             </div>
-            <StatusBadge value={job.st} label={t(job.st.replace(/_/g, ' '))} />
+            <StageBadge job={job} />
           </div>
         )}
       />

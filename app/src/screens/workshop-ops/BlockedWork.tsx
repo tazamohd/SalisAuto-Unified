@@ -11,12 +11,12 @@ import { workshopFloorApi, type BlockedWorkItem, type JobHoldReason, type StuckJ
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { railLabelFor } from '@/screens/workshop/stages'
+import { useStuckJobs } from '@/screens/workshop/StageBadge'
 import { ApiRequiredNotice } from '@/screens/marketing/crm-loyalty-ui'
 import { JobSelect, KpiGrid, Labeled, OpsPage, Section, useOpsAction, when } from './OpsKit'
 import { ageLabel } from './floor-time'
 
 export const BLOCKED_WORK_KEY = ['workshop-floor', 'blocked-work'] as const
-export const STUCK_JOBS_KEY = ['workshop-floor', 'stuck-jobs'] as const
 
 const REASON_LABEL: Record<JobHoldReason, string> = {
   parts: 'Waiting on parts',
@@ -105,12 +105,7 @@ export function BlockedWork() {
  *  is shown in this section alone, so the holds below still read. */
 function StuckJobs() {
   const { t } = usePreferences()
-  const stuck = useQuery({
-    queryKey: STUCK_JOBS_KEY,
-    queryFn: () => workshopFloorApi!.stuckJobs(),
-    enabled: workshopFloorApi !== null,
-    refetchInterval: 60_000,
-  })
+  const stuck = useStuckJobs().query
   if (stuck.isLoading) return <Card className="p-6"><Loading label={t('Reading the stuck jobs…')} /></Card>
   if (stuck.isError || !stuck.data) {
     return (

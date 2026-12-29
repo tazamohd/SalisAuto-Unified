@@ -16,7 +16,8 @@ describe('Dashboard — role-adaptive', () => {
   it('owner sees the workshop board — Main.dc.html — and every count from a server aggregate', async () => {
     renderScreen(Dashboard, { role: 'owner' })
     expect(await screen.findByText('Open job cards')).toBeInTheDocument()
-    expect(screen.getByText('Awaiting customer approval')).toBeInTheDocument()
+    expect(screen.getByText('At the estimate stage')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /Stuck jobs/ })).toHaveAttribute('href', '/blocked-work')
     expect(screen.getByText('Ready for delivery')).toBeInTheDocument()
     expect(screen.getByText('Today’s revenue (incl. VAT)')).toBeInTheDocument()
     expect(screen.getByText('Net of credit notes')).toBeInTheDocument()
@@ -58,7 +59,8 @@ describe('Dashboard — role-adaptive', () => {
   it('technician sees only their own job queue — real job codes, no revenue', async () => {
     renderScreen(Dashboard, { role: 'technician' })
     expect((await screen.findAllByText('My Jobs')).length).toBe(2)
-    expect(screen.getByText('In Progress')).toBeInTheDocument()
+    // The figure's label, and the badge of the fixture cards that record no stage.
+    expect(screen.getAllByText('In Progress').length).toBeGreaterThan(1)
     // The seeded fixture job code — same one TechnicianPortalMyJobs asserts —
     // proves this reads the real `jobs` collection, not an invented list.
     expect(screen.getAllByText('A3F8B2C1').length).toBeGreaterThan(0)

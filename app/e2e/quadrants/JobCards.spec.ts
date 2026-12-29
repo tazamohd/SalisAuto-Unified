@@ -50,10 +50,11 @@ test.describe('JobCards — mobile', () => {
       // `useMobileAppBar`, and its menu opener; one h1 on the page.
       await expectShellAppBar(page, say(lang, 'Job Cards'))
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
-      // The one stage filter (FIX-006): six toggles, none pressed on arrival.
+      // The one stage filter (FIX-006): the six stages and the
+      // invoiced cards beside them (D2), none pressed on arrival.
       const rail = page.getByTestId('pipeline-strip')
       await expect(rail).toBeVisible()
-      await expect(rail.getByRole('button')).toHaveCount(6)
+      await expect(rail.getByRole('button')).toHaveCount(7)
       await expect(rail.locator('[aria-pressed="true"]')).toHaveCount(0)
       // The secondary filters are folded under one button on a phone.
       const main = page.locator('main')

@@ -12,6 +12,7 @@ import { MAX_PAGE_SIZE, useCollection } from '@/data/useCollection'
 import { formatDualDate } from '@/lib/format'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import type { JobRow } from '@/screens/workshop/stages'
+import { StageBadge } from '@/screens/workshop/StageBadge'
 import { isDone, isStillOpen } from '../portal-data'
 import { useRepairWork } from '../repair-work'
 import { assignedFigure, useTechnicianJobSummary } from './technician-job-summary'
@@ -23,12 +24,9 @@ const ACTIVE_STAGES = new Set(['inspection', 'estimate', 'repair', 'qc'])
 
 /** Hands on the vehicle now: the inspection walk-round and the repair itself. */
 const NOW_STAGES = new Set(['inspection', 'repair'])
-/** Out of the technician's hands until someone else moves it: the customer
- *  deciding on the estimate, or the QC inspector checking the work. */
-const WAITING_LABEL: Readonly<Record<string, string>> = {
-  estimate: 'Awaiting customer approval',
-  qc: 'With quality control',
-}
+/** Out of the technician's hands until someone else moves it: the estimate
+ *  being priced or answered, or the QC inspector checking the work. */
+const WAITING_STAGES = new Set(['estimate', 'qc'])
 
 /** My Jobs — the technician's own work, laid out as the workshop floor's
  *  «مهامي» board (`TechMyJobs.dc.html`): the vehicle in hand, the timer on it,
@@ -42,8 +40,8 @@ const WAITING_LABEL: Readonly<Record<string, string>> = {
  *  (`0002_own_scope_tech.sql`).
  *
  *  Which job is where comes from the card's own stage, nothing inferred:
- *  inspection and repair are in the technician's hands, estimate (the customer
- *  is deciding) and QC (the inspector has it) wait on somebody else, and the
+ *  inspection and repair are in the technician's hands, estimate (being
+ *  priced or answered) and QC (the inspector has it) wait on somebody else, and the
  *  rest are up next. The board draws one job; a technician with several sees
  *  the others behind it, and the one their timer is on is always the one in
  *  hand, whatever stage it has moved to.
@@ -73,8 +71,8 @@ export function TechnicianPortalMyJobs() {
     inHand.find((job) => job.stage === 'repair') ??
     inHand[0] ??
     null
-  const waiting = open.filter((j) => j !== focus && WAITING_LABEL[j.stage ?? ''])
-  const upcoming = open.filter((j) => j !== focus && !NOW_STAGES.has(j.stage ?? '') && !WAITING_LABEL[j.stage ?? ''])
+  const waiting = open.filter((j) => j !== focus && WAITING_STAGES.has(j.stage ?? ''))
+  const upcoming = open.filter((j) => j !== focus && !NOW_STAGES.has(j.stage ?? '') && !WAITING_STAGES.has(j.stage ?? ''))
 
   /* The sent job may still read as in hand until the list is read again. */
   const behind = sent ? inHand.filter((job) => job.id !== sent.job.id) : inHand.filter((job) => job !== focus)
@@ -83,9 +81,12 @@ export function TechnicianPortalMyJobs() {
       <JobList
         title="Up next"
         jobs={[...behind, ...upcoming]}
-        chip={(job) =>
-          NOW_STAGES.has(job.stage ?? '') ? <StatusChip tone="progress">{t('Also in hand')}</StatusChip> : null
-        }
+        chip={(job) => (
+          <span className="flex flex-wrap items-center gap-1.5">
+            {NOW_STAGES.has(job.stage ?? '') ? <StatusChip tone="progress">{t('Also in hand')}</StatusChip> : null}
+            <StageBadge job={job} />
+          </span>
+        )}
         empty={
           <>
             <span className="text-sm font-semibold text-heading">{t('No other jobs assigned')}</span>
@@ -97,7 +98,7 @@ export function TechnicianPortalMyJobs() {
         <JobList
           title="Waiting"
           jobs={waiting}
-          chip={(job) => <StatusChip tone="attention">{t(WAITING_LABEL[job.stage ?? ''] ?? '')}</StatusChip>}
+          chip={(job) => <StageBadge job={job} />}
         />
       ) : null}
     </>

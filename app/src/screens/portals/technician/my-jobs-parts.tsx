@@ -21,6 +21,7 @@ import { useSession } from '@/providers/SessionProvider'
 import { transitionFailureMessage, type JobWorkLines } from '@/screens/workshop/api'
 import { createInspectionFinding, uploadInspectionMedia } from '@/screens/workshop/inspection-api'
 import type { JobRow } from '@/screens/workshop/stages'
+import { StageBadge } from '@/screens/workshop/StageBadge'
 import type { RepairWork } from '../repair-work'
 import { errorText, formatHm, useServerClock } from './time-clock-parts'
 
@@ -93,11 +94,14 @@ export function VehicleCard({
             {job.svc ? ` · ${t(job.svc.replace(/_/g, ' '))}` : ''}
           </p>
         </div>
-        {promised ? (
-          <StatusChip tone="progress">
-            {t('Delivery %time').replace('%time', formatDate(promised, language, today ? TIME_ONLY : DAY_AND_TIME))}
-          </StatusChip>
-        ) : null}
+        <span className="flex flex-wrap items-center gap-1.5">
+          <StageBadge job={job} />
+          {promised ? (
+            <StatusChip tone="progress">
+              {t('Delivery %time').replace('%time', formatDate(promised, language, today ? TIME_ONLY : DAY_AND_TIME))}
+            </StatusChip>
+          ) : null}
+        </span>
       </div>
       {declined.length > 0 ? (
         <div

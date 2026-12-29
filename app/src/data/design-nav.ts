@@ -1,6 +1,6 @@
 import { REPORT_NEEDS } from './report-needs'
 
-/** The lean sidebar (Sidebar Redesign, option B): ten groups, twenty-eight
+/** The lean sidebar (Sidebar Redesign, option B): ten groups, twenty-nine
  *  links, every one with its Arabic and English name.
  *
  *  Pages that used to be separate links are now `tabs` of the link that owns
@@ -24,6 +24,7 @@ export type DesignNavKey =
   | 'callCenter'
   | 'jobs'
   | 'schedule'
+  | 'blocked'
   | 'declined'
   | 'customers'
   | 'vehicles'
@@ -194,9 +195,9 @@ export const DESIGN_NAV: readonly DesignNavGroup[] = [
         tabs: [
           tab('Technician schedule', 'جدول الفنيين', '/technician-schedule', 'TechnicianSchedule'),
           tab('Technicians & bays', 'الفنيون والمنصات', '/floor-board', 'Floor-Board'),
-          tab('Blocked work', 'الأعمال المتوقفة', '/blocked-work', 'Blocked-Work'),
         ],
       },
+      { key: 'blocked', en: 'Blocked work', ar: 'الأعمال المتوقفة', icon: 'Hourglass', route: '/blocked-work', screen: 'Blocked-Work' },
       { key: 'declined', en: 'Declined work', ar: 'المهام المرفوضة', icon: 'CircleX', route: '/declined-jobs', screen: 'DeclinedJobs' },
     ],
   },

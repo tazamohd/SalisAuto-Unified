@@ -7,7 +7,7 @@ import { WorkshopCheckIn } from '@/screens/workshop/WorkshopCheckIn'
 import { WorkshopSignature } from '@/screens/workshop/WorkshopSignature'
 import { WorkshopDelivery } from '@/screens/workshop/WorkshopDelivery'
 import { draftKeyFor } from '@/screens/workshop/useStageDraft'
-import { RAIL_STAGES, nextStageOf, railIndexForJob } from '@/screens/workshop/stages'
+import { COUNTED_STAGES, RAIL_STAGES, countedStageOf, isOpenJob, nextStageOf } from '@/screens/workshop/stages'
 import { JOBS } from '@/data/generated/tables'
 import { setViewportWidth } from '@/test-setup'
 import { renderWithProviders } from '../helpers/render'
@@ -22,15 +22,14 @@ afterEach(() => {
  *  one header with its primary action on the job card, and the stage frame
  *  the six stage screens share. */
 describe('JobCards — pipeline strip', () => {
-  it('counts every job card on the floor into exactly one stage, and none past it', async () => {
+  it('counts every open job card into exactly one stage, and no closed one', async () => {
     renderWithProviders(<JobCards />, { role: 'owner' })
     await screen.findByText(FIRST.id)
     const strip = screen.getByRole('list', { name: 'Job pipeline' })
     const steps = within(strip).getAllByRole('button')
-    expect(steps).toHaveLength(RAIL_STAGES.length)
+    expect(steps).toHaveLength(COUNTED_STAGES.length)
     const counted = steps.reduce((sum, step) => sum + Number(step.textContent?.match(/\d+/)?.[0] ?? 0), 0)
-    const onFloor = JOBS.filter((job) => railIndexForJob(job) >= 0).length
-    expect(counted).toBe(onFloor)
+    expect(counted).toBe(JOBS.filter(isOpenJob).length)
     // The delivered fixture card has left the floor: it is on no tile, so the
     // Delivery tile is the one completed card, not the handed-back one (D2).
     expect(JOBS.some((job) => job.st === 'delivered')).toBe(true)
@@ -42,8 +41,8 @@ describe('JobCards — pipeline strip', () => {
     const strip = await screen.findByRole('list', { name: 'Job pipeline' })
     expect(within(strip).getByRole('button', { name: /Repair/ })).toHaveAttribute('aria-pressed', 'true')
 
-    const wanted = JOBS.filter((job) => railIndexForJob(job) === 3)
-    const other = JOBS.find((job) => railIndexForJob(job) !== 3)
+    const wanted = JOBS.filter((job) => countedStageOf(job) === 'repair')
+    const other = JOBS.find((job) => countedStageOf(job) !== 'repair')
     await screen.findByText(wanted[0].id)
     expect(screen.queryByText(other!.id)).toBeNull()
   })
