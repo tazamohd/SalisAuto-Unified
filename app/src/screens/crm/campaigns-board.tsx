@@ -46,7 +46,7 @@ function Figures({ figures }: { figures: CampaignOverview['figures'] | undefined
       {tiles.map((tile) => (
         <div key={tile.label} className="flex min-w-0 flex-col gap-1.5 rounded-xl border border-border bg-card px-5 py-[18px] max-md:px-3.5 max-md:py-3">
           <span className="text-[13px] font-semibold text-heading">{t(tile.label)}</span>
-          <span dir="ltr" className={`truncate font-mono text-[24px] font-semibold rtl:text-right max-md:text-[20px] ${tile.tone ?? 'text-heading'}`}>
+          <span dir="ltr" className={`truncate font-mono text-[24px] font-semibold rtl:text-end max-md:text-[20px] ${tile.tone ?? 'text-heading'}`}>
             {tile.value}
           </span>
           <span className="text-[12px] text-muted">{t(tile.note)}</span>

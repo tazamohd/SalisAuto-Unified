@@ -50,7 +50,7 @@ export function Figure({ label, children }: { label: string; children: ReactNode
   return (
     <span className="flex flex-col text-[12px]">
       <span className="text-muted">{t(label)}</span>
-      <span dir="ltr" className="font-mono font-semibold rtl:text-right">{children}</span>
+      <span dir="ltr" className="font-mono font-semibold rtl:text-end">{children}</span>
     </span>
   )
 }

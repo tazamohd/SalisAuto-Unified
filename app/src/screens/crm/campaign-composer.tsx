@@ -261,7 +261,7 @@ function Total({ label, value, strong }: { label: string; value: number | undefi
   return (
     <div className="flex flex-col">
       <dt className={cn('text-[12px]', strong ? 'text-blue-ink' : 'text-muted')}>{label}</dt>
-      <dd dir="ltr" className={cn('m-0 font-mono text-[20px] font-semibold rtl:text-right', strong ? 'text-link' : 'text-heading')}>
+      <dd dir="ltr" className={cn('m-0 font-mono text-[20px] font-semibold rtl:text-end', strong ? 'text-link' : 'text-heading')}>
         {value === undefined ? '—' : count(value)}
       </dd>
     </div>
