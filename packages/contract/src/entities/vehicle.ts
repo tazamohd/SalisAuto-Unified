@@ -32,6 +32,9 @@ export const vehicleCreate = z.object({
   vehicleSeries: z.string().trim().max(80).nullable().optional(),
   vehicleModel: z.string().trim().max(60).nullable().optional(),
   vehicleYear: vehicleYear.optional(),
+  /** The owner of record. Optional here because a customer adding their own car
+   *  and an import may leave it out; the vehicle writer asks staff for it
+   *  (`VEHICLE_OWNER_REQUIRED`). Never nullable: an edit cannot empty it. */
   customerId: ulid.optional(),
   /** Denormalised owner name, kept when no customer record exists yet. */
   ownerName: nonEmpty.max(160).optional(),

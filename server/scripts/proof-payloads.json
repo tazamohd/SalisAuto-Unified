@@ -3,7 +3,7 @@
     "expr": "{ name: 'Proof-001', phone: '+966500000001', type: \"individual\" }"
   },
   "vehicles": {
-    "expr": "{ plate: 'ABJ 1', makeModel: 'Proof-002', mileageKm: 0, status: \"active\" }"
+    "expr": "{ plate: 'ABJ 1', makeModel: 'Proof-002', mileageKm: 0, status: \"active\", customerId: \"__CUSTOMER_ID__\" }"
   },
   "fleets": {
     "expr": "{ name: 'Proof-003', contractStatus: \"active\" }"

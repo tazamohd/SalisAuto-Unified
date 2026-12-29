@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1463,
-    "cases": 13981,
+    "suites": 1465,
+    "cases": 13998,
     "byKind": {
       "INVENTORY_INTEGRITY": 516,
       "ACCESSIBILITY": 22,
       "E2E": 1007,
       "FINANCIAL_INTEGRITY": 990,
       "SECURITY": 366,
-      "UNIT_OR_API": 10267,
+      "UNIT_OR_API": 10284,
       "DATA_FIDELITY": 27,
       "CONTRACT": 786
     }
@@ -3170,6 +3170,11 @@
       ],
       "caseCount": 1,
       "touches": [
+        {
+          "method": "POST",
+          "path": "/customers",
+          "norm": "customers"
+        },
         {
           "method": "POST",
           "path": "/vehicles",
@@ -20352,6 +20357,29 @@
       ]
     },
     {
+      "id": "TS-APP-TESTS-COMPONENT-VEHICLE-OWNER-FORM-TEST-TSX",
+      "file": "app/tests/component/vehicle-owner-form.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "the vehicle form",
+        "the customer on a new job card"
+      ],
+      "cases": [
+        "adds a customer who is not on file, and makes them the owner",
+        "opens an old vehicle with no owner, asks for one, and never takes the typed name for it",
+        "does not let the owner be emptied",
+        "is searched for on the server, and sent by id with their name",
+        "is only a name once another name is typed over the pick",
+        "names the owner of a car that belongs to somebody else, and changes nothing"
+      ],
+      "caseCount": 6,
+      "touches": [],
+      "touchesRoles": [
+        "advisor"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-COMPONENT-VEHICLE-STORAGE-TEST-TSX",
       "file": "app/tests/component/vehicle-storage.test.tsx",
       "kind": "UNIT_OR_API",
@@ -20379,7 +20407,8 @@
       "describes": [
         "Vehicles with a server: the row",
         "Vehicles with a server: figures and views",
-        "Vehicles with a server: adding one"
+        "Vehicles with a server: adding one",
+        "Vehicles with a server: cars without an owner"
       ],
       "cases": [
         "tags a car that is in the shop, held for parts, owned by a company and short of a paper",
@@ -20391,9 +20420,12 @@
         "starts again at the first page when the search changes",
         "shows a dash, not a zero, when the figures cannot be read",
         "offers the page for a new customer with their car beside the vehicle form",
-        "keeps both on the phone, with the next service on the card"
+        "keeps both on the phone, with the next service on the card",
+        "says so on the row, with the name that was typed for it, and only there",
+        "filters for them, and says how many are left",
+        "says it on the phone card in Arabic too"
       ],
-      "caseCount": 10,
+      "caseCount": 13,
       "touches": [
         {
           "method": null,
@@ -45679,6 +45711,11 @@
       "caseCount": 8,
       "touches": [
         {
+          "method": null,
+          "path": "/api/v1/customers",
+          "norm": "customers"
+        },
+        {
           "method": "POST",
           "path": "/api/v1/customers",
           "norm": "customers"
@@ -48443,6 +48480,11 @@
           "method": "PATCH",
           "path": "/api/v1/vehicles/${id}",
           "norm": "vehicles/*"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/customers",
+          "norm": "customers"
         },
         {
           "method": "POST",
@@ -53776,6 +53818,11 @@
           "method": "POST",
           "path": "/fleets/${id}/renew",
           "norm": "fleets/*/renew"
+        },
+        {
+          "method": "GET",
+          "path": "/customers",
+          "norm": "customers"
         },
         {
           "method": "POST",
@@ -62061,6 +62108,11 @@
         },
         {
           "method": "GET",
+          "path": "/api/v1/customers",
+          "norm": "customers"
+        },
+        {
+          "method": "GET",
           "path": "/api/v1/parts-network/requests",
           "norm": "parts-network/requests"
         },
@@ -62116,11 +62168,6 @@
         },
         {
           "method": "POST",
-          "path": "/api/v1/customers",
-          "norm": "customers"
-        },
-        {
-          "method": "GET",
           "path": "/api/v1/customers",
           "norm": "customers"
         },
@@ -68686,6 +68733,11 @@
       "touches": [
         {
           "method": "POST",
+          "path": "/customers",
+          "norm": "customers"
+        },
+        {
+          "method": "POST",
           "path": "/vehicles",
           "norm": "vehicles"
         },
@@ -68819,6 +68871,68 @@
         "customer",
         "manager",
         "owner"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-VEHICLE-OWNERS-TEST-TS",
+      "file": "server/tests/vehicle-owners.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "a vehicle staff add",
+        "an old vehicle with no owner",
+        "a car registered from a job card",
+        "what stays as it was"
+      ],
+      "cases": [
+        "is saved for its owner, with the name from the customer’s record when none is sent",
+        "is refused for a customer of another organization",
+        "can be given one, which cannot be emptied afterwards",
+        "belongs to the customer picked on the card",
+        "has no owner when only a name was typed, even a name on file",
+        "has no owner when the card comes from a booking",
+        "lets a customer add their own car without naming an owner",
+        "imports a car whose file names no owner"
+      ],
+      "caseCount": 8,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/vehicles",
+          "norm": "vehicles"
+        },
+        {
+          "method": "POST",
+          "path": "/jobs",
+          "norm": "jobs"
+        },
+        {
+          "method": "PATCH",
+          "path": "/vehicles/${id}",
+          "norm": "vehicles/*"
+        },
+        {
+          "method": "POST",
+          "path": "/appointments",
+          "norm": "appointments"
+        },
+        {
+          "method": "POST",
+          "path": "/appointments/${booking.body._id}/job-card",
+          "norm": "appointments/*/job-card"
+        },
+        {
+          "method": "POST",
+          "path": "/data-import/vehicles",
+          "norm": "data-import/vehicles"
+        }
+      ],
+      "touchesRoles": [
+        "advisor",
+        "owner",
+        "manager",
+        "frontdesk",
+        "customer"
       ]
     },
     {

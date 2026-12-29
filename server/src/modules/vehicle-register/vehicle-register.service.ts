@@ -79,6 +79,7 @@ export async function figures(tx: Tx, sight: Sight): Promise<VehicleRegisterFigu
     inactive: counts.inactive,
     fleet: sight.owners ? counts.fleet : null,
     individuals: sight.owners ? counts.vehicles - counts.fleet : null,
+    ownerless: sight.owners ? counts.ownerless : null,
     inShop: sight.visits ? counts.in_shop : null,
     inBay: sight.visits ? counts.in_bay : null,
     serviceDue: counts.due,

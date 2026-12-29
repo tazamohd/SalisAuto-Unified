@@ -766,7 +766,10 @@
         "vehicles",
         "vinDecodes"
       ],
-      "rules": [],
+      "rules": [
+        "BR-VEHICLE-LINKS-VEHICLE_OWNER_REQUIRED",
+        "BR-VEHICLE-LINKS-VEHICLE_OWNER_REQUIRED_AR"
+      ],
       "roles": [
         "owner",
         "superadmin",

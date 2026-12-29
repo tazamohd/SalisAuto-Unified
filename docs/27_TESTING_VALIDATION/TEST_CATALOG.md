@@ -12,7 +12,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-12-28
 
-1463 spec files containing 13981 test cases.
+1465 spec files containing 13998 test cases.
 
 ## What this document claims, and what it does not
 
@@ -22,7 +22,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
-| UNIT_OR_API | 1063 | 10267 | Handler behaviour, repository seam, presentation |
+| UNIT_OR_API | 1065 | 10284 | Handler behaviour, repository seam, presentation |
 | E2E | 169 | 1007 | Whole journeys through the browser, including content assertions |
 | FINANCIAL_INTEGRITY | 91 | 990 | Money arithmetic, VAT, invoice and payment consistency |
 | CONTRACT | 70 | 786 | The shared rule functions both sides depend on |
@@ -35,8 +35,8 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Surface | Suites | Cases |
 | --- | --- | --- |
-| server | 497 | 6312 |
-| app | 724 | 6094 |
+| server | 498 | 6320 |
+| app | 725 | 6103 |
 | browser | 188 | 1139 |
 
 ## Suites
@@ -640,8 +640,9 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/component/vehicle-health-monitoring.test.tsx` | UNIT_OR_API | 6 | advisor |
 | `app/tests/component/vehicle-inspections.test.tsx` | UNIT_OR_API | 4 | technician |
 | `app/tests/component/vehicle-odometer-history.test.tsx` | UNIT_OR_API | 2 | owner |
+| `app/tests/component/vehicle-owner-form.test.tsx` | UNIT_OR_API | 6 | advisor |
 | `app/tests/component/vehicle-storage.test.tsx` | UNIT_OR_API | 4 | frontdesk |
-| `app/tests/component/vehicles-board.test.tsx` | UNIT_OR_API | 10 | owner, technician |
+| `app/tests/component/vehicles-board.test.tsx` | UNIT_OR_API | 13 | owner, technician |
 | `app/tests/component/vendor-bill-view.test.tsx` | UNIT_OR_API | 10 | accountant, procurement |
 | `app/tests/component/video-estimates.test.tsx` | UNIT_OR_API | 5 | advisor, technician |
 | `app/tests/component/vin-decoder.test.tsx` | UNIT_OR_API | 11 | advisor, technician |
@@ -1472,6 +1473,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `server/tests/vehicle-health.test.ts` | UNIT_OR_API | 9 | owner, manager, parts, hr, advisor |
 | `server/tests/vehicle-history-share.test.ts` | UNIT_OR_API | 4 | manager, accountant |
 | `server/tests/vehicle-identity.test.ts` | UNIT_OR_API | 13 | advisor, customer, manager, owner |
+| `server/tests/vehicle-owners.test.ts` | UNIT_OR_API | 8 | advisor, owner, manager, frontdesk, customer |
 | `server/tests/vehicle-parties.test.ts` | UNIT_OR_API | 16 | owner, customer |
 | `server/tests/vehicle-register.test.ts` | UNIT_OR_API | 14 | parts, manager, technician, customer, owner |
 | `server/tests/video-estimates.test.ts` | UNIT_OR_API | 6 | advisor, technician, hr, customer |

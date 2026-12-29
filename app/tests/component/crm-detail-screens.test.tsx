@@ -309,7 +309,7 @@ describe('CustomerDetail', () => {
     expect(screen.getByText('Toyota Camry 2022')).toBeInTheDocument()
     expect(screen.getByRole('tablist')).toBeInTheDocument()
     await userEvent.click(screen.getByRole('button', { name: /New job card/ }))
-    expect(within(await screen.findByRole('dialog')).getByDisplayValue('Ahmed Al-Rashid')).toBeInTheDocument()
+    expect(within(await screen.findByRole('dialog')).getByRole('textbox', { name: /^Customer/ })).toHaveValue('Ahmed Al-Rashid')
   })
 
   it('redacts contact details for a technician rather than blanking them', async () => {

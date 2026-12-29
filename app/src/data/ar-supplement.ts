@@ -5618,4 +5618,18 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "The labour warranty cannot end before the warranty starts.": "لا يمكن أن ينتهي ضمان العمل قبل بداية الضمان.",
   "A part cannot be manufactured after its warranty starts.": "لا يمكن أن يكون تاريخ تصنيع القطعة بعد بداية ضمانها.",
   "No suppliers on file. Add one under Procurement first.": "لا يوجد موردون مسجلون. أضف موردًا من قسم المشتريات أولًا.",
+
+  /* ── C7: every vehicle has an owner ── */
+  "Name typed on this vehicle:": "الاسم المكتوب على هذه المركبة:",
+  "Registered customer": "عميل مسجّل",
+  "Not on file: type the name": "غير مسجّل: اكتب الاسم",
+  "Search by name or phone, or type a new name below.": "ابحث بالاسم أو الهاتف، أو اكتب اسمًا جديدًا أدناه.",
+  "This vehicle belongs to {name}. Its owner does not change.": "هذه المركبة ملك {name}. لا يتغير مالكها.",
+  "This vehicle belongs to {name}. Its owner does not change, and the card opens for the owner or payer on record unless you pick another customer from the register.":
+    "هذه المركبة ملك {name}. لا يتغير مالكها، وتُفتح البطاقة باسم المالك أو الدافع المسجّل ما لم تختر عميلًا آخر من السجل.",
+  "This vehicle has no owner. It will be registered to {name}.": "لا مالك لهذه المركبة. ستُسجَّل باسم {name}.",
+  "This vehicle still needs an owner. Pick the customer from the register to make them its owner.":
+    "ما زالت هذه المركبة تحتاج إلى مالك. اختر العميل من السجل ليصبح مالكها.",
+  "If this plate is new, the vehicle will still need an owner. Pick the customer from the register to make them its owner.":
+    "إذا كانت هذه اللوحة جديدة فستبقى المركبة بحاجة إلى مالك. اختر العميل من السجل ليصبح مالكها.",
 }

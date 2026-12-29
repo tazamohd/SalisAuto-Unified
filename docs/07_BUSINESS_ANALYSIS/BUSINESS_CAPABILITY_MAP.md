@@ -147,7 +147,7 @@ flowchart LR
 | Endpoints | 137 |
 | Entities | `drivers`, `fuelLogs`, `loanerAgreements`, `loanerVehicles`, `odometerReadings`, `storageSlots`, `storedItems`, `tyreMeasurements`, `tyreSets`, `tyres`, `vehicleParties`, `vehicles`, `vinDecodes` |
 | Roles with any grant | owner, superadmin, manager, advisor, technician, qc, accountant, frontdesk, callcenter, customer, test |
-| Rule guards | — |
+| Rule guards | BR-VEHICLE-LINKS-VEHICLE_OWNER_REQUIRED, BR-VEHICLE-LINKS-VEHICLE_OWNER_REQUIRED_AR |
 
 ### CAP-INVENTORY — Parts and inventory
 

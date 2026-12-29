@@ -360,7 +360,10 @@ describe('the responsible payer flows to the job card and the invoice', () => {
   })
 
   it('a vehicle with no owner of record leaves the card as sent', async () => {
-    const vehicle = await newVehicle('VXX 5405')
+    /* Saved before staff were asked for an owner (audit C7). */
+    const vehicle = ulid()
+    await dbRows(sql`insert into vehicles (id, org_id, branch_id, plate, make_model)
+                     values (${vehicle}, ${SEED.orgId}, ${SEED.mainBranchId}, 'VXX 5405', 'Honda Accord 2023')`)
     const job = await created(
       await req('POST', '/jobs', owner, {
         customerName: 'placeholder',

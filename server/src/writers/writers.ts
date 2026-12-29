@@ -188,7 +188,7 @@ import { customers, jobCards, vehicles } from '../db/schema'
 /* Vehicle party roles (V5-05). */
 import { organizations } from '../db/schema'
 import { resolvePayerForBilling } from '../vehicle-parties'
-import { resolveJobVehicle, vehiclePlateToSave, visitPlateToSave } from '../vehicle-registry'
+import { resolveJobVehicle, vehicleOwnerToSave, vehiclePlateToSave, visitPlateToSave } from '../vehicle-registry'
 /* ── BLK-013 pack S: accounts payable & refunds ── */
 import { supplierBillCreate, supplierBillUpdate } from '@salis/contract'
 import { chartOfAccounts, purchaseOrders } from '../db/schema'
@@ -374,9 +374,12 @@ const RAW_WRITERS: Record<string, Writer> = {
       /* A customer adding their own car is its owner; the name comes from the
        * principal, never the body — overwritten, not defaulted, so a body
        * that names somebody else is ignored the way `selfColumns` ignores a
-       * `customerId` it did not decide. Staff name the owner themselves. */
+       * `customerId` it did not decide. Staff name the owner themselves, and
+       * a new vehicle needs one (`vehicleOwnerToSave`); an import keeps what
+       * the file says. */
       if (ctx.principal.scope === 'self') value.ownerName = ctx.principal.name ?? ''
-      else if (!value.ownerName && !existing) value.ownerName = ''
+      else if (!ctx.imported) Object.assign(value, await vehicleOwnerToSave(ctx.tx, value, existing))
+      if (!value.ownerName && !existing) value.ownerName = ''
       /* The Saudi plate format (`vehicle-registry.ts`). `plateOther` is the
        * form's "Other plate" and never a column. */
       if (typeof value.plate === 'string' && !ctx.imported) {

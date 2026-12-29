@@ -32,6 +32,8 @@ async function resolveParents(): Promise<Record<string, string>> {
   const ids: Record<string, string> = {}
   const employees = await api.get('/api/v1/employees').set(auth())
   ids.__EMPLOYEE_ID__ = employees.body.rows[0]._id
+  const customers = await api.get('/api/v1/customers').set(auth())
+  ids.__CUSTOMER_ID__ = customers.body.rows[0]._id
   const requests = await api.get('/api/v1/parts-network/requests').set(auth())
   ids.__REQUEST_ID__ = requests.body.rows[0]._id
   const run = await api.post('/api/v1/payroll/runs').set(auth()).send({ period: '2026-12' })
@@ -79,7 +81,7 @@ const UNIQUE_FIELDS = new Set([
 const SCHED_FIELDS = ['bay', 'scheduledDate', 'timeLabel', 'startMinute', 'durationMins', 'period']
 
 const vehiclesBody = (n: number) => {
-  const v: Record<string, unknown> = withParents({"plate":"ABJ 1","makeModel":"Proof-002","mileageKm":0,"status":"active"})
+  const v: Record<string, unknown> = withParents({"plate":"ABJ 1","makeModel":"Proof-002","mileageKm":0,"status":"active","customerId":"__CUSTOMER_ID__"})
   for (const k of Object.keys(v)) {
     if (k === 'bay') v[k] = BAYS[n % BAYS.length]
     else if (k === 'timeLabel') v[k] = n % 2 === 0 ? '9:00 AM' : '10:30 AM'

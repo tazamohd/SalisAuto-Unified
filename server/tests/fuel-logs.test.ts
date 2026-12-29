@@ -286,14 +286,22 @@ describe('CSV import', () => {
   it('does not resolve a vehicle belonging to another tenant', async () => {
     /* A car in the other organisation's fleet must not resolve, and the row
      * must not be written into this tenant's log. */
+    const headers = {
+      authorization: `Bearer ${await harness.token('owner', { orgId: SEED.otherOrgId, branchId: SEED.otherBranchId })}`,
+      'content-type': 'application/json',
+    }
+    const theirCustomer = await harness.app.inject({
+      method: 'POST',
+      url: '/api/v1/customers',
+      headers,
+      payload: { name: 'Neighbour Fuel Owner', phone: '+966 50 778 8000' },
+    })
+    expect(theirCustomer.statusCode, theirCustomer.body).toBe(201)
     const foreign = await harness.app.inject({
       method: 'POST',
       url: '/api/v1/vehicles',
-      headers: {
-        authorization: `Bearer ${await harness.token('owner', { orgId: SEED.otherOrgId, branchId: SEED.otherBranchId })}`,
-        'content-type': 'application/json',
-      },
-      payload: { plate: 'XUZ 7788', makeModel: 'Toyota Hilux 2020' },
+      headers,
+      payload: { plate: 'XUZ 7788', makeModel: 'Toyota Hilux 2020', customerId: theirCustomer.json()._id },
     })
     expect(foreign.statusCode, foreign.body).toBe(201)
 
