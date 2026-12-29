@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-28",
+  "generatedAt": "2026-12-29",
   "source": "project-control/MASTER_REGISTRY.json + CAPABILITY_REGISTRY.json + API_REGISTRY.json",
   "rule": {
     "screenAttribution": "surface, then permission module, then domain",
@@ -12,7 +12,7 @@
   },
   "totals": {
     "screens": 475,
-    "endpoints": 1696,
+    "endpoints": 1698,
     "byDeliveryClass": {
       "DONE": 405,
       "POST-MVP": 28,
@@ -64,8 +64,8 @@
       "ok": true
     },
     "endpoints": {
-      "total": 1696,
-      "attributed": 1696,
+      "total": 1698,
+      "attributed": 1698,
       "ok": true
     },
     "surfaces": [

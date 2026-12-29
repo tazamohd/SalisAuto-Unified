@@ -1,5 +1,5 @@
 /** A customer's vehicle count and last visit, kept from the vehicles and the
- *  job cards (`drizzle/0221`, audit C2 and RAC21).
+ *  job cards (`drizzle/0221`, `0223`, audit C2 and RAC21).
  *
  *  The customer list, segments, the marketing audiences and the eraser of old
  *  customer data all read `customers.vehicle_count` and `last_visit_at`, and
@@ -49,13 +49,18 @@ async function addVehicle(customerId: string | null, org: { orgId: string; branc
   return id
 }
 
-async function openCard(customerId: string | null, openedAt: Date, customerName = 'Activity'): Promise<string> {
+async function openCard(
+  customerId: string | null,
+  openedAt: Date,
+  customerName = 'Activity',
+  status = 'pending',
+): Promise<string> {
   const id = ulid()
   await asPlatform(
     kit,
-    sql`insert into job_cards (id, org_id, branch_id, code, customer_id, customer_name, vehicle_label, service, created_at)
+    sql`insert into job_cards (id, org_id, branch_id, code, customer_id, customer_name, vehicle_label, service, status, created_at)
         values (${id}, ${SEED.orgId}, ${SEED.mainBranchId}, ${`ACT${String(++seq).padStart(5, '0')}`}, ${customerId},
-                ${customerName}, 'Toyota Camry', 'repair', ${openedAt.toISOString()})`,
+                ${customerName}, 'Toyota Camry', 'repair', ${status}, ${openedAt.toISOString()})`,
   )
   return id
 }
@@ -150,6 +155,35 @@ describe('last_visit_at follows the job cards', () => {
     expect((await activity(customer)).lastVisit).toBe(older.toISOString())
 
     await asPlatform(kit, sql`delete from job_cards where id = ${first}`)
+    expect((await activity(customer)).lastVisit).toBeNull()
+  })
+
+  it('leaves a cancelled card out, however it came to be cancelled, and counts it again when reopened', async () => {
+    const customer = await insertCustomer(kit)
+    const other = await insertCustomer(kit)
+    const older = daysAgo(40)
+    const newer = daysAgo(5)
+    await openCard(customer, older)
+    const latest = await openCard(customer, newer)
+
+    await asPlatform(kit, sql`update job_cards set status = 'cancelled' where id = ${latest}`)
+    expect((await activity(customer)).lastVisit).toBe(older.toISOString())
+    /* Deleting, restoring or relinking a cancelled card moves nobody's date. */
+    await asPlatform(kit, sql`update job_cards set deleted_at = now() where id = ${latest}`)
+    await asPlatform(kit, sql`update job_cards set deleted_at = null where id = ${latest}`)
+    expect((await activity(customer)).lastVisit).toBe(older.toISOString())
+    await asPlatform(kit, sql`update job_cards set customer_id = ${other} where id = ${latest}`)
+    expect((await activity(other)).lastVisit).toBeNull()
+    await asPlatform(kit, sql`update job_cards set customer_id = ${customer} where id = ${latest}`)
+
+    await asPlatform(kit, sql`update job_cards set status = 'pending' where id = ${latest}`)
+    expect((await activity(customer)).lastVisit).toBe(newer.toISOString())
+
+    /* A card that arrives already cancelled, as an import may bring one. */
+    await openCard(customer, daysAgo(1), 'Activity', 'cancelled')
+    expect((await activity(customer)).lastVisit).toBe(newer.toISOString())
+
+    await asPlatform(kit, sql`update job_cards set status = 'cancelled' where customer_id = ${customer}`)
     expect((await activity(customer)).lastVisit).toBeNull()
   })
 
@@ -284,9 +318,11 @@ describe('customer_activity_rebuild', () => {
     await addVehicle(customer)
     const gone = await addVehicle(customer)
     await asPlatform(kit, sql`update vehicles set deleted_at = now() where id = ${gone}`)
-    await openCard(customer, daysAgo(12))
+    const visit = daysAgo(12)
+    await openCard(customer, visit)
+    await openCard(customer, daysAgo(2), 'Activity', 'cancelled')
     const kept = await activity(customer)
-    expect(kept.vehicles).toBe(1)
+    expect(kept).toEqual({ vehicles: 1, lastVisit: visit.toISOString() })
 
     /* The state before 0221: nothing had ever written either column. */
     await asPlatform(kit, sql`update customers set vehicle_count = 0, last_visit_at = null where id = ${customer}`)

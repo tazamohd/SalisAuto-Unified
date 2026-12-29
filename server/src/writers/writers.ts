@@ -157,6 +157,7 @@ import { assertFleetContractUsable } from '../modules/fleets/fleets.service'
 import { assertNotApplicableIsBare } from '../modules/inspection/not-applicable'
 import { assertCardNotCancelled } from '../modules/workshop/job-cancel.service'
 import { assignEmployeeNumber } from '../modules/staff-records/staff-records.service'
+import { forgetPaperReminders } from '../modules/vehicle-transfer/vehicle-transfer.service'
 import { recordOdometerReading } from '../odometer'
 import {
   editedSingleLine,
@@ -385,6 +386,10 @@ const RAW_WRITERS: Record<string, Writer> = {
       delete value.plateOther
       fillVehicleLabel(value, 'makeModel')
       return value
+    },
+    async afterWrite(ctx, row, _input, existing) {
+      if (!existing || row.customerId === existing.customerId) return
+      await forgetPaperReminders(ctx.tx, String(row.id), ctx.principal.userId)
     },
   },
 

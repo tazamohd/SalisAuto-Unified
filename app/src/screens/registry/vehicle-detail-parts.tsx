@@ -99,10 +99,15 @@ export const DEFERRED_OPEN: ReadonlySet<DeclinedJobRow['status']> = new Set([
 
 /** The orange card the board puts at the top of the main column: work the
  *  customer declined on an estimate for this car, recorded by the decline
- *  route. The board's automatic reminder line is not drawn — nothing
- *  schedules one — and the follow-up date the advisor set is shown instead
- *  where there is one. */
-export function DeferredWork({ rows }: { rows: readonly DeclinedJobRow[] }) {
+ *  route, with the follow-up date the advisor set where there is one and,
+ *  under each, the reminder the screen passes in. */
+export function DeferredWork({
+  rows,
+  reminder,
+}: {
+  rows: readonly DeclinedJobRow[]
+  reminder?: (row: DeclinedJobRow) => ReactNode
+}) {
   const { t, language } = usePreferences()
   if (rows.length === 0) return null
   return (
@@ -122,6 +127,7 @@ export function DeferredWork({ rows }: { rows: readonly DeclinedJobRow[] }) {
               {row.declinedAt ? `${t('Declined')} ${formatDate(row.declinedAt, language)}` : t('Declined')}
               {row.followUpDate ? ` · ${t('Follow-up')} ${formatDate(row.followUpDate, language)}` : ''}
             </span>
+            {reminder?.(row)}
           </li>
         ))}
       </ul>
@@ -249,9 +255,9 @@ export function ServiceHistory({
 // ── Specs ───────────────────────────────────────────────────────────────────
 
 /** The board's specs grid, from what the vehicle record holds: the label's
- *  parts and the odometer. The board's engine, gearbox, colour, fuel, oil and
- *  tyre size are not drawn — no column holds them, and the offline VIN
- *  decoder deliberately names no model from the VIN. */
+ *  parts, the odometer and what staff recorded on the vehicle form. A cell
+ *  nobody filled in is not drawn. The board's "decoded from VIN" caption is not
+ *  used: people typed these, and the VIN decoder names none of them. */
 export function SpecGrid({ vehicle }: { vehicle: VehicleWithParts }) {
   const { t } = usePreferences()
   const cells: { label: string; value: ReactNode; code?: boolean }[] = [
@@ -259,6 +265,12 @@ export function SpecGrid({ vehicle }: { vehicle: VehicleWithParts }) {
     ...(vehicle.vehicleSeries ? [{ label: 'Model', value: vehicle.vehicleSeries }] : []),
     ...(vehicle.vehicleModel ? [{ label: 'Trim', value: vehicle.vehicleModel }] : []),
     ...(vehicle.vehicleYear ? [{ label: 'Year', value: String(vehicle.vehicleYear), code: true }] : []),
+    ...(vehicle.engine ? [{ label: 'Engine', value: <bdi>{vehicle.engine}</bdi> }] : []),
+    ...(vehicle.gearbox ? [{ label: 'Gearbox', value: <bdi>{vehicle.gearbox}</bdi> }] : []),
+    ...(vehicle.colour ? [{ label: 'Colour', value: <bdi>{vehicle.colour}</bdi> }] : []),
+    ...(vehicle.fuel ? [{ label: 'Fuel', value: <bdi>{vehicle.fuel}</bdi> }] : []),
+    ...(vehicle.engineOil ? [{ label: 'Engine oil', value: vehicle.engineOil, code: true }] : []),
+    ...(vehicle.tyreSize ? [{ label: 'Tyre size', value: vehicle.tyreSize, code: true }] : []),
     ...(vehicle.mileage ? [{ label: 'Odometer', value: vehicle.mileage, code: true }] : []),
   ]
   if (cells.length === 0) return null

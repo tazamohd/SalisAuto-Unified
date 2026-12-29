@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-28",
+  "generatedAt": "2026-12-29",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -15,7 +15,7 @@
     "audited": 285,
     "withMoneyColumns": 88,
     "rlsEnabled": 305,
-    "columns": 5652
+    "columns": 5659
   },
   "entities": [
     {
@@ -13278,6 +13278,96 @@
           "presentational": false
         },
         {
+          "property": "engine",
+          "column": "engine",
+          "type": "varchar",
+          "via": null,
+          "length": "60",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "gearbox",
+          "column": "gearbox",
+          "type": "varchar",
+          "via": null,
+          "length": "40",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "colour",
+          "column": "colour",
+          "type": "varchar",
+          "via": null,
+          "length": "40",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "fuel",
+          "column": "fuel",
+          "type": "varchar",
+          "via": null,
+          "length": "40",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "engineOil",
+          "column": "engine_oil",
+          "type": "varchar",
+          "via": null,
+          "length": "40",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "tyreSize",
+          "column": "tyre_size",
+          "type": "varchar",
+          "via": null,
+          "length": "24",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
           "property": "plateKey",
           "column": "plate_key",
           "type": "varchar",
@@ -13480,6 +13570,7 @@
         "TS-APP-TESTS-COMPONENT-VEHICLE-COST-REPORT-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-VEHICLE-EXPIRY-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-VEHICLE-HEALTH-MONITORING-TEST-TSX",
+        "TS-APP-TESTS-COMPONENT-VEHICLE-PROFILE-ACTIONS-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-VIN-DECODER-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-WORKSHOP-CHECK-IN-INTAKE-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-WORKSHOP-VEHICLES-LIST-PHONE-TEST-TSX",
@@ -13506,6 +13597,7 @@
         "TS-SERVER-TESTS-TECHNICIAN-SCOPE-TEST-TS",
         "TS-SERVER-TESTS-VEHICLE-COST-REPORT-TEST-TS",
         "TS-SERVER-TESTS-VEHICLE-HEALTH-TEST-TS",
+        "TS-SERVER-TESTS-VEHICLE-PROFILE-ACTIONS-TEST-TS",
         "TS-SERVER-TESTS-VIN-DECODER-TEST-TS",
         "TS-SERVER-TESTS-WORKSHOP-OPS-TEST-TS"
       ]
@@ -14473,6 +14565,21 @@
           "property": "notes",
           "column": "notes",
           "type": "text",
+          "via": null,
+          "length": null,
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "lastRemindedAt",
+          "column": "last_reminded_at",
+          "type": "timestamptz",
           "via": null,
           "length": null,
           "notNull": false,
@@ -15857,7 +15964,7 @@
       "id": "ENT-SERVICE-REMINDERS",
       "property": "serviceReminders",
       "table": "service_reminders",
-      "description": "Service reminders (kilometre-based) — what a vehicle will need next, due at a mileage (`dueKm`, evaluated at the odometer capture) or on a date (`dueDate`, evaluated when the reminder list is read — this deployment has no scheduler), whichever arrives first. `createdFrom` + `sourceId` trace a reminder back to the job or invoice that suggested it.",
+      "description": "Service reminders (kilometre-based) — what a vehicle will need next, due at a mileage (`dueKm`, evaluated at the odometer capture) or on a date (`dueDate`, evaluated when the reminder list is read — this deployment has no scheduler), whichever arrives first. `createdFrom` + `sourceId` trace a reminder back to the job, invoice or declined line that suggested it.",
       "columns": [
         {
           "property": "id",

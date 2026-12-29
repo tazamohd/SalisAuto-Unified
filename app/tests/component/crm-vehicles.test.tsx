@@ -184,6 +184,24 @@ describe('Edit and delete', () => {
     expect(h.state.updated[0]).toMatchObject({ id: '01HQ8ZK3M4N5P6R7S8T9V0WXY1', patch: { status: 'service' } })
   })
 
+  it('saves the specs somebody typed, clears the one they emptied, and mentions no other', async () => {
+    const user = userEvent.setup()
+    Object.assign(h.state.vehicles[0]!, { engine: '2.5L 4-cyl', colour: 'White' })
+    renderWithProviders(<Vehicles />, { role: 'owner' })
+
+    await user.click(await screen.findByRole('button', { name: /Edit RUH 4821/ }))
+    const dialog = screen.getByRole('dialog')
+    expect(within(dialog).getByLabelText('Engine')).toHaveValue('2.5L 4-cyl')
+    await user.clear(within(dialog).getByLabelText('Colour'))
+    await user.type(within(dialog).getByLabelText('Tyre size'), ' 235/45R18 ')
+    await user.click(within(dialog).getByRole('button', { name: /Save Changes/ }))
+
+    await waitFor(() => expect(h.state.updated).toHaveLength(1))
+    const { patch } = h.state.updated[0]!
+    expect(patch).toMatchObject({ engine: '2.5L 4-cyl', colour: null, tyreSize: '235/45R18' })
+    expect(patch).not.toHaveProperty('gearbox')
+  })
+
   it('names the plate in the confirmation and says the job cards survive', async () => {
     const user = userEvent.setup()
     renderWithProviders(<Vehicles />, { role: 'owner' })

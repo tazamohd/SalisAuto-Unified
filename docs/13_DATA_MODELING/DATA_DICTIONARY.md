@@ -8,9 +8,9 @@
 
 # Data dictionary
 
-**Status:** GENERATED · **Source of truth:** `server/src/db/schema/` · **Sources as of:** 2026-12-28
+**Status:** GENERATED · **Source of truth:** `server/src/db/schema/` · **Sources as of:** 2026-12-29
 
-Every column of every table, 5652 in total.
+Every column of every table, 5659 in total.
 
 ## `organizations`
 
@@ -1105,6 +1105,12 @@ Notes staff write about a customer (0220). Add-only, and never shown to the cust
 | `last_service_label` | varchar(64) | nullable | — | — | presentation string from the design bundle |
 | `status` | varchar(16) | NOT NULL | — | 'active' | — |
 | `vehicle_type` | varchar(16) | nullable | — | — | — |
+| `engine` | varchar(60) | nullable | — | — | — |
+| `gearbox` | varchar(40) | nullable | — | — | — |
+| `colour` | varchar(40) | nullable | — | — | — |
+| `fuel` | varchar(40) | nullable | — | — | — |
+| `engine_oil` | varchar(40) | nullable | — | — | — |
+| `tyre_size` | varchar(24) | nullable | — | — | — |
 | `plate_key` | varchar(32) | nullable | — | — | — |
 | `duplicate_of_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
 
@@ -1199,6 +1205,7 @@ MM-02: a registration, an insurance or a periodic inspection, with the date it r
 | `issue_date` | date | nullable | — | — | — |
 | `expiry_date` | date | NOT NULL | — | — | — |
 | `notes` | text | nullable | — | — | — |
+| `last_reminded_at` | timestamptz | nullable | — | — | — |
 
 | Index | Unique | Columns |
 | --- | --- | --- |
@@ -1326,7 +1333,7 @@ Odometer history and rollback check (CC-04). One row per reading captured at the
 
 ## `service_reminders`
 
-Service reminders (kilometre-based) — what a vehicle will need next, due at a mileage (`dueKm`, evaluated at the odometer capture) or on a date (`dueDate`, evaluated when the reminder list is read — this deployment has no scheduler), whichever arrives first. `createdFrom` + `sourceId` trace a reminder back to the job or invoice that suggested it.
+Service reminders (kilometre-based) — what a vehicle will need next, due at a mileage (`dueKm`, evaluated at the odometer capture) or on a date (`dueDate`, evaluated when the reminder list is read — this deployment has no scheduler), whichever arrives first. `createdFrom` + `sourceId` trace a reminder back to the job, invoice or declined line that suggested it.
 
 | Column | Type | Null | Key | Default | Notes |
 | --- | --- | --- | --- | --- | --- |

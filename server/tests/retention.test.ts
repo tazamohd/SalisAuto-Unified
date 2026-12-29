@@ -21,7 +21,7 @@
  *  `archive` keeps a snapshot while an `anonymise` keeps none.
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { and, eq, isNull, sql } from 'drizzle-orm'
+import { and, eq, inArray, isNull, sql } from 'drizzle-orm'
 import { ulid } from 'ulid'
 import {
   DATA_CLASSES,
@@ -38,6 +38,7 @@ import {
   callLogs,
   customers,
   invoices,
+  jobCards,
   leads,
   retentionErasures,
   retentionPolicies,
@@ -535,6 +536,37 @@ describe('a policy does nothing until it is complete', () => {
       tx.select().from(customers).where(eq(customers.id, id)),
     )
     expect(row.name).toBe('Recent Visitor')
+  })
+
+  it('leaves a customer whose job card inside the period was cancelled, and not one whose card is older', async () => {
+    /* A cancelled job is not a visit, so neither customer's `last_visit_at`
+     * holds them; the recent card itself must. */
+    await resetRetentionState()
+    await givenActivePolicy('customer_contact', 24, 'anonymise')
+    const old = new Date(Date.now() - 10 * 365 * 86_400_000)
+    const given = async (name: string, openedAt: Date) => {
+      const id = ulid()
+      await withTenant(admin.db, principal(), async (tx) => {
+        await tx.insert(customers).values({
+          id, orgId: SEED.orgId, branchId: SEED.mainBranchId, name, phone: `+9665${id.slice(-9)}`, createdAt: old,
+        })
+        await tx.insert(jobCards).values({
+          id: ulid(), orgId: SEED.orgId, branchId: SEED.mainBranchId, code: `RT${id.slice(-8)}`, customerId: id,
+          customerName: name, vehicleLabel: 'Toyota Camry', service: 'repair', status: 'cancelled', createdAt: openedAt,
+        })
+      })
+      return id
+    }
+    const recent = await given('Cancelled Last Week', new Date(Date.now() - 7 * 86_400_000))
+    const longAgo = await given('Cancelled Long Ago', old)
+
+    await runRetentionForOrg({ db: appDb.db, principal: principal(), trigger: 'manual' })
+    const after = await withTenant(admin.db, principal(), (tx) =>
+      tx.select().from(customers).where(inArray(customers.id, [recent, longAgo])),
+    )
+    const byId = new Map(after.map((row) => [row.id, row]))
+    expect(byId.get(recent)).toMatchObject({ name: 'Cancelled Last Week', lastVisitAt: null })
+    expect(byId.get(longAgo)!.name).toBe('Erased customer')
   })
 })
 

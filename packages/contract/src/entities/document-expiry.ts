@@ -305,6 +305,11 @@ export const vehicleDocumentRow = appRow({
   daysLeft: z.number().int(),
   severity: expirySeverity,
   expired: z.boolean(),
+  /** When a text about this paper was last sent to the owner (BOARD-014), as
+   *  accepted by the messaging provider. Null when none was. */
+  lastRemindedAt: z.string().nullable(),
+  /** What a reminder about it says, in Arabic and then English. */
+  reminderText: z.string(),
 })
 
 export type VehicleDocumentRow = z.infer<typeof vehicleDocumentRow>

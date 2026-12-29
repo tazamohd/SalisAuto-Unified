@@ -58,9 +58,35 @@ async function loadVehicle(tx: Tx, principal: Principal, vehicleId: string) {
   return vehicle
 }
 
-/** The job or invoice a reminder grew out of, resolved under the caller's
- *  RLS — the create schema requires a `sourceId` for both. */
-async function loadSource(tx: Tx, principal: Principal, createdFrom: string, sourceId: string) {
+/** The job, invoice or declined line a reminder grew out of, resolved under the
+ *  caller's RLS — the create schema requires a `sourceId` for each. */
+async function loadSource(
+  tx: Tx,
+  principal: Principal,
+  createdFrom: ServiceReminderCreate['createdFrom'],
+  sourceId: string,
+  vehicleId: string,
+) {
+  if (createdFrom === 'declined_job') {
+    const declined = await repo.findDeclinedJobForUpdate(tx, principal.orgId, sourceId)
+    if (!declined) throw notFound('Declined job')
+    const declinedOn =
+      declined.vehicleId ??
+      (declined.jobCardId ? await repo.findJobCardVehicle(tx, principal.orgId, declined.jobCardId) : null)
+    if (declinedOn !== null && declinedOn !== vehicleId) {
+      throw ruleViolated('That work was declined on another vehicle.', 'sourceId', {
+        en: 'That work was declined on another vehicle.',
+        ar: 'رُفض هذا العمل على مركبة أخرى.',
+      })
+    }
+    if (await repo.findOpenReminderFrom(tx, sourceId)) {
+      throw conflict('This work already has a reminder.', {
+        en: 'This work already has a reminder.',
+        ar: 'لهذا العمل تذكير مسجل بالفعل.',
+      })
+    }
+    return
+  }
   if (createdFrom === 'job') {
     const job = await repo.findJobCard(tx, principal.orgId, sourceId)
     if (!job) throw notFound('Job card')
@@ -113,7 +139,7 @@ export async function createReminder(
 ): Promise<ReminderRow> {
   const vehicle = await loadVehicle(tx, principal, input.vehicleId)
   if (input.createdFrom !== 'manual' && input.sourceId) {
-    await loadSource(tx, principal, input.createdFrom, input.sourceId)
+    await loadSource(tx, principal, input.createdFrom, input.sourceId, vehicle.id)
   }
 
   const row = await repo.insertReminder(tx, {
