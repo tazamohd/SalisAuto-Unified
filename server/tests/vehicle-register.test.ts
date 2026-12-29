@@ -201,6 +201,7 @@ describe('the views and the search', () => {
     expect(await platesIn('papers')).toEqual(['VRA 1001', 'VRC 1003'])
     expect(await platesIn('fleet')).toEqual(['VRB 1002', 'VRC 1003'])
     expect(await platesIn('inactive')).toEqual(['VRD 1004'])
+    expect(await platesIn('ownerless')).toEqual(['VRD 1004'])
   })
 
   it.each(['VRA-1001', 'vra 1001', 'VRA ١٠٠١'])('finds a plate typed as %s', async (q) => {
@@ -233,7 +234,7 @@ describe('the figures', () => {
       Object.entries(after).map(([key, value]) => [key, Number(value) - Number(before[key as keyof VehicleRegisterFigures])]),
     )
     expect(delta).toEqual({
-      vehicles: 5, inactive: 1, fleet: 2, individuals: 3, inShop: 2, inBay: 1, serviceDue: 1, papersExpiring: 2,
+      vehicles: 5, inactive: 1, fleet: 2, individuals: 3, inShop: 2, inBay: 1, serviceDue: 1, papersExpiring: 2, ownerless: 1,
     })
   })
 })
@@ -244,9 +245,10 @@ describe('who may read what', () => {
     expect((await only(technician, 'VRA 1001')).facts).toMatchObject({
       fleet: null, inShop: null, waitingForParts: null, lastVisitAt: null, bookedTodayMinute: null,
     })
-    expect(await figures(technician)).toMatchObject({ fleet: null, individuals: null, inShop: null, inBay: null })
+    expect(await figures(technician)).toMatchObject({ fleet: null, individuals: null, ownerless: null, inShop: null, inBay: null })
     expect((await http.get('/vehicle-register?view=shop', technician)).statusCode).toBe(403)
     expect((await http.get('/vehicle-register?view=fleet', technician)).statusCode).toBe(403)
+    expect((await http.get('/vehicle-register?view=ownerless', technician)).statusCode).toBe(403)
   })
 
   it('is refused to a customer and to a visitor', async () => {

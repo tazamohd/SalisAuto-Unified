@@ -52,3 +52,4 @@ export * from './employee-cost'
 export * from './certification'
 /* The Saudi plate format, one rule for the screens and the server. */
 export * from './plates'
+export * from './vehicle-links'

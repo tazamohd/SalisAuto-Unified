@@ -182,10 +182,10 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/vehicle-storage/items/:id/release` | vehicles:e | explicit | — | 1 |
 | GET | `/api/v1/vehicle-storage/summary` | vehicles:v | explicit | — | 1 |
 | GET | `/api/v1/vehicles` | vehicles:? | generated | — | 34 |
-| POST | `/api/v1/vehicles` | vehicles:? | generated | — | 46 |
+| POST | `/api/v1/vehicles` | vehicles:? | generated | — | 47 |
 | DELETE | `/api/v1/vehicles/:id` | vehicles:? | generated | — | 7 |
 | GET | `/api/v1/vehicles/:id` | vehicles:? | generated | — | 14 |
-| PATCH | `/api/v1/vehicles/:id` | vehicles:? | generated | — | 12 |
+| PATCH | `/api/v1/vehicles/:id` | vehicles:? | generated | — | 13 |
 | GET | `/api/v1/vehicles/:id/history` | vehicles:v | explicit | — | 1 |
 | GET | `/api/v1/vehicles/:id/history-shares` | vehicles:v | explicit | — | 1 |
 | POST | `/api/v1/vehicles/:id/history-shares` | vehicles:e | explicit | — | 1 |
@@ -208,7 +208,12 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 
 ## Business rules
 
-_No rule guard in `packages/contract/src/rules` is specific to this domain. Any constraint is in the route handlers, or absent._
+| ID | Rule | Kind | Enforced in |
+| --- | --- | --- | --- |
+| BR-VEHICLE-LINKS-JOB_VEHICLE_REQUIRED | Asked when a job card is opened with neither a vehicle picked from the register nor a plate. A card opened from a booking is not asked: it takes what the booking knows, and is marked until it is linked. | CONSTANT | `packages/contract/src/rules/vehicle-links.ts` |
+| BR-VEHICLE-LINKS-JOB_VEHICLE_REQUIRED_AR | `JOB_VEHICLE_REQUIRED_AR` | CONSTANT | `packages/contract/src/rules/vehicle-links.ts` |
+| BR-VEHICLE-LINKS-VEHICLE_OWNER_REQUIRED | Asked when staff add a vehicle. A customer adding their own car is its owner already, and an import may bring a car whose owner is not known. | CONSTANT | `packages/contract/src/rules/vehicle-links.ts` |
+| BR-VEHICLE-LINKS-VEHICLE_OWNER_REQUIRED_AR | `VEHICLE_OWNER_REQUIRED_AR` | CONSTANT | `packages/contract/src/rules/vehicle-links.ts` |
 
 ## Lifecycles
 
@@ -328,7 +333,6 @@ stateDiagram-v2
 
 - **5 lifecycles (`documentVerificationStatus`, `vinCheckDigitStatus`, `tyreSetStatus`, `storageSlotStatus`, `loanerStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
 - **4 of 10 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
-- **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.
 - **5 of 19 screens declare no error state**, and 5 declare no loading state. Acceptable for a static reference screen; a defect for one that fetches.
 
 ## Evidence
@@ -338,5 +342,5 @@ stateDiagram-v2
 | Entities and columns | `server/src/db/schema/` |
 | Endpoints and guards | `server/src/routes/ai.ts`, `server/src/routes/document-expiry.ts`, `server/src/routes/collections.ts (generated from server/src/registry.ts)`, `server/src/routes/history.ts` |
 | Permissions | `packages/contract/src/rbac.ts` |
-| Rules | — |
+| Rules | `packages/contract/src/rules/vehicle-links.ts` |
 | Screens | `project-control/MASTER_REGISTRY.json` |

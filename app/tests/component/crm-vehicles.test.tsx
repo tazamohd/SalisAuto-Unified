@@ -139,6 +139,7 @@ describe('Add Vehicle', () => {
 
     await user.type(within(dialog).getByLabelText(/Plate/), 'DNN 3357')
     await user.type(within(dialog).getByLabelText(/Make & Model/), 'Hyundai Sonata 2023')
+    await user.selectOptions(within(dialog).getByLabelText(/Owner/), '01HQ8ZK3M4N5P6R7S8T9V0WXYZ')
     // 17 characters, but `I` and `O` are not valid VIN letters.
     await user.type(within(dialog).getByLabelText(/VIN/), 'IO1BF1FK5CX123456')
     await user.click(within(dialog).getByRole('button', { name: /^Add Vehicle$/ }))

@@ -243,10 +243,12 @@ beforeAll(async () => {
     201,
   )
 
+  const otherCustomer = await api('owner', otherToken).post('/api/v1/customers', undefined, { name: 'Other Owner', phone: aPhone() })
   const otherVehicle = await api('owner', otherToken).post('/api/v1/vehicles', undefined, {
     plate: `OTH ${stamp.slice(-6)}`,
     plateOther: true,
     makeModel: 'Kia Sportage 2021',
+    customerId: (expectStatus(otherCustomer, 201) as { _id: string })._id,
   })
   const otherVehicleId = (expectStatus(otherVehicle, 201) as { _id: string })._id
   expectStatus(

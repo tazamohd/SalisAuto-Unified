@@ -16,6 +16,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { startHarness, type Harness } from './harness'
 import { recordBefore } from './stage-records'
 import { client, expectStatus } from './route-client'
+import { testPlate } from './plates'
 
 let harness: Harness
 let api: ReturnType<typeof client>
@@ -29,7 +30,7 @@ afterAll(async () => {
   await harness?.close()
 })
 
-const BODY = { customerName: 'Stage Regression', vehicleLabel: 'Hyundai Tucson 2023', service: 'repair' }
+const BODY = { customerName: 'Stage Regression', vehiclePlate: testPlate(), vehicleLabel: 'Hyundai Tucson 2023', service: 'repair' }
 
 describe('POST /jobs and the stage machine', () => {
   it('refuses a job created past checkin, for any role', async () => {

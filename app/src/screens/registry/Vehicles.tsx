@@ -24,7 +24,7 @@ import { VehicleFormModal } from './VehicleForm'
 import { ShownCount } from './register-list'
 import { NoMatches, RowActions } from './registry-shared'
 import { VIEWS, useVehicleFigures, useVehiclesList, type VehicleView } from './vehicles-list'
-import { LastVisit, NextService, VehicleCard, VehicleKpis, VehicleTags } from './vehicles-parts'
+import { LastVisit, NextService, OwnerName, VehicleCard, VehicleKpis, VehicleTags } from './vehicles-parts'
 import { derived, refuseDemoWrite, rowId } from './writes'
 
 /** The staff vehicle register (`Vehicles`, `/vehicles`), drawn to the
@@ -77,7 +77,7 @@ export function Vehicles() {
   /* A view this person has no answer for is not offered, and an address naming
    * one, or none this build knows, falls back to every vehicle. */
   const views = VIEWS.filter(([key]) =>
-    key === 'fleet' ? seesAll && can('customers', 'v') : key === 'shop' ? seesAll && can('jobcards', 'v') : true,
+    key === 'fleet' || key === 'ownerless' ? seesAll && can('customers', 'v') : key === 'shop' ? seesAll && can('jobcards', 'v') : true,
   )
   const asked = params.get('view')
   const view: VehicleView = views.find(([key]) => key === asked)?.[0] ?? 'all'
@@ -148,7 +148,7 @@ export function Vehicles() {
             {v.owner}
           </Link>
         ) : (
-          derived(v.owner)
+          <OwnerName vehicle={v} />
         ),
     },
     {

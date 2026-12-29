@@ -23,6 +23,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { startHarness, type Harness } from './harness'
 import { client, expectStatus, idemKey } from './route-client'
+import { testPlate } from './plates'
 
 let harness: Harness
 let api: ReturnType<typeof client>
@@ -124,7 +125,7 @@ const transactions = {
     api('advisor').post('/api/v1/jobs', undefined, {
       customerName: customer.name,
       customerId: customer.id,
-      vehicleLabel: 'Toyota Hiace 2023',
+      vehiclePlate: testPlate(), vehicleLabel: 'Toyota Hiace 2023',
       service: 'maintenance',
     }),
 } as const

@@ -5,7 +5,7 @@
  *  authorized API readbacks as appropriate; a toast alone is never the proof.
  *  No customer contact, messaging, payment or government provider is called. */
 import type { APIRequestContext, Page } from '@playwright/test'
-import { apiToken, expect, freshEnglishPage, test, uniq, uniquePhone } from './fixtures'
+import { apiCreateCustomer, apiToken, expect, freshEnglishPage, newCardPlate, test, uniq, uniquePhone } from './fixtures'
 
 type ApiRow = Record<string, unknown> & { _id: string; _version: number }
 
@@ -113,6 +113,9 @@ test.describe('Live API — write integrity (Batch 1)', () => {
     const stamp = uniq(testInfo)
     const plate = `RUH ${stamp.slice(-10)}`
 
+    const ownerName = `Vehicle Owner ${stamp}`
+    await apiCreateCustomer(page.request, await apiToken(page.request), { name: ownerName, phone: uniquePhone(stamp) })
+
     await signIn(page)
     await page.goto('/vehicles')
     // The ported registry (#260) names the page action "Add New Vehicle"; the
@@ -124,6 +127,7 @@ test.describe('Live API — write integrity (Batch 1)', () => {
     // More digits than a Saudi plate has, so the plate stays unique per run.
     await dialog.getByRole('checkbox', { name: /Other plate/ }).check()
     await dialog.locator('input[name="makeModel"]').fill('Toyota Camry 2026')
+    await dialog.locator('select[name=ownerRef]').selectOption({ label: ownerName })
     await dialog.getByRole('button', { name: /Add Vehicle/ }).click()
     await expect(dialog).toBeHidden()
 
@@ -154,7 +158,7 @@ test.describe('Live API — write integrity (Batch 1)', () => {
     const token = await apiToken(request)
     const created = await request.post('/api/v1/jobs', {
       headers: { authorization: `Bearer ${token}` },
-      data: { customerName: `Feedback ${stamp}`, vehicleLabel: 'Toyota Camry 2022', service: 'maintenance' },
+      data: { ...newCardPlate(), customerName: `Feedback ${stamp}`, vehicleLabel: 'Toyota Camry 2022', service: 'maintenance' },
     })
     expect(created.status(), `setup job: ${await created.text()}`).toBe(201)
     const job = (await created.json()) as ApiRow & { id: string }
@@ -314,9 +318,10 @@ test.describe('Live API — write integrity (Batch 1)', () => {
     const plate = `RUH ${stamp.slice(-10)}`
     const changedMake = 'Toyota Land Cruiser 2026'
     const token = await apiToken(request)
+    const owner = await apiCreateCustomer(request, token, { name: `Vehicle Owner ${stamp}`, phone: uniquePhone(stamp) })
     const createdResponse = await request.post('/api/v1/vehicles', {
       headers: { authorization: `Bearer ${token}` },
-      data: { plate, plateOther: true, makeModel: 'Toyota Camry 2026', mileageKm: 100 },
+      data: { plate, plateOther: true, makeModel: 'Toyota Camry 2026', mileageKm: 100, customerId: owner._id },
     })
     expect(createdResponse.status(), await createdResponse.text()).toBe(201)
     const created = (await createdResponse.json()) as ApiRow

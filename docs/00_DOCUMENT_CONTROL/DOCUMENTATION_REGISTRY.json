@@ -618,7 +618,7 @@
     {
       "path": "07_BUSINESS_ANALYSIS/BUSINESS_CAPABILITY_MAP.md",
       "section": "07_BUSINESS_ANALYSIS",
-      "bytes": 17991,
+      "bytes": 18154,
       "lines": 361,
       "type": "GENERATED",
       "archived": false,
@@ -948,8 +948,8 @@
     {
       "path": "16_SYSTEM_DESIGN/MONEY_AND_RULES_DESIGN.md",
       "section": "16_SYSTEM_DESIGN",
-      "bytes": 72886,
-      "lines": 274,
+      "bytes": 73663,
+      "lines": 278,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1806,8 +1806,8 @@
     {
       "path": "21_DOMAIN_DOCUMENTATION/VEHICLES.md",
       "section": "21_DOMAIN_DOCUMENTATION",
-      "bytes": 18651,
-      "lines": 343,
+      "bytes": 19259,
+      "lines": 347,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1927,8 +1927,8 @@
     {
       "path": "27_TESTING_VALIDATION/TEST_CATALOG.md",
       "section": "27_TESTING_VALIDATION",
-      "bytes": 128563,
-      "lines": 1521,
+      "bytes": 128944,
+      "lines": 1525,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,

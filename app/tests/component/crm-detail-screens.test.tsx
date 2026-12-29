@@ -315,7 +315,7 @@ describe('CustomerDetail', () => {
     expect(screen.getByText('Toyota Camry 2022')).toBeInTheDocument()
     expect(screen.getByRole('tablist')).toBeInTheDocument()
     await userEvent.click(screen.getByRole('button', { name: /New job card/ }))
-    expect(within(await screen.findByRole('dialog')).getByDisplayValue('Ahmed Al-Rashid')).toBeInTheDocument()
+    expect(within(await screen.findByRole('dialog')).getByRole('textbox', { name: /^Customer/ })).toHaveValue('Ahmed Al-Rashid')
   })
 
   it('redacts contact details for a technician rather than blanking them', async () => {
@@ -413,7 +413,8 @@ describe('VehicleDetail', () => {
     // The one orange action opens the job card form with this owner filled in.
     await userEvent.click(screen.getByRole('button', { name: /New job card/ }))
     const form = await screen.findByRole('dialog')
-    expect(within(form).getByDisplayValue('Ahmed Al-Rashid')).toBeInTheDocument()
+    /* The card's customer box; the register picker beside it shows the same name. */
+    expect(within(form).getByRole('textbox', { name: /^Customer/ })).toHaveValue('Ahmed Al-Rashid')
     await userEvent.click(within(form).getByRole('button', { name: 'Cancel' }))
 
     // Joined the way the board joins them: jobs by make, estimates too. The

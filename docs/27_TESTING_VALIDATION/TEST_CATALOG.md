@@ -12,7 +12,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-12-29
 
-1475 spec files containing 14088 test cases.
+1479 spec files containing 14123 test cases.
 
 ## What this document claims, and what it does not
 
@@ -22,7 +22,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
-| UNIT_OR_API | 1072 | 10353 | Handler behaviour, repository seam, presentation |
+| UNIT_OR_API | 1076 | 10388 | Handler behaviour, repository seam, presentation |
 | E2E | 171 | 1009 | Whole journeys through the browser, including content assertions |
 | FINANCIAL_INTEGRITY | 91 | 999 | Money arithmetic, VAT, invoice and payment consistency |
 | CONTRACT | 71 | 796 | The shared rule functions both sides depend on |
@@ -35,8 +35,8 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Surface | Suites | Cases |
 | --- | --- | --- |
-| server | 503 | 6378 |
-| app | 727 | 6123 |
+| server | 505 | 6394 |
+| app | 729 | 6142 |
 | browser | 190 | 1141 |
 
 ## Suites
@@ -461,6 +461,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/component/job-card-detail-live.test.tsx` | UNIT_OR_API | 21 | owner, qc, technician |
 | `app/tests/component/job-card-stage-gaps.test.tsx` | UNIT_OR_API | 10 | owner, technician, advisor, manager, qc |
 | `app/tests/component/job-card-technician-name.test.tsx` | UNIT_OR_API | 3 | accountant |
+| `app/tests/component/job-card-vehicle-link.test.tsx` | UNIT_OR_API | 9 | advisor, technician, frontdesk |
 | `app/tests/component/job-cards-board.test.tsx` | UNIT_OR_API | 11 | owner, technician, parts |
 | `app/tests/component/job-cards-dashboard-counts.test.tsx` | UNIT_OR_API | 2 | qc, owner |
 | `app/tests/component/job-cards-dod.test.tsx` | UNIT_OR_API | 11 | owner |
@@ -644,9 +645,10 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/component/vehicle-health-monitoring.test.tsx` | UNIT_OR_API | 6 | advisor |
 | `app/tests/component/vehicle-inspections.test.tsx` | UNIT_OR_API | 4 | technician |
 | `app/tests/component/vehicle-odometer-history.test.tsx` | UNIT_OR_API | 2 | owner |
+| `app/tests/component/vehicle-owner-form.test.tsx` | UNIT_OR_API | 7 | advisor |
 | `app/tests/component/vehicle-profile-actions.test.tsx` | UNIT_OR_API | 8 | owner, hr |
 | `app/tests/component/vehicle-storage.test.tsx` | UNIT_OR_API | 4 | frontdesk |
-| `app/tests/component/vehicles-board.test.tsx` | UNIT_OR_API | 10 | owner, technician |
+| `app/tests/component/vehicles-board.test.tsx` | UNIT_OR_API | 13 | owner, technician |
 | `app/tests/component/vendor-bill-view.test.tsx` | UNIT_OR_API | 10 | accountant, procurement |
 | `app/tests/component/video-estimates.test.tsx` | UNIT_OR_API | 5 | advisor, technician |
 | `app/tests/component/vin-decoder.test.tsx` | UNIT_OR_API | 11 | advisor, technician |
@@ -1270,6 +1272,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `server/tests/job-tech-tenant.test.ts` | UNIT_OR_API | 3 | owner |
 | `server/tests/job-timer.test.ts` | UNIT_OR_API | 20 | technician, manager, owner, hr |
 | `server/tests/job-totals.test.ts` | UNIT_OR_API | 17 | test, owner, qc, technician, parts, accountant, advisor, manager, customer, superadmin |
+| `server/tests/job-vehicle-link.test.ts` | UNIT_OR_API | 8 | advisor, technician |
 | `server/tests/jobcard-evidence.test.ts` | UNIT_OR_API | 7 | manager, technician, owner, advisor, parts, frontdesk, qc, accountant |
 | `server/tests/jobs-assign.test.ts` | UNIT_OR_API | 8 | owner, manager, advisor, qc, accountant, frontdesk, hr |
 | `server/tests/jobs-by-appointment.test.ts` | UNIT_OR_API | 3 | advisor |
@@ -1481,6 +1484,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `server/tests/vehicle-health.test.ts` | UNIT_OR_API | 9 | owner, manager, parts, hr, advisor |
 | `server/tests/vehicle-history-share.test.ts` | UNIT_OR_API | 4 | manager, accountant |
 | `server/tests/vehicle-identity.test.ts` | UNIT_OR_API | 13 | advisor, customer, manager, owner |
+| `server/tests/vehicle-owners.test.ts` | UNIT_OR_API | 8 | advisor, owner, manager, frontdesk, customer |
 | `server/tests/vehicle-parties.test.ts` | UNIT_OR_API | 16 | owner, customer |
 | `server/tests/vehicle-profile-actions.test.ts` | UNIT_OR_API | 12 | owner, customer, qc |
 | `server/tests/vehicle-register.test.ts` | UNIT_OR_API | 14 | parts, manager, technician, customer, owner |

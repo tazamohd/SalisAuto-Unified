@@ -281,6 +281,8 @@ async function main() {
     headers: jsonHeaders(),
     body: JSON.stringify({
       customerName: 'Verify Script',
+      vehiclePlate: `T${Date.now()}`,
+      plateOther: true,
       vehicleLabel: 'Toyota Camry 2022',
       service: 'maintenance',
       priority: 'medium',
@@ -747,6 +749,8 @@ async function main() {
     body: JSON.stringify({
       customerId: sodCustomer._id,
       customerName: sodCustomer.name,
+      vehiclePlate: `S${Date.now()}`,
+      plateOther: true,
       vehicleLabel: 'Toyota Camry 2024',
       service: 'maintenance',
     }),

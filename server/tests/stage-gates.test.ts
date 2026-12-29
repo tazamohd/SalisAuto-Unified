@@ -20,6 +20,7 @@ import { recordBefore } from './stage-records'
 import { withTenant } from '../src/db/tenant'
 import { publicPrincipal } from '../src/services/approval-link-service'
 import { autoAdvanceJob } from '../src/modules/stage-gates/stage-gates.service'
+import { testPlate } from './plates'
 
 let harness: Harness
 let admin: ReturnType<typeof postgres>
@@ -55,7 +56,7 @@ async function jobAt(stage: 'inspection' | 'estimate' | 'repair' | 'qc' | 'deliv
   const customerName = `Gate customer ${ulid()}`
   const created = await send('POST', '/jobs', owner, {
     customerName,
-    vehicleLabel: 'Toyota Camry 2022',
+    vehiclePlate: testPlate(), vehicleLabel: 'Toyota Camry 2022',
     service: 'repair',
   })
   expect(created.statusCode, created.body).toBe(201)

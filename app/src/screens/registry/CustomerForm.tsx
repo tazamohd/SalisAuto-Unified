@@ -59,10 +59,13 @@ export function CustomerFormModal({
   onClose,
   /** Absent to create, present to edit. */
   customer,
+  onCreated,
 }: {
   open: boolean
   onClose: () => void
   customer?: Customer
+  /** The customer just added, for a form that opened this one to add them. */
+  onCreated?: (customer: Customer) => void
 }) {
   const { t, rtl } = usePreferences()
   const toast = useToast()
@@ -90,7 +93,8 @@ export function CustomerFormModal({
           if (!id) throw new Error(t('This record has no id, so it cannot be saved.'))
           await update.mutateAsync({ id, patch: asPatch<Customer>(values) })
         } else {
-          await create.mutateAsync({ input: asPatch<Customer>(values) })
+          const saved = await create.mutateAsync({ input: asPatch<Customer>(values) })
+          onCreated?.(saved)
         }
       } catch (cause) {
         // A rejection the server attributed to a field belongs on that field,

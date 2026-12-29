@@ -13,7 +13,7 @@
 import type { APIRequestContext, Page } from '@playwright/test'
 import { DEMO_PASSWORD } from '../../../packages/contract/src/demo'
 import { INSPECTION_CHECKLIST } from '../../../packages/contract/src/entities/inspection-points'
-import { expect } from './fixtures'
+import { expect, newCardPlate } from './fixtures'
 
 /** The seven e2e logins, by role. Mirrors `E2E_USERS` in the seed script. */
 export const E2E_LOGIN = {
@@ -227,6 +227,7 @@ export async function e2eCreateJob(
       customerName: job.customerName,
       customerId: job.customerId,
       vehicleLabel: job.vehicleLabel,
+      ...newCardPlate(),
       service: job.service ?? 'maintenance',
       assignedTechId: job.assignedTechId,
     },

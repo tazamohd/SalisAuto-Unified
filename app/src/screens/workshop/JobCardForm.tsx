@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react'
 import { z } from 'zod'
+import { rules } from '@contract'
 import { useNavigate } from 'react-router'
 import { Button } from '@/components/ui/Button'
 import { Icon } from '@/components/ui/Icon'
@@ -32,6 +33,7 @@ import {
   vehicleSave,
 } from './VehicleFields'
 import { VehicleReference } from './VehicleReference'
+import { JobCardCustomer, VehicleOwnerNote, type ChosenVehicle } from './JobCardCustomer'
 
 /** Opening a job card, for real.
  *
@@ -59,6 +61,8 @@ import { VehicleReference } from './VehicleReference'
 const jobCardSchema = <TVehicle extends z.ZodRawShape>(vehicle: TVehicle) =>
   z.object({
     customerName: z.string().trim().min(1, 'Enter the customer name.').max(160),
+    /** The customer picked from the register; empty for a typed name. */
+    customerId: z.string().optional(),
     ...vehicle,
     odometerKm: z
       .string()
@@ -93,6 +97,15 @@ const jobCardSchema = <TVehicle extends z.ZodRawShape>(vehicle: TVehicle) =>
   })
 
 const jobCardForm = checkPlate(jobCardSchema(vehicleFormFields), 'vehiclePlate')
+/** A new card says which vehicle it is for: one from the register, or a plate
+ *  (audit W11). An old card with neither can still have its other fields
+ *  corrected. */
+const newJobCardForm = jobCardForm.refine((values) => rules.jobNamesVehicle(values), {
+  path: ['vehiclePlate'],
+  /* The server's own words (`JOB_VEHICLE_REQUIRED`). */
+  message: 'Pick the vehicle from the register, or enter its plate.',
+  when: () => true,
+})
 const jobCardFormLenient = checkPlate(jobCardSchema(vehicleFormFieldsLenient), 'vehiclePlate')
 
 type JobCardFormValues = z.input<typeof jobCardFormLenient>
@@ -144,30 +157,39 @@ export function JobCardForm({
   const update = useUpdate('jobs')
   const remove = useDelete('jobs')
   const editing = Boolean(job)
+  /* The vehicle is chosen on a new card and on an old one that has none; a card
+   * that has its vehicle keeps it. */
+  const choosesVehicle = !job || job.vehicleId === null
   /* The register can hold far more vehicles than one page, so the picker asks
    * the server for what is typed (newest first while the box is empty) rather
    * than listing a fixed page. */
   const [vehicleTerm, setVehicleTerm] = useState('')
-  const registered = useServerSearch('vehicles', vehicleTerm, { enabled: open && !job })
+  const registered = useServerSearch('vehicles', vehicleTerm, { enabled: open && choosesVehicle })
   /* A vehicle the counter already chose (the reception hand-off) may not be
    * among the newest matches; fetch it so the picker can name it. */
   const prefilled = useEntity('vehicles', open && !job ? prefill?.vehicleId : undefined)
   /* Every option this form has offered, so the chosen vehicle keeps its label
    * after the search that found it has been replaced by another. */
-  const knownVehicles = useRef(new Map<string, string>())
+  const knownVehicles = useRef(new Map<string, ChosenVehicle & { label: string }>())
+  /* The customers it has offered, by id, for the same reason. */
+  const knownCustomers = useRef(new Map<string, { name: string; phone?: string }>())
+  if (!job && prefill?.customerId && prefill.customerName && !knownCustomers.current.has(prefill.customerId)) {
+    knownCustomers.current.set(prefill.customerId, { name: prefill.customerName.trim() })
+  }
   /* Set when the server refused a check-in reading lower than the vehicle's
    * highest recorded one. */
   const [rollback, setRollback] = useState(false)
   for (const row of [...registered.rows, ...(prefilled.data ? [prefilled.data] : [])]) {
-    if (row._id) knownVehicles.current.set(row._id, `${row.plate} · ${row.make}`)
+    if (row._id) knownVehicles.current.set(row._id, { label: `${row.plate} · ${row.make}`, customerId: row.customerId, owner: row.owner })
   }
 
   const legacyVehicle = vehicleIsLegacy(job)
 
   const form = useZodForm<JobCardFormValues, JobCardFormOutput>({
-    schema: legacyVehicle ? jobCardFormLenient : jobCardForm,
+    schema: !job ? newJobCardForm : legacyVehicle ? jobCardFormLenient : jobCardForm,
     initial: {
       customerName: job?.cust ?? prefill?.customerName ?? '',
+      customerId: job ? '' : (prefill?.customerId ?? ''),
       ...vehicleInitialValues(job),
       odometerKm: job?.odometerKm === null || job?.odometerKm === undefined ? '' : String(job.odometerKm),
       service: (job?.svc ?? 'maintenance') as JobCardFormValues['service'],
@@ -180,15 +202,13 @@ export function JobCardForm({
       odometerOverrideReason: '',
     } satisfies JobCardFormValues,
     async onSubmit(values) {
-      const { vehicleBrand, vehicleSeries, vehicleModel, vehicleYear, vehicleId, vehiclePlate, plateOther, odometerOverrideReason, ...rest } =
+      const { customerId, vehicleBrand, vehicleSeries, vehicleModel, vehicleYear, vehicleId, vehiclePlate, plateOther, odometerOverrideReason, ...rest } =
         values
       const input = {
         ...rest,
-        ...(!job && prefill?.customerId && rest.customerName === prefill.customerName?.trim()
-          ? { customerId: prefill.customerId }
-          : {}),
-        ...(vehicleId && !job ? { vehicleId } : {}),
-        ...(!vehicleId && vehiclePlate && !job ? { vehiclePlate, ...(plateOther ? { plateOther } : {}) } : {}),
+        ...(customerId && rest.customerName === knownCustomers.current.get(customerId)?.name.trim() ? { customerId } : {}),
+        ...(vehicleId && choosesVehicle ? { vehicleId } : {}),
+        ...(!vehicleId && vehiclePlate && choosesVehicle ? { vehiclePlate, ...(plateOther ? { plateOther } : {}) } : {}),
         ...(odometerOverrideReason ? { odometerOverride: { reason: odometerOverrideReason } } : {}),
         ...vehicleSave(
           { vehicleBrand, vehicleSeries, vehicleModel, vehicleYear },
@@ -246,9 +266,20 @@ export function JobCardForm({
       row._id ? [{ value: row._id, label: `${row.plate} · ${row.make}` }] : []
     ),
     ...(chosenVehicle && !registered.rows.some((row) => row._id === chosenVehicle) && knownVehicles.current.has(chosenVehicle)
-      ? [{ value: chosenVehicle, label: knownVehicles.current.get(chosenVehicle) ?? chosenVehicle }]
+      ? [{ value: chosenVehicle, label: knownVehicles.current.get(chosenVehicle)?.label ?? chosenVehicle }]
       : []),
   ]
+
+  const pickedCustomerId = typeof form.values.customerId === 'string' ? form.values.customerId : ''
+  const pickedCustomer = pickedCustomerId
+    ? { id: pickedCustomerId, name: knownCustomers.current.get(pickedCustomerId)?.name ?? '' }
+    : undefined
+
+  /* The customer the card already has. Whether they become the owner of a car
+   * without one is the server's to say (never from a booking), so the form
+   * says nothing about it. */
+  const onCard = job?.customerId ? { id: job.customerId, name: job.cust } : undefined
+  const known = chosenVehicle ? knownVehicles.current.get(chosenVehicle) : undefined
 
   const { confirmDiscard } = useUnsavedChangesGuard(open && form.dirty)
 
@@ -339,7 +370,9 @@ export function JobCardForm({
       )}
       <Form form={form}>
         <FormErrorSummary />
-        <Field name="customerName" label="Customer" required placeholder={t('Ahmed Al-Rashid')} />
+        {/* A card already linked to a customer keeps the link; its name is
+            edited as before. */}
+        <JobCardCustomer known={knownCustomers} pickable={open && (!job || job.customerId === null)} />
         <VehicleFields />
         <VehicleReference />
         <Field
@@ -357,7 +390,7 @@ export function JobCardForm({
             hint="A supervisor must record why this reading is lower, then save again."
           />
         ) : null}
-        {editing ? null : (
+        {!choosesVehicle ? null : (
           <Field
             name="vehicleId"
             label="Registered vehicle"
@@ -368,12 +401,20 @@ export function JobCardForm({
             hint="Pick the vehicle on file so its odometer history is kept."
           />
         )}
-        {editing || chosenVehicle ? null : (
+        {!choosesVehicle || chosenVehicle ? null : (
           <PlateField
             name="vehiclePlate"
             hint="A plate already on file is linked to its vehicle; a new one is added to the register."
           />
         )}
+        {choosesVehicle && (!onCard || known?.customerId) ? (
+          <VehicleOwnerNote
+            vehicle={known}
+            plate={String(form.values.vehiclePlate ?? '')}
+            customer={pickedCustomer ?? onCard}
+            opening={!job}
+          />
+        ) : null}
         <Field name="service" label="Service" kind="select" options={SERVICE_OPTIONS} required />
         <Field name="priority" label="Priority" kind="select" options={PRIORITY_OPTIONS} required />
         <Field

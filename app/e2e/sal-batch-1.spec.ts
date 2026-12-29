@@ -115,6 +115,7 @@ test.describe('SAL Batch 1 — fixture write integrity', () => {
     const vehicleDialog = page.getByRole('dialog', { name: 'Add New Vehicle' })
     await vehicleDialog.getByRole('textbox', { name: 'Plate' }).fill('KSA 0001')
     await vehicleDialog.getByRole('textbox', { name: 'Make & Model' }).fill('Toyota Camry 2022')
+    await vehicleDialog.locator('select[name=ownerRef]').selectOption({ index: 1 })
     await vehicleDialog.getByRole('button', { name: 'Add Vehicle', exact: true }).click()
     await expectVisibleDemoRefusal(vehicleDialog)
     await expect(page.getByText('Vehicle added', { exact: true })).toHaveCount(0)
