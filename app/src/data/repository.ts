@@ -143,7 +143,6 @@ export type {
   DiagnosticsApi,
   EntityHistory,
   EstimateOtpApi,
-  FeedbackStar,
   FeedbackSummary,
   FinanceReportsApi,
   HistoryApi,

@@ -241,5 +241,19 @@ export function partitionRecipients(
   return withTenant(db, principal, (tx) => partitionRecipientsInTx(tx, input))
 }
 
+/** Whether the customer turned `event` off on every channel there is. A notice
+ *  inside the app has no switch of its own, so a request the customer did not
+ *  need (rate your visit) is held back from someone who refused all the rest. */
+export async function refusesEveryChannel(
+  tx: Tx,
+  customerId: string,
+  event: CustomerNotificationEvent,
+): Promise<boolean> {
+  for (const channel of customerNotificationChannel.options) {
+    if ((await decide(tx, customerId, channel, event)).allowed) return false
+  }
+  return true
+}
+
 /** Re-exported so a route does not re-import the contract to build a grid. */
 export { customerNotificationChannel, customerNotificationEvent }

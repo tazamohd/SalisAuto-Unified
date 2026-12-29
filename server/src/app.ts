@@ -57,6 +57,7 @@ import { registerOrganizationRoutes } from './routes/organization'
 import { registerSecurityRoutes } from './routes/security'
 import { registerSubscriptionRoutes } from './routes/subscription'
 import { registerPortalRoutes } from './routes/portal'
+import { registerReviewRoutes } from './routes/reviews'
 import { registerPartRequestRoutes } from './routes/part-requests'
 import { registerOrgDecisionsRoutes } from './routes/org-decisions'
 import { registerOrgAdminRoutes } from './routes/org-admin'
@@ -1074,7 +1075,8 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       registerOrgDecisionsRoutes(api, { db: deps.db })
       /* Administration (BLK-013 wave 2, pack AH). */
       registerOrgAdminRoutes(api, { db: deps.db, env: deps.env })
-      registerPortalRoutes(api, { db: deps.db })
+      registerPortalRoutes(api, { db: deps.db, notifier })
+      registerReviewRoutes(api, { db: deps.db })
       registerEstimateRoutes(api, { db: deps.db })
       registerApprovalLinkRoutes(api, {
         db: deps.db,

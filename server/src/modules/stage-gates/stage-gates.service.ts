@@ -16,7 +16,7 @@
  *  garage's `workshop.gate*` decisions, which are **on** when unset (D-214..218).
  *  Queries live in `stage-gates.repository.ts`.
  */
-import type { JobStage, JobWorkLine } from '@salis/contract'
+import { REVIEWABLE_JOB_STATUSES, type JobStage, type JobWorkLine } from '@salis/contract'
 import {
   NO_STAGE_GATE_FACTS,
   STAGE_GATE_DECISIONS,
@@ -28,6 +28,7 @@ import {
 } from '@salis/contract/rules'
 import { writeAudit } from '../../audit/audit'
 import { accrueDeliveredForJob } from '../commissions/commissions.service'
+import { askForRating } from '../reviews/reviews.service'
 import { applyTenantContext, systemPrincipal, type Principal, type Tx } from '../../db/tenant'
 import type { RequestMeta } from '../../http/context'
 import { conflict } from '../../http/errors'
@@ -197,6 +198,8 @@ export type { CheckInIntakeColumns } from './stage-gates.repository'
 
 /* ──────────────────────────────────────────────────────────── the move */
 
+const isReviewable = (status: string): boolean => (REVIEWABLE_JOB_STATUSES as readonly string[]).includes(status)
+
 /** Writes one stage move: the stage, its board status, who passed QC, the
  *  delivered accrual, and the audit row. The caller has already decided the
  *  move is allowed (edge, permissions, gates).
@@ -241,6 +244,10 @@ export async function moveJobStage(
   if (to === 'closed' && before.stage !== 'closed') {
     await recordVehicleService(tx, principal, after, actorId, options.meta)
   }
+
+  /* A visit paid for before the work was finished: this move is what makes it
+   * one the customer can rate. */
+  if (isReviewable(after.status) && !isReviewable(before.status)) await askForRating(tx, principal, after.id)
 
   await writeAudit(tx, {
     actor: principal,

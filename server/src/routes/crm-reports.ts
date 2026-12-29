@@ -11,17 +11,12 @@
  *  caps `pageSize` at 200 (`MAX_PAGE_SIZE`, a ceiling and not a promise): a
  *  client averaging the rows it happens to hold would report one page's mean as
  *  the workshop's, which is the §A10 failure the report endpoints exist to
- *  prevent. So the server computes them here, over all rows.
+ *  prevent. So the server computes them here, over every row of the last 90
+ *  days (BOARD-029).
  *
  *  The rating mean is returned as integer tenths, never a float, matching
  *  `technician-leaderboard`'s `avgRatingTenths` — and `null` rather than `0`
  *  when nothing has been rated, because "no ratings" is not "rated zero".
- *
- *  `repliesTracked: false` is stated rather than left to inference: the spec's
- *  "Awaiting Reply" and "Response Rate" figures have nothing behind them —
- *  `customer_feedback` holds no reply, responder or replied-at column, and no
- *  other table records a response to a review. The screen says so instead of
- *  showing a rate it cannot compute.
  *
  *  Gated on `crm:v`, the module `feedback` already belongs to, so no cell in
  *  the RBAC matrix moves: every role that can list the reviews can read their
@@ -42,6 +37,6 @@ export function registerCrmReportRoutes(app: FastifyInstance, deps: RouteDeps): 
     const principal = principalOf(request)
     requirePermission(principal, 'crm', 'v')
 
-    return withTenant(deps.db, principal, (tx) => crmReports.feedbackTotalsReport(tx))
+    return withTenant(deps.db, principal, (tx) => crmReports.feedbackTotalsReport(tx, principal.orgId))
   })
 }

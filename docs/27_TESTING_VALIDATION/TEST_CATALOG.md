@@ -12,7 +12,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-12-29
 
-1478 spec files containing 14115 test cases.
+1481 spec files containing 14138 test cases.
 
 ## What this document claims, and what it does not
 
@@ -22,10 +22,10 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
-| UNIT_OR_API | 1077 | 10385 | Handler behaviour, repository seam, presentation |
-| E2E | 170 | 1008 | Whole journeys through the browser, including content assertions |
+| UNIT_OR_API | 1078 | 10403 | Handler behaviour, repository seam, presentation |
+| E2E | 171 | 1009 | Whole journeys through the browser, including content assertions |
 | FINANCIAL_INTEGRITY | 91 | 999 | Money arithmetic, VAT, invoice and payment consistency |
-| CONTRACT | 70 | 792 | The shared rule functions both sides depend on |
+| CONTRACT | 71 | 796 | The shared rule functions both sides depend on |
 | INVENTORY_INTEGRITY | 37 | 516 | Stock movement, reservation, procurement receipt arithmetic |
 | SECURITY | 23 | 366 | Permission grants, tenant isolation, segregation of duties, session handling |
 | ACCESSIBILITY | 5 | 22 | Axe sweeps, ratcheted per route and viewport |
@@ -35,9 +35,9 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Surface | Suites | Cases |
 | --- | --- | --- |
-| server | 505 | 6388 |
-| app | 730 | 6145 |
-| browser | 189 | 1140 |
+| server | 506 | 6401 |
+| app | 730 | 6150 |
+| browser | 190 | 1141 |
 
 ## Suites
 
@@ -101,6 +101,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/e2e/live/live-d09-crm-calendar.spec.ts` | E2E | 1 | — |
 | `app/e2e/live/ra6-estimate-create-send.spec.ts` | E2E | 2 | owner |
 | `app/e2e/live/repair-guide.spec.ts` | E2E | 1 | — |
+| `app/e2e/live/reviews.spec.ts` | E2E | 1 | qc |
 | `app/e2e/live/rh13-leave-decisions.spec.ts` | E2E | 2 | — |
 | `app/e2e/live/role-scope.spec.ts` | E2E | 4 | — |
 | `app/e2e/live/rt6-technician-clock-job-timer.spec.ts` | E2E | 2 | technician |
@@ -386,7 +387,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/component/customer-app-loans.test.tsx` | UNIT_OR_API | 3 | customer |
 | `app/tests/component/customer-app-marketplace.test.tsx` | UNIT_OR_API | 5 | customer |
 | `app/tests/component/customer-app-mobile.test.tsx` | UNIT_OR_API | 14 | customer |
-| `app/tests/component/customer-app-notifications.test.tsx` | UNIT_OR_API | 5 | customer |
+| `app/tests/component/customer-app-notifications.test.tsx` | UNIT_OR_API | 6 | customer |
 | `app/tests/component/customer-app-orders.test.tsx` | UNIT_OR_API | 4 | customer |
 | `app/tests/component/customer-app-profile.test.tsx` | UNIT_OR_API | 4 | customer |
 | `app/tests/component/customer-app-service-tracking.test.tsx` | UNIT_OR_API | 16 | customer |
@@ -402,7 +403,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/component/customer-portal-live-phone.test.tsx` | UNIT_OR_API | 7 | customer |
 | `app/tests/component/customer-portal-phone.test.tsx` | UNIT_OR_API | 10 | customer, owner |
 | `app/tests/component/customer-profile.test.tsx` | UNIT_OR_API | 19 | owner, technician, accountant |
-| `app/tests/component/customer-reviews.test.tsx` | UNIT_OR_API | 5 | owner |
+| `app/tests/component/customer-reviews.test.tsx` | UNIT_OR_API | 9 | manager, owner, superadmin |
 | `app/tests/component/customer-segments.test.tsx` | UNIT_OR_API | 6 | owner, advisor |
 | `app/tests/component/customer-work-cards.test.tsx` | UNIT_OR_API | 7 | customer |
 | `app/tests/component/customers-port.test.tsx` | UNIT_OR_API | 6 | owner, technician, manager, accountant |
@@ -1009,6 +1010,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `packages/contract/test/rbac-matrix-modules.test.ts` | SECURITY | 4 | manager, owner |
 | `packages/contract/test/registration-numbers.test.ts` | CONTRACT | 5 | — |
 | `packages/contract/test/repair-guide.test.ts` | CONTRACT | 4 | qc |
+| `packages/contract/test/reviews.test.ts` | CONTRACT | 4 | — |
 | `packages/contract/test/stage-gates.test.ts` | CONTRACT | 18 | qc, owner, manager, advisor, technician |
 | `packages/contract/test/stock-posting.test.ts` | CONTRACT | 12 | — |
 | `packages/contract/test/tax.test.ts` | CONTRACT | 15 | — |
@@ -1131,7 +1133,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `server/tests/credit-notes.test.ts` | UNIT_OR_API | 21 | owner, accountant, advisor, frontdesk, customer |
 | `server/tests/crm-actions-and-adapter-refusals.test.ts` | UNIT_OR_API | 5 | advisor, frontdesk, owner, manager, technician, parts |
 | `server/tests/crm-campaigns.test.ts` | UNIT_OR_API | 17 | manager, technician |
-| `server/tests/crm-feedback-summary.test.ts` | UNIT_OR_API | 7 | owner, advisor, customer |
+| `server/tests/crm-feedback-summary.test.ts` | UNIT_OR_API | 6 | owner, advisor, customer |
 | `server/tests/crm-fleet.test.ts` | UNIT_OR_API | 13 | advisor, technician, manager, owner |
 | `server/tests/crm-loyalty-rules.test.ts` | CONTRACT | 11 | — |
 | `server/tests/csv.test.ts` | UNIT_OR_API | 17 | — |
@@ -1414,6 +1416,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `server/tests/repository-swap.test.ts` | UNIT_OR_API | 6 | owner, technician |
 | `server/tests/retention-coverage.test.ts` | UNIT_OR_API | 8 | customer, technician |
 | `server/tests/retention.test.ts` | UNIT_OR_API | 32 | owner, manager, frontdesk, technician, customer |
+| `server/tests/reviews.test.ts` | UNIT_OR_API | 14 | owner, customer, technician, accountant, superadmin, advisor, qc, manager |
 | `server/tests/rls-gap-tables.test.ts` | UNIT_OR_API | 7 | — |
 | `server/tests/rls-initplan.test.ts` | UNIT_OR_API | 2 | — |
 | `server/tests/role-workshop-permissions.test.ts` | UNIT_OR_API | 5 | owner, frontdesk, procurement, manager, parts, accountant |
