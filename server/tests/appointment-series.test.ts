@@ -404,7 +404,7 @@ describe('the routes are gated', () => {
     expect(read.status, read.raw).toBe(200)
     expect(read.body.occurrences).toHaveLength(3)
     /* The plan is the branch's; its bookings are not theirs to read until one
-     * is given to them (`appointments.r_own`, 0223). */
+     * is given to them (`appointments.r_own`, 0224). */
     expect(read.body.occurrences.map((o: { appointmentId: string | null }) => o.appointmentId)).toEqual([null, null, null])
 
     await asPlatform(

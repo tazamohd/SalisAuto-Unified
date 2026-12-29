@@ -240,7 +240,7 @@ describe('0196 · appointments link to the organization\'s service bays', () => 
         await tx.unsafe(`alter table appointments owner to bay_link_owner`)
         await tx.unsafe(`alter table appointment_series owner to bay_link_owner`)
         await tx.unsafe(`alter table service_bays owner to bay_link_owner`)
-        /* `appointments.r_own` names the technician's record (0223), so whoever
+        /* `appointments.r_own` names the technician's record (0224), so whoever
          * reads bookings must be able to read `technicians`, as production's
          * owner of every table can. */
         await tx.unsafe(`alter table technicians owner to bay_link_owner`)
