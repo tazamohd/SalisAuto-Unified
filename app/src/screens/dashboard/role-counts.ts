@@ -38,7 +38,7 @@ import {
 } from '@/data/repository'
 import { useLowStock } from '@/data/stock-reports'
 import { useCollection, usePagedCollection, useWholeCollection } from '@/data/useCollection'
-import { jobStatusFor, type BoardStatus } from '@/screens/workshop/stages'
+import { isOpenJob, jobStatusFor, openJobTotal, type BoardStatus } from '@/screens/workshop/stages'
 
 /** The server's count of the rows a query selects.
  *
@@ -87,6 +87,8 @@ export const WORKSHOP_REPORT_KEY = ['jobs', 'workshop-report'] as const
 export interface JobStatusCounts {
   /** Every job card the caller can see. */
   total: number
+  /** Those neither closed nor cancelled (`isOpenJob`). */
+  open: number
   /** The count per status — the board's own vocabulary (`st`). */
   byStatus: Readonly<Record<string, number>>
 }
@@ -126,30 +128,28 @@ export function useJobStatusRead() {
     if (!data) return { ...state, counts: null }
     const byStatus: Record<string, number> = {}
     for (const row of data.jobs.byStatus) byStatus[row.status] = row.count
-    return { ...state, counts: { total: data.jobs.total, byStatus } }
+    return { ...state, counts: { total: data.jobs.total, open: openJobTotal(data.jobs.byStage), byStatus } }
   }
 
   /* No server to ask: the fixture repository is the server in this build, and
    * it holds every job row, so counting the whole set is its count. */
   const byStatus: Record<string, number> = {}
   let total = 0
+  let open = 0
   for (const job of everyJob.data ?? []) {
     if (!job.st) continue
     total += 1
+    if (isOpenJob(job)) open += 1
     byStatus[job.st] = (byStatus[job.st] ?? 0) + 1
   }
-  return { ...state, counts: { total, byStatus } }
+  return { ...state, counts: { total, open, byStatus } }
 }
 
-/** The job cards that are not finished — the board's "active" set: everything
- *  that is neither delivered nor cancelled.
- *
- *  The same two statuses the job queue treats as closed, so the dashboard and
- *  the queue cannot disagree about which card is still open.
- */
+/** The open job cards — every card that is neither closed nor cancelled, by
+ *  the one rule the owner's pipeline and the job cards list count with
+ *  (`stages.ts`), so no two of them can disagree. */
 export function activeJobCount(counts: JobStatusCounts | null): number | undefined {
-  if (!counts) return undefined
-  return counts.total - (counts.byStatus.delivered ?? 0) - (counts.byStatus.cancelled ?? 0)
+  return counts?.open
 }
 
 /** The count of the job cards in one status. */

@@ -4699,7 +4699,6 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "Supervisor approved": "اعتمدها المشرف",
   "Supervisor declined": "رفضها المشرف",
   "Awaiting customer": "بانتظار العميل",
-  "With quality control": "لدى فحص الجودة",
   // ── finance F2-07 (2026-11): manual journal entries and the period lock ──
   //
   // Two vocabulary decisions, because getting them wrong would make the screens

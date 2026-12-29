@@ -10,9 +10,9 @@
 
 # Test catalogue
 
-**Status:** GENERATED · **Sources as of:** 2026-12-27
+**Status:** GENERATED · **Sources as of:** 2026-12-29
 
-1487 spec files containing 14171 test cases.
+1491 spec files containing 14198 test cases.
 
 ## What this document claims, and what it does not
 
@@ -22,7 +22,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
-| UNIT_OR_API | 1078 | 10403 | Handler behaviour, repository seam, presentation |
+| UNIT_OR_API | 1082 | 10430 | Handler behaviour, repository seam, presentation |
 | E2E | 171 | 1009 | Whole journeys through the browser, including content assertions |
 | FINANCIAL_INTEGRITY | 96 | 1031 | Money arithmetic, VAT, invoice and payment consistency |
 | CONTRACT | 72 | 797 | The shared rule functions both sides depend on |
@@ -35,8 +35,8 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Surface | Suites | Cases |
 | --- | --- | --- |
-| server | 509 | 6416 |
-| app | 732 | 6167 |
+| server | 509 | 6418 |
+| app | 736 | 6192 |
 | browser | 190 | 1141 |
 
 ## Suites
@@ -262,6 +262,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/ai-assistant-live.test.tsx` | UNIT_OR_API | 5 | owner |
 | `app/tests/ai-platform-fixture.test.tsx` | UNIT_OR_API | 1 | owner |
 | `app/tests/app-update.test.tsx` | UNIT_OR_API | 7 | — |
+| `app/tests/appointment-bay-picker-submit.test.tsx` | UNIT_OR_API | 1 | owner |
 | `app/tests/auth-404-maintenance.test.tsx` | UNIT_OR_API | 8 | owner |
 | `app/tests/auth-chain.test.tsx` | UNIT_OR_API | 12 | — |
 | `app/tests/auth-login.test.tsx` | UNIT_OR_API | 9 | — |
@@ -318,6 +319,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/component/appointment-calendar-board.test.tsx` | UNIT_OR_API | 18 | advisor |
 | `app/tests/component/appointment-calendar-days.test.tsx` | UNIT_OR_API | 4 | advisor |
 | `app/tests/component/appointment-reminders.test.tsx` | UNIT_OR_API | 5 | frontdesk |
+| `app/tests/component/appointment-reschedule-carries.test.tsx` | UNIT_OR_API | 1 | owner |
 | `app/tests/component/appointment-series.test.tsx` | UNIT_OR_API | 6 | frontdesk |
 | `app/tests/component/appointments-board.test.tsx` | UNIT_OR_API | 6 | advisor, technician |
 | `app/tests/component/appointments-dod.test.tsx` | UNIT_OR_API | 10 | advisor, technician |
@@ -466,10 +468,11 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/component/job-card-technician-name.test.tsx` | UNIT_OR_API | 3 | accountant |
 | `app/tests/component/job-card-vehicle-link.test.tsx` | UNIT_OR_API | 9 | advisor, technician, frontdesk |
 | `app/tests/component/job-cards-board.test.tsx` | UNIT_OR_API | 11 | owner, technician, parts |
-| `app/tests/component/job-cards-dashboard-counts.test.tsx` | UNIT_OR_API | 2 | qc, owner |
+| `app/tests/component/job-cards-dashboard-counts.test.tsx` | UNIT_OR_API | 6 | owner, manager, advisor, qc |
 | `app/tests/component/job-cards-dod.test.tsx` | UNIT_OR_API | 11 | owner |
 | `app/tests/component/job-cards-stage-filter.test.tsx` | UNIT_OR_API | 7 | owner |
 | `app/tests/component/job-cards-totals.test.tsx` | UNIT_OR_API | 9 | owner, qc, technician |
+| `app/tests/component/job-stage-badge-and-stuck.test.tsx` | UNIT_OR_API | 13 | owner, manager, technician, advisor |
 | `app/tests/component/journal-entry-below-zero-and-reverse.test.tsx` | UNIT_OR_API | 14 | accountant, owner, manager |
 | `app/tests/component/journal-entry-negative-balance.test.tsx` | UNIT_OR_API | 3 | accountant |
 | `app/tests/component/journal-entry-search.test.tsx` | UNIT_OR_API | 5 | accountant |
@@ -844,6 +847,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/role-gated-reads.test.tsx` | UNIT_OR_API | 4 | technician, manager, accountant, advisor |
 | `app/tests/route-redirects.test.tsx` | UNIT_OR_API | 5 | owner, technician |
 | `app/tests/route-smoke.test.tsx` | UNIT_OR_API | 1 | owner |
+| `app/tests/save-failure-rollback.test.tsx` | UNIT_OR_API | 5 | hr, owner |
 | `app/tests/screen-seam-wiring.test.tsx` | UNIT_OR_API | 18 | owner, accountant |
 | `app/tests/security-headers-api-origin.test.ts` | SECURITY | 6 | — |
 | `app/tests/service-worker-registration.test.ts` | UNIT_OR_API | 6 | — |
@@ -895,7 +899,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/unit/default-services.test.ts` | UNIT_OR_API | 3 | — |
 | `app/tests/unit/derivations.test.ts` | UNIT_OR_API | 14 | owner, advisor, technician, accountant |
 | `app/tests/unit/design-nav-role-matrix.test.ts` | UNIT_OR_API | 2 | — |
-| `app/tests/unit/design-nav.test.ts` | UNIT_OR_API | 19 | parts, owner, technician, customer, manager, advisor, accountant, callcenter, frontdesk, qc, hr |
+| `app/tests/unit/design-nav.test.ts` | UNIT_OR_API | 20 | parts, owner, technician, customer, manager, advisor, accountant, callcenter, frontdesk, hr, procurement, qc |
 | `app/tests/unit/error-wording.test.ts` | UNIT_OR_API | 4 | — |
 | `app/tests/unit/estimate-eligibility.test.ts` | UNIT_OR_API | 8 | — |
 | `app/tests/unit/estimate-otp-api.test.ts` | UNIT_OR_API | 11 | — |
@@ -1511,7 +1515,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `server/tests/workshop-ops-rules.test.ts` | CONTRACT | 9 | — |
 | `server/tests/workshop-ops.test.ts` | UNIT_OR_API | 34 | owner, technician, manager, qc, accountant, frontdesk, hr, advisor, customer |
 | `server/tests/workshop-qc.test.ts` | UNIT_OR_API | 9 | qc, manager, technician, hr |
-| `server/tests/workshop-reports.test.ts` | UNIT_OR_API | 6 | manager, qc, owner, supplier |
+| `server/tests/workshop-reports.test.ts` | UNIT_OR_API | 8 | manager, qc, owner, supplier |
 | `server/tests/workshop-tool-requests.test.ts` | UNIT_OR_API | 9 | parts, technician, owner, frontdesk |
 | `server/tests/workshop-vehicle-journey.test.ts` | UNIT_OR_API | 10 | owner, advisor, parts, technician |
 | `server/tests/writers-coverage.test.ts` | UNIT_OR_API | 5 | — |

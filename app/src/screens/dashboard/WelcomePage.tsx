@@ -28,8 +28,8 @@ const QUICK_ACTIONS = [
  *  "3") that never moved no matter what the collections behind it held, plus
  *  a "Notifications" stat no collection backs at all (BLK-004). `appointments`
  *  and `invoices`/`jobs` are real; counted the same way `Dashboard.tsx`'s own
- *  `ManagerDashboard` already counts them — `st !== 'delivered' &&
- *  st !== 'cancelled'` for an active job, `status === 'unpaid' ||
+ *  `ManagerDashboard` already counts them — neither closed nor
+ *  cancelled for an active job, `status === 'unpaid' ||
  *  status === 'overdue'` for a pending invoice — rather than a new,
  *  unverified rule invented for this screen alone. The notifications stat is
  *  dropped rather than re-invented. Each figure is the server's count over every

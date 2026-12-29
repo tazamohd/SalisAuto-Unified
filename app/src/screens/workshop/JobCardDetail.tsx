@@ -13,7 +13,6 @@ import { PriorityBadge, ServiceBadge } from '@/components/ui/Badge'
 import { useBiLabel } from '@/components/ui/BiLabel'
 import { WorkflowStepper } from '@/components/ui/WorkflowStepper'
 import { StageProgressBar } from '@/components/ui/StageProgressBar'
-import { StatusChip, toneOf } from '@/components/ui/StatusChip'
 import { PlateTag } from '@/components/ui/PlateTag'
 import { Breadcrumbs } from '@/components/ui/Breadcrumbs'
 import { useMobileAppBar } from '@/components/shell/MobileAppBar'
@@ -25,7 +24,8 @@ import { MAX_PAGE_SIZE, useCollection, useEntity, useRecord } from '@/data/useCo
 import { useBayBoard } from '@/screens/workshop-ops/useWorkshopOps'
 import { isLive } from '@/data/repository'
 import { CloseJobCardButton } from './CloseJobCard'
-import { isJobStage, railIndexFor, railLabelFor, jobStatusFor, nextStageOf, stageScreenFor, type JobRow, type JobStatusSummary } from './stages'
+import { railIndexFor, railLabelFor, jobStatusFor, nextStageOf, stageScreenFor, type JobRow } from './stages'
+import { StageBadge, StuckMark, useStuckJobs } from './StageBadge'
 import { useJobStage } from './useJobStage'
 import { AdvanceButton, JobCardMenu } from './JobCardHeaderActions'
 import { JobCardForm } from './JobCardForm'
@@ -228,6 +228,7 @@ function JobCardForJob() {
   /* Which bay holds the card, from the bay board — the one read that derives
    * it, so this card and the board cannot disagree. */
   const bays = useBayBoard()
+  const stuck = useStuckJobs()
 
   /* What each panel shows in place of its content: the client's grant, the
    * server's refusal if it sent one, or a failed read with a retry. A card
@@ -376,7 +377,7 @@ function JobCardForJob() {
     ),
     bay: bayOf(job, bays, language, t),
     hideContact,
-    status,
+    stuck: <StuckMark stuck={stuck.of(job)} />,
     chosen,
     /* A refused or failed move stays on the page, and a card nobody chose says
      * so; the rest of what `StageNotice` can say this screen already shows. */
@@ -458,7 +459,8 @@ function JobCardForJob() {
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <JobStatusChip status={status} />
+            <StageBadge job={job} />
+            {shared.stuck}
             <PriorityBadge value={job.pr} label={`${t(job.pr)} ${t('Priority')}`} />
             <ServiceBadge value={job.svc} label={t(job.svc.replace(/_/g, ' '))} />
             {shared.messageCustomer ? (
@@ -543,12 +545,6 @@ function bayOf(
   const bay = board.data.bays.find((entry) => entry.job && (entry.job.id === job._id || entry.job.code === job.id))
   if (!bay) return { held: false, label: t('No bay') }
   return { held: true, label: `${bay.code} · ${language === 'ar' && bay.nameAr ? bay.nameAr : bay.name}` }
-}
-
-/** A job's status as the design's chip: tone by meaning, text translated. */
-function JobStatusChip({ status }: { status: JobStatusSummary }) {
-  const { t } = usePreferences()
-  return <StatusChip tone={toneOf(status.key)}>{t(status.label)}</StatusChip>
 }
 
 /* --------------------------------------------------------------- next step */
@@ -652,7 +648,7 @@ function MobileLayout({
   bay,
   hideContact,
   stageLabel,
-  status,
+  stuck,
   chosen,
   notice,
   gap,
@@ -684,11 +680,12 @@ function MobileLayout({
         >
           {job.id}
         </h1>
-        <JobStatusChip status={status} />
+        <StageBadge job={job} />
         {menu}
       </div>
-      <p className="m-0 flex items-center justify-between gap-2 px-4 pt-3 text-xs font-semibold text-muted">
-        {t(stageLabel)}
+      <p className="m-0 flex flex-wrap items-center gap-2 px-4 pt-3 text-xs font-semibold text-muted">
+        <span className="me-auto">{t(stageLabel)}</span>
+        {stuck}
         <PriorityBadge value={job.pr} label={`${t(job.pr)} ${t('Priority')}`} />
       </p>
 
@@ -869,17 +866,9 @@ function AssignmentPanel({
 function ServicesPanel({ job }: { job: JobRow }) {
   const { t } = usePreferences()
   const title = useBiLabel('Services')
-  /* The status is the shared one — the board status the dashboard and the job
-   * queue count — and the stage is the gate the card is on. This panel used
-   * to derive a status of its own from the rail position, which made one
-   * card read "In Progress" on its pill and "Pending" here, two centimetres
-   * apart (SAL-08).
-   *
-   * The stage is shown only when the row records one: a row that records no
-   * stage has recorded none, and saying "Check-In" beside a card the board
-   * calls "In Progress" would be a claim the record does not make. */
-  const stage = isJobStage(job.stage) ? job.stage : null
-  const status = jobStatusFor(job)
+  /* The badge is the shared one the list and the dashboard draw. This panel
+   * used to derive a status of its own from the rail position, which made one
+   * card read "In Progress" on its pill and "Pending" here (SAL-08). */
 
   return (
     <Panel icon="Wrench" title={title.both}>
@@ -891,11 +880,8 @@ function ServicesPanel({ job }: { job: JobRow }) {
           <p className="truncate text-[13px] font-medium text-body">
             {t(job.svc.replace(/_/g, ' '))}
           </p>
-          {stage ? (
-            <p className="m-0 mt-0.5 text-xs text-muted">{t(railLabelFor(stage))}</p>
-          ) : null}
         </div>
-        <JobStatusChip status={status} />
+        <StageBadge job={job} />
       </div>
     </Panel>
   )
@@ -970,9 +956,9 @@ interface SharedProps {
   suggestions: ReactNode
   bay: BayFact | null
   hideContact: boolean
-  /** The canonical board status, read once by the shared rule (SAL-08) and
-   *  shown by both layouts — so the phone and the desktop cannot disagree. */
-  status: JobStatusSummary
+  /** The stuck mark beside the badge, or nothing: read once and shown by both
+   *  layouts, so the phone and the desktop cannot disagree. */
+  stuck: ReactNode
   /** False when the screen was opened with no id: nothing may be saved. */
   chosen: boolean
   notice: ReactNode

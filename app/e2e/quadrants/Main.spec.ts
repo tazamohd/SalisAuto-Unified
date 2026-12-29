@@ -45,12 +45,13 @@ test.describe('Main — mobile', () => {
       // menu opener; the page's only h1 is the compact title under it.
       await expectShellAppBar(page, null)
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
-      // The key figures, as one labelled region of four tiles.
+      // The key figures, as one labelled region of five tiles.
       const figures = page.locator('section[aria-label]').first()
       await expect(figures).toBeVisible()
-      await expect(figures.locator(':scope > *')).toHaveCount(4)
-      // The pipeline: six stage tiles, each a link to its stage screen.
-      await expect(page.locator('ol > li > a')).toHaveCount(6)
+      await expect(figures.locator(':scope > *')).toHaveCount(5)
+      // The pipeline: six stage tiles, each a link to its stage screen, and
+      // the invoiced cards beside them (D2).
+      await expect(page.locator('ol > li > a')).toHaveCount(7)
       // The tab bar: three destinations and the drawer opener.
       const tabs = page.locator('[data-shell-nav="tabs"]')
       await expect(tabs).toBeVisible()
@@ -97,8 +98,8 @@ test.describe('Main — desktop', () => {
     try {
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
       await expect(page.locator('[data-shell-nav="tabs"]')).toHaveCount(0)
-      await expect(page.locator('section[aria-label]').first().locator(':scope > *')).toHaveCount(4)
-      await expect(page.locator('ol > li > a')).toHaveCount(6)
+      await expect(page.locator('section[aria-label]').first().locator(':scope > *')).toHaveCount(5)
+      await expect(page.locator('ol > li > a')).toHaveCount(7)
       // The active job cards: four columns — the board's plate is absent
       // because a job row carries none, and a fifth header would mean
       // something had been filled in.
@@ -118,15 +119,11 @@ test.describe('Main — desktop', () => {
     const { context, page } = await open(browser, info, DESKTOP)
     try {
       const figures = page.locator('section[aria-label]').first()
-      // Open, ready and revenue are server aggregates, absent in a build with
-      // no API. Awaiting approval is the server's `page.total`, which the
-      // demo repository also answers, so it is a number.
+      // Open, at the estimate stage, ready, stuck and revenue are all the
+      // server's, absent in a build with no API.
       const values = figures.locator('.font-display')
-      await expect(values).toHaveCount(4)
-      await expect(values.nth(0)).toHaveText('—')
-      await expect(values.nth(1)).toHaveText(/^\d+$/)
-      await expect(values.nth(2)).toHaveText('—')
-      await expect(values.nth(3)).toHaveText('—')
+      await expect(values).toHaveCount(5)
+      for (const value of await values.all()) await expect(value).toHaveText('—')
       // The pipeline tiles likewise.
       for (const tile of await page.locator('ol > li > a .font-display').all()) {
         await expect(tile).toHaveText('—')

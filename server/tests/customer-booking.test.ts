@@ -145,7 +145,9 @@ describe('booking', () => {
     expect(made.body.number).toMatch(/^APT-\d{2}-\d{5}$/)
     expect(made.body.services.map((service) => service.label)).toEqual(['063 Oil', '063 Brakes'])
     /* Neither the bay nor anyone's name leaves with it. */
-    expect(made.raw).not.toMatch(/bay|technician/i)
+    /* Ids are left out of the search: they are random letters, and one that
+     * happens to spell "BAY" is not a bay. */
+    expect(made.raw.replace(/\b[0-9A-HJKMNP-TV-Z]{26}\b/g, '')).not.toMatch(/bay|technician/i)
 
     const desk = await call<Record<string, unknown>>('GET', `/appointments/${made.body.id}`, owner)
     expect(desk.body).toMatchObject({

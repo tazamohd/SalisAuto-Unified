@@ -144,23 +144,39 @@ export const STAGE_ROUTE_SCREENS: typeof STAGE_ROUTES = {
   delivery: 'WorkshopDelivery',
 }
 
-/** The floor-stage tile a job card belongs to, or `-1` once it has left the
- *  workshop floor.
+/* ── counting job cards: one rule for the dashboards, the role figures and
+ *    the job cards list (D2) ── */
+
+/** The stage a job card is counted at, or null for a cancelled one, which is
+ *  counted at none.
  *
- *  The dashboard's six pipeline tiles read `GET /reports/workshop`
- *  `jobs.byStage`: the server groups every live card by its recorded `stage`
- *  and the tiles take only the six floor stages — `invoiced` and `closed`
- *  sit on no tile (D2). This mirrors that rule on the row: a recorded stage
- *  is authoritative and lands on its own tile, or on none when it is past the
- *  floor. Fixture and older rows carry no stage, so the board-status
- *  projection names the stage instead; a delivered or cancelled card has left
- *  the floor and is counted on no tile rather than inflated into Delivery. */
-export function railIndexForJob(job: { st?: string; stage?: string }): number {
-  const stage: JobStage = isJobStage(job.stage)
-    ? job.stage
-    : STAGE_FOR_STATUS[jobStatusFor(job).key]
-  return stage === 'invoiced' || stage === 'closed' ? -1 : railIndexFor(stage)
+ *  `GET /reports/workshop` `jobs.byStage` groups the live, uncancelled cards by
+ *  their recorded stage; this is the same rule on a row, so a count made here
+ *  and a count made there agree. Fixture and older rows carry no stage, so the
+ *  board status names one instead. */
+export function countedStageOf(job: { st?: string; stage?: string }): JobStage | null {
+  const status = jobStatusFor(job).key
+  if (status === 'cancelled') return null
+  return isJobStage(job.stage) ? job.stage : STAGE_FOR_STATUS[status]
 }
+
+/** A card is open until it is closed or cancelled. An invoiced card is still
+ *  open: it waits to be paid and handed over. */
+export function isOpenJob(job: { st?: string; stage?: string }): boolean {
+  const stage = countedStageOf(job)
+  return stage !== null && stage !== 'closed'
+}
+
+/** `isOpenJob` over the server's per-stage counts. */
+export function openJobTotal(byStage: readonly { stage: string; count: number }[]): number {
+  return byStage.reduce((sum, row) => (row.stage === 'closed' ? sum : sum + row.count), 0)
+}
+
+/** The stages that have a figure: the six on the rail, and beside them the
+ *  cards that are invoiced and wait to be closed. Each counts its own stage
+ *  only, so together they are every open card. Closed cards have none; the
+ *  Delivered status filter lists them. */
+export const COUNTED_STAGES = [...RAIL_STAGES, { id: 'invoiced', label: 'Invoiced, waiting to close' }] as const
 
 export function nextStageOf(stage: string | undefined): JobStage | undefined {
   const current = isJobStage(stage) ? stage : 'checkin'
@@ -262,6 +278,41 @@ export function jobStatusFor(job: { st?: string; stage?: string }): JobStatusSum
       ? STATUS_FOR_STAGE[job.stage]
       : 'pending'
   return { key, label: boardStatusLabel(key) }
+}
+
+/** What a job card's main badge says (W4): the stage the card is at.
+ *
+ *  "In Progress" covers four stages, so a card that had waited weeks at the
+ *  estimate read the same as one being repaired. The list, the job card, the
+ *  dashboards and the technician's list all name the stage through this one
+ *  function. The board status stays what is stored and what `?status=`
+ *  filters on, because the reports use it.
+ *
+ *  A cancelled card stays Cancelled, whatever stage it was left at. A row that
+ *  records no stage (every fixture row) says its board status: naming a stage
+ *  the record does not hold would be a claim it does not make. The words are
+ *  the rail's own, so a badge and the tile that counts its card agree. */
+export function jobBadgeFor(job: { st?: string; stage?: string }): { key: JobStage | BoardStatus; label: string } {
+  if (job.st === 'cancelled' || !isJobStage(job.stage)) return jobStatusFor(job)
+  return { key: job.stage, label: STAGE_BADGE[job.stage] }
+}
+
+const STAGE_BADGE: Readonly<Record<JobStage, string>> = {
+  checkin: WORKSHOP_STAGES[0],
+  inspection: WORKSHOP_STAGES[1],
+  estimate: WORKSHOP_STAGES[2],
+  repair: WORKSHOP_STAGES[3],
+  qc: WORKSHOP_STAGES[4],
+  delivery: 'Ready for delivery',
+  invoiced: 'Invoiced',
+  closed: 'Closed',
+}
+
+/** Where a card sorts by its badge: the order the work moves in, with
+ *  cancelled cards last. */
+export function jobBadgeOrder(job: { st?: string; stage?: string }): number {
+  const stage = countedStageOf(job)
+  return stage === null ? JOB_STAGES.length : JOB_STAGES.indexOf(stage)
 }
 
 /** The label for a board status. */

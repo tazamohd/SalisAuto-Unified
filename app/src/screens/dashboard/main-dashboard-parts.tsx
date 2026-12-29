@@ -5,17 +5,18 @@ import { Icon } from '@/components/ui/Icon'
 import { StatusBadge } from '@/components/ui/Badge'
 import { formatSar } from '@/components/ui/Money'
 import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
-import { WORKSHOP_STAGES } from '@/components/ui/WorkflowStepper'
 import { cn } from '@/lib/cn'
 import { formatTime } from '@/lib/format'
 import { isLive, workshopReports, type RepositoryError, type WorkshopReport } from '@/data/repository'
-import { useCollection, usePagedCollection, type RowOf } from '@/data/useCollection'
+import { useCollection, type RowOf } from '@/data/useCollection'
 import { usePreferences } from '@/providers/PreferencesProvider'
+import { useSession } from '@/providers/SessionProvider'
 import { useInvoicesSummary } from '@/screens/accounting/useFinanceReports'
 import { netInvoiced } from '@/screens/dashboard-metrics'
 import { fromHalalas } from '@/screens/finance/money'
 import { useWorkshopTimeZone, workshopToday } from '@/lib/workshopTimeZone'
-import { isJobStage, jobStatusFor, railIndexFor, type JobRow } from '@/screens/workshop/stages'
+import { COUNTED_STAGES, isJobStage, jobBadgeFor, openJobTotal, type JobRow } from '@/screens/workshop/stages'
+import { useStuckJobs } from '@/screens/workshop/StageBadge'
 import { useBayBoard } from '@/screens/workshop-ops/useWorkshopOps'
 import { useJobsInStatus, WORKING_STATUSES, WORKSHOP_REPORT_KEY } from '@/screens/dashboard/role-counts'
 
@@ -26,10 +27,11 @@ import { useJobsInStatus, WORKING_STATUSES, WORKSHOP_REPORT_KEY } from '@/screen
  *  a list read returns (§A10 — `useCollection('jobs')` is page 1 of 25), and the
  *  active cards are asked for by status for the same reason:
  *
- *   - open, in repair, ready, and the six pipeline tiles — `GET /reports/workshop`
+ *   - open, in repair, ready, and the pipeline tiles — `GET /reports/workshop`
  *     `jobs.byStage`, the same aggregate Live Service Tracking reads;
- *   - awaiting customer approval — the `page.total` of `GET /estimates` filtered
- *     to `status = sent`, which the server counts;
+ *   - at the estimate stage — that stage's own count, split by who the cards
+ *     wait for (`jobs.atEstimate`), so the tile and the job cards list agree;
+ *   - stuck — the rows of `GET /workshop/stuck-jobs`, which Blocked work lists;
  *   - today's revenue — `GET /invoices/summary` for today, `period.netInvoicedHalalas`,
  *     which is the VAT-inclusive invoiced total;
  *   - bays — `GET /workshop/bays/board`, which derives occupancy from the job
@@ -39,23 +41,19 @@ import { useJobsInStatus, WORKING_STATUSES, WORKSHOP_REPORT_KEY } from '@/screen
  *  same words the operational screens use, and shows a dash rather than a
  *  figure counted from the fixture page. */
 
-/** The six steps the board draws, as the stage machine names them. `invoiced`
- *  and `closed` are past the workshop floor and appear on no tile. */
-export const PIPELINE = ['checkin', 'inspection', 'estimate', 'repair', 'qc', 'delivery'] as const
-
 /** Where each pipeline tile goes — the board links each to its stage board.
  *  Repair has no staff screen of its own (see `STAGE_SCREEN`), so it opens the
- *  job cards, which is where a card in repair is worked from. */
-const PIPELINE_ROUTE: Readonly<Record<(typeof PIPELINE)[number], string>> = {
+ *  job cards, which is where a card in repair is worked from. The invoiced
+ *  cards have no stage screen either, and open as the list of them. */
+const PIPELINE_ROUTE: Readonly<Record<(typeof COUNTED_STAGES)[number]['id'], string>> = {
   checkin: '/workshop-check-in',
   inspection: '/workshop-inspection',
   estimate: '/workshop-estimate',
   repair: '/job-cards',
   qc: '/workshop-qc',
   delivery: '/workshop-delivery',
+  invoiced: '/job-cards?stage=invoiced',
 }
-
-const FLOOR: readonly string[] = PIPELINE
 
 function stageCount(report: WorkshopReport | undefined, stages: readonly string[]): number | null {
   if (!report) return null
@@ -71,7 +69,7 @@ export function useMainDashboard() {
     queryFn: () => workshopReports!.workshop(),
     enabled: workshopReports !== null,
   })
-  const awaiting = usePagedCollection('estimates', { pageSize: 1, filter: { status: 'sent' } })
+  const stuck = useStuckJobs()
   const revenue = useInvoicesSummary({ from: today, to: today })
   const jobs = useJobsInStatus(WORKING_STATUSES, ACTIVE_ROWS)
   const appointments = useCollection('appointments', {
@@ -84,19 +82,21 @@ export function useMainDashboard() {
   return {
     live: isLive,
     report,
-    open: stageCount(data, FLOOR),
+    open: data ? openJobTotal(data.jobs.byStage) : null,
     inRepair: stageCount(data, ['repair']),
     ready: stageCount(data, ['delivery']),
-    stages: PIPELINE.map((stage, index) => ({
+    atEstimate: stageCount(data, ['estimate']),
+    estimateSplit: data?.jobs.atEstimate ?? null,
+    stuck: stuck.count,
+    stages: COUNTED_STAGES.map(({ id: stage, label }) => ({
       stage,
-      label: WORKSHOP_STAGES[index] ?? stage,
+      label,
       count: stageCount(data, [stage]),
       route: PIPELINE_ROUTE[stage],
       /* The board tints the estimate tile orange: those cards are waiting on
        * the customer, not on the floor. */
       attention: stage === 'estimate',
     })),
-    awaiting,
     revenue,
     jobs,
     activeJobs: jobs.rows as readonly JobRow[],
@@ -110,11 +110,13 @@ export type MainDashboardData = ReturnType<typeof useMainDashboard>
 /** A count, or a dash when the aggregate behind it is not available. */
 const figure = (value: number | null | undefined) => (value === null || value === undefined ? '—' : String(value))
 
-const TILE = 'flex min-w-0 flex-col gap-2 rounded-xl border p-6 no-underline'
+/* `!` because on a phone every link in <main> is centred for its touch target. */
+const TILE = 'flex min-w-0 flex-col !items-start gap-2 rounded-xl border p-6 no-underline'
 
 export function KpiTiles({ data, compact = false }: { data: MainDashboardData; compact?: boolean }) {
   const { t } = usePreferences()
-  const awaitingTotal = data.awaiting.data?.page.total
+  const { canScreen } = useSession()
+  const split = data.estimateSplit
   const revenueValue = !data.live
     ? '—'
     : data.revenue.isLoading
@@ -126,7 +128,7 @@ export function KpiTiles({ data, compact = false }: { data: MainDashboardData; c
   return (
     <section
       aria-label={t('Key figures')}
-      className={cn('grid gap-4', compact ? 'grid-cols-2 gap-3' : 'grid-cols-2 xl:grid-cols-4')}
+      className={cn('grid gap-4', compact ? 'grid-cols-2 gap-3' : 'grid-cols-2 xl:grid-cols-5')}
     >
       <div className={cn(TILE, pad, 'border-border bg-card')}>
         <span className="text-label font-semibold text-heading">{t('Open job cards')}</span>
@@ -137,17 +139,39 @@ export function KpiTiles({ data, compact = false }: { data: MainDashboardData; c
           </span>
         ) : null}
       </div>
-      <Link to="/job-cards" className={cn(TILE, pad, 'border-salis-orange/40 bg-tint-orange text-salis-orange-ink')}>
-        <span className="text-label font-semibold">{t('Awaiting customer approval')}</span>
-        <span dir="ltr" className="font-display text-title-xl">
-          {figure(data.awaiting.isError ? null : awaitingTotal)}
-        </span>
+      <Link
+        to="/job-cards?stage=estimate"
+        className={cn(TILE, pad, 'border-salis-orange/40 bg-tint-orange text-salis-orange-ink')}
+      >
+        <span className="text-label font-semibold">{t('At the estimate stage')}</span>
+        <span dir="ltr" className="font-display text-title-xl">{figure(data.atEstimate)}</span>
+        {split ? (
+          <span className="flex flex-col gap-0.5 text-caption">
+            {(
+              [
+                [split.notSent, 'Not sent yet'],
+                [split.withCustomer, 'Waiting for the customer'],
+                [split.withShop, 'Waiting for the shop'],
+              ] as const
+            ).map(([count, label]) => (
+              <span key={label}>
+                <span dir="ltr">{count}</span> {t(label)}
+              </span>
+            ))}
+          </span>
+        ) : null}
       </Link>
       <div className={cn(TILE, pad, 'border-border bg-card')}>
         <span className="text-label font-semibold text-heading">{t('Ready for delivery')}</span>
         <span dir="ltr" className="font-display text-title-xl text-heading">{figure(data.ready)}</span>
       </div>
-      <div className={cn(TILE, pad, 'border-border bg-card')}>
+      {canScreen('Blocked-Work') ? (
+        <Link to="/blocked-work" className={cn(TILE, pad, 'border-salis-orange/40 bg-tint-orange text-salis-orange-ink')}>
+          <span className="text-label font-semibold">{t('Stuck jobs')}</span>
+          <span dir="ltr" className="font-display text-title-xl">{figure(data.stuck)}</span>
+        </Link>
+      ) : null}
+      <div className={cn(TILE, pad, 'col-span-2 border-border bg-card xl:col-span-1')}>
         <span className="text-label font-semibold text-heading">{t('Today’s revenue (incl. VAT)')}</span>
         <span dir="ltr" className="font-display text-title-xl text-heading">{revenueValue}</span>
         <span className="text-caption text-muted">{t('Net of credit notes')}</span>
@@ -204,7 +228,7 @@ export function PipelinePanel({ data, compact = false }: { data: MainDashboardDa
         <Loading label={t('Loading the workshop pipeline...')} />
       ) : (
         compact ? (
-          /* The phone board draws the six steps as rows — a fixed-width label,
+          /* The phone board draws the steps as rows — a fixed-width label,
              the bar, the count — rather than the desktop's tiles. */
           <ol className="m-0 flex list-none flex-col gap-2.5 p-0">
             {data.stages.map((stage) => (
@@ -216,7 +240,7 @@ export function PipelinePanel({ data, compact = false }: { data: MainDashboardDa
                     stage.attention ? 'text-salis-orange-ink' : 'text-heading',
                   )}
                 >
-                  <span className="w-24 flex-shrink-0 truncate text-[13px] font-semibold">{t(stage.label)}</span>
+                  <span className="w-24 flex-shrink-0 text-[13px] font-semibold leading-tight">{t(stage.label)}</span>
                   <span aria-hidden className="block h-1.5 flex-1 overflow-hidden rounded-full bg-chip">
                     {stage.count !== null ? (
                       <span
@@ -231,7 +255,7 @@ export function PipelinePanel({ data, compact = false }: { data: MainDashboardDa
             ))}
           </ol>
         ) : (
-          <ol className="m-0 grid list-none grid-cols-3 gap-3 p-0 xl:grid-cols-6">
+          <ol className="m-0 grid list-none grid-cols-4 gap-3 p-0 xl:grid-cols-7">
             {data.stages.map((stage) => (
               <li key={stage.stage} className="min-w-0">
                 <Link
@@ -243,8 +267,8 @@ export function PipelinePanel({ data, compact = false }: { data: MainDashboardDa
                       : 'border-border bg-inset text-heading',
                   )}
                 >
-                  <span className="truncate text-label font-semibold">{t(stage.label)}</span>
-                  <span dir="ltr" className="font-display text-title-md">{figure(stage.count)}</span>
+                  <span className="text-label font-semibold leading-tight">{t(stage.label)}</span>
+                  <span dir="ltr" className="mt-auto font-display text-title-md">{figure(stage.count)}</span>
                   {stage.count !== null ? (
                     <span aria-hidden className="block h-1.5 overflow-hidden rounded-full bg-chip">
                       <span
@@ -263,30 +287,24 @@ export function PipelinePanel({ data, compact = false }: { data: MainDashboardDa
   )
 }
 
-/** The board's status chip for a job card, read from its stage — the five
- *  tones the board draws, mapped onto the rail position.
- *
- *  A card that records no stage has only its board status, so the chip says
- *  that, in the job queue's own words (SAL-08). Reading it as Check-In put
- *  "Check-In" under Status for a card the queue calls In Progress. */
+/** The board's status chip for a job card: the shared badge's words
+ *  (`jobBadgeFor`) in the tones the board draws. A card that records no stage
+ *  says its board status instead (SAL-08). */
 function StageChip({ job }: { job: JobRow }) {
   const { t } = usePreferences()
-  if (!isJobStage(job.stage)) {
-    const status = jobStatusFor(job)
-    return <StatusBadge value={status.key} label={t(status.label)} />
-  }
-  const index = railIndexFor(job.stage)
+  const badge = jobBadgeFor(job)
+  if (!isJobStage(badge.key)) return <StatusBadge value={badge.key} label={t(badge.label)} />
   const tone =
-    index === 2
+    badge.key === 'estimate'
       ? 'bg-tint-orange text-salis-orange-ink'
-      : index === 5
+      : badge.key === 'delivery'
         ? 'bg-salis-blue text-white'
-        : index === 0
+        : badge.key === 'checkin'
           ? 'bg-chip text-body'
           : 'bg-tint-blue text-salis-blue'
   return (
     <span className={cn('inline-flex h-6 items-center whitespace-nowrap rounded-full px-2.5 text-caption font-semibold', tone)}>
-      {t(WORKSHOP_STAGES[index] ?? WORKSHOP_STAGES[0])}
+      {t(badge.label)}
     </span>
   )
 }

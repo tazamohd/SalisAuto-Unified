@@ -4,7 +4,7 @@ import { BottomActionBar } from '@/components/shell/BottomActionBar'
 import { MobileCard, MobileCardHeader, MobileCardRow, MobileList } from '@/components/shell/MobileShell'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { Icon } from '@/components/ui/Icon'
-import { StatusBadge, ServiceBadge } from '@/components/ui/Badge'
+import { ServiceBadge } from '@/components/ui/Badge'
 import { EmptyState, ErrorState, Loading, Skeleton } from '@/components/ui/States'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
@@ -12,6 +12,7 @@ import { useCollection, useWholeCollection } from '@/data/useCollection'
 import type { TimeClockEntryRow } from '@/data/repository'
 import { isTimedJob, useRunningTimer } from '@/data/running-timer'
 import { railIndexFor, railLabelFor, type JobRow } from '@/screens/workshop/stages'
+import { StageBadge } from '@/screens/workshop/StageBadge'
 import { WORKSHOP_STAGES } from '@/components/ui/WorkflowStepper'
 import { detailRoute, isDone, isInProgress, isStillOpen, todayIso, type AppointmentRow } from './portal-data'
 import { assignedFigure, useTechnicianJobSummary } from './technician/technician-job-summary'
@@ -183,6 +184,9 @@ export function TechnicianPortal() {
                           trailing={<ServiceBadge value={job.svc} label={t(serviceLabel(job.svc))} />}
                         />
                         <MobileCardRow label="Vehicle">{job.veh}</MobileCardRow>
+                        <span className="self-start">
+                          <StageBadge job={job} />
+                        </span>
                         <span
                           role="img"
                           aria-label={`${t('Stage')}: ${t(railLabelFor(job.stage))}`}
@@ -231,6 +235,7 @@ export function TechnicianPortal() {
                           {job.id}
                         </span>
                         <ServiceBadge value={job.svc} label={t(serviceLabel(job.svc))} />
+                        <StageBadge job={job} />
                         {/* The stage as dots — the board's at-a-glance answer
                          *  to "where is this one". One image per row, its
                          *  accessible name the stage itself, so a reader gets
@@ -378,7 +383,7 @@ function CurrentJobCard({ job, isMobile }: { job: JobRow; isMobile: boolean }) {
             {job.id}
           </p>
         </div>
-        <StatusBadge value={job.st} label={t(job.st.replace(/_/g, ' '))} />
+        <StageBadge job={job} />
       </div>
 
       <dl className="grid grid-cols-2 gap-2">
