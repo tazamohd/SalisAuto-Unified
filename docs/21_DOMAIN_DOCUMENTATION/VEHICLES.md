@@ -12,7 +12,7 @@
 
 # Domain — Vehicle management
 
-**Status:** GENERATED · **Capability:** CAP-VEHICLES · **Sources as of:** 2026-12-28
+**Status:** GENERATED · **Capability:** CAP-VEHICLES · **Sources as of:** 2026-12-29
 
 ## Purpose and scope
 
@@ -208,6 +208,8 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 
 | ID | Rule | Kind | Enforced in |
 | --- | --- | --- | --- |
+| BR-VEHICLE-LINKS-JOB_VEHICLE_REQUIRED | Asked when a job card is opened with neither a vehicle picked from the register nor a plate. A card opened from a booking is not asked: it takes what the booking knows, and is marked until it is linked. | CONSTANT | `packages/contract/src/rules/vehicle-links.ts` |
+| BR-VEHICLE-LINKS-JOB_VEHICLE_REQUIRED_AR | `JOB_VEHICLE_REQUIRED_AR` | CONSTANT | `packages/contract/src/rules/vehicle-links.ts` |
 | BR-VEHICLE-LINKS-VEHICLE_OWNER_REQUIRED | Asked when staff add a vehicle. A customer adding their own car is its owner already, and an import may bring a car whose owner is not known. | CONSTANT | `packages/contract/src/rules/vehicle-links.ts` |
 | BR-VEHICLE-LINKS-VEHICLE_OWNER_REQUIRED_AR | `VEHICLE_OWNER_REQUIRED_AR` | CONSTANT | `packages/contract/src/rules/vehicle-links.ts` |
 

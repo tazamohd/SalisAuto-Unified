@@ -25,6 +25,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { sql } from 'drizzle-orm'
 import type { FastifyInstance } from 'fastify'
 import { startHarness, SEED, type Harness } from './harness'
+import { testPlate } from './plates'
 
 let harness: Harness
 let app: FastifyInstance
@@ -109,7 +110,7 @@ type RecordOf = (typeof RECORDS)[number]
 async function card(bearer: string, label: string): Promise<string> {
   const res = await call('POST', '/jobs', bearer, {
     customerName: 'Diagnostic Write',
-    vehicleLabel: 'Toyota Camry 2022',
+    vehiclePlate: testPlate(), vehicleLabel: 'Toyota Camry 2022',
     service: 'diagnostic',
     complaint: label,
   })

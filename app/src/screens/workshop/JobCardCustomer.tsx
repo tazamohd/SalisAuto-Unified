@@ -81,6 +81,7 @@ export function VehicleOwnerNote({
   vehicle,
   plate,
   customer,
+  opening,
 }: {
   /** The register's vehicle, when one is picked. */
   vehicle?: ChosenVehicle
@@ -88,6 +89,9 @@ export function VehicleOwnerNote({
   plate: string
   /** The customer picked from the register, or the one the card is linked to. */
   customer?: { id: string; name: string }
+  /** A new card. The server opens one for the car's payer when no customer is
+   *  picked; an edit leaves the card's customer as it is. */
+  opening: boolean
 }) {
   const { t } = usePreferences()
   const named = (text: string, name: string) => t(text).replace('{name}', `\u2068${name}\u2069`)
@@ -95,7 +99,7 @@ export function VehicleOwnerNote({
   if (vehicle?.customerId) {
     if (customer?.id === vehicle.customerId) return null
     note = named(
-      customer
+      customer || !opening
         ? 'This vehicle belongs to {name}. Its owner does not change.'
         : 'This vehicle belongs to {name}. Its owner does not change, and the card opens for the owner or payer on record unless you pick another customer from the register.',
       vehicle.owner ?? '',

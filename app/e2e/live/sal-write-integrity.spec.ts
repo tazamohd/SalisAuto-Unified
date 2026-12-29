@@ -5,7 +5,7 @@
  *  authorized API readbacks as appropriate; a toast alone is never the proof.
  *  No customer contact, messaging, payment or government provider is called. */
 import type { APIRequestContext, Page } from '@playwright/test'
-import { apiCreateCustomer, apiToken, expect, freshEnglishPage, test, uniq, uniquePhone } from './fixtures'
+import { apiCreateCustomer, apiToken, expect, freshEnglishPage, newCardPlate, test, uniq, uniquePhone } from './fixtures'
 
 type ApiRow = Record<string, unknown> & { _id: string; _version: number }
 
@@ -158,7 +158,7 @@ test.describe('Live API — write integrity (Batch 1)', () => {
     const token = await apiToken(request)
     const created = await request.post('/api/v1/jobs', {
       headers: { authorization: `Bearer ${token}` },
-      data: { customerName: `Feedback ${stamp}`, vehicleLabel: 'Toyota Camry 2022', service: 'maintenance' },
+      data: { ...newCardPlate(), customerName: `Feedback ${stamp}`, vehicleLabel: 'Toyota Camry 2022', service: 'maintenance' },
     })
     expect(created.status(), `setup job: ${await created.text()}`).toBe(201)
     const job = (await created.json()) as ApiRow & { id: string }

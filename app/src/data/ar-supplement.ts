@@ -5632,4 +5632,10 @@ export const AR_SUPPLEMENT: Record<string, string> = {
     "ما زالت هذه المركبة تحتاج إلى مالك. اختر العميل من السجل ليصبح مالكها.",
   "If this plate is new, the vehicle will still need an owner. Pick the customer from the register to make them its owner.":
     "إذا كانت هذه اللوحة جديدة فستبقى المركبة بحاجة إلى مالك. اختر العميل من السجل ليصبح مالكها.",
+
+  /* ── W11: a job card is linked to its vehicle ── */
+  "No vehicle linked": "لا مركبة مرتبطة",
+  "Link vehicle": "ربط المركبة",
+  "This job card is not in any vehicle’s history until it is linked to a vehicle in the register.":
+    "لن تظهر بطاقة العمل هذه في سجل أي مركبة حتى تُربط بمركبة من السجل.",
 }

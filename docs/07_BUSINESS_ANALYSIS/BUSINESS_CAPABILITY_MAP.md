@@ -9,7 +9,7 @@
 
 # Business capability map
 
-**Status:** GENERATED · **Sources as of:** 2026-12-28 · 18 capabilities
+**Status:** GENERATED · **Sources as of:** 2026-12-29 · 18 capabilities
 
 ## How capabilities are defined here
 
@@ -147,7 +147,7 @@ flowchart LR
 | Endpoints | 137 |
 | Entities | `drivers`, `fuelLogs`, `loanerAgreements`, `loanerVehicles`, `odometerReadings`, `storageSlots`, `storedItems`, `tyreMeasurements`, `tyreSets`, `tyres`, `vehicleParties`, `vehicles`, `vinDecodes` |
 | Roles with any grant | owner, superadmin, manager, advisor, technician, qc, accountant, frontdesk, callcenter, customer, test |
-| Rule guards | BR-VEHICLE-LINKS-VEHICLE_OWNER_REQUIRED, BR-VEHICLE-LINKS-VEHICLE_OWNER_REQUIRED_AR |
+| Rule guards | BR-VEHICLE-LINKS-JOB_VEHICLE_REQUIRED, BR-VEHICLE-LINKS-JOB_VEHICLE_REQUIRED_AR, BR-VEHICLE-LINKS-VEHICLE_OWNER_REQUIRED, BR-VEHICLE-LINKS-VEHICLE_OWNER_REQUIRED_AR |
 
 ### CAP-INVENTORY — Parts and inventory
 

@@ -10,6 +10,7 @@ import { and, eq } from 'drizzle-orm'
 import { auditLog, payments } from '../src/db/schema'
 import { SEED, startHarness, type Harness } from './harness'
 import { recordBefore } from './stage-records'
+import { testPlate } from './plates'
 
 let harness: Harness
 
@@ -715,7 +716,7 @@ describe('workshop stage machine', () => {
       url: '/api/v1/jobs',
       ...json(token, {
         customerName: 'Ahmed Al-Rashid',
-        vehicleLabel: 'Toyota Camry 2022',
+        vehiclePlate: testPlate(), vehicleLabel: 'Toyota Camry 2022',
         service: 'maintenance',
       }),
     })
@@ -749,7 +750,7 @@ describe('workshop stage machine', () => {
       url: '/api/v1/jobs',
       ...json(token, {
         customerName: 'Layla Haddad',
-        vehicleLabel: 'Nissan Patrol 2021',
+        vehiclePlate: testPlate(), vehicleLabel: 'Nissan Patrol 2021',
         service: 'maintenance',
       }),
     })

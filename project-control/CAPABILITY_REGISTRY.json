@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-28",
+  "generatedAt": "2026-12-29",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -767,6 +767,8 @@
         "vinDecodes"
       ],
       "rules": [
+        "BR-VEHICLE-LINKS-JOB_VEHICLE_REQUIRED",
+        "BR-VEHICLE-LINKS-JOB_VEHICLE_REQUIRED_AR",
         "BR-VEHICLE-LINKS-VEHICLE_OWNER_REQUIRED",
         "BR-VEHICLE-LINKS-VEHICLE_OWNER_REQUIRED_AR"
       ],

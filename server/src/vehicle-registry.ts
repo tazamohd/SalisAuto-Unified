@@ -49,6 +49,9 @@ import {
   normalizeSaudiPlate,
   PLATE_FORMAT_REFUSAL,
   PLATE_FORMAT_REFUSAL_AR,
+  JOB_VEHICLE_REQUIRED,
+  JOB_VEHICLE_REQUIRED_AR,
+  jobNamesVehicle,
   saudiPlateKeys,
   VEHICLE_OWNER_REQUIRED,
   VEHICLE_OWNER_REQUIRED_AR,
@@ -207,6 +210,15 @@ export async function vehicleOwnerToSave(
     .limit(1)
   if (!owner) throw badRequest('No such customer in this organization.', 'customerId')
   return value.ownerName ? {} : { ownerName: owner.name }
+}
+
+/** Refuses a new job card that names no vehicle at all (audit W11). */
+export function assertJobNamesVehicle(card: { vehicleId?: unknown; vehiclePlate?: unknown }): void {
+  if (jobNamesVehicle(card)) return
+  throw new ApiError('bad_request', JOB_VEHICLE_REQUIRED, {
+    field: 'vehiclePlate',
+    messages: { en: JOB_VEHICLE_REQUIRED, ar: JOB_VEHICLE_REQUIRED_AR },
+  })
 }
 
 export interface JobVehicleInput {

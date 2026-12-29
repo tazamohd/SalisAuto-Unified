@@ -10,9 +10,9 @@
 
 # Test catalogue
 
-**Status:** GENERATED · **Sources as of:** 2026-12-28
+**Status:** GENERATED · **Sources as of:** 2026-12-29
 
-1465 spec files containing 13998 test cases.
+1467 spec files containing 14014 test cases.
 
 ## What this document claims, and what it does not
 
@@ -22,7 +22,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
-| UNIT_OR_API | 1065 | 10284 | Handler behaviour, repository seam, presentation |
+| UNIT_OR_API | 1067 | 10300 | Handler behaviour, repository seam, presentation |
 | E2E | 169 | 1007 | Whole journeys through the browser, including content assertions |
 | FINANCIAL_INTEGRITY | 91 | 990 | Money arithmetic, VAT, invoice and payment consistency |
 | CONTRACT | 70 | 786 | The shared rule functions both sides depend on |
@@ -35,8 +35,8 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Surface | Suites | Cases |
 | --- | --- | --- |
-| server | 498 | 6320 |
-| app | 725 | 6103 |
+| server | 499 | 6328 |
+| app | 726 | 6111 |
 | browser | 188 | 1139 |
 
 ## Suites
@@ -458,6 +458,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/component/job-card-detail-live.test.tsx` | UNIT_OR_API | 21 | owner, qc, technician |
 | `app/tests/component/job-card-stage-gaps.test.tsx` | UNIT_OR_API | 10 | owner, technician, advisor, manager, qc |
 | `app/tests/component/job-card-technician-name.test.tsx` | UNIT_OR_API | 3 | accountant |
+| `app/tests/component/job-card-vehicle-link.test.tsx` | UNIT_OR_API | 8 | advisor, technician, frontdesk |
 | `app/tests/component/job-cards-board.test.tsx` | UNIT_OR_API | 11 | owner, technician, parts |
 | `app/tests/component/job-cards-dashboard-counts.test.tsx` | UNIT_OR_API | 2 | qc, owner |
 | `app/tests/component/job-cards-dod.test.tsx` | UNIT_OR_API | 11 | owner |
@@ -1264,6 +1265,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `server/tests/job-tech-tenant.test.ts` | UNIT_OR_API | 3 | owner |
 | `server/tests/job-timer.test.ts` | UNIT_OR_API | 20 | technician, manager, owner, hr |
 | `server/tests/job-totals.test.ts` | UNIT_OR_API | 17 | test, owner, qc, technician, parts, accountant, advisor, manager, customer, superadmin |
+| `server/tests/job-vehicle-link.test.ts` | UNIT_OR_API | 8 | advisor, technician |
 | `server/tests/jobcard-evidence.test.ts` | UNIT_OR_API | 7 | manager, technician, owner, advisor, parts, frontdesk, qc, accountant |
 | `server/tests/jobs-assign.test.ts` | UNIT_OR_API | 8 | owner, manager, advisor, qc, accountant, frontdesk, hr |
 | `server/tests/jobs-by-appointment.test.ts` | UNIT_OR_API | 3 | advisor |

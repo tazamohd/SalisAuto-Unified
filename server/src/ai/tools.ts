@@ -26,6 +26,7 @@ import {
   jobCardCreate,
   requisitionCreate,
 } from '@salis/contract'
+import { JOB_VEHICLE_REQUIRED, jobNamesVehicle } from '@salis/contract/rules'
 import type { BetaTool } from './model-client'
 
 const API = '/api/v1'
@@ -267,12 +268,13 @@ export const TOOLS: readonly AssistantTool[] = [
   }),
   draft({
     name: 'draft_job_card',
-    description: 'Draft a new job card for a vehicle.',
+    description: 'Draft a new job card for a vehicle: the vehicle id from the register, or the plate when it is not in it.',
     input_schema: obj(
       {
         customerId: idSchema,
         customerName: { type: 'string' },
         vehicleId: idSchema,
+        vehiclePlate: { type: 'string' },
         vehicleLabel: { type: 'string' },
         service: { type: 'string' },
         priority: { type: 'string', enum: ['low', 'medium', 'high', 'urgent'] },
@@ -281,7 +283,9 @@ export const TOOLS: readonly AssistantTool[] = [
       ['customerName', 'vehicleLabel', 'service'],
     ),
     /* A draft may not choose where in the workflow a job starts. */
-    parse: jobCardCreate.omit({ status: true, stage: true }),
+    parse: jobCardCreate
+      .omit({ status: true, stage: true })
+      .refine(jobNamesVehicle, { path: ['vehiclePlate'], message: JOB_VEHICLE_REQUIRED }),
     pathPattern: /^\/api\/v1\/jobs$/,
     build: (input: z.infer<typeof jobCardCreate>) => ({
       method: 'POST',

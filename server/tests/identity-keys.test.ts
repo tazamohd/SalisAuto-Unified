@@ -29,6 +29,7 @@ import { PHONE_CASES, PLATE_CASES, SKU_CASES } from '../../packages/contract/tes
 import { systemPrincipal, withTenant } from '../src/db/tenant'
 import { resolveJobVehicle } from '../src/vehicle-registry'
 import { SEED, startHarness, type Harness } from './harness'
+import { testPlate } from './plates'
 
 let h: Harness
 let admin: postgres.Sql
@@ -227,7 +228,7 @@ describe('job cards link to the vehicle register', () => {
     const who = await customer(owner)
     const [tech] = await admin`select id from technicians where org_id = ${SEED.orgId} and user_id = ${SEED.techUserId} and deleted_at is null limit 1`
     expect(tech, 'the seed links a technician record to the demo technician').toBeDefined()
-    const opened = await openJob(owner, { customerId: who.id, customerName: who.name, assignedTechId: tech!.id })
+    const opened = await openJob(owner, { customerId: who.id, customerName: who.name, assignedTechId: tech!.id, vehiclePlate: testPlate() })
     expect(opened.statusCode, opened.body).toBe(201)
     const jobId = (opened.json() as { _id: string })._id
 

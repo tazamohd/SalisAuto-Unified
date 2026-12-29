@@ -7,6 +7,7 @@ import postgres from 'postgres'
 import { ulid } from 'ulid'
 import { principalId, SEED, startHarness, type Harness } from './harness'
 import { recordBefore } from './stage-records'
+import { testPlate } from './plates'
 
 let harness: Harness
 let admin: ReturnType<typeof postgres>
@@ -29,7 +30,7 @@ const cancel = (jobId: string, token = manager, reason: unknown = REASON) =>
   send('POST', `/jobs/${jobId}/cancel`, token, { reason })
 
 async function openCard(): Promise<{ jobId: string; code: string }> {
-  const body = { customerName: `Cancel ${ulid()}`, vehicleLabel: 'Toyota Camry 2022', service: 'repair' }
+  const body = { customerName: `Cancel ${ulid()}`, vehiclePlate: testPlate(), vehicleLabel: 'Toyota Camry 2022', service: 'repair' }
   const created = await send('POST', '/jobs', owner, body)
   expect(created.statusCode, created.body).toBe(201)
   const job = created.json() as { _id: string; id: string }

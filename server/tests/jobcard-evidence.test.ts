@@ -11,6 +11,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { SEED, startHarness, type Harness } from './harness'
 import { recordBefore } from './stage-records'
 import { auditFor, client, expectStatus, fill } from './route-client'
+import { testPlate } from './plates'
 
 let harness: Harness
 let api: ReturnType<typeof client>
@@ -62,7 +63,7 @@ async function newJob(customerName = 'Evidence Customer') {
   return expectStatus(
     await api('manager').post('/api/v1/jobs', undefined, {
       customerName,
-      vehicleLabel: 'Kia Sportage 2021',
+      vehiclePlate: testPlate(), vehicleLabel: 'Kia Sportage 2021',
       service: 'inspection',
     }),
     201,

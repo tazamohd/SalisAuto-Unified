@@ -9,7 +9,7 @@
     "expr": "{ name: 'Proof-003', contractStatus: \"active\" }"
   },
   "jobs": {
-    "expr": "{ customerName: 'Proof-004', vehicleLabel: 'Proof-005', service: \"maintenance\", status: \"pending\", stage: \"checkin\", priority: \"medium\" }"
+    "expr": "{ customerName: 'Proof-004', vehicleLabel: 'Proof-005', vehiclePlate: 'ABJ 5', service: \"maintenance\", status: \"pending\", stage: \"checkin\", priority: \"medium\" }"
   },
   "appointments": {
     "expr": "{ scheduledDate: '2026-09-30', timeLabel: '9:00 AM', startMinute: 0, durationMins: 5, customerName: 'Proof-006', vehicleLabel: 'Proof-007', plate: 'ABJ 1', serviceLabel: 'Proof-008', bay: 'B1', status: \"awaiting\" }"

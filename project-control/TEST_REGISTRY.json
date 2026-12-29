@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-28",
+  "generatedAt": "2026-12-29",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1465,
-    "cases": 13998,
+    "suites": 1467,
+    "cases": 14014,
     "byKind": {
       "INVENTORY_INTEGRITY": 516,
       "ACCESSIBILITY": 22,
       "E2E": 1007,
       "FINANCIAL_INTEGRITY": 990,
       "SECURITY": 366,
-      "UNIT_OR_API": 10284,
+      "UNIT_OR_API": 10300,
       "DATA_FIDELITY": 27,
       "CONTRACT": 786
     }
@@ -15172,6 +15172,46 @@
       ],
       "touchesRoles": [
         "accountant"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-JOB-CARD-VEHICLE-LINK-TEST-TSX",
+      "file": "app/tests/component/job-card-vehicle-link.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "a new job card",
+        "editing an old card",
+        "the mark on the list",
+        "the job card"
+      ],
+      "cases": [
+        "links it to a car picked from the register",
+        "links it by a typed plate",
+        "still saves another field while the car is not known",
+        "does not offer another vehicle on a card that has one",
+        "opens on its edit form from the list’s link, and forgets the link once it is closed",
+        "does not open the form for a role that may not edit cards",
+        "says it on the phone in Arabic, and opens the form",
+        "says nothing on a linked card"
+      ],
+      "caseCount": 8,
+      "touches": [
+        {
+          "method": null,
+          "path": "/job-cards",
+          "norm": "job-cards"
+        },
+        {
+          "method": null,
+          "path": "/job-card-detail",
+          "norm": "job-card-detail"
+        }
+      ],
+      "touchesRoles": [
+        "advisor",
+        "technician",
+        "frontdesk"
       ]
     },
     {
@@ -52455,6 +52495,59 @@
         "manager",
         "customer",
         "superadmin"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-JOB-VEHICLE-LINK-TEST-TS",
+      "file": "server/tests/job-vehicle-link.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "a new job card",
+        "an old card with no vehicle",
+        "a card made from a booking"
+      ],
+      "cases": [
+        "with neither a vehicle nor a plate is refused, in both languages",
+        "opens with either one",
+        "is linked by picking the car, and is then in its history",
+        "is linked by the plate, in the register or new to it",
+        "keeps another customer’s car theirs",
+        "can still have another field corrected first",
+        "is linked when closed, as a closed card’s other fields are edited, and not by a technician",
+        "opens as before, and linking it later takes no owner from the booking"
+      ],
+      "caseCount": 8,
+      "touches": [
+        {
+          "method": "PATCH",
+          "path": "/jobs/${jobId}",
+          "norm": "jobs/*"
+        },
+        {
+          "method": "GET",
+          "path": "/jobs",
+          "norm": "jobs"
+        },
+        {
+          "method": "POST",
+          "path": "/jobs",
+          "norm": "jobs"
+        },
+        {
+          "method": "POST",
+          "path": "/appointments",
+          "norm": "appointments"
+        },
+        {
+          "method": "POST",
+          "path": "/appointments/${booking.body._id}/job-card",
+          "norm": "appointments/*/job-card"
+        }
+      ],
+      "touchesRoles": [
+        "advisor",
+        "technician"
       ]
     },
     {

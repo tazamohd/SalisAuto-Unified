@@ -14,6 +14,7 @@ import type { FastifyInstance } from 'fastify'
 import { withAuthPlane } from '../src/auth/context'
 import { arrivalSignoffs, auditLog } from '../src/db/schema'
 import { startHarness, SEED, type Harness } from './harness'
+import { testPlate } from './plates'
 
 let harness: Harness
 let app: FastifyInstance
@@ -55,7 +56,7 @@ const SIGNATURE = { svgPath: PATH, signedByName: 'Fahad Al-Harbi' }
 async function freshJob(bearer: string): Promise<string> {
   const res = await call('POST', '/jobs', bearer, {
     customerName: 'Nasser Al-Qahtani',
-    vehicleLabel: 'Toyota Camry 2022',
+    vehiclePlate: testPlate(), vehicleLabel: 'Toyota Camry 2022',
     service: 'maintenance',
   })
   expect(res.status, res.text).toBe(201)

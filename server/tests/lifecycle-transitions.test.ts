@@ -29,6 +29,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { sql } from 'drizzle-orm'
 import { withAuthPlane } from '../src/auth/context'
 import { insertUser, startHarness, type Harness } from './harness'
+import { testPlate } from './plates'
 
 let harness: Harness
 let owner: string
@@ -664,7 +665,7 @@ describe('vehicle lifecycle', () => {
 /* ------------------------------------------------------------- job card */
 
 describe('job card opening position', () => {
-  const body = { customerName: 'Lifecycle Job Customer', vehicleLabel: 'Kia Sportage 2023', service: 'maintenance' }
+  const body = { customerName: 'Lifecycle Job Customer', vehiclePlate: testPlate(), vehicleLabel: 'Kia Sportage 2023', service: 'maintenance' }
 
   it('opens at check-in when no position is named', async () => {
     const id = idOf(await ok('POST', '/jobs', body, 201))

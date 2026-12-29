@@ -54,6 +54,9 @@ test.describe('Live API — vehicle, job card and stage persist', () => {
     await jobDialog.locator('[name=vehicleSeries]').fill('Camry')
     await jobDialog.locator('[name=vehicleModel]').fill(plate)
     await jobDialog.locator('select[name=vehicleYear]').selectOption('2024')
+    /* A new card says which car it is for: the one just added, by its plate. */
+    await jobDialog.locator('[name=vehiclePlate]').fill(plate)
+    await jobDialog.getByRole('checkbox', { name: /Other plate/ }).check()
     await jobDialog.locator('[name=odometerKm]').fill('48100')
     await jobDialog.locator('[name=odometerKm]').press('Enter')
 
