@@ -1,12 +1,15 @@
 import { useCallback, useId, useRef, useState, type ReactNode } from 'react'
+import { useNavigate } from 'react-router'
 import { Button } from '@/components/ui/Button'
 import { Input } from '@/components/ui/Input'
 import { Modal } from '@/components/ui/Modal'
+import { RepositoryError } from '@/data/repository'
 import { DATE, formatDate } from '@/lib/format'
 import { useWorkshopTimeZone, workshopToday } from '@/lib/workshopTimeZone'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { isPastDue } from '@contract/rules/overdue'
 import { issueInvoice, updateInvoice, type InvoiceResult } from './api'
+import { editBuyerPath } from './InvoiceBuyer'
 import { Sentence } from './sentence'
 import { DAYS_WITHOUT_A_TERM, useInvoiceDueDate } from './useInvoiceDueDate'
 
@@ -27,8 +30,9 @@ export type IssueOutcome =
   | { kind: 'back' }
   | { kind: 'issued'; invoice: InvoiceResult }
   /** The server refused. `savedDueDate` is set when the new due date had
-   *  already been saved on the draft by then. */
-  | { kind: 'refused'; error: unknown; savedDueDate: string | null }
+   *  already been saved on the draft by then. `told` is set when `dialog`
+   *  already says why, so the caller shows nothing more. */
+  | { kind: 'refused'; error: unknown; savedDueDate: string | null; told: boolean }
 
 type Answer = { kind: 'back' } | { kind: 'change'; dueDate: string }
 
@@ -52,13 +56,17 @@ interface Question {
  *  one. The past-due dialog carries its `note` and stands in for it, so nobody
  *  answers two dialogs in a row. `onCommit` runs once the reader has decided,
  *  before the first request: a caller that disables its button any earlier
- *  leaves the closing dialog no button to hand the focus back to. */
+ *  leaves the closing dialog no button to hand the focus back to.
+ *
+ *  A company's invoice is also refused while it has no buyer address
+ *  (ZATCA-2). `dialog` says so and leads to the fields on the draft's page. */
 export function usePastDueIssue() {
   const timeZone = useWorkshopTimeZone()
   const [question, setQuestion] = useState<Question | null>(null)
   /* Kept beside the question, not in the dialog: a screen that changes layout
    * at the phone breakpoint remounts the dialog while it is still being asked. */
   const [typed, setTyped] = useState<string | null>(null)
+  const [noAddress, setNoAddress] = useState<{ code: string; dueDateSaved: boolean } | null>(null)
   /* The zone may be read after the caller captured this hook's functions. */
   const zone = useRef(timeZone)
   zone.current = timeZone
@@ -92,14 +100,55 @@ export function usePastDueIssue() {
         }
         return { kind: 'issued', invoice: await issueInvoice(subject.ref) }
       } catch (error) {
-        return { kind: 'refused', error, savedDueDate }
+        const told = error instanceof RepositoryError && error.code === 'rule_violated' && error.field === 'buyerAddress'
+        if (told) setNoAddress({ code: subject.code || subject.ref, dueDateSaved: savedDueDate !== null })
+        return { kind: 'refused', error, savedDueDate, told }
       }
     },
     [],
   )
 
-  const dialog: ReactNode = question ? <PastDueDialog {...question} typed={typed} onType={setTyped} /> : null
+  const dialog: ReactNode = question ? (
+    <PastDueDialog {...question} typed={typed} onType={setTyped} />
+  ) : noAddress ? (
+    <NoAddressDialog {...noAddress} onClose={() => setNoAddress(null)} />
+  ) : null
   return { issue, dialog }
+}
+
+function NoAddressDialog({ code, dueDateSaved, onClose }: { code: string; dueDateSaved: boolean; onClose: () => void }) {
+  const { t } = usePreferences()
+  const navigate = useNavigate()
+  return (
+    <Modal
+      open
+      onClose={onClose}
+      variant="lifecycle"
+      sheet="bottom"
+      icon="Building2"
+      title="The buyer’s address is missing"
+      subject={code}
+      description={t('This invoice was not issued. An invoice to a company needs the buyer’s national address first. Add it to the draft, then issue it again.')}
+      footer={
+        <>
+          <Button variant="ghost" className="min-h-11" onClick={onClose}>
+            {t('Not now')}
+          </Button>
+          <Button
+            className="min-h-11"
+            onClick={() => {
+              onClose()
+              navigate(editBuyerPath(code))
+            }}
+          >
+            {t('Add the address')}
+          </Button>
+        </>
+      }
+    >
+      {dueDateSaved ? <p className="m-0 text-[13px] text-muted">{t('The new due date is saved on the draft.')}</p> : null}
+    </Modal>
+  )
 }
 
 function PastDueDialog({

@@ -1256,8 +1256,8 @@
     {
       "path": "17_API_INTEGRATION/endpoints/invoices.md",
       "section": "17_API_INTEGRATION",
-      "bytes": 5642,
-      "lines": 64,
+      "bytes": 5753,
+      "lines": 65,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1630,8 +1630,8 @@
     {
       "path": "21_DOMAIN_DOCUMENTATION/BILLING.md",
       "section": "21_DOMAIN_DOCUMENTATION",
-      "bytes": 11862,
-      "lines": 241,
+      "bytes": 11938,
+      "lines": 242,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1927,8 +1927,8 @@
     {
       "path": "27_TESTING_VALIDATION/TEST_CATALOG.md",
       "section": "27_TESTING_VALIDATION",
-      "bytes": 128953,
-      "lines": 1525,
+      "bytes": 129527,
+      "lines": 1530,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -5491,8 +5491,8 @@
     {
       "path": "gov-access/zatca-tax-mode.md",
       "section": "gov-access",
-      "bytes": 26387,
-      "lines": 266,
+      "bytes": 26756,
+      "lines": 268,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,

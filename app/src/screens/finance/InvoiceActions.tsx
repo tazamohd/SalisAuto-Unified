@@ -76,6 +76,8 @@ export function useInvoiceLifecycle() {
         )
         if (outcome.kind === 'back') return false
         if (outcome.kind === 'refused') {
+          if (outcome.savedDueDate) refresh()
+          if (outcome.told) return false
           const reason =
             bilingualReason(outcome.error, rtl) ??
             t(writeFailureMessage(outcome.error, 'The invoice could not be issued.', outcome.savedDueDate !== null))
@@ -84,7 +86,6 @@ export function useInvoiceLifecycle() {
             description: outcome.savedDueDate ? `${t('The new due date is saved on the draft.')} ${reason}` : reason,
             error: true,
           })
-          if (outcome.savedDueDate) refresh()
           return false
         }
         refresh()

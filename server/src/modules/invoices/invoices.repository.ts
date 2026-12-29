@@ -19,6 +19,7 @@ import {
   invoices,
   jobCards,
   organizations,
+  partners,
   payments,
   receipts,
 } from '../../db/schema'
@@ -62,6 +63,27 @@ export async function customerExists(tx: Tx, orgId: string, customerId: string):
     .where(and(eq(customers.orgId, orgId), eq(customers.id, customerId), isNull(customers.deletedAt)))
     .limit(1)
   return Boolean(row)
+}
+
+/** The registration details on the partner record of one customer. */
+export async function findCustomerRegistration(tx: Tx, orgId: string, customerId: string) {
+  const [row] = await tx
+    .select({
+      vatNumber: partners.vatNumber,
+      buildingNumber: partners.buildingNumber,
+      street: partners.street,
+      streetAr: partners.streetAr,
+      district: partners.district,
+      districtAr: partners.districtAr,
+      city: partners.city,
+      cityAr: partners.cityAr,
+      postalCode: partners.postalCode,
+      additionalNumber: partners.additionalNumber,
+    })
+    .from(partners)
+    .where(and(eq(partners.orgId, orgId), eq(partners.customerId, customerId), isNull(partners.deletedAt)))
+    .limit(1)
+  return row
 }
 
 export async function insertInvoice(tx: Tx, values: InvoiceInsert): Promise<InvoiceRow | undefined> {

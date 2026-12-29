@@ -243,8 +243,10 @@ export const invoiceCreate = z.object({
    *  it into halalas and applies the greater of the two discounts; only the
    *  amount is stored. */
   discountPercent: z.number().min(0).max(100).multipleOf(0.01).optional(),
-  buyerVatNumber: vatNumber.optional(),
-  buyerAddress: buyerAddress.optional(),
+  /** Left out together, both are filled from the customer's partner record. A
+   *  `null` says the buyer has none, so nothing is filled in. */
+  buyerVatNumber: vatNumber.nullable().optional(),
+  buyerAddress: buyerAddress.nullable().optional(),
   notes: z.string().max(2000).optional(),
 })
 
@@ -273,6 +275,22 @@ export const invoiceDueDefault = z.object({
   dueDate: isoDate.nullable(),
 })
 export type InvoiceDueDefault = z.infer<typeof invoiceDueDefault>
+
+/** What `GET /invoices/default-buyer` may be asked: whose details. */
+export const invoiceBuyerDefaultQuery = z.object({ customerId: ulid })
+
+/** What it answers: the customer's VAT number and each part of its national
+ *  address as recorded, null where the part is missing. */
+export const invoiceBuyerDefault = z.object({
+  buyerVatNumber: z.string().nullable(),
+  street: z.string().nullable(),
+  buildingNumber: z.string().nullable(),
+  district: z.string().nullable(),
+  city: z.string().nullable(),
+  postalCode: z.string().nullable(),
+  additionalNumber: z.string().nullable(),
+})
+export type InvoiceBuyerDefault = z.infer<typeof invoiceBuyerDefault>
 
 export const invoiceRow = appRow({
   id: z.string(),
@@ -317,6 +335,12 @@ export const invoiceRow = appRow({
   zatcaProfile: zatcaProfile.nullable().optional(),
   zatcaUuid: z.string().nullable().optional(),
   icv: z.number().int().nullable().optional(),
+  /** The buyer as the invoice carries it. A VAT number makes it standard. */
+  buyerVatNumber: z.string().nullable().optional(),
+  buyerAddress: buyerAddress.nullable().optional(),
+  /** Why ZATCA rejected the invoice, in its own words. Empty for any other
+   *  invoice, and for the customer it bills. */
+  zatcaErrors: z.array(z.string()).optional(),
 })
 
 export type InvoiceRow = z.infer<typeof invoiceRow>

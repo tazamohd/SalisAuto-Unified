@@ -16,7 +16,7 @@
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-CASH** (Shorten the cash cycle). It comprises 12 screens, 66 API endpoints and 3 entities, gated by the `invoices`, `payments` permission modules.
+This domain serves the objective **OBJ-CASH** (Shorten the cash cycle). It comprises 12 screens, 67 API endpoints and 3 entities, gated by the `invoices`, `payments` permission modules.
 
 
 ## Actors
@@ -81,7 +81,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/debit-notes/:id/credit-notes` | invoices:e | explicit | yes | 5 |
 | POST | `/api/v1/debit-notes/:id/issue` | invoices:e | explicit | — | 7 |
 | POST | `/api/v1/debit-notes/:id/payments` | payments:c | explicit | yes | 6 |
-| POST | `/api/v1/estimates/:id/invoice` | invoices:c | explicit | yes | 17 |
+| POST | `/api/v1/estimates/:id/invoice` | invoices:c | explicit | yes | 19 |
 | POST | `/api/v1/gateway-payments/:id/apply` | payments:c | explicit | — | 1 |
 | POST | `/api/v1/gateway-payments/:id/cancel` | payments:c | explicit | — | 1 |
 | POST | `/api/v1/gateway-payments/:id/confirm` | payments:c | explicit | — | 7 |
@@ -94,9 +94,9 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/invoice-lines/:id/history` | invoices:v | explicit | — | 1 |
 | GET | `/api/v1/invoice-lines/export` | invoices:? | generated | — | 2 |
 | GET | `/api/v1/invoices` | invoices:? | generated | — | 31 |
-| POST | `/api/v1/invoices` | invoices:c | explicit | yes | 88 |
-| GET | `/api/v1/invoices/:id` | invoices:? | generated | — | 37 |
-| PATCH | `/api/v1/invoices/:id` | invoices:e | explicit | — | 20 |
+| POST | `/api/v1/invoices` | invoices:c | explicit | yes | 90 |
+| GET | `/api/v1/invoices/:id` | invoices:? | generated | — | 40 |
+| PATCH | `/api/v1/invoices/:id` | invoices:e | explicit | — | 22 |
 | DELETE | `/api/v1/invoices/:id/apply-discount-code` | invoices:c | explicit | — | 2 |
 | POST | `/api/v1/invoices/:id/apply-discount-code` | invoices:c | explicit | — | 2 |
 | POST | `/api/v1/invoices/:id/checkout` | payments:c | explicit | yes | 8 |
@@ -106,13 +106,14 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/invoices/:id/debit-notes` | invoices:e | explicit | yes | 7 |
 | GET | `/api/v1/invoices/:id/gateway-payments` | payments:v | explicit | — | 2 |
 | GET | `/api/v1/invoices/:id/history` | invoices:v | explicit | — | 1 |
-| POST | `/api/v1/invoices/:id/issue` | invoices:e | explicit | — | 61 |
+| POST | `/api/v1/invoices/:id/issue` | invoices:e | explicit | — | 64 |
 | GET | `/api/v1/invoices/:id/lines` | invoices:v | explicit | — | 10 |
 | GET | `/api/v1/invoices/:id/payments` | payments:v | explicit | — | 6 |
 | POST | `/api/v1/invoices/:id/payments` | payments:c | explicit | yes | 42 |
-| GET | `/api/v1/invoices/default-due-date` | invoices:c | explicit | — | 31 |
-| GET | `/api/v1/invoices/export` | invoices:? | generated | — | 27 |
-| GET | `/api/v1/invoices/summary` | invoices:v | explicit | — | 32 |
+| GET | `/api/v1/invoices/default-buyer` | invoices:c | explicit | — | 30 |
+| GET | `/api/v1/invoices/default-due-date` | invoices:c | explicit | — | 33 |
+| GET | `/api/v1/invoices/export` | invoices:? | generated | — | 29 |
+| GET | `/api/v1/invoices/summary` | invoices:v | explicit | — | 34 |
 | GET | `/api/v1/payments` | payments:? | generated | — | 9 |
 | GET | `/api/v1/payments/:id` | payments:? | generated | — | 6 |
 | GET | `/api/v1/payments/:id/history` | payments:v | explicit | — | 1 |
@@ -129,7 +130,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | DELETE | `/api/v1/sales-targets/:id` | invoices:d | explicit | — | 1 |
 | PATCH | `/api/v1/sales-targets/:id` | invoices:e | explicit | — | 1 |
 | GET | `/api/v1/zatca/documents/:type/:id` | invoices:v | explicit | — | 2 |
-| POST | `/api/v1/zatca/invoices/:id/cancel` | invoices:e | explicit | — | 1 |
+| POST | `/api/v1/zatca/invoices/:id/cancel` | invoices:e | explicit | — | 2 |
 | GET | `/api/v1/zatca/submissions` | invoices:v | explicit | — | 2 |
 | POST | `/api/v1/zatca/submissions/drain` | invoices:e | explicit | — | 2 |
 
