@@ -32,7 +32,8 @@ export const customerRow = appRow({
   /** Lifetime spend, formatted at the boundary: `"12,840 SAR"`. */
   spent: z.string(),
   /** When the customer's latest job card was opened; null when there is none.
-   *  Kept by the database (`drizzle/0221`), shown as a date by the screens. */
+   *  A cancelled job is not a visit. Kept by the database (`drizzle/0221`,
+   *  `0223`), shown as a date by the screens. */
   lastVisitAt: z.string().nullable(),
   type: customerType,
   email: z.string().nullable(),
