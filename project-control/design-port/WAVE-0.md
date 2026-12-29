@@ -1521,7 +1521,7 @@ No ratchet was raised. `BASELINE.json` was not edited. The ledger was lowered on
 
 Ported onto the existing `CustomerReviews` (`/customer-reviews-ratings`, a feature-map entry, so `Customer-Reviews-Ratings` ↔ `Reviews` went into both alias maps and `build-registry.mjs` now gives a ported feature-map entry its board). Phone composition: `MobileSubHeader` + one scroller, in `OWNS_MOBILE_CHROME`; the board draws no action bar, so none was added.
 
-**Finished by BOARD-029, 2026-12-29.** The first port left out the suggested reply, "Replied", "Assign call", the 90-day figures, the share of customers who rated, the suggestion and the "Needs reply" filter, because nothing stored or served them. All are now served (`GET /crm/reviews`, `POST /crm/reviews/:id/call`, `GET /crm/reports/feedback-summary`, migration 0225). What still differs from the board is listed on the card in `docs/tasks/08-customers-vehicles-and-crm.md`.
+**Finished by BOARD-029, 2026-12-29.** The first port left out the suggested reply, "Replied", "Assign call", the 90-day figures, the share of customers who rated, the suggestion and the "Needs reply" filter, because nothing stored or served them. All are now served (`GET /crm/reviews`, `POST /crm/reviews/:id/call`, `GET /crm/reports/feedback-summary`, migration 0226). What still differs from the board is listed on the card in `docs/tasks/08-customers-vehicles-and-crm.md`.
 
 ## Screens — Campaigns (T9)
 

@@ -12596,38 +12596,9 @@
           "type": "varchar(24)",
           "primaryKey": false,
           "notNull": false
-        },
-        "feedback_id": {
-          "name": "feedback_id",
-          "type": "varchar(26)",
-          "primaryKey": false,
-          "notNull": false
         }
       },
-      "indexes": {
-        "crm_tasks_feedback_idx": {
-          "name": "crm_tasks_feedback_idx",
-          "columns": [
-            {
-              "expression": "org_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "feedback_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
-          "where": "\"crm_tasks\".\"feedback_id\" is not null and \"crm_tasks\".\"deleted_at\" is null",
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        }
-      },
+      "indexes": {},
       "foreignKeys": {
         "crm_tasks_org_id_organizations_id_fk": {
           "name": "crm_tasks_org_id_organizations_id_fk",
@@ -12637,21 +12608,6 @@
             "org_id"
           ],
           "columnsTo": [
-            "id"
-          ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
-        },
-        "crm_tasks_org_feedback_fk": {
-          "name": "crm_tasks_org_feedback_fk",
-          "tableFrom": "crm_tasks",
-          "tableTo": "customer_feedback",
-          "columnsFrom": [
-            "org_id",
-            "feedback_id"
-          ],
-          "columnsTo": [
-            "org_id",
             "id"
           ],
           "onDelete": "restrict",
@@ -62015,6 +61971,6 @@
     "tables": {},
     "columns": {}
   },
-  "id": "4562afba-a234-4a0f-b81b-892695d98187",
+  "id": "5ef49dfb-a463-438c-820f-16484ddffa3d",
   "prevId": "c93f7c83-73a4-4143-ae1e-94ab1155c3a1"
 }

@@ -15,7 +15,8 @@
  *    the series carries on;
  *  - a series can be ended, and the bookings after its new last date are
  *    called off;
- *  - the routes are gated: a technician may read but not book, a customer
+ *  - the routes are gated: a technician may read but not book, and reads the
+ *    bookings given to them and no others; a customer
  *    portal login is refused outright, and another organization's series is a
  *    404 rather than a 403.
  */
@@ -402,6 +403,19 @@ describe('the routes are gated', () => {
     const read = await call(kit.app, 'GET', `/appointment-series/${created.body.id}/occurrences`, technician)
     expect(read.status, read.raw).toBe(200)
     expect(read.body.occurrences).toHaveLength(3)
+    /* The plan is the branch's; its bookings are not theirs to read until one
+     * is given to them (`appointments.r_own`, 0225). */
+    expect(read.body.occurrences.map((o: { appointmentId: string | null }) => o.appointmentId)).toEqual([null, null, null])
+
+    await asPlatform(
+      kit,
+      sql`update appointments
+             set technician_id = (select id from technicians where user_id = ${SEED.techUserId} limit 1)
+           where series_id = ${created.body.id} and scheduled_date = '2033-01-11'`,
+    )
+    const signedIn = await kit.token('technician', { sub: SEED.techUserId })
+    const given = await call(kit.app, 'GET', `/appointment-series/${created.body.id}/occurrences`, signedIn)
+    expect(given.body.occurrences.map((o: { state: string }) => o.state)).toEqual(['not-booked', 'booked', 'not-booked'])
 
     const write = await call(
       kit.app,

@@ -16,7 +16,7 @@
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-THROUGHPUT** (Increase workshop throughput). It comprises 51 screens, 320 API endpoints and 3 entities, gated by the `jobcards`, `appointments`, `estimates`, `signonbehalf` permission modules.
+This domain serves the objective **OBJ-THROUGHPUT** (Increase workshop throughput). It comprises 51 screens, 321 API endpoints and 3 entities, gated by the `jobcards`, `appointments`, `estimates`, `signonbehalf` permission modules.
 
 
 ## Actors
@@ -91,10 +91,10 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/appointment-series/:id/occurrences/cancel` | appointments:e | explicit | — | 1 |
 | POST | `/api/v1/appointment-series/:id/occurrences/skip` | appointments:e | explicit | — | 1 |
 | GET | `/api/v1/appointment-series/export` | appointments:? | generated | — | 1 |
-| GET | `/api/v1/appointments` | appointments:? | generated | — | 23 |
+| GET | `/api/v1/appointments` | appointments:? | generated | — | 25 |
 | POST | `/api/v1/appointments` | appointments:? | generated | — | 30 |
 | DELETE | `/api/v1/appointments/:id` | appointments:? | generated | — | 4 |
-| GET | `/api/v1/appointments/:id` | appointments:? | generated | — | 12 |
+| GET | `/api/v1/appointments/:id` | appointments:? | generated | — | 14 |
 | PATCH | `/api/v1/appointments/:id` | appointments:? | generated | — | 12 |
 | POST | `/api/v1/appointments/:id/arrive` | appointments:c | explicit | — | 1 |
 | GET | `/api/v1/appointments/:id/history` | appointments:v | explicit | — | 2 |
@@ -102,7 +102,8 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/appointments/:id/reminders` | appointments:c | explicit | — | 1 |
 | POST | `/api/v1/appointments/bulk-delete` | appointments:? | generated | — | 4 |
 | POST | `/api/v1/appointments/bulk-update` | appointments:? | generated | — | 4 |
-| GET | `/api/v1/appointments/export` | appointments:? | generated | — | 11 |
+| GET | `/api/v1/appointments/counts` | appointments:v | explicit | — | 13 |
+| GET | `/api/v1/appointments/export` | appointments:? | generated | — | 12 |
 | GET | `/api/v1/arrival-signoffs` | jobcards:? | generated | — | 2 |
 | GET | `/api/v1/arrival-signoffs/:id` | jobcards:? | generated | — | 1 |
 | GET | `/api/v1/arrival-signoffs/:id/history` | jobcards:v | explicit | — | **0** |
@@ -666,7 +667,7 @@ stateDiagram-v2
 
 ## Known gaps in this domain
 
-- **4 of 320 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
+- **4 of 321 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
 - **6 lifecycles (`reminderStatus`, `gatePassStatus`, `towProviderStatus`, `towTruckStatus`, `serviceBayStatus`, `vehicleChecklistStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
 - **9 of 16 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.
