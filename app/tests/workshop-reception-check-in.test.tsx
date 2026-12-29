@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { screen } from '@testing-library/react'
+import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { renderScreen } from './helpers/render'
 /* Static named import so the registry's component-test detector credits this
@@ -27,7 +27,7 @@ const { floor } = vi.hoisted(() => {
     customerName: 'Saad Al-Harbi',
     phone: null,
     vehicleId: null,
-    vehicleLabel: null,
+    vehicleLabel: 'Toyota Camry 2021',
     plate: 'RST 4821',
     reason: 'Brake noise at low speed',
     status: 'called',
@@ -72,6 +72,11 @@ describe('ReceptionQueue check-in', () => {
     await userEvent.click(await screen.findByRole('button', { name: /Start check-in/ }))
     expect(await screen.findByDisplayValue('Saad Al-Harbi')).toBeInTheDocument()
     expect(screen.getByDisplayValue('Brake noise at low speed')).toBeInTheDocument()
+    /* The plate and the car as the desk wrote them down (WF2). */
+    const form = screen.getByRole('dialog')
+    expect(within(form).getByDisplayValue('RST 4821')).toBeInTheDocument()
+    expect(within(form).getByDisplayValue('Camry')).toBeInTheDocument()
+    expect(within(form).getByDisplayValue('2021')).toBeInTheDocument()
   })
 
   it('offers the job card of a served visitor, and no check-in for them', async () => {

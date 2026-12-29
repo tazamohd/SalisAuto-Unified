@@ -12,7 +12,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-12-29
 
-1485 spec files containing 14176 test cases.
+1487 spec files containing 14190 test cases.
 
 ## What this document claims, and what it does not
 
@@ -22,7 +22,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
-| UNIT_OR_API | 1077 | 10409 | Handler behaviour, repository seam, presentation |
+| UNIT_OR_API | 1079 | 10423 | Handler behaviour, repository seam, presentation |
 | E2E | 171 | 1009 | Whole journeys through the browser, including content assertions |
 | FINANCIAL_INTEGRITY | 96 | 1031 | Money arithmetic, VAT, invoice and payment consistency |
 | CONTRACT | 71 | 796 | The shared rule functions both sides depend on |
@@ -35,8 +35,8 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Surface | Suites | Cases |
 | --- | --- | --- |
-| server | 508 | 6412 |
-| app | 732 | 6177 |
+| server | 509 | 6418 |
+| app | 733 | 6185 |
 | browser | 190 | 1141 |
 
 ## Suites
@@ -346,6 +346,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/component/board-page-phone.test.tsx` | UNIT_OR_API | 8 | — |
 | `app/tests/component/book-appointment-page.test.tsx` | UNIT_OR_API | 26 | owner, callcenter |
 | `app/tests/component/booking-availability.test.ts` | UNIT_OR_API | 11 | — |
+| `app/tests/component/booking-check-in.test.tsx` | UNIT_OR_API | 8 | frontdesk, callcenter |
 | `app/tests/component/booking-services.test.tsx` | UNIT_OR_API | 6 | manager, owner, advisor |
 | `app/tests/component/Button.test.tsx` | UNIT_OR_API | 6 | — |
 | `app/tests/component/call-center-logs.test.tsx` | UNIT_OR_API | 10 | callcenter, frontdesk, manager |
@@ -1081,6 +1082,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `server/tests/bank-match-receipt-regression.test.ts` | UNIT_OR_API | 3 | accountant |
 | `server/tests/bank-reconciliation.test.ts` | UNIT_OR_API | 24 | accountant, owner, frontdesk, test |
 | `server/tests/bi-reports.test.ts` | UNIT_OR_API | 29 | owner, test, accountant, technician, advisor, parts, customer |
+| `server/tests/booking-check-in.test.ts` | UNIT_OR_API | 6 | frontdesk, callcenter, technician |
 | `server/tests/branch-stock.test.ts` | UNIT_OR_API | 21 | owner, parts, supplier, customer |
 | `server/tests/branches-create.test.ts` | UNIT_OR_API | 10 | owner, parts, manager, advisor, technician, qc, accountant, hr, frontdesk, callcenter, procurement, customer, supplier |
 | `server/tests/brand-profile.test.ts` | UNIT_OR_API | 19 | owner, advisor, manager, technician, customer |
