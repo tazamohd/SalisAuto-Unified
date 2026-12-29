@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { screen } from '@testing-library/react'
+import { screen, waitFor } from '@testing-library/react'
 import { DashboardHome } from '@/screens/dashboard/DashboardHome'
 import { forEachLanguage, headingText, OWNER } from '../_helpers/renderScreen'
 
@@ -16,15 +16,16 @@ describe('DashboardHome', () => {
         expect(document.documentElement.dir, label).toBe(dir)
 
         /* Data from the `jobs` collection: the first job card's id in Recent
-         * Jobs, and the KPI the same collection drives — three of the five
-         * fixture jobs are neither completed nor delivered. */
+         * Jobs, and the KPI the same collection drives — four of the five
+         * fixture jobs are open, the completed one included until it is closed. */
         expect(await screen.findByText('A3F8B2C1'), label).toBeInTheDocument()
 
         /* The page's own heading, in the language under test. */
         expect(headingText(), label).toContain(t('Dashboard'))
 
         expect(screen.getAllByText(t('Jobs Today')).length, label).toBeGreaterThan(0)
-        expect(screen.getAllByText('3').length, label).toBeGreaterThan(0)
+        const open = screen.getByRole('link', { name: new RegExp(t('Jobs Today')) })
+        await waitFor(() => expect(open, label).toHaveTextContent('4'))
         expect(screen.getAllByText(t('Recent Jobs')).length, label).toBeGreaterThan(0)
 
         /* Nothing failed, and neither table is empty. */

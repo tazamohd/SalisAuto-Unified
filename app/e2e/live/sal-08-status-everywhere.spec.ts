@@ -55,7 +55,8 @@ test('SAL-08-live-stage-transition-updates-all-views', async ({ page, request, s
     }
   }
 
-  const views = async (status: 'Pending' | 'In Progress', stage: 'Check-In' | 'Inspection') => {
+  /* Every badge names the stage (W4); the board status is only stored. */
+  const views = async (stage: 'Check-In' | 'Inspection') => {
     const count = await report()
     await inApp(page, '/dashboard')
     await expect(tile('Check-In')).toContainText(String(count('checkin')))
@@ -64,16 +65,17 @@ test('SAL-08-live-stage-transition-updates-all-views', async ({ page, request, s
 
     await inApp(page, '/job-cards')
     await main.getByRole('searchbox').first().fill(job.id)
-    await expect(row).toContainText(status)
+    await expect(row).toContainText(stage)
 
     await inApp(page, `/job-card-detail?id=${job.id}`)
-    await expect(main.getByText(status, { exact: true }).first()).toBeVisible()
+    await expect(main.getByText(stage, { exact: true }).first()).toBeVisible()
+    await expect(main.getByText('In Progress', { exact: true })).toHaveCount(0)
     await expect(page.locator('[aria-current="step"]')).toContainText(stage)
   }
 
   await signIn(page, E2E_LOGIN.owner)
   const before = await report()
-  await views('Pending', 'Check-In')
+  await views('Check-In')
 
   await inApp(page, `/workshop-check-in?id=${job.id}`)
   await page.locator('#odometer').fill('48213')
@@ -85,5 +87,5 @@ test('SAL-08-live-stage-transition-updates-all-views', async ({ page, request, s
   const after = await report()
   expect(after('checkin')).toBe(before('checkin') - 1)
   expect(after('inspection')).toBe(before('inspection') + 1)
-  await views('In Progress', 'Inspection')
+  await views('Inspection')
 })

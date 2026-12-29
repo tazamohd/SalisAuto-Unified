@@ -2,7 +2,6 @@ import { useMemo } from 'react'
 import { useNavigate } from 'react-router'
 import { KpiCard, KpiGrid } from '@/components/ui/KpiCard'
 import { Card } from '@/components/ui/Card'
-import { StatusChip, toneOf } from '@/components/ui/StatusChip'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { DataTable, type Column } from '@/components/ui/DataTable'
 import { MobileCardHeader, MobileCardRow } from '@/components/shell/MobileShell'
@@ -12,6 +11,7 @@ import { usePreferences } from '@/providers/PreferencesProvider'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { useCollection } from '@/data/useCollection'
 import type { JobRow } from '@/screens/workshop/stages'
+import { StageBadge } from '@/screens/workshop/StageBadge'
 import { assignedFigure, useTechnicianJobSummary } from './technician-job-summary'
 
 type Job = JobRow
@@ -45,7 +45,7 @@ export function TechnicianPortalDashboard() {
     [jobs],
   )
 
-  const status = (j: Job) => <StatusChip tone={toneOf(j.st)}>{t((j.st ?? '').replace(/_/g, ' '))}</StatusChip>
+  const status = (j: Job) => <StageBadge job={j} />
 
   const columns: Column<Job>[] = [
     { header: 'Job Card', kind: 'id', cell: (j) => j.id },

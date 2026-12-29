@@ -14,7 +14,6 @@ import { Search } from '@/components/ui/Search'
 import { Select } from '@/components/ui/Select'
 import { PriorityBadge, ServiceBadge } from '@/components/ui/Badge'
 import { PipelineStrip } from '@/components/ui/PipelineStrip'
-import { StatusChip, toneOf } from '@/components/ui/StatusChip'
 import { MonoId } from '@/components/ui/MonoId'
 import { Money } from '@/components/ui/Money'
 import { PlateTag } from '@/components/ui/PlateTag'
@@ -29,16 +28,14 @@ import { MAX_PAGE_SIZE, useCollection, useWholeCollection } from '@/data/useColl
 import { jobTotalsApi, type JobTotal } from '@/data/repository'
 import { JobCardForm } from './JobCardForm'
 import { isUnlinked, UnlinkedMark } from './UnlinkedVehicle'
-import { BOARD_STATUSES, isJobStage, jobStatusFor, RAIL_STAGES, railIndexForJob, railLabelFor, type JobRow } from './stages'
+import { BOARD_STATUSES, COUNTED_STAGES, countedStageOf, isOpenJob, jobBadgeOrder, jobStatusFor, type JobRow } from './stages'
+import { StageBadge, StuckMark, useStuckJobs } from './StageBadge'
 
 /** The list's row. `JobRow` is `RowOf<'jobs'>` plus the fields the live
  *  server serves and the generated fixture row does not — `assignedTechId`
  *  among them, which is what the Technician column reads. Shared with the
  *  stage screens rather than redeclared here. */
 type Job = JobRow
-
-/** A card still on the workshop's books: not yet handed back, not cancelled. */
-const OPEN_STATUSES: ReadonlySet<string> = new Set(['pending', 'in_progress', 'completed'])
 
 const PAGE_SIZE = 25
 
@@ -54,7 +51,7 @@ const SORT_VALUES: Readonly<Record<string, (job: Job) => SortValue>> = {
   cust: (job) => job.cust,
   svc: (job) => job.svc,
   pr: (job) => PRIORITY_ORDER.indexOf(job.pr),
-  st: (job) => BOARD_STATUSES.findIndex((entry) => entry.id === jobStatusFor(job).key),
+  st: jobBadgeOrder,
 }
 
 /** Low to urgent, so sorting by priority follows urgency and not the alphabet. */
@@ -95,11 +92,11 @@ const PRIORITY_ORDER: readonly string[] = ['low', 'medium', 'high', 'urgent']
  *  the strip reads the list with every other filter applied, so a stage's
  *  number is the number of rows choosing it shows.
  *
- *  D2 · the six tiles are the workshop floor's own stages — the same six
- *  `GET /reports/workshop` counts for the dashboard (`jobs.byStage`). A card
- *  past the floor (`invoiced`/`closed`, or a delivered/cancelled row without
- *  a recorded stage) sits on no tile, so the strip and the dashboard cannot
- *  disagree about Delivery by counting a handed-back car. */
+ *  D2 · the tiles are the dashboard's own figures (`COUNTED_STAGES`): the six
+ *  workshop stages and the invoiced cards waiting to be closed, each counting
+ *  its stage only by the rule `GET /reports/workshop` counts with. Together
+ *  they are the open cards. A closed card sits on no tile and is listed by the
+ *  Delivered status; a cancelled one is counted at no stage. */
 export function JobCards() {
   const { t, language } = usePreferences()
   const { can, fieldHidden } = useSession()
@@ -107,7 +104,7 @@ export function JobCards() {
   const navigate = useNavigate()
   const [params, setParams] = useSearchParams()
   const requestedStage = params.get('stage')
-  const stageFilter = RAIL_STAGES.find((stage) => stage.id === requestedStage)?.id
+  const stageFilter = COUNTED_STAGES.find((stage) => stage.id === requestedStage)?.id
   /* The whole register, not its first page.
    *
    *  This screen paginates, exports and counts: the pager says how many cards
@@ -126,6 +123,7 @@ export function JobCards() {
     { pageSize: MAX_PAGE_SIZE },
     { enabled: can('technicians', 'v') },
   )
+  const stuck = useStuckJobs()
   const [query, setQuery] = useState('')
   const [creating, setCreating] = useState(false)
   const [showFilters, setShowFilters] = useState(false)
@@ -221,20 +219,19 @@ export function JobCards() {
     return result
   }, [rows, query, activeFilters, techFilter, period, status])
 
-  const stageIndex = stageFilter ? RAIL_STAGES.findIndex((stage) => stage.id === stageFilter) : -1
   const filtered = useMemo(() => {
-    const kept = stageIndex < 0 ? [...narrowed] : narrowed.filter((job) => railIndexForJob(job) === stageIndex)
+    const kept = stageFilter ? narrowed.filter((job) => countedStageOf(job) === stageFilter) : [...narrowed]
     const value = sort ? SORT_VALUES[sort.key] : undefined
     const newestFirst = (a: Job, b: Job) => (b._createdAt ?? '').localeCompare(a._createdAt ?? '')
     if (!sort || !value) return kept.sort(newestFirst)
     const factor = sort.direction === 'ascending' ? 1 : -1
     return kept.sort((a, b) => factor * compareValues(value(a), value(b), language) || newestFirst(a, b))
-  }, [narrowed, stageIndex, sort, language])
+  }, [narrowed, stageFilter, sort, language])
   /* One count per stage, over the same narrowed list the rows come from. */
-  const pipelineStages = RAIL_STAGES.map((stage, index) => ({
+  const pipelineStages = COUNTED_STAGES.map((stage, index) => ({
     ...stage,
-    count: narrowed.filter((job) => railIndexForJob(job) === index).length,
-    icon: ['LogIn', 'ClipboardCheck', 'FileText', 'Wrench', 'ShieldCheck', 'Car'][index] ?? 'Circle',
+    count: narrowed.filter((job) => countedStageOf(job) === stage.id).length,
+    icon: ['LogIn', 'ClipboardCheck', 'FileText', 'Wrench', 'ShieldCheck', 'Car', 'Receipt'][index] ?? 'Circle',
   }))
   const selectStage = (id: string) => {
     const next = new URLSearchParams(params)
@@ -289,7 +286,7 @@ export function JobCards() {
       if (customer._id && customer.phone) phoneOf.set(customer._id, customer.phone)
     }
   }
-  const openCount = rows.filter((job) => OPEN_STATUSES.has(jobStatusFor(job).key)).length
+  const openCount = rows.filter(isOpenJob).length
   const filtering = Boolean(query.trim() || activeFilters.length || techFilter || period !== 'any' || status !== 'all' || stageFilter)
 
   function pickStatus(next: string) {
@@ -393,8 +390,8 @@ export function JobCards() {
       header: 'Status',
       cell: (job) => (
         <span className="flex flex-col items-start gap-1">
-          <StatusChip tone={toneOf(jobStatusFor(job).key)}>{t(jobStatusFor(job).label)}</StatusChip>
-          {stageNote(job)}
+          <StageBadge job={job} />
+          <StuckMark stuck={stuck.of(job)} />
         </span>
       ),
       sortKey: 'st',
@@ -413,13 +410,6 @@ export function JobCards() {
         ]
       : []),
   ]
-
-  /** Where the work is, under the chip: "In Progress" covers four stages, and
-   *  the other statuses already name theirs. */
-  function stageNote(job: Job) {
-    if (jobStatusFor(job).key !== 'in_progress' || !isJobStage(job.stage)) return null
-    return <span className="whitespace-nowrap text-xs text-muted">{t(railLabelFor(job.stage))}</span>
-  }
 
   /** One job's total, or why there is none. */
   function totalCell(job: Job) {
@@ -615,7 +605,7 @@ export function JobCards() {
                   leading={isUnlinked(job) ? <MonoId id={job.id} to={jobCardRoute(job.id)} /> : undefined}
                   title={job.id}
                   code
-                  trailing={<StatusChip tone={toneOf(jobStatusFor(job).key)}>{t(jobStatusFor(job).label)}</StatusChip>}
+                  trailing={<StageBadge job={job} />}
                 />
                 <div className="flex items-center justify-between gap-2">
                   <span className="min-w-0 font-semibold text-heading">{job.cust}</span>
@@ -624,6 +614,7 @@ export function JobCards() {
                 <MobileCardRow>{job.veh}</MobileCardRow>
                 <UnlinkedMark job={job} />
                 <div className="flex flex-wrap items-center gap-2">
+                  <StuckMark stuck={stuck.of(job)} />
                   <ServiceBadge value={job.svc} label={t((job.svc ?? '').replace(/_/g, ' '))} />
                   <PriorityBadge value={job.pr} label={t(job.pr)} />
                   {techName(job.assignedTechId) ? (

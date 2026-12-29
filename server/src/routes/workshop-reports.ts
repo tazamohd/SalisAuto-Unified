@@ -9,6 +9,7 @@
  *
  *  What it computes:
  *   - job counts by status, by stage, and the service mix, over `job_cards`;
+ *   - the cards at the estimate stage, split by who they wait for;
  *   - the QC pass rate, read from the audit trail — a `qc → delivery` transition
  *     is a pass, any other move out of `qc` (sent back to repair) is a rework;
  *   - bay time, from the booked appointment durations;
@@ -31,7 +32,7 @@ import type { FastifyInstance } from 'fastify'
 import { fieldHidden } from '@salis/contract'
 import { withTenant } from '../db/tenant'
 import { principalOf } from '../http/context'
-import { requirePermission } from '../security/permissions'
+import { hasPermission, requirePermission } from '../security/permissions'
 import * as workshopReports from '../modules/workshop-reports/workshop-reports.service'
 import type { Database } from '../db/client'
 import type { Env } from '../env'
@@ -50,7 +51,10 @@ export function registerWorkshopReportRoutes(app: FastifyInstance, deps: Worksho
 
     const pricesVisible = !fieldHidden('Estimate prices', principal.role)
     return withTenant(deps.db, principal, (tx) =>
-      workshopReports.buildWorkshopReport(tx, deps.env.VAT_RATE_BPS, pricesVisible),
+      workshopReports.buildWorkshopReport(tx, deps.env.VAT_RATE_BPS, {
+        pricesVisible,
+        estimatesVisible: hasPermission(principal, 'estimates', 'v'),
+      }),
     )
   })
 }
