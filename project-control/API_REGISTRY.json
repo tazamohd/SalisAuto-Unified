@@ -9,14 +9,14 @@
   ],
   "handEdit": "Never. Edit the source, then regenerate.",
   "totals": {
-    "endpoints": 1701,
+    "endpoints": 1702,
     "generated": 773,
-    "explicit": 928,
+    "explicit": 929,
     "unauthenticated": 37,
-    "withPermissionGuard": 1582,
+    "withPermissionGuard": 1583,
     "withOtherNamedGuard": 26,
     "idempotent": 22,
-    "withTests": 1697
+    "withTests": 1698
   },
   "collections": [
     {
@@ -1224,6 +1224,7 @@
       "bespoke": false,
       "deletable": true,
       "contracts": [
+        "invoice.buyerAddress",
         "invoice.zatcaProfile",
         "invoice.zatcaStatus",
         "partner.isCorporateCustomerKind"
@@ -31197,7 +31198,9 @@
       "validates": true,
       "contracts": [
         "estimate.EstimateRow",
+        "invoice.BuyerAddress",
         "invoice.INVOICE_JOB_RELEASED_STATUSES",
+        "invoice.InvoiceBuyerDefault",
         "invoice.InvoiceRow",
         "invoice.buyerAddress"
       ],
@@ -31219,7 +31222,9 @@
         "TS-SERVER-TESTS-PROMOTIONS-TEST-TS",
         "TS-SERVER-TESTS-PROOF-ACTIONS-1-TEST-TS",
         "TS-SERVER-TESTS-VIDEO-ESTIMATES-TEST-TS",
-        "TS-SERVER-TESTS-WORKSHOP-FULL-FLOW-TEST-TS"
+        "TS-SERVER-TESTS-WORKSHOP-FULL-FLOW-TEST-TS",
+        "TS-SERVER-TESTS-ZATCA-COMPANY-INVOICE-TEST-TS",
+        "TS-SERVER-TESTS-ZATCA-REJECTED-INVOICE-TEST-TS"
       ]
     },
     {
@@ -38431,6 +38436,7 @@
       "kind": "GENERATED",
       "domain": "invoices",
       "contracts": [
+        "invoice.buyerAddress",
         "invoice.zatcaProfile",
         "invoice.zatcaStatus",
         "partner.isCorporateCustomerKind"
@@ -38528,7 +38534,9 @@
       "validates": true,
       "contracts": [
         "estimate.EstimateRow",
+        "invoice.BuyerAddress",
         "invoice.INVOICE_JOB_RELEASED_STATUSES",
+        "invoice.InvoiceBuyerDefault",
         "invoice.InvoiceCreate",
         "invoice.InvoiceRow",
         "invoice.buyerAddress",
@@ -38578,6 +38586,7 @@
         "TS-SERVER-TESTS-GATE-PASS-ON-ACCOUNT-TEST-TS",
         "TS-SERVER-TESTS-GATE-PASS-PAYMENT-TEST-TS",
         "TS-SERVER-TESTS-GOLDEN-PATH-1-MONEY-TEST-TS",
+        "TS-SERVER-TESTS-INVOICE-BUYER-DEFAULT-TEST-TS",
         "TS-SERVER-TESTS-INVOICE-CORRECTNESS-TEST-TS",
         "TS-SERVER-TESTS-INVOICE-DEFAULT-DUE-DATE-TEST-TS",
         "TS-SERVER-TESTS-INVOICE-ESTIMATE-LINK-TEST-TS",
@@ -38621,6 +38630,7 @@
         "TS-SERVER-TESTS-VEHICLE-HISTORY-SHARE-TEST-TS",
         "TS-SERVER-TESTS-VEHICLE-PARTIES-TEST-TS",
         "TS-SERVER-TESTS-WRITES-TEST-TS",
+        "TS-SERVER-TESTS-ZATCA-COMPANY-INVOICE-TEST-TS",
         "TS-SERVER-TESTS-ZATCA-E2E-TEST-TS",
         "TS-SERVER-TESTS-ZATCA-QR-TEST-TS",
         "TS-SERVER-TESTS-ZATCA-TAX-MODE-BOUNDARY-TEST-TS"
@@ -38634,6 +38644,7 @@
       "kind": "GENERATED",
       "domain": "invoices",
       "contracts": [
+        "invoice.buyerAddress",
         "invoice.zatcaProfile",
         "invoice.zatcaStatus",
         "partner.isCorporateCustomerKind"
@@ -38688,6 +38699,7 @@
         "TS-SERVER-TESTS-GATE-PASS-ON-ACCOUNT-TEST-TS",
         "TS-SERVER-TESTS-GATE-PASS-PAYMENT-TEST-TS",
         "TS-SERVER-TESTS-GOLDEN-PATH-1-MONEY-TEST-TS",
+        "TS-SERVER-TESTS-INVOICE-BUYER-DEFAULT-TEST-TS",
         "TS-SERVER-TESTS-INVOICE-CORRECTNESS-TEST-TS",
         "TS-SERVER-TESTS-INVOICE-DEFAULT-DUE-DATE-TEST-TS",
         "TS-SERVER-TESTS-INVOICE-ESTIMATE-LINK-TEST-TS",
@@ -38706,8 +38718,10 @@
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-07-TEST-TS",
         "TS-SERVER-TESTS-STAGE-GATES-TEST-TS",
         "TS-SERVER-TESTS-WORKSHOP-FULL-FLOW-TEST-TS",
+        "TS-SERVER-TESTS-ZATCA-COMPANY-INVOICE-TEST-TS",
         "TS-SERVER-TESTS-ZATCA-E2E-TEST-TS",
-        "TS-SERVER-TESTS-ZATCA-QR-TEST-TS"
+        "TS-SERVER-TESTS-ZATCA-QR-TEST-TS",
+        "TS-SERVER-TESTS-ZATCA-REJECTED-INVOICE-TEST-TS"
       ]
     },
     {
@@ -38751,6 +38765,7 @@
         "TS-SERVER-TESTS-CUSTOMER-SELF-SCOPE-TEST-TS",
         "TS-SERVER-TESTS-FINANCE-PERIOD-CONSISTENCY-TEST-TS",
         "TS-SERVER-TESTS-FINANCE-REPORTS-TEST-TS",
+        "TS-SERVER-TESTS-INVOICE-BUYER-DEFAULT-TEST-TS",
         "TS-SERVER-TESTS-INVOICE-CORRECTNESS-TEST-TS",
         "TS-SERVER-TESTS-INVOICE-ESTIMATE-LINK-TEST-TS",
         "TS-SERVER-TESTS-INVOICE-JOB-CARD-ONCE-TEST-TS",
@@ -38763,6 +38778,7 @@
         "TS-SERVER-TESTS-PROOF-ACTIONS-1-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-07-TEST-TS",
         "TS-SERVER-TESTS-VAT-RETURN-TOTALS-TEST-TS",
+        "TS-SERVER-TESTS-ZATCA-COMPANY-INVOICE-TEST-TS",
         "TS-SERVER-TESTS-ZATCA-E2E-TEST-TS"
       ]
     },
@@ -39106,6 +39122,7 @@
       "transactional": false,
       "validates": false,
       "contracts": [
+        "invoice.buyerAddress",
         "invoice.zatcaProfile",
         "invoice.zatcaStatus",
         "partner.isCorporateCustomerKind"
@@ -39174,6 +39191,7 @@
         "TS-SERVER-TESTS-GATE-PASS-ON-ACCOUNT-TEST-TS",
         "TS-SERVER-TESTS-GATE-PASS-PAYMENT-TEST-TS",
         "TS-SERVER-TESTS-GOLDEN-PATH-1-MONEY-TEST-TS",
+        "TS-SERVER-TESTS-INVOICE-BUYER-DEFAULT-TEST-TS",
         "TS-SERVER-TESTS-INVOICE-CORRECTNESS-TEST-TS",
         "TS-SERVER-TESTS-INVOICE-DEFAULT-DUE-DATE-TEST-TS",
         "TS-SERVER-TESTS-INVOICE-ESTIMATE-LINK-TEST-TS",
@@ -39211,8 +39229,10 @@
         "TS-SERVER-TESTS-VEHICLE-HISTORY-SHARE-TEST-TS",
         "TS-SERVER-TESTS-WORKSHOP-FULL-FLOW-TEST-TS",
         "TS-SERVER-TESTS-WRITES-TEST-TS",
+        "TS-SERVER-TESTS-ZATCA-COMPANY-INVOICE-TEST-TS",
         "TS-SERVER-TESTS-ZATCA-E2E-TEST-TS",
         "TS-SERVER-TESTS-ZATCA-QR-TEST-TS",
+        "TS-SERVER-TESTS-ZATCA-REJECTED-INVOICE-TEST-TS",
         "TS-SERVER-TESTS-ZATCA-TAX-MODE-BOUNDARY-TEST-TS"
       ]
     },
@@ -39373,6 +39393,69 @@
       ]
     },
     {
+      "id": "API-GET-INVOICES-DEFAULT-BUYER",
+      "method": "GET",
+      "path": "/api/v1/invoices/default-buyer",
+      "source": "server/src/routes/invoices.ts",
+      "kind": "EXPLICIT",
+      "domain": "invoices",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "invoices",
+      "permissionAction": "c",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "invoices",
+          "action": "c"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": true,
+      "contracts": [
+        "invoice.InvoiceBuyerDefault",
+        "invoice.invoiceBuyerDefaultQuery"
+      ],
+      "capability": "CAP-BILLING",
+      "tests": [
+        "TS-APP-E2E-LIVE-INVOICE-PAID-SPEC-TS",
+        "TS-APP-E2E-LIVE-JOURNEY-FULL-SPEC-TS",
+        "TS-SERVER-TESTS-ACCOUNT-PAYMENTS-TEST-TS",
+        "TS-SERVER-TESTS-ADVERSARIAL-SWEEP-TEST-TS",
+        "TS-SERVER-TESTS-API-TEST-TS",
+        "TS-SERVER-TESTS-CREDIT-NOTES-TEST-TS",
+        "TS-SERVER-TESTS-CUSTOMER-EVERY-BRANCH-TEST-TS",
+        "TS-SERVER-TESTS-CUSTOMER-SELF-SCOPE-TEST-TS",
+        "TS-SERVER-TESTS-ESTIMATE-APPROVAL-JOURNEY-TEST-TS",
+        "TS-SERVER-TESTS-FINANCE-PERIOD-CONSISTENCY-TEST-TS",
+        "TS-SERVER-TESTS-GATE-PASS-ON-ACCOUNT-TEST-TS",
+        "TS-SERVER-TESTS-GATE-PASS-PAYMENT-TEST-TS",
+        "TS-SERVER-TESTS-GOLDEN-PATH-1-MONEY-TEST-TS",
+        "TS-SERVER-TESTS-INVOICE-BUYER-DEFAULT-TEST-TS",
+        "TS-SERVER-TESTS-INVOICE-CORRECTNESS-TEST-TS",
+        "TS-SERVER-TESTS-INVOICE-ESTIMATE-LINK-TEST-TS",
+        "TS-SERVER-TESTS-INVOICE-MOVES-TEST-TS",
+        "TS-SERVER-TESTS-INVOICE-OUTSTANDING-OVERDUE-TEST-TS",
+        "TS-SERVER-TESTS-INVOICE-PAYMENT-FLOW-TEST-TS",
+        "TS-SERVER-TESTS-INVOICE-SUMMARY-ROLLUP-TEST-TS",
+        "TS-SERVER-TESTS-ISOLATION-TEST-TS",
+        "TS-SERVER-TESTS-MONEY-TRANSITIONS-TEST-TS",
+        "TS-SERVER-TESTS-PAYMENT-IDEMPOTENCY-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-ACTIONS-1-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-07-TEST-TS",
+        "TS-SERVER-TESTS-STAGE-GATES-TEST-TS",
+        "TS-SERVER-TESTS-WORKSHOP-FULL-FLOW-TEST-TS",
+        "TS-SERVER-TESTS-ZATCA-COMPANY-INVOICE-TEST-TS",
+        "TS-SERVER-TESTS-ZATCA-QR-TEST-TS",
+        "TS-SERVER-TESTS-ZATCA-REJECTED-INVOICE-TEST-TS"
+      ]
+    },
+    {
       "id": "API-GET-INVOICES-DEFAULT-DUE-DATE",
       "method": "GET",
       "path": "/api/v1/invoices/default-due-date",
@@ -39433,8 +39516,10 @@
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-07-TEST-TS",
         "TS-SERVER-TESTS-STAGE-GATES-TEST-TS",
         "TS-SERVER-TESTS-WORKSHOP-FULL-FLOW-TEST-TS",
+        "TS-SERVER-TESTS-ZATCA-COMPANY-INVOICE-TEST-TS",
         "TS-SERVER-TESTS-ZATCA-E2E-TEST-TS",
-        "TS-SERVER-TESTS-ZATCA-QR-TEST-TS"
+        "TS-SERVER-TESTS-ZATCA-QR-TEST-TS",
+        "TS-SERVER-TESTS-ZATCA-REJECTED-INVOICE-TEST-TS"
       ]
     },
     {
@@ -39445,6 +39530,7 @@
       "kind": "GENERATED",
       "domain": "invoices",
       "contracts": [
+        "invoice.buyerAddress",
         "invoice.zatcaProfile",
         "invoice.zatcaStatus",
         "partner.isCorporateCustomerKind"
@@ -39508,7 +39594,9 @@
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-07-TEST-TS",
         "TS-SERVER-TESTS-STAGE-GATES-TEST-TS",
         "TS-SERVER-TESTS-WORKSHOP-FULL-FLOW-TEST-TS",
-        "TS-SERVER-TESTS-ZATCA-QR-TEST-TS"
+        "TS-SERVER-TESTS-ZATCA-COMPANY-INVOICE-TEST-TS",
+        "TS-SERVER-TESTS-ZATCA-QR-TEST-TS",
+        "TS-SERVER-TESTS-ZATCA-REJECTED-INVOICE-TEST-TS"
       ]
     },
     {
@@ -39573,7 +39661,9 @@
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-07-TEST-TS",
         "TS-SERVER-TESTS-STAGE-GATES-TEST-TS",
         "TS-SERVER-TESTS-WORKSHOP-FULL-FLOW-TEST-TS",
-        "TS-SERVER-TESTS-ZATCA-QR-TEST-TS"
+        "TS-SERVER-TESTS-ZATCA-COMPANY-INVOICE-TEST-TS",
+        "TS-SERVER-TESTS-ZATCA-QR-TEST-TS",
+        "TS-SERVER-TESTS-ZATCA-REJECTED-INVOICE-TEST-TS"
       ]
     },
     {
@@ -72727,7 +72817,8 @@
       ],
       "capability": "CAP-BILLING",
       "tests": [
-        "TS-SERVER-TESTS-ZATCA-E2E-TEST-TS"
+        "TS-SERVER-TESTS-ZATCA-E2E-TEST-TS",
+        "TS-SERVER-TESTS-ZATCA-REJECTED-INVOICE-TEST-TS"
       ]
     },
     {
