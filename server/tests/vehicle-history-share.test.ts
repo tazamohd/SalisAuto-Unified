@@ -11,6 +11,7 @@ import { loadEnv } from '../src/env'
 import { startHarness, type Harness } from './harness'
 
 let h: Harness
+let customerId: string
 
 function req(method: 'GET' | 'POST', url: string, bearer: string | null, body?: unknown) {
   return h.app.inject({
@@ -26,6 +27,9 @@ function req(method: 'GET' | 'POST', url: string, bearer: string | null, body?: 
 
 beforeAll(async () => {
   h = await startHarness()
+  const customer = await req('POST', '/customers', await h.token('manager'), { name: 'History Owner', phone: '+966 50 450 1000' })
+  expect(customer.statusCode, customer.body).toBe(201)
+  customerId = (customer.json() as { _id: string })._id
 }, 120_000)
 
 afterAll(async () => {
@@ -35,7 +39,7 @@ afterAll(async () => {
 describe('vehicle service history share', () => {
   it('opens through its link without a login, and stops once revoked', async () => {
     const manager = await h.token('manager')
-    const vehicle = await req('POST', '/vehicles', manager, { plate: 'VHS 4501', makeModel: 'Toyota Camry 2022' })
+    const vehicle = await req('POST', '/vehicles', manager, { plate: 'VHS 4501', makeModel: 'Toyota Camry 2022', customerId })
     expect(vehicle.statusCode, vehicle.body).toBe(201)
     const vehicleId = (vehicle.json() as { _id: string })._id
 
@@ -74,7 +78,7 @@ describe('vehicle service history share', () => {
      * price the garage never charged. */
     const manager = await h.token('manager')
     const accountant = await h.token('accountant')
-    const vehicle = await req('POST', '/vehicles', manager, { plate: 'VHS 4502', makeModel: 'Nissan Patrol 2021' })
+    const vehicle = await req('POST', '/vehicles', manager, { plate: 'VHS 4502', makeModel: 'Nissan Patrol 2021', customerId })
     expect(vehicle.statusCode, vehicle.body).toBe(201)
     const vehicleId = (vehicle.json() as { _id: string })._id
 

@@ -28,6 +28,7 @@ import { ErrorState } from '@/components/ui/States'
 import { MAX_PAGE_SIZE, useCollection, useWholeCollection } from '@/data/useCollection'
 import { jobTotalsApi, type JobTotal } from '@/data/repository'
 import { JobCardForm } from './JobCardForm'
+import { isUnlinked, UnlinkedMark } from './UnlinkedVehicle'
 import { BOARD_STATUSES, isJobStage, jobStatusFor, RAIL_STAGES, railIndexForJob, railLabelFor, type JobRow } from './stages'
 
 /** The list's row. `JobRow` is `RowOf<'jobs'>` plus the fields the live
@@ -371,6 +372,7 @@ export function JobCards() {
         <span className="flex flex-col items-start gap-1">
           <span>{job.veh}</span>
           {job.plate ? <PlateTag plate={job.plate} /> : null}
+          <UnlinkedMark job={job} />
         </span>
       ),
     },
@@ -608,6 +610,9 @@ export function JobCards() {
             mobileCard={(job) => (
               <>
                 <MobileCardHeader
+                  /* With a link inside, the card is no button: its code is
+                   * then the way in for a keyboard. */
+                  leading={isUnlinked(job) ? <MonoId id={job.id} to={jobCardRoute(job.id)} /> : undefined}
                   title={job.id}
                   code
                   trailing={<StatusChip tone={toneOf(jobStatusFor(job).key)}>{t(jobStatusFor(job).label)}</StatusChip>}
@@ -617,6 +622,7 @@ export function JobCards() {
                   {job.plate ? <PlateTag plate={job.plate} className="flex-shrink-0" /> : null}
                 </div>
                 <MobileCardRow>{job.veh}</MobileCardRow>
+                <UnlinkedMark job={job} />
                 <div className="flex flex-wrap items-center gap-2">
                   <ServiceBadge value={job.svc} label={t((job.svc ?? '').replace(/_/g, ' '))} />
                   <PriorityBadge value={job.pr} label={t(job.pr)} />

@@ -3,7 +3,7 @@ import { act, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import type { VehicleRegisterFacts, VehicleRegisterFigures } from '@contract'
 import { setViewportWidth } from '@/test-setup'
-import { renderWithProviders } from '../helpers/render'
+import { arabic, renderWithProviders } from '../helpers/render'
 
 /** The Vehicles list with a server behind it (BOARD-013): what a row says about
  *  a car, the views and figures built on it, and what a role may not see. The
@@ -49,7 +49,7 @@ const car = (n: number, plate: string, facts: Partial<VehicleRegisterFacts> = {}
   mileageKm: 84_400,
   last: 'an old label',
   status: 'active',
-  customerId: null,
+  customerId: `C${n}`,
   vin: null,
   facts: { ...NOTHING, ...facts },
   ...row,
@@ -62,6 +62,7 @@ const FIGURES: VehicleRegisterFigures = {
   inactive: 9,
   fleet: 412,
   individuals: 2692,
+  ownerless: 7,
   inShop: 24,
   inBay: 10,
   serviceDue: 214,
@@ -133,11 +134,11 @@ describe('Vehicles with a server: the row', () => {
 
   it('falls back to the recorded status when the shop is not theirs to see', async () => {
     h.rows = [car(1, 'RUH 1001', { fleet: null, inShop: null, waitingForParts: null }, { status: 'service' })]
-    h.figures = { ...FIGURES, fleet: null, individuals: null, inShop: null, inBay: null }
+    h.figures = { ...FIGURES, fleet: null, individuals: null, ownerless: null, inShop: null, inBay: null }
     show('/vehicles?view=shop', 'technician')
     expect(within(await rowOf('RUH 1001')).getByText('In Service')).toBeInTheDocument()
     await screen.findByRole('radio', { name: 'All (3,104)' })
-    expect(screen.queryByRole('radio', { name: /^(In shop|Fleet)/ })).toBeNull()
+    expect(screen.queryByRole('radio', { name: /^(In shop|Fleet|No owner)/ })).toBeNull()
     expect(screen.queryByRole('group', { name: 'In shop now' })).toBeNull()
     expect(h.calls.map((call) => call.view)).toEqual(['all'])
   })
@@ -197,5 +198,41 @@ describe('Vehicles with a server: adding one', () => {
     expect(screen.getByText('~600 km')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'New customer & vehicle' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Add New Vehicle' })).toBeInTheDocument()
+  })
+})
+
+describe('Vehicles with a server: cars without an owner', () => {
+  const ownerless = [
+    car(1, 'RUH 1001', {}, { owner: '', customerId: null }),
+    car(2, 'RUH 1002', {}, { owner: 'Typed Name', customerId: null }),
+    car(3, 'RUH 1003'),
+  ]
+
+  it('says so on the row, with the name that was typed for it, and only there', async () => {
+    h.rows = ownerless
+    show()
+    expect(within(await rowOf('RUH 1001')).getByText('No owner on record')).toBeInTheDocument()
+    const typed = await rowOf('RUH 1002')
+    expect(within(typed).getByText('No owner on record')).toBeInTheDocument()
+    expect(within(typed).getByText('Typed Name')).toBeInTheDocument()
+    const owned = await rowOf('RUH 1003')
+    expect(owned).toHaveTextContent('Owner 3')
+    expect(owned).not.toHaveTextContent('No owner on record')
+  })
+
+  it('filters for them, and says how many are left', async () => {
+    const user = userEvent.setup()
+    show()
+    await user.click(await screen.findByRole('radio', { name: 'No owner on record (7)' }))
+    await waitFor(() => expect(h.calls.at(-1)).toMatchObject({ view: 'ownerless', page: 1 }))
+  })
+
+  it('says it on the phone card in Arabic too', async () => {
+    act(() => setViewportWidth(390))
+    h.rows = ownerless.slice(1, 2)
+    renderWithProviders(<Vehicles />, { role: 'owner', route: '/vehicles', language: 'ar' })
+    expect(await screen.findByText('Typed Name')).toBeInTheDocument()
+    expect(screen.getByText(arabic('No owner on record'))).toBeInTheDocument()
+    expect(screen.getByRole('radio', { name: new RegExp(arabic('No owner on record')) })).toBeInTheDocument()
   })
 })

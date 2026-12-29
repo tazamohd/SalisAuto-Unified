@@ -11,7 +11,7 @@ import { vehicleRow } from './vehicle'
  *  that has already lapsed counts too. */
 export const PAPER_EXPIRY_DAYS = 30
 
-export const vehicleRegisterView = z.enum(['all', 'shop', 'due', 'papers', 'fleet', 'inactive'])
+export const vehicleRegisterView = z.enum(['all', 'shop', 'due', 'papers', 'fleet', 'inactive', 'ownerless'])
 export type VehicleRegisterView = z.infer<typeof vehicleRegisterView>
 
 export const vehicleRegisterQuery = z
@@ -74,6 +74,8 @@ export interface VehicleRegisterFigures {
   /** Vehicles of corporate customers, and of everybody else. */
   fleet: number | null
   individuals: number | null
+  /** Vehicles with no customer recorded as their owner. */
+  ownerless: number | null
   inShop: number | null
   /** Of those in the shop, the ones standing in a service bay. */
   inBay: number | null

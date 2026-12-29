@@ -15,6 +15,7 @@ import { ulid } from 'ulid'
 import { computeInvoiceTotals } from '@salis/contract/rules'
 import type { MessagingDispatch, MessagingTransport } from '../src/integrations/messaging'
 import { startHarness, type Harness } from './harness'
+import { testPlate } from './plates'
 
 const sent: MessagingDispatch[] = []
 const transport: MessagingTransport = {
@@ -58,7 +59,7 @@ async function estimateOnCard(customerId: string | null): Promise<{ estimateId: 
   const job = await send('POST', '/jobs', {
     ...(customerId ? { customerId } : {}),
     customerName: 'Link customer',
-    vehicleLabel: 'Toyota Camry 2022',
+    vehiclePlate: testPlate(), vehicleLabel: 'Toyota Camry 2022',
     service: 'repair',
   })
   expect(job.statusCode, job.body).toBe(201)

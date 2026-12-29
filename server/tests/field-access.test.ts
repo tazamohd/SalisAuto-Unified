@@ -13,6 +13,7 @@ import { sql } from 'drizzle-orm'
 import type { RoleId } from '@salis/contract'
 import { withAuthPlane } from '../src/auth/context'
 import { SEED, startHarness, type Harness } from './harness'
+import { testPlate } from './plates'
 
 let harness: Harness
 let owner: string
@@ -291,7 +292,7 @@ describe('parts · a technician is given no price', () => {
   it('in a diagnostic report’s parts, a damage draft or a recommendation', async () => {
     const opened = await call('POST', '/jobs', owner, {
       customerName: 'Field Access',
-      vehicleLabel: 'Toyota Camry',
+      vehiclePlate: testPlate(), vehicleLabel: 'Toyota Camry',
       service: 'repair',
       assignedTechId: await ownTechnicianId(),
     })
@@ -365,7 +366,7 @@ describe('a technician is given no price from the rest of the job', () => {
     technician = await harness.token('technician', { sub: SEED.techUserId })
     const opened = await call('POST', '/jobs', owner, {
       customerName: 'Price Leak',
-      vehicleLabel: 'Kia Cerato',
+      vehiclePlate: testPlate(), vehicleLabel: 'Kia Cerato',
       service: 'repair',
       assignedTechId: await ownTechnicianId(),
     })

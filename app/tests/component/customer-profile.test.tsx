@@ -295,7 +295,7 @@ describe('CustomerDetail — actions for this customer', () => {
     open()
     await userEvent.click(await screen.findByRole('button', { name: /New job card/ }))
     const dialog = await screen.findByRole('dialog')
-    expect(within(dialog).getByDisplayValue('Ahmed Al-Rashid')).toBeInTheDocument()
+    expect(within(dialog).getByRole('textbox', { name: /^Customer/ })).toHaveValue('Ahmed Al-Rashid')
   })
 
   it('adds a vehicle as theirs', async () => {

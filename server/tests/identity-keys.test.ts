@@ -29,6 +29,7 @@ import { PHONE_CASES, PLATE_CASES, SKU_CASES } from '../../packages/contract/tes
 import { systemPrincipal, withTenant } from '../src/db/tenant'
 import { resolveJobVehicle } from '../src/vehicle-registry'
 import { SEED, startHarness, type Harness } from './harness'
+import { testPlate } from './plates'
 
 let h: Harness
 let admin: postgres.Sql
@@ -109,16 +110,19 @@ describe('unique per tenant on the key', () => {
   it('refuses a plate typed in another case or spacing, and frees a deleted car’s plate', async () => {
     const owner = await h.token('owner')
     const plate = freshPlate()
-    const first = await req('POST', '/vehicles', owner, { plate, makeModel: 'Toyota Camry 2022' })
+    const holder = await req('POST', '/customers', owner, { name: 'Plate Holder', phone: localMobile() })
+    expect(holder.statusCode, holder.body).toBe(201)
+    const customerId = (holder.json() as { _id: string })._id
+    const first = await req('POST', '/vehicles', owner, { plate, makeModel: 'Toyota Camry 2022', customerId })
     expect(first.statusCode, first.body).toBe(201)
 
-    const again = await req('POST', '/vehicles', owner, { plate: plate.toLowerCase().replace(' ', '-'), makeModel: 'Toyota Camry' })
+    const again = await req('POST', '/vehicles', owner, { plate: plate.toLowerCase().replace(' ', '-'), makeModel: 'Toyota Camry', customerId })
     expect(again.statusCode, again.body).toBe(409)
     expect(errorOf(again).field).toBe('plate')
 
     const removed = await req('DELETE', `/vehicles/${(first.json() as { _id: string })._id}`, owner)
     expect([200, 204]).toContain(removed.statusCode)
-    const reRegistered = await req('POST', '/vehicles', owner, { plate: plate.replace(' ', ''), makeModel: 'Toyota Camry 2022' })
+    const reRegistered = await req('POST', '/vehicles', owner, { plate: plate.replace(' ', ''), makeModel: 'Toyota Camry 2022', customerId })
     expect(reRegistered.statusCode, reRegistered.body).toBe(201)
   })
 
@@ -146,6 +150,14 @@ describe('unique per tenant on the key', () => {
   })
 })
 
+/** A car already on file with no owner, as they were saved before staff were
+ *  asked for one (audit C7). */
+async function ownerlessCar(plate: string, makeModel: string, branchId: string = SEED.mainBranchId, orgId: string = SEED.orgId): Promise<string> {
+  const id = ulid()
+  await admin`insert into vehicles (id, org_id, branch_id, plate, make_model) values (${id}, ${orgId}, ${branchId}, ${plate}, ${makeModel})`
+  return id
+}
+
 describe('job cards link to the vehicle register', () => {
   async function customer(bearer: string): Promise<{ id: string; name: string }> {
     const response = await req('POST', '/customers', bearer, { name: `Owner ${serial += 1}`, phone: localMobile() })
@@ -170,9 +182,7 @@ describe('job cards link to the vehicle register', () => {
   it('finds the registered car by plate, however it is typed, and gives it its owner', async () => {
     const owner = await h.token('owner')
     const plate = freshPlate()
-    const car = await req('POST', '/vehicles', owner, { plate, makeModel: 'Hyundai Elantra 2021' })
-    expect(car.statusCode, car.body).toBe(201)
-    const carId = (car.json() as { _id: string })._id
+    const carId = await ownerlessCar(plate, 'Hyundai Elantra 2021')
     const who = await customer(owner)
 
     const job = await openJob(await h.token('frontdesk'), {
@@ -214,13 +224,11 @@ describe('job cards link to the vehicle register', () => {
   it('does not let a technician editing a card make a customer the car’s owner', async () => {
     const owner = await h.token('owner')
     const plate = freshPlate()
-    const car = await req('POST', '/vehicles', owner, { plate, makeModel: 'Mazda 6' })
-    expect(car.statusCode, car.body).toBe(201)
-    const carId = (car.json() as { _id: string })._id
+    const carId = await ownerlessCar(plate, 'Mazda 6')
     const who = await customer(owner)
     const [tech] = await admin`select id from technicians where org_id = ${SEED.orgId} and user_id = ${SEED.techUserId} and deleted_at is null limit 1`
     expect(tech, 'the seed links a technician record to the demo technician').toBeDefined()
-    const opened = await openJob(owner, { customerId: who.id, customerName: who.name, assignedTechId: tech!.id })
+    const opened = await openJob(owner, { customerId: who.id, customerName: who.name, assignedTechId: tech!.id, vehiclePlate: testPlate() })
     expect(opened.statusCode, opened.body).toBe(201)
     const jobId = (opened.json() as { _id: string })._id
 
@@ -238,8 +246,7 @@ describe('job cards link to the vehicle register', () => {
   it('links a card opened from a booking to the car by the booking’s plate', async () => {
     const owner = await h.token('owner')
     const plate = freshPlate()
-    const car = await req('POST', '/vehicles', owner, { plate, makeModel: 'GMC Yukon' })
-    expect(car.statusCode, car.body).toBe(201)
+    const carId = await ownerlessCar(plate, 'GMC Yukon')
     const booking = await req('POST', '/appointments', owner, {
       scheduledDate: '2027-03-01',
       timeLabel: '9:00 AM',
@@ -255,15 +262,13 @@ describe('job cards link to the vehicle register', () => {
     expect(booking.statusCode, booking.body).toBe(201)
     const job = await req('POST', `/appointments/${(booking.json() as { _id: string })._id}/job-card`, owner, { service: 'maintenance' })
     expect(job.statusCode, job.body).toBe(201)
-    expect(await jobVehicleId((job.json() as { _id: string })._id)).toBe((car.json() as { _id: string })._id)
+    expect(await jobVehicleId((job.json() as { _id: string })._id)).toBe(carId)
   })
 
   it('does not let a booking make its customer the owner of a registered car', async () => {
     const owner = await h.token('owner')
     const plate = freshPlate()
-    const car = await req('POST', '/vehicles', owner, { plate, makeModel: 'Toyota Land Cruiser' })
-    expect(car.statusCode, car.body).toBe(201)
-    const carId = (car.json() as { _id: string })._id
+    const carId = await ownerlessCar(plate, 'Toyota Land Cruiser')
     const who = await customer(owner)
     /* A booking the customer made for themselves with the plate of a car that is
      * not theirs, as the desk's route let them until 2026-12-26; the counter
@@ -285,21 +290,17 @@ describe('job cards link to the vehicle register', () => {
   })
 
   it('refuses a vehicle id this tenant does not hold', async () => {
-    const neighbour = await h.token('owner', { orgId: SEED.otherOrgId, branchId: SEED.otherBranchId })
-    const theirs = await req('POST', '/vehicles', neighbour, { plate: freshPlate(), makeModel: 'Nissan Patrol' })
-    expect(theirs.statusCode, theirs.body).toBe(201)
+    const theirs = await ownerlessCar(freshPlate(), 'Nissan Patrol', SEED.otherBranchId, SEED.otherOrgId)
     const job = await openJob(await h.token('owner'), {
       customerName: 'Walk-in',
-      vehicleId: (theirs.json() as { _id: string })._id,
+      vehicleId: theirs,
     })
     expect(job.statusCode, job.body).toBe(404)
   })
 
   it('opens a booking’s card unlinked when its plate is registered in a branch the caller cannot see', async () => {
     const plate = freshPlate()
-    const car = await req('POST', '/vehicles', await h.token('owner', { branchId: SEED.secondBranchId }), { plate, makeModel: 'Lexus LX' })
-    expect(car.statusCode, car.body).toBe(201)
-    const carId = (car.json() as { _id: string })._id
+    const carId = await ownerlessCar(plate, 'Lexus LX', SEED.secondBranchId)
     const [placed] = await admin`select branch_id from vehicles where id = ${carId}`
     expect(placed?.branch_id, 'the car sits in the second branch').toBe(SEED.secondBranchId)
 

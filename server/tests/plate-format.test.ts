@@ -7,14 +7,16 @@ import { sql } from 'drizzle-orm'
 import { ulid } from 'ulid'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { PLATE_FORMAT_REFUSAL, PLATE_FORMAT_REFUSAL_AR } from '@salis/contract/rules'
-import { asPlatform, call, SEED, startKit, type Kit } from './crm-loyalty-kit'
+import { asPlatform, call, insertCustomer, SEED, startKit, type Kit } from './crm-loyalty-kit'
 
 let kit: Kit
 let advisor: string
+let customerId: string
 
 beforeAll(async () => {
   kit = await startKit()
   advisor = await kit.token('advisor')
+  customerId = await insertCustomer(kit)
 }, 120_000)
 
 afterAll(async () => {
@@ -33,7 +35,7 @@ async function savedCar(plate: string, orgId: string = SEED.orgId, branchId: str
 }
 
 const addCar = (plate: string, more: Record<string, unknown> = {}) =>
-  call(kit.app, 'POST', '/vehicles', advisor, { plate, makeModel: 'Toyota Camry', ...more })
+  call(kit.app, 'POST', '/vehicles', advisor, { plate, makeModel: 'Toyota Camry', customerId, ...more })
 
 let hour = 6
 const book = (plate: string, more: Record<string, unknown> = {}) => {

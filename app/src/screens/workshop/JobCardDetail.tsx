@@ -29,6 +29,7 @@ import { isJobStage, railIndexFor, railLabelFor, jobStatusFor, nextStageOf, stag
 import { useJobStage } from './useJobStage'
 import { AdvanceButton, JobCardMenu } from './JobCardHeaderActions'
 import { JobCardForm } from './JobCardForm'
+import { EDIT_PARAM, UnlinkedNotice } from './UnlinkedVehicle'
 import { ChosenJob } from './ChosenJob'
 import { StageNotice } from './StageNotice'
 import { jobCancellable } from './job-delete'
@@ -118,12 +119,16 @@ function JobCardForJob() {
   const { can, fieldHidden, role } = useSession()
   const navigate = useNavigate()
   const isMobile = useIsMobile()
-  const [params] = useSearchParams()
+  const [params, setParams] = useSearchParams()
   const stageController = useJobStage()
   /* Editing the card's own fields — the grant the retired job screen offered
    * (`jobcards:e`). The form is the same one the board opens for a new card,
    * so a card is written the same way wherever it is written from. */
-  const [editing, setEditing] = useState(false)
+  const [editing, setEditing] = useState(params.has(EDIT_PARAM))
+  const closeForm = () => {
+    setEditing(false)
+    if (params.has(EDIT_PARAM)) setParams((now) => (now.delete(EDIT_PARAM), now), { replace: true })
+  }
 
   /* Fetched by the id the link carries — the server resolves the job's code
    * (`JOB…`) or its ULID. Never found in `useCollection('jobs')`, which is
@@ -331,7 +336,8 @@ function JobCardForJob() {
   )
   /* The one Edit action both layouts draw; a role without `jobcards:e` is
    * offered no button the server would refuse. */
-  const editAction = !cancelled && can('jobcards', 'e') ? (
+  const mayEdit = !cancelled && can('jobcards', 'e')
+  const editAction = mayEdit ? (
     <Button variant="secondary" size="md" icon="Pencil" onClick={() => setEditing(true)}>
       {t('Edit')}
     </Button>
@@ -347,7 +353,7 @@ function JobCardForJob() {
           ? rules.missingInspectionPoints(findings.data as readonly FindingRow[])
           : []
   const gap = next ? <StageGap stage={stageController} to={next} missing={missing} /> : null
-  const cardForm = <JobCardForm open={editing} onClose={() => setEditing(false)} job={job} />
+  const cardForm = <JobCardForm open={editing && mayEdit} onClose={closeForm} job={job} />
 
   const shared: SharedProps = {
     job,
@@ -376,9 +382,11 @@ function JobCardForJob() {
      * so; the rest of what `StageNotice` can say this screen already shows. */
     notice: cancelled ? (
       <CancelledNotice job={job} />
-    ) : stageController.error || !chosen ? (
-      <StageNotice stage={stageController} />
-    ) : null,
+    ) : (
+      <UnlinkedNotice job={job} onLink={() => setEditing(true)}>
+        {stageController.error || !chosen ? <StageNotice stage={stageController} /> : null}
+      </UnlinkedNotice>
+    ),
     gap,
     /* The secondary actions the board draws beside the primary one. Each opens
      * the screen that does the work, for the roles the server lets do it. */

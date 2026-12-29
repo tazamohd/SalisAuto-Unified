@@ -109,6 +109,8 @@ async function resolveParents(): Promise<Record<string, string>> {
   const ids: Record<string, string> = {}
   const employees = await api.get('/api/v1/employees').set(auth())
   ids.__EMPLOYEE_ID__ = employees.body.rows[0]._id
+  const customers = await api.get('/api/v1/customers').set(auth())
+  ids.__CUSTOMER_ID__ = customers.body.rows[0]._id
   const requests = await api.get('/api/v1/parts-network/requests').set(auth())
   ids.__REQUEST_ID__ = requests.body.rows[0]._id
   const run = await api.post('/api/v1/payroll/runs').set(auth()).send({ period: '2026-12' })

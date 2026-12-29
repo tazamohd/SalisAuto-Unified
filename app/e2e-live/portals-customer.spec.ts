@@ -72,6 +72,10 @@ test('Reviews & Chat rates a finished job and writes on the review’s thread', 
     customerId: me.customer.id,
     customerName: 'Ahmed Al-Rashid',
     vehicleLabel: 'Toyota Camry 2022',
+    /* A new card says which car it is for: a plate no other card has, sent as
+     * «Other plate» because its digits are too many for a Saudi one. */
+    vehiclePlate: `T${Date.now()}`,
+    plateOther: true,
     service: 'oil_change',
   })) as { _id: string; id: string }
   /* Segregation of duties, enforced over the audit trail (security/sod.ts):

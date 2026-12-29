@@ -30,6 +30,7 @@ describe('JobCards — New Job Card — fixture refusal (D1)', () => {
     await user.type(within(dialog).getByLabelText(/^Series/), 'Camry')
     await user.selectOptions(within(dialog).getByLabelText(/^Model Year/), '2022')
     await user.type(within(dialog).getByLabelText(/^Odometer/), '42180')
+    await user.type(within(dialog).getByLabelText(/^Plate/), 'RUH 4821')
     await user.click(container.ownerDocument.querySelector('button[type="submit"]') as HTMLElement)
 
     expect((await within(dialog).findAllByText(/This build shows demo data/)).length).toBeGreaterThan(0)
@@ -91,6 +92,7 @@ describe('JobCards — New Job Card', () => {
     await user.type(within(dialog).getByLabelText(/^Series/), 'Camry')
     await user.selectOptions(within(dialog).getByLabelText(/^Model Year/), '2022')
     await user.type(within(dialog).getByLabelText(/^Odometer/), '42180')
+    await user.type(within(dialog).getByLabelText(/^Plate/), 'RUH 4821')
     await user.click(container.ownerDocument.querySelector('button[type="submit"]') as HTMLElement)
 
     // Every field passed: no field-level message is shown.
@@ -121,6 +123,7 @@ describe('JobCards — New Job Card', () => {
     await user.type(within(dialog).getByLabelText(/^Series/), 'Camry')
     await user.selectOptions(within(dialog).getByLabelText(/^Model Year/), '2022')
     await user.type(within(dialog).getByLabelText(/^Odometer/), '42180')
+    await user.type(within(dialog).getByLabelText(/^Plate/), 'RUH 4821')
     await user.click(container.ownerDocument.querySelector('button[type="submit"]') as HTMLElement)
 
     await waitFor(() => {

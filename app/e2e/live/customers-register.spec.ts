@@ -40,7 +40,7 @@ test('a customer added with their car is found by plate, and the list says they 
   const customerId = ((await found.json()) as { rows: { _id: string }[] }).rows[0]!._id
   const job = await request.post('/api/v1/jobs', {
     headers: auth,
-    data: { customerId, customerName: name, vehicleLabel: 'Toyota Camry', service: 'maintenance' },
+    data: { customerId, customerName: name, vehiclePlate: `KTR ${digits}`, vehicleLabel: 'Toyota Camry', service: 'maintenance' },
   })
   expect(job.status(), await job.text()).toBe(201)
   const invoice = await request.post('/api/v1/invoices', {

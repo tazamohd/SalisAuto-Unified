@@ -22,6 +22,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import type { FastifyInstance } from 'fastify'
 import { startHarness, type Harness } from './harness'
 import { recordBefore } from './stage-records'
+import { testPlate } from './plates'
 
 let harness: Harness
 let app: FastifyInstance
@@ -36,7 +37,7 @@ beforeAll(async () => {
   const owner = await harness.token('owner')
   const res = await api('POST', '/jobs', owner, {
     customerName: 'Role Fixtures Customer',
-    vehicleLabel: 'Toyota Camry 2022',
+    vehiclePlate: testPlate(), vehicleLabel: 'Toyota Camry 2022',
     service: 'maintenance',
   })
   expect(res.statusCode, `setup job: ${res.body}`).toBe(201)

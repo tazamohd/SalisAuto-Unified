@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-28",
+  "generatedAt": "2026-12-29",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -8,10 +8,10 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "Every entry names the function that enforces it. A rule with no function here is a rule nothing enforces.",
   "totals": {
-    "rules": 204,
+    "rules": 208,
     "guards": 35,
     "calculations": 4,
-    "constants": 47
+    "constants": 51
   },
   "rules": [
     {
@@ -2077,6 +2077,50 @@
       "messages": [],
       "enforcedIn": "packages/contract/src/rules/transitions.ts",
       "evidence": "packages/contract/src/rules/transitions.ts"
+    },
+    {
+      "id": "BR-VEHICLE-LINKS-JOB_VEHICLE_REQUIRED",
+      "name": "JOB_VEHICLE_REQUIRED",
+      "domain": "vehicle-links",
+      "kind": "CONSTANT",
+      "statement": "Asked when a job card is opened with neither a vehicle picked from the register nor a plate. A card opened from a booking is not asked: it takes what the booking knows, and is marked until it is linked.",
+      "section": null,
+      "value": "'Pick the vehicle from the register, or enter its plate.'",
+      "enforcedIn": "packages/contract/src/rules/vehicle-links.ts",
+      "evidence": "packages/contract/src/rules/vehicle-links.ts"
+    },
+    {
+      "id": "BR-VEHICLE-LINKS-JOB_VEHICLE_REQUIRED_AR",
+      "name": "JOB_VEHICLE_REQUIRED_AR",
+      "domain": "vehicle-links",
+      "kind": "CONSTANT",
+      "statement": null,
+      "section": null,
+      "value": "'اختر المركبة من السجل، أو أدخل لوحتها.'",
+      "enforcedIn": "packages/contract/src/rules/vehicle-links.ts",
+      "evidence": "packages/contract/src/rules/vehicle-links.ts"
+    },
+    {
+      "id": "BR-VEHICLE-LINKS-VEHICLE_OWNER_REQUIRED",
+      "name": "VEHICLE_OWNER_REQUIRED",
+      "domain": "vehicle-links",
+      "kind": "CONSTANT",
+      "statement": "Asked when staff add a vehicle. A customer adding their own car is its owner already, and an import may bring a car whose owner is not known.",
+      "section": null,
+      "value": "'Choose who owns this vehicle. If they are new, add them as a customer first.'",
+      "enforcedIn": "packages/contract/src/rules/vehicle-links.ts",
+      "evidence": "packages/contract/src/rules/vehicle-links.ts"
+    },
+    {
+      "id": "BR-VEHICLE-LINKS-VEHICLE_OWNER_REQUIRED_AR",
+      "name": "VEHICLE_OWNER_REQUIRED_AR",
+      "domain": "vehicle-links",
+      "kind": "CONSTANT",
+      "statement": null,
+      "section": null,
+      "value": "'اختر مالك هذه المركبة. إذا كان جديدًا فأضفه عميلًا أولًا.'",
+      "enforcedIn": "packages/contract/src/rules/vehicle-links.ts",
+      "evidence": "packages/contract/src/rules/vehicle-links.ts"
     },
     {
       "id": "BR-WORKSHOP-checkAssignmentResponse",

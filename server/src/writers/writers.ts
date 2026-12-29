@@ -189,7 +189,7 @@ import { customers, jobCards, vehicles } from '../db/schema'
 /* Vehicle party roles (V5-05). */
 import { organizations } from '../db/schema'
 import { resolvePayerForBilling } from '../vehicle-parties'
-import { resolveJobVehicle, vehiclePlateToSave, visitPlateToSave } from '../vehicle-registry'
+import { assertJobNamesVehicle, resolveJobVehicle, vehicleOwnerToSave, vehiclePlateToSave, visitPlateToSave } from '../vehicle-registry'
 /* ── BLK-013 pack S: accounts payable & refunds ── */
 import { supplierBillCreate, supplierBillUpdate } from '@salis/contract'
 import { chartOfAccounts, purchaseOrders } from '../db/schema'
@@ -375,9 +375,12 @@ const RAW_WRITERS: Record<string, Writer> = {
       /* A customer adding their own car is its owner; the name comes from the
        * principal, never the body — overwritten, not defaulted, so a body
        * that names somebody else is ignored the way `selfColumns` ignores a
-       * `customerId` it did not decide. Staff name the owner themselves. */
+       * `customerId` it did not decide. Staff name the owner themselves, and
+       * a new vehicle needs one (`vehicleOwnerToSave`); an import keeps what
+       * the file says. */
       if (ctx.principal.scope === 'self') value.ownerName = ctx.principal.name ?? ''
-      else if (!value.ownerName && !existing) value.ownerName = ''
+      else if (!ctx.imported) Object.assign(value, await vehicleOwnerToSave(ctx.tx, value, existing))
+      if (!value.ownerName && !existing) value.ownerName = ''
       /* The Saudi plate format (`vehicle-registry.ts`). `plateOther` is the
        * form's "Other plate" and never a column. */
       if (typeof value.plate === 'string' && !ctx.imported) {
@@ -559,7 +562,8 @@ const RAW_WRITERS: Record<string, Writer> = {
        * on its plate key — or registered — so a card no longer opens against
        * a free-text label alone. `vehiclePlate` is never a column. On an edit
        * a plate only fills a card that has no vehicle yet; it never moves a
-       * linked card to another car. */
+       * linked card to another car. A new card names one or the other. */
+      if (!existing) assertJobNamesVehicle(value)
       const pickedVehicle = typeof value.vehicleId === 'string' ? value.vehicleId : undefined
       let vehiclePlate = typeof value.vehiclePlate === 'string' ? value.vehiclePlate : undefined
       if (vehiclePlate && !pickedVehicle && !existing?.vehicleId) {
@@ -580,6 +584,10 @@ const RAW_WRITERS: Record<string, Writer> = {
           vehicleModel: (merged.vehicleModel as string | null | undefined) ?? null,
           vehicleYear: (merged.vehicleYear as number | null | undefined) ?? null,
           branchId: (merged.branchId as string | null | undefined) ?? null,
+        }, {
+          /* Never an owner from a booking: a card opened from one carries the
+           * booker, so only a customer picked in this edit is the owner. */
+          adoptOwner: !existing?.appointmentId || Boolean(value.customerId),
         })
         if (linked) value.vehicleId = linked
       }
