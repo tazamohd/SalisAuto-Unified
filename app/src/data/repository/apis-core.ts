@@ -919,6 +919,9 @@ export interface WorkshopReport {
     total: number
     byStatus: { status: string; count: number }[]
     byStage: { stage: string; count: number }[]
+    /** The cards at the estimate stage by who they wait for; the three add up
+     *  to that stage's count. Null for a role that may not read estimates. */
+    atEstimate: { notSent: number; withCustomer: number; withShop: number } | null
     serviceMix: { service: string; count: number }[]
   }
   qc: {

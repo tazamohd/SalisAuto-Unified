@@ -32,11 +32,11 @@ const ITEMS = DESIGN_NAV.flatMap((g) => g.items)
 const TABS = ITEMS.flatMap((i) => i.tabs ?? [])
 
 describe('design nav', () => {
-  it('draws option B: ten groups, twenty-eight links', () => {
+  it('draws option B: ten groups, twenty-nine links', () => {
     expect(DESIGN_NAV.map((g) => [g.key, g.items.length])).toEqual([
       ['top', 1],
       ['front', 2],
-      ['workshop', 4],
+      ['workshop', 5],
       ['customers', 3],
       ['finance', 5],
       ['parts', 3],
@@ -45,7 +45,7 @@ describe('design nav', () => {
       ['insight', 3],
       ['settings', 2],
     ])
-    expect(ITEMS).toHaveLength(28)
+    expect(ITEMS).toHaveLength(29)
   })
 
   it('leads the Workshop group with the job journey, one tab per stage in order', () => {
@@ -148,7 +148,7 @@ describe('design nav', () => {
     const schedule = scheduleFor('parts')
     expect(schedule?.route).toBe('/floor-board')
     expect(schedule?.screen).toBe('Floor-Board')
-    expect(schedule?.tabs?.map((t) => t.route)).toEqual(['/floor-board', '/blocked-work'])
+    expect(schedule?.tabs?.map((t) => t.route)).toEqual(['/floor-board'])
     expect(designNavItemFor('/floor-board', designNavFor((s) => canScreen(s, 'parts'), () => false, mayOf('parts')))?.key).toBe('schedule')
   })
 
@@ -211,10 +211,18 @@ describe('design nav', () => {
     expect(owner('/expenses-management')).toBe('expenses')
     expect(owner('/reception-queue')).toBe('appointments')
     expect(owner('/estimates')).toBe('jobs')
-    expect(owner('/blocked-work')).toBe('schedule')
     expect(owner('/procurement-portal/requisitions')).toBe('purchasing')
     expect(owner('/hr-reports')).toBe('reports')
     expect(owner('/workshop-qc')).toBe('journey')
+  })
+
+  it('gives Blocked work a workshop link of its own, for the roles that can open it and no other', () => {
+    const blocked = DESIGN_NAV.find((g) => g.key === 'workshop')?.items.find((i) => i.route === '/blocked-work')
+    expect(blocked).toMatchObject({ en: 'Blocked work', ar: 'الأعمال المتوقفة', screen: 'Blocked-Work' })
+    for (const role of ['owner', 'manager', 'advisor', 'technician', 'parts', 'hr', 'procurement', 'accountant']) {
+      expect(navOf(role).some((i) => i.key === 'blocked'), role).toBe(canScreen('Blocked-Work', role))
+    }
+    expect(navOf('hr').some((i) => i.key === 'blocked')).toBe(false)
   })
 
   const navOf = (role: string) =>

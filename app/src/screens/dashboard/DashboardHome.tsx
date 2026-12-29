@@ -5,7 +5,6 @@ import { DatePill } from '@/components/ui/DatePill'
 import { KpiCard, KpiGrid } from '@/components/ui/KpiCard'
 import { Button } from '@/components/ui/Button'
 import { Icon } from '@/components/ui/Icon'
-import { StatusChip, toneOf } from '@/components/ui/StatusChip'
 import { SectionTitle } from '@/components/dashboard/DashboardCards'
 import { DataTable, type Column } from '@/components/ui/DataTable'
 import { formatSar, parseSar } from '@/components/ui/Money'
@@ -16,6 +15,7 @@ import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { useCollection } from '@/data/useCollection'
 import { isLive } from '@/data/repository'
+import { StageBadge } from '@/screens/workshop/StageBadge'
 
 export function DashboardHome() {
   const { t, rtl } = usePreferences()
@@ -42,7 +42,7 @@ export function DashboardHome() {
     { header: 'Job', kind: 'id', cell: (job) => job.id, to: (job) => `/job-card-detail?id=${job.id}` },
     { header: 'Customer', cell: (job) => <span className="font-medium text-heading">{job.cust}</span> },
     { header: 'Vehicle', cell: (job) => job.veh },
-    { header: 'Status', cell: (job) => <StatusChip tone={toneOf(job.st)}>{t(job.st.replace(/_/g, ' '))}</StatusChip> },
+    { header: 'Status', cell: (job) => <StageBadge job={job} /> },
   ]
 
   const apptColumns: Column<(typeof upcomingAppointments)[number]>[] = [
@@ -124,7 +124,7 @@ export function DashboardHome() {
                 <MobileCardHeader
                   title={job.id}
                   code
-                  trailing={<StatusChip tone={toneOf(job.st)}>{t(job.st.replace(/_/g, ' '))}</StatusChip>}
+                  trailing={<StageBadge job={job} />}
                 />
                 <MobileCardRow>{job.cust}</MobileCardRow>
                 <MobileCardRow>{job.veh}</MobileCardRow>

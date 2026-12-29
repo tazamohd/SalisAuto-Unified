@@ -359,4 +359,10 @@ export const AR_OVERRIDES_6: Record<string, string> = {
   "Text not sent": "لم تُرسل الرسالة",
   "Simulated only": "محاكاة فقط",
   "No text was sent: this system has no text message provider connected.": "لم تُرسل أي رسالة: لا يوجد مزود رسائل نصية متصل بهذا النظام.",
+  "Blocked work": "الأعمال المتوقفة",
+  "Stuck jobs": "الأعمال المتأخرة",
+  "At the estimate stage": "في مرحلة عرض السعر",
+  "Not sent yet": "لم يُرسل بعد",
+  "Waiting for the customer": "بانتظار العميل",
+  "Waiting for the shop": "بانتظار الورشة",
 }

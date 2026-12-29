@@ -9,13 +9,15 @@ import { WORKSHOP_STAGES } from '@/components/ui/WorkflowStepper'
 import { cn } from '@/lib/cn'
 import { formatTime } from '@/lib/format'
 import { isLive, workshopReports, type RepositoryError, type WorkshopReport } from '@/data/repository'
-import { useCollection, usePagedCollection, type RowOf } from '@/data/useCollection'
+import { useCollection, type RowOf } from '@/data/useCollection'
 import { usePreferences } from '@/providers/PreferencesProvider'
+import { useSession } from '@/providers/SessionProvider'
 import { useInvoicesSummary } from '@/screens/accounting/useFinanceReports'
 import { netInvoiced } from '@/screens/dashboard-metrics'
 import { fromHalalas } from '@/screens/finance/money'
 import { useWorkshopTimeZone, workshopToday } from '@/lib/workshopTimeZone'
-import { isJobStage, jobStatusFor, railIndexFor, type JobRow } from '@/screens/workshop/stages'
+import { isJobStage, jobBadgeFor, type JobRow } from '@/screens/workshop/stages'
+import { useStuckJobs } from '@/screens/workshop/StageBadge'
 import { useBayBoard } from '@/screens/workshop-ops/useWorkshopOps'
 import { useJobsInStatus, WORKING_STATUSES, WORKSHOP_REPORT_KEY } from '@/screens/dashboard/role-counts'
 
@@ -28,8 +30,9 @@ import { useJobsInStatus, WORKING_STATUSES, WORKSHOP_REPORT_KEY } from '@/screen
  *
  *   - open, in repair, ready, and the six pipeline tiles — `GET /reports/workshop`
  *     `jobs.byStage`, the same aggregate Live Service Tracking reads;
- *   - awaiting customer approval — the `page.total` of `GET /estimates` filtered
- *     to `status = sent`, which the server counts;
+ *   - at the estimate stage — that stage's own count, split by who the cards
+ *     wait for (`jobs.atEstimate`), so the tile and the job cards list agree;
+ *   - stuck — the rows of `GET /workshop/stuck-jobs`, which Blocked work lists;
  *   - today's revenue — `GET /invoices/summary` for today, `period.netInvoicedHalalas`,
  *     which is the VAT-inclusive invoiced total;
  *   - bays — `GET /workshop/bays/board`, which derives occupancy from the job
@@ -71,7 +74,7 @@ export function useMainDashboard() {
     queryFn: () => workshopReports!.workshop(),
     enabled: workshopReports !== null,
   })
-  const awaiting = usePagedCollection('estimates', { pageSize: 1, filter: { status: 'sent' } })
+  const stuck = useStuckJobs()
   const revenue = useInvoicesSummary({ from: today, to: today })
   const jobs = useJobsInStatus(WORKING_STATUSES, ACTIVE_ROWS)
   const appointments = useCollection('appointments', {
@@ -87,6 +90,9 @@ export function useMainDashboard() {
     open: stageCount(data, FLOOR),
     inRepair: stageCount(data, ['repair']),
     ready: stageCount(data, ['delivery']),
+    atEstimate: stageCount(data, ['estimate']),
+    estimateSplit: data?.jobs.atEstimate ?? null,
+    stuck: stuck.count,
     stages: PIPELINE.map((stage, index) => ({
       stage,
       label: WORKSHOP_STAGES[index] ?? stage,
@@ -96,7 +102,6 @@ export function useMainDashboard() {
        * the customer, not on the floor. */
       attention: stage === 'estimate',
     })),
-    awaiting,
     revenue,
     jobs,
     activeJobs: jobs.rows as readonly JobRow[],
@@ -114,7 +119,8 @@ const TILE = 'flex min-w-0 flex-col gap-2 rounded-xl border p-6 no-underline'
 
 export function KpiTiles({ data, compact = false }: { data: MainDashboardData; compact?: boolean }) {
   const { t } = usePreferences()
-  const awaitingTotal = data.awaiting.data?.page.total
+  const { canScreen } = useSession()
+  const split = data.estimateSplit
   const revenueValue = !data.live
     ? '—'
     : data.revenue.isLoading
@@ -126,7 +132,7 @@ export function KpiTiles({ data, compact = false }: { data: MainDashboardData; c
   return (
     <section
       aria-label={t('Key figures')}
-      className={cn('grid gap-4', compact ? 'grid-cols-2 gap-3' : 'grid-cols-2 xl:grid-cols-4')}
+      className={cn('grid gap-4', compact ? 'grid-cols-2 gap-3' : 'grid-cols-2 xl:grid-cols-5')}
     >
       <div className={cn(TILE, pad, 'border-border bg-card')}>
         <span className="text-label font-semibold text-heading">{t('Open job cards')}</span>
@@ -137,17 +143,39 @@ export function KpiTiles({ data, compact = false }: { data: MainDashboardData; c
           </span>
         ) : null}
       </div>
-      <Link to="/job-cards" className={cn(TILE, pad, 'border-salis-orange/40 bg-tint-orange text-salis-orange-ink')}>
-        <span className="text-label font-semibold">{t('Awaiting customer approval')}</span>
-        <span dir="ltr" className="font-display text-title-xl">
-          {figure(data.awaiting.isError ? null : awaitingTotal)}
-        </span>
+      <Link
+        to="/job-cards?stage=estimate"
+        className={cn(TILE, pad, 'border-salis-orange/40 bg-tint-orange text-salis-orange-ink')}
+      >
+        <span className="text-label font-semibold">{t('At the estimate stage')}</span>
+        <span dir="ltr" className="font-display text-title-xl">{figure(data.atEstimate)}</span>
+        {split ? (
+          <span className="flex flex-col gap-0.5 text-caption">
+            {(
+              [
+                [split.notSent, 'Not sent yet'],
+                [split.withCustomer, 'Waiting for the customer'],
+                [split.withShop, 'Waiting for the shop'],
+              ] as const
+            ).map(([count, label]) => (
+              <span key={label}>
+                <span dir="ltr">{count}</span> {t(label)}
+              </span>
+            ))}
+          </span>
+        ) : null}
       </Link>
       <div className={cn(TILE, pad, 'border-border bg-card')}>
         <span className="text-label font-semibold text-heading">{t('Ready for delivery')}</span>
         <span dir="ltr" className="font-display text-title-xl text-heading">{figure(data.ready)}</span>
       </div>
-      <div className={cn(TILE, pad, 'border-border bg-card')}>
+      {canScreen('Blocked-Work') ? (
+        <Link to="/blocked-work" className={cn(TILE, pad, 'border-salis-orange/40 bg-tint-orange text-salis-orange-ink')}>
+          <span className="text-label font-semibold">{t('Stuck jobs')}</span>
+          <span dir="ltr" className="font-display text-title-xl">{figure(data.stuck)}</span>
+        </Link>
+      ) : null}
+      <div className={cn(TILE, pad, 'col-span-2 border-border bg-card xl:col-span-1')}>
         <span className="text-label font-semibold text-heading">{t('Today’s revenue (incl. VAT)')}</span>
         <span dir="ltr" className="font-display text-title-xl text-heading">{revenueValue}</span>
         <span className="text-caption text-muted">{t('Net of credit notes')}</span>
@@ -263,30 +291,24 @@ export function PipelinePanel({ data, compact = false }: { data: MainDashboardDa
   )
 }
 
-/** The board's status chip for a job card, read from its stage — the five
- *  tones the board draws, mapped onto the rail position.
- *
- *  A card that records no stage has only its board status, so the chip says
- *  that, in the job queue's own words (SAL-08). Reading it as Check-In put
- *  "Check-In" under Status for a card the queue calls In Progress. */
+/** The board's status chip for a job card: the shared badge's words
+ *  (`jobBadgeFor`) in the tones the board draws. A card that records no stage
+ *  says its board status instead (SAL-08). */
 function StageChip({ job }: { job: JobRow }) {
   const { t } = usePreferences()
-  if (!isJobStage(job.stage)) {
-    const status = jobStatusFor(job)
-    return <StatusBadge value={status.key} label={t(status.label)} />
-  }
-  const index = railIndexFor(job.stage)
+  const badge = jobBadgeFor(job)
+  if (!isJobStage(badge.key)) return <StatusBadge value={badge.key} label={t(badge.label)} />
   const tone =
-    index === 2
+    badge.key === 'estimate'
       ? 'bg-tint-orange text-salis-orange-ink'
-      : index === 5
+      : badge.key === 'delivery'
         ? 'bg-salis-blue text-white'
-        : index === 0
+        : badge.key === 'checkin'
           ? 'bg-chip text-body'
           : 'bg-tint-blue text-salis-blue'
   return (
     <span className={cn('inline-flex h-6 items-center whitespace-nowrap rounded-full px-2.5 text-caption font-semibold', tone)}>
-      {t(WORKSHOP_STAGES[index] ?? WORKSHOP_STAGES[0])}
+      {t(badge.label)}
     </span>
   )
 }

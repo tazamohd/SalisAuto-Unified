@@ -264,6 +264,42 @@ export function jobStatusFor(job: { st?: string; stage?: string }): JobStatusSum
   return { key, label: boardStatusLabel(key) }
 }
 
+/** What a job card's main badge says (W4): the stage the card is at.
+ *
+ *  "In Progress" covers four stages, so a card that had waited weeks at the
+ *  estimate read the same as one being repaired. The list, the job card, the
+ *  dashboards and the technician's list all name the stage through this one
+ *  function. The board status stays what is stored and what `?status=`
+ *  filters on, because the reports use it.
+ *
+ *  A cancelled card stays Cancelled, whatever stage it was left at. A row that
+ *  records no stage (every fixture row) says its board status: naming a stage
+ *  the record does not hold would be a claim it does not make. The words are
+ *  the rail's own, so a badge and the tile that counts its card agree. */
+export function jobBadgeFor(job: { st?: string; stage?: string }): { key: JobStage | BoardStatus; label: string } {
+  if (job.st === 'cancelled' || !isJobStage(job.stage)) return jobStatusFor(job)
+  return { key: job.stage, label: STAGE_BADGE[job.stage] }
+}
+
+const STAGE_BADGE: Readonly<Record<JobStage, string>> = {
+  checkin: WORKSHOP_STAGES[0],
+  inspection: WORKSHOP_STAGES[1],
+  estimate: WORKSHOP_STAGES[2],
+  repair: WORKSHOP_STAGES[3],
+  qc: WORKSHOP_STAGES[4],
+  delivery: 'Ready for delivery',
+  invoiced: 'Invoiced',
+  closed: 'Closed',
+}
+
+/** Where a card sorts by its badge: the order the work moves in, with
+ *  cancelled cards last. */
+export function jobBadgeOrder(job: { st?: string; stage?: string }): number {
+  const status = jobStatusFor(job).key
+  if (status === 'cancelled') return JOB_STAGES.length
+  return JOB_STAGES.indexOf(isJobStage(job.stage) ? job.stage : STAGE_FOR_STATUS[status])
+}
+
 /** The label for a board status. */
 export function boardStatusLabel(status: BoardStatus): string {
   return BOARD_STATUSES.find((entry) => entry.id === status)?.label ?? status

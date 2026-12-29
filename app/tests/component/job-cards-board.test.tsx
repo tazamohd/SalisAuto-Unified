@@ -120,10 +120,10 @@ describe('the job card list against its board', () => {
     expect(screen.getByText('RUH 4821')).toBeInTheDocument()
   })
 
-  it('says where the work is under an in-progress status', () => {
+  it('names the stage as the status of a card on the floor', () => {
     render()
-    expect(within(bodyRows()[0]).getByText('In Progress')).toBeInTheDocument()
     expect(within(bodyRows()[0]).getByText('Repair')).toBeInTheDocument()
+    expect(within(bodyRows()[0]).queryByText('In Progress')).toBeNull()
   })
 
   it('exports every filtered card with its plate, and a formula in a name as text', async () => {

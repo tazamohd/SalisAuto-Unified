@@ -14,7 +14,6 @@ import { Search } from '@/components/ui/Search'
 import { Select } from '@/components/ui/Select'
 import { PriorityBadge, ServiceBadge } from '@/components/ui/Badge'
 import { PipelineStrip } from '@/components/ui/PipelineStrip'
-import { StatusChip, toneOf } from '@/components/ui/StatusChip'
 import { MonoId } from '@/components/ui/MonoId'
 import { Money } from '@/components/ui/Money'
 import { PlateTag } from '@/components/ui/PlateTag'
@@ -29,7 +28,8 @@ import { MAX_PAGE_SIZE, useCollection, useWholeCollection } from '@/data/useColl
 import { jobTotalsApi, type JobTotal } from '@/data/repository'
 import { JobCardForm } from './JobCardForm'
 import { isUnlinked, UnlinkedMark } from './UnlinkedVehicle'
-import { BOARD_STATUSES, isJobStage, jobStatusFor, RAIL_STAGES, railIndexForJob, railLabelFor, type JobRow } from './stages'
+import { BOARD_STATUSES, jobBadgeOrder, jobStatusFor, RAIL_STAGES, railIndexForJob, type JobRow } from './stages'
+import { StageBadge, StuckMark, useStuckJobs } from './StageBadge'
 
 /** The list's row. `JobRow` is `RowOf<'jobs'>` plus the fields the live
  *  server serves and the generated fixture row does not — `assignedTechId`
@@ -54,7 +54,7 @@ const SORT_VALUES: Readonly<Record<string, (job: Job) => SortValue>> = {
   cust: (job) => job.cust,
   svc: (job) => job.svc,
   pr: (job) => PRIORITY_ORDER.indexOf(job.pr),
-  st: (job) => BOARD_STATUSES.findIndex((entry) => entry.id === jobStatusFor(job).key),
+  st: jobBadgeOrder,
 }
 
 /** Low to urgent, so sorting by priority follows urgency and not the alphabet. */
@@ -126,6 +126,7 @@ export function JobCards() {
     { pageSize: MAX_PAGE_SIZE },
     { enabled: can('technicians', 'v') },
   )
+  const stuck = useStuckJobs()
   const [query, setQuery] = useState('')
   const [creating, setCreating] = useState(false)
   const [showFilters, setShowFilters] = useState(false)
@@ -393,8 +394,8 @@ export function JobCards() {
       header: 'Status',
       cell: (job) => (
         <span className="flex flex-col items-start gap-1">
-          <StatusChip tone={toneOf(jobStatusFor(job).key)}>{t(jobStatusFor(job).label)}</StatusChip>
-          {stageNote(job)}
+          <StageBadge job={job} />
+          <StuckMark stuck={stuck.of(job)} />
         </span>
       ),
       sortKey: 'st',
@@ -413,13 +414,6 @@ export function JobCards() {
         ]
       : []),
   ]
-
-  /** Where the work is, under the chip: "In Progress" covers four stages, and
-   *  the other statuses already name theirs. */
-  function stageNote(job: Job) {
-    if (jobStatusFor(job).key !== 'in_progress' || !isJobStage(job.stage)) return null
-    return <span className="whitespace-nowrap text-xs text-muted">{t(railLabelFor(job.stage))}</span>
-  }
 
   /** One job's total, or why there is none. */
   function totalCell(job: Job) {
@@ -615,7 +609,7 @@ export function JobCards() {
                   leading={isUnlinked(job) ? <MonoId id={job.id} to={jobCardRoute(job.id)} /> : undefined}
                   title={job.id}
                   code
-                  trailing={<StatusChip tone={toneOf(jobStatusFor(job).key)}>{t(jobStatusFor(job).label)}</StatusChip>}
+                  trailing={<StageBadge job={job} />}
                 />
                 <div className="flex items-center justify-between gap-2">
                   <span className="min-w-0 font-semibold text-heading">{job.cust}</span>
@@ -624,6 +618,7 @@ export function JobCards() {
                 <MobileCardRow>{job.veh}</MobileCardRow>
                 <UnlinkedMark job={job} />
                 <div className="flex flex-wrap items-center gap-2">
+                  <StuckMark stuck={stuck.of(job)} />
                   <ServiceBadge value={job.svc} label={t((job.svc ?? '').replace(/_/g, ' '))} />
                   <PriorityBadge value={job.pr} label={t(job.pr)} />
                   {techName(job.assignedTechId) ? (
