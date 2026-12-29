@@ -39,4 +39,17 @@ describe('GlobalSearchPalette', () => {
     await user.keyboard('{Control>}k{/Control}')
     expect(await screen.findByRole('dialog', { name: 'Global Search' })).toBeInTheDocument()
   })
+
+  it('shows a keyboard focus ring on the search input, drawn inside the panel', async () => {
+    const user = userEvent.setup()
+    renderWithProviders(<Harness />, { role: 'owner' })
+    await user.keyboard('{Control>}k{/Control}')
+    const dialog = await screen.findByRole('dialog', { name: 'Global Search' })
+    const cls = within(dialog).getByRole('textbox', { name: 'Search customers, vehicles, parts...' }).className
+    expect(cls).not.toMatch(/(^|\s)outline-(none|hidden)(\s|$)/)
+    expect(cls).toMatch(/focus-visible:outline-\[3px\]/)
+    expect(cls).toMatch(/focus-visible:outline-salis-blue/)
+    expect(cls).toMatch(/dark:focus-visible:outline-salis-bright/)
+    expect(cls).toMatch(/focus-visible:outline-offset-\[-3px\]/)
+  })
 })

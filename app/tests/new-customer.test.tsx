@@ -195,4 +195,20 @@ describe('NewCustomer', () => {
     expect(screen.getByText('Your role cannot register customers and vehicles.')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /Save customer and vehicle/ })).toBeNull()
   })
+
+  /* Tailwind's `outline-none` sets `--tw-outline-style: none`, which the
+   * `focus-visible:outline` ring reads, so a field carrying both drew no ring. */
+  it('gives every form field a visible keyboard focus ring', () => {
+    const { container } = renderScreen(NewCustomer, { role: 'frontdesk', route: '/customers/new' })
+    const fields = [...container.querySelectorAll('input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="file"])')]
+      .filter((el) => /(^|\s)h-12(\s|$)/.test(el.className))
+    expect(fields.length).toBeGreaterThan(0)
+    for (const el of fields) {
+      const cls = el.className
+      expect(cls).not.toMatch(/(^|\s)outline-(none|hidden)(\s|$)/)
+      expect(cls).toMatch(/focus-visible:outline-\[3px\]/)
+      expect(cls).toMatch(/focus-visible:outline-salis-blue/)
+      expect(cls).toMatch(/dark:focus-visible:outline-salis-bright/)
+    }
+  })
 })

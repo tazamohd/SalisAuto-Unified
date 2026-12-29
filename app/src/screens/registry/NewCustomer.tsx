@@ -507,6 +507,6 @@ function Stack({ children }: { children: ReactNode }) {
 
 /** The board's 48px field: line border on the raised surface, blue focus. */
 const INPUT =
-  'h-12 rounded-lg border border-border bg-card px-3 font-normal text-heading outline-none focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-salis-blue disabled:cursor-not-allowed disabled:opacity-60'
+  'h-12 rounded-lg border border-border bg-card px-3 font-normal text-heading focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-salis-blue dark:focus-visible:outline-salis-bright disabled:cursor-not-allowed disabled:opacity-60'
 /** The board's invalid field: a 2px Action Orange border. */
 const INVALID = 'border-2 border-salis-orange'
