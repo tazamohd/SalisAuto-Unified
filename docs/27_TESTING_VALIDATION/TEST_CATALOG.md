@@ -12,7 +12,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-12-29
 
-1477 spec files containing 14117 test cases.
+1477 spec files containing 14121 test cases.
 
 ## What this document claims, and what it does not
 
@@ -22,7 +22,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
-| UNIT_OR_API | 1076 | 10387 | Handler behaviour, repository seam, presentation |
+| UNIT_OR_API | 1076 | 10391 | Handler behaviour, repository seam, presentation |
 | E2E | 170 | 1008 | Whole journeys through the browser, including content assertions |
 | FINANCIAL_INTEGRITY | 91 | 999 | Money arithmetic, VAT, invoice and payment consistency |
 | CONTRACT | 70 | 792 | The shared rule functions both sides depend on |
@@ -36,7 +36,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | Surface | Suites | Cases |
 | --- | --- | --- |
 | server | 504 | 6384 |
-| app | 730 | 6151 |
+| app | 730 | 6155 |
 | browser | 189 | 1140 |
 
 ## Suites
@@ -462,7 +462,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/component/job-card-technician-name.test.tsx` | UNIT_OR_API | 3 | accountant |
 | `app/tests/component/job-card-vehicle-link.test.tsx` | UNIT_OR_API | 9 | advisor, technician, frontdesk |
 | `app/tests/component/job-cards-board.test.tsx` | UNIT_OR_API | 11 | owner, technician, parts |
-| `app/tests/component/job-cards-dashboard-counts.test.tsx` | UNIT_OR_API | 2 | qc, owner |
+| `app/tests/component/job-cards-dashboard-counts.test.tsx` | UNIT_OR_API | 6 | owner, manager, advisor, qc |
 | `app/tests/component/job-cards-dod.test.tsx` | UNIT_OR_API | 11 | owner |
 | `app/tests/component/job-cards-stage-filter.test.tsx` | UNIT_OR_API | 7 | owner |
 | `app/tests/component/job-cards-totals.test.tsx` | UNIT_OR_API | 9 | owner, qc, technician |

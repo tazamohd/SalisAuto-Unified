@@ -15,6 +15,7 @@ import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { useCollection } from '@/data/useCollection'
 import { isLive } from '@/data/repository'
+import { activeJobCount, useJobStatusCounts } from './role-counts'
 import { StageBadge } from '@/screens/workshop/StageBadge'
 
 export function DashboardHome() {
@@ -30,10 +31,7 @@ export function DashboardHome() {
     () => jobs.reduce((sum, j) => sum + parseSar((j as unknown as Record<string, string>).total ?? '0'), 0),
     [jobs]
   )
-  const todayJobs = useMemo(
-    () => jobs.filter((j) => j.st !== 'completed' && j.st !== 'delivered' && j.st !== 'cancelled').length,
-    [jobs]
-  )
+  const openJobs = activeJobCount(useJobStatusCounts())
 
   const recentJobs = useMemo(() => jobs.slice(0, 5), [jobs])
   const upcomingAppointments = useMemo(() => appointments.slice(0, 5), [appointments])
@@ -101,7 +99,7 @@ export function DashboardHome() {
 
       <KpiGrid label="Key figures" className={isMobile ? 'grid-cols-2 gap-3' : undefined}>
         <KpiCard dense={isMobile} label={t('Revenue')} labelEn="Revenue" value={formatSar(revenue)} context={t('All time')} />
-        <KpiCard dense={isMobile} label={t('Jobs Today')} labelEn="Jobs Today" value={String(todayJobs)} context={t('Active')} to="/job-cards" />
+        <KpiCard dense={isMobile} label={t('Jobs Today')} labelEn="Jobs Today" value={openJobs === undefined ? '—' : String(openJobs)} context={t('Active')} to="/job-cards" />
         <KpiCard dense={isMobile} label={t('Appointments')} labelEn="Appointments" value={String(appointments.length)} context={t('Scheduled')} />
         <KpiCard dense={isMobile} label={t('Customers')} labelEn="Customers" value={String(customers.length)} context={t('Total registered')} />
       </KpiGrid>

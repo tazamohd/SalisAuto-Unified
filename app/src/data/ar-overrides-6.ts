@@ -365,4 +365,5 @@ export const AR_OVERRIDES_6: Record<string, string> = {
   "Not sent yet": "لم يُرسل بعد",
   "Waiting for the customer": "بانتظار العميل",
   "Waiting for the shop": "بانتظار الورشة",
+  "Invoiced, waiting to close": "مُفوتَرة بانتظار الإغلاق",
 }

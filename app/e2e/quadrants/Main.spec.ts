@@ -49,8 +49,9 @@ test.describe('Main — mobile', () => {
       const figures = page.locator('section[aria-label]').first()
       await expect(figures).toBeVisible()
       await expect(figures.locator(':scope > *')).toHaveCount(5)
-      // The pipeline: six stage tiles, each a link to its stage screen.
-      await expect(page.locator('ol > li > a')).toHaveCount(6)
+      // The pipeline: six stage tiles, each a link to its stage screen, and
+      // the invoiced cards beside them (D2).
+      await expect(page.locator('ol > li > a')).toHaveCount(7)
       // The tab bar: three destinations and the drawer opener.
       const tabs = page.locator('[data-shell-nav="tabs"]')
       await expect(tabs).toBeVisible()
@@ -98,7 +99,7 @@ test.describe('Main — desktop', () => {
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
       await expect(page.locator('[data-shell-nav="tabs"]')).toHaveCount(0)
       await expect(page.locator('section[aria-label]').first().locator(':scope > *')).toHaveCount(5)
-      await expect(page.locator('ol > li > a')).toHaveCount(6)
+      await expect(page.locator('ol > li > a')).toHaveCount(7)
       // The active job cards: four columns — the board's plate is absent
       // because a job row carries none, and a fifth header would mean
       // something had been filled in.

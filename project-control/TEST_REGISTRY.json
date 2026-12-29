@@ -12,14 +12,14 @@
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
     "suites": 1477,
-    "cases": 14117,
+    "cases": 14121,
     "byKind": {
       "INVENTORY_INTEGRITY": 516,
       "ACCESSIBILITY": 22,
       "E2E": 1008,
       "FINANCIAL_INTEGRITY": 999,
       "SECURITY": 366,
-      "UNIT_OR_API": 10387,
+      "UNIT_OR_API": 10391,
       "DATA_FIDELITY": 27,
       "CONTRACT": 792
     }
@@ -15331,23 +15331,50 @@
       "kind": "UNIT_OR_API",
       "surface": "app",
       "describes": [
-        "dashboard counts agree with the job-card pipeline"
+        "dashboard counts agree with the job cards list",
+        "choosing a figure on the list"
       ],
       "cases": [
-        "gives each floor tile the count the server report gives, and leaves past-floor cards out",
-        "keeps a cancelled card in the stage the server still records for it"
+        "gives the same number for every stage, and the same 7 open (${language}, ${width}px)",
+        "makes 7 open of one card at each stage and one cancelled, and the parts add up to the total",
+        "counts the same 7 on the other dashboard pages",
+        "shows exactly as many rows as its number, for every one of them",
+        "opens the invoiced cards from the dashboard’s link, and keeps closed ones for the Delivered status",
+        "leaves a cancelled card out of the stage it was cancelled at, as the server does"
       ],
-      "caseCount": 2,
+      "caseCount": 6,
       "touches": [
+        {
+          "method": null,
+          "path": "/dashboard",
+          "norm": "dashboard"
+        },
         {
           "method": null,
           "path": "/job-cards",
           "norm": "job-cards"
+        },
+        {
+          "method": null,
+          "path": "/dashboard-home",
+          "norm": "dashboard-home"
+        },
+        {
+          "method": null,
+          "path": "/dashboard-main",
+          "norm": "dashboard-main"
+        },
+        {
+          "method": null,
+          "path": "/welcome-page",
+          "norm": "welcome-page"
         }
       ],
       "touchesRoles": [
-        "qc",
-        "owner"
+        "owner",
+        "manager",
+        "advisor",
+        "qc"
       ]
     },
     {
@@ -15398,7 +15425,7 @@
         "draws the pipeline strip and no second strip of status tabs",
         "reads the stage from the URL and shows only that stage",
         "writes the stage to the URL when chosen, and clears it when chosen again",
-        "counts every card when nothing else is chosen",
+        "counts every card but the cancelled one when nothing else is chosen",
         "counts through the board status filter, which stays in the URL",
         "counts through the search, so a stage never promises rows it will not show",
         "combines a stage and a status from the URL"
@@ -22346,7 +22373,7 @@
         "WorkshopSignature and WorkshopDelivery — the resolved record"
       ],
       "cases": [
-        "counts every job card on the floor into exactly one stage, and none past it",
+        "counts every open job card into exactly one stage, and no closed one",
         "reads the stage from the URL and filters the list to it",
         "pressing a stage writes it to the URL, pressing it again clears it",
         "sorts on the headers that carry a sort value",
