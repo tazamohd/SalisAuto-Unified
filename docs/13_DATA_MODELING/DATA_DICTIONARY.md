@@ -10,7 +10,7 @@
 
 **Status:** GENERATED · **Source of truth:** `server/src/db/schema/` · **Sources as of:** 2026-12-28
 
-Every column of every table, 5649 in total.
+Every column of every table, 5652 in total.
 
 ## `organizations`
 
@@ -3318,6 +3318,7 @@ An EGS unit — the solution instance ZATCA issued a CSID to. One live unit per 
 | `production_secret_sealed` | text | nullable | — | — | — |
 | `certificate` | text | nullable | — | — | — |
 | `certificate_expires_at` | timestamptz | nullable | — | — | — |
+| `certificate_warned_at` | timestamptz | nullable | — | — | — |
 | `created_at` | timestamptz | NOT NULL | — | now() | — |
 | `updated_at` | timestamptz | NOT NULL | — | now() | — |
 | `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
@@ -3345,6 +3346,8 @@ The durable clearance/reporting queue: one row per signed document.
 | `attempts` | integer | NOT NULL | — | 0 | — |
 | `next_attempt_at` | timestamptz | NOT NULL | — | now() | — |
 | `deadline_at` | timestamptz | NOT NULL | — | — | — |
+| `deadline_warned_at` | timestamptz | nullable | — | — | — |
+| `overdue_warned_at` | timestamptz | nullable | — | — | — |
 | `last_http_status` | integer | nullable | — | — | — |
 | `last_error` | text | nullable | — | — | — |
 | `response` | jsonb | nullable | — | — | — |

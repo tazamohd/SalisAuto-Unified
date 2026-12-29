@@ -205,8 +205,8 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | PUT | `/api/v1/job-timer/settings` | settings:e | explicit | — | 2 |
 | GET | `/api/v1/notification-preferences` | — | explicit | — | 1 |
 | PUT | `/api/v1/notification-preferences/:category` | — | explicit | — | 1 |
-| GET | `/api/v1/notifications` | dashboard:? | generated | — | 8 |
-| POST | `/api/v1/notifications` | dashboard:? | generated | — | 4 |
+| GET | `/api/v1/notifications` | dashboard:? | generated | — | 9 |
+| POST | `/api/v1/notifications` | dashboard:? | generated | — | 5 |
 | DELETE | `/api/v1/notifications/:id` | dashboard:? | generated | — | 3 |
 | GET | `/api/v1/notifications/:id` | dashboard:? | generated | — | 6 |
 | PATCH | `/api/v1/notifications/:id` | dashboard:? | generated | — | 3 |
@@ -318,7 +318,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/zatca/onboarding/csr` | admin:e | explicit | — | 5 |
 | POST | `/api/v1/zatca/onboarding/production-csid` | admin:e | explicit | — | 4 |
 | POST | `/api/v1/zatca/onboarding/revoke` | admin:e | explicit | — | 2 |
-| GET | `/api/v1/zatca/status` | admin:v | explicit | — | 5 |
+| GET | `/api/v1/zatca/status` | admin:v | explicit | — | 6 |
 | GET | `/health` | — | explicit | — | 5 |
 | GET | `/ready` | — | explicit | — | 3 |
 

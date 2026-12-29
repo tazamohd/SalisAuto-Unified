@@ -183,11 +183,11 @@ export function registerZatcaRoutes(app: FastifyInstance, deps: ZatcaRouteDeps):
       ar: 'قائمة الإرسال تخص المنشأة كلها، لذا يتطلب الاطلاع عليها دورًا يشمل جميع الفروع.',
     })
     const status = (request.query as { status?: string }).status
-    return withTenant(deps.db, principal, (tx) => service.submissions(tx, status))
+    return withTenant(deps.db, principal, (tx) => service.submissions(tx, principal.orgId, status))
   })
 
   /** Submits the org's due documents now, instead of at the next timer or
-   *  cron run. */
+   *  worker pass. */
   app.post('/zatca/submissions/drain', async (request) => {
     const principal = principalOf(request)
     requirePermission(principal, 'invoices', 'e')

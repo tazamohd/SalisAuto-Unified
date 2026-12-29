@@ -88,6 +88,25 @@ describe('against the simulation environment', () => {
     expect(await liveUnits(harness)).toHaveLength(0)
   })
 
+  it('names the sample VAT and the placeholder CR as stand-ins, and refuses to certify either', async () => {
+    await setOrg(harness, { vatNumber: '300000000000003', crNumber: '0000000000' })
+    const status = await call('GET', '/zatca/status', await harness.token('owner'))
+    expect(status.json().seller.problems).toEqual(['vat_test_number', 'cr_test_number'])
+    const res = await call('POST', '/zatca/onboarding/csr', await harness.token('owner'), BODY)
+    expect(res.statusCode, res.body).toBe(422)
+    expect(res.body).toMatch(/sample or demo number/)
+    expect(res.body).toMatch(/commercial registration number is a placeholder/)
+    expect(await liveUnits(harness)).toHaveLength(0)
+  })
+
+  it('refuses the placeholder CR on its own, against the CR field', async () => {
+    await setOrg(harness, { vatNumber: REAL_FORMAT_VAT, crNumber: '0000000000' })
+    const res = await call('POST', '/zatca/onboarding/csr', await harness.token('owner'), BODY)
+    expect(res.statusCode, res.body).toBe(422)
+    expect(res.body).toMatch(/seller\.crNumber/)
+    expect(await liveUnits(harness)).toHaveLength(0)
+  })
+
   it('refuses while no VAT or CR number is recorded, naming both', async () => {
     await setOrg(harness, { vatNumber: null, crNumber: null })
     const status = await call('GET', '/zatca/status', await harness.token('owner'))
@@ -153,6 +172,15 @@ describe('against the local mock', () => {
     const res = await call('POST', '/zatca/onboarding/csr', await harness.token('owner'), BODY)
     expect(res.statusCode, res.body).toBe(201)
     expect(res.json().unit.seller.vatNumber).toBe('300123456700003')
+  })
+
+  it('accepts the placeholder CR number too, while the status still names it', async () => {
+    await setOrg(harness, { vatNumber: '300000000000003', crNumber: '0000000000' })
+    const status = await call('GET', '/zatca/status', await harness.token('owner'))
+    expect(status.json().seller.problems).toEqual(['vat_test_number', 'cr_test_number'])
+    const res = await call('POST', '/zatca/onboarding/csr', await harness.token('owner'), BODY)
+    expect(res.statusCode, res.body).toBe(201)
+    expect(res.json().unit.seller.crNumber).toBe('0000000000')
   })
 
   it('still refuses a missing CR number', async () => {

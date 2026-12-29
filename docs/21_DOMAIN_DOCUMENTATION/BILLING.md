@@ -130,7 +130,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | PATCH | `/api/v1/sales-targets/:id` | invoices:e | explicit | — | 1 |
 | GET | `/api/v1/zatca/documents/:type/:id` | invoices:v | explicit | — | 2 |
 | POST | `/api/v1/zatca/invoices/:id/cancel` | invoices:e | explicit | — | 1 |
-| GET | `/api/v1/zatca/submissions` | invoices:v | explicit | — | 1 |
+| GET | `/api/v1/zatca/submissions` | invoices:v | explicit | — | 2 |
 | POST | `/api/v1/zatca/submissions/drain` | invoices:e | explicit | — | 2 |
 
 ## Business rules

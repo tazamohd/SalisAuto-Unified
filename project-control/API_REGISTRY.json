@@ -44042,7 +44042,8 @@
         "TS-SERVER-TESTS-CUSTOMER-APP-TEST-TS",
         "TS-SERVER-TESTS-DOCUMENT-EXPIRY-TEST-TS",
         "TS-SERVER-TESTS-NOTIFICATIONS-TEST-TS",
-        "TS-SERVER-TESTS-PROOF-COLLECTIONS-04-TEST-TS"
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-04-TEST-TS",
+        "TS-SERVER-TESTS-ZATCA-WARNINGS-TEST-TS"
       ]
     },
     {
@@ -44086,7 +44087,8 @@
         "TS-APP-TESTS-COMPONENT-NOTIFICATIONS-LIST-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-NOTIFICATIONS-LIVE-SEAM-TEST-TSX",
         "TS-SERVER-TESTS-NOTIFICATIONS-TEST-TS",
-        "TS-SERVER-TESTS-PROOF-COLLECTIONS-04-TEST-TS"
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-04-TEST-TS",
+        "TS-SERVER-TESTS-ZATCA-WARNINGS-TEST-TS"
       ]
     },
     {
@@ -72529,6 +72531,7 @@
       "transactional": false,
       "validates": true,
       "contracts": [
+        "zatca-admin.zatcaBlockingSellerProblems",
         "zatca-admin.zatcaSellerProblems"
       ],
       "capability": "CAP-PLATFORM",
@@ -72640,7 +72643,8 @@
         "TS-SERVER-TESTS-ZATCA-COMPLIANCE-CHECKS-TEST-TS",
         "TS-SERVER-TESTS-ZATCA-E2E-TEST-TS",
         "TS-SERVER-TESTS-ZATCA-SELLER-IDENTITY-TEST-TS",
-        "TS-SERVER-TESTS-ZATCA-TAX-MODE-BOUNDARY-TEST-TS"
+        "TS-SERVER-TESTS-ZATCA-TAX-MODE-BOUNDARY-TEST-TS",
+        "TS-SERVER-TESTS-ZATCA-WARNINGS-TEST-TS"
       ]
     },
     {
@@ -72671,7 +72675,8 @@
       "contracts": [],
       "capability": "CAP-BILLING",
       "tests": [
-        "TS-SERVER-TESTS-ZATCA-E2E-TEST-TS"
+        "TS-SERVER-TESTS-ZATCA-E2E-TEST-TS",
+        "TS-SERVER-TESTS-ZATCA-WARNINGS-TEST-TS"
       ]
     },
     {

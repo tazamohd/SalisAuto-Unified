@@ -1,14 +1,15 @@
-/** Drains every organization's due ZATCA submissions — the part of the retry
- *  queue that survives a restart. Run it from cron (every 5 minutes is ample
- *  against the 24-hour reporting window):
+/** Drains every organization's due ZATCA submissions, by hand. The API does
+ *  the same by itself, shortly after start and every five minutes
+ *  (`src/jobs/zatca-drain.ts`), so no cron entry is needed: this is for an
+ *  operator who has just fixed the cause of a backlog and will not wait, or
+ *  whose API is down.
  *
  *      npm run zatca:drain
  *
  *  Finding which organizations have due rows is the one cross-tenant read,
  *  and it reads nothing but org ids: it runs here, in an operations script on
  *  the admin connection under the platform scope (as `migrate.ts` and
- *  `seed.ts` do), never on the request path — `tests/isolation.test.ts`
- *  fences platform scope out of `src/`. Each org's rows are then submitted by
+ *  `seed.ts` do), never on the request path. Each org's rows are then submitted by
  *  `ZatcaService.drain` on the application connection under that org's own
  *  tenant context, exactly as the in-process scheduler does. */
 import { sql } from 'drizzle-orm'

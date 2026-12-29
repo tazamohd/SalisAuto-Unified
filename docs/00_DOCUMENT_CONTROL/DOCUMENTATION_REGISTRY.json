@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-28",
+  "generatedAt": "2026-12-29",
   "generator": "tools/docs/generators/control.mjs",
   "statusValues": [
     "MISSING",
@@ -827,8 +827,8 @@
     {
       "path": "13_DATA_MODELING/DATA_DICTIONARY.md",
       "section": "13_DATA_MODELING",
-      "bytes": 530665,
-      "lines": 9149,
+      "bytes": 530853,
+      "lines": 9152,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1454,8 +1454,8 @@
     {
       "path": "18_DATABASE/DATABASE_DESIGN.md",
       "section": "18_DATABASE",
-      "bytes": 66013,
-      "lines": 891,
+      "bytes": 66067,
+      "lines": 892,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1905,8 +1905,8 @@
     {
       "path": "26_LEGAL_COMPLIANCE/ZATCA_PHASE2_DESIGN.md",
       "section": "26_LEGAL_COMPLIANCE",
-      "bytes": 35802,
-      "lines": 397,
+      "bytes": 36010,
+      "lines": 398,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,
@@ -1927,8 +1927,8 @@
     {
       "path": "27_TESTING_VALIDATION/TEST_CATALOG.md",
       "section": "27_TESTING_VALIDATION",
-      "bytes": 127510,
-      "lines": 1509,
+      "bytes": 127660,
+      "lines": 1511,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -2334,8 +2334,8 @@
     {
       "path": "29_OPERATIONS_DEVOPS/GO_LIVE_RUNBOOK.md",
       "section": "29_OPERATIONS_DEVOPS",
-      "bytes": 54121,
-      "lines": 545,
+      "bytes": 54356,
+      "lines": 541,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,
@@ -2378,8 +2378,8 @@
     {
       "path": "29_OPERATIONS_DEVOPS/ON_CALL.md",
       "section": "29_OPERATIONS_DEVOPS",
-      "bytes": 34865,
-      "lines": 376,
+      "bytes": 35517,
+      "lines": 377,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,
@@ -4919,7 +4919,7 @@
     {
       "path": "gov-access/REGISTER.md",
       "section": "gov-access",
-      "bytes": 503633,
+      "bytes": 504404,
       "lines": 1204,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
@@ -5480,8 +5480,8 @@
     {
       "path": "gov-access/zatca-sandbox-onboarding.md",
       "section": "gov-access",
-      "bytes": 16459,
-      "lines": 309,
+      "bytes": 16654,
+      "lines": 310,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,
@@ -5491,8 +5491,8 @@
     {
       "path": "gov-access/zatca-tax-mode.md",
       "section": "gov-access",
-      "bytes": 24927,
-      "lines": 254,
+      "bytes": 26387,
+      "lines": 266,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,
@@ -8934,7 +8934,7 @@
     {
       "path": "release/RELEASE_PLAN.md",
       "section": "release",
-      "bytes": 18077,
+      "bytes": 18102,
       "lines": 273,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
@@ -9264,7 +9264,7 @@
     {
       "path": "salis/MONITORING_ALERTS.md",
       "section": "salis",
-      "bytes": 3595,
+      "bytes": 3650,
       "lines": 67,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,

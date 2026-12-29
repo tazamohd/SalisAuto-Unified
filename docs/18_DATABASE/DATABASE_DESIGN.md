@@ -10,7 +10,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-12-28
 
-PostgreSQL, accessed through Drizzle ORM. 307 tables, 5649 columns, 222 migrations.
+PostgreSQL, accessed through Drizzle ORM. 307 tables, 5652 columns, 223 migrations.
 
 ## Migrations
 
@@ -238,6 +238,7 @@ PostgreSQL, accessed through Drizzle ORM. 307 tables, 5649 columns, 222 migratio
 | `server/drizzle/0219_card_accounts_per_branch.sql` | — |
 | `server/drizzle/0220_customer_notes.sql` | — |
 | `server/drizzle/0221_customer_vehicle_count_last_visit.sql` | — |
+| `server/drizzle/0222_zatca_warnings_sent.sql` | — |
 
 ## Structural guarantees
 
