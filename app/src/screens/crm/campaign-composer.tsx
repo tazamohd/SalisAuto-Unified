@@ -229,7 +229,7 @@ export function CampaignComposer({ overview }: { overview: CampaignOverview | un
         <Textarea value={message} maxLength={CAMPAIGN_MESSAGE_MAX} rows={4} dir="auto" onChange={(event) => setMessage(event.target.value)} />
       </label>
       <span className="text-[12px] text-muted">
-        {t('These blanks are filled in for each customer:')} <bdi dir="ltr" className="font-mono">{'{{customer.name}} {{org.name}}'}</bdi>
+        {t('These blanks are filled in for each customer:')} <code dir="ltr" className="font-mono">{'{{customer.name}} {{org.name}}'}</code>
       </span>
       <div className="flex flex-wrap justify-between gap-2 text-[13px]">
         <Link to="/templates" className="font-semibold text-link">{t('Message templates')}</Link>
