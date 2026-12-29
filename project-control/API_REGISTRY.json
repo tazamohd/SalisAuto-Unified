@@ -21423,9 +21423,9 @@
       ]
     },
     {
-      "id": "API-GET-CRM-REVIEWS-CALLERS",
+      "id": "API-GET-CRM-REVIEWS-ID-CALLERS",
       "method": "GET",
-      "path": "/api/v1/crm/reviews/callers",
+      "path": "/api/v1/crm/reviews/:id/callers",
       "source": "server/src/routes/reviews.ts",
       "kind": "EXPLICIT",
       "domain": "crm",

@@ -4,6 +4,9 @@
 /** A review with this many stars or fewer is a low one. */
 export const LOW_REVIEW_MAX = 3
 
+/** The longest message in a customer's thread; an answer to a review is one. */
+export const PORTAL_MESSAGE_MAX = 2000
+
 /** What the page's totals look back over; its heading says «90 days». */
 export const REVIEW_SUMMARY_DAYS = 90
 

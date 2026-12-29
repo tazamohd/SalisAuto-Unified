@@ -12,7 +12,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-12-29
 
-1479 spec files containing 14123 test cases.
+1479 spec files containing 14124 test cases.
 
 ## What this document claims, and what it does not
 
@@ -22,7 +22,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
-| UNIT_OR_API | 1076 | 10388 | Handler behaviour, repository seam, presentation |
+| UNIT_OR_API | 1076 | 10389 | Handler behaviour, repository seam, presentation |
 | E2E | 171 | 1009 | Whole journeys through the browser, including content assertions |
 | FINANCIAL_INTEGRITY | 91 | 999 | Money arithmetic, VAT, invoice and payment consistency |
 | CONTRACT | 71 | 796 | The shared rule functions both sides depend on |
@@ -35,7 +35,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Surface | Suites | Cases |
 | --- | --- | --- |
-| server | 505 | 6394 |
+| server | 505 | 6395 |
 | app | 729 | 6142 |
 | browser | 190 | 1141 |
 
@@ -1414,7 +1414,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `server/tests/repository-swap.test.ts` | UNIT_OR_API | 6 | owner, technician |
 | `server/tests/retention-coverage.test.ts` | UNIT_OR_API | 8 | customer, technician |
 | `server/tests/retention.test.ts` | UNIT_OR_API | 32 | owner, manager, frontdesk, technician, customer |
-| `server/tests/reviews.test.ts` | UNIT_OR_API | 13 | owner, customer, technician, accountant, superadmin, qc, manager |
+| `server/tests/reviews.test.ts` | UNIT_OR_API | 14 | owner, customer, technician, accountant, superadmin, advisor, qc, manager |
 | `server/tests/rls-gap-tables.test.ts` | UNIT_OR_API | 7 | — |
 | `server/tests/rls-initplan.test.ts` | UNIT_OR_API | 2 | — |
 | `server/tests/role-workshop-permissions.test.ts` | UNIT_OR_API | 5 | owner, frontdesk, procurement, manager, parts, accountant |

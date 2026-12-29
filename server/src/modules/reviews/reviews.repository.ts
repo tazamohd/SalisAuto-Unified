@@ -131,19 +131,30 @@ export async function findReview(tx: Tx, orgId: string, id: string) {
 
 /* ------------------------------------------------------- who is to call */
 
-/** Active staff of these roles, of the caller's branch or of none. */
-export function listCallers(tx: Tx, principal: Principal, roles: readonly string[]) {
+/** Active staff who can read a task of this branch: the roles that read every
+ *  branch, and the others when it is their own. A task of no branch is read by
+ *  all of them. */
+export function listCallers(
+  tx: Tx,
+  orgId: string,
+  who: { everyBranch: readonly string[]; ownBranch: readonly string[]; branchId: string | null },
+) {
   return tx
     .select({ id: users.id, name: users.name, role: users.role })
     .from(users)
     .where(
       and(
-        eq(users.orgId, principal.orgId),
+        eq(users.orgId, orgId),
         isNull(users.deletedAt),
         isNull(users.customerId),
         eq(users.status, 'active'),
-        inArray(users.role, [...roles]),
-        ...(principal.branchId ? [or(isNull(users.branchId), eq(users.branchId, principal.branchId))] : []),
+        or(
+          inArray(users.role, [...who.everyBranch]),
+          and(
+            inArray(users.role, [...who.ownBranch]),
+            who.branchId === null ? undefined : eq(users.branchId, who.branchId),
+          ),
+        ),
       ),
     )
     .orderBy(users.name)

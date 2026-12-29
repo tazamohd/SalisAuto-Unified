@@ -948,8 +948,8 @@
     {
       "path": "16_SYSTEM_DESIGN/MONEY_AND_RULES_DESIGN.md",
       "section": "16_SYSTEM_DESIGN",
-      "bytes": 73663,
-      "lines": 278,
+      "bytes": 73809,
+      "lines": 279,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1146,7 +1146,7 @@
     {
       "path": "17_API_INTEGRATION/endpoints/crm.md",
       "section": "17_API_INTEGRATION",
-      "bytes": 15107,
+      "bytes": 15111,
       "lines": 129,
       "type": "GENERATED",
       "archived": false,
@@ -1652,7 +1652,7 @@
     {
       "path": "21_DOMAIN_DOCUMENTATION/CRM.md",
       "section": "21_DOMAIN_DOCUMENTATION",
-      "bytes": 16350,
+      "bytes": 16354,
       "lines": 283,
       "type": "GENERATED",
       "archived": false,
@@ -1927,7 +1927,7 @@
     {
       "path": "27_TESTING_VALIDATION/TEST_CATALOG.md",
       "section": "27_TESTING_VALIDATION",
-      "bytes": 128944,
+      "bytes": 128953,
       "lines": 1525,
       "type": "GENERATED",
       "archived": false,
@@ -9847,7 +9847,7 @@
     {
       "path": "tasks/08-customers-vehicles-and-crm.md",
       "section": "tasks",
-      "bytes": 66034,
+      "bytes": 66100,
       "lines": 784,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,

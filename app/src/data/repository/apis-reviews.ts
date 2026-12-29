@@ -7,8 +7,8 @@ import { apiUrl, request } from './http'
 
 export interface ReviewsApi {
   list(query: { filter: ReviewFilter; page: number }): Promise<ReviewList>
-  /** Who a call can be given to. */
-  callers(): Promise<{ rows: ReviewCaller[] }>
+  /** Who the call about this review can be given to. */
+  callers(id: string): Promise<{ rows: ReviewCaller[] }>
   /** Gives the call about a review to one person, due today. */
   assignCall(id: string, assigneeId: string): Promise<ReviewCall>
   /** Saves a reply in the customer's own messages, where they read it in their app. */
@@ -24,8 +24,8 @@ export function createReviewsApi(baseUrl: string): ReviewsApi {
       url.searchParams.set('page', String(page))
       return request<ReviewList>(url.toString())
     },
-    async callers() {
-      return request(`${root}/reviews/callers`)
+    async callers(id) {
+      return request(`${root}/reviews/${encodeURIComponent(id)}/callers`)
     },
     async assignCall(id, assigneeId) {
       return request<ReviewCall>(`${root}/reviews/${encodeURIComponent(id)}/call`, {

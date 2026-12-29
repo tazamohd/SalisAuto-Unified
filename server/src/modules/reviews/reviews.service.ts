@@ -7,6 +7,8 @@
  */
 import {
   ROLE_IDS,
+  scopeOf,
+  type DataScope,
   type ReviewCall,
   type ReviewCaller,
   type ReviewItem,
@@ -85,11 +87,28 @@ export async function listReviews(
   }
 }
 
-/** Staff who may work on CRM tasks, so whoever is picked can open the call and
- *  close it. */
-export function reviewCallers(tx: Tx, principal: Principal): Promise<ReviewCaller[]> {
+/** Scopes that read every branch of the workshop; the others read a task only
+ *  in their own (`r_branch`, `drizzle/0001_rls.sql`). */
+const EVERY_BRANCH: readonly DataScope[] = ['all', 'org', 'platform']
+
+/** The branch a call is filed under: where the visit was. */
+const callBranch = (principal: Principal, review: { branchId: string | null }) => review.branchId ?? principal.branchId
+
+/** Staff who may work on CRM tasks in the branch the call is filed under, so
+ *  whoever is picked can open the call and close it. */
+function callersFor(tx: Tx, principal: Principal, review: { branchId: string | null }): Promise<ReviewCaller[]> {
   const roles = ROLE_IDS.filter((role) => hasPermission({ ...principal, role }, 'crm', 'e'))
-  return repo.listCallers(tx, principal, roles)
+  return repo.listCallers(tx, principal.orgId, {
+    everyBranch: roles.filter((role) => EVERY_BRANCH.includes(scopeOf(role))),
+    ownBranch: roles.filter((role) => !EVERY_BRANCH.includes(scopeOf(role))),
+    branchId: callBranch(principal, review),
+  })
+}
+
+export async function reviewCallers(tx: Tx, principal: Principal, reviewId: string): Promise<ReviewCaller[]> {
+  const review = await repo.findReview(tx, principal.orgId, reviewId)
+  if (!review) throw notFound('Review')
+  return callersFor(tx, principal, review)
 }
 
 /** Gives the call about a review to one person, due today. One call a review:
@@ -103,16 +122,16 @@ export async function assignReviewCall(
 ): Promise<ReviewCall> {
   const review = await repo.findReview(tx, principal.orgId, reviewId)
   if (!review) throw notFound('Review')
-  const caller = (await reviewCallers(tx, principal)).find((person) => person.id === assigneeId)
+  const caller = (await callersFor(tx, principal, review)).find((person) => person.id === assigneeId)
   if (!caller) {
-    throw badRequest('Choose a member of staff who works with customers.', 'assigneeId')
+    throw badRequest('Choose a member of staff who works with customers in this branch.', 'assigneeId')
   }
   /* The title carries the job and not the customer: a task outlives the
    * erasure of the person it is about. */
   const about = [`${review.rating}★`, review.jobCode].filter(Boolean).join(' · ')
   const task = await repo.insertCallTask(tx, {
     orgId: principal.orgId,
-    branchId: principal.branchId ?? review.branchId,
+    branchId: callBranch(principal, review),
     title: `مكالمة بخصوص تقييم · Call about a review · ${about}`,
     assignedTo: caller.name,
     dueDate: await orgDay(tx, principal.orgId),

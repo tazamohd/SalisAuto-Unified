@@ -79,7 +79,7 @@
 | GET | `/api/v1/crm/reports/first-visit-conversion` | crm:v | token | — | — | 1 | `server/src/routes/bi-reports.ts` |
 | GET | `/api/v1/crm/reviews` | crm:v | token | — | — | 1 | `server/src/routes/reviews.ts` |
 | POST | `/api/v1/crm/reviews/:id/call` | crm:c | token | — | — | 1 | `server/src/routes/reviews.ts` |
-| GET | `/api/v1/crm/reviews/callers` | crm:c | token | — | — | 1 | `server/src/routes/reviews.ts` |
+| GET | `/api/v1/crm/reviews/:id/callers` | crm:c | token | — | — | 1 | `server/src/routes/reviews.ts` |
 | GET | `/api/v1/crm/segments` | crm:? | token | `segments` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/crm/segments/:id` | crm:? | token | `segments` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/crm/segments/:id/history` | crm:v | token | — | — | 1 | `server/src/routes/history.ts` |

@@ -164,6 +164,7 @@ A rule that lives only in a component is a rule a second component will contradi
 | BR-PROMOTIONS-PERCENT_MAX_BPS | 100 % in basis points. A code cannot be worth more than the document. | CONSTANT | promotions | `promotions.ts` |
 | BR-PROMOTIONS-quoteDiscountCode | What a code is worth right now on a document worth `subtotalHalalas`, or the failure that says why it may not be used. The route stores the `discountHalalas` from here and never a figure the client sent. | HELPER | promotions | `promotions.ts` |
 | BR-REVIEWS-LOW_REVIEW_MAX | A review with this many stars or fewer is a low one. | CONSTANT | reviews | `reviews.ts` |
+| BR-REVIEWS-PORTAL_MESSAGE_MAX | The longest message in a customer's thread; an answer to a review is one. | CONSTANT | reviews | `reviews.ts` |
 | BR-REVIEWS-rateVisitMessage | The notice a customer gets in their app once a finished visit is paid. | HELPER | reviews | `reviews.ts` |
 | BR-REVIEWS-REVIEW_SUMMARY_DAYS | What the page's totals look back over; its heading says «90 days». | CONSTANT | reviews | `reviews.ts` |
 | BR-REVIEWS-REVIEW_TOPIC_MIN_MENTIONS | `REVIEW_TOPIC_MIN_MENTIONS` | CONSTANT | reviews | `reviews.ts` |

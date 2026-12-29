@@ -117,12 +117,13 @@ describe('the list', () => {
 })
 
 describe('the call to an unhappy customer', () => {
-  const callers = async (bearer = owner) => (await get('/crm/reviews/callers', bearer)).body.rows as { id: string; name: string; role: string }[]
+  const callers = async (id: string, bearer = owner) =>
+    (await get(`/crm/reviews/${id}/callers`, bearer)).body.rows as { id: string; name: string; role: string }[]
 
   it('goes to one person, due today, and the review says who has it', async () => {
     const job = await insertJob(await insertCustomer(kit))
     const id = await insertReview({ rating: 1, jobCardId: job.id })
-    const people = await callers()
+    const people = await callers(id)
     expect(people.length).toBeGreaterThan(0)
     expect(people.every((person) => !['technician', 'customer', 'accountant', 'superadmin'].includes(person.role))).toBe(true)
     const [first] = people
@@ -142,20 +143,54 @@ describe('the call to an unhappy customer', () => {
     expect((await find('low', id))!.call!.done).toBe(true)
   })
 
+  it('is offered only to staff who can open it: the branch of the visit, and those who read every branch', async () => {
+    const branchId = ulid()
+    await asPlatform(kit, sql`insert into branches (id, org_id, name) values (${branchId}, ${SEED.orgId}, 'Second branch')`)
+    const person = async (role: string, branch: string | null) => {
+      const id = ulid()
+      await asPlatform(kit, sql`insert into users (id, org_id, branch_id, email, name, role)
+        values (${id}, ${SEED.orgId}, ${branch}, ${`${id}@example.test`}, ${`${role} ${id.slice(-6)}`}, ${role})`)
+      return id
+    }
+    const here = await person('advisor', SEED.mainBranchId)
+    const there = await person('advisor', branchId)
+    const unplaced = await person('advisor', null)
+    const everywhere = await person('owner', branchId)
+
+    const id = await insertReview({ rating: 1, customerId: await insertCustomer(kit) })
+    await asPlatform(kit, sql`update customer_feedback set branch_id = ${SEED.mainBranchId} where id = ${id}`)
+    const offered = (await callers(id)).map((row) => row.id)
+    expect(offered).toEqual(expect.arrayContaining([here, everywhere]))
+    expect(offered).not.toContain(there)
+    expect(offered).not.toContain(unplaced)
+    expect((await post(`/crm/reviews/${id}/call`, { assigneeId: there })).status).toBe(400)
+
+    /* An owner who sits in the other branch files it where the visit was. */
+    const visiting = await kit.token('owner', { branchId })
+    expect((await post(`/crm/reviews/${id}/call`, { assigneeId: here }, visiting)).status).toBe(201)
+    const [task] = await asPlatform(kit, sql`select branch_id from crm_tasks where feedback_id = ${id}`)
+    expect(task!.branch_id).toBe(SEED.mainBranchId)
+
+    const unbranched = await insertReview({ rating: 1, customerId: await insertCustomer(kit) })
+    await asPlatform(kit, sql`update customer_feedback set branch_id = null where id = ${unbranched}`)
+    const anyone = await callers(unbranched, await kit.token('owner', { branchId: null }))
+    expect(anyone.map((row) => row.id)).toEqual(expect.arrayContaining([here, there, unplaced, everywhere]))
+  })
+
   it('makes one call when two people press at once', async () => {
     const id = await insertReview({ rating: 2, customerId: await insertCustomer(kit) })
-    const assigneeId = (await callers())[0]!.id
+    const assigneeId = (await callers(id))[0]!.id
     const replies = await Promise.all([1, 2].map(() => post(`/crm/reviews/${id}/call`, { assigneeId })))
     expect(replies.map((reply) => reply.status).sort()).toEqual([201, 409])
   })
 
   it('refuses somebody who cannot take it, a review of another workshop, and a role without the grant', async () => {
     const id = await insertReview({ rating: 2, customerId: await insertCustomer(kit) })
-    const assigneeId = (await callers())[0]!.id
+    const assigneeId = (await callers(id))[0]!.id
     expect((await post(`/crm/reviews/${id}/call`, { assigneeId: ulid() })).status).toBe(400)
     expect((await post(`/crm/reviews/${id}/call`, {})).status).toBe(400)
     expect((await post(`/crm/reviews/${id}/call`, { assigneeId }, elsewhere)).status).toBe(404)
-    expect((await callers(elsewhere)).some((person) => person.id === assigneeId)).toBe(false)
+    expect((await get(`/crm/reviews/${id}/callers`, elsewhere)).status).toBe(404)
     expect((await post(`/crm/reviews/${id}/call`, { assigneeId }, await kit.token('technician'))).status).toBe(403)
   })
 })

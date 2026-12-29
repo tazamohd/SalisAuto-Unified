@@ -1,7 +1,7 @@
 import { useId, useState } from 'react'
 import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query'
 import type { ReviewFilter, ReviewItem, ReviewList } from '@contract'
-import { LOW_REVIEW_MAX } from '@contract/rules/reviews'
+import { LOW_REVIEW_MAX, PORTAL_MESSAGE_MAX } from '@contract/rules/reviews'
 import { Button } from '@/components/ui/Button'
 import { Icon } from '@/components/ui/Icon'
 import { Pagination } from '@/components/ui/Pagination'
@@ -22,7 +22,6 @@ import { FilterPills, LowRatingNotice, NoReviews, ReviewHeading } from './review
  *  `CustomerReviews.tsx`; not a screen. */
 
 const LIST_KEY = ['reviews', 'list'] as const
-const MAX_REPLY = 4000
 
 export function useReviews(filter: ReviewFilter, page: number) {
   return useQuery({
@@ -184,7 +183,7 @@ function ReplyBox({ id, suggestion, phone }: { id: string; suggestion: string; p
           dir="auto"
           rows={3}
           autoFocus
-          maxLength={MAX_REPLY}
+          maxLength={PORTAL_MESSAGE_MAX}
           value={text}
           onChange={(event) => setText(event.target.value)}
         />
@@ -234,7 +233,7 @@ function AssignCall({ id, onClose }: { id: string; onClose: () => void }) {
   const toast = useToast()
   const queryClient = useQueryClient()
   const [assigneeId, setAssigneeId] = useState('')
-  const callers = useQuery({ queryKey: ['reviews', 'callers'], queryFn: () => reviewsApi!.callers() })
+  const callers = useQuery({ queryKey: ['reviews', 'callers', id], queryFn: () => reviewsApi!.callers(id) })
   const assign = useMutation({
     mutationFn: () => reviewsApi!.assignCall(id, assigneeId),
     onSuccess: (call) => {

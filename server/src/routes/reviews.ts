@@ -1,7 +1,7 @@
 /** The reviews page (BOARD-029).
  *
  *    GET  /crm/reviews?filter=needs-reply|low|all&page=   `crm:v`
- *    GET  /crm/reviews/callers                            `crm:c`
+ *    GET  /crm/reviews/:id/callers                        `crm:c`
  *    POST /crm/reviews/:id/call   { assigneeId }          `crm:c`
  *
  *  A review is answered with `POST /crm/portal-messages` (`routes/portal.ts`),
@@ -26,11 +26,12 @@ export function registerReviewRoutes(app: FastifyInstance, deps: RouteDeps): voi
     return withTenant(deps.db, principal, (tx) => reviews.listReviews(tx, principal, query))
   })
 
-  app.get('/crm/reviews/callers', async (request) => {
+  app.get('/crm/reviews/:id/callers', async (request) => {
     const principal = principalOf(request)
     requirePermission(principal, 'crm', 'c')
     requireStaff(principal)
-    return { rows: await withTenant(deps.db, principal, (tx) => reviews.reviewCallers(tx, principal)) }
+    const { id } = request.params as { id: string }
+    return { rows: await withTenant(deps.db, principal, (tx) => reviews.reviewCallers(tx, principal, id)) }
   })
 
   app.post('/crm/reviews/:id/call', async (request, reply) => {

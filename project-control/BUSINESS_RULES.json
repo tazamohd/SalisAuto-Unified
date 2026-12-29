@@ -8,10 +8,10 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "Every entry names the function that enforces it. A rule with no function here is a rule nothing enforces.",
   "totals": {
-    "rules": 217,
+    "rules": 218,
     "guards": 35,
     "calculations": 4,
-    "constants": 57
+    "constants": 58
   },
   "rules": [
     {
@@ -1488,6 +1488,17 @@
       "statement": "A review with this many stars or fewer is a low one.",
       "section": null,
       "value": "3",
+      "enforcedIn": "packages/contract/src/rules/reviews.ts",
+      "evidence": "packages/contract/src/rules/reviews.ts"
+    },
+    {
+      "id": "BR-REVIEWS-PORTAL_MESSAGE_MAX",
+      "name": "PORTAL_MESSAGE_MAX",
+      "domain": "reviews",
+      "kind": "CONSTANT",
+      "statement": "The longest message in a customer's thread; an answer to a review is one.",
+      "section": null,
+      "value": "2000",
       "enforcedIn": "packages/contract/src/rules/reviews.ts",
       "evidence": "packages/contract/src/rules/reviews.ts"
     },
