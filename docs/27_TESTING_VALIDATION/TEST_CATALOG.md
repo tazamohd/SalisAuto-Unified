@@ -12,7 +12,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-12-29
 
-1490 spec files containing 14197 test cases.
+1491 spec files containing 14198 test cases.
 
 ## What this document claims, and what it does not
 
@@ -25,7 +25,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | UNIT_OR_API | 1082 | 10430 | Handler behaviour, repository seam, presentation |
 | E2E | 171 | 1009 | Whole journeys through the browser, including content assertions |
 | FINANCIAL_INTEGRITY | 96 | 1031 | Money arithmetic, VAT, invoice and payment consistency |
-| CONTRACT | 71 | 796 | The shared rule functions both sides depend on |
+| CONTRACT | 72 | 797 | The shared rule functions both sides depend on |
 | INVENTORY_INTEGRITY | 37 | 516 | Stock movement, reservation, procurement receipt arithmetic |
 | SECURITY | 23 | 366 | Permission grants, tenant isolation, segregation of duties, session handling |
 | ACCESSIBILITY | 5 | 22 | Axe sweeps, ratcheted per route and viewport |
@@ -976,6 +976,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `packages/contract/test/bank-account-summary.test.ts` | CONTRACT | 7 | — |
 | `packages/contract/test/bank-reconciliation.test.ts` | CONTRACT | 21 | — |
 | `packages/contract/test/branch-stock.test.ts` | CONTRACT | 7 | — |
+| `packages/contract/test/calendar.test.ts` | CONTRACT | 6 | — |
 | `packages/contract/test/certification-dates.test.ts` | CONTRACT | 0 | — |
 | `packages/contract/test/customer-booking.test.ts` | CONTRACT | 7 | — |
 | `packages/contract/test/daily-close.test.ts` | CONTRACT | 5 | — |
@@ -1006,7 +1007,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `packages/contract/test/odoo-import.test.ts` | CONTRACT | 24 | — |
 | `packages/contract/test/opening-balance.test.ts` | CONTRACT | 11 | — |
 | `packages/contract/test/org-decision-boolean-input.test.ts` | CONTRACT | 0 | — |
-| `packages/contract/test/overdue.test.ts` | CONTRACT | 13 | — |
+| `packages/contract/test/overdue.test.ts` | CONTRACT | 8 | — |
 | `packages/contract/test/partner-payment-term.test.ts` | FINANCIAL_INTEGRITY | 17 | customer |
 | `packages/contract/test/parts-catalog.test.ts` | CONTRACT | 6 | — |
 | `packages/contract/test/parts-network.test.ts` | CONTRACT | 25 | — |

@@ -9,7 +9,7 @@
 import { sql } from 'drizzle-orm'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import type { RoleId } from '@salis/contract'
-import { riyadhToday } from '@salis/contract/rules'
+import { workshopToday } from '@salis/contract/rules'
 import { withTenant, type Principal, type Tx } from '../src/db/tenant'
 import { customerCash, customerCashForBranch } from '../src/modules/finance/finance-reports.repository'
 import { buildApp } from '../src/app'
@@ -99,7 +99,7 @@ const minus = (after: Cash, before: Cash): Cash => [after[0] - before[0], after[
 describe('collected cash by the branch of the invoice', () => {
   it('counts a payment taken in A on a B invoice for B, and its refund too', async () => {
     const invoice = await issued(B)
-    const today = riyadhToday()
+    const today = workshopToday()
     const before = await shown(today)
     await post(A, `/invoices/${invoice}/payments`, 201, { amountHalalas: TOTAL, method: 'Cash', paidOn: '2009-01-10' })
     expect(await shown('2009-01-10')).toEqual({ a: [0, 0], b: [TOTAL, 0], org: [TOTAL, 0] })
@@ -150,7 +150,7 @@ describe('collected cash by the branch of the invoice', () => {
       }
 
       const invoice = await issued(B)
-      const today = riyadhToday()
+      const today = workshopToday()
       const before = await shown(today)
       const { gatewayPayment } = await card<{ gatewayPayment: { _id: string } }>(`/invoices/${invoice}/checkout`, { mode: 'hosted' })
       moyasar.pay([...moyasar.invoices.values()].at(-1)?.id as string)
@@ -182,7 +182,7 @@ describe('collected cash by the branch of the invoice', () => {
   it('splits one payment over the branches of the invoices it settles, and its reversal the same way', async () => {
     const who = await customer()
     const invoiceIds = [await issued(A, who.id), await issued(B, who.id)]
-    const today = riyadhToday()
+    const today = workshopToday()
     const before = await shown(today)
     /* The whole of one invoice and part of the other. */
     const amountHalalas = TOTAL + 3_333
@@ -219,7 +219,7 @@ describe('collected cash by the branch of the invoice', () => {
 
   it('follows a debit note, and the refund of its reversal, to the invoice', async () => {
     const invoice = await issued(B)
-    const today = riyadhToday()
+    const today = workshopToday()
     const before = await shown(today)
     const note = await post<{ _id: string }>(A, `/invoices/${invoice}/debit-notes`, 201, {
       reasonCode: 'additional_supply',
@@ -244,7 +244,7 @@ describe('collected cash by the branch of the invoice', () => {
 
   it('keeps money on account with the branch that took it, before and after it is cancelled', async () => {
     const { partnerId } = await customer()
-    const today = riyadhToday()
+    const today = workshopToday()
     const before = await shown(today)
     const payment = await post<{ _id: string }>(A, '/accounting/payments', 201, {
       paymentType: 'inbound',

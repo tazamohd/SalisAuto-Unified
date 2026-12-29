@@ -31,6 +31,10 @@ export default defineConfig({
       '@contract/rules/overdue': fileURLToPath(
         new URL('../packages/contract/src/rules/overdue', import.meta.url),
       ),
+      // The calendar rules alone, mirroring vite.config.ts.
+      '@contract/rules/calendar': fileURLToPath(
+        new URL('../packages/contract/src/rules/calendar', import.meta.url),
+      ),
       // The payment-term entity alone, mirroring vite.config.ts.
       '@contract/payment-term': fileURLToPath(
         new URL('../packages/contract/src/entities/payment-term', import.meta.url),

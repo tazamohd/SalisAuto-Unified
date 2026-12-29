@@ -17,7 +17,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { sql } from 'drizzle-orm'
 import { ulid } from 'ulid'
-import { riyadhToday } from '@salis/contract/rules'
+import { workshopToday } from '@salis/contract/rules'
 import { withAuthPlane } from '../src/auth/context'
 import { SEED, startHarness, type Harness } from './harness'
 
@@ -63,7 +63,7 @@ async function rows<T>(statement: ReturnType<typeof sql>): Promise<T[]> {
 }
 
 function dayFromToday(days: number): string {
-  const date = new Date(`${riyadhToday()}T00:00:00Z`)
+  const date = new Date(`${workshopToday()}T00:00:00Z`)
   date.setUTCDate(date.getUTCDate() + days)
   return date.toISOString().slice(0, 10)
 }
@@ -355,7 +355,7 @@ describe('overdue on the invoice row', () => {
 
 describe('a hand-made entry that overdraws a bank or cash account', () => {
   const entry = (amount: number, over: Record<string, unknown> = {}) => ({
-    entryDate: riyadhToday(),
+    entryDate: workshopToday(),
     narration: 'Audit adjustment',
     lines: [
       { accountCode: '6000', debitHalalas: amount },

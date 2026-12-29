@@ -11,8 +11,8 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1490,
-    "cases": 14197,
+    "suites": 1491,
+    "cases": 14198,
     "byKind": {
       "INVENTORY_INTEGRITY": 516,
       "ACCESSIBILITY": 22,
@@ -21,7 +21,7 @@
       "SECURITY": 366,
       "UNIT_OR_API": 10430,
       "DATA_FIDELITY": 27,
-      "CONTRACT": 796
+      "CONTRACT": 797
     }
   },
   "suites": [
@@ -31838,6 +31838,26 @@
       "touchesRoles": []
     },
     {
+      "id": "TS-PACKAGES-CONTRACT-TEST-CALENDAR-TEST-TS",
+      "file": "packages/contract/test/calendar.test.ts",
+      "kind": "CONTRACT",
+      "surface": "contract",
+      "describes": [
+        "the organization's calendar"
+      ],
+      "cases": [
+        "reads an instant in the zone the organization chose",
+        "reads today in the zone it is given",
+        "takes the default for an organization that chose no zone",
+        "takes the default for a zone the platform does not know",
+        "reads a stored date column at the day it was written for",
+        "has no day for a value that is not a date"
+      ],
+      "caseCount": 6,
+      "touches": [],
+      "touchesRoles": []
+    },
+    {
       "id": "TS-PACKAGES-CONTRACT-TEST-CERTIFICATION-DATES-TEST-TS",
       "file": "packages/contract/test/certification-dates.test.ts",
       "kind": "CONTRACT",
@@ -32529,18 +32549,11 @@
       "kind": "CONTRACT",
       "surface": "contract",
       "describes": [
-        "riyadhToday",
-        "workshopDay",
         "isPastDue",
         "isInvoiceOverdue",
         "checkInvoiceDueDate — a due date is not before the invoice"
       ],
       "cases": [
-        "reads an evening instant as the next day, where UTC would still be on this one",
-        "reads the hours around the Riyadh midnight on the day they belong to",
-        "is the same day for an instant at noon, whatever the season",
-        "reads a date column at UTC midnight as the day it was written for",
-        "has no day for a value that is not a date",
         "is not late on the day it is due, and late the day after",
         "is late once the due date has passed, whatever the stored status says",
         "is not late on the day it is due, nor before it",
@@ -32550,7 +32563,7 @@
         "allows the invoice date itself and any later day",
         "refuses an earlier day, naming both dates in both languages"
       ],
-      "caseCount": 13,
+      "caseCount": 8,
       "touches": [],
       "touchesRoles": []
     },

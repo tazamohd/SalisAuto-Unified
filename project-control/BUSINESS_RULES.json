@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-29",
+  "generatedAt": "2026-12-27",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -8,7 +8,7 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "Every entry names the function that enforces it. A rule with no function here is a rule nothing enforces.",
   "totals": {
-    "rules": 218,
+    "rules": 220,
     "guards": 35,
     "calculations": 4,
     "constants": 58
@@ -141,6 +141,61 @@
       "messages": [],
       "enforcedIn": "packages/contract/src/rules/bank-reconciliation.ts",
       "evidence": "packages/contract/src/rules/bank-reconciliation.ts"
+    },
+    {
+      "id": "BR-CALENDAR-DEFAULT_WORKSHOP_TIME_ZONE",
+      "name": "DEFAULT_WORKSHOP_TIME_ZONE",
+      "domain": "calendar",
+      "kind": "CONSTANT",
+      "statement": "The time zone an organization dates by when it has not chosen one. The server's default (`server/src/db/org-timezone.ts`), so a screen and the server never disagree about the day when the organization has not said.",
+      "section": null,
+      "value": "'Asia/Riyadh'",
+      "enforcedIn": "packages/contract/src/rules/calendar.ts",
+      "evidence": "packages/contract/src/rules/calendar.ts"
+    },
+    {
+      "id": "BR-CALENDAR-storedDay",
+      "name": "storedDay",
+      "domain": "calendar",
+      "kind": "HELPER",
+      "statement": "The `YYYY-MM-DD` day a stored date column was written as. A date column is stored at UTC midnight (the day it names), so it is read by its UTC day: reading it in a zone west of Greenwich would move it a day back. The server reads an expected delivery date the same way.",
+      "section": null,
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/calendar.ts",
+      "evidence": "packages/contract/src/rules/calendar.ts"
+    },
+    {
+      "id": "BR-CALENDAR-workshopDayOf",
+      "name": "workshopDayOf",
+      "domain": "calendar",
+      "kind": "HELPER",
+      "statement": "The `YYYY-MM-DD` calendar day an instant falls on in the workshop's zone. The argument is an instant (today, a timestamp); a date column written at UTC midnight is a day, not an instant — read it with `storedDay`.",
+      "section": null,
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/calendar.ts",
+      "evidence": "packages/contract/src/rules/calendar.ts"
+    },
+    {
+      "id": "BR-CALENDAR-workshopTimeZone",
+      "name": "workshopTimeZone",
+      "domain": "calendar",
+      "kind": "HELPER",
+      "statement": "The organization's own time zone when it has set a usable one, and Asia/Riyadh only when it has not.",
+      "section": null,
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/calendar.ts",
+      "evidence": "packages/contract/src/rules/calendar.ts"
+    },
+    {
+      "id": "BR-CALENDAR-workshopToday",
+      "name": "workshopToday",
+      "domain": "calendar",
+      "kind": "HELPER",
+      "statement": "Today's `YYYY-MM-DD` calendar day in the workshop's zone.",
+      "section": null,
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/calendar.ts",
+      "evidence": "packages/contract/src/rules/calendar.ts"
     },
     {
       "id": "BR-CERTIFICATION-addMonthsToDay",
@@ -1074,39 +1129,6 @@
       "domain": "overdue",
       "kind": "HELPER",
       "statement": "Whether a date has passed. Both dates are plain `YYYY-MM-DD` calendar days, so the comparison is the comparison: no clock, no instant, and no day that is out of step with the reader's own zone. A day that has not passed is not late, and a day that passes today is not late either — it is due today.",
-      "section": null,
-      "messages": [],
-      "enforcedIn": "packages/contract/src/rules/overdue.ts",
-      "evidence": "packages/contract/src/rules/overdue.ts"
-    },
-    {
-      "id": "BR-OVERDUE-riyadhToday",
-      "name": "riyadhToday",
-      "domain": "overdue",
-      "kind": "HELPER",
-      "statement": "Today in Riyadh, as `YYYY-MM-DD`: the day of a workshop that has set no time zone of its own. The server's ageing report and the receivables screen use the organization's zone where it has set one.",
-      "section": null,
-      "messages": [],
-      "enforcedIn": "packages/contract/src/rules/overdue.ts",
-      "evidence": "packages/contract/src/rules/overdue.ts"
-    },
-    {
-      "id": "BR-OVERDUE-WORKSHOP_TIME_ZONE",
-      "name": "WORKSHOP_TIME_ZONE",
-      "domain": "overdue",
-      "kind": "CONSTANT",
-      "statement": "The workshop's own time zone. Riyadh observes no daylight saving, so a day there is the same length every day of the year and never moves by an hour.",
-      "section": null,
-      "value": "'Asia/Riyadh'",
-      "enforcedIn": "packages/contract/src/rules/overdue.ts",
-      "evidence": "packages/contract/src/rules/overdue.ts"
-    },
-    {
-      "id": "BR-OVERDUE-workshopDay",
-      "name": "workshopDay",
-      "domain": "overdue",
-      "kind": "HELPER",
-      "statement": "The calendar day an instant falls on, in the workshop's own calendar. A date column is stored at UTC midnight, and a workshop east of Greenwich reads that as the same day it was written for — which is Riyadh's day, whatever the reader's own clock says.",
       "section": null,
       "messages": [],
       "enforcedIn": "packages/contract/src/rules/overdue.ts",

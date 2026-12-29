@@ -24,12 +24,12 @@ This report exists to be read before anything else in the set is relied on. It i
 | Relationships documented | 947 (524 FK-backed, 423 convention only) |
 | Endpoints documented | 1702 of 1702 |
 | Endpoints with a linked test | 1698 of 1702 |
-| Business rules documented | 218, each naming its enforcing function |
+| Business rules documented | 220, each naming its enforcing function |
 | Lifecycles with a declared transition table | 76 of 107 |
 | Screens registered and mapped to a capability | 475 of 475 |
 | Screens wired to the live API | 362 of 475 |
 | Product screens still to connect (no backend collection, or reading fixtures) | 1 of 475 |
-| Test suites catalogued | 1490 containing 14197 cases |
+| Test suites catalogued | 1491 containing 14198 cases |
 | Capabilities with no linked test suite | 1 |
 | Canonical registers at least 3 days behind the newest | 5 of 9 |
 | Direct contradictions between registers | 2 |

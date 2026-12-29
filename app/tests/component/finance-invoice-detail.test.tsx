@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { fireEvent, screen, waitFor } from '@testing-library/react'
-import { riyadhToday } from '@contract/rules/overdue'
+import { workshopToday } from '@contract/rules/calendar'
 import { InvoiceDetail } from '@/screens/finance/InvoiceDetail'
 import { RepositoryError } from '@/data/repository'
 import { renderWithProviders } from '../helpers/render'
@@ -296,7 +296,7 @@ describe('Invoice detail', () => {
     })
 
     it('leaves a draft due today alone', async () => {
-      open(riyadhToday())
+      open(workshopToday())
       await screen.findByText('Customer invoice')
       expect(screen.queryByLabelText('New due date')).not.toBeInTheDocument()
     })
