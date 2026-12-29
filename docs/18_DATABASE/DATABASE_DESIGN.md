@@ -10,7 +10,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-12-29
 
-PostgreSQL, accessed through Drizzle ORM. 307 tables, 5659 columns, 225 migrations.
+PostgreSQL, accessed through Drizzle ORM. 307 tables, 5659 columns, 226 migrations.
 
 ## Migrations
 
@@ -241,6 +241,7 @@ PostgreSQL, accessed through Drizzle ORM. 307 tables, 5659 columns, 225 migratio
 | `server/drizzle/0222_zatca_warnings_sent.sql` | — |
 | `server/drizzle/0223_cancelled_job_is_not_a_visit.sql` | — |
 | `server/drizzle/0224_vehicle_specs_transfer_reminders.sql` | — |
+| `server/drizzle/0225_technician_own_bookings.sql` | — |
 
 ## Structural guarantees
 
@@ -248,7 +249,7 @@ PostgreSQL, accessed through Drizzle ORM. 307 tables, 5659 columns, 225 migratio
 | --- | --- | --- |
 | Tenant isolation | RLS policy `p_tenant` on `org_id`, PERMISSIVE | 337 tables |
 | Branch narrowing | RLS policy `r_branch`, RESTRICTIVE so it is AND-ed | 337 tables |
-| Row ownership | RLS policy `r_own` for the own/self/assigned scopes | 55 tables |
+| Row ownership | RLS policy `r_own` for the own/self/assigned scopes | 56 tables |
 | Owner cannot bypass | `FORCE ROW LEVEL SECURITY` | 337 tables |
 | Optimistic concurrency | `bump_version` BEFORE UPDATE trigger | every table in the tenant array |
 | Audit immutability | Trigger raising `insufficient_privilege` on UPDATE/DELETE | `audit_log` |
