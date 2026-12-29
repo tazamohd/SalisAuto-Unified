@@ -46,6 +46,7 @@ import { BookingPageLayout } from './BookingPageLayout'
 import { BookingSlots } from './BookingSlots'
 import { ServiceTiles } from './ServiceTiles'
 import { bookableServices, serviceTotals } from './booking-services'
+import { guessJobService, JOB_PRIORITY_OPTIONS, JOB_SERVICE_OPTIONS } from './job-service'
 
 type Appointment = AppointmentRow
 
@@ -171,26 +172,6 @@ function timeOptionsFor(current: string | undefined): readonly FieldOption[] {
   return out
 }
 
-/** The job-card service enum, for the hand-off. Mirrors `jobService` in the
- *  contract (the same list `JobCardForm` offers). */
-const JOB_SERVICE_OPTIONS: readonly FieldOption[] = [
-  { value: 'maintenance', label: 'Maintenance' },
-  { value: 'repair', label: 'Repair' },
-  { value: 'diagnostic', label: 'Diagnostics' },
-  { value: 'inspection', label: 'Inspection' },
-  { value: 'tire_service', label: 'Tire Service' },
-  { value: 'body_paint', label: 'Body & Paint' },
-  { value: 'ac_service', label: 'AC Service' },
-  { value: 'oil_change', label: 'Oil Change' },
-]
-
-const PRIORITY_OPTIONS: readonly FieldOption[] = [
-  { value: 'low', label: 'low' },
-  { value: 'medium', label: 'medium' },
-  { value: 'high', label: 'high' },
-  { value: 'urgent', label: 'urgent' },
-]
-
 /** How often a booking repeats (MM-10). Two cadences and no more: a garage
  *  states its service interval in weeks or months, and an interval of every
  *  three weeks is a conversation, not a form field. */
@@ -206,20 +187,6 @@ const CONFLICT_OPTIONS: readonly FieldOption[] = [
   { value: 'skip', label: 'Skip The Clashing Date' },
   { value: 'fail', label: 'Refuse The Whole Series' },
 ]
-
-/** The garage's booking label that most plainly names a job-card service, so
- *  the hand-off opens pre-selected on the obvious choice. */
-function guessJobService(serviceLabel: string): string {
-  const needle = serviceLabel.toLowerCase()
-  if (/tire|tyre|wheel|align/.test(needle)) return 'tire_service'
-  if (/body|paint|dent/.test(needle)) return 'body_paint'
-  if (/\ba\/?c\b|air ?con|cool/.test(needle)) return 'ac_service'
-  if (/oil/.test(needle)) return 'oil_change'
-  if (/inspect|check|mot/.test(needle)) return 'inspection'
-  if (/diagnos|obd|scan|fault/.test(needle)) return 'diagnostic'
-  if (/repair|fix|brake|engine|gearbox|transmission/.test(needle)) return 'repair'
-  return 'maintenance'
-}
 
 /** What a booking made on the page reports back, for its confirmation. */
 export interface BookedSummary {
@@ -916,7 +883,7 @@ export function AppointmentForm({
                 onChange={(event) => setJobPriority(event.target.value)}
                 disabled={opening}
               >
-                {PRIORITY_OPTIONS.map((option) => (
+                {JOB_PRIORITY_OPTIONS.map((option) => (
                   <option key={option.value} value={option.value}>
                     {t(option.label)}
                   </option>

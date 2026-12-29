@@ -141,10 +141,18 @@ export function JobCardForm({
   onClose: () => void
   job?: JobRow
   /** What the counter already knows about a new card — a reception ticket's
-   *  customer, registered vehicle and reason for the visit. Ignored on an edit.
+   *  customer, vehicle, plate and reason for the visit. Ignored on an edit.
    *  The id goes with the name it came with: a name typed over it is somebody
-   *  else. */
-  prefill?: { customerName?: string; customerId?: string; vehicleId?: string; complaint?: string }
+   *  else. The plate is for a car with no `vehicleId`; the label is read into
+   *  the brand, model and year it names. */
+  prefill?: {
+    customerName?: string
+    customerId?: string
+    vehicleId?: string
+    vehiclePlate?: string
+    vehicleLabel?: string
+    complaint?: string
+  }
   /** Runs once a new card is saved, before the screen opens it. A failure here
    *  is reported and does not undo the card. */
   onCreated?: (saved: RowOf<'jobs'>) => Promise<void> | void
@@ -190,14 +198,15 @@ export function JobCardForm({
     initial: {
       customerName: job?.cust ?? prefill?.customerName ?? '',
       customerId: job ? '' : (prefill?.customerId ?? ''),
-      ...vehicleInitialValues(job),
+      ...vehicleInitialValues(job ?? (prefill?.vehicleLabel ? { veh: prefill.vehicleLabel } : undefined)),
       odometerKm: job?.odometerKm === null || job?.odometerKm === undefined ? '' : String(job.odometerKm),
       service: (job?.svc ?? 'maintenance') as JobCardFormValues['service'],
       priority: (job?.pr ?? 'medium') as JobCardFormValues['priority'],
       complaint: job ? '' : (prefill?.complaint ?? ''),
       authorization: '',
       vehicleId: job ? '' : (prefill?.vehicleId ?? ''),
-      vehiclePlate: '',
+      /* The plate box is only shown for a car not picked from the register. */
+      vehiclePlate: job || prefill?.vehicleId ? '' : (prefill?.vehiclePlate ?? ''),
       plateOther: false,
       odometerOverrideReason: '',
     } satisfies JobCardFormValues,
