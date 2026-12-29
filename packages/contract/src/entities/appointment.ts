@@ -1,7 +1,7 @@
 /** Appointments. A bay cannot be double-booked — enforced server-side by
  *  `rules/appointment.ts`, not by the calendar component. */
 import { z } from 'zod'
-import { isoDate, nonEmpty, plate, ulid, vin } from '../primitives'
+import { isoDate, nonEmpty, plate, plateOther, ulid, vin } from '../primitives'
 import { appRow } from './common'
 import { vehicleYear } from './jobCard'
 import { appointmentServiceRow } from './service-catalog'
@@ -181,6 +181,7 @@ export const appointmentCreate = z.object({
    *  the vehicle record without asking again. */
   vin: vin.nullable().optional(),
   plate,
+  plateOther,
   /** What the booking is for, in words. With `serviceIds` the server writes it
    *  from the services' names, so the two cannot disagree. */
   serviceLabel: nonEmpty.max(BOOKING_SERVICE_LABEL_MAX),

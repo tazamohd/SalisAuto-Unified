@@ -180,11 +180,11 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/vehicle-storage/items` | vehicles:c | explicit | — | 2 |
 | POST | `/api/v1/vehicle-storage/items/:id/release` | vehicles:e | explicit | — | 1 |
 | GET | `/api/v1/vehicle-storage/summary` | vehicles:v | explicit | — | 1 |
-| GET | `/api/v1/vehicles` | vehicles:? | generated | — | 33 |
-| POST | `/api/v1/vehicles` | vehicles:? | generated | — | 43 |
-| DELETE | `/api/v1/vehicles/:id` | vehicles:? | generated | — | 6 |
+| GET | `/api/v1/vehicles` | vehicles:? | generated | — | 34 |
+| POST | `/api/v1/vehicles` | vehicles:? | generated | — | 45 |
+| DELETE | `/api/v1/vehicles/:id` | vehicles:? | generated | — | 7 |
 | GET | `/api/v1/vehicles/:id` | vehicles:? | generated | — | 12 |
-| PATCH | `/api/v1/vehicles/:id` | vehicles:? | generated | — | 10 |
+| PATCH | `/api/v1/vehicles/:id` | vehicles:? | generated | — | 11 |
 | GET | `/api/v1/vehicles/:id/history` | vehicles:v | explicit | — | 1 |
 | GET | `/api/v1/vehicles/:id/history-shares` | vehicles:v | explicit | — | 1 |
 | POST | `/api/v1/vehicles/:id/history-shares` | vehicles:e | explicit | — | 1 |

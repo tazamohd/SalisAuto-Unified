@@ -50,7 +50,7 @@ async function booking(techId: string | null) {
   return id
 }
 const slot = (extra: object) => ({
-  customerName: 'C', vehicleLabel: 'Toyota Camry 2021', plate: `RC ${ulid().slice(-6)}`, serviceLabel: 'Oil Change',
+  customerName: 'C', vehicleLabel: 'Toyota Camry 2021', plate: `RC ${ulid().slice(-6)}`, plateOther: true, serviceLabel: 'Oil Change',
   bay: `Race ${ulid()}`, scheduledDate: '2033-03-02', timeLabel: '9:00 AM', startMinute: 540, durationMins: 60, ...extra,
 })
 

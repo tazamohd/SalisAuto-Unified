@@ -36,6 +36,13 @@ const DECOY = {
   owner: 'Omar Al-Ghamdi', customerId: 'cus-omar', vin: 'JN1234567890ABCDE',
 }
 
+/** Stored in Latin letters. The server's plate search also answers it for the
+ *  Arabic spelling, which `foundAs` stands in for. */
+const CERATO = {
+  _id: 'veh-omar', plate: 'ABJ 4321', make: 'Kia Cerato 2022',
+  owner: 'Omar Al-Ghamdi', customerId: 'cus-omar', foundAs: 'ابح ٤٣٢١',
+}
+
 const AHMED = { _id: 'cus-ahmed', name: 'Ahmed Al-Rashid', phone: '+966 55 210 4471' }
 const FATIMA = { _id: 'cus-fatima', name: 'Fatima Al-Zahrani', phone: '+966 50 887 2201' }
 
@@ -60,7 +67,7 @@ vi.mock('@/data/repository', async (importOriginal) => {
       vehicles: {
         ...mod.repository.vehicles,
         async list(query: { q?: string; filter?: Record<string, string> } = {}) {
-          const all = [CAMRY, SONATA, DECOY]
+          const all = [CAMRY, SONATA, DECOY, CERATO]
           const rows = query.filter?.customerId
             ? all.filter((v) => v.customerId === query.filter?.customerId)
             : query.q
@@ -108,6 +115,11 @@ describe('identifying a walk-in by plate', () => {
   it('ignores the spacing and case a touch keyboard produces', async () => {
     await identifyBy('License Plate', 'abc-1234')
     expect(await screen.findByText('Toyota Camry 2023')).toBeInTheDocument()
+  })
+
+  it('knows a plate typed in Arabic letters and digits', async () => {
+    await identifyBy('License Plate', 'ابح ٤٣٢١')
+    expect(await screen.findByText('Kia Cerato 2022')).toBeInTheDocument()
   })
 
   it('discards a free-text hit that is not that plate', async () => {

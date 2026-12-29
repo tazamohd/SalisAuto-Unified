@@ -120,7 +120,7 @@ describe('write RBAC — gated by action, not just module', () => {
         durationMins: 45,
         customerName: 'Y',
         vehicleLabel: 'Kia Cerato 2021',
-        plate: 'ABC 1234',
+        plate: 'ABJ 1234',
         serviceLabel: 'Oil change',
         bay: 'B9',
       })
@@ -148,7 +148,7 @@ describe('write validation — 400 when the body does not match the schema', () 
         durationMins: 'not-a-number',
         customerName: 'Y',
         vehicleLabel: 'Kia Cerato 2021',
-        plate: 'ABC 1234',
+        plate: 'ABJ 1234',
         serviceLabel: 'Oil change',
         bay: 'B8',
       })

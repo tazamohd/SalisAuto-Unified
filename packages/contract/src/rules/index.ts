@@ -49,3 +49,5 @@ export * from './matching'
 /* HR: employee cost breakdown (monthly cost, provisions, billing rate). */
 export * from './employee-cost'
 export * from './certification'
+/* The Saudi plate format, one rule for the screens and the server. */
+export * from './plates'

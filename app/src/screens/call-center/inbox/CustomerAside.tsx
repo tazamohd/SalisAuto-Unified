@@ -7,6 +7,7 @@ import { Loading } from '@/components/ui/States'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { useCollection, useEntity } from '@/data/useCollection'
+import { useLastVisit } from '@/screens/crm/useLastVisit'
 import { CLOSED_STAGES, CLOSED_STATUSES } from './shared'
 
 interface VehicleLike {
@@ -40,6 +41,7 @@ export function CustomerAside({
   jobCode: string | null
 }) {
   const { t } = usePreferences()
+  const lastVisit = useLastVisit()
   const { can } = useSession()
   const customer = useEntity('customers', customerId ?? undefined)
   const name = customer.data?.name ?? customerName
@@ -106,7 +108,7 @@ export function CustomerAside({
            already fetched, so they answer the same question at no cost. */}
       {customer.data ? (
         <p className="m-0 text-xs text-muted">
-          {t('Last visit')}: {customer.data.last} &middot; {t('Lifetime')}{' '}
+          {t('Last visit')}: {lastVisit(customer.data) ?? '—'} &middot; {t('Lifetime')}{' '}
           <span dir="ltr" className="font-mono">
             {customer.data.spent}
           </span>

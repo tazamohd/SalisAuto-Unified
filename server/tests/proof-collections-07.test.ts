@@ -79,7 +79,7 @@ const UNIQUE_FIELDS = new Set([
 const SCHED_FIELDS = ['bay', 'scheduledDate', 'timeLabel', 'startMinute', 'durationMins', 'period']
 
 const vehiclesBody = (n: number) => {
-  const v: Record<string, unknown> = withParents({"plate":"ABC 1234","makeModel":"Proof-002","mileageKm":0,"status":"active"})
+  const v: Record<string, unknown> = withParents({"plate":"ABJ 1","makeModel":"Proof-002","mileageKm":0,"status":"active"})
   for (const k of Object.keys(v)) {
     if (k === 'bay') v[k] = BAYS[n % BAYS.length]
     else if (k === 'timeLabel') v[k] = n % 2 === 0 ? '9:00 AM' : '10:30 AM'

@@ -82,7 +82,7 @@ function seriesBody(overrides: Record<string, unknown> = {}) {
   return {
     customerName: 'Saeed Al-Otaibi',
     vehicleLabel: 'Toyota Camry 2021',
-    plate: `RSC ${1000 + counter}`,
+    plate: `RSA ${1000 + counter}`,
     serviceLabel: 'Oil Change',
     bay: `Series Bay ${counter}`,
     timeLabel: '9:00 AM',
