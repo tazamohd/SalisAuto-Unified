@@ -305,4 +305,25 @@ export const AR_OVERRIDES_6: Record<string, string> = {
   "You can replace the keys of the same Moyasar account. For a different one, add it as a new account and close the old one, so refunds of earlier payments keep working.": "يمكنك استبدال مفاتيح حساب «ميسر» نفسه. أما لحساب مختلف فأضفه كحساب جديد وأغلق القديم، ليستمر استرداد المدفوعات السابقة.",
   "This invoice cannot be paid online. Please pay at the workshop.": "لا يمكن دفع هذه الفاتورة إلكترونيًا. يرجى الدفع في الورشة.",
   "Rename": "إعادة تسمية",
+  /* ── C7: every vehicle has an owner ── */
+  "Choose who owns this vehicle. If they are new, add them as a customer first.": "اختر مالك هذه المركبة. إذا كان جديدًا فأضفه عميلًا أولًا.",
+  "Name typed on this vehicle:": "الاسم المكتوب على هذه المركبة:",
+  "Registered customer": "عميل مسجّل",
+  "Not on file: type the name": "غير مسجّل: اكتب الاسم",
+  "Search by name or phone, or type a new name below.": "ابحث بالاسم أو الهاتف، أو اكتب اسمًا جديدًا أدناه.",
+  "This vehicle belongs to {name}. Its owner does not change.": "هذه المركبة ملك {name}. لا يتغير مالكها.",
+  "This vehicle belongs to {name}. Its owner does not change, and the card opens for the owner or payer on record unless you pick another customer from the register.":
+    "هذه المركبة ملك {name}. لا يتغير مالكها، وتُفتح البطاقة باسم المالك أو الدافع المسجّل ما لم تختر عميلًا آخر من السجل.",
+  "This vehicle has no owner. It will be registered to {name}.": "لا مالك لهذه المركبة. ستُسجَّل باسم {name}.",
+  "This vehicle still needs an owner. Pick the customer from the register to make them its owner.":
+    "ما زالت هذه المركبة تحتاج إلى مالك. اختر العميل من السجل ليصبح مالكها.",
+  "If this plate is new, the vehicle will still need an owner. Pick the customer from the register to make them its owner.":
+    "إذا كانت هذه اللوحة جديدة فستبقى المركبة بحاجة إلى مالك. اختر العميل من السجل ليصبح مالكها.",
+
+  /* ── W11: a job card is linked to its vehicle ── */
+  "Pick the vehicle from the register, or enter its plate.": "اختر المركبة من السجل، أو أدخل لوحتها.",
+  "No vehicle linked": "لا مركبة مرتبطة",
+  "Link vehicle": "ربط المركبة",
+  "This job card is not in any vehicle’s history until it is linked to a vehicle in the register.":
+    "لن تظهر بطاقة العمل هذه في سجل أي مركبة حتى تُربط بمركبة من السجل.",
 }
