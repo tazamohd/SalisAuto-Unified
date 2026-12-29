@@ -31,7 +31,7 @@ Every link below is derived from a real identifier — a permission module, a ta
 | OBJ-THROUGHPUT | CAP-VEHICLES | FR-VEHICLES-001 | 13 | 139 | 11 | 19 | 4 | 79 |
 | OBJ-MARGIN | CAP-INVENTORY | FR-INVENTORY-001 | 6 | 75 | 9 | 13 | 13 | 55 |
 | OBJ-MARGIN | CAP-PROCUREMENT | FR-PROCUREMENT-001 | 4 | 40 | 8 | 17 | 8 | 36 |
-| OBJ-CASH | CAP-BILLING | FR-BILLING-001 | 4 | 66 | 9 | 12 | 0 | 127 |
+| OBJ-CASH | CAP-BILLING | FR-BILLING-001 | 4 | 67 | 9 | 12 | 0 | 130 |
 | OBJ-CASH | CAP-ACCOUNTING | FR-ACCOUNTING-001 | 29 | 253 | 5 | 44 | 0 | 96 |
 | OBJ-CAPACITY | CAP-HR | FR-HR-001 | 12 | 171 | 10 | 23 | 24 | 72 |
 | OBJ-RETENTION | CAP-CRM | FR-CRM-001 | 9 | 117 | 7 | 30 | 0 | 43 |
@@ -70,7 +70,7 @@ The honest part of a traceability matrix is the list of links that do not exist.
 
 A capability with endpoints but no linked suite is a real gap. A capability with **no endpoints** — the website, the design system, the feature map — is linked through the screen registry’s end-to-end coverage instead, which is the appropriate evidence for a surface with no API behind it.
 
-### Endpoints with no linked test (4 of 1701)
+### Endpoints with no linked test (4 of 1702)
 
 Linkage is by normalised path — parameters and literal ids wildcarded on both sides — and by HTTP method where the spec states one. A test that exercises an endpoint indirectly, through a golden path or a wrapper that hides the path, will not match, so this over-reports. It is still the right number to drive down.
 

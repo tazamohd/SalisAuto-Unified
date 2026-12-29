@@ -275,6 +275,7 @@ export function DeliveryBilling({
       toast.show({ title: t('Invoice issued'), description: code })
       return true
     }
+    if (outcome.told) return false
     const reason =
       bilingualReason(outcome.error, rtl) ??
       t(writeFailureMessage(outcome.error, 'The invoice could not be issued.', outcome.savedDueDate !== null))
@@ -449,7 +450,11 @@ export function DeliveryBilling({
               >
                 <div className="flex min-w-0 flex-col gap-1">
                   <span className="flex min-w-0 flex-wrap items-center gap-2">
-                    <MonoId id={row.id} />
+                    {/* Its page holds ZATCA's reasons and the cancel that frees the card. */}
+                    <MonoId
+                      id={row.id}
+                      to={row.status === 'rejected' ? `/invoice-detail?id=${encodeURIComponent(row._id ?? row.id)}` : undefined}
+                    />
                     <StatusChip tone={statusTone(row.status)}>{t(invoiceStatusLabel(row.status))}</StatusChip>
                     {invoiceIsLate(row) && row.status !== 'overdue' ? <StatusChip tone="attention">{t('Overdue')}</StatusChip> : null}
                   </span>

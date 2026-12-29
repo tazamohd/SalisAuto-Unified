@@ -27,6 +27,7 @@
  *  with `apiCall` (`data/api-call.ts`), through the same `request()`, bearer
  *  token and error envelope the collections use.
  */
+import type { BuyerAddress } from '@contract'
 import { apiCall } from '@/data/api-call'
 import {
   API_URL,
@@ -66,7 +67,9 @@ export interface InvoiceCreateInput {
   dueDate: string
   lines: readonly InvoiceLineInput[]
   discountHalalas?: number
-  buyerVatNumber?: string
+  /** Left out together, the server fills both from the customer's record. */
+  buyerVatNumber?: string | null
+  buyerAddress?: BuyerAddress | null
   notes?: string
 }
 
@@ -77,6 +80,8 @@ export interface InvoiceUpdateInput {
   status?: 'draft' | 'cancelled'
   lines?: readonly InvoiceLineInput[]
   discountHalalas?: number
+  buyerVatNumber?: string | null
+  buyerAddress?: BuyerAddress | null
 }
 
 export type PaymentMethod =
@@ -216,6 +221,12 @@ export async function updateInvoice(
  *  API accepts; a cancelled invoice can no longer take a normal payment. */
 export function cancelInvoice(ref: string, options: MutationOptions = {}): Promise<InvoiceResult> {
   return updateInvoice(ref, { status: 'cancelled' }, options)
+}
+
+/** Cancels an invoice ZATCA rejected, with the reason. Needs `invoices:e`; the
+ *  route takes no other invoice. */
+export function cancelRejectedInvoice(ref: string, reason: string): Promise<{ id: string; status: string }> {
+  return apiCall('POST', `zatca/invoices/${encodeURIComponent(ref)}/cancel`, { body: { reason } })
 }
 
 /** Issues a draft: assigns the ZATCA hash and QR, and opens it for payment.
