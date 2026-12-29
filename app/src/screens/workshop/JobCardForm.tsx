@@ -102,7 +102,8 @@ const jobCardForm = checkPlate(jobCardSchema(vehicleFormFields), 'vehiclePlate')
  *  corrected. */
 const newJobCardForm = jobCardForm.refine((values) => rules.jobNamesVehicle(values), {
   path: ['vehiclePlate'],
-  message: rules.JOB_VEHICLE_REQUIRED,
+  /* The server's own words (`JOB_VEHICLE_REQUIRED`). */
+  message: 'Pick the vehicle from the register, or enter its plate.',
   when: () => true,
 })
 const jobCardFormLenient = checkPlate(jobCardSchema(vehicleFormFieldsLenient), 'vehiclePlate')

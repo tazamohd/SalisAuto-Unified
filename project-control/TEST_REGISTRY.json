@@ -12,14 +12,14 @@
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
     "suites": 1467,
-    "cases": 14014,
+    "cases": 14016,
     "byKind": {
       "INVENTORY_INTEGRITY": 516,
       "ACCESSIBILITY": 22,
       "E2E": 1007,
       "FINANCIAL_INTEGRITY": 990,
       "SECURITY": 366,
-      "UNIT_OR_API": 10300,
+      "UNIT_OR_API": 10302,
       "DATA_FIDELITY": 27,
       "CONTRACT": 786
     }
@@ -15186,6 +15186,7 @@
         "the job card"
       ],
       "cases": [
+        "refuses in the words the server uses, in both languages",
         "links it to a car picked from the register",
         "links it by a typed plate",
         "still saves another field while the car is not known",
@@ -15195,7 +15196,7 @@
         "says it on the phone in Arabic, and opens the form",
         "says nothing on a linked card"
       ],
-      "caseCount": 8,
+      "caseCount": 9,
       "touches": [
         {
           "method": null,
@@ -20406,6 +20407,7 @@
         "the customer on a new job card"
       ],
       "cases": [
+        "refuses in the words the server uses, in both languages",
         "adds a customer who is not on file, and makes them the owner",
         "opens an old vehicle with no owner, asks for one, and never takes the typed name for it",
         "does not let the owner be emptied",
@@ -20413,7 +20415,7 @@
         "is only a name once another name is typed over the pick",
         "names the owner of a car that belongs to somebody else, and changes nothing"
       ],
-      "caseCount": 6,
+      "caseCount": 7,
       "touches": [],
       "touchesRoles": [
         "advisor"

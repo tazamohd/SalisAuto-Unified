@@ -5620,6 +5620,7 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "No suppliers on file. Add one under Procurement first.": "لا يوجد موردون مسجلون. أضف موردًا من قسم المشتريات أولًا.",
 
   /* ── C7: every vehicle has an owner ── */
+  "Choose who owns this vehicle. If they are new, add them as a customer first.": "اختر مالك هذه المركبة. إذا كان جديدًا فأضفه عميلًا أولًا.",
   "Name typed on this vehicle:": "الاسم المكتوب على هذه المركبة:",
   "Registered customer": "عميل مسجّل",
   "Not on file: type the name": "غير مسجّل: اكتب الاسم",
@@ -5634,6 +5635,7 @@ export const AR_SUPPLEMENT: Record<string, string> = {
     "إذا كانت هذه اللوحة جديدة فستبقى المركبة بحاجة إلى مالك. اختر العميل من السجل ليصبح مالكها.",
 
   /* ── W11: a job card is linked to its vehicle ── */
+  "Pick the vehicle from the register, or enter its plate.": "اختر المركبة من السجل، أو أدخل لوحتها.",
   "No vehicle linked": "لا مركبة مرتبطة",
   "Link vehicle": "ربط المركبة",
   "This job card is not in any vehicle’s history until it is linked to a vehicle in the register.":

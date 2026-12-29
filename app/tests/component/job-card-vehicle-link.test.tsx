@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { rules } from '@contract'
 import { useLocation } from 'react-router'
 import { setViewportWidth } from '@/test-setup'
 import { arabic, renderWithProviders } from '../helpers/render'
@@ -73,6 +74,11 @@ beforeEach(() => {
 })
 
 describe('a new job card', () => {
+  it('refuses in the words the server uses, in both languages', () => {
+    expect(rules.JOB_VEHICLE_REQUIRED).toBe(REFUSAL)
+    expect(rules.JOB_VEHICLE_REQUIRED_AR).toBe(arabic(REFUSAL))
+  })
+
   it.each([
     ['en', 1280],
     ['ar', 390],

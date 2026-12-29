@@ -1,6 +1,6 @@
 import { useMemo, useRef, useState } from 'react'
 import { z } from 'zod'
-import { rules, vehicleCreate } from '@contract'
+import { vehicleCreate } from '@contract'
 import { Button } from '@/components/ui/Button'
 import { Icon } from '@/components/ui/Icon'
 import { DESTRUCTIVE_BUTTON, Modal, useModal } from '@/components/ui/Modal'
@@ -92,7 +92,8 @@ function vehicleForm(
           /* The demo customers have no ids to link to. */
           return Boolean(owner && (owner.id || !isLive))
         },
-        { message: rules.VEHICLE_OWNER_REQUIRED },
+        /* The server's own words (`VEHICLE_OWNER_REQUIRED`). */
+        { message: 'Choose who owns this vehicle. If they are new, add them as a customer first.' },
       ),
       mileage: z.string().refine((v) => v.trim() === '' || KILOMETRES.test(v.trim()), {
         message: 'not a whole number of kilometres',

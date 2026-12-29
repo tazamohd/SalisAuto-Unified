@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { rules } from '@contract'
 import { setViewportWidth } from '@/test-setup'
 import { arabic, renderWithProviders } from '../helpers/render'
 
@@ -70,6 +71,11 @@ beforeEach(() => {
 })
 
 describe('the vehicle form', () => {
+  it('refuses in the words the server uses, in both languages', () => {
+    expect(rules.VEHICLE_OWNER_REQUIRED).toBe(REFUSAL)
+    expect(rules.VEHICLE_OWNER_REQUIRED_AR).toBe(arabic(REFUSAL))
+  })
+
   it.each([
     ['en', 1280],
     ['ar', 390],
