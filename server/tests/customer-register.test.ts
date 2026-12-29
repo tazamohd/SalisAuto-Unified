@@ -324,8 +324,8 @@ describe('one customer’s profile', () => {
     })
   }, 60_000)
 
-  it('counts every visit and averages the invoices that billed them', async () => {
-    expect(await profile(manager)).toMatchObject({ visits: 3, averageInvoiceHalalas: 15_001, balanceHalalas: 15_000 })
+  it('counts every visit but a cancelled one, and averages the invoices that billed them', async () => {
+    expect(await profile(manager)).toMatchObject({ visits: 2, averageInvoiceHalalas: 15_001, balanceHalalas: 15_000 })
   })
 
   it('has no average for a customer never invoiced', async () => {

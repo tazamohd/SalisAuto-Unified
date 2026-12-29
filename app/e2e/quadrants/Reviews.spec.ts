@@ -11,8 +11,8 @@ import { expectNoEndpointText } from '../not-available'
  *
  *  The demo build seeds no reviews, so these run against the empty state: they
  *  prove the chrome, the breadcrumb, the two-column geometry and that nothing
- *  overflows sideways in either direction. The reply controls the board draws
- *  are absent by design (see WAVE-0), so nothing here looks for them.
+ *  overflows sideways in either direction. Replies
+ *  and calls need a server; `e2e/live/reviews.spec.ts` drives them.
  *
  *  NOTHING IS LOCATED BY A LABEL — every string on screen is translated.
  */
@@ -65,7 +65,7 @@ test.describe('Reviews — phone', () => {
       // The shell's one navy app bar, titled by the screen through
       // `useMobileAppBar`, and its menu opener; no navy header of the
       // screen's own, and one `h1` on the page.
-      await expectShellAppBar(page, say(lang, 'Reviews'))
+      await expectShellAppBar(page, say(lang, 'Customer reviews'))
 
       await expect(page.locator('section[aria-labelledby="reviews-list"]')).toBeVisible()
 

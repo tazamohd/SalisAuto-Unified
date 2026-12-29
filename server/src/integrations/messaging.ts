@@ -38,7 +38,15 @@ import {
 } from './config'
 import { SMS_SEND_RETRY, callProvider, type FetchLike } from './http'
 import type { IntegrationStatus } from './config'
-import { renderOtpSms, whatsappLanguage, type Locale, type OtpPurpose } from './templates'
+import {
+  REGISTERED_CODE_MINUTES,
+  UnsendableText,
+  renderOtpSms,
+  whatsappLanguage,
+  type ApprovalTextValues,
+  type Locale,
+  type OtpPurpose,
+} from './templates'
 
 export type MessagingChannel = 'sms' | 'whatsapp'
 
@@ -739,6 +747,8 @@ export interface SmsSender {
     locale: Locale
     ttlMinutes: number
     via?: MessagingChannel
+    /** What an `approval` code's text names; without it that text is refused. */
+    approval?: ApprovalTextValues
   }): Promise<void>
   /** An informational SMS — an approval-link reminder — through the same
    *  ledger (and so the same per-number budget) as the codes. Always plain SMS,
@@ -757,6 +767,24 @@ export interface SmsSender {
  *  advisory to Twilio, never part of whether a code is accepted. */
 const VERIFY_MEMORY_MS = 30 * 60_000
 const VERIFY_MEMORY_MAX = 10_000
+
+/** The registered text for a code, or a refusal saying why it cannot be sent.
+ *  Runs before the ledger, so a refused text costs the number none of its
+ *  hourly messages. */
+function codeText(purpose: OtpPurpose, code: string, ttlMinutes: number, approval?: ApprovalTextValues): string {
+  if (ttlMinutes !== REGISTERED_CODE_MINUTES) {
+    throw new ApiError(
+      'external_dependency_unavailable',
+      `The code was not sent: the registered SMS text says it is valid for ${REGISTERED_CODE_MINUTES} minutes, but OTP_TTL_MINUTES is ${ttlMinutes}.`,
+    )
+  }
+  try {
+    return renderOtpSms(purpose, code, approval)
+  } catch (error) {
+    if (error instanceof UnsendableText) throw new ApiError('external_dependency_unavailable', error.message)
+    throw error
+  }
+}
 
 /** The codes Twilio's WhatsApp template may carry by default. Meta fixes its
  *  words, so it cannot say that a code approves paid work: an approval, and any
@@ -802,7 +830,7 @@ export function createSmsSender(
       if (Date.now() - entry.at > VERIFY_MEMORY_MS) return
       await client.verify.approve(entry.messageId).catch(() => undefined)
     },
-    async sendOtp({ to, code, purpose, locale, ttlMinutes, via }) {
+    async sendOtp({ to, code, purpose, locale, ttlMinutes, via, approval }) {
       const channel = via ?? (whatsappCodes && !FIXED_TEMPLATE_PURPOSES.has(purpose) ? 'sms' : fallback)
       if (channel === 'whatsapp' && !whatsapp) {
         throw new MessagingUnavailable(
@@ -812,9 +840,12 @@ export function createSmsSender(
       }
       const recipient = normalizeMsisdn(to)
       if (!recipient) throw new ApiError('bad_request', 'That is not a phone number a code can be sent to.', { field: 'destination' })
+      /* WhatsApp and Twilio Verify send their own registered template. */
+      const text = channel === 'sms' && !client.verify ? codeText(purpose, code, ttlMinutes, approval) : ''
+      const signsWork = purpose === 'approval' || purpose === 'repair_signoff'
       const id = await ledger.reserve({
         channel,
-        purpose: purpose === 'approval' ? 'approval' : 'otp',
+        purpose: signsWork ? 'approval' : 'otp',
         recipient,
         provider: channel === 'whatsapp' && whatsappCodes ? whatsappCodes.provider : provider,
       })
@@ -834,7 +865,7 @@ export function createSmsSender(
               : await client.sendWhatsAppTemplate(recipient, config.WHATSAPP_OTP_TEMPLATE, locale, [code])
             : client.verify
               ? await client.verify.send(recipient, code, locale)
-              : await client.sendSms(recipient, renderOtpSms(purpose, locale, code, ttlMinutes))
+              : await client.sendSms(recipient, text)
         await ledger.markSent(id, sent.messageId)
         if (channel === 'sms' && client.verify && sent.messageId) remember(recipient, sent.messageId)
       } catch (error) {

@@ -44,6 +44,11 @@ export default defineConfig({
       '@contract/rules/procurement': fileURLToPath(
         new URL('../packages/contract/src/rules/procurement', import.meta.url),
       ),
+      // The Saudi plate rule alone, mirroring vite.config.ts.
+      '@contract/rules/reviews': fileURLToPath(new URL('../packages/contract/src/rules/reviews', import.meta.url)),
+      '@contract/rules/plates': fileURLToPath(
+        new URL('../packages/contract/src/rules/plates', import.meta.url),
+      ),
       // The inventory rules alone, mirroring vite.config.ts.
       '@contract/rules/inventory': fileURLToPath(
         new URL('../packages/contract/src/rules/inventory', import.meta.url),

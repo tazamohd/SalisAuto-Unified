@@ -12,11 +12,11 @@
 
 # Domain — Vehicle management
 
-**Status:** GENERATED · **Capability:** CAP-VEHICLES · **Sources as of:** 2026-12-28
+**Status:** GENERATED · **Capability:** CAP-VEHICLES · **Sources as of:** 2026-12-29
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-THROUGHPUT** (Increase workshop throughput). It comprises 19 screens, 137 API endpoints and 3 entities, gated by the `vehicles` permission module.
+This domain serves the objective **OBJ-THROUGHPUT** (Increase workshop throughput). It comprises 19 screens, 139 API endpoints and 3 entities, gated by the `vehicles` permission module.
 
 
 ## Actors
@@ -42,7 +42,7 @@ The grant says *which module*. The data scope says *which rows*, and it is enfor
 | Table | Columns | Tenant | Branch | Soft delete | RLS | Money columns |
 | --- | --- | --- | --- | --- | --- | --- |
 | `drivers` | 21 | yes | yes | yes | yes | — |
-| `vehicles` | 26 | yes | yes | yes | yes | — |
+| `vehicles` | 32 | yes | yes | yes | yes | — |
 | `tyres` | 17 | yes | yes | yes | yes | — |
 
 ### Relationships
@@ -116,9 +116,9 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/odometer-readings/:id/history` | vehicles:v | explicit | — | 1 |
 | GET | `/api/v1/odometer-readings/export` | vehicles:? | generated | — | 1 |
 | GET | `/api/v1/service-reminders` | vehicles:v | explicit | — | 1 |
-| POST | `/api/v1/service-reminders` | vehicles:c | explicit | — | 3 |
+| POST | `/api/v1/service-reminders` | vehicles:c | explicit | — | 4 |
 | POST | `/api/v1/service-reminders/:id/send` | vehicles:e | explicit | — | 1 |
-| PATCH | `/api/v1/service-reminders/:id/status` | vehicles:e | explicit | — | 1 |
+| PATCH | `/api/v1/service-reminders/:id/status` | vehicles:e | explicit | — | 2 |
 | GET | `/api/v1/storage-slots` | vehicles:? | generated | — | 1 |
 | POST | `/api/v1/storage-slots` | vehicles:? | generated | — | 3 |
 | DELETE | `/api/v1/storage-slots/:id` | vehicles:? | generated | — | 1 |
@@ -157,17 +157,18 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/tyres/export` | vehicles:? | generated | — | 2 |
 | GET | `/api/v1/vehicle-costs` | vehicles:v | explicit | — | 1 |
 | GET | `/api/v1/vehicle-costs/export` | vehicles:v | explicit | — | 1 |
-| GET | `/api/v1/vehicle-documents` | vehicles:v | explicit | — | 1 |
-| POST | `/api/v1/vehicle-documents` | vehicles:c | explicit | — | 3 |
+| GET | `/api/v1/vehicle-documents` | vehicles:v | explicit | — | 2 |
+| POST | `/api/v1/vehicle-documents` | vehicles:c | explicit | — | 5 |
 | DELETE | `/api/v1/vehicle-documents/:id` | vehicles:d | explicit | — | 1 |
-| PATCH | `/api/v1/vehicle-documents/:id` | vehicles:e | explicit | — | 1 |
+| PATCH | `/api/v1/vehicle-documents/:id` | vehicles:e | explicit | — | 2 |
+| POST | `/api/v1/vehicle-documents/:id/remind` | vehicles:e | explicit | — | 1 |
 | GET | `/api/v1/vehicle-driver-documents` | vehicles:v | explicit | — | 1 |
 | POST | `/api/v1/vehicle-driver-documents` | vehicles:c | explicit | — | 2 |
 | POST | `/api/v1/vehicle-driver-documents/:id/verify` | vehicles:e | explicit | — | 1 |
 | POST | `/api/v1/vehicle-driver-documents/:id/verify-official` | vehicles:e | explicit | — | 1 |
 | GET | `/api/v1/vehicle-health` | vehicles:v | explicit | — | 2 |
-| GET | `/api/v1/vehicle-parties` | vehicles:? | generated | — | 2 |
-| POST | `/api/v1/vehicle-parties` | vehicles:? | generated | — | 2 |
+| GET | `/api/v1/vehicle-parties` | vehicles:? | generated | — | 3 |
+| POST | `/api/v1/vehicle-parties` | vehicles:? | generated | — | 3 |
 | DELETE | `/api/v1/vehicle-parties/:id` | vehicles:? | generated | — | 1 |
 | GET | `/api/v1/vehicle-parties/:id` | vehicles:? | generated | — | 1 |
 | PATCH | `/api/v1/vehicle-parties/:id` | vehicles:? | generated | — | 1 |
@@ -180,21 +181,22 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/vehicle-storage/items` | vehicles:c | explicit | — | 2 |
 | POST | `/api/v1/vehicle-storage/items/:id/release` | vehicles:e | explicit | — | 1 |
 | GET | `/api/v1/vehicle-storage/summary` | vehicles:v | explicit | — | 1 |
-| GET | `/api/v1/vehicles` | vehicles:? | generated | — | 33 |
-| POST | `/api/v1/vehicles` | vehicles:? | generated | — | 43 |
-| DELETE | `/api/v1/vehicles/:id` | vehicles:? | generated | — | 6 |
-| GET | `/api/v1/vehicles/:id` | vehicles:? | generated | — | 12 |
-| PATCH | `/api/v1/vehicles/:id` | vehicles:? | generated | — | 10 |
+| GET | `/api/v1/vehicles` | vehicles:? | generated | — | 34 |
+| POST | `/api/v1/vehicles` | vehicles:? | generated | — | 48 |
+| DELETE | `/api/v1/vehicles/:id` | vehicles:? | generated | — | 7 |
+| GET | `/api/v1/vehicles/:id` | vehicles:? | generated | — | 14 |
+| PATCH | `/api/v1/vehicles/:id` | vehicles:? | generated | — | 13 |
 | GET | `/api/v1/vehicles/:id/history` | vehicles:v | explicit | — | 1 |
 | GET | `/api/v1/vehicles/:id/history-shares` | vehicles:v | explicit | — | 1 |
 | POST | `/api/v1/vehicles/:id/history-shares` | vehicles:e | explicit | — | 1 |
 | POST | `/api/v1/vehicles/:id/history-shares/:shareId/revoke` | vehicles:e | explicit | — | 1 |
 | GET | `/api/v1/vehicles/:id/maintenance` | vehicles:v | explicit | — | 1 |
 | POST | `/api/v1/vehicles/:id/maintenance` | vehicles:c | explicit | — | 1 |
+| POST | `/api/v1/vehicles/:id/transfer-owner` | vehicles:e | explicit | — | 1 |
 | PUT | `/api/v1/vehicles/:id/vehicle-type` | vehicles:e | explicit | — | 1 |
 | POST | `/api/v1/vehicles/bulk-delete` | vehicles:? | generated | — | 6 |
 | POST | `/api/v1/vehicles/bulk-update` | vehicles:? | generated | — | 7 |
-| GET | `/api/v1/vehicles/export` | vehicles:? | generated | — | 12 |
+| GET | `/api/v1/vehicles/export` | vehicles:? | generated | — | 14 |
 | GET | `/api/v1/vehicles/tyres/summary` | vehicles:v | explicit | — | 1 |
 | POST | `/api/v1/vin/decode` | vehicles:c | explicit | — | 2 |
 | GET | `/api/v1/vin/decodes` | vehicles:? | generated | — | 1 |
@@ -206,7 +208,12 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 
 ## Business rules
 
-_No rule guard in `packages/contract/src/rules` is specific to this domain. Any constraint is in the route handlers, or absent._
+| ID | Rule | Kind | Enforced in |
+| --- | --- | --- | --- |
+| BR-VEHICLE-LINKS-JOB_VEHICLE_REQUIRED | Asked when a job card is opened with neither a vehicle picked from the register nor a plate. A card opened from a booking is not asked: it takes what the booking knows, and is marked until it is linked. | CONSTANT | `packages/contract/src/rules/vehicle-links.ts` |
+| BR-VEHICLE-LINKS-JOB_VEHICLE_REQUIRED_AR | `JOB_VEHICLE_REQUIRED_AR` | CONSTANT | `packages/contract/src/rules/vehicle-links.ts` |
+| BR-VEHICLE-LINKS-VEHICLE_OWNER_REQUIRED | Asked when staff add a vehicle. A customer adding their own car is its owner already, and an import may bring a car whose owner is not known. | CONSTANT | `packages/contract/src/rules/vehicle-links.ts` |
+| BR-VEHICLE-LINKS-VEHICLE_OWNER_REQUIRED_AR | `VEHICLE_OWNER_REQUIRED_AR` | CONSTANT | `packages/contract/src/rules/vehicle-links.ts` |
 
 ## Lifecycles
 
@@ -326,7 +333,6 @@ stateDiagram-v2
 
 - **5 lifecycles (`documentVerificationStatus`, `vinCheckDigitStatus`, `tyreSetStatus`, `storageSlotStatus`, `loanerStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
 - **4 of 10 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
-- **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.
 - **5 of 19 screens declare no error state**, and 5 declare no loading state. Acceptable for a static reference screen; a defect for one that fetches.
 
 ## Evidence
@@ -336,5 +342,5 @@ stateDiagram-v2
 | Entities and columns | `server/src/db/schema/` |
 | Endpoints and guards | `server/src/routes/ai.ts`, `server/src/routes/document-expiry.ts`, `server/src/routes/collections.ts (generated from server/src/registry.ts)`, `server/src/routes/history.ts` |
 | Permissions | `packages/contract/src/rbac.ts` |
-| Rules | — |
+| Rules | `packages/contract/src/rules/vehicle-links.ts` |
 | Screens | `project-control/MASTER_REGISTRY.json` |

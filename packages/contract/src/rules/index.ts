@@ -30,6 +30,7 @@ export * from './promotions'
 /* -- end MM-11 -- */
 /* -- CC-08: customer service-move notifications and live ETA -- */
 export * from './service-tracking'
+export * from './reviews'
 /* -- end CC-08 -- */
 /* -- GL-10: tool requests, late returns and service intervals -- */
 export * from './tools'
@@ -49,3 +50,6 @@ export * from './matching'
 /* HR: employee cost breakdown (monthly cost, provisions, billing rate). */
 export * from './employee-cost'
 export * from './certification'
+/* The Saudi plate format, one rule for the screens and the server. */
+export * from './plates'
+export * from './vehicle-links'

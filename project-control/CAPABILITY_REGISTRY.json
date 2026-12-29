@@ -50,8 +50,8 @@
     "capabilities": 18,
     "screensMapped": 475,
     "screensTotal": 475,
-    "endpointsMapped": 1696,
-    "endpointsTotal": 1696
+    "endpointsMapped": 1702,
+    "endpointsTotal": 1702
   },
   "capabilities": [
     {
@@ -589,7 +589,7 @@
       ],
       "objective": "OBJ-THROUGHPUT",
       "objectiveName": "Increase workshop throughput",
-      "endpointCount": 137,
+      "endpointCount": 139,
       "endpoints": [
         "API-GET-AI-PREDICT-MAINTENANCE",
         "API-GET-DOCUMENT-EXPIRIES",
@@ -686,6 +686,7 @@
         "API-POST-VEHICLE-DOCUMENTS",
         "API-DELETE-VEHICLE-DOCUMENTS-ID",
         "API-PATCH-VEHICLE-DOCUMENTS-ID",
+        "API-POST-VEHICLE-DOCUMENTS-ID-REMIND",
         "API-GET-VEHICLE-DRIVER-DOCUMENTS",
         "API-POST-VEHICLE-DRIVER-DOCUMENTS",
         "API-POST-VEHICLE-DRIVER-DOCUMENTS-ID-VERIFY",
@@ -716,6 +717,7 @@
         "API-POST-VEHICLES-ID-HISTORY-SHARES-SHAREID-REVOKE",
         "API-GET-VEHICLES-ID-MAINTENANCE",
         "API-POST-VEHICLES-ID-MAINTENANCE",
+        "API-POST-VEHICLES-ID-TRANSFER-OWNER",
         "API-PUT-VEHICLES-ID-VEHICLE-TYPE",
         "API-VEHICLES-POSTBULK-DELETE",
         "API-VEHICLES-POSTBULK-UPDATE",
@@ -767,7 +769,12 @@
         "vehicles",
         "vinDecodes"
       ],
-      "rules": [],
+      "rules": [
+        "BR-VEHICLE-LINKS-JOB_VEHICLE_REQUIRED",
+        "BR-VEHICLE-LINKS-JOB_VEHICLE_REQUIRED_AR",
+        "BR-VEHICLE-LINKS-VEHICLE_OWNER_REQUIRED",
+        "BR-VEHICLE-LINKS-VEHICLE_OWNER_REQUIRED_AR"
+      ],
       "roles": [
         "owner",
         "superadmin",
@@ -1039,7 +1046,7 @@
       ],
       "objective": "OBJ-CASH",
       "objectiveName": "Shorten the cash cycle",
-      "endpointCount": 66,
+      "endpointCount": 67,
       "endpoints": [
         "API-POST-ACCOUNTING-SUPPLIER-BILLS-ID-PAYMENTS",
         "API-GET-CREDIT-NOTES",
@@ -1085,6 +1092,7 @@
         "API-GET-INVOICES-ID-LINES",
         "API-GET-INVOICES-ID-PAYMENTS",
         "API-POST-INVOICES-ID-PAYMENTS",
+        "API-GET-INVOICES-DEFAULT-BUYER",
         "API-GET-INVOICES-DEFAULT-DUE-DATE",
         "API-INVOICES-GETEXPORT",
         "API-GET-INVOICES-SUMMARY",
@@ -1777,7 +1785,7 @@
       ],
       "objective": "OBJ-RETENTION",
       "objectiveName": "Retain customers",
-      "endpointCount": 114,
+      "endpointCount": 117,
       "endpoints": [
         "API-GET-CALL-CENTER-FOLLOW-UPS",
         "API-CALLLOGS-GET-LIST",
@@ -1852,6 +1860,9 @@
         "API-GET-CRM-REPORTS-CUSTOMER-VALUE",
         "API-GET-CRM-REPORTS-FEEDBACK-SUMMARY",
         "API-GET-CRM-REPORTS-FIRST-VISIT-CONVERSION",
+        "API-GET-CRM-REVIEWS",
+        "API-POST-CRM-REVIEWS-ID-CALL",
+        "API-GET-CRM-REVIEWS-ID-CALLERS",
         "API-SEGMENTS-GET-LIST",
         "API-SEGMENTS-GETID",
         "API-GET-CRM-SEGMENTS-ID-HISTORY",

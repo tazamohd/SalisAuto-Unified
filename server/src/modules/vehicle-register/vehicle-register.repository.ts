@@ -5,7 +5,7 @@
  *  row is one the caller's row-level security admits. A related table is asked
  *  once for the whole page, never once per vehicle.
  */
-import { eq, ilike, like, or, sql, type SQL } from 'drizzle-orm'
+import { eq, ilike, isNull, like, or, sql, type SQL } from 'drizzle-orm'
 import { PAPER_EXPIRY_DAYS, SERVICE_NEAR_DAYS, SERVICE_NEAR_KM, plateKey, type VehicleRegisterView } from '@salis/contract'
 import {
   appointments,
@@ -55,6 +55,8 @@ function viewCondition(view: VehicleRegisterView): SQL | undefined {
       return sql`${vehicles.customerId} in (${fleetCustomers})`
     case 'inactive':
       return eq(vehicles.status, 'inactive')
+    case 'ownerless':
+      return isNull(vehicles.customerId)
     default:
       return undefined
   }
@@ -203,6 +205,7 @@ export interface FigureCounts {
   vehicles: number
   inactive: number
   fleet: number
+  ownerless: number
   in_shop: number
   in_bay: number
   due: number
@@ -217,6 +220,7 @@ export async function figures(tx: Tx): Promise<FigureCounts> {
         count(*)::int                                                      as vehicles,
         count(*) filter (where c.status = 'inactive')::int                 as inactive,
         count(*) filter (where c.customer_id in (${fleetCustomers}))::int  as fleet,
+        count(*) filter (where c.customer_id is null)::int                 as ownerless,
         count(*) filter (where c.id in (${inShopVehicles}))::int           as in_shop,
         count(*) filter (where c.id in (${inShopVehicles} and j.bay_id is not null))::int as in_bay,
         count(*) filter (where c.id in (${dueVehicles}))::int              as due,

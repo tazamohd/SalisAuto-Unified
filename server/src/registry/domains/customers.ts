@@ -5,7 +5,7 @@
 import { formatPhone } from '@salis/contract'
 import * as s from '../../db/schema'
 import { count, dateUS, kilometres, meta, sarString } from '../../present'
-import { isoDateOf, driverDerived } from '../../modules/compliance-reports/compliance-reports.derive'
+import { isoDateOf, isoTimestamp, driverDerived } from '../../modules/compliance-reports/compliance-reports.derive'
 import { context, openStored } from '../../security/encrypted-fields'
 import { withPartnerIds, partnerIdOfRow } from '../derive'
 import { define, type CollectionDef } from '../types'
@@ -89,7 +89,7 @@ export const CUSTOMER_COLLECTIONS: readonly CollectionDef[] = [
       phone: formatPhone(row.phone),
       vehicles: count(row.vehicleCount),
       spent: sarString(row.totalSpentHalalas),
-      last: row.lastVisitLabel ?? '',
+      lastVisitAt: isoTimestamp(row.lastVisitAt),
       type: row.type,
       email: row.email,
       totalSpentHalalas: count(row.totalSpentHalalas),
@@ -126,6 +126,12 @@ export const CUSTOMER_COLLECTIONS: readonly CollectionDef[] = [
       vehicleSeries: row.vehicleSeries ?? null,
       vehicleModel: row.vehicleModel ?? null,
       vehicleYear: row.vehicleYear ?? null,
+      engine: row.engine ?? null,
+      gearbox: row.gearbox ?? null,
+      colour: row.colour ?? null,
+      fuel: row.fuel ?? null,
+      engineOil: row.engineOil ?? null,
+      tyreSize: row.tyreSize ?? null,
     }),
   }),
 

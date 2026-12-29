@@ -83,7 +83,7 @@ function seriesBody(overrides: Record<string, unknown> = {}) {
   return {
     customerName: 'Saeed Al-Otaibi',
     vehicleLabel: 'Toyota Camry 2021',
-    plate: `RSC ${1000 + counter}`,
+    plate: `RSA ${1000 + counter}`,
     serviceLabel: 'Oil Change',
     bay: `Series Bay ${counter}`,
     timeLabel: '9:00 AM',
@@ -404,7 +404,7 @@ describe('the routes are gated', () => {
     expect(read.status, read.raw).toBe(200)
     expect(read.body.occurrences).toHaveLength(3)
     /* The plan is the branch's; its bookings are not theirs to read until one
-     * is given to them (`appointments.r_own`, 0221). */
+     * is given to them (`appointments.r_own`, 0225). */
     expect(read.body.occurrences.map((o: { appointmentId: string | null }) => o.appointmentId)).toEqual([null, null, null])
 
     await asPlatform(

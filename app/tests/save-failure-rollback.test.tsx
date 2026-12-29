@@ -1,7 +1,7 @@
 import { createElement, type ReactNode } from 'react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { act, fireEvent, renderHook, screen, waitFor } from '@testing-library/react'
+import { act, fireEvent, renderHook, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { renderScreen, renderWithProviders } from './helpers/render'
 
@@ -55,7 +55,7 @@ const NEW_BOOKING = {
   ...BOOKED,
   _id: '01APPTBBBBBBBBBBBBBBBBBBBB',
   cust: 'Customer Two',
-  plate: 'RSC 1234',
+  plate: 'RSD 1234',
   status: 'awaiting',
   scheduledDate: '2032-03-02',
 }
@@ -178,6 +178,16 @@ describe('the payroll runs when the server refuses a new draft', () => {
     /* The period shows in the new row (and in the toast description). */
     expect(screen.getAllByText('2024-02').filter((el) => el.closest('li'))).toHaveLength(1)
     expect(screen.getByText('2024-01')).toBeInTheDocument()
+  })
+})
+
+describe('the bookings list', () => {
+  it('shows a booking that has no status with a dash instead of taking the screen down', async () => {
+    bookings = [{ ...BOOKED, status: undefined }]
+    const { Appointments } = await import('@/screens/registry/Appointments')
+    renderScreen(Appointments, { role: 'owner' })
+    const row = (await screen.findAllByText('Customer One'))[0]!.closest('tr')!
+    expect(within(row).getByText('—')).toBeInTheDocument()
   })
 })
 

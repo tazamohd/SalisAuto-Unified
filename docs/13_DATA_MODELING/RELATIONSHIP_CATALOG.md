@@ -8,11 +8,11 @@
 
 # Relationship catalogue
 
-**Status:** GENERATED · **Source of truth:** `server/src/db/schema/` · **Sources as of:** 2026-12-28
+**Status:** GENERATED · **Source of truth:** `server/src/db/schema/` · **Sources as of:** 2026-12-29
 
 ## The one thing to read first
 
-Of 946 relationships in the model, **523 are backed by a database foreign key** and **423 are not**. The declared ones are almost entirely `org_id` — the tenancy anchor, spread into every tenant-owned table. Every other association between business entities is a `*_id` column with no constraint behind it.
+Of 947 relationships in the model, **524 are backed by a database foreign key** and **423 are not**. The declared ones are almost entirely `org_id` — the tenancy anchor, spread into every tenant-owned table. Every other association between business entities is a `*_id` column with no constraint behind it.
 
 Referential integrity for those rests on application code and on row-level security, not on the database. That is a deliberate architectural position and it has consequences a reader needs to know about: an orphaned `customer_id` is possible, a cascade is not automatic, and a `DELETE` is a soft delete anyway. It is recorded here rather than smoothed over, because an ERD that draws all 164 lines identically implies a guarantee that 103 of them do not carry.
 
@@ -160,7 +160,7 @@ Referential integrity for those rests on application code and on row-level secur
 | REL-SERVICES-BRANCH-ID | `services` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
 | REL-JOB-CARDS-ORG-ID | `job_cards` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
 | REL-JOB-CARDS-BRANCH-ID | `job_cards` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | yes |
-| REL-JOB-CARDS-CUSTOMER-ID | `job_cards` | `customer_id` | `customers` | many-to-one | optional | DECLARED (FK) | no |
+| REL-JOB-CARDS-CUSTOMER-ID | `job_cards` | `customer_id` | `customers` | many-to-one | optional | DECLARED (FK) | yes |
 | REL-JOB-CARDS-VEHICLE-ID | `job_cards` | `vehicle_id` | `vehicles` | many-to-one | optional | DECLARED (FK) | no |
 | REL-JOB-CARDS-ASSIGNED-TECH-ID | `job_cards` | `assigned_tech_id` | `technicians` | many-to-one | optional | **INFERRED** | yes |
 | REL-JOB-CARDS-APPOINTMENT-ID | `job_cards` | `appointment_id` | `appointments` | many-to-one | optional | **INFERRED** | yes |
@@ -693,8 +693,9 @@ Referential integrity for those rests on application code and on row-level secur
 | REL-CAMPAIGNS-BRANCH-ID | `campaigns` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
 | REL-SEGMENTS-ORG-ID | `segments` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | no |
 | REL-SEGMENTS-BRANCH-ID | `segments` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
-| REL-CRM-TASKS-ORG-ID | `crm_tasks` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | no |
+| REL-CRM-TASKS-ORG-ID | `crm_tasks` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
 | REL-CRM-TASKS-BRANCH-ID | `crm_tasks` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
+| REL-CRM-TASKS-FEEDBACK-ID | `crm_tasks` | `feedback_id` | `customer_feedback` | many-to-one | optional | DECLARED (FK) | yes |
 | REL-PUBLIC-LEADS-ORG-ID | `public_leads` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
 | REL-PUBLIC-LEADS-BRANCH-ID | `public_leads` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
 | REL-CUSTOMER-FEEDBACK-ORG-ID | `customer_feedback` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |

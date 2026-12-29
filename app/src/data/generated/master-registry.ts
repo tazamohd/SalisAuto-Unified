@@ -5159,7 +5159,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "portals",
     "owner": "16",
     "mobileType": "B-responsive",
-    "status": "PRODUCTION_READY",
+    "status": "TESTED",
     "flags": [],
     "inNav": false,
     "designSource": "project/workshop-flow/CustomerEstimate.dc.html",

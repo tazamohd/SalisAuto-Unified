@@ -8,7 +8,7 @@
 
 # CRM ERD
 
-**Status:** GENERATED · **Sources as of:** 2026-12-12 · 5 tables
+**Status:** GENERATED · **Sources as of:** 2026-12-29 · 5 tables
 
 ### CRM
 
@@ -68,6 +68,7 @@ erDiagram
     varchar priority
     varchar status
     varchar type
+    varchar feedback_id FK
   }
 ```
 

@@ -13,6 +13,7 @@ import {
   Field,
   Form,
   FormErrorSummary,
+  PlateField,
   ServerValidationError,
   useUnsavedChangesGuard,
   useZodForm,
@@ -24,9 +25,10 @@ import { useToast } from '@/components/ui/Toast'
 import { MAX_PAGE_SIZE, useCollection, useCreate, useUpdate, useDelete, type RowOf } from '@/data/useCollection'
 import { useServerSearch } from '@/data/useServerSearch'
 import { appointmentsApi, isLive, remindersApi, RepositoryError, type AppointmentRow, type ServiceBayRow, type ServiceCatalogRow } from '@/data/repository'
+import { checkPlate } from '@/lib/plate'
 import { normalizeVin, vinAcceptable } from '@/lib/vin'
 import { rowId } from '../registry/writes'
-import { guessJobService, isValidTimeLabel, labelOfMinute, parseTimeLabel } from './schedule'
+import { isValidTimeLabel, labelOfMinute, parseTimeLabel } from './schedule'
 import {
   VehicleFields,
   vehicleFormFields,
@@ -45,6 +47,7 @@ import { BookingSlots } from './BookingSlots'
 import { BayPicker } from '@/components/appointments/BayPicker'
 import { ServiceTiles } from './ServiceTiles'
 import { bookableServices, serviceTotals } from './booking-services'
+import { guessJobService, JOB_PRIORITY_OPTIONS, JOB_SERVICE_OPTIONS } from './job-service'
 
 type Appointment = AppointmentRow
 
@@ -77,6 +80,7 @@ const appointmentSchema = <TVehicle extends z.ZodRawShape>(vehicle: TVehicle) =>
     .object({
       customerName: z.string().trim().min(1, 'Enter the customer name.').max(160),
       plate: z.string().trim().min(3, 'Enter the plate.').max(16),
+      plateOther: z.boolean(),
       vin: z
         .string()
         .optional()
@@ -168,26 +172,6 @@ function timeOptionsFor(current: string | undefined): readonly FieldOption[] {
   out.splice(after === -1 ? out.length : after, 0, { value: current, label: current })
   return out
 }
-
-/** The job-card service enum, for the hand-off. Mirrors `jobService` in the
- *  contract (the same list `JobCardForm` offers). */
-const JOB_SERVICE_OPTIONS: readonly FieldOption[] = [
-  { value: 'maintenance', label: 'Maintenance' },
-  { value: 'repair', label: 'Repair' },
-  { value: 'diagnostic', label: 'Diagnostics' },
-  { value: 'inspection', label: 'Inspection' },
-  { value: 'tire_service', label: 'Tire Service' },
-  { value: 'body_paint', label: 'Body & Paint' },
-  { value: 'ac_service', label: 'AC Service' },
-  { value: 'oil_change', label: 'Oil Change' },
-]
-
-const PRIORITY_OPTIONS: readonly FieldOption[] = [
-  { value: 'low', label: 'low' },
-  { value: 'medium', label: 'medium' },
-  { value: 'high', label: 'high' },
-  { value: 'urgent', label: 'urgent' },
-]
 
 /** How often a booking repeats (MM-10). Two cadences and no more: a garage
  *  states its service interval in weeks or months, and an interval of every
@@ -333,11 +317,22 @@ export function AppointmentForm({
   const legacyVehicle = vehicleIsLegacy(existingRecord)
   const timeOptions = useMemo(() => timeOptionsFor(existingRecord?.time), [existingRecord?.time])
 
+  /* The booking's own plate and a registered car's are not new here. */
+  const schema = useMemo(
+    () =>
+      checkPlate(legacyVehicle ? appointmentFormLenient : appointmentForm, 'plate', [
+        existingRecord?.plate ?? prefill?.plate,
+        pickedVehicle?.plate,
+      ]),
+    [legacyVehicle, existingRecord?.plate, prefill?.plate, pickedVehicle?.plate],
+  )
+
   const form = useZodForm<AppointmentFormValues, AppointmentFormOutput>({
-    schema: legacyVehicle ? appointmentFormLenient : appointmentForm,
+    schema,
     initial: {
       customerName: existingRecord?.cust ?? prefill?.customerName ?? '',
       plate: existingRecord?.plate ?? prefill?.plate ?? '',
+      plateOther: false,
       vin: existingRecord?.vin ?? '',
       ...vehicleInitialValues(existingRecord),
       serviceLabel: existingRecord?.svc ?? '',
@@ -369,6 +364,7 @@ export function AppointmentForm({
         onConflict,
         serviceIds,
         notes,
+        plateOther,
         ...rest
       } = values
       const technician = technicianOptions.find((option) => option.value === technicianId)
@@ -389,6 +385,7 @@ export function AppointmentForm({
       const input = {
         ...rest,
         plate: values.plate.toUpperCase(),
+        ...(plateOther ? { plateOther } : {}),
         startMinute,
         notes: notes || null,
         /* Only when they were picked here: an edit that leaves the services
@@ -433,6 +430,7 @@ export function AppointmentForm({
             customerName: values.customerName,
             vehicleLabel: vehicle.vehicleLabel ?? '',
             plate: values.plate.toUpperCase(),
+            ...(plateOther ? { plateOther } : {}),
             serviceLabel: values.serviceLabel,
             ...(serviceIds.length > 0 ? { serviceIds } : {}),
             notes: notes || null,
@@ -627,7 +625,7 @@ export function AppointmentForm({
       {onPage && linkedCustomer && pickedVehicle?.complete ? null : (
         <>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <Field name="plate" label="Plate" required placeholder={t('RUH 4821')} />
+            <PlateField required />
             <VinAutofill />
           </div>
           <VehicleFields />
@@ -875,7 +873,7 @@ export function AppointmentForm({
                 onChange={(event) => setJobPriority(event.target.value)}
                 disabled={opening}
               >
-                {PRIORITY_OPTIONS.map((option) => (
+                {JOB_PRIORITY_OPTIONS.map((option) => (
                   <option key={option.value} value={option.value}>
                     {t(option.label)}
                   </option>

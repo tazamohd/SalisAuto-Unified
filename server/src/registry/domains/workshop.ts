@@ -100,16 +100,13 @@ export const WORKSHOP_COLLECTIONS: readonly CollectionDef[] = [
     search: ['number', 'customerName', 'vehicleLabel', 'plate', 'serviceLabel', 'technicianName'],
     sortable: ['scheduledDate', 'startMinute', 'bay', 'status', 'createdAt'],
     filterable: ['status', 'bay', 'scheduledDate', 'technicianId'],
-    /* A booking is a day and a time: date first, then the start minute within
-     * that day (the thenBy tie-breaker below). The default order keeps that
-     * chronology; an explicit sort of another column still uses just it. */
     thenBy: { scheduledDate: 'startMinute' },
     dateBounds: {
       from: { column: 'scheduledDate', op: 'from' },
       before: { column: 'scheduledDate', op: 'before' },
     },
     countBy: 'status',
-    defaultSort: { column: 'scheduledDate', dir: 'asc' },
+    defaultSort: { column: 'startMinute', dir: 'asc' },
     writable: true,
     augment: withServices,
     exportOmit: ['notes', 'services'],

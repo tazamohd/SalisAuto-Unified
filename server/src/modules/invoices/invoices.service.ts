@@ -65,6 +65,7 @@ import { pihOf, v1Hash } from '../../zatca/chain'
 import { ZatcaService, creditNoteDocument, invoiceDocument, profileFor } from '../../zatca/service'
 import { ZatcaTotalsError } from '../../zatca/ubl'
 import { QrValueTooLong } from '../../zatca/xades'
+import { resolveBuyer } from './invoice-buyer.service'
 import * as repo from './invoices.repository'
 import type {
   CreditNoteLineRecord,
@@ -324,6 +325,11 @@ export async function createInvoice(
   const discountCodeId =
     estimate?.discountCodeId && totals.discountHalalas === estimate.discountHalalas ? estimate.discountCodeId : null
 
+  /* A customer id the caller cannot see adds nothing of that customer's. */
+  const buyerSource =
+    input.customerId && !(await repo.customerExists(tx, principal.orgId, input.customerId)) ? null : billingCustomerId
+  const buyer = await resolveBuyer(tx, principal.orgId, input, buyerSource)
+
   const id = ulid()
   const invoice = await repo.insertInvoice(tx, {
     id,
@@ -342,8 +348,7 @@ export async function createInvoice(
     taxHalalas: totals.taxHalalas,
     discountHalalas: totals.discountHalalas,
     totalHalalas: totals.totalHalalas,
-    buyerVatNumber: input.buyerVatNumber ?? null,
-    buyerAddress: input.buyerAddress ?? null,
+    ...buyer,
     notes: input.notes ?? null,
     createdBy: principal.userId,
     updatedBy: principal.userId,
@@ -508,6 +513,8 @@ export async function invoiceFromEstimate(
     )
   }
 
+  const buyer = await resolveBuyer(tx, principal.orgId, input, estimate.customerId)
+
   const invoiceId = ulid()
   const invoice = await repo.insertInvoice(tx, {
     id: invoiceId,
@@ -526,8 +533,7 @@ export async function invoiceFromEstimate(
     taxHalalas: totals.taxHalalas,
     discountHalalas: totals.discountHalalas,
     totalHalalas: totals.totalHalalas,
-    buyerVatNumber: input.buyerVatNumber ?? null,
-    buyerAddress: input.buyerAddress ?? null,
+    ...buyer,
     notes: input.notes ?? estimate.notes,
     createdBy: principal.userId,
     updatedBy: principal.userId,
@@ -585,6 +591,11 @@ export async function invoiceFromEstimate(
   return invoice
 }
 
+const BUYER_ADDRESS_MISSING = {
+  en: 'A standard (B2B) tax invoice needs the buyer’s national address. Add it to the draft before issuing.',
+  ar: 'الفاتورة الضريبية لمنشأة تحتاج إلى العنوان الوطني للمشتري. أضفه إلى المسودة قبل الإصدار.',
+}
+
 export interface IssuedInvoice {
   after: InvoiceRow
   /** The ZATCA queue row to submit after commit, when the org is onboarded. */
@@ -627,8 +638,9 @@ export async function issueInvoice(
   const profile = profileFor(before.buyerVatNumber)
   if (unit && profile === 'standard' && !before.buyerAddress) {
     throw ruleViolated(
-      'A standard (B2B) tax invoice needs the buyer’s national address. Add it to the draft before issuing.',
+      BUYER_ADDRESS_MISSING.en,
       'buyerAddress',
+      BUYER_ADDRESS_MISSING,
     )
   }
   const lines = unit ? await repo.listInvoiceLines(tx, before.id) : []

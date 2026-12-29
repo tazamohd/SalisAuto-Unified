@@ -55,7 +55,7 @@ beforeEach(() => {
     startMinute: 540,
     cust: 'Customer Two',
     veh: 'Toyota Camry 2024',
-    plate: 'RSC 1234',
+    plate: 'RSD 1234',
     svc: 'Oil Change',
     status: 'awaiting',
     bay: 'Lift Bay',
@@ -84,7 +84,7 @@ describe('AppointmentForm bay selector', () => {
     expect(options.some((text) => text.includes('Blocked Bay'))).toBe(false)
 
     setField('customerName', 'Customer Two')
-    setField('plate', 'RSC 1234')
+    setField('plate', 'RSD 1234')
     setField('vehicleBrand', 'toyota')
     setField('vehicleYear', '2024')
     fireEvent.click(screen.getByRole('checkbox', { name: /^Oil Change/ }))

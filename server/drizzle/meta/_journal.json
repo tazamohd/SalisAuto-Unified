@@ -1550,8 +1550,43 @@
     {
       "idx": 221,
       "version": "7",
-      "when": 1795710476160,
-      "tag": "0221_appointment_own_scope_technician",
+      "when": 1795710526160,
+      "tag": "0221_customer_vehicle_count_last_visit",
+      "breakpoints": true
+    },
+    {
+      "idx": 222,
+      "version": "7",
+      "when": 1795710586160,
+      "tag": "0222_zatca_warnings_sent",
+      "breakpoints": true
+    },
+    {
+      "idx": 223,
+      "version": "7",
+      "when": 1795710646160,
+      "tag": "0223_cancelled_job_is_not_a_visit",
+      "breakpoints": true
+    },
+    {
+      "idx": 224,
+      "version": "7",
+      "when": 1795710706160,
+      "tag": "0224_vehicle_specs_transfer_reminders",
+      "breakpoints": true
+    },
+    {
+      "idx": 225,
+      "version": "7",
+      "when": 1795710766160,
+      "tag": "0225_technician_own_bookings",
+      "breakpoints": true
+    },
+    {
+      "idx": 226,
+      "version": "7",
+      "when": 1795710826160,
+      "tag": "0226_review_calls_and_rating_requests",
       "breakpoints": true
     }
   ]

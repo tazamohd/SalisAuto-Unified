@@ -8,7 +8,7 @@
 
 # Money and business-rule design
 
-**Status:** GENERATED · **Sources as of:** 2026-12-28
+**Status:** GENERATED · **Sources as of:** 2026-12-29
 
 ## Money is an integer count of halalas
 
@@ -135,6 +135,14 @@ A rule that lives only in a component is a rule a second component will contradi
 | BR-PAYABLES-apAgingBucket | The aging bucket of a bill due on `dueDate`, as of `asOf`. Days past due is `asOf − dueDate`. Zero or fewer (not yet due, or due today) is `current`; then 1–30, 31–60, 61–90, and over 90. The server's summary computes the same CASE in SQL (`routes/payables.ts`), and `server/tests/supplier-bills.test.ts` holds the two to the same fixtures. | HELPER | payables | `payables.ts` |
 | BR-PAYABLES-checkBillPaidOn | A payment's date lies between the bill's own date and today, both inclusive. Before `billDate` there was nothing to pay: the supplier's tax invoice did not exist, and the ledger would carry a Dr 2000 settling a payable that was only credited later. After `today` it is a payment not yet made, and the entry would sit in a period nobody has reached. All three are plain `YYYY-MM-DD` calendar dates, so the string comparison is the date comparison. No clock here: the caller passes `today` — the server its Riyadh calendar date (`riyadhToday` in `routes/payables.ts`), the screen the same. The field is the route's own body field, `paidOn`. | GUARD | payables | `payables.ts` |
 | BR-PAYABLES-checkBillPayment | A payment against a bill may not exceed what is still owed on it, and must move something. The field is the route's own body field, `amountHalalas`. | GUARD | payables | `payables.ts` |
+| BR-PLATES-isSaudiPlate | `isSaudiPlate` | HELPER | plates | `plates.ts` |
+| BR-PLATES-normalizeSaudiPlate | `ABJ 1234`, whatever way an ordinary Saudi plate was typed, or null when the text is not one. Spacing and the separators `plateKey` ignores do not count. | HELPER | plates | `plates.ts` |
+| BR-PLATES-PLATE_FORMAT_HINT | Shown beside the box, and said when a plate is refused. English source strings: the app's catalogue carries the Arabic, and the server sends both. | CONSTANT | plates | `plates.ts` |
+| BR-PLATES-PLATE_FORMAT_REFUSAL | `PLATE_FORMAT_REFUSAL` | CONSTANT | plates | `plates.ts` |
+| BR-PLATES-PLATE_FORMAT_REFUSAL_AR | `PLATE_FORMAT_REFUSAL_AR` | CONSTANT | plates | `plates.ts` |
+| BR-PLATES-plateAccepted | Whether a new or changed plate may be saved. `saved` is the plate the record already carries: an old plate is never re-judged while it stays the same. | HELPER | plates | `plates.ts` |
+| BR-PLATES-SAUDI_PLATE_LETTERS | The 17 letters, each Arabic letter with the Latin one printed beside it. | CONSTANT | plates | `plates.ts` |
+| BR-PLATES-saudiPlateKeys | Every `plate_key` an ordinary Saudi plate may already be stored under: a plate saved before it had one written form keeps the alphabet and the order it was typed in. Empty for a plate that does not follow the format. | HELPER | plates | `plates.ts` |
 | BR-PREDICTIVE-marginBps | Gross margin on the sell price, `(price − cost) / price`, in basis points rounded toward zero. `null` when either figure is missing or the price is not positive — a margin on a zero price is not a number. | HELPER | predictive | `predictive.ts` |
 | BR-PREDICTIVE-marginSuggestion | Where a part's margin sits against the organization's target band, and the price that would bring it to the nearest edge. A suggestion only — nothing here changes a price. `null` when the margin cannot be computed or the band is inverted. | HELPER | predictive | `predictive.ts` |
 | BR-PREDICTIVE-priceForMarginBps | The lowest whole-halala sell price that earns at least `targetBps` gross margin on `costHalalas`. `null` for a target of 100 % or more, which no finite price reaches. | HELPER | predictive | `predictive.ts` |
@@ -155,6 +163,16 @@ A rule that lives only in a component is a rule a second component will contradi
 | BR-PROMOTIONS-normalizeDiscountCode | Normalizes a typed code for lookup and for storage: trimmed, upper-cased, spaces and dashes removed. `save 10` and `SAVE-10` are the same code. | HELPER | promotions | `promotions.ts` |
 | BR-PROMOTIONS-PERCENT_MAX_BPS | 100 % in basis points. A code cannot be worth more than the document. | CONSTANT | promotions | `promotions.ts` |
 | BR-PROMOTIONS-quoteDiscountCode | What a code is worth right now on a document worth `subtotalHalalas`, or the failure that says why it may not be used. The route stores the `discountHalalas` from here and never a figure the client sent. | HELPER | promotions | `promotions.ts` |
+| BR-REVIEWS-LOW_REVIEW_MAX | A review with this many stars or fewer is a low one. | CONSTANT | reviews | `reviews.ts` |
+| BR-REVIEWS-PORTAL_MESSAGE_MAX | The longest message in a customer's thread; an answer to a review is one. | CONSTANT | reviews | `reviews.ts` |
+| BR-REVIEWS-rateVisitMessage | The notice a customer gets in their app once a finished visit is paid. | HELPER | reviews | `reviews.ts` |
+| BR-REVIEWS-REVIEW_SUMMARY_DAYS | What the page's totals look back over; its heading says «90 days». | CONSTANT | reviews | `reviews.ts` |
+| BR-REVIEWS-REVIEW_TOPIC_MIN_MENTIONS | `REVIEW_TOPIC_MIN_MENTIONS` | CONSTANT | reviews | `reviews.ts` |
+| BR-REVIEWS-REVIEW_TOPIC_MIN_REVIEWS | `REVIEW_TOPIC_MIN_REVIEWS` | CONSTANT | reviews | `reviews.ts` |
+| BR-REVIEWS-REVIEW_TOPIC_SAMPLE | How many reviews below five stars are read, how few are too few to say anything, and how often a subject has to come up. | CONSTANT | reviews | `reviews.ts` |
+| BR-REVIEWS-REVIEW_TOPICS | `REVIEW_TOPICS` | CONSTANT | reviews | `reviews.ts` |
+| BR-REVIEWS-suggestedReviewReply | The first draft of an answer, for staff to send or rewrite. | HELPER | reviews | `reviews.ts` |
+| BR-REVIEWS-topReviewTopic | The subject most of these comments name, or null when there are too few comments or no subject comes up often enough. It counts words and nothing else: whether the customer praised or complained is not judged. | HELPER | reviews | `reviews.ts` |
 | BR-ROTATION-datesBetween | Every date in `[from, to]`, in order. | HELPER | rotation | `rotation.ts` |
 | BR-ROTATION-inclusiveDays | Days in `[from, to]`, both ends included; below 1 when `to` is before `from`. | HELPER | rotation | `rotation.ts` |
 | BR-ROTATION-ROTATION_MAX_CYCLE_DAYS | The longest repeating cycle: eight weeks. | CONSTANT | rotation | `rotation.ts` |
@@ -209,6 +227,10 @@ A rule that lives only in a component is a rule a second component will contradi
 | BR-TRANSITIONS-checkTransition | The one transition guard. Checks, in order: the target is a known state; the current state is known (a legacy or corrupt row fails closed — nothing may move from a state the table does not recognise); same-state handling; the edit whitelist; the table. | GUARD | transitions | `transitions.ts` |
 | BR-TRANSITIONS-isTerminalStatus | A declared state with no way out. | HELPER | transitions | `transitions.ts` |
 | BR-TRANSITIONS-isTransitionAllowed | `true` iff the table lists `to` among `from`'s targets. No same-state allowance: a state never lists itself. | HELPER | transitions | `transitions.ts` |
+| BR-VEHICLE-LINKS-JOB_VEHICLE_REQUIRED | Asked when a job card is opened with neither a vehicle picked from the register nor a plate. A card opened from a booking is not asked: it takes what the booking knows, and is marked until it is linked. | CONSTANT | vehicle-links | `vehicle-links.ts` |
+| BR-VEHICLE-LINKS-JOB_VEHICLE_REQUIRED_AR | `JOB_VEHICLE_REQUIRED_AR` | CONSTANT | vehicle-links | `vehicle-links.ts` |
+| BR-VEHICLE-LINKS-VEHICLE_OWNER_REQUIRED | Asked when staff add a vehicle. A customer adding their own car is its owner already, and an import may bring a car whose owner is not known. | CONSTANT | vehicle-links | `vehicle-links.ts` |
+| BR-VEHICLE-LINKS-VEHICLE_OWNER_REQUIRED_AR | `VEHICLE_OWNER_REQUIRED_AR` | CONSTANT | vehicle-links | `vehicle-links.ts` |
 | BR-WORKSHOP-checkAssignmentResponse | Rejecting an assignment, or asking for a change, needs a reason. Accepting does not: the acceptance *is* the answer. For the other two the reason is the whole content of the response — the assigner's next move (reassign, or answer the question) is decided by it — so a blank or whitespace-only reason is refused here rather than stored as an empty string. The column carries the same rule as a CHECK, so a reason cannot be lost by a path that skips this function. | GUARD | workshop | `workshop.ts` |
 | BR-WORKSHOP-checkBayFree | `checkBayFree` | GUARD | workshop | `workshop.ts` |
 | BR-WORKSHOP-checkCheckInPolicy | Whether `checkin → inspection` may proceed under this garage's policy. Three of the four flags gate the move: - `conditionLog` — the walkaround must have been recorded at all. A condition log with no photo yet still counts as logged; that is what makes it a different switch from the next one. - `requirePhoto` — that walkaround must carry at least one photo. The stricter of the two, and a garage may run either alone. - `lateArrivalApproval` — a car more than `LATE_ARRIVAL_GRACE_MINUTES` past its booked start may only be checked in by someone with approve authority. `addOnSuggestions` is deliberately not a gate: the decision it records ("whether the check-in offers add-on suggestions") is an offer the receiver may decline on the customer's behalf, so blocking a vehicle on it would invent a rule the owner was never asked for. It drives what the check-in screen shows, and is listed here so the shape stays the policy's shape. | GUARD | workshop | `workshop.ts` |

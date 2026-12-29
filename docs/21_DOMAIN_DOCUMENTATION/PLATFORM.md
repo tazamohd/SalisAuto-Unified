@@ -12,7 +12,7 @@
 
 # Domain — Administration and platform
 
-**Status:** GENERATED · **Capability:** CAP-PLATFORM · **Sources as of:** 2026-12-28
+**Status:** GENERATED · **Capability:** CAP-PLATFORM · **Sources as of:** 2026-12-29
 
 ## Purpose and scope
 
@@ -136,7 +136,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/dashboard-widgets/:id/history` | dashboard:v | explicit | — | 1 |
 | PUT | `/api/v1/dashboard-widgets/:widgetKey` | dashboard:e | explicit | — | 4 |
 | GET | `/api/v1/dashboard-widgets/export` | dashboard:? | generated | — | 3 |
-| POST | `/api/v1/data-import/:entity` | admin:c | explicit | — | 2 |
+| POST | `/api/v1/data-import/:entity` | admin:c | explicit | — | 4 |
 | DELETE | `/api/v1/devices/push-token` | — | explicit | — | 1 |
 | POST | `/api/v1/devices/push-token` | — | explicit | — | 3 |
 | GET | `/api/v1/devices/push-tokens` | — | explicit | — | 1 |
@@ -205,8 +205,8 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | PUT | `/api/v1/job-timer/settings` | settings:e | explicit | — | 2 |
 | GET | `/api/v1/notification-preferences` | — | explicit | — | 1 |
 | PUT | `/api/v1/notification-preferences/:category` | — | explicit | — | 1 |
-| GET | `/api/v1/notifications` | dashboard:? | generated | — | 8 |
-| POST | `/api/v1/notifications` | dashboard:? | generated | — | 4 |
+| GET | `/api/v1/notifications` | dashboard:? | generated | — | 10 |
+| POST | `/api/v1/notifications` | dashboard:? | generated | — | 5 |
 | DELETE | `/api/v1/notifications/:id` | dashboard:? | generated | — | 3 |
 | GET | `/api/v1/notifications/:id` | dashboard:? | generated | — | 6 |
 | PATCH | `/api/v1/notifications/:id` | dashboard:? | generated | — | 3 |
@@ -282,12 +282,12 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/portal/fleet/estimates/:id/decision` | (persona: CUSTOMER):e | explicit | — | 1 |
 | GET | `/api/v1/portal/fleet/overview` | (persona: CUSTOMER):v | explicit | — | 1 |
 | GET | `/api/v1/procurement/reports/price-compare` | network:v | explicit | — | 2 |
-| GET | `/api/v1/public/estimates/:token` | — | explicit | — | 13 |
+| GET | `/api/v1/public/estimates/:token` | — | explicit | — | 14 |
 | GET | `/api/v1/public/estimates/:token/photos/:photoId` | — | explicit | — | 1 |
 | POST | `/api/v1/public/estimates/:token/quote` | — | explicit | — | 3 |
-| POST | `/api/v1/public/estimates/:token/request-otp` | — | explicit | — | 6 |
-| POST | `/api/v1/public/estimates/:token/sign` | — | explicit | — | 7 |
-| POST | `/api/v1/public/estimates/:token/verify-otp` | — | explicit | — | 6 |
+| POST | `/api/v1/public/estimates/:token/request-otp` | — | explicit | — | 7 |
+| POST | `/api/v1/public/estimates/:token/sign` | — | explicit | — | 8 |
+| POST | `/api/v1/public/estimates/:token/verify-otp` | — | explicit | — | 7 |
 | GET | `/api/v1/public/vehicle-history/:token` | — | explicit | — | 2 |
 | GET | `/api/v1/public/waiting-room/:token` | — | explicit | — | 2 |
 | GET | `/api/v1/registration` | admin:v | explicit | — | 1 |
@@ -318,7 +318,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/zatca/onboarding/csr` | admin:e | explicit | — | 5 |
 | POST | `/api/v1/zatca/onboarding/production-csid` | admin:e | explicit | — | 4 |
 | POST | `/api/v1/zatca/onboarding/revoke` | admin:e | explicit | — | 2 |
-| GET | `/api/v1/zatca/status` | admin:v | explicit | — | 5 |
+| GET | `/api/v1/zatca/status` | admin:v | explicit | — | 6 |
 | GET | `/health` | — | explicit | — | 5 |
 | GET | `/ready` | — | explicit | — | 3 |
 

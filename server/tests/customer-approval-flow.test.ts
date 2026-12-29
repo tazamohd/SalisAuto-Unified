@@ -128,8 +128,7 @@ describe('POST /estimates/:id/issue-approval-link + public sign', () => {
     const issued = issue.json() as { token: string; url: string; expiresAt: string; estimateVersion: number }
 
     /* 1. The plaintext token came back once. */
-    expect(typeof issued.token).toBe('string')
-    expect(issued.token.length).toBeGreaterThanOrEqual(32)
+    expect(issued.token).toMatch(/^[A-Za-z0-9]{22}$/)
 
     /* 2. The public route loads by token. */
     const load = await harness.app.inject({

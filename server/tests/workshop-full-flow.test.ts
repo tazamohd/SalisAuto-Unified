@@ -35,7 +35,8 @@ import postgres from 'postgres'
 import { recordInspection } from './stage-records'
 import { ulid } from 'ulid'
 import { memoryTransport, type MemoryTransport } from '../src/auth/otp'
-import { presetOrgDecisions, startHarness, SEED, type Harness } from './harness'
+import { insertUser, presetOrgDecisions, startHarness, SEED, type Harness } from './harness'
+import { asOrg } from './signing-fixtures'
 
 let harness: Harness
 let admin: ReturnType<typeof postgres>
@@ -121,6 +122,7 @@ async function openCard(): Promise<Card> {
   const customerId = (customer.json() as { _id: string })._id
   const vehicle = await send('POST', '/vehicles', 'advisor', {
     plate: `FF${stamp.slice(-8)}`,
+    plateOther: true,
     makeModel: 'Toyota Camry 2022',
     customerId,
     mileageKm: 48213,
@@ -245,11 +247,11 @@ async function assignSaeed(card: Card): Promise<void> {
 }
 
 /** The technician marks every approved line done — the estimate's line and the finding's. */
-async function finishWork(card: Card): Promise<void> {
+async function finishWork(card: Card, lineCount = 2): Promise<void> {
   const lines = await send('GET', `/jobs/${card.jobId}/work-lines`, 'technician')
   expect(lines.statusCode, lines.body).toBe(200)
   const rows = (lines.json() as { rows: { lineId: string; done: boolean }[] }).rows
-  expect(rows).toHaveLength(2)
+  expect(rows).toHaveLength(lineCount)
   for (const line of rows) {
     const done = await send('POST', `/jobs/${card.jobId}/work-lines/${line.lineId}/done`, 'technician', {})
     expect(done.statusCode, done.body).toBe(200)
@@ -279,7 +281,8 @@ async function toDelivery(card: Card): Promise<void> {
 
 /** The invoice is raised from the approved estimate and issued. */
 async function invoiceIssued(card: Card): Promise<void> {
-  const raised = await send('POST', `/estimates/${card.estimateId}/invoice`, 'accountant', { dueDate: '2031-12-31' }, {
+  const dueDate = new Date(Date.now() + 30 * 86_400_000).toISOString().slice(0, 10)
+  const raised = await send('POST', `/estimates/${card.estimateId}/invoice`, 'accountant', { dueDate }, {
     'idempotency-key': `full-flow-invoice-${card.estimateId}`,
   })
   expect(raised.statusCode, raised.body).toBe(201)
@@ -447,6 +450,67 @@ describe('one job card, check-in to closed, every gate on', () => {
       select qc_passed_by, status from job_cards where id = ${card.jobId}
     `
     expect(job).toMatchObject({ qc_passed_by: ACTOR.qc, status: 'delivered' })
+  })
+})
+
+describe('one job card, check-in to closed, without one text message', () => {
+  it('takes a line the staff declined and a signature recorded on the customer’s behalf', async () => {
+    /* Whoever signs for a customer must be a real account (0187's FK). */
+    await asOrg(harness.handle, SEED.orgId, async (tx) => {
+      for (const role of ['advisor', 'manager'] as const) {
+        await insertUser(tx, { id: ACTOR[role], role, name: `Full flow ${role}`, branchId: SEED.mainBranchId })
+      }
+    })
+    sms.clear()
+    const card = await openCard()
+    await checkIn(card)
+    await findingAwaitingCheck(card)
+    await supervisorDecides(card)
+    await toEstimate(card)
+    await draftEstimate(card)
+
+    /* The customer said no to one line at the desk; the manager declines it. */
+    const lines = await admin<{ id: string; description: string }[]>`
+      select id, description from estimate_lines where estimate_id = ${card.estimateId!} and deleted_at is null
+    `
+    expect(lines).toHaveLength(2)
+    const discs = lines.find((line) => line.description === 'Front brake discs')!
+    const decline = { reasonCategory: 'cost', reasonNotes: 'Will replace the discs next visit.' }
+    const url = `/estimates/${card.estimateId}/lines/${discs.id}/decline`
+    expect((await send('POST', url, 'advisor', decline)).statusCode).toBe(403)
+    const declined = await send('POST', url, 'manager', decline)
+    expect(declined.statusCode, declined.body).toBe(201)
+    const list = await send('GET', `/declined-jobs?estimateId=${card.estimateId}`, 'advisor')
+    expect(list.statusCode, list.body).toBe(200)
+    expect((list.json() as { rows: unknown[] }).rows).toMatchObject([
+      { estimateLineId: discs.id, jobCardId: card.jobId, status: 'declined', ...decline },
+    ])
+
+    await shopApproves(card)
+    expect(await stageOf(card)).toBe('estimate')
+    /* Whoever approved may not also sign for the customer. */
+    const consent = { note: 'Customer agreed in person at the service desk.', method: 'in_person' }
+    const own = await send('POST', `/estimates/${card.estimateId}/sign-on-behalf`, 'manager', consent)
+    expect(own.statusCode, own.body).toBe(403)
+    const signed = await send('POST', `/estimates/${card.estimateId}/sign-on-behalf`, 'advisor', consent)
+    expect(signed.statusCode, signed.body).toBe(200)
+    expect(await stageOf(card)).toBe('repair')
+
+    await assignSaeed(card)
+    await finishWork(card, 1)
+    await toQc(card)
+    await qcPasses(card)
+    await toDelivery(card)
+    await invoiceIssued(card)
+    /* The invoice charges the kept line only: 400.00 and 15% VAT. */
+    const invoice = (await send('GET', `/invoices/${card.invoiceId}`, 'accountant')).json() as { balanceHalalas: number }
+    expect(invoice.balanceHalalas).toBe(46_000)
+    await paidInFull(card)
+    await deliverySignedOff(card)
+    expect(await stageOf(card)).toBe('closed')
+
+    expect(sms.codeFor(card.phone)).toBeUndefined()
+    expect(sms.messagesFor(card.phone)).toEqual([])
   })
 })
 

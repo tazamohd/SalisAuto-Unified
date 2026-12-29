@@ -29,6 +29,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { sql } from 'drizzle-orm'
 import { withAuthPlane } from '../src/auth/context'
 import { insertUser, startHarness, type Harness } from './harness'
+import { testPlate } from './plates'
 
 let harness: Harness
 let owner: string
@@ -165,7 +166,7 @@ describe('appointment lifecycle', () => {
         durationMins: 60,
         customerName: 'Lifecycle Customer',
         vehicleLabel: 'Toyota Camry 2021',
-        plate: `LCA ${n}`,
+        plate: `LKA ${n}`,
         serviceLabel: 'Full service',
         bay: `Lifecycle Bay ${n}`,
       },
@@ -646,7 +647,9 @@ describe('fleet-contract lifecycle (contractStatus)', () => {
 
 describe('vehicle lifecycle', () => {
   it('moves freely by edit and by bulk-update, and fails closed on a legacy status on both paths', async () => {
-    const id = idOf(await ok('POST', '/vehicles', { plate: `LCV ${next()}`, makeModel: 'Toyota Hilux 2020' }, 201))
+    const customers = (await ok('GET', '/customers?pageSize=1')) as unknown as { rows: Row[] }
+    const customerId = idOf(customers.rows[0]!)
+    const id = idOf(await ok('POST', '/vehicles', { plate: `LKV ${next()}`, makeModel: 'Toyota Hilux 2020', customerId }, 201))
     await patchStatus('/vehicles', id, 'service')
     await patchStatus('/vehicles', id, 'active')
     await ok('POST', '/vehicles/bulk-update', { ids: [id], patch: { status: 'service' } })
@@ -662,7 +665,7 @@ describe('vehicle lifecycle', () => {
 /* ------------------------------------------------------------- job card */
 
 describe('job card opening position', () => {
-  const body = { customerName: 'Lifecycle Job Customer', vehicleLabel: 'Kia Sportage 2023', service: 'maintenance' }
+  const body = { customerName: 'Lifecycle Job Customer', vehiclePlate: testPlate(), vehicleLabel: 'Kia Sportage 2023', service: 'maintenance' }
 
   it('opens at check-in when no position is named', async () => {
     const id = idOf(await ok('POST', '/jobs', body, 201))

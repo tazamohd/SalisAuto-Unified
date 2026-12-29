@@ -88,9 +88,9 @@ async function issueForSeed(principal = seedPrincipal()) {
 }
 
 describe('issueLink', () => {
-  it('returns a 256-bit token and stamps expires_at 24h out', async () => {
+  it('returns a 22-letter code and stamps expires_at 24h out', async () => {
     const { est, issued } = await issueForSeed()
-    expect(issued.token.length).toBeGreaterThanOrEqual(32)
+    expect(issued.token).toMatch(/^[A-Za-z0-9]{22}$/)
     expect(issued.estimateVersion).toBe(est.version)
     const expiresIn = issued.expiresAt.getTime() - Date.now()
     const expected = APPROVAL_LINK_TTL_HOURS * 60 * 60 * 1000

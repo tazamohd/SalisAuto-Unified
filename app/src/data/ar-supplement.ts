@@ -34,6 +34,17 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "Signing confirms you authorise the ticked work at the price shown.": "التوقيع يؤكد موافقتك على الأعمال المحددة بالسعر المعروض.",
   "Approve {accepted} of {total}": "اعتماد {accepted} من أصل {total}",
 
+  // ── Approval link by SMS (RA6, 2026-12) ─────────────────────────────────────
+  // Where the link is about to go, the two ways left with no messaging, and
+  // what a draft became when its link could not be created.
+  "Goes by {channel} to the number ending in {digits}.": "يُرسل عبر {channel} إلى الرقم المنتهي بـ {digits}.",
+  "Goes by {channel} to the number on the customer’s record.": "يُرسل عبر {channel} إلى الرقم المسجل في ملف العميل.",
+  "Messages are not connected on this server. Copy the link and send it yourself, or sign on the customer’s behalf.": "خدمة الرسائل غير مرتبطة على هذا الخادم. انسخ الرابط وأرسله بنفسك، أو وقّع نيابةً عن العميل.",
+  "Link created": "أُنشئ الرابط",
+  "The estimate is marked as sent, but the customer has no link yet. Try again.": "عرض السعر مُعلَّم كمُرسل، لكن لم يصل العميل رابط بعد. حاول مرة أخرى.",
+  "The estimate is still a draft. Nothing was sent.": "ما زال عرض السعر مسودة. لم يُرسل شيء.",
+  "The estimate may already be marked as sent. Reload the page to check.": "ربما أصبح عرض السعر مُعلَّمًا كمُرسل. أعد تحميل الصفحة للتأكد.",
+
   // ── Approval-link retry (FIX-011, 2026-12) ──────────────────────────────────
   // Shown beside Try again after a failed send: a new link replaces the old.
   "The message could not be sent. Try again, or copy the link and send it yourself.": "تعذّر إرسال الرسالة. حاول مرة أخرى، أو انسخ الرابط وأرسله بنفسك.",
@@ -119,6 +130,7 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "The recorded VAT registration number is a published sample or demo number, not a real registration.": "رقم التسجيل الضريبي المسجّل رقم نموذجي منشور أو تجريبي، وليس تسجيلًا حقيقيًا.",
   "No commercial registration number is recorded for this organization.": "لا يوجد رقم سجل تجاري مسجّل لهذه المنشأة.",
   "The recorded commercial registration number is not 10 digits.": "رقم السجل التجاري المسجّل ليس 10 أرقام.",
+  "The recorded commercial registration number is a placeholder (0000000000), not a real registration.": "رقم السجل التجاري المسجّل رقم افتراضي (0000000000)، وليس تسجيلًا حقيقيًا.",
 
   // ── Estimate customer-sign split (2026-12) ──────────────────────────────────
   // The workshop/portal approval screen's third step: the code only verifies,
@@ -4603,6 +4615,11 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "No EGS unit has been onboarded for this organization.": "لم يُربط أي جهاز EGS لهذه المنشأة.",
   "The production certificate has expired.": "انتهت صلاحية شهادة الإنتاج.",
   "Days until the certificate expires:": "الأيام المتبقية على انتهاء الشهادة:",
+  "A tax document is close to its ZATCA time limit": "مستند ضريبي يقترب من المهلة المحددة لهيئة الزكاة والضريبة والجمارك",
+  "A tax document is past its ZATCA time limit": "مستند ضريبي تجاوز المهلة المحددة لهيئة الزكاة والضريبة والجمارك",
+  "The e-invoicing certificate has under 30 days left": "بقي أقل من 30 يومًا على انتهاء شهادة الفوترة الإلكترونية",
+  "Documents waiting with under 6 hours left:": "مستندات منتظرة بقي على مهلتها أقل من 6 ساعات:",
+  "Documents still waiting past the time limit:": "مستندات ما زالت منتظرة بعد انتهاء المهلة:",
   "Submission queue": "طابور الإرسال",
   "Reading submissions…": "جارٍ قراءة الإرسالات…",
   "The submission queue belongs to the organization; reading it needs an organization-wide role with invoice access.": "طابور الإرسال خاص بالمنشأة كلها؛ قراءته تتطلب دوراً على مستوى المنشأة مع صلاحية الفواتير.",

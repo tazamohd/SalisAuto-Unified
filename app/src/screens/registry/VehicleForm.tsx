@@ -8,6 +8,8 @@ import {
   Field,
   Form,
   FormErrorSummary,
+  PlateField,
+  ServerValidationError,
   useUnsavedChangesGuard,
   useZodForm,
   VIN_CHECK_DIGIT_MESSAGE,
@@ -16,8 +18,13 @@ import {
 import { useToast } from '@/components/ui/Toast'
 import { useCreate, useUpdate, useDelete, type RowOf } from '@/data/useCollection'
 import { useServerSearch } from '@/data/useServerSearch'
+import { isLive } from '@/data/repository'
 import { usePreferences } from '@/providers/PreferencesProvider'
+import { useSession } from '@/providers/SessionProvider'
+import { customerSearchTerm } from '@/screens/workshop/BookingCustomer'
+import { checkPlate } from '@/lib/plate'
 import { normalizeVin, vinAcceptable } from '@/lib/vin'
+import { CustomerFormModal } from './CustomerForm'
 import { NoWritesNotice, asPatch, refuseDemoWrite, repositoryMessage, rowId, serverFieldError } from './writes'
 
 /** Add / Edit Vehicle.
@@ -31,8 +38,10 @@ import { NoWritesNotice, asPatch, refuseDemoWrite, repositoryMessage, rowId, ser
  *
  *  Owner is a picker over existing customers rather than free text, because the
  *  vehicle carries both a `customerId` and a denormalised `ownerName` and the
- *  two must agree. Picking resolves both; leaving it empty sends neither, which
- *  the contract allows for a vehicle whose owner has no record yet.
+ *  two must agree. Picking resolves both. An owner is required (audit C7), on a
+ *  new vehicle and when an old one without an owner is edited, and a customer
+ *  who is not on file yet is added from here. A name alone is not an owner: it
+ *  is shown, and nobody is picked from it.
  *
  *  The picker searches the server (DEF-008): what is typed goes out as `q`
  *  against `/customers`, which searches name, phone and email across every
@@ -57,6 +66,25 @@ const STATUS_OPTIONS: readonly FieldOption[] = [
   { value: 'inactive', label: 'Inactive' },
 ]
 
+/** What the workshop may note about the car, each optional. Typed by staff:
+ *  the VIN does not say any of it reliably, so nothing fills them in. */
+const SPEC_FIELDS = [
+  { name: 'engine', label: 'Engine', placeholder: '2.5L 4-cyl' },
+  { name: 'gearbox', label: 'Gearbox', placeholder: 'Automatic, 8-speed' },
+  { name: 'colour', label: 'Colour', placeholder: 'Pearl white' },
+  { name: 'fuel', label: 'Fuel', placeholder: 'Petrol 91' },
+  { name: 'engineOil', label: 'Engine oil', placeholder: '0W-20 · 4.5 L' },
+  { name: 'tyreSize', label: 'Tyre size', placeholder: '235/45R18' },
+] as const
+const specShape = {
+  engine: z.string(),
+  gearbox: z.string(),
+  colour: z.string(),
+  fuel: z.string(),
+  engineOil: z.string(),
+  tyreSize: z.string(),
+}
+
 /** Kilometres as typed — `42,180` or `42180`, never a decimal. */
 const KILOMETRES = /^\d{1,3}(,\d{3})*$|^\d+$/
 
@@ -69,12 +97,25 @@ function vehicleForm(
    *  the check digit is enforced on a VIN being entered or changed, which is
    *  when a misread or a typo can still be caught at the source. */
   savedVin = '',
+  /** The plate already on the record, left alone for the same reason. */
+  savedPlate = '',
+  /** The record being edited, so a spec somebody empties is cleared. */
+  saved?: Vehicle,
 ) {
-  return z
+  const fields = z
     .object({
       plate: z.string(),
+      plateOther: z.boolean(),
       makeModel: z.string(),
-      ownerRef: z.string(),
+      ownerRef: z.string().refine(
+        (ref) => {
+          const owner = ref ? ownerOf(ref) : undefined
+          /* The demo customers have no ids to link to. */
+          return Boolean(owner && (owner.id || !isLive))
+        },
+        /* The server's own words (`VEHICLE_OWNER_REQUIRED`). */
+        { message: 'Choose who owns this vehicle. If they are new, add them as a customer first.' },
+      ),
       mileage: z.string().refine((v) => v.trim() === '' || KILOMETRES.test(v.trim()), {
         message: 'not a whole number of kilometres',
       }),
@@ -84,19 +125,28 @@ function vehicleForm(
           message: VIN_CHECK_DIGIT_MESSAGE,
         }),
       status: z.string(),
+      ...specShape,
     })
+  return checkPlate(fields, 'plate', [savedPlate])
     .transform((values) => {
       const owner = values.ownerRef ? ownerOf(values.ownerRef) : undefined
       const mileage = values.mileage.replace(/,/g, '').trim()
       const vin = normalizeVin(values.vin)
       return {
         plate: values.plate.trim(),
+        ...(values.plateOther ? { plateOther: true } : {}),
         makeModel: values.makeModel.trim(),
         mileageKm: mileage ? Number(mileage) : 0,
         status: values.status || 'active',
-        ...(owner ? { ownerName: owner.name } : {}),
+        ...(owner?.name ? { ownerName: owner.name } : {}),
         ...(owner?.id ? { customerId: owner.id } : {}),
         ...(vin ? { vin } : {}),
+        ...Object.fromEntries(
+          SPEC_FIELDS.flatMap(({ name }): [string, string | null][] => {
+            const typed = values[name].trim()
+            return typed ? [[name, typed]] : saved?.[name] ? [[name, null]] : []
+          }),
+        ),
       }
     })
     .pipe(vehicleCreate as unknown as z.ZodType<z.output<typeof vehicleCreate>, any>)
@@ -118,6 +168,7 @@ export function VehicleFormModal({
   owner?: { id?: string; name: string }
 }) {
   const { t, rtl } = usePreferences()
+  const { can } = useSession()
   const toast = useToast()
   const { confirm } = useModal()
   const create = useCreate('vehicles')
@@ -126,7 +177,8 @@ export function VehicleFormModal({
   /* The server's matches for what is typed in the picker's search box — the
    * newest customers while it is empty. */
   const [ownerTerm, setOwnerTerm] = useState('')
-  const { rows: customers, searching } = useServerSearch('customers', ownerTerm)
+  const { rows: customers, searching } = useServerSearch('customers', customerSearchTerm(ownerTerm))
+  const [addingOwner, setAddingOwner] = useState(false)
   const editing = Boolean(vehicle)
 
   /** A customer is addressed by its ULID when the API issued one, and by name
@@ -149,8 +201,10 @@ export function VehicleFormModal({
    *  picker would open empty on an edit, and saving would have quietly removed
    *  the owner the record already had. */
   const known = useRef(new Map<string, Owner>())
-  const current = vehicle?.customerId ?? vehicle?.owner
-  if (current && vehicle?.owner && !known.current.has(current)) {
+  /* With a server, a name with no customer behind it is not an owner. */
+  const nameOnly = isLive && vehicle && !vehicle.customerId ? vehicle.owner : ''
+  const current = vehicle?.customerId ?? (isLive ? undefined : vehicle?.owner)
+  if (current && vehicle && !known.current.has(current)) {
     known.current.set(current, { value: current, name: vehicle.owner, id: vehicle.customerId ?? undefined })
   }
   const givenOwner = !vehicle && owner ? (owner.id ?? owner.name) : ''
@@ -159,21 +213,31 @@ export function VehicleFormModal({
   }
   for (const owner of results) known.current.set(owner.value, owner)
 
-  const schema = useMemo(() => vehicleForm((ref) => known.current.get(ref), vehicle?.vin ?? ''), [vehicle?.vin])
+  const schema = useMemo(
+    () => vehicleForm((ref) => known.current.get(ref), vehicle?.vin ?? '', vehicle?.plate ?? '', vehicle),
+    [vehicle],
+  )
 
   // Read from the record, not from the list — the list is asynchronous and the
   // form's initial values are captured once, at mount.
-  const initialOwner = vehicle?.customerId ?? (vehicle?.owner || givenOwner)
+  const initialOwner = current || givenOwner
 
   const form = useZodForm({
     schema,
     initial: {
       plate: vehicle?.plate ?? '',
+      plateOther: false,
       makeModel: vehicle?.make ?? '',
       ownerRef: initialOwner,
       mileage: vehicle?.mileageKm !== undefined ? String(vehicle.mileageKm) : (vehicle?.mileage ?? '').replace(/[^\d]/g, ''),
       vin: vehicle?.vin ?? '',
       status: vehicle?.status ?? 'active',
+      engine: vehicle?.engine ?? '',
+      gearbox: vehicle?.gearbox ?? '',
+      colour: vehicle?.colour ?? '',
+      fuel: vehicle?.fuel ?? '',
+      engineOil: vehicle?.engineOil ?? '',
+      tyreSize: vehicle?.tyreSize ?? '',
     } satisfies VehicleFormValues,
     async onSubmit(values) {
       try {
@@ -190,6 +254,7 @@ export function VehicleFormModal({
         }
       } catch (cause) {
         const attributed = serverFieldError(cause)
+        if (attributed?.fields.customerId) throw new ServerValidationError({ ownerRef: attributed.fields.customerId })
         if (attributed) throw attributed
         const localized = repositoryMessage(cause, t, rtl)
         if (localized) throw new Error(localized)
@@ -280,7 +345,7 @@ export function VehicleFormModal({
       <NoWritesNotice />
       <Form form={form}>
         <FormErrorSummary />
-        <Field name="plate" label="Plate" required placeholder={t('RUH 4821')} />
+        <PlateField required />
         <Field name="makeModel" label="Make & Model" required placeholder={t('Toyota Camry 2022')} />
         <Field
           name="ownerRef"
@@ -290,14 +355,43 @@ export function VehicleFormModal({
           onSearch={setOwnerTerm}
           searching={searching}
           placeholder={t('No owner on record')}
+          required
+          hint={nameOnly ? `${t('Name typed on this vehicle:')} ${nameOnly}` : undefined}
         />
+        {can('customers', 'c') ? (
+          <Button variant="secondary" size="md" className="self-start" onClick={() => setAddingOwner(true)} disabled={busy}>
+            <Icon name="UserPlus" size={16} />
+            {t('Add New Customer')}
+          </Button>
+        ) : null}
         <Field name="mileage" label="Mileage" placeholder="42180" hint="Kilometres on the odometer." />
         <Field name="vin" label="VIN" kind="vin" hint="Optional. 17 characters." />
         <Field name="status" label="Status" kind="select" options={STATUS_OPTIONS} required />
+        <fieldset className="m-0 flex flex-col gap-3 border-none p-0">
+          <legend className="mb-1 p-0 text-[12.5px] font-bold text-heading">{t('Specs (optional)')}</legend>
+          <div className="grid gap-3 sm:grid-cols-2">
+            {SPEC_FIELDS.map((spec) => (
+              <Field key={spec.name} name={spec.name} label={spec.label} placeholder={t(spec.placeholder)} />
+            ))}
+          </div>
+        </fieldset>
         <button type="submit" className="sr-only" tabIndex={-1} aria-hidden disabled={busy}>
           {t(editing ? 'Save Changes' : 'Add Vehicle')}
         </button>
       </Form>
+      {/* Outside the form: a submit in this dialog would bubble into it. */}
+      {addingOwner ? (
+        <CustomerFormModal
+          open
+          onClose={() => setAddingOwner(false)}
+          onCreated={(customer) => {
+            const id = rowId(customer)
+            const value = id ?? customer.name
+            known.current.set(value, { value, name: customer.name, id, phone: customer.phone })
+            form.setValue('ownerRef', value)
+          }}
+        />
+      ) : null}
     </Modal>
   )
 }

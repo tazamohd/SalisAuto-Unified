@@ -12,7 +12,7 @@
     "FULL": 139,
     "REFERENCE": 28
   },
-  "generatedAt": "2026-12-28",
+  "generatedAt": "2026-12-29",
   "capabilitySlices": [
     {
       "capability": "CAP-ACCOUNTING",
@@ -60,7 +60,7 @@
       "scope": "MVP_REQUIRED",
       "screens": 11,
       "dataBacked": 11,
-      "endpoints": 66
+      "endpoints": 67
     },
     {
       "capability": "CAP-BILLING",
@@ -76,7 +76,7 @@
       "scope": "NOT_FROZEN",
       "screens": 25,
       "dataBacked": 25,
-      "endpoints": 114
+      "endpoints": 117
     },
     {
       "capability": "CAP-CRM",
@@ -236,7 +236,7 @@
       "scope": "MVP_REQUIRED",
       "screens": 14,
       "dataBacked": 14,
-      "endpoints": 137
+      "endpoints": 139
     },
     {
       "capability": "CAP-VEHICLES",
@@ -302,8 +302,8 @@
       "ok": true
     },
     "endpoints": {
-      "total": 1696,
-      "attributed": 1696,
+      "total": 1702,
+      "attributed": 1702,
       "ok": true
     },
     "surfaces": [

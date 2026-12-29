@@ -56,7 +56,7 @@ const booking = (extra: Body = {}): Body => ({
   durationMins: 60,
   customerName: 'Services Fixture',
   vehicleLabel: 'Toyota Camry',
-  plate: 'SVC 0204',
+  plate: 'SVK 0204',
   serviceLabel: 'Something the list does not have',
   bay: 'Reception',
   ...extra,
@@ -196,7 +196,7 @@ describe('booking services', () => {
       'POST',
       '/appointments',
       advisor,
-      booking({ serviceIds: [oil._id, theirs.body._id], plate: 'REFUSED' }),
+      booking({ serviceIds: [oil._id, theirs.body._id], plate: 'REFUSED', plateOther: true }),
     )
     expect(refused.status, refused.raw).toBe(400)
     expect(refused.body.error.field).toBe('serviceIds')
@@ -286,7 +286,7 @@ describe('booking numbers', () => {
     })
     expect(made.status, made.raw).toBe(201)
     expect(made.body.booked).toBe(3)
-    const listed = await call<{ rows: Booking[] }>('GET', '/appointments?pageSize=200&q=SVC%200204', advisor)
+    const listed = await call<{ rows: Booking[] }>('GET', '/appointments?pageSize=200&q=SVK%200204', advisor)
     const dates = listed.body.rows.filter((row) => row.seriesId === made.body.id)
     expect(dates).toHaveLength(3)
     expect(new Set(dates.map((row) => row.number)).size).toBe(3)

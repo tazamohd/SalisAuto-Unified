@@ -298,7 +298,7 @@ Evidence (2026-12-28, A015, closed 2026-12-28):
 **Port and verify VehicleProfile**
 
 - Priority / suggested owner: P2 / Unassigned
-- Status: Proposed — scope dependent
+- Status: Closed — ported and accepted (product owner, 2026-12-29)
 - Workstream / phase: Design port / 5
 - Dependencies: SET-001; SET-002; SET-004; REM-T00; SET-006; SET-007; SET-010; FIX-014; BOARD-076; BOARD-077; FIX-005; REM-T04; REM-T05; REM-T13; REM-T14
 - Source: DESIGN; OLD-TASKS BOARD-014
@@ -307,14 +307,34 @@ Candidate: `VehicleDetail` `/vehicle-detail`. Identity: counterpart reported. Hi
 
 Acceptance: Apply the shared board acceptance checklist below. Confirm identity before implementation; inspect existing work and implement only remaining gaps. Close all applicable required follow-ups or link approved deviations.
 
-- [ ] Evidence and closure disposition recorded.
+- [x] Evidence and closure disposition recorded.
+
+Evidence (2026-12-29, A015, closed 2026-12-29):
+
+- **Disposition:** closed. The product owner accepted the differences from the design listed below on 2026-12-29.
+- **What was checked.** The page was ported on 2026-11-12. The remaining gaps were the parts the design draws and nothing held: the car's specs, Transfer owner, the reminder for declined work, telling the customer about a paper, and the mileage suggestion. The product owner decided each on 2026-12-29.
+- **Specs.** Engine, gearbox, colour, fuel, engine oil and tyre size are optional fields on the vehicle form (migration `0224`). Staff type them; none is read from the VIN. The page shows only the ones filled in.
+- **Transfer owner.** Staff pick an existing customer and a date. In one save the car moves to them, the old owner's role (and their role as the payer) ends that day, and the new one starts. Past job cards and invoices stay with the old owner. A future date, the same owner, and a date before the current owner's role began are refused.
+- **Deferred work.** "Set reminder" on each line, filled in at 1,000 km and 30 days, both editable. One open reminder per line. When it is due the team is told; nothing is sent to the customer by itself.
+- **Papers.** A paper ending within 30 days, or ended, offers "Text customer" and "WhatsApp". The text goes to the owner's number once a day at most, respects their message choices, and the page says when the last one was sent. It is marked sent only when a real provider accepted it. WhatsApp opens on the member of staff's device with the same message; nothing is recorded, because the system cannot see it.
+- **Suggestion only.** The month of the next service, from the car's own odometer readings and the nearest mileage it is due at. Drawn only with readings at least 60 days apart, and never more than two years ahead.
+- **New job card** opens the job card form with this car and its owner filled in.
+- **Tests.** `server/tests/vehicle-profile-actions.test.ts`, `app/tests/component/vehicle-profile-actions.test.tsx`, `app/tests/component/service-forecast.test.ts`, `app/tests/component/vehicle-expiry.test.tsx`, `app/tests/component/crm-detail-screens.test.tsx`, `app/e2e/quadrants/VehicleProfile.spec.ts` (both languages, both themes), and `app/e2e/live/vehicle-profile.spec.ts` against the real API and PostgreSQL.
+- **Not verified.** Delivery of a real text. The wording has to be registered with the SMS provider before Saudi networks will carry it (G-26).
+- **Differences from the design, accepted.**
+  - The specs are typed by staff, so the caption "decoded from VIN" is not shown.
+  - The declined-work reminder is set by a button. The design words it as automatic.
+  - A paper has two buttons, a text and WhatsApp, where the design has one.
+  - Dates are shown in the app's usual date style. The suggestion shows its month in both calendars.
+  - Kept although the design does not draw them: Book appointment, Edit, Delete, the next service due, estimates, party roles, part warranties and document verification.
+  - The demo build has no papers, declined work or readings, so those parts are empty there.
 
 ### BOARD-029
 
 **Port and verify Reviews**
 
 - Priority / suggested owner: P2 / Unassigned
-- Status: Proposed — scope dependent
+- Status: Closed — ported and accepted (product owner, 2026-12-29)
 - Workstream / phase: Design port / 5
 - Dependencies: SET-001; SET-002; SET-004; REM-T00; SET-006; SET-007; SET-010; FIX-014; BOARD-076; BOARD-077; FIX-005; REM-T04; REM-T05; REM-T13; REM-T14
 - Source: DESIGN; OLD-TASKS BOARD-029
@@ -323,7 +343,27 @@ Candidate: `Customer-Reviews-Ratings`. Identity: counterpart reported. Historica
 
 Acceptance: Apply the shared board acceptance checklist below. Confirm identity before implementation; inspect existing work and implement only remaining gaps. Close all applicable required follow-ups or link approved deviations.
 
-- [ ] Evidence and closure disposition recorded.
+- [x] Evidence and closure disposition recorded.
+
+Evidence (2026-12-29, A015, closed 2026-12-29):
+
+- **Disposition:** closed. The product owner accepted the differences from the design listed below on 2026-12-29.
+- **Screen.** `/customer-reviews-ratings` opens on the reviews that need a reply, with Low (3 or fewer) and All. Each shows the customer, stars, day, comment, job and car. The page, its totals and its filters are read from the server, 25 at a time.
+- **Replies.** Send saves the reply in the customer's own messages, which they read in their app, and the review shows "Replied" with who answered. "Open in WhatsApp" opens the same words on the staff member's device; they send it themselves, and the page never says it was delivered. The draft is in the customer's language.
+- **Low ratings.** A rating of 3 or fewer left in the customer app alerts the owner and managers at once, with the stars and the job number. "Assign call" gives one person a high-priority call due today (migration `0226`, `crm_tasks.feedback_id`), one per review. Only staff who can open a task of the visit's branch are offered. The review then shows who has it, and when it is done.
+- **Asking for a rating.** When a finished visit's invoice is paid in full, or a visit already paid for is finished, the customer gets one notice in their app, which opens the rating form. Nobody is asked twice about a visit, after rating it, or after turning service messages off on every channel. No SMS is sent.
+- **Figures.** Average, spread and share of customers who rated, over the last 90 days. The suggestion counts set Arabic and English words for five subjects in the last 10 written reviews below 5 stars, and appears only from 5 such reviews and 3 mentions.
+- **Tests.** `server/tests/reviews.test.ts`, `server/tests/crm-feedback-summary.test.ts`, `packages/contract/test/reviews.test.ts`, `app/tests/component/customer-reviews.test.tsx`, `app/e2e/live/reviews.spec.ts` (payment to answered review, with axe), `app/e2e/quadrants/Reviews.spec.ts`.
+- **Not verified.** Delivery of a WhatsApp message staff send, and the Arabic wording by a native reader.
+- **Differences from the design, accepted.**
+  - A WhatsApp button is added beside Send and Edit.
+  - The draft for a low rating says the branch manager will call "to go over what happened". The design's draft names the invoice and the appointment, which the system cannot know from a comment.
+  - "Assign call" asks who will call, and the call is due today. The design gives it to the branch manager "before 5:00 pm".
+  - The low-rating card says managers are told at once, not "within an hour".
+  - The suggestion states the count only. The design also advises sending a message automatically, which nothing here does.
+  - The card shows the customer's own words. An older low rating has its own "Assign call" in the list.
+  - A low rating that staff type in for a customer does not send the alert; it is on this page like any other.
+  - The demo build stores no replies or calls, so it lists its reviews without them.
 
 ### BOARD-030
 

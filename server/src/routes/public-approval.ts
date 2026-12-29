@@ -45,7 +45,7 @@
  *  never log anyone in.
  *
  *  Cross-tenant lookups are not a violation here: the lookup is by SHA-256 of
- *  the customer's token, which is 256 bits of entropy. The RLS policy on
+ *  the customer's token, about 130 bits of entropy. The RLS policy on
  *  `approval_links` (0014) opens the table to `app_scope() = 'external'`
  *  precisely for this read. Everything past the lookup runs under the
  *  link's own tenant context, so a verified link cannot read or write any
@@ -69,7 +69,7 @@ import {
   reportCodeUsed,
 } from '../auth/otp'
 import { publicPrincipal } from '../services/approval-link-service'
-import { approvalLinkQuote, approvalLinkSign, ulid as ulidSchema } from '@salis/contract'
+import { approvalLinkOtpRequest, approvalLinkQuote, approvalLinkSign, ulid as ulidSchema } from '@salis/contract'
 import type { Database } from '../db/client'
 import type { MediaStore } from '../storage/media'
 import * as publicApproval from '../modules/public-approval/public-approval.service'
@@ -217,6 +217,8 @@ export function registerPublicApprovalRoutes(app: FastifyInstance, deps: PublicA
   app.post('/public/estimates/:token/request-otp', async (request, reply) => {
     const parsed = tokenParam.safeParse(request.params)
     if (!parsed.success) throw badRequest('Expected a token in the URL.')
+    const body = approvalLinkOtpRequest.safeParse(request.body ?? {})
+    if (!body.success) throw badRequest(body.error.issues[0]?.message ?? 'Invalid body.', 'acceptedLineIds')
 
     const found = await publicApproval.openLink(deps.db, parsed.data.token)
     if (found.kind !== 'ok') return sendLinkError(reply, request.id, found.kind)
@@ -227,7 +229,10 @@ export function registerPublicApprovalRoutes(app: FastifyInstance, deps: PublicA
        * never through this token-scoped tenant transaction. Checks first, so
        * a refused link never issues a code; audit last, after the send. */
       const principal = publicPrincipal(found.orgId, found.link.branchId)
-      const phone = await withTenant(deps.db, principal, (tx) => publicApproval.phoneToSendTo(tx, principal, found.link.estimateId))
+      const { phone, approval } = await withTenant(deps.db, principal, async (tx) => ({
+        phone: await publicApproval.phoneToSendTo(tx, principal, found.link.estimateId),
+        approval: await publicApproval.codeText(tx, principal, found.link.estimateId, body.data.acceptedLineIds),
+      }))
       /* Bound to this estimate on the `approval` row channel (DEF-004), so
        * it can neither be spent at `/auth/verify-otp` nor be satisfied by a
        * login code. Still delivered as an SMS. */
@@ -239,7 +244,7 @@ export function registerPublicApprovalRoutes(app: FastifyInstance, deps: PublicA
         { destination: phone, binding: { purpose: 'estimate_approval', subjectId: found.link.estimateId } },
         app.auth.config,
       )
-      await app.auth.transport.send({ channel: 'sms', destination: phone, code: challenge.code, purpose: 'approval' })
+      await app.auth.transport.send({ channel: 'sms', destination: phone, code: challenge.code, purpose: 'approval', approval })
       await withTenant(deps.db, principal, (tx) =>
         publicApproval.recordOtpRequested(tx, principal, found.link.id, phone, metaOf(request)),
       )

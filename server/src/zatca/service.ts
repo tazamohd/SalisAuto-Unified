@@ -20,10 +20,10 @@
  *     queue retries it — it is still not shareable and takes no payment.
  *   - Reporting (simplified, B2C) is scheduled immediately and runs in the
  *     background; the 24-hour deadline is on the row.
- *   - Retries run on an in-process per-org timer (`ZatcaScheduler`), and
- *     `scripts/zatca-drain.ts` drains every org's due rows from cron, which is
- *     what survives a restart. (The request path never reads across tenants:
- *     `tests/isolation.test.ts` fences platform scope out of `src/`.)
+ *   - Retries run on an in-process per-org timer (`schedule`), and
+ *     `jobs/zatca-drain.ts` drains every org's due rows shortly after start
+ *     and every five minutes, which is what survives a restart.
+ *     `scripts/zatca-drain.ts` runs the same pass by hand.
  *
  *  Every state change on a document is audited with `source: 'job'` when the
  *  queue makes it. */
@@ -703,7 +703,8 @@ export class ZatcaService {
     }
   }
 
-  /** Submits every due pending row of the org, oldest first. */
+  /** Submits every due pending row of the org, oldest first. Stops between
+   *  rows once the service is closed; what is left stays due. */
   async drain(orgId: string, limit = 50): Promise<ProcessResult[]> {
     const principal = systemPrincipal(orgId, ZATCA_JOB_USER_ID)
     const due = await withTenant(this.db, principal, (tx) =>
@@ -715,7 +716,10 @@ export class ZatcaService {
         .limit(limit),
     )
     const results: ProcessResult[] = []
-    for (const { id } of due) results.push(await this.process(orgId, id))
+    for (const { id } of due) {
+      if (this.#closed) break
+      results.push(await this.process(orgId, id))
+    }
     return results
   }
 

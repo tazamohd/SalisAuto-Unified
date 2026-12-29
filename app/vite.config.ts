@@ -42,6 +42,11 @@ export default defineConfig({
       '@contract/rules/procurement': fileURLToPath(
         new URL('../packages/contract/src/rules/procurement', import.meta.url),
       ),
+      /* The Saudi plate rule alone, for the forms that check a plate. */
+      '@contract/rules/reviews': fileURLToPath(new URL('../packages/contract/src/rules/reviews', import.meta.url)),
+      '@contract/rules/plates': fileURLToPath(
+        new URL('../packages/contract/src/rules/plates', import.meta.url),
+      ),
       /* The inventory rules alone: one rule decides whether a part request's
        * wording names the catalogue part its SKU carries (RP10), shared with
        * the server. */

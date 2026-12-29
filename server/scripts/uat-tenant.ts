@@ -484,7 +484,7 @@ export async function generateUatTenant(db: Database, options: UatTenantOptions)
     track('parts', partRows.map((r) => r.id))
 
     const customerRows = plan.customers.map((c) =>
-      row({ name: c.name, phone: c.phone, email: c.email, type: 'individual', vehicleCount: 1, notes: 'Synthetic UAT customer.' }),
+      row({ name: c.name, phone: c.phone, email: c.email, type: 'individual', notes: 'Synthetic UAT customer.' }),
     )
     await tx.insert(s.customers).values(customerRows)
     track('customers', customerRows.map((r) => r.id))

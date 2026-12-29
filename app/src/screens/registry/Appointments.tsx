@@ -25,7 +25,6 @@ import { MAX_PAGE_SIZE, useCollection, usePagedCollection, useUpdate, type RowOf
 import { useDebouncedValue } from '@/lib/useDebouncedValue'
 import { useWorkshopTimeZone, workshopToday } from '@/lib/workshopTimeZone'
 import { AppointmentForm } from '@/screens/workshop/AppointmentForm'
-import { minuteOf } from '@/screens/workshop/schedule'
 import { BayPicker } from '@/components/appointments/BayPicker'
 import { rowId } from './writes'
 
@@ -52,48 +51,10 @@ const STATUS_LABEL: Record<string, string> = {
   'no-show': 'No Show',
 }
 
+/** A row with no status reads as a dash rather than taking the list down. */
 function filterLabel(option: string | null | undefined): string {
-  const key = option ?? ''
-  return key === 'all' ? 'All' : (STATUS_LABEL[key] ?? (key ? key[0]!.toUpperCase() + key.slice(1) : '—'))
-}
-
-/** The booking's day, read as a local calendar day.
- *
- *  The live API carries `scheduledDate` — a bare `YYYY-MM-DD` — while the
- *  design fixtures carry no day at all. `new Date('2026-10-24')` is UTC
- *  midnight, which is the day before in any timezone west of Greenwich, so
- *  the parts are read into a local date rather than parsed whole (the rule
- *  `CalendarGrid.apptDate` follows). A booking that carries no day shows
- *  "—": the list says what it knows, not what a fixture happened to leave
- *  out. */
-function appointmentDay(a: Appointment): Date | null {
-  const raw = a.scheduledDate ?? null
-  if (!raw) return null
-  const ymd = /^(\d{4})-(\d{2})-(\d{2})$/.exec(raw)
-  if (ymd) return new Date(Number(ymd[1]), Number(ymd[2]) - 1, Number(ymd[3]))
-  const parsed = new Date(raw)
-  return Number.isNaN(parsed.getTime()) ? null : parsed
-}
-
-/** Orders the list chronologically: date first, then the start time within
- *  that date, soonest first or newest first as asked. A row with no day is kept
- *  at the end rather than sorted to the top as an epoch date, and a row with
- *  no readable time follows the timed ones on its day. */
-function compareAppointments(a: Appointment, b: Appointment, dir: 'asc' | 'desc' = 'asc'): number {
-  const sign = dir === 'desc' ? -1 : 1
-  const dayA = appointmentDay(a)?.getTime() ?? null
-  const dayB = appointmentDay(b)?.getTime() ?? null
-  if (dayA !== dayB) {
-    if (dayA === null) return 1
-    if (dayB === null) return -1
-    return (dayA - dayB) * sign
-  }
-  const minuteA = minuteOf(a)
-  const minuteB = minuteOf(b)
-  if (minuteA === minuteB) return 0
-  if (minuteA === null) return 1
-  if (minuteB === null) return -1
-  return (minuteA - minuteB) * sign
+  if (!option) return '—'
+  return option === 'all' ? 'All' : (STATUS_LABEL[option] ?? option[0]!.toUpperCase() + option.slice(1))
 }
 
 /** One technician the workshop can hand a car to. */
@@ -247,14 +208,7 @@ export function Appointments() {
     },
     { keepPrevious: true },
   )
-  /* The server orders each page by day and time; the screen keeps that order
-   * for whatever rows it is handed (fixtures and offline data included):
-   * soonest first for today and upcoming, newest first for past bookings,
-   * with an undated booking last. */
-  const rows = useMemo(
-    () => [...(data?.rows ?? [])].sort((a, b) => compareAppointments(a, b, when === 'past' ? 'desc' : 'asc')),
-    [data?.rows, when],
-  )
+  const rows = data?.rows ?? []
   const counts = useAppointmentCounts(narrowing)
 
   /* A page that no longer exists (its last booking was moved or removed)
@@ -271,11 +225,10 @@ export function Appointments() {
   }
 
   const statusBadge = (value: string | null | undefined) => {
-    const status = value ?? ''
-    const tone = toneOf(status)
+    const tone = toneOf(value ?? '')
     return (
       <StatusChip tone={tone} icon={tone === 'attention' ? <Icon name="AlertTriangle" size={12} /> : undefined}>
-        {t(STATUS_LABEL[status] ?? filterLabel(status))}
+        {t(filterLabel(value))}
       </StatusChip>
     )
   }
@@ -286,8 +239,26 @@ export function Appointments() {
     </span>
   )
 
+  /** The booking's day, read as a local calendar day.
+   *
+   *  The live API carries `scheduledDate` — a bare `YYYY-MM-DD` — while the
+   *  design fixtures carry no day at all. `new Date('2026-10-24')` is UTC
+   *  midnight, which is the day before in any timezone west of Greenwich, so
+   *  the parts are read into a local date rather than parsed whole (the rule
+   *  `CalendarGrid.apptDate` follows). A booking that carries no day shows
+   *  "—": the list says what it knows, not what a fixture happened to leave
+   *  out. */
+  const day = (a: Appointment): Date | null => {
+    const raw = a.scheduledDate ?? null
+    if (!raw) return null
+    const ymd = /^(\d{4})-(\d{2})-(\d{2})$/.exec(raw)
+    if (ymd) return new Date(Number(ymd[1]), Number(ymd[2]) - 1, Number(ymd[3]))
+    const parsed = new Date(raw)
+    return Number.isNaN(parsed.getTime()) ? null : parsed
+  }
+
   const dateCell = (a: Appointment) => {
-    const value = appointmentDay(a)
+    const value = day(a)
     if (!value) return <span className="text-muted">—</span>
     return (
       <span dir="ltr" className="whitespace-nowrap font-mono text-[13px]">

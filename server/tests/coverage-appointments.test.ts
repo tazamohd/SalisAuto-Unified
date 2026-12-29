@@ -52,7 +52,7 @@ async function book(bearer: string, customerName: string, overrides: Json = {}):
     durationMins: 60,
     customerName,
     vehicleLabel: 'Kia Sportage 2022',
-    plate: `COV ${1000 + slot}`,
+    plate: `KUV ${1000 + slot}`,
     serviceLabel: 'Oil change',
     bay: `Cov Bay ${slot}`,
     ...overrides,

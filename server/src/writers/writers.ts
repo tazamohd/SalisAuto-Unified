@@ -157,6 +157,7 @@ import { assertFleetContractUsable } from '../modules/fleets/fleets.service'
 import { assertNotApplicableIsBare } from '../modules/inspection/not-applicable'
 import { assertCardNotCancelled } from '../modules/workshop/job-cancel.service'
 import { assignEmployeeNumber } from '../modules/staff-records/staff-records.service'
+import { forgetPaperReminders } from '../modules/vehicle-transfer/vehicle-transfer.service'
 import { recordOdometerReading } from '../odometer'
 import {
   editedSingleLine,
@@ -188,7 +189,7 @@ import { customers, jobCards, vehicles } from '../db/schema'
 /* Vehicle party roles (V5-05). */
 import { organizations } from '../db/schema'
 import { resolvePayerForBilling } from '../vehicle-parties'
-import { resolveJobVehicle } from '../vehicle-registry'
+import { assertJobNamesVehicle, resolveJobVehicle, vehicleOwnerToSave, vehiclePlateToSave, visitPlateToSave } from '../vehicle-registry'
 /* ── BLK-013 pack S: accounts payable & refunds ── */
 import { supplierBillCreate, supplierBillUpdate } from '@salis/contract'
 import { chartOfAccounts, purchaseOrders } from '../db/schema'
@@ -237,6 +238,8 @@ export interface WriteContext {
    *  create, so a writer that records a side-effect row can link it back to the
    *  row being created (the job card → its check-in odometer reading). */
   newId?: string
+  /** The row comes from an import file, whose plates are taken as they are. */
+  imported?: boolean
 }
 
 export interface Writer {
@@ -372,11 +375,24 @@ const RAW_WRITERS: Record<string, Writer> = {
       /* A customer adding their own car is its owner; the name comes from the
        * principal, never the body — overwritten, not defaulted, so a body
        * that names somebody else is ignored the way `selfColumns` ignores a
-       * `customerId` it did not decide. Staff name the owner themselves. */
+       * `customerId` it did not decide. Staff name the owner themselves, and
+       * a new vehicle needs one (`vehicleOwnerToSave`); an import keeps what
+       * the file says. */
       if (ctx.principal.scope === 'self') value.ownerName = ctx.principal.name ?? ''
-      else if (!value.ownerName && !existing) value.ownerName = ''
+      else if (!ctx.imported) Object.assign(value, await vehicleOwnerToSave(ctx.tx, value, existing))
+      if (!value.ownerName && !existing) value.ownerName = ''
+      /* The Saudi plate format (`vehicle-registry.ts`). `plateOther` is the
+       * form's "Other plate" and never a column. */
+      if (typeof value.plate === 'string' && !ctx.imported) {
+        value.plate = await vehiclePlateToSave(ctx.tx, value.plate, value.plateOther, existing)
+      }
+      delete value.plateOther
       fillVehicleLabel(value, 'makeModel')
       return value
+    },
+    async afterWrite(ctx, row, _input, existing) {
+      if (!existing || row.customerId === existing.customerId) return
+      await forgetPaperReminders(ctx.tx, String(row.id), ctx.principal.userId)
     },
   },
 
@@ -546,10 +562,15 @@ const RAW_WRITERS: Record<string, Writer> = {
        * on its plate key — or registered — so a card no longer opens against
        * a free-text label alone. `vehiclePlate` is never a column. On an edit
        * a plate only fills a card that has no vehicle yet; it never moves a
-       * linked card to another car. */
-      const vehiclePlate = typeof value.vehiclePlate === 'string' ? value.vehiclePlate : undefined
-      delete value.vehiclePlate
+       * linked card to another car. A new card names one or the other. */
+      if (!existing) assertJobNamesVehicle(value)
       const pickedVehicle = typeof value.vehicleId === 'string' ? value.vehicleId : undefined
+      let vehiclePlate = typeof value.vehiclePlate === 'string' ? value.vehiclePlate : undefined
+      if (vehiclePlate && !pickedVehicle && !existing?.vehicleId) {
+        vehiclePlate = await visitPlateToSave(ctx.tx, vehiclePlate, value.plateOther, 'vehiclePlate')
+      }
+      delete value.vehiclePlate
+      delete value.plateOther
       if (pickedVehicle || (vehiclePlate && !existing?.vehicleId)) {
         const merged = { ...(existing ?? {}), ...value }
         const linked = await resolveJobVehicle(ctx.tx, ctx.principal, {
@@ -563,6 +584,10 @@ const RAW_WRITERS: Record<string, Writer> = {
           vehicleModel: (merged.vehicleModel as string | null | undefined) ?? null,
           vehicleYear: (merged.vehicleYear as number | null | undefined) ?? null,
           branchId: (merged.branchId as string | null | undefined) ?? null,
+        }, {
+          /* Never an owner from a booking: a card opened from one carries the
+           * booker, so only a customer picked in this edit is the owner. */
+          adoptOwner: !existing?.appointmentId || Boolean(value.customerId),
         })
         if (linked) value.vehicleId = linked
       }
@@ -663,6 +688,10 @@ const RAW_WRITERS: Record<string, Writer> = {
       if (typeof value.timeLabel === 'string' && value.startMinute === undefined) {
         value.startMinute = minuteOfDay(value.timeLabel)
       }
+      if (typeof value.plate === 'string') {
+        value.plate = await visitPlateToSave(ctx.tx, value.plate, value.plateOther, 'plate', existing?.plate)
+      }
+      delete value.plateOther
       fillVehicleLabel(value, 'vehicleLabel')
       /* The one-line summary of the services picked from the list (0204);
        * `afterWrite` stores the services themselves. */

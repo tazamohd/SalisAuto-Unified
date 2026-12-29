@@ -442,7 +442,7 @@ describe('reminders', () => {
         customerId: ahmed.customerId,
         customerName: 'Ahmed Al-Rashid',
         vehicleLabel: 'Toyota Camry',
-        plate: 'ABC 1234',
+        plate: 'ABJ 1234',
         serviceLabel: 'Oil Change',
         bay: 'Bay 1',
         status: 'confirmed',

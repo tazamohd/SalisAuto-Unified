@@ -8,9 +8,9 @@
 
 # Database design
 
-**Status:** GENERATED · **Sources as of:** 2026-12-28
+**Status:** GENERATED · **Sources as of:** 2026-12-29
 
-PostgreSQL, accessed through Drizzle ORM. 307 tables, 5649 columns, 222 migrations.
+PostgreSQL, accessed through Drizzle ORM. 307 tables, 5660 columns, 227 migrations.
 
 ## Migrations
 
@@ -237,7 +237,12 @@ PostgreSQL, accessed through Drizzle ORM. 307 tables, 5649 columns, 222 migratio
 | `server/drizzle/0218_part_request_names_its_part.sql` | — |
 | `server/drizzle/0219_card_accounts_per_branch.sql` | — |
 | `server/drizzle/0220_customer_notes.sql` | — |
-| `server/drizzle/0221_appointment_own_scope_technician.sql` | — |
+| `server/drizzle/0221_customer_vehicle_count_last_visit.sql` | — |
+| `server/drizzle/0222_zatca_warnings_sent.sql` | — |
+| `server/drizzle/0223_cancelled_job_is_not_a_visit.sql` | — |
+| `server/drizzle/0224_vehicle_specs_transfer_reminders.sql` | — |
+| `server/drizzle/0225_technician_own_bookings.sql` | — |
+| `server/drizzle/0226_review_calls_and_rating_requests.sql` | — |
 
 ## Structural guarantees
 
@@ -255,7 +260,7 @@ PostgreSQL, accessed through Drizzle ORM. 307 tables, 5649 columns, 222 migratio
 
 ## Referential integrity — read this before drawing conclusions from an ERD
 
-Only **523 of 946** relationships are backed by a database foreign key, and those are almost entirely `org_id`. The remaining 423 are `*_id` columns with no constraint. Integrity for those is the application's job, and there is no cascade.
+Only **524 of 947** relationships are backed by a database foreign key, and those are almost entirely `org_id`. The remaining 423 are `*_id` columns with no constraint. Integrity for those is the application's job, and there is no cascade.
 
 The practical consequences: an orphaned reference is possible and will not be refused by the database; deleting a parent does not clean up children (though deletes are soft anyway); and a join that assumes a row exists needs to handle its absence.
 
@@ -364,6 +369,7 @@ The practical consequences: an orphaned reference is possible and will not be re
 | `job_cards` | `job_cards_org_idx` | no | orgId, branchId, status |
 | `job_cards` | `job_cards_tech_idx` | no | orgId, assignedTechId |
 | `job_cards` | `job_cards_appointment_idx` | no | orgId, appointmentId |
+| `job_cards` | `job_cards_customer_visit_idx` | no | orgId, customerId, createdAt |
 | `job_cards` | `job_cards_stage_clock_idx` | no | orgId, stageEnteredAt |
 | `job_cards` | `job_cards_redoes_idx` | no | orgId, redoesJobCardId |
 | `declined_jobs` | `declined_jobs_org_idx` | no | orgId, branchId, status |
@@ -715,6 +721,7 @@ The practical consequences: an orphaned reference is possible and will not be re
 | `employee_certificates` | `employee_certificates_number_idx` | yes | orgId, certificateTypeId, certificateNumber |
 | `training_sessions` | `training_sessions_org_idx` | no | orgId, startsAt |
 | `leads` | `leads_stage_idx` | no | orgId, stage |
+| `crm_tasks` | `crm_tasks_feedback_idx` | yes | orgId, feedbackId |
 | `public_leads` | `public_leads_org_idx` | no | orgId, status |
 | `public_leads` | `public_leads_promoted_lead_idx` | no | promotedLeadId |
 | `customer_feedback` | `customer_feedback_org_id_key` | yes | orgId, id |

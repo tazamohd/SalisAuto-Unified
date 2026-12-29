@@ -33,11 +33,15 @@ export const customers = pgTable(
      *  every customer on `fleet_id` (`drizzle/0162`). Set only by staff through
      *  `PUT /fleets/:id/portal-settings`; never accepted from a client. */
     fleetPortalManager: boolean('fleet_portal_manager').notNull().default(false),
-    /** Derived from `vehicles`; never accepted from a client. */
+    /** Derived from `vehicles` by triggers (`drizzle/0221`); never accepted
+     *  from a client. */
     vehicleCount: integer('vehicle_count').notNull().default(0),
     /** Derived from paid invoices; never accepted from a client. */
     totalSpentHalalas: money('total_spent_halalas').notNull().default(0),
+    /** When the latest live job card linked to this customer was opened, a
+     *  cancelled one left out; kept by triggers (`drizzle/0221`, `0223`). */
     lastVisitAt: timestamp('last_visit_at', { withTimezone: true }),
+    /** The design seed's words. No longer read: screens date `lastVisitAt`. */
     lastVisitLabel: varchar('last_visit_label', { length: 64 }),
     notes: text('notes'),
     /** What the phone is unique on (`drizzle/0185`): its E.164 form, computed
@@ -127,6 +131,14 @@ export const vehicles = pgTable(
      *  "not classified": the vehicle then gets only the templates written for
      *  every vehicle. */
     vehicleType: varchar('vehicle_type', { length: 16 }),
+    /** What staff recorded of the car itself (`drizzle/0224`), in their own
+     *  words. Null is "not recorded"; none is taken from the VIN. */
+    engine: varchar('engine', { length: 60 }),
+    gearbox: varchar('gearbox', { length: 40 }),
+    colour: varchar('colour', { length: 40 }),
+    fuel: varchar('fuel', { length: 40 }),
+    engineOil: varchar('engine_oil', { length: 40 }),
+    tyreSize: varchar('tyre_size', { length: 24 }),
     /** What the plate is unique on (`drizzle/0185`): upper case, ASCII
      *  digits, no spacing — `RUH 4821` and `ruh-4821` are one car. Computed by
      *  the database, never written. */
@@ -298,6 +310,9 @@ export const vehicleDocuments = pgTable(
     issueDate: date('issue_date'),
     expiryDate: date('expiry_date').notNull(),
     notes: text('notes'),
+    /** When the messaging provider last accepted a text to the owner about
+     *  this paper (`drizzle/0224`). Cleared when the expiry date changes. */
+    lastRemindedAt: timestamp('last_reminded_at', { withTimezone: true }),
   },
   (t) => ({
     liveKind: uniqueIndex('vehicle_documents_live_kind_idx')
@@ -433,7 +448,7 @@ export const odometerReadings = pgTable(
  *  a mileage (`dueKm`, evaluated at the odometer capture) or on a date
  *  (`dueDate`, evaluated when the reminder list is read — this deployment has
  *  no scheduler), whichever arrives first. `createdFrom` + `sourceId` trace a
- *  reminder back to the job or invoice that suggested it. */
+ *  reminder back to the job, invoice or declined line that suggested it. */
 export const serviceReminders = pgTable(
   'service_reminders',
   {

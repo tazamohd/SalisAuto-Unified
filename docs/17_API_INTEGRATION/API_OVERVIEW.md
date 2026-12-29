@@ -12,13 +12,13 @@
 
 **Status:** GENERATED · **Source of truth:** the route files · **Sources as of:** 2026-12-29
 
-1696 endpoints under `/api/v1`, plus the two unauthenticated probes.
+1702 endpoints under `/api/v1`, plus the two unauthenticated probes.
 
 ## How the surface is built
 
 **773 of them are generated.** `server/src/registry.ts` describes each of the 140 collections once — its table, the permission module that gates it, the columns `?q=` searches and `?sort=`/`?filter[]=` accept, and how a row is presented — and `server/src/routes/collections.ts` produces the uniform routes from that description. The alternative, 140 hand-written routers, guarantees that one of them forgets the soft-delete filter or the permission check.
 
-**923 are written out.** Anything with behaviour of its own: estimates and invoices carry line items, derived money and idempotency; procurement carries approval ceilings; authentication is its own surface.
+**929 are written out.** Anything with behaviour of its own: estimates and invoices carry line items, derived money and idempotency; procurement carries approval ceilings; authentication is its own surface.
 
 ## Cross-cutting contract
 
@@ -90,7 +90,7 @@ Everything reachable without a token, in full. This list is short on purpose and
 | auth | 52 | 0 | 52 | 0 |
 | callcenter | 20 | 11 | 9 | 20 |
 | compliance | 25 | 16 | 9 | 25 |
-| crm | 95 | 51 | 44 | 95 |
+| crm | 98 | 51 | 47 | 98 |
 | customers | 39 | 22 | 17 | 39 |
 | dashboard | 23 | 16 | 7 | 23 |
 | departments | 9 | 8 | 1 | 9 |
@@ -100,7 +100,7 @@ Everything reachable without a token, in full. This list is short on purpose and
 | hr | 102 | 64 | 38 | 102 |
 | insurance | 102 | 47 | 55 | 102 |
 | inventory | 75 | 38 | 37 | 75 |
-| invoices | 38 | 6 | 32 | 38 |
+| invoices | 39 | 6 | 33 | 39 |
 | jobcards | 231 | 123 | 108 | 224 |
 | network | 38 | 32 | 6 | 38 |
 | payments | 28 | 6 | 22 | 28 |
@@ -117,4 +117,4 @@ Everything reachable without a token, in full. This list is short on purpose and
 | superadmin | 2 | 0 | 2 | 2 |
 | technicians | 33 | 16 | 17 | 33 |
 | timeclock | 24 | 3 | 21 | 24 |
-| vehicles | 137 | 74 | 63 | 136 |
+| vehicles | 139 | 74 | 65 | 138 |

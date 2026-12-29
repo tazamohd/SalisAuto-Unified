@@ -20,6 +20,14 @@ interface AccountCustomer {
   nameAr: string | null
 }
 
+/** The reasons stored with a rejection (`zatca_messages`), and only those: a
+ *  cleared invoice's warnings are not a refusal. */
+function rejectionReasons(row: DbRow): string[] {
+  if (row.zatcaStatus !== 'rejected') return []
+  const errors = (row.zatcaMessages as { errors?: unknown } | null)?.errors
+  return Array.isArray(errors) ? errors.filter((e): e is string => typeof e === 'string') : []
+}
+
 /** What a page of invoices needs beyond its own rows: today on the
  *  organization's calendar, for the one overdue rule, and the code of the
  *  invoice each flagged duplicate repeats (`drizzle/0184`). A platform operator's
@@ -27,12 +35,13 @@ interface AccountCustomer {
  *
  *  A duplicate is reported only while both it and the kept invoice still bill
  *  the job, and only to staff: to the customer it is one more bill, and why the
- *  workshop raised it twice is the workshop's business. */
+ *  workshop raised it twice is the workshop's business. ZATCA's reasons for a
+ *  rejection stay with staff for the same reason. */
 async function lateAndDuplicateFacts(
   tx: Tx,
   rows: readonly DbRow[],
-): Promise<(row: DbRow) => { overdue: boolean; duplicateOfCode: string | null }> {
-  if (rows.length === 0) return () => ({ overdue: false, duplicateOfCode: null })
+): Promise<(row: DbRow) => { overdue: boolean; duplicateOfCode: string | null; zatcaErrors: string[] }> {
+  if (rows.length === 0) return () => ({ overdue: false, duplicateOfCode: null, zatcaErrors: [] })
   const scope = await scopeOf(tx)
   const now = new Date()
   const todayOf = new Map<string, string>()
@@ -58,6 +67,7 @@ async function lateAndDuplicateFacts(
       today: todayOf.get(String(row.orgId))!,
     }),
     duplicateOfCode: flagged.has(row.id) ? (keptCode.get(String(row.jobCardDuplicateOf)) ?? null) : null,
+    zatcaErrors: scope === 'self' ? [] : rejectionReasons(row),
   })
 }
 
@@ -166,6 +176,7 @@ export const INVOICING_COLLECTIONS: readonly CollectionDef[] = [
        * its QR is withheld while it is pending clearance or was rejected. */
       qrCode: zatcaQrVisible(row) ? row.qrCode : null,
       zatcaStatus: row.zatcaStatus ?? null,
+      zatcaErrors: (row as { zatcaErrors?: string[] }).zatcaErrors ?? [],
       zatcaProfile: row.zatcaProfile ?? null,
       zatcaUuid: row.zatcaUuid ?? null,
       icv: row.icv ?? null,
@@ -179,6 +190,7 @@ export const INVOICING_COLLECTIONS: readonly CollectionDef[] = [
        * `POST /invoices/:id/issue` is what captures it, from the organization,
        * onto the row. */
       buyerVatNumber: row.buyerVatNumber ?? null,
+      buyerAddress: row.buyerAddress ?? null,
       sellerVatNumber: row.sellerVatNumber ?? null,
     }),
   }),

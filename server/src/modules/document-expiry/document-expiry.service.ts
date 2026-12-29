@@ -8,17 +8,22 @@
  *  non-staff callers and checked the `vehicles` grant before any of this runs.
  */
 import { ulid } from 'ulid'
+import type { FastifyBaseLogger } from 'fastify'
 import {
   normaliseLeadTimes,
   type ExpiryLeadTime,
   type VehicleDocumentCreate,
   type VehicleDocumentUpdate,
+  type VehicleExpiryDocumentKind,
 } from '@salis/contract'
 import { writeAudit } from '../../audit/audit'
 import type { Principal, Tx } from '../../db/tenant'
 import { ensureExpirySettings, type ExpiryTenantSettings } from '../../expiry/engine'
 import type { RequestMeta } from '../../http/context'
-import { notFound } from '../../http/errors'
+import { ApiError, conflict, externalDependencyUnavailable, notFound, ruleViolated } from '../../http/errors'
+import { MessagingUnavailable, type MessagingTransport } from '../../integrations/messaging'
+import { renderPaperReminder } from '../../integrations/templates'
+import { partitionRecipientsInTx } from '../../notifications/customer-preferences'
 import { hasPermission } from '../../security/permissions'
 import * as repo from './document-expiry.repository'
 import type { AlertListRow, VehicleDocumentDbRow, VehicleDocumentListRow } from './document-expiry.repository'
@@ -32,9 +37,26 @@ const ENTITY = 'document_expiry_alert'
 
 /* ─────────────────────────────────────────── the vehicle's own papers */
 
-export function vehicleDocuments(tx: Tx, vehicleId: string): Promise<VehicleDocumentListRow[]> {
-  return repo.listVehicleDocuments(tx, vehicleId)
+/** A car's papers, each with the text a reminder about it would carry, so the
+ *  SMS and the WhatsApp message staff send themselves say the same. */
+export async function vehicleDocuments(
+  tx: Tx,
+  principal: Principal,
+  vehicleId: string,
+): Promise<(VehicleDocumentListRow & { reminderText: string })[]> {
+  const rows = await repo.listVehicleDocuments(tx, vehicleId)
+  if (rows.length === 0) return []
+  const workshop = await repo.findWorkshopName(tx, principal.orgId)
+  return rows.map((row) => ({ ...row, reminderText: paperText(workshop, row) }))
 }
+
+const paperText = (workshop: string, paper: { kind: string; plate: string; expiryDate: string }) =>
+  renderPaperReminder({
+    workshop,
+    kind: paper.kind as VehicleExpiryDocumentKind,
+    plate: paper.plate,
+    expiresOn: paper.expiryDate,
+  })
 
 export async function fileVehicleDocument(
   tx: Tx,
@@ -87,11 +109,15 @@ export async function updateVehicleDocument(
   input: VehicleDocumentUpdate,
   meta: AuditMeta = {},
 ): Promise<VehicleDocumentDbRow> {
+  const before = await repo.findVehicleDocumentForUpdate(tx, id)
   const row = await repo.updateLiveVehicleDocument(tx, id, {
     ...(input.kind !== undefined ? { kind: input.kind } : {}),
     ...(input.referenceNumber !== undefined ? { reference: input.referenceNumber } : {}),
     ...(input.issuedOn !== undefined ? { issueDate: input.issuedOn } : {}),
-    ...(input.expiresOn !== undefined ? { expiryDate: input.expiresOn } : {}),
+    /* A new date is a new thing to tell the owner. */
+    ...(input.expiresOn !== undefined && input.expiresOn !== before?.expiryDate
+      ? { expiryDate: input.expiresOn, lastRemindedAt: null }
+      : {}),
     ...(input.notes !== undefined ? { notes: input.notes } : {}),
     updatedBy: principal.userId,
   })
@@ -124,6 +150,90 @@ export async function deleteVehicleDocument(
     ...meta,
   })
   return row
+}
+
+/* ─────────────────────────────────────────────── telling the owner by SMS */
+
+/** One press sends one text; pressing again the same day is refused, so a car
+ *  open on two desks does not text its owner twice. */
+const REMIND_AGAIN_AFTER_MS = 24 * 60 * 60 * 1000
+
+export type PaperReminderOutcome =
+  | { kind: 'ok'; mock: boolean; lastRemindedAt: Date | null }
+  | { kind: 'unavailable'; error: MessagingUnavailable }
+
+/** Texts the owner of the car about one of its papers. `last_reminded_at` moves
+ *  only when a provider accepted the text: the mock transport reaches nobody,
+ *  so it leaves no "sent" behind. */
+export async function remindOwner(
+  tx: Tx,
+  principal: Principal,
+  id: string,
+  messaging: MessagingTransport,
+  log: FastifyBaseLogger,
+  meta: AuditMeta = {},
+): Promise<PaperReminderOutcome> {
+  const paper = await repo.findVehicleDocumentForUpdate(tx, id)
+  if (!paper) throw notFound('Vehicle document')
+  const phone = paper.customerId ? await repo.findCustomerPhone(tx, paper.customerId) : null
+  if (!paper.customerId || !phone) {
+    const messages = {
+      en: 'This vehicle is not linked to a customer with a phone number, so there is nobody to text.',
+      ar: 'هذه المركبة غير مرتبطة بعميل له رقم جوال، فلا يوجد من تُرسل إليه الرسالة.',
+    }
+    throw ruleViolated(messages.en, undefined, messages)
+  }
+  if (paper.lastRemindedAt && Date.now() - paper.lastRemindedAt.getTime() < REMIND_AGAIN_AFTER_MS) {
+    const messages = {
+      en: 'The owner was already texted about this document in the last 24 hours.',
+      ar: 'أُرسلت إلى المالك رسالة عن هذه الوثيقة خلال آخر 24 ساعة.',
+    }
+    throw conflict(messages.en, messages)
+  }
+  const { refused } = await partitionRecipientsInTx(tx, {
+    customerIds: [paper.customerId],
+    channel: 'sms',
+    event: 'service',
+  })
+  if (refused.size > 0) {
+    const messages = {
+      en: 'The customer chose not to receive text messages about their car.',
+      ar: 'اختار العميل عدم استلام رسائل نصية عن سيارته.',
+    }
+    throw ruleViolated(messages.en, undefined, messages)
+  }
+
+  let mock: boolean
+  try {
+    const result = await messaging.dispatch({
+      kind: 'message',
+      channel: 'sms',
+      to: phone,
+      body: paperText(await repo.findWorkshopName(tx, principal.orgId), paper),
+      reference: { entity: 'vehicle_document', id: paper.id },
+    })
+    mock = result.mock
+  } catch (error) {
+    if (error instanceof MessagingUnavailable) return { kind: 'unavailable', error }
+    if (error instanceof ApiError) throw error
+    log.error({ err: error, documentId: paper.id }, 'paper reminder dispatch failed')
+    throw externalDependencyUnavailable('The messaging provider did not take the message; nothing was sent.', {
+      en: 'The message was not sent. Try again in a little while.',
+      ar: 'لم تُرسل الرسالة. حاول مرة أخرى بعد قليل.',
+    })
+  }
+
+  const lastRemindedAt = mock ? paper.lastRemindedAt : new Date()
+  if (!mock) await repo.updateLiveVehicleDocument(tx, paper.id, { lastRemindedAt, updatedBy: principal.userId })
+  await writeAudit(tx, {
+    actor: principal,
+    action: 'command',
+    entity: 'vehicle_document',
+    entityId: paper.id,
+    after: { command: 'remind_owner', channel: 'sms', mock },
+    ...meta,
+  })
+  return { kind: 'ok', mock, lastRemindedAt }
 }
 
 /* ───────────────────────────────────────────────── the outstanding alerts */

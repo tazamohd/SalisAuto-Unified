@@ -94,6 +94,12 @@ vi.mock('@/data/repository', async (importOriginal) => {
   }
 })
 
+/* No reminders are set here; `vehicle-profile-actions` covers them. */
+vi.mock('@/data/vehicle-profile', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/data/vehicle-profile')>()),
+  fetchVehicleReminders: async () => [],
+}))
+
 /* The vehicle profile's history rows read a job card's approved lines when
  * opened. The repository mock above says the build is live, so the read is
  * answered here rather than by a network call. */
@@ -309,7 +315,7 @@ describe('CustomerDetail', () => {
     expect(screen.getByText('Toyota Camry 2022')).toBeInTheDocument()
     expect(screen.getByRole('tablist')).toBeInTheDocument()
     await userEvent.click(screen.getByRole('button', { name: /New job card/ }))
-    expect(within(await screen.findByRole('dialog')).getByDisplayValue('Ahmed Al-Rashid')).toBeInTheDocument()
+    expect(within(await screen.findByRole('dialog')).getByRole('textbox', { name: /^Customer/ })).toHaveValue('Ahmed Al-Rashid')
   })
 
   it('redacts contact details for a technician rather than blanking them', async () => {
@@ -403,10 +409,13 @@ describe('VehicleDetail', () => {
       'href',
       `/customer-detail?id=${VEHICLE_OWNER_ID}`,
     )
-    // The one orange action starts a job card at check-in.
-    expect(screen.getByRole('link', { name: /New job card/ })).toHaveAttribute('href', '/workshop-check-in')
-    // No transfer action exists, so the board's Transfer owner is not drawn.
-    expect(screen.queryByRole('button', { name: /Transfer/ })).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Transfer owner' })).toBeInTheDocument()
+    // The one orange action opens the job card form with this owner filled in.
+    await userEvent.click(screen.getByRole('button', { name: /New job card/ }))
+    const form = await screen.findByRole('dialog')
+    /* The card's customer box; the register picker beside it shows the same name. */
+    expect(within(form).getByRole('textbox', { name: /^Customer/ })).toHaveValue('Ahmed Al-Rashid')
+    await userEvent.click(within(form).getByRole('button', { name: 'Cancel' }))
 
     // Joined the way the board joins them: jobs by make, estimates too. The
     // history row is the board's disclosure, not a link.
@@ -538,7 +547,7 @@ describe('VehicleDetail', () => {
     expect(screen.getByText('6T1BF1FK5CX123456')).toBeInTheDocument()
     expect(screen.getByText('Service history')).toBeInTheDocument()
     expect(screen.getByText('Documents & expiry')).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: /New job card/ })).toHaveAttribute('href', '/workshop-check-in')
+    expect(screen.getByRole('button', { name: /New job card/ })).toBeInTheDocument()
     // The phone board draws no estimates panel and no breadcrumb.
     expect(screen.queryByText('EST-0231')).not.toBeInTheDocument()
     expect(screen.queryByRole('navigation', { name: 'Breadcrumb' })).not.toBeInTheDocument()

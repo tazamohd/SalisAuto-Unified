@@ -2,7 +2,7 @@
  *  row follows what happens to it: into the shop, held for parts, an insurance
  *  about to end. */
 import { axe } from './axe'
-import { apiToken, expect, test, uniq } from './fixtures'
+import { apiToken, expect, test, uniq, uniquePhone } from './fixtures'
 
 test('a car in the shop, waiting for parts and short of a paper is found by each view', async ({
   page,
@@ -17,7 +17,9 @@ test('a car in the shop, waiting for parts and short of a paper is found by each
     expect(response.status(), await response.text()).toBeLessThan(300)
     return (await response.json()) as { _id: string }
   }
-  const vehicle = await post('/vehicles', { plate, makeModel: 'Nissan Patrol', mileageKm: 102_450 })
+  const stamp = uniq(info)
+  const owner = await post('/customers', { name: `Register ${stamp}`, phone: uniquePhone(stamp) })
+  const vehicle = await post('/vehicles', { plate, customerId: owner._id, makeModel: 'Nissan Patrol', mileageKm: 102_450 })
   const main = page.locator('main')
   const row = page.getByRole('row', { name: new RegExp(plate) })
   await signIn(page)
@@ -28,7 +30,7 @@ test('a car in the shop, waiting for parts and short of a paper is found by each
   await expect(row).not.toContainText('In shop')
 
   const job = await post('/jobs', {
-    customerName: `Register ${uniq(info)}`,
+    customerName: `Register ${stamp}`,
     vehicleId: vehicle._id,
     vehicleLabel: 'Nissan Patrol',
     service: 'maintenance',

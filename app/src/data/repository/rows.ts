@@ -795,13 +795,25 @@ export type VehicleRow = WithMeta<(typeof T.VEHICLES)[number]> & {
   vin?: string | null
   mileageKm?: number
   customerId?: string | null
+  /** Typed in by staff, null until somebody does (migration 0223). */
+  engine?: string | null
+  gearbox?: string | null
+  colour?: string | null
+  fuel?: string | null
+  engineOil?: string | null
+  tyreSize?: string | null
 }
 
 /** Columns `GET /customers` serves that the design fixture never carried
  *  (F-020), same story as `VehicleRow`. `totalSpentHalalas` is the halalas
  *  figure `spent` is formatted from — see `customerRow` in
  *  `packages/contract`. */
-export type CustomerRow = WithMeta<(typeof T.CUSTOMERS)[number]> & {
+export type CustomerRow = WithMeta<Omit<(typeof T.CUSTOMERS)[number], 'last'>> & {
+  /** The design's words for the last visit ("2 weeks ago"), in the fixture
+   *  build only: the API sends `lastVisitAt`. Read both with `useLastVisit`. */
+  last?: string
+  /** When the latest job card was opened (ISO), or null for no visit yet. */
+  lastVisitAt?: string | null
   email?: string | null
   type?: 'individual' | 'fleet'
   totalSpentHalalas?: number

@@ -29468,6 +29468,34 @@
           "method": "btree",
           "with": {}
         },
+        "job_cards_customer_visit_idx": {
+          "name": "job_cards_customer_visit_idx",
+          "columns": [
+            {
+              "expression": "org_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "customer_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "created_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "where": "\"job_cards\".\"deleted_at\" is null and \"job_cards\".\"customer_id\" is not null",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
         "job_cards_stage_clock_idx": {
           "name": "job_cards_stage_clock_idx",
           "columns": [
@@ -61883,6 +61911,6 @@
     "tables": {},
     "columns": {}
   },
-  "id": "09642933-1103-49b9-8368-166c4f2689d1",
+  "id": "d1eb5da6-04a6-4e27-a325-37e2c1b21dba",
   "prevId": "7ac5cc25-24ee-4aa5-81fd-06ebca52b648"
 }

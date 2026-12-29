@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-28",
+  "generatedAt": "2026-12-29",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -8,10 +8,10 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "Every entry names the function that enforces it. A rule with no function here is a rule nothing enforces.",
   "totals": {
-    "rules": 196,
+    "rules": 218,
     "guards": 35,
     "calculations": 4,
-    "constants": 43
+    "constants": 58
   },
   "rules": [
     {
@@ -1152,6 +1152,94 @@
       "evidence": "packages/contract/src/rules/payables.ts"
     },
     {
+      "id": "BR-PLATES-isSaudiPlate",
+      "name": "isSaudiPlate",
+      "domain": "plates",
+      "kind": "HELPER",
+      "statement": null,
+      "section": null,
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/plates.ts",
+      "evidence": "packages/contract/src/rules/plates.ts"
+    },
+    {
+      "id": "BR-PLATES-normalizeSaudiPlate",
+      "name": "normalizeSaudiPlate",
+      "domain": "plates",
+      "kind": "HELPER",
+      "statement": "`ABJ 1234`, whatever way an ordinary Saudi plate was typed, or null when the text is not one. Spacing and the separators `plateKey` ignores do not count.",
+      "section": null,
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/plates.ts",
+      "evidence": "packages/contract/src/rules/plates.ts"
+    },
+    {
+      "id": "BR-PLATES-PLATE_FORMAT_HINT",
+      "name": "PLATE_FORMAT_HINT",
+      "domain": "plates",
+      "kind": "CONSTANT",
+      "statement": "Shown beside the box, and said when a plate is refused. English source strings: the app's catalogue carries the Arabic, and the server sends both.",
+      "section": null,
+      "value": "'Saudi plate: 3 letters and 1 to 4 digits, for example ABJ 1234.'",
+      "enforcedIn": "packages/contract/src/rules/plates.ts",
+      "evidence": "packages/contract/src/rules/plates.ts"
+    },
+    {
+      "id": "BR-PLATES-PLATE_FORMAT_REFUSAL",
+      "name": "PLATE_FORMAT_REFUSAL",
+      "domain": "plates",
+      "kind": "CONSTANT",
+      "statement": null,
+      "section": null,
+      "value": "'This is not a Saudi plate. It needs 3 of the letters A B D E G H J K L N R S T U V X Z, or their Arabic forms, and 1 to 4 digits, like ABJ 1234. If the car has another kind of plate, choose Other plate.'",
+      "enforcedIn": "packages/contract/src/rules/plates.ts",
+      "evidence": "packages/contract/src/rules/plates.ts"
+    },
+    {
+      "id": "BR-PLATES-PLATE_FORMAT_REFUSAL_AR",
+      "name": "PLATE_FORMAT_REFUSAL_AR",
+      "domain": "plates",
+      "kind": "CONSTANT",
+      "statement": null,
+      "section": null,
+      "value": "'هذه ليست لوحة سعودية. تحتاج إلى 3 من الحروف أ ب ح د ر س ص ط ع ق ك ل م ن هـ و ى، أو ما يقابلها باللاتينية، و1 إلى 4 أرقام، مثل ABJ 1234. إن كانت للسيارة لوحة من نوع آخر فاختر «لوحة أخرى».'",
+      "enforcedIn": "packages/contract/src/rules/plates.ts",
+      "evidence": "packages/contract/src/rules/plates.ts"
+    },
+    {
+      "id": "BR-PLATES-plateAccepted",
+      "name": "plateAccepted",
+      "domain": "plates",
+      "kind": "HELPER",
+      "statement": "Whether a new or changed plate may be saved. `saved` is the plate the record already carries: an old plate is never re-judged while it stays the same.",
+      "section": null,
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/plates.ts",
+      "evidence": "packages/contract/src/rules/plates.ts"
+    },
+    {
+      "id": "BR-PLATES-SAUDI_PLATE_LETTERS",
+      "name": "SAUDI_PLATE_LETTERS",
+      "domain": "plates",
+      "kind": "CONSTANT",
+      "statement": "The 17 letters, each Arabic letter with the Latin one printed beside it.",
+      "section": null,
+      "value": "[",
+      "enforcedIn": "packages/contract/src/rules/plates.ts",
+      "evidence": "packages/contract/src/rules/plates.ts"
+    },
+    {
+      "id": "BR-PLATES-saudiPlateKeys",
+      "name": "saudiPlateKeys",
+      "domain": "plates",
+      "kind": "HELPER",
+      "statement": "Every `plate_key` an ordinary Saudi plate may already be stored under: a plate saved before it had one written form keeps the alphabet and the order it was typed in. Empty for a plate that does not follow the format.",
+      "section": null,
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/plates.ts",
+      "evidence": "packages/contract/src/rules/plates.ts"
+    },
+    {
       "id": "BR-PREDICTIVE-marginBps",
       "name": "marginBps",
       "domain": "predictive",
@@ -1391,6 +1479,116 @@
       "messages": [],
       "enforcedIn": "packages/contract/src/rules/promotions.ts",
       "evidence": "packages/contract/src/rules/promotions.ts"
+    },
+    {
+      "id": "BR-REVIEWS-LOW_REVIEW_MAX",
+      "name": "LOW_REVIEW_MAX",
+      "domain": "reviews",
+      "kind": "CONSTANT",
+      "statement": "A review with this many stars or fewer is a low one.",
+      "section": null,
+      "value": "3",
+      "enforcedIn": "packages/contract/src/rules/reviews.ts",
+      "evidence": "packages/contract/src/rules/reviews.ts"
+    },
+    {
+      "id": "BR-REVIEWS-PORTAL_MESSAGE_MAX",
+      "name": "PORTAL_MESSAGE_MAX",
+      "domain": "reviews",
+      "kind": "CONSTANT",
+      "statement": "The longest message in a customer's thread; an answer to a review is one.",
+      "section": null,
+      "value": "2000",
+      "enforcedIn": "packages/contract/src/rules/reviews.ts",
+      "evidence": "packages/contract/src/rules/reviews.ts"
+    },
+    {
+      "id": "BR-REVIEWS-rateVisitMessage",
+      "name": "rateVisitMessage",
+      "domain": "reviews",
+      "kind": "HELPER",
+      "statement": "The notice a customer gets in their app once a finished visit is paid.",
+      "section": null,
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/reviews.ts",
+      "evidence": "packages/contract/src/rules/reviews.ts"
+    },
+    {
+      "id": "BR-REVIEWS-REVIEW_SUMMARY_DAYS",
+      "name": "REVIEW_SUMMARY_DAYS",
+      "domain": "reviews",
+      "kind": "CONSTANT",
+      "statement": "What the page's totals look back over; its heading says «90 days».",
+      "section": null,
+      "value": "90",
+      "enforcedIn": "packages/contract/src/rules/reviews.ts",
+      "evidence": "packages/contract/src/rules/reviews.ts"
+    },
+    {
+      "id": "BR-REVIEWS-REVIEW_TOPIC_MIN_MENTIONS",
+      "name": "REVIEW_TOPIC_MIN_MENTIONS",
+      "domain": "reviews",
+      "kind": "CONSTANT",
+      "statement": null,
+      "section": null,
+      "value": "3",
+      "enforcedIn": "packages/contract/src/rules/reviews.ts",
+      "evidence": "packages/contract/src/rules/reviews.ts"
+    },
+    {
+      "id": "BR-REVIEWS-REVIEW_TOPIC_MIN_REVIEWS",
+      "name": "REVIEW_TOPIC_MIN_REVIEWS",
+      "domain": "reviews",
+      "kind": "CONSTANT",
+      "statement": null,
+      "section": null,
+      "value": "5",
+      "enforcedIn": "packages/contract/src/rules/reviews.ts",
+      "evidence": "packages/contract/src/rules/reviews.ts"
+    },
+    {
+      "id": "BR-REVIEWS-REVIEW_TOPIC_SAMPLE",
+      "name": "REVIEW_TOPIC_SAMPLE",
+      "domain": "reviews",
+      "kind": "CONSTANT",
+      "statement": "How many reviews below five stars are read, how few are too few to say anything, and how often a subject has to come up.",
+      "section": null,
+      "value": "10",
+      "enforcedIn": "packages/contract/src/rules/reviews.ts",
+      "evidence": "packages/contract/src/rules/reviews.ts"
+    },
+    {
+      "id": "BR-REVIEWS-REVIEW_TOPICS",
+      "name": "REVIEW_TOPICS",
+      "domain": "reviews",
+      "kind": "CONSTANT",
+      "statement": null,
+      "section": null,
+      "value": "['waiting', 'price', 'communication', 'quality', 'cleanliness'] as const",
+      "enforcedIn": "packages/contract/src/rules/reviews.ts",
+      "evidence": "packages/contract/src/rules/reviews.ts"
+    },
+    {
+      "id": "BR-REVIEWS-suggestedReviewReply",
+      "name": "suggestedReviewReply",
+      "domain": "reviews",
+      "kind": "HELPER",
+      "statement": "The first draft of an answer, for staff to send or rewrite.",
+      "section": null,
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/reviews.ts",
+      "evidence": "packages/contract/src/rules/reviews.ts"
+    },
+    {
+      "id": "BR-REVIEWS-topReviewTopic",
+      "name": "topReviewTopic",
+      "domain": "reviews",
+      "kind": "HELPER",
+      "statement": "The subject most of these comments name, or null when there are too few comments or no subject comes up often enough. It counts words and nothing else: whether the customer praised or complained is not judged.",
+      "section": null,
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/reviews.ts",
+      "evidence": "packages/contract/src/rules/reviews.ts"
     },
     {
       "id": "BR-ROTATION-datesBetween",
@@ -1989,6 +2187,50 @@
       "messages": [],
       "enforcedIn": "packages/contract/src/rules/transitions.ts",
       "evidence": "packages/contract/src/rules/transitions.ts"
+    },
+    {
+      "id": "BR-VEHICLE-LINKS-JOB_VEHICLE_REQUIRED",
+      "name": "JOB_VEHICLE_REQUIRED",
+      "domain": "vehicle-links",
+      "kind": "CONSTANT",
+      "statement": "Asked when a job card is opened with neither a vehicle picked from the register nor a plate. A card opened from a booking is not asked: it takes what the booking knows, and is marked until it is linked.",
+      "section": null,
+      "value": "'Pick the vehicle from the register, or enter its plate.'",
+      "enforcedIn": "packages/contract/src/rules/vehicle-links.ts",
+      "evidence": "packages/contract/src/rules/vehicle-links.ts"
+    },
+    {
+      "id": "BR-VEHICLE-LINKS-JOB_VEHICLE_REQUIRED_AR",
+      "name": "JOB_VEHICLE_REQUIRED_AR",
+      "domain": "vehicle-links",
+      "kind": "CONSTANT",
+      "statement": null,
+      "section": null,
+      "value": "'اختر المركبة من السجل، أو أدخل لوحتها.'",
+      "enforcedIn": "packages/contract/src/rules/vehicle-links.ts",
+      "evidence": "packages/contract/src/rules/vehicle-links.ts"
+    },
+    {
+      "id": "BR-VEHICLE-LINKS-VEHICLE_OWNER_REQUIRED",
+      "name": "VEHICLE_OWNER_REQUIRED",
+      "domain": "vehicle-links",
+      "kind": "CONSTANT",
+      "statement": "Asked when staff add a vehicle. A customer adding their own car is its owner already, and an import may bring a car whose owner is not known.",
+      "section": null,
+      "value": "'Choose who owns this vehicle. If they are new, add them as a customer first.'",
+      "enforcedIn": "packages/contract/src/rules/vehicle-links.ts",
+      "evidence": "packages/contract/src/rules/vehicle-links.ts"
+    },
+    {
+      "id": "BR-VEHICLE-LINKS-VEHICLE_OWNER_REQUIRED_AR",
+      "name": "VEHICLE_OWNER_REQUIRED_AR",
+      "domain": "vehicle-links",
+      "kind": "CONSTANT",
+      "statement": null,
+      "section": null,
+      "value": "'اختر مالك هذه المركبة. إذا كان جديدًا فأضفه عميلًا أولًا.'",
+      "enforcedIn": "packages/contract/src/rules/vehicle-links.ts",
+      "evidence": "packages/contract/src/rules/vehicle-links.ts"
     },
     {
       "id": "BR-WORKSHOP-checkAssignmentResponse",

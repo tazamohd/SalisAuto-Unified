@@ -432,7 +432,8 @@ const GENERATED_BESPOKE_SURFACES: readonly Surface[] = [
   s('estimates', 'v', 'GET', `/canned-jobs/${ABSENT_ID}/lines`), // canned-jobs.ts:78
   s('callcenter', 'v', 'GET', '/support/chat/threads'), // chat.ts:48
   s('callcenter', 'v', 'GET', `/support/chat/threads/${ABSENT_ID}`), // chat.ts:66
-  s('crm', 'v', 'GET', '/crm/reports/feedback-summary'), // crm-reports.ts:43
+  s('crm', 'v', 'GET', '/crm/reports/feedback-summary'), // crm-reports.ts
+  s('crm', 'v', 'GET', '/crm/reviews'), // reviews.ts
   s('portalcustomer', 'v', 'GET', '/customer-app/marketplace'), // customer-app.ts:226
   s('invoices', 'v', 'GET', `/debit-notes/${ABSENT_ID}`), // debit-notes.ts:151
   s('invoices', 'v', 'GET', `/invoices/${ABSENT_ID}/debit-notes`), // debit-notes.ts:161

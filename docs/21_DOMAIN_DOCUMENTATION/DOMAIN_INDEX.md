@@ -12,7 +12,7 @@
 
 # Domain documentation
 
-**Status:** GENERATED · **Sources as of:** 2026-12-28 · 18 domains
+**Status:** GENERATED · **Sources as of:** 2026-12-29 · 18 domains
 
 One document per domain, all to the same standard: purpose, actors and their data scopes, entities and relationships, API surface, business rules, lifecycles, screens, and the gaps. Derived from the registries, so a domain document cannot quietly fall behind the code it describes.
 
@@ -20,13 +20,13 @@ One document per domain, all to the same standard: purpose, actors and their dat
 | --- | --- | --- | --- | --- | --- | --- |
 | Workshop operations | [CAP-WORKSHOP](WORKSHOP.md) | 51 | 321 | 32 | 50 of 51 | 50 data-backed, 1 external dependency |
 | Customer management | [CAP-CUSTOMERS](CUSTOMERS.md) | 5 | 39 | 3 | 5 of 5 | 5 data-backed |
-| Vehicle management | [CAP-VEHICLES](VEHICLES.md) | 19 | 137 | 13 | 14 of 19 | 14 data-backed, 5 external dependency |
+| Vehicle management | [CAP-VEHICLES](VEHICLES.md) | 19 | 139 | 13 | 14 of 19 | 14 data-backed, 5 external dependency |
 | Parts and inventory | [CAP-INVENTORY](INVENTORY.md) | 13 | 75 | 6 | 13 of 13 | 13 data-backed |
 | Procurement | [CAP-PROCUREMENT](PROCUREMENT.md) | 17 | 40 | 4 | 17 of 17 | 17 data-backed |
-| Invoicing and payments | [CAP-BILLING](BILLING.md) | 12 | 66 | 4 | 11 of 12 | 11 data-backed, 1 external dependency |
+| Invoicing and payments | [CAP-BILLING](BILLING.md) | 12 | 67 | 4 | 11 of 12 | 11 data-backed, 1 external dependency |
 | Accounting and finance | [CAP-ACCOUNTING](ACCOUNTING.md) | 44 | 253 | 29 | 43 of 44 | 43 data-backed, 1 external dependency |
 | HR and payroll | [CAP-HR](HR.md) | 23 | 171 | 12 | 21 of 23 | 21 data-backed, 2 external dependency |
-| CRM and sales | [CAP-CRM](CRM.md) | 30 | 114 | 9 | 25 of 30 | 25 data-backed, 5 external dependency |
+| CRM and sales | [CAP-CRM](CRM.md) | 30 | 117 | 9 | 25 of 30 | 25 data-backed, 5 external dependency |
 | Reporting and analytics | [CAP-REPORTING](REPORTING.md) | 18 | 5 | 0 | 18 of 18 | 18 data-backed |
 | Approvals, governance and compliance | [CAP-GOVERNANCE](GOVERNANCE.md) | 8 | 72 | 7 | 8 of 8 | 8 data-backed |
 | Portals and channels | [CAP-PORTALS](PORTALS.md) | 42 | 19 | 0 | 40 of 42 | 40 data-backed, 2 external dependency |

@@ -1,7 +1,7 @@
 import * as T from '../generated/tables'
 import { type EntityMeta, type Query, RepositoryError, type RepositoryErrorCode } from './types'
 import type { WithMeta } from './rows'
-import { accessToken, apiUrl, buildUrl, type ErrorBody, request, errorWording } from './http'
+import { errorWording, accessToken, apiUrl, buildUrl, type ErrorBody, request } from './http'
 import { API_URL } from './active'
 import type { VinServiceLookup } from '@contract'
 

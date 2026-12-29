@@ -57,7 +57,7 @@ test — now also recorded here as [`LOAD_TEST.json`](LOAD_TEST.json).
 | 1 | No Prometheus/Alertmanager (or equivalent) is provisioned; A-01…A-12 are definitions with nothing to load them | **[H]** choose and provision the stack (GO_LIVE P-23) |
 | 2 | No external uptime check for A-03 | **[H]** same decision |
 | 3 | A-16 (DB connections) and A-19 (disk) need a database/host exporter | **[D] tooling** |
-| 4 | A-13/A-14/A-15 need the cron + SQL checks scheduled on the admin connection | **[H]** schedule per ON_CALL §7.3 |
+| 4 | A-13 needs a log alert (the API runs the ZATCA drain itself); A-14/A-15 need the SQL checks scheduled on the admin connection | **[H]** set up per ON_CALL §5 and §7.3 |
 | 5 | Thresholds are proposed, not ratified | **[D]** owner ratifies SLOs; record in ON_CALL.md |
 
 Until §3 is done, the monitoring readiness state is: **signals ready, delivery

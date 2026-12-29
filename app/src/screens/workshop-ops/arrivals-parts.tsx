@@ -6,7 +6,7 @@ import { useNavigate } from 'react-router'
 import { useQueryClient } from '@tanstack/react-query'
 import { StatusChip, type StatusTone } from '@/components/ui/StatusChip'
 import { PlateTag } from '@/components/ui/PlateTag'
-import { guessJobService, labelOfMinute, parseTimeLabel, type Appointment } from '@/screens/workshop/schedule'
+import { labelOfMinute, parseTimeLabel, type Appointment } from '@/screens/workshop/schedule'
 import { AppointmentForm } from '@/screens/workshop/AppointmentForm'
 import { cn } from '@/lib/cn'
 import { formatDate, formatTime, TIME } from '@/lib/format'
@@ -19,7 +19,6 @@ import { EmptyState } from '@/components/ui/States'
 import { useToast } from '@/components/ui/Toast'
 import { useRecord, useUpdate } from '@/data/useCollection'
 import {
-  appointmentsApi,
   workshopFloorApi,
   type BookingRequest,
   type ExpectedArrival,
@@ -29,6 +28,7 @@ import {
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { JobCardForm } from '@/screens/workshop/JobCardForm'
+import { BookingCheckIn } from './BookingCheckIn'
 import { useOpsAction } from './OpsKit'
 import { ageLabel } from './floor-time'
 
@@ -325,34 +325,15 @@ function TicketActions({ entry, mayMove }: { entry: ReceptionQueueEntry; mayMove
   const { t } = usePreferences()
   const { can } = useSession()
   const client = useQueryClient()
-  const navigate = useNavigate()
-  const { run, busy } = useOpsAction(['workshop-floor', 'appointments', 'jobs'])
+  const { run, busy } = useOpsAction(['workshop-floor'])
   const [checkingIn, setCheckingIn] = useState(false)
-  /* A called visitor is checked in from here: the card opens with what the
-   * ticket already holds, and saving it serves the ticket with the card
-   * linked, so the queue and the floor board name the same car. */
-  const mayCheckIn = entry.status === 'called' && mayMove && can('jobcards', 'c')
-  /* A booking already carries the customer, vehicle, year, plate and assigned
-   * technician. Opening the card from the appointment lets the server copy
-   * all of them, instead of the counter retyping what the booking knows. */
-  const fromAppointment = Boolean(entry.appointmentId && appointmentsApi && can('appointments', 'e'))
-  const checkInFromAppointment = async () => {
-    const appointmentId = entry.appointmentId
-    const api = appointmentsApi
-    const floor = workshopFloorApi
-    if (!appointmentId || !api || !floor) return
-    const job = await run(async () => {
-      const saved = await api.openJobCard(appointmentId, {
-        service: guessJobService(entry.reason ?? ''),
-        ...(entry.reason ? { complaint: entry.reason } : {}),
-      })
-      await floor.moveTicket(entry.id, 'served', saved._id ?? saved.id)
-      return saved
-    }, 'Checked in')
-    if (!job) return
-    await client.invalidateQueries({ queryKey: ['workshop-floor'] })
-    navigate(`/job-card-detail?id=${encodeURIComponent(job.id)}`)
-  }
+  /* A called visitor is checked in from here, and the ticket is then served
+   * with the card linked, so the queue and the floor board name the same car.
+   * A booking becomes its own card (`BookingCheckIn`); a walk-in's card opens
+   * with what the ticket already holds. Either way it takes `jobcards:c` and
+   * `appointments:e`, and a role without both is told so. */
+  const called = entry.status === 'called'
+  const mayCheckIn = called && mayMove && can('jobcards', 'c')
   return (
     <div className="flex flex-wrap items-center gap-2">
       {mayMove
@@ -371,25 +352,29 @@ function TicketActions({ entry, mayMove }: { entry: ReceptionQueueEntry; mayMove
           ))
         : null}
       {mayCheckIn ? (
-        <Button
-          size="sm"
-          className={ROW_BUTTON}
-          variant="secondary"
-          disabled={busy}
-          onClick={() => (fromAppointment ? void checkInFromAppointment() : setCheckingIn(true))}
-        >
+        <Button size="sm" className={ROW_BUTTON} variant="secondary" onClick={() => setCheckingIn(true)}>
           <Icon name="ClipboardList" size={13} aria-hidden />
           {t('Start check-in')}
         </Button>
       ) : null}
+      {called && !mayCheckIn ? (
+        <p className="m-0 max-w-[36ch] text-xs text-muted">
+          {t('Starting check-in needs permission to open job cards and to edit bookings. Ask the front desk or a manager.')}
+        </p>
+      ) : null}
       {entry.status === 'served' && entry.jobCardId ? <OpenJobCard jobCardId={entry.jobCardId} /> : null}
-      {checkingIn ? (
+      {checkingIn && entry.appointmentId ? (
+        <BookingCheckIn entry={entry} appointmentId={entry.appointmentId} onClose={() => setCheckingIn(false)} />
+      ) : checkingIn ? (
         <JobCardForm
           open
           onClose={() => setCheckingIn(false)}
           prefill={{
             customerName: entry.customerName,
+            customerId: entry.customerId ?? undefined,
             vehicleId: entry.vehicleId ?? undefined,
+            vehiclePlate: entry.plate ?? undefined,
+            vehicleLabel: entry.vehicleLabel ?? undefined,
             complaint: entry.reason ?? undefined,
           }}
           onCreated={async (saved) => {
