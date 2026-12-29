@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { Invoices } from '@/screens/finance/Invoices'
-import { riyadhToday } from '@contract/rules/overdue'
+import { workshopToday } from '@contract/rules/calendar'
 import { renderWithProviders } from '../helpers/render'
 
 /** The invoice register's overdue badge and its overdue filter.
@@ -73,7 +73,7 @@ vi.mock('@/data/repository', async (importOriginal) => {
 
 /** A day counted from today, as the server sends it. */
 const daysFromToday = (days: number): string => {
-  const day = new Date(`${riyadhToday()}T00:00:00Z`)
+  const day = new Date(`${workshopToday()}T00:00:00Z`)
   day.setUTCDate(day.getUTCDate() + days)
   return day.toISOString().slice(0, 10)
 }

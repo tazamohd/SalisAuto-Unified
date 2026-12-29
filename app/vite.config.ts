@@ -23,6 +23,12 @@ export default defineConfig({
       '@contract/rules/overdue': fileURLToPath(
         new URL('../packages/contract/src/rules/overdue', import.meta.url),
       ),
+      /* The calendar rules alone, for the same reason: the app reads the
+       * organization's day through them, and the rules index pulls in every
+       * rule module in the package. */
+      '@contract/rules/calendar': fileURLToPath(
+        new URL('../packages/contract/src/rules/calendar', import.meta.url),
+      ),
       /* The payment-term entity alone, for the due-date preview: importing
        *  '@contract' would pull every entity into the screen's chunk. */
       '@contract/payment-term': fileURLToPath(

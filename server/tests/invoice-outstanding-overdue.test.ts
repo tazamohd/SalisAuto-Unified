@@ -30,7 +30,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { sql } from 'drizzle-orm'
 import { INVOICE_NON_SALE_STATUSES, INVOICE_PAYABLE_STATUSES } from '@salis/contract'
-import { riyadhToday } from '@salis/contract/rules'
+import { workshopToday } from '@salis/contract/rules'
 import { withAuthPlane } from '../src/auth/context'
 import { startHarness, type Harness } from './harness'
 import { client, expectStatus, idemKey } from './route-client'
@@ -58,7 +58,7 @@ afterAll(async () => {
 
 /** A day counted from today in Riyadh, the seeded organization's calendar. */
 function dayFromToday(days: number): string {
-  const date = new Date(`${riyadhToday()}T00:00:00Z`)
+  const date = new Date(`${workshopToday()}T00:00:00Z`)
   date.setUTCDate(date.getUTCDate() + days)
   return date.toISOString().slice(0, 10)
 }
