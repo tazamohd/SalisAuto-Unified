@@ -354,12 +354,15 @@ export async function createReview(tx: Tx, principal: Principal, body: PortalRev
     ...meta,
   })
   return {
-    id: row.id,
-    rating: row.rating,
-    comment: row.comment,
-    jobCardId: job.id,
-    jobCode: job.code,
-    createdAt: iso(row.createdAt),
+    branchId: job.branchId,
+    review: {
+      id: row.id,
+      rating: row.rating,
+      comment: row.comment,
+      jobCardId: job.id,
+      jobCode: job.code,
+      createdAt: iso(row.createdAt),
+    },
   }
 }
 

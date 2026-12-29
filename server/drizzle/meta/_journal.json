@@ -1581,6 +1581,13 @@
       "when": 1795710766160,
       "tag": "0225_technician_own_bookings",
       "breakpoints": true
+    },
+    {
+      "idx": 226,
+      "version": "7",
+      "when": 1795710826160,
+      "tag": "0226_review_calls_and_rating_requests",
+      "breakpoints": true
     }
   ]
 }

@@ -1521,13 +1521,7 @@ No ratchet was raised. `BASELINE.json` was not edited. The ledger was lowered on
 
 Ported onto the existing `CustomerReviews` (`/customer-reviews-ratings`, a feature-map entry, so `Customer-Reviews-Ratings` ↔ `Reviews` went into both alias maps and `build-registry.mjs` now gives a ported feature-map entry its board). Phone composition: `MobileSubHeader` + one scroller, in `OWNS_MOBILE_CHROME`; the board draws no action bar, so none was added.
 
-**The board draws, and nothing can serve (omitted, not stubbed):**
-- Suggested reply with Send / Edit, and the "Replied" mark — no reply is stored (`repliesTracked: false`); a reply path would need a table, a route and an outbound channel (G-18 is the inbound side).
-- "Assign call" on the low-rating card and its "assigned to branch manager" status — no task links to a review. The card shows the newest low review among the loaded rows instead, with no promise of routing.
-- "72 % of customers rated" and "last 90 days" — no source. The overall figure is all-time, from the server summary.
-- The "Suggestion only" card ("waiting mentioned in 7 of 10") — an analysis nobody runs.
-- The "Needs reply" filter (and its count) — follows from the reply gap; filters are All and Low (≤3).
-- Vehicle name beside the job card id — the row holds `jobCardId` only.
+**Finished by BOARD-029, 2026-12-29.** The first port left out the suggested reply, "Replied", "Assign call", the 90-day figures, the share of customers who rated, the suggestion and the "Needs reply" filter, because nothing stored or served them. All are now served (`GET /crm/reviews`, `POST /crm/reviews/:id/call`, `GET /crm/reports/feedback-summary`, migration 0226). What still differs from the board is listed on the card in `docs/tasks/08-customers-vehicles-and-crm.md`.
 
 ## Screens — Campaigns (T9)
 

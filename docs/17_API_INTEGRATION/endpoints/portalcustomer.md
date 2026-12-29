@@ -10,7 +10,7 @@
 
 # API — portalcustomer
 
-**Status:** GENERATED · **Sources as of:** 2026-12-27 · 38 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-12-29 · 38 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -29,7 +29,7 @@
 | GET | `/api/v1/customer-app/notification-preferences` | portalcustomer:v | token | — | — | 1 | `server/src/routes/customer-notification-preferences.ts` |
 | PUT | `/api/v1/customer-app/notification-preferences/:channel/:event` | portalcustomer:v | token | — | — | 1 | `server/src/routes/customer-notification-preferences.ts` |
 | POST | `/api/v1/customer-app/notification-preferences/marketing-consent` | portalcustomer:v | token | — | — | 2 | `server/src/routes/customer-notification-preferences.ts` |
-| GET | `/api/v1/customer-app/notifications` | portalcustomer:v | token | — | — | 3 | `server/src/routes/customer-app.ts` |
+| GET | `/api/v1/customer-app/notifications` | portalcustomer:v | token | — | — | 4 | `server/src/routes/customer-app.ts` |
 | POST | `/api/v1/customer-app/notifications/:id/read` | portalcustomer:v | token | — | — | 1 | `server/src/routes/customer-app.ts` |
 | POST | `/api/v1/customer-app/notifications/read-all` | portalcustomer:v | token | — | — | 1 | `server/src/routes/customer-app.ts` |
 | GET | `/api/v1/customer-app/privacy-requests` | portalcustomer:v | token | — | — | 1 | `server/src/routes/pdpl.ts` |
@@ -43,13 +43,13 @@
 | POST | `/api/v1/customer-app/work/:id/approval-link` | portalcustomer:v | token | — | — | 3 | `server/src/routes/customer-work.ts` |
 | GET | `/api/v1/portal/chat/threads` | portalcustomer:v | token | — | — | 1 | `server/src/routes/chat.ts` |
 | GET | `/api/v1/portal/chat/threads/:id` | portalcustomer:v | token | — | — | 1 | `server/src/routes/chat.ts` |
-| GET | `/api/v1/portal/customer/messages` | portalcustomer:v | token | — | — | 1 | `server/src/routes/portal.ts` |
+| GET | `/api/v1/portal/customer/messages` | portalcustomer:v | token | — | — | 2 | `server/src/routes/portal.ts` |
 | POST | `/api/v1/portal/customer/messages` | portalcustomer:c | token | — | — | 2 | `server/src/routes/portal.ts` |
 | GET | `/api/v1/portal/customer/profile` | portalcustomer:v | token | — | — | 2 | `server/src/routes/portal.ts` |
 | PATCH | `/api/v1/portal/customer/profile` | portalcustomer:e | token | — | — | 4 | `server/src/routes/portal.ts` |
 | GET | `/api/v1/portal/customer/reminders` | portalcustomer:v | token | — | — | 1 | `server/src/routes/portal.ts` |
 | GET | `/api/v1/portal/customer/reviews` | portalcustomer:v | token | — | — | 1 | `server/src/routes/portal.ts` |
-| POST | `/api/v1/portal/customer/reviews` | portalcustomer:c | token | — | — | 2 | `server/src/routes/portal.ts` |
+| POST | `/api/v1/portal/customer/reviews` | portalcustomer:c | token | — | — | 3 | `server/src/routes/portal.ts` |
 | GET | `/api/v1/portal/customer/summary` | portalcustomer:v | token | — | — | 3 | `server/src/routes/portal.ts` |
 | GET | `/api/v1/portal/loyalty` | portalcustomer:v | token | — | — | 1 | `server/src/routes/loyalty.ts` |
 

@@ -33,7 +33,7 @@
     "goldenPathsFailing": 0,
     "goldenPathsUnwritten": 0,
     "crudCreate": 75,
-    "crudRead": 243,
+    "crudRead": 242,
     "crudUpdate": 78,
     "crudDelete": 48,
     "unregisteredDesigns": 0,
@@ -19201,7 +19201,7 @@
       ],
       "crud": {
         "create": false,
-        "read": true,
+        "read": false,
         "update": false,
         "delete": false
       },

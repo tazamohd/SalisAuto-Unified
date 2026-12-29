@@ -4,6 +4,7 @@ import { sql } from 'drizzle-orm'
 import {
   boolean,
   date,
+  foreignKey,
   index,
   integer,
   jsonb,
@@ -85,15 +86,32 @@ export const segments = pgTable('segments', {
   countedAt: timestamp('counted_at', { withTimezone: true }),
 })
 
-export const crmTasks = pgTable('crm_tasks', {
-  ...tenant,
-  title: varchar('title', { length: 300 }).notNull(),
-  assignedTo: varchar('assigned_to', { length: 200 }),
-  dueDate: date('due_date'),
-  priority: varchar('priority', { length: 16 }).notNull().default('medium'),
-  status: varchar('status', { length: 16 }).notNull().default('todo'),
-  type: varchar('type', { length: 24 }),
-})
+export const crmTasks = pgTable(
+  'crm_tasks',
+  {
+    ...tenant,
+    title: varchar('title', { length: 300 }).notNull(),
+    assignedTo: varchar('assigned_to', { length: 200 }),
+    dueDate: date('due_date'),
+    priority: varchar('priority', { length: 16 }).notNull().default('medium'),
+    status: varchar('status', { length: 16 }).notNull().default('todo'),
+    type: varchar('type', { length: 24 }),
+    /** The review a call is about (`drizzle/0226`). Server-set only, by
+     *  `POST /crm/reviews/:id/call`; null on every other task. */
+    feedbackId: varchar('feedback_id', { length: ULID_LENGTH }),
+  },
+  (t) => ({
+    feedbackFk: foreignKey({
+      name: 'crm_tasks_org_feedback_fk',
+      columns: [t.orgId, t.feedbackId],
+      foreignColumns: [customerFeedback.orgId, customerFeedback.id],
+    }).onDelete('restrict'),
+    /** One live call per review. */
+    oneCallPerReview: uniqueIndex('crm_tasks_feedback_idx')
+      .on(t.orgId, t.feedbackId)
+      .where(sql`${t.feedbackId} is not null and ${t.deletedAt} is null`),
+  }),
+)
 
 /** Public marketing intake (F-025). A raw, unauthenticated web submission —
  *  it carries a contact channel and a message and has earned no score or

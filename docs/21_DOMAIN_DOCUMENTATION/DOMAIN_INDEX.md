@@ -26,7 +26,7 @@ One document per domain, all to the same standard: purpose, actors and their dat
 | Invoicing and payments | [CAP-BILLING](BILLING.md) | 12 | 66 | 4 | 11 of 12 | 11 data-backed, 1 external dependency |
 | Accounting and finance | [CAP-ACCOUNTING](ACCOUNTING.md) | 44 | 253 | 29 | 43 of 44 | 43 data-backed, 1 external dependency |
 | HR and payroll | [CAP-HR](HR.md) | 23 | 171 | 12 | 21 of 23 | 21 data-backed, 2 external dependency |
-| CRM and sales | [CAP-CRM](CRM.md) | 30 | 114 | 9 | 25 of 30 | 25 data-backed, 5 external dependency |
+| CRM and sales | [CAP-CRM](CRM.md) | 30 | 117 | 9 | 25 of 30 | 25 data-backed, 5 external dependency |
 | Reporting and analytics | [CAP-REPORTING](REPORTING.md) | 18 | 5 | 0 | 18 of 18 | 18 data-backed |
 | Approvals, governance and compliance | [CAP-GOVERNANCE](GOVERNANCE.md) | 8 | 72 | 7 | 8 of 8 | 8 data-backed |
 | Portals and channels | [CAP-PORTALS](PORTALS.md) | 42 | 19 | 0 | 40 of 42 | 40 data-backed, 2 external dependency |

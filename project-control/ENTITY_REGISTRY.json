@@ -15,7 +15,7 @@
     "audited": 285,
     "withMoneyColumns": 88,
     "rlsEnabled": 305,
-    "columns": 5659
+    "columns": 5660
   },
   "entities": [
     {
@@ -12643,6 +12643,7 @@
         "TS-SERVER-TESTS-PROOF-ACTIONS-3-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-07-TEST-TS",
         "TS-SERVER-TESTS-RETENTION-TEST-TS",
+        "TS-SERVER-TESTS-REVIEWS-TEST-TS",
         "TS-SERVER-TESTS-SEED-E2E-TEST-TS",
         "TS-SERVER-TESTS-TECHNICIAN-SCOPE-TEST-TS",
         "TS-SERVER-TESTS-TEST-RECIPIENTS-TEST-TS",
@@ -76561,9 +76562,33 @@
           "references": null,
           "money": false,
           "presentational": false
+        },
+        {
+          "property": "feedbackId",
+          "column": "feedback_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
         }
       ],
-      "indexes": [],
+      "indexes": [
+        {
+          "name": "crm_tasks_feedback_idx",
+          "unique": true,
+          "columns": [
+            "orgId",
+            "feedbackId"
+          ]
+        }
+      ],
       "primaryKey": [
         "id"
       ],
@@ -76576,7 +76601,32 @@
           "referencesTable": "organizations"
         }
       ],
-      "compositeForeignKeys": [],
+      "compositeForeignKeys": [
+        {
+          "name": "crm_tasks_org_feedback_fk",
+          "columns": [
+            "orgId",
+            "feedbackId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "customerFeedback",
+              "column": "orgId"
+            },
+            {
+              "table": "customerFeedback",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "feedback_id"
+          ],
+          "referencesTable": "customer_feedback",
+          "referencesColumn": "id"
+        }
+      ],
       "tenantScoped": true,
       "branchScoped": true,
       "softDelete": true,
@@ -76589,7 +76639,8 @@
       "collection": "crmTasks",
       "relationshipsOut": [
         "REL-CRM-TASKS-ORG-ID",
-        "REL-CRM-TASKS-BRANCH-ID"
+        "REL-CRM-TASKS-BRANCH-ID",
+        "REL-CRM-TASKS-FEEDBACK-ID"
       ],
       "relationshipsIn": [],
       "rlsEnabled": true,
@@ -77263,6 +77314,7 @@
         "REL-CUSTOMER-FEEDBACK-CUSTOMER-ID"
       ],
       "relationshipsIn": [
+        "REL-CRM-TASKS-FEEDBACK-ID",
         "REL-PORTAL-MESSAGES-FEEDBACK-ID"
       ],
       "rlsEnabled": true,

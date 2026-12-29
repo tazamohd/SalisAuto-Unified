@@ -50,8 +50,8 @@
     "capabilities": 18,
     "screensMapped": 475,
     "screensTotal": 475,
-    "endpointsMapped": 1698,
-    "endpointsTotal": 1698
+    "endpointsMapped": 1701,
+    "endpointsTotal": 1701
   },
   "capabilities": [
     {
@@ -1784,7 +1784,7 @@
       ],
       "objective": "OBJ-RETENTION",
       "objectiveName": "Retain customers",
-      "endpointCount": 114,
+      "endpointCount": 117,
       "endpoints": [
         "API-GET-CALL-CENTER-FOLLOW-UPS",
         "API-CALLLOGS-GET-LIST",
@@ -1859,6 +1859,9 @@
         "API-GET-CRM-REPORTS-CUSTOMER-VALUE",
         "API-GET-CRM-REPORTS-FEEDBACK-SUMMARY",
         "API-GET-CRM-REPORTS-FIRST-VISIT-CONVERSION",
+        "API-GET-CRM-REVIEWS",
+        "API-POST-CRM-REVIEWS-ID-CALL",
+        "API-GET-CRM-REVIEWS-ID-CALLERS",
         "API-SEGMENTS-GET-LIST",
         "API-SEGMENTS-GETID",
         "API-GET-CRM-SEGMENTS-ID-HISTORY",
