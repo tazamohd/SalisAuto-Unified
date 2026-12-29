@@ -401,7 +401,11 @@ describe('the arrivals board (BOARD-066)', () => {
   it('gives a role that may not see customer contact details no phone', async () => {
     const customer = await firstCustomer()
     const mine = await insertTodayAppointment({ plate: 'BRD 0010', customerName: 'For The Tech', startMinute: 1439, customerId: customer.id })
-    await asOrg(SEED.orgId, (tx) => tx.execute(sql`update appointments set technician_id = ${SEED.techUserId} where id = ${mine}`))
+    await asOrg(SEED.orgId, (tx) =>
+      tx.execute(sql`update appointments
+                        set technician_id = (select id from technicians where user_id = ${SEED.techUserId} limit 1)
+                      where id = ${mine}`),
+    )
     const row = (await board(tokens.technician)).expected.find((line) => line.appointmentId === mine)
     expect(row, 'a technician reads their own booking').toBeTruthy()
     expect(row!.phone).toBeNull()
