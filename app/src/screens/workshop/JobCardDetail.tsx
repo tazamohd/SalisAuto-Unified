@@ -1,7 +1,7 @@
-import { useId, type ReactNode } from 'react'
+import { useId, useState, type ReactNode } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
 import { useQuery } from '@tanstack/react-query'
-import type { JobPartRequestRow } from '@contract'
+import { rules, type JobPartRequestRow } from '@contract'
 import { DATE_TIME, formatDate } from '@/lib/format'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { Icon } from '@/components/ui/Icon'
@@ -28,9 +28,14 @@ import { CloseJobCardButton } from './CloseJobCard'
 import { isJobStage, railIndexFor, railLabelFor, jobStatusFor, nextStageOf, stageScreenFor, type JobRow, type JobStatusSummary } from './stages'
 import { useJobStage } from './useJobStage'
 import { AdvanceButton, JobCardMenu } from './JobCardHeaderActions'
+import { JobCardForm } from './JobCardForm'
+import { EDIT_PARAM, UnlinkedNotice } from './UnlinkedVehicle'
 import { ChosenJob } from './ChosenJob'
 import { StageNotice } from './StageNotice'
-import { jobDeletable } from './job-delete'
+import { jobCancellable } from './job-delete'
+import { CancelledNotice } from './JobCancellation'
+import { ComplaintPanel } from './ComplaintPanel'
+import { StageGap } from './StageGap'
 import { isAccessRefusal } from './job-card-access'
 import { PartWarrantyPanel } from './PartWarrantyPanel'
 import { PromisedTimeControl } from './PromisedTime'
@@ -40,6 +45,7 @@ import {
   ActivityCard,
   Cell,
   CustomerPanel,
+  EvidencePanel,
   ExpectedDone,
   Figure,
   NOT_RECORDED,
@@ -113,8 +119,16 @@ function JobCardForJob() {
   const { can, fieldHidden, role } = useSession()
   const navigate = useNavigate()
   const isMobile = useIsMobile()
-  const [params] = useSearchParams()
+  const [params, setParams] = useSearchParams()
   const stageController = useJobStage()
+  /* Editing the card's own fields — the grant the retired job screen offered
+   * (`jobcards:e`). The form is the same one the board opens for a new card,
+   * so a card is written the same way wherever it is written from. */
+  const [editing, setEditing] = useState(params.has(EDIT_PARAM))
+  const closeForm = () => {
+    setEditing(false)
+    if (params.has(EDIT_PARAM)) setParams((now) => (now.delete(EDIT_PARAM), now), { replace: true })
+  }
 
   /* Fetched by the id the link carries — the server resolves the job's code
    * (`JOB…`) or its ULID. Never found in `useCollection('jobs')`, which is
@@ -198,12 +212,16 @@ function JobCardForJob() {
     { enabled: Boolean(job?._id) && mayReadEstimates }
   )
   const approvedEstimate = ((estimates.data ?? []) as readonly EstimateRow[]).find((row) => row.status === 'approved')
+  /* What was quoted and nobody has approved yet: shown apart from the total. */
+  const openQuotes = ((estimates.data ?? []) as readonly EstimateRow[]).filter(
+    (row) => row.status === 'draft' || row.status === 'sent',
+  )
 
   /* What the inspection found and nobody has offered yet. Past delivery there
    * is no estimate left to add it to. */
   const findings = useCollection(
     'inspectionFindings',
-    { filter: { jobCardId: job?._id ?? '' } },
+    { filter: { jobCardId: job?._id ?? '' }, pageSize: MAX_PAGE_SIZE },
     { enabled: Boolean(job?._id) }
   )
 
@@ -295,8 +313,11 @@ function JobCardForJob() {
    * nothing about it when the row records none. */
   const stageLabel = railLabelFor(job.stage)
   const status = jobStatusFor(job)
-  const next = nextStageOf(job.stage)
-  const chosen = stageController.chosen
+  const cancelled = job.st === 'cancelled'
+  const next = cancelled ? undefined : nextStageOf(job.stage)
+  /* Nothing on a cancelled card can be saved, so its panels read as they do
+   * when no card was chosen. */
+  const chosen = stageController.chosen && !cancelled
   /* Both halves of the same question, asked of the move this card is actually
    * due: whether to draw the action at all, and whether it is live.
    * `jobcards:e` alone hid it from the front desk even for `checkin →
@@ -313,6 +334,27 @@ function JobCardForJob() {
       }}
     />
   )
+  /* The one Edit action both layouts draw; a role without `jobcards:e` is
+   * offered no button the server would refuse. */
+  const mayEdit = !cancelled && can('jobcards', 'e')
+  const editAction = mayEdit ? (
+    <Button variant="secondary" size="md" icon="Pencil" onClick={() => setEditing(true)}>
+      {t('Edit')}
+    </Button>
+  ) : null
+  /* What the next stage still needs, from the two gates that count records.
+   * Nothing is claimed about the inspection until its findings have loaded. */
+  const missing =
+    !chosen || !isLive
+      ? []
+      : job.stage === 'checkin'
+        ? rules.missingCheckInItems(job)
+        : job.stage === 'inspection' && findings.data && !findings.isError
+          ? rules.missingInspectionPoints(findings.data as readonly FindingRow[])
+          : []
+  const gap = next ? <StageGap stage={stageController} to={next} missing={missing} /> : null
+  const cardForm = <JobCardForm open={editing && mayEdit} onClose={closeForm} job={job} />
+
   const shared: SharedProps = {
     job,
     customer,
@@ -321,6 +363,7 @@ function JobCardForJob() {
     invoice,
     invoiceRead,
     estimate: approvedEstimate,
+    quotes: openQuotes,
     lines: (lines.data ?? []) as readonly LineRow[],
     issuedParts: issuedRows,
     partsRead,
@@ -337,7 +380,14 @@ function JobCardForJob() {
     chosen,
     /* A refused or failed move stays on the page, and a card nobody chose says
      * so; the rest of what `StageNotice` can say this screen already shows. */
-    notice: stageController.error || !chosen ? <StageNotice stage={stageController} /> : null,
+    notice: cancelled ? (
+      <CancelledNotice job={job} />
+    ) : (
+      <UnlinkedNotice job={job} onLink={() => setEditing(true)}>
+        {stageController.error || !chosen ? <StageNotice stage={stageController} /> : null}
+      </UnlinkedNotice>
+    ),
+    gap,
     /* The secondary actions the board draws beside the primary one. Each opens
      * the screen that does the work, for the roles the server lets do it. */
     messageCustomer:
@@ -361,9 +411,18 @@ function JobCardForJob() {
         </Button>
       ) : null,
     advance,
-    /* Never on a card past QC: the shared rule the server's delete guard
-     * applies, so the menu does not offer what would be refused. */
-    menu: <JobCardMenu job={job} mayDelete={chosen && can('jobcards', 'd') && jobDeletable(job)} />,
+    editAction,
+    cardForm,
+    /* Never on a card at quality check or later: the shared rule's stages, so
+     * the menu does not offer what would be refused. */
+    menu: (
+      <JobCardMenu
+        job={job}
+        mayCancel={
+          chosen && can(rules.JOB_CANCEL_GRANT.module, rules.JOB_CANCEL_GRANT.action) && jobCancellable(job)
+        }
+      />
+    ),
     /* While the move itself is on offer it is the primary, and the link to the
      * stage's screen steps back. */
     stepSecondary: stageController.mayAdvance,
@@ -408,6 +467,7 @@ function JobCardForJob() {
               </Button>
             ) : null}
             {shared.requestParts}
+            {shared.editAction}
             {advance(false)}
             {shared.menu}
           </div>
@@ -415,6 +475,7 @@ function JobCardForJob() {
       </div>
 
       {shared.notice}
+      {shared.gap}
 
       {/* The board's hero figures. Its fourth cell is «Tech · Bay»: the bay
         * sits under the technician when the card holds one. The technician is
@@ -439,6 +500,7 @@ function JobCardForJob() {
       <div className="flex flex-wrap items-start gap-6">
         <div className="flex min-w-0 flex-[999_1_560px] flex-col gap-6">
           <NextStep job={job} invoice={invoice} chosen={chosen} secondary={shared.stepSecondary} />
+          <ComplaintPanel complaint={job.complaint} reportedIssues={job.reportedIssues} />
           <WorkItemsPanel rows={workRows} read={workRead} />
           {chosen ? <JobCardGuides jobRef={job._id ?? job.id} /> : null}
           {shared.suggestions}
@@ -450,10 +512,12 @@ function JobCardForJob() {
         </div>
         <aside className="flex min-w-0 flex-[1_1_320px] flex-col gap-6" aria-label={t('Summary')}>
           <CustomerPanel job={job} customer={customer} vehicle={vehicle} estimate={approvedEstimate} hideContact={hideContact} />
-          <CostSummary invoice={invoice} invoiceRead={invoiceRead} job={job} heading />
+          <CostSummary invoice={invoice} invoiceRead={invoiceRead} quotes={openQuotes} job={job} heading />
           <ActivityCard job={job} rows={workRows} estimate={approvedEstimate} />
+          <EvidencePanel jobCardId={job._id ?? job.id} />
         </aside>
       </div>
+      {shared.cardForm}
     </div>
   )
 }
@@ -514,10 +578,13 @@ function NextStep({
   const { t, rtl } = usePreferences()
   const navigate = useNavigate()
   const isMobile = useIsMobile()
-  const step = stageScreenFor(job)
+  const { canScreen } = useSession()
+  const step = stageScreenFor(job, canScreen)
 
   let body: ReactNode
-  if (step) {
+  if (job.st === 'cancelled') {
+    body = <p className="m-0 text-[13px] text-muted">{t('This job card was cancelled.')}</p>
+  } else if (step) {
     const go = (
       <Button variant={secondary && !isMobile ? 'secondary' : 'primary'} size={isMobile ? 'lg' : 'md'} className={isMobile ? 'flex-1' : undefined} onClick={() => navigate(step.href)}>
         {t(step.action)}
@@ -527,6 +594,8 @@ function NextStep({
     // On a phone the screen's one primary sits in the bottom action bar
     // (master §10); the card keeps naming the step it leads to.
     body = isMobile ? <BottomActionBar secondary={message}>{go}</BottomActionBar> : go
+  } else if (stageScreenFor(job)) {
+    body = <p className="m-0 text-[13px] text-muted">{t('This step is done by another role.')}</p>
   } else if (job.stage === 'invoiced') {
     body = (
       <div className="flex flex-wrap items-center gap-2">
@@ -573,6 +642,7 @@ function MobileLayout({
   invoice,
   invoiceRead,
   estimate,
+  quotes,
   lines,
   issuedParts,
   partsRead,
@@ -585,12 +655,16 @@ function MobileLayout({
   status,
   chosen,
   notice,
+  gap,
   messageCustomer,
   requestParts,
   advance,
+  editAction,
+  cardForm,
   menu,
 }: SharedProps & { stageLabel: string }) {
   const { t, rtl } = usePreferences()
+  const { canScreen } = useSession()
   const plate = job.plate ?? vehicle?.plate
   const odometer = odometerOf(job, vehicle)
   /* The technician's name comes off the card itself, so a role that may read
@@ -620,9 +694,12 @@ function MobileLayout({
 
       <div className="flex flex-col gap-3 p-4">
         {notice}
+        {gap}
+        {editAction}
         <NextStep job={job} invoice={invoice} chosen={chosen} message={messageCustomer}>
           {advance(true)}
         </NextStep>
+        <ComplaintPanel complaint={job.complaint} reportedIssues={job.reportedIssues} />
         <Card dense className="flex items-center gap-3">
           <Avatar name={job.cust} size={40} />
           <div className="min-w-0">
@@ -693,15 +770,17 @@ function MobileLayout({
         <ServicesPanel job={job} />
         <PartsPanel parts={issuedParts} read={partsRead} />
         {chosen ? <PartWarrantyPanel jobCardId={job._id} lines={lines} closed={job.stage === 'closed'} /> : null}
-        <CostSummary invoice={invoice} invoiceRead={invoiceRead} job={job} heading />
+        <CostSummary invoice={invoice} invoiceRead={invoiceRead} quotes={quotes} job={job} heading />
+        <EvidencePanel jobCardId={job._id ?? job.id} />
         <CustomerPanel job={job} customer={customer} vehicle={vehicle} estimate={estimate} hideContact={hideContact} />
         {requestParts}
         {/* Past delivery there is no bottom bar to hold the message button. */}
-        {messageCustomer && !stageScreenFor(job) ? (
+        {messageCustomer && (job.st === 'cancelled' || !stageScreenFor(job, canScreen)) ? (
           <Button variant="secondary" icon={messageCustomer.icon} onClick={messageCustomer.onClick}>
             {messageCustomer.label}
           </Button>
         ) : null}
+        {cardForm}
       </div>
     </div>
   )
@@ -880,6 +959,8 @@ interface SharedProps {
   invoice?: InvoiceRow
   invoiceRead: PanelRead
   estimate?: EstimateRow
+  /** Draft and sent estimates, quoted and not yet approved. */
+  quotes: readonly EstimateRow[]
   lines: readonly LineRow[]
   /** The parts issued to the workshop for this card. */
   issuedParts: readonly JobPartRequestRow[]
@@ -895,9 +976,15 @@ interface SharedProps {
   /** False when the screen was opened with no id: nothing may be saved. */
   chosen: boolean
   notice: ReactNode
+  /** What the next stage still needs, or null. */
+  gap: ReactNode
   messageCustomer?: MessageAction
   requestParts: ReactNode
   advance: (secondary: boolean) => ReactNode
+  /** The Edit action when the role holds `jobcards:e`, else null. */
+  editAction: ReactNode
+  /** The edit form, mounted closed and opened by Edit. */
+  cardForm: ReactNode
   menu: ReactNode
   stepSecondary: boolean
 }

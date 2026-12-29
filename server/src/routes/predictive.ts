@@ -36,6 +36,7 @@ import type { FastifyInstance, FastifyRequest } from 'fastify'
 import { fieldHidden } from '@salis/contract'
 import { withTenant, type Principal } from '../db/tenant'
 import { badRequest, forbidden, notFound } from '../http/errors'
+import { STAFF_VIEW_ONLY } from '../http/refusals'
 import { principalOf } from '../http/context'
 import { hasPermission, requirePermission } from '../security/permissions'
 import * as predictive from '../modules/predictive/predictive.service'
@@ -43,7 +44,7 @@ import type { RouteDeps } from './collections'
 
 function requireStaff(principal: Principal): void {
   if (principal.scope === 'external' || principal.scope === 'self') {
-    throw forbidden('This view is for workshop staff.')
+    throw forbidden(STAFF_VIEW_ONLY)
   }
 }
 
@@ -61,12 +62,20 @@ function paging(request: FastifyRequest, fallback = 50): { page: number; pageSiz
 
 const ULID_OR_CODE = /^[0-9A-Za-z-]{1,32}$/
 
+/** These two pages are nothing but sell prices, so a role the prices are
+ *  hidden from is refused rather than given a table of blanks. */
+function requirePrices(principal: Principal): void {
+  if (!fieldHidden('Estimate prices', principal.role)) return
+  throw forbidden({ en: 'Your role is not given part prices.', ar: 'لا يتيح دورك الاطلاع على أسعار القطع.' })
+}
+
 export function registerPredictiveRoutes(app: FastifyInstance, deps: RouteDeps): void {
   /* ═════════════════════════════════════════════════ pricing & margins */
   app.get('/predictive/pricing', async (request) => {
     const principal = principalOf(request)
     requireStaff(principal)
     requirePermission(principal, 'inventory', 'v')
+    requirePrices(principal)
     const costVisible = !fieldHidden('Part cost / margin', principal.role)
     const { page, pageSize, q } = paging(request)
     const query = (request.query ?? {}) as Record<string, unknown>
@@ -85,6 +94,7 @@ export function registerPredictiveRoutes(app: FastifyInstance, deps: RouteDeps):
     const principal = principalOf(request)
     requireStaff(principal)
     requirePermission(principal, 'inventory', 'v')
+    requirePrices(principal)
     const invoicesVisible = hasPermission(principal, 'invoices', 'v')
     const { partId } = request.params as { partId: string }
     if (!ULID_OR_CODE.test(partId)) throw notFound('Part')

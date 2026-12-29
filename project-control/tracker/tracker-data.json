@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-26",
+  "generatedAt": "2026-12-28",
   "domains": [
     {
       "id": "workshop",
@@ -91,15 +91,6 @@
         {
           "name": "JobCards",
           "route": "/job-cards",
-          "status": "built",
-          "mobile": "designed",
-          "mobileDone": true,
-          "source": "design",
-          "category": "PRODUCT"
-        },
-        {
-          "name": "JobDetail",
-          "route": "/job-detail",
           "status": "built",
           "mobile": "designed",
           "mobileDone": true,
@@ -465,6 +456,15 @@
           "mobileDone": true,
           "source": "design",
           "category": "PRODUCT"
+        },
+        {
+          "name": "Job Detail",
+          "route": "/job-detail",
+          "status": "built",
+          "mobile": "designed",
+          "mobileDone": true,
+          "source": "design",
+          "category": "REDIRECT"
         }
       ]
     },
@@ -1189,6 +1189,15 @@
           "category": "PRODUCT"
         },
         {
+          "name": "HRReports",
+          "route": "/hr-reports",
+          "status": "built",
+          "mobile": "responsive",
+          "mobileDone": true,
+          "source": "design",
+          "category": "PRODUCT"
+        },
+        {
           "name": "Integrations",
           "route": "/integrations",
           "status": "built",
@@ -1758,7 +1767,7 @@
           "route": "/estimate-approval",
           "status": "built",
           "mobile": "responsive",
-          "mobileDone": true,
+          "mobileDone": false,
           "source": "design",
           "category": "PRODUCT"
         },
@@ -4381,8 +4390,8 @@
     }
   ],
   "totals": {
-    "total": 474,
-    "built": 474,
+    "total": 475,
+    "built": 475,
     "designedMobile": 114
   }
 }

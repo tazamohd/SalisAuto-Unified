@@ -19,6 +19,7 @@ import {
   invoices,
   jobCards,
   organizations,
+  partners,
   payments,
   receipts,
 } from '../../db/schema'
@@ -62,6 +63,27 @@ export async function customerExists(tx: Tx, orgId: string, customerId: string):
     .where(and(eq(customers.orgId, orgId), eq(customers.id, customerId), isNull(customers.deletedAt)))
     .limit(1)
   return Boolean(row)
+}
+
+/** The registration details on the partner record of one customer. */
+export async function findCustomerRegistration(tx: Tx, orgId: string, customerId: string) {
+  const [row] = await tx
+    .select({
+      vatNumber: partners.vatNumber,
+      buildingNumber: partners.buildingNumber,
+      street: partners.street,
+      streetAr: partners.streetAr,
+      district: partners.district,
+      districtAr: partners.districtAr,
+      city: partners.city,
+      cityAr: partners.cityAr,
+      postalCode: partners.postalCode,
+      additionalNumber: partners.additionalNumber,
+    })
+    .from(partners)
+    .where(and(eq(partners.orgId, orgId), eq(partners.customerId, customerId), isNull(partners.deletedAt)))
+    .limit(1)
+  return row
 }
 
 export async function insertInvoice(tx: Tx, values: InvoiceInsert): Promise<InvoiceRow | undefined> {
@@ -135,9 +157,9 @@ export async function findInvoiceCodeForEstimate(
 export async function findJobStage(
   tx: Tx,
   jobCardId: string,
-): Promise<{ stage: string; status: string } | undefined> {
+): Promise<{ stage: string; status: string; branchId: string | null } | undefined> {
   const [row] = await tx
-    .select({ stage: jobCards.stage, status: jobCards.status })
+    .select({ stage: jobCards.stage, status: jobCards.status, branchId: jobCards.branchId })
     .from(jobCards)
     .where(and(eq(jobCards.id, jobCardId), isNull(jobCards.deletedAt)))
     .limit(1)
@@ -145,8 +167,11 @@ export async function findJobStage(
 }
 
 /** The invoice that holds a job card (`drizzle/0184`): any invoice that is
- *  not soft-deleted, not flagged as a legacy duplicate, and not in a status
- *  that releases the job. Read under the caller's RLS context. */
+ *  not soft-deleted and not in a status that releases the job. The kept invoice
+ *  is named before a flagged legacy duplicate of it. A duplicate alone still
+ *  holds the job: the unique index leaves it out, so crediting the kept invoice
+ *  first would otherwise let the job be billed twice again. Read under the
+ *  caller's RLS context. */
 export async function findJobCardHolder(
   tx: Tx,
   jobCardId: string,
@@ -159,10 +184,10 @@ export async function findJobCardHolder(
       and(
         eq(invoices.jobCardId, jobCardId),
         isNull(invoices.deletedAt),
-        isNull(invoices.jobCardDuplicateOf),
         notInArray(invoices.status, [...releasedStatuses]),
       ),
     )
+    .orderBy(sql`${invoices.jobCardDuplicateOf} is not null`, invoices.createdAt)
     .limit(1)
   return row
 }

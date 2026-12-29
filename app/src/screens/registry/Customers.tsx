@@ -1,30 +1,31 @@
 // Design: project/workshop-flow/Customers.dc.html
 import { useMemo, useState, type ReactNode } from 'react'
-import { Link } from 'react-router'
+import { Link, useSearchParams } from 'react-router'
+import { customerRegisterView, type CustomerRegisterView } from '@contract'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 import { Chip, ChipGroup } from '@/components/ui/Chip'
 import { DataTable, type Column } from '@/components/ui/DataTable'
 import { Icon } from '@/components/ui/Icon'
-import { KpiCard, KpiGrid } from '@/components/ui/KpiCard'
-import { Money } from '@/components/ui/Money'
 import { Pagination } from '@/components/ui/Pagination'
 import { Search } from '@/components/ui/Search'
-import { StatusChip } from '@/components/ui/StatusChip'
 import { ErrorState } from '@/components/ui/States'
 import { useToast } from '@/components/ui/Toast'
 import { useCommand, type Command } from '@/components/shell/commands'
 import { PhoneBoard } from '@/components/shell/BoardPage'
 import { isLive } from '@/data/repository'
-import { useDelete, usePagedCollection, type RowOf } from '@/data/useCollection'
+import { customerRegisterApi, type RegisterCustomer } from '@/data/repository/apis-customer-register'
+import { useDelete } from '@/data/useCollection'
 import { cn } from '@/lib/cn'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
-import { toHalalas } from '@/screens/finance/money'
 import { CustomerFormModal } from './CustomerForm'
+import { useCustomerFigures, useCustomersList } from './customers-list'
+import { Avatar, Balance, CustomerKpis, Spent, Tags, VehiclesOf, hasTags, useLastVisitOf } from './customers-parts'
 import { Consequence, DeleteRecordModal } from './DeleteRecordModal'
-import { NoMatches, RowActions, useRegistryPage } from './registry-shared'
+import { ShownCount } from './register-list'
+import { NoMatches, RowActions } from './registry-shared'
 import { derived, refuseDemoWrite, rowId } from './writes'
 
 /** The staff customer list, drawn to `Customers{,.Mobile}.dc.html` (the
@@ -33,103 +34,52 @@ import { derived, refuseDemoWrite, rowId } from './writes'
  *
  *  Desktop: breadcrumb with the way across to Vehicles, the title with Import
  *  and the one orange action, the key figures, the search with its count and
- *  the type filter, then one row per customer — avatar, name and mobile, how
- *  many vehicles, last visit, lifetime spend, tags, and Call / Open. Phone:
- *  the shell's app bar titled «Customers», then `PhoneBoard`'s `h1` with the
- *  registry's size, the search, filter, count and cards, over a
- *  `BottomActionBar` whose primary is the new customer.
+ *  the views, then one row per customer: avatar, name and mobile, their car,
+ *  last visit, balance, tags, and Call / Open. Phone: the shell's app bar
+ *  titled «Customers», then `PhoneBoard`'s `h1` with the registry's size, the
+ *  search, views, count and cards, over a `BottomActionBar` whose primary is
+ *  the new customer.
  *
- *  Searched, filtered and paged on the server (DEF-002): the search box sends
- *  `q` (name, mobile and email — the server's search columns for customers)
- *  and the type filter sends `filter[type]`, so both reach every row rather
- *  than the page on screen. The figures and the filter counts are the server's
- *  own `page.total` for one-row reads, and say "+" when that total is a lower
- *  bound (DEF-012).
+ *  With a server everything comes from `GET /customer-register`
+ *  (`customers-list.ts`): searched by name, mobile, email or plate, and
+ *  narrowed by view, over every row rather than the page on screen. What the
+ *  person's role may not read (a balance, a loyalty tier) arrives as null and
+ *  is not drawn. The chosen view is in the address (`?view=due`), so the
+ *  «Service due» figure is a link and a view survives a reload.
  *
- *  Not drawn because nothing holds them (recorded in WAVE-0, *Customers*):
- *  the «Active 90 days» and «Service due» figures and the matching filter and
- *  tag (no service-interval source, and last visit is a label, not a date the
- *  server filters on); the «+64 this month» and «412 vehicles» context lines;
- *  the «Balance» filter and column (a customer row carries no balance, and one
- *  invoice read per row is not a list); the «In shop» and «VIP» tags (no open
- *  job count and no loyalty tier on the row); the plate in the search hint and
- *  the car names in the vehicles column (the customer row knows only a count);
- *  the branch name under the title (the session holds only a branch id).
+ *  The demo build has no visits, invoices or reminders, so it lists the
+ *  fixtures with their type filter and the lifetime spend, and draws neither
+ *  the figures nor the views it could only invent.
  *
- *  Kept from the screen before the port, because they are what this screen
- *  was for: Edit and Delete on each row, and the lifetime spend where the board
- *  draws the balance, under its own name. «Import» opens the data import
- *  screen, which validates a CSV against the same contract and dry-runs it
- *  first; the old in-page import and export panels were removed, because
- *  neither sent anything anywhere.
+ *  Two ways in for a new customer. The orange one is the board's: the page
+ *  that takes the customer and their car together (`/customers/new`). «Add
+ *  Customer» stays beside it for one with no car yet, which that page does
+ *  not accept; it is the orange one for a role that may not add vehicles.
+ *
+ *  Kept from the screen before the port: Edit and Delete on each row.
+ *  «Import» opens the data import screen, which dry-runs a file first.
  *
  *  Contact details are redacted for technicians, QC and suppliers
  *  (`FIELD_RULES`), so the mobile number and Call are dropped rather than
  *  rendered blank. */
-type Customer = RowOf<'customers'>
+type Customer = RegisterCustomer
 
-type TypeFilter = 'all' | 'individual' | 'fleet'
-
-const TYPE_FILTERS: readonly [TypeFilter, string][] = [
+const VIEWS: readonly [CustomerRegisterView, string][] = [
   ['all', 'All'],
   ['individual', 'Individuals'],
   ['fleet', 'Corporate'],
+  ['due', 'Service due'],
+  ['balance', 'Owing a balance'],
 ]
-
-const NUMBER = new Intl.NumberFormat('en-US')
-
-/** Two letters for the avatar, from the customer's own name. */
-function initialsOf(name: string): string {
-  const words = name.trim().split(/\s+/).filter(Boolean)
-  const letters = words.length > 1 ? words[0][0] + words[1][0] : (words[0] ?? '').slice(0, 2)
-  return letters.toUpperCase()
-}
 
 function profileHref(c: Customer): string {
   return `/customer-detail?id=${encodeURIComponent(rowId(c) ?? c.name)}`
 }
 
-/** A one-row read of the registry, for its `page.total`: the registry's size,
- *  or the size of one customer type. */
-function useCustomerCount(type?: Exclude<TypeFilter, 'all'>) {
-  const counted = usePagedCollection('customers', type ? { pageSize: 1, filter: { type } } : { pageSize: 1 })
-  const page = counted.data?.page
-  return page ? `${NUMBER.format(page.total)}${page.totalIsLowerBound ? '+' : ''}` : null
-}
-
 const LINK_BUTTON =
   'inline-flex min-h-11 items-center justify-center gap-2 whitespace-nowrap rounded-lg border px-4 text-sm font-semibold no-underline'
 const LINK_SECONDARY = `${LINK_BUTTON} border-border bg-card text-heading hover:text-salis-blue`
-
-function Avatar({ customer }: { customer: Customer }) {
-  const fleet = customer.type === 'fleet'
-  return (
-    <span
-      aria-hidden
-      className={cn(
-        'flex h-10 w-10 flex-shrink-0 items-center justify-center text-sm font-semibold',
-        fleet ? 'rounded-[10px] bg-salis-navy text-white' : 'rounded-full bg-chip text-heading',
-      )}
-    >
-      {initialsOf(customer.name)}
-    </span>
-  )
-}
-
-/** The lifetime spend, from the server's halalas where it sent them. */
-function Spent({ customer, className }: { customer: Customer; className?: string }) {
-  const halalas = customer.totalSpentHalalas ?? toHalalas(customer.spent ?? '')
-  return halalas == null ? (
-    <span className="text-muted">—</span>
-  ) : (
-    <Money halalas={halalas} className={cn('font-semibold', halalas > 0 ? 'text-heading' : 'text-muted', className)} />
-  )
-}
-
-function Tags({ customer }: { customer: Customer }) {
-  const { t } = usePreferences()
-  return customer.type === 'fleet' ? <StatusChip tone="neutral">{t('Corporate customer')}</StatusChip> : null
-}
+const LINK_PRIMARY = `${LINK_BUTTON} border-salis-orange bg-salis-orange px-5 text-on-orange`
 
 export function Customers() {
   const { t, tPair, rtl } = usePreferences()
@@ -137,17 +87,36 @@ export function Customers() {
   const isMobile = useIsMobile()
   const toast = useToast()
 
-  const [type, setType] = useState<TypeFilter>('all')
-  const serverFilter = useMemo(() => (type === 'all' ? undefined : { type }), [type])
-  const { query, setQuery, rows, total, pagination, firstPage, isLoading, isError, error, refetch } =
-    useRegistryPage('customers', serverFilter)
-  const remove = useDelete('customers')
+  const lastVisitOf = useLastVisitOf()
 
-  const counts: Record<TypeFilter, string | null> = {
-    all: useCustomerCount(),
-    individual: useCustomerCount('individual'),
-    fleet: useCustomerCount('fleet'),
-  }
+  const [params, setParams] = useSearchParams()
+  const figures = useCustomerFigures()
+  const { counts } = figures
+  /* An address naming a view this build or this person has no answer for falls
+   * back to everyone, rather than to a refusal. */
+  const asked = customerRegisterView.catch('all').parse(params.get('view') ?? 'all')
+  const mayAsk = {
+    all: true,
+    individual: true,
+    fleet: true,
+    due: customerRegisterApi !== null && can('vehicles', 'v'),
+    balance: customerRegisterApi !== null && can('invoices', 'v'),
+  } satisfies Record<CustomerRegisterView, boolean>
+  const view: CustomerRegisterView = mayAsk[asked] ? asked : 'all'
+  const pickView = (next: CustomerRegisterView) =>
+    setParams(
+      (current) => {
+        const wanted = new URLSearchParams(current)
+        if (next === 'all') wanted.delete('view')
+        else wanted.set('view', next)
+        return wanted
+      },
+      { replace: true },
+    )
+
+  const { query, setQuery, rows, total, totalIsLowerBound, pagination, isLoading, isError, error, refetch } =
+    useCustomersList(view)
+  const remove = useDelete('customers')
 
   /** `undefined` is closed, `null` is "create", a row is "edit that row". The
    *  three-way state is what lets one modal serve both, mounted only while it
@@ -185,10 +154,9 @@ export function Customers() {
    * screen's own rule), and the fixture build has nothing to import into. */
   const mayImport = isLive && mayCreate && can('admin', 'c')
 
-  const pickType = (next: TypeFilter) => {
-    setType(next)
-    firstPage()
-  }
+  /* The board's own page takes a customer and their car together. */
+  const mayCreateWithCar = mayCreate && can('vehicles', 'c')
+  const showsBalance = mayAsk.balance
 
   const dial = (c: Customer) => (!hideContact && c.phone ? `tel:${c.phone.replace(/\s+/g, '')}` : null)
 
@@ -202,14 +170,26 @@ export function Customers() {
 
   const addLabel = (
     <>
-      <Icon name="Plus" size={16} />
+      {/* Two buttons share the phone's bar: only the orange one has room for its icon. */}
+      {isMobile && mayCreateWithCar ? null : <Icon name="Plus" size={16} />}
       {t('Add Customer')}
     </>
   )
   const addButton = mayCreate ? (
-    <Button size="md" onClick={() => setForm(null)}>
+    <Button
+      size={isMobile && !mayCreateWithCar ? 'lg' : 'md'}
+      variant={mayCreateWithCar ? 'secondary' : undefined}
+      className={isMobile ? 'min-h-[52px] flex-1' : undefined}
+      onClick={() => setForm(null)}
+    >
       {addLabel}
     </Button>
+  ) : null
+  const newCustomerLink = mayCreateWithCar ? (
+    <Link to="/customers/new" className={cn(LINK_PRIMARY, isMobile && 'min-h-[52px] flex-[1.6] px-3 text-center')}>
+      <Icon name="UserPlus" size={16} />
+      {t('New customer & vehicle')}
+    </Link>
   ) : null
 
   const search = (
@@ -217,37 +197,31 @@ export function Customers() {
       value={query}
       onChange={setQuery}
       label="Search"
-      placeholder={t('Name, mobile or email')}
+      placeholder={t(customerRegisterApi && can('vehicles', 'v') ? 'Name, mobile or plate' : 'Name, mobile or email')}
       className={cn('h-12 min-w-0 bg-card', isMobile ? 'w-full' : 'flex-[1_1_320px]')}
     />
   )
 
-  const shownLine = isLoading ? null : (
-    <span className="text-[13px] text-muted">
-      <span dir="ltr" className="font-mono">{NUMBER.format(rows.length)}</span> {t('of')}{' '}
-      <span dir="ltr" className="font-mono">{`${NUMBER.format(total)}${pagination?.totalIsLowerBound ? '+' : ''}`}</span>{' '}
-      {t('shown')}
-    </span>
-  )
+  const shownLine = isLoading ? null : <ShownCount shown={rows.length} total={total} totalIsLowerBound={totalIsLowerBound} />
 
   const filters = (
     <ChipGroup label={t('Filter')} className="flex-nowrap overflow-x-auto">
-      {TYPE_FILTERS.map(([key, label]) => (
+      {VIEWS.filter(([key]) => mayAsk[key]).map(([key, label]) => (
         <Chip
           key={key}
           label={counts[key] == null ? t(label) : `${t(label)} (${counts[key]})`}
-          selected={type === key}
-          onToggle={() => pickType(key)}
+          selected={view === key}
+          onToggle={() => pickView(key)}
         />
       ))}
     </ChipGroup>
   )
 
-  /* A search or a type filter that matched nothing is fixed by changing it,
+  /* A search or a view that matched nothing is fixed by changing it,
    * not by creating a record; `NoMatches` decides on whether either is set. */
   const empty = (
     <NoMatches
-      query={query || (type === 'all' ? '' : type)}
+      query={query || (view === 'all' ? '' : view)}
       icon="Users"
       title="No customers yet"
       description="Customers are created at check-in or from the portal."
@@ -274,9 +248,11 @@ export function Customers() {
         </span>
       ),
     },
-    { header: 'Vehicles', cell: (c) => <span dir="ltr" className="font-mono">{derived(c.vehicles)}</span> },
-    { header: 'Last visit', cell: (c) => <span className="text-muted">{derived(c.last && t(c.last))}</span> },
-    { header: 'Total Spent', align: 'end', cell: (c) => <Spent customer={c} /> },
+    { header: 'Vehicles', cell: (c) => <VehiclesOf customer={c} /> },
+    { header: 'Last visit', cell: (c) => <span className="text-muted">{derived(lastVisitOf(c))}</span> },
+    showsBalance
+      ? { header: 'Balance', align: 'end', cell: (c) => <Balance customer={c} /> }
+      : { header: 'Total Spent', align: 'end', cell: (c) => <Spent customer={c} /> },
     { header: 'Tags', cell: (c) => <Tags customer={c} /> },
     {
       header: 'Actions',
@@ -296,10 +272,10 @@ export function Customers() {
             ) : null}
             <Link
               to={profileHref(c)}
-              aria-label={`${t('Open')} ${c.name}`}
-              className="inline-flex h-10 items-center rounded-lg border border-border px-3.5 text-[13px] font-semibold text-heading no-underline hover:text-salis-blue"
+              aria-label={`${t('Open profile')} ${c.name}`}
+              className="inline-flex h-10 items-center whitespace-nowrap rounded-lg border border-border px-3.5 text-[13px] font-semibold text-heading no-underline hover:text-salis-blue"
             >
-              {t('Open')}
+              {t('Open profile')}
             </Link>
             {rowActions(c)}
           </span>
@@ -308,27 +284,32 @@ export function Customers() {
     },
   ]
 
+  /* Edit and Delete sit under the text, not beside it: on a phone the two of
+   * them leave no room for a whole name and its balance. */
   const card = (c: Customer) => (
-    <div className="flex items-center gap-2">
-      <Link to={profileHref(c)} className="flex min-w-0 flex-1 items-center gap-3 text-body no-underline">
+    <div className="flex flex-col gap-1">
+      <Link to={profileHref(c)} className="flex min-w-0 items-center gap-3 text-body no-underline">
         <Avatar customer={c} />
         <span className="flex min-w-0 flex-1 flex-col gap-[3px]">
-          <span className="flex justify-between gap-2">
-            <span className="truncate text-[15px] font-semibold text-heading">{c.name}</span>
-            <Spent customer={c} className="text-[13px]" />
+          <span className="flex items-baseline justify-between gap-2">
+            <bdi className="min-w-0 break-words text-[15px] font-semibold text-heading">{c.name}</bdi>
+            {showsBalance ? (
+              <Balance customer={c} className="flex-shrink-0 text-[13px]" />
+            ) : (
+              <Spent customer={c} className="flex-shrink-0 text-[13px]" />
+            )}
           </span>
           <span className="text-xs text-muted">
-            {t('Vehicles')}: <span dir="ltr" className="font-mono">{derived(c.vehicles)}</span>
-            {c.last ? ` · ${t(c.last)}` : null}
+            {c.facts?.vehicleCount == null ? `${t('Vehicles')}: ` : null}
+            <VehiclesOf customer={c} />
+            {lastVisitOf(c) ? <> · <bdi>{lastVisitOf(c)}</bdi></> : null}
           </span>
-          {c.type === 'fleet' ? (
-            <span className="flex flex-wrap gap-1">
-              <Tags customer={c} />
-            </span>
-          ) : null}
         </span>
       </Link>
-      {rowActions(c)}
+      <div className="flex items-center justify-between gap-2 ps-[52px]">
+        {hasTags(c) ? <Tags customer={c} /> : <span />}
+        {rowActions(c)}
+      </div>
     </div>
   )
 
@@ -364,7 +345,7 @@ export function Customers() {
           name={doomed.name}
           consequences={
             <>
-              <Consequence count={doomed.vehicles} label="vehicles stay in the registry" />
+              <Consequence count={doomed.facts?.vehicleCount ?? doomed.vehicles} label="vehicles stay in the registry" />
               <Consequence label="Job cards and invoices keep their history" />
             </>
           }
@@ -395,9 +376,10 @@ export function Customers() {
           }
           actionBar={
             mayCreate ? (
-              <Button size="lg" className="w-full" onClick={() => setForm(null)}>
-                {addLabel}
-              </Button>
+              <div className="flex w-full gap-2">
+                {addButton}
+                {newCustomerLink}
+              </div>
             ) : undefined
           }
         >
@@ -449,13 +431,11 @@ export function Customers() {
               </Link>
             ) : null}
             {addButton}
+            {newCustomerLink}
           </div>
         </div>
 
-        <KpiGrid label="Key figures">
-          <KpiCard label={t('Customers')} labelEn="Customers" icon="Users" value={counts.all ?? '…'} />
-          <KpiCard label={t('Corporate')} labelEn="Corporate" icon="Building2" value={counts.fleet ?? '…'} />
-        </KpiGrid>
+        <CustomerKpis figures={figures} />
 
         <div className="flex flex-col gap-3">
           <div className="flex flex-wrap items-center gap-3">

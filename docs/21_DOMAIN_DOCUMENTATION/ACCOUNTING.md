@@ -12,11 +12,11 @@
 
 # Domain — Accounting and finance
 
-**Status:** GENERATED · **Capability:** CAP-ACCOUNTING · **Sources as of:** 2026-12-26
+**Status:** GENERATED · **Capability:** CAP-ACCOUNTING · **Sources as of:** 2026-12-28
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-CASH** (Shorten the cash cycle). It comprises 43 screens, 253 API endpoints and 2 entities, gated by the `accounting`, `insurance`, `expenses` permission modules.
+This domain serves the objective **OBJ-CASH** (Shorten the cash cycle). It comprises 44 screens, 253 API endpoints and 2 entities, gated by the `accounting`, `insurance`, `expenses` permission modules.
 
 
 ## Actors
@@ -66,7 +66,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/accounting/account-groups/export` | accounting:? | generated | — | 2 |
 | PUT | `/api/v1/accounting/bank-accounts/opening-balance` | accounting:e | explicit | — | 1 |
 | GET | `/api/v1/accounting/bank-accounts/summary` | accounting:v | explicit | — | 2 |
-| GET | `/api/v1/accounting/coa` | accounting:? | generated | — | 9 |
+| GET | `/api/v1/accounting/coa` | accounting:? | generated | — | 10 |
 | POST | `/api/v1/accounting/coa` | accounting:? | generated | — | 7 |
 | DELETE | `/api/v1/accounting/coa/:id` | accounting:? | generated | — | 3 |
 | GET | `/api/v1/accounting/coa/:id` | accounting:? | generated | — | 3 |
@@ -76,19 +76,19 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/accounting/coa/bulk-update` | accounting:? | generated | — | 2 |
 | GET | `/api/v1/accounting/coa/export` | accounting:? | generated | — | 3 |
 | GET | `/api/v1/accounting/expenses` | expenses:? | generated | — | 5 |
-| POST | `/api/v1/accounting/expenses` | expenses:c | explicit | yes | 6 |
+| POST | `/api/v1/accounting/expenses` | expenses:c | explicit | yes | 7 |
 | GET | `/api/v1/accounting/expenses/:id` | expenses:? | generated | — | 6 |
 | POST | `/api/v1/accounting/expenses/:id/approve` | expenses:a | explicit | — | 5 |
 | GET | `/api/v1/accounting/expenses/:id/history` | expenses:v | explicit | — | 2 |
 | POST | `/api/v1/accounting/expenses/:id/pay` | expenses:e | explicit | — | 6 |
 | GET | `/api/v1/accounting/expenses/export` | expenses:? | generated | — | 3 |
 | GET | `/api/v1/accounting/expenses/summary` | expenses:v | explicit | — | 6 |
-| GET | `/api/v1/accounting/journal-entries` | accounting:? | generated | — | 8 |
-| POST | `/api/v1/accounting/journal-entries` | accounting:c | explicit | — | 10 |
+| GET | `/api/v1/accounting/journal-entries` | accounting:? | generated | — | 9 |
+| POST | `/api/v1/accounting/journal-entries` | accounting:c | explicit | — | 11 |
 | GET | `/api/v1/accounting/journal-entries/:id` | accounting:? | generated | — | 4 |
 | GET | `/api/v1/accounting/journal-entries/:id/history` | accounting:v | explicit | — | 1 |
 | GET | `/api/v1/accounting/journal-entries/:id/lines` | accounting:v | explicit | — | 1 |
-| POST | `/api/v1/accounting/journal-entries/:id/reverse` | accounting:a | explicit | — | 4 |
+| POST | `/api/v1/accounting/journal-entries/:id/reverse` | accounting:a | explicit | — | 5 |
 | GET | `/api/v1/accounting/journal-entries/export` | accounting:? | generated | — | 4 |
 | GET | `/api/v1/accounting/journal-items/:kind/:id` | accounting:v | explicit | — | 1 |
 | GET | `/api/v1/accounting/journals` | accounting:? | generated | — | 4 |
@@ -100,7 +100,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/accounting/journals/export` | accounting:? | generated | — | 1 |
 | GET | `/api/v1/accounting/opening-balances` | accounting:v | explicit | — | 2 |
 | POST | `/api/v1/accounting/opening-balances` | accounting:c | explicit | — | 2 |
-| GET | `/api/v1/accounting/payables/summary` | accounting:v | explicit | — | 4 |
+| GET | `/api/v1/accounting/payables/summary` | accounting:v | explicit | — | 5 |
 | GET | `/api/v1/accounting/payment-method-lines` | accounting:? | generated | — | 3 |
 | POST | `/api/v1/accounting/payment-method-lines` | accounting:? | generated | — | 3 |
 | DELETE | `/api/v1/accounting/payment-method-lines/:id` | accounting:? | generated | — | 2 |
@@ -140,20 +140,20 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/accounting/settings` | accounting:v | explicit | — | 3 |
 | PATCH | `/api/v1/accounting/settings` | accounting:e | explicit | — | 3 |
 | GET | `/api/v1/accounting/supplier-bills` | accounting:? | generated | — | 2 |
-| POST | `/api/v1/accounting/supplier-bills` | accounting:c | explicit | yes | 14 |
+| POST | `/api/v1/accounting/supplier-bills` | accounting:c | explicit | yes | 15 |
 | GET | `/api/v1/accounting/supplier-bills/:id` | accounting:? | generated | — | 2 |
-| PATCH | `/api/v1/accounting/supplier-bills/:id` | accounting:e | explicit | — | 1 |
+| PATCH | `/api/v1/accounting/supplier-bills/:id` | accounting:e | explicit | — | 2 |
 | GET | `/api/v1/accounting/supplier-bills/:id/history` | accounting:v | explicit | — | 1 |
 | GET | `/api/v1/accounting/supplier-bills/:id/lines` | accounting:v | explicit | — | 1 |
 | GET | `/api/v1/accounting/supplier-bills/:id/payments` | accounting:v | explicit | — | 2 |
-| POST | `/api/v1/accounting/supplier-bills/:id/post` | accounting:a | explicit | — | 12 |
+| POST | `/api/v1/accounting/supplier-bills/:id/post` | accounting:a | explicit | — | 13 |
 | POST | `/api/v1/accounting/supplier-bills/:id/void` | accounting:v | explicit | — | 6 |
 | GET | `/api/v1/accounting/supplier-bills/export` | accounting:? | generated | — | 1 |
 | GET | `/api/v1/accounting/tax-grids` | accounting:? | generated | — | 2 |
 | GET | `/api/v1/accounting/tax-grids/:id` | accounting:? | generated | — | 1 |
 | GET | `/api/v1/accounting/tax-grids/:id/history` | accounting:v | explicit | — | 1 |
 | GET | `/api/v1/accounting/tax-grids/export` | accounting:? | generated | — | 1 |
-| GET | `/api/v1/accounting/tax/return` | accounting:v | explicit | — | 8 |
+| GET | `/api/v1/accounting/tax/return` | accounting:v | explicit | — | 9 |
 | GET | `/api/v1/accounting/taxes` | accounting:? | generated | — | 3 |
 | POST | `/api/v1/accounting/taxes` | accounting:? | generated | — | 6 |
 | DELETE | `/api/v1/accounting/taxes/:id` | accounting:? | generated | — | 2 |
@@ -271,13 +271,13 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/repair-case-photos/:id/history` | insurance:v | explicit | — | 1 |
 | GET | `/api/v1/repair-case-photos/export` | insurance:? | generated | — | 1 |
 | GET | `/api/v1/repair-cases` | insurance:? | generated | — | 2 |
-| POST | `/api/v1/repair-cases` | insurance:c | explicit | — | 2 |
-| GET | `/api/v1/repair-cases/:id` | insurance:? | generated | — | 1 |
+| POST | `/api/v1/repair-cases` | insurance:c | explicit | — | 4 |
+| GET | `/api/v1/repair-cases/:id` | insurance:? | generated | — | 2 |
 | POST | `/api/v1/repair-cases/:id/close` | insurance:a | explicit | — | 1 |
 | POST | `/api/v1/repair-cases/:id/complete` | insurance:e | explicit | — | 1 |
-| POST | `/api/v1/repair-cases/:id/confirm-references` | insurance:e | explicit | — | 2 |
+| POST | `/api/v1/repair-cases/:id/confirm-references` | insurance:e | explicit | — | 3 |
 | POST | `/api/v1/repair-cases/:id/consent` | insurance:e | explicit | — | 2 |
-| POST | `/api/v1/repair-cases/:id/consent-otp/request` | insurance:e | explicit | — | 1 |
+| POST | `/api/v1/repair-cases/:id/consent-otp/request` | insurance:e | explicit | — | 2 |
 | POST | `/api/v1/repair-cases/:id/consent-otp/verify` | insurance:e | explicit | — | 1 |
 | POST | `/api/v1/repair-cases/:id/consent/withdraw` | insurance:e | explicit | — | 1 |
 | POST | `/api/v1/repair-cases/:id/decision` | insurance:a | explicit | — | 2 |
@@ -295,10 +295,10 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/repair-cases/:id/submit` | insurance:e | explicit | — | 2 |
 | POST | `/api/v1/repair-cases/:id/supplement` | insurance:e | explicit | — | 1 |
 | POST | `/api/v1/repair-cases/:id/verification-complete` | insurance:e | explicit | — | 2 |
-| POST | `/api/v1/repair-cases/:id/verify-holder` | insurance:e | explicit | — | 2 |
+| POST | `/api/v1/repair-cases/:id/verify-holder` | insurance:e | explicit | — | 3 |
 | POST | `/api/v1/repair-cases/:id/void` | insurance:e | explicit | — | 1 |
 | GET | `/api/v1/repair-cases/:id/workspace` | insurance:v | explicit | — | 1 |
-| GET | `/api/v1/repair-cases/export` | insurance:? | generated | — | 1 |
+| GET | `/api/v1/repair-cases/export` | insurance:? | generated | — | 2 |
 | GET | `/api/v1/saved-reports` | accounting:? | generated | — | 3 |
 | POST | `/api/v1/saved-reports` | accounting:? | generated | — | 3 |
 | DELETE | `/api/v1/saved-reports/:id` | accounting:? | generated | — | 2 |
@@ -486,6 +486,7 @@ stateDiagram-v2
 | F-149 | `/balance-sheet` | app | data-backed | yes | yes | yes | verified | yes |
 | F-150 | `/income-statement` | app | data-backed | yes | yes | yes | verified | yes |
 | F-151 | `/cash-flow-statement` | app | data-backed | yes | yes | yes | verified | yes |
+| F-152 | `/accounts-receivable` | app | data-backed | yes | yes | yes | verified | yes |
 | F-153 | `/accounts-payable` | app | data-backed | yes | yes | yes | verified | yes |
 | F-154 | `/bank-account-management` | app | data-backed | yes | yes | yes | verified | yes |
 | F-155 | `/budget-management` | app | data-backed | yes | yes | yes | verified | yes |
@@ -515,7 +516,7 @@ stateDiagram-v2
 - **3 lifecycles (`insuranceFaultStatus`, `insuranceLiabilityStatus`, `insuranceCoverageStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
 - **2 of 6 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.
-- **1 of 43 screens declare no error state**, and 1 declare no loading state. Acceptable for a static reference screen; a defect for one that fetches.
+- **1 of 44 screens declare no error state**, and 1 declare no loading state. Acceptable for a static reference screen; a defect for one that fetches.
 
 ## Evidence
 

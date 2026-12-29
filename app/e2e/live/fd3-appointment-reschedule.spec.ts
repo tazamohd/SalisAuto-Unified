@@ -55,7 +55,8 @@ test.describe('FD3 — front desk creates an appointment, then reschedules it', 
     // option's accessible name carries the phone hint too, so match loosely.
     await dialog.getByLabel('Customer').fill(E2E_SEED.customerSalim)
     await dialog.getByRole('option', { name: E2E_SEED.customerSalim }).click()
-    await dialog.getByLabel('Plate').fill(plate)
+    // By name: the "Other plate" tick box carries the word Plate in its label too.
+    await dialog.locator('input[name="plate"]').fill(plate)
     // The brand picker keeps a native select behind the visual control —
     // the no-JS path, and the stable one for a spec.
     await dialog.locator('select[name="vehicleBrand"]').selectOption('toyota')

@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { Route, Routes } from 'react-router'
 import { renderWithProviders } from '../helpers/render'
 /* Static named imports so the registry's component-test detector credits this
  * suite for the screens below (build-registry.mjs reads this exact form).
@@ -82,6 +83,30 @@ describe('CustomerAppNotifications', () => {
     expect(screen.getByText('40')).toBeInTheDocument()
     await userEvent.click(screen.getByText('Ready for collection'))
     await waitFor(() => expect(markRead).toHaveBeenCalledWith(UNREAD.id))
+  })
+
+  it('a notice about a page of the app opens that page, read or not', async () => {
+    const markRead = vi.fn().mockResolvedValue({})
+    const ask = { ...UNREAD, title: 'How was your visit?', link: '/customer-app/orders' }
+    live.api = {
+      list: vi.fn().mockResolvedValue({
+        notifications: [ask, { ...ask, id: '01ARZ3NDEKTSV4RRFFQ69G5FAW', title: 'Read already', read: true }],
+        total: 2, unread: 1, pushDelivery: false,
+      }),
+      markRead,
+      markAllRead: vi.fn(),
+    }
+    renderWithProviders(
+      <Routes>
+        <Route path="/" element={<CustomerAppNotifications />} />
+        <Route path="/customer-app/orders" element={<p>Invoices page</p>} />
+      </Routes>,
+      { role: 'customer' },
+    )
+    expect(await screen.findByRole('button', { name: /Read already/ })).toBeInTheDocument()
+    await userEvent.click(screen.getByText('How was your visit?'))
+    expect(await screen.findByText('Invoices page')).toBeInTheDocument()
+    expect(markRead).toHaveBeenCalledWith(UNREAD.id)
   })
 
   it('marks all read', async () => {

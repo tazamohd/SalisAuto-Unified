@@ -1,3 +1,4 @@
+import { CustomerOwnPortal } from '@/components/shell/CustomerOwnPortal'
 import { Link } from 'react-router'
 import { MobilePageHeader } from '@/components/shell/MobileShell'
 import { PageHeader } from '@/components/ui/PageHeader'
@@ -8,11 +9,13 @@ import { PlateTag } from '@/components/ui/PlateTag'
 import { MonoId } from '@/components/ui/MonoId'
 import { StageProgressBar } from '@/components/ui/StageProgressBar'
 import { Icon } from '@/components/ui/Icon'
-import { Money, parseSar } from '@/components/ui/Money'
+import { MaybeHiddenMoney, Money, parseSar } from '@/components/ui/Money'
 import { StatusBadge } from '@/components/ui/Badge'
 import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
+import { invoiceIsLate } from '@/screens/finance/invoice-status'
+import { InvoiceStatusBadge } from '@/screens/registry/badges'
 import { useCollection } from '@/data/useCollection'
 import { railIndexFor, type JobRow } from '@/screens/workshop/stages'
 import {
@@ -31,8 +34,9 @@ import {
  *
  *  Self-scope does the filtering: a customer principal reads their records and
  *  nothing else, because the server's RLS says so — this screen never trims a
- *  list by identity itself. Staff roles holding `portalcustomer: v` see the
- *  same screen over the rows their own scope returns.
+ *  list by identity itself. Staff roles holding `portalcustomer: v` have a
+ *  wider scope, so `CustomerOwnPortal` tells them whose portal this is and
+ *  nothing is read.
  *
  *  That was a description of intent rather than of behaviour until
  *  `server/drizzle/0014_customer_id_link.sql`. The `self` scope narrowed by
@@ -50,6 +54,14 @@ import {
  *  affordance returns when the server grows a customer-approval path (recorded
  *  in the tranche report). */
 export function CustomerPortal() {
+  return (
+    <CustomerOwnPortal>
+      <CustomerPortalRecords />
+    </CustomerOwnPortal>
+  )
+}
+
+function CustomerPortalRecords() {
   const { t } = usePreferences()
   const { userName } = useSession()
   const isMobile = useIsMobile()
@@ -61,7 +73,7 @@ export function CustomerPortal() {
   const estimates = useCollection('estimates')
 
   const jobRows = (jobs.data ?? []) as readonly JobRow[]
-  const active = jobRows.find(isInProgress) ?? jobRows.find((row) => !isDone(row))
+  const active = jobRows.find(isInProgress) ?? jobRows.find((row) => !isDone(row) && row.st !== 'cancelled')
 
   /* "Pending" for a customer is an estimate that has been *sent* to them and
    * not yet approved — the vocabulary the estimates collection actually uses. */
@@ -132,8 +144,9 @@ export function CustomerPortal() {
             </p>
           </div>
           <div className={isMobile ? 'contents' : 'flex flex-col items-end gap-1'}>
-            <Money
-              sar={pending.totalHalalas !== undefined ? pending.totalHalalas / 100 : parseSar(pending.amount)}
+            <MaybeHiddenMoney
+              halalas={pending.totalHalalas}
+              amount={pending.amount}
               className="text-sm font-extrabold text-heading"
             />
             <span className={isMobile ? 'w-full text-xs text-muted' : 'text-xs text-muted'}>
@@ -308,9 +321,8 @@ export function CustomerPortal() {
                     <span className="text-xs font-semibold text-orange-ink">
                       {t('Balance')} <Money sar={balance} bare className="text-xs" />
                     </span>
-                  ) : (
-                    <StatusBadge value={invoice.status} label={t(invoice.status)} />
-                  )}
+                  ) : null}
+                  <InvoiceStatusBadge value={invoice.status} late={invoiceIsLate(invoice)} />
                 </span>
               </li>
             )

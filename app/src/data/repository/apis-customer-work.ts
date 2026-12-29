@@ -9,6 +9,7 @@ export interface CustomerWorkInvoice {
   id: string
   code: string
   status: string
+  overdue: boolean
   totalHalalas: number
   paidHalalas: number
   balanceHalalas: number
@@ -93,8 +94,8 @@ export interface CustomerWorkApi {
   /** A fresh approval link for the customer's own estimate; `path` is an
    *  app-relative route including the one-time token. */
   openApproval(jobCardId: string): Promise<{ path: string; expiresAt: string }>
-  /** Whether card payment is offered, and the customer's recent payments. */
-  cardPayments(): Promise<{ online: { available: boolean; mock: boolean }; rows: CustomerCardPayment[] }>
+  /** Which invoices can be paid by card now, and the customer's recent payments. */
+  cardPayments(): Promise<{ online: { available: boolean; mock: boolean; invoiceIds: string[] }; rows: CustomerCardPayment[] }>
   /** Opens or resumes a checkout for the whole balance; the amount is the
    *  server's. `redirectUrl` is null when an earlier one was already settled. */
   startCardPayment(invoiceId: string): Promise<{ payment: CustomerCardPayment; redirectUrl: string | null }>

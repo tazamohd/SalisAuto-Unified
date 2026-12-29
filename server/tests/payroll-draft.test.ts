@@ -15,8 +15,9 @@
  *   - the roster: exactly the active employees, each with one line at their
  *     own salary, and nobody else — an employee on leave or terminated is not
  *     paid, and one who joins the roster is;
- *   - the totals: a draft run's totals stay at zero, and posting freezes them
- *     from the lines;
+ *   - the totals: a draft run's stored columns stay at zero, a read shows the
+ *     sums of its live lines instead (null for a role hidden from pay), and
+ *     posting freezes the same figures onto the row;
  *   - the refusals: a posted run, a run that already carries lines, a role
  *     without the edit grant, and another tenant's run;
  *   - the boundary: the roster is read in the caller's tenant, so another
@@ -102,7 +103,7 @@ describe('drafting a payroll run', () => {
     const roster = (await employees()).filter((employee) => employee.status === 'active')
     expect(roster.length).toBeGreaterThan(0)
 
-    const run = await draftRun('2032-01')
+    const run = await draftRun('2022-01')
     expectStatus(await api('hr').post('/api/v1/payroll/runs/:id/draft', { id: run._id }), 200)
 
     const lines = await linesOf(run._id)
@@ -127,7 +128,7 @@ describe('drafting a payroll run', () => {
     const notActive = (await employees()).filter((employee) => employee.status !== 'active')
     expect(notActive.length).toBeGreaterThan(0)
 
-    const run = await draftRun('2032-02')
+    const run = await draftRun('2022-02')
     expectStatus(await api('hr').post('/api/v1/payroll/runs/:id/draft', { id: run._id }), 200)
 
     const drafted = (await linesOf(run._id)).map((line) => line.employeeId)
@@ -145,7 +146,7 @@ describe('drafting a payroll run', () => {
       201,
     ) as { _id: string }
 
-    const run = await draftRun('2032-03')
+    const run = await draftRun('2022-03')
     expectStatus(await api('hr').post('/api/v1/payroll/runs/:id/draft', { id: run._id }), 200)
     const line = (await linesOf(run._id)).find((candidate) => candidate.employeeId === hired._id)
     expect(line, 'the new employee is drafted').toBeDefined()
@@ -157,26 +158,65 @@ describe('drafting a payroll run', () => {
       await api('hr').patch('/api/v1/employees/:id', { id: hired._id }, { status: 'terminated' }),
       200,
     )
-    const next = await draftRun('2032-04')
+    const next = await draftRun('2022-04')
     expectStatus(await api('hr').post('/api/v1/payroll/runs/:id/draft', { id: next._id }), 200)
     expect((await linesOf(next._id)).map((candidate) => candidate.employeeId)).not.toContain(hired._id)
   })
 
-  it('leaves the run\'s totals at zero and freezes them from the lines when it is posted', async () => {
+  it('keeps the stored totals at zero while draft, reads its lines\' sums, and freezes them on posting', async () => {
     const roster = (await employees()).filter((employee) => employee.status === 'active')
-    const run = await draftRun('2032-05')
+    const run = await draftRun('2022-05')
     expectStatus(await api('hr').post('/api/v1/payroll/runs/:id/draft', { id: run._id }), 200)
 
-    /* The totals are frozen from the lines when the run is posted, not
-     * written by the draft. */
+    const expected = roster.reduce((sum, employee) => sum + (employee.salaryHalalas ?? 0), 0)
+
+    /* The draft writes lines, not totals: the stored columns stay zero until
+     * posting writes the freeze. Read straight from the table. */
+    const admin = postgres(harness.env.DATABASE_ADMIN_URL ?? harness.env.DATABASE_URL, { max: 1, onnotice: () => {} })
+    try {
+      const [stored] = await admin<{ gross_halalas: string; net_halalas: string }[]>`
+        select gross_halalas, net_halalas from payroll_runs where id = ${run._id}`
+      expect(Number(stored!.gross_halalas)).toBe(0)
+      expect(Number(stored!.net_halalas)).toBe(0)
+    } finally {
+      await admin.end()
+    }
+
+    /* Read through the API, a draft's totals are the sums of its live lines —
+     * on the record and in the list of runs alike. */
     expect(expectStatus(await api('hr').get('/api/v1/payroll/runs/:id', { id: run._id }), 200)).toMatchObject({
       status: 'draft',
-      grossPayHalalas: 0,
-      netPayHalalas: 0,
+      grossPayHalalas: expected,
+      allowancesHalalas: 0,
+      deductionsHalalas: 0,
+      netPayHalalas: expected,
+    })
+    const listed = expectStatus(
+      await api('hr').get('/api/v1/payroll/runs', undefined, { query: { pageSize: 100 } }),
+      200,
+    ).rows as RunRow[]
+    expect(listed.find((row) => row._id === run._id)).toMatchObject({
+      status: 'draft',
+      grossPayHalalas: expected,
+      netPayHalalas: expected,
     })
 
-    const expected = roster.reduce((sum, employee) => sum + (employee.salaryHalalas ?? 0), 0)
-    expect(expectStatus(await api('hr').post('/api/v1/payroll/runs/:id/post', { id: run._id }), 200)).toMatchObject({
+    /* A role the salary rule hides pay from gets null for the summed totals,
+     * never zero and never the figure. */
+    expect(expectStatus(await api('manager').get('/api/v1/payroll/runs/:id', { id: run._id }), 200)).toMatchObject({
+      status: 'draft',
+      grossPay: null,
+      grossPayHalalas: null,
+      allowances: null,
+      allowancesHalalas: null,
+      deductions: null,
+      deductionsHalalas: null,
+      netPay: null,
+      netPayHalalas: null,
+    })
+
+    /* Posting freezes the same totals onto the row. */
+    expect(expectStatus(await api('owner').post('/api/v1/payroll/runs/:id/post', { id: run._id }), 200)).toMatchObject({
       status: 'posted',
       grossPayHalalas: expected,
       netPayHalalas: expected,
@@ -184,14 +224,14 @@ describe('drafting a payroll run', () => {
   })
 
   it('refuses a posted run', async () => {
-    const run = await draftRun('2032-06')
+    const run = await draftRun('2022-06')
     expectStatus(await api('hr').post('/api/v1/payroll/runs/:id/draft', { id: run._id }), 200)
-    expectStatus(await api('hr').post('/api/v1/payroll/runs/:id/post', { id: run._id }), 200)
+    expectStatus(await api('owner').post('/api/v1/payroll/runs/:id/post', { id: run._id }), 200)
     expectStatus(await api('hr').post('/api/v1/payroll/runs/:id/draft', { id: run._id }), 409)
   })
 
   it('refuses a run that already carries lines', async () => {
-    const run = await draftRun('2032-07')
+    const run = await draftRun('2022-07')
     expectStatus(await api('hr').post('/api/v1/payroll/runs/:id/draft', { id: run._id }), 200)
     expectStatus(await api('hr').post('/api/v1/payroll/runs/:id/draft', { id: run._id }), 409)
 
@@ -202,13 +242,13 @@ describe('drafting a payroll run', () => {
   })
 
   it('refuses a role without the edit grant, and drafts nothing', async () => {
-    const run = await draftRun('2032-08')
+    const run = await draftRun('2022-08')
     expectStatus(await api('technician').post('/api/v1/payroll/runs/:id/draft', { id: run._id }), 403)
     expect(await linesOf(run._id)).toHaveLength(0)
   })
 
   it('answers 404 for another tenant\'s run, and that tenant sees no line', async () => {
-    const run = await draftRun('2032-09')
+    const run = await draftRun('2022-09')
     expectStatus(await api('hr').post('/api/v1/payroll/runs/:id/draft', { id: run._id }), 200)
 
     expectStatus(await api('owner', OTHER).post('/api/v1/payroll/runs/:id/draft', { id: run._id }), 404)
@@ -216,7 +256,7 @@ describe('drafting a payroll run', () => {
   })
 
   it('audits the draft', async () => {
-    const run = await draftRun('2032-10')
+    const run = await draftRun('2022-10')
     expectStatus(await api('hr').post('/api/v1/payroll/runs/:id/draft', { id: run._id }), 200)
 
     const trail = await auditFor(api('owner'), run._id, 'draft')
@@ -233,9 +273,9 @@ describe('drafting a payroll run', () => {
       await admin`update employees set branch_id = ${SEED.secondBranchId} where id = ${moved._id}`
 
       /* HR signs in at the main branch, so the run itself belongs to it. */
-      const drafted = await draftRun('2032-11')
+      const drafted = await draftRun('2022-11')
       expectStatus(await api('hr').post('/api/v1/payroll/runs/:id/draft', { id: drafted._id }), 200)
-      const manual = await draftRun('2032-12')
+      const manual = await draftRun('2022-12')
       expectStatus(
         await api('hr').post('/api/v1/payroll/lines', undefined, {
           payrollRunId: manual._id,
@@ -260,7 +300,7 @@ describe('drafting a payroll run', () => {
   })
 
   it('refuses a draft or a posting by an account that sees one branch only', async () => {
-    const run = await draftRun('2033-01')
+    const run = await draftRun('2023-01')
     const principal: Principal = {
       userId: 'branch-hr',
       orgId: SEED.orgId,

@@ -440,6 +440,7 @@ describe('MM-06: utilisation and the SLA, measured from the records', () => {
       url: '/api/v1/vehicles',
       ...json(owner, {
         plate: 'MEAS-1001',
+        plateOther: true,
         makeModel: 'Toyota Hilux 2023',
         customerId,
       }),

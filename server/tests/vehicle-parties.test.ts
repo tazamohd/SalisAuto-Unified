@@ -123,7 +123,7 @@ beforeAll(async () => {
   vehicleA = (
     await created(
       await req('POST', '/vehicles', owner, {
-        plate: 'VPX 1001',
+        plate: 'VXX 1001',
         makeModel: 'Toyota Camry 2022',
         customerId: customerA.id,
       }),
@@ -149,7 +149,7 @@ describe('roles are independent', () => {
   it('a vehicle holds owner, driver and payer as three different parties', async () => {
     const vehicle = (
       await created(
-        await req('POST', '/vehicles', owner, { plate: 'VPX 2002', makeModel: 'Nissan Patrol 2021', customerId: customerA.id }),
+        await req('POST', '/vehicles', owner, { plate: 'VXX 2002', makeModel: 'Nissan Patrol 2021', customerId: customerA.id }),
       )
     )._id as string
 
@@ -169,7 +169,7 @@ describe('roles are independent', () => {
   it('one party holds several roles at once', async () => {
     const vehicle = (
       await created(
-        await req('POST', '/vehicles', owner, { plate: 'VPX 3003', makeModel: 'Kia Rio 2020', customerId: customerA.id }),
+        await req('POST', '/vehicles', owner, { plate: 'VXX 3003', makeModel: 'Kia Rio 2020', customerId: customerA.id }),
       )
     )._id as string
     await created(await addParty({ vehicleId: vehicle, role: 'beneficiary', partyType: 'customer', partyId: customerA.id }))
@@ -183,14 +183,14 @@ describe('roles are independent', () => {
     const rows = await listParties(
       (
         await created(
-          await req('POST', '/vehicles', owner, { plate: 'VPX 3103', makeModel: 'Mazda 3 2019', customerId: customerA.id }),
+          await req('POST', '/vehicles', owner, { plate: 'VXX 3103', makeModel: 'Mazda 3 2019', customerId: customerA.id }),
         )
       )._id as string,
     )
     expect(rows).toHaveLength(0)
     const vehicle = (
       await created(
-        await req('POST', '/vehicles', owner, { plate: 'VPX 3203', makeModel: 'Mazda 6 2019', customerId: customerA.id }),
+        await req('POST', '/vehicles', owner, { plate: 'VXX 3203', makeModel: 'Mazda 6 2019', customerId: customerA.id }),
       )
     )._id as string
     const party = (await created(
@@ -210,7 +210,7 @@ describe('the pairing index', () => {
   it('refuses the identical (vehicle, role, party) pairing twice while live', async () => {
     const vehicle = (
       await created(
-        await req('POST', '/vehicles', owner, { plate: 'VPX 4004', makeModel: 'Ford Taurus 2018', customerId: customerA.id }),
+        await req('POST', '/vehicles', owner, { plate: 'VXX 4004', makeModel: 'Ford Taurus 2018', customerId: customerA.id }),
       )
     )._id as string
     const columns: Record<string, string | boolean> = {
@@ -253,7 +253,7 @@ describe('the responsible payer flows to the job card and the invoice', () => {
   }
 
   it('bills the legal owner when no customer is named', async () => {
-    const vehicle = await newVehicle('VPX 5005', customerA.id)
+    const vehicle = await newVehicle('VXX 5005', customerA.id)
     await created(await addParty({ vehicleId: vehicle, role: 'legal_owner', partyType: 'customer', partyId: customerA.id }))
 
     const job = await created(
@@ -282,7 +282,7 @@ describe('the responsible payer flows to the job card and the invoice', () => {
   })
 
   it('the responsible payer wins over the owner', async () => {
-    const vehicle = await newVehicle('VPX 6006', customerA.id)
+    const vehicle = await newVehicle('VXX 6006', customerA.id)
     await created(await addParty({ vehicleId: vehicle, role: 'legal_owner', partyType: 'customer', partyId: customerA.id }))
     await created(await addParty({ vehicleId: vehicle, role: 'responsible_payer', partyType: 'customer', partyId: customerB.id }))
 
@@ -301,7 +301,7 @@ describe('the responsible payer flows to the job card and the invoice', () => {
   it('bills the owner of record when the vehicle has no payer or owner role', async () => {
     /* `POST /vehicles` writes no party row, so a car registered after 0109's
      * backfill names its owner only on `vehicles.customer_id`. */
-    const vehicle = await newVehicle('VPX 5105', customerA.id)
+    const vehicle = await newVehicle('VXX 5105', customerA.id)
     expect(await listParties(vehicle)).toHaveLength(0)
 
     const job = await created(
@@ -328,7 +328,7 @@ describe('the responsible payer flows to the job card and the invoice', () => {
   })
 
   it('a recorded payer still wins over the owner of record', async () => {
-    const vehicle = await newVehicle('VPX 5205', customerA.id)
+    const vehicle = await newVehicle('VXX 5205', customerA.id)
     await created(await addParty({ vehicleId: vehicle, role: 'responsible_payer', partyType: 'customer', partyId: customerB.id }))
     const job = await created(
       await req('POST', '/jobs', owner, {
@@ -343,7 +343,7 @@ describe('the responsible payer flows to the job card and the invoice', () => {
   })
 
   it('an ended owner role is not overridden by the owner of record', async () => {
-    const vehicle = await newVehicle('VPX 5305', customerA.id)
+    const vehicle = await newVehicle('VXX 5305', customerA.id)
     await created(
       await addParty({ vehicleId: vehicle, role: 'legal_owner', partyType: 'customer', partyId: customerA.id, active: false }),
     )
@@ -360,7 +360,10 @@ describe('the responsible payer flows to the job card and the invoice', () => {
   })
 
   it('a vehicle with no owner of record leaves the card as sent', async () => {
-    const vehicle = await newVehicle('VPX 5405')
+    /* Saved before staff were asked for an owner (audit C7). */
+    const vehicle = ulid()
+    await dbRows(sql`insert into vehicles (id, org_id, branch_id, plate, make_model)
+                     values (${vehicle}, ${SEED.orgId}, ${SEED.mainBranchId}, 'VXX 5405', 'Honda Accord 2023')`)
     const job = await created(
       await req('POST', '/jobs', owner, {
         customerName: 'placeholder',
@@ -374,7 +377,7 @@ describe('the responsible payer flows to the job card and the invoice', () => {
   })
 
   it('a named customer is never overridden', async () => {
-    const vehicle = await newVehicle('VPX 7007', customerA.id)
+    const vehicle = await newVehicle('VXX 7007', customerA.id)
     await created(await addParty({ vehicleId: vehicle, role: 'responsible_payer', partyType: 'customer', partyId: customerB.id }))
     const job = await created(
       await req('POST', '/jobs', owner, {
@@ -405,8 +408,8 @@ describe('the owner backfill keeps existing owners', () => {
   }
 
   it('creates one legal_owner party per owned vehicle, none for the rest, and leaves the vehicle untouched', async () => {
-    await insertPreExistingVehicle(ownedId, 'VPX 8008', customerA.id)
-    await insertPreExistingVehicle(ownerlessId, 'VPX 9009', null)
+    await insertPreExistingVehicle(ownedId, 'VXX 8008', customerA.id)
+    await insertPreExistingVehicle(ownerlessId, 'VXX 9009', null)
 
     await runOwnerBackfill()
 
@@ -428,7 +431,7 @@ describe('the owner backfill keeps existing owners', () => {
 
     // No data loss: the vehicle row is exactly as it was.
     const veh = await dbRows(sql`select customer_id, owner_name, plate from vehicles where id = ${ownedId}`)
-    expect(veh[0]).toMatchObject({ customer_id: customerA.id, owner_name: 'Owner Party A', plate: 'VPX 8008' })
+    expect(veh[0]).toMatchObject({ customer_id: customerA.id, owner_name: 'Owner Party A', plate: 'VXX 8008' })
   })
 
   it('is idempotent — a re-run adds nothing', async () => {

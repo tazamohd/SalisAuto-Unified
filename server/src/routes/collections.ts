@@ -339,7 +339,7 @@ function registerOne(app: FastifyInstance, deps: RouteDeps, def: CollectionDef):
       const principal = principalOf(request)
       requireCollectionPermission(principal, def, 'c')
       const elsewhere = CUSTOMER_CREATES_ELSEWHERE[def.key]
-      if (elsewhere && principal.scope === 'self') throw forbidden(elsewhere.en, elsewhere)
+      if (elsewhere && principal.scope === 'self') throw forbidden(elsewhere)
       blockedWhileImpersonating(principal)
       const parsed = collections.validateCreate(writer, request.body)
 
@@ -373,7 +373,7 @@ function registerOne(app: FastifyInstance, deps: RouteDeps, def: CollectionDef):
 
   app.patch(`${base}/:id`, async (request) => {
     const principal = principalOf(request)
-    requireCollectionPermission(principal, def, 'e')
+    if (!def.mayPatch?.(principal, request.body)) requireCollectionPermission(principal, def, 'e')
     blockedWhileImpersonating(principal)
     const parsed = collections.validatePatch(writer, request.body)
     const { id } = request.params as { id: string }

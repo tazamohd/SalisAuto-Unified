@@ -8,8 +8,8 @@
  */
 import type { FastifyInstance } from 'fastify'
 import { z } from 'zod'
-import { jobAssignBody, jobPriority, jobService, jobTransitionBody } from '@salis/contract'
-import { mayCloseJobByHand } from '@salis/contract/rules'
+import { jobAssignBody, jobCancelBody, jobPriority, jobService, jobTransitionBody } from '@salis/contract'
+import { JOB_CANCEL_GRANT, mayCloseJobByHand } from '@salis/contract/rules'
 import { withTenant } from '../db/tenant'
 import { badRequest, forbidden } from '../http/errors'
 import { recordTrigger } from '../ai/triggers'
@@ -24,7 +24,9 @@ import { events } from '../notifications/events'
 import { announceServiceMove } from '../notifications/service-moves'
 import { offerAssignment } from '../modules/workshop/job-assignment.service'
 import { STATUS_FOR_STAGE, checkJobStageGates, moveJobStage } from '../modules/stage-gates/stage-gates.service'
+import { cancelJob, readCancellation } from '../modules/workshop/job-cancel.service'
 import * as workshop from '../modules/workshop/workshop.service'
+import { assertMayPromiseTime } from '../modules/workshop/own-work'
 import type { WorkshopFlow } from '../modules/workshop/workshop.service'
 
 function def() {
@@ -119,10 +121,14 @@ export function registerWorkshopRoutes(app: FastifyInstance, deps: RouteDeps): v
     } else {
       requirePermission(principal, 'jobcards', parsed.data.to === 'delivery' || parsed.data.to === 'closed' ? 'a' : 'e')
     }
+    if (parsed.data.intake?.promisedAt !== undefined) assertMayPromiseTime(principal)
     /* And only advisors and managers (and the owner) close by hand: the QC
      * inspector holds `a` to pass QC, not to sign the job off. */
     if (parsed.data.to === 'closed' && !mayCloseJobByHand(principal.role)) {
-      throw forbidden('Only an advisor or a manager can close a job card by hand.')
+      throw forbidden({
+        en: 'Only an advisor or a manager can close a job card by hand.',
+        ar: 'لا يغلق بطاقة العمل يدويًا إلا مستشار خدمة أو مدير.',
+      })
     }
     const { id } = request.params as { id: string }
 
@@ -135,7 +141,7 @@ export function registerWorkshopRoutes(app: FastifyInstance, deps: RouteDeps): v
         tx,
         principal,
         id,
-        { to: parsed.data.to, reason: parsed.data.reason, intake: parsed.data.intake },
+        { to: parsed.data.to, reason: parsed.data.reason, intake: parsed.data.intake, exception: parsed.data.exception },
         workshopFlow,
         metaOf(request),
       )
@@ -166,6 +172,40 @@ export function registerWorkshopRoutes(app: FastifyInstance, deps: RouteDeps): v
       )
     }
     return presentRow(def(), principal, moved.after as Record<string, unknown>)
+  })
+
+  /** `POST /jobs/:id/cancel` — withdraws a card opened by mistake, with a
+   *  reason. `jobcards:d`, the grant that already removes a card: cancelling
+   *  takes it off the floor as finally as deleting it, and leaves the record. */
+  app.post('/jobs/:id/cancel', async (request) => {
+    const principal = principalOf(request)
+    requirePermission(principal, JOB_CANCEL_GRANT.module, JOB_CANCEL_GRANT.action)
+    const parsed = jobCancelBody.safeParse(request.body)
+    if (!parsed.success) {
+      const issue = parsed.error.issues[0]
+      throw badRequest(issue?.message ?? 'Expected { reason }.', issue?.path.join('.') || 'reason')
+    }
+    const { id } = request.params as { id: string }
+    const after = await withTenant(deps.db, principal, (tx) =>
+      cancelJob(tx, principal, id, parsed.data.reason, metaOf(request)),
+    )
+    return presentRow(def(), principal, after as Record<string, unknown>)
+  })
+
+  /** `GET /jobs/:id/cancellation` — the reason, who and when, for the staff who
+   *  can see the card. The reason is the workshop's own note, so a customer or
+   *  a supplier is refused. */
+  app.get('/jobs/:id/cancellation', async (request) => {
+    const principal = principalOf(request)
+    if (principal.scope === 'self' || principal.scope === 'external') {
+      throw forbidden({
+        en: 'The reason a job card was cancelled is read by workshop staff.',
+        ar: 'سبب إلغاء بطاقة العمل متاح لموظفي الورشة فقط.',
+      })
+    }
+    requirePermission(principal, 'jobcards', 'v')
+    const { id } = request.params as { id: string }
+    return withTenant(deps.db, principal, (tx) => readCancellation(tx, id))
   })
 
   /** `POST /jobs/:id/assign` — the technician, and (CC-02) the expected
@@ -208,7 +248,10 @@ export function registerWorkshopRoutes(app: FastifyInstance, deps: RouteDeps): v
   app.get('/workshop/check-in-policy', async (request) => {
     const principal = principalOf(request)
     if (principal.scope === 'self' || principal.scope === 'external') {
-      throw forbidden('Workshop check-in policy is read by workshop staff.')
+      throw forbidden({
+        en: 'Workshop check-in policy is read by workshop staff.',
+        ar: 'سياسة استقبال المركبات في الورشة متاحة لموظفي الورشة فقط.',
+      })
     }
     requirePermission(principal, 'jobcards', 'v')
 

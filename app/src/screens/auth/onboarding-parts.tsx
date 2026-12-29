@@ -37,7 +37,8 @@ export function saveFailureKey(error: unknown): string {
 /** The stepper. Done steps are a blue disc with a check and can be revisited;
  *  the current one is orange with `aria-current="step"`; later ones are a
  *  numbered chip. Never told by colour alone — the check, the number and the
- *  label carry it too. Compact on a phone: one bar per step. */
+ *  label carry it too. Compact on a phone, on the navy header: a bar and the
+ *  step's name. */
 export function SetupStepper({ step, compact, onPick }: { step: number; compact: boolean; onPick: (index: number) => void }) {
   const { t } = usePreferences()
   return (
@@ -55,23 +56,28 @@ export function SetupStepper({ step, compact, onPick }: { step: number; compact:
               onClick={() => onPick(index)}
               aria-label={compact ? `${t('Step')} ${index + 1} ${t('of')} ${STEPS.length}: ${t(item.en)}` : undefined}
               className={cn(
-                'flex w-full items-center gap-3 rounded-lg border text-start font-ui disabled:cursor-default',
-                compact ? 'min-h-11 flex-col justify-center border-transparent bg-transparent px-0 py-1' : 'min-h-14 px-3 py-2',
+                'flex w-full items-center rounded-lg border text-start font-ui disabled:cursor-default',
+                compact ? 'min-h-11 flex-col items-stretch gap-1.5 border-transparent bg-transparent px-0 pb-1 pt-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-salis-bright' : 'min-h-14 gap-3 px-3 py-2',
                 !compact && state === 'current' ? 'border-border bg-card text-heading' : 'border-transparent bg-transparent',
                 !compact && state === 'done' && 'text-body',
                 !compact && state === 'future' && 'text-muted'
               )}
             >
               {compact ? (
-                <span
-                  aria-hidden
-                  className={cn(
-                    'h-1.5 w-full rounded-full',
-                    state === 'done' && 'bg-salis-blue',
-                    state === 'current' && 'bg-salis-orange',
-                    state === 'future' && 'bg-chip'
-                  )}
-                />
+                <>
+                  <span
+                    aria-hidden
+                    className={cn(
+                      'h-1 w-full rounded-full',
+                      state === 'done' && 'bg-salis-blue',
+                      state === 'current' && 'bg-salis-orange',
+                      state === 'future' && 'bg-navy-line'
+                    )}
+                  />
+                  <span aria-hidden className={cn('text-[11px] font-semibold leading-4', state === 'current' ? 'text-on-navy' : 'text-on-navy-idle')}>
+                    {t(item.en)}
+                  </span>
+                </>
               ) : (
                 <>
                   <span
@@ -87,7 +93,7 @@ export function SetupStepper({ step, compact, onPick }: { step: number; compact:
                   </span>
                   <span className="flex flex-col">
                     <span className="text-sm font-semibold">{t(item.en)}</span>
-                    <EnglishPair text={item.en} />
+                    <EnglishPair text={item.en} className="text-end" />
                     <span className="sr-only">{`${t('Step')} ${index + 1} ${t('of')} ${STEPS.length}`}</span>
                   </span>
                 </>
@@ -103,36 +109,63 @@ export function SetupStepper({ step, compact, onPick }: { step: number; compact:
 export const MIN_BAYS = 1
 export const MAX_BAYS = 20
 
-/** The board's bay count: − and + around a left-to-right figure, with one
+/** `min` is how many bays the workshop already has: this step adds bays and
+ *  never removes one, so the count cannot go below it. Registration creates
+ *  five starter bays, so a new workshop starts there.
+ *
+ *  The board's bay count: − and + around a left-to-right figure, with one
  *  chip per bay so the number reads as bays rather than a bare digit. */
-export function BayStepper({ value, onChange }: { value: number; onChange: (next: number) => void }) {
+export function BayStepper({
+  value,
+  min = 0,
+  compact = false,
+  onChange,
+}: {
+  value: number
+  min?: number
+  /** On a phone the count sits beside its label and the chips are left out. */
+  compact?: boolean
+  onChange: (next: number) => void
+}) {
   const { t } = usePreferences()
   const button =
     'inline-flex h-11 w-11 items-center justify-center rounded-lg border border-border bg-card text-heading hover:bg-blue-tint disabled:cursor-not-allowed disabled:bg-chip disabled:text-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-salis-blue'
   return (
     <div role="group" aria-labelledby="ob-bays-label" className="flex flex-col gap-2">
-      <span id="ob-bays-label" className="text-sm font-semibold leading-5 text-heading">
-        {t('Service Bays')}
-      </span>
-      <span className="flex items-center gap-3">
-        <button type="button" className={button} aria-label={t('Fewer bays')} disabled={value <= MIN_BAYS} onClick={() => onChange(value - 1)}>
-          <Icon name="Minus" size={18} aria-hidden />
-        </button>
-        <output id="ob-bays" aria-live="polite" dir="ltr" className="min-w-10 text-center font-mono text-xl font-semibold text-heading">
-          {value}
-        </output>
-        <button type="button" className={button} aria-label={t('More bays')} disabled={value >= MAX_BAYS} onClick={() => onChange(value + 1)}>
-          <Icon name="Plus" size={18} aria-hidden />
-        </button>
-      </span>
-      <span aria-hidden className="flex flex-wrap gap-1.5">
-        {Array.from({ length: value }, (_, index) => (
-          <span key={index} className="rounded-md bg-blue-tint px-2 py-1 text-xs font-semibold text-salis-blue-ink">
-            {t('Bay')} <span dir="ltr">{index + 1}</span>
+      <div className={cn('flex gap-2', compact ? 'items-center justify-between gap-3 rounded-xl border border-border bg-card px-3.5 py-3' : 'flex-col')}>
+        <span className="flex flex-col">
+          <span id="ob-bays-label" className="text-sm font-semibold leading-5 text-heading">
+            {t('Service Bays')}
           </span>
-        ))}
-      </span>
+          <EnglishPair text="Service bays" className="text-end" />
+        </span>
+        <span className="flex items-center gap-3">
+          <button type="button" className={button} aria-label={t('Fewer bays')} disabled={value <= Math.max(min, MIN_BAYS)} onClick={() => onChange(value - 1)}>
+            <Icon name="Minus" size={18} aria-hidden />
+          </button>
+          <output id="ob-bays" aria-live="polite" dir="ltr" className="min-w-10 text-center font-mono text-xl font-semibold text-heading">
+            {value}
+          </output>
+          <button type="button" className={button} aria-label={t('More bays')} disabled={value >= MAX_BAYS} onClick={() => onChange(value + 1)}>
+            <Icon name="Plus" size={18} aria-hidden />
+          </button>
+        </span>
+      </div>
+      {compact ? null : (
+        <span aria-hidden className="flex flex-wrap gap-1.5">
+          {Array.from({ length: value }, (_, index) => (
+            <span key={index} className="rounded-md bg-blue-tint px-2 py-1 text-xs font-semibold text-salis-blue-ink">
+              {t('Bay')} <span dir="ltr">{index + 1}</span>
+            </span>
+          ))}
+        </span>
+      )}
       <span className="text-xs text-muted">{t('How many cars can be worked on at once.')}</span>
+      {min >= MIN_BAYS ? (
+        <span className="text-xs text-muted">
+          {t('Bays already set up')}: <span dir="ltr">{min}</span>. {t('To take one out of use, block it from Service Bays.')}
+        </span>
+      ) : null}
     </div>
   )
 }
@@ -213,8 +246,9 @@ export function LogoPicker({ enabled, names }: { enabled: boolean; names: { ar: 
       <label htmlFor="ob-logo" className="text-sm font-semibold leading-5 text-heading">
         {t('Workshop logo')}
       </label>
+      <EnglishPair text="Logo (optional) — shown on invoices" className="text-end" />
       <span className="flex flex-wrap items-center gap-3">
-        <span className="relative inline-flex h-11 items-center gap-2 rounded-lg border border-dashed border-border bg-card px-4 text-sm font-semibold text-salis-blue focus-within:ring-2 focus-within:ring-salis-blue">
+        <span className="relative inline-flex h-11 items-center gap-2 rounded-lg border border-dashed border-border bg-card px-4 text-sm font-semibold text-salis-blue-ink focus-within:ring-2 focus-within:ring-salis-blue">
           <Icon name="Upload" size={16} aria-hidden />
           {t('Upload an image')}
           <input

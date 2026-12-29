@@ -17,9 +17,14 @@ import { WorkflowStepper } from '@/components/ui/WorkflowStepper'
 import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { AccountingMenu } from '@/screens/accounting/AccountingMenu'
 import { InvoiceStatusBadge, paymentStateOf } from './Invoices'
+import { duplicateOfInvoice, invoiceIsLate } from './invoice-status'
+import { DraftDueDate } from './DraftDueDate'
+import { InvoiceBuyer } from './InvoiceBuyer'
+import { RejectedInvoice } from './RejectedInvoice'
 import { AccountPaymentStateChip } from '@/components/ui/AccountPaymentStateChip'
 import { PaymentStateChip } from '@/components/ui/PaymentStateChip'
 import { invoiceActionsFor, useInvoiceLifecycle } from './InvoiceActions'
+import { FullCreditNoteDialog } from './FullCreditNote'
 import { InvoiceQr } from './InvoiceQr'
 import type { PayableInvoice } from './RecordPaymentModal'
 import { NotAvailable } from '@/components/shell/NotAvailable'
@@ -52,6 +57,8 @@ interface InvoiceExtras {
   zatcaProfile?: string | null
   zatcaUuid?: string | null
   icv?: number | null
+  /** The due date as a calendar day; `due` is the same day drawn for reading. */
+  dueDate?: string | null
 }
 
 /** The status rail, from the invoice's own columns.
@@ -179,7 +186,11 @@ export function InvoiceDetail() {
   )
   const entries = (journal.data ?? []).filter((entry) => entry.ref === invoice?.id)
 
-  const { issue, cancel, busy } = useInvoiceLifecycle()
+  const { issue, cancel, busy, dialog: issueDialog } = useInvoiceLifecycle()
+  /* The full-credit-note dialog opened from this invoice's "Credit note"
+   * button, which credits what is still creditable on THIS invoice instead of
+   * sending the user to the credit-notes list to pick it again. */
+  const [crediting, setCrediting] = useState(false)
 
   if (isLoading) return <Loading label="Loading invoice..." />
 
@@ -214,16 +225,17 @@ export function InvoiceDetail() {
 
   const payable = invoice as unknown as PayableInvoice
   const allowed = invoiceActionsFor(payable, can)
-  const pending = busy === invoice.id
+  const pending = busy.has(invoice.id)
   /* ZATCA: the issue date is printed in both calendars (MASTER §9); it is
    * stored Gregorian and only the display converts. */
   const issuedAt = extras.issuedAt ?? null
   const issuedPair = issuedAt ? formatDualDate(issuedAt) : null
+  const duplicateOf = duplicateOfInvoice(invoice)
   const money = invoiceMoney(invoice)
   const qrCode = extras.qrCode ?? null
   const rail = invoiceRail({ ...extras, status: invoice.status, paidHalalas: money.paidHalalas })
   const issued = invoice.status !== 'draft' && invoice.status !== 'cancelled'
-  const mayCredit = issued && invoice.status !== 'credited' && canScreen('Refund-Management')
+  const mayCredit = issued && invoice.status !== 'credited' && invoice.status !== 'rejected' && canScreen('Refund-Management')
 
   /* Not a total — a check. Rounded the way the server rounds a subtotal so the
    * comparison cannot fail on a half-halala the server never had. */
@@ -242,6 +254,7 @@ export function InvoiceDetail() {
 
   return (
     <div className="flex max-w-[1280px] flex-col gap-5">
+      {issueDialog}
       <AccountingMenu active="customers" />
 
       {isMobile ? (
@@ -274,12 +287,33 @@ export function InvoiceDetail() {
             <Bilingual en="Tax invoice" ar="فاتورة ضريبية" inline />
             <span aria-hidden="true">·</span>
             <span>{invoice.cust}</span>
-            <InvoiceStatusBadge status={invoice.status} paymentState={paymentStateOf(invoice)} />
+            <InvoiceStatusBadge
+              status={invoice.status}
+              paymentState={paymentStateOf(invoice)}
+              late={invoiceIsLate(invoice)}
+              duplicateOf={duplicateOf}
+            />
           </p>
         </div>
       </div>
 
       {rail && !isMobile ? <WorkflowStepper stages={rail.stages} current={rail.current} /> : null}
+
+      {duplicateOf ? (
+        <Notice>
+          <span>
+            <Sentence
+              template={t('This invoice repeats {invoice}: both bill the same job card, so its sale is counted twice.')}
+              values={{
+                invoice: <MonoId id={duplicateOf} to={`/invoice-detail?id=${encodeURIComponent(duplicateOf)}`} />,
+              }}
+            />{' '}
+            {t('Correct it with a credit note for its full amount. Do not collect it.')}
+          </span>
+        </Notice>
+      ) : null}
+
+      {serverId ? <RejectedInvoice invoice={invoice} invoiceRef={serverId} /> : null}
 
       <div className="flex flex-wrap gap-2">
         <button
@@ -346,8 +380,12 @@ export function InvoiceDetail() {
                 * English date, and the server an ISO one. Either read as
                 * English on an Arabic page until it goes through here. */}
               <span dir="ltr" className="font-mono">{formatDate(invoice.due, language)}</span>
+              {allowed.issue && serverId && extras.dueDate ? (
+                <DraftDueDate invoiceRef={serverId} dueDate={extras.dueDate} />
+              ) : null}
             </KeyValue>
           </dl>
+          {serverId ? <InvoiceBuyer invoice={invoice} invoiceRef={serverId} editable={allowed.issue} /> : null}
           <NotAvailable
             title="The workshop letterhead and the vehicle are not available yet"
             reason="The invoice carries no workshop name, VAT or CR number, and no vehicle, so the board's header block is not drawn."
@@ -510,7 +548,12 @@ export function InvoiceDetail() {
           <Card className="flex flex-col gap-3 p-5">
             <Bilingual en="Payment" as="h2" inline className="m-0 font-display text-base font-bold text-heading" />
             <div className="flex items-center justify-between gap-2">
-              <InvoiceStatusBadge status={invoice.status} paymentState={paymentStateOf(invoice)} />
+              <InvoiceStatusBadge
+                status={invoice.status}
+                paymentState={paymentStateOf(invoice)}
+                late={invoiceIsLate(invoice)}
+                duplicateOf={duplicateOf}
+              />
               {money.fromServer ? (
                 <Money
                   sar={fromHalalas(money.balanceHalalas)}
@@ -536,9 +579,10 @@ export function InvoiceDetail() {
             </Button>
           ) : null}
           {/* An issued invoice is never edited: it is credited (ZATCA type
-           * 381) from the credit-note screen, which raises the note. */}
+           * 381). The button opens the full-credit-note dialog for this
+           * invoice; the credit-notes screen still lists and refunds notes. */}
           {mayCredit ? (
-            <Button variant="secondary" onClick={() => navigate('/refund-management')}>
+            <Button variant="secondary" onClick={() => setCrediting(true)}>
               <Icon name="FilePlus" size={15} />
               {t('Credit note')}
             </Button>
@@ -604,6 +648,15 @@ export function InvoiceDetail() {
         </div>
       </div>
 
+      {crediting ? (
+        <FullCreditNoteDialog
+          invoice={payable}
+          creditableHalalas={
+            money.fromServer ? Math.max(0, money.totalHalalas - (extras.creditedHalalas ?? 0)) : null
+          }
+          onClose={() => setCrediting(false)}
+        />
+      ) : null}
     </div>
   )
 }

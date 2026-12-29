@@ -244,14 +244,14 @@ describe('AutomatedReordering', () => {
     ],
   })
 
-  it('says the lead time is not configured and names the decision, rather than assuming one', async () => {
+  it('says the lead time is not configured, rather than assuming one', async () => {
     live.api = { reorderStatus: async () => status(false), evaluateReorder: async () => ({}) }
     const { AutomatedReordering } = await import('@/screens/parts/AutomatedReordering')
     renderWithProviders(<AutomatedReordering />, { role: 'procurement' })
 
     expect(await screen.findByText('Brake Pads (Front)')).toBeInTheDocument()
     expect(screen.getByText(/Lead time not configured/)).toBeInTheDocument()
-    expect(screen.getByText('(D-030)')).toBeInTheDocument()
+    expect(screen.queryByText(/D-0\d\d/)).toBeNull()
     expect(screen.getByText('PO-0001')).toBeInTheDocument()
     expect(screen.getByText(/drafts are never submitted, approved or ordered automatically/)).toBeInTheDocument()
   })

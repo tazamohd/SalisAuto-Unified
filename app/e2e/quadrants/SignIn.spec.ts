@@ -50,7 +50,7 @@ for (const [label, viewport] of [
         await expect(page.locator('form input[type="password"]')).toBeVisible()
         await expect(page.locator('form button[type="submit"]')).toBeVisible()
         await expect(page.locator('form a[href="/forgot-password"]')).toBeVisible()
-        await expect(page.locator('form a[href="/register"]')).toBeVisible()
+        await expect(page.locator('main a[href="/register"]')).toBeVisible()
         expect(await page.evaluate(() => document.documentElement.dir)).toBe(lang === 'ar' ? 'rtl' : 'ltr')
         expect(await page.evaluate(() => document.documentElement.classList.contains('dark'))).toBe(theme === 'dark')
         expect(await overflow(page)).toBeLessThanOrEqual(0)

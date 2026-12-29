@@ -17,21 +17,31 @@ import { writeAudit } from '../../audit/audit'
 import type { Database } from '../../db/client'
 import { applyTenantContext, systemPrincipal, type Principal, type Tx } from '../../db/tenant'
 import type { RequestMeta } from '../../http/context'
-import { badRequest, conflict, notFound, ruleViolated } from '../../http/errors'
+import { ApiError, badRequest, conflict, notFound, ruleViolated } from '../../http/errors'
 import {
+  APPROVAL_REPEAT_WINDOW_MS,
   LinkExpired,
   LinkNotFound,
   LinkUsed,
   LinkVersionStale,
   assertVersionCurrent,
   consume,
+  findLinkRow,
   loadByToken,
   loadLinkRow,
   publicPrincipal,
   type LoadedLink,
 } from '../../services/approval-link-service'
 import { unlinkFindings } from '../estimates/estimates.service'
-import { ESTIMATE_CHANGED } from '../estimates/refusals'
+import {
+  APPROVAL_ALREADY_APPROVED,
+  APPROVAL_OF_REJECTED,
+  APPROVAL_TOO_LATE,
+  ESTIMATE_CHANGED,
+  NO_PHONE_FOR_CODE,
+} from '../estimates/refusals'
+import { approvalTextValues } from '../estimate-otp/signable-estimate'
+import type { ApprovalTextValues } from '../../integrations/templates'
 import * as repo from './public-approval.repository'
 import type { EstimateLineRow, EstimatePatch, EstimateRow } from './public-approval.repository'
 
@@ -87,16 +97,8 @@ export async function openLink(db: Database, token: string): Promise<LinkOutcome
       await assertVersionCurrent(tx, link)
       return { kind: 'ok' as const, link }
     } catch (error) {
-      if (error instanceof LinkNotFound) return { kind: 'not_found' as const }
-      if (error instanceof LinkExpired) return { kind: 'expired' as const }
-      if (error instanceof LinkUsed) return { kind: 'used' as const }
-      if (error instanceof LinkVersionStale) {
-        return {
-          kind: 'stale' as const,
-          boundVersion: error.boundVersion,
-          currentVersion: error.currentVersion,
-        }
-      }
+      const refusal = linkRefusal(error)
+      if (refusal) return refusal
       throw error
     }
   })
@@ -302,12 +304,29 @@ async function customerPhone(tx: Tx, principal: Principal, estimateId: string): 
 export async function phoneToSendTo(tx: Tx, principal: Principal, estimateId: string): Promise<string> {
   const phone = await customerPhone(tx, principal, estimateId)
   if (!phone) {
-    throw badRequest(
-      'This estimate has no customer phone on record to send a code to.',
-      'customerId',
-    )
+    throw new ApiError('bad_request', NO_PHONE_FOR_CODE.en, { field: 'customerId', messages: NO_PHONE_FOR_CODE })
   }
   return phone
+}
+
+/** What the code's text names: the workshop, and the total of the lines the
+ *  customer is about to sign for. Every line ticked, or none named, is the
+ *  estimate's own total, as `sign` leaves it. */
+export async function codeText(
+  tx: Tx,
+  principal: Principal,
+  estimateId: string,
+  acceptedLineIds?: string[],
+): Promise<ApprovalTextValues> {
+  const est = await repo.findEstimateDiscount(tx, estimateId)
+  if (!est) throw notFound('Estimate')
+  let totalHalalas = est.totalHalalas
+  if (acceptedLineIds) {
+    const lines = await repo.listLivePricedLines(tx, est.id)
+    const selected = await quote(tx, est.id, acceptedLineIds)
+    if (new Set(acceptedLineIds).size < lines.length) totalHalalas = selected.totalHalalas
+  }
+  return approvalTextValues(totalHalalas, await repo.findWorkshopName(tx, principal.orgId))
 }
 
 /** The phone `/verify-otp` checks the code against; a 400 when there is none. */
@@ -406,6 +425,76 @@ async function recordDeclinedLines(
   }
 }
 
+const sameLines = (a: readonly string[] | null | undefined, b: readonly string[] | null | undefined): boolean => {
+  const key = (ids: readonly string[] | null | undefined) => (ids ? [...new Set(ids)].sort().join() : null)
+  return key(a) === key(b)
+}
+
+/** Whether `input` is, field for field, what the evidence row recorded. A field
+ *  the row did not keep — a name beside a drawn signature, a reason code on an
+ *  approval — cannot be shown to be the same, so it counts as different. */
+function sameAnswer(
+  answer: NonNullable<Awaited<ReturnType<typeof repo.findRecordedAnswer>>>,
+  declineCodes: string[],
+  input: ApprovalLinkSign,
+): boolean {
+  const drawn = answer.signatureShape === 'drawn'
+  return (
+    answer.action === input.action &&
+    answer.signatureShape === input.signatureShape &&
+    answer.signatureSvgPath === (input.signatureSvgPath ?? null) &&
+    answer.fullName === (input.fullName ?? null) &&
+    (drawn ? input.consent === undefined : input.consent === true) &&
+    sameLines(answer.acceptedLineIds, input.acceptedLineIds) &&
+    answer.reason === (input.reason ?? null) &&
+    (input.action === 'reject'
+      ? declineCodes.length === 1 && declineCodes[0] === input.reasonCategory
+      : input.reasonCategory === undefined)
+  )
+}
+
+/** What a spent link already recorded, when this is the same answer sent
+ *  again: a double press, or a retry after the first response was lost.
+ *  Nothing is written.
+ *
+ *  Null for anything else — any field that differs, a link that was replaced,
+ *  withdrawn or has expired, or a repeat after `APPROVAL_REPEAT_WINDOW_MS` —
+ *  which stays a refusal. Holding the link is not enough to read the answer
+ *  back: the code's challenge id has to match too.
+ *
+ *  Only the action and the evidence id come back. The estimate's status and
+ *  total are not kept with the answer, and reading them now would show a token
+ *  holder what the shop has done since. */
+export async function recordedAnswer(db: Database, token: string, input: ApprovalLinkSign, now = new Date()) {
+  return db.transaction(async (tx) => {
+    await applyTenantContext(tx as Tx, lookupPrincipal)
+    const link = await findLinkRow(tx as Tx, token)
+    if (!link?.usedAt || link.consumedByAction !== input.action) return null
+    if (link.signatureChallengeId !== input.challengeId) return null
+    if (link.expiresAt.getTime() <= now.getTime()) return null
+    if (now.getTime() - link.usedAt.getTime() > APPROVAL_REPEAT_WINDOW_MS) return null
+
+    await applyTenantContext(tx as Tx, publicPrincipal(link.orgId, link.branchId))
+    const answer = await repo.findRecordedAnswer(tx as Tx, link.id)
+    if (!answer) return null
+    const declineCodes = answer.action === 'reject' ? await repo.listDeclineCodes(tx as Tx, answer.evidenceId) : []
+    return sameAnswer(answer, declineCodes, input) ? { action: input.action, evidenceId: answer.evidenceId } : null
+  })
+}
+
+/** The outcome a link refusal thrown inside `sign` stands for, or null when it
+ *  is some other error. The link was open when the route looked; it was spent,
+ *  lapsed or outdated in between. */
+export function linkRefusal(error: unknown): Exclude<LinkOutcome, { kind: 'ok' }> | null {
+  if (error instanceof LinkNotFound) return { kind: 'not_found' }
+  if (error instanceof LinkExpired) return { kind: 'expired' }
+  if (error instanceof LinkUsed) return { kind: 'used' }
+  if (error instanceof LinkVersionStale) {
+    return { kind: 'stale', boundVersion: error.boundVersion, currentVersion: error.currentVersion }
+  }
+  return null
+}
+
 /** Consumes the link: writes the evidence row, records the customer's answer
  *  on the estimate, and audit-trails it all in the caller's transaction. */
 export async function sign(
@@ -428,6 +517,11 @@ export async function sign(
    * one transaction either way; this just keeps the order honest.) */
   const est = await repo.lockEstimate(tx, link.estimateId)
   if (!est) throw notFound('Estimate')
+  /* A second press that waited here behind the first: the link is spent, which
+   * says more than the version check below, and the route answers it with what
+   * the first press recorded. */
+  const use = await repo.findLinkUse(tx, link.id)
+  if (use?.usedAt) throw new LinkUsed(use.usedAt, use.action)
   /* Checked again under the lock: a line declined or repriced while this
    * request waited would put the customer's name on a total they never saw. */
   if (est.version !== link.estimateVersion) {
@@ -446,10 +540,10 @@ export async function sign(
   if (input.action === 'approve') {
     /* Server-side freshness (F-029). An estimate the shop already approved
      * or that was rejected is past the customer's say. */
-    if (est.status === 'approved') throw ruleViolated('This estimate is already approved.')
-    if (est.status === 'rejected') throw ruleViolated('This estimate was rejected.')
+    if (est.status === 'approved') throw ruleViolated(APPROVAL_ALREADY_APPROVED.en, undefined, APPROVAL_ALREADY_APPROVED)
+    if (est.status === 'rejected') throw ruleViolated(APPROVAL_OF_REJECTED.en, undefined, APPROVAL_OF_REJECTED)
     if (est.validUntil && est.validUntil.getTime() <= Date.now()) {
-      throw ruleViolated('This estimate has expired and cannot be approved.')
+      throw ruleViolated(APPROVAL_TOO_LATE.en, undefined, APPROVAL_TOO_LATE)
     }
     if (input.acceptedLineIds !== undefined) {
       const wanted = [...new Set(input.acceptedLineIds)]

@@ -1,14 +1,18 @@
 import { useLayoutEffect, useRef, type ReactNode } from 'react'
 import type { Action } from '@/data/types'
-import { NavLink, useLocation } from 'react-router'
+import { NavLink, useLocation, useNavigate } from 'react-router'
 import { cn } from '@/lib/cn'
 import { hapticSelection } from '@/lib/native'
+import { useIsMobile } from '@/lib/useMediaQuery'
 import { Avatar } from '@/components/ui/Avatar'
 import { Icon } from '@/components/ui/Icon'
+import { OfflineBanner } from '@/components/ui/OfflineBanner'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import type { RoleId } from '@/data/types'
 import { DemoBadge } from './DemoBadge'
+import { GlobalSearchPalette, useGlobalSearch } from './GlobalSearch'
+import { RunningTimerBannerMount } from './RunningTimerBannerMount'
 import { SkipLink } from './SkipLink'
 
 /** The chrome for a single-audience portal — technician, customer, and later
@@ -255,8 +259,9 @@ const SURFACES: readonly PortalConfig[] = [
     ],
   },
   {
-    /* The technician's phone surface, separate from the portal above: five
-     *  destinations sized for a thumb, not a desk. Its Jobs tab opens the
+    /* The technician app's phone screens, as other roles see them: five
+     *  destinations sized for a thumb, not a desk. A technician gets their one
+     *  menu on these too (see `surfaceFor`). Its Jobs tab opens the
      *  technician's one job list, `/technician-portal-my-jobs`, which the
      *  portal surface above claims; `/technician-app-jobs` and
      *  `/technician-mobile` redirect there. */
@@ -600,9 +605,6 @@ function surfaceByRoute(pathname: string): PortalConfig | undefined {
   )
 }
 
-/** The technician's own surface, and the phone one beside it. */
-const TECHNICIAN_BASES: ReadonlySet<string> = new Set(['/technician-portal', '/technician-app-home'])
-
 const TECHNICIAN_SURFACE: PortalConfig =
   SURFACES.find((surface) => surface.base === '/technician-portal') ?? UNREGISTERED
 
@@ -612,28 +614,23 @@ const TECHNICIAN_SURFACE: PortalConfig =
  *  claimed routes own the path, else the unregistered fallback.
  *
  *  For the technician it is their own surface on every screen they can open
- *  (4.3.3 · RT5). Two of their screens sit in the workshop and used to draw
- *  the operational shell, so their chrome changed shape every time they
- *  opened one; and a technician who opened the health-check report — mapped
- *  to `jobcards`, so theirs to open — landed in the customer portal's chrome
- *  with no nav at all, because every destination in that surface was filtered
- *  away for them. Their two own families (the desk workspace and the phone
- *  one) keep the chrome they were designed with; every other screen they can
- *  open wears theirs. */
+ *  (RT5), the phone app's screens and another portal's health-check report
+ *  included: one menu, whatever address they came in by. */
 export function surfaceFor(pathname: string, role?: RoleId): PortalConfig {
-  if (role === 'technician') {
-    const own = surfaceByRoute(pathname)
-    if (own && TECHNICIAN_BASES.has(own.base)) return own
-    return TECHNICIAN_SURFACE
-  }
+  if (role === 'technician') return TECHNICIAN_SURFACE
   return surfaceByRoute(pathname) ?? UNREGISTERED
 }
 
-/** The `Shell` the domain barrels declare: resolves the portal from the route. */
-export function PortalShell({ children }: { children: ReactNode }) {
+/** The `Shell` the domain barrels declare: resolves the portal from the route.
+ *  `back` is for a screen that had the operational shell's phone back button. */
+export function PortalShell({ children, back = false }: { children: ReactNode; back?: boolean }) {
   const { pathname } = useLocation()
   const { role } = useSession()
-  return <PortalFrame config={surfaceFor(pathname, role)}>{children}</PortalFrame>
+  return (
+    <PortalFrame config={surfaceFor(pathname, role)} back={back}>
+      {children}
+    </PortalFrame>
+  )
 }
 
 /** Binds a config for a portal this file does not know about, so a future
@@ -644,9 +641,20 @@ export function portalShellFor(config: PortalConfig) {
   }
 }
 
-function PortalFrame({ config, children }: { config: PortalConfig; children: ReactNode }) {
+function PortalFrame({
+  config,
+  back = false,
+  children,
+}: {
+  config: PortalConfig
+  back?: boolean
+  children: ReactNode
+}) {
   const { t, theme, toggleTheme, rtl, toggleLanguage } = usePreferences()
-  const { userName, roleLabel, can, canScreen } = useSession()
+  const { role, userName, roleLabel, can, canScreen } = useSession()
+  const isMobile = useIsMobile()
+  const navigate = useNavigate()
+  const { pathname } = useLocation()
 
   const nav = config.nav.filter(
     (item) =>
@@ -661,6 +669,15 @@ function PortalFrame({ config, children }: { config: PortalConfig; children: Rea
    *  nav that RBAC has shrunk back under the threshold: only a railed nav has
    *  somewhere else to put the items the bar drops. */
   const railed = nav.length > RAIL_THRESHOLD
+  /* A technician's workshop screens come with what the operational shell gave
+   * them: search, notifications, the offline notice and, a level below the
+   * menu on a phone, a way back. */
+  const technician = role === 'technician'
+  const goBack = () => {
+    const idx = (window.history.state as { idx?: number } | null)?.idx ?? 0
+    if (idx > 0) navigate(-1)
+    else navigate(config.base)
+  }
   const flagged = nav.filter((item) => item.primary)
   const tabs = railed && flagged.length > 0 ? flagged : nav
 
@@ -687,6 +704,11 @@ function PortalFrame({ config, children }: { config: PortalConfig; children: Rea
       <SkipLink />
       <header className="sticky top-0 z-20 border-b border-border bg-card pt-safe-top">
         <div className="mx-auto flex w-full max-w-[1240px] items-center gap-1 px-4 py-3 sm:gap-2.5">
+          {back && isMobile && !nav.some((item) => item.to === pathname) ? (
+            <button type="button" onClick={goBack} aria-label={t('Back')} className={HEADER_BUTTON}>
+              <Icon name={rtl ? 'ArrowRight' : 'ArrowLeft'} size={16} />
+            </button>
+          ) : null}
           <NavLink
             to={config.base || '/'}
             end
@@ -695,7 +717,15 @@ function PortalFrame({ config, children }: { config: PortalConfig; children: Rea
             <span className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-[10px] bg-salis-blue text-white">
               <Icon name={config.icon} size={16} />
             </span>
-            <span className="flex min-w-0 flex-col">
+            {/* The technician's header also carries back, search and
+                notifications, so on a phone the chip is all that shows: the
+                name is still read out. */}
+            <span
+              className={cn(
+                'min-w-0 flex-col',
+                technician ? 'sr-only sm:not-sr-only sm:flex' : 'flex',
+              )}
+            >
               <span className="truncate font-display text-sm font-bold leading-tight text-heading">
                 SALIS AUTO
               </span>
@@ -744,6 +774,8 @@ function PortalFrame({ config, children }: { config: PortalConfig; children: Rea
               full label is 256px wide and this row cannot spare it. The badge
               still reads DEMO, and its `title` carries the whole sentence. */}
           <DemoBadge compact />
+
+          {technician ? <TechnicianTools /> : null}
 
           <button
             type="button"
@@ -841,6 +873,8 @@ function PortalFrame({ config, children }: { config: PortalConfig; children: Rea
             tabbed && 'pb-[calc(1rem+var(--bottom-bar-h,5rem)+var(--safe-bottom))] desktop:pb-12'
           )}
         >
+          {technician ? <OfflineBanner className="mb-3" /> : null}
+          {technician ? <RunningTimerBannerMount className="mb-3" /> : null}
           {children}
         </main>
       </div>
@@ -876,5 +910,37 @@ function PortalFrame({ config, children }: { config: PortalConfig; children: Rea
         </nav>
       ) : null}
     </div>
+  )
+}
+
+const HEADER_BUTTON =
+  'flex h-8 w-8 flex-shrink-0 cursor-pointer items-center justify-center rounded-md border-none bg-transparent text-muted transition-colors hover:bg-salis-blue/[.08] hover:text-salis-blue focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-salis-blue'
+
+/** Search (⌘K as well) and notifications in the technician's header. */
+function TechnicianTools() {
+  const { t } = usePreferences()
+  const navigate = useNavigate()
+  const { open, setOpen } = useGlobalSearch()
+  return (
+    <>
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        aria-label={t('Search')}
+        aria-haspopup="dialog"
+        className={HEADER_BUTTON}
+      >
+        <Icon name="Search" size={14} />
+      </button>
+      <button
+        type="button"
+        onClick={() => navigate('/notification-center')}
+        aria-label={t('Notifications')}
+        className={HEADER_BUTTON}
+      >
+        <Icon name="Bell" size={14} />
+      </button>
+      <GlobalSearchPalette open={open} onClose={() => setOpen(false)} />
+    </>
   )
 }

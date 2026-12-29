@@ -144,7 +144,7 @@ export const UNOBSERVABLE: Readonly<Record<string, string>> = {
   'Post journal entry': 'journal entries are created through the generic collection route, which records `create` on `journal_entry`; the *posting* step has no route yet',
   'Approve journal entry': 'no journal approval route exists yet',
   'Create employee': 'HR has no server-side entity yet',
-  'Approve payroll run': 'payroll has no route yet',
+  'Approve payroll run': 'posting a run records `post` on `payroll_run` and refuses its preparers itself (an owner with nobody else to post it excepted), but the counterpart "Create employee" has no signature',
 }
 
 export function isObservable(activity: string): boolean {
@@ -298,5 +298,5 @@ export async function requireSodClear(
   })
 
   const refusal = sodRefusal(check.activity, check.entity)
-  throw forbidden(refusal.en, refusal)
+  throw forbidden(refusal)
 }

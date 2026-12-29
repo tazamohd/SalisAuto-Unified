@@ -18,6 +18,7 @@ import { ulid } from 'ulid'
 import type { RoleId } from '@salis/contract'
 import { withAuthPlane } from '../src/auth/context'
 import { SEED, startHarness, type Harness } from './harness'
+import { testPlate } from './plates'
 
 let h: Harness
 type Json = Record<string, unknown>
@@ -65,7 +66,7 @@ afterAll(async () => {
 describe('job cards — DELETE and the bulk pair', () => {
   async function openJob(bearer: string, customerName: string): Promise<Json> {
     return created(
-      await call('POST', '/jobs', bearer, { customerName, vehicleLabel: 'Toyota Hilux 2020', service: 'maintenance' }),
+      await call('POST', '/jobs', bearer, { customerName, vehiclePlate: testPlate(), vehicleLabel: 'Toyota Hilux 2020', service: 'maintenance' }),
     )
   }
 

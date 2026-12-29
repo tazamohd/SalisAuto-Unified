@@ -129,18 +129,37 @@ export const STAGE_ROUTES: Readonly<Record<(typeof RAIL_STAGES)[number]['id'], s
   checkin: '/workshop-check-in',
   inspection: '/workshop-inspection',
   estimate: '/workshop-estimate',
-  repair: '/job-detail',
+  repair: '/job-card-detail',
   qc: '/workshop-qc',
   delivery: '/workshop-delivery',
 }
 
+/** The registry screen each rail route opens: the name `canScreen` asks about. */
+export const STAGE_ROUTE_SCREENS: typeof STAGE_ROUTES = {
+  checkin: 'WorkshopCheckIn',
+  inspection: 'WorkshopInspection',
+  estimate: 'WorkshopEstimate',
+  repair: 'JobCardDetail',
+  qc: 'WorkshopQC',
+  delivery: 'WorkshopDelivery',
+}
+
+/** The floor-stage tile a job card belongs to, or `-1` once it has left the
+ *  workshop floor.
+ *
+ *  The dashboard's six pipeline tiles read `GET /reports/workshop`
+ *  `jobs.byStage`: the server groups every live card by its recorded `stage`
+ *  and the tiles take only the six floor stages — `invoiced` and `closed`
+ *  sit on no tile (D2). This mirrors that rule on the row: a recorded stage
+ *  is authoritative and lands on its own tile, or on none when it is past the
+ *  floor. Fixture and older rows carry no stage, so the board-status
+ *  projection names the stage instead; a delivered or cancelled card has left
+ *  the floor and is counted on no tile rather than inflated into Delivery. */
 export function railIndexForJob(job: { st?: string; stage?: string }): number {
-  /* A recorded stage is authoritative. Fixture and older rows carry only the
-   * board projection, so use its canonical stage rather than counting every
-   * such card at check-in. */
-  return isJobStage(job.stage)
-    ? railIndexFor(job.stage)
-    : railIndexFor(STAGE_FOR_STATUS[jobStatusFor(job).key])
+  const stage: JobStage = isJobStage(job.stage)
+    ? job.stage
+    : STAGE_FOR_STATUS[jobStatusFor(job).key]
+  return stage === 'invoiced' || stage === 'closed' ? -1 : railIndexFor(stage)
 }
 
 export function nextStageOf(stage: string | undefined): JobStage | undefined {
@@ -278,30 +297,35 @@ export function jobStatusCounts(
  *  has no screen of its own on the staff side: the hand-over to quality control
  *  lives on the QC screen, which is where the estimate already sends the card.
  *  Invoiced and closed have no stage screen. */
-export const STAGE_SCREEN: Readonly<Record<JobStage, { route: string; action: string } | null>> = {
-  checkin: { route: '/workshop-check-in', action: 'Continue check-in' },
-  inspection: { route: '/workshop-inspection', action: 'Continue inspection' },
-  estimate: { route: '/workshop-estimate', action: 'Open the estimate' },
-  repair: { route: '/workshop-qc', action: 'Hand over to quality check' },
-  qc: { route: '/workshop-qc', action: 'Open quality check' },
-  delivery: { route: '/workshop-delivery', action: 'Start the handover' },
+export const STAGE_SCREEN: Readonly<Record<JobStage, { route: string; screen: string; action: string } | null>> = {
+  checkin: { route: '/workshop-check-in', screen: 'WorkshopCheckIn', action: 'Continue check-in' },
+  inspection: { route: '/workshop-inspection', screen: 'WorkshopInspection', action: 'Continue inspection' },
+  estimate: { route: '/workshop-estimate', screen: 'WorkshopEstimate', action: 'Open the estimate' },
+  repair: { route: '/workshop-qc', screen: 'WorkshopQC', action: 'Hand over to quality check' },
+  qc: { route: '/workshop-qc', screen: 'WorkshopQC', action: 'Open quality check' },
+  delivery: { route: '/workshop-delivery', screen: 'WorkshopDelivery', action: 'Start the handover' },
   invoiced: null,
   closed: null,
 }
 
 /** The stage screen for a card, with the card's id on the link. A row with no
- *  stage reads as check-in, as it does on the rail. */
-export function stageScreenFor(job: { id: string; stage?: string }): { href: string; action: string } | null {
+ *  stage reads as check-in, as it does on the rail. Pass the session's
+ *  `canScreen` and a screen the role may not open answers null too, so no
+ *  button leads to a refusal. */
+export function stageScreenFor(
+  job: { id: string; stage?: string },
+  canScreen: (screen: string) => boolean = () => true
+): { href: string; action: string } | null {
   const stage: JobStage = isJobStage(job.stage) ? job.stage : 'checkin'
   const screen = STAGE_SCREEN[stage]
-  return screen ? { href: `${screen.route}?id=${encodeURIComponent(job.id)}`, action: screen.action } : null
+  return screen && canScreen(screen.screen) ? { href: `${screen.route}?id=${encodeURIComponent(job.id)}`, action: screen.action } : null
 }
 
 /** The audit verbs a job card's trail carries, as people say them. An action
  *  not listed shows as the server names it.
  *
  *  Here rather than in one screen because two screens render the same trail —
- *  `JobDetail`'s activity list and `JobCardDetail`'s activity timeline — and
+ *  `JobCardDetail`'s activity timeline — and
  *  the same audit row must not read as two different events depending on which
  *  one you opened. */
 export const AUDIT_ACTION: Readonly<Record<string, string>> = {
@@ -310,4 +334,8 @@ export const AUDIT_ACTION: Readonly<Record<string, string>> = {
   transition: 'Stage changed',
   assign: 'Technician assigned',
   escalate: 'Flagged as stuck',
+  cancel: 'Job card cancelled',
+  override: 'Stage gate overridden',
+  approve: 'Approved',
+  reject: 'Rejected',
 }

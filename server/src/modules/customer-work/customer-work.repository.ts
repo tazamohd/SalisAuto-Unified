@@ -56,7 +56,7 @@ export function openJobCards(tx: Tx, customerId: string) {
       stage: jobCards.stage,
     })
     .from(jobCards)
-    .where(and(eq(jobCards.customerId, customerId), isNull(jobCards.deletedAt), ne(jobCards.stage, 'closed')))
+    .where(and(eq(jobCards.customerId, customerId), isNull(jobCards.deletedAt), ne(jobCards.stage, 'closed'), ne(jobCards.status, 'cancelled')))
     .orderBy(desc(jobCards.createdAt))
     .limit(50)
 }
@@ -290,6 +290,7 @@ export function visibleInvoicesForJobs(tx: Tx, jobIds: string[], customerId: str
       code: invoices.code,
       jobCardId: invoices.jobCardId,
       status: invoices.status,
+      dueDate: invoices.dueDate,
       totalHalalas: invoices.totalHalalas,
       paidHalalas: invoices.paidHalalas,
       creditAppliedHalalas: invoices.creditAppliedHalalas,

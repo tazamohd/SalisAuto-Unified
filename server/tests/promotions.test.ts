@@ -94,7 +94,7 @@ async function draftInvoice(halalas = 200_00, customerId?: string): Promise<stri
   const response = await call(kit.app, 'POST', '/invoices', advisor, {
     customerId,
     customerName: 'Promotion Test Customer',
-    dueDate: '2026-12-31',
+    dueDate: '2031-12-31',
     lines: [{ description: 'Brake discs', kind: 'part', qty: 1, unitPriceHalalas: halalas }],
   })
   expect(response.status, response.raw).toBe(201)
@@ -563,7 +563,7 @@ describe('applying a code to an invoice', () => {
     expect(approved.status, approved.raw).toBe(200)
 
     const invoiced = await call(kit.app, 'POST', `/estimates/${estimateId}/invoice`, advisor, {
-      dueDate: '2026-12-31',
+      dueDate: '2031-12-31',
     })
     expect(invoiced.status, invoiced.raw).toBe(201)
     expect(invoiced.body.discountHalalas).toBe(30_00)

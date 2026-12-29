@@ -111,13 +111,19 @@ function presentPrefs(prefs: Awaited<ReturnType<typeof readPrefs>>) {
 export async function ownCustomer(tx: Tx): Promise<OwnCustomer | null> {
   const found = await repo.listVisibleCustomers(tx)
   /* Two rows would mean `r_self` is not narrowing — refuse rather than pick. */
-  if (found.length > 1) throw forbidden('This portal account does not resolve to a single customer.')
+  if (found.length > 1) throw forbidden({
+    en: 'This portal account does not resolve to a single customer.',
+    ar: 'حساب البوابة هذا مرتبط بأكثر من عميل.',
+  })
   return found[0] ?? null
 }
 
 async function requireOwnCustomer(tx: Tx): Promise<OwnCustomer> {
   const customer = await ownCustomer(tx)
-  if (!customer) throw forbidden('This portal account is not linked to a customer record.')
+  if (!customer) throw forbidden({
+    en: 'This portal account is not linked to a customer record.',
+    ar: 'حساب البوابة هذا غير مرتبط بسجل عميل.',
+  })
   return customer
 }
 
@@ -348,12 +354,15 @@ export async function createReview(tx: Tx, principal: Principal, body: PortalRev
     ...meta,
   })
   return {
-    id: row.id,
-    rating: row.rating,
-    comment: row.comment,
-    jobCardId: job.id,
-    jobCode: job.code,
-    createdAt: iso(row.createdAt),
+    branchId: job.branchId,
+    review: {
+      id: row.id,
+      rating: row.rating,
+      comment: row.comment,
+      jobCardId: job.id,
+      jobCode: job.code,
+      createdAt: iso(row.createdAt),
+    },
   }
 }
 
@@ -637,7 +646,10 @@ export async function technicianSoftware(tx: Tx) {
  *  in the workshop. */
 export async function supplierOverview(tx: Tx) {
   const found = await repo.listVisibleSuppliers(tx)
-  if (found.length > 1) throw forbidden('This login does not resolve to a single supplier.')
+  if (found.length > 1) throw forbidden({
+    en: 'This login does not resolve to a single supplier.',
+    ar: 'حساب الدخول هذا مرتبط بأكثر من مورّد.',
+  })
   const supplier = found[0] ?? null
   const orders = await repo.listSupplierOrders(tx)
   const byStatus = await repo.supplierOrdersByStatus(tx)

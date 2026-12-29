@@ -16,9 +16,10 @@ import { useIsMobile } from '@/lib/useMediaQuery'
 import { useToast } from '@/components/ui/Toast'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
+import { invoiceStanding } from '@/screens/finance/invoice-status'
 import { useCollection, useUpdate, type RowOf } from '@/data/useCollection'
 import type { DeliverySignoffChecklist, EstimateRow, InvoiceRow } from '@/data/repository'
-import { DELIVERY_HANDOVER_CHECKS } from '@contract'
+import { DELIVERY_HANDOVER_CHECKS, isOwnWorkScope } from '@contract'
 import { useAuthenticatedMediaUrl } from '@/data/useAuthenticatedMedia'
 import { asPatch } from '@/screens/registry/writes'
 import { ChosenJob } from './ChosenJob'
@@ -102,8 +103,10 @@ function DeliveryForJob() {
    * stage transition are all `jobcards:e` on the server. The capture and
    * complete controls are hidden, not disabled, from a role without it —
    * `stage.ready` still carries the live-API half of the check. */
-  const { can } = useSession()
+  const { can, roleMeta } = useSession()
   const mayDeliver = can('jobcards', 'e')
+  /* The gate pass is the desk's: the server refuses it to a technician. */
+  const mayIssuePass = mayDeliver && !isOwnWorkScope(roleMeta.scope)
   const isMobile = useIsMobile()
   const toast = useToast()
   const navigate = useNavigate()
@@ -358,7 +361,7 @@ function DeliveryForJob() {
             {invoiceRows.map((invoice) => (
               <span key={invoice._id ?? invoice.id} className="flex items-center gap-2">
                 <MonoId id={invoice.id} />
-                <StatusChip tone={toneOf(invoice.status)}>{t(invoice.status)}</StatusChip>
+                <StatusChip tone={toneOf(invoiceStanding(invoice).status)}>{t(invoiceStanding(invoice).label)}</StatusChip>
               </span>
             ))}
             {isMobile ? null : (
@@ -587,7 +590,7 @@ function DeliveryForJob() {
                 </div>
                 {/* A pass that was spent (or that expired) does not block a new
                  * one: the car is at the barrier and needs a live code. */}
-                {mayDeliver && (gatePass.status === 'used' || passExpired) ? (
+                {mayIssuePass && (gatePass.status === 'used' || passExpired) ? (
                   <Button variant="secondary" onClick={() => void issuePass()} loading={issuingPass}>
                     <Icon name="QrCode" size={16} />
                     {t('Issue Gate Pass')}
@@ -602,7 +605,7 @@ function DeliveryForJob() {
                 <p className="m-0 text-xs text-muted">
                   {t('The pass is issued once the invoice is paid in full, unless this garage releases vehicles on account.')}
                 </p>
-                {mayDeliver ? (
+                {mayIssuePass ? (
                   <Button variant="secondary" className="self-start" onClick={() => void issuePass()} loading={issuingPass}>
                     <Icon name="QrCode" size={16} />
                     {t('Issue Gate Pass')}

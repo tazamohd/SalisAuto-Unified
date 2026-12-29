@@ -6,8 +6,8 @@
  *  own queries (the km crossing and the list sweep) stay in
  *  `src/service-reminders.ts`, which the odometer capture also calls.
  */
-import { and, eq, isNull, sql, type SQL } from 'drizzle-orm'
-import { customers, invoices, jobCards, serviceReminders, vehicles } from '../../db/schema'
+import { and, eq, inArray, isNull, sql, type SQL } from 'drizzle-orm'
+import { customers, declinedJobs, invoices, jobCards, serviceReminders, vehicles } from '../../db/schema'
 import type { Tx } from '../../db/tenant'
 
 export type ReminderRow = typeof serviceReminders.$inferSelect
@@ -137,6 +137,44 @@ export async function findInvoice(tx: Tx, orgId: string, id: string): Promise<{ 
     )
     .limit(1)
   return invoice
+}
+
+/** The declined line a reminder is set from, locked so that two people pressing
+ *  at once cannot set two. */
+export async function findDeclinedJobForUpdate(tx: Tx, orgId: string, id: string) {
+  const [row] = await tx
+    .select({ id: declinedJobs.id, vehicleId: declinedJobs.vehicleId, jobCardId: declinedJobs.jobCardId })
+    .from(declinedJobs)
+    .where(and(eq(declinedJobs.id, id), eq(declinedJobs.orgId, orgId), isNull(declinedJobs.deletedAt)))
+    .limit(1)
+    .for('update')
+  return row
+}
+
+export async function findJobCardVehicle(tx: Tx, orgId: string, id: string): Promise<string | null> {
+  const [row] = await tx
+    .select({ vehicleId: jobCards.vehicleId })
+    .from(jobCards)
+    .where(and(eq(jobCards.id, id), eq(jobCards.orgId, orgId)))
+    .limit(1)
+  return row?.vehicleId ?? null
+}
+
+/** A reminder set from this declined line that nobody has closed yet. */
+export async function findOpenReminderFrom(tx: Tx, declinedJobId: string): Promise<{ id: string } | undefined> {
+  const [row] = await tx
+    .select({ id: serviceReminders.id })
+    .from(serviceReminders)
+    .where(
+      and(
+        eq(serviceReminders.createdFrom, 'declined_job'),
+        eq(serviceReminders.sourceId, declinedJobId),
+        inArray(serviceReminders.status, ['pending', 'due', 'sent']),
+        isNull(serviceReminders.deletedAt),
+      ),
+    )
+    .limit(1)
+  return row
 }
 
 /** The plate and owner of the vehicle a reminder is about. */

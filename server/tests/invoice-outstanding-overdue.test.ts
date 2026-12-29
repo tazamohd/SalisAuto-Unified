@@ -22,10 +22,16 @@
  *  not yet due, one due today, one past its due date, a part payment before
  *  and after the due date, a full payment, a partial credit, a full credit,
  *  and a draft and a cancelled draft left out.
+ *
+ *  One step is not a route: letting time go by. An invoice cannot be raised or
+ *  issued with a due date already behind it (`checkInvoiceDueDate`), so a late
+ *  one here is billed due today and its due date then moved back.
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { sql } from 'drizzle-orm'
 import { INVOICE_NON_SALE_STATUSES, INVOICE_PAYABLE_STATUSES } from '@salis/contract'
 import { workshopToday } from '@salis/contract/rules'
+import { withAuthPlane } from '../src/auth/context'
 import { startHarness, type Harness } from './harness'
 import { client, expectStatus, idemKey } from './route-client'
 
@@ -114,6 +120,19 @@ async function issue(row: Invoice): Promise<Invoice> {
   return expectStatus(await api('accountant').post('/api/v1/invoices/:id/issue', { id: row._id }), 200) as Invoice
 }
 
+/** The same invoice once its due date is `days` from today (negative: behind it). */
+async function aged(row: Invoice, days: number): Promise<Invoice> {
+  await withAuthPlane(harness.handle.db, (tx) =>
+    tx.execute(sql`update invoices set due_date = ${dayFromToday(days)} where id = ${row._id}`),
+  )
+  return readInvoice(row)
+}
+
+/** An invoice issued on time, whose due date has since gone by. */
+async function issuedAndAged(days: number, lines: unknown[] = LINES): Promise<Invoice> {
+  return aged(await issue(await createDraft(dayFromToday(0), lines)), days)
+}
+
 async function pay(row: Invoice, amountHalalas: number): Promise<Invoice> {
   const res = await api('accountant').post(
     '/api/v1/invoices/:id/payments',
@@ -170,7 +189,7 @@ function delta(before: Summary, after: Summary): Figures {
 describe('GET /invoices/summary — what is owed (outstanding) and what is late (overdue), by the figure (1.11.1)', () => {
   it('leaves a draft out of what is owed and what is late, however old its due date', async () => {
     const before = await summary()
-    const row = await createDraft(dayFromToday(-10))
+    const row = await aged(await createDraft(dayFromToday(0)), -10)
     expect(row.balanceHalalas).toBe(TOTAL)
 
     const afterDraft = await summary()
@@ -212,7 +231,7 @@ describe('GET /invoices/summary — what is owed (outstanding) and what is late 
     })
 
     const mid = await summary()
-    const dueYesterday = await issue(await createDraft(dayFromToday(-1)))
+    const dueYesterday = await issuedAndAged(-1)
     expect(dueYesterday).toMatchObject({ status: 'unpaid', balanceHalalas: TOTAL })
     expect(delta(mid, await summary())).toEqual({
       outstandingHalalas: TOTAL,
@@ -239,7 +258,7 @@ describe('GET /invoices/summary — what is owed (outstanding) and what is late 
 
   it('counts only the remainder of a partly paid invoice as late once the due date has passed', async () => {
     const before = await summary()
-    const row = await issue(await createDraft(dayFromToday(-2)))
+    const row = await issuedAndAged(-2)
     const mid = await summary()
     /* Unpaid and past due: the whole total is late. */
     expect(delta(before, mid)).toEqual({
@@ -273,7 +292,7 @@ describe('GET /invoices/summary — what is owed (outstanding) and what is late 
 
   it('removes an invoice from what is owed and what is late once it is paid in full', async () => {
     const before = await summary()
-    const row = await issue(await createDraft(dayFromToday(-3)))
+    const row = await issuedAndAged(-3)
     const mid = await summary()
     expect(delta(before, mid)).toEqual({
       outstandingHalalas: TOTAL,
@@ -297,7 +316,7 @@ describe('GET /invoices/summary — what is owed (outstanding) and what is late 
 
   it('lowers what is owed and what is late by a credit note, with no payment made', async () => {
     const before = await summary()
-    const row = await issue(await createDraft(dayFromToday(-4), FOUR_PADS))
+    const row = await issuedAndAged(-4, FOUR_PADS)
     const mid = await summary()
     expect(delta(before, mid)).toEqual({
       outstandingHalalas: TOTAL,
@@ -343,7 +362,7 @@ describe('GET /invoices/summary — what is owed (outstanding) and what is late 
 
   it('removes a fully credited invoice from what is owed and what is late', async () => {
     const before = await summary()
-    const row = await issue(await createDraft(dayFromToday(-5)))
+    const row = await issuedAndAged(-5)
     const mid = await summary()
     expect(delta(before, mid)).toEqual({
       outstandingHalalas: TOTAL,

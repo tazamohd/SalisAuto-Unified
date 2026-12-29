@@ -75,10 +75,13 @@ async function guarded<T>(fn: () => Promise<T>): Promise<T> {
 
 function requireOrgWide(
   principal: Principal,
-  message = 'The chain is the organization’s; verifying it needs an organization-wide role.',
+  refusal: { en: string; ar: string } = {
+    en: 'The chain is the organization’s; verifying it needs an organization-wide role.',
+    ar: 'سلسلة الفواتير تخص المنشأة كلها، لذا يتطلب التحقق منها دورًا يشمل جميع الفروع.',
+  },
 ): void {
   if (principal.scope !== 'all' && principal.scope !== 'org' && principal.scope !== 'platform') {
-    throw forbidden(message)
+    throw forbidden(refusal)
   }
 }
 
@@ -175,17 +178,23 @@ export function registerZatcaRoutes(app: FastifyInstance, deps: ZatcaRouteDeps):
     requirePermission(principal, 'invoices', 'v')
     /* The queue is org-level (like the chain): its rows name documents of
      * every branch, so a branch-scoped role does not read it. */
-    requireOrgWide(principal, 'The submission queue is the organization’s; reading it needs an organization-wide role.')
+    requireOrgWide(principal, {
+      en: 'The submission queue is the organization’s; reading it needs an organization-wide role.',
+      ar: 'قائمة الإرسال تخص المنشأة كلها، لذا يتطلب الاطلاع عليها دورًا يشمل جميع الفروع.',
+    })
     const status = (request.query as { status?: string }).status
-    return withTenant(deps.db, principal, (tx) => service.submissions(tx, status))
+    return withTenant(deps.db, principal, (tx) => service.submissions(tx, principal.orgId, status))
   })
 
   /** Submits the org's due documents now, instead of at the next timer or
-   *  cron run. */
+   *  worker pass. */
   app.post('/zatca/submissions/drain', async (request) => {
     const principal = principalOf(request)
     requirePermission(principal, 'invoices', 'e')
-    requireOrgWide(principal, 'Draining submits documents of every branch; it needs an organization-wide role.')
+    requireOrgWide(principal, {
+      en: 'Draining submits documents of every branch; it needs an organization-wide role.',
+      ar: 'يشمل هذا الإرسال مستندات كل الفروع، لذا يتطلب دورًا يشمل جميع الفروع.',
+    })
     return guarded(async () => {
       zatca.require()
       return { results: await zatca.drain(principal.orgId) }

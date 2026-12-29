@@ -320,7 +320,7 @@ describe('Idempotency-Key replay', () => {
       token,
       body: {
         customerName: 'Sweep Customer',
-        dueDate: '2026-12-31',
+        dueDate: '2031-12-31',
         lines: [{ description: 'Labour', kind: 'labour', qty: 1, unitPriceHalalas: 100_000 }],
       },
     })
@@ -412,7 +412,7 @@ describe('provider webhooks', () => {
     ] as const) {
       const response = await providerApp.inject({
         method: 'POST',
-        url: `/api/v1/webhooks/payments/moyasar/${workshop}`,
+        url: `/api/v1/webhooks/payments/moyasar/${workshop}/${ulid()}`,
         headers: { 'content-type': 'application/json' },
         payload: JSON.stringify(body),
       })

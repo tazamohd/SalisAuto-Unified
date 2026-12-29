@@ -78,6 +78,13 @@ export function uniquePhone(stamp: string): string {
   return `+966 5${stamp.slice(-8)}`
 }
 
+/** A new job card says which car it is for. For a spec about something else, a
+ *  plate no other card has, sent as «Other plate»: its digits are too many for
+ *  a Saudi one. */
+export function newCardPlate(): { vehiclePlate: string; plateOther: true } {
+  return { vehiclePlate: `T${Date.now()}${Math.floor(Math.random() * 90) + 10}`, plateOther: true }
+}
+
 /* ---- Setup-only API helpers. Assertions go through the UI; these exist so a
  *      spec about job cards or invoices does not re-test customer creation
  *      through the UI first. They go through the preview proxy (relative to
@@ -118,7 +125,7 @@ export async function apiCreateJob(
 ): Promise<{ _id: string; id: string }> {
   const res = await request.post('/api/v1/jobs', {
     headers: { authorization: `Bearer ${token}` },
-    data: { ...job, service: 'maintenance' },
+    data: { ...newCardPlate(), ...job, service: 'maintenance' },
   })
   expect(res.status(), `setup job card: ${await res.text()}`).toBe(201)
   return (await res.json()) as { _id: string; id: string }
@@ -206,7 +213,7 @@ export async function otpCodeSince(offset: number): Promise<string> {
     .poll(
       () => {
         const tail = readFileSync(apiLogPath(), 'utf8').slice(offset)
-        code = [...tail.matchAll(/code (\d{4,8}) for sms:/g)].map((match) => match[1]).pop()
+        code = [...tail.matchAll(/code (\d{4,8}) for sms(?:\/\w+)?:/g)].map((match) => match[1]).pop()
         return code
       },
       { message: 'the development OTP transport writes the code to the API log' },

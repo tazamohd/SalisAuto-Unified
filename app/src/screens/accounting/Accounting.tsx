@@ -24,6 +24,7 @@ import { AccountGroupFormModal } from './AccountGroupFormModal'
 import { PaymentStateChip } from '@/components/ui/PaymentStateChip'
 import { buildAccountTree, type TreeNode } from './coa-tree'
 import { JournalEntryFormModal } from './JournalEntryFormModal'
+import { useEntryReversal } from './ReverseEntryModal'
 import { PartnerLedger } from './PartnerLedger'
 import { PeriodLock } from './PeriodLock'
 import { ExpenseFormModal } from './ExpenseFormModal'
@@ -419,6 +420,9 @@ export function JournalEntries() {
     setTerm(value)
     setPage(1)
   }
+  /* The mirror names the entry it undoes as its reference, so searching for
+   * that entry's number shows the two together, whichever page each is on. */
+  const reversal = useEntryReversal(onTerm)
 
   // Double entry: debits must equal credits. Showing the totals makes an
   // unbalanced batch obvious instead of leaving it to be found at close.
@@ -453,9 +457,11 @@ export function JournalEntries() {
         <span className="inline-flex flex-wrap items-center gap-1">
           <LedgerStatus value={e.status} />
           <MoveBadges moveType={e.moveType} paymentState={e.paymentState} />
+          {reversal.badge(e)}
         </span>
       ),
     },
+    ...(reversal.allowed ? [{ header: 'Actions', cell: reversal.button }] : []),
   ]
 
   /* While a search is running the banner counts the matches rather than
@@ -511,7 +517,7 @@ export function JournalEntries() {
       pagination={pagination}
       mobileCard={(e) => (
         <>
-          <MobileCardHeader title={e.id} code trailing={<LedgerStatus value={e.status} />} />
+          <MobileCardHeader title={e.id} code trailing={reversal.status(e, <LedgerStatus value={e.status} />)} />
           <MobileCardRow>{t(e.narration)}</MobileCardRow>
           <MobileCardRow label={t('Reference')}>
             <span className="font-mono" dir="ltr">
@@ -524,6 +530,7 @@ export function JournalEntries() {
           <MobileCardRow label={t('Credit')}>
             <Money sar={parseSar(e.credit)} className="text-heading" />
           </MobileCardRow>
+          {reversal.button(e)}
         </>
       )}
       empty={
@@ -571,6 +578,7 @@ export function JournalEntries() {
         <PeriodLock />
         <PartnerLedger />
         {table}
+        {reversal.dialog}
       </>
     )
   }
@@ -605,6 +613,7 @@ export function JournalEntries() {
       {balanceNotice}
 
       {table}
+      {reversal.dialog}
     </>
   )
 }
@@ -629,7 +638,7 @@ type Expense = RowOf<'expenses'>
  *  server returns no per-category sum. Recorded in WAVE-0. */
 export function Expenses() {
   const { t } = usePreferences()
-  const { can } = useSession()
+  const { can, canScreen } = useSession()
   const isMobile = useIsMobile()
   const { data: expenses = [], isLoading, isError, error, refetch } = useCollection('expenses')
   const { query, setQuery, filtered } = useFilter(expenses, (e) => [e.id, e.category, e.vendor])
@@ -661,6 +670,15 @@ export function Expenses() {
             {filtered.length}
           </span>
         </h2>
+        {/* A pending expense is approved there; this list only shows it. */}
+        {canScreen('Expenses-Management') ? (
+          <Link
+            to="/expenses-management"
+            className="inline-flex min-h-11 items-center text-label font-semibold text-link no-underline hover:underline"
+          >
+            {t(can('expenses', 'a') ? 'Review and approve expenses' : 'Review expenses')}
+          </Link>
+        ) : null}
         <Input
           type="search"
           value={query}

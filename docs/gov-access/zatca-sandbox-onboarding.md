@@ -61,8 +61,9 @@ The onboarding refuses, before anything is sent:
 | `vat_test_number` | a published sample or demo number (`ZATCA_TEST_VAT_NUMBERS`: `300000000000003`, `399999999900003`, `300123456700003`) — a certificate issued for one of these certifies a registration the organization does not hold | the organization's admin, with the real number |
 | `cr_missing` | no CR number is recorded | the organization's admin |
 | `cr_invalid` | not 10 digits | the organization's admin |
+| `cr_test_number` | the placeholder `0000000000` (`ZATCA_TEST_CR_NUMBERS`), which has ten digits but is no registration | the organization's admin, with the real number |
 
-The sample/demo numbers are tolerated **only** against the mock and the developer portal, whose certificates certify
+The sample/demo numbers and the placeholder CR are tolerated **only** against the mock and the developer portal, whose certificates certify
 nothing. Against `simulation` and `production` they are refused.
 
 ---

@@ -16,17 +16,19 @@
  *  garage's `workshop.gate*` decisions, which are **on** when unset (D-214..218).
  *  Queries live in `stage-gates.repository.ts`.
  */
-import type { JobStage, JobWorkLine } from '@salis/contract'
+import { REVIEWABLE_JOB_STATUSES, type JobStage, type JobWorkLine } from '@salis/contract'
 import {
   NO_STAGE_GATE_FACTS,
   STAGE_GATE_DECISIONS,
   checkStageGates,
-  type RuleFailure,
+  missingCheckInItems,
+  missingInspectionPoints,
   type StageGateFacts,
   type StageGatePolicy,
 } from '@salis/contract/rules'
 import { writeAudit } from '../../audit/audit'
 import { accrueDeliveredForJob } from '../commissions/commissions.service'
+import { askForRating } from '../reviews/reviews.service'
 import { applyTenantContext, systemPrincipal, type Principal, type Tx } from '../../db/tenant'
 import type { RequestMeta } from '../../http/context'
 import { conflict } from '../../http/errors'
@@ -82,7 +84,18 @@ export async function approvedWorkLines(tx: Tx, jobCardId: string): Promise<JobW
  *  `false` switches that gate off. */
 export async function readStageGatePolicy(tx: Tx, orgId: string): Promise<StageGatePolicy> {
   const read = async (key: keyof StageGatePolicy) => (await readOrgDecision(tx, orgId, STAGE_GATE_DECISIONS[key])) ?? true
-  const [findingsReviewed, customerApproval, workDone, invoiceIssued, paidAndSignedOff, qcRecorded] = await Promise.all([
+  const [
+    checkInComplete,
+    inspectionComplete,
+    findingsReviewed,
+    customerApproval,
+    workDone,
+    invoiceIssued,
+    paidAndSignedOff,
+    qcRecorded,
+  ] = await Promise.all([
+    read('checkInComplete'),
+    read('inspectionComplete'),
     read('findingsReviewed'),
     read('customerApproval'),
     read('workDone'),
@@ -90,15 +103,36 @@ export async function readStageGatePolicy(tx: Tx, orgId: string): Promise<StageG
     read('paidAndSignedOff'),
     read('qcRecorded'),
   ])
-  return { findingsReviewed, customerApproval, workDone, invoiceIssued, paidAndSignedOff, qcRecorded }
+  return {
+    checkInComplete,
+    inspectionComplete,
+    findingsReviewed,
+    customerApproval,
+    workDone,
+    invoiceIssued,
+    paidAndSignedOff,
+    qcRecorded,
+  }
 }
 
 /** The facts one edge needs, counted from the card's own records. Edges with
- *  no gate read nothing. */
-export async function stageGateFacts(tx: Tx, jobCardId: string, from: JobStage, to: JobStage): Promise<StageGateFacts> {
+ *  no gate read nothing. `intake` is what the same request is about to write on
+ *  the card at check-in, so it counts as recorded. */
+export async function stageGateFacts(
+  tx: Tx,
+  jobCardId: string,
+  from: JobStage,
+  to: JobStage,
+  intake: CheckInIntakeColumns = {},
+): Promise<StageGateFacts> {
   const facts: StageGateFacts = { ...NO_STAGE_GATE_FACTS }
 
+  if (from === 'checkin' && to === 'inspection') {
+    facts.checkInMissing = missingCheckInItems({ ...(await repo.findIntake(tx, jobCardId)), ...intake })
+  }
+
   if (from === 'inspection' && to === 'estimate') {
+    facts.inspectionMissing = missingInspectionPoints(await repo.listRecordedPoints(tx, jobCardId))
     facts.findingsAwaitingCheck = await repo.countFindingsAwaitingCheck(tx, jobCardId)
   }
 
@@ -149,9 +183,10 @@ export async function checkJobStageGates(
   job: Pick<JobRow, 'id'>,
   from: JobStage,
   to: JobStage,
-): Promise<RuleFailure | null> {
+  intake?: CheckInIntakeColumns,
+): Promise<ReturnType<typeof checkStageGates>> {
   const policy = await readStageGatePolicy(tx, orgId)
-  return checkStageGates(from, to, policy, await stageGateFacts(tx, job.id, from, to))
+  return checkStageGates(from, to, policy, await stageGateFacts(tx, job.id, from, to, intake))
 }
 
 /** The intake columns a check-in writes on the card, already resolved from the
@@ -162,6 +197,8 @@ export async function checkJobStageGates(
 export type { CheckInIntakeColumns } from './stage-gates.repository'
 
 /* ──────────────────────────────────────────────────────────── the move */
+
+const isReviewable = (status: string): boolean => (REVIEWABLE_JOB_STATUSES as readonly string[]).includes(status)
 
 /** Writes one stage move: the stage, its board status, who passed QC, the
  *  delivered accrual, and the audit row. The caller has already decided the
@@ -207,6 +244,10 @@ export async function moveJobStage(
   if (to === 'closed' && before.stage !== 'closed') {
     await recordVehicleService(tx, principal, after, actorId, options.meta)
   }
+
+  /* A visit paid for before the work was finished: this move is what makes it
+   * one the customer can rate. */
+  if (isReviewable(after.status) && !isReviewable(before.status)) await askForRating(tx, principal, after.id)
 
   await writeAudit(tx, {
     actor: principal,
@@ -292,7 +333,7 @@ export async function autoAdvanceJob(
   await applyTenantContext(tx, system)
   try {
     const job = await repo.findJobForUpdate(tx, jobCardId)
-    if (!job || job.stage !== from) return null
+    if (!job || job.stage !== from || job.status === 'cancelled') return null
     if (await checkJobStageGates(tx, principal.orgId, job, from, to)) return null
     return await moveJobStage(tx, system, job, to, { reason: `automatic: ${reason}`, meta, userId: null })
   } finally {

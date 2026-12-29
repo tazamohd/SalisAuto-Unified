@@ -266,14 +266,32 @@ Close DEF-092 only when all four close conditions hold and this record exists. D
 
 ---
 
-## 12. What this checklist does not do
+## 12. The ZATCA settings on a host
+
+These are lines in the environment's `.env` (`/opt/salis/<environment>/.env`, mode 600), not GitHub secrets. The templates in `deploy/env/*/.env.example` name all four, with the mode `off` and no key.
+
+| Name | What to put there |
+|---|---|
+| `ZATCA_MODE` | `off`, until the owner records a decision in [`docs/gov-access/zatca-tax-mode.md`](../../docs/gov-access/zatca-tax-mode.md), section 9. An agent never changes it. |
+| `ZATCA_KEY_ENCRYPTION_KEY` | Empty while the mode is `off`. Then 32 random bytes in base64 (`openssl rand -base64 32`), a different key for each environment. |
+| `ZATCA_API_BASE` | Empty. The mode chooses ZATCA's address. |
+| `ZATCA_HTTP_TIMEOUT_MS` | `15000`. An empty value stops the API from booting. |
+
+- **Who sets them:** the authorized operator of the host, once the owner has recorded the mode. The key is typed on the server, never into a chat, a file in the repository or GitHub.
+- **Where the key is kept:** in the secret store, with a second copy held **apart from the database backups**. The backups hold every workshop's signing key sealed with this one, so a backup and the key in the same place protect nothing.
+- **If the key is lost:** no sealed signing key can be opened again, and every workshop has to onboard with ZATCA again, with a new one-time code from its own portal account.
+- **After a change:** restart the API, then read `GET /api/v1/zatca/status` as the owner. It shows the mode, and names anything missing.
+
+---
+
+## 13. What this checklist does not do
 
 - It does not read, print, store, hash or reconstruct a secret. The checker is value-blind by construction and is tested for it.
 - It does not call a government, payment or provider endpoint. No external authority is involved in staging configuration.
 - It does not deploy, reset or seed anything by itself. The dispatches are the operator's.
 - It does not claim a pass. The current state is prepared and pending execution; the evidence file says so.
 
-## 13. Related files
+## 14. Related files
 
 | File | Relationship |
 |---|---|
@@ -281,6 +299,7 @@ Close DEF-092 only when all four close conditions hold and this record exists. D
 | `tools/staging/staging-config-check.test.mjs` | 18 `node:test` cases, including the DEF-092 shape and a no-value-in-output assertion. |
 | `.github/workflows/staging-db-setup.yml` | MVP-03; now runs the shape check and the extended app-role checks. |
 | `.github/workflows/staging-uat-tenant.yml` | MVP-09; now runs the shape and UAT-password check. |
+| `deploy/env/*/.env.example` | The names each environment's `.env` fills in, ZATCA's included. |
 | `deploy/stack/README.md` | VPS `.env`, GitHub secrets and first deploy. |
 | `project-control/DEFECTS.json` | DEF-092 (this work) and DEF-091 (Actions dispatch). |
 | `project-control/completion/evidence/MVP-06.md` | The evidence record and the current outcome. |

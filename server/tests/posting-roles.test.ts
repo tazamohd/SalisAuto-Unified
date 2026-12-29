@@ -114,7 +114,7 @@ async function invoice(opts: { issue?: boolean } = {}): Promise<{ _id: string; t
     owner,
     {
       customerName: 'Journal Test Customer',
-      dueDate: '2026-12-31',
+      dueDate: '2031-12-31',
       lines: [{ description: 'Brake service', kind: 'labour', qty: 2, unitPriceHalalas: 18_500 }],
     },
     key('inv'),
@@ -187,7 +187,7 @@ describe('invoice issue resolves its accounts from the settings', () => {
     const taxId = (noAccount.json() as { _id: string })._id
     const lines = [{ description: 'Brake service', kind: 'labour', qty: 2, unitPriceHalalas: 18_500, taxId }]
 
-    const posted = await call('POST', '/invoices', owner, { customerName: 'Journal Test Customer', dueDate: '2026-12-31', lines }, key('inv'))
+    const posted = await call('POST', '/invoices', owner, { customerName: 'Journal Test Customer', dueDate: '2031-12-31', lines }, key('inv'))
     expect(posted.statusCode, posted.body).toBe(201)
     const issued = await call('POST', `/invoices/${(posted.json() as { _id: string })._id}/issue`, owner, {})
     expect(issued.statusCode, issued.body).toBe(200)
@@ -196,7 +196,7 @@ describe('invoice issue resolves its accounts from the settings', () => {
 
     const vat = (await settings()).outputVatAccountId
     expect((await patchSettings({ outputVatAccountId: null })).statusCode).toBe(200)
-    const draft = await call('POST', '/invoices', owner, { customerName: 'Journal Test Customer', dueDate: '2026-12-31', lines }, key('inv'))
+    const draft = await call('POST', '/invoices', owner, { customerName: 'Journal Test Customer', dueDate: '2031-12-31', lines }, key('inv'))
     expect(draft.statusCode, draft.body).toBe(201)
     const refused = await call('POST', `/invoices/${(draft.json() as { _id: string })._id}/issue`, owner, {})
     expect(refused.statusCode, refused.body).toBe(422)
@@ -349,18 +349,18 @@ describe('every automatic posting carries a journal and its sequence number', ()
 
   it('a payroll run posts in MISC', async () => {
     const hr = await harness.token('hr')
-    const run = await call('POST', '/payroll/runs', hr, { period: '2032-05' })
+    const run = await call('POST', '/payroll/runs', hr, { period: '2022-05' })
     expect(run.statusCode, run.body).toBe(201)
     const runId = (run.json() as { _id: string })._id
     const employees = await call('GET', '/employees?pageSize=1', hr)
     const employeeId = (employees.json() as { rows: { _id: string }[] }).rows[0]!._id
     const line = await call('POST', '/payroll/lines', hr, { payrollRunId: runId, employeeId, grossHalalas: 500_000 })
     expect(line.statusCode, line.body).toBe(201)
-    const posted = await call('POST', `/payroll/runs/${runId}/post`, hr, {})
+    const posted = await call('POST', `/payroll/runs/${runId}/post`, await harness.token('owner'), {})
     expect(posted.statusCode, posted.body).toBe(200)
     const entry = await postedBy('payroll_run', runId)
     expectJournal(entry, 'MISC')
-    expect(entry.code).toMatch(/^MISC\/2032\//)
+    expect(entry.code).toMatch(/^MISC\/2022\//)
   })
 
   it('an insurance claim: the approval in INV, the settlement in MISC', async () => {

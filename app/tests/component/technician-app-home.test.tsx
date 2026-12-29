@@ -1,9 +1,32 @@
-import { afterEach, describe, expect, it } from 'vitest'
-import { screen } from '@testing-library/react'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { screen, waitFor } from '@testing-library/react'
 import { TechnicianAppHome } from '@/screens/portals/technician/TechnicianAppHome'
+import { TechnicianPortal } from '@/screens/portals/TechnicianPortal'
 import { repository, type JobRow } from '@/data/repository'
 import { removeFixtureRows, seedFixtureRows } from '@/data/repository/mock'
 import { renderWithProviders } from '../helpers/render'
+
+const h = vi.hoisted(() => ({ jobTimerApi: null as { current: () => Promise<unknown> } | null }))
+vi.mock('@/data/repository', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/data/repository')>()
+  return {
+    ...actual,
+    get jobTimerApi() {
+      return h.jobTimerApi
+    },
+  }
+})
+
+const timerOn = (jobCode: string) => ({
+  current: async () => ({
+    serverNow: new Date().toISOString(),
+    linked: true,
+    technician: null,
+    entry: { jobCardId: `id-${jobCode}`, jobCode, startedAt: new Date(Date.now() - 65.5 * 60_000).toISOString(), status: 'running', pausedMinutes: 0 },
+    activePause: null,
+    settings: { requireOpenShift: false, configured: true },
+  }),
+})
 
 /** The technician's phone home, `TechnicianPortal.dc.html`.
  *
@@ -22,6 +45,7 @@ function seedJob(row: Record<string, unknown>): void {
 afterEach(() => {
   removeFixtureRows(repository.jobs, (row) => SEEDED.some((s) => s.id === row.id))
   SEEDED.length = 0
+  h.jobTimerApi = null
 })
 
 describe('the technician home board', () => {
@@ -64,6 +88,32 @@ describe('the technician home board', () => {
 
     expect(await screen.findByText('Up Next')).toBeInTheDocument()
     expect(screen.getByText('Sara Al-Mutairi')).toBeInTheDocument()
+  })
+
+  it.each(['checkin', 'qc', 'delivery'])('holds the job the timer is on, at the %s stage', async (stage) => {
+    const job = { svc: 'repair', st: 'in_progress', pr: 'high' }
+    seedJob({ ...job, id: 'JC-HOME-R2', cust: 'Repair Customer', veh: 'Honda Accord 2022', stage: 'repair' })
+    seedJob({ ...job, id: 'JC-HOME-T1', cust: 'Timed Customer', veh: 'Kia Cerato 2021', stage })
+    h.jobTimerApi = timerOn('JC-HOME-T1')
+
+    renderWithProviders(<TechnicianAppHome />, { role: 'technician' })
+
+    expect(await screen.findByText('JC-HOME-T1')).toBeInTheDocument()
+    expect(screen.queryByText('JC-HOME-R2')).not.toBeInTheDocument()
+    /* In the card only, never in the queue behind it as well. */
+    expect(screen.getAllByText('Timed Customer')).toHaveLength(1)
+  })
+
+  it('holds the timed job on the portal home as well', async () => {
+    seedJob({ id: 'JC-HOME-T2', cust: 'Timed Customer', veh: 'Kia Cerato 2021', svc: 'repair', st: 'completed', pr: 'high', stage: 'delivery' })
+    h.jobTimerApi = timerOn('JC-HOME-T2')
+    renderWithProviders(<TechnicianPortal />, { route: '/technician-portal', role: 'technician' })
+    await waitFor(() =>
+      expect(screen.getByRole('link', { name: /Open Job/ })).toHaveAttribute(
+        'href',
+        '/technician-portal/job-detail?id=JC-HOME-T2',
+      ),
+    )
   })
 
   it('says the clock is not connected instead of drawing the board’s logged hours', async () => {

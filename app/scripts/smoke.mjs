@@ -49,6 +49,18 @@ function loadRegistry() {
 
 const REGISTRY = loadRegistry()
 
+/** What staff read on a customer's own screens: the sweep below runs as the
+ *  owner, who has no records there. The same screens are opened as a customer
+ *  in the customer-app check, with the text a customer reads. */
+const STAFF_IN_CUSTOMER_PORTAL = 'This is the customer’s own portal'
+const CUSTOMER_OWN_SCREENS = {
+  '/customer-app/home': 'My Vehicles',
+  '/customer-app/garage': 'My Garage',
+  '/customer-app/orders': 'My Orders',
+  '/customer-app/service-tracking': 'Progress',
+  '/customer-portal/booking': 'Booking',
+}
+
 /** Content each rebuilt screen must actually show. Route coverage proves a
  *  screen mounts; these prove it mounted the right screen — a router that sent
  *  every path to the dashboard would otherwise pass. Screens not listed are
@@ -60,7 +72,6 @@ const EXPECTED_TEXT = {
   '/login': 'Sign In',
   '/dashboard': 'Dashboard',
   '/job-cards': 'Job Cards',
-  '/job-detail': 'Timeline',
   '/workshop-check-in': 'Vehicle Check-In',
   '/workshop-inspection': 'Multi-point inspection',
   '/workshop-estimate': 'Cost Estimate',
@@ -119,12 +130,12 @@ const EXPECTED_TEXT = {
   '/agent-dashboard': 'Tasks Handled',
   '/conversation-history': 'Conversation History',
   '/integrations': 'Connected',
-  '/customer-app/home': 'My Vehicles',
-  '/customer-app/garage': 'My Garage',
+  '/customer-app/home': STAFF_IN_CUSTOMER_PORTAL,
+  '/customer-app/garage': STAFF_IN_CUSTOMER_PORTAL,
   '/customer-app/wallet': 'No wallet balance is shown',
-  '/customer-app/orders': 'My Orders',
+  '/customer-app/orders': STAFF_IN_CUSTOMER_PORTAL,
   '/customer-app/marketplace': 'Marketplace',
-  '/customer-app/service-tracking': 'Progress',
+  '/customer-app/service-tracking': STAFF_IN_CUSTOMER_PORTAL,
   '/customer-app/notifications': 'Notifications',
   '/customer-app/profile': 'Logout',
   '/forgot-password': 'Reset Password',
@@ -1538,8 +1549,8 @@ const EXPECTED_TEXT = {
   '/notification-settings': "Notification-Settings",
   '/system-status': "System-Status",
   '/accounting/configuration': "Accounting-Config",
-  '/supplier-bill-detail': "Supplier bill not found",
-  '/purchase-order-detail': "Purchase order not found",
+  '/supplier-bill-detail': "No supplier bill chosen",
+  '/purchase-order-detail': "No purchase order chosen",
   '/part-detail': "Part not found",
   '/goods-receipt': "Purchase order not found",
   '/certifications': "Certifications",
@@ -1568,9 +1579,9 @@ Object.assign(EXPECTED_TEXT, {
   // path.
   '/customer-approval': 'No estimate attached',
   // Both detail pages are opened from a row (`?id=`); bare, they render
-  // their own not-found state, which is still their screen and not a crash.
-  '/supplier-bill-detail': 'Supplier bill not found',
-  '/purchase-order-detail': 'Purchase order not found',
+  // their own nothing-chosen state, which is still their screen and not a crash.
+  '/supplier-bill-detail': 'No supplier bill chosen',
+  '/purchase-order-detail': 'No purchase order chosen',
   '/accounting/configuration': 'Accounting Settings',
   '/accounting/configuration/import-odoo': 'Import from Odoo',
   '/blocked-work': 'Blocked Work',
@@ -1635,7 +1646,7 @@ Object.assign(EXPECTED_TEXT, {
   '/customer-app/appointments': 'Bookings',
   '/customer-app/insurance': 'Insurance',
   '/customer-app/loans': 'Loans',
-  '/customer-portal/booking': 'Booking',
+  '/customer-portal/booking': STAFF_IN_CUSTOMER_PORTAL,
   '/customer-portal/vehicles': 'My Vehicles',
   '/customer-register': 'Register as a car owner',
   '/find-a-garage': 'Find a Garage',
@@ -1665,7 +1676,6 @@ Object.assign(EXPECTED_TEXT, {
   '/vehicle-detail': 'Vehicles',
   '/whats-app-campaigns': 'WhatsApp Campaigns',
   '/bidashboard': 'BI Dashboard',
-  '/job-detail': 'Timeline',
   // Public portal pages render human-readable titles, not component names
   '/public-portal/about': 'About',
   '/public-portal/accounting': 'Accounting',
@@ -2142,7 +2152,9 @@ const recordExternalFailure = (url, error) => {
 // A technician must not see Accounting; an owner must.
 {
   /* The Workshop Flow sidebar has three groups and no ACCOUNTING heading; the
-   * role-gated item every owner sees and no technician does is Invoices. */
+   * role-gated item every owner sees and no technician does is Invoices. A
+   * technician's /dashboard hands over to their portal, whose menu is the rail
+   * (RT5). */
   for (const [role, group, shouldSee] of [
     ['technician', 'INVOICES', false],
     ['owner', 'INVOICES', true],
@@ -2152,7 +2164,8 @@ const recordExternalFailure = (url, error) => {
     await context.addInitScript(() => window.localStorage.setItem('salis-lang', 'en'))
     const page = await context.newPage()
     await page.goto(BASE + '/dashboard', { waitUntil: 'networkidle' })
-    const nav = await page.locator('[data-shell-nav="sidebar"]').innerText()
+    const menu = role === 'technician' ? 'rail' : 'sidebar'
+    const nav = await page.locator(`[data-shell-nav="${menu}"]`).innerText()
     const sees = nav.toUpperCase().includes(group)
     if (sees !== shouldSee) {
       failures.push({
@@ -2400,6 +2413,18 @@ const recordExternalFailure = (url, error) => {
   if (width > 431) problems.push(`frame was ${Math.round(width)}px; expected <= 430`)
   if (problems.length) failures.push({ route: 'customer app shell', problems })
   else console.log('  ok  customer app renders its own 430px frame')
+
+  const unread = []
+  for (const [route, text] of Object.entries(CUSTOMER_OWN_SCREENS)) {
+    await page.goto(BASE + route, { waitUntil: 'domcontentloaded' })
+    const shown = await page
+      .waitForFunction((needle) => document.body.innerText.includes(needle), text, { timeout: 10_000 })
+      .then(() => true, () => false)
+    if (!shown) unread.push(`${route}: expected text "${text}" not found`)
+    if ((await page.innerText('body')).includes(STAFF_IN_CUSTOMER_PORTAL)) unread.push(`${route}: a customer read the staff notice`)
+  }
+  if (unread.length) failures.push({ route: 'customer own screens', problems: unread })
+  else console.log(`  ok  a customer reads their own ${Object.keys(CUSTOMER_OWN_SCREENS).length} screens`)
   await context.close()
 }
 

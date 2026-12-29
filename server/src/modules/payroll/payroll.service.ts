@@ -4,17 +4,20 @@
  *  the same transaction.
  *
  *  A posted run cannot be reopened or edited (§5b invariant). Queries live in
- *  `payroll.repository.ts`; the grant (`hr:e`) is checked by the route, and
- *  the posted run is presented there.
+ *  `payroll.repository.ts`; the grant (`hr:e` to draft, `hr:a` to post) is
+ *  checked by the route, and the posted run is presented there.
  */
 import { ulid } from 'ulid'
-import { fieldHidden } from '@salis/contract'
+import { fieldHidden, STAFF_ACCOUNT_ROLES } from '@salis/contract'
 import { payrollLineNetHalalas } from '@salis/contract/rules'
 import { payrollEntryDate, postOnce } from '../../accounting/posting'
 import { writeAudit } from '../../audit/audit'
 import type { Principal, Tx } from '../../db/tenant'
 import type { RequestMeta } from '../../http/context'
 import { conflict, forbidden, notFound, ruleViolated } from '../../http/errors'
+import { assertPeriodNotFuture } from '../../payroll-period'
+import { granted } from '../../security/actions'
+import { requireApproval, requireDifferentApprover } from '../../security/permissions'
 import { assertTransition } from '../../writers/writers'
 import * as repo from './payroll.repository'
 import type { PayrollRunRecord } from './payroll.repository'
@@ -33,10 +36,69 @@ function assertWholeOrganization(principal: Principal): void {
   /* Drafting and posting write pay: not for a role that cannot read it, even
    * when an organization grants it the edit. */
   if (fieldHidden('Employee salary', principal.role)) {
-    throw forbidden('Your role cannot see salaries, so it cannot draft or post a payroll run.', { en: 'Your role cannot see salaries, so it cannot draft or post a payroll run.', ar: 'دورك لا يطّلع على الرواتب، لذا لا يمكنه إعداد مسير الرواتب أو ترحيله.' })
+    throw forbidden({ en: 'Your role cannot see salaries, so it cannot draft or post a payroll run.', ar: 'دورك لا يطّلع على الرواتب، لذا لا يمكنه إعداد مسير الرواتب أو ترحيله.' })
   }
   if (principal.scope === 'all' || principal.scope === 'platform') return
-  throw forbidden('A payroll run covers every branch. Only an account with access to all branches can draft or post it.')
+  throw forbidden({
+    en: 'A payroll run covers every branch. Only an account with access to all branches can draft or post it.',
+    ar: 'يشمل مسير الرواتب كل الفروع، لذا لا يُعدّه أو يرحّله إلا حساب له صلاحية على جميع الفروع.',
+  })
+}
+
+/** The module whose approve grant and ceiling posting a run is held under. */
+const PAYROLL_MODULE = 'hr'
+
+const ALREADY_POSTED = {
+  en: 'This payroll run is already posted and cannot be reopened.',
+  ar: 'مسير الرواتب هذا مُرحَّل بالفعل ولا يمكن إعادة فتحه.',
+}
+const NEGATIVE_NET = {
+  en: 'A payroll run whose deductions exceed its pay cannot be posted.',
+  ar: 'لا يمكن ترحيل مسير رواتب تتجاوز استقطاعاته أجوره.',
+}
+const PREPARED_BY_POSTER = {
+  en: 'The person who prepared or edited this payroll run cannot also post it. Someone else must post it.',
+  ar: 'لا يمكن لمن أعدّ مسير الرواتب هذا أو عدّله أن يرحّله أيضًا. يجب أن يرحّله شخص آخر.',
+}
+
+/** Whether `principal` ever prepared this run: as its creator or last editor,
+ *  or anywhere in the audit trail, which also sees an edit that a later one
+ *  overwrote. */
+async function preparedBy(tx: Tx, principal: Principal, run: PayrollRunRecord): Promise<boolean> {
+  return (
+    run.createdBy === principal.userId ||
+    run.updatedBy === principal.userId ||
+    (await repo.hasPreparedRun(tx, run.id, principal.userId))
+  )
+}
+
+/** The roles whose account is a second person for payroll here: an owner, HR,
+ *  and any staff role this organization has given the approve grant and that
+ *  may read salaries. HR counts whatever its grant or scope is now: the
+ *  decision is for a workshop with no HR account. */
+function secondPersonRoles(principal: Principal): string[] {
+  return STAFF_ACCOUNT_ROLES.filter(
+    (role) =>
+      role === 'owner' ||
+      role === 'hr' ||
+      (granted(PAYROLL_MODULE, 'a', role, principal.permissionMatrix) && !fieldHidden('Employee salary', role)),
+  )
+}
+
+/** Holds the post to a second person, and says whether this is the one
+ *  exception (owner's decision, 28 December 2026, ADR-012): an owner may post
+ *  a run they prepared when nobody else in the organization could. The
+ *  exception ends as soon as another such account is active. */
+async function requireSecondPerson(tx: Tx, principal: Principal, run: PayrollRunRecord): Promise<{ soleOwner: boolean }> {
+  if (!(await preparedBy(tx, principal, run))) return { soleOwner: false }
+  if (
+    principal.role === 'owner' &&
+    !(await repo.hasOtherActiveAccount(tx, run.orgId, principal.userId, secondPersonRoles(principal)))
+  ) {
+    return { soleOwner: true }
+  }
+  requireDifferentApprover(principal, run.createdBy)
+  throw forbidden(PREPARED_BY_POSTER)
 }
 
 async function loadRun(tx: Tx, ref: string, options: { forUpdate?: boolean } = {}): Promise<PayrollRunRecord> {
@@ -117,7 +179,12 @@ export async function draftPayrollRun(
   })
   return run
 }
-/** Posts the run `ref` (ULID or period) and returns the posted row. */
+
+/** Posts the run `ref` (ULID or period) and returns the posted row.
+ *
+ *  Refused above the caller's approval ceiling, to anyone who prepared the run
+ *  (except an owner with nobody else to post it), and for a month that has not
+ *  started. */
 export async function postPayrollRun(
   tx: Tx,
   principal: Principal,
@@ -129,7 +196,7 @@ export async function postPayrollRun(
   /* The invariant: a run posts exactly once. A second post — or any attempt
    * to reopen — is refused rather than silently recomputing frozen totals. */
   if (before.status === 'posted') {
-    throw conflict('This payroll run is already posted and cannot be reopened.')
+    throw conflict(ALREADY_POSTED.en, ALREADY_POSTED)
   }
   /* Any other state is a 422 from the lifecycle table
    * (`PAYROLL_RUN_STATUS_TRANSITIONS`) — a backstop, since draft and
@@ -152,8 +219,15 @@ export async function postPayrollRun(
    * `netPayHalalas` is min(0) on the presented row. Refused before the
    * status moves, so the run stays an editable draft. */
   if (netHalalas < 0) {
-    throw ruleViolated('A payroll run whose deductions exceed its pay cannot be posted.')
+    throw ruleViolated(NEGATIVE_NET.en, undefined, NEGATIVE_NET)
   }
+
+  /* Ceiling first, then segregation of duties, as supplier bills do; all before
+   * any write. The ceiling is held against what the month costs (the debit to
+   * 6100), so a large deduction cannot bring a run under it. */
+  requireApproval(principal, grossHalalas + allowancesHalalas, PAYROLL_MODULE)
+  const { soleOwner } = await requireSecondPerson(tx, principal, before)
+  await assertPeriodNotFuture(tx, before.orgId, before.period)
 
   const after = await repo.markRunPosted(tx, before.id, before.version, {
     grossHalalas,
@@ -211,8 +285,10 @@ export async function postPayrollRun(
     entity: 'payroll_run',
     entityId: after.id,
     before: { status: before.status, netHalalas: before.netHalalas },
-    after: { status: after.status, netHalalas: after.netHalalas },
-    reason: `payroll ${after.period} posted`,
+    after: { status: after.status, netHalalas: after.netHalalas, ...(soleOwner ? { soleOwner } : {}) },
+    reason: soleOwner
+      ? `payroll ${after.period} posted by the owner who prepared it: no other account can post payroll`
+      : `payroll ${after.period} posted`,
     ...meta,
   })
   return after

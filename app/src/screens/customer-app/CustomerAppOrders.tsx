@@ -1,4 +1,5 @@
 // Design: project/workshop-flow/CustomerPay.dc.html
+import { CustomerOwnPortal } from '@/components/shell/CustomerOwnPortal'
 import { useNavigate, useSearchParams } from 'react-router'
 import { AppListRow, AppSection } from '@/components/shell/CustomerAppShell'
 import { MobileCard, MobileCardHeader, MobileCardRow, MobileList } from '@/components/shell/MobileShell'
@@ -10,6 +11,7 @@ import { usePagedCollection } from '@/data/useCollection'
 import { MonoId } from '@/components/ui/MonoId'
 import { StatusChip, toneOf } from '@/components/ui/StatusChip'
 import { EstimateStatusBadge, InvoiceStatusBadge } from '@/screens/registry/badges'
+import { invoiceIsLate } from '@/screens/finance/invoice-status'
 import { fromHalalas, invoiceMoney } from '@/screens/finance/money'
 import type { JobRow } from '@/screens/workshop/stages'
 import { AppNotice, AppScreenTitle } from './bits'
@@ -67,6 +69,14 @@ function Section({ title, total }: { title: string; total: number | undefined })
 /** The Invoices tab, or — back from the card gateway — what became of the
  *  payment (`CardPaymentReturn`). */
 export function CustomerAppOrders() {
+  return (
+    <CustomerOwnPortal>
+      <CustomerAppOrdersRecords />
+    </CustomerOwnPortal>
+  )
+}
+
+function CustomerAppOrdersRecords() {
   const [params] = useSearchParams()
   return params.has('card-return') ? <CardPaymentReturn /> : <Orders />
 }
@@ -194,7 +204,7 @@ function Orders() {
                 <MobileCard key={invoice._id ?? `${invoice.id}-${index}`}>
                   <MobileCardHeader
                     leading={<MonoId id={invoice.id} className="text-[13px]" />}
-                    trailing={<InvoiceStatusBadge value={invoice.status} />}
+                    trailing={<InvoiceStatusBadge value={invoice.status} late={invoiceIsLate(invoice)} />}
                   />
                   <MobileCardRow label="Total" value={<Money sar={fromHalalas(money.totalHalalas)} />} />
                   {money.fromServer && money.balanceHalalas > 0 ? (
@@ -280,7 +290,7 @@ function Orders() {
                   ) : null}
                 </>
               }
-              trailing={<InvoiceStatusBadge value={invoice.status} />}
+              trailing={<InvoiceStatusBadge value={invoice.status} late={invoiceIsLate(invoice)} />}
             />
           )
         })

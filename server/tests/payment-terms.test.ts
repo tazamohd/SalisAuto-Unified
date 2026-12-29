@@ -103,7 +103,7 @@ async function customer(name: string, partner: Record<string, unknown> = {}): Pr
 }
 
 /** Issues a SAR 100 + 15% VAT invoice to the customer. */
-async function issueInvoice(customerId: string, name: string, dueDate = '2027-06-30'): Promise<{ _id: string; totalHalalas: number }> {
+async function issueInvoice(customerId: string, name: string, dueDate = '2031-12-31'): Promise<{ _id: string; totalHalalas: number }> {
   const owner = await harness.token('owner')
   const created = await call(
     'POST',
@@ -146,6 +146,79 @@ async function pay(invoiceId: string, amountHalalas: number): Promise<string> {
   const [row] = await rows<{ id: string }>(sql`select id from payments where invoice_id = ${invoiceId} order by created_at desc limit 1`)
   return row!.id
 }
+
+describe('a draft whose due date has passed (FI14)', () => {
+  const fromToday = (days: number) => new Date(Date.now() + days * 86_400_000).toISOString().slice(0, 10)
+
+  /** A draft saved in time, whose due date has since gone by: no route writes a
+   *  date already past, so the date is moved back. */
+  async function draft(dueDate: string): Promise<{ _id: string; id: string }> {
+    const buyer = await customer('Past Due Buyer')
+    const created = await call(
+      'POST',
+      '/invoices',
+      await harness.token('owner'),
+      {
+        customerId: buyer.id,
+        customerName: 'Past Due Buyer',
+        dueDate: fromToday(1),
+        lines: [{ description: 'Service', kind: 'labour', qty: 1, unitPriceHalalas: 10_000 }],
+      },
+      crypto.randomUUID(),
+    )
+    expect(created.statusCode, created.body).toBe(201)
+    const invoice = created.json() as { _id: string; id: string }
+    await withAuthPlane(harness.handle.db, (tx) => tx.execute(sql`update invoices set due_date = ${dueDate} where id = ${invoice._id}`))
+    return invoice
+  }
+
+  /** The due date in the invoice list, on the entry, and on its receivable line. */
+  async function datesOf(invoice: { _id: string; id: string }) {
+    const list = await call('GET', `/invoices?q=${invoice.id}`, await harness.token('owner'))
+    const row = (list.json() as { rows: { _id: string; dueDate: string }[] }).rows.find((r) => r._id === invoice._id)
+    const { entry, lines } = await entryOf('invoice', invoice._id)
+    return {
+      list: row?.dueDate,
+      entry: isoOf(entry.invoice_date_due),
+      receivable: isoOf(lines.find((line) => line.debit === 11_500)?.date_maturity),
+    }
+  }
+
+  it('issues on the new date the reader chose: the list and the ledger entry both carry it', async () => {
+    const owner = await harness.token('owner')
+    const invoice = await draft(fromToday(-3))
+    const chosen = fromToday(14)
+    const patched = await call('PATCH', `/invoices/${invoice._id}`, owner, { dueDate: chosen })
+    expect(patched.statusCode, patched.body).toBe(200)
+    const issued = await call('POST', `/invoices/${invoice._id}/issue`, owner, {})
+    expect(issued.statusCode, issued.body).toBe(200)
+    expect(await datesOf(invoice)).toEqual({ list: chosen, entry: chosen, receivable: chosen })
+  })
+
+  it('is refused at issue while the date is past, and stays a draft; moved to today, it issues', async () => {
+    const owner = await harness.token('owner')
+    /* The due date is judged on the workshop's day, and Riyadh is UTC+3. */
+    const workshopDay = (days: number) => new Date(Date.now() + 3 * 3_600_000 + days * 86_400_000).toISOString().slice(0, 10)
+    const invoice = await draft(workshopDay(-3))
+    const refused = await call('POST', `/invoices/${invoice._id}/issue`, owner, {})
+    expect(refused.statusCode, refused.body).toBe(422)
+    const { error } = refused.json() as { error: { field: string; messages: { en: string; ar: string } } }
+    expect(error.field).toBe('dueDate')
+    expect(error.messages.en).toContain(workshopDay(-3))
+    expect(error.messages.ar).toContain(workshopDay(-3))
+    const [row] = await rows<{ status: string; due_date: unknown }>(sql`select status, due_date from invoices where id = ${invoice._id}`)
+    expect(row!.status).toBe('draft')
+    expect(isoOf(row!.due_date)).toBe(workshopDay(-3))
+    expect(await rows(sql`select id from journal_entries where source = 'invoice' and source_id = ${invoice._id}`)).toEqual([])
+
+    const today = workshopDay(0)
+    const patched = await call('PATCH', `/invoices/${invoice._id}`, owner, { dueDate: today })
+    expect(patched.statusCode, patched.body).toBe(200)
+    const issued = await call('POST', `/invoices/${invoice._id}/issue`, owner, {})
+    expect(issued.statusCode, issued.body).toBe(200)
+    expect(await datesOf(invoice)).toEqual({ list: today, entry: today, receivable: today })
+  })
+})
 
 describe('the template terms', () => {
   it('are seeded for the organization, bilingual, and a second seed adds none', async () => {
@@ -278,9 +351,9 @@ describe('the ledger carries the invoice’s own due date', () => {
 
   it('with no term, the invoice’s own due date stands', async () => {
     const c = await customer('No Term Customer')
-    const issued = await issueInvoice(c.id, 'No Term Customer', '2027-03-15')
+    const issued = await issueInvoice(c.id, 'No Term Customer', '2031-03-15')
     const { entry } = await entryOf('invoice', issued._id)
-    expect(isoOf(entry.invoice_date_due)).toBe('2027-03-15')
+    expect(isoOf(entry.invoice_date_due)).toBe('2031-03-15')
   })
 })
 

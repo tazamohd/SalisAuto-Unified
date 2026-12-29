@@ -16,6 +16,8 @@
  *  - Segregation of duties: nobody corrects, voids or approves their own
  *    entry, however senior. Checked after the RLS read, so an entry the
  *    caller cannot see is still a 404 rather than a 403 that confirms it.
+ *  - Ending a shift, by clock-out, correction or void, stops the technician's
+ *    live job timer in the same transaction. A break does not.
  */
 import { ulid } from 'ulid'
 import type {
@@ -53,6 +55,7 @@ import {
 import { findOne } from '../../query'
 import { collectionByKey } from '../../registry'
 import { assertTransition, loadTimeClockPolicy, WRITERS } from '../../writers/writers'
+import { stopTimerAtShiftEnd } from '../job-timer/job-timer.service'
 import * as repo from './time-clock.repository'
 import type { EntryRecord } from './time-clock.repository'
 
@@ -348,7 +351,7 @@ export async function clockIn(
 }
 
 /** Closes the caller's live shift at the server clock; a break still running
- *  is folded in. */
+ *  is folded in, and a job timer still live stops at the same instant. */
 export async function clockOut(
   tx: Tx,
   principal: Principal,
@@ -393,6 +396,7 @@ export async function clockOut(
   )
   if (!after) throw conflict('This shift changed since it was loaded.')
   await transitionAudit(tx, principal, meta, before, after)
+  await stopTimerAtShiftEnd(tx, principal, technician.id, null, 'clock_out', meta)
   return after
 }
 
@@ -451,7 +455,9 @@ const OWN_PUNCH = {
   ar: 'لا يمكنك اعتماد تسجيل دوامك من خارج الموقع بنفسك. يجب أن يعتمده مدير آخر.',
 }
 
-/** A manager's correction, with a reason, through the entry's writer. */
+/** A manager's correction, with a reason, through the entry's writer. One that
+ *  closes a live shift stops the technician's job timer at the corrected
+ *  clock-out; correcting a shift already closed touches no timer. */
 export async function correctEntry(
   tx: Tx,
   principal: Principal,
@@ -462,7 +468,7 @@ export async function correctEntry(
 ): Promise<Record<string, unknown>> {
   const before = await findOne(tx, entries(), id)
   if (String(before.userId) === principal.userId) {
-    throw forbidden(OWN_ENTRY.en, OWN_ENTRY)
+    throw forbidden(OWN_ENTRY)
   }
   const writer = WRITERS.timeClockEntries
   if (!writer) throw new Error('writer "timeClockEntries" is not registered')
@@ -484,11 +490,15 @@ export async function correctEntry(
     reason: input.reason,
     ...meta,
   })
+  if (before.status !== 'closed' && after.status === 'closed') {
+    await stopTimerAtShiftEnd(tx, principal, after.technicianId, after.clockOutAt, input.reason, meta)
+  }
   return after as unknown as Record<string, unknown>
 }
 
 /** A manager's void, with a reason. The first correction keeps the
- *  original clock-in and clock-out. */
+ *  original clock-in and clock-out. Voiding a live shift ends it now, and the
+ *  technician's job timer with it. */
 export async function voidEntry(
   tx: Tx,
   principal: Principal,
@@ -498,7 +508,7 @@ export async function voidEntry(
 ): Promise<EntryRecord> {
   const before = (await findOne(tx, entries(), id)) as unknown as EntryRecord
   if (before.userId === principal.userId) {
-    throw forbidden(OWN_ENTRY.en, OWN_ENTRY)
+    throw forbidden(OWN_ENTRY)
   }
   if (before.status === 'voided') throw conflict('This time entry is already voided.')
   assertTransition('timeClockEntry', before.status, 'voided', { via: 'action', allowSame: false })
@@ -523,6 +533,9 @@ export async function voidEntry(
   )
   if (!after) throw conflict('This time entry changed since it was loaded.')
   await transitionAudit(tx, principal, meta, before, after, input.reason)
+  if (before.status !== 'closed') {
+    await stopTimerAtShiftEnd(tx, principal, after.technicianId, null, input.reason, meta)
+  }
   return after
 }
 
@@ -536,7 +549,7 @@ export async function decideLocationApproval(
 ): Promise<EntryRecord> {
   const before = (await findOne(tx, entries(), id)) as unknown as EntryRecord
   if (before.userId === principal.userId) {
-    throw forbidden(OWN_PUNCH.en, OWN_PUNCH)
+    throw forbidden(OWN_PUNCH)
   }
   if (before.approvalStatus === 'none') throw conflict('This punch does not need a location approval.')
   if (before.approvalStatus !== 'pending') throw conflict('This punch has already been decided.')

@@ -29,6 +29,7 @@ const h = vi.hoisted(() => ({
     appointments: [] as Record<string, unknown>[],
     estimates: [] as Record<string, unknown>[],
     declinedJobs: [] as Record<string, unknown>[],
+    callLogs: [] as Record<string, unknown>[],
     workLineCalls: [] as string[],
     deleted: [] as string[],
     failList: false,
@@ -92,6 +93,12 @@ vi.mock('@/data/repository', async (importOriginal) => {
     repository: new Proxy({}, { get: (_target, key: string) => collection(key) }),
   }
 })
+
+/* No reminders are set here; `vehicle-profile-actions` covers them. */
+vi.mock('@/data/vehicle-profile', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/data/vehicle-profile')>()),
+  fetchVehicleReminders: async () => [],
+}))
 
 /* The vehicle profile's history rows read a job card's approved lines when
  * opened. The repository mock above says the build is live, so the read is
@@ -167,6 +174,21 @@ beforeEach(() => {
 const at = (route: string) => ({ route, role: 'owner' as const })
 
 describe('CustomerDetail', () => {
+  it('keeps the calls tab from a role without the call log', async () => {
+    renderWithProviders(<CustomerDetail />, { route: `/customer-detail?id=${CUSTOMER_ID}`, role: 'accountant' })
+    await screen.findByRole('tab', { name: 'Bookings' })
+    expect(screen.queryByRole('tab', { name: 'Calls' })).toBeNull()
+  })
+
+  it('lists the calls logged with this customer', async () => {
+    const call = { direction: 'inbound', phone: '0552104471', agentName: 'Noura', startedAt: '2026-09-20T08:00:00.000Z', notes: 'Asked about brakes', followUpDue: '2026-09-21', status: 'resolved' }
+    h.state.callLogs = [{ ...call, _id: 'CALL1', code: 'CALL-2026-0001', customerId: CUSTOMER_ID }]
+    renderWithProviders(<CustomerDetail />, at(`/customer-detail?id=${CUSTOMER_ID}`))
+    await userEvent.click(await screen.findByRole('tab', { name: 'Calls' }))
+    expect(await screen.findByText('Asked about brakes')).toBeInTheDocument()
+    expect(screen.getByText(/Follow-up was due/)).toBeInTheDocument()
+  })
+
   it('renders the profile, the four figures, the tabs and the vehicles the board draws', async () => {
     renderWithProviders(<CustomerDetail />, at(`/customer-detail?id=${CUSTOMER_ID}`))
 
@@ -176,8 +198,8 @@ describe('CustomerDetail', () => {
     expect(screen.getByText(/Customer since Mar 2024/)).toBeInTheDocument()
     // Call dials the record's own number.
     expect(screen.getByRole('link', { name: /Call/ })).toHaveAttribute('href', 'tel:+966552104471')
-    // The one orange action starts a job card at check-in.
-    expect(screen.getByRole('link', { name: /New job card/ })).toHaveAttribute('href', '/workshop-check-in')
+    // The one orange action starts a job card in this customer's name.
+    expect(screen.getByRole('button', { name: /New job card/ })).toBeInTheDocument()
 
     // The figures, from the joined records: one job card, the row's lifetime
     // spend, and the one unpaid invoice as both the average and the balance.
@@ -193,12 +215,17 @@ describe('CustomerDetail', () => {
       '/vehicle-detail?plate=RUH%204821',
     )
 
-    // The board's three tabs, then the customer's Accounting tab (finance F1-05) —
-    // the board's internal-notes tab has no table behind it.
+    // The board's four tabs, then the customer's logged calls and their Accounting tab (finance F1-05).
     const tabs = within(screen.getByRole('tablist')).getAllByRole('tab')
-    expect(tabs.map((tab) => tab.textContent)).toEqual(['Activity', 'Invoices', 'Bookings', 'Accounting'])
-    expect(screen.queryByRole('tab', { name: /Notes/ })).not.toBeInTheDocument()
+    expect(tabs.map((tab) => tab.textContent)).toEqual(['Activity', 'Invoices', 'Bookings', 'Notes', 'Calls', 'Accounting'])
     expect(screen.queryByRole('textbox')).not.toBeInTheDocument()
+  })
+
+  it('has no Accounting tab for a role given none of its fields', async () => {
+    renderWithProviders(<CustomerDetail />, { ...at(`/customer-detail?id=${CUSTOMER_ID}`), role: 'callcenter' })
+    await screen.findByRole('heading', { level: 1, name: 'Ahmed Al-Rashid' })
+    expect(screen.queryByRole('tab', { name: 'Accounting' })).toBeNull()
+    expect(screen.getByRole('tab', { name: 'Calls' })).toBeInTheDocument()
   })
 
   it('lists real job cards and invoices as activity, never notes made from them', async () => {
@@ -210,7 +237,7 @@ describe('CustomerDetail', () => {
     expect(within(activity).getByText('INV-2026-0142')).toBeInTheDocument()
     // Each line links to the record it is about.
     const links = within(activity).getAllByRole('link').map((link) => link.getAttribute('href'))
-    expect(links).toEqual(expect.arrayContaining(['/job-detail?id=A3F8B2C1', '/invoice-detail?id=INV-2026-0142']))
+    expect(links).toEqual(expect.arrayContaining(['/job-card-detail?id=A3F8B2C1', '/invoice-detail?id=INV-2026-0142']))
   })
 
   it('switches to the invoices and bookings tabs', async () => {
@@ -287,7 +314,8 @@ describe('CustomerDetail', () => {
     expect(screen.getByRole('region', { name: 'Summary' })).toBeInTheDocument()
     expect(screen.getByText('Toyota Camry 2022')).toBeInTheDocument()
     expect(screen.getByRole('tablist')).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: /New job card/ })).toHaveAttribute('href', '/workshop-check-in')
+    await userEvent.click(screen.getByRole('button', { name: /New job card/ }))
+    expect(within(await screen.findByRole('dialog')).getByRole('textbox', { name: /^Customer/ })).toHaveValue('Ahmed Al-Rashid')
   })
 
   it('redacts contact details for a technician rather than blanking them', async () => {
@@ -340,7 +368,7 @@ describe('CustomerDetail', () => {
     expect(screen.getByText('الزيارات')).toBeInTheDocument()
     expect(screen.getByText('الرصيد المستحق')).toBeInTheDocument()
     expect(screen.getByRole('tab', { name: 'النشاط' })).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: /بطاقة عمل جديدة/ })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /بطاقة عمل جديدة/ })).toBeInTheDocument()
   })
 })
 
@@ -381,10 +409,13 @@ describe('VehicleDetail', () => {
       'href',
       `/customer-detail?id=${VEHICLE_OWNER_ID}`,
     )
-    // The one orange action starts a job card at check-in.
-    expect(screen.getByRole('link', { name: /New job card/ })).toHaveAttribute('href', '/workshop-check-in')
-    // No transfer action exists, so the board's Transfer owner is not drawn.
-    expect(screen.queryByRole('button', { name: /Transfer/ })).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Transfer owner' })).toBeInTheDocument()
+    // The one orange action opens the job card form with this owner filled in.
+    await userEvent.click(screen.getByRole('button', { name: /New job card/ }))
+    const form = await screen.findByRole('dialog')
+    /* The card's customer box; the register picker beside it shows the same name. */
+    expect(within(form).getByRole('textbox', { name: /^Customer/ })).toHaveValue('Ahmed Al-Rashid')
+    await userEvent.click(within(form).getByRole('button', { name: 'Cancel' }))
 
     // Joined the way the board joins them: jobs by make, estimates too. The
     // history row is the board's disclosure, not a link.
@@ -516,7 +547,7 @@ describe('VehicleDetail', () => {
     expect(screen.getByText('6T1BF1FK5CX123456')).toBeInTheDocument()
     expect(screen.getByText('Service history')).toBeInTheDocument()
     expect(screen.getByText('Documents & expiry')).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: /New job card/ })).toHaveAttribute('href', '/workshop-check-in')
+    expect(screen.getByRole('button', { name: /New job card/ })).toBeInTheDocument()
     // The phone board draws no estimates panel and no breadcrumb.
     expect(screen.queryByText('EST-0231')).not.toBeInTheDocument()
     expect(screen.queryByRole('navigation', { name: 'Breadcrumb' })).not.toBeInTheDocument()

@@ -1,7 +1,7 @@
 import * as T from '../generated/tables'
-import { type EntityMeta, RepositoryError, type RepositoryErrorCode } from './types'
+import { type EntityMeta, type Query, RepositoryError, type RepositoryErrorCode } from './types'
 import type { WithMeta } from './rows'
-import { accessToken, apiUrl, type ErrorBody, request } from './http'
+import { errorWording, accessToken, apiUrl, buildUrl, type ErrorBody, request } from './http'
 import { API_URL } from './active'
 import type { VinServiceLookup } from '@contract'
 
@@ -109,7 +109,15 @@ export const vinApi: VinApi | null = API_URL ? createVinApi(API_URL) : null
  *  service (an enum the free-text booking label cannot be mapped to), the
  *  priority and the complaint come from the caller. Answers the job card as
  *  `GET /jobs` presents it. */
+/** `GET /appointments/counts`: how many bookings each status has, for the
+ *  same search and date filter as the list. */
+export interface AppointmentCounts {
+  total: number
+  byStatus: Record<string, number>
+}
+
 export interface AppointmentsApi {
+  counts(query: Query): Promise<AppointmentCounts>
   openJobCard(
     appointmentId: string,
     body: { service: string; priority?: string; complaint?: string },
@@ -224,6 +232,9 @@ export interface JobCardRowLike extends EntityMeta {
 export function createAppointmentsApi(baseUrl: string): AppointmentsApi {
   const root = baseUrl.replace(/\/$/, '')
   return {
+    async counts(query) {
+      return request<AppointmentCounts>(buildUrl(root, 'appointments/counts', query))
+    },
     async openJobCard(appointmentId, body) {
       return request<JobCardRowLike>(
         `${root}/appointments/${encodeURIComponent(appointmentId)}/job-card`,
@@ -599,8 +610,8 @@ export function createVideoEstimatesApi(baseUrl: string): VideoEstimatesApi {
         const envelope = (body ?? {}) as ErrorBody
         throw new RepositoryError(
           (envelope.error?.code as RepositoryErrorCode) ?? 'internal',
-          envelope.error?.message ?? `Request failed with status ${response.status}.`,
-          { field: envelope.error?.field, status: response.status, requestId: envelope.error?.requestId },
+          errorWording(envelope.error, `Request failed with status ${response.status}.`),
+          { field: envelope.error?.field, status: response.status, requestId: envelope.error?.requestId, messages: envelope.error?.messages },
         )
       }
       return body as EstimateVideoRow

@@ -12,7 +12,7 @@
 
 # Domain — Customer mobile application
 
-**Status:** GENERATED · **Capability:** CAP-CUSTOMERAPP · **Sources as of:** 2026-12-26
+**Status:** GENERATED · **Capability:** CAP-CUSTOMERAPP · **Sources as of:** 2026-12-29
 
 ## Purpose and scope
 
@@ -53,8 +53,8 @@ _No entity is owned exclusively by this domain._
 | GET | `/api/v1/customer-app/notification-preferences` | portalcustomer:v | explicit | — | 1 |
 | PUT | `/api/v1/customer-app/notification-preferences/:channel/:event` | portalcustomer:v | explicit | — | 1 |
 | POST | `/api/v1/customer-app/notification-preferences/marketing-consent` | portalcustomer:v | explicit | — | 2 |
-| GET | `/api/v1/customer-app/notifications` | portalcustomer:v | explicit | — | 3 |
-| POST | `/api/v1/customer-app/notifications` | crm:c | explicit | — | 3 |
+| GET | `/api/v1/customer-app/notifications` | portalcustomer:v | explicit | — | 4 |
+| POST | `/api/v1/customer-app/notifications` | crm:c | explicit | — | 4 |
 | POST | `/api/v1/customer-app/notifications/:id/read` | portalcustomer:v | explicit | — | 1 |
 | POST | `/api/v1/customer-app/notifications/read-all` | portalcustomer:v | explicit | — | 1 |
 | GET | `/api/v1/customer-app/privacy-requests` | portalcustomer:v | explicit | — | 1 |
@@ -63,7 +63,7 @@ _No entity is owned exclusively by this domain._
 | GET | `/api/v1/customer-app/wallet` | portalcustomer:v | explicit | — | 3 |
 | POST | `/api/v1/customer-app/wallet/tokens` | portalcustomer:v | explicit | — | 1 |
 | DELETE | `/api/v1/customer-app/wallet/tokens/:id` | portalcustomer:v | explicit | — | 1 |
-| GET | `/api/v1/customer-app/work` | portalcustomer:v | explicit | — | 2 |
+| GET | `/api/v1/customer-app/work` | portalcustomer:v | explicit | — | 3 |
 | GET | `/api/v1/customer-app/work/:id` | portalcustomer:v | explicit | — | 2 |
 | POST | `/api/v1/customer-app/work/:id/approval-link` | portalcustomer:v | explicit | — | 3 |
 

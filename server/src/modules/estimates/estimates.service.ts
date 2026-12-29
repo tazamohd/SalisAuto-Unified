@@ -29,6 +29,7 @@ import { badRequest, conflict, forbidden, notFound, ruleViolated } from '../../h
 import { assertFleetContractUsable } from '../fleets/fleets.service'
 import { assertTransition } from '../../writers/writers'
 import { requireApproval, requireDifferentApprover } from '../../security/permissions'
+import { assertNotCancelled } from '../workshop/job-cancel.service'
 import * as repo from './estimates.repository'
 import { ESTIMATE_REJECTED, ESTIMATE_SIGNED, FINDING_ON_LINE, LAST_LINE, SIGNED_BY_APPROVER } from './refusals'
 import type { EstimateLineRow, EstimateRow, FindingRow } from './estimates.repository'
@@ -117,9 +118,10 @@ export async function createEstimate(
    * so the approval link has a phone to go to; what a caller does send is
    * kept. A card the caller cannot see adds nothing. */
   let input = body
-  if (input.jobCardId && (!input.customerId || !input.vehicleId)) {
+  if (input.jobCardId) {
     const job = await repo.findJobParties(tx, input.jobCardId)
     if (job) {
+      assertNotCancelled(job)
       input = {
         ...input,
         customerId: input.customerId ?? job.customerId ?? undefined,
@@ -469,7 +471,7 @@ export async function approveEstimate(
    * must stand behind an estimate nobody heard the customer accept
    * through their own device. */
   if (before.customerSignedByUserId && before.customerSignedByUserId === principal.userId) {
-    throw forbidden(SIGNED_BY_APPROVER.en, SIGNED_BY_APPROVER)
+    throw forbidden(SIGNED_BY_APPROVER)
   }
 
   const after = await repo.approveAtVersion(tx, before.id, before.version, principal.userId)

@@ -26,14 +26,14 @@ import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { useWholeCollection, type RowOf } from '@/data/useCollection'
 import { downloadCsv, num, toCsv } from '@/lib/csv'
-import { InvoiceRowActions } from './InvoiceActions'
+import { InvoiceRowActions, useInvoiceLifecycle } from './InvoiceActions'
 import { NotAvailable } from '@/components/shell/NotAvailable'
 import { Unavailable } from '@/components/ui/Unavailable'
 import { financeReports } from '@/data/repository'
 import { INVOICE_PAYABLE_STATUSES } from '@contract'
 import { isInvoiceOverdue } from '@contract/rules/overdue'
 import { useInvoicesSummary } from '../accounting/useFinanceReports'
-import { INVOICE_STATUS_LABEL, invoiceStatusLabel } from './invoice-status'
+import { INVOICE_STATUS_LABEL, duplicateOfInvoice, invoiceStatusLabel } from './invoice-status'
 import { RecordPaymentModal, type PayableInvoice } from './RecordPaymentModal'
 import { fromHalalas, invoiceMoney } from './money'
 import { Sentence } from './sentence'
@@ -51,15 +51,32 @@ type Invoice = RowOf<'invoices'>
  *  (`invoice-status.ts`), so a raw server value never reaches `t()`. */
 export const INVOICE_STATUS: Readonly<Record<string, string>> = INVOICE_STATUS_LABEL
 
-export function InvoiceStatusBadge({ status, paymentState }: { status: string; paymentState?: string | null }) {
+export function InvoiceStatusBadge({
+  status,
+  paymentState,
+  late = false,
+  duplicateOf = null,
+}: {
+  status: string
+  paymentState?: string | null
+  /** The due date has passed (`invoiceIsLate`). Said beside the status, since an
+   *  unpaid or part-paid invoice stays so when it falls due; an invoice whose
+   *  stored status is already `overdue` does not say it twice. */
+  late?: boolean
+  /** The invoice this one repeats (`duplicateOfInvoice`), when it is one. */
+  duplicateOf?: string | null
+}) {
   const { t } = usePreferences()
   const label = invoiceStatusLabel(status)
   const chip = <StatusChip tone={statusTone(status)}>{t(label)}</StatusChip>
-  if (!paymentState) return chip
+  const sayLate = late && status !== 'overdue'
+  if (!paymentState && !sayLate && !duplicateOf) return chip
   return (
     <span className="inline-flex flex-wrap items-center gap-1">
       {chip}
-      <PaymentStateChip state={paymentState} />
+      {paymentState ? <PaymentStateChip state={paymentState} /> : null}
+      {sayLate ? <StatusChip tone="attention">{t('Overdue')}</StatusChip> : null}
+      {duplicateOf ? <StatusChip tone="attention">{t('Repeats another invoice')}</StatusChip> : null}
     </span>
   )
 }
@@ -138,7 +155,7 @@ function payable(invoice: Invoice): PayableInvoice {
  *  - «Collected today» and its method split: the payment rows carry a
  *    display date, not an instant, so a day's takings cannot be read from them
  *    without guessing;
- *  - «Credit note»: no credit-note screen exists to open from the register. */
+ *  - «Credit note»: raised from the invoice itself, not from the register. */
 const INVOICE_EXPORT_COLUMNS: ExportColumn[] = [
   { key: 'id', label: 'Invoice #' },
   { key: 'cust', label: 'Customer' },
@@ -157,7 +174,7 @@ export function Invoices() {
    * the page as the board's mobile canvas does; without this it fell back
    * to the wordmark or the nav section's label. */
   useMobileAppBar({ title: t('Invoices') })
-  const { can } = useSession()
+  const { can, canScreen } = useSession()
   const isMobile = useIsMobile()
   const navigate = useNavigate()
   /* The whole register, not its first page.
@@ -176,6 +193,7 @@ export function Invoices() {
   const [query, setQuery] = useState('')
   const [page, setPage] = useState(1)
   const [paying, setPaying] = useState<PayableInvoice | null>(null)
+  const lifecycle = useInvoiceLifecycle()
   const [tab, setTab] = useState<Tab>('all')
   const [period, setPeriod] = useState<Period>('all')
   const [showExport, setShowExport] = useState(false)
@@ -213,20 +231,12 @@ export function Invoices() {
    *  never calls an invoice on time when the server has already said it is
    *  late. */
   const isLate = (invoice: Invoice) => {
+    const served = (invoice as { overdue?: boolean }).overdue
+    if (served !== undefined) return served
     const dueDate = extrasOf(invoice).dueDate ?? null
     if (!dueDate) return invoice.status === 'overdue'
     return isInvoiceOverdue({ dueDate, status: invoice.status, today })
   }
-
-  /** The overdue chip, on the rows the ageing job has not reached.
-   *
-   *  An invoice whose own status is `overdue` already wears the word on its
-   *  status chip; this is for the ones still saying `unpaid` whose due date
-   *  has passed. Two chips saying the same thing would be noise. */
-  const overdueBadge = (invoice: Invoice) =>
-    invoice.status === 'overdue' || !isLate(invoice) ? null : (
-      <StatusChip tone="attention">{t('Overdue')}</StatusChip>
-    )
 
   const filtered = useMemo(() => {
     let result: readonly Invoice[] = invoices
@@ -328,10 +338,12 @@ export function Invoices() {
     {
       header: 'Status',
       cell: (invoice) => (
-        <span className="inline-flex flex-wrap items-center gap-1">
-          <InvoiceStatusBadge status={invoice.status} paymentState={paymentStateOf(invoice)} />
-          {overdueBadge(invoice)}
-        </span>
+        <InvoiceStatusBadge
+          status={invoice.status}
+          paymentState={paymentStateOf(invoice)}
+          late={isLate(invoice)}
+          duplicateOf={duplicateOfInvoice(invoice)}
+        />
       ),
       sortKey: 'status',
       sortValue: (invoice) => invoice.status,
@@ -340,7 +352,7 @@ export function Invoices() {
     {
       header: 'Actions',
       cell: (invoice) => (
-        <InvoiceRowActions invoice={payable(invoice)} onRecordPayment={setPaying} />
+        <InvoiceRowActions invoice={payable(invoice)} lifecycle={lifecycle} onRecordPayment={setPaying} />
       ),
     },
   ]
@@ -363,10 +375,11 @@ export function Invoices() {
         title={invoice.id}
         code
         trailing={
-          <span className="inline-flex flex-wrap items-center gap-1">
-            <InvoiceStatusBadge status={invoice.status} />
-            {overdueBadge(invoice)}
-          </span>
+          <InvoiceStatusBadge
+            status={invoice.status}
+            late={isLate(invoice)}
+            duplicateOf={duplicateOfInvoice(invoice)}
+          />
         }
       />
       <MobileCardRow>{invoice.cust}</MobileCardRow>
@@ -389,7 +402,7 @@ export function Invoices() {
       {/* Outside `MobileCardRow`: that row truncates its content, which
           is right for a value and wrong for a row of buttons. */}
       <div className="border-t border-border pt-2.5">
-        <InvoiceRowActions invoice={payable(invoice)} onRecordPayment={setPaying} labelled />
+        <InvoiceRowActions invoice={payable(invoice)} lifecycle={lifecycle} onRecordPayment={setPaying} labelled />
       </div>
     </>
   )
@@ -428,8 +441,8 @@ export function Invoices() {
           {tabs}
           {periodPicker}
           <NotAvailable
-            title="Collected today and the credit note are not available yet"
-            reason="Payments carry a display date rather than an instant, so a day's takings cannot be read from them, and there is no credit-note screen to open from here."
+            title="Collected today is not available yet"
+            reason="Payments carry a display date rather than an instant, so a day's takings cannot be read from them. To credit an invoice, open it and choose Credit note."
           />
           {error ? (
             <Card className="p-4">
@@ -461,6 +474,7 @@ export function Invoices() {
             />
           ) : null}
         </div>
+        {lifecycle.dialog}
         {paying ? (
           <RecordPaymentModal invoice={paying} open onClose={() => setPaying(null)} />
         ) : null}
@@ -510,9 +524,11 @@ export function Invoices() {
         subtitle="ZATCA tax invoices, VAT 15% on every line"
         secondaryActions={
           <>
-            <Button variant="ghost" size="md" onClick={() => navigate('/accounts-receivable')}>
-              {t('Accounts Receivable')}
-            </Button>
+            {canScreen('Accounts-Receivable') ? (
+              <Button variant="ghost" size="md" onClick={() => navigate('/accounts-receivable')}>
+                {t('Accounts Receivable')}
+              </Button>
+            ) : null}
             {can('payments', 'v') ? (
               <Button variant="ghost" size="md" onClick={() => navigate('/daily-close')}>
                 {t('Daily close')}
@@ -602,8 +618,8 @@ export function Invoices() {
       </KpiGrid>
 
       <NotAvailable
-        title="Collected today and the credit note are not available yet"
-        reason="Payments carry a display date rather than an instant, so a day's takings cannot be read from them, and there is no credit-note screen to open from here."
+        title="Collected today is not available yet"
+        reason="Payments carry a display date rather than an instant, so a day's takings cannot be read from them. To credit an invoice, open it and choose Credit note."
       />
 
       {showExport ? (
@@ -658,6 +674,7 @@ export function Invoices() {
         />
       )}
 
+      {lifecycle.dialog}
       {paying ? (
         <RecordPaymentModal invoice={paying} open onClose={() => setPaying(null)} />
       ) : null}

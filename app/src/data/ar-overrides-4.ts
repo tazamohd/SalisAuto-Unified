@@ -910,7 +910,6 @@ export const AR_OVERRIDES_4: Record<string, string> = {
   "A new code can be requested when the timer ends.": "يمكن طلب رمز جديد عند انتهاء العدّاد.",
   "A new code could not be sent. Try again.": "تعذّر إرسال رمز جديد. حاول مرة أخرى.",
   "A new code was issued in this build.": "أُصدر رمز جديد في هذه النسخة.",
-  "A suggestion to import your customers and vehicles from a spreadsheet would appear here. Suggestions are not generated yet.": "سيظهر هنا اقتراح باستيراد عملائك ومركباتك من ملف جدول بيانات. لا تُولَّد الاقتراحات بعد.",
   "Add at least one member, or skip this step.": "أضف عضوًا واحدًا على الأقل، أو تخطَّ هذه الخطوة.",
   "Add member": "إضافة عضو",
   "Branch and bays": "الفرع والمنصات",
@@ -965,7 +964,6 @@ export const AR_OVERRIDES_4: Record<string, string> = {
   "The logo is stored with your workshop's documents, which needs a signed-in owner and the live server. You can add it later from Brand identity.": "يُحفظ الشعار مع مستندات ورشتك، وهذا يتطلب مالكًا مسجّل الدخول والخادم الفعلي. يمكنك إضافته لاحقًا من هوية العلامة.",
   "The server needs a provider that is not configured for this.": "يحتاج الخادم إلى مزوّد غير مُهيّأ لهذا الإجراء.",
   "The server refused one of the values. Check them and try again.": "رفض الخادم إحدى القيم. راجعها وحاول مرة أخرى.",
-  "The working days and hours are saved to your workshop settings when you continue. The branch name and bay count are not stored by this step.": "تُحفظ أيام وساعات العمل في إعدادات ورشتك عند المتابعة. لا تحفظ هذه الخطوة اسم الفرع وعدد المنصات.",
   "There is no code waiting for this number. Request a new code.": "لا يوجد رمز بانتظار هذا الرقم. اطلب رمزًا جديدًا.",
   "This was changed somewhere else. Reload the page and try again.": "تغيّر هذا من مكان آخر. أعد تحميل الصفحة وحاول مرة أخرى.",
   "Too many attempts. Wait a minute and try again.": "محاولات كثيرة جدًا. انتظر دقيقة وحاول مرة أخرى.",
@@ -1030,7 +1028,6 @@ export const AR_OVERRIDES_4: Record<string, string> = {
   "Remember me": "تذكرني",
   "Create account": "إنشاء حساب",
   "Needs the live server. This build is not connected to it, so there is no account to sign in to.": "يحتاج إلى الخادم الفعلي. هذه النسخة غير متصلة به، لذلك لا يوجد حساب لتسجيل الدخول إليه.",
-  "What was saved is marked above. The city, the branch name and the bay count were not stored — add bays from Service bays and set the branch from Settings.": "ما حُفظ مُعلَّم أعلاه. لم تُحفظ المدينة واسم الفرع وعدد المنصات — أضف المنصات من مسارات الخدمة واضبط الفرع من الإعدادات.",
   /* polish-money: PartDetail identity, bin and reserved; RecordPayment balance without the live server. */
   "Part image": "صورة القطعة",
   "Parts carry no photo in this system.": "لا تحمل القطع صورة في هذا النظام.",
@@ -2298,4 +2295,35 @@ export const AR_OVERRIDES_4: Record<string, string> = {
   "Billed hours as a share of clocked hours (%)": "نسبة الساعات المفوترة إلى ساعات الحضور (%)",
   "Shown beside each technician’s efficiency on their page. Blank means no target is shown.": "يظهر بجانب كفاءة كل فني في صفحته. إذا تُرك فارغاً فلن يظهر أي هدف.",
   "Enter a whole number from 1 to 200.": "أدخل رقماً صحيحاً من 1 إلى 200.",
+  // ── Supplier bills: who may post or pay one (RAC9) ──
+  "You recorded or edited this bill, so someone else must post it.": "سجّلت هذه الفاتورة أو عدّلتها، لذا يجب أن يرحّلها شخص آخر.",
+  "Checking what you can do with this bill...": "جارٍ التحقق مما يمكنك فعله بهذه الفاتورة...",
+  "What you can do with this bill could not be checked. Try again.": "تعذّر التحقق مما يمكنك فعله بهذه الفاتورة. حاول مرة أخرى.",
+  "Supplier payments cannot be recorded while acting as another user. End the impersonation first.": "لا يمكن تسجيل مدفوعات الموردين أثناء العمل بهوية مستخدم آخر. أنهِ انتحال الهوية أولاً.",
+  "Checking what you can do here...": "جارٍ التحقق مما يمكنك فعله هنا...",
+  "What you can do here could not be checked. Try again.": "تعذّر التحقق مما يمكنك فعله هنا. حاول مرة أخرى.",
+  "Go to posting": "الانتقال إلى الترحيل",
+  "Go to payment": "الانتقال إلى الدفع",
+  "Findings appear here once they are recorded.": "تظهر الملاحظات هنا بعد تسجيلها.",
+  "Labour appears here once it is added.": "تظهر بنود العمالة هنا بعد إضافتها.",
+  "Parts appear here once they are added.": "تظهر القطع هنا بعد إضافتها.",
+  "Actions appear here as people work on this job card.": "تظهر الإجراءات هنا مع تقدّم العمل على بطاقة العمل هذه.",
+  "Findings appear here once an inspection records them.": "تظهر الملاحظات هنا بعد أن يسجّلها الفحص.",
+  "The job card could not be read, so its findings are not known.": "تعذّرت قراءة بطاقة العمل، لذا فإن ملاحظاتها غير معروفة.",
+  "Could not load": "تعذّر التحميل",
+  // ── Estimate approval: link delivery, codes and the counter ──
+  "WhatsApp is not connected for this garage. Send by SMS instead.": "واتساب غير متصل لهذه الورشة. أرسل برسالة نصية بدلًا من ذلك.",
+  "Nothing was sent: this is a test environment, and this number is not one of its approved test numbers.":
+    "لم يُرسَل شيء: هذه بيئة اختبار، وهذا الرقم ليس من أرقام الاختبار المعتمدة.",
+  "The customer can read the estimate on this link but cannot sign it, because one-time codes cannot be texted from here yet. Take their answer in person or by phone, then use “Sign on the customer's behalf”.":
+    "يستطيع العميل قراءة عرض السعر عبر هذا الرابط لكنه لا يستطيع توقيعه، لأن رموز التحقق لا يمكن إرسالها برسالة نصية من هنا بعد. خذ ردّه حضوريًا أو بالهاتف، ثم استخدم «التوقيع نيابةً عن العميل».",
+  "Codes cannot be sent by text message right now. Ask the workshop to take your answer by phone or in person.":
+    "لا يمكن إرسال الرموز برسالة نصية الآن. اطلب من الورشة أخذ ردّك بالهاتف أو حضوريًا.",
+  "Codes cannot be sent by text message right now. Take the customer's answer in person or by phone, then use “Sign on the customer's behalf”.":
+    "لا يمكن إرسال الرموز برسالة نصية الآن. خذ ردّ العميل حضوريًا أو بالهاتف، ثم استخدم «التوقيع نيابةً عن العميل».",
+  "Your code is no longer valid. Send a new one, then send your decision again.":
+    "لم يعد رمزك صالحًا. أرسل رمزًا جديدًا، ثم أرسل قرارك مرة أخرى.",
+  "Open an estimate to send it to the customer or take their approval at the counter.":
+    "افتح عرض سعر لإرساله إلى العميل أو لأخذ موافقته عند الاستقبال.",
+  "Go to estimates": "الانتقال إلى عروض الأسعار",
 }

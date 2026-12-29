@@ -12,7 +12,7 @@
  *  `@salis/contract/rules` — the same module the leaderboard divides with, and
  *  the only place either formula is written.
  */
-import { expectedDurationAdvice, type ExpectedSource, type RoleId } from '@salis/contract'
+import { expectedDurationAdvice, isOwnWorkScope, type ExpectedSource, type RoleId } from '@salis/contract'
 import { SUGGESTION_MIN_SAMPLES, suggestedExpectedMinutes } from '@salis/contract/rules'
 import { writeAudit } from '../../audit/audit'
 import type { Principal, Tx } from '../../db/tenant'
@@ -51,9 +51,10 @@ function roleMayAssign(role: RoleId, allowed: readonly RoleId[] | null): boolean
 export async function assertMayAssign(tx: Tx, principal: Principal): Promise<void> {
   const allowed = await readAssignRoles(tx, principal.orgId)
   if (!roleMayAssign(principal.role, allowed)) {
-    throw forbidden(
-      'This workshop restricts who may assign a job card and set its expected duration, and your role is not on that list.',
-    )
+    throw forbidden({
+      en: 'This workshop restricts who may assign a job card and set its expected duration, and your role is not on that list.',
+      ar: 'تحدّد هذه الورشة من يحق له إسناد بطاقة العمل وتحديد مدتها المتوقعة، ودورك ليس منهم.',
+    })
   }
 }
 
@@ -148,7 +149,7 @@ export async function adviceForJob(tx: Tx, principal: Principal, ref: string) {
     autoFill: advice.autoFill,
     prefill: advice.prefill,
     prefillSource: advice.prefillSource,
-    mayAssign: roleMayAssign(principal.role, allowedRoles),
+    mayAssign: !isOwnWorkScope(principal.scope) && roleMayAssign(principal.role, allowedRoles),
     allowedRoles,
   })
 }

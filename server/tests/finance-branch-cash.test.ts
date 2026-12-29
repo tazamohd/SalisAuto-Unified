@@ -134,7 +134,7 @@ describe('collected cash by the branch of the invoice', () => {
         secretKey,
         publishableKey: 'pk_test_branch_cash',
         webhookSecret: 'whsec_branch_cash',
-      })
+      }, { orgId: SEED.orgId, branchId: B })
       const card = async <T>(url: string, body: object = {}): Promise<T> => {
         const res = await live.inject({
           method: 'POST',

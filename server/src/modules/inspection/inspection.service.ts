@@ -39,6 +39,7 @@ import type { MediaStore } from '../../storage/media'
 import { assertTransition } from '../../writers/writers'
 import { isLiveLine } from '../estimates/estimates.repository'
 import { ESTIMATE_SIGNED, FINDING_ON_LINE } from '../estimates/refusals'
+import { assertCardNotCancelled, assertNotCancelled } from '../workshop/job-cancel.service'
 import * as repo from './inspection.repository'
 import { assertNotApplicableIsBare } from './not-applicable'
 import type { EstimateRow, FindingRow } from './inspection.repository'
@@ -82,7 +83,13 @@ function assertIntakeOnly(principal: Principal, job: Record<string, unknown>, is
 }
 
 const intakeOnly = (principal: Principal) =>
-  forbidden(`The ${principal.role} role may only add arrival photos, while the job card is at check-in.`)
+  forbidden(
+    {
+      en: 'Your role may only add arrival photos, while the job card is at check-in.',
+      ar: 'لا يسمح دورك إلا بإضافة صور الوصول، وخلال مرحلة الاستقبال فقط.',
+    },
+    `The ${principal.role} role may only add arrival photos, while the job card is at check-in.`,
+  )
 
 /** The part of that rule an upload's own headers settle, so the route can
  *  refuse a video without first reading it. */
@@ -107,6 +114,7 @@ export async function createFinding(
    * 404s here rather than at the insert's foreign key. */
   const job = await findOne(tx, jobsDef(), jobCardIdParam)
   assertIntakeOnly(principal, job, isPlainArrivalWalkaround(input))
+  assertNotCancelled({ status: String(job.status) })
   assertNotApplicableIsBare(input)
 
   const row = await repo.insertFinding(tx, {
@@ -165,6 +173,7 @@ export async function addMedia(
     assertIntakeOnly(principal, job, isArrivalWalkaround({ category: finding.category, item: finding.item }))
     assertArrivalPhoto(principal, upload)
   }
+  await assertCardNotCancelled(tx, String(finding.jobCardId))
   const { storageKey, sizeBytes } = await mediaStore.save({
     orgId: principal.orgId,
     mimeType: upload.mimeType,
@@ -387,6 +396,7 @@ export async function healthCheckReport(tx: Tx, principal: Principal, id: string
 async function lockFinding(tx: Tx, id: string): Promise<FindingRow> {
   const row = await repo.lockFinding(tx, id)
   if (!row) throw notFound('Inspection finding')
+  await assertCardNotCancelled(tx, row.jobCardId)
   return row
 }
 

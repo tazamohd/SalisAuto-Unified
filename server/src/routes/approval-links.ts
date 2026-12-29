@@ -21,6 +21,7 @@
 import type { FastifyInstance } from 'fastify'
 import { z } from 'zod'
 import { approvalLinkIssue, type ApprovalLinkDeliveryOutcome } from '@salis/contract'
+import { canDeliverTo } from '../auth/otp'
 import { withTenant } from '../db/tenant'
 import type { MessagingTransport } from '../integrations/messaging'
 import { badRequest } from '../http/errors'
@@ -63,7 +64,7 @@ export function registerApprovalLinkRoutes(
     let delivery: { channel: 'sms' | 'whatsapp'; outcome: ApprovalLinkDeliveryOutcome } | null = null
     if (body.data.deliver) {
       const channel = body.data.deliver.channel
-      const outcome = await approvalLinks.deliverLink(deps, principal, { ...result, url }, channel)
+      const outcome = await approvalLinks.deliverLink(deps, principal, { ...result, url }, channel, request.log)
       delivery = { channel, outcome }
       await withTenant(deps.db, principal, (tx) =>
         approvalLinks.recordDelivery(tx, principal, result.id, channel, outcome, metaOf(request)),
@@ -77,6 +78,10 @@ export function registerApprovalLinkRoutes(
       url,
       expiresAt: result.expiresAt.toISOString(),
       estimateVersion: result.estimateVersion,
+      /* For this customer's own number: a provider that may not text it (a
+       * test environment's list) or no number at all leaves the link readable
+       * and unsignable, and staff are told so. */
+      codeAvailable: canDeliverTo(app.auth.transport, 'sms', result.phone),
       delivery,
     }
   })

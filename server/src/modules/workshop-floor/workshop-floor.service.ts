@@ -34,6 +34,7 @@ import { writeAudit } from '../../audit/audit'
 import type { Principal, Tx } from '../../db/tenant'
 import type { RequestMeta } from '../../http/context'
 import { badRequest, conflict, forbidden, notFound, ruleViolated } from '../../http/errors'
+import { assertNotCancelled } from '../workshop/job-cancel.service'
 import * as repo from './workshop-floor.repository'
 import type { DisplayRow, HoldRow, QueueRow } from './workshop-floor.repository'
 
@@ -44,7 +45,7 @@ export type AuditMeta = Partial<RequestMeta>
  *  blocked by anything; they are finished. */
 const FLOOR_STAGES: readonly JobStage[] = ['checkin', 'inspection', 'estimate', 'repair', 'qc', 'delivery']
 
-/** 32 bytes — the approval link's entropy (`APPROVAL_TOKEN_BYTES`). */
+/** 32 bytes: a wall display's link stays up for months. */
 const DISPLAY_TOKEN_BYTES = 32
 
 const sha256 = (value: string) => createHash('sha256').update(value).digest('hex')
@@ -70,7 +71,10 @@ async function riyadhToday(tx: Tx): Promise<string> {
 async function resolveBranch(tx: Tx, principal: Principal, requested: string | undefined | null): Promise<string> {
   if (principal.branchId) {
     if (requested && requested !== principal.branchId) {
-      throw forbidden('You can only act for your own branch.')
+      throw forbidden({
+        en: 'You can only act for your own branch.',
+        ar: 'يمكنك تنفيذ الإجراءات لفرعك فقط.',
+      })
     }
     return principal.branchId
   }
@@ -161,6 +165,7 @@ export async function placeHold(
   meta: AuditMeta = {},
 ): Promise<HoldRow> {
   const job = await loadFloorJob(tx, jobId)
+  assertNotCancelled(job)
   if (!FLOOR_STAGES.includes(job.stage as JobStage)) {
     throw ruleViolated(`Job card ${job.code} is ${job.stage}; it has left the floor and cannot be put on hold.`, 'stage')
   }

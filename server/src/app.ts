@@ -57,6 +57,7 @@ import { registerOrganizationRoutes } from './routes/organization'
 import { registerSecurityRoutes } from './routes/security'
 import { registerSubscriptionRoutes } from './routes/subscription'
 import { registerPortalRoutes } from './routes/portal'
+import { registerReviewRoutes } from './routes/reviews'
 import { registerPartRequestRoutes } from './routes/part-requests'
 import { registerOrgDecisionsRoutes } from './routes/org-decisions'
 import { registerOrgAdminRoutes } from './routes/org-admin'
@@ -118,6 +119,10 @@ import { registerDashboardWidgetRoutes } from './routes/dashboard-widgets'
 // ── BLK-013 wave 2 · pack AD ──
 import { registerVinRoutes } from './routes/vin'
 import { registerTowingRoutes } from './routes/towing'
+import { registerCustomerRegisterRoutes } from './routes/customer-register'
+import { registerCustomerNoteRoutes } from './routes/customer-notes'
+import { registerVehicleRegisterRoutes } from './routes/vehicle-register'
+import { registerVehicleTransferRoutes } from './routes/vehicle-transfer'
 import { registerVehicleHealthRoutes } from './routes/vehicle-health'
 /* ── MM-02: the expiry engine's own routes — a vehicle's papers, the alerts
  *  raised from them, and the tenant's lead times ── */
@@ -200,20 +205,20 @@ import { obdBridgeFor, type ObdBridge } from './integrations/obd'
 import {
   createMessageLedger,
   createSmsSender,
+  assertMessagingTransportAllowed,
   messagingTransportFor,
-  msegatClient,
-  smsgateClient,
-  twilioClient,
-  unifonicClient,
+  recipientScope,
   type MessagingTransport,
 } from './integrations/messaging'
+import { recipientPolicyFor, smsClientFor, whatsappCodeClientFor } from './integrations/test-recipients'
 import { emailSenderFor, emailStatus, type EmailSender } from './integrations/email'
 import { emailSecurityAlerts } from './integrations/security-alerts'
 import { liveOtpTransport } from './integrations/otp-delivery'
 import { registerMessagingRoutes, registerMessagingWebhooks } from './routes/messaging'
 import { assertPaymentGatewayAllowed, fixedGateways, paymentsStatus, type PaymentGateway } from './integrations/payments'
 import type { FetchLike } from './integrations/http'
-import { workshopGateways } from './modules/payments/card-account.service'
+import { workshopGateways, type CardAccountDeps } from './modules/payments/card-account.service'
+import { registerCardAccountRoutes } from './routes/card-accounts'
 import { credentialSealer } from './integrations/center/service'
 import { captureRawBody, ledgerFor, registerPaymentRoutes, registerPaymentWebhooks } from './routes/payments'
 import { registerCustomerPaymentRoutes } from './routes/customer-payments'
@@ -238,6 +243,8 @@ import {
 import { startRetentionScheduler, type RetentionScheduler } from './jobs/retention'
 import { startExpiryScheduler, type ExpiryScheduler } from './jobs/document-expiry'
 import { startStuckJobScheduler, type StuckJobScheduler } from './jobs/stuck-jobs'
+import { startZatcaWarningScheduler } from './jobs/zatca-warnings'
+import { startZatcaDrainScheduler, type ZatcaDrainTiming } from './jobs/zatca-drain'
 import type { Database } from './db/client'
 import type { Env } from './env'
 // ── BLK-013 wave 2 · pack AH1 ──
@@ -264,6 +271,7 @@ import { registerAppointmentReminderRoutes } from './routes/appointment-reminder
 import { registerServiceReminderRoutes } from './routes/service-reminders'
 /* ── MM-10: recurring appointments ── */
 import { registerAppointmentSeriesRoutes } from './routes/appointment-series'
+import { registerAppointmentListRoutes } from './routes/appointment-list'
 import { registerMaintenanceScheduleRoutes } from './routes/maintenance-schedules'
 import { registerChatRoutes } from './routes/chat'
 // ── BLK-013 wave 2 · pack AH2 ──
@@ -306,7 +314,7 @@ const PUBLIC_PATHS = new Set([
   /* Provider webhooks. The provider has no access token; each handler
    * authenticates the delivery by its signature over the raw body instead,
    * and refuses before parsing when it does not verify. */
-  '/api/v1/webhooks/payments/moyasar/:workshop',
+  '/api/v1/webhooks/payments/moyasar/:workshop/:account',
   '/api/v1/webhooks/messaging/unifonic',
 ])
 
@@ -389,6 +397,8 @@ export interface AppDeps {
   integrationConfig?: IntegrationConfig
   /** Overrides the Fatoora client. Only the test suite passes one. */
   fatooraClient?: FatooraClient
+  /** When the ZATCA queue worker runs. Only the test suite passes one. */
+  zatcaDrainTiming?: ZatcaDrainTiming
   /** One gateway for every workshop. Only the test suite passes one; otherwise
    *  `PAYMENT_GATEWAY` decides (its default refuses with 503) and each workshop
    *  uses its own account. */
@@ -538,6 +548,7 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
    * EXTERNAL_DEPENDENCY, live only with every credential present, and a test
    * overrides them with a mock rather than the app pretending they are live. */
   const integrationConfig = deps.integrationConfig ?? loadIntegrationConfig()
+  assertMessagingTransportAllowed(integrationConfig, deps.env.APP_ENV)
   const obdBridge = deps.obdBridge ?? obdBridgeFor(integrationConfig)
   const partsCatalog = deps.partsCatalog ?? partsCatalogFor(integrationConfig)
   const vinService = deps.vinService ?? vinServiceFor(integrationConfig)
@@ -545,16 +556,19 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
   /* The SMS client behind `MESSAGING_TRANSPORT`: Unifonic (SMS and WhatsApp),
    * Twilio or Msegat (SMS only), or the SMSGate test gateway (SMS only). All are
    * live-only and refuse with 503 when their credentials are missing, never a
-   * simulated send. */
-  const unifonic = integrationConfig.messagingConfigured
-    ? integrationConfig.MESSAGING_TRANSPORT === 'twilio'
-      ? twilioClient(integrationConfig)
-      : integrationConfig.MESSAGING_TRANSPORT === 'msegat'
-        ? msegatClient(integrationConfig)
-        : integrationConfig.MESSAGING_TRANSPORT === 'smsgate'
-          ? smsgateClient(integrationConfig)
-          : unifonicClient(integrationConfig)
-    : null
+   * simulated send. Outside production it reaches approved test numbers only. */
+  const recipientPolicy = recipientPolicyFor(integrationConfig, deps.env.APP_ENV)
+  const unifonic = smsClientFor(integrationConfig, recipientPolicy)
+  if (unifonic) {
+    app.log.info(
+      { appEnv: deps.env.APP_ENV, transport: integrationConfig.MESSAGING_TRANSPORT },
+      `live messaging provider connected; ${recipientScope(unifonic.testRecipients)}`,
+    )
+  }
+  /* WhatsApp one-time codes have their own selector, so Twilio can carry them
+   * while another provider carries SMS (`WHATSAPP_CODES_TRANSPORT`). Held to
+   * the same recipient policy. */
+  const whatsappCodes = whatsappCodeClientFor(integrationConfig, recipientPolicy)
   const messagingTransport =
     deps.messagingTransport ??
     messagingTransportFor(integrationConfig, unifonic ? { client: unifonic, ledger: messageLedger } : undefined)
@@ -565,7 +579,7 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
    * Unifonic, email codes and recovery links by SMTP — each only when its own
    * provider is configured. */
   const liveTransport = liveOtpTransport({
-    sms: unifonic ? createSmsSender(integrationConfig, unifonic, messageLedger) : null,
+    sms: unifonic ? createSmsSender(integrationConfig, unifonic, messageLedger, whatsappCodes) : null,
     email: emailSender,
     integration: integrationConfig,
     auth: loadAuthConfig(),
@@ -585,17 +599,16 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
   })
   app.decorate('auth', auth)
 
-  /* Card payment: `PAYMENT_GATEWAY` is the switch, each workshop's sealed keys
-   * the account. */
-  const paymentGateways = deps.paymentGateway
-    ? fixedGateways(deps.paymentGateway)
-    : workshopGateways({
-        db: deps.db,
-        config: integrationConfig,
-        appEnv: deps.env.APP_ENV,
-        sealer: credentialSealer(auth.config.AUTH_ENCRYPTION_KEY, auth.config.encryptionConfigured),
-        fetchImpl: deps.paymentFetch,
-      })
+  /* Card payment: `PAYMENT_GATEWAY` is the switch; each workshop's accounts are
+   * its own, and the invoice's branch picks one. */
+  const cardAccounts: CardAccountDeps = {
+    db: deps.db,
+    config: integrationConfig,
+    appEnv: deps.env.APP_ENV,
+    sealer: credentialSealer(auth.config.AUTH_ENCRYPTION_KEY, auth.config.encryptionConfigured),
+    fetchImpl: deps.paymentFetch,
+  }
+  const paymentGateways = deps.paymentGateway ? fixedGateways(deps.paymentGateway) : workshopGateways(cardAccounts)
   assertPaymentGatewayAllowed(paymentGateways, deps.env.APP_ENV)
   const mediaStore = mediaStoreFor(integrationConfig, deps.env.MEDIA_STORAGE_DIR)
   const notifier = createNotifier({ db: deps.db, push: pushTransport }, app.log)
@@ -1062,7 +1075,8 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       registerOrgDecisionsRoutes(api, { db: deps.db })
       /* Administration (BLK-013 wave 2, pack AH). */
       registerOrgAdminRoutes(api, { db: deps.db, env: deps.env })
-      registerPortalRoutes(api, { db: deps.db })
+      registerPortalRoutes(api, { db: deps.db, notifier })
+      registerReviewRoutes(api, { db: deps.db })
       registerEstimateRoutes(api, { db: deps.db })
       registerApprovalLinkRoutes(api, {
         db: deps.db,
@@ -1219,15 +1233,25 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       })
       /* ── MM-10: recurring appointments ── */
       registerAppointmentSeriesRoutes(api, { db: deps.db })
+      registerAppointmentListRoutes(api, { db: deps.db })
       registerChatRoutes(api, { db: deps.db })
       // ── BLK-013 wave 2 · pack AD ──
       registerVinRoutes(api, { db: deps.db, vinService })
       registerTowingRoutes(api, { db: deps.db })
+      registerCustomerRegisterRoutes(api, {
+        db: deps.db,
+        messaging: messagingTransport,
+        config: integrationConfig,
+        notifier,
+      })
+      registerCustomerNoteRoutes(api, { db: deps.db })
+      registerVehicleRegisterRoutes(api, { db: deps.db, notifier })
+      registerVehicleTransferRoutes(api, { db: deps.db })
       registerVehicleHealthRoutes(api, { db: deps.db })
       /* ── MM-03: maintenance schedules and service-due reminders ── */
       registerMaintenanceScheduleRoutes(api, { db: deps.db, notifier })
       /* ── MM-02: a vehicle's papers, and the alerts raised from them ── */
-      registerDocumentExpiryRoutes(api, { db: deps.db, notifier })
+      registerDocumentExpiryRoutes(api, { db: deps.db, notifier, messaging: messagingTransport })
       /* ── GV-02: vehicle and driver document verification ── */
       registerDocumentVerificationRoutes(api, { db: deps.db })
       /* ── V5-03: the Integration Center — one status model for every
@@ -1238,9 +1262,8 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
         config: integrationConfig,
         authConfig: auth.config,
         messaging: messagingTransport,
-        appEnv: deps.env.APP_ENV,
-        paymentFetch: deps.paymentFetch,
       })
+      registerCardAccountRoutes(api, cardAccounts)
       /* ── TecDoc parts catalogue: the port's boundary, the lookup log and a
        * part's catalogue references. The workshop's credentials live in the
        * Center (key `tecdoc`); no live adapter ships. */
@@ -1381,6 +1404,23 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
   app.addHook('onClose', async () => {
     stuckJobs.stop()
   })
+
+  /* ZATCA documents a restart left unsent (`jobs/zatca-drain.ts`). Started
+   * only when ZATCA is configured; null otherwise. The service is closed
+   * first, so a pass in flight ends after the submission it is on. */
+  const zatcaDrain = startZatcaDrainScheduler({ db: deps.db, zatca, log: app.log }, deps.zatcaDrainTiming)
+  app.addHook('onClose', async () => {
+    zatca.close()
+    await zatcaDrain?.stop()
+  })
+
+  /* ZATCA time-limit and certificate warnings (`jobs/zatca-warnings.ts`).
+   * Started whenever the mode is on, even with a setting missing: that is when
+   * nothing is sending the documents that wait. */
+  if (integrationConfig.ZATCA_MODE !== 'off') {
+    const zatcaWarnings = startZatcaWarningScheduler({ db: deps.db, log: app.log, notifier })
+    app.addHook('onClose', async () => zatcaWarnings.stop())
+  }
 
   /* Card checkouts nobody came back from (`jobs/card-payments.ts`). Not
    * started without a real gateway to re-read them from. */

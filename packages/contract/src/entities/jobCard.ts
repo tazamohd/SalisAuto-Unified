@@ -5,7 +5,7 @@
  *  modelled: `status` for the board, `stage` for the gate machine, because a
  *  gate cannot be skipped and the board must still say `in_progress`. */
 import { z } from 'zod'
-import { isoDateTime, nonEmpty, plate, ulid } from '../primitives'
+import { isoDateTime, nonEmpty, plate, plateOther, ulid } from '../primitives'
 import { arrivalSignature } from './arrivalSignoff'
 import { appRow } from './common'
 import { odometerOverride } from './odometer'
@@ -19,11 +19,13 @@ export type JobStatus = z.infer<typeof jobStatus>
  *  through `STATUS_FOR_STAGE` in `server/src/routes/workshop.ts`, and it moves
  *  only when the stage does (`POST /jobs/:id/transition`). The update schema
  *  carries no status, and a consistency test proves every stage edge projects
- *  onto an edge here. `delivered` is final. Nothing writes `cancelled` today;
- *  it is declared final so a cancelled job is never revived. */
+ *  onto an edge here. `delivered` is final. `cancelled` is the one status the
+ *  stage does not project: only `POST /jobs/:id/cancel` writes it, the stage
+ *  stays where the card was, and it is final, so a cancelled job is never
+ *  revived. */
 export const JOB_STATUS_TRANSITIONS: Readonly<Record<JobStatus, readonly JobStatus[]>> = {
-  pending: ['in_progress'],
-  in_progress: ['completed'],
+  pending: ['in_progress', 'cancelled'],
+  in_progress: ['completed', 'cancelled'],
   completed: ['delivered'],
   delivered: [],
   cancelled: [],
@@ -118,6 +120,7 @@ export const jobCardCreate = z.object({
    *  or registers it, when the caller may add vehicles — and stores the link
    *  in `vehicleId`. Ignored when `vehicleId` is sent. */
   vehiclePlate: plate.optional(),
+  plateOther,
   vehicleLabel: nonEmpty.max(120),
   vehicleBrand: nonEmpty.max(60).optional(),
   /* `nullable`: the update is `partial()` of this shape and a PATCH is JSON,
@@ -154,6 +157,18 @@ export const jobCardUpdate = jobCardCreate
    *  check-in. On the edit only: a card is opened before anything is promised,
    *  and the first promise is recorded with the check-in's intake. */
   .extend({ promisedAt: isoDateTime.nullable().optional() })
+
+/** Whether a role's data scope is its own work only — a technician. Such a
+ *  caller moves the work along (stages, timer, work lines, the answer to an
+ *  offer) but does not run the desk: it neither edits the card nor says who
+ *  does the job. */
+export const isOwnWorkScope = (scope: string | null | undefined) => scope === 'own' || scope === 'assigned'
+
+/** The fields an own-work caller may send on the general edit. Empty on
+ *  purpose: every technician screen writes through its own route, and none of
+ *  them sends `PATCH /jobs/:id`. A field joins this list only when a
+ *  technician screen needs it. */
+export const OWN_WORK_JOB_FIELDS: readonly string[] = []
 
 /* ── Check-in intake (the structured half of `checkin → inspection`) ──────── */
 
@@ -240,8 +255,28 @@ export const jobTransitionBody = z.object({
    *  structured intake never lands on a card that is already past its
    *  counter. */
   intake: jobCheckInIntake.optional(),
+  /** Moving on although the check-in or the inspection is incomplete. Its own
+   *  field with its own reason, never read from `reason`: an ordinary reason
+   *  is a note, and must not waive a gate. The server takes it only from a
+   *  caller holding `JOB_GATE_EXCEPTION_GRANT` and records it as a separate
+   *  audit entry. */
+  exception: z.object({ reason: z.string().trim().min(1).max(500) }).strict().optional(),
 })
 export type JobTransitionBody = z.infer<typeof jobTransitionBody>
+
+/** `POST /jobs/:id/cancel` — withdrawing a card opened by mistake. The reason
+ *  is required and is kept on the audit entry. */
+export const jobCancelBody = z.object({ reason: z.string().trim().min(1).max(500) }).strict()
+export type JobCancelBody = z.infer<typeof jobCancelBody>
+
+/** `GET /jobs/:id/cancellation` — why a cancelled card was cancelled, by whom
+ *  and when, as its audit entry records it. */
+export const jobCancellation = z.object({
+  reason: z.string().nullable(),
+  cancelledAt: z.string(),
+  cancelledByName: z.string().nullable(),
+})
+export type JobCancellation = z.infer<typeof jobCancellation>
 
 /* ── CC-02: expected duration on the job card ─────────────────────────────── */
 

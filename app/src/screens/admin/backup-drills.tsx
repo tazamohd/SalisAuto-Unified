@@ -7,6 +7,7 @@ import { Input } from '@/components/ui/Input'
 import { Select } from '@/components/ui/Select'
 import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { Textarea } from '@/components/ui/Textarea'
+import { formatDate, DATE_TIME } from '@/lib/format'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import type { BackupDrillInput, BackupDrills, BackupDrillView } from '@/data/repository'
 
@@ -27,15 +28,15 @@ function formatDuration(seconds: number): string {
 }
 
 export function BlockerBanner({ drills }: { drills: BackupDrills }) {
-  const { t } = usePreferences()
+  const { t, language } = usePreferences()
   if (!drills.releaseBlocker) {
     return (
       <div className="flex items-start gap-3 rounded-lg border border-border bg-tint-blue px-4 py-3">
         <Icon name="ShieldCheck" size={18} className="mt-0.5 flex-shrink-0 text-salis-blue" />
         <p className="m-0 text-[13px] text-heading">
           {t('A passing restore drill is on record.')}{' '}
-          <span className="text-muted" dir="ltr">
-            {drills.lastPass ? new Date(drills.lastPass.drilledAt).toLocaleDateString() : ''}
+          <span className="text-muted">
+            {drills.lastPass ? formatDate(drills.lastPass.drilledAt, language) : ''}
           </span>
         </p>
       </div>
@@ -47,8 +48,8 @@ export function BlockerBanner({ drills }: { drills: BackupDrills }) {
       <div className="min-w-0 text-[13px]">
         <p className="m-0 font-semibold text-heading">
           {drills.drills.length === 0
-            ? t('No drill recorded — release blocker')
-            : t('No passing drill recorded — release blocker')}
+            ? t('No restore drill recorded yet')
+            : t('No restore drill has passed yet')}
         </p>
         <p className="m-0 mt-0.5 text-muted">
           {t('A backup is not verified until a restore succeeds. Record the result of a restore drill to clear this.')}
@@ -69,7 +70,7 @@ export function UntrackedNote() {
 }
 
 export function DrillList({ drills }: { drills: readonly BackupDrillView[] }) {
-  const { t } = usePreferences()
+  const { t, language } = usePreferences()
   if (drills.length === 0) {
     return (
       <Card className="p-4">
@@ -101,7 +102,7 @@ export function DrillList({ drills }: { drills: readonly BackupDrillView[] }) {
               )}
             </div>
             <p className="m-0 text-[12.5px] text-muted">
-              <span dir="ltr">{new Date(drill.drilledAt).toLocaleString()}</span>
+              {formatDate(drill.drilledAt, language, DATE_TIME)}
               {' · '}
               {drill.performedByName ?? drill.performedBy}
             </p>

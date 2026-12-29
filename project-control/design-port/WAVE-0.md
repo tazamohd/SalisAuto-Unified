@@ -1521,13 +1521,7 @@ No ratchet was raised. `BASELINE.json` was not edited. The ledger was lowered on
 
 Ported onto the existing `CustomerReviews` (`/customer-reviews-ratings`, a feature-map entry, so `Customer-Reviews-Ratings` ↔ `Reviews` went into both alias maps and `build-registry.mjs` now gives a ported feature-map entry its board). Phone composition: `MobileSubHeader` + one scroller, in `OWNS_MOBILE_CHROME`; the board draws no action bar, so none was added.
 
-**The board draws, and nothing can serve (omitted, not stubbed):**
-- Suggested reply with Send / Edit, and the "Replied" mark — no reply is stored (`repliesTracked: false`); a reply path would need a table, a route and an outbound channel (G-18 is the inbound side).
-- "Assign call" on the low-rating card and its "assigned to branch manager" status — no task links to a review. The card shows the newest low review among the loaded rows instead, with no promise of routing.
-- "72 % of customers rated" and "last 90 days" — no source. The overall figure is all-time, from the server summary.
-- The "Suggestion only" card ("waiting mentioned in 7 of 10") — an analysis nobody runs.
-- The "Needs reply" filter (and its count) — follows from the reply gap; filters are All and Low (≤3).
-- Vehicle name beside the job card id — the row holds `jobCardId` only.
+**Finished by BOARD-029, 2026-12-29.** The first port left out the suggested reply, "Replied", "Assign call", the 90-day figures, the share of customers who rated, the suggestion and the "Needs reply" filter, because nothing stored or served them. All are now served (`GET /crm/reviews`, `POST /crm/reviews/:id/call`, `GET /crm/reports/feedback-summary`, migration 0226). What still differs from the board is listed on the card in `docs/tasks/08-customers-vehicles-and-crm.md`.
 
 ## Screens — Campaigns (T9)
 
@@ -2068,19 +2062,12 @@ beside the aside), phone as `MobileSubHeader` (make; plate · owner) over one sc
 
 #### What the boards draw that the data cannot hold — omitted, not stubbed
 
-- **Transfer owner.** No transfer action exists. The owner changes through Edit (the owner
-  picker) or as a dated `legal_owner` party role (V5-05). *Owner question: is a transfer its own
-  action — ending the old owner's role and starting the new one in one step — or is Edit enough?*
-- **The deferred item's "Auto-reminder at 49,200 km or in 30 days".** Nothing schedules a
-  reminder from a declined line; the advisor's `followUpDate` is shown where it is set.
-- **«تذكير العميل · Remind customer» on a document.** No route sends a customer a
-  document-expiry reminder; MM-02's alerts are staff notifications. Omitted (G-03 / G-12 rows
-  unchanged — no authority is asked either way).
-- **Engine, gearbox, colour, fuel, oil, tyres** and "decoded from VIN". No column holds them,
-  and the offline VIN decoder deliberately names no model or engine from the VDS.
-- **«اقتراح فقط · Suggestion only» mileage forecast.** No source for km-per-month or a
-  next-service date projection; the server's **Next service due** panel (MM-03,
-  `VehicleMaintenance`, live builds only) stands in that slot.
+Closed by BOARD-014 on 2026-12-29 (`docs/tasks/08-customers-vehicles-and-crm.md`): Transfer owner,
+the deferred item's reminder (set by staff with a button), «تذكير العميل · Remind customer» (a text,
+or WhatsApp from the member of staff's device), the six specs (typed by staff, migration 0224) and
+the «اقتراح فقط · Suggestion only» forecast. "Decoded from VIN" stays omitted: the offline VIN decoder
+deliberately names no model or engine from the VDS.
+
 - **Hijri dates.** Dates go through `formatDate`, Hijri in Arabic only where the platform locale
   makes it so.
 
@@ -2132,6 +2119,12 @@ orchestrator commits. Class A, a reskin. The board's name and the registry's are
   `filter[type]` (`individual` / `fleet`, a filterable column already). The figures and the
   filter counts are one-row reads of the server's `page.total`, shown with «+» when that total
   is a lower bound. Nothing is computed from the page on screen.
+
+**Later (2026-12-28, BOARD-011).** `GET /customer-register` now serves most of what this section
+lists as omitted: the four figures, the due and balance views, the balance column, the car by
+name and plate, plate search, and the In shop, Service due and loyalty tier tags. The orange
+action opens `/customers/new`; «Add Customer» stays beside it. What still differs is on the
+BOARD-011 card in `docs/tasks/08-customers-vehicles-and-crm.md`.
 
 **Omitted, because nothing can serve them:**
 
@@ -2185,6 +2178,11 @@ Seven keys in `ar-overrides-3.ts`, Arabic from the board where it writes one: Cu
 vehicles, Individuals, Corporate, Corporate customer, Tags, Name, mobile or email, shown.
 
 ## Screens — Vehicles, 2026-11-12
+
+**Later (2026-12-28, BOARD-013).** `GET /vehicle-register` now serves most of what this section
+lists as omitted: the fleet split, the bays and waiting split, the waiting-for-parts tag, the Due
+and Docs expiring views over every row, and the count of rows shown. `vehicles-api.ts` is gone. The
+current state is on the BOARD-013 card in `docs/tasks/08-customers-vehicles-and-crm.md`.
 
 `Vehicles{,.Mobile}.dc.html` → `Vehicles` at `/vehicles`, both compositions. The names match, so
 neither alias map changed; the route is in `OWNS_MOBILE_CHROME`. The screen moved out of

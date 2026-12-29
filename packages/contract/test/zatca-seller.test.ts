@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import { ZATCA_TEST_VAT_NUMBERS, zatcaCsrRequest, zatcaSellerProblems } from '../src/entities/zatca-admin'
+import {
+  ZATCA_TEST_CR_NUMBERS,
+  ZATCA_TEST_VAT_NUMBERS,
+  zatcaBlockingSellerProblems,
+  zatcaCsrRequest,
+  zatcaSellerProblems,
+} from '../src/entities/zatca-admin'
 
 describe('zatcaSellerProblems — the seller identity a CSR certifies', () => {
   it('accepts a well-formed VAT and CR that are not published samples', () => {
@@ -17,6 +23,36 @@ describe('zatcaSellerProblems — the seller identity a CSR certifies', () => {
   it('flags every published sample and demo VAT number', () => {
     for (const vat of ZATCA_TEST_VAT_NUMBERS) {
       expect(zatcaSellerProblems({ vatNumber: vat, crNumber: '1010203040' })).toEqual(['vat_test_number'])
+    }
+  })
+
+  it('flags the placeholder CR number, and only that one', () => {
+    expect(ZATCA_TEST_CR_NUMBERS).toEqual(['0000000000'])
+    expect(zatcaSellerProblems({ vatNumber: '310122393500003', crNumber: '0000000000' })).toEqual(['cr_test_number'])
+    expect(zatcaSellerProblems({ vatNumber: '310122393500003', crNumber: '0000000001' })).toEqual([])
+  })
+
+  it('names both stand-ins when both are on record', () => {
+    expect(zatcaSellerProblems({ vatNumber: '300000000000003', crNumber: '0000000000' })).toEqual([
+      'vat_test_number',
+      'cr_test_number',
+    ])
+  })
+})
+
+describe('zatcaBlockingSellerProblems — where a stand-in is tolerated', () => {
+  it('tolerates stand-ins only against the mock and the developer sandbox', () => {
+    const standIns = ['vat_test_number', 'cr_test_number'] as const
+    for (const mode of ['mock', 'sandbox'] as const) expect(zatcaBlockingSellerProblems(standIns, mode)).toEqual([])
+    for (const mode of ['simulation', 'production', 'off'] as const) {
+      expect(zatcaBlockingSellerProblems(standIns, mode)).toEqual([...standIns])
+    }
+  })
+
+  it('tolerates a missing or malformed number nowhere', () => {
+    const real = ['vat_missing', 'vat_invalid', 'cr_missing', 'cr_invalid'] as const
+    for (const mode of ['mock', 'sandbox', 'simulation', 'production'] as const) {
+      expect(zatcaBlockingSellerProblems(real, mode)).toEqual([...real])
     }
   })
 })

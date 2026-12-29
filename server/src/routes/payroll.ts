@@ -14,9 +14,13 @@
  *  posting again is refused here, and the writers refuse edits to a posted run
  *  or its lines. The transition is audited.
  *
- *  Gated on `hr:e` — the edit grant owner and the HR manager hold; posting is
- *  the act of committing the month's payroll, an edit of the run, not an
- *  approval against a ceiling.
+ *  Drafting is gated on `hr:e`. Posting commits the month's payroll, so it is
+ *  an approval: `hr:a`, the run's cost within the caller's ceiling, and a
+ *  different person from everyone who created the run or edited it or its
+ *  lines. One exception, audited as such: an owner may post their own run when
+ *  no other active account could (no second owner, no HR account, and nobody
+ *  else given the approve grant). A month after the organization's current one is refused, when the
+ *  run is created and again when it is posted.
  *
  *  **The ledger.** Posting a run also posts it to the general ledger, in the
  *  same transaction: Dr 6100 Salaries & Wages (gross + allowances) / Cr 2200
@@ -47,9 +51,8 @@ function runDef() {
 
 export function registerPayrollRoutes(app: FastifyInstance, deps: RouteDeps): void {
   /* Drafting a run writes its lines: one per active employee, each from that
-   * employee's salary. It is an edit of the run's content, so it carries the
-   * same `hr:e` grant as posting — the edit grant the HR manager and the
-   * owner hold. */
+   * employee's salary. It is an edit of the run's content, so it carries
+   * `hr:e` — the edit grant the HR manager and the owner hold. */
   app.post('/payroll/runs/:id/draft', async (request) => {
     const principal = principalOf(request)
     requirePermission(principal, PAYROLL_MODULE, 'e')
@@ -63,7 +66,7 @@ export function registerPayrollRoutes(app: FastifyInstance, deps: RouteDeps): vo
 
   app.post('/payroll/runs/:id/post', async (request) => {
     const principal = principalOf(request)
-    requirePermission(principal, PAYROLL_MODULE, 'e')
+    requirePermission(principal, PAYROLL_MODULE, 'a')
     const { id } = request.params as { id: string }
 
     return withTenant(deps.db, principal, async (tx) => {

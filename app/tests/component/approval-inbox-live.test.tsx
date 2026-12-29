@@ -154,7 +154,7 @@ describe('ApprovalInbox — the board on the live queue', () => {
     const contract = await row('Eastern Fleet')
     await user.type(contract.getByRole('textbox', { name: 'Reason for rejecting' }), 'Too steep')
     await user.click(contract.getByRole('button', { name: 'Reject' }))
-    expect(wire.reject).toHaveBeenCalledWith('fleets/f/versions/ver-1/decide', 'Too steep', { decision: 'rejected' })
+    expect(wire.reject).toHaveBeenCalledWith('fleets/f/versions/ver-1/decide', 'Too steep', { decision: 'rejected' }, 'reason')
     expect(await contract.findByRole('status')).toHaveTextContent('Rejected: Too steep')
   })
 
@@ -213,6 +213,96 @@ describe('ApprovalInbox — the board on the live queue', () => {
     expect(await screen.findByText('Approval failed')).toBeInTheDocument()
     expect(leave.getByRole('button', { name: 'Approve' })).toBeEnabled()
     expect(heading()).toHaveTextContent('3')
+  })
+
+  describe('expenses and part requests', () => {
+    const none = { canApprove: false, ceilingHalalas: null, withinCeiling: true, isSubmitter: false }
+    const EXPENSE = item('exp-1', {
+      kind: 'expense',
+      module: 'expenses',
+      reference: 'EXP-0044',
+      party: 'Saudi Electricity Company',
+      subject: 'Utilities',
+      rejectPath: null,
+      approvePath: 'accounting/expenses/exp-1/approve',
+    })
+    const PART = item('jpr-1', {
+      kind: 'part_request',
+      module: 'jobcards',
+      party: 'Saeed',
+      subject: 'Brake pads × 2 · JC-1042',
+      amountHalalas: null,
+      amount: null,
+      approvePath: 'part-requests/jpr-1/approve',
+      rejectPath: 'part-requests/jpr-1/decline',
+      rejectReasonField: 'note',
+    })
+
+    it('approves an expense at its own route and offers no reject', async () => {
+      const user = userEvent.setup()
+      wire.rows = [EXPENSE]
+      renderWithProviders(<ApprovalInbox />, { role: 'accountant' })
+      const expense = await row('Saudi Electricity Company')
+      expect(expense.getByText('Expense')).toBeInTheDocument()
+      expect(expense.queryByRole('button', { name: 'Reject' })).toBeNull()
+      await user.click(expense.getByRole('button', { name: 'Approve' }))
+      expect(wire.approve).toHaveBeenCalledWith('accounting/expenses/exp-1/approve', null)
+    })
+
+    it('declines a part request with the reason in the field its route reads', async () => {
+      const user = userEvent.setup()
+      wire.rows = [PART]
+      renderWithProviders(<ApprovalInbox />, { role: 'parts' })
+      const part = await row('Saeed')
+      expect(part.getByText('No amount')).toBeInTheDocument()
+      await user.type(part.getByRole('textbox', { name: 'Reason for rejecting' }), 'In stock')
+      await user.click(part.getByRole('button', { name: 'Reject' }))
+      expect(wire.reject).toHaveBeenCalledWith('part-requests/jpr-1/decline', 'In stock', null, 'note')
+    })
+
+    it('says a row waits for another approver, and does not count it', async () => {
+      wire.rows = [{ ...EXPENSE, approval: none }, { ...PART, approval: none }]
+      renderWithProviders(<ApprovalInbox />, { role: 'manager' })
+      expect((await row('Saudi Electricity Company')).getByText(/Waiting for another approver/)).toBeInTheDocument()
+      expect((await row('Saeed')).getByText(/Waiting for another approver/)).toBeInTheDocument()
+      expect(heading()).toHaveTextContent('0')
+    })
+  })
+
+  describe('who a row above the limit goes to', () => {
+    const over = (amountHalalas: number, module: string) =>
+      item('REQ-big', {
+        module,
+        amountHalalas,
+        approval: { canApprove: false, withinCeiling: false, ceilingHalalas: 5_000_000, isSubmitter: false },
+      })
+
+    it('sends a manager to the owner, never to a manager', async () => {
+      wire.rows = [over(6_000_000, 'procurement')]
+      renderWithProviders(<ApprovalInbox />, { role: 'manager' })
+      expect((await row('Party REQ-big')).getByText(/escalate to Owner \/ CEO/)).toBeInTheDocument()
+      expect(screen.queryByText(/escalate to a manager/)).toBeNull()
+      expect(screen.getAllByText(/escalate to Owner \/ CEO/)).toHaveLength(2)
+    })
+
+    it('sends an accountant to the lowest role whose limit covers the amount', async () => {
+      wire.rows = [over(3_000_000, 'procurement')]
+      renderWithProviders(<ApprovalInbox />, { role: 'accountant' })
+      expect((await row('Party REQ-big')).getByText(/escalate to Branch Manager/)).toBeInTheDocument()
+    })
+
+    it('passes over a role that has the limit and not the authority', async () => {
+      /* The manager's limit covers it; the manager holds no `expenses:a`. */
+      wire.rows = [over(3_000_000, 'expenses')]
+      renderWithProviders(<ApprovalInbox />, { role: 'accountant' })
+      expect((await row('Party REQ-big')).getByText(/escalate to Owner \/ CEO/)).toBeInTheDocument()
+    })
+
+    it('tells an owner nothing about a limit they do not have', async () => {
+      renderWithProviders(<ApprovalInbox />, { role: 'owner' })
+      await row('Yousef')
+      expect(screen.queryByText('Above your limit')).toBeNull()
+    })
   })
 
   it('puts leave under operational requests and the rest under financial', async () => {

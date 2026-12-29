@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
+import { isCrNumber, normalizeCrNumber } from '@contract/primitives'
 import { cn } from '@/lib/cn'
 import { Icon } from '@/components/ui/Icon'
 import { Input } from '@/components/ui/Input'
@@ -104,7 +105,7 @@ export function validateRegister(values: {
   if (!values.email.trim()) errors.email = 'Please enter your email address.'
   else if (!EMAIL_RE.test(values.email.trim())) errors.email = 'Please enter a valid email address.'
   if (!values.phone.trim()) errors.phone = 'Please enter your phone number.'
-  if (values.crNumber?.trim() && !/^\d{10}$/.test(values.crNumber.trim()))
+  if (values.crNumber?.trim() && !isCrNumber(values.crNumber))
     errors.crNumber = 'The commercial registration number is 10 digits.'
   if (!values.password) errors.password = 'Please enter a password.'
   else if (values.password.length < MIN_PASSWORD_LENGTH)
@@ -134,7 +135,7 @@ export function validateRegister(values: {
  *  of.
  *
  *  Either way the form signs the new account in and lands it on its own
- *  destination, because a sign-up that ends by asking you to sign in is two
+ *  destination — workshop setup for a garage, the kind's own screen otherwise — because a sign-up that ends by asking you to sign in is two
  *  flows wearing one coat. */
 export function Register() {
   const { t, rtl } = usePreferences()
@@ -164,13 +165,14 @@ export function Register() {
     setErrors(found)
     if (Object.keys(found).length > 0) return
 
+    const sentCr = normalizeCrNumber(crNumber)
     setBusy(true)
     const result = await register({
       name,
       email,
       password,
       phone,
-      ...(crNumber.trim() ? { crNumber: crNumber.trim() } : {}),
+      ...(sentCr ? { crNumber: sentCr } : {}),
       organizationName: organizationName.trim() || undefined,
       organizationKind: kind,
     })
@@ -195,13 +197,18 @@ export function Register() {
 
     /* The number was only checked here. Hand it to the registration form so the
      * business does not type it twice; the claim is made when that form is sent. */
-    if (crNumber.trim()) writeSession(STORAGE_KEYS.pendingCrNumber, crNumber.trim())
+    if (sentCr) writeSession(STORAGE_KEYS.pendingCrNumber, sentCr)
     else clearSession(STORAGE_KEYS.pendingCrNumber)
     toast.show({
       title: t('Account created'),
       description: t(KIND_COPY[result.organizationKind].signedIn),
     })
-    navigate(destinationFor(result.role, result.organizationKind), { replace: true })
+    /* A new workshop goes to its setup, which can be left at any step. Setup
+     * asks about bays, so the other kinds go straight to their own screen. */
+    navigate(
+      result.organizationKind === 'garage' ? '/onboarding' : destinationFor(result.role, result.organizationKind),
+      { replace: true }
+    )
   }
 
   const copy = KIND_COPY[kind]
@@ -428,6 +435,7 @@ export function Register() {
               type="button"
               role="checkbox"
               aria-checked={agreed}
+              aria-labelledby="consent-label consent-documents"
               onClick={() => setAgreed((v) => !v)}
               className="flex cursor-pointer items-center gap-2 border-none bg-transparent p-0 font-action text-[13px] text-body focus-visible:ring-2 focus-visible:ring-salis-blue focus-visible:ring-offset-2"
             >
@@ -441,9 +449,9 @@ export function Register() {
               >
                 <Icon name="Check" size={12} strokeWidth={3} />
               </span>
-              <span>{t('I have read and agree to the')}</span>
+              <span id="consent-label">{t('I have read and agree to the')}</span>
             </button>
-            <span className="font-action text-[13px] text-body">
+            <span id="consent-documents" className="font-action text-[13px] text-body">
               <Link to="/terms-conditions" className="font-medium text-salis-blue hover:underline" target="_blank" rel="noopener noreferrer">
                 {t('Terms & Conditions')}
               </Link>

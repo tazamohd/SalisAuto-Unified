@@ -30,7 +30,9 @@ import {
   checkPromisedTime,
   checkQcIndependence,
   checkStageTransition,
-  type RuleFailure,
+  isWaivableStageGate,
+  JOB_GATE_EXCEPTION_GRANT,
+  type checkStageGates,
 } from '@salis/contract/rules'
 import { writeAudit } from '../../audit/audit'
 import type { Database } from '../../db/client'
@@ -45,6 +47,8 @@ import { recordOdometerReading } from '../../odometer'
 import { resolveJobVehicle } from '../../vehicle-registry'
 import { readOrgDecision } from '../../services/org-decisions'
 import { assertTransition, jobCode } from '../../writers/writers'
+import { assertMayAssignOthers } from './own-work'
+import { assertNotCancelled } from './job-cancel.service'
 import * as repo from './workshop.repository'
 import type { ExpectedStamp, JobRow, TechnicianRow } from './workshop.repository'
 
@@ -79,7 +83,14 @@ export type AuditMeta = Partial<RequestMeta>
  *  services do not import each other. */
 export interface WorkshopFlow {
   statusForStage: Partial<Record<JobStage, string>>
-  checkStageGates(tx: Tx, orgId: string, job: Pick<JobRow, 'id'>, from: JobStage, to: JobStage): Promise<RuleFailure | null>
+  checkStageGates(
+    tx: Tx,
+    orgId: string,
+    job: Pick<JobRow, 'id'>,
+    from: JobStage,
+    to: JobStage,
+    intake?: CheckInIntake,
+  ): Promise<ReturnType<typeof checkStageGates>>
   moveStage(
     tx: Tx,
     principal: Principal,
@@ -190,7 +201,7 @@ export async function transitionJob(
   tx: Tx,
   principal: Principal,
   id: string,
-  input: { to: JobStage; reason?: string | null; intake?: JobCheckInIntake },
+  input: { to: JobStage; reason?: string | null; intake?: JobCheckInIntake; exception?: { reason: string } },
   flow: WorkshopFlow,
   meta: AuditMeta = {},
 ): Promise<{ before: JobRow; after: JobRow }> {
@@ -205,6 +216,16 @@ export async function transitionJob(
    * repair` is the work starting, which `a` does not carry. */
   if (input.to === 'repair' && before.stage !== 'qc') {
     requirePermission(principal, 'jobcards', 'e')
+  }
+  assertNotCancelled(before)
+  /* An exception is a manager's act of its own, so the grant is checked even
+   * when the gate would have passed; and it exists on two edges only. */
+  if (input.exception) {
+    requirePermission(principal, JOB_GATE_EXCEPTION_GRANT.module, JOB_GATE_EXCEPTION_GRANT.action)
+    const edge = `${before.stage}>${input.to}`
+    if (edge !== 'checkin>inspection' && edge !== 'inspection>estimate') {
+      throw badRequest('An exception applies only to an incomplete check-in or inspection.', 'exception')
+    }
   }
   const failure = checkStageTransition(before.stage as JobStage, input.to)
   if (failure) throw ruleViolated(failure.message, failure.field)
@@ -236,7 +257,7 @@ export async function transitionJob(
       actorUserId: principal.userId,
       performedByUserId: await assignedTechUserId(tx, before.assignedTechId),
     })
-    if (conflictFound) throw forbidden(conflictFound.message, { en: conflictFound.message, ar: OWN_REPAIR_AR })
+    if (conflictFound) throw forbidden({ en: conflictFound.message, ar: OWN_REPAIR_AR })
     await requireSodClear(db, tx, principal, {
       activity: 'Pass quality check',
       entity: 'job_card',
@@ -271,13 +292,16 @@ export async function transitionJob(
    * approval before repair, work stopped before QC, an issued invoice,
    * payment and sign-off before closing. The garage's `workshop.gate*`
    * decisions say which apply; unset means on. */
-  const gate = await flow.checkStageGates(tx, principal.orgId, before, before.stage as JobStage, input.to)
-  if (gate) throw ruleViolated(gate.message, gate.field)
-
-  /* The structured intake belongs to this edge alone (0173). On any other
-   * it is a request to write a check-in onto a card that is past its
-   * counter — refused, never quietly dropped. */
+  /* The structured intake belongs to the check-in edge alone (0173). On any
+   * other it is a request to write a check-in onto a card that is past its
+   * counter — refused, never quietly dropped. Resolved before the gate, which
+   * counts what this request is about to record. */
   const intake = checkInIntakeColumns(input.intake, before, input.to)
+  const gate = await flow.checkStageGates(tx, principal.orgId, before, before.stage as JobStage, input.to, intake)
+  /* Only `exception` waives, and only a step left unrecorded. The ordinary
+   * `reason` is a note and is never consulted here. */
+  const waived = gate && input.exception && isWaivableStageGate(gate.field) ? gate : null
+  if (gate && !waived) throw ruleViolated(gate.message, gate.field, gate.messages)
   /* The odometer goes through the one writer of `odometer_readings` and the
    * one mover of `vehicles.mileage_km` (CC-04, `odometer.ts`) — against the
    * vehicle the *card* is linked to, which the caller never names. A
@@ -300,6 +324,18 @@ export async function transitionJob(
     meta,
     intake,
   })
+  if (waived && input.exception) {
+    await writeAudit(tx, {
+      actor: principal,
+      action: 'override',
+      entity: 'job_card',
+      entityId: before.id,
+      before: { stage: before.stage },
+      after: { stage: moved.after.stage, gate: waived.field, waived: waived.message },
+      reason: input.exception.reason,
+      ...meta,
+    })
+  }
   if (input.intake?.signature) {
     await recordArrivalSignoff(tx, principal, moved.after, input.intake.signature, meta)
   }
@@ -442,6 +478,9 @@ export async function assignJob(
   /* CC-02: the per-garage role gate, before anything is read or written. */
   await flow.assertMayAssign(tx, principal)
   const before = await loadJob(tx, id)
+  /* After the load, so a card the caller cannot see is still absent. */
+  assertMayAssignOthers(principal)
+  assertNotCancelled(before)
   /* The technician is looked up under the caller's own RLS context, so a
    * job cannot be assigned to someone in another organization by id. */
   const tech = await repo.findTechnician(tx, body.techId)
@@ -520,9 +559,9 @@ export async function openJobCardFromAppointment(
   /* A booking taken without picking a registered car still carries its
    * plate: the card links to the register by it, or registers it
    * (`vehicle-registry.ts`), instead of opening against the label alone.
-   * It never makes the booking's customer the owner of a car already in the
-   * register: the plate is the booker's word, and a customer books in the
-   * portal for themselves. */
+   * It never makes the booking's customer the car's owner, whether the car was
+   * in the register or is added now: the plate is the booker's word, and a
+   * customer books in the portal for themselves. */
   const vehicleId =
     appointment.vehicleId ??
     (await resolveJobVehicle(tx, principal, {

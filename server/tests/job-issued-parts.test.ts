@@ -23,6 +23,8 @@ import { withAuthPlane } from '../src/auth/context'
 import { createDb, type DbHandle } from '../src/db/client'
 import { withTenant, type Principal } from '../src/db/tenant'
 import {
+  estimateLines,
+  estimates,
   invoiceLines,
   invoices,
   jobCards,
@@ -87,7 +89,7 @@ beforeAll(async () => {
      * not be read from it. */
     await tx.insert(invoices).values({
       id: invoice.id, orgId: SEED.orgId, branchId: SEED.mainBranchId, code: invoice.code,
-      customerName: 'Issued Customer', jobCardId: mine.jobId, dueDate: '2026-12-31',
+      customerName: 'Issued Customer', jobCardId: mine.jobId, dueDate: '2031-12-31',
       status: 'draft', subtotalHalalas: 32000, taxHalalas: 4800, totalHalalas: 36800,
     })
     await tx.insert(invoiceLines).values({
@@ -248,6 +250,34 @@ describe('the parts a job card shows', () => {
     } finally {
       await handOver(mine.technicianId)
     }
+  })
+
+  it('says how many issued units no approved estimate line covers, by SKU and quantity', async () => {
+    await setApprovers(['manager'])
+    const uncovered = async () =>
+      ((await call('GET', `/jobs/${mine.jobId}/issued-parts`, await asMine())).json() as {
+        rows: Array<{ qty: number; notOnEstimateQty: number }>
+      }).rows.map((row) => row.notOnEstimateQty)
+    /* Two pads were issued above; nothing on the card quotes them. */
+    expect(await uncovered()).toEqual([2])
+
+    const estimateId = ulid()
+    await asPlatform(async (tx) => {
+      await tx.insert(estimates).values({
+        id: estimateId, orgId: SEED.orgId, branchId: SEED.mainBranchId, code: 'EST-ISSUED', jobCardId: mine.jobId,
+        customerName: 'Issued Customer', vehicleLabel: 'Toyota Camry 2022', status: 'pending',
+      })
+      await tx.insert(estimateLines).values({
+        id: ulid(), orgId: SEED.orgId, branchId: SEED.mainBranchId, estimateId,
+        description: 'Brake pads — front', kind: 'part', qty: 1, unitPriceHalalas: 32000, partSku: part.sku.toLowerCase(),
+      })
+    })
+    /* An estimate nobody approved covers nothing. */
+    expect(await uncovered()).toEqual([2])
+    await asPlatform((tx) => tx.update(estimates).set({ status: 'approved' }).where(eq(estimates.id, estimateId)))
+    expect(await uncovered()).toEqual([1])
+    await asPlatform((tx) => tx.update(estimateLines).set({ qty: 2 }).where(eq(estimateLines.estimateId, estimateId)))
+    expect(await uncovered()).toEqual([0])
   })
 
   it('is found by the job code as well as the id', async () => {

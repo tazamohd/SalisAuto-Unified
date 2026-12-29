@@ -243,8 +243,10 @@ export const invoiceCreate = z.object({
    *  it into halalas and applies the greater of the two discounts; only the
    *  amount is stored. */
   discountPercent: z.number().min(0).max(100).multipleOf(0.01).optional(),
-  buyerVatNumber: vatNumber.optional(),
-  buyerAddress: buyerAddress.optional(),
+  /** Left out together, both are filled from the customer's partner record. A
+   *  `null` says the buyer has none, so nothing is filled in. */
+  buyerVatNumber: vatNumber.nullable().optional(),
+  buyerAddress: buyerAddress.nullable().optional(),
   notes: z.string().max(2000).optional(),
 })
 
@@ -274,6 +276,22 @@ export const invoiceDueDefault = z.object({
 })
 export type InvoiceDueDefault = z.infer<typeof invoiceDueDefault>
 
+/** What `GET /invoices/default-buyer` may be asked: whose details. */
+export const invoiceBuyerDefaultQuery = z.object({ customerId: ulid })
+
+/** What it answers: the customer's VAT number and each part of its national
+ *  address as recorded, null where the part is missing. */
+export const invoiceBuyerDefault = z.object({
+  buyerVatNumber: z.string().nullable(),
+  street: z.string().nullable(),
+  buildingNumber: z.string().nullable(),
+  district: z.string().nullable(),
+  city: z.string().nullable(),
+  postalCode: z.string().nullable(),
+  additionalNumber: z.string().nullable(),
+})
+export type InvoiceBuyerDefault = z.infer<typeof invoiceBuyerDefault>
+
 export const invoiceRow = appRow({
   id: z.string(),
   cust: z.string(),
@@ -282,6 +300,14 @@ export const invoiceRow = appRow({
   /** `"Jul 28, 2026"`. */
   due: z.string(),
   status: invoiceStatus,
+  /** Whether the invoice is late: `isInvoiceOverdue`, answered by the server on
+   *  the organization's own day. Every screen shows this rather than the stored
+   *  status, which nothing moves when a due date goes by. */
+  overdue: z.boolean(),
+  /** The code of the invoice this one repeats, while both still bill the same
+   *  job card (`job_card_duplicate_of`, `drizzle/0184`): it is waiting for a
+   *  full credit note. Null otherwise, and always null for a customer. */
+  duplicateOf: z.string().nullable(),
   subtotalHalalas: z.number().int().min(0),
   taxHalalas: z.number().int().min(0),
   discountHalalas: z.number().int().min(0),
@@ -309,6 +335,12 @@ export const invoiceRow = appRow({
   zatcaProfile: zatcaProfile.nullable().optional(),
   zatcaUuid: z.string().nullable().optional(),
   icv: z.number().int().nullable().optional(),
+  /** The buyer as the invoice carries it. A VAT number makes it standard. */
+  buyerVatNumber: z.string().nullable().optional(),
+  buyerAddress: buyerAddress.nullable().optional(),
+  /** Why ZATCA rejected the invoice, in its own words. Empty for any other
+   *  invoice, and for the customer it bills. */
+  zatcaErrors: z.array(z.string()).optional(),
 })
 
 export type InvoiceRow = z.infer<typeof invoiceRow>

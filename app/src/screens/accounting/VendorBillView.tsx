@@ -15,6 +15,7 @@ import { formatDualDate } from '@/lib/format'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { useCollection, useRecord } from '@/data/useCollection'
+import { billActions, blockReason, type BillActionBlock } from './supplier-bill-actions'
 import {
   isLive,
   procurement,
@@ -47,7 +48,7 @@ import {
  *  - **Payment terms.** Bills carry a due date, not a terms code.
  *
  *  Post is disabled only for what the server would refuse: the role, the
- *  ceiling, and a net above the received value not yet billed. A partial
+ *  ceiling, a bill the caller recorded or edited, and a net above the received value not yet billed. A partial
  *  receipt on a line is shown in orange but does not block posting — the
  *  server's rule is on value, so a bill for exactly what has arrived posts. */
 
@@ -98,11 +99,16 @@ export interface VendorBillActions {
 export function VendorBillView({
   billRef,
   summary,
+  summaryError,
+  onRetrySummary,
   listHref,
   actions,
 }: {
   billRef: string
   summary: PayablesSummary | undefined
+  /** Why the summary, and the caller's standing with it, could not be read. */
+  summaryError: Error | null
+  onRetrySummary: () => void
   listHref: string
   actions: VendorBillActions
 }) {
@@ -130,7 +136,16 @@ export function VendorBillView({
       </div>
     )
   }
-  return <BillForm bill={bill.data as SupplierBillRow} summary={summary} listHref={listHref} actions={actions} />
+  return (
+    <BillForm
+      bill={bill.data as SupplierBillRow}
+      summary={summary}
+      summaryError={summaryError}
+      onRetrySummary={onRetrySummary}
+      listHref={listHref}
+      actions={actions}
+    />
+  )
 }
 
 /** The purchase-order match of one bill, derived and never stored.
@@ -192,22 +207,24 @@ export function useBillMatch(bill: SupplierBillRow) {
 function BillForm({
   bill,
   summary,
+  summaryError,
+  onRetrySummary,
   listHref,
   actions,
 }: {
   bill: SupplierBillRow
   summary: PayablesSummary | undefined
+  summaryError: Error | null
+  onRetrySummary: () => void
   listHref: string
   actions: VendorBillActions
 }) {
   const { t } = usePreferences()
   const { can } = useSession()
-  const mayEdit = can('accounting', 'e')
   const mayReadOrders = can('procurement', 'v')
   const linked = Boolean(bill.purchaseOrderId)
   const authority = summary?.authority
   const ceiling = authority?.ceilingHalalas ?? null
-  const withinCeiling = ceiling === null || bill.grossHalalas <= ceiling
 
   const supplier = useRecord('suppliers', bill.supplierId)
   const accounts = useCollection('chartOfAccounts', { pageSize: 200 })
@@ -216,19 +233,10 @@ function BillForm({
   const { lines, siblings, orderLines, receivedValue, fullyReceived, matchKnown, available, overBilled, differences } =
     useBillMatch(bill)
 
-  const canPost = isLive && Boolean(authority?.canPost) && withinCeiling && !overBilled
-  const postTitle = !isLive
-    ? t('Recording and paying bills needs the live API')
-    : !authority?.canPost
-      ? t('Your role cannot post bills')
-      : !withinCeiling && ceiling !== null
-        ? `${t('Above your approval ceiling of')} ${sarText(ceiling)} — ${t('escalate')}`
-        : overBilled
-          ? t('The bill is for more than the received value not yet billed.')
-          : undefined
-  const open = bill.status === 'posted' || bill.status === 'partially_paid'
-  const mayVoid =
-    bill.status === 'draft' ? Boolean(authority?.canEdit) : Boolean(authority?.canPost) && withinCeiling
+  const ceilingNote = ceiling === null ? '' : `${t('Above your approval ceiling of')} ${sarText(ceiling)} — ${t('escalate')}`
+  const allowed = billActions({ bill, can, authority, authorityFailed: summaryError !== null, overBilled })
+  const reason = (block: BillActionBlock | null, role: string) =>
+    isLive ? blockReason(block, { t, role, ceilingNote }) : t('Recording and paying bills needs the live API')
 
   /* The posting, by the post route's rule: the part of the net a linked
    * order's receipts already accrued is cleared rather than expensed again. A
@@ -267,37 +275,37 @@ function BillForm({
             </p>
           ) : null}
         </div>
-        {mayEdit ? (
+        {allowed.void || allowed.pay || allowed.post ? (
           <div className="flex flex-wrap gap-2">
-            {bill.status === 'draft' || bill.status === 'posted' ? (
+            {allowed.void ? (
               <Button
                 type="button"
                 variant="outline"
                 onClick={() => actions.onVoid(bill)}
-                disabled={!isLive || !mayVoid}
-                title={mayVoid ? undefined : t('Your role cannot void this bill')}
+                disabled={!isLive || allowed.void.block !== null}
+                title={reason(allowed.void.block, 'Your role cannot void this bill')}
                 aria-label={`${t('Void')} ${bill.code}`}
               >
                 {t('Void')}
               </Button>
             ) : null}
-            {open ? (
+            {allowed.pay ? (
               <Button
                 type="button"
                 onClick={() => actions.onPay(bill)}
-                disabled={!isLive || !authority?.canPay}
-                title={authority?.canPay ? undefined : t('Your role cannot pay bills')}
+                disabled={!isLive || allowed.pay.block !== null}
+                title={reason(allowed.pay.block, 'Your role cannot pay bills')}
                 aria-label={`${t('Record payment')} ${bill.code}`}
               >
                 {t('Record payment')}
               </Button>
             ) : null}
-            {bill.status === 'draft' ? (
+            {allowed.post ? (
               <Button
                 type="button"
                 onClick={() => actions.onPost(bill)}
-                disabled={!canPost}
-                title={postTitle}
+                disabled={!isLive || allowed.post.block !== null}
+                title={reason(allowed.post.block, 'Your role cannot post bills')}
                 aria-label={`${t('Post')} ${bill.code}`}
               >
                 {t('Post')}
@@ -319,8 +327,19 @@ function BillForm({
         />
       )}
 
-      {bill.status === 'draft' && isLive && authority?.canPost && !withinCeiling && ceiling !== null ? (
-        <Alert variant="warning">{`${t('Above your approval ceiling of')} ${sarText(ceiling)} — ${t('escalate')}`}</Alert>
+      {isLive && !authority && summaryError && (allowed.post || allowed.pay || allowed.void) ? (
+        <ErrorState
+          title={t('What you can do with this bill could not be checked. Try again.')}
+          description={summaryError.message}
+          onRetry={onRetrySummary}
+        />
+      ) : null}
+      {isLive && allowed.pay?.block === 'impersonating' ? (
+        <Alert variant="info">{reason('impersonating', '')}</Alert>
+      ) : null}
+      {isLive && allowed.post?.block === 'ceiling' ? <Alert variant="warning">{ceilingNote}</Alert> : null}
+      {isLive && allowed.post?.block === 'authored' ? (
+        <Alert variant="info">{reason('authored', '')}</Alert>
       ) : null}
 
       <Card padded>
@@ -540,7 +559,7 @@ function MatchSection({
           <thead>
             <tr className="border-b border-border text-xs font-semibold text-muted">
               <th scope="col" className="px-2.5 py-2 text-start">{t('Part')}</th>
-              <th scope="col" className="px-2.5 py-2 text-end">{t('Ordered')}</th>
+              <th scope="col" className="px-2.5 py-2 text-end">{t('Ordered qty')}</th>
               <th scope="col" className="px-2.5 py-2 text-end">{t('Received')}</th>
               <th scope="col" className="px-2.5 py-2 text-end">{t('PO price')}</th>
               <th scope="col" className="px-2.5 py-2 text-start">{t('Status')}</th>

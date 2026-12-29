@@ -960,15 +960,16 @@ Terminal states: `cleared`, `reported`, `rejected`. Enforced by `checkLifecycleT
 
 ## job-part-request — `JOB_PART_REQUEST_STATUS_TRANSITIONS`
 
-**DECLARED TRANSITION TABLE** · `packages/contract/src/entities/job-part-request.ts` · 4 states, 3 legal transitions
+**DECLARED TRANSITION TABLE** · `packages/contract/src/entities/job-part-request.ts` · 4 states, 4 legal transitions
 
-The request lifecycle. Every move is a named action with its own controls — the approver's role and independence, the storekeeper's stock movement — so nothing here is reachable by a plain edit.
+The request lifecycle. An approved request can still be declined while its part is on the shelf: the part may have left the catalogue, or the wording may name another part than the SKU, and without this it could be neither issued nor closed. Every move is a named action with its own controls — the approver's role and independence, the storekeeper's stock movement — so nothing here is reachable by a plain edit.
 
 ```mermaid
 stateDiagram-v2
   requested --> approved
   requested --> declined
   approved --> issued
+  approved --> declined
   declined --> [*]
   issued --> [*]
 ```
@@ -978,6 +979,7 @@ stateDiagram-v2
 | `requested` | `approved` |
 | `requested` | `declined` |
 | `approved` | `issued` |
+| `approved` | `declined` |
 | `declined` | _terminal_ |
 | `issued` | _terminal_ |
 
@@ -1010,28 +1012,32 @@ Terminal states: `stopped`. Enforced by `checkLifecycleTransition` (`packages/co
 
 ## jobCard — `JOB_STATUS_TRANSITIONS`
 
-**DECLARED TRANSITION TABLE** · `packages/contract/src/entities/jobCard.ts` · 5 states, 3 legal transitions
+**DECLARED TRANSITION TABLE** · `packages/contract/src/entities/jobCard.ts` · 5 states, 5 legal transitions
 
-The job board status (enforced by `checkTransition('jobStatus', …)`). Not a lifecycle of its own: it is the projection of the stage machine below through `STATUS_FOR_STAGE` in `server/src/routes/workshop.ts`, and it moves only when the stage does (`POST /jobs/:id/transition`). The update schema carries no status, and a consistency test proves every stage edge projects onto an edge here. `delivered` is final. Nothing writes `cancelled` today; it is declared final so a cancelled job is never revived.
+The job board status (enforced by `checkTransition('jobStatus', …)`). Not a lifecycle of its own: it is the projection of the stage machine below through `STATUS_FOR_STAGE` in `server/src/routes/workshop.ts`, and it moves only when the stage does (`POST /jobs/:id/transition`). The update schema carries no status, and a consistency test proves every stage edge projects onto an edge here. `delivered` is final. `cancelled` is the one status the stage does not project: only `POST /jobs/:id/cancel` writes it, the stage stays where the card was, and it is final, so a cancelled job is never revived.
 
 ```mermaid
 stateDiagram-v2
   pending --> in_progress
+  pending --> cancelled
   in_progress --> completed
+  in_progress --> cancelled
   completed --> delivered
-  delivered --> [*]
   cancelled --> [*]
+  delivered --> [*]
 ```
 
 | From | To |
 | --- | --- |
 | `pending` | `in_progress` |
+| `pending` | `cancelled` |
 | `in_progress` | `completed` |
+| `in_progress` | `cancelled` |
 | `completed` | `delivered` |
 | `delivered` | _terminal_ |
 | `cancelled` | _terminal_ |
 
-Terminal states: `delivered`, `cancelled`. Enforced by `checkLifecycleTransition` (`packages/contract/src/rules/lifecycles.ts`) and the routes and writers that own this lifecycle's writes.
+Terminal states: `cancelled`, `delivered`. Enforced by `checkLifecycleTransition` (`packages/contract/src/rules/lifecycles.ts`) and the routes and writers that own this lifecycle's writes.
 
 ## jobCard — `JOB_STAGE_TRANSITIONS`
 
@@ -2137,7 +2143,7 @@ States: `pending` · `confirmed` · `rejected` · `failed`
 
 Money or stock: no — an automation action’s outcome (pending/confirmed/rejected/failed) — no money or stock changes with it.
 
-Guarded by: `checkQcIndependence` (packages/contract/src/rules/approvals.ts), `checkSelfApproval` (packages/contract/src/rules/approvals.ts), `SOD_PAIRS` (packages/contract/src/rules/approvals.ts), `scoreBankMatch` (packages/contract/src/rules/bank-reconciliation.ts), `DEFAULT_WORKSHOP_TIME_ZONE` (packages/contract/src/rules/calendar.ts), `canUseContract` (packages/contract/src/rules/fleet.ts), `checkContractUsable` (packages/contract/src/rules/fleet.ts), `checkShiftFree` (packages/contract/src/rules/hr.ts), `checkReservation` (packages/contract/src/rules/inventory.ts), `movementDelta` (packages/contract/src/rules/inventory.ts), `nextMovingAverageCost` (packages/contract/src/rules/inventory.ts), `shelfDraw` (packages/contract/src/rules/inventory.ts), `stockMovementPosting` (packages/contract/src/rules/inventory.ts), `hourlyCostHalalas` (packages/contract/src/rules/labour.ts), `labourEfficiencyBps` (packages/contract/src/rules/labour.ts), `amortisedInstalmentHalalas` (packages/contract/src/rules/loans.ts), `buildRepaymentPlan` (packages/contract/src/rules/loans.ts), `paymentStateFromResiduals` (packages/contract/src/rules/matching.ts), `applyCreditToInvoice` (packages/contract/src/rules/money.ts), `checkCreditQuantity` (packages/contract/src/rules/money.ts), `creditedTotals` (packages/contract/src/rules/money.ts), `roundHalfUp` (packages/contract/src/rules/money.ts), `isInvoiceOverdue` (packages/contract/src/rules/overdue.ts), `isPastDue` (packages/contract/src/rules/overdue.ts), `checkBillPaidOn` (packages/contract/src/rules/payables.ts), `checkBillPayment` (packages/contract/src/rules/payables.ts), `marginSuggestion` (packages/contract/src/rules/predictive.ts), `checkPurchaseOrderSendDate` (packages/contract/src/rules/procurement.ts), `checkDiscountCode` (packages/contract/src/rules/promotions.ts), `quoteDiscountCode` (packages/contract/src/rules/promotions.ts), `serviceMoveForPauseReason` (packages/contract/src/rules/service-tracking.ts), `lateMinutes` (packages/contract/src/rules/technician-board.ts), `TECHNICIAN_BOARD_STATES` (packages/contract/src/rules/technician-board.ts), `attendanceBps` (packages/contract/src/rules/technician-kpis.ts), `avgRatingTenths` (packages/contract/src/rules/technician-kpis.ts), `efficiencyBps` (packages/contract/src/rules/technician-kpis.ts), `productivityBps` (packages/contract/src/rules/technician-kpis.ts), `reworkBps` (packages/contract/src/rules/technician-kpis.ts), `technicianKpis` (packages/contract/src/rules/technician-kpis.ts), `workedMinutes` (packages/contract/src/rules/time-clock.ts), `countToolLoans` (packages/contract/src/rules/tools.ts), `toolMaintenanceDueOn` (packages/contract/src/rules/tools.ts), `toolMaintenanceStanding` (packages/contract/src/rules/tools.ts), `checkTransition` (packages/contract/src/rules/transitions.ts), `checkGatePassRelease` (packages/contract/src/rules/workshop.ts), `checkStageGates` (packages/contract/src/rules/workshop.ts), `LATE_ARRIVAL_GRACE_MINUTES` (packages/contract/src/rules/workshop.ts).
+Guarded by: `checkQcIndependence` (packages/contract/src/rules/approvals.ts), `checkSelfApproval` (packages/contract/src/rules/approvals.ts), `SOD_PAIRS` (packages/contract/src/rules/approvals.ts), `scoreBankMatch` (packages/contract/src/rules/bank-reconciliation.ts), `DEFAULT_WORKSHOP_TIME_ZONE` (packages/contract/src/rules/calendar.ts), `canUseContract` (packages/contract/src/rules/fleet.ts), `checkContractUsable` (packages/contract/src/rules/fleet.ts), `checkShiftFree` (packages/contract/src/rules/hr.ts), `checkReservation` (packages/contract/src/rules/inventory.ts), `movementDelta` (packages/contract/src/rules/inventory.ts), `nextMovingAverageCost` (packages/contract/src/rules/inventory.ts), `partRequestDescriptionMatches` (packages/contract/src/rules/inventory.ts), `sellsBelowCost` (packages/contract/src/rules/inventory.ts), `shelfDraw` (packages/contract/src/rules/inventory.ts), `stockMovementPosting` (packages/contract/src/rules/inventory.ts), `hourlyCostHalalas` (packages/contract/src/rules/labour.ts), `labourEfficiencyBps` (packages/contract/src/rules/labour.ts), `amortisedInstalmentHalalas` (packages/contract/src/rules/loans.ts), `buildRepaymentPlan` (packages/contract/src/rules/loans.ts), `paymentStateFromResiduals` (packages/contract/src/rules/matching.ts), `applyCreditToInvoice` (packages/contract/src/rules/money.ts), `checkCreditQuantity` (packages/contract/src/rules/money.ts), `creditedTotals` (packages/contract/src/rules/money.ts), `roundHalfUp` (packages/contract/src/rules/money.ts), `checkInvoiceDueDate` (packages/contract/src/rules/overdue.ts), `isInvoiceOverdue` (packages/contract/src/rules/overdue.ts), `isPastDue` (packages/contract/src/rules/overdue.ts), `checkBillPaidOn` (packages/contract/src/rules/payables.ts), `checkBillPayment` (packages/contract/src/rules/payables.ts), `PLATE_FORMAT_HINT` (packages/contract/src/rules/plates.ts), `marginSuggestion` (packages/contract/src/rules/predictive.ts), `checkPurchaseOrderSendDate` (packages/contract/src/rules/procurement.ts), `checkDiscountCode` (packages/contract/src/rules/promotions.ts), `quoteDiscountCode` (packages/contract/src/rules/promotions.ts), `rateVisitMessage` (packages/contract/src/rules/reviews.ts), `topReviewTopic` (packages/contract/src/rules/reviews.ts), `serviceMoveForPauseReason` (packages/contract/src/rules/service-tracking.ts), `lateMinutes` (packages/contract/src/rules/technician-board.ts), `TECHNICIAN_BOARD_STATES` (packages/contract/src/rules/technician-board.ts), `attendanceBps` (packages/contract/src/rules/technician-kpis.ts), `avgRatingTenths` (packages/contract/src/rules/technician-kpis.ts), `efficiencyBps` (packages/contract/src/rules/technician-kpis.ts), `productivityBps` (packages/contract/src/rules/technician-kpis.ts), `reworkBps` (packages/contract/src/rules/technician-kpis.ts), `technicianKpis` (packages/contract/src/rules/technician-kpis.ts), `workedMinutes` (packages/contract/src/rules/time-clock.ts), `countToolLoans` (packages/contract/src/rules/tools.ts), `toolMaintenanceDueOn` (packages/contract/src/rules/tools.ts), `toolMaintenanceStanding` (packages/contract/src/rules/tools.ts), `checkTransition` (packages/contract/src/rules/transitions.ts), `checkGatePassRelease` (packages/contract/src/rules/workshop.ts), `checkJobCancellable` (packages/contract/src/rules/workshop.ts), `checkStageGates` (packages/contract/src/rules/workshop.ts), `LATE_ARRIVAL_GRACE_MINUTES` (packages/contract/src/rules/workshop.ts), `missingCheckInItems` (packages/contract/src/rules/workshop.ts), `WAIVABLE_STAGE_GATES` (packages/contract/src/rules/workshop.ts).
 
 ### crm-loyalty — `automationRunStatus`
 
@@ -2357,7 +2363,7 @@ States: `valid` · `invalid` · `not_applicable`
 
 Money or stock: no — a computed validation result (valid/invalid/not_applicable) — nothing transitions; it is recalculated.
 
-Guarded by: `bankDayGap` (packages/contract/src/rules/bank-reconciliation.ts), `canUseContract` (packages/contract/src/rules/fleet.ts), `checkReceipt` (packages/contract/src/rules/inventory.ts), `nextMovingAverageCost` (packages/contract/src/rules/inventory.ts), `shelfDraw` (packages/contract/src/rules/inventory.ts), `checkReceive` (packages/contract/src/rules/procurement.ts), `efficiencyBps` (packages/contract/src/rules/technician-kpis.ts), `LATE_ARRIVAL_GRACE_MINUTES` (packages/contract/src/rules/workshop.ts).
+Guarded by: `bankDayGap` (packages/contract/src/rules/bank-reconciliation.ts), `canUseContract` (packages/contract/src/rules/fleet.ts), `checkReceipt` (packages/contract/src/rules/inventory.ts), `nextMovingAverageCost` (packages/contract/src/rules/inventory.ts), `shelfDraw` (packages/contract/src/rules/inventory.ts), `checkReceive` (packages/contract/src/rules/procurement.ts), `efficiencyBps` (packages/contract/src/rules/technician-kpis.ts), `JOB_CANCELLED_REFUSAL` (packages/contract/src/rules/workshop.ts), `LATE_ARRIVAL_GRACE_MINUTES` (packages/contract/src/rules/workshop.ts).
 
 ### workflow-definition — `workflowDefinitionStatus`
 

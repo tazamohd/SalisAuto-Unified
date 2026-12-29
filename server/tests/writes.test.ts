@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeAll, afterAll } from 'vitest'
-import { api, setupDb, teardownDb, login, EMAILS } from './helpers.js'
+import { api, setupDb, teardownDb, login, EMAILS, rawInject } from './helpers.js'
+import { recordBefore } from './stage-records'
 
 /** Write-path behaviour: round-trips, RBAC by action, schema refusals and the
  *  job stage machine.
@@ -33,7 +34,7 @@ const auth = (t: string) => ({ Authorization: `Bearer ${t}` })
 /** A complete, schema-valid invoice. VAT is never sent by the client. */
 const invoiceBody = (customerName: string) => ({
   customerName,
-  dueDate: '2026-09-30',
+  dueDate: '2031-12-31',
   lines: [{ description: 'Oil change', kind: 'labour' as const, qty: 1, unitPriceHalalas: 120_000 }],
 })
 
@@ -119,7 +120,7 @@ describe('write RBAC — gated by action, not just module', () => {
         durationMins: 45,
         customerName: 'Y',
         vehicleLabel: 'Kia Cerato 2021',
-        plate: 'ABC 1234',
+        plate: 'ABJ 1234',
         serviceLabel: 'Oil change',
         bay: 'B9',
       })
@@ -130,7 +131,7 @@ describe('write RBAC — gated by action, not just module', () => {
 
 describe('write validation — 400 when the body does not match the schema', () => {
   it('rejects a missing required field', async () => {
-    const res = await api.post('/api/v1/invoices').set(auth(ownerToken)).send({ dueDate: '2026-09-30' })
+    const res = await api.post('/api/v1/invoices').set(auth(ownerToken)).send({ dueDate: '2031-12-31' })
     expect(res.status).toBe(400)
     expect(res.body.error.code).toBe('bad_request')
     expect(res.body.error.field).toBeDefined()
@@ -147,7 +148,7 @@ describe('write validation — 400 when the body does not match the schema', () 
         durationMins: 'not-a-number',
         customerName: 'Y',
         vehicleLabel: 'Kia Cerato 2021',
-        plate: 'ABC 1234',
+        plate: 'ABJ 1234',
         serviceLabel: 'Oil change',
         bay: 'B8',
       })
@@ -185,7 +186,7 @@ describe('job transition — server-side state machine', () => {
     const res = await api
       .post('/api/v1/jobs/B7E4D9A2/transition')
       .set(auth(ownerToken))
-      .send({ to: 'inspection' })
+      .send({ to: 'inspection', ...(await recordBefore(rawInject(), ownerToken, 'B7E4D9A2', 'inspection')) })
     expect(res.status, JSON.stringify(res.body)).toBe(200)
     expect(res.body).toMatchObject({ id: 'B7E4D9A2' })
     expect(res.body.pk).toBeUndefined()

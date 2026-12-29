@@ -10,6 +10,7 @@
 import { and, eq, inArray, isNull, sql } from 'drizzle-orm'
 import { CUSTOMER_VISIBLE_REVIEW_STATUSES } from '@salis/contract'
 import {
+  approvalEvidence,
   approvalLinks,
   customers,
   declinedJobs,
@@ -18,6 +19,7 @@ import {
   inspectionFindings,
   inspectionMedia,
   jobCards,
+  organizations,
   users,
   vehicles,
 } from '../../db/schema'
@@ -32,7 +34,7 @@ export type DeclinedJobInsert = typeof declinedJobs.$inferInsert
 
 export async function findEstimateDiscount(tx: Tx, estimateId: string) {
   const [row] = await tx
-    .select({ id: estimates.id, discountHalalas: estimates.discountHalalas })
+    .select({ id: estimates.id, discountHalalas: estimates.discountHalalas, totalHalalas: estimates.totalHalalas })
     .from(estimates)
     .where(eq(estimates.id, estimateId))
     .limit(1)
@@ -204,6 +206,12 @@ export async function findCustomerPhone(tx: Tx, estimateId: string) {
   return row
 }
 
+/** The name a workshop trades under. */
+export async function findWorkshopName(tx: Tx, orgId: string): Promise<string | undefined> {
+  const [row] = await tx.select({ name: organizations.name }).from(organizations).where(eq(organizations.id, orgId)).limit(1)
+  return row?.name
+}
+
 export async function setSignatureChallenge(tx: Tx, linkId: string, challengeId: string): Promise<void> {
   await tx
     .update(approvalLinks)
@@ -221,6 +229,53 @@ export async function lockEstimate(tx: Tx, estimateId: string): Promise<Estimate
     .limit(1)
     .for('update')
   return row
+}
+
+/** When and how a link was spent, read afresh. */
+export async function findLinkUse(tx: Tx, linkId: string) {
+  const [row] = await tx
+    .select({ usedAt: approvalLinks.usedAt, action: approvalLinks.consumedByAction })
+    .from(approvalLinks)
+    .where(eq(approvalLinks.id, linkId))
+    .limit(1)
+  return row
+}
+
+/** The answer a spent link recorded: what the customer sent, and nothing about
+ *  the estimate, which may have moved on since. */
+export async function findRecordedAnswer(tx: Tx, linkId: string) {
+  const [row] = await tx
+    .select({
+      evidenceId: approvalEvidence.id,
+      action: approvalEvidence.action,
+      acceptedLineIds: approvalEvidence.acceptedLineIds,
+      reason: approvalEvidence.reason,
+      signatureShape: approvalEvidence.signatureShape,
+      signatureSvgPath: approvalEvidence.signatureSvgPath,
+      fullName: approvalEvidence.fullName,
+    })
+    .from(approvalEvidence)
+    .where(eq(approvalEvidence.approvalLinkId, linkId))
+    .limit(1)
+  return row
+}
+
+/** The reason codes a decline was filed under. The evidence row does not keep
+ *  the code; the declined lines written with it do, and one transaction gives
+ *  them all the same `created_at`. */
+export async function listDeclineCodes(tx: Tx, evidenceId: string): Promise<string[]> {
+  const rows = await tx
+    .selectDistinct({ code: declinedJobs.reasonCategory })
+    .from(declinedJobs)
+    .innerJoin(
+      approvalEvidence,
+      and(
+        eq(approvalEvidence.estimateId, declinedJobs.estimateId),
+        eq(approvalEvidence.createdAt, declinedJobs.createdAt),
+      ),
+    )
+    .where(eq(approvalEvidence.id, evidenceId))
+  return rows.map((row) => row.code)
 }
 
 export function listLiveLines(tx: Tx, estimateId: string): Promise<EstimateLineRow[]> {

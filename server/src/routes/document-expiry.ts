@@ -53,7 +53,9 @@ import { metaOf, principalOf } from '../http/context'
 import { badRequest, forbidden } from '../http/errors'
 import { requirePermission } from '../security/permissions'
 import * as documentExpiry from '../modules/document-expiry/document-expiry.service'
+import type { MessagingTransport } from '../integrations/messaging'
 import type { RouteDeps } from './collections'
+import { messagingUnavailable } from './crm-loyalty-common'
 
 const MODULE = 'vehicles'
 
@@ -62,7 +64,11 @@ const MODULE = 'vehicles'
  *  than quietly truncating. */
 export const ALERT_ROW_LIMIT = 200
 
-export function registerDocumentExpiryRoutes(app: FastifyInstance, deps: RouteDeps): void {
+export interface DocumentExpiryDeps extends RouteDeps {
+  messaging: MessagingTransport
+}
+
+export function registerDocumentExpiryRoutes(app: FastifyInstance, deps: DocumentExpiryDeps): void {
   /* ── the vehicle's own papers ──────────────────────────────────────────── */
   app.get('/vehicle-documents', async (request) => {
     const principal = principalOf(request)
@@ -73,7 +79,7 @@ export function registerDocumentExpiryRoutes(app: FastifyInstance, deps: RouteDe
     const vehicleId = query.vehicleId
     if (!vehicleId) throw badRequest('A vehicle is required.', 'vehicleId')
 
-    const rows = await withTenant(deps.db, principal, (tx) => documentExpiry.vehicleDocuments(tx, vehicleId))
+    const rows = await withTenant(deps.db, principal, (tx) => documentExpiry.vehicleDocuments(tx, principal, vehicleId))
 
     const today = todayIso()
     /* The wire names and the column names are not the same, and that is
@@ -95,6 +101,8 @@ export function registerDocumentExpiryRoutes(app: FastifyInstance, deps: RouteDe
       daysLeft: daysUntilExpiry(row.expiryDate, today),
       severity: expirySeverityOf(daysUntilExpiry(row.expiryDate, today)),
       expired: daysUntilExpiry(row.expiryDate, today) < 0,
+      lastRemindedAt: row.lastRemindedAt?.toISOString() ?? null,
+      reminderText: row.reminderText,
     }))
   })
 
@@ -143,6 +151,21 @@ export function registerDocumentExpiryRoutes(app: FastifyInstance, deps: RouteDe
       documentExpiry.deleteVehicleDocument(tx, principal, id, metaOf(request)),
     )
     return { _id: row.id, deleted: true }
+  })
+
+  /** Texts the car's owner about one paper (BOARD-014). Only ever on a press:
+   *  the daily job tells staff, never the customer. */
+  app.post('/vehicle-documents/:id/remind', async (request, reply) => {
+    const principal = principalOf(request)
+    requireStaff(principal)
+    requirePermission(principal, MODULE, 'e')
+
+    const { id } = request.params as { id: string }
+    const outcome = await withTenant(deps.db, principal, (tx) =>
+      documentExpiry.remindOwner(tx, principal, id, deps.messaging, request.log, metaOf(request)),
+    )
+    if (outcome.kind === 'unavailable') return messagingUnavailable(reply, request, outcome.error)
+    return { _id: id, mock: outcome.mock, lastRemindedAt: outcome.lastRemindedAt?.toISOString() ?? null }
   })
 
   /* ── the outstanding alerts ───────────────────────────────────────────── */
@@ -253,7 +276,10 @@ export function registerDocumentExpiryRoutes(app: FastifyInstance, deps: RouteDe
  *  routes turn them away. */
 function requireStaff(principal: Principal): void {
   if (principal.scope === 'self' || principal.scope === 'external') {
-    throw forbidden('Document expiry is a workshop staff view.')
+    throw forbidden({
+      en: 'Document expiry is a workshop staff view.',
+      ar: 'صفحة انتهاء صلاحية المستندات مخصصة لموظفي الورشة.',
+    })
   }
 }
 

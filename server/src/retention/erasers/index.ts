@@ -32,6 +32,7 @@ import {
   appointments,
   callLogs,
   customerFeedback,
+  customerNotes,
   customers,
   declinedJobs,
   deliverySignoffs,
@@ -51,6 +52,7 @@ import {
   userSessions,
   users,
   vehicles,
+  vehicleParties,
 } from '../../db/schema'
 import type { Tx } from '../../db/tenant'
 import {
@@ -189,7 +191,9 @@ async function planIds(
  *  **Cleared:** `name`, `phone`, `email`, `notes` — the four columns that
  *  identify the person. The phone carries `'anon:' || id` rather than a
  *  constant, because `customers_org_phone_idx` is UNIQUE per tenant and a
- *  constant would abort the run on the second row.
+ *  constant would abort the run on the second row. Their name on a vehicle's
+ *  roles (`vehicle_parties.party_name`) goes with it: a car they sold is no
+ *  longer filed under them, so `vehicle_owner` would not reach that copy.
  *
  *  **Kept:** the row itself, `vehicle_count`, `total_spent_halalas`,
  *  `last_visit_at` and the branch. They are the workshop's own operating
@@ -199,7 +203,9 @@ async function planIds(
  *
  *  **Counted from** `last_visit_at`, falling back to `created_at` for a
  *  customer who never came in: a record with no visit is still a record of a
- *  person, and counting from "never" would keep it forever. */
+ *  person, and counting from "never" would keep it forever. A cancelled job is
+ *  not a visit, but the customer was in touch when it was opened, so a job
+ *  card inside the period keeps them, cancelled or not. */
 export const customerContactEraser: DataClassEraser = {
   dataClass: 'customer_contact',
   sourceTable: 'customers',
@@ -220,6 +226,10 @@ export const customerContactEraser: DataClassEraser = {
               isNull(customers.deletedAt),
               sameTenant('customers'),
               olderThan(sql`coalesce(${customers.lastVisitAt}, ${customers.createdAt})`, cutoff),
+              sql`not exists (
+                select 1 from ${jobCards} j
+                 where j.org_id = customers.org_id and j.customer_id = customers.id
+                   and j.deleted_at is null and j.created_at >= ${cutoff.toISOString()}::timestamptz)`,
               notAlreadyErased('customer_contact', 'customers'),
             ),
           ),
@@ -247,8 +257,18 @@ export const customerContactEraser: DataClassEraser = {
           .select()
           .from(customers)
           .where(inArray(customers.id, [...plan.sourceIds])),
-      anonymise: (ids, orgId) =>
-        tx
+      anonymise: async (ids, orgId) => {
+        await tx
+          .update(vehicleParties)
+          .set({ partyName: null })
+          .where(
+            and(
+              eq(vehicleParties.orgId, orgId),
+              eq(vehicleParties.partyType, 'customer'),
+              inArray(vehicleParties.partyId, ids),
+            ),
+          )
+        return tx
           .update(customers)
           .set({
             name: 'Erased customer',
@@ -256,7 +276,8 @@ export const customerContactEraser: DataClassEraser = {
             email: null,
             notes: null,
           })
-          .where(and(eq(customers.orgId, orgId), inArray(customers.id, ids))),
+          .where(and(eq(customers.orgId, orgId), inArray(customers.id, ids)))
+      },
     })
   },
 }
@@ -1150,6 +1171,29 @@ export const feedbackContactEraser: DataClassEraser = operationalEraser({
   clear: () => ({ customerName: 'Erased customer' }),
 })
 
+/* ── customer_note ─────────────────────────────────────────────────────────── */
+
+/** What staff wrote about a customer on their profile (0220).
+ *
+ *  **Cleared:** `body`. It is free text about the person, as `customers.notes`
+ *  is, and not the record of a job.
+ *
+ *  **Kept:** that a note was written, by whom and when.
+ *
+ *  **Counted from** `created_at` — a note has no other date. */
+export const customerNoteEraser: DataClassEraser = operationalEraser({
+  dataClass: 'customer_note',
+  sourceTable: 'customer_notes',
+  table: customerNotes,
+  id: customerNotes.id,
+  orgId: customerNotes.orgId,
+  deletedAt: customerNotes.deletedAt,
+  subjectColumn: 'customer_id',
+  subject: customerNotes.customerId,
+  clock: sql`${customerNotes.createdAt}`,
+  clear: () => ({ body: 'Erased note' }),
+})
+
 /* ── loaner_contact ────────────────────────────────────────────────────────── */
 
 /** A courtesy-car agreement.
@@ -1283,6 +1327,7 @@ export const SHIPPED_ERASERS: readonly DataClassEraser[] = [
   estimateContactEraser,
   declinedJobContactEraser,
   feedbackContactEraser,
+  customerNoteEraser,
   loanerContactEraser,
   gatePassContactEraser,
   receptionQueueContactEraser,

@@ -22,20 +22,21 @@ import { sql } from 'drizzle-orm'
 import type { FastifyInstance } from 'fastify'
 import { withAuthPlane } from '../src/auth'
 import { buildApp } from '../src/app'
-import { cardConfig, connectWorkshop, RETURN_URL, useSealingKey } from './card-account-fixture'
+import { cardConfig, connectWorkshop, RETURN_URL, useSealingKey, webhookUrl } from './card-account-fixture'
 import { workshopGateways } from '../src/modules/payments/card-account.service'
 import { credentialSealer } from '../src/integrations/center/service'
 import { createDb } from '../src/db/client'
 import { runCardReconcileTick } from '../src/jobs/card-payments'
 import { ledgerFor } from '../src/routes/payments'
 import { ceilingHalalas, SEED, startHarness, type Harness } from './harness'
-import { lastRequest, startMoyasarMock, type MoyasarMock } from './provider-mocks'
+import { givenIdFor } from '../src/integrations/payments'
+import { lastRequest, startMoyasarMock, type ChargeFault, type MoyasarMock } from './provider-mocks'
 
 const SECRET_KEY = 'sk_test_contract_suite'
 const WEBHOOK_SECRET = 'whsec_contract_suite'
 
 const KEYS = { secretKey: SECRET_KEY, publishableKey: 'pk_test_contract_suite', webhookSecret: WEBHOOK_SECRET }
-const WEBHOOK_URL = `/api/v1/webhooks/payments/moyasar/${SEED.orgId}`
+let accountId = ''
 
 let harness: Harness
 let moyasar: MoyasarMock
@@ -47,7 +48,7 @@ beforeAll(async () => {
   moyasar = await startMoyasarMock(SECRET_KEY)
   live = await buildApp({ db: harness.handle.db, env: harness.env, integrationConfig: cardConfig(`${moyasar.url}/v1`) })
   await live.ready()
-  await connectWorkshop(live, harness, KEYS)
+  accountId = await connectWorkshop(live, harness, KEYS)
 }, 120_000)
 
 afterAll(async () => {
@@ -114,7 +115,7 @@ async function issuedInvoice(app: FastifyInstance, bearer: string, unitPriceHala
     bearer,
     {
       customerName: 'Card Payer',
-      dueDate: '2026-12-31',
+      dueDate: '2031-12-31',
       lines: [{ description: 'Brake service', kind: 'labour', qty: 1, unitPriceHalalas }],
     },
     `inv-${Math.random().toString(36).slice(2)}`,
@@ -130,7 +131,7 @@ async function issuedInvoice(app: FastifyInstance, bearer: string, unitPriceHala
 function signedWebhook(body: Record<string, unknown>, secret = WEBHOOK_SECRET) {
   return live.inject({
     method: 'POST',
-    url: WEBHOOK_URL,
+    url: webhookUrl(SEED.orgId, accountId),
     headers: { 'content-type': 'application/json' },
     payload: JSON.stringify({ ...body, secret_token: secret }),
   })
@@ -164,7 +165,7 @@ describe('unconfigured (the default)', () => {
     const accountant = await harness.token('accountant')
     const invoice = await issuedInvoice(harness.app, accountant)
 
-    const config = await call(harness.app, 'GET', '/payments/gateway', accountant)
+    const config = await call(harness.app, 'GET', `/payments/gateway?invoiceId=${invoice._id}`, accountant)
     expect(config.statusCode).toBe(503)
     expect(config.json().error.code).toBe('external_dependency_unavailable')
     expect(config.json().error.message).not.toContain('MOYASAR')
@@ -179,7 +180,7 @@ describe('unconfigured (the default)', () => {
   it('refuses a webhook rather than accepting it', async () => {
     const response = await harness.app.inject({
       method: 'POST',
-      url: WEBHOOK_URL,
+      url: webhookUrl(SEED.orgId, accountId),
       headers: { 'content-type': 'application/json' },
       payload: JSON.stringify({ id: 'evt', type: 'payment_paid', data: {}, secret_token: WEBHOOK_SECRET }),
     })
@@ -252,7 +253,7 @@ describe('Moyasar hosted checkout → webhook capture', () => {
     const accountant = await harness.token('accountant')
     const invoice = await issuedInvoice(live, accountant)
 
-    const publicConfig = (await call(live, 'GET', '/payments/gateway', accountant)).json()
+    const publicConfig = (await call(live, 'GET', `/payments/gateway?invoiceId=${invoice._id}`, accountant)).json()
     expect(publicConfig).toEqual({ provider: 'moyasar', publishableKey: 'pk_test_contract_suite', currency: 'SAR', mock: false })
     expect(JSON.stringify(publicConfig)).not.toContain(SECRET_KEY)
 
@@ -345,7 +346,7 @@ describe('Moyasar hosted checkout → webhook capture', () => {
     const event = paidEvent('evt_unsigned', { id: 'pay_x', status: 'paid', amount: 1, currency: 'SAR' })
     const unsigned = await live.inject({
       method: 'POST',
-      url: WEBHOOK_URL,
+      url: webhookUrl(SEED.orgId, accountId),
       headers: { 'content-type': 'application/json' },
       payload: JSON.stringify(event),
     })
@@ -422,6 +423,113 @@ describe('Moyasar tokenised card', () => {
 
     expect(await paymentsFor(invoice._id)).toHaveLength(0)
     expect(await cardMoney()).toEqual(cashBefore)
+  })
+})
+
+describe('a token charge carries one given_id for its whole life', () => {
+  const UUID_V5 = /^[0-9a-f]{8}-[0-9a-f]{4}-5[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/
+
+  /** One token checkout, with what was sent to and is held by the gateway. */
+  async function charge(faults: ChargeFault[] = [], invoiceId?: string) {
+    const accountant = await harness.token('accountant')
+    const id = invoiceId ?? (await issuedInvoice(live, accountant))._id
+    const [asked, held] = [moyasar.requests.length, moyasar.payments.size]
+    moyasar.onNextCharges(...faults)
+    const response = await call(
+      live, 'POST', `/invoices/${id}/checkout`, accountant, { mode: 'token', token: 'token_given_id_suite' }, freshKey(),
+    )
+    const sent = moyasar.requests
+      .slice(asked)
+      .filter((r) => r.method === 'POST' && r.path === '/v1/payments')
+      .map((r) => JSON.parse(r.body) as Record<string, unknown>)
+    const attempts = await rows<{ id: string; status: string; provider_ref: string | null; failure_reason: string | null }>(
+      sql`select id, status, provider_ref, failure_reason from gateway_payments where invoice_id = ${id} order by created_at, id`,
+    )
+    return { accountant, invoiceId: id, response, sent, attempts, row: attempts.at(-1)!, made: moyasar.payments.size - held }
+  }
+
+  it('derives the same UUID from the same attempt, for ever, and another from another', () => {
+    expect(givenIdFor('01J0000000000000000000000X')).toBe('b4a15104-0eaf-5e39-aae5-62535c291830')
+    const ids = Array.from({ length: 2_000 }, (_, i) => givenIdFor(`01J${String(i).padStart(23, '0')}`))
+    expect(new Set(ids).size).toBe(ids.length)
+    expect(ids.every((id) => UUID_V5.test(id))).toBe(true)
+  })
+
+  it('sends the id of the stored attempt, and the payment made has it', async () => {
+    const { response, sent, row, made } = await charge()
+    expect(response.statusCode, response.body).toBe(201)
+    expect(sent.map((body) => body.given_id)).toEqual([givenIdFor(row.id)])
+    expect(row.provider_ref).toBe(givenIdFor(row.id))
+    expect(made).toBe(1)
+  })
+
+  it('does not send one when opening a hosted page, which is an invoice', async () => {
+    const accountant = await harness.token('accountant')
+    const invoice = await issuedInvoice(live, accountant)
+    await call(live, 'POST', `/invoices/${invoice._id}/checkout`, accountant, { mode: 'hosted' }, freshKey())
+    const sent = lastRequest(moyasar, (r) => r.method === 'POST' && r.path === '/v1/invoices')
+    expect(JSON.parse(sent!.body)).not.toHaveProperty('given_id')
+  })
+
+  it.each(['charged_then_dropped', 'charged_then_500', 'not_charged_503'] as const)(
+    'resends the same request after %s: one payment, captured once',
+    async (fault) => {
+      const { accountant, invoiceId, response, sent, attempts, row, made } = await charge([fault])
+      expect(response.statusCode, response.body).toBe(201)
+      expect(sent).toHaveLength(2)
+      expect(sent[1]).toEqual(sent[0])
+      expect(made).toBe(1)
+      expect(attempts).toHaveLength(1)
+
+      moyasar.pay(row.provider_ref!)
+      const confirmed = await call(live, 'POST', `/gateway-payments/${row.id}/confirm`, accountant)
+      expect(confirmed.json().outcome).toBe('captured')
+      expect(await paymentsFor(invoiceId)).toHaveLength(1)
+    },
+  )
+
+  it('continues with the payment on file when the resend is told the id is used', async () => {
+    const { response, sent, row, made } = await charge(['charged_then_dropped', 'used_given_id'])
+    expect(response.statusCode, response.body).toBe(201)
+    expect(response.json().redirectUrl).toMatch(/^https:\/\/3ds\.moyasar\.test\//)
+    expect(sent).toHaveLength(2)
+    expect(row.provider_ref).toBe(givenIdFor(row.id))
+    expect(made).toBe(1)
+  })
+
+  it.each([
+    ['both answers are lost', ['charged_then_dropped', 'charged_then_500'], 2, 1],
+    ['the resend is refused, which says nothing of the first send', ['charged_then_dropped', 'rate_limited'], 2, 1],
+    ['the id is said to be used and no such payment is found', ['used_given_id'], 1, 0],
+  ] as [string, ChargeFault[], number, number][])('stays unknown, blocking a second charge, when %s', async (_why, faults, sends, payments) => {
+    const { invoiceId, response, sent, row, made } = await charge(faults)
+    expect(response.statusCode).toBe(503)
+    expect(sent).toHaveLength(sends)
+    expect(made).toBe(payments)
+    expect(row).toMatchObject({ status: 'initiated', provider_ref: null })
+    expect(row.failure_reason).toMatch(/^outcome unknown/)
+
+    const second = await charge([], invoiceId)
+    expect(second.response.statusCode).toBe(409)
+    expect(second.sent).toHaveLength(0)
+  })
+
+  it('does not resend a definite refusal', async () => {
+    const { response, sent, row } = await charge(['rate_limited'])
+    expect(response.statusCode).toBe(503)
+    expect(sent).toHaveLength(1)
+    expect(row.status).toBe('failed')
+  })
+
+  it('gives a second attempt on the same invoice an id of its own', async () => {
+    const first = await charge()
+    moyasar.pay(first.row.provider_ref!, { fail: true })
+    await call(live, 'POST', `/gateway-payments/${first.row.id}/confirm`, first.accountant)
+    const second = await charge([], first.invoiceId)
+    expect(second.response.statusCode, second.response.body).toBe(201)
+    expect(second.attempts).toHaveLength(2)
+    expect(second.sent[0]!.given_id).toBe(givenIdFor(second.row.id))
+    expect(second.sent[0]!.given_id).not.toBe(first.sent[0]!.given_id)
   })
 })
 

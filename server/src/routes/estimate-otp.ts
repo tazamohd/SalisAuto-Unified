@@ -176,14 +176,14 @@ export function registerEstimateOtpRoutes(app: FastifyInstance, deps: RouteDeps)
        * committed on its own, then delivered, then audited — the order
        * `registerCustomer` already uses, where a delivered code always leaves
        * its cooldown behind even if a later write refuses. */
-      const { estimateId, phone } = await withTenant(deps.db, principal, (tx) =>
+      const { estimateId, phone, approval } = await withTenant(deps.db, principal, (tx) =>
         estimateOtp.requestTarget(tx, principal, id, asCustomer),
       )
       /* Bound to this estimate on its own row channel (DEF-004); still
        * delivered as an SMS below. */
       /* Refuse before the row exists: a committed challenge starts the resend
-       * cooldown, so an unconfigured transport must not leave one behind. */
-      assertCanDeliver(app.auth.transport, 'sms')
+       * cooldown, so a refusal known in advance must not leave one behind. */
+      assertCanDeliver(app.auth.transport, 'sms', phone)
       const challenge = await issueBoundChallengeOnAuthPlane(
         deps.db,
         { destination: phone, binding: { purpose: 'estimate_approval', subjectId: estimateId } },
@@ -192,7 +192,7 @@ export function registerEstimateOtpRoutes(app: FastifyInstance, deps: RouteDeps)
       /* Deliver via the auth module's transport — unconfigured by default, and
        * it throws rather than returning quietly. The code is never in the
        * response or the audit row. */
-      await app.auth.transport.send({ channel: 'sms', destination: phone, code: challenge.code, purpose: 'approval' })
+      await app.auth.transport.send({ channel: 'sms', destination: phone, code: challenge.code, purpose: 'approval', approval })
 
       await withTenant(deps.db, principal, (tx) =>
         estimateOtp.recordCodeRequested(tx, principal, estimateId, phone, asCustomer, metaOf(request)),

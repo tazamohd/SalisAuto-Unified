@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useState } from 'react'
 import { DATE_TIME, formatDate } from '@/lib/format'
 import { useSearchParams } from 'react-router'
 import { Card } from '@/components/ui/Card'
@@ -8,7 +8,7 @@ import { StatusChip, toneOf } from '@/components/ui/StatusChip'
 import { MonoId } from '@/components/ui/MonoId'
 import { Button } from '@/components/ui/Button'
 import { ACTION_BAR_CLEARANCE, BottomActionBar } from '@/components/shell/BottomActionBar'
-import { Money, SummaryRow, parseSar } from '@/components/ui/Money'
+import { MaybeHiddenMoney, Money, SummaryRow } from '@/components/ui/Money'
 import { Tabs, Tab, TabList, TabPanel } from '@/components/ui/Tabs'
 import { SignaturePad } from '@/components/ui/SignaturePad'
 import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
@@ -19,6 +19,8 @@ import { useSession } from '@/providers/SessionProvider'
 import { useEntity, type RowOf } from '@/data/useCollection'
 import { useQuery } from '@tanstack/react-query'
 import { estimateOtp, RepositoryError } from '@/data/repository'
+import { bilingualReason } from '@/lib/refusal-text'
+import { codeVerdictText } from '@/lib/code-verdict'
 import { signingApi } from '@/lib/customerSigning'
 import { serverMessage } from './delivery-api'
 import { Header, MissingEstimateLink } from './CustomerApprovalFrame'
@@ -45,6 +47,7 @@ type Estimate = RowOf<'estimates'> & SignatureFields & {
   taxHalalas?: number
   discountHalalas?: number
   validUntil?: string | null
+  customerId?: string | null
   customerSignedAt?: string | null
   customerSignatureChannel?: string | null
 }
@@ -60,7 +63,7 @@ interface ShownEstimate {
  *  provider is configured — the screen says so rather than reporting a code as
  *  sent that was not. `rejected` carries the server's verdict token
  *  (`wrong_code` / `expired` / `exhausted` / `no_challenge`), which is turned
- *  into copy by `rejectionCopy` — the raw token never reaches the page.
+ *  into copy by `codeVerdictText` — the raw token never reaches the page.
  *
  *  A verified code on its own signs nothing (DF-007): `codeVerified` holds the
  *  proven challenge while the customer captures a signature, and only the
@@ -77,29 +80,6 @@ type OtpState =
   | { kind: 'rejected'; reason?: string; attemptsLeft?: number }
   | { kind: 'unavailable'; message: string }
   | { kind: 'error'; message: string }
-
-/** Human copy for a verify verdict. Only a wrong code leaves the challenge
- *  alive (the input stays, with the attempts the server says remain); every
- *  other reason means a new code must be sent. */
-function rejectionCopy(
-  otp: { reason?: string; attemptsLeft?: number },
-  t: (key: string) => string,
-): string {
-  switch (otp.reason) {
-    case 'expired':
-      return t('This code has expired. Send a new one.')
-    case 'exhausted':
-      return t('Too many attempts. Send a new code.')
-    case 'no_challenge':
-      return t('No code is pending for this estimate. Send a new one.')
-    case 'wrong_code':
-      return otp.attemptsLeft != null
-        ? `${t('The code did not match.')} ${t('Attempts left')}: ${otp.attemptsLeft}`
-        : t('The code did not match.')
-    default:
-      return t('The code did not match.')
-  }
-}
 
 /** The server's verify body is `z.string().min(4).max(12)`; a shorter code
  *  cannot be right and would only spend an attempt. */
@@ -151,6 +131,9 @@ export function CustomerApproval() {
 
   const estimateQuery = useEntity('estimates', estimateId)
   const estimate = estimateQuery.data as Estimate | undefined
+  /* Whose phone an approval link goes to. A role that may not read customers
+   * gets no digits, and the link still sends. */
+  const customerQuery = useEntity('customers', estimate?.customerId ?? undefined)
   const ref = estimate?._id ?? estimate?.id
 
   /* The estimate's reference, as the customer reads it out to an advisor — the
@@ -176,11 +159,6 @@ export function CustomerApproval() {
     enabled: Boolean(ref),
     retry: false,
   })
-
-  const amount = useMemo(() => {
-    if (!estimate) return 0
-    return estimate.totalHalalas != null ? estimate.totalHalalas / 100 : parseSar(estimate.amount)
-  }, [estimate])
 
   /* Shop approval (`status === 'approved'`) and customer signature
    * (`customerSignedAt`) are separate states: the shop may authorize the spend
@@ -233,6 +211,18 @@ export function CustomerApproval() {
     return serverMessage(cause, language, transitionFailureMessage(cause, t('Something went wrong.')))
   }
 
+  /** Why no code can be sent. The server's plain English names environment
+   *  variables, for the log and not for this screen, so only a reason it wrote
+   *  for people — in both languages — is shown. */
+  function unavailableMessage(cause: unknown): string {
+    return (
+      bilingualReason(cause, rtl) ??
+      (role === 'customer'
+        ? t('Codes cannot be sent by text message right now. Ask the workshop to take your answer by phone or in person.')
+        : t("Codes cannot be sent by text message right now. Take the customer's answer in person or by phone, then use “Sign on the customer's behalf”."))
+    )
+  }
+
   async function requestCode() {
     if (!estimateOtp || !otpTarget || !onScreen) return
     setOtp({ kind: 'requesting' })
@@ -250,7 +240,7 @@ export function CustomerApproval() {
       setOtp({ kind: 'sent', destination: res.destination })
     } catch (cause) {
       if (isExternalDependency(cause)) {
-        setOtp({ kind: 'unavailable', message: (cause as RepositoryError).message })
+        setOtp({ kind: 'unavailable', message: unavailableMessage(cause) })
       } else {
         setOtp({ kind: 'error', message: refusalMessage(cause) })
       }
@@ -269,13 +259,13 @@ export function CustomerApproval() {
         setOtp({ kind: 'codeVerified', challengeId: res.challengeId ?? challengeId })
       } else {
         /* Only a wrong code leaves the challenge answerable; every other
-         * reason asks for a new code (see `rejectionCopy`). */
+         * reason asks for a new code (see `codeVerdictText`). */
         if (res.reason !== 'wrong_code') setChallengeId(null)
         setOtp({ kind: 'rejected', reason: res.reason, attemptsLeft: res.attemptsLeft })
       }
     } catch (cause) {
       if (isExternalDependency(cause)) {
-        setOtp({ kind: 'unavailable', message: (cause as RepositoryError).message })
+        setOtp({ kind: 'unavailable', message: unavailableMessage(cause) })
       } else {
         setOtp({ kind: 'error', message: refusalMessage(cause) })
       }
@@ -323,7 +313,7 @@ export function CustomerApproval() {
           message: t('This estimate changed while you were signing. Check the new total, then send a new code.'),
         })
       } else if (isExternalDependency(cause)) {
-        setOtp({ kind: 'unavailable', message: error.message })
+        setOtp({ kind: 'unavailable', message: unavailableMessage(cause) })
       } else {
         /* A proof that no longer counts (the challenge expired between code
          * and signature) comes back 400: ask for a fresh code rather than
@@ -395,7 +385,7 @@ export function CustomerApproval() {
           ) : null}
           <div className="flex items-baseline justify-between border-t border-border pt-2 text-[15px] font-bold text-heading first:border-t-0 first:pt-0">
             <span>{t('Total due')}</span>
-            <Money sar={amount} className="text-[17px] font-bold" />
+            <MaybeHiddenMoney halalas={estimate.totalHalalas} amount={estimate.amount} className="text-[17px] font-bold" />
           </div>
           {estimate.validUntil && !expired ? (
             <p className="mt-1 text-xs text-muted">
@@ -593,7 +583,7 @@ export function CustomerApproval() {
 
               {otp.kind === 'rejected' ? (
                 <p role="alert" className="text-xs text-salis-orange-ink">
-                  {rejectionCopy(otp, t)}
+                  {codeVerdictText(otp, t)}
                 </p>
               ) : null}
 
@@ -672,6 +662,8 @@ export function CustomerApproval() {
         key={estimateId}
         targetId={otpTarget}
         loadingEstimate={estimateQuery.isLoading}
+        draft={estimate?.status === 'draft'}
+        customerPhone={customerQuery.data?.phone}
         onIssued={estimate?.status === 'draft' ? () => void estimateQuery.refetch() : undefined}
       />
     ) : null
@@ -815,7 +807,7 @@ export function CustomerApproval() {
                     </span>
                   </div>
                   <div className="flex flex-shrink-0 flex-col items-end gap-1 text-end">
-                    <Money sar={line.unitPriceHalalas / 100} className="font-mono text-sm font-semibold text-heading" />
+                    <MaybeHiddenMoney halalas={line.unitPriceHalalas} className="font-mono text-sm font-semibold text-heading" />
                     <span className="text-xs text-muted">
                       {t('Quantity')}{' '}
                       <span dir="ltr" className="font-mono">
@@ -932,9 +924,15 @@ export function CustomerApproval() {
                     </div>
                     <div className="flex-shrink-0 text-end">
                       <p className="text-xs text-muted">
-                        {line.qty} × <Money sar={line.unitPriceHalalas / 100} bare className="text-muted" />
+                        {line.qty}
+                        {line.unitPriceHalalas === null ? null : (
+                          <>
+                            {' × '}
+                            <Money sar={line.unitPriceHalalas / 100} bare className="text-muted" />
+                          </>
+                        )}
                       </p>
-                      <Money sar={line.unitPriceHalalas / 100} className="text-xs text-heading" />
+                      <MaybeHiddenMoney halalas={line.unitPriceHalalas} className="text-xs text-heading" />
                     </div>
                   </li>
                 ))}

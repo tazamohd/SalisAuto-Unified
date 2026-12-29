@@ -195,6 +195,12 @@ every text column of every table in `public` for the subject's name, telephone
 number and licence number after a subject erasure, so a table that gains a copy
 later fails a test rather than waiting for an audit.
 
+The notes staff write on a customer's profile (0220) have a class of their own too,
+`customer_note`.
+
+A customer's name on a car's roles (`vehicle_parties.party_name`) is cleared by `customer_contact`.
+A transfer of ownership (0224) leaves the previous owner there after the car has moved on.
+
 Both signatures on a job card have classes of their own: `arrival_signature` (0199)
 and `delivery_signature` (0200). The second is an image file, so its erasure also
 deletes the file — see `docs/gov-access/object-storage.md`. The signature a customer
@@ -242,7 +248,10 @@ product owner, 2026-12-24:** erasure keeps the text of the notes on the card, as
 the workshop's record of the job. The complaint and the work-line note behave the
 same way today. A booking's note (`appointments.notes`, 0204) is the other kind,
 like an estimate's: what the customer asked for before any work, so
-`appointment_contact` clears it with the name. *Question for counsel: is keeping that text defensible when it
+`appointment_contact` clears it with the name. So is a note written on the
+customer's own profile (`customer_notes`, 0220): it is about the person and not
+about a job, so `customer_note` clears its text and keeps who wrote it and when.
+*Question for counsel: is keeping that text defensible when it
 names the customer?*
 
 Also recorded for completeness: `otp_challenges.destination` holds the address a

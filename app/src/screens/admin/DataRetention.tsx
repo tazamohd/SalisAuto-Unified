@@ -10,6 +10,7 @@ import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { Textarea } from '@/components/ui/Textarea'
 import { Toggle } from '@/components/ui/Toggle'
 import { useToast } from '@/components/ui/Toast'
+import { formatDate, DATE_TIME } from '@/lib/format'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import {
   actionFailureMessage,
@@ -264,7 +265,7 @@ function SummaryLine({
   lastRun: RetentionRun | null
   say: (text: LocalizedText) => string
 }) {
-  const { t } = usePreferences()
+  const { t, language } = usePreferences()
   void say
   return (
     <Card className="flex flex-wrap items-center gap-x-6 gap-y-2 p-4">
@@ -280,7 +281,7 @@ function SummaryLine({
         <p className="m-0 text-[12px] text-muted">{t('Last run')}</p>
         {lastRun ? (
           <p className="m-0 text-[13px] text-heading">
-            <span dir="ltr">{new Date(lastRun.startedAt).toLocaleString()}</span>
+            {formatDate(lastRun.startedAt, language, DATE_TIME)}
             {' · '}
             {lastRun.trigger === 'manual' ? t('started by hand') : t('scheduled')}
           </p>
@@ -331,7 +332,7 @@ function PolicyCard({
   onChange: (patch: Partial<Draft>) => void
   onSave: () => void
 }) {
-  const { t } = usePreferences()
+  const { t, language } = usePreferences()
   const reason = inactiveReason(entry, t)
   const monthsFieldId = `retention-months-${entry.dataClass}`
   const actionFieldId = `retention-action-${entry.dataClass}`
@@ -430,7 +431,7 @@ function PolicyCard({
         {entry.policy?.counselConfirmedAt ? (
           <p className="m-0 text-[12px] text-muted">
             {t('Confirmed')}{' '}
-            <span dir="ltr">{new Date(entry.policy.counselConfirmedAt).toLocaleDateString()}</span>
+            {formatDate(entry.policy.counselConfirmedAt, language)}
             {entry.policy.counselConfirmedByName ? ` · ${entry.policy.counselConfirmedByName}` : ''}
           </p>
         ) : null}
@@ -516,7 +517,7 @@ function LastRunCard({
   classes: RetentionClassView[]
   say: (text: LocalizedText) => string
 }) {
-  const { t } = usePreferences()
+  const { t, language } = usePreferences()
   const labelFor = (dataClass: string) => {
     const entry = classes.find((candidate) => candidate.dataClass === dataClass)
     return entry ? say(entry.label) : dataClass
@@ -527,7 +528,7 @@ function LastRunCard({
       <h2 className="m-0 text-sm font-semibold text-heading">{t('What the last run did')}</h2>
       <Card className="flex flex-col gap-2 p-4">
         <p className="m-0 text-[12.5px] text-muted">
-          <span dir="ltr">{new Date(run.startedAt).toLocaleString()}</span>
+          {formatDate(run.startedAt, language, DATE_TIME)}
           {' · '}
           {run.trigger === 'manual' ? t('started by hand') : t('scheduled')}
           {run.classesFailed > 0 ? (

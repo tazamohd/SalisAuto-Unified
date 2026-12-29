@@ -52,6 +52,7 @@ import {
 import type { Database } from '../db/client'
 import { withTenant, type Principal } from '../db/tenant'
 import { forbidden } from '../http/errors'
+import { STAFF_TOOL_ONLY } from '../http/refusals'
 import { metaOf, principalOf } from '../http/context'
 import { hasPermission, requirePermission } from '../security/permissions'
 import { parseBody } from './crm-loyalty-common'
@@ -73,7 +74,7 @@ export interface PromotionsDeps {
  *  their own document, which they read through the invoice. This is the same
  *  question `requireStaff` answers for the loyalty endpoints. */
 function requireCatalogueRead(principal: Principal): void {
-  if (principal.scope === 'self') throw forbidden('This is a workshop staff tool.')
+  if (principal.scope === 'self') throw forbidden(STAFF_TOOL_ONLY)
   if (hasPermission(principal, 'estimates', 'v') || hasPermission(principal, 'invoices', 'v')) return
   requirePermission(principal, 'estimates', 'v')
 }

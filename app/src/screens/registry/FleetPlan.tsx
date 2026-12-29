@@ -4,6 +4,7 @@ import { Link } from 'react-router'
 import { Card } from '@/components/ui/Card'
 import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { PhoneBoard } from '@/components/shell/BoardPage'
+import { isLive } from '@/data/repository'
 import { useCollection, useRecord } from '@/data/useCollection'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
@@ -32,7 +33,7 @@ export function FleetPlan() {
   const { can } = useSession()
   const ref = useFleetRef()
 
-  const fleets = useRecord('fleets', ref, { naturalKey: (row) => row.name })
+  const fleets = useRecord('fleets', ref, { naturalKey: (row) => row.name, orFirst: !isLive })
   const fleet = fleets.data as FleetRow | undefined
   const fleetId = fleet ? rowId(fleet) : undefined
   /* The fleet → vehicles hop (`joinFleetVehicles`), read once the id is known. */
@@ -84,7 +85,7 @@ export function FleetPlan() {
       <Card className="p-6">
         <EmptyState
           icon="Search"
-          title="Fleet not found"
+          title={ref ? 'Fleet not found' : 'No fleet chosen'}
           description="Open bulk maintenance from a fleet account, so it knows which fleet to plan."
           action={
             <Link to="/fleet-management" className="text-sm font-semibold text-salis-blue no-underline">

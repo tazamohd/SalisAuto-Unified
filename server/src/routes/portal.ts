@@ -28,10 +28,12 @@ import {
   portalStaffReply,
   type DataScope,
 } from '@salis/contract'
+import { LOW_REVIEW_MAX } from '@salis/contract/rules'
 import type { Database } from '../db/client'
 import { withTenant, type Principal } from '../db/tenant'
 import { badRequest, forbidden } from '../http/errors'
 import { metaOf, principalOf } from '../http/context'
+import { events, type Notifier } from '../notifications/events'
 import * as portal from '../modules/portal/portal.service'
 import { listOwnPartRequests } from '../modules/part-requests/part-requests.service'
 import * as technicianJobs from '../modules/technician-jobs/technician-jobs.service'
@@ -41,6 +43,7 @@ export { iso, ownCustomer, type OwnCustomer } from '../modules/portal/portal.ser
 
 export interface PortalDeps {
   db: Database
+  notifier?: Notifier
 }
 
 /* ------------------------------------------------------------ the personas */
@@ -49,11 +52,12 @@ export interface Persona {
   module: 'portalcustomer' | 'portaltech' | 'portalsupplier'
   scope: DataScope
   who: string
+  whoAr: string
 }
 
-export const CUSTOMER: Persona = { module: 'portalcustomer', scope: 'self', who: 'customer' }
-export const TECHNICIAN: Persona = { module: 'portaltech', scope: 'own', who: 'technician' }
-const SUPPLIER: Persona = { module: 'portalsupplier', scope: 'external', who: 'supplier' }
+export const CUSTOMER: Persona = { module: 'portalcustomer', scope: 'self', who: 'customer', whoAr: 'العميل' }
+export const TECHNICIAN: Persona = { module: 'portaltech', scope: 'own', who: 'technician', whoAr: 'الفني' }
+const SUPPLIER: Persona = { module: 'portalsupplier', scope: 'external', who: 'supplier', whoAr: 'المورّد' }
 
 /** The module grant, then the persona. A role without the module is refused by
  *  `requirePermission` in the usual words; a role with it but the wrong scope
@@ -62,6 +66,10 @@ export function requirePersona(principal: Principal, persona: Persona, action: G
   requirePermission(principal, persona.module, action)
   if (principal.scope !== persona.scope) {
     throw forbidden(
+      {
+        en: `This is the ${persona.who}'s own portal, so it has no records for your role.`,
+        ar: `هذه بوابة ${persona.whoAr}، لذا لا توجد فيها سجلات لدورك.`,
+      },
       `This is the ${persona.who}'s own portal. The ${principal.role} role is not a ${persona.who}, so it has no rows of its own here.`,
     )
   }
@@ -121,11 +129,18 @@ function registerCustomerRoutes(app: FastifyInstance, deps: PortalDeps): void {
     const principal = principalOf(request)
     requirePersona(principal, CUSTOMER, 'c')
     const body = parse(portalReviewCreate, request.body)
-    const created = await withTenant(deps.db, principal, (tx) =>
+    const { review, branchId } = await withTenant(deps.db, principal, (tx) =>
       portal.createReview(tx, principal, body, metaOf(request)),
     )
+    if (review.rating <= LOW_REVIEW_MAX) {
+      await deps.notifier?.emit(
+        { orgId: principal.orgId, branchId, actorUserId: principal.userId },
+        events.lowReview(review.rating, review.jobCode),
+        metaOf(request),
+      )
+    }
     reply.code(201)
-    return created
+    return review
   })
 
   app.get('/portal/customer/messages', async (request) => {

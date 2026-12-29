@@ -832,8 +832,8 @@ const stateImplemented = (() => {
  *  for a collection, not that what it renders is right. `useRecord` (one row by
  *  id: GET /:collection/:id) is a read through the same seam as `useEntity`. */
 const SEAM_CALL =
-  /\buse(PagedCollection|WholeCollection|Collection|Entity|Record|Create|Update|Delete|Bulk|ServerSearch|RegistryPage)\s*(?:<[^>]*>)?\s*\(\s*['"]([\w./-]+)['"]/g
-const SEAM_ANY = /\buse(?:PagedCollection|WholeCollection|Collection|Entity|Record|Create|Update|Delete|Bulk|ServerSearch|RegistryPage|Repository)\b/
+  /\buse(PagedCollection|WholeCollection|Collection|Entity|Record|Create|Update|Delete|Bulk|ServerSearch|RegistryPage|RegisterList)\s*(?:<[^>]*>)?\s*\(\s*['"]([\w./-]+)['"]/g
+const SEAM_ANY = /\buse(?:PagedCollection|WholeCollection|Collection|Entity|Record|Create|Update|Delete|Bulk|ServerSearch|RegistryPage|RegisterList|Repository)\b/
 
 /** Screens that render the honest gap state instead of fixture rows: the
  *  `GapCard` component (BLK-004 bucket C) or the hand-written card the
@@ -1206,6 +1206,13 @@ const WRITE_ONLY_ENDPOINTS = new Set(['public/leads', 'auth/biometric/enrol', 'a
  *  barrel-import rule above cannot credit it. */
 const DAILY_CLOSE_API_CALL = /\bdailyCloseApi\s*[!?]?\.\s*(?:get|save)\(/
 
+/** `registry/customers-list.ts`'s hook: `GET /customer-register` with a server,
+ *  the `customers` fixtures without one. The screen's only other seam call is
+ *  `useDelete`, so without this it read as a screen that only writes. */
+const CUSTOMER_REGISTER_CALL = /\buseCustomersList\(/
+/** `registry/vehicles-list.ts`'s hook, the same shape over `GET /vehicle-register`. */
+const VEHICLE_REGISTER_CALL = /\buseVehiclesList\(/
+
 /** Which letter of CRUD each seam hook is.
  *
  *  `crud` was `{ create: false, read: built, update: false, delete: false }` on
@@ -1230,7 +1237,7 @@ const DAILY_CLOSE_API_CALL = /\bdailyCloseApi\s*[!?]?\.\s*(?:get|save)\(/
  *  must not stop at page 1, and the screen lost its read and the CRUD total
  *  one — while its data source still said `parts`. */
 const CRUD_OF_HOOK = {
-  Collection: 'read', PagedCollection: 'read', WholeCollection: 'read', Entity: 'read', Record: 'read', ServerSearch: 'read', RegistryPage: 'read',
+  Collection: 'read', PagedCollection: 'read', WholeCollection: 'read', Entity: 'read', Record: 'read', ServerSearch: 'read', RegistryPage: 'read', RegisterList: 'read',
   Create: 'create', Update: 'update', Delete: 'delete',
 }
 const NO_CRUD = { create: false, read: false, update: false, delete: false }
@@ -1334,10 +1341,14 @@ const dataBackedScreens = (() => {
         if (letter === 'read') authRead = true
       }
       const usesDailyCloseApi = DAILY_CLOSE_API_CALL.test(body)
+      const usesCustomerRegister = CUSTOMER_REGISTER_CALL.test(body)
+      if (usesCustomerRegister) keys.add('customer-register')
+      const usesVehicleRegister = VEHICLE_REGISTER_CALL.test(body)
+      if (usesVehicleRegister) keys.add('vehicle-register')
       if (usesDailyCloseApi) keys.add('daily-close')
       const crud = crudFrom(calls, body)
       if (authRead) crud.read = true
-      if (reportCalls.length || usesProcurementApi || usesHealthCheckApi || usesStaffApi || usesDailyCloseApi) crud.read = true
+      if (reportCalls.length || usesProcurementApi || usesHealthCheckApi || usesStaffApi || usesDailyCloseApi || usesCustomerRegister || usesVehicleRegister) crud.read = true
       if (usesProfileApi) crud.update = true
       /* Every seam call a write and nothing else reached (no report hook, no
        * bespoke accessor): a form like QuoteNew, which POSTs and reads
@@ -1394,6 +1405,7 @@ const dataBackedScreens = (() => {
           && !STAFF_API_CALL.test(src)
           && !AUTH_ENDPOINT_CALLS.some(([pattern]) => pattern.test(src))
           && !DAILY_CLOSE_API_CALL.test(src)
+          && !CUSTOMER_REGISTER_CALL.test(src)
           && !/data\/repository(?:\/[\w-]+)?['"]/.test(src)) {
           /* No seam of its own, but it may compose panels that have one. */
           const relative = relativeImports(src)
@@ -2434,6 +2446,50 @@ for (const s of SPEC_SCREENS) {
     inNav: false,
     status: owned || kit ? 'IMPLEMENTED' : 'DISCOVERED',
     blockers: external ? [`EXTERNAL_DEPENDENCY: ${external}`] : [],
+    dependencies: [],
+    evidence: [],
+    flags: [],
+  })
+}
+
+/** A hand-off whose old screen is no longer in the design inventory (4.1.3).
+ *
+ *  `route-redirects.json` is the one list the router, the smoke run and the
+ *  e2e spec read. A pair whose old route is also a feature-map screen is
+ *  recorded REDIRECT by the SPEC loop above. A pair whose old screen was a
+ *  design board that has since been retired has no row left to carry the
+ *  route, so the hand-off itself is recorded here, borrowing the canonical
+ *  screen's coverage metadata: the old address is not a screen, it renders
+ *  nothing and is skipped by the sweeps like every other REDIRECT entry. */
+const redirectRoutes = new Set(entries.map((e) => e.route))
+for (const [from, to] of Object.entries(ROUTE_REDIRECTS)) {
+  if (redirectRoutes.has(from)) continue
+  const dest = entries.find((e) => e.route === to)
+  const slug = from.replace(/^\//, '').replace(/[^a-zA-Z0-9]+/g, '-').replace(/^-|-$/g, '')
+  const name = slug.split('-').filter(Boolean).map((w) => w[0].toUpperCase() + w.slice(1)).join('-')
+  entries.push({
+    ...(dest ?? {}),
+    screenId: `R-${slug}`,
+    name,
+    title: name.replace(/-/g, ' '),
+    route: from,
+    surface: dest?.surface ?? 'app',
+    shell: dest?.shell ?? 'AppShell',
+    module: dest?.module ?? null,
+    permissions: dest?.permissions ?? [],
+    category: 'REDIRECT',
+    domain: dest?.domain ?? 'workshop',
+    owner: dest?.owner ?? '08',
+    source: ['route-redirect'],
+    designSource: null,
+    designMobileSource: null,
+    featureMapSource: null,
+    mobileType: dest?.mobileType ?? 'B-responsive',
+    purpose: `Hands off to ${to}.`,
+    e2eContent: SMOKE_CONTENT_ROUTES.has(to),
+    inNav: false,
+    status: 'IMPLEMENTED',
+    blockers: [],
     dependencies: [],
     evidence: [],
     flags: [],

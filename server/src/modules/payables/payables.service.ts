@@ -108,8 +108,15 @@ const EDITED_BY_POSTER = {
  *  RLS, org-scoped: the read cannot see another tenant's rows. */
 async function requireNotAnEditor(tx: Tx, principal: Principal, billId: string): Promise<void> {
   if (await repo.hasEditedBill(tx, billId, principal.userId)) {
-    throw forbidden(EDITED_BY_POSTER.en, EDITED_BY_POSTER)
+    throw forbidden(EDITED_BY_POSTER)
   }
+}
+
+/** The drafts `principal` may not post because it authored their figures. The
+ *  read side of the checks in `postBill`, so a screen can say so beforehand;
+ *  `postBill` still decides. */
+export async function draftsAuthoredByCaller(tx: Tx, principal: Principal): Promise<string[]> {
+  return repo.draftIdsAuthoredBy(tx, principal.userId)
 }
 
 /* ------------------------------------------------------------ create / edit */

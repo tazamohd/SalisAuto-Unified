@@ -6,8 +6,8 @@
  *  Each function takes the caller's `tx` (opened by `withTenant()`) and
  *  returns rows, or `undefined` when nothing matched.
  */
-import { and, eq, isNull, sql } from 'drizzle-orm'
-import { employees, payrollLines, payrollRuns } from '../../db/schema'
+import { and, eq, gt, inArray, isNull, ne, or, sql } from 'drizzle-orm'
+import { auditLog, employees, payrollLines, payrollRuns, users } from '../../db/schema'
 import type { Tx } from '../../db/tenant'
 
 export type PayrollRunRecord = typeof payrollRuns.$inferSelect
@@ -119,6 +119,61 @@ export async function insertDraftLines(
   )
 }
 
+/** Whether `userId` ever prepared this run: created, edited or drafted it, or
+ *  added, changed or removed any of its lines. Read from the audit trail, which
+ *  each of those writes joins in its own transaction, so an edit a later one
+ *  overwrote and a line since removed still count. */
+export async function hasPreparedRun(tx: Tx, runId: string, userId: string): Promise<boolean> {
+  const linesOfRun = tx.select({ id: payrollLines.id }).from(payrollLines).where(eq(payrollLines.payrollRunId, runId))
+  const [hit] = await tx
+    .select({ id: auditLog.id })
+    .from(auditLog)
+    .where(
+      and(
+        eq(auditLog.actorId, userId),
+        or(
+          and(
+            eq(auditLog.entity, 'payroll_run'),
+            eq(auditLog.entityId, runId),
+            inArray(auditLog.action, ['create', 'update', 'bulk_update', 'draft']),
+          ),
+          and(
+            eq(auditLog.entity, 'payroll_line'),
+            inArray(auditLog.entityId, linesOfRun),
+            inArray(auditLog.action, ['create', 'update', 'bulk_update', 'delete', 'bulk_delete']),
+          ),
+        ),
+      ),
+    )
+    .limit(1)
+  return hit !== undefined
+}
+
+/** Whether the organization has an account other than `userId`, in one of
+ *  `roles`, that can sign in today: active, not deleted and not expired. */
+export async function hasOtherActiveAccount(
+  tx: Tx,
+  orgId: string,
+  userId: string,
+  roles: readonly string[],
+): Promise<boolean> {
+  const [hit] = await tx
+    .select({ id: users.id })
+    .from(users)
+    .where(
+      and(
+        eq(users.orgId, orgId),
+        ne(users.id, userId),
+        inArray(users.role, [...roles]),
+        eq(users.status, 'active'),
+        isNull(users.deletedAt),
+        or(isNull(users.expiresAt), gt(users.expiresAt, sql`now()`)),
+      ),
+    )
+    .limit(1)
+  return hit !== undefined
+}
+
 /** Column sums of a run's live lines, as the driver returns them (strings). */
 export async function sumLiveLines(tx: Tx, runId: string) {
   const [totals] = await tx
@@ -131,6 +186,24 @@ export async function sumLiveLines(tx: Tx, runId: string) {
     .from(payrollLines)
     .where(and(eq(payrollLines.payrollRunId, runId), isNull(payrollLines.deletedAt)))
   return totals
+}
+
+/** Column sums of the live lines of several runs, one row per run that has
+ *  any. Feeds the run list's read: a draft run's listed totals are its lines'
+ *  totals, while a posted run keeps the frozen columns its posting wrote. */
+export async function sumLiveLinesByRun(tx: Tx, runIds: readonly string[]) {
+  if (runIds.length === 0) return []
+  return tx
+    .select({
+      payrollRunId: payrollLines.payrollRunId,
+      gross: sql<string>`coalesce(sum(${payrollLines.grossHalalas}), 0)`,
+      allowances: sql<string>`coalesce(sum(${payrollLines.allowancesHalalas}), 0)`,
+      deductions: sql<string>`coalesce(sum(${payrollLines.deductionsHalalas}), 0)`,
+      net: sql<string>`coalesce(sum(${payrollLines.netHalalas}), 0)`,
+    })
+    .from(payrollLines)
+    .where(and(inArray(payrollLines.payrollRunId, [...runIds]), isNull(payrollLines.deletedAt)))
+    .groupBy(payrollLines.payrollRunId)
 }
 
 /** Moves the run to `posted` with its frozen totals, only if it is still at

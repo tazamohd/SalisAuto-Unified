@@ -5,7 +5,6 @@ import { Card } from '@/components/ui/Card'
 import { Button } from '@/components/ui/Button'
 import { Icon } from '@/components/ui/Icon'
 import { PageHeader } from '@/components/ui/PageHeader'
-import { StatusChip } from '@/components/ui/StatusChip'
 import { Input } from '@/components/ui/Input'
 import { Select } from '@/components/ui/Select'
 import { Money, SummaryRow } from '@/components/ui/Money'
@@ -19,6 +18,7 @@ import {
   useZodForm,
 } from '@/components/ui/Form'
 import { EmptyState, ErrorState, Loading, PermissionDenied } from '@/components/ui/States'
+import { bilingualReason } from '@/lib/refusal-text'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { useToast } from '@/components/ui/Toast'
 import { usePreferences } from '@/providers/PreferencesProvider'
@@ -26,19 +26,21 @@ import { useSession } from '@/providers/SessionProvider'
 import { useServerSearch } from '@/data/useServerSearch'
 import { useCollection } from '@/data/useCollection'
 import { isLive } from '@/data/repository'
+import { BuyerAddressFields } from './BuyerFields'
+import { UNTYPED_BUYER, buyerShape, buyerText, checkDraftBuyer, draftBuyerInput, useDraftBuyer } from './buyer'
 import { InvoiceFromJob, jobLink, type JobPrefill } from './InvoiceCreateJob'
-import { useDraftDueDate } from './useInvoiceDueDate'
+import { InvoiceDueDateField } from './InvoiceDueDateField'
+import { DAYS_WITHOUT_A_TERM, useDraftDueDate } from './useInvoiceDueDate'
+import { usePastDueIssue } from './usePastDueIssue'
 import {
   createInvoice,
-  issueInvoice,
   newIdempotencyKey,
   writeFailureMessage,
   type InvoiceLineInput,
   type InvoiceResult,
 } from './api'
 import {
-  computeInvoiceTotals,
-  fromHalalas,
+  computeInvoiceTotals, fromHalalas,
   greaterDiscountHalalas,
   isDiscountPercent,
   toHalalas,
@@ -123,9 +125,6 @@ export function InvoiceCreate() {
   return <InvoiceCreateForm />
 }
 
-/** Days until a new invoice falls due when the organization has set no term. */
-const DAYS_WITHOUT_A_TERM = 30
-
 export function InvoiceCreateForm({ prefill }: { prefill?: JobPrefill }) {
   const { t, rtl } = usePreferences()
   const isMobile = useIsMobile()
@@ -175,6 +174,7 @@ export function InvoiceCreateForm({ prefill }: { prefill?: JobPrefill }) {
   /** The due date the saved draft was sent with. */
   const [savedDue, setSavedDue] = useState<string | null>(null)
   const [issuing, setIssuing] = useState(false)
+  const pastDue = usePastDueIssue()
 
   /* One key per draft, so a double-clicked "Save Draft" — or a retry after a
    * timeout — returns the invoice already created instead of raising a second
@@ -187,6 +187,7 @@ export function InvoiceCreateForm({ prefill }: { prefill?: JobPrefill }) {
 
   /** What a submit sends as the due date when nobody typed one. */
   const automaticDue = useRef('')
+  const buyerOnRecord = useRef(buyerText(null, null))
 
   const form = useZodForm({
     schema: useMemo(
@@ -201,7 +202,7 @@ export function InvoiceCreateForm({ prefill }: { prefill?: JobPrefill }) {
               .pipe(z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Give a due date.')),
             discount: z.string(),
             discountPercent: z.string(),
-            buyerVatNumber: z.string(),
+            ...buyerShape,
             notes: z.string(),
             lines: z.array(lineSchema).min(1, 'Add at least one line item before sending.'),
           })
@@ -220,13 +221,7 @@ export function InvoiceCreateForm({ prefill }: { prefill?: JobPrefill }) {
                 message: 'Enter a percentage from 0 to 100, with at most two decimals.',
               })
             }
-            if (values.buyerVatNumber.trim() && !/^3\d{13}3$/.test(values.buyerVatNumber.trim())) {
-              ctx.addIssue({
-                code: z.ZodIssueCode.custom,
-                path: ['buyerVatNumber'],
-                message: 'A Saudi VAT number is 15 digits, starting and ending with 3.',
-              })
-            }
+            checkDraftBuyer(values, buyerOnRecord.current, ctx)
           }),
       []
     ),
@@ -237,7 +232,7 @@ export function InvoiceCreateForm({ prefill }: { prefill?: JobPrefill }) {
       dueDate: null as string | null,
       discount: prefill?.discount ?? '',
       discountPercent: '',
-      buyerVatNumber: '',
+      ...UNTYPED_BUYER,
       notes: '',
       lines: prefill?.lines.length ? prefill.lines : [blankLine(1)],
     },
@@ -254,9 +249,7 @@ export function InvoiceCreateForm({ prefill }: { prefill?: JobPrefill }) {
             dueDate: values.dueDate,
             lines: values.lines.map((line) => toLineInput(line, defaultTaxId)),
             ...typedDiscount(values.discount, values.discountPercent),
-            ...(values.buyerVatNumber.trim()
-              ? { buyerVatNumber: values.buyerVatNumber.trim() }
-              : {}),
+            ...draftBuyerInput(values, buyerOnRecord.current),
             ...(values.notes.trim() ? { notes: values.notes.trim() } : {}),
           },
           { idempotencyKey: draftKey }
@@ -271,9 +264,9 @@ export function InvoiceCreateForm({ prefill }: { prefill?: JobPrefill }) {
          * decisions server-side — pricing and committing — and the second can
          * be refused on its own (the approval ceiling). A refusal there leaves
          * a real saved draft, which the screen then offers to issue again. */
-        if (intent.current === 'issue') await issueSaved(created)
+        if (intent.current === 'issue') await issueSaved(created, values.dueDate)
       } catch (error) {
-        const message = writeFailureMessage(error, 'The invoice could not be saved.')
+        const message = bilingualReason(error, rtl) ?? writeFailureMessage(error, 'The invoice could not be saved.')
         const field = (error as { field?: string } | null)?.field
         throw new ServerValidationError(
           field && field in values ? { [field]: message } : {},
@@ -287,6 +280,7 @@ export function InvoiceCreateForm({ prefill }: { prefill?: JobPrefill }) {
    * same rule as the save itself, until the person types one. */
   const { customerId } = customerIdFor(pickedCustomer, customers, form.values.customerName)
   const due = useDraftDueDate(form, automaticDue, DAYS_WITHOUT_A_TERM, customerId)
+  const buyer = useDraftBuyer(form, buyerOnRecord, customerId)
 
   const { confirmDiscard } = useUnsavedChangesGuard(form.dirty && !saved)
 
@@ -327,25 +321,33 @@ export function InvoiceCreateForm({ prefill }: { prefill?: JobPrefill }) {
     if (await confirmDiscard()) navigate(to)
   }
 
-  async function issueSaved(invoice: InvoiceResult) {
-    setIssuing(true)
+  async function issueSaved(invoice: InvoiceResult, dueDate: string | null) {
     try {
-      const issued = await issueInvoice(invoice._id ?? invoice.id ?? '')
+      const outcome = await pastDue.issue(
+        { ref: invoice._id ?? invoice.id ?? '', code: invoice.id ?? '', dueDate, customerId },
+        { onCommit: () => setIssuing(true) },
+      )
+      if (outcome.kind === 'back') return
+      if (outcome.kind === 'refused') {
+        if (outcome.savedDueDate) setSavedDue(outcome.savedDueDate)
+        if (outcome.told) return
+        /* The draft exists and is priced; only the commit was refused. Saying
+         * so is the difference between "nothing happened" and "it is saved but
+         * not sent" — and the user has to know which. */
+        toast.show({
+          title: t('Saved, not issued'),
+          description: bilingualReason(outcome.error, rtl) ?? t(writeFailureMessage(outcome.error, 'The invoice could not be issued.')),
+          error: true,
+        })
+        return
+      }
+      const issued = outcome.invoice
       setSaved(issued)
       toast.show({
         title: t('Invoice issued'),
         description: t('It is now open for payment and can no longer be edited.'),
       })
       navigate(`/invoice-detail?id=${encodeURIComponent(issued.id ?? invoice.id ?? '')}`)
-    } catch (error) {
-      /* The draft exists and is priced; only the commit was refused. Saying so
-       * is the difference between "nothing happened" and "it is saved but not
-       * sent" — and the user has to know which. */
-      toast.show({
-        title: t('Saved, not issued'),
-        description: t(writeFailureMessage(error, 'The invoice could not be issued.')),
-        error: true,
-      })
     } finally {
       setIssuing(false)
     }
@@ -353,6 +355,7 @@ export function InvoiceCreateForm({ prefill }: { prefill?: JobPrefill }) {
 
   return (
     <div className="flex max-w-[1200px] flex-col gap-6">
+      {pastDue.dialog}
       <div>
         <button
           type="button"
@@ -375,11 +378,7 @@ export function InvoiceCreateForm({ prefill }: { prefill?: JobPrefill }) {
             {saved?.id ?? t('Number assigned on save')}
           </span>
         }
-      >
-        <StatusChip tone="progress" icon={<Icon name="ShieldCheck" size={14} />}>
-          {t('ZATCA Ready')}
-        </StatusChip>
-      </PageHeader>
+      />
 
       {/* Where the draft's lines came from, when the screen was opened from a
           card: the estimate the customer approved, or the honest absence of
@@ -404,7 +403,7 @@ export function InvoiceCreateForm({ prefill }: { prefill?: JobPrefill }) {
         </p>
       ) : null}
 
-      <Form form={{ ...form, values: { ...form.values, dueDate: savedDue ?? due.shown } }} className="gap-6">
+      <Form form={{ ...form, values: { ...form.values, ...buyer.shown, dueDate: savedDue ?? due.shown } }} className="gap-6">
         <div className={isMobile ? 'flex flex-col gap-5' : 'grid grid-cols-1 gap-6 lg:grid-cols-[1fr_340px]'}>
           <div className="flex flex-col gap-5">
             <FormErrorSummary />
@@ -429,14 +428,7 @@ export function InvoiceCreateForm({ prefill }: { prefill?: JobPrefill }) {
                     setPickedCustomer(option.value !== option.label ? { name: option.label, id: option.value } : null)
                   }
                 />
-                <Field
-                  name="dueDate"
-                  label="Due date"
-                  kind="date"
-                  required
-                  hint={!saved && due.failed ? 'The default due date could not be read. Enter the due date.' : undefined}
-                  readOnly={Boolean(saved)}
-                />
+                <InvoiceDueDateField saved={Boolean(saved)} failed={due.failed} shown={due.shown} />
                 <Field
                   name="buyerVatNumber"
                   label="VAT registration"
@@ -462,6 +454,7 @@ export function InvoiceCreateForm({ prefill }: { prefill?: JobPrefill }) {
                   readOnly={Boolean(saved)}
                 />
               </div>
+              <BuyerAddressFields readOnly={Boolean(saved)} failed={buyer.failed} />
               {/* The picker's honest states (BLK-013 pack U): a failed customer
                 * search must not look like a registry with nobody in it. The
                 * field above still takes a typed name either way. */}
@@ -785,7 +778,7 @@ export function InvoiceCreateForm({ prefill }: { prefill?: JobPrefill }) {
                     type="button"
                     className="h-11 w-full"
                     disabled={issuing}
-                    onClick={() => void issueSaved(saved)}
+                    onClick={() => void issueSaved(saved, savedDue)}
                   >
                     <Icon name="Send" size={14} />
                     {issuing ? t('Issuing...') : t('Issue Invoice')}
@@ -849,7 +842,7 @@ export function InvoiceCreateForm({ prefill }: { prefill?: JobPrefill }) {
                 <p className="font-action text-xs font-bold text-heading">{t('Tax Invoice')}</p>
               </div>
               <p className="text-xs leading-[1.5] text-muted">
-                {t('ZATCA-compliant e-invoice. Scan the QR to verify with the tax authority.')}
+                {t('The invoice number, QR code and ZATCA status are set when the invoice is issued.')}
               </p>
               <div className="mt-1 flex flex-col gap-1 border-t border-border pt-2 text-xs">
                 {/* The registration a document is actually issued under is

@@ -11,11 +11,13 @@ import { useBiLabel } from '@/components/ui/BiLabel'
 import { EmptyState } from '@/components/ui/States'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
+import { invoiceStanding } from '@/screens/finance/invoice-status'
 import { jobTotalsApi, type JobTotalBreakdown } from '@/data/repository'
 import { isAccessRefusal } from './job-card-access'
 import { panelState, type InvoiceRow, type PanelRead } from './job-card-detail-parts'
 import { IssuedPartRows } from './issued-parts'
 import type { JobRow } from './stages'
+import type { EstimateRow } from './job-card-detail-parts'
 
 /** The parts this card consumed: the requests the storekeeper issued to the
  *  workshop for it.
@@ -56,12 +58,15 @@ export function PartsPanel({ parts, read }: { parts: readonly JobPartRequestRow[
 export function CostSummary({
   invoice,
   invoiceRead,
+  quotes = [],
   job,
   heading,
 }: {
   invoice?: InvoiceRow
   /** The invoice read itself, which only a build with no API shows money from. */
   invoiceRead: PanelRead
+  /** The card's draft and sent estimates. */
+  quotes?: readonly EstimateRow[]
   job: JobRow
   /** The desktop board titles this card «الملخص المالي · Totals»; the
    *  heading stays when there is no total, so the region says what it is
@@ -127,6 +132,8 @@ export function CostSummary({
             <SummaryRow label={t('VAT 15%')} halalas={invoice.taxHalalas} />
             <GrandTotal halalas={invoice.totalHalalas ?? 0} />
           </>
+        ) : quotes.length > 0 ? (
+          createInvoice
         ) : (
           <EmptyState
             icon="Receipt"
@@ -138,7 +145,7 @@ export function CostSummary({
       {!waiting && billed && invoice ? (
         <p className="m-0 flex flex-wrap items-center gap-2 text-xs text-muted">
           {t('Invoice')} <MonoId id={invoice.id} to={`/invoice-detail?id=${encodeURIComponent(invoice.id)}`} />
-          <StatusChip tone={toneOf(invoice.status)}>{t(invoice.status)}</StatusChip>
+          <StatusChip tone={toneOf(invoiceStanding(invoice).status)}>{t(invoiceStanding(invoice).label)}</StatusChip>
         </p>
       ) : null}
       {!waiting && total?.source === 'estimate' ? (
@@ -153,7 +160,39 @@ export function CostSummary({
           {createInvoice}
         </>
       ) : null}
+      {waiting ? null : <QuotedTotals quotes={quotes} />}
     </Card>
+  )
+}
+
+/** Estimates the customer has not approved yet, apart from the totals above: a
+ *  quote is not what the job costs until it is approved. The server sends no
+ *  figure to a role that may not see estimate prices, and this says so. */
+function QuotedTotals({ quotes }: { quotes: readonly EstimateRow[] }) {
+  const { t } = usePreferences()
+  if (quotes.length === 0) return null
+  return (
+    <section
+      aria-label={t('Quoted, awaiting approval')}
+      data-testid="quoted-totals"
+      className="mt-1 flex flex-col gap-2 rounded-lg border border-dashed border-border bg-inset p-3"
+    >
+      <h3 className="m-0 text-sm font-semibold text-heading">{t('Quoted, awaiting approval')}</h3>
+      {quotes.map((quote) => (
+        <div key={quote._id ?? quote.id} className="flex flex-wrap items-center justify-between gap-2 text-sm">
+          <span className="flex flex-wrap items-center gap-2">
+            <MonoId id={quote.id} />
+            <StatusChip tone={toneOf(quote.status)}>{t(quote.status === 'draft' ? 'Draft' : 'Sent')}</StatusChip>
+          </span>
+          {quote.totalHalalas == null ? (
+            <span className="text-xs text-muted">{t('Hidden for your role')}</span>
+          ) : (
+            <Money sar={quote.totalHalalas / 100} className="font-semibold text-heading" />
+          )}
+        </div>
+      ))}
+      <p className="m-0 text-xs text-muted">{t('Including VAT. Not part of the total until it is approved.')}</p>
+    </section>
   )
 }
 

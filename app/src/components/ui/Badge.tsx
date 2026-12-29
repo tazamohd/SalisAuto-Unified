@@ -1,5 +1,6 @@
 import { memo, type ReactNode } from 'react'
 import { cn } from '@/lib/cn'
+import { usePreferences } from '@/providers/PreferencesProvider'
 import { PR_BADGE, ST_BADGE, SVC_BADGE, type BadgePalette } from '@/data/generated/badges'
 import { StatusChip, STATUS_TONE, type StatusTone } from './StatusChip'
 
@@ -74,15 +75,17 @@ function lookup(palette: BadgePalette, key: string): readonly string[] {
 
 /** Service-type pill (maintenance, repair, diagnostic…). */
 export function ServiceBadge({ value, label }: { value: string; label?: string }) {
+  const { t } = usePreferences()
   const [bg = '', fg = ''] = lookup(SVC_BADGE, value)
-  return <Badge tone={legacyTone(bg, fg)}>{label ?? value.replace(/_/g, ' ')}</Badge>
+  return <Badge tone={legacyTone(bg, fg)}>{label ?? t(value.replace(/_/g, ' '))}</Badge>
 }
 
 /** Job-status pill (pending, in_progress, completed…). */
 export function StatusBadge({ value, label }: { value: string; label?: string }) {
+  const { t } = usePreferences()
   const [bg = '', fg = ''] = lookup(ST_BADGE, value)
   return (
-    <Badge tone={STATUS_TONE[value] ?? legacyTone(bg, fg)}>{label ?? value.replace(/_/g, ' ')}</Badge>
+    <Badge tone={STATUS_TONE[value] ?? legacyTone(bg, fg)}>{label ?? t(value.replace(/_/g, ' '))}</Badge>
   )
 }
 

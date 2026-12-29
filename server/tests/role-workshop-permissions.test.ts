@@ -21,6 +21,8 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import type { FastifyInstance } from 'fastify'
 import { startHarness, type Harness } from './harness'
+import { recordBefore } from './stage-records'
+import { testPlate } from './plates'
 
 let harness: Harness
 let app: FastifyInstance
@@ -35,7 +37,7 @@ beforeAll(async () => {
   const owner = await harness.token('owner')
   const res = await api('POST', '/jobs', owner, {
     customerName: 'Role Fixtures Customer',
-    vehicleLabel: 'Toyota Camry 2022',
+    vehiclePlate: testPlate(), vehicleLabel: 'Toyota Camry 2022',
     service: 'maintenance',
   })
   expect(res.statusCode, `setup job: ${res.body}`).toBe(201)
@@ -64,6 +66,7 @@ describe('reception completes the check-in it opened', () => {
     const res = await api('POST', `/jobs/${jobId}/transition`, await harness.token('frontdesk'), {
       to: 'inspection',
       reason: 'odometer 48213 km · fuel 1/2',
+      ...(await recordBefore(app, await harness.token('frontdesk'), jobId, 'inspection')),
     })
     expect(res.statusCode, res.body).toBe(200)
   })
@@ -77,6 +80,7 @@ describe('reception completes the check-in it opened', () => {
   })
 
   it('the carve-out is check-in only — sending a quote back (estimate → inspection) still needs jobcards:e', async () => {
+    await recordBefore(app, await harness.token('owner'), jobId, 'estimate')
     const moved = await api('POST', `/jobs/${jobId}/transition`, await harness.token('owner'), { to: 'estimate' })
     expect(moved.statusCode, moved.body).toBe(200)
 
@@ -132,7 +136,7 @@ describe('the accountant invoices a job card exactly when it is invoiceable', ()
     const res = await api('POST', '/invoices', await harness.token('accountant'), {
       customerName: 'Role Fixtures Customer',
       jobCardId: jobId,
-      dueDate: '2026-12-31',
+      dueDate: '2031-12-31',
       lines: [{ description: 'Maintenance — oil change', kind: 'labour', qty: 1, unitPriceHalalas: 59_000 }],
     })
     expect(res.statusCode).toBe(422)

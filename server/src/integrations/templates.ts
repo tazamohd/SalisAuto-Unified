@@ -7,42 +7,223 @@
  *  who asked for Arabic, because the type makes a missing translation a
  *  compile error.
  *
- *  SMS bodies stay short: an Arabic SMS is UCS-2, 70 characters a segment, and
- *  every segment is billed. Emails carry both a text and an HTML part; the HTML
- *  sets `dir` and `lang` so an Arabic email renders right-to-left in every
- *  client rather than depending on the client guessing.
+ *  Text messages are the exception: each one is a single text, Arabic first and
+ *  then English, word for word as registered with the SMS provider (see
+ *  `REGISTERED_SMS`). Emails carry both a text and an HTML part; the HTML sets
+ *  `dir` and `lang` so an Arabic email renders right-to-left in every client
+ *  rather than depending on the client guessing.
  */
+
+import type { VehicleExpiryDocumentKind } from '@salis/contract'
 
 export type Locale = 'ar' | 'en'
 
-export type OtpPurpose = 'login' | 'registration' | 'approval' | 'verification'
+export type OtpPurpose =
+  | 'login'
+  | 'registration'
+  | 'verification'
+  | 'approval'
+  | 'repair_consent'
+  | 'repair_signoff'
+  | 'sign_in_change'
 
-const BRAND: Record<Locale, string> = { ar: 'سالس أوتو', en: 'SALIS AUTO' }
+const BRAND: Record<Locale, string> = { ar: 'سلس اوتو', en: 'SALIS AUTO' }
 
-/** Western digits inside Arabic text are deliberate: a code is typed into a
- *  keyboard that produces them, and Arabic-Indic digits in an SMS would make a
- *  customer translate the code before typing it. */
-const SMS: Record<OtpPurpose, Record<Locale, (v: { code: string; minutes: number }) => string>> = {
-  login: {
-    ar: (v) => `رمز الدخول إلى ${BRAND.ar}: ${v.code}\nصالح لمدة ${v.minutes} دقائق. لا تشاركه مع أحد.`,
-    en: (v) => `Your ${BRAND.en} sign-in code: ${v.code}\nValid for ${v.minutes} minutes. Never share it.`,
-  },
-  registration: {
-    ar: (v) => `رمز تفعيل حسابك في ${BRAND.ar}: ${v.code}\nصالح لمدة ${v.minutes} دقائق.`,
-    en: (v) => `Your ${BRAND.en} activation code: ${v.code}\nValid for ${v.minutes} minutes.`,
-  },
-  approval: {
-    ar: (v) => `رمز الموافقة على عرض السعر من ${BRAND.ar}: ${v.code}\nإدخال الرمز يعني موافقتك على الأعمال. صالح ${v.minutes} دقائق.`,
-    en: (v) => `${BRAND.en} estimate approval code: ${v.code}\nEntering it approves the work. Valid ${v.minutes} min.`,
-  },
-  verification: {
-    ar: (v) => `رمز التحقق من ${BRAND.ar}: ${v.code}\nصالح لمدة ${v.minutes} دقائق. لا تشاركه مع أحد.`,
-    en: (v) => `Your ${BRAND.en} verification code: ${v.code}\nValid for ${v.minutes} minutes. Never share it.`,
-  },
+/* ---------------------------------------------------------- registered texts */
+
+/** The texts registered with the SMS provider. Saudi rules refuse a message
+ *  that differs from its registered template by a single character, so these
+ *  are the registered wording exactly and only the words in {brackets} are
+ *  replaced. A change of wording is made here, in
+ *  `tests/registered-sms-texts.test.ts`, and in the registration itself.
+ *
+ *  Western digits inside the Arabic are deliberate: a code is typed on a
+ *  keyboard that produces them. */
+export const REGISTERED_SMS = {
+  /** T01 */
+  login: [
+    'رمز الدخول إلى حسابك في سلس اوتو: {code}',
+    'صالح لمدة 10 دقائق. لا تشاركه مع أحد.',
+    'Your SALIS AUTO sign-in code: {code}',
+    'Valid for 10 minutes. Never share it.',
+  ].join('\n'),
+  /** T02 */
+  registration: [
+    'رمز تفعيل حسابك في سلس اوتو: {code}',
+    'صالح لمدة 10 دقائق. لا تشاركه مع أحد.',
+    'Your SALIS AUTO account activation code: {code}',
+    'Valid for 10 minutes. Never share it.',
+  ].join('\n'),
+  /** T03 */
+  verification: [
+    'رمز التحقق من رقم جوالك في سلس اوتو: {code}',
+    'صالح لمدة 10 دقائق. لا تشاركه مع أحد.',
+    'Your SALIS AUTO code to verify your mobile number: {code}',
+    'Valid for 10 minutes. Never share it.',
+  ].join('\n'),
+  /** T04 */
+  approval: [
+    'رمز موافقتك على عرض سعر بمبلغ {amount} ر.س من {workshop} عبر سلس اوتو: {code}',
+    'إدخال الرمز يعني موافقتك على الأعمال. صالح لمدة 10 دقائق.',
+    'Your SALIS AUTO code to approve the SAR {amount} estimate from {workshop}: {code}',
+    'Entering it approves the work. Valid for 10 minutes.',
+  ].join('\n'),
+  /** T05 */
+  repair_consent: [
+    'رمز موافقتك على ملف إصلاح مركبتك لدى شركة التأمين عبر سلس اوتو: {code}',
+    'صالح لمدة 10 دقائق. لا تشاركه مع أحد.',
+    'Your SALIS AUTO code to consent to your insurance repair case: {code}',
+    'Valid for 10 minutes. Never share it.',
+  ].join('\n'),
+  /** T06 */
+  repair_signoff: [
+    'رمز تأكيدك على اكتمال إصلاح مركبتك عبر سلس اوتو: {code}',
+    'صالح لمدة 10 دقائق. لا تشاركه مع أحد.',
+    'Your SALIS AUTO code to confirm your vehicle repair is complete: {code}',
+    'Valid for 10 minutes. Never share it.',
+  ].join('\n'),
+  /** T18 */
+  sign_in_change: [
+    'رمز تأكيد تغيير طريقة دخولك إلى سلس اوتو: {code}',
+    'صالح لمدة 10 دقائق. لا تشاركه مع أحد.',
+    'Your SALIS AUTO code to change how you sign in: {code}',
+    'Valid for 10 minutes. Never share it.',
+  ].join('\n'),
+  /** T07 */
+  estimate_ready: [
+    'عرض السعر رقم {estimate} من سلس اوتو جاهز. راجعه ووقّعه من هنا: https://app.salisauto.app/estimate-approval?token={link code} قبل انتهاء صلاحيته.',
+    'SALIS AUTO estimate {estimate} is ready. Review and sign it here: https://app.salisauto.app/estimate-approval?token={link code} before it expires.',
+  ].join('\n'),
+  /** T08 */
+  estimate_reminder: [
+    'عرض السعر من سلس اوتو ما زال بانتظار موافقتك. وقّعه من هنا: https://app.salisauto.app/estimate-approval?token={link code} خلال {hours} ساعة.',
+    'Your SALIS AUTO estimate still awaits your approval. Sign it here: https://app.salisauto.app/estimate-approval?token={link code} within {hours} hours.',
+  ].join('\n'),
+} as const
+
+type RegisteredText = keyof typeof REGISTERED_SMS
+
+/** The code lifetime the registered texts state. It is fixed wording, so a
+ *  deployment with any other `OTP_TTL_MINUTES` may not send them. */
+export const REGISTERED_CODE_MINUTES = 10
+
+/** The longest value a registered template takes. */
+export const REGISTERED_VALUE_MAX = 30
+
+/** The approval page's address as it stands in the registered texts. */
+export const REGISTERED_APPROVAL_BASE = 'https://app.salisauto.app/estimate-approval'
+
+/** A text that cannot be sent as registered: a value is missing or too long.
+ *  Nothing goes out; the message names the value and never repeats it. */
+export class UnsendableText extends Error {
+  constructor(text: RegisteredText, problem: string) {
+    super(`The registered text '${text}' was not sent: ${problem}.`)
+    this.name = 'UnsendableText'
+  }
 }
 
-export function renderOtpSms(purpose: OtpPurpose, locale: Locale, code: string, minutes: number): string {
-  return SMS[purpose][locale]({ code, minutes })
+function fill(name: RegisteredText, wording: string, values: Record<string, string>): string {
+  return wording.replace(/\{([^}]+)\}/g, (_placeholder, key: string) => {
+    const value = values[key] ?? ''
+    if (!value.trim()) throw new UnsendableText(name, `{${key}} has no value`)
+    if (value.length > REGISTERED_VALUE_MAX) {
+      throw new UnsendableText(name, `{${key}} is longer than ${REGISTERED_VALUE_MAX} characters`)
+    }
+    return value
+  })
+}
+
+/** A workshop's name as a registered value: one line, at most 30 characters.
+ *  Cut between whole letters, so a letter never loses its marks. */
+export function workshopForSms(name: string): string {
+  const line = name.replace(/[\s\p{Cc}]+/gu, ' ').trim()
+  if (line.length <= REGISTERED_VALUE_MAX) return line
+  let kept = ''
+  for (const { segment } of new Intl.Segmenter('ar', { granularity: 'grapheme' }).segment(line)) {
+    if (kept.length + segment.length > REGISTERED_VALUE_MAX) break
+    kept += segment
+  }
+  return kept.trimEnd()
+}
+
+/** What the approval code's text names: the total being approved, VAT
+ *  included, and the workshop asking. */
+export interface ApprovalTextValues {
+  totalHalalas: number
+  workshop: string
+}
+
+export function renderOtpSms(purpose: OtpPurpose, code: string, approval?: ApprovalTextValues): string {
+  return fill(purpose, REGISTERED_SMS[purpose], {
+    code,
+    ...(approval
+      ? { amount: riyalFigure(approval.totalHalalas), workshop: workshopForSms(approval.workshop) }
+      : {}),
+  })
+}
+
+/** What a car's paper is called in a text to its owner. */
+const PAPER: Record<VehicleExpiryDocumentKind, Record<Locale, string>> = {
+  registration: { ar: 'رخصة السير (الاستمارة)', en: 'registration' },
+  insurance: { ar: 'التأمين', en: 'insurance' },
+  periodic_inspection: { ar: 'الفحص الدوري', en: 'periodic inspection' },
+}
+
+/** The text that tells an owner when a paper of their car runs out (BOARD-014).
+ *  The same words serve one that already has. It is **not** one of
+ *  `REGISTERED_SMS`: until this wording is registered with the SMS provider a
+ *  Saudi network may refuse it. */
+export function renderPaperReminder(input: {
+  workshop: string
+  kind: VehicleExpiryDocumentKind
+  plate: string
+  /** `YYYY-MM-DD`. */
+  expiresOn: string
+}): string {
+  const workshop = workshopForSms(input.workshop)
+  return [
+    `تذكير من ${workshop}: تاريخ انتهاء ${PAPER[input.kind].ar} لمركبتك ${input.plate} هو ${input.expiresOn}.`,
+    `Reminder from ${workshop}: the ${PAPER[input.kind].en} of your vehicle ${input.plate} has the expiry date ${input.expiresOn}.`,
+  ].join('\n')
+}
+
+/** The link in a registered text is the deployment's own address, whatever
+ *  the registered one says; `unregisteredApprovalBase` tells the caller when
+ *  the two differ. */
+function withBase(wording: string, base: string): string {
+  return wording.split(REGISTERED_APPROVAL_BASE).join(base.replace(/\/$/, ''))
+}
+
+export function renderEstimateReadySms(input: { estimate: string; base: string; token: string }): string {
+  return fill('estimate_ready', withBase(REGISTERED_SMS.estimate_ready, input.base), {
+    estimate: input.estimate,
+    'link code': input.token,
+  })
+}
+
+export function renderEstimateReminderSms(input: { base: string; token: string; hours: number }): string {
+  return fill('estimate_reminder', withBase(REGISTERED_SMS.estimate_reminder, input.base), {
+    'link code': input.token,
+    hours: input.hours >= 1 ? String(Math.floor(input.hours)) : '',
+  })
+}
+
+/** The log line for a deployment whose approval address is not the registered
+ *  one (staging), or null when they agree. */
+export function unregisteredApprovalBase(base: string): string | null {
+  if (base.replace(/\/$/, '') === REGISTERED_APPROVAL_BASE) return null
+  return (
+    `APPROVAL_LINK_URL_BASE is not the address in the registered SMS texts (${REGISTERED_APPROVAL_BASE}), ` +
+    'so the SMS provider may refuse the approval link message.'
+  )
+}
+
+/** The single variable of the WhatsApp template an approval link goes out in. */
+export function renderEstimateReadyWhatsapp(input: { estimate: string; url: string }): string {
+  return (
+    `عرض السعر ${input.estimate} جاهز للمراجعة والتوقيع: ${input.url}\n` +
+    `Your estimate ${input.estimate} is ready to review and sign: ${input.url}`
+  )
 }
 
 /** WhatsApp template language codes as Meta names them. */
@@ -105,12 +286,17 @@ function escapeHtml(value: string): string {
   return value.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c] ?? c)
 }
 
-/** SAR from halalas, two decimals, grouped — no floating-point division. */
-export function formatSar(halalas: number, locale: Locale): string {
-  const negative = halalas < 0
+/** `1,250.00` from halalas: two decimals, grouped, Latin digits, and no
+ *  floating-point division. */
+function riyalFigure(halalas: number): string {
   const abs = Math.abs(halalas)
   const whole = Math.floor(abs / 100).toLocaleString('en-US')
-  const figure = `${negative ? '-' : ''}${whole}.${String(abs % 100).padStart(2, '0')}`
+  return `${halalas < 0 ? '-' : ''}${whole}.${String(abs % 100).padStart(2, '0')}`
+}
+
+/** SAR from halalas, with the currency. */
+export function formatSar(halalas: number, locale: Locale): string {
+  const figure = riyalFigure(halalas)
   return locale === 'ar' ? `${figure} ر.س` : `${figure} SAR`
 }
 

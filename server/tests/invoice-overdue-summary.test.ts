@@ -58,20 +58,21 @@ function dayFromToday(days: number): string {
 /**
  * A draft invoice with a due date and a status.
  *
- * The status is written straight to the row: the lifecycle is enforced in the
- * application, and these cases need a row the application will not produce —
- * an invoice that is overdue without an ageing job having run, for one.
+ * Both are written straight to the row: the lifecycle and the due-date rule are
+ * enforced in the application, and these cases need a row that has aged since
+ * it was made — an invoice that is past its due date without an ageing job
+ * having run, for one.
  */
 async function invoiceWith(dueDate: string, status: string, customerName: string): Promise<InvoiceRow> {
   const created = await api('accountant').post(
     '/api/v1/invoices',
     undefined,
-    { customerName, dueDate, lines: LINES },
+    { customerName, dueDate: '2031-12-31', lines: LINES },
     { headers: { 'idempotency-key': idemKey('od') } },
   )
   const draft = expectStatus(created, 201) as InvoiceRow
-  await admin`update invoices set status = ${status} where id = ${draft._id}`
-  return { ...draft, status }
+  await admin`update invoices set status = ${status}, due_date = ${dueDate} where id = ${draft._id}`
+  return { ...draft, status, dueDate }
 }
 
 /** Every invoice the caller can see, as the list endpoint presents it. */

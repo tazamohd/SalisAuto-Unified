@@ -135,12 +135,12 @@ beforeAll(async () => {
 
   vehicleA = (
     await created(
-      await req('POST', '/vehicles', owner, { plate: 'CAL 1001', makeModel: 'Toyota Camry 2022', customerId: customerA.id }),
+      await req('POST', '/vehicles', owner, { plate: 'KAL 1001', makeModel: 'Toyota Camry 2022', customerId: customerA.id }),
     )
   )._id as string
   vehicleB = (
     await created(
-      await req('POST', '/vehicles', owner, { plate: 'CAL 2002', makeModel: 'Nissan Patrol 2021', customerId: customerB.id }),
+      await req('POST', '/vehicles', owner, { plate: 'KAL 2002', makeModel: 'Nissan Patrol 2021', customerId: customerB.id }),
     )
   )._id as string
 
@@ -155,7 +155,7 @@ beforeAll(async () => {
         customerName: customerA.name,
         vehicleId: vehicleA,
         vehicleLabel: 'Toyota Camry 2022',
-        plate: 'CAL 1001',
+        plate: 'KAL 1001',
         serviceLabel: 'Oil change',
         bay: 'Call Bay 1',
       }),
@@ -179,6 +179,37 @@ afterAll(async () => {
 })
 
 /* ------------------------------------------------------------------- CRUD */
+
+describe('call logs · finding the caller by number', () => {
+  const found = async (path: string, q: string, bearer: string) => {
+    const response = await req('GET', `/${path}?q=${encodeURIComponent(q)}`, bearer)
+    expect(response.statusCode, response.body).toBe(200)
+    return (response.json() as { rows: { _id: string }[] }).rows.map((row) => row._id)
+  }
+
+  it('finds a customer however the agent types the number', async () => {
+    const bearer = await agent()
+    /* Customer A was saved as 0551112222 and is stored as +966551112222. */
+    for (const typed of ['0551112222', '055 111 2222', '551112222', '+966 55 111 2222', '00966551112222', '٠٥٥١١١٢٢٢٢']) {
+      expect(await found('customers', typed, bearer), typed).toEqual([customerA.id])
+    }
+    /* Part of a number is still matched as text, and a stranger's is nobody's. */
+    expect(await found('customers', '5511122', bearer)).toEqual([customerA.id])
+    expect(await found('customers', '0559998877', bearer)).toEqual([])
+  })
+
+  it('finds a logged call by its number in another spelling', async () => {
+    const bearer = await agent()
+    const call = await logCall(bearer, { phone: '+966 59 777 0002' })
+    expect(await found('call-logs', '0597770002', bearer)).toEqual([call._id])
+  })
+
+  it("never finds a neighbour's customer or call by number", async () => {
+    const stranger = await neighbour()
+    expect(await found('customers', '0551112222', stranger)).toEqual([])
+    expect(await found('call-logs', '0597770002', stranger)).toEqual([])
+  })
+})
 
 describe('call logs · CRUD through the generic router', () => {
   it('creates a call with a CALL code, the principal as agent and a derived duration', async () => {
@@ -498,7 +529,7 @@ describe('call logs · links are same-org and their labels come from the row', (
     })
     expect(row.customerId).toBe(customerA.id)
     expect(row.customerName).toBe(customerA.name)
-    expect(row.vehicleLabel).toBe('Toyota Camry 2022 · CAL 1001')
+    expect(row.vehicleLabel).toBe('Toyota Camry 2022 · KAL 1001')
     expect(row.appointmentLabel).toBe('2031-03-04 10:30 AM')
     expect(row.jobCode).toBe(jobA.code)
   })

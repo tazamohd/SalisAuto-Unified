@@ -36,15 +36,15 @@ import { and, eq, inArray, isNull, sql } from 'drizzle-orm'
 import { ulid } from 'ulid'
 import {
   ODOO_PARTNER_COLUMNS,
-  crNumber,
   email as emailSchema,
   makeOdooFinding,
+  normalizeCrNumber,
+  normalizeVatNumber,
   odooIban,
   odooLanguage,
   parseOdooPartnerRow,
   phoneKey,
   splitOdooStreet,
-  vatNumber,
   type ImportRowError,
   type OdooFindingDraft,
   type OdooImportFinding,
@@ -178,9 +178,9 @@ export async function importOdooPartners(
     }
 
     /* ── cells → values, a bad one is a finding and left out ── */
-    const vat = row.vat === '' ? null : vatNumber.safeParse(row.vat.replace(/\s/g, '')).success ? row.vat.replace(/\s/g, '') : false
+    const vat = row.vat === '' ? null : (normalizeVatNumber(row.vat.replace(/\s/g, '')) ?? false)
     if (vat === false) findings.push(flag('vat_invalid', `VAT number "${row.vat}" is not 15 digits in the Saudi shape; left empty.`, `الرقم الضريبي «${row.vat}» ليس بصيغة الـ15 رقماً السعودية؛ يُترك فارغاً.`))
-    const cr = row.companyRegistry === '' ? null : crNumber.safeParse(row.companyRegistry.replace(/\s/g, '')).success ? row.companyRegistry.replace(/\s/g, '') : false
+    const cr = row.companyRegistry === '' ? null : (normalizeCrNumber(row.companyRegistry.replace(/\s/g, '')) ?? false)
     if (cr === false) findings.push(flag('cr_invalid', `Commercial registration "${row.companyRegistry}" is not 10 digits; left empty.`, `السجل التجاري «${row.companyRegistry}» ليس من 10 أرقام؛ يُترك فارغاً.`))
     const postalCode = row.zip === '' ? null : /^\d{5}$/.test(row.zip) ? row.zip : false
     if (postalCode === false) findings.push(flag('zip_invalid', `Postal code "${row.zip}" is not 5 digits; left empty.`, `الرمز البريدي «${row.zip}» ليس من 5 أرقام؛ يُترك فارغاً.`))

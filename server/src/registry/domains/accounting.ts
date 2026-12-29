@@ -3,10 +3,11 @@
  *  Part of `COLLECTIONS` (`registry/collections.ts`), which spreads these in
  *  place, so the order below is the order of the final list. */
 import { LEGACY_JOURNAL_LABEL, moveStateOfStatus } from '@salis/contract'
-import { inArray } from 'drizzle-orm'
+import { and, inArray, isNull } from 'drizzle-orm'
 import * as s from '../../db/schema'
 import { count, dateUS, meta, sarString } from '../../present'
 import { partnersByAnyId, partnerOfRow } from '../derive'
+import { maySetBankAlone } from '../../security/partner-bank'
 import { define, type CollectionDef } from '../types'
 
 export const ACCOUNTING_COLLECTIONS: readonly CollectionDef[] = [
@@ -156,6 +157,15 @@ export const ACCOUNTING_COLLECTIONS: readonly CollectionDef[] = [
         .from(s.journalEntryPaymentState)
         .where(inArray(s.journalEntryPaymentState.journalEntryId, ids))
       const byId = new Map(twins.map((twin) => [twin.id, twin]))
+      /* `reversed_entry_id` is set on the mirror, never on the entry it undoes,
+       * so whether a row has been reversed is asked of the entries naming it.
+       * The same question `ledger.repository.ts` `findMirrorOf` asks before it
+       * lets one be reversed. */
+      const mirrors = await tx
+        .select({ originalId: s.journalEntries.reversedEntryId })
+        .from(s.journalEntries)
+        .where(and(inArray(s.journalEntries.reversedEntryId, ids), isNull(s.journalEntries.deletedAt)))
+      const reversed = new Set(mirrors.map((mirror) => mirror.originalId))
       /* Finance F1-05: the partner, by its own id (postings from F1-05 on) or
        * by the customer / supplier id F1-04 stored (resolved through the
        * partner's back-reference; 0106 forbids rewriting those rows). */
@@ -164,6 +174,7 @@ export const ACCOUNTING_COLLECTIONS: readonly CollectionDef[] = [
       return rows.map((row) => ({
         ...row,
         twin: byId.get(String(row.id)) ?? null,
+        reversed: reversed.has(String(row.id)),
         partner: row.partnerId ? (partnerByKey.get(String(row.partnerId)) ?? null) : null,
       }))
     },
@@ -196,6 +207,11 @@ export const ACCOUNTING_COLLECTIONS: readonly CollectionDef[] = [
       invoiceDate: row.invoiceDate,
       invoiceDateDue: row.invoiceDateDue,
       reversedEntryId: row.reversedEntryId,
+      /* What posted the entry, null for one written by hand, and whether it has
+       * already been reversed (FI6): a screen offers to reverse only a manual
+       * entry with no mirror yet. */
+      source: row.source,
+      reversed: Boolean((row as typeof row & { reversed?: boolean }).reversed),
       paymentState: (row as typeof row & { twin?: { paymentState: string } | null }).twin?.paymentState ?? null,
       amountResidualHalalas:
         (row as typeof row & { twin?: { residual: number } | null }).twin?.residual ?? null,
@@ -306,13 +322,15 @@ export const ACCOUNTING_COLLECTIONS: readonly CollectionDef[] = [
    * by triggers) plus the accounting fields neither carries. Read on
    * `customers:v` or `procurement:v` (the supplier directory's module); a
    * write needs `c` / `e` on the module of each side the partner's kind
-   * covers (`WRITERS.partners`). Archived with `active`, never deleted. */
+   * covers (`WRITERS.partners`), or, for a supplier's bank details alone,
+   * `accounting:e` (`maySetBankAlone`). Archived with `active`, never deleted. */
   define({
     key: 'partners',
     path: 'partners',
     table: s.partners,
     module: 'customers',
     alsoModules: ['procurement'],
+    mayPatch: maySetBankAlone,
     entity: 'partner',
     search: ['name', 'nameAr', 'ref', 'vatNumber', 'crNumber', 'phone', 'email'],
     sortable: ['name', 'ref', 'kind', 'createdAt'],

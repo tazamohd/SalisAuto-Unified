@@ -315,6 +315,55 @@ describe('ProcurementRequisitions — lifecycle against an injected transport', 
     })
   })
 
+  it('shows the saved requisition, open, under Draft', async () => {
+    const rows: RequisitionRow[] = []
+    const api = fakeApi({ requisitions: rows })
+    api.createRequisition = vi.fn(async (input: NewRequisitionInput) => {
+      const saved = reqRow({ id: 'REQ-9999', code: 'REQ-9999', status: 'draft', requester: input.requesterName })
+      rows.push(saved)
+      return saved
+    })
+    api.listRequisitions = vi.fn(async () => [...rows])
+    const user = userEvent.setup()
+    renderWithProviders(<ProcurementRequisitions api={api} />, { role: 'procurement' })
+    await user.click(await screen.findByRole('button', { name: /New Requisition/ }))
+    const form = topDialog()
+    await user.type(form.getByLabelText(/Requested by/), 'Riyadh Main')
+    await user.selectOptions(form.getByLabelText(/Priority/), 'normal')
+    await user.type(form.getByLabelText(/Description/), 'Coolant')
+    await user.type(form.getByLabelText(/Est\. Unit SAR/), '32.50')
+    await user.click(form.getByRole('button', { name: /Create Requisition/ }))
+
+    expect(await screen.findByRole('radio', { name: /Draft/, checked: true })).toBeInTheDocument()
+    await waitFor(() => expect(topDialog().getByRole('button', { name: /^Submit$/ })).toBeInTheDocument())
+    expect(topDialog().getByText('REQ-9999')).toBeInTheDocument()
+  })
+
+  it('sends the SKU of the catalogue part chosen for a line', async () => {
+    const api = fakeApi()
+    const user = userEvent.setup()
+    renderWithProviders(<ProcurementRequisitions api={api} />, { role: 'procurement' })
+    await user.click(await screen.findByRole('button', { name: /New Requisition/ }))
+    const form = topDialog()
+    await user.type(form.getByLabelText(/Requested by/), 'Riyadh Main')
+    await user.selectOptions(form.getByLabelText(/Priority/), 'normal')
+    const picker = form.getByLabelText('Catalogue part (optional)')
+    await within(picker).findByRole('option', { name: /BP-FR-220/ })
+    await user.selectOptions(picker, 'BP-FR-220')
+    expect(form.getByLabelText('Description')).toHaveValue('Brake Pads (Front)')
+    const price = form.getByLabelText(/Est\. Unit SAR/)
+    await user.clear(price)
+    await user.type(price, '28')
+    await user.click(form.getByRole('button', { name: /Create Requisition/ }))
+
+    await waitFor(() => expect(api.createRequisition).toHaveBeenCalledTimes(1))
+    expect(spy(api.createRequisition).mock.calls[0]![0].lines[0]).toMatchObject({
+      partSku: 'BP-FR-220',
+      description: 'Brake Pads (Front)',
+      estUnitPriceHalalas: 2800,
+    })
+  })
+
   it('submits a draft requisition into the approval queue', async () => {
     const api = fakeApi({ requisitions: [reqRow({ status: 'draft' })] })
     const user = userEvent.setup()

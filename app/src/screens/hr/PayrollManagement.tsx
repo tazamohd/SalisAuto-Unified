@@ -7,7 +7,7 @@ import { Icon } from '@/components/ui/Icon'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { Input } from '@/components/ui/Input'
 import { Select } from '@/components/ui/Select'
-import { Modal } from '@/components/ui/Modal'
+import { Modal, useModal } from '@/components/ui/Modal'
 import { formatHalalas } from '@/components/ui/Money'
 import { EmptyState, ErrorState, Loading, ReadOnlyNotice } from '@/components/ui/States'
 import { useToast } from '@/components/ui/Toast'
@@ -24,6 +24,7 @@ import { Pay, StatusPill } from './bits'
 import { NotAvailable } from '@/components/shell/NotAvailable'
 import { useMobileAppBar } from '@/components/shell/MobileAppBar'
 import { useIsMobile } from '@/lib/useMediaQuery'
+import { useWorkshopTimeZone, workshopToday } from '@/lib/workshopTimeZone'
 
 /** Payroll Management (`Payroll-Management`, `/payroll-management`).
  *
@@ -35,7 +36,9 @@ import { useIsMobile } from '@/lib/useMediaQuery'
  *  the totals from the lines. Posting encodes the §5b invariant: **a posted run
  *  cannot be reopened or edited**, so once `status === 'posted'` every edit
  *  affordance (fill, add line, edit line, post) is gone and a read-only notice takes its place.
- *  The server is the boundary — a second post 409s regardless of the UI.
+ *  The server is the boundary — a second post 409s regardless of the UI. Posting
+ *  needs `hr:a` and someone other than whoever prepared the run, within their
+ *  approval limit; the screen asks for a confirmation and shows the refusal.
  *
  *  Net pay is never computed here: it is `gross + allowances − deductions` on the
  *  server, and the client only displays it. Create/edit are gated on `hr:c`/`hr:e`
@@ -174,6 +177,7 @@ function RunDetail({ run, onClose }: { run: PayrollRunRow; onClose: () => void }
   const { t } = usePreferences()
   const { role } = useSession()
   const toast = useToast()
+  const modal = useModal()
   const client = useQueryClient()
   const runRef = run._id ?? run.period
 
@@ -182,7 +186,7 @@ function RunDetail({ run, onClose }: { run: PayrollRunRow; onClose: () => void }
 
   const posted = run.status === 'posted'
   const canEdit = can('hr', 'e', role)
-  const canPost = canEdit
+  const canPost = can('hr', 'a', role)
   const [adding, setAdding] = useState(false)
   const [editing, setEditing] = useState<PayrollLineRow | null>(null)
   const [filling, setFilling] = useState(false)
@@ -205,6 +209,8 @@ function RunDetail({ run, onClose }: { run: PayrollRunRow; onClose: () => void }
     } finally {
       /* After a refusal too: "already has lines" means this list is stale. */
       void client.invalidateQueries({ queryKey: queryKeys.all('payrollLines') })
+      /* The run list shows a draft's totals from its lines now. */
+      void client.invalidateQueries({ queryKey: queryKeys.all('payrollRuns') })
       setFilling(false)
     }
   }
@@ -218,6 +224,21 @@ function RunDetail({ run, onClose }: { run: PayrollRunRow; onClose: () => void }
   ]
 
   async function post() {
+    const amount = run.netPayHalalas == null ? null : formatHalalas(run.netPayHalalas)
+    const confirmed = await modal.confirm({
+      title: 'Post this payroll run?',
+      description: [
+        `${t('Payroll month')}: ${run.period}.`,
+        amount === null ? null : `${t('Total net pay')}: ${amount}.`,
+        t('Posting records the payroll in the accounts and cannot be undone. Someone other than the person who prepared the run must post it, unless that is the owner and nobody else can post payroll.'),
+      ]
+        .filter(Boolean)
+        .join(' '),
+      icon: 'CheckCircle',
+      confirmLabel: 'Post run',
+      variant: 'lifecycle',
+    })
+    if (!confirmed) return
     setPosting(true)
     try {
       await postPayrollRun(runRef)
@@ -447,6 +468,8 @@ function LineForm({ runId, line, onClose }: { runId: string; line?: PayrollLineR
         await create.mutateAsync({ input: input as unknown as Partial<PayrollLineRow> })
       }
       void client.invalidateQueries({ queryKey: queryKeys.all('payrollLines') })
+      /* A draft run's listed total is the sum of its lines. */
+      void client.invalidateQueries({ queryKey: queryKeys.all('payrollRuns') })
       toast.show({ title: t(line ? 'Line saved' : 'Line added') })
       onClose()
     } catch (cause) {
@@ -546,10 +569,14 @@ function CreateRun({ onClose }: { onClose: () => void }) {
   const client = useQueryClient()
   const create = useCreate('payrollRuns')
 
+  const thisMonth = workshopToday(useWorkshopTimeZone()).slice(0, 7)
   const [period, setPeriod] = useState('')
   const [busy, setBusy] = useState(false)
   /* Month 01-12 only: the contract's `payrollPeriod` refuses 2026-13. */
-  const valid = /^\d{4}-(0[1-9]|1[0-2])$/.test(period)
+  const wellFormed = /^\d{4}-(0[1-9]|1[0-2])$/.test(period)
+  /* `YYYY-MM` sorts as text in calendar order. The server refuses it too. */
+  const future = wellFormed && period > thisMonth
+  const valid = wellFormed && !future
 
   async function submit() {
     if (!valid) return
@@ -601,10 +628,15 @@ function CreateRun({ onClose }: { onClose: () => void }) {
           invalid={period.length > 0 && !valid}
           disabled={busy}
           onChange={(e) => setPeriod(e.target.value)}
-          placeholder="2026-08"
+          aria-describedby={period.length > 0 && !valid ? 'run-period-error' : undefined}
+          placeholder={thisMonth}
         />
         {period.length > 0 && !valid ? (
-          <span className="text-[11px] text-salis-orange-ink">{t('Use the calendar-month form YYYY-MM.')}</span>
+          <span id="run-period-error" role="alert" className="text-[11px] text-salis-orange-ink">
+            {future
+              ? t('This payroll month has not started yet. Choose the current month or an earlier one.')
+              : t('Use the calendar-month form YYYY-MM.')}
+          </span>
         ) : null}
       </div>
     </Modal>

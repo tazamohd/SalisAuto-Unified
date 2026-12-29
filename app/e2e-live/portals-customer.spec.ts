@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
+import { INSPECTION_CHECKLIST } from '../../packages/contract/src/entities/inspection-points'
 import { LIVE_API, apiGet, apiToken, signInLive } from './helpers'
 
 /** The customer portal's writing screens against the real API and database
@@ -71,6 +72,10 @@ test('Reviews & Chat rates a finished job and writes on the review’s thread', 
     customerId: me.customer.id,
     customerName: 'Ahmed Al-Rashid',
     vehicleLabel: 'Toyota Camry 2022',
+    /* A new card says which car it is for: a plate no other card has, sent as
+     * «Other plate» because its digits are too many for a Saudi one. */
+    vehiclePlate: `T${Date.now()}`,
+    plateOther: true,
     service: 'oil_change',
   })) as { _id: string; id: string }
   /* Segregation of duties, enforced over the audit trail (security/sod.ts):
@@ -96,7 +101,17 @@ test('Reviews & Chat rates a finished job and writes on the review’s thread', 
   }
   try {
     for (const to of ['inspection', 'estimate', 'repair', 'qc']) {
-      await send(page, 'POST', owner, `/jobs/${job._id}/transition`, { to })
+      /* The check-in and the inspection are recorded for real: those two gates
+       * stay on. */
+      if (to === 'estimate') {
+        for (const { label, items } of INSPECTION_CHECKLIST) {
+          for (const item of items) {
+            await send(page, 'POST', owner, `/job-cards/${job._id}/inspection-findings`, { category: label, item, severity: 'ok' })
+          }
+        }
+      }
+      const intake = { odometerKm: 54_000, fuelLevel: 'half', reportedIssues: 'Periodic service' }
+      await send(page, 'POST', owner, `/jobs/${job._id}/transition`, to === 'inspection' ? { to, intake } : { to })
     }
     await send(page, 'POST', manager, `/jobs/${job._id}/transition`, { to: 'delivery' })
   } finally {

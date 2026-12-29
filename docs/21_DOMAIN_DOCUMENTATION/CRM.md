@@ -12,11 +12,11 @@
 
 # Domain — CRM and sales
 
-**Status:** GENERATED · **Capability:** CAP-CRM · **Sources as of:** 2026-12-26
+**Status:** GENERATED · **Capability:** CAP-CRM · **Sources as of:** 2026-12-29
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-RETENTION** (Retain customers). It comprises 30 screens, 114 API endpoints and 4 entities, gated by the `crm`, `callcenter` permission modules.
+This domain serves the objective **OBJ-RETENTION** (Retain customers). It comprises 30 screens, 117 API endpoints and 4 entities, gated by the `crm`, `callcenter` permission modules.
 
 
 ## Actors
@@ -62,15 +62,15 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | Method | Path | Permission | Kind | Idempotent | Tests |
 | --- | --- | --- | --- | --- | --- |
 | GET | `/api/v1/call-center/follow-ups` | callcenter:v | explicit | — | 2 |
-| GET | `/api/v1/call-logs` | callcenter:? | generated | — | 3 |
-| POST | `/api/v1/call-logs` | callcenter:? | generated | — | 3 |
+| GET | `/api/v1/call-logs` | callcenter:? | generated | — | 4 |
+| POST | `/api/v1/call-logs` | callcenter:? | generated | — | 4 |
 | DELETE | `/api/v1/call-logs/:id` | callcenter:? | generated | — | 1 |
-| GET | `/api/v1/call-logs/:id` | callcenter:? | generated | — | 2 |
+| GET | `/api/v1/call-logs/:id` | callcenter:? | generated | — | 3 |
 | PATCH | `/api/v1/call-logs/:id` | callcenter:? | generated | — | 1 |
 | GET | `/api/v1/call-logs/:id/history` | callcenter:v | explicit | — | 1 |
 | POST | `/api/v1/call-logs/bulk-delete` | callcenter:? | generated | — | 1 |
 | POST | `/api/v1/call-logs/bulk-update` | callcenter:? | generated | — | 1 |
-| GET | `/api/v1/call-logs/export` | callcenter:? | generated | — | 2 |
+| GET | `/api/v1/call-logs/export` | callcenter:? | generated | — | 3 |
 | GET | `/api/v1/crm/automation/rules` | crm:v | explicit | — | 1 |
 | POST | `/api/v1/crm/automation/rules` | crm:c | explicit | — | 2 |
 | PATCH | `/api/v1/crm/automation/rules/:id` | crm:e | explicit | — | 1 |
@@ -122,7 +122,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/crm/opportunities/bulk-update` | crm:? | generated | — | 2 |
 | GET | `/api/v1/crm/opportunities/export` | crm:? | generated | — | 2 |
 | GET | `/api/v1/crm/portal-messages` | crm:v | explicit | — | 3 |
-| POST | `/api/v1/crm/portal-messages` | crm:c | explicit | — | 2 |
+| POST | `/api/v1/crm/portal-messages` | crm:c | explicit | — | 3 |
 | GET | `/api/v1/crm/public-leads` | crm:v | explicit | — | 1 |
 | GET | `/api/v1/crm/public-leads/:id` | crm:v | explicit | — | 1 |
 | POST | `/api/v1/crm/public-leads/:id/promote` | crm:c | explicit | — | 1 |
@@ -132,14 +132,17 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/crm/referrals/:id/reward` | crm:e | explicit | — | 1 |
 | POST | `/api/v1/crm/referrals/codes` | crm:c | explicit | — | 1 |
 | GET | `/api/v1/crm/reports/customer-value` | crm:v | explicit | — | 2 |
-| GET | `/api/v1/crm/reports/feedback-summary` | crm:v | explicit | — | 2 |
+| GET | `/api/v1/crm/reports/feedback-summary` | crm:v | explicit | — | 3 |
 | GET | `/api/v1/crm/reports/first-visit-conversion` | crm:v | explicit | — | 1 |
+| GET | `/api/v1/crm/reviews` | crm:v | explicit | — | 1 |
+| POST | `/api/v1/crm/reviews/:id/call` | crm:c | explicit | — | 1 |
+| GET | `/api/v1/crm/reviews/:id/callers` | crm:c | explicit | — | 1 |
 | GET | `/api/v1/crm/segments` | crm:? | generated | — | 2 |
 | GET | `/api/v1/crm/segments/:id` | crm:? | generated | — | 2 |
 | GET | `/api/v1/crm/segments/:id/history` | crm:v | explicit | — | 1 |
 | GET | `/api/v1/crm/segments/export` | crm:? | generated | — | 2 |
-| GET | `/api/v1/crm/tasks` | crm:? | generated | — | 4 |
-| POST | `/api/v1/crm/tasks` | crm:? | generated | — | 5 |
+| GET | `/api/v1/crm/tasks` | crm:? | generated | — | 5 |
+| POST | `/api/v1/crm/tasks` | crm:? | generated | — | 6 |
 | DELETE | `/api/v1/crm/tasks/:id` | crm:? | generated | — | 2 |
 | GET | `/api/v1/crm/tasks/:id` | crm:? | generated | — | 2 |
 | PATCH | `/api/v1/crm/tasks/:id` | crm:? | generated | — | 3 |
@@ -147,8 +150,8 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/crm/tasks/bulk-delete` | crm:? | generated | — | 2 |
 | POST | `/api/v1/crm/tasks/bulk-update` | crm:? | generated | — | 2 |
 | GET | `/api/v1/crm/tasks/export` | crm:? | generated | — | 2 |
-| GET | `/api/v1/customer-feedback` | crm:? | generated | — | 9 |
-| POST | `/api/v1/customer-feedback` | crm:? | generated | — | 11 |
+| GET | `/api/v1/customer-feedback` | crm:? | generated | — | 10 |
+| POST | `/api/v1/customer-feedback` | crm:? | generated | — | 12 |
 | DELETE | `/api/v1/customer-feedback/:id` | crm:? | generated | — | 2 |
 | GET | `/api/v1/customer-feedback/:id` | crm:? | generated | — | 2 |
 | PATCH | `/api/v1/customer-feedback/:id` | crm:? | generated | — | 2 |

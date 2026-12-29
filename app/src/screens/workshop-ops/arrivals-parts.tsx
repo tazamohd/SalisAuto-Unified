@@ -28,6 +28,7 @@ import {
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { JobCardForm } from '@/screens/workshop/JobCardForm'
+import { BookingCheckIn } from './BookingCheckIn'
 import { useOpsAction } from './OpsKit'
 import { ageLabel } from './floor-time'
 
@@ -326,10 +327,13 @@ function TicketActions({ entry, mayMove }: { entry: ReceptionQueueEntry; mayMove
   const client = useQueryClient()
   const { run, busy } = useOpsAction(['workshop-floor'])
   const [checkingIn, setCheckingIn] = useState(false)
-  /* A called visitor is checked in from here: the card opens with what the
-   * ticket already holds, and saving it serves the ticket with the card
-   * linked, so the queue and the floor board name the same car. */
-  const mayCheckIn = entry.status === 'called' && mayMove && can('jobcards', 'c')
+  /* A called visitor is checked in from here, and the ticket is then served
+   * with the card linked, so the queue and the floor board name the same car.
+   * A booking becomes its own card (`BookingCheckIn`); a walk-in's card opens
+   * with what the ticket already holds. Either way it takes `jobcards:c` and
+   * `appointments:e`, and a role without both is told so. */
+  const called = entry.status === 'called'
+  const mayCheckIn = called && mayMove && can('jobcards', 'c')
   return (
     <div className="flex flex-wrap items-center gap-2">
       {mayMove
@@ -353,14 +357,24 @@ function TicketActions({ entry, mayMove }: { entry: ReceptionQueueEntry; mayMove
           {t('Start check-in')}
         </Button>
       ) : null}
+      {called && !mayCheckIn ? (
+        <p className="m-0 max-w-[36ch] text-xs text-muted">
+          {t('Starting check-in needs permission to open job cards and to edit bookings. Ask the front desk or a manager.')}
+        </p>
+      ) : null}
       {entry.status === 'served' && entry.jobCardId ? <OpenJobCard jobCardId={entry.jobCardId} /> : null}
-      {checkingIn ? (
+      {checkingIn && entry.appointmentId ? (
+        <BookingCheckIn entry={entry} appointmentId={entry.appointmentId} onClose={() => setCheckingIn(false)} />
+      ) : checkingIn ? (
         <JobCardForm
           open
           onClose={() => setCheckingIn(false)}
           prefill={{
             customerName: entry.customerName,
+            customerId: entry.customerId ?? undefined,
             vehicleId: entry.vehicleId ?? undefined,
+            vehiclePlate: entry.plate ?? undefined,
+            vehicleLabel: entry.vehicleLabel ?? undefined,
             complaint: entry.reason ?? undefined,
           }}
           onCreated={async (saved) => {

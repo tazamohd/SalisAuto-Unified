@@ -56,12 +56,12 @@ async function addLine(runId: string, employeeId: string, gross: number, allowan
 
 describe('payroll runs and lines', () => {
   it('reads a run and a line by id, with the net computed server-side', async () => {
-    const run = await draftRun('2031-01')
+    const run = await draftRun('2021-01')
     const line = await addLine(run._id, await anEmployeeId(), 850_000, 150_000, 45_000)
     expect(line.netPayHalalas).toBe(955_000)
 
     const readRun = await api('hr').get('/api/v1/payroll/runs/:id', { id: run._id })
-    expect(expectStatus(readRun, 200)).toMatchObject({ period: '2031-01', status: 'draft' })
+    expect(expectStatus(readRun, 200)).toMatchObject({ period: '2021-01', status: 'draft' })
     const readLine = await api('hr').get('/api/v1/payroll/lines/:id', { id: line._id })
     expect(expectStatus(readLine, 200)).toMatchObject({
       payrollRunId: run._id,
@@ -74,7 +74,7 @@ describe('payroll runs and lines', () => {
   })
 
   it('bulk-updates draft lines and recomputes each net from its own figures', async () => {
-    const run = await draftRun('2031-02')
+    const run = await draftRun('2021-02')
     const a = await addLine(run._id, await anEmployeeId(0), 500_000, 0, 0)
     const b = await addLine(run._id, await anEmployeeId(1), 700_000, 100_000, 0)
     const reply = await api('hr').post('/api/v1/payroll/lines/bulk-update', undefined, {
@@ -84,14 +84,14 @@ describe('payroll runs and lines', () => {
     const rows = expectStatus(reply, 200).rows as { _id: string; netPayHalalas: number }[]
     expect(rows.map((row) => row.netPayHalalas)).toEqual([480_000, 780_000])
 
-    const posted = await api('hr').post('/api/v1/payroll/runs/:id/post', { id: run._id })
+    const posted = await api('owner').post('/api/v1/payroll/runs/:id/post', { id: run._id })
     expect(expectStatus(posted, 200)).toMatchObject({ status: 'posted', netPayHalalas: 1_260_000 })
   })
 
   it('freezes a posted run against bulk edits of the run and its lines', async () => {
-    const run = await draftRun('2031-03')
+    const run = await draftRun('2021-03')
     const line = await addLine(run._id, await anEmployeeId(), 600_000)
-    expectStatus(await api('hr').post('/api/v1/payroll/runs/:id/post', { id: run._id }), 200)
+    expectStatus(await api('owner').post('/api/v1/payroll/runs/:id/post', { id: run._id }), 200)
 
     expectStatus(
       await api('hr').post('/api/v1/payroll/lines/bulk-update', undefined, {
@@ -101,27 +101,27 @@ describe('payroll runs and lines', () => {
       409,
     )
     expectStatus(
-      await api('hr').post('/api/v1/payroll/runs/bulk-update', undefined, { ids: [run._id], patch: { period: '2031-04' } }),
+      await api('hr').post('/api/v1/payroll/runs/bulk-update', undefined, { ids: [run._id], patch: { period: '2021-04' } }),
       409,
     )
-    expectStatus(await api('hr').post('/api/v1/payroll/runs/:id/post', { id: run._id }), 409)
+    expectStatus(await api('owner').post('/api/v1/payroll/runs/:id/post', { id: run._id }), 409)
     const reread = expectStatus(await api('hr').get('/api/v1/payroll/runs/:id', { id: run._id }), 200)
-    expect(reread).toMatchObject({ period: '2031-03', netPayHalalas: 600_000 })
+    expect(reread).toMatchObject({ period: '2021-03', netPayHalalas: 600_000 })
   })
 
   it('bulk-updates the period of draft runs', async () => {
-    const a = await draftRun('2031-05')
+    const a = await draftRun('2021-05')
     const reply = await api('hr').post('/api/v1/payroll/runs/bulk-update', undefined, {
       ids: [a._id],
-      patch: { period: '2031-06', status: 'posted' },
+      patch: { period: '2021-06', status: 'posted' },
     })
     /* status is not an editable field; only the period moves. */
-    expect(expectStatus(reply, 200).rows[0]).toMatchObject({ period: '2031-06', status: 'draft' })
+    expect(expectStatus(reply, 200).rows[0]).toMatchObject({ period: '2021-06', status: 'draft' })
     expect(await auditFor(api('owner'), a._id, 'bulk_update')).toHaveLength(1)
   })
 
   it('bulk-deletes draft runs and lines; manager (view + export) may not', async () => {
-    const run = await draftRun('2031-07')
+    const run = await draftRun('2021-07')
     const line = await addLine(run._id, await anEmployeeId(), 100_000)
     expectStatus(await api('manager').post('/api/v1/payroll/lines/bulk-delete', undefined, { ids: [line._id] }), 403)
     expectStatus(await api('manager').post('/api/v1/payroll/runs/bulk-delete', undefined, { ids: [run._id] }), 403)

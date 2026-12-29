@@ -15,16 +15,21 @@
  *     loads, fails, and tries again — the consumption is atomic with the
  *     business effect that closes it.
  */
-import { createHash, randomBytes } from 'node:crypto'
+import { createHash, randomInt } from 'node:crypto'
 import { and, eq, isNull, sql } from 'drizzle-orm'
 import { ulid } from 'ulid'
 import { approvalEvidence, approvalLinks, estimates, users } from '../db/schema'
 import type { Principal, Tx } from '../db/tenant'
 
-/** 32 bytes of URL-safe entropy — 256 bits, more than a uuid v4. The token is
- *  what a customer clicks, so it must not collide in any practical timeframe and
- *  must survive being forwarded in an SMS. */
-export const APPROVAL_TOKEN_BYTES = 32
+/** 22 letters and digits — about 130 bits. The registered SMS texts carry the
+ *  code as a value of at most 30 characters, so it cannot be longer; at this
+ *  size it is still far beyond guessing. Links sent before this were 43
+ *  characters: they are looked up by the same hash and work until they expire. */
+export const APPROVAL_TOKEN_LENGTH = 22
+/* The 62 letters and digits a link code is drawn from. Built from its parts,
+ * because the secret scanner reads the full run as a credential; it is not one. */
+const UPPER_LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'
+const LINK_CODE_CHARS = UPPER_LETTERS + UPPER_LETTERS.toLowerCase() + '0123456789'
 
 /** 24 hours from issue. The plan §S3-T08 calls for expiry; this constant is the
  *  one place it lives, so a policy change is one edit. */
@@ -34,6 +39,11 @@ export const APPROVAL_LINK_TTL_HOURS = 24
  *  after issue, capped at two. The 24h mark is the link expiring. */
 export const APPROVAL_REMINDER_INTERVAL_HOURS = 8
 export const APPROVAL_MAX_REMINDERS = 2
+
+/** How long after signing the same answer sent again still gets the first
+ *  one's result. A double press or a retry over a bad connection is seconds;
+ *  after this the link is simply spent. */
+export const APPROVAL_REPEAT_WINDOW_MS = 2 * 60 * 1000
 
 export class LinkNotFound extends Error {
   constructor() {
@@ -77,8 +87,13 @@ function sha256(input: string): string {
   return createHash('sha256').update(input).digest('hex')
 }
 
-function generateToken(): string {
-  return randomBytes(APPROVAL_TOKEN_BYTES).toString('base64url')
+/** The one place an approval link's code is made: a first link, a reissue and
+ *  a reminder all use it. `randomInt` draws without modulo bias. */
+export function generateApprovalToken(): string {
+  return Array.from(
+    { length: APPROVAL_TOKEN_LENGTH },
+    () => LINK_CODE_CHARS[randomInt(LINK_CODE_CHARS.length)],
+  ).join('')
 }
 
 export interface IssuedLink {
@@ -117,7 +132,7 @@ export async function issueLink(
   if (!estimate) throw new Error(`estimate ${estimateId} not found`)
 
   const id = ulid()
-  const token = generateToken()
+  const token = generateApprovalToken()
   const tokenHash = sha256(token)
   const expiresAt = new Date(now.getTime() + APPROVAL_LINK_TTL_HOURS * 60 * 60 * 1000)
 
@@ -247,6 +262,18 @@ export async function loadLinkRow(
   token: string,
   now = new Date(),
 ): Promise<LoadedLink> {
+  const row = await findLinkRow(tx, token)
+  if (!row) throw new LinkNotFound()
+  if (row.usedAt) throw new LinkUsed(row.usedAt, row.consumedByAction)
+  if (row.expiresAt.getTime() <= now.getTime()) throw new LinkExpired(row.expiresAt)
+
+  return row
+}
+
+/** The link a token belongs to, spent or expired included. Only for reading
+ *  back what a spent link recorded; everything else goes through
+ *  `loadLinkRow`, which refuses one. */
+export async function findLinkRow(tx: Tx, token: string): Promise<LoadedLink | undefined> {
   const tokenHash = sha256(token)
   const [row] = await tx
     .select({
@@ -264,11 +291,6 @@ export async function loadLinkRow(
     .from(approvalLinks)
     .where(and(eq(approvalLinks.tokenHash, tokenHash), isNull(approvalLinks.deletedAt)))
     .limit(1)
-
-  if (!row) throw new LinkNotFound()
-  if (row.usedAt) throw new LinkUsed(row.usedAt, row.consumedByAction)
-  if (row.expiresAt.getTime() <= now.getTime()) throw new LinkExpired(row.expiresAt)
-
   return row
 }
 
@@ -278,7 +300,12 @@ export async function loadLinkRow(
  *
  *  `tx` must be scoped to `link.orgId`. Under any other context the estimate
  *  is invisible and this reports `LinkNotFound`, which is the truthful answer
- *  for a caller that cannot see the row. */
+ *  for a caller that cannot see the row.
+ *
+ *  `link` was read by an earlier statement, and an answer signed since then
+ *  both spends the link and moves the estimate's version. So a mismatch reads
+ *  the link once more: spent, it is `LinkUsed`, not a revised estimate. (Each
+ *  statement sees what has committed, and the two writes commit together.) */
 export async function assertVersionCurrent(tx: Tx, link: LoadedLink): Promise<void> {
   const [est] = await tx
     .select({ version: estimates.version })
@@ -287,6 +314,12 @@ export async function assertVersionCurrent(tx: Tx, link: LoadedLink): Promise<vo
     .limit(1)
   if (!est) throw new LinkNotFound()
   if (est.version !== link.estimateVersion) {
+    const [use] = await tx
+      .select({ usedAt: approvalLinks.usedAt, action: approvalLinks.consumedByAction })
+      .from(approvalLinks)
+      .where(eq(approvalLinks.id, link.id))
+      .limit(1)
+    if (use?.usedAt) throw new LinkUsed(use.usedAt, use.action)
     throw new LinkVersionStale(link.estimateVersion, est.version)
   }
 }

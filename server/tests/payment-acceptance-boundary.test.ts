@@ -42,6 +42,7 @@ let harness: Harness
 let moyasar: MoyasarMock
 let live: FastifyInstance
 let mock: FastifyInstance
+let accountId = ''
 
 beforeAll(async () => {
   useSealingKey()
@@ -49,7 +50,7 @@ beforeAll(async () => {
   moyasar = await startMoyasarMock(SECRET_KEY)
   live = await buildApp({ db: harness.handle.db, env: harness.env, integrationConfig: cardConfig(`${moyasar.url}/v1`) })
   await live.ready()
-  await connectWorkshop(live, harness, {
+  accountId = await connectWorkshop(live, harness, {
     secretKey: SECRET_KEY,
     publishableKey: PUBLISHABLE_KEY,
     webhookSecret: WEBHOOK_SECRET,
@@ -101,7 +102,7 @@ async function issuedInvoice(app: FastifyInstance, bearer: string) {
     bearer,
     {
       customerName: 'Acceptance Payer',
-      dueDate: '2026-12-31',
+      dueDate: '2031-12-31',
       lines: [{ description: 'Brake service', kind: 'labour', qty: 1, unitPriceHalalas: 100_000 }],
     },
     `inv-${Math.random().toString(36).slice(2)}`,
@@ -133,7 +134,7 @@ describe('Phase-1 collection with no gateway configured', () => {
 
     /* The gateway is explicit about being unavailable — never a form that
      * cannot submit, never a checkout URL that goes nowhere. */
-    const config = await call(harness.app, 'GET', '/payments/gateway', accountant)
+    const config = await call(harness.app, 'GET', `/payments/gateway?invoiceId=${invoice._id}`, accountant)
     expect(config.statusCode).toBe(503)
     expect(config.json().error.code).toBe('external_dependency_unavailable')
     expect(config.json().error.message).not.toContain('MOYASAR')
@@ -167,7 +168,7 @@ describe('the mock transport can never be presented as live', () => {
     const manager = await harness.token('manager')
     const invoice = await issuedInvoice(mock, accountant)
 
-    const publicConfig = (await call(mock, 'GET', '/payments/gateway', accountant)).json()
+    const publicConfig = (await call(mock, 'GET', `/payments/gateway?invoiceId=${invoice._id}`, accountant)).json()
     expect(publicConfig).toEqual({ provider: 'mock', publishableKey: null, currency: 'SAR', mock: true })
 
     const checkout = await call(mock, 'POST', `/invoices/${invoice._id}/checkout`, accountant, { mode: 'hosted' }, 'pab-mock-checkout-1')
@@ -193,7 +194,7 @@ describe('the mock transport can never be presented as live', () => {
 
     const webhook = await mock.inject({
       method: 'POST',
-      url: `/api/v1/webhooks/payments/moyasar/${SEED.orgId}`,
+      url: `/api/v1/webhooks/payments/moyasar/${SEED.orgId}/${accountId}`,
       headers: { 'content-type': 'application/json' },
       payload: JSON.stringify({ id: 'evt_mock', type: 'payment_paid', data: {} }),
     })

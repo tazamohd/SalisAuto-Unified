@@ -179,12 +179,17 @@ export async function resetDatabase(): Promise<Env> {
   return env
 }
 
+/** The ZATCA queue worker, started as in production but too late to act: a
+ *  suite that drains the queue by hand must not find its row already taken.
+ *  `zatca-drain-worker.test.ts` passes a real timing. */
+const PARKED = { firstRunMs: 24 * 60 * 60 * 1000, everyMs: 24 * 60 * 60 * 1000 }
+
 /** `overrides` lets a suite swap an integration for its mock (the ZATCA
  *  suites pass the Fatoora mock's config); every other suite passes nothing. */
 export async function startHarness(overrides: Partial<Omit<AppDeps, 'db' | 'env'>> = {}): Promise<Harness> {
   const env = await resetDatabase()
   const handle = createDb(env.DATABASE_URL, 5)
-  const app = await buildApp({ db: handle.db, env, ...overrides })
+  const app = await buildApp({ db: handle.db, env, zatcaDrainTiming: PARKED, ...overrides })
   await app.ready()
 
   const secret = new TextEncoder().encode(env.JWT_SECRET as string)

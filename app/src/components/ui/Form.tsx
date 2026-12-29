@@ -16,4 +16,5 @@ export { ServerValidationError, useBeforeUnloadGuard, useUnsavedChangesGuard, us
 export type { ZodForm } from './form/useZodForm'
 export { Form, FormActions, FormErrorSummary, SubmitButton, useFormContext } from './form/FormElement'
 export { Field, VIN_CHECK_DIGIT_MESSAGE } from './form/Field'
+export { OtherPlateChoice, PlateField } from './form/PlateField'
 export type { FieldKind, FieldOption, FieldProps } from './form/types'

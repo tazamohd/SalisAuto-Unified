@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { repository, type CallLogFollowUps, type CallLogRow } from '@/data/repository'
+import { Route, Routes, useLocation } from 'react-router'
 import { renderWithProviders } from '../helpers/render'
 import { expectNoDeveloperText } from '../helpers/server-gap'
 
@@ -109,9 +110,17 @@ describe('CallCenter — demo build', () => {
   it('keeps the quick actions as real navigation', async () => {
     const { CallCenter } = await import('@/screens/call-center/CallCenter')
     renderWithProviders(<CallCenter />, { role: 'callcenter' })
-    for (const name of ['New customer', 'Book Appointment', 'New Job Card', 'View call logs']) {
+    for (const name of ['New customer', 'Book Appointment', 'View call logs']) {
       expect(screen.getByRole('button', { name })).toBeEnabled()
     }
+    /* The desk may read job cards, not open one. */
+    expect(screen.queryByRole('button', { name: 'New Job Card' })).toBeNull()
+  })
+
+  it('offers a new job card only to a role that may create one', async () => {
+    const { CallCenter } = await import('@/screens/call-center/CallCenter')
+    renderWithProviders(<CallCenter />, { role: 'frontdesk' })
+    expect(screen.getByRole('button', { name: 'New Job Card' })).toBeEnabled()
   })
 })
 
@@ -164,6 +173,107 @@ describe('CallCenter — live build', () => {
       expect(input, serverOwned).not.toHaveProperty(serverOwned)
     }
     expect(await screen.findByText('Call logged')).toBeInTheDocument()
+  })
+
+  it('lists overdue call follow-ups with the CRM tasks, for a role that reads the call log', async () => {
+    live.isLive = true
+    live.api = { followUps: vi.fn().mockResolvedValue(queue([followUpRow({})])) }
+    const { CRMTasks } = await import('@/screens/crm/tasks-agents')
+    renderWithProviders(<CRMTasks />, { role: 'callcenter' })
+    expect(await screen.findByText('Faisal Al-Harbi')).toBeInTheDocument()
+    expect(screen.getByText('Overdue')).toBeInTheDocument()
+  })
+
+  it('names the call the way round the agent picked', async () => {
+    live.isLive = true
+    live.api = { followUps: vi.fn().mockResolvedValue(queue([], { overdue: 0, total: 0 })) }
+    const user = userEvent.setup()
+    const { CallCenter } = await import('@/screens/call-center/CallCenter')
+    renderWithProviders(<CallCenter />, { role: 'callcenter' })
+
+    expect(screen.getByRole('region', { name: 'Incoming call' })).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Outbound' }))
+    expect(screen.getByRole('region', { name: 'Outgoing call' })).toBeInTheDocument()
+    expect(screen.queryByRole('region', { name: 'Incoming call' })).not.toBeInTheDocument()
+  })
+
+  it("never shows or offers another customer's booking or job card because the names match", async () => {
+    live.isLive = true
+    live.api = { followUps: vi.fn().mockResolvedValue(queue([], { overdue: 0, total: 0 })) }
+    const day = new Date()
+    const today = [day.getFullYear(), day.getMonth() + 1, day.getDate()].map((n) => String(n).padStart(2, '0')).join('-')
+    const name = 'Mohammed Al-Otaibi'
+    const caller = '01JCALLER00000000000000001'
+    const namesake = '01JNAMESAKE000000000000001'
+    /* Rows as the server searches them: by name, so the namesake's come first. */
+    const rows = (list: object[]) =>
+      ({ rows: list, page: { page: 1, pageSize: 20, total: list.length, totalPages: 1 } }) as never
+    vi.spyOn(repository.customers, 'list').mockResolvedValue(rows([{ _id: caller, name }]))
+    vi.spyOn(repository.vehicles, 'list').mockResolvedValue(rows([]))
+    vi.spyOn(repository.appointments, 'list').mockResolvedValue(
+      rows([
+        { _id: '01JAPPT0000000000000000001', customerId: namesake, cust: name, scheduledDate: today, time: '09:00', veh: 'Kia Rio', svc: '' },
+        { _id: '01JAPPT0000000000000000002', customerId: caller, cust: name, scheduledDate: today, time: '14:30', veh: 'Toyota Camry', svc: '' },
+      ]),
+    )
+    vi.spyOn(repository.jobs, 'list').mockResolvedValue(
+      rows([
+        { _id: '01JJOB00000000000000000001', id: 'JC-NAMESAKE', customerId: namesake, cust: name, veh: 'Kia Rio', st: 'in_progress' },
+        { _id: '01JJOB00000000000000000002', id: 'JC-UNLINKED', customerId: null, cust: name, veh: 'Hyundai Accent', st: 'in_progress' },
+        { _id: '01JJOB00000000000000000003', id: 'JC-CALLER', customerId: caller, cust: name, veh: 'Toyota Camry', st: 'completed' },
+      ]),
+    )
+    const user = userEvent.setup()
+    const { CallCenter } = await import('@/screens/call-center/CallCenter')
+    renderWithProviders(<CallCenter />, { role: 'callcenter' })
+    await user.type(screen.getByLabelText('Phone'), '0551234567')
+    await user.click(await screen.findByRole('button', { name: `Link customer: ${name}` }))
+
+    /* The caller card states only what the caller's own record says. */
+    const card = screen.getByRole('region', { name: 'Incoming call' })
+    expect(await within(card).findByText('JC-CALLER')).toBeInTheDocument()
+    expect(within(card).getByText('14:30')).toBeInTheDocument()
+    expect(card.textContent).not.toMatch(/NAMESAKE|UNLINKED|09:00|Kia/)
+    /* A card naming no customer is still the agent's to link; the namesake's
+     * is not offered, since the server would refuse it. */
+    const jobs = within(screen.getByLabelText('Job card')).getAllByRole('option').map((o) => o.textContent)
+    expect(jobs.join('|')).toMatch(/JC-UNLINKED.*JC-CALLER/)
+    expect(jobs.join('|')).not.toContain('NAMESAKE')
+    expect(within(screen.getByLabelText('Appointment')).queryByText(/Kia/)).not.toBeInTheDocument()
+  })
+
+  it('finds today’s booking behind a page of later ones', async () => {
+    live.isLive = true
+    live.api = { followUps: vi.fn().mockResolvedValue(queue([], { overdue: 0, total: 0 })) }
+    const day = new Date()
+    const today = [day.getFullYear(), day.getMonth() + 1, day.getDate()].map((n) => String(n).padStart(2, '0')).join('-')
+    const name = 'Mohammed Al-Otaibi'
+    const caller = '01JCALLER00000000000000001'
+    const rows = (list: object[]) =>
+      ({ rows: list, page: { page: 1, pageSize: 20, total: list.length, totalPages: 1 } }) as never
+    const booking = (n: number, scheduledDate: string, time: string) => ({
+      _id: `01JAPPT00000000000000001${n}`, customerId: caller, cust: name, scheduledDate, time, veh: 'Toyota Camry', svc: '',
+    })
+    vi.spyOn(repository.customers, 'list').mockResolvedValue(rows([{ _id: caller, name }]))
+    vi.spyOn(repository.vehicles, 'list').mockResolvedValue(rows([]))
+    vi.spyOn(repository.jobs, 'list').mockResolvedValue(rows([]))
+    /* Filters and cuts the page as the server does, latest date first. */
+    const all = [...Array.from({ length: 25 }, (_, i) => booking(i + 10, '2099-01-01', '10:00')), booking(99, today, '08:15')]
+    vi.spyOn(repository.appointments, 'list').mockImplementation(async (query) => {
+      const on = (query?.filter as { scheduledDate?: string } | undefined)?.scheduledDate
+      return rows(all.filter((row) => !on || row.scheduledDate === on).slice(0, query?.pageSize ?? 25))
+    })
+    const user = userEvent.setup()
+    const { CallCenter } = await import('@/screens/call-center/CallCenter')
+    renderWithProviders(<CallCenter />, { role: 'callcenter' })
+    await user.type(screen.getByLabelText('Phone'), '0551234567')
+    await user.click(await screen.findByRole('button', { name: `Link customer: ${name}` }))
+
+    expect(await within(screen.getByRole('region', { name: 'Incoming call' })).findByText('08:15')).toBeInTheDocument()
+    /* And it can be linked, once, ahead of the later ones. */
+    const options = within(screen.getByLabelText('Appointment')).getAllByRole('option').map((o) => o.textContent ?? '')
+    expect(options.filter((o) => o.includes(today))).toHaveLength(1)
+    expect(options.findIndex((o) => o.includes(today))).toBeLessThan(options.findIndex((o) => o.includes('2099-01-01')))
   })
 
   it('shows a server field refusal inline, next to the field', async () => {
@@ -223,5 +333,61 @@ describe('CallCenter — live build', () => {
     const card = screen.getByText('Could not load the follow-up queue').closest('div')!.parentElement!
     await user.click(within(card).getByRole('button', { name: /retry|try again/i }))
     expect(await screen.findByText('No follow-ups due today')).toBeInTheDocument()
+  })
+
+  it('takes the caller, their number and their car to the booking, and keeps the call when it comes back', async () => {
+    live.isLive = true
+    live.api = { followUps: vi.fn().mockResolvedValue(queue([], { overdue: 0, total: 0 })) }
+    const caller = '01JCALLER00000000000000001'
+    const rows = (list: object[]) =>
+      ({ rows: list, page: { page: 1, pageSize: 20, total: list.length, totalPages: 1 } }) as never
+    vi.spyOn(repository.customers, 'list').mockResolvedValue(rows([{ _id: caller, name: 'Huda Salem' }]))
+    vi.spyOn(repository.vehicles, 'list').mockResolvedValue(rows([{ _id: '01JVEH', customerId: caller, make: 'Kia Rio', plate: 'RUH 7788' }]))
+    vi.spyOn(repository.appointments, 'list').mockResolvedValue(rows([]))
+    vi.spyOn(repository.jobs, 'list').mockResolvedValue(rows([]))
+    const create = vi.spyOn(repository.callLogs, 'create').mockResolvedValue(followUpRow({}))
+    const seen: { search: string; state: { call: Record<string, unknown> } }[] = []
+    function Booking() {
+      const at = useLocation()
+      seen.push(at as never)
+      return null
+    }
+    const { CallCenter } = await import('@/screens/call-center/CallCenter')
+    const pages = (
+      <Routes>
+        <Route path="/call-center" element={<CallCenter />} />
+        <Route path="/book-appointment" element={<Booking />} />
+      </Routes>
+    )
+    const user = userEvent.setup()
+    const { unmount } = renderWithProviders(pages, { role: 'callcenter', route: '/call-center' })
+    await user.type(screen.getByLabelText('Phone'), '0551234567')
+    await user.type(screen.getByLabelText('Notes'), 'Wants a service')
+    await user.click(await screen.findByRole('button', { name: 'Link customer: Huda Salem' }))
+    await screen.findByText('RUH 7788')
+    await user.click(screen.getByRole('button', { name: 'Book Appointment' }))
+
+    const query = new URLSearchParams(seen[0]!.search)
+    expect(Object.fromEntries(query)).toEqual({ customerId: caller, customerName: 'Huda Salem', plate: 'RUH 7788' })
+    /* The number travels with the page, never in its address. */
+    expect(seen[0]!.search).not.toContain('0551234567')
+    expect(seen[0]!.state.call).toMatchObject({ phone: '0551234567', notes: 'Wants a service', appointment: null })
+    unmount()
+
+    renderWithProviders(pages, {
+      role: 'callcenter',
+      route: '/call-center',
+      routerState: { call: { ...seen[0]!.state.call, appointment: { id: '01JAPPTNEW', label: '2031-02-03 10:00 AM' } } },
+    })
+    expect(screen.getByLabelText('Phone')).toHaveValue('0551234567')
+    expect(screen.getByLabelText('Appointment')).toHaveValue('01JAPPTNEW')
+    await user.click(screen.getByRole('button', { name: 'Log call' }))
+    await waitFor(() => expect(create).toHaveBeenCalledTimes(1))
+    expect(create.mock.calls[0]![0]).toMatchObject({
+      phone: '0551234567',
+      customerId: caller,
+      appointmentId: '01JAPPTNEW',
+      notes: 'Wants a service',
+    })
   })
 })

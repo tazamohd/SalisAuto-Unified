@@ -143,7 +143,6 @@ export type {
   DiagnosticsApi,
   EntityHistory,
   EstimateOtpApi,
-  FeedbackStar,
   FeedbackSummary,
   FinanceReportsApi,
   HistoryApi,
@@ -184,6 +183,7 @@ export * from './repository/apis-fleet-portal'
 export * from './repository/apis-customer'
 export * from './repository/apis-data-import'
 export * from './repository/apis-card-payments'
+export * from './repository/apis-card-accounts'
 export * from './repository/apis-customer-work'
 export * from './repository/apis-promotions'
 export * from './repository/apis-workshop-floor'

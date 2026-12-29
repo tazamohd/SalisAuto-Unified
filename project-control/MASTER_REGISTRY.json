@@ -1,44 +1,44 @@
 {
-  "generatedAt": "2026-12-27",
+  "generatedAt": "2026-12-29",
   "generator": "app/scripts/build-registry.mjs",
   "note": "Discovered from the repository. Never hand-edit; re-run the generator.",
   "totals": {
-    "capabilities": 474,
+    "capabilities": 475,
     "product": 406,
     "referenceOnly": 28,
     "externalDependency": 33,
-    "redirect": 7,
-    "rendered": 474,
+    "redirect": 8,
+    "rendered": 475,
     "placeholder": 0,
     "designedMobileOwed": 0,
     "untested": 0,
     "mockOnly": 0,
     "noBackend": 1,
-    "dataBacked": 361,
-    "e2eCovered": 474,
-    "contentAsserted": 474,
+    "dataBacked": 362,
+    "e2eCovered": 475,
+    "contentAsserted": 475,
     "renderedWithoutAssertion": 0,
-    "hasLoadingState": 351,
-    "hasErrorState": 344,
-    "hasEmptyState": 354,
+    "hasLoadingState": 352,
+    "hasErrorState": 345,
+    "hasEmptyState": 355,
     "hasSuccessState": 95,
-    "axeSwept": 474,
+    "axeSwept": 475,
     "successStateOwed": 0,
-    "tabletVerified": 474,
-    "arabicVerified": 474,
+    "tabletVerified": 475,
+    "arabicVerified": 475,
     "rtlHazards": 0,
     "goldenPaths": 23,
     "goldenPathsMeasured": true,
     "goldenPathsPassing": 23,
     "goldenPathsFailing": 0,
     "goldenPathsUnwritten": 0,
-    "crudCreate": 74,
-    "crudRead": 241,
+    "crudCreate": 75,
+    "crudRead": 242,
     "crudUpdate": 78,
     "crudDelete": 48,
     "unregisteredDesigns": 0,
     "orphanScreenFiles": 0,
-    "productionReady": 369
+    "productionReady": 368
   },
   "unregisteredDesigns": [],
   "orphanScreenFiles": [],
@@ -3113,6 +3113,7 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
+        "customers",
         "estimates",
         "estimates/:id/customer-sign",
         "estimates/:id/request-approval-otp",
@@ -3632,6 +3633,7 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
+        "customer-register",
         "customers"
       ],
       "crud": {
@@ -5132,6 +5134,79 @@
       "flags": []
     },
     {
+      "screenId": "D-HRReports",
+      "name": "HRReports",
+      "title": "HRReports",
+      "route": "/hr-reports",
+      "surface": "app",
+      "shell": "AppShell",
+      "module": "hr",
+      "permissions": [
+        "owner:vcedax",
+        "manager:vx",
+        "hr:vcedax",
+        "accountant:vx",
+        "superadmin:v",
+        "test:vcedax"
+      ],
+      "category": "PRODUCT",
+      "domain": "admin",
+      "owner": "—",
+      "source": [
+        "design"
+      ],
+      "designSource": null,
+      "designMobileSource": null,
+      "featureMapSource": null,
+      "mobileType": "B-responsive",
+      "purpose": "Headcount, payroll and recorded time",
+      "desktop": "DONE",
+      "tablet": "DONE",
+      "mobile": "DONE",
+      "responsive": "DONE",
+      "arabic": "VERIFIED",
+      "rtl": "VERIFIED",
+      "loadingState": "DONE",
+      "emptyState": "DONE",
+      "errorState": "DONE",
+      "successState": "N/A",
+      "accessibility": "DONE",
+      "dataBacked": true,
+      "dataSource": [
+        "employees",
+        "hr/reports/timesheet-summary",
+        "payrollRuns"
+      ],
+      "crud": {
+        "create": false,
+        "read": true,
+        "update": false,
+        "delete": false
+      },
+      "approval": false,
+      "export": false,
+      "print": false,
+      "notifications": false,
+      "audit": false,
+      "tests": {
+        "unit": false,
+        "component": true,
+        "integration": false,
+        "e2e": true
+      },
+      "e2eContent": true,
+      "visualTests": false,
+      "accessibilityTests": true,
+      "securityTests": false,
+      "performanceTest": false,
+      "inNav": true,
+      "status": "PRODUCTION_READY",
+      "blockers": [],
+      "dependencies": [],
+      "evidence": [],
+      "flags": []
+    },
+    {
       "screenId": "D-Index",
       "name": "Index",
       "title": "Index",
@@ -5879,7 +5954,7 @@
       "designMobileSource": "project/workshop-flow/JobCardDetail.Mobile.dc.html",
       "featureMapSource": null,
       "mobileType": "A-designed",
-      "purpose": "Alias for JobDetail",
+      "purpose": "Deep-dive on a single job card",
       "desktop": "DONE",
       "tablet": "DONE",
       "mobile": "DONE",
@@ -5904,7 +5979,7 @@
         "workshop/bays/board"
       ],
       "crud": {
-        "create": false,
+        "create": true,
         "read": true,
         "update": true,
         "delete": true
@@ -6004,86 +6079,6 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": true,
-      "status": "PRODUCTION_READY",
-      "blockers": [],
-      "dependencies": [],
-      "evidence": [],
-      "flags": []
-    },
-    {
-      "screenId": "D-JobDetail",
-      "name": "JobDetail",
-      "title": "JobDetail",
-      "route": "/job-detail",
-      "surface": "app",
-      "shell": "AppShell",
-      "module": "jobcards",
-      "permissions": [
-        "owner:vcedax",
-        "manager:vcedax",
-        "advisor:vcea",
-        "technician:ve",
-        "qc:va",
-        "parts:v",
-        "accountant:vx",
-        "frontdesk:vc",
-        "callcenter:v",
-        "superadmin:v",
-        "test:vcedax"
-      ],
-      "category": "PRODUCT",
-      "domain": "workshop",
-      "owner": "08",
-      "source": [
-        "design"
-      ],
-      "designSource": "project/JobDetail.dc.html",
-      "designMobileSource": "project/JobDetail.Mobile.dc.html",
-      "featureMapSource": null,
-      "mobileType": "A-designed",
-      "purpose": "Deep-dive on a single job",
-      "desktop": "DONE",
-      "tablet": "DONE",
-      "mobile": "DONE",
-      "responsive": "DONE",
-      "arabic": "VERIFIED",
-      "rtl": "VERIFIED",
-      "loadingState": "DONE",
-      "emptyState": "DONE",
-      "errorState": "DONE",
-      "successState": "DONE",
-      "accessibility": "DONE",
-      "dataBacked": true,
-      "dataSource": [
-        "inspectionMedia",
-        "invoices",
-        "jobs",
-        "jobs/:id/history",
-        "technicians"
-      ],
-      "crud": {
-        "create": true,
-        "read": true,
-        "update": true,
-        "delete": true
-      },
-      "approval": false,
-      "export": false,
-      "print": false,
-      "notifications": false,
-      "audit": false,
-      "tests": {
-        "unit": false,
-        "component": true,
-        "integration": false,
-        "e2e": true
-      },
-      "e2eContent": true,
-      "visualTests": false,
-      "accessibilityTests": true,
-      "securityTests": false,
-      "performanceTest": false,
-      "inNav": false,
       "status": "PRODUCTION_READY",
       "blockers": [],
       "dependencies": [],
@@ -7390,8 +7385,8 @@
       "dataSource": [
         "auth/me",
         "org-settings",
-        "org-settings/org",
-        "organization"
+        "organization",
+        "registration"
       ],
       "crud": {
         "create": false,
@@ -8398,7 +8393,8 @@
       "dataBacked": true,
       "dataSource": [
         "accountPayments",
-        "invoices"
+        "invoices",
+        "invoices/summary"
       ],
       "crud": {
         "create": false,
@@ -8613,7 +8609,7 @@
       ],
       "crud": {
         "create": false,
-        "read": false,
+        "read": true,
         "update": false,
         "delete": false
       },
@@ -13267,7 +13263,6 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "job-timer/current",
         "jobs"
       ],
       "crud": {
@@ -15374,6 +15369,7 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
+        "customers",
         "declinedJobs",
         "estimates",
         "invoices",
@@ -15455,6 +15451,7 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
+        "vehicle-register",
         "vehicles"
       ],
       "crud": {
@@ -18601,8 +18598,8 @@
       "purpose": "Routed with no session: reached from a link or a display, ungated by design.",
       "desktop": "DONE",
       "tablet": "DONE",
-      "mobile": "DONE",
-      "responsive": "DONE",
+      "mobile": "PARTIAL",
+      "responsive": "PARTIAL",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
@@ -18640,7 +18637,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "PRODUCTION_READY",
+      "status": "TESTED",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -19205,7 +19202,7 @@
       ],
       "crud": {
         "create": false,
-        "read": true,
+        "read": false,
         "update": false,
         "delete": false
       },
@@ -24540,7 +24537,6 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "job-timer/current",
         "jobs"
       ],
       "crud": {
@@ -27820,6 +27816,7 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
+        "employees",
         "leaveRequests"
       ],
       "crud": {
@@ -28353,14 +28350,11 @@
       "route": "/accounts-receivable",
       "surface": "app",
       "shell": "AppShell",
-      "module": "invoices",
+      "module": "accounting",
       "permissions": [
-        "owner:vcedax",
-        "manager:vceax",
-        "advisor:vc",
+        "owner:vax",
+        "manager:vx",
         "accountant:vcedax",
-        "frontdesk:vc",
-        "callcenter:v",
         "superadmin:v",
         "test:vcedax"
       ],
@@ -33861,6 +33855,90 @@
       "performanceTest": false,
       "inNav": false,
       "status": "PRODUCTION_READY",
+      "blockers": [],
+      "dependencies": [],
+      "evidence": [],
+      "flags": []
+    },
+    {
+      "screenId": "R-job-detail",
+      "name": "Job-Detail",
+      "title": "Job Detail",
+      "route": "/job-detail",
+      "surface": "app",
+      "shell": "AppShell",
+      "module": "jobcards",
+      "permissions": [
+        "owner:vcedax",
+        "manager:vcedax",
+        "advisor:vcea",
+        "technician:ve",
+        "qc:va",
+        "parts:v",
+        "accountant:vx",
+        "frontdesk:vc",
+        "callcenter:v",
+        "superadmin:v",
+        "test:vcedax"
+      ],
+      "category": "REDIRECT",
+      "domain": "workshop",
+      "owner": "08",
+      "source": [
+        "route-redirect"
+      ],
+      "designSource": null,
+      "designMobileSource": null,
+      "featureMapSource": null,
+      "mobileType": "A-designed",
+      "purpose": "Hands off to /job-card-detail.",
+      "desktop": "DONE",
+      "tablet": "DONE",
+      "mobile": "DONE",
+      "responsive": "DONE",
+      "arabic": "VERIFIED",
+      "rtl": "VERIFIED",
+      "loadingState": "DONE",
+      "emptyState": "DONE",
+      "errorState": "DONE",
+      "successState": "DONE",
+      "accessibility": "DONE",
+      "dataBacked": true,
+      "dataSource": [
+        "customers",
+        "estimates",
+        "inspectionFindings",
+        "invoiceLines",
+        "invoices",
+        "jobs",
+        "technicians",
+        "vehicles",
+        "workshop/bays/board"
+      ],
+      "crud": {
+        "create": true,
+        "read": true,
+        "update": true,
+        "delete": true
+      },
+      "approval": false,
+      "export": false,
+      "print": false,
+      "notifications": false,
+      "audit": false,
+      "tests": {
+        "unit": false,
+        "component": true,
+        "integration": false,
+        "e2e": true
+      },
+      "e2eContent": true,
+      "visualTests": false,
+      "accessibilityTests": true,
+      "securityTests": false,
+      "performanceTest": false,
+      "inNav": false,
+      "status": "REDIRECT",
       "blockers": [],
       "dependencies": [],
       "evidence": [],

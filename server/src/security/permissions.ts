@@ -17,8 +17,9 @@ import { fieldHidden } from '@salis/contract'
 import { checkSelfApproval } from '@salis/contract/rules'
 import { approvalRequired, forbidden } from '../http/errors'
 import type { Principal } from '../db/tenant'
-import { describeAction, granted, type GrantAction, type ModuleId } from './actions'
+import { granted, type GrantAction, type ModuleId } from './actions'
 import { approvalDecision, canApprove } from './approvals'
+import { grantRefused } from './grant-refusal'
 
 export { GRANT_ACTIONS, describeAction, granted, isGrantAction } from './actions'
 export type { GrantAction } from './actions'
@@ -41,7 +42,7 @@ export function requirePermission(
   action: GrantAction,
 ): void {
   if (!granted(module, action, principal.role, principal.permissionMatrix)) {
-    throw forbidden(`The ${principal.role} role may not ${describeAction(action)} ${module}.`)
+    throw grantRefused(principal.role, action, module)
   }
 }
 
@@ -79,7 +80,7 @@ export function requireStaticPermission(
   action: GrantAction,
 ): void {
   if (!granted(module, action, principal.role)) {
-    throw forbidden(`The ${principal.role} role may not ${describeAction(action)} ${module}.`)
+    throw grantRefused(principal.role, action, module)
   }
 }
 
@@ -97,9 +98,12 @@ export function requireApproval(
   const decision = approvalDecision(principal.role, amountHalalas, module, principal.permissionMatrix)
   if (decision.allowed) return
   if (decision.reason === 'authority') {
-    throw forbidden(decision.message ?? `The ${principal.role} role may not approve ${module}.`)
+    throw grantRefused(principal.role, 'a', module, decision.message)
   }
-  throw approvalRequired(decision.message ?? "That amount is above this role's approval ceiling.")
+  throw approvalRequired(
+    decision.message ?? "That amount is above this role's approval ceiling.",
+    decision.messages,
+  )
 }
 
 export function mayApprove(
@@ -126,18 +130,29 @@ export function requireDifferentApprover(
     actorUserId: principal.userId,
     submittedByUserId,
   })
-  if (failure) throw forbidden(failure.message, { en: failure.message, ar: SELF_APPROVAL_AR })
+  if (failure) throw forbidden({ en: failure.message, ar: SELF_APPROVAL_AR })
 }
 
 /** What decides whether a role is given a field: a named `FIELD_RULES` entry,
  *  or a grant the caller must hold in this organization's own matrix. */
 export type FieldGate =
-  | { ruleField: string; needs?: never }
-  | { needs: { module: ModuleId; action: GrantAction }; ruleField?: never }
+  | { ruleField: string; needs?: never; needsAny?: never }
+  | { needs: { module: ModuleId; action: GrantAction }; ruleField?: never; needsAny?: never }
+  /** Any one of these `module:action` grants is enough. */
+  | { needsAny: readonly `${ModuleId}:${GrantAction}`[]; ruleField?: never; needs?: never }
 
 export type RedactionRule = FieldGate & { rowKeys: readonly string[] }
 
+/** Whether the principal holds at least one of the `module:action` grants. */
+export function holdsAny(principal: Principal, grants: readonly `${ModuleId}:${GrantAction}`[]): boolean {
+  return grants.some((grant) => {
+    const [module, action] = grant.split(':') as [ModuleId, GrantAction]
+    return hasPermission(principal, module, action)
+  })
+}
+
 export function withheld(principal: Principal, gate: FieldGate): boolean {
+  if (gate.needsAny) return !holdsAny(principal, gate.needsAny)
   return gate.needs
     ? !hasPermission(principal, gate.needs.module, gate.needs.action)
     : fieldHidden(gate.ruleField, principal.role)

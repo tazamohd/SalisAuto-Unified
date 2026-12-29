@@ -1,4 +1,5 @@
-/** SMS and WhatsApp — Unifonic, Twilio and Msegat as the live providers, SMSGate
+/** SMS and WhatsApp — Unifonic, Twilio and Msegat as the live SMS providers (with
+ *  WhatsApp on Unifonic, and WhatsApp codes on Twilio beside any of them), SMSGate
  *  as a self-hosted test gateway, an honest mock, and a refusing default. Two consumers ride this module:
  *
  *   - **Campaign dispatch** (`routes/crm.ts`), through `MessagingTransport`.
@@ -32,11 +33,20 @@ import {
   smsKeysFor,
   twilioUsesApiKey,
   WHATSAPP_KEYS,
+  whatsappCodeKeysFor,
   type IntegrationConfig,
 } from './config'
 import { SMS_SEND_RETRY, callProvider, type FetchLike } from './http'
 import type { IntegrationStatus } from './config'
-import { renderOtpSms, whatsappLanguage, type Locale, type OtpPurpose } from './templates'
+import {
+  REGISTERED_CODE_MINUTES,
+  UnsendableText,
+  renderOtpSms,
+  whatsappLanguage,
+  type ApprovalTextValues,
+  type Locale,
+  type OtpPurpose,
+} from './templates'
 
 export type MessagingChannel = 'sms' | 'whatsapp'
 
@@ -102,6 +112,9 @@ export interface MessagingResult {
 export interface MessagingTransport {
   readonly name: string
   readonly configured: boolean
+  /** Outside production, how many numbers this transport may reach at all
+   *  (`test-recipients.ts`). Absent when it may reach any. */
+  readonly testRecipients?: number
   dispatch(message: MessagingDispatch): Promise<MessagingResult>
   /** Sends one appointment reminder. Optional so an existing transport that
    *  predates reminders keeps compiling; a transport without it is treated as
@@ -301,6 +314,11 @@ export interface UnifonicClient {
   sendSms(to: string, body: string): Promise<{ messageId: string | null }>
   sendWhatsAppTemplate(to: string, template: string, locale: Locale, params: string[]): Promise<{ messageId: string | null }>
   readonly whatsapp: boolean
+  /** How many numbers a client held to the test list may reach. */
+  readonly testRecipients?: number
+  /** Throws for a number that list does not name. Absent when any may be sent
+   *  to. The sends refuse it too; this is for asking before writing. */
+  assertRecipient?(to: string): void
   /** Present only when one-time codes go through a code-delivery service
    *  (Twilio Verify) instead of a plain SMS. */
   readonly verify?: CodeDelivery
@@ -395,6 +413,47 @@ interface TwilioMessageResponse {
   message?: string
 }
 
+/** Where a Twilio call goes and who is asking — shared by the SMS client and
+ *  the WhatsApp code client, which use the same account. */
+function twilioAccount(config: IntegrationConfig): { messagesUrl: string; authorization: string } {
+  const base = config.TWILIO_API_BASE.replace(/\/+$/, '')
+  const sid = config.TWILIO_ACCOUNT_SID.trim()
+  const [user, secret] = twilioUsesApiKey(config)
+    ? [config.TWILIO_API_KEY.trim(), config.TWILIO_API_SECRET.trim()]
+    : [sid, config.TWILIO_AUTH_TOKEN.trim()]
+  return {
+    messagesUrl: `${base}/2010-04-01/Accounts/${encodeURIComponent(sid)}/Messages.json`,
+    authorization: `Basic ${Buffer.from(`${user}:${secret}`).toString('base64')}`,
+  }
+}
+
+/** One `Messages.json` call. Twilio answers 201 with the message `sid`; a 2xx
+ *  without one is not a send we can name, so nothing is recorded as sent. */
+async function postTwilioMessage(
+  config: IntegrationConfig,
+  form: Record<string, string>,
+  fetchImpl: FetchLike,
+): Promise<{ messageId: string }> {
+  const { messagesUrl, authorization } = twilioAccount(config)
+  const { body: response } = await callProvider<TwilioMessageResponse>(
+    'Twilio',
+    {
+      method: 'POST',
+      url: messagesUrl,
+      headers: { authorization },
+      body: new URLSearchParams(form),
+      retry: SMS_SEND_RETRY,
+    },
+    fetchImpl,
+  )
+  if (!response?.sid) {
+    throw new ApiError('external_dependency_unavailable', 'Twilio answered without a message SID. No message is recorded as sent.', {
+      detail: { provider: 'twilio', upstream: response },
+    })
+  }
+  return { messageId: response.sid }
+}
+
 /** Twilio Programmable Messaging — `POST /2010-04-01/Accounts/{AccountSid}/
  *  Messages.json`, HTTP Basic auth, form-encoded `To` / `From` / `Body`.
  *  https://www.twilio.com/docs/messaging/api/message-resource
@@ -408,18 +467,13 @@ interface TwilioMessageResponse {
  *  The server still generates, hashes and checks every code itself; Twilio
  *  only carries the text, so the OTP rules are the same as on Unifonic.
  *
- *  SMS only: `whatsapp` is false, so a WhatsApp pick refuses with 503 and
- *  `GET /auth/providers` reports WhatsApp as unavailable. There is no
+ *  SMS only: `whatsapp` is false. WhatsApp one-time codes are a separate
+ *  client (`twilioWhatsAppCodes`) with its own selector. There is no
  *  delivery-report webhook yet, so a send stops at `sent` in the ledger. A
  *  trial account's own limits (verified recipients only) come back as
  *  Twilio's refusal — a 503, never a simulated delivery. */
 export function twilioClient(config: IntegrationConfig, fetchImpl: FetchLike = fetch): SmsClient {
-  const base = config.TWILIO_API_BASE.replace(/\/+$/, '')
-  const sid = config.TWILIO_ACCOUNT_SID.trim()
-  const [user, secret] = twilioUsesApiKey(config)
-    ? [config.TWILIO_API_KEY.trim(), config.TWILIO_API_SECRET.trim()]
-    : [sid, config.TWILIO_AUTH_TOKEN.trim()]
-  const authorization = `Basic ${Buffer.from(`${user}:${secret}`).toString('base64')}`
+  const { authorization } = twilioAccount(config)
   const verifyService = config.TWILIO_VERIFY_SERVICE_SID
   return {
     provider: 'twilio',
@@ -427,29 +481,47 @@ export function twilioClient(config: IntegrationConfig, fetchImpl: FetchLike = f
     ...(verifyService ? { verify: twilioVerify(config, verifyService, authorization, fetchImpl) } : {}),
     async sendSms(to, body) {
       /* `to` arrives normalised without the plus (`9665…`); Twilio wants E.164. */
-      const form = new URLSearchParams({ To: `+${to}`, From: config.TWILIO_FROM.trim(), Body: body })
-      const { body: response } = await callProvider<TwilioMessageResponse>(
-        'Twilio',
-        {
-          method: 'POST',
-          url: `${base}/2010-04-01/Accounts/${encodeURIComponent(sid)}/Messages.json`,
-          headers: { authorization },
-          body: form,
-          retry: SMS_SEND_RETRY,
-        },
-        fetchImpl,
-      )
-      /* Twilio answers 201 with the message `sid`. A 2xx without one is not a
-       * send we can name, so nothing is recorded as sent. */
-      if (!response?.sid) {
-        throw new ApiError('external_dependency_unavailable', 'Twilio answered without a message SID. No message is recorded as sent.', {
-          detail: { provider: 'twilio', upstream: response },
-        })
-      }
-      return { messageId: response.sid }
+      return postTwilioMessage(config, { To: `+${to}`, From: config.TWILIO_FROM.trim(), Body: body }, fetchImpl)
     },
     async sendWhatsAppTemplate() {
       throw new MessagingUnavailable(WHATSAPP_KEYS, 'WhatsApp through the Twilio SMS adapter')
+    },
+  }
+}
+
+/** A provider that carries one-time codes over WhatsApp on its own, beside
+ *  whichever client carries SMS. */
+export interface WhatsAppCodeClient {
+  readonly provider: 'twilio'
+  sendCode(to: string, code: string, locale: Locale): Promise<{ messageId: string }>
+}
+
+/** WhatsApp one-time codes through Twilio (`WHATSAPP_CODES_TRANSPORT=twilio`)
+ *  — the same Messages API as SMS, with `whatsapp:` addresses and an approved
+ *  `whatsapp/authentication` content template in place of a body.
+ *  https://www.twilio.com/docs/content/whatsappauthentication
+ *
+ *  Meta writes that template's words in every language and allows one
+ *  variable, the code. So it cannot say what the code is for, which is why
+ *  `createSmsSender` keeps estimate approvals on SMS.
+ *
+ *  An answer means Twilio accepted the message, not that WhatsApp delivered
+ *  it: a number with no WhatsApp account fails after this call, and with no
+ *  delivery-report webhook the ledger row stays at `sent`. */
+export function twilioWhatsAppCodes(config: IntegrationConfig, fetchImpl: FetchLike = fetch): WhatsAppCodeClient {
+  return {
+    provider: 'twilio',
+    async sendCode(to, code, locale) {
+      return postTwilioMessage(
+        config,
+        {
+          To: `whatsapp:+${to}`,
+          From: `whatsapp:${config.TWILIO_WHATSAPP_FROM}`,
+          ContentSid: locale === 'ar' ? config.TWILIO_WHATSAPP_OTP_CONTENT_SID_AR : config.TWILIO_WHATSAPP_OTP_CONTENT_SID_EN,
+          ContentVariables: JSON.stringify({ 1: code }),
+        },
+        fetchImpl,
+      )
     },
   }
 }
@@ -663,6 +735,8 @@ export interface SmsSender {
   /** Whether WhatsApp credentials are present, so a code can be sent there
    *  when the person picks it. */
   readonly whatsapp: boolean
+  /** `UnifonicClient.assertRecipient`. */
+  assertRecipient?(to: string): void
   /** `via` is the person's choice; absent, `channel` applies. Choosing
    *  WhatsApp with no WhatsApp credentials throws `MessagingUnavailable`
    *  naming them — it never quietly sends an SMS the person did not ask for. */
@@ -673,6 +747,8 @@ export interface SmsSender {
     locale: Locale
     ttlMinutes: number
     via?: MessagingChannel
+    /** What an `approval` code's text names; without it that text is refused. */
+    approval?: ApprovalTextValues
   }): Promise<void>
   /** An informational SMS — an approval-link reminder — through the same
    *  ledger (and so the same per-number budget) as the codes. Always plain SMS,
@@ -692,12 +768,40 @@ export interface SmsSender {
 const VERIFY_MEMORY_MS = 30 * 60_000
 const VERIFY_MEMORY_MAX = 10_000
 
+/** The registered text for a code, or a refusal saying why it cannot be sent.
+ *  Runs before the ledger, so a refused text costs the number none of its
+ *  hourly messages. */
+function codeText(purpose: OtpPurpose, code: string, ttlMinutes: number, approval?: ApprovalTextValues): string {
+  if (ttlMinutes !== REGISTERED_CODE_MINUTES) {
+    throw new ApiError(
+      'external_dependency_unavailable',
+      `The code was not sent: the registered SMS text says it is valid for ${REGISTERED_CODE_MINUTES} minutes, but OTP_TTL_MINUTES is ${ttlMinutes}.`,
+    )
+  }
+  try {
+    return renderOtpSms(purpose, code, approval)
+  } catch (error) {
+    if (error instanceof UnsendableText) throw new ApiError('external_dependency_unavailable', error.message)
+    throw error
+  }
+}
+
+/** The codes Twilio's WhatsApp template may carry by default. Meta fixes its
+ *  words, so it cannot say that a code approves paid work: an approval, and any
+ *  purpose not listed here, stays on SMS whatever `OTP_SMS_CHANNEL` says. */
+const FIXED_TEMPLATE_PURPOSES: ReadonlySet<OtpPurpose> = new Set<OtpPurpose>(['login', 'registration', 'verification'])
+
 export function createSmsSender(
   config: IntegrationConfig,
   client: UnifonicClient,
   ledger: MessageLedger,
+  /** Carries WhatsApp codes in place of the SMS client's own WhatsApp. */
+  whatsappCodes: WhatsAppCodeClient | null = null,
 ): SmsSender {
-  const fallback: MessagingChannel = config.OTP_SMS_CHANNEL === 'whatsapp' && client.whatsapp ? 'whatsapp' : 'sms'
+  /* With Twilio selected for codes, Unifonic's WhatsApp is not a fallback: a
+   * half-configured selection refuses and names its keys. */
+  const whatsapp = config.WHATSAPP_CODES_TRANSPORT === 'twilio' ? whatsappCodes !== null : client.whatsapp
+  const fallback: MessagingChannel = config.OTP_SMS_CHANNEL === 'whatsapp' && whatsapp ? 'whatsapp' : 'sms'
   const provider = client.provider ?? 'unifonic'
   /* recipient → the Verify verification its latest code went out as. */
   const pendingVerify = new Map<string, { messageId: string; at: number }>()
@@ -716,7 +820,8 @@ export function createSmsSender(
   return {
     provider,
     channel: fallback,
-    whatsapp: client.whatsapp,
+    whatsapp,
+    ...(client.assertRecipient ? { assertRecipient: client.assertRecipient } : {}),
     async confirmOtp(to) {
       const recipient = normalizeMsisdn(to)
       const entry = recipient ? pendingVerify.get(recipient) : undefined
@@ -725,14 +830,25 @@ export function createSmsSender(
       if (Date.now() - entry.at > VERIFY_MEMORY_MS) return
       await client.verify.approve(entry.messageId).catch(() => undefined)
     },
-    async sendOtp({ to, code, purpose, locale, ttlMinutes, via }) {
-      const channel = via ?? fallback
-      if (channel === 'whatsapp' && !client.whatsapp) {
-        throw new MessagingUnavailable(config.missing.whatsapp.length ? config.missing.whatsapp : WHATSAPP_KEYS, 'WhatsApp')
+    async sendOtp({ to, code, purpose, locale, ttlMinutes, via, approval }) {
+      const channel = via ?? (whatsappCodes && !FIXED_TEMPLATE_PURPOSES.has(purpose) ? 'sms' : fallback)
+      if (channel === 'whatsapp' && !whatsapp) {
+        throw new MessagingUnavailable(
+          config.missing.whatsappCodes.length ? config.missing.whatsappCodes : whatsappCodeKeysFor(config),
+          'WhatsApp',
+        )
       }
       const recipient = normalizeMsisdn(to)
       if (!recipient) throw new ApiError('bad_request', 'That is not a phone number a code can be sent to.', { field: 'destination' })
-      const id = await ledger.reserve({ channel, purpose: purpose === 'approval' ? 'approval' : 'otp', recipient, provider })
+      /* WhatsApp and Twilio Verify send their own registered template. */
+      const text = channel === 'sms' && !client.verify ? codeText(purpose, code, ttlMinutes, approval) : ''
+      const signsWork = purpose === 'approval' || purpose === 'repair_signoff'
+      const id = await ledger.reserve({
+        channel,
+        purpose: signsWork ? 'approval' : 'otp',
+        recipient,
+        provider: channel === 'whatsapp' && whatsappCodes ? whatsappCodes.provider : provider,
+      })
       /* A resend: end the number's pending Verify session first, or Twilio
        * would text its old code again. A failed cancel (already expired or
        * approved) does not stop the new send. */
@@ -744,10 +860,12 @@ export function createSmsSender(
       try {
         const sent =
           channel === 'whatsapp'
-            ? await client.sendWhatsAppTemplate(recipient, config.WHATSAPP_OTP_TEMPLATE, locale, [code])
+            ? whatsappCodes
+              ? await whatsappCodes.sendCode(recipient, code, locale)
+              : await client.sendWhatsAppTemplate(recipient, config.WHATSAPP_OTP_TEMPLATE, locale, [code])
             : client.verify
               ? await client.verify.send(recipient, code, locale)
-              : await client.sendSms(recipient, renderOtpSms(purpose, locale, code, ttlMinutes))
+              : await client.sendSms(recipient, text)
         await ledger.markSent(id, sent.messageId)
         if (channel === 'sms' && client.verify && sent.messageId) remember(recipient, sent.messageId)
       } catch (error) {
@@ -817,6 +935,7 @@ export function unifonicMessagingTransport(
   return {
     name: provider,
     configured: true,
+    ...(client.testRecipients === undefined ? {} : { testRecipients: client.testRecipients }),
     async dispatch(message) {
       if (message.kind === 'message') return sendOne(message)
       const recipients = message.recipients ?? []
@@ -873,6 +992,23 @@ export function unifonicMessagingTransport(
   }
 }
 
+/** Test-only SMS transports cannot run where real customers are, the same
+ *  rule the mock payment gateway follows (`assertPaymentGatewayAllowed`).
+ *  `smsgate` texts from a staff phone's SIM with no approved sender name;
+ *  `mock` talks to no provider and reports mock results, which in a live
+ *  deployment would look as if messages had been accepted. */
+export function assertMessagingTransportAllowed(
+  config: Pick<IntegrationConfig, 'MESSAGING_TRANSPORT'>,
+  appEnv: string,
+): void {
+  if (config.MESSAGING_TRANSPORT !== 'mock' && config.MESSAGING_TRANSPORT !== 'smsgate') return
+  if (appEnv !== 'production' && appEnv !== 'delivery') return
+  throw new Error(
+    `MESSAGING_TRANSPORT=${config.MESSAGING_TRANSPORT} is a test-only transport and cannot run with APP_ENV=${appEnv}. ` +
+      'Set MESSAGING_TRANSPORT to a live provider (unifonic, twilio or msegat) or leave it unset.',
+  )
+}
+
 export function messagingTransportFor(
   config: IntegrationConfig,
   live?: { client: UnifonicClient; ledger: MessageLedger },
@@ -895,29 +1031,46 @@ export function messagingTransportFor(
   }
 }
 
+/** Who a live provider may message here, in words an owner can check before
+ *  sending. `testRecipients` is absent only on an unguarded client, which
+ *  `recipientPolicyFor` gives to production alone. */
+export function recipientScope(testRecipients: number | undefined): string {
+  return testRecipients === undefined
+    ? 'recipients: unrestricted (production)'
+    : `recipients: restricted to ${testRecipients} listed number${testRecipients === 1 ? '' : 's'} (MESSAGING_TEST_RECIPIENTS)`
+}
+
 export function messagingStatus(config: IntegrationConfig, transport: MessagingTransport): IntegrationStatus {
   const twilio = config.MESSAGING_TRANSPORT === 'twilio'
   const msegat = config.MESSAGING_TRANSPORT === 'msegat'
   const smsgate = config.MESSAGING_TRANSPORT === 'smsgate'
+  /* The clause about WhatsApp for a provider whose own client has none. */
+  const whatsappClause = config.twilioWhatsappConfigured
+    ? 'WhatsApp for codes only, through Twilio'
+    : config.WHATSAPP_CODES_TRANSPORT === 'twilio'
+      ? `WhatsApp codes selected but ${config.missing.whatsappCodes.join(', ')} missing`
+      : 'no WhatsApp'
+  const recipients = transport.configured && transport.name !== 'mock' ? `; ${recipientScope(transport.testRecipients)}` : ''
   return {
     id: 'messaging',
     configured: transport.configured,
     requires: smsKeysFor(config),
     state:
-      transport.name === 'unifonic'
-        ? `live: Unifonic SMS${config.whatsappConfigured ? ' and WhatsApp' : ' (WhatsApp not configured)'}; ` +
+      (transport.name === 'unifonic'
+        ? `live: Unifonic SMS${config.whatsappConfigured ? ' and WhatsApp' : ' (WhatsApp not configured)'}` +
+          `${config.WHATSAPP_CODES_TRANSPORT === 'twilio' ? ` (${whatsappClause})` : ''}; ` +
           `${config.MESSAGING_PER_NUMBER_PER_HOUR} messages per number per hour`
         : transport.name === 'twilio'
-          ? `live: Twilio SMS${config.TWILIO_VERIFY_SERVICE_SID ? ', one-time codes through Twilio Verify' : ''} (no WhatsApp, no delivery reports); ${config.MESSAGING_PER_NUMBER_PER_HOUR} messages per number per hour`
+          ? `live: Twilio SMS${config.TWILIO_VERIFY_SERVICE_SID ? ', one-time codes through Twilio Verify' : ''} (${whatsappClause}, no delivery reports); ${config.MESSAGING_PER_NUMBER_PER_HOUR} messages per number per hour`
           : transport.name === 'msegat'
-            ? `live: Msegat SMS (no WhatsApp, no delivery reports); ${config.MESSAGING_PER_NUMBER_PER_HOUR} messages per number per hour`
+            ? `live: Msegat SMS (${whatsappClause}, no delivery reports); ${config.MESSAGING_PER_NUMBER_PER_HOUR} messages per number per hour`
             : transport.name === 'smsgate'
-              ? `live test gateway: SMSGate texts from a team Android phone's SIM (not a provider, no approved sender name, no WhatsApp, no delivery reports); ${config.MESSAGING_PER_NUMBER_PER_HOUR} messages per number per hour`
+              ? `live test gateway: SMSGate texts from a team Android phone's SIM (not a provider, no approved sender name, ${whatsappClause}, no delivery reports); ${config.MESSAGING_PER_NUMBER_PER_HOUR} messages per number per hour`
               : transport.name === 'mock'
                 ? 'mock transport: dispatch accepted deterministically, no provider is called'
                 : config.MESSAGING_TRANSPORT === 'unifonic' || twilio || msegat || smsgate
                   ? `unconfigured: MESSAGING_TRANSPORT=${config.MESSAGING_TRANSPORT} but ${config.missing.messaging.join(', ')} missing`
-                  : 'unconfigured: campaign, automation and reminder dispatch refuse with 503 until a provider is deployed',
+                  : 'unconfigured: campaign, automation and reminder dispatch refuse with 503 until a provider is deployed') + recipients,
     dependency: twilio
       ? 'SMS provider (Twilio)'
       : msegat

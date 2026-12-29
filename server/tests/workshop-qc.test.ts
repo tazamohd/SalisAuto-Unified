@@ -22,6 +22,7 @@ import { buildApp } from '../src/app'
 import { createDb, type DbHandle } from '../src/db/client'
 import type { Env } from '../src/env'
 import { resetDatabase, SEED, presetOrgDecisions } from './harness'
+import { recordBefore } from './stage-records'
 
 let app: FastifyInstance
 let handle: DbHandle
@@ -85,7 +86,10 @@ async function freshJob(code: string, stage = 'checkin'): Promise<string> {
 /** Manager-driven legs to qc; the QC gate itself is what each test varies. */
 async function driveToQc(jobId: string, driver: string): Promise<void> {
   for (const stage of ['inspection', 'estimate', 'repair', 'qc'] as const) {
-    const response = await post(`/jobs/${jobId}/transition`, driver, { to: stage })
+    const response = await post(`/jobs/${jobId}/transition`, driver, {
+      to: stage,
+      ...(await recordBefore(app, driver, jobId, stage)),
+    })
     expect(response.statusCode, `${stage}: ${response.body}`).toBe(200)
   }
 }

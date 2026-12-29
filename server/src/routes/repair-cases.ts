@@ -201,7 +201,7 @@ export function registerRepairCaseRoutes(app: FastifyInstance, deps: RepairCaseR
     reply: FastifyReply,
     stage: 'verify' | 'completion',
     purpose: OtpPurpose,
-    smsPurpose: 'verification' | 'approval',
+    smsPurpose: 'repair_consent' | 'repair_signoff',
   ) {
     const principal = principalOf(request)
     const { id } = request.params as { id: string }
@@ -211,8 +211,8 @@ export function registerRepairCaseRoutes(app: FastifyInstance, deps: RepairCaseR
         return { id: row.id, holderPhone: row.holderPhone }
       })
       /* Refuse before the row exists: a committed challenge starts the
-       * resend cooldown, so an unconfigured transport must not leave one. */
-      assertCanDeliver(app.auth.transport, 'sms')
+       * resend cooldown, so a refusal known in advance must not leave one. */
+      assertCanDeliver(app.auth.transport, 'sms', found.holderPhone)
       const challenge = await issueBoundChallengeOnAuthPlane(
         deps.db,
         {
@@ -288,7 +288,7 @@ export function registerRepairCaseRoutes(app: FastifyInstance, deps: RepairCaseR
 
   app.post('/repair-cases/:id/consent-otp/request', async (request, reply) => {
     requirePermission(principalOf(request), MODULE, 'e')
-    return sendOtp(request, reply, 'verify', 'repair_case_consent', 'verification')
+    return sendOtp(request, reply, 'verify', 'repair_case_consent', 'repair_consent')
   })
 
   app.post('/repair-cases/:id/consent-otp/verify', async (request, reply) => {
@@ -460,7 +460,7 @@ export function registerRepairCaseRoutes(app: FastifyInstance, deps: RepairCaseR
    * (`repair_case_signoff`), so a consent code cannot be spent as a sign-off. */
   app.post('/repair-cases/:id/signoff-otp/request', async (request, reply) => {
     requirePermission(principalOf(request), MODULE, 'e')
-    return sendOtp(request, reply, 'completion', 'repair_case_signoff', 'approval')
+    return sendOtp(request, reply, 'completion', 'repair_case_signoff', 'repair_signoff')
   })
 
   app.post('/repair-cases/:id/signoff', async (request, reply) => {

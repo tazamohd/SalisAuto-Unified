@@ -57,6 +57,7 @@
 import type { FastifyInstance } from 'fastify'
 import { withTenant } from '../db/tenant'
 import { forbidden } from '../http/errors'
+import { STAFF_VIEW_ONLY } from '../http/refusals'
 import { metaOf, principalOf } from '../http/context'
 import { requirePermission } from '../security/permissions'
 import type { RouteDeps } from './collections'
@@ -69,7 +70,7 @@ import * as reorder from '../modules/reorder/reorder.service'
  *  scope. Refused outright rather than left to row narrowing. */
 function requireStaff(principal: { scope: string }): void {
   if (principal.scope === 'external' || principal.scope === 'self') {
-    throw forbidden('This view is for workshop staff.')
+    throw forbidden(STAFF_VIEW_ONLY)
   }
 }
 

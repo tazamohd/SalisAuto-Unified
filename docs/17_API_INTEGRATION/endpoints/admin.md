@@ -10,7 +10,7 @@
 
 # API — admin
 
-**Status:** GENERATED · **Sources as of:** 2026-12-26 · 85 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-12-28 · 86 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -20,7 +20,7 @@
 | DELETE | `/api/v1/admin/feature-flags/:key` | admin:d | token | — | — | 1 | `server/src/routes/feature-flags.ts` |
 | PUT | `/api/v1/admin/feature-flags/:key` | admin:e | token | — | — | 1 | `server/src/routes/feature-flags.ts` |
 | GET | `/api/v1/admin/rbac-matrix` | admin:v | token | — | — | 1 | `server/src/routes/rbac-matrix.ts` |
-| POST | `/api/v1/admin/rbac-matrix` | admin:c | token | — | — | 1 | `server/src/routes/rbac-matrix.ts` |
+| POST | `/api/v1/admin/rbac-matrix` | admin:c | token | — | — | 3 | `server/src/routes/rbac-matrix.ts` |
 | GET | `/api/v1/admin/rbac-matrix/:id/history` | admin:v | token | — | — | 1 | `server/src/routes/history.ts` |
 | GET | `/api/v1/admin/rbac-matrix/:module` | admin:v | token | — | — | 1 | `server/src/routes/rbac-matrix.ts` |
 | DELETE | `/api/v1/admin/rbac-matrix/:module/:role` | admin:d | token | — | — | 3 | `server/src/routes/rbac-matrix.ts` |
@@ -31,7 +31,7 @@
 | GET | `/api/v1/admin/sso` | admin:v | token | — | — | 1 | `server/src/auth/factor-routes.ts` |
 | PUT | `/api/v1/admin/sso` | admin:e | token | — | — | 2 | `server/src/auth/factor-routes.ts` |
 | GET | `/api/v1/admin/staff` | admin:v | token | — | — | 3 | `server/src/auth/routes.ts` |
-| POST | `/api/v1/admin/staff` | admin:c | token | — | — | 13 | `server/src/auth/routes.ts` |
+| POST | `/api/v1/admin/staff` | admin:c | token | — | — | 14 | `server/src/auth/routes.ts` |
 | PATCH | `/api/v1/admin/staff/:id/expiry` | admin:e | token | — | — | 1 | `server/src/auth/routes.ts` |
 | POST | `/api/v1/admin/staff/:id/reset-password` | admin:e | token | — | — | 3 | `server/src/auth/routes.ts` |
 | GET | `/api/v1/admin/user-access-grants` | admin:v | token | — | — | 1 | `server/src/routes/access-policy.ts` |
@@ -41,7 +41,8 @@
 | GET | `/api/v1/brand-profile` | admin:v | token | — | — | 1 | `server/src/routes/brand-profile.ts` |
 | PUT | `/api/v1/brand-profile` | admin:e | token | — | — | 1 | `server/src/routes/brand-profile.ts` |
 | PUT | `/api/v1/brand-profile/branches/:branchId` | admin:e | token | — | — | 1 | `server/src/routes/brand-profile.ts` |
-| POST | `/api/v1/data-import/:entity` | admin:c | token | — | — | 2 | `server/src/routes/data-import.ts` |
+| GET | `/api/v1/branded-documents` | admin:v | token | — | — | 2 | `server/src/routes/branded-documents.ts` |
+| POST | `/api/v1/data-import/:entity` | admin:c | token | — | — | 4 | `server/src/routes/data-import.ts` |
 | GET | `/api/v1/document-templates` | admin:? | token | `documentTemplates` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/document-templates` | admin:? | token | `documentTemplates` | — | 3 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | DELETE | `/api/v1/document-templates/:id` | admin:? | token | `documentTemplates` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
@@ -98,7 +99,7 @@
 | POST | `/api/v1/zatca/onboarding/csr` | admin:e | token | — | — | 5 | `server/src/routes/zatca.ts` |
 | POST | `/api/v1/zatca/onboarding/production-csid` | admin:e | token | — | — | 4 | `server/src/routes/zatca.ts` |
 | POST | `/api/v1/zatca/onboarding/revoke` | admin:e | token | — | — | 2 | `server/src/routes/zatca.ts` |
-| GET | `/api/v1/zatca/status` | admin:v | token | — | — | 5 | `server/src/routes/zatca.ts` |
+| GET | `/api/v1/zatca/status` | admin:v | token | — | — | 6 | `server/src/routes/zatca.ts` |
 
 ## Query contract for generated collection routes
 

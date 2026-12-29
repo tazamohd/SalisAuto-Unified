@@ -2,19 +2,73 @@
  *
  *  Part of `COLLECTIONS` (`registry/collections.ts`), which spreads these in
  *  place, so the order below is the order of the final list. */
-import { isCorporateCustomerKind } from '@salis/contract'
+import { invoiceHoldsJobCard, isCorporateCustomerKind } from '@salis/contract'
+import { isInvoiceOverdue } from '@salis/contract/rules'
 import { inArray } from 'drizzle-orm'
 import * as s from '../../db/schema'
+import { dayInZone, orgTimeZoneForCaller, scopeOf } from '../../db/org-timezone'
 import { zatcaShareable as zatcaQrVisible } from '../../zatca/share'
 import { NO_MOVE, moveFactsOf, type MoveFacts } from '../../accounting/document-postings'
 import { count, dateGB, dateUS, meta, sarNumber, sarString } from '../../present'
 import { matchedPaymentsOf, type MatchedPayment } from './payments'
-import { define, type CollectionDef } from '../types'
+import type { Tx } from '../../db/tenant'
+import { define, type CollectionDef, type DbRow } from '../types'
 
 /** A corporate, insurer or fleet customer an invoice is open on (finance F1-07, D1). */
 interface AccountCustomer {
   name: string
   nameAr: string | null
+}
+
+/** The reasons stored with a rejection (`zatca_messages`), and only those: a
+ *  cleared invoice's warnings are not a refusal. */
+function rejectionReasons(row: DbRow): string[] {
+  if (row.zatcaStatus !== 'rejected') return []
+  const errors = (row.zatcaMessages as { errors?: unknown } | null)?.errors
+  return Array.isArray(errors) ? errors.filter((e): e is string => typeof e === 'string') : []
+}
+
+/** What a page of invoices needs beyond its own rows: today on the
+ *  organization's calendar, for the one overdue rule, and the code of the
+ *  invoice each flagged duplicate repeats (`drizzle/0184`). A platform operator's
+ *  page holds several organizations, so each row is judged by its own.
+ *
+ *  A duplicate is reported only while both it and the kept invoice still bill
+ *  the job, and only to staff: to the customer it is one more bill, and why the
+ *  workshop raised it twice is the workshop's business. ZATCA's reasons for a
+ *  rejection stay with staff for the same reason. */
+async function lateAndDuplicateFacts(
+  tx: Tx,
+  rows: readonly DbRow[],
+): Promise<(row: DbRow) => { overdue: boolean; duplicateOfCode: string | null; zatcaErrors: string[] }> {
+  if (rows.length === 0) return () => ({ overdue: false, duplicateOfCode: null, zatcaErrors: [] })
+  const scope = await scopeOf(tx)
+  const now = new Date()
+  const todayOf = new Map<string, string>()
+  for (const orgId of new Set(rows.map((row) => String(row.orgId)))) {
+    todayOf.set(orgId, dayInZone(await orgTimeZoneForCaller(tx, { orgId, scope }), now))
+  }
+
+  const live = scope === 'self' ? [] : rows.filter((row) => row.jobCardDuplicateOf && invoiceHoldsJobCard(String(row.status)))
+  const keptIds = [...new Set(live.map((row) => String(row.jobCardDuplicateOf)))]
+  const kept = keptIds.length
+    ? await tx
+        .select({ id: s.invoices.id, code: s.invoices.code, status: s.invoices.status })
+        .from(s.invoices)
+        .where(inArray(s.invoices.id, keptIds))
+    : []
+  const keptCode = new Map(kept.filter((row) => invoiceHoldsJobCard(row.status)).map((row) => [row.id, row.code]))
+  const flagged = new Set(live.map((row) => row.id))
+
+  return (row) => ({
+    overdue: isInvoiceOverdue({
+      dueDate: typeof row.dueDate === 'string' ? row.dueDate : null,
+      status: String(row.status),
+      today: todayOf.get(String(row.orgId))!,
+    }),
+    duplicateOfCode: flagged.has(row.id) ? (keptCode.get(String(row.jobCardDuplicateOf)) ?? null) : null,
+    zatcaErrors: scope === 'self' ? [] : rejectionReasons(row),
+  })
 }
 
 export const INVOICING_COLLECTIONS: readonly CollectionDef[] = [
@@ -59,10 +113,12 @@ export const INVOICING_COLLECTIONS: readonly CollectionDef[] = [
               .map((p) => [String(p.customerId), { name: p.name, nameAr: p.nameAr ?? null }] as const)
           : [],
       )
+      const lateAndDuplicate = await lateAndDuplicateFacts(tx, rows)
       return rows.map((row) => {
         const move = facts.get(String(row.id)) ?? NO_MOVE
         return {
           ...row,
+          ...lateAndDuplicate(row),
           move,
           matchedPayments: move.moveId ? (matched.get(move.moveId) ?? []) : [],
           onAccountCustomer: typeof row.customerId === 'string' ? (accountCustomers.get(row.customerId) ?? null) : null,
@@ -98,6 +154,8 @@ export const INVOICING_COLLECTIONS: readonly CollectionDef[] = [
        *  about a date, and the date has to be on the wire as a date. */
       dueDate: row.dueDate,
       status: row.status,
+      overdue: (row as { overdue?: boolean }).overdue ?? row.status === 'overdue',
+      duplicateOf: (row as { duplicateOfCode?: string | null }).duplicateOfCode ?? null,
       subtotalHalalas: count(row.subtotalHalalas),
       taxHalalas: count(row.taxHalalas),
       discountHalalas: count(row.discountHalalas),
@@ -105,16 +163,20 @@ export const INVOICING_COLLECTIONS: readonly CollectionDef[] = [
       paidHalalas: count(row.paidHalalas),
       /* Issued credit notes (`drizzle/0032`): the total credited, and the part
        * of it that reduced the receivable. The balance is net of the latter —
-       * the rest of a credit was already paid and is refundable instead. */
+       * the rest of a credit was already paid and is refundable instead. A
+       * cancelled invoice is owed by nobody, whatever its total was. */
       creditedHalalas: count(row.creditedHalalas),
       creditAppliedHalalas: count(row.creditAppliedHalalas),
       balanceHalalas:
-        count(row.totalHalalas) - count(row.paidHalalas) - count(row.creditAppliedHalalas),
+        row.status === 'cancelled'
+          ? 0
+          : count(row.totalHalalas) - count(row.paidHalalas) - count(row.creditAppliedHalalas),
       issuedAt: row.issuedAt ? new Date(row.issuedAt).toISOString() : null,
       /* ZATCA Phase 2: a standard invoice is not shareable until cleared, so
        * its QR is withheld while it is pending clearance or was rejected. */
       qrCode: zatcaQrVisible(row) ? row.qrCode : null,
       zatcaStatus: row.zatcaStatus ?? null,
+      zatcaErrors: (row as { zatcaErrors?: string[] }).zatcaErrors ?? [],
       zatcaProfile: row.zatcaProfile ?? null,
       zatcaUuid: row.zatcaUuid ?? null,
       icv: row.icv ?? null,
@@ -128,6 +190,7 @@ export const INVOICING_COLLECTIONS: readonly CollectionDef[] = [
        * `POST /invoices/:id/issue` is what captures it, from the organization,
        * onto the row. */
       buyerVatNumber: row.buyerVatNumber ?? null,
+      buyerAddress: row.buyerAddress ?? null,
       sellerVatNumber: row.sellerVatNumber ?? null,
     }),
   }),

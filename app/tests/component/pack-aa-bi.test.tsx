@@ -303,25 +303,25 @@ describe('live BI screens', () => {
     expect(screen.getAllByText('Net profit')).toHaveLength(2)
   })
 
-  it('the KPI Dashboard shows a configured target, and names the decision for the rest', async () => {
+  it('the KPI Dashboard shows a configured target, and says plainly which have none', async () => {
     live.bi = biApi()
     const { KPIDashboard } = await import('@/screens/bi/KPIDashboard')
     renderWithProviders(<KPIDashboard />, { role: 'owner' })
     expect(await screen.findByText('5,000.00 SAR')).toBeInTheDocument()
     expect(screen.getAllByText('Target not configured').length).toBe(2)
-    expect(screen.getByText('(D-011)')).toBeInTheDocument()
-    expect(screen.getByText('D-011, D-012')).toBeInTheDocument()
+    /* Our own decision numbers mean nothing to a workshop. */
+    expect(screen.queryByText(/D-0\d\d/)).toBeNull()
     /* An average over no invoices is a dash, not 0.00 SAR. */
     expect(screen.getByText('—')).toBeInTheDocument()
   })
 
-  it('Customer LTV Analysis calls the figure value to date and labels nobody lapsing without D-017', async () => {
+  it('Customer LTV Analysis calls the figure value to date and labels nobody lapsing while the window is unset', async () => {
     live.bi = biApi()
     const { CustomerLtvAnalysis } = await import('@/screens/crm/CustomerLtvAnalysis')
     renderWithProviders(<CustomerLtvAnalysis />, { role: 'owner' })
     expect(await screen.findByText('Value to date, not a forecast')).toBeInTheDocument()
     expect(screen.getByText('Lapsing customers are not identified')).toBeInTheDocument()
-    expect(screen.getByText('(D-017)')).toBeInTheDocument()
+    expect(screen.queryByText(/D-0\d\d/)).toBeNull()
     expect(screen.getByText('20,000.00 SAR')).toBeInTheDocument()
     expect(screen.getByText('Ahmed Al-Rashid')).toBeInTheDocument()
   })
@@ -375,7 +375,7 @@ describe('live BI screens', () => {
     expect(screen.getByText('Invoices, subtotal')).toBeInTheDocument()
   })
 
-  it('Customer LTV Analysis states what a conversion is, and names D-018 while the window is unset', async () => {
+  it('Customer LTV Analysis states what a conversion is, and says so while the window is unset', async () => {
     live.bi = biApi()
     const { CustomerLtvAnalysis } = await import('@/screens/crm/CustomerLtvAnalysis')
     renderWithProviders(<CustomerLtvAnalysis />, { role: 'owner' })
@@ -386,7 +386,7 @@ describe('live BI screens', () => {
         'A customer counts as converted when a further job card — one opened strictly after the first — was opened within the return window below.',
       ),
     ).toBeInTheDocument()
-    expect(screen.getByText('(D-018)')).toBeInTheDocument()
+    expect(screen.queryByText(/D-0\d\d/)).toBeNull()
     /* No window, so no rate: a dash, not a zero. */
     expect(screen.getByText('No return window is configured')).toBeInTheDocument()
     expect(screen.getAllByText('2026-05').length).toBeGreaterThan(0)

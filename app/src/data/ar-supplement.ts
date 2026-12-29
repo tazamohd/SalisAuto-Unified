@@ -1,4 +1,23 @@
 export const AR_SUPPLEMENT: Record<string, string> = {
+  // ── Cash below zero, and reversing a manual entry (FI6, 2026-12) ────────────
+  "Accounts this entry takes below zero": "حسابات ينزل بها هذا القيد إلى ما دون الصفر",
+  "The balance now could not be read.": "تعذّرت قراءة الرصيد الحالي.",
+  "Balance now": "الرصيد الآن",
+  "Balance after": "الرصيد بعد القيد",
+  "Reverse this entry?": "عكس هذا القيد؟",
+  "A new entry is posted with every debit and credit swapped. This one stays in the ledger as it is.": "يُرحَّل قيد جديد يتبدّل فيه كل مدين ودائن. ويبقى هذا القيد في الدفتر كما هو.",
+  "The entry could not be reversed.": "تعذّر عكس القيد.",
+  "The entry's lines could not be read.": "تعذّرت قراءة سطور القيد.",
+
+  // ── A past due date, before an invoice is issued (FI14, 2026-12) ────────────
+  "The due date has passed": "انقضى تاريخ الاستحقاق",
+  "This invoice was due on {date}. Choose a new due date to issue it.": "كان استحقاق هذه الفاتورة في {date}. اختر تاريخ استحقاق جديدًا لإصدارها.",
+  "Issue with the new date": "إصدار بالتاريخ الجديد",
+  "Choose today or a later date.": "اختر تاريخ اليوم أو تاريخًا لاحقًا.",
+  "The new due date is saved on the draft.": "حُفظ تاريخ الاستحقاق الجديد في المسودة.",
+  "This due date has passed.": "انقضى تاريخ الاستحقاق هذا.",
+
+
   // ── CR number at sign-up (2026-12) ──────────────────────────────────────────
   "Optional. Checked now, and filled in on your business registration.": "اختياري. يُتحقق منه الآن ويُعبَّأ تلقائيًا في تسجيل نشاطك التجاري.",
   "The commercial registration number is 10 digits.": "رقم السجل التجاري مكوّن من 10 أرقام.",
@@ -14,6 +33,17 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "Your decision has been sent to the workshop. Nothing has been charged.": "أُرسل قرارك إلى الورشة. لم يتم تحصيل أي مبلغ.",
   "Signing confirms you authorise the ticked work at the price shown.": "التوقيع يؤكد موافقتك على الأعمال المحددة بالسعر المعروض.",
   "Approve {accepted} of {total}": "اعتماد {accepted} من أصل {total}",
+
+  // ── Approval link by SMS (RA6, 2026-12) ─────────────────────────────────────
+  // Where the link is about to go, the two ways left with no messaging, and
+  // what a draft became when its link could not be created.
+  "Goes by {channel} to the number ending in {digits}.": "يُرسل عبر {channel} إلى الرقم المنتهي بـ {digits}.",
+  "Goes by {channel} to the number on the customer’s record.": "يُرسل عبر {channel} إلى الرقم المسجل في ملف العميل.",
+  "Messages are not connected on this server. Copy the link and send it yourself, or sign on the customer’s behalf.": "خدمة الرسائل غير مرتبطة على هذا الخادم. انسخ الرابط وأرسله بنفسك، أو وقّع نيابةً عن العميل.",
+  "Link created": "أُنشئ الرابط",
+  "The estimate is marked as sent, but the customer has no link yet. Try again.": "عرض السعر مُعلَّم كمُرسل، لكن لم يصل العميل رابط بعد. حاول مرة أخرى.",
+  "The estimate is still a draft. Nothing was sent.": "ما زال عرض السعر مسودة. لم يُرسل شيء.",
+  "The estimate may already be marked as sent. Reload the page to check.": "ربما أصبح عرض السعر مُعلَّمًا كمُرسل. أعد تحميل الصفحة للتأكد.",
 
   // ── Approval-link retry (FIX-011, 2026-12) ──────────────────────────────────
   // Shown beside Try again after a failed send: a new link replaces the old.
@@ -100,6 +130,7 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "The recorded VAT registration number is a published sample or demo number, not a real registration.": "رقم التسجيل الضريبي المسجّل رقم نموذجي منشور أو تجريبي، وليس تسجيلًا حقيقيًا.",
   "No commercial registration number is recorded for this organization.": "لا يوجد رقم سجل تجاري مسجّل لهذه المنشأة.",
   "The recorded commercial registration number is not 10 digits.": "رقم السجل التجاري المسجّل ليس 10 أرقام.",
+  "The recorded commercial registration number is a placeholder (0000000000), not a real registration.": "رقم السجل التجاري المسجّل رقم افتراضي (0000000000)، وليس تسجيلًا حقيقيًا.",
 
   // ── Estimate customer-sign split (2026-12) ──────────────────────────────────
   // The workshop/portal approval screen's third step: the code only verifies,
@@ -118,13 +149,11 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "Enter the six-digit code.": "أدخل الرمز المكوّن من ستة أرقام.",
   "Enter the six-digit code sent to your mobile number.": "أدخل الرمز المكوّن من ستة أرقام المرسل إلى رقم جوالك.",
   "Resend code": "إعادة إرسال الرمز",
-  "Change mobile number": "تغيير رقم الجوال",
   "Sending code…": "جارٍ إرسال الرمز…",
   "Verify and sign in": "تحقق وسجّل الدخول",
   "Code not sent": "لم يُرسل الرمز",
   "That phone number or code is not correct.": "رقم الجوال أو الرمز غير صحيح.",
   "SMS delivery is not configured on this server. Ask your administrator to configure messaging, or use email and password.": "خدمة الرسائل النصية غير مُعدّة على هذا الخادم. اطلب من المشرف إعداد الرسائل، أو استخدم البريد الإلكتروني وكلمة المرور.",
-  "Job detail": "تفاصيل العمل",
   "Bulk actions": "إجراءات جماعية",
   "Suggestion only": "اقتراح فقط",
   "of target": "من الهدف",
@@ -584,14 +613,17 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "Real-time augmented reality data overlaid on the workshop view": "بيانات واقع معزز لحظية معروضة فوق مشهد الورشة",
   "Streaming": "قيد البث",
   "Bank accounts, derived from imported statement lines": "الحسابات البنكية، مستخلصة من بنود كشوف الحساب المستوردة",
-  "Awaiting clearance": "بانتظار التسوية",
   "Cash": "نقدًا",
-  "Marked cleared": "مُعلَّمة كمسوّاة",
   "No bank feed connected": "لا يوجد ربط بنكي متصل",
   "Receipts in view": "سندات القبض المعروضة",
   "Reconciliation needs statement lines to match receipts against. The server has no bank-statement collection yet, so no automated match can run. Nothing here is matched or unmatched — it is unreconciled.": "تحتاج التسوية إلى بنود كشف حساب لمطابقة سندات القبض بها. لا يملك الخادم بعد مجموعة لكشوف الحساب البنكية، لذا لا يمكن إجراء مطابقة تلقائية. لا شيء هنا مطابق أو غير مطابق — إنه غير مُسوّى.",
   "Statement lines": "بنود كشف الحساب",
-  "System status, not a bank match": "حالة النظام، وليست مطابقة بنكية",
+  "Reconciled means a bank statement line is matched to the receipt.": "تعني «تمت التسوية» أن سطرًا في كشف الحساب البنكي مطابق للإيصال.",
+  "VAT on invoices": "ضريبة القيمة المضافة على الفواتير",
+  "Post this payroll run?": "ترحيل مسير الرواتب هذا؟",
+  "Payroll month": "شهر الرواتب",
+  "Posting records the payroll in the accounts and cannot be undone. Someone other than the person who prepared the run must post it, unless that is the owner and nobody else can post payroll.": "يسجّل الترحيل الرواتب في الحسابات ولا يمكن التراجع عنه. يجب أن يرحّل المسير شخص غير الذي أعدّه، إلا إذا أعدّه المالك ولم يكن هناك من يستطيع ترحيل الرواتب غيره.",
+  "This payroll month has not started yet. Choose the current month or an earlier one.": "لم يبدأ شهر الرواتب هذا بعد. اختر الشهر الحالي أو شهرًا سابقًا.",
   "Accounts": "الحسابات",
   "In the ledger": "في دفتر الأستاذ",
   "Period to date": "منذ بداية الفترة",
@@ -4448,7 +4480,7 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "Scheduled jobs": "المهام المجدولة",
   "Database": "قاعدة البيانات",
   "The alert routes and this screen ship in every build. What the operator configures is the sink, the external checks and the named on-call roster.":
-    "مسارات التنبيه وهذاcreen part of every build. ما يضبطه المشغّل هو الوجهة والفحوص الخارجية وقائمة المستجيبين المسمّاة.",
+    "مسارات التنبيه وهذه الشاشة موجودة في كل إصدار. ما يضبطه المشغّل هو الوجهة والفحوص الخارجية وقائمة المستجيبين المسمّاة.",
   "An absent page or an absent scrape is not a missing feature: this screen separates the code that ships from the configuration an operator turns on.":
     "غياب صفحة أو غياب التقاط ليس نقصًا في الميزة: هذه الشاشة تفصل الشيفرة المضمّنة عن الإعداد الذي يشغّله المشغّل.",
 
@@ -4583,6 +4615,11 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "No EGS unit has been onboarded for this organization.": "لم يُربط أي جهاز EGS لهذه المنشأة.",
   "The production certificate has expired.": "انتهت صلاحية شهادة الإنتاج.",
   "Days until the certificate expires:": "الأيام المتبقية على انتهاء الشهادة:",
+  "A tax document is close to its ZATCA time limit": "مستند ضريبي يقترب من المهلة المحددة لهيئة الزكاة والضريبة والجمارك",
+  "A tax document is past its ZATCA time limit": "مستند ضريبي تجاوز المهلة المحددة لهيئة الزكاة والضريبة والجمارك",
+  "The e-invoicing certificate has under 30 days left": "بقي أقل من 30 يومًا على انتهاء شهادة الفوترة الإلكترونية",
+  "Documents waiting with under 6 hours left:": "مستندات منتظرة بقي على مهلتها أقل من 6 ساعات:",
+  "Documents still waiting past the time limit:": "مستندات ما زالت منتظرة بعد انتهاء المهلة:",
   "Submission queue": "طابور الإرسال",
   "Reading submissions…": "جارٍ قراءة الإرسالات…",
   "The submission queue belongs to the organization; reading it needs an organization-wide role with invoice access.": "طابور الإرسال خاص بالمنشأة كلها؛ قراءته تتطلب دوراً على مستوى المنشأة مع صلاحية الفواتير.",
@@ -5489,7 +5526,7 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "Financial requests": "مالية",
   "Operational requests": "تشغيلية",
   "Nothing is waiting on you": "لا شيء بانتظارك",
-  "An estimate, purchase, claim or contract change you raised cannot be approved by you. It is marked in the queue, and the server refuses it either way.": "لا يمكنك اعتماد عرض سعر أو طلب شراء أو مطالبة أو تغيير عقد رفعته بنفسك. يظهر ذلك في القائمة، ويرفضه الخادم في كل الأحوال.",
+  "An estimate, purchase, claim, expense, part request or contract change you raised, or your own leave, cannot be approved by you. It is marked in the queue, and the server refuses it either way.": "لا يمكنك اعتماد عرض سعر أو طلب شراء أو مطالبة أو مصروف أو طلب قطعة أو تغيير عقد رفعته بنفسك، ولا إجازتك أنت. يظهر ذلك في القائمة، ويرفضه الخادم في كل الأحوال.",
   "{n} days": "{n} أيام",
   "{n} days, in the singular count form": "{n} يومًا",
   "Less than an hour left": "أقل من ساعة متبقية",
@@ -5535,14 +5572,10 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "Turning it off stops new payments only. Payments already started, and refunds of money already taken, keep working.": "الإيقاف يمنع المدفوعات الجديدة فقط. تستمر المدفوعات التي بدأت واسترداد المبالغ المحصّلة في العمل.",
   "Webhook address to add in Moyasar": "عنوان الإشعارات الذي تضيفه في «ميسر»",
   "Copy address": "نسخ العنوان",
-  "Save the three keys here first. Then add this address in your Moyasar dashboard with the same webhook secret, for the events payment_paid, payment_failed and payment_captured.": "احفظ المفاتيح الثلاثة هنا أولًا. ثم أضف هذا العنوان في لوحة تحكم «ميسر» بسر الإشعارات نفسه، للأحداث payment_paid وpayment_failed وpayment_captured.",
   "Moyasar verification code": "رمز التحقق من «ميسر»",
   "If Moyasar asks you to verify the webhook, choose Verify Webhook there, then show the code here.": "إذا طلبت «ميسر» التحقق من عنوان الإشعارات، اختر Verify Webhook هناك ثم اعرض الرمز هنا.",
   "Show the verification code": "عرض رمز التحقق",
   "Last message from Moyasar": "آخر رسالة من «ميسر»",
-  "In your Moyasar account, add this server’s IP address to Allowed IPs, and turn on mada, Visa and Mastercard only. The return page for payers is set for you.": "في حسابك لدى «ميسر»، أضف عنوان IP لهذا الخادم إلى العناوين المسموح بها، وفعّل مدى وفيزا وماستركارد فقط. صفحة عودة الدافع مضبوطة مسبقًا.",
-  "You can always replace the keys of the same account. While payments are open or a refund is unfinished, you cannot remove the keys or move to another account.": "يمكنك دائمًا استبدال مفاتيح الحساب نفسه. ما دامت هناك مدفوعات مفتوحة أو استرداد غير مكتمل، لا يمكنك إزالة المفاتيح أو الانتقال إلى حساب آخر.",
-  "After a move to another account, refund earlier payments from the old account’s Moyasar dashboard.": "بعد الانتقال إلى حساب آخر، استرد المدفوعات السابقة من لوحة تحكم «ميسر» للحساب القديم.",
   "Pay with mada, Visa or Mastercard.": "ادفع بمدى أو فيزا أو ماستركارد.",
 
   /* ── LIVE-D07: technician load ── */
@@ -5555,10 +5588,33 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "A job card appears here when it reaches this stage.": "تظهر بطاقة العمل هنا عند وصولها إلى هذه المرحلة.",
   "Open one of your jobs from the home page to work on it.": "افتح إحدى مهامك من الصفحة الرئيسية للعمل عليها.",
 
+  /* ── P1-2: part request wording against its SKU (RP10), network incoming figure (RPR9) ── */
+  "Description and SKU disagree": "الوصف ورمز الصنف غير متطابقين",
+  "This request describes a different part from the SKU it carries, so it cannot be issued. Decline it and raise it again for the right part.": "هذا الطلب يصف قطعة مختلفة عن رمز الصنف الذي يحمله، لذا لا يمكن صرفه. ارفضه وأعد رفعه للقطعة الصحيحة.",
+  "Awaiting a reply": "في انتظار الرد",
+
   /* ── An estimate or a print page opened with nothing chosen ── */
   "No estimate chosen": "لم يُختر عرض سعر",
   "Open one from the list of estimates.": "افتح عرض سعر من قائمة عروض الأسعار.",
   "Open one from the list of job cards.": "افتح بطاقة عمل من قائمة بطاقات العمل.",
+  "No customer chosen": "لم يُختر عميل",
+  "Open one from the list of customers.": "افتح عميلًا من قائمة العملاء.",
+  "No vehicle chosen": "لم تُختر مركبة",
+  "Open one from the list of vehicles.": "افتح مركبة من قائمة المركبات.",
+  "No driver chosen": "لم يُختر سائق",
+  "Open one from the list of drivers.": "افتح سائقًا من قائمة السائقين.",
+  "No lead chosen": "لم يُختر عميل محتمل",
+  "Open one from the lead pipeline.": "افتح عميلًا محتملًا من خط أنابيب العملاء المحتملين.",
+  "No fleet chosen": "لم يُختر أسطول",
+  "No supplier bill chosen": "لم تُختر فاتورة مورد",
+  "Open one from Accounts Payable.": "افتح فاتورة من صفحة الذمم الدائنة.",
+  "No purchase order chosen": "لم يُختر أمر شراء",
+  "Open one from the list of purchase orders.": "افتح أمر شراء من قائمة أوامر الشراء.",
+  "Choose a fleet account": "اختر حساب أسطول",
+  "Search fleet accounts": "البحث في حسابات الأساطيل",
+  "Choose the job card to rate": "اختر بطاقة العمل المراد تقييمها",
+  "Search finished job cards": "البحث في بطاقات العمل المنتهية",
+  "Only the latest job cards are listed. Search by number, customer or vehicle to find an older one.": "تُعرض أحدث بطاقات العمل فقط. ابحث بالرقم أو العميل أو المركبة للعثور على بطاقة أقدم.",
 
   /* ── API-044: what is still missing before a replaced part is recorded ── */
   "Enter the part number as invoiced.": "أدخل رقم القطعة كما في الفاتورة.",
@@ -5568,4 +5624,9 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "The labour warranty cannot end before the warranty starts.": "لا يمكن أن ينتهي ضمان العمل قبل بداية الضمان.",
   "A part cannot be manufactured after its warranty starts.": "لا يمكن أن يكون تاريخ تصنيع القطعة بعد بداية ضمانها.",
   "No suppliers on file. Add one under Procurement first.": "لا يوجد موردون مسجلون. أضف موردًا من قسم المشتريات أولًا.",
+
+  /* ── RD6: the bookings list ── */
+  "Today and upcoming": "اليوم والقادم",
+  "Past bookings": "الحجوزات السابقة",
+  "Search bookings": "البحث في الحجوزات",
 }

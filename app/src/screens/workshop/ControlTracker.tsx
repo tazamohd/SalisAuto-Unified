@@ -81,7 +81,7 @@ export function ControlTracker() {
   const { data: parts = [], isLoading: pL } = useCollection('parts')
   const { data: appointments = [], isLoading: aL } = useCollection('appointments')
 
-  const activeJobs = jobs.filter((j) => j.st !== 'delivered' && j.st !== 'completed')
+  const activeJobs = jobs.filter((j) => j.st !== 'delivered' && j.st !== 'completed' && j.st !== 'cancelled')
   const occupiedBays = BAY_DATA.filter((b) => b.status === 'active' || b.status === 'waiting').length
   const lowStockParts = parts.filter((p) => p.stock <= p.reorder)
 
@@ -198,8 +198,8 @@ function PipelineView({
                       role="button"
                       tabIndex={0}
                       className="cursor-pointer rounded-lg border border-border bg-inset p-2.5 transition-colors hover:border-salis-blue/30 focus-visible:ring-2 focus-visible:ring-salis-blue focus-visible:ring-offset-2 focus-visible:outline-none"
-                      onClick={() => navigate(`/job-detail?id=${job.id}`)}
-                      onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') navigate(`/job-detail?id=${job.id}`) }}
+                      onClick={() => navigate(`/job-card-detail?id=${job.id}`)}
+                      onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') navigate(`/job-card-detail?id=${job.id}`) }}
                     >
                       <div className="flex items-center justify-between">
                         <span className="font-mono text-[11px] font-semibold text-salis-blue">{job.id.slice(0, 8)}</span>
@@ -290,7 +290,7 @@ function BayMapView() {
                 colors.border,
                 bay.job && 'cursor-pointer hover:shadow-md'
               )}
-              onClick={bay.job ? () => navigate(`/job-detail?id=${bay.job}`) : undefined}
+              onClick={bay.job ? () => navigate(`/job-card-detail?id=${bay.job}`) : undefined}
             >
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2.5">
@@ -423,8 +423,8 @@ function PartsView({
   parts,
   lowStock,
 }: {
-  parts: readonly { name: string; sku: string; stock: number; reorder: number; price: string }[]
-  lowStock: readonly { name: string; sku: string; stock: number; reorder: number; price: string }[]
+  parts: readonly { name: string; sku: string; stock: number; reorder: number; price: string | null }[]
+  lowStock: readonly { name: string; sku: string; stock: number; reorder: number; price: string | null }[]
 }) {
   const { t } = usePreferences()
 
@@ -481,7 +481,7 @@ function PartsView({
                 </div>
                 <div className="mt-1 flex items-center justify-between text-[11px] text-muted">
                   <span>{t('Reorder at')} {part.reorder}</span>
-                  <span dir="ltr" className="font-mono">{moneyText(part.price)}</span>
+                  {part.price == null ? null : <span dir="ltr" className="font-mono">{moneyText(part.price)}</span>}
                 </div>
               </div>
             </Card>

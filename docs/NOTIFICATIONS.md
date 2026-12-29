@@ -93,7 +93,7 @@ Three things the OTP module refuses to do:
 
 | Setting | Purpose |
 |---------|---------|
-| `OTP_TTL_MINUTES` | Code lifetime |
+| `OTP_TTL_MINUTES` | Code lifetime. Must be 10 while `OTP_TRANSPORT=live` sends texts: the registered SMS wording states 10 minutes, and the server refuses to start otherwise |
 | `OTP_MAX_ATTEMPTS` | Guess cap before the challenge dies |
 | `OTP_RESEND_SECONDS` | Resend throttle (60 seconds per the handoff spec) |
 | `PASSWORD_RESET_TTL_MINUTES` | Reset-challenge lifetime |
@@ -111,7 +111,7 @@ Not present today. Listed so the gap is specified rather than implied:
 |-------------|------|
 | Provider adapters | Email and SMS, each reporting `configured` honestly |
 | Saudi SMS sender registration | Regulatory, not technical |
-| Template catalogue | Push: bilingual per category (`notifications/templates.ts`). Email/SMS: none |
+| Template catalogue | Push: bilingual per category (`notifications/templates.ts`). SMS: the nine texts registered with the provider (`REGISTERED_SMS` in `integrations/templates.ts`), word for word |
 | Delivery record | A notification with no persisted delivery attempt cannot be audited or retried |
 | Retry and dead-letter policy | Currently undefined |
 | Rate limiting per recipient | Distinct from the per-IP limits already in place |

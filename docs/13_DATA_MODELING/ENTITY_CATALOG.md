@@ -8,9 +8,9 @@
 
 # Entity catalogue
 
-**Status:** GENERATED · **Source of truth:** `server/src/db/schema/` · **Sources as of:** 2026-12-26
+**Status:** GENERATED · **Source of truth:** `server/src/db/schema/` · **Sources as of:** 2026-12-29
 
-304 tables. 293 are tenant-scoped (carry `org_id`) and 302 have row-level security enabled and forced.
+307 tables. 296 are tenant-scoped (carry `org_id`) and 305 have row-level security enabled and forced.
 
 ## Conventions the schema holds everywhere
 
@@ -63,10 +63,11 @@
 | ENT-FLEET-ESTIMATE-DECISIONS | `fleet_estimate_decisions` | 16 | yes | yes | yes | yes | yes | yes | 1 | 0 |
 | ENT-FUEL-LOGS | `fuel_logs` | 20 | yes | yes | yes | yes | yes | yes | 1 | 0 |
 | ENT-CUSTOMERS | `customers` | 22 | yes | yes | yes | yes | yes | yes | 1 | 8 |
-| ENT-VEHICLES | `vehicles` | 26 | yes | yes | yes | yes | yes | yes | — | 8 |
+| ENT-CUSTOMER-NOTES | `customer_notes` | 12 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-VEHICLES | `vehicles` | 32 | yes | yes | yes | yes | yes | yes | — | 8 |
 | ENT-VEHICLE-PARTIES | `vehicle_parties` | 18 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-VEHICLE-HISTORY-SHARES | `vehicle_history_shares` | 18 | yes | yes | yes | yes | yes | yes | — | 0 |
-| ENT-VEHICLE-DOCUMENTS | `vehicle_documents` | 15 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-VEHICLE-DOCUMENTS | `vehicle_documents` | 16 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-DOCUMENT-EXPIRY-SETTINGS | `document_expiry_settings` | 11 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-EXPIRY-ALERTS | `expiry_alerts` | 20 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-VIN-DECODES | `vin_decodes` | 21 | yes | yes | yes | yes | yes | yes | — | 0 |
@@ -90,7 +91,7 @@
 | ENT-CANNED-JOB-LINES | `canned_job_lines` | 17 | yes | yes | yes | yes | yes | yes | 1 | 0 |
 | ENT-QUALITY-CONTROL | `quality_control` | 19 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-JOB-SERVICE-MOVES | `job_service_moves` | 16 | yes | yes | yes | yes | yes | yes | — | 0 |
-| ENT-JOB-PART-REQUESTS | `job_part_requests` | 28 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-JOB-PART-REQUESTS | `job_part_requests` | 29 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-JOB-ASSIGNMENT-OFFERS | `job_assignment_offers` | 21 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-RECEPTION-QUEUE-ENTRIES | `reception_queue_entries` | 26 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-WAITING-ROOM-DISPLAYS | `waiting_room_displays` | 14 | yes | yes | yes | yes | yes | yes | — | 0 |
@@ -131,12 +132,14 @@
 | ENT-DEBIT-NOTE-LINES | `debit_note_lines` | 19 | yes | yes | yes | yes | yes | yes | 1 | 0 |
 | ENT-DEBIT-NOTE-PAYMENTS | `debit_note_payments` | 15 | yes | yes | yes | yes | yes | yes | 1 | 0 |
 | ENT-DOCUMENT-SEQUENCES | `document_sequences` | 6 | yes | no | no | no | no | yes | — | 0 |
-| ENT-ZATCA-EGS-UNITS | `zatca_egs_units` | 31 | yes | no | no | yes | yes | yes | — | 0 |
-| ENT-ZATCA-SUBMISSIONS | `zatca_submissions` | 15 | yes | no | no | no | no | yes | — | 0 |
+| ENT-ZATCA-EGS-UNITS | `zatca_egs_units` | 32 | yes | no | no | yes | yes | yes | — | 0 |
+| ENT-ZATCA-SUBMISSIONS | `zatca_submissions` | 17 | yes | no | no | no | no | yes | — | 0 |
 | ENT-PAYMENTS | `payments` | 16 | yes | yes | yes | yes | yes | yes | 1 | 3 |
 | ENT-DAILY-CLOSES | `daily_closes` | 21 | yes | yes | yes | yes | yes | yes | 5 | 0 |
 | ENT-RECEIPTS | `receipts` | 16 | yes | yes | yes | yes | yes | yes | 1 | 3 |
-| ENT-GATEWAY-PAYMENTS | `gateway_payments` | 27 | yes | yes | yes | yes | yes | yes | 3 | 0 |
+| ENT-CARD-ACCOUNTS | `card_accounts` | 26 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-BRANCH-CARD-ACCOUNTS | `branch_card_accounts` | 10 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-GATEWAY-PAYMENTS | `gateway_payments` | 28 | yes | yes | yes | yes | yes | yes | 3 | 0 |
 | ENT-GATEWAY-REFUNDS | `gateway_refunds` | 20 | yes | yes | yes | yes | yes | yes | 1 | 0 |
 | ENT-WEBHOOK-EVENTS | `webhook_events` | 6 | no | no | no | no | no | **no** | — | 0 |
 | ENT-PAYMENT-TOKENS | `payment_tokens` | 18 | yes | yes | yes | yes | yes | yes | — | 0 |
@@ -221,7 +224,7 @@
 | ENT-OPPORTUNITIES | `opportunities` | 16 | yes | yes | yes | yes | yes | yes | 1 | 8 |
 | ENT-CAMPAIGNS | `campaigns` | 22 | yes | yes | yes | yes | yes | yes | 2 | 8 |
 | ENT-SEGMENTS | `segments` | 15 | yes | yes | yes | yes | yes | yes | — | 3 |
-| ENT-CRM-TASKS | `crm_tasks` | 15 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-CRM-TASKS | `crm_tasks` | 16 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-PUBLIC-LEADS | `public_leads` | 21 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-CUSTOMER-FEEDBACK | `customer_feedback` | 15 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-SALES-TARGETS | `sales_targets` | 14 | yes | yes | yes | yes | yes | yes | 1 | 0 |

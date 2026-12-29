@@ -11,6 +11,7 @@ import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { useCollection, usePagedCollection } from '@/data/useCollection'
 import { isLive, type CollectionKey } from '@/data/repository'
+import { REPORT_NEEDS } from '@/data/report-needs'
 import { ServerScopeNote } from './ReportControls'
 import { ReportsOverview } from './report-suite/overview'
 
@@ -99,15 +100,22 @@ const REPORT_LINKS: readonly ReportLink[] = [
   /* Audit RH4, RP11, RPR10: the storekeeper, the procurement officer and HR
    * hold `reports:v`, yet the library listed only finance reports, so each
    * was told no report was available while their own reports opened by
-   * typing the address. These are those reports. HR still has none of its
-   * own: a headcount and payroll report is a new screen in the build plan. */
+   * typing the address. These are those reports. HR now has one of its own
+   * too: the headcount and payroll report the build plan called for. */
+  {
+    name: 'HR Reports',
+    description: 'Headcount, payroll runs and recorded time',
+    route: '/hr-reports',
+    icon: 'FileBarChart',
+    module: 'hr',
+  },
   {
     name: 'Inventory Reports',
     description: 'Stock movements and valuation by part',
     route: '/inventory-reports',
     icon: 'Package',
     module: 'reports',
-    alsoNeeds: ['inventory'],
+    alsoNeeds: REPORT_NEEDS.InventoryReports,
   },
   {
     name: 'Procurement Reports',
@@ -122,7 +130,7 @@ const REPORT_LINKS: readonly ReportLink[] = [
     route: '/workshop-reports',
     icon: 'Wrench',
     module: 'reports',
-    alsoNeeds: ['jobcards', 'technicians'],
+    alsoNeeds: REPORT_NEEDS.WorkshopReports,
   },
   {
     name: 'Operational Reports',
@@ -130,7 +138,7 @@ const REPORT_LINKS: readonly ReportLink[] = [
     route: '/operational-reports',
     icon: 'Activity',
     module: 'reports',
-    alsoNeeds: ['jobcards', 'appointments', 'technicians', 'invoices', 'expenses'],
+    alsoNeeds: REPORT_NEEDS.OperationalReports,
   },
 ]
 

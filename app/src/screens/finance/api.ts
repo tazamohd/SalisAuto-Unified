@@ -27,6 +27,7 @@
  *  with `apiCall` (`data/api-call.ts`), through the same `request()`, bearer
  *  token and error envelope the collections use.
  */
+import type { BuyerAddress } from '@contract'
 import { apiCall } from '@/data/api-call'
 import {
   API_URL,
@@ -66,7 +67,9 @@ export interface InvoiceCreateInput {
   dueDate: string
   lines: readonly InvoiceLineInput[]
   discountHalalas?: number
-  buyerVatNumber?: string
+  /** Left out together, the server fills both from the customer's record. */
+  buyerVatNumber?: string | null
+  buyerAddress?: BuyerAddress | null
   notes?: string
 }
 
@@ -77,6 +80,8 @@ export interface InvoiceUpdateInput {
   status?: 'draft' | 'cancelled'
   lines?: readonly InvoiceLineInput[]
   discountHalalas?: number
+  buyerVatNumber?: string | null
+  buyerAddress?: BuyerAddress | null
 }
 
 export type PaymentMethod =
@@ -216,6 +221,12 @@ export async function updateInvoice(
  *  API accepts; a cancelled invoice can no longer take a normal payment. */
 export function cancelInvoice(ref: string, options: MutationOptions = {}): Promise<InvoiceResult> {
   return updateInvoice(ref, { status: 'cancelled' }, options)
+}
+
+/** Cancels an invoice ZATCA rejected, with the reason. Needs `invoices:e`; the
+ *  route takes no other invoice. */
+export function cancelRejectedInvoice(ref: string, reason: string): Promise<{ id: string; status: string }> {
+  return apiCall('POST', `zatca/invoices/${encodeURIComponent(ref)}/cancel`, { body: { reason } })
 }
 
 /** Issues a draft: assigns the ZATCA hash and QR, and opens it for payment.
@@ -476,11 +487,16 @@ export async function importBankStatement(input: {
  *  English, so the payment and quote screens put a refusal in front of the
  *  reader through `refusalText` (`@/lib/refusal-text`) instead: the server's
  *  reason in both languages when it sent them (`messages`, which `request()`
- *  keeps), a translated sentence for the error's code otherwise. */
-export function writeFailureMessage(error: unknown, fallback: string): string {
+ *  keeps), a translated sentence for the error's code otherwise.
+ *
+ *  `partlySaved`: an earlier step of the same action was saved, so a lost
+ *  connection must not be told as "Nothing was saved". */
+export function writeFailureMessage(error: unknown, fallback: string, partlySaved = false): string {
   if (error instanceof RepositoryError) {
     if (error.code === 'unauthenticated') return 'Your session has ended. Sign in and try again.'
-    if (error.code === 'network') return 'The server could not be reached. Nothing was saved.'
+    if (error.code === 'network') {
+      return partlySaved ? 'The server could not be reached.' : 'The server could not be reached. Nothing was saved.'
+    }
     return error.message || fallback
   }
   return error instanceof Error && error.message ? error.message : fallback

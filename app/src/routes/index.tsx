@@ -5,7 +5,7 @@ import { useRouteTables } from './routeTables'
 import { ErrorBoundary } from '@/components/ui/ErrorBoundary'
 import { RequireAccess } from './RequireAccess'
 import { composeScreens, type DomainScreens, type Shell } from '@/screens/registry'
-import { CustomerAppShell } from '@/components/shell/CustomerAppShell'
+import { CustomerAppShell } from '@/components/shell/LazyCustomerAppShell'
 import { PortalShell } from '@/components/shell/PortalShell'
 import { TechnicianShell } from '@/components/shell/TechnicianShell'
 import { PublicShell } from '@/components/shell/PublicShell'
@@ -122,7 +122,6 @@ const APP_SCREENS: Record<string, ComponentType> = {
   ControlTracker: lazyNamed(() => import('@/screens/workshop/ControlTracker'), 'ControlTracker'),
   Dashboard: lazyNamed(() => import('@/screens/Dashboard'), 'Dashboard'),
   JobCards: lazyNamed(() => import('@/screens/workshop/JobCards'), 'JobCards'),
-  JobDetail: lazyNamed(() => import('@/screens/workshop/JobDetail'), 'JobDetail'),
   WorkshopCheckIn: lazyNamed(() => import('@/screens/workshop/WorkshopCheckIn'), 'WorkshopCheckIn'),
   WorkshopInspection: lazyNamed(() => import('@/screens/workshop/WorkshopInspection'), 'WorkshopInspection'),
   WorkshopEstimate: lazyNamed(() => import('@/screens/workshop/WorkshopEstimate'), 'WorkshopEstimate'),
@@ -357,7 +356,6 @@ export const SCREEN_ENTRIES = composeScreens({
     'Income-Statement',
     'Cash-Flow-Statement',
     'Accounts-Receivable',
-    'Accounts-Payable',
     'Bank-Account-Management',
     'Budget-Management',
     'Capital-Management',
@@ -380,8 +378,6 @@ export const SCREEN_ENTRIES = composeScreens({
     /* ── BLK-013 pack S: accounts payable & refunds ── */
     'Refund-Management',
     /* ── end pack S ── */
-    /* The supplier bill's own document (routed below, in FLOOR_ROUTES). */
-    'Supplier-Bill-Detail',
     /* The purchase order's own document (routed below, in FLOOR_ROUTES). */
     'Purchase-Order-Detail',
     // ── Workshop Flow · finance ── (routed below, in FINANCE_ROUTES)
@@ -392,6 +388,8 @@ export const SCREEN_ENTRIES = composeScreens({
     'Report-Export',
     'Accounting-Dashboard',
   ]),
+  // Split from `accounting` so the bills arrive in a chunk of their own; the bill's document is in FLOOR_ROUTES.
+  payables: lazyBarrel(() => import('@/screens/domains/payables'), ['Accounts-Payable', 'Supplier-Bill-Detail']),
   insurance: lazyBarrel(() => import('@/screens/domains/insurance'), [
     'Insurance-Claims',
     // ── Workshop Flow · fleet & insurance ──
@@ -482,7 +480,7 @@ export const SCREEN_ENTRIES = composeScreens({
     'Technician-Leaderboards',
     'Technician-Performance',
     'Training-LMS',
-    'Productivity-Tracker', 'Certifications', 'My-Training',
+    'Productivity-Tracker', 'Certifications', 'My-Training', 'HRReports',
   ]),
   /* The technician's two workshop screens: a role-aware shell (4.3.3 · RT5). */
   'workshop-technician': lazyBarrel(
@@ -776,7 +774,7 @@ export function AppRoutes() {
   )
 }
 
-function AppRouteTable() {
+export function AppRouteTable() {
   const { SCREENS, SPEC_SCREENS } = useRouteTables()
   const ASSISTANT_ROUTE = SCREENS.find((screen) => screen.name === 'AIAssistant')?.route ?? '/aiassistant'
   return (
@@ -865,7 +863,7 @@ function AppRouteTable() {
         <Route
           path="/job-card-print"
           element={
-            <RequireAccess screen="JobDetail">
+            <RequireAccess screen="JobCardDetail">
               <JobCardPrint />
             </RequireAccess>
           }

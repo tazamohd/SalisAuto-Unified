@@ -10,7 +10,9 @@
  *  `sent` (a quote is priced first, put forward second, SAL-11) and a
  *  single-use approval link is issued for the customer. The spec proves
  *  both: the link the screen shows, and the estimate's own status and
- *  server-summed money on the API. The customer's signing of that link is
+ *  server-summed money on the API. No messaging provider is configured in this
+ *  lane, so nothing is texted; the spec also proves the screen says so, and
+ *  does not claim the link went out. The customer's signing of that link is
  *  the lane's `estimate-approval.spec.ts`; it is not restated here.
  */
 import { apiToken, expect, test } from './fixtures'
@@ -63,13 +65,28 @@ test.describe('RA6 — an estimate is created and sent to the customer', () => {
 
     /* ── Send it to the customer: the approval link. */
     await page.getByRole('radio', { name: 'SMS' }).click()
+    const issueResponse = page.waitForResponse((response) => response.url().endsWith('/issue-approval-link'))
     await page.getByRole('button', { name: 'Send approval link' }).click()
+    // The server's own word on the message: no provider, so none was sent.
+    const issued = await issueResponse
+    expect(issued.status(), 'issue the approval link').toBe(201)
+    expect(((await issued.json()) as { delivery: unknown }).delivery).toEqual({ channel: 'sms', outcome: 'unavailable' })
 
     // The single-use link the server issued, shown once in the panel.
     const linkField = page.getByLabel('Approval link')
     await expect(linkField).toHaveValue(/token=/)
-    // The customer-signature chip moved off "Waiting".
-    await expect(page.getByText('Link sent')).toBeVisible()
+    // The panel says what happened to the message, and what to do instead.
+    await expect(
+      page.getByText('Messaging is not set up for this garage. Copy the link and send it yourself.', { exact: true }),
+    ).toBeVisible()
+    // This lane connects no messaging provider, so no text left the server:
+    // the customer-signature row says the link was created (W1) and that the
+    // signature still waits, and nothing claims "Link sent".
+    await expect(page.getByText('Link created', { exact: true })).toBeVisible()
+    await expect(
+      page.getByRole('listitem').filter({ hasText: 'Customer signature' }).getByText('Waiting', { exact: true }),
+    ).toBeVisible()
+    await expect(page.getByText('Link sent')).toHaveCount(0)
 
     /* ── The server's own record: sent, with the server-summed money. */
     const byJob = await request.get(`/api/v1/estimates?filter[jobCardId]=${encodeURIComponent(job._id)}&pageSize=10`, {

@@ -2,7 +2,21 @@
 
 **Status:** NORMATIVE · **Owner:** Product owner · **Date:** 2026-09-25
 
-**Decision status:** PROPOSED. The product owner decides. This record sets out the options and a recommendation. It does not decide.
+**Decision status:** PARTLY DECIDED. On 28 December 2026 the product owner decided the single-owner case below. The choice between options A to D has not been put to them as such; this record still only sets those out.
+
+## Decided: a workshop with one owner and no HR account (28 December 2026)
+
+Asked who posts payroll in a workshop with one owner and no HR account, the product owner answered: let the owner post it.
+
+What the code does since then:
+
+- Posting needs `hr:a`, the run's cost within the poster's ceiling, and a person who neither created the run nor ever edited it or its lines. This came with the staging retest work of 28 December 2026.
+- **One exception.** An owner may post a run they prepared when no other account in the organization could: no second owner, no HR account, and no staff role that the organization has given `hr:a` and that may read salaries. Only accounts that are active, not deleted and not expired count.
+- **Known limit.** An active HR account closes the exception even when it could not post the run itself: the run is above HR's ceiling of SAR 15,000, the organization has taken `hr:a` from the role, or HR is confined to one branch. For a run above the ceiling, HR prepares it and the owner posts it. In the other two cases the owner gives HR its access back or suspends the unused account.
+- The exception ends by itself as soon as such an account is active. It is never open to a role other than owner.
+- It leaves a trace. The `post` audit entry carries `soleOwner: true` and says why. No reason is asked for on screen.
+
+The table and options below were written on 25 September 2026 and describe the code of that date. Posting has since also gained its ledger entry.
 
 ## Context
 

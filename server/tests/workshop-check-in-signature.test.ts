@@ -14,6 +14,7 @@ import type { FastifyInstance } from 'fastify'
 import { withAuthPlane } from '../src/auth/context'
 import { arrivalSignoffs, auditLog } from '../src/db/schema'
 import { startHarness, SEED, type Harness } from './harness'
+import { testPlate } from './plates'
 
 let harness: Harness
 let app: FastifyInstance
@@ -55,15 +56,17 @@ const SIGNATURE = { svgPath: PATH, signedByName: 'Fahad Al-Harbi' }
 async function freshJob(bearer: string): Promise<string> {
   const res = await call('POST', '/jobs', bearer, {
     customerName: 'Nasser Al-Qahtani',
-    vehicleLabel: 'Toyota Camry 2022',
+    vehiclePlate: testPlate(), vehicleLabel: 'Toyota Camry 2022',
     service: 'maintenance',
   })
   expect(res.status, res.text).toBe(201)
   return res.body._id as string
 }
 
+/** A complete check-in; each case states only what it is about. */
+const COMPLETE = { odometerKm: 41_250, fuelLevel: 'half', reportedIssues: 'Grinding when braking' }
 const checkIn = (jobId: string, bearer: string, intake: Json) =>
-  call('POST', `/jobs/${jobId}/transition`, bearer, { to: 'inspection', intake })
+  call('POST', `/jobs/${jobId}/transition`, bearer, { to: 'inspection', intake: { ...COMPLETE, ...intake } })
 
 const signoffsOf = async (jobId: string, bearer: string) => {
   const res = await call('GET', `/arrival-signoffs?filter[jobCardId]=${jobId}`, bearer)

@@ -28,6 +28,7 @@ import { ErrorState } from '@/components/ui/States'
 import { MAX_PAGE_SIZE, useCollection, useWholeCollection } from '@/data/useCollection'
 import { jobTotalsApi, type JobTotal } from '@/data/repository'
 import { JobCardForm } from './JobCardForm'
+import { isUnlinked, UnlinkedMark } from './UnlinkedVehicle'
 import { BOARD_STATUSES, isJobStage, jobStatusFor, RAIL_STAGES, railIndexForJob, railLabelFor, type JobRow } from './stages'
 
 /** The list's row. `JobRow` is `RowOf<'jobs'>` plus the fields the live
@@ -92,7 +93,13 @@ const PRIORITY_ORDER: readonly string[] = ['low', 'medium', 'high', 'urgent']
  *  is the stage filter, in the URL as `?stage=`; board status is a field
  *  filter beside the technician, in the URL as `?status=`. Every count on
  *  the strip reads the list with every other filter applied, so a stage's
- *  number is the number of rows choosing it shows. */
+ *  number is the number of rows choosing it shows.
+ *
+ *  D2 · the six tiles are the workshop floor's own stages — the same six
+ *  `GET /reports/workshop` counts for the dashboard (`jobs.byStage`). A card
+ *  past the floor (`invoiced`/`closed`, or a delivered/cancelled row without
+ *  a recorded stage) sits on no tile, so the strip and the dashboard cannot
+ *  disagree about Delivery by counting a handed-back car. */
 export function JobCards() {
   const { t, language } = usePreferences()
   const { can, fieldHidden } = useSession()
@@ -365,6 +372,7 @@ export function JobCards() {
         <span className="flex flex-col items-start gap-1">
           <span>{job.veh}</span>
           {job.plate ? <PlateTag plate={job.plate} /> : null}
+          <UnlinkedMark job={job} />
         </span>
       ),
     },
@@ -602,6 +610,9 @@ export function JobCards() {
             mobileCard={(job) => (
               <>
                 <MobileCardHeader
+                  /* With a link inside, the card is no button: its code is
+                   * then the way in for a keyboard. */
+                  leading={isUnlinked(job) ? <MonoId id={job.id} to={jobCardRoute(job.id)} /> : undefined}
                   title={job.id}
                   code
                   trailing={<StatusChip tone={toneOf(jobStatusFor(job).key)}>{t(jobStatusFor(job).label)}</StatusChip>}
@@ -611,6 +622,7 @@ export function JobCards() {
                   {job.plate ? <PlateTag plate={job.plate} className="flex-shrink-0" /> : null}
                 </div>
                 <MobileCardRow>{job.veh}</MobileCardRow>
+                <UnlinkedMark job={job} />
                 <div className="flex flex-wrap items-center gap-2">
                   <ServiceBadge value={job.svc} label={t((job.svc ?? '').replace(/_/g, ' '))} />
                   <PriorityBadge value={job.pr} label={t(job.pr)} />

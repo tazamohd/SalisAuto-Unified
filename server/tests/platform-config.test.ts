@@ -27,6 +27,19 @@ describe('loadConfig', () => {
   it('stops on an invalid value in the base environment', () => {
     expect(() => loadConfig({ ...base, PORT: 'not-a-port' })).toThrow(/Invalid environment/)
   })
+
+  it('refuses a code lifetime the registered SMS texts do not state', () => {
+    const live = {
+      ...base,
+      OTP_TRANSPORT: 'live',
+      MESSAGING_TRANSPORT: 'msegat',
+      MSEGAT_USERNAME: 'workshop',
+      MSEGAT_API_KEY: 'not-a-real-key',
+      MSEGAT_SENDER: 'SALIS',
+    }
+    expect(loadConfig(live).auth.OTP_TTL_MINUTES).toBe(10)
+    expect(() => loadConfig({ ...live, OTP_TTL_MINUTES: '5' })).toThrow(/OTP_TTL_MINUTES is 5, but it must be 10/)
+  })
 })
 
 describe('isDeployed', () => {
