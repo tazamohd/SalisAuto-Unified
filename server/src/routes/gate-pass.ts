@@ -21,7 +21,8 @@
  *  Both routes are gated on `jobcards:e`, the same grant the delivery
  *  hand-off (`server/src/routes/delivery.ts`) and the job-card transition
  *  already require: releasing a customer's vehicle is the advisor's own edit
- *  to the job, not the creation of a new one.
+ *  to the job, not the creation of a new one. A technician holds the grant for
+ *  the work on their own cards and is refused the issuing.
  *
  *  The rules (the releasable stages, the D-221 payment gate, the single-use
  *  spend) live in `modules/gate-pass/gate-pass.service.ts` and the queries in
@@ -36,6 +37,7 @@ import { collectionByKey } from '../registry'
 import { requirePermission } from '../security/permissions'
 import { presentRow, type RouteDeps } from './collections'
 import { CUSTOMER, requirePersona } from './portal'
+import { assertMayReleaseCar } from '../modules/workshop/own-work'
 import * as gatePass from '../modules/gate-pass/gate-pass.service'
 
 function passesDef() {
@@ -56,6 +58,7 @@ export function registerGatePassRoutes(app: FastifyInstance, deps: RouteDeps): v
   app.post('/job-cards/:id/gate-pass', async (request, reply) => {
     const principal = principalOf(request)
     requirePermission(principal, 'jobcards', 'e')
+    assertMayReleaseCar(principal)
     const { id: jobCardIdParam } = request.params as { id: string }
 
     const outcome = await withTenant(deps.db, principal, (tx) =>

@@ -1,3 +1,4 @@
+import { CustomerOwnPortal } from '@/components/shell/CustomerOwnPortal'
 import { StatusBadge } from '@/components/ui/Badge'
 import { DataTable, type Column } from '@/components/ui/DataTable'
 import { EmptyState, Loading, ErrorState } from '@/components/ui/States'
@@ -22,6 +23,14 @@ import { isDone } from '../portal-data'
  * ClientPortalVehicles.tsx does for a column the collection carries only
  * from a live API, not the design fixtures. */
 export function ClientPortalServiceHistory() {
+  return (
+    <CustomerOwnPortal>
+      <ClientPortalServiceHistoryRecords />
+    </CustomerOwnPortal>
+  )
+}
+
+function ClientPortalServiceHistoryRecords() {
   const { t } = usePreferences()
   const isMobile = useIsMobile()
   const { data, isLoading, isError, error, refetch } = useCollection('jobs')

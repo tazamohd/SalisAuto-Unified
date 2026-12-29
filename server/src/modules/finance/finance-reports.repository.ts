@@ -115,7 +115,7 @@ export interface SummaryStatusRow {
  *  moved on or was deleted — and are dropped here so the split lists the same
  *  statuses the live aggregate's `group by` would. Outstanding is derived
  *  from the summed columns by the same `total − paid − credit_applied` the
- *  live query applies per row. */
+ *  live query applies per row, and is zero for cancelled invoices in both. */
 export async function summaryFromRollup(tx: Tx, status: string | null): Promise<SummaryStatusRow[]> {
   const where = status ? sql`${invoiceSummaryRollup.status} = ${status}` : sql`true`
   return rows<SummaryStatusRow>(tx, sql`
@@ -128,8 +128,9 @@ export async function summaryFromRollup(tx: Tx, status: string | null): Promise<
       sum(${invoiceSummaryRollup.discountHalalas})::bigint                      as discount,
       sum(${invoiceSummaryRollup.paidHalalas})::bigint                          as paid,
       sum(${invoiceSummaryRollup.creditedHalalas})::bigint                      as credited,
-      sum(${invoiceSummaryRollup.totalHalalas} - ${invoiceSummaryRollup.paidHalalas}
-          - ${invoiceSummaryRollup.creditAppliedHalalas})::bigint               as outstanding
+      sum(case when ${invoiceSummaryRollup.status} = 'cancelled' then 0
+               else ${invoiceSummaryRollup.totalHalalas} - ${invoiceSummaryRollup.paidHalalas}
+                    - ${invoiceSummaryRollup.creditAppliedHalalas} end)::bigint as outstanding
     from ${invoiceSummaryRollup}
     where ${where}
     group by ${invoiceSummaryRollup.status}
@@ -154,7 +155,8 @@ export async function summaryFromRollup(tx: Tx, status: string | null): Promise<
  *  Outstanding is `total − paid − credit_applied` (S3-T4), the same balance
  *  the invoice presenter shows: a credit note against an unpaid portion
  *  reduces what the customer owes with no money moving, so `total − paid`
- *  would keep reporting a fully credited invoice as owed. `credited_halalas`
+ *  would keep reporting a fully credited invoice as owed. A cancelled invoice
+ *  is owed by nobody, so its outstanding is zero. `credited_halalas`
  *  is reported beside it so `invoiced` (gross, as issued) can be read net of
  *  credits without a second request. The split is computed in SQL for the
  *  same reason the headline is: the client must not re-derive it from rows it
@@ -177,7 +179,8 @@ export async function summaryFromInvoices(
       coalesce(sum(${invoices.discountHalalas}), 0)::bigint           as discount,
       coalesce(sum(${invoices.paidHalalas}), 0)::bigint               as paid,
       coalesce(sum(${invoices.creditedHalalas}), 0)::bigint           as credited,
-      coalesce(sum(${invoices.totalHalalas} - ${invoices.paidHalalas} - ${invoices.creditAppliedHalalas}), 0)::bigint as outstanding
+      coalesce(sum(case when ${invoices.status} = 'cancelled' then 0
+                        else ${invoices.totalHalalas} - ${invoices.paidHalalas} - ${invoices.creditAppliedHalalas} end), 0)::bigint as outstanding
     from ${invoices}
     where ${whereFrom(parts)}
     group by ${invoices.status}

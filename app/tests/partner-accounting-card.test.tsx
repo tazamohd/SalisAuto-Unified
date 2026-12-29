@@ -97,6 +97,63 @@ describe('PartnerAccountingCard', () => {
     expect(screen.queryByRole('button', { name: arabic('Save Accounting Details') })).toBeNull()
   })
 
+  it('leaves out what the role is not given, and saves without naming a field it may not set', async () => {
+    const user = userEvent.setup()
+    // The server sends the ledger fields as null to an advisor.
+    vi.spyOn(repository.partners, 'get').mockResolvedValue(partner({ creditLimitHalalas: null }))
+    vi.spyOn(repository.chartOfAccounts, 'list').mockResolvedValue(empty)
+    vi.spyOn(repository.paymentTerms, 'list').mockResolvedValue(empty)
+    const update = vi.spyOn(repository.partners, 'update').mockImplementation(async (_id, patch) => ({ ...partner(), ...patch }))
+
+    renderWithProviders(<PartnerAccountingCard partnerId="partner-1" side="customer" />, { role: 'advisor' })
+    const vat = await screen.findByLabelText(/VAT Number/)
+    expect(screen.queryByLabelText(/Credit Limit/)).toBeNull()
+    expect(screen.queryByLabelText(/Payment Term/)).toBeNull()
+    expect(screen.queryByLabelText(/Receivable Account/)).toBeNull()
+
+    await user.clear(vat)
+    await user.type(vat, '310999999900003')
+    await user.click(screen.getByRole('button', { name: 'Save Accounting Details' }))
+    await waitFor(() => expect(update).toHaveBeenCalledTimes(1))
+    expect(update.mock.calls[0]![1]).toEqual({ vatNumber: '310999999900003' })
+  })
+
+  it('shows the call centre neither the ledger nor the registration numbers', async () => {
+    vi.spyOn(repository.partners, 'get').mockResolvedValue(partner({ vatNumber: null, creditLimitHalalas: null }))
+    vi.spyOn(repository.chartOfAccounts, 'list').mockResolvedValue(empty)
+    vi.spyOn(repository.paymentTerms, 'list').mockResolvedValue(empty)
+    renderWithProviders(<PartnerAccountingCard partnerId="partner-1" side="customer" />, { role: 'callcenter' })
+    expect(await screen.findByText('National Address')).toBeInTheDocument()
+    for (const label of [/VAT Number/, /CR Number/, /Credit Limit/]) expect(screen.queryByLabelText(label)).toBeNull()
+  })
+
+  it.each([['procurement', true], ['owner', false], ['accountant', false], ['manager', true]] as const)(
+    'gives the %s the supplier’s bank fields read-only: %s',
+    async (role, locked) => {
+      vi.spyOn(repository.partners, 'get').mockResolvedValue(partner({ kind: 'vendor' }))
+      vi.spyOn(repository.chartOfAccounts, 'list').mockResolvedValue(empty)
+      vi.spyOn(repository.paymentTerms, 'list').mockResolvedValue(empty)
+      renderWithProviders(<PartnerAccountingCard partnerId="partner-1" side="supplier" />, { role })
+      const iban = await screen.findByLabelText(/IBAN/)
+      expect(iban.hasAttribute('readonly')).toBe(locked)
+      expect(screen.getByLabelText(/Bank Name/).hasAttribute('readonly')).toBe(locked)
+    },
+  )
+
+  it('lets the accountant save a supplier’s IBAN and nothing else on the card', async () => {
+    const user = userEvent.setup()
+    vi.spyOn(repository.partners, 'get').mockResolvedValue(partner({ kind: 'vendor' }))
+    vi.spyOn(repository.chartOfAccounts, 'list').mockResolvedValue(empty)
+    vi.spyOn(repository.paymentTerms, 'list').mockResolvedValue(empty)
+    const update = vi.spyOn(repository.partners, 'update').mockImplementation(async (_id, patch) => ({ ...partner(), ...patch }))
+    renderWithProviders(<PartnerAccountingCard partnerId="partner-1" side="supplier" />, { role: 'accountant' })
+    await user.type(await screen.findByLabelText(/IBAN/), 'SA0380000000608010167519')
+    for (const label of [/VAT Number/, /Building Number/]) expect(screen.getByLabelText(label)).toHaveAttribute('readonly')
+    await user.click(screen.getByRole('button', { name: 'Save Accounting Details' }))
+    await waitFor(() => expect(update).toHaveBeenCalledTimes(1))
+    expect(update.mock.calls[0]![1]).toEqual({ iban: 'SA0380000000608010167519' })
+  })
+
   it('says so when no partner is linked', () => {
     renderWithProviders(<PartnerAccountingCard partnerId={null} side="supplier" />, { role: 'owner' })
     expect(screen.getByText('No accounting record is linked yet.')).toBeInTheDocument()

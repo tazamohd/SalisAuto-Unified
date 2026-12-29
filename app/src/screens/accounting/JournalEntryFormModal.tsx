@@ -25,6 +25,11 @@
  *     can never enable a submission the server would refuse for being
  *     unbalanced.
  *
+ *  **An entry that takes a cash or bank account below zero is asked about**
+ *  (FI6). The server refuses it once (`acknowledgeNegativeBalance`); the form
+ *  shows each account with its balance now and after, and the next submit posts
+ *  it knowingly. A changed entry is asked about again.
+ *
  *  Why a grid rather than Odoo's full line editor: the amount goes on one side
  *  of one line, there is no journal picker (a manual entry is posted in the
  *  seeded `MISC` journal, as the expense and payroll postings already are), no
@@ -42,6 +47,8 @@ import { bilingualReason } from '@/lib/refusal-text'
 import { useOpeningDay } from '@/lib/workshopTimeZone'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { fromHalalas } from '@/screens/finance/money'
+import { BelowZeroList } from './BelowZeroList'
+import { accountsBelowZero, readCashAccounts, type BelowZero } from './cash-below-zero'
 import {
   asksAboutNegativeBalance,
   emptyLine,
@@ -83,6 +90,8 @@ export function JournalEntryFormModal({
   /* The entry as typed would leave a bank or cash account below zero, and the
    * server said so: the next submit is the person's answer that it should. */
   const [confirmNegative, setConfirmNegative] = useState(false)
+  /** Those accounts with their balance now and after, shown while it asks. */
+  const [belowZero, setBelowZero] = useState<BelowZero[]>([])
 
   const totals = useMemo(() => totalsOf(lines), [lines])
   const ready = ledgerWritable && !totals.failure && narration.trim().length > 0 && !pending
@@ -140,16 +149,22 @@ export function JournalEntryFormModal({
             }
           }),
       })
-      toast.show({
-        title: t('Journal entry posted'),
-        description: posted.code,
-      })
+      toast.show({ title: t('Journal entry posted'), description: posted.code })
       onPosted?.(posted.code)
       reset()
       onClose()
     } catch (cause) {
-      setConfirmNegative(asksAboutNegativeBalance(cause))
+      const asks = asksAboutNegativeBalance(cause)
+      setConfirmNegative(asks)
       setFailure(bilingualReason(cause, rtl) ?? ledgerFailureMessage(cause, t('The entry could not be posted.'), t))
+      if (asks) {
+        setBelowZero([])
+        /* The refusal names each account and where it would end; where it
+         * stands now is read here. Unread, the question stands without it. */
+        const accounts = await readCashAccounts().catch(() => null)
+        if (accounts) setBelowZero(accountsBelowZero(accounts, lines))
+        else setFailure((said) => `${said} ${t('The balance now could not be read.')}`)
+      }
     } finally {
       setPending(false)
     }
@@ -320,6 +335,9 @@ export function JournalEntryFormModal({
           >
             {failure}
           </p>
+        ) : null}
+        {confirmNegative && belowZero.length > 0 ? (
+          <BelowZeroList accounts={belowZero} />
         ) : null}
       </div>
     </Modal>

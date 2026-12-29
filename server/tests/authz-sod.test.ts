@@ -17,6 +17,7 @@ import { createDb, type DbHandle } from '../src/db/client'
 import { auditLog, jobCards } from '../src/db/schema'
 import type { Env } from '../src/env'
 import { resetDatabase, SEED, presetOrgDecisions } from './harness'
+import { recordBefore } from './stage-records'
 
 let app: FastifyInstance
 let handle: DbHandle
@@ -60,7 +61,10 @@ function post(url: string, bearer: string, body: unknown) {
 async function driveToQc(jobId: string, driver: string): Promise<void> {
   const opener = await token('manager', BOB)
   for (const stage of ['inspection', 'estimate'] as const) {
-    const response = await post(`/jobs/${jobId}/transition`, opener, { to: stage })
+    const response = await post(`/jobs/${jobId}/transition`, opener, {
+      to: stage,
+      ...(await recordBefore(app, opener, jobId, stage)),
+    })
     expect(response.statusCode, `${stage}: ${response.body}`).toBe(200)
   }
   // The repair leg, performed by `driver` — this is the audit row the quality

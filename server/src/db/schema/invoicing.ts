@@ -647,7 +647,7 @@ export const zatcaEgsUnits = pgTable(
   certificate: text('certificate'),
   certificateExpiresAt: timestamp('certificate_expires_at', { withTimezone: true }),
   /** When the workshop was told this certificate has under 30 days left
-   *  (`drizzle/0218`, `jobs/zatca-warnings.ts`); null: not told. */
+   *  (`drizzle/0222`, `jobs/zatca-warnings.ts`); null: not told. */
   certificateWarnedAt: timestamp('certificate_warned_at', { withTimezone: true }),
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
@@ -687,7 +687,7 @@ export const zatcaSubmissions = pgTable(
     nextAttemptAt: timestamp('next_attempt_at', { withTimezone: true }).notNull().defaultNow(),
     deadlineAt: timestamp('deadline_at', { withTimezone: true }).notNull(),
     /** When the workshop was told that under six hours are left, and that the
-     *  limit has passed (`drizzle/0218`, `jobs/zatca-warnings.ts`). */
+     *  limit has passed (`drizzle/0222`, `jobs/zatca-warnings.ts`). */
     deadlineWarnedAt: timestamp('deadline_warned_at', { withTimezone: true }),
     overdueWarnedAt: timestamp('overdue_warned_at', { withTimezone: true }),
     lastHttpStatus: integer('last_http_status'),

@@ -1,3 +1,4 @@
+import { CustomerOwnPortal } from '@/components/shell/CustomerOwnPortal'
 import { useQuery } from '@tanstack/react-query'
 import { Card } from '@/components/ui/Card'
 import { Bilingual } from '@/components/ui/Bilingual'
@@ -152,6 +153,14 @@ function InvoiceCard({ invoice }: { invoice: Invoice }) {
 }
 
 export function CustomerAppPayments() {
+  return (
+    <CustomerOwnPortal>
+      <CustomerAppPaymentsRecords />
+    </CustomerOwnPortal>
+  )
+}
+
+function CustomerAppPaymentsRecords() {
   const { t } = usePreferences()
   const isMobile = useIsMobile()
   const { data, isLoading, isError, error, refetch } = usePagedCollection('invoices')

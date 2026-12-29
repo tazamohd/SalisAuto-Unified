@@ -79,7 +79,10 @@ test.describe('RA6 — an estimate is created and sent to the customer', () => {
     await expect(
       page.getByText('Messaging is not set up for this garage. Copy the link and send it yourself.', { exact: true }),
     ).toBeVisible()
-    // So the customer-signature chip still waits, and nothing claims "Link sent".
+    // This lane connects no messaging provider, so no text left the server:
+    // the customer-signature row says the link was created (W1) and that the
+    // signature still waits, and nothing claims "Link sent".
+    await expect(page.getByText('Link created', { exact: true })).toBeVisible()
     await expect(
       page.getByRole('listitem').filter({ hasText: 'Customer signature' }).getByText('Waiting', { exact: true }),
     ).toBeVisible()

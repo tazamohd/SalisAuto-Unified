@@ -151,7 +151,8 @@ export interface CannedJobRow extends EntityMeta {
   category: string | null
   description: string | null
   active: boolean
-  priceHalalas: number
+  /** Null for a role the prices are hidden from. */
+  priceHalalas: number | null
   lineCount: number
 }
 
@@ -800,7 +801,12 @@ export type VehicleRow = WithMeta<(typeof T.VEHICLES)[number]> & {
  *  (F-020), same story as `VehicleRow`. `totalSpentHalalas` is the halalas
  *  figure `spent` is formatted from — see `customerRow` in
  *  `packages/contract`. */
-export type CustomerRow = WithMeta<(typeof T.CUSTOMERS)[number]> & {
+export type CustomerRow = WithMeta<Omit<(typeof T.CUSTOMERS)[number], 'last'>> & {
+  /** The design's words for the last visit ("2 weeks ago"), in the fixture
+   *  build only: the API sends `lastVisitAt`. Read both with `useLastVisit`. */
+  last?: string
+  /** When the latest job card was opened (ISO), or null for no visit yet. */
+  lastVisitAt?: string | null
   email?: string | null
   type?: 'individual' | 'fleet'
   totalSpentHalalas?: number
@@ -812,10 +818,13 @@ export type CustomerRow = WithMeta<(typeof T.CUSTOMERS)[number]> & {
  *  from, and every column here is absent entirely from the design fixture
  *  either way (F-020) — `Inventory.tsx` and `ProcurementPurchaseOrder.tsx`
  *  each re-declared this same set by hand as a local `PartExtras`. */
-export type PartRow = WithMeta<(typeof T.PARTS)[number]> & {
+export type PartRow = WithMeta<Omit<(typeof T.PARTS)[number], 'price'>> & {
+  /** Null for a role that is not given prices ("Estimate prices"), the same
+   *  as `priceHalalas`: not known, never zero. */
+  price: string | null
   reserved?: number
   available?: number
-  priceHalalas?: number
+  priceHalalas?: number | null
   costHalalas?: number | null
   backorderable?: boolean
   /** The `warehouseZones.code` this part is racked in, or null when it has not
@@ -904,15 +913,20 @@ export type InvoiceRow = WithMeta<(typeof T.INVOICES)[number]> & {
   balanceHalalas?: number
   jobCardId?: string | null
   estimateId?: string | null
+  /** The due date as a calendar day, `YYYY-MM-DD`; `due` is it drawn for an
+   *  English reader. */
+  dueDate?: string | null
 } & InvoiceAccountingFacts
 
 /** The VAT breakdown and approval chain `GET /estimates` serves beside the
  *  design's `amount` string (F-029, F-020). */
-export type EstimateRow = WithMeta<(typeof T.ESTIMATES)[number]> & {
-  subtotalHalalas?: number
-  taxHalalas?: number
-  discountHalalas?: number
-  totalHalalas?: number
+export type EstimateRow = Omit<WithMeta<(typeof T.ESTIMATES)[number]>, 'amount'> & {
+  /** Null, with the four figures below, for a role that may not see prices. */
+  amount: string | null
+  subtotalHalalas?: number | null
+  taxHalalas?: number | null
+  discountHalalas?: number | null
+  totalHalalas?: number | null
   jobCardId?: string | null
   /** The customer its invoice bills, who may not be the job card's. */
   customerId?: string | null

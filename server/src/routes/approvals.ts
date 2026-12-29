@@ -3,7 +3,7 @@
  *  Before this, the inbox operated on estimates alone, by listing them and
  *  filtering client-side. That does not scale to the queue the design shows,
  *  which mixes estimates, requisitions, purchase orders, insurance claims,
- *  leave requests and fleet contract revisions.
+ *  expenses, part requests, leave requests and fleet contract revisions.
  *  This endpoint aggregates them into one uniform shape.
  *
  *  Three design commitments make the later sources additive rather than
@@ -51,12 +51,10 @@
  *  ### What is deliberately not here
  *
  *  **Payroll runs.** A draft run moves to `posted` through
- *  `POST /payroll/runs/:id/post`, which `routes/payroll.ts` gates on `hr:e` and
- *  documents as "an edit of the run, not an approval against a ceiling". There
- *  is no approve endpoint, no ceiling and no submitter check to report, so a
- *  payroll row in this queue would carry an approval standing the server does
- *  not enforce and an action the client could not take. It is left out until
- *  payroll posting is modelled as an approval, rather than shown as one.
+ *  `POST /payroll/runs/:id/post`, which `routes/payroll.ts` holds to the
+ *  approve grant, the ceiling and a second person. A draft has no submit step,
+ *  so nothing says when one is ready to be decided; it is posted from the
+ *  payroll screen and not listed here.
  *
  *  **Journal entries.** Postings are written by `accounting/posting.ts` as part
  *  of the business event that caused them; nothing holds them pending a human.

@@ -48,8 +48,8 @@ export function BlockerBanner({ drills }: { drills: BackupDrills }) {
       <div className="min-w-0 text-[13px]">
         <p className="m-0 font-semibold text-heading">
           {drills.drills.length === 0
-            ? t('No drill recorded — release blocker')
-            : t('No passing drill recorded — release blocker')}
+            ? t('No restore drill recorded yet')
+            : t('No restore drill has passed yet')}
         </p>
         <p className="m-0 mt-0.5 text-muted">
           {t('A backup is not verified until a restore succeeds. Record the result of a restore drill to clear this.')}

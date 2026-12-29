@@ -197,7 +197,9 @@ export async function bookVisit(
     vehicleModel: vehicle.vehicleModel,
     vehicleYear: vehicle.vehicleYear,
     vin: vehicle.vin,
+    /* Their registered car's own plate, whatever it is: not a new one. */
     plate: vehicle.plate,
+    plateOther: true,
     serviceIds: input.serviceIds,
     ...(input.notes ? { notes: input.notes } : {}),
     bay: RECEPTION_BAY,

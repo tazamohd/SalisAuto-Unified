@@ -47,7 +47,13 @@ const FIXTURES: Record<string, readonly unknown[]> = {
    *  an empty set until a counter books one that repeats. */
   appointmentSeries: [],
   estimates: T.ESTIMATES,
-  customers: T.CUSTOMERS,
+  /** Without `last`, the design's words ("2 weeks ago"): the API sends the date
+   *  of the last job card instead (0221), pinned in tests/customer-activity.test.ts.
+   *  `vehicles` is likewise the cars the seed holds, not the design's figure. */
+  customers: T.CUSTOMERS.map(({ last: _words, ...customer }) => ({
+    ...customer,
+    vehicles: T.VEHICLES.filter((vehicle) => vehicle.owner === customer.name).length,
+  })),
   fleets: T.FLEETS,
   parts: T.PARTS,
   /** Warehouse zones (BLK-004) are the one new table with a real app-side

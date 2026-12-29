@@ -11,6 +11,7 @@ import type { SystemStatus } from '@salis/contract'
 import type { Database } from '../../db/client'
 import type { Principal, Tx } from '../../db/tenant'
 import { listIntegrations } from '../../integrations/center/service'
+import { cardGatewayRecord } from '../payments/card-account.service'
 import * as repo from './system-status.repository'
 
 const iso = (value: Date | string): string => new Date(value).toISOString()
@@ -46,7 +47,7 @@ export async function readStatus(tx: Tx, principal: Principal): Promise<SystemSt
   const sample = principal.scope === 'platform' ? await repo.latestHealthSample(tx) : undefined
   const run = await repo.latestRetentionRun(tx)
   const drill = await repo.latestRestoreDrill(tx)
-  const catalog = await listIntegrations(tx, principal.orgId)
+  const catalog = await listIntegrations(tx, principal.orgId, await cardGatewayRecord(tx, principal.orgId))
 
   let healthy = 0
   let failing = 0

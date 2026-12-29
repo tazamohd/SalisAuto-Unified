@@ -4,6 +4,8 @@ import { Input } from '@/components/ui/Input'
 import { cn } from '@/lib/cn'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { createStaff, type StaffRole } from '@/screens/admin/api'
+import { EnglishPair } from './EnglishPair'
+import { PAIR } from './onboarding-fields'
 import { saveFailureKey } from './onboarding-parts'
 
 /** The roles this step offers, from the server's own `STAFF_ROLES` allowlist.
@@ -26,6 +28,8 @@ export interface TeamMember {
   /** English source key for why this row was refused. */
   problem?: string
 }
+
+const ROW_LABEL = 'flex min-w-0 flex-col gap-1 text-xs font-medium text-muted'
 
 let nextId = 0
 export const blankMember = (): TeamMember => ({
@@ -106,22 +110,31 @@ export function TeamStep({
               const label = m.name.trim() || `${t('Member')} ${index + 1}`
               return (
                 <li key={m.id} className={cn('flex flex-col gap-2 rounded-lg border p-3', m.status === 'failed' ? 'border-salis-orange' : 'border-border')}>
-                  <div className="grid grid-cols-1 gap-2 sm:grid-cols-[1fr_1fr_auto_auto] sm:items-center">
-                    <Input aria-label={t('Name')} value={m.name} disabled={sent} onChange={(e) => update(m.id, { name: e.target.value })} />
-                    <Input aria-label={t('Email')} type="email" dir="ltr" value={m.email} disabled={sent} onChange={(e) => update(m.id, { email: e.target.value })} />
-                    <select
-                      aria-label={t('Role')}
-                      value={m.role}
-                      disabled={sent}
-                      onChange={(e) => update(m.id, { role: e.target.value as StaffRole })}
-                      className="h-11 rounded border border-border bg-inset px-3 text-sm text-heading"
-                    >
-                      {TEAM_ROLES.map((r) => (
-                        <option key={r.value} value={r.value}>
-                          {t(r.label)}
-                        </option>
-                      ))}
-                    </select>
+                  <div className="grid grid-cols-1 gap-2 sm:grid-cols-[1fr_1fr_auto_auto] sm:items-end">
+                    <label className={ROW_LABEL}>
+                      {t('Name')}
+                      <Input aria-label={t('Name')} value={m.name} disabled={sent} onChange={(e) => update(m.id, { name: e.target.value })} />
+                    </label>
+                    <label className={ROW_LABEL}>
+                      {t('Email')}
+                      <Input aria-label={t('Email')} type="email" dir="ltr" value={m.email} disabled={sent} onChange={(e) => update(m.id, { email: e.target.value })} />
+                    </label>
+                    <label className={ROW_LABEL}>
+                      {t('Role')}
+                      <select
+                        aria-label={t('Role')}
+                        value={m.role}
+                        disabled={sent}
+                        onChange={(e) => update(m.id, { role: e.target.value as StaffRole })}
+                        className="h-11 rounded border border-border bg-inset px-3 text-sm text-heading"
+                      >
+                        {TEAM_ROLES.map((r) => (
+                          <option key={r.value} value={r.value}>
+                            {t(r.label)}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
                     <button
                       type="button"
                       aria-label={`${t('Remove')}: ${label}`}
@@ -150,10 +163,13 @@ export function TeamStep({
           <button
             type="button"
             onClick={() => onChange([...members, blankMember()])}
-            className="inline-flex h-11 items-center gap-2 self-start rounded-lg border border-dashed border-salis-blue bg-transparent px-4 text-sm font-semibold text-salis-blue hover:bg-blue-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-salis-blue"
+            className="inline-flex h-11 items-center gap-2 self-start rounded-lg border border-dashed border-salis-blue bg-transparent px-4 text-sm font-semibold text-salis-blue-ink hover:bg-blue-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-salis-blue"
           >
             <Icon name="UserPlus" size={16} aria-hidden />
-            {t('Add member')}
+            <span>
+              {t('Add member')}
+              <EnglishPair text={PAIR['Add member'].en} ar={PAIR['Add member'].ar} inline />
+            </span>
           </button>
           <span className="text-[13px] text-muted">
             {t('Each member gets an email invitation to set a password. You can skip this step.')}

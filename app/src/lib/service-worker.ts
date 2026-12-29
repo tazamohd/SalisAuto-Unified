@@ -1,3 +1,4 @@
+import { watchForUpdates } from './app-update'
 import { isNative } from './native'
 
 /** Registering — and, just as importantly, unregistering — the service worker.
@@ -58,14 +59,15 @@ async function register(): Promise<void> {
     /* A brand-new installation has no page to disrupt, so it can take over
      * immediately and make this very visit offline-capable. An *update* must
      * not: the running page loads its lazy route chunks by hash, and the new
-     * build does not have the old hashes. So an update waits, and the next
-     * full load picks it up. `sw.js` declines to `skipWaiting()` on its own for
-     * the same reason. */
+     * build does not have the old hashes. So an update waits until the person
+     * accepts it (`components/shell/UpdatePrompt.tsx`) or every tab is closed.
+     * `sw.js` declines to `skipWaiting()` on its own for the same reason. */
     if (!navigator.serviceWorker.controller) {
       registration.installing?.addEventListener('statechange', function onChange(this: ServiceWorker) {
         if (this.state === 'installed') this.postMessage({ type: 'SKIP_WAITING' })
       })
     }
+    watchForUpdates(registration)
   } catch {
     /* An unregistrable worker is not a broken app: every request simply goes
      * to the network, which is exactly what happened before this existed. */

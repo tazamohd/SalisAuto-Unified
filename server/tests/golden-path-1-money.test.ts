@@ -20,6 +20,7 @@ import { createDb, type DbHandle } from '../src/db/client'
 import { customers, estimates, invoices, jobCards, payments, receipts, vehicles } from '../src/db/schema'
 import { systemPrincipal, withTenant } from '../src/db/tenant'
 import { startHarness, SEED, type Harness, presetOrgDecisions } from './harness'
+import { recordBefore } from './stage-records'
 
 let harness: Harness
 let probe: DbHandle
@@ -72,6 +73,7 @@ describe('Golden Path 1 · new customer to paid invoice', () => {
     // 2. Their vehicle arrives with the check-in odometer reading.
     const vehicle = await send('POST', '/vehicles', owner, {
       plate,
+      plateOther: true,
       makeModel: vehicleLabel,
       customerId,
       mileageKm: 48213,
@@ -95,8 +97,12 @@ describe('Golden Path 1 · new customer to paid invoice', () => {
     expect(jobRow.stage).toBe('checkin')
 
     // 4. Check-in advances the job to the estimate stage, where it is priced.
-    const inspection = await send('POST', `/jobs/${jobId}/transition`, owner, { to: 'inspection' })
+    const inspection = await send('POST', `/jobs/${jobId}/transition`, owner, {
+      to: 'inspection',
+      ...(await recordBefore(harness.app, owner, jobId, 'inspection')),
+    })
     expect(inspection.statusCode, inspection.body).toBe(200)
+    await recordBefore(harness.app, owner, jobId, 'estimate')
     const estimateStage = await send('POST', `/jobs/${jobId}/transition`, owner, { to: 'estimate' })
     expect(estimateStage.statusCode, estimateStage.body).toBe(200)
 

@@ -10,25 +10,25 @@
 
 # API — inventory
 
-**Status:** GENERATED · **Sources as of:** 2026-12-27 · 75 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-12-28 · 75 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | GET | `/api/v1/ai/predict/inventory` | inventory:v | token | — | — | 2 | `server/src/routes/ai.ts` |
-| GET | `/api/v1/inventory` | inventory:? | token | `parts` | — | 29 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| POST | `/api/v1/inventory` | inventory:? | token | `parts` | — | 36 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/inventory` | inventory:? | token | `parts` | — | 30 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| POST | `/api/v1/inventory` | inventory:? | token | `parts` | — | 37 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | DELETE | `/api/v1/inventory/:id` | inventory:? | token | `parts` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| GET | `/api/v1/inventory/:id` | inventory:? | token | `parts` | — | 11 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| PATCH | `/api/v1/inventory/:id` | inventory:? | token | `parts` | — | 4 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| GET | `/api/v1/inventory/:id/history` | inventory:v | token | — | — | 1 | `server/src/routes/history.ts` |
-| POST | `/api/v1/inventory/:id/movement` | inventory:e | token | — | yes | 13 | `server/src/routes/inventory.ts` |
+| GET | `/api/v1/inventory/:id` | inventory:? | token | `parts` | — | 12 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| PATCH | `/api/v1/inventory/:id` | inventory:? | token | `parts` | — | 5 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/inventory/:id/history` | inventory:v | token | — | — | 2 | `server/src/routes/history.ts` |
+| POST | `/api/v1/inventory/:id/movement` | inventory:e | token | — | yes | 14 | `server/src/routes/inventory.ts` |
 | GET | `/api/v1/inventory/:id/movements` | inventory:v | token | — | — | 5 | `server/src/routes/inventory.ts` |
 | DELETE | `/api/v1/inventory/:id/reservation` | inventory:e | token | — | — | 3 | `server/src/routes/inventory.ts` |
 | POST | `/api/v1/inventory/:id/reservation` | inventory:e | token | — | — | 5 | `server/src/routes/inventory.ts` |
-| GET | `/api/v1/inventory/branch-stock` | inventory:v | token | — | — | 11 | `server/src/routes/inventory.ts` |
+| GET | `/api/v1/inventory/branch-stock` | inventory:v | token | — | — | 12 | `server/src/routes/inventory.ts` |
 | POST | `/api/v1/inventory/bulk-delete` | inventory:? | token | `parts` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/inventory/bulk-update` | inventory:? | token | `parts` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| GET | `/api/v1/inventory/export` | inventory:? | token | `parts` | — | 11 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/inventory/export` | inventory:? | token | `parts` | — | 12 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/inventory/reports/availability` | inventory:v | token | — | — | 1 | `server/src/routes/procurement-reports.ts` |
 | GET | `/api/v1/inventory/reports/low-stock` | inventory:v | token | — | — | 1 | `server/src/routes/inventory.ts` |
 | GET | `/api/v1/inventory/reports/valuation` | inventory:v | token | — | — | 1 | `server/src/routes/inventory.ts` |
@@ -40,8 +40,8 @@
 | GET | `/api/v1/parts/:partId/catalog-references` | inventory:v | token | — | — | 1 | `server/src/routes/parts-catalog.ts` |
 | POST | `/api/v1/parts/:partId/catalog-references` | inventory:e | token | — | — | 1 | `server/src/routes/parts-catalog.ts` |
 | DELETE | `/api/v1/parts/:partId/catalog-references/:id` | inventory:d | token | — | — | 1 | `server/src/routes/parts-catalog.ts` |
-| GET | `/api/v1/predictive/pricing` | inventory:v | token | — | — | 1 | `server/src/routes/predictive.ts` |
-| GET | `/api/v1/predictive/pricing/:partId/history` | inventory:v | token | — | — | 1 | `server/src/routes/predictive.ts` |
+| GET | `/api/v1/predictive/pricing` | inventory:v | token | — | — | 2 | `server/src/routes/predictive.ts` |
+| GET | `/api/v1/predictive/pricing/:partId/history` | inventory:v | token | — | — | 2 | `server/src/routes/predictive.ts` |
 | POST | `/api/v1/procurement/reorder/evaluate` | inventory:v | token | — | — | 1 | `server/src/routes/reorder.ts` |
 | GET | `/api/v1/procurement/reorder/status` | inventory:v | token | — | — | 1 | `server/src/routes/reorder.ts` |
 | GET | `/api/v1/reorder-rules` | inventory:? | token | `reorderRules` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |

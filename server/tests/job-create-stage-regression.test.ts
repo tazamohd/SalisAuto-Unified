@@ -14,6 +14,7 @@
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { startHarness, type Harness } from './harness'
+import { recordBefore } from './stage-records'
 import { client, expectStatus } from './route-client'
 
 let harness: Harness
@@ -53,7 +54,10 @@ describe('POST /jobs and the stage machine', () => {
     )
     expect(explicit).toMatchObject({ stage: 'checkin', st: 'pending' })
 
-    const moved = await api('manager').post('/api/v1/jobs/:id/transition', { id: plain._id }, { to: 'inspection' })
+    const moved = await api('manager').post('/api/v1/jobs/:id/transition', { id: plain._id }, {
+      to: 'inspection',
+      ...(await recordBefore(harness.app, await harness.token('manager'), String(plain._id), 'inspection')),
+    })
     expect(expectStatus(moved, 200).stage).toBe('inspection')
   })
 })

@@ -34,7 +34,7 @@ export function jobsByStage(tx: Tx) {
   return rows<{ key: string; count: number }>(
     tx,
     sql`select ${jobCards.stage} as key, count(*)::int as count from ${jobCards}
-        where ${jobCards.deletedAt} is null group by ${jobCards.stage} order by ${jobCards.stage}`,
+        where ${jobCards.deletedAt} is null and ${jobCards.status} <> 'cancelled' group by ${jobCards.stage} order by ${jobCards.stage}`,
   )
 }
 

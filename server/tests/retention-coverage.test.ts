@@ -93,6 +93,10 @@ async function seedSubject(): Promise<Seeded> {
               ${phone}, ${`zzyzx.${customerId.toLowerCase()}@example.test`}, ${`Ask for ${SUBJECT_NAME} at the gate.`})`)
 
     await tx.execute(sql`
+      insert into customer_notes (id, org_id, customer_id, author_id, body)
+      values (${ulid()}, ${SEED.orgId}, ${customerId}, ${ulid()}, ${`${SUBJECT_NAME} prefers a call on ${phone}.`})`)
+
+    await tx.execute(sql`
       insert into users (id, org_id, branch_id, email, name, name_ar, role, customer_id, password_hash, status, last_login_at)
       values (${userId}, ${SEED.orgId}, ${SEED.mainBranchId}, ${`zzyzx.${customerId.toLowerCase()}@example.test`},
               ${SUBJECT_NAME}, ${SUBJECT_NAME}, 'customer', ${customerId},

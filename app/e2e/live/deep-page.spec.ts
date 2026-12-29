@@ -55,7 +55,7 @@ test.describe('Live API — records past page 1 (DEF-002)', () => {
     await expect(page.getByRole('table')).toBeVisible()
     const searched = page.waitForRequest((request) => {
       const url = new URL(request.url())
-      return url.pathname.endsWith('/api/v1/customers') && url.searchParams.get('q') === last.name
+      return url.pathname.endsWith('/api/v1/customer-register') && url.searchParams.get('q') === last.name
     })
     await page.getByRole('main').getByRole('searchbox', { name: 'Search' }).fill(last.name)
     await searched

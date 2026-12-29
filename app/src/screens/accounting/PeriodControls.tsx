@@ -81,10 +81,7 @@ export function PeriodNote({ period }: { period: StatementPeriod }) {
     )
   } else if (period.fiscalYearStartMonth === null) {
     basis = (
-      <>
-        {t('Calendar years: the fiscal year start month is not configured')}{' '}
-        <span dir="ltr" translate="no" className="font-mono">({period.fiscalYearDecision})</span>
-      </>
+      <>{t('Calendar years: the fiscal year start month is not configured')}</>
     )
   }
 

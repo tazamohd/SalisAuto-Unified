@@ -18,6 +18,7 @@ import { assertTechnicianBookable } from '../../db/technician-lock'
 import type { Principal, Tx } from '../../db/tenant'
 import type { RequestMeta } from '../../http/context'
 import { conflict, notFound, ruleViolated } from '../../http/errors'
+import { visitPlateToSave } from '../../vehicle-registry'
 import {
   nextAppointmentNumber,
   resolveBookingServices,
@@ -132,6 +133,8 @@ export async function bookSeries(
 ): Promise<{ series: SeriesRow; booked: number; conflicts: { date: string; message: string }[] }> {
   const { dates, startMinute, seriesId } = plan
   await assertTechnicianBookable(tx, body.technicianId)
+  /* The single booking's rule, asked once for the series. */
+  const plate = await visitPlateToSave(tx, body.plate, body.plateOther, 'plate')
   const bayId = (await resolveBayLink(tx, principal.orgId, body)) ?? null
   /* One set of services for every date, priced once, as the plan is one. */
   const services = (await resolveBookingServices(tx, principal.orgId, body)) ?? []
@@ -164,7 +167,7 @@ export async function bookSeries(
     vehicleModel: body.vehicleModel ?? null,
     vehicleYear: body.vehicleYear ?? null,
     vin: body.vin ?? null,
-    plate: body.plate,
+    plate,
     serviceLabel,
     bay: body.bay,
     technicianId: body.technicianId ?? null,
@@ -221,7 +224,7 @@ export async function bookSeries(
       vehicleModel: body.vehicleModel ?? null,
       vehicleYear: body.vehicleYear ?? null,
       vin: body.vin ?? null,
-      plate: body.plate,
+      plate,
       serviceLabel,
       number: await nextAppointmentNumber(tx),
       notes: body.notes || null,

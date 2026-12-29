@@ -3,6 +3,7 @@ import { screen, within } from '@testing-library/react'
 import { PurchaseOrdersList } from '@/screens/parts/PurchaseOrdersList'
 import { formatDate, todayIso } from '@/lib/formatDate'
 import type { Query } from '@/data/repository'
+import { setViewportWidth } from '@/test-setup'
 import { renderWithProviders } from './helpers/render'
 
 /** The purchase-order list's dates, and the orders that are late.
@@ -151,6 +152,22 @@ describe('the purchase-order list', () => {
 
     await screen.findByRole('table')
     expect(screen.queryByRole('button', { name: 'New PO' })).toBeNull()
+  })
+
+  it('offers Receive on a phone for an order goods can come in against, to a role that may', async () => {
+    setViewportWidth(390)
+    try {
+      const { unmount } = renderWithProviders(<PurchaseOrdersList />, { route: '/purchase-orders', role: 'procurement' })
+      expect(await screen.findByRole('button', { name: 'Receive goods PO-AHEAD' })).toBeInTheDocument()
+      expect(screen.queryByRole('button', { name: 'Receive goods PO-DRAFT' })).toBeNull()
+      unmount()
+
+      renderWithProviders(<PurchaseOrdersList />, { route: '/purchase-orders', role: 'accountant' })
+      expect(await screen.findByText('PO-AHEAD')).toBeInTheDocument()
+      expect(screen.queryByRole('button', { name: /Receive goods/ })).toBeNull()
+    } finally {
+      setViewportWidth(1280)
+    }
   })
 
   it('flags an order that is late, and only an order that is late', async () => {

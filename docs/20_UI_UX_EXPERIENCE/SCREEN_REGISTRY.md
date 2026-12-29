@@ -60,8 +60,8 @@ Every screen renders and every screen has an end-to-end assertion on its content
 | CAP-VEHICLES | 19 | 14 | 14 | 14 | 15 | 19 |
 | CAP-INVENTORY | 13 | 13 | 13 | 13 | 13 | 13 |
 | CAP-PROCUREMENT | 17 | 17 | 17 | 17 | 17 | 17 |
-| CAP-BILLING | 13 | 12 | 12 | 12 | 12 | 13 |
-| CAP-ACCOUNTING | 43 | 42 | 42 | 42 | 42 | 43 |
+| CAP-BILLING | 12 | 11 | 11 | 11 | 11 | 12 |
+| CAP-ACCOUNTING | 44 | 43 | 43 | 43 | 43 | 44 |
 | CAP-HR | 23 | 21 | 21 | 21 | 21 | 23 |
 | CAP-CRM | 30 | 25 | 25 | 25 | 25 | 30 |
 | CAP-REPORTING | 18 | 18 | 18 | 18 | 18 | 18 |

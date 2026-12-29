@@ -20,8 +20,8 @@ import { useApprovalsWaiting } from './Topbar'
 
 /** The design nav, filtered to what this session may open. */
 export function useDesignNav(): DesignNavGroup[] {
-  const { canScreen, featureOff } = useSession()
-  return useMemo(() => designNavFor(canScreen, featureOff), [canScreen, featureOff])
+  const { can, canScreen, featureOff } = useSession()
+  return useMemo(() => designNavFor(canScreen, featureOff, can), [can, canScreen, featureOff])
 }
 
 /** Focus ring on navy: 3px blue-bright, 2px offset (MASTER §7). Exported for

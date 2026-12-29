@@ -113,7 +113,7 @@ test.describe('SAL Batch 1 — fixture write integrity', () => {
     await gotoReady(page, '/vehicles')
     await page.getByRole('button', { name: 'Add New Vehicle', exact: true }).click()
     const vehicleDialog = page.getByRole('dialog', { name: 'Add New Vehicle' })
-    await vehicleDialog.getByRole('textbox', { name: 'Plate' }).fill('QA 0001')
+    await vehicleDialog.getByRole('textbox', { name: 'Plate' }).fill('KSA 0001')
     await vehicleDialog.getByRole('textbox', { name: 'Make & Model' }).fill('Toyota Camry 2022')
     await vehicleDialog.getByRole('button', { name: 'Add Vehicle', exact: true }).click()
     await expectVisibleDemoRefusal(vehicleDialog)
@@ -121,6 +121,6 @@ test.describe('SAL Batch 1 — fixture write integrity', () => {
 
     await page.reload()
     await expect(page.getByRole('heading', { name: 'Vehicles', exact: true })).toBeVisible()
-    await expect(page.getByText('QA 0001', { exact: true })).toHaveCount(0)
+    await expect(page.getByText('KSA 0001', { exact: true })).toHaveCount(0)
   })
 })

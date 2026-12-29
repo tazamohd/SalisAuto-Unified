@@ -558,9 +558,9 @@ describe('payroll-run lifecycle', () => {
 
   it('legal: draft -> posted by the post action; a second post is 409', async () => {
     const hr = await harness.token('hr')
-    const run = await draftRun(hr, '2031-03')
-    expect((await ok<Run>('POST', `/payroll/runs/${run._id}/post`, hr, {})).status).toBe('posted')
-    await conflict409('POST', `/payroll/runs/${run._id}/post`, hr, {})
+    const run = await draftRun(hr, '2021-03')
+    expect((await ok<Run>('POST', `/payroll/runs/${run._id}/post`, await harness.token('owner'), {})).status).toBe('posted')
+    await conflict409('POST', `/payroll/runs/${run._id}/post`, await harness.token('owner'), {})
   })
 
   it('a generic PATCH cannot move the status either way', async () => {
@@ -568,14 +568,14 @@ describe('payroll-run lifecycle', () => {
 
     /* On a draft: `payrollRunUpdate` has no status, so zod strips it and the
      * edit succeeds without posting — a generic edit cannot post a run. */
-    const draft = await draftRun(hr, '2031-04')
+    const draft = await draftRun(hr, '2021-04')
     const edited = await ok<Run>('PATCH', `/payroll/runs/${draft._id}`, hr, { status: 'posted' })
     expect(edited.status).toBe('draft')
     expect((await ok<Run>('GET', `/payroll/runs/${draft._id}`, hr)).status).toBe('draft')
 
     /* On a posted run: still the frozen-run 409. */
-    const posted = await draftRun(hr, '2031-05')
-    await ok('POST', `/payroll/runs/${posted._id}/post`, hr, {})
+    const posted = await draftRun(hr, '2021-05')
+    await ok('POST', `/payroll/runs/${posted._id}/post`, await harness.token('owner'), {})
     await conflict409('PATCH', `/payroll/runs/${posted._id}`, hr, { status: 'draft' })
     expect((await ok<Run>('GET', `/payroll/runs/${posted._id}`, hr)).status).toBe('posted')
   })

@@ -117,13 +117,13 @@ Evidence (2026-12-28, A015, closed 2026-12-28):
 - **The code step after "Send code"** is the board `VerifyCode`; see BOARD-002.
 - **Tests.** `app/tests/login-phone.test.tsx`, `app/tests/auth-login.test.tsx` and `app/e2e/quadrants/SignIn.spec.ts`; the live lane signs in through the phone tab (`app/e2e/live/board-002-phone-sign-in.spec.ts`).
 - **Differences from the design, accepted.**
-  - The screen opens on Email; the board opens on Mobile. A texted code needs a message provider, and staff accounts hold no sign-in number (below).
+  - The screen opens on Email; the board opens on Mobile. A texted code needs a message provider, and a staff account holds no sign-in number until its holder adds one (below).
   - One field takes any mobile number with its country code; the board fixes +966 and counts nine digits.
   - "Remember me" starts unticked, because a front desk shares one computer.
   - The buttons stay active and say what is missing; the board greys them out.
   - On a phone the form is a card over the navy header (`C01-SignIn`), and its button is not pinned to the bottom.
   - "WhatsApp updates" is listed as not available yet. The page adds language and region, passkey sign-in and "Find a Garage", which the board does not draw.
-- **Found, not changed: staff cannot sign in by phone.** Only an owner who registers a workshop and a customer who signs up get `users.phone`. An account an administrator creates or invites has none, and no screen adds one, so the code it asks for is always refused.
+- **Found here, since fixed: staff could not sign in by phone.** An account an administrator creates or invites starts with no `users.phone`. Its holder now adds one on the profile page ("Sign-in number"): their password, then the code sent to that number. A customer a workshop invites still has none, because customer accounts are refused there. Tests: `server/tests/sign-in-number.test.ts`, `app/tests/sign-in-number.test.tsx` and, end to end in the live lane, `app/e2e/live/staff-sign-in-number.spec.ts`.
 
 ### BOARD-002
 
@@ -161,7 +161,7 @@ Evidence (2026-12-28, A015, closed 2026-12-28):
 **Port and verify WorkshopSetup**
 
 - Priority / suggested owner: P2 / Unassigned
-- Status: Proposed — scope dependent
+- Status: Closed — ported and accepted (product owner, 2026-12-28)
 - Workstream / phase: Design port / 5
 - Dependencies: SET-001; SET-002; SET-004; REM-T00; SET-006; SET-007; SET-010; FIX-014; BOARD-076; BOARD-077; FIX-005; FIX-013; REM-T04; REM-T05; REM-T13; REM-T14
 - Source: DESIGN; OLD-TASKS BOARD-003
@@ -170,14 +170,33 @@ Candidate: `Onboarding` `/onboarding`. Identity: counterpart reported. Historica
 
 Acceptance: Apply the shared board acceptance checklist below. Confirm identity before implementation; inspect existing work and implement only remaining gaps. Close all applicable required follow-ups or link approved deviations.
 
-- [ ] Evidence and closure disposition recorded.
+- [x] Evidence and closure disposition recorded.
+
+Evidence (2026-12-28, A015, closed 2026-12-28):
+- **Disposition:** closed. The product owner accepted the differences from the design listed below on 2026-12-28.
+- **Identity.** `Onboarding` at `/onboarding` is the board's counterpart. A new owner is taken there after signing up, and FIX-013 made its steps save.
+- **Fixed: the last step said importing customers and vehicles was not available.** It is: `/data-import-export` takes both as CSV. The step now suggests it and links to it, and the e-invoicing line links to `/zatca-settings`.
+- **Fixed: a registration number was called wrong from its first digit.** The CR and VAT fields count the digits while they are typed ("7 / 10"), confirm the shape when it is right, and refuse at once only what cannot become right: too long, a VAT number not starting with 3, or 15 digits not ending with 3. Arabic digits, and numbers pasted with spaces, are taken. The message is tied to its field for a screen reader. It checks shape only, never whether the registration exists.
+- **Fixed: Continue with an unfinished number** showed a message that disappears. The reason now stays beside the button, and the cursor goes to the field.
+- **Fixed: a new step opened at the foot of the page.** Each step now opens at its title, which takes the focus.
+- **Phone layout.** Title, step, Save and exit and four named step bars are in the navy header; the content has no card around it; the buttons are pinned to the bottom with the reason above them; the bays are one row.
+- **Paired labels** on every field and button, both languages on the cities, visible labels on each team row, and no Back on the first step, where it had nothing to go back to.
+- **Tests.** `app/tests/auth-onboarding.test.tsx`, `app/tests/onboarding-save.test.tsx`, `app/e2e/quadrants/WorkshopSetup.spec.ts` (both languages, both themes), and `app/e2e/live/fix-013-workshop-setup.spec.ts`, which registers an owner and saves the setup against the real API and PostgreSQL.
+- **Differences from the design, accepted.**
+  - No field is required. The board holds the reader until the trade name, CR and VAT are complete; here a blank one can be filled in later, and only a wrong one stops them.
+  - Each step is saved when the reader continues. The board says "Saved automatically".
+  - The team is invited by email, not WhatsApp, because no WhatsApp provider is configured. There is no cashier role, so the front desk role is offered.
+  - The logo is PNG, JPEG or WebP. The board also takes SVG.
+  - The import takes a CSV file, not Excel.
+  - The opening hours can be changed here, and bays can be added but not removed.
+  - The last step is headed "Review and start", marks each line Saved or Not stored, and adds a line for the business registration.
 
 ### BOARD-011
 
 **Port and verify Customers**
 
 - Priority / suggested owner: P2 / Unassigned
-- Status: Proposed — scope dependent
+- Status: Closed — ported and accepted (product owner, 2026-12-28)
 - Workstream / phase: Design port / 5
 - Dependencies: SET-001; SET-002; SET-004; REM-T00; SET-006; SET-007; SET-010; FIX-014; BOARD-076; BOARD-077; FIX-005; REM-T04; REM-T05; REM-T13; REM-T14
 - Source: DESIGN; OLD-TASKS BOARD-011
@@ -186,14 +205,34 @@ Candidate: `Customers` `/customers`. Identity: counterpart reported. Historical 
 
 Acceptance: Apply the shared board acceptance checklist below. Confirm identity before implementation; inspect existing work and implement only remaining gaps. Close all applicable required follow-ups or link approved deviations.
 
-- [ ] Evidence and closure disposition recorded.
+- [x] Evidence and closure disposition recorded.
+
+Evidence (2026-12-28, A015, closed 2026-12-28):
+- **Disposition:** closed. The product owner accepted the differences from the design listed below on 2026-12-28.
+- **Identity.** `Customers` at `/customers` is the board's counterpart.
+- **New read.** `GET /customer-register` and `GET /customer-register/figures` (`customers:v`), over the existing tables and behind row-level security; no migration. A part the person's role may not read (vehicles, visits, invoices, loyalty) arrives as null and is not drawn.
+- **Figures.** Customers with this month's additions, active in 90 days with their share, service due, and corporate with their vehicles. Service due opens the list narrowed to those customers.
+- **Rows.** The first car by name and plate with how many more, a company's cars as a number, the real date of the last visit, the balance still owed (orange when there is one), and tags for corporate, in shop, service due and the loyalty tier. The phone cards say the same.
+- **Search and views.** Search also reaches plates, with or without the space. The views are All, Individuals, Corporate, Service due and Owing a balance, each with its count, and the chosen one is kept in the address.
+- **New customer.** The orange action opens the page that takes a customer and their car together, which nothing linked to before.
+- **Definitions.** Balance is what is unpaid on issued invoices linked to the customer. Service due is a maintenance reminder that is due, or whose date or mileage has passed. In shop is a job card not yet delivered or cancelled. Last visit is the newest job card.
+- **Tests.** `server/tests/customer-register.test.ts`, `app/tests/component/customers-register.test.tsx`, `app/tests/component/customers-port.test.tsx`, `app/e2e/quadrants/Customers.spec.ts` (both languages, both themes), and `app/e2e/live/customers-register.spec.ts` against the real API and PostgreSQL.
+- **Differences from the design, accepted.**
+  - The Service due figure opens the list; it does not offer to send reminders to everyone at once.
+  - The workshop's own loyalty tier name is shown instead of "VIP".
+  - "Add Customer" stays beside the orange action, for someone with no car yet. A role that may not add vehicles sees only that button.
+  - Edit and Delete stay on each row. The board has only Call and Open. "Open" reads "Open profile", because "Open" alone is translated as a state in Arabic.
+  - A company opens its customer profile, not the fleet account.
+  - The import takes a CSV file, not Excel.
+  - The branch name is not shown under the title.
+  - The demo build has no invoices, visits or reminders, so it keeps two figures, three views and the lifetime spend.
 
 ### BOARD-012
 
 **Port and verify CustomerProfile**
 
 - Priority / suggested owner: P2 / Unassigned
-- Status: Proposed — scope dependent
+- Status: Closed — ported and accepted (product owner, 2026-12-28)
 - Workstream / phase: Design port / 5
 - Dependencies: SET-001; SET-002; SET-004; REM-T00; SET-006; SET-007; SET-010; FIX-014; BOARD-076; BOARD-077; FIX-005; REM-T04; REM-T05; REM-T13; REM-T14
 - Source: DESIGN; OLD-TASKS BOARD-012
@@ -202,14 +241,31 @@ Candidate: `CustomerDetail` `/customer-detail`. Identity: counterpart reported. 
 
 Acceptance: Apply the shared board acceptance checklist below. Confirm identity before implementation; inspect existing work and implement only remaining gaps. Close all applicable required follow-ups or link approved deviations.
 
-- [ ] Evidence and closure disposition recorded.
+- [x] Evidence and closure disposition recorded.
+
+Evidence (2026-12-28, A015, closed 2026-12-28):
+- **Disposition:** closed. The product owner accepted the differences from the design listed below on 2026-12-28.
+- **Identity.** `CustomerDetail` at `/customer-detail` is the board's counterpart.
+- **New read.** `GET /customer-register/:id` (`customers:v`): the tier, visits, average invoice, balance, each car's state and next service, declined work, ratings, contact preference and marketing decisions. A part the person's role may not read arrives as null and is not drawn.
+- **Staff notes.** The Notes tab, over a new table (`server/drizzle/0220_customer_notes.sql`). `GET` and `POST /customer-register/:id/notes`: whoever may open the customer reads them, whoever may edit the customer adds one. Each keeps its author and time, and none can be edited or removed. The customer reads none, in the route and in the database. The audit trail records that a note was added, not its text.
+- **Erasure.** Erasing a customer clears the text of the notes about them, as it clears `customers.notes`; who wrote each and when stay. It is a retention class of its own (`customer_note`).
+- **Contact and consent, read-only.** The language and channels the customer chose in their portal, and their latest marketing decision on each channel with its date. A technician is not shown the contact preference: the database lets them read only their own.
+- **Actions.** WhatsApp opens a chat with the customer's mobile. A car added from the profile is the customer's, and a job card opened from it is already in their name. A service that has come due is suggested, and its reminder is sent only when somebody presses Send.
+- **Tests.** `server/tests/customer-register.test.ts`, `server/tests/customer-notes.test.ts`, `server/tests/retention-coverage.test.ts`, `app/tests/component/customer-profile.test.tsx`, `app/tests/component/crm-detail-screens.test.tsx`, `app/e2e/quadrants/CustomerProfile.spec.ts` (both languages, both themes), and `app/e2e/live/customer-profile.spec.ts` against the real API and PostgreSQL.
+- **Differences from the design, accepted.**
+  - The marketing switch is a status. Only the customer changes it, from their own account.
+  - Service updates lists the channels the customer chose, or says none was chosen. The board draws WhatsApp as always on.
+  - The workshop's own loyalty tier name is shown instead of "VIP".
+  - The suggestion names a service that is due or near from the car's own reminder; the board's wording assumes a predicted one.
+  - The Calls and Accounting tabs, the documents, and Edit and Delete stay; the board has none of them.
+  - The demo build has no server, so it shows no notes, consent, suggestion or tier.
 
 ### BOARD-013
 
 **Port and verify Vehicles**
 
 - Priority / suggested owner: P2 / Unassigned
-- Status: Proposed — scope dependent
+- Status: Closed — ported and accepted (product owner, 2026-12-28)
 - Workstream / phase: Design port / 5
 - Dependencies: SET-001; SET-002; SET-004; REM-T00; SET-006; SET-007; SET-010; FIX-014; BOARD-076; BOARD-077; FIX-005; REM-T04; REM-T05; REM-T13; REM-T14
 - Source: DESIGN; OLD-TASKS BOARD-013
@@ -218,7 +274,24 @@ Candidate: `Vehicles` `/vehicles`. Identity: counterpart reported. Historical re
 
 Acceptance: Apply the shared board acceptance checklist below. Confirm identity before implementation; inspect existing work and implement only remaining gaps. Close all applicable required follow-ups or link approved deviations.
 
-- [ ] Evidence and closure disposition recorded.
+- [x] Evidence and closure disposition recorded.
+
+Evidence (2026-12-28, A015, closed 2026-12-28):
+- **Disposition:** closed. The product owner accepted the differences from the design listed below on 2026-12-28.
+- **Identity.** `Vehicles` at `/vehicles` is the board's counterpart.
+- **New read.** `GET /vehicle-register` and `GET /vehicle-register/figures` (`vehicles:v`), over the existing tables and behind row-level security; no migration. A part the person's role may not read (whose car it is, the shop, bookings) arrives as null and is not drawn.
+- **Figures.** All vehicles split into individuals and fleet, in the shop now split into those in a bay and those waiting, service due, and papers ending within 30 days. The last three open the list narrowed to the vehicles they count.
+- **Rows.** The real date of the last visit (a cancelled job is not one), or today's booking until the car arrives; the next service as due now, about how many kilometres are left, or when it falls; and tags for in shop, waiting for parts, service due, the paper that is ending by name, and fleet.
+- **Search and views.** The views are All, In shop, Service due, Docs expiring, Fleet and Inactive, each with its count, over every vehicle rather than the page on screen. The chosen one is kept in the address. The list says how many of the total are shown. A plate is found with or without its space or hyphen, and in Arabic digits.
+- **Definitions.** In shop is a job card not yet delivered or cancelled; in a bay is one of those with a bay set. Waiting for parts is an open parts hold on such a card. Service due is a maintenance reminder that is due, or whose date or mileage has passed; near is within 1,000 km or 30 days. A paper that has already ended counts with those ending within 30 days. Fleet is a vehicle owned by a corporate customer.
+- **Tests.** `server/tests/vehicle-register.test.ts`, `app/tests/component/vehicles-board.test.tsx`, `app/tests/component/crm-vehicles.test.tsx`, `app/e2e/quadrants/Vehicles.spec.ts` (both languages, both themes), and `app/e2e/live/vehicles-register.spec.ts` against the real API and PostgreSQL.
+- **Differences from the design, accepted.**
+  - "Add New Vehicle" opens the vehicle form, for a car whose owner is already on file. The page for a new customer and their car, which the board's button opens, is offered beside it.
+  - "Inactive" is added to the views, because a retired car could not be found otherwise.
+  - "Scan VIN" is a camera button beside the search, in the phone app only.
+  - A technician does not see the shop, fleet or booking parts. They see only their own job cards, so the answer would be wrong.
+  - Edit and Delete stay on each row.
+  - The demo build has no visits, reminders or papers, so it keeps two figures and the status views.
 
 ### BOARD-014
 

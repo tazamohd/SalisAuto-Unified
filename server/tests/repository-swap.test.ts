@@ -59,10 +59,19 @@ describe('httpRepository serves what mockRepository serves', () => {
           return
         }
         const subset: Record<string, unknown> = {}
-        for (const field of Object.keys(expected as Record<string, unknown>)) {
+        const comparable = { ...(expected as Record<string, unknown>) }
+        /* The design's words for a customer's last visit ("2 weeks ago"). The
+         * API sends the date of the last job card instead (0221), pinned in
+         * tests/customer-activity.test.ts. The vehicle count is the cars the
+         * seed holds, not the design's figure. */
+        if (key === 'customers') {
+          delete comparable.last
+          comparable.vehicles = T.VEHICLES.filter((vehicle) => vehicle.owner === comparable.name).length
+        }
+        for (const field of Object.keys(comparable)) {
           subset[field] = (row as Record<string, unknown>)[field]
         }
-        expect(subset, `${key}[${index}]`).toEqual(expected)
+        expect(subset, `${key}[${index}]`).toEqual(comparable)
       })
     })
   }

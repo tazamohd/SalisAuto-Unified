@@ -56,7 +56,7 @@ export function openJobCards(tx: Tx, customerId: string) {
       stage: jobCards.stage,
     })
     .from(jobCards)
-    .where(and(eq(jobCards.customerId, customerId), isNull(jobCards.deletedAt), ne(jobCards.stage, 'closed')))
+    .where(and(eq(jobCards.customerId, customerId), isNull(jobCards.deletedAt), ne(jobCards.stage, 'closed'), ne(jobCards.status, 'cancelled')))
     .orderBy(desc(jobCards.createdAt))
     .limit(50)
 }

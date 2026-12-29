@@ -1529,8 +1529,36 @@
     {
       "idx": 218,
       "version": "7",
-      "when": 1795710287160,
-      "tag": "0218_zatca_warnings_sent",
+      "when": 1795710346160,
+      "tag": "0218_part_request_names_its_part",
+      "breakpoints": true
+    },
+    {
+      "idx": 219,
+      "version": "7",
+      "when": 1795710406160,
+      "tag": "0219_card_accounts_per_branch",
+      "breakpoints": true
+    },
+    {
+      "idx": 220,
+      "version": "7",
+      "when": 1795710466160,
+      "tag": "0220_customer_notes",
+      "breakpoints": true
+    },
+    {
+      "idx": 221,
+      "version": "7",
+      "when": 1795710526160,
+      "tag": "0221_customer_vehicle_count_last_visit",
+      "breakpoints": true
+    },
+    {
+      "idx": 222,
+      "version": "7",
+      "when": 1795710586160,
+      "tag": "0222_zatca_warnings_sent",
       "breakpoints": true
     }
   ]

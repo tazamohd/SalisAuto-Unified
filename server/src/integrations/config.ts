@@ -26,6 +26,14 @@ import { publicBaseUrlProblem, publicHostProblem } from '../security/public-base
  *  secrets and deserve a sane figure when a deployment forgets them. */
 const count = (fallback: number, max = 1_000_000) => z.coerce.number().int().min(1).max(max).default(fallback)
 
+/** A Twilio content template SID, or blank. */
+const contentSid = (key: string) =>
+  z
+    .string()
+    .trim()
+    .regex(/^(HX[0-9a-fA-F]{32})?$/, `${key} must be a content template SID: HX followed by 32 hex characters.`)
+    .default('')
+
 const schema = z.object({
   /** The OBD bridge — the on-prem service that actually talks to a scan tool in
    *  a bay. `unconfigured` (default) refuses: a command that returned a
@@ -182,6 +190,28 @@ const schema = z.object({
    *  number that has not messaged first, so an OTP there is always a template. */
   WHATSAPP_OTP_TEMPLATE: z.string().default('salis_otp'),
   WHATSAPP_CAMPAIGN_TEMPLATE: z.string().default('salis_campaign'),
+  /** Which provider carries a one-time code over WhatsApp, chosen apart from
+   *  the SMS provider so the two can differ (Msegat for texts, Twilio for
+   *  WhatsApp). `unifonic` (default) is the `WHATSAPP_*` credentials above and
+   *  needs `MESSAGING_TRANSPORT=unifonic`. `twilio` sends Meta's fixed
+   *  authentication template from `TWILIO_WHATSAPP_FROM`, on the account and
+   *  credential of the `TWILIO_*` keys, beside whichever SMS provider is
+   *  configured. It carries sign-in codes only: estimate approvals stay on SMS
+   *  and campaigns stay with `MESSAGING_TRANSPORT`. Blank means `unifonic`. */
+  WHATSAPP_CODES_TRANSPORT: z.preprocess(
+    (value) => (typeof value === 'string' && value.trim() === '' ? undefined : value),
+    z.enum(['unifonic', 'twilio']).default('unifonic'),
+  ),
+  /** The WhatsApp sender registered on the Twilio account, in E.164. */
+  TWILIO_WHATSAPP_FROM: z
+    .string()
+    .trim()
+    .regex(/^(\+[1-9]\d{7,14})?$/, 'TWILIO_WHATSAPP_FROM must be the WhatsApp sender in E.164, for example +9665XXXXXXXX.')
+    .default(''),
+  /** The approved `whatsapp/authentication` content templates, one per
+   *  language: Twilio gives each language its own content SID. */
+  TWILIO_WHATSAPP_OTP_CONTENT_SID_AR: contentSid('TWILIO_WHATSAPP_OTP_CONTENT_SID_AR'),
+  TWILIO_WHATSAPP_OTP_CONTENT_SID_EN: contentSid('TWILIO_WHATSAPP_OTP_CONTENT_SID_EN'),
   /** Which channel a one-time code to a phone goes out on. `whatsapp` needs
    *  the WhatsApp credentials; without them codes fall back to SMS. */
   OTP_SMS_CHANNEL: z.enum(['sms', 'whatsapp']).default('sms'),
@@ -354,8 +384,11 @@ export interface IntegrationConfig extends z.infer<typeof schema> {
   /** True when `VIN_SERVICE_TRANSPORT=nhtsa` and the vPIC base URL is set.
    *  The adapter ships and needs no credential, so this is computed. */
   vinServiceConfigured: boolean
-  /** True when WhatsApp credentials are also present. */
+  /** True when Unifonic's WhatsApp credentials are also present. */
   whatsappConfigured: boolean
+  /** True when `WHATSAPP_CODES_TRANSPORT=twilio`, every key it needs is set,
+   *  and an SMS provider is configured for everything WhatsApp does not carry. */
+  twilioWhatsappConfigured: boolean
   /** True when `PAYMENT_GATEWAY=moyasar` and the return address is set. */
   paymentsConfigured: boolean
   /** True when `EMAIL_TRANSPORT=smtp` and host + sender are present. */
@@ -363,8 +396,10 @@ export interface IntegrationConfig extends z.infer<typeof schema> {
   /** True when `STORAGE_DRIVER=s3` and bucket + credentials are present. */
   s3Configured: boolean
   /** Keys a selected live provider is still missing, per provider. Empty when
-   *  configured or when the provider is not selected as live. */
-  missing: { payments: string[]; messaging: string[]; whatsapp: string[]; email: string[]; s3: string[] }
+   *  configured or when the provider is not selected as live. `whatsapp` is
+   *  Unifonic's WhatsApp (campaigns and automation); `whatsappCodes` is
+   *  whichever provider `WHATSAPP_CODES_TRANSPORT` names. */
+  missing: { payments: string[]; messaging: string[]; whatsapp: string[]; whatsappCodes: string[]; email: string[]; s3: string[] }
 }
 
 /** What the deployment itself needs for card payment; the keys are each
@@ -417,6 +452,25 @@ export function smsKeysFor(
   return MESSAGING_KEYS
 }
 export const WHATSAPP_KEYS = ['WHATSAPP_PROVIDER_URL', 'WHATSAPP_PUBLIC_ID', 'WHATSAPP_SECRET'] as const
+/** What `WHATSAPP_CODES_TRANSPORT=twilio` needs, on the credential the
+ *  deployment picked. `TWILIO_FROM` is the SMS number, so it is not here. */
+export function twilioWhatsappKeysFor(
+  value: Pick<IntegrationConfig, 'TWILIO_API_KEY' | 'TWILIO_API_SECRET'>,
+): readonly string[] {
+  return [
+    ...twilioKeysFor(value).filter((key) => key !== 'TWILIO_FROM'),
+    'TWILIO_WHATSAPP_FROM',
+    'TWILIO_WHATSAPP_OTP_CONTENT_SID_AR',
+    'TWILIO_WHATSAPP_OTP_CONTENT_SID_EN',
+  ]
+}
+
+/** The WhatsApp key list a deployment is held to for one-time codes. */
+export function whatsappCodeKeysFor(
+  value: Pick<IntegrationConfig, 'WHATSAPP_CODES_TRANSPORT' | 'TWILIO_API_KEY' | 'TWILIO_API_SECRET'>,
+): readonly string[] {
+  return value.WHATSAPP_CODES_TRANSPORT === 'twilio' ? twilioWhatsappKeysFor(value) : WHATSAPP_KEYS
+}
 export const EMAIL_KEYS = ['SMTP_HOST', 'EMAIL_FROM', 'APP_PUBLIC_URL'] as const
 export const S3_KEYS = ['S3_BUCKET', 'S3_ACCESS_KEY_ID', 'S3_SECRET_ACCESS_KEY'] as const
 
@@ -471,8 +525,9 @@ export function loadIntegrationConfig(source: NodeJS.ProcessEnv = process.env): 
     if (!zatcaBaseUrl(value)) zatcaMissing.push('ZATCA_API_BASE')
   }
   const payments = missingOf(value, PAYMENT_KEYS)
-  /* The SMS key list follows the selected provider. WhatsApp stays
-   * Unifonic-only: the Twilio, Msegat and SMSGate clients send plain SMS. */
+  /* The SMS key list follows the selected provider. WhatsApp campaigns stay
+   * Unifonic-only: the Twilio, Msegat and SMSGate clients send plain SMS.
+   * WhatsApp *codes* have their own selector, `WHATSAPP_CODES_TRANSPORT`. */
   const smsTransport =
     value.MESSAGING_TRANSPORT === 'unifonic' ||
     value.MESSAGING_TRANSPORT === 'twilio' ||
@@ -480,6 +535,8 @@ export function loadIntegrationConfig(source: NodeJS.ProcessEnv = process.env): 
     value.MESSAGING_TRANSPORT === 'smsgate'
   const messaging = missingOf(value, smsKeysFor(value))
   const whatsapp = missingOf(value, WHATSAPP_KEYS)
+  const twilioCodes = value.WHATSAPP_CODES_TRANSPORT === 'twilio'
+  const twilioWhatsapp = missingOf(value, twilioWhatsappKeysFor(value))
   const email = missingOf(value, EMAIL_KEYS)
   const s3 = missingOf(value, S3_KEYS)
   return {
@@ -494,6 +551,7 @@ export function loadIntegrationConfig(source: NodeJS.ProcessEnv = process.env): 
     messagingConfigured: smsTransport && messaging.length === 0,
     whatsappConfigured:
       value.MESSAGING_TRANSPORT === 'unifonic' && messaging.length === 0 && whatsapp.length === 0,
+    twilioWhatsappConfigured: twilioCodes && smsTransport && messaging.length === 0 && twilioWhatsapp.length === 0,
     paymentsConfigured: value.PAYMENT_GATEWAY === 'moyasar' && payments.length === 0,
     emailConfigured: value.EMAIL_TRANSPORT === 'smtp' && email.length === 0,
     s3Configured: value.STORAGE_DRIVER === 's3' && s3.length === 0,
@@ -501,6 +559,7 @@ export function loadIntegrationConfig(source: NodeJS.ProcessEnv = process.env): 
       payments: value.PAYMENT_GATEWAY === 'moyasar' ? payments : [],
       messaging: smsTransport ? messaging : [],
       whatsapp: value.MESSAGING_TRANSPORT === 'unifonic' ? whatsapp : [],
+      whatsappCodes: twilioCodes ? twilioWhatsapp : value.MESSAGING_TRANSPORT === 'unifonic' ? whatsapp : [],
       email: value.EMAIL_TRANSPORT === 'smtp' ? email : [],
       s3: value.STORAGE_DRIVER === 's3' ? s3 : [],
     },

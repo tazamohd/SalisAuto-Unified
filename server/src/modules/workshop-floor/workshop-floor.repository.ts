@@ -61,12 +61,14 @@ export async function findLiveUser(tx: Tx, id: string): Promise<{ id: string } |
   return owner
 }
 
+/** The card a hold is raised on, locked so it cannot be cancelled meanwhile. */
 export async function findLiveJob(tx: Tx, id: string) {
   const [job] = await tx
-    .select({ id: jobCards.id, code: jobCards.code, stage: jobCards.stage, branchId: jobCards.branchId })
+    .select({ id: jobCards.id, code: jobCards.code, stage: jobCards.stage, status: jobCards.status, branchId: jobCards.branchId })
     .from(jobCards)
     .where(and(eq(jobCards.id, id), isNull(jobCards.deletedAt)))
     .limit(1)
+    .for('no key update')
   return job
 }
 

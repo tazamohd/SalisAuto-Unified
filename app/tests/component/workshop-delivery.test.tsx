@@ -35,6 +35,12 @@ describe('WorkshopDelivery (fixture build)', () => {
     expect(screen.getAllByRole('checkbox')).toHaveLength(6)
   })
 
+  it.each([['advisor', true], ['technician', false]] as const)('offers the %s the gate pass: %s', async (role, offered) => {
+    renderWithProviders(<WorkshopDelivery />, { role })
+    expect(await screen.findByText('Issue a pass the customer shows at the gate to collect the vehicle.')).toBeInTheDocument()
+    expect(screen.queryAllByRole('button', { name: /Issue Gate Pass/ }).length > 0).toBe(offered)
+  })
+
   it('carries both languages on the heading and on every checklist row', async () => {
     renderWithProviders(<WorkshopDelivery />, { role: 'advisor' })
     const heading = await screen.findByRole('heading', { level: 1, name: /Vehicle Delivery/ })

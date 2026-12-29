@@ -1,4 +1,5 @@
 import { type ReactNode } from 'react'
+import { Icon } from '@/components/ui/Icon'
 import { StatusChip } from '@/components/ui/StatusChip'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { type Part } from './part-row'
@@ -14,6 +15,19 @@ export function StockBadge({ part }: { part: Part }) {
     <StatusChip tone="attention">{t('Low Stock')}</StatusChip>
   ) : (
     <StatusChip tone="progress">{t('In Stock')}</StatusChip>
+  )
+}
+
+/** Said beside a sell price that is below what the part cost. It warns and
+ *  never blocks. Render it only for a role that may see cost: the sentence
+ *  itself says something about the cost. */
+export function BelowCostWarning() {
+  const { t } = usePreferences()
+  return (
+    <p role="status" className="m-0 flex items-start gap-1.5 text-[12.5px] font-medium text-salis-orange-ink">
+      <Icon name="AlertTriangle" size={14} className="mt-0.5 flex-shrink-0" />
+      {t('This sell price is below the cost.')}
+    </p>
   )
 }
 

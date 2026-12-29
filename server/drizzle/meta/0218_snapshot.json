@@ -29720,6 +29720,12 @@
           "primaryKey": false,
           "notNull": false
         },
+        "part_id": {
+          "name": "part_id",
+          "type": "varchar(26)",
+          "primaryKey": false,
+          "notNull": false
+        },
         "qty": {
           "name": "qty",
           "type": "integer",
@@ -29789,6 +29795,28 @@
         }
       },
       "indexes": {
+        "job_part_requests_part_idx": {
+          "name": "job_part_requests_part_idx",
+          "columns": [
+            {
+              "expression": "org_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "part_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "where": "\"job_part_requests\".\"part_id\" is not null",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
         "job_part_requests_org_code_idx": {
           "name": "job_part_requests_org_code_idx",
           "columns": [
@@ -29896,6 +29924,21 @@
           "columnsFrom": [
             "org_id",
             "job_card_id"
+          ],
+          "columnsTo": [
+            "org_id",
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        },
+        "job_part_requests_part_fk": {
+          "name": "job_part_requests_part_fk",
+          "tableFrom": "job_part_requests",
+          "tableTo": "parts",
+          "columnsFrom": [
+            "org_id",
+            "part_id"
           ],
           "columnsTo": [
             "org_id",
@@ -60929,12 +60972,6 @@
           "primaryKey": false,
           "notNull": false
         },
-        "certificate_warned_at": {
-          "name": "certificate_warned_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": false
-        },
         "created_at": {
           "name": "created_at",
           "type": "timestamp with time zone",
@@ -61096,18 +61133,6 @@
           "primaryKey": false,
           "notNull": true
         },
-        "deadline_warned_at": {
-          "name": "deadline_warned_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "overdue_warned_at": {
-          "name": "overdue_warned_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": false
-        },
         "last_http_status": {
           "name": "last_http_status",
           "type": "integer",
@@ -61261,6 +61286,6 @@
     "tables": {},
     "columns": {}
   },
-  "id": "3f2210bc-9798-434a-8f24-cd335089d213",
+  "id": "9fbb2ad4-f30f-4aec-8a90-9aa798c79536",
   "prevId": "e11c70b2-ff4f-4379-b3df-d32f0daa3060"
 }

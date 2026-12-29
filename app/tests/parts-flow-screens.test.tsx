@@ -106,6 +106,7 @@ function partRequest(over: Partial<PartRequest> = {}): PartRequest {
     requestedBy: 'u-tech',
     description: 'Brake pads — front',
     partSku: 'BP-FR-220',
+    partId: null,
     qty: 2,
     reason: 'Worn below limit',
     decidedBy: 'u-mgr',
@@ -224,6 +225,15 @@ describe('GoodsReceipt', () => {
     expect(within(table).queryByText('JPR-BBBBBB')).not.toBeInTheDocument()
     await user.click(within(table).getByRole('button', { name: /Issue to job card/ }))
     await waitFor(() => expect(requests.issue).toHaveBeenCalledWith('pr-1', 'BP-FR-220'))
+  })
+
+  it('issues the part the request recorded, not the SKU it had when it was raised', async () => {
+    const user = userEvent.setup()
+    const requests = fakeRequests([partRequest({ partId: '01PART0001' })])
+    mountReceipt({ api: fakeProcurement([poLine()]), loadOrder: async () => poRow(), partRequests: requests })
+    const table = await screen.findByRole('table', { name: /Job cards waiting on these parts/ })
+    await user.click(await within(table).findByRole('button', { name: /Issue to job card/ }))
+    await waitFor(() => expect(requests.issue).toHaveBeenCalledWith('pr-1', '01PART0001'))
   })
 
   it("says the server's refusal of an issue in the reader's language", async () => {
@@ -597,6 +607,8 @@ describe('PartDetail', () => {
       partRequest({ id: 'pr-2', status: 'approved', qty: 1 }),
       partRequest({ id: 'pr-3', status: 'issued', qty: 5 }),
       partRequest({ id: 'pr-4', partSku: 'OF-TY-118', qty: 9 }),
+      // Raised for another part that carried this SKU then: the recorded part decides.
+      partRequest({ id: 'pr-5', partId: '01OTHERPART', qty: 7 }),
     ])
     mountPart('BP-FR-220', { movements: null, branchStock: null, insights: null, procurement: null, partRequests: requests })
     const needed = await screen.findByRole('group', { name: /Needed by jobs/ })

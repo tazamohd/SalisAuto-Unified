@@ -136,7 +136,8 @@ export type EstimateCustomerSignResult = z.infer<typeof estimateCustomerSignResu
  *  again — the database only stores its hash. */
 export const approvalLinkIssued = z.object({
   id: z.string(),
-  token: z.string().min(32),
+  /** 22 letters and digits: the registered SMS text takes no longer a value. */
+  token: z.string().min(22),
   url: z.string().url(),
   expiresAt: isoDateTime,
   estimateVersion: z.number().int().min(0),
@@ -280,6 +281,11 @@ export type ApprovalLinkDeliveryOutcome = z.infer<typeof approvalLinkDeliveryOut
  *  signature uses, so the page never sums money itself. */
 export const approvalLinkQuote = z.object({ acceptedLineIds: z.array(ulid).min(1).max(500) }).strict()
 export type ApprovalLinkQuote = z.infer<typeof approvalLinkQuote>
+
+/** `POST /public/estimates/:token/request-otp`. The lines the customer is about
+ *  to sign for, so the text names that total; omitted means the whole estimate. */
+export const approvalLinkOtpRequest = z.object({ acceptedLineIds: z.array(ulid).min(1).max(500).optional() }).strict()
+export type ApprovalLinkOtpRequest = z.infer<typeof approvalLinkOtpRequest>
 
 export const approvalLinkQuoteResult = z.object({
   subtotalHalalas: halalas,

@@ -240,6 +240,8 @@ describe('completing a check-in with an intake', () => {
     const blank = await post(`/jobs/${blankJob._id}/transition`, owner, {
       to: 'inspection',
       intake: { odometerKm: null, fuelLevel: 'half' },
+      /* A blank odometer holds the card at check-in; the owner lets it go. */
+      exception: { reason: 'Instrument cluster is dead' },
     })
     expect(blank.status, blank.text).toBe(200)
     expect(blank.body).toMatchObject({ odometerKm: null, fuelEighths: 4 })
@@ -251,7 +253,10 @@ describe('completing a check-in with an intake', () => {
      * that is what the history now says, where the blank above left none. */
     const fresh = await vehicle(0, SAMENAME)
     const zeroJob = await freshJob(owner, { customerName: SAMENAME.owner, vehicleLabel: SAMENAME.label, vehicleId: fresh })
-    const zero = await post(`/jobs/${zeroJob._id}/transition`, owner, { to: 'inspection', intake: { odometerKm: 0 } })
+    const zero = await post(`/jobs/${zeroJob._id}/transition`, owner, {
+      to: 'inspection',
+      intake: { odometerKm: 0, fuelLevel: 'full', reportedIssues: 'First service' },
+    })
     expect(zero.status, zero.text).toBe(200)
     expect(zero.body.odometerKm).toBe(0)
     expect(await mileageOf(fresh)).toBe(0)
@@ -331,7 +336,8 @@ describe('completing a check-in with an intake', () => {
     const owner = await harness.token('owner')
     const job = await freshJob(owner, { customerName: SAMENAME.owner, vehicleLabel: SAMENAME.label })
     const jobId = job._id as string
-    expect((await post(`/jobs/${jobId}/transition`, owner, { to: 'inspection' })).status).toBe(200)
+    const exception = { reason: 'Towed in with no power' }
+    expect((await post(`/jobs/${jobId}/transition`, owner, { to: 'inspection', exception })).status).toBe(200)
 
     /* inspection → estimate is a legal move; carrying an intake on it is not. */
     const refused = await post(`/jobs/${jobId}/transition`, owner, { to: 'estimate', intake: { fuelLevel: 'full' } })

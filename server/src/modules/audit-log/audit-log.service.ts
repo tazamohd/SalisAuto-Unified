@@ -46,7 +46,7 @@ function categoryOf(entity: string, source: string, actorId: string | null): Aud
 /** The feed: the newest `limit` entries matching the filters. */
 export async function readAuditLog(
   tx: Tx,
-  options: { category?: string; q?: string; limit: number },
+  options: repo.AuditFilter & { limit: number },
 ): Promise<AuditLogEntry[]> {
   const rows = await repo.listAuditRows(tx, options)
 
@@ -71,12 +71,12 @@ export async function readAuditLog(
 export async function exportAuditLog(
   tx: Tx,
   principal: Principal,
-  options: { category?: string; q?: string },
+  options: repo.AuditFilter,
   meta: AuditMeta = {},
 ): Promise<{ entries: AuditLogEntry[]; truncated: boolean }> {
-  const { category, q } = options
+  const { category, q, sessionRenewals = false } = options
   /* One past the cap, so a cut can be told from a set that fits exactly. */
-  const read = await readAuditLog(tx, { category, q, limit: AUDIT_EXPORT_LIMIT + 1 })
+  const read = await readAuditLog(tx, { category, q, sessionRenewals, limit: AUDIT_EXPORT_LIMIT + 1 })
   const cut = read.length > AUDIT_EXPORT_LIMIT
   const kept = cut ? read.slice(0, AUDIT_EXPORT_LIMIT) : read
   await writeAudit(tx, {
@@ -89,7 +89,7 @@ export async function exportAuditLog(
       format: 'csv',
       rowCount: kept.length,
       truncated: cut,
-      query: { category: category ?? null, q: q ?? null },
+      query: { category: category ?? null, q: q ?? null, sessionRenewals },
     },
     ...meta,
   })

@@ -15,8 +15,10 @@ function num(value: number | string | null | undefined): number {
   return typeof value === 'number' ? value : Number(value)
 }
 
-/** The whole report. `rateBps` is the configured VAT rate (§A37). */
-export async function buildWorkshopReport(tx: Tx, rateBps: number) {
+/** The whole report. `rateBps` is the configured VAT rate (§A37). Without
+ *  `pricesVisible` the diagnostic totals are null: they are sums of selling
+ *  prices, and over a single line the sum is the price. */
+export async function buildWorkshopReport(tx: Tx, rateBps: number, pricesVisible: boolean) {
   const jobTotals = await repo.countLiveJobs(tx)
 
   const byStatus = await repo.jobsByStatus(tx)
@@ -74,9 +76,9 @@ export async function buildWorkshopReport(tx: Tx, rateBps: number) {
     })),
     diagnostics: {
       rateBps,
-      subtotalHalalas: diagSubtotal,
-      taxHalalas: diagTax,
-      totalHalalas: diagSubtotal + diagTax,
+      subtotalHalalas: pricesVisible ? diagSubtotal : null,
+      taxHalalas: pricesVisible ? diagTax : null,
+      totalHalalas: pricesVisible ? diagSubtotal + diagTax : null,
     },
   }
 }

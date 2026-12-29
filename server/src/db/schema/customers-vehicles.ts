@@ -4,6 +4,7 @@
 import { sql } from 'drizzle-orm'
 import {
   boolean,
+  check,
   date,
   foreignKey,
   index,
@@ -32,11 +33,15 @@ export const customers = pgTable(
      *  every customer on `fleet_id` (`drizzle/0162`). Set only by staff through
      *  `PUT /fleets/:id/portal-settings`; never accepted from a client. */
     fleetPortalManager: boolean('fleet_portal_manager').notNull().default(false),
-    /** Derived from `vehicles`; never accepted from a client. */
+    /** Derived from `vehicles` by triggers (`drizzle/0221`); never accepted
+     *  from a client. */
     vehicleCount: integer('vehicle_count').notNull().default(0),
     /** Derived from paid invoices; never accepted from a client. */
     totalSpentHalalas: money('total_spent_halalas').notNull().default(0),
+    /** When the latest live job card linked to this customer was opened; kept
+     *  by triggers (`drizzle/0221`). */
     lastVisitAt: timestamp('last_visit_at', { withTimezone: true }),
+    /** The design seed's words. No longer read: screens date `lastVisitAt`. */
     lastVisitLabel: varchar('last_visit_label', { length: 64 }),
     notes: text('notes'),
     /** What the phone is unique on (`drizzle/0185`): its E.164 form, computed
@@ -66,6 +71,28 @@ export const customers = pgTable(
       columns: [t.orgId, t.duplicateOfId],
       foreignColumns: [t.orgId, t.id],
     }).onDelete('restrict'),
+  }),
+)
+
+/** Notes staff write about a customer (0220). Add-only, and never shown to the
+ *  customer: RLS gives `self` and `external` no row. `branchId` stays null; a
+ *  note is visible to whoever may read its customer. */
+export const customerNotes = pgTable(
+  'customer_notes',
+  {
+    ...tenant,
+    customerId: varchar('customer_id', { length: ULID_LENGTH }).notNull(),
+    authorId: varchar('author_id', { length: ULID_LENGTH }).notNull(),
+    body: text('body').notNull(),
+  },
+  (t) => ({
+    customer: foreignKey({
+      name: 'customer_notes_customer_fk',
+      columns: [t.orgId, t.customerId],
+      foreignColumns: [customers.orgId, customers.id],
+    }).onDelete('restrict'),
+    byCustomer: index('customer_notes_customer_idx').on(t.orgId, t.customerId, t.createdAt),
+    bodyLength: check('customer_notes_body_length', sql`char_length(btrim(${t.body})) between 1 and 2000`),
   }),
 )
 

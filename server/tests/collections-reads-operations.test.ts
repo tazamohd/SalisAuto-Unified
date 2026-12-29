@@ -127,7 +127,7 @@ async function fillPlanningRegisters(): Promise<void> {
     await api('owner').post('/api/v1/appointment-series', undefined, {
       customerName: 'Saeed Al-Otaibi',
       vehicleLabel: 'Toyota Camry 2021',
-      plate: 'RSC 2001',
+      plate: 'RSA 2001',
       serviceLabel: 'Oil Change',
       bay: `Series Bay ${tail()}`,
       timeLabel: '9:00 AM',
