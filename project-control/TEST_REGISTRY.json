@@ -12,14 +12,14 @@
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
     "suites": 1469,
-    "cases": 14047,
+    "cases": 14048,
     "byKind": {
       "INVENTORY_INTEGRITY": 516,
       "ACCESSIBILITY": 22,
       "E2E": 1008,
       "FINANCIAL_INTEGRITY": 999,
       "SECURITY": 366,
-      "UNIT_OR_API": 10317,
+      "UNIT_OR_API": 10318,
       "DATA_FIDELITY": 27,
       "CONTRACT": 792
     }
@@ -69031,11 +69031,12 @@
         "is set once per line until it is closed, and names the line it is for",
         "refuses a line of another car, of another workshop, or none",
         "sends one text in both languages, says when, and starts over when the date changes",
+        "does not count a text to the old owner as one to the new",
         "leaves nothing marked as sent when nothing was",
         "respects the customer who turned these texts off, and a car with nobody to text",
         "is for staff who may change vehicles, inside their own workshop"
       ],
-      "caseCount": 11,
+      "caseCount": 12,
       "touches": [
         {
           "method": "GET",

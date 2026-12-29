@@ -1,8 +1,8 @@
 /** The queries behind moving a car to a new owner. Each takes the caller's `tx`
  *  (opened by `withTenant()`), so row-level security limits it to what the
  *  caller may see. */
-import { and, eq, isNull } from 'drizzle-orm'
-import { customers, vehicleParties, vehicles } from '../../db/schema'
+import { and, eq, isNotNull, isNull } from 'drizzle-orm'
+import { customers, vehicleDocuments, vehicleParties, vehicles } from '../../db/schema'
 import type { Tx } from '../../db/tenant'
 
 export async function findVehicleForUpdate(tx: Tx, id: string) {
@@ -57,4 +57,13 @@ export async function setOwner(
   values: { customerId: string; ownerName: string; updatedBy: string },
 ): Promise<void> {
   await tx.update(vehicles).set(values).where(eq(vehicles.id, id))
+}
+
+/** Forgets when the car's papers were last texted about: the previous owner
+ *  got those texts, and the new one has had none. */
+export async function forgetPaperReminders(tx: Tx, vehicleId: string, userId: string): Promise<void> {
+  await tx
+    .update(vehicleDocuments)
+    .set({ lastRemindedAt: null, updatedBy: userId })
+    .where(and(eq(vehicleDocuments.vehicleId, vehicleId), isNotNull(vehicleDocuments.lastRemindedAt)))
 }

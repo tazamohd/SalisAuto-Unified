@@ -18,6 +18,8 @@ import type { RequestMeta } from '../../http/context'
 import { ApiError, conflict, notFound } from '../../http/errors'
 import * as repo from './vehicle-transfer.repository'
 
+export { forgetPaperReminders } from './vehicle-transfer.repository'
+
 const badDate = (messages: { en: string; ar: string }) =>
   new ApiError('bad_request', messages.en, { field: 'date', messages })
 
@@ -86,6 +88,7 @@ export async function transferOwner(
     await repo.insertParty(tx, { ...role, id: ulid(), partyId: next.id, partyName: next.name, startDate: input.date })
   }
   await repo.setOwner(tx, vehicle.id, { customerId: next.id, ownerName: next.name, updatedBy: principal.userId })
+  await repo.forgetPaperReminders(tx, vehicle.id, principal.userId)
 
   await writeAudit(tx, {
     actor: principal,

@@ -278,6 +278,24 @@ describe('texting the owner about a paper', () => {
     expect((await list(vehicleId))[0]!.lastRemindedAt).toBeNull()
   })
 
+  it('does not count a text to the old owner as one to the new', async () => {
+    const vehicleId = await insertVehicle(await insertCustomer(kit))
+    const id = await file(vehicleId)
+    const reminded = async () => (await list(vehicleId))[0]!.lastRemindedAt
+
+    expect((await remind(id)).status).toBe(200)
+    const moved = await post(`/vehicles/${vehicleId}/transfer-owner`, { customerId: await insertCustomer(kit), date: inDays(0) })
+    expect(moved.status, moved.raw).toBe(200)
+    expect(await reminded()).toBeNull()
+
+    expect((await remind(id)).status, 'the new owner has had none').toBe(200)
+    const change = (body: Record<string, unknown>) => call(kit.app, 'PATCH', `/vehicles/${vehicleId}`, owner, body)
+    expect((await change({ color: 'White' })).status).toBe(200)
+    expect(await reminded(), 'the same owner').not.toBeNull()
+    expect((await change({ customerId: await insertCustomer(kit) })).status).toBe(200)
+    expect(await reminded(), 'an owner changed on the form').toBeNull()
+  })
+
   it('leaves nothing marked as sent when nothing was', async () => {
     const vehicleId = await insertVehicle(await insertCustomer(kit))
     const id = await file(vehicleId)
