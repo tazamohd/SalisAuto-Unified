@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1484,
-    "cases": 14156,
+    "suites": 1486,
+    "cases": 14170,
     "byKind": {
       "INVENTORY_INTEGRITY": 516,
       "ACCESSIBILITY": 22,
       "E2E": 1009,
       "FINANCIAL_INTEGRITY": 1031,
       "SECURITY": 366,
-      "UNIT_OR_API": 10389,
+      "UNIT_OR_API": 10403,
       "DATA_FIDELITY": 27,
       "CONTRACT": 796
     }
@@ -11618,6 +11618,42 @@
       "caseCount": 11,
       "touches": [],
       "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-BOOKING-CHECK-IN-TEST-TSX",
+      "file": "app/tests/component/booking-check-in.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "Start check-in on a booked ticket"
+      ],
+      "cases": [
+        "shows what is copied, asks only for the service and the priority, and opens the card at check-in",
+        "says the card exists and links to it when the ticket fails, and pressing again opens no second card",
+        "uses the card a booking already has",
+        "finds the card another counter opened first when the server refuses a second",
+        "keeps the form and says why when the card is refused",
+        "opens no card from a booking cancelled after the visitor arrived",
+        "tells a role that cannot open job cards why it has no button",
+        "reads in Arabic on a phone, from the ticket to the open card"
+      ],
+      "caseCount": 8,
+      "touches": [
+        {
+          "method": null,
+          "path": "/workshop-check-in",
+          "norm": "workshop-check-in"
+        },
+        {
+          "method": null,
+          "path": "/job-card-detail",
+          "norm": "job-card-detail"
+        }
+      ],
+      "touchesRoles": [
+        "frontdesk",
+        "callcenter"
+      ]
     },
     {
       "id": "TS-APP-TESTS-COMPONENT-BOOKING-SERVICES-TEST-TSX",
@@ -36852,6 +36888,82 @@
         "advisor",
         "parts",
         "customer"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-BOOKING-CHECK-IN-TEST-TS",
+      "file": "server/tests/booking-check-in.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "a booked visitor is checked in",
+        "a walk-in"
+      ],
+      "cases": [
+        "into a card holding the booking’s customer, car, year, plate and technician",
+        "linked by its plate, to a registered car or to a new one that waits for its owner",
+        "once, however many counters press at the same moment",
+        "once, when the ticket failed after the card was made and the desk presses again",
+        "still opens a card from what the ticket holds, and is served with it",
+        "needs both the right to open job cards and the right to edit bookings"
+      ],
+      "caseCount": 6,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/appointments",
+          "norm": "appointments"
+        },
+        {
+          "method": "POST",
+          "path": "/appointments/${appointmentId}/arrive",
+          "norm": "appointments/*/arrive"
+        },
+        {
+          "method": "POST",
+          "path": "/reception/queue/${arrived.body.id}/transition",
+          "norm": "reception/queue/*/transition"
+        },
+        {
+          "method": "POST",
+          "path": "/appointments/${appointmentId}/job-card",
+          "norm": "appointments/*/job-card"
+        },
+        {
+          "method": "GET",
+          "path": "/jobs",
+          "norm": "jobs"
+        },
+        {
+          "method": "GET",
+          "path": "/jobs/${card.body.id}",
+          "norm": "jobs/*"
+        },
+        {
+          "method": "GET",
+          "path": "/appointments/${appointmentId}",
+          "norm": "appointments/*"
+        },
+        {
+          "method": "POST",
+          "path": "/vehicles",
+          "norm": "vehicles"
+        },
+        {
+          "method": "POST",
+          "path": "/reception/queue",
+          "norm": "reception/queue"
+        },
+        {
+          "method": "POST",
+          "path": "/jobs",
+          "norm": "jobs"
+        }
+      ],
+      "touchesRoles": [
+        "frontdesk",
+        "callcenter",
+        "technician"
       ]
     },
     {
