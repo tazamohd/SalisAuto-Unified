@@ -334,7 +334,7 @@ Evidence (2026-12-29, A015, closed 2026-12-29):
 **Port and verify Reviews**
 
 - Priority / suggested owner: P2 / Unassigned
-- Status: Proposed — scope dependent
+- Status: Closed — ported and accepted (product owner, 2026-12-29)
 - Workstream / phase: Design port / 5
 - Dependencies: SET-001; SET-002; SET-004; REM-T00; SET-006; SET-007; SET-010; FIX-014; BOARD-076; BOARD-077; FIX-005; REM-T04; REM-T05; REM-T13; REM-T14
 - Source: DESIGN; OLD-TASKS BOARD-029
@@ -343,14 +343,19 @@ Candidate: `Customer-Reviews-Ratings`. Identity: counterpart reported. Historica
 
 Acceptance: Apply the shared board acceptance checklist below. Confirm identity before implementation; inspect existing work and implement only remaining gaps. Close all applicable required follow-ups or link approved deviations.
 
-- [ ] Evidence (2026-12-29, A015):
-  - **Screen.** `/customer-reviews-ratings` opens on the reviews that need a reply, with Low (3 or fewer) and All. Each shows the customer, stars, day, comment, job and car. The page, its totals and its filters are read from the server, 25 at a time.
-  - **Replies.** Send saves the reply in the customer's own messages, which they read in their app, and the review shows "Replied" with who answered. "Open in WhatsApp" opens the same words on the staff member's device; they send it themselves, and the page never says it was delivered. The draft is in the customer's language.
-  - **Low ratings.** A rating of 3 or fewer left in the customer app alerts the owner and managers at once, with the stars and the job number. "Assign call" gives one person a high-priority call due today (migration `0226`, `crm_tasks.feedback_id`), one per review. The review then shows who has it, and when it is done.
-  - **Asking for a rating.** When a finished visit's invoice is paid in full, or a visit already paid for is finished, the customer gets one notice in their app, which opens the rating form. Nobody is asked twice about a visit, after rating it, or after turning service messages off on every channel. No SMS is sent.
-  - **Figures.** Average, spread and share of customers who rated, over the last 90 days. The suggestion counts set Arabic and English words for five subjects in the last 10 written reviews below 5 stars, and appears only from 5 such reviews and 3 mentions.
-  - **Tests.** `server/tests/reviews.test.ts`, `server/tests/crm-feedback-summary.test.ts`, `packages/contract/test/reviews.test.ts`, `app/tests/component/customer-reviews.test.tsx`, `app/e2e/live/reviews.spec.ts` (payment to answered review, with axe), `app/e2e/quadrants/Reviews.spec.ts`.
-- **Differences from the design, to accept.**
+- [x] Evidence and closure disposition recorded.
+
+Evidence (2026-12-29, A015, closed 2026-12-29):
+
+- **Disposition:** closed. The product owner accepted the differences from the design listed below on 2026-12-29.
+- **Screen.** `/customer-reviews-ratings` opens on the reviews that need a reply, with Low (3 or fewer) and All. Each shows the customer, stars, day, comment, job and car. The page, its totals and its filters are read from the server, 25 at a time.
+- **Replies.** Send saves the reply in the customer's own messages, which they read in their app, and the review shows "Replied" with who answered. "Open in WhatsApp" opens the same words on the staff member's device; they send it themselves, and the page never says it was delivered. The draft is in the customer's language.
+- **Low ratings.** A rating of 3 or fewer left in the customer app alerts the owner and managers at once, with the stars and the job number. "Assign call" gives one person a high-priority call due today (migration `0226`, `crm_tasks.feedback_id`), one per review. The review then shows who has it, and when it is done.
+- **Asking for a rating.** When a finished visit's invoice is paid in full, or a visit already paid for is finished, the customer gets one notice in their app, which opens the rating form. Nobody is asked twice about a visit, after rating it, or after turning service messages off on every channel. No SMS is sent.
+- **Figures.** Average, spread and share of customers who rated, over the last 90 days. The suggestion counts set Arabic and English words for five subjects in the last 10 written reviews below 5 stars, and appears only from 5 such reviews and 3 mentions.
+- **Tests.** `server/tests/reviews.test.ts`, `server/tests/crm-feedback-summary.test.ts`, `packages/contract/test/reviews.test.ts`, `app/tests/component/customer-reviews.test.tsx`, `app/e2e/live/reviews.spec.ts` (payment to answered review, with axe), `app/e2e/quadrants/Reviews.spec.ts`.
+- **Not verified.** Delivery of a WhatsApp message staff send, and the Arabic wording by a native reader.
+- **Differences from the design, accepted.**
   - A WhatsApp button is added beside Send and Edit.
   - The draft for a low rating says the branch manager will call "to go over what happened". The design's draft names the invoice and the appointment, which the system cannot know from a comment.
   - "Assign call" asks who will call, and the call is due today. The design gives it to the branch manager "before 5:00 pm".
