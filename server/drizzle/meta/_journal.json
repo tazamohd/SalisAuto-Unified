@@ -1553,6 +1553,13 @@
       "when": 1795710526160,
       "tag": "0221_customer_vehicle_count_last_visit",
       "breakpoints": true
+    },
+    {
+      "idx": 222,
+      "version": "7",
+      "when": 1795710586160,
+      "tag": "0222_zatca_warnings_sent",
+      "breakpoints": true
     }
   ]
 }

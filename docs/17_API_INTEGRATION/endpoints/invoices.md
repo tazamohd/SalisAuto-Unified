@@ -50,7 +50,7 @@
 | PATCH | `/api/v1/sales-targets/:id` | invoices:e | token | — | — | 1 | `server/src/routes/sales-targets.ts` |
 | GET | `/api/v1/zatca/documents/:type/:id` | invoices:v | token | — | — | 2 | `server/src/routes/zatca.ts` |
 | POST | `/api/v1/zatca/invoices/:id/cancel` | invoices:e | token | — | — | 1 | `server/src/routes/zatca.ts` |
-| GET | `/api/v1/zatca/submissions` | invoices:v | token | — | — | 1 | `server/src/routes/zatca.ts` |
+| GET | `/api/v1/zatca/submissions` | invoices:v | token | — | — | 2 | `server/src/routes/zatca.ts` |
 | POST | `/api/v1/zatca/submissions/drain` | invoices:e | token | — | — | 2 | `server/src/routes/zatca.ts` |
 
 ## Query contract for generated collection routes

@@ -9,6 +9,7 @@
  *  `src/zatca/` (`liveUnit`, `verifyChain`), which the queue worker shares.
  */
 import { and, desc, eq, sql } from 'drizzle-orm'
+import { zatcaDeadlineWarningBefore, type ZatcaDeadlines } from '@salis/contract'
 import { creditNotes, debitNotes, invoices, organizations, zatcaEgsUnits, zatcaSubmissions } from '../../db/schema'
 import type { Tx } from '../../db/tenant'
 
@@ -25,6 +26,21 @@ export function countSubmissionsByStatus(tx: Tx) {
     .select({ status: zatcaSubmissions.status, count: sql<number>`count(*)::int` })
     .from(zatcaSubmissions)
     .groupBy(zatcaSubmissions.status)
+}
+
+/** The organization's waiting documents with under six hours left, and those
+ *  past their limit. Counted over the whole queue. */
+export async function countDeadlines(tx: Tx, orgId: string, now: Date): Promise<ZatcaDeadlines> {
+  const at = now.toISOString()
+  const soon = zatcaDeadlineWarningBefore(now).toISOString()
+  const [row] = await tx
+    .select({
+      close: sql<number>`(count(*) filter (where ${zatcaSubmissions.deadlineAt} > ${at} and ${zatcaSubmissions.deadlineAt} < ${soon}))::int`,
+      passed: sql<number>`(count(*) filter (where ${zatcaSubmissions.deadlineAt} <= ${at}))::int`,
+    })
+    .from(zatcaSubmissions)
+    .where(and(eq(zatcaSubmissions.orgId, orgId), eq(zatcaSubmissions.status, 'pending')))
+  return row ?? { close: 0, passed: 0 }
 }
 
 /* ──────────────────────────────────────────────────────────── onboarding */

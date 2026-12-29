@@ -14408,7 +14408,8 @@
       "server/drizzle/0218_part_request_names_its_part.sql",
       "server/drizzle/0219_card_accounts_per_branch.sql",
       "server/drizzle/0220_customer_notes.sql",
-      "server/drizzle/0221_customer_vehicle_count_last_visit.sql"
+      "server/drizzle/0221_customer_vehicle_count_last_visit.sql",
+      "server/drizzle/0222_zatca_warnings_sent.sql"
     ]
   },
   "authenticationSurface": [

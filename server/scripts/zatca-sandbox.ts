@@ -50,7 +50,7 @@
  */
 import { resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
-import { zatcaCsrRequest, zatcaOtpRequest, zatcaSellerProblems } from '@salis/contract'
+import { zatcaBlockingSellerProblems, zatcaCsrRequest, zatcaOtpRequest, zatcaSellerProblems } from '@salis/contract'
 import { createDb } from '../src/db/client'
 import { systemPrincipal, withTenant } from '../src/db/tenant'
 import { loadDotEnvFile, loadEnv } from '../src/env'
@@ -305,11 +305,10 @@ export async function runSandbox(argv: readonly string[]): Promise<number> {
      * record a seller identity a CSR may carry? */
     const seller = await withTenant(handle.db, principal, (tx) => findOrgSeller(tx, orgId))
     if (!seller) return refuse(`No organization "${orgId}" is visible to this deployment's database.`)
-    /* A published sample or demo VAT number is accepted against the mock and
-     * the developer sandbox, whose certificates certify nothing — the same
+    /* A published sample or demo VAT number, or the placeholder CR number,
+     * is accepted against the mock and the developer sandbox, whose certificates certify nothing — the same
      * rule the server and the settings screen apply. */
-    const testOnly = mode === 'mock' || mode === 'sandbox'
-    const problems = zatcaSellerProblems(seller).filter((p) => !(testOnly && p === 'vat_test_number'))
+    const problems = zatcaBlockingSellerProblems(zatcaSellerProblems(seller), mode)
     if (problems.length > 0) {
       return fail(
         `The organization "${seller.name}" cannot be certified yet:`,
@@ -323,7 +322,9 @@ export async function runSandbox(argv: readonly string[]): Promise<number> {
                   ? '  · the VAT registration number is a published sample or demo number, not a real registration'
                   : p === 'cr_missing'
                     ? "  · record the organization's commercial registration (CR) number in Settings → Organization"
-                    : '  · the commercial registration number is not 10 digits',
+                    : p === 'cr_test_number'
+                      ? '  · the commercial registration number is a placeholder (0000000000), not a real registration'
+                      : '  · the commercial registration number is not 10 digits',
           )
           .join('\n'),
       )

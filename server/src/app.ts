@@ -241,6 +241,8 @@ import {
 import { startRetentionScheduler, type RetentionScheduler } from './jobs/retention'
 import { startExpiryScheduler, type ExpiryScheduler } from './jobs/document-expiry'
 import { startStuckJobScheduler, type StuckJobScheduler } from './jobs/stuck-jobs'
+import { startZatcaWarningScheduler } from './jobs/zatca-warnings'
+import { startZatcaDrainScheduler, type ZatcaDrainTiming } from './jobs/zatca-drain'
 import type { Database } from './db/client'
 import type { Env } from './env'
 // ── BLK-013 wave 2 · pack AH1 ──
@@ -392,6 +394,8 @@ export interface AppDeps {
   integrationConfig?: IntegrationConfig
   /** Overrides the Fatoora client. Only the test suite passes one. */
   fatooraClient?: FatooraClient
+  /** When the ZATCA queue worker runs. Only the test suite passes one. */
+  zatcaDrainTiming?: ZatcaDrainTiming
   /** One gateway for every workshop. Only the test suite passes one; otherwise
    *  `PAYMENT_GATEWAY` decides (its default refuses with 503) and each workshop
    *  uses its own account. */
@@ -1394,6 +1398,23 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
   app.addHook('onClose', async () => {
     stuckJobs.stop()
   })
+
+  /* ZATCA documents a restart left unsent (`jobs/zatca-drain.ts`). Started
+   * only when ZATCA is configured; null otherwise. The service is closed
+   * first, so a pass in flight ends after the submission it is on. */
+  const zatcaDrain = startZatcaDrainScheduler({ db: deps.db, zatca, log: app.log }, deps.zatcaDrainTiming)
+  app.addHook('onClose', async () => {
+    zatca.close()
+    await zatcaDrain?.stop()
+  })
+
+  /* ZATCA time-limit and certificate warnings (`jobs/zatca-warnings.ts`).
+   * Started whenever the mode is on, even with a setting missing: that is when
+   * nothing is sending the documents that wait. */
+  if (integrationConfig.ZATCA_MODE !== 'off') {
+    const zatcaWarnings = startZatcaWarningScheduler({ db: deps.db, log: app.log, notifier })
+    app.addHook('onClose', async () => zatcaWarnings.stop())
+  }
 
   /* Card checkouts nobody came back from (`jobs/card-payments.ts`). Not
    * started without a real gateway to re-read them from. */

@@ -99,7 +99,7 @@
 | POST | `/api/v1/zatca/onboarding/csr` | admin:e | token | — | — | 5 | `server/src/routes/zatca.ts` |
 | POST | `/api/v1/zatca/onboarding/production-csid` | admin:e | token | — | — | 4 | `server/src/routes/zatca.ts` |
 | POST | `/api/v1/zatca/onboarding/revoke` | admin:e | token | — | — | 2 | `server/src/routes/zatca.ts` |
-| GET | `/api/v1/zatca/status` | admin:v | token | — | — | 5 | `server/src/routes/zatca.ts` |
+| GET | `/api/v1/zatca/status` | admin:v | token | — | — | 6 | `server/src/routes/zatca.ts` |
 
 ## Query contract for generated collection routes
 

@@ -15,7 +15,7 @@
     "audited": 285,
     "withMoneyColumns": 88,
     "rlsEnabled": 305,
-    "columns": 5649
+    "columns": 5652
   },
   "entities": [
     {
@@ -41023,6 +41023,21 @@
           "presentational": false
         },
         {
+          "property": "certificateWarnedAt",
+          "column": "certificate_warned_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
           "property": "createdAt",
           "column": "created_at",
           "type": "timestamptz",
@@ -41302,6 +41317,36 @@
           "via": null,
           "length": null,
           "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "deadlineWarnedAt",
+          "column": "deadline_warned_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "overdueWarnedAt",
+          "column": "overdue_warned_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": false,
           "primaryKey": false,
           "unique": false,
           "hasDefault": false,
@@ -102066,6 +102111,7 @@
       ],
       "rlsEnabled": true,
       "tests": [
+        "TS-APP-TESTS-COMPLIANCE-TAX-SCREENS-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-REGISTRATION-LEGAL-LINKS-TEST-TSX",
         "TS-APP-TESTS-PARTNER-ONBOARDING-SCREENS-TEST-TSX",
         "TS-APP-TESTS-RBAC-MATRIX-TEST-TS",

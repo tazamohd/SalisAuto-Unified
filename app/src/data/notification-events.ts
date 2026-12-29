@@ -28,4 +28,8 @@ export const NOTIFICATION_EVENT_TITLES = [
   /* ── end service reminders ── */
   /* ── stuck-job escalation ── */
   'A job is stuck at its stage',
+  /* ── ZATCA time limits and certificate ── */
+  'A tax document is close to its ZATCA time limit',
+  'A tax document is past its ZATCA time limit',
+  'The e-invoicing certificate has under 30 days left',
 ] as const
