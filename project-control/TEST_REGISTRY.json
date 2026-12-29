@@ -12,12 +12,12 @@
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
     "suites": 1463,
-    "cases": 13981,
+    "cases": 13990,
     "byKind": {
       "INVENTORY_INTEGRITY": 516,
       "ACCESSIBILITY": 22,
       "E2E": 1007,
-      "FINANCIAL_INTEGRITY": 990,
+      "FINANCIAL_INTEGRITY": 999,
       "SECURITY": 366,
       "UNIT_OR_API": 10267,
       "DATA_FIDELITY": 27,
@@ -37365,6 +37365,7 @@
         "refuses an owner acting across the platform or through impersonation",
         "shows a manager the status only",
         "sends each checkout to its own account and hides it from the other",
+        "never gives two workshops’ card charges the same given_id",
         "refuses the full balance being split",
         "refuses an unknown workshop, a workshop with another’s secret and a wrong secret alike",
         "lets one workshop’s webhook neither settle nor shadow another’s payment",
@@ -37378,7 +37379,7 @@
         "another account’s old rows do not keep a paid checkout from being reconciled",
         "appears in no response, audit row, integration event or stored column in clear"
       ],
-      "caseCount": 19,
+      "caseCount": 20,
       "touches": [
         {
           "method": null,
@@ -37454,6 +37455,11 @@
           "method": "PUT",
           "path": "/card-accounts/${id}/closed",
           "norm": "card-accounts/*/closed"
+        },
+        {
+          "method": null,
+          "path": "/v1/payments",
+          "norm": "v1/payments"
         },
         {
           "method": "POST",
@@ -42966,6 +42972,8 @@
         "is settled by staff from the gateway record when the money did go back",
         "is closed as failed by the job once the gateway still shows no refund",
         "is not recorded as failed, blocks a second charge, and is applied by the webhook",
+        "has its attempt, and so its given_id, committed before the gateway is called",
+        "is one charge at the mock gateway however often it is sent, and never another amount",
         "ignores a webhook naming a charge whose metadata is another row",
         "lets a staff token payment supersede an abandoned hosted page",
         "refuses a customer cancelling a staff token charge, and lets staff cancel it",
@@ -42984,7 +42992,7 @@
         "has its checkout cancelled by its customer",
         "says online payment is not available, in both languages, and writes nothing"
       ],
-      "caseCount": 39,
+      "caseCount": 41,
       "touches": [
         {
           "method": "POST",
@@ -43060,7 +43068,8 @@
       "touchesRoles": [
         "customer",
         "accountant",
-        "owner"
+        "owner",
+        "test"
       ]
     },
     {
@@ -57694,6 +57703,7 @@
         "checkout requires an Idempotency-Key, and a replay never double-charges (D-4)",
         "Moyasar hosted checkout → webhook capture",
         "Moyasar tokenised card",
+        "a token charge carries one given_id for its whole life",
         "credit-note refunds to the card, through the gateway",
         "a refund that left the card and is not in the books yet",
         "diagnostics"
@@ -57710,6 +57720,12 @@
         "captures exactly once when confirms race each other",
         "charges the browser token, returns the 3-D Secure URL, and never sends a card number",
         "records a declined card as failed and an amount mismatch as unapplied, posting neither",
+        "derives the same UUID from the same attempt, for ever, and another from another",
+        "sends the id of the stored attempt, and the payment made has it",
+        "does not send one when opening a hosted page, which is an invoice",
+        "continues with the payment on file when the resend is told the id is used",
+        "does not resend a definite refusal",
+        "gives a second attempt on the same invoice an id of its own",
         "refunds the card, then records the credit-note refund and posts Dr 2300 / Cr outstanding payments",
         "leaves a refused refund retryable under the same key, and never pays it twice",
         "keeps a refund the gateway paid but the books could not record out of the retryable state",
@@ -57722,7 +57738,7 @@
         "is refused to a role that cannot pay money out",
         "reports the payment gateway beside the other integrations"
       ],
-      "caseCount": 22,
+      "caseCount": 28,
       "touches": [
         {
           "method": "POST",
