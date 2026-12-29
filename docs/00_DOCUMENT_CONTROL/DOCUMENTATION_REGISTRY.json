@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-28",
+  "generatedAt": "2026-12-29",
   "generator": "tools/docs/generators/control.mjs",
   "statusValues": [
     "MISSING",
@@ -761,7 +761,7 @@
     {
       "path": "11_PROCESS_FLOW_MODELS/PROCESS_CATALOG.md",
       "section": "11_PROCESS_FLOW_MODELS",
-      "bytes": 66041,
+      "bytes": 66233,
       "lines": 657,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
@@ -816,7 +816,7 @@
     {
       "path": "12_UML_BPMN_MODELS/STATE_MACHINES.md",
       "section": "12_UML_BPMN_MODELS",
-      "bytes": 106276,
+      "bytes": 106337,
       "lines": 2447,
       "type": "GENERATED",
       "archived": false,
@@ -827,8 +827,8 @@
     {
       "path": "13_DATA_MODELING/DATA_DICTIONARY.md",
       "section": "13_DATA_MODELING",
-      "bytes": 530594,
-      "lines": 9148,
+      "bytes": 530853,
+      "lines": 9152,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -860,7 +860,7 @@
     {
       "path": "13_DATA_MODELING/RELATIONSHIP_CATALOG.md",
       "section": "13_DATA_MODELING",
-      "bytes": 133391,
+      "bytes": 133392,
       "lines": 1084,
       "type": "GENERATED",
       "archived": false,
@@ -948,8 +948,8 @@
     {
       "path": "16_SYSTEM_DESIGN/MONEY_AND_RULES_DESIGN.md",
       "section": "16_SYSTEM_DESIGN",
-      "bytes": 70246,
-      "lines": 257,
+      "bytes": 71589,
+      "lines": 265,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1003,8 +1003,8 @@
     {
       "path": "17_API_INTEGRATION/PROVIDERS.md",
       "section": "17_API_INTEGRATION",
-      "bytes": 46390,
-      "lines": 459,
+      "bytes": 48116,
+      "lines": 463,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,
@@ -1443,8 +1443,8 @@
     {
       "path": "17_API_INTEGRATION/endpoints/vehicles.md",
       "section": "17_API_INTEGRATION",
-      "bytes": 21988,
-      "lines": 172,
+      "bytes": 22220,
+      "lines": 174,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1454,8 +1454,8 @@
     {
       "path": "18_DATABASE/DATABASE_DESIGN.md",
       "section": "18_DATABASE",
-      "bytes": 65860,
-      "lines": 889,
+      "bytes": 66067,
+      "lines": 892,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1553,8 +1553,8 @@
     {
       "path": "19_SECURITY/TENANT_ISOLATION.md",
       "section": "19_SECURITY",
-      "bytes": 212196,
-      "lines": 1679,
+      "bytes": 213195,
+      "lines": 1686,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1806,8 +1806,8 @@
     {
       "path": "21_DOMAIN_DOCUMENTATION/VEHICLES.md",
       "section": "21_DOMAIN_DOCUMENTATION",
-      "bytes": 18342,
-      "lines": 339,
+      "bytes": 18488,
+      "lines": 341,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1905,8 +1905,8 @@
     {
       "path": "26_LEGAL_COMPLIANCE/ZATCA_PHASE2_DESIGN.md",
       "section": "26_LEGAL_COMPLIANCE",
-      "bytes": 35802,
-      "lines": 397,
+      "bytes": 36010,
+      "lines": 398,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,
@@ -1927,8 +1927,8 @@
     {
       "path": "27_TESTING_VALIDATION/TEST_CATALOG.md",
       "section": "27_TESTING_VALIDATION",
-      "bytes": 127130,
-      "lines": 1503,
+      "bytes": 128234,
+      "lines": 1516,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -2334,8 +2334,8 @@
     {
       "path": "29_OPERATIONS_DEVOPS/GO_LIVE_RUNBOOK.md",
       "section": "29_OPERATIONS_DEVOPS",
-      "bytes": 54121,
-      "lines": 545,
+      "bytes": 54356,
+      "lines": 541,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,
@@ -2378,8 +2378,8 @@
     {
       "path": "29_OPERATIONS_DEVOPS/ON_CALL.md",
       "section": "29_OPERATIONS_DEVOPS",
-      "bytes": 34865,
-      "lines": 376,
+      "bytes": 35517,
+      "lines": 377,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,
@@ -2774,8 +2774,8 @@
     {
       "path": "31_ARCHITECTURE_DECISIONS/ADR_012_PAYROLL_POSTING_APPROVAL.md",
       "section": "31_ARCHITECTURE_DECISIONS",
-      "bytes": 6799,
-      "lines": 85,
+      "bytes": 8380,
+      "lines": 99,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,
@@ -3951,7 +3951,7 @@
     {
       "path": "NOTIFICATIONS.md",
       "section": "(root)",
-      "bytes": 7001,
+      "bytes": 7239,
       "lines": 161,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
@@ -4017,7 +4017,7 @@
     {
       "path": "SALIS_AUTO_MASTER_MATRIX.md",
       "section": "(root)",
-      "bytes": 71661,
+      "bytes": 71654,
       "lines": 484,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
@@ -4545,7 +4545,7 @@
     {
       "path": "enablement/how-to/13-post-a-payroll-run.md",
       "section": "enablement",
-      "bytes": 3267,
+      "bytes": 3585,
       "lines": 40,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
@@ -4919,8 +4919,8 @@
     {
       "path": "gov-access/REGISTER.md",
       "section": "gov-access",
-      "bytes": 504045,
-      "lines": 1202,
+      "bytes": 504404,
+      "lines": 1204,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,
@@ -5139,8 +5139,8 @@
     {
       "path": "gov-access/messaging-and-otp.md",
       "section": "gov-access",
-      "bytes": 13544,
-      "lines": 208,
+      "bytes": 13770,
+      "lines": 211,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,
@@ -5480,8 +5480,8 @@
     {
       "path": "gov-access/zatca-sandbox-onboarding.md",
       "section": "gov-access",
-      "bytes": 16459,
-      "lines": 309,
+      "bytes": 16654,
+      "lines": 310,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,
@@ -5491,8 +5491,8 @@
     {
       "path": "gov-access/zatca-tax-mode.md",
       "section": "gov-access",
-      "bytes": 25296,
-      "lines": 256,
+      "bytes": 26756,
+      "lines": 268,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,
@@ -8934,7 +8934,7 @@
     {
       "path": "release/RELEASE_PLAN.md",
       "section": "release",
-      "bytes": 18077,
+      "bytes": 18102,
       "lines": 273,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
@@ -9264,7 +9264,7 @@
     {
       "path": "salis/MONITORING_ALERTS.md",
       "section": "salis",
-      "bytes": 3595,
+      "bytes": 3650,
       "lines": 67,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
@@ -9847,8 +9847,8 @@
     {
       "path": "tasks/08-customers-vehicles-and-crm.md",
       "section": "tasks",
-      "bytes": 56988,
-      "lines": 726,
+      "bytes": 59888,
+      "lines": 744,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,

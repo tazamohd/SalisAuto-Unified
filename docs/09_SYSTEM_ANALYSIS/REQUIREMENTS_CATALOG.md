@@ -38,7 +38,7 @@ It does **not** answer: *what did the business ask for, and did we build it.* Th
 | --- | --- | --- | --- | --- | --- |
 | FR-WORKSHOP-001 | The system provides workshop operations through 51 screens and 320 API endpoints, gated by the `jobcards`, `appointments`, `estimates`, `signonbehalf` permission modules. | CAP-WORKSHOP | 320 | 51 | `project-control/CAPABILITY_REGISTRY.json` |
 | FR-CUSTOMERS-001 | The system provides customer management through 5 screens and 39 API endpoints, gated by the `customers` permission module. | CAP-CUSTOMERS | 39 | 5 | `project-control/CAPABILITY_REGISTRY.json` |
-| FR-VEHICLES-001 | The system provides vehicle management through 19 screens and 135 API endpoints, gated by the `vehicles` permission module. | CAP-VEHICLES | 135 | 19 | `project-control/CAPABILITY_REGISTRY.json` |
+| FR-VEHICLES-001 | The system provides vehicle management through 19 screens and 137 API endpoints, gated by the `vehicles` permission module. | CAP-VEHICLES | 137 | 19 | `project-control/CAPABILITY_REGISTRY.json` |
 | FR-INVENTORY-001 | The system provides parts and inventory through 13 screens and 75 API endpoints, gated by the `inventory` permission module. | CAP-INVENTORY | 75 | 13 | `project-control/CAPABILITY_REGISTRY.json` |
 | FR-PROCUREMENT-001 | The system provides procurement through 17 screens and 40 API endpoints, gated by the `procurement` permission module. | CAP-PROCUREMENT | 40 | 17 | `project-control/CAPABILITY_REGISTRY.json` |
 | FR-BILLING-001 | The system provides invoicing and payments through 12 screens and 67 API endpoints, gated by the `invoices`, `payments` permission modules. | CAP-BILLING | 67 | 12 | `project-control/CAPABILITY_REGISTRY.json` |
@@ -226,8 +226,8 @@ Each one names what measures it. An NFR with nothing measuring it would be an as
 | DR-DEBIT-NOTE-LINES | `debit_note_lines` holds 19 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
 | DR-DEBIT-NOTE-PAYMENTS | `debit_note_payments` holds 15 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
 | DR-DOCUMENT-SEQUENCES | `document_sequences` holds 6 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
-| DR-ZATCA-EGS-UNITS | `zatca_egs_units` holds 31 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
-| DR-ZATCA-SUBMISSIONS | `zatca_submissions` holds 15 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
+| DR-ZATCA-EGS-UNITS | `zatca_egs_units` holds 32 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
+| DR-ZATCA-SUBMISSIONS | `zatca_submissions` holds 17 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
 | DR-PAYMENTS | `payments` holds 16 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
 | DR-DAILY-CLOSES | `daily_closes` holds 21 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
 | DR-RECEIPTS | `receipts` holds 16 columns, is tenant-scoped on `org_id` and is protected by row-level security. |

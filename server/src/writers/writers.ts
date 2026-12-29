@@ -188,7 +188,7 @@ import { customers, jobCards, vehicles } from '../db/schema'
 /* Vehicle party roles (V5-05). */
 import { organizations } from '../db/schema'
 import { resolvePayerForBilling } from '../vehicle-parties'
-import { resolveJobVehicle } from '../vehicle-registry'
+import { resolveJobVehicle, vehiclePlateToSave, visitPlateToSave } from '../vehicle-registry'
 /* ── BLK-013 pack S: accounts payable & refunds ── */
 import { supplierBillCreate, supplierBillUpdate } from '@salis/contract'
 import { chartOfAccounts, purchaseOrders } from '../db/schema'
@@ -237,6 +237,8 @@ export interface WriteContext {
    *  create, so a writer that records a side-effect row can link it back to the
    *  row being created (the job card → its check-in odometer reading). */
   newId?: string
+  /** The row comes from an import file, whose plates are taken as they are. */
+  imported?: boolean
 }
 
 export interface Writer {
@@ -375,6 +377,12 @@ const RAW_WRITERS: Record<string, Writer> = {
        * `customerId` it did not decide. Staff name the owner themselves. */
       if (ctx.principal.scope === 'self') value.ownerName = ctx.principal.name ?? ''
       else if (!value.ownerName && !existing) value.ownerName = ''
+      /* The Saudi plate format (`vehicle-registry.ts`). `plateOther` is the
+       * form's "Other plate" and never a column. */
+      if (typeof value.plate === 'string' && !ctx.imported) {
+        value.plate = await vehiclePlateToSave(ctx.tx, value.plate, value.plateOther, existing)
+      }
+      delete value.plateOther
       fillVehicleLabel(value, 'makeModel')
       return value
     },
@@ -547,9 +555,13 @@ const RAW_WRITERS: Record<string, Writer> = {
        * a free-text label alone. `vehiclePlate` is never a column. On an edit
        * a plate only fills a card that has no vehicle yet; it never moves a
        * linked card to another car. */
-      const vehiclePlate = typeof value.vehiclePlate === 'string' ? value.vehiclePlate : undefined
-      delete value.vehiclePlate
       const pickedVehicle = typeof value.vehicleId === 'string' ? value.vehicleId : undefined
+      let vehiclePlate = typeof value.vehiclePlate === 'string' ? value.vehiclePlate : undefined
+      if (vehiclePlate && !pickedVehicle && !existing?.vehicleId) {
+        vehiclePlate = await visitPlateToSave(ctx.tx, vehiclePlate, value.plateOther, 'vehiclePlate')
+      }
+      delete value.vehiclePlate
+      delete value.plateOther
       if (pickedVehicle || (vehiclePlate && !existing?.vehicleId)) {
         const merged = { ...(existing ?? {}), ...value }
         const linked = await resolveJobVehicle(ctx.tx, ctx.principal, {
@@ -663,6 +675,10 @@ const RAW_WRITERS: Record<string, Writer> = {
       if (typeof value.timeLabel === 'string' && value.startMinute === undefined) {
         value.startMinute = minuteOfDay(value.timeLabel)
       }
+      if (typeof value.plate === 'string') {
+        value.plate = await visitPlateToSave(ctx.tx, value.plate, value.plateOther, 'plate', existing?.plate)
+      }
+      delete value.plateOther
       fillVehicleLabel(value, 'vehicleLabel')
       /* The one-line summary of the services picked from the list (0204);
        * `afterWrite` stores the services themselves. */

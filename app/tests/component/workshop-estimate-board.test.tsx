@@ -253,13 +253,13 @@ describe('the validity date', () => {
 })
 
 describe('the board’s details', () => {
-  it('sends by a channel choice, shows the number, and opens the printable quote', async () => {
+  it('sends by a channel choice, shows the number’s last digits, and opens the printable quote', async () => {
     const user = userEvent.setup()
     const open = vi.spyOn(window, 'open').mockReturnValue(null)
     render()
     const channels = await screen.findByRole('radiogroup', { name: 'Send by' })
-    expect(within(channels).getAllByRole('radio').map((radio) => radio.textContent)).toEqual(['WhatsApp', 'SMS'])
-    expect(await screen.findByText('+966 55 482 1190')).toBeInTheDocument()
+    expect(within(channels).getAllByRole('radio').map((radio) => radio.textContent)).toEqual(['SMS', 'WhatsApp'])
+    expect(await screen.findByText('Goes by SMS to the number ending in 1190.')).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Preview PDF' }))
     expect(open).toHaveBeenCalledWith('/estimate-print?id=EST-9001', '_blank')
     open.mockRestore()

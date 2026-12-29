@@ -39,6 +39,8 @@ test('API-044 — a replaced part is recorded, closed, claimed on, and stays wit
     })
     const car = await post<{ _id: string }>(request, token, 'vehicles', {
       plate: `PW${n} ${stamp.replace(/\D/g, '').slice(-4)}`,
+      // Not a Saudi plate: the name keeps the two visits' cars apart.
+      plateOther: true,
       makeModel,
       customerId: customer._id,
       ownerName: name,

@@ -821,7 +821,9 @@ export interface PublicEstimateApi {
   /** One inspection photo's bytes. Refused once the link is used or
    *  has expired. */
   photo(token: string, photoId: string): Promise<Blob>
-  requestOtp(token: string): Promise<PublicOtpRequested>
+  /** `acceptedLineIds`: the ticked lines, when not all are, so the text names
+   *  the total the customer is about to sign for. */
+  requestOtp(token: string, acceptedLineIds?: string[]): Promise<PublicOtpRequested>
   /** `challengeId` is the one `requestOtp` returned — the server verifies the
    *  code against that challenge and this estimate only. */
   verifyOtp(
@@ -854,10 +856,10 @@ export function createPublicEstimateApi(baseUrl: string): PublicEstimateApi {
       if (!response.ok) throw new Error(`photo refused: ${response.status}`)
       return response.blob()
     },
-    async requestOtp(token) {
+    async requestOtp(token, acceptedLineIds) {
       return request<PublicOtpRequested>(`${est(token)}/request-otp`, {
         method: 'POST',
-        body: '{}',
+        body: JSON.stringify(acceptedLineIds ? { acceptedLineIds } : {}),
       })
     },
     async verifyOtp(token, challengeId, code) {

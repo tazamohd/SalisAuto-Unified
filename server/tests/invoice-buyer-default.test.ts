@@ -3,7 +3,7 @@
  *  `ZATCA_MODE=off`, so it also pins that issuing there is unchanged. */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { SEED, startHarness, type Harness } from './harness'
-import { approvedEstimate, customerWith, dayFromNow, senderFor } from './zatca/onboarded'
+import { approvedEstimate, customerWith, dayFromNow, senderFor } from './zatca/company-invoices'
 
 let harness: Harness
 const send = senderFor(() => harness)

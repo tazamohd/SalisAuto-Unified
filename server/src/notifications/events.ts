@@ -67,6 +67,10 @@ export const EVENT_TITLES = {
   serviceReminderDue: 'A vehicle service reminder is due',
   /** A job card has stayed at one stage past the garage's threshold. */
   jobStuck: 'A job is stuck at its stage',
+  /** ZATCA time limits and the certificate (`jobs/zatca-warnings.ts`). */
+  zatcaDeadlineClose: 'A tax document is close to its ZATCA time limit',
+  zatcaDeadlinePassed: 'A tax document is past its ZATCA time limit',
+  zatcaCertificateExpiring: 'The e-invoicing certificate has under 30 days left',
 } as const
 
 export interface EventTarget {
@@ -166,6 +170,33 @@ export const events = {
     message: jobCode,
     link: '/blocked-work',
     recipientRoles: ['owner', 'manager', 'advisor'],
+  }),
+  /** A document is still waiting for ZATCA near, or past, its limit. The
+   *  message is the document's code and nothing about the customer. */
+  zatcaDeadlineClose: (documentCode: string): NotificationEvent => ({
+    category: 'invoice',
+    severity: 'warning',
+    title: EVENT_TITLES.zatcaDeadlineClose,
+    message: documentCode,
+    link: '/zatca-settings',
+    recipientRoles: ['owner', 'manager', 'accountant'],
+  }),
+  zatcaDeadlinePassed: (documentCode: string): NotificationEvent => ({
+    category: 'invoice',
+    severity: 'critical',
+    title: EVENT_TITLES.zatcaDeadlinePassed,
+    message: documentCode,
+    link: '/zatca-settings',
+    recipientRoles: ['owner', 'manager', 'accountant'],
+  }),
+  /** The unit's name and the day its certificate runs out. */
+  zatcaCertificateExpiring: (unitName: string, day: string): NotificationEvent => ({
+    category: 'invoice',
+    severity: 'warning',
+    title: EVENT_TITLES.zatcaCertificateExpiring,
+    message: `${unitName} · ${day}`,
+    link: '/zatca-settings',
+    recipientRoles: ['owner', 'manager', 'accountant'],
   }),
   /** The customer signed the estimate (OTP), so the work can start. */
   estimateSigned: (estimateCode: string): NotificationEvent => ({

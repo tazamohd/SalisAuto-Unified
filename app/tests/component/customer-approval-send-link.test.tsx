@@ -33,6 +33,10 @@ vi.mock('@/data/repository', async (importOriginal) => {
         get: (id: string) =>
           wire.estimateGet ? wire.estimateGet(id) : mod.repository.estimates.get(id),
       },
+      customers: {
+        ...mod.repository.customers,
+        get: (id: string) => Promise.resolve({ id, name: 'Khalid Al-Harbi', phone: '+966500004567' }),
+      },
     },
   }
 })
@@ -48,6 +52,7 @@ vi.mock('@/screens/workshop/api', async (importOriginal) => {
 const SENT_ESTIMATE = {
   _id: '01JEST00000000000000009001',
   id: 'EST-9001',
+  customerId: '01JCVST0000000000000009001',
   cust: 'Khalid Al-Harbi',
   veh: 'Toyota Camry 2024',
   amount: 'SAR 500.00',
@@ -90,8 +95,8 @@ describe('CustomerApproval — Send approval link', () => {
   it('lets staff with estimates:e send via WhatsApp or SMS alongside the in-person OTP flow without bypassing OTP', async () => {
     const user = userEvent.setup()
     wire.issueLink
-      .mockResolvedValueOnce(issuedResponse('whatsapp', 'accepted'))
-      .mockResolvedValueOnce(issuedResponse('sms', 'sent_mock', 'https://app.salis.test/estimate-approval?token=tok_sms_456'))
+      .mockResolvedValueOnce(issuedResponse('sms', 'accepted'))
+      .mockResolvedValueOnce(issuedResponse('whatsapp', 'sent_mock', 'https://app.salis.test/estimate-approval?token=tok_whatsapp_456'))
 
     renderWithProviders(<CustomerApproval />, {
       role: 'advisor',
@@ -103,11 +108,13 @@ describe('CustomerApproval — Send approval link', () => {
     expect(screen.getByRole('button', { name: /Send one-time code/ })).toBeInTheDocument()
 
     const channelSelect = screen.getByRole('combobox', { name: 'Send by' })
-    expect(channelSelect).toHaveValue('whatsapp')
+    expect(channelSelect).toHaveValue('sms')
+    // Whose phone it goes to, by its last four digits only.
+    expect(await screen.findByText('Goes by SMS to the number ending in 4567.')).toBeInTheDocument()
 
-    // Send via default WhatsApp channel.
+    // Send via SMS, the default channel.
     await user.click(screen.getByRole('button', { name: /Send approval link/ }))
-    expect(wire.issueLink).toHaveBeenCalledWith('01JEST00000000000000009001', { channel: 'whatsapp' })
+    expect(wire.issueLink).toHaveBeenCalledWith('01JEST00000000000000009001', { channel: 'sms' })
     expect(await screen.findByText('Sent. The provider accepted the message.')).toBeInTheDocument()
 
     const linkInput = screen.getByRole('textbox', { name: 'Approval link' })
@@ -115,15 +122,15 @@ describe('CustomerApproval — Send approval link', () => {
     expect(linkInput).toHaveAttribute('dir', 'ltr')
     expect(linkInput).toHaveAttribute('readonly')
 
-    // Switch to SMS and send again.
-    await user.selectOptions(channelSelect, 'sms')
+    // Switch to WhatsApp and send again.
+    await user.selectOptions(channelSelect, 'whatsapp')
     await user.click(screen.getByRole('button', { name: /Send approval link/ }))
-    expect(wire.issueLink).toHaveBeenLastCalledWith('01JEST00000000000000009001', { channel: 'sms' })
+    expect(wire.issueLink).toHaveBeenLastCalledWith('01JEST00000000000000009001', { channel: 'whatsapp' })
     expect(
       await screen.findByText('Sent through the test messaging transport; no real message left the system.'),
     ).toBeInTheDocument()
     expect(screen.getByRole('textbox', { name: 'Approval link' })).toHaveValue(
-      'https://app.salis.test/estimate-approval?token=tok_sms_456',
+      'https://app.salis.test/estimate-approval?token=tok_whatsapp_456',
     )
 
     // Sending a link never requests/verifies OTP or claims the estimate is signed.

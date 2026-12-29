@@ -15,7 +15,7 @@
     "audited": 285,
     "withMoneyColumns": 88,
     "rlsEnabled": 305,
-    "columns": 5649
+    "columns": 5652
   },
   "entities": [
     {
@@ -18280,6 +18280,15 @@
           "columns": [
             "orgId",
             "appointmentId"
+          ]
+        },
+        {
+          "name": "job_cards_customer_visit_idx",
+          "unique": false,
+          "columns": [
+            "orgId",
+            "customerId",
+            "createdAt"
           ]
         },
         {
@@ -41018,6 +41027,21 @@
           "presentational": false
         },
         {
+          "property": "certificateWarnedAt",
+          "column": "certificate_warned_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
           "property": "createdAt",
           "column": "created_at",
           "type": "timestamptz",
@@ -41297,6 +41321,36 @@
           "via": null,
           "length": null,
           "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "deadlineWarnedAt",
+          "column": "deadline_warned_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "overdueWarnedAt",
+          "column": "overdue_warned_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": false,
           "primaryKey": false,
           "unique": false,
           "hasDefault": false,
@@ -56793,6 +56847,7 @@
       "tests": [
         "TS-APP-E2E-INVENTORY-CONSUMPTION-SPEC-TS",
         "TS-APP-E2E-INVENTORY-SPEC-TS",
+        "TS-APP-E2E-LIVE-VEHICLES-REGISTER-SPEC-TS",
         "TS-APP-E2E-NATIVE-CAPTURE-SPEC-TS",
         "TS-APP-E2E-PARTS-PROCUREMENT-SPEC-TS",
         "TS-APP-E2E-QUADRANTS-PARTDETAIL-SPEC-TS",
@@ -56818,6 +56873,7 @@
         "TS-APP-TESTS-COMPONENT-TECHNICIAN-PORTAL-SCOPE-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-TEMPLATES-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-UX-STATES-TEST-TSX",
+        "TS-APP-TESTS-COMPONENT-VEHICLES-BOARD-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-WORKFLOWSTEPPER-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-WORKSHOP-APPROVAL-GAPS-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-WORKSHOP-DRAFT-LINES-TEST-TSX",
@@ -56875,6 +56931,7 @@
         "TS-SERVER-TESTS-SEED-E2E-TEST-TS",
         "TS-SERVER-TESTS-SERVICE-TRACKING-TEST-TS",
         "TS-SERVER-TESTS-VEHICLE-IDENTITY-TEST-TS",
+        "TS-SERVER-TESTS-VEHICLE-REGISTER-TEST-TS",
         "TS-SERVER-TESTS-WAREHOUSE-ZONES-TEST-TS",
         "TS-SERVER-TESTS-WORKSHOP-FLOOR-TEST-TS"
       ]
@@ -76156,6 +76213,7 @@
         "TS-APP-TESTS-COMPONENT-STAGEPROGRESSBAR-TEST-TSX",
         "TS-APP-TESTS-UNIT-GENERATED-TABLES-TEST-TS",
         "TS-SERVER-TESTS-COLLECTIONS-CRM-BULK-TEST-TS",
+        "TS-SERVER-TESTS-CUSTOMER-ACTIVITY-TEST-TS",
         "TS-SERVER-TESTS-HTTP-CONTEXT-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-09-TEST-TS"
       ]
@@ -102058,6 +102116,7 @@
       ],
       "rlsEnabled": true,
       "tests": [
+        "TS-APP-TESTS-COMPLIANCE-TAX-SCREENS-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-REGISTRATION-LEGAL-LINKS-TEST-TSX",
         "TS-APP-TESTS-PARTNER-ONBOARDING-SCREENS-TEST-TSX",
         "TS-APP-TESTS-RBAC-MATRIX-TEST-TS",

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-28",
+  "generatedAt": "2026-12-29",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -11,17 +11,17 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1457,
-    "cases": 13905,
+    "suites": 1470,
+    "cases": 14051,
     "byKind": {
       "INVENTORY_INTEGRITY": 516,
       "ACCESSIBILITY": 22,
-      "E2E": 1006,
-      "FINANCIAL_INTEGRITY": 1022,
+      "E2E": 1007,
+      "FINANCIAL_INTEGRITY": 1031,
       "SECURITY": 366,
-      "UNIT_OR_API": 10167,
+      "UNIT_OR_API": 10290,
       "DATA_FIDELITY": 27,
-      "CONTRACT": 779
+      "CONTRACT": 792
     }
   },
   "suites": [
@@ -3158,6 +3158,47 @@
         }
       ],
       "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-E2E-LIVE-VEHICLES-REGISTER-SPEC-TS",
+      "file": "app/e2e/live/vehicles-register.spec.ts",
+      "kind": "E2E",
+      "surface": "browser",
+      "describes": [],
+      "cases": [
+        "a car in the shop, waiting for parts and short of a paper is found by each view"
+      ],
+      "caseCount": 1,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/vehicles",
+          "norm": "vehicles"
+        },
+        {
+          "method": null,
+          "path": "/vehicles",
+          "norm": "vehicles"
+        },
+        {
+          "method": "POST",
+          "path": "/jobs",
+          "norm": "jobs"
+        },
+        {
+          "method": "POST",
+          "path": "/jobs/${job._id}/holds",
+          "norm": "jobs/*/holds"
+        },
+        {
+          "method": "POST",
+          "path": "/vehicle-documents",
+          "norm": "vehicle-documents"
+        }
+      ],
+      "touchesRoles": [
+        "parts"
+      ]
     },
     {
       "id": "TS-APP-E2E-LIVE-W7-INSPECTION-PHOTOS-SPEC-TS",
@@ -9642,6 +9683,9 @@
         "live: the seller VAT number is the recorded one, and the rate follows the server",
         "drops the fabricated status, phase and sync, and offers no write control",
         "live: presents the unit, the certificate expiry and the stored submission status",
+        "names the sample VAT and the placeholder CR as stand-ins, in Arabic and on a phone",
+        "warns of documents near or past the limit and of a certificate under thirty days, on a computer and an Arabic phone",
+        "counts the documents near the limit for an accountant, who may read the queue and not the status",
         "live: a branch-scoped refusal of the queue is named, not retried",
         "drops the fabricated organization TIN entirely — nothing records one",
         "live: neither registration number recorded is said once, and the rows still name each field",
@@ -9654,7 +9698,7 @@
         "live: a missing organization record is an empty state, not a retry",
         "fixture: reads no registration number rather than inventing one"
       ],
-      "caseCount": 28,
+      "caseCount": 31,
       "touches": [],
       "touchesRoles": [
         "accountant",
@@ -10924,6 +10968,33 @@
         "accountant",
         "parts",
         "manager"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-APPROVAL-LINK-CHANNELS-TEST-TSX",
+      "file": "app/tests/component/approval-link-channels.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "the estimate board’s customer panel",
+        "the customer-approval screen’s send card",
+        "in Arabic, on a phone"
+      ],
+      "cases": [
+        "offers both ways, starting on SMS, and shows only the last four digits",
+        "shows no choice when SMS is the only way",
+        "with no way to send, says so, copies the link instead and keeps the on-behalf signature",
+        "says a draft is now marked as sent when only the link failed, and does not mark it twice",
+        "says a draft is still a draft when it could not be put forward",
+        "offers both ways, starting on SMS, with the last four digits",
+        "shows no choice when SMS is the only way",
+        "copies the link when no message can be sent",
+        "the panel with none"
+      ],
+      "caseCount": 9,
+      "touches": [],
+      "touchesRoles": [
+        "advisor"
       ]
     },
     {
@@ -13045,6 +13116,20 @@
       ],
       "touchesRoles": [
         "customer"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-CUSTOMER-LAST-VISIT-TEST-TSX",
+      "file": "app/tests/component/customer-last-visit.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [],
+      "cases": [],
+      "caseCount": 0,
+      "touches": [],
+      "touchesRoles": [
+        "manager",
+        "accountant"
       ]
     },
     {
@@ -16400,6 +16485,28 @@
       "touchesRoles": []
     },
     {
+      "id": "TS-APP-TESTS-COMPONENT-PLATE-FORMAT-TEST-TSX",
+      "file": "app/tests/component/plate-format.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "a plate that is already saved"
+      ],
+      "cases": [
+        "sends an ordinary plate alone, in Latin or Arabic letters",
+        "sends \"Other plate\" with a plate that is not a Saudi one",
+        "does not stop another field of the car being changed",
+        "is judged once it is changed",
+        "books in as it is when the booking was opened from that car"
+      ],
+      "caseCount": 5,
+      "touches": [],
+      "touchesRoles": [
+        "owner",
+        "customer"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-COMPONENT-PLATFORM-ADMIN-IDENTITY-TEST-TSX",
       "file": "app/tests/component/platform-admin-identity.test.tsx",
       "kind": "UNIT_OR_API",
@@ -17190,6 +17297,7 @@
       ],
       "cases": [
         "sends only the lines left ticked, and shows the accepted total afterwards",
+        "asks for the code of the ticked lines, and for a new one when the ticks change",
         "shows the total the customer accepted when a retry is answered without one",
         "sends every line when none is excluded",
         "refuses to send an approval with every line excluded",
@@ -17200,7 +17308,7 @@
         "tells the customer to call the workshop when codes cannot be sent, not which setting is missing",
         "goes back to the code step when the link no longer holds the proven code"
       ],
-      "caseCount": 10,
+      "caseCount": 11,
       "touches": [
         {
           "method": null,
@@ -20351,23 +20459,38 @@
       "kind": "UNIT_OR_API",
       "surface": "app",
       "describes": [
-        "Vehicles board — live signals"
+        "Vehicles with a server: the row",
+        "Vehicles with a server: figures and views",
+        "Vehicles with a server: adding one"
       ],
       "cases": [
-        "shows the due reminder as next service and tags the row",
-        "tags only the vehicle whose paper ends inside 30 days",
-        "fills the figures from the server’s counts, not the page"
+        "tags a car that is in the shop, held for parts, owned by a company and short of a paper",
+        "says what is due now, what is close, and what is still ahead",
+        "shows today’s booking until the car has arrived",
+        "falls back to the recorded status when the shop is not theirs to see",
+        "draws the four figures with their splits, each a way to the cars it counts",
+        "opens on the view in the address, and says how much of the list is shown",
+        "starts again at the first page when the search changes",
+        "shows a dash, not a zero, when the figures cannot be read",
+        "offers the page for a new customer with their car beside the vehicle form",
+        "keeps both on the phone, with the next service on the card"
       ],
-      "caseCount": 3,
+      "caseCount": 10,
       "touches": [
         {
           "method": null,
           "path": "/vehicles",
           "norm": "vehicles"
+        },
+        {
+          "method": null,
+          "path": "/customers/new",
+          "norm": "customers/new"
         }
       ],
       "touchesRoles": [
-        "owner"
+        "owner",
+        "technician"
       ]
     },
     {
@@ -21280,7 +21403,7 @@
         "applies a package beside the stored lines",
         "reopens an expired quote with a new date, which then is not sendable until saved",
         "refuses a day that has gone",
-        "sends by a channel choice, shows the number, and opens the printable quote",
+        "sends by a channel choice, shows the number’s last digits, and opens the printable quote",
         "names a line in Arabic first for an Arabic reader, with the English under it",
         "says an unread total and unread lines are unread, with a retry, not zero or none",
         "claims no total, no findings and no estimate for a job card it could not read",
@@ -24390,6 +24513,7 @@
       "cases": [
         "shows the vehicle on that plate and no other",
         "ignores the spacing and case a touch keyboard produces",
+        "knows a plate typed in Arabic letters and digits",
         "discards a free-text hit that is not that plate",
         "offers a walk-in path rather than somebody else’s car when nothing matches",
         "resolves the customer and lists their vehicles",
@@ -24399,7 +24523,7 @@
         "files a walk-in with no customer rather than attaching a stranger",
         "leaves nothing of the last person on the terminal"
       ],
-      "caseCount": 10,
+      "caseCount": 11,
       "touches": [],
       "touchesRoles": [
         "frontdesk"
@@ -24852,7 +24976,8 @@
       "surface": "app",
       "describes": [
         "mobile numbers",
-        "NewCustomer"
+        "NewCustomer",
+        "the plate on the new customer page"
       ],
       "cases": [
         "reads the national number however it was typed",
@@ -24862,9 +24987,11 @@
         "keeps the customer when the vehicle is refused, and retries the vehicle alone",
         "decodes the VIN offline: the maker fills an empty make, no model is invented",
         "refuses a VIN whose mandatory check digit is wrong",
-        "tells a role that cannot create customers instead of offering the form"
+        "tells a role that cannot create customers instead of offering the form",
+        "says why a plate with a letter no plate carries is refused",
+        "takes a foreign plate whole as Other plate, and sends the choice"
       ],
-      "caseCount": 8,
+      "caseCount": 10,
       "touches": [
         {
           "method": null,
@@ -32112,6 +32239,29 @@
       "touchesRoles": []
     },
     {
+      "id": "TS-PACKAGES-CONTRACT-TEST-PLATES-TEST-TS",
+      "file": "packages/contract/test/plates.test.ts",
+      "kind": "CONTRACT",
+      "surface": "contract",
+      "describes": [
+        "an ordinary Saudi plate",
+        "the ways a plate may already be stored",
+        "what a form may save"
+      ],
+      "cases": [
+        "reads through the invisible direction marks a pasted plate carries",
+        "is the 17 printed letters, each with its Latin partner",
+        "takes one to four digits and keeps a leading zero",
+        "are both alphabets in both orders, as the database key spells them",
+        "are none for a plate that does not follow the format",
+        "takes any plate as Other plate",
+        "leaves a saved plate alone, and re-judges it once it changes"
+      ],
+      "caseCount": 7,
+      "touches": [],
+      "touchesRoles": []
+    },
+    {
       "id": "TS-PACKAGES-CONTRACT-TEST-PROCUREMENT-TEST-TS",
       "file": "packages/contract/test/procurement.test.ts",
       "kind": "INVENTORY_INTEGRITY",
@@ -32362,17 +32512,20 @@
       "surface": "contract",
       "describes": [
         "zatcaStepDone",
+        "the warning thresholds",
         "zatcaStatusView",
         "zatcaSubmissionsView"
       ],
       "cases": [
         "follows the order the server enforces",
         "completes nothing without a unit, or for a revoked one",
+        "a document is close under six hours, and passed from the deadline on",
+        "a certificate is warned about under thirty days",
         "reads an unconfigured deployment with no unit",
         "refuses a mode the server cannot send",
         "refuses a status outside the table constraint"
       ],
-      "caseCount": 5,
+      "caseCount": 7,
       "touches": [],
       "touchesRoles": []
     },
@@ -32383,6 +32536,7 @@
       "surface": "contract",
       "describes": [
         "zatcaSellerProblems — the seller identity a CSR certifies",
+        "zatcaBlockingSellerProblems — where a stand-in is tolerated",
         "zatcaCsrRequest"
       ],
       "cases": [
@@ -32390,10 +32544,14 @@
         "names what is missing",
         "names what is malformed",
         "flags every published sample and demo VAT number",
+        "flags the placeholder CR number, and only that one",
+        "names both stand-ins when both are on record",
+        "tolerates stand-ins only against the mock and the developer sandbox",
+        "tolerates a missing or malformed number nowhere",
         "needs no VAT, CR or name: those come from the organization",
         "still checks the EGS serial and the national address"
       ],
-      "caseCount": 6,
+      "caseCount": 10,
       "touches": [],
       "touchesRoles": []
     },
@@ -34496,6 +34654,107 @@
       ]
     },
     {
+      "id": "TS-SERVER-TESTS-APPROVAL-BY-TEXT-FLOW-TEST-TS",
+      "file": "server/tests/approval-by-text-flow.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "the customer approves by text",
+        "a link sent with the old, longer code",
+        "what is refused"
+      ],
+      "cases": [
+        "sends the link, takes a declined line and a signature, and the card moves to repair",
+        "names the whole total when every line is kept, or none is named",
+        "names the whole total when staff send the code from the estimate",
+        "reminds in the registered words, with the hours left",
+        "still opens, takes a code and signs until it expires",
+        "a wrong code does not sign",
+        "an expired link opens nothing and sends no code",
+        "the same link cannot be used twice",
+        "a code for another estimate’s line is never sent",
+        "a number gets five messages an hour, links and codes together"
+      ],
+      "caseCount": 10,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/customers",
+          "norm": "customers"
+        },
+        {
+          "method": "POST",
+          "path": "/jobs",
+          "norm": "jobs"
+        },
+        {
+          "method": "POST",
+          "path": "/jobs/${job._id}/transition",
+          "norm": "jobs/*/transition"
+        },
+        {
+          "method": "POST",
+          "path": "/estimates",
+          "norm": "estimates"
+        },
+        {
+          "method": "POST",
+          "path": "/estimates/${quote.estimateId}/issue-approval-link",
+          "norm": "estimates/*/issue-approval-link"
+        },
+        {
+          "method": "POST",
+          "path": "/public/estimates/${token}/request-otp",
+          "norm": "public/estimates/*/request-otp"
+        },
+        {
+          "method": "POST",
+          "path": "/public/estimates/${token}/sign",
+          "norm": "public/estimates/*/sign"
+        },
+        {
+          "method": "POST",
+          "path": "/public/estimates/${token}/verify-otp",
+          "norm": "public/estimates/*/verify-otp"
+        },
+        {
+          "method": "GET",
+          "path": "/jobs/${quote.jobId}",
+          "norm": "jobs/*"
+        },
+        {
+          "method": "GET",
+          "path": "/public/estimates/${token}",
+          "norm": "public/estimates/*"
+        },
+        {
+          "method": "POST",
+          "path": "/estimates/${quote.estimateId}/approve",
+          "norm": "estimates/*/approve"
+        },
+        {
+          "method": "GET",
+          "path": "/declined-jobs",
+          "norm": "declined-jobs"
+        },
+        {
+          "method": "PATCH",
+          "path": "/estimates/${quote.estimateId}",
+          "norm": "estimates/*"
+        },
+        {
+          "method": "POST",
+          "path": "/estimates/${quote.estimateId}/request-approval-otp",
+          "norm": "estimates/*/request-approval-otp"
+        }
+      ],
+      "touchesRoles": [
+        "advisor",
+        "manager",
+        "test"
+      ]
+    },
+    {
       "id": "TS-SERVER-TESTS-APPROVAL-LINK-REVIEW-TEST-TS",
       "file": "server/tests/approval-link-review.test.ts",
       "kind": "UNIT_OR_API",
@@ -34520,10 +34779,12 @@
         "binds the link to the estimate's customer and revocation evidence to its version",
         "does not remind a fresh link on the next tick",
         "finds a due link under forced RLS and sends a link that actually opens it",
+        "says nothing to a customer who turned estimate texts off, and leaves the link alone",
+        "sends no reminder in the last hour, whose text would have to say 0 hours",
         "sends nothing once the customer signed at the counter, or the estimate changed since the link",
         "leaves the old token live when the provider refuses the reminder"
       ],
-      "caseCount": 13,
+      "caseCount": 15,
       "touches": [
         {
           "method": null,
@@ -34622,7 +34883,7 @@
         "reminder shape"
       ],
       "cases": [
-        "returns a 256-bit token and stamps expires_at 24h out",
+        "returns a 22-letter code and stamps expires_at 24h out",
         "stores only the SHA-256 hash, never the plaintext",
         "invalidates any prior active link for the same estimate",
         "returns the link for a valid token",
@@ -37194,6 +37455,7 @@
         "refuses an owner acting across the platform or through impersonation",
         "shows a manager the status only",
         "sends each checkout to its own account and hides it from the other",
+        "never gives two workshops’ card charges the same given_id",
         "refuses the full balance being split",
         "refuses an unknown workshop, a workshop with another’s secret and a wrong secret alike",
         "lets one workshop’s webhook neither settle nor shadow another’s payment",
@@ -37207,7 +37469,7 @@
         "another account’s old rows do not keep a paid checkout from being reconciled",
         "appears in no response, audit row, integration event or stored column in clear"
       ],
-      "caseCount": 19,
+      "caseCount": 20,
       "touches": [
         {
           "method": null,
@@ -37283,6 +37545,11 @@
           "method": "PUT",
           "path": "/card-accounts/${id}/closed",
           "norm": "card-accounts/*/closed"
+        },
+        {
+          "method": null,
+          "path": "/v1/payments",
+          "norm": "v1/payments"
         },
         {
           "method": "POST",
@@ -42394,6 +42661,75 @@
       "touchesRoles": []
     },
     {
+      "id": "TS-SERVER-TESTS-CUSTOMER-ACTIVITY-TEST-TS",
+      "file": "server/tests/customer-activity.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "vehicle_count follows the vehicles",
+        "last_visit_at follows the job cards",
+        "a card added while the latest one is being deleted",
+        "the customer’s version",
+        "two organizations never mix",
+        "customer_activity_rebuild",
+        "what reads the figures"
+      ],
+      "cases": [
+        "moves when a vehicle is added, deleted, restored, moved and removed",
+        "composes when two writers add a car for one customer at once",
+        "is the latest live card, through opening, deleting, restoring and relinking",
+        "counts a card with no customer link for nobody, whatever name it carries",
+        "is not lost, even though it is older and moves nothing itself",
+        "reads the latest card through its index",
+        "stays when a car or a job card is added, so an open edit still saves",
+        "still moves when a write changes anything else beside the figures",
+        "stays through the fill-in",
+        "counts only its own cars, and the database refuses a car naming a neighbour’s customer",
+        "gives the same figures as the triggers, and is not the application role’s to run",
+        "serves both on the customer list to the manager and the accountant, from the real routes",
+        "segments and marketing audiences find a customer by their cars and their last card",
+        "no longer lets the eraser take a regular customer who was added long ago"
+      ],
+      "caseCount": 14,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/vehicles",
+          "norm": "vehicles"
+        },
+        {
+          "method": "PATCH",
+          "path": "/api/v1/customers/${customer}",
+          "norm": "customers/*"
+        },
+        {
+          "method": "POST",
+          "path": "/customers",
+          "norm": "customers"
+        },
+        {
+          "method": "GET",
+          "path": "/customers",
+          "norm": "customers"
+        },
+        {
+          "method": "POST",
+          "path": "/jobs",
+          "norm": "jobs"
+        },
+        {
+          "method": "DELETE",
+          "path": "/vehicles/${vehicle.body._id}",
+          "norm": "vehicles/*"
+        }
+      ],
+      "touchesRoles": [
+        "manager",
+        "accountant",
+        "owner"
+      ]
+    },
+    {
       "id": "TS-SERVER-TESTS-CUSTOMER-APP-TEST-TS",
       "file": "server/tests/customer-app.test.ts",
       "kind": "UNIT_OR_API",
@@ -42726,6 +43062,8 @@
         "is settled by staff from the gateway record when the money did go back",
         "is closed as failed by the job once the gateway still shows no refund",
         "is not recorded as failed, blocks a second charge, and is applied by the webhook",
+        "has its attempt, and so its given_id, committed before the gateway is called",
+        "is one charge at the mock gateway however often it is sent, and never another amount",
         "ignores a webhook naming a charge whose metadata is another row",
         "lets a staff token payment supersede an abandoned hosted page",
         "refuses a customer cancelling a staff token charge, and lets staff cancel it",
@@ -42744,7 +43082,7 @@
         "has its checkout cancelled by its customer",
         "says online payment is not available, in both languages, and writes nothing"
       ],
-      "caseCount": 39,
+      "caseCount": 41,
       "touches": [
         {
           "method": "POST",
@@ -42820,7 +43158,8 @@
       "touchesRoles": [
         "customer",
         "accountant",
-        "owner"
+        "owner",
+        "test"
       ]
     },
     {
@@ -43347,7 +43686,7 @@
         "keeps money, contact details and other people’s visits from a technician",
         "does not let a hidden mobile number be confirmed by searching for it",
         "never shows another organization’s customers",
-        "counts every visit and averages the invoices that billed them",
+        "counts every visit but a cancelled one, and averages the invoices that billed them",
         "has no average for a customer never invoiced",
         "says for each live vehicle whether it is in the shop and what service is due or near",
         "marks what it calls due as due, so it can be sent",
@@ -45152,9 +45491,11 @@
         "the copied development environment example"
       ],
       "cases": [
+        "names the ZATCA settings, with the mode off and no key",
+        "boots with those ZATCA lines copied as they are, and submits nothing",
         "loads with the documented approval-link default"
       ],
-      "caseCount": 1,
+      "caseCount": 3,
       "touches": [],
       "touchesRoles": []
     },
@@ -54412,8 +54753,8 @@
         "unconfigured (the default)"
       ],
       "cases": [
-        "sends an Arabic code to the normalised number, and that code verifies",
-        "sends English when asked",
+        "sends one Arabic and English text to the normalised number, and that code verifies",
+        "sends the same registered text when English is asked for",
         "caps each number per hour across campaigns and OTP, answering 429 with retry-after",
         "answers 503 and records the failure when Unifonic refuses",
         "delivers the estimate-approval code with the approval wording",
@@ -57504,6 +57845,7 @@
         "checkout requires an Idempotency-Key, and a replay never double-charges (D-4)",
         "Moyasar hosted checkout → webhook capture",
         "Moyasar tokenised card",
+        "a token charge carries one given_id for its whole life",
         "credit-note refunds to the card, through the gateway",
         "a refund that left the card and is not in the books yet",
         "diagnostics"
@@ -57520,6 +57862,12 @@
         "captures exactly once when confirms race each other",
         "charges the browser token, returns the 3-D Secure URL, and never sends a card number",
         "records a declined card as failed and an amount mismatch as unapplied, posting neither",
+        "derives the same UUID from the same attempt, for ever, and another from another",
+        "sends the id of the stored attempt, and the payment made has it",
+        "does not send one when opening a hosted page, which is an invoice",
+        "continues with the payment on file when the resend is told the id is used",
+        "does not resend a definite refusal",
+        "gives a second attempt on the same invoice an id of its own",
         "refunds the card, then records the credit-note refund and posts Dr 2300 / Cr outstanding payments",
         "leaves a refused refund retryable under the same key, and never pays it twice",
         "keeps a refund the gateway paid but the books could not record out of the retryable state",
@@ -57532,7 +57880,7 @@
         "is refused to a role that cannot pay money out",
         "reports the payment gateway beside the other integrations"
       ],
-      "caseCount": 22,
+      "caseCount": 28,
       "touches": [
         {
           "method": "POST",
@@ -57818,6 +58166,7 @@
       "surface": "server",
       "describes": [
         "who may post a payroll run",
+        "a workshop where only the owner can post payroll",
         "the approval limit",
         "a month that has not started"
       ],
@@ -57828,11 +58177,16 @@
         "refuses someone who only edited a line, even after another person edited it again",
         "refuses someone who added a line and removed it again",
         "refuses a role with no approve grant on payroll",
+        "lets the owner post the run they prepared, once, and says so in the audit trail",
+        "does not mark a run someone else prepared as an exception",
+        "does not count an account that has expired or been deleted",
+        "needs the second person once another role is given the right to post",
+        "makes no exception for HR, who is held to a second person as before",
         "holds HR to its ceiling by what the month costs, not by the net after deductions",
         "is refused when the run is created and when a draft is moved to it",
         "is refused at posting for a run that already carries one"
       ],
-      "caseCount": 9,
+      "caseCount": 14,
       "touches": [
         {
           "method": null,
@@ -57858,6 +58212,11 @@
           "method": "DELETE",
           "path": "/api/v1/payroll/lines/:id",
           "norm": "payroll/lines/*"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/admin/rbac-matrix",
+          "norm": "admin/rbac-matrix"
         },
         {
           "method": "PATCH",
@@ -58108,6 +58467,76 @@
       ]
     },
     {
+      "id": "TS-SERVER-TESTS-PLATE-FORMAT-TEST-TS",
+      "file": "server/tests/plate-format.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "a new plate",
+        "a plate already on file",
+        "an import"
+      ],
+      "cases": [
+        "that is not a Saudi one is refused with the reason, on the box it was typed in",
+        "is taken as it is written when the caller says it is another kind, and the choice is not kept",
+        "is one car in both alphabets and both orders",
+        "is found in the lists whichever way it is typed",
+        "belongs to one organization: the neighbour’s same plate does not block it",
+        "in Arabic letters is the same car as its Latin form",
+        "that does not follow the format still books in and opens a job card",
+        "is left alone while it is unchanged, and judged when it changes",
+        "on a booking does not stop the booking being changed",
+        "takes the plates in the file as they are"
+      ],
+      "caseCount": 10,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/vehicles",
+          "norm": "vehicles"
+        },
+        {
+          "method": "POST",
+          "path": "/appointments",
+          "norm": "appointments"
+        },
+        {
+          "method": "POST",
+          "path": "/jobs",
+          "norm": "jobs"
+        },
+        {
+          "method": null,
+          "path": "/vehicles",
+          "norm": "vehicles"
+        },
+        {
+          "method": null,
+          "path": "/appointments",
+          "norm": "appointments"
+        },
+        {
+          "method": "PATCH",
+          "path": "/vehicles/${id}",
+          "norm": "vehicles/*"
+        },
+        {
+          "method": "PATCH",
+          "path": "/appointments/${made.body._id}",
+          "norm": "appointments/*"
+        },
+        {
+          "method": "POST",
+          "path": "/data-import/vehicles",
+          "norm": "data-import/vehicles"
+        }
+      ],
+      "touchesRoles": [
+        "advisor",
+        "owner"
+      ]
+    },
+    {
       "id": "TS-SERVER-TESTS-PLATFORM-ADMIN-TEST-TS",
       "file": "server/tests/platform-admin.test.ts",
       "kind": "UNIT_OR_API",
@@ -58343,9 +58772,10 @@
       "cases": [
         "returns every configuration group from the one source",
         "stops on an invalid value in the base environment",
+        "refuses a code lifetime the registered SMS texts do not state",
         "is true for stage, delivery and production only"
       ],
-      "caseCount": 3,
+      "caseCount": 4,
       "touches": [],
       "touchesRoles": [
         "test"
@@ -63406,6 +63836,95 @@
       "touchesRoles": [
         "owner",
         "manager"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-REGISTERED-SMS-ROUTES-TEST-TS",
+      "file": "server/tests/registered-sms-routes.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "the customer’s own account",
+        "an insurance repair case"
+      ],
+      "cases": [
+        "verifies a number in the T03 words",
+        "activates a new account in the T02 words, then signs in with the T01 words",
+        "changes how they sign in in the T18 words",
+        "asks consent in the T05 words and sign-off in the T06 words, and neither code does the other’s job"
+      ],
+      "caseCount": 4,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/auth/request-otp",
+          "norm": "auth/request-otp"
+        },
+        {
+          "method": "POST",
+          "path": "/public/customers/register",
+          "norm": "public/customers/register"
+        },
+        {
+          "method": "POST",
+          "path": "/public/customers/verify-otp",
+          "norm": "public/customers/verify-otp"
+        },
+        {
+          "method": "POST",
+          "path": "/auth/customer/pin/request-otp",
+          "norm": "auth/customer/pin/request-otp"
+        },
+        {
+          "method": "POST",
+          "path": "/repair-cases",
+          "norm": "repair-cases"
+        },
+        {
+          "method": null,
+          "path": "/repair-cases/${created._id}",
+          "norm": "repair-cases/*"
+        }
+      ],
+      "touchesRoles": [
+        "test",
+        "customer",
+        "accountant"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-REGISTERED-SMS-TEXTS-TEST-TS",
+      "file": "server/tests/registered-sms-texts.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "the registered wording",
+        "the values",
+        "the 10 minutes the texts state",
+        "the approval address",
+        "the approval link code",
+        "the brand"
+      ],
+      "cases": [
+        "is held in templates.ts exactly, letter for letter",
+        "sends the estimate link and its reminder exactly",
+        "takes every value at its longest",
+        "writes the amount in riyals, two decimals, Latin digits",
+        "cuts a workshop name to 30 characters without splitting a letter",
+        "refuses a missing or oversized value and says which",
+        "sends nothing, and spends none of the hourly messages, when a value is missing",
+        "stops the server starting on another lifetime while texts are live",
+        "starts on 10, and on any lifetime when no text is sent",
+        "never sends a text that states the wrong time",
+        "sends the deployment’s own address and warns when it is not the registered one",
+        "is 22 letters and digits, drawn from all 62, and fits the registered value",
+        "is the registered spelling in every text and email",
+        "appears in its old spelling nowhere in the server’s message sources"
+      ],
+      "caseCount": 14,
+      "touches": [],
+      "touchesRoles": [
+        "test"
       ]
     },
     {
@@ -68529,6 +69048,64 @@
       ]
     },
     {
+      "id": "TS-SERVER-TESTS-VEHICLE-REGISTER-TEST-TS",
+      "file": "server/tests/vehicle-register.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "what the list says about a vehicle",
+        "the views and the search",
+        "the figures",
+        "who may read what"
+      ],
+      "cases": [
+        "says it is in the shop and dates the last visit by the newest job card",
+        "does not take a cancelled job for a visit",
+        "marks one waiting for parts only while an open card is held for them",
+        "names the reminder that matters: due, then near, then ahead",
+        "names the paper that ends first, and says when it already has",
+        "finds today’s open booking by the plate, however it was typed",
+        "narrows over every row",
+        "finds a plate typed without its space, and a VIN",
+        "pages",
+        "refuses a view or a parameter it does not know",
+        "counts each vehicle once, and splits the shop by who stands in a bay",
+        "says nothing of the shop, the owner or bookings to a technician, and refuses the views built on them",
+        "is refused to a customer and to a visitor",
+        "never lists another organization’s vehicle"
+      ],
+      "caseCount": 14,
+      "touches": [
+        {
+          "method": "GET",
+          "path": "/vehicle-register",
+          "norm": "vehicle-register"
+        },
+        {
+          "method": "GET",
+          "path": "/vehicle-register/figures",
+          "norm": "vehicle-register/figures"
+        },
+        {
+          "method": null,
+          "path": "/vehicle-register",
+          "norm": "vehicle-register"
+        },
+        {
+          "method": null,
+          "path": "/vehicle-register/figures",
+          "norm": "vehicle-register/figures"
+        }
+      ],
+      "touchesRoles": [
+        "parts",
+        "manager",
+        "technician",
+        "customer",
+        "owner"
+      ]
+    },
+    {
       "id": "TS-SERVER-TESTS-VIDEO-ESTIMATES-TEST-TS",
       "file": "server/tests/video-estimates.test.ts",
       "kind": "UNIT_OR_API",
@@ -69387,12 +69964,14 @@
       "surface": "server",
       "describes": [
         "one job card, check-in to closed, every gate on",
+        "one job card, check-in to closed, without one text message",
         "each gate refuses its move with its own field (422)",
         "a gate the garage switched off",
         "closing a card by hand (phase 6)"
       ],
       "cases": [
         "walks every stage through its own route and role, and the system makes the three automatic moves",
+        "takes a line the staff declined and a signature recorded on the customer’s behalf",
         "inspection → estimate waits for the finding under review (findingsReviewed)",
         "estimate → repair waits for the shop’s approval after the customer signed (customerApproval)",
         "repair → qc waits for every approved line to be done (workDone)",
@@ -69402,7 +69981,7 @@
         "lets the move through that the gate would have refused",
         "refuses a technician and the QC inspector, holds an advisor and a manager to the gate, and lets the manager close once the garage switched it off"
       ],
-      "caseCount": 9,
+      "caseCount": 10,
       "touches": [
         {
           "method": "POST",
@@ -69548,6 +70127,21 @@
           "method": null,
           "path": "/job-cards/${card.jobId}/delivery-signoff",
           "norm": "job-cards/*/delivery-signoff"
+        },
+        {
+          "method": null,
+          "path": "/estimates/${card.estimateId}/lines/${discs.id}/decline",
+          "norm": "estimates/*/lines/*/decline"
+        },
+        {
+          "method": "GET",
+          "path": "/declined-jobs",
+          "norm": "declined-jobs"
+        },
+        {
+          "method": "POST",
+          "path": "/estimates/${card.estimateId}/sign-on-behalf",
+          "norm": "estimates/*/sign-on-behalf"
         }
       ],
       "touchesRoles": [
@@ -70540,6 +71134,29 @@
       ]
     },
     {
+      "id": "TS-SERVER-TESTS-ZATCA-DRAIN-WORKER-TEST-TS",
+      "file": "server/tests/zatca-drain-worker.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "after a restart",
+        "one pass",
+        "when it does not run"
+      ],
+      "cases": [
+        "a fresh API sends what the stopped one left, once the authority answers again",
+        "two workers at once send a document once",
+        "holds no transaction open while it waits for the authority",
+        "an organization that fails does not stop the next",
+        "starts nothing while the mode is off, whatever is waiting",
+        "starts nothing without the key, and says which setting is missing",
+        "stops with the API: a pass in flight finishes, and no other begins"
+      ],
+      "caseCount": 7,
+      "touches": [],
+      "touchesRoles": []
+    },
+    {
       "id": "TS-SERVER-TESTS-ZATCA-E2E-TEST-TS",
       "file": "server/tests/zatca-e2e.test.ts",
       "kind": "UNIT_OR_API",
@@ -70903,14 +71520,17 @@
       "cases": [
         "reports the seeded demo VAT number as a stand-in, and the missing CR, on the status",
         "refuses to certify the demo VAT number",
+        "names the sample VAT and the placeholder CR as stand-ins, and refuses to certify either",
+        "refuses the placeholder CR on its own, against the CR field",
         "refuses while no VAT or CR number is recorded, naming both",
         "refuses a body that names a different CR number",
         "puts the recorded VAT and CR numbers on the unit when the body names none",
         "takes a registered legal name in place of the display name",
         "accepts the demo VAT number, whose certificate certifies nothing",
+        "accepts the placeholder CR number too, while the status still names it",
         "still refuses a missing CR number"
       ],
-      "caseCount": 8,
+      "caseCount": 11,
       "touches": [
         {
           "method": "GET",
@@ -71048,6 +71668,54 @@
       ],
       "touchesRoles": [
         "owner"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-ZATCA-WARNINGS-TEST-TS",
+      "file": "server/tests/zatca-warnings.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "a document still waiting",
+        "stopping",
+        "the certificate"
+      ],
+      "cases": [
+        "warns once after the 18th hour and once after the limit, and never repeats either",
+        "is told about once, as past the limit, when first seen after it",
+        "two workers at once warn once",
+        "never warns once ZATCA has answered",
+        "no other organization sees the warning or the counts",
+        "waits for a tick in flight, and starts no other",
+        "warns once under thirty days, naming the unit and the workshop’s day",
+        "never warns for a revoked unit"
+      ],
+      "caseCount": 8,
+      "touches": [
+        {
+          "method": null,
+          "path": "/zatca-settings",
+          "norm": "zatca-settings"
+        },
+        {
+          "method": null,
+          "path": "/zatca/status",
+          "norm": "zatca/status"
+        },
+        {
+          "method": null,
+          "path": "/zatca/submissions",
+          "norm": "zatca/submissions"
+        },
+        {
+          "method": null,
+          "path": "/notifications",
+          "norm": "notifications"
+        }
+      ],
+      "touchesRoles": [
+        "owner",
+        "accountant"
       ]
     }
   ]

@@ -388,6 +388,8 @@ async function main() {
       customerName: journeyCustomer.name,
       vehicleLabel: 'Toyota Camry 2024',
       plate: `JN ${journeyStamp}`,
+      // More digits than a Saudi plate has, so the plate stays unique per run.
+      plateOther: true,
       serviceLabel: 'Journey service',
       bay: `J-${stamp}`,
     }),
@@ -559,9 +561,10 @@ async function main() {
     body: '{}',
   })
   const link = await json(linkRes)
+  // 22 characters: the registered SMS text carries the code in at most 30.
   check(
     'the approval link is issued with a one-time token',
-    linkRes.status === 201 && typeof link?.token === 'string' && link.token.length >= 32,
+    linkRes.status === 201 && typeof link?.token === 'string' && link.token.length === 22,
     `status ${linkRes.status}`,
   )
 

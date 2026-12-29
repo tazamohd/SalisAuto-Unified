@@ -33,7 +33,7 @@ export const customerRegisterFacts = z.object({
   vehicleCount: z.number().int().min(0).nullable(),
   /** The vehicle added first, named on the row. */
   firstVehicle: z.object({ plate: z.string(), makeModel: z.string() }).nullable(),
-  /** When their latest job card was opened. */
+  /** When their latest job card was opened, leaving out cancelled ones. */
   lastVisitAt: z.string().nullable(),
   /** Whether the caller can see every job card: when false, `lastVisitAt` and
    *  `inShop` are unknown rather than empty. */
@@ -102,7 +102,7 @@ export type CustomerServiceReminder = z.infer<typeof customerServiceReminder>
  *  in full, is null. */
 export const customerProfile = z.object({
   loyaltyTier: z.string().nullable(),
-  /** Every job card opened for them. */
+  /** Every job card opened for them, leaving out cancelled ones. */
   visits: z.number().int().min(0).nullable(),
   /** The mean total of their issued invoices; null too when there are none. */
   averageInvoiceHalalas: z.number().int().nullable(),

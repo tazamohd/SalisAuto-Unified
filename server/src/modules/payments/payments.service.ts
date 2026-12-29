@@ -30,6 +30,7 @@ import { ApiError, badRequest, conflict, notFound, ruleViolated } from '../../ht
 import type { RequestMeta } from '../../http/context'
 import {
   CHECKOUT_PAGE_TTL_MS,
+  givenIdFor,
   isDefiniteRefusal,
   type CheckoutMode,
   type GatewayPaymentView,
@@ -885,6 +886,7 @@ async function openAtGateway(
   try {
     checkout = await gateway.createCheckout({
       gatewayPaymentId: opened.row.id,
+      givenId: givenIdFor(opened.row.id),
       orgId: principal.orgId,
       mode: input.mode,
       amountHalalas: opened.row.amountHalalas,

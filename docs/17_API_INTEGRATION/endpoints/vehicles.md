@@ -10,7 +10,7 @@
 
 # API — vehicles
 
-**Status:** GENERATED · **Sources as of:** 2026-12-28 · 135 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-12-28 · 137 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -106,7 +106,7 @@
 | GET | `/api/v1/vehicle-costs` | vehicles:v | token | — | — | 1 | `server/src/routes/vehicle-costs.ts` |
 | GET | `/api/v1/vehicle-costs/export` | vehicles:v | token | — | — | 1 | `server/src/routes/vehicle-costs.ts` |
 | GET | `/api/v1/vehicle-documents` | vehicles:v | token | — | — | 1 | `server/src/routes/document-expiry.ts` |
-| POST | `/api/v1/vehicle-documents` | vehicles:c | token | — | — | 2 | `server/src/routes/document-expiry.ts` |
+| POST | `/api/v1/vehicle-documents` | vehicles:c | token | — | — | 3 | `server/src/routes/document-expiry.ts` |
 | DELETE | `/api/v1/vehicle-documents/:id` | vehicles:d | token | — | — | 1 | `server/src/routes/document-expiry.ts` |
 | PATCH | `/api/v1/vehicle-documents/:id` | vehicles:e | token | — | — | 1 | `server/src/routes/document-expiry.ts` |
 | GET | `/api/v1/vehicle-driver-documents` | vehicles:v | token | — | — | 1 | `server/src/routes/document-verification.ts` |
@@ -123,14 +123,16 @@
 | POST | `/api/v1/vehicle-parties/bulk-delete` | vehicles:? | token | `vehicleParties` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/vehicle-parties/bulk-update` | vehicles:? | token | `vehicleParties` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/vehicle-parties/export` | vehicles:? | token | `vehicleParties` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/vehicle-register` | vehicles:v | token | — | — | 1 | `server/src/routes/vehicle-register.ts` |
+| GET | `/api/v1/vehicle-register/figures` | vehicles:v | token | — | — | 1 | `server/src/routes/vehicle-register.ts` |
 | POST | `/api/v1/vehicle-storage/items` | vehicles:c | token | — | — | 2 | `server/src/routes/workshop-ops/vehicle-storage.ts` |
 | POST | `/api/v1/vehicle-storage/items/:id/release` | vehicles:e | token | — | — | 1 | `server/src/routes/workshop-ops/vehicle-storage.ts` |
 | GET | `/api/v1/vehicle-storage/summary` | vehicles:v | token | — | — | 1 | `server/src/routes/workshop-ops/vehicle-storage.ts` |
-| GET | `/api/v1/vehicles` | vehicles:? | token | `vehicles` | — | 32 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| POST | `/api/v1/vehicles` | vehicles:? | token | `vehicles` | — | 42 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| DELETE | `/api/v1/vehicles/:id` | vehicles:? | token | `vehicles` | — | 6 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/vehicles` | vehicles:? | token | `vehicles` | — | 34 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| POST | `/api/v1/vehicles` | vehicles:? | token | `vehicles` | — | 45 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| DELETE | `/api/v1/vehicles/:id` | vehicles:? | token | `vehicles` | — | 7 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/vehicles/:id` | vehicles:? | token | `vehicles` | — | 12 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| PATCH | `/api/v1/vehicles/:id` | vehicles:? | token | `vehicles` | — | 10 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| PATCH | `/api/v1/vehicles/:id` | vehicles:? | token | `vehicles` | — | 11 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/vehicles/:id/history` | vehicles:v | token | — | — | 1 | `server/src/routes/history.ts` |
 | GET | `/api/v1/vehicles/:id/history-shares` | vehicles:v | token | — | — | 1 | `server/src/routes/vehicle-history-shares.ts` |
 | POST | `/api/v1/vehicles/:id/history-shares` | vehicles:e | token | — | — | 1 | `server/src/routes/vehicle-history-shares.ts` |

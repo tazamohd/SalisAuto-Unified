@@ -5,7 +5,7 @@ import { sql } from 'drizzle-orm'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import type { MockFatoora } from '../src/zatca/mock/fatoora'
 import type { Harness } from './harness'
-import { approvedEstimate, customerWith, dayFromNow, deliveredJob, rowsOf, startOnboarded, type Send } from './zatca/onboarded'
+import { approvedEstimate, customerWith, dayFromNow, deliveredJob, rowsOf, startOnboarded, type Send } from './zatca/company-invoices'
 
 let harness: Harness
 let mock: MockFatoora

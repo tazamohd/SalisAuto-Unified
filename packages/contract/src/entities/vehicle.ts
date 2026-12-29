@@ -1,6 +1,6 @@
 /** Vehicles. VIN is unique per tenant (`DATA_MODEL.md` §VEHICLES). */
 import { z } from 'zod'
-import { nonEmpty, litres, plate, ulid, vin } from '../primitives'
+import { nonEmpty, litres, plate, plateOther, ulid, vin } from '../primitives'
 import { appRow } from './common'
 import { vehicleYear } from './jobCard'
 
@@ -20,6 +20,7 @@ export const VEHICLE_STATUS_TRANSITIONS: Readonly<Record<VehicleStatus, readonly
 
 export const vehicleCreate = z.object({
   plate,
+  plateOther,
   /** `"Toyota Camry 2022"` as the design carries it. */
   makeModel: nonEmpty.max(120),
   /** The label's parts (0052; see `jobCard.ts`). A vehicle is where the

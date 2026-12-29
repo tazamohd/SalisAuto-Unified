@@ -3,11 +3,13 @@
  *  Posting commits the month's pay to the ledger and cannot be undone, so it is
  *  an approval: `hr:a`, within the caller's ceiling, by someone who neither
  *  created the run nor ever edited it or its lines, for a month that has
- *  started. A refusal leaves the run a draft with nothing in the ledger.
+ *  started. An owner with nobody else to post it is the one exception. A
+ *  refusal leaves the run a draft with nothing in the ledger.
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import postgres from 'postgres'
 import { withTenant, type Principal } from '../src/db/tenant'
+import { invalidatePermissionMatrix } from '../src/security/permission-matrix'
 import { WRITERS } from '../src/writers/writers'
 import { principalId, SEED, startHarness, type Harness } from './harness'
 import { client, expectStatus } from './route-client'
@@ -33,7 +35,10 @@ afterAll(async () => {
 
 let month = 0
 /** A past month nothing else uses. */
-const nextPeriod = () => `2015-${String(++month).padStart(2, '0')}`
+const nextPeriod = () => {
+  const n = month++
+  return `${2014 + Math.floor(n / 12)}-${String((n % 12) + 1).padStart(2, '0')}`
+}
 
 async function run(role: 'hr' | 'owner', grossHalalas = 500_000, extra: Record<string, number> = {}) {
   const created = await api(role).post('/api/v1/payroll/runs', undefined, { period: nextPeriod() })
@@ -118,6 +123,94 @@ describe('who may post a payroll run', () => {
     const { id } = await run('hr')
     await refused(id, await api('accountant').post(POST, { id }), 403)
     await refused(id, await api('manager').post(POST, { id }), 403)
+  })
+})
+
+describe('a workshop where only the owner can post payroll', () => {
+  const POSTERS = ['owner', 'hr']
+  /** The accounts this block switches off, to put back afterwards. */
+  let switchedOff: string[] = []
+
+  beforeAll(async () => {
+    const rows = await admin`
+      update users set status = 'suspended'
+      where org_id = ${SEED.orgId} and role in ${admin(POSTERS)} and status = 'active' and id <> ${principalId('owner')}
+      returning id`
+    switchedOff = rows.map((row) => row.id as string)
+    expect(switchedOff.length).toBeGreaterThan(1)
+  })
+  afterAll(async () => {
+    await admin`update users set status = 'active' where id in ${admin(switchedOff)}`
+  })
+
+  /** Runs `check` while one account of `role` is changed by `values`. */
+  async function withAccount(role: string, values: Record<string, unknown>, check: () => Promise<void>) {
+    const [row] = await admin`
+      select id, status, expires_at, deleted_at from users where org_id = ${SEED.orgId} and role = ${role} order by id limit 1`
+    await admin`update users set ${admin(values)} where id = ${row!.id}`
+    try {
+      await check()
+    } finally {
+      await admin`
+        update users set status = ${row!.status}, expires_at = ${row!.expires_at}, deleted_at = ${row!.deleted_at}
+        where id = ${row!.id}`
+    }
+  }
+
+  it('lets the owner post the run they prepared, once, and says so in the audit trail', async () => {
+    const { id } = await run('owner')
+    expectStatus(await api('owner').post(POST, { id }), 200)
+    expect(await statusOf(id)).toBe('posted')
+    expect(await entriesOf(id)).toBe(1)
+    const [entry] = await admin`
+      select actor_id, reason, after from audit_log where entity = 'payroll_run' and entity_id = ${id} and action = 'post'`
+    expect(entry!.actor_id).toBe(principalId('owner'))
+    expect(entry!.after).toMatchObject({ soleOwner: true })
+    expect(entry!.reason).toMatch(/no other account can post payroll/)
+    expect((await api('owner').post(POST, { id })).status).toBe(409)
+  })
+
+  it('does not mark a run someone else prepared as an exception', async () => {
+    const { id } = await run('hr')
+    expectStatus(await api('owner').post(POST, { id }), 200)
+    const [entry] = await admin`
+      select after from audit_log where entity = 'payroll_run' and entity_id = ${id} and action = 'post'`
+    expect(entry!.after).not.toHaveProperty('soleOwner')
+  })
+
+  it.each(['hr', 'owner'])('still needs the second person when another %s account is active', async (role) => {
+    const { id } = await run('owner')
+    await withAccount(role, { status: 'active' }, async () => {
+      await refused(id, await api('owner').post(POST, { id }), 403)
+    })
+    expectStatus(await api('owner').post(POST, { id }), 200)
+  })
+
+  it('does not count an account that has expired or been deleted', async () => {
+    const past = new Date(Date.now() - 86_400_000)
+    for (const values of [{ expires_at: past }, { deleted_at: past }]) {
+      const { id } = await run('owner')
+      await withAccount('hr', { status: 'active', ...values }, async () => {
+        expectStatus(await api('owner').post(POST, { id }), 200)
+      })
+    }
+  })
+
+  it('needs the second person once another role is given the right to post', async () => {
+    const { id } = await run('owner')
+    const cell = await api('owner').post('/api/v1/admin/rbac-matrix', undefined, { module: 'hr', role: 'accountant', actions: 'va' })
+    expectStatus(cell, 201)
+    try {
+      await refused(id, await api('owner').post(POST, { id }), 403)
+    } finally {
+      await admin`delete from rbac_matrix where org_id = ${SEED.orgId} and module = 'hr' and role = 'accountant'`
+      invalidatePermissionMatrix()
+    }
+  })
+
+  it('makes no exception for HR, who is held to a second person as before', async () => {
+    const { id } = await run('hr')
+    await refused(id, await api('hr').post(POST, { id }), 403)
   })
 })
 

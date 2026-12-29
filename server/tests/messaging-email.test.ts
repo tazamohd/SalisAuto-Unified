@@ -142,7 +142,7 @@ function lastMailTo(address: string) {
 }
 
 describe('Unifonic OTP delivery (OTP_TRANSPORT=live)', () => {
-  it('sends an Arabic code to the normalised number, and that code verifies', async () => {
+  it('sends one Arabic and English text to the normalised number, and that code verifies', async () => {
     const number = mobile()
     const response = await call(live, 'POST', '/auth/request-otp', { channel: 'sms', destination: number })
     expect(response.statusCode, response.body).toBe(202)
@@ -151,7 +151,8 @@ describe('Unifonic OTP delivery (OTP_TRANSPORT=live)', () => {
     const sms = unifonic.sms.at(-1)
     expect(sms?.recipient).toBe(`966${number.slice(1)}`)
     expect(sms?.senderId).toBe('SALISAUTO')
-    expect(sms?.body).toMatch(/سالس أوتو/)
+    expect(sms?.body).toMatch(/^رمز التحقق من رقم جوالك في سلس اوتو: \d{6}\n/)
+    expect(sms?.body).toMatch(/\nYour SALIS AUTO code to verify your mobile number: \d{6}\n/)
     const code = /(\d{6})/.exec(sms?.body ?? '')?.[1]
     expect(code).toMatch(/^\d{6}$/)
 
@@ -167,9 +168,11 @@ describe('Unifonic OTP delivery (OTP_TRANSPORT=live)', () => {
     expect(row?.recipient_masked).not.toContain(number.slice(2, 8))
   })
 
-  it('sends English when asked', async () => {
+  it('sends the same registered text when English is asked for', async () => {
     await call(live, 'POST', '/auth/request-otp', { channel: 'sms', destination: mobile(), locale: 'en' })
-    expect(unifonic.sms.at(-1)?.body).toMatch(/^Your SALIS AUTO verification code: \d{6}/)
+    expect(unifonic.sms.at(-1)?.body).toMatch(
+      /^رمز التحقق من رقم جوالك في سلس اوتو: (\d{6})\n[^\n]+\nYour SALIS AUTO code to verify your mobile number: \1\n[^\n]+$/,
+    )
   })
 
   it('caps each number per hour across campaigns and OTP, answering 429 with retry-after', async () => {
@@ -220,7 +223,7 @@ describe('Unifonic OTP delivery (OTP_TRANSPORT=live)', () => {
     expect(response.statusCode, response.body).toBe(202)
     const sms = unifonic.sms.at(-1)
     expect(sms?.recipient).toBe(`966${phone.slice(1)}`)
-    expect(sms?.body).toMatch(/عرض السعر/)
+    expect(sms?.body).toMatch(/^رمز موافقتك على عرض سعر بمبلغ 3,600\.00 ر\.س من /)
   })
 
   it('carries informational messages (approval reminders) as SMS, so the reminder worker can run', async () => {

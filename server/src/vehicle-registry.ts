@@ -42,10 +42,17 @@
  *    that car's VIN and history in their portal. The counter sets the owner.
  */
 import { ulid } from 'ulid'
-import { and, eq, isNull, sql } from 'drizzle-orm'
+import { and, desc, eq, inArray, isNull, ne, or, sql } from 'drizzle-orm'
+import {
+  normalizeSaudiPlate,
+  PLATE_FORMAT_REFUSAL,
+  PLATE_FORMAT_REFUSAL_AR,
+  saudiPlateKeys,
+} from '@salis/contract/rules'
+import { plateKey } from '@salis/contract'
 import { vehicles } from './db/schema'
 import type { Principal, Tx } from './db/tenant'
-import { notFound } from './http/errors'
+import { ApiError, notFound } from './http/errors'
 import { hasPermission } from './security/permissions'
 import { writeAudit } from './audit/audit'
 
@@ -73,21 +80,99 @@ export async function findVehicleById(tx: Tx, id: string): Promise<RegisteredVeh
   return row ?? null
 }
 
-/** The live vehicle of reference with this plate key, under the caller's RLS
- *  — or `null`. */
+/** The live vehicle of reference with this plate, under the caller's RLS — or
+ *  `null`. An ordinary Saudi plate is found in either alphabet and either
+ *  order; the car stored under the text as typed comes first. */
 export async function findVehicleByPlate(tx: Tx, plate: string): Promise<RegisteredVehicle | null> {
   const [row] = await tx
     .select(columns)
     .from(vehicles)
     .where(
       and(
-        eq(vehicles.plateKey, sql`public.salis_plate_key(${plate})`),
+        samePlate(plate),
         isNull(vehicles.deletedAt),
         isNull(vehicles.duplicateOfId),
       ),
     )
+    .orderBy(desc(eq(vehicles.plateKey, sql`public.salis_plate_key(${plate})`)), vehicles.id)
     .limit(1)
   return row ?? null
+}
+
+/** The rows whose plate is this one. The key is the database's own; a Saudi
+ *  plate also matches the other ways it may have been saved before it had one
+ *  written form (`saudiPlateKeys`). */
+function samePlate(plate: string) {
+  const typed = eq(vehicles.plateKey, sql`public.salis_plate_key(${plate})`)
+  const keys = saudiPlateKeys(plate)
+  return keys.length > 0 ? or(typed, inArray(vehicles.plateKey, keys)) : typed
+}
+
+/** The Saudi plate format, asked of a new or changed plate (audit C6): what to
+ *  store, or a refusal on `field`.
+ *
+ *  An ordinary plate is stored in its one written form, `ABJ 1234`, so the plate
+ *  key sees the Arabic and the Latin spelling as one car. Anything else is
+ *  stored as typed, and only when the caller said it is another kind of plate
+ *  (`plateOther`) or `known` says it is not new here. */
+export async function acceptPlate(
+  plate: string,
+  other: unknown,
+  field: string,
+  known: () => Promise<boolean> = async () => false,
+): Promise<string> {
+  const typed = plate.trim()
+  const written = normalizeSaudiPlate(typed)
+  if (written) return written
+  if (other === true || (await known())) return typed
+  throw new ApiError('bad_request', PLATE_FORMAT_REFUSAL, {
+    field,
+    messages: { en: PLATE_FORMAT_REFUSAL, ar: PLATE_FORMAT_REFUSAL_AR },
+  })
+}
+
+/** The plate a vehicle is saved with. Unchanged on an edit, it is left alone
+ *  however it is written; new or changed, it follows the format and must not be
+ *  another car's, in either alphabet. The unique index still decides a race and
+ *  a car this caller cannot see. */
+export async function vehiclePlateToSave(
+  tx: Tx,
+  plate: string,
+  other: unknown,
+  existing: Record<string, unknown> | null,
+): Promise<string> {
+  const saved = typeof existing?.plate === 'string' ? existing.plate : null
+  if (saved !== null && plateKey(saved) === plateKey(plate)) return plate
+  const accepted = await acceptPlate(plate, other, 'plate')
+  if (existing?.duplicateOfId) return accepted
+  const [holder] = await tx
+    .select({ id: vehicles.id })
+    .from(vehicles)
+    .where(
+      and(
+        samePlate(accepted),
+        isNull(vehicles.deletedAt),
+        isNull(vehicles.duplicateOfId),
+        existing ? ne(vehicles.id, String(existing.id)) : undefined,
+      ),
+    )
+    .limit(1)
+  if (holder) throw new ApiError('conflict', 'That plate is already in use.', { field: 'plate' })
+  return accepted
+}
+
+/** The plate a booking or a job card names. The format is asked of a plate the
+ *  workshop has not met: one already in the register, or already on this
+ *  booking, is not new, however it was saved. */
+export async function visitPlateToSave(
+  tx: Tx,
+  plate: string,
+  other: unknown,
+  field: string,
+  saved: unknown = null,
+): Promise<string> {
+  if (typeof saved === 'string' && plateKey(saved) === plateKey(plate)) return plate
+  return acceptPlate(plate, other, field, async () => (await findVehicleByPlate(tx, plate)) !== null)
 }
 
 export interface JobVehicleInput {
@@ -117,8 +202,9 @@ export async function resolveJobVehicle(
     vehicle = await findVehicleById(tx, input.vehicleId)
     if (!vehicle) throw notFound('Vehicle')
   } else {
-    const plate = input.vehiclePlate?.trim()
-    if (!plate) return null
+    const typed = input.vehiclePlate?.trim()
+    if (!typed) return null
+    const plate = normalizeSaudiPlate(typed) ?? typed
     vehicle = await findVehicleByPlate(tx, plate)
     if (!vehicle) {
       if (!hasPermission(principal, 'vehicles', 'c')) return null

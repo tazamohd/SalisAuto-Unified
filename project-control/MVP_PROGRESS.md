@@ -11,8 +11,8 @@ Base at start: `main` @ `3e1ae523` (PR #531). Main holds migration 0182.
 
 ## Lanes
 
-Status of main, #559 and the migration numbers as checked on 2026-12-28; other rows as of 26 Dec. Main is at `8b250c5b4`
-(#672) and holds migrations up to 0219. "Green" means every check that ran on that head passed (optional sweeps skipped).
+Status of main, #559 and the migration numbers as checked on 2026-12-28; other rows as of 26 Dec. Main is at `922d15777`
+(#679) and holds migrations up to 0220. "Green" means every check that ran on that head passed (optional sweeps skipped).
 
 **Lanes 1 and 2 are merged, and so are #510 and #591 of lane 3, #509, #516, #517, #557, #582 and #588 of lane 4, #566 and #560 of lane 5a,
 lane 5b (#555, #556), #511 and #540 of lane 6, and #558 of lane 7.** Lane 3 (#559) is the only lane pull request still open.
@@ -79,6 +79,11 @@ on are listed; 24 others from other sessions, up to #661, are not:
 | #676 | gaps from the staging retest of 28 Dec: payroll posting needs a second person, check-in and inspection must be complete, a job can be cancelled with a reason, role limits on prices and screens (other session, merged 28 Dec). By its own count, of 47 open scenarios 10 now pass locally, 13 are partly done, 7 depend on other pull requests and 17 wait for a decision, a data correction or an outside service |
 | #674 | card payment: several Moyasar accounts per workshop, chosen by the invoice's branch. Brought migration 0219 (merged 28 Dec) |
 | #672 | WhatsApp sign-in codes through Twilio, beside any SMS provider. Off by default and never used with a real Twilio account (other session, merged 28 Dec) |
+| #649 | money and invoices, part 1 of the audit closure: RAC9, RAC4, FI14, FI6. A due date that has passed must be changed before an invoice is issued; an unpaid late invoice shows Overdue on the register, the payments page and the invoice; a manual journal entry can be reversed; a warning before cash goes below zero (other session, merged 28 Dec) |
+| #678 | this file (merged 28 Dec) |
+| #677 | the Customers list against its design: BOARD-011 (other session, merged 28 Dec) |
+| #680 | the customer profile against its design, with staff notes and the customer's contact choices: BOARD-012. Brought migration 0220 (other session, merged 28 Dec) |
+| #679 | a workshop's only owner can post a payroll run they prepared, until another account that can post is active (merged 28 Dec) |
 
 #635 is not in this table because it was merged into the branch of #559 on 28 Dec, not into main. It reaches main only with #559.
 
@@ -97,7 +102,7 @@ requests and say in the pull request which audit ID it covers.
 | 2 | Menus and permissions | #500 | | merged 22 Dec; RM1 not done (ID undefined) | none |
 | 3 | Parts and purchasing (3.1.1 to 3.7.2) | #510 | | merged 24 Dec | none |
 | 3 | Pricing tools: required part cost and cost backfill (3.3.1, 3.3.3) | #591 | | merged 24 Dec | none |
-| 3 | Part cost required by the database, vehicles in the workshop (3.3.4, 3.8.1, 3.8.2) | #559 | `b800924d2` | open; a draft at the owner's request, so that it cannot be merged by accident (marked ready and made a draft again on 28 Dec). Now includes #635: the "In the workshop now" tile and the same number on the phone. This version has not had the full checks, because it conflicts with main, in generated files only; the last green version was `a488778d0`. Still to fix: that number does not update after a vehicle is deleted. **Not to be merged without a new request from the owner, and only once every existing part has a cost** | 0218 in the branch |
+| 3 | Part cost required by the database, vehicles in the workshop (3.3.4, 3.8.1, 3.8.2) | #559 | `b800924d2` | open; a draft at the owner's request, so that it cannot be merged by accident (marked ready and made a draft again twice on 28 Dec). Now includes #635: the "In the workshop now" tile and the same number on the phone. This version has not had the full checks, because it conflicts with main, in generated files only; the last green version was `a488778d0`. Still to fix: that number does not update after a vehicle is deleted. **Not to be merged without a new request from the owner, and only once every existing part has a cost** | 0218 in the branch |
 | 4 | VAT and statements | #509 | | merged 24 Dec | none |
 | 4 | Terms and overdue | #516 | | merged 24 Dec | none |
 | 4 | Bills, expenses, bank | #517 | | merged 24 Dec | 0192, 0193 and 0194 on main |
@@ -232,10 +237,10 @@ Decided by the owner on 26 Dec 2026, for the launch on 22 Feb 2027:
 ## Migration numbers
 
 `check-migrations` compares each file's number with its journal position, so a branch can only
-be green in CI when its migration sits directly after main's last one. Main holds 0218 (#675) and 0219 (#674), so the
-next free number is **0220**. #639 already carries 0220. Five open pull requests still carry 0218, which is taken: #559, #647,
-#650, #653 and #666; #666 carries the same 0218 file as #650, and a 0219 as well. Whichever merges next takes 0220; each of
-the others must merge main in and take the next free number. #559 waits for the part costs, so expect it to move again.
+be green in CI when its migration sits directly after main's last one. Main holds 0218 (#675), 0219 (#674) and 0220 (#680), so
+the next free number is **0221**. #639 already carries 0221. Five open pull requests carry a number that is taken: #559, #647,
+#653 and #666 carry 0218, #666 a 0219 as well, and #650 carries 0220. #650 and #666 hold the same customer-count migration
+under different numbers. Whichever merges next takes 0221; each of the others must merge main in and take the next free number. #559 waits for the part costs, so expect it to move again.
 #605 still carries 0192, a number main has already used.
 
 The migration in #559 makes a part's cost required. It must not be applied to a real database until every
@@ -259,7 +264,8 @@ None of these steps has been run on staging or production yet.
 3. Done on 25 Dec: #555, #556, #557, #540, #558, #595, #596, #527, #560, #599, #600, #601.
 4. Done on 26 Dec: #602, #607, #608, #604, #609, #603, #611, #613, #614, #616, #342, #618, #619, #610, #615, #617, #597, #621,
    #598, #620.
-5. Merged on 28 Dec: #664, #667, #654, #670, #669, #671, #645, #675, #673, #676, #674, #672. #662 also changes the card payment
+5. Merged on 28 Dec: #664, #667, #654, #670, #669, #671, #645, #675, #673, #676, #674, #672, #649, #678,
+   #677, #680, #679. #662 also changes the card payment
    code and is still open; it conflicts with main since #674 and has to merge main in.
 6. Before deploying main to a database with real data, count the issued invoices that have no issue date. Since #615 they
    no longer appear in today's, this month's or any other dated revenue. Its description holds a read-only query for
@@ -353,8 +359,11 @@ After each merge every other open lane merges main in and re-runs its checks.
 35. From #645: should the server refuse to start with a live message provider when its environment is not named? Does the
     list of test numbers also apply to the delivery environment, sign-in codes included? Should e-mail get the same limit?
 36. From #676: do the check-in and 21-point inspection requirements stay on by default (D-230, D-231)? Who posts payroll in a
-    workshop with one owner and no HR account, which cannot post today? Is handing out a part with no estimate blocked, or
+    workshop with one owner and no HR account? Answered 28 Dec: the owner, on their own, until another owner or HR account is
+    active. Built in #679. Is handing out a part with no estimate blocked, or
     only flagged as now?
+37. From #649: should looking up reversed journal entries get a database index now, or wait until a ledger is large enough to
+    notice? That pull request suggests adding it with the next change that carries a migration.
 
 ## Staging results
 

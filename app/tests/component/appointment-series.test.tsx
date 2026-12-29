@@ -39,7 +39,7 @@ const SERIES = {
   bay: 'Bay 1',
   time: '9:00 AM',
   cust: 'Saeed Al-Otaibi',
-  plate: 'RSC 4821',
+  plate: 'RSA 4821',
   svc: 'Oil Change',
   tech: 'Omar Haddad',
   occurrences: [
@@ -57,7 +57,7 @@ const BOOKING = {
   time: '9:00 AM',
   cust: 'Saeed Al-Otaibi',
   veh: 'Toyota Camry 2021',
-  plate: 'RSC 4821',
+  plate: 'RSA 4821',
   svc: 'Oil Change',
   bay: 'Bay 1',
   status: 'awaiting',
@@ -136,7 +136,7 @@ describe('booking something that repeats', () => {
 
     await waitForForm()
     setField('customerName', 'Saeed Al-Otaibi')
-    setField('plate', 'RSC 4821')
+    setField('plate', 'RSA 4821')
     setField('vehicleBrand', 'toyota')
     setField('vehicleYear', '2024')
     fireEvent.click(screen.getByRole('checkbox', { name: /^Oil Change/ }))
@@ -153,7 +153,7 @@ describe('booking something that repeats', () => {
     await waitFor(() => expect(createSeries).toHaveBeenCalled())
     expect(createSeries.mock.calls[0]![0]).toMatchObject({
       customerName: 'Saeed Al-Otaibi',
-      plate: 'RSC 4821',
+      plate: 'RSA 4821',
       bay: 'Bay 1',
       timeLabel: '9:00 AM',
       durationMins: 60,
@@ -175,7 +175,7 @@ describe('booking something that repeats', () => {
 
     await waitForForm()
     setField('customerName', 'Saeed Al-Otaibi')
-    setField('plate', 'RSC 4821')
+    setField('plate', 'RSA 4821')
     setField('vehicleBrand', 'toyota')
     setField('vehicleYear', '2024')
     fireEvent.click(screen.getByRole('checkbox', { name: /^Oil Change/ }))
