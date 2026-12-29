@@ -1289,6 +1289,7 @@ Multiple PERMISSIVE policies are OR-ed. A "branch scope" permissive policy besid
 | `r_customer` | `customer_notes` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('branch','own','assigned') OR customer_id IN (SELECT id FROM customers)` |
 | `r_self` | `customer_notes` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'self'` |
 | `r_external` | `customer_notes` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'external'` |
+| `r_own` | `appointments` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('own','assigned') OR created_by = (SELECT app_user()) OR technician_id IN (SELECT id FROM technicians WHERE user_id = (SELECT app_user()))` |
 
 ## Triggers
 

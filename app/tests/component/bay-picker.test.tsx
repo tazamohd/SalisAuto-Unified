@@ -5,7 +5,7 @@ import { Form, SubmitButton, useZodForm } from '@/components/ui/Form'
 import { BayPicker } from '@/components/appointments/BayPicker'
 import { Appointments } from '@/screens/registry/Appointments'
 import { repository, type CollectionKey } from '@/data/repository'
-import { seedFixtureRows } from '@/data/repository/mock'
+import { removeFixtureRows, seedFixtureRows } from '@/data/repository/mock'
 import { arabic, renderWithProviders } from '../helpers/render'
 
 /** Audit task 6.1.4 — the bay picker lists the organization's active service
@@ -81,6 +81,19 @@ function Harness() {
 }
 
 describe('BayPicker', () => {
+  /* First in the file: the fixture collection is still empty here. */
+  it('asks for the name to be typed with no bay, and shows the list as soon as one exists', async () => {
+    const { unmount } = renderWithProviders(<Harness />, { role: 'advisor' })
+    expect(await screen.findByText('No bays set up yet — type the bay name.')).toBeInTheDocument()
+    unmount()
+
+    seed('serviceBays', { id: 'BAY-09', code: 'BAY-09', name: 'Only Bay', nameAr: null, kind: 'general', status: 'active' })
+    renderWithProviders(<Harness />, { role: 'advisor' })
+    expect(await screen.findByRole('option', { name: /Only Bay/ })).toBeInTheDocument()
+    expect(screen.getByLabelText(/Bay/).tagName).toBe('SELECT')
+    removeFixtureRows(repository.serviceBays, (row) => row.code === 'BAY-09')
+  })
+
   it('lists active bays with Arabic and English labels, hides blocked ones, and submits name + id', async () => {
     const lift = seedBays()
     expect(lift._id).toBeTruthy()
