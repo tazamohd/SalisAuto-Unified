@@ -2070,7 +2070,7 @@ beside the aside), phone as `MobileSubHeader` (make; plate · owner) over one sc
 
 Closed by BOARD-014 on 2026-12-29 (`docs/tasks/08-customers-vehicles-and-crm.md`): Transfer owner,
 the deferred item's reminder (set by staff with a button), «تذكير العميل · Remind customer» (a text,
-or WhatsApp from the member of staff's device), the six specs (typed by staff, migration 0223) and
+or WhatsApp from the member of staff's device), the six specs (typed by staff, migration 0224) and
 the «اقتراح فقط · Suggestion only» forecast. "Decoded from VIN" stays omitted: the offline VIN decoder
 deliberately names no model or engine from the VDS.
 

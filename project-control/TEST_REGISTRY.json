@@ -12,14 +12,14 @@
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
     "suites": 1469,
-    "cases": 14048,
+    "cases": 14050,
     "byKind": {
       "INVENTORY_INTEGRITY": 516,
       "ACCESSIBILITY": 22,
       "E2E": 1008,
       "FINANCIAL_INTEGRITY": 999,
       "SECURITY": 366,
-      "UNIT_OR_API": 10318,
+      "UNIT_OR_API": 10320,
       "DATA_FIDELITY": 27,
       "CONTRACT": 792
     }
@@ -42692,6 +42692,7 @@
         "moves when a vehicle is added, deleted, restored, moved and removed",
         "composes when two writers add a car for one customer at once",
         "is the latest live card, through opening, deleting, restoring and relinking",
+        "leaves a cancelled card out, however it came to be cancelled, and counts it again when reopened",
         "counts a card with no customer link for nobody, whatever name it carries",
         "is not lost, even though it is older and moves nothing itself",
         "reads the latest card through its index",
@@ -42704,7 +42705,7 @@
         "segments and marketing audiences find a customer by their cars and their last card",
         "no longer lets the eraser take a regular customer who was added long ago"
       ],
-      "caseCount": 14,
+      "caseCount": 15,
       "touches": [
         {
           "method": "POST",
@@ -64809,6 +64810,7 @@
         "does nothing while counsel has not confirmed, however old the data",
         "does nothing while the policy is switched off",
         "leaves a row that is younger than the period",
+        "leaves a customer whose job card inside the period was cancelled, and not one whose card is older",
         "anonymises a customer without deleting the row or its figures",
         "anonymises two customers without colliding on the unique phone index",
         "archive keeps a snapshot; anonymise keeps none",
@@ -64825,7 +64827,7 @@
         "never shows another tenant its policies or runs",
         "runs on demand, and the run is the same work the nightly job does"
       ],
-      "caseCount": 31,
+      "caseCount": 32,
       "touches": [
         {
           "method": "PUT",

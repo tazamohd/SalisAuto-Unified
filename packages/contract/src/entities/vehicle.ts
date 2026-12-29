@@ -19,7 +19,7 @@ export const VEHICLE_STATUS_TRANSITIONS: Readonly<Record<VehicleStatus, readonly
 }
 
 /** What the car is, as staff read it off the car or its papers (BOARD-014,
- *  `drizzle/0223`): the engine, the oil it takes, the tyre size and so on. Free
+ *  `drizzle/0224`): the engine, the oil it takes, the tyre size and so on. Free
  *  text in the workshop's own words, never filled in from the VIN. `null` clears
  *  one, for the reason given at `vehicleSeries`. */
 const spec = (max: number) => z.string().trim().min(1).max(max).nullable().optional()

@@ -56964,12 +56964,6 @@
           "type": "text",
           "primaryKey": false,
           "notNull": false
-        },
-        "last_reminded_at": {
-          "name": "last_reminded_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": false
         }
       },
       "indexes": {
@@ -58387,42 +58381,6 @@
         "vehicle_type": {
           "name": "vehicle_type",
           "type": "varchar(16)",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "engine": {
-          "name": "engine",
-          "type": "varchar(60)",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "gearbox": {
-          "name": "gearbox",
-          "type": "varchar(40)",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "colour": {
-          "name": "colour",
-          "type": "varchar(40)",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "fuel": {
-          "name": "fuel",
-          "type": "varchar(40)",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "engine_oil": {
-          "name": "engine_oil",
-          "type": "varchar(40)",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "tyre_size": {
-          "name": "tyre_size",
-          "type": "varchar(24)",
           "primaryKey": false,
           "notNull": false
         },
@@ -61971,6 +61929,6 @@
     "tables": {},
     "columns": {}
   },
-  "id": "f5c2b6e4-3732-4160-b091-4c0d6246492c",
+  "id": "f2716695-6edd-44dc-9fcd-93a609c1df4e",
   "prevId": "6286aef0-b9cf-405c-b8d0-b4beb410ea24"
 }

@@ -38,8 +38,8 @@ export const customers = pgTable(
     vehicleCount: integer('vehicle_count').notNull().default(0),
     /** Derived from paid invoices; never accepted from a client. */
     totalSpentHalalas: money('total_spent_halalas').notNull().default(0),
-    /** When the latest live job card linked to this customer was opened; kept
-     *  by triggers (`drizzle/0221`). */
+    /** When the latest live job card linked to this customer was opened, a
+     *  cancelled one left out; kept by triggers (`drizzle/0221`, `0223`). */
     lastVisitAt: timestamp('last_visit_at', { withTimezone: true }),
     /** The design seed's words. No longer read: screens date `lastVisitAt`. */
     lastVisitLabel: varchar('last_visit_label', { length: 64 }),
@@ -131,7 +131,7 @@ export const vehicles = pgTable(
      *  "not classified": the vehicle then gets only the templates written for
      *  every vehicle. */
     vehicleType: varchar('vehicle_type', { length: 16 }),
-    /** What staff recorded of the car itself (`drizzle/0223`), in their own
+    /** What staff recorded of the car itself (`drizzle/0224`), in their own
      *  words. Null is "not recorded"; none is taken from the VIN. */
     engine: varchar('engine', { length: 60 }),
     gearbox: varchar('gearbox', { length: 40 }),
@@ -311,7 +311,7 @@ export const vehicleDocuments = pgTable(
     expiryDate: date('expiry_date').notNull(),
     notes: text('notes'),
     /** When the messaging provider last accepted a text to the owner about
-     *  this paper (`drizzle/0223`). Cleared when the expiry date changes. */
+     *  this paper (`drizzle/0224`). Cleared when the expiry date changes. */
     lastRemindedAt: timestamp('last_reminded_at', { withTimezone: true }),
   },
   (t) => ({
