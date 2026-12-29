@@ -200,7 +200,9 @@ async function planIds(
  *
  *  **Counted from** `last_visit_at`, falling back to `created_at` for a
  *  customer who never came in: a record with no visit is still a record of a
- *  person, and counting from "never" would keep it forever. */
+ *  person, and counting from "never" would keep it forever. A cancelled job is
+ *  not a visit, but the customer was in touch when it was opened, so a job
+ *  card inside the period keeps them, cancelled or not. */
 export const customerContactEraser: DataClassEraser = {
   dataClass: 'customer_contact',
   sourceTable: 'customers',
@@ -221,6 +223,10 @@ export const customerContactEraser: DataClassEraser = {
               isNull(customers.deletedAt),
               sameTenant('customers'),
               olderThan(sql`coalesce(${customers.lastVisitAt}, ${customers.createdAt})`, cutoff),
+              sql`not exists (
+                select 1 from ${jobCards} j
+                 where j.org_id = customers.org_id and j.customer_id = customers.id
+                   and j.deleted_at is null and j.created_at >= ${cutoff.toISOString()}::timestamptz)`,
               notAlreadyErased('customer_contact', 'customers'),
             ),
           ),

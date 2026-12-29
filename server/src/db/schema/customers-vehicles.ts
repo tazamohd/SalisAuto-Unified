@@ -38,8 +38,8 @@ export const customers = pgTable(
     vehicleCount: integer('vehicle_count').notNull().default(0),
     /** Derived from paid invoices; never accepted from a client. */
     totalSpentHalalas: money('total_spent_halalas').notNull().default(0),
-    /** When the latest live job card linked to this customer was opened; kept
-     *  by triggers (`drizzle/0221`). */
+    /** When the latest live job card linked to this customer was opened, a
+     *  cancelled one left out; kept by triggers (`drizzle/0221`, `0223`). */
     lastVisitAt: timestamp('last_visit_at', { withTimezone: true }),
     /** The design seed's words. No longer read: screens date `lastVisitAt`. */
     lastVisitLabel: varchar('last_visit_label', { length: 64 }),
