@@ -45,6 +45,8 @@ export const EVENT_TITLES = {
   jobReady: 'Job ready for delivery',
   estimateSigned: 'Customer approved an estimate',
   invoicePaid: 'Invoice paid in full',
+  /** A customer rated their visit 3 stars or fewer in their app. */
+  lowReview: 'A customer left a low rating',
   stockLow: 'Part at or below its reorder point',
   serviceDue: 'Vehicle service is due',
   serviceOverdue: 'Vehicle service is overdue',
@@ -214,6 +216,16 @@ export const events = {
     message: invoiceCode,
     link: '/invoices',
     recipientRoles: ['owner', 'manager', 'accountant'],
+  }),
+  /** The stars and the job, and nothing the customer wrote: the inbox is read
+   *  by every role that may open the dashboard. */
+  lowReview: (rating: number, jobCode: string): NotificationEvent => ({
+    category: 'job',
+    severity: 'warning',
+    title: EVENT_TITLES.lowReview,
+    message: `${rating}★ · ${jobCode}`,
+    link: '/customer-reviews-ratings',
+    recipientRoles: ['owner', 'manager'],
   }),
   /** Fires once, on the movement that crosses the reorder point — not on every
    *  movement while the part stays low. */

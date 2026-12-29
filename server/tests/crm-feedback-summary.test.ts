@@ -31,7 +31,6 @@ interface Summary {
   withComment: number
   avgRatingTenths: number | null
   distribution: { rating: number; count: number }[]
-  repliesTracked: boolean
 }
 
 async function tokenFor(role: RoleId, sub: string): Promise<string> {
@@ -135,14 +134,6 @@ describe('customer feedback summary', () => {
     const after = await summary(owner)
     expect(after.reviews).toBe(before.reviews + 1)
     expect(after.withComment).toBe(before.withComment)
-  })
-
-  it('states that replies are not tracked rather than reporting a response rate of zero', async () => {
-    const owner = await tokenFor('owner', OWNER)
-    const body = await summary(owner)
-    expect(body.repliesTracked).toBe(false)
-    expect(body).not.toHaveProperty('awaitingReply')
-    expect(body).not.toHaveProperty('responseRate')
   })
 
   it('is readable by an advisor, who already lists the reviews', async () => {

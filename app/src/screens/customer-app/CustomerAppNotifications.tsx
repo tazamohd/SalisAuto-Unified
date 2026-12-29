@@ -1,3 +1,4 @@
+import { useNavigate } from 'react-router'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { AppListRow, AppSection } from '@/components/shell/CustomerAppShell'
 import { MobileCard, MobileCardHeader, MobileList, MobilePageHeader } from '@/components/shell/MobileShell'
@@ -39,6 +40,7 @@ const CATEGORY_ICON: Record<CustomerNotificationView['category'], string> = {
 export function CustomerAppNotifications() {
   const { t } = usePreferences()
   const queryClient = useQueryClient()
+  const navigate = useNavigate()
   const isMobile = useIsMobile()
   const inbox = useQuery<CustomerInbox>({
     queryKey: ['customer-app', 'inbox'],
@@ -50,6 +52,15 @@ export function CustomerAppNotifications() {
     mutationFn: (id: string) => customerInboxApi!.markRead(id),
     onSuccess: refresh,
   })
+  /** A notice about a page of this app opens it; any other is only marked read. */
+  const openerOf = (note: CustomerNotificationView): (() => void) | undefined => {
+    const page = note.link?.startsWith('/customer-app/') ? note.link : null
+    if (note.read && !page) return undefined
+    return () => {
+      if (!note.read) markRead.mutate(note.id)
+      if (page) void navigate(page)
+    }
+  }
   const markAll = useMutation({
     mutationFn: () => customerInboxApi!.markAllRead(),
     onSuccess: refresh,
@@ -123,7 +134,7 @@ export function CustomerAppNotifications() {
         ) : (
           <MobileList>
             {notifications.map((note) => (
-              <MobileCard key={note.id} onClick={note.read ? undefined : () => markRead.mutate(note.id)}>
+              <MobileCard key={note.id} onClick={openerOf(note)}>
                 <MobileCardHeader
                   leading={
                     <div className="flex min-w-0 items-center gap-2">
@@ -189,7 +200,7 @@ export function CustomerAppNotifications() {
             tone={note.read ? undefined : 'orange'}
             title={note.title}
             subtitle={note.body}
-            onClick={note.read ? undefined : () => markRead.mutate(note.id)}
+            onClick={openerOf(note)}
             trailing={
               note.read ? null : (
                 <StatusChip tone="attention">{t('New')}</StatusChip>

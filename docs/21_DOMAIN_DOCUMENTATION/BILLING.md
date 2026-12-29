@@ -109,7 +109,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/invoices/:id/issue` | invoices:e | explicit | — | 64 |
 | GET | `/api/v1/invoices/:id/lines` | invoices:v | explicit | — | 10 |
 | GET | `/api/v1/invoices/:id/payments` | payments:v | explicit | — | 6 |
-| POST | `/api/v1/invoices/:id/payments` | payments:c | explicit | yes | 41 |
+| POST | `/api/v1/invoices/:id/payments` | payments:c | explicit | yes | 42 |
 | GET | `/api/v1/invoices/default-buyer` | invoices:c | explicit | — | 30 |
 | GET | `/api/v1/invoices/default-due-date` | invoices:c | explicit | — | 33 |
 | GET | `/api/v1/invoices/export` | invoices:? | generated | — | 29 |

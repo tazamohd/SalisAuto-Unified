@@ -14421,7 +14421,8 @@
       "server/drizzle/0222_zatca_warnings_sent.sql",
       "server/drizzle/0223_cancelled_job_is_not_a_visit.sql",
       "server/drizzle/0224_vehicle_specs_transfer_reminders.sql",
-      "server/drizzle/0225_technician_own_bookings.sql"
+      "server/drizzle/0225_technician_own_bookings.sql",
+      "server/drizzle/0226_review_calls_and_rating_requests.sql"
     ]
   },
   "authenticationSurface": [

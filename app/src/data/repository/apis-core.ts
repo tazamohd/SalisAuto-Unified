@@ -9,6 +9,7 @@ import type {
   GeneralLedgerQuery,
   PartnerLedgerQuery,
   PartnerLedgerReport,
+  ReviewSummary,
   TrialBalancePeriod,
   TrialBalancePeriodQuery,
 } from '@contract'
@@ -412,30 +413,11 @@ export function createFinanceReports(baseUrl: string): FinanceReportsApi {
 
 /* ------------------------------------------------- customer feedback totals */
 
-/** One star and how many reviews gave it. Every star 1..5 is always present, so
- *  a star nobody gave reads zero rather than being missing from the chart. */
-export interface FeedbackStar {
-  rating: number
-  count: number
-}
-
-/** `GET /crm/reports/feedback-summary` — the review totals (§A10).
- *
- *  The rows themselves come from the `feedback` collection; only the counts and
- *  the mean live here, because the list caps `pageSize` at 200 and a mean taken
- *  over the page a screen happens to hold is not the workshop's mean.
- *
- *  `avgRatingTenths` is integer tenths, never a float, and `null` rather than 0
- *  when nothing has been reviewed — the same shape the technician leaderboard
- *  uses. `repliesTracked` is false: no reply, responder or replied-at column
- *  exists, so a response rate is not computable rather than zero. */
-export interface FeedbackSummary {
-  reviews: number
-  withComment: number
-  avgRatingTenths: number | null
-  distribution: readonly FeedbackStar[]
-  repliesTracked: boolean
-}
+/** `GET /crm/reports/feedback-summary` — the review totals (§A10): the counts,
+ *  the mean and the share of customers who rated, over the last 90 days.
+ *  They live on the server because a list holds one page, and a mean taken over
+ *  a page is not the workshop's mean. */
+export type FeedbackSummary = ReviewSummary
 
 /* ------------------------------------------------ staff productivity totals */
 
