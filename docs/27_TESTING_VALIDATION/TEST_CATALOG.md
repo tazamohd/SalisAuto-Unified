@@ -12,7 +12,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-12-29
 
-1487 spec files containing 14190 test cases.
+1490 spec files containing 14197 test cases.
 
 ## What this document claims, and what it does not
 
@@ -22,7 +22,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
-| UNIT_OR_API | 1079 | 10423 | Handler behaviour, repository seam, presentation |
+| UNIT_OR_API | 1082 | 10430 | Handler behaviour, repository seam, presentation |
 | E2E | 171 | 1009 | Whole journeys through the browser, including content assertions |
 | FINANCIAL_INTEGRITY | 96 | 1031 | Money arithmetic, VAT, invoice and payment consistency |
 | CONTRACT | 71 | 796 | The shared rule functions both sides depend on |
@@ -36,7 +36,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | Surface | Suites | Cases |
 | --- | --- | --- |
 | server | 509 | 6418 |
-| app | 733 | 6185 |
+| app | 736 | 6192 |
 | browser | 190 | 1141 |
 
 ## Suites
@@ -262,6 +262,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/ai-assistant-live.test.tsx` | UNIT_OR_API | 5 | owner |
 | `app/tests/ai-platform-fixture.test.tsx` | UNIT_OR_API | 1 | owner |
 | `app/tests/app-update.test.tsx` | UNIT_OR_API | 7 | — |
+| `app/tests/appointment-bay-picker-submit.test.tsx` | UNIT_OR_API | 1 | owner |
 | `app/tests/auth-404-maintenance.test.tsx` | UNIT_OR_API | 8 | owner |
 | `app/tests/auth-chain.test.tsx` | UNIT_OR_API | 12 | — |
 | `app/tests/auth-login.test.tsx` | UNIT_OR_API | 9 | — |
@@ -318,6 +319,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/component/appointment-calendar-board.test.tsx` | UNIT_OR_API | 18 | advisor |
 | `app/tests/component/appointment-calendar-days.test.tsx` | UNIT_OR_API | 4 | advisor |
 | `app/tests/component/appointment-reminders.test.tsx` | UNIT_OR_API | 5 | frontdesk |
+| `app/tests/component/appointment-reschedule-carries.test.tsx` | UNIT_OR_API | 1 | owner |
 | `app/tests/component/appointment-series.test.tsx` | UNIT_OR_API | 6 | frontdesk |
 | `app/tests/component/appointments-board.test.tsx` | UNIT_OR_API | 6 | advisor, technician |
 | `app/tests/component/appointments-dod.test.tsx` | UNIT_OR_API | 10 | advisor, technician |
@@ -845,6 +847,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/role-gated-reads.test.tsx` | UNIT_OR_API | 4 | technician, manager, accountant, advisor |
 | `app/tests/route-redirects.test.tsx` | UNIT_OR_API | 5 | owner, technician |
 | `app/tests/route-smoke.test.tsx` | UNIT_OR_API | 1 | owner |
+| `app/tests/save-failure-rollback.test.tsx` | UNIT_OR_API | 5 | hr, owner |
 | `app/tests/screen-seam-wiring.test.tsx` | UNIT_OR_API | 18 | owner, accountant |
 | `app/tests/security-headers-api-origin.test.ts` | SECURITY | 6 | — |
 | `app/tests/service-worker-registration.test.ts` | UNIT_OR_API | 6 | — |

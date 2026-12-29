@@ -67,7 +67,7 @@ export function BookingSlots({
 }: {
   /** The bays that can take a booking: the name a booking stores, and the one
    *  this reader sees. */
-  bays: readonly { name: string; label: string }[]
+  bays: readonly { id?: string; name: string; label: string }[]
   roster: readonly RosterEntry[]
   compact?: boolean
 }) {
@@ -299,7 +299,7 @@ function BaySuggestion({
   start: number | null
   length: number
   bookings: readonly Appointment[]
-  bays: readonly { name: string; label: string }[]
+  bays: readonly { id?: string; name: string; label: string }[]
   roster: readonly RosterEntry[]
 }) {
   const { t, tPair } = usePreferences()
@@ -331,6 +331,9 @@ function BaySuggestion({
         type="button"
         onClick={() => {
           form.setValue('bay', bay.name)
+          /* The link travels with the name, so the server books the bay row
+             this suggestion picked rather than matching by text alone. */
+          if (bay.id) form.setValue('bayId', bay.id)
           form.markTouched('bay')
           if (technician) form.setValue('technicianId', technician.id)
           /* The card goes once it is used. Focus moves to the technician, not

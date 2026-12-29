@@ -59889,6 +59889,7 @@
       "audited": false,
       "capability": "CAP-WORKSHOP",
       "tests": [
+        "TS-APP-E2E-LIVE-BOOK-APPOINTMENT-SPEC-TS",
         "TS-SERVER-TESTS-COLLECTIONS-WRITABLE-WORKSHOP-TEST-TS",
         "TS-SERVER-TESTS-SEED-E2E-TEST-TS"
       ]

@@ -26505,6 +26505,7 @@
       ],
       "rlsEnabled": true,
       "tests": [
+        "TS-APP-TESTS-APPOINTMENT-BAY-PICKER-SUBMIT-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-WORKSHOP-CHECK-IN-ASSIGNMENT-TEST-TSX"
       ]
     },

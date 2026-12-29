@@ -82,8 +82,15 @@ test('the front desk books a customer on record, with the suggested bay and remi
   const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze()
   expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`)).toEqual([])
   await suggestion.getByRole('button', { name: 'Use this suggestion' }).click()
-  const bay = await main.getByLabel(/^Bay/).inputValue()
-  expect(bay).not.toBe('')
+  /* The bay picker is a select whose option value is the bay's row id and
+   * whose label carries its names; the saved booking carries its English name. */
+  const bayId = await main.getByLabel(/^Bay/).inputValue()
+  expect(bayId, 'the suggestion picked a bay').not.toBe('')
+  const bays = (await (
+    await request.get('/api/v1/service-bays?pageSize=200', { headers: desk })
+  ).json()) as { rows: { _id: string; name: string }[] }
+  const bay = bays.rows.find((row) => row._id === bayId)?.name
+  expect(bay, 'the picked bay is one of the organization bays').toBeTruthy()
 
   await expect(main.getByRole('checkbox', { name: /WhatsApp 1 day before/ })).toBeChecked()
   await expect(main.getByRole('checkbox', { name: /SMS 2 hours before/ })).toBeChecked()
