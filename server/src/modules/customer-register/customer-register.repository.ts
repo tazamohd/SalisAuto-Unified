@@ -275,11 +275,12 @@ export function marketingDecisionsOf(tx: Tx, id: string) {
     .orderBy(marketingConsentRecords.channel, desc(marketingConsentRecords.createdAt), desc(marketingConsentRecords.id))
 }
 
+/** As in the list, a cancelled job is not a visit. */
 export async function visitCountOf(tx: Tx, id: string): Promise<number> {
   const [row] = await tx
     .select({ count: sql<number>`count(*)::int` })
     .from(jobCards)
-    .where(and(eq(jobCards.customerId, id), isNull(jobCards.deletedAt)))
+    .where(and(eq(jobCards.customerId, id), isNull(jobCards.deletedAt), ne(jobCards.status, 'cancelled')))
   return row?.count ?? 0
 }
 
