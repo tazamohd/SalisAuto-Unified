@@ -43587,7 +43587,7 @@
         "keeps money, contact details and other people’s visits from a technician",
         "does not let a hidden mobile number be confirmed by searching for it",
         "never shows another organization’s customers",
-        "counts every visit and averages the invoices that billed them",
+        "counts every visit but a cancelled one, and averages the invoices that billed them",
         "has no average for a customer never invoiced",
         "says for each live vehicle whether it is in the shop and what service is due or near",
         "marks what it calls due as due, so it can be sent",

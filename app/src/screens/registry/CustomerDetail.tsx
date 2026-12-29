@@ -283,7 +283,7 @@ export function CustomerDetail() {
   const served = isLive && !profile.isPending
   const waiting = profile.isLoading || (!served && invoices.isLoading)
   const figureValue = (value: number | null) => (waiting ? '…' : value == null ? '—' : <Money halalas={value} bare />)
-  const visits = profile.isLoading || (!facts && jobs.isLoading) ? '…' : facts ? (facts.visits ?? '—') : worked.length
+  const visits = profile.isLoading || (!facts && jobs.isLoading) ? '…' : facts ? (facts.visits ?? '—') : worked.filter((row) => row.st !== 'cancelled').length
   const owes = facts ? facts.balanceHalalas : balance
 
   const figures = (
