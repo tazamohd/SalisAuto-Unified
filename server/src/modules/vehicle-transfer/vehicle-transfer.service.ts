@@ -92,11 +92,10 @@ export async function transferOwner(
     action: 'command',
     entity: 'vehicle',
     entityId: vehicle.id,
-    before: { customerId: previous, ownerName: vehicle.ownerName },
+    before: { customerId: previous },
     after: {
       command: 'transfer_owner',
       customerId: next.id,
-      ownerName: next.name,
       date: input.date,
       endedRoles: ending.map((party) => party.id),
     },
