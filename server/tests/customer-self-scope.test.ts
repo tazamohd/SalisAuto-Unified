@@ -244,7 +244,7 @@ describe('booking through the desk’s route', () => {
     durationMins: 60,
     customerName: 'Ahmed Al-Rashid',
     vehicleLabel: 'Toyota Camry',
-    plate: 'ABC 1234',
+    plate: 'ABJ 1234',
     serviceLabel: 'Oil Change',
     bay: 'Reception',
     status: 'confirmed',

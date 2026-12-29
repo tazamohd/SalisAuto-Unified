@@ -183,7 +183,7 @@ describe('Business rules — SALIS §12', () => {
       const expired = await fleetCustomer(EXPIRED)
       const vehicle = expectStatus(
         await api('manager').post('/api/v1/vehicles', undefined, {
-          plate: `FLT ${String(1000 + seq).slice(-4)}`,
+          plate: `KLT ${String(1000 + seq).slice(-4)}`,
           makeModel: 'Toyota Hiace 2023',
           customerId: expired.id,
         }),

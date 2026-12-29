@@ -129,13 +129,17 @@ interface Card {
 
 const nextNumber = () => TEST_NUMBERS[numbersUsed++]!
 
+/** A Saudi-format plate, different for each car this file makes. */
+let plateCount = 0
+const nextPlate = (): string => `JNA ${1000 + plateCount++}`
+
 async function customerWithCar(phone: string) {
   const stamp = ulid()
   const customerName = `Journey ${stamp}`
   const { _id: customerId } = await ok<{ _id: string }>(201, send('POST', '/customers', 'advisor', { name: customerName, phone }))
   const { _id: vehicleId } = await ok<{ _id: string }>(
     201,
-    send('POST', '/vehicles', 'advisor', { plate: `JN${stamp.slice(-8)}`, makeModel: 'Toyota Camry 2022', customerId, mileageKm: 48213 }),
+    send('POST', '/vehicles', 'advisor', { plate: nextPlate(), makeModel: 'Toyota Camry 2022', customerId, mileageKm: 48213 }),
   )
   return { customerId, vehicleId, customerName }
 }

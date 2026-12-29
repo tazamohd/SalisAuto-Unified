@@ -10,7 +10,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-12-28
 
-PostgreSQL, accessed through Drizzle ORM. 307 tables, 5649 columns, 221 migrations.
+PostgreSQL, accessed through Drizzle ORM. 307 tables, 5649 columns, 222 migrations.
 
 ## Migrations
 
@@ -237,6 +237,7 @@ PostgreSQL, accessed through Drizzle ORM. 307 tables, 5649 columns, 221 migratio
 | `server/drizzle/0218_part_request_names_its_part.sql` | — |
 | `server/drizzle/0219_card_accounts_per_branch.sql` | — |
 | `server/drizzle/0220_customer_notes.sql` | — |
+| `server/drizzle/0221_customer_vehicle_count_last_visit.sql` | — |
 
 ## Structural guarantees
 
@@ -363,6 +364,7 @@ The practical consequences: an orphaned reference is possible and will not be re
 | `job_cards` | `job_cards_org_idx` | no | orgId, branchId, status |
 | `job_cards` | `job_cards_tech_idx` | no | orgId, assignedTechId |
 | `job_cards` | `job_cards_appointment_idx` | no | orgId, appointmentId |
+| `job_cards` | `job_cards_customer_visit_idx` | no | orgId, customerId, createdAt |
 | `job_cards` | `job_cards_stage_clock_idx` | no | orgId, stageEnteredAt |
 | `job_cards` | `job_cards_redoes_idx` | no | orgId, redoesJobCardId |
 | `declined_jobs` | `declined_jobs_org_idx` | no | orgId, branchId, status |

@@ -388,6 +388,8 @@ async function main() {
       customerName: journeyCustomer.name,
       vehicleLabel: 'Toyota Camry 2024',
       plate: `JN ${journeyStamp}`,
+      // More digits than a Saudi plate has, so the plate stays unique per run.
+      plateOther: true,
       serviceLabel: 'Journey service',
       bay: `J-${stamp}`,
     }),

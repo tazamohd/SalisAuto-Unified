@@ -19,7 +19,7 @@ async function createVehicle(
   token: string,
   vehicle: { plate: string; customerId: string; ownerName: string; mileageKm: number },
 ): Promise<{ _id: string; plate: string }> {
-  const res = await request.post('/api/v1/vehicles', { headers: { authorization: `Bearer ${token}` }, data: { ...vehicle, makeModel: LABEL } })
+  const res = await request.post('/api/v1/vehicles', { headers: { authorization: `Bearer ${token}` }, data: { ...vehicle, plateOther: true, makeModel: LABEL } })
   expect(res.status(), `setup vehicle: ${await res.text()}`).toBe(201)
   return (await res.json()) as { _id: string; plate: string }
 }

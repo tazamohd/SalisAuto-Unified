@@ -254,7 +254,7 @@ describe('POST /appointments/:id/job-card', () => {
         durationMins: 60,
         customerName: 'Chain Test Customer',
         vehicleLabel: 'Toyota Camry 2021',
-        plate: `CHN ${bay}`,
+        plate: `KHN ${bay}`,
         serviceLabel: 'Full service — 40,000 km',
         bay: `Bay ${bay}`,
         ...overrides,
@@ -262,7 +262,7 @@ describe('POST /appointments/:id/job-card', () => {
     })
     expect(created.statusCode, created.body).toBe(201)
     const row = created.json() as { _id: string }
-    return { _id: row._id, plate: `CHN ${bay}` }
+    return { _id: row._id, plate: `KHN ${bay}` }
   }
 
   it('opens a job card carrying the appointment, the customer and the vehicle', async () => {

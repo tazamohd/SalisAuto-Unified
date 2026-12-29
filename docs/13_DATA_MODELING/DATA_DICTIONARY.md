@@ -1516,6 +1516,7 @@ Tread measurements — append-only. A trigger refuses UPDATE and DELETE, the aud
 | `job_cards_org_idx` | no | orgId, branchId, status |
 | `job_cards_tech_idx` | no | orgId, assignedTechId |
 | `job_cards_appointment_idx` | no | orgId, appointmentId |
+| `job_cards_customer_visit_idx` | no | orgId, customerId, createdAt |
 | `job_cards_stage_clock_idx` | no | orgId, stageEnteredAt |
 | `job_cards_redoes_idx` | no | orgId, redoesJobCardId |
 

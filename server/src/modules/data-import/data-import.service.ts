@@ -184,7 +184,7 @@ export async function importRows(
   if (result.errors.length > 0) throw validationFailed(result.errors.length, result.rows)
 
   for (const row of writeOrder(entity, valid)) {
-    const columns = await writer.toColumns(row.input, { tx, principal }, null)
+    const columns = await writer.toColumns(row.input, { tx, principal, imported: true }, null)
     const inserted = await repo.insertImportedRow(tx, def.table, {
       id: ulid(),
       orgId: principal.orgId,

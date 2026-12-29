@@ -191,10 +191,15 @@ export function skuKey(value: string): string | null {
 
 export const email = z.string().email().max(254)
 
-/** Saudi plate as rendered in the design: `RUH 4821`. Latin transliteration is
- *  what the mock carries; Arabic plates are accepted as free text of the same
- *  length so a real registration is never rejected at the API edge. */
+/** Any plate at all, by its length. Whether an ordinary Saudi one is well formed
+ *  is `rules/plates.ts`, asked where a plate is new or changed; imports, tow
+ *  requests, fuel logs and insurance forms ask only this. */
 export const plate = z.string().min(3).max(16)
+
+/** "Other plate": the plate beside it is foreign, diplomatic, temporary or
+ *  custom, so the Saudi format is not asked of it. Read and dropped by the
+ *  server, never stored. */
+export const plateOther = z.boolean().optional()
 
 /** 17-character VIN. `I`, `O`, `Q` are not valid VIN characters. The design's
  *  sample carries display spacing, which is stripped before validation. */
