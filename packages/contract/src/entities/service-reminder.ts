@@ -17,8 +17,8 @@
  *  `SERVICE_REMINDER_STATUS_TRANSITIONS` and the route refuses anything else.
  *
  *  **Where a reminder comes from.** `createdFrom` names the surface that
- *  raised it — a completed `job`'s follow-up, an `invoice`, or `manual`
- *  entry — and everything except `manual` must name the row it came from
+ *  raised it — a completed `job`'s follow-up, an `invoice`, work the customer
+ *  declined (`declined_job`, BOARD-014), or `manual` entry — and everything except `manual` must name the row it came from
  *  (`sourceId`), so a reminder can always be traced back to the work that
  *  suggested it.
  *
@@ -59,7 +59,7 @@ export const SERVICE_REMINDER_STATUS_TRANSITIONS: Record<
   done: [],
 }
 
-export const SERVICE_REMINDER_CREATED_FROM = ['job', 'invoice', 'manual'] as const
+export const SERVICE_REMINDER_CREATED_FROM = ['job', 'invoice', 'manual', 'declined_job'] as const
 export type ServiceReminderCreatedFrom = (typeof SERVICE_REMINDER_CREATED_FROM)[number]
 
 export const serviceReminderCreatedFrom = z.enum(SERVICE_REMINDER_CREATED_FROM)
@@ -75,8 +75,8 @@ export const serviceReminderCreate = z
     dueKm: serviceReminderDueKm.optional(),
     dueDate: isoDate.optional(),
     createdFrom: serviceReminderCreatedFrom.default('manual'),
-    /** The job or invoice the reminder grew out of. Required for `job` and
-     *  `invoice`, refused for `manual` — a manual reminder names no source
+    /** The job, invoice or declined line the reminder grew out of. Required for
+     *  each of them, refused for `manual` — a manual reminder names no source
      *  because it has none. */
     sourceId: ulid.optional(),
     notes: z.string().max(2000).optional(),
@@ -87,12 +87,10 @@ export const serviceReminderCreate = z
   })
   .refine(
     (input) =>
-      (input.createdFrom === 'job' || input.createdFrom === 'invoice')
-        ? input.sourceId !== undefined
-        : input.sourceId === undefined,
+      input.createdFrom === 'manual' ? input.sourceId === undefined : input.sourceId !== undefined,
     {
       message:
-        'a reminder created from a job or an invoice names the row it came from; a manual one names none',
+        'a reminder created from a job, an invoice or declined work names the row it came from; a manual one names none',
     },
   )
 export type ServiceReminderCreate = z.infer<typeof serviceReminderCreate>

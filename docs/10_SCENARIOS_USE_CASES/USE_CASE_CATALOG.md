@@ -11,11 +11,11 @@
 
 # Use case catalogue
 
-**Status:** GENERATED · **Sources as of:** 2026-12-28
+**Status:** GENERATED · **Sources as of:** 2026-12-29
 
 One use case per write endpoint that has behaviour of its own. The generated collection routes — create, update, delete on a described collection — are uniform and are covered by a single pattern rather than 172 near-identical entries; that pattern is stated at the end.
 
-435 behavioural use cases.
+437 behavioural use cases.
 
 | UC | Goal | Primary actor | Permission | Approval | Idempotent | Transactional | Validates | Implemented in |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -422,6 +422,7 @@ One use case per write endpoint that has behaviour of its own. The generated col
 | UC-POST-VEHICLE-DOCUMENTS | POST /vehicle-documents | owner, manager, advisor, frontdesk, customer +1 | vehicles:c | — | — | — | yes | `server/src/routes/document-expiry.ts` |
 | UC-DELETE-VEHICLE-DOCUMENTS-ID | DELETE /vehicle-documents/:id | owner, manager, test | vehicles:d | — | — | — | — | `server/src/routes/document-expiry.ts` |
 | UC-PATCH-VEHICLE-DOCUMENTS-ID | PATCH /vehicle-documents/:id | owner, manager, advisor, frontdesk, test | vehicles:e | — | — | — | yes | `server/src/routes/document-expiry.ts` |
+| UC-POST-VEHICLE-DOCUMENTS-ID-REMIND | POST /vehicle-documents/:id/remind | owner, manager, advisor, frontdesk, test | vehicles:e | — | — | — | — | `server/src/routes/document-expiry.ts` |
 | UC-POST-VEHICLE-DRIVER-DOCUMENTS | POST /vehicle-driver-documents | owner, manager, advisor, frontdesk, customer +1 | vehicles:c | — | — | — | yes | `server/src/routes/document-verification.ts` |
 | UC-POST-VEHICLE-DRIVER-DOCUMENTS-ID-VERIFY | POST /vehicle-driver-documents/:id/verify | owner, manager, advisor, frontdesk, test | vehicles:e | — | — | — | yes | `server/src/routes/document-verification.ts` |
 | UC-POST-VEHICLE-DRIVER-DOCUMENTS-ID-VERIFY-OFFICIAL | POST /vehicle-driver-documents/:id/verify-official | owner, manager, advisor, frontdesk, test | vehicles:e | — | — | — | yes | `server/src/routes/document-verification.ts` |
@@ -432,6 +433,7 @@ One use case per write endpoint that has behaviour of its own. The generated col
 | UC-POST-VEHICLES-ID-HISTORY-SHARES | POST /vehicles/:id/history-shares | owner, manager, advisor, frontdesk, test | vehicles:e | — | — | — | yes | `server/src/routes/vehicle-history-shares.ts` |
 | UC-POST-VEHICLES-ID-HISTORY-SHARES-SHAREID-REVOKE | POST /vehicles/:id/history-shares/:shareId/revoke | owner, manager, advisor, frontdesk, test | vehicles:e | — | — | — | yes | `server/src/routes/vehicle-history-shares.ts` |
 | UC-POST-VEHICLES-ID-MAINTENANCE | POST /vehicles/:id/maintenance | owner, manager, advisor, frontdesk, customer +1 | vehicles:c | — | — | — | — | `server/src/routes/maintenance-schedules.ts` |
+| UC-POST-VEHICLES-ID-TRANSFER-OWNER | POST /vehicles/:id/transfer-owner | owner, manager, advisor, frontdesk, test | vehicles:e | — | — | — | — | `server/src/routes/vehicle-transfer.ts` |
 | UC-POST-VIN-DECODE | POST /vin/decode | owner, manager, advisor, frontdesk, customer +1 | vehicles:c | — | — | — | yes | `server/src/routes/vin.ts` |
 | UC-POST-VIN-DECODES-ID-SAVE-TO-VEHICLE | POST /vin/decodes/:id/save-to-vehicle | owner, manager, advisor, frontdesk, test | vehicles:e | — | — | — | yes | `server/src/routes/vin.ts` |
 | UC-POST-WAITING-ROOM-DISPLAYS | POST /waiting-room/displays | owner, manager, advisor, frontdesk, callcenter +1 | appointments:e | — | — | — | yes | `server/src/routes/workshop-floor.ts` |

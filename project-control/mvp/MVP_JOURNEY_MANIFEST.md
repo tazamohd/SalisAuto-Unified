@@ -1,6 +1,6 @@
 # MVP journey manifest
 
-Generated: 2026-12-28 from `project-control/mvp/lib/journeys.mjs`, validated against the screen, API, permission and entity registries. Machine-readable twin: `MVP_JOURNEY_MANIFEST.json`.
+Generated: 2026-12-29 from `project-control/mvp/lib/journeys.mjs`, validated against the screen, API, permission and entity registries. Machine-readable twin: `MVP_JOURNEY_MANIFEST.json`.
 
 **This is a scope manifest, not a certification.** It records which screens, calls, roles, tables, failure states and provider boundaries a journey needs, and which checked-in tests assert parts of it. It does not claim that any journey has been run end to end, that a provider is configured, or that a test passes.
 
@@ -13,7 +13,7 @@ Generated: 2026-12-28 from `project-control/mvp/lib/journeys.mjs`, validated aga
 | Screens named by a step | 50 |
 | Endpoint calls named by a step | 105 |
 | Screens in the scope ledger | 475 |
-| Endpoints in the API registry | 1695 |
+| Endpoints in the API registry | 1697 |
 | MVP screens not named by a step | 258 |
 | FULL screens (in the product, not this MVP) | 139 |
 | REFERENCE screens | 28 |
