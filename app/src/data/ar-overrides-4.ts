@@ -807,6 +807,8 @@ export const AR_OVERRIDES_4: Record<string, string> = {
   "Could not send your decision": "تعذّر إرسال قرارك",
   "Estimates above your auto-approval limit appear here.": "تظهر هنا العروض التي تتجاوز حد الموافقة التلقائية.",
   "Fleet portal": "بوابة الأسطول",
+  "Fleet Portal": "بوابة الأسطول",
+  "Insurer Portal": "بوابة شركة التأمين",
   "In the workshop now": "في الورشة الآن",
   "Monthly budget": "ميزانية الشهر",
   "Needs your approval": "بانتظار موافقتك",

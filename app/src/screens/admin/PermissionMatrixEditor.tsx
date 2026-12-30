@@ -108,6 +108,8 @@ const MODULE_LABELS: Record<string, string> = {
   portalsupplier: 'Supplier Portal',
   portaltech: 'Technician Portal',
   portalprocure: 'Procurement Portal',
+  portalfleet: 'Fleet Portal',
+  portalinsurer: 'Insurer Portal',
   compliance: 'Compliance',
   quality: 'Quality',
   safety: 'Safety',
