@@ -12,6 +12,7 @@ import type { BillingInvoiceView, BillingPaymentView, ExposureView } from '@sali
 import { loadIntegrationConfig } from '../src/integrations/config'
 import { MockFatoora } from '../src/zatca/mock/fatoora'
 import { withTenant, type Principal } from '../src/db/tenant'
+import { recordBefore } from './stage-records'
 import { insertUser, presetOrgDecisions, principalId, SEED, startHarness, type Harness } from './harness'
 
 let harness: Harness
@@ -325,5 +326,110 @@ describe('a rejected invoice is evidence, and its replacement is a new invoice',
     expect([409, 422]).toContain(
       (await call('POST', `/billing/invoices/${id}/credit-notes`, owner, { reasonCode: 'amount_changed', reason: 'x', lines: [{ invoiceLineId: lines.rows[0]!._id, qty: 1 }] })).statusCode,
     )
+  })
+})
+
+describe('a rejected job-card invoice, resubmitted', () => {
+  const SKU = `RSB-${ulid().slice(-6)}`
+  let technicianId: string
+  beforeAll(async () => {
+    await presetOrgDecisions(harness.env, { 'inventory.partsMarkupBps': 2_500 })
+    await platformSql(async (q) => {
+      await q`insert into parts (id, org_id, branch_id, name, sku, price_halalas, cost_halalas, on_hand)
+              values (${ulid()}, ${SEED.orgId}, ${SEED.mainBranchId}, 'Oil filter', ${SKU}, 13000, 8000, 20)`
+      const [tech] = await q`select id from technicians where org_id = ${SEED.orgId} and deleted_at is null order by id limit 1`
+      technicianId = tech!.id as string
+    })
+  })
+
+  const ok = async (res: ReturnType<typeof call>, status = 200) => {
+    const r = await res
+    expect(r.statusCode, r.body).toBe(status)
+    return r.json() as Record<string, unknown>
+  }
+  const linesOf = async (invoiceId: string) =>
+    [...(await platformSql((q) => q`
+      select description, qty::float as qty, unit_price_halalas::int as unit from invoice_lines
+       where invoice_id = ${invoiceId} and deleted_at is null order by sort`))].map((l) => [l.description, l.qty, l.unit])
+  const figures = async (invoiceId: string) => {
+    const [row] = await platformSql((q) => q`
+      select status, zatca_status, subtotal_halalas::int as subtotal, discount_halalas::int as discount, tax_halalas::int as tax, total_halalas::int as total
+        from invoices where id = ${invoiceId}`)
+    return { ...row }
+  }
+
+  /** A card billed for 100.00 of labour and a 130.00 part already issued to
+   *  the job, whose invoice ZATCA then rejected. */
+  async function rejectedCardInvoice(edit: object = {}): Promise<{ invoiceId: string; lineId: string }> {
+    const manager = await harness.token('manager')
+    const customerName = `Resubmit customer ${ulid()}`
+    const job = await ok(call('POST', '/jobs', owner, { customerName, vehicleLabel: 'Toyota Camry 2022', vehiclePlate: 'ABJ 1042', service: 'repair' }), 201)
+    const jobId = job._id as string
+    for (const to of ['inspection', 'estimate']) await ok(call('POST', `/jobs/${jobId}/transition`, owner, { to, ...(await recordBefore(harness.app, owner, jobId, to)) }))
+    const estimate = await ok(
+      call('POST', '/estimates', owner, {
+        jobCardId: jobId,
+        customerName,
+        vehicleLabel: 'Toyota Camry 2022',
+        lines: [{ description: 'Inspection', kind: 'labour', qty: 1, unitPriceHalalas: 10_000 }],
+      }),
+      201,
+    )
+    const request = await ok(call('POST', '/parts/requests', owner, { jobCardId: jobId, reason: 'Service', lines: [{ description: 'Oil filter', partSku: SKU, qty: 1 }] }), 201)
+    const lineId = (request.lines as { id: string }[])[0]!.id
+    await ok(call('POST', `/parts/requests/${String(request.id)}/send`, owner))
+    const { estimateVersionId } = await ok(call('POST', `/parts/requests/${String(request.id)}/decision`, manager, { decision: 'approve' }))
+    await ok(call('POST', `/estimate-versions/${String(estimateVersionId)}/send`, owner))
+    const { rows } = (await ok(call('GET', `/estimates/${String(estimate._id)}/versions`, owner))) as { rows: { id: string; lines: { id: string }[] }[] }
+    const version = rows.find((v) => v.id === estimateVersionId)!
+    await ok(call('POST', `/estimate-versions/${version.id}/decisions`, manager, { decisions: version.lines.map((l) => ({ lineId: l.id, decision: 'approved' })) }))
+    await ok(call('POST', '/parts/issue', owner, { lineId, source: 'reserved', technicianId }))
+
+    const { invoices } = (await ok(call('POST', `/billing/jobs/${jobId}/invoices`, owner), 201)) as { invoices: BillingInvoiceView[] }
+    const invoiceId = invoices[0]!.id
+    /* A company buyer, so ZATCA answers at once (clearance, not reporting). */
+    await ok(call('PATCH', `/invoices/${invoiceId}`, owner, { buyerVatNumber: BUYER_VAT, buyerAddress: ADDRESS, ...edit }))
+    mock.failNext('/invoices/clearance/single', {
+      status: 400,
+      body: { clearanceStatus: 'NOT_CLEARED', validationResults: { status: 'ERROR', errorMessages: [{ code: 'BR-KSA-17', message: 'address incomplete' }] } },
+    })
+    expect(await ok(submit(invoiceId, { kind: 'b2b' }))).toMatchObject({ billingStatus: 'rejected' })
+    return { invoiceId, lineId }
+  }
+  const resubmit = (id: string) => call('POST', `/billing/invoices/${id}/fix-and-resubmit`, owner, { patch: { notes: 'Address fixed' }, reason: 'BR-KSA-17' })
+
+  it('leaves out a part returned since, with the totals recomputed and the discount kept; the rejected invoice is not edited', async () => {
+    const lines = [
+      { description: 'Inspection', kind: 'labour', qty: 1, unitPriceHalalas: 10_000 },
+      { description: 'Oil filter', kind: 'part', qty: 1, unitPriceHalalas: 13_000 },
+    ]
+    const { invoiceId, lineId } = await rejectedCardInvoice({ lines, discountHalalas: 1_000 })
+    const before = { lines: await linesOf(invoiceId), figures: await figures(invoiceId) }
+    expect(before.figures).toMatchObject({ subtotal: 23_000, discount: 1_000, tax: 3_300, total: 25_300 })
+    await ok(call('POST', `/parts/lines/${lineId}/return`, owner, { destination: 'stock', reason: 'Not needed' }))
+
+    /* The caller asks for no rebuild, as the app does. */
+    const fixed = (await ok(resubmit(invoiceId))) as unknown as BillingInvoiceView
+    expect(fixed.billingStatus).toBe('cleared')
+    expect(await linesOf(fixed.id)).toEqual([['Inspection', 1, 10_000]])
+    expect(await figures(fixed.id)).toMatchObject({ subtotal: 10_000, discount: 1_000, tax: 1_350, total: 10_350 })
+    expect(await linesOf(invoiceId)).toEqual(before.lines)
+    expect(await figures(invoiceId)).toEqual({ ...before.figures, status: 'cancelled' })
+  })
+
+  it('with no part returned, carries the rejected invoice’s own lines and totals over', async () => {
+    /* Worded and priced on the draft, so a rebuild from the card would show. */
+    const lines = [
+      { description: 'Inspection, as agreed', kind: 'labour', qty: 1, unitPriceHalalas: 9_000 },
+      { description: 'Oil filter', kind: 'part', qty: 1, unitPriceHalalas: 13_000 },
+    ]
+    const { invoiceId } = await rejectedCardInvoice({ lines, discountHalalas: 500 })
+    const fixed = (await ok(resubmit(invoiceId))) as unknown as BillingInvoiceView
+    expect(fixed.billingStatus).toBe('cleared')
+    expect(await linesOf(fixed.id)).toEqual([
+      ['Inspection, as agreed', 1, 9_000],
+      ['Oil filter', 1, 13_000],
+    ])
+    expect(await figures(fixed.id)).toMatchObject({ subtotal: 22_000, discount: 500, tax: 3_225, total: 24_725 })
   })
 })

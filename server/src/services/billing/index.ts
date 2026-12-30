@@ -68,6 +68,8 @@ import { assertDueDate } from '../../modules/invoices/invoices.service'
 import { assertTransition } from '../../writers/writers'
 import type { ZatcaService } from '../../zatca/service'
 import { evaluateReleaseGate, payerStrategyFor, type JobRow } from '../jobcore'
+import { returnedPartLineIds } from '../jobcore/returned-parts'
+import { liveLinesOfJob } from '../jobcore/versions'
 
 type InvoiceRow = typeof invoices.$inferSelect
 type PartnerRow = typeof partners.$inferSelect
@@ -326,9 +328,6 @@ export async function issueForJob(tx: Tx, principal: Principal, jobRef: string, 
   return out
 }
 
-/** A corrected re-issue of a rejected invoice: a new draft with the patch
- *  applied, naming the rejected one. The caller voids the rejected one in the
- *  same transaction and issues this one after. */
 /** The card's billable lines for this payer, rebuilt the way release builds
  *  them (`PayerStrategy.invoicesOnRelease` over `billableLineInputs`): the
  *  draft whose payer is the rejected invoice's customer. */
@@ -354,6 +353,20 @@ async function rebuiltDraftFor(tx: Tx, principal: Principal, rejected: InvoiceRo
   return draft
 }
 
+/** Whether a part billed on this card has since been returned. Takes the job
+ *  card's lock, as a return does, so one cannot slip in beside the re-issue. */
+async function cardHasReturnedPart(tx: Tx, jobCardId: string | null): Promise<boolean> {
+  if (!jobCardId) return false
+  await tx.select({ id: jobCards.id }).from(jobCards).where(eq(jobCards.id, jobCardId)).for('update')
+  const lines = await liveLinesOfJob(tx, jobCardId)
+  return (await returnedPartLineIds(tx, lines.map((l) => l.id))).size > 0
+}
+
+/** A corrected re-issue of a rejected invoice: a new draft with the patch
+ *  applied, naming the rejected one. The caller voids the rejected one in the
+ *  same transaction and issues this one after. Its lines are the rejected
+ *  invoice's, unless a rebuild is asked for or a part on the card was returned
+ *  since: copying them would bill that part again. */
 export async function draftResubmission(
   tx: Tx,
   principal: Principal,
@@ -378,7 +391,7 @@ export async function draftResubmission(
     cannedJobId: l.cannedJobId,
   }))
   let discount = rejected.discountHalalas
-  if (patch.rebuildLines) {
+  if (patch.rebuildLines || (await cardHasReturnedPart(tx, rejected.jobCardId))) {
     const draft = await rebuiltDraftFor(tx, principal, rejected, meta)
     lines = draft.lines.map((l) => ({
       description: l.description,
@@ -391,7 +404,9 @@ export async function draftResubmission(
       incomeAccountId: null,
       cannedJobId: null,
     }))
-    discount = draft.discountHalalas ?? 0
+    /* The payer's own discount (an insurance deductible) is computed afresh;
+     * one given to the customer on the rejected invoice is kept. */
+    discount = draft.discountHalalas || rejected.discountHalalas
   }
   const totals = computeInvoiceTotals(lines.map((l) => ({ qty: l.qty, unitPriceHalalas: l.unitPriceHalalas })), discount)
   const buyerVatNumber = patch.buyerVatNumber === undefined ? rejected.buyerVatNumber : patch.buyerVatNumber
