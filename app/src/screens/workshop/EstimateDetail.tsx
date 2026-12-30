@@ -16,6 +16,7 @@ import { useCollection, useRecord, queryKeys, type RowOf } from '@/data/useColle
 import { canApprove } from '@/data/rbac'
 import { estimateMayEdit } from '@contract'
 import { history, isLive, type EntityHistory } from '@/data/repository'
+import { useEstimateFleetSection } from './EstimateFleetDecision'
 import { estimateMayApprove, estimateMayReject } from './estimate-eligibility'
 import { serverMessage } from './delivery-api'
 import {
@@ -105,6 +106,8 @@ export function EstimateDetail() {
     enabled: Boolean(ref),
     retry: false,
   })
+
+  const fleetSection = useEstimateFleetSection(ref, estimate?.totalHalalas)
 
   /* The audit trail — who raised the estimate versus who approved it, and the
    * server-computed segregation-of-duties conflicts (F-004 / F-029). Live only:
@@ -396,6 +399,7 @@ export function EstimateDetail() {
         </div>
       ),
     },
+    ...(fleetSection ? [fleetSection] : []),
     {
       id: 'audit',
       title: 'Who raised, who approved',

@@ -12,7 +12,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-12-30
 
-1497 spec files containing 14282 test cases.
+1500 spec files containing 14315 test cases.
 
 ## What this document claims, and what it does not
 
@@ -22,8 +22,8 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
-| UNIT_OR_API | 1085 | 10504 | Handler behaviour, repository seam, presentation |
-| E2E | 173 | 1012 | Whole journeys through the browser, including content assertions |
+| UNIT_OR_API | 1087 | 10536 | Handler behaviour, repository seam, presentation |
+| E2E | 174 | 1013 | Whole journeys through the browser, including content assertions |
 | FINANCIAL_INTEGRITY | 96 | 1031 | Money arithmetic, VAT, invoice and payment consistency |
 | CONTRACT | 73 | 804 | The shared rule functions both sides depend on |
 | INVENTORY_INTEGRITY | 37 | 516 | Stock movement, reservation, procurement receipt arithmetic |
@@ -35,9 +35,9 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Surface | Suites | Cases |
 | --- | --- | --- |
-| server | 511 | 6451 |
-| app | 737 | 6233 |
-| browser | 192 | 1144 |
+| server | 512 | 6472 |
+| app | 738 | 6244 |
+| browser | 193 | 1145 |
 
 ## Suites
 
@@ -95,6 +95,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/e2e/live/fd3-appointment-reschedule.spec.ts` | E2E | 2 | — |
 | `app/e2e/live/fi8-zatca-qr.spec.ts` | E2E | 2 | — |
 | `app/e2e/live/fix-013-workshop-setup.spec.ts` | E2E | 2 | — |
+| `app/e2e/live/fleet-portal.spec.ts` | E2E | 1 | — |
 | `app/e2e/live/inspection-templates.spec.ts` | E2E | 1 | — |
 | `app/e2e/live/invite-acceptance.spec.ts` | E2E | 3 | advisor, technician |
 | `app/e2e/live/invoice-paid.spec.ts` | FINANCIAL_INTEGRITY | 2 | — |
@@ -436,6 +437,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/component/estimate-approval-refusal.test.tsx` | UNIT_OR_API | 0 | owner |
 | `app/tests/component/estimate-chosen.test.tsx` | UNIT_OR_API | 5 | owner |
 | `app/tests/component/estimate-detail-decline-line.test.tsx` | UNIT_OR_API | 3 | owner |
+| `app/tests/component/estimate-fleet-decision.test.tsx` | UNIT_OR_API | 6 | owner, customer, technician |
 | `app/tests/component/estimate-print-validity.test.tsx` | UNIT_OR_API | 6 | advisor, technician |
 | `app/tests/component/finance-aggregates.test.tsx` | FINANCIAL_INTEGRITY | 22 | accountant, frontdesk, owner, manager |
 | `app/tests/component/finance-invoice-create.test.tsx` | FINANCIAL_INTEGRITY | 10 | owner, technician |
@@ -447,7 +449,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/component/finding-review-modal.test.tsx` | UNIT_OR_API | 2 | technician, manager, advisor |
 | `app/tests/component/fleet-account-pages.test.tsx` | UNIT_OR_API | 13 | owner, advisor |
 | `app/tests/component/fleet-portal.phone.test.tsx` | UNIT_OR_API | 2 | — |
-| `app/tests/component/fleet-portal.test.tsx` | UNIT_OR_API | 12 | customer |
+| `app/tests/component/fleet-portal.test.tsx` | UNIT_OR_API | 17 | customer |
 | `app/tests/component/Form.test.tsx` | UNIT_OR_API | 20 | — |
 | `app/tests/component/franchise-management.test.tsx` | UNIT_OR_API | 4 | owner |
 | `app/tests/component/fuel-log.test.tsx` | UNIT_OR_API | 8 | owner, technician, advisor |
@@ -1231,7 +1233,8 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `server/tests/fk-tenant-references.test.ts` | UNIT_OR_API | 17 | parts |
 | `server/tests/fleet-contract-eligibility.test.ts` | CONTRACT | 5 | manager, frontdesk, accountant, advisor |
 | `server/tests/fleet-contract-versions.test.ts` | CONTRACT | 12 | owner, manager |
-| `server/tests/fleet-portal-budget.test.ts` | UNIT_OR_API | 11 | — |
+| `server/tests/fleet-portal-branches.test.ts` | UNIT_OR_API | 16 | customer, parts, manager, owner, advisor, frontdesk, technician |
+| `server/tests/fleet-portal-budget.test.ts` | UNIT_OR_API | 16 | qc |
 | `server/tests/fleet-portal.test.ts` | UNIT_OR_API | 27 | customer, owner, manager, advisor, frontdesk, accountant, hr, technician, supplier, qc |
 | `server/tests/fuel-logs.test.ts` | UNIT_OR_API | 19 | owner, manager, technician, parts |
 | `server/tests/gate-pass-audit.test.ts` | UNIT_OR_API | 15 | advisor, manager, customer |

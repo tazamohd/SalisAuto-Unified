@@ -1,8 +1,8 @@
 /** The fleet portal's money arithmetic, with no database: integer halalas,
  *  signed remainder, and the auto-approval threshold. */
 import { describe, expect, it } from 'vitest'
-import { fleetBudgetOf, fleetPortalDecisionBody, fleetPortalSettingsUpdate } from '@salis/contract'
-import { overAutoApprovalLimit } from '../src/modules/fleet-portal/fleet-portal.service'
+import { fleetBudgetOf, fleetPortalDecisionBody, fleetPortalSettingsUpdate, fleetVehicleStateOf } from '@salis/contract'
+import { daysOverdue, overAutoApprovalLimit } from '../src/modules/fleet-portal/fleet-portal.service'
 
 describe('fleet budget arithmetic (halalas)', () => {
   it('commits spent + pending and leaves the signed remainder', () => {
@@ -74,5 +74,39 @@ describe('the contract', () => {
     expect(fleetPortalSettingsUpdate.safeParse({ ...base, monthlyBudgetHalalas: 3_000_000 }).success).toBe(true)
     expect(fleetPortalSettingsUpdate.safeParse({ ...base, monthlyBudgetHalalas: 30000.5 }).success).toBe(false)
     expect(fleetPortalSettingsUpdate.safeParse({ ...base, monthlyBudgetHalalas: -1 }).success).toBe(false)
+  })
+})
+
+describe('days overdue', () => {
+  it('counts whole days past the due date, and none on or before it', () => {
+    expect(daysOverdue('2026-12-22', '2026-12-30')).toBe(8)
+    expect(daysOverdue('2026-12-30', '2026-12-30')).toBe(0)
+    expect(daysOverdue('2027-01-02', '2026-12-30')).toBe(0)
+  })
+})
+
+describe('where a car stands', () => {
+  const state = (over: Partial<Parameters<typeof fleetVehicleStateOf>[0]>) =>
+    fleetVehicleStateOf({ stage: 'estimate', waitingForParts: false, awaiting: 'none', latestDecision: null, ...over })
+
+  it('puts what the manager owes before what the workshop is doing', () => {
+    expect(state({ awaiting: 'decision', waitingForParts: true })).toBe('awaiting_approval')
+    expect(state({ awaiting: 'question' })).toBe('question_open')
+    expect(state({ waitingForParts: true })).toBe('waiting_parts')
+  })
+
+  it('is ready once the work is done, whatever paper is open', () => {
+    expect(state({ stage: 'delivery', awaiting: 'decision' })).toBe('ready')
+    expect(state({ stage: 'invoiced', latestDecision: 'declined' })).toBe('declined_ready')
+  })
+
+  it('shows a decline only while the work has not started', () => {
+    expect(state({ latestDecision: 'declined' })).toBe('declined')
+    expect(state({ stage: 'repair', latestDecision: 'declined' })).toBe('repair')
+    expect(state({ stage: 'repair', latestDecision: 'approved' })).toBe('approved_in_repair')
+  })
+
+  it('otherwise names the stage', () => {
+    for (const stage of ['checkin', 'inspection', 'estimate', 'qc'] as const) expect(state({ stage })).toBe(stage)
   })
 })

@@ -95,7 +95,8 @@ export async function applyTenantContext(tx: Tx, principal: Principal): Promise<
       set_config('app.user_id',   ${principal.userId},         true),
       set_config('app.scope',     ${principal.scope},          true),
       set_config('app.customer_id', ${principal.customerId ?? ''}, true),
-      set_config('app.fleet_id',    '',                          true)
+      set_config('app.fleet_id',    '',                          true),
+      set_config('app.fleet_portal', '',                         true)
   `)
   await applyFleetContext(tx, principal)
 }
@@ -120,6 +121,17 @@ async function applyFleetContext(tx: Tx, principal: Principal): Promise<void> {
   `)) as unknown as Array<{ fleet_id: string }>
   const fleetId = rows[0]?.fleet_id
   if (fleetId) await tx.execute(sql`select set_config('app.fleet_id', ${fleetId}, true)`)
+}
+
+/** Opens the fleet's rows at every branch to a fleet portal manager, for
+ *  reading, until this transaction ends (`drizzle/0228`).
+ *
+ *  Only the fleet portal calls it: the same login's other screens show the
+ *  customer's own invoices and bookings, and must keep doing so. It grants
+ *  nothing to anyone else — `app_fleet_portal()` is `app_fleet()` in this mode,
+ *  which is NULL without a fleet context. */
+export async function openFleetPortal(tx: Tx): Promise<void> {
+  await tx.execute(sql`select set_config('app.fleet_portal', 'on', true)`)
 }
 
 /** Runs `fn` in a transaction scoped to `principal`.

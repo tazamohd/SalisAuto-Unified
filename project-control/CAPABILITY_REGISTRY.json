@@ -50,8 +50,8 @@
     "capabilities": 18,
     "screensMapped": 475,
     "screensTotal": 475,
-    "endpointsMapped": 1708,
-    "endpointsTotal": 1708
+    "endpointsMapped": 1711,
+    "endpointsTotal": 1711
   },
   "capabilities": [
     {
@@ -68,7 +68,7 @@
       ],
       "objective": "OBJ-THROUGHPUT",
       "objectiveName": "Increase workshop throughput",
-      "endpointCount": 321,
+      "endpointCount": 323,
       "endpoints": [
         "API-GET-AI-DAMAGE-ASSESSMENTS",
         "API-POST-AI-DAMAGE-ASSESSMENTS",
@@ -189,6 +189,8 @@
         "API-POST-ESTIMATES-ID-APPLY-DISCOUNT-CODE",
         "API-POST-ESTIMATES-ID-APPROVE",
         "API-POST-ESTIMATES-ID-CUSTOMER-SIGN",
+        "API-GET-ESTIMATES-ID-FLEET-DECISIONS",
+        "API-POST-ESTIMATES-ID-FLEET-QUESTIONS-QUESTIONID-ANSWER",
         "API-GET-ESTIMATES-ID-HISTORY",
         "API-POST-ESTIMATES-ID-ISSUE-APPROVAL-LINK",
         "API-GET-ESTIMATES-ID-LINES",
@@ -2386,7 +2388,7 @@
       ],
       "objective": "OBJ-CONTROL",
       "objectiveName": "Keep financial control auditable",
-      "endpointCount": 250,
+      "endpointCount": 251,
       "endpoints": [
         "API-GET-ADMIN-ACCESS-POLICY",
         "API-PATCH-ADMIN-ACCESS-POLICY",
@@ -2598,6 +2600,7 @@
         "API-GET-PORTAL-CUSTOMER-JOB-CARDS-ID-GATE-PASS",
         "API-POST-PORTAL-FLEET-ESTIMATES-ID-DECISION",
         "API-GET-PORTAL-FLEET-OVERVIEW",
+        "API-GET-PORTAL-FLEET-PHOTOS-ID-FILE",
         "API-GET-PROCUREMENT-REPORTS-PRICE-COMPARE",
         "API-GET-PUBLIC-ESTIMATES-TOKEN",
         "API-GET-PUBLIC-ESTIMATES-TOKEN-PHOTOS-PHOTOID",

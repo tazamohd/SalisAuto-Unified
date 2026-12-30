@@ -176,6 +176,10 @@ CSS**, which is how this was confirmed:
 `DailyClose`, `GoodsReceipt`, `FleetInvoice`, `FleetPortal`, `PartDetail`, `WorkshopSetup` still do
 not exist at any route.
 
+**Finished by BOARD-056, 2026-12-30.** `FleetPortal` exists at `/fleet-portal` and now has the
+whole board except paying a statement and videos. The card in
+`docs/tasks/08-customers-vehicles-and-crm.md` has the evidence.
+
 **The routing half cannot be done in a pre-wave, and this is a finding rather than a shortfall.**
 A PRODUCT screen registered with the `PLACEHOLDER` flag counts against `placeholderRoutes`, and
 `uxRatchet` holds `screensWithoutRbacModule`, `loadingStateMissingOnDataBacked`,

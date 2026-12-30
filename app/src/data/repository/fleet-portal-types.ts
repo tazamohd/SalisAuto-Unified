@@ -1,5 +1,6 @@
-/** The fleet portal's wire shapes, as `GET /portal/fleet/overview` and
- *  `POST /portal/fleet/estimates/:id/decision` send them.
+/** The fleet portal's wire shapes: `GET /portal/fleet/overview`, `POST
+ *  /portal/fleet/estimates/:id/decision`, and the staff's half,
+ *  `GET /estimates/:id/fleet-decisions`.
  *
  *  Mirrors `packages/contract/src/entities/fleet-portal.ts`, which is the
  *  boundary of record: the app does not import the contract package (it has no
@@ -13,23 +14,89 @@ export interface FleetPortalDecisionBody {
   note?: string
 }
 
+export interface FleetPortalQuestion {
+  id: string
+  question: string
+  askedAt: string
+  answer: string | null
+  answeredAt: string | null
+}
+
 export interface FleetPortalAwaitingEstimate {
   estimateId: string
   code: string
   vehicleLabel: string
+  plate: string | null
+  complaint: string | null
   customerName: string
+  subtotalHalalas: number
+  discountHalalas: number
+  taxHalalas: number
   totalHalalas: number
   overLimitHalalas: number
   notes: string | null
-  lines: Array<{ description: string; descriptionAr: string | null; qty: number; unitPriceHalalas: number }>
+  lines: Array<{
+    description: string
+    descriptionAr: string | null
+    qty: number
+    unitPriceHalalas: number
+    totalHalalas: number
+  }>
+  questions: FleetPortalQuestion[]
   openQuestions: number
+  photoIds: string[]
 }
+
+export type FleetVehicleState =
+  | 'awaiting_approval'
+  | 'question_open'
+  | 'declined'
+  | 'declined_ready'
+  | 'waiting_parts'
+  | 'approved_in_repair'
+  | 'checkin'
+  | 'inspection'
+  | 'estimate'
+  | 'repair'
+  | 'qc'
+  | 'ready'
 
 export interface FleetPortalWorkshopVehicle {
   jobCardId: string
   vehicleLabel: string
+  plate: string | null
   customerName: string
+  complaint: string | null
   status: string
+  state: FleetVehicleState
+  promisedAt: string | null
+}
+
+export interface FleetPortalInvoice {
+  invoiceId: string
+  code: string
+  customerName: string
+  dueDate: string
+  balanceHalalas: number
+  overdueDays: number
+}
+
+export interface FleetPortalStatement {
+  totalHalalas: number
+  overdueHalalas: number
+  overdueDays: number
+  invoices: FleetPortalInvoice[]
+}
+
+export interface FleetPortalGroupVisit {
+  date: string
+  bookings: Array<{
+    appointmentId: string
+    vehicleLabel: string
+    plate: string | null
+    startMinute: number
+    serviceLabel: string
+  }>
 }
 
 export interface FleetPortalBudget {
@@ -46,6 +113,27 @@ export interface FleetPortalOverview {
   budget: FleetPortalBudget
   awaiting: FleetPortalAwaitingEstimate[]
   inWorkshop: FleetPortalWorkshopVehicle[]
+  statement: FleetPortalStatement
+  groupVisits: FleetPortalGroupVisit[]
+}
+
+export interface EstimateFleetDecision {
+  id: string
+  decision: FleetPortalDecisionKind
+  note: string | null
+  /** Null for a role that may not see estimate prices. */
+  totalHalalas: number | null
+  decidedAt: string
+  decidedByName: string | null
+  answer: string | null
+  answeredAt: string | null
+  answeredByName: string | null
+}
+
+export interface EstimateFleetDecisions {
+  fleet: { id: string; name: string } | null
+  needsDecision: boolean
+  rows: EstimateFleetDecision[]
 }
 
 export interface FleetPortalDecisionResult {

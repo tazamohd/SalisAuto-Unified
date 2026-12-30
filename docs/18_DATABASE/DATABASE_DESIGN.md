@@ -8,9 +8,9 @@
 
 # Database design
 
-**Status:** GENERATED · **Sources as of:** 2026-12-29
+**Status:** GENERATED · **Sources as of:** 2026-12-30
 
-PostgreSQL, accessed through Drizzle ORM. 309 tables, 5695 columns, 228 migrations.
+PostgreSQL, accessed through Drizzle ORM. 309 tables, 5698 columns, 229 migrations.
 
 ## Migrations
 
@@ -244,6 +244,7 @@ PostgreSQL, accessed through Drizzle ORM. 309 tables, 5695 columns, 228 migratio
 | `server/drizzle/0225_technician_own_bookings.sql` | — |
 | `server/drizzle/0226_review_calls_and_rating_requests.sql` | — |
 | `server/drizzle/0227_campaign_sends.sql` | — |
+| `server/drizzle/0228_fleet_portal_every_branch.sql` | — |
 
 ## Structural guarantees
 
@@ -330,6 +331,7 @@ The practical consequences: an orphaned reference is possible and will not be re
 | `vehicle_maintenance_schedules` | `vehicle_maintenance_schedules_vehicle_idx` | no | orgId, vehicleId |
 | `fleet_estimate_decisions` | `fleet_estimate_decisions_final_idx` | yes | orgId, estimateId |
 | `fleet_estimate_decisions` | `fleet_estimate_decisions_fleet_idx` | no | orgId, fleetId, decidedAt |
+| `fleet_estimate_decisions` | `fleet_estimate_decisions_estimate_idx` | no | orgId, estimateId |
 | `fuel_logs` | `fuel_logs_org_idx` | no | orgId, branchId |
 | `fuel_logs` | `fuel_logs_vehicle_filled_idx` | no | orgId, vehicleId, filledAt |
 | `customers` | `customers_org_idx` | no | orgId, branchId |

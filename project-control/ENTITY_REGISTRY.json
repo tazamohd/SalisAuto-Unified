@@ -15,7 +15,7 @@
     "audited": 287,
     "withMoneyColumns": 88,
     "rlsEnabled": 307,
-    "columns": 5695
+    "columns": 5698
   },
   "entities": [
     {
@@ -11619,6 +11619,51 @@
           "references": null,
           "money": false,
           "presentational": false
+        },
+        {
+          "property": "answer",
+          "column": "answer",
+          "type": "text",
+          "via": null,
+          "length": null,
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "answeredBy",
+          "column": "answered_by",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "answeredAt",
+          "column": "answered_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
         }
       ],
       "indexes": [
@@ -11637,6 +11682,14 @@
             "orgId",
             "fleetId",
             "decidedAt"
+          ]
+        },
+        {
+          "name": "fleet_estimate_decisions_estimate_idx",
+          "unique": false,
+          "columns": [
+            "orgId",
+            "estimateId"
           ]
         }
       ],
@@ -36665,6 +36718,7 @@
         "TS-SERVER-TESTS-FINANCE-BRANCH-CASH-TEST-TS",
         "TS-SERVER-TESTS-FINANCE-PERIOD-CONSISTENCY-TEST-TS",
         "TS-SERVER-TESTS-FINANCE-REPORTS-TEST-TS",
+        "TS-SERVER-TESTS-FLEET-PORTAL-BRANCHES-TEST-TS",
         "TS-SERVER-TESTS-INVOICE-BUYER-DEFAULT-TEST-TS",
         "TS-SERVER-TESTS-INVOICE-CORRECTNESS-TEST-TS",
         "TS-SERVER-TESTS-INVOICE-DEFAULT-DUE-DATE-TEST-TS",

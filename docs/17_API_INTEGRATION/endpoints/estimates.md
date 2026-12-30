@@ -10,7 +10,7 @@
 
 # API — estimates
 
-**Status:** GENERATED · **Sources as of:** 2026-12-29 · 50 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-12-30 · 52 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -47,6 +47,8 @@
 | POST | `/api/v1/estimates/:id/apply-discount-code` | estimates:c | token | — | — | 4 | `server/src/routes/promotions.ts` |
 | POST | `/api/v1/estimates/:id/approve` | estimates:a | token | — | — | 26 | `server/src/routes/estimates.ts` |
 | POST | `/api/v1/estimates/:id/customer-sign` | estimates:e | token | — | — | 3 | `server/src/routes/estimate-otp.ts` |
+| GET | `/api/v1/estimates/:id/fleet-decisions` | estimates:v | token | — | — | 1 | `server/src/routes/fleet-portal.ts` |
+| POST | `/api/v1/estimates/:id/fleet-questions/:questionId/answer` | estimates:e | token | — | — | 1 | `server/src/routes/fleet-portal.ts` |
 | GET | `/api/v1/estimates/:id/history` | estimates:v | token | — | — | 3 | `server/src/routes/history.ts` |
 | POST | `/api/v1/estimates/:id/issue-approval-link` | estimates:e | token | — | — | 12 | `server/src/routes/approval-links.ts` |
 | GET | `/api/v1/estimates/:id/lines` | estimates:v | token | — | — | 12 | `server/src/routes/estimates.ts` |
