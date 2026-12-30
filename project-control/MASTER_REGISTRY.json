@@ -2446,6 +2446,7 @@
       "dataSource": [
         "appointments",
         "jobs",
+        "portal/customer/reminders",
         "vehicles"
       ],
       "crud": {

@@ -3458,6 +3458,10 @@ Differences from the board, accepted by the owner on 2026-12-26:
 | Professional accreditation, valid to a Hijri year | Listed with the other certificates when HR records it, with a Gregorian date | Certificates are stored with one calendar |
 | Only the week | Active jobs, rating, open and completed cards, the assigned job cards and hours by week are below | The screen already held them |
 
+## Screens — CustomerHome, 2026-12-30 (BOARD-037)
+
+Boards: `CustomerHome{,.Dark}.dc.html`. Screen: `CustomerApp.Home` at `/customer-app/home`. The first port followed an older drawing; the screen now follows this board, and the product owner accepted the differences on 2026-12-30. What was built and the differences are listed on the card in `docs/tasks/08-customers-vehicles-and-crm.md`.
+
 ## Screens — CustomerJob, 2026-12-26 (BOARD-067)
 
 Boards: `CustomerJob{,.Dark}.dc.html`. Screen: `CustomerApp.ServiceTracking` at `/customer-app/service-tracking`. There is no Mobile board because the board draws a phone; a wide screen centres the same column.

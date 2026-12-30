@@ -179,16 +179,16 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/discount-codes` | estimates:v | explicit | — | 1 |
 | GET | `/api/v1/discount-codes/:id/redemptions` | estimates:v | explicit | — | 1 |
 | POST | `/api/v1/discount-codes/validate` | estimates:v | explicit | — | 1 |
-| POST | `/api/v1/estimate-versions/:id/decisions` | estimates:a | explicit | — | 8 |
+| POST | `/api/v1/estimate-versions/:id/decisions` | estimates:a | explicit | — | 9 |
 | POST | `/api/v1/estimate-versions/:id/request-revision` | estimates:a | explicit | — | 2 |
-| POST | `/api/v1/estimate-versions/:id/send` | estimates:e | explicit | — | 10 |
+| POST | `/api/v1/estimate-versions/:id/send` | estimates:e | explicit | — | 11 |
 | GET | `/api/v1/estimate-videos` | estimates:? | generated | — | 1 |
 | GET | `/api/v1/estimate-videos/:id` | estimates:? | generated | — | 1 |
 | GET | `/api/v1/estimate-videos/:id/file` | estimates:v | explicit | — | 1 |
 | GET | `/api/v1/estimate-videos/:id/history` | estimates:v | explicit | — | 1 |
 | GET | `/api/v1/estimate-videos/export` | estimates:? | generated | — | 1 |
 | GET | `/api/v1/estimates` | estimates:? | generated | — | 19 |
-| POST | `/api/v1/estimates` | estimates:c | explicit | — | 54 |
+| POST | `/api/v1/estimates` | estimates:c | explicit | — | 55 |
 | GET | `/api/v1/estimates/:id` | estimates:? | generated | — | 15 |
 | PATCH | `/api/v1/estimates/:id` | estimates:e | explicit | — | 30 |
 | DELETE | `/api/v1/estimates/:id/apply-discount-code` | estimates:c | explicit | — | 2 |
@@ -208,7 +208,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/estimates/:id/sign-with-pin` | — | explicit | — | 2 |
 | POST | `/api/v1/estimates/:id/supplements` | estimates:e | explicit | — | 7 |
 | POST | `/api/v1/estimates/:id/verify-approval-otp` | estimates:e | explicit | — | 4 |
-| GET | `/api/v1/estimates/:id/versions` | estimates:v | explicit | — | 7 |
+| GET | `/api/v1/estimates/:id/versions` | estimates:v | explicit | — | 8 |
 | POST | `/api/v1/estimates/:id/versions` | estimates:e | explicit | — | 9 |
 | POST | `/api/v1/estimates/:id/videos` | estimates:e | explicit | — | 1 |
 | GET | `/api/v1/estimates/export` | estimates:? | generated | — | 15 |
@@ -259,7 +259,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/job-totals` | jobcards:v | explicit | — | 1 |
 | GET | `/api/v1/job-totals/:id` | jobcards:v | explicit | — | 1 |
 | GET | `/api/v1/jobs` | jobcards:? | generated | — | 28 |
-| POST | `/api/v1/jobs` | jobcards:? | generated | — | 57 |
+| POST | `/api/v1/jobs` | jobcards:? | generated | — | 58 |
 | DELETE | `/api/v1/jobs/:id` | jobcards:? | generated | — | 11 |
 | GET | `/api/v1/jobs/:id` | jobcards:? | generated | — | 39 |
 | PATCH | `/api/v1/jobs/:id` | jobcards:? | generated | — | 17 |
@@ -287,7 +287,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/jobs/:id/repair-guides` | jobcards:v | explicit | — | 2 |
 | GET | `/api/v1/jobs/:id/repair-guides/:guideId` | jobcards:v | explicit | — | 1 |
 | PUT | `/api/v1/jobs/:id/repair-guides/:guideId/steps/:key` | jobcards:e | explicit | — | 1 |
-| POST | `/api/v1/jobs/:id/transition` | jobcards:e | explicit | — | 39 |
+| POST | `/api/v1/jobs/:id/transition` | jobcards:e | explicit | — | 40 |
 | GET | `/api/v1/jobs/:id/work-lines` | jobcards:v | explicit | — | 13 |
 | POST | `/api/v1/jobs/:id/work-lines/:lineId/done` | jobcards:e | explicit | — | 9 |
 | POST | `/api/v1/jobs/:id/work-lines/:lineId/undone` | jobcards:e | explicit | — | 1 |
@@ -312,7 +312,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/part-warranties/:id/photos` | — | explicit | — | 1 |
 | GET | `/api/v1/part-warranties/export` | jobcards:? | generated | — | 1 |
 | GET | `/api/v1/part-warranty-settings` | jobcards:v | explicit | — | 1 |
-| POST | `/api/v1/parts/requests/:id/decision` | estimates:a | explicit | — | 3 |
+| POST | `/api/v1/parts/requests/:id/decision` | estimates:a | explicit | — | 4 |
 | GET | `/api/v1/parts/requests/:id/offer` | estimates:v | explicit | — | 2 |
 | POST | `/api/v1/portal/technician/part-requests` | jobcards:e | explicit | — | 2 |
 | GET | `/api/v1/quality-control` | jobcards:? | generated | — | 2 |

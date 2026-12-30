@@ -26,10 +26,10 @@ Every link below is derived from a real identifier — a permission module, a ta
 
 | Objective | Capability | Requirement | Entities | Endpoints | Permissioned roles | Screens | Rules | Linked test suites |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| OBJ-THROUGHPUT | CAP-WORKSHOP | FR-WORKSHOP-001 | 32 | 338 | 12 | 55 | 0 | 215 |
+| OBJ-THROUGHPUT | CAP-WORKSHOP | FR-WORKSHOP-001 | 32 | 338 | 12 | 55 | 0 | 216 |
 | OBJ-RETENTION | CAP-CUSTOMERS | FR-CUSTOMERS-001 | 3 | 41 | 9 | 5 | 4 | 109 |
 | OBJ-THROUGHPUT | CAP-VEHICLES | FR-VEHICLES-001 | 13 | 139 | 11 | 19 | 4 | 81 |
-| OBJ-MARGIN | CAP-INVENTORY | FR-INVENTORY-001 | 6 | 78 | 9 | 13 | 13 | 60 |
+| OBJ-MARGIN | CAP-INVENTORY | FR-INVENTORY-001 | 6 | 78 | 9 | 13 | 13 | 61 |
 | OBJ-MARGIN | CAP-PROCUREMENT | FR-PROCUREMENT-001 | 4 | 44 | 8 | 19 | 8 | 41 |
 | OBJ-CASH | CAP-BILLING | FR-BILLING-001 | 4 | 93 | 9 | 13 | 0 | 143 |
 | OBJ-CASH | CAP-ACCOUNTING | FR-ACCOUNTING-001 | 29 | 255 | 6 | 46 | 14 | 101 |
@@ -42,7 +42,7 @@ Every link below is derived from a real identifier — a permission module, a ta
 | OBJ-CONTROL | CAP-PLATFORM | FR-PLATFORM-001 | 13 | 278 | 14 | 59 | 0 | 190 |
 | OBJ-CONTROL | CAP-IDENTITY | FR-IDENTITY-001 | 0 | 52 | 0 | 30 | 0 | 64 |
 | OBJ-RETENTION | CAP-WEBSITE | FR-WEBSITE-001 | 0 | 2 | 0 | 43 | 0 | 6 |
-| OBJ-RETENTION | CAP-CUSTOMERAPP | FR-CUSTOMERAPP-001 | 0 | 30 | 0 | 11 | 0 | 23 |
+| OBJ-RETENTION | CAP-CUSTOMERAPP | FR-CUSTOMERAPP-001 | 0 | 30 | 0 | 11 | 0 | 25 |
 | OBJ-VISIBILITY | CAP-DESIGNSYSTEM | FR-DESIGNSYSTEM-001 | 0 | 0 | 0 | 28 | 0 | **0** |
 
 ## Reverse: from an artefact back to why it exists

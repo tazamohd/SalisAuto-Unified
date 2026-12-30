@@ -20,7 +20,7 @@ export interface CustomerWorkCard {
   code: string
   vehicleLabel: string
   stage: string
-  approval: { estimateId: string; estimateCode: string; linkExpiresAt: string } | null
+  approval: { estimateId: string; estimateCode: string; linkExpiresAt: string; items: CustomerWorkItem[] } | null
   pickup: {
     state: 'not_applicable' | 'not_issued' | 'issued' | 'expired' | 'used'
     code: string | null

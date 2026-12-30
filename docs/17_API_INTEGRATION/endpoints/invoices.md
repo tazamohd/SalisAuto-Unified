@@ -22,7 +22,7 @@
 | POST | `/api/v1/billing/invoices/:id/fix-and-resubmit` | invoices:e | token | — | — | 3 | `server/src/routes/billing.ts` |
 | POST | `/api/v1/billing/invoices/:id/short-pay` | invoices:e | token | — | — | 3 | `server/src/routes/billing.ts` |
 | POST | `/api/v1/billing/invoices/:id/submit` | invoices:e | token | — | — | 3 | `server/src/routes/billing.ts` |
-| POST | `/api/v1/billing/jobs/:id/invoices` | invoices:c | token | — | — | 5 | `server/src/routes/billing.ts` |
+| POST | `/api/v1/billing/jobs/:id/invoices` | invoices:c | token | — | — | 6 | `server/src/routes/billing.ts` |
 | GET | `/api/v1/billing/partners/:id/exposure` | invoices:v | token | — | — | 3 | `server/src/routes/billing.ts` |
 | PUT | `/api/v1/billing/partners/:id/hold` | invoices:e | token | — | — | 4 | `server/src/routes/billing.ts` |
 | GET | `/api/v1/billing/partners/:id/kpis` | invoices:v | token | — | — | 2 | `server/src/routes/billing.ts` |

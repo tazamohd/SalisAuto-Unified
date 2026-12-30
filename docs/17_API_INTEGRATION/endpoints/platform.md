@@ -34,7 +34,7 @@
 | POST | `/api/v1/parts/goods-receipt-lines/:id/return` | — | token | — | — | 3 | `server/src/routes/parts-flow.ts` |
 | POST | `/api/v1/parts/lines/:id/pick` | — | token | — | — | 3 | `server/src/routes/parts-flow.ts` |
 | POST | `/api/v1/parts/lines/:id/rfq` | — | token | — | — | 3 | `server/src/routes/parts-flow.ts` |
-| POST | `/api/v1/parts/requests/:id/send` | — | token | — | — | 4 | `server/src/routes/parts-flow.ts` |
+| POST | `/api/v1/parts/requests/:id/send` | — | token | — | — | 5 | `server/src/routes/parts-flow.ts` |
 | POST | `/api/v1/parts/rfqs/:id/quotes` | — | token | — | — | 3 | `server/src/routes/parts-flow.ts` |
 | GET | `/api/v1/platform/audit` | — | token | — | — | 1 | `server/src/routes/platform.ts` |
 | GET | `/api/v1/platform/impersonation` | — | token | — | — | 1 | `server/src/routes/platform-impersonation.ts` |

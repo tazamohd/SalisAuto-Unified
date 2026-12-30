@@ -11,8 +11,8 @@ Base at start: `main` @ `3e1ae523` (PR #531). Main holds migration 0182.
 
 ## Lanes
 
-Status of main, staging, #559 and the migration numbers as checked on 2026-12-30; other rows as of 26 Dec. Main is at `cc4cec2df`
-(#692) and holds migrations up to 0227. Staging runs main at `297f240fa` (#683), with migrations up to 0226. "Green" means every check that ran on that head passed (optional sweeps skipped).
+Status of main, staging, #559 and the migration numbers as checked on 2026-12-30; other rows as of 26 Dec. Main is at `3969a5b33`
+(#694) and holds migrations up to 0227. Staging runs that same commit since 30 Dec, 05:53 UTC. "Green" means every check that ran on that head passed (optional sweeps skipped).
 
 **Lanes 1 and 2 are merged, and so are #510 and #591 of lane 3, #509, #516, #517, #557, #582 and #588 of lane 4, #566 and #560 of lane 5a,
 lane 5b (#555, #556), #511 and #540 of lane 6, and #558 of lane 7.** Lane 3 (#559) is the only lane pull request still open.
@@ -95,12 +95,14 @@ on are listed; 24 others from other sessions, up to #661, are not:
 | #647 | bookings by day, and technicians see their own bookings: RD6. Brought migration 0225 (other session, merged 29 Dec) |
 | #686 | vehicle owners and links, part 9: C7, W11 (other session, merged 29 Dec) |
 | #689 | reviews, calls about low ratings and rating requests: BOARD-029. Brought migration 0226 (other session, merged 29 Dec) |
-| #683 | ZATCA company and rejected invoices, part 8: WF13 (other session, merged 29 Dec). The last one on staging |
-| #690 | a booking carries everything into the job card, part 10: WF2 (other session, merged 29 Dec). **Not on staging** |
-| #691 | the status shows the real stage, and every screen counts the same, part 11: W4, D2 (other session, merged 29 Dec). **Not on staging** |
-| #639 | a bay picker on every booking form (other session, merged 29 Dec). **Not on staging** |
-| #642 | one calendar helper, in the contract (other session, merged 29 Dec). **Not on staging** |
-| #692 | scheduled and automated campaigns: BOARD-030. Brought migration 0227 (other session, merged 30 Dec). **Not on staging** |
+| #683 | ZATCA company and rejected invoices, part 8: WF13 (other session, merged 29 Dec) |
+| #690 | a booking carries everything into the job card, part 10: WF2 (other session, merged 29 Dec) |
+| #691 | the status shows the real stage, and every screen counts the same, part 11: W4, D2 (other session, merged 29 Dec) |
+| #639 | a bay picker on every booking form (other session, merged 29 Dec) |
+| #642 | one calendar helper, in the contract (other session, merged 29 Dec) |
+| #692 | scheduled and automated campaigns: BOARD-030. Brought migration 0227 (other session, merged 30 Dec) |
+| #693 | phone sign-in: a person whose number is on several accounts chooses one after the right code (other session, merged 30 Dec) |
+| #694 | this file, with the staging deploy of 29 Dec |
 
 #635 is not in this table because it was merged into the branch of #559 on 28 Dec, not into main. It reaches main only with #559.
 
@@ -285,12 +287,12 @@ No run of these steps on staging or production has been recorded yet.
    #598, #620.
 5. Merged on 28 Dec: #664, #667, #654, #670, #669, #671, #645, #675, #673, #676, #674, #672, #649, #678,
    #677, #680, #679, #682, #681, #651. On 29 and 30 Dec: #650, #684, #685, #662, #653, #687, #688, #647, #686, #689, #683,
-   #690, #691, #639, #642, #692.
+   #690, #691, #639, #642, #692, #693, #694.
 6. Before deploying main to a database with real data, count the issued invoices that have no issue date. Since #615 they
    no longer appear in today's, this month's or any other dated revenue. Its description holds a read-only query for
    this and asked for the result to be reviewed before merging; no result is recorded there. The count was not made before the
    staging deploys either.
-7. Main was deployed to staging on 29 Dec. Next, on staging: run the two backfills, then price the parts (steps above).
+7. Main was deployed to staging on 29 and 30 Dec. Next, on staging: run the two backfills, then price the parts (steps above).
 8. Try a card payment and a refund on staging with a Moyasar test account, before any workshop turns card payment on.
 9. #559, only after the part costs are filled in on every real database.
 10. Lane 9 final audit.
@@ -393,8 +395,9 @@ After each merge every other open lane merges main in and re-runs its checks.
 |---|---|---|
 | 28 Dec, 15:47 | `cda8463be` | succeeded |
 | 29 Dec, 20:51 | `297f240fa` (#683), at the owner's request | succeeded ([run](https://github.com/tazamohd/SalisAuto-Unified/actions/runs/52611199957)). The database was backed up, migrations 0218 to 0226 were applied, the check between workshops read no other workshop's rows, and `/ready` and the sign-in check answered as expected from outside |
+| 30 Dec, 05:48 | `3969a5b33` (#694), at the owner's request | succeeded ([run](https://github.com/tazamohd/SalisAuto-Unified/actions/runs/52689630000)). It brought #690, #691, #639, #642, #692, #693 and #694. The database was backed up, migration 0227 was applied (228 recorded), and the same checks passed |
 
-Main has since gained #690, #691, #639, #642 and #692 (migration 0227). They are not on staging.
+Everything merged into main up to #694 is on staging. No test by hand of the 30 Dec deploy is recorded yet.
 
 The automatic deploy after a green CI on main is skipped every time. It runs only when the repository variable
 `STAGING_AUTO_DEPLOY` is `true`; the owner sets that in GitHub if it is wanted.
@@ -403,6 +406,7 @@ The automatic deploy after a green CI on main is skipped every time. It runs onl
 
 - the two backfills and the part costs (see "To check before the next production step" and "Migration numbers");
 - a look at the payroll message for a sole owner (#679) and the card payment setup screen (#674), in English and Arabic;
+- a phone sign-in with a number that is on accounts at two workshops (#693);
 - a card payment and a refund with a Moyasar test account;
 - the live specs of lane 8.
 

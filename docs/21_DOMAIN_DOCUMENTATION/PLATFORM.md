@@ -266,7 +266,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/parts/goods-receipt-lines/:id/return` | — | explicit | — | 3 |
 | POST | `/api/v1/parts/lines/:id/pick` | — | explicit | — | 3 |
 | POST | `/api/v1/parts/lines/:id/rfq` | — | explicit | — | 3 |
-| POST | `/api/v1/parts/requests/:id/send` | — | explicit | — | 4 |
+| POST | `/api/v1/parts/requests/:id/send` | — | explicit | — | 5 |
 | POST | `/api/v1/parts/rfqs/:id/quotes` | — | explicit | — | 3 |
 | GET | `/api/v1/platform/audit` | — | explicit | — | 1 |
 | GET | `/api/v1/platform/impersonation` | — | explicit | — | 1 |

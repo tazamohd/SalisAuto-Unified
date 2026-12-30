@@ -14,6 +14,7 @@ import {
   jobStage,
   type CustomerWorkCard,
   type CustomerWorkInvoice,
+  type CustomerWorkItem,
   type CustomerWorkPickup,
   type CustomerWorkResponse,
   type CustomerWorkStage,
@@ -54,6 +55,9 @@ export function balanceOf(row: {
   return Math.max(0, row.totalHalalas - row.paidHalalas - row.creditAppliedHalalas)
 }
 
+/** An estimate line as the customer sees it: its name, never its cost. */
+const named = ({ description, descriptionAr }: CustomerWorkItem): CustomerWorkItem => ({ description, descriptionAr })
+
 /* ─────────────────────────────────────────────────────────────── cards */
 
 export async function workCards(tx: Tx, principal: Principal, customerId: string): Promise<CustomerWorkResponse> {
@@ -62,6 +66,8 @@ export async function workCards(tx: Tx, principal: Principal, customerId: string
   const jobIds = jobs.map((job) => job.id)
 
   const openLinks = await repo.openApprovalLinks(tx, jobIds, customerId)
+  const waitingItems =
+    openLinks.length > 0 ? await repo.listEstimateItems(tx, openLinks.map((link) => link.estimateId)) : []
   const passes = await latestGatePasses(tx, jobIds)
   const invoiceRows = await repo.visibleInvoicesForJobs(tx, jobIds, customerId)
   const today = dayInZone(await orgTimeZoneForCaller(tx, principal))
@@ -96,6 +102,7 @@ export async function workCards(tx: Tx, principal: Principal, customerId: string
             estimateId: link.estimateId,
             estimateCode: link.estimateCode,
             linkExpiresAt: new Date(link.expiresAt).toISOString(),
+            items: waitingItems.filter((item) => item.estimateId === link.estimateId).map(named),
           }
         : null,
       pickup,
@@ -159,7 +166,6 @@ export async function trackJob(
   const estimateIds = [...approved.map((estimate) => estimate.id), ...(link ? [link.estimateId] : [])]
   const items = estimateIds.length > 0 ? await repo.listEstimateItems(tx, estimateIds) : []
   const approvedIds = new Set(approved.map((estimate) => estimate.id))
-  const named = ({ description, descriptionAr }: (typeof items)[number]) => ({ description, descriptionAr })
 
   const issuers = await repo.listLinkIssuers(tx, job.id)
   const receivedBy = moves.find((move) => move.from === 'checkin')?.actorId

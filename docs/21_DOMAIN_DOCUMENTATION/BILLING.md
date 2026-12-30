@@ -76,7 +76,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/billing/invoices/:id/fix-and-resubmit` | invoices:e | explicit | — | 3 |
 | POST | `/api/v1/billing/invoices/:id/short-pay` | invoices:e | explicit | — | 3 |
 | POST | `/api/v1/billing/invoices/:id/submit` | invoices:e | explicit | — | 3 |
-| POST | `/api/v1/billing/jobs/:id/invoices` | invoices:c | explicit | — | 5 |
+| POST | `/api/v1/billing/jobs/:id/invoices` | invoices:c | explicit | — | 6 |
 | GET | `/api/v1/billing/partners/:id/exposure` | invoices:v | explicit | — | 3 |
 | PUT | `/api/v1/billing/partners/:id/hold` | invoices:e | explicit | — | 4 |
 | GET | `/api/v1/billing/partners/:id/kpis` | invoices:v | explicit | — | 2 |

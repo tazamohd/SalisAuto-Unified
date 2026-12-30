@@ -5107,7 +5107,6 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "Only records linked to the selected job card are shown in this report.": "يعرض هذا التقرير السجلات المرتبطة ببطاقة العمل المحددة فقط.",
   // ── Customer flow E2E canvas (C02 Home … C10 Rate) ─────────────────────────
   "Quick actions": "خدمات سريعة",
-  "Track my car": "متابعة سيارتي",
   "Simplified tax invoice": "فاتورة ضريبية مبسطة",
   "The gate pass is issued once the invoice is paid.": "يصدر تصريح الخروج فور سداد الفاتورة.",
   "Visit to rate": "الزيارة المراد تقييمها",

@@ -7,7 +7,9 @@
  *  them and who sent it, and opens it from the pinned action. The finding staff
  *  did not release, and what staff wrote among themselves, are nowhere on it.
  */
+import type { Page } from '@playwright/test'
 import { apiCreateJob, apiIssueApprovalLink, apiSendEstimate, apiToken, expect, test, uniq } from './fixtures'
+import { axe } from './axe'
 import { recordBeforeStage, signInTo } from './e2e-org'
 
 const CUSTOMER = { email: 'ahmed@example.sa', name: 'Ahmed Al-Rashid' }
@@ -17,6 +19,13 @@ const PHOTO = Buffer.from(
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==',
   'base64',
 )
+
+/** What the signed-in customer's own inbox says is new, asked by the page. */
+async function apiInbox(page: Page): Promise<number> {
+  const answer = page.waitForResponse((res) => res.url().includes('/api/v1/customer-app/notifications') && res.ok())
+  await page.goto('/customer-app/notifications')
+  return ((await (await answer).json()) as { unread: number }).unread
+}
 
 test('a customer follows their job, sees what was released to them, and opens the added item', async ({
   page,
@@ -97,6 +106,23 @@ test('a customer follows their job, sees what was released to them, and opens th
   /* ---- The customer, on a phone, with their own login. */
   await page.setViewportSize({ width: 390, height: 844 })
   await signInTo(page, CUSTOMER.email, /customer/)
+
+  /* ---- Home names what waits for an answer and lists the car as here, then
+   *      opens the approval. The number of new notifications is the server's. */
+  const inbox = await apiInbox(page)
+  const home = page.getByRole('main')
+  await page.goto('/customer-app/home')
+  await expect(home.getByRole('heading', { level: 1, name: new RegExp(`^Good \\w+, ${CUSTOMER.name}$`) })).toBeVisible()
+  const waiting = home.getByRole('region', { name: '2 items need your approval' }).filter({ hasText: 'Fitting, Rear brake pads' })
+  await expect(waiting).toHaveCount(1)
+  await expect(home.getByRole('region', { name: /My Vehicles/ })).toContainText('In the workshop')
+  await expect(
+    page.getByRole('link', { name: inbox > 0 ? `Notifications, ${inbox} new` : 'Notifications', exact: true }),
+  ).toBeVisible()
+  expect(await axe(page)).toEqual([])
+  await waiting.getByRole('button', { name: 'Review and respond' }).click()
+  await expect(page).toHaveURL(/\/estimate-approval\?token=/)
+
   await page.goto(`/customer-app/service-tracking?job=${encodeURIComponent(job.id)}`)
 
   const timeline = page.getByRole('list', { name: 'Progress' })
