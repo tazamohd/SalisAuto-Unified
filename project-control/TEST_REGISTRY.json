@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-29",
+  "generatedAt": "2026-12-30",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -11,17 +11,17 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1494,
-    "cases": 14234,
+    "suites": 1495,
+    "cases": 14251,
     "byKind": {
       "INVENTORY_INTEGRITY": 516,
       "ACCESSIBILITY": 22,
       "E2E": 1010,
       "FINANCIAL_INTEGRITY": 1031,
       "SECURITY": 366,
-      "UNIT_OR_API": 10461,
+      "UNIT_OR_API": 10475,
       "DATA_FIDELITY": 27,
-      "CONTRACT": 801
+      "CONTRACT": 804
     }
   },
   "suites": [
@@ -25141,7 +25141,8 @@
       "kind": "UNIT_OR_API",
       "surface": "app",
       "describes": [
-        "Login — mobile OTP"
+        "Login — mobile OTP",
+        "Login — a number with accounts in more than one organization"
       ],
       "cases": [
         "normalizes the number, sends a login code, and opens the returned session",
@@ -25159,9 +25160,14 @@
         "does not send a short code",
         "shows the wait as a clock and re-sends by the channel picked, without rewriting where the last code went",
         "goes back to the number, kept for correcting",
-        "renders the mobile flow and its validation in Arabic"
+        "renders the mobile flow and its validation in Arabic",
+        "asks which one, with no session until it is answered",
+        "goes on to the authenticator when the picked account has one",
+        "returns to the code step when the ticket is no longer good",
+        "keeps the list when the server cannot be reached",
+        "never adopts a choice it cannot read as a session"
       ],
-      "caseCount": 16,
+      "caseCount": 21,
       "touches": [
         {
           "method": null,
@@ -25212,10 +25218,16 @@
           "method": null,
           "path": "/find-a-garage",
           "norm": "find-a-garage"
+        },
+        {
+          "method": null,
+          "path": "/auth/verify-otp/organization",
+          "norm": "auth/verify-otp/organization"
         }
       ],
       "touchesRoles": [
-        "owner"
+        "owner",
+        "customer"
       ]
     },
     {
@@ -31780,16 +31792,23 @@
       "kind": "CONTRACT",
       "surface": "contract",
       "describes": [
-        "mobile OTP sign-in contract"
+        "mobile OTP sign-in contract",
+        "a phone number with several accounts"
       ],
       "cases": [
         "normalizes Saudi local and international mobile numbers",
         "refuses malformed or non-international numbers",
-        "requires an explicit login purpose for a session exchange"
+        "requires an explicit login purpose for a session exchange",
+        "is a choice only when there are two or more to choose from",
+        "carries nothing about an organization beyond its name and the role held there",
+        "is answered with the ticket and one organization, and nothing else"
       ],
-      "caseCount": 3,
+      "caseCount": 6,
       "touches": [],
-      "touchesRoles": []
+      "touchesRoles": [
+        "customer",
+        "owner"
+      ]
     },
     {
       "id": "TS-PACKAGES-CONTRACT-TEST-BANK-ACCOUNT-SUMMARY-TEST-TS",
@@ -59254,6 +59273,58 @@
         "supplier",
         "accountant",
         "superadmin"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-PHONE-SIGN-IN-ORGANIZATIONS-TEST-TS",
+      "file": "server/tests/phone-sign-in-organizations.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "a number with accounts in two organizations",
+        "accounts that cannot be opened"
+      ],
+      "cases": [
+        "names both once the code is right, and opens no session yet",
+        "opens the chosen account, and only once",
+        "lets one of two simultaneous choices through",
+        "names nothing to a wrong code",
+        "refuses an organization the number holds nothing in, and leaves the ticket good",
+        "refuses a forged ticket and any other token in its place",
+        "refuses an account disabled, or whose number moved, after the list was shown",
+        "still asks the chosen account for its authenticator",
+        "are refused when there is nothing else"
+      ],
+      "caseCount": 9,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/auth/register",
+          "norm": "auth/register"
+        },
+        {
+          "method": "POST",
+          "path": "/auth/request-otp",
+          "norm": "auth/request-otp"
+        },
+        {
+          "method": "POST",
+          "path": "/auth/verify-otp",
+          "norm": "auth/verify-otp"
+        },
+        {
+          "method": "POST",
+          "path": "/auth/verify-otp/organization",
+          "norm": "auth/verify-otp/organization"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/auth/me",
+          "norm": "auth/me"
+        }
+      ],
+      "touchesRoles": [
+        "owner"
       ]
     },
     {

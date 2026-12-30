@@ -3,6 +3,7 @@
 import { useEffect, useState, type FormEvent, type KeyboardEvent } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router'
 import { normalizeLoginPhone } from '@contract'
+import type { PhoneSignInChoice } from '@contract/auth'
 import { cn } from '@/lib/cn'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { REFUSAL_FALLBACK } from '@/lib/refusal-text'
@@ -14,6 +15,7 @@ import { ValidationSummary } from '@/components/ui/ValidationSummary'
 // Phone, password and passkey sign-in share the same session provider.
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
+import type { PasswordSignInResult } from '@/providers/sign-in'
 import { destinationFor } from '@/data/rbac'
 import { BrandLogoOnNavy } from '@/components/shell/BrandLogo'
 import { AlternativeSignIn } from './AlternativeSignIn'
@@ -21,6 +23,7 @@ import { AuthBrandPanel, BrandFeature } from './AuthBrandPanel'
 import { EnglishPair } from './EnglishPair'
 import { emailFromState, returnPathFromState, storedRegion } from './firstRun'
 import { OtpChannelPicker, firstOffered, useOtpChannels } from './OtpChannelPicker'
+import { OrganizationChoiceStep } from './OrganizationChoiceStep'
 import { PhoneCodeStep } from './PhoneCodeStep'
 
 /** The ways a sign-in code can reach a phone. */
@@ -32,6 +35,7 @@ type PhoneChannel = (typeof PHONE_CHANNELS)[number]
 const EN = {
   title: 'Sign in to your workshop',
   code: 'Enter the 6-digit code',
+  choose: 'Choose an account',
   phone: 'Mobile number',
   email: 'Email',
   password: 'Password',
@@ -108,7 +112,7 @@ export function Login() {
    * hides itself below the desktop breakpoint, so it needs nothing here. */
   const isMobile = useIsMobile()
   const { t, rtl, theme, toggleTheme, toggleLanguage } = usePreferences()
-  const { signInWithPassword, requestPhoneSignInCode, signInWithPhone, live } = useSession()
+  const { signInWithPassword, requestPhoneSignInCode, signInWithPhone, choosePhoneOrganization, live } = useSession()
   const toast = useToast()
   const navigate = useNavigate()
   const location = useLocation()
@@ -144,7 +148,11 @@ export function Login() {
   const [sentBy, setSentBy] = useState<PhoneChannel>('sms')
   /* What the server said about the last code, until the next digit. */
   const [codeRefusal, setCodeRefusal] = useState<string | null>(null)
+  /* The code was right and the number has several accounts: the server's list,
+   * until one is picked or its ticket is refused. */
+  const [orgChoice, setOrgChoice] = useState<PhoneSignInChoice | null>(null)
   const verifying = method === 'phone' && phoneStep === 'verify'
+  const choosing = verifying && orgChoice !== null
 
   useEffect(() => {
     if (resendAfter <= 0) return
@@ -254,6 +262,7 @@ export function Login() {
 
   function changeNumber() {
     setPhoneStep('enter')
+    setOrgChoice(null)
     setOtp('')
     setCodeRefusal(null)
     setPhoneTouched(false)
@@ -278,10 +287,10 @@ export function Login() {
     setBusy(true)
     const result = await signInWithPhone(normalizedPhone, otp)
     setBusy(false)
-    if ('mfaRequired' in result) {
-      /* The code was right and an authenticator is enrolled: as with a
-       * password, the server opened no session, only a ticket for the code screen. */
-      navigate('/two-factor-verification', { state: { mfaToken: result.mfaToken } })
+    if ('orgChoiceRequired' in result) {
+      setOtp('')
+      setPhoneSubmitted(false)
+      setOrgChoice(result)
       return
     }
     if (!result.ok) {
@@ -292,11 +301,46 @@ export function Login() {
       setPhoneSubmitted(false)
       return
     }
+    leave(result)
+  }
+
+  /** The code, or the account picked after it, was accepted. */
+  function leave(result: Extract<PasswordSignInResult, { ok: true }>) {
+    if ('mfaRequired' in result) {
+      /* An authenticator is enrolled: as with a password, the server opened no
+       * session, only a ticket for the code screen. */
+      navigate('/two-factor-verification', { state: { mfaToken: result.mfaToken } })
+      return
+    }
     if (result.mustChangePassword) {
       navigate('/force-password-change', { replace: true })
       return
     }
     navigate(returnTo ?? destinationFor(result.role), { replace: true })
+  }
+
+  async function chooseOrganization(orgId: string) {
+    if (!orgChoice) return
+    setCodeRefusal(null)
+    setBusy(true)
+    const result = await choosePhoneOrganization(orgChoice.choiceToken, orgId)
+    setBusy(false)
+    if (result.ok) {
+      leave(result)
+      return
+    }
+    if (result.code === 'unauthenticated') {
+      /* The ticket is spent or out of time: back to the code step, where
+       * another code can be asked for. */
+      setOrgChoice(null)
+      setCodeRefusal(
+        CATALOGUED_SIGN_IN_REFUSALS.has(result.message)
+          ? result.message
+          : 'That sign-in has expired. Request a new code.',
+      )
+      return
+    }
+    setCodeRefusal(phoneRefusal(result))
   }
 
   /** Arrow keys move between the two tabs (WAI-ARIA tabs pattern). */
@@ -308,7 +352,8 @@ export function Login() {
     document.getElementById(`signin-tab-${next}`)?.focus()
   }
 
-  const title = verifying ? 'OTP Verification' : 'Sign In'
+  const title = choosing ? 'Choose an account' : verifying ? 'OTP Verification' : 'Sign In'
+  const titleEn = choosing ? EN.choose : verifying ? EN.code : EN.title
   const summaryTitle = !email.trim() || !password ? 'Please fill in all fields' : 'Check the highlighted fields.'
 
   return (
@@ -339,7 +384,7 @@ export function Login() {
           </div>
           <span className="flex flex-col gap-0.5">
             <h1 className="m-0 font-display text-2xl font-bold leading-8 text-on-navy">{t(title)}</h1>
-            <EnglishPair text={verifying ? EN.code : EN.title} className="text-[13px] leading-5 text-on-navy-muted" />
+            <EnglishPair text={titleEn} className="text-[13px] leading-5 text-on-navy-muted" />
           </span>
         </header>
       ) : null}
@@ -419,7 +464,7 @@ export function Login() {
             <h1 className="m-0 font-display text-[28px] font-bold leading-9 text-heading desktop:text-[32px] desktop:leading-10">
               {t(title)}
             </h1>
-            <EnglishPair text={verifying ? EN.code : EN.title} className="text-[15px] leading-6" />
+            <EnglishPair text={titleEn} className="text-[15px] leading-6" />
           </div>
           )}
 
@@ -469,7 +514,14 @@ export function Login() {
                 />
               ) : null}
 
-              {verifying ? (
+              {choosing ? (
+                <OrganizationChoiceStep
+                  options={orgChoice.organizations}
+                  onChoose={(orgId) => void chooseOrganization(orgId)}
+                  error={codeRefusal}
+                  busy={busy}
+                />
+              ) : verifying ? (
                 <PhoneCodeStep
                   phone={normalizedPhone ?? phone}
                   sentBy={sentBy}

@@ -11,11 +11,11 @@
 
 # Use case catalogue
 
-**Status:** GENERATED · **Sources as of:** 2026-12-29
+**Status:** GENERATED · **Sources as of:** 2026-12-30
 
 One use case per write endpoint that has behaviour of its own. The generated collection routes — create, update, delete on a described collection — are uniform and are covered by a single pattern rather than 172 near-identical entries; that pattern is stated at the end.
 
-440 behavioural use cases.
+441 behavioural use cases.
 
 | UC | Goal | Primary actor | Permission | Approval | Idempotent | Transactional | Validates | Implemented in |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -105,6 +105,7 @@ One use case per write endpoint that has behaviour of its own. The generated col
 | UC-POST-AUTH-SSO-START | POST /auth/sso/start | — | public / auth | — | — | — | yes | `server/src/auth/factor-routes.ts` |
 | UC-POST-AUTH-SWITCH-ROLE | POST /auth/switch-role | — | public / auth | — | — | — | yes | `server/src/auth/routes.ts` |
 | UC-POST-AUTH-VERIFY-OTP | POST /auth/verify-otp | — | public / auth | — | — | — | yes | `server/src/auth/routes.ts` |
+| UC-POST-AUTH-VERIFY-OTP-ORGANIZATION | POST /auth/verify-otp/organization | — | public / auth | — | — | — | yes | `server/src/auth/routes.ts` |
 | UC-POST-BACKUP-DRILLS | POST /backup/drills | owner, superadmin, test | superadmin:c | — | — | — | yes | `server/src/routes/backup-drills.ts` |
 | UC-POST-BANK-STATEMENTS-ID-MATCH | POST /bank-statements/:id/match | accountant, test | accounting:e | — | — | — | yes | `server/src/routes/bank.ts` |
 | UC-POST-BANK-STATEMENTS-IMPORT | POST /bank-statements/import | — | public / auth | — | — | — | yes | `server/src/routes/bank.ts` |

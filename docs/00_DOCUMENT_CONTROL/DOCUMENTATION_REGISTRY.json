@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-29",
+  "generatedAt": "2026-12-30",
   "generator": "tools/docs/generators/control.mjs",
   "statusValues": [
     "MISSING",
@@ -739,8 +739,8 @@
     {
       "path": "10_SCENARIOS_USE_CASES/USE_CASE_CATALOG.md",
       "section": "10_SCENARIOS_USE_CASES",
-      "bytes": 77014,
-      "lines": 476,
+      "bytes": 77160,
+      "lines": 477,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -981,8 +981,8 @@
     {
       "path": "17_API_INTEGRATION/API_OVERVIEW.md",
       "section": "17_API_INTEGRATION",
-      "bytes": 6907,
-      "lines": 121,
+      "bytes": 6987,
+      "lines": 122,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1113,8 +1113,8 @@
     {
       "path": "17_API_INTEGRATION/endpoints/auth.md",
       "section": "17_API_INTEGRATION",
-      "bytes": 5977,
-      "lines": 75,
+      "bytes": 6083,
+      "lines": 76,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1542,7 +1542,7 @@
     {
       "path": "19_SECURITY/SECURITY_ARCHITECTURE.md",
       "section": "19_SECURITY",
-      "bytes": 13559,
+      "bytes": 13650,
       "lines": 149,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
@@ -1729,8 +1729,8 @@
     {
       "path": "21_DOMAIN_DOCUMENTATION/IDENTITY.md",
       "section": "21_DOMAIN_DOCUMENTATION",
-      "bytes": 8776,
-      "lines": 147,
+      "bytes": 8850,
+      "lines": 148,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1927,8 +1927,8 @@
     {
       "path": "27_TESTING_VALIDATION/TEST_CATALOG.md",
       "section": "27_TESTING_VALIDATION",
-      "bytes": 130424,
-      "lines": 1540,
+      "bytes": 130529,
+      "lines": 1541,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -8945,8 +8945,8 @@
     {
       "path": "requirements/functional/admin-portals.md",
       "section": "requirements",
-      "bytes": 15394,
-      "lines": 325,
+      "bytes": 15486,
+      "lines": 326,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,
