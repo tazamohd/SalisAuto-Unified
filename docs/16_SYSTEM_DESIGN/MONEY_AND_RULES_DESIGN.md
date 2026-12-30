@@ -8,7 +8,7 @@
 
 # Money and business-rule design
 
-**Status:** GENERATED · **Sources as of:** 2026-12-27
+**Status:** GENERATED · **Sources as of:** 2026-12-29
 
 ## Money is an integer count of halalas
 
@@ -52,6 +52,22 @@ A rule that lives only in a component is a rule a second component will contradi
 | BR-CALENDAR-workshopDayOf | The `YYYY-MM-DD` calendar day an instant falls on in the workshop's zone. The argument is an instant (today, a timestamp); a date column written at UTC midnight is a day, not an instant — read it with `storedDay`. | HELPER | calendar | `calendar.ts` |
 | BR-CALENDAR-workshopTimeZone | The organization's own time zone when it has set a usable one, and Asia/Riyadh only when it has not. | HELPER | calendar | `calendar.ts` |
 | BR-CALENDAR-workshopToday | Today's `YYYY-MM-DD` calendar day in the workshop's zone. | HELPER | calendar | `calendar.ts` |
+| BR-CAMPAIGNS-CAMPAIGN_ACTIVE_MONTHS | A customer whose last visit is within this many months is an active one. | CONSTANT | campaigns | `campaigns.ts` |
+| BR-CAMPAIGNS-CAMPAIGN_ATTRIBUTION_DAYS | A booking made within this many days of a message counts as coming from it; when several messages reached the customer, the latest one has it. | CONSTANT | campaigns | `campaigns.ts` |
+| BR-CAMPAIGNS-CAMPAIGN_AUDIENCE_GROUPS | `CAMPAIGN_AUDIENCE_GROUPS` | CONSTANT | campaigns | `campaigns.ts` |
+| BR-CAMPAIGNS-CAMPAIGN_AUTOMATION_GAP_DAYS | «Service due» and «we have missed you» never reach one customer closer together than this, whichever of the two went first. | CONSTANT | campaigns | `campaigns.ts` |
+| BR-CAMPAIGNS-CAMPAIGN_AUTOMATION_REPEAT_DAYS | A customer gets the same automated campaign at most once in this many days. | CONSTANT | campaigns | `campaigns.ts` |
+| BR-CAMPAIGNS-CAMPAIGN_AUTOMATIONS | `CAMPAIGN_AUTOMATIONS` | CONSTANT | campaigns | `campaigns.ts` |
+| BR-CAMPAIGNS-CAMPAIGN_DAILY_FROM_HOUR | The hours, on the workshop's own clock, the daily run may start in. | CONSTANT | campaigns | `campaigns.ts` |
+| BR-CAMPAIGNS-CAMPAIGN_DAILY_UNTIL_HOUR | `CAMPAIGN_DAILY_UNTIL_HOUR` | CONSTANT | campaigns | `campaigns.ts` |
+| BR-CAMPAIGNS-CAMPAIGN_LAPSED_MONTHS | «Not in for six months», for the audience and for the win-back message. | CONSTANT | campaigns | `campaigns.ts` |
+| BR-CAMPAIGNS-CAMPAIGN_MESSAGE_MAX | `CAMPAIGN_MESSAGE_MAX` | CONSTANT | campaigns | `campaigns.ts` |
+| BR-CAMPAIGNS-CAMPAIGN_PLACEHOLDERS | The only blanks a campaign can fill in: it knows who it is written to, not which car, booking or invoice it is about. | CONSTANT | campaigns | `campaigns.ts` |
+| BR-CAMPAIGNS-CAMPAIGN_SCHEDULE_MAX_DAYS | How far ahead a send may be scheduled. | CONSTANT | campaigns | `campaigns.ts` |
+| BR-CAMPAIGNS-CAMPAIGN_WINDOW_DAYS | What the page's figures look back over. | CONSTANT | campaigns | `campaigns.ts` |
+| BR-CAMPAIGNS-renderCampaignMessage | `renderCampaignMessage` | HELPER | campaigns | `campaigns.ts` |
+| BR-CAMPAIGNS-smsParts | How many SMS a text is billed as: 160 plain Latin characters to one, 70 of anything else, a little fewer in each once it takes more than one. | HELPER | campaigns | `campaigns.ts` |
+| BR-CAMPAIGNS-unknownCampaignBlanks | The blanks in `text` a campaign has nothing to put in. | HELPER | campaigns | `campaigns.ts` |
 | BR-CERTIFICATION-addMonthsToDay | `day` plus whole months, held to the end of a shorter month. | HELPER | certification | `certification.ts` |
 | BR-CERTIFICATION-certificateStateOn | A certificate is valid through its expiry date and expired the day after. | HELPER | certification | `certification.ts` |
 | BR-COMMISSIONS-commissionAmountHalalas | The commission a rule earns on a base amount. Non-negative; a percentage of zero is zero, and a fixed rule returns its fixed amount whatever the base. | HELPER | commissions | `commissions.ts` |

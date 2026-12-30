@@ -50,8 +50,8 @@
     "capabilities": 18,
     "screensMapped": 475,
     "screensTotal": 475,
-    "endpointsMapped": 1702,
-    "endpointsTotal": 1702
+    "endpointsMapped": 1707,
+    "endpointsTotal": 1707
   },
   "capabilities": [
     {
@@ -1785,7 +1785,7 @@
       ],
       "objective": "OBJ-RETENTION",
       "objectiveName": "Retain customers",
-      "endpointCount": 117,
+      "endpointCount": 122,
       "endpoints": [
         "API-GET-CALL-CENTER-FOLLOW-UPS",
         "API-CALLLOGS-GET-LIST",
@@ -1802,6 +1802,11 @@
         "API-PATCH-CRM-AUTOMATION-RULES-ID",
         "API-POST-CRM-AUTOMATION-RULES-ID-RUN",
         "API-GET-CRM-AUTOMATION-RUNS",
+        "API-GET-CRM-CAMPAIGN-AUDIENCE",
+        "API-PUT-CRM-CAMPAIGN-AUTOMATIONS-KIND",
+        "API-GET-CRM-CAMPAIGN-OVERVIEW",
+        "API-POST-CRM-CAMPAIGN-SENDS",
+        "API-POST-CRM-CAMPAIGN-SENDS-ID-CANCEL",
         "API-CAMPAIGNS-GET-LIST",
         "API-CAMPAIGNS-POST-LIST",
         "API-CAMPAIGNS-DELETEID",

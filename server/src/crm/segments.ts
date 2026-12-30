@@ -39,7 +39,7 @@ export function likePattern(text: string): string {
 
 /** True when the customer's newest marketing decision on `channel` is a grant
  *  and they have not switched marketing off on it. `c` is the customers alias. */
-function marketingOn(channel: Channel): SQL {
+export function marketingOn(channel: Channel): SQL {
   return sql`(
     exists (
       select 1 from marketing_consent_records g

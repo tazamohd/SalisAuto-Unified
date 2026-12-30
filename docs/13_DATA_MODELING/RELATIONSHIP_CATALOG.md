@@ -12,7 +12,7 @@
 
 ## The one thing to read first
 
-Of 947 relationships in the model, **524 are backed by a database foreign key** and **423 are not**. The declared ones are almost entirely `org_id` — the tenancy anchor, spread into every tenant-owned table. Every other association between business entities is a `*_id` column with no constraint behind it.
+Of 954 relationships in the model, **529 are backed by a database foreign key** and **425 are not**. The declared ones are almost entirely `org_id` — the tenancy anchor, spread into every tenant-owned table. Every other association between business entities is a `*_id` column with no constraint behind it.
 
 Referential integrity for those rests on application code and on row-level security, not on the database. That is a deliberate architectural position and it has consequences a reader needs to know about: an orphaned `customer_id` is possible, a cascade is not automatic, and a `DELETE` is a soft delete anyway. It is recorded here rather than smoothed over, because an ERD that draws all 164 lines identically implies a guarantee that 103 of them do not carry.
 
@@ -689,8 +689,15 @@ Referential integrity for those rests on application code and on row-level secur
 | REL-LEADS-BRANCH-ID | `leads` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
 | REL-OPPORTUNITIES-ORG-ID | `opportunities` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | no |
 | REL-OPPORTUNITIES-BRANCH-ID | `opportunities` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
-| REL-CAMPAIGNS-ORG-ID | `campaigns` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | no |
+| REL-CAMPAIGNS-ORG-ID | `campaigns` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
 | REL-CAMPAIGNS-BRANCH-ID | `campaigns` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
+| REL-CAMPAIGN-MESSAGES-ORG-ID | `campaign_messages` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-CAMPAIGN-MESSAGES-BRANCH-ID | `campaign_messages` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
+| REL-CAMPAIGN-MESSAGES-CAMPAIGN-ID | `campaign_messages` | `campaign_id` | `campaigns` | many-to-one | optional | DECLARED (FK) | yes |
+| REL-CAMPAIGN-MESSAGES-CUSTOMER-ID | `campaign_messages` | `customer_id` | `customers` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-CAMPAIGN-MESSAGES-APPOINTMENT-ID | `campaign_messages` | `appointment_id` | `appointments` | many-to-one | optional | DECLARED (FK) | yes |
+| REL-CAMPAIGN-SETTINGS-ORG-ID | `campaign_settings` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-CAMPAIGN-SETTINGS-BRANCH-ID | `campaign_settings` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
 | REL-SEGMENTS-ORG-ID | `segments` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | no |
 | REL-SEGMENTS-BRANCH-ID | `segments` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
 | REL-CRM-TASKS-ORG-ID | `crm_tasks` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |

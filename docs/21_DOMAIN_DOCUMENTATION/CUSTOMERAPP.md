@@ -52,7 +52,7 @@ _No entity is owned exclusively by this domain._
 | GET | `/api/v1/customer-app/marketplace` | portalcustomer:v | explicit | — | 1 |
 | GET | `/api/v1/customer-app/notification-preferences` | portalcustomer:v | explicit | — | 1 |
 | PUT | `/api/v1/customer-app/notification-preferences/:channel/:event` | portalcustomer:v | explicit | — | 1 |
-| POST | `/api/v1/customer-app/notification-preferences/marketing-consent` | portalcustomer:v | explicit | — | 2 |
+| POST | `/api/v1/customer-app/notification-preferences/marketing-consent` | portalcustomer:v | explicit | — | 3 |
 | GET | `/api/v1/customer-app/notifications` | portalcustomer:v | explicit | — | 4 |
 | POST | `/api/v1/customer-app/notifications` | crm:c | explicit | — | 4 |
 | POST | `/api/v1/customer-app/notifications/:id/read` | portalcustomer:v | explicit | — | 1 |
