@@ -230,7 +230,7 @@ The demo environment includes these pre-loaded scenarios for hands-on labs:
 - [ ] Review course materials for any recent platform updates
 - [ ] Prepare printed participant workbooks (bilingual)
 - [ ] Confirm training room or virtual meeting setup
-- [ ] Test demo environment access with all 14 accounts
+- [ ] Test demo environment access with all 16 accounts
 
 ### 8.2 Day-of-Training (Morning)
 

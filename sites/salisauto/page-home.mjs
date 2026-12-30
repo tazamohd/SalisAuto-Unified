@@ -165,7 +165,7 @@ export const home = fieldHero({
   lede: ['One platform runs the workshop from check-in to invoice, in Arabic and English, with the ZATCA e-invoice written by the same transaction that posts the sale. Every change is on the audit trail.',
          'منصة واحدة تدير الورشة من الاستقبال إلى الفاتورة، بالعربية والإنجليزية، والفاتورة الإلكترونية تكتبها المعاملة نفسها التي ترحّل البيع. وكل تغيير مسجَّل في سجل التدقيق.'],
   cta2: `<a class="btn ghost-dark" href="pricing.html">${t('See pricing', 'اطّلع على الأسعار')}</a>`,
-  status: ['<b>Built and tested — pre-launch.</b> Single bay to multi-branch: Thirteen domains, fourteen roles, SAR to the halala, one audit trail.', '<b>مبني ومُختبَر — قبل الإطلاق.</b> من خليج واحد إلى فروع متعددة: ثلاثة عشر مجالاً، وأربعة عشر دوراً، والريال حتى الهللة، وسجل تدقيق واحد.'],
+  status: ['<b>Built and tested — pre-launch.</b> Single bay to multi-branch: Thirteen domains, sixteen roles, SAR to the halala, one audit trail.', '<b>مبني ومُختبَر — قبل الإطلاق.</b> من خليج واحد إلى فروع متعددة: ثلاثة عشر مجالاً، وستة عشر دوراً، والريال حتى الهللة، وسجل تدقيق واحد.'],
   scene: 'hero', down: '#stack',
 }) + cascade + `
 <section class="wrap" aria-labelledby="life-h" id="life">

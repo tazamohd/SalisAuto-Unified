@@ -1,6 +1,6 @@
 # 17 · Approval ceilings / حدود الاعتماد
 
-**Status today.** Ceilings are **fixed per role** and read-only in the product: Branch Manager `SAR 50,000`, Accountant `SAR 25,000`, Procurement Agent `SAR 20,000`, HR Manager `SAR 15,000`, Storekeeper `SAR 10,000`, Service Advisor `SAR 5,000`; Owner and Super Admin have none; Technician, QC Inspector, Receptionist, Call Center Agent, Supplier and Customer cannot approve. There is no screen that changes a ceiling. `docs/knowledge-base/how-to/customize-workflows.md` §Approval Threshold Configuration describes editable thresholds; see "corrections needed".
+**Status today.** Ceilings are **fixed per role** and read-only in the product: Branch Manager `SAR 50,000`, Accountant `SAR 25,000`, Procurement Agent `SAR 20,000`, HR Manager `SAR 15,000`, Storekeeper `SAR 10,000`, Service Advisor `SAR 5,000`; Owner and Super Admin have none; Technician, QC Inspector, Receptionist, Call Center Agent, Supplier, Customer, Fleet Manager and Insurer Assessor cannot approve. There is no screen that changes a ceiling. `docs/knowledge-base/how-to/customize-workflows.md` §Approval Threshold Configuration describes editable thresholds; see "corrections needed".
 
 **Goal.** Know which ceiling applies to a person and what happens above it.
 **Role.** Owner, manager. **Time.** 3 minutes.

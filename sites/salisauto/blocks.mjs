@@ -56,7 +56,7 @@ export function proofBand() {
     ${head2('proof-h', 'Built and tested — pre-launch', 'مبني ومُختبَر — قبل الإطلاق', 'Facts about the product, not results.', 'حقائق عن المنتج، لا نتائج.', 'No workshop runs SALIS AUTO in production yet, so this site shows no measured results. They will appear with their baseline once workshops have run it and agreed to share them.', 'لا تشغّل أي ورشة SALIS AUTO في الإنتاج بعد، لذا لا يعرض هذا الموقع نتائج مقاسة. ستظهر مع أساس قياسها بعد أن تشغّله الورش وتوافق على نشرها.')}
     <div class="pgrid">
       ${cell('', '1', '1', '', '', 'Job card from check-in to invoice', 'بطاقة عمل من الاستقبال إلى الفاتورة', 'Each stage is gated by the one before it.', 'كل مرحلة مشروطة بسابقتها.')}
-      ${cell('', '14', '14', '', '', 'Business roles', 'دوراً وظيفياً', 'Each with its own permissions and spending limit.', 'لكل دور صلاحياته وسقف اعتماده.')}
+      ${cell('', '16', '16', '', '', 'Business roles', 'دوراً وظيفياً', 'Each with its own permissions and spending limit.', 'لكل دور صلاحياته وسقف اعتماده.')}
       ${cell('', '13', '13', '', '', 'Domains on one record', 'مجالاً على سجل واحد', 'Workshop, parts, finance, CRM, HR and more, writing to one ledger.', 'الورشة والقطع والمالية وإدارة العملاء والموارد البشرية وغيرها، في دفتر واحد.')}
     </div>
   </div>
@@ -162,7 +162,7 @@ export const DOMAINS = [
   ['Finance', 'المالية', ['ZATCA Phase 2 e-invoicing', 'الفوترة الإلكترونية للمرحلة الثانية'], ['VAT 15%', 'ضريبة القيمة المضافة ١٥٪'], ['Payments', 'المدفوعات'], ['Receivables', 'الذمم المدينة']],
   ['Accounting', 'المحاسبة', ['Chart of accounts', 'دليل الحسابات'], ['Journals from invoices', 'قيود من الفواتير'], ['Statements', 'القوائم المالية'], ['Bank reconciliation', 'التسوية البنكية']],
   ['CRM and marketing', 'إدارة العملاء والتسويق', ['Service reminders', 'تذكيرات الخدمة'], ['Campaigns: SMS, email, WhatsApp', 'حملات: رسائل، بريد، واتساب'], ['Loyalty', 'الولاء'], ['Leads', 'العملاء المحتملون']],
-  ['Administration', 'الإدارة', ['Organisation, branch, user', 'المنشأة، الفرع، المستخدم'], ['14 roles, 41 modules', '١٤ دوراً، ٤١ وحدة'], ['Branch settings', 'إعدادات الفرع'], ['Audit log', 'سجل التدقيق']],
+  ['Administration', 'الإدارة', ['Organisation, branch, user', 'المنشأة، الفرع، المستخدم'], ['16 roles, 43 modules', '١٦ دوراً، ٤٣ وحدة'], ['Branch settings', 'إعدادات الفرع'], ['Audit log', 'سجل التدقيق']],
   ['Authentication', 'المصادقة', ['Password policy', 'سياسة كلمات المرور'], ['SMS OTP', 'رمز التحقق برسالة'], ['Session control', 'التحكم في الجلسات']],
   ['AI platform', 'منصة الذكاء الاصطناعي', ['Assistant', 'المساعد'], ['Knowledge base', 'قاعدة المعرفة'], ['Agents', 'الوكلاء'], ['Smart scheduling', 'الجدولة الذكية']],
   ['Parts and inventory', 'القطع والمخزون', ['Stock, minimums', 'المخزون، الحدود الدنيا'], ['Purchase orders', 'أوامر الشراء'], ['Supplier catalogues', 'كتالوجات الموردين'], ['Reservation, valuation', 'الحجز، التقييم']],

@@ -4402,8 +4402,8 @@
     {
       "path": "enablement/glossary.md",
       "section": "enablement",
-      "bytes": 4583,
-      "lines": 66,
+      "bytes": 4760,
+      "lines": 68,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,
@@ -4578,7 +4578,7 @@
     {
       "path": "enablement/how-to/16-add-a-user-and-role.md",
       "section": "enablement",
-      "bytes": 3460,
+      "bytes": 3462,
       "lines": 42,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
@@ -4589,7 +4589,7 @@
     {
       "path": "enablement/how-to/17-set-an-approval-ceiling.md",
       "section": "enablement",
-      "bytes": 3193,
+      "bytes": 3226,
       "lines": 40,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
@@ -10023,7 +10023,7 @@
     {
       "path": "training/admin-course.md",
       "section": "training",
-      "bytes": 15852,
+      "bytes": 15941,
       "lines": 408,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
@@ -10078,7 +10078,7 @@
     {
       "path": "training/manager-course.md",
       "section": "training",
-      "bytes": 13381,
+      "bytes": 13408,
       "lines": 337,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
@@ -10089,7 +10089,7 @@
     {
       "path": "training/owner-ceo-course.md",
       "section": "training",
-      "bytes": 11907,
+      "bytes": 11935,
       "lines": 309,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,

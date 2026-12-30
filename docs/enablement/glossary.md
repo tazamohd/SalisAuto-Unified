@@ -11,7 +11,7 @@ Source of the house terms: the header of `app/src/data/ar-overrides.ts`. ZATCA v
 | Job card | بطاقة عمل | Everywhere | The one record the whole lifecycle writes to. |
 | Estimate | عرض سعر | Workshop, approval inbox | Not «تقدير». |
 | Customer approval | اعتماد العميل | Customer approval screen | Signed from the customer's phone after a one-time code. |
-| Approval ceiling / limit | حد الاعتماد | Approval inbox, estimates | Per role: Branch Manager `SAR 50,000`, Accountant `SAR 25,000`, Procurement Agent `SAR 20,000`, HR Manager `SAR 15,000`, Storekeeper `SAR 10,000`, Service Advisor `SAR 5,000`; owner has no ceiling; technician, QC, receptionist, call centre, supplier and customer cannot approve. |
+| Approval ceiling / limit | حد الاعتماد | Approval inbox, estimates | Per role: Branch Manager `SAR 50,000`, Accountant `SAR 25,000`, Procurement Agent `SAR 20,000`, HR Manager `SAR 15,000`, Storekeeper `SAR 10,000`, Service Advisor `SAR 5,000`; owner has no ceiling; technician, QC, receptionist, call centre, supplier, customer, fleet manager and insurer assessor cannot approve. |
 | Segregation of duties | الفصل بين المهام | QC, estimates, approval inbox | The person who did a step cannot approve it. |
 | Posting (ledger) | ترحيل | Payroll, journals | A posted run cannot be edited. |
 | Receipt | سند قبض | Billing → Receipts | Raised against an invoice; stays pending until the money clears. |
@@ -62,4 +62,6 @@ Source of the house terms: the header of `app/src/data/ar-overrides.ts`. ZATCA v
 | procurement | Procurement Agent | مسؤول المشتريات | `SAR 20,000` |
 | supplier | Supplier | المورّد | cannot approve |
 | customer | Customer | العميل | cannot approve |
+| fleet_manager | Fleet Manager | مدير الأسطول | cannot approve |
+| insurer_assessor | Insurer Assessor | مقيّم شركة التأمين | cannot approve |
 | superadmin | Super Admin | المشرف العام | none |
