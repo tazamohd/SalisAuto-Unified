@@ -323,6 +323,8 @@ function fillVehicleLabel(value: Record<string, unknown>, labelKey: 'vehicleLabe
   if (label) value[labelKey] = label
 }
 
+const VEHICLE_PARTS = ['vehicleBrand', 'vehicleSeries', 'vehicleModel', 'vehicleYear'] as const
+
 const RAW_WRITERS: Record<string, Writer> = {
   branches: {
     create: branchCreate,
@@ -388,6 +390,17 @@ const RAW_WRITERS: Record<string, Writer> = {
       }
       delete value.plateOther
       fillVehicleLabel(value, 'makeModel')
+      /* The edit form sends the label alone. A new label over the old parts
+       * would leave a car the desk corrected to a Toyota filed under Hyundai
+       * in every report by brand, so the parts are forgotten instead. */
+      if (
+        typeof existing?.makeModel === 'string' &&
+        typeof value.makeModel === 'string' &&
+        value.makeModel !== existing.makeModel &&
+        VEHICLE_PARTS.every((part) => value[part] === undefined)
+      ) {
+        for (const part of VEHICLE_PARTS) value[part] = null
+      }
       return value
     },
     async afterWrite(ctx, row, _input, existing) {

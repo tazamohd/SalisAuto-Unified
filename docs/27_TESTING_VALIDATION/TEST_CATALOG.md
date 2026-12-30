@@ -12,7 +12,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-12-30
 
-1495 spec files containing 14262 test cases.
+1496 spec files containing 14276 test cases.
 
 ## What this document claims, and what it does not
 
@@ -22,8 +22,8 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
-| UNIT_OR_API | 1084 | 10486 | Handler behaviour, repository seam, presentation |
-| E2E | 172 | 1010 | Whole journeys through the browser, including content assertions |
+| UNIT_OR_API | 1084 | 10498 | Handler behaviour, repository seam, presentation |
+| E2E | 173 | 1012 | Whole journeys through the browser, including content assertions |
 | FINANCIAL_INTEGRITY | 96 | 1031 | Money arithmetic, VAT, invoice and payment consistency |
 | CONTRACT | 73 | 804 | The shared rule functions both sides depend on |
 | INVENTORY_INTEGRITY | 37 | 516 | Stock movement, reservation, procurement receipt arithmetic |
@@ -35,9 +35,9 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Surface | Suites | Cases |
 | --- | --- | --- |
-| server | 511 | 6450 |
-| app | 736 | 6216 |
-| browser | 191 | 1142 |
+| server | 511 | 6451 |
+| app | 736 | 6227 |
+| browser | 192 | 1144 |
 
 ## Suites
 
@@ -100,6 +100,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/e2e/live/invoice-paid.spec.ts` | FINANCIAL_INTEGRITY | 2 | — |
 | `app/e2e/live/journey.full.spec.ts` | E2E | 2 | qc |
 | `app/e2e/live/live-d09-crm-calendar.spec.ts` | E2E | 1 | — |
+| `app/e2e/live/new-customer.spec.ts` | E2E | 1 | — |
 | `app/e2e/live/ra6-estimate-create-send.spec.ts` | E2E | 2 | owner |
 | `app/e2e/live/repair-guide.spec.ts` | E2E | 1 | — |
 | `app/e2e/live/reviews.spec.ts` | E2E | 1 | qc |
@@ -176,7 +177,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/e2e/quadrants/JobCards.spec.ts` | E2E | 12 | owner |
 | `app/e2e/quadrants/LeaveRequests.spec.ts` | E2E | 8 | owner |
 | `app/e2e/quadrants/Main.spec.ts` | E2E | 8 | owner |
-| `app/e2e/quadrants/NewCustomer.spec.ts` | E2E | 10 | frontdesk |
+| `app/e2e/quadrants/NewCustomer.spec.ts` | E2E | 11 | frontdesk |
 | `app/e2e/quadrants/NotificationSettings.spec.ts` | E2E | 8 | owner |
 | `app/e2e/quadrants/PartDetail.spec.ts` | E2E | 10 | owner |
 | `app/e2e/quadrants/PartsQuotes.spec.ts` | E2E | 8 | owner |
@@ -794,7 +795,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/native-ci-build.test.tsx` | UNIT_OR_API | 4 | — |
 | `app/tests/native-deep-link.test.ts` | UNIT_OR_API | 13 | — |
 | `app/tests/native-pages.test.tsx` | UNIT_OR_API | 9 | — |
-| `app/tests/new-customer.test.tsx` | UNIT_OR_API | 10 | frontdesk, technician |
+| `app/tests/new-customer.test.tsx` | UNIT_OR_API | 21 | frontdesk, technician |
 | `app/tests/onboarding-save.test.tsx` | UNIT_OR_API | 6 | owner |
 | `app/tests/org-decisions-boolean.test.tsx` | UNIT_OR_API | 1 | owner |
 | `app/tests/org-decisions-payment-term.test.tsx` | FINANCIAL_INTEGRITY | 1 | owner |
@@ -1498,7 +1499,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `server/tests/vehicle-health.test.ts` | UNIT_OR_API | 9 | owner, manager, parts, hr, advisor |
 | `server/tests/vehicle-history-share.test.ts` | UNIT_OR_API | 4 | manager, accountant |
 | `server/tests/vehicle-identity.test.ts` | UNIT_OR_API | 13 | advisor, customer, manager, owner |
-| `server/tests/vehicle-owners.test.ts` | UNIT_OR_API | 8 | advisor, owner, manager, frontdesk, customer |
+| `server/tests/vehicle-owners.test.ts` | UNIT_OR_API | 9 | advisor, owner, manager, frontdesk, customer |
 | `server/tests/vehicle-parties.test.ts` | UNIT_OR_API | 16 | owner, customer |
 | `server/tests/vehicle-profile-actions.test.ts` | UNIT_OR_API | 12 | owner, customer, qc |
 | `server/tests/vehicle-register.test.ts` | UNIT_OR_API | 14 | parts, manager, technician, customer, owner |
