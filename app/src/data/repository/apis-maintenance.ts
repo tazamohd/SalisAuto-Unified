@@ -54,4 +54,4 @@ export function createMaintenanceApi(baseUrl: string): MaintenanceApi {
   }
 }
 
-export const maintenanceApi: MaintenanceApi | null = API_URL ? createMaintenanceApi(API_URL) : null
+export const maintenanceApi: MaintenanceApi | null = API_URL ? /* @__PURE__ */ createMaintenanceApi(API_URL) : null

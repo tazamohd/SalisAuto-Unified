@@ -5,8 +5,9 @@
  *  - Extra work is a supplement the customer decides, like any other payer.
  *  - Release produces one B2C invoice draft of the billable lines.
  *  - A retail version never approves itself. */
-import type { GateCheck, InvoiceDraft, LineType, PayerDecision } from '@salis/contract'
-import { billableLineInputs, computeInvoiceTotals } from '@salis/contract/rules'
+import type { GateCheck, InvoiceDraft } from '@salis/contract'
+import { computeInvoiceTotals } from '@salis/contract/rules'
+import { billableDraftLines } from './billable'
 import { createSupplement, liveLinesOfJob } from './versions'
 import { registerPayerStrategy, type PayerStrategy } from './payer-strategy'
 import { jobCoreApplies } from './release-gate'
@@ -41,32 +42,14 @@ export const retailPayerStrategy: PayerStrategy = {
   },
 
   async invoicesOnRelease({ tx, job }): Promise<InvoiceDraft[]> {
-    const lines = await liveLinesOfJob(tx, job.id)
-    const billable = billableLineInputs(
-      lines.map((l) => ({
-        row: l,
-        qty: Number(l.qty),
-        unitHalalas: l.unitPriceHalalas,
-        decision: l.payerDecision as PayerDecision,
-        approvedHalalas: l.approvedHalalas ?? null,
-        rework: l.isRework,
-      })),
-    )
-    if (billable.length === 0) return []
-    const totals = computeInvoiceTotals(billable.map((b) => b.input))
+    const lines = await billableDraftLines(tx, job.id)
+    if (lines.length === 0) return []
+    const totals = computeInvoiceTotals(lines.map((l) => ({ qty: l.qty, unitPriceHalalas: l.unitHalalas })))
     return [
       {
         kind: 'b2c',
         payerPartnerId: null,
-        lines: billable.map(({ line, input }) => ({
-          description: line.row.description,
-          descriptionAr: line.row.descriptionAr ?? null,
-          type: (line.row.lineType ?? line.row.kind) as LineType,
-          qty: input.qty,
-          unitHalalas: input.unitPriceHalalas,
-          partSku: line.row.partSku ?? null,
-          sourceLineId: line.row.id,
-        })),
+        lines,
         totals: { subtotalHalalas: totals.subtotalHalalas, vatHalalas: totals.taxHalalas, totalHalalas: totals.totalHalalas },
       },
     ]

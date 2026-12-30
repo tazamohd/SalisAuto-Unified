@@ -12,14 +12,14 @@
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
     "suites": 1519,
-    "cases": 14646,
+    "cases": 14655,
     "byKind": {
       "INVENTORY_INTEGRITY": 516,
       "ACCESSIBILITY": 22,
       "E2E": 1010,
       "FINANCIAL_INTEGRITY": 1036,
       "SECURITY": 367,
-      "UNIT_OR_API": 10752,
+      "UNIT_OR_API": 10761,
       "DATA_FIDELITY": 27,
       "CONTRACT": 916
     }
@@ -26097,9 +26097,10 @@
         "lists orders newest first by a field the server can sort, and shows the error state when the list fails",
         "says the invoice is still awaited when none is recorded",
         "splits a damaged delivery, returns it, and shows the expected credit note",
+        "offers to record a replacement wait only while a line is still missing units",
         "renders in Arabic with the mockup’s section names"
       ],
-      "caseCount": 17,
+      "caseCount": 18,
       "touches": [
         {
           "method": null,
@@ -52290,6 +52291,7 @@
       "surface": "server",
       "describes": [
         "the claim, the insurer, release and settlement",
+        "the insurer named on the claim",
         "supplements and the surveyor"
       ],
       "cases": [
@@ -52300,9 +52302,10 @@
         "release raises the insurer B2B and the deductible B2C, split to the halala; rework is billed to no one",
         "gap A/B: the gate pass queues both invoices for ZATCA; the reported deductible invoice is paid from the desk payment",
         "I3: settlement lists the insurer invoice; a remittance allocates through billing",
+        "cannot be swapped for another once the first has decided the estimate",
         "a supplement needs a new insurer decision; a surveyor request keeps it waiting"
       ],
-      "caseCount": 8,
+      "caseCount": 9,
       "touches": [
         {
           "method": "POST",
@@ -52443,6 +52446,16 @@
           "method": "POST",
           "path": "/insurance/remittances",
           "norm": "insurance/remittances"
+        },
+        {
+          "method": "POST",
+          "path": "/estimate-versions/${version.id}/send",
+          "norm": "estimate-versions/*/send"
+        },
+        {
+          "method": "GET",
+          "path": "/jobs/${jobId}/payer",
+          "norm": "jobs/*/payer"
         },
         {
           "method": "POST",
@@ -54795,10 +54808,11 @@
         "an insurance card: staff never decide for the insurer, and work waits for its authorization",
         "keeps a legacy retail card as today: the existing gates decide its QC and approval",
         "refuses garage staff and another fleet, and records the fleet manager on the portal channel",
+        "with the customer-approval gate on, the payer’s own decision opens repair; a rejection, a staff decision or an open second estimate does not",
         "another tenant and an external login see none of them, and cannot write into this tenant",
         "starts work exactly as before 0228: the retail check does not run on a backfilled-only card"
       ],
-      "caseCount": 12,
+      "caseCount": 13,
       "touches": [
         {
           "method": "POST",
@@ -59786,15 +59800,23 @@
       "describes": [
         "fleet cards: purchase and issue wait for the payer",
         "damaged on arrival: expected credit note and the 3-way match",
+        "the 3-way match over several supplier bills",
+        "a returned part is not billed",
         "rework parts and the customer offer"
       ],
       "cases": [
         "a fleet card cannot raise a purchase order or issue a part until the fleet has decided the estimate line",
         "2 of 3 units damaged: the expected credit note is 2 x 123.45, VAT 15% rounded once, and no more than the damaged units can be returned",
         "3-way match: an invoice for what arrived (ok + damaged) matches and leaves the damage to the credit note; an invoice for the accepted units only is a quantity mismatch",
+        "a voided or deleted bill is not matched, and takes no invoice lines",
+        "a part returned to stock or to its supplier leaves the drafts, the estimate total and the invoice; the payer’s decision stays",
+        "a part returned after the invoice was issued leaves that invoice as it is",
+        "a part returned before a later request stays off the estimate when its line is carried onto the new version",
+        "refuses a return while a release draft is open, then bills without the part once the draft is cancelled",
+        "a returned part is not asked for as work to tick off",
         "a rework request on a retail card sells at 0, raises no supplement, and its offer carries no cost or supplier key"
       ],
-      "caseCount": 4,
+      "caseCount": 10,
       "touches": [
         {
           "method": "POST",
@@ -59897,6 +59919,46 @@
           "norm": "parts/purchase-orders/*/match"
         },
         {
+          "method": "POST",
+          "path": "/parts/lines/${lineId}/return",
+          "norm": "parts/lines/*/return"
+        },
+        {
+          "method": "POST",
+          "path": "/estimate-versions/${versionId}/decisions",
+          "norm": "estimate-versions/*/decisions"
+        },
+        {
+          "method": "PATCH",
+          "path": "/estimates/${estimateId}",
+          "norm": "estimates/*"
+        },
+        {
+          "method": "POST",
+          "path": "/estimates/${estimateId}/approve",
+          "norm": "estimates/*/approve"
+        },
+        {
+          "method": "POST",
+          "path": "/estimates/${estimateId}/invoice",
+          "norm": "estimates/*/invoice"
+        },
+        {
+          "method": "POST",
+          "path": "/billing/jobs/${jobId}/invoices",
+          "norm": "billing/jobs/*/invoices"
+        },
+        {
+          "method": "PATCH",
+          "path": "/invoices/${draft.id}",
+          "norm": "invoices/*"
+        },
+        {
+          "method": "GET",
+          "path": "/jobs/${jobId}/work-lines",
+          "norm": "jobs/*/work-lines"
+        },
+        {
           "method": "GET",
           "path": "/parts/requests/${request.id}/offer",
           "norm": "parts/requests/*/offer"
@@ -59909,7 +59971,8 @@
         "technician",
         "customer",
         "hr",
-        "accountant"
+        "accountant",
+        "supplier"
       ]
     },
     {

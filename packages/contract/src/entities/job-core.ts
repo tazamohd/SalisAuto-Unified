@@ -177,6 +177,14 @@ export type VersionRevisionBody = z.infer<typeof versionRevisionBody>
 
 /* ── the job's payer ── */
 
+/** Refusals of the job payer, in both languages. */
+export const JOB_PAYER_MESSAGES = {
+  payerAlreadyDecided: {
+    en: 'The payer of this job card has already decided its estimate, so the payer can no longer be changed. Work for another payer needs a new job card.',
+    ar: 'قرّرت الجهة الدافعة تقدير بطاقة العمل هذه بالفعل، لذا لا يمكن تغيير الدافع. العمل لحساب دافع آخر يحتاج إلى بطاقة عمل جديدة.',
+  },
+} as const
+
 /** `PUT /jobs/:id/payer`. A fleet or insurance payer names its partner. */
 export const jobPayerBody = z
   .object({

@@ -36,4 +36,4 @@ export function createVehicleRegisterApi(baseUrl: string): VehicleRegisterApi {
   }
 }
 
-export const vehicleRegisterApi: VehicleRegisterApi | null = API_URL ? createVehicleRegisterApi(API_URL) : null
+export const vehicleRegisterApi: VehicleRegisterApi | null = API_URL ? /* @__PURE__ */ createVehicleRegisterApi(API_URL) : null

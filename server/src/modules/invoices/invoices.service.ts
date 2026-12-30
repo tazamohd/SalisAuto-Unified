@@ -63,6 +63,7 @@ import { requireApproval } from '../../security/permissions'
 import { sarString } from '../../present'
 import { assertTransition } from '../../writers/writers'
 import { resolvePayerForBilling } from '../../vehicle-parties'
+import { returnedPartLineIds } from '../../services/jobcore/returned-parts'
 import { assertFleetContractUsable } from '../fleets/fleets.service'
 import { accrueForInvoice } from '../commissions/commissions.service'
 import { pihOf, v1Hash } from '../../zatca/chain'
@@ -460,11 +461,12 @@ export async function updateInvoice(
 /** What one estimate line bills. A line that predates job core bills as it
  *  stands. A versioned one bills only by the payer's own decision: approved in
  *  full, adjusted at the approved amount, and never when it is rework, pending,
- *  rejected or on a superseded version. */
-function billableEstimateLine({
-  line,
-  versionStatus,
-}: Awaited<ReturnType<typeof repo.listEstimateLines>>[number]): repo.EstimateLineRow[] {
+ *  rejected or on a superseded version. A part that was returned is not billed. */
+function billableEstimateLine(
+  { line, versionStatus }: Awaited<ReturnType<typeof repo.listEstimateLines>>[number],
+  returned: ReadonlySet<string>,
+): repo.EstimateLineRow[] {
+  if (returned.has(line.id)) return []
   if (line.versionId === null) return [line]
   if (line.isRework || versionStatus === 'superseded') return []
   if (line.payerDecision === 'approved') return [line]
@@ -519,7 +521,9 @@ export async function invoiceFromEstimate(
    * billing the job twice. */
   if (estimate.jobCardId) await assertJobNotInvoiced(tx, estimate.jobCardId)
 
-  const lines = (await repo.listEstimateLines(tx, estimate.id)).flatMap(billableEstimateLine)
+  const estimateRows = await repo.listEstimateLines(tx, estimate.id)
+  const returned = await returnedPartLineIds(tx, estimateRows.map((row) => row.line.id))
+  const lines = estimateRows.flatMap((row) => billableEstimateLine(row, returned))
   if (lines.length === 0) throw ruleViolated('That estimate has no lines to invoice.', 'lines')
 
   const totals = computeInvoiceTotals(

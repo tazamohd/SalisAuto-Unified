@@ -1114,7 +1114,7 @@ const BESPOKE_APIS = (() => {
   } catch (_) { return apis }
 
   for (const [, accessor, factory] of src.matchAll(
-    /export const (\w+)\s*:\s*[\w<>,[\] ]+\|\s*null\s*=\s*API_URL[\s\n]*\?[\s\n]*(\w+)\(API_URL\)/g)) {
+    /export const (\w+)\s*:\s*[\w<>,[\] ]+\|\s*null\s*=\s*API_URL[\s\n]*\?[\s\n]*(?:\/\* @__PURE__ \*\/\s*)?(\w+)\(API_URL\)/g)) {
     const start = src.indexOf(`export function ${factory}(`)
     if (start < 0) continue
     const close = src.indexOf('\n}\n', start)

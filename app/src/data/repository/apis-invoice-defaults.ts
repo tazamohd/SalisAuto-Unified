@@ -20,7 +20,7 @@ export function createInvoiceDueDefaultApi(baseUrl: string): InvoiceDueDefaultAp
   }
 }
 
-export const invoiceDueDefaultApi: InvoiceDueDefaultApi | null = API_URL ? createInvoiceDueDefaultApi(API_URL) : null
+export const invoiceDueDefaultApi: InvoiceDueDefaultApi | null = API_URL ? /* @__PURE__ */ createInvoiceDueDefaultApi(API_URL) : null
 
 /** The buyer a new invoice starts with, read from
  *  `GET /invoices/default-buyer`: the VAT number and national address on the
@@ -37,4 +37,4 @@ export function createInvoiceBuyerDefaultApi(baseUrl: string): InvoiceBuyerDefau
   }
 }
 
-export const invoiceBuyerDefaultApi: InvoiceBuyerDefaultApi | null = API_URL ? createInvoiceBuyerDefaultApi(API_URL) : null
+export const invoiceBuyerDefaultApi: InvoiceBuyerDefaultApi | null = API_URL ? /* @__PURE__ */ createInvoiceBuyerDefaultApi(API_URL) : null

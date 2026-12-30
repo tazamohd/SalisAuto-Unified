@@ -5,10 +5,15 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import postgres from 'postgres'
 import { ulid } from 'ulid'
+import { PARTS_FLOW_MESSAGES } from '@salis/contract'
 import type { EstimateVersion, GoodsReceipt, PartsCustomerOffer, PartsRequest, SupplierReturn, ThreeWayMatch } from '@salis/contract'
 import { insertUser, presetOrgDecisions, principalId, startHarness, SEED, type Harness } from './harness'
 import { recordBefore } from './stage-records'
+import { eq } from 'drizzle-orm'
+import { jobCards } from '../src/db/schema'
 import { withTenant, type Principal } from '../src/db/tenant'
+import { billableDraftLines } from '../src/services/jobcore/billable'
+import { retailPayerStrategy } from '../src/services/jobcore/retail'
 
 let harness: Harness
 let admin: ReturnType<typeof postgres>
@@ -286,6 +291,222 @@ describe('damaged on arrival: expected credit note and the 3-way match', () => {
     const billC = await billFor(jobC.purchaseOrderId, SUPPLIER.s1)
     const over = (await send('POST', `/parts/supplier-bills/${billC}/lines`, accountant, { lines: [{ purchaseOrderLineId: grnC.lines[0]!.purchaseOrderLineId, qty: 3, unitHalalas: 10_000 }] })).json() as ThreeWayMatch
     expect(over.lines[0]).toMatchObject({ qtyMismatch: true, status: 'mismatch' })
+  })
+})
+
+describe('the 3-way match over several supplier bills', () => {
+  it('a voided or deleted bill is not matched, and takes no invoice lines', async () => {
+    const { purchaseOrderId } = await approveAndOrder(await newJob(), 2, 10_000)
+    const lineId = (await receive(purchaseOrderId, 2, 0)).lines[0]!.purchaseOrderLineId
+    const accountant = await harness.token('accountant')
+    const record = async (billId: string, qty: number, unitHalalas: number) =>
+      send('POST', `/parts/supplier-bills/${billId}/lines`, accountant, { lines: [{ purchaseOrderLineId: lineId, qty, unitHalalas }] })
+    const match = async () => (await send('GET', `/parts/purchase-orders/${purchaseOrderId}/match`, parts)).json() as ThreeWayMatch
+
+    const wrong = await billFor(purchaseOrderId, SUPPLIER.s1)
+    expect(((await record(wrong, 2, 12_000)).json() as ThreeWayMatch).status).toBe('mismatch')
+    await platformSql((q) => q`update supplier_bills set status = 'void', void_reason = 'Entered twice' where id = ${wrong}`)
+    expect((await match()).lines[0]).toMatchObject({ status: 'awaiting_invoice', invoicedQty: null, invoicedUnitHalalas: null })
+
+    const right = await billFor(purchaseOrderId, SUPPLIER.s1)
+    expect(((await record(right, 2, 10_000)).json() as ThreeWayMatch).lines[0]).toMatchObject({ status: 'matched', invoicedQty: 2, invoicedUnitHalalas: 10_000 })
+    await platformSql((q) => q`update supplier_bills set deleted_at = now() where id = ${right}`)
+    expect((await match()).status).toBe('awaiting_invoice')
+
+    const voided = await billFor(purchaseOrderId, SUPPLIER.s1)
+    await platformSql((q) => q`update supplier_bills set status = 'void', void_reason = 'Entered twice' where id = ${voided}`)
+    const refused = await record(voided, 2, 10_000)
+    expect(refused.statusCode, refused.body).toBe(409)
+    expect((refused.json() as { error: { messages: unknown } }).error.messages).toEqual(PARTS_FLOW_MESSAGES.billVoid)
+    const [n] = await platformSql((q) => q`select count(*)::int as n from supplier_invoice_lines where supplier_bill_id = ${voided}`)
+    expect(n!.n).toBe(0)
+  })
+
+  it.each([
+    ['below', 9_000],
+    ['above', 11_000],
+  ])('two invoices for one line, one of them %s the ordered price, is a price mismatch', async (_side, other) => {
+    const { purchaseOrderId } = await approveAndOrder(await newJob(), 2, 10_000)
+    const lineId = (await receive(purchaseOrderId, 2, 0)).lines[0]!.purchaseOrderLineId
+    const accountant = await harness.token('accountant')
+    let last: ThreeWayMatch | undefined
+    for (const unitHalalas of [10_000, other]) {
+      const res = await send('POST', `/parts/supplier-bills/${await billFor(purchaseOrderId, SUPPLIER.s1)}/lines`, accountant, {
+        lines: [{ purchaseOrderLineId: lineId, qty: 1, unitHalalas }],
+      })
+      expect(res.statusCode, res.body).toBe(201)
+      last = res.json() as ThreeWayMatch
+    }
+    expect(last!.lines[0]).toMatchObject({ status: 'mismatch', qtyMismatch: false, priceMismatch: true, invoicedQty: 2, invoicedUnitHalalas: other })
+  })
+})
+
+describe('a returned part is not billed', () => {
+  const estimateOf = async (jobId: string) => {
+    const [row] = await platformSql((q) => q`
+      select id, status, subtotal_halalas::int as subtotal, tax_halalas::int as tax, total_halalas::int as total
+        from estimates where job_card_id = ${jobId} and deleted_at is null`)
+    return row as unknown as { id: string; status: string; subtotal: number; tax: number; total: number }
+  }
+  const drafts = async (jobId: string) =>
+    withTenant(harness.handle.db, { userId: principalId('owner'), orgId: SEED.orgId, branchId: SEED.mainBranchId, role: 'owner', scope: 'org' } as Principal, async (tx) => {
+      const [job] = await tx.select().from(jobCards).where(eq(jobCards.id, jobId))
+      const [invoice] = await retailPayerStrategy.invoicesOnRelease({ tx, principal: null as never, job: job!, meta: {} })
+      return { b2c: invoice, shared: await billableDraftLines(tx, jobId) }
+    })
+  const requestStock = async (jobId: string, description: string): Promise<{ request: PartsRequest; versionId: string }> => {
+    const request = await newRequest(jobId, [{ partSku: SKU.stock, qty: 1, description }])
+    expect((await send('POST', `/parts/requests/${request.id}/send`, parts)).statusCode).toBe(200)
+    const res = await send('POST', `/parts/requests/${request.id}/decision`, manager, { decision: 'approve' })
+    expect(res.statusCode, res.body).toBe(200)
+    return { request, versionId: (res.json() as { estimateVersionId: string }).estimateVersionId }
+  }
+  const issue = async (lineId: string, source: 'reserved' | 'receipt') => {
+    const res = await send('POST', '/parts/issue', parts, { lineId, source, technicianId })
+    expect(res.statusCode, res.body).toBe(200)
+  }
+  const giveBack = async (lineId: string, destination: 'stock' | 'supplier') => {
+    const res = await send('POST', `/parts/lines/${lineId}/return`, parts, { destination, reason: 'Not needed' })
+    expect(res.statusCode, res.body).toBe(200)
+  }
+  const approveVersion = async (versionId: string, estimateId: string) => {
+    expect((await send('POST', `/estimate-versions/${versionId}/send`, owner)).statusCode).toBe(200)
+    const version = (await versionsOf(estimateId)).find((v) => v.id === versionId)!
+    const res = await send('POST', `/estimate-versions/${versionId}/decisions`, manager, {
+      decisions: version.lines.map((l) => ({ lineId: l.id, decision: 'approved' })),
+    })
+    expect(res.statusCode, res.body).toBe(200)
+  }
+
+  it('a part returned to stock or to its supplier leaves the drafts, the estimate total and the invoice; the payer’s decision stays', async () => {
+    const jobId = await newJob()
+    /* Two requests on an undecided estimate: the first one's line is carried
+     * onto the version the second one creates, and still follows its part. */
+    const first = await requestStock(jobId, 'Oil filter')
+    await presetOrgDecisions(harness.env, { 'inventory.partsMarkupBps': 2_500 })
+    let bought = await newRequest(jobId, [{ partSku: SKU.a, qty: 1 }])
+    bought = await quoteAndPick(bought, SKU.a, [{ supplierId: SUPPLIER.s1, partKind: 'oem', unitCostHalalas: 20_000, etaDays: 2 }], 0)
+    expect((await send('POST', `/parts/requests/${bought.id}/send`, parts)).statusCode).toBe(200)
+    const approved = await send('POST', `/parts/requests/${bought.id}/decision`, manager, { decision: 'approve' })
+    expect(approved.statusCode, approved.body).toBe(200)
+    const { id: estimateId } = await estimateOf(jobId)
+    const versionId = (approved.json() as { estimateVersionId: string }).estimateVersionId
+    await approveVersion(versionId, estimateId)
+    expect((await send('PATCH', `/estimates/${estimateId}`, owner, { status: 'sent' })).statusCode).toBe(200)
+    expect((await send('POST', `/estimates/${estimateId}/approve`, manager, {})).statusCode).toBe(200)
+
+    const po = await send('POST', `/parts/requests/${bought.id}/purchase-orders`, parts)
+    expect(po.statusCode, po.body).toBe(201)
+    const purchaseOrderId = (po.json() as { rows: { id: string }[] }).rows[0]!.id
+    expect((await send('POST', `/procurement/purchase-orders/${purchaseOrderId}/approve`, owner, {})).statusCode).toBe(200)
+    await receive(purchaseOrderId, 1, 0)
+    await issue(first.request.lines[0]!.id, 'reserved')
+    await issue(lineOf(bought, SKU.a).id, 'receipt')
+    // 100.00 inspection + 130.00 filter + 250.00 disc
+    expect(await estimateOf(jobId)).toMatchObject({ subtotal: 48_000, tax: 7_200, total: 55_200 })
+    expect((await drafts(jobId)).shared.map((l) => l.unitHalalas)).toEqual([10_000, 13_000, 25_000])
+
+    await giveBack(first.request.lines[0]!.id, 'stock')
+    expect(await estimateOf(jobId)).toMatchObject({ subtotal: 35_000, tax: 5_250, total: 40_250 })
+    expect((await drafts(jobId)).shared.map((l) => l.unitHalalas)).toEqual([10_000, 25_000])
+
+    await giveBack(lineOf(bought, SKU.a).id, 'supplier')
+    expect(await estimateOf(jobId)).toMatchObject({ subtotal: 10_000, tax: 1_500, total: 11_500 })
+    const { b2c, shared } = await drafts(jobId)
+    expect(shared.map((l) => l.unitHalalas)).toEqual([10_000])
+    expect(b2c!.totals).toEqual({ subtotalHalalas: 10_000, vatHalalas: 1_500, totalHalalas: 11_500 })
+
+    const version = (await versionsOf(estimateId)).find((v) => v.id === versionId)!
+    expect(version.status).toBe('decided')
+    expect(version.lines.map((l) => l.decision)).toEqual(['approved', 'approved', 'approved'])
+
+    await platformSql((q) => q`update job_cards set stage = 'delivery' where id = ${jobId}`)
+    const invoice = await send('POST', `/estimates/${estimateId}/invoice`, owner, { dueDate: '2031-12-31' })
+    expect(invoice.statusCode, invoice.body).toBe(201)
+    const billed = await platformSql((q) => q`
+      select il.unit_price_halalas::int as unit, i.total_halalas::int as total
+        from invoice_lines il join invoices i on i.id = il.invoice_id where i.estimate_id = ${estimateId}`)
+    expect(billed.map((l) => [l.unit, l.total])).toEqual([[10_000, 11_500]])
+  })
+
+  it('a part returned after the invoice was issued leaves that invoice as it is', async () => {
+    const jobId = await newJob()
+    const { request, versionId } = await requestStock(jobId, 'Oil filter')
+    const { id: estimateId } = await estimateOf(jobId)
+    await approveVersion(versionId, estimateId)
+    expect((await send('PATCH', `/estimates/${estimateId}`, owner, { status: 'sent' })).statusCode).toBe(200)
+    expect((await send('POST', `/estimates/${estimateId}/approve`, manager, {})).statusCode).toBe(200)
+    await issue(request.lines[0]!.id, 'reserved')
+    await platformSql((q) => q`update job_cards set stage = 'delivery' where id = ${jobId}`)
+    const invoice = await send('POST', `/estimates/${estimateId}/invoice`, owner, { dueDate: '2031-12-31' })
+    expect(invoice.statusCode, invoice.body).toBe(201)
+    const issued = await send('POST', `/invoices/${(invoice.json() as { _id: string })._id}/issue`, owner, {})
+    expect(issued.statusCode, issued.body).toBe(200)
+    const read = () => platformSql((q) => q`
+      select i.version, i.status, i.total_halalas::int as total, (select count(*)::int from invoice_lines l where l.invoice_id = i.id and l.deleted_at is null) as lines
+        from invoices i where i.estimate_id = ${estimateId}`)
+    const before = [...(await read())]
+    expect(before[0]).toMatchObject({ status: 'unpaid', total: 26_450, lines: 2 })
+    await giveBack(request.lines[0]!.id, 'stock')
+    expect([...(await read())]).toEqual(before)
+  })
+
+  it('a part returned before a later request stays off the estimate when its line is carried onto the new version', async () => {
+    const jobId = await newJob()
+    const first = await requestStock(jobId, 'Oil filter')
+    await issue(first.request.lines[0]!.id, 'reserved')
+    await giveBack(first.request.lines[0]!.id, 'stock')
+    expect(await estimateOf(jobId)).toMatchObject({ subtotal: 10_000, total: 11_500 })
+    await requestStock(jobId, 'Second filter')
+    // 100.00 inspection + 130.00 second filter; the returned one is carried but not counted
+    expect(await estimateOf(jobId)).toMatchObject({ subtotal: 23_000, tax: 3_450, total: 26_450 })
+  })
+
+  it('refuses a return while a release draft is open, then bills without the part once the draft is cancelled', async () => {
+    const jobId = await newJob()
+    const { request, versionId } = await requestStock(jobId, 'Oil filter')
+    const { id: estimateId } = await estimateOf(jobId)
+    await approveVersion(versionId, estimateId)
+    const lineId = request.lines[0]!.id
+    await issue(lineId, 'reserved')
+    const raise = async () => {
+      const res = await send('POST', `/billing/jobs/${jobId}/invoices`, owner)
+      expect(res.statusCode, res.body).toBe(201)
+      const [row] = await platformSql((q) => q`
+        select id, code, estimate_id, total_halalas::int as total from invoices where job_card_id = ${jobId} and status = 'draft'`)
+      return row as unknown as { id: string; code: string; estimate_id: string | null; total: number }
+    }
+    const draft = await raise()
+    expect(draft).toMatchObject({ estimate_id: null, total: 26_450 })
+    const onHand = async () => Number((await platformSql((q) => q`select on_hand from parts where sku = ${SKU.stock}`))[0]!.on_hand)
+    const stockBefore = await onHand()
+
+    const refused = await send('POST', `/parts/lines/${lineId}/return`, parts, { destination: 'stock', reason: 'Not needed' })
+    expect(refused.statusCode, refused.body).toBe(409)
+    const m = PARTS_FLOW_MESSAGES.draftInvoiceOpen
+    expect((refused.json() as { error: { messages: unknown } }).error.messages).toEqual({
+      en: m.en.replace('{code}', draft.code),
+      ar: m.ar.replace('{code}', draft.code),
+    })
+    expect(lineOf((await send('GET', `/parts/requests/${request.id}`, parts)).json() as PartsRequest, SKU.stock).state).toBe('issued')
+    expect(await onHand()).toBe(stockBefore)
+
+    const cancelled = await send('PATCH', `/invoices/${draft.id}`, owner, { status: 'cancelled' })
+    expect(cancelled.statusCode, cancelled.body).toBe(200)
+    await giveBack(lineId, 'stock')
+    expect((await raise()).total).toBe(11_500)
+  })
+
+  it('a returned part is not asked for as work to tick off', async () => {
+    const jobId = await newJob()
+    const { request, versionId } = await requestStock(jobId, 'Oil filter')
+    await approveVersion(versionId, (await estimateOf(jobId)).id)
+    await issue(request.lines[0]!.id, 'reserved')
+    const rows = async () =>
+      ((await send('GET', `/jobs/${jobId}/work-lines`, owner)).json() as { rows: { description: string }[] }).rows.map((r) => r.description)
+    expect(await rows()).toEqual(['Inspection', 'Oil filter'])
+    await giveBack(request.lines[0]!.id, 'stock')
+    expect(await rows()).toEqual(['Inspection'])
   })
 })
 

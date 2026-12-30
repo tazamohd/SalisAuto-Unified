@@ -13,6 +13,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import postgres from 'postgres'
 import { ulid } from 'ulid'
+import { PARTS_FLOW_MESSAGES } from '@salis/contract'
 import type { EstimateVersion, GoodsReceipt, PartsCustomerOffer, PartsRequest, SupplierReturn, ThreeWayMatch } from '@salis/contract'
 import { insertUser, presetOrgDecisions, principalId, startHarness, SEED, type Harness } from './harness'
 import { recordBefore } from './stage-records'
@@ -417,6 +418,11 @@ describe('parts flow — request to issue', () => {
 
     const aLine = lineOf(request, SKU.a)
     expect((await send('POST', '/parts/issue', parts, { lineId: aLine.id, source: 'reserved', technicianId })).statusCode).toBe(422)
+    /* Received in full: there is no replacement to wait for. */
+    const noWait = await send('POST', '/parts/issue', parts, { lineId: aLine.id, source: 'waiting_replacement', technicianId })
+    expect(noWait.statusCode, noWait.body).toBe(422)
+    expect((noWait.json() as { error: { messages: unknown } }).error.messages).toEqual(PARTS_FLOW_MESSAGES.receivedNoReplacement)
+    expect(lineOf((await send('GET', `/parts/requests/${request.id}`, parts)).json() as PartsRequest, SKU.a).state).toBe('received')
     const fromReceipt = await send('POST', '/parts/issue', parts, { lineId: aLine.id, source: 'receipt', technicianId })
     expect(fromReceipt.statusCode, fromReceipt.body).toBe(200)
     expect(lineOf(fromReceipt.json() as PartsRequest, SKU.a).state).toBe('issued')

@@ -52,4 +52,4 @@ export function createZatcaAdminApi(base: string): ZatcaAdminApi {
   }
 }
 
-export const zatcaAdminApi: ZatcaAdminApi | null = API_URL ? createZatcaAdminApi(API_URL) : null
+export const zatcaAdminApi: ZatcaAdminApi | null = API_URL ? /* @__PURE__ */ createZatcaAdminApi(API_URL) : null

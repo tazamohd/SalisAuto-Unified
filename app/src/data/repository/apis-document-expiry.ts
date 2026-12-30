@@ -163,4 +163,4 @@ export function createExpiryApi(baseUrl: string): ExpiryApi {
   }
 }
 
-export const documentExpiryApi: ExpiryApi | null = API_URL ? createExpiryApi(API_URL) : null
+export const documentExpiryApi: ExpiryApi | null = API_URL ? /* @__PURE__ */ createExpiryApi(API_URL) : null

@@ -387,6 +387,27 @@ describe('P3 · Receive, issue & returns', () => {
     expect(screen.getByText(/The supplier invoice is never edited/)).toBeInTheDocument()
   })
 
+  it('offers to record a replacement wait only while a line is still missing units', async () => {
+    api.match.mockResolvedValue(matchOf('awaiting_invoice'))
+    const [first] = request().lines
+    api.getRequest.mockResolvedValue(
+      request({
+        lines: [
+          { ...first, id: ID(61), description: 'Fully received part', state: 'received' },
+          { ...first, id: ID(62), description: 'Part still on order', state: 'ordered' },
+        ],
+      }),
+    )
+    renderScreen(PartsReceiving, { role: 'parts', route: `${route}&request=${ID(1)}` })
+
+    const list = await screen.findByRole('list', { name: 'Parts to issue' })
+    const [received, ordered] = within(list).getAllByRole('listitem')
+    expect(within(received!).getByRole('button', { name: 'Issue' })).toBeInTheDocument()
+    expect(received).not.toHaveTextContent('Waiting for replacement')
+    expect(within(received!).queryByRole('button', { name: 'Record waiting' })).not.toBeInTheDocument()
+    expect(within(ordered!).getByRole('button', { name: 'Record waiting' })).toBeInTheDocument()
+  })
+
   it('renders in Arabic with the mockup’s section names', async () => {
     api.match.mockResolvedValue(matchOf('mismatch'))
     renderScreen(PartsReceiving, { role: 'parts', language: 'ar', route })

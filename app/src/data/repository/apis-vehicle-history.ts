@@ -39,5 +39,5 @@ export function createSharedVehicleHistoryApi(baseUrl: string): SharedVehicleHis
 }
 
 export const sharedVehicleHistoryApi: SharedVehicleHistoryApi | null = API_URL
-  ? createSharedVehicleHistoryApi(API_URL)
+  ? /* @__PURE__ */ createSharedVehicleHistoryApi(API_URL)
   : null

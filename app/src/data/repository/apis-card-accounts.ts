@@ -73,4 +73,4 @@ export function createCardAccountsApi(baseUrl: string): CardAccountsApi {
   }
 }
 
-export const cardAccountsApi: CardAccountsApi | null = API_URL ? createCardAccountsApi(API_URL) : null
+export const cardAccountsApi: CardAccountsApi | null = API_URL ? /* @__PURE__ */ createCardAccountsApi(API_URL) : null

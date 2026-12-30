@@ -101,7 +101,7 @@ export function createVinApi(baseUrl: string): VinApi {
   }
 }
 
-export const vinApi: VinApi | null = API_URL ? createVinApi(API_URL) : null
+export const vinApi: VinApi | null = API_URL ? /* @__PURE__ */ createVinApi(API_URL) : null
 
 /** `POST /appointments/:id/job-card` (DF-007): a kept booking becomes a job
  *  card. The server copies the customer, the vehicle and the booked
@@ -273,7 +273,7 @@ export function createAppointmentsApi(baseUrl: string): AppointmentsApi {
   }
 }
 
-export const appointmentsApi: AppointmentsApi | null = API_URL ? createAppointmentsApi(API_URL) : null
+export const appointmentsApi: AppointmentsApi | null = API_URL ? /* @__PURE__ */ createAppointmentsApi(API_URL) : null
 
 /* ------------------------------------------------------- public plane */
 
@@ -352,7 +352,7 @@ export function createPublicApi(baseUrl: string): PublicApi {
   }
 }
 
-export const publicApi: PublicApi | null = API_URL ? createPublicApi(API_URL) : null
+export const publicApi: PublicApi | null = API_URL ? /* @__PURE__ */ createPublicApi(API_URL) : null
 
 export type TowRequestStatus = 'requested' | 'dispatched' | 'en_route' | 'arrived' | 'towing' | 'delivered' | 'cancelled'
 
@@ -459,7 +459,7 @@ export function createTowingApi(baseUrl: string): TowingApi {
   }
 }
 
-export const towingApi: TowingApi | null = API_URL ? createTowingApi(API_URL) : null
+export const towingApi: TowingApi | null = API_URL ? /* @__PURE__ */ createTowingApi(API_URL) : null
 
 export type VehicleHealthBand = 'critical' | 'attention' | 'watch' | 'good' | 'unknown'
 
@@ -504,7 +504,7 @@ export function createVehicleHealthApi(baseUrl: string): VehicleHealthApi {
   }
 }
 
-export const vehicleHealthApi: VehicleHealthApi | null = API_URL ? createVehicleHealthApi(API_URL) : null
+export const vehicleHealthApi: VehicleHealthApi | null = API_URL ? /* @__PURE__ */ createVehicleHealthApi(API_URL) : null
 
 /** `GET /diagnostics/hub-summary`. Live and mock readings are separate counts
  *  on purpose; `onlineTracked` is false because nothing observes a device's
@@ -537,7 +537,7 @@ export function createDiagnosticsHubApi(baseUrl: string): DiagnosticsHubApi {
   }
 }
 
-export const diagnosticsHubApi: DiagnosticsHubApi | null = API_URL ? createDiagnosticsHubApi(API_URL) : null
+export const diagnosticsHubApi: DiagnosticsHubApi | null = API_URL ? /* @__PURE__ */ createDiagnosticsHubApi(API_URL) : null
 
 /** One walkthrough clip (`GET /estimate-videos`). `url` is the authenticated
  *  byte route relative to the API root; the storage key never reaches here. */
@@ -619,7 +619,7 @@ export function createVideoEstimatesApi(baseUrl: string): VideoEstimatesApi {
   }
 }
 
-export const videoEstimatesApi: VideoEstimatesApi | null = API_URL ? createVideoEstimatesApi(API_URL) : null
+export const videoEstimatesApi: VideoEstimatesApi | null = API_URL ? /* @__PURE__ */ createVideoEstimatesApi(API_URL) : null
 
 /** `GET /integrations/oem-subscriptions/summary`. Every figure is counted
  *  over the tools that record it, and is null when none does. */
@@ -673,7 +673,7 @@ export function createOemSubscriptionsApi(baseUrl: string): OemSubscriptionsApi 
   }
 }
 
-export const oemSubscriptionsApi: OemSubscriptionsApi | null = API_URL ? createOemSubscriptionsApi(API_URL) : null
+export const oemSubscriptionsApi: OemSubscriptionsApi | null = API_URL ? /* @__PURE__ */ createOemSubscriptionsApi(API_URL) : null
 
 /* ── BLK-013 wave 2 · pack AH2 — admin remainder: its own file for the same
  * 1,000-line budget. The names are unchanged for every importer. ── */

@@ -123,5 +123,5 @@ export function createDocumentVerificationApi(baseUrl: string): DocumentVerifica
  *  documents exist or whether an official source is reachable — and a panel
  *  that invented either would be exactly the fabrication this seam refuses. */
 export const documentVerificationApi: DocumentVerificationApi | null = API_URL
-  ? createDocumentVerificationApi(API_URL)
+  ? /* @__PURE__ */ createDocumentVerificationApi(API_URL)
   : null

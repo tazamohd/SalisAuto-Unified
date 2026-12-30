@@ -93,5 +93,5 @@ export function createWaitingRoomBoardApi(baseUrl: string): WaitingRoomBoardApi 
   }
 }
 
-export const workshopFloorApi: WorkshopFloorApi | null = API_URL ? createWorkshopFloorApi(API_URL) : null
-export const waitingRoomBoardApi: WaitingRoomBoardApi | null = API_URL ? createWaitingRoomBoardApi(API_URL) : null
+export const workshopFloorApi: WorkshopFloorApi | null = API_URL ? /* @__PURE__ */ createWorkshopFloorApi(API_URL) : null
+export const waitingRoomBoardApi: WaitingRoomBoardApi | null = API_URL ? /* @__PURE__ */ createWaitingRoomBoardApi(API_URL) : null

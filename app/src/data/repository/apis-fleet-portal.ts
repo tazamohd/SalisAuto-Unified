@@ -36,4 +36,4 @@ export function createFleetPortalApi(baseUrl: string): FleetPortalApi {
   }
 }
 
-export const fleetPortalApi: FleetPortalApi | null = API_URL ? createFleetPortalApi(API_URL) : null
+export const fleetPortalApi: FleetPortalApi | null = API_URL ? /* @__PURE__ */ createFleetPortalApi(API_URL) : null

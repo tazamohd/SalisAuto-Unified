@@ -58,4 +58,4 @@ export function createPortalInboxApi(baseUrl: string): PortalInboxApi {
   }
 }
 
-export const portalInboxApi: PortalInboxApi | null = API_URL ? createPortalInboxApi(API_URL) : null
+export const portalInboxApi: PortalInboxApi | null = API_URL ? /* @__PURE__ */ createPortalInboxApi(API_URL) : null

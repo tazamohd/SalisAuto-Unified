@@ -39,4 +39,4 @@ export function createCampaignsApi(baseUrl: string): CampaignsApi {
   }
 }
 
-export const campaignsApi: CampaignsApi | null = API_URL ? createCampaignsApi(API_URL) : null
+export const campaignsApi: CampaignsApi | null = API_URL ? /* @__PURE__ */ createCampaignsApi(API_URL) : null

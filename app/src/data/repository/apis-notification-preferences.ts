@@ -48,5 +48,5 @@ export function createNotificationPreferencesApi(baseUrl: string): NotificationP
 }
 
 export const notificationPreferencesApi: NotificationPreferencesApi | null = API_URL
-  ? createNotificationPreferencesApi(API_URL)
+  ? /* @__PURE__ */ createNotificationPreferencesApi(API_URL)
   : null

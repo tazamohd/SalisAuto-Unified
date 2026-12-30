@@ -156,4 +156,4 @@ export function createPartsCatalogApi(baseUrl: string): PartsCatalogApi {
   }
 }
 
-export const partsCatalogApi: PartsCatalogApi | null = API_URL ? createPartsCatalogApi(API_URL) : null
+export const partsCatalogApi: PartsCatalogApi | null = API_URL ? /* @__PURE__ */ createPartsCatalogApi(API_URL) : null

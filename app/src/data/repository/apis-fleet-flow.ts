@@ -184,4 +184,4 @@ export function createFleetFlowApi(baseUrl: string): FleetFlowApi {
   }
 }
 
-export const fleetFlowApi: FleetFlowApi | null = API_URL ? createFleetFlowApi(API_URL) : null
+export const fleetFlowApi: FleetFlowApi | null = API_URL ? /* @__PURE__ */ createFleetFlowApi(API_URL) : null

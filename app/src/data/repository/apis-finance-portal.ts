@@ -169,7 +169,7 @@ export function createFinanceStatementsApi(baseUrl: string): FinanceStatementsAp
   }
 }
 
-export const financeStatements: FinanceStatementsApi | null = API_URL ? createFinanceStatementsApi(API_URL) : null
+export const financeStatements: FinanceStatementsApi | null = API_URL ? /* @__PURE__ */ createFinanceStatementsApi(API_URL) : null
 
 /* ----------------------------------------------------------------- budgets */
 
@@ -251,7 +251,7 @@ export function createBudgetsApi(baseUrl: string): BudgetsApi {
   }
 }
 
-export const budgetsApi: BudgetsApi | null = API_URL ? createBudgetsApi(API_URL) : null
+export const budgetsApi: BudgetsApi | null = API_URL ? /* @__PURE__ */ createBudgetsApi(API_URL) : null
 
 /* ----------------------------------------------------------- sales targets */
 
@@ -319,7 +319,7 @@ export function createSalesTargetsApi(baseUrl: string): SalesTargetsApi {
   }
 }
 
-export const salesTargetsApi: SalesTargetsApi | null = API_URL ? createSalesTargetsApi(API_URL) : null
+export const salesTargetsApi: SalesTargetsApi | null = API_URL ? /* @__PURE__ */ createSalesTargetsApi(API_URL) : null
 
 /* ---------------------------------------------------------- BI aggregates */
 
@@ -554,7 +554,7 @@ export function createBiReportsApi(baseUrl: string): BiReportsApi {
   }
 }
 
-export const biReports: BiReportsApi | null = API_URL ? createBiReportsApi(API_URL) : null
+export const biReports: BiReportsApi | null = API_URL ? /* @__PURE__ */ createBiReportsApi(API_URL) : null
 
 /* ------------------------------------------------------------------ portals */
 
@@ -779,7 +779,7 @@ export function createPortalApi(baseUrl: string): PortalApi {
 /** Null on the fixtures, with no mock: a portal shows one real person's own
  *  records, and a fixture person's would be the fabrication the portal's
  *  row-level narrowing exists to rule out. */
-export const portalApi: PortalApi | null = API_URL ? createPortalApi(API_URL) : null
+export const portalApi: PortalApi | null = API_URL ? /* @__PURE__ */ createPortalApi(API_URL) : null
 
 /* ------------------------------------------ GL-05 — technician part requests */
 
@@ -816,7 +816,7 @@ export function createPartRequestsApi(baseUrl: string): PartRequestsApi {
 
 /** Null on the fixtures, with no mock: a request queue is people's real work,
  *  and a fixture one would be a queue nobody raised. */
-export const partRequestsApi: PartRequestsApi | null = API_URL ? createPartRequestsApi(API_URL) : null
+export const partRequestsApi: PartRequestsApi | null = API_URL ? /* @__PURE__ */ createPartRequestsApi(API_URL) : null
 
 /* ------------------------------------------ BLK-013 wave 2 — pack AH */
 
@@ -872,7 +872,7 @@ export function createOrgDecisionsEditorApi(baseUrl: string): OrgDecisionsEditor
   }
 }
 
-export const orgDecisionsEditor: OrgDecisionsEditorApi | null = API_URL ? createOrgDecisionsEditorApi(API_URL) : null
+export const orgDecisionsEditor: OrgDecisionsEditorApi | null = API_URL ? /* @__PURE__ */ createOrgDecisionsEditorApi(API_URL) : null
 
 /** The organization's own profile: `GET /organization` to read it, `PATCH
  *  /organization` (`admin:e`) to record its name and registration numbers. */
@@ -900,7 +900,7 @@ export function createOrganizationProfileApi(baseUrl: string): OrganizationProfi
   }
 }
 
-export const organizationProfile: OrganizationProfileApi | null = API_URL ? createOrganizationProfileApi(API_URL) : null
+export const organizationProfile: OrganizationProfileApi | null = API_URL ? /* @__PURE__ */ createOrganizationProfileApi(API_URL) : null
 
 /* ---------------------------------------------- pricing read models (AJ) */
 
@@ -995,4 +995,4 @@ export function createPredictiveApi(baseUrl: string): PredictiveApi {
 }
 
 /** Null on the fixtures, with no mock: see the interface comment above. */
-export const predictiveApi: PredictiveApi | null = API_URL ? createPredictiveApi(API_URL) : null
+export const predictiveApi: PredictiveApi | null = API_URL ? /* @__PURE__ */ createPredictiveApi(API_URL) : null

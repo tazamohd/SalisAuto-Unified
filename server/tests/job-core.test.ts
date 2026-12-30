@@ -7,7 +7,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import postgres from 'postgres'
 import { sql } from 'drizzle-orm'
 import { ulid } from 'ulid'
-import { QC_ITEM_KEYS, type EstimateVersion, type QcItemKey } from '@salis/contract'
+import { JOB_PAYER_MESSAGES, QC_ITEM_KEYS, type EstimateVersion, type QcItemKey } from '@salis/contract'
 import { insertUser, presetOrgDecisions, principalId, startHarness, SEED, type Harness } from './harness'
 import { recordBefore } from './stage-records'
 import { withTenant, type Principal } from '../src/db/tenant'
@@ -479,6 +479,104 @@ describe('who decides a fleet version', () => {
     const version = decided.json() as EstimateVersion
     expect(version.status).toBe('decided')
     expect(version.approvals).toEqual([expect.objectContaining({ channel: 'portal', userId: managerUser })])
+  })
+
+  /* The gate the other suites switch off, on as it is by default. */
+  it('with the customer-approval gate on, the payer’s own decision opens repair; a rejection, a staff decision or an open second estimate does not', async () => {
+    await presetOrgDecisions(harness.env, { 'workshop.gateCustomerApproval': true })
+    try {
+      const own = await harness.token('customer', { customerId: managerCustomer, sub: managerUser })
+      const fleetCard = async () => {
+        const card = await cardAtEstimate()
+        await platformSql((q) => q`update job_cards set customer_id = ${managerCustomer} where id = ${card.jobId}`)
+        expect((await send('PUT', `/jobs/${card.jobId}/payer`, owner, { payerType: 'fleet', payerPartnerId: fleetPartnerId })).statusCode).toBe(200)
+        return card
+      }
+      const decide = (v: EstimateVersion, token: string, decisions: ('approved' | 'rejected')[]) =>
+        send('POST', `/estimate-versions/${v.id}/decisions`, token, {
+          decisions: decisions.map((decision, i) => ({ lineId: v.lines[i]!.id, decision, ...(decision === 'rejected' ? { reason: 'Not needed' } : {}) })),
+        })
+      const expectGated = async (jobId: string) => {
+        const refused = await move(jobId, 'repair')
+        expect(refused.statusCode, refused.body).toBe(422)
+        expect(refused.json()).toMatchObject({ error: { field: 'customerApproval' } })
+        expect(await stageOf(jobId)).toBe('estimate')
+      }
+
+      const card = await fleetCard()
+      const v = await sendVersion((await newVersion(card.estimateId)).id)
+      await expectGated(card.jobId)
+      /* Part-way through is not decided. */
+      expect((await decide(v, own, ['approved'])).statusCode).toBe(200)
+      await expectGated(card.jobId)
+      const rest = await send('POST', `/estimate-versions/${v.id}/decisions`, own, {
+        decisions: v.lines.slice(1).map((l) => ({ lineId: l.id, decision: 'rejected', reason: 'Not needed' })),
+      })
+      expect((rest.json() as EstimateVersion).status).toBe('decided')
+      /* A second estimate nobody decided is still open. */
+      const second = await send('POST', '/estimates', owner, {
+        jobCardId: card.jobId,
+        customerName: 'Core fleet manager',
+        vehicleLabel: 'Nissan Patrol 2023',
+        lines: [{ description: 'Second look', kind: 'labour', qty: 1, unitPriceHalalas: 5_000 }],
+      })
+      expect(second.statusCode, second.body).toBe(201)
+      await expectGated(card.jobId)
+      await platformSql((q) => q`update estimates set status = 'rejected' where id = ${(second.json() as { _id: string })._id}`)
+      const opened = await move(card.jobId, 'repair')
+      expect(opened.statusCode, opened.body).toBe(200)
+
+      /* One fleet's approval is never another's: the payer is fixed by it. */
+      const otherPartner = ulid()
+      await platformSql((q) => q`insert into partners (id, org_id, kind, is_company, name) values (${otherPartner}, ${SEED.orgId}, 'customer', true, 'Other Fleet Co.')`)
+      const handed = await fleetCard()
+      const pay = (body: object) => send('PUT', `/jobs/${handed.jobId}/payer`, owner, body)
+      const h = await sendVersion((await newVersion(handed.estimateId)).id)
+      expect((await pay({ payerType: 'fleet', payerPartnerId: otherPartner })).statusCode).toBe(200)
+      expect((await pay({ payerType: 'fleet', payerPartnerId: fleetPartnerId })).statusCode).toBe(200)
+      expect((await decide(h, own, ['approved'])).statusCode).toBe(200)
+      for (const body of [
+        { payerType: 'fleet', payerPartnerId: otherPartner },
+        { payerType: 'insurance', payerPartnerId: fleetPartnerId },
+        { payerType: 'retail', payerPartnerId: null },
+      ]) {
+        const refused = await pay(body)
+        expect(refused.statusCode, refused.body).toBe(409)
+        expect((refused.json() as { error: { messages: unknown } }).error.messages).toEqual(JOB_PAYER_MESSAGES.payerAlreadyDecided)
+      }
+      expect((await send('GET', `/jobs/${handed.jobId}/payer`, owner)).json()).toMatchObject({ payerType: 'fleet', payerPartnerId: fleetPartnerId })
+      /* Saying the same payer again changes nothing and is not refused. */
+      expect((await pay({ payerType: 'fleet', payerPartnerId: fleetPartnerId })).statusCode).toBe(200)
+
+      const rejected = await fleetCard()
+      const r = await sendVersion((await newVersion(rejected.estimateId)).id)
+      expect((await decide(r, own, ['rejected', 'rejected', 'rejected'])).statusCode).toBe(200)
+      await expectGated(rejected.jobId)
+
+      /* The auto-approval a fleet allowed counts as the fleet's own. */
+      registerPayerStrategy({
+        ...retailPayerStrategy,
+        payerType: 'fleet',
+        async autoApproval() {
+          return { userId: LIMIT_SETTER, limitHalalas: 1_000_000 }
+        },
+      })
+      const auto = await fleetCard()
+      expect((await sendVersion((await newVersion(auto.estimateId)).id)).status).toBe('decided')
+      const autoOpened = await move(auto.jobId, 'repair')
+      expect(autoOpened.statusCode, autoOpened.body).toBe(200)
+
+      /* Retail: staff recorded the answer, so the signature is still asked
+       * for — also when the card is handed to a fleet afterwards. */
+      const retail = await cardAtEstimate()
+      await approveAll(await sendVersion((await newVersion(retail.estimateId)).id))
+      await expectGated(retail.jobId)
+      expect((await send('PUT', `/jobs/${retail.jobId}/payer`, owner, { payerType: 'fleet', payerPartnerId: fleetPartnerId })).statusCode).toBe(200)
+      await expectGated(retail.jobId)
+    } finally {
+      registerPayerStrategy({ ...retailPayerStrategy, payerType: 'fleet' })
+      await presetOrgDecisions(harness.env, { 'workshop.gateCustomerApproval': false })
+    }
   })
 })
 

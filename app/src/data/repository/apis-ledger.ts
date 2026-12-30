@@ -230,4 +230,4 @@ export function createLedgerApi(baseUrl: string): LedgerApi {
 }
 
 /** Null on the fixtures, and deliberately with no mock (see the header). */
-export const ledgerApi: LedgerApi | null = API_URL ? createLedgerApi(API_URL) : null
+export const ledgerApi: LedgerApi | null = API_URL ? /* @__PURE__ */ createLedgerApi(API_URL) : null

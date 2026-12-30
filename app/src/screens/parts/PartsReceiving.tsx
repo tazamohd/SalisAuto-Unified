@@ -677,7 +677,7 @@ function sourcesFor(line: PartsRequestLine): readonly PartsIssueSource[] {
     case 'reserved':
       return ['reserved']
     case 'received':
-      return ['receipt', 'waiting_replacement']
+      return ['receipt']
     case 'ordered':
       return ['waiting_replacement']
     case 'waiting_replacement':

@@ -80,4 +80,4 @@ export function createInsuranceFlowApi(baseUrl: string): InsuranceFlowApi {
   }
 }
 
-export const insuranceFlowApi: InsuranceFlowApi | null = API_URL ? createInsuranceFlowApi(API_URL) : null
+export const insuranceFlowApi: InsuranceFlowApi | null = API_URL ? /* @__PURE__ */ createInsuranceFlowApi(API_URL) : null

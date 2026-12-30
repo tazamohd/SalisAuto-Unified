@@ -7,9 +7,10 @@
  *  whatever principal the caller has applied to `tx`, so RLS decides what is
  *  visible exactly as it did when the queries sat in the route file.
  */
-import { and, asc, desc, eq, exists, inArray, isNotNull, isNull, ne, or, sql } from 'drizzle-orm'
+import { and, asc, desc, eq, exists, inArray, isNotNull, isNull, ne, notExists, notInArray, or, sql } from 'drizzle-orm'
 import {
   deliverySignoffs,
+  estimateApprovals,
   estimateLines,
   estimateVersions,
   estimates,
@@ -70,13 +71,74 @@ export async function countApprovedSignedEstimates(tx: Tx, jobCardId: string): P
   return Number(row?.n ?? 0)
 }
 
-/** Estimates on the card still in draft or sent. */
-export async function countOpenEstimates(tx: Tx, jobCardId: string): Promise<number> {
+/** Estimates a fleet or an insurer has decided for this card, by its own act.
+ *
+ *  Such a payer signs nothing at the counter: their approval is the decision
+ *  recorded on the estimate's base version, made in their portal or by the
+ *  limit they set (`auto`). It counts when at least one line was approved,
+ *  whole or adjusted. A backfilled version records no payer's act, a version
+ *  with any decision recorded by staff (`app`) is not the payer's own, and a
+ *  retail card never qualifies: there the shop records the customer's answer,
+ *  so the signature is still asked for. */
+export async function listPayerDecidedEstimates(tx: Tx, jobCardId: string): Promise<string[]> {
+  const approvals = (own: boolean) =>
+    tx
+      .select({ one: sql`1` })
+      .from(estimateApprovals)
+      .where(
+        and(
+          eq(estimateApprovals.versionId, estimateVersions.id),
+          own ? inArray(estimateApprovals.channel, ['portal', 'auto']) : notInArray(estimateApprovals.channel, ['portal', 'auto']),
+          isNull(estimateApprovals.deletedAt),
+        ),
+      )
+  const rows = await tx
+    .selectDistinct({ id: estimates.id })
+    .from(estimates)
+    .innerJoin(jobCards, eq(jobCards.id, estimates.jobCardId))
+    .innerJoin(estimateVersions, eq(estimateVersions.estimateId, estimates.id))
+    .where(
+      and(
+        eq(estimates.jobCardId, jobCardId),
+        inArray(jobCards.payerType, ['fleet', 'insurance']),
+        inArray(estimates.status, ['draft', 'sent', 'approved']),
+        isNull(estimates.deletedAt),
+        eq(estimateVersions.supplementary, false),
+        eq(estimateVersions.backfilled, false),
+        eq(estimateVersions.status, 'decided'),
+        isNull(estimateVersions.deletedAt),
+        exists(approvals(true)),
+        notExists(approvals(false)),
+        exists(
+          tx
+            .select({ one: sql`1` })
+            .from(estimateLines)
+            .where(
+              and(
+                eq(estimateLines.versionId, estimateVersions.id),
+                inArray(estimateLines.payerDecision, ['approved', 'adjusted']),
+                eq(estimateLines.isRework, false),
+                isNull(estimateLines.deletedAt),
+              ),
+            ),
+        ),
+      ),
+    )
+  return rows.map((r) => r.id)
+}
+
+/** Estimates on the card still in draft or sent, leaving out `decided` ones. */
+export async function countOpenEstimates(tx: Tx, jobCardId: string, decided: readonly string[] = []): Promise<number> {
   const [open] = await tx
     .select({ n: count })
     .from(estimates)
     .where(
-      and(eq(estimates.jobCardId, jobCardId), inArray(estimates.status, ['draft', 'sent']), isNull(estimates.deletedAt)),
+      and(
+        eq(estimates.jobCardId, jobCardId),
+        inArray(estimates.status, ['draft', 'sent']),
+        isNull(estimates.deletedAt),
+        decided.length > 0 ? notInArray(estimates.id, [...decided]) : undefined,
+      ),
     )
   return Number(open?.n ?? 0)
 }

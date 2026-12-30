@@ -37,6 +37,7 @@ import { jobInvoiceSettlement } from '../../services/invoice-settlement'
 import * as repo from './stage-gates.repository'
 import type { CheckInIntakeColumns, JobRow } from './stage-gates.repository'
 import { evaluateReleaseGate, latestQcRoundDecision, startWorkChecks } from '../../services/jobcore/release-gate'
+import { returnedPartLineIds } from '../../services/jobcore/returned-parts'
 
 /** Request facts for the audit trail; empty when no request is behind the call. */
 export type AuditMeta = Partial<RequestMeta>
@@ -62,7 +63,10 @@ export const STATUS_FOR_STAGE: Partial<Record<JobStage, string>> = {
  *  (`routes/job-work-lines.ts`) and what the repair → qc gate counts (D-216),
  *  so the checklist and the gate agree. */
 export async function approvedWorkLines(tx: Tx, jobCardId: string): Promise<JobWorkLine[]> {
-  const rows = await repo.listApprovedWorkLines(tx, jobCardId)
+  const approved = await repo.listApprovedWorkLines(tx, jobCardId)
+  /* A part that was returned was never fitted: nobody is asked to tick it. */
+  const returned = await returnedPartLineIds(tx, approved.map((row) => row.lineId))
+  const rows = approved.filter((row) => !returned.has(row.lineId))
   return rows.map((row) => ({
     lineId: row.lineId,
     estimateId: row.estimateId,
@@ -138,8 +142,11 @@ export async function stageGateFacts(
   }
 
   if (from === 'estimate' && to === 'repair') {
-    facts.approvedAndSigned = (await repo.countApprovedSignedEstimates(tx, jobCardId)) > 0
-    facts.openEstimates = await repo.countOpenEstimates(tx, jobCardId)
+    /* A fleet or insurer approves in its own portal, not with a signature at
+     * the counter; the decided base version is both. */
+    const decided = await repo.listPayerDecidedEstimates(tx, jobCardId)
+    facts.approvedAndSigned = decided.length > 0 || (await repo.countApprovedSignedEstimates(tx, jobCardId)) > 0
+    facts.openEstimates = await repo.countOpenEstimates(tx, jobCardId, decided)
   }
 
   if (from === 'repair' && to === 'qc') {

@@ -446,6 +446,10 @@ export const PARTS_FLOW_MESSAGES = {
   },
   billNotFound: { en: 'Supplier bill not found.', ar: 'فاتورة المورد غير موجودة.' },
   billNoPo: { en: 'This supplier bill names no purchase order to match.', ar: 'لا تذكر فاتورة المورد هذه أمر شراء للمطابقة.' },
+  billVoid: {
+    en: 'This supplier bill has been voided. Record the invoice lines on a live bill.',
+    ar: 'أُلغيت فاتورة المورد هذه. سجّل بنود الفاتورة على فاتورة سارية.',
+  },
   billAlreadyHasLines: {
     en: 'This supplier invoice already has its lines. A supplier invoice is never edited; a correction is the supplier’s credit note.',
     ar: 'لفاتورة المورد هذه بنودها بالفعل. لا تُعدَّل فاتورة المورد أبدًا؛ التصحيح بإشعار دائن من المورد.',
@@ -462,6 +466,10 @@ export const PARTS_FLOW_MESSAGES = {
     en: 'Only a line bought for this job can wait for a replacement.',
     ar: 'ينتظر البديلَ البندُ المشترى لهذا العمل فقط.',
   },
+  receivedNoReplacement: {
+    en: 'This line has been received in full; issue it from its goods receipt. Only a line still missing units waits for a replacement.',
+    ar: 'استُلم هذا البند كاملًا؛ اصرفه من سند الاستلام الخاص به. ينتظر البديلَ البندُ الذي ما زالت كميته ناقصة فقط.',
+  },
   issueFromReceipt: {
     en: 'This line was not in stock when requested; issue it from its goods receipt.',
     ar: 'لم يكن هذا البند متوفرًا عند طلبه؛ اصرفه من سند الاستلام الخاص به.',
@@ -477,6 +485,10 @@ export const PARTS_FLOW_MESSAGES = {
     ar: 'المتبقي للإرجاع من الوحدات التالفة في بند الاستلام هذا {left} فقط.',
   },
   notIssued: { en: 'Only an issued part comes back unused.', ar: 'تُرجع القطعة المصروفة غير المستخدمة فقط.' },
+  draftInvoiceOpen: {
+    en: 'Draft invoice {code} already bills this job card. Cancel the draft, return the part, then raise the invoice again.',
+    ar: 'مسودة الفاتورة {code} تفوتر بطاقة العمل هذه بالفعل. ألغِ المسودة، وأرجع القطعة، ثم أصدر الفاتورة من جديد.',
+  },
   fromStockNotSupplier: {
     en: 'This part came from stock, not from a supplier order; return it to stock.',
     ar: 'جاءت هذه القطعة من المخزون لا من طلب مورد؛ أعدها إلى المخزون.',

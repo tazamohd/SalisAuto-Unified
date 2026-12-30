@@ -9,7 +9,7 @@ import { randomBytes } from 'node:crypto'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import postgres from 'postgres'
 import { ulid } from 'ulid'
-import { QC_ITEM_KEYS, type EstimateVersion } from '@salis/contract'
+import { JOB_PAYER_MESSAGES, QC_ITEM_KEYS, type EstimateVersion } from '@salis/contract'
 import { insertUser, presetOrgDecisions, principalId, startHarness, SEED, type Harness } from './harness'
 import { recordBefore } from './stage-records'
 import { withTenant, type Principal } from '../src/db/tenant'
@@ -387,6 +387,16 @@ describe('the claim, the insurer, release and settlement', () => {
   })
 
   it('repair waits for the deductible; the online rails answer 503; the desk takes it once', async () => {
+    /* The customer-approval gate on, as it is by default, from here to the end:
+     * the assessor's decision in the insurer portal is the approval, and the
+     * deductible is still asked for. */
+    await presetOrgDecisions(harness.env, { 'workshop.gateCustomerApproval': true })
+    /* The insurer's approval is not a fleet's: the payer no longer changes. */
+    const fleetPartner = ulid()
+    await platformSql((q) => q`insert into partners (id, org_id, kind, is_company, name) values (${fleetPartner}, ${SEED.orgId}, 'customer', true, 'A fleet')`)
+    const handed = await send('PUT', `/jobs/${jobId}/payer`, owner, { payerType: 'fleet', payerPartnerId: fleetPartner })
+    expect(handed.statusCode, handed.body).toBe(409)
+    expect((handed.json() as { error: { messages: unknown } }).error.messages).toEqual(JOB_PAYER_MESSAGES.payerAlreadyDecided)
     const waiting = await move(jobId, 'repair')
     expect(waiting.statusCode).toBe(422)
     expect(waiting.json()).toMatchObject({ error: { field: 'startWork.deductible_paid' } })
@@ -512,6 +522,23 @@ describe('the claim, the insurer, release and settlement', () => {
     expect(after.invoices[0]).toMatchObject({ paymentStatus: 'paid', outstandingHalalas: 0 })
     expect(after.latestRemittance.code).toBe(remittance.code)
     expect((await send('GET', '/insurance/settlement', await harness.token('technician'))).statusCode).toBe(403)
+  })
+})
+
+describe('the insurer named on the claim', () => {
+  it('cannot be swapped for another once the first has decided the estimate', async () => {
+    const { jobId, version } = await insuranceCard()
+    expect((await send('POST', `/estimate-versions/${version.id}/send`, owner)).statusCode).toBe(200)
+    /* The assessor decides through a submitted claim, which is locked from then
+     * on; this is the approval alone, standing with no claim to lock. */
+    await platformSql((q) => q`
+      insert into estimate_approvals (id, org_id, branch_id, version_id, line_ids, user_id, channel)
+      select ${ulid()}, org_id, branch_id, id, ${q.json(version.lines.map((l) => l.id))}, ${ids.assessor1}, 'portal' from estimate_versions where id = ${version.id}`)
+    const swapped = await send('PUT', `/jobs/${jobId}/insurance-claim`, accountant, claimBody(partners.i2, 0))
+    expect(swapped.statusCode, swapped.body).toBe(409)
+    expect((swapped.json() as { error: { messages: unknown } }).error.messages).toEqual(JOB_PAYER_MESSAGES.payerAlreadyDecided)
+    expect((await send('GET', `/jobs/${jobId}/payer`, owner)).json()).toMatchObject({ payerPartnerId: partners.i1 })
+    expect((await send('PUT', `/jobs/${jobId}/insurance-claim`, accountant, claimBody(partners.i1, 0))).statusCode).toBe(200)
   })
 })
 

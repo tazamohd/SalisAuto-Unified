@@ -20,4 +20,4 @@ export function createTechnicianSkillsApi(baseUrl: string): TechnicianSkillsApi 
   }
 }
 
-export const technicianSkillsApi: TechnicianSkillsApi | null = API_URL ? createTechnicianSkillsApi(API_URL) : null
+export const technicianSkillsApi: TechnicianSkillsApi | null = API_URL ? /* @__PURE__ */ createTechnicianSkillsApi(API_URL) : null

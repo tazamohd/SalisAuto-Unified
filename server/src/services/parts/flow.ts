@@ -16,7 +16,7 @@
  *  never applied: a pick is `pickQuote`, a named person's act.
  *
  *  Everything runs inside the caller's `withTenant` transaction. */
-import { and, asc, desc, eq, inArray, isNull, sql } from 'drizzle-orm'
+import { and, asc, desc, eq, inArray, isNull, ne, sql } from 'drizzle-orm'
 import { ulid } from 'ulid'
 import {
   PARTS_FLOW_MESSAGES,
@@ -63,6 +63,7 @@ import {
   estimates,
   goodsReceiptLines,
   goodsReceipts,
+  invoices,
   jobCards,
   jobPartRequests,
   orgSettings,
@@ -87,7 +88,7 @@ import { ApiError } from '../../http/errors'
 import type { RequestMeta } from '../../http/context'
 import { requireDifferentApprover } from '../../security/permissions'
 import { iso } from '../../modules/portal/portal.service'
-import { createSupplement, createVersion, reworkTargetVersion, versionsWithBase } from '../jobcore/versions'
+import { createSupplement, createVersion, reworkTargetVersion, syncEstimateTotalsOfLine, versionsWithBase } from '../jobcore/versions'
 
 type LineRow = typeof jobPartRequests.$inferSelect
 type PriceRow = typeof partsLinePrices.$inferSelect
@@ -979,6 +980,17 @@ async function toSupplement(
       .where(inArray(estimateLines.id, reworkIds))
   }
   await link(created.lines.slice(carried.length).map((l) => l.id))
+  /* A part from an earlier request keeps following its line onto the new
+   * version, so its payer decision and its return are still read from it. */
+  for (const [index, old] of (base?.lines ?? []).entries()) {
+    await tx
+      .update(jobPartRequests)
+      .set({ estimateLineId: created.lines[index]!.id, updatedBy: principal.userId })
+      .where(eq(jobPartRequests.estimateLineId, old.id))
+  }
+  /* The version was totalled before its lines were linked: a carried part that
+   * was already returned leaves the total only now. */
+  await syncEstimateTotalsOfLine(tx, created.lines[0]!.id)
   return created.id
 }
 
@@ -1207,6 +1219,7 @@ export async function recordSupplierInvoiceLines(
     .limit(1)
     .for('update')
   if (!bill) throw missing('billNotFound')
+  if (bill.status === 'void') throw refusal('billVoid', undefined, { code: 'conflict' })
   if (!bill.purchaseOrderId) throw refusal('billNoPo', 'purchaseOrderId')
   const [already] = await tx
     .select({ id: supplierInvoiceLines.id })
@@ -1249,6 +1262,8 @@ export async function recordSupplierInvoiceLines(
   return threeWayMatch(tx, bill.purchaseOrderId)
 }
 
+/** Compares each order line with what arrived and what the supplier's live
+ *  invoices ask for it. A voided or deleted bill asks for nothing. */
 export async function threeWayMatch(tx: Tx, purchaseOrderId: string): Promise<ThreeWayMatch> {
   const [order] = await tx
     .select()
@@ -1279,10 +1294,18 @@ export async function threeWayMatch(tx: Tx, purchaseOrderId: string): Promise<Th
         .select({
           lineId: supplierInvoiceLines.purchaseOrderLineId,
           qty: sql<string>`sum(${supplierInvoiceLines.qty})`,
-          unit: sql<string>`max(${supplierInvoiceLines.unitHalalas})`,
+          lowest: sql<string>`min(${supplierInvoiceLines.unitHalalas})`,
+          highest: sql<string>`max(${supplierInvoiceLines.unitHalalas})`,
         })
         .from(supplierInvoiceLines)
-        .where(inArray(supplierInvoiceLines.purchaseOrderLineId, ids))
+        .innerJoin(supplierBills, eq(supplierBills.id, supplierInvoiceLines.supplierBillId))
+        .where(
+          and(
+            inArray(supplierInvoiceLines.purchaseOrderLineId, ids),
+            ne(supplierBills.status, 'void'),
+            isNull(supplierBills.deletedAt),
+          ),
+        )
         .groupBy(supplierInvoiceLines.purchaseOrderLineId)
     : []
   const rByLine = new Map(receipts.map((r) => [r.lineId, r]))
@@ -1290,11 +1313,14 @@ export async function threeWayMatch(tx: Tx, purchaseOrderId: string): Promise<Th
   const out = lines.map((l) => {
     const r = rByLine.get(l.id)
     const i = iByLine.get(l.id)
+    const ordered = Number(l.unitPriceHalalas)
     const facts = {
-      orderedUnitHalalas: Number(l.unitPriceHalalas),
+      orderedUnitHalalas: ordered,
       receivedQty: Number(r?.received ?? 0),
       invoicedQty: i ? Number(i.qty) : null,
-      invoicedUnitHalalas: i ? Number(i.unit) : null,
+      /* Several invoices may bill one line at different prices: the one that
+       * differs from the order is the one to show and to flag. */
+      invoicedUnitHalalas: i ? Number(Number(i.highest) !== ordered ? i.highest : i.lowest) : null,
     }
     return {
       purchaseOrderLineId: l.id,
@@ -1337,7 +1363,9 @@ export async function issueLine(
   const state = stateOf(line)
 
   if (body.source === 'waiting_replacement') {
-    if (state !== 'ordered' && state !== 'received' && state !== 'waiting_replacement') {
+    /* Every unit is on the shelf for this job: there is nothing to wait for. */
+    if (state === 'received') throw refusal('receivedNoReplacement', 'source')
+    if (state !== 'ordered' && state !== 'waiting_replacement') {
       throw refusal('replacementNotBought', 'source')
     }
     await setState(tx, principal, line, { flowState: 'waiting_replacement', issuedToTechnicianId: tech.id })
@@ -1499,6 +1527,40 @@ export async function returnDamaged(
   )
 }
 
+/** Locks the line's job card and refuses while a draft invoice made from the
+ *  card itself is open. Such a draft names no estimate, so nothing would stop
+ *  it billing the part once it is issued; one raised from the estimate is held
+ *  to the estimate's total and needs no refusal here. Read as the system: the
+ *  storekeeper need not see invoices to be told one is in the way. */
+async function assertNoOpenReleaseDraft(tx: Tx, principal: Principal, lineId: string): Promise<void> {
+  const [line] = await tx
+    .select({ jobCardId: jobPartRequests.jobCardId })
+    .from(jobPartRequests)
+    .where(and(eq(jobPartRequests.id, lineId), isNull(jobPartRequests.deletedAt)))
+    .limit(1)
+  if (!line) throw missing('lineNotFound')
+  await applyTenantContext(tx, systemPrincipal(principal.orgId, 'parts-return'))
+  try {
+    await tx.select({ id: jobCards.id }).from(jobCards).where(eq(jobCards.id, line.jobCardId)).for('update')
+    const [draft] = await tx
+      .select({ code: invoices.code })
+      .from(invoices)
+      .where(
+        and(
+          eq(invoices.jobCardId, line.jobCardId),
+          eq(invoices.status, 'draft'),
+          isNull(invoices.estimateId),
+          isNull(invoices.deletedAt),
+        ),
+      )
+      .orderBy(asc(invoices.createdAt), asc(invoices.id))
+      .limit(1)
+    if (draft) throw refusal('draftInvoiceOpen', undefined, { code: 'conflict', vars: { code: draft.code } })
+  } finally {
+    await applyTenantContext(tx, principal)
+  }
+}
+
 /** An issued part that was not fitted: back on the shelf (a `return`
  *  movement), or back to its supplier with an expected credit note. */
 export async function returnLine(
@@ -1509,6 +1571,7 @@ export async function returnLine(
   stock: StockOps,
   meta: Meta,
 ): Promise<{ request: PartsRequest; supplierReturn: SupplierReturn | null }> {
+  await assertNoOpenReleaseDraft(tx, principal, lineId)
   const line = await lockLine(tx, lineId)
   if (stateOf(line) !== 'issued') throw refusal('notIssued', 'lineId')
   let supplierReturn: SupplierReturn | null = null
@@ -1547,6 +1610,9 @@ export async function returnLine(
     )
     await setState(tx, principal, line, { flowState: 'returned_to_supplier' })
   }
+  /* The payer's decision stands; the line just stops being billed. An invoice
+   * already raised is not touched: that correction is a credit note. */
+  if (line.estimateLineId) await syncEstimateTotalsOfLine(tx, line.estimateLineId)
   await writeAudit(tx, {
     actor: principal,
     action: 'movement',

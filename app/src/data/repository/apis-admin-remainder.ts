@@ -354,4 +354,4 @@ export function createAdminRemainderApi(baseUrl: string): AdminRemainderApi {
 /** Live only. Null on the fixture build: a preview, an upload, a royalty
  *  figure and a checkout all need the server, and the screens say so rather
  *  than substituting a figure. */
-export const adminRemainderApi: AdminRemainderApi | null = API_URL ? createAdminRemainderApi(API_URL) : null
+export const adminRemainderApi: AdminRemainderApi | null = API_URL ? /* @__PURE__ */ createAdminRemainderApi(API_URL) : null

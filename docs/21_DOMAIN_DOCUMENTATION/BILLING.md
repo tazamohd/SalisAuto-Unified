@@ -76,7 +76,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/billing/invoices/:id/fix-and-resubmit` | invoices:e | explicit | — | 3 |
 | POST | `/api/v1/billing/invoices/:id/short-pay` | invoices:e | explicit | — | 3 |
 | POST | `/api/v1/billing/invoices/:id/submit` | invoices:e | explicit | — | 3 |
-| POST | `/api/v1/billing/jobs/:id/invoices` | invoices:c | explicit | — | 4 |
+| POST | `/api/v1/billing/jobs/:id/invoices` | invoices:c | explicit | — | 5 |
 | GET | `/api/v1/billing/partners/:id/exposure` | invoices:v | explicit | — | 3 |
 | PUT | `/api/v1/billing/partners/:id/hold` | invoices:e | explicit | — | 4 |
 | GET | `/api/v1/billing/partners/:id/kpis` | invoices:v | explicit | — | 2 |
@@ -98,7 +98,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/debit-notes/:id/credit-notes` | invoices:e | explicit | yes | 5 |
 | POST | `/api/v1/debit-notes/:id/issue` | invoices:e | explicit | — | 7 |
 | POST | `/api/v1/debit-notes/:id/payments` | payments:c | explicit | yes | 6 |
-| POST | `/api/v1/estimates/:id/invoice` | invoices:c | explicit | yes | 20 |
+| POST | `/api/v1/estimates/:id/invoice` | invoices:c | explicit | yes | 21 |
 | GET | `/api/v1/fleet/billing` | invoices:v | explicit | — | 2 |
 | POST | `/api/v1/fleet/payment-notices/:id/allocate` | payments:c | explicit | — | 2 |
 | POST | `/api/v1/fleet/payment-notices/:id/reject` | payments:c | explicit | — | 2 |
@@ -121,7 +121,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/invoices` | invoices:? | generated | — | 31 |
 | POST | `/api/v1/invoices` | invoices:c | explicit | yes | 93 |
 | GET | `/api/v1/invoices/:id` | invoices:? | generated | — | 40 |
-| PATCH | `/api/v1/invoices/:id` | invoices:e | explicit | — | 24 |
+| PATCH | `/api/v1/invoices/:id` | invoices:e | explicit | — | 25 |
 | DELETE | `/api/v1/invoices/:id/apply-discount-code` | invoices:c | explicit | — | 2 |
 | POST | `/api/v1/invoices/:id/apply-discount-code` | invoices:c | explicit | — | 2 |
 | POST | `/api/v1/invoices/:id/checkout` | payments:c | explicit | yes | 8 |

@@ -81,7 +81,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/parts/:partId/catalog-references` | inventory:e | explicit | — | 2 |
 | DELETE | `/api/v1/parts/:partId/catalog-references/:id` | inventory:d | explicit | — | 2 |
 | POST | `/api/v1/parts/issue` | inventory:e | explicit | — | 5 |
-| POST | `/api/v1/parts/lines/:id/return` | inventory:e | explicit | — | 2 |
+| POST | `/api/v1/parts/lines/:id/return` | inventory:e | explicit | — | 3 |
 | POST | `/api/v1/parts/requests` | inventory:e | explicit | — | 5 |
 | GET | `/api/v1/predictive/pricing` | inventory:v | explicit | — | 2 |
 | GET | `/api/v1/predictive/pricing/:partId/history` | inventory:v | explicit | — | 2 |

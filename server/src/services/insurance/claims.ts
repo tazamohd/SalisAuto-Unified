@@ -75,6 +75,7 @@ import { GovAccessNotConfigured } from '../../gov/ports/document-verifier'
 import { paymentRail, type PaymentRailId } from '../../gov/ports/payment-rails'
 import { allocatePayment, paymentView, recordPartnerPayment } from '../billing'
 import { asSystem, iso, payerVisibleInvoice, refusal, today } from '../fleet/common'
+import { assertPayerMayChange } from '../jobcore/payer'
 import { decideLines, loadVersion, sendVersion } from '../jobcore/versions'
 import { claimOfJob, type ClaimRow } from './strategy'
 
@@ -309,6 +310,7 @@ export async function upsertClaim(tx: Tx, principal: Principal, jobRef: string, 
   if (!deductibleIsInvoiceable(body.deductibleHalalas)) throw insuranceError('rule_violated', 'deductibleNotInvoiceable', 'deductibleHalalas')
   const [insurer] = await tx.select({ id: partners.id }).from(partners).where(and(eq(partners.id, body.insurerPartnerId), isNull(partners.deletedAt))).limit(1)
   if (!insurer) throw notFound('Insurer')
+  if (job.payerPartnerId !== body.insurerPartnerId) await assertPayerMayChange(tx, job.id)
   const facts = {
     payerPartnerId: body.insurerPartnerId,
     policyNumber: body.policyNumber,

@@ -1,13 +1,17 @@
 /** A job card's billable lines as invoice-draft lines, the way every payer
  *  strategy bills them: approved lines in full, adjusted lines at the
- *  approved amount, rejected, pending and rework lines never. */
+ *  approved amount, rejected, pending and rework lines never, and never a part
+ *  that was returned. */
 import type { InvoiceDraftLine, LineType, PayerDecision } from '@salis/contract'
 import { billableLineInputs } from '@salis/contract/rules'
 import type { Tx } from '../../db/tenant'
+import { returnedPartLineIds } from './returned-parts'
 import { liveLinesOfJob } from './versions'
 
 export async function billableDraftLines(tx: Tx, jobCardId: string): Promise<InvoiceDraftLine[]> {
-  const lines = await liveLinesOfJob(tx, jobCardId)
+  const live = await liveLinesOfJob(tx, jobCardId)
+  const returned = await returnedPartLineIds(tx, live.map((l) => l.id))
+  const lines = live.filter((l) => !returned.has(l.id))
   return billableLineInputs(
     lines.map((l) => ({
       row: l,

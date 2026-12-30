@@ -39,6 +39,7 @@ import { ApiError, conflict, forbidden, notFound, ruleViolated } from '../../htt
 import { requireDifferentApprover } from '../../security/permissions'
 import type { RequestMeta } from '../../http/context'
 import { payerStrategyFor, type JobRow } from './payer-strategy'
+import { returnedPartLineIds } from './returned-parts'
 
 type VersionRow = typeof estimateVersions.$inferSelect
 type LineRow = typeof estimateLines.$inferSelect
@@ -127,13 +128,14 @@ async function loadEstimate(tx: Tx, id: string, forUpdate = false): Promise<Esti
   return row
 }
 
-async function loadJobOf(tx: Tx, jobCardId: string | null): Promise<JobRow | null> {
+async function loadJobOf(tx: Tx, jobCardId: string | null, forUpdate = false): Promise<JobRow | null> {
   if (!jobCardId) return null
-  const [job] = await tx
+  const q = tx
     .select()
     .from(jobCards)
     .where(and(eq(jobCards.id, jobCardId), isNull(jobCards.deletedAt)))
     .limit(1)
+  const [job] = forUpdate ? await q.for('update') : await q
   return job ?? null
 }
 
@@ -173,13 +175,14 @@ export async function loadVersion(tx: Tx, versionId: string): Promise<EstimateVe
 /** Keeps `estimates.{subtotal,tax,total}_halalas` equal to what the estimate
  *  stands at across its live versions: a pending line at what was asked, an
  *  approved line in full, an adjusted line at the approved amount, a rejected
- *  or rework line at nothing. The legacy invoice route bills only decided,
+ *  or rework line, and a part that was returned, at nothing. The legacy invoice route bills only decided,
  *  billable lines and refuses when they do not come to this figure, so a card
  *  with an undecided line cannot be invoiced and rework never is. */
 export async function syncEstimateTotals(tx: Tx, estimate: EstimateRow): Promise<void> {
   const lines = await liveLinesOfEstimate(tx, estimate.id)
+  const returned = await returnedPartLineIds(tx, lines.map((l) => l.id))
   const inputs = lines.flatMap((l) => {
-    if (l.isRework || l.payerDecision === 'rejected') return []
+    if (returned.has(l.id) || l.isRework || l.payerDecision === 'rejected') return []
     if (l.payerDecision === 'adjusted') return [{ qty: 1, unitPriceHalalas: l.approvedHalalas ?? 0 }]
     return [{ qty: Number(l.qty), unitPriceHalalas: l.unitPriceHalalas }]
   })
@@ -193,6 +196,17 @@ export async function syncEstimateTotals(tx: Tx, estimate: EstimateRow): Promise
       totalHalalas: totals.totalHalalas,
     })
     .where(eq(estimates.id, estimate.id))
+}
+
+/** The same, for the estimate one of its lines belongs to: called when the
+ *  part behind that line is returned. */
+export async function syncEstimateTotalsOfLine(tx: Tx, estimateLineId: string): Promise<void> {
+  const [line] = await tx
+    .select({ estimateId: estimateLines.estimateId })
+    .from(estimateLines)
+    .where(eq(estimateLines.id, estimateLineId))
+    .limit(1)
+  if (line) await syncEstimateTotals(tx, await loadEstimate(tx, line.estimateId, true))
 }
 
 async function liveLinesOfEstimate(tx: Tx, estimateId: string): Promise<LineRow[]> {
@@ -625,7 +639,8 @@ export async function decideLines(
   meta: Partial<RequestMeta>,
 ): Promise<EstimateVersion> {
   const row = await lockVersion(tx, versionId)
-  await assertPayerMayDecide(tx, principal, row, await loadJobOf(tx, row.jobCardId), actor)
+  /* The card is locked, so its payer cannot change while they decide. */
+  await assertPayerMayDecide(tx, principal, row, await loadJobOf(tx, row.jobCardId, true), actor)
   if (row.status !== 'sent') {
     throw ruleViolated(`Version ${row.versionNo} is ${row.status}; the payer decides a sent version.`, 'status')
   }

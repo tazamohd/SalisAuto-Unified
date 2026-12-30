@@ -57,4 +57,4 @@ export function createCustomerRegisterApi(baseUrl: string): CustomerRegisterApi 
   }
 }
 
-export const customerRegisterApi: CustomerRegisterApi | null = API_URL ? createCustomerRegisterApi(API_URL) : null
+export const customerRegisterApi: CustomerRegisterApi | null = API_URL ? /* @__PURE__ */ createCustomerRegisterApi(API_URL) : null

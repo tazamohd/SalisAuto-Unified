@@ -173,7 +173,7 @@ async function insertVehicle(id: string, plate: string, customerId: string) {
 beforeAll(async () => {
   harness = await startHarness()
   admin = postgres(harness.env.DATABASE_ADMIN_URL ?? harness.env.DATABASE_URL, { max: 1, onnotice: () => {} })
-  await presetOrgDecisions(harness.env, { 'workshop.gateCustomerApproval': false })
+  await presetOrgDecisions(harness.env, { 'workshop.gateCustomerApproval': true })
   await withTenant(harness.handle.db, { userId: SEED.systemUserId, orgId: SEED.orgId, branchId: null, role: 'owner', scope: 'platform' } as Principal, async (tx) => {
     for (const role of ['owner', 'manager', 'accountant'] as const) await insertUser(tx, { id: principalId(role), role })
   })

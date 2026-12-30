@@ -40,4 +40,4 @@ export function createSystemStatusApi(baseUrl: string): SystemStatusApi {
   return { get: () => request<SystemStatus>(`${root}/system/status`) }
 }
 
-export const systemStatusApi: SystemStatusApi | null = API_URL ? createSystemStatusApi(API_URL) : null
+export const systemStatusApi: SystemStatusApi | null = API_URL ? /* @__PURE__ */ createSystemStatusApi(API_URL) : null

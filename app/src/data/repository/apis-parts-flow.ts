@@ -111,4 +111,4 @@ export function createPartsFlowApi(baseUrl: string): PartsFlowApi {
   }
 }
 
-export const partsFlowApi: PartsFlowApi | null = API_URL ? createPartsFlowApi(API_URL) : null
+export const partsFlowApi: PartsFlowApi | null = API_URL ? /* @__PURE__ */ createPartsFlowApi(API_URL) : null
