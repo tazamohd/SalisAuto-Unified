@@ -375,10 +375,13 @@ export function ActivityCard({
   job,
   rows,
   estimate,
+  dense = false,
 }: {
   job: JobRow
   rows: readonly JobWorkLine[]
   estimate?: EstimateRow
+  /** The phone layout's tighter card. */
+  dense?: boolean
 }) {
   const { t, language } = usePreferences()
   const jobRef = job._id ?? job.id
@@ -434,7 +437,7 @@ export function ActivityCard({
   })
 
   return (
-    <Card className="flex flex-col gap-3 p-6">
+    <Card dense={dense} className={dense ? 'flex flex-col gap-3' : 'flex flex-col gap-3 p-6'}>
       <h2 className="m-0 font-display text-title-md text-heading">{t('Activity')}</h2>
       {pending ?? (events.length === 0 ? (
         <EmptyState

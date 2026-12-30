@@ -12,14 +12,14 @@
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
     "suites": 1499,
-    "cases": 14308,
+    "cases": 14311,
     "byKind": {
       "INVENTORY_INTEGRITY": 516,
       "ACCESSIBILITY": 22,
       "E2E": 1012,
       "FINANCIAL_INTEGRITY": 1031,
       "SECURITY": 366,
-      "UNIT_OR_API": 10530,
+      "UNIT_OR_API": 10533,
       "DATA_FIDELITY": 27,
       "CONTRACT": 804
     }
@@ -15455,6 +15455,9 @@
         "suggests only findings that are on no estimate and not ruled out",
         "names the stage a move went to",
         "lists the work items on a phone too, and survives a customer with no phone",
+        "shows the card’s activity on a phone too (W10)",
+        "names the activity panel in Arabic on a phone, and says so when nothing is recorded",
+        "still draws the page on a phone when the activity read fails",
         "draws a promised time in the promise colour",
         "says so for work items, parts, totals and activity, and asks again on retry",
         "reads \"no approved estimate\" as an answer",
@@ -15471,7 +15474,7 @@
         "says a failed read failed, and keeps the notes that did arrive",
         "offers the box on a phone too, and says when older notes are left out"
       ],
-      "caseCount": 21,
+      "caseCount": 24,
       "touches": [
         {
           "method": null,
