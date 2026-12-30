@@ -121,7 +121,7 @@
 | POST | `/api/v1/job-holds/:id/release` | jobcards:e | token | — | — | 2 | `server/src/routes/workshop-floor.ts` |
 | GET | `/api/v1/job-totals` | jobcards:v | token | — | — | 1 | `server/src/routes/job-totals.ts` |
 | GET | `/api/v1/job-totals/:id` | jobcards:v | token | — | — | 1 | `server/src/routes/job-totals.ts` |
-| GET | `/api/v1/jobs` | jobcards:? | token | `jobCards` | — | 28 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/jobs` | jobcards:? | token | `jobCards` | — | 29 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/jobs` | jobcards:? | token | `jobCards` | — | 58 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | DELETE | `/api/v1/jobs/:id` | jobcards:? | token | `jobCards` | — | 11 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/jobs/:id` | jobcards:? | token | `jobCards` | — | 39 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
