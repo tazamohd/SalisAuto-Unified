@@ -20,10 +20,12 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { moduleCounts } from './lib/site-2030-claims.mjs'
 
 const APP = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const REPO = path.resolve(APP, '..')
 const PUBLIC = path.join(APP, 'src', 'screens', 'public')
+const SITE_2030 = path.join(APP, 'public', '2030')
 const DICTIONARIES = [
   path.join(APP, 'src', 'data', 'ar-overrides-1.ts'),
   path.join(APP, 'src', 'data', 'ar-overrides-2.ts'),
@@ -355,6 +357,22 @@ for (const file of files) {
   }
 }
 
+/** The static 2030 site is the public homepage, and it is plain HTML and JS
+ *  outside `src/`. Its module count is compared with the registry directly. */
+const site2030 = fs
+  .readdirSync(SITE_2030, { recursive: true })
+  .filter((f) => /\.(html|js)$/.test(f))
+  .map((f) => path.join(SITE_2030, f))
+for (const file of site2030) {
+  const raw = fs.readFileSync(file, 'utf8')
+  for (const { value, index } of moduleCounts(raw)) {
+    if (value !== MODULES) report(file, `publishes ${value} modules (registry says ${MODULES})`, locate(raw, index))
+  }
+  for (const re of ZATCA_BAN) {
+    for (const m of raw.matchAll(re)) report(file, '§5 banned ZATCA/compliance phrasing', locate(raw, m.index))
+  }
+}
+
 /** §6 — the Arabic half of the label matters as much as the English half. The
  *  two dictionaries are merged at runtime, so the label has to be in the merged
  *  set, not in each file. */
@@ -393,7 +411,7 @@ for (const { file, why } of SAMPLE_DATA_REQUIRED) {
 
 const EXPECTED_ROLES = `roles=${ROLES} modules=${MODULES}`
 if (violations.length === 0) {
-  console.info(`verified-claims: 0 violations across ${files.length} public files (${EXPECTED_ROLES})`)
+  console.info(`verified-claims: 0 violations across ${files.length + site2030.length} public files (${EXPECTED_ROLES})`)
   process.exit(0)
 }
 
