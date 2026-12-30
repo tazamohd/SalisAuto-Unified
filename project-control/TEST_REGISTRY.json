@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1498,
-    "cases": 14303,
+    "suites": 1501,
+    "cases": 14339,
     "byKind": {
       "INVENTORY_INTEGRITY": 516,
       "ACCESSIBILITY": 22,
-      "E2E": 1012,
+      "E2E": 1013,
       "FINANCIAL_INTEGRITY": 1031,
       "SECURITY": 366,
-      "UNIT_OR_API": 10525,
+      "UNIT_OR_API": 10560,
       "DATA_FIDELITY": 27,
       "CONTRACT": 804
     }
@@ -2257,6 +2257,35 @@
           "method": null,
           "path": "/service-bay-dashboard",
           "norm": "service-bay-dashboard"
+        }
+      ],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-E2E-LIVE-FLEET-PORTAL-SPEC-TS",
+      "file": "app/e2e/live/fleet-portal.spec.ts",
+      "kind": "E2E",
+      "surface": "browser",
+      "describes": [],
+      "cases": [
+        "a fleet manager asks, reads the workshop’s answer and approves"
+      ],
+      "caseCount": 1,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/api/v1/inspection-findings/${finding._id}/media",
+          "norm": "inspection-findings/*/media"
+        },
+        {
+          "method": null,
+          "path": "/fleet-portal",
+          "norm": "fleet-portal"
+        },
+        {
+          "method": null,
+          "path": "/estimate-detail",
+          "norm": "estimate-detail"
         }
       ],
       "touchesRoles": []
@@ -7203,7 +7232,7 @@
         "the customer app tab bar clears the home indicator",
         "the customer app header clears the status bar",
         "the operational mobile header keeps its 56px row under the inset",
-        "page content ends above the home indicator, not behind it",
+        "page content ends above the tab bar and the home indicator, not behind them",
         "start and end insets swap under RTL",
         "Dynamic viewport height",
         "the shells size to the viewport actually on screen",
@@ -14508,6 +14537,37 @@
       ]
     },
     {
+      "id": "TS-APP-TESTS-COMPONENT-ESTIMATE-FLEET-DECISION-TEST-TSX",
+      "file": "app/tests/component/estimate-fleet-decision.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "EstimateDetail — the fleet’s decision"
+      ],
+      "cases": [
+        "shows the question and sends the answer, once",
+        "a refused answer is told, the text stays, and the list is read again when someone answered first",
+        "says when the total is no longer the one the fleet approved",
+        "draws nothing for a customer in no fleet",
+        "tells a failed read, with a retry",
+        "reads again when the estimate moves on, so the page stops waiting for the fleet",
+        "never asks on a customer’s behalf"
+      ],
+      "caseCount": 7,
+      "touches": [
+        {
+          "method": null,
+          "path": "/estimate-detail",
+          "norm": "estimate-detail"
+        }
+      ],
+      "touchesRoles": [
+        "owner",
+        "customer",
+        "technician"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-COMPONENT-ESTIMATE-PRINT-VALIDITY-TEST-TSX",
       "file": "app/tests/component/estimate-print-validity.test.tsx",
       "kind": "UNIT_OR_API",
@@ -14866,8 +14926,13 @@
       "cases": [
         "fixture build: keeps the board’s regions, each saying it is not available, and draws none of its figures",
         "shows the server’s estimate, vehicles and budget as sent",
-        "shows a line per unit, never a total the browser multiplied",
-        "keeps the board regions the portal route does not expose, as not available",
+        "keeps an answer readable after the estimate stopped waiting for the fleet",
+        "shows each line’s total as the server sent it, never one the browser multiplied",
+        "shows the inspection photos, four first, and the rest on request",
+        "shows the questions already asked, with the workshop’s answer or that it is awaited",
+        "says where each car is, and when it was promised until it is ready",
+        "shows the unpaid statement and the next group day as the server sent them, and no way to pay",
+        "with nothing owed and nothing booked, says so and offers no payment",
         "shows a negative remainder and says so when the fleet is over budget",
         "says plainly when no budget has been set, instead of drawing a bar",
         "shows the empty states when nothing is waiting and nothing is in the workshop",
@@ -14875,9 +14940,10 @@
         "a refused decision is told in the reader’s words, and the choice stays open",
         "counts the vehicles in the workshop and greets the manager with today’s fleet",
         "sends an approval with only the decision",
+        "keeps the card to say what was sent once the server stops listing it",
         "will not send a question that asks nothing, and sends the text when it does"
       ],
-      "caseCount": 12,
+      "caseCount": 18,
       "touches": [],
       "touchesRoles": [
         "customer"
@@ -49304,6 +49370,103 @@
       ]
     },
     {
+      "id": "TS-SERVER-TESTS-FLEET-PORTAL-BRANCHES-TEST-TS",
+      "file": "server/tests/fleet-portal-branches.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "at the database, table by table",
+        "what the manager reads",
+        "a question and its answer"
+      ],
+      "cases": [
+        "keeps invoices and bookings of the same branch out of the manager’s own lists",
+        "ends with the transaction",
+        "the estimate at the other branch, with plate, complaint, line totals and photos",
+        "what each car is waiting for",
+        "the unpaid invoices of the whole fleet, with what is late",
+        "leaves out a draft, a cancelled and a settled invoice",
+        "a day with two or more fleet bookings, and not another fleet’s car on it",
+        "the photo’s bytes, and a 404 for another fleet’s photo or one not released",
+        "tells staff of the estimate’s branch that the fleet has to decide",
+        "files the question under the estimate’s branch and tells that branch",
+        "refuses an answer from another branch, another workshop, a customer, and a role that cannot edit",
+        "answers once; the manager reads it and gets a notice",
+        "withholds the amount from a technician, who may not see estimate prices",
+        "tells the branch about an approval once, and a replay tells nobody",
+        "keeps the answer readable after the decision, for that fleet only and for 30 days",
+        "says nothing of a fleet for a customer who has none",
+        "refuses, in the database, an answer on a decision or a half-written one"
+      ],
+      "caseCount": 17,
+      "touches": [
+        {
+          "method": "GET",
+          "path": "/portal/fleet/overview",
+          "norm": "portal/fleet/overview"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/inspection-findings/${driverThere.inspection_findings}/media",
+          "norm": "inspection-findings/*/media"
+        },
+        {
+          "method": "GET",
+          "path": "/portal/fleet/photos/${photo}/file",
+          "norm": "portal/fleet/photos/*/file"
+        },
+        {
+          "method": null,
+          "path": "/estimates/${driverThere.estimates}/fleet-decisions",
+          "norm": "estimates/*/fleet-decisions"
+        },
+        {
+          "method": null,
+          "path": "/estimates/${driverThere.estimates}/fleet-questions/${questionId}/answer",
+          "norm": "estimates/*/fleet-questions/*/answer"
+        },
+        {
+          "method": "POST",
+          "path": "/portal/fleet/estimates/${driverThere.estimates}/decision",
+          "norm": "portal/fleet/estimates/*/decision"
+        },
+        {
+          "method": null,
+          "path": "/estimate-detail",
+          "norm": "estimate-detail"
+        },
+        {
+          "method": "POST",
+          "path": "/estimates/${rivalThere.estimates}/fleet-questions/${questionId}/answer",
+          "norm": "estimates/*/fleet-questions/*/answer"
+        },
+        {
+          "method": null,
+          "path": "/fleet-portal",
+          "norm": "fleet-portal"
+        },
+        {
+          "method": null,
+          "path": "/portal/fleet/estimates/${driverThere.estimates}/decision",
+          "norm": "portal/fleet/estimates/*/decision"
+        },
+        {
+          "method": "GET",
+          "path": "/estimates/${own.estimates}/fleet-decisions",
+          "norm": "estimates/*/fleet-decisions"
+        }
+      ],
+      "touchesRoles": [
+        "customer",
+        "parts",
+        "manager",
+        "owner",
+        "advisor",
+        "frontdesk",
+        "technician"
+      ]
+    },
+    {
       "id": "TS-SERVER-TESTS-FLEET-PORTAL-BUDGET-TEST-TS",
       "file": "server/tests/fleet-portal-budget.test.ts",
       "kind": "UNIT_OR_API",
@@ -49311,7 +49474,9 @@
       "describes": [
         "fleet budget arithmetic (halalas)",
         "auto-approval limit",
-        "the contract"
+        "the contract",
+        "days overdue",
+        "where a car stands"
       ],
       "cases": [
         "commits spent + pending and leaves the signed remainder",
@@ -49324,11 +49489,18 @@
         "a limit of zero auto-approves nothing that costs anything",
         "refuses a question that asks nothing",
         "accepts approve and decline without a note, and refuses anything else",
-        "takes money as integer halalas only and never a negative"
+        "takes money as integer halalas only and never a negative",
+        "counts whole days past the due date, and none on or before it",
+        "puts what the manager owes before what the workshop is doing",
+        "is ready once the work is done, whatever paper is open",
+        "shows a decline only while the work has not started",
+        "otherwise names the stage"
       ],
-      "caseCount": 11,
+      "caseCount": 16,
       "touches": [],
-      "touchesRoles": []
+      "touchesRoles": [
+        "qc"
+      ]
     },
     {
       "id": "TS-SERVER-TESTS-FLEET-PORTAL-TEST-TS",

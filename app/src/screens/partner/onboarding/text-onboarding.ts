@@ -8,11 +8,7 @@
 import { useCallback } from 'react'
 import { usePreferences } from '@/providers/PreferencesProvider'
 
-/** `fill('Step {current} of {total}', { current: 1, total: 3 })`. The template
- *  is the translated string, so Arabic word order survives. */
-export function fill(template: string, values: Readonly<Record<string, string | number>>): string {
-  return template.replace(/\{(\w+)\}/g, (whole, key: string) => (key in values ? String(values[key]) : whole))
-}
+export { fill } from '@/lib/fill'
 
 export type PartnerKind = 'fleet' | 'supplier' | 'insurer'
 

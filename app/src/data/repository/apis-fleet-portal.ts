@@ -1,6 +1,7 @@
 import { request } from './http'
 import { API_URL } from './active'
 import type {
+  EstimateFleetDecisions,
   FleetPortalDecisionBody,
   FleetPortalDecisionResult,
   FleetPortalOverview,
@@ -19,6 +20,10 @@ export interface FleetPortalApi {
   fleetOverview(): Promise<FleetPortalOverview>
   /** Approve, ask or decline one estimate over the fleet's auto-approval limit. */
   fleetDecide(estimateId: string, body: FleetPortalDecisionBody): Promise<FleetPortalDecisionResult>
+  /** Staff: what the fleet said about one estimate. */
+  estimateDecisions(estimateId: string): Promise<EstimateFleetDecisions>
+  /** Staff: answer one question. Answers the list as it now stands. */
+  answerQuestion(estimateId: string, questionId: string, answer: string): Promise<EstimateFleetDecisions>
 }
 
 export function createFleetPortalApi(baseUrl: string): FleetPortalApi {
@@ -32,6 +37,15 @@ export function createFleetPortalApi(baseUrl: string): FleetPortalApi {
         method: 'POST',
         body: JSON.stringify(body),
       })
+    },
+    async estimateDecisions(estimateId) {
+      return request<EstimateFleetDecisions>(`${root}/estimates/${encodeURIComponent(estimateId)}/fleet-decisions`)
+    },
+    async answerQuestion(estimateId, questionId, answer) {
+      return request<EstimateFleetDecisions>(
+        `${root}/estimates/${encodeURIComponent(estimateId)}/fleet-questions/${encodeURIComponent(questionId)}/answer`,
+        { method: 'POST', body: JSON.stringify({ answer }) },
+      )
     },
   }
 }

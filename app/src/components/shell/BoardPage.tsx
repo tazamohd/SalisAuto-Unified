@@ -50,6 +50,9 @@ export interface BoardPageProps {
    *  dictionary key: no English line is drawn under it, since the name would
    *  only repeat itself. */
   recordTitle?: boolean
+  /** The page's own name in the breadcrumb, where the title is something else
+   *  — a greeting. */
+  crumbTitle?: string
   /** A string is translated; a node is rendered as given. */
   subtitle?: ReactNode
   /** The phone line, where it differs from `subtitle`. */
@@ -74,6 +77,7 @@ export function BoardPage({
   crumbs,
   title,
   recordTitle = false,
+  crumbTitle = title,
   subtitle,
   mobileSubtitle,
   actions,
@@ -108,7 +112,7 @@ export function BoardPage({
   return (
     <div className="flex w-full max-w-[1240px] animate-fade-up flex-col gap-6 motion-reduce:animate-none">
       <PageHeader
-        breadcrumb={[...crumbs, { label: title }]}
+        breadcrumb={[...crumbs, { label: crumbTitle }]}
         title={title}
         titleEn={titleEn}
         subtitle={subtitle}

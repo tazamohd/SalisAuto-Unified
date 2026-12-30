@@ -457,12 +457,18 @@ export const fleetEstimateDecisions = pgTable(
     totalHalalas: money('total_halalas').notNull(),
     decidedBy: varchar('decided_by', { length: ULID_LENGTH }).notNull(),
     decidedAt: timestamp('decided_at', { withTimezone: true }).notNull().defaultNow(),
+    /** The workshop's answer to a question (0228). All three or none, and only
+     *  on a `question`, by CHECK. */
+    answer: text('answer'),
+    answeredBy: varchar('answered_by', { length: ULID_LENGTH }),
+    answeredAt: timestamp('answered_at', { withTimezone: true }),
   },
   (t) => ({
     finalPerEstimate: uniqueIndex('fleet_estimate_decisions_final_idx')
       .on(t.orgId, t.estimateId)
       .where(sql`decision in ('approved','declined')`),
     byFleet: index('fleet_estimate_decisions_fleet_idx').on(t.orgId, t.fleetId, t.decidedAt),
+    byEstimate: index('fleet_estimate_decisions_estimate_idx').on(t.orgId, t.estimateId),
     fleet: foreignKey({
       name: 'fleet_estimate_decisions_fleet_fk',
       columns: [t.orgId, t.fleetId],

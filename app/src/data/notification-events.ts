@@ -10,6 +10,9 @@
 export const NOTIFICATION_EVENT_TITLES = [
   'Job ready for delivery',
   'Customer approved an estimate',
+  'Fleet approved an estimate',
+  'Fleet declined an estimate',
+  'Fleet asked about an estimate',
   'Invoice paid in full',
   'A customer left a low rating',
   'Part at or below its reorder point',

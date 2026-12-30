@@ -8,9 +8,9 @@
 
 # Data dictionary
 
-**Status:** GENERATED · **Source of truth:** `server/src/db/schema/` · **Sources as of:** 2026-12-29
+**Status:** GENERATED · **Source of truth:** `server/src/db/schema/` · **Sources as of:** 2026-12-30
 
-Every column of every table, 5695 in total.
+Every column of every table, 5698 in total.
 
 ## `organizations`
 
@@ -983,11 +983,15 @@ A fleet manager's decision on an estimate over the fleet's auto-approval limit (
 | `total_halalas` | bigint | NOT NULL | — | — | money — integer halalas |
 | `decided_by` | varchar(ULID_LENGTH) | NOT NULL | — | — | — |
 | `decided_at` | timestamptz | NOT NULL | — | now() | — |
+| `answer` | text | nullable | — | — | — |
+| `answered_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `answered_at` | timestamptz | nullable | — | — | — |
 
 | Index | Unique | Columns |
 | --- | --- | --- |
 | `fleet_estimate_decisions_final_idx` | yes | orgId, estimateId |
 | `fleet_estimate_decisions_fleet_idx` | no | orgId, fleetId, decidedAt |
+| `fleet_estimate_decisions_estimate_idx` | no | orgId, estimateId |
 
 ## `fuel_logs`
 

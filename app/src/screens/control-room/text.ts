@@ -35,14 +35,11 @@ import type {
   CrTeamPolicyKey,
   CrTeamRole,
 } from '@/data/repository/rows-control-room'
+import { fill } from '@/lib/fill'
 import type { CrKey } from './nav'
 import type { StatusTone } from '@/components/ui/StatusChip'
 
-/** `fill('{count} tenants', { count: 17 })` → `17 tenants`. The template is
- *  the translated string, so Arabic word order survives. */
-export function fill(template: string, values: Readonly<Record<string, string | number>>): string {
-  return template.replace(/\{(\w+)\}/g, (whole, key: string) => (key in values ? String(values[key]) : whole))
-}
+export { fill }
 
 /** «22 د» / «1:40» — minutes under an hour, h:mm above it. Negative is late. */
 export function remaining(ms: number): { late: boolean; minutes: number; label: string } {

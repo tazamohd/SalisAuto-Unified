@@ -8,7 +8,7 @@
 
 # Tenant and branch isolation
 
-**Status:** GENERATED · **Source of truth:** the migrations · **Sources as of:** 2026-12-29
+**Status:** GENERATED · **Source of truth:** the migrations · **Sources as of:** 2026-12-30
 
 ## Position
 
@@ -1299,6 +1299,31 @@ Multiple PERMISSIVE policies are OR-ed. A "branch scope" permissive policy besid
 | `r_branch` | `campaign_settings` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())` |
 | `r_self` | `campaign_settings` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'self'` |
 | `r_external` | `campaign_settings` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'external' OR (SELECT app_user()) = 'campaign-send-job'` |
+| `r_branch` | `customers` | RESTRICTIVE | SELECT | `(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch()) OR ((SELECT app_scope()) = 'self' AND (id = (SELECT app_customer()) OR fleet_id = (SELECT app_fleet_portal())))` |
+| `r_branch` | `vehicles` | RESTRICTIVE | SELECT | `(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch()) OR ((SELECT app_scope()) = 'self' AND (customer_id = (SELECT app_customer()) OR customer_id IN (SELECT c.id FROM customers c WHERE c.fleet_id = (SELECT app_fleet_portal()))))` |
+| `r_branch` | `job_cards` | RESTRICTIVE | SELECT | `(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch()) OR ((SELECT app_scope()) = 'self' AND (customer_id = (SELECT app_customer()) OR customer_id IN (SELECT c.id FROM customers c WHERE c.fleet_id = (SELECT app_fleet_portal()))))` |
+| `r_branch` | `estimates` | RESTRICTIVE | SELECT | `(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch()) OR ((SELECT app_scope()) = 'self' AND (customer_id = (SELECT app_customer()) OR customer_id IN (SELECT c.id FROM customers c WHERE c.fleet_id = (SELECT app_fleet_portal()))))` |
+| `r_branch` | `invoices` | RESTRICTIVE | SELECT | `(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch()) OR ((SELECT app_scope()) = 'self' AND (customer_id = (SELECT app_customer()) OR customer_id IN (SELECT c.id FROM customers c WHERE c.fleet_id = (SELECT app_fleet_portal()))))` |
+| `r_branch` | `appointments` | RESTRICTIVE | SELECT | `(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch()) OR ((SELECT app_scope()) = 'self' AND (customer_id = (SELECT app_customer()) OR customer_id IN (SELECT c.id FROM customers c WHERE c.fleet_id = (SELECT app_fleet_portal()))))` |
+| `r_branch` | `estimate_lines` | RESTRICTIVE | SELECT | `(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch()) OR ((SELECT app_scope()) = 'self' AND (estimate_id IN (SELECT e.id FROM estimates e WHERE e.customer_id = (SELECT app_customer()) OR e.customer_id IN (SELECT c.id FROM customers c WHERE c.fleet_id = (SELECT app_fleet_portal())))))` |
+| `r_branch` | `inspection_findings` | RESTRICTIVE | SELECT | `(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch()) OR ((SELECT app_scope()) = 'self' AND (job_card_id IN (SELECT j.id FROM job_cards j WHERE j.customer_id = (SELECT app_customer()) OR j.customer_id IN (SELECT c.id FROM customers c WHERE c.fleet_id = (SELECT app_fleet_portal())))))` |
+| `r_branch` | `inspection_media` | RESTRICTIVE | SELECT | `(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch()) OR ((SELECT app_scope()) = 'self' AND (job_card_id IN (SELECT j.id FROM job_cards j WHERE j.customer_id = (SELECT app_customer()) OR j.customer_id IN (SELECT c.id FROM customers c WHERE c.fleet_id = (SELECT app_fleet_portal())))))` |
+| `r_branch` | `fleets` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch()) OR ((SELECT app_scope()) = 'self' AND (id = (SELECT app_fleet_portal())))` |
+| `r_branch` | `job_holds` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch()) OR ((SELECT app_scope()) = 'self' AND (job_card_id IN (SELECT j.id FROM job_cards j WHERE j.customer_id IN (SELECT c.id FROM customers c WHERE c.fleet_id = (SELECT app_fleet_portal())))))` |
+| `r_branch` | `fleet_estimate_decisions` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch()) OR ((SELECT app_scope()) = 'self' AND (fleet_id = (SELECT app_fleet_portal())))` |
+| `r_self` | `invoices` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'self' OR customer_id = (SELECT app_customer()) OR customer_id IN (SELECT c.id FROM customers c WHERE c.fleet_id = (SELECT app_fleet_portal()))` |
+| `r_self` | `appointments` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'self' OR customer_id = (SELECT app_customer()) OR customer_id IN (SELECT c.id FROM customers c WHERE c.fleet_id = (SELECT app_fleet_portal()))` |
+| `r_self` | `job_holds` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'self' OR job_card_id IN (SELECT j.id FROM job_cards j WHERE j.customer_id IN (SELECT c.id FROM customers c WHERE c.fleet_id = (SELECT app_fleet_portal())))` |
+| `r_fleet_portal_update` | `fleets` | RESTRICTIVE | UPDATE | `(SELECT app_fleet_portal()) IS NULL` |
+| `r_fleet_portal_delete` | `fleets` | RESTRICTIVE | DELETE | `(SELECT app_fleet_portal()) IS NULL` |
+| `r_fleet_portal_update` | `job_holds` | RESTRICTIVE | UPDATE | `(SELECT app_fleet_portal()) IS NULL` |
+| `r_fleet_portal_delete` | `job_holds` | RESTRICTIVE | DELETE | `(SELECT app_fleet_portal()) IS NULL` |
+| `r_fleet_portal_update` | `invoices` | RESTRICTIVE | UPDATE | `(SELECT app_fleet_portal()) IS NULL` |
+| `r_fleet_portal_delete` | `invoices` | RESTRICTIVE | DELETE | `(SELECT app_fleet_portal()) IS NULL` |
+| `r_fleet_portal_update` | `appointments` | RESTRICTIVE | UPDATE | `(SELECT app_fleet_portal()) IS NULL` |
+| `r_fleet_portal_delete` | `appointments` | RESTRICTIVE | DELETE | `(SELECT app_fleet_portal()) IS NULL` |
+| `r_fleet_portal_update` | `fleet_estimate_decisions` | RESTRICTIVE | UPDATE | `(SELECT app_fleet_portal()) IS NULL` |
+| `r_fleet_portal_delete` | `fleet_estimate_decisions` | RESTRICTIVE | DELETE | `(SELECT app_fleet_portal()) IS NULL` |
 
 ## Triggers
 
