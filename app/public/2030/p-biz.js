@@ -6,8 +6,8 @@
    file serves English and Arabic:
      - the workflow showcase on a landing page steps through its stages on
        its own until someone touches it, then follows their clicks;
-     - the checklist on a registration page counts what is ticked. It is a
-       checklist only: nothing on these pages is stored or sent.
+     - the checklist on a registration page counts what is ticked. The ticks
+       stay in this browser; nothing is ever sent.
    ═══════════════════════════════════════════════════════════════════════ */
 (function () {
   'use strict';
@@ -26,8 +26,9 @@
     var bar = $('.flow-bar i', box);
     var nEl = $('[data-flow-n]', box), tEl = $('[data-flow-t]', box), dEl = $('[data-flow-d]', box);
     var at = 0, timer = 0, touched = false;
+    var panel = $('.flow-detail', box);
 
-    function show(i) {
+    function show(i, byUser) {
       at = i;
       steps.forEach(function (b, j) {
         b.classList.toggle('on', j === i);
@@ -38,13 +39,14 @@
       tEl.textContent = $('.t', steps[i]).textContent;
       dEl.textContent = steps[i].getAttribute('data-detail');
       if (bar) bar.style.inlineSize = (((i + 1) / steps.length) * 100) + '%';
+      if (panel) panel.setAttribute('aria-live', byUser ? 'polite' : 'off');
     }
 
     steps.forEach(function (b, i) {
       b.addEventListener('click', function () {
         touched = true;
         window.clearInterval(timer);
-        show(i);
+        show(i, true);
       });
     });
     show(0);
@@ -56,7 +58,7 @@
       entries.forEach(function (e) {
         window.clearInterval(timer);
         if (e.isIntersecting && !touched) {
-          timer = window.setInterval(function () { show((at + 1) % steps.length); }, 3200);
+          timer = window.setInterval(function () { show((at + 1) % steps.length, false); }, 3200);
         }
       });
     }, { threshold: 0.35 });
@@ -68,12 +70,25 @@
     if (!box) return;
     var boxes = $$('input[type=checkbox]', box);
     var out = $('[data-check-done]', box);
+    var KEY = 'salis-2030-check:' + (location.pathname || 'index');
+    var state = {};
+    try { state = JSON.parse(window.localStorage.getItem(KEY) || '{}') || {}; } catch (e) { state = {}; }
+    function save() {
+      try { window.localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* private mode */ }
+    }
     function count() {
       var done = boxes.filter(function (c) { return c.checked; }).length;
       out.textContent = num(done);
       box.classList.toggle('all', done === boxes.length);
     }
-    boxes.forEach(function (c) { c.addEventListener('change', count); });
+    boxes.forEach(function (c) {
+      if (state[c.id]) c.checked = true;
+      c.addEventListener('change', function () {
+        state[c.id] = c.checked;
+        save();
+        count();
+      });
+    });
     count();
   }
 

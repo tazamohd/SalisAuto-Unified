@@ -12,7 +12,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-12-30
 
-1520 spec files containing 14682 test cases.
+1521 spec files containing 14688 test cases.
 
 ## What this document claims, and what it does not
 
@@ -22,7 +22,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
-| UNIT_OR_API | 1101 | 10786 | Handler behaviour, repository seam, presentation |
+| UNIT_OR_API | 1102 | 10792 | Handler behaviour, repository seam, presentation |
 | E2E | 173 | 1012 | Whole journeys through the browser, including content assertions |
 | FINANCIAL_INTEGRITY | 97 | 1036 | Money arithmetic, VAT, invoice and payment consistency |
 | CONTRACT | 79 | 916 | The shared rule functions both sides depend on |
@@ -36,7 +36,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | Surface | Suites | Cases |
 | --- | --- | --- |
 | server | 522 | 6616 |
-| app | 743 | 6356 |
+| app | 744 | 6362 |
 | browser | 192 | 1144 |
 
 ## Suites
@@ -874,6 +874,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/settings-user-settings.test.tsx` | UNIT_OR_API | 8 | manager |
 | `app/tests/shared-vehicle-history-route.test.tsx` | UNIT_OR_API | 2 | — |
 | `app/tests/sign-in-number.test.tsx` | UNIT_OR_API | 7 | technician, customer |
+| `app/tests/site-2030.test.ts` | UNIT_OR_API | 6 | — |
 | `app/tests/sso-login.test.tsx` | UNIT_OR_API | 9 | manager |
 | `app/tests/tax-management.test.tsx` | UNIT_OR_API | 4 | accountant, callcenter |
 | `app/tests/technician-jobs-redirect.test.tsx` | UNIT_OR_API | 2 | technician |
