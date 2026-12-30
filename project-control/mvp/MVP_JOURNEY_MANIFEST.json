@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-29",
+  "generatedAt": "2026-12-30",
   "source": "project-control/mvp/lib/journeys.mjs, validated against MASTER_REGISTRY.json, API_REGISTRY.json, PERMISSION_REGISTRY.json, ENTITY_REGISTRY.json, GOLDEN_PATHS.json and MVP_SCREEN_CLASSIFICATION.json",
   "note": "A scope manifest, not a certification. It says which screens, calls, roles and data a journey needs and which tests assert parts of it. It does not say any journey passed, that a provider is configured, or that a test is green.",
   "totals": {
@@ -91,6 +91,7 @@
         "D-ClaimSubmit",
         "D-Accounting-Dashboard",
         "D-Insurance-Job-Claim",
+        "D-Insurance-Settlement",
         "F-146",
         "F-148",
         "F-149",
@@ -138,10 +139,6 @@
         "D-Fleet-Estimate",
         "D-Fleet-Repair-QC",
         "D-Fleet-Release",
-        "D-Fleet-Manager-Home",
-        "D-Fleet-Manager-Approvals",
-        "D-Fleet-Manager-Statement",
-        "D-Insurer-Review",
         "F-013",
         "F-014",
         "F-015",
@@ -174,6 +171,10 @@
         "D-ProcurementPortal",
         "D-FleetPortal",
         "D-Parts-Approval",
+        "D-Fleet-Manager-Home",
+        "D-Fleet-Manager-Approvals",
+        "D-Fleet-Manager-Statement",
+        "D-Insurer-Review",
         "D-Customer-Claim-Tracker",
         "F-070",
         "F-093",
@@ -314,19 +315,6 @@
       ]
     },
     {
-      "capability": "CAP-BILLING",
-      "screens": [
-        "D-InvoicePreview",
-        "D-FleetInvoice",
-        "D-Daily-Close",
-        "D-RecordPayment",
-        "D-Fleet-Billing",
-        "D-Insurance-Settlement",
-        "F-053",
-        "F-166"
-      ]
-    },
-    {
       "capability": "CAP-GOVERNANCE",
       "screens": [
         "D-AuditLog",
@@ -336,6 +324,18 @@
         "F-188",
         "F-189",
         "F-239"
+      ]
+    },
+    {
+      "capability": "CAP-BILLING",
+      "screens": [
+        "D-InvoicePreview",
+        "D-FleetInvoice",
+        "D-Daily-Close",
+        "D-RecordPayment",
+        "D-Fleet-Billing",
+        "F-053",
+        "F-166"
       ]
     },
     {

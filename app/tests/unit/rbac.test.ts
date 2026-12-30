@@ -23,6 +23,7 @@ import {
   sodCounterpart,
   sodRuleFor,
   sodViolation,
+  SCREEN_ALSO_VIEWS,
   SCREEN_ROLES,
   SIGNED_IN_ONLY,
 } from '@/data/rbac'
@@ -178,11 +179,13 @@ describe('canScreen()', () => {
     for (const [screen, module] of Object.entries(SCREEN_MODULE)) {
       /* SCREEN_ROLES only ever narrows: a listed role still needs the module. */
       const only = SCREEN_ROLES[screen]
+      const also = SCREEN_ALSO_VIEWS[screen]
       for (const role of ROLE_IDS) {
         const allowed = canScreen(screen, role)
         if (allowed) expect(can(module, 'v', role), `${role} on ${screen}`).toBe(true)
         if (roleMeta(role).scope !== 'self') {
-          const expected = can(module, 'v', role) && (!only || only.includes(role))
+          const expected =
+            can(module, 'v', role) && (!also || can(also, 'v', role)) && (!only || only.includes(role))
           expect(allowed, `${role} on ${screen}`).toBe(expected)
         }
       }

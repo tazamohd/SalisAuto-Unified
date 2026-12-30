@@ -16,6 +16,7 @@ import { recordTrigger } from '../ai/triggers'
 import { metaOf, principalOf } from '../http/context'
 import { collectionByKey } from '../registry'
 import { hasPermission, requirePermission } from '../security/permissions'
+import { requireStaff } from '../security/staff'
 import { presentRow, type RouteDeps } from './collections'
 /* CC-02: the role gate and the duration advice live in their own module, so
  * this file gains two call sites rather than a block of new logic. */
@@ -55,6 +56,7 @@ export function registerWorkshopRoutes(app: FastifyInstance, deps: RouteDeps): v
   /* Job core C1: who pays for this job card (retail · fleet · insurance). */
   app.get('/jobs/:id/payer', async (request) => {
     const principal = principalOf(request)
+    requireStaff(principal)
     requirePermission(principal, 'jobcards', 'v')
     const { id } = request.params as { id: string }
     return withTenant(deps.db, principal, async (tx) => presentPayer(await workshop.loadJob(tx, id)))
@@ -62,6 +64,7 @@ export function registerWorkshopRoutes(app: FastifyInstance, deps: RouteDeps): v
 
   app.put('/jobs/:id/payer', async (request) => {
     const principal = principalOf(request)
+    requireStaff(principal)
     requirePermission(principal, 'jobcards', 'e')
     const parsed = jobPayerBody.safeParse(request.body ?? {})
     if (!parsed.success) {

@@ -35,6 +35,7 @@ import { ApiError, badRequest, externalDependencyUnavailable } from '../http/err
 import { metaOf, principalOf } from '../http/context'
 import { GovAccessNotConfigured } from '../gov/ports/document-verifier'
 import { requirePermission } from '../security/permissions'
+import { requireStaff } from '../security/staff'
 import { assertCleared, createDispute, disputeView } from '../services/billing'
 import { asSystem, callerFleet, fleetError } from '../services/fleet/common'
 import * as desk from '../services/fleet/desk'
@@ -182,12 +183,14 @@ export function registerFleetFlowRoutes(app: FastifyInstance, deps: RouteDeps): 
 
   app.get('/fleets/:id/account', (request) => {
     const principal = principalOf(request)
+    requireStaff(principal)
     requirePermission(principal, 'customers', 'v')
     return withTenant(deps.db, principal, (tx) => desk.accountPanel(tx, principal, idOf(request), metaOf(request)))
   })
 
   app.put('/fleets/:id/release-terms', (request) => {
     const principal = principalOf(request)
+    requireStaff(principal)
     requirePermission(principal, 'customers', 'e')
     const body = parseFleetBody(fleetReleaseTerms, request.body)
     return withTenant(deps.db, principal, (tx) => desk.setReleaseTerms(tx, principal, idOf(request), body, metaOf(request)))
@@ -197,6 +200,7 @@ export function registerFleetFlowRoutes(app: FastifyInstance, deps: RouteDeps): 
 
   app.post('/fleet/check-ins', async (request, reply) => {
     const principal = principalOf(request)
+    requireStaff(principal)
     requirePermission(principal, 'jobcards', 'c')
     const body = parseFleetBody(fleetCheckInCreate, request.body)
     const view = await withTenant(deps.db, principal, (tx) => desk.checkIn(tx, principal, body, metaOf(request)))
@@ -208,12 +212,14 @@ export function registerFleetFlowRoutes(app: FastifyInstance, deps: RouteDeps): 
 
   app.get('/fleet/jobs/:id/release', (request) => {
     const principal = principalOf(request)
+    requireStaff(principal)
     requirePermission(principal, 'jobcards', 'v')
     return withTenant(deps.db, principal, (tx) => desk.releaseView(tx, principal, idOf(request), metaOf(request)))
   })
 
   app.post('/fleet/jobs/:id/collector-check', (request) => {
     const principal = principalOf(request)
+    requireStaff(principal)
     requirePermission(principal, 'jobcards', 'e')
     const body = parseFleetBody(fleetCollector, request.body)
     return withTenant(deps.db, principal, (tx) => desk.collectorCheck(tx, principal, idOf(request), body))
@@ -221,6 +227,7 @@ export function registerFleetFlowRoutes(app: FastifyInstance, deps: RouteDeps): 
 
   app.post('/fleet/jobs/:id/release-overrides', async (request, reply) => {
     const principal = principalOf(request)
+    requireStaff(principal)
     requirePermission(principal, 'jobcards', 'e')
     const body = parseFleetBody(fleetReleaseOverrideRequest, request.body)
     const view = await withTenant(deps.db, principal, (tx) => desk.requestOverride(tx, principal, idOf(request), body.reason, metaOf(request)))
@@ -230,6 +237,7 @@ export function registerFleetFlowRoutes(app: FastifyInstance, deps: RouteDeps): 
 
   app.post('/fleet/release-overrides/:id/decision', (request) => {
     const principal = principalOf(request)
+    requireStaff(principal)
     requirePermission(principal, 'invoices', 'a')
     const body = parseFleetBody(fleetReleaseOverrideDecision, request.body)
     return withTenant(deps.db, principal, (tx) => desk.decideOverride(tx, principal, idOf(request), body, metaOf(request)))
@@ -239,12 +247,14 @@ export function registerFleetFlowRoutes(app: FastifyInstance, deps: RouteDeps): 
 
   app.get('/fleet/billing', (request) => {
     const principal = principalOf(request)
+    requireStaff(principal)
     requirePermission(principal, 'invoices', 'v')
     return withTenant(deps.db, principal, (tx) => desk.billingOverview(tx))
   })
 
   app.post('/fleet/statements/issue', (request) => {
     const principal = principalOf(request)
+    requireStaff(principal)
     requirePermission(principal, 'invoices', 'c')
     const body = parseFleetBody(fleetStatementIssue, request.body)
     return withTenant(deps.db, principal, (tx) => desk.issueStatements(tx, principal, body.month, metaOf(request)))
@@ -252,6 +262,7 @@ export function registerFleetFlowRoutes(app: FastifyInstance, deps: RouteDeps): 
 
   app.post('/fleet/payment-notices/:id/allocate', (request) => {
     const principal = principalOf(request)
+    requireStaff(principal)
     requirePermission(principal, 'payments', 'c')
     const body = parseFleetBody(billingAllocate, request.body)
     return withTenant(deps.db, principal, (tx) => desk.allocateNotice(tx, principal, idOf(request), body, metaOf(request)))
@@ -259,6 +270,7 @@ export function registerFleetFlowRoutes(app: FastifyInstance, deps: RouteDeps): 
 
   app.post('/fleet/payment-notices/:id/reject', (request) => {
     const principal = principalOf(request)
+    requireStaff(principal)
     requirePermission(principal, 'payments', 'c')
     const body = parseFleetBody(fleetPaymentNoticeReject, request.body)
     return withTenant(deps.db, principal, (tx) => desk.rejectNotice(tx, principal, idOf(request), body.reason, metaOf(request)))

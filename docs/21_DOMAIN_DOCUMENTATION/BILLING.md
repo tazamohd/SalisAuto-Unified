@@ -12,7 +12,7 @@
 
 # Domain — Invoicing and payments
 
-**Status:** GENERATED · **Capability:** CAP-BILLING · **Sources as of:** 2026-12-29
+**Status:** GENERATED · **Capability:** CAP-BILLING · **Sources as of:** 2026-12-30
 
 ## Purpose and scope
 
@@ -68,22 +68,22 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | Method | Path | Permission | Kind | Idempotent | Tests |
 | --- | --- | --- | --- | --- | --- |
 | POST | `/api/v1/accounting/supplier-bills/:id/payments` | payments:c | explicit | yes | 10 |
-| POST | `/api/v1/billing/disputes/:id/resolve` | invoices:e | explicit | — | 2 |
-| GET | `/api/v1/billing/invoices/:id` | invoices:v | explicit | — | 2 |
-| POST | `/api/v1/billing/invoices/:id/credit-notes` | invoices:e | explicit | — | 2 |
-| GET | `/api/v1/billing/invoices/:id/disputes` | invoices:v | explicit | — | **0** |
-| POST | `/api/v1/billing/invoices/:id/disputes` | invoices:e | explicit | — | **0** |
-| POST | `/api/v1/billing/invoices/:id/fix-and-resubmit` | invoices:e | explicit | — | 2 |
-| POST | `/api/v1/billing/invoices/:id/short-pay` | invoices:e | explicit | — | 2 |
-| POST | `/api/v1/billing/invoices/:id/submit` | invoices:e | explicit | — | 2 |
-| POST | `/api/v1/billing/jobs/:id/invoices` | invoices:c | explicit | — | 3 |
-| GET | `/api/v1/billing/partners/:id/exposure` | invoices:v | explicit | — | 2 |
-| PUT | `/api/v1/billing/partners/:id/hold` | invoices:e | explicit | — | 3 |
-| GET | `/api/v1/billing/partners/:id/kpis` | invoices:v | explicit | — | 1 |
-| GET | `/api/v1/billing/partners/:id/would-exceed` | invoices:v | explicit | — | 2 |
-| POST | `/api/v1/billing/payments` | payments:c | explicit | yes | 2 |
-| GET | `/api/v1/billing/payments/:id` | payments:v | explicit | — | 1 |
-| POST | `/api/v1/billing/payments/:id/allocate` | payments:c | explicit | — | 2 |
+| POST | `/api/v1/billing/disputes/:id/resolve` | invoices:e | explicit | — | 3 |
+| GET | `/api/v1/billing/invoices/:id` | invoices:v | explicit | — | 3 |
+| POST | `/api/v1/billing/invoices/:id/credit-notes` | invoices:e | explicit | — | 3 |
+| GET | `/api/v1/billing/invoices/:id/disputes` | invoices:v | explicit | — | 1 |
+| POST | `/api/v1/billing/invoices/:id/disputes` | invoices:e | explicit | — | 1 |
+| POST | `/api/v1/billing/invoices/:id/fix-and-resubmit` | invoices:e | explicit | — | 3 |
+| POST | `/api/v1/billing/invoices/:id/short-pay` | invoices:e | explicit | — | 3 |
+| POST | `/api/v1/billing/invoices/:id/submit` | invoices:e | explicit | — | 3 |
+| POST | `/api/v1/billing/jobs/:id/invoices` | invoices:c | explicit | — | 4 |
+| GET | `/api/v1/billing/partners/:id/exposure` | invoices:v | explicit | — | 3 |
+| PUT | `/api/v1/billing/partners/:id/hold` | invoices:e | explicit | — | 4 |
+| GET | `/api/v1/billing/partners/:id/kpis` | invoices:v | explicit | — | 2 |
+| GET | `/api/v1/billing/partners/:id/would-exceed` | invoices:v | explicit | — | 3 |
+| POST | `/api/v1/billing/payments` | payments:c | explicit | yes | 3 |
+| GET | `/api/v1/billing/payments/:id` | payments:v | explicit | — | 2 |
+| POST | `/api/v1/billing/payments/:id/allocate` | payments:c | explicit | — | 3 |
 | GET | `/api/v1/credit-notes` | invoices:v | explicit | — | 2 |
 | GET | `/api/v1/credit-notes/:id` | invoices:v | explicit | — | 3 |
 | POST | `/api/v1/credit-notes/:id/cancel` | invoices:e | explicit | — | 2 |
@@ -99,11 +99,11 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/debit-notes/:id/issue` | invoices:e | explicit | — | 7 |
 | POST | `/api/v1/debit-notes/:id/payments` | payments:c | explicit | yes | 6 |
 | POST | `/api/v1/estimates/:id/invoice` | invoices:c | explicit | yes | 20 |
-| GET | `/api/v1/fleet/billing` | invoices:v | explicit | — | 1 |
-| POST | `/api/v1/fleet/payment-notices/:id/allocate` | payments:c | explicit | — | 1 |
-| POST | `/api/v1/fleet/payment-notices/:id/reject` | payments:c | explicit | — | 1 |
-| POST | `/api/v1/fleet/release-overrides/:id/decision` | invoices:a | explicit | — | 2 |
-| POST | `/api/v1/fleet/statements/issue` | invoices:c | explicit | — | 2 |
+| GET | `/api/v1/fleet/billing` | invoices:v | explicit | — | 2 |
+| POST | `/api/v1/fleet/payment-notices/:id/allocate` | payments:c | explicit | — | 2 |
+| POST | `/api/v1/fleet/payment-notices/:id/reject` | payments:c | explicit | — | 2 |
+| POST | `/api/v1/fleet/release-overrides/:id/decision` | invoices:a | explicit | — | 3 |
+| POST | `/api/v1/fleet/statements/issue` | invoices:c | explicit | — | 3 |
 | POST | `/api/v1/gateway-payments/:id/apply` | payments:c | explicit | — | 1 |
 | POST | `/api/v1/gateway-payments/:id/cancel` | payments:c | explicit | — | 1 |
 | POST | `/api/v1/gateway-payments/:id/confirm` | payments:c | explicit | — | 7 |
@@ -111,9 +111,9 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/gateway-payments/:id/refunds` | payments:v | explicit | — | 1 |
 | GET | `/api/v1/gateway-payments/attention` | payments:v | explicit | — | 2 |
 | POST | `/api/v1/gateway-refunds/:id/resolve` | payments:c | explicit | — | 2 |
-| POST | `/api/v1/insurance-claims/:id/pay` | payments:e | explicit | — | 7 |
-| POST | `/api/v1/insurance/remittances` | payments:c | explicit | — | 2 |
-| GET | `/api/v1/insurance/settlement` | invoices:v | explicit | — | 2 |
+| POST | `/api/v1/insurance-claims/:id/pay` | payments:e | explicit | — | 8 |
+| POST | `/api/v1/insurance/remittances` | payments:c | explicit | — | 3 |
+| GET | `/api/v1/insurance/settlement` | invoices:v | explicit | — | 3 |
 | GET | `/api/v1/invoice-lines` | invoices:? | generated | — | 2 |
 | GET | `/api/v1/invoice-lines/:id` | invoices:? | generated | — | 2 |
 | GET | `/api/v1/invoice-lines/:id/history` | invoices:v | explicit | — | 1 |
@@ -139,7 +139,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/invoices/default-due-date` | invoices:c | explicit | — | 33 |
 | GET | `/api/v1/invoices/export` | invoices:? | generated | — | 29 |
 | GET | `/api/v1/invoices/summary` | invoices:v | explicit | — | 34 |
-| POST | `/api/v1/jobs/:id/insurance-claim/deductible-payment` | payments:c | explicit | — | 2 |
+| POST | `/api/v1/jobs/:id/insurance-claim/deductible-payment` | payments:c | explicit | — | 3 |
 | GET | `/api/v1/payments` | payments:? | generated | — | 9 |
 | GET | `/api/v1/payments/:id` | payments:? | generated | — | 6 |
 | GET | `/api/v1/payments/:id/history` | payments:v | explicit | — | 1 |
@@ -151,7 +151,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/receipts/:id/email` | payments:c | explicit | — | 1 |
 | GET | `/api/v1/receipts/:id/history` | payments:v | explicit | — | 1 |
 | GET | `/api/v1/receipts/export` | payments:? | generated | — | 2 |
-| POST | `/api/v1/repair-cases/:id/payments` | payments:e | explicit | — | 2 |
+| POST | `/api/v1/repair-cases/:id/payments` | payments:e | explicit | — | 3 |
 | GET | `/api/v1/sales-targets` | invoices:v | explicit | — | 1 |
 | POST | `/api/v1/sales-targets` | invoices:c | explicit | — | 1 |
 | DELETE | `/api/v1/sales-targets/:id` | invoices:d | explicit | — | 1 |
@@ -263,7 +263,6 @@ stateDiagram-v2
 ## Known gaps in this domain
 
 - **1 of 13 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
-- **2 of 93 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
 - **2 lifecycles (`billingStatus`, `disputeStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
 - **7 of 13 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.

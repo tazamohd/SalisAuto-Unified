@@ -10,7 +10,7 @@
 
 # API — platform
 
-**Status:** GENERATED · **Sources as of:** 2026-12-29 · 80 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-12-30 · 80 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -31,11 +31,11 @@
 | PUT | `/api/v1/org-decisions/:key` | (dynamic: def.module):? | token | — | — | 17 | `server/src/routes/org-decisions.ts` |
 | GET | `/api/v1/org-settings/effective` | — | token | — | — | 2 | `server/src/routes/org-settings.ts` |
 | GET | `/api/v1/organization` | — | token | — | — | 6 | `server/src/routes/organization.ts` |
-| POST | `/api/v1/parts/goods-receipt-lines/:id/return` | — | token | — | — | 2 | `server/src/routes/parts-flow.ts` |
-| POST | `/api/v1/parts/lines/:id/pick` | — | token | — | — | 2 | `server/src/routes/parts-flow.ts` |
-| POST | `/api/v1/parts/lines/:id/rfq` | — | token | — | — | 2 | `server/src/routes/parts-flow.ts` |
-| POST | `/api/v1/parts/requests/:id/send` | — | token | — | — | 3 | `server/src/routes/parts-flow.ts` |
-| POST | `/api/v1/parts/rfqs/:id/quotes` | — | token | — | — | 2 | `server/src/routes/parts-flow.ts` |
+| POST | `/api/v1/parts/goods-receipt-lines/:id/return` | — | token | — | — | 3 | `server/src/routes/parts-flow.ts` |
+| POST | `/api/v1/parts/lines/:id/pick` | — | token | — | — | 3 | `server/src/routes/parts-flow.ts` |
+| POST | `/api/v1/parts/lines/:id/rfq` | — | token | — | — | 3 | `server/src/routes/parts-flow.ts` |
+| POST | `/api/v1/parts/requests/:id/send` | — | token | — | — | 4 | `server/src/routes/parts-flow.ts` |
+| POST | `/api/v1/parts/rfqs/:id/quotes` | — | token | — | — | 3 | `server/src/routes/parts-flow.ts` |
 | GET | `/api/v1/platform/audit` | — | token | — | — | 1 | `server/src/routes/platform.ts` |
 | GET | `/api/v1/platform/impersonation` | — | token | — | — | 1 | `server/src/routes/platform-impersonation.ts` |
 | POST | `/api/v1/platform/impersonation` | — | token | — | — | 3 | `server/src/routes/platform-impersonation.ts` |

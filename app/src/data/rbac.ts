@@ -134,6 +134,18 @@ export const SCREEN_ROLES: Readonly<Record<string, readonly string[]>> = {
   'Customer-Claim-Tracker': ['customer'],
 }
 
+/** Screens that need view on a second module beside their own: the server
+ *  refuses the insurance workspace (claims, incidents, providers, policies,
+ *  loans, settlements) to a session without `accounting` view. The job-card
+ *  claim screens are not listed; they need `insurance` alone. Mirrored in
+ *  `scripts/build-registry.mjs`. */
+export const SCREEN_ALSO_VIEWS: Readonly<Record<string, string>> = {
+  'Insurance-Claims': 'accounting',
+  'Claim-Settlement': 'accounting',
+  ClaimDetail: 'accounting',
+  ClaimSubmit: 'accounting',
+}
+
 /** The design-reference pages: fixture content, no tenant data, no module to
  *  gate on. They are the only screens allowed to exist without a
  *  `SCREEN_MODULE` entry — everything else is refused (S3-2, fail closed).
@@ -220,6 +232,8 @@ export function canScreen(screen: string, role: string, grants?: Readonly<Record
   }
   const effective = STATICALLY_GATED_SCREENS.includes(screen) ? undefined : grants
   if (!can(module, 'v', role, effective)) return false
+  const also = SCREEN_ALSO_VIEWS[screen]
+  if (also && !can(also, 'v', role, effective)) return false
   const only = SCREEN_ROLES[screen]
   if (only && !only.includes(role)) return false
   return roleMeta(role).scope !== 'self' || PORTAL_SURFACE.includes(module)

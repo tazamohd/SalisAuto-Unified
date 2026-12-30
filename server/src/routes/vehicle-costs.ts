@@ -77,6 +77,7 @@ import {
   parseRange,
   readCosts,
 } from '../modules/vehicle-costs/vehicle-costs.service'
+import { requireInsuranceFile } from '../security/insurance-file'
 import { requirePermission } from '../security/permissions'
 import { toCsv, type RouteDeps } from './collections'
 
@@ -88,6 +89,7 @@ export function registerVehicleCostRoutes(app: FastifyInstance, deps: RouteDeps)
     requirePermission(principal, 'vehicles', 'v')
     requirePermission(principal, 'invoices', 'v')
     requirePermission(principal, 'insurance', 'v')
+    requireInsuranceFile(principal, 'v')
     requirePermission(principal, 'customers', 'v')
 
     const range = parseRange(request.query)
@@ -114,6 +116,7 @@ export function registerVehicleCostRoutes(app: FastifyInstance, deps: RouteDeps)
     requirePermission(principal, 'vehicles', 'v')
     requirePermission(principal, 'invoices', 'v')
     requirePermission(principal, 'insurance', 'v')
+    requireInsuranceFile(principal, 'v')
     requirePermission(principal, 'customers', 'v')
 
     const range = parseRange(request.query)

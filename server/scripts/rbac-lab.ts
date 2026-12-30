@@ -44,6 +44,7 @@
 import { granted, GRANT_ACTIONS, type GrantAction } from '../src/security/actions'
 import { COLLECTIONS } from '../src/registry'
 import { startHarness, SEED, type Harness } from '../tests/harness'
+import { INSURANCE_FILE_MODULE } from '../src/security/insurance-file'
 import { MODULE_IDS, ROLE_IDS, scopeOf, type ModuleId, type RoleId } from '@salis/contract'
 
 const API_PREFIX = '/api/v1'
@@ -63,6 +64,9 @@ interface Surface {
    *  `customers` or `procurement`). The oracle admits a role granted on
    *  `module` *or* on one of these, as `requireCollectionPermission` does. */
   alsoModules?: readonly ModuleId[]
+  /** A second module on which the role must hold the same letter
+   *  (`CollectionDef.alsoRequires`, `requireInsuranceFile`). */
+  alsoRequires?: ModuleId
   action: GrantAction
   /** Human label for the report, e.g. `GET /customers`. */
   label: string
@@ -163,6 +167,7 @@ function collectionSurfaces(): Surface[] {
     surfaces.push({
       module: c.module,
       alsoModules: c.alsoModules,
+      alsoRequires: c.alsoRequires,
       action: 'v',
       label: `GET /${c.path}`,
       method: 'GET',
@@ -177,6 +182,7 @@ function collectionSurfaces(): Surface[] {
       surfaces.push({
         module: c.module,
         alsoModules: c.alsoModules,
+        alsoRequires: c.alsoRequires,
         action: 'x',
         label: `GET /${c.path}/export`,
         method: 'GET',
@@ -192,6 +198,7 @@ function collectionSurfaces(): Surface[] {
       surfaces.push({
         module: c.module,
         alsoModules: c.alsoModules,
+        alsoRequires: c.alsoRequires,
         action: 'c',
         label: `POST /${c.path}`,
         method: 'POST',
@@ -203,6 +210,7 @@ function collectionSurfaces(): Surface[] {
     surfaces.push({
       module: c.module,
       alsoModules: c.alsoModules,
+      alsoRequires: c.alsoRequires,
       action: 'e',
       label: `PATCH /${c.path}/:id`,
       method: 'PATCH',
@@ -217,6 +225,7 @@ function collectionSurfaces(): Surface[] {
     surfaces.push({
       module: c.module,
       alsoModules: c.alsoModules,
+      alsoRequires: c.alsoRequires,
       action: 'd',
       label: `DELETE /${c.path}/:id`,
       method: 'DELETE',
@@ -466,8 +475,8 @@ const GENERATED_BESPOKE_SURFACES: readonly Surface[] = [
   s('crm', 'v', 'GET', '/crm/automation/runs'), // marketing-automation.ts:136
   s('jobcards', 'v', 'GET', `/diagnostics/devices/${ABSENT_ID}/readings`), // obd.ts:97
   s('jobcards', 'v', 'GET', '/diagnostics/integrations'), // obd.ts:109
-  s('insurance', 'v', 'GET', '/insurance/claims/summary'), // product-reports.ts:29
-  s('insurance', 'v', 'GET', '/loans/summary'), // product-reports.ts:41
+  { ...s('insurance', 'v', 'GET', '/insurance/claims/summary'), alsoRequires: INSURANCE_FILE_MODULE }, // product-reports.ts:29
+  { ...s('insurance', 'v', 'GET', '/loans/summary'), alsoRequires: INSURANCE_FILE_MODULE }, // product-reports.ts:41
   s('crm', 'v', 'GET', '/crm/referrals'), // referrals.ts:48
   s('callcenter', 'v', 'GET', '/support/reports/queue-summary'), // support-reports.ts:45
   s('hr', 'v', 'GET', '/reports/technician-leaderboard'), // technician-leaderboard.ts:85
@@ -856,7 +865,9 @@ export async function runRbacLab(harness: Harness): Promise<LabReport> {
   for (const surface of surfaces) {
     for (const role of ROLE_IDS) {
       const expected =
-        grantedOn(surface.module, surface.alsoModules, surface.action, role) && !surface.refusedRoles?.includes(role)
+        grantedOn(surface.module, surface.alsoModules, surface.action, role) &&
+        (!surface.alsoRequires || granted(surface.alsoRequires, surface.action, role)) &&
+        !surface.refusedRoles?.includes(role)
       const injected = await inject(harness, surface, tokens.get(role) as string)
       const gate = gateOutcome(injected)
       cells.push({

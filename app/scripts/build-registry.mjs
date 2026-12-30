@@ -2289,6 +2289,14 @@ const SCREEN_ROLES = {
   'Customer-Claim-Tracker': ['customer'],
 }
 
+/** Kept in step with `SCREEN_ALSO_VIEWS` in `src/data/rbac.ts`. */
+const SCREEN_ALSO_VIEWS = {
+  'Insurance-Claims': 'accounting',
+  'Claim-Settlement': 'accounting',
+  ClaimDetail: 'accounting',
+  ClaimSubmit: 'accounting',
+}
+
 const permissionsFor = (screen) => {
   const mod = SCREEN_MODULE[screen]
   if (!mod) return { module: UNGATED.includes(screen) ? 'ungated' : null, permissions: [] }
@@ -2302,6 +2310,7 @@ const permissionsFor = (screen) => {
     permissions: Object.entries(grants)
       .filter(([role, actions]) => actions && !(confined && SELF_SCOPED.has(role)))
       .filter(([role]) => !SCREEN_ROLES[screen] || SCREEN_ROLES[screen].includes(role))
+      .filter(([role]) => !SCREEN_ALSO_VIEWS[screen] || PERMS[SCREEN_ALSO_VIEWS[screen]]?.[role]?.includes('v'))
       .map(([role, actions]) => `${role}:${actions}`),
   }
 }

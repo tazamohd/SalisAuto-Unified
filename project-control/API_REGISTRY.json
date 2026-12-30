@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-29",
+  "generatedAt": "2026-12-30",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -16,7 +16,7 @@
     "withPermissionGuard": 1637,
     "withOtherNamedGuard": 31,
     "idempotent": 23,
-    "withTests": 1778
+    "withTests": 1780
   },
   "collections": [
     {
@@ -14984,6 +14984,9 @@
           "action": "e"
         },
         {
+          "kind": "staff-only"
+        },
+        {
           "kind": "approval",
           "helper": "requireApproval"
         }
@@ -15005,7 +15008,8 @@
       "capability": "CAP-BILLING",
       "tests": [
         "TS-SERVER-TESTS-BILLING-CORE-TEST-TS",
-        "TS-SERVER-TESTS-FLEET-GAPS-TEST-TS"
+        "TS-SERVER-TESTS-FLEET-GAPS-TEST-TS",
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS"
       ]
     },
     {
@@ -15024,6 +15028,9 @@
           "kind": "permission",
           "module": "invoices",
           "action": "v"
+        },
+        {
+          "kind": "staff-only"
         }
       ],
       "requiresApproval": false,
@@ -15037,7 +15044,8 @@
       "capability": "CAP-BILLING",
       "tests": [
         "TS-SERVER-TESTS-BILLING-CORE-TEST-TS",
-        "TS-SERVER-TESTS-BILLING-GAPS-TEST-TS"
+        "TS-SERVER-TESTS-BILLING-GAPS-TEST-TS",
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS"
       ]
     },
     {
@@ -15056,6 +15064,9 @@
           "kind": "permission",
           "module": "invoices",
           "action": "e"
+        },
+        {
+          "kind": "staff-only"
         },
         {
           "kind": "approval",
@@ -15080,7 +15091,8 @@
       "capability": "CAP-BILLING",
       "tests": [
         "TS-SERVER-TESTS-BILLING-CORE-TEST-TS",
-        "TS-SERVER-TESTS-BILLING-GAPS-TEST-TS"
+        "TS-SERVER-TESTS-BILLING-GAPS-TEST-TS",
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS"
       ]
     },
     {
@@ -15099,6 +15111,9 @@
           "kind": "permission",
           "module": "invoices",
           "action": "v"
+        },
+        {
+          "kind": "staff-only"
         }
       ],
       "requiresApproval": false,
@@ -15110,7 +15125,9 @@
       "validates": false,
       "contracts": [],
       "capability": "CAP-BILLING",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS"
+      ]
     },
     {
       "id": "API-POST-BILLING-INVOICES-ID-DISPUTES",
@@ -15128,6 +15145,9 @@
           "kind": "permission",
           "module": "invoices",
           "action": "e"
+        },
+        {
+          "kind": "staff-only"
         }
       ],
       "requiresApproval": false,
@@ -15141,7 +15161,9 @@
         "billing.billingDisputeCreate"
       ],
       "capability": "CAP-BILLING",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS"
+      ]
     },
     {
       "id": "API-POST-BILLING-INVOICES-ID-FIX-AND-RESUBMIT",
@@ -15159,6 +15181,9 @@
           "kind": "permission",
           "module": "invoices",
           "action": "e"
+        },
+        {
+          "kind": "staff-only"
         },
         {
           "kind": "approval",
@@ -15185,7 +15210,8 @@
       "capability": "CAP-BILLING",
       "tests": [
         "TS-SERVER-TESTS-BILLING-CORE-TEST-TS",
-        "TS-SERVER-TESTS-BILLING-GAPS-TEST-TS"
+        "TS-SERVER-TESTS-BILLING-GAPS-TEST-TS",
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS"
       ]
     },
     {
@@ -15204,6 +15230,9 @@
           "kind": "permission",
           "module": "invoices",
           "action": "e"
+        },
+        {
+          "kind": "staff-only"
         },
         {
           "kind": "approval",
@@ -15228,7 +15257,8 @@
       "capability": "CAP-BILLING",
       "tests": [
         "TS-SERVER-TESTS-BILLING-CORE-TEST-TS",
-        "TS-SERVER-TESTS-INSURANCE-GAPS-TEST-TS"
+        "TS-SERVER-TESTS-INSURANCE-GAPS-TEST-TS",
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS"
       ]
     },
     {
@@ -15247,6 +15277,9 @@
           "kind": "permission",
           "module": "invoices",
           "action": "e"
+        },
+        {
+          "kind": "staff-only"
         },
         {
           "kind": "approval",
@@ -15273,7 +15306,8 @@
       "capability": "CAP-BILLING",
       "tests": [
         "TS-SERVER-TESTS-BILLING-CORE-TEST-TS",
-        "TS-SERVER-TESTS-BILLING-GAPS-TEST-TS"
+        "TS-SERVER-TESTS-BILLING-GAPS-TEST-TS",
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS"
       ]
     },
     {
@@ -15292,6 +15326,9 @@
           "kind": "permission",
           "module": "invoices",
           "action": "c"
+        },
+        {
+          "kind": "staff-only"
         }
       ],
       "requiresApproval": false,
@@ -15306,7 +15343,8 @@
       "tests": [
         "TS-SERVER-TESTS-BILLING-CORE-TEST-TS",
         "TS-SERVER-TESTS-INSURANCE-FLOW-TEST-TS",
-        "TS-SERVER-TESTS-INSURANCE-GAPS-TEST-TS"
+        "TS-SERVER-TESTS-INSURANCE-GAPS-TEST-TS",
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS"
       ]
     },
     {
@@ -15325,6 +15363,9 @@
           "kind": "permission",
           "module": "invoices",
           "action": "v"
+        },
+        {
+          "kind": "staff-only"
         }
       ],
       "requiresApproval": false,
@@ -15338,7 +15379,8 @@
       "capability": "CAP-BILLING",
       "tests": [
         "TS-SERVER-TESTS-BILLING-CORE-TEST-TS",
-        "TS-SERVER-TESTS-BILLING-GAPS-TEST-TS"
+        "TS-SERVER-TESTS-BILLING-GAPS-TEST-TS",
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS"
       ]
     },
     {
@@ -15357,6 +15399,9 @@
           "kind": "permission",
           "module": "invoices",
           "action": "e"
+        },
+        {
+          "kind": "staff-only"
         }
       ],
       "requiresApproval": false,
@@ -15373,7 +15418,8 @@
       "tests": [
         "TS-SERVER-TESTS-BILLING-CORE-TEST-TS",
         "TS-SERVER-TESTS-BILLING-GAPS-TEST-TS",
-        "TS-SERVER-TESTS-FLEET-GAPS-TEST-TS"
+        "TS-SERVER-TESTS-FLEET-GAPS-TEST-TS",
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS"
       ]
     },
     {
@@ -15392,6 +15438,9 @@
           "kind": "permission",
           "module": "invoices",
           "action": "v"
+        },
+        {
+          "kind": "staff-only"
         }
       ],
       "requiresApproval": false,
@@ -15404,7 +15453,8 @@
       "contracts": [],
       "capability": "CAP-BILLING",
       "tests": [
-        "TS-SERVER-TESTS-BILLING-CORE-TEST-TS"
+        "TS-SERVER-TESTS-BILLING-CORE-TEST-TS",
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS"
       ]
     },
     {
@@ -15423,6 +15473,9 @@
           "kind": "permission",
           "module": "invoices",
           "action": "v"
+        },
+        {
+          "kind": "staff-only"
         }
       ],
       "requiresApproval": false,
@@ -15436,7 +15489,8 @@
       "capability": "CAP-BILLING",
       "tests": [
         "TS-SERVER-TESTS-BILLING-CORE-TEST-TS",
-        "TS-SERVER-TESTS-BILLING-GAPS-TEST-TS"
+        "TS-SERVER-TESTS-BILLING-GAPS-TEST-TS",
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS"
       ]
     },
     {
@@ -15455,6 +15509,9 @@
           "kind": "permission",
           "module": "payments",
           "action": "c"
+        },
+        {
+          "kind": "staff-only"
         }
       ],
       "requiresApproval": false,
@@ -15470,7 +15527,8 @@
       "capability": "CAP-BILLING",
       "tests": [
         "TS-SERVER-TESTS-BILLING-CORE-TEST-TS",
-        "TS-SERVER-TESTS-BILLING-GAPS-TEST-TS"
+        "TS-SERVER-TESTS-BILLING-GAPS-TEST-TS",
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS"
       ]
     },
     {
@@ -15489,6 +15547,9 @@
           "kind": "permission",
           "module": "payments",
           "action": "v"
+        },
+        {
+          "kind": "staff-only"
         }
       ],
       "requiresApproval": false,
@@ -15501,7 +15562,8 @@
       "contracts": [],
       "capability": "CAP-BILLING",
       "tests": [
-        "TS-SERVER-TESTS-BILLING-GAPS-TEST-TS"
+        "TS-SERVER-TESTS-BILLING-GAPS-TEST-TS",
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS"
       ]
     },
     {
@@ -15520,6 +15582,9 @@
           "kind": "permission",
           "module": "payments",
           "action": "c"
+        },
+        {
+          "kind": "staff-only"
         }
       ],
       "requiresApproval": false,
@@ -15535,7 +15600,8 @@
       "capability": "CAP-BILLING",
       "tests": [
         "TS-SERVER-TESTS-BILLING-CORE-TEST-TS",
-        "TS-SERVER-TESTS-BILLING-GAPS-TEST-TS"
+        "TS-SERVER-TESTS-BILLING-GAPS-TEST-TS",
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS"
       ]
     },
     {
@@ -31164,6 +31230,9 @@
           "kind": "permission",
           "module": "estimates",
           "action": "a"
+        },
+        {
+          "kind": "staff-only"
         }
       ],
       "requiresApproval": false,
@@ -31178,7 +31247,8 @@
       ],
       "capability": "CAP-WORKSHOP",
       "tests": [
-        "TS-SERVER-TESTS-JOB-CORE-WAVE1-TEST-TS"
+        "TS-SERVER-TESTS-JOB-CORE-WAVE1-TEST-TS",
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS"
       ]
     },
     {
@@ -31197,6 +31267,9 @@
           "kind": "permission",
           "module": "estimates",
           "action": "e"
+        },
+        {
+          "kind": "staff-only"
         }
       ],
       "requiresApproval": false,
@@ -31216,7 +31289,8 @@
         "TS-SERVER-TESTS-JOB-CORE-WAVE1-TEST-TS",
         "TS-SERVER-TESTS-JOB-CORE-TEST-TS",
         "TS-SERVER-TESTS-PARTS-FLOW-GAPS-TEST-TS",
-        "TS-SERVER-TESTS-PARTS-FLOW-TEST-TS"
+        "TS-SERVER-TESTS-PARTS-FLOW-TEST-TS",
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS"
       ]
     },
     {
@@ -32357,6 +32431,9 @@
           "kind": "permission",
           "module": "estimates",
           "action": "e"
+        },
+        {
+          "kind": "staff-only"
         }
       ],
       "requiresApproval": false,
@@ -32376,6 +32453,7 @@
         "TS-SERVER-TESTS-INSURANCE-GAPS-TEST-TS",
         "TS-SERVER-TESTS-JOB-CORE-WAVE1-TEST-TS",
         "TS-SERVER-TESTS-JOB-CORE-TEST-TS",
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS",
         "TS-SERVER-TESTS-VIDEO-ESTIMATES-TEST-TS"
       ]
     },
@@ -32432,6 +32510,9 @@
           "kind": "permission",
           "module": "estimates",
           "action": "v"
+        },
+        {
+          "kind": "staff-only"
         }
       ],
       "requiresApproval": false,
@@ -32449,7 +32530,8 @@
         "TS-SERVER-TESTS-JOB-CORE-WAVE1-TEST-TS",
         "TS-SERVER-TESTS-JOB-CORE-TEST-TS",
         "TS-SERVER-TESTS-PARTS-FLOW-GAPS-TEST-TS",
-        "TS-SERVER-TESTS-PARTS-FLOW-TEST-TS"
+        "TS-SERVER-TESTS-PARTS-FLOW-TEST-TS",
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS"
       ]
     },
     {
@@ -32468,6 +32550,9 @@
           "kind": "permission",
           "module": "estimates",
           "action": "e"
+        },
+        {
+          "kind": "staff-only"
         }
       ],
       "requiresApproval": false,
@@ -32489,6 +32574,7 @@
         "TS-SERVER-TESTS-JOB-CORE-WAVE1-TEST-TS",
         "TS-SERVER-TESTS-JOB-CORE-TEST-TS",
         "TS-SERVER-TESTS-PARTS-FLOW-TEST-TS",
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS",
         "TS-SERVER-TESTS-VIDEO-ESTIMATES-TEST-TS"
       ]
     },
@@ -32636,6 +32722,9 @@
           "kind": "permission",
           "module": "invoices",
           "action": "v"
+        },
+        {
+          "kind": "staff-only"
         }
       ],
       "requiresApproval": false,
@@ -32648,7 +32737,8 @@
       "contracts": [],
       "capability": "CAP-BILLING",
       "tests": [
-        "TS-SERVER-TESTS-FLEET-FLOW-TEST-TS"
+        "TS-SERVER-TESTS-FLEET-FLOW-TEST-TS",
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS"
       ]
     },
     {
@@ -32667,6 +32757,9 @@
           "kind": "permission",
           "module": "jobcards",
           "action": "c"
+        },
+        {
+          "kind": "staff-only"
         }
       ],
       "requiresApproval": false,
@@ -32682,7 +32775,8 @@
       "capability": "CAP-WORKSHOP",
       "tests": [
         "TS-SERVER-TESTS-FLEET-FLOW-TEST-TS",
-        "TS-SERVER-TESTS-FLEET-GAPS-TEST-TS"
+        "TS-SERVER-TESTS-FLEET-GAPS-TEST-TS",
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS"
       ]
     },
     {
@@ -32701,6 +32795,9 @@
           "kind": "permission",
           "module": "jobcards",
           "action": "e"
+        },
+        {
+          "kind": "staff-only"
         }
       ],
       "requiresApproval": false,
@@ -32715,7 +32812,8 @@
       ],
       "capability": "CAP-WORKSHOP",
       "tests": [
-        "TS-SERVER-TESTS-FLEET-FLOW-TEST-TS"
+        "TS-SERVER-TESTS-FLEET-FLOW-TEST-TS",
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS"
       ]
     },
     {
@@ -32734,6 +32832,9 @@
           "kind": "permission",
           "module": "jobcards",
           "action": "v"
+        },
+        {
+          "kind": "staff-only"
         }
       ],
       "requiresApproval": false,
@@ -32747,7 +32848,8 @@
       "capability": "CAP-WORKSHOP",
       "tests": [
         "TS-SERVER-TESTS-FLEET-FLOW-TEST-TS",
-        "TS-SERVER-TESTS-FLEET-GAPS-TEST-TS"
+        "TS-SERVER-TESTS-FLEET-GAPS-TEST-TS",
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS"
       ]
     },
     {
@@ -32766,6 +32868,9 @@
           "kind": "permission",
           "module": "jobcards",
           "action": "e"
+        },
+        {
+          "kind": "staff-only"
         }
       ],
       "requiresApproval": false,
@@ -32781,7 +32886,8 @@
       "capability": "CAP-WORKSHOP",
       "tests": [
         "TS-SERVER-TESTS-FLEET-FLOW-TEST-TS",
-        "TS-SERVER-TESTS-FLEET-GAPS-TEST-TS"
+        "TS-SERVER-TESTS-FLEET-GAPS-TEST-TS",
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS"
       ]
     },
     {
@@ -32800,6 +32906,9 @@
           "kind": "permission",
           "module": "payments",
           "action": "c"
+        },
+        {
+          "kind": "staff-only"
         }
       ],
       "requiresApproval": false,
@@ -32814,7 +32923,8 @@
       ],
       "capability": "CAP-BILLING",
       "tests": [
-        "TS-SERVER-TESTS-FLEET-FLOW-TEST-TS"
+        "TS-SERVER-TESTS-FLEET-FLOW-TEST-TS",
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS"
       ]
     },
     {
@@ -32833,6 +32943,9 @@
           "kind": "permission",
           "module": "payments",
           "action": "c"
+        },
+        {
+          "kind": "staff-only"
         }
       ],
       "requiresApproval": false,
@@ -32847,7 +32960,8 @@
       ],
       "capability": "CAP-BILLING",
       "tests": [
-        "TS-SERVER-TESTS-FLEET-FLOW-TEST-TS"
+        "TS-SERVER-TESTS-FLEET-FLOW-TEST-TS",
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS"
       ]
     },
     {
@@ -32866,6 +32980,9 @@
           "kind": "permission",
           "module": "invoices",
           "action": "a"
+        },
+        {
+          "kind": "staff-only"
         }
       ],
       "requiresApproval": false,
@@ -32881,7 +32998,8 @@
       "capability": "CAP-BILLING",
       "tests": [
         "TS-SERVER-TESTS-FLEET-FLOW-TEST-TS",
-        "TS-SERVER-TESTS-FLEET-GAPS-TEST-TS"
+        "TS-SERVER-TESTS-FLEET-GAPS-TEST-TS",
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS"
       ]
     },
     {
@@ -32900,6 +33018,9 @@
           "kind": "permission",
           "module": "invoices",
           "action": "c"
+        },
+        {
+          "kind": "staff-only"
         }
       ],
       "requiresApproval": false,
@@ -32915,7 +33036,8 @@
       "capability": "CAP-BILLING",
       "tests": [
         "TS-SERVER-TESTS-FLEET-FLOW-TEST-TS",
-        "TS-SERVER-TESTS-FLEET-GAPS-TEST-TS"
+        "TS-SERVER-TESTS-FLEET-GAPS-TEST-TS",
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS"
       ]
     },
     {
@@ -33177,6 +33299,9 @@
           "kind": "permission",
           "module": "customers",
           "action": "v"
+        },
+        {
+          "kind": "staff-only"
         }
       ],
       "requiresApproval": false,
@@ -33190,7 +33315,8 @@
       "capability": "CAP-CUSTOMERS",
       "tests": [
         "TS-SERVER-TESTS-FLEET-FLOW-TEST-TS",
-        "TS-SERVER-TESTS-FLEET-GAPS-TEST-TS"
+        "TS-SERVER-TESTS-FLEET-GAPS-TEST-TS",
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS"
       ]
     },
     {
@@ -33378,6 +33504,9 @@
           "kind": "permission",
           "module": "customers",
           "action": "e"
+        },
+        {
+          "kind": "staff-only"
         }
       ],
       "requiresApproval": false,
@@ -33393,7 +33522,8 @@
       "capability": "CAP-CUSTOMERS",
       "tests": [
         "TS-SERVER-TESTS-FLEET-FLOW-TEST-TS",
-        "TS-SERVER-TESTS-FLEET-GAPS-TEST-TS"
+        "TS-SERVER-TESTS-FLEET-GAPS-TEST-TS",
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS"
       ]
     },
     {
@@ -36268,6 +36398,7 @@
         "TS-APP-TESTS-CLAIM-SUBMIT-TEST-TSX",
         "TS-APP-TESTS-TEST-ACCOUNT-TEST-TSX",
         "TS-SERVER-TESTS-BUSINESS-REGISTRATION-TEST-TS",
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS",
         "TS-SERVER-TESTS-PROOF-ACTIONS-3-TEST-TS"
       ]
     },
@@ -36315,6 +36446,7 @@
         "TS-SERVER-TESTS-INSURANCE-CASE-TEST-TS",
         "TS-SERVER-TESTS-INSURANCE-LOANS-TEST-TS",
         "TS-SERVER-TESTS-MONEY-TRANSITIONS-TEST-TS",
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS",
         "TS-SERVER-TESTS-POSTING-ROLES-TEST-TS"
       ]
     },
@@ -36410,6 +36542,7 @@
         "TS-SERVER-TESTS-GL-COVERAGE-TEST-TS",
         "TS-SERVER-TESTS-INSURANCE-CASE-TEST-TS",
         "TS-SERVER-TESTS-INSURANCE-LOANS-TEST-TS",
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS",
         "TS-SERVER-TESTS-POSTING-ROLES-TEST-TS"
       ]
     },
@@ -36449,7 +36582,8 @@
       "capability": "CAP-ACCOUNTING",
       "tests": [
         "TS-SERVER-TESTS-COVERAGE-INSURANCE-TEST-TS",
-        "TS-SERVER-TESTS-INSURANCE-CASE-TEST-TS"
+        "TS-SERVER-TESTS-INSURANCE-CASE-TEST-TS",
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS"
       ]
     },
     {
@@ -36481,7 +36615,8 @@
       "capability": "CAP-ACCOUNTING",
       "tests": [
         "TS-SERVER-TESTS-COVERAGE-INSURANCE-TEST-TS",
-        "TS-SERVER-TESTS-INSURANCE-CASE-TEST-TS"
+        "TS-SERVER-TESTS-INSURANCE-CASE-TEST-TS",
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS"
       ]
     },
     {
@@ -36515,7 +36650,8 @@
       ],
       "capability": "CAP-ACCOUNTING",
       "tests": [
-        "TS-SERVER-TESTS-COVERAGE-INSURANCE-TEST-TS"
+        "TS-SERVER-TESTS-COVERAGE-INSURANCE-TEST-TS",
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS"
       ]
     },
     {
@@ -36582,6 +36718,7 @@
         "TS-SERVER-TESTS-INSURANCE-FLOW-TEST-TS",
         "TS-SERVER-TESTS-INSURANCE-LOANS-TEST-TS",
         "TS-SERVER-TESTS-LEDGER-WORKSHOP-DAY-TEST-TS",
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS",
         "TS-SERVER-TESTS-POSTING-ROLES-TEST-TS",
         "TS-SERVER-TESTS-PROOF-ACTIONS-3-TEST-TS"
       ]
@@ -36615,7 +36752,8 @@
       "capability": "CAP-ACCOUNTING",
       "tests": [
         "TS-SERVER-TESTS-INSURANCE-CASE-TEST-TS",
-        "TS-SERVER-TESTS-INSURANCE-LOANS-TEST-TS"
+        "TS-SERVER-TESTS-INSURANCE-LOANS-TEST-TS",
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS"
       ]
     },
     {
@@ -36650,7 +36788,8 @@
       "capability": "CAP-ACCOUNTING",
       "tests": [
         "TS-SERVER-TESTS-COVERAGE-INSURANCE-TEST-TS",
-        "TS-SERVER-TESTS-INSURANCE-CASE-TEST-TS"
+        "TS-SERVER-TESTS-INSURANCE-CASE-TEST-TS",
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS"
       ]
     },
     {
@@ -36916,7 +37055,8 @@
       "capability": "CAP-ACCOUNTING",
       "tests": [
         "TS-SERVER-TESTS-COVERAGE-INSURANCE-TEST-TS",
-        "TS-SERVER-TESTS-INSURANCE-CASE-TEST-TS"
+        "TS-SERVER-TESTS-INSURANCE-CASE-TEST-TS",
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS"
       ]
     },
     {
@@ -36950,7 +37090,8 @@
       ],
       "capability": "CAP-ACCOUNTING",
       "tests": [
-        "TS-SERVER-TESTS-INSURANCE-CASE-TEST-TS"
+        "TS-SERVER-TESTS-INSURANCE-CASE-TEST-TS",
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS"
       ]
     },
     {
@@ -37031,7 +37172,8 @@
       ],
       "capability": "CAP-ACCOUNTING",
       "tests": [
-        "TS-SERVER-TESTS-INSURANCE-CASE-TEST-TS"
+        "TS-SERVER-TESTS-INSURANCE-CASE-TEST-TS",
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS"
       ]
     },
     {
@@ -37065,7 +37207,8 @@
       ],
       "capability": "CAP-ACCOUNTING",
       "tests": [
-        "TS-SERVER-TESTS-COVERAGE-INSURANCE-TEST-TS"
+        "TS-SERVER-TESTS-COVERAGE-INSURANCE-TEST-TS",
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS"
       ]
     },
     {
@@ -37130,7 +37273,8 @@
       ],
       "capability": "CAP-ACCOUNTING",
       "tests": [
-        "TS-SERVER-TESTS-INSURANCE-CASE-TEST-TS"
+        "TS-SERVER-TESTS-INSURANCE-CASE-TEST-TS",
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS"
       ]
     },
     {
@@ -37964,7 +38108,8 @@
       ],
       "capability": "CAP-ACCOUNTING",
       "tests": [
-        "TS-SERVER-TESTS-INSURANCE-CASE-TEST-TS"
+        "TS-SERVER-TESTS-INSURANCE-CASE-TEST-TS",
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS"
       ]
     },
     {
@@ -37995,7 +38140,8 @@
       "contracts": [],
       "capability": "CAP-ACCOUNTING",
       "tests": [
-        "TS-SERVER-TESTS-INSURANCE-LOANS-TEST-TS"
+        "TS-SERVER-TESTS-INSURANCE-LOANS-TEST-TS",
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS"
       ]
     },
     {
@@ -38014,6 +38160,9 @@
           "kind": "permission",
           "module": "payments",
           "action": "c"
+        },
+        {
+          "kind": "staff-only"
         }
       ],
       "requiresApproval": false,
@@ -38029,7 +38178,8 @@
       "capability": "CAP-BILLING",
       "tests": [
         "TS-SERVER-TESTS-INSURANCE-FLOW-TEST-TS",
-        "TS-SERVER-TESTS-INSURANCE-GAPS-TEST-TS"
+        "TS-SERVER-TESTS-INSURANCE-GAPS-TEST-TS",
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS"
       ]
     },
     {
@@ -38048,6 +38198,9 @@
           "kind": "permission",
           "module": "invoices",
           "action": "v"
+        },
+        {
+          "kind": "staff-only"
         }
       ],
       "requiresApproval": false,
@@ -38061,7 +38214,8 @@
       "capability": "CAP-BILLING",
       "tests": [
         "TS-SERVER-TESTS-INSURANCE-FLOW-TEST-TS",
-        "TS-SERVER-TESTS-INSURANCE-GAPS-TEST-TS"
+        "TS-SERVER-TESTS-INSURANCE-GAPS-TEST-TS",
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS"
       ]
     },
     {
@@ -42641,6 +42795,9 @@
           "kind": "permission",
           "module": "insurance",
           "action": "v"
+        },
+        {
+          "kind": "staff-only"
         }
       ],
       "requiresApproval": false,
@@ -42653,7 +42810,8 @@
       "contracts": [],
       "capability": "CAP-ACCOUNTING",
       "tests": [
-        "TS-SERVER-TESTS-INSURANCE-GAPS-TEST-TS"
+        "TS-SERVER-TESTS-INSURANCE-GAPS-TEST-TS",
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS"
       ]
     },
     {
@@ -42672,6 +42830,9 @@
           "kind": "permission",
           "module": "insurance",
           "action": "e"
+        },
+        {
+          "kind": "staff-only"
         }
       ],
       "requiresApproval": false,
@@ -42688,7 +42849,8 @@
       "tests": [
         "TS-SERVER-TESTS-INSURANCE-FLOW-TEST-TS",
         "TS-SERVER-TESTS-INSURANCE-GAPS-TEST-TS",
-        "TS-SERVER-TESTS-PARTS-FLOW-TEST-TS"
+        "TS-SERVER-TESTS-PARTS-FLOW-TEST-TS",
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS"
       ]
     },
     {
@@ -42707,6 +42869,9 @@
           "kind": "permission",
           "module": "payments",
           "action": "c"
+        },
+        {
+          "kind": "staff-only"
         }
       ],
       "requiresApproval": false,
@@ -42720,7 +42885,8 @@
       "capability": "CAP-BILLING",
       "tests": [
         "TS-SERVER-TESTS-INSURANCE-FLOW-TEST-TS",
-        "TS-SERVER-TESTS-INSURANCE-GAPS-TEST-TS"
+        "TS-SERVER-TESTS-INSURANCE-GAPS-TEST-TS",
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS"
       ]
     },
     {
@@ -42739,6 +42905,9 @@
           "kind": "permission",
           "module": "insurance",
           "action": "c"
+        },
+        {
+          "kind": "staff-only"
         }
       ],
       "requiresApproval": false,
@@ -42755,7 +42924,8 @@
       "tests": [
         "TS-SERVER-TESTS-INSURANCE-FLOW-TEST-TS",
         "TS-SERVER-TESTS-INSURANCE-GAPS-TEST-TS",
-        "TS-SERVER-TESTS-PARTS-FLOW-TEST-TS"
+        "TS-SERVER-TESTS-PARTS-FLOW-TEST-TS",
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS"
       ]
     },
     {
@@ -42884,6 +43054,9 @@
           "kind": "permission",
           "module": "jobcards",
           "action": "v"
+        },
+        {
+          "kind": "staff-only"
         }
       ],
       "requiresApproval": false,
@@ -42897,7 +43070,8 @@
       "capability": "CAP-WORKSHOP",
       "tests": [
         "TS-SERVER-TESTS-JOB-CORE-WAVE1-TEST-TS",
-        "TS-SERVER-TESTS-JOB-CORE-TEST-TS"
+        "TS-SERVER-TESTS-JOB-CORE-TEST-TS",
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS"
       ]
     },
     {
@@ -42916,6 +43090,9 @@
           "kind": "permission",
           "module": "jobcards",
           "action": "e"
+        },
+        {
+          "kind": "staff-only"
         }
       ],
       "requiresApproval": false,
@@ -42933,7 +43110,8 @@
         "TS-SERVER-TESTS-INSURANCE-FLOW-TEST-TS",
         "TS-SERVER-TESTS-INSURANCE-GAPS-TEST-TS",
         "TS-SERVER-TESTS-JOB-CORE-WAVE1-TEST-TS",
-        "TS-SERVER-TESTS-JOB-CORE-TEST-TS"
+        "TS-SERVER-TESTS-JOB-CORE-TEST-TS",
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS"
       ]
     },
     {
@@ -42991,6 +43169,9 @@
           "kind": "permission",
           "module": "jobcards",
           "action": "v"
+        },
+        {
+          "kind": "staff-only"
         }
       ],
       "requiresApproval": false,
@@ -43004,7 +43185,8 @@
       "capability": "CAP-WORKSHOP",
       "tests": [
         "TS-SERVER-TESTS-JOB-CORE-WAVE1-TEST-TS",
-        "TS-SERVER-TESTS-JOB-CORE-TEST-TS"
+        "TS-SERVER-TESTS-JOB-CORE-TEST-TS",
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS"
       ]
     },
     {
@@ -43023,6 +43205,9 @@
           "kind": "permission",
           "module": "jobcards",
           "action": "a"
+        },
+        {
+          "kind": "staff-only"
         }
       ],
       "requiresApproval": false,
@@ -43042,7 +43227,8 @@
         "TS-SERVER-TESTS-INSURANCE-FLOW-TEST-TS",
         "TS-SERVER-TESTS-INSURANCE-GAPS-TEST-TS",
         "TS-SERVER-TESTS-JOB-CORE-WAVE1-TEST-TS",
-        "TS-SERVER-TESTS-JOB-CORE-TEST-TS"
+        "TS-SERVER-TESTS-JOB-CORE-TEST-TS",
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS"
       ]
     },
     {
@@ -43061,6 +43247,9 @@
           "kind": "permission",
           "module": "jobcards",
           "action": "v"
+        },
+        {
+          "kind": "staff-only"
         }
       ],
       "requiresApproval": false,
@@ -43074,7 +43263,8 @@
       "capability": "CAP-WORKSHOP",
       "tests": [
         "TS-SERVER-TESTS-JOB-CORE-WAVE1-TEST-TS",
-        "TS-SERVER-TESTS-JOB-CORE-TEST-TS"
+        "TS-SERVER-TESTS-JOB-CORE-TEST-TS",
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS"
       ]
     },
     {
@@ -45410,7 +45600,8 @@
       "contracts": [],
       "capability": "CAP-ACCOUNTING",
       "tests": [
-        "TS-SERVER-TESTS-INSURANCE-LOANS-TEST-TS"
+        "TS-SERVER-TESTS-INSURANCE-LOANS-TEST-TS",
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS"
       ]
     },
     {
@@ -49971,7 +50162,8 @@
       "tests": [
         "TS-SERVER-TESTS-PARTS-CATALOG-TEST-TS",
         "TS-SERVER-TESTS-PARTS-FLOW-GAPS-TEST-TS",
-        "TS-SERVER-TESTS-PARTS-FLOW-TEST-TS"
+        "TS-SERVER-TESTS-PARTS-FLOW-TEST-TS",
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS"
       ]
     },
     {
@@ -50012,7 +50204,8 @@
       ],
       "capability": "CAP-INVENTORY",
       "tests": [
-        "TS-SERVER-TESTS-PARTS-CATALOG-TEST-TS"
+        "TS-SERVER-TESTS-PARTS-CATALOG-TEST-TS",
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS"
       ]
     },
     {
@@ -50049,7 +50242,8 @@
       ],
       "capability": "CAP-INVENTORY",
       "tests": [
-        "TS-SERVER-TESTS-PARTS-CATALOG-TEST-TS"
+        "TS-SERVER-TESTS-PARTS-CATALOG-TEST-TS",
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS"
       ]
     },
     {
@@ -50078,6 +50272,9 @@
           ]
         },
         {
+          "kind": "staff-only"
+        },
+        {
           "kind": "tenant-scoped"
         },
         {
@@ -50098,7 +50295,8 @@
       "capability": "CAP-PLATFORM",
       "tests": [
         "TS-SERVER-TESTS-PARTS-FLOW-GAPS-TEST-TS",
-        "TS-SERVER-TESTS-PARTS-FLOW-TEST-TS"
+        "TS-SERVER-TESTS-PARTS-FLOW-TEST-TS",
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS"
       ]
     },
     {
@@ -50117,6 +50315,9 @@
           "kind": "permission",
           "module": "inventory",
           "action": "e"
+        },
+        {
+          "kind": "staff-only"
         }
       ],
       "requiresApproval": false,
@@ -50134,7 +50335,8 @@
         "TS-APP-TESTS-PARTS-FLOW-SCREENS-TEST-TSX",
         "TS-SERVER-TESTS-INSURANCE-GAPS-TEST-TS",
         "TS-SERVER-TESTS-PARTS-FLOW-GAPS-TEST-TS",
-        "TS-SERVER-TESTS-PARTS-FLOW-TEST-TS"
+        "TS-SERVER-TESTS-PARTS-FLOW-TEST-TS",
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS"
       ]
     },
     {
@@ -50163,6 +50365,9 @@
           ]
         },
         {
+          "kind": "staff-only"
+        },
+        {
           "kind": "tenant-scoped"
         },
         {
@@ -50183,7 +50388,8 @@
       "capability": "CAP-PLATFORM",
       "tests": [
         "TS-SERVER-TESTS-PARTS-FLOW-GAPS-TEST-TS",
-        "TS-SERVER-TESTS-PARTS-FLOW-TEST-TS"
+        "TS-SERVER-TESTS-PARTS-FLOW-TEST-TS",
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS"
       ]
     },
     {
@@ -50202,6 +50408,9 @@
           "kind": "permission",
           "module": "inventory",
           "action": "e"
+        },
+        {
+          "kind": "staff-only"
         }
       ],
       "requiresApproval": false,
@@ -50216,7 +50425,8 @@
       ],
       "capability": "CAP-INVENTORY",
       "tests": [
-        "TS-SERVER-TESTS-PARTS-FLOW-TEST-TS"
+        "TS-SERVER-TESTS-PARTS-FLOW-TEST-TS",
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS"
       ]
     },
     {
@@ -50245,6 +50455,9 @@
           ]
         },
         {
+          "kind": "staff-only"
+        },
+        {
           "kind": "tenant-scoped"
         },
         {
@@ -50265,7 +50478,8 @@
       "capability": "CAP-PLATFORM",
       "tests": [
         "TS-SERVER-TESTS-PARTS-FLOW-GAPS-TEST-TS",
-        "TS-SERVER-TESTS-PARTS-FLOW-TEST-TS"
+        "TS-SERVER-TESTS-PARTS-FLOW-TEST-TS",
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS"
       ]
     },
     {
@@ -50284,6 +50498,9 @@
           "kind": "permission",
           "module": "procurement",
           "action": "v"
+        },
+        {
+          "kind": "staff-only"
         }
       ],
       "requiresApproval": false,
@@ -50299,7 +50516,8 @@
       "capability": "CAP-PROCUREMENT",
       "tests": [
         "TS-SERVER-TESTS-PARTS-FLOW-GAPS-TEST-TS",
-        "TS-SERVER-TESTS-PARTS-FLOW-TEST-TS"
+        "TS-SERVER-TESTS-PARTS-FLOW-TEST-TS",
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS"
       ]
     },
     {
@@ -50318,6 +50536,9 @@
           "kind": "permission",
           "module": "procurement",
           "action": "v"
+        },
+        {
+          "kind": "staff-only"
         }
       ],
       "requiresApproval": false,
@@ -50330,7 +50551,8 @@
       "contracts": [],
       "capability": "CAP-PROCUREMENT",
       "tests": [
-        "TS-APP-TESTS-PARTS-FLOW-SCREENS-TEST-TSX"
+        "TS-APP-TESTS-PARTS-FLOW-SCREENS-TEST-TSX",
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS"
       ]
     },
     {
@@ -50349,6 +50571,9 @@
           "kind": "permission",
           "module": "inventory",
           "action": "e"
+        },
+        {
+          "kind": "staff-only"
         }
       ],
       "requiresApproval": false,
@@ -50366,7 +50591,8 @@
         "TS-APP-TESTS-PARTS-FLOW-SCREENS-TEST-TSX",
         "TS-SERVER-TESTS-INSURANCE-GAPS-TEST-TS",
         "TS-SERVER-TESTS-PARTS-FLOW-GAPS-TEST-TS",
-        "TS-SERVER-TESTS-PARTS-FLOW-TEST-TS"
+        "TS-SERVER-TESTS-PARTS-FLOW-TEST-TS",
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS"
       ]
     },
     {
@@ -50385,6 +50611,9 @@
           "kind": "permission",
           "module": "procurement",
           "action": "v"
+        },
+        {
+          "kind": "staff-only"
         }
       ],
       "requiresApproval": false,
@@ -50399,7 +50628,8 @@
       "tests": [
         "TS-SERVER-TESTS-PARTS-CATALOG-TEST-TS",
         "TS-SERVER-TESTS-PARTS-FLOW-GAPS-TEST-TS",
-        "TS-SERVER-TESTS-PARTS-FLOW-TEST-TS"
+        "TS-SERVER-TESTS-PARTS-FLOW-TEST-TS",
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS"
       ]
     },
     {
@@ -50500,6 +50730,9 @@
           "kind": "permission",
           "module": "procurement",
           "action": "c"
+        },
+        {
+          "kind": "staff-only"
         }
       ],
       "requiresApproval": false,
@@ -50513,7 +50746,8 @@
       "capability": "CAP-PROCUREMENT",
       "tests": [
         "TS-SERVER-TESTS-PARTS-FLOW-GAPS-TEST-TS",
-        "TS-SERVER-TESTS-PARTS-FLOW-TEST-TS"
+        "TS-SERVER-TESTS-PARTS-FLOW-TEST-TS",
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS"
       ]
     },
     {
@@ -50542,6 +50776,9 @@
           ]
         },
         {
+          "kind": "staff-only"
+        },
+        {
           "kind": "tenant-scoped"
         },
         {
@@ -50561,7 +50798,8 @@
       "tests": [
         "TS-SERVER-TESTS-INSURANCE-GAPS-TEST-TS",
         "TS-SERVER-TESTS-PARTS-FLOW-GAPS-TEST-TS",
-        "TS-SERVER-TESTS-PARTS-FLOW-TEST-TS"
+        "TS-SERVER-TESTS-PARTS-FLOW-TEST-TS",
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS"
       ]
     },
     {
@@ -50590,6 +50828,9 @@
           ]
         },
         {
+          "kind": "staff-only"
+        },
+        {
           "kind": "tenant-scoped"
         },
         {
@@ -50610,7 +50851,8 @@
       "capability": "CAP-PLATFORM",
       "tests": [
         "TS-SERVER-TESTS-PARTS-FLOW-GAPS-TEST-TS",
-        "TS-SERVER-TESTS-PARTS-FLOW-TEST-TS"
+        "TS-SERVER-TESTS-PARTS-FLOW-TEST-TS",
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS"
       ]
     },
     {
@@ -50629,6 +50871,9 @@
           "kind": "permission",
           "module": "accounting",
           "action": "e"
+        },
+        {
+          "kind": "staff-only"
         }
       ],
       "requiresApproval": false,
@@ -50644,7 +50889,8 @@
       "capability": "CAP-ACCOUNTING",
       "tests": [
         "TS-SERVER-TESTS-PARTS-FLOW-GAPS-TEST-TS",
-        "TS-SERVER-TESTS-PARTS-FLOW-TEST-TS"
+        "TS-SERVER-TESTS-PARTS-FLOW-TEST-TS",
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS"
       ]
     },
     {
@@ -59137,7 +59383,8 @@
       "contracts": [],
       "capability": "CAP-ACCOUNTING",
       "tests": [
-        "TS-SERVER-TESTS-COLLECTION-HISTORY-TEST-TS"
+        "TS-SERVER-TESTS-COLLECTION-HISTORY-TEST-TS",
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS"
       ]
     },
     {
@@ -59282,7 +59529,8 @@
       "contracts": [],
       "capability": "CAP-ACCOUNTING",
       "tests": [
-        "TS-SERVER-TESTS-COLLECTION-HISTORY-TEST-TS"
+        "TS-SERVER-TESTS-COLLECTION-HISTORY-TEST-TS",
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS"
       ]
     },
     {
@@ -59425,6 +59673,7 @@
       "contracts": [],
       "capability": "CAP-ACCOUNTING",
       "tests": [
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS",
         "TS-SERVER-TESTS-REPAIR-CASE-EVIDENCE-TEST-TS"
       ]
     },
@@ -59456,7 +59705,8 @@
       "contracts": [],
       "capability": "CAP-ACCOUNTING",
       "tests": [
-        "TS-SERVER-TESTS-COLLECTION-HISTORY-TEST-TS"
+        "TS-SERVER-TESTS-COLLECTION-HISTORY-TEST-TS",
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS"
       ]
     },
     {
@@ -59546,6 +59796,7 @@
       "audited": false,
       "capability": "CAP-ACCOUNTING",
       "tests": [
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS",
         "TS-SERVER-TESTS-REPAIR-CASE-EVIDENCE-TEST-TS",
         "TS-SERVER-TESTS-REPAIR-CASES-TEST-TS"
       ]
@@ -59583,6 +59834,7 @@
       "capability": "CAP-ACCOUNTING",
       "tests": [
         "TS-SERVER-TESTS-ESTIMATE-APPROVAL-JOURNEY-TEST-TS",
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS",
         "TS-SERVER-TESTS-REGISTERED-SMS-ROUTES-TEST-TS",
         "TS-SERVER-TESTS-REPAIR-CASE-EVIDENCE-TEST-TS",
         "TS-SERVER-TESTS-REPAIR-CASES-TEST-TS"
@@ -59638,6 +59890,7 @@
       "audited": false,
       "capability": "CAP-ACCOUNTING",
       "tests": [
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS",
         "TS-SERVER-TESTS-REGISTERED-SMS-ROUTES-TEST-TS",
         "TS-SERVER-TESTS-REPAIR-CASE-EVIDENCE-TEST-TS"
       ]
@@ -59678,6 +59931,7 @@
       ],
       "capability": "CAP-ACCOUNTING",
       "tests": [
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS",
         "TS-SERVER-TESTS-REPAIR-CASES-TEST-TS"
       ]
     },
@@ -59711,6 +59965,7 @@
       ],
       "capability": "CAP-ACCOUNTING",
       "tests": [
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS",
         "TS-SERVER-TESTS-REPAIR-CASES-TEST-TS"
       ]
     },
@@ -59746,6 +60001,7 @@
       "capability": "CAP-ACCOUNTING",
       "tests": [
         "TS-SERVER-TESTS-ESTIMATE-APPROVAL-JOURNEY-TEST-TS",
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS",
         "TS-SERVER-TESTS-REPAIR-CASE-EVIDENCE-TEST-TS",
         "TS-SERVER-TESTS-REPAIR-CASES-TEST-TS"
       ]
@@ -59780,6 +60036,7 @@
       ],
       "capability": "CAP-ACCOUNTING",
       "tests": [
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS",
         "TS-SERVER-TESTS-REPAIR-CASE-EVIDENCE-TEST-TS",
         "TS-SERVER-TESTS-REPAIR-CASES-TEST-TS"
       ]
@@ -59813,6 +60070,7 @@
       "capability": "CAP-ACCOUNTING",
       "tests": [
         "TS-SERVER-TESTS-ESTIMATE-APPROVAL-JOURNEY-TEST-TS",
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS",
         "TS-SERVER-TESTS-REPAIR-CASE-EVIDENCE-TEST-TS"
       ]
     },
@@ -59846,6 +60104,7 @@
       ],
       "capability": "CAP-ACCOUNTING",
       "tests": [
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS",
         "TS-SERVER-TESTS-REPAIR-CASE-EVIDENCE-TEST-TS"
       ]
     },
@@ -59879,6 +60138,7 @@
       ],
       "capability": "CAP-ACCOUNTING",
       "tests": [
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS",
         "TS-SERVER-TESTS-REPAIR-CASES-TEST-TS"
       ]
     },
@@ -59954,6 +60214,7 @@
       "contracts": [],
       "capability": "CAP-ACCOUNTING",
       "tests": [
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS",
         "TS-SERVER-TESTS-REPAIR-CASE-EVIDENCE-TEST-TS",
         "TS-SERVER-TESTS-REPAIR-CASES-TEST-TS"
       ]
@@ -59988,7 +60249,8 @@
       ],
       "capability": "CAP-ACCOUNTING",
       "tests": [
-        "TS-SERVER-TESTS-COLLECTION-HISTORY-TEST-TS"
+        "TS-SERVER-TESTS-COLLECTION-HISTORY-TEST-TS",
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS"
       ]
     },
     {
@@ -60022,6 +60284,7 @@
       ],
       "capability": "CAP-ACCOUNTING",
       "tests": [
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS",
         "TS-SERVER-TESTS-REPAIR-CASE-EVIDENCE-TEST-TS",
         "TS-SERVER-TESTS-REPAIR-CASES-TEST-TS"
       ]
@@ -60059,6 +60322,7 @@
       ],
       "capability": "CAP-ACCOUNTING",
       "tests": [
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS",
         "TS-SERVER-TESTS-REPAIR-CASES-TEST-TS"
       ]
     },
@@ -60092,6 +60356,7 @@
       ],
       "capability": "CAP-ACCOUNTING",
       "tests": [
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS",
         "TS-SERVER-TESTS-REPAIR-CASES-TEST-TS"
       ]
     },
@@ -60126,6 +60391,7 @@
       "capability": "CAP-BILLING",
       "tests": [
         "TS-SERVER-TESTS-INSURANCE-FLOW-TEST-TS",
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS",
         "TS-SERVER-TESTS-REPAIR-CASES-TEST-TS"
       ]
     },
@@ -60159,6 +60425,7 @@
       ],
       "capability": "CAP-ACCOUNTING",
       "tests": [
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS",
         "TS-SERVER-TESTS-REPAIR-CASE-EVIDENCE-TEST-TS"
       ]
     },
@@ -60190,6 +60457,7 @@
       "contracts": [],
       "capability": "CAP-ACCOUNTING",
       "tests": [
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS",
         "TS-SERVER-TESTS-REPAIR-CASE-EVIDENCE-TEST-TS"
       ]
     },
@@ -60223,6 +60491,7 @@
       ],
       "capability": "CAP-ACCOUNTING",
       "tests": [
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS",
         "TS-SERVER-TESTS-REPAIR-CASE-EVIDENCE-TEST-TS",
         "TS-SERVER-TESTS-REPAIR-CASES-TEST-TS"
       ]
@@ -60255,6 +60524,7 @@
       "contracts": [],
       "capability": "CAP-ACCOUNTING",
       "tests": [
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS",
         "TS-SERVER-TESTS-REPAIR-CASE-EVIDENCE-TEST-TS"
       ]
     },
@@ -60286,6 +60556,7 @@
       "contracts": [],
       "capability": "CAP-ACCOUNTING",
       "tests": [
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS",
         "TS-SERVER-TESTS-REPAIR-CASE-EVIDENCE-TEST-TS",
         "TS-SERVER-TESTS-REPAIR-CASES-TEST-TS"
       ]
@@ -60320,6 +60591,7 @@
       ],
       "capability": "CAP-ACCOUNTING",
       "tests": [
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS",
         "TS-SERVER-TESTS-REPAIR-CASE-EVIDENCE-TEST-TS",
         "TS-SERVER-TESTS-REPAIR-CASES-TEST-TS"
       ]
@@ -60354,6 +60626,7 @@
       ],
       "capability": "CAP-ACCOUNTING",
       "tests": [
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS",
         "TS-SERVER-TESTS-REPAIR-CASES-TEST-TS"
       ]
     },
@@ -60385,6 +60658,7 @@
       "contracts": [],
       "capability": "CAP-ACCOUNTING",
       "tests": [
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS",
         "TS-SERVER-TESTS-REPAIR-CASE-EVIDENCE-TEST-TS",
         "TS-SERVER-TESTS-REPAIR-CASES-TEST-TS"
       ]
@@ -60421,6 +60695,7 @@
       "capability": "CAP-ACCOUNTING",
       "tests": [
         "TS-SERVER-TESTS-ESTIMATE-APPROVAL-JOURNEY-TEST-TS",
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS",
         "TS-SERVER-TESTS-REPAIR-CASE-EVIDENCE-TEST-TS",
         "TS-SERVER-TESTS-REPAIR-CASES-TEST-TS"
       ]
@@ -60455,6 +60730,7 @@
       ],
       "capability": "CAP-ACCOUNTING",
       "tests": [
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS",
         "TS-SERVER-TESTS-REPAIR-CASES-TEST-TS"
       ]
     },
@@ -60491,6 +60767,7 @@
       ],
       "capability": "CAP-ACCOUNTING",
       "tests": [
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS",
         "TS-SERVER-TESTS-REPAIR-CASES-TEST-TS"
       ]
     },
@@ -60544,6 +60821,7 @@
       "audited": true,
       "capability": "CAP-ACCOUNTING",
       "tests": [
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS",
         "TS-SERVER-TESTS-REGISTERED-SMS-ROUTES-TEST-TS",
         "TS-SERVER-TESTS-REPAIR-CASE-EVIDENCE-TEST-TS"
       ]
@@ -70358,6 +70636,7 @@
       ],
       "capability": "CAP-VEHICLES",
       "tests": [
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS",
         "TS-SERVER-TESTS-VEHICLE-COST-REPORT-TEST-TS"
       ]
     },
@@ -70394,6 +70673,7 @@
       ],
       "capability": "CAP-VEHICLES",
       "tests": [
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS",
         "TS-SERVER-TESTS-VEHICLE-COST-REPORT-TEST-TS"
       ]
     },

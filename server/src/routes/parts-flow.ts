@@ -23,6 +23,9 @@
  *  holds no `procurement:e` (it would open every purchase order and
  *  requisition), so its own `receiving:e` opens these five and nothing more.
  *
+ *  Every route but the offer and its decision is the workshop's own: a portal
+ *  principal is refused, the supplier's `procurement:v` included.
+ *
  *  The goods receipt itself is `POST /procurement/purchase-orders/:id/receive`. */
 import type { FastifyInstance, FastifyRequest } from 'fastify'
 import {
@@ -41,6 +44,7 @@ import { systemPrincipal, withTenant, type Principal } from '../db/tenant'
 import { badRequest } from '../http/errors'
 import { metaOf, principalOf } from '../http/context'
 import { requirePermission } from '../security/permissions'
+import { requireStaff } from '../security/staff'
 import {
   PARTS_MARKUP_KEY,
   createPartsRequest,
@@ -70,6 +74,7 @@ function idOf(request: FastifyRequest): string {
 }
 
 function requirePartsDesk(principal: Principal): void {
+  requireStaff(principal)
   requireAnyPermission(principal, [
     ['procurement', 'e'],
     ['receiving', 'e'],
@@ -79,6 +84,7 @@ function requirePartsDesk(principal: Principal): void {
 export function registerPartsFlowRoutes(app: FastifyInstance, deps: RouteDeps): void {
   app.post('/parts/requests', async (request, reply) => {
     const principal = principalOf(request)
+    requireStaff(principal)
     requirePermission(principal, 'inventory', 'e')
     const body = parse(partsRequestCreate, request.body)
     const created = await withTenant(deps.db, principal, (tx) =>
@@ -90,6 +96,7 @@ export function registerPartsFlowRoutes(app: FastifyInstance, deps: RouteDeps): 
 
   app.get<{ Querystring: { jobCardId?: string } }>('/parts/requests', async (request) => {
     const principal = principalOf(request)
+    requireStaff(principal)
     requirePermission(principal, 'procurement', 'v')
     const jobCardId = request.query.jobCardId
     if (!jobCardId) throw badRequest('Name the job card (jobCardId).', 'jobCardId')
@@ -98,6 +105,7 @@ export function registerPartsFlowRoutes(app: FastifyInstance, deps: RouteDeps): 
 
   app.get('/parts/requests/:id', async (request) => {
     const principal = principalOf(request)
+    requireStaff(principal)
     requirePermission(principal, 'procurement', 'v')
     return withTenant(deps.db, principal, (tx) => loadPartsRequest(tx, idOf(request)))
   })
@@ -166,6 +174,7 @@ export function registerPartsFlowRoutes(app: FastifyInstance, deps: RouteDeps): 
 
   app.post('/parts/requests/:id/purchase-orders', async (request, reply) => {
     const principal = principalOf(request)
+    requireStaff(principal)
     requirePermission(principal, 'procurement', 'c')
     const rows = await withTenant(deps.db, principal, (tx) => raisePurchaseOrders(tx, principal, idOf(request), metaOf(request)))
     reply.code(201)
@@ -174,6 +183,7 @@ export function registerPartsFlowRoutes(app: FastifyInstance, deps: RouteDeps): 
 
   app.post('/parts/supplier-bills/:id/lines', async (request, reply) => {
     const principal = principalOf(request)
+    requireStaff(principal)
     requirePermission(principal, 'accounting', 'e')
     const body = parse(supplierInvoiceLinesBody, request.body)
     const out = await withTenant(deps.db, principal, (tx) =>
@@ -185,12 +195,14 @@ export function registerPartsFlowRoutes(app: FastifyInstance, deps: RouteDeps): 
 
   app.get('/parts/purchase-orders/:id/match', async (request) => {
     const principal = principalOf(request)
+    requireStaff(principal)
     requirePermission(principal, 'procurement', 'v')
     return withTenant(deps.db, principal, (tx) => threeWayMatch(tx, idOf(request)))
   })
 
   app.post('/parts/issue', async (request) => {
     const principal = principalOf(request)
+    requireStaff(principal)
     requirePermission(principal, 'inventory', 'e')
     const body = parse(partsIssueBody, request.body)
     return withTenant(deps.db, principal, (tx) =>
@@ -209,6 +221,7 @@ export function registerPartsFlowRoutes(app: FastifyInstance, deps: RouteDeps): 
 
   app.post('/parts/lines/:id/return', async (request) => {
     const principal = principalOf(request)
+    requireStaff(principal)
     requirePermission(principal, 'inventory', 'e')
     const body = parse(partsLineReturnBody, request.body)
     return withTenant(deps.db, principal, (tx) =>

@@ -33,6 +33,7 @@ import { useToast } from '@/components/ui/Toast'
 import { WorkflowStepper } from '@/components/ui/WorkflowStepper'
 import { insuranceFlowApi } from '@/data/repository'
 import { useCollection } from '@/data/useCollection'
+import { useSession } from '@/providers/SessionProvider'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { fromHalalas, toHalalas } from '@/screens/finance/money'
 import { ReadError, useErrorText } from '@/screens/parts/partsFlowBits'
@@ -67,8 +68,16 @@ export function InsuranceJobClaim() {
   return <JobPicker />
 }
 
+/** The way up to the claims workspace, a link only for a role that may open
+ *  it: an advisor files claims from the job card without it. */
+function useWorkspaceCrumb() {
+  const { canScreen } = useSession()
+  return { label: 'Insurance claims', to: canScreen('Insurance-Claims') ? '/insurance-claims' : undefined }
+}
+
 function JobPicker() {
   const { t } = usePreferences()
+  const workspaceCrumb = useWorkspaceCrumb()
   const jobs = useCollection('jobs', { pageSize: 50 })
   const rows = (jobs.data ?? []).filter((row) => typeof row._id === 'string')
   return (
@@ -76,7 +85,7 @@ function JobPicker() {
       <PageHeader
         title="Insurance claim"
         titleEn="Insurance claim"
-        breadcrumb={[{ label: 'Insurance claims', to: '/insurance-claims' }, { label: 'Insurance claim' }]}
+        breadcrumb={[workspaceCrumb, { label: 'Insurance claim' }]}
         subtitle="Choose the job card whose insurance claim you are filing."
       />
       <Card padded className="flex flex-col gap-3">
@@ -197,6 +206,7 @@ function ClaimView({
   insurerPartnerId: string | null
   queryKey: readonly string[]
 }) {
+  const workspaceCrumb = useWorkspaceCrumb()
   const { t } = usePreferences()
   const errorText = useErrorText()
   const message = useInsuranceMessage()
@@ -270,7 +280,7 @@ function ClaimView({
       <PageHeader
         title="Insurance claim"
         titleEn="Insurance claim"
-        breadcrumb={[{ label: 'Insurance claims', to: '/insurance-claims' }, { label: claim?.code ?? 'Insurance claim', code: Boolean(claim) }]}
+        breadcrumb={[workspaceCrumb, { label: claim?.code ?? 'Insurance claim', code: Boolean(claim) }]}
         meta={[
           ...(claim ? [{ label: 'Claim', value: claim.code, code: true }] : []),
           { label: 'Job card', value: claim?.jobCode ?? jobId, code: Boolean(claim) },

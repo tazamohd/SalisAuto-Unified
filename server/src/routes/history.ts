@@ -100,6 +100,7 @@ function registerOne(
   app.get(`/${def.path}/:id/history`, async (request) => {
     const principal = principalOf(request)
     requirePermission(principal, module, 'v')
+    if (def.alsoRequires) requirePermission(principal, def.alsoRequires, 'v')
     const { id } = request.params as { id: string }
 
     return withTenant(deps.db, principal, async (tx) => {

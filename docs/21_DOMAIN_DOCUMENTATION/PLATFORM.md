@@ -12,7 +12,7 @@
 
 # Domain — Administration and platform
 
-**Status:** GENERATED · **Capability:** CAP-PLATFORM · **Sources as of:** 2026-12-29
+**Status:** GENERATED · **Capability:** CAP-PLATFORM · **Sources as of:** 2026-12-30
 
 ## Purpose and scope
 
@@ -263,11 +263,11 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/parts-network/requests/bulk-delete` | network:? | generated | — | 2 |
 | POST | `/api/v1/parts-network/requests/bulk-update` | network:? | generated | — | 3 |
 | GET | `/api/v1/parts-network/requests/export` | network:? | generated | — | 4 |
-| POST | `/api/v1/parts/goods-receipt-lines/:id/return` | — | explicit | — | 2 |
-| POST | `/api/v1/parts/lines/:id/pick` | — | explicit | — | 2 |
-| POST | `/api/v1/parts/lines/:id/rfq` | — | explicit | — | 2 |
-| POST | `/api/v1/parts/requests/:id/send` | — | explicit | — | 3 |
-| POST | `/api/v1/parts/rfqs/:id/quotes` | — | explicit | — | 2 |
+| POST | `/api/v1/parts/goods-receipt-lines/:id/return` | — | explicit | — | 3 |
+| POST | `/api/v1/parts/lines/:id/pick` | — | explicit | — | 3 |
+| POST | `/api/v1/parts/lines/:id/rfq` | — | explicit | — | 3 |
+| POST | `/api/v1/parts/requests/:id/send` | — | explicit | — | 4 |
+| POST | `/api/v1/parts/rfqs/:id/quotes` | — | explicit | — | 3 |
 | GET | `/api/v1/platform/audit` | — | explicit | — | 1 |
 | GET | `/api/v1/platform/impersonation` | — | explicit | — | 1 |
 | POST | `/api/v1/platform/impersonation` | — | explicit | — | 3 |

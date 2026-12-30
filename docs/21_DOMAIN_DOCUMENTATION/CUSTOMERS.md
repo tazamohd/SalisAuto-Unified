@@ -12,7 +12,7 @@
 
 # Domain — Customer management
 
-**Status:** GENERATED · **Capability:** CAP-CUSTOMERS · **Sources as of:** 2026-12-29
+**Status:** GENERATED · **Capability:** CAP-CUSTOMERS · **Sources as of:** 2026-12-30
 
 ## Purpose and scope
 
@@ -88,13 +88,13 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | DELETE | `/api/v1/fleets/:id` | customers:? | generated | — | 2 |
 | GET | `/api/v1/fleets/:id` | customers:? | generated | — | 4 |
 | PATCH | `/api/v1/fleets/:id` | customers:? | generated | — | 2 |
-| GET | `/api/v1/fleets/:id/account` | customers:v | explicit | — | 2 |
+| GET | `/api/v1/fleets/:id/account` | customers:v | explicit | — | 3 |
 | GET | `/api/v1/fleets/:id/history` | customers:v | explicit | — | 1 |
 | GET | `/api/v1/fleets/:id/metrics` | customers:v | explicit | — | 1 |
 | GET | `/api/v1/fleets/:id/portal-decisions` | customers:v | explicit | — | 1 |
 | GET | `/api/v1/fleets/:id/portal-settings` | customers:v | explicit | — | 1 |
 | PUT | `/api/v1/fleets/:id/portal-settings` | customers:e | explicit | — | 2 |
-| PUT | `/api/v1/fleets/:id/release-terms` | customers:e | explicit | — | 2 |
+| PUT | `/api/v1/fleets/:id/release-terms` | customers:e | explicit | — | 3 |
 | POST | `/api/v1/fleets/:id/renew` | customers:e | explicit | — | 4 |
 | GET | `/api/v1/fleets/:id/versions` | customers:v | explicit | — | 1 |
 | POST | `/api/v1/fleets/:id/versions` | customers:e | explicit | — | 2 |

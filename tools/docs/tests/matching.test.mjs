@@ -316,6 +316,14 @@ test('a FOREACH loop that only adds triggers covers nothing (0046 shape)', () =>
   assert.equal(acc.forced.size, 0)
 })
 
+test('CREATE OR REPLACE TRIGGER re-points the trigger it names (0229 shape)', () => {
+  const acc = newAccumulator()
+  parseSecuritySql('CREATE TRIGGER doc_lock BEFORE UPDATE ON "invoices"\n  FOR EACH ROW EXECUTE FUNCTION old_rule();', '0047_a.sql', acc)
+  parseSecuritySql('CREATE OR REPLACE TRIGGER doc_lock BEFORE UPDATE ON "invoices"\n  FOR EACH ROW EXECUTE FUNCTION new_rule();', '0229_b.sql', acc)
+  assert.deepEqual(acc.triggers.map((t) => [t.name, t.function]), [['doc_lock', 'new_rule']])
+  assert.match(acc.triggers[0].file, /0229_b\.sql$/)
+})
+
 test('plain ALTER statements still cover, quoted or bare', () => {
   const acc = newAccumulator()
   parseSecuritySql('ALTER TABLE "invoices" ENABLE ROW LEVEL SECURITY;\nALTER TABLE "invoices" FORCE ROW LEVEL SECURITY;', '0001_rls.sql', acc)

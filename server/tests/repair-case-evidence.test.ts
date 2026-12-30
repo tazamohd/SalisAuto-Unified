@@ -84,7 +84,7 @@ const photo = (phase: string, caption = '') =>
 describe('the policyholder’s consent code', () => {
   it('is sent to the number on the file, and only the right code verifies', async () => {
     const accountant = api('accountant')
-    expectStatus(await api('technician').post('/api/v1/repair-cases/:id/consent-otp/request', { id: caseId }), 403)
+    expectStatus(await api('advisor').post('/api/v1/repair-cases/:id/consent-otp/request', { id: caseId }), 403)
     expectStatus(await api('accountant', OTHER).post('/api/v1/repair-cases/:id/consent-otp/request', { id: caseId }), 404)
 
     const asked = expectStatus(await accountant.post('/api/v1/repair-cases/:id/consent-otp/request', { id: caseId }), 202)
@@ -133,7 +133,7 @@ describe('the case photos', () => {
     expect(file.status).toBe(200)
     expect(file.headers['content-type']).toBe('image/jpeg')
     expect(file.headers['cache-control']).toBe('private, no-store')
-    expectStatus(await api('technician').get('/api/v1/repair-case-photos/:id/file', { id: photoId }), 403)
+    expectStatus(await api('advisor').get('/api/v1/repair-case-photos/:id/file', { id: photoId }), 403)
     expectStatus(await api('owner', OTHER).get('/api/v1/repair-case-photos/:id/file', { id: photoId }), 404)
 
     const remove = (role: 'accountant' | 'manager') =>
@@ -168,7 +168,7 @@ describe('the sign-off code', () => {
     expectStatus(await accountant.post('/api/v1/repair-cases/:id/start-repair', { id: caseId }, {}), 200)
     expectStatus(await accountant.post('/api/v1/repair-cases/:id/finish', { id: caseId }, {}), 200)
 
-    expectStatus(await api('technician').post('/api/v1/repair-cases/:id/signoff-otp/request', { id: caseId }), 403)
+    expectStatus(await api('advisor').post('/api/v1/repair-cases/:id/signoff-otp/request', { id: caseId }), 403)
     await letCooldownPass()
     transport.clear()
     const asked = expectStatus(await accountant.post('/api/v1/repair-cases/:id/signoff-otp/request', { id: caseId }), 202)
@@ -187,7 +187,7 @@ describe('the sign-off code', () => {
   })
 })
 
-const INSURANCE = { reader: 'accountant', cannotView: 'technician', exporter: 'accountant', cannotExport: 'superadmin' } as const
+const INSURANCE = { reader: 'accountant', cannotView: 'advisor', exporter: 'accountant', cannotExport: 'superadmin' } as const
 
 const SPECS: ReadSpec[] = [
   {

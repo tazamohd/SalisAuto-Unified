@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-29",
+  "generatedAt": "2026-12-30",
   "source": "project-control/MASTER_REGISTRY.json + CAPABILITY_REGISTRY.json + API_REGISTRY.json",
   "rule": {
     "screenAttribution": "surface, then permission module, then domain",
@@ -29,19 +29,19 @@
       "CAP-IDENTITY": 30,
       "CAP-PLATFORM": 59,
       "CAP-AI": 22,
-      "CAP-WORKSHOP": 59,
+      "CAP-WORKSHOP": 55,
       "CAP-GOVERNANCE": 8,
       "CAP-INVENTORY": 13,
-      "CAP-ACCOUNTING": 45,
+      "CAP-ACCOUNTING": 46,
       "CAP-REPORTING": 18,
       "CAP-CRM": 30,
       "CAP-CUSTOMERAPP": 11,
       "CAP-CUSTOMERS": 5,
-      "CAP-PORTALS": 44,
+      "CAP-PORTALS": 48,
       "CAP-VEHICLES": 19,
       "CAP-DESIGNSYSTEM": 28,
       "CAP-HR": 23,
-      "CAP-BILLING": 14,
+      "CAP-BILLING": 13,
       "CAP-WEBSITE": 43,
       "CAP-PROCUREMENT": 19
     },
@@ -4622,7 +4622,7 @@
     },
     {
       "screenId": "D-Fleet-Manager-Home",
-      "capability": "CAP-WORKSHOP",
+      "capability": "CAP-PORTALS",
       "surface": "app",
       "module": "portalfleet",
       "route": "/fleet-manager",
@@ -4638,7 +4638,7 @@
     },
     {
       "screenId": "D-Fleet-Manager-Approvals",
-      "capability": "CAP-WORKSHOP",
+      "capability": "CAP-PORTALS",
       "surface": "app",
       "module": "portalfleet",
       "route": "/fleet-manager/approvals",
@@ -4654,7 +4654,7 @@
     },
     {
       "screenId": "D-Fleet-Manager-Statement",
-      "capability": "CAP-WORKSHOP",
+      "capability": "CAP-PORTALS",
       "surface": "app",
       "module": "portalfleet",
       "route": "/fleet-manager/statement",
@@ -4670,7 +4670,7 @@
     },
     {
       "screenId": "D-Insurer-Review",
-      "capability": "CAP-WORKSHOP",
+      "capability": "CAP-PORTALS",
       "surface": "app",
       "module": "portalinsurer",
       "route": "/insurer-portal/review",
@@ -4702,9 +4702,9 @@
     },
     {
       "screenId": "D-Insurance-Settlement",
-      "capability": "CAP-BILLING",
+      "capability": "CAP-ACCOUNTING",
       "surface": "app",
-      "module": "invoices",
+      "module": "insurance",
       "route": "/insurance-settlement",
       "domain": "workshop",
       "accountAbilityOwner": "08",

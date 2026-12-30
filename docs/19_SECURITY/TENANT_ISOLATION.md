@@ -8,7 +8,7 @@
 
 # Tenant and branch isolation
 
-**Status:** GENERATED · **Source of truth:** the migrations · **Sources as of:** 2026-12-29
+**Status:** GENERATED · **Source of truth:** the migrations · **Sources as of:** 2026-12-30
 
 ## Position
 
@@ -1520,7 +1520,7 @@ Multiple PERMISSIVE policies are OR-ed. A "branch scope" permissive policy besid
 | `workshop_tool_checkouts_no_update` | `workshop_tool_checkouts` | `workshop_tool_checkouts_is_immutable` | `server/drizzle/0046_admin_remainder.sql` |
 | `workshop_tool_checkouts_no_delete` | `workshop_tool_checkouts` | `workshop_tool_checkouts_is_immutable` | `server/drizzle/0046_admin_remainder.sql` |
 | `workshop_tool_checkouts_no_truncate` | `workshop_tool_checkouts` | `workshop_tool_checkouts_is_immutable` | `server/drizzle/0046_admin_remainder.sql` |
-| `invoices_zatca_immutable` | `invoices` | `zatca_chained_document_immutable` | `server/drizzle/0047_zatca_phase2.sql` |
+| `invoices_zatca_immutable` | `invoices` | `invoices_document_immutable` | `server/drizzle/0229_billing_core.sql` |
 | `credit_notes_zatca_immutable` | `credit_notes` | `zatca_chained_document_immutable` | `server/drizzle/0047_zatca_phase2.sql` |
 | `zatca_egs_units_key_immutable` | `zatca_egs_units` | `zatca_egs_units_key_immutable` | `server/drizzle/0047_zatca_phase2.sql` |
 | `zatca_egs_units_no_delete` | `zatca_egs_units` | `zatca_egs_units_no_delete` | `server/drizzle/0047_zatca_phase2.sql` |

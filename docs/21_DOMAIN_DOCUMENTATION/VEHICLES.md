@@ -12,7 +12,7 @@
 
 # Domain — Vehicle management
 
-**Status:** GENERATED · **Capability:** CAP-VEHICLES · **Sources as of:** 2026-12-29
+**Status:** GENERATED · **Capability:** CAP-VEHICLES · **Sources as of:** 2026-12-30
 
 ## Purpose and scope
 
@@ -155,8 +155,8 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/tyres/bulk-delete` | vehicles:? | generated | — | 1 |
 | POST | `/api/v1/tyres/bulk-update` | vehicles:? | generated | — | 1 |
 | GET | `/api/v1/tyres/export` | vehicles:? | generated | — | 2 |
-| GET | `/api/v1/vehicle-costs` | vehicles:v | explicit | — | 1 |
-| GET | `/api/v1/vehicle-costs/export` | vehicles:v | explicit | — | 1 |
+| GET | `/api/v1/vehicle-costs` | vehicles:v | explicit | — | 2 |
+| GET | `/api/v1/vehicle-costs/export` | vehicles:v | explicit | — | 2 |
 | GET | `/api/v1/vehicle-documents` | vehicles:v | explicit | — | 2 |
 | POST | `/api/v1/vehicle-documents` | vehicles:c | explicit | — | 5 |
 | DELETE | `/api/v1/vehicle-documents/:id` | vehicles:d | explicit | — | 1 |

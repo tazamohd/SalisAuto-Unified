@@ -21,6 +21,7 @@ import { withTenant } from '../db/tenant'
 import { badRequest } from '../http/errors'
 import { metaOf, principalOf } from '../http/context'
 import { requirePermission } from '../security/permissions'
+import { requireStaff } from '../security/staff'
 import { asSystem } from '../services/fleet/common'
 import * as claims from '../services/insurance/claims'
 import type { RouteDeps } from './collections'
@@ -54,12 +55,14 @@ export function registerInsuranceFlowRoutes(app: FastifyInstance, deps: RouteDep
 
   app.get('/jobs/:id/insurance-claim', (request) => {
     const principal = principalOf(request)
+    requireStaff(principal)
     requirePermission(principal, 'insurance', 'v')
     return withTenant(deps.db, principal, (tx) => claims.jobClaimView(tx, idOf(request)))
   })
 
   app.put('/jobs/:id/insurance-claim', (request) => {
     const principal = principalOf(request)
+    requireStaff(principal)
     requirePermission(principal, 'insurance', 'e')
     const body = parse(insuranceJobClaimUpsert, request.body)
     return withTenant(deps.db, principal, (tx) => claims.upsertClaim(tx, principal, idOf(request), body, metaOf(request)))
@@ -67,6 +70,7 @@ export function registerInsuranceFlowRoutes(app: FastifyInstance, deps: RouteDep
 
   app.post('/jobs/:id/insurance-claim/submit', (request) => {
     const principal = principalOf(request)
+    requireStaff(principal)
     requirePermission(principal, 'insurance', 'c')
     const body = parse(insuranceClaimSubmit, request.body)
     return withTenant(deps.db, principal, (tx) => claims.submitClaim(tx, principal, idOf(request), body, metaOf(request)))
@@ -74,6 +78,7 @@ export function registerInsuranceFlowRoutes(app: FastifyInstance, deps: RouteDep
 
   app.post('/jobs/:id/insurance-claim/deductible-payment', (request) => {
     const principal = principalOf(request)
+    requireStaff(principal)
     requirePermission(principal, 'payments', 'c')
     const body = parse(deductiblePaymentBody, request.body)
     return withTenant(deps.db, principal, (tx) => claims.recordDeductiblePayment(tx, principal, idOf(request), body, metaOf(request)))
@@ -122,6 +127,7 @@ export function registerInsuranceFlowRoutes(app: FastifyInstance, deps: RouteDep
 
   app.get('/insurance/settlement', (request) => {
     const principal = principalOf(request)
+    requireStaff(principal)
     requirePermission(principal, 'invoices', 'v')
     const raw = (request.query as { insurerPartnerId?: string }).insurerPartnerId
     return withTenant(deps.db, principal, (tx) => claims.settlementView(tx, raw && raw.length > 0 ? raw : null))
@@ -129,6 +135,7 @@ export function registerInsuranceFlowRoutes(app: FastifyInstance, deps: RouteDep
 
   app.post('/insurance/remittances', async (request, reply) => {
     const principal = principalOf(request)
+    requireStaff(principal)
     requirePermission(principal, 'payments', 'c')
     const body = parse(remittanceCreate, request.body)
     const view = await withTenant(deps.db, principal, (tx) => claims.recordRemittance(tx, principal, body, metaOf(request)))

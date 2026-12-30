@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-29",
+  "generatedAt": "2026-12-30",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -13716,8 +13716,8 @@
       {
         "name": "invoices_zatca_immutable",
         "table": "invoices",
-        "function": "zatca_chained_document_immutable",
-        "file": "server/drizzle/0047_zatca_phase2.sql"
+        "function": "invoices_document_immutable",
+        "file": "server/drizzle/0229_billing_core.sql"
       },
       {
         "name": "credit_notes_zatca_immutable",

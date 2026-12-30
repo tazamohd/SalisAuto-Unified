@@ -46,6 +46,7 @@ import { metaOf, principalOf } from '../http/context'
 import { ApiError, badRequest, externalDependencyUnavailable } from '../http/errors'
 import { assertNotImpersonating } from '../security/impersonation'
 import { requirePermission } from '../security/permissions'
+import { requireStaff } from '../security/staff'
 import { createAmountCreditNote, createCreditNote, loadCreditNote } from '../modules/invoices/invoices.service'
 import {
   allocatePayment,
@@ -116,6 +117,7 @@ export function registerBillingRoutes(app: FastifyInstance, deps: InvoiceRouteDe
 
   app.get('/billing/invoices/:id', async (request) => {
     const principal = principalOf(request)
+    requireStaff(principal)
     requirePermission(principal, 'invoices', 'v')
     return withTenant(deps.db, principal, async (tx) => billingView(await loadInvoiceRow(tx, idOf(request))))
   })
@@ -123,6 +125,7 @@ export function registerBillingRoutes(app: FastifyInstance, deps: InvoiceRouteDe
   /* ── submit ── */
   app.post('/billing/invoices/:id/submit', async (request) => {
     const principal = principalOf(request)
+    requireStaff(principal)
     requirePermission(principal, 'invoices', 'e')
     const body = parse(billingSubmit, request.body)
     const id = await withTenant(deps.db, principal, async (tx) => {
@@ -146,6 +149,7 @@ export function registerBillingRoutes(app: FastifyInstance, deps: InvoiceRouteDe
   /* ── fix and resubmit ── */
   app.post('/billing/invoices/:id/fix-and-resubmit', async (request) => {
     const principal = principalOf(request)
+    requireStaff(principal)
     requirePermission(principal, 'invoices', 'e')
     const body = parse(billingFixAndResubmit, request.body)
     const newId = await withTenant(deps.db, principal, async (tx) => {
@@ -171,6 +175,7 @@ export function registerBillingRoutes(app: FastifyInstance, deps: InvoiceRouteDe
   /* ── credit note ── */
   app.post('/billing/invoices/:id/credit-notes', async (request, reply) => {
     const principal = principalOf(request)
+    requireStaff(principal)
     requirePermission(principal, 'invoices', 'e')
     const body = parse(billingCreditNote, request.body)
     const cnId = await withTenant(deps.db, principal, async (tx) => {
@@ -190,6 +195,7 @@ export function registerBillingRoutes(app: FastifyInstance, deps: InvoiceRouteDe
   /* ── invoices for a released card ── */
   app.post('/billing/jobs/:id/invoices', async (request, reply) => {
     const principal = principalOf(request)
+    requireStaff(principal)
     requirePermission(principal, 'invoices', 'c')
     const rows = await withTenant(deps.db, principal, (tx) => issueForJob(tx, principal, idOf(request), metaOf(request)))
     reply.code(201)
@@ -199,6 +205,7 @@ export function registerBillingRoutes(app: FastifyInstance, deps: InvoiceRouteDe
   /* ── payments ── */
   app.post('/billing/payments', async (request, reply) => {
     const principal = principalOf(request)
+    requireStaff(principal)
     requirePermission(principal, 'payments', 'c')
     assertNotImpersonating(principal, 'payments')
     const body = parse(billingPaymentCreate, request.body)
@@ -214,12 +221,14 @@ export function registerBillingRoutes(app: FastifyInstance, deps: InvoiceRouteDe
 
   app.get('/billing/payments/:id', async (request) => {
     const principal = principalOf(request)
+    requireStaff(principal)
     requirePermission(principal, 'payments', 'v')
     return withTenant(deps.db, principal, (tx) => paymentView(tx, idOf(request)))
   })
 
   app.post('/billing/payments/:id/allocate', async (request) => {
     const principal = principalOf(request)
+    requireStaff(principal)
     requirePermission(principal, 'payments', 'c')
     assertNotImpersonating(principal, 'payments')
     const body = parse(billingAllocate, request.body)
@@ -229,12 +238,14 @@ export function registerBillingRoutes(app: FastifyInstance, deps: InvoiceRouteDe
   /* ── exposure ── */
   app.get('/billing/partners/:id/exposure', async (request) => {
     const principal = principalOf(request)
+    requireStaff(principal)
     requirePermission(principal, 'invoices', 'v')
     return withTenant(deps.db, principal, async (tx) => exposureOf(tx, idOf(request), await orgDay(tx, principal.orgId)))
   })
 
   app.get('/billing/partners/:id/would-exceed', async (request) => {
     const principal = principalOf(request)
+    requireStaff(principal)
     requirePermission(principal, 'invoices', 'v')
     const raw = (request.query as { extraHalalas?: string }).extraHalalas
     /* Digits only: an empty value is not zero, and `Number('')` would say it is. */
@@ -253,12 +264,14 @@ export function registerBillingRoutes(app: FastifyInstance, deps: InvoiceRouteDe
 
   app.get('/billing/partners/:id/kpis', async (request) => {
     const principal = principalOf(request)
+    requireStaff(principal)
     requirePermission(principal, 'invoices', 'v')
     return withTenant(deps.db, principal, (tx) => partnerKpis(tx, idOf(request)))
   })
 
   app.put('/billing/partners/:id/hold', async (request) => {
     const principal = principalOf(request)
+    requireStaff(principal)
     requirePermission(principal, 'invoices', 'e')
     const body = parse(billingPartnerHold, request.body)
     return withTenant(deps.db, principal, async (tx) => {
@@ -270,6 +283,7 @@ export function registerBillingRoutes(app: FastifyInstance, deps: InvoiceRouteDe
   /* ── short pay ── */
   app.post('/billing/invoices/:id/short-pay', async (request, reply) => {
     const principal = principalOf(request)
+    requireStaff(principal)
     requirePermission(principal, 'invoices', 'e')
     const body = parse(billingShortPay, request.body)
     const prepared = await withTenant(deps.db, principal, async (tx) => {
@@ -345,6 +359,7 @@ export function registerBillingRoutes(app: FastifyInstance, deps: InvoiceRouteDe
   /* ── disputes ── */
   app.get('/billing/invoices/:id/disputes', async (request) => {
     const principal = principalOf(request)
+    requireStaff(principal)
     requirePermission(principal, 'invoices', 'v')
     return withTenant(deps.db, principal, async (tx) => {
       const invoice = await loadInvoiceRow(tx, idOf(request))
@@ -354,6 +369,7 @@ export function registerBillingRoutes(app: FastifyInstance, deps: InvoiceRouteDe
 
   app.post('/billing/invoices/:id/disputes', async (request, reply) => {
     const principal = principalOf(request)
+    requireStaff(principal)
     requirePermission(principal, 'invoices', 'e')
     const body = parse(billingDisputeCreate, request.body)
     const row = await withTenant(deps.db, principal, async (tx) => {
@@ -367,6 +383,7 @@ export function registerBillingRoutes(app: FastifyInstance, deps: InvoiceRouteDe
 
   app.post('/billing/disputes/:id/resolve', async (request) => {
     const principal = principalOf(request)
+    requireStaff(principal)
     requirePermission(principal, 'invoices', 'e')
     const body = parse(billingDisputeResolve, request.body)
     if (body.outcome === 'no_change') {

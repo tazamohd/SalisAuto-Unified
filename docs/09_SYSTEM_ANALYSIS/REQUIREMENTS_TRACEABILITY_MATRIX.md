@@ -12,7 +12,7 @@
 
 # Requirements traceability matrix
 
-**Status:** GENERATED · **Sources as of:** 2026-12-29
+**Status:** GENERATED · **Sources as of:** 2026-12-30
 
 ## The chain
 
@@ -26,20 +26,20 @@ Every link below is derived from a real identifier — a permission module, a ta
 
 | Objective | Capability | Requirement | Entities | Endpoints | Permissioned roles | Screens | Rules | Linked test suites |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| OBJ-THROUGHPUT | CAP-WORKSHOP | FR-WORKSHOP-001 | 32 | 338 | 12 | 59 | 0 | 214 |
-| OBJ-RETENTION | CAP-CUSTOMERS | FR-CUSTOMERS-001 | 3 | 41 | 9 | 5 | 4 | 108 |
-| OBJ-THROUGHPUT | CAP-VEHICLES | FR-VEHICLES-001 | 13 | 139 | 11 | 19 | 4 | 80 |
-| OBJ-MARGIN | CAP-INVENTORY | FR-INVENTORY-001 | 6 | 78 | 9 | 13 | 13 | 59 |
-| OBJ-MARGIN | CAP-PROCUREMENT | FR-PROCUREMENT-001 | 4 | 44 | 8 | 19 | 8 | 40 |
-| OBJ-CASH | CAP-BILLING | FR-BILLING-001 | 4 | 93 | 9 | 13 | 0 | 141 |
-| OBJ-CASH | CAP-ACCOUNTING | FR-ACCOUNTING-001 | 29 | 255 | 6 | 46 | 14 | 100 |
+| OBJ-THROUGHPUT | CAP-WORKSHOP | FR-WORKSHOP-001 | 32 | 338 | 12 | 55 | 0 | 215 |
+| OBJ-RETENTION | CAP-CUSTOMERS | FR-CUSTOMERS-001 | 3 | 41 | 9 | 5 | 4 | 109 |
+| OBJ-THROUGHPUT | CAP-VEHICLES | FR-VEHICLES-001 | 13 | 139 | 11 | 19 | 4 | 81 |
+| OBJ-MARGIN | CAP-INVENTORY | FR-INVENTORY-001 | 6 | 78 | 9 | 13 | 13 | 60 |
+| OBJ-MARGIN | CAP-PROCUREMENT | FR-PROCUREMENT-001 | 4 | 44 | 8 | 19 | 8 | 41 |
+| OBJ-CASH | CAP-BILLING | FR-BILLING-001 | 4 | 93 | 9 | 13 | 0 | 142 |
+| OBJ-CASH | CAP-ACCOUNTING | FR-ACCOUNTING-001 | 29 | 255 | 6 | 46 | 14 | 101 |
 | OBJ-CAPACITY | CAP-HR | FR-HR-001 | 12 | 171 | 10 | 23 | 24 | 72 |
 | OBJ-RETENTION | CAP-CRM | FR-CRM-001 | 9 | 117 | 7 | 30 | 0 | 43 |
 | OBJ-VISIBILITY | CAP-REPORTING | FR-REPORTING-001 | 0 | 5 | 10 | 18 | 0 | 5 |
 | OBJ-CONTROL | CAP-GOVERNANCE | FR-GOVERNANCE-001 | 7 | 72 | 10 | 8 | 4 | 20 |
-| OBJ-RETENTION | CAP-PORTALS | FR-PORTALS-001 | 0 | 19 | 14 | 44 | 0 | 18 |
+| OBJ-RETENTION | CAP-PORTALS | FR-PORTALS-001 | 0 | 19 | 14 | 48 | 0 | 18 |
 | OBJ-THROUGHPUT | CAP-AI | FR-AI-001 | 6 | 51 | 6 | 22 | 0 | 22 |
-| OBJ-CONTROL | CAP-PLATFORM | FR-PLATFORM-001 | 13 | 278 | 14 | 59 | 0 | 189 |
+| OBJ-CONTROL | CAP-PLATFORM | FR-PLATFORM-001 | 13 | 278 | 14 | 59 | 0 | 190 |
 | OBJ-CONTROL | CAP-IDENTITY | FR-IDENTITY-001 | 0 | 51 | 0 | 30 | 0 | 63 |
 | OBJ-RETENTION | CAP-WEBSITE | FR-WEBSITE-001 | 0 | 2 | 0 | 43 | 0 | 6 |
 | OBJ-RETENTION | CAP-CUSTOMERAPP | FR-CUSTOMERAPP-001 | 0 | 30 | 0 | 11 | 0 | 22 |
@@ -70,15 +70,13 @@ The honest part of a traceability matrix is the list of links that do not exist.
 
 A capability with endpoints but no linked suite is a real gap. A capability with **no endpoints** — the website, the design system, the feature map — is linked through the screen registry’s end-to-end coverage instead, which is the appropriate evidence for a surface with no API behind it.
 
-### Endpoints with no linked test (6 of 1784)
+### Endpoints with no linked test (4 of 1784)
 
 Linkage is by normalised path — parameters and literal ids wildcarded on both sides — and by HTTP method where the spec states one. A test that exercises an endpoint indirectly, through a golden path or a wrapper that hides the path, will not match, so this over-reports. It is still the right number to drive down.
 
 | Method | Path | Permission |
 | --- | --- | --- |
 | GET | `/api/v1/arrival-signoffs/:id/history` | jobcards:v |
-| GET | `/api/v1/billing/invoices/:id/disputes` | invoices:v |
-| POST | `/api/v1/billing/invoices/:id/disputes` | invoices:e |
 | GET | `/api/v1/service-catalog/:id/history` | appointments:v |
 | POST | `/api/v1/service-catalog/bulk-delete` | appointments:? |
 | POST | `/api/v1/service-catalog/bulk-update` | appointments:? |

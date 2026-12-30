@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-29",
+  "generatedAt": "2026-12-30",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1514,
-    "cases": 14583,
+    "suites": 1515,
+    "cases": 14592,
     "byKind": {
       "INVENTORY_INTEGRITY": 516,
       "ACCESSIBILITY": 22,
       "E2E": 1009,
       "FINANCIAL_INTEGRITY": 1036,
       "SECURITY": 367,
-      "UNIT_OR_API": 10697,
+      "UNIT_OR_API": 10706,
       "DATA_FIDELITY": 27,
       "CONTRACT": 909
     }
@@ -24563,12 +24563,14 @@
         "hides paid claims under Open and shows them under All",
         "opens the new-claim screen for a role that may file",
         "disables filing for a role without the accounting create grant",
+        "gives a role without accounting view no workspace entry, and keeps the job-card claim",
+        "gives the accountant the full workspace",
         "shows policies as read-only context in the Policies tab",
         "lists incidents with their number, type and fault on the Incidents tab",
         "records an incident through the collection seam with the typed fields",
         "lists providers with delivery mode separate from readiness"
       ],
-      "caseCount": 11,
+      "caseCount": 13,
       "touches": [
         {
           "method": null,
@@ -24578,7 +24580,8 @@
       ],
       "touchesRoles": [
         "accountant",
-        "technician"
+        "technician",
+        "advisor"
       ]
     },
     {
@@ -42694,7 +42697,7 @@
         "refuses a role without insurance:c (owner holds vax) with 403, and writes nothing",
         "400s an invalid body and a claim-linked event; 404s another tenant and an unknown incident",
         "appends a claim-side entry carrying the claim incident, and posts nothing to the ledger",
-        "refuses owner and technician (no insurance:c) with 403",
+        "refuses owner and advisor (no insurance:c) with 403",
         "400s an invalid body and an incident-linked event; 404s another tenant",
         "reads one by id and by code; 403 without the grant; another tenant 404s",
         "exports the register as CSV for the exporter only",
@@ -42844,7 +42847,7 @@
         "owner",
         "accountant",
         "manager",
-        "technician"
+        "advisor"
       ]
     },
     {
@@ -61896,6 +61899,527 @@
       ]
     },
     {
+      "id": "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS",
+      "file": "server/tests/portal-roles-refused.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "the workshop’s own routes",
+        "the insurance office’s own records",
+        "the repair-case file"
+      ],
+      "cases": [
+        "still answer the staff who hold the letter",
+        "refuse the advisor on every collection read",
+        "refuse the advisor on every named route",
+        "still answer the accountant",
+        "refuses the advisor on every route, its history included",
+        "still answers the accountant",
+        "leaves the advisor the job card’s claim"
+      ],
+      "caseCount": 7,
+      "touches": [
+        {
+          "method": null,
+          "path": "/api/v1/parts/requests",
+          "norm": "parts/requests"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/parts/requests/:id",
+          "norm": "parts/requests/*"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/parts/lines/:id/rfq",
+          "norm": "parts/lines/*/rfq"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/parts/rfqs/:id/quotes",
+          "norm": "parts/rfqs/*/quotes"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/parts/lines/:id/pick",
+          "norm": "parts/lines/*/pick"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/parts/requests/:id/send",
+          "norm": "parts/requests/*/send"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/parts/requests/:id/purchase-orders",
+          "norm": "parts/requests/*/purchase-orders"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/parts/supplier-bills/:id/lines",
+          "norm": "parts/supplier-bills/*/lines"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/parts/purchase-orders/:id/match",
+          "norm": "parts/purchase-orders/*/match"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/parts/issue",
+          "norm": "parts/issue"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/parts/goods-receipt-lines/:id/return",
+          "norm": "parts/goods-receipt-lines/*/return"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/parts/lines/:id/return",
+          "norm": "parts/lines/*/return"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/billing/invoices/:id",
+          "norm": "billing/invoices/*"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/billing/invoices/:id/submit",
+          "norm": "billing/invoices/*/submit"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/billing/invoices/:id/fix-and-resubmit",
+          "norm": "billing/invoices/*/fix-and-resubmit"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/billing/invoices/:id/credit-notes",
+          "norm": "billing/invoices/*/credit-notes"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/billing/jobs/:id/invoices",
+          "norm": "billing/jobs/*/invoices"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/billing/payments",
+          "norm": "billing/payments"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/billing/payments/:id",
+          "norm": "billing/payments/*"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/billing/payments/:id/allocate",
+          "norm": "billing/payments/*/allocate"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/billing/partners/:id/exposure",
+          "norm": "billing/partners/*/exposure"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/billing/partners/:id/would-exceed",
+          "norm": "billing/partners/*/would-exceed"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/billing/partners/:id/kpis",
+          "norm": "billing/partners/*/kpis"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/billing/partners/:id/hold",
+          "norm": "billing/partners/*/hold"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/billing/invoices/:id/short-pay",
+          "norm": "billing/invoices/*/short-pay"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/billing/invoices/:id/disputes",
+          "norm": "billing/invoices/*/disputes"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/billing/disputes/:id/resolve",
+          "norm": "billing/disputes/*/resolve"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/fleets/:id/account",
+          "norm": "fleets/*/account"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/fleets/:id/release-terms",
+          "norm": "fleets/*/release-terms"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/fleet/check-ins",
+          "norm": "fleet/check-ins"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/fleet/jobs/:id/release",
+          "norm": "fleet/jobs/*/release"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/fleet/jobs/:id/collector-check",
+          "norm": "fleet/jobs/*/collector-check"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/fleet/jobs/:id/release-overrides",
+          "norm": "fleet/jobs/*/release-overrides"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/fleet/release-overrides/:id/decision",
+          "norm": "fleet/release-overrides/*/decision"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/fleet/billing",
+          "norm": "fleet/billing"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/fleet/statements/issue",
+          "norm": "fleet/statements/issue"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/fleet/payment-notices/:id/allocate",
+          "norm": "fleet/payment-notices/*/allocate"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/fleet/payment-notices/:id/reject",
+          "norm": "fleet/payment-notices/*/reject"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/jobs/:id/insurance-claim",
+          "norm": "jobs/*/insurance-claim"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/jobs/:id/insurance-claim/submit",
+          "norm": "jobs/*/insurance-claim/submit"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/jobs/:id/insurance-claim/deductible-payment",
+          "norm": "jobs/*/insurance-claim/deductible-payment"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/insurance/settlement",
+          "norm": "insurance/settlement"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/insurance/remittances",
+          "norm": "insurance/remittances"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/jobs/:id/payer",
+          "norm": "jobs/*/payer"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/jobs/:id/qc-rounds",
+          "norm": "jobs/*/qc-rounds"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/jobs/:id/release-gate",
+          "norm": "jobs/*/release-gate"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/estimates/:id/versions",
+          "norm": "estimates/*/versions"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/estimates/:id/supplements",
+          "norm": "estimates/*/supplements"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/estimate-versions/:id/send",
+          "norm": "estimate-versions/*/send"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/estimate-versions/:id/request-revision",
+          "norm": "estimate-versions/*/request-revision"
+        },
+        {
+          "method": null,
+          "path": "/export",
+          "norm": "export"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/insurance-claims",
+          "norm": "insurance-claims"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/insurance-claims/:id/approve",
+          "norm": "insurance-claims/*/approve"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/insurance-claims/:id/reject",
+          "norm": "insurance-claims/*/reject"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/insurance-claims/:id/pay",
+          "norm": "insurance-claims/*/pay"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/insurance-incidents",
+          "norm": "insurance-incidents"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/insurance-incidents/:id/parties",
+          "norm": "insurance-incidents/*/parties"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/insurance-incidents/:id/claims",
+          "norm": "insurance-incidents/*/claims"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/insurance-incidents/:id/events",
+          "norm": "insurance-incidents/*/events"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/insurance-claims/:id/events",
+          "norm": "insurance-claims/*/events"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/insurance-claims/:id/case",
+          "norm": "insurance-claims/*/case"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/insurance-claims/:id/authorize",
+          "norm": "insurance-claims/*/authorize"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/insurance-claims/:id/supplements",
+          "norm": "insurance-claims/*/supplements"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/insurance-supplements/:id/respond",
+          "norm": "insurance-supplements/*/respond"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/insurance/claims/summary",
+          "norm": "insurance/claims/summary"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/loans/summary",
+          "norm": "loans/summary"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/vehicle-costs",
+          "norm": "vehicle-costs"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/vehicle-costs/export",
+          "norm": "vehicle-costs/export"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/repair-cases",
+          "norm": "repair-cases"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/repair-cases/:id/confirm-references",
+          "norm": "repair-cases/*/confirm-references"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/repair-cases/:id/verify-holder",
+          "norm": "repair-cases/*/verify-holder"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/repair-cases/:id/consent-otp/request",
+          "norm": "repair-cases/*/consent-otp/request"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/repair-cases/:id/consent-otp/verify",
+          "norm": "repair-cases/*/consent-otp/verify"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/repair-cases/:id/consent",
+          "norm": "repair-cases/*/consent"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/repair-cases/:id/consent/withdraw",
+          "norm": "repair-cases/*/consent/withdraw"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/repair-cases/:id/verification-complete",
+          "norm": "repair-cases/*/verification-complete"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/repair-cases/:id/lines",
+          "norm": "repair-cases/*/lines"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/repair-cases/:id/photos",
+          "norm": "repair-cases/*/photos"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/repair-cases/:id/photos/:photoId/remove",
+          "norm": "repair-cases/*/photos/*/remove"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/repair-case-photos/:id/file",
+          "norm": "repair-case-photos/*/file"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/repair-cases/:id/submit",
+          "norm": "repair-cases/*/submit"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/repair-cases/:id/void",
+          "norm": "repair-cases/*/void"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/repair-cases/:id/start-repair",
+          "norm": "repair-cases/*/start-repair"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/repair-cases/:id/supplement",
+          "norm": "repair-cases/*/supplement"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/repair-cases/:id/finish",
+          "norm": "repair-cases/*/finish"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/repair-cases/:id/signoff-otp/request",
+          "norm": "repair-cases/*/signoff-otp/request"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/repair-cases/:id/signoff",
+          "norm": "repair-cases/*/signoff"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/repair-cases/:id/parts-invoice",
+          "norm": "repair-cases/*/parts-invoice"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/repair-cases/:id/complete",
+          "norm": "repair-cases/*/complete"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/repair-cases/:id/link-invoices",
+          "norm": "repair-cases/*/link-invoices"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/repair-cases/:id/payments",
+          "norm": "repair-cases/*/payments"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/repair-cases/:id/close",
+          "norm": "repair-cases/*/close"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/repair-cases/:id/workspace",
+          "norm": "repair-cases/*/workspace"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/repair-cases/:id",
+          "norm": "repair-cases/*"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/repair-cases/:id/history",
+          "norm": "repair-cases/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/repair-case-lines/:id/history",
+          "norm": "repair-case-lines/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/repair-case-photos/:id/history",
+          "norm": "repair-case-photos/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/repair-case-decisions/:id/history",
+          "norm": "repair-case-decisions/*/history"
+        }
+      ],
+      "touchesRoles": [
+        "supplier",
+        "customer",
+        "owner",
+        "procurement",
+        "advisor",
+        "accountant"
+      ]
+    },
+    {
       "id": "TS-SERVER-TESTS-PORTAL-SUPPLIER-TEST-TS",
       "file": "server/tests/portal-supplier.test.ts",
       "kind": "UNIT_OR_API",
@@ -67413,7 +67937,7 @@
       ],
       "touchesRoles": [
         "accountant",
-        "technician",
+        "advisor",
         "owner",
         "manager",
         "superadmin"

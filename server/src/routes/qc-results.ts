@@ -29,6 +29,7 @@ import { withTenant, type Tx } from '../db/tenant'
 import { badRequest, ruleViolated } from '../http/errors'
 import { metaOf, principalOf } from '../http/context'
 import { hasPermission, requirePermission } from '../security/permissions'
+import { requireStaff } from '../security/staff'
 import { presentRow, type RouteDeps } from './collections'
 import { collectionByKey } from '../registry'
 import { readOrgDecision } from '../services/org-decisions'
@@ -49,6 +50,7 @@ function qcDef() {
 export function registerQcResultRoutes(app: FastifyInstance, deps: RouteDeps): void {
   app.get('/jobs/:id/qc-rounds', async (request) => {
     const principal = principalOf(request)
+    requireStaff(principal)
     requirePermission(principal, 'jobcards', 'v')
     const { id } = request.params as { id: string }
     return withTenant(deps.db, principal, async (tx) => ({ rows: await listQcRounds(tx, (await loadJob(tx, id)).id) }))
@@ -56,6 +58,7 @@ export function registerQcResultRoutes(app: FastifyInstance, deps: RouteDeps): v
 
   app.post('/jobs/:id/qc-rounds', async (request, reply) => {
     const principal = principalOf(request)
+    requireStaff(principal)
     const parsed = qcRoundBody.safeParse(request.body ?? {})
     if (!parsed.success) {
       const issue = parsed.error.issues[0]
@@ -74,6 +77,7 @@ export function registerQcResultRoutes(app: FastifyInstance, deps: RouteDeps): v
 
   app.get('/jobs/:id/release-gate', async (request) => {
     const principal = principalOf(request)
+    requireStaff(principal)
     requirePermission(principal, 'jobcards', 'v')
     const { id } = request.params as { id: string }
     return withTenant(deps.db, principal, async (tx) => evaluateReleaseGate(tx, principal, await loadJob(tx, id), metaOf(request)))

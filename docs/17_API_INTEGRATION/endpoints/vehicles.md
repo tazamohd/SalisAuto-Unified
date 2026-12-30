@@ -10,7 +10,7 @@
 
 # API — vehicles
 
-**Status:** GENERATED · **Sources as of:** 2026-12-29 · 139 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-12-30 · 139 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -103,8 +103,8 @@
 | POST | `/api/v1/tyres/bulk-delete` | vehicles:? | token | `tyres` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/tyres/bulk-update` | vehicles:? | token | `tyres` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/tyres/export` | vehicles:? | token | `tyres` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| GET | `/api/v1/vehicle-costs` | vehicles:v | token | — | — | 1 | `server/src/routes/vehicle-costs.ts` |
-| GET | `/api/v1/vehicle-costs/export` | vehicles:v | token | — | — | 1 | `server/src/routes/vehicle-costs.ts` |
+| GET | `/api/v1/vehicle-costs` | vehicles:v | token | — | — | 2 | `server/src/routes/vehicle-costs.ts` |
+| GET | `/api/v1/vehicle-costs/export` | vehicles:v | token | — | — | 2 | `server/src/routes/vehicle-costs.ts` |
 | GET | `/api/v1/vehicle-documents` | vehicles:v | token | — | — | 2 | `server/src/routes/document-expiry.ts` |
 | POST | `/api/v1/vehicle-documents` | vehicles:c | token | — | — | 5 | `server/src/routes/document-expiry.ts` |
 | DELETE | `/api/v1/vehicle-documents/:id` | vehicles:d | token | — | — | 1 | `server/src/routes/document-expiry.ts` |

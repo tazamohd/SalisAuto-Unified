@@ -27,6 +27,7 @@ import { withTenant, type Principal } from '../db/tenant'
 import { badRequest, forbidden } from '../http/errors'
 import { metaOf, principalOf } from '../http/context'
 import { requirePermission } from '../security/permissions'
+import { requireStaff } from '../security/staff'
 import {
   createSupplement,
   createVersion,
@@ -65,6 +66,7 @@ const idOf = (request: FastifyRequest) => (request.params as { id: string }).id
 export function registerEstimateVersionRoutes(app: FastifyInstance, deps: RouteDeps): void {
   app.get('/estimates/:id/versions', async (request) => {
     const principal = principalOf(request)
+    requireStaff(principal)
     requirePermission(principal, 'estimates', 'v')
     refusePriceHidden(principal)
     return withTenant(deps.db, principal, async (tx) => ({ rows: await listVersions(tx, idOf(request)) }))
@@ -72,6 +74,7 @@ export function registerEstimateVersionRoutes(app: FastifyInstance, deps: RouteD
 
   app.post('/estimates/:id/versions', async (request, reply) => {
     const principal = principalOf(request)
+    requireStaff(principal)
     requirePermission(principal, 'estimates', 'e')
     const body = parse(estimateVersionCreate, request.body, 'version')
     const created = await withTenant(deps.db, principal, (tx) =>
@@ -83,6 +86,7 @@ export function registerEstimateVersionRoutes(app: FastifyInstance, deps: RouteD
 
   app.post('/estimates/:id/supplements', async (request, reply) => {
     const principal = principalOf(request)
+    requireStaff(principal)
     requirePermission(principal, 'estimates', 'e')
     const body = parse(estimateVersionCreate, request.body, 'supplement')
     const created = await withTenant(deps.db, principal, (tx) =>
@@ -94,12 +98,14 @@ export function registerEstimateVersionRoutes(app: FastifyInstance, deps: RouteD
 
   app.post('/estimate-versions/:id/send', async (request) => {
     const principal = principalOf(request)
+    requireStaff(principal)
     requirePermission(principal, 'estimates', 'e')
     return withTenant(deps.db, principal, (tx) => sendVersion(tx, principal, idOf(request), metaOf(request)))
   })
 
   app.post('/estimate-versions/:id/request-revision', async (request) => {
     const principal = principalOf(request)
+    requireStaff(principal)
     requirePermission(principal, 'estimates', 'a')
     const body = parse(versionRevisionBody, request.body, 'revision request')
     return withTenant(deps.db, principal, (tx) => requestRevision(tx, principal, idOf(request), body.note, metaOf(request)))

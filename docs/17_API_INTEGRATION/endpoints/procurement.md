@@ -10,7 +10,7 @@
 
 # API — procurement
 
-**Status:** GENERATED · **Sources as of:** 2026-12-29 · 44 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-12-30 · 44 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -20,10 +20,10 @@
 | GET | `/api/v1/part-warranty-claims/:id/history` | procurement:v | token | — | — | 1 | `server/src/routes/history.ts` |
 | POST | `/api/v1/part-warranty-claims/:id/transition` | — | token | — | — | 1 | `server/src/routes/part-warranties.ts` |
 | GET | `/api/v1/part-warranty-claims/export` | procurement:? | token | `partWarrantyClaims` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| GET | `/api/v1/parts/purchase-orders/:id/match` | procurement:v | token | — | — | 2 | `server/src/routes/parts-flow.ts` |
-| GET | `/api/v1/parts/requests` | procurement:v | token | — | — | 1 | `server/src/routes/parts-flow.ts` |
-| GET | `/api/v1/parts/requests/:id` | procurement:v | token | — | — | 3 | `server/src/routes/parts-flow.ts` |
-| POST | `/api/v1/parts/requests/:id/purchase-orders` | procurement:c | token | — | — | 2 | `server/src/routes/parts-flow.ts` |
+| GET | `/api/v1/parts/purchase-orders/:id/match` | procurement:v | token | — | — | 3 | `server/src/routes/parts-flow.ts` |
+| GET | `/api/v1/parts/requests` | procurement:v | token | — | — | 2 | `server/src/routes/parts-flow.ts` |
+| GET | `/api/v1/parts/requests/:id` | procurement:v | token | — | — | 4 | `server/src/routes/parts-flow.ts` |
+| POST | `/api/v1/parts/requests/:id/purchase-orders` | procurement:c | token | — | — | 3 | `server/src/routes/parts-flow.ts` |
 | GET | `/api/v1/procurement/deliveries` | procurement:v | token | — | — | 2 | `server/src/routes/procurement-reports.ts` |
 | GET | `/api/v1/procurement/purchase-orders` | procurement:? | token | `purchaseOrders` | — | 4 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/procurement/purchase-orders` | procurement:c | token | — | — | 16 | `server/src/routes/procurement.ts` |

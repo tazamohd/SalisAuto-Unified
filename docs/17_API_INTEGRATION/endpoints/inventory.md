@@ -10,7 +10,7 @@
 
 # API — inventory
 
-**Status:** GENERATED · **Sources as of:** 2026-12-29 · 78 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-12-30 · 78 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -37,12 +37,12 @@
 | GET | `/api/v1/parts-catalog/search` | inventory:v | token | — | — | 1 | `server/src/routes/parts-catalog.ts` |
 | GET | `/api/v1/parts-catalog/status` | inventory:v | token | — | — | 1 | `server/src/routes/parts-catalog.ts` |
 | GET | `/api/v1/parts-catalog/vehicles/:vehicleId/articles` | inventory:v | token | — | — | 1 | `server/src/routes/parts-catalog.ts` |
-| GET | `/api/v1/parts/:partId/catalog-references` | inventory:v | token | — | — | 3 | `server/src/routes/parts-catalog.ts` |
-| POST | `/api/v1/parts/:partId/catalog-references` | inventory:e | token | — | — | 1 | `server/src/routes/parts-catalog.ts` |
-| DELETE | `/api/v1/parts/:partId/catalog-references/:id` | inventory:d | token | — | — | 1 | `server/src/routes/parts-catalog.ts` |
-| POST | `/api/v1/parts/issue` | inventory:e | token | — | — | 4 | `server/src/routes/parts-flow.ts` |
-| POST | `/api/v1/parts/lines/:id/return` | inventory:e | token | — | — | 1 | `server/src/routes/parts-flow.ts` |
-| POST | `/api/v1/parts/requests` | inventory:e | token | — | — | 4 | `server/src/routes/parts-flow.ts` |
+| GET | `/api/v1/parts/:partId/catalog-references` | inventory:v | token | — | — | 4 | `server/src/routes/parts-catalog.ts` |
+| POST | `/api/v1/parts/:partId/catalog-references` | inventory:e | token | — | — | 2 | `server/src/routes/parts-catalog.ts` |
+| DELETE | `/api/v1/parts/:partId/catalog-references/:id` | inventory:d | token | — | — | 2 | `server/src/routes/parts-catalog.ts` |
+| POST | `/api/v1/parts/issue` | inventory:e | token | — | — | 5 | `server/src/routes/parts-flow.ts` |
+| POST | `/api/v1/parts/lines/:id/return` | inventory:e | token | — | — | 2 | `server/src/routes/parts-flow.ts` |
+| POST | `/api/v1/parts/requests` | inventory:e | token | — | — | 5 | `server/src/routes/parts-flow.ts` |
 | GET | `/api/v1/predictive/pricing` | inventory:v | token | — | — | 2 | `server/src/routes/predictive.ts` |
 | GET | `/api/v1/predictive/pricing/:partId/history` | inventory:v | token | — | — | 2 | `server/src/routes/predictive.ts` |
 | POST | `/api/v1/procurement/reorder/evaluate` | inventory:v | token | — | — | 1 | `server/src/routes/reorder.ts` |

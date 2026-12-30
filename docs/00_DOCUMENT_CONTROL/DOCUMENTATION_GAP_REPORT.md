@@ -8,7 +8,7 @@
 
 # Documentation gap report
 
-**Sources as of:** 2026-12-29
+**Sources as of:** 2026-12-30
 
 This report exists to be read before anything else in the set is relied on. It is generated, so it cannot be quietly improved by editing it.
 
@@ -23,15 +23,15 @@ This report exists to be read before anything else in the set is relied on. It i
 | Entities documented | 334 of 334 |
 | Relationships documented | 1061 (558 FK-backed, 503 convention only) |
 | Endpoints documented | 1784 of 1784 |
-| Endpoints with a linked test | 1778 of 1784 |
+| Endpoints with a linked test | 1780 of 1784 |
 | Business rules documented | 280, each naming its enforcing function |
 | Lifecycles with a declared transition table | 76 of 118 |
 | Screens registered and mapped to a capability | 490 of 490 |
 | Screens wired to the live API | 369 of 490 |
 | Product screens still to connect (no backend collection, or reading fixtures) | 9 of 490 |
-| Test suites catalogued | 1514 containing 14583 cases |
+| Test suites catalogued | 1515 containing 14592 cases |
 | Capabilities with no linked test suite | 1 |
-| Canonical registers at least 3 days behind the newest | 5 of 9 |
+| Canonical registers at least 3 days behind the newest | 6 of 9 |
 | Direct contradictions between registers | 2 |
 
 ## What is not verified
@@ -134,7 +134,7 @@ _None._
 
 The named helper guards (`requirePlatformOperator`, `requireAnyPermission`, `requireStaticPermission`, `requirePersona`, `requireImpersonationOperator`, the customer-app helpers, `refuseNonStaff`, the file-local guard wrappers with their resolvable grants, the provider webhooks' HMAC signatures) are recognised and excluded from the first table, so each row there states no gate this parser can find in the handler. An endpoint may still guard through a mechanism the parser does not follow; each needs a human to confirm whether it is deliberate.
 
-### 4. 6 endpoints have no test matched to them
+### 4. 4 endpoints have no test matched to them
 
 Matching is by normalised path — parameters and literal ids wildcarded — and by HTTP method where the spec states one. A test that reaches an endpoint through a golden path or a wrapper that hides the path still does not match, so the number over-reports and is still the right one to drive down.
 
@@ -175,15 +175,16 @@ One of them is closed only in part, and says so rather than reading as finished:
 
 ## The canonical registers disagree with each other
 
-The registries under `project-control/` are each generated at their own time by their own tooling, and nothing makes them agree. The newest is `BLOCKERS.json` at 2026-12-29; 5 registers are at least 3 days behind it.
+The registries under `project-control/` are each generated at their own time by their own tooling, and nothing makes them agree. The newest is `MASTER_REGISTRY.json` at 2026-12-30; 6 registers are at least 3 days behind it.
 
 | Register | Generated | Days behind the newest |
 | --- | --- | --- |
-| `project-control/FINDINGS.json` | 2026-09-22 | 98 |
-| `project-control/DEPENDENCIES.json` | 2026-09-25 | 95 |
-| `project-control/BASELINE.json` | 2026-09-26 | 94 |
-| `project-control/GOLDEN_PATHS.json` | 2026-12-22 | 7 |
-| `project-control/RELEASE_GATES.json` | 2026-12-22 | 7 |
+| `project-control/FINDINGS.json` | 2026-09-22 | 99 |
+| `project-control/DEPENDENCIES.json` | 2026-09-25 | 96 |
+| `project-control/BASELINE.json` | 2026-09-26 | 95 |
+| `project-control/GOLDEN_PATHS.json` | 2026-12-22 | 8 |
+| `project-control/RELEASE_GATES.json` | 2026-12-22 | 8 |
+| `project-control/RISK_REGISTER.json` | 2026-12-27 | 3 |
 
 Staleness alone would be tolerable. These are direct contradictions — one register quoting another's numbers from an earlier state, and reading as authoritative while disagreeing with the register it cites:
 
@@ -276,7 +277,7 @@ _None — every required document is present._
 1. **Establish a requirements baseline.** Everything else in this set traces to the implementation; nothing traces to a stated business need. This is the largest structural gap.
 2. **Declare transition tables for the remaining 42 lifecycles**, or document in each domain document where the transition is guarded. An invoice or a purchase order moving between states unguarded is a financial-control gap, not a documentation one.
 3. **Confirm the 63 endpoints with no stated guard.** Each is either guarded through a helper (fix the documentation) or genuinely open (fix the code).
-4. **Drive the 6 test-unmatched endpoints down**, starting with the write endpoints that move money or stock.
+4. **Drive the 4 test-unmatched endpoints down**, starting with the write endpoints that move money or stock.
 5. **Decide the foreign-key position explicitly.** Either add constraints or record an ADR saying integrity is the application's job and why.
 6. **Connect the remaining 9 product screens to the API** (1 with no backend collection, 8 still on design fixtures). This is the bulk of the product work still outstanding. The other 112 unwired screens read no collection by design.
 7. **Complete the documentation migration** in `DOCUMENTATION_MIGRATION_MANIFEST.md`, one section per change so each move is reviewable.

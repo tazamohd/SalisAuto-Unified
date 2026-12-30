@@ -53,6 +53,7 @@ import { withTenant } from '../db/tenant'
 import { badRequest } from '../http/errors'
 import { metaOf, principalOf } from '../http/context'
 import { collectionByKey } from '../registry'
+import { requireInsuranceFile } from '../security/insurance-file'
 import { requirePermission } from '../security/permissions'
 import { presentRow, type RouteDeps } from './collections'
 import * as claims from '../modules/insurance-claims/insurance-claims.service'
@@ -70,6 +71,7 @@ export function registerInsuranceClaimRoutes(app: FastifyInstance, deps: RouteDe
   app.post('/insurance-claims', async (request, reply) => {
     const principal = principalOf(request)
     requirePermission(principal, CLAIM_MODULE, 'c')
+    requireInsuranceFile(principal, 'c')
     const parsed = insuranceClaimCreate.safeParse(request.body)
     if (!parsed.success) {
       const issue = parsed.error.issues[0]
@@ -90,6 +92,7 @@ export function registerInsuranceClaimRoutes(app: FastifyInstance, deps: RouteDe
   app.post('/insurance-claims/:id/approve', async (request) => {
     const principal = principalOf(request)
     requirePermission(principal, CLAIM_MODULE, 'a')
+    requireInsuranceFile(principal, 'a')
     const parsed = insuranceClaimApproveBody.safeParse(request.body ?? {})
     if (!parsed.success) {
       const issue = parsed.error.issues[0]
@@ -107,6 +110,7 @@ export function registerInsuranceClaimRoutes(app: FastifyInstance, deps: RouteDe
   app.post('/insurance-claims/:id/reject', async (request) => {
     const principal = principalOf(request)
     requirePermission(principal, CLAIM_MODULE, 'a')
+    requireInsuranceFile(principal, 'a')
     const { id } = request.params as { id: string }
     const reason = (request.body as { reason?: string } | undefined)?.reason
     if (!reason) throw badRequest('A rejection must say why.', 'reason')
@@ -124,6 +128,7 @@ export function registerInsuranceClaimRoutes(app: FastifyInstance, deps: RouteDe
      * the control; settlement follows it. `insurance:e`, which the accountant
      * holds. */
     requirePermission(principal, CLAIM_MODULE, 'e')
+    requireInsuranceFile(principal, 'e')
     /* Marking money received is a payment: `insurance:e` alone (an advisor
      * holds it to work claims) is not enough, and payments:c is held by advisor too, so payments:e. */
     requirePermission(principal, 'payments', 'e')
