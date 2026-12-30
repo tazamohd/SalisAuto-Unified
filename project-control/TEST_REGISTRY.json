@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1495,
-    "cases": 14251,
+    "suites": 1496,
+    "cases": 14257,
     "byKind": {
       "INVENTORY_INTEGRITY": 516,
       "ACCESSIBILITY": 22,
       "E2E": 1010,
       "FINANCIAL_INTEGRITY": 1031,
       "SECURITY": 366,
-      "UNIT_OR_API": 10475,
+      "UNIT_OR_API": 10481,
       "DATA_FIDELITY": 27,
       "CONTRACT": 804
     }
@@ -28299,6 +28299,27 @@
         "technician",
         "customer"
       ]
+    },
+    {
+      "id": "TS-APP-TESTS-SITE-2030-TEST-TS",
+      "file": "app/tests/site-2030.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "published module count on the 2030 site",
+        "2030 site files"
+      ],
+      "cases": [
+        "reads digits and words in both languages",
+        "ignores numbers that are not a module count",
+        "finds the count on the pages, and it matches the registry",
+        "versions every script and stylesheet, so no page runs with an older cached script",
+        "uses absolute addresses on the 404 pages, which are served at any depth",
+        "is served by nginx without the app shell fallback or the one-year cache"
+      ],
+      "caseCount": 6,
+      "touches": [],
+      "touchesRoles": []
     },
     {
       "id": "TS-APP-TESTS-SSO-LOGIN-TEST-TSX",
