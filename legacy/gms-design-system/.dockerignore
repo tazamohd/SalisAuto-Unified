@@ -1,6 +1,0 @@
-node_modules
-.git
-.claude
-.env
-*.md
-e2e

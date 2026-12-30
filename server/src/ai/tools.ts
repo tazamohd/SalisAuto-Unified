@@ -26,6 +26,7 @@ import {
   jobCardCreate,
   requisitionCreate,
 } from '@salis/contract'
+import { JOB_VEHICLE_REQUIRED, jobNamesVehicle } from '@salis/contract/rules'
 import type { BetaTool } from './model-client'
 
 const API = '/api/v1'
@@ -148,11 +149,16 @@ export const TOOLS: readonly AssistantTool[] = [
   }),
   read({
     name: 'list_invoices',
-    description: 'List invoices, optionally filtered by status (e.g. unpaid, overdue, paid).',
+    description:
+      'List invoices, optionally filtered by status (e.g. unpaid, partial, paid). Unpaid and partial come earliest due date first. Lateness is not a status: each row\'s `overdue` says whether it is late.',
     input_schema: obj({ status: { type: 'string' } }),
     parse: z.object({ status: z.string().max(24).optional() }),
     path: (input: { status?: string }) =>
-      `${API}/invoices${qs({ 'filter[status]': input.status, pageSize: 20, sort: 'createdAt:desc' })}`,
+      `${API}/invoices${qs({
+        'filter[status]': input.status,
+        pageSize: 20,
+        sort: input.status === 'unpaid' || input.status === 'partial' ? 'dueDate:asc' : 'createdAt:desc',
+      })}`,
   }),
   read({
     name: 'recommend_parts',
@@ -241,6 +247,10 @@ export const TOOLS: readonly AssistantTool[] = [
         vehicleId: idSchema,
         vehicleLabel: { type: 'string' },
         plate: { type: 'string' },
+        plateOther: {
+          type: 'boolean',
+          description: 'True only when the plate is foreign, diplomatic, temporary or custom, so not a Saudi plate of 3 letters and 1 to 4 digits.',
+        },
         serviceLabel: { type: 'string' },
         bay: { type: 'string' },
         technicianId: idSchema,
@@ -258,12 +268,13 @@ export const TOOLS: readonly AssistantTool[] = [
   }),
   draft({
     name: 'draft_job_card',
-    description: 'Draft a new job card for a vehicle.',
+    description: 'Draft a new job card for a vehicle: the vehicle id from the register, or the plate when it is not in it.',
     input_schema: obj(
       {
         customerId: idSchema,
         customerName: { type: 'string' },
         vehicleId: idSchema,
+        vehiclePlate: { type: 'string' },
         vehicleLabel: { type: 'string' },
         service: { type: 'string' },
         priority: { type: 'string', enum: ['low', 'medium', 'high', 'urgent'] },
@@ -272,7 +283,9 @@ export const TOOLS: readonly AssistantTool[] = [
       ['customerName', 'vehicleLabel', 'service'],
     ),
     /* A draft may not choose where in the workflow a job starts. */
-    parse: jobCardCreate.omit({ status: true, stage: true }),
+    parse: jobCardCreate
+      .omit({ status: true, stage: true })
+      .refine(jobNamesVehicle, { path: ['vehiclePlate'], message: JOB_VEHICLE_REQUIRED }),
     pathPattern: /^\/api\/v1\/jobs$/,
     build: (input: z.infer<typeof jobCardCreate>) => ({
       method: 'POST',

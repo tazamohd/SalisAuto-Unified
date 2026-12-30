@@ -484,7 +484,7 @@ export async function generateUatTenant(db: Database, options: UatTenantOptions)
     track('parts', partRows.map((r) => r.id))
 
     const customerRows = plan.customers.map((c) =>
-      row({ name: c.name, phone: c.phone, email: c.email, type: 'individual', vehicleCount: 1, notes: 'Synthetic UAT customer.' }),
+      row({ name: c.name, phone: c.phone, email: c.email, type: 'individual', notes: 'Synthetic UAT customer.' }),
     )
     await tx.insert(s.customers).values(customerRows)
     track('customers', customerRows.map((r) => r.id))
@@ -509,9 +509,9 @@ export async function generateUatTenant(db: Database, options: UatTenantOptions)
      * scope resolves `assigned_tech_id` through, F-015) plus two colleagues. */
     const techUser = users.find((u) => u.role === 'technician')!
     const techRows = [
-      row({ name: techUser.name, specialty: 'General Service', activeJobs: 3, userId: techUser.id }),
-      row({ name: 'UAT Technician Two', specialty: 'Electrical', activeJobs: 0 }),
-      row({ name: 'UAT Technician Three', specialty: 'Brakes & Suspension', activeJobs: 0 }),
+      row({ name: techUser.name, specialty: 'General Service', userId: techUser.id }),
+      row({ name: 'UAT Technician Two', specialty: 'Electrical' }),
+      row({ name: 'UAT Technician Three', specialty: 'Brakes & Suspension' }),
     ]
     await tx.insert(s.technicians).values(techRows)
     track('technicians', techRows.map((r) => r.id))

@@ -49,7 +49,10 @@ function parse<T>(schema: { safeParse(v: unknown): { success: true; data: T } | 
 
 function refusePriceHidden(principal: Principal): void {
   if (fieldHidden('Estimate prices', principal.role)) {
-    throw forbidden('Estimate prices are not shown to your role. The agreed work is on the job card’s work lines.')
+    throw forbidden({
+      en: 'Estimate prices are not shown to your role. The agreed work is on the job card’s work lines.',
+      ar: 'لا تظهر أسعار التقدير لدورك. العمل المتفق عليه موجود في بنود عمل بطاقة العمل.',
+    })
   }
 }
 

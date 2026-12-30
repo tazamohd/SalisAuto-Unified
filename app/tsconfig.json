@@ -24,6 +24,16 @@
       "@/*": ["./src/*"],
       "@contract": ["../packages/contract/src/index"],
       "@contract/auth": ["../packages/contract/src/entities/auth"],
+      "@contract/rules/overdue": ["../packages/contract/src/rules/overdue"],
+      "@contract/rules/calendar": ["../packages/contract/src/rules/calendar"],
+      "@contract/payment-term": ["../packages/contract/src/entities/payment-term"],
+      "@contract/procurement": ["../packages/contract/src/entities/procurement"],
+      "@contract/rules/procurement": ["../packages/contract/src/rules/procurement"],
+      "@contract/rules/plates": ["../packages/contract/src/rules/plates"],
+      "@contract/rules/reviews": ["../packages/contract/src/rules/reviews"],
+      "@contract/rules/inventory": ["../packages/contract/src/rules/inventory"],
+      "@contract/rbac-matrix": ["../packages/contract/src/entities/rbac-matrix"],
+      "@contract/primitives": ["../packages/contract/src/primitives"],
       "zod": ["./node_modules/zod"]
     }
   },

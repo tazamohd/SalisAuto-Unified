@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { fireEvent, screen, waitFor, within } from '@testing-library/react'
+import { setViewportWidth } from '@/test-setup'
 import { arabic, renderScreen } from '../helpers/render'
 
 /** Staff Performance Review (`Staff-Performance-Review`, BLK-013 pack U) on a
@@ -267,5 +268,83 @@ describe('in Arabic', () => {
     expect(screen.getByText(arabic('Staff Performance Review'))).toBeInTheDocument()
     expect(screen.getByText(arabic('My reviews'))).toBeInTheDocument()
     expect(screen.getByText('جودة العمل')).toBeInTheDocument()
+  })
+})
+
+/** Section 2 — Staff Performance Review on a phone (390x844).
+ *
+ *  The desk work — the criteria catalogue and the new-review form — stood
+ *  between the status filter and the reviews themselves, which on a phone is
+ *  two screens of scroll before the first review. On a phone the reviews come
+ *  first, the opened one right under the list, and the 1–5 rating circles grow
+ *  from 32px to the 44px touch floor. */
+describe('the phone composition', () => {
+  afterEach(() => setViewportWidth(1280))
+
+  /** True when `first` comes before `second` in document order. */
+  const precedes = (first: Element, second: Element) =>
+    (first.compareDocumentPosition(second) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0
+
+  it('puts the reviews ahead of the criteria catalogue and the new-review form', () => {
+    setViewportWidth(390)
+    renderScreen(StaffPerformanceReview, { role: 'hr' })
+
+    const list = screen.getAllByText('Ahmed Al-Rashid')[0]!
+    const catalogue = screen.getByText('Review criteria')
+    expect(precedes(list, catalogue)).toBe(true)
+    /* The status filter is the phone's pill rail, not the desktop chip row. */
+    const rail = screen.getByRole('tablist', { name: 'Filter reviews by status' })
+    expect(within(rail).getByRole('tab', { name: 'All' })).toHaveAttribute('aria-selected', 'true')
+  })
+
+  it('keeps the catalogue ahead of the reviews on a desktop', () => {
+    renderScreen(StaffPerformanceReview, { role: 'hr' })
+
+    const list = screen.getAllByText('Ahmed Al-Rashid')[0]!
+    const catalogue = screen.getByText('Review criteria')
+    expect(precedes(catalogue, list)).toBe(true)
+    expect(screen.queryByRole('tablist', { name: 'Filter reviews by status' })).not.toBeInTheDocument()
+  })
+
+  it('rates on 44px targets in the opened review', () => {
+    setViewportWidth(390)
+    renderScreen(StaffPerformanceReview, { role: 'hr' })
+
+    fireEvent.click(screen.getAllByRole('button', { name: /Open/ })[0]!)
+    const group = screen.getByRole('radiogroup', { name: /Quality of work/ })
+    const three = within(group).getByRole('radio', { name: '3 out of 5' })
+    expect(three.className).toMatch(/h-11/)
+
+    /* The two actions are full-width, 52px buttons rather than a right-aligned
+     * pair of small ones. */
+    const save = screen.getByRole('button', { name: /Save draft/ })
+    expect(save.className).toMatch(/h-13/)
+    expect(save.className).toMatch(/w-full/)
+  })
+
+  it('keeps the 32px rating row and the small actions on a desktop', () => {
+    renderScreen(StaffPerformanceReview, { role: 'hr' })
+
+    fireEvent.click(screen.getAllByRole('button', { name: /Open/ })[0]!)
+    const group = screen.getByRole('radiogroup', { name: /Quality of work/ })
+    expect(within(group).getByRole('radio', { name: '3 out of 5' }).className).toMatch(/h-8/)
+    expect(screen.getByRole('button', { name: /Save draft/ }).className).not.toMatch(/w-full/)
+  })
+
+  it('keeps the loading, empty and error states on a phone', () => {
+    setViewportWidth(390)
+    state.reviews = { rows: [], isLoading: true, isError: false, error: null }
+    const loading = renderScreen(StaffPerformanceReview, { role: 'hr' })
+    expect(screen.getByText('Loading reviews...')).toBeInTheDocument()
+    loading.unmount()
+
+    state.reviews = { rows: [], isLoading: false, isError: false, error: null }
+    const none = renderScreen(StaffPerformanceReview, { role: 'hr' })
+    expect(screen.getByText('No reviews yet')).toBeInTheDocument()
+    none.unmount()
+
+    state.reviews = { rows: [], isLoading: false, isError: true, error: { message: 'Reviews failed to load.' } }
+    renderScreen(StaffPerformanceReview, { role: 'hr' })
+    expect(screen.getByText('Reviews failed to load.')).toBeInTheDocument()
   })
 })

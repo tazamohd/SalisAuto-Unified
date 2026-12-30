@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { isCrNumber, isVatNumber, normalizeCrNumber, normalizeVatNumber } from '@contract/primitives'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 import { Icon } from '@/components/ui/Icon'
@@ -19,6 +20,9 @@ import {
   type RegistrationValue,
   type VerificationStateValue,
 } from '@/data/repository/apis-registration'
+import { RepositoryError } from '@/data/repository/types'
+import { refusalText } from '@/lib/refusal-text'
+import { STORAGE_KEYS, clearSession, readSession } from '@/lib/storage'
 import { errorMessage } from './admin-shared'
 import {
   AUTHORIZATIONS,
@@ -183,17 +187,20 @@ function RegistrationCard({
   form: RegistrationFormResponse
   canEdit: boolean
 }) {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const toast = useToast()
   const client = useQueryClient()
   const [open, setOpen] = useState(current === null)
   const [saving, setSaving] = useState(false)
   const [problem, setProblem] = useState<string | null>(null)
+  /** The server's refusal when the CR number is already held by another
+   *  registration, shown on the CR field itself and cleared when it is edited. */
+  const [crProblem, setCrProblem] = useState<string | null>(null)
 
   const [legalName, setLegalName] = useState(current?.legalName ?? '')
   const [legalNameAr, setLegalNameAr] = useState(current?.legalNameAr ?? '')
   const [entityType, setEntityType] = useState(current?.legalEntityType ?? 'establishment')
-  const [crNumber, setCrNumber] = useState(current?.crNumber ?? '')
+  const [crNumber, setCrNumber] = useState(current?.crNumber ?? readSession(STORAGE_KEYS.pendingCrNumber) ?? '')
   const [crStanding, setCrStanding] = useState(current?.crStanding ?? '')
   const [crIssuedOn, setCrIssuedOn] = useState(current?.crIssuedOn ?? '')
   const [crExpiresOn, setCrExpiresOn] = useState(current?.crExpiresOn ?? '')
@@ -244,8 +251,8 @@ function RegistrationCard({
   const [notes, setNotes] = useState(current?.notes ?? '')
 
   const sites = current?.locations ?? form.locations
-  const crValid = crNumber.trim() === '' || /^\d{10}$/.test(crNumber.trim())
-  const vatValid = !vatRequired || /^3\d{13}3$/.test(vatNumber.trim())
+  const crValid = crNumber.trim() === '' || isCrNumber(crNumber)
+  const vatValid = !vatRequired || isVatNumber(vatNumber)
   const addressTouched = Object.values(address).some((value) => value.trim() !== '')
   const addressComplete =
     !addressTouched ||
@@ -279,19 +286,21 @@ function RegistrationCard({
     if (!registrationApi || !ready) return
     setSaving(true)
     setProblem(null)
+    setCrProblem(null)
     const trimmedAddress = addressTouched ? cleanAddress(address) : undefined
+    const sentCr = normalizeCrNumber(crNumber)
     const body: RegistrationSubmitBody = {
       legalName: legalName.trim(),
       ...(legalNameAr.trim() ? { legalNameAr: legalNameAr.trim() } : {}),
       legalEntityType: entityType,
-      ...(crNumber.trim() ? { crNumber: crNumber.trim() } : {}),
-      ...(crNumber.trim() && crStanding
+      ...(sentCr ? { crNumber: sentCr } : {}),
+      ...(sentCr && crStanding
         ? { crStanding: crStanding as RegistrationSubmitBody['crStanding'] }
         : {}),
       ...(crIssuedOn ? { crIssuedOn } : {}),
       ...(crExpiresOn ? { crExpiresOn } : {}),
       vatRequired,
-      ...(vatRequired ? { vatNumber: vatNumber.trim() } : {}),
+      ...(vatRequired ? { vatNumber: normalizeVatNumber(vatNumber) ?? undefined } : {}),
       ...(trimmedAddress ? { nationalAddress: trimmedAddress } : {}),
       activities,
       licences: licences
@@ -337,6 +346,7 @@ function RegistrationCard({
 
     try {
       await registrationApi.submit(body)
+      clearSession(STORAGE_KEYS.pendingCrNumber)
       await client.invalidateQueries({ queryKey: ['registration'] })
       setOpen(false)
       toast.show({
@@ -344,10 +354,17 @@ function RegistrationCard({
         description: t('Every verification state goes back to the platform for review.'),
       })
     } catch (cause) {
-      setProblem(errorMessage(cause))
+      /* The CR number is held by another registration: the server sends that
+       * refusal in both languages and names the field, so it is shown in the
+       * reader's language on the CR field. Every other failure reads as it did. */
+      const crTaken =
+        cause instanceof RepositoryError && cause.code === 'conflict' && cause.field === 'crNumber'
+      const text = crTaken ? refusalText(cause, t, rtl) : errorMessage(cause)
+      if (crTaken) setCrProblem(text)
+      setProblem(crTaken ? null : text)
       toast.show({
         title: t('Could not submit the registration'),
-        description: errorMessage(cause),
+        description: text,
         error: true,
       })
     } finally {
@@ -412,6 +429,16 @@ function RegistrationCard({
               }
             />
           </dl>
+
+          {current.crClaim.note ? (
+            <p
+              role="note"
+              className="m-0 flex items-start gap-1.5 rounded-lg border border-salis-orange/40 bg-tint-orange p-3 text-[12.5px] text-heading"
+            >
+              <Icon name="Info" size={14} className="mt-0.5 flex-shrink-0 text-salis-orange" />
+              {rtl ? current.crClaim.note.ar : current.crClaim.note.en}
+            </p>
+          ) : null}
 
           <section className="flex flex-col gap-2">
             <h3 className="m-0 text-[12.5px] font-bold text-heading">{t('Verification')}</h3>
@@ -503,13 +530,22 @@ function RegistrationCard({
             <Labelled label={t('Commercial registration number on this registration')}>
               <Input
                 value={crNumber}
-                onChange={(event) => setCrNumber(event.target.value)}
+                onChange={(event) => {
+                  setCrNumber(event.target.value)
+                  setCrProblem(null)
+                }}
                 inputSize="sm"
                 dir="ltr"
                 maxLength={10}
-                invalid={!crValid}
+                invalid={!crValid || crProblem !== null}
+                aria-describedby={crProblem ? 'registration-cr-problem' : undefined}
               />
               {!crValid ? <Hint>{t('10 digits.')}</Hint> : null}
+              {crProblem ? (
+                <p id="registration-cr-problem" role="alert" className="text-[12px] text-salis-orange">
+                  {crProblem}
+                </p>
+              ) : null}
             </Labelled>
             <Labelled label={t('Registration standing')}>
               <Select

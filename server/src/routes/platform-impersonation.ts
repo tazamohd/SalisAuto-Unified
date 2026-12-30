@@ -85,6 +85,7 @@ function statusFor(code: ImpersonationRefused['code']): number {
     case 'inactive':
     case 'expired':
     case 'organization_suspended':
+    case 'other_tenant':
     case 'window_too_long':
       return 422
   }
@@ -197,7 +198,10 @@ export function registerImpersonationRoutes(
   app.post('/auth/impersonation/end', async (request, reply) => {
     const principal = principalOf(request)
     const active = principal.impersonation
-    if (!active) throw forbidden('This session is not acting as another user.')
+    if (!active) throw forbidden({
+      en: 'This session is not acting as another user.',
+      ar: 'هذه الجلسة لا تعمل بهوية مستخدم آخر.',
+    })
     /* The id comes from the signed claim, never from the body: an impersonated
      * session may end its own impersonation and no other, which is what the
      * claim says and what `p_subject_end` enforces underneath it.

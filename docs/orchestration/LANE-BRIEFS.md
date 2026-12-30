@@ -212,7 +212,7 @@ Agent: `salis` (skill `salis-verify`) · worktree · `sonnet`
 TASK <IDs> — workshop screens and the estimate/approval lifecycle.
 Lane: L7 — you own app/src/screens/workshop/**, workshop-ops/**, quality-control/** and app/e2e/ specs named for them.
 Do: confirm each board's route identity against the existing screen BEFORE implementing — several cards are already satisfied. Implement only the remaining gap. One stage vocabulary and one query/selector shared by dashboard, list and detail.
-Decision you do NOT have: SAL-D2 (is a draft estimate approvable, or only a sent one). Without it, do not change eligibility.
+SAL-D2 is decided (2026-12-19): staff may approve or decline a draft or a sent estimate; an expired one may only be declined. The rule lives in the contract's transition table — change it there, not in a screen.
 Never: claim that hiding a control enforces a server lifecycle. Technician QC approval must stay disabled with its segregation-of-duties explanation. Invoice arithmetic stays SAR 1,840.00 + 276.00 = 2,116.00.
 Verify: from app/: npm run gates && npm run typecheck && npm test
 ```

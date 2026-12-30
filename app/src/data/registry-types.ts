@@ -15,8 +15,10 @@ export type Coverage = 'MISSING' | 'PARTIAL' | 'DONE' | 'VERIFIED' | 'N/A'
  *  - `EXTERNAL_DEPENDENCY` ships UI, adapter and failure states, but cannot show
  *    real data until a credential, device or service exists. Its blocker names
  *    the dependency.
+ *  - `REDIRECT` is an old address the router sends to another entry's screen
+ *    (`route-redirects.json`).
  *  - `NOT_IN_SCOPE` is deliberately excluded, with the reason recorded. */
-export type Category = 'PRODUCT' | 'REFERENCE_ONLY' | 'EXTERNAL_DEPENDENCY' | 'NOT_IN_SCOPE'
+export type Category = 'PRODUCT' | 'REFERENCE_ONLY' | 'EXTERNAL_DEPENDENCY' | 'REDIRECT' | 'NOT_IN_SCOPE'
 
 export type Surface =
   | 'app' | 'auth' | 'portal' | 'customer-app' | 'public' | 'kiosk' | 'native'
@@ -48,6 +50,15 @@ export type RegistryFlag =
   /** An auth or public screen with no repository read. Not MOCK_ONLY: those
    *  surfaces read no collection by design, so there is nothing to wire. */
   | 'CONTENT_ONLY'
+  /** An auth or public screen that calls `fetch` or a collection hook itself
+   *  (directly or through a local helper), so it cannot carry CONTENT_ONLY:
+   *  its load states are owed (`scripts/lib/content-only.mjs`). */
+  | 'DIRECT_FETCH'
+  /** The four load-state gaps, one flag per missing state, so the ratchet
+   *  (`scripts/check-registry-ratchet.mjs`) can hold each on its own: a screen
+   *  that renders no loading, empty, error or success state for the data it
+   *  reads. Computed by the generator from the screen's source. */
+  | 'LOADING_MISSING' | 'EMPTY_MISSING' | 'ERROR_MISSING' | 'SUCCESS_MISSING'
   /** Shows the honest gap state (`GapCard` or the hand-written wave 6-9
    *  card): no collection exists yet for it to read. Counted under BLK-013. */
   | 'NO_BACKEND'

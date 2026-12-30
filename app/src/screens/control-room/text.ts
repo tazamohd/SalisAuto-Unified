@@ -388,6 +388,10 @@ export function useCrStaffText() {
           return t('Articles the workshops read for themselves')
         case 'whatsapp':
           return t('Message templates and their Meta approval')
+        case 'support':
+          return t('With a ticket, a reason and a time limit')
+        case 'audit':
+          return t('Every platform action, with its reason')
         case 'health':
           return t('Systems, uptime and incidents')
         case 'incident':

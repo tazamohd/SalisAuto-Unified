@@ -214,7 +214,7 @@ async function liveLinesOfEstimate(tx: Tx, estimateId: string): Promise<LineRow[
 /* ── writing ── */
 
 /** An estimate that predates job core and was never given a version (one the
- *  legacy route created after 0171) gets its v1 here, exactly as 0171
+ *  legacy route created after 0227) gets its v1 here, exactly as 0227
  *  backfilled the older ones: marked `backfilled`, decisions following the
  *  estimate's own status. */
 async function ensureBaseVersion(tx: Tx, principal: Principal, estimate: EstimateRow): Promise<VersionRow[]> {
@@ -241,7 +241,7 @@ async function ensureBaseVersion(tx: Tx, principal: Principal, estimate: Estimat
       versionNo: 1,
       supplementary: false,
       /* An expired estimate is no longer standing: its v1 is superseded, never
-       * sent, exactly as 0171 maps it. */
+       * sent, exactly as 0227 maps it. */
       status: decided
         ? 'decided'
         : estimate.status === 'sent'
@@ -533,7 +533,7 @@ export interface DecisionActor {
  *  `fleet_portal_manager` whose fleet (`app_fleet()`) holds the job card's
  *  customer — and never the person who wrote the version. Insurance: only
  *  the assessor bound to the job's insurer partner (`users.payer_partner_id`,
- *  0180), deciding in the insurer portal. An auto-approval is the system's
+ *  0236), deciding in the insurer portal. An auto-approval is the system's
  *  path and is not judged here. */
 async function assertPayerMayDecide(
   tx: Tx,
@@ -561,13 +561,19 @@ async function assertPayerMayDecide(
     const own = actor.channel === 'portal' && actor.payerFleetId && customer?.fleetId === actor.payerFleetId
     if (!own && actor.channel === 'portal') throw notTheirs()
     if (!own) {
-      throw forbidden(`Job card ${job.code} is paid by a fleet. Only that fleet’s portal manager decides its estimate lines.`)
+      throw forbidden({
+        en: `Job card ${job.code} is paid by a fleet. Only that fleet’s portal manager decides its estimate lines.`,
+        ar: `بطاقة العمل ${job.code} على حساب أسطول. لا يقرر بنود تقديرها إلا مدير بوابة ذلك الأسطول.`,
+      })
     }
   } else {
     const own = actor.channel === 'portal' && actor.payerPartnerId && job.payerPartnerId === actor.payerPartnerId
     if (!own && actor.channel === 'portal') throw notTheirs()
     if (!own) {
-      throw forbidden(`Job card ${job.code} is paid by an insurer. Only that insurer's assessor decides its estimate lines.`)
+      throw forbidden({
+        en: `Job card ${job.code} is paid by an insurer. Only that insurer's assessor decides its estimate lines.`,
+        ar: `بطاقة العمل ${job.code} على حساب شركة تأمين. لا يقرر بنود تقديرها إلا مُقيّم تلك الشركة.`,
+      })
     }
   }
   requireDifferentApprover(principal, version.createdBy)

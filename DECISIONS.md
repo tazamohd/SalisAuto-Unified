@@ -13,9 +13,10 @@ was deliberately left alone and why.
 
 ### D-1 · Can the Manager role read every employee's salary?
 
-**Status: open. Nothing was changed.**
+**Status: decided by the owner on 26 December 2026 — option B.** Pay figures are hidden from managers, on staff
+and payroll screens. Managers keep the staff directory. The text below is the question as it was asked.
 
-The current state, read from `packages/contract/src/rbac.ts`:
+The state at the time, read from `packages/contract/src/rbac.ts`:
 
 - The `Employee salary` field rule (`rbac.ts:315`) hides `salaryHalalas` and every pay figure
   from nine roles — `advisor`, `technician`, `qc`, `parts`, `frontdesk`, `callcenter`,
@@ -286,6 +287,12 @@ continue" rule. Each is also stated in a code comment or test header where it li
 - **Warehouse (`parts`)**: granted `procurement:e` so the storekeeper can receive goods (the
   receive route's own gate). Receiving *is* an edit of the PO's lifecycle; the stock it moves
   is inventory, where parts already holds the full grant.
+  *Superseded 2026-11-29:* `procurement:e` also opened every other procurement edit
+  (purchase-order lines and supplier, requisitions and their submission, suppliers,
+  part-warranty claims). Receiving moved to its own module, `receiving`: `parts` holds `ve`
+  there and is back to `vc` on `procurement`. The receive route accepts `procurement:e` or
+  `receiving:e`, so owner, procurement and test receive as before; the manager approves and
+  does not receive, as before.
 - **Purchasing (`procurement`) keeps its full grant** — that an ordering agent may also
   receive is the matrix's *existing* business rule (the brief: keep it only if it is the
   existing rule — it is; removing it would be a new restriction with a wider blast radius
@@ -303,3 +310,130 @@ continue" rule. Each is also stated in a code comment or test header where it li
   runs against a real API + Postgres with every gate on. It drives the golden path and the
   Phase-1 pieces through their shipped UI (receptionist check-in, draft line editor, in-shop
   OTP approval, invoice pulled from the job card, payment, gate pass).
+
+## R-7 · Content-only auth pages skip the data rung (2026-11-29)
+
+**Status: pending owner approval.** Prepared on `claude/registry-content-only-057d44`; not merged.
+
+The registry ladder (`app/scripts/build-registry.mjs`, `ladderRungOf`) puts every screen that is
+not `dataBacked` on `IMPLEMENTED` and stops there. The auth pages flagged `CONTENT_ONLY` read
+no collection by design — a 404, a logout confirmation, a role explainer — so they could never
+pass that rung, and their loading, empty and error states were `MISSING` for a read that does
+not exist. They were held at the floor by construction, not by anything left to build.
+
+The change:
+
+- **Rule.** For a `CONTENT_ONLY` entry on the `auth` surface, the data rung counts as
+  satisfied, and an owed `loadingState` / `emptyState` / `errorState` is recorded as `'N/A'`
+  (one the page genuinely renders stays `DONE`). Every other rung is unchanged: content
+  assertion, component test, desktop/tablet/mobile, Arabic, RTL, axe, success state.
+- **Guard.** `CONTENT_ONLY` is earned by the source, not the surface: a screen whose own body,
+  or a file-local helper it calls, uses `useList`, `useGet`, `useCreate`, `useCollection`,
+  `Collection<T>` or `fetch(` can never carry it, and carries `DIRECT_FETCH` instead. The
+  predicates are in `app/scripts/lib/content-only.mjs`, pinned both ways by
+  `app/tests/unit/content-only.test.ts`.
+- **Scope.** The 36 public marketing pages (`PublicPortal.*`) also carry `CONTENT_ONLY`;
+  applying the rule to them would move 36 screens this change was not reviewed for, so the rule
+  is limited to the `auth` surface. Widening it is a separate decision.
+
+Effect at `origin/main` `1426f021`: 19 of the 22 auth/info pages reach `PRODUCTION_READY`; no
+other screen changes rung or status. `ForgotPassword`, `ResetPassword` (`postAuth` → `fetch`)
+and `InviteAcceptance` (`fetchInvite` → `fetch`, a real read on open) fail the guard and stay
+`IMPLEMENTED` with `DIRECT_FETCH` — they need real loading/error states, or their calls moved
+behind the repository seam, before they can climb. `OrganizationSelection` reaches the top rung
+while showing an honest "no data source yet" empty state; the owner may prefer to hold it.
+
+To reverse: drop the `contentOnlyLadder` clause from `ladderRungOf` and rerun `npm run registry`.
+
+## R-8 · The registry credits the password-recovery and invite routes (2026-11-29)
+
+**Status: pending owner approval.** Prepared on `claude/registry-content-only-057d44` (PR #332) at
+the owner's request; not merged.
+
+R-7 left `ForgotPassword`, `ResetPassword` and `InviteAcceptance` at `IMPLEMENTED`: each calls the
+server with `fetch`, so the guard rightly keeps them off `CONTENT_ONLY`, but the builder's
+`AUTH_ENDPOINT_CALLS` table knew none of their routes, so `dataBacked` stayed false and no state
+the screens rendered could move them. They were held by a gap in the detector, not by missing work
+in the screens — except Invite Acceptance, which genuinely had no error state.
+
+The change:
+
+- **Endpoints.** `AUTH_ENDPOINT_CALLS` (now `app/scripts/lib/auth-endpoints.mjs`) credits
+  `auth/forgot-password` and `auth/reset-password` (the route literal, or `postAuth('/…')`) and
+  `auth/invite` (the route literal, or `fetchInvite(`). A link to the page (`<Link
+  to="/forgot-password">` in Login) credits nothing. Pinned by `app/tests/unit/auth-endpoints.test.ts`.
+- **Write-only.** Forgot and Reset post a form and load nothing on open, so they join `login` and
+  the OTP routes in `WRITE_ONLY_SOURCES`: their loading, empty and error states are `N/A`.
+  `auth/invite` is a read and is **not** write-only — it still owes all three states.
+- **Screen.** `InviteAcceptance` now shows the shared `Loading` while the invite is read, an
+  `ErrorState` with retry when it cannot be read at all (previously folded into "invalid"), and the
+  "invalid or expired invite" message as the `EmptyState` of that read. Request and response logic
+  are unchanged. Phone-width (390px) component tests for all three cover loading, success and
+  failure (`app/tests/component/auth-recovery-pages.test.tsx`).
+- **Unchanged.** The `CONTENT_ONLY` guard and the R-7 ladder rule.
+
+Effect: the three screens reach `PRODUCTION_READY` (22 of 22 Section 7 pages); no other entry
+changes rung, status, data backing, load state or flags.
+
+To reverse: drop the three rows from `AUTH_ENDPOINT_CALLS` and the two labels from
+`AUTH_WRITE_ONLY_SOURCES`, then rerun `npm run registry`.
+
+## Customer passkey/PIN signing and staff on-behalf signing (owner request 2026-12-05)
+
+The owner asked to keep the OTP exactly as planned and add other ways to give the customer's
+signature. What was added, and the choices made:
+
+- **The OTP is untouched.** Same routes, same binding (DEF-004), same 503 with no provider. The
+  only edit on that path clears the three on-behalf columns when a customer's own code restamps
+  a signature, so the new CHECK holds.
+- **Passkey and PIN are for the signed-in customer only.** The public approval link stays
+  OTP-only: it identifies an estimate, not a person, so a PIN there could be guessed by whoever
+  holds the link, and a passkey there needs a credential-to-customer binding and a change to the
+  link's single-consume sign step. Left for a later change if the owner wants it.
+- **PIN sign-in is device-bound.** A 4–6 digit PIN alone is not a sign-in secret for a phone
+  number anyone can type. PIN sign-in needs a device token issued only to a device that has
+  just answered a texted code (sign-up with a PIN, setting the PIN, or trusting a device). One
+  code per new device, then the PIN. Passkey sign-in needs nothing extra.
+- **Setting or changing a PIN needs a fresh code**, so a stolen session cannot plant a PIN and
+  sign with it. At sign-up the code just verified is that proof. Changing the PIN revokes every
+  trusted device.
+- **Sign-up can open the session.** `/public/customers/verify-otp` accepts optional `signIn`
+  and `pin`. Without them the answer is `{ verified: true }` as before; with either, the
+  verified code (the proof `/auth/verify-otp` accepts for sign-in) opens the session in the same
+  answer. Enrolling a passkey from it still takes a fresh code (below).
+- **Staff on-behalf is a new RBAC module, `signonbehalf`, letter `c`**, held by owner, manager and
+  advisor. The grant alphabet is fixed at six letters, so `estimates:sign_on_behalf` could not
+  be a letter, and `estimates:e` is held by roles the owner did not name. The note (10–500
+  characters, trimmed) is required and is the audit row's reason. It never sets the shop's
+  approval, and the different-approver rule on `/approve` is unchanged. "Passing" the customer
+  approval is this same recorded action; there is no silent skip.
+- **Alternatives refuse a signed estimate (409)**, unlike the OTP path, which restamps. A
+  signature that stands is not overwritten by another channel.
+
+Security review follow-up (same day):
+
+- **A customer's passkey enrolment needs a fresh code.** A customer passkey signs estimates, so
+  adding one is a credential change like setting a PIN. `/auth/biometric/enrol/verify` takes
+  `otpChallengeId` and `otpCode` from `/auth/customer/pin/request-otp` (the `customer_pin`
+  purpose, reused rather than a new purpose and endpoint: both are "change how this account
+  proves consent", bound to the same account and phone). Staff enrolment is unchanged.
+- **Segregation of duties both ways.** `/approve` refuses the person who signed on the
+  customer's behalf; `/sign-on-behalf` refuses the person who approved. On-behalf also refuses
+  a `draft`, and its audit row records the `version` and `totalHalalas` signed.
+- **PIN escalation.** `lock_count` counts locks since the PIN was set and is not cleared by a
+  correct PIN, so the owner's next good PIN cannot buy a guesser three more locks. The third
+  lock sets `reset_required`, revokes every device, and the PIN does nothing until set again
+  with a code. Tries while locked never reach the hash; they are counted (`locked_attempts`) and
+  audited. Trivial PINs (one digit repeated, plain ascending or descending runs) are refused
+  when set, in the contract and again at the store.
+- **A wrong PIN on `/sign-with-pin` is 422, not 401.** The session is valid; a 401 would make a
+  client refresh or sign the customer out. The body now also carries `version`.
+- **The estimate passkey challenge is looked up by user**, so another account presenting it
+  neither finds nor spends it.
+- **The on-behalf signer is a tenant-composite FK** to `users(org_id, id)`, as every other user
+  reference since 0142.
+
+Migration `0173_customer_signing_alternatives.sql`; routes in
+`server/src/routes/estimate-signing.ts` and `server/src/auth/customer-pin*.ts`; contract in
+`packages/contract/src/entities/customer-signature.ts`; API for the app in
+`docs/gov-access/otp-alternatives-api.md`.

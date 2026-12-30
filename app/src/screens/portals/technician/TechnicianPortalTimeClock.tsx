@@ -3,6 +3,8 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Card } from '@/components/ui/Card'
 import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { PageHeader } from '@/components/ui/PageHeader'
+import { MobilePageHeader } from '@/components/shell/MobileShell'
+import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { useCollection } from '@/data/useCollection'
@@ -58,6 +60,7 @@ import { usePunch } from './usePunch'
 export function TechnicianPortalTimeClock() {
   const { t } = usePreferences()
   const { role, can } = useSession()
+  const isMobile = useIsMobile()
   const queryClient = useQueryClient()
   const live = timeClockApi !== null
   const canPunch = can('timeclock', 'c')
@@ -132,12 +135,31 @@ export function TechnicianPortalTimeClock() {
       />
     ) : undefined
 
-  return (
-    <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none">
-      <PageHeader icon="Clock" title={t('Time Clock')} subtitle={t('Clock in/out and time tracking')} />
 
+  /* The state of the shift — and the buttons that change it. On a phone this
+   * is the first thing on the page, directly under the header, because a
+   * technician with gloves on opens this screen to clock in or out and must
+   * not have to scroll past four summary tiles to reach the button. The
+   * `compact` card uses `size="lg"` controls, which are the 52px targets the
+   * master sets for a workshop phone. */
+  const statusCard = current.data?.linked ? (
+    <ClockStatusCard
+      current={current.data}
+      canPunch={canPunch}
+      onPunch={punch.punch}
+      busy={punch.busy}
+      error={punch.error}
+      fmt={fmt}
+      nowMs={nowMs}
+      compact={isMobile}
+    />
+  ) : null
+  const pdpl = current.data?.linked ? <PdplNotice attendance={current.data.attendance} /> : null
+  const notLinked =
+    current.data && !current.data.linked && role === 'technician' ? <NotLinkedNotice /> : null
+  const readStates = (
+    <>
       {!live ? <DemoClockNotice /> : null}
-
       {live && current.isLoading ? (
         <Card className="p-4">
           <Loading />
@@ -148,48 +170,33 @@ export function TechnicianPortalTimeClock() {
           <ErrorState onRetry={() => void current.refetch()} />
         </Card>
       ) : null}
-      {current.data ? (
-        <>
-          {!current.data.linked && role === 'technician' ? <NotLinkedNotice /> : null}
-          {current.data.linked ? (
-            <>
-              <PdplNotice attendance={current.data.attendance} />
-              <ClockStatusCard
-                current={current.data}
-                canPunch={canPunch}
-                onPunch={punch.punch}
-                busy={punch.busy}
-                error={punch.error}
-                fmt={fmt}
-                nowMs={nowMs}
-              />
-            </>
-          ) : null}
-          <ClockKpis today={todaySummary} week={weekSummary} />
-        </>
-      ) : null}
-
-      <Card className="p-4 md:p-5">
-        <div className="mb-3 flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
-          <h2 className="text-sm font-semibold text-heading">{t('Time Entries')}</h2>
-          {canCorrect ? <TechnicianFilter rows={rows} value={technicianId} onChange={setTechnicianId} /> : null}
-        </div>
-        <EntriesTable
-          caption="Time Entries"
-          empty={noEntries}
-          rows={rows}
-          loading={entries.isLoading}
-          error={entries.isError}
-          onRetry={() => void entries.refetch()}
-          fmt={fmt}
-          nowMs={nowMs}
-          maxShiftMinutes={maxShift}
-          showTechnician={canCorrect}
-          onCorrect={canCorrect && live ? setCorrecting : undefined}
-          onVoid={canCorrect && live ? setVoiding : undefined}
-        />
-      </Card>
-
+    </>
+  )
+  const kpis = current.data ? <ClockKpis today={todaySummary} week={weekSummary} /> : null
+  const entriesCard = (
+    <Card className={isMobile ? 'p-4' : 'p-4 md:p-5'}>
+      <div className="mb-3 flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
+        <h2 className="text-sm font-semibold text-heading">{t('Time Entries')}</h2>
+        {canCorrect ? <TechnicianFilter rows={rows} value={technicianId} onChange={setTechnicianId} /> : null}
+      </div>
+      <EntriesTable
+        caption="Time Entries"
+        empty={noEntries}
+        rows={rows}
+        loading={entries.isLoading}
+        error={entries.isError}
+        onRetry={() => void entries.refetch()}
+        fmt={fmt}
+        nowMs={nowMs}
+        maxShiftMinutes={maxShift}
+        showTechnician={canCorrect}
+        onCorrect={canCorrect && live ? setCorrecting : undefined}
+        onVoid={canCorrect && live ? setVoiding : undefined}
+      />
+    </Card>
+  )
+  const modals = (
+    <>
       <CorrectionModal
         entry={correcting}
         onClose={() => {
@@ -218,6 +225,34 @@ export function TechnicianPortalTimeClock() {
         busy={voidEntry.isPending}
         error={voidEntry.error}
       />
+    </>
+  )
+
+  if (isMobile) {
+    return (
+      <div className="flex animate-fade-up flex-col gap-4 motion-reduce:animate-none">
+        <MobilePageHeader icon="Clock" title={t('Time Clock')} subtitle={t('Clock in/out and time tracking')} />
+        {statusCard}
+        {readStates}
+        {notLinked}
+        {pdpl}
+        {kpis}
+        {entriesCard}
+        {modals}
+      </div>
+    )
+  }
+
+  return (
+    <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none">
+      <PageHeader icon="Clock" title={t('Time Clock')} subtitle={t('Clock in/out and time tracking')} />
+      {readStates}
+      {notLinked}
+      {pdpl}
+      {statusCard}
+      {kpis}
+      {entriesCard}
+      {modals}
     </div>
   )
 }

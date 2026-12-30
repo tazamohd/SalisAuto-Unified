@@ -18,9 +18,8 @@ until the gate opens.
 | `TAX_INVOICES.md` | the invoice gate: what has to be true, where our code stops, what may be said until then, and the questions only a human can answer | — |
 | `ANNOUNCEMENTS.md` | the launch week: what posts, when, in which voice, and the WhatsApp catalogue card and quick replies | — |
 | `launch-posts.json` | the posts themselves, in the social plan's shape (`days[]` → `morning` / `night` / `status` / `reel`) | — |
-| `designs/` | the card designs — square and story, Arabic and English | `python3 marketing/store/render_store_cards.py` |
+| `designs/` | the card designs — square and story, Arabic and English, already rendered | see below |
 | `build_catalogue.py` | the catalogue source of truth, and the script that writes the three files above | — |
-| `render_store_cards.py` | renders the designs with the brand pipeline, using the card layout from the social plan | — |
 
 The site page lives with the site: `sites/salisauto/page-store.mjs`, generated into
 `sites/salisauto/store.html` by `node build.mjs` in `sites/salisauto`.
@@ -72,3 +71,10 @@ place before the store page carries the VAT and invoice wording.
 - It does not set a price. No price has been agreed with a supplier, so no price is written down.
 - It does not decide the warranty period, the delivery slots or the return shipping rule. Those are
   the owner's, and they are marked as open inputs until they are given.
+
+## Re-rendering the designs
+
+The renderer (`render_store_cards.py`) depends on the social plan's card layout and the brand
+pipeline (`marketing/social-plan/`, `brand-completion/`), which left this repository with the
+other design sources. All three are kept at the `pre-restructure` tag; re-render from there,
+or from the design-assets repository once it exists, and commit the new PNGs into `designs/`.

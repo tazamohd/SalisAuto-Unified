@@ -212,7 +212,7 @@ describe('live: statements screens display the server totals', () => {
     const { CapitalManagement } = await import('@/screens/accounting/CapitalManagement')
     renderWithProviders(<CapitalManagement />, { role: 'accountant' })
     expect(await screen.findByText(/Calendar years: the fiscal year start month is not configured/)).toBeInTheDocument()
-    expect(screen.getByText('(D-001)')).toBeInTheDocument()
+    expect(screen.queryByText(/D-001/)).toBeNull()
   })
 
   it('asks the server for a year when one is picked', async () => {

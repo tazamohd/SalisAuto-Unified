@@ -13,6 +13,7 @@ import { Sidebar, useDesignNav } from './Sidebar'
 import { Topbar } from './Topbar'
 import { MobileHeader } from './MobileShell'
 import { OfflineBanner } from '@/components/ui/OfflineBanner'
+import { SkipLink } from './SkipLink'
 
 const DRAWER_ID = 'app-nav-drawer'
 
@@ -128,12 +129,7 @@ function AppShellFrame({ children }: { children: ReactNode }) {
 
   return (
     <div data-shell="app" className="flex h-viewport overflow-hidden bg-page font-ui text-body">
-      <a
-        href="#main-content"
-        className="sr-only focus:not-sr-only fixed start-4 top-2 z-[100] inline-flex min-h-[44px] min-w-[44px] items-center rounded-md bg-salis-blue px-5 py-2.5 text-sm font-semibold text-white focus:outline focus:outline-[3px] focus:outline-offset-2 focus:outline-salis-bright"
-      >
-        {t('Skip to main content')}
-      </a>
+      <SkipLink />
       {isMobile ? (
         <>
           {drawerOpen ? (

@@ -1,19 +1,34 @@
 import { test, expect } from '@playwright/test'
-import { seedRole, gotoReady, bodyText } from './helpers'
+import { seedRole, gotoReady, bodyText, onMobile } from './helpers'
 
 /** An order placed with an external supplier, followed end to end: the
- *  supplier's own portal view of it, procurement's requisition trail, and
- *  the purchase order the office holds — three different roles reading the
- *  same order from three real, role-scoped screens.
+ *  supplier's own portal view of it, procurement's requisition trail, and the
+ *  purchase order the office holds — three different roles reading the same
+ *  order from three real, role-scoped screens.
  *
- *  The supplier demo account is Al-Jazira Parts Co.; the purchase order is a
- *  create form whose number the server assigns on save (no API in this
- *  build, BLK-002). */
+ *  The supplier portal is live-only by design (`GET /portal/supplier/overview`
+ *  narrowed by `r_external`), so in this fixture build it says so and shows no
+ *  rows — that honesty is what the fixture lane asserts, on both viewports.
+ *  The supplier demo account is Al-Jazira Parts Co., and on desktop that
+ *  identity is visible in the shell's account chip (`desktop:flex`); on a
+ *  phone the chip is hidden, so the persona is asserted only where the
+ *  product shows it. The purchase order is a create form whose number the
+ *  server assigns on save (no API in this build, BLK-002). */
 test.describe('Supplier Order (Golden Path 9)', () => {
-  test('supplier sees their storefront identity on the portal', async ({ context, page }) => {
+  test('supplier opens their portal, which says what it needs to show their orders', async ({ context, page }, testInfo) => {
     await seedRole(context, 'supplier')
     await gotoReady(page, '/supplier-portal')
-    expect(await bodyText(page)).toContain('Al-Jazira Parts Co.')
+    const text = await bodyText(page)
+    expect(text).toContain('Supplier Portal')
+    /* The honest no-API state, naming the endpoint the live build reads. */
+    expect(text).toContain('This portal reads live records only')
+    expect(text).toContain('portal/supplier/overview')
+    /* The signed-in supplier's identity, where this build shows it: the
+     * desktop shell's account chip. On a phone the chip is hidden and the
+     * notice above is the whole truth. */
+    if (!onMobile(testInfo)) {
+      expect(text).toContain('Al-Jazira Parts Co.')
+    }
   })
 
   test('supplier can see their orders list', async ({ context, page }) => {
@@ -45,12 +60,17 @@ test.describe('Supplier order lifecycle', () => {
   }) => {
     test.setTimeout(90_000)
 
-    // 1. The supplier's own view of the order they are fulfilling.
+    // 1. The supplier's own view of the order they are fulfilling: the portal
+    //    opens on their surface and says what it needs to show their orders
+    //    (the persona chip is desktop-only; the notice is the whole page on
+    //    a phone).
     const supplierCtx = await browser.newContext()
     await seedRole(supplierCtx, 'supplier')
     const supplierPage = await supplierCtx.newPage()
     await gotoReady(supplierPage, '/supplier-portal')
-    expect(await bodyText(supplierPage)).toContain('Al-Jazira Parts Co.')
+    const supplierText = await bodyText(supplierPage)
+    expect(supplierText).toContain('Supplier Portal')
+    expect(supplierText).toContain('This portal reads live records only')
     await gotoReady(supplierPage, '/supplier-portal/orders')
     expect((await bodyText(supplierPage)).length).toBeGreaterThan(0)
     await supplierCtx.close()

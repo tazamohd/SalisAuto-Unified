@@ -29,7 +29,7 @@ screens against it.
 
 | Design bundle | Here |
 |---|---|
-| `gms-data.js` (NAV, AR, ROLES, PERMS, mock tables) | `src/data/generated/*` — regenerate with `npm run port-design` |
+| `gms-data.js` (AR, badge palettes) | `src/data/generated/ar.ts`, `badges.ts`, `platform-figures.ts` — regenerate with `npm run port-design`. NAV, ROLES, PERMS, screens and mock tables began as a port of it and are now authored in `src/data/generated/{nav,rbac,screens,tables,spec-screens,spec-screen-details}.ts` |
 | `_ds/.../tokens/*.css` | `src/styles/tokens/*` (copied verbatim) + `tailwind.config.js` |
 | `salis-icon.js` web component | `src/components/ui/Icon.tsx` + generated `icon-registry.ts` |
 | Per-screen sidebar + topbar markup | `src/components/shell/AppShell.tsx` |
@@ -39,10 +39,14 @@ screens against it.
 
 ### Regenerating from the design
 
-`npm run port-design` re-reads `../project` and rewrites everything under
-`src/data/generated/` plus the icon registry. Hand-written files — `types.ts`,
-`rbac.ts`, `repository.ts`, every screen — are never touched. Run it whenever a
-refreshed design bundle lands.
+`npm run port-design` re-reads `../project` and rewrites only `ar.ts`,
+`platform-figures.ts` and `badges.ts` under `src/data/generated/`, plus the icon
+registry. `rbac.ts`, `nav.ts`, `screens.ts`, `tables.ts`, `spec-screens.ts` and
+`spec-screen-details.ts` in that folder are authored source of truth (their
+header says so): edit them directly, the script never reads or writes them.
+`types.ts`, `repository.ts` and every screen are likewise never touched. Run the
+script whenever a refreshed design bundle changes the Arabic dictionary or the
+badge palettes.
 
 ## Architecture
 

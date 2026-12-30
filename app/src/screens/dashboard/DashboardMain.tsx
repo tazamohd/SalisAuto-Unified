@@ -7,10 +7,12 @@ import { StatusChip, toneOf } from '@/components/ui/StatusChip'
 import { SectionTitle } from '@/components/dashboard/DashboardCards'
 import { DataTable, type Column } from '@/components/ui/DataTable'
 import { formatSar, parseSar } from '@/components/ui/Money'
-import { MobileCardHeader, MobileCardRow } from '@/components/shell/MobileShell'
+import { MobileCardHeader, MobileCardRow, MobilePageHeader } from '@/components/shell/MobileShell'
+import { useIsMobile } from '@/lib/useMediaQuery'
 import { ErrorState, Loading } from '@/components/ui/States'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useCollection } from '@/data/useCollection'
+import { activeJobCount, useJobStatusCounts } from './role-counts'
 
 const BAR_COLORS = [
   'var(--salis-blue)',
@@ -24,6 +26,7 @@ const BAR_COLORS = [
  *  and technician performance ranking. */
 export function DashboardMain() {
   const { t, rtl } = usePreferences()
+  const isMobile = useIsMobile()
   const { data: jobs = [], isLoading: jL, isError: jE, error: jErr, refetch: jR } = useCollection('jobs')
   const { data: technicians = [], isLoading: tL } = useCollection('technicians')
 
@@ -33,10 +36,7 @@ export function DashboardMain() {
     () => jobs.reduce((sum, j) => sum + parseSar(asAnyJob(j).total ?? '0'), 0),
     [jobs]
   )
-  const activeJobs = useMemo(
-    () => jobs.filter((j) => j.st !== 'completed' && j.st !== 'delivered').length,
-    [jobs]
-  )
+  const activeJobs = activeJobCount(useJobStatusCounts())
   const partsValue = useMemo(
     () => jobs.reduce((sum, j) => sum + parseSar(asAnyJob(j).parts ?? '0'), 0),
     [jobs]
@@ -79,7 +79,7 @@ export function DashboardMain() {
     { header: '#', cell: (tech) => <span className="font-mono text-muted">{tech.rank}</span>, code: true },
     { header: 'Technician', cell: (tech) => <span className="font-medium text-heading">{tech.name}</span> },
     { header: 'Specialty', cell: (tech) => (tech.specialty ? t(tech.specialty) : '—') },
-    { header: 'Active Jobs', cell: (tech) => <span className="font-mono" dir="ltr">{tech.jobs}</span> },
+    { header: 'Active Jobs', cell: (tech) => <span className="font-mono" dir="ltr">{tech.jobs ?? '—'}</span> },
     { header: 'Rating', cell: (tech) => <span className="font-mono font-semibold text-heading" dir="ltr">{tech.rating || '—'}</span> },
   ]
 
@@ -105,16 +105,24 @@ export function DashboardMain() {
   if (jE) return <ErrorState description={jErr?.message} onRetry={() => void jR()} />
 
   return (
-    <div className="flex flex-col gap-6">
-      <PageHeader title="Dashboard" titleEn="Dashboard" subtitle="Overview & Analytics">
-        <DatePill />
-      </PageHeader>
+    <div className={isMobile ? 'flex min-w-0 flex-col gap-4' : 'flex flex-col gap-6'}>
+      {isMobile ? (
+        <>
+          <MobilePageHeader icon="LayoutDashboard" title="Dashboard" subtitle="Overview & Analytics" />
+          <DatePill className="self-start" />
+        </>
+      ) : (
+        <PageHeader title="Dashboard" titleEn="Dashboard" subtitle="Overview & Analytics">
+          <DatePill />
+        </PageHeader>
+      )}
 
-      <KpiGrid label="Key figures">
-        <KpiCard label={t('Total Revenue')} labelEn="Total Revenue" value={formatSar(totalRevenue)} context={t('All time')} />
-        <KpiCard label={t('Active Jobs')} labelEn="Active Jobs" value={String(activeJobs)} context={t('In progress')} to="/job-cards" />
-        <KpiCard label={t('Parts Value')} labelEn="Parts Value" value={formatSar(partsValue)} context={t('Allocated')} />
+      <KpiGrid label="Key figures" className={isMobile ? 'grid-cols-2 gap-3' : undefined}>
+        <KpiCard dense={isMobile} label={t('Total Revenue')} labelEn="Total Revenue" value={formatSar(totalRevenue)} context={t('All time')} />
+        <KpiCard dense={isMobile} label={t('Active Jobs')} labelEn="Active Jobs" value={activeJobs === undefined ? '—' : String(activeJobs)} context={t('In progress')} to="/job-cards" />
+        <KpiCard dense={isMobile} label={t('Parts Value')} labelEn="Parts Value" value={formatSar(partsValue)} context={t('Allocated')} />
         <KpiCard
+          dense={isMobile}
           label={t('Outstanding Invoices')}
           labelEn="Outstanding Invoices"
           value={formatSar(outstanding)}
@@ -129,7 +137,8 @@ export function DashboardMain() {
             <div className="flex items-end justify-center py-4">
               <svg
                 viewBox="0 0 120 44"
-                className="h-16 w-full max-w-[280px]"
+                className={isMobile ? 'h-20 w-full' : 'h-16 w-full max-w-[280px]'}
+                preserveAspectRatio={isMobile ? 'none' : undefined}
                 role="img"
                 aria-label={t('Revenue sparkline')}
               >
@@ -201,7 +210,7 @@ export function DashboardMain() {
               />
               <MobileCardRow label={t('Specialty')}>{tech.specialty ? t(tech.specialty) : '—'}</MobileCardRow>
               <MobileCardRow label={t('Active Jobs')}>
-                <span className="font-mono" dir="ltr">{tech.jobs}</span>
+                <span className="font-mono" dir="ltr">{tech.jobs ?? '—'}</span>
               </MobileCardRow>
             </>
           )}

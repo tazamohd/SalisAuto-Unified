@@ -6,7 +6,8 @@ import { usePreferences } from '@/providers/PreferencesProvider'
 import { MobileCard, MobileCardHeader, MobilePageHeader } from '@/components/shell/MobileShell'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { isNotFound, organizationApi, type OrgTaxProfile } from '@/data/repository'
-import { NoteLine, ORG_TAX_PROFILE_KEY, RecordedValue, TaxRow } from './taxIdentity'
+import { ORG_TAX_PROFILE_KEY } from '@/data/query-keys'
+import { NoteLine, RecordedValue, TaxRow } from './taxIdentity'
 
 /** Zakat — the recorded registration this organization would file under, and an
  *  explicit refusal to state a zakat figure this system cannot compute.

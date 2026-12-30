@@ -2,7 +2,8 @@ import { useQuery } from '@tanstack/react-query'
 import { DataTable, type Column } from '@/components/ui/DataTable'
 import { KpiCard } from '@/components/ui/KpiCard'
 import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
-import { MobileCardHeader, MobileCardRow } from '@/components/shell/MobileShell'
+import { MobileCardHeader, MobileCardRow, MobilePageHeader } from '@/components/shell/MobileShell'
+import { useIsMobile } from '@/lib/useMediaQuery'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { procurementInsights, type DeliveryNetworkOrder, type DeliveryOrder } from '@/data/repository'
@@ -22,13 +23,18 @@ import { DateCell, LiveOnlyNotice, OverdueBadge, PoStatusBadge, SourceNote } fro
  *  either, and the screen does not pretend there is. */
 export function PurchaseAgentTracking() {
   const { t } = usePreferences()
+  const isMobile = useIsMobile()
   const deliveries = useQuery({
     queryKey: ['procurement', 'deliveries', 'all'],
     queryFn: () => procurementInsights!.deliveries('all'),
     enabled: procurementInsights !== null,
   })
 
-  const header = <PageHeader icon="MapPin" title={t('Tracking')} subtitle={t('Purchase order milestones as recorded')} />
+  const header = isMobile ? (
+    <MobilePageHeader icon="MapPin" title="Tracking" subtitle="Purchase order milestones as recorded" />
+  ) : (
+    <PageHeader icon="MapPin" title={t('Tracking')} subtitle={t('Purchase order milestones as recorded')} />
+  )
 
   if (procurementInsights === null) {
     return (

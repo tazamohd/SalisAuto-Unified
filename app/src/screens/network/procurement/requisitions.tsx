@@ -25,6 +25,7 @@ import { useToast } from '@/components/ui/Toast'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { approvalLimit, canApprove as roleCanApprove } from '@/data/rbac'
+import { bilingualReason } from '@/lib/refusal-text'
 import { type ProcurementApi, procurementApi, procurementUnavailableReason } from './transport'
 import {
   REQUISITION_ROWS,
@@ -32,6 +33,7 @@ import {
   type ReqView,
   REQ_TABS,
   reqStatusLabel,
+  reqWhen,
   reqTone,
   priorityTone,
   reqFromRow,
@@ -52,7 +54,7 @@ import { RequisitionFormModal, RequisitionDetailModal } from './requisition-moda
  *  `api` is injected only by tests. Production passes nothing and gets the live
  *  transport, or the honest state on a fixture build. */
 export function ProcurementRequisitions({ api: injected }: { api?: ProcurementApi | null } = {}) {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const isMobile = useIsMobile()
   const { role, can } = useSession()
   const { confirm } = useModal()
@@ -187,7 +189,8 @@ export function ProcurementRequisitions({ api: injected }: { api?: ProcurementAp
     } catch (error) {
       toast.show({
         title: t('Error'),
-        description: error instanceof Error ? error.message : t('The request failed.'),
+        description:
+          bilingualReason(error, rtl) ?? (error instanceof Error ? error.message : t('The request failed.')),
         error: true,
       })
     } finally {
@@ -237,7 +240,7 @@ export function ProcurementRequisitions({ api: injected }: { api?: ProcurementAp
         )
       },
     },
-    { header: 'When', cell: (r) => <span className="text-[13px] text-muted">{t(r.when)}</span> },
+    { header: 'When', cell: (r) => <span className="text-[13px] text-muted">{reqWhen(r, t)}</span> },
     {
       header: 'Estimated',
       cell: (r) => <Money sar={r.amountHalalas / 100} className="font-semibold" />,
@@ -263,9 +266,14 @@ export function ProcurementRequisitions({ api: injected }: { api?: ProcurementAp
       <RequisitionFormModal
         api={api}
         onClose={() => setCreating(false)}
-        onSaved={() => {
+        onSaved={(saved) => {
           setCreating(false)
           refresh()
+          /* A new request is a draft, which the default tab does not list:
+           * show it where it is, open, so it can be checked and submitted. */
+          setSearch('')
+          setTab('draft')
+          setOpenRef(saved.id)
         }}
       />
     ) : (
@@ -392,7 +400,7 @@ export function ProcurementRequisitions({ api: injected }: { api?: ProcurementAp
                     <MobileCardRow label={t('Priority')}>
                       {t(r.priority[0].toUpperCase() + r.priority.slice(1))}
                     </MobileCardRow>
-                    <MobileCardRow label={t('When')}>{t(r.when)}</MobileCardRow>
+                    <MobileCardRow label={t('When')}>{reqWhen(r, t)}</MobileCardRow>
                     <MobileCardRow label={t('Estimated')}>
                       <Money sar={r.amountHalalas / 100} className="font-semibold text-heading" />
                     </MobileCardRow>

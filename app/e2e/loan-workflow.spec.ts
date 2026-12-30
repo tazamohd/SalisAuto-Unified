@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test'
-import { seedRole, gotoReady, bodyText } from './helpers'
+import { seedRole, seedLanguage, gotoReady, bodyText } from './helpers'
 
 test.describe('Loan Workflow (Golden Path 13)', () => {
   test('customer loan view loads', async ({ browser }) => {
@@ -13,13 +13,22 @@ test.describe('Loan Workflow (Golden Path 13)', () => {
   })
 
   test('owner views loan reports', async ({ context, page }) => {
+    // Same budget as the lifecycle test below, for the same reason: the
+    // fixture build has no server aggregate behind /loan-reports, and the
+    // summary query's retries keep the network busy past the default 30s
+    // before the screen settles on its honest gap card.
+    test.setTimeout(90_000)
     await seedRole(context, 'owner')
     await gotoReady(page, '/loan-reports')
     const text = await bodyText(page)
     expect(text).toContain('Loan Reports')
   })
 
-  test('public loan calculator recomputes the instalment from real input', async ({ page }) => {
+  /* A public page, so no role is seeded — but the language is, because
+   * `initialLanguage()` defaults an unseeded session to Arabic and these
+   * assertions are in English. */
+  test('public loan calculator recomputes the instalment from real input', async ({ page, context }) => {
+    await seedLanguage(context, 'en')
     await gotoReady(page, '/public-portal/loans')
     const text = await bodyText(page)
     expect(text).toContain('Auto Financing')

@@ -34,6 +34,25 @@ import { ServerValidationError } from '@/components/ui/Form'
 
 const LOW_STOCK = PARTS.filter((part) => part.stock <= part.reorder)
 
+/** A delivery date counted from today, not a date written into the test.
+ *
+ *  The order form refuses an expected delivery date that falls before the
+ *  order date, and the order date is the day the workshop is having. A
+ *  date written down here expires: the day the suite runs passes it, the
+ *  form refuses for that reason instead of the one the assertion is about,
+ *  and the message under test never appears. So the date is counted from
+ *  today — a fortnight out, which is after the order date whatever the
+ *  reader's own clock says. */
+const daysFromToday = (days: number): string => {
+  const day = new Date()
+  day.setDate(day.getDate() + days)
+  return [
+    day.getFullYear(),
+    String(day.getMonth() + 1).padStart(2, '0'),
+    String(day.getDate()).padStart(2, '0'),
+  ].join('-')
+}
+
 /* ── row builders in the server's presented shape ─────────────────────────── */
 
 function reqRow(over: Partial<RequisitionRow> = {}): RequisitionRow {
@@ -141,6 +160,7 @@ function fakeApi(
       poRow({ id: 'PO-NEW', code: 'PO-2026-0001', supplierName: input.supplierName, status: 'draft' })
     ),
     approvePurchaseOrder: vi.fn(async (id: string) => poRow({ id, code: id, status: 'approved' })),
+    sendPurchaseOrder: vi.fn(async (id: string) => poRow({ id, code: id, status: 'sent' })),
     receivePurchaseOrder: vi.fn(async (id: string) => poRow({ id, code: id, status: 'receiving' })),
     purchaseOrderLines: vi.fn(async () => lines),
   }
@@ -295,6 +315,55 @@ describe('ProcurementRequisitions — lifecycle against an injected transport', 
     })
   })
 
+  it('shows the saved requisition, open, under Draft', async () => {
+    const rows: RequisitionRow[] = []
+    const api = fakeApi({ requisitions: rows })
+    api.createRequisition = vi.fn(async (input: NewRequisitionInput) => {
+      const saved = reqRow({ id: 'REQ-9999', code: 'REQ-9999', status: 'draft', requester: input.requesterName })
+      rows.push(saved)
+      return saved
+    })
+    api.listRequisitions = vi.fn(async () => [...rows])
+    const user = userEvent.setup()
+    renderWithProviders(<ProcurementRequisitions api={api} />, { role: 'procurement' })
+    await user.click(await screen.findByRole('button', { name: /New Requisition/ }))
+    const form = topDialog()
+    await user.type(form.getByLabelText(/Requested by/), 'Riyadh Main')
+    await user.selectOptions(form.getByLabelText(/Priority/), 'normal')
+    await user.type(form.getByLabelText(/Description/), 'Coolant')
+    await user.type(form.getByLabelText(/Est\. Unit SAR/), '32.50')
+    await user.click(form.getByRole('button', { name: /Create Requisition/ }))
+
+    expect(await screen.findByRole('radio', { name: /Draft/, checked: true })).toBeInTheDocument()
+    await waitFor(() => expect(topDialog().getByRole('button', { name: /^Submit$/ })).toBeInTheDocument())
+    expect(topDialog().getByText('REQ-9999')).toBeInTheDocument()
+  })
+
+  it('sends the SKU of the catalogue part chosen for a line', async () => {
+    const api = fakeApi()
+    const user = userEvent.setup()
+    renderWithProviders(<ProcurementRequisitions api={api} />, { role: 'procurement' })
+    await user.click(await screen.findByRole('button', { name: /New Requisition/ }))
+    const form = topDialog()
+    await user.type(form.getByLabelText(/Requested by/), 'Riyadh Main')
+    await user.selectOptions(form.getByLabelText(/Priority/), 'normal')
+    const picker = form.getByLabelText('Catalogue part (optional)')
+    await within(picker).findByRole('option', { name: /BP-FR-220/ })
+    await user.selectOptions(picker, 'BP-FR-220')
+    expect(form.getByLabelText('Description')).toHaveValue('Brake Pads (Front)')
+    const price = form.getByLabelText(/Est\. Unit SAR/)
+    await user.clear(price)
+    await user.type(price, '28')
+    await user.click(form.getByRole('button', { name: /Create Requisition/ }))
+
+    await waitFor(() => expect(api.createRequisition).toHaveBeenCalledTimes(1))
+    expect(spy(api.createRequisition).mock.calls[0]![0].lines[0]).toMatchObject({
+      partSku: 'BP-FR-220',
+      description: 'Brake Pads (Front)',
+      estUnitPriceHalalas: 2800,
+    })
+  })
+
   it('submits a draft requisition into the approval queue', async () => {
     const api = fakeApi({ requisitions: [reqRow({ status: 'draft' })] })
     const user = userEvent.setup()
@@ -395,7 +464,7 @@ describe('PurchaseOrder — the order builder over live inventory reads', () => 
     await waitFor(() => expect(screen.getByLabelText(/^Supplier/)).toBeInTheDocument())
 
     await user.selectOptions(screen.getByLabelText(/^Supplier/), 'sup-ulid-1')
-    await user.type(screen.getByLabelText(/Expected Delivery/), '2026-08-20')
+    await user.type(screen.getByLabelText(/Expected Delivery/), daysFromToday(14))
     await user.click(screen.getByRole('button', { name: /Raise Order/ }))
 
     expect(await screen.findByText(/Add at least one item/)).toBeInTheDocument()
@@ -411,7 +480,7 @@ describe('PurchaseOrder — the order builder over live inventory reads', () => 
 
     await user.click(screen.getAllByRole('button', { name: `Order · ${part.name}` })[0]!)
     await user.selectOptions(screen.getByLabelText(/^Supplier/), 'sup-ulid-1')
-    await user.type(screen.getByLabelText(/Expected Delivery/), '2026-08-20')
+    await user.type(screen.getByLabelText(/Expected Delivery/), daysFromToday(14))
     await user.click(screen.getByRole('button', { name: /Raise Order/ }))
 
     await waitFor(() => expect(api.raisePurchaseOrder).toHaveBeenCalledTimes(1))
@@ -571,7 +640,7 @@ describe('PurchaseOrder — receiving against the order by line id', () => {
       const part = LOW_STOCK[0]!
       await user.click((await screen.findAllByRole('button', { name: `Order · ${part.name}` }))[0]!)
       await waitFor(() => expect(screen.getByLabelText(/^Supplier/)).toHaveValue('sup-ulid-1'))
-      await user.type(screen.getByLabelText(/Expected Delivery/), '2026-08-20')
+      await user.type(screen.getByLabelText(/Expected Delivery/), daysFromToday(14))
       await waitFor(() => expect(screen.getByText('PO-2026-0090')).toBeInTheDocument())
 
       await user.click(await screen.findByRole('button', { name: /^Receive$/ }))

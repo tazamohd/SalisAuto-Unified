@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { screen, waitFor } from '@testing-library/react'
 import { MultiLocationDashboard } from '@/screens/enterprise/MultiLocationDashboard'
-import { repository, seedFixtureRows, type Collection, type CollectionKey } from '@/data/repository'
+import { repository, type Collection, type CollectionKey } from '@/data/repository'
+import { seedFixtureRows } from '@/data/repository/mock'
 import { renderWithProviders } from '../helpers/render'
 
 /** Multi-Location (BLK-013). Previously an honest GAP state (BLK-004 bucket

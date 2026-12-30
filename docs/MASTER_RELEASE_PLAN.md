@@ -1,19 +1,34 @@
 # SALIS AUTO — Release Plan
 
+**Last reviewed:** 2026-12-27 against `origin/main` 85d44303d
+
 Waves, gates and the certification model. Live state is in
-`project-control/STATUS.json` and `BLOCKERS.json`; this page is the policy those
-files are measured against.
+`project-control/STATUS.json`, `RELEASE_GATES.json` and `BLOCKERS.json`; this
+page is the policy those files are measured against. Where the two
+disagree, the files are right.
 
 ---
 
-## Where we are
+## Where we are (2026-12-27)
 
-**W0 — Reconnaissance.** The registry, control system and gates exist.
-402 capabilities discovered, 114 rendering, 248 product routes on placeholders,
-57 built screens owing their designed mobile layout, 9 computed blockers.
+The build waves have landed: every registered capability renders with no
+placeholder and none is fixture-only (`STATUS.json`). What remains is integration
+with outside providers and certification.
 
-Nothing is releasable. The largest single fact: **no capability is backed by real
-data**, so none can satisfy the Definition of Done regardless of how it looks.
+**Not certifiable yet.** The last recorded gate run (`RELEASE_GATES.json`,
+2026-12-22) reports `certifiable: false`:
+
+- **RB-10 (exposed secret) is recorded as failing**, because ROT-006 and ROT-007
+  were unrotated on that date. The owner confirmed on 2026-12-26 that those keys
+  are revoked, and `SECRET_ROTATION_LOG.json` closes both. The gates have to be
+  run again before RB-10 can be read as passing.
+- **Human sign-offs are unrecorded** (risk R-13): the requirements baseline
+  countersignature, the external penetration test, UAT with a pilot workshop and
+  the go/no-go decision.
+- **The repository is public** (risk R-04, open again).
+- **Test layers still owed** are listed in `MASTER_TEST_STRATEGY.md`.
+
+Target launch: 22 February 2027 (`project-control/decisions/DEC-MVP-PAYMENT.md`).
 
 ---
 
@@ -28,32 +43,37 @@ data**, so none can satisfy the Definition of Done regardless of how it looks.
 | **W4** | Full regression, golden paths, chaos | No regression carried forward |
 | **W5** | Restore drill, staging, certification | Every gate passes |
 
-Effort: 265 engineer-days. Elapsed depends entirely on W1 — with four foundation
-agents it is roughly two weeks, and ten product agents idle for all of it.
-Shortening W1 shortens the project; nothing else does.
+The original estimate was 265 engineer-days, with W1 as the critical path.
 
 ---
 
 ## Gates
 
-Run per tranche, and again on the integration branch before any merge:
+Run before any merge. CI runs the same checks and more.
 
 ```bash
+# in app/
+npm run gates             # registry, no-fake, tokens, i18n, a11y, layers and the other static gates
 npm run typecheck
-npm run test
+npm test
 npm run build
-npm run registry          # rebuild; fails on new flags
-npm run check-no-fake     # ratchet: placeholders may fall, never rise
-npm run check-tokens      # ratchet: forbidden hues and colour drift
 npm run smoke
-npm run e2e               # routes, journeys, breakpoints, RTL, a11y, visual
+npm run golden
+
+# in server/ (needs PostgreSQL)
+npm run typecheck
+npm test
 npm run rbac-lab          # persona matrix
-npm run integrity         # financial, inventory, orphans, data quality
+
+# in the repository root
+node tools/docs/check.mjs
+node project-control/release-gates.mjs
 ```
 
-The two ratchets are deliberately not zero-gates yet. A gate that fails on every
-run gets switched off within a day; one that forbids regression is obeyed. They
-become zero-gates at W5 via `--strict`.
+The ratchets (`project-control/BASELINE.json`) are deliberately not all
+zero-gates yet. A gate that fails on every run gets switched off within a day;
+one that forbids regression is obeyed. They become zero-gates at W5 via
+`--strict`.
 
 ---
 
@@ -102,6 +122,8 @@ missing its portals is not 10/10. A complete app with untested recovery is not
 ---
 
 ## Progress and remaining estimate — as of tranche 4-A (2026-08-12)
+
+> **Historical snapshot.** Kept for the estimate's reasoning. For current state read "Where we are" above.
 
 **Where the build is.** 155 of 402 routes render real, connected screens (38%);
 app 697 tests, server 274, both ratchet gates at baseline. Done and verified:
@@ -160,13 +182,21 @@ is why tranche 4 is backend-first.
 
 ## Open items outside the code
 
-- **Rotate the three GitHub PATs** pasted in chat; add secret scanning to CI
-- The repository is **public** and carries the design bundle, 235 production
-  screenshots, the RBAC matrix and the API contract
-- This environment cannot push — pushes go through the user until the GitHub
-  account is connected
-- Credentials needed before an integration leaves `EXTERNAL_DEPENDENCY`: ZATCA,
-  payment gateway, Unifonic, WhatsApp Cloud API, SES, an OIDC provider, map
-  tiles, the OBD bridge
-- Hosting must be provisioned before the staging gate: CDN, API host, managed
-  Postgres, object storage, Sentry
+As of 2026-12-27. Each needs the owner; no agent can close it.
+
+- **Decide the repository's visibility.** GitHub's API reported it `public` on
+  2026-12-27. The options are in risk R-04.
+- **Countersign or reject the requirements baseline**
+  (`project-control/REQUIREMENTS_BASELINE.json`, `signoff`).
+- **Commission the external penetration test** (`docs/19_SECURITY/PENTEST_SCOPE.md`)
+  and **UAT with a pilot workshop** (`docs/27_TESTING_VALIDATION/UAT/`).
+- **Re-enter `STAGING_DATABASE_URL` and `STAGING_DATABASE_ADMIN_URL`**, which
+  hold truncated values (DEF-092), so no staging database workflow can connect.
+- **Get the Arabic text signed off** by a native reviewer (DEF-013).
+- **Provider credentials** are still needed before an integration leaves
+  `EXTERNAL_DEPENDENCY`; the registry lists each with its blocker.
+
+Closed since the August version: the three chat-exposed GitHub tokens were
+replaced (BLK-003), every entry in `SECRET_ROTATION_LOG.json` is closed (ROT-006
+and ROT-007 on the owner's statement, not checked at the providers), secret
+scanning runs in CI, and cloud sessions push their own branches (risk R-02).

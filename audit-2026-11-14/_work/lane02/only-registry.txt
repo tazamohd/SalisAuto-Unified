@@ -1,8 +1,0 @@
-DELETE /api/v1/admin/rbac-matrix/:p/:p
-GET /api/v1/admin/rbac-matrix/:p
-GET /api/v1/admin/rbac-matrix/:p/:p
-GET /api/v1/admin/rbac-matrix/:p/history
-GET /api/v1/dashboard-widgets/:p
-GET /api/v1/dashboard-widgets/:p/history
-PATCH /api/v1/admin/rbac-matrix/:p/:p
-PUT /api/v1/dashboard-widgets/:p

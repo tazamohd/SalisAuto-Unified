@@ -1,11 +1,13 @@
 import { useState, type ReactNode } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useSearchParams } from 'react-router'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 import { Icon } from '@/components/ui/Icon'
 import { Select } from '@/components/ui/Select'
 import { Textarea } from '@/components/ui/Textarea'
 import { EmptyState, Loading } from '@/components/ui/States'
+import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { portalApi, type CustomerSummary } from '@/data/repository'
 import { LiveOnlyNotice, NotTrackedNote, PortalLoadError, PortalPage, writeErrorMessage } from '../portal-live'
@@ -23,9 +25,12 @@ import { LiveOnlyNotice, NotTrackedNote, PortalLoadError, PortalPage, writeError
  * records a message sent *to* a customer outside this thread. */
 export function PortalCommunications() {
   const { t } = usePreferences()
+  const isMobile = useIsMobile()
   const client = useQueryClient()
   const [body, setBody] = useState('')
-  const [jobCardId, setJobCardId] = useState('')
+  const [params] = useSearchParams()
+  /* `?job=` is the job the customer was looking at when they chose to write. */
+  const [jobCardId, setJobCardId] = useState(params.get('job') ?? '')
 
   const messages = useQuery({
     queryKey: ['portal', 'customer', 'messages'],
@@ -37,8 +42,11 @@ export function PortalCommunications() {
     queryFn: () => portalApi!.customerSummary(),
     enabled: portalApi !== null,
   })
+  const jobs = summary.data?.jobs ?? []
+  /* Only a job the list can name is sent as the subject. */
+  const about = jobs.some((job) => job.id === jobCardId) ? jobCardId : ''
   const send = useMutation({
-    mutationFn: () => portalApi!.sendMessage({ body: body.trim(), ...(jobCardId ? { jobCardId } : {}) }),
+    mutationFn: () => portalApi!.sendMessage({ body: body.trim(), ...(about ? { jobCardId: about } : {}) }),
     onSuccess: () => {
       setBody('')
       setJobCardId('')
@@ -56,11 +64,13 @@ export function PortalCommunications() {
   if (messages.isError) return frame(<PortalLoadError error={messages.error} onRetry={() => void messages.refetch()} />)
   if (messages.isLoading || !messages.data) return frame(<Loading />)
 
-  const jobs = summary.data?.jobs ?? []
+  /* A phone card loses a step of padding and the send action spans the
+   * composer, at the full touch height, where a thumb lands. */
+  const card = isMobile ? 'rounded-2xl p-4 shadow-sm' : 'rounded-2xl p-6 shadow-sm'
 
   return frame(
     <>
-      <Card className="rounded-2xl p-6 shadow-sm">
+      <Card className={card}>
         <div className="mb-4 flex items-center gap-2">
           <span className="flex rounded-lg bg-tint-blue p-1.5 text-salis-blue" aria-hidden><Icon name="MessagesSquare" size={16} /></span>
           <h2 className="text-sm font-semibold text-heading">{t('Messages')}</h2>
@@ -95,7 +105,7 @@ export function PortalCommunications() {
         )}
       </Card>
 
-      <Card className="rounded-2xl p-6 shadow-sm">
+      <Card className={card}>
         <form
           className="grid gap-3"
           onSubmit={(event) => {
@@ -107,7 +117,7 @@ export function PortalCommunications() {
           {jobs.length > 0 ? (
             <label className="grid gap-1.5 text-sm text-muted">
               {t('About')}
-              <Select value={jobCardId} onChange={(event) => setJobCardId(event.target.value)} aria-label={t('About')}>
+              <Select value={about} onChange={(event) => setJobCardId(event.target.value)} aria-label={t('About')}>
                 <option value="">{t('General question')}</option>
                 {jobs.map((job) => (
                   <option key={job.id} value={job.id}>{`${job.vehicle} · ${job.code}`}</option>
@@ -119,8 +129,8 @@ export function PortalCommunications() {
           {send.isError ? (
             <p role="alert" className="m-0 text-[13px] text-salis-orange">{writeErrorMessage(send.error, t('Your message could not be sent.'))}</p>
           ) : null}
-          <div className="flex justify-end">
-            <Button type="submit" disabled={!body.trim() || send.isPending}>
+          <div className={isMobile ? 'flex' : 'flex justify-end'}>
+            <Button type="submit" className={isMobile ? 'w-full' : undefined} disabled={!body.trim() || send.isPending}>
               <Icon name="Send" size={15} />
               {t('Send message')}
             </Button>

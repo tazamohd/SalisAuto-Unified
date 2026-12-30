@@ -5,16 +5,19 @@
 | Document ID | SA-ENG-DEP-001 |
 | Type | Normative |
 | Owner | 03 Integration & Release (facts) / 24 Documentation (structure) |
-| Source of truth | `Dockerfile`, `docker-compose.yml`, `vercel.json`, `.github/workflows/deploy-pages.yml`, `nginx.conf`, `app/security-headers.mjs`, `app/scripts/gen-headers.mjs` |
+| Source of truth | `Dockerfile`, `docker-compose.yml`, `vercel.json`, `nginx.conf`, `app/security-headers.mjs`, `app/scripts/gen-headers.mjs` |
 | Generated | Partly — security headers are generated |
 | Last verified | 2026-09-05 against `7d83317a`; hosting facts re-verified 2026-09-21 |
 
 Related: [Operations](OPERATIONS.md) · [Database](DATABASE.md) · [Backup and Restore](BACKUP_RESTORE.md) · [Disaster Recovery](DISASTER_RECOVERY.md)
 
-> **Read this first.** The committed deployment artifacts cover the **frontend
-> only**. There is no committed manifest that deploys the Fastify API or
-> provisions PostgreSQL. That is a release blocker, recorded in §5, not an
-> omission from this document.
+> **Read this first.** This document covers the **frontend**. The Fastify API
+> is deployed by `deploy/stack/` and `.github/workflows/deploy-api.yml` to three
+> environments (stage, delivery, production), described in
+> [`deploy/env/README.md`](../deploy/env/README.md) and
+> [`deploy/stack/README.md`](../deploy/stack/README.md). That path is written
+> but has no successful run recorded, and nothing provisions PostgreSQL; both
+> are recorded in §5.
 
 ---
 
@@ -22,8 +25,8 @@ Related: [Operations](OPERATIONS.md) · [Database](DATABASE.md) · [Backup and R
 
 | Unit | Path | Committed deployment artifact |
 |------|------|-------------------------------|
-| Web app (SPA) | `app/` | Yes — Vercel (production), GitHub Pages mirror, Docker image |
-| API server | `server/` | **No** |
+| Web app (SPA) | `app/` | Yes — Vercel (production), Docker image |
+| API server | `server/` | `server/Dockerfile` + `deploy/stack/` (written, never run successfully) |
 | Shared contract | `packages/contract/` | Library, not deployed |
 | Marketing site | `sites/` | Not covered here |
 | Mobile shells | `app/android`, `app/ios` | Capacitor, built locally |
@@ -60,12 +63,11 @@ docker compose up --build      # published on :3000 -> container :80
 rewrite of `/(.*)` to `/index.html`. Vercel deploys automatically on every push
 to `main`; this is the production frontend host.
 
-### GitHub Pages (mirror)
+### Retired targets
 
-`.github/workflows/deploy-pages.yml` publishes the same build to GitHub Pages
-after CI succeeds on a push to `main`, building the exact commit CI tested (it
-is triggered by the CI workflow's completion, not by the push). A manual
-dispatch is also available. It is a static mirror, not the production host.
+The GitHub Pages mirror was retired on 2026-12-24: Pages is not enabled for the
+repository, so its workflow failed after green runs on `main`. It last published
+on 2026-09-25. There is no second frontend host.
 
 Netlify was an earlier target and has been retired; `netlify.toml` no longer
 exists in the repository.
@@ -148,10 +150,10 @@ something that runs:
 
 | Blocker | Why it blocks |
 |---------|---------------|
-| No API deployment manifest | The API cannot be deployed reproducibly |
+| API deployment written but never run successfully | There is no evidence the API deploys |
 | No database provisioning manifest | Environment parity is unverifiable |
-| No environment promotion path documented | Staging and production are not distinguished |
-| No rollback procedure | Recovery from a bad release is improvised |
+| Promotion path (stage → delivery → production) written, not exercised | No release has gone through it |
+| Rollback (`deploy/stack/rollback.sh`) never exercised on a real host | Recovery is unproven |
 | No backup/restore drill result | See [Backup and Restore](BACKUP_RESTORE.md) |
 
 Per the release policy, a release is forbidden while a critical golden path is

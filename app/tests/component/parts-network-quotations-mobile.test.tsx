@@ -1,13 +1,8 @@
 import { describe, expect, it, vi } from 'vitest'
 import { screen, within } from '@testing-library/react'
 import { PartsNetworkQuotations } from '@/screens/network/PartsNetwork'
-import {
-  repository,
-  seedFixtureRows,
-  type Collection,
-  type PartsNetworkQuotationRow,
-  type PartsNetworkRequestRow,
-} from '@/data/repository'
+import { repository, type Collection, type PartsNetworkQuotationRow, type PartsNetworkRequestRow } from '@/data/repository'
+import { seedFixtureRows } from '@/data/repository/mock'
 import { renderWithProviders } from '../helpers/render'
 
 /** The phone composition of the Quotations screen (`PartsQuotes.Mobile`):

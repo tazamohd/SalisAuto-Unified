@@ -58,3 +58,13 @@ Until one of these lands, a change that adds a reader or writer for these tables
 - [`otp-privileges.test.ts`](../../server/tests/otp-privileges.test.ts): the column grants, proved as the application role.
 - [`customer-self-scope.test.ts`](../../server/tests/customer-self-scope.test.ts): the `r_self` coverage guard.
 - The absence of readers and writers was established by searching `server/src` for the three table names and their schema identifiers on 2026-09-25. Only `db/schema.ts` matched. Re-run the search before relying on it.
+
+## Amendment — 2026-11-29
+
+The follow-up landed, so no table in this ADR is still outside row-level security:
+
+- [`0114_business_registration.sql`](../../server/drizzle/0114_business_registration.sql) enables and forces RLS on `garage_applications`, with `p_tenant`, `r_self` and `r_external`.
+- [`0163_rls_gap_tables.sql`](../../server/drizzle/0163_rls_gap_tables.sql) enables and forces RLS, with a platform-only policy and `r_self`, on `plans`, `supplier_applications` and `system_health` (option 1 above).
+- [`0172_rls_auth_challenge_tables.sql`](../../server/drizzle/0172_rls_auth_challenge_tables.sql) does the same for `otp_challenges` and `auth_challenges`, adding `platform_only`, `r_self` and `r_external`. Every reader and writer of these tables runs on the auth plane (`withAuthPlane`, or `issueBoundChallengeOnAuthPlane` / `verifyBoundChallengeOnAuthPlane` in the approval routes). The estimate-approval route no longer touches `otp_challenges` inside the caller's `withTenant` transaction, as the Decision section above describes.
+- The column-level grants on `otp_challenges` in `scripts/migrate.ts` still apply on top.
+- [`rls-gap-tables.test.ts`](../../server/tests/rls-gap-tables.test.ts) and [`otp-privileges.test.ts`](../../server/tests/otp-privileges.test.ts) prove that RLS is enabled, that the policies exist, and that a tenant-scoped principal is refused.

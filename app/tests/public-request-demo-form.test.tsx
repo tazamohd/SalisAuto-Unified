@@ -4,6 +4,9 @@ import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router'
 import { PreferencesProvider } from '@/providers/PreferencesProvider'
 import { PublicRequestDemo, validateRequestDemo } from '@/screens/public/RequestDemo'
+import { PHONE_ERROR } from '@/screens/public/sections/PhoneLeadForm'
+import { setViewportWidth } from '@/test-setup'
+import { arabic } from './helpers/render'
 
 function renderForm() {
   // English: initialLanguage() defaults an unseeded session to Arabic; this
@@ -137,5 +140,65 @@ describe('Request a Demo form accessibility', () => {
       'href',
       '/privacy-policy'
     )
+  })
+})
+
+describe('Request a Demo on a phone (390px)', () => {
+  it('renders one column with phone keyboards, thumb-sized choices and a pinned submit bar', () => {
+    setViewportWidth(390)
+    const { container } = renderForm()
+    expect(container.querySelector('[data-layout="phone"]')).not.toBeNull()
+    expect(screen.getByRole('heading', { level: 1, name: 'Request a Demo' })).toBeInTheDocument()
+
+    const phone = screen.getByLabelText('Phone')
+    expect(phone).toHaveAttribute('type', 'tel')
+    expect(phone).toHaveAttribute('inputmode', 'tel')
+    expect(phone).toHaveClass('h-12', 'text-base')
+    expect(screen.getByLabelText('Work email *')).toHaveAttribute('type', 'email')
+    expect(screen.getByLabelText('Job role')).toHaveClass('h-12', 'text-base')
+    expect(screen.getByLabelText('City').closest('.grid')).not.toHaveClass('sm:grid-cols-2')
+    expect(screen.getByRole('checkbox', { name: 'Fleet management' }).closest('label')).toHaveClass(
+      'min-h-[44px]'
+    )
+
+    const bar = container.querySelector('[data-lead-submit-bar]') as HTMLElement
+    expect(bar).toHaveClass('sticky', 'bottom-0')
+    expect(within(bar).getByRole('button', { name: 'Submit Request' })).toBeInTheDocument()
+  })
+
+  it('renders the same phone layout in Arabic, right to left', () => {
+    setViewportWidth(390)
+    window.localStorage.setItem('salis-lang', 'ar')
+    const { container } = render(
+      <PreferencesProvider>
+        <MemoryRouter>
+          <PublicRequestDemo />
+        </MemoryRouter>
+      </PreferencesProvider>
+    )
+    expect(document.documentElement.dir).toBe('rtl')
+    expect(screen.getByRole('form', { name: arabic('Request a demo form') })).toBeInTheDocument()
+    const bar = container.querySelector('[data-lead-submit-bar]') as HTMLElement
+    expect(within(bar).getByRole('button', { name: arabic('Submit Request') })).toBeInTheDocument()
+  })
+
+  it('moves focus to the first invalid field, including a malformed phone number', async () => {
+    setViewportWidth(390)
+    const user = userEvent.setup()
+    renderForm()
+    await user.click(screen.getByRole('button', { name: 'Submit Request' }))
+    expect(screen.getByLabelText('Full name *')).toHaveFocus()
+
+    await fillRequired(user)
+    await user.type(screen.getByLabelText('Phone'), '12345')
+    await user.click(screen.getByRole('button', { name: 'Submit Request' }))
+    expect(screen.getByLabelText('Phone')).toHaveFocus()
+    expect(screen.getByLabelText('Phone')).toHaveAccessibleDescription(PHONE_ERROR)
+  })
+
+  it('keeps the desktop layout without a pinned bar', () => {
+    const { container } = renderForm()
+    expect(container.querySelector('[data-layout="desktop"]')).not.toBeNull()
+    expect(container.querySelector('[data-lead-submit-bar]')).toBeNull()
   })
 })

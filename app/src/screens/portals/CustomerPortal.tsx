@@ -1,15 +1,21 @@
+import { CustomerOwnPortal } from '@/components/shell/CustomerOwnPortal'
 import { Link } from 'react-router'
+import { MobilePageHeader } from '@/components/shell/MobileShell'
+import { PageHeader } from '@/components/ui/PageHeader'
+import { useIsMobile } from '@/lib/useMediaQuery'
 import { Bilingual } from '@/components/ui/Bilingual'
 import { Card } from '@/components/ui/Card'
 import { PlateTag } from '@/components/ui/PlateTag'
 import { MonoId } from '@/components/ui/MonoId'
 import { StageProgressBar } from '@/components/ui/StageProgressBar'
 import { Icon } from '@/components/ui/Icon'
-import { Money, parseSar } from '@/components/ui/Money'
+import { MaybeHiddenMoney, Money, parseSar } from '@/components/ui/Money'
 import { StatusBadge } from '@/components/ui/Badge'
 import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
+import { invoiceIsLate } from '@/screens/finance/invoice-status'
+import { InvoiceStatusBadge } from '@/screens/registry/badges'
 import { useCollection } from '@/data/useCollection'
 import { railIndexFor, type JobRow } from '@/screens/workshop/stages'
 import {
@@ -28,8 +34,9 @@ import {
  *
  *  Self-scope does the filtering: a customer principal reads their records and
  *  nothing else, because the server's RLS says so — this screen never trims a
- *  list by identity itself. Staff roles holding `portalcustomer: v` see the
- *  same screen over the rows their own scope returns.
+ *  list by identity itself. Staff roles holding `portalcustomer: v` have a
+ *  wider scope, so `CustomerOwnPortal` tells them whose portal this is and
+ *  nothing is read.
  *
  *  That was a description of intent rather than of behaviour until
  *  `server/drizzle/0014_customer_id_link.sql`. The `self` scope narrowed by
@@ -47,8 +54,17 @@ import {
  *  affordance returns when the server grows a customer-approval path (recorded
  *  in the tranche report). */
 export function CustomerPortal() {
+  return (
+    <CustomerOwnPortal>
+      <CustomerPortalRecords />
+    </CustomerOwnPortal>
+  )
+}
+
+function CustomerPortalRecords() {
   const { t } = usePreferences()
   const { userName } = useSession()
+  const isMobile = useIsMobile()
 
   const vehicles = useCollection('vehicles')
   const appointments = useCollection('appointments')
@@ -57,7 +73,7 @@ export function CustomerPortal() {
   const estimates = useCollection('estimates')
 
   const jobRows = (jobs.data ?? []) as readonly JobRow[]
-  const active = jobRows.find(isInProgress) ?? jobRows.find((row) => !isDone(row))
+  const active = jobRows.find(isInProgress) ?? jobRows.find((row) => !isDone(row) && row.st !== 'cancelled')
 
   /* "Pending" for a customer is an estimate that has been *sent* to them and
    * not yet approved — the vocabulary the estimates collection actually uses. */
@@ -75,12 +91,11 @@ export function CustomerPortal() {
 
   return (
     <div className="flex animate-fade-up motion-reduce:animate-none flex-col gap-4">
-      <div>
-        <h1 className="font-display text-base font-bold text-heading">
-          {t('Hi')}, {userName}
-        </h1>
-        <p className="mt-0.5 text-xs text-muted">{t('Your service journey')}</p>
-      </div>
+      {isMobile ? (
+        <MobilePageHeader icon="Home" title={`${t('Hi')}, ${userName}`} subtitle={t('Your service journey')} />
+      ) : (
+        <PageHeader icon="Home" title={`${t('Hi')}, ${userName}`} subtitle={t('Your service journey')} />
+      )}
 
       {/* Active service — the stage bar. */}
       {jobs.isLoading ? (
@@ -116,7 +131,9 @@ export function CustomerPortal() {
 
       {/* Pending estimate, when there is one. */}
       {pending ? (
-        <Card tint="orange" dense className="flex items-center gap-3">
+        /* On a phone the advisor note drops under the amount, full width,
+         * instead of squeezing the estimate into a narrow middle column. */
+        <Card tint="orange" dense className={isMobile ? 'flex flex-wrap items-center gap-3' : 'flex items-center gap-3'}>
           <span className="flex flex-shrink-0 rounded-lg bg-card p-2.5 text-orange-ink">
             <Icon name="Receipt" size={18} />
           </span>
@@ -126,12 +143,13 @@ export function CustomerPortal() {
               {pending.veh} · <span dir="ltr">{pending.id}</span>
             </p>
           </div>
-          <div className="flex flex-col items-end gap-1">
-            <Money
-              sar={pending.totalHalalas !== undefined ? pending.totalHalalas / 100 : parseSar(pending.amount)}
+          <div className={isMobile ? 'contents' : 'flex flex-col items-end gap-1'}>
+            <MaybeHiddenMoney
+              halalas={pending.totalHalalas}
+              amount={pending.amount}
               className="text-sm font-extrabold text-heading"
             />
-            <span className="text-xs text-muted">
+            <span className={isMobile ? 'w-full text-xs text-muted' : 'text-xs text-muted'}>
               {t('Your advisor will confirm approval with you.')}
             </span>
           </div>
@@ -159,7 +177,11 @@ export function CustomerPortal() {
         </Card>
       ) : (
         <ul
-          className="-mx-1 m-0 flex list-none gap-2.5 overflow-x-auto p-0 px-1 pb-1"
+          className={
+            isMobile
+              ? '-mx-1 m-0 flex list-none gap-2.5 overflow-x-auto p-0 px-1 pb-1'
+              : 'm-0 grid list-none grid-cols-2 gap-3 p-0 xl:grid-cols-4'
+          }
           aria-label={t('My Vehicles')}
           // A horizontal scroller has to be reachable from the keyboard.
           tabIndex={0}
@@ -299,9 +321,8 @@ export function CustomerPortal() {
                     <span className="text-xs font-semibold text-orange-ink">
                       {t('Balance')} <Money sar={balance} bare className="text-xs" />
                     </span>
-                  ) : (
-                    <StatusBadge value={invoice.status} label={t(invoice.status)} />
-                  )}
+                  ) : null}
+                  <InvoiceStatusBadge value={invoice.status} late={invoiceIsLate(invoice)} />
                 </span>
               </li>
             )

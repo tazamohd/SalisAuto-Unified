@@ -25,7 +25,6 @@
  *  answer 503 `external_dependency_unavailable` in both languages and write
  *  nothing. */
 import type { FastifyInstance, FastifyRequest } from 'fastify'
-import { and, eq, inArray, sql } from 'drizzle-orm'
 import type { z } from 'zod'
 import {
   billingAllocate,
@@ -40,25 +39,28 @@ import {
   type InvoiceKind,
 } from '@salis/contract'
 import { billingStatusOf, defaultKind, shortfallOf, wouldExceed } from '@salis/contract/rules'
-import { writeAudit } from '../audit/audit'
-import { creditNotes, invoiceDisputes, invoices } from '../db/schema'
+import { orgDay } from '../db/org-timezone'
 import { withTenant, type Principal } from '../db/tenant'
 import { GovAccessNotConfigured } from '../gov/ports/document-verifier'
 import { metaOf, principalOf } from '../http/context'
 import { ApiError, badRequest, externalDependencyUnavailable } from '../http/errors'
 import { assertNotImpersonating } from '../security/impersonation'
 import { requirePermission } from '../security/permissions'
-import { assertTransition } from '../writers'
+import { createAmountCreditNote, createCreditNote, loadCreditNote } from '../modules/invoices/invoices.service'
 import {
   allocatePayment,
   assertCleared,
   assertZatcaReady,
   billingView,
+  cancelDraftedNote,
   createDispute,
+  disputeIsSettling,
+  disputeNoteReason,
   disputeView,
   draftResubmission,
   exposureOf,
   issueForJob,
+  listDisputes,
   loadDispute,
   loadInvoiceRow,
   partnerKpis,
@@ -70,9 +72,10 @@ import {
   setDraftKind,
   setPartnerHold,
   shortPayView,
+  voidRejectedInvoice,
 } from '../services/billing'
 import type { InvoiceRouteDeps } from './invoices'
-import { draftAmountCreditNote, draftCreditNote, idempotencyKeyOf, once } from './invoices'
+import { idempotencyKeyOf, once } from './invoices'
 
 /** The issue flows of `routes/invoices.ts`. */
 export interface BillingIssuers {
@@ -98,7 +101,6 @@ function govRefusal(cause: unknown): never {
 }
 
 const idOf = (request: FastifyRequest) => (request.params as { id: string }).id
-const today = () => new Date().toISOString().slice(0, 10)
 
 export function registerBillingRoutes(app: FastifyInstance, deps: InvoiceRouteDeps, issuers: BillingIssuers): void {
   /** Issue a drafted credit note; a refused issue cancels the draft, so a
@@ -107,12 +109,7 @@ export function registerBillingRoutes(app: FastifyInstance, deps: InvoiceRouteDe
     try {
       await issuers.issueCreditNote(request, principal, creditNoteId)
     } catch (cause) {
-      await withTenant(deps.db, principal, (tx) =>
-        tx
-          .update(creditNotes)
-          .set({ status: 'cancelled', updatedBy: principal.userId })
-          .where(and(eq(creditNotes.id, creditNoteId), eq(creditNotes.status, 'draft'))),
-      )
+      await withTenant(deps.db, principal, (tx) => cancelDraftedNote(tx, principal, creditNoteId))
       throw cause
     }
   }
@@ -164,21 +161,7 @@ export function registerBillingRoutes(app: FastifyInstance, deps: InvoiceRouteDe
       await assertZatcaReady(deps.zatca, tx, rejected.orgId).catch(govRefusal)
       /* The rejected document's chain position is spent and its signature is
        * immutable: it is voided, and the corrected supply is a new invoice. */
-      assertTransition('invoice', rejected.status, 'cancelled')
-      await tx
-        .update(invoices)
-        .set({ status: 'cancelled', updatedBy: principal.userId })
-        .where(and(eq(invoices.id, rejected.id), eq(invoices.version, rejected.version)))
-      await writeAudit(tx, {
-        actor: principal,
-        action: 'transition',
-        entity: 'invoice',
-        entityId: rejected.id,
-        before: { status: rejected.status, zatcaStatus: rejected.zatcaStatus },
-        after: { status: 'cancelled' },
-        reason: `fix and resubmit: ${body.reason}`,
-        ...metaOf(request),
-      })
+      await voidRejectedInvoice(tx, principal, rejected, body.reason, metaOf(request))
       return (await draftResubmission(tx, principal, rejected, body.patch, metaOf(request))).id
     })
     await issuers.issueInvoice(request, principal, newId)
@@ -194,14 +177,13 @@ export function registerBillingRoutes(app: FastifyInstance, deps: InvoiceRouteDe
       const invoice = await loadInvoiceRow(tx, idOf(request), true)
       assertCleared(invoice)
       await assertZatcaReady(deps.zatca, tx, invoice.orgId).catch(govRefusal)
-      const cn = (await draftCreditNote(tx, request, principal, invoice.id, { ...body, lines: body.lines })) as { _id: string }
-      return cn._id
+      return (await createCreditNote(tx, principal, invoice.id, { ...body, lines: body.lines }, metaOf(request))).note.id
     })
     await issueDraftedNote(request, principal, cnId)
     reply.code(201)
     return withTenant(deps.db, principal, async (tx) => {
-      const [cn] = await tx.select().from(creditNotes).where(eq(creditNotes.id, cnId)).limit(1)
-      return { creditNoteId: cnId, code: cn?.code, status: cn?.status, zatcaStatus: cn?.zatcaStatus ?? null, totalHalalas: cn?.totalHalalas }
+      const note = await loadCreditNote(tx, cnId)
+      return { creditNoteId: cnId, code: note.code, status: note.status, zatcaStatus: note.zatcaStatus ?? null, totalHalalas: note.totalHalalas }
     })
   })
 
@@ -248,7 +230,7 @@ export function registerBillingRoutes(app: FastifyInstance, deps: InvoiceRouteDe
   app.get('/billing/partners/:id/exposure', async (request) => {
     const principal = principalOf(request)
     requirePermission(principal, 'invoices', 'v')
-    return withTenant(deps.db, principal, (tx) => exposureOf(tx, idOf(request), today()))
+    return withTenant(deps.db, principal, async (tx) => exposureOf(tx, idOf(request), await orgDay(tx, principal.orgId)))
   })
 
   app.get('/billing/partners/:id/would-exceed', async (request) => {
@@ -264,7 +246,7 @@ export function registerBillingRoutes(app: FastifyInstance, deps: InvoiceRouteDe
     }
     const extra = Number(raw.trim())
     return withTenant(deps.db, principal, async (tx) => {
-      const exposure = await exposureOf(tx, idOf(request), today())
+      const exposure = await exposureOf(tx, idOf(request), await orgDay(tx, principal.orgId))
       return { ...exposure, extraHalalas: extra, wouldExceed: wouldExceed(exposure, extra) }
     })
   })
@@ -281,7 +263,7 @@ export function registerBillingRoutes(app: FastifyInstance, deps: InvoiceRouteDe
     const body = parse(billingPartnerHold, request.body)
     return withTenant(deps.db, principal, async (tx) => {
       await setPartnerHold(tx, principal, idOf(request), body, metaOf(request))
-      return exposureOf(tx, idOf(request), today())
+      return exposureOf(tx, idOf(request), await orgDay(tx, principal.orgId))
     })
   })
 
@@ -323,13 +305,19 @@ export function registerBillingRoutes(app: FastifyInstance, deps: InvoiceRouteDe
         return { done: shortPayView(sp) }
       }
       await assertZatcaReady(deps.zatca, tx, invoice.orgId).catch(govRefusal)
-      const cn = (await draftAmountCreditNote(tx, request, principal, invoice.id, {
-        grossHalalas: shortfall,
-        reason: `Short pay accepted: ${body.reason}`,
-        description: 'Short-pay settlement',
-        descriptionAr: 'تسوية نقص السداد',
-      })) as { _id: string }
-      return { invoiceId: invoice.id, creditNoteId: cn._id, shortfall }
+      const drafted = await createAmountCreditNote(
+        tx,
+        principal,
+        invoice.id,
+        {
+          grossHalalas: shortfall,
+          reason: `Short pay accepted: ${body.reason}`,
+          description: 'Short-pay settlement',
+          descriptionAr: 'تسوية نقص السداد',
+        },
+        metaOf(request),
+      )
+      return { invoiceId: invoice.id, creditNoteId: drafted.note.id, shortfall }
     })
     reply.code(201)
     if ('done' in prepared) return prepared.done
@@ -360,8 +348,7 @@ export function registerBillingRoutes(app: FastifyInstance, deps: InvoiceRouteDe
     requirePermission(principal, 'invoices', 'v')
     return withTenant(deps.db, principal, async (tx) => {
       const invoice = await loadInvoiceRow(tx, idOf(request))
-      const rows = await tx.select().from(invoiceDisputes).where(eq(invoiceDisputes.invoiceId, invoice.id))
-      return { rows: rows.map(disputeView) }
+      return { rows: (await listDisputes(tx, invoice.id)).map(disputeView) }
     })
   })
 
@@ -396,27 +383,23 @@ export function registerBillingRoutes(app: FastifyInstance, deps: InvoiceRouteDe
        * first one's note, draft or issued. */
       const invoice = await loadInvoiceRow(tx, dispute.invoiceId, true)
       assertCleared(invoice)
-      const [settling] = await tx
-        .select({ id: creditNotes.id })
-        .from(creditNotes)
-        .where(
-          and(
-            eq(creditNotes.invoiceId, invoice.id),
-            inArray(creditNotes.status, ['draft', 'issued']),
-            sql`coalesce(${creditNotes.zatcaStatus}, '') <> 'rejected'`,
-            sql`${creditNotes.reason} like ${`Dispute ${dispute.id} %`}`,
-          ),
-        )
-        .limit(1)
-      if (settling) throw refuse('conflict', 'This dispute is already being settled.', 'تجري تسوية هذا الاعتراض بالفعل.', 'status')
+      if (await disputeIsSettling(tx, dispute)) {
+        throw refuse('conflict', 'This dispute is already being settled.', 'تجري تسوية هذا الاعتراض بالفعل.', 'status')
+      }
       await assertZatcaReady(deps.zatca, tx, invoice.orgId).catch(govRefusal)
-      const cn = (await draftAmountCreditNote(tx, request, principal, invoice.id, {
-        grossHalalas: body.creditHalalas,
-        reason: `Dispute ${dispute.id} settled: ${body.note}`,
-        description: 'Dispute settlement',
-        descriptionAr: 'تسوية اعتراض',
-      })) as { _id: string }
-      return cn._id
+      const drafted = await createAmountCreditNote(
+        tx,
+        principal,
+        invoice.id,
+        {
+          grossHalalas: body.creditHalalas,
+          reason: disputeNoteReason(dispute.id, body.note),
+          description: 'Dispute settlement',
+          descriptionAr: 'تسوية اعتراض',
+        },
+        metaOf(request),
+      )
+      return drafted.note.id
     })
     await issueDraftedNote(request, principal, cnId)
     return withTenant(deps.db, principal, async (tx) => {

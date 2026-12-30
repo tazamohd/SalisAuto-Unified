@@ -29,6 +29,14 @@ export type CommissionTrigger = z.infer<typeof commissionTrigger>
 export const commissionLineStatus = z.enum(['accrued', 'reversed'])
 export type CommissionLineStatus = z.infer<typeof commissionLineStatus>
 
+/** A commission line never changes state. A reversal is a second, negative line
+ *  inserted as `reversed`; the accrued line it answers stays as it was, so the
+ *  statement shows both. */
+export const COMMISSION_LINE_STATUS_TRANSITIONS: Readonly<Record<CommissionLineStatus, readonly CommissionLineStatus[]>> = {
+  accrued: [],
+  reversed: [],
+}
+
 /** `rateBps` for a percentage rule, `fixedHalalas` for a fixed one. Exactly one
  *  is set, by the rule's `type`; the server holds that with a CHECK. */
 export const commissionRuleCreate = z.object({

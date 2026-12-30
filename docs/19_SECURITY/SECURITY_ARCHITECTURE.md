@@ -1,6 +1,6 @@
 # Security architecture
 
-**Status:** NORMATIVE · **Owner:** Security architect · **Scope:** CURRENT
+**Status:** NORMATIVE · **Owner:** Security architect · **Scope:** CURRENT · **Last reviewed:** 2026-12-26 (the branch cash function of migration 0216, and customers' own records at every branch in 0217, only); in full 2026-12-03 against `origin/main` 4bb887113 (approval ceilings re-checked against `ROLE_META`; threat-model rows for references and transitions updated)
 
 What protects this system today, which layer each control lives in, and what is not protected. Generated companions to this document — the [RBAC matrix](RBAC_MATRIX.md) and [tenant isolation](TENANT_ISOLATION.md) — carry the data; this one carries the reasoning.
 
@@ -22,7 +22,7 @@ What protects this system today, which layer each control lives in, and what is 
 | Authorization | Segregation of duties | `server/src/security/sod.ts` | Closed |
 | Authorization | Field redaction | `FIELD_RULES` in the contract | Closed |
 | Data | Tenant isolation | Postgres RLS policy `p_tenant` on `org_id` | **Closed** — no context set means no rows |
-| Data | Branch and ownership narrowing | RESTRICTIVE policies `r_branch` and `r_own` | Closed |
+| Data | Branch and ownership narrowing | RESTRICTIVE policies `r_branch` and `r_own`. A customer (`self`) passes the branch rule on their own records only, at every branch (`0217`) | Closed |
 | Data | Owner cannot bypass | `FORCE ROW LEVEL SECURITY` | Closed |
 | Data | Concurrency | `version`, bumped by a database trigger | Closed — stale write refused |
 | Data | Idempotency | Stored response keyed on `(org_id, key, endpoint)` | Closed — a different body under the same key is refused |
@@ -45,6 +45,8 @@ Instead: `SET LOCAL app.org_id` per transaction, and an RLS policy on every tena
 1. **`app_org()` returns `NULL` when unset**, and every policy compares against it — so a connection with no context set reads *nothing*. A bug that forgets to set the context produces an empty result, not another tenant's data.
 2. **`FORCE ROW LEVEL SECURITY`** subjects the table owner to the policies. Without it, the migration role bypasses isolation entirely and the protection is theatre.
 3. **Narrowing policies are RESTRICTIVE.** Multiple PERMISSIVE policies are OR-ed together, so a permissive branch-scope policy beside a permissive tenant-scope one would *widen* access — a branch-scoped user would read the whole organization. This is a genuinely easy mistake to make and the source records that an illustrative snippet elsewhere in the project made it.
+
+One report reads past `r_branch`, on purpose. A payment is filed under the branch of whoever took it, so a branch could not be shown money taken elsewhere on its own invoices. `customer_cash_for_branch()` (migration 0216, approved by the owner on 2026-12-26) returns two totals for a period, received and refunded, by the branch of the invoice settled; money on account settles no invoice and stays with the branch that took it. It is `SECURITY DEFINER`, takes no organization or branch as an argument, filters on `app_org()` and `app_branch()` itself, and returns no row or id. The payments themselves stay hidden, and the figure still needs `payments:v`. The till and the daily close stay on the cashier's branch.
 
 ### 2.3 The grant alphabet has six letters and `x` is export
 
@@ -76,6 +78,29 @@ Ceilings, from `ROLE_META`:
 | customer | self | may not approve |
 
 Six segregation-of-duties pairs are enforced rather than documented as guidance. The two that matter most: **the person who raised a document cannot approve it**, and **a technician cannot pass quality control on a repair they performed**. The first is the pair that lets one person move money on their own say-so; the second is the one that makes quality control meaningless if broken.
+
+### 3.1 The customer's signature and its channels
+
+The customer's signature on an estimate (`customer_signed_at`) and the shop's approval
+(`status = approved`, `approved_by`) are two facts, and the repair gate needs both. Every
+signature path writes only the first:
+
+| Channel | Who | Proof | Bound to |
+|---|---|---|---|
+| `sms` | customer or staff at the counter | texted one-time code | the estimate id (DEF-004) |
+| `passkey` | the signed-in customer, enrolled only with a fresh code | WebAuthn assertion, user verification required | the estimate id, version and total |
+| `pin` | the signed-in customer | 4–6 digit non-trivial PIN, argon2id, 5 tries then 15-minute lock; third lock needs a reset with a code | the estimate id, version and total shown |
+| `staff_on_behalf` | owner, manager, advisor (`signonbehalf:c`) | the staff session plus a written note (10–500 chars) | the estimate id; signer, note and method stored on it |
+
+A database CHECK (0173) holds that a `staff_on_behalf` signature always names its signer and
+note and that no other channel carries either. An alternative never overwrites a standing
+signature (409). PIN sign-in is device-bound: it needs a token issued only to a device that
+has just answered a texted code, so a four-digit PIN is never a sign-in secret on its own.
+Customer PIN rows and devices are readable only by the account itself and the auth plane.
+Signing for the customer gives no approval authority, and the two are kept apart both ways:
+`/approve` refuses (403) the person who signed on the customer's behalf, and `/sign-on-behalf`
+refuses the person who approved; a draft cannot be signed for (422). The signer is an FK to a
+user of the same organization.
 
 ## 4. Attack surface
 
@@ -111,13 +136,13 @@ It is also the only role `/auth/switch-role` will act as another one from.
 | Tampering with the audit trail | Database trigger, `UPDATE`/`DELETE` rejected for all roles | Low |
 | Replayed write creating a double effect | Idempotency key with stored response and body hash | Low |
 | Lost update under concurrency | Database-maintained `version` | Low |
-| Orphaned or inconsistent references | **None at the database level** | **Medium** — 103 of 164 relationships have no foreign key. Integrity depends entirely on application code. |
-| Illegal status transition on a financial document | Route-handler checks only, for 17 of 18 lifecycles | **Medium** |
+| Orphaned or inconsistent references | Composite, tenant-scoped foreign keys where [ADR-009](../31_ARCHITECTURE_DECISIONS/ADR_009_FOREIGN_KEY_POSITION.md) requires them (money, stock, ownership); application code elsewhere | **Medium** — about half of all relationships still have no foreign key, including some money, stock and ownership references that predate ADR-009. See the [relationship catalogue](../13_DATA_MODELING/RELATIONSHIP_CATALOG.md). |
+| Illegal status transition on a financial document | Declared `TransitionTable`s enforced server-side (`checkLifecycleTransition`) for every lifecycle reviewed as moving money or stock | **Low** for those; **unassessed** for newer lifecycles with no transition table that have not yet been classified — see [state machines](../12_UML_BPMN_MODELS/STATE_MACHINES.md) |
 | Secret exposure | Secrets by name in `server/.env.example`; no value in the repository or in these documents | Low |
 
 ## 7. What is not covered here
 
-- **Penetration testing.** None has been run against this system, and none is claimed.
-- **Production security monitoring.** No alerting or SIEM integration is configured in this repository.
+- **Penetration testing.** None has been run against this system, and none is claimed. The scope for one is written in [pen-test scope](PENTEST_SCOPE.md); it needs a deployed environment to run against.
+- **Production security monitoring.** Prometheus alert rules, Alertmanager routing and an on-call roster template exist in `deploy/monitoring/` (see [observability](../29_OPERATIONS_DEVOPS/OBSERVABILITY.md) and [on-call](../29_OPERATIONS_DEVOPS/ON_CALL.md)), but nothing is deployed, so no alert can fire today. There is no SIEM integration.
 - **Compliance sufficiency.** This document describes controls. Whether they satisfy a specific regulation is marked `LEGAL_REVIEW_REQUIRED` in `26_LEGAL_COMPLIANCE/`.
 - **Infrastructure and network security.** Documented only as far as `Dockerfile`, `nginx.conf` and the deployment configs show it.

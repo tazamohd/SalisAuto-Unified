@@ -37,7 +37,7 @@ import { messagingStatus, type MessagingTransport } from '../src/integrations/me
 import { paymentsStatus, type PaymentGateway } from '../src/integrations/payments'
 import { emailStatus, type EmailSender } from '../src/integrations/email'
 import { storageStatus, type MediaStore } from '../src/storage/media'
-import { pushStatus, type PushTransport } from '../src/notify/push'
+import { pushStatus, type PushTransport } from '../src/notifications/push'
 
 /** A deployment with every credential each adapter could want. The point is
  *  not that it works — it is that having the keys is NOT what makes an

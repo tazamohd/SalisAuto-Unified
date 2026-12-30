@@ -44,7 +44,7 @@ import { YEAR_END_CLOSE_SOURCE, periodOf, type FiscalPeriodStatus } from '@salis
 import { fiscalPeriods, yearEndCloses } from '../db/schema'
 import type { Principal, Tx } from '../db/tenant'
 import { ruleViolated } from '../http/errors'
-import { readOrgDecision } from '../routes/org-decisions'
+import { readOrgDecision } from '../services/org-decisions'
 import { hasPermission } from '../security/permissions'
 
 /** Holds the month's gate for the rest of the caller's transaction.

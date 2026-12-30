@@ -1,12 +1,22 @@
 import { afterEach, describe, expect, it } from 'vitest'
-import { screen, waitFor } from '@testing-library/react'
+import { cleanup, screen, waitFor, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { useLocation } from 'react-router'
 import { JobCardDetail } from '@/screens/workshop/JobCardDetail'
 import { JOBS } from '@/data/generated/tables'
-import { repository, removeFixtureRows, seedFixtureRows, type JobRow } from '@/data/repository'
+import { repository, type InspectionMediaRow, type JobRow } from '@/data/repository'
+import { removeFixtureRows, seedFixtureRows } from '@/data/repository/mock'
 import { setViewportWidth } from '@/test-setup'
 import { renderWithProviders } from '../helpers/render'
 
 const FIRST = JOBS[0]
+
+/** Reads the MemoryRouter's location back out, so a `navigate()` a button
+ *  makes is observable rather than merely not throwing. */
+function LocationProbe() {
+  const location = useLocation()
+  return <output data-testid="location">{`${location.pathname}${location.search}`}</output>
+}
 
 /** `JobCardDetail.dc.html` + `JobCardDetail.Mobile.dc.html`.
  *
@@ -44,6 +54,35 @@ describe('JobCardDetail — desktop', () => {
     expect(screen.queryByText(/1,546\.75/)).not.toBeInTheDocument()
   })
 
+  /* P0-3: an uninvoiced card has to offer the draft that invoices it. This is
+   *  the screen every job-card link in the product opens, so when the offer was
+   *  only on «/job-detail» there was no way to raise an invoice from a card —
+   *  e2e/live/journey.full.spec.ts hung here for the full test timeout waiting
+   *  on a button that is never rendered. */
+  it('offers the invoice draft to a role the server will accept, carrying the card', async () => {
+    const user = userEvent.setup()
+    renderWithProviders(
+      <>
+        <JobCardDetail />
+        <LocationProbe />
+      </>,
+      { route: '/job-card-detail', role: 'accountant' },
+    )
+    await screen.findByRole('heading', { level: 1, name: FIRST.id })
+
+    await user.click(screen.getByRole('button', { name: 'Create invoice' }))
+    expect(screen.getByTestId('location')).toHaveTextContent(
+      `/invoice-create?job=${FIRST.id}`,
+    )
+  })
+
+  it('withholds the invoice draft from a role without the grant', async () => {
+    renderWithProviders(<JobCardDetail />, { route: '/job-card-detail', role: 'technician' })
+    await screen.findByRole('heading', { level: 1, name: FIRST.id })
+
+    expect(screen.queryByRole('button', { name: 'Create invoice' })).not.toBeInTheDocument()
+  })
+
   it('offers a route back when the id matches no record', async () => {
     renderWithProviders(<JobCardDetail />, { route: '/job-card-detail?id=NOPE-0000' })
     expect(await screen.findByText('Job card not found')).toBeInTheDocument()
@@ -51,6 +90,28 @@ describe('JobCardDetail — desktop', () => {
       'href',
       '/job-cards'
     )
+  })
+
+  it('offers the accountant a way to raise the invoice from this card', async () => {
+    /* The card the workshop flow lands on has to carry the way off the
+     * "not invoiced yet" empty state: the accountant bills the card, and
+     * without this the only route to an invoice was some other screen the
+     * accountant had to find first. */
+    renderWithProviders(<JobCardDetail />, { route: '/job-card-detail', role: 'accountant' })
+    await screen.findByRole('heading', { level: 1, name: FIRST.id })
+
+    const button = screen.getByRole('button', { name: 'Create invoice' })
+    expect(button).toBeInTheDocument()
+  })
+
+  it('withholds that action from a role the server would refuse', async () => {
+    /* The technician holds no `invoices:c`, so the server would refuse the
+     * write. The control mirrors the server rather than offering a button
+     * that answers with a refusal. */
+    renderWithProviders(<JobCardDetail />, { route: '/job-card-detail', role: 'technician' })
+    await screen.findByRole('heading', { level: 1, name: FIRST.id })
+
+    expect(screen.queryByRole('button', { name: 'Create invoice' })).not.toBeInTheDocument()
   })
 
   it('redacts the customer’s contact line for a role that may not see it', async () => {
@@ -111,6 +172,16 @@ describe('JobCardDetail — mobile at 390', () => {
  *  server's estimate and says the work is paused rather than a time the
  *  server has retracted. */
 describe('JobCardDetail — finish estimate', () => {
+  /* Thirty days out, never a fixed day: the row's own creation stamp shows
+   * today, so on the day a literal date arrives the two read the same and these
+   * tests fail. Noon UTC keeps the calendar day stable across time zones. */
+  const etaDate = new Date()
+  etaDate.setUTCDate(etaDate.getUTCDate() + 30)
+  etaDate.setUTCHours(12, 0, 0, 0)
+  const ETA_AT = etaDate.toISOString()
+  const ETA_DAY = etaDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
+  const ETA_YEAR = etaDate.getFullYear()
+
   /* The mock refuses every write (D1), so the rows arrive through
    * `seedFixtureRows`, the test-only arrange path. */
   const SEEDED: JobRow[] = []
@@ -132,7 +203,7 @@ describe('JobCardDetail — finish estimate', () => {
       st: 'in_progress',
       pr: 'medium',
       stage: 'repair',
-      etaAt: '2026-12-24T12:00:00.000Z',
+      etaAt: ETA_AT,
       etaPaused: false,
     })
 
@@ -142,7 +213,7 @@ describe('JobCardDetail — finish estimate', () => {
     expect(screen.getByText('Est. Completion')).toBeInTheDocument()
     // en-US, `DATE_TIME`; a day the row's own creation stamp can never show, so
     // the match can only be the estimate. Timezone-stable at 12:00Z.
-    expect(screen.getByText(/Dec 24, 2026/)).toBeInTheDocument()
+    expect(screen.getByText(new RegExp(`\\b${ETA_DAY}, ${ETA_YEAR}\\b`))).toBeInTheDocument()
   })
 
   it('says the work is paused instead of a time the server has withdrawn', async () => {
@@ -154,7 +225,7 @@ describe('JobCardDetail — finish estimate', () => {
       st: 'in_progress',
       pr: 'medium',
       stage: 'repair',
-      etaAt: '2026-12-24T12:00:00.000Z',
+      etaAt: ETA_AT,
       etaPaused: true,
     })
 
@@ -165,6 +236,80 @@ describe('JobCardDetail — finish estimate', () => {
     // figure (the board's) and the assignment block's Est. Completion cell.
     expect(screen.getAllByText('Paused')).toHaveLength(2)
     // Neither reader leaks the withdrawn time, with or without its year.
-    expect(screen.queryByText(/Dec 24/)).not.toBeInTheDocument()
+    expect(screen.queryByText(new RegExp(`\\b${ETA_DAY}\\b`))).not.toBeInTheDocument()
+  })
+})
+
+/** 4.1.3 — what the retired `JobDetail` screen held now lives on the card:
+ *  the edit action (`jobcards:e`) and the inspection evidence panel. The
+ *  duplicate screen is gone; these say the capabilities did not go with it. */
+describe('JobCardDetail — edit and inspection evidence', () => {
+  const SEEDED_MEDIA: InspectionMediaRow[] = []
+
+  afterEach(() => {
+    removeFixtureRows(repository.inspectionMedia, (row) => SEEDED_MEDIA.some((s) => s._id === row._id))
+    SEEDED_MEDIA.length = 0
+  })
+
+  it('offers Edit to a role holding jobcards:e and opens the card form', async () => {
+    const user = userEvent.setup()
+    renderWithProviders(<JobCardDetail />, { route: '/job-card-detail', role: 'owner' })
+    await screen.findByRole('heading', { level: 1, name: FIRST.id })
+
+    await user.click(screen.getByRole('button', { name: 'Edit' }))
+    const dialog = await screen.findByRole('dialog')
+    expect(within(dialog).getByText('Edit Job Card')).toBeInTheDocument()
+  })
+
+  it('offers Edit to the technician, and withholds it from parts', async () => {
+    renderWithProviders(<JobCardDetail />, { route: '/job-card-detail', role: 'technician' })
+    await screen.findByRole('heading', { level: 1, name: FIRST.id })
+    expect(screen.getByRole('button', { name: 'Edit' })).toBeInTheDocument()
+
+    cleanup()
+    renderWithProviders(<JobCardDetail />, { route: '/job-card-detail', role: 'parts' })
+    await screen.findByRole('heading', { level: 1, name: FIRST.id })
+    expect(screen.queryByRole('button', { name: 'Edit' })).toBeNull()
+  })
+
+  it('shows the inspection evidence panel with its honest empty state', async () => {
+    renderWithProviders(<JobCardDetail />, { route: '/job-card-detail' })
+    await screen.findByRole('heading', { level: 1, name: FIRST.id })
+
+    expect(screen.getByText('Inspection evidence')).toBeInTheDocument()
+    expect(screen.getByText('No photos or videos were recorded at check-in or inspection.')).toBeInTheDocument()
+  })
+
+  it('lists the card’s own inspection photos with their before/after label', async () => {
+    SEEDED_MEDIA.push(
+      ...seedFixtureRows(repository.inspectionMedia, [
+        {
+          findingId: 'F1',
+          jobCardId: FIRST.id,
+          kind: 'photo',
+          stage: 'before',
+          mimeType: 'image/png',
+          sizeBytes: 2048,
+          annotations: [],
+          uploadedBy: null,
+          url: 'https://example.test/photo.png',
+        } as unknown as InspectionMediaRow,
+      ]),
+    )
+
+    renderWithProviders(<JobCardDetail />, { route: '/job-card-detail' })
+    await screen.findByRole('heading', { level: 1, name: FIRST.id })
+
+    expect(await screen.findByText('Photo · Before')).toBeInTheDocument()
+    expect(screen.getByText(/2 KB/)).toBeInTheDocument()
+  })
+
+  it('carries Edit and the evidence panel onto the phone layout', async () => {
+    setViewportWidth(390)
+    renderWithProviders(<JobCardDetail />, { route: '/job-card-detail', role: 'owner' })
+    await screen.findByRole('heading', { level: 1, name: FIRST.id })
+
+    expect(screen.getByRole('button', { name: 'Edit' })).toBeInTheDocument()
+    expect(screen.getByText('Inspection evidence')).toBeInTheDocument()
   })
 })

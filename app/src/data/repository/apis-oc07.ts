@@ -80,7 +80,9 @@ export interface ImpersonationApi {
   list(query?: { limit?: number; subjectUserId?: string; activeOnly?: boolean }): Promise<{
     rows: ImpersonationRow[]
   }>
-  start(body: { userId: string; reason: string; minutes?: number }): Promise<ImpersonationStarted>
+  /** `expectOrgId`: refuse, before anything is created, when the account is
+   *  not in that tenant. */
+  start(body: { userId: string; reason: string; minutes?: number; expectOrgId?: string }): Promise<ImpersonationStarted>
   end(id: string): Promise<void>
 }
 

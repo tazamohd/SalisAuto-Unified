@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest'
 import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { InternalWarehouse } from '@/screens/inventory/InternalWarehouse'
-import { removeFixtureRows, repository, seedFixtureRows, type PartRow } from '@/data/repository'
+import { repository, type PartRow } from '@/data/repository'
+import { removeFixtureRows, seedFixtureRows } from '@/data/repository/mock'
 import { renderWithProviders } from '../helpers/render'
 
 /** Internal Warehouse (BLK-004) — the screen no longer renders the hardcoded

@@ -1,4 +1,4 @@
-/** Departments — the org-structure directory `server/src/db/schema.ts`'s
+/** Departments — the org-structure directory `server/src/db/schema/tenancy.ts`'s
  *  `departments` table holds (`DATA_MODEL.md` §Departments). Read by
  *  Staff-Directory/HR-Management (`app/src/screens/hr/StaffDirectory.tsx`) to
  *  label an employee's department, and managed from the Departments screen

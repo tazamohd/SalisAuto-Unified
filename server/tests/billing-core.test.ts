@@ -19,6 +19,7 @@ import { loadIntegrationConfig } from '../src/integrations/config'
 import { MockFatoora } from '../src/zatca/mock/fatoora'
 import { withTenant, type Principal } from '../src/db/tenant'
 import { insertUser, presetOrgDecisions, principalId, SEED, startHarness, type Harness } from './harness'
+import { recordBefore } from './stage-records'
 
 let harness: Harness
 let admin: ReturnType<typeof postgres>
@@ -67,6 +68,9 @@ async function payer(opts: { limitHalalas?: number | null; orgId?: string } = {}
   return { partnerId, customerId }
 }
 
+/** A due date no run of this suite passes. */
+const LATER = '2099-12-31'
+
 /** A one-line draft whose total incl. VAT is exactly `grossHalalas`. */
 async function draftFor(opts: { grossHalalas: number; customerId?: string; b2b?: boolean; dueDate?: string }): Promise<string> {
   const split = creditFromGross(opts.grossHalalas)
@@ -78,7 +82,7 @@ async function draftFor(opts: { grossHalalas: number; customerId?: string; b2b?:
     {
       customerName: opts.b2b === false ? 'Walk-in Customer' : 'Gulf Insurance Co',
       ...(opts.customerId ? { customerId: opts.customerId } : {}),
-      dueDate: opts.dueDate ?? '2026-12-31',
+      dueDate: opts.dueDate ?? LATER,
       lines: [{ description: 'Body repair', kind: 'labour', qty: 1, unitPriceHalalas: split!.netHalalas }],
       ...(opts.b2b === false ? {} : { buyerVatNumber: BUYER_VAT, buyerAddress: ADDRESS }),
     },
@@ -95,12 +99,21 @@ async function submit(id: string, body: object = {}, token = owner) {
 }
 
 async function cleared(opts: { grossHalalas: number; customerId?: string; dueDate?: string }): Promise<BillingInvoiceView> {
-  const id = await draftFor(opts)
+  /* No invoice is issued already past due, so an overdue one is issued with a
+   * later date and time is moved past it (as the database owner: a cleared
+   * invoice's date is otherwise final). */
+  const past = opts.dueDate !== undefined && opts.dueDate < new Date().toISOString().slice(0, 10)
+  const id = await draftFor(past ? { ...opts, dueDate: LATER } : opts)
   const res = await submit(id)
   expect(res.statusCode, res.body).toBe(200)
   const view = res.json() as BillingInvoiceView
   expect(view.billingStatus).toBe('cleared')
-  return view
+  if (!past) return view
+  await platformSql(async (q) => {
+    await q`set local session_replication_role = replica`
+    await q`update invoices set due_date = ${opts.dueDate!} where id = ${id}`
+  })
+  return { ...view, dueDate: opts.dueDate! }
 }
 
 beforeAll(async () => {
@@ -144,6 +157,8 @@ describe('ZATCA not configured for the tenant', () => {
 
 describe('onboarding (mock authority)', () => {
   it('onboards the seeded org', async () => {
+    /* The certificate is requested for the registration on record. */
+    await platformSql((q) => q`update organizations set cr_number = '1010010000' where id = ${SEED.orgId}`)
     const csr = await call('POST', '/zatca/onboarding/csr', owner, {
       commonName: 'SalisAuto-EGS-1',
       organizationalUnit: 'Riyadh Main',
@@ -463,9 +478,9 @@ describe('issueForJob (retail)', () => {
   it('makes one B2C draft of the approved, non-rework lines once the card can be released', async () => {
     const manager = await harness.token('manager')
     const customerName = `Billing customer ${ulid()}`
-    const created = await call('POST', '/jobs', owner, { customerName, vehicleLabel: 'Toyota Camry 2022', service: 'repair' })
+    const created = await call('POST', '/jobs', owner, { customerName, vehicleLabel: 'Toyota Camry 2022', vehiclePlate: 'ABJ 1042', service: 'repair' })
     const jobId = (created.json() as { _id: string })._id
-    for (const to of ['inspection', 'estimate']) expect((await call('POST', `/jobs/${jobId}/transition`, owner, { to })).statusCode).toBe(200)
+    for (const to of ['inspection', 'estimate']) expect((await call('POST', `/jobs/${jobId}/transition`, owner, { to, ...(await recordBefore(harness.app, owner, jobId, to)) })).statusCode).toBe(200)
     const estimate = await call('POST', '/estimates', owner, {
       jobCardId: jobId,
       customerName,
@@ -582,7 +597,7 @@ describe('review round: credit caps, settlements, the fix patch and exposure', (
     /* Not a job-card invoice: there is nothing to rebuild from. */
     const rebuild = await call('POST', `/billing/invoices/${id}/fix-and-resubmit`, owner, { patch: { rebuildLines: true }, reason: 'try' })
     expect(rebuild.statusCode, rebuild.body).toBe(422)
-    const fixed = await call('POST', `/billing/invoices/${id}/fix-and-resubmit`, owner, { patch: { notes: 'Address fixed', dueDate: '2027-01-31' }, reason: 'BR-KSA-17' })
+    const fixed = await call('POST', `/billing/invoices/${id}/fix-and-resubmit`, owner, { patch: { notes: 'Address fixed', dueDate: LATER }, reason: 'BR-KSA-17' })
     expect(fixed.statusCode, fixed.body).toBe(200)
     expect(fixed.json()).toMatchObject({ billingStatus: 'cleared', totalHalalas: 115_000 })
   })

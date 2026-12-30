@@ -10,6 +10,7 @@
  *  otherwise — `shell: null` for a screen with no chrome, or a shell component
  *  this domain owns and imports here. */
 import type { DomainScreens } from '../registry'
+import { TechnicianShell } from '@/components/shell/TechnicianShell'
 import { JobCardDetail } from '../workshop/JobCardDetail'
 import { ApprovalInbox } from '../workshop/ApprovalInbox'
 import { DeclinedJobs } from '../workshop/DeclinedJobs'
@@ -41,21 +42,8 @@ import { DiagnosticsObdHub } from '../workshop/DiagnosticsObdHub'
 import { VideoEstimates } from '../workshop/VideoEstimates'
 import { RoutingOptimizer } from '../workshop/RoutingOptimizer'
 import { OemSoftwareSubscriptions } from '../admin/OemSoftwareSubscriptions'
-// ── BLK-013 wave 2 · pack AC ──
-import { ServiceBayDashboard } from '../workshop-ops/ServiceBayDashboard'
-import { ComputerVisionQC } from '../workshop-ops/ComputerVisionQC'
-import { VehicleChecklist } from '../workshop-ops/VehicleChecklist'
-import { DigitalVehicleWalkaround } from '../workshop-ops/DigitalVehicleWalkaround'
-import { ServiceTemplates } from '../workshop-ops/ServiceTemplates'
-import { TireManagement } from '../workshop-ops/TireManagement'
-import { VehicleStorage } from '../workshop-ops/VehicleStorage'
-import { LiveServiceTracking } from '../workshop-ops/LiveServiceTracking'
-import { QualityControl } from '../quality-control/QualityControl'
-// ── CC-10 · workshop floor ──
-import { BlockedWork } from '../workshop-ops/BlockedWork'
-import { ReceptionQueue } from '../workshop-ops/ReceptionQueue'
-import { FloorBoard } from '../workshop-ops/FloorBoard'
 import { BookAppointment } from '../workshop/BookAppointment'
+import { BookingServices } from '../workshop/BookingServices'
 
 export const SCREENS: DomainScreens = {
   JobCardDetail,
@@ -64,8 +52,13 @@ export const SCREENS: DomainScreens = {
   CannedJobs,
   EstimateDetail,
   AppointmentCalendar,
-  TechnicianSchedule,
-  TechnicianKB,
+  /* The technician's own two screens wear the technician's chrome (4.3.3 ·
+   * RT5): the schedule and the knowledge base are workshop screens that the
+   * technician opens from their own workspace, and they used to break out of
+   * the portal shell into the operational one. The shell is role-aware, so the
+   * service advisor who plans the week still gets the operational chrome. */
+  TechnicianSchedule: { component: TechnicianSchedule, shell: TechnicianShell },
+  TechnicianKB: { component: TechnicianKB, shell: TechnicianShell },
   OBDDiagnostics,
   DiagnosticReport,
   WorkshopReports,
@@ -99,28 +92,7 @@ export const SCREENS: DomainScreens = {
   'Video-Estimates': VideoEstimates,
   'Routing-Optimizer': RoutingOptimizer,
   'OEM-Software-Subscriptions': OemSoftwareSubscriptions,
-  // ── BLK-013 wave 2 · pack AC ──
-  // Workshop operations A graduated from the feature kit to real screens
-  // (Loaner-Vehicles above was already mapped; it now reads real data too).
-  'Service-Bay-Dashboard': ServiceBayDashboard,
-  'Computer-Vision-QC': ComputerVisionQC,
-  'Vehicle-Checklist': VehicleChecklist,
-  'Digital-Vehicle-Walkaround': DigitalVehicleWalkaround,
-  'Service-Templates': ServiceTemplates,
-  'Tire-Management': TireManagement,
-  'Vehicle-Storage': VehicleStorage,
-  'Live-Service-Tracking': LiveServiceTracking,
-  // ── BLK-013 wave 2 · pack AH1 ──
-  // Quality-Control graduated from the feature kit to a real screen reading
-  // the quality_control register (jobcards module).
-  'Quality-Control': QualityControl,
-  // ── CC-10 · workshop floor ──
-  // No design or feature-map entry exists for these two, so they are routed
-  // explicitly in routes/index.tsx rather than through SCREENS / SPEC_SCREENS.
-  'Blocked-Work': BlockedWork,
-  'Reception-Queue': ReceptionQueue,
-  // The stage board of every car on the floor, routed the same way.
-  'Floor-Board': FloorBoard,
   // BookAppointment.dc.html — the booking form as a page, routed in FLOOR_ROUTES.
   BookAppointment,
+  'Booking-Services': BookingServices,
 }

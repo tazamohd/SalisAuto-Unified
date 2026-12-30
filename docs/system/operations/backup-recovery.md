@@ -53,9 +53,11 @@ Records are never physically removed from the database. The `deleted_at` timesta
 | Environment | Method          | Frequency      | Retention       |
 |-------------|-----------------|----------------|-----------------|
 | Production  | WAL archiving   | Continuous     | 30 days         |
-| Production  | Full `pg_dump`  | Daily          | 90 days         |
+| Production  | Full `pg_dump`  | Daily          | 30 days         |
 | Staging     | Full `pg_dump`  | Weekly         | 14 days         |
 | Development | PGlite (local)  | Not backed up  | Developer local  |
+
+The 30 days for the daily dump is the owner's decision of 26 December 2026 (`project-control/DECISIONS.md`, D-160).
 
 ### 3.3 Multi-Tenant Considerations
 

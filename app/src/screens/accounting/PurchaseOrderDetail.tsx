@@ -18,26 +18,33 @@
  *
  *  The screen is the finance lane's read of a procurement document: the
  *  accountant may open an order (`procurement:v`), and the order it sits
- *  behind is the one a bill clears. Raising, approving and receiving an order
- *  stay where they are — the procurement screen owns them. */
+ *  behind is the one a bill clears. Raising and approving an order stay on the
+ *  procurement screen; receiving opens the goods receipt, for a role that may
+ *  receive and an order that can be received against. */
 import { useQuery } from '@tanstack/react-query'
-import { Link, useSearchParams } from 'react-router'
+import { Link, useNavigate, useSearchParams } from 'react-router'
 import type { ReactNode } from 'react'
 import { Badge } from '@/components/ui/Badge'
+import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 import { DataTable, EmptyState, type Column } from '@/components/ui/DataTable'
+import { Icon } from '@/components/ui/Icon'
 import { Money } from '@/components/ui/Money'
 import { ErrorState, Loading } from '@/components/ui/States'
 import { DetailPage, type DetailSection, type DetailStat } from '@/components/shell/DetailPage'
 import { MobileCardHeader, MobileCardRow } from '@/components/shell/MobileShell'
 import { usePreferences } from '@/providers/PreferencesProvider'
+import { useSession } from '@/providers/SessionProvider'
 import { useRecord } from '@/data/useCollection'
+import { DeliveryBranch } from '@/components/ui/RecordLabel'
+import { useIsMobile } from '@/lib/useMediaQuery'
 import {
   isLive,
   procurement,
   type PurchaseOrderLineRow,
   type PurchaseOrderRow,
 } from '@/data/repository'
+import { mayReceiveGoods, goodsReceiptPath } from '@/screens/network/receivable'
 import { JournalItemsPanel } from './journal-items-panel'
 
 /** The order's status, as a pill. Odoo words these differently; ours are the
@@ -74,10 +81,13 @@ function useOrderLines(order: PurchaseOrderRow | undefined) {
 
 export function PurchaseOrderDetail() {
   const { t, rtl } = usePreferences()
+  const isMobile = useIsMobile()
+  const navigate = useNavigate()
+  const { can } = useSession()
   const [params] = useSearchParams()
   const orderId = params.get('id')
 
-  const record = useRecord('purchaseOrders', orderId)
+  const record = useRecord('purchaseOrders', orderId, { orFirst: !isLive })
   const order = record.data
   const lines = useOrderLines(order)
 
@@ -98,8 +108,10 @@ export function PurchaseOrderDetail() {
       <Card className="p-6">
         <EmptyState
           icon="FileQuestion"
-          title={t('Purchase order not found')}
-          description={t('It may have been deleted, or the link is out of date.')}
+          title={t(orderId ? 'Purchase order not found' : 'No purchase order chosen')}
+          description={t(
+            orderId ? 'It may have been deleted, or the link is out of date.' : 'Open one from the list of purchase orders.',
+          )}
           action={
             <Link to="/purchase-orders" className="font-action text-[13px] font-medium">
               {t('Purchase Orders')}
@@ -139,7 +151,7 @@ export function PurchaseOrderDetail() {
       ),
     },
     {
-      header: 'Ordered',
+      header: 'Ordered qty',
       cell: (line) => (
         <span className="font-mono text-[13px] text-body" dir="ltr">
           {line.qty}
@@ -196,7 +208,15 @@ export function PurchaseOrderDetail() {
               rows={orderLines}
               rowKey={(line) => line._id}
               footer={
-                <div className="flex flex-wrap items-center justify-end gap-6">
+                /* Under the cards on a phone the totals stack, one full-width
+                 * line each, so the figures line up at the inline end. */
+                <div
+                  className={
+                    isMobile
+                      ? 'flex flex-col gap-2 rounded-lg border border-border bg-card p-4'
+                      : 'flex flex-wrap items-center justify-end gap-6'
+                  }
+                >
                   <div className="flex items-center justify-between gap-3 text-[13px]">
                     <span className="text-muted">{t('Untaxed Amount')}</span>
                     <Money sar={order.subtotalHalalas / 100} className="font-semibold text-heading" />
@@ -224,7 +244,7 @@ export function PurchaseOrderDetail() {
                       {line.partSku ?? '—'}
                     </span>
                   </MobileCardRow>
-                  <MobileCardRow label={t('Ordered')}>
+                  <MobileCardRow label={t('Ordered qty')}>
                     <span className="font-mono" dir="ltr">
                       {line.qty}
                     </span>
@@ -260,7 +280,7 @@ export function PurchaseOrderDetail() {
       span: 'full',
       children: (
         <div className="flex flex-col gap-4">
-          <dl className="grid grid-cols-1 gap-3 md:grid-cols-3">
+          <dl className={isMobile ? 'grid grid-cols-2 gap-3' : 'grid grid-cols-1 gap-3 md:grid-cols-3'}>
             <Fact label={t('Supplier')} value={order.supplierName} />
             <Fact label={t('Requisition')} value={order.requisitionId ?? '—'} code />
             <Fact label={t('Expected date')} value={order.expectedAt ? order.expectedAt.slice(0, 10) : '—'} code />
@@ -269,18 +289,7 @@ export function PurchaseOrderDetail() {
             <Fact label={t('Received on')} value={order.receivedAt ? order.receivedAt.slice(0, 10) : '—'} code />
           </dl>
           <div className="flex flex-col gap-1">
-            <p className="text-[11px] font-semibold uppercase tracking-[.04em] text-muted">
-              {t('Deliver To')}
-            </p>
-            <p className="text-[13px] text-body">
-              {order.branchId ? (
-                <span className="font-mono" dir="ltr">
-                  {order.branchId}
-                </span>
-              ) : (
-                t('The order is not assigned to a branch.')
-              )}
-            </p>
+            <DeliveryBranch id={order.branchId} />
             <p className="text-[11px] text-muted">
               {t(
                 'The branch is the workshop the goods are delivered to. The order records the branch it belongs to; it holds no delivery address of its own.',
@@ -309,6 +318,14 @@ export function PurchaseOrderDetail() {
         { icon: 'Calendar', label: t('Expected date'), value: order.expectedAt ? order.expectedAt.slice(0, 10) : '—', code: true },
       ]}
       summary={stats}
+      actions={
+        mayReceiveGoods(order.status, can) ? (
+          <Button onClick={() => navigate(goodsReceiptPath(order.code))}>
+            <Icon name="PackageCheck" size={16} />
+            {t('Receive goods')}
+          </Button>
+        ) : undefined
+      }
       tabs={[
         { id: 'products', label: 'Products', icon: 'Package' },
         { id: 'journal', label: 'Journal Items', icon: 'BookOpen' },

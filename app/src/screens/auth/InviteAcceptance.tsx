@@ -4,42 +4,77 @@ import { Icon } from '@/components/ui/Icon'
 import { Input } from '@/components/ui/Input'
 import { Button } from '@/components/ui/Button'
 import { useToast } from '@/components/ui/Toast'
+import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { AuthLayout } from '@/components/shell/AuthLayout'
 import { usePreferences } from '@/providers/PreferencesProvider'
+import { isRoleId, roleMeta } from '@/data/rbac'
 import { useIsMobile } from '@/lib/useMediaQuery'
-import { API_URL, isLive } from '@/data/repository'
+import { RepositoryError, isLive } from '@/data/repository'
+import { apiCall } from '@/data/api-call'
 
 /** The server's `MIN_PASSWORD_LENGTH` (`server/src/auth/password.ts`). */
 const MIN_PASSWORD_LENGTH = 12
 
+/** The server's one refusal for a link that is spent, tampered with or past
+ *  its expiry (`acceptInvite`, `server/src/auth/service.ts`). Matched by
+ *  value so the screen can show its own translated explanation and the way
+ *  back to sign-in, instead of the server's English sentence under the form. */
+const INVALID_INVITE = 'That invite link is invalid or has expired.'
+
+/** The account an invitation opens, as the server states it — the contract's
+ *  `inviteMembership` (`packages/contract/src/entities/auth.ts`): the display
+ *  name of the organization and the role the administrator assigned, both
+ *  read off the account's own row. Nothing else about the organization is
+ *  sent, by design. The Arabic name is null when none is recorded. */
+interface InviteMembership {
+  organizationName: string
+  organizationNameAr: string | null
+  role: string
+}
+
 interface InvitePreview {
   name: string
   email: string
+  membership?: InviteMembership
 }
 
+/** What a successful acceptance answers: the acknowledgement and the
+ *  membership it wrote, read back off the activated account. */
+interface InviteAcceptance {
+  message: string
+  membership?: InviteMembership
+}
+
+/** The invite behind a link, or null when the server says the link is bad.
+ *  Throws when there was no answer to read. Public, like every call here: the
+ *  token in the link is the whole credential, so no session goes with it. */
 async function fetchInvite(token: string): Promise<InvitePreview | null> {
-  const response = await fetch(`${API_URL.replace(/\/$/, '')}/auth/invite/${encodeURIComponent(token)}`, {
-    headers: { accept: 'application/json' },
-  })
-  if (!response.ok) return null
-  return (await response.json()) as InvitePreview
+  try {
+    return await apiCall<InvitePreview>('GET', `auth/invite/${encodeURIComponent(token)}`, { anonymous: true })
+  } catch (error) {
+    if (error instanceof RepositoryError && error.status) return null
+    throw error
+  }
 }
 
-async function acceptInvite(token: string, password: string): Promise<{ ok: true } | { ok: false; message: string }> {
-  const response = await fetch(
-    `${API_URL.replace(/\/$/, '')}/auth/invite/${encodeURIComponent(token)}/accept`,
-    {
-      method: 'POST',
-      headers: { accept: 'application/json', 'content-type': 'application/json' },
-      body: JSON.stringify({ password }),
-    },
-  )
-  const text = await response.text()
-  const body = text ? (JSON.parse(text) as { error?: { message?: string }; message?: string }) : null
-  if (!response.ok) {
-    return { ok: false, message: body?.error?.message ?? 'That invite link is invalid or has expired.' }
+async function acceptInvite(
+  token: string,
+  password: string,
+): Promise<{ ok: true; membership?: InviteMembership } | { ok: false; message: string; invalid: boolean }> {
+  try {
+    const body = await apiCall<InviteAcceptance | null>('POST', `auth/invite/${encodeURIComponent(token)}/accept`, {
+      body: { password },
+      anonymous: true,
+      fallbackMessage: INVALID_INVITE,
+    })
+    return { ok: true, membership: body?.membership }
+  } catch (error) {
+    if (error instanceof RepositoryError && error.status) {
+      const message = error.message || INVALID_INVITE
+      return { ok: false, message, invalid: message === INVALID_INVITE }
+    }
+    throw error
   }
-  return { ok: true }
 }
 
 /** Accept an invite to a staff account created by `POST /admin/staff` (Phase
@@ -52,7 +87,7 @@ async function acceptInvite(token: string, password: string): Promise<{ ok: true
  *  (`app/src/data/generated/screens.ts`) with no dynamic segment; changing
  *  that is a design-bundle edit, not something this screen should carry. */
 export function InviteAcceptance() {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const isMobile = useIsMobile()
   const toast = useToast()
   const navigate = useNavigate()
@@ -62,11 +97,20 @@ export function InviteAcceptance() {
   const [preview, setPreview] = useState<InvitePreview | null>(null)
   const [loading, setLoading] = useState(isLive && Boolean(token))
   const [invalid, setInvalid] = useState(!token)
+  /* The invite could not be fetched at all (network down, unreadable answer).
+   * Distinct from `invalid`: the server never said the link was bad, so the
+   * honest offer is to try again, not to ask for a new invite. */
+  const [loadFailed, setLoadFailed] = useState(false)
+  const [attempt, setAttempt] = useState(0)
   const [password, setPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   const [accepted, setAccepted] = useState(false)
+  /* The membership the acceptance wrote, exactly as the server read it back
+   * off the activated account. Until the server answers there is none, and
+   * the confirmation below shows only what this holds. */
+  const [acceptedMembership, setAcceptedMembership] = useState<InviteMembership | null>(null)
 
   useEffect(() => {
     if (!isLive || !token) return
@@ -78,7 +122,7 @@ export function InviteAcceptance() {
         else setPreview(result)
       })
       .catch(() => {
-        if (!cancelled) setInvalid(true)
+        if (!cancelled) setLoadFailed(true)
       })
       .finally(() => {
         if (!cancelled) setLoading(false)
@@ -86,7 +130,17 @@ export function InviteAcceptance() {
     return () => {
       cancelled = true
     }
-  }, [token])
+  }, [token, attempt])
+
+  /* The organization's display name in the reader's language: the Arabic
+   * name where one is recorded and the session is Arabic, and the Latin name
+   * otherwise — never a translation the screen makes up. */
+  const organizationName = (membership: InviteMembership) =>
+    rtl && membership.organizationNameAr ? membership.organizationNameAr : membership.organizationName
+  /* The role from the catalogue, so it reads the same here as it does on the
+   * role screen after sign-in. A role the catalogue does not list is shown
+   * by its id rather than as "unknown". */
+  const roleLabel = (role: string) => (isRoleId(role) ? (rtl ? roleMeta(role).ar : roleMeta(role).label) : role)
 
   const submit = async (event: FormEvent) => {
     event.preventDefault()
@@ -107,9 +161,18 @@ export function InviteAcceptance() {
     try {
       const result = await acceptInvite(token, password)
       if (!result.ok) {
+        /* A link the server will no longer accept — spent by an earlier
+         * acceptance, tampered with, or past its expiry — is the invalid
+         * invitation state, not a form error: nothing submitted again will
+         * change that, and that state says what to do next. */
+        if (result.invalid) {
+          setInvalid(true)
+          return
+        }
         setError(result.message)
         return
       }
+      setAcceptedMembership(result.membership ?? null)
       setAccepted(true)
       toast.show({ title: t('Your password has been set') })
     } catch {
@@ -120,6 +183,23 @@ export function InviteAcceptance() {
   }
 
   const cardClass = `rounded-2xl border border-border bg-card text-center shadow-lg ${isMobile ? 'p-4' : 'p-6'}`
+  /* The two facts of a membership, as labelled rows: the label is translated
+   * and the value is the organization's or the catalogue's own, so the pair
+   * reads correctly in either word order. */
+  const membershipRows = (membership: InviteMembership, testId: string) => (
+    <dl
+      className={`mx-auto grid w-fit grid-cols-[auto_1fr] gap-x-3 gap-y-1.5 text-start font-action text-sm ${isMobile ? 'mt-3' : 'mt-4'}`}
+    >
+      <dt className="text-muted">{t('Organization')}</dt>
+      <dd data-testid={`${testId}-organization`} className="font-semibold text-heading">
+        {organizationName(membership)}
+      </dd>
+      <dt className="text-muted">{t('Role')}</dt>
+      <dd data-testid={`${testId}-role`} className="font-semibold text-heading">
+        {roleLabel(membership.role)}
+      </dd>
+    </dl>
+  )
 
   if (!isLive) {
     /* No server to validate a token against in a fixture build. Consistent
@@ -150,12 +230,21 @@ export function InviteAcceptance() {
   if (accepted) {
     return (
       <AuthLayout className={isMobile ? 'mx-auto max-w-full' : 'mx-auto max-w-[420px]'}>
-        <div className={cardClass}>
+        <div className={cardClass} role="status">
           <span className="mx-auto mb-3.5 flex h-14 w-14 items-center justify-center rounded-full bg-salis-gradient text-xl font-bold text-white">
             <Icon name="CheckCircle" size={22} />
           </span>
           <h2 className="font-display text-lg font-bold text-heading">{t('Password set')}</h2>
-          <p className="mt-2 mb-5 font-action text-sm text-muted">
+          {acceptedMembership ? (
+            <>
+              {/* The membership the acceptance wrote: the organization the
+               * account joined and the role it holds, exactly as the server
+               * read them back — never the preview's copy of them. */}
+              <p className="mt-2 font-action text-sm text-muted">{t('You have joined')}</p>
+              {membershipRows(acceptedMembership, 'accepted')}
+            </>
+          ) : null}
+          <p className="mt-4 mb-5 font-action text-sm text-muted">
             {t('Sign in with your new password to continue.')}
           </p>
           <Button size="md" className="w-full" onClick={() => navigate('/login')}>
@@ -170,29 +259,49 @@ export function InviteAcceptance() {
     return (
       <AuthLayout className={isMobile ? 'mx-auto max-w-full' : 'mx-auto max-w-[420px]'}>
         <div className={cardClass}>
-          <p className="font-action text-sm text-muted">{t('Loading invitation...')}</p>
+          <Loading label={t('Loading invitation...')} rows={2} />
+        </div>
+      </AuthLayout>
+    )
+  }
+
+  if (loadFailed) {
+    return (
+      <AuthLayout className={isMobile ? 'mx-auto max-w-full' : 'mx-auto max-w-[420px]'}>
+        <div className={cardClass}>
+          <ErrorState
+            title={t("Couldn't load this invitation")}
+            description={t('The server could not be reached. Your invite is unchanged — try again in a moment.')}
+            onRetry={() => {
+              setLoadFailed(false)
+              setLoading(true)
+              setAttempt((n) => n + 1)
+            }}
+          />
         </div>
       </AuthLayout>
     )
   }
 
   if (invalid || !preview) {
+    /* The empty answer of this read: the server knows no live invite for the
+     * token (or there is no token at all). */
     return (
       <AuthLayout className={isMobile ? 'mx-auto max-w-full' : 'mx-auto max-w-[420px]'}>
         <div className={cardClass}>
-          <span className="mx-auto mb-3.5 flex h-14 w-14 items-center justify-center rounded-full bg-tint-orange text-salis-orange-ink">
-            <Icon name="AlertTriangle" size={22} />
-          </span>
-          <h2 className="font-display text-lg font-bold text-heading">{t('Invalid invitation')}</h2>
-          <p className="mt-2 mb-5 font-action text-sm text-muted">
-            {t('That invite link is invalid or has expired. Ask whoever invited you to send a new one.')}
-          </p>
-          <Link
-            to="/login"
-            className="inline-flex h-11 w-full items-center justify-center rounded border border-border bg-transparent font-action text-sm font-medium text-body no-underline hover:no-underline"
-          >
-            {t('Back to Sign In')}
-          </Link>
+          <EmptyState
+            icon="AlertTriangle"
+            title={t('Invalid invitation')}
+            description={t('That invite link is invalid or has expired. Ask whoever invited you to send a new one.')}
+            action={
+              <Link
+                to="/login"
+                className="inline-flex h-11 w-full items-center justify-center rounded border border-border bg-transparent px-4 font-action text-sm font-medium text-body no-underline hover:no-underline"
+              >
+                {t('Back to Sign In')}
+              </Link>
+            }
+          />
         </div>
       </AuthLayout>
     )
@@ -208,12 +317,17 @@ export function InviteAcceptance() {
         <h2 className={`font-display font-bold text-heading ${isMobile ? 'text-base' : 'text-lg'}`}>
           {t('Set your password')}
         </h2>
-        <p className="mt-2 mb-5 font-action text-sm text-muted">
+        <p className="mt-2 font-action text-sm text-muted">
           {t("You've been invited as")}{' '}
           <span className="font-semibold text-heading">{preview.name}</span> ({preview.email})
         </p>
+        {/* Where this invite lands the reader — the organization and the
+         * assigned role, from the server — so the password is set knowing
+         * both. Absent only when the server sent none; nothing is invented
+         * in its place. */}
+        {preview.membership ? membershipRows(preview.membership, 'invite') : null}
 
-        <div className="flex flex-col gap-3 text-start">
+        <div className="mt-5 flex flex-col gap-3 text-start">
           <Input
             type="password"
             inputSize="lg"

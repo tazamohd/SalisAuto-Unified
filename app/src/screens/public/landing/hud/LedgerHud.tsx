@@ -9,7 +9,7 @@ import type { LedgerData } from '../landingData'
  *  15%) rather than the 2030 study's own larger invoice, so the site keeps
  *  telling one story about its sample invoice. The ceilings are the real
  *  configured ones — the same numbers `CommandDeck`'s `roles` command prints
- *  for all fourteen roles — shown for four of them, and still marked as a
+ *  for all sixteen roles — shown for four of them, and still marked as a
  *  sample screen rather than a published price list. */
 function ledgerData(t: T): LedgerData {
   return {
@@ -136,7 +136,7 @@ export function LedgerHud({ t }: { t: T }) {
           <span className="tag">{t('04 — Who may approve what')}</span>
           <h2 id="roles-h">{t('A ceiling no role can cross')}</h2>
           <p>
-            {t('Fourteen roles across thirty-eight permission modules, and an approval ceiling in SAR on each one. The ceiling is checked on the server, against the role on the session — not hidden in the interface and hoped for. A role that may approve nothing is not a lesser role; it is a boundary.')}
+            {t('Sixteen roles across forty-three permission modules, and an approval ceiling in SAR on each one. The ceiling is checked on the server, against the role on the session — not hidden in the interface and hoped for. A role that may approve nothing is not a lesser role; it is a boundary.')}
           </p>
         </div>
         <div className="dlist rise">
@@ -157,7 +157,7 @@ export function LedgerHud({ t }: { t: T }) {
           ))}
         </div>
         <p className="fine-note rise">
-          {t('SAMPLE DATA')} — {t('Four of the fourteen roles. Type')} <b>roles</b> {t('in the command deck below for all of them.')}
+          {t('SAMPLE DATA')} — {t('Four of the sixteen roles. Type')} <b translate="no">roles</b> {t('in the command deck below for all of them.')}
         </p>
       </section>
     </>

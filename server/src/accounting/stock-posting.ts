@@ -15,6 +15,7 @@
  */
 import type { MovementType } from '@salis/contract'
 import { STOCK_ACCOUNT, stockMovementPosting } from '@salis/contract/rules'
+import { orgDay } from '../db/org-timezone'
 import type { Principal, Tx } from '../db/tenant'
 import { ensureBaseChart } from './chart'
 import { postOnce } from './posting'
@@ -105,7 +106,8 @@ export async function postStockMovement(
     partSku: string
     /** The document the movement came against, if it named one. */
     ref: string | null
-    /** The day the entry belongs to. Defaults to today. */
+    /** The day the entry belongs to. Defaults to today in the organization's
+     *  own zone. */
     entryDate?: string
   },
 ): Promise<StockPostingResult> {
@@ -125,7 +127,7 @@ export async function postStockMovement(
   await ensureBaseChart(tx, principal)
 
   const entryId = await postOnce(tx, principal, {
-    entryDate: args.entryDate ?? new Date().toISOString().slice(0, 10),
+    entryDate: args.entryDate ?? (await orgDay(tx, principal.orgId)),
     ref: args.ref,
     narration: `Stock ${args.type} — ${args.partSku} × ${args.qty}`,
     journal: STOCK_POSTING_JOURNAL,

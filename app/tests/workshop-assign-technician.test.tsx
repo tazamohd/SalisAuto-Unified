@@ -57,6 +57,8 @@ vi.mock('@/screens/workshop/api', async (importOriginal) => {
     assignJob: h.assignJob,
     fetchExpectedDuration: h.fetchExpectedDuration,
     fetchJobAssignment: async () => ({ offer: null }),
+    fetchWorkLines: async () => ({ rows: [] }),
+    fetchIssuedParts: async () => ({ jobCardId: JOB._id, jobCode: JOB.id, rows: [] }),
   }
 })
 
@@ -109,11 +111,18 @@ describe('Assign technician on the job card', () => {
     expect(h.fetchExpectedDuration).not.toHaveBeenCalled()
   })
 
-  // The static matrix gives the technician role jobcards:e, so the server lets
-  // a technician assign unless the garage's own list (D-094) leaves them off.
-  it('is hidden for a technician when the garage has not put that role on its assign list', async () => {
-    h.fetchExpectedDuration.mockResolvedValue(advice({ mayAssign: false, allowedRoles: ['manager'] }))
+  // A technician holds jobcards:e for their own work, not for handing a job to
+  // someone: hidden even while the garage's own list (D-094) is unset.
+  it('is hidden for a technician whatever the garage list says, and never asks the server for advice', async () => {
     show('technician')
+    await screen.findByRole('navigation', { name: 'Breadcrumb' })
+    expect(screen.queryByRole('heading', { name: 'Assign technician' })).not.toBeInTheDocument()
+    expect(h.fetchExpectedDuration).not.toHaveBeenCalled()
+  })
+
+  it('is hidden for a manager the garage has left off its assign list', async () => {
+    h.fetchExpectedDuration.mockResolvedValue(advice({ mayAssign: false, allowedRoles: ['owner'] }))
+    show('manager')
     await waitFor(() => expect(h.fetchExpectedDuration).toHaveBeenCalled())
     await screen.findByRole('navigation', { name: 'Breadcrumb' })
     await waitFor(() =>

@@ -86,7 +86,7 @@ import { applyTenantContext, systemPrincipal, type Principal, type Tx } from '..
 import { ApiError } from '../../http/errors'
 import type { RequestMeta } from '../../http/context'
 import { requireDifferentApprover } from '../../security/permissions'
-import { iso } from '../../routes/portal'
+import { iso } from '../../modules/portal/portal.service'
 import { createSupplement, createVersion, reworkTargetVersion, versionsWithBase } from '../jobcore/versions'
 
 type LineRow = typeof jobPartRequests.$inferSelect
@@ -97,9 +97,8 @@ type Meta = Partial<RequestMeta>
 /** The org decision that holds the parts markup, in basis points. No default. */
 export const PARTS_MARKUP_KEY = 'inventory.partsMarkupBps' as const
 
-/** The stock / reservation writers live with the inventory routes; the flow
- *  takes them as a dependency so this service imports no route module that
- *  imports it back. */
+/** The stock / reservation writers are the inventory module's
+ *  (`stock-ops.ts` binds them to a request). */
 export interface StockOps {
   hold(ref: string, qty: number, action: 'reserve' | 'release', why: { ref: string; reason: string }): Promise<void>
   move(
@@ -140,6 +139,18 @@ async function lockRequest(tx: Tx, id: string): Promise<RequestRow> {
     .for('update')
   if (!row) throw missing('requestNotFound')
   return row
+}
+
+/** The parts desk's requests for one job card, oldest first. */
+export async function listPartsRequestsOfJob(tx: Tx, jobCardId: string): Promise<PartsRequest[]> {
+  const rows = await tx
+    .select({ id: partsRequests.id })
+    .from(partsRequests)
+    .where(and(eq(partsRequests.jobCardId, jobCardId), isNull(partsRequests.deletedAt)))
+    .orderBy(asc(partsRequests.createdAt), asc(partsRequests.id))
+  const out: PartsRequest[] = []
+  for (const row of rows) out.push(await loadPartsRequest(tx, row.id))
+  return out
 }
 
 async function linesOf(tx: Tx, requestId: string): Promise<LineRow[]> {
@@ -1102,7 +1113,7 @@ export async function recordGoodsReceipt(
   order: { id: string; supplierId: string | null; branchId: string | null },
   received: readonly ReceivedLine[],
   extra: { photoRefs: readonly string[]; note: string | null },
-  stock: StockOps,
+  stock: Pick<StockOps, 'hold'>,
 ): Promise<GoodsReceipt> {
   const code = await nextDocumentCode(tx, 'GRN', { yearly: true })
   await tx.insert(goodsReceipts).values({

@@ -77,7 +77,7 @@ worse outcome than one that is still down.
 |-------------|-------|
 | Recovery objectives defined | Yes |
 | Risk scenarios documented | Yes |
-| Backup schedule defined | Yes — but retention is contradictory between two documents |
+| Backup schedule defined | Yes — daily dump kept 30 days (owner decision, 26 December 2026) |
 | Restore procedure documented | Yes |
 | **Restore drill executed and recorded** | **No** |
 | **RTO demonstrated** | **No** |

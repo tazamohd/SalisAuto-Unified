@@ -70,8 +70,10 @@ describe('POST /vin/decode', () => {
     const before = await summary(advisor)
     const response = await http.post('/vin/decode', advisor, { vin: HONDA.toLowerCase() })
     expect(response.statusCode, response.body).toBe(201)
-    const body = response.json() as { log: Record<string, unknown>; decode: Record<string, unknown> }
+    const body = response.json() as { log: Record<string, unknown>; decode: Record<string, unknown>; service: unknown }
     expect(body.decode).toMatchObject({ vin: HONDA, valid: true, make: 'Honda', modelYear: 2003, matched: true })
+    /* The default deployment selects no VIN service: nothing was sent out. */
+    expect(body.service).toEqual({ state: 'unconfigured' })
     expect(body.log).toMatchObject({ vin: HONDA, valid: true, matched: true, make: 'Honda', checkDigit: 'valid', vehicleId: null })
 
     const after = await summary(advisor)

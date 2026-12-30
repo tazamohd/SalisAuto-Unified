@@ -12,6 +12,7 @@ import { sql } from 'drizzle-orm'
 import { ulid } from 'ulid'
 import { QC_ITEM_KEYS, type EstimateVersion, type JobReleaseGate, type QcItemKey } from '@salis/contract'
 import { insertUser, presetOrgDecisions, principalId, startHarness, SEED, type Harness } from './harness'
+import { recordBefore } from './stage-records'
 import { withTenant, type Principal } from '../src/db/tenant'
 import { channelOf } from '../src/routes/estimate-versions'
 import { registerPayerStrategy, retailPayerStrategy, unregisterPayerStrategy } from '../src/services/jobcore'
@@ -38,7 +39,10 @@ function send(method: Method, url: string, token: string | null, body?: unknown)
   })
 }
 
-const move = (jobId: string, to: string, token = owner) => send('POST', `/jobs/${jobId}/transition`, token, { to })
+/** Records what the stage gates ask for first: the check-in intake, then the
+ *  inspection. */
+const move = async (jobId: string, to: string, token = owner) =>
+  send('POST', `/jobs/${jobId}/transition`, token, { to, ...(await recordBefore(harness.app, owner, jobId, to)) })
 
 async function platformSql<T>(fn: (q: postgres.TransactionSql) => Promise<T>): Promise<T> {
   return admin.begin(async (q) => {
@@ -51,7 +55,7 @@ const sar = (n: number) => Math.round(n * 100)
 
 async function cardAtEstimate(): Promise<{ jobId: string; estimateId: string; estimateCode: string }> {
   const customerName = `Wave1 customer ${ulid()}`
-  const created = await send('POST', '/jobs', owner, { customerName, vehicleLabel: 'Toyota Camry 2022', service: 'repair' })
+  const created = await send('POST', '/jobs', owner, { customerName, vehicleLabel: 'Toyota Camry 2022', vehiclePlate: 'ABJ 1042', service: 'repair' })
   expect(created.statusCode, created.body).toBe(201)
   const jobId = (created.json() as { _id: string })._id
   expect((await move(jobId, 'inspection')).statusCode).toBe(200)
@@ -591,7 +595,7 @@ describe('cross-tenant access to every new route', () => {
     expect(((await send('GET', `/jobs/${jobId}/qc-rounds`, owner)).json() as { rows: unknown[] }).rows).toHaveLength(0)
 
     // foreign partner is not a payer here, and this tenant's partner is not visible to the other
-    const otherJob = await send('POST', '/jobs', other, { customerName: 'Other tenant', vehicleLabel: 'Kia Rio', service: 'repair' })
+    const otherJob = await send('POST', '/jobs', other, { customerName: 'Other tenant', vehicleLabel: 'Kia Rio', vehiclePlate: 'ABJ 1042', service: 'repair' })
     if (otherJob.statusCode === 201) {
       const foreign = await send('PUT', `/jobs/${(otherJob.json() as { _id: string })._id}/payer`, other, { payerType: 'fleet', payerPartnerId: partnerId })
       expect(foreign.statusCode, foreign.body).toBe(404)

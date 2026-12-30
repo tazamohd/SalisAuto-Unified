@@ -32,7 +32,7 @@ const BARE: CheckInFacts = {
   actorMayApprove: false,
 }
 
-describe('a garage with no policy set', () => {
+describe('a garage with no policy set — checkCheckInPolicy', () => {
   it('lets the vehicle through with nothing recorded', () => {
     expect(checkCheckInPolicy(OFF, BARE)).toBeNull()
   })

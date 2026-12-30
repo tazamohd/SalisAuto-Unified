@@ -85,7 +85,7 @@ async function issuedInvoiceFor(card: Card, billed = true): Promise<string> {
     jobCardId: card.jobId,
     ...(billed ? { customerId: card.customerId } : {}),
     customerName: card.customerName,
-    dueDate: '2026-12-31',
+    dueDate: '2031-12-31',
     lines: [LINE],
   })
   expect(created.statusCode, created.body).toBe(201)
@@ -174,7 +174,7 @@ describe('the gate pass on account (D1)', () => {
     const mainInvoice = await send('POST', '/invoices', owner, {
       customerId: card.customerId,
       customerName: card.customerName,
-      dueDate: '2026-12-31',
+      dueDate: '2031-12-31',
       lines: [LINE],
     })
     expect(mainInvoice.statusCode, mainInvoice.body).toBe(201)
@@ -184,7 +184,7 @@ describe('the gate pass on account (D1)', () => {
       jobCardId: card.jobId,
       customerId: card.customerId,
       customerName: card.customerName,
-      dueDate: '2026-12-31',
+      dueDate: '2031-12-31',
       lines: [LINE],
     })
     expect(created.statusCode, created.body).toBe(201)

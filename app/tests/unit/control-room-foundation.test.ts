@@ -1,7 +1,7 @@
 /** The Control Room's foundation: its nav table and its demo store.
  *
  *  The nav table is what every Control Room screen agent extends, so its
- *  invariants are pinned here: twenty destinations in five groups, unique
+ *  invariants are pinned here: twenty-two destinations in five groups, unique
  *  screen names and routes, links only to routed screens. The demo store is
  *  what the demo build shows; each action must be undone exactly, because the
  *  toast offers «تراجع» on every one of them.
@@ -27,8 +27,10 @@ const NOW = new Date('2026-11-12T10:00:00+03:00')
 const demo = () => createDemoControlRoomApi(() => seedControlRoom(NOW))
 
 describe('Control Room nav table', () => {
-  it('lists twenty destinations in the five design groups', () => {
-    expect(CR_DESTINATIONS).toHaveLength(20)
+  it('lists twenty-two destinations in the five design groups', () => {
+    /* The Control Room canvas's twenty, plus support sessions and the audit
+     * log from the Control Center E2E canvas. */
+    expect(CR_DESTINATIONS).toHaveLength(22)
     expect(CR_GROUPS.map((g) => g.key)).toEqual(['ops', 'support', 'health', 'business', 'team'])
     for (const group of CR_GROUPS) {
       expect(CR_DESTINATIONS.some((d) => d.group === group.key)).toBe(true)
@@ -36,8 +38,8 @@ describe('Control Room nav table', () => {
   })
 
   it('gives every destination a unique screen name, a unique route and both languages', () => {
-    expect(new Set(CR_DESTINATIONS.map((d) => d.screen)).size).toBe(20)
-    expect(new Set(CR_DESTINATIONS.map((d) => d.route)).size).toBe(20)
+    expect(new Set(CR_DESTINATIONS.map((d) => d.screen)).size).toBe(22)
+    expect(new Set(CR_DESTINATIONS.map((d) => d.route)).size).toBe(22)
     for (const d of CR_DESTINATIONS) {
       expect(d.route.startsWith('/control-room')).toBe(true)
       expect(d.en.length).toBeGreaterThan(0)

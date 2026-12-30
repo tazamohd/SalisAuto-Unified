@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { cn } from '@/lib/cn'
 import { usePreferences } from '@/providers/PreferencesProvider'
-import { fromHalalas, toHalalas } from '@/screens/finance/money'
+import { fromHalalas, toHalalas } from '@/lib/money'
 import { BiLabel } from './BiLabel'
 import { Money } from './Money'
 import { StatusChip, type StatusVariant } from './StatusChip'

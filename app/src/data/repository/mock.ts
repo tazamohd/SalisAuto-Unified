@@ -20,7 +20,10 @@ import type {
   WasteDisposalRow,
 } from '../compliance-types'
 import { type Collection, type EntityMeta, type Query, RepositoryError } from './types'
+import type { TechnicianRow } from './collections'
+import { deferredCollectionKey } from './deferred-fixtures'
 import type {
+  ArrivalSignoffRow,
   BankStatementRow,
   BranchRow,
   CannedJobRow,
@@ -53,6 +56,7 @@ import type {
   ReorderRuleRow,
   RequisitionRow,
   SavedReportRow,
+  ServiceCatalogRow,
   SupplierRow,
   SupportTicketRow,
   TimeClockEntryRow,
@@ -116,8 +120,6 @@ import type {
  * fixture backend. */
 
 /* ------------------------------------------------------------ mock backend */
-
-export const DEFAULT_PAGE_SIZE = 25
 
 function matchesSearch(row: unknown, term: string): boolean {
   const needle = term.toLowerCase()
@@ -281,15 +283,30 @@ function fixture<TRow>(
   return collection
 }
 
+/** The fixture collection a caller means.
+ *
+ *  Under the fixtures `repository.customers` is a *deferred* collection (see
+ *  `./deferred-fixtures`), so the row stores below — keyed by collection
+ *  object — would not find it. A test that passes one means the fixture
+ *  collection behind it, and by the time either helper runs this module is
+ *  loaded, so the key lookup is all it takes. Anything that is not a deferred
+ *  collection is already the real one and passes straight through, which is
+ *  what `mockRepository.customers` and a built HTTP collection both do. */
+function fixtureCollection<TRow>(collection: Collection<TRow>): Collection<TRow> {
+  const key = deferredCollectionKey(collection)
+  return key === undefined ? collection : (mockRepository[key] as unknown as Collection<TRow>)
+}
+
 /** Test-only arrange path for fixture collections. The runtime write methods
  *  refuse (see `fixture`); a test that needs rows on screen seeds them through
  *  this instead, and receives the entity metadata a live create would return —
  *  `_id`, `_version`, timestamps — so detail links, version guards and cache
  *  replacement behave as they would against the API. */
 export function seedFixtureRows<TRow>(collection: Collection<TRow>, rows: readonly TRow[]): TRow[] {
-  const data = seedStores.get(collection)
+  const resolved = fixtureCollection(collection)
+  const data = seedStores.get(resolved)
   if (!data) throw new Error('seedFixtureRows: not a fixture collection.')
-  const shape = seedShapes.get(collection) as ((row: TRow) => TRow) | undefined
+  const shape = seedShapes.get(resolved) as ((row: TRow) => TRow) | undefined
   const created = rows.map((row) => applyMeta(shape ? shape(row) : row, generateId(), 1))
   data.unshift(...created)
   return created
@@ -301,11 +318,49 @@ export function removeFixtureRows<TRow>(
   collection: Collection<TRow>,
   match: (row: TRow & EntityMeta) => boolean,
 ): void {
-  const data = seedStores.get(collection)
+  const resolved = fixtureCollection(collection)
+  const data = seedStores.get(resolved)
   if (!data) throw new Error('removeFixtureRows: not a fixture collection.')
   for (let i = data.length - 1; i >= 0; i--) {
     if (match(data[i] as TRow & EntityMeta)) data.splice(i, 1)
   }
+}
+
+/** Test-only read of the rows a fixture collection currently holds.
+ *
+ *  `list()` is the public read and it is asynchronous; a test that has to
+ *  arrange a collection and then put it back needs the rows synchronously,
+ *  because the restore runs in an `afterEach` that cannot await a read it
+ *  started. The store behind the fixture is the same array `list()` serves,
+ *  so this reads exactly what a screen would see.
+ *
+ *  A copy is returned, so a caller cannot mutate the store by accident. */
+export function fixtureRows<TRow>(collection: Collection<TRow>): TRow[] {
+  const resolved = fixtureCollection(collection)
+  const data = seedStores.get(resolved)
+  if (!data) throw new Error('fixtureRows: not a fixture collection.')
+  return [...data] as TRow[]
+}
+
+/** Test-only restore: put a collection back to exactly the rows it held.
+ *
+ *  `seedFixtureRows` adds to a collection and `removeFixtureRows` takes from
+ *  it, so a suite that empties one and seeds its own rows leaves the change
+ *  behind. The store is a module-level `WeakMap` and vitest's `pool: 'forks'`
+ *  reuses a process for several files, so the next file in that process sees
+ *  the collection the previous one emptied — and the files that follow fail
+ *  for reasons that have nothing to do with them.
+ *
+ *  This is the inverse of that: replace the whole set of rows with the set
+ *  the caller captured, so the collection is exactly as it was. Rows that
+ *  came from the design bundle keep their identity because the caller
+ *  captured them, `_id` and all. */
+export function replaceFixtureRows<TRow>(collection: Collection<TRow>, rows: readonly TRow[]): void {
+  const resolved = fixtureCollection(collection)
+  const data = seedStores.get(resolved)
+  if (!data) throw new Error('replaceFixtureRows: not a fixture collection.')
+  data.length = 0
+  data.push(...rows)
 }
 
 /** Which warehouse zone each design-bundle part is racked in (BLK-004), by
@@ -323,6 +378,37 @@ export const PART_ZONE_CODES: Readonly<Record<string, string>> = {
   'AF-UN-002': 'A2',
   'SP-SET-04': 'A2',
 }
+
+/** Who each demo job card is assigned to, by job code (LIVE-D07).
+ *
+ *  Mirrored by `JOB_TECHNICIANS` in `server/scripts/seed.ts`;
+ *  `server/tests/repository-swap.test.ts` compares the two row for row. */
+const JOB_TECHNICIANS: Readonly<Record<string, string>> = {
+  A3F8B2C1: 'Saeed Al-Zahrani',
+  B7E4D9A2: 'Yousef Al-Otaibi',
+  C2A9F4E3: 'Bandar Al-Qahtani',
+  D8C1B6F4: 'Faisal Al-Harbi',
+  E5D7A3B5: 'Nasser Al-Dosari',
+}
+
+const JOB_FIXTURE = T.JOBS.map((job) => ({ ...job, assignedTechName: JOB_TECHNICIANS[job.id] ?? null }))
+
+/** The demo technicians. The design bundle lists four and types a job count
+ *  beside each that no job card backs, and its appointment board names three
+ *  more people who are not on that list. Here the directory is everyone the
+ *  demo gives work to, and `jobs` is counted from the demo job cards under the
+ *  server's rule: not completed, delivered or cancelled. */
+export const TECHNICIAN_FIXTURE = [
+  ...T.TECHS,
+  ...[...new Set(T.APPOINTMENTS.map((appointment) => appointment.tech))]
+    .filter((name) => !T.TECHS.some((tech) => tech.name === name))
+    .map((name) => ({ name, specialty: 'General Service', rating: '' })),
+].map((tech) => ({
+  ...tech,
+  jobs: JOB_FIXTURE.filter(
+    (job) => job.assignedTechName === tech.name && !['completed', 'delivered', 'cancelled'].includes(job.st),
+  ).length,
+}))
 
 /** The eight training courses the fixture build serves (BLK-004).
  *
@@ -439,7 +525,7 @@ export const mockRepository: Repository = {
   invoices: fixture(T.INVOICES),
   invoiceLines: fixture(T.INVOICE_LINES),
   invoicePayments: fixture(T.INVOICE_PAYMENTS),
-  jobs: fixture(T.JOBS),
+  jobs: fixture(JOB_FIXTURE),
   appointments: fixture(T.APPOINTMENTS),
   estimates: fixture(T.ESTIMATES),
   /* No design fixture — declined job tracking is new (Sprint 1, P0). An empty
@@ -464,6 +550,8 @@ export const mockRepository: Repository = {
    * refuses it outright in that mode rather than routing through this
    * collection. */
   deliverySignoffs: fixture<DeliverySignoffRow>([]),
+  /* No design fixture: written only by a real check-in. */
+  arrivalSignoffs: fixture<ArrivalSignoffRow>([]),
   /* No design fixture — the QR gate pass is new (MM-09). An empty
    * read-only mock is the honest fixture, same reasoning as
    * deliverySignoffs: every row is born from
@@ -490,8 +578,19 @@ export const mockRepository: Repository = {
     T.PARTS.map((part) => ({ ...part, zoneCode: PART_ZONE_CODES[part.sku] ?? null }) as PartRow),
   ),
   warehouseZones: fixture<WarehouseZoneRow>(WAREHOUSE_ZONE_FIXTURE),
-  technicians: fixture(T.TECHS),
+  technicians: fixture<TechnicianRow>(TECHNICIAN_FIXTURE),
   services: fixture(T.SERVICES),
+  /* The same eight, whole. The design gives them no time or price, so neither
+   * is made up here. */
+  serviceCatalog: fixture<ServiceCatalogRow>(
+    T.SERVICES.map(([icon, label]) => ({
+      icon,
+      label,
+      labelAr: null,
+      durationMins: null,
+      priceHalalas: null,
+    })),
+  ),
   leads: fixture(T.LEADS),
   opportunities: fixture(T.OPPORTUNITIES),
   campaigns: fixture(T.CAMPAIGNS),

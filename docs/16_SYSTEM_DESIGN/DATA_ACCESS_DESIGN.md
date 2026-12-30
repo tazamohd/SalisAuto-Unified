@@ -14,13 +14,13 @@
 
 # Data access design
 
-**Status:** GENERATED · **Sources as of:** 2026-11-29
+**Status:** GENERATED · **Sources as of:** 2026-12-29
 
 Covers: the collection registry, the generic router, query contract, presentation, soft delete, the repository seam.
 
 ## One description, many routes
 
-`server/src/registry.ts` describes each of the 138 collections once. `server/src/routes/collections.ts` generates 758 endpoints from those descriptions — list, export, detail, and for the 72 writable ones create, update, delete, bulk-update and bulk-delete.
+`server/src/registry.ts` describes each of the 140 collections once. `server/src/routes/collections.ts` generates 773 endpoints from those descriptions — list, export, detail, and for the 74 writable ones create, update, delete, bulk-update and bulk-delete.
 
 The argument is about people rather than elegance: fifty-two hand-written routers guarantee that the twenty-ninth forgets the soft-delete filter or the permission check. One description means the filter and the check exist once.
 
@@ -49,7 +49,7 @@ The argument is about people rather than elegance: fifty-two hand-written router
 
 ## Soft delete
 
-`DELETE` sets `deleted_at`; the row stays. 294 tables carry the column and the generic router filters on it. A hard delete is not exposed through the API at all.
+`DELETE` sets `deleted_at`; the row stays. 314 tables carry the column and the generic router filters on it. A hard delete is not exposed through the API at all.
 
 ## Collections
 
@@ -59,7 +59,7 @@ The argument is about people rather than elegance: fifty-two hand-written router
 | paymentMethodLines | `/accounting/payment-method-lines` | accounting | yes | 3 | 3 | 5 |
 | accountPayments | `/accounting/payments` | accounting | read-only | 2 | 3 | 6 |
 | serviceBays | `/service-bays` | jobcards | yes | 3 | 4 | 2 |
-| workshopPhotos | `/workshop-photos` | jobcards | read-only | 1 | 1 | 4 |
+| workshopPhotos | `/workshop-photos` | jobcards | read-only | 1 | 1 | 5 |
 | checklistTemplates | `/checklist-templates` | jobcards | yes | 2 | 2 | 1 |
 | vehicleChecklists | `/vehicle-checklists` | jobcards | read-only | 2 | 3 | 4 |
 | vehicleWalkarounds | `/vehicle-walkarounds` | jobcards | read-only | 2 | 2 | 3 |
@@ -74,20 +74,22 @@ The argument is about people rather than elegance: fifty-two hand-written router
 | partWarranties | `/part-warranties` | jobcards | read-only | 5 | 4 | 5 |
 | partWarrantyClaims | `/part-warranty-claims` | procurement | read-only | 3 | 3 | 4 |
 | branches | `/branches` | dashboard | yes | 2 | 3 | 2 |
-| customers | `/customers` | customers | yes | 3 | 5 | 2 |
+| customers | `/customers` | customers | yes | 3 | 5 | 3 |
 | vehicles | `/vehicles` | vehicles | yes | 4 | 5 | 2 |
 | vehicleParties | `/vehicle-parties` | vehicles | yes | 1 | 3 | 5 |
 | drivers | `/drivers` | vehicles | yes | 4 | 4 | 2 |
 | fleets | `/fleets` | customers | yes | 2 | 5 | 2 |
 | services | `/services` | jobcards | read-only | 1 | 2 | 0 |
-| jobs | `/jobs` | jobcards | yes | 3 | 5 | 6 |
-| appointments | `/appointments` | appointments | yes | 5 | 5 | 4 |
+| jobs | `/jobs` | jobcards | yes | 3 | 5 | 8 |
+| appointments | `/appointments` | appointments | yes | 6 | 5 | 4 |
+| serviceCatalog | `/service-catalog` | appointments | yes | 2 | 2 | 0 |
 | appointmentSeries | `/appointment-series` | appointments | read-only | 5 | 4 | 4 |
 | estimates | `/estimates` | estimates | read-only | 3 | 5 | 2 |
 | cannedJobs | `/canned-jobs` | estimates | read-only | 2 | 3 | 2 |
 | declinedJobs | `/declined-jobs` | estimates | yes | 3 | 5 | 5 |
 | inspectionFindings | `/inspection-findings` | jobcards | yes | 2 | 2 | 4 |
 | inspectionMedia | `/inspection-media` | jobcards | yes | 0 | 1 | 4 |
+| arrivalSignoffs | `/arrival-signoffs` | jobcards | read-only | 0 | 1 | 1 |
 | deliverySignoffs | `/delivery-signoffs` | jobcards | yes | 0 | 1 | 1 |
 | gatePasses | `/gate-passes` | jobcards | read-only | 4 | 3 | 2 |
 | invoices | `/invoices` | invoices | read-only | 2 | 6 | 3 |
@@ -96,7 +98,7 @@ The argument is about people rather than elegance: fifty-two hand-written router
 | receipts | `/receipts` | payments | read-only | 3 | 4 | 2 |
 | parts | `/inventory` | inventory | yes | 2 | 5 | 1 |
 | warehouseZones | `/warehouse-zones` | inventory | yes | 3 | 5 | 2 |
-| technicians | `/technicians` | technicians | read-only | 2 | 4 | 0 |
+| technicians | `/technicians` | technicians | yes | 2 | 3 | 0 |
 | departments | `/admin/departments` | departments | yes | 3 | 3 | 0 |
 | leads | `/crm/leads` | crm | yes | 3 | 5 | 2 |
 | opportunities | `/crm/opportunities` | crm | yes | 3 | 5 | 1 |
@@ -112,7 +114,7 @@ The argument is about people rather than elegance: fifty-two hand-written router
 | accountTaxes | `/accounting/taxes` | accounting | yes | 3 | 4 | 3 |
 | taxGrids | `/accounting/tax-grids` | accounting | read-only | 3 | 3 | 1 |
 | partners | `/partners` | customers | yes | 7 | 4 | 6 |
-| expenses | `/accounting/expenses` | accounting | read-only | 3 | 4 | 2 |
+| expenses | `/accounting/expenses` | expenses | read-only | 3 | 4 | 2 |
 | bankStatements | `/bank-statements` | accounting | read-only | 2 | 3 | 2 |
 | savedReports | `/saved-reports` | accounting | yes | 2 | 2 | 1 |
 | insurancePolicies | `/insurance-policies` | insurance | read-only | 4 | 6 | 4 |
@@ -160,11 +162,11 @@ The argument is about people rather than elegance: fifty-two hand-written router
 | integrations | `/integrations` | settings | read-only | 2 | 2 | 2 |
 | kbProcedures | `/kb/procedures` | jobcards | read-only | 4 | 4 | 2 |
 | approvalLines | `/approvals/lines` | approvals | read-only | 1 | 1 | 2 |
-| diagStages | `/diagnostics/stages` | jobcards | read-only | 2 | 1 | 1 |
-| diagFindings | `/diagnostics/findings` | jobcards | read-only | 2 | 2 | 2 |
-| diagParts | `/diagnostics/parts` | jobcards | read-only | 2 | 1 | 1 |
-| diagLabour | `/diagnostics/labour` | jobcards | read-only | 1 | 1 | 0 |
-| diagCopies | `/diagnostics/copies` | jobcards | read-only | 1 | 1 | 1 |
+| diagStages | `/diagnostics/stages` | jobcards | read-only | 2 | 1 | 2 |
+| diagFindings | `/diagnostics/findings` | jobcards | read-only | 2 | 2 | 3 |
+| diagParts | `/diagnostics/parts` | jobcards | read-only | 2 | 1 | 2 |
+| diagLabour | `/diagnostics/labour` | jobcards | read-only | 1 | 1 | 1 |
+| diagCopies | `/diagnostics/copies` | jobcards | read-only | 1 | 1 | 2 |
 | suppliers | `/procurement/suppliers` | procurement | yes | 4 | 4 | 1 |
 | requisitions | `/procurement/requisitions` | procurement | read-only | 3 | 6 | 2 |
 | purchaseOrders | `/procurement/purchase-orders` | procurement | read-only | 2 | 6 | 3 |

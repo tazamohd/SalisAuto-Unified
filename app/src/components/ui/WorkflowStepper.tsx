@@ -68,7 +68,10 @@ const FLOWS: Record<WorkflowFlow, readonly (StageCopy & { key: string })[]> = {
     { key: 'Parts request', ar: 'طلب القطعة', en: 'Parts request', href: '/parts-network/requests' },
     { key: 'Supplier quotes', ar: 'عروض الموردين', en: 'Supplier quotes', href: '/parts-network/quotations' },
     { key: 'Purchase order', ar: 'أمر الشراء', en: 'Purchase order', href: '/purchase-order' },
-    { key: 'Receive & issue', ar: 'الاستلام والصرف', en: 'Receive & issue', href: '/purchase-order' },
+    /* The last step of the parts flow has no receipt to open, so it opens
+     * the list of purchase orders — not the order-raising form, which is
+     * what the step before it opens. */
+    { key: 'Receive & issue', ar: 'الاستلام والصرف', en: 'Receive & issue', href: '/purchase-orders' },
   ],
 }
 

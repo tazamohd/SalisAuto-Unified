@@ -17,6 +17,8 @@
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { and, eq, sql } from 'drizzle-orm'
+import { addDaysIso } from '@salis/contract'
+import { workshopToday } from '@salis/contract/rules'
 import {
   auditLog,
   fleetContractVersionTiers,
@@ -44,8 +46,10 @@ afterAll(async () => {
   await harness?.close()
 })
 
-/** A fleet with a contract to revise. */
+/** A fleet with a contract to revise. Its term is set around today, because the
+ *  server refuses work for a fleet whose contract has run out. */
 async function createFleet(token: string, name: string): Promise<string> {
+  const today = workshopToday()
   const created = await harness.app.inject({
     method: 'POST',
     url: '/api/v1/fleets',
@@ -53,9 +57,9 @@ async function createFleet(token: string, name: string): Promise<string> {
       name,
       contractType: 'standard',
       contractValueHalalas: 5_000_000,
-      contractStartDate: '2026-01-01',
-      contractEndDate: '2026-12-31',
-      renewalDate: '2026-12-01',
+      contractStartDate: addDaysIso(today, -180),
+      contractEndDate: addDaysIso(today, 180),
+      renewalDate: addDaysIso(today, 150),
       contactName: 'Fleet Ops',
       contactPhone: '+966500000001',
     }),
@@ -436,6 +440,7 @@ describe('MM-06: utilisation and the SLA, measured from the records', () => {
       url: '/api/v1/vehicles',
       ...json(owner, {
         plate: 'MEAS-1001',
+        plateOther: true,
         makeModel: 'Toyota Hilux 2023',
         customerId,
       }),

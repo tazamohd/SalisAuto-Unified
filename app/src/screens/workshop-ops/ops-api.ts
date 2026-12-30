@@ -14,10 +14,11 @@
  *     item into storage, issuing and returning a loaner. Each reads or locks
  *     other rows server-side, so it is its own route.
  *
- *  Everything carries the session's bearer token, exactly as `data/repository.ts`
- *  does for collections.
+ *  Everything goes through `apiCall` — the same `request()`, bearer token and
+ *  error envelope `data/repository.ts` uses for collections.
  */
-import { API_URL, RepositoryError, getAccessToken } from '@/data/repository'
+import { API_URL, RepositoryError } from '@/data/repository'
+import { apiCall } from '@/data/api-call'
 import type {
   ChecklistAnswerRow,
   LoanerAgreementRow,
@@ -44,8 +45,24 @@ export interface BayBoardEntry {
   occupancy: BayOccupancy
   blockedReason: string | null
   blockedSince: string | null
-  job: { id: string; code: string | null; vehicle: string | null; customer: string | null; stage: string | null; since: string | null } | null
+  job: {
+    id: string
+    code: string | null
+    vehicle: string | null
+    customer: string | null
+    stage: string | null
+    since: string | null
+    service: string | null
+    expectedMinutes: number | null
+    /** Net minutes timed on the job, not time in the bay. Null: never timed. */
+    workedMinutes: number | null
+    timerRunning: boolean
+    /** Open holds: `parts`, `approval`. */
+    holds: string[]
+  } | null
   technician: { id: string; name: string | null } | null
+  /** The next booking naming this bay that is still to start today. */
+  nextBooking: { startMinute: number; vehicle: string; customer: string } | null
 }
 
 /** `GET /workshop/bays/board`. `occupancyComplete` is false for a reader who
@@ -56,6 +73,72 @@ export interface BayBoard {
   totals: { bays: number; free: number; occupied: number; blocked: number; unknown: number }
   occupancyComplete: boolean
   bayTimeTracked: boolean
+}
+
+export type TechnicianBoardState = 'working' | 'paused' | 'on_break' | 'available' | 'on_leave' | 'off'
+
+/** One technician of `GET /workshop/technicians/board`. The shapes here mirror
+ *  `packages/contract/src/entities/technician-board.ts`, which says what each
+ *  figure counts. */
+export interface TechnicianBoardRow {
+  id: string
+  name: string
+  specialty: string | null
+  /** Null when the reader may not see this person's job cards. */
+  activeJobs: number | null
+  /** Null when the reader may not see attendance. */
+  state: TechnicianBoardState | null
+  currentJob: { id: string; code: string; vehicle: string | null; workedMinutes: number } | null
+  bay: { code: string; jobCode: string; vehicle: string | null } | null
+  efficiencyBps: number | null
+  needsCorrection: boolean
+}
+
+export interface TechnicianBoard {
+  asOf: string
+  timeZone: string
+  weekStart: string
+  technicians: TechnicianBoardRow[]
+  /** Null when the reader may not see everyone's attendance. */
+  totals: {
+    technicians: number
+    onShift: number
+    onBreak: number
+    onLeave: number | null
+    needsCorrection: number
+    today: { jobMinutes: number; clockedMinutes: number; utilisationBps: number | null }
+    week: {
+      billedMinutes: number
+      clockedMinutes: number
+      billedJobs: number
+      billedJobsWithoutDuration: number
+      billedToClockedBps: number | null
+    }
+  } | null
+}
+
+export interface UnassignedJob {
+  id: string
+  code: string
+  customer: string | null
+  vehicle: string | null
+  service: string | null
+  stage: string
+  expectedMinutes: number | null
+  bookedStartAt: string | null
+  promisedAt: string | null
+  waitingSince: string
+  lateMinutes: number | null
+}
+
+/** `GET /workshop/unassigned-jobs`: the most urgent first, at most 50, while
+ *  `total` and `late` count them all. `complete` is false for a reader who sees
+ *  only their own job cards. */
+export interface UnassignedJobs {
+  total: number
+  late: number
+  jobs: UnassignedJob[]
+  complete: boolean
 }
 
 export interface QcDecision {
@@ -139,10 +222,20 @@ export interface ChecklistSummary {
   completed: number
   inProgress: number
   completedClean: number
+  /** Attention on some point and a failure on none. */
+  completedWithAttention: number
   completedWithFailures: number
   failedItems: number
   templates: number
   activeTemplates: number
+  /** One entry per template a checklist was started from. `mostSkipped` is the
+   *  point answered "not applicable" most often in the last 12 months, and
+   *  null until the server has enough of them to say so. */
+  byTemplate: {
+    templateId: string
+    checklists: number
+    mostSkipped: { key: string; skipped: number; answered: number } | null
+  }[]
 }
 
 export interface WalkaroundSummary {
@@ -251,41 +344,8 @@ export interface LoanerReturn {
 
 /* ------------------------------------------------------------ transport */
 
-interface ErrorBody {
-  error?: { code?: string; message?: string; field?: string; requestId?: string }
-}
-
-function url(path: string): string {
-  return `${API_URL.replace(/\/$/, '')}/${path}`
-}
-
-async function send<TResult>(method: 'GET' | 'POST' | 'PUT', path: string, body?: unknown, form?: FormData): Promise<TResult> {
-  const headers = new Headers({ accept: 'application/json' })
-  const token = getAccessToken()
-  if (token) headers.set('authorization', `Bearer ${token}`)
-  if (body !== undefined) headers.set('content-type', 'application/json')
-  let response: Response
-  try {
-    response = await fetch(url(path), {
-      method,
-      headers,
-      body: form ?? (body === undefined ? undefined : JSON.stringify(body)),
-      credentials: 'include',
-    })
-  } catch {
-    throw new RepositoryError('network', 'The server could not be reached.', { status: 0 })
-  }
-  const text = await response.text()
-  const parsed: unknown = text ? JSON.parse(text) : null
-  if (!response.ok) {
-    const envelope = (parsed ?? {}) as ErrorBody
-    throw new RepositoryError(
-      (envelope.error?.code as RepositoryError['code']) ?? 'internal',
-      envelope.error?.message ?? `Request failed with status ${response.status}.`,
-      { field: envelope.error?.field, status: response.status, requestId: envelope.error?.requestId },
-    )
-  }
-  return parsed as TResult
+function send<TResult>(method: 'GET' | 'POST' | 'PUT', path: string, body?: unknown, form?: FormData): Promise<TResult> {
+  return apiCall<TResult>(method, path, { body: form ?? body })
 }
 
 function photoForm(file: File): FormData {
@@ -333,6 +393,8 @@ export interface PartWarrantyClaimMove {
 
 export interface OpsApi {
   bayBoard(): Promise<BayBoard>
+  technicianBoard(): Promise<TechnicianBoard>
+  unassignedJobs(): Promise<UnassignedJobs>
   assignBay(jobId: string, bayId: string | null): Promise<unknown>
   qcResults(): Promise<QcResults>
   qcSummary(): Promise<QcSummary>
@@ -341,6 +403,7 @@ export interface OpsApi {
   checklistSummary(): Promise<ChecklistSummary>
   startChecklist(input: ChecklistStart): Promise<VehicleChecklistRow>
   answerChecklist(id: string, answers: ChecklistAnswerRow[], complete: boolean): Promise<VehicleChecklistRow>
+  uploadChecklistPhoto(id: string, itemKey: string, file: File): Promise<WorkshopPhotoRow>
   walkaroundSummary(): Promise<WalkaroundSummary>
   recordWalkaround(input: WalkaroundInput): Promise<VehicleWalkaroundRow>
   uploadWalkaroundPhoto(id: string, file: File, caption?: string): Promise<WorkshopPhotoRow>
@@ -365,6 +428,8 @@ export function createOpsApi(): OpsApi {
   const id = encodeURIComponent
   return {
     bayBoard: () => send('GET', 'workshop/bays/board'),
+    technicianBoard: () => send('GET', 'workshop/technicians/board'),
+    unassignedJobs: () => send('GET', 'workshop/unassigned-jobs'),
     assignBay: (jobId, bayId) => send('PUT', `jobs/${id(jobId)}/bay`, { bayId }),
     qcResults: () => send('GET', 'workshop/qc/results'),
     qcSummary: () => send('GET', 'workshop/qc/summary'),
@@ -375,6 +440,8 @@ export function createOpsApi(): OpsApi {
     startChecklist: (input) => send('POST', 'vehicle-checklists', input),
     answerChecklist: (checklistId, answers, complete) =>
       send('POST', `vehicle-checklists/${id(checklistId)}/answers`, { answers, complete }),
+    uploadChecklistPhoto: (checklistId, itemKey, file) =>
+      send('POST', `vehicle-checklists/${id(checklistId)}/photos?item=${id(itemKey)}`, undefined, photoForm(file)),
     walkaroundSummary: () => send('GET', 'workshop/walkarounds/summary'),
     recordWalkaround: (input) => send('POST', 'vehicle-walkarounds', input),
     uploadWalkaroundPhoto: (walkaroundId, file, caption) =>

@@ -109,7 +109,7 @@ export function AuthControls() {
         className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded border border-border bg-card px-2.5 font-action text-xs font-medium text-muted transition-all duration-150 hover:bg-tint-blue hover:text-salis-blue focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-salis-blue"
       >
         <Icon name="Globe" size={14} />
-        <span>{rtl ? 'English' : 'عربي'}</span>
+        <span lang={rtl ? 'en' : 'ar'}>{rtl ? 'English' : 'عربي'}</span>
       </button>
       <button
         type="button"

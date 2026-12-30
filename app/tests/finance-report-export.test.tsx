@@ -11,8 +11,8 @@ import { renderScreen } from './helpers/render'
  *  render as "not available yet" regions, and no control pretends otherwise.
  */
 const { downloadCsv } = vi.hoisted(() => ({ downloadCsv: vi.fn(() => true) }))
-vi.mock('@/screens/accounting/reporting', async () => {
-  const actual = await vi.importActual<typeof import('@/screens/accounting/reporting')>('@/screens/accounting/reporting')
+vi.mock('@/lib/csv', async () => {
+  const actual = await vi.importActual<typeof import('@/lib/csv')>('@/lib/csv')
   return { ...actual, downloadCsv }
 })
 

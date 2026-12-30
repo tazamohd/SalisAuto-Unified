@@ -10,6 +10,9 @@ export interface FilterGroup {
   label: string
   icon?: string
   options: readonly string[]
+  /** The English source an option is shown as, when the stored value is a code
+   *  («tire_service» reads «tire service»). Defaults to the value. */
+  optionLabel?: (value: string) => string
 }
 
 export interface ActiveFilter {
@@ -75,7 +78,7 @@ export function AdvancedFilters({
                           : 'border-border bg-card text-heading hover:bg-row-hover'
                       )}
                     >
-                      {t(opt)}
+                      {t(group.optionLabel?.(opt) ?? opt)}
                     </button>
                   )
                 })}
@@ -95,7 +98,7 @@ export function AdvancedFilters({
                 className="inline-flex h-8 items-center gap-1 whitespace-nowrap rounded-pill border border-blue-tint-border bg-blue-tint ps-3 pe-1 text-xs font-semibold text-blue-ink"
               >
                 {group ? `${t(group.label)}: ` : ''}
-                {t(a.value)}
+                {t(group?.optionLabel?.(a.value) ?? a.value)}
                 <button
                   type="button"
                   onClick={() => onRemove(a.groupId, a.value)}

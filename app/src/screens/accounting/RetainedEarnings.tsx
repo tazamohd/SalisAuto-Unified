@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { FeatureHeader, StatRow, type Stat } from '@/components/shell/FeatureScreen'
+import { MobilePageHeader, MobileTotals } from '@/components/shell/MobileShell'
+import { useIsMobile } from '@/lib/useMediaQuery'
 import { Money, formatSar } from '@/components/ui/Money'
 import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
@@ -308,6 +310,7 @@ function YearEndClosePanel() {
 
 export function RetainedEarnings() {
   const { t } = usePreferences()
+  const isMobile = useIsMobile()
   const report = useNetIncomeByYear()
   /* The populated source: stored account balances, cumulative and undated. */
   const trialBalance = useTrialBalance()
@@ -390,7 +393,13 @@ export function RetainedEarnings() {
     </div>
   )
 
-  const header = (
+  const header = isMobile ? (
+    <MobilePageHeader
+      icon="TrendingUp"
+      title="Retained Earnings"
+      subtitle={t('Net income by fiscal year, from the posted ledger')}
+    />
+  ) : (
     <FeatureHeader
       icon="TrendingUp"
       title={t('Retained Earnings')}
@@ -423,7 +432,14 @@ export function RetainedEarnings() {
       <YearEndClosePanel />
       {notTracked}
       <ServerTotalsNote endpoint="GET /accounting/reports/net-income-by-year" />
-      <StatRow stats={stats} />
+      {isMobile ? (
+        <MobileTotals
+          label="Totals"
+          items={stats.map((stat) => ({ label: stat.label, value: stat.value, attention: stat.tone === 'warning' }))}
+        />
+      ) : (
+        <StatRow stats={stats} />
+      )}
 
       <DataTable
         caption="Net income by fiscal year"

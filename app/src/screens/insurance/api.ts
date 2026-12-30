@@ -137,7 +137,7 @@ export function isSodRefusal(error: unknown): boolean {
   return (
     error instanceof RepositoryError &&
     error.code === 'rule_violated' &&
-    /approv|submit|segregat|different/i.test(error.message)
+    /approv|submit|segregat|different/i.test(error.messages?.en ?? error.message)
   )
 }
 

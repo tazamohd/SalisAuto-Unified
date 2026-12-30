@@ -5,7 +5,8 @@
  *  modelled: `status` for the board, `stage` for the gate machine, because a
  *  gate cannot be skipped and the board must still say `in_progress`. */
 import { z } from 'zod'
-import { nonEmpty, ulid } from '../primitives'
+import { isoDateTime, nonEmpty, plate, plateOther, ulid } from '../primitives'
+import { arrivalSignature } from './arrivalSignoff'
 import { appRow } from './common'
 import { odometerOverride } from './odometer'
 
@@ -18,11 +19,13 @@ export type JobStatus = z.infer<typeof jobStatus>
  *  through `STATUS_FOR_STAGE` in `server/src/routes/workshop.ts`, and it moves
  *  only when the stage does (`POST /jobs/:id/transition`). The update schema
  *  carries no status, and a consistency test proves every stage edge projects
- *  onto an edge here. `delivered` is final. Nothing writes `cancelled` today;
- *  it is declared final so a cancelled job is never revived. */
+ *  onto an edge here. `delivered` is final. `cancelled` is the one status the
+ *  stage does not project: only `POST /jobs/:id/cancel` writes it, the stage
+ *  stays where the card was, and it is final, so a cancelled job is never
+ *  revived. */
 export const JOB_STATUS_TRANSITIONS: Readonly<Record<JobStatus, readonly JobStatus[]>> = {
-  pending: ['in_progress'],
-  in_progress: ['completed'],
+  pending: ['in_progress', 'cancelled'],
+  in_progress: ['completed', 'cancelled'],
   completed: ['delivered'],
   delivered: [],
   cancelled: [],
@@ -112,6 +115,12 @@ export const jobCardCreate = z.object({
   customerId: ulid.optional(),
   customerName: nonEmpty.max(160),
   vehicleId: ulid.optional(),
+  /** The plate, for a car not picked from the register. Never a column: the
+   *  writer finds the registered vehicle on its plate key (`drizzle/0185`) —
+   *  or registers it, when the caller may add vehicles — and stores the link
+   *  in `vehicleId`. Ignored when `vehicleId` is sent. */
+  vehiclePlate: plate.optional(),
+  plateOther,
   vehicleLabel: nonEmpty.max(120),
   vehicleBrand: nonEmpty.max(60).optional(),
   /* `nullable`: the update is `partial()` of this shape and a PATCH is JSON,
@@ -141,12 +150,133 @@ export const jobCardCreate = z.object({
  *  route would have refused. Omitting them here is the fix — a `stage` key on a
  *  PATCH is now ignored, not obeyed. `qcPassedBy` was never in this shape and
  *  cannot be sent. */
-export const jobCardUpdate = jobCardCreate.partial().omit({ stage: true, status: true })
+export const jobCardUpdate = jobCardCreate
+  .partial()
+  .omit({ stage: true, status: true })
+  /** The time the customer was told, changed or withdrawn (`null`) after
+   *  check-in. On the edit only: a card is opened before anything is promised,
+   *  and the first promise is recorded with the check-in's intake. */
+  .extend({ promisedAt: isoDateTime.nullable().optional() })
+
+/** Whether a role's data scope is its own work only — a technician. Such a
+ *  caller moves the work along (stages, timer, work lines, the answer to an
+ *  offer) but does not run the desk: it neither edits the card nor says who
+ *  does the job. */
+export const isOwnWorkScope = (scope: string | null | undefined) => scope === 'own' || scope === 'assigned'
+
+/** The fields an own-work caller may send on the general edit. Empty on
+ *  purpose: every technician screen writes through its own route, and none of
+ *  them sends `PATCH /jobs/:id`. A field joins this list only when a
+ *  technician screen needs it. */
+export const OWN_WORK_JOB_FIELDS: readonly string[] = []
+
+/* ── Check-in intake (the structured half of `checkin → inspection`) ──────── */
+
+/** The five fuel levels the check-in board offers, in eighths of a tank — the
+ *  unit `vehicles.fuel_eighths` and the loaner register already use, so a
+ *  reading taken at the counter can be compared with one taken later. `empty`
+ *  is a real reading (the car arrived dry), not "not recorded", which is what
+ *  a null column means. */
+export const FUEL_LEVELS = ['empty', 'quarter', 'half', 'three_quarter', 'full'] as const
+export const fuelLevel = z.enum(FUEL_LEVELS)
+export type FuelLevel = z.infer<typeof fuelLevel>
+export const FUEL_LEVEL_EIGHTHS: Readonly<Record<FuelLevel, number>> = {
+  empty: 0,
+  quarter: 2,
+  half: 4,
+  three_quarter: 6,
+  full: 8,
+}
+export const FUEL_EIGHTHS_MAX = 8
+
+/** The personal belongings the check-in board lets a receiver tick, by stable
+ *  key — the label is the screen's to translate. */
+export const CHECK_IN_BELONGINGS = [
+  'sunglasses',
+  'phone_charger',
+  'documents',
+  'spare_key',
+  'gps_device',
+] as const
+export const checkInBelonging = z.enum(CHECK_IN_BELONGINGS)
+export type CheckInBelonging = z.infer<typeof checkInBelonging>
+
+/** What the check-in screen records when it completes a card's intake. Sent on
+ *  `POST /jobs/:id/transition` as `intake`, read only for `checkin →
+ *  inspection`. Every field is optional so a card with nothing read yet can
+ *  still be checked in; what is sent is stored, and nothing is inferred from
+ *  what is not.
+ *
+ *  The vehicle is deliberately absent: the reading is taken against the
+ *  vehicle the job card is linked to (`job_cards.vehicle_id`), never one the
+ *  caller names — two of a customer's cars can share a label, and a browser
+ *  selection must not choose whose mileage moves. */
+export const jobCheckInIntake = z.object({
+  /** The odometer at check-in in whole kilometres. `null` or omitted is a
+   *  blank reading — nothing is recorded and the vehicle's mileage is left
+   *  alone — where `0` is a real reading, recorded through the same policy
+   *  (CC-04) as any other. */
+  odometerKm: odometerKm.nullable().optional(),
+  /** Carried when the reading is a rollback, as on job-card creation. */
+  odometerOverride: odometerOverride.optional(),
+  fuelLevel: fuelLevel.optional(),
+  belongings: z.array(checkInBelonging).max(CHECK_IN_BELONGINGS.length).optional(),
+  /** The customer's own words about the problem, in the receiver's typing.
+   *  Kept beside the booking's `complaint` rather than over it. */
+  reportedIssues: z.string().max(4000).optional(),
+  /** The service packages the customer accepted at the counter, by name. */
+  addOnsAccepted: z.array(z.string().trim().min(1).max(160)).max(20).optional(),
+  /** When the customer was told the car will be ready. A person's promise, not
+   *  CC-08's computed `etaAt`. Judged by `checkPromisedTime`. */
+  promisedAt: isoDateTime.optional(),
+  /** The customer's signature on the car's condition as it is recorded here
+   *  (0199). Optional: a car left with its keys in the drop box is still
+   *  checked in, and the card then says nobody signed. */
+  signature: arrivalSignature.optional(),
+})
+export type JobCheckInIntake = z.infer<typeof jobCheckInIntake>
+
+/** The intake as the job presenter returns it — what the card holds, null or
+ *  empty where nothing was recorded. */
+export const jobCheckInIntakeRow = z.object({
+  fuelEighths: z.number().int().min(0).max(FUEL_EIGHTHS_MAX).nullable(),
+  belongings: z.array(checkInBelonging),
+  addOnsAccepted: z.array(z.string()),
+  reportedIssues: z.string().nullable(),
+  promisedAt: z.string().nullable(),
+})
+export type JobCheckInIntakeRow = z.infer<typeof jobCheckInIntakeRow>
 
 export const jobTransitionBody = z.object({
   to: jobStage,
   reason: z.string().max(500).optional(),
+  /** Read only on `checkin → inspection`, the one transition that *is* the
+   *  intake; on any other edge it is refused rather than ignored, so a
+   *  structured intake never lands on a card that is already past its
+   *  counter. */
+  intake: jobCheckInIntake.optional(),
+  /** Moving on although the check-in or the inspection is incomplete. Its own
+   *  field with its own reason, never read from `reason`: an ordinary reason
+   *  is a note, and must not waive a gate. The server takes it only from a
+   *  caller holding `JOB_GATE_EXCEPTION_GRANT` and records it as a separate
+   *  audit entry. */
+  exception: z.object({ reason: z.string().trim().min(1).max(500) }).strict().optional(),
 })
+export type JobTransitionBody = z.infer<typeof jobTransitionBody>
+
+/** `POST /jobs/:id/cancel` — withdrawing a card opened by mistake. The reason
+ *  is required and is kept on the audit entry. */
+export const jobCancelBody = z.object({ reason: z.string().trim().min(1).max(500) }).strict()
+export type JobCancelBody = z.infer<typeof jobCancelBody>
+
+/** `GET /jobs/:id/cancellation` — why a cancelled card was cancelled, by whom
+ *  and when, as its audit entry records it. */
+export const jobCancellation = z.object({
+  reason: z.string().nullable(),
+  cancelledAt: z.string(),
+  cancelledByName: z.string().nullable(),
+})
+export type JobCancellation = z.infer<typeof jobCancellation>
 
 /* ── CC-02: expected duration on the job card ─────────────────────────────── */
 
@@ -330,6 +460,10 @@ export const jobCardRow = appRow({
   id: z.string(),
   cust: z.string(),
   veh: z.string(),
+  /** The linked customer and vehicle records, null on a card opened with a
+   *  name and label only. */
+  customerId: ulid.nullable(),
+  vehicleId: ulid.nullable(),
   /** The label's parts, null on a card opened before they were recorded. */
   vehicleBrand: z.string().nullable(),
   vehicleSeries: z.string().nullable(),
@@ -342,6 +476,27 @@ export const jobCardRow = appRow({
   pr: jobPriority,
   stage: jobStage,
   assignedTechId: ulid.nullable(),
+  /** The name of the technician the card is assigned to, or null when it is
+   *  unassigned or the technician has been removed.
+   *
+   *  This is read from the job card itself rather than from the technician
+   *  roster. The roster is a module of its own, and a role that may read a
+   *  job card does not necessarily hold it — the accountant may read the card
+   *  and bill it, and holds no roster grant at all. Resolving the name
+   *  client-side left such a role looking at a card that plainly had a
+   *  technician on it and being told "no technician assigned yet", which is a
+   *  false statement about the workshop's own work. The card names who is on
+   *  it; that is a fact about the card, and it travels with the card. */
+  assignedTechName: z.string().nullable(),
+  /** The linked vehicle's plate as the register holds it now, or null when the
+   *  card has no linked vehicle or the caller may not read that vehicle. Read
+   *  only: the plate belongs to the vehicle. The customer's phone is not here on
+   *  purpose; it is contact data and stays behind the customer register. */
+  plate: z.string().nullable(),
+  /** The service bay the car is in, by the names the bay carries now. Null when
+   *  it is in none, or the card is past the stages that hold a bay. */
+  bayName: z.string().nullable(),
+  bayNameAr: z.string().nullable(),
   /** The appointment this job card was opened from, or null for a car that
    *  arrived at the counter (DF-007). */
   appointmentId: ulid.nullable(),
@@ -382,10 +537,33 @@ export const jobWorkLine = z.object({
   qty: z.number(),
   done: z.boolean(),
   doneAt: z.string().nullable(),
+  /** Who marked it done: the account id, and its name when the reader may see
+   *  that account. */
   doneBy: z.string().nullable(),
+  doneByName: z.string().nullable(),
   note: z.string().nullable(),
 })
 export type JobWorkLine = z.infer<typeof jobWorkLine>
+
+/** Work the customer said no to on this card, named so nobody fits it. */
+export const jobDeclinedWork = z.object({
+  id: ulid,
+  description: z.string(),
+  descriptionAr: z.string().nullable(),
+})
+export type JobDeclinedWork = z.infer<typeof jobDeclinedWork>
+
+/** `GET /jobs/:id/work-lines`. `loggedMinutes` is the net time of the timers
+ *  already stopped on the card, as far as the reader may see them: a
+ *  technician's own, everybody's for a manager. A live timer is not in it. */
+export const jobWorkLines = z.object({
+  jobCardId: ulid,
+  stage: z.string(),
+  rows: z.array(jobWorkLine),
+  declined: z.array(jobDeclinedWork),
+  loggedMinutes: z.number().int(),
+})
+export type JobWorkLines = z.infer<typeof jobWorkLines>
 
 /** `POST /jobs/:id/work-lines/:lineId/done` — optional note ("pads 4mm, discs ok"). */
 export const jobWorkLineDone = z.object({ note: z.string().trim().max(500).optional() }).strict()
@@ -402,15 +580,21 @@ export const qcChecklistItem = z.object({
 export type QcChecklistItem = z.infer<typeof qcChecklistItem>
 
 /** The checklist when a garage has not set `workshop.qcChecklist` (D-220):
- *  the six items the QC screen has always asked for. */
+ *  the quality-check board's seven points. A result already recorded keeps the
+ *  labels it was recorded with. */
 export const DEFAULT_QC_CHECKLIST: readonly QcChecklistItem[] = [
-  { key: 'repair_verified', label: 'Repair Verified', labelAr: 'تم التحقق من الإصلاح' },
-  { key: 'fluids_topped', label: 'Fluids Topped', labelAr: 'تم تعبئة السوائل' },
-  { key: 'test_drive', label: 'Test Drive', labelAr: 'اختبار القيادة' },
-  { key: 'cleaned', label: 'Cleaned', labelAr: 'تم التنظيف' },
-  { key: 'final_inspection', label: 'Final Inspection', labelAr: 'الفحص النهائي' },
-  { key: 'documents_ready', label: 'Documents Ready', labelAr: 'المستندات جاهزة' },
+  { key: 'repair_verified', label: 'All repair items verified', labelAr: 'التحقق من جميع بنود الإصلاح' },
+  { key: 'fluids_topped', label: 'Fluids topped up', labelAr: 'مستويات السوائل مكتملة' },
+  { key: 'test_drive', label: 'Road test passed', labelAr: 'تجربة القيادة ناجحة' },
+  { key: 'no_warning_lights', label: 'No warning lights on dash', labelAr: 'لا توجد لمبات تحذير' },
+  { key: 'service_reminder_reset', label: 'Service reminder reset', labelAr: 'إعادة ضبط تذكير الصيانة' },
+  { key: 'cleaned', label: 'Vehicle cleaned inside & out', labelAr: 'تنظيف المركبة من الداخل والخارج' },
+  { key: 'old_parts_bagged', label: 'Old parts bagged for customer', labelAr: 'القطع القديمة في كيس للعميل' },
 ]
+
+/** How far a road test drove, in whole metres in steps of a hundred: the
+ *  screen takes kilometres to one decimal place, and `6.4 km` is `6400`. */
+export const roadTestMeters = z.number().int().min(100).max(999_900).multipleOf(100)
 
 /** `POST /jobs/:id/qc-result` — one QC attempt, recorded before the card moves.
  *  A pass needs every item on the garage's checklist passed; a return to
@@ -422,6 +606,10 @@ export const qcResultBody = z
       .array(z.object({ key: z.string().max(40), passed: z.boolean(), note: z.string().trim().max(500).optional() }).strict())
       .max(30),
     notes: z.string().trim().max(2000).optional(),
+    /** The road test. Both are optional; the route refuses an odometer below
+     *  the card's check-in reading. */
+    roadTestM: roadTestMeters.optional(),
+    odometerAfterKm: odometerKm.optional(),
   })
   .strict()
   .refine((v) => v.result !== 'return' || (v.notes ?? '').length > 0, {

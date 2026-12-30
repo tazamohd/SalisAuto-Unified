@@ -1,8 +1,13 @@
 export * from './money'
+/* ── the one overdue rule ── */
+export * from './overdue'
+/* The organization's own calendar: the one reading of a day. */
+export * from './calendar'
 export * from './approvals'
 export * from './fleet'
 export * from './inventory'
 export * from './workshop'
+export * from './customer-booking'
 export * from './loans'
 export * from './hr'
 export * from './procurement'
@@ -27,13 +32,16 @@ export * from './promotions'
 /* -- end MM-11 -- */
 /* -- CC-08: customer service-move notifications and live ETA -- */
 export * from './service-tracking'
+export * from './reviews'
 /* -- end CC-08 -- */
 /* -- GL-10: tool requests, late returns and service intervals -- */
 export * from './tools'
 /* -- end GL-10 -- */
 
 /* ── CC-02: expected duration and technician KPIs ── */
+export * from './technician-board'
 export * from './technician-kpis'
+export * from './rotation'
 /* ── end CC-02 ── */
 /* ── BLK-013 pack W: labour economics (v5.0 WS1) ── */
 export * from './labour'
@@ -50,3 +58,9 @@ export * from './billing'
 /* -- Fleet (C5) and insurance (C6) payer flows -- */
 export * from './fleet-flow'
 export * from './insurance-flow'
+/* HR: employee cost breakdown (monthly cost, provisions, billing rate). */
+export * from './employee-cost'
+export * from './certification'
+/* The Saudi plate format, one rule for the screens and the server. */
+export * from './plates'
+export * from './vehicle-links'

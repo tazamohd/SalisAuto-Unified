@@ -292,7 +292,7 @@ function PortalThread({ customerId, customerName }: { customerId: string; custom
     <ThreadShell
       title={latest?.customerName ?? (customerName || '—')}
       channel="portal"
-      status={<StatusChip tone={waiting ? 'attention' : 'neutral'}>{t(waiting ? 'Awaiting reply' : 'Replied')}</StatusChip>}
+      status={latest ? <StatusChip tone={waiting ? 'attention' : 'neutral'}>{t(waiting ? 'Awaiting reply' : 'Replied')}</StatusChip> : null}
       composer={
         <Composer
           disabledReason={can('crm', 'c') ? null : 'Replying in the portal needs the CRM create permission.'}
@@ -353,7 +353,7 @@ function CallRecord({ row }: { row: CallLogRow | undefined }) {
     },
     { en: 'Agent', value: row.agentName || '—' },
   ]
-  if (row.followUpDue) facts.push({ en: 'Follow-up due', value: <span dir="ltr" className="font-mono">{row.followUpDue}</span> })
+  if (row.followUpDue) facts.push({ en: row.status === 'resolved' ? 'Follow-up was due' : 'Follow-up due', value: <span dir="ltr" className="font-mono">{row.followUpDue}</span> })
   return (
     <ThreadShell
       title={row.customerName || row.phone}

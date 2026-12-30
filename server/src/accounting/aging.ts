@@ -66,7 +66,7 @@ const SIDES: Readonly<Record<AgingSide, SideShape>> = {
   /* An invoice owes money while it is unpaid, part-paid, or past its due date.
    * `draft` is not owed yet — nobody has been billed. `pending_clearance` and
    * `rejected` are not yet valid tax documents (the same reading as
-   * `notAwaitingClearance` in `routes/finance-reports.ts`), so chasing them
+   * `notAwaitingClearance` in `modules/finance/finance-reports.repository.ts`), so chasing them
    * would be chasing a document the authority may never accept. `paid`,
    * `cancelled` and `credited` carry no balance to age. */
   receivable: {

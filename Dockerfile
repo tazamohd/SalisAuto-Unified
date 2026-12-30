@@ -13,6 +13,14 @@ COPY packages/contract packages/contract
 COPY app app
 ARG VITE_API_URL=
 ENV VITE_API_URL=$VITE_API_URL
+# The build gates (app/scripts/check-api-config.mjs, check-production-delivery.mjs)
+# refuse a build that does not say what it is. Empty keeps the old behaviour for
+# callers that set nothing; deploy/stack/docker-compose.yml passes production + 1
+# for the web service it serves on WEB_DOMAINS.
+ARG SALIS_BUILD_KIND=
+ENV SALIS_BUILD_KIND=$SALIS_BUILD_KIND
+ARG SALIS_PRODUCTION_DELIVERY=
+ENV SALIS_PRODUCTION_DELIVERY=$SALIS_PRODUCTION_DELIVERY
 RUN npm run build --prefix app
 
 FROM nginx:alpine

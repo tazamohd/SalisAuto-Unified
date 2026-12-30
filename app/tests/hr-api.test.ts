@@ -14,12 +14,11 @@ vi.mock('@/data/repository', async (importOriginal) => {
   return { ...actual, API_URL: 'https://api.test/api/v1', isLive: true }
 })
 
-const { RepositoryError } = await import('@/data/repository')
+const { RepositoryError, setAccessTokenProvider } = await import('@/data/repository')
 const {
   postPayrollRun,
   approveLeave,
   rejectLeave,
-  setHrAccessTokenProvider,
   actionFailureMessage,
   isRefusal,
 } = await import('@/screens/hr/api')
@@ -32,10 +31,10 @@ function respond(status: number, body: unknown) {
   } as Response)
 }
 
-beforeEach(() => setHrAccessTokenProvider(() => 'token-hr'))
+beforeEach(() => setAccessTokenProvider(() => 'token-hr'))
 afterEach(() => {
   vi.restoreAllMocks()
-  setHrAccessTokenProvider(() => null)
+  setAccessTokenProvider(() => null)
 })
 
 describe('the payroll post transport', () => {

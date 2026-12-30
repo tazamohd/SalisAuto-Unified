@@ -1,5 +1,6 @@
 import { useNavigate } from 'react-router'
 import { FeatureHeader, Section, StatRow } from '@/components/shell/FeatureScreen'
+import { MobilePageHeader } from '@/components/shell/MobileShell'
 import { Button } from '@/components/ui/Button'
 import { Icon } from '@/components/ui/Icon'
 import { Money } from '@/components/ui/Money'
@@ -8,6 +9,8 @@ import { ErrorState, Loading } from '@/components/ui/States'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { useCollection } from '@/data/useCollection'
+import { OPEN_PURCHASE_ORDER_STATUSES } from '@contract/procurement'
+import { useIsMobile } from '@/lib/useMediaQuery'
 import { type RequisitionRow, type PurchaseOrderRow } from '@/data/repository'
 import { sodCounterpart } from '@/data/rbac'
 import { reqFromRow } from './procurement/requisition-data'
@@ -38,6 +41,7 @@ export function ProcurementPortal() {
   const { t } = usePreferences()
   const navigate = useNavigate()
   const { can } = useSession()
+  const isMobile = useIsMobile()
 
   const requisitions = useCollection('requisitions', { filter: { status: 'submitted' } })
   const purchaseOrders = useCollection('purchaseOrders')
@@ -45,8 +49,13 @@ export function ProcurementPortal() {
 
   const pending = ((requisitions.data ?? []) as readonly RequisitionRow[]).map(reqFromRow)
   const pendingValue = pending.reduce((sum, r) => sum + r.amountHalalas, 0) / 100
-  const openOrders = ((purchaseOrders.data ?? []) as readonly PurchaseOrderRow[]).filter(
-    (po) => po.status === 'sent' || po.status === 'receiving'
+  /* The open purchase orders — the ones whose goods have not all arrived —
+   *  on the one list in the contract. This used to count only the orders that
+   *  had been sent or were being received, so an approved order that had not
+   *  been issued yet was missing from the figure, while the server's own
+   *  report counted it. */
+  const openOrders = ((purchaseOrders.data ?? []) as readonly PurchaseOrderRow[]).filter((po) =>
+    OPEN_PURCHASE_ORDER_STATUSES.includes(po.status),
   ).length
   const supplierCount = suppliers.data?.length ?? 0
 
@@ -56,25 +65,48 @@ export function ProcurementPortal() {
 
   return (
     <>
-      <FeatureHeader
-        icon="ShoppingCart"
-        title={t('Procurement Portal')}
-        subtitle={t('Requisitions, supplier comparison and purchase orders')}
-        actions={
-          <>
+      {isMobile ? (
+        <div className="flex flex-col gap-3">
+          <MobilePageHeader
+            icon="ShoppingCart"
+            title="Procurement Portal"
+            subtitle="Requisitions, supplier comparison and purchase orders"
+          />
+          {/* Both actions full width at thumb height, under the title. */}
+          <div className={can('procurement', 'c') ? 'grid grid-cols-2 gap-2' : 'grid grid-cols-1'}>
             {can('procurement', 'c') ? (
-              <Button variant="outline" size="md" onClick={() => navigate('/purchase-order')}>
+              <Button variant="outline" size="lg" className="w-full" onClick={() => navigate('/purchase-order')}>
                 <Icon name="ShoppingCart" size={16} />
                 {t('Raise PO')}
               </Button>
             ) : null}
-            <Button size="md" onClick={() => navigate('/procurement-portal/requisitions')}>
+            <Button size="lg" className="w-full" onClick={() => navigate('/procurement-portal/requisitions')}>
               <Icon name="ClipboardList" size={16} />
               {t('Requisitions')}
             </Button>
-          </>
-        }
-      />
+          </div>
+        </div>
+      ) : (
+        <FeatureHeader
+          icon="ShoppingCart"
+          title={t('Procurement Portal')}
+          subtitle={t('Requisitions, supplier comparison and purchase orders')}
+          actions={
+            <>
+              {can('procurement', 'c') ? (
+                <Button variant="outline" size="md" onClick={() => navigate('/purchase-order')}>
+                  <Icon name="ShoppingCart" size={16} />
+                  {t('Raise PO')}
+                </Button>
+              ) : null}
+              <Button size="md" onClick={() => navigate('/procurement-portal/requisitions')}>
+                <Icon name="ClipboardList" size={16} />
+                {t('Requisitions')}
+              </Button>
+            </>
+          }
+        />
+      )}
 
       <StatRow
         stats={[
@@ -90,7 +122,12 @@ export function ProcurementPortal() {
             caption: 'Awaiting sign-off',
             tone: 'warning',
           },
-          { label: 'Open Orders', value: openOrders, caption: 'With suppliers', tone: 'info' },
+          {
+            label: 'Open purchase orders',
+            value: openOrders,
+            caption: 'With suppliers',
+            tone: 'info',
+          },
           { label: 'Suppliers', value: supplierCount, caption: 'On the network' },
         ]}
       />

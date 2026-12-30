@@ -15,7 +15,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import { COLLECTIONS } from '../src/registry'
-import { WRITERS } from '../src/writers'
+import { WRITERS } from '../src/writers/writers'
 
 /** Every hand-written router's source, concatenated. Read as text rather than
  *  imported because the question is which paths are *declared*, and booting the

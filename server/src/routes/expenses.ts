@@ -1,20 +1,27 @@
-/** Expenses: approved, then paid — and posted to the general ledger at each.
+/** Expenses: recorded, then approved, then paid — and posted to the general
+ *  ledger at the two moves that have ledger consequences.
  *
  *  Why a bespoke route. The `expenses` collection is **read-only** through the
- *  generic router (registry.ts carries no `writable: true` for it, writers.ts
- *  has no writer, and the contract has no expense schema), so before this file
- *  the only expense rows were the seeded ones and nothing that happened to an
+ *  generic router (the registry carries no `writable: true` for it, and
+ *  writers.ts has no writer), so before FI11 nothing recorded an expense at
+ *  all: the only rows were the seeded ones, and nothing that happened to an
  *  expense reached the ledger. The collection stays read-only on purpose:
  *  making it generically writable would let a client PATCH `status` straight
  *  to `paid`, which moves the status without the posting that must go with
  *  it. A lifecycle that has ledger consequences is a named action, modelled on
  *  `routes/insurance-claims.ts`:
  *
- *   - approve — POST /accounting/expenses/:id/approve   pending  → approved
- *   - pay     — POST /accounting/expenses/:id/pay       approved → paid
+ *   - record  — POST /accounting/expenses                → pending
+ *   - approve — POST /accounting/expenses/:id/approve  pending  → approved
+ *   - pay     — POST /accounting/expenses/:id/pay      approved → paid
  *
- *  (Creating expenses and rejecting them are not built here. A reject, when it
- *  is, posts nothing: nothing has been recognised before approval.)
+ *  Recording posts nothing. Nothing is recognised before approval — that is
+ *  what the approval's segregation of duties is for — so a create that posted
+ *  would anticipate the approval, post twice, and let whoever records an
+ *  expense reach the ledger. The row gets its code (EXP-NNNN) and its audit
+ *  entry; the ledger work stays with approve and pay, each through the same
+ *  `postOnce` as before. (Rejecting is not built. A reject, when it is, posts
+ *  nothing either.)
  *
  *  The postings, each in the transaction that moves the status and after its
  *  version-checked update, so a failed posting rolls the transition back:
@@ -33,33 +40,47 @@
  *     split goods receipts already use.
  *   - No input-VAT line. An expense carries one gross figure and no VAT, as
  *     the VAT return already assumes (`routes/finance-reports.ts`).
- *   - A SAR 0 expense posts nothing (`postOnce`).
+ *   - A SAR 0 expense posts nothing (`postOnce`); the contract refuses one at
+ *     the create.
  *
- *  Permissions. Approval is `accounting:a` (the accountant and the owner),
- *  checked against the role's SAR ceiling on the expense amount, then
- *  segregation of duties against whoever recorded it — the same order as
- *  claims and estimates. Paying is `accounting:e`, which only the accountant
- *  holds: the owner's `vax` on accounting authorises, it does not operate.
+ *  Permissions. Recording is `expenses:c`. Approval is `expenses:a` (the
+ *  accountant and the owner), checked against the role's SAR ceiling on the
+ *  expense amount, then segregation of duties against whoever recorded it —
+ *  the same order as claims and estimates. Paying is `expenses:e`, which
+ *  only the accountant holds: the owner's `vax` on expenses authorises, it
+ *  does not operate.
+ *
+ *  The module is `expenses` and not `accounting`: the expense lifecycle is not
+ *  ledger authority, and gating it on `accounting` conflated "may record what
+ *  the workshop spends" with "may post journal entries, open supplier bills
+ *  and register payments". Every role's grant here is the one it holds on
+ *  `accounting`, cell for cell, so nothing moves except the owner's, which
+ *  gains `c` — the owner records an expense and nothing more.
+ *
+ *  The rules (the status moves, the postings, the approval ceiling and
+ *  segregation of duties) live in `modules/expenses/expenses.service.ts` and
+ *  the queries in `expenses.repository.ts`; this file is HTTP only.
  */
-import { and, eq, isNull, sql } from 'drizzle-orm'
-import type { FastifyInstance } from 'fastify'
-import { expenseSummary } from '@salis/contract'
-import { postOnce } from '../accounting/posting'
-import { writeAudit } from '../audit/audit'
-import { expenses } from '../db/schema'
+import type { FastifyInstance, FastifyRequest } from 'fastify'
+import { IDEMPOTENCY_HEADER, expenseCreate, idempotencyKey as idempotencyKeySchema } from '@salis/contract'
 import { withTenant, type Principal, type Tx } from '../db/tenant'
-import { conflict, notFound } from '../http/errors'
+import { badRequest, issueField } from '../http/errors'
 import { metaOf, principalOf } from '../http/context'
+import { findReplay, hashBody, recordResult } from '../http/idempotency'
 import { collectionByKey } from '../registry'
-import {
-  requireApproval,
-  requireDifferentApprover,
-  requirePermission,
-} from '../security/permissions'
+import { requirePermission } from '../security/permissions'
 import { assertNotImpersonating } from '../security/impersonation'
 import { presentRow, type RouteDeps } from './collections'
+import * as expenses from '../modules/expenses/expenses.service'
 
-const EXPENSE_MODULE = 'accounting'
+/** The permission module the four expense routes are gated on.
+ *
+ *  `expenses`, its own module, and not `accounting`: recording an operating
+ *  expense is not ledger authority. Every role's grant on `expenses` is the
+ *  one it holds on `accounting`, cell for cell, except the owner's, which
+ *  gains `c` — the owner records an expense and nothing more (the owner's
+ *  decision of 17 December). */
+const EXPENSE_MODULE = 'expenses'
 
 function def() {
   const found = collectionByKey('expenses')
@@ -67,7 +88,89 @@ function def() {
   return found
 }
 
+function parseOr400<T>(schema: { safeParse(v: unknown): { success: true; data: T } | { success: false; error: { issues: { code?: string; message: string; path: PropertyKey[]; keys?: PropertyKey[] }[] } } }, body: unknown, fallback: string): T {
+  const parsed = schema.safeParse(body ?? {})
+  if (!parsed.success) {
+    const issue = parsed.error.issues[0]
+    throw badRequest(issue?.message ?? fallback, issueField(issue))
+  }
+  return parsed.data
+}
+
+/** The validated `Idempotency-Key`, or undefined when none was sent. Same
+ *  rules as the private helper `routes/payables.ts` carries (which this
+ *  module does not reach into): anything but one non-empty string is missing,
+ *  and a malformed one is refused with `field: 'Idempotency-Key'`. Recording
+ *  an expense moves no money, so the key is offered rather than required. */
+function idempotencyKeyOf(request: FastifyRequest): string | undefined {
+  const raw = request.headers[IDEMPOTENCY_HEADER]
+  const key = typeof raw === 'string' && raw.length > 0 ? raw : undefined
+  if (key === undefined) return undefined
+  const parsed = idempotencyKeySchema.safeParse(key)
+  if (!parsed.success) throw badRequest('Idempotency-Key must be 8–128 characters.', 'Idempotency-Key')
+  return parsed.data
+}
+
+/** Runs `fn` once per key: a replay returns the stored response, and the same
+ *  key with a different body is a 409 (the body is hashed too). With no key
+ *  `fn` simply runs. Same contract as `routes/payables.ts`. */
+async function once<T>(
+  tx: Tx,
+  request: FastifyRequest,
+  args: { principal: Principal; endpoint: string; status: number; key: string | undefined },
+  fn: () => Promise<T>,
+): Promise<{ status: number; body: unknown }> {
+  if (!args.key) return { status: args.status, body: await fn() }
+  const requestHash = hashBody({ params: request.params ?? null, body: request.body ?? null })
+  const replay = await findReplay(tx, {
+    orgId: args.principal.orgId,
+    key: args.key,
+    endpoint: args.endpoint,
+    requestHash,
+  })
+  if (replay) return replay
+  const body = await fn()
+  await recordResult(tx, {
+    orgId: args.principal.orgId,
+    key: args.key,
+    endpoint: args.endpoint,
+    requestHash,
+    status: args.status,
+    body,
+  })
+  return { status: args.status, body }
+}
+
 export function registerExpenseRoutes(app: FastifyInstance, deps: RouteDeps): void {
+  /* --------------------------------------------------------- record one */
+
+  /** `POST /accounting/expenses` — records an expense, `pending` (FI11).
+   *
+   *  The contract validates the body (`expenseCreate`: the day, a category, an
+   *  optional vendor and a positive whole number of halalas; a status, a VAT
+   *  or any unknown field is a 400 naming it). Nothing is posted: see the top
+   *  of this file. With an `Idempotency-Key` a retry returns the first
+   *  response instead of a second expense; without one a double submission
+   *  records two visible pending rows, which an approver sees, and no money
+   *  has moved. */
+  app.post('/accounting/expenses', async (request, reply) => {
+    const principal = principalOf(request)
+    requirePermission(principal, EXPENSE_MODULE, 'c')
+    const input = parseOr400(expenseCreate, request.body, 'Invalid expense.')
+    const key = idempotencyKeyOf(request)
+
+    const result = await withTenant(deps.db, principal, async (tx) =>
+      once(tx, request, { principal, endpoint: 'POST /accounting/expenses', status: 201, key }, async () =>
+        presentRow(
+          def(),
+          principal,
+          (await expenses.createExpense(tx, principal, input, metaOf(request))) as Record<string, unknown>,
+        ),
+      ),
+    )
+    reply.code(result.status)
+    return result.body
+  })
   /* ------------------------------------------------------- whole-scope counts */
 
   /** `GET /accounting/expenses/summary`
@@ -79,36 +182,7 @@ export function registerExpenseRoutes(app: FastifyInstance, deps: RouteDeps): vo
   app.get('/accounting/expenses/summary', async (request) => {
     const principal = principalOf(request)
     requirePermission(principal, EXPENSE_MODULE, 'v')
-    const rows = await withTenant(deps.db, principal, (tx) =>
-      tx.execute<{
-        status: string
-        category: string
-        count: number
-      }>(sql`
-        select status, coalesce(category, '') as category, count(*)::int as count
-        from expenses
-        where org_id = ${principal.orgId} and deleted_at is null
-        group by status, coalesce(category, '')
-      `),
-    )
-    const statuses = new Map<string, number>()
-    const byCategory = new Map<string, number>()
-    for (const row of rows) {
-      statuses.set(row.status, (statuses.get(row.status) ?? 0) + row.count)
-      byCategory.set(row.category, (byCategory.get(row.category) ?? 0) + row.count)
-    }
-    const categories = [...byCategory.entries()]
-      .map(([category, count]) => ({ category, count }))
-      .sort((a, b) => b.count - a.count || a.category.localeCompare(b.category))
-    return expenseSummary.parse({
-      total: rows.reduce((sum, row) => sum + row.count, 0),
-      pending: statuses.get('pending') ?? 0,
-      approved: statuses.get('approved') ?? 0,
-      paid: statuses.get('paid') ?? 0,
-      rejected: statuses.get('rejected') ?? 0,
-      categoryCount: categories.length,
-      categories,
-    })
+    return withTenant(deps.db, principal, (tx) => expenses.expenseStatusSummary(tx, principal))
   })
 
   /* ------------------------------------------------------ approve an expense */
@@ -118,39 +192,7 @@ export function registerExpenseRoutes(app: FastifyInstance, deps: RouteDeps): vo
     const { id } = request.params as { id: string }
 
     return withTenant(deps.db, principal, async (tx) => {
-      /* FOR UPDATE: two concurrent approvals serialise here, and the second
-       * sees `approved` and 409s — the primary guard against a double post. */
-      const before = await loadExpense(tx, id, { forUpdate: true })
-      if (before.status === 'approved') throw conflict('This expense is already approved.')
-      if (before.status === 'paid') throw conflict('This expense has already been paid.')
-      if (before.status === 'rejected') throw conflict('A rejected expense cannot be approved.')
-      if (before.status !== 'pending') {
-        throw conflict(`A ${before.status} expense cannot be approved.`)
-      }
-
-      /* Ceiling first, then segregation of duties — the order claims use. */
-      requireApproval(principal, before.amountHalalas, EXPENSE_MODULE)
-      requireDifferentApprover(principal, before.createdBy)
-
-      const [after] = await tx
-        .update(expenses)
-        .set({ status: 'approved', updatedBy: principal.userId })
-        .where(and(eq(expenses.id, before.id), eq(expenses.version, before.version)))
-        .returning()
-      if (!after) throw conflict('This expense changed since you loaded it.')
-
-      await postExpenseApproval(tx, principal, after)
-
-      await writeAudit(tx, {
-        actor: principal,
-        action: 'approve',
-        entity: 'expense',
-        entityId: after.id,
-        before: { status: before.status },
-        after: { status: after.status },
-        reason: `expense ${after.code} approved`,
-        ...metaOf(request),
-      })
+      const after = await expenses.approveExpense(tx, principal, id, metaOf(request))
       return presentRow(def(), principal, after as Record<string, unknown>)
     })
   })
@@ -171,107 +213,8 @@ export function registerExpenseRoutes(app: FastifyInstance, deps: RouteDeps): vo
     const { id } = request.params as { id: string }
 
     return withTenant(deps.db, principal, async (tx) => {
-      const before = await loadExpense(tx, id, { forUpdate: true })
-      if (before.status === 'paid') throw conflict('This expense has already been paid.')
-      if (before.status !== 'approved') {
-        throw conflict('An expense must be approved before it can be paid.')
-      }
-
-      /* Catch-up. An expense approved before approvals were posted (the
-       * seeded approved rows) has no 2000 credit, and paying it would drive
-       * AP down with no bill behind it. Recognise it first, in this
-       * transaction; for an expense whose approval did post this is a no-op. */
-      await postExpenseApproval(tx, principal, before)
-
-      const [after] = await tx
-        .update(expenses)
-        .set({ status: 'paid', updatedBy: principal.userId })
-        .where(and(eq(expenses.id, before.id), eq(expenses.version, before.version)))
-        .returning()
-      if (!after) throw conflict('This expense changed since you loaded it.')
-
-      /* Settle the bill: Dr 2000 / Cr 1000, for the amount on the row. */
-      /* An expense records no tender, so its payment is a miscellaneous
-       * operation against the cash role, as it always posted (finance F1-03). */
-      await postOnce(tx, principal, {
-        journal: 'MISC',
-        entryDate: new Date().toISOString().slice(0, 10),
-        ref: after.code,
-        narration: `Expense ${after.code} paid`,
-        source: 'expense_payment',
-        sourceId: after.id,
-        /* An expense's vendor is free text with no stable id, so the entry
-         * names no partner (F1-04); the payable line matures on the payment date. */
-        lines: [
-          {
-            role: 'payable',
-            debitHalalas: after.amountHalalas,
-            name: `Expense ${after.code}`,
-            dateMaturity: new Date().toISOString().slice(0, 10),
-          },
-          { role: 'cash', creditHalalas: after.amountHalalas, name: `Expense ${after.code}` },
-        ],
-      })
-
-      await writeAudit(tx, {
-        actor: principal,
-        action: 'pay',
-        entity: 'expense',
-        entityId: after.id,
-        before: { status: before.status },
-        after: { status: after.status },
-        reason: `expense ${after.code} paid`,
-        ...metaOf(request),
-      })
+      const after = await expenses.payExpense(tx, principal, id, metaOf(request))
       return presentRow(def(), principal, after as Record<string, unknown>)
     })
   })
-}
-
-type ExpenseRow = typeof expenses.$inferSelect
-
-/** Recognises an approved expense: Dr 6000 / Cr 2000, dated the expense's own
- *  date — the cost belongs to the day it was incurred, not the day it was
- *  approved. Idempotent by (source, expense id) through `postOnce`. */
-async function postExpenseApproval(
-  tx: Tx,
-  principal: Principal,
-  expense: ExpenseRow,
-): Promise<void> {
-  await postOnce(tx, principal, {
-    journal: 'MISC',
-    entryDate: expense.expenseDate,
-    ref: expense.code,
-    narration: `Expense ${expense.code}: ${expense.category ?? 'uncategorised'} (${expense.vendor ?? 'no vendor'})`,
-    source: 'expense_approval',
-    sourceId: expense.id,
-    /* No partner: the vendor is free text (F1-04). */
-    lines: [
-      { role: 'expense', debitHalalas: expense.amountHalalas, name: `Expense ${expense.code}` },
-      {
-        role: 'payable',
-        creditHalalas: expense.amountHalalas,
-        name: `Expense ${expense.code}`,
-        dateMaturity: expense.expenseDate,
-      },
-    ],
-  })
-}
-
-/** By id or by code (`EXP-0044`), live rows only, in the caller's tenant —
- *  RLS makes another organization's expense a 404, never a 403. */
-async function loadExpense(
-  tx: Tx,
-  ref: string,
-  options: { forUpdate?: boolean } = {},
-): Promise<ExpenseRow> {
-  const base = tx
-    .select()
-    .from(expenses)
-    .where(and(isNull(expenses.deletedAt), sql`(${expenses.id} = ${ref} or ${expenses.code} = ${ref})`))
-    .limit(1)
-  const rows = options.forUpdate ? await base.for('update') : await base
-  const row = rows[0]
-  if (!row) throw notFound('Expense')
-  return row
 }

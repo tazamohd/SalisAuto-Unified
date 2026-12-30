@@ -1,27 +1,26 @@
 /** How long a backup is kept, and when its absence is worth waking someone.
  *
- *  Two published documents state the schedule and disagree on one number, so
- *  this module does not invent a third:
+ *  Two published documents state the schedule:
  *
  *    - `docs/system/operations/backup-recovery.md` §3.2 — production full
- *      `pg_dump` daily, retained **90 days**; WAL archiving continuous,
+ *      `pg_dump` daily, retained **30 days**; WAL archiving continuous,
  *      retained 30 days.
  *    - `docs/system/business-continuity.md` §4 — full database dump daily,
  *      retained **30 days**; WAL/PITR 7 days; a separate 7-year ZATCA invoice
  *      archive.
  *
- *  `docs/BACKUP_RESTORE.md` §5 already records that contradiction as an open
- *  business decision. Until an owner resolves it, the safe reading is the
- *  longer of the two stated periods (90 days) and a hard floor at the shorter
- *  one (30 days): a configured value below the floor is raised to it and a
+ *  The two used to disagree (90 days against 30). The owner settled it on
+ *  26 December 2026: database backups are kept **30 days** (D-160). That is the
+ *  default and also the floor: a configured value below it is raised and a
  *  warning is recorded, so a mistyped `BACKUP_RETENTION_DAYS=3` cannot quietly
- *  discard the only copy of last month. Retention is a *minimum*, not a
+ *  discard the only copy of last month. The decision names database backups;
+ *  media archives keep the longer period. Retention is a *minimum*, not a
  *  target — pruning is the only destructive thing this subsystem does, and it
  *  is the one place where guessing would be unrecoverable.
  *
  *  The 7-year ZATCA archive is deliberately **not** implemented here. It is an
  *  archive of issued documents, not an operational restore point, and treating
- *  a 90-day dump rotation as if it satisfied it would be a false claim. The
+ *  a 30-day dump rotation as if it satisfied it would be a false claim. The
  *  open question is written down in
  *  `docs/29_OPERATIONS_DEVOPS/BACKUP_SCHEDULE.md` §7.
  *
@@ -30,15 +29,15 @@
  *  a backup ever running.
  */
 
-/** Values the two published documents agree on, and the floor they impose. */
+/** The published periods, and the floor they impose. */
 export const RETENTION_BASELINE = {
-  /** Daily full dump, the longer stated period. */
-  fullDumpDays: 90,
-  /** The shorter stated period. Never prune inside it. */
+  /** Daily full dump: the owner's decision of 26 December 2026 (D-160). */
+  fullDumpDays: 30,
+  /** Never prune inside this period, whatever is configured. */
   fullDumpFloorDays: 30,
-  /** Media and documents have no stated period of their own. They follow the
-   *  dump they were taken with, because a restored database whose photos are
-   *  gone is not a restored workshop. */
+  /** Media and documents have no stated period of their own, and D-160 is about
+   *  database backups only. They outlive the dump they were taken with, because
+   *  a restored database whose photos are gone is not a restored workshop. */
   mediaDays: 90,
   mediaFloorDays: 30,
   /** WAL/PITR retention as stated (30 days in one document, 7 in the other).

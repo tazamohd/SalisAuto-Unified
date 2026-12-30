@@ -4,9 +4,11 @@
  *  the contract gives advisor, manager and owner — and not the customer, who
  *  holds `estimates:v`. So the one person the customer-facing approval screen
  *  is *for* got a 403 on a real login. The fix does not grant the customer
- *  `:e`: a self-scoped principal may request and verify a code only for an
- *  estimate that is their own, and the verification still writes nothing but
- *  the signature columns.
+ *  `:e`: a self-scoped principal may request, verify and sign only for an
+ *  estimate that is their own. Signing is its own step
+ *  (`POST /estimates/:id/customer-sign`): verification proves the code and
+ *  writes nothing, and the sign writes only the signature columns and the
+ *  evidence row — never the status.
  *
  *  What this file pins, in order of how badly each would hurt if it regressed:
  *
@@ -22,6 +24,7 @@
  *  harness cannot inject the memory OTP transport the codes are read back from.
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { ulid } from 'ulid'
 import { sql } from 'drizzle-orm'
 import { SignJWT } from 'jose'
 import type { FastifyInstance } from 'fastify'
@@ -95,6 +98,20 @@ const requestOtp = (ref: string, bearer: string) => send('POST', `/estimates/${r
  *  from the request's 202, which binds the code to one estimate. */
 const verifyOtp = (ref: string, bearer: string, challengeId: string, code: string) =>
   send('POST', `/estimates/${ref}/verify-approval-otp`, bearer, { challengeId, code })
+/** Step 3 (DF-007): the signature plus the proof of the verified code, in one
+ *  request. The typed shape is the simplest legal signature the contract
+ *  takes; a case that signs drawn overrides the body. */
+const signEstimate = async (ref: string, bearer: string, challengeId: string, body: Record<string, unknown> = {}) =>
+  send('POST', `/estimates/${ref}/customer-sign`, bearer, {
+    challengeId,
+    /* What the customer was shown: the estimate as it is now, unless the case
+     * is about it having moved. */
+    ...(await shownNow(ref)),
+    signatureShape: 'typed',
+    fullName: 'Ahmed Al-Rashid',
+    consent: true,
+    ...body,
+  })
 const challengeOf = (requested: { json(): unknown }) => (requested.json() as { challengeId: string }).challengeId
 /** A well-formed challenge id that names no challenge, for the refusals that
  *  must be answered before any challenge is looked at (the 404s). */
@@ -109,6 +126,18 @@ async function asOrg<T>(orgId: string, fn: (tx: Tx) => Promise<T>): Promise<T> {
     )
     return fn(tx as unknown as Tx)
   })
+}
+
+/** The version and total a screen reading this estimate now would show. An
+ *  estimate this org does not have answers zeros: those cases are refused
+ *  before the figures are looked at. */
+async function shownNow(ref: string): Promise<{ version: number; totalHalalas: number }> {
+  const rows = (await asOrg(SEED.orgId, (tx) =>
+    tx.execute(
+      sql`select version, total_halalas::int as "totalHalalas" from estimates where id = ${ref} or code = ${ref}`,
+    ),
+  )) as unknown as { version: number; totalHalalas: number }[]
+  return rows[0] ?? { version: 0, totalHalalas: 0 }
 }
 
 async function one<T>(tx: Tx, query: ReturnType<typeof sql>): Promise<T> {
@@ -249,7 +278,7 @@ afterAll(async () => {
 })
 
 describe('a customer signs their own estimate', () => {
-  it('requests by code, is told a wrong code, then signs — and only the signature moves', async () => {
+  it('requests by code, is told a wrong code, verifies, then signs — and only the signature moves', async () => {
     const before = await estimateState(ahmed.estimateId)
     const bearer = await ahmedToken()
 
@@ -265,9 +294,25 @@ describe('a customer signs their own estimate', () => {
 
     const verified = await verifyOtp(ahmed.estimateCode, bearer, challengeOf(requested), codes.codeFor(ahmed.phone) as string)
     expect(verified.statusCode, verified.body).toBe(200)
-    const result = verified.json() as { verified: boolean; challengeId: string; estimateStatus: string }
+    const result = verified.json() as { verified: boolean; challengeId: string }
     expect(result.verified).toBe(true)
-    expect(result.estimateStatus).toBe(before.status)
+
+    /* A code on its own signs nothing (DF-007): until the customer presses
+     * Approve, the estimate is exactly as it was. */
+    expect((await estimateState(ahmed.estimateId)).customer_signed_at).toBeNull()
+
+    const signed = await signEstimate(ahmed.estimateCode, bearer, result.challengeId)
+    expect(signed.statusCode, signed.body).toBe(200)
+    const outcome = signed.json() as {
+      signed: boolean
+      challengeId: string
+      customerSignedAt: string
+      estimateStatus: string
+      evidenceId: string
+    }
+    expect(outcome.signed).toBe(true)
+    expect(outcome.estimateStatus).toBe(before.status)
+    expect(outcome.customerSignedAt).toBeTruthy()
 
     const after = await estimateState(ahmed.estimateId)
     expect(after.customer_signed_at).not.toBeNull()
@@ -275,6 +320,23 @@ describe('a customer signs their own estimate', () => {
     expect(after.customer_signature_challenge_id).toBe(result.challengeId)
     expect(after.status).toBe(before.status)
     expect(after.approved_by).toBe(before.approved_by)
+
+    /* The signature artefact itself: an append-only row with no link, because
+     * the signer was signed in (0175), naming the challenge that proved the
+     * phone. */
+    const evidence = await asOrg(SEED.orgId, (tx) =>
+      one<{ approval_link_id: string | null; challenge_id: string | null; full_name: string | null }>(
+        tx,
+        sql`select approval_link_id, challenge_id, full_name from approval_evidence where id = ${outcome.evidenceId}`,
+      ),
+    )
+    expect(evidence.approval_link_id).toBeNull()
+    expect(evidence.challenge_id).toBe(result.challengeId)
+    expect(evidence.full_name).toBe('Ahmed Al-Rashid')
+
+    /* One code, one signature: the challenge that signed cannot sign again. */
+    const replay = await signEstimate(ahmed.estimateCode, bearer, result.challengeId)
+    expect(replay.statusCode, replay.body).toBe(409)
   })
 
   it('works by ULID as well as by code', async () => {
@@ -295,7 +357,7 @@ describe('a customer signs their own estimate', () => {
       ),
     )
     const audit = rows as unknown as { actor_id: string; actor_role: string; after: Record<string, unknown> }[]
-    const signatures = audit.filter((r) => r.after.signature === 'otp')
+    const signatures = audit.filter((r) => r.after.provedBy === 'otp')
     const requests = audit.filter((r) => r.after.command === 'request_approval_otp')
     expect(signatures.length).toBeGreaterThanOrEqual(1)
     expect(requests.length).toBeGreaterThanOrEqual(1)
@@ -315,6 +377,8 @@ describe('a customer cannot reach any estimate but their own', () => {
       expect(requested.statusCode, `request ${ref}`).toBe(404)
       const verified = await verifyOtp(ref, bearer, NO_CHALLENGE, '123456')
       expect(verified.statusCode, `verify ${ref}`).toBe(404)
+      const signed = await signEstimate(ref, bearer, NO_CHALLENGE)
+      expect(signed.statusCode, `sign ${ref}`).toBe(404)
     }
     expect(codes.codeFor(fatima.phone)).toBeUndefined()
     expect(await challengeCount(fatima.phone)).toBe(0)
@@ -326,6 +390,7 @@ describe('a customer cannot reach any estimate but their own', () => {
     for (const ref of [ahmed.estimateCode, ahmed.estimateId]) {
       expect((await requestOtp(ref, unlinked)).statusCode, `request ${ref}`).toBe(404)
       expect((await verifyOtp(ref, unlinked, NO_CHALLENGE, '123456')).statusCode, `verify ${ref}`).toBe(404)
+      expect((await signEstimate(ref, unlinked, NO_CHALLENGE)).statusCode, `sign ${ref}`).toBe(404)
     }
   })
 })
@@ -335,12 +400,14 @@ describe('another tenant is refused', () => {
     const outsider = await tokenFor('manager', { sub: MANAGER, orgId: SEED.otherOrgId, branchId: SEED.otherBranchId })
     expect((await requestOtp(ahmed.estimateId, outsider)).statusCode).toBe(404)
     expect((await verifyOtp(ahmed.estimateId, outsider, NO_CHALLENGE, '123456')).statusCode).toBe(404)
+    expect((await signEstimate(ahmed.estimateId, outsider, NO_CHALLENGE)).statusCode).toBe(404)
   })
 
   it("answers a customer token for the other org 404, even naming Ahmed's customer id", async () => {
     const crossed = await ahmedToken({ orgId: SEED.otherOrgId })
     expect((await requestOtp(ahmed.estimateId, crossed)).statusCode).toBe(404)
     expect((await verifyOtp(ahmed.estimateId, crossed, NO_CHALLENGE, '123456')).statusCode).toBe(404)
+    expect((await signEstimate(ahmed.estimateId, crossed, NO_CHALLENGE)).statusCode).toBe(404)
   })
 
   it("answers Ahmed 404 on an other-tenant estimate that names his customer id", async () => {
@@ -349,6 +416,7 @@ describe('another tenant is refused', () => {
     expect((await requestOtp(foreignEstimateId, bearer)).statusCode).toBe(404)
     expect((await requestOtp('EST-XORG-1', bearer)).statusCode).toBe(404)
     expect((await verifyOtp(foreignEstimateId, bearer, NO_CHALLENGE, '123456')).statusCode).toBe(404)
+    expect((await signEstimate(foreignEstimateId, bearer, NO_CHALLENGE)).statusCode).toBe(404)
     expect(await challengeCount(ahmed.phone)).toBe(before)
   })
 })
@@ -374,6 +442,12 @@ describe('staff are unchanged', () => {
     expect(requested.statusCode, requested.body).toBe(202)
     const verified = await verifyOtp(third.estimateCode, advisor, challengeOf(requested), codes.codeFor(third.phone) as string)
     expect(verified.statusCode, verified.body).toBe(200)
+    /* The drawn surface this time — the counter's signature pad. */
+    const signed = await signEstimate(third.estimateCode, advisor, challengeOf(requested), {
+      signatureShape: 'drawn',
+      signatureSvgPath: 'M8 36 C 14 18, 24 44, 40 14',
+    })
+    expect(signed.statusCode, signed.body).toBe(200)
     expect((await estimateState(third.estimateId)).customer_signed_at).not.toBeNull()
 
     const rows = (await asOrg(SEED.orgId, (tx) =>
@@ -397,6 +471,8 @@ describe('staff are unchanged', () => {
       /* An empty body: a 400 here would mean the gate ran after parsing. */
       const verify = await send('POST', `/estimates/${third.estimateId}/verify-approval-otp`, bearer, {})
       expect(verify.statusCode, `${role} verify`).toBe(403)
+      const sign = await send('POST', `/estimates/${third.estimateId}/customer-sign`, bearer, {})
+      expect(sign.statusCode, `${role} sign`).toBe(403)
     }
   })
 })
@@ -461,6 +537,15 @@ describe('DEF-004: a code is bound to its estimate and its purpose', () => {
     /* Not burned: a mismatch counts no attempt and consumes nothing. */
     const own = await verifyOtp(third.estimateId, advisor, challengeId, code)
     expect(own.statusCode, own.body).toBe(200)
+
+    /* Verified for A still signs only A: B refuses the same challenge, and
+     * keeps no signature. */
+    const crossSign = await signEstimate(second.estimateId, advisor, challengeId)
+    expect(crossSign.statusCode, crossSign.body).toBe(400)
+    expect((await estimateState(second.estimateId)).customer_signed_at).toBeNull()
+
+    const signed = await signEstimate(third.estimateId, advisor, challengeId)
+    expect(signed.statusCode, signed.body).toBe(200)
     expect((await estimateState(third.estimateId)).customer_signature_challenge_id).toBe(challengeId)
   })
 
@@ -490,9 +575,10 @@ describe('DEF-004: a code is bound to its estimate and its purpose', () => {
     )
     expect(verdict.kind).toBe('no_challenge')
 
-    /* Untouched by both attempts: it still signs the estimate it was for. */
-    const signed = await verifyOtp(third.estimateId, advisor, challengeOf(requested), code)
-    expect(signed.statusCode, signed.body).toBe(200)
+    /* Untouched by both attempts: it still verifies for the estimate it was
+     * for. */
+    const verified = await verifyOtp(third.estimateId, advisor, challengeOf(requested), code)
+    expect(verified.statusCode, verified.body).toBe(200)
   })
 
   it('never lets a login code sign an estimate', async () => {
@@ -555,5 +641,190 @@ describe('DEF-004: a code is bound to its estimate and its purpose', () => {
       }
     }
     expect(sqlState).toBe('42501')
+  })
+})
+
+describe('a signature covers only the estimate the customer was shown', () => {
+  let seq = 0
+
+  /** A sent, unsigned copy of Ahmed's estimate with a confirmed code, so each
+   *  case starts at the signature step on its own estimate and phone. */
+  async function readyToSign() {
+    seq += 1
+    const id = `01JE0TPSH0WN0000000000${String(seq).padStart(3, '0')}X`
+    const phone = await freshPhone(ahmed.customerId, `+9665000004${String(seq).padStart(2, '0')}`)
+    await asOrg(SEED.orgId, async (tx) => {
+      const source = await one<{ row: Record<string, unknown> }>(
+        tx,
+        sql`select to_jsonb(e) as row from estimates e where id = ${ahmed.estimateId}`,
+      )
+      const copy = {
+        ...source.row,
+        id,
+        code: `EST-SHOWN-${seq}`,
+        status: 'sent',
+        valid_until: null,
+        customer_signed_at: null,
+        customer_signature_channel: null,
+        customer_signature_challenge_id: null,
+      }
+      await tx.execute(
+        sql`insert into estimates select * from jsonb_populate_record(null::estimates, ${JSON.stringify(copy)}::jsonb)`,
+      )
+    })
+    const bearer = await ahmedToken()
+    const requested = await requestOtp(id, bearer)
+    expect(requested.statusCode, requested.body).toBe(202)
+    const challengeId = challengeOf(requested)
+    const verified = await verifyOtp(id, bearer, challengeId, codes.codeFor(phone) as string)
+    expect(verified.statusCode, verified.body).toBe(200)
+    return { id, bearer, challengeId, shown: await shownNow(id) }
+  }
+
+  async function evidenceCount(id: string): Promise<number> {
+    const row = await asOrg(SEED.orgId, (tx) =>
+      one<{ n: number }>(tx, sql`select count(*)::int as n from approval_evidence where estimate_id = ${id}`),
+    )
+    return row.n
+  }
+
+  it('refuses one repriced after the customer read it, keeps nothing, and takes the new figures', async () => {
+    const { id, bearer, challengeId, shown } = await readyToSign()
+    await asOrg(SEED.orgId, (tx) =>
+      tx.execute(sql`update estimates set total_halalas = total_halalas + 11500 where id = ${id}`),
+    )
+
+    const refused = await signEstimate(id, bearer, challengeId, shown)
+    expect(refused.statusCode, refused.body).toBe(409)
+    expect((refused.json() as { error: { code: string } }).error.code).toBe('version_conflict')
+    expect((await estimateState(id)).customer_signed_at).toBeNull()
+    expect(await evidenceCount(id)).toBe(0)
+
+    const signed = await signEstimate(id, bearer, challengeId)
+    expect(signed.statusCode, signed.body).toBe(200)
+  })
+
+  it('refuses one revised to the same total', async () => {
+    const { id, bearer, challengeId, shown } = await readyToSign()
+    await asOrg(SEED.orgId, (tx) => tx.execute(sql`update estimates set notes = 'other parts' where id = ${id}`))
+    const refused = await signEstimate(id, bearer, challengeId, shown)
+    expect(refused.statusCode, refused.body).toBe(409)
+    expect((await estimateState(id)).customer_signed_at).toBeNull()
+  })
+
+  it('refuses a signature that does not say what was shown', async () => {
+    const { id, bearer, challengeId } = await readyToSign()
+    const refused = await signEstimate(id, bearer, challengeId, { version: undefined, totalHalalas: undefined })
+    expect(refused.statusCode, refused.body).toBe(400)
+  })
+
+  it.each(['rejected', 'expired', 'lapsed'])('refuses to send a code for, or sign, a %s estimate', async (state) => {
+    const { id, bearer, challengeId } = await readyToSign()
+    await asOrg(SEED.orgId, (tx) =>
+      tx.execute(
+        state === 'lapsed'
+          ? sql`update estimates set valid_until = now() - interval '1 day' where id = ${id}`
+          : sql`update estimates set status = ${state} where id = ${id}`,
+      ),
+    )
+    const signed = await signEstimate(id, bearer, challengeId)
+    expect(signed.statusCode, signed.body).toBe(422)
+    expect((await estimateState(id)).customer_signed_at).toBeNull()
+    expect(await evidenceCount(id)).toBe(0)
+
+    const phone = await freshPhone(ahmed.customerId, `+9665000005${String(seq).padStart(2, '0')}`)
+    const again = await requestOtp(id, bearer)
+    expect(again.statusCode, again.body).toBe(422)
+    expect(await challengeCount(phone)).toBe(0)
+  })
+})
+
+describe('an estimate at another branch than the one in the login (0217)', () => {
+  it('is signed by its customer, settles its finding, and moves the car on to repair there', async () => {
+    const branch = '01JEOTPSECONDBRANCH000001X'
+    const job = '01JEOTPAWAYJOB000000000001'
+    const estimate = '01JEOTPAWAYESTIMATE000001X'
+    const line = '01JEOTPAWAYLINE00000000001'
+    const finding = '01JEOTPAWAYFINDING0000001X'
+    await freshPhone(ahmed.customerId, '+966500000150')
+    await asOrg(SEED.orgId, async (tx) => {
+      await tx.execute(sql`insert into branches (id, org_id, name) values (${branch}, ${SEED.orgId}, 'Olaya Branch')`)
+      await tx.execute(sql`insert into job_cards (id, org_id, branch_id, code, customer_id, customer_name, vehicle_label, service, status, stage)
+        values (${job}, ${SEED.orgId}, ${branch}, 'OTP-AWAY', ${ahmed.customerId}, 'Ahmed Al-Rashid', 'Toyota Camry 2022', 'maintenance', 'in_progress', 'estimate')`)
+      await tx.execute(sql`insert into estimates (id, org_id, branch_id, code, job_card_id, customer_id, customer_name, vehicle_label, subtotal_halalas, tax_halalas, total_halalas, status, submitted_by, approved_by, approved_at)
+        values (${estimate}, ${SEED.orgId}, ${branch}, 'EST-AWAY', ${job}, ${ahmed.customerId}, 'Ahmed Al-Rashid', 'Toyota Camry 2022', 10000, 1500, 11500, 'approved', ${ADVISOR}, ${MANAGER}, now())`)
+      await tx.execute(sql`insert into estimate_lines (id, org_id, branch_id, estimate_id, description, kind, qty, unit_price_halalas, sort)
+        values (${line}, ${SEED.orgId}, ${branch}, ${estimate}, 'Front brake pads', 'part', 1, 10000, 0)`)
+      await tx.execute(sql`insert into inspection_findings (id, org_id, branch_id, job_card_id, category, item, severity, estimate_line_id, review_status, check_requested_by, check_requested_at, supervisor_decided_by, supervisor_decided_at, advisor_released_by, advisor_released_at, customer_price_halalas)
+        values (${finding}, ${SEED.orgId}, ${branch}, ${job}, 'brakes', 'Front brakes', 'unsafe', ${line}, 'advisor_released', ${ADVISOR}, now(), ${MANAGER}, now(), ${ADVISOR}, now(), 10000)`)
+    })
+
+    /* The neighbour is still refused, as at the login's own branch. */
+    const neighbour = await tokenFor('customer', { sub: '01JEOTPFATIMAUSER00000001X', customerId: fatima.customerId })
+    expect((await requestOtp(estimate, neighbour)).statusCode).toBe(404)
+    expect((await signEstimate(estimate, neighbour, NO_CHALLENGE)).statusCode).toBe(404)
+
+    const bearer = await ahmedToken()
+    const requested = await requestOtp(estimate, bearer)
+    expect(requested.statusCode, requested.body).toBe(202)
+    const verified = await verifyOtp(estimate, bearer, challengeOf(requested), codes.codeFor('+966500000150') as string)
+    expect(verified.statusCode, verified.body).toBe(200)
+    const signed = await signEstimate(estimate, bearer, challengeOf(requested))
+    expect(signed.statusCode, signed.body).toBe(200)
+
+    const after = await asOrg(SEED.orgId, (tx) =>
+      one<{ signed: boolean; review: string; stage: string; evidence: string }>(
+        tx,
+        sql`select e.customer_signed_at is not null as signed, f.review_status as review, j.stage, v.branch_id as evidence
+              from estimates e
+              join inspection_findings f on f.id = ${finding}
+              join job_cards j on j.id = e.job_card_id
+              join approval_evidence v on v.estimate_id = e.id
+             where e.id = ${estimate}`,
+      ),
+    )
+    expect(after).toEqual({ signed: true, review: 'customer_approved', stage: 'repair', evidence: branch })
+  })
+
+  it('is approved from the approval page the app opens, with the code sent to the customer registered elsewhere', async () => {
+    const branch = '01JEOTPSECONDBRANCH000001X'
+    const job = ulid()
+    const estimate = ulid()
+    const line = ulid()
+    const vehicle = ulid()
+    const sender = ulid()
+    await freshPhone(ahmed.customerId, '+966500000151')
+    await asOrg(SEED.orgId, async (tx) => {
+      await tx.execute(sql`insert into users (id, org_id, branch_id, email, name, role)
+        values (${sender}, ${SEED.orgId}, ${SEED.mainBranchId}, ${`${sender.toLowerCase()}@example.sa`}, 'Huda Salem', 'advisor')`)
+      await tx.execute(sql`insert into vehicles (id, org_id, branch_id, customer_id, plate, make_model)
+        values (${vehicle}, ${SEED.orgId}, ${SEED.mainBranchId}, ${ahmed.customerId}, 'OTP 7788', 'Toyota Camry')`)
+      await tx.execute(sql`insert into job_cards (id, org_id, branch_id, code, customer_id, customer_name, vehicle_id, vehicle_label, service, status, stage)
+        values (${job}, ${SEED.orgId}, ${branch}, 'OTP-AWAY-2', ${ahmed.customerId}, 'Ahmed Al-Rashid', ${vehicle}, 'Toyota Camry 2022', 'maintenance', 'in_progress', 'estimate')`)
+      await tx.execute(sql`insert into estimates (id, org_id, branch_id, code, job_card_id, customer_id, customer_name, vehicle_id, vehicle_label, subtotal_halalas, tax_halalas, total_halalas, status, submitted_by)
+        values (${estimate}, ${SEED.orgId}, ${branch}, 'EST-AWAY-2', ${job}, ${ahmed.customerId}, 'Ahmed Al-Rashid', ${vehicle}, 'Toyota Camry 2022', 10000, 1500, 11500, 'sent', ${ADVISOR})`)
+      await tx.execute(sql`insert into estimate_lines (id, org_id, branch_id, estimate_id, description, kind, qty, unit_price_halalas, sort)
+        values (${line}, ${SEED.orgId}, ${branch}, ${estimate}, 'Front brake pads', 'part', 1, 10000, 0)`)
+      await tx.execute(sql`insert into approval_links (id, org_id, branch_id, customer_id, estimate_id, estimate_version, token_hash, expires_at, created_by)
+        values (${ulid()}, ${SEED.orgId}, ${branch}, ${ahmed.customerId}, ${estimate}, 1, 'sent-by-text', now() + interval '1 hour', ${sender})`)
+    })
+    const opened = await send('POST', `/customer-app/work/${job}/approval-link`, await ahmedToken())
+    expect(opened.statusCode, opened.body).toBe(201)
+    const token = new URL((opened.json() as { path: string }).path, 'http://x').searchParams.get('token')!
+    const open = (step: string, body: unknown) =>
+      app.inject({ method: 'POST', url: `/api/v1/public/estimates/${encodeURIComponent(token)}/${step}`, payload: body as object })
+
+    const page = await app.inject({ method: 'GET', url: `/api/v1/public/estimates/${encodeURIComponent(token)}` })
+    expect(page.statusCode, page.body).toBe(200)
+    expect(page.json()).toMatchObject({ customer: { name: 'Ahmed Al-Rashid' }, vehicle: { plate: 'OTP 7788' }, advisor: { name: 'Huda Salem' } })
+
+    const requested = await open('request-otp', {})
+    expect(requested.statusCode, requested.body).toBe(202)
+    const challengeId = challengeOf(requested)
+    const verified = await open('verify-otp', { challengeId, code: codes.codeFor('+966500000151') })
+    expect(verified.statusCode, verified.body).toBe(200)
+    const signed = await open('sign', { action: 'approve', challengeId, signatureShape: 'typed', fullName: 'Ahmed Al-Rashid', consent: true })
+    expect(signed.statusCode, signed.body).toBe(200)
+    expect((await estimateState(estimate)).customer_signed_at).not.toBeNull()
   })
 })

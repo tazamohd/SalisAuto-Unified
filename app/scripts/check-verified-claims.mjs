@@ -29,6 +29,8 @@ const DICTIONARIES = [
   path.join(APP, 'src', 'data', 'ar-overrides-2.ts'),
   path.join(APP, 'src', 'data', 'ar-overrides-3.ts'),
   path.join(APP, 'src', 'data', 'ar-overrides-4.ts'),
+  path.join(APP, 'src', 'data', 'ar-overrides-6.ts'),
+  path.join(APP, 'src', 'data', 'ar-overrides-certs.ts'),
   path.join(APP, 'src', 'data', 'ar-overrides-fleet.ts'),
   path.join(APP, 'src', 'data', 'ar-overrides-insurance.ts'),
   path.join(APP, 'src', 'data', 'ar-supplement.ts'),
@@ -66,7 +68,8 @@ function walk(dir, out = []) {
 /** Everything a reader can see, and nothing they cannot.
  *
  *  Comments are blanked, `className` attributes are blanked (Tailwind's
- *  `leading-relaxed` is not the word "leading"), and what remains is scanned as
+ *  `leading-relaxed` is not the word "leading"), attribute names are blanked
+ *  while their values are kept, and what remains is scanned as
  *  whole text — a JSX child and a `t('…')` argument are both user-visible, and
  *  catching only the second is how a banned phrase survives in a heading.
  *
@@ -100,6 +103,14 @@ function blankComments(source) {
 const BLANKED = [
   /className\s*=\s*(?:"[^"]*"|'[^']*'|\{[\s\S]*?\})/g,
   /\bcn\(\s*(?:"[^"]*"|'[^']*'|`[^`]*`)/g,
+  /* An attribute *name* is markup, not copy: `leading={…}` is a prop on
+   * `MobileCardHeader`, not the banned word (§4 bans "leading" as marketing
+   * copy, and FindGarage.tsx once reported a violation for naming that slot).
+   * Only the name is blanked — the value that follows is still scanned. The
+   * `=` must carry no space on either side, which is how JSX writes an
+   * attribute and how prose does not, so copy like `t('leading = {x}')` keeps
+   * being caught. */
+  /[A-Za-z_$][\w$.:-]*(?==(?:"|'|`|\{))/g,
 ]
 
 /** Replace a match with same-length whitespace, preserving newlines. */
@@ -157,18 +168,52 @@ function locate(raw, index) {
  * "no published figure may disagree with the registry", but the detector is a
  * ban list, so a figure only becomes catchable once it is added here — which
  * is why 37 shipped across the site, the courses and seven screens after main
- * added the 38th module (`impersonation`) and regenerated nothing. Adding a
- * number here is the step that turns the stated rule into an enforced one. */
+ * added the 38th module (`impersonation`) and regenerated nothing, and why 38
+ * then shipped the same way once `receiving` made the count 39. Adding a
+ * number here is the step that turns the stated rule into an enforced one.
+ *
+ * 38 is listed as a bare `\b38\b` like the rest, which is safe only because
+ * the two detectors below require the number to sit on the module noun: a
+ * price (`2,380`), a row count (`38 rows have no part number`) and a card
+ * count on SupplyChain all carry 38 legitimately and must keep doing so. The
+ * two rendered figures now derive the count from the matrix itself
+ * (`src/data/generated/platform-figures.ts`), so only the copy that spells the number out
+ * in a translated string still needs this list. */
 const STALE_NUMBERS = [
   'twenty-eight',
   'thirty-four',
   'thirty-seven',
+  'thirty-eight',
   '\\b28\\b',
   '\\b34\\b',
   '\\b37\\b',
+  '\\b38\\b',
   '٢٨',
   '٣٤',
   '٣٧',
+  '٣٨',
+  /* The Arabic copy spells the figure out as often as it writes it in digits,
+   * and only the digits were listed here. That is how `ar-overrides-4.ts`
+   * came to publish "ثمانٍ وثلاثين وحدة صلاحيات" under an English key that had
+   * already been renamed to thirty-nine: `PreferencesProvider` merges the
+   * override into the runtime dictionary, so the Arabic landing page served the
+   * outgrown count while this gate reported zero violations. The site's own
+   * `sites/salisauto/check.mjs` parses Arabic numerals and would have caught it;
+   * this scanner could not see it at all.
+   *
+   * A counted feminine noun (وحدة) takes the feminine unit with an oblique ten
+   * — "ثمانٍ وثلاثين" after a preposition, "ثمان وثلاثون" in a nominative
+   * phrase, "الثماني والثلاثون" when definite — so all three shapes are listed.
+   * `(?:ال)?` and not `ال?`, which would make the alif mandatory and match
+   * nothing; the alternation is anchored on the module noun by the two
+   * detectors below, exactly as the digits are. Measured against `main`, where
+   * every figure is still 38: these catch all seven spelled-out instances and
+   * nothing else across 197 dictionary and public files. */
+  'ثمان(?:ية|ي)?ٍ?\\s+و?(?:ال)?ثلاث(?:ين|ون)',
+  'سبع(?:ة)?\\s+و?(?:ال)?ثلاث(?:ين|ون)',
+  'أربع(?:ة)?\\s+و?(?:ال)?ثلاث(?:ين|ون)',
+  'ثمان(?:ية|ي)?ٍ?\\s+و?(?:ال)?عشر(?:ين|ون)',
+  'ال(?:ثماني|ثمان|سبع|أربع)\\s+وال?ثلاث(?:ين|ون)',
 ]
 const staleModuleRe = new RegExp(
   `(?:${STALE_NUMBERS.join('|')})[^\\n]{0,80}(?:permission|وحدة صلاحيات|وحدة)` +
@@ -189,7 +234,10 @@ const staleBareModuleRe = new RegExp(
   'gi',
 )
 
-/** §4 ban list. `leading` is safe here because className is already stripped. */
+/** §4 ban list. `leading` is safe here because className is already stripped and
+ *  so is every attribute *name*: `leading={…}` on `MobileCardHeader` is a prop,
+ *  not a word a reader sees. Attribute values are still scanned, so
+ *  `title="Leading platform"` is still caught. */
 const BAN_LIST = [
   'leading',
   'world-class',

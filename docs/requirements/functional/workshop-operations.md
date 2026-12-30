@@ -4,7 +4,7 @@
 |-------------|------------------------------------------|
 | Document ID | FR-WKS-001                               |
 | Version     | 1.0                                      |
-| Date        | 2026-08-30                               |
+| Date        | 2026-12-08                               |
 | Status      | Draft                                    |
 | Domain      | Workshop                                 |
 | Modules     | jobcards, appointments, estimates        |
@@ -85,7 +85,10 @@ Each transition is enforced server-side via `POST /jobs/:id/transition` with the
   - delivery → invoiced: an issued invoice for the card
   - invoiced → closed: every issued invoice paid in full, and the delivery signed off
 - Automatic moves, through the same gate and audited as the system with the trigger in the reason: approved-and-signed estimate → repair; invoice issued → invoiced; paid in full with sign-off (whichever comes last) → closed
-- The QC-to-delivery transition requires `jobcards:a` permission (approval, not edit)
+- Both transitions out of `qc` require `jobcards:a` (approval, not edit): the gate's
+  two outcomes are one decision, so passing a car (`qc → delivery`) and failing it
+  (`qc → repair`) are held to the same grant. `repair` reached from `estimate` is the
+  work starting rather than a judgement on it and still requires `jobcards:e`
 - Every transition is audited with `action: 'transition'`, recording `before` and `after` stage/status
 - Optimistic concurrency: the update uses `WHERE version = :current_version`; a conflict returns HTTP 409
 
@@ -205,8 +208,8 @@ The `WorkshopQC` screen presents a checklist with:
 
 The `WorkshopDelivery` and `WorkshopSignature` screens handle:
 
-1. **Delivery Checklist** — Final items verification before handover
-2. **Customer Signature** — Digital signature capture for handover acknowledgment
+1. **Handover checklist** — Six checks before handover: customer notified, work explained, old parts, belongings, final walk-around, keys
+2. **Customer Signature** — Signed on the delivery screen; `/workshop-signature` remains for existing links
 3. **Invoice and payment** — From the delivery stage the desk raises the invoice from the card's approved estimate (`POST /estimates/:id/invoice`), issues it (`POST /invoices/:id/issue`) and records the payment (`POST /invoices/:id/payments`). Issuing moves the card to `invoiced` by itself (D-217).
 4. **Vehicle Handover** — The gate pass (`POST /job-cards/:id/gate-pass`) lets the vehicle leave. It is issued only once every issued invoice on the card is paid in full, unless the garage switched `workshop.gatePassRequiresPayment` (D-221) off to release on account; the refusal is a 422 in both languages. The customer reads their own pass at `GET /portal/customer/job-cards/:id/gate-pass` (`customerGatePassResponse`).
 

@@ -1,6 +1,8 @@
 import { useMemo, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { FeatureHeader, StatRow, type Stat } from '@/components/shell/FeatureScreen'
+import { MobileFilterDrawer, MobilePageHeader, MobileTotals } from '@/components/shell/MobileShell'
+import { useIsMobile } from '@/lib/useMediaQuery'
 import { Money, formatSar } from '@/components/ui/Money'
 import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
@@ -13,6 +15,7 @@ import { Select } from '@/components/ui/Select'
 import { useToast } from '@/components/ui/Toast'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
+import { invoiceStanding, invoiceStatusLabel } from '@/screens/finance/invoice-status'
 import { can } from '@/data/rbac'
 import {
   MobileCardHeader,
@@ -58,6 +61,7 @@ interface SaleRow {
 const STATUS_PALETTE: Record<string, readonly [string, string]> = {
   paid: ['var(--tint-blue)', 'var(--salis-blue)'],
   issued: ['var(--tint-orange)', 'var(--salis-orange-ink)'],
+  overdue: ['var(--tint-orange)', 'var(--salis-orange-ink)'],
   draft: ['var(--tint-neutral)', 'var(--text-muted)'],
   void: ['var(--tint-neutral)', 'var(--text-muted)'],
   cancelled: ['var(--tint-neutral)', 'var(--text-muted)'],
@@ -65,6 +69,7 @@ const STATUS_PALETTE: Record<string, readonly [string, string]> = {
 
 export function SalesManagement() {
   const { t } = usePreferences()
+  const isMobile = useIsMobile()
   const { role } = useSession()
   const [query, setQuery] = useState('')
   const [statusFilter, setStatusFilter] = useState<string>('All')
@@ -78,7 +83,8 @@ export function SalesManagement() {
         customer: r.customerName ?? r.cust ?? '',
         date: r.issuedAt ? r.issuedAt.slice(0, 10) : '',
         amountHalalas: invoiceMoney(r).totalHalalas,
-        status: r.status ?? '',
+        /* One word per row, so a late invoice reads and filters as overdue. */
+        status: invoiceStanding({ ...r, status: r.status ?? '' }).status,
       })),
     [invoices],
   )
@@ -110,53 +116,76 @@ export function SalesManagement() {
     { header: 'Amount', cell: (row) => <Money sar={fromHalalas(row.amountHalalas)} className="font-semibold" />, className: 'text-end' },
     { header: 'Status', cell: (row) => {
       const [bg, fg] = STATUS_PALETTE[row.status] ?? STATUS_PALETTE.draft
-      return <Badge background={bg} color={fg}>{t(row.status)}</Badge>
+      return <Badge background={bg} color={fg}>{t(invoiceStatusLabel(row.status))}</Badge>
     } },
   ]
+
+  /* Search and status: inline on desktop, the body of the header's filter
+   * drawer on a phone, so the invoice cards start at the top of the
+   * scroll instead of below two stacked control labels. */
+  const controls = (
+    <div className="flex flex-wrap items-end gap-3">
+      <label className="flex flex-col gap-1">
+        <span className="text-[11px] font-medium text-muted">{t('Search')}</span>
+        <Input
+          type="search"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder={t('Invoice or customer')}
+          aria-label={t('Search sales')}
+          inputSize="sm"
+        />
+      </label>
+      <label className="flex flex-col gap-1">
+        <span className="text-[11px] font-medium text-muted">{t('Status')}</span>
+        <Select
+          value={statusFilter}
+          onChange={(e) => setStatusFilter(e.target.value)}
+          aria-label={t('Filter by status')}
+          size="md"
+        >
+          {statuses.map((st) => (
+            <option key={st} value={st}>
+              {st === 'All' ? t('All Statuses') : t(invoiceStatusLabel(st))}
+            </option>
+          ))}
+        </Select>
+      </label>
+    </div>
+  )
 
   if (isLoading) return <Loading label={t('Loading sales…')} />
   if (isError) return <ErrorState description={error?.message} onRetry={() => void refetch()} />
 
   return (
     <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none">
-      <FeatureHeader
-        icon="ShoppingCart"
-        title={t('Sales Management')}
-        subtitle={t('Sales invoices, payment tracking and revenue targets')}
-      />
-      <StatRow stats={stats} />
+      {isMobile ? (
+        <MobilePageHeader
+          icon="ShoppingCart"
+          title="Sales Management"
+          subtitle={t('Sales invoices, payment tracking and revenue targets')}
+          actions={<MobileFilterDrawer label="Filters">{controls}</MobileFilterDrawer>}
+        />
+      ) : (
+        <FeatureHeader
+          icon="ShoppingCart"
+          title={t('Sales Management')}
+          subtitle={t('Sales invoices, payment tracking and revenue targets')}
+        />
+      )}
+      {isMobile ? (
+        <MobileTotals
+          label="Totals"
+          items={stats.map((stat) => ({ label: stat.label, value: stat.value, attention: stat.tone === 'warning' }))}
+        />
+      ) : (
+        <StatRow stats={stats} />
+      )}
 
       <SalesTargetsSection role={role} />
 
       <h2 className="m-0 text-[15px] font-semibold text-heading">{t('Invoices')}</h2>
-      <div className="flex flex-wrap items-end gap-3">
-        <label className="flex flex-col gap-1">
-          <span className="text-[11px] font-medium text-muted">{t('Search')}</span>
-          <Input
-            type="search"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder={t('Invoice or customer')}
-            aria-label={t('Search sales')}
-            inputSize="sm"
-          />
-        </label>
-        <label className="flex flex-col gap-1">
-          <span className="text-[11px] font-medium text-muted">{t('Status')}</span>
-          <Select
-            value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value)}
-            aria-label={t('Filter by status')}
-            size="md"
-          >
-            {statuses.map((st) => (
-              <option key={st} value={st}>
-                {st === 'All' ? t('All Statuses') : t(st)}
-              </option>
-            ))}
-          </Select>
-        </label>
-      </div>
+      {isMobile ? null : controls}
 
       <DataTable
         caption="Sales invoices"
@@ -167,7 +196,7 @@ export function SalesManagement() {
           const [bg, fg] = STATUS_PALETTE[row.status] ?? STATUS_PALETTE.draft
           return (
             <>
-              <MobileCardHeader title={row.invoiceNumber} code trailing={<Badge background={bg} color={fg}>{t(row.status)}</Badge>} />
+              <MobileCardHeader title={row.invoiceNumber} code trailing={<Badge background={bg} color={fg}>{t(invoiceStatusLabel(row.status))}</Badge>} />
               <MobileCardRow label={t('Customer')}>{row.customer}</MobileCardRow>
               <MobileCardRow label={t('Amount')}><Money sar={fromHalalas(row.amountHalalas)} className="font-semibold text-heading" /></MobileCardRow>
             </>

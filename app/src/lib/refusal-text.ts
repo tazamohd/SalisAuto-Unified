@@ -26,10 +26,17 @@ const KEY_BY_CODE: Partial<Record<RepositoryErrorCode, string>> = {
 
 export const REFUSAL_FALLBACK = 'Something went wrong. Please try again.'
 
+/** The server's reason in the reader's language when it sent both halves, else
+ *  `undefined` so the caller keeps its own wording. */
+export function bilingualReason(cause: unknown, rtl: boolean): string | undefined {
+  if (!(cause instanceof RepositoryError) || !cause.messages) return undefined
+  return rtl ? cause.messages.ar : cause.messages.en
+}
+
 export function refusalText(cause: unknown, t: (source: string) => string, rtl: boolean): string {
   if (cause instanceof RepositoryError) {
-    const both = cause.messages
-    if (both) return rtl ? both.ar : both.en
+    const reason = bilingualReason(cause, rtl)
+    if (reason) return reason
     return t(KEY_BY_CODE[cause.code] ?? REFUSAL_FALLBACK)
   }
   return t(REFUSAL_FALLBACK)

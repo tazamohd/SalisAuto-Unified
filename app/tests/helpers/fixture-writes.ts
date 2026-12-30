@@ -1,5 +1,6 @@
 import { vi } from 'vitest'
-import { repository, seedFixtureRows, type Collection, type CollectionKey } from '@/data/repository'
+import { repository, type Collection, type CollectionKey } from '@/data/repository'
+import { seedFixtureRows } from '@/data/repository/mock'
 
 /** The fixture repository refuses every write (D1, `data/repository/mock.ts`):
  *  a save the next reload would contradict is not a save. A component test

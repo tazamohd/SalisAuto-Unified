@@ -174,6 +174,23 @@ describe('Settings', () => {
     await waitFor(() => expect(live.api!.saveOrg).toHaveBeenCalledWith({ contactPhone: '+966 11 999 9999' }, 3))
   })
 
+  it('live: the efficiency target is a whole percent up to 200, and blank clears it', async () => {
+    live.api = api({ org: row({ technicianEfficiencyTargetPct: 85 }), branches: [] })
+    await mount()
+    const target = await screen.findByLabelText('Billed hours as a share of clocked hours (%)')
+    expect(target).toHaveValue('85')
+
+    const user = userEvent.setup()
+    await user.clear(target)
+    await user.type(target, '201')
+    expect(screen.getByText('Enter a whole number from 1 to 200.')).toBeInTheDocument()
+    expect(target).toHaveAccessibleDescription('Enter a whole number from 1 to 200.')
+
+    await user.clear(target)
+    await user.click(screen.getByRole('button', { name: 'Save Changes' }))
+    await waitFor(() => expect(live.api!.saveOrg).toHaveBeenCalledWith({ technicianEfficiencyTargetPct: null }, 3))
+  })
+
   it('live, 409: says it reloaded and reads again', async () => {
     live.api = api(
       { org: row(), branches: [] },

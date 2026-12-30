@@ -1,4 +1,5 @@
 import { useT } from '@/providers/PreferencesProvider'
+import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePageMeta } from './usePageMeta'
 import { LegalDocument, type LegalClause } from './sections/LegalDocument'
 
@@ -53,6 +54,7 @@ const CLAUSES: readonly LegalClause[] = [
 
 export function PublicCookiePolicy() {
   const t = useT()
+  const isMobile = useIsMobile()
   usePageMeta({
     title: t('Cookie Policy — SALIS AUTO'),
     description: t(
@@ -60,13 +62,17 @@ export function PublicCookiePolicy() {
     ),
   })
 
+  /* Same phone gutter as Privacy Policy and Terms, so the three legal pages
+   * share one reading width at 390px. */
   return (
-    <LegalDocument
-      title="Cookie Policy"
-      updated="16 September 2026"
-      version="1.1"
-      intro="This Cookie Policy explains how SALIS AUTO uses cookies and similar technologies when you visit our website or use our platform. It covers what cookies are, which ones we use, and how you can manage them."
-      clauses={CLAUSES}
-    />
+    <div className={isMobile ? 'px-1' : ''}>
+      <LegalDocument
+        title="Cookie Policy"
+        updated="16 September 2026"
+        version="1.1"
+        intro="This Cookie Policy explains how SALIS AUTO uses cookies and similar technologies when you visit our website or use our platform. It covers what cookies are, which ones we use, and how you can manage them."
+        clauses={CLAUSES}
+      />
+    </div>
   )
 }

@@ -148,17 +148,22 @@ describe('boundaries', () => {
       sql`select id from technicians where user_id = ${SEED.techUserId} limit 1`,
     )
     const owner = await kit.token('owner')
-    const mine = await insertAppointment(kit, { customerId: await insertCustomer(kit), daysAhead: 9, technicianId: SEED.techUserId })
-    const notMine = await insertAppointment(kit, { customerId: await insertCustomer(kit), daysAhead: 9, technicianId: tech?.id ?? null })
+    const mine = await insertAppointment(kit, { customerId: await insertCustomer(kit), daysAhead: 9, technicianId: tech!.id })
+    /* A user id in `technician_id` names no technician record. */
+    const notMine = await insertAppointment(kit, { customerId: await insertCustomer(kit), daysAhead: 9, technicianId: SEED.techUserId })
+    const unassigned = await insertAppointment(kit, { customerId: await insertCustomer(kit), daysAhead: 9 })
     const a = (await schedule(mine, { channel: 'sms', offsetMinutes: 60 }, owner)).body
     const b = (await schedule(notMine, { channel: 'sms', offsetMinutes: 60 }, owner)).body
+    const c = (await schedule(unassigned, { channel: 'sms', offsetMinutes: 60 }, owner)).body
     const bearer = await kit.token('technician', { sub: SEED.techUserId })
     const list = await call(kit.app, 'GET', '/appointment-reminders', bearer)
     expect(list.status, list.raw).toBe(200)
     const ids = list.body.rows.map((r: { id: string }) => r.id)
-    /* `appointments.r_own` narrows the own scope on `technician_id = app_user()`,
-     * and the reminder inherits exactly that. */
+    /* `appointments.r_own` narrows the own scope to bookings whose technician
+     * record is the signed-in user's (0225), and the reminder inherits exactly
+     * that. */
     expect(ids).toContain(a.id)
     expect(ids).not.toContain(b.id)
+    expect(ids).not.toContain(c.id)
   })
 })

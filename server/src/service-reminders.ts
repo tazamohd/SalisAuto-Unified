@@ -13,15 +13,15 @@
  *  `due_date` that has passed, and any km bound the vehicle's recorded
  *  mileage already covers — in one transaction of its own, and returns what
  *  it flipped. The caller files the staff notifications **after that commit**
- *  (the rule `notify/events.ts` states): the flip is the record, the
+ *  (the rule `notifications/events.ts` states): the flip is the record, the
  *  notification is a consequence, and a push fault must never fail the read
  *  that surfaced the reminder.
  */
 import { and, eq, inArray, isNull, lte, or, sql } from 'drizzle-orm'
 import { serviceReminders, vehicles } from './db/schema'
 import type { Tx } from './db/tenant'
-import type { Notifier } from './notify/events'
-import { events } from './notify/events'
+import type { Notifier } from './notifications/events'
+import { events } from './notifications/events'
 
 export type ReminderRow = typeof serviceReminders.$inferSelect
 

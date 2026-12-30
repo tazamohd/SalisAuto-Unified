@@ -35,13 +35,13 @@ Each of these is a scale, leadership, performance or certification claim with no
 
 ## 2. Approved facts — publishable as-is
 
-These describe what the software *is*, not what a market thinks of it. They are verifiable by demonstration, which is the standard the site should hold itself to. Figures verified against the registries on 2026-10-04.
+These describe what the software *is*, not what a market thinks of it. They are verifiable by demonstration, which is the standard the site should hold itself to. Figures verified against the registries on 2026-12-30.
 
 | Fact | Public phrasing | Evidence |
 |---|---|---|
 | 13 functional domains | "Thirteen functional domains on one tenancy" | `project-control/MASTER_REGISTRY.json` domain list minus the `featuremap` roadmap bucket (14 listed − 1 roadmap = 13) |
-| 14 operational roles | "Fourteen roles, each with an approval ceiling in riyals" | `project-control/PERMISSION_REGISTRY.json` `roles` (15 listed; `test` is the all-access demo account, not an operational role) + `roleMeta` ceilings |
-| 38 permission modules | "Thirty-eight permission modules, six actions each" | `project-control/PERMISSION_REGISTRY.json` `modules` (38, and `totals.modules`) × `actions` (v/c/e/d/a/x) |
+| 16 operational roles | "Sixteen roles, each with an approval ceiling in riyals" | `project-control/PERMISSION_REGISTRY.json` `roles` (17 listed; `test` is the all-access demo account, not an operational role) + `roleMeta` ceilings |
+| 43 permission modules | "Forty-three permission modules, six actions each" | `project-control/PERMISSION_REGISTRY.json` `modules` (43, and `totals.modules`) × `actions` (v/c/e/d/a/x) |
 | Six-stage lifecycle | "Check-in → inspection → estimate → repair → quality check → delivery" | Workshop domain implementation + state machine |
 | Two enforced gates | "The customer signs the estimate before work starts; the technician who did the repair cannot pass its quality check" | `BUSINESS_RULES.json` `BR-APPROVALS-checkSelfApproval`, `BR-APPROVALS-checkQcIndependence` |
 | Six separated duty pairs | "Six pairs of duties that one person may never hold at both ends" | `BUSINESS_RULES.json` `BR-APPROVALS-SOD_PAIRS` + `PERMISSION_REGISTRY.json` `segregationOfDuties` (6) |
@@ -70,7 +70,7 @@ Compliant: name the mechanism and let the buyer draw the conclusion.
 | "Increase approval rates" | "The estimate goes to the customer's phone and comes back signed with a one-time code — no paper, no callback queue." |
 | "Never lose a part again" | "On-hand stock is the sum of its movements, so a discrepancy is a missing movement rather than an argument." |
 | "Guaranteed ZATCA compliance" | "Every invoice is generated as UBL 2.1, hashed, signed and cleared through Fatoora — compliance is a property of the document, not a quarterly project." |
-| "Enterprise-grade security" | "Row-level security in PostgreSQL, fourteen roles, six separated duty pairs, an audit row on every write." |
+| "Enterprise-grade security" | "Row-level security in PostgreSQL, sixteen roles, six separated duty pairs, an audit row on every write." |
 
 ---
 

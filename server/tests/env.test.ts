@@ -33,6 +33,29 @@ describe('environment validation at boot', () => {
     expect(() => loadEnv({ ...base, NODE_ENV: 'staging' })).toThrow(/NODE_ENV/)
   })
 
+  it('derives APP_ENV from NODE_ENV when it is not set', () => {
+    expect(loadEnv({ ...base }).APP_ENV).toBe('local')
+    expect(loadEnv({ ...base, APP_ENV: '' }).APP_ENV).toBe('local')
+    expect(loadEnv({ ...base, NODE_ENV: 'test' }).APP_ENV).toBe('test')
+  })
+
+  it('accepts only the five named environments', () => {
+    expect(() => loadEnv({ ...base, APP_ENV: 'staging' })).toThrow(/APP_ENV/)
+    expect(loadEnv({ ...base, APP_ENV: 'test' }).APP_ENV).toBe('test')
+  })
+
+  it('refuses a deployed APP_ENV without production hardening', () => {
+    for (const appEnv of ['stage', 'delivery', 'production']) {
+      expect(() => loadEnv({ ...base, APP_ENV: appEnv })).toThrow(/requires NODE_ENV=production/)
+      expect(() => loadEnv({ ...base, APP_ENV: appEnv, NODE_ENV: 'test' })).toThrow(/requires NODE_ENV=production/)
+    }
+  })
+
+  it('carries METRICS_TOKEN in the validated environment, empty by default', () => {
+    expect(loadEnv({ ...base }).METRICS_TOKEN).toBe('')
+    expect(loadEnv({ ...base, METRICS_TOKEN: 'scrape-me' }).METRICS_TOKEN).toBe('scrape-me')
+  })
+
   it('has no AUTH_BYPASS knob: the variable is dropped, not honoured', () => {
     const parsed = loadEnv({ ...base, AUTH_BYPASS: 'true' })
     expect(parsed).not.toHaveProperty('AUTH_BYPASS')

@@ -76,11 +76,16 @@ export type PurchaseOrderStatus = z.infer<typeof purchaseOrderStatus>
  *  `checkTransition('purchaseOrder', …)` in `rules/transitions.ts`).
  *
  *  Approve takes a draft to approved, behind the ceiling and segregation of
- *  duties. Receiving books quantities against the lines and moves the order to
- *  receiving (some lines short) or received (every line met). A further partial
- *  receipt of a receiving order is a same-state repeat, which the guard allows.
- *  No route writes sent or closed yet; both are declared so the lifecycle is
- *  complete, and closed is the only final state. */
+ *  duties. Sending takes an approved order to sent: publishing it to the
+ *  supplier is what puts the order to the supplier, so it happens after the
+ *  approval and before any goods arrive — the supplier portal shows a supplier
+ *  only the orders that are sent (`0069_portal_scopes.sql`), so an order that
+ *  never reaches `sent` is an order the supplier never sees. Receiving books
+ *  quantities against the lines and moves the order to receiving (some lines
+ *  short) or received (every line met). A further partial receipt of a
+ *  receiving order is a same-state repeat, which the guard allows.
+ *  No route writes closed yet; it is declared so the lifecycle is complete, and
+ *  closed is the only final state. */
 export const PURCHASE_ORDER_STATUS_TRANSITIONS: Readonly<Record<PurchaseOrderStatus, readonly PurchaseOrderStatus[]>> = {
   draft: ['approved'],
   approved: ['sent', 'receiving', 'received'],
@@ -89,6 +94,31 @@ export const PURCHASE_ORDER_STATUS_TRANSITIONS: Readonly<Record<PurchaseOrderSta
   received: ['closed'],
   closed: [],
 }
+
+/** The purchase-order statuses that are still **open** — an order the
+ *  organization is committed to and whose goods have not all arrived.
+ *
+ *  `approved`, `sent` and `receiving`: approved but not yet issued to the
+ *  supplier, issued and waiting on the supplier, and part-received with lines
+ *  still outstanding.
+ *
+ *  A `received` order is **not** open: its goods have arrived, so it is
+ *  settled on the goods side. A `draft` is a proposal, not a commitment, and
+ *  a `closed` order is finished.
+ *
+ *  One list, because the answer was written out by hand in four places — the
+ *  procurement reports, the procurement portal and the two role dashboards —
+ *  and the hand-written copies did not agree. The portal counted only `sent`
+ *  and `receiving`, so an approved-but-not-yet-sent order was missing from
+ *  its "Open Orders" figure; the parts dashboard counted the same two and
+ *  called them "in transit". A count that answers a different question
+ *  depending on the screen is not a count.
+ *
+ *  Note the difference from the payables notion of "open": a received order
+ *  may still owe its money, so it stays in the open-payables report, which is
+ *  about what is owed rather than about what is outstanding on the goods
+ *  side. */
+export const OPEN_PURCHASE_ORDER_STATUSES: readonly PurchaseOrderStatus[] = ['approved', 'sent', 'receiving']
 
 /* ---------------------------------------------------------------- suppliers */
 
@@ -195,8 +225,11 @@ export const purchaseOrderCreate = z
     supplierName: z.string().max(200).optional(),
     requisitionId: ulid.optional(),
     expectedDate: isoDate.optional(),
-    /** `placed` raises the order straight to `sent`; `draft` keeps it editable
-     *  until approval. Approval is a separate, ceiling-gated action either way. */
+    /** `placed` records that the order was placed with the supplier when it
+     *  was raised, so `orderedAt` is stamped at once; without it the order is
+     *  raised as a draft and `orderedAt` is stamped when it is sent. Either way
+     *  the order stays a draft until it is approved, and the supplier sees it
+     *  only once it has been approved and sent. */
     place: z.boolean().optional(),
     notes: z.string().max(2000).optional(),
     lines: z.array(purchaseOrderLine).min(1).max(200),
@@ -207,6 +240,8 @@ export const purchaseOrderCreate = z
   })
 export type PurchaseOrderCreate = z.infer<typeof purchaseOrderCreate>
 
+/** A draft takes any of these; an approved order takes `expectedDate` alone
+ *  (`checkPurchaseOrderAmendment`). */
 export const purchaseOrderUpdate = z.object({
   supplierId: ulid.optional(),
   supplierName: z.string().max(200).optional(),
@@ -220,6 +255,14 @@ export const purchaseOrderApproveBody = z.object({
   reason: z.string().max(500).optional(),
 })
 export type PurchaseOrderApproveBody = z.infer<typeof purchaseOrderApproveBody>
+
+/** The send action's body: the order is issued to the supplier, so a reason is
+ *  optional — sending is an ordinary step, not an exception — but when one is
+ *  given it is recorded beside the audit row that moved the order. */
+export const purchaseOrderSendBody = z.object({
+  reason: z.string().max(500).optional(),
+})
+export type PurchaseOrderSendBody = z.infer<typeof purchaseOrderSendBody>
 
 /** One line's incoming quantity, addressed by the line's ULID. */
 export const purchaseOrderReceiptLine = z
@@ -300,7 +343,11 @@ export const captureBlockedBy = z.enum([
 ])
 export type CaptureBlockedBy = z.infer<typeof captureBlockedBy>
 
-/** One open purchase order, as the open-payables report presents it.
+/** One committed purchase order, as the open-payables report presents it.
+ *
+ *  It may be a received order: its goods have arrived, so it is not an open
+ *  order any more, but it can still owe its money — and the bill a capture
+ *  goes against travels with the order.
  *
  *  `totalHalalas` is the **order's** figure — what the organization
  *  committed. `billPaidHalalas` and `billBalanceHalalas` are the **bill's**
@@ -343,12 +390,20 @@ export type OpenPayablesOrder = z.infer<typeof openPayablesOrder>
  *
  *  Two sums, kept apart because they answer two different questions:
  *
- *  - `openOrders` is what the organization has **committed** on purchase
- *    orders that are neither a draft nor closed. It is a commitment, not a
- *    payment, and it is not money that has left.
+ *  - `openOrders` is what the organization has **committed** on the **open
+ *    purchase orders** — the ones on `OPEN_PURCHASE_ORDER_STATUSES`, whose
+ *    goods have not all arrived. It is a commitment, not a payment, and it is
+ *    not money that has left. A received order is not counted: its goods are
+ *    in, so it is not an open order any more.
  *  - `capturedPayments` is what has actually been **captured** — payments
  *    recorded against the supplier bills those orders were invoiced on. A
  *    capture is money that left.
+ *
+ *  The `orders` list is the organization's **committed** orders — it may
+ *  hold a received order that still owes its money, because that bill is
+ *  still payable and a capture is made against it. So the list can be longer
+ *  than `openOrders.count`, and the two answer different questions: "is the
+ *  money owed?" (the list) and "are the goods still to come?" (the count).
  *
  *  The orders list holds a page; the totals never do.
  */
@@ -368,6 +423,22 @@ export const openPayablesReport = z.object({
     /** How many captures were recorded against those orders' bills. */
     count: z.number().int().min(0),
     /** What was captured, in halalas. */
+    totalHalalas: z.number().int().min(0),
+  }),
+  /** The **open purchase orders** — the ones whose goods have not all
+   *  arrived, on the one list `OPEN_PURCHASE_ORDER_STATUSES`.
+   *
+   *  A received order is not among them: its goods are in. This is the figure
+   *  the procurement portal and the role dashboards show.
+   *
+   *  It is deliberately a different set from `openOrders` above. That one is
+   *  the money still owed, and a received order can still owe its money while
+   *  it is no longer an open order — so the two answer different questions
+   *  and are reported apart. */
+  openPurchaseOrders: z.object({
+    /** How many open purchase orders the organization has. */
+    count: z.number().int().min(0),
+    /** The VAT-inclusive total of those orders, in halalas. */
     totalHalalas: z.number().int().min(0),
   }),
   /** Whether this caller may capture a supplier payment at all. */

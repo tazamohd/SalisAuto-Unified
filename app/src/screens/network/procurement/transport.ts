@@ -92,6 +92,14 @@ export interface ProcurementApi {
   listPurchaseOrders(): Promise<readonly PurchaseOrderRow[]>
   raisePurchaseOrder(input: NewPurchaseOrderInput): Promise<PurchaseOrderRow>
   approvePurchaseOrder(id: string): Promise<PurchaseOrderRow>
+  /** Moves the expected delivery date of an order not yet sent. It carries the
+   *  date alone, the one thing an approved order may change. */
+  setExpectedDate(id: string, expectedDate: string): Promise<PurchaseOrderRow>
+  /** Publishes an approved order to the supplier's portal — the step that makes
+   *  the order visible to the supplier at all. It is separate from the
+   *  approval on purpose: the approval is the control, the send is the
+   *  handoff. */
+  sendPurchaseOrder(id: string): Promise<PurchaseOrderRow>
   /** `idempotencyKey` is generated per user-attempt so a retry cannot book the
    *  receipt twice; the line is addressed by its `_id`, not its index. */
   receivePurchaseOrder(
@@ -158,6 +166,8 @@ function liveProcurementApi(actions: NonNullable<typeof procurementActions>): Pr
         { idempotencyKey: procurementIdempotencyKey() },
       ),
     approvePurchaseOrder: (id) => actions.approvePurchaseOrder(id),
+    setExpectedDate: (id, expectedDate) => actions.updatePurchaseOrder(id, { expectedDate }),
+    sendPurchaseOrder: (id) => actions.sendPurchaseOrder(id),
     receivePurchaseOrder: (id, lines, overReceiptApproved, idempotencyKey) =>
       actions.receivePurchaseOrder(
         id,

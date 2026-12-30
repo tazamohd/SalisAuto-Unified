@@ -1,8 +1,9 @@
 import * as T from '../generated/tables'
-import { type EntityMeta, RepositoryError, type RepositoryErrorCode } from './types'
+import { type EntityMeta, type Query, RepositoryError, type RepositoryErrorCode } from './types'
 import type { WithMeta } from './rows'
-import { accessToken, apiUrl, type ErrorBody, request } from './http'
+import { errorWording, accessToken, apiUrl, buildUrl, type ErrorBody, request } from './http'
 import { API_URL } from './active'
+import type { VinServiceLookup } from '@contract'
 
 /* One slice of `../repository.ts`, the module every importer uses. BLK-013
  * wave 2 packs AD and AH2: VIN, appointments, public plane, towing, vehicle
@@ -75,7 +76,9 @@ export interface VinDecodeResult {
 }
 
 export interface VinApi {
-  decode(vin: string): Promise<{ log: VinDecodeRow; decode: VinDecodeResult }>
+  /** `service` is what the deployment's VIN service added (model, body,
+   *  engine); absent from an API that predates it. */
+  decode(vin: string): Promise<{ log: VinDecodeRow; decode: VinDecodeResult; service?: VinServiceLookup }>
   summary(): Promise<VinDecodeSummary>
   saveToVehicle(decodeId: string, vehicleId: string): Promise<{ log: VinDecodeRow }>
 }
@@ -106,7 +109,15 @@ export const vinApi: VinApi | null = API_URL ? createVinApi(API_URL) : null
  *  service (an enum the free-text booking label cannot be mapped to), the
  *  priority and the complaint come from the caller. Answers the job card as
  *  `GET /jobs` presents it. */
+/** `GET /appointments/counts`: how many bookings each status has, for the
+ *  same search and date filter as the list. */
+export interface AppointmentCounts {
+  total: number
+  byStatus: Record<string, number>
+}
+
 export interface AppointmentsApi {
+  counts(query: Query): Promise<AppointmentCounts>
   openJobCard(
     appointmentId: string,
     body: { service: string; priority?: string; complaint?: string },
@@ -135,6 +146,9 @@ export interface SeriesCreateBody {
   vehicleLabel: string
   plate: string
   serviceLabel: string
+  /** The services picked from the workshop's list, in order (0204). */
+  serviceIds?: readonly string[]
+  notes?: string | null
   bay: string
   timeLabel: string
   durationMins: number
@@ -218,6 +232,9 @@ export interface JobCardRowLike extends EntityMeta {
 export function createAppointmentsApi(baseUrl: string): AppointmentsApi {
   const root = baseUrl.replace(/\/$/, '')
   return {
+    async counts(query) {
+      return request<AppointmentCounts>(buildUrl(root, 'appointments/counts', query))
+    },
     async openJobCard(appointmentId, body) {
       return request<JobCardRowLike>(
         `${root}/appointments/${encodeURIComponent(appointmentId)}/job-card`,
@@ -281,6 +298,18 @@ export interface PublicGarage {
  *  the garage directory, and registering with the garage they picked. The
  *  server answers registration with 202 and nothing identifying; the account
  *  is usable once the SMS code is verified. */
+/** The answer to `POST /public/customers/verify-otp`. The session fields are
+ *  present only when the request asked for them. */
+export interface VerifiedCustomer {
+  verified: boolean
+  accessToken?: string
+  refreshToken?: string
+  expiresIn?: number
+  tokenType?: string
+  user?: { id: string; email: string; name: string; role: string; orgId: string; branchId: string | null }
+  pinDevice?: { deviceToken: string; deviceExpiresAt: string }
+}
+
 export interface PublicApi {
   garages(query: { lat?: number; lng?: number; q?: string; limit?: number }): Promise<PublicGarage[]>
   registerCustomer(input: {
@@ -290,7 +319,10 @@ export interface PublicApi {
     email: string
     password: string
   }): Promise<{ status: 'pending'; message: string; expiresAt: string; cooldownSeconds?: number }>
-  verifyCustomer(input: { phone: string; code: string }): Promise<{ verified: boolean }>
+  /** With `signIn` (or a `pin`) the server also opens the session and, for a
+   *  `pin`, trusts this device for PIN sign-in; the PIN is stored only when the
+   *  code verifies. Without either it answers `{ verified: true }` as before. */
+  verifyCustomer(input: { phone: string; code: string; signIn?: boolean; pin?: string }): Promise<VerifiedCustomer>
   /** `cooldownSeconds` is the server's resend window, so the form counts down
    *  the real wait rather than a guess that runs out before it. */
   resendCustomerCode(input: { phone: string }): Promise<{ message?: string; cooldownSeconds?: number }>
@@ -578,8 +610,8 @@ export function createVideoEstimatesApi(baseUrl: string): VideoEstimatesApi {
         const envelope = (body ?? {}) as ErrorBody
         throw new RepositoryError(
           (envelope.error?.code as RepositoryErrorCode) ?? 'internal',
-          envelope.error?.message ?? `Request failed with status ${response.status}.`,
-          { field: envelope.error?.field, status: response.status, requestId: envelope.error?.requestId },
+          errorWording(envelope.error, `Request failed with status ${response.status}.`),
+          { field: envelope.error?.field, status: response.status, requestId: envelope.error?.requestId, messages: envelope.error?.messages },
         )
       }
       return body as EstimateVideoRow

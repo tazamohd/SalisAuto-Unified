@@ -2,13 +2,13 @@
      Generator: tools/docs/generators/data.mjs
      Regenerate: node tools/docs/generate.mjs
      Derived from:
-       - server/src/db/schema.ts
+       - server/src/db/schema/
        - server/drizzle/*.sql
 -->
 
 # WORKSHOP ERD
 
-**Status:** GENERATED · **Sources as of:** 2026-11-29 · 12 tables
+**Status:** GENERATED · **Sources as of:** 2026-12-29 · 12 tables
 
 ### WORKSHOP
 
@@ -18,6 +18,9 @@ erDiagram
     varchar id PK
     varchar icon
     varchar label
+    varchar label_ar
+    integer duration_mins
+    bigint price_halalas
   }
   job_cards {
     varchar id PK
@@ -90,6 +93,7 @@ erDiagram
     integer active_jobs
     double_precision rating
     varchar user_id FK
+    jsonb skills
   }
   kb_procedures {
     varchar id PK
@@ -105,6 +109,7 @@ erDiagram
     integer views
     boolean tsb
     varchar media
+    jsonb step_items
   }
   diag_stages {
     varchar id PK

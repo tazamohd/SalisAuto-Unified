@@ -5,21 +5,25 @@
  *    POST /parts/requests                          inventory:e   request + stock check
  *    GET  /parts/requests?jobCardId=               procurement:v the desk's list for a job
  *    GET  /parts/requests/:id                      procurement:v the desk's view (with cost)
- *    POST /parts/lines/:id/rfq                     procurement:e RFQ to suppliers
- *    POST /parts/rfqs/:id/quotes                   procurement:e a supplier's quote
- *    POST /parts/lines/:id/pick                    procurement:e the storekeeper's pick
- *    POST /parts/requests/:id/send                 procurement:e to the customer, sale prices
+ *    POST /parts/lines/:id/rfq                     parts desk   RFQ to suppliers
+ *    POST /parts/rfqs/:id/quotes                   parts desk   a supplier's quote
+ *    POST /parts/lines/:id/pick                    parts desk   the storekeeper's pick
+ *    POST /parts/requests/:id/send                 parts desk   to the customer, sale prices
  *    GET  /parts/requests/:id/offer                estimates:v · customer portal:v  sale prices only
  *    POST /parts/requests/:id/decision             estimates:a · customer portal:e  approve / reject-or-modify
  *    POST /parts/requests/:id/purchase-orders      procurement:c POs for the non-stock lines
  *    POST /parts/supplier-bills/:id/lines          accounting:e  the supplier invoice's lines, once
  *    GET  /parts/purchase-orders/:id/match         procurement:v PO ↔ GRN ↔ invoice
  *    POST /parts/issue                             inventory:e   issue to the job card
- *    POST /parts/goods-receipt-lines/:id/return    procurement:e damaged on arrival → supplier
+ *    POST /parts/goods-receipt-lines/:id/return    parts desk   damaged on arrival → supplier
  *    POST /parts/lines/:id/return                  inventory:e   unused → stock or supplier
  *
+ *  "Parts desk" is `procurement:e` or `receiving:e`. The storekeeper asks the
+ *  suppliers, picks a quote, sends the offer and returns damaged goods, but
+ *  holds no `procurement:e` (it would open every purchase order and
+ *  requisition), so its own `receiving:e` opens these five and nothing more.
+ *
  *  The goods receipt itself is `POST /procurement/purchase-orders/:id/receive`. */
-import { and, asc, eq, isNull } from 'drizzle-orm'
 import type { FastifyInstance, FastifyRequest } from 'fastify'
 import {
   partsCustomerDecisionBody,
@@ -33,8 +37,7 @@ import {
   supplierQuoteInput,
   supplierReturnCreate,
 } from '@salis/contract'
-import { partsRequests } from '../db/schema'
-import { systemPrincipal, withTenant, type Principal, type Tx } from '../db/tenant'
+import { systemPrincipal, withTenant, type Principal } from '../db/tenant'
 import { badRequest } from '../http/errors'
 import { metaOf, principalOf } from '../http/context'
 import { requirePermission } from '../security/permissions'
@@ -45,6 +48,7 @@ import {
   customerOffer,
   decideOffer,
   issueLine,
+  listPartsRequestsOfJob,
   loadPartsRequest,
   pickQuote,
   raisePurchaseOrders,
@@ -54,28 +58,22 @@ import {
   returnLine,
   sendToCustomer,
   threeWayMatch,
-  type StockOps,
 } from '../services/parts/flow'
-import { bookMovement, holdStock } from './inventory'
-import { readOrgDecision } from './org-decisions'
+import { stockOps } from '../services/parts/stock-ops'
+import { readOrgDecision } from '../services/org-decisions'
 import { CUSTOMER, parse, requirePersona } from './portal'
 import type { RouteDeps } from './collections'
+import { requireAnyPermission } from './workshop-ops/shared'
 
 function idOf(request: FastifyRequest): string {
   return (request.params as { id: string }).id
 }
 
-/** The inventory writers, bound to one request's transaction. */
-export function stockOps(deps: RouteDeps, tx: Tx, principal: Principal, request: FastifyRequest): StockOps {
-  return {
-    async hold(ref, qty, action, why) {
-      await holdStock(tx, principal, request, ref, qty, action, why)
-    },
-    async move(ref, input) {
-      const booked = await bookMovement(deps.db, tx, principal, metaOf(request), ref, input)
-      return { movementId: booked.movementId, partId: booked.updated.id, sku: booked.updated.sku }
-    },
-  }
+function requirePartsDesk(principal: Principal): void {
+  requireAnyPermission(principal, [
+    ['procurement', 'e'],
+    ['receiving', 'e'],
+  ])
 }
 
 export function registerPartsFlowRoutes(app: FastifyInstance, deps: RouteDeps): void {
@@ -84,7 +82,7 @@ export function registerPartsFlowRoutes(app: FastifyInstance, deps: RouteDeps): 
     requirePermission(principal, 'inventory', 'e')
     const body = parse(partsRequestCreate, request.body)
     const created = await withTenant(deps.db, principal, (tx) =>
-      createPartsRequest(tx, principal, body, stockOps(deps, tx, principal, request), metaOf(request)),
+      createPartsRequest(tx, principal, body, stockOps(deps.db, tx, principal, metaOf(request)), metaOf(request)),
     )
     reply.code(201)
     return created
@@ -95,16 +93,7 @@ export function registerPartsFlowRoutes(app: FastifyInstance, deps: RouteDeps): 
     requirePermission(principal, 'procurement', 'v')
     const jobCardId = request.query.jobCardId
     if (!jobCardId) throw badRequest('Name the job card (jobCardId).', 'jobCardId')
-    return withTenant(deps.db, principal, async (tx) => {
-      const rows = await tx
-        .select({ id: partsRequests.id })
-        .from(partsRequests)
-        .where(and(eq(partsRequests.jobCardId, jobCardId), isNull(partsRequests.deletedAt)))
-        .orderBy(asc(partsRequests.createdAt))
-      const out = []
-      for (const row of rows) out.push(await loadPartsRequest(tx, row.id))
-      return { rows: out }
-    })
+    return withTenant(deps.db, principal, async (tx) => ({ rows: await listPartsRequestsOfJob(tx, jobCardId) }))
   })
 
   app.get('/parts/requests/:id', async (request) => {
@@ -115,14 +104,14 @@ export function registerPartsFlowRoutes(app: FastifyInstance, deps: RouteDeps): 
 
   app.post('/parts/lines/:id/rfq', async (request) => {
     const principal = principalOf(request)
-    requirePermission(principal, 'procurement', 'e')
+    requirePartsDesk(principal)
     const body = parse(rfqCreate, request.body)
     return withTenant(deps.db, principal, (tx) => createRfq(tx, principal, idOf(request), body, metaOf(request)))
   })
 
   app.post('/parts/rfqs/:id/quotes', async (request, reply) => {
     const principal = principalOf(request)
-    requirePermission(principal, 'procurement', 'e')
+    requirePartsDesk(principal)
     const body = parse(supplierQuoteInput, request.body)
     const out = await withTenant(deps.db, principal, (tx) => recordQuote(tx, principal, idOf(request), body, metaOf(request)))
     reply.code(201)
@@ -131,14 +120,14 @@ export function registerPartsFlowRoutes(app: FastifyInstance, deps: RouteDeps): 
 
   app.post('/parts/lines/:id/pick', async (request) => {
     const principal = principalOf(request)
-    requirePermission(principal, 'procurement', 'e')
+    requirePartsDesk(principal)
     const body = parse(quotePickBody, request.body)
     return withTenant(deps.db, principal, (tx) => pickQuote(tx, principal, idOf(request), body, metaOf(request)))
   })
 
   app.post('/parts/requests/:id/send', async (request) => {
     const principal = principalOf(request)
-    requirePermission(principal, 'procurement', 'e')
+    requirePartsDesk(principal)
     return withTenant(deps.db, principal, async (tx) => {
       const markup = await readOrgDecision(tx, principal.orgId, PARTS_MARKUP_KEY)
       return sendToCustomer(tx, principal, idOf(request), markup, metaOf(request))
@@ -168,7 +157,7 @@ export function registerPartsFlowRoutes(app: FastifyInstance, deps: RouteDeps): 
         /* A portal decline releases the shelf hold through the inventory
          * writer (row lock, rule, audit row) under the system hand-off:
          * `parts` is staff data the customer's own RLS cannot write. */
-        stockOps(deps, tx, principal.scope === 'self' ? systemPrincipal(principal.orgId, 'customer-portal') : principal, request),
+        stockOps(deps.db, tx, principal.scope === 'self' ? systemPrincipal(principal.orgId, 'customer-portal') : principal, metaOf(request)),
         metaOf(request),
       ),
     )
@@ -205,13 +194,13 @@ export function registerPartsFlowRoutes(app: FastifyInstance, deps: RouteDeps): 
     requirePermission(principal, 'inventory', 'e')
     const body = parse(partsIssueBody, request.body)
     return withTenant(deps.db, principal, (tx) =>
-      issueLine(tx, principal, body, stockOps(deps, tx, principal, request), metaOf(request)),
+      issueLine(tx, principal, body, stockOps(deps.db, tx, principal, metaOf(request)), metaOf(request)),
     )
   })
 
   app.post('/parts/goods-receipt-lines/:id/return', async (request, reply) => {
     const principal = principalOf(request)
-    requirePermission(principal, 'procurement', 'e')
+    requirePartsDesk(principal)
     const body = parse(supplierReturnCreate, request.body)
     const out = await withTenant(deps.db, principal, (tx) => returnDamaged(tx, principal, idOf(request), body, metaOf(request)))
     reply.code(201)
@@ -223,7 +212,7 @@ export function registerPartsFlowRoutes(app: FastifyInstance, deps: RouteDeps): 
     requirePermission(principal, 'inventory', 'e')
     const body = parse(partsLineReturnBody, request.body)
     return withTenant(deps.db, principal, (tx) =>
-      returnLine(tx, principal, idOf(request), body, stockOps(deps, tx, principal, request), metaOf(request)),
+      returnLine(tx, principal, idOf(request), body, stockOps(deps.db, tx, principal, metaOf(request)), metaOf(request)),
     )
   })
 }

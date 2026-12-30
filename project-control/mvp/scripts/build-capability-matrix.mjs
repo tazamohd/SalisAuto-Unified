@@ -89,6 +89,12 @@ function capabilityOfScreen(screen) {
 function capabilityOfEndpoint(endpoint) {
   if (endpoint.path.startsWith('/api/v1/customer-app/')) return 'CAP-CUSTOMERAPP';
   if (endpoint.path === '/api/v1/public/garages' || endpoint.path === '/api/v1/public/leads') return 'CAP-WEBSITE';
+  /* The identity plane is not a permission module. There is no `auth` entry in
+   * the 39-module `moduleId` enum the server enforces, so CAP-IDENTITY owns a
+   * *domain* and is attributed by it, exactly as `tools/docs/lib/model.mjs`
+   * does — the two sides must read the same rule or the reconciliation below
+   * reports a drift that is really a mismatch of definitions. */
+  if (endpoint.domain === 'auth') return DOMAIN_CAPABILITY.get('auth') ?? null;
   return MODULE_CAPABILITY.get(endpoint.domain) ?? null;
 }
 
@@ -128,7 +134,7 @@ function classify(e) {
 const CUSTOMERAPP_JOURNEY = new Set(['Home', 'Garage', 'Appointments', 'ServiceTracking', 'Orders', 'Notifications', 'Profile'].map((n) => 'D-CustomerApp.' + n));
 const WEBSITE_ENTRY = new Set(['D-PublicPortal.FindGarage', 'D-PublicPortal.RequestDemo', 'D-PublicPortal.BookDemo', 'D-PublicPortal.Contact']);
 const HR_PAYROLL = new Set(['D-HRPayroll', 'F-140', 'F-141']);
-const HR_ADMIN = new Set(['D-Departments', 'F-135', 'F-136', 'F-142', 'F-143']);
+const HR_ADMIN = new Set(['F-135', 'F-136', 'F-142', 'F-143']);
 
 const journeyOfScreen = new Map();
 for (const journey of JOURNEYS) {
@@ -398,7 +404,7 @@ const classification = {
   source: 'project-control/MASTER_REGISTRY.json + CAPABILITY_REGISTRY.json + API_REGISTRY.json',
   rule: {
     screenAttribution: 'surface, then permission module, then domain',
-    endpointAttribution: 'own path namespace (/api/v1/customer-app/*, /api/v1/public/garages, /api/v1/public/leads), otherwise the guard module',
+    endpointAttribution: 'own path namespace (/api/v1/customer-app/*, /api/v1/public/garages, /api/v1/public/leads), then the identity domain (auth), otherwise the guard module',
     scopeClass: {
       MVP: 'slice scope MVP_REQUIRED — a step of a frozen journey',
       FULL: 'in the full product, not this MVP (includes POST_MVP, NOT_FROZEN, FUTURE and EXTERNAL DEPENDENCY)',
@@ -517,7 +523,7 @@ md.push('');
 md.push('## Capability scope slices (GAP-005, GAP-006, GAP-007)');
 md.push('');
 md.push(
-  'Screens are attributed by surface, then permission module, then domain; endpoints by their own path namespace where they have one, otherwise by the guard module. The same rule was fixed in the registry generator (`tools/docs/lib/model.mjs`) by MVP-02, so `CAPABILITY_REGISTRY.json` and this table now agree capability by capability — before the fix, `CAP-CUSTOMERAPP` and `CAP-WEBSITE` read zero there and 98 screens sat in `CAP-PLATFORM`. The test `app/tests/mvp-scope-reconciliation.test.ts` asserts the agreement, not just this table.',
+  'Screens are attributed by surface, then permission module, then domain; endpoints by their own path namespace where they have one, then by the identity domain (`auth`, which owns no permission module), otherwise by the guard module. The same rule was fixed in the registry generator (`tools/docs/lib/model.mjs`) by MVP-02, so `CAPABILITY_REGISTRY.json` and this table now agree capability by capability — before the fix, `CAP-CUSTOMERAPP` and `CAP-WEBSITE` read zero there and 98 screens sat in `CAP-PLATFORM`. The test `app/tests/mvp-scope-reconciliation.test.ts` asserts the agreement, not just this table.',
 );
 md.push('');
 md.push('| Capability | Slice | Scope | Scope class | Screens | Data-backed | Endpoints |');

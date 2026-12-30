@@ -21,7 +21,7 @@ import { estimateLines, qcRoundItems, qcRounds } from '../../db/schema'
 import type { Principal, Tx } from '../../db/tenant'
 import { ruleViolated } from '../../http/errors'
 import type { RequestMeta } from '../../http/context'
-import { autoAdvanceJob } from '../../routes/stage-gates'
+import { autoAdvanceJob } from '../../modules/stage-gates/stage-gates.service'
 import type { JobRow } from './payer-strategy'
 import { reworkTargetVersion } from './versions'
 

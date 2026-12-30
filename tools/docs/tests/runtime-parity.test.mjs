@@ -34,7 +34,7 @@
  *  is built from source as checked out.
  */
 import assert from 'node:assert/strict'
-import { existsSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { spawnSync } from 'node:child_process'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -112,9 +112,10 @@ async function buildRuntimeRoutes(documented) {
   const stamp = `${process.pid}-${Date.now()}`
   const driverPath = join(tmpdir(), `salis-runtime-parity-${stamp}.mts`)
   const documentedPath = join(tmpdir(), `salis-runtime-parity-${stamp}.json`)
+  const resultPath = join(tmpdir(), `salis-runtime-parity-${stamp}-result.json`)
 
   const driver = `
-import { readFileSync } from 'node:fs'
+import { readFileSync, writeFileSync } from 'node:fs'
 import { pathToFileURL } from 'node:url'
 const root = ${JSON.stringify(ROOT)}
 const toUrl = (p) => pathToFileURL(p).href
@@ -134,7 +135,7 @@ for (const e of documented) {
   hasRoute[e.method + ' ' + e.path] = app.hasRoute({ method: e.method, url: e.path })
 }
 await app.close()
-process.stdout.write(${JSON.stringify(PARITY_SENTINEL)} + JSON.stringify({ hasRoute, printed: app.printRoutes() }))
+writeFileSync(${JSON.stringify(resultPath)}, JSON.stringify({ hasRoute, printed: app.printRoutes() }), 'utf8')
 process.exit(0)
 `
 
@@ -150,28 +151,54 @@ process.exit(0)
       timeout: 120_000,
       env: { ...process.env },
     })
-    const marker = run.stdout.lastIndexOf(PARITY_SENTINEL)
-    if (marker === -1) {
+    /* The result comes back in a file, not on stdout. The driver's payload is
+     * well over 100 KB (a `hasRoute` answer per documented endpoint plus the
+     * whole `printRoutes` tree), and `process.exit(0)` discards whatever of an
+     * asynchronous `stdout.write` has not yet drained into the pipe — which
+     * truncated the JSON mid-string and surfaced as a parse error rather than
+     * as a parity result. A file has no such buffer to outrun. */
+    if (!existsSync(resultPath)) {
       throw new Error(
         `the parity driver produced no result.\nstdout: ${run.stdout?.slice(-2000) ?? ''}\nstderr: ${run.stderr?.slice(-2000) ?? ''}`,
       )
     }
-    return JSON.parse(run.stdout.slice(marker + PARITY_SENTINEL.length))
+    return JSON.parse(readFileSync(resultPath, 'utf8'))
   } finally {
     rmSync(driverPath, { force: true })
     rmSync(documentedPath, { force: true })
+    rmSync(resultPath, { force: true })
   }
 }
 
-const PARITY_SENTINEL = '###SALIS-ROUTE-PARITY###'
+/** Whether the environment itself carries what `buildApp` needs.
+ *
+ *  `server/.env` is one way to supply it, not the only one: `loadDotEnvFile`
+ *  returns silently when the file is absent and never overwrites a variable
+ *  already in `process.env`, so exported variables boot the app just as well
+ *  — and that, not a dotenv file, is how CI supplies configuration. Gating on
+ *  the file alone skipped this test in precisely the environment meant to run
+ *  it, so it has never run in automation.
+ *
+ *  Both variables are required, for two different reasons. `DATABASE_URL` is
+ *  `loadEnv`'s own `min(1)`. `JWT_SECRET` is optional to `loadEnv` and
+ *  enforced there only under `NODE_ENV=production` — which this driver never
+ *  sets, it forces `test` — but `buildApp` throws on a missing one
+ *  unconditionally when it constructs the token verifier
+ *  (`server/src/app.ts`, "JWT_SECRET is not set"). The looser `loadEnv`
+ *  schema is not the gate that matters here; building the app is.
+ *
+ *  Neither value is dialled: the database handle is lazy and registering
+ *  routes issues no query, and no token is verified in this run. */
+const ENV_VARS = ['DATABASE_URL', 'JWT_SECRET']
+const missingEnvVars = ENV_VARS.filter((name) => (process.env[name] ?? '') === '')
 
 const skip =
   process.env.SALIS_SKIP_RUNTIME_PARITY === '1'
     ? 'SALIS_SKIP_RUNTIME_PARITY=1'
     : !existsSync(TSX_CLI)
       ? `tsx is not installed for the server workspace (${TSX_CLI} is absent — run npm install in server/)`
-      : !existsSync(SERVER_ENV)
-        ? `the server environment file is absent (${SERVER_ENV}) — building the app needs DATABASE_URL and JWT_SECRET`
+      : !existsSync(SERVER_ENV) && missingEnvVars.length > 0
+        ? `${SERVER_ENV} is absent and ${missingEnvVars.join(' and ')} ${missingEnvVars.length === 1 ? 'is' : 'are'} not set — export them or write server/.env`
         : false
 
 test(

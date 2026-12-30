@@ -78,14 +78,17 @@ export function canTransitionState<S extends string>(
   return Array.isArray(targets) && targets.includes(to)
 }
 
+/** The most ids one bulk request may carry. A client with more splits them. */
+export const BULK_MAX_IDS = 200
+
 /** Bulk operations, shared by every collection. */
 export const bulkUpdateBody = z.object({
-  ids: z.array(ulid).min(1).max(200),
+  ids: z.array(ulid).min(1).max(BULK_MAX_IDS),
   patch: z.record(z.string(), z.unknown()),
 })
 
 export const bulkDeleteBody = z.object({
-  ids: z.array(ulid).min(1).max(200),
+  ids: z.array(ulid).min(1).max(BULK_MAX_IDS),
 })
 
 export type BulkUpdateBody = z.infer<typeof bulkUpdateBody>

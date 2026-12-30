@@ -76,7 +76,8 @@ async function entryAccounts(entryId: string): Promise<Map<string, { id: string;
   return new Map(found.map((r) => [r.account_code, { id: r.account_id, net: Number(r.net) }]))
 }
 
-const today = () => new Date().toISOString().slice(0, 10)
+/* The workshop's day, which dates invoices and payments: Riyadh is UTC+3. */
+const today = () => new Date(Date.now() + 3 * 3_600_000).toISOString().slice(0, 10)
 
 describe('General Ledger', () => {
   let invoiceEntryId: string
@@ -91,7 +92,7 @@ describe('General Ledger', () => {
       'POST',
       '/invoices',
       owner,
-      { customerId, customerName: 'Ledger Customer', dueDate: '2027-06-30', lines: [{ description: 'Brake service', kind: 'labour', qty: 1, unitPriceHalalas: 20_000 }] },
+      { customerId, customerName: 'Ledger Customer', dueDate: '2031-12-31', lines: [{ description: 'Brake service', kind: 'labour', qty: 1, unitPriceHalalas: 20_000 }] },
       key(),
     )
     expect(invoice.statusCode, invoice.body).toBe(201)

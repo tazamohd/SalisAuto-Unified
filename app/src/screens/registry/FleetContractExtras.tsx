@@ -1,3 +1,5 @@
+import type { Language } from '@/data/types'
+import { formatDate } from '@/lib/format'
 import type { FleetMetricsRow, FleetVersionRow } from '@contract'
 import { Button } from '@/components/ui/Button'
 import { Icon } from '@/components/ui/Icon'
@@ -60,11 +62,9 @@ function bandText(tier: FleetVersionRow['tiers'][number]): string {
   return `${from}–${tier.toUnits - 1}`
 }
 
-function dayOf(iso: string): string {
-  if (!iso) return ''
-  const date = new Date(iso)
-  if (Number.isNaN(date.getTime())) return ''
-  return date.toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' })
+function dayOf(iso: string, language: Language): string {
+  if (!iso || Number.isNaN(Date.parse(iso))) return ''
+  return formatDate(iso, language)
 }
 
 /** The price list, and where it comes from. */
@@ -232,7 +232,7 @@ export function FleetVersionHistory({
   decidingId: string | null
   onDecide: (version: FleetVersionRow) => void
 }) {
-  const { t } = usePreferences()
+  const { t, language } = usePreferences()
 
   if (loading) {
     return (
@@ -267,12 +267,12 @@ export function FleetVersionHistory({
                 {version.contractValue} · {t('Ends')} {version.end || '—'}
               </span>
               <span className="text-[12px] text-muted">
-                {t('Proposed by')} {version.proposedBy || '—'} {dayOf(version.proposedAt)}
+                {t('Proposed by')} {version.proposedBy || '—'} {dayOf(version.proposedAt, language)}
               </span>
               {version.decidedAt ? (
                 <span className="text-[12px] text-muted">
                   {version.status === 'approved' ? t('Approved by') : t('Rejected by')}{' '}
-                  {version.decidedBy || '—'} {dayOf(version.decidedAt)}
+                  {version.decidedBy || '—'} {dayOf(version.decidedAt, language)}
                   {version.reason ? ` — ${version.reason}` : ''}
                 </span>
               ) : null}

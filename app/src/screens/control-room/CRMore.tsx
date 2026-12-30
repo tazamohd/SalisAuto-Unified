@@ -23,9 +23,9 @@ import { fill, useCrHealthText, useCrStaffText } from './text'
  *  «المنصة», «الفريق» — with the destinations in the board's order. The board
  *  lists صحة المنصة here even though the phone tab bar carries it. */
 const MORE_GROUPS: readonly { key: string; en: string; ar: string; keys: readonly CrKey[] }[] = [
-  { key: 'comms', en: 'Communication', ar: 'التواصل', keys: ['comms', 'help', 'whatsapp'] },
+  { key: 'comms', en: 'Communication', ar: 'التواصل', keys: ['comms', 'help', 'whatsapp', 'support'] },
   { key: 'platform', en: 'Platform', ar: 'المنصة', keys: ['tenants', 'billing', 'health', 'releases', 'security', 'analytics', 'partners'] },
-  { key: 'team', en: 'Team', ar: 'الفريق', keys: ['staff', 'states'] },
+  { key: 'team', en: 'Team', ar: 'الفريق', keys: ['staff', 'audit', 'states'] },
 ]
 
 /** The destinations More lists: the board's three groups, each destination

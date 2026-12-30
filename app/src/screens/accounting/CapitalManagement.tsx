@@ -3,6 +3,8 @@ import { Section } from '@/components/shell/FeatureScreen'
 import { Card } from '@/components/ui/Card'
 import { formatSar } from '@/components/ui/Money'
 import { EmptyState } from '@/components/ui/States'
+import { MobileFilterDrawer, MobilePageHeader, MobileTotals } from '@/components/shell/MobileShell'
+import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { financeStatements } from '@/data/repository'
 import { fromHalalas } from '@/screens/finance/money'
@@ -23,20 +25,28 @@ import { useFinancialStatements } from './useFinanceStatements'
  *  is the trial balance's own residual). */
 export function CapitalManagement() {
   const { t } = usePreferences()
+  const isMobile = useIsMobile()
   const { choice, setChoice, query } = usePeriodChoice()
   const report = useFinancialStatements(query)
   const data = report.data
 
-  const header = (
+  const period = financeStatements ? (
+    <PeriodPicker value={choice} onChange={setChoice} currentYear={data?.period.currentYear} />
+  ) : null
+
+  const header = isMobile ? (
+    <MobilePageHeader
+      icon="PiggyBank"
+      title="Capital Management"
+      subtitle="Equity, unclosed earnings and the balance-sheet check"
+      actions={period ? <MobileFilterDrawer label="Filters">{period}</MobileFilterDrawer> : null}
+    />
+  ) : (
     <FeatureHeader
       icon="PiggyBank"
       title="Capital Management"
       subtitle="Equity, unclosed earnings and the balance-sheet check"
-      actions={
-        financeStatements ? (
-          <PeriodPicker value={choice} onChange={setChoice} currentYear={data?.period.currentYear} />
-        ) : null
-      }
+      actions={period}
     />
   )
 
@@ -94,7 +104,14 @@ export function CapitalManagement() {
         <>
           <PeriodNote period={data.period} />
           <ServerTotalsNote endpoint="GET /accounting/reports/statements" />
-          <StatRow stats={stats} />
+          {isMobile ? (
+            <MobileTotals
+              label="Totals"
+              items={stats.map((stat) => ({ label: stat.label, value: stat.value, attention: stat.tone === 'warning' }))}
+            />
+          ) : (
+            <StatRow stats={stats} />
+          )}
           <CarriedBalancesNote included={data.carriedBalancesIncluded} carriedHalalas={equity.carriedHalalas} />
           {equityAccounts.length === 0 ? (
             /* Balances are cumulative, so a quiet period is not empty here:

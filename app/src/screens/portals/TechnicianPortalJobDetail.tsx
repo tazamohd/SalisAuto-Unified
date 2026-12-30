@@ -1,21 +1,21 @@
 import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
-import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { useQueryClient } from '@tanstack/react-query'
 import { Card } from '@/components/ui/Card'
 import { Button } from '@/components/ui/Button'
 import { BottomActionBar } from '@/components/shell/BottomActionBar'
 import { MobileCard, MobileCardHeader, MobileList } from '@/components/shell/MobileShell'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { Icon } from '@/components/ui/Icon'
-import { Money } from '@/components/ui/Money'
 import { StatusBadge } from '@/components/ui/Badge'
 import { EmptyState, ErrorState, Loading, ReadOnlyNotice } from '@/components/ui/States'
 import { useToast } from '@/components/ui/Toast'
 import { WORKSHOP_STAGES } from '@/components/ui/WorkflowStepper'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
-import { useCollection, useRecord, queryKeys, type RowOf } from '@/data/useCollection'
-import { isLive, jobTimerApi } from '@/data/repository'
+import { useRecord, queryKeys } from '@/data/useCollection'
+import { isLive } from '@/data/repository'
+import { isTimedJob, useRunningTimer } from '@/data/running-timer'
 import { formatDate } from '@/lib/format'
 import { formatHm, useServerClock } from './technician/time-clock-parts'
 import { sodRuleFor } from '@/data/rbac'
@@ -25,8 +25,10 @@ import {
   transitionJob,
 } from '@/screens/workshop/api'
 import { railIndexFor, type JobRow } from '@/screens/workshop/stages'
+import { IssuedPartRows, issuedPartsFailure, useIssuedParts } from '@/screens/workshop/issued-parts'
 /* ── CC-03: accept, reject or ask for a change on the offer ── */
 import { TechnicianAssignmentActions } from '@/screens/workshop/AssignmentOffer'
+import { bilingualReason } from '@/lib/refusal-text'
 import { TechnicianRepairPanel } from './TechnicianRepairPanel'
 /* ── end CC-03 ── */
 
@@ -65,15 +67,11 @@ export function TechnicianPortalJobDetail() {
 
   /* Fetched by the id the link carries, under the technician's RLS scope (an
    * unassigned card is a 404, shown as not found) — not found in page 1 of
-   * the job list, where a card past row 25 vanished on reload (DEF-002). */
+   * the job list, where a card past row 25 vanished on reload (DEF-002). With
+   * no id there is no card, except the demo build's first one (API-043). */
   const requested = params.get('id')
-  const jobs = useRecord('jobs', requested)
+  const jobs = useRecord('jobs', requested, { orFirst: !isLive })
   const job = jobs.data as JobRow | undefined
-
-  /* Billing is read inside `<BilledParts>`, mounted only for roles that hold
-   * `invoices: v` — the technician role does not, and mounting the query anyway
-   * would fire a guaranteed 403 on every visit. */
-  const mayseeBilling = can('invoices', 'v')
 
   const [saving, setSaving] = useState(false)
   const [failure, setFailure] = useState<{ message: string; refused: boolean } | null>(null)
@@ -93,7 +91,7 @@ export function TechnicianPortalJobDetail() {
     try {
       await transitionJob(job._id ?? job.id, to, reason)
     } catch (cause) {
-      const message = transitionFailureMessage(cause, t('The stage could not be changed.'))
+      const message = bilingualReason(cause, rtl) ?? transitionFailureMessage(cause, t('The stage could not be changed.'))
       setFailure({ message, refused: isRefusal(cause) })
       toast.show({ title: t('Job Detail'), description: message, error: true })
       setSaving(false)
@@ -117,8 +115,12 @@ export function TechnicianPortalJobDetail() {
       <Card className="p-6">
         <EmptyState
           icon="FileQuestion"
-          title={t('Job card not found')}
-          description={t('It may have been deleted, or the link is out of date.')}
+          title={t(requested ? 'Job card not found' : 'No job card chosen')}
+          description={t(
+            requested
+              ? 'It may have been deleted, or the link is out of date.'
+              : 'Open one of your jobs from the home page to work on it.',
+          )}
           action={
             <Link to="/technician-portal" className="font-action text-[13px] font-medium">
               {t('Back to Home')}
@@ -200,13 +202,11 @@ export function TechnicianPortalJobDetail() {
     </>
   )
 
-  const partsBody = mayseeBilling ? (
-    <BilledParts jobRef={job._id ?? ''} />
-  ) : (
-    <p className="text-xs text-muted">
-      {t('Billed parts are visible to the office — your role cannot read invoices.')}
-    </p>
-  )
+  /* The parts the workshop was issued for this job — the requests the
+   * storekeeper handed over. Not the invoice's lines: an invoice line is what
+   * was *billed*, and the technician role may not read the invoice at all. A
+   * part request carries no price, so there is nothing here to withhold. */
+  const partsBody = <IssuedParts jobRef={job._id ?? job.id ?? ''} />
 
   return (
     <div className="flex animate-fade-up motion-reduce:animate-none flex-col gap-4">
@@ -228,7 +228,7 @@ export function TechnicianPortalJobDetail() {
             <Icon name={rtl ? 'ChevronRight' : 'ChevronLeft'} size={24} />
           </Link>
           <div className="flex min-w-0 flex-col">
-            <h1 className="m-0 flex flex-wrap items-baseline gap-x-2 font-display text-lg font-bold">
+            <h1 className="m-0 flex flex-wrap items-baseline gap-x-2 font-display text-lg font-bold text-white">
               <span className="truncate">{job.veh}</span>
               <span className="font-mono text-base" dir="ltr">
                 {job.id}
@@ -254,6 +254,8 @@ export function TechnicianPortalJobDetail() {
           reason (it goes back to the pool), or ask the assigner for a change.
           Absent once answered, and absent for a job that was never offered. */}
       <TechnicianAssignmentActions jobRef={job._id ?? job.id} />
+
+      <CustomerComplaint complaint={job.complaint} reportedIssues={job.reportedIssues} />
 
       {/* What went wrong, when something did. */}
       {failure ? (
@@ -324,11 +326,24 @@ export function TechnicianPortalJobDetail() {
             {t('This job is through quality control. Delivery and invoicing happen at the front desk.')}
           </p>
         </Card>
+      ) : job.stage === 'inspection' ? (
+        <Card className="flex flex-wrap items-center gap-2.5 p-3.5">
+          <Icon name="ClipboardCheck" size={16} className="flex-shrink-0 text-salis-blue" />
+          <p className="min-w-0 flex-1 text-xs text-muted">{t('This job is waiting for its inspection.')}</p>
+          {can('jobcards', 'e') ? (
+            <Link
+              to={`/workshop-inspection?id=${encodeURIComponent(job.id)}`}
+              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-salis-blue px-5 font-action text-sm font-semibold text-white no-underline hover:no-underline focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-salis-blue"
+            >
+              {t('Continue inspection')}
+            </Link>
+          ) : null}
+        </Card>
       ) : (
         <Card className="flex items-center gap-2.5 p-3.5">
           <Icon name="Clock" size={16} className="flex-shrink-0 text-muted" />
           <p className="text-xs text-muted">
-            {t('This job has not reached the repair bay yet — check-in, inspection and the estimate move at the service desk.')}
+            {t('This job has not reached the repair bay yet — check-in and the estimate are handled at the service desk.')}
           </p>
         </Card>
       )}
@@ -412,45 +427,60 @@ export function TechnicianPortalJobDetail() {
   )
 }
 
-/** Parts billed to this job, through its invoice — the same two links the API
- *  models that `workshop/JobDetail` reads. A separate component so the queries
- *  exist only for roles allowed to make them. */
-function BilledParts({ jobRef }: { jobRef: string }) {
+/** The parts the workshop was issued for this job — the part requests the
+ *  storekeeper issued to the workshop, read from the job card itself.
+ *
+ *  Not the invoice's lines. An invoice line is what was *billed* — it may
+ *  carry a markup and it may sit on another job — while an issued request is
+ *  what was handed over. A part request carries no price, so the technician
+ *  may read this without reading the invoice. */
+function IssuedParts({ jobRef }: { jobRef: string }) {
   const { t } = usePreferences()
-  const invoices = useCollection('invoices', { filter: { jobCardId: jobRef } })
-  const invoice = invoices.data?.[0] as { _id?: string } | undefined
-  const lines = useCollection('invoiceLines', { filter: { invoiceId: invoice?._id ?? '' } })
-  const parts = ((lines.data ?? []) as readonly LineRow[]).filter((line) => line.kind === 'part')
+  const issued = useIssuedParts(jobRef)
 
-  if (invoices.isLoading || lines.isLoading) return <Loading inline label="Loading parts..." />
-  if (parts.length === 0) {
+  if (issued.isLoading) return <Loading inline label="Loading parts..." />
+  const failure = issuedPartsFailure(issued)
+  if (failure) return failure
+  if ((issued.data?.rows.length ?? 0) === 0) {
     return (
       <p className="text-xs text-muted">
-        {t('Parts appear here once they are billed to this job card.')}
+        {t('Parts appear here once they are issued to this job card.')}
       </p>
     )
   }
-  return (
-    <ul className="m-0 flex list-none flex-col p-0">
-      {parts.map((part, index) => (
-        <li
-          key={part._id ?? `${part.part}-${index}`}
-          className="flex items-center gap-2 border-b border-border py-1.5 text-xs last:border-b-0"
-        >
-          <span className="min-w-0 flex-1 truncate text-body">{part.desc}</span>
-          <span className="font-mono text-xs text-muted" dir="ltr">
-            {part.part}
-          </span>
-          <Money sar={part.unit} className="font-semibold text-heading" />
-        </li>
-      ))}
-    </ul>
-  )
+  return <IssuedPartRows rows={issued.data?.rows ?? []} />
 }
 
-type LineRow = RowOf<'invoiceLines'> & { _id?: string }
-
 const SHORT_STAMP: Intl.DateTimeFormatOptions = { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }
+
+/** The customer's own words, from check-in. The two fields often hold the same
+ *  text, which is then shown once. */
+function CustomerComplaint({ complaint, reportedIssues }: Pick<JobRow, 'complaint' | 'reportedIssues'>) {
+  const { t } = usePreferences()
+  const said = complaint?.trim() ?? ''
+  const also = reportedIssues?.trim() ?? ''
+  const main = said || also
+  if (!main) return null
+  return (
+    <Card className="flex flex-col gap-1.5 p-4">
+      <h2 className="m-0 flex items-center gap-1.5 text-[13px] font-bold text-heading">
+        <Icon name="MessageSquare" size={14} className="text-salis-blue" />
+        {t('What the customer reported')}
+      </h2>
+      <p dir="auto" className="m-0 whitespace-pre-line text-sm text-body">
+        {main}
+      </p>
+      {also && also !== main ? (
+        <>
+          <h3 className="m-0 mt-1 text-xs font-semibold text-muted">{t('Also reported')}</h3>
+          <p dir="auto" className="m-0 whitespace-pre-line text-sm text-body">
+            {also}
+          </p>
+        </>
+      ) : null}
+    </Card>
+  )
+}
 
 /** The header's mono timer: the technician's live `GET /job-timer/current`
  *  entry, net of approved pauses, only when it is on this job. Pausing needs a
@@ -459,14 +489,10 @@ const SHORT_STAMP: Intl.DateTimeFormatOptions = { month: 'short', day: 'numeric'
  *  this job: nothing is drawn — never a clock at zero. */
 function HeaderTimer({ job }: { job: JobRow }) {
   const { t } = usePreferences()
-  const timer = useQuery({
-    queryKey: ['job-timer', 'current'],
-    queryFn: () => jobTimerApi!.current(),
-    enabled: jobTimerApi !== null,
-  })
+  const timer = useRunningTimer()
   const nowMs = useServerClock(timer.data?.serverNow)
   const entry = timer.data?.entry ?? null
-  if (!entry || (entry.jobCardId !== job._id && entry.jobCode !== job.id)) return null
+  if (!entry || !isTimedJob(entry, job)) return null
   const net = Math.max(0, Math.floor((nowMs - Date.parse(entry.startedAt)) / 60_000) - entry.pausedMinutes)
   const paused = entry.status === 'paused'
   return (

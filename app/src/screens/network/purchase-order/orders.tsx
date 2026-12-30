@@ -12,10 +12,12 @@ import { ErrorState, Loading } from '@/components/ui/States'
 import { useToast } from '@/components/ui/Toast'
 import { RepositoryError, type PurchaseOrderRow } from '@/data/repository'
 import { approvalLimit, canApprove as roleCanApprove } from '@/data/rbac'
+import { errorText } from '@/lib/errorMessage'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
+import { bilingualReason } from '@/lib/refusal-text'
 import { type ProcurementApi } from '../Procurement'
-import { ReceiveLineModal } from './modals'
+import { ExpectedDateModal, ReceiveLineModal } from './modals'
 
 /* ═══════════════════════════════════════════ orders awaiting approval/receipt */
 
@@ -48,18 +50,21 @@ function OrderCard({
   api,
   mayApprove,
   mayReceive,
+  maySend,
 }: {
   order: PurchaseOrderRow
   api: ProcurementApi
   mayApprove: boolean
   mayReceive: boolean
+  maySend: boolean
 }) {
-  const { t } = usePreferences()
+  const { t, rtl, language } = usePreferences()
   const { role } = useSession()
   const { confirm } = useModal()
   const toast = useToast()
   const client = useQueryClient()
   const [receivingLineId, setReceivingLineId] = useState<string | null>(null)
+  const [movingDate, setMovingDate] = useState(false)
 
   const receivable = RECEIVABLE.includes(order.status)
 
@@ -99,7 +104,6 @@ function OrderCard({
     } catch (error) {
       // The server names which rule refused — the ceiling, or self-approval.
       // Surface its words rather than a generic failure.
-      const refusal = error instanceof RepositoryError
       const title =
         error instanceof RepositoryError && error.code === 'approval_required'
           ? 'Above the approval ceiling'
@@ -108,11 +112,37 @@ function OrderCard({
             : 'Error'
       toast.show({
         title: t(title),
-        description: refusal
-          ? (error as RepositoryError).message
-          : error instanceof Error
-            ? error.message
-            : t('The request failed.'),
+        description:
+          bilingualReason(error, rtl) ?? (error instanceof Error ? error.message : t('The request failed.')),
+        error: true,
+      })
+    }
+  }
+
+  /* Sending publishes the order to the supplier's portal. Until it is sent,
+   * the supplier cannot see the order at all — the server refuses the send
+   * on an order that is not approved, and says so in its own words. */
+  async function send() {
+    const ok = await confirm({
+      title: t('Send this order to the supplier?'),
+      description: t(
+        'Sending publishes the order to the supplier portal, where they can act on it.',
+      ),
+      icon: 'Send',
+      confirmLabel: t('Send the order'),
+    })
+    if (!ok) return
+    try {
+      await api.sendPurchaseOrder(order.id)
+      toast.show({ title: t('Purchase order sent'), description: order.code })
+      refreshOrders()
+    } catch (error) {
+      /* The server's refusal, in the reader's language: the send step's
+       * date rule is one of the sentences `errorText` knows. */
+      toast.show({
+        title: t('The order was not sent'),
+        description:
+          error instanceof Error ? errorText(error.message, t, language) : t('The request failed.'),
         error: true,
       })
     }
@@ -147,6 +177,18 @@ function OrderCard({
           <Button variant="secondary" size="sm" onClick={() => void approve()}>
             <Icon name="CheckCircle2" size={14} />
             {t('Approve')}
+          </Button>
+        ) : null}
+        {order.status === 'approved' && maySend ? (
+          <Button variant="outline" size="sm" onClick={() => setMovingDate(true)}>
+            <Icon name="Calendar" size={14} />
+            {t('Change expected date')}
+          </Button>
+        ) : null}
+        {order.status === 'approved' && maySend ? (
+          <Button variant="secondary" size="sm" onClick={() => void send()}>
+            <Icon name="Send" size={14} />
+            {t('Send to supplier')}
           </Button>
         ) : null}
       </div>
@@ -196,6 +238,18 @@ function OrderCard({
         )
       ) : null}
 
+      {movingDate ? (
+        <ExpectedDateModal
+          order={order}
+          api={api}
+          onClose={() => setMovingDate(false)}
+          onSaved={() => {
+            setMovingDate(false)
+            refreshOrders()
+          }}
+        />
+      ) : null}
+
       {receivingLine ? (
         <ReceiveLineModal
           order={order}
@@ -217,7 +271,10 @@ export function OrdersPanel({ api }: { api: ProcurementApi }) {
   const { t } = usePreferences()
   const { can } = useSession()
   const mayApprove = can('procurement', 'a')
-  const mayReceive = can('procurement', 'e')
+  const mayReceive = can('procurement', 'e') || can('receiving', 'e')
+  /* Sending is the procurement officer's act (`procurement:e`), the same right
+   * that edits the order — the approval right is a different person's. */
+  const maySend = can('procurement', 'e')
 
   const {
     data: orders = [],
@@ -250,6 +307,7 @@ export function OrdersPanel({ api }: { api: ProcurementApi }) {
           api={api}
           mayApprove={mayApprove}
           mayReceive={mayReceive}
+          maySend={maySend}
         />
       ))}
     </div>

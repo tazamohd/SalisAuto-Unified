@@ -17,10 +17,12 @@ import {
 import { useToast } from '@/components/ui/Toast'
 import { NotAvailable } from '@/components/shell/NotAvailable'
 import { refusalText } from '@/lib/refusal-text'
+import { useWorkshopTimeZone, workshopToday } from '@/lib/workshopTimeZone'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { queryKeys } from '@/data/useCollection'
 import { PAYMENT_METHOD_LABELS } from '@contract'
 import { isLive, RepositoryError } from '@/data/repository'
+import { useWorkshopDayDefault } from '@/screens/accounting/useWorkshopDayDefault'
 import { PAYMENT_METHODS, newIdempotencyKey, recordPayment, type PaymentMethod } from './api'
 import { fromHalalas, invoiceMoney, toHalalas } from './money'
 import { invoiceEligibility, type PayableInvoice } from './eligibility'
@@ -70,6 +72,7 @@ export function useRecordPayment(invoice: PayableInvoice, initialMethod: Payment
   const toast = useToast()
   const client = useQueryClient()
   const keyFor = useIdempotentAttempt()
+  const timeZone = useWorkshopTimeZone()
   const [settled, setSettled] = useState<{ amountHalalas: number; balanceHalalas: number } | null>(
     null
   )
@@ -143,7 +146,7 @@ export function useRecordPayment(invoice: PayableInvoice, initialMethod: Payment
           : '',
       method: initialMethod,
       reference: '',
-      paidOn: new Date().toISOString().slice(0, 10),
+      paidOn: workshopToday(timeZone),
       note: '',
     },
     async onSubmit(values) {
@@ -202,6 +205,8 @@ export function useRecordPayment(invoice: PayableInvoice, initialMethod: Payment
       }
     },
   })
+
+  useWorkshopDayDefault(form, 'paidOn', timeZone, workshopToday)
 
   return { form, settled, setSettled, blocked, money }
 }

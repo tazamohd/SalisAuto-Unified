@@ -1,161 +1,238 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { screen, within } from '@testing-library/react'
-import { renderWithProviders } from '../helpers/render'
+import { act, screen, waitFor, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import type { VehicleRegisterFacts, VehicleRegisterFigures } from '@contract'
+import { setViewportWidth } from '@/test-setup'
+import { arabic, renderWithProviders } from '../helpers/render'
 
-/** The Vehicles board's live-only reads (workshop-flow port): the next service
- *  per row and the «Service due» figure from `GET /service-reminders`, and the
- *  papers-expiring figure and tag from `GET /document-expiries`.
- *
- *  Both APIs are stubbed at their seams with the server's own response shapes;
- *  the register itself is the mocked repository, as in `crm-vehicles`. What is
- *  under test is the screen's reading of them — which reminder counts as next,
- *  which alerts fall inside the 30-day window, and that a driver's alert is not
- *  a vehicle's. */
-
-const DAY = 86_400_000
-const isoIn = (days: number) => new Date(Date.now() + days * DAY).toISOString().slice(0, 10)
-
+/** The Vehicles list with a server behind it (BOARD-013): what a row says about
+ *  a car, the views and figures built on it, and what a role may not see. The
+ *  demo build's list is `crm-vehicles` and `server-search-registries`. */
 const h = vi.hoisted(() => ({
-  vehicles: [] as Record<string, unknown>[],
-  reminders: [] as Record<string, unknown>[],
-  alerts: [] as Record<string, unknown>[],
-  due: 0,
+  rows: [] as Record<string, unknown>[],
+  calls: [] as { page: number; q?: string; view: string }[],
+  figures: null as unknown,
 }))
 
-vi.mock('@/screens/registry/vehicles-api', () => ({
-  vehicleReminderApi: {
-    async list() {
-      return {
-        summary: { total: h.reminders.length, pending: 0, due: h.due, sent: 0, done: 0, dismissed: 0 },
-        limit: 200,
-        rows: h.reminders,
-      }
+vi.mock('@/data/repository/apis-vehicle-register', () => ({
+  vehicleRegisterApi: {
+    async list(query: { page: number; pageSize: number; q?: string; view: string }) {
+      h.calls.push(query)
+      const rows = h.rows.filter((row) => !query.q || String(row.plate).includes(query.q))
+      return { rows, page: { page: query.page, pageSize: query.pageSize, total: query.q ? rows.length : 60, totalPages: 3 } }
+    },
+    async figures() {
+      if (h.figures instanceof Error) throw h.figures
+      return h.figures
     },
   },
 }))
 
-vi.mock('@/data/repository', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('@/data/repository')>()
-  const collection = (key: string) => ({
-    async list(query: Record<string, unknown> = {}) {
-      let rows = key === 'vehicles' ? h.vehicles.slice() : []
-      for (const [field, value] of Object.entries((query.filter ?? {}) as Record<string, unknown>)) {
-        rows = rows.filter((r) => r[field] === value)
-      }
-      return { rows, page: { page: 1, pageSize: 25, total: rows.length, totalPages: 1 } }
-    },
-    async get() {
-      throw new actual.RepositoryError('not_found', 'No record.')
-    },
-  })
-  return {
-    ...actual,
-    isLive: true,
-    repository: new Proxy({}, { get: (_target, key: string) => collection(key) }),
-    documentExpiryApi: {
-      async listAlerts() {
-        return { leadTimes: [60, 30, 7], rows: h.alerts, truncated: false, bySeverity: { info: 0, warning: 0, critical: 0 } }
-      },
-    },
-  }
-})
-
-/* A static named import, not the dynamic form this used to use: the registry's
- * component-test detector credits only the named-import form, and vi.mock is
- * hoisted above it, so the repository seam above is in place before the screen
- * module is evaluated. */
 import { Vehicles } from '@/screens/registry/Vehicles'
 
-const vehicle = (n: number, plate: string, status = 'active') => ({
+const NOTHING: VehicleRegisterFacts = {
+  fleet: false,
+  inShop: false,
+  waitingForParts: false,
+  lastVisitAt: null,
+  bookedTodayMinute: null,
+  nextService: null,
+  paper: null,
+}
+const car = (n: number, plate: string, facts: Partial<VehicleRegisterFacts> = {}, row: Record<string, unknown> = {}) => ({
   _id: `V${n}`,
   _version: 1,
   plate,
   make: `Make ${n}`,
   owner: `Owner ${n}`,
-  mileage: '10,000 km',
-  mileageKm: 10000,
-  last: '',
-  status,
-  customerId: null,
+  mileage: '84,400 km',
+  mileageKm: 84_400,
+  last: 'an old label',
+  status: 'active',
+  customerId: `C${n}`,
   vin: null,
+  facts: { ...NOTHING, ...facts },
+  ...row,
 })
-
-const alert = (subjectId: string, subjectKind: 'vehicle' | 'driver', days: number) => ({
-  _id: `A-${subjectId}-${days}`,
-  _version: 1,
-  subjectId,
-  subjectKind,
-  kind: subjectKind === 'vehicle' ? 'periodic_inspection' : 'driving_licence',
-  subjectLabel: subjectId,
-  documentId: `D-${subjectId}`,
-  expiryDate: isoIn(days),
-  thresholdDays: 30,
-  daysLeftAtFire: days,
-  severity: 'warning',
-  notificationId: null,
-  acknowledgedAt: null,
+const next = (state: 'due' | 'near' | 'later', dueKm: number | null, dueDate: string | null = null) => ({
+  nextService: { serviceType: 'Oil change', dueKm, dueDate, state },
 })
-
-beforeEach(() => {
-  h.vehicles = [vehicle(1, 'RUH 1001', 'service'), vehicle(2, 'RUH 1002'), vehicle(3, 'RUH 1003')]
-  h.reminders = [
-    // V1: a due reminder and a later pending one — the due one is next.
-    { vehicleId: 'V1', serviceType: 'Oil change', dueKm: 55000, dueDate: null, status: 'due' },
-    { vehicleId: 'V1', serviceType: 'Brake fluid', dueKm: 90000, dueDate: null, status: 'pending' },
-    // V2: only a pending one, so it is next but not due.
-    { vehicleId: 'V2', serviceType: 'Oil change', dueKm: 70000, dueDate: null, status: 'pending' },
-    // V3: only a finished one, so there is no next service.
-    { vehicleId: 'V3', serviceType: 'Oil change', dueKm: 20000, dueDate: null, status: 'done' },
-  ]
-  h.due = 7
-  h.alerts = [
-    alert('V1', 'vehicle', 12), // inside the window
-    alert('V2', 'vehicle', 45), // outside it
-    alert('V3', 'driver', 3), // a driver's paper, not the car's
-  ]
-})
-
-function rowOf(plate: string) {
-  const row = screen.getByText(plate).closest('tr')
-  if (!row) throw new Error(`no row for ${plate}`)
-  return within(row)
+const FIGURES: VehicleRegisterFigures = {
+  vehicles: 3104,
+  inactive: 9,
+  fleet: 412,
+  individuals: 2692,
+  ownerless: 7,
+  inShop: 24,
+  inBay: 10,
+  serviceDue: 214,
+  papersExpiring: 61,
 }
 
-describe('Vehicles board — live signals', () => {
-  it('shows the due reminder as next service and tags the row', async () => {
-    renderWithProviders(<Vehicles />, { role: 'owner', route: '/vehicles' })
-    await screen.findByText('55,000 km')
+const rowOf = async (plate: string) => (await screen.findByText(plate)).closest('tr')!
+const show = (route = '/vehicles', role: 'owner' | 'technician' = 'owner') =>
+  renderWithProviders(<Vehicles />, { role, route })
 
-    expect(screen.getByRole('columnheader', { name: /Next service/ })).toBeInTheDocument()
-    expect(rowOf('RUH 1001').getByText('Service due')).toBeInTheDocument()
-    expect(rowOf('RUH 1001').queryByText('90,000 km')).toBeNull()
+beforeEach(() => {
+  h.rows = [car(1, 'RUH 1001')]
+  h.calls = []
+  h.figures = FIGURES
+  act(() => setViewportWidth(1280))
+})
 
-    // Pending: shown as next, but not tagged as due.
-    expect(rowOf('RUH 1002').getByText('70,000 km')).toBeInTheDocument()
-    expect(rowOf('RUH 1002').queryByText('Service due')).toBeNull()
-
-    // Only a finished reminder: no next service.
-    expect(rowOf('RUH 1003').queryByText('20,000 km')).toBeNull()
+describe('Vehicles with a server: the row', () => {
+  it('tags a car that is in the shop, held for parts, owned by a company and short of a paper', async () => {
+    h.rows = [
+      car(1, 'RUH 1001', {
+        fleet: true,
+        inShop: true,
+        waitingForParts: true,
+        lastVisitAt: new Date().toISOString(),
+        paper: { kind: 'periodic_inspection', expiryDate: '2026-12-30', expired: false },
+      }),
+      car(2, 'RUH 1002', { paper: { kind: 'insurance', expiryDate: '2026-01-01', expired: true } }),
+    ]
+    show()
+    const row = await rowOf('RUH 1001')
+    for (const tag of ['In shop', 'Waiting for parts', 'Inspection ending', 'Fleet vehicle']) {
+      expect(within(row).getByText(tag)).toBeInTheDocument()
+    }
+    expect(row).toHaveTextContent('Today')
+    const other = await rowOf('RUH 1002')
+    expect(within(other).getByText('Insurance expired')).toBeInTheDocument()
+    expect(other).not.toHaveTextContent('In shop')
+    expect(other).not.toHaveTextContent('an old label')
   })
 
-  it('tags only the vehicle whose paper ends inside 30 days', async () => {
-    renderWithProviders(<Vehicles />, { role: 'owner', route: '/vehicles' })
-    await screen.findByText('Docs expiring')
-
-    expect(rowOf('RUH 1001').getByText('Docs expiring')).toBeInTheDocument()
-    expect(rowOf('RUH 1002').queryByText('Docs expiring')).toBeNull()
-    expect(rowOf('RUH 1003').queryByText('Docs expiring')).toBeNull()
+  it('says what is due now, what is close, and what is still ahead', async () => {
+    h.rows = [
+      car(1, 'RUH 1001', next('due', 84_000)),
+      car(2, 'RUH 1002', next('near', 85_000)),
+      car(3, 'RUH 1003', next('later', 90_000, '2027-03-05')),
+      car(4, 'RUH 1004', next('near', 99_000, '2027-01-05')),
+    ]
+    show()
+    const due = await rowOf('RUH 1001')
+    expect(due).toHaveTextContent('Due now')
+    expect(within(due).getByText('Service due')).toBeInTheDocument()
+    const near = await rowOf('RUH 1002')
+    expect(near).toHaveTextContent('Within ~600 km')
+    expect(near).not.toHaveTextContent('Service due')
+    expect(await rowOf('RUH 1003')).toHaveTextContent('90,000 km·5 Mar 2027')
+    expect(await rowOf('RUH 1004')).toHaveTextContent('99,000 km·5 Jan 2027')
   })
 
-  it('fills the figures from the server’s counts, not the page', async () => {
-    renderWithProviders(<Vehicles />, { role: 'owner', route: '/vehicles' })
+  it('shows today’s booking until the car has arrived', async () => {
+    h.rows = [
+      car(1, 'RUH 1001', { bookedTodayMinute: 900 }),
+      car(2, 'RUH 1002', { bookedTodayMinute: 900, inShop: true, lastVisitAt: new Date().toISOString() }),
+    ]
+    show()
+    expect(await rowOf('RUH 1001')).toHaveTextContent(/Appointment 3:00/)
+    expect(await rowOf('RUH 1002')).not.toHaveTextContent('Appointment')
+  })
 
-    const due = await screen.findByRole('group', { name: 'Service due' })
-    expect(await within(due).findByText('7')).toBeInTheDocument()
-    const docs = screen.getByRole('group', { name: 'Docs expiring within 30 days' })
-    expect(await within(docs).findByText('1')).toBeInTheDocument()
-    const inService = screen.getByRole('group', { name: 'In Service' })
-    expect(await within(inService).findByText('1')).toBeInTheDocument()
-    expect(await screen.findByRole('radio', { name: 'All (3)' })).toBeInTheDocument()
+  it('falls back to the recorded status when the shop is not theirs to see', async () => {
+    h.rows = [car(1, 'RUH 1001', { fleet: null, inShop: null, waitingForParts: null }, { status: 'service' })]
+    h.figures = { ...FIGURES, fleet: null, individuals: null, ownerless: null, inShop: null, inBay: null }
+    show('/vehicles?view=shop', 'technician')
+    expect(within(await rowOf('RUH 1001')).getByText('In Service')).toBeInTheDocument()
+    await screen.findByRole('radio', { name: 'All (3,104)' })
+    expect(screen.queryByRole('radio', { name: /^(In shop|Fleet|No owner)/ })).toBeNull()
+    expect(screen.queryByRole('group', { name: 'In shop now' })).toBeNull()
+    expect(h.calls.map((call) => call.view)).toEqual(['all'])
+  })
+})
+
+describe('Vehicles with a server: figures and views', () => {
+  it('draws the four figures with their splits, each a way to the cars it counts', async () => {
+    show()
+    const shop = await screen.findByRole('link', { name: /In shop now/ })
+    expect(shop).toHaveTextContent('10 in a bay · 14 waiting')
+    expect(shop).toHaveAttribute('href', '/vehicles?view=shop')
+    expect(screen.getByText(/individuals/)).toHaveTextContent('2,692 individuals · 412 fleet')
+    expect(screen.getByRole('link', { name: /Service due/ })).toHaveTextContent('214')
+    const user = userEvent.setup()
+    await user.click(screen.getByRole('link', { name: /Docs expiring/ }))
+    expect(screen.getByRole('radio', { name: 'Docs expiring (61)' })).toBeChecked()
+    await waitFor(() => expect(h.calls.at(-1)).toMatchObject({ view: 'papers', page: 1 }))
+  })
+
+  it('opens on the view in the address, and says how much of the list is shown', async () => {
+    show('/vehicles?view=fleet')
+    expect(await rowOf('RUH 1001')).toBeInTheDocument()
+    expect(h.calls.every((call) => call.view === 'fleet')).toBe(true)
+    expect(screen.getByText(/shown/)).toHaveTextContent('1 of 60 shown')
+  })
+
+  it('starts again at the first page when the search changes', async () => {
+    const user = userEvent.setup()
+    show()
+    await rowOf('RUH 1001')
+    await user.click(screen.getByRole('button', { name: /Next/ }))
+    await waitFor(() => expect(h.calls.at(-1)).toMatchObject({ page: 2 }))
+    await user.type(screen.getByRole('searchbox'), 'RUH')
+    await waitFor(() => expect(h.calls.at(-1)).toMatchObject({ q: 'RUH', page: 1 }))
+  })
+
+  it('shows a dash, not a zero, when the figures cannot be read', async () => {
+    h.figures = new Error('offline')
+    show()
+    expect(await rowOf('RUH 1001')).toBeInTheDocument()
+    expect(await screen.findByText('—', { selector: '[role=group] *' })).toBeInTheDocument()
+  })
+})
+
+describe('Vehicles with a server: adding one', () => {
+  it('offers the page for a new customer with their car beside the vehicle form', async () => {
+    show()
+    expect(await screen.findByRole('link', { name: 'New customer & vehicle' })).toHaveAttribute('href', '/customers/new')
+    expect(screen.getByRole('button', { name: 'Add New Vehicle' })).toBeInTheDocument()
+  })
+
+  it('keeps both on the phone, with the next service on the card', async () => {
+    act(() => setViewportWidth(390))
+    h.rows = [car(1, 'RUH 1001', next('near', 85_000))]
+    show()
+    await screen.findByText('RUH 1001')
+    expect(screen.getByText('~600 km')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'New customer & vehicle' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Add New Vehicle' })).toBeInTheDocument()
+  })
+})
+
+describe('Vehicles with a server: cars without an owner', () => {
+  const ownerless = [
+    car(1, 'RUH 1001', {}, { owner: '', customerId: null }),
+    car(2, 'RUH 1002', {}, { owner: 'Typed Name', customerId: null }),
+    car(3, 'RUH 1003'),
+  ]
+
+  it('says so on the row, with the name that was typed for it, and only there', async () => {
+    h.rows = ownerless
+    show()
+    expect(within(await rowOf('RUH 1001')).getByText('No owner on record')).toBeInTheDocument()
+    const typed = await rowOf('RUH 1002')
+    expect(within(typed).getByText('No owner on record')).toBeInTheDocument()
+    expect(within(typed).getByText('Typed Name')).toBeInTheDocument()
+    const owned = await rowOf('RUH 1003')
+    expect(owned).toHaveTextContent('Owner 3')
+    expect(owned).not.toHaveTextContent('No owner on record')
+  })
+
+  it('filters for them, and says how many are left', async () => {
+    const user = userEvent.setup()
+    show()
+    await user.click(await screen.findByRole('radio', { name: 'No owner on record (7)' }))
+    await waitFor(() => expect(h.calls.at(-1)).toMatchObject({ view: 'ownerless', page: 1 }))
+  })
+
+  it('says it on the phone card in Arabic too', async () => {
+    act(() => setViewportWidth(390))
+    h.rows = ownerless.slice(1, 2)
+    renderWithProviders(<Vehicles />, { role: 'owner', route: '/vehicles', language: 'ar' })
+    expect(await screen.findByText('Typed Name')).toBeInTheDocument()
+    expect(screen.getByText(arabic('No owner on record'))).toBeInTheDocument()
+    expect(screen.getByRole('radio', { name: new RegExp(arabic('No owner on record')) })).toBeInTheDocument()
   })
 })

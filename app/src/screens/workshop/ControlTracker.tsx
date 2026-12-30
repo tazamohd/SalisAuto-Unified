@@ -81,14 +81,14 @@ export function ControlTracker() {
   const { data: parts = [], isLoading: pL } = useCollection('parts')
   const { data: appointments = [], isLoading: aL } = useCollection('appointments')
 
-  const activeJobs = jobs.filter((j) => j.st !== 'delivered' && j.st !== 'completed')
+  const activeJobs = jobs.filter((j) => j.st !== 'delivered' && j.st !== 'completed' && j.st !== 'cancelled')
   const occupiedBays = BAY_DATA.filter((b) => b.status === 'active' || b.status === 'waiting').length
   const lowStockParts = parts.filter((p) => p.stock <= p.reorder)
 
   const stats: Stat[] = [
     { label: 'Active Jobs', value: activeJobs.length + 1, highlight: true, icon: 'Wrench' },
     { label: 'Bay Utilization', value: `${occupiedBays}/${BAY_DATA.length}`, icon: 'LayoutGrid', tone: occupiedBays >= 5 ? 'warning' : 'info', caption: occupiedBays >= 5 ? 'Near capacity' : 'Bays available' },
-    { label: 'Technicians On-Floor', value: `${technicians.length}/${technicians.length + 1}`, icon: 'Users', tone: 'info', caption: `${technicians.reduce((s, tech) => s + tech.jobs, 0)} jobs assigned` },
+    { label: 'Technicians On-Floor', value: `${technicians.length}/${technicians.length + 1}`, icon: 'Users', tone: 'info', caption: `${technicians.reduce((s, tech) => s + (tech.jobs ?? 0), 0)} jobs assigned` },
     { label: 'Pending Approvals', value: APPROVAL_QUEUE.length, icon: 'Clock', tone: 'warning', caption: 'Awaiting customer sign-off' },
   ]
 
@@ -198,8 +198,8 @@ function PipelineView({
                       role="button"
                       tabIndex={0}
                       className="cursor-pointer rounded-lg border border-border bg-inset p-2.5 transition-colors hover:border-salis-blue/30 focus-visible:ring-2 focus-visible:ring-salis-blue focus-visible:ring-offset-2 focus-visible:outline-none"
-                      onClick={() => navigate(`/job-detail?id=${job.id}`)}
-                      onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') navigate(`/job-detail?id=${job.id}`) }}
+                      onClick={() => navigate(`/job-card-detail?id=${job.id}`)}
+                      onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') navigate(`/job-card-detail?id=${job.id}`) }}
                     >
                       <div className="flex items-center justify-between">
                         <span className="font-mono text-[11px] font-semibold text-salis-blue">{job.id.slice(0, 8)}</span>
@@ -290,11 +290,11 @@ function BayMapView() {
                 colors.border,
                 bay.job && 'cursor-pointer hover:shadow-md'
               )}
-              onClick={bay.job ? () => navigate(`/job-detail?id=${bay.job}`) : undefined}
+              onClick={bay.job ? () => navigate(`/job-card-detail?id=${bay.job}`) : undefined}
             >
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2.5">
-                  <span className={cn('flex h-10 w-10 items-center justify-center rounded-lg font-display text-sm font-black', bay.status === 'active' ? 'bg-salis-gradient text-white shadow-[0_4px_12px_rgba(10,94,215,.25)]' : bay.status === 'waiting' ? 'bg-salis-orange-ink text-white' : 'bg-border text-muted')}>
+                  <span className={cn('flex h-10 w-10 items-center justify-center rounded-lg font-display text-sm font-black', bay.status === 'active' ? 'bg-salis-gradient text-white shadow-[0_4px_12px_rgba(10,94,215,.25)]' : bay.status === 'waiting' ? 'bg-salis-orange-ink text-white dark:text-on-orange' : 'bg-border text-muted')}>
                     {bay.id.replace('Bay ', '')}
                   </span>
                   <div>
@@ -345,7 +345,7 @@ function TeamView({
   technicians,
   appointments,
 }: {
-  technicians: readonly { name: string; specialty: string; jobs: number; rating: string }[]
+  technicians: readonly { name: string; specialty: string; jobs: number | null; rating: string }[]
   appointments: readonly { tech: string; bay: string; svc: string; cust: string; status: string; mins: number }[]
 }) {
   const { t } = usePreferences()
@@ -363,7 +363,7 @@ function TeamView({
     <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
       {technicians.map((tech) => {
         const appts = techAppointments[tech.name] ?? []
-        const utilization = Math.min(100, Math.round((tech.jobs / 6) * 100))
+        const utilization = Math.min(100, Math.round(((tech.jobs ?? 0) / 6) * 100))
 
         return (
           <Card key={tech.name} className="flex flex-col gap-3 p-4">
@@ -374,7 +374,7 @@ function TeamView({
                 <p className="text-[11px] text-muted">{t(tech.specialty)}</p>
               </div>
               <div className="text-end">
-                <p className="font-mono text-[13px] font-bold text-heading">{tech.jobs}</p>
+                <p className="font-mono text-[13px] font-bold text-heading">{tech.jobs ?? '—'}</p>
                 <p className="text-[11px] text-muted">{t('active jobs')}</p>
               </div>
             </div>
@@ -423,8 +423,8 @@ function PartsView({
   parts,
   lowStock,
 }: {
-  parts: readonly { name: string; sku: string; stock: number; reorder: number; price: string }[]
-  lowStock: readonly { name: string; sku: string; stock: number; reorder: number; price: string }[]
+  parts: readonly { name: string; sku: string; stock: number; reorder: number; price: string | null }[]
+  lowStock: readonly { name: string; sku: string; stock: number; reorder: number; price: string | null }[]
 }) {
   const { t } = usePreferences()
 
@@ -481,7 +481,7 @@ function PartsView({
                 </div>
                 <div className="mt-1 flex items-center justify-between text-[11px] text-muted">
                   <span>{t('Reorder at')} {part.reorder}</span>
-                  <span dir="ltr" className="font-mono">{moneyText(part.price)}</span>
+                  {part.price == null ? null : <span dir="ltr" className="font-mono">{moneyText(part.price)}</span>}
                 </div>
               </div>
             </Card>

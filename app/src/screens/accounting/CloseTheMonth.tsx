@@ -45,6 +45,8 @@ import { EndpointRef } from '@/components/ui/EndpointRef'
 import { Icon } from '@/components/ui/Icon'
 import { formatSar } from '@/components/ui/Money'
 import { PageHeader } from '@/components/ui/PageHeader'
+import { MobilePageHeader } from '@/components/shell/MobileShell'
+import { useIsMobile } from '@/lib/useMediaQuery'
 import { Select } from '@/components/ui/Select'
 import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { usePreferences } from '@/providers/PreferencesProvider'
@@ -408,6 +410,7 @@ function CloseStep({
 
 export function CloseTheMonth() {
   const { t } = usePreferences()
+  const isMobile = useIsMobile()
   const [chosen, setChosen] = useState<string | null>(null)
   const periods = useQuery({
     queryKey: PERIODS_KEY,
@@ -415,7 +418,13 @@ export function CloseTheMonth() {
     enabled: ledgerWritable,
   })
 
-  const header = <PageHeader icon="ClipboardCheck" title={t('Close the month')} subtitle={t('Accounting')} />
+  /* Every one of this page's seven states draws this header, so the phone
+   * branch is here rather than repeated in each return. */
+  const header = isMobile ? (
+    <MobilePageHeader icon="ClipboardCheck" title="Close the month" subtitle={t('Accounting')} />
+  ) : (
+    <PageHeader icon="ClipboardCheck" title={t('Close the month')} subtitle={t('Accounting')} />
+  )
 
   if (!ledgerWritable) {
     return (
@@ -485,7 +494,7 @@ export function CloseTheMonth() {
   return (
     <div className="flex flex-col gap-4">
       {header}
-      <label className="flex max-w-xs flex-col gap-1">
+      <label className={isMobile ? 'flex flex-col gap-1' : 'flex max-w-xs flex-col gap-1'}>
         <span className="text-[11px] font-medium text-muted">{t('Month to close')}</span>
         <Select
           value={period}

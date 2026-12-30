@@ -11,6 +11,7 @@ import postgres from 'postgres'
 import { ulid } from 'ulid'
 import { QC_ITEM_KEYS, type EstimateVersion } from '@salis/contract'
 import { insertUser, presetOrgDecisions, principalId, startHarness, SEED, type Harness } from './harness'
+import { recordBefore } from './stage-records'
 import { withTenant, type Principal } from '../src/db/tenant'
 import { loadIntegrationConfig } from '../src/integrations/config'
 import { MockFatoora } from '../src/zatca/mock/fatoora'
@@ -67,7 +68,10 @@ async function platformSql<T>(fn: (q: postgres.TransactionSql) => Promise<T>): P
   }) as Promise<T>
 }
 
-const move = (jobId: string, to: string, token = owner) => send('POST', `/jobs/${jobId}/transition`, token, { to })
+/** Records what the stage gates ask for first: the check-in intake, then the
+ *  inspection. */
+const move = async (jobId: string, to: string, token = owner) =>
+  send('POST', `/jobs/${jobId}/transition`, token, { to, ...(await recordBefore(harness.app, owner, jobId, to)) })
 
 function bilingual(res: { json(): unknown }) {
   const e = (res.json() as ErrorBody).error
@@ -189,6 +193,8 @@ beforeAll(async () => {
   policyholder = await harness.token('customer', { customerId: ids.holder })
   stranger = await harness.token('customer', { customerId: ids.other })
   /* Onboard the seeded org against the mock authority, as billing-core does. */
+  /* The certificate is requested for the registration on record. */
+  await platformSql((q) => q`update organizations set cr_number = '1010010000' where id = ${SEED.orgId}`)
   const csr = await send('POST', '/zatca/onboarding/csr', owner, {
     commonName: 'SalisAuto-EGS-1',
     organizationalUnit: 'Riyadh Main',
@@ -457,6 +463,8 @@ describe('the claim, the insurer, release and settlement', () => {
       const { invoices } = await import('../src/db/schema')
       const { eq } = await import('drizzle-orm')
       const [row] = await tx.select().from(invoices).where(eq(invoices.id, insurerInvoiceId))
+      /* Voided first, as the route does: one live main invoice per card. */
+      await tx.update(invoices).set({ status: 'cancelled' }).where(eq(invoices.id, insurerInvoiceId))
       const rebuilt = await draftResubmission(tx, ownerPrincipal, row!, { rebuildLines: true }, {})
       expect(rebuilt).toMatchObject({ subtotalHalalas: 80_000, discountHalalas: 43_478, taxHalalas: 5_478, totalHalalas: 42_000 })
       throw rollback

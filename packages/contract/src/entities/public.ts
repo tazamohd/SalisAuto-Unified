@@ -13,6 +13,7 @@
  */
 import { z } from 'zod'
 import { email, nonEmpty, phone, ulid } from '../primitives'
+import { newCustomerPin } from './customer-signature'
 
 export const publicLeadCreate = z
   .object({
@@ -26,6 +27,16 @@ export const publicLeadCreate = z
     /** Where the visitor came from, if the site knows — bounded free text, not
      *  a channel the caller can use to smuggle markup. */
     source: z.string().max(64).optional(),
+    /** Explicit consent to be contacted about this request.
+     *
+     *  Required rather than optional, because the row this writes is the
+     *  evidence of consent: a marketing contact may not be recorded without
+     *  it, and a later promotion into the CRM pipeline is gated on it. The
+     *  literal is the whole point — a missing key and an explicit `false` are
+     *  both refused, and a truthy string cannot stand in for the agreement. */
+    consent: z.literal(true, {
+      error: 'We need your consent before we can contact you about this request.',
+    }),
   })
   .strict()
   .refine((value) => Boolean(value.email || value.phone), {
@@ -70,7 +81,22 @@ export const publicCustomerRegister = z
 export type PublicCustomerRegister = z.infer<typeof publicCustomerRegister>
 
 /** The code from the SMS, against the number it was sent to. */
-export const publicCustomerVerify = z.object({ phone, code: nonEmpty.max(16) }).strict()
+export const publicCustomerVerify = z
+  .object({
+    phone,
+    code: nonEmpty.max(16),
+    /** Optional, and only acted on when the code verifies: open a session in
+     *  the same answer, so the new customer is signed in without a second
+     *  step. (Enrolling a passkey from that session still takes a fresh code
+     *  from `/auth/customer/pin/request-otp`, as every customer enrolment does.) Omitted, the answer is `{ verified: true }` as
+     *  it always was. */
+    signIn: z.boolean().optional(),
+    /** Optional 4–6 digit PIN, stored (hashed) only when the code verifies.
+     *  Setting it here also trusts this device for PIN sign-in, and implies
+     *  `signIn`. */
+    pin: newCustomerPin.optional(),
+  })
+  .strict()
 export type PublicCustomerVerify = z.infer<typeof publicCustomerVerify>
 
 /** Another code to the same number. Throttled server-side. */

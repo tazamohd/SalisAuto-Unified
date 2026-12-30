@@ -1,11 +1,11 @@
-/** `schema.ts` against the database the migrations actually build.
+/** `src/db/schema/` against the database the migrations actually build.
  *
  *  Migrations here are written by hand — RLS policies, triggers and CHECKs are
- *  SQL drizzle-kit does not model — and `schema.ts` is written beside them, so
+ *  SQL drizzle-kit does not model — and `src/db/schema/` is written beside them, so
  *  the two can disagree without anything erroring: a column the migration
  *  forgot is a runtime `42703` on the first query that names it, and a column
- *  the migration added but `schema.ts` lacks is data no code can reach.
- *  `check-migrations` proves `schema.ts` matches the recorded snapshot; this
+ *  the migration added but `src/db/schema/` lacks is data no code can reach.
+ *  `check-migrations` proves `src/db/schema/` matches the recorded snapshot; this
  *  proves the snapshot's source matches the migrated database, table by table
  *  and column by column: name, type, nullability. */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
@@ -70,7 +70,7 @@ describe('schema.ts matches the migrated database', () => {
   it('declares every table the migrations create, and no table they do not', async () => {
     /* `*_ns_retired` (drizzle/0064) are the retired NS3-NS6 tables: kept for
      * whatever rows they hold, served by nothing, and deliberately not
-     * modelled in schema.ts. */
+     * modelled in src/db/schema/. */
     const inDb = new Set((await databaseColumns()).map((c) => c.table_name).filter((t) => !t.endsWith('_ns_retired')))
     const inSchema = new Set(tables.map((t) => getTableConfig(t).name))
     expect([...inSchema].filter((t) => !inDb.has(t)).sort()).toEqual([])
@@ -94,24 +94,24 @@ describe('schema.ts matches the migrated database', () => {
         declared.add(column.name)
         const found = actual.get(column.name)
         if (!found) {
-          drift.push(`${config.name}.${column.name}: in schema.ts, not in the database`)
+          drift.push(`${config.name}.${column.name}: in src/db/schema/, not in the database`)
           continue
         }
         const want = normalise(column.getSQLType())
-        if (want !== found.type) drift.push(`${config.name}.${column.name}: schema.ts ${want}, database ${found.type}`)
+        if (want !== found.type) drift.push(`${config.name}.${column.name}: src/db/schema/ ${want}, database ${found.type}`)
         const wantNotNull = column.notNull || column.primary
         if (wantNotNull !== found.not_null) {
           drift.push(
-            `${config.name}.${column.name}: schema.ts ${wantNotNull ? 'NOT NULL' : 'nullable'}, ` +
+            `${config.name}.${column.name}: src/db/schema/ ${wantNotNull ? 'NOT NULL' : 'nullable'}, ` +
               `database ${found.not_null ? 'NOT NULL' : 'nullable'}`,
           )
         }
       }
       for (const [name, column] of actual) {
-        /* A stored generated column no code writes can stay out of schema.ts:
+        /* A stored generated column no code writes can stay out of src/db/schema/:
          * `staff_schedules.starts_at`/`ends_at` exist only so the exclusion
          * constraint can index a tsrange, and drizzle never sees them. */
-        if (!declared.has(name) && !column.generated) drift.push(`${config.name}.${name}: in the database, not in schema.ts`)
+        if (!declared.has(name) && !column.generated) drift.push(`${config.name}.${name}: in the database, not in src/db/schema/`)
       }
     }
     expect(drift).toEqual([])

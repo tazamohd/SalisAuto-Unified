@@ -18,7 +18,7 @@ Related: [Data Model](DATA_MODEL.md) · [RBAC Matrix](MASTER_RBAC_MATRIX.md) · 
 | Concern | Choice |
 |---------|--------|
 | Engine | PostgreSQL |
-| Driver | `postgres` (postgres.js) |
+| Driver | `postgres` (postgres.js) 4 or later. On 3.x, a connection lost inside a transaction could crash the process; `server/tests/db-connection-loss.test.ts` covers it |
 | ORM / query builder | Drizzle ORM |
 | Migration tool | `drizzle-kit` for generation, `scripts/migrate.ts` for application |
 | Identifiers | ULID, not serial integers |

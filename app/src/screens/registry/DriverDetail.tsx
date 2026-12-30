@@ -1,11 +1,12 @@
 import { useState } from 'react'
-import { useNavigate, useSearchParams } from 'react-router'
+import { Link, useNavigate, useSearchParams } from 'react-router'
 import { DetailPage, type DetailStat } from '@/components/shell/DetailPage'
 import { Button } from '@/components/ui/Button'
 import { DataTable, type Column } from '@/components/ui/DataTable'
 import { Icon } from '@/components/ui/Icon'
 import { EmptyState } from '@/components/ui/States'
 import { useToast } from '@/components/ui/Toast'
+import { isLive } from '@/data/repository'
 import { useDelete, useRecord, type RowOf } from '@/data/useCollection'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
@@ -29,6 +30,9 @@ import { derived, rowId } from './writes'
  *  authority is a separate concern with its own boundary
  *  (`docs/gov-access/REGISTER.md`), and nothing on this screen claims it.
  *
+ *  Both documents are for the staff who may change vehicles. The server sends
+ *  them to nobody else, and the screen says so instead of showing blanks.
+ *
  *  There is no sign-in, no password and no account here. This is a roster
  *  entry: it says who may drive what, and nothing more. */
 type Driver = RowOf<'drivers'>
@@ -37,8 +41,8 @@ type Driver = RowOf<'drivers'>
 interface Document {
   id: string
   document: string
-  number: string
-  expiresOn: string
+  number: string | null
+  expiresOn: string | null
   state: string | null
   daysRemaining: number | null
 }
@@ -46,6 +50,7 @@ interface Document {
 export function DriverDetail() {
   const { t } = usePreferences()
   const { can } = useSession()
+  const seesPapers = can('vehicles', 'e')
   const toast = useToast()
   const navigate = useNavigate()
   const [params] = useSearchParams()
@@ -57,8 +62,9 @@ export function DriverDetail() {
   /* Fetched by id, falling back to a server search on the licence number for
    * `?licence=` links and fixture rows without an id — never `.find()` over
    * page 1 of the roster, where a driver past row 25 was "not found" after a
-   * reload (DEF-002). */
-  const drivers = useRecord('drivers', ref, { naturalKey: (row) => row.licenceNumber })
+   * reload (DEF-002). Against the server a link that names none reads none: the first on file is
+   * a record nobody chose (API-043). */
+  const drivers = useRecord('drivers', ref, { naturalKey: (row) => row.licenceNumber ?? undefined, orFirst: !isLive })
   const driver = drivers.data as Driver | undefined
   const remove = useDelete('drivers')
 
@@ -80,8 +86,15 @@ export function DriverDetail() {
         title={t('All Drivers')}
         back={{ to: '/drivers', label: 'Drivers' }}
         notFound={{
-          title: 'Driver not found',
-          description: 'It may have been deleted, or the link is out of date.',
+          title: ref ? 'Driver not found' : 'No driver chosen',
+          description: ref
+            ? 'It may have been deleted, or the link is out of date.'
+            : 'Open one from the list of drivers.',
+          action: (
+            <Link to="/drivers" className="font-action text-[13px] font-medium">
+              {t('Drivers')}
+            </Link>
+          ),
         }}
       />
     )
@@ -104,7 +117,7 @@ export function DriverDetail() {
             id: 'iqama',
             document: 'Residence Permit',
             number: driver.iqamaNumber,
-            expiresOn: driver.iqamaExpiresOn ?? '',
+            expiresOn: driver.iqamaExpiresOn,
             state: driver.iqamaState,
             daysRemaining: driver.iqamaDaysRemaining,
           },
@@ -112,7 +125,7 @@ export function DriverDetail() {
       : []),
   ]
 
-  const summary: DetailStat[] = [
+  const licenceSummary: DetailStat[] = [
     {
       label: 'Licence Expiry',
       value: (
@@ -162,7 +175,9 @@ export function DriverDetail() {
         title={driver.name}
         avatar={{ icon: 'IdCard' }}
         meta={[
-          { icon: 'IdCard', label: 'Licence Number', value: driver.licenceNumber, code: true },
+          ...(seesPapers
+            ? [{ icon: 'IdCard', label: 'Licence Number', value: derived(driver.licenceNumber), code: true }]
+            : []),
           { icon: 'Car', label: 'Assigned Vehicle', value: derived(driver.vehicleLabel) },
           ...(driver.phone ? [{ icon: 'Phone', label: 'Phone', value: driver.phone, code: true }] : []),
         ]}
@@ -185,13 +200,13 @@ export function DriverDetail() {
             </>
           ) : undefined
         }
-        summary={summary}
+        summary={seesPapers ? licenceSummary : undefined}
         readOnly={
-          can('vehicles', 'e')
+          seesPapers
             ? false
-            : 'Read-only — your role can view this driver but not change it.'
+            : 'Read-only — your role can view this driver but not change it, or see the licence and residence permit.'
         }
-        sections={[
+        sections={seesPapers ? [
           {
             id: 'documents',
             title: 'Documents',
@@ -223,7 +238,7 @@ export function DriverDetail() {
             span: 'full',
             children: <DocumentVerificationPanel subjectKind="driver" subjectId={id} />,
           },
-        ]}
+        ] : []}
       />
 
       {editing ? (

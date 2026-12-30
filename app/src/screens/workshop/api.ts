@@ -23,112 +23,88 @@
  *  for `/invoices/:id/payments` needs the last path segment to be a registered
  *  endpoint name, and neither of these is).
  *
- *  So this module makes the call itself and needs the bearer token. It reads it
- *  from `getAccessToken`, the same source `repository.ts` attaches to every
- *  collection request, so a live transition now carries the caller's identity
- *  instead of returning a 401. `setWorkshopAccessTokenProvider` remains for the
- *  tests, which override the reader directly — so the request shape, the gating
- *  and the error mapping are proven without a session.
+ *  So each is named by its path and sent with `apiCall` (`data/api-call.ts`),
+ *  which goes through the same `request()` the collections use: the same
+ *  bearer token, the same cookie policy and the same error envelope, so a live
+ *  transition carries the caller's identity instead of returning a 401.
  */
-import { API_URL, RepositoryError, getAccessToken, isLive } from '@/data/repository'
+import { RepositoryError, isLive } from '@/data/repository'
+import { apiCall } from '@/data/api-call'
+import type {
+  DiagnosticCopyCreateBody,
+  DiagnosticFindingCreateBody,
+  DiagnosticLabourCreateBody,
+  DiagnosticPartCreateBody,
+  DiagnosticStageCreateBody,
+  JobCancellation,
+  JobCheckInIntake,
+  IssuedPartRow,
+} from '@contract'
 import type { JobStage } from './stages'
 
-type TokenReader = () => string | null | undefined
-
-let readAccessToken: TokenReader = getAccessToken
-
-/** Supplies the bearer token to the calls that cannot go through the
- *  repository. See the module note. */
-export function setWorkshopAccessTokenProvider(read: TokenReader): void {
-  readAccessToken = read
-}
-
-interface ErrorBody {
-  error?: { code?: string; message?: string; field?: string; requestId?: string }
-}
-
-function errorFrom(body: unknown, status: number): RepositoryError {
-  const envelope = (body ?? {}) as ErrorBody
-  return new RepositoryError(
-    (envelope.error?.code as RepositoryError['code']) ?? 'internal',
-    envelope.error?.message ?? `Request failed with status ${status}.`,
-    { field: envelope.error?.field, status, requestId: envelope.error?.requestId }
-  )
-}
-
-function authHeaders(withBody: boolean): Headers {
-  const headers = new Headers(
-    withBody
-      ? { accept: 'application/json', 'content-type': 'application/json' }
-      : { accept: 'application/json' }
-  )
-  const token = readAccessToken()
-  if (token) headers.set('authorization', `Bearer ${token}`)
-  return headers
-}
-
-async function post<TResult>(path: string, body: unknown): Promise<TResult> {
+function post<TResult>(path: string, body: unknown): Promise<TResult> {
   if (!isLive) {
-    throw new RepositoryError(
-      'unsupported',
-      'The fixture repository cannot change a job card. Set VITE_API_URL to run against the API.'
+    return Promise.reject(
+      new RepositoryError(
+        'unsupported',
+        'The fixture repository cannot change a job card. Set VITE_API_URL to run against the API.'
+      )
     )
   }
-  let response: Response
-  try {
-    response = await fetch(`${API_URL.replace(/\/$/, '')}/${path}`, {
-      method: 'POST',
-      headers: authHeaders(true),
-      body: JSON.stringify(body),
-      credentials: 'include',
-    })
-  } catch {
-    throw new RepositoryError('network', 'The server could not be reached.', { status: 0 })
-  }
-
-  const text = await response.text()
-  const parsed: unknown = text ? JSON.parse(text) : null
-  if (!response.ok) throw errorFrom(parsed, response.status)
-  return parsed as TResult
+  return apiCall<TResult>('POST', path, { body })
 }
 
 /** A read that is a sub-resource action, not a registered collection. The
  *  estimate lines live under `GET /estimates/:id/lines`, which the repository
  *  seam does not model — only whole collections. */
-async function get<TResult>(path: string): Promise<TResult> {
+function get<TResult>(path: string): Promise<TResult> {
   if (!isLive) {
-    throw new RepositoryError(
-      'unsupported',
-      'The fixture repository does not serve estimate line items. Set VITE_API_URL to run against the API.'
+    return Promise.reject(
+      new RepositoryError(
+        'unsupported',
+        'The fixture repository does not serve estimate line items. Set VITE_API_URL to run against the API.'
+      )
     )
   }
-  let response: Response
-  try {
-    response = await fetch(`${API_URL.replace(/\/$/, '')}/${path}`, {
-      method: 'GET',
-      headers: authHeaders(false),
-      credentials: 'include',
-    })
-  } catch {
-    throw new RepositoryError('network', 'The server could not be reached.', { status: 0 })
-  }
-  const text = await response.text()
-  const parsed: unknown = text ? JSON.parse(text) : null
-  if (!response.ok) throw errorFrom(parsed, response.status)
-  return parsed as TResult
+  return apiCall<TResult>('GET', path)
 }
 
 /** Moves a job card to the next stage.
  *
  *  `ref` is the ULID or the business code — the route accepts either. The
  *  returned row is the job card *as the server left it*, which is the only
- *  version worth putting back in the cache. */
+ *  version worth putting back in the cache.
+ *
+ *  `intake` is the check-in's structured fields (odometer, fuel, belongings,
+ *  reported issues, add-ons), read by the server only on `checkin →
+ *  inspection` and stored on the card with the stage move. It carries no
+ *  vehicle id on purpose: the reading is taken against the vehicle the card
+ *  is linked to, which the server reads off the card itself. */
 export function transitionJob(
   ref: string,
   to: JobStage,
-  reason?: string
+  reason?: string,
+  intake?: JobCheckInIntake,
+  /** Why the move goes ahead with records missing. The server takes it only
+   *  from a role that may remove a card, and audits it on its own. */
+  exception?: string
 ): Promise<Record<string, unknown>> {
-  return post(`jobs/${encodeURIComponent(ref)}/transition`, reason ? { to, reason } : { to })
+  const body: Record<string, unknown> = { to }
+  if (reason) body.reason = reason
+  if (intake) body.intake = intake
+  if (exception) body.exception = { reason: exception }
+  return post(`jobs/${encodeURIComponent(ref)}/transition`, body)
+}
+
+/** Cancels a card opened by mistake. The server refuses one with work or
+ *  money on it, and answers a repeat with the card as it already is. */
+export function cancelJob(ref: string, reason: string): Promise<Record<string, unknown>> {
+  return post(`jobs/${encodeURIComponent(ref)}/cancel`, { reason })
+}
+
+/** Why a cancelled card was cancelled, when and by whom. */
+export function fetchJobCancellation(ref: string): Promise<JobCancellation> {
+  return get(`jobs/${encodeURIComponent(ref)}/cancellation`)
 }
 
 /** The expected duration an assignment sets (CC-02): the minutes, and where
@@ -282,41 +258,47 @@ export function fetchDeclinedJobsReport(): Promise<DeclinedJobsReport> {
   return get('reports/declined-jobs')
 }
 
+/** Every money figure is null for a role the `Estimate prices` rule hides. */
 export interface DeclinedJobsReport {
-  lostRevenueHalalas: number
-  recoveredRevenueHalalas: number
+  lostRevenueHalalas: number | null
+  recoveredRevenueHalalas: number | null
   openCount: number
   resolvedCount: number
-  byReason: { reason: string; count: number; valueHalalas: number }[]
+  byReason: { reason: string; count: number; valueHalalas: number | null }[]
   byAdvisor: {
     advisorId: string | null
     declinedCount: number
     recoveredCount: number
-    recoveredHalalas: number
+    recoveredHalalas: number | null
   }[]
 }
 
 /** Approves one row of the unified approval queue.
  *
- *  The queue is mixed — estimates, requisitions, purchase orders and insurance
- *  claims — and each source has its own approve route. The server names the
+ *  The queue is mixed — estimates, requisitions, purchase orders, insurance
+ *  claims, leave requests and contract revisions — and each source has its own approve route. The server names the
  *  right one per row (`approvePath`), so the client posts to the endpoint that
  *  actually decides that document instead of re-deriving it from `kind`; the
  *  first version of this screen posted every decision to
- *  `/estimates/:id/approve`, which is a 404 for three of the four sources.
+ *  `/estimates/:id/approve`, which is a 404 for every other source.
  *
  *  The path is validated before use. It comes from our own API, but it is
  *  interpolated into a URL, so anything that could escape the API root — a
  *  scheme, a leading slash, a `..` segment — is refused rather than fetched. */
-export function approveQueueItem(path: string, reason?: string): Promise<Record<string, unknown>> {
-  return post(requireApiPath(path), reason ? { reason } : {})
+export function approveQueueItem(path: string, body?: Record<string, unknown> | null): Promise<Record<string, unknown>> {
+  return post(requireApiPath(path), body ?? {})
 }
 
 /** Rejects one row of the queue. Every source that has a reject route requires
- *  a reason; a row whose `rejectPath` is null has no reject route at all and
+ *  a reason, in the body field the row names (`note` on a part request); a row whose `rejectPath` is null has no reject route at all and
  *  must not reach here. */
-export function rejectQueueItem(path: string, reason: string): Promise<Record<string, unknown>> {
-  return post(requireApiPath(path), { reason })
+export function rejectQueueItem(
+  path: string,
+  reason: string,
+  body?: Record<string, unknown> | null,
+  reasonField: 'reason' | 'note' = 'reason'
+): Promise<Record<string, unknown>> {
+  return post(requireApiPath(path), { ...body, [reasonField]: reason })
 }
 
 /** A relative, single-rooted API path: no scheme, no host, no leading slash and
@@ -345,12 +327,17 @@ export interface EstimateLineRow {
   descriptionAr?: string | null
   kind: string
   qty: number
-  unitPriceHalalas: number
+  /** Null for a role that may not see estimate prices. */
+  unitPriceHalalas: number | null
   partSku?: string | null
   sort: number
 }
 
 export interface EstimateLineInput {
+  /** The stored line this one still is; left out for a new line. */
+  id?: string
+  /** The inspection finding a new line is raised for. */
+  findingId?: string
   description: string
   descriptionAr?: string
   kind: 'part' | 'labour'
@@ -359,28 +346,35 @@ export interface EstimateLineInput {
   partSku?: string
 }
 
-async function patch<TResult>(path: string, body: unknown): Promise<TResult> {
+/** A stored line, the estimate's or a canned job's, as the write takes it. */
+export function lineToInput(row: {
+  description: string
+  descriptionAr?: string | null
+  kind: string
+  qty: number
+  unitPriceHalalas: number
+  partSku?: string | null
+}): EstimateLineInput {
+  return {
+    description: row.description,
+    descriptionAr: row.descriptionAr ?? undefined,
+    kind: row.kind === 'labour' ? 'labour' : 'part',
+    qty: row.qty,
+    unitPriceHalalas: row.unitPriceHalalas,
+    partSku: row.partSku ?? undefined,
+  }
+}
+
+function patch<TResult>(path: string, body: unknown): Promise<TResult> {
   if (!isLive) {
-    throw new RepositoryError(
-      'unsupported',
-      'The fixture repository cannot change an estimate. Set VITE_API_URL to run against the API.'
+    return Promise.reject(
+      new RepositoryError(
+        'unsupported',
+        'The fixture repository cannot change an estimate. Set VITE_API_URL to run against the API.'
+      )
     )
   }
-  let response: Response
-  try {
-    response = await fetch(`${API_URL.replace(/\/$/, '')}/${path}`, {
-      method: 'PATCH',
-      headers: authHeaders(true),
-      body: JSON.stringify(body),
-      credentials: 'include',
-    })
-  } catch {
-    throw new RepositoryError('network', 'The server could not be reached.', { status: 0 })
-  }
-  const text = await response.text()
-  const parsed: unknown = text ? JSON.parse(text) : null
-  if (!response.ok) throw errorFrom(parsed, response.status)
-  return parsed as TResult
+  return apiCall<TResult>('PATCH', path, { body })
 }
 
 /** Replaces an estimate's line items — `PATCH /estimates/:id`'s existing
@@ -391,6 +385,16 @@ async function patch<TResult>(path: string, body: unknown): Promise<TResult> {
  *  need a new endpoint, replacing needs none. */
 export function replaceEstimateLines(ref: string, lines: EstimateLineInput[]): Promise<Record<string, unknown>> {
   return patch(`estimates/${encodeURIComponent(ref)}`, { lines })
+}
+
+/** Sets the last instant the quoted price holds. `reopen` takes an estimate
+ *  marked expired back to draft in the same write. */
+export function setEstimateValidity(
+  ref: string,
+  validUntil: string,
+  reopen: boolean,
+): Promise<Record<string, unknown>> {
+  return patch(`estimates/${encodeURIComponent(ref)}`, { validUntil, ...(reopen ? { status: 'draft' } : {}) })
 }
 
 /** What to put in front of the user when a stage change is refused.
@@ -448,6 +452,8 @@ export interface JobWorkLine {
   done: boolean
   doneAt: string | null
   doneBy: string | null
+  /** The name behind `doneBy`, which is an account id. */
+  doneByName: string | null
   note: string | null
 }
 
@@ -455,11 +461,34 @@ export interface JobWorkLines {
   jobCardId: string
   stage: string
   rows: JobWorkLine[]
+  /** Work the customer said no to on this card, and has not approved since. */
+  declined: { id: string; description: string; descriptionAr: string | null }[]
+  /** Net minutes of the timers already stopped on the card that this reader
+   *  may see. A timer still live is not in it. */
+  loggedMinutes: number
 }
 
 /** `GET /jobs/:id/work-lines` — the live lines of the card's approved estimates. */
 export function fetchWorkLines(jobRef: string): Promise<JobWorkLines> {
   return get(`jobs/${encodeURIComponent(jobRef)}/work-lines`)
+}
+
+/** The issued part requests of one job card, as the server presents them. */
+export interface IssuedParts {
+  jobCardId: string
+  jobCode: string
+  rows: IssuedPartRow[]
+}
+
+/** `GET /jobs/:id/issued-parts` — the parts the storekeeper issued to the
+ *  workshop for this job card.
+ *
+ *  These, and not the card's invoice lines, are the parts the job consumed: an
+ *  invoice line is what was *billed* — possibly with a markup, possibly on
+ *  another job — while a part request that reached `issued` is what the
+ *  workshop was handed for this card. */
+export function fetchIssuedParts(jobRef: string): Promise<IssuedParts> {
+  return get(`jobs/${encodeURIComponent(jobRef)}/issued-parts`)
 }
 
 /** Marks one approved line done, or takes it back. Only while the card is at
@@ -480,6 +509,60 @@ export function recordFinding(
   return post(`job-cards/${encodeURIComponent(jobRef)}/inspection-findings`, body)
 }
 
+/* ── Diagnostic Report: the write path (D-DiagnosticReport) ──────────────── */
+
+/** The five kinds of diagnostic record, as the route's last segment spells them. */
+export type DiagnosticKind = 'stages' | 'findings' | 'parts' | 'labour' | 'copies'
+
+/** Any one diagnostic record body — what a caller holds once it has validated
+ *  the body itself, as `DiagnosticRecordForm` does with the contract schema. */
+export type DiagnosticCreateBody =
+  | DiagnosticStageCreateBody
+  | DiagnosticFindingCreateBody
+  | DiagnosticPartCreateBody
+  | DiagnosticLabourCreateBody
+  | DiagnosticCopyCreateBody
+
+/** `POST /job-cards/:id/diagnostic-<kind>` — one record written against the
+ *  job card the report is about. The card is the URL's, never the body's: the
+ *  server reads it under the caller's own scope before it writes, so a card
+ *  the caller cannot see is a 404 and nothing is recorded. Needs `jobcards:e`. */
+export function recordDiagnostic(
+  jobRef: string,
+  kind: 'stages',
+  body: DiagnosticStageCreateBody,
+): Promise<Record<string, unknown>>
+export function recordDiagnostic(
+  jobRef: string,
+  kind: 'findings',
+  body: DiagnosticFindingCreateBody,
+): Promise<Record<string, unknown>>
+export function recordDiagnostic(
+  jobRef: string,
+  kind: 'parts',
+  body: DiagnosticPartCreateBody,
+): Promise<Record<string, unknown>>
+export function recordDiagnostic(
+  jobRef: string,
+  kind: 'labour',
+  body: DiagnosticLabourCreateBody,
+): Promise<Record<string, unknown>>
+export function recordDiagnostic(
+  jobRef: string,
+  kind: 'copies',
+  body: DiagnosticCopyCreateBody,
+): Promise<Record<string, unknown>>
+/** The kind decided at run time — the form picks one of the five — with a body
+ *  the caller has already validated. Last, so the five above match first. */
+export function recordDiagnostic(
+  jobRef: string,
+  kind: DiagnosticKind,
+  body: DiagnosticCreateBody,
+): Promise<Record<string, unknown>>
+export function recordDiagnostic(jobRef: string, kind: DiagnosticKind, body: Record<string, unknown>) {
+  return post(`job-cards/${encodeURIComponent(jobRef)}/diagnostic-${kind}`, body)
+}
+
 /* ── Workshop flow phase 5: quality control that is recorded ── */
 
 /** One item a garage checks at QC (`workshop.qcChecklist`, D-220). */
@@ -489,7 +572,7 @@ export interface QcChecklistItem {
   labelAr?: string
 }
 
-/** `GET /workshop/qc-checklist` — the garage's list, or the standard six. */
+/** `GET /workshop/qc-checklist` — the garage's list, or the standard seven. */
 export function fetchQcChecklist(): Promise<{ configured: boolean; items: QcChecklistItem[] }> {
   return get('workshop/qc-checklist')
 }
@@ -498,7 +581,7 @@ export function fetchQcChecklist(): Promise<{ configured: boolean; items: QcChec
  *  card. A pass needs every item passed; a return needs its reason. */
 export function recordQcResult(
   jobRef: string,
-  body: { result: 'pass' | 'return'; items: { key: string; passed: boolean }[]; notes?: string },
+  body: { result: 'pass' | 'return'; items: { key: string; passed: boolean }[]; notes?: string; roadTestM?: number; odometerAfterKm?: number },
 ): Promise<Record<string, unknown>> {
   return post(`jobs/${encodeURIComponent(jobRef)}/qc-result`, body)
 }

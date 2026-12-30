@@ -35,7 +35,7 @@ import { PartsQuotes } from '../network/PartsQuotes'
 import { PartsDesk } from '../parts/PartsDesk'
 import { PartsApproval } from '../parts/PartsApproval'
 import { PartsReceiving } from '../parts/PartsReceiving'
-import { CustomerAppShell } from '@/components/shell/CustomerAppShell'
+import { CustomerAppShell } from '@/components/shell/LazyCustomerAppShell'
 
 export const SCREENS: DomainScreens = {
   InventoryReports,

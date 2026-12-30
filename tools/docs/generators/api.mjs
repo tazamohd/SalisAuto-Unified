@@ -5,6 +5,7 @@
  *  is blank and the gap report counts it — rather than filling it with the
  *  guard the endpoint probably has.
  */
+import { existsSync, readdirSync, readFileSync, unlinkSync } from 'node:fs'
 import { join } from 'node:path'
 import { P } from '../lib/paths.mjs'
 import { banner, mermaid, table, write } from '../lib/write.mjs'
@@ -93,9 +94,29 @@ export function generateApi(model) {
   write(join(dir, 'API_OVERVIEW.md'), overview.join('\n'))
 
   // Per-domain endpoint reference.
+  //
+  // A domain that disappears (a module renamed, a dynamic guard that used to be
+  // mis-read as a module name) leaves its page behind unless something removes
+  // it, and an orphaned page still reads as current: it carries the generated
+  // banner, so nobody edits it, and nothing regenerates it. Remove every page
+  // in endpoints/ that this generator wrote and will not write again. Pages
+  // without the banner are hand-written and are never touched.
+  const endpointsDir = join(dir, 'endpoints')
+  const pageName = (domain) => `${domain.replace(/[^a-z0-9]+/gi, '-')}.md`
+  const current = new Set(Object.keys(byDomain).map(pageName))
+  if (existsSync(endpointsDir)) {
+    for (const name of readdirSync(endpointsDir)) {
+      if (!name.endsWith('.md') || current.has(name)) continue
+      const file = join(endpointsDir, name)
+      if (readFileSync(file, 'utf8').slice(0, 400).includes('Generator: tools/docs/generators/api.mjs')) {
+        unlinkSync(file)
+      }
+    }
+  }
+
   for (const [domain, list] of Object.entries(byDomain)) {
     write(
-      join(dir, 'endpoints', `${domain.replace(/[^a-z0-9]+/gi, '-')}.md`),
+      join(endpointsDir, pageName(domain)),
       [
         banner('api.mjs', SOURCES),
         `# API — ${domain}`,

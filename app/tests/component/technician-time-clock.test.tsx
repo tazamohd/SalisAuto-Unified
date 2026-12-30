@@ -1,13 +1,9 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { fireEvent, screen, waitFor } from '@testing-library/react'
-import {
-  removeFixtureRows,
-  repository,
-  seedFixtureRows,
-  RepositoryError,
-  type Collection,
-  type CollectionKey,
-} from '@/data/repository'
+import { repository, RepositoryError, type Collection, type CollectionKey } from '@/data/repository'
+import { removeFixtureRows, seedFixtureRows } from '@/data/repository/mock'
+import { setViewportWidth } from '@/test-setup'
+import { TechnicianShell } from '@/components/shell/TechnicianShell'
 import { renderWithProviders } from '../helpers/render'
 
 /** Technician Time Clock — portal and app (BLK-013, pack T).
@@ -25,7 +21,7 @@ import { renderWithProviders } from '../helpers/render'
 
 type Api = Record<string, (...args: unknown[]) => Promise<unknown>>
 
-const live = vi.hoisted(() => ({ api: null as Api | null }))
+const live = vi.hoisted(() => ({ api: null as Api | null, timer: null as Api | null }))
 
 vi.mock('@/data/repository', async (importOriginal) => {
   const mod = await importOriginal<typeof import('@/data/repository')>()
@@ -33,6 +29,9 @@ vi.mock('@/data/repository', async (importOriginal) => {
     ...mod,
     get timeClockApi() {
       return live.api
+    },
+    get jobTimerApi() {
+      return live.timer
     },
   }
 })
@@ -182,6 +181,24 @@ for (const [name, load] of SCREENS) {
       fireEvent.click(out)
       await waitFor(() => expect(api.clockOut).toHaveBeenCalledTimes(1))
       expect(api.clockIn).not.toHaveBeenCalled()
+    })
+
+    it('live: a clock-out reads the job timer again, because the server stopped it', async () => {
+      const current = vi.fn(async () => ({ serverNow: new Date().toISOString(), entry: null, activePause: null }))
+      live.api = liveApi()
+      live.timer = { current }
+      const mod = (await load()) as Record<string, () => JSX.Element>
+      const Screen = mod[name]!
+      renderWithProviders(
+        <TechnicianShell>
+          <Screen />
+        </TechnicianShell>,
+        { role: 'technician' },
+      )
+      const out = await screen.findByRole('button', { name: /Clock Out/ })
+      await waitFor(() => expect(current).toHaveBeenCalledTimes(1))
+      fireEvent.click(out)
+      await waitFor(() => expect(current).toHaveBeenCalledTimes(2))
     })
 
     it("live: the hour tiles are the server's totals, not a sum of the rows", async () => {
@@ -361,3 +378,62 @@ for (const [name, load] of SCREENS) {
     })
   })
 }
+
+/** Section 2 — the portal Time Clock on a phone (390x844).
+ *
+ *  A technician opens this screen with gloves on to clock in or out. On a
+ *  phone the punch controls therefore come first, directly under the compact
+ *  header: before the hour tiles, before the ledger. On a desktop the reading
+ *  order is the page's usual one — notices, then the shift, then the tiles. */
+describe('TechnicianPortalTimeClock — the phone composition', () => {
+  afterEach(() => setViewportWidth(1280))
+
+  async function mount() {
+    const { TechnicianPortalTimeClock } = await import(
+      '@/screens/portals/technician/TechnicianPortalTimeClock'
+    )
+    return renderWithProviders(<TechnicianPortalTimeClock />, { role: 'technician' })
+  }
+
+  /** True when `first` comes before `second` in document order. */
+  const precedes = (first: Element, second: Element) =>
+    (first.compareDocumentPosition(second) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0
+
+  it('puts the punch controls above the hour tiles', async () => {
+    live.api = liveApi()
+    setViewportWidth(390)
+    await mount()
+
+    const out = await screen.findByRole('button', { name: /Clock Out/ })
+    const tile = await screen.findByText('Hours Today')
+    expect(precedes(out, tile)).toBe(true)
+    /* The compact card's controls are the 52px targets, not the 40px desktop ones. */
+    expect(out.className).toMatch(/h-13/)
+  })
+
+  it('keeps the roomy desktop card on a wide viewport', async () => {
+    live.api = liveApi()
+    await mount()
+
+    const out = await screen.findByRole('button', { name: /Clock Out/ })
+    /* The wide card is not the compact one: standard controls, not 52px. */
+    expect(out.className).not.toMatch(/h-13/)
+    expect(screen.getByRole('heading', { name: 'Time Clock' })).toBeInTheDocument()
+  })
+
+  it('keeps the loading, empty and error states on a phone', async () => {
+    setViewportWidth(390)
+    await mount()
+    /* No API: the honest notice and the empty ledger, no invented shift. */
+    expect(await screen.findByText('Clocking in needs a live server')).toBeInTheDocument()
+    expect(await screen.findByText('No time entries recorded')).toBeInTheDocument()
+
+    live.api = liveApi({
+      current: async () => {
+        throw new RepositoryError('unavailable', 'The clock is unreachable.')
+      },
+    })
+    const { container } = await mount()
+    await waitFor(() => expect(container.textContent).toMatch(/Try again|Couldn/))
+  })
+})

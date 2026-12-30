@@ -5,7 +5,8 @@ import { DataTable, type Column } from '@/components/ui/DataTable'
 import { KpiCard } from '@/components/ui/KpiCard'
 import { Select } from '@/components/ui/Select'
 import { EmptyState, ErrorState } from '@/components/ui/States'
-import { MobileCardHeader, MobileCardRow } from '@/components/shell/MobileShell'
+import { MobileCardHeader, MobileCardRow, MobileTotals } from '@/components/shell/MobileShell'
+import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { predictiveApi, type PricingRow } from '@/data/repository'
 import { Halalas, LiveOnlyNotice } from '@/screens/portals/purchase/insights'
@@ -28,6 +29,7 @@ const PAGE_SIZE = 50
 
 export function IntelligentPriceOptimizer() {
   const { t } = usePreferences()
+  const isMobile = useIsMobile()
   const [position, setPosition] = useState<'below' | 'above' | 'within'>('below')
   const [page, setPage] = useState(1)
   const [editing, setEditing] = useState<PricingRow | null>(null)
@@ -93,14 +95,25 @@ export function IntelligentPriceOptimizer() {
         />
       ) : (
         <>
-          {data ? (
+          {/* Three tiles side by side leave about 110px each at 390px, which
+              is narrower than the labels; the phone pins them as a grid. */}
+          {data && isMobile ? (
+            <MobileTotals
+              label="Totals"
+              items={[
+                { label: 'Below the band', value: String(data.summary.below ?? 0), attention: (data.summary.below ?? 0) > 0 },
+                { label: 'Within the band', value: String(data.summary.within ?? 0) },
+                { label: 'Above the band', value: String(data.summary.above ?? 0) },
+              ]}
+            />
+          ) : data ? (
             <div className="grid grid-cols-3 gap-3 sm:gap-4">
               <KpiCard label={t('Below the band')} value={String(data.summary.below ?? 0)} icon="TrendingDown" bg="var(--tint-orange)" fg="var(--salis-orange)" />
               <KpiCard label={t('Within the band')} value={String(data.summary.within ?? 0)} icon="CheckCircle" bg="var(--tint-blue)" fg="var(--salis-blue)" />
               <KpiCard label={t('Above the band')} value={String(data.summary.above ?? 0)} icon="TrendingUp" bg="var(--tint-bright)" fg="var(--salis-blue-bright)" />
             </div>
           ) : null}
-          <label className="flex max-w-xs flex-col gap-1">
+          <label className={isMobile ? 'flex flex-col gap-1' : 'flex max-w-xs flex-col gap-1'}>
             <span className="text-[11px] font-medium text-muted">{t('Show parts')}</span>
             <Select
               value={position}

@@ -62,7 +62,7 @@ export function HeroHud({ t }: { t: T }) {
             <span className="glow">{t('carried everywhere.')}</span>
           </h1>
           <p className="hero-lede rise">
-            {t('SALIS AUTO runs the workshop from check-in to a ZATCA Phase 2 e-invoice — one job card, one audit trail, in Arabic and English on the same day. Thirteen domains, fourteen roles, one tenancy.')}{' '}
+            {t('SALIS AUTO runs the workshop from check-in to a ZATCA Phase 2 e-invoice — one job card, one audit trail, in Arabic and English on the same day. Thirteen domains, sixteen roles, one tenancy.')}{' '}
             <b>{t('Figures on the panels below are sample data.')}</b>
           </p>
           <div className="hero-actions rise">

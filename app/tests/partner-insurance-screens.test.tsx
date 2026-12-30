@@ -214,10 +214,10 @@ describe('Insurer portal screens', () => {
   })
 
   describe('settings', () => {
-    it('shows the team, the approval limits and the integrations', async () => {
+    it('shows the team, the authorization limits and the integrations', async () => {
       renderWithProviders(<InsurerSettings />, { route: INSURER_ROUTES.settings })
       expect(await screen.findByText('Hind Al-Juhani')).toBeTruthy()
-      fireEvent.click(screen.getByRole('tab', { name: 'Approval limits' }))
+      fireEvent.click(screen.getByRole('tab', { name: 'Authorization limits' }))
       expect(await screen.findByText('60,000')).toBeTruthy()
       expect(screen.getByText('Committee · two approvals')).toBeTruthy()
       fireEvent.click(screen.getByRole('tab', { name: 'Connections' }))

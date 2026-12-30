@@ -78,7 +78,7 @@ export function PipelineStrip({
       className={cn(
         'm-0 flex list-none gap-3 p-0',
         '-mx-4 snap-x snap-mandatory overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:px-0',
-        'sm:grid sm:grid-cols-3 sm:overflow-visible xl:grid-cols-6',
+        'sm:grid sm:grid-cols-4 sm:overflow-visible 2xl:grid-cols-7',
         className
       )}
     >
@@ -97,12 +97,12 @@ export function PipelineStrip({
               <span dir="ltr" className="font-display text-2xl font-black leading-none text-heading tabular-nums">
                 {stage.count}
               </span>
-              <span className="mt-1 truncate text-xs font-medium text-muted">{t(stage.label)}</span>
+              <span className="mt-1 text-xs font-medium leading-tight text-muted">{t(stage.label)}</span>
             </span>
             {index < stages.length - 1 ? (
               <span
                 aria-hidden
-                className="pointer-events-none absolute top-1/2 hidden -translate-y-1/2 text-faint end-[-14px] xl:block"
+                className="pointer-events-none absolute top-1/2 hidden -translate-y-1/2 text-faint end-[-14px] 2xl:block"
               >
                 <Icon name={rtl ? 'ChevronLeft' : 'ChevronRight'} size={14} />
               </span>
@@ -110,7 +110,7 @@ export function PipelineStrip({
           </>
         )
         const shape = cn(
-          'relative flex min-h-[72px] w-full min-w-[150px] snap-start items-center gap-3 rounded-xl border bg-card px-3.5 py-3 text-start no-underline shadow-sm',
+          'relative flex min-h-[72px] w-full min-w-[150px] sm:min-w-0 snap-start items-center gap-3 rounded-xl border bg-card px-3.5 py-3 text-start no-underline shadow-sm',
           'transition-all duration-200 hover:-translate-y-0.5 hover:border-salis-blue/[.3] hover:shadow-lg hover:no-underline motion-reduce:hover:translate-y-0',
           'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-salis-blue focus-visible:ring-offset-2',
           isActive ? 'border-salis-blue bg-tint-blue' : 'border-border'

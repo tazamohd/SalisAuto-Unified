@@ -4,7 +4,7 @@ import { useNavigate } from 'react-router'
 import { Button } from '@/components/ui/Button'
 import { Icon } from '@/components/ui/Icon'
 import { KpiCard, KpiGrid } from '@/components/ui/KpiCard'
-import { Money, moneyText } from '@/components/ui/Money'
+import { MaybeHiddenMoney, Money, moneyText } from '@/components/ui/Money'
 import { MonoId } from '@/components/ui/MonoId'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { Search } from '@/components/ui/Search'
@@ -103,6 +103,7 @@ function FollowUpSlot({ row }: { row: QuoteRow }) {
 const detailPath = (row: QuoteRow) => `/estimate-detail?id=${encodeURIComponent(row._id ?? row.id)}`
 
 function Total({ row }: { row: QuoteRow }) {
+  if (row.amount === null) return <MaybeHiddenMoney />
   return typeof row.totalHalalas === 'number' ? (
     <Money halalas={row.totalHalalas} className="font-semibold" />
   ) : (
@@ -117,7 +118,7 @@ export function Quotes() {
   /* On a phone the shell's navy app bar is the only header, and it names
    * the page as the board's mobile canvas does; without this it fell back
    * to the wordmark or the nav section's label. */
-  useMobileAppBar({ title: t('Quotations') })
+  useMobileAppBar({ title: t('Quotations before check-in') })
   const { can } = useSession()
   const navigate = useNavigate()
   const isMobile = useIsMobile()
@@ -192,10 +193,10 @@ export function Quotes() {
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
-        title="Quotations"
-        titleEn="Quotations"
+        title="Quotations before check-in"
+        titleEn="Quotations before check-in"
         subtitle="For enquiries before a job card is opened"
-        breadcrumb={[{ label: 'Dashboard', to: '/dashboard' }, { label: 'Quotations' }]}
+        breadcrumb={[{ label: 'Dashboard', to: '/dashboard' }, { label: 'Quotations before check-in' }]}
         primaryAction={isMobile ? undefined : newQuote}
       />
 

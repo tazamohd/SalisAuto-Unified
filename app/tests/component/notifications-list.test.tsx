@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest'
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { NotificationsList } from '@/screens/notifications/NotificationsList'
-import { repository, seedFixtureRows, type NotificationRow } from '@/data/repository'
+import { repository, type NotificationRow } from '@/data/repository'
+import { seedFixtureRows } from '@/data/repository/mock'
 import { renderWithProviders } from '../helpers/render'
 
 /** F-181 `/notifications` (BLK-004) — the feed used to render ten
@@ -119,5 +120,13 @@ describe('NotificationsList (fixture build)', () => {
     expect(screen.queryByRole('button', { name: /Mark as Read/ })).toBeNull()
     expect(screen.queryByRole('button', { name: /Dismiss/ })).toBeNull()
     expect(screen.getByRole('button', { name: /Mark all read/ })).toBeDisabled()
+  })
+
+  it('shows a title in Arabic to an Arabic reader, as the Notification Center does', async () => {
+    seed({ title: 'Invoice', message: 'INV-1', category: 'invoice' })
+    renderWithProviders(<NotificationsList />, { role: 'advisor', language: 'ar' })
+    /* Once as the title and once as the category. */
+    expect((await screen.findAllByText('الفاتورة')).length).toBeGreaterThan(1)
+    expect(screen.queryByText('Invoice')).toBeNull()
   })
 })

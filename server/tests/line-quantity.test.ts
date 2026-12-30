@@ -238,7 +238,7 @@ describe('a fractional quantity round-trips through the API as a number', () => 
     const accountant = await harness.token('accountant')
     const created = await post('/invoices', accountant, {
       customerName: 'Quantity Test Customer',
-      dueDate: '2026-12-31',
+      dueDate: '2031-12-31',
       lines: SEVEN_TENTHS,
     })
     expect(created.statusCode, created.body).toBe(201)
@@ -282,7 +282,7 @@ describe('a fractional quantity round-trips through the API as a number', () => 
     expect(approved.statusCode, approved.body).toBe(200)
 
     const accountant = await harness.token('accountant')
-    const raised = await post(`/estimates/${estimate.id}/invoice`, accountant, { dueDate: '2026-12-31' })
+    const raised = await post(`/estimates/${estimate.id}/invoice`, accountant, { dueDate: '2031-12-31' })
     expect(raised.statusCode, raised.body).toBe(201)
     const invoice = raised.json() as { _id: string; subtotalHalalas: number }
     expect(invoice.subtotalHalalas).toBe(100)
@@ -314,7 +314,7 @@ describe('a fractional quantity round-trips through the API as a number', () => 
 
   it.each([
     ['/estimates', 'advisor', { customerName: 'X', vehicleLabel: 'Y' }],
-    ['/invoices', 'accountant', { customerName: 'X', dueDate: '2026-12-31' }],
+    ['/invoices', 'accountant', { customerName: 'X', dueDate: '2031-12-31' }],
   ] as const)('POST %s refuses a fourth decimal at the boundary', async (url, role, rest) => {
     const bearer = await harness.token(role)
     const response = await post(url, bearer, {

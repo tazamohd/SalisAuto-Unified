@@ -80,7 +80,7 @@ export function UIImportCenter() {
       <Section title="Import Source">
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
           {importFormats.map(f => (
-            <Card key={f.format} className="cursor-pointer p-4 transition-shadow hover:shadow-md">
+            <Card key={f.format} className="cursor-pointer p-4 transition-colors hover:bg-row-hover">
               <div className="flex items-center gap-3">
                 <span className="flex rounded-lg bg-salis-blue/[.08] p-2">
                   <Icon name={f.icon} size={20} className="text-salis-blue" />
@@ -132,7 +132,7 @@ export function UIExportCenter() {
         <div className={`grid gap-3 ${isMobile ? 'grid-cols-1' : 'grid-cols-3'}`}>
           {exportOptions.map(opt => (
             <Card key={opt.label} className="flex items-center gap-3 p-4">
-              <span className="flex rounded-lg bg-salis-gradient p-2.5 text-white">
+              <span className="flex rounded-lg bg-salis-blue p-2.5 text-white">
                 <Icon name={opt.icon} size={20} />
               </span>
               <div className="flex-1">

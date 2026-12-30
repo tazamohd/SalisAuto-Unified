@@ -5,6 +5,7 @@ import { Card } from '@/components/ui/Card'
 import { Icon } from '@/components/ui/Icon'
 import { Textarea } from '@/components/ui/Textarea'
 import { EmptyState, Loading } from '@/components/ui/States'
+import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { portalApi, type CustomerReviews, type PortalMessage } from '@/data/repository'
 import { LiveOnlyNotice, PortalLoadError, PortalPage, writeErrorMessage } from '../portal-live'
@@ -34,6 +35,7 @@ function Stars({ rating }: { rating: number }) {
 
 function RateJob({ job, onDone }: { job: CustomerReviews['reviewable'][number]; onDone: () => void }) {
   const { t } = usePreferences()
+  const isMobile = useIsMobile()
   const [rating, setRating] = useState(0)
   const [comment, setComment] = useState('')
   const create = useMutation({
@@ -55,9 +57,13 @@ function RateJob({ job, onDone }: { job: CustomerReviews['reviewable'][number]; 
               aria-checked={rating === n}
               aria-label={`${n} / 5`}
               onClick={() => setRating(n)}
-              className="flex cursor-pointer rounded border-none bg-transparent p-0.5 text-salis-orange focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-salis-blue"
+              className={
+                'flex cursor-pointer rounded border-none bg-transparent text-salis-orange focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-salis-blue ' +
+                /* A star is a 44 px target on a phone, not an 18 px glyph. */
+                (isMobile ? 'min-h-11 min-w-11 items-center justify-center p-2' : 'p-0.5')
+              }
             >
-              <Icon name="Star" size={18} className={n <= rating ? 'fill-current' : 'opacity-30'} />
+              <Icon name="Star" size={isMobile ? 22 : 18} className={n <= rating ? 'fill-current' : 'opacity-30'} />
             </button>
           ))}
         </div>
@@ -72,8 +78,13 @@ function RateJob({ job, onDone }: { job: CustomerReviews['reviewable'][number]; 
       {create.isError ? (
         <p role="alert" className="m-0 text-[13px] text-salis-orange">{writeErrorMessage(create.error, t('Your review could not be sent.'))}</p>
       ) : null}
-      <div className="flex justify-end">
-        <Button size="sm" disabled={rating === 0 || create.isPending} onClick={() => create.mutate()}>
+      <div className={isMobile ? 'flex' : 'flex justify-end'}>
+        <Button
+          size={isMobile ? 'md' : 'sm'}
+          className={isMobile ? 'w-full' : undefined}
+          disabled={rating === 0 || create.isPending}
+          onClick={() => create.mutate()}
+        >
           <Icon name="Send" size={14} />
           {t('Submit review')}
         </Button>
@@ -135,6 +146,7 @@ function Thread({ messages, feedbackId, onSent }: { messages: PortalMessage[]; f
 
 export function ClientPortalReviewChat() {
   const { t } = usePreferences()
+  const isMobile = useIsMobile()
   const client = useQueryClient()
   const reviews = useQuery<CustomerReviews>({
     queryKey: ['portal', 'customer', 'reviews'],
@@ -169,7 +181,7 @@ export function ClientPortalReviewChat() {
 
   return frame(
     <>
-      <Card className="p-6">
+      <Card className={isMobile ? 'p-4' : 'p-6'}>
         <div className="mb-4 flex items-center gap-2">
           <span className="flex rounded-lg bg-tint-orange p-1.5 text-salis-orange" aria-hidden><Icon name="Star" size={16} /></span>
           <h2 className="text-sm font-semibold text-heading">{t('Rate a finished visit')}</h2>
@@ -185,7 +197,7 @@ export function ClientPortalReviewChat() {
         )}
       </Card>
 
-      <Card className="p-6">
+      <Card className={isMobile ? 'p-4' : 'p-6'}>
         <div className="mb-4 flex items-center gap-2">
           <span className="flex rounded-lg bg-tint-blue p-1.5 text-salis-blue" aria-hidden><Icon name="MessageSquare" size={16} /></span>
           <h2 className="text-sm font-semibold text-heading">{t('Your reviews')}</h2>

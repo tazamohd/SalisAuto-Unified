@@ -1,5 +1,5 @@
 import { cn } from '@/lib/cn'
-import { computeInvoiceTotals, type InvoiceTotals } from '@/screens/finance/money'
+import { computeInvoiceTotals, type InvoiceTotals } from '@/lib/money'
 import { BiLabel } from './BiLabel'
 import { Money } from './Money'
 

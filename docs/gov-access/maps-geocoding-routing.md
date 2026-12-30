@@ -1,8 +1,8 @@
 # Maps, geocoding and routing — two separate dependencies
 
 Register rows: **MVP-X7** (map tiles, OpenStreetMap — in use) and **G-31** (a maps /
-geocoding / routing provider — proposed, not built). Written by the external-dependency
-audit, 2026-11-18.
+geocoding / routing provider — not built; left out of the MVP by the owner, 2026-12-22).
+Written by the external-dependency audit, 2026-11-18.
 
 **These are two different dependencies and must not be conflated.** One is a rendering
 dependency with a licence policy and no key. The other is a metered, key-bearing,
@@ -101,7 +101,7 @@ Three further points from the same policy, for the same decision:
    policy's named form.
 5. **Is a "Report a map issue" link required?** The policy lists it as recommended.
 
-## 2. G-31 — a maps / geocoding / routing provider: proposed, not built
+## 2. G-31 — a maps / geocoding / routing provider: out of the MVP, not built
 
 ### Where our code stops
 
@@ -116,10 +116,9 @@ Three further points from the same policy, for the same decision:
   — with `hasAdapter: false` and `scope: 'tenant'`
   (`packages/contract/src/entities/integration-center.ts:540`). It is listed and not
   connected, which is the honest state.
-- The MVP execution plan lists the decision as still open: "Maps/location: provider
-  decision, terms, production key, quota/cost, geocoding, fallback and privacy rules"
-  (`project-control/mvp/COMPLETE_EXECUTION_PLAN_2026-10-06.md:526`) and lists
-  "Maps/geocoding" among the external dependencies (`:728`).
+- The MVP execution plan records maps/location as out of the MVP
+  (`project-control/mvp/COMPLETE_EXECUTION_PLAN_2026-10-06.md:358`) and still lists
+  "Maps/geocoding" among the external dependencies (`:560`), for after the MVP.
 - The catalogue proposes it as Tier D #19: "Google Maps Platform — geocoding, distance
   matrix, routing", for pickup-and-delivery routing, mobile-service-van dispatch and
   branch selection by proximity, and pairs it with Saudi national-address data.
@@ -140,8 +139,11 @@ Three further points from the same policy, for the same decision:
 1. **Is a geocoding provider needed for the MVP at all?** Today the only map is the
    public garage directory. Branch proximity, dispatch ETA and delivery routing are
    *nice to have*, and the local haversine optimizer already orders stops without a
-   network. **No MVP flow requires a maps provider.** This should be recorded as a
-   decision, not left implicit.
+   network. **No MVP flow requires a maps provider.**
+   **Decided 2026-12-22: the owner leaves Google Maps, and any geocoding or routing
+   provider, out of the MVP.** The garage map stays on OpenStreetMap (MVP-X7) and stop
+   ordering stays straight-line. No port, key or adapter is built. The questions below
+   apply only if the provider is taken up after the MVP.
 2. **Which provider, and does it operate in the KSA?** Google Maps Platform, Mapbox,
    HERE and local providers (SPL national address data, a local geospatial provider)
    differ in KSA coverage, in residency, and in whether the provider is a sub-processor

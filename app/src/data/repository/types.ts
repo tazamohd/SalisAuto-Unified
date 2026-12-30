@@ -12,6 +12,16 @@ export interface FeatureRow {
   cells: readonly string[]
 }
 
+/** The page size a list read falls back to when a query names none.
+ *
+ *  Here rather than in `./mock`, where it used to sit: it is a property of the
+ *  list contract above, both backends answer to it, and `./mock` never read
+ *  it — `accessors.ts` imported it from there only to re-export it. That one
+ *  import was enough to pull the fixture rows into every build's entry chunk
+ *  alongside `deferred-fixtures.ts`'s own edge, so the constant moves to the
+ *  module it describes. */
+export const DEFAULT_PAGE_SIZE = 25
+
 /** The standard list query from `API_ENDPOINTS.md`. */
 export interface Query {
   page?: number
@@ -106,11 +116,24 @@ export class RepositoryError extends Error {
    *  refusals that are meant to be read by a person — an integration or a
    *  government dependency that is not configured — and absent otherwise. */
   readonly messages?: { en: string; ar: string }
+  /** The refusal's `Retry-After`, in seconds, when it sent one — a rate limit
+   *  says how long to wait, and a resend timer should wait that long. */
+  readonly retryAfterSeconds?: number
+  /** The refusal's body as the server sent it (parsed when it was JSON), for
+   *  the caller that reads more of it than the fields above. */
+  readonly body?: unknown
 
   constructor(
     code: RepositoryErrorCode,
     message: string,
-    options: { field?: string; status?: number; requestId?: string; messages?: { en: string; ar: string } } = {},
+    options: {
+      field?: string
+      status?: number
+      requestId?: string
+      messages?: { en: string; ar: string }
+      retryAfterSeconds?: number
+      body?: unknown
+    } = {},
   ) {
     super(message)
     this.name = 'RepositoryError'
@@ -119,6 +142,8 @@ export class RepositoryError extends Error {
     this.status = options.status
     this.requestId = options.requestId
     this.messages = options.messages
+    this.retryAfterSeconds = options.retryAfterSeconds
+    this.body = options.body
   }
 }
 

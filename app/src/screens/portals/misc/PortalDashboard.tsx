@@ -1,11 +1,14 @@
 import type { ReactNode } from 'react'
+import { useNavigate } from 'react-router'
 import { useQuery } from '@tanstack/react-query'
+import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 import { Icon } from '@/components/ui/Icon'
 import { KpiCard, TONES } from '@/components/ui/KpiCard'
 import { StatusBadge } from '@/components/ui/Badge'
 import { formatSar } from '@/components/ui/Money'
 import { EmptyState, Loading } from '@/components/ui/States'
+import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { portalApi, type CustomerSummary } from '@/data/repository'
 import { LiveOnlyNotice, PortalLoadError, PortalPage, sarFrom } from '../portal-live'
@@ -21,6 +24,8 @@ import { LiveOnlyNotice, PortalLoadError, PortalPage, sarFrom } from '../portal-
  * halalas with the one division here — never added up from a page. */
 export function PortalDashboard() {
   const { t } = usePreferences()
+  const isMobile = useIsMobile()
+  const navigate = useNavigate()
   const summary = useQuery<CustomerSummary>({
     queryKey: ['portal', 'customer', 'summary'],
     queryFn: () => portalApi!.customerSummary(),
@@ -38,6 +43,9 @@ export function PortalDashboard() {
   if (summary.isLoading || !summary.data) return frame(<Loading />)
 
   const { counts, jobs, nextAppointment, latestReplies } = summary.data
+  /* A phone card loses a step of padding, and the replies card ends in the
+   * way to answer them — a full-width action within reach of a thumb. */
+  const card = isMobile ? 'rounded-2xl p-4 shadow-sm' : 'rounded-2xl p-6 shadow-sm'
   const kpis = [
     { label: t('In the workshop'), value: String(counts.activeJobs), icon: 'Wrench', tone: TONES.blue },
     { label: t('Ready for collection'), value: String(counts.readyJobs), icon: 'CheckCircle', tone: TONES.bright },
@@ -53,8 +61,8 @@ export function PortalDashboard() {
         ))}
       </div>
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-        <Card className="rounded-2xl p-6 shadow-sm">
+      <div className={isMobile ? 'grid grid-cols-1 gap-4' : 'grid grid-cols-1 gap-6 lg:grid-cols-2'}>
+        <Card className={card}>
           <div className="mb-4 flex items-center gap-2">
             <span className="flex rounded-lg bg-tint-blue p-1.5 text-salis-blue" aria-hidden><Icon name="Car" size={16} /></span>
             <h2 className="text-sm font-semibold text-heading">{t('Your jobs')}</h2>
@@ -76,8 +84,8 @@ export function PortalDashboard() {
           )}
         </Card>
 
-        <div className="flex flex-col gap-6">
-          <Card className="rounded-2xl p-6 shadow-sm">
+        <div className={isMobile ? 'flex flex-col gap-4' : 'flex flex-col gap-6'}>
+          <Card className={card}>
             <div className="mb-3 flex items-center gap-2">
               <span className="flex rounded-lg bg-tint-blue p-1.5 text-salis-blue" aria-hidden><Icon name="CalendarClock" size={16} /></span>
               <h2 className="text-sm font-semibold text-heading">{t('Next appointment')}</h2>
@@ -103,7 +111,7 @@ export function PortalDashboard() {
             ) : null}
           </Card>
 
-          <Card className="rounded-2xl p-6 shadow-sm">
+          <Card className={card}>
             <div className="mb-3 flex items-center gap-2">
               <span className="flex rounded-lg bg-tint-orange p-1.5 text-salis-orange" aria-hidden><Icon name="MessageSquare" size={16} /></span>
               <h2 className="text-sm font-semibold text-heading">{t('Latest replies from the workshop')}</h2>
@@ -120,6 +128,12 @@ export function PortalDashboard() {
                 ))}
               </ul>
             )}
+            {isMobile ? (
+              <Button className="mt-4 w-full" variant="outline" onClick={() => navigate('/portal-communications')}>
+                <Icon name="Send" size={15} />
+                {t('Write to the workshop')}
+              </Button>
+            ) : null}
           </Card>
         </div>
       </div>

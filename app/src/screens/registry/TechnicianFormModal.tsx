@@ -1,4 +1,5 @@
-import { z } from 'zod'
+import type { TechnicianCreate } from '@contract'
+import { technicianCreate } from '@contract'
 import { Button } from '@/components/ui/Button'
 import { Icon } from '@/components/ui/Icon'
 import { DESTRUCTIVE_BUTTON, Modal, useModal } from '@/components/ui/Modal'
@@ -6,30 +7,19 @@ import {
   Field,
   Form,
   FormErrorSummary,
+  ServerValidationError,
   useUnsavedChangesGuard,
   useZodForm,
 } from '@/components/ui/Form'
 import { useToast } from '@/components/ui/Toast'
 import { RepositoryError, useCreate, useUpdate, useDelete, type RowOf } from '@/data/useCollection'
 import { usePreferences } from '@/providers/PreferencesProvider'
-import { NoWritesNotice, asPatch, rowId, serverFieldError } from './writes'
+import { NoWritesNotice, asPatch, repositoryMessage, rowId } from './writes'
 
-/** Add / Edit Technician modal.
- *
- *  Technicians live in the `technicians` collection and carry a name,
- *  specialization, phone and email. There is no contract schema for this
- *  entity yet, so the form uses an inline zod schema that mirrors the
- *  fields the registry table already displays. */
+/** Add / Edit Technician modal: a name and a specialization, which is what the
+ *  list holds. A technician's phone and login email belong to their own account
+ *  (`POST /admin/staff`, their profile), so they are not asked for here. */
 type Technician = RowOf<'technicians'>
-
-const technicianForm = z.object({
-  name: z.string().min(1),
-  specialty: z.string(),
-  phone: z.string(),
-  email: z.string(),
-})
-
-type TechnicianFormValues = z.infer<typeof technicianForm>
 
 export function TechnicianFormModal({
   open,
@@ -40,7 +30,7 @@ export function TechnicianFormModal({
   onClose: () => void
   existingRecord?: Technician
 }) {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const toast = useToast()
   const { confirm } = useModal()
   const create = useCreate('technicians')
@@ -49,18 +39,17 @@ export function TechnicianFormModal({
   const editing = Boolean(existingRecord)
 
   const form = useZodForm({
-    schema: technicianForm,
+    schema: technicianCreate,
     initial: {
       name: existingRecord?.name ?? '',
       specialty: existingRecord?.specialty ?? '',
-      phone: '',
-      email: '',
-    } satisfies TechnicianFormValues,
+    } satisfies TechnicianCreate,
     async onSubmit(values) {
       try {
         const input: Partial<RowOf<'technicians'>> = {
-          name: values.name.trim(),
-          ...(values.specialty.trim() ? { specialty: values.specialty.trim() } : {}),
+          name: values.name,
+          /* Sent when empty too, so clearing it clears it. */
+          specialty: values.specialty ?? '',
         }
         if (existingRecord) {
           const id = rowId(existingRecord)
@@ -70,9 +59,12 @@ export function TechnicianFormModal({
           await create.mutateAsync({ input })
         }
       } catch (cause) {
-        const attributed = serverFieldError(cause)
-        if (attributed) throw attributed
-        throw cause instanceof RepositoryError ? new Error(cause.message) : cause
+        const message = repositoryMessage(cause, t, rtl)
+        if (message === undefined) throw cause
+        const field = (cause as RepositoryError).field
+        throw field === 'name' || field === 'specialty'
+          ? new ServerValidationError({ [field]: message })
+          : new Error(message)
       }
       toast.show({
         title: t(editing ? 'Technician updated' : 'Technician added'),
@@ -107,7 +99,7 @@ export function TechnicianFormModal({
     } catch (cause) {
       toast.show({
         title: t('Delete failed'),
-        description: cause instanceof RepositoryError ? cause.message : String(cause),
+        description: repositoryMessage(cause, t, rtl) ?? String(cause),
         error: true,
       })
       return
@@ -155,8 +147,6 @@ export function TechnicianFormModal({
         <FormErrorSummary />
         <Field name="name" label="Technician Name" required />
         <Field name="specialty" label="Specialization" hint="Skill area, e.g. Engine, Electrical, Body." />
-        <Field name="phone" label="Phone" kind="phone" placeholder="+966 55 210 4471" />
-        <Field name="email" label="Email" kind="email" />
         <button type="submit" className="sr-only" tabIndex={-1} aria-hidden disabled={busy}>
           {t(editing ? 'Save Changes' : 'Add Technician')}
         </button>

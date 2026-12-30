@@ -11,15 +11,17 @@ import { Input } from '@/components/ui/Input'
 import { Button } from '@/components/ui/Button'
 import { useToast } from '@/components/ui/Toast'
 import { ValidationSummary } from '@/components/ui/ValidationSummary'
-// Phone and password sign-in share the same session provider.
+// Phone, password and passkey sign-in share the same session provider.
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { destinationFor } from '@/data/rbac'
 import { BrandLogoOnNavy } from '@/components/shell/BrandLogo'
+import { AlternativeSignIn } from './AlternativeSignIn'
 import { AuthBrandPanel, BrandFeature } from './AuthBrandPanel'
 import { EnglishPair } from './EnglishPair'
-import { emailFromState, storedRegion } from './firstRun'
+import { emailFromState, returnPathFromState, storedRegion } from './firstRun'
 import { OtpChannelPicker, firstOffered, useOtpChannels } from './OtpChannelPicker'
+import { PhoneCodeStep } from './PhoneCodeStep'
 
 /** The ways a sign-in code can reach a phone. */
 const PHONE_CHANNELS = ['sms', 'whatsapp'] as const
@@ -29,6 +31,8 @@ type PhoneChannel = (typeof PHONE_CHANNELS)[number]
  *  session only (`EnglishPair`), so they are not translation keys. */
 const EN = {
   title: 'Sign in to your workshop',
+  code: 'Enter the 6-digit code',
+  phone: 'Mobile number',
   email: 'Email',
   password: 'Password',
   newWorkshop: 'New workshop? Set up in about 10 minutes',
@@ -43,6 +47,8 @@ const PAIR = {
   remember: { en: 'Remember me', ar: 'تذكرني' },
   signIn: { en: 'Sign in', ar: 'تسجيل الدخول' },
   createAccount: { en: 'Create account', ar: 'إنشاء حساب' },
+  sendCode: { en: 'Send code', ar: 'إرسال الرمز' },
+  changeNumber: { en: 'Change number', ar: 'تغيير الرقم' },
 } as const
 
 /** Each language named in itself, the way a language picker shows it. */
@@ -51,9 +57,9 @@ const LANGUAGE_NAME = { ar: 'العربية', en: 'English' } as const
 const EMAIL_SHAPE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 type Method = 'phone' | 'email'
-const METHODS: readonly { key: Method; label: string }[] = [
-  { key: 'phone', label: 'Mobile number' },
-  { key: 'email', label: 'Email and password' },
+const METHODS: readonly { key: Method; label: string; pair: { en: string; ar: string } }[] = [
+  { key: 'phone', label: 'Mobile number', pair: { en: 'Mobile number', ar: 'رقم الجوال' } },
+  { key: 'email', label: 'Email and password', pair: { en: 'Email and password', ar: 'البريد وكلمة المرور' } },
 ]
 
 function emailError(value: string): string | null {
@@ -109,9 +115,16 @@ export function Login() {
 
   const [method, setMethod] = useState<Method>('email')
   const [email, setEmail] = useState(() => emailFromState(location.state) ?? '')
+  /* Where the reader was before they were asked to sign in — the page a
+   * session expired on, or the protected page they were refused. Read once,
+   * because it is decided by the route that sent them here and does not
+   * change while this screen is open. Only an internal route is carried. */
+  const [returnTo] = useState(() => returnPathFromState(location.state))
   const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
-  const [remember, setRemember] = useState(true)
+  /* Starts unticked: a workshop's front desk shares one computer, and the longer
+   * session must be something a person asks for, not something they missed. */
+  const [remember, setRemember] = useState(false)
   const [busy, setBusy] = useState(false)
   const [touched, setTouched] = useState({ email: false, password: false })
   const [submitted, setSubmitted] = useState(false)
@@ -126,6 +139,12 @@ export function Login() {
   const [phoneTouched, setPhoneTouched] = useState(false)
   const [phoneSubmitted, setPhoneSubmitted] = useState(false)
   const [resendAfter, setResendAfter] = useState(0)
+  /* The channel the outstanding code went out on; the picker beside "Resend"
+   * chooses the next one's, and must not rewrite where this one went. */
+  const [sentBy, setSentBy] = useState<PhoneChannel>('sms')
+  /* What the server said about the last code, until the next digit. */
+  const [codeRefusal, setCodeRefusal] = useState<string | null>(null)
+  const verifying = method === 'phone' && phoneStep === 'verify'
 
   useEffect(() => {
     if (resendAfter <= 0) return
@@ -146,9 +165,8 @@ export function Login() {
       ? null
       : 'Enter a valid mobile number, including the country code.'
   const otpError = /^\d{6}$/.test(otp) ? null : 'Enter the six-digit code.'
-  const currentPhoneError = phoneStep === 'enter' ? phoneError : otpError
-  const shownPhoneError = (phoneTouched || phoneSubmitted) && currentPhoneError ? currentPhoneError : null
-  const phoneRefused = phoneSubmitted && Boolean(currentPhoneError)
+  const shownPhoneError = (phoneTouched || phoneSubmitted) && phoneError ? phoneError : null
+  const phoneRefused = phoneSubmitted && Boolean(phoneError)
 
   function liveServerRefusal() {
     toast.show({
@@ -183,7 +201,7 @@ export function Login() {
 
     const normalized = email.trim().toLowerCase()
     setBusy(true)
-    const result = await signInWithPassword(normalized, password)
+    const result = await signInWithPassword(normalized, password, remember)
     setBusy(false)
     if ('mfaRequired' in result) {
       /* The password was right and an authenticator is enrolled: the server
@@ -205,7 +223,7 @@ export function Login() {
       navigate('/force-password-change', { replace: true })
       return
     }
-    navigate(destinationFor(result.role), { replace: true })
+    navigate(returnTo ?? destinationFor(result.role), { replace: true })
   }
 
   async function sendPhoneCode() {
@@ -223,12 +241,24 @@ export function Login() {
       toast.show({ title: t('Code not sent'), description: t(phoneRefusal(result)), error: true })
       return
     }
+    if (verifying) toast.show({ title: t('Resend Code'), description: t('A new code is on its way.') })
     setPhone(normalizedPhone)
+    setSentBy(deliveryChannel)
     setOtp('')
+    setCodeRefusal(null)
     setPhoneStep('verify')
     setPhoneTouched(false)
     setPhoneSubmitted(false)
     setResendAfter(result.resendAfterSeconds)
+  }
+
+  function changeNumber() {
+    setPhoneStep('enter')
+    setOtp('')
+    setCodeRefusal(null)
+    setPhoneTouched(false)
+    setPhoneSubmitted(false)
+    setResendAfter(0)
   }
 
   async function submitPhone(event: FormEvent) {
@@ -240,6 +270,7 @@ export function Login() {
 
     setPhoneSubmitted(true)
     if (otpError || !normalizedPhone) return
+    setCodeRefusal(null)
     if (!live) {
       liveServerRefusal()
       return
@@ -247,15 +278,25 @@ export function Login() {
     setBusy(true)
     const result = await signInWithPhone(normalizedPhone, otp)
     setBusy(false)
+    if ('mfaRequired' in result) {
+      /* The code was right and an authenticator is enrolled: as with a
+       * password, the server opened no session, only a ticket for the code screen. */
+      navigate('/two-factor-verification', { state: { mfaToken: result.mfaToken } })
+      return
+    }
     if (!result.ok) {
-      toast.show({ title: t('Sign in failed'), description: t(phoneRefusal(result)), error: true })
+      /* Said under the field, where the next code is typed. A code the server
+       * refused is cleared; one it never judged is kept to send again. */
+      setCodeRefusal(phoneRefusal(result))
+      if (result.code === 'unauthenticated') setOtp('')
+      setPhoneSubmitted(false)
       return
     }
     if (result.mustChangePassword) {
       navigate('/force-password-change', { replace: true })
       return
     }
-    navigate(destinationFor(result.role), { replace: true })
+    navigate(returnTo ?? destinationFor(result.role), { replace: true })
   }
 
   /** Arrow keys move between the two tabs (WAI-ARIA tabs pattern). */
@@ -267,12 +308,13 @@ export function Login() {
     document.getElementById(`signin-tab-${next}`)?.focus()
   }
 
+  const title = verifying ? 'OTP Verification' : 'Sign In'
   const summaryTitle = !email.trim() || !password ? 'Please fill in all fields' : 'Check the highlighted fields.'
 
   return (
     <div className="flex min-h-viewport flex-wrap bg-page font-ui text-body">
       {isMobile ? (
-        <header className="flex w-full flex-col gap-4 bg-sidebar px-4 pb-6 pt-[calc(1rem+var(--safe-top))] text-on-navy">
+        <header className="flex w-full flex-col gap-4 bg-salis-navy px-4 pb-16 pt-[calc(1rem+var(--safe-top))] text-on-navy">
           <div className="flex items-center justify-between gap-3">
             <BrandLogoOnNavy className="h-auto w-[112px]" />
             <span className="flex gap-2">
@@ -296,17 +338,27 @@ export function Login() {
             </span>
           </div>
           <span className="flex flex-col gap-0.5">
-            <h1 className="m-0 font-display text-2xl font-bold leading-8 text-on-navy">{t('Sign In')}</h1>
-            <EnglishPair text={EN.title} className="text-[13px] leading-5 text-on-navy-muted" />
+            <h1 className="m-0 font-display text-2xl font-bold leading-8 text-on-navy">{t(title)}</h1>
+            <EnglishPair text={verifying ? EN.code : EN.title} className="text-[13px] leading-5 text-on-navy-muted" />
           </span>
         </header>
       ) : null}
 
       <main
         id="main-content"
-        className="flex flex-[1_1_560px] flex-col items-center justify-center px-4 pb-[calc(2rem+var(--safe-bottom))] pt-[calc(2rem+var(--safe-top))] desktop:px-6 desktop:py-12"
+        className={cn(
+          'flex flex-[1_1_560px] flex-col items-center px-4 pb-[calc(2rem+var(--safe-bottom))] desktop:px-6 desktop:py-12',
+          isMobile ? 'justify-start' : 'justify-center pt-[calc(2rem+var(--safe-top))]'
+        )}
       >
-        <div className="flex w-full max-w-[440px] flex-col gap-6">
+        {/* `C01-SignIn` in the customer-flow canvas: on a phone the form is a
+            card riding over the navy hero's lower edge. */}
+        <div
+          className={cn(
+            'flex w-full max-w-[440px] flex-col gap-6',
+            isMobile && '-mt-10 rounded-2xl border border-border bg-card p-5 shadow-lg'
+          )}
+        >
           {isMobile ? null : (
           <div className="flex items-center justify-end gap-3">
             <span className="flex gap-2">
@@ -331,7 +383,19 @@ export function Login() {
           </div>
           )}
 
-          {/* What the first-run steps chose, with a way back to them. */}
+          {/* The code step's way back is to the number; before it, what the
+              first-run steps chose, with a way back to them. */}
+          {verifying ? (
+            <button
+              type="button"
+              onClick={changeNumber}
+              className="inline-flex min-h-11 items-center gap-1 self-start border-none bg-transparent p-0 text-sm font-semibold text-salis-blue-ink"
+            >
+              <Icon name={rtl ? 'ChevronRight' : 'ChevronLeft'} size={18} aria-hidden />
+              {t('Change number')}
+              <EnglishPair text={PAIR.changeNumber.en} ar={PAIR.changeNumber.ar} inline />
+            </button>
+          ) : (
           <p className="m-0 flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-muted">
             <Link to="/region-selection" className="inline-flex min-h-11 items-center gap-1 font-semibold">
               <Icon name={rtl ? 'ChevronRight' : 'ChevronLeft'} size={16} aria-hidden />
@@ -346,18 +410,20 @@ export function Login() {
               {t('Change')}
             </Link>
           </p>
+          )}
 
           {/* On mobile the navy header above already carries the title, so
               repeating it here would give the page two <h1>s. */}
           {isMobile ? null : (
           <div className="flex flex-col gap-1">
             <h1 className="m-0 font-display text-[28px] font-bold leading-9 text-heading desktop:text-[32px] desktop:leading-10">
-              {t('Sign In')}
+              {t(title)}
             </h1>
-            <EnglishPair text={EN.title} className="text-[15px] leading-6" />
+            <EnglishPair text={verifying ? EN.code : EN.title} className="text-[15px] leading-6" />
           </div>
           )}
 
+          {verifying ? null : (
           <div role="tablist" aria-label={t('Sign-in method')} className="grid grid-cols-2 gap-1 rounded-[10px] bg-chip p-1">
             {METHODS.map((item) => {
               const selected = item.key === method
@@ -377,133 +443,108 @@ export function Login() {
                     selected ? 'bg-card text-heading shadow-sm' : 'bg-transparent text-muted'
                   )}
                 >
-                  {t(item.label)}
+                  <span className="block leading-4">{t(item.label)}</span>
+                  <span aria-hidden="true">
+                    <EnglishPair text={item.pair.en} ar={item.pair.ar} className="text-[11px]" />
+                  </span>
                 </button>
               )
             })}
           </div>
+          )}
 
           {method === 'phone' ? (
             <form
               id="signin-panel-phone"
-              role="tabpanel"
-              aria-labelledby="signin-tab-phone"
+              role={verifying ? undefined : 'tabpanel'}
+              aria-labelledby={verifying ? undefined : 'signin-tab-phone'}
               onSubmit={submitPhone}
               noValidate
               className="flex flex-col gap-4"
             >
-              {phoneRefused ? (
+              {phoneRefused && !verifying ? (
                 <ValidationSummary
                   title="Check the highlighted fields."
-                  issues={[
-                    {
-                      fieldId: phoneStep === 'enter' ? 'phone' : 'otp',
-                      message: t(phoneStep === 'enter' ? 'Mobile number' : 'One-time code'),
-                    },
-                  ]}
+                  issues={[{ fieldId: 'phone', message: t('Mobile number') }]}
                 />
               ) : null}
 
-              {phoneStep === 'enter' ? (
-                <div className="flex flex-col gap-1.5">
-                  <label htmlFor="phone" className="text-sm font-semibold leading-5 text-heading">
-                    {t('Mobile number')}
-                  </label>
-                  <Input
-                    id="phone"
-                    type="tel"
-                    size="lg"
-                    autoComplete="tel"
-                    inputMode="tel"
-                    placeholder="+966 5XXXXXXXX"
-                    value={phone}
-                    invalid={Boolean(shownPhoneError)}
-                    aria-describedby={shownPhoneError ? 'phone-message' : undefined}
-                    onChange={(event) => setPhone(event.target.value)}
-                    onBlur={() => setPhoneTouched(true)}
-                    icon={<Icon name="Phone" size={20} />}
-                    dir="ltr"
-                  />
-                  {shownPhoneError ? (
-                    <span id="phone-message" className="text-[13px] font-medium text-orange-ink">
-                      {t(shownPhoneError)}
-                    </span>
-                  ) : null}
-                  <div className="mt-2">
-                    <OtpChannelPicker
-                      name="signin-code-channel"
-                      options={PHONE_CHANNELS}
-                      value={deliveryChannel}
-                      onChange={setPhoneChannel}
-                      availability={otpChannels}
-                      disabled={busy}
-                    />
-                  </div>
-                </div>
+              {verifying ? (
+                <PhoneCodeStep
+                  phone={normalizedPhone ?? phone}
+                  sentBy={sentBy}
+                  code={otp}
+                  onCode={(next) => {
+                    setOtp(next)
+                    if (next) {
+                      setCodeRefusal(null)
+                      setPhoneSubmitted(false)
+                    }
+                  }}
+                  error={codeRefusal ?? (phoneSubmitted ? otpError : null)}
+                  busy={busy}
+                  resendAfter={resendAfter}
+                  onResend={() => void sendPhoneCode()}
+                  channels={PHONE_CHANNELS}
+                  channel={deliveryChannel}
+                  onChannel={setPhoneChannel}
+                  availability={otpChannels}
+                />
               ) : (
                 <>
-                  <p id="otp-note" className="m-0 text-sm leading-6 text-muted">
-                    {deliveryChannel === 'whatsapp'
-                      ? t('Enter the six-digit code sent to your WhatsApp on')
-                      : t('Enter the six-digit code sent to your mobile number.')}{' '}
-                    <span dir="ltr">{normalizedPhone}</span>
-                  </p>
                   <div className="flex flex-col gap-1.5">
-                    <label htmlFor="otp" className="text-sm font-semibold leading-5 text-heading">
-                      {t('One-time code')}
+                    <label htmlFor="phone" className="text-sm font-semibold leading-5 text-heading">
+                      {t('Mobile number')}
                     </label>
+                    <EnglishPair text={EN.phone} />
                     <Input
-                      id="otp"
-                      type="text"
+                      id="phone"
+                      type="tel"
                       size="lg"
-                      autoComplete="one-time-code"
-                      inputMode="numeric"
-                      maxLength={6}
-                      value={otp}
+                      autoComplete="tel"
+                      inputMode="tel"
+                      placeholder="+966 5XXXXXXXX"
+                      value={phone}
                       invalid={Boolean(shownPhoneError)}
-                      aria-describedby={`otp-note${shownPhoneError ? ' otp-message' : ''}`}
-                      onChange={(event) => setOtp(event.target.value.replace(/\D/g, '').slice(0, 6))}
+                      aria-describedby={shownPhoneError || normalizedPhone ? 'phone-message' : undefined}
+                      onChange={(event) => setPhone(event.target.value)}
                       onBlur={() => setPhoneTouched(true)}
-                      icon={<Icon name="KeyRound" size={20} />}
+                      icon={<Icon name="Phone" size={20} />}
                       dir="ltr"
                     />
                     {shownPhoneError ? (
-                      <span id="otp-message" className="text-[13px] font-medium text-orange-ink">
+                      <span id="phone-message" className="text-[13px] font-medium text-orange-ink">
                         {t(shownPhoneError)}
                       </span>
+                    ) : normalizedPhone ? (
+                      <span id="phone-message" className="inline-flex items-center gap-1 text-[13px] text-salis-blue-ink">
+                        <Icon name="Check" size={14} strokeWidth={3} aria-hidden />
+                        {t('The number looks right.')}
+                      </span>
                     ) : null}
+                    <div className="mt-2">
+                      <OtpChannelPicker
+                        name="signin-code-channel"
+                        options={PHONE_CHANNELS}
+                        value={deliveryChannel}
+                        onChange={setPhoneChannel}
+                        availability={otpChannels}
+                        disabled={busy}
+                      />
+                    </div>
                   </div>
-                  <div className="flex flex-wrap items-center justify-between gap-3">
-                    <button
-                      type="button"
-                      onClick={() => void sendPhoneCode()}
-                      disabled={busy || resendAfter > 0}
-                      className="min-h-11 border-none bg-transparent p-0 text-sm font-semibold text-salis-blue disabled:cursor-not-allowed disabled:text-muted"
-                    >
-                      {resendAfter > 0 ? `${t('Resend code')} (${resendAfter}s)` : t('Resend code')}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setPhoneStep('enter')
-                        setOtp('')
-                        setPhoneTouched(false)
-                        setPhoneSubmitted(false)
-                        setResendAfter(0)
-                      }}
-                      className="min-h-11 border-none bg-transparent p-0 text-sm font-semibold text-body"
-                    >
-                      {t('Change mobile number')}
-                    </button>
-                  </div>
+                  <Button type="submit" size="lg" className="w-full" disabled={busy}>
+                    {busy ? (
+                      t('Sending code…')
+                    ) : (
+                      <>
+                        {t('Send code')}
+                        <EnglishPair text={PAIR.sendCode.en} ar={PAIR.sendCode.ar} inline />
+                      </>
+                    )}
+                  </Button>
                 </>
               )}
-
-              <Button type="submit" size="lg" className="w-full" disabled={busy}>
-                {busy
-                  ? t(phoneStep === 'enter' ? 'Sending code…' : 'Verifying…')
-                  : t(phoneStep === 'enter' ? 'Send code' : 'Verify and sign in')}
-              </Button>
             </form>
           ) : (
             <form
@@ -622,8 +663,14 @@ export function Login() {
                   </>
                 )}
               </Button>
+            </form>
+          )}
 
-              <div className="flex flex-wrap items-center gap-3 rounded-xl border border-border bg-card p-4">
+          {/* Whichever way someone signs in, they may have no account yet. Not on
+              the code step, which is already half-way in. */}
+          {verifying ? null : (
+            <>
+              <div className="flex flex-col gap-3 rounded-xl border border-border bg-card p-4 desktop:flex-row desktop:items-center">
                 <span className="flex min-w-0 flex-1 flex-col gap-0.5">
                   <span className="text-sm font-semibold text-heading">{t('New workshop?')}</span>
                   <span className="text-[13px] text-muted">{t('Set up in about 10 minutes')}</span>
@@ -631,7 +678,7 @@ export function Login() {
                 </span>
                 <Link
                   to="/register"
-                  className="inline-flex h-11 items-center whitespace-nowrap rounded-lg border border-salis-blue px-4 text-sm font-semibold text-salis-blue no-underline hover:bg-blue-tint hover:no-underline"
+                  className="inline-flex h-11 items-center justify-center gap-1 whitespace-nowrap rounded-lg border border-salis-blue px-4 text-sm font-semibold text-salis-blue-ink no-underline hover:bg-blue-tint hover:no-underline"
                 >
                   {t('Create account')}
                   <EnglishPair text={PAIR.createAccount.en} ar={PAIR.createAccount.ar} inline />
@@ -644,16 +691,19 @@ export function Login() {
                   {t('Find a Garage')}
                 </Link>
               </p>
-            </form>
+
+              {/* A passkey, and a PIN on a device already trusted for it: beside the
+                  code and the password, never in place of them. */}
+              <AlternativeSignIn returnTo={returnTo} />
+            </>
           )}
 
-          {/* The board keeps this on a white bar against the page's tinted
-              background, centred, below the scrolling form. */}
+          {/* On a phone, the foot of the form's card, centred. */}
           <p
             className={cn(
               'm-0 text-xs leading-relaxed text-muted',
               isMobile &&
-                '-mx-4 -mb-[calc(2rem+var(--safe-bottom))] mt-auto border-t border-border bg-card px-4 pb-[calc(1rem+var(--safe-bottom))] pt-3 text-center'
+                '-mx-5 -mb-5 mt-auto rounded-b-2xl border-t border-border px-5 py-3 text-center'
             )}
           >
             {t('By continuing you accept the')}{' '}

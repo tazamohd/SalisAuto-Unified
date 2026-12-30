@@ -31,6 +31,8 @@
 export * from './repository/types'
 export type {
   AppointmentRow,
+  ServiceCatalogRow,
+  ArrivalSignoffRow,
   BankStatementRow,
   BranchRow,
   CannedJobRow,
@@ -47,6 +49,7 @@ export type {
   InspectionAnnotation,
   InspectionFindingReviewStatus,
   InspectionFindingRow,
+  InspectionMeasurement,
   InspectionMediaRow,
   InsuranceClaimRow,
   InsurancePolicyRow,
@@ -89,18 +92,35 @@ export type {
 export * from './repository/rows-repair-cases'
 export * from './repository/rows-blk013'
 export * from './repository/collections'
+/* `./repository/mock` is deliberately NOT re-exported here.
+ *
+ * It was, and because a re-export makes the module statically reachable from
+ * this one, Rollup kept the whole fixture backend — and `data/generated/tables.ts`
+ * with it — in the entry chunk of every build, live ones included. Measured on
+ * `SALIS_BUILD_KIND=test`, dropping this one block took the entry from 309.1 kB
+ * to 273.5 kB against a 300 kB budget. Nothing in `src/` outside the fixture
+ * module itself reads those tables at runtime; every other importer uses them
+ * in `typeof T.X` positions, which TypeScript erases.
+ *
+ * So the fixtures are reached two ways now, neither of them through this file:
+ * screens get them from `repository`, which is the deferred handle in
+ * `./repository/deferred-fixtures` when `VITE_API_URL` is unset, loading the
+ * rows in their own async chunk on the first collection call; and the tests
+ * that arrange rows import `mockRepository`, `seedFixtureRows` and
+ * `removeFixtureRows` from `@/data/repository/mock` directly. Adding any of
+ * them back to this barrel puts the tables back on first paint and fails
+ * `check-bundle`. */
+export { deferredFixtureRepository } from './repository/deferred-fixtures'
 export {
-  PART_ZONE_CODES,
-  TRAINING_COURSE_FIXTURE,
-  WAREHOUSE_ZONE_FIXTURE,
-  mockRepository,
-  removeFixtureRows,
-  seedFixtureRows,
-} from './repository/mock'
-export { apiUrl, createHttpRepository, getAccessToken, setAccessTokenProvider } from './repository/http'
+  apiUrl,
+  createHttpRepository,
+  getAccessToken,
+  request,
+  setAccessTokenProvider,
+  type RequestOptions,
+} from './repository/http'
 export {
   createApprovalLinksApi,
-  createApprovalsApi,
   createAuditLogApi,
   createCrmReports,
   createDiagnosticsApi,
@@ -112,13 +132,10 @@ export {
   createWorkshopReports,
 } from './repository/apis-core'
 export type {
-  ApprovalItem,
   ApprovalLinkIssued,
   ApprovalLinkDeliveryOutcome,
   PublicQuote,
   ApprovalLinksApi,
-  ApprovalQueue,
-  ApprovalsApi,
   AuditLogApi,
   AuditLogEntry,
   AuditLogQuery,
@@ -126,7 +143,6 @@ export type {
   DiagnosticsApi,
   EntityHistory,
   EstimateOtpApi,
-  FeedbackStar,
   FeedbackSummary,
   FinanceReportsApi,
   HistoryApi,
@@ -139,6 +155,7 @@ export type {
   OrgTaxProfile,
   OrganizationApi,
   PublicEstimate,
+  PublicEstimateFinding,
   PublicEstimateApi,
   PublicOtpRequested,
   PublicOtpVerified,
@@ -161,16 +178,24 @@ export type { AccountingSettings, AccountingSettingsApi, AccountingSettingsRole 
 export * from './repository/ai'
 export * from './repository/accessors'
 export * from './repository/apis-finance-portal'
+export * from './repository/apis-invoice-defaults'
 export * from './repository/apis-fleet-portal'
 export * from './repository/apis-customer'
+export * from './repository/apis-data-import'
+export * from './repository/apis-card-payments'
+export * from './repository/apis-card-accounts'
 export * from './repository/apis-customer-work'
 export * from './repository/apis-promotions'
 export * from './repository/apis-workshop-floor'
+export * from './repository/apis-job-totals'
+export * from './repository/apis-job-notes'
+export * from './repository/apis-repair-guides'
 export * from './repository/apis-branding'
 /* -- OC-03: PDPL consent register, data-subject requests, erasure -- */
 export * from './repository/apis-pdpl'
 /* -- F-226: per-user language/theme following the account across devices -- */
 export * from './repository/apis-user-preferences'
+export * from './repository/apis-approvals'
 export * from './repository/apis-segments'
 export * from './repository/apis-vehicle'
 export * from './repository/apis-document-verification'

@@ -95,10 +95,15 @@ export interface TokenSigner {
   /** A five-minute ticket saying "this user proved their password and owes a
    *  second factor". Its own audience, so it is neither an access nor a
    *  refresh token and cannot be used as one. */
-  signMfaTicket(input: { userId: string; orgId: string }): Promise<string>
-  verifyMfaTicket(token: string): Promise<{ userId: string; orgId: string; ticketId: string } | null>
+  signMfaTicket(input: { userId: string; orgId: string; rememberMe?: boolean }): Promise<string>
+  verifyMfaTicket(
+    token: string,
+  ): Promise<{ userId: string; orgId: string; ticketId: string; rememberMe: boolean } | null>
   accessTokenTtlSeconds: number
   refreshTokenTtlSeconds: number
+  /** Lifetime of a "Remember me" refresh token; strictly longer than
+   *  `refreshTokenTtlSeconds`. */
+  rememberMeTokenTtlSeconds: number
 }
 
 export interface RefreshTokenInput {
@@ -107,6 +112,10 @@ export interface RefreshTokenInput {
   userId: string
   orgId: string
   branchId: string | null
+  /** "Remember me": use `rememberMeTokenTtlSeconds` and stamp the intent on
+   *  the signed token so every rotation of this family keeps it. Omitted for
+   *  an ordinary session, whose token is byte-for-byte what it was. */
+  rememberMe?: boolean
 }
 
 export interface RefreshClaims {
@@ -115,6 +124,10 @@ export interface RefreshClaims {
   userId: string
   orgId: string
   branchId: string | null
+  /** True when the session was opened with "Remember me". Re-derived from
+   *  the signed `rmb` claim on every refresh; absent means the default
+   *  lifetime. */
+  rememberMe: boolean
   /** The random secret whose digest the session row stores. */
   secret: string
 }
@@ -145,6 +158,7 @@ export function createTokenSigner(config: {
   audience: string
   accessTokenTtlSeconds: number
   refreshTokenTtlSeconds: number
+  rememberMeTokenTtlSeconds: number
 }): TokenSigner {
   if (!config.secret) {
     throw new Error('JWT_SECRET is not set: the API cannot issue access tokens')
@@ -156,6 +170,7 @@ export function createTokenSigner(config: {
   return {
     accessTokenTtlSeconds: config.accessTokenTtlSeconds,
     refreshTokenTtlSeconds: config.refreshTokenTtlSeconds,
+    rememberMeTokenTtlSeconds: config.rememberMeTokenTtlSeconds,
 
     async signAccessToken(input) {
       const impersonation = input.impersonation
@@ -225,12 +240,18 @@ export function createTokenSigner(config: {
        * insertion order below is fixed for the same reason: HS256 over the
        * same bytes is the same signature. */
       const iat = opts?.issuedAtSeconds ?? Math.floor(Date.now() / 1000)
-      const exp = iat + config.refreshTokenTtlSeconds
+      /* The remembered lifetime is chosen here, from the signed intent, so no
+       * caller can invent a third lifetime and a token's `exp` always agrees
+       * with the claim its successor will be rebuilt from. */
+      const ttlSeconds = input.rememberMe ? config.rememberMeTokenTtlSeconds : config.refreshTokenTtlSeconds
+      const exp = iat + ttlSeconds
       const token = await new SignJWT({
         sid: input.sessionId,
         fid: input.familyId,
         org_id: input.orgId,
         branch_id: input.branchId,
+        /* Omitted for an ordinary session, so those tokens are unchanged. */
+        ...(input.rememberMe ? { rmb: true } : {}),
         secret,
       })
         .setProtectedHeader({ alg: 'HS256', typ: 'JWT' })
@@ -244,7 +265,7 @@ export function createTokenSigner(config: {
     },
 
     async signMfaTicket(input) {
-      return new SignJWT({ org_id: input.orgId })
+      return new SignJWT({ org_id: input.orgId, ...(input.rememberMe ? { rmb: true } : {}) })
         .setProtectedHeader({ alg: 'HS256', typ: 'JWT' })
         .setSubject(input.userId)
         .setJti(randomBytes(16).toString('base64url'))
@@ -261,7 +282,7 @@ export function createTokenSigner(config: {
         if (typeof payload.sub !== 'string' || typeof payload.org_id !== 'string' || typeof payload.jti !== 'string') {
           return null
         }
-        return { userId: payload.sub, orgId: payload.org_id, ticketId: payload.jti }
+        return { userId: payload.sub, orgId: payload.org_id, ticketId: payload.jti, rememberMe: payload.rmb === true }
       } catch {
         return null
       }
@@ -299,6 +320,7 @@ export function createTokenSigner(config: {
         userId,
         orgId,
         branchId: typeof branchId === 'string' ? branchId : null,
+        rememberMe: payload.rmb === true,
         secret,
       }
     },

@@ -4,7 +4,8 @@ import { DataTable, type Column } from '@/components/ui/DataTable'
 import { Card } from '@/components/ui/Card'
 import { formatSar } from '@/components/ui/Money'
 import { EmptyState } from '@/components/ui/States'
-import { MobileCardHeader, MobileCardRow } from '@/components/shell/MobileShell'
+import { MobileCardHeader, MobileCardRow, MobilePageHeader } from '@/components/shell/MobileShell'
+import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import {
   hrReports,
@@ -70,6 +71,7 @@ function emptyPanel(data: TechnicianLeaderboard) {
 
 export function TechnicianPerformance() {
   const { t } = usePreferences()
+  const isMobile = useIsMobile()
   const report = useQuery<TechnicianLeaderboard, RepositoryError>({
     queryKey: ['reports', 'technician-leaderboard'],
     queryFn: () => hrReports!.technicianLeaderboard(),
@@ -78,7 +80,9 @@ export function TechnicianPerformance() {
   })
   const data = report.data
 
-  const header = (
+  const header = isMobile ? (
+    <MobilePageHeader icon="Activity" title={t('Performance')} subtitle={t('Technician Performance')} />
+  ) : (
     <FeatureHeader icon="Activity" title="Performance" subtitle="Technician Performance" />
   )
 
@@ -147,7 +151,11 @@ export function TechnicianPerformance() {
   ]
 
   return (
-    <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none">
+    <div
+      className={
+        'flex animate-fade-up flex-col motion-reduce:animate-none ' + (isMobile ? 'gap-4' : 'gap-6')
+      }
+    >
       {header}
       <ReportState
         isLoading={report.isLoading}
@@ -158,7 +166,25 @@ export function TechnicianPerformance() {
       {data ? (
         <>
           <ServerTotalsNote endpoint="GET /reports/technician-leaderboard" />
-          <StatRow stats={stats} />
+          {isMobile ? (
+            /* StatRow is one card per figure on a phone, which is four
+             * screens of scroll before the roster. The same four figures read
+             * two to a row, and the roster starts on the first screen. */
+            <Card className="p-4">
+              <dl className="m-0 grid grid-cols-2 gap-3" aria-label={t('Key figures')}>
+                {stats.map((stat) => (
+                  <div key={stat.label} className="flex min-w-0 flex-col gap-0.5">
+                    <dt className="text-[12px] text-muted">{t(stat.label)}</dt>
+                    <dd className="m-0 font-display text-xl font-bold leading-7 text-heading" dir="ltr">
+                      {stat.value}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            </Card>
+          ) : (
+            <StatRow stats={stats} />
+          )}
           {emptyPanel(data) ?? (
             <DataTable
               caption="Technician performance"

@@ -1,8 +1,10 @@
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it } from 'vitest'
 import { cleanup, screen } from '@testing-library/react'
 import { TechnicianPortal } from '@/screens/portals/TechnicianPortal'
 import { TechnicianPortalJobDetail } from '@/screens/portals/TechnicianPortalJobDetail'
 import { JOBS, APPOINTMENTS } from '@/data/generated/tables'
+import { repository, type JobRow } from '@/data/repository'
+import { removeFixtureRows, seedFixtureRows } from '@/data/repository/mock'
 import { renderWithProviders } from './helpers/render'
 
 /** The technician's two screens, against the fixture repository — the build
@@ -20,10 +22,14 @@ describe('TechnicianPortal', () => {
     await screen.findByText(CURRENT.cust)
 
     const stats = screen.getAllByRole('definition')
-    // Assigned = jobs not yet done; Completed = the done ones; Today = the
-    // whole fixture board, which carries no dates and reads as today's.
+    // Assigned is the server's own count (4.3.1) — the job cards assigned to
+    // this technician that are still open — and the portal API is live-only,
+    // so a fixture build has no server to ask and the tile says so rather
+    // than counting the fixture rows for itself. In Progress and Completed
+    // come from the records; Today is the whole fixture board, which carries
+    // no dates and reads as today's.
     const values = stats.map((node) => node.textContent)
-    expect(values).toContain(String(JOBS.length - DONE.length))
+    expect(values).toContain('—')
     expect(values).toContain(String(DONE.length))
     expect(values).toContain(String(APPOINTMENTS.length))
     // The design's invented "6.5h logged" tile is gone.
@@ -84,28 +90,32 @@ describe('TechnicianPortalJobDetail', () => {
     expect(screen.queryByText(/Elapsed/)).toBeNull()
   })
 
-  it('is honest with a technician about billing they cannot read', async () => {
+  it('shows the parts issued for the job, not the invoice the technician cannot read', async () => {
     renderWithProviders(<TechnicianPortalJobDetail />, {
       route: `/technician-portal/job-detail?id=${CURRENT.id}`,
       role: 'technician',
     })
     await screen.findByText(CURRENT.id)
+    /* The parts a job consumed are the requests the storekeeper issued for it.
+     * A part request carries no price, so the technician may read them without
+     * reading the invoice — and no invoice line is shown in their place. */
     expect(
-      screen.getByText(/your role cannot read invoices/)
+      await screen.findByText(/Parts appear here once they are issued to this job card/)
     ).toBeInTheDocument()
+    expect(screen.queryByText(/your role cannot read invoices/)).toBeNull()
 
     cleanup()
-    // A manager viewing the same portal screen may read billing, and gets the
-    // real empty state instead of the refusal.
+    // A manager viewing the same portal screen reads the same list: the issued
+    // parts, never the billed ones.
     renderWithProviders(<TechnicianPortalJobDetail />, {
       route: `/technician-portal/job-detail?id=${CURRENT.id}`,
       role: 'manager',
     })
     await screen.findByText(CURRENT.id)
     expect(
-      await screen.findByText(/Parts appear here once they are billed/)
+      await screen.findByText(/Parts appear here once they are issued to this job card/)
     ).toBeInTheDocument()
-    expect(screen.queryByText(/your role cannot read invoices/)).toBeNull()
+    expect(screen.queryByText(/Parts appear here once they are billed/)).toBeNull()
   })
 
   it('offers no stage move on a job that has not reached the repair bay', async () => {
@@ -119,5 +129,40 @@ describe('TechnicianPortalJobDetail', () => {
     expect(screen.getByText(/not reached the repair bay yet/)).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /Mark Repair Complete/ })).toBeNull()
     expect(screen.queryByRole('button', { name: /Pass Quality Check/ })).toBeNull()
+  })
+
+  describe('the complaint and the inspection', () => {
+    const JOB = { id: 'JC-COMPLAINT', cust: 'Sara', veh: 'Kia Cerato 2021', svc: 'diagnostics', st: 'in_progress', pr: 'high' }
+    const show = (row: Record<string, unknown>) => {
+      seedFixtureRows(repository.jobs, [{ ...JOB, ...row } as unknown as JobRow])
+      renderWithProviders(<TechnicianPortalJobDetail />, {
+        route: `/technician-portal/job-detail?id=${JOB.id}`,
+        role: 'technician',
+      })
+    }
+    afterEach(() => removeFixtureRows(repository.jobs, (row) => row.id === JOB.id))
+
+    it("shows the customer's own words and opens the inspection at that stage", async () => {
+      show({ stage: 'inspection', complaint: 'Noise from the front left wheel', reportedIssues: 'Brakes also feel soft' })
+      expect(await screen.findByText('Noise from the front left wheel')).toBeInTheDocument()
+      expect(screen.getByText('Brakes also feel soft')).toBeInTheDocument()
+      expect(screen.getByRole('link', { name: 'Continue inspection' })).toHaveAttribute(
+        'href',
+        `/workshop-inspection?id=${JOB.id}`
+      )
+      expect(screen.queryByText(/service desk/)).toBeNull()
+    })
+
+    it('shows one text once when both fields hold it', async () => {
+      show({ stage: 'repair', complaint: 'Noise when braking', reportedIssues: ' Noise when braking ' })
+      expect(await screen.findAllByText(/Noise when braking/)).toHaveLength(1)
+    })
+
+    it('links to no inspection before or after that stage', async () => {
+      show({ stage: 'estimate', complaint: 'Noise when braking' })
+      expect(await screen.findByText('Noise when braking')).toBeInTheDocument()
+      expect(screen.queryByRole('link', { name: 'Continue inspection' })).toBeNull()
+      expect(screen.getByText(/not reached the repair bay yet/)).toBeInTheDocument()
+    })
   })
 })

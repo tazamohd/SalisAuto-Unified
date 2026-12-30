@@ -4,13 +4,14 @@ import { useT, usePreferences } from '@/providers/PreferencesProvider'
 import { usePageMeta } from './usePageMeta'
 import { SectionIntro } from './sections/SectionIntro'
 import { StatBand } from './sections/StatBand'
+import { OPERATIONAL_ROLES, PERMISSION_MODULES } from '@/data/generated/platform-figures'
 
 type T = (source: string) => string
 
 /** PublicPortal.PlatformArchitecture — Tier B content page.
  *
  *  The architecture deep-dive: what the thirteen domains are, who the
- *  fourteen roles are, the four decisions the whole platform stands on, and
+ *  sixteen roles are, the four decisions the whole platform stands on, and
  *  the six pairs of duties the server splits and never lets one person hold
  *  both ends of.
  *
@@ -63,7 +64,7 @@ function domains(t: T): readonly Domain[] {
     {
       key: 'admin', icon: 'ShieldCheck', name: t('Administration'), arabic: 'الإدارة',
       blurb: t('Organisation, branch, user — the boundaries a workshop draws around itself, enforced by row-level security rather than by a policy document nobody has read. The permission matrix is edited here, in the open.'),
-      modules: [t('Tenants, branches, users — territory'), t('14 roles × 38 modules — the matrix'), t('Audit log — every change, every refusal')],
+      modules: [t('Tenants, branches, users — territory'), t('16 roles × 43 modules — the matrix'), t('Audit log — every change, every refusal')],
     },
     {
       key: 'auth', icon: 'KeyRound', name: t('Authentication'), arabic: 'الدخول',
@@ -119,6 +120,8 @@ function roles(t: T): readonly { name: string; scope: string; note: string }[] {
     { name: t('QC Inspector — مفتش الجودة'), scope: t('One branch'), note: t('The second signature, and never the first. Cannot pass their own repair.') },
     { name: t('Customer — عميل'), scope: t('Self'), note: t('One life — the vehicle’s. Signs the estimate, keeps the invoice.') },
     { name: t('Supplier — مورّد'), scope: t('External'), note: t('Its own orders and its own catalogue. No customer data, ever.') },
+    { name: t('Fleet Manager — مدير الأسطول'), scope: t('Self'), note: t('One fleet’s vehicles and no other. Decides its fleet’s estimates in its own portal.') },
+    { name: t('Insurer Assessor — مقيّم شركة التأمين'), scope: t('External'), note: t('Decides the insurer’s lines on a claim. No workshop role decides for them.') },
   ]
 }
 
@@ -149,7 +152,7 @@ export function PublicPlatformArchitecture() {
   usePageMeta({
     title: t('Platform Architecture — SALIS AUTO'),
     description: t(
-      'Thirteen functional domains, fourteen roles and the four decisions that hold the SALIS AUTO platform together — plus the six pairs of duties the server keeps split.'
+      'Thirteen functional domains, sixteen roles and the four decisions that hold the SALIS AUTO platform together — plus the six pairs of duties the server keeps split.'
     ),
   })
 
@@ -163,8 +166,8 @@ export function PublicPlatformArchitecture() {
       <StatBand
         items={[
           { value: '13', label: t('Functional domains') },
-          { value: '14', label: t('Operational roles') },
-          { value: '38', label: t('Permission modules') },
+          { value: String(OPERATIONAL_ROLES), label: t('Operational roles') },
+          { value: String(PERMISSION_MODULES), label: t('Permission modules') },
           { value: '6', label: t('Separated duty pairs') },
         ]}
       />
@@ -180,7 +183,7 @@ export function PublicPlatformArchitecture() {
               <Icon name={domain.icon} size={20} />
             </span>
             <h3 className="mb-0.5 mt-0 text-[15px] font-bold text-heading">{domain.name}</h3>
-            <p dir="rtl" className="mb-2.5 mt-0 text-[13px] text-muted">{domain.arabic}</p>
+            <p dir="rtl" lang="ar" className="mb-2.5 mt-0 text-[13px] text-muted">{domain.arabic}</p>
             <p className="mb-3 mt-0 flex-1 text-[13px] leading-normal text-muted">{domain.blurb}</p>
             <ul className="m-0 flex flex-col gap-1 ps-4 text-[12px] text-body">
               {domain.modules.map((mod) => (
@@ -191,9 +194,9 @@ export function PublicPlatformArchitecture() {
         ))}
       </div>
 
-      <h2 className="mb-1.5 mt-2 font-display text-xl font-bold text-heading">{t('Fourteen roles')}</h2>
+      <h2 className="mb-1.5 mt-2 font-display text-xl font-bold text-heading">{t('Sixteen roles')}</h2>
       <p className="mb-6 mt-0 text-sm text-muted">
-        {t('A role is not a menu; it is a boundary. Thirty-eight permission modules, checked on every screen and every write — and each role carries an approval ceiling in riyals, above which it may not commit the workshop to anything. The refusal is logged as carefully as the change.')}
+        {t('A role is not a menu; it is a boundary. Forty-three permission modules, checked on every screen and every write — and each role carries an approval ceiling in riyals, above which it may not commit the workshop to anything. The refusal is logged as carefully as the change.')}
       </p>
       <div className="mb-12 flex flex-col gap-2">
         {roles(t).map((role) => (

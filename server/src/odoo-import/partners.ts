@@ -36,14 +36,15 @@ import { and, eq, inArray, isNull, sql } from 'drizzle-orm'
 import { ulid } from 'ulid'
 import {
   ODOO_PARTNER_COLUMNS,
-  crNumber,
   email as emailSchema,
   makeOdooFinding,
+  normalizeCrNumber,
+  normalizeVatNumber,
   odooIban,
   odooLanguage,
   parseOdooPartnerRow,
+  phoneKey,
   splitOdooStreet,
-  vatNumber,
   type ImportRowError,
   type OdooFindingDraft,
   type OdooImportFinding,
@@ -69,6 +70,10 @@ interface Planned {
 }
 
 const norm = (text: string | null | undefined) => (text ?? '').trim().replace(/\s+/g, ' ').toLowerCase()
+/** A phone as the name + phone match compares it: the E.164 key when it is a
+ *  phone number (drizzle/0185 stores customer phones that way, and the partner
+ *  mirror copies them), so `+966 55 …` in a file meets `+96655…` on file. */
+const phoneMatchKey = (text: string | null | undefined) => (text ? (phoneKey(text) ?? norm(text)) : '')
 const flag = (kind: OdooFindingDraft['kind'], en: string, ar: string): OdooFindingDraft => ({ kind, action: 'review', message: { en, ar } })
 
 /** Odoo writes the account as `121001 Account Receivable`: the code is the
@@ -132,7 +137,7 @@ export async function importOdooPartners(
   const byNamePhone = new Map<string, PartnerRecord[]>()
   const addLookup = (p: PartnerRecord) => {
     if (p.vatNumber) byVat.set(p.vatNumber, [...(byVat.get(p.vatNumber) ?? []), p])
-    const key = `${norm(p.name)}|${norm(p.phone)}`
+    const key = `${norm(p.name)}|${phoneMatchKey(p.phone)}`
     byNamePhone.set(key, [...(byNamePhone.get(key) ?? []), p])
   }
   existing.forEach(addLookup)
@@ -173,9 +178,9 @@ export async function importOdooPartners(
     }
 
     /* ── cells → values, a bad one is a finding and left out ── */
-    const vat = row.vat === '' ? null : vatNumber.safeParse(row.vat.replace(/\s/g, '')).success ? row.vat.replace(/\s/g, '') : false
+    const vat = row.vat === '' ? null : (normalizeVatNumber(row.vat.replace(/\s/g, '')) ?? false)
     if (vat === false) findings.push(flag('vat_invalid', `VAT number "${row.vat}" is not 15 digits in the Saudi shape; left empty.`, `الرقم الضريبي «${row.vat}» ليس بصيغة الـ15 رقماً السعودية؛ يُترك فارغاً.`))
-    const cr = row.companyRegistry === '' ? null : crNumber.safeParse(row.companyRegistry.replace(/\s/g, '')).success ? row.companyRegistry.replace(/\s/g, '') : false
+    const cr = row.companyRegistry === '' ? null : (normalizeCrNumber(row.companyRegistry.replace(/\s/g, '')) ?? false)
     if (cr === false) findings.push(flag('cr_invalid', `Commercial registration "${row.companyRegistry}" is not 10 digits; left empty.`, `السجل التجاري «${row.companyRegistry}» ليس من 10 أرقام؛ يُترك فارغاً.`))
     const postalCode = row.zip === '' ? null : /^\d{5}$/.test(row.zip) ? row.zip : false
     if (postalCode === false) findings.push(flag('zip_invalid', `Postal code "${row.zip}" is not 5 digits; left empty.`, `الرمز البريدي «${row.zip}» ليس من 5 أرقام؛ يُترك فارغاً.`))
@@ -224,7 +229,7 @@ export async function importOdooPartners(
       return row.externalId === null || own === null || own === row.externalId
     }
     if (!match && typeof vat === 'string') match = (byVat.get(vat) ?? []).find((p) => eligible(p) && !claimed.has(p.id))
-    if (!match) match = (byNamePhone.get(`${norm(row.name)}|${norm(phone)}`) ?? []).find((p) => eligible(p) && !claimed.has(p.id))
+    if (!match) match = (byNamePhone.get(`${norm(row.name)}|${phoneMatchKey(phone)}`) ?? []).find((p) => eligible(p) && !claimed.has(p.id))
     if (match && claimed.has(match.id)) match = undefined
 
     const values = {

@@ -142,7 +142,7 @@ export function generateRelease(model, requirements, trace, controlStats) {
       table(
         ['#', 'Limitation', 'Consequence', 'Evidence'],
         [
-          ['L-01', `${model.relationships.inferredCount} of ${model.relationships.relationships.length} relationships have no foreign key`, 'Orphaned references are possible; no cascade; integrity depends on application code', '`server/src/db/schema.ts`'],
+          ['L-01', `${model.relationships.inferredCount} of ${model.relationships.relationships.length} relationships have no foreign key`, 'Orphaned references are possible; no cascade; integrity depends on application code', '`server/src/db/schema/`'],
           ['L-02', `${w.toConnect} of ${w.total} product screens are not connected to the API (${w.noBackend} no backend collection, ${w.mockOnly} design fixtures)`, 'Behaviour under real data, latency and error conditions is unproven for those screens', '`project-control/STATUS.json`'],
           ['L-03', `${model.stateMachines.filter((m) => !m.transitionsDeclared).length} of ${model.stateMachines.length} lifecycles declare states but no legal transitions`, 'An illegal status move is refused only where a handler happens to check; none of the undeclared moves money or stock, each is listed with its reason', '`packages/contract/src/entities/*.ts` + `docs/12_UML_BPMN_MODELS/STATE_MACHINES.md`'],
           ['L-04', `Only ${t.tabletVerified} of ${t.capabilities} screens are tablet-verified`, 'Tablet is the primary device on a workshop floor; layout regressions would not be caught', '`project-control/STATUS.json`'],

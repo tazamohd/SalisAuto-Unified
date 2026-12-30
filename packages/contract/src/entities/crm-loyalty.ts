@@ -116,6 +116,14 @@ export function tierFor<T extends LoyaltyTier>(lifetimePoints: number, tiers: re
 export const referralStatus = z.enum(['pending', 'rewarded', 'cancelled'])
 export type ReferralStatus = z.infer<typeof referralStatus>
 
+/** A referral is rewarded once, which puts points in the referrer's ledger, or
+ *  cancelled before that. Neither is undone. */
+export const REFERRAL_STATUS_TRANSITIONS: Readonly<Record<ReferralStatus, readonly ReferralStatus[]>> = {
+  pending: ['rewarded', 'cancelled'],
+  rewarded: [],
+  cancelled: [],
+}
+
 export const referralCodeCreate = z.object({ customerId: ulid })
 export type ReferralCodeCreate = z.infer<typeof referralCodeCreate>
 

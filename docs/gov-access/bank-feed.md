@@ -77,6 +77,18 @@ imported. That is deliberately **not** an IBAN field.
    accounts is a real modelling question this task did not need to answer, and
    did not: a label is what a bank's own export carries, and an account id is
    not.
+4. **Does a provider report the balance, and does that replace the opening
+   balance a person typed?** (Asked 2026-12-17, with FI6.) An account is now a
+   record of its own, by label: `bank_accounts` holds one opening balance per
+   label, typed by the accountant from the bank's statement, and the summary's
+   balance is that figure plus the lines dated on or after its as-of day. A
+   feed that reported a balance per account would be the better source for
+   that figure and the way to check the typed one against the bank. The port
+   carries none — `BankFeedAccountRef` has a label and no balance — and adding
+   a field now would be guessing a provider's shape. When a provider is
+   chosen, decide whether its balance replaces the typed figure, corrects it,
+   or only warns when the two disagree; and the comparison depends on question
+   2, because the label is still free text.
 
 ## 3. Deduplication, which a feed changes
 
@@ -131,3 +143,8 @@ So that whoever builds it does not re-derive any of it:
 - `scoreBankMatch` and `compareBankMatches`
   (`packages/contract/src/rules/bank-reconciliation.ts`) — the one ranking, with
   its weights and its reasons documented at the top of the file.
+- `bank_accounts` and `PUT /accounting/bank-accounts/opening-balance` (FI6,
+  `server/drizzle/0186_bank_account_opening_balance.sql`) — the opening balance
+  each account's on-screen balance starts from, one per label. A feed would
+  land on the same per-label account; whether it should supply that figure is
+  question 4 in section 2.

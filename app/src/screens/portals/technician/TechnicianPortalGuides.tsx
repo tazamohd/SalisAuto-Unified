@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { Link } from 'react-router'
 import { Badge } from '@/components/ui/Badge'
 import { Card } from '@/components/ui/Card'
 import { DataTable, type Column } from '@/components/ui/DataTable'
@@ -8,7 +9,13 @@ import { Modal } from '@/components/ui/Modal'
 import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { PageHeader } from '@/components/ui/PageHeader'
+import { MobileFilterPills, MobilePageHeader } from '@/components/shell/MobileShell'
+import { useIsMobile } from '@/lib/useMediaQuery'
+import { repairGuidesApi } from '@/data/repository'
 import { useCollection, type RowOf } from '@/data/useCollection'
+import { useSession } from '@/providers/SessionProvider'
+import { BOARD_LINK_BUTTON } from '@/components/shell/BoardPage'
+import { guideHref } from '@/screens/workshop/repair-guide-parts'
 
 /** Repair Guides (BLK-013). Previously an honest GAP state (BLK-004 bucket C)
  *  on the belief that "there is no repair-guide collection in Repository or
@@ -16,39 +23,61 @@ import { useCollection, type RowOf } from '@/data/useCollection'
  *  already landed for exactly this content and is real: the same collection
  *  `TechnicianKB.tsx` (`/technician-kb`) already lists with title, category,
  *  torque spec, step count and view count, just reached from the technician
- *  portal shell instead of the main app shell. The per-step procedure body
- *  is not modeled anywhere — `TechnicianKB.tsx` already says so — so this
- *  screen carries the same honest note rather than inventing steps. */
+ *  portal shell instead of the main app shell. The steps themselves, and the
+ *  job card they are ticked on, are on that page (BOARD-044), so an opened
+ *  procedure links there. A build with no server holds a step count only. */
 
 type Procedure = RowOf<'kbProcedures'> & { _id?: string }
 
 export function TechnicianPortalGuides() {
   const { t, rtl } = usePreferences()
+  const isMobile = useIsMobile()
+  const { canScreen } = useSession()
   const procedures = useCollection('kbProcedures')
   const [query, setQuery] = useState('')
+  const [category, setCategory] = useState('all')
   const [open, setOpen] = useState<Procedure | null>(null)
 
   const rows = (procedures.data ?? []) as readonly Procedure[]
 
+  /* The categories the library actually holds, with how many procedures are
+   * in each. A phone has no room for a search box the technician has to type
+   * a category into with gloves on, so the same narrowing is one tap on the
+   * design's pill rail. */
+  const categories = useMemo(() => {
+    const counts = new Map<string, number>()
+    for (const p of rows) if (p.cat) counts.set(p.cat, (counts.get(p.cat) ?? 0) + 1)
+    return [...counts].sort((a, b) => b[1] - a[1])
+  }, [rows])
+
   const filtered = useMemo(() => {
     const needle = query.trim().toLowerCase()
-    if (!needle) return rows
-    return rows.filter((p) =>
+    const byCategory = category === 'all' ? rows : rows.filter((p) => p.cat === category)
+    if (!needle) return byCategory
+    return byCategory.filter((p) =>
       [p.title, p.ar, p.id, p.make, p.cat].filter(Boolean).some((field) => String(field).toLowerCase().includes(needle)),
     )
-  }, [rows, query])
+  }, [rows, query, category])
 
   const columns: Column<Procedure>[] = [
     { header: t('Procedure'), cell: (p) => (rtl ? p.ar || p.title : p.title) },
     { header: t('Category'), cell: (p) => t(p.cat) },
     { header: t('Vehicle'), cell: (p) => p.make },
-    { header: t('Duration'), cell: (p) => `${p.mins} ${t('min')}` },
-    { header: t('Steps'), cell: (p) => p.steps },
+    { header: t('Duration'), cell: (p) => (p.mins ? `${p.mins} ${t('min')}` : '—') },
+    { header: t('Steps'), cell: (p) => p.steps || '—' },
   ]
 
   return (
-    <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none">
-      <PageHeader title={t('Repair Guides')} titleEn="Repair Guides" subtitle={t('Step-by-step repair procedures')} />
+    <div
+      className={
+        'flex animate-fade-up flex-col motion-reduce:animate-none ' + (isMobile ? 'gap-4' : 'gap-6')
+      }
+    >
+      {isMobile ? (
+        <MobilePageHeader icon="BookMarked" title={t('Repair Guides')} subtitle={t('Step-by-step repair procedures')} />
+      ) : (
+        <PageHeader title={t('Repair Guides')} titleEn="Repair Guides" subtitle={t('Step-by-step repair procedures')} />
+      )}
 
       <label className="block">
         <span className="sr-only">{t('Search by procedure, code, or vehicle...')}</span>
@@ -57,9 +86,21 @@ export function TechnicianPortalGuides() {
           value={query}
           onChange={(event) => setQuery(event.target.value)}
           placeholder={t('Search by procedure, code, or vehicle...')}
-          inputSize="md"
+          inputSize={isMobile ? 'lg' : 'md'}
         />
       </label>
+
+      {isMobile && categories.length > 1 ? (
+        <MobileFilterPills
+          label="Filter by category"
+          active={category}
+          onPick={setCategory}
+          pills={[
+            { id: 'all', label: 'All', count: rows.length },
+            ...categories.map(([cat, count]) => ({ id: cat, label: cat, count })),
+          ]}
+        />
+      ) : null}
 
       {procedures.isError ? (
         <ErrorState
@@ -95,7 +136,7 @@ export function TechnicianPortalGuides() {
               </div>
               <p className="text-[11px] text-muted">{t(p.make)}</p>
               <p className="mt-1 text-[11px] text-muted">
-                {t(p.cat)} · {p.mins} {t('min')} · {p.steps} {t('steps')}
+                {[p.cat && t(p.cat), p.mins ? `${p.mins} ${t('min')}` : '', p.steps ? `${p.steps} ${t('steps')}` : ''].filter(Boolean).join(' · ')}
               </p>
             </>
           )}
@@ -129,8 +170,8 @@ export function TechnicianPortalGuides() {
             </div>
             <div className="grid grid-cols-3 gap-2.5 max-[420px]:grid-cols-1">
               {[
-                { label: t('Duration'), value: `${open.mins} ${t('min')}`, icon: 'Clock' },
-                { label: t('Steps'), value: String(open.steps), icon: 'ListOrdered' },
+                { label: t('Duration'), value: open.mins ? `${open.mins} ${t('min')}` : '—', icon: 'Clock' },
+                { label: t('Steps'), value: open.steps ? String(open.steps) : '—', icon: 'ListOrdered' },
                 { label: t('Views'), value: (open.views ?? 0).toLocaleString('en-US'), icon: 'Eye' },
               ].map((cell) => (
                 <div key={cell.label} className="rounded-lg bg-inset p-3 text-center">
@@ -140,9 +181,15 @@ export function TechnicianPortalGuides() {
                 </div>
               ))}
             </div>
-            <p className="rounded-lg bg-inset p-3 text-[12px] leading-relaxed text-muted">
-              {t('The full step-by-step body loads from the document store, which is not connected yet.')}
-            </p>
+            {!repairGuidesApi ? (
+              <p className="rounded-lg bg-inset p-3 text-[12px] leading-relaxed text-muted">
+                {t('Guide steps and their ticks are kept on the server. This build is not connected to one, so only the library’s values are shown.')}
+              </p>
+            ) : open._id && canScreen('TechnicianKB') ? (
+              <Link to={guideHref(open._id)} className={BOARD_LINK_BUTTON}>
+                {t('Open the steps')}
+              </Link>
+            ) : null}
           </div>
         ) : null}
       </Modal>

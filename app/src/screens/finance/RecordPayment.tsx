@@ -4,7 +4,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 import { Icon } from '@/components/ui/Icon'
-import { Money } from '@/components/ui/Money'
+import { formatSar, Money } from '@/components/ui/Money'
 import { PageHeader } from '@/components/ui/PageHeader'
 import {
   Field,
@@ -15,6 +15,8 @@ import {
 } from '@/components/ui/Form'
 import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { NotAvailable } from '@/components/shell/NotAvailable'
+import { MobilePageHeader, MobileTotals } from '@/components/shell/MobileShell'
+import { useIsMobile } from '@/lib/useMediaQuery'
 import { refusalText } from '@/lib/refusal-text'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
@@ -51,6 +53,7 @@ import { useMobileAppBar } from '@/components/shell/MobileAppBar'
  *  recorded, not charged, so G-16 is not involved. */
 export function RecordPayment() {
   const { t, rtl } = usePreferences()
+  const isMobile = useIsMobile()
   /* On a phone the shell's navy app bar is the only header, and it names
    * the page as the board's mobile canvas does; without this it fell back
    * to the wordmark or the nav section's label. */
@@ -61,7 +64,7 @@ export function RecordPayment() {
 
   if (!id) {
     return (
-      <PaymentFrame>
+      <PaymentFrame isMobile={isMobile}>
         <Card className="p-6">
           <EmptyState
             icon="FileQuestion"
@@ -79,14 +82,14 @@ export function RecordPayment() {
   }
   if (invoice.isLoading) {
     return (
-      <PaymentFrame>
+      <PaymentFrame isMobile={isMobile}>
         <Loading label={t('Loading invoice...')} />
       </PaymentFrame>
     )
   }
   if (invoice.error) {
     return (
-      <PaymentFrame>
+      <PaymentFrame isMobile={isMobile}>
         <Card className="p-6">
           <ErrorState
             title={t("Couldn't load this invoice")}
@@ -99,7 +102,7 @@ export function RecordPayment() {
   }
   if (!invoice.data) {
     return (
-      <PaymentFrame>
+      <PaymentFrame isMobile={isMobile}>
         <Card className="p-6">
           <EmptyState
             icon="FileQuestion"
@@ -115,43 +118,72 @@ export function RecordPayment() {
       </PaymentFrame>
     )
   }
-  return <PaymentPage invoice={invoice.data as unknown as PayableInvoice} />
+  return <PaymentPage invoice={invoice.data as unknown as PayableInvoice} isMobile={isMobile} />
 }
 
 /** The page frame for the states before an invoice is open: the same heading
  *  as the payment page, so the route always has its one page heading. */
-function PaymentFrame({ children }: { children: ReactNode }) {
+function PaymentFrame({ children, isMobile }: { children: ReactNode; isMobile: boolean }) {
   const { t } = usePreferences()
   return (
-    <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none">
-      <PageHeader
-        title="Record payment"
-        titleEn="Record payment"
-        breadcrumb={[{ label: t("Invoices"), to: "/invoices" }, { label: t("Payment") }]}
-      />
+    <div className={`flex animate-fade-up flex-col motion-reduce:animate-none ${isMobile ? 'gap-4' : 'gap-6'}`}>
+      {isMobile ? (
+        <MobilePageHeader icon="Wallet" title="Record payment" />
+      ) : (
+        <PageHeader
+          title="Record payment"
+          titleEn="Record payment"
+          breadcrumb={[{ label: t("Invoices"), to: "/invoices" }, { label: t("Payment") }]}
+        />
+      )}
       {children}
     </div>
   )
 }
 
-function PaymentPage({ invoice }: { invoice: PayableInvoice }) {
+function PaymentPage({ invoice, isMobile }: { invoice: PayableInvoice; isMobile: boolean }) {
   const { t, rtl } = usePreferences()
   const navigate = useNavigate()
   const { form, settled, blocked, money } = useRecordPayment(invoice)
   const back = `/invoice-detail?id=${encodeURIComponent(invoice.id)}`
 
   return (
-    <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none">
-      <PageHeader
-        title="Record payment"
-        titleEn="Record payment"
-        subtitle={`${invoice.id} · ${invoice.cust}`}
-        breadcrumb={[
-          { label: t('Invoices'), to: '/invoices' },
-          { label: invoice.id, to: back },
-          { label: t('Payment') },
-        ]}
-      />
+    <div className={`flex animate-fade-up flex-col motion-reduce:animate-none ${isMobile ? 'gap-4' : 'gap-6'}`}>
+      {isMobile ? (
+        <>
+          <MobilePageHeader
+            icon="Wallet"
+            title="Record payment"
+            subtitle={`${invoice.id} · ${invoice.cust}`}
+          />
+          {/* The figure the person at the counter is reading off the screen,
+              above the form rather than inside it. The server's own
+              balance, formatted by the same money helper as the form. */}
+          {money.fromServer ? (
+            <MobileTotals
+              label="Totals"
+              items={[
+                {
+                  label: 'Balance due',
+                  value: formatSar(fromHalalas(settled ? settled.balanceHalalas : money.balanceHalalas)),
+                  attention: (settled ? settled.balanceHalalas : money.balanceHalalas) > 0,
+                },
+              ]}
+            />
+          ) : null}
+        </>
+      ) : (
+        <PageHeader
+          title="Record payment"
+          titleEn="Record payment"
+          subtitle={`${invoice.id} · ${invoice.cust}`}
+          breadcrumb={[
+            { label: t('Invoices'), to: '/invoices' },
+            { label: invoice.id, to: back },
+            { label: t('Payment') },
+          ]}
+        />
+      )}
 
       <Card className="flex max-w-xl flex-col gap-4 p-5">
         {settled ? (

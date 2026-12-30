@@ -11,7 +11,8 @@ import { Select } from '@/components/ui/Select'
 import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { Textarea } from '@/components/ui/Textarea'
 import { useToast } from '@/components/ui/Toast'
-import { MobileCardHeader, MobileCardRow } from '@/components/shell/MobileShell'
+import { MobileCardHeader, MobileCardRow, MobileFilterPills, MobilePageHeader } from '@/components/shell/MobileShell'
+import { useIsMobile } from '@/lib/useMediaQuery'
 import { isLive } from '@/data/repository'
 import {
   MAX_PAGE_SIZE,
@@ -71,11 +72,22 @@ function average(value: number | null | undefined): string {
 export function StaffPerformanceReview() {
   const { t } = usePreferences()
   const { can } = useSession()
+  const isMobile = useIsMobile()
+
+  const header = isMobile ? (
+    <MobilePageHeader
+      icon="Award"
+      title={t('Staff Performance Review')}
+      subtitle={t('Reviews, ratings and goals')}
+    />
+  ) : (
+    <PageHeader icon="Award" title="Staff Performance Review" subtitle={t('Reviews, ratings and goals')} />
+  )
 
   if (!isLive) {
     return (
       <div className="flex max-w-[860px] animate-fade-up flex-col gap-4 motion-reduce:animate-none">
-        <PageHeader icon="Award" title="Staff Performance Review" subtitle={t('Reviews, ratings and goals')} />
+        {header}
         <ProvenanceNote />
         <ConnectApi
           icon="Award"
@@ -88,8 +100,12 @@ export function StaffPerformanceReview() {
   }
 
   return (
-    <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none">
-      <PageHeader icon="Award" title="Staff Performance Review" subtitle={t('Reviews, ratings and goals')} />
+    <div
+      className={
+        'flex animate-fade-up flex-col motion-reduce:animate-none ' + (isMobile ? 'gap-4' : 'gap-6')
+      }
+    >
+      {header}
       <ProvenanceNote />
       {can('performance', 'v') ? <ReviewsSection /> : null}
       <MyReviewsSection />
@@ -103,18 +119,32 @@ function RatingInput({
   label,
   value,
   disabled,
+  large,
   onChange,
 }: {
   label: string
   value: number | undefined
   disabled: boolean
+  /** Phone sizing: 44px circles across the width, with the criterion above
+   *  them. The 32px row reads well beside a label on a desktop and is below
+   *  the touch floor on a phone, where this is the screen's one real input. */
+  large?: boolean
   onChange: (next: number) => void
 }) {
   const { t } = usePreferences()
   return (
-    <div className="flex flex-wrap items-center justify-between gap-2">
+    <div
+      className={
+        large ? 'flex flex-col gap-2' : 'flex flex-wrap items-center justify-between gap-2'
+      }
+    >
       <span className="text-sm text-heading">{label}</span>
-      <div role="radiogroup" aria-label={`${t('Rating for')} ${label}`} className="flex gap-1.5" dir="ltr">
+      <div
+        role="radiogroup"
+        aria-label={`${t('Rating for')} ${label}`}
+        className={large ? 'flex gap-2' : 'flex gap-1.5'}
+        dir="ltr"
+      >
         {RATINGS.map((n) => (
           <button
             key={n}
@@ -125,7 +155,7 @@ function RatingInput({
             disabled={disabled}
             onClick={() => onChange(n)}
             className={
-              'h-8 w-8 rounded-full border font-action text-xs font-semibold transition-colors ' +
+              (large ? 'h-11 flex-1 rounded-full border font-action text-sm font-semibold transition-colors ' : 'h-8 w-8 rounded-full border font-action text-xs font-semibold transition-colors ') +
               'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-salis-blue disabled:cursor-not-allowed ' +
               (value === n
                 ? 'border-salis-blue bg-salis-blue text-white'
@@ -142,6 +172,7 @@ function RatingInput({
 
 function ReviewsSection() {
   const { t, rtl } = usePreferences()
+  const isMobile = useIsMobile()
   const { can, user } = useSession()
   const toast = useToast()
   const client = useQueryClient()
@@ -195,101 +226,144 @@ function ReviewsSection() {
     },
   ]
 
-  return (
-    <section className="flex flex-col gap-4" aria-label={t('Reviews')}>
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <h2 className="font-display text-lg font-black text-heading">{t('Reviews')}</h2>
+  const heading = (
+    <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <h2 className="font-display text-lg font-black text-heading">{t('Reviews')}</h2>
+      {isMobile ? (
+        <MobileFilterPills
+          label="Filter reviews by status"
+          active={status}
+          onPick={(id) => setStatus(id as StatusFilter)}
+          pills={[
+            { id: 'all', label: 'All' },
+            { id: 'draft', label: 'Draft' },
+            { id: 'submitted', label: 'Submitted' },
+            { id: 'acknowledged', label: 'Acknowledged' },
+          ]}
+        />
+      ) : (
         <ChipGroup label={t('Filter reviews by status')}>
           <Chip label={t('All')} selected={status === 'all'} onToggle={() => setStatus('all')} />
           <Chip label={t('Draft')} selected={status === 'draft'} onToggle={() => setStatus('draft')} />
           <Chip label={t('Submitted')} selected={status === 'submitted'} onToggle={() => setStatus('submitted')} />
           <Chip label={t('Acknowledged')} selected={status === 'acknowledged'} onToggle={() => setStatus('acknowledged')} />
         </ChipGroup>
-      </div>
-
-      {criteria.isError ? (
-        <ErrorState description={criteria.error?.message} onRetry={() => void criteria.refetch()} />
-      ) : criteria.isLoading ? (
-        <Loading inline label="Loading criteria..." />
-      ) : (
-        <CriteriaPanel criteria={activeCriteria} mayConfigure={mayConfigure} mayRetire={mayRetire} labelOf={labelOf} />
       )}
+    </div>
+  )
 
-      {mayCreate ? <NewReviewForm selfUserId={user?.id ?? null} onCreated={(id) => setOpenId(id)} /> : null}
+  const criteriaPanel = criteria.isError ? (
+    <ErrorState description={criteria.error?.message} onRetry={() => void criteria.refetch()} />
+  ) : criteria.isLoading ? (
+    <Loading inline label="Loading criteria..." />
+  ) : (
+    <CriteriaPanel criteria={activeCriteria} mayConfigure={mayConfigure} mayRetire={mayRetire} labelOf={labelOf} />
+  )
 
-      {reviews.isError ? (
-        <ErrorState description={reviews.error?.message} onRetry={() => void reviews.refetch()} />
-      ) : reviews.isLoading ? (
-        <Loading label="Loading reviews..." />
-      ) : (
-        <DataTable
-          caption="Performance reviews"
-          columns={columns}
-          rows={rows}
-          rowKey={(row, index) => rowId(row) ?? `review-${index}`}
-          empty={
-            <EmptyState
-              icon="Award"
-              title={t('No reviews yet')}
-              description={t(mayCreate ? 'Start one with New review above.' : 'Reviews appear here once a manager or HR writes one.')}
-            />
+  const newReviewForm = mayCreate ? <NewReviewForm selfUserId={user?.id ?? null} onCreated={(id) => setOpenId(id)} /> : null
+
+  const reviewList = reviews.isError ? (
+    <ErrorState description={reviews.error?.message} onRetry={() => void reviews.refetch()} />
+  ) : reviews.isLoading ? (
+    <Loading label="Loading reviews..." />
+  ) : (
+      <DataTable
+        caption="Performance reviews"
+        columns={columns}
+        rows={rows}
+        rowKey={(row, index) => rowId(row) ?? `review-${index}`}
+        empty={
+          <EmptyState
+            icon="Award"
+            title={t('No reviews yet')}
+            description={t(mayCreate ? 'Start one with New review above.' : 'Reviews appear here once a manager or HR writes one.')}
+          />
+        }
+        mobileCard={(row) => (
+          <>
+            <MobileCardHeader title={row.employeeName} trailing={<StatusPill value={row.status} />} />
+            <MobileCardRow label={t('Period')} value={`${row.periodStart} – ${row.periodEnd}`} />
+            <MobileCardRow label={t('Reviewer')} value={row.reviewerName} />
+            <MobileCardRow label={t('Average')} value={average(row.averageRating)} />
+            <div className="pt-2">
+              <Button
+                size="md"
+                variant="subtle"
+                className="w-full"
+                onClick={() => setOpenId(rowId(row) ?? null)}
+              >
+                {t('Open')}
+              </Button>
+            </div>
+          </>
+        )}
+      />
+  )
+
+  const reviewEditor = open ? (
+      <ReviewEditor
+        key={rowId(open) ?? 'open'}
+        review={open}
+        criteria={activeCriteria}
+        labelOf={labelOf}
+        editable={mayEdit && open.status === 'draft'}
+        maySubmit={mayEdit && open.status === 'draft' && (open.reviewerId === user?.id || mayOversee)}
+        onClose={() => setOpenId(null)}
+        onSave={async (patch) => {
+          const id = rowId(open)
+          if (!id) return
+          try {
+            await update.mutateAsync({ id, patch })
+            toast.show({ title: t('Draft saved') })
+          } catch (cause) {
+            toast.show({
+              title: t('Could not save review'),
+              description: cause instanceof RepositoryError ? cause.message : String(cause),
+              error: true,
+            })
           }
-          mobileCard={(row) => (
-            <>
-              <MobileCardHeader title={row.employeeName} trailing={<StatusPill value={row.status} />} />
-              <MobileCardRow label={t('Period')} value={`${row.periodStart} – ${row.periodEnd}`} />
-              <MobileCardRow label={t('Reviewer')} value={row.reviewerName} />
-              <MobileCardRow label={t('Average')} value={average(row.averageRating)} />
-              <div className="pt-2">
-                <Button size="sm" variant="subtle" onClick={() => setOpenId(rowId(row) ?? null)}>
-                  {t('Open')}
-                </Button>
-              </div>
-            </>
-          )}
-        />
-      )}
+        }}
+        onSubmit={async () => {
+          const id = rowId(open)
+          if (!id) return
+          try {
+            await submitReview(id)
+            toast.show({ title: t('Review submitted'), description: open.employeeName })
+            await client.invalidateQueries({ queryKey: queryKeys.all('performanceReviews') })
+          } catch (cause) {
+            toast.show({
+              title: t('Could not submit review'),
+              description: cause instanceof RepositoryError ? cause.message : String(cause),
+              error: true,
+            })
+          }
+        }}
+      />
+  ) : null
 
-      {open ? (
-        <ReviewEditor
-          key={rowId(open) ?? 'open'}
-          review={open}
-          criteria={activeCriteria}
-          labelOf={labelOf}
-          editable={mayEdit && open.status === 'draft'}
-          maySubmit={mayEdit && open.status === 'draft' && (open.reviewerId === user?.id || mayOversee)}
-          onClose={() => setOpenId(null)}
-          onSave={async (patch) => {
-            const id = rowId(open)
-            if (!id) return
-            try {
-              await update.mutateAsync({ id, patch })
-              toast.show({ title: t('Draft saved') })
-            } catch (cause) {
-              toast.show({
-                title: t('Could not save review'),
-                description: cause instanceof RepositoryError ? cause.message : String(cause),
-                error: true,
-              })
-            }
-          }}
-          onSubmit={async () => {
-            const id = rowId(open)
-            if (!id) return
-            try {
-              await submitReview(id)
-              toast.show({ title: t('Review submitted'), description: open.employeeName })
-              await client.invalidateQueries({ queryKey: queryKeys.all('performanceReviews') })
-            } catch (cause) {
-              toast.show({
-                title: t('Could not submit review'),
-                description: cause instanceof RepositoryError ? cause.message : String(cause),
-                error: true,
-              })
-            }
-          }}
-        />
-      ) : null}
+  /* A manager reading reviews on a phone is between jobs, not at a desk: the
+   * reviews themselves come first, the one they opened right under the list,
+   * and the catalogue and the new-review form — both desk work — go last
+   * instead of standing between the filter and the list. */
+  if (isMobile) {
+    return (
+      <section className="flex flex-col gap-4" aria-label={t('Reviews')}>
+        {heading}
+        {reviewList}
+        {reviewEditor}
+        {criteriaPanel}
+        {newReviewForm}
+      </section>
+    )
+  }
+
+  return (
+    <section className="flex flex-col gap-4" aria-label={t('Reviews')}>
+      {heading}
+      {criteriaPanel}
+      {newReviewForm}
+      {reviewList}
+      {reviewEditor}
     </section>
   )
 }
@@ -498,6 +572,7 @@ function ReviewEditor({
   onSubmit: () => Promise<void>
 }) {
   const { t } = usePreferences()
+  const isMobile = useIsMobile()
   const [ratings, setRatings] = useState<Record<string, number>>(review.ratings ?? {})
   const [comments, setComments] = useState(review.comments ?? '')
   const [busy, setBusy] = useState(false)
@@ -541,6 +616,7 @@ function ReviewEditor({
               key={criterion.code}
               label={labelOf(criterion)}
               value={ratings[criterion.code]}
+              large={isMobile}
               disabled={!editable || busy}
               onChange={(n) => setRatings((current) => ({ ...current, [criterion.code]: n }))}
             />
@@ -560,20 +636,36 @@ function ReviewEditor({
       ) : null}
 
       {editable ? (
-        <div className="flex flex-wrap items-center justify-end gap-2">
-          {!allRated ? <span className="me-auto text-xs text-muted">{t('Rate every criterion to submit.')}</span> : null}
+        <div
+          className={
+            isMobile
+              ? 'flex flex-col gap-2'
+              : 'flex flex-wrap items-center justify-end gap-2'
+          }
+        >
+          {!allRated ? (
+            <span className={isMobile ? 'text-xs text-muted' : 'me-auto text-xs text-muted'}>
+              {t('Rate every criterion to submit.')}
+            </span>
+          ) : null}
           <Button
-            size="sm"
+            size={isMobile ? 'lg' : 'sm'}
             variant="outline"
+            className={isMobile ? 'w-full' : undefined}
             disabled={!dirty || busy}
             onClick={() => void run(() => onSave({ ratings, comments }))}
           >
-            <Icon name="Save" size={13} />
+            <Icon name="Save" size={isMobile ? 16 : 13} />
             {t('Save draft')}
           </Button>
           {maySubmit ? (
-            <Button size="sm" disabled={!allRated || dirty || busy} onClick={() => void run(onSubmit)}>
-              <Icon name="Send" size={13} />
+            <Button
+              size={isMobile ? 'lg' : 'sm'}
+              className={isMobile ? 'w-full' : undefined}
+              disabled={!allRated || dirty || busy}
+              onClick={() => void run(onSubmit)}
+            >
+              <Icon name="Send" size={isMobile ? 16 : 13} />
               {t('Submit review')}
             </Button>
           ) : null}

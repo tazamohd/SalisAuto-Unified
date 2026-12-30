@@ -46,6 +46,55 @@ import {
 
 type GeneralField = 'contactPhone' | 'notifyEmail' | 'notifySms'
 
+type OrgNumberField = 'odometerRollbackToleranceKm' | 'technicianEfficiencyTargetPct'
+
+/** The organization's whole-number settings. Blank clears one. */
+const ORG_NUMBERS: readonly {
+  field: OrgNumberField
+  id: string
+  icon: string
+  title: string
+  label: string
+  hint: string
+  wrong: string
+  placeholder?: string
+  min: number
+  max: number
+}[] = [
+  {
+    field: 'odometerRollbackToleranceKm',
+    id: 'settings-odometer-tolerance',
+    icon: 'Gauge',
+    title: 'Odometer rollback tolerance',
+    label: 'Allowed drop below the highest earlier reading (km)',
+    hint: 'A lower reading beyond this needs a supervisor override with a reason. Blank means any drop needs one.',
+    wrong: 'Enter a whole number of kilometres.',
+    placeholder: '0',
+    min: 0,
+    max: 9_999_999,
+  },
+  {
+    field: 'technicianEfficiencyTargetPct',
+    id: 'settings-efficiency-target',
+    icon: 'Target',
+    title: 'Technician efficiency target',
+    label: 'Billed hours as a share of clocked hours (%)',
+    hint: 'Shown beside each technician’s efficiency on their page. Blank means no target is shown.',
+    wrong: 'Enter a whole number from 1 to 200.',
+    min: 1,
+    max: 200,
+  },
+]
+
+const numberText = (row: OrgSettingsRow | null, field: OrgNumberField) => (row?.[field] == null ? '' : String(row[field]))
+
+function withinRange(field: OrgNumberField, text: string): boolean {
+  const trimmed = text.trim()
+  if (trimmed === '') return true
+  const { min, max } = ORG_NUMBERS.find((entry) => entry.field === field)!
+  return /^\d{1,7}$/.test(trimmed) && Number(trimmed) >= min && Number(trimmed) <= max
+}
+
 /** The general form: contact phone and the two notification toggles, for
  *  whichever row the caller writes — the org defaults for an org-wide role, or
  *  their own branch's override for a branch-scoped one. `inherited` is the org
@@ -70,9 +119,10 @@ function GeneralForm({
   const [phone, setPhone] = useState(row?.contactPhone ?? '')
   const [notifyEmail, setNotifyEmail] = useState<boolean | null>(row?.notifyEmail ?? null)
   const [notifySms, setNotifySms] = useState<boolean | null>(row?.notifySms ?? null)
-  const [tolerance, setTolerance] = useState(
-    row?.odometerRollbackToleranceKm == null ? '' : String(row.odometerRollbackToleranceKm)
-  )
+  const [numbers, setNumbers] = useState<Record<OrgNumberField, string>>({
+    odometerRollbackToleranceKm: numberText(row, 'odometerRollbackToleranceKm'),
+    technicianEfficiencyTargetPct: numberText(row, 'technicianEfficiencyTargetPct'),
+  })
   const [saving, setSaving] = useState(false)
   const [fieldError, setFieldError] = useState<{ field: string; message: string } | null>(null)
 
@@ -80,11 +130,13 @@ function GeneralForm({
   if (phone.trim() !== (row?.contactPhone ?? '')) patch.contactPhone = phone.trim() || null
   if (notifyEmail !== (row?.notifyEmail ?? null)) patch.notifyEmail = notifyEmail
   if (notifySms !== (row?.notifySms ?? null)) patch.notifySms = notifySms
-  /* The tolerance belongs to the organization, not to a branch's override. */
-  const toleranceBefore = row?.odometerRollbackToleranceKm == null ? '' : String(row.odometerRollbackToleranceKm)
-  const toleranceInvalid = tolerance.trim() !== '' && !/^\d{1,7}$/.test(tolerance.trim())
-  if (!inherited && !toleranceInvalid && tolerance.trim() !== toleranceBefore) {
-    patch.odometerRollbackToleranceKm = tolerance.trim() === '' ? null : Number(tolerance.trim())
+  /* These belong to the organization, not to a branch's override. */
+  const invalid = (field: OrgNumberField) => !withinRange(field, numbers[field])
+  if (!inherited) {
+    for (const { field } of ORG_NUMBERS) {
+      const text = numbers[field].trim()
+      if (!invalid(field) && text !== numberText(row, field)) patch[field] = text === '' ? null : Number(text)
+    }
   }
   const dirty = Object.keys(patch).length > 0
 
@@ -133,37 +185,32 @@ function GeneralForm({
         <FieldError id="settings-contact-phone-error" message={phoneError} />
       </SettingsSection>
 
-      {inherited ? null : (
-        <SettingsSection icon="Gauge" title={t('Odometer rollback tolerance')}>
-          <label htmlFor="settings-odometer-tolerance" className="mb-1 block text-[12px] font-medium text-body">
-            {t('Allowed drop below the highest earlier reading (km)')}
-          </label>
-          <Input
-            id="settings-odometer-tolerance"
-            dir="ltr"
-            inputMode="numeric"
-            inputSize="md"
-            value={tolerance}
-            placeholder="0"
-            onChange={(e) => setTolerance(e.target.value)}
-            disabled={!canEdit}
-            invalid={toleranceInvalid || fieldError?.field === 'odometerRollbackToleranceKm'}
-          />
-          <FieldError
-            id="settings-odometer-tolerance-error"
-            message={
-              toleranceInvalid
-                ? t('Enter a whole number of kilometres.')
-                : fieldError?.field === 'odometerRollbackToleranceKm'
-                  ? fieldError.message
-                  : null
-            }
-          />
-          <p className="m-0 mt-2 text-[12px] text-muted">
-            {t('A lower reading beyond this needs a supervisor override with a reason. Blank means any drop needs one.')}
-          </p>
-        </SettingsSection>
-      )}
+      {inherited
+        ? null
+        : ORG_NUMBERS.map(({ field, id, icon, title, label, hint, wrong, placeholder }) => {
+            const error = invalid(field) ? t(wrong) : fieldError?.field === field ? fieldError.message : null
+            return (
+              <SettingsSection key={field} icon={icon} title={t(title)}>
+                <label htmlFor={id} className="mb-1 block text-[12px] font-medium text-body">
+                  {t(label)}
+                </label>
+                <Input
+                  id={id}
+                  dir="ltr"
+                  inputMode="numeric"
+                  inputSize="md"
+                  value={numbers[field]}
+                  placeholder={placeholder}
+                  onChange={(e) => setNumbers((now) => ({ ...now, [field]: e.target.value }))}
+                  disabled={!canEdit}
+                  invalid={error !== null}
+                  aria-describedby={error ? `${id}-error` : undefined}
+                />
+                <FieldError id={`${id}-error`} message={error} />
+                <p className="m-0 mt-2 text-[12px] text-muted">{t(hint)}</p>
+              </SettingsSection>
+            )
+          })}
 
       <SettingsSection icon="Bell" title={t('Notification preferences')}>
         <div className="grid gap-3">

@@ -78,6 +78,13 @@ export function uniquePhone(stamp: string): string {
   return `+966 5${stamp.slice(-8)}`
 }
 
+/** A new job card says which car it is for. For a spec about something else, a
+ *  plate no other card has, sent as «Other plate»: its digits are too many for
+ *  a Saudi one. */
+export function newCardPlate(): { vehiclePlate: string; plateOther: true } {
+  return { vehiclePlate: `T${Date.now()}${Math.floor(Math.random() * 90) + 10}`, plateOther: true }
+}
+
 /* ---- Setup-only API helpers. Assertions go through the UI; these exist so a
  *      spec about job cards or invoices does not re-test customer creation
  *      through the UI first. They go through the preview proxy (relative to
@@ -109,11 +116,16 @@ export async function apiCreateCustomer(
 export async function apiCreateJob(
   request: APIRequestContext,
   token: string,
-  job: { customerName: string; vehicleLabel: string },
+  /** `customerId` is optional, but a spec that goes on to send an approval
+   *  link has to pass it: the one-time code goes to the phone on the
+   *  `customers` row, so a card carrying only a name reaches the approval
+   *  screen with "no customer phone on record" and no code can be sent.
+   *  Same reason `apiCreateEstimate` below requires it. */
+  job: { customerName: string; vehicleLabel: string; customerId?: string },
 ): Promise<{ _id: string; id: string }> {
   const res = await request.post('/api/v1/jobs', {
     headers: { authorization: `Bearer ${token}` },
-    data: { ...job, service: 'maintenance' },
+    data: { ...newCardPlate(), ...job, service: 'maintenance' },
   })
   expect(res.status(), `setup job card: ${await res.text()}`).toBe(201)
   return (await res.json()) as { _id: string; id: string }
@@ -142,8 +154,8 @@ export async function apiCreateEstimate(
   return (await res.json()) as { _id: string; id: string; totalHalalas: number }
 }
 
-/** SAL-11: an estimate is priced first and put forward second — the customer
- *  may only decide on one that was sent. */
+/** Puts an estimate forward to the customer, who decides on a sent quote.
+ *  (Staff may also decide a draft directly, SAL-D2.) */
 export async function apiSendEstimate(request: APIRequestContext, token: string, estimateId: string): Promise<void> {
   const res = await request.patch(`/api/v1/estimates/${estimateId}`, {
     headers: { authorization: `Bearer ${token}` },
@@ -201,7 +213,7 @@ export async function otpCodeSince(offset: number): Promise<string> {
     .poll(
       () => {
         const tail = readFileSync(apiLogPath(), 'utf8').slice(offset)
-        code = [...tail.matchAll(/code (\d{4,8}) for sms:/g)].map((match) => match[1]).pop()
+        code = [...tail.matchAll(/code (\d{4,8}) for sms(?:\/\w+)?:/g)].map((match) => match[1]).pop()
         return code
       },
       { message: 'the development OTP transport writes the code to the API log' },
@@ -224,3 +236,21 @@ export async function apiFirstPage(
   const body = (await res.json()) as { rows: { _id: string }[]; page: { total: number; pageSize: number } }
   return { ids: new Set(body.rows.map((row) => row._id)), total: body.page.total, pageSize: body.page.pageSize }
 }
+
+/** How many points the multi-point inspection checklist asks about.
+ *
+ *  The list itself is `CATEGORIES` in `src/screens/workshop/WorkshopInspection.tsx`,
+ *  and the screen derives every count it renders from it — the per-category
+ *  tallies, the "n/m checks recorded" line and the progress badge. So this is
+ *  the one number a spec that walks the whole checklist has to know, and
+ *  naming it here keeps the two live specs that do from each re-typing it.
+ *
+ *  It is 21, not 22: «Coolant» was on the checklist twice, as item 2 under
+ *  Engine & Transmission and again under Fluids & Filters, so the same point
+ *  was asked and answered twice and the board counted it twice. The duplicate
+ *  was removed and the screen followed at once — it reads the list — but these
+ *  specs kept asserting the old total and have failed on it ever since.
+ *  `tests/component/workshop-inspection.test.tsx` pins the composition
+ *  ("0/21 checks recorded"), so a checklist that really does gain or lose a
+ *  point fails there, where the list is the subject. */
+export const INSPECTION_CHECK_COUNT = 21

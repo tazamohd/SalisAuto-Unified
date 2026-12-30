@@ -4,7 +4,8 @@ import { DataTable, type Column } from '@/components/ui/DataTable'
 import { Input } from '@/components/ui/Input'
 import { KpiCard } from '@/components/ui/KpiCard'
 import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
-import { MobileCardHeader, MobileCardRow } from '@/components/shell/MobileShell'
+import { MobileCardHeader, MobileCardRow, MobilePageHeader } from '@/components/shell/MobileShell'
+import { useIsMobile } from '@/lib/useMediaQuery'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { formatSar } from '@/components/ui/Money'
 import { usePreferences } from '@/providers/PreferencesProvider'
@@ -30,6 +31,7 @@ import { Halalas, LiveOnlyNotice, SourceNote, daysFromMinutes } from './insights
  *  records and a score would be a weighting this code would have to invent. */
 export function PurchaseAgentReports() {
   const { t } = usePreferences()
+  const isMobile = useIsMobile()
   const [from, setFrom] = useState('')
   const [to, setTo] = useState('')
   const summary = useQuery({
@@ -38,7 +40,9 @@ export function PurchaseAgentReports() {
     enabled: procurementInsights !== null,
   })
 
-  const header = (
+  const header = isMobile ? (
+    <MobilePageHeader icon="BarChart3" title="Procurement Reports" subtitle="Committed spend and supplier lead time" />
+  ) : (
     <PageHeader icon="BarChart3" title={t('Procurement Reports')} subtitle={t('Committed spend and supplier lead time')} />
   )
 
@@ -100,14 +104,14 @@ export function PurchaseAgentReports() {
     <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none">
       {header}
 
-      <div className="flex flex-wrap items-end gap-3">
-        <label className="flex flex-col gap-1 text-[12.5px] text-muted">
+      <div className={isMobile ? 'grid grid-cols-2 gap-3' : 'flex flex-wrap items-end gap-3'}>
+        <label className="flex min-w-0 flex-col gap-1 text-[12.5px] text-muted">
           {t('From')}
-          <Input type="date" value={from} onChange={(e) => setFrom(e.target.value)} aria-label={t('Report from date')} className="w-44" />
+          <Input type="date" value={from} onChange={(e) => setFrom(e.target.value)} aria-label={t('Report from date')} className={isMobile ? 'w-full' : 'w-44'} />
         </label>
-        <label className="flex flex-col gap-1 text-[12.5px] text-muted">
+        <label className="flex min-w-0 flex-col gap-1 text-[12.5px] text-muted">
           {t('To')}
-          <Input type="date" value={to} onChange={(e) => setTo(e.target.value)} aria-label={t('Report to date')} className="w-44" />
+          <Input type="date" value={to} onChange={(e) => setTo(e.target.value)} aria-label={t('Report to date')} className={isMobile ? 'w-full' : 'w-44'} />
         </label>
       </div>
 

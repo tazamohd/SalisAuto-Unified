@@ -8,7 +8,7 @@
 
 # Documentation gap report
 
-**Sources as of:** 2026-11-29
+**Sources as of:** 2026-12-29
 
 This report exists to be read before anything else in the set is relied on. It is generated, so it cannot be quietly improved by editing it.
 
@@ -17,21 +17,21 @@ This report exists to be read before anything else in the set is relied on. It i
 | Measure | Value |
 | --- | --- |
 | Required documents | 37 present of 37 |
-| Documents generated from source | 148 |
-| Documents authored by hand | 725 |
+| Documents generated from source | 139 |
+| Documents authored by hand | 738 |
 | Documents marked VERIFIED | **0** — see "What is not verified" below |
-| Entities documented | 314 of 314 |
-| Relationships documented | 976 (451 FK-backed, 525 convention only) |
-| Endpoints documented | 1643 of 1643 |
-| Endpoints with a linked test | 1445 of 1643 |
-| Business rules documented | 198, each naming its enforcing function |
-| Lifecycles with a declared transition table | 60 of 117 |
-| Screens registered and mapped to a capability | 486 of 486 |
-| Screens wired to the live API | 361 of 486 |
-| Product screens still to connect (no backend collection, or reading fixtures) | 8 of 486 |
-| Test suites catalogued | 1039 containing 10370 cases |
+| Entities documented | 334 of 334 |
+| Relationships documented | 1061 (558 FK-backed, 503 convention only) |
+| Endpoints documented | 1784 of 1784 |
+| Endpoints with a linked test | 1778 of 1784 |
+| Business rules documented | 280, each naming its enforcing function |
+| Lifecycles with a declared transition table | 76 of 118 |
+| Screens registered and mapped to a capability | 490 of 490 |
+| Screens wired to the live API | 369 of 490 |
+| Product screens still to connect (no backend collection, or reading fixtures) | 9 of 490 |
+| Test suites catalogued | 1514 containing 14583 cases |
 | Capabilities with no linked test suite | 1 |
-| Canonical registers at least 3 days behind the newest | 6 of 9 |
+| Canonical registers at least 3 days behind the newest | 5 of 9 |
 | Direct contradictions between registers | 2 |
 
 ## What is not verified
@@ -46,15 +46,19 @@ Marking documents VERIFIED because a generator wrote them is precisely the self-
 
 ### 1. Referential integrity is not in the database
 
-525 of 976 relationships have no foreign key. Orphaned references are possible and the database will not refuse them. This is an architectural position, not an oversight, but it is load-bearing and undocumented elsewhere.
+503 of 1061 relationships have no foreign key. Orphaned references are possible and the database will not refuse them. This is an architectural position, not an oversight, but it is load-bearing and undocumented elsewhere.
 
-### 2. 60 of 117 lifecycles declare their legal transitions
+### 2. 76 of 118 lifecycles declare their legal transitions
 
-`appointment.APPOINTMENT_STATUS_TRANSITIONS`, `budget.BUDGET_TRANSITIONS`, `call-log.CALL_LOG_STATUS_TRANSITIONS`, `compliance.COMPLIANCE_OBLIGATION_TRANSITIONS`, `compliance.NONCONFORMITY_TRANSITIONS`, `compliance.WASTE_DISPOSAL_TRANSITIONS`, `compliance.SAFETY_INCIDENT_TRANSITIONS`, `compliance.CALIBRATION_EQUIPMENT_TRANSITIONS`, `compliance.CONTRACT_TRANSITIONS`, `creditNote.CREDIT_NOTE_STATUS_TRANSITIONS`, `crm.CRM_TASK_STATUS_TRANSITIONS`, `debitNote.DEBIT_NOTE_STATUS_TRANSITIONS`, `declined-job.DECLINED_JOB_STATUS_TRANSITIONS`, `driver.DRIVER_STATUS_TRANSITIONS`, `erasure-request.ERASURE_REQUEST_STATUS_TRANSITIONS`, `estimate.ESTIMATE_STATUS_TRANSITIONS`, `fleet.FLEET_CONTRACT_STATUS_TRANSITIONS`, `hr.EMPLOYMENT_STATUS_TRANSITIONS`, `hr.PAYROLL_RUN_STATUS_TRANSITIONS`, `hr.TIMESHEET_STATUS_TRANSITIONS`, `hr.LEAVE_STATUS_TRANSITIONS`, `inspection.INSPECTION_MEDIA_STAGE_TRANSITIONS`, `inspection.INSPECTION_FINDING_REVIEW_TRANSITIONS`, `insurance.INSURANCE_POLICY_STATUS_TRANSITIONS`, `insurance.INSURANCE_CLAIM_STATUS_TRANSITIONS`, `invoice.INVOICE_STATUS_TRANSITIONS`, `invoice.INVOICE_ZATCA_TRANSITIONS`, `job-part-request.JOB_PART_REQUEST_STATUS_TRANSITIONS`, `job-timer.JOB_TIMER_STATUS_TRANSITIONS`, `jobCard.JOB_STATUS_TRANSITIONS`, `jobCard.JOB_STAGE_TRANSITIONS`, `jobCard.JOB_ASSIGNMENT_STATUS_TRANSITIONS`, `loan.LOAN_CONTRACT_STATUS_TRANSITIONS`, `loan.LOAN_REPAYMENT_STATUS_TRANSITIONS`, `organization.ORGANIZATION_STATUS_TRANSITIONS`, `partWarranty.PART_WARRANTY_CLAIM_TRANSITIONS`, `parts-network.PARTS_NETWORK_MEMBER_STATUS_TRANSITIONS`, `parts-network.PARTS_NETWORK_REQUEST_STATUS_TRANSITIONS`, `parts-network.PARTS_NETWORK_QUOTATION_STATUS_TRANSITIONS`, `parts-network.PARTS_NETWORK_ORDER_STATUS_TRANSITIONS`, `pdpl.DATA_SUBJECT_REQUEST_STATUS_TRANSITIONS`, `procurement.SUPPLIER_STATUS_TRANSITIONS`, `procurement.REQUISITION_STATUS_TRANSITIONS`, `procurement.PURCHASE_ORDER_STATUS_TRANSITIONS`, `registration.VERIFICATION_STATUS_TRANSITIONS`, `reorder.REORDER_RULE_TRANSITIONS`, `repair-case.REPAIR_CASE_STAGE_TRANSITIONS`, `service-reminder.SERVICE_REMINDER_STATUS_TRANSITIONS`, `staff.PERFORMANCE_REVIEW_STATUS_TRANSITIONS`, `subscription.SUBSCRIPTION_REQUEST_STATUS_TRANSITIONS`, `supplierBill.SUPPLIER_BILL_STATUS_TRANSITIONS`, `time-clock.TIME_CLOCK_STATUS_TRANSITIONS`, `towing.TOW_TRANSITIONS`, `training.TRAINING_COURSE_STATUS_TRANSITIONS`, `training.TRAINING_ENROLMENT_STATUS_TRANSITIONS`, `vehicle.VEHICLE_STATUS_TRANSITIONS`, `warehouse.WAREHOUSE_ZONE_STATUS_TRANSITIONS`, `warranty.WARRANTY_STATUS_TRANSITIONS`, `workflow.WORKFLOW_TRANSITIONS`, `workshop-floor.RECEPTION_QUEUE_TRANSITIONS` have transition tables that a guard enforces. The other 57 lifecycles declare a state enum only; their legal moves are whatever the route handlers check. Those are listed individually in `docs/12_UML_BPMN_MODELS/STATE_MACHINES.md`.
+`appointment.APPOINTMENT_STATUS_TRANSITIONS`, `budget.BUDGET_TRANSITIONS`, `call-log.CALL_LOG_STATUS_TRANSITIONS`, `commission.COMMISSION_LINE_STATUS_TRANSITIONS`, `compliance.COMPLIANCE_OBLIGATION_TRANSITIONS`, `compliance.NONCONFORMITY_TRANSITIONS`, `compliance.WASTE_DISPOSAL_TRANSITIONS`, `compliance.SAFETY_INCIDENT_TRANSITIONS`, `compliance.CALIBRATION_EQUIPMENT_TRANSITIONS`, `compliance.CONTRACT_TRANSITIONS`, `creditNote.CREDIT_NOTE_STATUS_TRANSITIONS`, `crm-loyalty.REFERRAL_STATUS_TRANSITIONS`, `crm.CRM_TASK_STATUS_TRANSITIONS`, `daily-close.DAILY_CLOSE_STATUS_TRANSITIONS`, `debitNote.DEBIT_NOTE_STATUS_TRANSITIONS`, `declined-job.DECLINED_JOB_STATUS_TRANSITIONS`, `driver.DRIVER_STATUS_TRANSITIONS`, `erasure-request.ERASURE_REQUEST_STATUS_TRANSITIONS`, `estimate.ESTIMATE_STATUS_TRANSITIONS`, `fleet.FLEET_CONTRACT_STATUS_TRANSITIONS`, `fleet.FLEET_VERSION_STATUS_TRANSITIONS`, `hr.EMPLOYMENT_STATUS_TRANSITIONS`, `hr.PAYROLL_RUN_STATUS_TRANSITIONS`, `hr.TIMESHEET_STATUS_TRANSITIONS`, `hr.LEAVE_STATUS_TRANSITIONS`, `inspection.INSPECTION_MEDIA_STAGE_TRANSITIONS`, `inspection.INSPECTION_FINDING_REVIEW_TRANSITIONS`, `insurance.INSURANCE_POLICY_STATUS_TRANSITIONS`, `insurance.INSURANCE_CLAIM_STATUS_TRANSITIONS`, `insurance.INSURANCE_REPAIR_AUTH_STATUS_TRANSITIONS`, `insurance.INSURANCE_SUPPLEMENT_STATUS_TRANSITIONS`, `invoice.INVOICE_STATUS_TRANSITIONS`, `invoice.INVOICE_ZATCA_TRANSITIONS`, `job-part-request.JOB_PART_REQUEST_STATUS_TRANSITIONS`, `job-timer.JOB_TIMER_STATUS_TRANSITIONS`, `jobCard.JOB_STATUS_TRANSITIONS`, `jobCard.JOB_STAGE_TRANSITIONS`, `jobCard.JOB_ASSIGNMENT_STATUS_TRANSITIONS`, `ledger.FISCAL_PERIOD_STATUS_TRANSITIONS`, `loan.LOAN_CONTRACT_STATUS_TRANSITIONS`, `loan.LOAN_REPAYMENT_STATUS_TRANSITIONS`, `organization.ORGANIZATION_STATUS_TRANSITIONS`, `partWarranty.PART_WARRANTY_STATUS_TRANSITIONS`, `partWarranty.PART_WARRANTY_CLAIM_TRANSITIONS`, `parts-network.PARTS_NETWORK_MEMBER_STATUS_TRANSITIONS`, `parts-network.PARTS_NETWORK_REQUEST_STATUS_TRANSITIONS`, `parts-network.PARTS_NETWORK_QUOTATION_STATUS_TRANSITIONS`, `parts-network.PARTS_NETWORK_ORDER_STATUS_TRANSITIONS`, `payment-token.PAYMENT_TOKEN_STATUS_TRANSITIONS`, `pdpl.DATA_SUBJECT_REQUEST_STATUS_TRANSITIONS`, `procurement.SUPPLIER_STATUS_TRANSITIONS`, `procurement.REQUISITION_STATUS_TRANSITIONS`, `procurement.PURCHASE_ORDER_STATUS_TRANSITIONS`, `promotion.DISCOUNT_CODE_STATUS_TRANSITIONS`, `registration.VERIFICATION_STATUS_TRANSITIONS`, `reorder.REORDER_RULE_TRANSITIONS`, `repair-case.REPAIR_CASE_STAGE_TRANSITIONS`, `service-reminder.SERVICE_REMINDER_STATUS_TRANSITIONS`, `staff.PERFORMANCE_REVIEW_STATUS_TRANSITIONS`, `subscription.SUBSCRIPTION_REQUEST_STATUS_TRANSITIONS`, `supplierBill.SUPPLIER_BILL_STATUS_TRANSITIONS`, `time-clock.TIME_CLOCK_STATUS_TRANSITIONS`, `towing.TOW_TRANSITIONS`, `training.TRAINING_COURSE_STATUS_TRANSITIONS`, `training.TRAINING_ENROLMENT_STATUS_TRANSITIONS`, `vehicle.VEHICLE_STATUS_TRANSITIONS`, `warehouse.WAREHOUSE_ZONE_STATUS_TRANSITIONS`, `warranty.WARRANTY_STATUS_TRANSITIONS`, `workflow.WORKFLOW_TRANSITIONS`, `workshop-floor.RECEPTION_QUEUE_TRANSITIONS`, `workshop-ops.STORED_ITEM_STATUS_TRANSITIONS`, `workshop-ops.LOANER_AGREEMENT_STATUS_TRANSITIONS`, `workshop-tool.TOOL_STATUS_TRANSITIONS`, `workshop-tool.TOOL_REQUEST_STATUS_TRANSITIONS`, `zatca-admin.ZATCA_UNIT_STATUS_TRANSITIONS`, `zatca-admin.ZATCA_SUBMISSION_STATUS_TRANSITIONS` have transition tables that a guard enforces. The other 42 lifecycles declare a state enum only; their legal moves are whatever the route handlers check. Those are listed individually in `docs/12_UML_BPMN_MODELS/STATE_MACHINES.md`.
 
 ### 3. Authenticated endpoints and their stated gates
 
-**8 state no gate this parser can find** — each needs a human to confirm whether it is deliberate.
+**0 state no gate this parser can find** — each needs a human to confirm whether it is deliberate.
+
+_None._
+
+**28 are deliberate self-service**: non-public routes of the auth plane, which act on the caller's own session or account (profile, password, sessions, role switch) and are gated by holding that session rather than by a module grant.
 
 | Method | Path | Declared in |
 | --- | --- | --- |
@@ -66,34 +70,43 @@ Marking documents VERIFIED because a generator wrote them is precisely the self-
 | DELETE | `/api/v1/auth/biometric/credentials/:id` | `server/src/auth/factor-routes.ts` |
 | POST | `/api/v1/auth/biometric/enrol/verify` | `server/src/auth/factor-routes.ts` |
 | POST | `/api/v1/auth/biometric/punch-challenge` | `server/src/auth/factor-routes.ts` |
-
-**8 are deliberate self-service**: non-public routes of the auth plane, which act on the caller's own session or account (profile, password, sessions, role switch) and are gated by holding that session rather than by a module grant.
-
-| Method | Path | Declared in |
-| --- | --- | --- |
 | POST | `/api/v1/auth/change-password` | `server/src/auth/routes.ts` |
+| DELETE | `/api/v1/auth/customer/pin` | `server/src/auth/customer-pin-routes.ts` |
+| GET | `/api/v1/auth/customer/pin` | `server/src/auth/customer-pin-routes.ts` |
+| PUT | `/api/v1/auth/customer/pin` | `server/src/auth/customer-pin-routes.ts` |
+| GET | `/api/v1/auth/customer/pin/devices` | `server/src/auth/customer-pin-routes.ts` |
+| POST | `/api/v1/auth/customer/pin/devices` | `server/src/auth/customer-pin-routes.ts` |
+| DELETE | `/api/v1/auth/customer/pin/devices/:id` | `server/src/auth/customer-pin-routes.ts` |
+| POST | `/api/v1/auth/customer/pin/request-otp` | `server/src/auth/customer-pin-routes.ts` |
 | POST | `/api/v1/auth/delete-account` | `server/src/auth/routes.ts` |
+| POST | `/api/v1/auth/impersonation/end` | `server/src/routes/platform-impersonation.ts` |
 | GET | `/api/v1/auth/me` | `server/src/auth/routes.ts` |
 | PATCH | `/api/v1/auth/me` | `server/src/auth/routes.ts` |
 | GET | `/api/v1/auth/sessions` | `server/src/auth/routes.ts` |
 | DELETE | `/api/v1/auth/sessions/:id` | `server/src/auth/routes.ts` |
 | POST | `/api/v1/auth/sessions/revoke-all` | `server/src/auth/routes.ts` |
+| GET | `/api/v1/auth/sign-in-number` | `server/src/auth/sign-in-number-routes.ts` |
+| POST | `/api/v1/auth/sign-in-number/confirm` | `server/src/auth/sign-in-number-routes.ts` |
+| POST | `/api/v1/auth/sign-in-number/remove` | `server/src/auth/sign-in-number-routes.ts` |
+| POST | `/api/v1/auth/sign-in-number/request-code` | `server/src/auth/sign-in-number-routes.ts` |
 | POST | `/api/v1/auth/switch-role` | `server/src/auth/routes.ts` |
 
-**34 are tenant- or session-scoped rather than grant-gated**: they open no module gate but run inside `withTenant`, so row-level security narrows every row to the caller's organization (the shell reads: `/organization`, the feature-flag read, the push-token devices); a scope refusal names its audience (`org-settings/effective`); the impersonation banner's end route is gated by the session token naming the impersonation it runs under; and one helper (`assertOwnBranch`, named per row in the parser output) carries a local gate whose module is not statically resolvable.
+**36 are tenant- or session-scoped rather than grant-gated**: they open no module gate but run inside `withTenant`, so row-level security narrows every row to the caller's organization (the shell reads: `/organization`, the feature-flag read, the push-token devices); a scope refusal names its audience (`org-settings/effective`); the impersonation banner's end route is gated by the session token naming the impersonation it runs under; and one helper (`assertOwnBranch`, named per row in the parser output) carries a local gate whose module is not statically resolvable.
 
 | Method | Path | Declared in |
 | --- | --- | --- |
 | POST | `/api/v1/auth/impersonation/end` | `server/src/routes/platform-impersonation.ts` |
 | POST | `/api/v1/bank-statements/import` | `server/src/routes/bank.ts` |
-| GET | `/api/v1/branded-documents` | `server/src/routes/branded-documents.ts` |
 | DELETE | `/api/v1/devices/push-token` | `server/src/routes/push.ts` |
 | POST | `/api/v1/devices/push-token` | `server/src/routes/push.ts` |
 | GET | `/api/v1/devices/push-tokens` | `server/src/routes/push.ts` |
+| POST | `/api/v1/estimates/:id/passkey-sign` | `server/src/routes/estimate-signing.ts` |
+| POST | `/api/v1/estimates/:id/passkey-sign/options` | `server/src/routes/estimate-signing.ts` |
+| POST | `/api/v1/estimates/:id/sign-with-pin` | `server/src/routes/estimate-signing.ts` |
 | GET | `/api/v1/feature-flags` | `server/src/routes/feature-flags.ts` |
+| POST | `/api/v1/jobs/:id/cancel` | `server/src/routes/workshop.ts` |
 | GET | `/api/v1/notification-preferences` | `server/src/routes/push.ts` |
 | PUT | `/api/v1/notification-preferences/:category` | `server/src/routes/push.ts` |
-| DELETE | `/api/v1/org-decisions/:key` | `server/src/routes/org-decisions.ts` |
 | GET | `/api/v1/org-settings/effective` | `server/src/routes/org-settings.ts` |
 | GET | `/api/v1/organization` | `server/src/routes/organization.ts` |
 | GET | `/api/v1/portal/fleet/approvals` | `server/src/routes/fleet-flow.ts` |
@@ -121,13 +134,13 @@ Marking documents VERIFIED because a generator wrote them is precisely the self-
 
 The named helper guards (`requirePlatformOperator`, `requireAnyPermission`, `requireStaticPermission`, `requirePersona`, `requireImpersonationOperator`, the customer-app helpers, `refuseNonStaff`, the file-local guard wrappers with their resolvable grants, the provider webhooks' HMAC signatures) are recognised and excluded from the first table, so each row there states no gate this parser can find in the handler. An endpoint may still guard through a mechanism the parser does not follow; each needs a human to confirm whether it is deliberate.
 
-### 4. 198 endpoints have no test matched to them
+### 4. 6 endpoints have no test matched to them
 
 Matching is by normalised path — parameters and literal ids wildcarded — and by HTTP method where the spec states one. A test that reaches an endpoint through a golden path or a wrapper that hides the path still does not match, so the number over-reports and is still the right one to drive down.
 
-### 5. 125 of 486 screens are not wired to the live API
+### 5. 121 of 490 screens are not wired to the live API
 
-Measured per screen in `project-control/MASTER_REGISTRY.json` (the same run writes the `STATUS.json` rollup), not asserted here. Of those, 0 are product screens with no backend collection yet. They show an honest empty state naming the missing collection (NO_BACKEND, BLK-013). 8 still render design fixtures (MOCK_ONLY, BLK-004). The other 117 are unwired by design: 58 content-only screens (auth, public, static RBAC matrix, identity and native-build pages with no collection to read), 28 reference-only and 31 waiting on an external service. 482 of 486 have a content assertion.
+Measured per screen in `project-control/MASTER_REGISTRY.json` (the same run writes the `STATUS.json` rollup), not asserted here. Of those, 1 are product screens with no backend collection yet. They show an honest empty state naming the missing collection (NO_BACKEND, BLK-013). 8 still render design fixtures (MOCK_ONLY, BLK-004). The other 112 are unwired by design: 52 content-only screens (auth, public, static RBAC matrix, identity and native-build pages with no collection to read), 28 reference-only, 1 old addresses that redirect to another screen, and 31 waiting on an external service. 490 of 490 have a content assertion.
 
 ## Implementation findings surfaced by documenting the system
 
@@ -149,7 +162,7 @@ The four findings that shared one shape — **a rule exists, is tested, and does
 | DF-004 | Goods receipt does not move stock | Receiving now locks the part by SKU, raises on_hand and writes an inventory_movements row referencing the purchase order. The route header had recorded a deliberate decision not to do this, on the grounds that booking stock for the lines that resolve and silently skipping the rest would be half-wired — a fair objection. It is answered by making the skip loud rather than by leaving stock unmoved: every received line comes back as stocked, with the part and new on-hand, or notStocked, with the reason, in both the response and the audit row. |
 | DF-005 | The approval inbox carries estimates only | routes/approvals.ts carries four sources: estimates ('sent'), requisitions ('submitted'), purchase orders ('draft') and insurance claims ('submitted'/'under_review') — every document with a ceiling-gated approve endpoint behind it. Each source folds in only when the caller holds view on that source's own module, each row carries the caller's standing computed server-side, and each names the endpoint that decides it (approvePath / rejectPath), so a mixed queue cannot post a requisition to /estimates/:id/approve. A byKind roll-up sits beside byModule, because requisitions and purchase orders share the procurement module. The ApprovalInbox screen renders the mixed queue and actions each row against its own path. |
 | DF-006 | Bulk export is not audited | The export route writes an audit row with action 'export', inside the same transaction that gathered the rows, so there is no state in which the data left and the record of it did not. It records the actor, the collection, the row count that actually left, the total in scope, whether the egress cap truncated it, and the narrowing (q, sort, filter, includeDeleted) — because which rows left is as much the question as how many. entityId is null: an export acts on a set, not a record. A refused export writes nothing, which is correct — requirePermission throws before the transaction opens and nothing was disclosed. |
-| DF-007 | The document chain is broken at three joins | All three joins are endpoints, and migration 0016 adds the columns they write. POST /estimates/:id/invoice raises a draft invoice from an approved estimate, copying the lines from the database rather than the request, recomputing the totals with the same function the estimate used and refusing when they no longer match what was approved; invoices.estimate_id carries a partial unique index, so one estimate bills once even under a race. POST /estimates/:id/verify-approval-otp now writes the verified signature back to the estimate (customer_signed_at, channel, challenge id). POST /appointments/:id/job-card opens a job card from a kept appointment, copying the customer, vehicle and booked technician across and closing the booking out; job_cards.appointment_id carries the same kind of partial unique index. |
+| DF-007 | The document chain is broken at three joins | All three joins are endpoints, and migration 0016 adds the columns they write. POST /estimates/:id/invoice raises a draft invoice from an approved estimate, copying the lines from the database rather than the request, recomputing the totals with the same function the estimate used and refusing when they no longer match what was approved; invoices.estimate_id carries a partial unique index, so one estimate bills once even under a race. POST /estimates/:id/customer-sign writes the customer's signature back to the estimate (customer_signed_at, channel, challenge id) and keeps what they signed in approval_evidence; it takes the signature and a code verified by POST /estimates/:id/verify-approval-otp together, and a code on its own signs nothing. POST /appointments/:id/job-card opens a job card from a kept appointment, copying the customer, vehicle and booked technician across and closing the booking out; job_cards.appointment_id carries the same kind of partial unique index. |
 | DF-008 | The API registry under-reported the surface by 69 endpoints | Fixed. Recorded because it is the failure mode this toolchain exists to prevent, and because it shows the limit of the approach: a parser reports what it can match, and what it cannot match is invisible rather than flagged. The Mermaid, capability-coverage and schema-completeness checks in docs:check exist for that reason. |
 
 One of them is closed only in part, and says so rather than reading as finished:
@@ -162,23 +175,22 @@ One of them is closed only in part, and says so rather than reading as finished:
 
 ## The canonical registers disagree with each other
 
-The registries under `project-control/` are each generated at their own time by their own tooling, and nothing makes them agree. The newest is `BLOCKERS.json` at 2026-11-29; 6 registers are at least 3 days behind it.
+The registries under `project-control/` are each generated at their own time by their own tooling, and nothing makes them agree. The newest is `BLOCKERS.json` at 2026-12-29; 5 registers are at least 3 days behind it.
 
 | Register | Generated | Days behind the newest |
 | --- | --- | --- |
-| `project-control/FINDINGS.json` | 2026-09-22 | 68 |
-| `project-control/DEPENDENCIES.json` | 2026-09-25 | 65 |
-| `project-control/BASELINE.json` | 2026-09-26 | 64 |
-| `project-control/RISK_REGISTER.json` | 2026-10-05 | 55 |
-| `project-control/GOLDEN_PATHS.json` | 2026-11-21 | 8 |
-| `project-control/RELEASE_GATES.json` | 2026-11-21 | 8 |
+| `project-control/FINDINGS.json` | 2026-09-22 | 98 |
+| `project-control/DEPENDENCIES.json` | 2026-09-25 | 95 |
+| `project-control/BASELINE.json` | 2026-09-26 | 94 |
+| `project-control/GOLDEN_PATHS.json` | 2026-12-22 | 7 |
+| `project-control/RELEASE_GATES.json` | 2026-12-22 | 7 |
 
 Staleness alone would be tolerable. These are direct contradictions — one register quoting another's numbers from an earlier state, and reading as authoritative while disagreeing with the register it cites:
 
 | Claim | Current reality |
 | --- | --- |
-| RELEASE_GATES.json gate RB-01 quotes 0 open blockers | BLOCKERS.json currently holds 3 |
-| RELEASE_GATES.json gate RB-02 quotes 0 open blockers | BLOCKERS.json currently holds 3 |
+| RELEASE_GATES.json gate RB-01 quotes 0 open blockers | BLOCKERS.json currently holds 2 |
+| RELEASE_GATES.json gate RB-02 quotes 0 open blockers | BLOCKERS.json currently holds 2 |
 
 A contradiction between two canonical registers is worse than a single stale document, because it carries the authority of two sources. It is reported rather than resolved here: picking a winner would hide the disagreement, which is the fact a reader most needs. Regenerating the stale registers is the fix, and it belongs to their owners rather than to the documentation toolchain.
 
@@ -196,22 +208,19 @@ Market sizing, competitor positioning, pricing and financial projections are bus
 
 ZATCA, VAT and privacy material states *system requirements* — what the software does and must do. Where the question is whether that satisfies a legal obligation, it is marked `LEGAL_REVIEW_REQUIRED` rather than answered.
 
-### 119 documents are thin
+### 116 documents are thin
 
 Under 1.2 kB: a heading and a sentence or two. Some are legitimately short (an index, an ADR with a one-line decision); others are placeholders. They are listed so the difference can be judged rather than assumed.
 
 | Document | Bytes |
 | --- | --- |
 | `docs/15_C4_ARCHITECTURE_DIAGRAMS/README.md` | 1093 |
-| `docs/17_API_INTEGRATION/endpoints/-dynamic-MODULE-FOR-KIND-input-kind-.md` | 1032 |
 | `docs/17_API_INTEGRATION/endpoints/audit.md` | 998 |
-| `docs/17_API_INTEGRATION/endpoints/def-module.md` | 820 |
-| `docs/17_API_INTEGRATION/endpoints/module.md` | 956 |
 | `docs/17_API_INTEGRATION/endpoints/portalsupplier.md` | 826 |
-| `docs/17_API_INTEGRATION/endpoints/spec-module.md` | 821 |
+| `docs/17_API_INTEGRATION/endpoints/signonbehalf.md` | 837 |
 | `docs/17_API_INTEGRATION/endpoints/superadmin.md` | 923 |
 | `docs/32_METRICS_KPI_REPORTING/README.md` | 1190 |
-| `docs/33_MASTER_DIAGRAM_LIBRARY/ERD/INVENTORY_ERD.md` | 1017 |
+| `docs/33_MASTER_DIAGRAM_LIBRARY/ERD/INVENTORY_ERD.md` | 1020 |
 | `docs/project-management/pmp/New folder/00_GOVERNANCE/DECISION_AUTHORITY.md` | 836 |
 | `docs/project-management/pmp/New folder/00_GOVERNANCE/GOVERNANCE_MODEL.md` | 805 |
 | `docs/project-management/pmp/New folder/00_GOVERNANCE/SUCCESS_CRITERIA.md` | 1100 |
@@ -252,8 +261,11 @@ Under 1.2 kB: a heading and a sentence or two. Some are legitimately short (an i
 | `docs/project-management/pmp/New folder/04_WORKSTREAMS/WEBSITE.md` | 751 |
 | `docs/project-management/pmp/New folder/04_WORKSTREAMS/WORKSHOP_MINI_ERP.md` | 857 |
 | `docs/project-management/pmp/New folder/05_TASK_MANAGEMENT/ACTIVE_TASKS.md` | 399 |
+| `docs/project-management/pmp/New folder/05_TASK_MANAGEMENT/BLOCKED_TASKS.md` | 439 |
+| `docs/project-management/pmp/New folder/05_TASK_MANAGEMENT/COMPLETED_TASKS.md` | 404 |
+| `docs/project-management/pmp/New folder/05_TASK_MANAGEMENT/MASTER_TASK_REGISTER.md` | 460 |
 
-_…and 69 more, in `DOCUMENTATION_REGISTRY.json` where `substantive` is false._
+_…and 66 more, in `DOCUMENTATION_REGISTRY.json` where `substantive` is false._
 
 ## Missing required documents
 
@@ -262,9 +274,9 @@ _None — every required document is present._
 ## Recommended next actions, in order
 
 1. **Establish a requirements baseline.** Everything else in this set traces to the implementation; nothing traces to a stated business need. This is the largest structural gap.
-2. **Declare transition tables for the remaining 57 lifecycles**, or document in each domain document where the transition is guarded. An invoice or a purchase order moving between states unguarded is a financial-control gap, not a documentation one.
-3. **Confirm the 50 endpoints with no stated guard.** Each is either guarded through a helper (fix the documentation) or genuinely open (fix the code).
-4. **Drive the 198 test-unmatched endpoints down**, starting with the write endpoints that move money or stock.
+2. **Declare transition tables for the remaining 42 lifecycles**, or document in each domain document where the transition is guarded. An invoice or a purchase order moving between states unguarded is a financial-control gap, not a documentation one.
+3. **Confirm the 63 endpoints with no stated guard.** Each is either guarded through a helper (fix the documentation) or genuinely open (fix the code).
+4. **Drive the 6 test-unmatched endpoints down**, starting with the write endpoints that move money or stock.
 5. **Decide the foreign-key position explicitly.** Either add constraints or record an ADR saying integrity is the application's job and why.
-6. **Connect the remaining 8 product screens to the API** (0 with no backend collection, 8 still on design fixtures). This is the bulk of the product work still outstanding. The other 117 unwired screens read no collection by design.
+6. **Connect the remaining 9 product screens to the API** (1 with no backend collection, 8 still on design fixtures). This is the bulk of the product work still outstanding. The other 112 unwired screens read no collection by design.
 7. **Complete the documentation migration** in `DOCUMENTATION_MIGRATION_MANIFEST.md`, one section per change so each move is reviewable.

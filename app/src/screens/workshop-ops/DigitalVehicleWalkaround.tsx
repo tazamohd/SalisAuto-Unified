@@ -14,6 +14,7 @@ import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { AbsentNote, JobSelect, KpiGrid, Labeled, OpsPage, Section, ServerTotalsNote, VehicleSelect, useOpsAction, when } from './OpsKit'
 import { PhotoGrid } from './PhotoGrid'
+import { DAMAGE, DAMAGE_LABEL, ZONES, ZONE_LABEL } from './damage'
 import { fuelLabel, liveOnly, opsApi } from './ops-api'
 import { useWalkaroundSummary } from './useWorkshopOps'
 
@@ -29,29 +30,6 @@ import { useWalkaroundSummary } from './useWorkshopOps'
  *  neither is shown as a zero. */
 type Walkaround = RowOf<'vehicleWalkarounds'>
 
-const ZONES = ['front', 'rear', 'left', 'right', 'roof', 'bonnet', 'boot', 'windscreen', 'wheels', 'interior'] as const
-const ZONE_LABEL: Record<string, string> = {
-  front: 'Front',
-  rear: 'Rear',
-  left: 'Left side',
-  right: 'Right side',
-  roof: 'Roof',
-  bonnet: 'Bonnet',
-  boot: 'Boot',
-  windscreen: 'Windscreen',
-  wheels: 'Wheels',
-  interior: 'Interior',
-}
-const DAMAGE = ['scratch', 'dent', 'crack', 'chip', 'scuff', 'missing', 'other'] as const
-const DAMAGE_LABEL: Record<string, string> = {
-  scratch: 'Scratch',
-  dent: 'Dent',
-  crack: 'Crack',
-  chip: 'Chip',
-  scuff: 'Scuff',
-  missing: 'Missing part',
-  other: 'Other',
-}
 const KIND_LABEL: Record<string, string> = { checkin: 'Check-In', checkout: 'Check-Out' }
 
 interface Draft {

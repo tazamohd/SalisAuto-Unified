@@ -1,6 +1,7 @@
 import { useMemo, useState, type ReactNode } from 'react'
 import { useSearchParams } from 'react-router'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { isVatNumber, normalizeVatNumber } from '@contract/primitives'
 import { Alert } from '@/components/ui/Alert'
 import { NotAvailable } from '@/components/shell/NotAvailable'
 import { Button } from '@/components/ui/Button'
@@ -32,11 +33,14 @@ import {
   type SupplierBillStatus,
 } from '@/data/repository'
 import { actionFailureMessage, isRefusal, newIdempotencyKey, payables } from './payables-api'
+import { billActions, blockReason } from './supplier-bill-actions'
 import { AccountingMenu } from './AccountingMenu'
 import { AgingPanel } from './AgingPanel'
 import { VendorBillView } from './VendorBillView'
-import { PaymentRunSummary, SupplierBillCard, SupplierCreditPanel, isOpenBill } from './supplier-bills-board'
+import { PaymentRunSummary, SupplierBillCard, SupplierBillRowActions, SupplierCreditPanel, isOpenBill } from './supplier-bills-board'
+import { defaultInputVat, halalasToInput, zeroVatWarning } from './supplier-bill-vat'
 import { useMobileAppBar } from '@/components/shell/MobileAppBar'
+import { bilingualReason } from '@/lib/refusal-text'
 
 /* Design: project/workshop-flow/SupplierBills.dc.html (and .Mobile) — the list
  * is the board's bill cards, payment-run sum and credit-note panel
@@ -148,13 +152,12 @@ export function AccountsPayable() {
   useMobileAppBar({ title: t('Accounts Payable') })
   /* Action-level RBAC (S3-3): the matrix's half of the check, beside the
    * server-reported authority. Recording a bill is `accounting:c`; posting,
-   * paying and voiding are edits of the bill's lifecycle (`accounting:e`) —
-   * the same module the screen is mapped to. A control the role lacks is
-   * hidden, not disabled; the authority/ceiling logic still disables what the
-   * server's standing refuses. Both halves must hold. */
+   * paying and voiding each have the server's own gate (`billActions`). A
+   * control the role lacks is hidden, not disabled; what the server would
+   * refuse on this one bill is disabled, with the reason. Both halves must
+   * hold. */
   const { can } = useSession()
   const mayCreate = can('accounting', 'c')
-  const mayEdit = can('accounting', 'e')
   const isMobile = useIsMobile()
   /* A card opens the bill itself — its invoice lines, the journal items it
    * posted and the order behind it. The bill's own code is the link, because
@@ -188,62 +191,7 @@ export function AccountsPayable() {
   const asOf = summary.data?.asOf
   const liveNote = t("Recording a bill needs the workshop's server, which this build is not connected to.")
 
-  const withinCeiling = (bill: SupplierBillRow) => ceiling === null || bill.grossHalalas <= ceiling
   const ceilingNote = ceiling === null ? '' : `${t('Above your approval ceiling of')} ${sar(ceiling)} — ${t('escalate')}`
-
-  function rowActions(bill: SupplierBillRow): ReactNode {
-    if (!isLive || !authority || !mayEdit) return null
-    const buttons: ReactNode[] = []
-    if (bill.status === 'draft') {
-      const canPost = authority.canPost && withinCeiling(bill)
-      buttons.push(
-        <Button
-          key="post"
-          size="sm"
-          type="button"
-          onClick={() => setDialog({ kind: 'post', bill })}
-          disabled={!canPost}
-          title={canPost ? undefined : authority.canPost ? ceilingNote : t('Your role cannot post bills')}
-          aria-label={`${t('Post')} ${bill.code}`}
-        >
-          {t('Post')}
-        </Button>,
-      )
-    }
-    if (isOpen(bill)) {
-      buttons.push(
-        <Button
-          key="pay"
-          size="sm"
-          type="button"
-          onClick={() => setDialog({ kind: 'pay', bill })}
-          disabled={!authority.canPay}
-          title={authority.canPay ? undefined : t('Your role cannot pay bills')}
-          aria-label={`${t('Record payment')} ${bill.code}`}
-        >
-          {t('Record payment')}
-        </Button>,
-      )
-    }
-    if (bill.status === 'draft' || bill.status === 'posted') {
-      const mayVoid = bill.status === 'draft' ? authority.canEdit : authority.canPost && withinCeiling(bill)
-      buttons.push(
-        <Button
-          key="void"
-          size="sm"
-          type="button"
-          variant="outline"
-          onClick={() => setDialog({ kind: 'void', bill })}
-          disabled={!mayVoid}
-          title={mayVoid ? undefined : t('Your role cannot void this bill')}
-          aria-label={`${t('Void')} ${bill.code}`}
-        >
-          {t('Void')}
-        </Button>,
-      )
-    }
-    return buttons.length ? <div className="flex flex-wrap justify-end gap-1.5">{buttons}</div> : null
-  }
 
   const header = isMobile ? (
     <MobilePageHeader icon="ArrowUpRight" title={t('Accounts Payable')} subtitle={t('Accounting')} />
@@ -269,6 +217,8 @@ export function AccountsPayable() {
         <VendorBillView
           billRef={billRef}
           summary={summary.data}
+          summaryError={summary.error}
+          onRetrySummary={() => void summary.refetch()}
           listHref={LIST_ROUTE}
           actions={{
             onPost: (bill) => setDialog({ kind: 'post', bill }),
@@ -331,13 +281,26 @@ export function AccountsPayable() {
                 size="sm"
                 onClick={() => setDialog({ kind: 'create' })}
                 disabled={!canCreate}
-                title={canCreate ? undefined : isLive ? t('Your role cannot record bills') : liveNote}
+                title={
+                  canCreate
+                    ? undefined
+                    : !isLive
+                      ? liveNote
+                      : authority
+                        ? t('Your role cannot record bills')
+                        : t(summary.isError ? 'What you can do here could not be checked. Try again.' : 'Checking what you can do here...')
+                }
               >
                 <Icon name="Plus" size={14} />
                 {t('New bill')}
               </Button>
             ) : null}
           </div>
+
+          {/* True of every open bill alike, so it is said once, not per card. */}
+          {rows.some((bill) => billActions({ bill, can, authority }).pay?.block === 'impersonating') ? (
+            <Alert variant="info">{blockReason('impersonating', { t, role: '', ceilingNote })}</Alert>
+          ) : null}
 
           {/* SupplierBills.dc.html's first region is «Bills due». Without the
               server it keeps that heading and says, in user words, that the
@@ -381,7 +344,17 @@ export function AccountsPayable() {
                   openHref={`/supplier-bill-detail?id=${encodeURIComponent(bill.code)}`}
                   ceiling={ceiling}
                   ageLabel={asOf && isOpen(bill) ? t(BUCKET_LABEL[agingBucket(bill.dueDate, asOf)]) : null}
-                  actions={rowActions(bill)}
+                  actions={(overBilled) =>
+                    isLive && authority ? (
+                      <SupplierBillRowActions
+                        bill={bill}
+                        authority={authority}
+                        overBilled={overBilled}
+                        ceilingNote={ceilingNote}
+                        onAction={(kind) => setDialog({ kind, bill })}
+                      />
+                    ) : null
+                  }
                 />
               ))}
             </ul>
@@ -464,7 +437,7 @@ function SummaryPanel({ summary }: { summary: PayablesSummary }) {
  *  list and the summary and say so; on a refusal, keep the dialog open and show
  *  the server's sentence inline; on anything else, a toast. */
 function useActionOutcome(onClose: () => void) {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const toast = useToast()
   const client = useQueryClient()
   const [refusal, setRefusal] = useState<string | null>(null)
@@ -485,7 +458,7 @@ function useActionOutcome(onClose: () => void) {
       onClose()
     },
     failed(cause: unknown, title: string) {
-      const message = actionFailureMessage(cause, t('Something went wrong. Nothing was saved.'))
+      const message = bilingualReason(cause, rtl) ?? actionFailureMessage(cause, t('Something went wrong. Nothing was saved.'))
       if (isRefusal(cause)) {
         setRefusal(message)
         return
@@ -537,7 +510,11 @@ function NewBillDialog({ onClose }: { onClose: () => void }) {
   const [billDate, setBillDate] = useState(today())
   const [dueDate, setDueDate] = useState(today())
   const [net, setNet] = useState('')
+  /* What the user typed into the VAT field, and whether they have. Until
+   * they have, the field offers the default (RAC9) and follows the net, the
+   * VAT number and the linked order; once they have, theirs is the figure. */
   const [vat, setVat] = useState('')
+  const [vatTyped, setVatTyped] = useState(false)
   const [vatNumber, setVatNumber] = useState('')
   const [purchaseOrderId, setPurchaseOrderId] = useState('')
   const [account, setAccount] = useState('6000')
@@ -556,8 +533,16 @@ function NewBillDialog({ onClose }: { onClose: () => void }) {
   }, [accounts.data])
 
   const netHalalas = net.trim() ? toHalalas(net) : 0
-  const vatHalalas = vat.trim() ? toHalalas(vat) : 0
-  const needsVatNumber = vatHalalas > 0 && !/^3\d{13}3$/.test(vatNumber.trim())
+  const linkedOrder = receivedOrders.find((o) => o._id === purchaseOrderId)
+  const vatFigures = {
+    netHalalas,
+    vatNumber: vatNumber.trim(),
+    order: linkedOrder ? { subtotalHalalas: linkedOrder.subtotalHalalas, taxHalalas: linkedOrder.taxHalalas } : null,
+  }
+  const vatDefault = defaultInputVat(vatFigures)
+  const vatHalalas = vatTyped ? (vat.trim() ? toHalalas(vat) : 0) : vatDefault.halalas
+  const vatWarning = zeroVatWarning({ ...vatFigures, vatHalalas })
+  const needsVatNumber = vatHalalas > 0 && !isVatNumber(vatNumber)
   const valid =
     Boolean(supplierId) &&
     number.trim().length > 0 &&
@@ -583,7 +568,7 @@ function NewBillDialog({ onClose }: { onClose: () => void }) {
           dueDate,
           netHalalas,
           vatHalalas,
-          ...(vatNumber.trim() ? { supplierVatNumber: vatNumber.trim() } : {}),
+          ...(vatNumber.trim() ? { supplierVatNumber: normalizeVatNumber(vatNumber) ?? vatNumber.trim() } : {}),
           ...(purchaseOrderId ? { purchaseOrderId } : {}),
           expenseAccountCode: account,
           ...(notes.trim() ? { notes: notes.trim() } : {}),
@@ -662,9 +647,46 @@ function NewBillDialog({ onClose }: { onClose: () => void }) {
           <Input id="bill-net" inputSize="md" inputMode="decimal" dir="ltr" value={net} placeholder="0.00" disabled={busy} onChange={(e) => setNet(e.target.value)} />
         </Field>
         <Field id="bill-vat" label={t('VAT (SAR)')}>
-          <Input id="bill-vat" inputSize="md" inputMode="decimal" dir="ltr" value={vat} placeholder="0.00" disabled={busy} onChange={(e) => setVat(e.target.value)} />
+          <Input
+            id="bill-vat"
+            inputSize="md"
+            inputMode="decimal"
+            dir="ltr"
+            value={vatTyped ? vat : halalasToInput(vatDefault.halalas)}
+            placeholder="0.00"
+            disabled={busy}
+            onChange={(e) => {
+              setVatTyped(true)
+              setVat(e.target.value)
+            }}
+          />
+          {!vatTyped && vatDefault.basis === 'purchase order' ? (
+            <span className="text-[11px] text-muted">{t('Carried from the purchase order’s VAT. Confirm it against the supplier’s tax invoice.')}</span>
+          ) : null}
+          {!vatTyped && vatDefault.basis === 'standard rate' ? (
+            <span className="text-[11px] text-muted">{t('The standard 15% of the net. Confirm it against the supplier’s tax invoice.')}</span>
+          ) : null}
         </Field>
       </div>
+      {/* A bill with a net and no VAT claims nothing back. Right for an
+          exempt supply, wrong for most — so it is said, with the likelier
+          cause, and never blocked: the tax invoice in hand has the last word. */}
+      {vatWarning ? (
+        <div
+          role="status"
+          className="flex items-start gap-2 rounded border border-salis-orange/30 bg-salis-orange/[.06] px-3 py-2 text-[12px] text-body"
+        >
+          <Icon name="AlertTriangle" size={15} className="flex-shrink-0 text-salis-orange-ink" />
+          <div className="min-w-0">
+            <p className="m-0 font-semibold">{t('Input VAT is zero: nothing on this bill will be claimed back.')}</p>
+            <p className="m-0 mt-0.5 text-muted">
+              {vatWarning === 'no vat number'
+                ? t('The supplier’s VAT number is missing, so the standard 15% was not filled in. Add it if the tax invoice carries VAT — input tax is claimable only against a valid tax invoice.')
+                : t('The bill carries no VAT. Leave it at zero only if the supplier’s tax invoice charges none.')}
+            </p>
+          </div>
+        </div>
+      ) : null}
       <Field id="bill-vat-number" label={t('Supplier VAT number')}>
         <Input
           id="bill-vat-number"
@@ -775,7 +797,13 @@ function PayDialog({ bill, ceiling, onClose }: { bill: SupplierBillRow; ceiling:
   const [busy, setBusy] = useState(false)
 
   const amountHalalas = toHalalas(amount)
-  const amountValid = Number.isInteger(amountHalalas) && amountHalalas > 0 && amountHalalas <= bill.balanceHalalas
+  const amountProblem =
+    !Number.isInteger(amountHalalas) || amountHalalas <= 0
+      ? 'A payment must be greater than zero.'
+      : amountHalalas > bill.balanceHalalas
+        ? 'A payment cannot exceed the outstanding balance.'
+        : null
+  const amountValid = amountProblem === null
   /* ── a6-defects/minors: paid on, between the bill date and today ── */
   const maxPaidOn = today()
   const dateProblem = paidOnProblem(paidOn, bill.billDate, maxPaidOn)
@@ -836,7 +864,12 @@ function PayDialog({ bill, ceiling, onClose }: { bill: SupplierBillRow; ceiling:
         </Alert>
       ) : null}
       <Field id="pay-amount" label={t('Amount (SAR)')}>
-        <Input id="pay-amount" inputSize="md" inputMode="decimal" dir="ltr" value={amount} invalid={!amountValid} disabled={busy} onChange={(e) => setAmount(e.target.value)} />
+        <Input id="pay-amount" inputSize="md" inputMode="decimal" dir="ltr" value={amount} invalid={!amountValid} aria-describedby={amountProblem ? 'pay-amount-error' : undefined} disabled={busy} onChange={(e) => setAmount(e.target.value)} />
+        {amountProblem ? (
+          <p id="pay-amount-error" role="alert" className="text-[11px] text-salis-orange-ink">
+            {t(amountProblem)}
+          </p>
+        ) : null}
       </Field>
       <Field id="pay-method" label={t('Payment method')}>
         <Select id="pay-method" value={method} disabled={busy} onChange={(e) => setMethod(e.target.value)} className={SELECT_CLASS}>

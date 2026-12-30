@@ -489,7 +489,10 @@ export async function confirmAction(
   })
   /* Outside the transaction: the refusal must be recorded even though the
    * request then fails. */
-  if (claimed.refused) throw forbidden('The assistant may not perform that action. Do it yourself in the app.')
+  if (claimed.refused) throw forbidden({
+    en: 'The assistant may not perform that action. Do it yourself in the app.',
+    ar: 'لا يمكن للمساعد تنفيذ هذا الإجراء. نفّذه بنفسك في التطبيق.',
+  })
 
   const row = claimed.row
   const response = await caller.send(row.method as 'POST' | 'PUT' | 'PATCH', row.path, row.body, row.id)

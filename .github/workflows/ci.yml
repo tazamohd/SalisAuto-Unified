@@ -114,6 +114,12 @@ jobs:
       - name: UX ratchet
         run: npm run check-ux
 
+      # Layering: files outside src/data that call fetch() themselves, and
+      # shared code (components, lib, data) importing from screens, against
+      # app/scripts/layers-baseline.json. Each count may fall and never rise.
+      - name: Layer ratchet
+        run: npm run check-layers
+
       - name: Design tokens and brand palette
         run: npm run check-tokens
 
@@ -297,6 +303,18 @@ jobs:
           npm run audit-arabic
           npm run audit-arabic -- --mobile
 
+      # The same question backwards: what Arabic is on an *English* page? A
+      # hardcoded Arabic literal reads to an English reader exactly as a
+      # hardcoded English one reads to an Arabic reader. Text that is foreign
+      # on purpose — a language switcher, a bilingual pairing, a Hijri date —
+      # declares itself with `lang` and is exempt; anything else is a leak.
+      # Gated beside the Arabic direction so the two cannot drift apart.
+      # See docs/I18N_RTL.md.
+      - name: English — every route rendered in English, desktop and mobile
+        run: |
+          npm run audit-arabic -- --lang en
+          npm run audit-arabic -- --lang en --mobile
+
   golden:
     name: Golden paths
     runs-on: ubuntu-latest
@@ -447,6 +465,26 @@ jobs:
       - name: Point API_LOG_PATH at the API log
         run: echo "API_LOG_PATH=$RUNNER_TEMP/api.log" >> "$GITHUB_ENV"
 
+      # e2e/live/two-factor.spec.ts enrols an authenticator, and the API seals
+      # its secret with AUTH_ENCRYPTION_KEY: with no key every 2fa route
+      # answers 503 (server/src/auth/factor-routes.ts). The key is made here,
+      # 32 random bytes as 64 hex characters, lives for this run only and
+      # protects nothing but this job's throwaway database.
+      - name: Make a one-run encryption key for second factors
+        run: |
+          key="$(openssl rand -hex 32)"
+          echo "::add-mask::$key"
+          echo "AUTH_ENCRYPTION_KEY=$key" >> "$GITHUB_ENV"
+
+      # ZATCA Phase 2 (e2e/live/fi8-zatca-qr.spec.ts) seals each EGS unit's
+      # private key and CSID secrets with this 32-byte key. One run, one
+      # throwaway database: the key lives in GITHUB_ENV for this job only.
+      - name: Make a one-run ZATCA key-encryption key
+        run: |
+          key="$(openssl rand -base64 32)"
+          echo "::add-mask::$key"
+          echo "ZATCA_KEY_ENCRYPTION_KEY=$key" >> "$GITHUB_ENV"
+
       - uses: actions/checkout@v5
 
       - uses: actions/setup-node@v5
@@ -492,6 +530,35 @@ jobs:
           NODE_ENV: test
         run: npx tsx scripts/set-demo-passwords.ts
 
+      # The e2e organization the nine MVP-scenario specs sign in as: one
+      # made-up tenant with one e2e-*@salisauto.sa login per role, the
+      # customers/vehicles/parts/bays/services their scenarios key off, and
+      # one open job card. Idempotent (on conflict do update) and refuses
+      # production, like the seed steps above it; the existing demo tenant
+      # keeps running alongside it in the same database.
+      - name: Seed the e2e organization
+        working-directory: server
+        env:
+          NODE_ENV: test
+        run: npx tsx scripts/seed-e2e.ts
+
+      # FI8 (e2e/live/fi8-zatca-qr.spec.ts) onboards an EGS unit and clears a
+      # standard invoice against the repository's own Fatoora mock: a real HTTP
+      # server on 127.0.0.1:7443, never an external call. It must be listening
+      # before the API starts so ZATCA_MODE=mock has an authority to talk to.
+      - name: Start the Fatoora mock
+        working-directory: server
+        run: |
+          nohup npx tsx scripts/zatca-mock.ts > "$RUNNER_TEMP/zatca-mock.log" 2>&1 &
+          for i in $(seq 1 30); do
+            if grep -q 'Fatoora mock listening' "$RUNNER_TEMP/zatca-mock.log"; then
+              exit 0
+            fi
+            sleep 1
+          done
+          cat "$RUNNER_TEMP/zatca-mock.log"
+          exit 1
+
       # A background process outlives its step on the runner, the same pattern
       # the e2e job's preview relies on.
       - name: Start the API
@@ -510,6 +577,10 @@ jobs:
           # e2e/live/workshop-full-flow.spec.ts reads the customer's SMS code
           # from the same api.log.
           OTP_TRANSPORT: log
+          # Phase 2 against the local Fatoora mock started above; the key comes
+          # from the one-run key step earlier in this job.
+          ZATCA_MODE: mock
+          ZATCA_API_BASE: http://127.0.0.1:7443/e-invoicing/mock
         run: nohup npx tsx src/index.ts > "$RUNNER_TEMP/api.log" 2>&1 &
 
       # wait-on is not an app dependency; a curl loop needs nothing installed.
@@ -565,6 +636,7 @@ jobs:
             app/playwright-report
             app/test-results
             ${{ runner.temp }}/api.log
+            ${{ runner.temp }}/zatca-mock.log
           retention-days: 14
 
   capture-fallbacks:
@@ -593,6 +665,45 @@ jobs:
       # work, on both viewports. playwright.config.ts owns the webServer.
       - name: File input and typed-entry fallbacks
         run: npx playwright test e2e/native-capture.spec.ts
+      # The print routes are not in the registry, so neither smoke, the RTL
+      # sweep nor the tablet sweep opens them. This holds the job card and
+      # invoice print screens to a 390px phone in English and Arabic: nothing
+      # spills past the screen and the Print button stays reachable. It lives
+      # here because this job already owns a fixture-lane browser run on every
+      # push; playwright.config.ts owns the webServer.
+      - name: Print screens fit a phone width
+        run: npx playwright test e2e/print-phone-width.spec.ts
+
+  workshop-journeys:
+    name: Workshop journeys — fixture build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    needs: build
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - name: Install
+        run: npm ci
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      # Specs no job ran, so they went stale unseen while the screens moved
+      # on: the walk from the job board through every stage screen, in English
+      # and Arabic, and the SAL-07 to SAL-12 regressions (final invoices, one
+      # status per job card, counts that are not money, estimate approval), and
+      # the keyboard walk through the shell (skip link, menu, palette, dialogs),
+      # and the sidebar (order, folding, search, what a role may not see), and
+      # the shared theme contract in light and dark, English and Arabic (native
+      # controls follow the theme, solid orange hovers away from the page).
+      # Both viewports, one build. playwright.config.ts owns the webServer.
+      - name: Stage screens, finding regressions, the keyboard walk, the sidebar and the themes
+        run: npx playwright test --project=desktop --project=mobile --project=light-en --project=dark-en --project=light-ar --project=dark-ar e2e/workshop-full-flow.spec.ts e2e/sal-batch-2.spec.ts e2e/keyboard.spec.ts e2e/nav-journey.spec.ts e2e/theme-quadrant.spec.ts
 
   a11y-inventory:
     # The same axe rules as the job above, over every registered capability at
@@ -791,12 +902,19 @@ jobs:
         working-directory: server
 
       # Journal, files and snapshots in step, and `drizzle-kit generate` with
-      # nothing left to write. Needs no database. Its twin, schema.ts against
+      # nothing left to write. Needs no database. Its twin, src/db/schema/ against
       # the database the migrations build, is tests/schema-parity.test.ts in
       # the job below. This gate existed once, was dropped as "unwired", and
       # the snapshots froze at 0021 for the next eight migrations.
       - name: Migrations and snapshots are in step
         run: npm run check-migrations
+        working-directory: server
+
+      # Layering: route files that build database queries inline, and lower
+      # layers importing from routes/, against server/scripts/layers-baseline.json.
+      # Each count may fall and never rise. Needs no database.
+      - name: Layer ratchet
+        run: npm run check-layers
         working-directory: server
 
   server-test:
@@ -948,6 +1066,11 @@ jobs:
                   console.log(`::error file=${path}::${test.fullName} — ${why}`)
                 }
               }
+            }
+            // Thrown outside any test, so no test above names it.
+            for (const e of s.unhandledErrors ?? []) {
+              const why = [`${e.name}: ${e.message}`, ...e.stack].join(" / ")
+              console.log(`::error::Unhandled error while ${e.testPath ?? "the suite"} was running — ${why}`)
             }
             console.log(`::error::Server suite: ${s.failed} failed of ${s.total}, vitest exit ${s.exitCode}.`)
             process.exit(1)
@@ -1165,90 +1288,6 @@ jobs:
           path: app/test-results/e2e-live-evidence.json
           retention-days: 14
           if-no-files-found: warn
-
-  legacy-salis-gms:
-    name: legacy/salis-gms / Typecheck, test and build
-    runs-on: ubuntu-latest
-    timeout-minutes: 25
-    defaults:
-      run:
-        working-directory: legacy/salis-gms
-
-    # The only legacy workspace with a real suite: 249 files, 1615 tests.
-    #
-    # It needs a database. `server/__tests__/globalSetup.ts` resets the public
-    # schema and `drizzle-kit push`es into TEST_DATABASE_URL, so the service
-    # below is not optional scaffolding — without it every file errors before a
-    # test body runs.
-    #
-    # SESSION_SECRET is required too, and less obviously: `server/config.ts`
-    # validates it at module load and calls `process.exit(1)` when it is
-    # missing, so importing that module — as `security-config.test.ts` does —
-    # kills the run. With the database but no secret, 248 of 249 files pass and
-    # the 249th dies for a reason that looks nothing like its cause.
-    #
-    # This mirrors the workspace's own `.github/workflows/ci.yml`, which has
-    # never executed: GitHub only runs workflows from the repository root, so
-    # that file has been a dormant description of intent. It also sets only the
-    # two database variables, so it would have hit the SESSION_SECRET exit had
-    # it ever run.
-    services:
-      postgres:
-        image: postgres:16
-        env:
-          POSTGRES_USER: postgres
-          POSTGRES_PASSWORD: postgres
-          POSTGRES_DB: salis_gms_test
-        ports:
-          - 5432:5432
-        options: >-
-          --health-cmd "pg_isready -U postgres"
-          --health-interval 5s
-          --health-timeout 5s
-          --health-retries 10
-    env:
-      TEST_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/salis_gms_test
-      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/salis_gms_test
-      # Presence is what `config.ts` checks. Long and obviously disposable so it
-      # reads as a CI fixture and never as a value anyone should reuse.
-      SESSION_SECRET: ci-only-not-a-real-secret-0000000000000000
-      # `tsc --noEmit` over this workspace exhausted the heap the runner gave
-      # Node by default. The first run of this job died at `Ineffective
-      # mark-compacts near heap limit`, exit 134, with the limit reported as
-      # 4133 MB after about 100 seconds.
-      #
-      # Stated plainly because it bears on how much this line is trusted: that
-      # failure does not reproduce locally. The same command passes on a
-      # machine with the same 16 GB of RAM at a 4096 MB cap, and still passes
-      # cold — with `node_modules/typescript/tsbuildinfo` removed, which is the
-      # incremental state `tsconfig.json` keeps and a fresh `npm ci` never has.
-      # Whatever makes the runner's peak exceed 4 GB is not established here.
-      #
-      # What is established: the runner sized the heap at 4133 MB and tsc
-      # needed more. Setting the ceiling explicitly stops that depending on a
-      # default nobody chose, at the figure Node picks unprompted on the
-      # machine this was verified on (8240 MB), rounded down. It is headroom,
-      # not a workaround — the typecheck still has to pass in full, and nothing
-      # is skipped or excluded to make it.
-      NODE_OPTIONS: --max-old-space-size=8192
-
-    steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
-        with:
-          node-version-file: .nvmrc
-          cache: npm
-          cache-dependency-path: legacy/salis-gms/package-lock.json
-      - name: Install
-        run: npm ci
-      - name: Typecheck
-        run: npm run typecheck
-      - name: Lint
-        run: npm run lint
-      - name: Tests
-        run: npm run test
-      - name: Build
-        run: npm run build
 
   security:
     name: Secrets and dependencies
@@ -1477,6 +1516,11 @@ jobs:
       - name: Staging configuration tooling tests
         run: node --test tools/staging/staging-config-check.test.mjs
 
+      # Decides whether a green main reaches stage. A wrong "no" leaves an API
+      # change undeployed with every run still green, so the rule is tested here.
+      - name: Stage deploy decision tests
+        run: node --test tools/ci/stage-deploy-decision.test.mjs
+
       # MVP-20: the sending-domain pre-flight is what the operator runs before a
       # reset, invite or approval link can be trusted. Its suite proves every
       # refusal that matters (two SPF records, +all, a revoked DKIM key, a
@@ -1484,6 +1528,16 @@ jobs:
       # that no mailbox, password or token reaches the report.
       - name: Sending-domain tooling tests
         run: node --test tools/email/sending-domain-check.test.mjs
+
+      # The PR status comment's own verdict, in this file. That job has no
+      # checkout, so its script cannot import anything and lives inline; the
+      # suite lifts it back out of this file and runs the real text. It holds
+      # the rule a superseded run broke: a commit can carry two check runs of
+      # one name, and a `cancelled` copy is an absent verdict, not a failure —
+      # the report once went red on its own cancelled copy while every real
+      # check was green.
+      - name: PR status comment tooling tests
+        run: node --test tools/ci/pr-report.test.mjs
 
       - name: Production dependency licences
         run: node tools/security/licence-audit.mjs
@@ -1668,6 +1722,7 @@ jobs:
       - a11y
       - live-e2e
       - capture-fallbacks
+      - workshop-journeys
       - a11y-inventory
       - tablet
       - rtl-layout
@@ -1676,7 +1731,6 @@ jobs:
       - server-test
       - restore-drill
       - e2e-live
-      - legacy-salis-gms
       - security
       - docs
       - licences
@@ -1736,7 +1790,30 @@ jobs:
               core.setFailed('job.check_run_id is not available, so this job cannot tell its own check run apart from the ones it reports on')
               return
             }
-            const isSelf = (run) => run.id === SELF_ID
+            /* The id alone was not enough. A run that is superseded — a
+             * reopened pull request, a cancel-in-progress — leaves a second copy
+             * of this job on the same commit under a different id, and that copy
+             * is `cancelled`. The report then read its own ghost as a failed
+             * check and went red while every real check was green, which is the
+             * failure mode this job exists to prevent.
+             *
+             * So exclude this job's own *name* too, read from its own check run
+             * rather than written here, so renaming the job cannot leave a stale
+             * literal behind. If the lookup fails the id still applies and the
+             * name test simply never matches. */
+            let selfName = null
+            try {
+              const { data } = await github.rest.checks.get({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                check_run_id: SELF_ID,
+              })
+              selfName = data.name
+            } catch (error) {
+              core.warning(`Could not read this job's own check run, so only its id is excluded: ${error.message}`)
+            }
+            const isSelf = (run) =>
+              run.id === SELF_ID || (selfName !== null && run.name === selfName)
 
             /* A check run posted by the Actions app is one of ours — a job in
              * this repository, fixable from this branch. Anything else is an
@@ -1747,6 +1824,13 @@ jobs:
              * "Pages changed" as neutral, and a conditional job reports
              * skipped. Treating either as red would make the report cry wolf. */
             const PASSING = new Set(['success', 'neutral', 'skipped'])
+            /* `cancelled` and `stale` are not failures either, and this is the
+             * sharper point: they are not verdicts at all. A cancelled job did
+             * not disagree with anything — it was killed, usually because its
+             * whole run was superseded, before it could reach an answer. Calling
+             * that "failed" reports a verdict nobody reached. `timed_out` and
+             * `action_required` stay failures: those jobs ran and did not pass. */
+            const NO_VERDICT = new Set(['cancelled', 'stale'])
 
             async function listChecks(filter) {
               return github.paginate(github.rest.checks.listForRef, {
@@ -1846,10 +1930,22 @@ jobs:
              * and when they do not, the failure is the fact worth showing.
              * An unfinished one beats a finished one, because "still running"
              * is the honest answer while any copy is unresolved. Only then does
-             * the most recent win. */
-            const bad = (run) => run.status === 'completed' && !PASSING.has(run.conclusion)
+             * the most recent win.
+             *
+             * Before any of that: a copy that reached no verdict loses to one
+             * that did. "A red one beats a green one" is about two runs that
+             * disagree, and a cancelled copy disagrees with nothing. Without
+             * this rule a superseded run's cancelled copy reaches past the live
+             * run's success and reports a failure that never happened. */
+            const bad = (run) =>
+              run.status === 'completed' &&
+              !PASSING.has(run.conclusion) &&
+              !NO_VERDICT.has(run.conclusion)
+            const noVerdict = (run) =>
+              run.status === 'completed' && NO_VERDICT.has(run.conclusion)
             const unresolved = (run) => run.status !== 'completed'
             const preferred = (a, b) => {
+              if (noVerdict(a) !== noVerdict(b)) return noVerdict(a) ? b : a
               if (bad(a) !== bad(b)) return bad(a) ? a : b
               if (unresolved(a) !== unresolved(b)) return unresolved(a) ? a : b
               return new Date(b.started_at ?? 0) > new Date(a.started_at ?? 0) ? b : a
@@ -1879,13 +1975,14 @@ jobs:
             const ours = latest.filter(isActions)
             const external = latest.filter((run) => !isActions(run))
 
-            const failedOurs = ours.filter(
-              (run) => run.status === 'completed' && !PASSING.has(run.conclusion),
-            )
-            const runningOurs = ours.filter((run) => run.status !== 'completed')
-            const failedExternal = external.filter(
-              (run) => run.status === 'completed' && !PASSING.has(run.conclusion),
-            )
+            const failedOurs = ours.filter(bad)
+            const runningOurs = ours.filter(unresolved)
+            /* Survives the collapse above only when *no* copy of that name
+             * reached a verdict — so the check really did not report, which is
+             * not a pass and is reported as its own outcome rather than as a
+             * failure the check never had. */
+            const silentOurs = ours.filter(noVerdict)
+            const failedExternal = external.filter(bad)
 
             /* The headline states what this job is prepared to vouch for, and
              * nothing more. "All checks passed" while something is still
@@ -1895,6 +1992,8 @@ jobs:
               headline = `⏳ ${runningOurs.length} check${runningOurs.length === 1 ? '' : 's'} did not finish in time`
             } else if (failedOurs.length > 0) {
               headline = `❌ ${failedOurs.length} of ${ours.length} checks failed`
+            } else if (silentOurs.length > 0) {
+              headline = `⚠️ ${silentOurs.length} of ${ours.length} checks reported no verdict`
             } else if (ours.length === 0) {
               headline = '⚠️ No repository checks reported on this commit'
             } else {
@@ -1934,6 +2033,14 @@ jobs:
               body += `The wait ended ${Math.round(DEADLINE_MS / 60000)} minutes after this workflow's own jobs finished. `
               body += `These had not reported, so this comment says nothing about whether they pass:\n\n`
               for (const run of runningOurs) body += `- ${run.name}\n`
+              body += '\n'
+            }
+
+            if (silentOurs.length > 0) {
+              body += `### Reached no verdict\n\n`
+              body += `Cancelled or never started, with no other run of the same check reporting on this commit, `
+              body += `so this comment says nothing about whether they pass:\n\n`
+              for (const run of silentOurs) body += `- ${run.name} — ${state(run)}\n`
               body += '\n'
             }
 
@@ -2016,6 +2123,8 @@ jobs:
               core.setFailed(`${failedOurs.length} repository check(s) failed: ${failedOurs.map((r) => r.name).join(', ')}`)
             } else if (runningOurs.length > 0) {
               core.setFailed(`Gave up waiting on: ${runningOurs.map((r) => r.name).join(', ')}`)
+            } else if (silentOurs.length > 0) {
+              core.setFailed(`Reached no verdict: ${silentOurs.map((r) => r.name).join(', ')}`)
             } else if (ours.length === 0) {
               core.setFailed('No repository checks reported on this commit')
             }

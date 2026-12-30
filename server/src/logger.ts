@@ -16,10 +16,14 @@ const REDACT_PATHS = [
   'req.body.newPassword',
   'req.body.otp',
   'req.body.token',
+  'req.body.accessToken',
   'req.body.refreshToken',
   'req.body.phone',
   'req.body.email',
   'req.body.buyerVatNumber',
+  'req.body.buyerAddress',
+  'req.query.token',
+  'req.params.token',
   '*.password',
   '*.passwordHash',
   '*.refreshToken',
@@ -49,9 +53,40 @@ const REDACT_PATHS = [
  *
  *  Blanket-redacting these would cost more than it buys: "a caller was refused
  *  on [redacted]" is not a log line anyone can act on, and the route is the
- *  whole reason those lines exist. The secret is never in the route — it is in
- *  the query string — so that is the part that goes, and the path stays. */
+ *  whole reason those lines exist. The secrets are in the query string and in
+ *  a handful of token path segments, so those are the parts that go and the
+ *  rest of the route stays. */
 const URL_KEYS: ReadonlySet<string> = new Set(['url', 'path'])
+
+/** Paths whose next segment is a bearer credential.
+ *
+ *  Query-string redaction is not enough on its own. Customer approval links
+ *  (`/public/estimates/<token>`), invite links (`/auth/invite/<token>`),
+ *  waiting-room boards and vehicle-history shares carry their token as a path
+ *  segment. Fastify's automatic request log and every `{ path: request.url }`
+ *  refusal line would otherwise keep that segment whole. Each pattern rewrites
+ *  only the credential segment, leaving the route legible. */
+const TOKEN_PATH_PATTERNS: ReadonlyArray<readonly [RegExp, string]> = [
+  [/(\/auth\/invite\/)[^/]+/g, '$1[redacted]'],
+  [/(\/public\/estimates\/)[^/]+/g, '$1[redacted]'],
+  [/(\/public\/waiting-room\/)[^/]+/g, '$1[redacted]'],
+  [/(\/public\/vehicle-history\/)[^/]+/g, '$1[redacted]'],
+]
+
+/** Drops the query string and redacts bearer-token path segments from a URL
+ *  or path, leaving the route readable for operators.
+ *
+ *  Exported because the logger is not the only place a request URL can end up
+ *  in an error message (`http/context.ts` names the route in its wiring
+ *  error, and that error can be logged at 500 with its message). */
+export function redactUrl(value: string): string {
+  const mark = value.indexOf('?')
+  let out = mark < 0 ? value : value.slice(0, mark)
+  for (const [pattern, replacement] of TOKEN_PATH_PATTERNS) {
+    out = out.replace(pattern, replacement)
+  }
+  return out
+}
 
 /** Replaces a redacted value.
  *
@@ -61,9 +96,11 @@ export function censorValue(value: unknown, path: readonly string[]): unknown {
   const key = path[path.length - 1]
   if (typeof value === 'string' && key !== undefined && URL_KEYS.has(key)) {
     const mark = value.indexOf('?')
-    /* No query string is nothing to hide, so the value passes through
-     * unchanged rather than being replaced by an empty-query stub. */
-    return mark < 0 ? value : `${value.slice(0, mark)}?[redacted]`
+    const cleaned = redactUrl(value)
+    /* No query string is nothing more to hide than a token path segment, so a
+     * URL with neither passes through unchanged rather than being replaced by
+     * an empty-query stub. */
+    return mark < 0 ? cleaned : `${cleaned}?[redacted]`
   }
   return '[redacted]'
 }
@@ -88,7 +125,7 @@ export function loggerOptions(level: string): FastifyServerOptions['logger'] {
         return {
           id: request.id,
           method: request.method,
-          url: request.url.split('?')[0],
+          url: redactUrl(request.url),
           ip: request.ip,
         }
       },

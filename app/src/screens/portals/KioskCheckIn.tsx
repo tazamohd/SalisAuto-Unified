@@ -4,6 +4,7 @@ import { Icon } from '@/components/ui/Icon'
 import { Input } from '@/components/ui/Input'
 import { Button } from '@/components/ui/Button'
 import { ErrorState, Loading, ReadOnlyNotice, SuccessState } from '@/components/ui/States'
+import { isSaudiPlate, normalizeSaudiPlate } from '@contract/rules/plates'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { isLive, repository } from '@/data/repository'
@@ -36,7 +37,7 @@ const EMPTY_IDENTITY: Identity = { customerId: null, customerName: null, vehicle
 
 /** Plates are typed by a person on a touch keyboard, and stored with whatever
  *  spacing the workshop entered. Compare on the characters, not the spacing. */
-const plateKey = (value: string) => value.replace(/[\s-]/g, '').toUpperCase()
+const plateKey = (value: string) => (normalizeSaudiPlate(value) ?? value).replace(/[\s-]/g, '').toUpperCase()
 
 /** Phone numbers are stored as "+966 55 210 4471" and typed as anything. Compare
  *  on the digits, and on the last nine of them, so a local 05… and an
@@ -252,6 +253,9 @@ export function KioskCheckIn() {
           ...(vehicle?.customerId && vehicle.id ? { vehicleId: vehicle.id } : {}),
           vehicleLabel: vehicle?.make || plate.trim() || 'Unidentified vehicle',
           plate: vehicle?.plate ?? plate.trim(),
+          /* A walk-in at the kiosk is never turned away over a plate: the
+           * counter sees the car and corrects it. */
+          ...(isSaudiPlate(vehicle?.plate ?? plate) ? {} : { plateOther: true }),
           serviceLabel: selectedService ?? '',
           bay: 'Bay 1',
           status: 'awaiting',
@@ -310,9 +314,11 @@ export function KioskCheckIn() {
             >
               {t('Self Check-In')}
             </h1>
-            {/* The workshop's name is the wider screen's luxury: on a phone the
-                title and the language switch are what the width is for. */}
-            {isMobile ? null : <p className="text-xs text-muted">{t('SALIS AUTO Workshop')}</p>}
+            {/* The workshop's name at every width. It used to be dropped on a
+                phone to save room, which left the terminal with no brand on it
+                at all. The line fits under the title without growing the
+                header, whose height the 48px language switch already sets. */}
+            <p className="text-xs text-muted">{t('SALIS AUTO Workshop')}</p>
           </div>
         </div>
         <LanguageToggle />
@@ -464,7 +470,7 @@ function LanguageToggle() {
       aria-label={t('Switch language')}
     >
       <Icon name="Languages" size={18} aria-hidden />
-      {language === 'ar' ? 'English' : 'عربي'}
+      <span lang={language === 'ar' ? 'en' : 'ar'}>{language === 'ar' ? 'English' : 'عربي'}</span>
     </button>
   )
 }

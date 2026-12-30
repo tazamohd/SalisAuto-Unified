@@ -3,6 +3,8 @@ import { useNavigate } from 'react-router'
 import { cn } from '@/lib/cn'
 import { useReducedMotion } from '@/lib/useReducedMotion'
 import { usePreferences } from '@/providers/PreferencesProvider'
+import { useSession } from '@/providers/SessionProvider'
+import { destinationFor } from '@/data/rbac'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { BrandLogo } from '@/components/shell/BrandLogo'
 
@@ -22,17 +24,31 @@ export function Splash() {
   const navigate = useNavigate()
   const isMobile = useIsMobile()
   const reducedMotion = useReducedMotion()
+  const { signedIn, role, status } = useSession()
+
+  /* Where the boot screen lands depends on whether there is a session to land
+   * in. A reader who is already signed in goes to their own home screen;
+   * sending them to Welcome would put a signed-in account back at the front
+   * of the first-run chain. An anonymous reader gets Welcome, which is where
+   * the chain starts.
+   *
+   * `status === 'loading'` is the live build still exchanging the stored
+   * refresh token. The answer is not known then, so the boot screen waits
+   * rather than guessing and landing the reader in the wrong place. */
+  const ready = status !== 'loading'
+  const target = signedIn ? destinationFor(role) : '/welcome'
 
   useEffect(() => {
-    const timer = setTimeout(() => navigate('/welcome', { replace: true }), SPLASH_MS)
+    if (!ready) return
+    const timer = setTimeout(() => navigate(target, { replace: true }), SPLASH_MS)
     return () => clearTimeout(timer)
-  }, [navigate])
+  }, [navigate, ready, target])
 
   return (
     <main id="main-content">
     <button
       type="button"
-      onClick={() => navigate('/welcome', { replace: true })}
+      onClick={() => navigate(target, { replace: true })}
       aria-label={t('Get Started')}
       className="relative flex min-h-viewport w-full cursor-default items-center justify-center overflow-hidden border-none bg-page font-ui focus-visible:ring-2 focus-visible:ring-salis-blue focus-visible:ring-offset-2"
     >

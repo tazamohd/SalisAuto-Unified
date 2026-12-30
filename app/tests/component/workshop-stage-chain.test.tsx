@@ -20,7 +20,7 @@ const FIRST = JOBS[0]
  *  tests and every default `npm run build` actually produce. */
 const STAGES = [
   { name: 'Check-In', Screen: WorkshopCheckIn, action: /Complete Check-In/ },
-  { name: 'Inspection', Screen: WorkshopInspection, action: /Submit Inspection/ },
+  { name: 'Inspection', Screen: WorkshopInspection, action: /Build estimate/ },
   { name: 'Estimate', Screen: WorkshopEstimate, action: /Approve Estimate/ },
 ] as const
 
@@ -93,12 +93,12 @@ describe('WorkshopQC', () => {
   it('gives every checklist row the board’s bilingual status chip', async () => {
     renderWithProviders(<WorkshopQC />, { route: '/x', role: 'manager' })
     await screen.findByRole('heading', { level: 1, name: /Quality Check/ })
-    // Six unanswered rows, each wearing the board’s Pending chip in both
-    // languages — the joined form the canvas draws on a dense row. The rows
-    // are three-way result controls, disabled here because the fixture card
-    // is not at QC; the chip following a row's own answer is pinned in
+    // The board's seven points, unticked and each wearing its Pending chip in
+    // both languages. The boxes are disabled because the fixture card is not
+    // at QC; the chip following a tick is pinned in
     // `workshop-qc-recorded.test.tsx`, where the card is.
-    expect(screen.getAllByText('Pending · معلّق')).toHaveLength(6)
-    expect(screen.queryByText('QC Pass · اجتياز الفحص')).toBeNull()
+    expect(screen.getAllByText('Pending · معلّق')).toHaveLength(7)
+    for (const box of screen.getAllByRole('checkbox')) expect(box).toBeDisabled()
+    expect(screen.queryByText('Done · تم')).toBeNull()
   })
 })

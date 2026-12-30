@@ -98,8 +98,9 @@ Two neighbouring tasks would want the same port and do not have it yet:
 7. **Is a licence number personal data held about a contractor?** The alerts
    name the driver's name, and `drivers.licence_number` holds the number as
    printed. PDPL (register row **G-07**) applies to how long that is kept and
-   who sees it; MM-02 does not widen that, and the alerts are a staff view
-   only.
+   who sees it; MM-02 does not widen that. A driver's alert is listed only for
+   staff who may change vehicle documents (`vehicles:e`), and its row in the
+   shared inbox carries no name, document or date.
 8. **Should the customer ever see their own vehicle's expiry?** The alerts
    are a staff view today (`requireStaff` in the route). A customer-facing
    "your registration expires on" message is a reasonable product idea and a

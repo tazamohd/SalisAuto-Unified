@@ -6,12 +6,14 @@ import { AuthCard } from '@/components/shell/AuthCard'
 import { NotAvailable } from '@/components/shell/NotAvailable'
 import { Button } from '@/components/ui/Button'
 import { Icon } from '@/components/ui/Icon'
+import { Input } from '@/components/ui/Input'
 import { useToast } from '@/components/ui/Toast'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import type { SignInResult } from '@/providers/sign-in'
 import { destinationFor } from '@/data/rbac'
-import { API_URL } from '@/data/repository'
+import { RepositoryError } from '@/data/repository'
+import { apiCall } from '@/data/api-call'
 import { cn } from '@/lib/cn'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { AuthBrandPanel } from './AuthBrandPanel'
@@ -29,10 +31,23 @@ const CODE_LENGTH = 6
  *  and answers 429 with a `retry-after`; this is the client half of it. */
 const RESEND_SECONDS = 60
 
+/** A recovery code is ten characters, `xxxxx-xxxxx` (`generateRecoveryCodes`,
+ *  `server/src/auth/totp.ts`). The server compares it lower-cased and without
+ *  the dash, so the field takes it as typed — capitals and a missing dash
+ *  included — and only its length is checked here. */
+const RECOVERY_CHARACTERS = 10
+const recoveryCharacters = (code: string) => code.toLowerCase().replace(/[^a-z0-9]/g, '').length
+
 /** English lines the board draws under its Arabic ones; Arabic session only. */
 const EN = {
   code: 'Enter the 6-digit code',
   branch: 'Welcome back — choose a branch',
+} as const
+
+/** The board's paired labels, in either session (`EnglishPair`). */
+const PAIR = {
+  changeNumber: { en: 'Change number', ar: 'تغيير الرقم' },
+  verify: { en: 'Verify', ar: 'تحقق' },
 } as const
 
 /** A string the flow that sent a reader here carried in router state under
@@ -90,12 +105,31 @@ function RefusalText({ refusal }: { refusal: CodeRefusal }) {
   )
 }
 
-const postJson = (path: string, body: unknown) =>
-  fetch(`${API_URL.replace(/\/$/, '')}/${path}`, {
-    method: 'POST',
-    headers: { 'content-type': 'application/json', accept: 'application/json' },
-    body: JSON.stringify(body),
-  })
+/** A refusal of one of the code routes: its status (0 when the server could
+ *  not be reached), the server's own sentence when it sent one, and its
+ *  `Retry-After`. */
+interface AuthRefusal {
+  status: number
+  message?: string
+  retryAfterSeconds?: number
+}
+
+/** Posts to a public code route — no token, no cookies: the visitor has no
+ *  session yet. Answers null when the server accepted, the refusal otherwise.
+ *  The success body is not read, so it is taken as text and never parsed. */
+async function postCodeRoute(path: string, body: unknown): Promise<AuthRefusal | null> {
+  try {
+    await apiCall<string>('POST', path, { body, anonymous: true, responseType: 'text', fallbackMessage: '' })
+    return null
+  } catch (error) {
+    if (!(error instanceof RepositoryError)) return { status: 0 }
+    return {
+      status: error.status ?? 0,
+      message: error.message || undefined,
+      retryAfterSeconds: error.retryAfterSeconds,
+    }
+  }
+}
 
 /** The six-digit code check (`VerifyCode.dc.html` and its Dark and Mobile
  *  boards), then the board's second state.
@@ -170,13 +204,8 @@ export function OTPVerification() {
       setBusy(true)
       let outcome: CodeRefusal | null = null
       try {
-        const response = await postJson('auth/verify-otp', { destination, otp: entered })
-        if (!response.ok) {
-          const body = (await response.json().catch(() => null)) as { error?: { message?: string } } | null
-          outcome = verifyRefusal(response.status, body?.error?.message)
-        }
-      } catch {
-        outcome = verifyRefusal(0, undefined)
+        const refused = await postCodeRoute('auth/verify-otp', { destination, otp: entered })
+        if (refused) outcome = verifyRefusal(refused.status, refused.message)
       } finally {
         inFlight.current = false
         setBusy(false)
@@ -200,16 +229,16 @@ export function OTPVerification() {
       setRefusal({ key: 'This link is missing the number the code was sent to. Request a new code.' })
       return
     }
-    const response = await postJson('auth/request-otp', {
+    const refused = await postCodeRoute('auth/request-otp', {
       channel: toEmail ? 'email' : resendChannel,
       destination,
-    }).catch(() => null)
-    if (!response || !response.ok) {
-      const retry = Number(response?.headers.get('retry-after'))
+    })
+    if (refused) {
+      const retry = refused.retryAfterSeconds ?? NaN
       setCooldown(Number.isFinite(retry) && retry > 0 ? retry : RESEND_SECONDS)
       toast.show({
         title: t('Resend Code'),
-        description: t(resendRefusal(response?.status ?? 0).key),
+        description: t(resendRefusal(refused.status).key),
         error: true,
       })
       return
@@ -222,6 +251,7 @@ export function OTPVerification() {
     <Link to="/login" className="inline-flex min-h-11 items-center gap-1 self-start text-sm font-semibold">
       <Icon name={rtl ? 'ChevronRight' : 'ChevronLeft'} size={18} aria-hidden />
       {t('Change number')}
+      <EnglishPair text={PAIR.changeNumber.en} ar={PAIR.changeNumber.ar} inline />
     </Link>
   )
 
@@ -285,6 +315,7 @@ export function OTPVerification() {
                   onComplete={(entered) => void verify(entered)}
                   length={CODE_LENGTH}
                   label={t('Verification code')}
+                  describedBy="otp-code-message"
                   invalid={Boolean(refusal)}
                   disabled={busy}
                   autoFocus
@@ -303,7 +334,14 @@ export function OTPVerification() {
               </div>
 
               <Button size="lg" className="w-full" onClick={() => void verify(code)} disabled={busy}>
-                {busy ? t('Verifying…') : t('Verify')}
+                {busy ? (
+                  t('Verifying…')
+                ) : (
+                  <>
+                    {t('Verify')}
+                    <EnglishPair text={PAIR.verify.en} ar={PAIR.verify.ar} inline />
+                  </>
+                )}
               </Button>
 
               {localCode ? (
@@ -383,6 +421,12 @@ export function OTPVerification() {
  *  here can succeed now, so the screen says so and offers the way back to the
  *  password instead of a button that would refuse forever.
  *
+ *  Someone without their authenticator can switch to a recovery code, one of
+ *  the single-use codes the server issued when the factor was enrolled. It
+ *  goes to the same route with the same ticket. The entry is offered only
+ *  where it can work — a live API and a ticket still standing — so the
+ *  fixture build and a spent ticket show none.
+ *
  *  Without a ticket there is no factor a code could be checked against, and
  *  the screen says the factor is unavailable rather than accept one. In the
  *  fixture build it verifies against a locally-issued code the way
@@ -401,12 +445,32 @@ export function TwoFactorVerification() {
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   const [expired, setExpired] = useState(false)
+  /* Which code the screen is asking for: the authenticator's, or a recovery
+   * code. One value serves both fields, and switching clears it. */
+  const [recovery, setRecovery] = useState(false)
   /* The field completes by itself, so a disabled button is not the only way
    * the same code could be sent twice. */
   const inFlight = useRef(false)
+  /* Offered only where it can work: a live API and a ticket still standing.
+   * The fixture build has nothing to check a recovery code against, and once
+   * the server has refused the ticket nothing typed here can succeed. */
+  const canRecover = live && ticket !== null && !expired
+
+  /** Changes which code is being asked for; the other field's value and any
+   *  refusal of it go with it. */
+  function switchEntry(next: boolean) {
+    setRecovery(next)
+    setCode('')
+    setError(null)
+  }
 
   async function verify(entered: string) {
-    if (entered.length < CODE_LENGTH) {
+    if (recovery) {
+      if (recoveryCharacters(entered) !== RECOVERY_CHARACTERS) {
+        setError(t('Enter the 10 characters of your recovery code.'))
+        return
+      }
+    } else if (entered.length < CODE_LENGTH) {
       setError(t('Enter the 6-digit code'))
       return
     }
@@ -434,7 +498,7 @@ export function TwoFactorVerification() {
     setBusy(true)
     let result: SignInResult
     try {
-      result = await verifySecondFactor(ticket, entered)
+      result = await verifySecondFactor(ticket, entered.trim())
     } catch {
       /* An answer that would not parse is the transport failing, not the
        * server's verdict on the code. */
@@ -459,21 +523,47 @@ export function TwoFactorVerification() {
         icon="ShieldCheck"
         title={t('Two-Factor Verification')}
         titleEn="Two-Factor Verification"
-        description={t('Enter the code from your authenticator app')}
+        description={
+          recovery
+            ? t('Enter a recovery code you saved when you turned on two-factor authentication.')
+            : t('Enter the code from your authenticator app')
+        }
         className={isMobile ? 'p-4' : undefined}
       >
-        <OneTimeCodeInput
-          value={code}
-          onChange={(next) => {
-            setCode(next)
-            if (error && !expired) setError(null)
-          }}
-          onComplete={verify}
-          length={CODE_LENGTH}
-          autoFocus
-          label={t('Verification code')}
-          invalid={error !== null || undefined}
-        />
+        {recovery ? (
+          <Input
+            value={code}
+            onChange={(event) => {
+              setCode(event.target.value)
+              if (error && !expired) setError(null)
+            }}
+            onKeyDown={(event) => {
+              if (event.key === 'Enter') void verify(code)
+            }}
+            autoFocus
+            autoComplete="off"
+            autoCapitalize="none"
+            spellCheck={false}
+            dir="ltr"
+            size="lg"
+            className="mb-5 text-center font-mono text-lg tracking-widest"
+            aria-label={t('Recovery code')}
+            invalid={error !== null}
+          />
+        ) : (
+          <OneTimeCodeInput
+            value={code}
+            onChange={(next) => {
+              setCode(next)
+              if (error && !expired) setError(null)
+            }}
+            onComplete={verify}
+            length={CODE_LENGTH}
+            autoFocus
+            label={t('Verification code')}
+            invalid={error !== null || undefined}
+          />
+        )}
         <CodeError message={error} />
         {expired ? (
           <Link to="/login" className="inline-flex min-h-11 w-full items-center justify-center text-sm font-semibold">
@@ -484,6 +574,17 @@ export function TwoFactorVerification() {
             {busy ? t('Verifying…') : t('Verify')}
           </Button>
         )}
+        {canRecover ? (
+          <p className="m-0 mt-1.5 text-center text-sm">
+            <button
+              type="button"
+              onClick={() => switchEntry(!recovery)}
+              className="inline-flex min-h-11 cursor-pointer items-center border-none bg-transparent p-0 font-semibold text-salis-blue focus-visible:ring-2 focus-visible:ring-salis-blue focus-visible:ring-offset-2"
+            >
+              {recovery ? t('Use an authenticator code') : t('Use a recovery code')}
+            </button>
+          </p>
+        ) : null}
         {localCode ? (
           <p className="mt-3 rounded border border-border bg-inset px-3 py-2 text-[12px] text-muted">
             {t('No authenticator is enrolled in this build. Code issued locally')}:{' '}
@@ -499,9 +600,9 @@ export function TwoFactorVerification() {
             </button>
           </p>
         ) : null}
-        <p className="mt-3.5 text-xs text-muted">
-          {t('Code refreshes every 30 seconds')}
-        </p>
+        {recovery ? null : (
+          <p className="mt-3.5 text-xs text-muted">{t('Code refreshes every 30 seconds')}</p>
+        )}
       </AuthCard>
     </AuthLayout>
   )

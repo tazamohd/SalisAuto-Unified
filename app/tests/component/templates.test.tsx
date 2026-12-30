@@ -1,7 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { repository, seedFixtureRows, type Collection, type CollectionKey } from '@/data/repository'
+import { repository, type Collection, type CollectionKey } from '@/data/repository'
+import { seedFixtureRows } from '@/data/repository/mock'
 import { renderWithProviders } from '../helpers/render'
 /* Static named imports so the registry's component-test detector credits this
  * suite for the screens below (build-registry.mjs reads this exact form).
@@ -49,6 +50,64 @@ describe('Templates', () => {
     for (const gone of ['Tax Invoice', 'Service Estimate', 'Job Card Print', 'Last edited']) {
       expect(container.textContent).not.toContain(gone)
     }
+  })
+
+  it('offers ready-made invoice, quotation and job-order wording in both languages to a role that may create', async () => {
+    const { STARTER_TEMPLATES } = await import('@contract')
+    const { Templates } = await import('@/screens/admin/Templates')
+    renderWithProviders(<Templates />, { role: 'owner' })
+    const card = (await screen.findByRole('heading', { name: 'Ready-made templates' })).closest('div')!.parentElement!
+    for (const starter of STARTER_TEMPLATES) expect(within(card).getByText(starter.name)).toBeInTheDocument()
+    expect(within(card).getAllByRole('button', { name: /^Add: / })).toHaveLength(6)
+    expect(within(card).getByRole('button', { name: 'Add: Invoice · English' })).toBeInTheDocument()
+    expect(within(card).getByRole('button', { name: 'Add: Estimate · Arabic' })).toBeInTheDocument()
+    expect(within(card).getByRole('button', { name: 'Add: Job Card · English' })).toBeInTheDocument()
+  })
+
+  it('marks a starter already on the list as added, and says how many bracketed parts are left to fill in', async () => {
+    const { STARTER_TEMPLATES } = await import('@contract')
+    const starter = STARTER_TEMPLATES.find((s) => s.key === 'invoice-en')!
+    seed({ name: starter.name, kind: starter.kind, locale: starter.locale, body: starter.body, status: 'draft', placeholders: [] })
+    const { Templates } = await import('@/screens/admin/Templates')
+    renderWithProviders(<Templates />, { role: 'owner' })
+    expect(await screen.findByText('Added')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Add: Invoice · English' })).toBeNull()
+    expect(screen.getAllByRole('button', { name: /^Add: / })).toHaveLength(5)
+    expect(screen.getByRole('note')).toHaveTextContent(/Parts in square brackets still to replace with your own terms: 8$/)
+  })
+
+  it('finds a starter stored past the first page of templates, so it is not offered twice', async () => {
+    const { STARTER_TEMPLATES } = await import('@contract')
+    const starter = STARTER_TEMPLATES.find((s) => s.key === 'estimate-en')!
+    const first = { id: 't-1', name: 'A first-page template', kind: 'sms', locale: 'en', body: 'Hello', status: 'draft', placeholders: [] }
+    const later = { id: 't-2', name: starter.name, kind: starter.kind, locale: starter.locale, body: starter.body, status: 'draft', placeholders: [] }
+    /* Page 1 as the list asks for it holds only `first`; the whole-collection
+     * read (which names its page) also returns the starter. */
+    const list = vi
+      .spyOn((repository as unknown as Writable).documentTemplates, 'list')
+      .mockImplementation(async (query) =>
+        (query as { page?: number } | undefined)?.page === undefined
+          ? { rows: [first], page: { page: 1, pageSize: 200, total: 201, totalPages: 2 } }
+          : { rows: [first, later], page: { page: 1, pageSize: 200, total: 201, totalPages: 2 } },
+      )
+    try {
+      const { Templates } = await import('@/screens/admin/Templates')
+      renderWithProviders(<Templates />, { role: 'owner' })
+      expect(await screen.findByText('Added')).toBeInTheDocument()
+      expect(screen.queryByRole('button', { name: 'Add: Estimate · English' })).toBeNull()
+      expect(screen.getAllByRole('button', { name: /^Add: / })).toHaveLength(5)
+    } finally {
+      list.mockRestore()
+    }
+  })
+
+  it('does not offer ready-made templates to a role that may not create one', async () => {
+    const { Templates } = await import('@/screens/admin/Templates')
+    renderWithProviders(<Templates />, { role: 'manager' })
+    /* The list has loaded once its count is on screen. */
+    expect(await screen.findByText('Templates on record:', { exact: false })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /New template/ })).toBeNull()
+    expect(screen.queryByText('Ready-made templates')).toBeNull()
   })
 
   it('lists a real template with the placeholders it uses', async () => {

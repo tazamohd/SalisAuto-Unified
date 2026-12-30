@@ -5,12 +5,17 @@ import { Icon } from '@/components/ui/Icon'
 import { Input } from '@/components/ui/Input'
 import { DataTable, EmptyState, type Column } from '@/components/ui/DataTable'
 import { ErrorState } from '@/components/ui/States'
-import { MobileCardHeader, MobileCardRow } from '@/components/shell/MobileShell'
+import { MobileCardHeader, MobileCardRow, MobileFilterPills, MobilePageHeader } from '@/components/shell/MobileShell'
+import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
-import { useCollection } from '@/data/useCollection'
+import { useCollection, usePagedCollection, useWholeCollection } from '@/data/useCollection'
+import { useDebouncedValue } from '@/lib/useDebouncedValue'
+import { Select } from '@/components/ui/Select'
 import { rowId } from '../../registry/writes'
 import {
+  MEMBER_KIND_OPTIONS,
+  MEMBER_STATUS_OPTIONS,
   MemberFormModal,
   MemberRating,
   NetworkBadge,
@@ -20,12 +25,13 @@ import {
   type Member,
   type NetworkOrder,
 } from './bits'
-import { useNetworkErrors } from './shared'
+import { PAGE_SIZE, useNetworkErrors } from './shared'
 
 // ── Members ─────────────────────────────────────────────────────────────────
 export function PartsNetworkMembers() {
   const { t } = usePreferences()
   const { can } = useSession()
+  const isMobile = useIsMobile()
   const members = useCollection('partsNetworkMembers')
   const [query, setQuery] = useState('')
   const [editing, setEditing] = useState<Member | null>(null)
@@ -109,19 +115,35 @@ export function PartsNetworkMembers() {
 
   return (
     <>
-      <FeatureHeader
-        icon="Building2"
-        title={t('Network Members')}
-        subtitle={t('Garages, dealers, stores and suppliers you can trade with')}
-        actions={
-          mayCreate ? (
-            <Button size="md" onClick={() => setCreating(true)}>
+      {isMobile ? (
+        <div className="flex flex-col gap-3">
+          <MobilePageHeader
+            icon="Building2"
+            title="Network Members"
+            subtitle="Garages, dealers, stores and suppliers you can trade with"
+          />
+          {mayCreate ? (
+            <Button size="lg" className="w-full" onClick={() => setCreating(true)}>
               <Icon name="Plus" size={16} />
               {t('Add Member')}
             </Button>
-          ) : null
-        }
-      />
+          ) : null}
+        </div>
+      ) : (
+        <FeatureHeader
+          icon="Building2"
+          title={t('Network Members')}
+          subtitle={t('Garages, dealers, stores and suppliers you can trade with')}
+          actions={
+            mayCreate ? (
+              <Button size="md" onClick={() => setCreating(true)}>
+                <Icon name="Plus" size={16} />
+                {t('Add Member')}
+              </Button>
+            ) : null
+          }
+        />
+      )}
 
       <label className="flex flex-col gap-1">
         <span className="text-[11px] font-medium text-muted">{t('Search')}</span>
@@ -131,7 +153,7 @@ export function PartsNetworkMembers() {
           onChange={(e) => setQuery(e.target.value)}
           placeholder={t('Member, city or contact')}
           aria-label={t('Search network members')}
-          inputSize="sm"
+          inputSize={isMobile ? 'md' : 'sm'}
         />
       </label>
 
@@ -151,6 +173,21 @@ export function PartsNetworkMembers() {
               <NetworkBadge dictionary="memberKind" value={m.kind} />
             </MobileCardRow>
             <MobileCardRow label={t('City')}>{m.city ?? '—'}</MobileCardRow>
+            <MobileCardRow label={t('Contact')}>
+              {m.contactPhone ? (
+                <a href={`tel:${m.contactPhone}`} dir="ltr" className="font-semibold text-salis-blue">
+                  {m.contactPhone}
+                </a>
+              ) : (
+                m.contactName ?? '—'
+              )}
+            </MobileCardRow>
+            {mayEdit ? (
+              <Button size="lg" variant="subtle" className="w-full" onClick={() => setEditing(m)}>
+                <Icon name="Pencil" size={14} />
+                {t('Edit')}
+              </Button>
+            ) : null}
           </>
         )}
         empty={
@@ -181,9 +218,12 @@ export function PartsNetworkMembers() {
  *  real. */
 export function PartsSupplyNetwork() {
   const { t } = usePreferences()
-  const members = useCollection('partsNetworkMembers')
-  const orders = useCollection('partsNetworkOrders')
   const [tab, setTab] = useState('partners')
+  const [search, setSearch] = useState('')
+  const [kind, setKind] = useState('')
+  const [status, setStatus] = useState('')
+  const [page, setPage] = useState(1)
+  const isMobile = useIsMobile()
 
   const tabs = [
     { id: 'partners', label: 'Network Partners', icon: 'Users' },
@@ -191,13 +231,54 @@ export function PartsSupplyNetwork() {
     { id: 'shipments', label: 'Shipments', icon: 'Truck' },
   ]
 
-  const memberRows = members.data ?? []
+  const query = useDebouncedValue(search.trim(), 250)
+
+  /* The partner list is the server's search over this organization's own
+   * members, and the server's filters: `kind` and `status` are filterable
+   * columns and the free-text search covers the code, the name, the city and
+   * the contact. A partner past the first page is therefore still findable,
+   * which a search over the page the screen happened to hold could never
+   * be. */
+  const members = usePagedCollection(
+    'partsNetworkMembers',
+    {
+      q: query || undefined,
+      filter: { ...(kind ? { kind } : {}), ...(status ? { status } : {}) },
+      page,
+      pageSize: PAGE_SIZE,
+    },
+    { keepPrevious: true },
+  )
+  const orders = useCollection('partsNetworkOrders')
+  const memberRows = members.data?.rows ?? []
   const orderRows = orders.data ?? []
   /* Fulfilment is what this workshop supplies to the network — the `inbound`
    * direction — and shipments are whatever is on the road in either. */
   const fulfilment = orderRows.filter((o) => o.direction === 'inbound')
   const shipments = orderRows.filter((o) => o.status === 'shipped')
   const failure = useNetworkErrors(members, orders)
+
+  /* The figures are the server's counts where the server can count them, and
+   * a whole-collection read where it cannot: a member that is also a vendor
+   * of record has no filterable column, so counting it means reading every
+   * member rather than one page of them. */
+  const activePartners = usePagedCollection('partsNetworkMembers', {
+    filter: { status: 'active' },
+    pageSize: 1,
+  })
+  const placedInbound = usePagedCollection('partsNetworkOrders', {
+    filter: { direction: 'inbound', status: 'placed' },
+    pageSize: 1,
+  })
+  const shippedInbound = usePagedCollection('partsNetworkOrders', {
+    filter: { direction: 'inbound', status: 'shipped' },
+    pageSize: 1,
+  })
+  const shippedOrders = usePagedCollection('partsNetworkOrders', {
+    filter: { status: 'shipped' },
+    pageSize: 1,
+  })
+  const everyMember = useWholeCollection('partsNetworkMembers')
 
   const orderColumns: Column<NetworkOrder>[] = [
     { header: 'Order', cell: (o) => <span dir="ltr">{o.code}</span> },
@@ -235,32 +316,62 @@ export function PartsSupplyNetwork() {
 
   return (
     <>
-      <FeatureHeader
-        icon="Network"
-        title={t('Parts Supply Network')}
-        subtitle={t('Network partners, fulfilment and shipment tracking')}
-      />
+      {isMobile ? (
+        <>
+          <MobilePageHeader
+            icon="Network"
+            title="Parts Supply Network"
+            subtitle="Network partners, fulfilment and shipment tracking"
+          />
+          {/* The three views as the phone's sideways-scrolling filter rail,
+           * each with its row count, instead of the desktop pill tabs. */}
+          <MobileFilterPills
+            label="Section tabs"
+            active={tab}
+            onPick={setTab}
+            pills={[
+              { id: 'partners', label: 'Network Partners', count: memberRows.length },
+              { id: 'fulfillment', label: 'Fulfillment Orders', count: fulfilment.length },
+              { id: 'shipments', label: 'Shipments', count: shipments.length },
+            ]}
+          />
+        </>
+      ) : (
+        <>
+          <FeatureHeader
+            icon="Network"
+            title={t('Parts Supply Network')}
+            subtitle={t('Network partners, fulfilment and shipment tracking')}
+          />
 
-      <TabBar tabs={tabs} value={tab} onChange={setTab} />
+          <TabBar tabs={tabs} value={tab} onChange={setTab} />
+        </>
+      )}
 
       <StatRow
         stats={[
           {
             label: 'Partners',
-            value: memberRows.filter((m) => m.status === 'active').length,
+            value: activePartners.data?.page.total ?? 0,
             caption: 'Connected',
             highlight: true,
           },
           {
             label: 'Open Fulfilments',
-            value: fulfilment.filter((o) => o.status !== 'received' && o.status !== 'cancelled').length,
+            value:
+              (placedInbound.data?.page.total ?? 0) + (shippedInbound.data?.page.total ?? 0),
             caption: 'In progress',
             tone: 'info',
           },
-          { label: 'In Transit', value: shipments.length, caption: 'Shipments', tone: 'info' },
+          {
+            label: 'In Transit',
+            value: shippedOrders.data?.page.total ?? 0,
+            caption: 'Shipments',
+            tone: 'info',
+          },
           {
             label: 'Suppliers Linked',
-            value: memberRows.filter((m) => m.supplierId !== null).length,
+            value: (everyMember.data ?? []).filter((m) => m.supplierId !== null).length,
             caption: 'Also vendors of record',
           },
         ]}
@@ -268,6 +379,62 @@ export function PartsSupplyNetwork() {
 
       {tab === 'partners' && (
         <Section title={t('Network Partners')}>
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
+            <label className="flex flex-1 flex-col gap-1">
+              <span className="text-[11px] font-medium text-muted">{t('Search')}</span>
+              <Input
+                type="search"
+                value={search}
+                onChange={(e) => {
+                  setSearch(e.target.value)
+                  setPage(1)
+                }}
+                placeholder={t('Partner name or code')}
+                aria-label={t('Search partners')}
+                inputSize="sm"
+              />
+            </label>
+            <label className="flex flex-col gap-1 sm:w-44">
+              <span className="text-[11px] font-medium text-muted">{t('Type')}</span>
+              <Select
+                size="sm"
+                value={kind}
+                onChange={(e) => {
+                  setKind(e.target.value)
+                  setPage(1)
+                }}
+                className="w-full text-[13px]"
+                aria-label={t('Type')}
+              >
+                <option value="">{t('All')}</option>
+                {MEMBER_KIND_OPTIONS.map((option) => (
+                  <option key={option.value} value={option.value}>
+                    {t(option.label)}
+                  </option>
+                ))}
+              </Select>
+            </label>
+            <label className="flex flex-col gap-1 sm:w-44">
+              <span className="text-[11px] font-medium text-muted">{t('Status')}</span>
+              <Select
+                size="sm"
+                value={status}
+                onChange={(e) => {
+                  setStatus(e.target.value)
+                  setPage(1)
+                }}
+                className="w-full text-[13px]"
+                aria-label={t('Status')}
+              >
+                <option value="">{t('All')}</option>
+                {MEMBER_STATUS_OPTIONS.map((option) => (
+                  <option key={option.value} value={option.value}>
+                    {t(option.label)}
+                  </option>
+                ))}
+              </Select>
+            </label>
+          </div>
           <DataTable
             caption="Network partners"
             columns={[
@@ -281,6 +448,17 @@ export function PartsSupplyNetwork() {
             rows={memberRows}
             rowKey={(m) => rowId(m) ?? m.code}
             loading={members.isLoading}
+            pagination={
+              (members.data?.page.total ?? 0) > PAGE_SIZE
+                ? {
+                    page,
+                    pageSize: PAGE_SIZE,
+                    total: members.data?.page.total ?? 0,
+                    totalIsLowerBound: members.data?.page.totalIsLowerBound,
+                    onPageChange: setPage,
+                  }
+                : undefined
+            }
             mobileCard={(m) => (
               <>
                 <MobileCardHeader

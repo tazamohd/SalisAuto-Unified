@@ -10,16 +10,17 @@
  *    The VAT and CR numbers are checked against the same formats the invoice
  *    schema uses. The VAT *rate* stays deployment configuration and is not
  *    writable here or anywhere.
+ *
+ *  The rules live in `modules/organization/organization.service.ts` and the
+ *  queries in `organization.repository.ts`; this file is HTTP only.
  */
-import { and, eq, isNull } from 'drizzle-orm'
 import type { FastifyInstance } from 'fastify'
 import { organizationProfileUpdate } from '@salis/contract'
-import { writeAudit } from '../audit/audit'
 import type { Database } from '../db/client'
-import { organizations } from '../db/schema'
 import { withTenant } from '../db/tenant'
-import { badRequest, notFound } from '../http/errors'
+import { badRequest } from '../http/errors'
 import { metaOf, principalOf } from '../http/context'
+import * as organization from '../modules/organization/organization.service'
 import { requirePermission } from '../security/permissions'
 import type { Env } from '../env'
 
@@ -39,48 +40,13 @@ export function registerOrgAdminRoutes(app: FastifyInstance, deps: OrgAdminDeps)
     }
     const patch = parsed.data
 
-    return withTenant(deps.db, principal, async (tx) => {
-      const [before] = await tx
-        .select()
-        .from(organizations)
-        .where(and(eq(organizations.id, principal.orgId), isNull(organizations.deletedAt)))
-        .limit(1)
-      if (!before) throw notFound('Organization')
-
-      const values: Partial<typeof organizations.$inferInsert> = {}
-      if (patch.name !== undefined) values.name = patch.name
-      if (patch.nameAr !== undefined) values.nameAr = patch.nameAr && patch.nameAr.length > 0 ? patch.nameAr : null
-      if (patch.vatNumber !== undefined) values.vatNumber = patch.vatNumber
-      if (patch.crNumber !== undefined) values.crNumber = patch.crNumber
-
-      const [after] = await tx
-        .update(organizations)
-        .set(values)
-        .where(eq(organizations.id, before.id))
-        .returning()
-      if (!after) throw notFound('Organization')
-
-      const pick = (row: typeof before) => ({
-        name: row.name,
-        nameAr: row.nameAr,
-        vatNumber: row.vatNumber,
-        crNumber: row.crNumber,
-      })
-      await writeAudit(tx, {
-        actor: principal,
-        action: 'update',
-        entity: 'organization',
-        entityId: before.id,
-        before: pick(before),
-        after: pick(after),
-        ...metaOf(request),
-      })
-
-      return {
-        ...pick(after),
-        vatRateBps: deps.env.VAT_RATE_BPS,
-        vatRateSource: 'deployment-configuration' as const,
-      }
-    })
+    const profile = await withTenant(deps.db, principal, (tx) =>
+      organization.updateProfile(tx, principal, patch, metaOf(request)),
+    )
+    return {
+      ...profile,
+      vatRateBps: deps.env.VAT_RATE_BPS,
+      vatRateSource: 'deployment-configuration' as const,
+    }
   })
 }

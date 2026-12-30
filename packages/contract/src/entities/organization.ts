@@ -49,9 +49,9 @@ export const ORGANIZATION_KIND_META: Readonly<
 /** The services a garage opens with.
  *
  *  Registration used to create the organization, its main branch and the
- *  owner and nothing else, and the `services` collection is read-only through
- *  the generic router — so a new garage's booking form had a service list with
- *  nothing in it. These eight are the design's own service picker (the same
+ *  owner and nothing else — so a new garage's booking form had a service list
+ *  with nothing in it. The owner adds times, prices and more services on the
+ *  services screen (`service-catalog`, 0204). These eight are the design's own service picker (the same
  *  list the demo seed carries and the job card's `jobService` enum names), one
  *  row each, org-wide, written in the registration transaction. The icon is a
  *  lucide name, as the `services` table stores it.
@@ -124,6 +124,10 @@ export const platformAuditQuery = z.object({
   orgId: ulid.optional(),
   limit: z.coerce.number().int().min(1).max(200).default(50),
   before: z.string().datetime({ offset: true }).optional(),
+  /** With `before`: the id of the oldest row already shown. `at` is served at
+   *  millisecond precision, so rows sharing that millisecond are told apart by
+   *  id rather than skipped. */
+  beforeId: ulid.optional(),
 })
 export type PlatformAuditQuery = z.infer<typeof platformAuditQuery>
 

@@ -12,12 +12,13 @@
 
 # Domain — Identity and access
 
-**Status:** GENERATED · **Capability:** CAP-IDENTITY · **Sources as of:** 2026-11-29
+**Status:** GENERATED · **Capability:** CAP-IDENTITY · **Sources as of:** 2026-12-28
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-CONTROL** (Keep financial control auditable). It comprises 30 screens, 23 API endpoints and 0 entities, gated by the `auth` permission module.
+This domain serves the objective **OBJ-CONTROL** (Keep financial control auditable). It comprises 30 screens, 51 API endpoints and 0 entities, with no permission module of its own — the identity plane is pre-authorization, and its routes are gated by the caller holding their own session.
 
+**This domain has no permission module of its own.** Its screens are grouped by their registry `domain` instead — the registry files them that way because they are pre-authorization, unauthenticated, or reference material rather than a gated business surface.
 
 ## Actors
 
@@ -35,29 +36,57 @@ _No entity is owned exclusively by this domain._
 
 | Method | Path | Permission | Kind | Idempotent | Tests |
 | --- | --- | --- | --- | --- | --- |
+| GET | `/api/v1/auth/2fa` | — | explicit | — | 2 |
+| POST | `/api/v1/auth/2fa/confirm` | — | explicit | — | 2 |
+| POST | `/api/v1/auth/2fa/disable` | — | explicit | — | 3 |
+| POST | `/api/v1/auth/2fa/enrol` | — | explicit | — | 3 |
+| POST | `/api/v1/auth/2fa/recovery-codes` | — | explicit | — | 1 |
+| POST | `/api/v1/auth/2fa/verify` | — | explicit | — | 3 |
+| POST | `/api/v1/auth/biometric/challenge` | — | explicit | — | 4 |
+| GET | `/api/v1/auth/biometric/credentials` | — | explicit | — | 1 |
+| DELETE | `/api/v1/auth/biometric/credentials/:id` | — | explicit | — | 1 |
+| POST | `/api/v1/auth/biometric/enrol` | — | explicit | — | 3 |
+| POST | `/api/v1/auth/biometric/enrol/verify` | — | explicit | — | 2 |
+| POST | `/api/v1/auth/biometric/punch-challenge` | — | explicit | — | 1 |
+| POST | `/api/v1/auth/biometric/verify` | — | explicit | — | 3 |
 | POST | `/api/v1/auth/change-password` | — | explicit | — | 4 |
-| POST | `/api/v1/auth/delete-account` | — | explicit | — | 2 |
+| DELETE | `/api/v1/auth/customer/pin` | — | explicit | — | 1 |
+| GET | `/api/v1/auth/customer/pin` | — | explicit | — | 1 |
+| PUT | `/api/v1/auth/customer/pin` | — | explicit | — | 1 |
+| GET | `/api/v1/auth/customer/pin/devices` | — | explicit | — | 1 |
+| POST | `/api/v1/auth/customer/pin/devices` | — | explicit | — | 1 |
+| DELETE | `/api/v1/auth/customer/pin/devices/:id` | — | explicit | — | 1 |
+| POST | `/api/v1/auth/customer/pin/request-otp` | — | explicit | — | 3 |
+| POST | `/api/v1/auth/customer/pin/sign-in` | — | explicit | — | 2 |
+| POST | `/api/v1/auth/delete-account` | — | explicit | — | 3 |
 | POST | `/api/v1/auth/forgot-password` | — | explicit | — | 3 |
-| GET | `/api/v1/auth/invite/:token` | — | explicit | — | 7 |
-| POST | `/api/v1/auth/invite/:token/accept` | — | explicit | — | 5 |
-| POST | `/api/v1/auth/login` | — | explicit | — | 20 |
-| POST | `/api/v1/auth/logout` | — | explicit | — | 3 |
-| GET | `/api/v1/auth/me` | — | explicit | — | 13 |
-| PATCH | `/api/v1/auth/me` | — | explicit | — | 8 |
-| GET | `/api/v1/auth/providers` | — | explicit | — | 5 |
-| POST | `/api/v1/auth/refresh` | — | explicit | — | 14 |
-| POST | `/api/v1/auth/register` | — | explicit | — | 4 |
-| POST | `/api/v1/auth/request-otp` | — | explicit | — | 7 |
+| POST | `/api/v1/auth/impersonation/end` | — | explicit | — | 2 |
+| GET | `/api/v1/auth/invite/:token` | — | explicit | — | 8 |
+| POST | `/api/v1/auth/invite/:token/accept` | — | explicit | — | 10 |
+| POST | `/api/v1/auth/login` | — | explicit | — | 29 |
+| POST | `/api/v1/auth/logout` | — | explicit | — | 5 |
+| GET | `/api/v1/auth/me` | — | explicit | — | 21 |
+| PATCH | `/api/v1/auth/me` | — | explicit | — | 12 |
+| GET | `/api/v1/auth/providers` | — | explicit | — | 7 |
+| POST | `/api/v1/auth/refresh` | — | explicit | — | 19 |
+| POST | `/api/v1/auth/register` | — | explicit | — | 9 |
+| POST | `/api/v1/auth/request-otp` | — | explicit | — | 12 |
 | POST | `/api/v1/auth/reset-password` | — | explicit | — | 4 |
-| GET | `/api/v1/auth/sessions` | — | explicit | — | 3 |
-| DELETE | `/api/v1/auth/sessions/:id` | — | explicit | — | 3 |
-| POST | `/api/v1/auth/sessions/revoke-all` | — | explicit | — | 2 |
+| GET | `/api/v1/auth/sessions` | — | explicit | — | 4 |
+| DELETE | `/api/v1/auth/sessions/:id` | — | explicit | — | 4 |
+| POST | `/api/v1/auth/sessions/revoke-all` | — | explicit | — | 3 |
+| GET | `/api/v1/auth/sign-in-number` | — | explicit | — | 1 |
+| POST | `/api/v1/auth/sign-in-number/confirm` | — | explicit | — | 2 |
+| POST | `/api/v1/auth/sign-in-number/remove` | — | explicit | — | 1 |
+| POST | `/api/v1/auth/sign-in-number/request-code` | — | explicit | — | 2 |
 | POST | `/api/v1/auth/social/:provider` | — | explicit | — | 3 |
+| POST | `/api/v1/auth/sso/callback` | — | explicit | — | 3 |
+| POST | `/api/v1/auth/sso/start` | — | explicit | — | 4 |
 | POST | `/api/v1/auth/switch-role` | — | explicit | — | 5 |
-| POST | `/api/v1/auth/verify-otp` | — | explicit | — | 7 |
-| POST | `/api/v1/public/customers/register` | — | explicit | — | 2 |
-| POST | `/api/v1/public/customers/resend-otp` | — | explicit | — | 1 |
-| POST | `/api/v1/public/customers/verify-otp` | — | explicit | — | 1 |
+| POST | `/api/v1/auth/verify-otp` | — | explicit | — | 11 |
+| POST | `/api/v1/public/customers/register` | — | explicit | — | 5 |
+| POST | `/api/v1/public/customers/resend-otp` | — | explicit | — | 3 |
+| POST | `/api/v1/public/customers/verify-otp` | — | explicit | — | 3 |
 
 ## Business rules
 
@@ -69,51 +98,49 @@ _No lifecycle in the contract belongs to this domain._
 
 ## Screens
 
-| Screen | Route | Surface | Data-backed | Loading | Error | Empty | Arabic | e2e |
+| Screen | Route | Surface | Wiring | Loading | Error | Empty | Arabic | e2e |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| D-AccountLocked | `/account-locked` | auth | **mock** | — | — | — | verified | yes |
-| D-BiometricSetup | `/biometric-setup` | auth | yes | yes | yes | yes | verified | yes |
-| D-CookiePolicy | `/cookie-policy` | auth | **mock** | — | — | — | verified | yes |
-| D-CreatePIN | `/create-pin` | auth | **mock** | — | — | — | verified | yes |
-| D-CustomerRegister | `/customer-register` | auth | yes | yes | yes | yes | verified | yes |
-| D-Error404 | `/error404` | auth | **mock** | — | — | — | verified | yes |
-| D-ForgotPassword | `/forgot-password` | auth | **mock** | — | — | — | verified | yes |
-| D-InviteAcceptance | `/invite-acceptance` | auth | **mock** | — | — | — | verified | yes |
-| D-LanguageSelection | `/language-selection` | auth | **mock** | — | — | — | verified | yes |
-| D-Login | `/login` | auth | yes | yes | yes | yes | verified | yes |
-| D-LogoutConfirmation | `/logout-confirmation` | auth | **mock** | — | — | — | verified | yes |
-| D-Maintenance | `/maintenance` | auth | **mock** | — | — | — | verified | yes |
-| D-Onboarding | `/onboarding` | auth | yes | yes | yes | yes | verified | yes |
-| D-OrganizationSelection | `/organization-selection` | auth | **mock** | — | — | yes | verified | yes |
-| D-OTPVerification | `/otpverification` | auth | yes | yes | yes | yes | verified | yes |
-| D-PrivacyPolicy | `/privacy-policy` | auth | **mock** | — | — | — | verified | yes |
-| D-ProfileCompletion | `/profile-completion` | auth | yes | yes | yes | yes | verified | yes |
-| D-RegionSelection | `/region-selection` | auth | **mock** | — | — | — | verified | yes |
-| D-Register | `/register` | auth | **mock** | — | — | — | verified | yes |
-| D-ResetPassword | `/reset-password` | auth | **mock** | — | — | — | verified | yes |
-| D-RoleSelection | `/role-selection` | auth | **mock** | — | — | — | verified | yes |
-| D-SessionExpired | `/session-expired` | auth | **mock** | — | — | — | verified | yes |
-| D-SocialLogin | `/social-login` | auth | **mock** | — | — | — | verified | yes |
-| D-Splash | `/splash` | auth | **mock** | — | — | — | verified | yes |
-| D-SSOLogin | `/ssologin` | auth | yes | yes | yes | yes | verified | yes |
-| D-TermsConditions | `/terms-conditions` | auth | **mock** | — | — | — | verified | yes |
-| D-TwoFactorVerification | `/two-factor-verification` | auth | **mock** | — | — | — | verified | yes |
-| D-Unauthorized | `/unauthorized` | auth | **mock** | — | — | — | verified | yes |
-| D-Welcome | `/welcome` | auth | **mock** | — | — | — | verified | yes |
-| D-WorkspaceSelection | `/workspace-selection` | auth | yes | yes | yes | yes | verified | yes |
+| D-AccountLocked | `/account-locked` | auth | content only | yes | yes | yes | verified | yes |
+| D-BiometricSetup | `/biometric-setup` | auth | data-backed | yes | yes | yes | verified | yes |
+| D-CookiePolicy | `/cookie-policy` | auth | content only | yes | yes | yes | verified | yes |
+| D-CreatePIN | `/create-pin` | auth | content only | yes | yes | yes | verified | yes |
+| D-CustomerRegister | `/customer-register` | auth | data-backed | yes | yes | yes | verified | yes |
+| D-Error404 | `/error404` | auth | content only | yes | yes | yes | verified | yes |
+| D-ForgotPassword | `/forgot-password` | auth | data-backed | yes | yes | yes | verified | yes |
+| D-InviteAcceptance | `/invite-acceptance` | auth | data-backed | yes | yes | yes | verified | yes |
+| D-LanguageSelection | `/language-selection` | auth | content only | yes | yes | yes | verified | yes |
+| D-Login | `/login` | auth | data-backed | yes | yes | yes | verified | yes |
+| D-LogoutConfirmation | `/logout-confirmation` | auth | content only | yes | yes | yes | verified | yes |
+| D-Maintenance | `/maintenance` | auth | content only | yes | yes | yes | verified | yes |
+| D-Onboarding | `/onboarding` | auth | data-backed | yes | yes | yes | verified | yes |
+| D-OrganizationSelection | `/organization-selection` | auth | data-backed | yes | yes | yes | verified | yes |
+| D-OTPVerification | `/otpverification` | auth | data-backed | yes | yes | yes | verified | yes |
+| D-PrivacyPolicy | `/privacy-policy` | auth | content only | yes | yes | yes | verified | yes |
+| D-ProfileCompletion | `/profile-completion` | auth | data-backed | yes | yes | yes | verified | yes |
+| D-RegionSelection | `/region-selection` | auth | content only | yes | yes | yes | verified | yes |
+| D-Register | `/register` | auth | data-backed | yes | yes | yes | verified | yes |
+| D-ResetPassword | `/reset-password` | auth | data-backed | yes | yes | yes | verified | yes |
+| D-RoleSelection | `/role-selection` | auth | content only | yes | yes | yes | verified | yes |
+| D-SessionExpired | `/session-expired` | auth | content only | yes | yes | yes | verified | yes |
+| D-SocialLogin | `/social-login` | auth | content only | yes | yes | yes | verified | yes |
+| D-Splash | `/splash` | auth | content only | yes | yes | yes | verified | yes |
+| D-SSOLogin | `/ssologin` | auth | data-backed | yes | yes | yes | verified | yes |
+| D-TermsConditions | `/terms-conditions` | auth | content only | yes | yes | yes | verified | yes |
+| D-TwoFactorVerification | `/two-factor-verification` | auth | data-backed | yes | yes | yes | verified | yes |
+| D-Unauthorized | `/unauthorized` | auth | content only | yes | yes | yes | verified | yes |
+| D-Welcome | `/welcome` | auth | content only | yes | yes | yes | verified | yes |
+| D-WorkspaceSelection | `/workspace-selection` | auth | data-backed | yes | yes | yes | verified | yes |
 
 ## Known gaps in this domain
 
-- **22 of 30 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.
-- **22 screens declare neither a loading nor an error state.** Acceptable for a static reference screen; a defect for one that fetches.
 
 ## Evidence
 
 | Fact | Source |
 | --- | --- |
-| Entities and columns | `server/src/db/schema.ts` |
-| Endpoints and guards | `server/src/auth/routes.ts` |
+| Entities and columns | `server/src/db/schema/` |
+| Endpoints and guards | `server/src/auth/factor-routes.ts`, `server/src/auth/routes.ts`, `server/src/auth/customer-pin-routes.ts`, `server/src/routes/platform-impersonation.ts` |
 | Permissions | `packages/contract/src/rbac.ts` |
 | Rules | — |
 | Screens | `project-control/MASTER_REGISTRY.json` |

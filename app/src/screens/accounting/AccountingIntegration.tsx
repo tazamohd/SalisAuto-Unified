@@ -59,7 +59,11 @@ export function AccountingIntegration() {
                 <IntegrationStatusBadge status={row.status} />
               </div>
               {row.unavailableReason ? <p className="m-0 text-sm text-muted">{rtl ? row.unavailableReason.ar : row.unavailableReason.en}</p> : null}
-              {row.health ? <p className="m-0 text-sm text-muted">{rtl ? row.health.detail.ar : row.health.detail.en}</p> : null}
+              {/* A health line only for an entry that has an adapter. A row
+                  restored from a build that had one can still carry a
+                  successful check, and printing it beside "Not connected"
+                  reads as a working connection that is not there. */}
+              {row.hasAdapter && row.health ? <p className="m-0 text-sm text-muted">{rtl ? row.health.detail.ar : row.health.detail.en}</p> : null}
             </Card>
           ))}
         </div>

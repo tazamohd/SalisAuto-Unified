@@ -1,4 +1,4 @@
-/** The `PaymentRail` port (register rows G-16 and G-35): money a payer sends
+/** The `PaymentRail` port (register rows G-16 and G-37): money a payer sends
  *  us through a regulated rail — a fleet paying its statement by SADAD or
  *  mada (F3), a policyholder paying the deductible by mada or Apple Pay (I4).
  *

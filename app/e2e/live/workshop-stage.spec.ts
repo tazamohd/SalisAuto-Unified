@@ -28,12 +28,17 @@ test.describe('Live API — vehicle, job card and stage persist', () => {
     await page.getByRole('button', { name: 'Add New Vehicle' }).click()
     const vehicleDialog = page.getByRole('dialog')
     await vehicleDialog.locator('[name=plate]').fill(plate)
+    // More digits than a Saudi plate has, so the plate stays unique per run.
+    await vehicleDialog.getByRole('checkbox', { name: /Other plate/ }).check()
     await vehicleDialog.locator('[name=makeModel]').fill('Toyota Camry 2024')
     await vehicleDialog.locator('[name=ownerRef]').selectOption({ label: customerName })
     await vehicleDialog.getByRole('button', { name: 'Add Vehicle', exact: true }).click()
     await expect(vehicleDialog).toBeHidden()
 
     await page.reload()
+    /* Searched for, not read off the first page: every card the other specs
+     * open registers its car now, so the list runs past one page. */
+    await page.getByRole('main').getByRole('searchbox').fill(plate)
     await expect(page.getByRole('table')).toContainText(plate)
 
     /* ---- Job card, through the UI. The form's sr-only submit button is not
@@ -52,6 +57,9 @@ test.describe('Live API — vehicle, job card and stage persist', () => {
     await jobDialog.locator('[name=vehicleSeries]').fill('Camry')
     await jobDialog.locator('[name=vehicleModel]').fill(plate)
     await jobDialog.locator('select[name=vehicleYear]').selectOption('2024')
+    /* A new card says which car it is for: the one just added, by its plate. */
+    await jobDialog.locator('[name=vehiclePlate]').fill(plate)
+    await jobDialog.getByRole('checkbox', { name: /Other plate/ }).check()
     await jobDialog.locator('[name=odometerKm]').fill('48100')
     await jobDialog.locator('[name=odometerKm]').press('Enter')
 
@@ -63,6 +71,8 @@ test.describe('Live API — vehicle, job card and stage persist', () => {
     /* ---- Move a stage: check-in → inspection through the check-in screen. */
     await page.goto(`/workshop-check-in?id=${encodeURIComponent(code!)}`)
     await page.locator('#odometer').fill('48213')
+    await page.getByRole('radio', { name: '1/2' }).click()
+    await page.getByLabel('Reported Issues').fill('Grinding when braking')
     const complete = page.getByRole('button', { name: 'Complete Check-In' })
     await expect(complete).toBeEnabled()
     await complete.click()
@@ -81,7 +91,21 @@ test.describe('Live API — vehicle, job card and stage persist', () => {
     await expect(page.locator('[aria-current="step"]')).toBeVisible()
     await page.reload()
     await expect(page.locator('[aria-current="step"]')).toContainText('Inspection')
-    // STATUS_FOR_STAGE maps inspection to in_progress; the badge spaces it.
-    await expect(page.getByText('in progress', { exact: true }).first()).toBeVisible()
+    // The badge names the stage, as the job list and the dashboard do (W4),
+    // not the board status the stage projects to.
+    await expect(page.getByRole('main').getByText('Inspection', { exact: true }).first()).toBeVisible()
+    await expect(page.getByRole('main').getByText('In Progress', { exact: true })).toHaveCount(0)
+
+    /* ---- A note written on the card (0201) is stored with its author. */
+    const note = `Customer hears a noise when braking ${stamp}`
+    await page.getByRole('textbox', { name: 'New note' }).fill(note)
+    await page.getByRole('button', { name: 'Add note' }).click()
+    const written = page.getByRole('listitem').filter({ hasText: note })
+    await expect(written).toBeVisible()
+    await expect(page.getByRole('textbox', { name: 'New note' })).toHaveValue('')
+    await page.reload()
+    await expect(written).toBeVisible()
+    /* "—" is what the card shows for an author it cannot name. */
+    await expect(written).not.toContainText('—')
   })
 })

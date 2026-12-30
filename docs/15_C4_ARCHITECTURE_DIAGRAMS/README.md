@@ -9,7 +9,7 @@
 
 # C4 architecture diagrams
 
-**Status:** GENERATED · **Sources as of:** 2026-11-15
+**Status:** GENERATED · **Sources as of:** 2026-12-09
 
 Context, container and component views, and dynamic views.
 

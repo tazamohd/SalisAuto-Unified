@@ -15,6 +15,7 @@ import { ulid } from 'ulid'
 import { QC_ITEM_KEYS, type EstimateVersion } from '@salis/contract'
 import { deductibleIsInvoiceable } from '@salis/contract/rules'
 import { insertUser, presetOrgDecisions, principalId, startHarness, SEED, type Harness } from './harness'
+import { recordBefore } from './stage-records'
 import { withTenant, type Principal } from '../src/db/tenant'
 import { loadIntegrationConfig } from '../src/integrations/config'
 import { MockFatoora } from '../src/zatca/mock/fatoora'
@@ -62,7 +63,10 @@ async function platformSql<T>(fn: (q: postgres.TransactionSql) => Promise<T>): P
   }) as Promise<T>
 }
 
-const move = (jobId: string, to: string, token = owner) => send('POST', `/jobs/${jobId}/transition`, token, { to })
+/** Records what the stage gates ask for first: the check-in intake, then the
+ *  inspection. */
+const move = async (jobId: string, to: string, token = owner) =>
+  send('POST', `/jobs/${jobId}/transition`, token, { to, ...(await recordBefore(harness.app, owner, jobId, to)) })
 
 function bilingual(res: { json(): unknown }) {
   const e = (res.json() as ErrorBody).error
@@ -196,6 +200,8 @@ beforeAll(async () => {
   accountant = await harness.token('accountant')
   assessor1 = await harness.token('insurer_assessor', { sub: ids.assessor1, branchId: null, name: 'Assessor One' })
   assessor2 = await harness.token('insurer_assessor', { sub: ids.assessor2, branchId: null, name: 'Assessor Two' })
+  /* The certificate is requested for the registration on record. */
+  await platformSql((q) => q`update organizations set cr_number = '1010010000' where id = ${SEED.orgId}`)
   const csr = await send('POST', '/zatca/onboarding/csr', owner, {
     commonName: 'SalisAuto-EGS-1',
     organizationalUnit: 'Riyadh Main',
@@ -324,6 +330,43 @@ describe('short pay and remittances', () => {
   it('staff without invoice edit rights cannot record a short pay', async () => {
     const res = await send('POST', `/billing/invoices/${disputed.insurerInvoiceId}/short-pay`, await harness.token('technician'), { receivedHalalas: 1, reason: 'x', resolution: 'accept' })
     expect(res.statusCode).toBe(403)
+  })
+})
+
+describe('one live invoice per job card, with the deductible beside it', () => {
+  it('marks only the deductible as a share; neither it nor the main invoice can be raised twice', async () => {
+    const { jobId, insurerInvoiceId, customerInvoiceId } = await releasedClaim(50_000)
+    const rows = await platformSql((q) => q`select id, job_card_share from invoices where job_card_id = ${jobId}`)
+    expect(Object.fromEntries(rows.map((r) => [r.id, r.job_card_share]))).toEqual({ [insurerInvoiceId!]: null, [customerInvoiceId!]: 'deductible' })
+
+    const copy = (share: string | null) =>
+      platformSql(
+        (q) => q`insert into invoices (id, org_id, code, customer_name, job_card_id, job_card_share, due_date, status)
+                 values (${ulid()}, ${SEED.orgId}, ${`INV-T-${ulid()}`}, 'Copy', ${jobId}, ${share}, '2099-12-31', 'draft')`,
+      )
+    await expect(copy(null)).rejects.toMatchObject({ constraint_name: 'invoices_org_job_card_id_idx' })
+    await expect(copy('deductible')).rejects.toMatchObject({ constraint_name: 'invoices_org_job_card_share_idx' })
+
+    const typed = await send('POST', '/invoices', owner, {
+      customerName: 'Policy holder',
+      jobCardId: jobId,
+      dueDate: '2099-12-31',
+      lines: [{ description: 'Again', kind: 'labour', qty: 1, unitPriceHalalas: 10_000 }],
+    })
+    expect(typed.statusCode, typed.body).toBe(409)
+  })
+
+  it('claims from the claims screen may share a card; a second payer claim may not', async () => {
+    const { jobId } = await insuranceCard()
+    const claim = (payer: string | null) =>
+      platformSql(
+        (q) => q`insert into insurance_claims (id, org_id, claim_number, job_card_id, payer_partner_id, vehicle_label, description, incident_date, policy_number)
+                 values (${ulid()}, ${SEED.orgId}, ${`CLM-T-${ulid().slice(-10)}`}, ${jobId}, ${payer}, 'Kia Sportage 2024', 'Hail damage', '2026-11-01', 'POL-1')`,
+      )
+    await claim(null)
+    await claim(null)
+    await claim(partners.i1)
+    await expect(claim(partners.i1)).rejects.toMatchObject({ constraint_name: 'insurance_claims_job_card_idx' })
   })
 })
 

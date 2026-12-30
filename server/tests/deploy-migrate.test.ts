@@ -80,6 +80,33 @@ describe('against a migrated database', () => {
     expect(migrate).not.toHaveBeenCalled()
   })
 
+  it('says a failed first install resumes, and says so only when nothing was installed', async () => {
+    const attempt = async () => {
+      const lines: string[] = []
+      await expect(
+        deployMigrate({
+          log: (s) => lines.push(s),
+          deps: {
+            backup: async () => ({ file: 'unused.dump', bytes: 1 }),
+            migrate: async () => {
+              throw new Error('stopped')
+            },
+          },
+        }),
+      ).rejects.toThrow(/stopped/)
+      return lines.join('\n')
+    }
+    const upgrade = await attempt()
+    expect(upgrade).toMatch(/pg_restore --clean/)
+    expect(upgrade).not.toMatch(/run this again/)
+
+    /* The maintenance database never holds migrations, and nothing here writes. */
+    const empty = new URL(env.DATABASE_ADMIN_URL as string)
+    empty.pathname = '/postgres'
+    vi.stubEnv('DATABASE_ADMIN_URL', empty.toString())
+    expect(await attempt()).toMatch(/nothing to restore.*run this again/)
+  })
+
   it(
     'backs up (0600, in a 0700 directory), migrates, verifies, and is idempotent',
     async () => {

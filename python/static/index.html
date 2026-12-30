@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <title>Verify your identity</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <main class="shell">
+      <div class="card" aria-live="polite">
+        <header class="card__head">
+          <span class="badge" id="step-badge">Step 1 of 2</span>
+          <h1 class="card__title" id="step-title">Verify it&rsquo;s you</h1>
+          <p class="card__sub" id="step-sub">
+            We&rsquo;ll send a 6-digit code to confirm your identity.
+          </p>
+        </header>
+
+        <!-- Step 1: destination -->
+        <form class="panel" id="send-form" novalidate>
+          <fieldset class="segmented" aria-label="Verification channel">
+            <label class="segmented__option">
+              <input type="radio" name="channel" value="sms" checked />
+              <span>Text message</span>
+            </label>
+            <label class="segmented__option">
+              <input type="radio" name="channel" value="email" />
+              <span>Email</span>
+            </label>
+          </fieldset>
+
+          <label class="field">
+            <span class="field__label" id="to-label">Phone number</span>
+            <input
+              class="field__input"
+              id="to"
+              name="to"
+              type="tel"
+              autocomplete="tel"
+              inputmode="tel"
+              placeholder="+1 415 555 2671"
+              required
+            />
+            <span class="field__hint" id="to-hint">Include your country code.</span>
+          </label>
+
+          <button class="btn btn--primary" type="submit" id="send-btn">
+            <span class="btn__label">Send code</span>
+            <span class="btn__spinner" aria-hidden="true"></span>
+          </button>
+        </form>
+
+        <!-- Step 2: code -->
+        <form class="panel panel--hidden" id="check-form" novalidate>
+          <p class="sent-to">
+            Code sent to <strong id="sent-to-value"></strong>
+          </p>
+
+          <label class="field">
+            <span class="field__label">6-digit code</span>
+            <input
+              class="field__input field__input--code"
+              id="code"
+              name="code"
+              type="text"
+              autocomplete="one-time-code"
+              inputmode="numeric"
+              maxlength="10"
+              placeholder="000000"
+              required
+            />
+            <span class="field__hint">Expires in 10 minutes.</span>
+          </label>
+
+          <button class="btn btn--primary" type="submit" id="check-btn">
+            <span class="btn__label">Verify</span>
+            <span class="btn__spinner" aria-hidden="true"></span>
+          </button>
+
+          <div class="row">
+            <button class="btn btn--ghost" type="button" id="resend-btn">Resend code</button>
+            <button class="btn btn--ghost" type="button" id="restart-btn">Change destination</button>
+          </div>
+        </form>
+
+        <!-- Step 3: done -->
+        <div class="panel panel--hidden panel--done" id="done-panel">
+          <div class="tick" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <path d="M4 12.5l5 5L20 6.5" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </div>
+          <h2 class="done__title">Verified</h2>
+          <p class="done__sub">Your identity has been confirmed.</p>
+          <button class="btn btn--ghost" type="button" id="again-btn">Start over</button>
+        </div>
+
+        <p class="status status--hidden" id="status" role="status"></p>
+      </div>
+
+      <p class="footnote">
+        Powered by Twilio Verify. This page never sees your code &mdash; it is checked server-side.
+      </p>
+    </main>
+
+    <script src="/app.js" type="module"></script>
+  </body>
+</html>

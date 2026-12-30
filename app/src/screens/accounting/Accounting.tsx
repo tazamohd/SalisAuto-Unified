@@ -24,6 +24,7 @@ import { AccountGroupFormModal } from './AccountGroupFormModal'
 import { PaymentStateChip } from '@/components/ui/PaymentStateChip'
 import { buildAccountTree, type TreeNode } from './coa-tree'
 import { JournalEntryFormModal } from './JournalEntryFormModal'
+import { useEntryReversal } from './ReverseEntryModal'
 import { PartnerLedger } from './PartnerLedger'
 import { PeriodLock } from './PeriodLock'
 import { ExpenseFormModal } from './ExpenseFormModal'
@@ -419,6 +420,9 @@ export function JournalEntries() {
     setTerm(value)
     setPage(1)
   }
+  /* The mirror names the entry it undoes as its reference, so searching for
+   * that entry's number shows the two together, whichever page each is on. */
+  const reversal = useEntryReversal(onTerm)
 
   // Double entry: debits must equal credits. Showing the totals makes an
   // unbalanced batch obvious instead of leaving it to be found at close.
@@ -453,9 +457,11 @@ export function JournalEntries() {
         <span className="inline-flex flex-wrap items-center gap-1">
           <LedgerStatus value={e.status} />
           <MoveBadges moveType={e.moveType} paymentState={e.paymentState} />
+          {reversal.badge(e)}
         </span>
       ),
     },
+    ...(reversal.allowed ? [{ header: 'Actions', cell: reversal.button }] : []),
   ]
 
   /* While a search is running the banner counts the matches rather than
@@ -511,7 +517,7 @@ export function JournalEntries() {
       pagination={pagination}
       mobileCard={(e) => (
         <>
-          <MobileCardHeader title={e.id} code trailing={<LedgerStatus value={e.status} />} />
+          <MobileCardHeader title={e.id} code trailing={reversal.status(e, <LedgerStatus value={e.status} />)} />
           <MobileCardRow>{t(e.narration)}</MobileCardRow>
           <MobileCardRow label={t('Reference')}>
             <span className="font-mono" dir="ltr">
@@ -524,6 +530,7 @@ export function JournalEntries() {
           <MobileCardRow label={t('Credit')}>
             <Money sar={parseSar(e.credit)} className="text-heading" />
           </MobileCardRow>
+          {reversal.button(e)}
         </>
       )}
       empty={
@@ -571,6 +578,7 @@ export function JournalEntries() {
         <PeriodLock />
         <PartnerLedger />
         {table}
+        {reversal.dialog}
       </>
     )
   }
@@ -605,6 +613,7 @@ export function JournalEntries() {
       {balanceNotice}
 
       {table}
+      {reversal.dialog}
     </>
   )
 }
@@ -621,7 +630,7 @@ type Expense = RowOf<'expenses'>
  *
  *  The board's inline form is not drawn. Its cost centre, reclaimable-VAT
  *  switch, supplier VAT number and receipt photo have no column on an expense
- *  (`server/src/db/schema.ts` holds code, date, category, vendor, amount and
+ *  (`server/src/db/schema/finance-ops.ts` holds code, date, category, vendor, amount and
  *  status), and its VAT figure would be computed in the browser from the
  *  gross amount, which the money rule forbids. "New expense" opens the
  *  existing form, which records what an expense does hold. The board's
@@ -629,12 +638,12 @@ type Expense = RowOf<'expenses'>
  *  server returns no per-category sum. Recorded in WAVE-0. */
 export function Expenses() {
   const { t } = usePreferences()
-  const { can } = useSession()
+  const { can, canScreen } = useSession()
   const isMobile = useIsMobile()
   const { data: expenses = [], isLoading, isError, error, refetch } = useCollection('expenses')
   const { query, setQuery, filtered } = useFilter(expenses, (e) => [e.id, e.category, e.vendor])
   const [creatingExpense, setCreatingExpense] = useState(false)
-  const mayCreate = can('accounting', 'c')
+  const mayCreate = can('expenses', 'c')
 
   const columns: Column<Expense>[] = [
     { header: 'Expense #', cell: (e) => e.id, code: true },
@@ -661,6 +670,15 @@ export function Expenses() {
             {filtered.length}
           </span>
         </h2>
+        {/* A pending expense is approved there; this list only shows it. */}
+        {canScreen('Expenses-Management') ? (
+          <Link
+            to="/expenses-management"
+            className="inline-flex min-h-11 items-center text-label font-semibold text-link no-underline hover:underline"
+          >
+            {t(can('expenses', 'a') ? 'Review and approve expenses' : 'Review expenses')}
+          </Link>
+        ) : null}
         <Input
           type="search"
           value={query}
@@ -941,7 +959,7 @@ export function Departments() {
         subtitle={t('Administration')}
         search={{ value: query, onChange: setQuery }}
         actions={
-          can('hr', 'c') ? (
+          can('departments', 'c') ? (
             <Button size="md" onClick={() => setAddingDepartment(true)}>
               <Icon name="Plus" size={16} />
               {t('Add Department')}

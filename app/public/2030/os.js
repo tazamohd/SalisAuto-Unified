@@ -41,6 +41,7 @@
   /* ── The site ────────────────────────────────────────────────────── */
   var PAGES = isAr ? [
     { file: 'index.html',          nav: 'الورشة',  note: 'يوم ثلاثاء في ٢٠٣٠، من الاستقبال إلى الخارج' },
+    { file: 'industries.html', nav: 'القطاعات', note: 'الورش والمتاجر والموردون والأساطيل والتأمين وملاك السيارات' },
     { file: 'system.html',  nav: 'النظام',  note: 'ثلاثة عشر نظامًا فرعيًا، وماذا يعني كل واحد اليوم' },
     { file: 'grid.html',    nav: 'الشبكة',  note: 'القطع، التوريد، البوابات وأحد عشر فرعًا' },
     { file: 'access.html',  nav: 'التسعير', note: 'كم يكلّف وماذا يشمل' },
@@ -48,6 +49,7 @@
     { file: 'channel.html', nav: 'تواصل',   note: 'احجز عرضًا، اسأل سؤالًا، ناقش الصفحة' }
   ] : [
     { file: 'index.html',   nav: 'The Floor', note: 'A Tuesday in 2030, from the counter out' },
+    { file: 'industries.html', nav: 'Industries', note: 'Garages, parts stores, suppliers, fleets, insurers and car owners' },
     { file: 'system.html',  nav: 'System',    note: 'Thirteen subsystems, and what each one is today' },
     { file: 'grid.html',    nav: 'Network',   note: 'Parts, sourcing, portals and eleven branches' },
     { file: 'access.html',  nav: 'Pricing',   note: 'What it costs and what comes with it' },
@@ -59,10 +61,19 @@
     var f = window.location.pathname.split('/').pop();
     return (!f || f === '') ? 'index.html' : f;
   }
+  /* Which nav entry to light up: a business's landing and registration
+     pages sit under Industries. */
+  function navFile() {
+    var f = currentFile();
+    return /^(for|register)-/.test(f) ? 'industries.html' : f;
+  }
+  /* Pages marked data-real describe today's product, not the 2030 study. */
+  var isReal = function () { return document.body.hasAttribute('data-real'); };
 
   /* ── Chrome ──────────────────────────────────────────────────────── */
   function injectChrome() {
     var here = currentFile();
+    var navHere = navFile();
     var body = document.body;
 
     var atmos = document.createElement('div');
@@ -73,12 +84,12 @@
     while (atmos.firstChild) body.insertBefore(atmos.firstChild, body.firstChild);
 
     var navHtml = PAGES.map(function (p) {
-      return '<a href="' + p.file + '"' + (p.file === here ? ' class="here" aria-current="page"' : '') +
+      return '<a href="' + p.file + '"' + (p.file === navHere ? ' class="here" aria-current="page"' : '') +
              '>' + p.nav + '</a>';
     }).join('');
 
     var menuHtml = PAGES.map(function (p) {
-      return '<a href="' + p.file + '"' + (p.file === here ? ' class="here" aria-current="page"' : '') +
+      return '<a href="' + p.file + '"' + (p.file === navHere ? ' class="here" aria-current="page"' : '') +
              '>' + p.nav + '<span>' + p.note + '</span></a>';
     }).join('');
 
@@ -127,9 +138,13 @@
 
     var foot = document.createElement('div');
     foot.className = 'hud hud-foot';
-    foot.innerHTML = isAr
-      ? '<span>مرّر للتصفح</span><span class="dimtag">·</span><span>دراسة تصميمية — ليست ادعاءً تجاريًا</span>'
-      : '<span>SCROLL TO TRAVERSE</span><span class="dimtag">·</span><span>A DESIGN STUDY — NOT A PRODUCT CLAIM</span>';
+    foot.innerHTML = isReal()
+      ? (isAr
+        ? '<span>مرّر للتصفح</span><span class="dimtag">·</span><span>المنتج كما يُشحن اليوم</span>'
+        : '<span>SCROLL TO TRAVERSE</span><span class="dimtag">·</span><span>THE PRODUCT AS IT SHIPS TODAY</span>')
+      : (isAr
+        ? '<span>مرّر للتصفح</span><span class="dimtag">·</span><span>دراسة تصميمية — ليست ادعاءً تجاريًا</span>'
+        : '<span>SCROLL TO TRAVERSE</span><span class="dimtag">·</span><span>A DESIGN STUDY — NOT A PRODUCT CLAIM</span>');
     body.appendChild(foot);
   }
 
@@ -160,6 +175,14 @@
           '<li><a href="' + gridRef + '#portals">ثلاث بوابات</a></li>' +
           '<li><a href="' + idxRef + '#chrono">٢٠٢٦ ← ٢٠٣٠</a></li>' +
         '</ul></div>' +
+        '<div><h5>لمن سلس</h5><ul>' +
+          '<li><a href="for-garages.html">الورش</a></li>' +
+          '<li><a href="for-parts-stores.html">متاجر قطع الغيار</a></li>' +
+          '<li><a href="for-suppliers.html">الموردون</a></li>' +
+          '<li><a href="for-fleets.html">الأساطيل</a></li>' +
+          '<li><a href="for-insurers.html">شركات التأمين</a></li>' +
+          '<li><a href="for-car-owners.html">ملاك السيارات</a></li>' +
+        '</ul></div>' +
         '<div><h5>الموقف</h5><ul>' +
           '<li><a href="' + originRef + '#principles">ما نؤمن به</a></li>' +
           '<li><a href="' + originRef + '#roles">وظائف مفتوحة</a></li>' +
@@ -188,6 +211,14 @@
           '<li><a href="grid.html#portals">Three portals</a></li>' +
           '<li><a href="index.html#chrono">2026 → 2030</a></li>' +
         '</ul></div>' +
+        '<div><h5>Who it\u2019s for</h5><ul>' +
+          '<li><a href="for-garages.html">Garages</a></li>' +
+          '<li><a href="for-parts-stores.html">Spare parts stores</a></li>' +
+          '<li><a href="for-suppliers.html">Suppliers</a></li>' +
+          '<li><a href="for-fleets.html">Fleets</a></li>' +
+          '<li><a href="for-insurers.html">Insurers</a></li>' +
+          '<li><a href="for-car-owners.html">Car owners</a></li>' +
+        '</ul></div>' +
         '<div><h5>Standing</h5><ul>' +
           '<li><a href="origin.html#principles">What we believe</a></li>' +
           '<li><a href="origin.html#roles">Open roles</a></li>' +
@@ -203,6 +234,16 @@
       'states a number, read it as illustrative. Where it states a capability, the System page names ' +
       'exactly what would still have to be built.</p>'
     );
+    /* A page about today's product says so instead of carrying the study's
+       "everything here is invented" note, which would be wrong there. */
+    if (isReal()) {
+      var big = f.querySelector('.big'), note = f.querySelector('.note'), disc = f.querySelector('.disclaimer');
+      if (big) big.textContent = isAr ? 'لكل طرف في الإصلاح' : 'FOR EVERY SIDE OF THE REPAIR';
+      if (note) note.textContent = isAr ? 'سلس أوتو · المنتج كما يُشحن اليوم' : 'SALIS AUTO · THE PRODUCT AS IT SHIPS TODAY';
+      if (disc) disc.textContent = isAr
+        ? 'تصف هذه الصفحة قدرات المنتج الحالية. السيناريوهات أمثلة توضيحية وليست قصص عملاء، ولا تتضمن الصفحة أرقامًا عن عملاء أو نتائج. الفوترة الإلكترونية مبنية لمتطلبات المرحلة الثانية لهيئة الزكاة، والربط الإنتاجي مع منصة فاتورة قيد الإنجاز.'
+        : 'This page describes what the product does today. Scenarios are illustrations, not customer stories, and the page states no customer or outcome figures. E-invoicing is built for ZATCA Phase 2; production onboarding with Fatoora is in progress.';
+    }
     document.body.appendChild(f);
   }
 

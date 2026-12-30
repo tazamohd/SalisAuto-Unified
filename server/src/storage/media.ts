@@ -26,7 +26,7 @@
  *    path, or a short-lived signed URL for exactly one object.
  */
 import { createReadStream } from 'node:fs'
-import { mkdir, stat, unlink, writeFile } from 'node:fs/promises'
+import { mkdir, rm, stat, unlink, writeFile } from 'node:fs/promises'
 import nodePath, { dirname, isAbsolute, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import type { Readable } from 'node:stream'
@@ -83,6 +83,9 @@ function assertKey(storageKey: string, orgId: string): void {
   }
 }
 
+/** How long `purge` waits for a store that accepts the call and never answers. */
+const PURGE_TIMEOUT_MS = 10_000
+
 export interface SignedMediaUrl {
   url: string
   /** Null for a gated API path, which does not expire on its own. */
@@ -99,6 +102,9 @@ export interface MediaStore {
   /** Best-effort; a row is the fact, the file is what it points to. Never
    *  called in a way whose failure blocks a response. */
   remove(storageKey: string, orgId: string): Promise<void>
+  /** Deletes the file and throws if it could not, for an erasure that must know
+   *  the file is really gone. A file already missing is a success. */
+  purge(storageKey: string, orgId: string): Promise<void>
   /** A short-lived URL for exactly this object, or null when the driver has
    *  none (local disk — the caller serves the gated API path instead). */
   signedUrl(storageKey: string, orgId: string, mimeType: string): Promise<SignedMediaUrl | null>
@@ -150,6 +156,11 @@ export function createLocalMediaStore(configuredDir: string): MediaStore {
         /* Already gone, or never written — the row being deleted is the fact
          * that matters; a missing file underneath it is not an error here. */
       }
+    },
+
+    async purge(storageKey, orgId) {
+      assertKey(storageKey, orgId)
+      await rm(safePath(root, storageKey), { force: true })
     },
 
     async signedUrl() {
@@ -254,6 +265,17 @@ export function createS3MediaStore(config: IntegrationConfig, client?: S3Client)
       }
     },
 
+    async purge(storageKey, orgId) {
+      assertKey(storageKey, orgId)
+      try {
+        await s3.send(new DeleteObjectCommand({ Bucket: bucket, Key: objectKey(storageKey) }), {
+          abortSignal: AbortSignal.timeout(PURGE_TIMEOUT_MS),
+        })
+      } catch (error) {
+        failure('delete', error)
+      }
+    },
+
     async signedUrl(storageKey, orgId, mimeType) {
       assertKey(storageKey, orgId)
       const expiresIn = config.S3_SIGNED_URL_TTL_SECONDS
@@ -289,7 +311,7 @@ export function unconfiguredMediaStore(requires: readonly string[] = S3_KEYS): M
   const refuse = async (): Promise<never> => {
     throw new StorageUnavailable(requires)
   }
-  return { driver: 'unconfigured', save: refuse, read: refuse, remove: async () => {}, signedUrl: refuse }
+  return { driver: 'unconfigured', save: refuse, read: refuse, remove: async () => {}, purge: refuse, signedUrl: refuse }
 }
 
 export function mediaStoreFor(config: IntegrationConfig, localDir: string): MediaStore {

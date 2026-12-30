@@ -12,11 +12,11 @@
 
 # Domain — Customer management
 
-**Status:** GENERATED · **Capability:** CAP-CUSTOMERS · **Sources as of:** 2026-11-29
+**Status:** GENERATED · **Capability:** CAP-CUSTOMERS · **Sources as of:** 2026-12-29
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-RETENTION** (Retain customers). It comprises 5 screens, 36 API endpoints and 3 entities, gated by the `customers` permission module.
+This domain serves the objective **OBJ-RETENTION** (Retain customers). It comprises 5 screens, 41 API endpoints and 3 entities, gated by the `customers` permission module.
 
 
 ## Actors
@@ -40,7 +40,7 @@ The grant says *which module*. The data scope says *which rows*, and it is enfor
 | Table | Columns | Tenant | Branch | Soft delete | RLS | Money columns |
 | --- | --- | --- | --- | --- | --- | --- |
 | `fleets` | 32 | yes | yes | yes | yes | `contract_value_halalas`, `monthly_budget_halalas`, `auto_approval_limit_halalas` |
-| `customers` | 20 | yes | yes | yes | yes | `total_spent_halalas` |
+| `customers` | 22 | yes | yes | yes | yes | `total_spent_halalas` |
 | `partners` | 47 | yes | yes | yes | yes | `credit_limit_halalas` |
 
 ### Relationships
@@ -50,10 +50,10 @@ The grant says *which module*. The data scope says *which rows*, and it is enfor
 | `fleets` | `org_id` | `organizations` | mandatory | FK |
 | `fleets` | `branch_id` | `branches` | optional | **convention only** |
 | `fleets` | `partner_id` | `partners` | optional | **convention only** |
-| `customers` | `org_id` | `fleets` | mandatory | FK |
+| `customers` | `org_id` | `organizations` | mandatory | FK |
 | `customers` | `branch_id` | `branches` | optional | **convention only** |
 | `customers` | `fleet_id` | `fleets` | optional | FK |
-| `partners` | `org_id` | `customers` | mandatory | FK |
+| `partners` | `org_id` | `organizations` | mandatory | FK |
 | `partners` | `branch_id` | `branches` | optional | **convention only** |
 | `partners` | `customer_id` | `customers` | optional | FK |
 | `partners` | `supplier_id` | `suppliers` | optional | FK |
@@ -68,46 +68,56 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 
 | Method | Path | Permission | Kind | Idempotent | Tests |
 | --- | --- | --- | --- | --- | --- |
-| GET | `/api/v1/customers` | customers:? | generated | — | 37 |
-| POST | `/api/v1/customers` | customers:? | generated | — | 47 |
-| DELETE | `/api/v1/customers/:id` | customers:? | generated | — | 10 |
-| GET | `/api/v1/customers/:id` | customers:? | generated | — | 16 |
-| PATCH | `/api/v1/customers/:id` | customers:? | generated | — | 11 |
+| GET | `/api/v1/customer-register` | customers:v | explicit | — | 7 |
+| GET | `/api/v1/customer-register/:id` | customers:v | explicit | — | 1 |
+| GET | `/api/v1/customer-register/:id/notes` | customers:v | explicit | — | 1 |
+| POST | `/api/v1/customer-register/:id/notes` | customers:e | explicit | — | 1 |
+| GET | `/api/v1/customer-register/figures` | customers:v | explicit | — | 1 |
+| GET | `/api/v1/customers` | customers:? | generated | — | 53 |
+| POST | `/api/v1/customers` | customers:? | generated | — | 71 |
+| DELETE | `/api/v1/customers/:id` | customers:? | generated | — | 14 |
+| GET | `/api/v1/customers/:id` | customers:? | generated | — | 19 |
+| PATCH | `/api/v1/customers/:id` | customers:? | generated | — | 15 |
 | GET | `/api/v1/customers/:id/history` | customers:v | explicit | — | 1 |
 | POST | `/api/v1/customers/:id/portal-access` | customers:e | explicit | — | 4 |
 | POST | `/api/v1/customers/bulk-delete` | customers:? | generated | — | 3 |
 | POST | `/api/v1/customers/bulk-update` | customers:? | generated | — | 3 |
 | GET | `/api/v1/customers/export` | customers:? | generated | — | 14 |
 | GET | `/api/v1/fleets` | customers:? | generated | — | 6 |
-| POST | `/api/v1/fleets` | customers:? | generated | — | 8 |
+| POST | `/api/v1/fleets` | customers:? | generated | — | 9 |
 | DELETE | `/api/v1/fleets/:id` | customers:? | generated | — | 2 |
-| GET | `/api/v1/fleets/:id` | customers:? | generated | — | 3 |
+| GET | `/api/v1/fleets/:id` | customers:? | generated | — | 4 |
 | PATCH | `/api/v1/fleets/:id` | customers:? | generated | — | 2 |
-| GET | `/api/v1/fleets/:id/account` | customers:v | explicit | — | 1 |
+| GET | `/api/v1/fleets/:id/account` | customers:v | explicit | — | 2 |
 | GET | `/api/v1/fleets/:id/history` | customers:v | explicit | — | 1 |
 | GET | `/api/v1/fleets/:id/metrics` | customers:v | explicit | — | 1 |
 | GET | `/api/v1/fleets/:id/portal-decisions` | customers:v | explicit | — | 1 |
 | GET | `/api/v1/fleets/:id/portal-settings` | customers:v | explicit | — | 1 |
 | PUT | `/api/v1/fleets/:id/portal-settings` | customers:e | explicit | — | 2 |
-| PUT | `/api/v1/fleets/:id/release-terms` | customers:e | explicit | — | 1 |
+| PUT | `/api/v1/fleets/:id/release-terms` | customers:e | explicit | — | 2 |
 | POST | `/api/v1/fleets/:id/renew` | customers:e | explicit | — | 4 |
 | GET | `/api/v1/fleets/:id/versions` | customers:v | explicit | — | 1 |
-| POST | `/api/v1/fleets/:id/versions` | customers:e | explicit | — | 1 |
+| POST | `/api/v1/fleets/:id/versions` | customers:e | explicit | — | 2 |
 | POST | `/api/v1/fleets/:id/versions/:versionId/decide` | customers:e | explicit | — | 1 |
 | POST | `/api/v1/fleets/bulk-delete` | customers:? | generated | — | 2 |
 | POST | `/api/v1/fleets/bulk-update` | customers:? | generated | — | 2 |
-| GET | `/api/v1/fleets/export` | customers:? | generated | — | 3 |
-| GET | `/api/v1/partners` | customers:? | generated | — | 1 |
-| POST | `/api/v1/partners` | customers:? | generated | — | 1 |
-| GET | `/api/v1/partners/:id` | customers:? | generated | — | 2 |
-| PATCH | `/api/v1/partners/:id` | customers:? | generated | — | 6 |
-| GET | `/api/v1/partners/:id/history` | customers:v | explicit | — | **0** |
-| POST | `/api/v1/partners/bulk-update` | customers:? | generated | — | **0** |
-| GET | `/api/v1/partners/export` | customers:? | generated | — | 1 |
+| GET | `/api/v1/fleets/export` | customers:? | generated | — | 4 |
+| GET | `/api/v1/partners` | customers:? | generated | — | 3 |
+| POST | `/api/v1/partners` | customers:? | generated | — | 3 |
+| GET | `/api/v1/partners/:id` | customers:? | generated | — | 5 |
+| PATCH | `/api/v1/partners/:id` | customers:? | generated | — | 12 |
+| GET | `/api/v1/partners/:id/history` | customers:v | explicit | — | 2 |
+| POST | `/api/v1/partners/bulk-update` | customers:? | generated | — | 2 |
+| GET | `/api/v1/partners/export` | customers:? | generated | — | 3 |
 
 ## Business rules
 
-_No rule guard in `packages/contract/src/rules` is specific to this domain. Any constraint is in the route handlers, or absent._
+| ID | Rule | Kind | Enforced in |
+| --- | --- | --- | --- |
+| BR-CUSTOMER-BOOKING-customerBookingSlots | Every half-hour start whose visit ends by closing. | HELPER | `packages/contract/src/rules/customer-booking.ts` |
+| BR-CUSTOMER-BOOKING-customerBookingWindow | Opening and closing on a `YYYY-MM-DD` day, or null when it is closed. | HELPER | `packages/contract/src/rules/customer-booking.ts` |
+| BR-CUSTOMER-BOOKING-customerVisitMinutes | How long to hold for these services; the default when none is picked. | HELPER | `packages/contract/src/rules/customer-booking.ts` |
+| BR-CUSTOMER-BOOKING-DEFAULT_SERVICE_MINUTES | What a service with no recorded time is counted as. | CONSTANT | `packages/contract/src/rules/customer-booking.ts` |
 
 ## Lifecycles
 
@@ -139,34 +149,37 @@ stateDiagram-v2
   expired --> active
 ```
 
-### `fleetVersionStatus` (fleet)
+### `FLEET_VERSION_STATUS_TRANSITIONS` (fleet)
 
-**State set only** — states: `draft`, `approved`, `rejected`. No transition table is declared; legal moves are whatever the route handlers check.
+**Declared transition table** — 3 states, 2 legal transitions, enforced for every caller.
+
+```mermaid
+stateDiagram-v2
+  draft --> approved
+  draft --> rejected
+```
 
 
 ## Screens
 
-| Screen | Route | Surface | Data-backed | Loading | Error | Empty | Arabic | e2e |
+| Screen | Route | Surface | Wiring | Loading | Error | Empty | Arabic | e2e |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| D-CustomerDetail | `/customer-detail` | app | yes | yes | yes | yes | verified | yes |
-| D-CustomerFeedback | `/customer-feedback` | app | yes | yes | yes | yes | verified | yes |
-| D-Customers | `/customers` | app | yes | yes | yes | yes | verified | yes |
-| D-NewCustomer | `/customers/new` | app | yes | yes | yes | yes | verified | yes |
-| F-004 | `/customers-list` | app | yes | yes | yes | yes | verified | yes |
+| D-CustomerDetail | `/customer-detail` | app | data-backed | yes | yes | yes | verified | yes |
+| D-CustomerFeedback | `/customer-feedback` | app | data-backed | yes | yes | yes | verified | yes |
+| D-Customers | `/customers` | app | data-backed | yes | yes | yes | verified | yes |
+| D-NewCustomer | `/customers/new` | app | data-backed | yes | yes | yes | verified | yes |
+| F-004 | `/customers-list` | app | data-backed | yes | yes | yes | verified | yes |
 
 ## Known gaps in this domain
 
-- **2 of 36 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
-- **1 lifecycle (`fleetVersionStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
 - **4 of 14 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
-- **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.
 
 ## Evidence
 
 | Fact | Source |
 | --- | --- |
-| Entities and columns | `server/src/db/schema.ts` |
-| Endpoints and guards | `server/src/routes/collections.ts (generated from server/src/registry.ts)`, `server/src/routes/history.ts`, `server/src/auth/routes.ts`, `server/src/routes/fleet-flow.ts` |
+| Entities and columns | `server/src/db/schema/` |
+| Endpoints and guards | `server/src/routes/customer-register.ts`, `server/src/routes/customer-notes.ts`, `server/src/routes/collections.ts (generated from server/src/registry.ts)`, `server/src/routes/history.ts` |
 | Permissions | `packages/contract/src/rbac.ts` |
-| Rules | — |
+| Rules | `packages/contract/src/rules/customer-booking.ts` |
 | Screens | `project-control/MASTER_REGISTRY.json` |

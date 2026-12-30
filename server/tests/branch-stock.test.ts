@@ -142,7 +142,14 @@ describe('a transfer moves stock between shelves', () => {
     const ledger = (await call(OWNER, 'GET', `/api/v1/inventory/${part._id}/movements`)).json() as {
       rows: { delta: number; stockBranchId: string | null }[]
     }
-    expect(ledger.rows.map((entry) => [entry.delta, entry.stockBranchId])).toEqual([
+    // Both legs are written in one transaction, so they share created_at and
+    // the ledger's (created_at, id) order between them depends on random ids.
+    // Check that both legs are there, not which one is listed first.
+    expect(
+      ledger.rows
+        .map((entry) => [entry.delta, entry.stockBranchId] as const)
+        .sort(([a], [b]) => a - b),
+    ).toEqual([
       [-4, SEED.mainBranchId],
       [4, SEED.secondBranchId],
     ])

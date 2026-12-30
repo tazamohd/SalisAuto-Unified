@@ -100,7 +100,7 @@ interface Invoice {
 async function draftInvoice(token: string): Promise<Invoice> {
   const res = await post('/invoices', token, {
     customerName: 'Idempotency Customer',
-    dueDate: '2026-12-31',
+    dueDate: '2031-12-31',
     lines: [{ description: 'Labour', kind: 'labour', qty: 1, unitPriceHalalas: 100_000 }],
   })
   expect(res.statusCode, res.body).toBe(201)

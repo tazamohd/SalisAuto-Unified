@@ -11,10 +11,12 @@ import { ErrorState } from '@/components/ui/States'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { usePagedCollection } from '@/data/useCollection'
-import { MobileCardHeader, MobileCardRow } from '@/components/shell/MobileShell'
+import { MobileCardHeader, MobileCardRow, MobilePageHeader } from '@/components/shell/MobileShell'
+import { useIsMobile } from '@/lib/useMediaQuery'
 import { DataTable, EmptyState, type Column } from '@/components/ui/DataTable'
 import { ListPage, ListToolbar } from '@/components/shell/ListPage'
 import { CustomerFormModal } from '@/screens/registry/CustomerForm'
+import { useLastVisit } from '@/screens/crm/useLastVisit'
 import { rowId } from '@/screens/registry/writes'
 
 const PAGE_SIZE = 25
@@ -35,11 +37,14 @@ function Phone({ value }: { value: string | undefined }) {
 
 /** The customer registry as the Workshop Flow "Customers" screen draws it:
  *  header with the one orange action, two KPI tiles, then the table with its
- *  search in the toolbar. Below 860 px the table becomes the stacked card list. */
+ *  search in the toolbar. Below 860 px the search comes first, under the phone
+ *  header, and each customer is one card carrying its own Open button. */
 export function CustomersList() {
   const { t } = usePreferences()
   const { can } = useSession()
   const navigate = useNavigate()
+  const lastVisit = useLastVisit()
+  const isMobile = useIsMobile()
   const [search, setSearchText] = useState('')
   const [page, setPage] = useState(1)
   const [creating, setCreating] = useState(false)
@@ -89,8 +94,8 @@ export function CustomersList() {
     { header: 'Name', cell: (r) => <span className="font-semibold text-heading">{r.name ?? '—'}</span> },
     { header: 'Phone', cell: (r) => <Phone value={r.phone} /> },
     { header: 'Email', cell: (r) => r.email ?? '—', code: true },
-    { header: 'Vehicles', cell: (r) => r.vehicleCount ?? '—', code: true, align: 'end' },
-    { header: 'Last visit', cell: (r) => (r.last ? t(r.last) : '—'), kind: 'date' },
+    { header: 'Vehicles', cell: (r) => r.vehicles ?? '—', code: true, align: 'end' },
+    { header: 'Last visit', cell: (r) => lastVisit(r) ?? '—', kind: 'date' },
     { header: 'Status', cell: statusChip },
     {
       header: 'Action',
@@ -102,20 +107,129 @@ export function CustomersList() {
     },
   ]
 
-  const toolbar = (
-    <ListToolbar>
-      <Search
-        value={search}
-        onChange={setSearch}
-        placeholder={t('Search customers...')}
-        className="w-full sm:w-[320px]"
-      />
-      <span className="ms-auto text-[13px] text-muted" role="status">
-        <span dir="ltr" className="font-mono font-semibold text-heading">{`${matched}${matchedIsLowerBound ? '+' : ''}`}</span>{' '}
-        {t('customers')}
-      </span>
-    </ListToolbar>
+  const searchBox = (
+    <Search
+      value={search}
+      onChange={setSearch}
+      placeholder={t('Search customers...')}
+      className="w-full sm:w-[320px]"
+    />
   )
+
+  const matchCount = (
+    <span className="ms-auto text-[13px] text-muted" role="status">
+      <span dir="ltr" className="font-mono font-semibold text-heading">{`${matched}${matchedIsLowerBound ? '+' : ''}`}</span>{' '}
+      {t('customers')}
+    </span>
+  )
+
+  const newCustomer = can('customers', 'c') ? (
+    <Button onClick={() => setCreating(true)} className={isMobile ? 'w-full' : undefined}>
+      <Icon name="Plus" size={16} />
+      <Bilingual inline en="New Customer" subClassName="text-current opacity-80" />
+    </Button>
+  ) : undefined
+
+  const kpis = (
+    <div className={isMobile ? 'grid grid-cols-2 gap-3' : 'grid grid-cols-2 gap-4'}>
+      <KpiCard
+        dense={isMobile}
+        label={t('Total Customers')}
+        labelEn="Total Customers"
+        value={`${total}${plus}`}
+        icon="Users"
+        context={`${matched}${matchedIsLowerBound ? '+' : ''} ${t('match the search')}`}
+      />
+      <KpiCard dense={isMobile} label={t('Active')} labelEn="Active" value={`${active}${plus}`} icon="CheckCircle" />
+    </div>
+  )
+
+  const list = isError ? (
+    <Card>
+      <ErrorState description={error?.message} onRetry={() => void refetch()} />
+    </Card>
+  ) : (
+    <DataTable
+      caption="Customers"
+      columns={columns}
+      rows={[...filtered]}
+      rowKey={(r, i) => r.name ?? String(i)}
+      loading={isLoading}
+      toolbar={
+        isMobile ? undefined : (
+          <ListToolbar>
+            {searchBox}
+            {matchCount}
+          </ListToolbar>
+        )
+      }
+      onRowClick={openCustomer}
+      empty={
+        <EmptyState
+          icon="Users"
+          title={t('No customers found')}
+          description={t(search.trim() ? 'Nothing matches the current filters.' : 'Customers are created at check-in or from the portal.')}
+        />
+      }
+      pagination={
+        matched > PAGE_SIZE ? { page, pageSize: PAGE_SIZE, total: matched, totalIsLowerBound: matchedIsLowerBound, onPageChange: setPage } : undefined
+      }
+      mobileCard={(r) => (
+        <>
+          <MobileCardHeader
+            leading={
+              <div className="flex min-w-0 items-center gap-2">
+                <span className="flex rounded-lg bg-blue-tint p-1.5 text-blue-ink" aria-hidden>
+                  <Icon name="User" size={14} />
+                </span>
+                <div className="min-w-0">
+                  <p className="truncate text-sm font-semibold text-heading">{r.name ?? '—'}</p>
+                  <Phone value={r.phone} />
+                </div>
+              </div>
+            }
+            trailing={statusChip(r)}
+          />
+          <MobileCardRow label={t('Email')}>
+            <span dir="ltr" className="font-mono">{r.email ?? '—'}</span>
+          </MobileCardRow>
+          <MobileCardRow label={t('Vehicles')}>
+            <span dir="ltr" className="font-mono">{r.vehicles ?? '—'}</span>
+          </MobileCardRow>
+          <MobileCardRow label={t('Last visit')}>{lastVisit(r) ?? '—'}</MobileCardRow>
+          <Button
+            variant="secondary"
+            className="w-full"
+            onClick={(event) => {
+              // The card opens the record too; one tap is one navigation.
+              event.stopPropagation()
+              openCustomer(r)
+            }}
+          >
+            <Bilingual inline en="Open" />
+          </Button>
+        </>
+      )}
+    />
+  )
+
+  const form = <CustomerFormModal open={creating} onClose={() => setCreating(false)} />
+
+  if (isMobile) {
+    return (
+      <div className="flex min-w-0 flex-col gap-4">
+        <MobilePageHeader icon="Users" title="Customers" subtitle="Registry" />
+        <div className="flex flex-col gap-2">
+          {searchBox}
+          <div className="flex">{matchCount}</div>
+        </div>
+        {newCustomer}
+        {kpis}
+        {list}
+        {form}
+      </div>
+    )
+  }
 
   return (
     <>
@@ -124,76 +238,13 @@ export function CustomersList() {
           title: 'Customers',
           titleEn: 'Customers',
           subtitle: t('Registry'),
-          primaryAction: can('customers', 'c') ? (
-            <Button onClick={() => setCreating(true)}>
-              <Icon name="Plus" size={16} />
-              <Bilingual inline en="New Customer" subClassName="text-current opacity-80" />
-            </Button>
-          ) : undefined,
+          primaryAction: newCustomer,
         }}
       >
-        <div className="grid grid-cols-2 gap-4">
-          <KpiCard
-            label={t('Total Customers')}
-            labelEn="Total Customers"
-            value={`${total}${plus}`}
-            icon="Users"
-            context={`${matched}${matchedIsLowerBound ? '+' : ''} ${t('match the search')}`}
-          />
-          <KpiCard label={t('Active')} labelEn="Active" value={`${active}${plus}`} icon="CheckCircle" />
-        </div>
-
-        {isError ? (
-          <Card>
-            <ErrorState description={error?.message} onRetry={() => void refetch()} />
-          </Card>
-        ) : (
-          <DataTable
-            caption="Customers"
-            columns={columns}
-            rows={[...filtered]}
-            rowKey={(r, i) => r.name ?? String(i)}
-            loading={isLoading}
-            toolbar={toolbar}
-            onRowClick={openCustomer}
-            empty={
-              <EmptyState
-                icon="Users"
-                title={t('No customers found')}
-                description={t(search.trim() ? 'Nothing matches the current filters.' : 'Customers are created at check-in or from the portal.')}
-              />
-            }
-            pagination={
-              matched > PAGE_SIZE ? { page, pageSize: PAGE_SIZE, total: matched, totalIsLowerBound: matchedIsLowerBound, onPageChange: setPage } : undefined
-            }
-            mobileCard={(r) => (
-              <>
-                <MobileCardHeader
-                  leading={
-                    <div className="flex min-w-0 items-center gap-2">
-                      <span className="flex rounded-lg bg-blue-tint p-1.5 text-blue-ink" aria-hidden>
-                        <Icon name="User" size={14} />
-                      </span>
-                      <div className="min-w-0">
-                        <p className="truncate text-sm font-semibold text-heading">{r.name ?? '—'}</p>
-                        <Phone value={r.phone} />
-                      </div>
-                    </div>
-                  }
-                  trailing={statusChip(r)}
-                />
-                <MobileCardRow label={t('Email')}>
-                  <span dir="ltr" className="font-mono">{r.email ?? '—'}</span>
-                </MobileCardRow>
-                <MobileCardRow label={t('Vehicles')}>
-                  <span dir="ltr" className="font-mono">{r.vehicleCount ?? '—'}</span>
-                </MobileCardRow>
-              </>
-            )}
-          />
-        )}
+        {kpis}
+        {list}
       </ListPage>
-      <CustomerFormModal open={creating} onClose={() => setCreating(false)} />
+      {form}
     </>
   )
 }

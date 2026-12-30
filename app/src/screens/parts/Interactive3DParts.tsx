@@ -122,8 +122,8 @@ export function Interactive3DParts() {
             <MobileCard key={part.sku}>
               <MobileCardHeader title={part.name} trailing={<StockBadge part={part} />} />
               <MobileCardRow label={t('Part No.')} value={part.sku} />
-              <MobileCardRow label={t('Stock')} value={part.stock.toLocaleString()} />
-              <MobileCardRow label={t('Reorder Level')} value={part.reorder.toLocaleString()} />
+              <MobileCardRow label={t('Stock')} value={part.stock.toLocaleString('en-US')} />
+              <MobileCardRow label={t('Reorder Level')} value={part.reorder.toLocaleString('en-US')} />
             </MobileCard>
           ))
         )}

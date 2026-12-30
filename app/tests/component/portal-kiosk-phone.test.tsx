@@ -76,14 +76,23 @@ beforeEach(() => {
 })
 
 describe('KioskCheckIn — the phone composition', () => {
-  it('drops the workshop name from the header, and gives the services a row each', async () => {
+  it('names the workshop in its header, before and once a walk-in starts typing', async () => {
+    const user = userEvent.setup()
     renderWithProviders(<KioskCheckIn />, { route: '/kiosk-check-in', role: 'frontdesk' })
 
     act(() => setViewportWidth(390))
 
     expect(screen.getByRole('heading', { name: 'Self Check-In' })).toBeInTheDocument()
-    // The wider screen names the workshop; a phone has no room for it.
-    expect(screen.queryByText('SALIS AUTO Workshop')).not.toBeInTheDocument()
+    // The phone used to drop the workshop's name from the header to save room,
+    // which left the terminal carrying no brand at all. It is there at step
+    // one, and still there once a plate is being typed. (jsdom does no layout,
+    // so this holds that the line is rendered on a phone, not that it fits.)
+    expect(screen.getByText('SALIS AUTO Workshop')).toBeVisible()
+
+    await user.type(screen.getByLabelText('License Plate'), 'ABC 1234')
+
+    expect(screen.getByText('SALIS AUTO Workshop')).toBeVisible()
+    expect(screen.getByRole('heading', { name: 'Identify Yourself' })).toBeInTheDocument()
   })
 
   it('runs the whole flow on a phone: identify, vehicle, service, confirmation', async () => {
@@ -141,5 +150,7 @@ describe('KioskCheckIn — the phone composition', () => {
 
     await user.type(screen.getByLabelText('Phone Number'), '0552104471')
     expect(screen.getByRole('button', { name: /Find My Vehicle/ })).toBeDisabled()
+    // Being unavailable is a state of the lookup, not of the workshop's name.
+    expect(screen.getByText('SALIS AUTO Workshop')).toBeVisible()
   })
 })

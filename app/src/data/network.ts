@@ -1,10 +1,9 @@
 /** Parts-network and procurement fixtures.
  *
  *  These live in the design files' component scripts rather than in
- *  `gms-data.js`, so the port script can't generate them — they're transcribed
- *  here by hand from the `.dc.html` sources and typed the same way the
- *  generated tables are. Move them into `gms-data.js` upstream and the
- *  generator will pick them up instead. */
+ *  `gms-data.js`, so they're transcribed here by hand from the `.dc.html`
+ *  sources and typed the same way the authored tables in `generated/tables.ts`
+ *  are. */
 
 export interface PartRequest {
   part: string

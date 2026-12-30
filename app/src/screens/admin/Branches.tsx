@@ -12,6 +12,7 @@ import { useIsMobile } from '@/lib/useMediaQuery'
 import { useCollection } from '@/data/useCollection'
 import { isLive, type BranchRow } from '@/data/repository'
 import { BranchForm } from './BranchForm'
+import { BranchCreateForm } from './BranchCreateForm'
 
 interface FixtureBranch {
   name: string
@@ -51,7 +52,17 @@ export function Branches() {
   /* A card opens its branch for editing — address, phone and the pin that
    * lists it on the public map. Keyed on the id so each opens fresh. */
   const [editing, setEditing] = useState<BranchRow | null>(null)
+  /* The add action opens a form of its own; the card keeps the edit form. */
+  const [creating, setCreating] = useState(false)
   const mayEdit = isLive && can('dashboard', 'e')
+  /* Adding a branch is an administration act (`admin:c` on the server, the
+   * same grant "Add staff" takes), not a dashboard one — a branch is an
+   * organization-level fact. The button appears for the role that holds it
+   * and for nobody else; the server refuses the rest either way.
+   *
+   * A build with no API behind it shows the button disabled rather than
+   * saving nothing quietly: there is no server to create the branch in. */
+  const mayCreate = can('admin', 'c')
 
   const liveQuery = useCollection('branches')
   const liveBranches = (liveQuery.data ?? []) as readonly BranchRow[]
@@ -86,10 +97,12 @@ export function Branches() {
         titleEn="Branches"
         subtitle="Administration"
         primaryAction={
-          <Button disabled={!isLive}>
-            <Icon name="Plus" size={16} />
-            {t('Add Branch')}
-          </Button>
+          mayCreate ? (
+            <Button disabled={!isLive} onClick={() => setCreating(true)}>
+              <Icon name="Plus" size={16} />
+              {t('Add Branch')}
+            </Button>
+          ) : null
         }
       />
 
@@ -216,6 +229,8 @@ export function Branches() {
       {editing ? (
         <BranchForm key={editing._id} open branch={editing} onClose={() => setEditing(null)} />
       ) : null}
+
+      {creating ? <BranchCreateForm open onClose={() => setCreating(false)} /> : null}
     </div>
   )
 }

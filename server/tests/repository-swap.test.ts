@@ -10,11 +10,11 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import * as T from '../../app/src/data/generated/tables'
 import {
   createHttpRepository,
-  mockRepository,
   setAccessTokenProvider,
   type CollectionKey,
   type Repository,
 } from '../../app/src/data/repository'
+import { mockRepository } from '../../app/src/data/repository/mock'
 import { SEED_COHERENCE_EXTRAS } from '../scripts/seed'
 import { startHarness, type Harness } from './harness'
 
@@ -59,10 +59,19 @@ describe('httpRepository serves what mockRepository serves', () => {
           return
         }
         const subset: Record<string, unknown> = {}
-        for (const field of Object.keys(expected as Record<string, unknown>)) {
+        const comparable = { ...(expected as Record<string, unknown>) }
+        /* The design's words for a customer's last visit ("2 weeks ago"). The
+         * API sends the date of the last job card instead (0221), pinned in
+         * tests/customer-activity.test.ts. The vehicle count is the cars the
+         * seed holds, not the design's figure. */
+        if (key === 'customers') {
+          delete comparable.last
+          comparable.vehicles = T.VEHICLES.filter((vehicle) => vehicle.owner === comparable.name).length
+        }
+        for (const field of Object.keys(comparable)) {
           subset[field] = (row as Record<string, unknown>)[field]
         }
-        expect(subset, `${key}[${index}]`).toEqual(expected)
+        expect(subset, `${key}[${index}]`).toEqual(comparable)
       })
     })
   }
@@ -95,8 +104,10 @@ describe('the mutation surface the hooks are built on', () => {
   })
 
   it('bulk-updates and bulk-deletes a selection', async () => {
-    const a = await live.vehicles.create({ plate: 'BLK 0001', makeModel: 'Kia Rio 2024' } as never)
-    const b = await live.vehicles.create({ plate: 'BLK 0002', makeModel: 'Kia Rio 2024' } as never)
+    /* Staff name a new vehicle's owner (audit C7). */
+    const owner = meta(await live.customers.create({ name: 'Bulk Owner', phone: '+966 55 000 2323' } as never))._id
+    const a = await live.vehicles.create({ plate: 'BLK 0001', makeModel: 'Kia Rio 2024', customerId: owner } as never)
+    const b = await live.vehicles.create({ plate: 'BLK 0002', makeModel: 'Kia Rio 2024', customerId: owner } as never)
     const ids = [meta(a)._id, meta(b)._id]
 
     const updated = await live.vehicles.bulkUpdate(ids, { status: 'service' } as never)

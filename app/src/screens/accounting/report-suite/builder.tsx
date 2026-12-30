@@ -7,13 +7,16 @@ import { MobileCardHeader, MobileCardRow, MobilePageHeader } from '@/components/
 import { Icon } from '@/components/ui/Icon'
 import { Input } from '@/components/ui/Input'
 import { usePreferences } from '@/providers/PreferencesProvider'
+import { useSession } from '@/providers/SessionProvider'
 import { useCollection, useCreate, useDelete, type RowOf } from '@/data/useCollection'
 import { useToast } from '@/components/ui/Toast'
 import { Button } from '@/components/ui/Button'
 import { Select } from '@/components/ui/Select'
 import { isLive, type CollectionKey } from '@/data/repository'
 import { DateRangeFilter, ExportPrintActions, ServerScopeNote } from '../ReportControls'
-import { downloadCsv, inDateRange, rowDateIso, toCsv } from '../reporting'
+import { useWorkshopTimeZone } from '@/lib/workshopTimeZone'
+import { inDateRange, issuedInRange, rowDateIso } from '../reporting'
+import { downloadCsv, toCsv } from '@/lib/csv'
 import { moneyText } from '@/components/ui/Money'
 
 /* ═══════════════════════════════════════ CustomReports — builder ═════════ */
@@ -26,6 +29,8 @@ interface SourceField {
 
 interface ReportSource {
   key: CollectionKey
+  /** The module the server gates this collection's read on. */
+  module: string
   label: string
   icon: string
   dateKey?: string
@@ -38,6 +43,7 @@ interface ReportSource {
 const SOURCES: readonly ReportSource[] = [
   {
     key: 'invoices',
+    module: 'invoices',
     label: 'Invoices',
     icon: 'FileText',
     dateKey: 'issuedAt',
@@ -51,6 +57,7 @@ const SOURCES: readonly ReportSource[] = [
   },
   {
     key: 'expenses',
+    module: 'expenses',
     label: 'Expenses',
     icon: 'Receipt',
     fields: [
@@ -64,6 +71,7 @@ const SOURCES: readonly ReportSource[] = [
   },
   {
     key: 'journalEntries',
+    module: 'accounting',
     label: 'Journal entries',
     icon: 'BookOpen',
     fields: [
@@ -78,6 +86,7 @@ const SOURCES: readonly ReportSource[] = [
   },
   {
     key: 'receipts',
+    module: 'payments',
     label: 'Receipts',
     icon: 'Wallet',
     dateKey: 'receiptDate',
@@ -93,6 +102,7 @@ const SOURCES: readonly ReportSource[] = [
   },
   {
     key: 'chartOfAccounts',
+    module: 'accounting',
     label: 'Chart of accounts',
     icon: 'Landmark',
     fields: [
@@ -106,9 +116,26 @@ const SOURCES: readonly ReportSource[] = [
 
 export function CustomReports() {
   const { t } = usePreferences()
+  const { can } = useSession()
+  /* Only the sources this role may read: any other fails with a refusal. */
+  const sources = SOURCES.filter((s) => can(s.module, 'v'))
+  return sources.length === 0 ? (
+    <EmptyState
+      icon="Table"
+      title={t('No report source is open to your role')}
+      description={t('This page reports on invoices, expenses, receipts and the ledger.')}
+    />
+  ) : (
+    <ReportBuilder sources={sources} />
+  )
+}
+
+function ReportBuilder({ sources }: { sources: readonly ReportSource[] }) {
+  const { t } = usePreferences()
+  const toast = useToast()
   const isMobile = useIsMobile()
-  const [sourceKey, setSourceKey] = useState<CollectionKey>('invoices')
-  const source = SOURCES.find((s) => s.key === sourceKey) ?? SOURCES[0]
+  const [sourceKey, setSourceKey] = useState<CollectionKey>(sources[0].key)
+  const source = sources.find((s) => s.key === sourceKey) ?? sources[0]
 
   const [selected, setSelected] = useState<Record<string, boolean>>(() =>
     Object.fromEntries(source.fields.map((field) => [field.key, true])),
@@ -121,7 +148,7 @@ export function CustomReports() {
 
   const chooseSource = (next: CollectionKey) => {
     setSourceKey(next)
-    const nextSource = SOURCES.find((s) => s.key === next) ?? SOURCES[0]
+    const nextSource = sources.find((s) => s.key === next) ?? sources[0]
     setSelected(Object.fromEntries(nextSource.fields.map((field) => [field.key, true])))
     setQuery('')
   }
@@ -151,7 +178,11 @@ export function CustomReports() {
       to?: string
     }
     const nextKey = (def.source as CollectionKey) ?? sourceKey
-    const nextSource = SOURCES.find((s) => s.key === nextKey) ?? SOURCES[0]
+    const nextSource = sources.find((s) => s.key === nextKey)
+    if (!nextSource) {
+      toast.show({ title: t('Your role cannot read this report’s source'), error: true })
+      return
+    }
     setSourceKey(nextSource.key)
     const cols = new Set(def.columns ?? nextSource.fields.map((f) => f.key))
     setSelected(Object.fromEntries(nextSource.fields.map((field) => [field.key, cols.has(field.key)])))
@@ -160,14 +191,19 @@ export function CustomReports() {
     setTo(def.to ?? '')
   }
 
+  const timeZone = useWorkshopTimeZone()
   const filtered = useMemo(() => {
     const needle = query.trim().toLowerCase()
     return (rows as unknown as Record<string, unknown>[])
       .filter((row) =>
         needle ? source.fields.some((f) => String(row[f.key] ?? '').toLowerCase().includes(needle)) : true,
       )
-      .filter((row) => inDateRange(rowDateIso(row, source.dateKey), from, to))
-  }, [rows, query, from, to, source])
+      .filter((row) =>
+        source.key === 'invoices'
+          ? issuedInRange(row, from, to, timeZone)
+          : inDateRange(rowDateIso(row, source.dateKey), from, to),
+      )
+  }, [rows, query, from, to, source, timeZone])
 
   const exportRows = () => {
     const csv = toCsv(
@@ -191,7 +227,7 @@ export function CustomReports() {
           <label className="flex flex-col gap-1">
             <span className="text-xs font-medium text-muted">{t('Data source')}</span>
             <Select value={sourceKey} onChange={(event) => chooseSource(event.target.value as CollectionKey)}>
-              {SOURCES.map((s) => <option key={s.key} value={s.key}>{t(s.label)}</option>)}
+              {sources.map((s) => <option key={s.key} value={s.key}>{t(s.label)}</option>)}
             </Select>
           </label>
         </Section>
@@ -227,7 +263,7 @@ export function CustomReports() {
         title={t('Custom Reports')}
         subtitle={t('Build a report over any ledger source')}
         actions={
-          <ExportPrintActions onExport={exportRows} exportDisabled={filtered.length === 0 || activeFields.length === 0} />
+          <ExportPrintActions onExport={exportRows} exportDisabled={filtered.length === 0 || activeFields.length === 0} module="reports" />
         }
       />
 
@@ -242,7 +278,7 @@ export function CustomReports() {
               size="md"
               className="min-w-[200px]"
             >
-              {SOURCES.map((option) => (
+              {sources.map((option) => (
                 <option key={option.key} value={option.key}>
                   {t(option.label)}
                 </option>

@@ -31,6 +31,7 @@ import { withAuthPlane } from '../src/auth'
 import { buildApp } from '../src/app'
 import { loadIntegrationConfig } from '../src/integrations/config'
 import { startHarness, SEED, type Harness } from './harness'
+import { cardConfig, connectWorkshop, useSealingKey } from './card-account-fixture'
 import { startMoyasarMock, type MoyasarMock } from './provider-mocks'
 
 const SECRET_KEY = 'sk_test_mvp18_fixture'
@@ -41,22 +42,19 @@ let harness: Harness
 let moyasar: MoyasarMock
 let live: FastifyInstance
 let mock: FastifyInstance
-
-const LIVE_CONFIG = () =>
-  loadIntegrationConfig({
-    PAYMENT_GATEWAY: 'moyasar',
-    MOYASAR_SECRET_KEY: SECRET_KEY,
-    MOYASAR_PUBLISHABLE_KEY: PUBLISHABLE_KEY,
-    MOYASAR_WEBHOOK_SECRET: WEBHOOK_SECRET,
-    PAYMENT_CALLBACK_URL: 'https://app.example.sa/pay/return',
-    MOYASAR_API_BASE: `${moyasar.url}/v1`,
-  })
+let accountId = ''
 
 beforeAll(async () => {
+  useSealingKey()
   harness = await startHarness()
   moyasar = await startMoyasarMock(SECRET_KEY)
-  live = await buildApp({ db: harness.handle.db, env: harness.env, integrationConfig: LIVE_CONFIG() })
+  live = await buildApp({ db: harness.handle.db, env: harness.env, integrationConfig: cardConfig(`${moyasar.url}/v1`) })
   await live.ready()
+  accountId = await connectWorkshop(live, harness, {
+    secretKey: SECRET_KEY,
+    publishableKey: PUBLISHABLE_KEY,
+    webhookSecret: WEBHOOK_SECRET,
+  })
   mock = await buildApp({
     db: harness.handle.db,
     env: harness.env,
@@ -104,7 +102,7 @@ async function issuedInvoice(app: FastifyInstance, bearer: string) {
     bearer,
     {
       customerName: 'Acceptance Payer',
-      dueDate: '2026-12-31',
+      dueDate: '2031-12-31',
       lines: [{ description: 'Brake service', kind: 'labour', qty: 1, unitPriceHalalas: 100_000 }],
     },
     `inv-${Math.random().toString(36).slice(2)}`,
@@ -136,10 +134,10 @@ describe('Phase-1 collection with no gateway configured', () => {
 
     /* The gateway is explicit about being unavailable — never a form that
      * cannot submit, never a checkout URL that goes nowhere. */
-    const config = await call(harness.app, 'GET', '/payments/gateway', accountant)
+    const config = await call(harness.app, 'GET', `/payments/gateway?invoiceId=${invoice._id}`, accountant)
     expect(config.statusCode).toBe(503)
     expect(config.json().error.code).toBe('external_dependency_unavailable')
-    expect(config.json().error.message).toContain('MOYASAR_SECRET_KEY')
+    expect(config.json().error.message).not.toContain('MOYASAR')
 
     const paid = await call(
       harness.app,
@@ -170,7 +168,7 @@ describe('the mock transport can never be presented as live', () => {
     const manager = await harness.token('manager')
     const invoice = await issuedInvoice(mock, accountant)
 
-    const publicConfig = (await call(mock, 'GET', '/payments/gateway', accountant)).json()
+    const publicConfig = (await call(mock, 'GET', `/payments/gateway?invoiceId=${invoice._id}`, accountant)).json()
     expect(publicConfig).toEqual({ provider: 'mock', publishableKey: null, currency: 'SAR', mock: true })
 
     const checkout = await call(mock, 'POST', `/invoices/${invoice._id}/checkout`, accountant, { mode: 'hosted' }, 'pab-mock-checkout-1')
@@ -196,11 +194,11 @@ describe('the mock transport can never be presented as live', () => {
 
     const webhook = await mock.inject({
       method: 'POST',
-      url: '/api/v1/webhooks/payments/moyasar',
+      url: `/api/v1/webhooks/payments/moyasar/${SEED.orgId}/${accountId}`,
       headers: { 'content-type': 'application/json' },
       payload: JSON.stringify({ id: 'evt_mock', type: 'payment_paid', data: {} }),
     })
-    expect(webhook.statusCode, webhook.body).toBe(503)
+    expect(webhook.statusCode, webhook.body).toBe(401)
   })
 })
 

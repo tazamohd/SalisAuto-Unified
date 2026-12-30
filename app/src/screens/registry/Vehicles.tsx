@@ -1,7 +1,6 @@
 // Design: project/workshop-flow/Vehicles.dc.html
 import { useMemo, useState } from 'react'
-import { Link, useNavigate } from 'react-router'
-import type { VehicleStatus } from '@contract'
+import { Link, useNavigate, useSearchParams } from 'react-router'
 import { useCommand, type Command } from '@/components/shell/commands'
 import { PhoneBoard } from '@/components/shell/BoardPage'
 import { ScanButton } from '@/components/ui/CameraCapture'
@@ -10,93 +9,92 @@ import { Card } from '@/components/ui/Card'
 import { Chip, ChipGroup } from '@/components/ui/Chip'
 import { DataTable, type Column } from '@/components/ui/DataTable'
 import { Icon } from '@/components/ui/Icon'
-import { Input } from '@/components/ui/Input'
 import { PlateTag } from '@/components/ui/PlateTag'
-import { EmptyState, ErrorState } from '@/components/ui/States'
+import { Search } from '@/components/ui/Search'
+import { ErrorState } from '@/components/ui/States'
 import { useToast } from '@/components/ui/Toast'
-import { useDelete, type RowOf } from '@/data/useCollection'
+import { vehicleRegisterApi, type RegisterVehicle } from '@/data/repository/apis-vehicle-register'
+import { useDelete } from '@/data/useCollection'
+import { cn } from '@/lib/cn'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { Consequence, DeleteRecordModal } from './DeleteRecordModal'
 import { VehicleFormModal } from './VehicleForm'
-import { RowActions, useRegistryPage } from './registry-shared'
-import {
-  NextService,
-  VehicleCard,
-  VehicleFigures,
-  VehicleTags,
-  countText,
-  useVehicleCounts,
-  useVehicleSignals,
-} from './vehicles-parts'
+import { ShownCount } from './register-list'
+import { NoMatches, RowActions } from './registry-shared'
+import { VIEWS, useVehicleFigures, useVehiclesList, type VehicleView } from './vehicles-list'
+import { LastVisit, NextService, OwnerName, VehicleCard, VehicleKpis, VehicleTags } from './vehicles-parts'
 import { derived, refuseDemoWrite, rowId } from './writes'
 
 /** The staff vehicle register (`Vehicles`, `/vehicles`), drawn to the
  *  workshop-flow board `Vehicles{,.Mobile}.dc.html`.
  *
- *  Desktop: breadcrumb with the Customers link, the title with «New vehicle»,
- *  the figures, the search with the status chips, then one row per vehicle —
+ *  Desktop: breadcrumb with the Customers link, the title with its actions, the
+ *  figures, the search with its count and the views, then one row per vehicle:
  *  plate, vehicle, owner, odometer, last visit, next service and status. Phone:
  *  the shell's app bar titled «Vehicles», then `PhoneBoard`'s `h1` with the
- *  total, the search, chips and cards, over a `BottomActionBar` whose primary
- *  is the new vehicle.
+ *  total, the search, views, count and cards, over a `BottomActionBar`.
  *
- *  Searched, filtered and paged on the server (DEF-008): the search reaches
- *  plate, make and model, owner and VIN across every row, and a status chip is
- *  `filter[status]`, so it narrows the whole register rather than the page.
- *  The chip counts and the first two figures are the server's own totals.
+ *  With a server everything comes from `GET /vehicle-register`
+ *  (`vehicles-list.ts`): searched by plate, make and model, owner or VIN, and
+ *  narrowed by view, over every row rather than the page on screen. What the
+ *  person's role may not read (whose car it is, the shop) arrives as null and
+ *  is not drawn. The chosen view is in the address (`?view=papers`), so a
+ *  figure is a link to the vehicles it counts and a view survives a reload.
  *
- *  Live-only, because only the API holds them: the «Service due» figure and the
- *  «Next service» column (`GET /service-reminders`), and the papers-expiring
- *  figure and tag (`GET /document-expiries`). A fixture build draws neither,
- *  rather than an invented zero.
+ *  The demo build has no visits, reminders or papers, so it lists the fixtures
+ *  by their own status and draws neither the figures nor the views it could
+ *  only invent.
+ *
+ *  «Add New Vehicle» registers a car for a customer already on file. The
+ *  board's «New vehicle» opens the page that takes a new customer and their car
+ *  together, so that page is offered beside it.
  *
  *  «Scan VIN» is the native camera scanner already used by the vehicle form's
- *  VIN field, feeding the search — which matches VIN — so a scanned VIN finds
- *  its car. Off native it renders nothing; the search box is the fallback.
+ *  VIN field, feeding the search, so a scanned VIN finds its car. Off native it
+ *  renders nothing; the search box is the fallback.
  *
- *  Not drawn because nothing serves them (recorded in WAVE-0): the
- *  individuals/fleet split and the fleet chip and tag (a vehicle row carries
- *  no account type, and the list cannot filter on its owner's), the bays and
- *  waiting split and the «waiting for parts» tag (no vehicle-level read of
- *  either), and the «Due» and «Docs expiring» chips (the server filters
- *  vehicles on status and owner only; a page-local filter would hide matches
- *  on other pages, the failure DEF-008 removed).
- *
- *  Kept from the screen before the port, because the board does not draw
- *  them and they are what a register is for: edit and delete per row, gated
- *  on `vehicles:e` and `vehicles:d`. The make filter is not kept: it narrowed
- *  only the page on screen, and the search already matches make and model. */
+ *  Kept from the screen before the port: edit and delete per row, gated on
+ *  `vehicles:e` and `vehicles:d`. */
 
-type Vehicle = RowOf<'vehicles'>
-type StatusFilter = 'all' | VehicleStatus
-
-const STATUS_CHIPS: readonly [StatusFilter, string][] = [
-  ['all', 'All'],
-  ['service', 'In Service'],
-  ['active', 'Active'],
-  ['inactive', 'Inactive'],
-]
+type Vehicle = RegisterVehicle
 
 const vehicleHref = (v: Vehicle) => `/vehicle-detail?id=${encodeURIComponent(rowId(v) ?? v.plate)}`
 
 export function Vehicles() {
   const { t } = usePreferences()
-  const { can } = useSession()
+  const { can, roleMeta } = useSession()
   const isMobile = useIsMobile()
   const navigate = useNavigate()
   const toast = useToast()
 
-  const [status, setStatus] = useState<StatusFilter>('all')
-  const serverFilter = useMemo(() => (status === 'all' ? undefined : { status }), [status])
-  const { query, setQuery, rows, pagination, firstPage, isLoading, isError, error, refetch } = useRegistryPage(
-    'vehicles',
-    serverFilter,
+  const [params, setParams] = useSearchParams()
+  const figures = useVehicleFigures()
+  const { counts } = figures
+  /* Someone scoped to their own work sees too few job cards to say who is in. */
+  const seesAll = roleMeta.scope !== 'own' && roleMeta.scope !== 'assigned'
+  /* A view this person has no answer for is not offered, and an address naming
+   * one, or none this build knows, falls back to every vehicle. */
+  const views = VIEWS.filter(([key]) =>
+    key === 'fleet' || key === 'ownerless' ? seesAll && can('customers', 'v') : key === 'shop' ? seesAll && can('jobcards', 'v') : true,
   )
+  const asked = params.get('view')
+  const view: VehicleView = views.find(([key]) => key === asked)?.[0] ?? 'all'
+  const pickView = (next: VehicleView) =>
+    setParams(
+      (current) => {
+        const wanted = new URLSearchParams(current)
+        if (next === 'all') wanted.delete('view')
+        else wanted.set('view', next)
+        return wanted
+      },
+      { replace: true },
+    )
+
+  const { query, setQuery, rows, total, totalIsLowerBound, pagination, isLoading, isError, error, refetch } =
+    useVehiclesList(view)
   const remove = useDelete('vehicles')
-  const counts = useVehicleCounts()
-  const signals = useVehicleSignals(can('vehicles', 'v'))
 
   const [form, setForm] = useState<Vehicle | null | undefined>(undefined)
   const [doomed, setDoomed] = useState<Vehicle | undefined>(undefined)
@@ -104,6 +102,7 @@ export function Vehicles() {
   const mayCreate = can('vehicles', 'c')
   const mayEdit = can('vehicles', 'e')
   const mayDelete = can('vehicles', 'd')
+  const mayCreateWithCustomer = mayCreate && can('customers', 'c')
 
   /* The command palette's "Add New Vehicle" (N). */
   const commands = useMemo<Command[]>(
@@ -125,10 +124,7 @@ export function Vehicles() {
   )
   useCommand(commands)
 
-  const pickStatus = (next: StatusFilter) => {
-    setStatus(next)
-    firstPage()
-  }
+  const shownLine = isLoading ? null : <ShownCount shown={rows.length} total={total} totalIsLowerBound={totalIsLowerBound} />
 
   const columns: Column<Vehicle>[] = [
     {
@@ -146,13 +142,13 @@ export function Vehicles() {
         v.customerId && v.owner ? (
           <Link
             to={`/customer-detail?id=${encodeURIComponent(v.customerId)}`}
-            className="text-salis-blue no-underline hover:underline"
+            className="text-link no-underline hover:underline"
             onClick={(event) => event.stopPropagation()}
           >
             {v.owner}
           </Link>
         ) : (
-          derived(v.owner)
+          <OwnerName vehicle={v} />
         ),
     },
     {
@@ -164,11 +160,11 @@ export function Vehicles() {
         </span>
       ),
     },
-    { header: 'Last visit', cell: (v) => <span className="text-muted">{derived(v.last && t(v.last))}</span> },
-    ...(signals.remindersOn
-      ? [{ header: 'Next service', cell: (v: Vehicle) => <NextService reminder={signals.nextOf(v)} className="text-[13px]" /> }]
+    { header: 'Last visit', cell: (v) => <span className="text-muted"><LastVisit vehicle={v} /></span> },
+    ...(vehicleRegisterApi
+      ? [{ header: 'Next service', cell: (v: Vehicle) => <NextService vehicle={v} className="text-[13px]" /> }]
       : []),
-    { header: 'Status', cell: (v) => <VehicleTags vehicle={v} signals={signals} /> },
+    { header: 'Status', cell: (v) => <VehicleTags vehicle={v} /> },
     ...(mayEdit || mayDelete
       ? [
           {
@@ -186,39 +182,54 @@ export function Vehicles() {
       : []),
   ]
 
-  const chipCount = (key: StatusFilter) => countText(key === 'all' ? counts.all : counts[key])
-
   const searchAndFilter = (
     <div className="flex flex-col gap-3">
-      <div className="flex items-center gap-2">
-        <Input
-          type="search"
+      <div className={cn('flex items-center gap-2', !isMobile && 'flex-wrap')}>
+        <Search
           value={query}
-          onChange={(event) => setQuery(event.target.value)}
+          onChange={setQuery}
+          label="Search vehicles"
           placeholder={t('Plate, model, owner or VIN')}
-          aria-label={t('Search vehicles')}
-          className="min-w-0 flex-1"
+          className={cn('h-12 min-w-0 bg-card', isMobile ? 'flex-1' : 'flex-[1_1_320px]')}
         />
         <ScanButton kind="vin" onCode={(code) => setQuery(code)} className="h-11 w-11" />
+        {isMobile ? null : shownLine}
       </div>
-      <ChipGroup label={t('Filter by status')} className="flex-nowrap overflow-x-auto">
-        {STATUS_CHIPS.map(([key, label]) => (
+      <ChipGroup label={t('Filter')} className="flex-nowrap overflow-x-auto">
+        {views.map(([key, label]) => (
           <Chip
             key={key}
-            label={`${t(label)} (${chipCount(key)})`}
-            selected={status === key}
-            onToggle={() => pickStatus(key)}
+            label={counts[key] == null ? t(label) : `${t(label)} (${counts[key]})`}
+            selected={view === key}
+            onToggle={() => pickView(key)}
           />
         ))}
       </ChipGroup>
+      {isMobile ? shownLine : null}
     </div>
   )
 
   const newVehicle = mayCreate ? (
-    <Button size={isMobile ? 'lg' : 'md'} className={isMobile ? 'w-full' : undefined} onClick={() => setForm(null)}>
-      <Icon name="Plus" size={16} />
+    <Button
+      size={isMobile ? 'lg' : 'md'}
+      className={isMobile ? 'min-h-[52px] flex-1' : undefined}
+      onClick={() => setForm(null)}
+    >
+      {isMobile && mayCreateWithCustomer ? null : <Icon name="Plus" size={16} />}
       {t('Add New Vehicle')}
     </Button>
+  ) : null
+  const newCustomerLink = mayCreateWithCustomer ? (
+    <Link
+      to="/customers/new"
+      className={cn(
+        'inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-border bg-card px-4 text-sm font-semibold text-heading no-underline hover:text-salis-blue',
+        isMobile && 'min-h-[52px] flex-1 px-3 text-center',
+      )}
+    >
+      {isMobile ? null : <Icon name="UserPlus" size={16} />}
+      {t('New customer & vehicle')}
+    </Link>
   ) : null
 
   const table = isError ? (
@@ -235,21 +246,16 @@ export function Vehicles() {
       pagination={pagination}
       minWidth={960}
       onRowClick={(v) => navigate(vehicleHref(v))}
-      mobileCard={(v) => <VehicleCard vehicle={v} signals={signals} />}
+      mobileCard={(v) => <VehicleCard vehicle={v} />}
       empty={
-        /* A search or a status chip that matched nothing is fixed by changing
-         * it, so only a genuinely empty register offers «New vehicle» (and on
-         * the phone the action bar already does). */
-        query || status !== 'all' ? (
-          <EmptyState icon="SearchX" title="No results" description="Nothing matches the current filters." />
-        ) : (
-          <EmptyState
-            icon="Car"
-            title="No vehicles yet"
-            description="Vehicles are added at check-in."
-            action={isMobile ? undefined : newVehicle}
-          />
-        )
+        /* On the phone the action bar already offers a new vehicle. */
+        <NoMatches
+          query={query || (view === 'all' ? '' : view)}
+          icon="Car"
+          title="No vehicles yet"
+          description="Vehicles are added at check-in."
+          action={isMobile ? undefined : newVehicle}
+        />
       }
     />
   )
@@ -296,11 +302,18 @@ export function Vehicles() {
             <>
               {`${t('Total')} · `}
               <span dir="ltr" className="font-mono">
-                {countText(counts.all)}
+                {counts.all ?? '…'}
               </span>
             </>
           }
-          actionBar={newVehicle ?? undefined}
+          actionBar={
+            newVehicle ? (
+              <div className="flex w-full gap-2">
+                {newCustomerLink}
+                {newVehicle}
+              </div>
+            ) : undefined
+          }
         >
           {searchAndFilter}
           {table}
@@ -324,7 +337,7 @@ export function Vehicles() {
             </span>
           </nav>
           {can('customers', 'v') ? (
-            <Link to="/customers" className="text-sm font-semibold text-salis-blue no-underline hover:underline">
+            <Link to="/customers" className="inline-flex min-h-11 items-center text-sm font-semibold text-link no-underline hover:text-salis-blue">
               {t('Customers')}
             </Link>
           ) : null}
@@ -334,9 +347,12 @@ export function Vehicles() {
             <h1 className="m-0 font-display text-[34px] font-bold leading-10 text-heading">{t('Vehicles')}</h1>
             <span className="text-[15px] text-muted">{t('Every vehicle registered with the workshop')}</span>
           </div>
-          {newVehicle}
+          <div className="flex flex-wrap gap-2">
+            {newCustomerLink}
+            {newVehicle}
+          </div>
         </div>
-        <VehicleFigures counts={counts} signals={signals} />
+        <VehicleKpis figures={figures} />
         {searchAndFilter}
         {table}
       </div>

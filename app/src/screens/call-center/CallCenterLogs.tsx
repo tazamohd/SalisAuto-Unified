@@ -12,10 +12,11 @@ import { Toggle } from '@/components/ui/Toggle'
 import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { useToast } from '@/components/ui/Toast'
 import { MobileCardHeader, MobileCardRow } from '@/components/shell/MobileShell'
+import { formatDateTime } from '@/lib/formatDate'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { usePagedCollection, useUpdate } from '@/data/useCollection'
-import { API_URL, ENDPOINTS, apiUrl, getAccessToken, isLive, type CallLogRow } from '@/data/repository'
+import { API_URL, ENDPOINTS, RepositoryError, apiUrl, isLive, request, type CallLogRow } from '@/data/repository'
 import {
   CALL_DIRECTIONS,
   CALL_DIRECTION_LABEL,
@@ -149,13 +150,14 @@ export function CallCenterLogs() {
   const exportCsv = async () => {
     setExporting(true)
     try {
-      const token = getAccessToken()
-      const response = await fetch(exportUrl(q, filter), {
-        headers: token ? { authorization: `Bearer ${token}` } : {},
-        credentials: 'include',
+      const blob = await request<Blob>(exportUrl(q, filter), {
+        headers: { accept: '*/*' },
+        responseType: 'blob',
+      }).catch((error: unknown) => {
+        /* The toast has always said the status line, not the server's prose. */
+        if (error instanceof RepositoryError && error.status) throw new Error(`HTTP ${error.status}`)
+        throw error
       })
-      if (!response.ok) throw new Error(`HTTP ${response.status}`)
-      const blob = await response.blob()
       const href = URL.createObjectURL(blob)
       const anchor = document.createElement('a')
       anchor.href = href
@@ -173,13 +175,7 @@ export function CallCenterLogs() {
     }
   }
 
-  const locale = rtl ? 'ar-SA' : 'en-GB'
-  const when = (iso: string) => {
-    const date = new Date(iso)
-    return Number.isNaN(date.getTime())
-      ? iso
-      : date.toLocaleString(locale, { dateStyle: 'medium', timeStyle: 'short' })
-  }
+  const when = (iso: string) => formatDateTime(iso, rtl ? 'ar' : 'en')
 
   const rows = paged.data?.rows ?? []
   const matched = paged.data?.page.total ?? rows.length
@@ -267,9 +263,13 @@ export function CallCenterLogs() {
     { header: 'Status', cell: statusCell },
     {
       header: 'Follow-up due',
+      /* A resolved call owes nothing: its date stays, as history. */
       cell: (r) => (
-        <span dir="ltr" className="font-mono">
-          {r.followUpDue ?? '—'}
+        <span className={r.status === 'resolved' ? 'text-muted' : undefined}>
+          {r.followUpDue && r.status === 'resolved' ? `${t('Was due')} ` : ''}
+          <span dir="ltr" className="font-mono">
+            {r.followUpDue ?? '—'}
+          </span>
         </span>
       ),
     },
@@ -353,7 +353,7 @@ export function CallCenterLogs() {
             <MobileCardRow label={t('Disposition')} value={t(labelOf(CALL_DISPOSITION_LABEL, r.disposition))} />
             <MobileCardRow label={t('Duration')} value={formatDuration(r.durationSeconds)} />
             <MobileCardRow label={t('Agent')} value={r.agentName || '—'} />
-            {r.followUpDue ? <MobileCardRow label={t('Follow-up due')} value={r.followUpDue} /> : null}
+            {r.followUpDue ? <MobileCardRow label={t(r.status === 'resolved' ? 'Follow-up was due' : 'Follow-up due')} value={r.followUpDue} /> : null}
             {canEdit && rowStatusOptions(r).length > 1 ? (
               <MobileCardRow label={t('Status')} value={statusCell(r)} />
             ) : null}

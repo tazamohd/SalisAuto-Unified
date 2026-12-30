@@ -10,6 +10,7 @@ import postgres from 'postgres'
 import { ulid } from 'ulid'
 import { QC_ITEM_KEYS, type EstimateVersion } from '@salis/contract'
 import { insertUser, presetOrgDecisions, principalId, startHarness, SEED, type Harness } from './harness'
+import { recordBefore } from './stage-records'
 import { withTenant, type Principal } from '../src/db/tenant'
 
 let harness: Harness
@@ -79,7 +80,12 @@ async function platformSql<T>(fn: (q: postgres.TransactionSql) => Promise<T>): P
   }) as Promise<T>
 }
 
-const move = (jobId: string, to: string, token = owner) => send('POST', `/jobs/${jobId}/transition`, token, { to })
+/** The fleet check-in records the odometer, fuel and complaint itself, so only
+ *  the inspection is recorded here before its stage gate. */
+const move = async (jobId: string, to: string, token = owner) => {
+  if (to === 'estimate') await recordBefore(harness.app, owner, jobId, to)
+  return send('POST', `/jobs/${jobId}/transition`, token, { to })
+}
 const errorOf = (res: { json(): unknown }) => (res.json() as ErrorBody).error
 
 function bilingual(res: { json(): unknown }) {

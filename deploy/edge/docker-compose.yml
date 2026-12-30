@@ -1,0 +1,92 @@
+# The shared front proxy, for a host that runs MORE THAN ONE environment of
+# deploy/stack (for example stage and production on the same VPS). Without it
+# each stack's own Caddy wants ports 80 and 443, so only one could start.
+#
+# One Caddy here holds 80/443, gets every certificate, and routes each
+# hostname to the right environment's containers by their compose names
+# (`salis-staging-api-1`, `salis-production-web-1`, ...). It joins each
+# environment's own network, so nothing is published from the stacks and the
+# api still sees a private-range proxy (TRUST_PROXY=uniquelocal holds).
+# Every environment behind it sets PROXY_REPLICAS=0 in its .env so that its own
+# proxy does not start. deploy/stack/README.md section 9 is the runbook.
+#
+# Every deploy ships this folder with the stack (deploy-api.yml), so the copy
+# under any environment's checkout is current. Run it from there, with its own
+# settings file and project name, so that no environment's deploy restarts it:
+#
+#   docker compose --env-file /opt/salis/edge/.env \
+#     -f /opt/salis/production/src/deploy/edge/docker-compose.yml up -d --wait
+#
+# Order matters: deploy each environment first. The networks below must exist
+# (compose creates `<project>_default` on that stack's first `up`) before this
+# stack can start, and a hostname whose containers are not running answers 502
+# until they are.
+#
+# Every hostname setting is optional. Unset, a site answers only plain-http
+# requests for a reserved `.invalid` name that no browser sends, so no
+# certificate is requested and nothing is served.
+name: salis-edge
+
+services:
+  proxy:
+    image: caddy:2.10.2-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80" # ACME HTTP challenge + redirect to https
+      - "443:443"
+      - "443:443/udp" # HTTP/3
+    environment:
+      STAGE_API_DOMAIN: ${STAGE_API_DOMAIN:-http://stage-api.invalid}
+      STAGE_WEB_DOMAINS: ${STAGE_WEB_DOMAINS:-http://stage-web.invalid}
+      PRODUCTION_API_DOMAIN: ${PRODUCTION_API_DOMAIN:-http://production-api.invalid}
+      PRODUCTION_WEB_DOMAINS: ${PRODUCTION_WEB_DOMAINS:-http://production-web.invalid}
+    configs:
+      - source: caddyfile
+        target: /etc/caddy/Caddyfile
+    networks:
+      - stage
+      - production
+    volumes:
+      # Certificates and the ACME account. Do not prune (Let's Encrypt rate
+      # limits). README section 9 says how to carry staging's certificates over.
+      - caddy_data:/data
+      - caddy_config:/config
+
+networks:
+  stage:
+    external: true
+    name: ${EDGE_STAGE_NETWORK:-salis-staging_default}
+  production:
+    external: true
+    name: ${EDGE_PRODUCTION_NETWORK:-salis-production_default}
+
+# `$$` is compose's escape for a literal `$`: Caddy substitutes the hostnames
+# from its own environment. Upstreams are the containers compose names
+# `<project>-<service>-1`; Caddy resolves them per request, so a stopped web
+# service only fails its own hostname.
+configs:
+  caddyfile:
+    content: |
+      {$$STAGE_API_DOMAIN} {
+        encode zstd gzip
+        reverse_proxy salis-staging-api-1:3001
+      }
+
+      {$$STAGE_WEB_DOMAINS} {
+        encode zstd gzip
+        reverse_proxy salis-staging-web-1:80
+      }
+
+      {$$PRODUCTION_API_DOMAIN} {
+        encode zstd gzip
+        reverse_proxy salis-production-api-1:3001
+      }
+
+      {$$PRODUCTION_WEB_DOMAINS} {
+        encode zstd gzip
+        reverse_proxy salis-production-web-1:80
+      }
+
+volumes:
+  caddy_data:
+  caddy_config:

@@ -1,26 +1,25 @@
 {
-  "total": 486,
+  "total": 490,
   "counts": {
-    "DONE": 363,
-    "NEEDS OWNERSHIP FIX": 54,
+    "DONE": 412,
     "POST-MVP": 28,
     "EXTERNAL DEPENDENCY": 9,
     "FUTURE": 24,
-    "MVP GAP": 8
+    "MVP GAP": 17
   },
   "scopeClasses": {
-    "MVP": 318,
-    "FULL": 140,
+    "MVP": 323,
+    "FULL": 139,
     "REFERENCE": 28
   },
-  "generatedAt": "2026-11-29",
+  "generatedAt": "2026-12-29",
   "capabilitySlices": [
     {
       "capability": "CAP-ACCOUNTING",
       "slice": "ALL",
       "scope": "MVP_REQUIRED",
-      "screens": 43,
-      "dataBacked": 43,
+      "screens": 44,
+      "dataBacked": 44,
       "endpoints": 255
     },
     {
@@ -59,9 +58,9 @@
       "capability": "CAP-BILLING",
       "slice": "ALL",
       "scope": "MVP_REQUIRED",
-      "screens": 14,
-      "dataBacked": 13,
-      "endpoints": 84
+      "screens": 13,
+      "dataBacked": 12,
+      "endpoints": 93
     },
     {
       "capability": "CAP-BILLING",
@@ -77,7 +76,7 @@
       "scope": "NOT_FROZEN",
       "screens": 25,
       "dataBacked": 25,
-      "endpoints": 111
+      "endpoints": 117
     },
     {
       "capability": "CAP-CRM",
@@ -101,7 +100,7 @@
       "scope": "MVP_REQUIRED",
       "screens": 7,
       "dataBacked": 7,
-      "endpoints": 17
+      "endpoints": 24
     },
     {
       "capability": "CAP-CUSTOMERS",
@@ -109,7 +108,7 @@
       "scope": "MVP_REQUIRED",
       "screens": 5,
       "dataBacked": 5,
-      "endpoints": 36
+      "endpoints": 41
     },
     {
       "capability": "CAP-DESIGNSYSTEM",
@@ -139,17 +138,17 @@
       "capability": "CAP-HR",
       "slice": "HR_ADMIN",
       "scope": "NOT_FROZEN",
-      "screens": 5,
-      "dataBacked": 5,
-      "endpoints": 63
+      "screens": 4,
+      "dataBacked": 4,
+      "endpoints": 83
     },
     {
       "capability": "CAP-HR",
       "slice": "MINIMUM_MECHANICS",
       "scope": "MVP_REQUIRED",
-      "screens": 12,
-      "dataBacked": 12,
-      "endpoints": 48
+      "screens": 14,
+      "dataBacked": 14,
+      "endpoints": 68
     },
     {
       "capability": "CAP-HR",
@@ -157,15 +156,15 @@
       "scope": "POST_MVP",
       "screens": 3,
       "dataBacked": 3,
-      "endpoints": 19
+      "endpoints": 20
     },
     {
       "capability": "CAP-IDENTITY",
       "slice": "AUTH",
       "scope": "MVP_REQUIRED",
       "screens": 30,
-      "dataBacked": 8,
-      "endpoints": 23
+      "dataBacked": 14,
+      "endpoints": 51
     },
     {
       "capability": "CAP-INVENTORY",
@@ -179,9 +178,9 @@
       "capability": "CAP-PLATFORM",
       "slice": "CORE",
       "scope": "MVP_REQUIRED",
-      "screens": 50,
-      "dataBacked": 50,
-      "endpoints": 275
+      "screens": 53,
+      "dataBacked": 51,
+      "endpoints": 278
     },
     {
       "capability": "CAP-PLATFORM",
@@ -205,7 +204,7 @@
       "scope": "MVP_REQUIRED",
       "screens": 42,
       "dataBacked": 42,
-      "endpoints": 17
+      "endpoints": 19
     },
     {
       "capability": "CAP-PORTALS",
@@ -221,7 +220,7 @@
       "scope": "MVP_REQUIRED",
       "screens": 19,
       "dataBacked": 19,
-      "endpoints": 48
+      "endpoints": 44
     },
     {
       "capability": "CAP-REPORTING",
@@ -237,7 +236,7 @@
       "scope": "MVP_REQUIRED",
       "screens": 14,
       "dataBacked": 14,
-      "endpoints": 135
+      "endpoints": 139
     },
     {
       "capability": "CAP-VEHICLES",
@@ -277,7 +276,7 @@
       "scope": "MVP_REQUIRED",
       "screens": 57,
       "dataBacked": 50,
-      "endpoints": 298
+      "endpoints": 338
     },
     {
       "capability": "CAP-WORKSHOP",
@@ -298,13 +297,13 @@
   ],
   "reconciliation": {
     "screens": {
-      "total": 486,
-      "attributed": 486,
+      "total": 490,
+      "attributed": 490,
       "ok": true
     },
     "endpoints": {
-      "total": 1643,
-      "attributed": 1643,
+      "total": 1784,
+      "attributed": 1784,
       "ok": true
     },
     "surfaces": [
@@ -354,7 +353,7 @@
       },
       {
         "id": "GP-MVP-02",
-        "screens": 29,
+        "screens": 28,
         "endpoints": 46,
         "capabilities": [
           "CAP-BILLING",

@@ -21,10 +21,10 @@ const NOW = new Date('2026-10-25T12:00:00.000Z')
 const daysAgo = (days: number) => new Date(NOW.getTime() - days * 24 * 60 * 60 * 1000).toISOString()
 
 describe('policy from the environment', () => {
-  it('defaults to the longer published retention, with the floor beneath it', () => {
+  it('keeps database backups 30 days (D-160) and media 90', () => {
     const policy = backupPolicyFrom({})
     expect(policy.dumpDays).toBe(RETENTION_BASELINE.fullDumpDays)
-    expect(policy.dumpDays).toBe(90)
+    expect(policy.dumpDays).toBe(30)
     expect(policy.mediaDays).toBe(90)
     expect(policy.intervalHours).toBe(24)
     expect(policy.warnings).toEqual([])
@@ -64,7 +64,9 @@ describe('pruning', () => {
   it('deletes only objects older than their class window', () => {
     const objects: RetainedObject[] = [
       { key: 'db/salis/2026/07/old.dump.enc', lastModified: daysAgo(120) },
-      { key: 'db/salis/2026/09/edge.dump.enc', lastModified: daysAgo(89) },
+      { key: 'db/salis/2026/09/edge.dump.enc', lastModified: daysAgo(29) },
+      { key: 'db/salis/2026/09/past.dump.enc', lastModified: daysAgo(31) },
+      { key: 'media/2026/09/kept.media.enc', lastModified: daysAgo(89) },
       { key: 'db/salis/2026/10/new.dump.enc', lastModified: daysAgo(1) },
       { key: 'media/2026/07/old.media.enc', lastModified: daysAgo(100) },
       { key: 'manifest/2026/07/old.json', lastModified: daysAgo(100) },
@@ -73,11 +75,13 @@ describe('pruning', () => {
     const plan = prunePlan(objects, NOW, policy)
     expect(plan.prune.map((o) => o.key).sort()).toEqual([
       'db/salis/2026/07/old.dump.enc',
+      'db/salis/2026/09/past.dump.enc',
       'manifest/2026/07/old.json',
       'media/2026/07/old.media.enc',
     ])
     expect(plan.keep.map((o) => o.key)).toContain('notes/readme.txt')
     expect(plan.keep.map((o) => o.key)).toContain('db/salis/2026/09/edge.dump.enc')
+    expect(plan.keep.map((o) => o.key)).toContain('media/2026/09/kept.media.enc')
   })
 
   it('never deletes the newest database dump, even when it is ancient', () => {

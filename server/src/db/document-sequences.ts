@@ -18,6 +18,11 @@
  *        Batch 6 may move allocation to issue if ZATCA requires it.
  *    EST-, PO-, REQ-, INS-CLM-, NWM-, NRQ-, NQT-, NOR-, BUD-NNNN   never reset: the
  *        format carries no year, and adding one would change visible codes.
+ *    APT-YY-NNNNN  yearly, five digits: a booking (0204). Moved on by the SQL
+ *        function `next_appointment_number()` and not by this module, because
+ *        a customer books from the portal and their scope cannot see this
+ *        table. It is taken after the bay's booking lock, and a booking takes
+ *        no other sequence row.
  *    NNNN is zero-padded to four digits and widens naturally past 9999.
  *
  *  ATOMICITY — the counter is advanced by INSERT … ON CONFLICT DO UPDATE …
@@ -90,6 +95,14 @@
  *                      chart_of_accounts → JE;
  *    queue lease     the zatca_submissions row alone, released before the
  *                      network call — no lock is held across Fatoora.
+ *
+ *  Card payments keep the same order around the gateway rows:
+ *    capture, apply  gateway_payment FOR UPDATE → invoice FOR UPDATE → the
+ *                      ledger, as a counter payment;
+ *    card refund     to reserve: gateway_payment → invoice → credit_note →
+ *                      gateway_refund; to book: invoice → credit_note →
+ *                      gateway_refund → the ledger. No lock is held across the
+ *                      gateway call.
  *  An issue inserts its submission row (a fresh key) and never locks an
  *  existing one, so issue and apply cannot wait on each other in a cycle.
  */
@@ -154,7 +167,14 @@ export type SequencePrefix =
    * revenue goal per period; the counter's row lock serialises concurrent
    * creates so the second does not collide on sales_targets_org_code_idx. */
   | 'TGT'
-  /* ── C4 spare parts flow (drizzle/0172) ── PR-YYYY-NNNN parts requests,
+  /* Expenses, EXP-NNNN, never reset (FI11, drizzle/0192). Allocated when an
+   * expense is recorded, in the format rows already carry; 0192's resync
+   * teaches the counter the codes a tenant already holds. */
+  | 'EXP'
+  /* Repair guides written in the workshop, RG-NNNN, never reset (0214). An
+   * imported guide keeps the code it came with. */
+  | 'RG'
+  /* ── C4 spare parts flow (drizzle/0228) ── PR-YYYY-NNNN parts requests,
    * RFQ-YYYY-NNNN requests for quotation, GRN-YYYY-NNNN goods receipts and
    * RTN-YYYY-NNNN supplier returns; yearly, allocated at creation. */
   | 'PR'

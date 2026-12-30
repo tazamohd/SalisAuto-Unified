@@ -23,6 +23,7 @@ import { z } from 'zod'
 import { halalas, isoDate, isoDateTime, nonEmpty, ulid } from '../primitives'
 import { billingInvoiceView, billingStatus, disputeReasonCode, invoiceDisputeView } from './billing'
 import type { LocalizedMessage } from './document-verification'
+import { odometerOverride } from './odometer'
 import { approvalChannel, estimateVersionStatus, gateCheck, lineType, payerDecision, versionTotals } from './job-core'
 
 /* ── enums ── */
@@ -44,6 +45,15 @@ export type FleetWalkInStatus = z.infer<typeof fleetWalkInStatus>
 
 export const fleetFuelLevel = z.enum(['empty', 'quarter', 'half', 'three_quarters', 'full'])
 export type FleetFuelLevel = z.infer<typeof fleetFuelLevel>
+
+/** The same level in eighths of a tank, as a job card records it. */
+export const FLEET_FUEL_EIGHTHS: Readonly<Record<FleetFuelLevel, number>> = {
+  empty: 0,
+  quarter: 2,
+  half: 4,
+  three_quarters: 6,
+  full: 8,
+}
 
 /** G1: the six check-in photos, all required. */
 export const FLEET_CHECKIN_PHOTO_SLOTS = ['front', 'rear', 'right', 'left', 'dashboard', 'existing_damage'] as const
@@ -243,6 +253,9 @@ export const fleetCheckInCreate = z
     vin: vin.nullable(),
     poNumber: poNumber.nullable(),
     odometerKm: z.number().int().min(0).max(5_000_000),
+    /** Carried when the reading is below the vehicle's highest, as on any
+     *  check-in: a supervisor's reason. */
+    odometerOverride: odometerOverride.optional(),
     fuelLevel: fleetFuelLevel,
     dropOffDriverName: nonEmpty.max(120),
     dropOffDriverIdLast4: idLast4,

@@ -4,6 +4,7 @@ import { Card } from '@/components/ui/Card'
 import { Icon } from '@/components/ui/Icon'
 import { StatusBadge } from '@/components/ui/Badge'
 import { EmptyState, Loading } from '@/components/ui/States'
+import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { portalApi, type CustomerReminders } from '@/data/repository'
 import { LiveOnlyNotice, NotConfiguredNotice, NotTrackedNote, PortalLoadError, PortalPage } from '../portal-live'
@@ -32,6 +33,7 @@ const STATE_LABEL: Record<CustomerReminders['vehicles'][number]['state'], string
 
 export function ClientPortalReminders() {
   const { t } = usePreferences()
+  const isMobile = useIsMobile()
   const reminders = useQuery<CustomerReminders>({
     queryKey: ['portal', 'customer', 'reminders'],
     queryFn: () => portalApi!.customerReminders(),
@@ -49,10 +51,18 @@ export function ClientPortalReminders() {
   if (reminders.isLoading || !reminders.data) return frame(<Loading />)
 
   const data = reminders.data
+  /* On a phone a reminder is a stacked card — what it is, then when and its
+   * state on one line across the card — instead of a row that wraps
+   * unpredictably at 390 px; the cards lose a step of padding. */
+  const pad = isMobile ? 'p-4' : 'p-6'
+  const row = isMobile
+    ? 'flex flex-col items-stretch gap-2 rounded-lg border border-border p-3'
+    : 'flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border p-3'
+  const meta = isMobile ? 'flex items-center justify-between gap-2' : 'flex items-center gap-2'
 
   return frame(
     <>
-      <Card className="p-6">
+      <Card className={pad}>
         <div className="mb-4 flex items-center gap-2">
           <span className="flex rounded-lg bg-tint-blue p-1.5 text-salis-blue" aria-hidden><Icon name="CalendarClock" size={16} /></span>
           <h2 className="text-sm font-semibold text-heading">{t('Upcoming appointments')}</h2>
@@ -62,14 +72,14 @@ export function ClientPortalReminders() {
         ) : (
           <ul className="m-0 grid list-none gap-3 p-0">
             {data.appointments.map((a) => (
-              <li key={a.id} className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border p-3">
+              <li key={a.id} className={row}>
                 <div className="min-w-0">
                   <p className="m-0 text-sm font-semibold text-heading">{a.service ?? t('Service')}</p>
                   <p className="m-0 text-[13px] text-muted">
                     {a.vehicle ?? ''}{a.plate ? <span dir="ltr"> · {a.plate}</span> : null}
                   </p>
                 </div>
-                <div className="flex items-center gap-2">
+                <div className={meta}>
                   <span dir="ltr" className="font-mono text-[13px] text-body">{a.date} · {a.time}</span>
                   <StatusBadge value={a.status} label={t(a.status)} />
                 </div>
@@ -79,7 +89,7 @@ export function ClientPortalReminders() {
         )}
       </Card>
 
-      <Card className="p-6">
+      <Card className={pad}>
         <div className="mb-4 flex items-center gap-2">
           <span className="flex rounded-lg bg-tint-orange p-1.5 text-salis-orange" aria-hidden><Icon name="Wrench" size={16} /></span>
           <h2 className="text-sm font-semibold text-heading">{t('Service due')}</h2>
@@ -99,7 +109,7 @@ export function ClientPortalReminders() {
         ) : (
           <ul className="m-0 grid list-none gap-3 p-0">
             {data.vehicles.map((v) => (
-              <li key={v.id} className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border p-3">
+              <li key={v.id} className={row}>
                 <div className="min-w-0">
                   <p className="m-0 text-sm font-semibold text-heading">{v.makeModel}</p>
                   <p className="m-0 text-[13px] text-muted">
@@ -111,7 +121,7 @@ export function ClientPortalReminders() {
                     ) : null}
                   </p>
                 </div>
-                <div className="flex items-center gap-2">
+                <div className={meta}>
                   {v.dueOn ? <span dir="ltr" className="font-mono text-[13px] text-body">{v.dueOn}</span> : null}
                   <StatusBadge value={v.state === 'overdue' ? 'overdue' : v.state === 'upcoming' ? 'scheduled' : 'pending'} label={t(STATE_LABEL[v.state])} />
                 </div>

@@ -1,6 +1,7 @@
 /* Design: project/finance-flow/JobBilling.dc.html */
-import { useRef, useState } from 'react'
+import { useId, useRef, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
+import { BiLabel } from '@/components/ui/BiLabel'
 import { Button } from '@/components/ui/Button'
 import { Chip, ChipGroup } from '@/components/ui/Chip'
 import { Icon } from '@/components/ui/Icon'
@@ -12,18 +13,21 @@ import { useToast } from '@/components/ui/Toast'
 import { cn } from '@/lib/cn'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
+import { invoiceIsLate, invoiceStatusLabel } from '@/screens/finance/invoice-status'
 import { queryKeys, type RowOf } from '@/data/useCollection'
 import { isLive } from '@/data/repository'
 import type { EstimateRow, InvoiceRow } from '@/data/repository'
-import { INVOICE_PAYABLE_STATUSES } from '@contract'
+import { INVOICE_PAYABLE_STATUSES, invoiceHoldsJobCard } from '@contract'
 import {
   invoiceFromEstimate,
-  issueInvoice,
   newIdempotencyKey,
   registerPayment,
   writeFailureMessage,
 } from '@/screens/finance/api'
 import { fromHalalas, invoiceMoney, lineUnitHalalas, roundHalfUp } from '@/screens/finance/money'
+import { bilingualReason } from '@/lib/refusal-text'
+import { useInvoiceDueDate } from '@/screens/finance/useInvoiceDueDate'
+import { usePastDueIssue } from '@/screens/finance/usePastDueIssue'
 import { zatcaLabel } from '@/screens/finance/zatca-label'
 import {
   RecordPaymentModal,
@@ -53,6 +57,12 @@ const DESK_METHODS: readonly { value: PaymentMethod; label: string }[] = [
  *  the same one the Register Payment route applies). */
 const PAYABLE: ReadonlySet<string> = new Set(INVOICE_PAYABLE_STATUSES)
 
+/** Whether an invoice's balance is an amount the customer can be told. The
+ *  server works a balance out whatever the status, so a cancelled or rejected
+ *  invoice carries its whole total; only one that can take money is owed, and
+ *  a paid one says nothing is left. */
+const statesAmountDue = (status: string): boolean => PAYABLE.has(status) || status === 'paid'
+
 /** How the desk settles (finance F1-09, H3): the whole balance now, part of
  *  it now, or nothing now with the invoice left open on the customer's
  *  account (F1-07 D1; the gate pass decides whether the car may leave). */
@@ -61,24 +71,32 @@ type Settle = 'now' | 'partial' | 'account'
 /** Statuses that leave nothing to collect on an invoice. */
 const SETTLED = new Set(['paid', 'credited', 'cancelled'])
 
-/** Today as the `YYYY-MM-DD` the due-date field holds. The advisor may change
- *  it; payment terms are the garage's call, so the field is shown, not hidden. */
-function today(): string {
-  return new Date().toLocaleDateString('en-CA')
-}
-
 /** What the delivery desk still has to do about money on this card, read from
  *  the rows the server sent — the same split the panel below acts on, shared
- *  so the screen can tell which of its actions is the next step. */
+ *  so the screen can tell which of its actions is the next step.
+ *
+ *  One live invoice bills a job card (`invoiceHoldsJobCard`, drizzle/0184), and
+ *  the server refuses another whichever way the first was raised. So nothing is
+ *  left to invoice while the card has one, even when that invoice was typed in
+ *  and names no estimate. An approved estimate it may not cover is listed as
+ *  `toCompare` instead: any estimate beside the one it names, or every one when
+ *  it names none and there are several. */
 export function billingState(invoices: readonly InvoiceRow[], estimates: readonly EstimateRow[]) {
-  const invoiced = new Set(invoices.map((row) => row.estimateId).filter(Boolean))
-  const toInvoice = estimates.filter((row) => row.status === 'approved' && row._id && !invoiced.has(row._id))
+  const invoiced = new Set(
+    invoices.filter((row) => invoiceHoldsJobCard(row.status)).map((row) => row.estimateId).filter(Boolean),
+  )
+  const unlinked = estimates.filter((row) => row.status === 'approved' && row._id && !invoiced.has(row._id))
+  const holder = invoices.find((row) => invoiceHoldsJobCard(row.status))
+  const toInvoice = holder ? [] : unlinked
+  const toCompare = holder && (holder.estimateId || unlinked.length > 1) ? unlinked : []
   const drafts = invoices.filter((row) => row.status === 'draft')
   const payable = invoices.filter((row) => PAYABLE.has(row.status) && (row.balanceHalalas ?? 0) > 0)
   const settled =
     invoices.length > 0 && toInvoice.length === 0 && invoices.every((row) => SETTLED.has(row.status))
   return {
     toInvoice,
+    toCompare,
+    holder,
     drafts,
     payable,
     settled,
@@ -94,6 +112,75 @@ export function collectionChip(invoices: readonly InvoiceRow[]): { tone: StatusT
   if (invoices.some((row) => row.status === 'partial')) return { tone: 'progress', label: 'Partially paid' }
   if (invoices.some((row) => PAYABLE.has(row.status))) return { tone: 'attention', label: 'Not paid' }
   return { tone: 'neutral', label: 'Not issued' }
+}
+
+/** The estimates to invoice, one group per customer billed: an estimate may name
+ *  another customer than its job card, or than the estimate beside it. */
+function byBilledCustomer(estimates: readonly EstimateRow[]) {
+  const groups = new Map<string | null, EstimateRow[]>()
+  for (const row of estimates) {
+    const customerId = row.customerId ?? null
+    groups.set(customerId, [...(groups.get(customerId) ?? []), row])
+  }
+  return [...groups].map(([customerId, rows]) => ({ customerId, estimates: rows }))
+}
+
+/** The due date and the raise button for one billed customer.
+ *
+ *  The customer's own payment term sets the date, else the garage's default
+ *  one; with neither, the desk collects today. What is typed wins. `name` is
+ *  given when the card bills several customers, to tell their dates apart. */
+function RaiseInvoice({
+  customerId,
+  name,
+  primary,
+  busy,
+  onRaise,
+}: {
+  customerId: string | null
+  name?: string
+  primary: boolean
+  busy: boolean
+  onRaise: (dueDate: string) => void
+}) {
+  const { t } = usePreferences()
+  const id = useId()
+  const due = useInvoiceDueDate(0, customerId)
+  const [typed, setTyped] = useState<string | null>(null)
+  const dueDate = typed ?? due.value
+  const label = (text: string) => (name ? `${text} · ${name}` : text)
+
+  return (
+    <div className="flex flex-wrap items-end gap-2">
+      <div className="flex flex-col gap-1.5">
+        <label htmlFor={id} className="text-sm font-semibold text-heading">
+          {label(t('Due date'))}
+        </label>
+        <Input
+          id={id}
+          type="date"
+          value={dueDate}
+          onChange={(e) => setTyped(e.target.value)}
+          aria-describedby={due.failed ? `${id}-hint` : undefined}
+          dir="ltr"
+          className="font-mono"
+        />
+      </div>
+      <Button
+        variant={primary ? 'primary' : 'secondary'}
+        onClick={() => onRaise(dueDate)}
+        loading={busy || due.loading}
+      >
+        <Icon name="Receipt" size={16} />
+        {label(t('Raise invoice'))}
+      </Button>
+      {due.failed ? (
+        <p id={`${id}-hint`} className="m-0 w-full text-xs text-muted">
+          {t('The default due date could not be read. Enter the due date.')}
+        </p>
+      ) : null}
+    </div>
+  )
 }
 
 /** The money at the delivery desk (workshop flow, phase 6) — the board's
@@ -140,8 +227,8 @@ export function DeliveryBilling({
   const { can } = useSession()
   const toast = useToast()
   const client = useQueryClient()
-  const [dueDate, setDueDate] = useState(today)
   const [busy, setBusy] = useState(false)
+  const pastDue = usePastDueIssue()
   const [paying, setPaying] = useState<PayableInvoice | null>(null)
   const [method, setMethod] = useState<PaymentMethod>('Mada')
   /* Each open invoice is settled on its own: its choice and its partial
@@ -160,7 +247,8 @@ export function DeliveryBilling({
   const mayPay = isLive && can('payments', 'c')
   const mayRegister = isLive && can('accounting', 'c')
 
-  const { toInvoice, payable } = billingState(invoices, estimates)
+  const { toInvoice, toCompare, holder, payable } = billingState(invoices, estimates)
+  const billed = byBilledCustomer(toInvoice)
   const refOf = (row: InvoiceRow) => row._id ?? row.id
   const settleOf = (row: InvoiceRow): Settle => settleBy[refOf(row)] ?? 'now'
   /* Partial pay goes through Register Payment, so it is offered only with
@@ -180,42 +268,47 @@ export function DeliveryBilling({
     onChanged?.()
   }
 
-  async function issue(ref: string, code: string) {
-    try {
-      await issueInvoice(ref)
+  async function issue(ref: string, code: string, dueDate?: string | null, customerId?: string | null) {
+    const outcome = await pastDue.issue({ ref, code, dueDate, customerId }, { onCommit: () => setBusy(true) })
+    if (outcome.kind === 'back') return false
+    if (outcome.kind === 'issued') {
       toast.show({ title: t('Invoice issued'), description: code })
       return true
-    } catch (cause) {
-      toast.show({
-        title: t('Could not issue the invoice'),
-        description: writeFailureMessage(cause, t('The invoice could not be issued.')),
-        error: true,
-      })
-      return false
     }
+    if (outcome.told) return false
+    const reason =
+      bilingualReason(outcome.error, rtl) ??
+      t(writeFailureMessage(outcome.error, 'The invoice could not be issued.', outcome.savedDueDate !== null))
+    toast.show({
+      title: t(outcome.savedDueDate ? 'Saved, not issued' : 'Could not issue the invoice'),
+      description: outcome.savedDueDate ? `${t('The new due date is saved on the draft.')} ${reason}` : reason,
+      error: true,
+    })
+    return false
   }
 
-  async function raise() {
+  async function raise(rows: readonly EstimateRow[], dueDate: string) {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(dueDate)) {
       toast.show({ title: t('Enter the due date'), error: true })
       return
     }
     setBusy(true)
     try {
-      for (const estimate of toInvoice) {
+      for (const estimate of rows) {
         let created: Awaited<ReturnType<typeof invoiceFromEstimate>>
         try {
           created = await invoiceFromEstimate(estimate._id!, { dueDate }, newIdempotencyKey('inv'))
         } catch (cause) {
           toast.show({
             title: t('Could not raise the invoice'),
-            description: writeFailureMessage(cause, t('The invoice could not be raised.')),
+            description: bilingualReason(cause, rtl) ?? writeFailureMessage(cause, t('The invoice could not be raised.')),
             error: true,
           })
           return
         }
         /* The server presents every row with `_id`; `id` is the INV code. */
-        if (!(await issue(String(created._id ?? created.id), created.id ?? estimate.id))) return
+        const issued = await issue(String(created._id ?? created.id), created.id ?? estimate.id, dueDate, estimate.customerId)
+        if (!issued) return
       }
     } finally {
       setBusy(false)
@@ -252,9 +345,8 @@ export function DeliveryBilling({
   }
 
   async function issueDraft(row: InvoiceRow) {
-    setBusy(true)
     try {
-      await issue(row._id ?? row.id, row.id)
+      await issue(row._id ?? row.id, row.id, row.dueDate, row.customerId)
     } finally {
       setBusy(false)
       await refresh()
@@ -273,6 +365,7 @@ export function DeliveryBilling({
 
   return (
     <div className="flex flex-col gap-4">
+      {pastDue.dialog}
       {nothing ? (
         <p className="m-0 text-sm text-muted">
           {t('No approved estimate on this job card to invoice yet.')}
@@ -286,31 +379,31 @@ export function DeliveryBilling({
             <span dir="ltr" className="font-mono">{toInvoice.map((row) => row.id).join(', ')}</span>
           </p>
           {mayRaise && mayIssue ? (
-            <div className="flex flex-wrap items-end gap-2">
-              <div className="flex flex-col gap-1.5">
-                <label htmlFor="delivery-invoice-due" className="text-sm font-semibold text-heading">
-                  {t('Due date')}
-                </label>
-                <Input
-                  id="delivery-invoice-due"
-                  type="date"
-                  value={dueDate}
-                  onChange={(e) => setDueDate(e.target.value)}
-                  dir="ltr"
-                  className="font-mono"
-                />
-              </div>
-              <Button onClick={() => void raise()} loading={busy}>
-                <Icon name="Receipt" size={16} />
-                {t('Raise invoice')}
-              </Button>
-            </div>
+            billed.map((group, index) => (
+              <RaiseInvoice
+                key={group.customerId ?? ''}
+                customerId={group.customerId}
+                name={billed.length > 1 ? group.estimates[0]?.cust : undefined}
+                primary={index === 0}
+                busy={busy}
+                onRaise={(dueDate) => void raise(group.estimates, dueDate)}
+              />
+            ))
           ) : (
             <p className="m-0 text-xs text-muted">
               {t('Raising and issuing the invoice needs create and edit on invoices.')}
             </p>
           )}
         </div>
+      ) : null}
+
+      {holder && toCompare.length > 0 ? (
+        <p className="m-0 text-sm text-muted">
+          {t('Check that the invoice covers every approved estimate.')}{' '}
+          <span dir="ltr" className="font-mono">{holder.id}</span>
+          {' · '}
+          <span dir="ltr" className="font-mono">{toCompare.map((row) => row.id).join(', ')}</span>
+        </p>
       ) : null}
 
       {payable.some((row) => settleOf(row) !== 'account') && mayPay ? (
@@ -357,10 +450,15 @@ export function DeliveryBilling({
               >
                 <div className="flex min-w-0 flex-col gap-1">
                   <span className="flex min-w-0 flex-wrap items-center gap-2">
-                    <MonoId id={row.id} />
-                    <StatusChip tone={statusTone(row.status)}>{t(row.status.replace(/_/g, ' '))}</StatusChip>
+                    {/* Its page holds ZATCA's reasons and the cancel that frees the card. */}
+                    <MonoId
+                      id={row.id}
+                      to={row.status === 'rejected' ? `/invoice-detail?id=${encodeURIComponent(row._id ?? row.id)}` : undefined}
+                    />
+                    <StatusChip tone={statusTone(row.status)}>{t(invoiceStatusLabel(row.status))}</StatusChip>
+                    {invoiceIsLate(row) && row.status !== 'overdue' ? <StatusChip tone="attention">{t('Overdue')}</StatusChip> : null}
                   </span>
-                  {row.balanceHalalas != null && row.status !== 'draft' ? (
+                  {row.balanceHalalas != null && statesAmountDue(row.status) ? (
                     <span className="text-sm text-muted">
                       {t('Amount due')}{' '}
                       <Money
@@ -370,7 +468,7 @@ export function DeliveryBilling({
                     </span>
                   ) : null}
                 </div>
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                   {row.status === 'draft' && mayIssue ? (
                     <Button size="sm" onClick={() => void issueDraft(row)} disabled={busy}>
                       <Icon name="Send" size={14} />
@@ -479,9 +577,13 @@ const KIND_LABEL: Record<string, string> = { labour: 'Labour', part: 'Parts', fe
 export function InvoicePreview({
   invoice,
   lines,
+  ledgerNote = true,
 }: {
   invoice: InvoiceRow & { zatcaStatus?: string | null }
   lines: readonly InvoiceLine[]
+  /** The posting rule under the totals. A card with several invoices says it
+   *  once, under the last. */
+  ledgerNote?: boolean
 }) {
   const { t, rtl } = usePreferences()
   const money = invoiceMoney(invoice)
@@ -490,11 +592,25 @@ export function InvoicePreview({
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center gap-2">
         <MonoId id={invoice.id} />
-        <StatusChip tone={statusTone(invoice.status)}>{t(invoice.status.replace(/_/g, ' '))}</StatusChip>
+        <StatusChip tone={statusTone(invoice.status)}>{t(invoiceStatusLabel(invoice.status))}</StatusChip>
+        {invoiceIsLate(invoice) && invoice.status !== 'overdue' ? <StatusChip tone="attention">{t('Overdue')}</StatusChip> : null}
         <StatusChip tone={invoice.zatcaStatus === 'rejected' ? 'attention' : 'neutral'}>
           {t(zatcaLabel(invoice.status, invoice.zatcaStatus))}
         </StatusChip>
       </div>
+
+      {/* `Delivery.dc.html` leads with what the customer owes. The balance is the
+       * server's. A draft, a cancelled or a rejected invoice owes nothing
+       * (`statesAmountDue`), so it shows its total alone. */}
+      {statesAmountDue(invoice.status) && invoice.balanceHalalas != null ? (
+        <div className="flex flex-col gap-1 rounded-lg bg-inset p-3 desktop:p-5">
+          <BiLabel label="Amount due incl. VAT" inline size="sm" />
+          <Money
+            sar={fromHalalas(invoice.balanceHalalas)}
+            className="self-start font-mono text-[30px] font-semibold leading-tight text-heading desktop:text-[34px]"
+          />
+        </div>
+      ) : null}
 
       {lines.length === 0 ? (
         <p className="m-0 text-sm text-muted">{t('This invoice carries no priced lines.')}</p>
@@ -585,14 +701,16 @@ export function InvoicePreview({
 
       {/* What issuing does to the books — the posting `POST /invoices/:id/issue`
        * makes (routes/invoices.ts, DF-001), stated as the server writes it. */}
-      <div className="rounded-lg bg-page px-3.5 py-3 text-[13px] leading-5 text-muted">
-        <p className="m-0 font-semibold text-heading">{t('What the ledger does')}</p>
-        <p className="m-0">
-          {t(
-            'On issue, the invoice is posted to the sales journal: receivables are debited with the total; revenue is credited with the net and VAT payable with the tax. A standard (B2B) invoice is posted once ZATCA clears it.'
-          )}
-        </p>
-      </div>
+      {ledgerNote ? (
+        <div className="rounded-lg bg-page px-3.5 py-3 text-[13px] leading-5 text-muted">
+          <p className="m-0 font-semibold text-heading">{t('What the ledger does')}</p>
+          <p className="m-0">
+            {t(
+              'On issue, the invoice is posted to the sales journal: receivables are debited with the total; revenue is credited with the net and VAT payable with the tax. A standard (B2B) invoice is posted once ZATCA clears it.'
+            )}
+          </p>
+        </div>
+      ) : null}
     </div>
   )
 }

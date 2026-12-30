@@ -1,18 +1,20 @@
 /** Helpers shared by the CRM / loyalty routes (BLK-013 wave 2, pack AG):
  *  `loyalty.ts`, `referrals.ts`, `marketing-automation.ts`,
  *  `appointment-reminders.ts` and `chat.ts`.
+ *
+ *  Nothing here reads the database: each module's queries live in its own
+ *  repository under `modules/`, which keeps its own `rows()` helper.
  */
-import type { SQL } from 'drizzle-orm'
 import type { FastifyReply, FastifyRequest } from 'fastify'
 import type { ZodTypeAny, output as ZodOutput } from 'zod'
-import type { Principal, Tx } from '../db/tenant'
-import { ApiError, badRequest, conflict, forbidden } from '../http/errors'
+import type { Principal } from '../db/tenant'
+import { badRequest, forbidden } from '../http/errors'
+import { STAFF_TOOL_ONLY } from '../http/refusals'
 import { messagingStatus, type MessagingTransport, type MessagingUnavailable } from '../integrations/messaging'
 import type { IntegrationConfig } from '../integrations/config'
 
-export async function rows<T>(tx: Tx, query: SQL): Promise<T[]> {
-  return (await tx.execute(query)) as unknown as T[]
-}
+/** Re-exported for the route files that already import it from here. */
+export { driverErrorOf } from '../db/driver-error'
 
 /** The driver returns bigint sums as strings and counts as numbers. */
 export function num(value: number | string | null | undefined): number {
@@ -41,7 +43,7 @@ export function parseBody<S extends ZodTypeAny>(schema: S, body: unknown, fallba
  *  list loads, never so a customer can read the workshop's reminder log.
  *  Refused as a permission question, before any row is looked at. */
 export function requireStaff(principal: Principal): void {
-  if (principal.scope === 'self') throw forbidden('This is a workshop staff tool.')
+  if (principal.scope === 'self') throw forbidden(STAFF_TOOL_ONLY)
 }
 
 /** The customer-portal reads: a `self`-scoped login reading its own rows.
@@ -49,53 +51,11 @@ export function requireStaff(principal: Principal): void {
  *  not a customer and have no ledger or chat of their own to read here. */
 export function requireCustomerPortal(principal: Principal): void {
   if (principal.scope !== 'self') {
-    throw forbidden('This endpoint serves a signed-in customer their own records.')
+    throw forbidden({
+      en: 'This endpoint serves a signed-in customer their own records.',
+      ar: 'هذه الصفحة تعرض للعميل سجلاته هو فقط.',
+    })
   }
-}
-
-interface DriverError {
-  code?: string
-  constraint_name?: string
-  constraint?: string
-  message?: string
-}
-
-export function driverErrorOf(error: unknown): DriverError | undefined {
-  let current: unknown = error
-  for (let depth = 0; depth < 8 && typeof current === 'object' && current !== null; depth += 1) {
-    const code = (current as DriverError).code
-    if (typeof code === 'string' && /^[0-9A-Z]{5}$/.test(code)) return current as DriverError
-    current = (current as { cause?: unknown }).cause
-  }
-  return undefined
-}
-
-function constraintOf(driver: DriverError): string {
-  return driver.constraint_name ?? driver.constraint ?? ''
-}
-
-/** Translates the ledger's own database guards into the answers the route
- *  gives when it catches the same case first. The route checks under the
- *  customer lock before inserting; these only fire for a write that raced
- *  past that check, and they answer the same thing rather than a 500. */
-export function ledgerError(error: unknown): unknown {
-  if (error instanceof ApiError) return error
-  const driver = driverErrorOf(error)
-  if (!driver) return error
-  const name = constraintOf(driver)
-  if (driver.code === '23514' && name === 'loyalty_entries_balance_non_negative') {
-    return conflict('That would leave the customer with a negative points balance.')
-  }
-  if (driver.code === '23514' && name === 'loyalty_entries_reversal_of_reversal') {
-    return conflict('A reversal cannot itself be reversed.')
-  }
-  if (driver.code === '23505' && name === 'loyalty_entries_reverses_idx') {
-    return conflict('That entry has already been reversed.')
-  }
-  if (driver.code === '23505' && name === 'loyalty_entries_org_invoice_idx') {
-    return conflict('That invoice has already earned points.')
-  }
-  return error
 }
 
 /** 503 with the messaging dependency named — the same envelope the campaign

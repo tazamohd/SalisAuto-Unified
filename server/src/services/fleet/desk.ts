@@ -23,7 +23,7 @@ import type {
   FleetReleaseView,
   FleetStatementIssueResult,
 } from '@salis/contract'
-import { GATE_PASS_VALIDITY_HOURS } from '@salis/contract'
+import { FLEET_FUEL_EIGHTHS, GATE_PASS_VALIDITY_HOURS } from '@salis/contract'
 import {
   billingStatusOf,
   computeInvoiceTotals,
@@ -35,6 +35,7 @@ import {
 } from '@salis/contract/rules'
 import { randomBytes } from 'node:crypto'
 import { writeAudit } from '../../audit/audit'
+import { recordOdometerReading } from '../../odometer'
 import {
   creditNotes,
   customers,
@@ -58,7 +59,7 @@ import { nextDocumentCode } from '../../db/document-sequences'
 import type { Principal, Tx } from '../../db/tenant'
 import { notFound } from '../../http/errors'
 import type { RequestMeta } from '../../http/context'
-import { jobCode } from '../../writers'
+import { jobCode } from '../../writers/writers'
 import {
   allocatePayment,
   billingView,
@@ -204,7 +205,9 @@ export async function checkIn(tx: Tx, principal: Principal, body: FleetCheckInCr
       vehicleSeries: vehicle.vehicleSeries,
       vehicleModel: vehicle.vehicleModel,
       vehicleYear: vehicle.vehicleYear,
+      /* The check-in the job card's own stage gate asks for. */
       odometerKm: body.odometerKm,
+      fuelEighths: FLEET_FUEL_EIGHTHS[body.fuelLevel],
       service: request?.serviceType === 'periodic' ? 'maintenance' : 'repair',
       status: 'pending',
       stage: 'checkin',
@@ -216,6 +219,13 @@ export async function checkIn(tx: Tx, principal: Principal, body: FleetCheckInCr
     })
     .returning()
   if (!job) throw notFound('Job card')
+  await recordOdometerReading(tx, principal, {
+    vehicleId: vehicle.id,
+    jobCardId: job.id,
+    source: 'checkin',
+    km: body.odometerKm,
+    override: body.odometerOverride ?? null,
+  })
 
   if (fleet) {
     await tx.insert(fleetJobDetails).values({

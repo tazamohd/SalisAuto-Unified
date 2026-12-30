@@ -33,7 +33,7 @@ import type { FastifyInstance } from 'fastify'
 import { buildApp } from '../src/app'
 import { withAuthPlane } from '../src/auth/context'
 import { DEFAULT_ORG_TIMEZONE } from '../src/db/org-timezone'
-import { calendarDay } from '../src/routes/maintenance-schedules'
+import { calendarDay } from '../src/modules/maintenance-schedules/maintenance-schedules.service'
 import { ERASABLE_DATA_CLASSES } from '@salis/contract'
 import { eraserFor, registerDefaultErasers } from '../src/retention/registry'
 import { verifyChain } from '../src/zatca/chain'
@@ -156,7 +156,7 @@ async function issueInvoiceFor(customerId: string, customerName: string): Promis
   const created = await call('POST', '/invoices', manager, {
     customerId,
     customerName,
-    dueDate: '2026-12-31',
+    dueDate: '2031-12-31',
     lines: [{ description: 'Brake pads', kind: 'labour', qty: 1, unitPriceHalalas: 25_000 }],
   })
   expect(created.status, created.raw).toBe(201)

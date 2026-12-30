@@ -574,6 +574,70 @@ describe('parts network orders', () => {
     expect(receivedRow.receivedAt).not.toBeNull()
   })
 
+  it('refuses every move out of a final status, and a repeated move keeps its dates', async () => {
+    /* D-PartsNetwork.Orders (Task 26): the screen offers each transition once;
+     * this is the server's half — `checkTransition('partsNetworkOrder', …)`
+     * against PARTS_NETWORK_ORDER_STATUS_TRANSITIONS. */
+    const bearer = await asProcurement()
+    const place = async (partName: string) => {
+      const created = await req('POST', '/parts-network/orders', bearer, {
+        memberName: 'Al Jazira Auto Parts',
+        partName,
+        qty: 1,
+        unitPriceHalalas: 1000,
+      })
+      expect(created.statusCode, created.body).toBe(201)
+      return (created.json() as { _id: string })._id
+    }
+    type Dated = { status: string; shippedAt: string | null; receivedAt: string | null }
+
+    const id = await place('Twice-Shipped Part')
+    const shipped = await req('PATCH', `/parts-network/orders/${id}`, bearer, { status: 'shipped' })
+    expect(shipped.statusCode, shipped.body).toBe(200)
+    const firstShippedAt = (shipped.json() as Dated).shippedAt
+
+    /* Shipping it again is not a second shipment: whatever the answer, the
+     * date the order shipped on must not move. */
+    await new Promise((resolve) => setTimeout(resolve, 20))
+    const again = await req('PATCH', `/parts-network/orders/${id}`, bearer, { status: 'shipped' })
+    const afterRepeat = (await req('GET', `/parts-network/orders/${id}`, bearer)).json() as Dated
+    expect(afterRepeat.status).toBe('shipped')
+    expect(afterRepeat.shippedAt, `repeat answered ${again.statusCode}`).toBe(firstShippedAt)
+
+    /* received and cancelled are final: nothing moves out of them. */
+    const received = await req('PATCH', `/parts-network/orders/${id}`, bearer, { status: 'received' })
+    expect(received.statusCode, received.body).toBe(200)
+    /* Receiving keeps the date it shipped on, rather than re-stamping it. */
+    expect((received.json() as Dated).shippedAt).toBe(firstShippedAt)
+    const firstReceivedAt = (received.json() as Dated).receivedAt
+    await req('PATCH', `/parts-network/orders/${id}`, bearer, { status: 'received' })
+    expect(((await req('GET', `/parts-network/orders/${id}`, bearer)).json() as Dated).receivedAt).toBe(firstReceivedAt)
+    for (const to of ['shipped', 'placed', 'cancelled']) {
+      const refused = await req('PATCH', `/parts-network/orders/${id}`, bearer, { status: to })
+      expect(refused.statusCode, `received → ${to}: ${refused.body}`).toBe(422)
+      expect(refused.json().error.message).toMatch(/final/)
+    }
+
+    const cancelledId = await place('Cancelled Part')
+    const cancelled = await req('PATCH', `/parts-network/orders/${cancelledId}`, bearer, { status: 'cancelled' })
+    expect(cancelled.statusCode, cancelled.body).toBe(200)
+    for (const to of ['shipped', 'received', 'placed']) {
+      const refused = await req('PATCH', `/parts-network/orders/${cancelledId}`, bearer, { status: to })
+      expect(refused.statusCode, `cancelled → ${to}: ${refused.body}`).toBe(422)
+    }
+
+    /* Nothing goes back to placed, even from a live order. */
+    const backId = await place('Back-To-Placed Part')
+    await req('PATCH', `/parts-network/orders/${backId}`, bearer, { status: 'shipped' })
+    const back = await req('PATCH', `/parts-network/orders/${backId}`, bearer, { status: 'placed' })
+    expect(back.statusCode, back.body).toBe(422)
+
+    /* And a refused move wrote nothing: the received order is still received. */
+    const stored = (await req('GET', `/parts-network/orders/${id}`, bearer)).json() as Dated
+    expect(stored.status).toBe('received')
+    expect(stored.receivedAt).not.toBeNull()
+  })
+
   it('serves the in-transit Incoming view as a filtered read over one collection', async () => {
     const bearer = await asProcurement()
     const response = await req('GET', '/parts-network/orders?filter[direction]=outbound&filter[status]=shipped', bearer)

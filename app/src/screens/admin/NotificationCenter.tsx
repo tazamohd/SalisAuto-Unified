@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { useClampedPage } from '@/lib/useClampedPage'
 import { StatRow, type Stat } from '@/components/shell/FeatureScreen'
 import { ListPageHeader } from '@/components/shell/ListPage'
 import { Badge } from '@/components/ui/Badge'
@@ -7,12 +8,21 @@ import { DataTable, type Column, EmptyState } from '@/components/ui/DataTable'
 import { ErrorState } from '@/components/ui/States'
 import { Icon } from '@/components/ui/Icon'
 import { Input } from '@/components/ui/Input'
+import { Pagination } from '@/components/ui/Pagination'
 import { useModal } from '@/components/ui/Modal'
 import { useToast } from '@/components/ui/Toast'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
-import { RepositoryError, useCollection, useDelete, useUpdate, type RowOf } from '@/data/useCollection'
+import {
+  RepositoryError,
+  useBulk,
+  useDelete,
+  usePagedCollection,
+  useUpdate,
+  useWholeCollection,
+  type RowOf,
+} from '@/data/useCollection'
 import {
   MobileCardHeader,
   MobileCardRow,
@@ -30,6 +40,10 @@ import { rowId } from '../registry/writes'
  *  read (single and bulk) and dismiss, both real field writes. */
 
 type Notification = RowOf<'notifications'>
+
+/** How many notifications a page of the feed holds — the server's own default
+ *  page size, named here so the pager and the server agree on it. */
+const PAGE_SIZE = 25
 
 const CATEGORY_PALETTE: Record<string, readonly [string, string]> = {
   job: ['var(--tint-blue)', 'var(--salis-blue)'],
@@ -68,35 +82,53 @@ export function NotificationCenter() {
   const toast = useToast()
   const { confirm } = useModal()
   const update = useUpdate('notifications')
+  const bulk = useBulk('notifications')
   const remove = useDelete('notifications')
-  const { data: notifications = [], isLoading, isError, error, refetch } = useCollection('notifications')
   const [query, setQuery] = useState('')
+  const [page, setPage] = useState(1)
   const [busyId, setBusyId] = useState<string | null>(null)
   const [markingAll, setMarkingAll] = useState(false)
 
   const mayWrite = can('dashboard', 'e')
   const mayDismiss = can('dashboard', 'd')
 
-  const filtered = useMemo(() => {
-    const needle = query.trim().toLowerCase()
-    if (!needle) return notifications
-    return notifications.filter(
-      (n) =>
-        n.title.toLowerCase().includes(needle) ||
-        t(n.title).toLowerCase().includes(needle) ||
-        n.message.toLowerCase().includes(needle),
-    )
-  }, [notifications, query, t])
+  /* The list is the server's: the search term goes to the server's own `q`,
+   * so it reaches every notification the caller can see and not only the ones
+   * on this page — and the envelope's `total` is the count of what matched,
+   * not the count of the rows that came back. */
+  const search = query.trim()
+  const list = usePagedCollection(
+    'notifications',
+    { q: search || undefined, pageSize: PAGE_SIZE, page },
+    { keepPrevious: true },
+  )
+  const { isLoading, isError, error, refetch } = list
+  const notifications = list.data?.rows ?? []
+  /* Dismissing the last row on the last page steps back a page. */
+  useClampedPage(list, page, PAGE_SIZE, setPage)
 
+  /* The server's own count of every notification, whatever the search says. */
+  const counted = usePagedCollection('notifications', { pageSize: 1 })
+  const totalCount = counted.data?.page.total
+
+  /* The unread tally needs every notification, not a page of them. The server
+   * has no `read` filter and no unread aggregate, so the count is taken over
+   * the whole set the caller can see — which is also the set "mark all as
+   * read" has to touch, so the figure and the action cannot disagree. */
+  const everyNotification = useWholeCollection('notifications')
   const totals = useMemo(() => {
+    const rows = everyNotification.data
+    /* Not counted yet, rather than counted as none: a zero would claim the
+     * tenant has no unread notification, which is a different fact. */
+    if (!rows) return { unread: undefined, critical: undefined }
     let unread = 0
     let critical = 0
-    for (const n of notifications) {
+    for (const n of rows) {
       if (!n.read) unread++
       if (n.severity === 'critical' && !n.read) critical++
     }
-    return { total: notifications.length, unread, critical }
-  }, [notifications])
+    return { unread, critical }
+  }, [everyNotification.data])
 
   const handleMarkRead = async (notification: Notification) => {
     const id = rowId(notification)
@@ -116,16 +148,17 @@ export function NotificationCenter() {
   }
 
   const handleMarkAllRead = async () => {
-    const unread = notifications.filter((n) => !n.read)
-    if (unread.length === 0) return
+    /* Every unread notification, not the ones on this page: the unread figure
+     * above is taken over the whole set, and a bulk write that left the rest
+     * unread would make the figure and the action tell different stories. */
+    const ids = (everyNotification.data ?? [])
+      .filter((n) => !n.read)
+      .map((n) => rowId(n))
+      .filter((id): id is string => Boolean(id))
+    if (ids.length === 0) return
     setMarkingAll(true)
     try {
-      await Promise.all(
-        unread.map((n) => {
-          const id = rowId(n)
-          return id ? update.mutateAsync({ id, patch: { read: true } as Partial<Notification> }) : Promise.resolve()
-        }),
-      )
+      await bulk.mutateAsync({ kind: 'update', ids, patch: { read: true } as Partial<Notification> })
       toast.show({ title: t('All notifications marked as read') })
     } catch (cause) {
       toast.show({
@@ -166,9 +199,19 @@ export function NotificationCenter() {
   }
 
   const stats: Stat[] = [
-    { label: 'Total Notifications', value: totals.total, caption: 'All records', highlight: true },
-    { label: 'Unread', value: totals.unread, caption: 'Needs attention', tone: totals.unread > 0 ? 'warning' : 'info' },
-    { label: 'Critical Unread', value: totals.critical, caption: 'Highest severity', tone: totals.critical > 0 ? 'warning' : 'info' },
+    { label: 'Total Notifications', value: totalCount ?? '—', caption: 'All records', highlight: true },
+    {
+      label: 'Unread',
+      value: totals.unread ?? '—',
+      caption: 'Needs attention',
+      tone: (totals.unread ?? 0) > 0 ? 'warning' : 'info',
+    },
+    {
+      label: 'Critical Unread',
+      value: totals.critical ?? '—',
+      caption: 'Highest severity',
+      tone: (totals.critical ?? 0) > 0 ? 'warning' : 'info',
+    },
   ]
 
   const columns: Column<Notification>[] = [
@@ -245,7 +288,7 @@ export function NotificationCenter() {
     <DataTable
       caption="Notifications"
       columns={columns}
-      rows={filtered}
+      rows={notifications}
       rowKey={(n) => rowId(n) ?? n.title}
       loading={isLoading}
       mobileCard={(n) => {
@@ -268,14 +311,27 @@ export function NotificationCenter() {
       empty={
         <EmptyState
           icon="BellOff"
-          title={t(notifications.length === 0 ? 'No notifications yet' : 'No notifications match the filter')}
+          title={t(search ? 'No notifications match the filter' : 'No notifications yet')}
         />
       }
     />
   )
 
+  /* The pager: the feed is a page of the server's list, so it says which page
+   * it is and how many records matched. */
+  const pager =
+    notifications.length > 0 ? (
+      <Pagination
+        page={page}
+        pageSize={PAGE_SIZE}
+        total={list.data?.page.total ?? 0}
+        totalIsLowerBound={list.data?.page.totalIsLowerBound}
+        onPageChange={setPage}
+      />
+    ) : null
+
   const markAllButton =
-    mayWrite && totals.unread > 0 ? (
+    mayWrite && (totals.unread ?? 0) > 0 ? (
       <Button size="md" variant="subtle" onClick={() => void handleMarkAllRead()} disabled={markingAll}>
         <Icon name="CheckCheck" size={16} />
         {markingAll ? t('Updating...') : t('Mark all as read')}
@@ -291,12 +347,16 @@ export function NotificationCenter() {
         <Input
           type="search"
           value={query}
-          onChange={(e) => setQuery(e.target.value)}
+          onChange={(e) => {
+            setQuery(e.target.value)
+            setPage(1)
+          }}
           placeholder={t('Title or message')}
           aria-label={t('Search notifications')}
           inputSize="sm"
         />
         {table}
+        {pager}
       </div>
     )
   }
@@ -315,7 +375,10 @@ export function NotificationCenter() {
         <Input
           type="search"
           value={query}
-          onChange={(e) => setQuery(e.target.value)}
+          onChange={(e) => {
+            setQuery(e.target.value)
+            setPage(1)
+          }}
           placeholder={t('Title or message')}
           aria-label={t('Search notifications')}
           inputSize="sm"
@@ -323,6 +386,7 @@ export function NotificationCenter() {
       </label>
 
       {table}
+      {pager}
     </div>
   )
 }

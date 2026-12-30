@@ -22,7 +22,7 @@
  *  Hand-written migrations are the norm here (RLS policies, triggers and
  *  CHECKs are SQL drizzle-kit does not model). After writing one and its
  *  journal entry, `npm run db:snapshot` records the tip; this gate then proves
- *  `drizzle-kit generate` has nothing left to write. That `schema.ts` also
+ *  `drizzle-kit generate` has nothing left to write. That `src/db/schema/` also
  *  matches the database the SQL builds is proved by
  *  `tests/schema-parity.test.ts`, which needs PostgreSQL; this does not.
  *
@@ -135,7 +135,7 @@ for (const file of snapshots) {
   parents.set(prevId, file)
 }
 
-/* ---------------- 5. schema.ts and the recorded state agree (cheap checks
+/* ---------------- 5. src/db/schema/ and the recorded state agree (cheap checks
  *   first: this is the one that shells out, so skip it if the tree is broken) */
 
 if (!problems.length) {
@@ -149,7 +149,7 @@ if (!problems.length) {
       /* A fixed-shape command string rather than execFileSync with an args
        * array: on Windows `npx` is `npx.cmd`, which Node will not spawn
        * without a shell. `out` is a path this script created. */
-      output = execSync(`npx drizzle-kit generate --dialect postgresql --schema ./src/db/schema.ts --out "${out}"`, {
+      output = execSync(`npx drizzle-kit generate --dialect postgresql --schema ./src/db/schema --out "${out}"`, {
         cwd: SERVER,
         encoding: 'utf8',
         stdio: ['ignore', 'pipe', 'pipe'],
@@ -164,7 +164,7 @@ if (!problems.length) {
       const sql = written.length ? fs.readFileSync(path.join(scratch, 'drizzle', written[0]), 'utf8') : ''
       const preview = sql.split('\n').filter((l) => l.trim() && !l.startsWith('-->')).slice(0, 6)
       note(
-        'drizzle-kit generate would write a migration, so schema.ts differs from the recorded tip. ' +
+        'drizzle-kit generate would write a migration, so src/db/schema/ differs from the recorded tip. ' +
           'Write the migration (and its journal entry), then `npm run db:snapshot`.' +
           (preview.length ? `\n      ${preview.join('\n      ')}` : ''),
       )

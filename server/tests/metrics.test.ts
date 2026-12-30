@@ -31,9 +31,7 @@ afterAll(async () => {
 })
 
 async function appWith(token: string | undefined, env = harness.env): Promise<FastifyInstance> {
-  if (token === undefined) vi.stubEnv('METRICS_TOKEN', '')
-  else vi.stubEnv('METRICS_TOKEN', token)
-  const app = await buildApp({ db: harness.handle.db, env })
+  const app = await buildApp({ db: harness.handle.db, env: { ...env, METRICS_TOKEN: token ?? '' } })
   extra.push(app)
   await app.ready()
   return app

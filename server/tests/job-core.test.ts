@@ -9,6 +9,7 @@ import { sql } from 'drizzle-orm'
 import { ulid } from 'ulid'
 import { QC_ITEM_KEYS, type EstimateVersion, type QcItemKey } from '@salis/contract'
 import { insertUser, presetOrgDecisions, principalId, startHarness, SEED, type Harness } from './harness'
+import { recordBefore } from './stage-records'
 import { withTenant, type Principal } from '../src/db/tenant'
 import {
   registerPayerStrategy,
@@ -37,7 +38,10 @@ function send(method: 'GET' | 'POST' | 'PATCH' | 'PUT', url: string, token: stri
   })
 }
 
-const move = (jobId: string, to: string, token = owner) => send('POST', `/jobs/${jobId}/transition`, token, { to })
+/** Records what the stage gates ask for first: the check-in intake, then the
+ *  inspection. */
+const move = async (jobId: string, to: string, token = owner) =>
+  send('POST', `/jobs/${jobId}/transition`, token, { to, ...(await recordBefore(harness.app, owner, jobId, to)) })
 const stageOf = async (jobId: string) => ((await send('GET', `/jobs/${jobId}`, owner)).json() as { stage: string }).stage
 
 async function platformSql<T>(fn: (q: postgres.TransactionSql) => Promise<T>): Promise<T> {
@@ -50,7 +54,7 @@ async function platformSql<T>(fn: (q: postgres.TransactionSql) => Promise<T>): P
 /** A card at `estimate` with a legacy estimate on it (no version yet). */
 async function cardAtEstimate(): Promise<{ jobId: string; estimateId: string }> {
   const customerName = `Core customer ${ulid()}`
-  const created = await send('POST', '/jobs', owner, { customerName, vehicleLabel: 'Nissan Patrol 2023', service: 'repair' })
+  const created = await send('POST', '/jobs', owner, { customerName, vehicleLabel: 'Nissan Patrol 2023', vehiclePlate: 'ABJ 1042', service: 'repair' })
   expect(created.statusCode, created.body).toBe(201)
   const jobId = (created.json() as { _id: string })._id
   expect((await move(jobId, 'inspection')).statusCode).toBe(200)
@@ -408,7 +412,7 @@ describe('the release gate', () => {
       }
       /* No estimate, no QC record, recorded-QC gate off: the second person's
        * qc → delivery move is the pass. */
-      const bare = (await send('POST', '/jobs', owner, { customerName: `Legacy ${ulid()}`, vehicleLabel: 'Kia Rio 2020', service: 'repair' })).json() as { _id: string }
+      const bare = (await send('POST', '/jobs', owner, { customerName: `Legacy ${ulid()}`, vehicleLabel: 'Kia Rio 2020', vehiclePlate: 'ABJ 1042', service: 'repair' })).json() as { _id: string }
       await toQc(bare._id, ['inspection', 'estimate', 'repair', 'qc'])
       const released = await move(bare._id, 'delivery', manager)
       expect(released.statusCode, released.body).toBe(200)
@@ -426,7 +430,7 @@ describe('the release gate', () => {
     }
     /* Recorded-QC gate on (its default): a legacy card with no QC record is
      * refused by that existing gate, not by job core. */
-    const gated = (await send('POST', '/jobs', owner, { customerName: `Legacy ${ulid()}`, vehicleLabel: 'Kia Rio 2020', service: 'repair' })).json() as { _id: string }
+    const gated = (await send('POST', '/jobs', owner, { customerName: `Legacy ${ulid()}`, vehicleLabel: 'Kia Rio 2020', vehiclePlate: 'ABJ 1042', service: 'repair' })).json() as { _id: string }
     for (const stage of ['inspection', 'estimate', 'repair', 'qc']) expect((await move(gated._id, stage)).statusCode).toBe(200)
     const refused = await move(gated._id, 'delivery', manager)
     expect(refused.statusCode).toBe(422)
@@ -509,7 +513,7 @@ describe('row security on the job-core tables', () => {
 })
 
 describe('a retail card that predates job core', () => {
-  it('starts work exactly as before 0171: the retail check does not run on a backfilled-only card', async () => {
+  it('starts work exactly as before 0227: the retail check does not run on a backfilled-only card', async () => {
     const { jobId, estimateId } = await cardAtEstimate()
     const ownerPrincipal = { userId: principalId('owner'), orgId: SEED.orgId, branchId: SEED.mainBranchId, role: 'owner', scope: 'all' } as Principal
     const checks = await withTenant(harness.handle.db, ownerPrincipal, async (tx) => {

@@ -37,19 +37,46 @@ describe('the job lease', () => {
     let overlapped = false
 
     /* The first tick holds the lease while it works; the second asks for the
-     * same lock while the first is still inside it. */
+     * same lock while the first is still inside it. Neither "holds" nor
+     * "still inside" is left to a timer. The first signals from inside its
+     * work — which runs only once it holds the lock — and then waits at a
+     * gate the test opens after the second has answered.
+     *
+     * It used to sleep 30ms and let the first work for 120ms, which silently
+     * assumed both callers paid the same cost for a pooled connection. They
+     * need not: with exactly one idle connection in the pool the first takes
+     * it at once and has finished before the second, still opening its own,
+     * asks — and the lock is free. That case failed in about 430ms and read as
+     * a leak; with no idle connection, or two, it passed. */
+    let signalStarted = () => {}
+    const started = new Promise<void>((resolve) => {
+      signalStarted = resolve
+    })
+    let openGate = () => {}
+    const gate = new Promise<void>((resolve) => {
+      openGate = resolve
+    })
     const work = async () => {
       running += 1
-      if (running > 1) overlapped = true
-      await new Promise((resolve) => setTimeout(resolve, 120))
+      const holder = running
+      if (holder > 1) overlapped = true
+      if (holder === 1) {
+        signalStarted()
+        await gate
+      }
       running -= 1
       return 'ran'
     }
 
     const first = withJobLease(harness.handle.db, 'lease-test-job', work)
-    /* Let the first take the lock before the second asks. */
-    await new Promise((resolve) => setTimeout(resolve, 30))
+    await Promise.race([
+      started,
+      first.then(() => {
+        throw new Error('The first holder finished without ever running its work inside the lock.')
+      }),
+    ])
     const second = await withJobLease(harness.handle.db, 'lease-test-job', work)
+    openGate()
 
     expect((await first).acquired).toBe(true)
     expect(second.acquired).toBe(false)

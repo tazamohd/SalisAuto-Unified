@@ -1,4 +1,5 @@
 import { type ReactNode } from 'react'
+import { Link } from 'react-router'
 import { cn } from '@/lib/cn'
 import { Card } from '@/components/ui/Card'
 import { Icon } from '@/components/ui/Icon'
@@ -112,6 +113,10 @@ export interface Stat {
    *  the palette has no green or red (README §7). */
   tone?: 'warning' | 'info'
   icon?: string
+  /** When set, the figure's label links to the list it counts — so opening
+   *  that list explains the number with the same filter the figure used,
+   *  instead of leaving the reader to work out which list it was. */
+  to?: string
 }
 
 /** Row of metric cards. The first is usually the headline figure. */
@@ -125,7 +130,7 @@ export function StatRow({ stats }: { stats: readonly Stat[] }) {
   )
 }
 
-export function StatCard({ label, value, caption, highlight, tone, icon }: Stat) {
+export function StatCard({ label, value, caption, highlight, tone, icon, to }: Stat) {
   const { t } = usePreferences()
   const attention = tone === 'warning'
 
@@ -147,9 +152,17 @@ export function StatCard({ label, value, caption, highlight, tone, icon }: Stat)
     >
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className={cn('m-0 text-sm font-semibold', attention || highlight ? quiet : 'text-heading')}>
-            {t(label)}
-          </p>
+          {to ? (
+            <Link to={to} className="no-underline hover:underline">
+              <p className={cn('m-0 text-sm font-semibold', attention || highlight ? quiet : 'text-heading')}>
+                {t(label)}
+              </p>
+            </Link>
+          ) : (
+            <p className={cn('m-0 text-sm font-semibold', attention || highlight ? quiet : 'text-heading')}>
+              {t(label)}
+            </p>
+          )}
           <p className="m-0 mt-2 text-start">
             <span dir="ltr" className={cn('font-mono text-[28px] font-semibold leading-none', valueColor)}>
               {value}

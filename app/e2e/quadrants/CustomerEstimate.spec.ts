@@ -53,6 +53,14 @@ test.describe('CustomerEstimate — phone', () => {
       await expect(header.getByRole('link')).toHaveCount(1)
       await expect(header.locator('a[href="/customer-app/service-tracking"]')).toBeVisible()
       await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1)
+      // The global heading colour is dark navy in the light theme, the same as
+      // this bar, so the title has to set its own.
+      const [title, back] = await Promise.all(
+        [page.getByRole('heading', { level: 1 }), header.getByRole('link')].map((node) =>
+          node.evaluate((el) => getComputedStyle(el).color),
+        ),
+      )
+      expect(title).toBe(back)
       // No staff or customer-app shell around it: one header, no navigation.
       await expect(page.locator('header')).toHaveCount(1)
       await expect(page.locator('nav')).toHaveCount(0)

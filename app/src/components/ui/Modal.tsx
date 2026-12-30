@@ -46,11 +46,14 @@ const VARIANTS: Record<ModalVariant, { width: string; layout: ModalLayout }> = {
 
 /** Solid Action Orange ink for a confirm button that cannot be undone, for
  *  the call sites that style a `primary` button by class. New code uses
- *  `<Button variant="destructive">`, which is the same treatment. The ink
- *  shade, because white on the bright fill is 2.8:1; hover darkens it further
- *  rather than lightening it back below AA. Never red. */
+ *  `<Button variant="destructive">`, which is the same treatment: white on the
+ *  ink shade in light, because white on the bright fill is 2.8:1, and on-orange
+ *  text on the bright fill in dark, where the ink is itself a pale orange.
+ *  Hover deepens in light and lightens in dark. Never red. */
 export const DESTRUCTIVE_BUTTON =
-  'bg-none bg-salis-orange-ink text-white shadow-none hover:bg-none hover:bg-salis-orange-ink hover:brightness-90 hover:shadow-none'
+  'border-none bg-none bg-salis-orange-ink text-white shadow-none hover:bg-none hover:bg-salis-orange-ink-hover hover:brightness-100 hover:shadow-none ' +
+  'dark:bg-salis-orange dark:text-on-orange dark:hover:bg-salis-orange dark:hover:brightness-[1.12] ' +
+  'disabled:bg-chip disabled:text-muted dark:disabled:bg-chip dark:disabled:text-muted'
 
 const FOCUSABLE =
   'a[href],button:not([disabled]),textarea:not([disabled]),input:not([disabled]),' +
@@ -78,6 +81,9 @@ export interface ModalProps {
   /** A record ID shown after the title in mono, left to right — the
    *  board's «إلغاء بطاقة العمل JC-26-04185؟». Data, so never translated. */
   subject?: string
+  /** The subject is a person's or a thing's name, not an ID: it keeps its own
+   *  direction and the title's font. */
+  subjectIsName?: boolean
   /** One or two lines under the title. Also becomes `aria-describedby`. */
   description?: ReactNode
   /** Trailing detail beside the title, e.g. the design's "5 selected". */
@@ -105,6 +111,7 @@ export function Modal({
   layout,
   icon,
   subject,
+  subjectIsName,
   description,
   meta,
   footer,
@@ -228,9 +235,13 @@ export function Modal({
       {subject ? (
         <>
           {' '}
-          <span dir="ltr" className="font-mono">
-            {subject}
-          </span>
+          {subjectIsName ? (
+            <bdi>{subject}</bdi>
+          ) : (
+            <span dir="ltr" className="font-mono">
+              {subject}
+            </span>
+          )}
         </>
       ) : null}
     </>
@@ -367,6 +378,8 @@ export interface ConfirmRequest {
   icon?: string
   /** Record ID shown after the title in mono, e.g. `JC-26-04185`. */
   subject?: string
+  /** The subject is a name: see `subjectIsName` on the modal. */
+  subjectIsName?: boolean
   confirmLabel?: string
   /** Defaults to «رجوع · Keep it» for a destructive confirmation — the
    *  board's wording, which says what the safe answer *keeps* — and to
@@ -461,6 +474,7 @@ function ConfirmDialog({
       description={request.description ? t(request.description) : undefined}
       icon={request.icon}
       subject={request.subject}
+      subjectIsName={request.subjectIsName}
       destructive={request.destructive}
       footer={
         <>

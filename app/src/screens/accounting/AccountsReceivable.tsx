@@ -1,6 +1,7 @@
 // Design: project/workshop-flow/Receivables.dc.html
 import { useMemo, useState } from 'react'
 import { INVOICE_PAYABLE_STATUSES, type AgingBucket, type AgingPartnerRow } from '@contract'
+import { isInvoiceOverdue } from '@contract/rules/overdue'
 import { NotAvailable } from '@/components/shell/NotAvailable'
 import { formatSar, Money } from '@/components/ui/Money'
 import { Card } from '@/components/ui/Card'
@@ -10,11 +11,19 @@ import { StatusChip } from '@/components/ui/StatusChip'
 import { DataTable, type Column, EmptyState } from '@/components/ui/DataTable'
 import { ErrorState, Loading } from '@/components/ui/States'
 import { usePreferences } from '@/providers/PreferencesProvider'
-import { MobileCardHeader, MobileCardRow } from '@/components/shell/MobileShell'
+import {
+  MobileCardHeader,
+  MobileCardRow,
+  MobileFilterDrawer,
+  MobilePageHeader,
+  MobileTotals,
+} from '@/components/shell/MobileShell'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { cn } from '@/lib/cn'
+import { useIsMobile } from '@/lib/useMediaQuery'
 import { formatDate } from '@/lib/format'
-import { useCollection, type RowOf } from '@/data/useCollection'
+import { useWorkshopTimeZone, workshopToday } from '@/lib/workshopTimeZone'
+import { useWholeCollection, type RowOf } from '@/data/useCollection'
 import { fromHalalas, invoiceMoney } from '@/screens/finance/money'
 import { useAging, useInvoicesSummary } from './useFinanceReports'
 import { BUCKET_LABEL, isOverdue } from './AgingPanel'
@@ -27,7 +36,7 @@ import { useMobileAppBar } from '@/components/shell/MobileAppBar'
  *  accounts. Here:
  *  - the four tiles (0–30, 31–60, 61–90, 90+) are the server's ageing report
  *    (`GET /accounting/reports/aging`), which buckets every open invoice in SQL
- *    as of the server's own calendar date. The «0–30» tile prints the server's
+ *    as of the organization's own day. The «0–30» tile prints the server's
  *    not-yet-due and 1–30-days-overdue balances as one tile; nothing is summed
  *    from invoice rows in the browser.
  *  - the accounts list is the report's per-customer split: each customer's
@@ -37,17 +46,22 @@ import { useMobileAppBar } from '@/components/shell/MobileAppBar'
  *    hold, and there is no statement document), so they are said to be not
  *    available yet — not drawn as zeros or invented figures.
  *
- *  Below, the invoice-level list stays: the API names its fields differently
- *  from the design-bundle fixture (`customerName`/`dueDate`/`code` vs.
- *  `cust`/`due`/`id`), so each row reads whichever shape is present. The per-row
- *  amount is `invoiceMoney(row).balanceHalalas` — the server's own
- *  total-minus-paid. "Days overdue" is one row's own arithmetic against today,
- *  not a cross-row aggregate. The KPI row shows the real `outstandingHalalas`
- *  total, and «Open invoices» is the server's count over the statuses still
- *  collectable (`INVOICE_PAYABLE_STATUSES`), not the rows this page loaded.
- *  `GET /invoices/summary` has no current/overdue split, so none is invented.
- *  The board's «Suggestion only» card has no source and is a `NotAvailable`
- *  region. */
+ *  Below, the invoice-level list stays, read from the whole register and not
+ *  its first page, holding only invoices that can still be paid
+ *  (`INVOICE_PAYABLE_STATUSES`) — the statuses «Open invoices» counts, so a
+ *  draft, a cancelled or a credited invoice is in neither. The
+ *  API names its fields differently from the design-bundle fixture
+ *  (`customerName`/`dueDate`/`code` vs. `cust`/`due`/`id`), so each row reads
+ *  whichever shape is present. The per-row amount is
+ *  `invoiceMoney(row).balanceHalalas` — the server's own total-minus-paid.
+ *  Whether a row is overdue is the contract's one rule (`isInvoiceOverdue`),
+ *  and "Days overdue" is that row's own arithmetic, both against today in the
+ *  workshop's calendar — never the browser's. The KPI row shows the real
+ *  `outstandingHalalas` total, and «Open invoices» is the server's count over
+ *  the statuses still collectable (`INVOICE_PAYABLE_STATUSES`), not the rows
+ *  this page loaded. `GET /invoices/summary` has no current/overdue split, so
+ *  none is invented. The board's «Suggestion only» card has no source and is
+ *  a `NotAvailable` region. */
 
 type InvoiceRow = RowOf<'invoices'> & {
   customerName?: string
@@ -73,11 +87,11 @@ function invoiceCodeOf(row: InvoiceRow): string {
   return row.code ?? row.id ?? ''
 }
 
-function daysOverdue(dueDate: string): number {
-  if (!dueDate) return 0
-  const due = Date.parse(dueDate)
-  if (Number.isNaN(due)) return 0
-  return Math.max(0, Math.floor((Date.now() - due) / 86_400_000))
+/** Whole calendar days from the due date to `today`, both `YYYY-MM-DD`. Zero
+ *  when nothing has passed or there is no due date to count from. */
+function daysOverdue(dueDate: string, today: string): number {
+  const days = (Date.parse(today) - Date.parse(dueDate)) / 86_400_000
+  return days > 0 ? Math.floor(days) : 0
 }
 
 /** The board's four ageing columns over the server's five buckets. */
@@ -103,35 +117,38 @@ function oldestBucket(row: AgingPartnerRow): AgingBucket | null {
 
 export function AccountsReceivable() {
   const { t, language } = usePreferences()
+  const isMobile = useIsMobile()
   /* On a phone the shell's navy app bar is the only header, and it names
    * the page as the board's mobile canvas does; without this it fell back
    * to the wordmark or the nav section's label. */
   useMobileAppBar({ title: t('Receivables') })
-  const { data: invoices = [], isLoading, isError, error, refetch } = useCollection('invoices')
+  const { data: invoices = [], isLoading, isError, error, refetch } = useWholeCollection('invoices')
   const summary = useInvoicesSummary({})
   const aging = useAging({ side: 'receivable' })
   const [filter, setFilter] = useState<'all' | 'current' | 'overdue'>('all')
   const [bucket, setBucket] = useState('')
 
+  const today = workshopToday(useWorkshopTimeZone())
+
   const rows = useMemo(
     () =>
       (invoices as readonly InvoiceRow[])
-        .filter((r) => r.status !== 'paid')
+        .filter((r) => (INVOICE_PAYABLE_STATUSES as readonly string[]).includes(r.status))
         .map((r) => {
-          const overdue = daysOverdue(dueDateOf(r))
+          const late = isInvoiceOverdue({ dueDate: dueDateOf(r), status: r.status, today })
           return {
             customer: customerNameOf(r),
             invoice: invoiceCodeOf(r),
             amountHalalas: invoiceMoney(r).balanceHalalas,
             dueDate: dueDateOf(r),
-            daysOverdue: overdue,
-            status: (overdue > 0 ? 'overdue' : 'current') as AgeStatus,
+            daysOverdue: late ? daysOverdue(dueDateOf(r), today) : 0,
+            status: (late ? 'overdue' : 'current') as AgeStatus,
           }
         }),
-    [invoices],
+    [invoices, today],
   )
 
-  const filtered = filter === 'overdue' ? rows.filter((r) => r.daysOverdue > 0) : filter === 'current' ? rows.filter((r) => r.daysOverdue === 0) : rows
+  const filtered = filter === 'all' ? rows : rows.filter((r) => r.status === filter)
 
   const s = summary.data
   const openCount = s
@@ -161,23 +178,52 @@ export function AccountsReceivable() {
     ) },
   ]
 
+  /* The three status chips. Beside the invoice heading on desktop; on a
+   * phone they are the body of the header's filter drawer, so the heading
+   * row does not wrap into two lines above the cards. */
+  const statusFilter = (
+    <ChipGroup label={t('Status')}>
+      {(['all', 'current', 'overdue'] as const).map((f) => (
+        <Chip
+          key={f}
+          label={t(f === 'all' ? 'All' : f === 'current' ? 'Current' : 'Overdue')}
+          selected={filter === f}
+          onToggle={() => setFilter(f)}
+        />
+      ))}
+    </ChipGroup>
+  )
+
   if (isLoading) return <Loading label={t('Loading receivables…')} />
   if (isError) return <ErrorState description={error?.message} onRetry={() => void refetch()} />
 
   return (
     <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none">
-      <PageHeader
-        title="Receivables"
-        titleEn="Receivables"
-        subtitle="Customer credit accounts and aging"
-        breadcrumb={[{ label: 'Invoices', to: '/invoices' }, { label: 'Receivables' }]}
-      />
-
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
-        {kpis.map((k) => (
-          <KpiCard key={k.label} {...k} mono />
-        ))}
-      </div>
+      {isMobile ? (
+        <>
+          <MobilePageHeader
+            icon="DollarSign"
+            title="Receivables"
+            subtitle={t('Customer credit accounts and aging')}
+            actions={<MobileFilterDrawer label="Filters">{statusFilter}</MobileFilterDrawer>}
+          />
+          <MobileTotals label="Totals" items={kpis.map((k) => ({ label: k.label, value: k.value }))} />
+        </>
+      ) : (
+        <>
+          <PageHeader
+            title="Receivables"
+            titleEn="Receivables"
+            subtitle="Customer credit accounts and aging"
+            breadcrumb={[{ label: 'Invoices', to: '/invoices' }, { label: 'Receivables' }]}
+          />
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
+            {kpis.map((k) => (
+              <KpiCard key={k.label} {...k} mono />
+            ))}
+          </div>
+        </>
+      )}
 
       <AgingBuckets
         data={aging.data}
@@ -194,16 +240,7 @@ export function AccountsReceivable() {
 
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-base font-bold text-heading">{t('Outstanding Invoices')}</h2>
-        <ChipGroup label={t('Status')}>
-          {(['all', 'current', 'overdue'] as const).map((f) => (
-            <Chip
-              key={f}
-              label={t(f === 'all' ? 'All' : f === 'current' ? 'Current' : 'Overdue')}
-              selected={filter === f}
-              onToggle={() => setFilter(f)}
-            />
-          ))}
-        </ChipGroup>
+        {isMobile ? null : statusFilter}
       </div>
 
       <DataTable

@@ -182,6 +182,20 @@ describe('the capture goes through the supplier-bill boundary', () => {
     expect(h.paid[0]!.key.length).toBeGreaterThanOrEqual(8)
   })
 
+  it('says why an amount above the balance, or of nothing, cannot be recorded', async () => {
+    const user = userEvent.setup()
+    renderWithProviders(<PurchaseAgentPayments reader={reader()} />, { role: 'procurement' })
+    await user.click(await screen.findByRole('button', { name: /record payment PO-0001/i }))
+    const dialog = await screen.findByRole('dialog')
+    const amount = within(dialog).getByLabelText('Amount (SAR)')
+    expect(within(dialog).queryByRole('alert')).toBeNull()
+    await user.clear(amount)
+    expect(within(dialog).getByRole('alert')).toHaveTextContent('A payment must be greater than zero.')
+    await user.type(amount, '1150.01')
+    expect(within(dialog).getByRole('alert')).toHaveTextContent('A payment cannot exceed the outstanding balance.')
+    expect(within(dialog).getByRole('button', { name: /^record payment$/i })).toBeDisabled()
+  })
+
   it('offers the action disabled, with the reason, where no bill exists', async () => {
     renderWithProviders(<PurchaseAgentPayments reader={reader()} />, { role: 'procurement' })
 
@@ -248,6 +262,10 @@ describe('on a phone, in Arabic, and for a screen reader', () => {
 
     expect(await screen.findByText('PO-0001')).toBeInTheDocument()
     expect(screen.getByText('Total on Open Orders')).toBeInTheDocument()
+    // The phone title, the orders as cards, and the capture action on the card.
+    expect(screen.getByRole('heading', { level: 1, name: 'Payments' })).toHaveClass('text-2xl', 'truncate')
+    expect(screen.queryByRole('table')).toBeNull()
+    expect(screen.getByRole('button', { name: 'Record payment PO-0001' })).toHaveClass('w-full')
   })
 
   it('renders in Arabic, right to left', async () => {

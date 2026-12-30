@@ -43,9 +43,11 @@
 import { isNotNull, isNull, and } from 'drizzle-orm'
 import type { FastifyBaseLogger } from 'fastify'
 import type { Database } from '../db/client'
-import { retentionPolicies } from '../db/schema'
+import { deliverySignoffs, retentionPolicies } from '../db/schema'
 import { systemPrincipal, withTenant, type Principal } from '../db/tenant'
+import { purgeErasedFiles } from '../retention/erased-files'
 import { runRetentionForOrg } from '../retention/service'
+import type { MediaStore } from '../storage/media'
 import { withJobLease } from './lease'
 
 /** One tick a day. See the header for why this is the right resolution. */
@@ -54,6 +56,8 @@ export const RETENTION_TICK_MS = 24 * 60 * 60 * 1000
 export interface RetentionJobDeps {
   db: Database
   log: FastifyBaseLogger
+  /** Where the files an erasure queued for deletion are kept. */
+  mediaStore: MediaStore
 }
 
 /** The discovery principal.
@@ -96,6 +100,19 @@ export interface RetentionTickResult {
   failures: number
   /** Another process holds the lease, so this tick did nothing. */
   leaseDenied?: boolean
+}
+
+/** The tenants with an erased file still to delete. Separate from the policies:
+ *  a person's erasure request queues a file whether or not the tenant has set a
+ *  retention period. */
+async function tenantsWithErasedFiles(deps: RetentionJobDeps): Promise<string[]> {
+  const rows = await withTenant(deps.db, retentionDiscoveryPrincipal, (tx) =>
+    tx
+      .selectDistinct({ orgId: deliverySignoffs.orgId })
+      .from(deliverySignoffs)
+      .where(isNotNull(deliverySignoffs.signaturePurgeKey)),
+  )
+  return rows.map((row) => row.orgId)
 }
 
 /** One tick: every tenant with a policy, each in its own tenant context.
@@ -151,6 +168,11 @@ async function sweepEveryTenant(deps: RetentionJobDeps): Promise<RetentionTickRe
       failures += 1
       deps.log.error({ err: error, orgId }, 'retention run failed')
     }
+  }
+
+  /* After the runs, so files they queued go tonight rather than tomorrow. */
+  for (const orgId of await tenantsWithErasedFiles(deps)) {
+    await purgeErasedFiles({ ...deps, principal: systemPrincipal(orgId, 'job-retention') })
   }
 
   return { tenants: orgIds.length, runs, rowsAnonymised, rowsArchived, failures }

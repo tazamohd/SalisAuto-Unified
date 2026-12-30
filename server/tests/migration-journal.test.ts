@@ -8,17 +8,22 @@
  *   - a database built from empty recorded them under those low values, so
  *     re-stamping the journal alone would make it run them a second time.
  *  One scratch database is put through both, in that order, with the same two
- *  calls `runMigrations()` makes: reconcile, then drizzle's migrator. */
-import { cpSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
+ *  calls `runMigrations()` makes on an upgrade: reconcile, then drizzle's
+ *  migrator. `applyMigrations`, which chooses how many transactions to use, is
+ *  tested at the end on small folders of its own. */
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { drizzle } from 'drizzle-orm/postgres-js'
 import { migrate } from 'drizzle-orm/postgres-js/migrator'
 import postgres from 'postgres'
-import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { loadDotEnvFile, loadEnv } from '../src/env'
+import { runMigrations } from '../scripts/migrate'
 import {
   MIGRATIONS_FOLDER,
+  applyMigrations,
+  installUnfinished,
   journalMigrations,
   pendingMigrations,
   reconcileJournalTimestamps,
@@ -128,4 +133,102 @@ describe('a database upgraded from 0137, then one recorded under the old timesta
     /* Idempotent: a second pass finds nothing to change. */
     expect(await reconcileJournalTimestamps(client, journal)).toBe(0)
   }, 240_000)
+})
+
+describe('applyMigrations', () => {
+  const SMALL = 'salis_migration_apply_test'
+  const ok = [
+    'create table apply_a (id int primary key)',
+    'create table apply_b (id int primary key)',
+    'create table apply_c (id int primary key)',
+  ]
+  const BROKEN = 'create table apply_c (id int primary key);\n--> statement-breakpoint\nselect * from no_such_table'
+  let small: ReturnType<typeof postgres>
+
+  /** A migrations folder holding exactly these files, in order. */
+  function folderOf(files: string[]): string {
+    const dir = mkdtempSync(join(tmpdir(), 'migration-apply-'))
+    mkdirSync(join(dir, 'meta'))
+    const entries = files.map((body, idx) => {
+      const tag = `000${idx}_step`
+      writeFileSync(join(dir, `${tag}.sql`), body)
+      return { idx, version: '7', when: 1000 + idx, tag, breakpoints: true }
+    })
+    writeFileSync(join(dir, 'meta', '_journal.json'), JSON.stringify({ version: '7', dialect: 'postgresql', entries }))
+    return dir
+  }
+
+  const present = async () => {
+    const rows = await small<{ name: string }[]>`
+      select tablename as name from pg_tables where schemaname = 'public' order by 1`
+    return rows.map((row) => row.name)
+  }
+  /** `xmin` is the transaction that wrote a row, so distinct values count the
+   *  transactions the migrations were recorded in. */
+  const transactions = async () => {
+    const [row] = await small<{ n: number }[]>`
+      select count(distinct xmin::text)::int as n from drizzle.__drizzle_migrations`
+    return row!.n
+  }
+
+  beforeEach(async () => {
+    const maintenance = postgres(swap(base, 'postgres'), { max: 1, onnotice: () => {} })
+    await maintenance.unsafe(`drop database if exists ${SMALL} with (force)`)
+    await maintenance.unsafe(`create database ${SMALL}`)
+    await maintenance.end({ timeout: 5 })
+    small = postgres(swap(base, SMALL), { max: 1, onnotice: () => {} })
+  }, 60_000)
+
+  afterEach(async () => {
+    await small?.end({ timeout: 5 })
+    const maintenance = postgres(swap(base, 'postgres'), { max: 1, onnotice: () => {} })
+    await maintenance.unsafe(`drop database if exists ${SMALL} with (force)`)
+    await maintenance.end({ timeout: 5 })
+  })
+
+  it('commits each migration on its own when the database is empty, so no install holds every lock at once', async () => {
+    await applyMigrations(small, folderOf(ok))
+    expect(await present()).toEqual(['apply_a', 'apply_b', 'apply_c'])
+    expect(await recordedMigrations(small)).toHaveLength(3)
+    expect(await transactions()).toBe(3)
+  })
+
+  it('keeps what finished when an install stops, undoes the one that failed, and carries on next time', async () => {
+    const broken = 'create table apply_b (id int primary key);\n--> statement-breakpoint\nselect * from no_such_table'
+    expect(await installUnfinished(small)).toBe(true)
+    await expect(applyMigrations(small, folderOf([ok[0]!, broken, ok[2]!]))).rejects.toThrow()
+    expect(await present()).toEqual(['apply_a'])
+    expect(await recordedMigrations(small)).toHaveLength(1)
+    expect(await installUnfinished(small)).toBe(true)
+
+    await applyMigrations(small, folderOf(ok))
+    expect(await present()).toEqual(['apply_a', 'apply_b', 'apply_c'])
+    /* Two were left, and each still had its own transaction. */
+    expect(await transactions()).toBe(3)
+    expect(await installUnfinished(small)).toBe(false)
+  })
+
+  it('applies all of an upgrade or none of it', async () => {
+    await applyMigrations(small, folderOf([ok[0]!]))
+    await expect(applyMigrations(small, folderOf([ok[0]!, ok[1]!, BROKEN]))).rejects.toThrow()
+    expect(await present()).toEqual(['apply_a'])
+    expect(await recordedMigrations(small)).toHaveLength(1)
+
+    await applyMigrations(small, folderOf(ok))
+    expect(await present()).toEqual(['apply_a', 'apply_b', 'apply_c'])
+    /* The first install's, and one for the two upgraded together. */
+    expect(await transactions()).toBe(2)
+  })
+
+  it('makes a second run wait for the first, so nothing is applied or recorded twice', async () => {
+    vi.stubEnv('DATABASE_ADMIN_URL', swap(base, SMALL))
+    vi.stubEnv('DATABASE_URL', swap(loadEnv().DATABASE_URL, SMALL))
+    try {
+      await Promise.all([runMigrations(), runMigrations()])
+    } finally {
+      vi.unstubAllEnvs()
+    }
+    expect(await recordedMigrations(small)).toHaveLength(journal.length)
+    expect(await transactions()).toBe(journal.length)
+  }, 120_000)
 })

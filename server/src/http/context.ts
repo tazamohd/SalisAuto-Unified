@@ -2,6 +2,7 @@
 import type { FastifyRequest } from 'fastify'
 import { listQuery, type ListQuery } from '@salis/contract'
 import { badRequest } from './errors'
+import { redactUrl } from '../logger'
 import type { Principal } from '../db/tenant'
 
 declare module 'fastify' {
@@ -16,7 +17,8 @@ export function principalOf(request: FastifyRequest): Principal {
     /* Reaching here means a route was registered outside the authentication
      * hook. That is a wiring mistake, not a client error, and it must fail
      * loudly rather than default to an anonymous principal. */
-    throw new Error(`route ${request.method} ${request.url} ran without an authenticated principal`)
+    const route = request.routeOptions?.url || redactUrl(request.url)
+    throw new Error(`route ${request.method} ${route} ran without an authenticated principal`)
   }
   return principal
 }

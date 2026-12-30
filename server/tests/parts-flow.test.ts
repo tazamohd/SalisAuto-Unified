@@ -15,6 +15,7 @@ import postgres from 'postgres'
 import { ulid } from 'ulid'
 import type { EstimateVersion, GoodsReceipt, PartsCustomerOffer, PartsRequest, SupplierReturn, ThreeWayMatch } from '@salis/contract'
 import { insertUser, presetOrgDecisions, principalId, startHarness, SEED, type Harness } from './harness'
+import { recordBefore } from './stage-records'
 import { withTenant, type Principal } from '../src/db/tenant'
 
 let harness: Harness
@@ -61,7 +62,7 @@ async function partRow(sku: string) {
 }
 
 async function newJob(customerId = CUSTOMER_ID, opts: { estimate?: boolean } = {}): Promise<string> {
-  const res = await send('POST', '/jobs', owner, { customerName: `Parts customer ${ulid()}`, vehicleLabel: 'Toyota Camry 2022', service: 'repair' })
+  const res = await send('POST', '/jobs', owner, { customerName: `Parts customer ${ulid()}`, vehicleLabel: 'Toyota Camry 2022', vehiclePlate: 'ABJ 1042', service: 'repair' })
   expect(res.statusCode, res.body).toBe(201)
   const jobId = (res.json() as { _id: string })._id
   await platformSql((q) => q`update job_cards set customer_id = ${customerId} where id = ${jobId}`)
@@ -71,7 +72,7 @@ async function newJob(customerId = CUSTOMER_ID, opts: { estimate?: boolean } = {
 }
 
 async function estimateFor(jobId: string): Promise<string> {
-  for (const to of ['inspection', 'estimate']) expect((await send('POST', `/jobs/${jobId}/transition`, owner, { to })).statusCode).toBe(200)
+  for (const to of ['inspection', 'estimate']) expect((await send('POST', `/jobs/${jobId}/transition`, owner, { to, ...(await recordBefore(harness.app, owner, jobId, to)) })).statusCode).toBe(200)
   const estimate = await send('POST', '/estimates', owner, {
     jobCardId: jobId,
     customerName: 'Parts customer',
@@ -499,7 +500,8 @@ describe('parts flow — the customer’s other answers', () => {
 
   it('turns approved parts into a supplementary version when the estimate was already decided', async () => {
     const jobId = await newJob(CUSTOMER_ID, { estimate: false })
-    const move = (to: string) => send('POST', `/jobs/${jobId}/transition`, owner, { to })
+    const move = async (to: string) =>
+      send('POST', `/jobs/${jobId}/transition`, owner, { to, ...(await recordBefore(harness.app, owner, jobId, to)) })
     expect((await move('inspection')).statusCode).toBe(200)
     expect((await move('estimate')).statusCode).toBe(200)
     const estimate = await send('POST', '/estimates', owner, {

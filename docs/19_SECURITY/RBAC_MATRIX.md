@@ -7,9 +7,9 @@
 
 # RBAC matrix
 
-**Status:** GENERATED · **Source of truth:** `packages/contract/src/rbac.ts` · **Sources as of:** 2026-11-29
+**Status:** GENERATED · **Source of truth:** `packages/contract/src/rbac.ts` · **Sources as of:** 2026-12-29
 
-40 modules × 17 roles = 680 cells, of which 269 carry at least one grant.
+43 modules × 17 roles = 731 cells, of which 283 carry at least one grant.
 
 ## Grant alphabet
 
@@ -37,7 +37,7 @@ This is not a naming quibble. A router that checked `x` on `DELETE` under the fi
 | customers | vcedax | v | vcedx | vce | v | · | · | vx | · | vce | vce | · | · | · | · | · | vcedax |
 | vehicles | vcedax | v | vcedx | vce | v | v | · | v | · | vce | v | · | · | vc | · | · | vcedax |
 | inventory | vcedax | v | vcedax | v | v | · | vcedax | vx | · | · | · | vcex | · | · | · | · | vcedax |
-| procurement | vcedax | v | vcax | · | · | · | vce | vax | · | · | · | vcedax | v | · | · | · | vcedax |
+| procurement | vcedax | v | vcax | · | · | · | vc | vax | · | · | · | vcedax | v | · | · | · | vcedax |
 | invoices | vcedax | v | vceax | vc | · | · | · | vcedax | · | vc | v | · | · | v | · | · | vcedax |
 | payments | vcedax | v | vcax | vc | · | · | · | vcedax | · | vc | · | · | · | · | · | · | vcedax |
 | accounting | vax | v | vx | · | · | · | · | vcedax | · | · | · | · | · | · | · | · | vcedax |
@@ -56,6 +56,7 @@ This is not a naming quibble. A router that checked `x` on `DELETE` under the fi
 | portalfleet | v | v | v | · | · | · | · | · | · | · | · | · | · | · | · | · | vcedax |
 | portalinsurer | v | v | v | · | · | · | · | · | · | · | · | · | · | · | · | · | vcedax |
 | insurance | vax | v | vx | vce | · | · | · | vcedax | · | · | · | · | · | · | · | · | vcedax |
+| expenses | vcax | v | vx | · | · | · | · | vcedax | · | · | · | · | · | · | · | · | vcedax |
 | ai | vcedax | vcedax | vce | v | · | · | · | v | · | · | · | · | · | · | · | · | vcedax |
 | aiadmin | vcedax | vcedax | · | · | · | · | · | · | · | · | · | · | · | · | · | · | vcedax |
 | admin | vcedax | vcedax | v | · | · | · | · | · | · | · | · | · | · | · | · | · | vcedax |
@@ -70,6 +71,8 @@ This is not a naming quibble. A router that checked `x` on `DELETE` under the fi
 | timeclock | vcedax | v | vcex | · | vc | · | · | · | vex | · | · | · | · | · | · | · | vcedax |
 | performance | vcedax | · | vce | · | · | · | · | · | vcedax | · | · | · | · | · | · | · | vcedax |
 | impersonation | · | vcd | · | · | · | · | · | · | · | · | · | · | · | · | · | · | vcedax |
+| receiving | vcedax | v | · | · | · | · | ve | · | · | · | · | vcedax | · | · | · | · | vcedax |
+| signonbehalf | vc | · | vc | vc | · | · | · | · | · | · | · | · | · | · | · | · | vcedax |
 
 ## Roles: data scope and approval ceiling
 
@@ -112,7 +115,7 @@ The grant says *which module*. The scope says *which rows*, and it is enforced b
 | --- | --- | --- |
 | Part cost / margin | تكلفة القطعة / الهامش | advisor, technician, qc, frontdesk, callcenter, customer, supplier, fleet_manager, insurer_assessor |
 | Labour cost rate | تكلفة أجر العمل | technician, qc, frontdesk, callcenter, customer, supplier, fleet_manager, insurer_assessor |
-| Employee salary | راتب الموظف | advisor, technician, qc, parts, frontdesk, callcenter, procurement, supplier, customer, fleet_manager, insurer_assessor |
+| Employee salary | راتب الموظف | manager, advisor, technician, qc, parts, frontdesk, callcenter, procurement, supplier, customer, fleet_manager, insurer_assessor |
 | Supplier purchase price | سعر الشراء من المورد | advisor, technician, qc, frontdesk, callcenter, customer, fleet_manager, insurer_assessor |
 | Customer contact details | بيانات اتصال العميل | technician, qc, supplier, fleet_manager, insurer_assessor |
 | Customer spend | إجمالي إنفاق العميل | technician |
@@ -120,3 +123,4 @@ The grant says *which module*. The scope says *which rows*, and it is enforced b
 | Bank account details | بيانات الحساب البنكي | advisor, technician, qc, parts, frontdesk, callcenter, hr, procurement, supplier, customer, fleet_manager, insurer_assessor |
 | Branch P&L | أرباح وخسائر الفرع | advisor, technician, qc, parts, frontdesk, callcenter, procurement, supplier, customer, fleet_manager, insurer_assessor |
 | Inspection internal notes | ملاحظات الفحص الداخلية | customer, supplier, fleet_manager, insurer_assessor |
+| Booking notes | ملاحظات الحجز | customer, supplier, fleet_manager, insurer_assessor |

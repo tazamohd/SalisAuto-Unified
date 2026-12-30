@@ -109,6 +109,8 @@ async function resolveParents(): Promise<Record<string, string>> {
   const ids: Record<string, string> = {}
   const employees = await api.get('/api/v1/employees').set(auth())
   ids.__EMPLOYEE_ID__ = employees.body.rows[0]._id
+  const customers = await api.get('/api/v1/customers').set(auth())
+  ids.__CUSTOMER_ID__ = customers.body.rows[0]._id
   const requests = await api.get('/api/v1/parts-network/requests').set(auth())
   ids.__REQUEST_ID__ = requests.body.rows[0]._id
   const run = await api.post('/api/v1/payroll/runs').set(auth()).send({ period: '2026-12' })
@@ -147,7 +149,7 @@ const withParents = (body: Record<string, unknown>) => {
  *  each create takes the next course of the published pool. */
 const courseFor = (n: number) => PARENT_IDS.__COURSE_POOL__.split(',')[n % 12]
 
-/** Columns under a per-org unique index (schema.ts) — a bulk update writing
+/** Columns under a per-org unique index (src/db/schema/) — a bulk update writing
  *  one salted value to two rows would self-collide, so patches never carry
  *  them. */
 const UNIQUE_FIELDS = new Set([
@@ -178,14 +180,14 @@ function payloadFactory(key: string): string {
   }
   const saltTest = SALT_FIELDS.map((f) => `k === '${f}'`).join(' || ')
   // payroll/runs is unique per (org, period) and the seed already posted one
-  // for 2026-09 — every create takes its own month, 2027-01 upward.
+  // for 2026-09 — every create takes its own month, 2021-01 upward (a future month is refused).
   const uniquePeriod = key === 'payrollRuns'
   return `const ${key}Body = (n: number) => {
   const v: Record<string, unknown> = withParents(${JSON.stringify(base)})
   for (const k of Object.keys(v)) {
     if (k === 'bay') v[k] = BAYS[n % BAYS.length]
     else if (k === 'timeLabel') v[k] = n % 2 === 0 ? '9:00 AM' : '10:30 AM'
-    else if (k === 'startMinute') v[k] = n % 2 === 0 ? 540 : 630${uniquePeriod ? `\n    else if (k === 'period') v[k] = '2027-' + String(n).padStart(2, '0')` : ''}
+    else if (k === 'startMinute') v[k] = n % 2 === 0 ? 540 : 630${uniquePeriod ? `\n    else if (k === 'period') v[k] = '2021-' + String(n).padStart(2, '0')` : ''}
     else if (${saltTest}) v[k] = \`\${String(v[k])} \${n}\`
   }
   return v

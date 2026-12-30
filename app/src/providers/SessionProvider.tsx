@@ -8,6 +8,7 @@ import {
   useState,
   type ReactNode,
 } from 'react'
+import { QueryClientContext } from '@tanstack/react-query'
 import { normalizeLoginPhone } from '@contract/auth'
 import {
   DEFAULT_ROLE,
@@ -22,14 +23,22 @@ import {
 } from '@/data/rbac'
 import type { Action, NavGroup, Role, RoleId } from '@/data/types'
 import { isOrganizationKind, type OrganizationKind } from '@/data/organization-kinds'
-import { API_URL, setAccessTokenProvider } from '@/data/repository'
+import { API_URL, request, setAccessTokenProvider } from '@/data/repository'
 import { usePreferences } from './PreferencesProvider'
 import { disablePush } from '@/lib/push'
-import { authFetch } from './auth-fetch'
+import { authFetch, errorCode, errorMessage } from './auth-fetch'
 import { requestPhoneSignInCode, type RequestPhoneCodeResult } from './phone-auth'
 import { withRefreshLock } from './refresh-lock'
-import { mfaTicketOf, type PasswordSignInResult, type SignInResult } from './sign-in'
-import { clearStored, readStored, writeStored, STORAGE_KEYS } from '@/lib/storage'
+import { mfaTicketOf, withSecondFactor, type PasswordSignInResult, type SignInResult } from './sign-in'
+import { exchangePasskeyForSession } from './passkey-sign-in'
+import type {
+  AdoptSession,
+  SessionDevice,
+  SessionImpersonation,
+  SessionUser,
+  TokenResponse,
+} from './session-types'
+import { clearSession as clearTabStorage, clearStored, readStored, writeStored, STORAGE_KEYS } from '@/lib/storage'
 /** The role a self-registered account holds: the owner of the organization it
  *  just created, exactly as the server's `POST /auth/register` decides it. Used
  *  only as the fallback when the server returns a role this client does not
@@ -118,24 +127,13 @@ export type SessionStatus = 'loading' | 'anonymous' | 'authenticated' | 'expired
 type RenewOutcome = 'ok' | 'none' | 'offline' | 'expired'
 
 export type { SignInResult } from './sign-in'
+export type {
+  SessionDevice,
+  SessionImpersonation,
+  SessionUser,
+  TokenResponse,
+} from './session-types'
 export type { RequestPhoneCodeResult } from './phone-auth'
-
-export interface SessionUser {
-  id: string
-  email: string
-  name: string
-  /** The role in force: the acting role when the account is acting as one. */
-  role: RoleId
-  /** The role the account itself holds. Equal to `role` for every account that
-   *  has never switched. */
-  baseRole?: RoleId
-  orgId: string
-  branchId: string | null
-  /** The account must choose a new password before it may do anything else
-   *  (OC-05/T13). Read from the server on every sign-in, refresh and
-   *  `GET /auth/me`, so it is never stale by more than an access token. */
-  mustChangePassword?: boolean
-}
 
 export type RegisterInput = {
   name: string
@@ -147,11 +145,15 @@ export type RegisterInput = {
    *  spare parts store or supplier. Omitted means garage. Not a role: every
    *  kind's first account is the `owner` of its own tenant. */
   organizationKind?: OrganizationKind
+  /** The business's commercial registration number, when it gives one. The
+   *  server only checks it is not already held; the claim is made when the
+   *  registration is submitted. */
+  crNumber?: string
 }
 
 export type RegisterResult =
   | { ok: true; role: RoleId; organizationKind: OrganizationKind }
-  | { ok: false; message: string; field?: string }
+  | { ok: false; message: string; field?: string; messages?: { en: string; ar: string } }
 
 export type SwitchRoleResult = { ok: true; role: RoleId } | { ok: false; message: string }
 
@@ -168,34 +170,7 @@ export type ChangePasswordResult =
   | { ok: true }
   | { ok: false; message: string; field?: 'current' | 'next' }
 
-/** What an impersonated session is told about itself — the server's
- *  `impersonation` key on `GET /auth/me` (OC-07).
- *
- *  Null for every ordinary session, which is the shape the banner reads as
- *  "render nothing". It names the operator on purpose: a person whose account
- *  is being driven by platform support is entitled to know who is driving it,
- *  and this is where they find out. */
-export interface SessionImpersonation {
-  id: string
-  actorEmail: string
-  actorName: string
-  reason: string
-  /** ISO-8601. The banner counts down to it, so the window closing is visible
-   *  rather than something the session discovers by being refused. */
-  expiresAt: string
-}
-
 export type EndImpersonationResult = { ok: true } | { ok: false; message: string }
-
-export interface SessionDevice {
-  id: string
-  current: boolean
-  userAgent: string | null
-  ip: string | null
-  createdAt: string
-  expiresAt: string
-  lastRotatedAt: string
-}
 
 interface SessionValue {
   role: RoleId
@@ -248,7 +223,12 @@ interface SessionValue {
   /** Live mode. The role in the success case comes from the server's response,
    *  so the caller can route on it without having guessed it from the form. An
    *  enrolled second factor answers with the ticket instead of a session. */
-  signInWithPassword: (email: string, password: string) => Promise<PasswordSignInResult>
+  signInWithPassword: (email: string, password: string, rememberMe?: boolean) => Promise<PasswordSignInResult>
+  /** Sign in with a passkey — `POST /auth/biometric/challenge`, the device's
+   *  own fingerprint or face check, then `POST /auth/biometric/verify`. The
+   *  session it answers is adopted exactly as the password one is, and the
+   *  role is the server's, never one this client picks. */
+  signInWithPasskey: () => Promise<SignInResult>
   /** Live mode. Redeem that ticket — `POST /auth/2fa/verify` with the ticket
    *  and the authenticator code — and adopt the session it answers with, the
    *  same one password sign-in adopts. */
@@ -256,7 +236,7 @@ interface SessionValue {
   /** Send a login code through the server's configured SMS transport. */
   requestPhoneSignInCode: (phone: string, locale: 'ar' | 'en', via?: 'sms' | 'whatsapp') => Promise<RequestPhoneCodeResult>
   /** Exchange the SMS code for the same token pair as password sign-in. */
-  signInWithPhone: (phone: string, code: string) => Promise<SignInResult>
+  signInWithPhone: (phone: string, code: string) => Promise<PasswordSignInResult>
   /** `POST /auth/sso/callback`: the provider's `code` + `state` for our tokens. */
   completeSso: (code: string, state: string) => Promise<SignInResult>
   signOut: () => void
@@ -279,8 +259,9 @@ interface SessionValue {
    *  every ordinary session and in demo mode, where there is no server to be
    *  impersonated through. */
   impersonation: SessionImpersonation | null
-  /** Adopt the token pair `POST /platform/impersonation` returned, so this
-   *  browser *becomes* the impersonated session (OC-07).
+  /** Adopt a token pair the server answered with, exactly as every sign-in
+   *  does: the refresh token is stored or left to the cookie, the renewal timer
+   *  is armed from `expiresIn`, and `/auth/me` is re-read.
    *
    *  The same `adopt` every sign-in path uses, so the refresh token is stored
    *  or left to the cookie exactly as login does, the renewal timer is armed
@@ -292,12 +273,11 @@ interface SessionValue {
    *  is one refresh cookie and one access token in this tab, and two live
    *  sessions with different authorities sharing them is how a console ends up
    *  acting as the wrong one. Ending the impersonation returns them to login. */
-  adoptImpersonation: (tokens: {
-    accessToken: string
-    refreshToken?: string
-    expiresIn: number
-    user: SessionUser
-  }) => void
+  adoptImpersonation: AdoptSession
+  /** The same `adopt`, for the sign-in paths that hand back tokens outside
+   *  this provider: customer sign-up (`verify-otp` with `signIn`) and the
+   *  passkey and PIN sign-in on the login screen. */
+  adoptSession: AdoptSession
   /** The banner's one-click end — `POST /auth/impersonation/end`. On success
    *  the server has revoked every session in the impersonation's family, so
    *  this signs out locally too: the access token still in memory would keep
@@ -309,25 +289,6 @@ interface SessionValue {
 const SessionContext = createContext<SessionValue | null>(null)
 
 const LIVE = API_URL !== ''
-
-interface TokenResponse {
-  accessToken: string
-  /** Absent under the server's cookie transport: the token is then an httpOnly
-   *  cookie this code never sees. */
-  refreshToken?: string
-  expiresIn: number
-  user: SessionUser
-}
-
-function errorCode(body: unknown, fallback: string): string {
-  const envelope = body as { error?: { code?: string } } | null
-  return envelope?.error?.code ?? fallback
-}
-
-function errorMessage(body: unknown, fallback: string): string {
-  const envelope = body as { error?: { message?: string } } | null
-  return envelope?.error?.message ?? fallback
-}
 
 export function SessionProvider({ children }: { children: ReactNode }) {
   const { rtl } = usePreferences()
@@ -377,17 +338,30 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     return () => setAccessTokenProvider(() => null)
   }, [])
 
+  /* Read through the context rather than `useQueryClient`, so a tree mounted
+   * without a query client (a narrow test harness) still works. */
+  const queryClient = useContext(QueryClientContext)
+
   const clearSession = useCallback((next: SessionStatus) => {
+    /* Every way a session ends comes through here, so this is where the
+     * records it fetched go too. The query cache lives above this provider
+     * (App.tsx) and outlives the session; without this, the next account to
+     * sign in on the same device — a shared workshop tablet — was served the
+     * previous account's cached rows for up to `staleTime` without a fetch. */
+    queryClient?.clear()
     accessTokenRef.current = null
     if (renewTimer.current) clearTimeout(renewTimer.current)
     renewTimer.current = null
     clearStored(REFRESH_KEY)
     clearStored(REFRESH_MODE_KEY)
+    /* A CR number carried from sign-up belongs to that account. Left behind, the
+     * next account in this tab would have it filled into its own registration. */
+    clearTabStorage(STORAGE_KEYS.pendingCrNumber)
     setUser(null)
     setGrants(null)
     setImpersonation(null)
     setStatus(next)
-  }, [])
+  }, [queryClient])
 
   /* `adopt` schedules the next `renew`, and `renew` calls `adopt`. The timer
    * reaches the current `renew` through a ref, so neither function has to name
@@ -538,15 +512,14 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     let cancelled = false
     void (async () => {
       try {
-        const response = await fetch(`${API_URL.replace(/\/$/, '')}/feature-flags`, {
-          headers: { accept: 'application/json', authorization: `Bearer ${token}` },
-          credentials: 'include',
-        })
-        if (cancelled || !response.ok) return
-        const body = (await response.json()) as { flags?: Record<string, boolean> }
-        setFlags(body.flags ?? null)
+        const body = await request<{ flags?: Record<string, boolean> } | null>(
+          `${API_URL.replace(/\/$/, '')}/feature-flags`,
+          { token },
+        )
+        if (cancelled) return
+        setFlags(body?.flags ?? null)
       } catch {
-        /* Unreachable server: keep the static sidebar. */
+        /* A refusal or an unreachable server: keep the static sidebar. */
       }
     })()
     return () => {
@@ -589,8 +562,9 @@ export function SessionProvider({ children }: { children: ReactNode }) {
           ...(result.status === 429 && result.retryAfter ? { lockedForSeconds: result.retryAfter } : {}),
         }
       }
-      /* `/login` answers 200 with a ticket and no tokens when a second factor
-       * is owed: no session exists yet, so nothing is adopted. */
+      /* `/login` and `/verify-otp` answer 200 with a ticket and no tokens
+       * when a second factor is owed: no session exists yet, so nothing is
+       * adopted. */
       const mfaToken = mfaTicketOf(result.body)
       if (mfaToken) return { ok: false, message: 'A second factor is required.', code: 'second_factor', mfaToken }
       const tokens = result.body as TokenResponse
@@ -605,26 +579,47 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     [adopt],
   )
   const signInWithPassword = useCallback(
-    async (email: string, password: string): Promise<PasswordSignInResult> => {
-      const result = await exchangeForSession('/login', { email, password }, 'That email or password is not correct.')
+    async (email: string, password: string, rememberMe = false): Promise<PasswordSignInResult> => {
+      // A second factor keeps the "Remember me" choice on its ticket.
+      const body = { email, password, rememberMe }
+      const result = await exchangeForSession('/login', body, 'That email or password is not correct.')
       /* The password was right and the server owes a code: the ticket is this
-       * step's outcome, and the password exchange is the only one that reports it. */
-      return !result.ok && result.mfaToken ? { ok: true, mfaRequired: true, mfaToken: result.mfaToken } : result
+       * step's outcome, as it is for a phone code. */
+      return withSecondFactor(result)
     },
     [exchangeForSession],
   )
+
+  /* A passkey sign-in: the server's challenge, the device's own fingerprint
+   * or face check, and the server's verification of the assertion. Nothing
+   * here decides whether it worked — the session exists because the server
+   * answered 200 with a token pair, and the role in it is the server's. */
+  const signInWithPasskey = useCallback(async (): Promise<SignInResult> => {
+    const result = await exchangePasskeyForSession()
+    if (!result.ok) return { ok: false, message: result.message, code: result.code }
+    adopt(result.tokens)
+    return {
+      ok: true,
+      role: isRoleId(result.tokens.user?.role) ? result.tokens.user.role : DEFAULT_ROLE,
+      mustChangePassword: result.tokens.user?.mustChangePassword === true,
+    }
+  }, [adopt])
   const verifySecondFactor = useCallback((mfaToken: string, code: string) =>
     exchangeForSession('/2fa/verify', { mfaToken, code }, 'That code is not correct.'), [exchangeForSession])
   const signInWithPhone = useCallback(
-    async (phone: string, code: string): Promise<SignInResult> => {
+    async (phone: string, code: string): Promise<PasswordSignInResult> => {
       const destination = normalizeLoginPhone(phone)
       if (!destination) {
         return { ok: false, message: 'That phone number or code is not correct.', code: 'bad_request' }
       }
-      return exchangeForSession(
-        '/verify-otp',
-        { destination, otp: code, purpose: 'login' },
-        'That phone number or code is not correct.',
+      /* A texted code is one factor, like a password: an enrolled
+       * authenticator is still owed. */
+      return withSecondFactor(
+        await exchangeForSession(
+          '/verify-otp',
+          { destination, otp: code, purpose: 'login' },
+          'That phone number or code is not correct.',
+        ),
       )
     },
     [exchangeForSession],
@@ -814,7 +809,9 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         body: JSON.stringify(input),
       })
       if (!result.ok) {
-        const body = result.body as { error?: { message?: string; field?: string } } | null
+        const body = result.body as {
+          error?: { message?: string; field?: string; messages?: { en: string; ar: string } }
+        } | null
         return {
           ok: false,
           message:
@@ -822,6 +819,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
               ? 'The server could not be reached.'
               : errorMessage(result.body, 'That registration was refused.'),
           field: body?.error?.field,
+          messages: body?.error?.messages,
         }
       }
       const tokens = result.body as TokenResponse & { organizationKind?: unknown }
@@ -897,8 +895,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       token: accessTokenRef.current,
     })
     if (!result.ok) {
-      const body = result.body as { error?: { message?: string } }
-      return { ok: false, message: body.error?.message ?? 'The impersonation could not be ended.' }
+      return { ok: false, message: errorMessage(result.body, 'The impersonation could not be ended.') }
     }
     clearSession('anonymous')
     return { ok: true }
@@ -938,6 +935,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       deleteAccount,
       register,
       signInWithPassword,
+      signInWithPasskey,
       verifySecondFactor,
       requestPhoneSignInCode,
       signInWithPhone,
@@ -955,6 +953,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       nav: navFor(role, undefined, grants ?? undefined, flags ?? undefined),
       impersonation,
       adoptImpersonation: adopt,
+      adoptSession: adopt,
       endImpersonation,
     }
   }, [
@@ -974,6 +973,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     user,
     signIn,
     signInWithPassword,
+    signInWithPasskey,
     verifySecondFactor,
     requestPhoneSignInCode,
     signInWithPhone,

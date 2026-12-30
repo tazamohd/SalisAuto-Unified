@@ -2,13 +2,13 @@
      Generator: tools/docs/generators/data.mjs
      Regenerate: node tools/docs/generate.mjs
      Derived from:
-       - server/src/db/schema.ts
+       - server/src/db/schema/
        - server/drizzle/*.sql
 -->
 
 # INSURANCE ERD
 
-**Status:** GENERATED · **Sources as of:** 2026-11-15 · 2 tables
+**Status:** GENERATED · **Sources as of:** 2026-12-23 · 2 tables
 
 ### INSURANCE
 
@@ -45,7 +45,6 @@ erDiagram
     varchar submitted_by
     varchar approved_by
   }
-  insurance_policies ||--o{ insurance_claims : "org_id"
   insurance_policies |o--o{ insurance_claims : "policy_id"
 ```
 

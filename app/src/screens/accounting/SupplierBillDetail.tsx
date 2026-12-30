@@ -37,8 +37,11 @@ import { ErrorState, Loading } from '@/components/ui/States'
 import { DetailPage, type DetailSection, type DetailStat } from '@/components/shell/DetailPage'
 import { MobileCardHeader, MobileCardRow } from '@/components/shell/MobileShell'
 import { usePreferences } from '@/providers/PreferencesProvider'
+import { useSession } from '@/providers/SessionProvider'
 import { useRecord } from '@/data/useCollection'
+import { useIsMobile } from '@/lib/useMediaQuery'
 import { isLive, payablesApi, type SupplierBillRow } from '@/data/repository'
+import { billActions } from './supplier-bill-actions'
 import { JournalItemsPanel } from './journal-items-panel'
 import { billLines, type BillLine } from './ledger-documents-api'
 
@@ -74,10 +77,12 @@ function useBillPayments(bill: SupplierBillRow | undefined) {
 
 export function SupplierBillDetail() {
   const { t, rtl } = usePreferences()
+  const { can } = useSession()
+  const isMobile = useIsMobile()
   const [params] = useSearchParams()
   const billId = params.get('id')
 
-  const record = useRecord('supplierBills', billId)
+  const record = useRecord('supplierBills', billId, { orFirst: !isLive })
   const bill = record.data
   const lines = useBillLines(bill)
   const payments = useBillPayments(bill)
@@ -99,8 +104,10 @@ export function SupplierBillDetail() {
       <Card className="p-6">
         <EmptyState
           icon="FileQuestion"
-          title={t('Supplier bill not found')}
-          description={t('It may have been deleted, or the link is out of date.')}
+          title={t(billId ? 'Supplier bill not found' : 'No supplier bill chosen')}
+          description={t(
+            billId ? 'It may have been deleted, or the link is out of date.' : 'Open one from Accounts Payable.',
+          )}
           action={
             <Link to="/accounts-payable" className="font-action text-[13px] font-medium">
               {t('Accounts Payable')}
@@ -110,6 +117,12 @@ export function SupplierBillDetail() {
       </Card>
     )
   }
+
+  /* This page is the record; the bill form carries the actions, with the
+   * server's standing and the reasons. Say where the next step is taken, to
+   * the roles that may take it. */
+  const next = billActions({ bill, can, authority: undefined })
+  const nextStep = next.post ? 'Go to posting' : next.pay ? 'Go to payment' : null
 
   const billLinesData = lines.data
   const order = billLinesData?.purchaseOrder ?? null
@@ -203,7 +216,15 @@ export function SupplierBillDetail() {
                 rows={orderLines}
                 rowKey={(line, index) => `${line.purchaseOrderCode}-${index}`}
                 footer={
-                  <div className="flex flex-wrap items-center justify-end gap-6">
+                  /* Under the cards on a phone the totals stack, one
+                   * full-width line each, figures at the inline end. */
+                  <div
+                    className={
+                      isMobile
+                        ? 'flex flex-col gap-2 rounded-lg border border-border bg-card p-4'
+                        : 'flex flex-wrap items-center justify-end gap-6'
+                    }
+                  >
                     <div className="flex items-center justify-between gap-3 text-[13px]">
                       <span className="text-muted">{t('Untaxed Amount')}</span>
                       <Money sar={bill.netHalalas / 100} className="font-semibold text-heading" />
@@ -290,13 +311,17 @@ export function SupplierBillDetail() {
                   <span className="font-mono text-sm font-semibold text-heading" dir="ltr">
                     {order.code}
                   </span>
-                  <div className="flex flex-wrap items-center gap-2">
+                  <div className={isMobile ? 'flex w-full flex-col items-start gap-2' : 'flex flex-wrap items-center gap-2'}>
                     <Badge background="var(--tint-blue)" color="var(--salis-blue)">
                       {t(order.status.replace(/_/g, ' '))}
                     </Badge>
                     <Link
                       to={`/purchase-order-detail?id=${encodeURIComponent(order.code)}`}
-                      className="inline-flex items-center gap-1.5 font-action text-[13px] font-medium text-salis-blue"
+                      className={
+                        isMobile
+                          ? 'inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-lg border border-border font-action text-[13px] font-medium text-salis-blue'
+                          : 'inline-flex items-center gap-1.5 font-action text-[13px] font-medium text-salis-blue'
+                      }
                     >
                       <Icon name="ArrowUpRight" size={14} />
                       {t('Open the purchase order')}
@@ -334,7 +359,7 @@ export function SupplierBillDetail() {
                     ),
                   },
                   {
-                    header: 'Ordered',
+                    header: 'Ordered qty',
                     cell: (line) => (
                       <span className="font-mono text-[13px] text-body" dir="ltr">
                         {line.qty}
@@ -400,7 +425,7 @@ export function SupplierBillDetail() {
       span: 'full',
       children: (
         <div className="flex flex-col gap-4">
-          <dl className="grid grid-cols-1 gap-3 md:grid-cols-3">
+          <dl className={isMobile ? 'grid grid-cols-2 gap-3' : 'grid grid-cols-1 gap-3 md:grid-cols-3'}>
             <Fact label={t('Supplier')} value={bill.supplier} />
             <Fact label={t('Supplier bill no.')} value={bill.supplierBillNumber} code />
             <Fact label={t('Supplier VAT number')} value={bill.supplierVatNumber ?? '—'} code />
@@ -471,6 +496,17 @@ export function SupplierBillDetail() {
       title={bill.code}
       titleCode
       subtitle={bill.supplier}
+      actions={
+        nextStep ? (
+          <Link
+            to={`/accounts-payable?bill=${encodeURIComponent(bill._id ?? bill.code)}`}
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-border px-4 font-action text-[13px] font-medium text-salis-blue"
+          >
+            <Icon name="ArrowUpRight" size={14} />
+            {t(nextStep)}
+          </Link>
+        ) : undefined
+      }
       avatar={{ icon: 'Receipt' }}
       status={
         <Badge background="var(--tint-blue)" color="var(--salis-blue)">

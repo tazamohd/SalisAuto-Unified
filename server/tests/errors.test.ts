@@ -22,6 +22,13 @@ afterAll(async () => {
   await harness?.close()
 })
 
+/** A new vehicle names its owner (audit C7): any customer on file. */
+async function anyCustomer(token: string): Promise<string> {
+  const response = await harness.app.inject({ url: '/api/v1/customers?pageSize=1', headers: { authorization: `Bearer ${token}` } })
+  expect(response.statusCode, response.body).toBe(200)
+  return response.json().rows[0]._id as string
+}
+
 describe('unique violations carry the offending field', () => {
   it('puts a duplicate customer phone on the phone field', async () => {
     const token = await harness.token('owner')
@@ -40,11 +47,12 @@ describe('unique violations carry the offending field', () => {
 
   it('puts a duplicate plate on the plate field', async () => {
     const token = await harness.token('owner')
+    const customerId = await anyCustomer(token)
     const first = await harness.app.inject({
       method: 'POST',
       url: '/api/v1/vehicles',
       headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' },
-      payload: { plate: 'ERR 0001', makeModel: 'Kia Rio 2024' },
+      payload: { plate: 'ERR 0001', makeModel: 'Kia Rio 2024', customerId },
     })
     expect(first.statusCode, first.body).toBe(201)
 
@@ -52,7 +60,7 @@ describe('unique violations carry the offending field', () => {
       method: 'POST',
       url: '/api/v1/vehicles',
       headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' },
-      payload: { plate: 'ERR 0001', makeModel: 'Kia Rio 2024' },
+      payload: { plate: 'ERR 0001', makeModel: 'Kia Rio 2024', customerId },
     })
     expect(duplicate.statusCode, duplicate.body).toBe(409)
     expect(duplicate.json().error.field).toBe('plate')
@@ -61,11 +69,12 @@ describe('unique violations carry the offending field', () => {
   it('puts a duplicate VIN on the vin field', async () => {
     const token = await harness.token('owner')
     const vin = 'JTDBE32K123456789'
+    const customerId = await anyCustomer(token)
     const first = await harness.app.inject({
       method: 'POST',
       url: '/api/v1/vehicles',
       headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' },
-      payload: { plate: 'ERR 0002', makeModel: 'Kia Rio 2024', vin },
+      payload: { plate: 'ERR 0002', makeModel: 'Kia Rio 2024', vin, customerId },
     })
     expect(first.statusCode, first.body).toBe(201)
 
@@ -73,7 +82,7 @@ describe('unique violations carry the offending field', () => {
       method: 'POST',
       url: '/api/v1/vehicles',
       headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' },
-      payload: { plate: 'ERR 0003', makeModel: 'Kia Rio 2024', vin },
+      payload: { plate: 'ERR 0003', makeModel: 'Kia Rio 2024', vin, customerId },
     })
     expect(duplicate.statusCode, duplicate.body).toBe(409)
     expect(duplicate.json().error.field).toBe('vin')
@@ -93,7 +102,7 @@ describe('unique violations carry the offending field', () => {
       method: 'POST',
       url: '/api/v1/inventory',
       headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' },
-      payload: { name: 'Duplicate SKU', sku: existing!.sku, priceHalalas: 1000 },
+      payload: { name: 'Duplicate SKU', sku: existing!.sku, priceHalalas: 1000, costHalalas: 500 },
     })
     expect(duplicate.statusCode, duplicate.body).toBe(409)
     expect(duplicate.json().error.field).toBe('sku')

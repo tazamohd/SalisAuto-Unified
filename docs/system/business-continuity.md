@@ -63,13 +63,10 @@ This document defines the business continuity and disaster recovery strategy for
 | Step | Action                                                         | Time     | Owner        |
 |------|----------------------------------------------------------------|----------|--------------|
 | 1    | Vercel status page confirms outage                              | 0-5 min  | Monitoring   |
-| 2    | Activate the GitHub Pages deployment (rebuilt on every push to `main`) | 5-10 min | DevOps |
-| 3    | Update DNS to point to the GitHub Pages domain                  | 10-30 min| DevOps       |
-| 4    | Verify application loads from GitHub Pages                      | 5 min    | QA           |
-| 5    | Notify users of temporary URL if DNS propagation is slow        | 15 min   | PM           |
-| 6    | Monitor Vercel recovery, plan switch-back                       | Ongoing  | DevOps       |
+| 2    | Tell users the app is unavailable. **There is no standby frontend host** | 5-10 min | PM |
+| 3    | Monitor Vercel recovery, then verify the app loads                    | Ongoing  | DevOps       |
 
-**Failover readiness:** `vercel.json` is maintained in the repository, and `.github/workflows/deploy-pages.yml` publishes the same build to GitHub Pages on every push to `main`, so the fallback is always current. Netlify was retired as a target in favour of Vercel, which leaves GitHub Pages as the only second frontend host — a static one, with no preview environments and no edge configuration of its own.
+**Failover readiness: none.** The GitHub Pages mirror this plan relied on was retired on 2026-12-24 because Pages was no longer enabled; the mirror last published on 2026-09-25. Until the owner chooses a second host, a Vercel outage lasts as long as Vercel takes to recover. The committed `Dockerfile` and `nginx.conf` can serve the same build elsewhere, but no host is set up for them.
 
 ### 3.3 Payment Gateway Down (HyperPay)
 
@@ -187,7 +184,7 @@ Saudi regulations may require certain data categories to remain within the Kingd
 
 | Component          | Primary Location       | Secondary Location     |
 |--------------------|------------------------|------------------------|
-| Frontend (SPA)     | Vercel Edge (global CDN)| GitHub Pages (global CDN) |
+| Frontend (SPA)     | Vercel Edge (global CDN)| None (see 3.2) |
 | Backend API        | Not yet provisioned (target: GCC region) | Not yet provisioned |
 | PostgreSQL         | Not yet provisioned (Neon intended, see vendor plan) | Not yet provisioned |
 | Backups            | Not yet provisioned    | Not yet provisioned    |
@@ -255,7 +252,7 @@ If resources are constrained during a major incident, the following domains must
 | Test Type                    | Frequency   | Scope                                  | Duration  |
 |------------------------------|-------------|----------------------------------------|-----------|
 | Backup restore verification  | Monthly     | Restore latest backup to staging       | 2 hours   |
-| Hosting failover drill       | Quarterly   | Switch from Vercel to GitHub Pages and back | 1 hour |
+| Hosting failover drill       | On hold     | Needs a second frontend host first     | --        |
 | Full DR simulation           | Bi-annually | Simulate database failure + recovery   | Half-day  |
 | ZATCA resilience test        | Quarterly   | Simulate ZATCA API outage + recovery   | 2 hours   |
 | Tabletop exercise            | Annually    | Walk through worst-case scenario       | Half-day  |

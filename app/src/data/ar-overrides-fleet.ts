@@ -84,7 +84,6 @@ export const AR_OVERRIDES_FLEET: Record<string, string> = {
   "Nothing approved yet": "لا شيء معتمد بعد",
   "The fleet has not approved any line, so there is no work to start.": "لم يعتمد الأسطول أي بند، فلا يوجد عمل للبدء.",
   "Check all six items. Every round re-checks every item.": "افحص البنود الستة كلها. كل جولة تعيد فحص كل بند.",
-  "Why it failed": "سبب الفشل",
   "Rework to do (never billed)": "إعادة العمل المطلوبة (لا تُحتسب أبداً)",
   "Add a rework line": "إضافة بند إعادة عمل",
   "Record the quality check": "تسجيل فحص الجودة",
@@ -152,7 +151,6 @@ export const AR_OVERRIDES_FLEET: Record<string, string> = {
   "Credit limit not exceeded": "لم يُتجاوز حد الائتمان",
   "No overdue statement": "لا يوجد كشف متأخر",
   "Payment taken before release": "تم استلام الدفع قبل التسليم",
-  "Account on hold": "الحساب موقوف",
 
   // ── Fleet manager · dashboard ──
   "Fleet Manager": "مدير الأسطول",
@@ -369,4 +367,9 @@ export const AR_OVERRIDES_FLEET: Record<string, string> = {
   "Open the job cards": "افتح بطاقات العمل",
   "This record was not found": "لم يُعثر على هذا السجل",
   "Back to the list": "العودة إلى القائمة",
+  // Public website: the two payer roles in the published role lists.
+  "Fleet Manager — مدير الأسطول": "مدير الأسطول",
+  "Insurer Assessor — مقيّم شركة التأمين": "مقيّم شركة التأمين",
+  "One fleet’s vehicles and no other. Decides its fleet’s estimates in its own portal.": "مركبات أسطول واحد دون سواه. يقرر في تقديرات أسطوله من بوابته الخاصة.",
+  "Decides the insurer’s lines on a claim. No workshop role decides for them.": "يقرر في بنود شركة التأمين في المطالبة. لا يقرر عنه أي دور في الورشة.",
 }

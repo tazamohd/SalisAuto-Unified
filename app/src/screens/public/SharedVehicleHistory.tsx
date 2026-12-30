@@ -152,7 +152,7 @@ function HistoryView({ view }: { view: VehicleHistoryPublicView }) {
           </Button>
           <Button variant="outline" onClick={toggleLanguage}>
             <Icon name="Globe" size={16} aria-hidden />
-            {language === 'ar' ? 'English' : 'العربية'}
+            <span lang={language === 'ar' ? 'en' : 'ar'}>{language === 'ar' ? 'English' : 'العربية'}</span>
           </Button>
         </div>
       </header>

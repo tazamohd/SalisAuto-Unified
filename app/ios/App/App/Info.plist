@@ -53,6 +53,11 @@
 	<string>SALIS AUTO opens your photos only when you choose an existing picture to attach to an inspection.</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>
 	<string>SALIS AUTO saves a photo to your library only when you ask it to.</string>
+	<!-- Export compliance: only the operating system's own HTTPS/TLS is used,
+	     which is exempt. Reasoning, for the owner to confirm:
+	     docs/22_PORTALS_CHANNELS/MOBILE_RELEASE.md. -->
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>UIApplicationSceneManifest</key>

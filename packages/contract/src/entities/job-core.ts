@@ -318,6 +318,10 @@ export interface InvoiceDraftLine {
   sourceLineId: string
 }
 
+/** The part of a job card's bill that is invoiced apart from the main one. */
+export const INVOICE_SHARES = ['deductible'] as const
+export type InvoiceShare = (typeof INVOICE_SHARES)[number]
+
 export interface InvoiceDraft {
   kind: 'b2b' | 'b2c'
   /** The partner who pays; null for the retail customer. */
@@ -326,5 +330,9 @@ export interface InvoiceDraft {
   /** An invoice-level discount ex VAT (default 0): the insurer's invoice
    *  carries the policyholder's deductible net this way. Never negative. */
   discountHalalas?: number
+  /** Set only on an invoice raised beside the card's main one: the
+   *  policyholder's deductible next to the insurer's invoice. A card holds one
+   *  live main invoice and at most one live invoice per share. */
+  share?: InvoiceShare
   totals: MoneyTotals
 }

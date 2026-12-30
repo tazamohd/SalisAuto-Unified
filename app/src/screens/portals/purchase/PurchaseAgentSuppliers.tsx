@@ -3,7 +3,8 @@ import { Badge } from '@/components/ui/Badge'
 import { Card } from '@/components/ui/Card'
 import { Icon } from '@/components/ui/Icon'
 import { DataTable, type Column } from '@/components/ui/DataTable'
-import { MobileCardHeader, MobileCardRow } from '@/components/shell/MobileShell'
+import { MobileCardHeader, MobileCardRow, MobilePageHeader } from '@/components/shell/MobileShell'
+import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { EmptyState, ErrorState } from '@/components/ui/States'
@@ -83,6 +84,7 @@ function StatusBadge({ supplier }: { supplier: Supplier }) {
 
 export function PurchaseAgentSuppliers() {
   const { t, rtl } = usePreferences()
+  const isMobile = useIsMobile()
   const { data: suppliers = [], isLoading, isError, error, refetch } = useCollection('suppliers')
 
   const active = suppliers.filter((s) => s.status === 'active').length
@@ -124,7 +126,11 @@ export function PurchaseAgentSuppliers() {
 
   return (
     <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none">
-      <PageHeader icon="Building2" title={t('Supplier Directory')} subtitle={t('Browse and manage approved suppliers')} />
+      {isMobile ? (
+        <MobilePageHeader icon="Building2" title="Supplier Directory" subtitle="Browse and manage approved suppliers" />
+      ) : (
+        <PageHeader icon="Building2" title={t('Supplier Directory')} subtitle={t('Browse and manage approved suppliers')} />
+      )}
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4">
         {kpis.map((k) => (

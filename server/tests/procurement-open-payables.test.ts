@@ -54,6 +54,7 @@ interface Report {
     totalHalalas: number
     truncated: boolean
   }
+  openPurchaseOrders: { count: number; totalHalalas: number }
   capturedPayments: { count: number; totalHalalas: number }
   capture: {
     available: boolean
@@ -441,6 +442,28 @@ describe('which orders count as open', () => {
     const codes = after.orders.rows.map((row) => row.code)
     expect(codes).toContain(received.code)
     expect(codes).not.toContain(draftOrder.code)
+  })
+
+  it('does not count a received order as an open purchase order', async () => {
+    const before = await report('owner', undefined, '?pageSize=200')
+
+    /* Approved: the goods are still to come, so this is an open order. */
+    const order = await raiseAndApprove('Open Purchase Orders Supplier', 1000)
+    const approved = await report('owner', undefined, '?pageSize=200')
+    expect(approved.openPurchaseOrders.count - before.openPurchaseOrders.count).toBe(1)
+    expect(approved.openPurchaseOrders.totalHalalas - before.openPurchaseOrders.totalHalalas).toBe(
+      order.totalHalalas,
+    )
+
+    await receiveOrder(order._id)
+
+    const after = await report('owner', undefined, '?pageSize=200')
+    /* Received: the goods are in, so it is not an open purchase order any
+     * more. The money it still owes stays in the committed total — a
+     * received order is settled on the goods side, not on the money side. */
+    expect(after.openPurchaseOrders.count - before.openPurchaseOrders.count).toBe(0)
+    expect(after.openPurchaseOrders.totalHalalas - before.openPurchaseOrders.totalHalalas).toBe(0)
+    expect(after.openOrders.count - before.openOrders.count).toBe(1)
   })
 
   it('counts a closed order as nothing', async () => {

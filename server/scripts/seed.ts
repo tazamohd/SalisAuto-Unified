@@ -91,11 +91,6 @@ const EXTRA_APPOINTMENT_TECHS = UNROSTERED_APPOINTMENT_TECHS.filter(
 )
 
 export const SEED_COHERENCE_EXTRAS: Readonly<Record<string, number>> = {
-  /** The technician rows the appointment board names but the roster omits:
-   *  Saeed Al-Zahrani (also the demo user's own row, F-015) plus every other
-   *  unrostered name the board uses, so `technician_id` on every appointment
-   *  resolves to a real roster row and the schedule groups correctly (F-030). */
-  technicians: UNROSTERED_APPOINTMENT_TECHS.length,
   /** Customer feedback the design's capture form implies but never seeded —
    *  a handful of rated comments so the read-back has something coherent to
    *  return under tenant scope (F-027). */
@@ -189,7 +184,7 @@ export const SEED_COHERENCE_EXTRAS: Readonly<Record<string, number>> = {
   purchaseOrders: 1,
   /** Warehouse zones (BLK-004) — **zero extras, deliberately.** Unlike every
    *  other new BLK-004 table, the six zones are a fixture the app itself ships
-   *  (`WAREHOUSE_ZONE_FIXTURE` in `app/src/data/repository.ts`), because
+   *  (`WAREHOUSE_ZONE_FIXTURE` in `app/src/data/repository/mock.ts`), because
    *  Golden Path 7 asserts a real numeric utilisation per zone in a build with
    *  no API at all. The seed below inserts exactly those six rows, in that
    *  order, so `tests/seed-fidelity.test.ts` and
@@ -199,7 +194,7 @@ export const SEED_COHERENCE_EXTRAS: Readonly<Record<string, number>> = {
   /** Training courses (BLK-004) — **zero extras, deliberately**, for the same
    *  reason as the warehouse zones above: the eight courses are a fixture the
    *  app itself ships (`TRAINING_COURSE_FIXTURE` in
-   *  `app/src/data/repository.ts`), because Golden Path 14 asserts the catalogue
+   *  `app/src/data/repository/mock.ts`), because Golden Path 14 asserts the catalogue
    *  contains `Workplace Safety Essentials` in a build with no API at all. The
    *  seed inserts exactly those eight rows, in that order, so
    *  `tests/seed-fidelity.test.ts` and `tests/repository-swap.test.ts` compare
@@ -242,6 +237,19 @@ export const SEED_COHERENCE_EXTRAS: Readonly<Record<string, number>> = {
   /* ── end pack U ── */
 }
 
+/** Who each demo job card is assigned to, by job code (LIVE-D07). A
+ *  technician's workload is counted from these cards, never typed in.
+ *
+ *  Mirrored by `JOB_TECHNICIANS` in `app/src/data/repository/mock.ts`;
+ *  `tests/repository-swap.test.ts` compares the two row for row. */
+const JOB_TECHNICIANS: Readonly<Record<string, string>> = {
+  A3F8B2C1: 'Saeed Al-Zahrani',
+  B7E4D9A2: 'Yousef Al-Otaibi',
+  C2A9F4E3: 'Bandar Al-Qahtani',
+  D8C1B6F4: 'Faisal Al-Harbi',
+  E5D7A3B5: 'Nasser Al-Dosari',
+}
+
 /** Which warehouse zone each seeded part is racked in (BLK-004), by SKU.
  *
  *  Kept as data rather than an index-based rule so the assignment is plausible
@@ -250,7 +258,7 @@ export const SEED_COHERENCE_EXTRAS: Readonly<Record<string, number>> = {
  *  away yet (`zone_code` null), which `InternalWarehouse.tsx` reports as
  *  unassigned stock rather than dropping from the zone totals.
  *
- *  Mirrored by `PART_ZONE_CODES` in `app/src/data/repository.ts`, whose fixture
+ *  Mirrored by `PART_ZONE_CODES` in `app/src/data/repository/mock.ts`, whose fixture
  *  build must agree with this one row for row; `tests/repository-swap.test.ts`
  *  compares them. */
 const PART_ZONE_CODES: Readonly<Record<string, string>> = {
@@ -352,7 +360,7 @@ export async function seed(tx: Tx, orgId: string, branchId: string | null): Prom
       name: c.name,
       phone: c.phone,
       type: 'individual',
-      vehicleCount: c.vehicles,
+      /* `vehicle_count` is left to 0221's triggers, which count the seeded cars. */
       totalSpentHalalas: parseSarToHalalas(c.spent),
       lastVisitLabel: c.last,
     }),
@@ -612,7 +620,7 @@ export async function seed(tx: Tx, orgId: string, branchId: string | null): Prom
    * shop zones, not invented people or customers), and nothing else is.
    *
    * These rows must stay identical, and in this order, to
-   * `WAREHOUSE_ZONE_FIXTURE` in `app/src/data/repository.ts` — the app ships
+   * `WAREHOUSE_ZONE_FIXTURE` in `app/src/data/repository/mock.ts` — the app ships
    * the same six zones as its no-API fixture, because Golden Path 7 asserts a
    * real per-zone utilisation in a build with no API. `tests/
    * seed-fidelity.test.ts` and `tests/repository-swap.test.ts` compare the two
@@ -657,7 +665,7 @@ export async function seed(tx: Tx, orgId: string, branchId: string | null): Prom
       /* Where this part is actually racked (BLK-004). This is what makes
        * `InternalWarehouse.tsx`'s item counts and utilisation derived rather
        * than typed in: the zone's count is these rows, counted. Mirrored by
-       * `PART_ZONE_CODES` in `app/src/data/repository.ts`, which
+       * `PART_ZONE_CODES` in `app/src/data/repository/mock.ts`, which
        * `tests/repository-swap.test.ts` compares against this. */
       zoneCode: PART_ZONE_CODES[p.sku] ?? null,
     })
@@ -669,7 +677,6 @@ export async function seed(tx: Tx, orgId: string, branchId: string | null): Prom
       row({
         name: t.name,
         specialty: t.specialty,
-        activeJobs: t.jobs,
         rating: Number(t.rating),
       }),
     ),
@@ -680,21 +687,14 @@ export async function seed(tx: Tx, orgId: string, branchId: string | null): Prom
    * `technicians.user_id` — shows that user nothing. Saeed Al-Zahrani is the
    * design's own choice: he is the technician on the appointment board,
    * including the 9:00 Toyota Camry slot that is job A3F8B2C1. Inserted after
-   * the fixture rows so they still list first, and counted in
-   * SEED_COHERENCE_EXTRAS. */
+   * the design's four, the order `TECHNICIAN_FIXTURE` lists them in too. */
   const saeed = row({
     name: 'Saeed Al-Zahrani',
     specialty: 'General Service',
-    activeJobs: 1,
     rating: null,
     userId: SEED.techUserId,
   })
   await tx.insert(s.technicians).values(saeed)
-  await tx
-    .update(s.jobCards)
-    .set({ assignedTechId: saeed.id })
-    .where(sql`${s.jobCards.code} = ${SEED.assignedJobCode} and ${s.jobCards.orgId} = ${orgId}`)
-
   /* F-030: seed the remaining unrostered technicians the appointment board
    * names (Majed Al-Otaibi, Yousef Al-Ghamdi), then set a real technician_id on
    * every appointment by joining on the display name — which now always
@@ -705,9 +705,21 @@ export async function seed(tx: Tx, orgId: string, branchId: string | null): Prom
   if (EXTRA_APPOINTMENT_TECHS.length > 0) {
     await tx.insert(s.technicians).values(
       EXTRA_APPOINTMENT_TECHS.map((name) =>
-        row({ name, specialty: 'General Service', activeJobs: 0, rating: null }),
+        row({ name, specialty: 'General Service', rating: null }),
       ),
     )
+  }
+  for (const [code, name] of Object.entries(JOB_TECHNICIANS)) {
+    await tx.execute(sql`
+      update job_cards j
+      set assigned_tech_id = t.id
+      from technicians t
+      where j.org_id = ${orgId}
+        and j.code = ${code}
+        and t.org_id = ${orgId}
+        and t.deleted_at is null
+        and t.name = ${name}
+    `)
   }
   await tx.execute(sql`
     update appointments a
@@ -1349,7 +1361,7 @@ export async function seed(tx: Tx, orgId: string, branchId: string | null): Prom
    * record them, because they are counted from the enrolments below.
    *
    * These rows must stay identical, and in this order, to
-   * `TRAINING_COURSE_FIXTURE` in `app/src/data/repository.ts`: the app ships the
+   * `TRAINING_COURSE_FIXTURE` in `app/src/data/repository/mock.ts`: the app ships the
    * same eight courses as its no-API fixture, because Golden Path 14 asserts the
    * catalogue contains `Workplace Safety Essentials` in a build with no API.
    * `tests/seed-fidelity.test.ts` and `tests/repository-swap.test.ts` compare the
@@ -2313,6 +2325,19 @@ export async function seed(tx: Tx, orgId: string, branchId: string | null): Prom
     }),
   ])
   /* ── end pack U ── */
+
+  /* Customer spend is kept from invoices by triggers (drizzle/0184), so every
+   * paid invoice seeded above has already been added on top of the figure the
+   * customer row was inserted with. The design's figure is the customer's
+   * whole history, most of it older than the handful of invoices seeded here,
+   * so it is restored as that customer's opening spend once the invoices are
+   * in. From here on the triggers add each new payment to it. */
+  for (const customer of customerRows) {
+    await tx
+      .update(s.customers)
+      .set({ totalSpentHalalas: customer.totalSpentHalalas })
+      .where(eq(s.customers.id, customer.id))
+  }
 }
 
 /** Creates the tenants, their branches and users, then fills the primary one

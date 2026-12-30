@@ -22,7 +22,7 @@ Markers: **[H]** is a human action or sign-off that only the owner, or someone t
 | API | `server/` | **[D] OA-14** — host and region not chosen | `npm start` = `tsx src/index.ts` from `server/` (there is no `build` script; `RUNBOOK_INDEX.md` §5) | The previous commit (§9.2) |
 | Database | `server/drizzle/` (64 forward-only migrations at the 2026-10-03 drill) | **[D] OA-14** — PostgreSQL 16 (CI and the drill run 16; the client tools must match the major version) | `npm run db:migrate:deploy` (§6, step 9) | Restore the pre-migrate backup (§9.3) |
 | Uploaded files | `MEDIA_STORAGE_DIR`, `DOCUMENT_STORAGE_DIR`, or S3 with `STORAGE_DRIVER=s3` | Persistent volume or an in-region S3-compatible bucket — **[D] OA-22** | Configuration only | Not rolled back; files are additive |
-| ZATCA retry drain | `server/scripts/zatca-drain.ts` | Cron on the API host | `npm run zatca:drain` every 5 minutes (the script header) | Disable the cron entry |
+| ZATCA retry drain | `server/src/jobs/zatca-drain.ts` | The API process itself, every 5 minutes, when ZATCA is configured | With the API. `npm run zatca:drain` (`server/scripts/zatca-drain.ts`) runs the same pass by hand | With the API |
 | Mobile apps | `app/android`, `app/ios` | App stores — **[H]** release | `.github/workflows/mobile.yml` (`MOBILE_BUILDS.md`) | Store-side; **not part of this cutover** |
 | Company site | `site/` | Hostinger | `.github/workflows/deploy-hostinger.yml` | Not part of this cutover |
 
@@ -220,7 +220,7 @@ Run from a shell on the API host, with the production environment loaded from th
 
 ### 6.3 Stop writers (only on a re-deploy; skip on the first go-live)
 
-7. Stop the API process (SIGTERM). `server/src/index.ts` closes Fastify and the pool before exiting. Disable the `zatca:drain` cron entry.
+7. Stop the API process (SIGTERM). `server/src/index.ts` closes Fastify and the pool before exiting. The ZATCA queue worker stops with it.
 8. Confirm `/ready` no longer answers from this instance, and that no API sessions remain (`select count(*) from pg_stat_activity where usename = '<app role>'`).
 
 ### 6.4 Migrate on deploy (Batch 3 O)
@@ -275,7 +275,7 @@ Every provider defaults to `unconfigured`, which answers 503 `external_dependenc
 
     | Provider | Selector | Keys | Go-live steps |
     | --- | --- | --- | --- |
-    | Card payments (Moyasar) | `PAYMENT_GATEWAY=moyasar` | `MOYASAR_SECRET_KEY`, `MOYASAR_PUBLISHABLE_KEY`, `MOYASAR_WEBHOOK_SECRET`, `PAYMENT_CALLBACK_URL` | `PROVIDERS.md` §3.3 (webhook `https://<api-host>/api/v1/webhooks/payments/moyasar`) |
+    | Card payments (Moyasar) | `PAYMENT_GATEWAY=moyasar` | `PAYMENT_CALLBACK_URL`, `AUTH_ENCRYPTION_KEY`; each workshop's keys are entered in the Integration Center | `PROVIDERS.md` §3.3 |
     | SMS and WhatsApp (Unifonic) | `MESSAGING_TRANSPORT=unifonic` | `MESSAGING_PROVIDER_URL`, `MESSAGING_PROVIDER_TOKEN`, `MESSAGING_SENDER_ID`, `MESSAGING_WEBHOOK_SECRET` (plus the `WHATSAPP_*` keys if used) | `PROVIDERS.md` §4.3 |
     | One-time codes | `OTP_TRANSPORT=live` | The messaging keys (phone) and/or the SMTP keys (email) | `PROVIDERS.md` §4 |
     | Email | `EMAIL_TRANSPORT=smtp` | `SMTP_HOST`, `EMAIL_FROM`, `APP_PUBLIC_URL` (plus `SMTP_USER`/`SMTP_PASSWORD`) | `PROVIDERS.md` §5.1 |
@@ -289,13 +289,9 @@ Every provider defaults to `unconfigured`, which answers 503 `external_dependenc
 15. **ZATCA**, per P-16:
     - `off`: nothing to do. Invoices issue with the Phase-1 QR, exactly as in the rehearsal.
     - `production`: set `ZATCA_MODE=production` and `ZATCA_KEY_ENCRYPTION_KEY`, restart, and confirm that `GET /api/v1/zatca/status` shows the mode and no missing configuration. **No organization signs anything until its admin completes onboarding** (P-17) through `POST /zatca/onboarding/csr` → `compliance-csid { otp }` → `compliance-checks` → `production-csid`. The Fatoora OTP is entered by each organization's admin **[H]**. Until then that organization keeps issuing Phase-1 invoices.
-16. If `ZATCA_MODE` is not `off`, install the drain cron. The script header recommends every 5 minutes against the 24-hour reporting window:
+16. If `ZATCA_MODE` is not `off`, there is no cron entry to install: the API drains the submission queue itself, ten seconds after start and then every five minutes (`server/src/jobs/zatca-drain.ts`), against the 24-hour reporting window. Check that the log does not say `zatca drain not started`, and that the A-13 log alert exists ([`ON_CALL.md`](ON_CALL.md) §5).
 
-    ```cron
-    */5 * * * * cd /srv/salis/server && npm run zatca:drain >> /var/log/salis/zatca-drain.log 2>&1
-    ```
-
-    `zatca:drain` exits 0 with `ZATCA_MODE is off; nothing to drain.` when ZATCA is off. It exits 1 when ZATCA is misconfigured, or when any organization failed. A non-zero exit is an alert ([`ON_CALL.md`](ON_CALL.md) §5).
+    To run a pass by hand: `cd server && npm run zatca:drain`. It exits 0 with `ZATCA_MODE is off; nothing to drain.` when ZATCA is off, and 1 when ZATCA is misconfigured or any organization failed. Remove a `zatca:drain` cron entry left from an earlier version; running both is harmless, because each row is claimed before it is sent.
 
 ### 6.7 Web app
 
@@ -319,7 +315,7 @@ Every provider defaults to `unconfigured`, which answers 503 `external_dependenc
 
 19. Run every smoke check in §8. All must pass, or the incident commander must record why a failing one is acceptable.
 20. **[H]** The incident commander declares the service live in the cutover log, the owner confirms, and comms notice 4 goes out (§10.2).
-21. Start hyper-care (§11). Re-enable the `zatca:drain` cron if it was disabled in step 7.
+21. Start hyper-care (§11).
 
 ---
 
@@ -409,7 +405,7 @@ This is safe only when the previous code works against the current schema. Migra
 There are **no down migrations**. Every file in `server/drizzle/` is forward-only, so a bad migration is recovered by restoring the pre-migration backup that step 9 took (`BACKUP_RESTORE_DRILL.md` §8). It is the same mechanism the restore drill proves on every run.
 
 1. **[H]** The owner approves. **Every write accepted between the backup and now is lost**: invoices, payments, ZATCA submissions. A forward fix is often cheaper. If any invoice was issued or cleared with ZATCA after the backup, a restore rewinds the ICV/PIH chain that ZATCA has already seen. Do not restore past a ZATCA-cleared document without the tax adviser **[H]**.
-2. Stop the API and disable the `zatca:drain` cron, so that nothing writes.
+2. Stop the API, so that nothing writes. Its ZATCA queue worker stops with it.
 3. Restore **into a recreated database**, as the owner, with the matching client (`PG_BIN` at major 16; the script family refuses skew, and a newer `pg_dump` output may not load into an older server). Connection parameters come from `PGHOST`, `PGUSER`, `PGPASSWORD` and so on, never from flags. Do **not** use `pg_restore --clean` over the live database: a `--clean` restore drops only what the dump knows, so objects the failed release *added* (0138's foreign keys, for example) survive it and then block the very drops the restore depends on — the 2026-10-27 deploy rehearsal failed exactly there. Drop and recreate the database first (terminating connections), then restore into the empty database:
 
    ```bash
@@ -498,7 +494,7 @@ Hyper-care is a heightened watch with a named owner every hour, a lower threshol
 | Latency | `histogram_quantile(0.95, sum by (le, route) (rate(http_request_duration_seconds_bucket[1h])))`, top 10 routes | Worse than the `LOAD_TEST.json` baseline for the same route |
 | Restarts | `changes(process_start_time_seconds[24h])` | Any restart not explained by a deploy |
 | Memory and event loop | `process_resident_memory_bytes`, `nodejs_heap_size_used_bytes`, `nodejs_eventloop_lag_seconds{quantile="0.99"}` | A steady climb, which suggests a leak (the lag gauge is a since-start percentile, so read its trend, not a spike) |
-| ZATCA queue | `GET /api/v1/zatca/status` → `queue` per organization, and the `zatca-drain.log` tail (`… submission(s) left for retry; … org(s) failed`) | Any `pending` row near its `deadline_at`, or any `org(s) failed` above 0 |
+| ZATCA queue | `GET /api/v1/zatca/status` → `queue` per organization, and the API log's `zatca drain pass` lines (`settled`, `retried`, `failures`) | Any `pending` row near its `deadline_at`, or any `failures` above 0 |
 | Gateway money | `gateway_payments` rows still `initiated` after 1 hour; `gateway_refunds` rows in `processing` (never auto-retried, per `PROVIDERS.md` §3.1); `unapplied` captures | Any. Reconcile against the Moyasar dashboard |
 | Messaging | Delivery failures in the message ledger; OTP 503s | A provider failure. See ON_CALL playbook 7.4 |
 | Auth | 4xx rate on `route="/api/v1/auth/login"`, plus lockout complaints | ON_CALL playbook 7.5 |
@@ -516,7 +512,7 @@ Hyper-care is a heightened watch with a named owner every hour, a lower threshol
 
 1. No open P0 or P1 in `DEFECTS.json`, and none opened in the last 72 hours.
 2. Seven consecutive days with the 5xx ratio and p95 inside the [`ON_CALL.md`](ON_CALL.md) thresholds, apart from explained, closed incidents.
-3. No ZATCA submission passed its `deadline_at` while `pending`, and the drain has exited 0 for 72 hours (when `ZATCA_MODE` is not `off`).
+3. No ZATCA submission passed its `deadline_at` while `pending`, and the API has logged no failed drain for 72 hours (when `ZATCA_MODE` is not `off`).
 4. Gateway reconciliation is clean: no unexplained `initiated`, `processing` or `unapplied` rows.
 5. A restore drill against the **production** database, recorded in `project-control/BACKUP_RESTORE_DRILL.json` (`source` = production, `passed: true`), and the scheduled backup proven by one restore (E-05).
 6. Every incident in the week has a post-incident review ([`ON_CALL.md`](ON_CALL.md) §8) with actions in DEFECTS or the backlog.

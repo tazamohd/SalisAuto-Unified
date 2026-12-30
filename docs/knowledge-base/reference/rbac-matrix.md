@@ -84,7 +84,7 @@ Fields hidden from specific roles. The `ReadField` component renders redacted va
 
 | # | Field | Hidden From | Module Context |
 |---|-------|-------------|----------------|
-| 1 | Employee salary (`salary_halalas`) | All roles except Owner, Super Admin, HR Manager | `hr` |
+| 1 | Employee salary (`salary_halalas`) | All roles except Owner, Super Admin, HR Manager, Accountant | `hr` |
 | 2 | Part cost price (`cost_halalas`) | Technician, QC Inspector, Receptionist, Call Center, Customer | `inventory` |
 | 3 | Profit margin (derived from cost vs. price) | Same as cost price | `inventory` / `reports` |
 | 4 | Branch P&L details | Roles without `execreports` access | `execreports` |

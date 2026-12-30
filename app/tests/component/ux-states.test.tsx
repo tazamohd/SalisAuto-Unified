@@ -45,6 +45,10 @@ vi.mock('@/data/useCollection', async (importOriginal) => {
       const o = overrides.get(key)
       return o ? fake(o, false) : (actual.useCollection as (...a: unknown[]) => unknown)(key, query, opts)
     },
+    useWholeCollection: (key: string, query?: unknown, opts?: unknown) => {
+      const o = overrides.get(key)
+      return o ? fake(o, false) : (actual.useWholeCollection as (...a: unknown[]) => unknown)(key, query, opts)
+    },
     usePagedCollection: (key: string, query?: unknown, opts?: unknown) => {
       const o = overrides.get(key)
       return o ? fake(o, true) : (actual.usePagedCollection as (...a: unknown[]) => unknown)(key, query, opts)
@@ -195,8 +199,19 @@ describe('empty states — a read that answered with nothing says so', () => {
     expect(await screen.findByText('Nothing to report on yet')).toBeInTheDocument()
   })
 
+  it('Services & prices', async () => {
+    emptying('serviceCatalog')
+    renderScreen(await load('@/screens/workshop/BookingServices', 'BookingServices'), { role: 'manager' })
+    expect(await screen.findByText('No services yet')).toBeInTheDocument()
+  })
+
   it('Customer Portal booking: no bookable services', async () => {
-    emptying('services')
+    /* The booking screen asks its own API, which reads the catalogue directly. */
+    const { repository } = await import('@/data/repository')
+    vi.spyOn(repository.serviceCatalog, 'list').mockResolvedValueOnce({
+      rows: [],
+      page: { page: 1, pageSize: 25, total: 0, totalPages: 0 },
+    })
     renderScreen(await load('@/screens/portals/CustomerPortalBooking', 'CustomerPortalBooking'), { role: 'customer' })
     expect(await screen.findByText('No services to book')).toBeInTheDocument()
   })

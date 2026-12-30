@@ -2,7 +2,7 @@
  *
  *  Two shapes produce endpoints and both are covered:
  *
- *  1. `server/src/registry.ts` describes each collection once, and
+ *  1. `server/src/registry/` describes each collection once, and
  *     `routes/collections.ts` generates eight uniform routes per collection
  *     (list, export, detail, create, update, delete, bulk-update,
  *     bulk-delete), gated by the collection's permission module. A
@@ -41,13 +41,19 @@ function blankComments(source) {
  *  complete. An endpoint missing from the catalogue is worse than one
  *  documented badly: nothing in the output suggests there is anything to
  *  look for. */
-function handlerBodies(source) {
+function handlerBodies(source, abs = null) {
   const marks = [
     ...source.matchAll(
       /\n\s*app\.(get|post|patch|put|delete)(?:<[^<>]*(?:<[^<>]*>[^<>]*)*>)?\(\s*(?:([`'"])((?:[^`'"\\]|\\.)*)\2|(\w+)\s*,)/g,
     ),
   ]
-  const helpers = localFunctions(source)
+  /* A route file may wrap a service function under the same name (a thin
+   * adapter that presents the result); both bodies are read, so the guards
+   * the service states still count. */
+  const helpers = moduleServiceFunctions(source, abs)
+  for (const [name, body] of localFunctions(source)) {
+    helpers.set(name, helpers.has(name) ? `${body}\n${helpers.get(name)}` : body)
+  }
   const out = marks.map((m, i) => {
     // The handler ends at the `)` closing its `app.verb(` call. Slicing to the
     // next registration instead credited a helper declared between two
@@ -93,6 +99,32 @@ function handlerBodies(source) {
       }
       continue
     }
+    /* The same loop over an object's keys rather than an array's elements —
+     * `for (const kind of Object.keys(KINDS) as DiagnosticKind[])` in
+     * diagnostics.ts, five creates written once. The keys are the path
+     * segments, so the object literal's own top-level names expand it.
+     *
+     * Scanned back to the nearest such loop rather than through the 300-char
+     * window above: in diagnostics.ts a comment and two `const` lines sit
+     * between the `for` and the `app.post`, which is already past 300, and a
+     * window wide enough for that file is only a guess about the next one.
+     * The loop variable still has to be this path's placeholder, which is
+     * what actually ties the two together. */
+    const keyLoops = [
+      ...source
+        .slice(0, at)
+        .matchAll(new RegExp(String.raw`for\s*\(\s*const\s+(\w+)\s+of\s*Object\.keys\(\s*(\w+)\s*\)`, 'g')),
+    ]
+    const keyLoop = keyLoops.length ? keyLoops[keyLoops.length - 1] : null
+    if (keyLoop && keyLoop[1] === hole[1]) {
+      const keys = objectLiteralKeys(source, keyLoop[2])
+      if (keys.length) {
+        for (const value of keys) {
+          expanded.push({ ...item, rawPath: item.rawPath.replace(`\${${hole[1]}}`, value) })
+        }
+        continue
+      }
+    }
     // Call-site expansion: the enclosing helper's name, then its call sites.
     const enclosing = [...source.slice(0, at).matchAll(/\n\s*(?:async\s+)?function\s+(\w+)\s*\(|\n\s*const\s+(\w+)\s*(?::[^=\n]+)?=\s*(?:async\s+)?\(/g)].pop()
     const helperName = enclosing ? (enclosing[1] ?? enclosing[2]) : null
@@ -108,6 +140,28 @@ function handlerBodies(source) {
     expanded.push(item)
   }
   return expanded
+}
+
+/** The functions of the module services a route file imports
+ *  (`../modules/<domain>/<domain>.service`). A route that follows the layer
+ *  rule calls its service for the audited, transactional work, so a handler's
+ *  guards are read through those calls as well as its own text — otherwise
+ *  moving `writeAudit` into a service would make the catalogue say the
+ *  endpoint is not audited. On a name clash both bodies are read. */
+function moduleServiceFunctions(source, abs) {
+  const out = new Map()
+  if (!abs) return out
+  for (const m of source.matchAll(/from\s+'(\.{1,2}\/(?:[\w.-]+\/)*modules\/[\w.-]+\/[\w.-]+\.service)'/g)) {
+    const target = join(dirname(abs), `${m[1]}.ts`)
+    let text
+    try {
+      text = readFileSync(target, 'utf8')
+    } catch {
+      continue
+    }
+    for (const [name, body] of localFunctions(blankComments(text))) out.set(name, body)
+  }
+  return out
 }
 
 /** Index of the bracket closing the one at `open`, skipping string and
@@ -130,6 +184,53 @@ function balancedEnd(source, open, o, c) {
   return -1
 }
 
+/** The top-level keys of `const <name> = { … }` declared in this file, in
+ *  source order; `[]` when there is no such declaration or it does not
+ *  balance. Only depth-0 names count, so a nested `collection:` or a method
+ *  shorthand inside one of the values is not mistaken for a key of its own.
+ *
+ *  Used to expand a route registered in a loop over `Object.keys(...)`. */
+function objectLiteralKeys(source, name) {
+  const decl = new RegExp(String.raw`\bconst\s+${name}\s*(?::[^=\n]+)?=\s*\{`).exec(source)
+  if (!decl) return []
+  const open = source.indexOf('{', decl.index)
+  const close = balancedEnd(source, open, '{', '}')
+  if (close === -1) return []
+  const body = source.slice(open + 1, close)
+  const keys = []
+  let depth = 0
+  let quote = null
+  for (let i = 0; i < body.length; i++) {
+    const ch = body[i]
+    if (quote) {
+      if (ch === '\\') i++
+      else if (ch === quote) quote = null
+      continue
+    }
+    if (ch === "'" || ch === '"' || ch === '`') {
+      quote = ch
+      continue
+    }
+    if (ch === '{' || ch === '[' || ch === '(') {
+      depth++
+      continue
+    }
+    if (ch === '}' || ch === ']' || ch === ')') {
+      depth--
+      continue
+    }
+    if (depth !== 0) continue
+    /* A key only starts a token: after the opening brace, a comma or
+     * whitespace — never mid-identifier. */
+    if (i > 0 && !/[\s,]/.test(body[i - 1])) continue
+    const key = /^(?:async\s+)?(?:'([^']+)'|([A-Za-z_$][\w$]*))\s*[:(]/.exec(body.slice(i))
+    if (!key) continue
+    keys.push(key[1] ?? key[2])
+    i += key[0].length - 1
+  }
+  return keys
+}
+
 /** The functions a route file declares for its handlers to call —
  *  `function x(`, `async function x(` and `const x = (async) (…) =>` — each
  *  with its full text, so a guard a helper states is credited to the handlers
@@ -145,7 +246,7 @@ function localFunctions(source) {
     const tail = source.slice(paramsEnd + 1)
     // `const x = (a + b)` is an expression, not a function.
     if (isConst && !/^\s*(?::[^=\n{]+)?=>/.test(tail)) continue
-    const brace = source.indexOf('{', paramsEnd)
+    const brace = bodyBrace(source, paramsEnd)
     // An arrow without a block body (`const x = () => y`) ends at its line.
     const arrowExpr = isConst && /^\s*(?::[^=\n{]+)?=>\s*[^{\s]/.test(tail)
     const end = arrowExpr || brace === -1 ? source.indexOf('\n', paramsEnd) : balancedEnd(source, brace, '{', '}')
@@ -153,6 +254,29 @@ function localFunctions(source) {
     helpers.set(m[1], source.slice(m.index, end + 1))
   }
   return helpers
+}
+
+/** Index of the `{` opening a function body whose parameter list closes at
+ *  `paramsEnd`, stepping over a return-type annotation — `Promise<{ a: B }>`
+ *  or `{ a: B }` — whose braces are part of the type, not the body. */
+function bodyBrace(source, paramsEnd) {
+  let i = paramsEnd + 1
+  while (/\s/.test(source[i] ?? '')) i++
+  if (source[i] !== ':') return source.indexOf('{', paramsEnd)
+  let depth = 0
+  let prev = ':'
+  for (i++; i < source.length; i++) {
+    const ch = source[i]
+    if (/\s/.test(ch)) continue
+    if (depth === 0 && ch === '{' && !':<|&,('.includes(prev)) return i
+    // `): T => {` — the arrow ends the type; its body brace follows.
+    if (depth === 0 && ch === '=' && source[i + 1] === '>') return source.indexOf('{', i)
+    if (depth === 0 && (ch === '=' || ch === ';')) return -1
+    if ('<{(['.includes(ch)) depth++
+    else if ('>})]'.includes(ch)) depth--
+    prev = ch
+  }
+  return -1
 }
 
 /** Bodies of the local helpers `text` calls, followed transitively. */
@@ -540,23 +664,59 @@ function contractsIn(text, owners) {
   return [...refs].sort()
 }
 
-/** `server/src/registry.ts` parsed for the fields the API contract needs.
+/** The domain files under `server/src/registry/domains/`, in the order their
+ *  collections are documented.
  *
- *  The registry is split: `registry.ts` holds the main `COLLECTIONS` array and
- *  spreads in siblings (`registry-workshop-ops.ts`, committed in the "eleven
- *  workshop features" wave), which define their collections with the same
- *  local `define({...})` shape. Reading only the main file under-documented
- *  every sibling collection — the runtime-parity test caught the omissions —
- *  so every `registry-*.ts` beside the main one is read too. */
+ *  `registry/collections.ts` builds `COLLECTIONS` by spreading one array per
+ *  domain file (`...WORKSHOP_COLLECTIONS`), each imported from
+ *  `./domains/<file>`. That spread order is the runtime order, and a new domain
+ *  file is picked up from its spread; a domain file nothing spreads is still
+ *  read, last, so a collection is never silently undocumented.
+ *
+ *  One exception keeps the documented order where it was before the registry
+ *  became a folder: `fuel`, `payments` and `workshop-ops` were then sibling
+ *  `registry-*.ts` files, read alphabetically ahead of `registry.ts` itself, so
+ *  their collections come first in `API_REGISTRY.json`. They still do. */
+const REGISTRY_FORMER_SIBLINGS = ['fuel.ts', 'payments.ts', 'workshop-ops.ts']
+
+function registryDomainFiles() {
+  const domainsDir = join(P.registryDir, 'domains')
+  const present = sortedNames(domainsDir).filter((f) => f.endsWith('.ts'))
+  const assembly = blankComments(readFileSync(join(P.registryDir, 'collections.ts'), 'utf8'))
+  const fileOf = new Map()
+  for (const m of assembly.matchAll(/import\s*\{([^}]*)\}\s*from\s*'\.\/domains\/([\w-]+)'/g)) {
+    for (const name of m[1].split(',').map((x) => x.replace(/^\s*type\s+/, '').trim()).filter(Boolean)) {
+      fileOf.set(name, `${m[2]}.ts`)
+    }
+  }
+  const body = assembly.slice(assembly.indexOf('export const COLLECTIONS'))
+  const spread = []
+  for (const m of body.matchAll(/\.\.\.(\w+)/g)) {
+    const file = fileOf.get(m[1])
+    if (!file) {
+      throw new Error(
+        `extract-api: registry/collections.ts spreads ${m[1]}, which is not imported from ./domains/. ` +
+          'Import each domain array from its own file so the docs can find its collections.',
+      )
+    }
+    if (!spread.includes(file)) spread.push(file)
+  }
+  const ordered = [
+    ...REGISTRY_FORMER_SIBLINGS.filter((f) => present.includes(f)),
+    ...spread.filter((f) => !REGISTRY_FORMER_SIBLINGS.includes(f)),
+  ]
+  return [...ordered, ...present.filter((f) => !ordered.includes(f))].map((f) => join(domainsDir, f))
+}
+
+/** `server/src/registry/domains/*.ts` parsed for the fields the API contract
+ *  needs. Every domain file defines its collections with the same
+ *  `define({...})` shape (from `registry/types.ts`); the order the files are
+ *  read in is `registryDomainFiles`'. */
 export function extractCollections() {
-  const main = dirname(P.collections)
-  const files = sortedNames(main)
-    .filter((f) => /^registry.*\.ts$/.test(f))
-    .sort()
   const collections = []
   const owners = contractOwners()
-  for (const file of files) {
-    const source = blankComments(readFileSync(join(main, file), 'utf8'))
+  for (const file of registryDomainFiles()) {
+    const source = blankComments(readFileSync(file, 'utf8'))
     for (const m of source.matchAll(/define\(\{([\s\S]*?)\n  \}\)/g)) {
       const body = m[1]
       const str = (field) => {
@@ -676,6 +836,24 @@ export function publicAuthSurface() {
   return { paths: new Set(paths), prefixes }
 }
 
+/** Collections whose create is owned by a bespoke router: `BESPOKE_CREATE` in
+ *  `routes/collections.ts`. Read from the source that enforces it, so adding a
+ *  key there drops the generated create here without a second edit — the
+ *  bespoke route file documents its own `POST`, and a transcribed copy would
+ *  double-count it. Fails loudly if the constant moves or changes shape. */
+function bespokeCreateKeys() {
+  const source = blankComments(readFileSync(join(P.routesDir, 'collections.ts'), 'utf8'))
+  const m = source.match(/const BESPOKE_CREATE[^=]*=\s*new Set\(\[([\s\S]*?)\]\)/)
+  if (!m) {
+    throw new Error(
+      'extract-api: could not read BESPOKE_CREATE from server/src/routes/collections.ts. ' +
+        'The bespoke-create list moved or changed shape; fix bespokeCreateKeys() before regenerating, ' +
+        'or the catalogue will double-count every create a bespoke router owns.',
+    )
+  }
+  return new Set([...m[1].matchAll(/'([^']+)'/g)].map((x) => x[1]))
+}
+
 export function extractApi(collections) {
   const endpoints = []
   const publicSurface = publicAuthSurface()
@@ -683,6 +861,7 @@ export function extractApi(collections) {
 
   // 1 — generated collection routes.
   const shapes = genericRouteShapes()
+  const bespokeCreate = bespokeCreateKeys()
   for (const collection of collections) {
     if (collection.bespoke) continue
     for (const shape of shapes) {
@@ -690,6 +869,8 @@ export function extractApi(collections) {
       if (isWrite && !collection.writable) continue
       const isDelete = shape.method === 'DELETE' || shape.suffix.includes('bulk-delete')
       if (isDelete && !collection.deletable) continue
+      /* The uniform create, where a bespoke router owns it instead. */
+      if (shape.method === 'POST' && shape.suffix === '' && bespokeCreate.has(collection.key)) continue
       endpoints.push({
         id: `API-${collection.key}-${shape.method}${shape.suffix.replace(/[^a-z-]/gi, '') || '-list'}`.toUpperCase(),
         method: shape.method,
@@ -748,7 +929,7 @@ export function extractApi(collections) {
     const constants = moduleConstants(source)
     const { resolved: wrappers, unresolved } = guardWrappers(source, constants)
     const personas = personaConstants(source)
-    for (const h of handlerBodies(source)) {
+    for (const h of handlerBodies(source, abs)) {
       if (h.rawPath.includes('${')) {
         // `routes/history.ts` generates `/<collection>/:id/history` for the
         // collections its `registerOne(app, deps, '<key>', …)` calls name —
@@ -784,7 +965,21 @@ export function extractApi(collections) {
 function explicitEndpoint(h, path, file, domainHint, collections, constants, publicSurface, contracts, wrappers = new Map(), unresolvedWrappers = new Set(), personas = new Map()) {
   const found = guardsIn(h.body, constants, wrappers, unresolvedWrappers, personas, h.own)
   const isProbe = path === '/health' || path === '/ready'
-  const isAuth = file.includes('auth/routes.ts')
+  /* The identity plane. Two boundaries name it, and both are needed:
+   *
+   *   - the auth directory — `server/src/auth/` — where sign-in, the second
+   *     factor, passkeys and SSO live. `routes.ts` is one file of it;
+   *     `factor-routes.ts` is the other, and it holds every route the
+   *     directory's own name would have missed.
+   *   - the `/auth/` path namespace — which catches the one identity route
+   *     outside that directory, `POST /auth/impersonation/end`
+   *     (`server/src/routes/platform-impersonation.ts`), the route that ends
+   *     the caller's own impersonation.
+   *
+   * Naming the namespace rather than a second hand-kept file list is what
+   * catches that one: a route added under `/auth/` is in the identity plane
+   * without anybody editing this file again. */
+  const isAuth = file.startsWith('server/src/auth/') || path.startsWith('/auth/')
   // Mirrors isPublicAuthPath (server/src/auth/routes.ts): the named paths plus
   // the social/invite prefixes, where something follows the prefix. The
   // prefix-matched routes carry a token in the URL — the person holding an
@@ -794,13 +989,18 @@ function explicitEndpoint(h, path, file, domainHint, collections, constants, pub
     isProbe ||
     publicSurface.paths.has(path) ||
     publicSurface.prefixes.some((prefix) => path.startsWith(prefix) && path.length > prefix.length)
-  /* Every non-public route in the auth plane acts on the caller's own session
-   * or account (profile, password, sessions, role switch, ending an
-   * impersonation one is inside of) — that is the gate, and it is stated by
-   * the file boundary rather than by a module grant. Recorded as a guard kind
-   * so the gap report classifies these as deliberate self-service instead of
-   * reading them as missing gates. */
-  if (isAuth && !isPublic) found.guards.push({ kind: 'self-service' })
+  /* Every non-public route in the identity plane that states no module grant
+   * acts on the caller's own session or account (profile, password, sessions,
+   * role switch, a second factor, a passkey, ending an impersonation one is
+   * inside of) — that is the gate, and it is stated by the plane rather than
+   * by a module grant. Recorded as a guard kind so the gap report classifies
+   * these as deliberate self-service instead of reading them as missing gates.
+   *
+   * A route that *does* state a grant is gated by that grant, not by the
+   * session it carries: the admin routes of the identity plane
+   * (`/admin/staff`, `/admin/sso`) say so, and calling them self-service
+   * would claim the opposite of what the code enforces. */
+  if (isAuth && !isPublic && !found.permissionModule) found.guards.push({ kind: 'self-service' })
   /* The domain is the capability key: it names exactly one module, because it
    * is both the key the capability map attributes an endpoint by and the name
    * of that endpoint's reference page. A dynamic guard — `(dynamic: …)`, the
@@ -808,7 +1008,8 @@ function explicitEndpoint(h, path, file, domainHint, collections, constants, pub
    * single module: `branded-documents` is gated by invoices, estimates or
    * job cards depending on the request's `kind`. It stays in
    * `permissionModule`, where the fact is accurate, and the domain falls
-   * back to the module that owns the path. */
+   * back to the plane that owns the path: the identity plane for `/auth/*`,
+   * otherwise the module that owns the path. */
   const statedModule = found.permissionModule
   const domain =
     domainHint ??

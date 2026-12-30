@@ -45,6 +45,16 @@ export function isJobStage(value: unknown): value is JobStage {
 export type JobRow = RowOf<'jobs'> & {
   stage?: string
   assignedTechId?: string | null
+  /** The technician's name, carried on the card by the API so a role that may
+   *  read the card but not the technician roster still sees who is on it.
+   *  Absent on a fixture row, which is why the roster read remains a fallback. */
+  assignedTechName?: string | null
+  /** The linked vehicle's plate. Null with no linked vehicle, absent on a
+   *  fixture row. */
+  plate?: string | null
+  /** The service bay the car is in now. Null in none, absent on a fixture row. */
+  bayName?: string | null
+  bayNameAr?: string | null
   /** The linked customer and vehicle records — null on a card opened with a
    *  name and label only, absent on a fixture row. */
   customerId?: string | null
@@ -56,6 +66,18 @@ export type JobRow = RowOf<'jobs'> & {
   vehicleModel?: string | null
   vehicleYear?: number | null
   odometerKm?: number | null
+  /** The check-in intake as the server returns it (0173). `fuelEighths` is in
+   *  eighths of a tank, `belongings` by the contract's stable keys, and a
+   *  null or an empty list means nothing was recorded — never a zero or an
+   *  empty reading standing in for "not read". Absent on a fixture row. */
+  complaint?: string | null
+  fuelEighths?: number | null
+  belongings?: string[]
+  addOnsAccepted?: string[]
+  reportedIssues?: string | null
+  /** When the customer was told the car will be ready, or null. A person's
+   *  promise, not the computed `etaAt` below. */
+  promisedAt?: string | null
   /** CC-08: the expected working time and the live finish estimate the
    *  job-timer routes keep. `etaAt` is an ISO instant or null; while
    *  `etaPaused` is true the work is paused and no estimate is given. */
@@ -107,19 +129,54 @@ export const STAGE_ROUTES: Readonly<Record<(typeof RAIL_STAGES)[number]['id'], s
   checkin: '/workshop-check-in',
   inspection: '/workshop-inspection',
   estimate: '/workshop-estimate',
-  repair: '/job-detail',
+  repair: '/job-card-detail',
   qc: '/workshop-qc',
   delivery: '/workshop-delivery',
 }
 
-export function railIndexForJob(job: { st?: string; stage?: string }): number {
-  /* A recorded stage is authoritative. Fixture and older rows carry only the
-   * board projection, so use its canonical stage rather than counting every
-   * such card at check-in. */
-  return isJobStage(job.stage)
-    ? railIndexFor(job.stage)
-    : railIndexFor(STAGE_FOR_STATUS[jobStatusFor(job).key])
+/** The registry screen each rail route opens: the name `canScreen` asks about. */
+export const STAGE_ROUTE_SCREENS: typeof STAGE_ROUTES = {
+  checkin: 'WorkshopCheckIn',
+  inspection: 'WorkshopInspection',
+  estimate: 'WorkshopEstimate',
+  repair: 'JobCardDetail',
+  qc: 'WorkshopQC',
+  delivery: 'WorkshopDelivery',
 }
+
+/* ── counting job cards: one rule for the dashboards, the role figures and
+ *    the job cards list (D2) ── */
+
+/** The stage a job card is counted at, or null for a cancelled one, which is
+ *  counted at none.
+ *
+ *  `GET /reports/workshop` `jobs.byStage` groups the live, uncancelled cards by
+ *  their recorded stage; this is the same rule on a row, so a count made here
+ *  and a count made there agree. Fixture and older rows carry no stage, so the
+ *  board status names one instead. */
+export function countedStageOf(job: { st?: string; stage?: string }): JobStage | null {
+  const status = jobStatusFor(job).key
+  if (status === 'cancelled') return null
+  return isJobStage(job.stage) ? job.stage : STAGE_FOR_STATUS[status]
+}
+
+/** A card is open until it is closed or cancelled. An invoiced card is still
+ *  open: it waits to be paid and handed over. */
+export function isOpenJob(job: { st?: string; stage?: string }): boolean {
+  const stage = countedStageOf(job)
+  return stage !== null && stage !== 'closed'
+}
+
+/** `isOpenJob` over the server's per-stage counts. */
+export function openJobTotal(byStage: readonly { stage: string; count: number }[]): number {
+  return byStage.reduce((sum, row) => (row.stage === 'closed' ? sum : sum + row.count), 0)
+}
+
+/** The stages that have a figure: the six on the rail, and beside them the
+ *  cards that are invoiced and wait to be closed. Each counts its own stage
+ *  only, so together they are every open card. Closed cards have none; the
+ *  Delivered status filter lists them. */
+export const COUNTED_STAGES = [...RAIL_STAGES, { id: 'invoiced', label: 'Invoiced, waiting to close' }] as const
 
 export function nextStageOf(stage: string | undefined): JobStage | undefined {
   const current = isJobStage(stage) ? stage : 'checkin'
@@ -223,6 +280,41 @@ export function jobStatusFor(job: { st?: string; stage?: string }): JobStatusSum
   return { key, label: boardStatusLabel(key) }
 }
 
+/** What a job card's main badge says (W4): the stage the card is at.
+ *
+ *  "In Progress" covers four stages, so a card that had waited weeks at the
+ *  estimate read the same as one being repaired. The list, the job card, the
+ *  dashboards and the technician's list all name the stage through this one
+ *  function. The board status stays what is stored and what `?status=`
+ *  filters on, because the reports use it.
+ *
+ *  A cancelled card stays Cancelled, whatever stage it was left at. A row that
+ *  records no stage (every fixture row) says its board status: naming a stage
+ *  the record does not hold would be a claim it does not make. The words are
+ *  the rail's own, so a badge and the tile that counts its card agree. */
+export function jobBadgeFor(job: { st?: string; stage?: string }): { key: JobStage | BoardStatus; label: string } {
+  if (job.st === 'cancelled' || !isJobStage(job.stage)) return jobStatusFor(job)
+  return { key: job.stage, label: STAGE_BADGE[job.stage] }
+}
+
+const STAGE_BADGE: Readonly<Record<JobStage, string>> = {
+  checkin: WORKSHOP_STAGES[0],
+  inspection: WORKSHOP_STAGES[1],
+  estimate: WORKSHOP_STAGES[2],
+  repair: WORKSHOP_STAGES[3],
+  qc: WORKSHOP_STAGES[4],
+  delivery: 'Ready for delivery',
+  invoiced: 'Invoiced',
+  closed: 'Closed',
+}
+
+/** Where a card sorts by its badge: the order the work moves in, with
+ *  cancelled cards last. */
+export function jobBadgeOrder(job: { st?: string; stage?: string }): number {
+  const stage = countedStageOf(job)
+  return stage === null ? JOB_STAGES.length : JOB_STAGES.indexOf(stage)
+}
+
 /** The label for a board status. */
 export function boardStatusLabel(status: BoardStatus): string {
   return BOARD_STATUSES.find((entry) => entry.id === status)?.label ?? status
@@ -256,30 +348,35 @@ export function jobStatusCounts(
  *  has no screen of its own on the staff side: the hand-over to quality control
  *  lives on the QC screen, which is where the estimate already sends the card.
  *  Invoiced and closed have no stage screen. */
-export const STAGE_SCREEN: Readonly<Record<JobStage, { route: string; action: string } | null>> = {
-  checkin: { route: '/workshop-check-in', action: 'Continue check-in' },
-  inspection: { route: '/workshop-inspection', action: 'Continue inspection' },
-  estimate: { route: '/workshop-estimate', action: 'Open the estimate' },
-  repair: { route: '/workshop-qc', action: 'Hand over to quality check' },
-  qc: { route: '/workshop-qc', action: 'Open quality check' },
-  delivery: { route: '/workshop-signature', action: 'Start the handover' },
+export const STAGE_SCREEN: Readonly<Record<JobStage, { route: string; screen: string; action: string } | null>> = {
+  checkin: { route: '/workshop-check-in', screen: 'WorkshopCheckIn', action: 'Continue check-in' },
+  inspection: { route: '/workshop-inspection', screen: 'WorkshopInspection', action: 'Continue inspection' },
+  estimate: { route: '/workshop-estimate', screen: 'WorkshopEstimate', action: 'Open the estimate' },
+  repair: { route: '/workshop-qc', screen: 'WorkshopQC', action: 'Hand over to quality check' },
+  qc: { route: '/workshop-qc', screen: 'WorkshopQC', action: 'Open quality check' },
+  delivery: { route: '/workshop-delivery', screen: 'WorkshopDelivery', action: 'Start the handover' },
   invoiced: null,
   closed: null,
 }
 
 /** The stage screen for a card, with the card's id on the link. A row with no
- *  stage reads as check-in, as it does on the rail. */
-export function stageScreenFor(job: { id: string; stage?: string }): { href: string; action: string } | null {
+ *  stage reads as check-in, as it does on the rail. Pass the session's
+ *  `canScreen` and a screen the role may not open answers null too, so no
+ *  button leads to a refusal. */
+export function stageScreenFor(
+  job: { id: string; stage?: string },
+  canScreen: (screen: string) => boolean = () => true
+): { href: string; action: string } | null {
   const stage: JobStage = isJobStage(job.stage) ? job.stage : 'checkin'
   const screen = STAGE_SCREEN[stage]
-  return screen ? { href: `${screen.route}?id=${encodeURIComponent(job.id)}`, action: screen.action } : null
+  return screen && canScreen(screen.screen) ? { href: `${screen.route}?id=${encodeURIComponent(job.id)}`, action: screen.action } : null
 }
 
 /** The audit verbs a job card's trail carries, as people say them. An action
  *  not listed shows as the server names it.
  *
  *  Here rather than in one screen because two screens render the same trail —
- *  `JobDetail`'s activity list and `JobCardDetail`'s activity timeline — and
+ *  `JobCardDetail`'s activity timeline — and
  *  the same audit row must not read as two different events depending on which
  *  one you opened. */
 export const AUDIT_ACTION: Readonly<Record<string, string>> = {
@@ -287,4 +384,9 @@ export const AUDIT_ACTION: Readonly<Record<string, string>> = {
   update: 'Job card edited',
   transition: 'Stage changed',
   assign: 'Technician assigned',
+  escalate: 'Flagged as stuck',
+  cancel: 'Job card cancelled',
+  override: 'Stage gate overridden',
+  approve: 'Approved',
+  reject: 'Rejected',
 }

@@ -1,6 +1,6 @@
 import { lazy, Suspense } from 'react'
 import { Route } from 'react-router'
-import { CustomerAppShell } from '@/components/shell/CustomerAppShell'
+import { CustomerAppShell } from '@/components/shell/LazyCustomerAppShell'
 import { RouteLoader } from '@/components/shell/RouteLoader'
 import type { ScreenEntry, Shell } from '@/screens/registry'
 import { RequireAccess } from './RequireAccess'

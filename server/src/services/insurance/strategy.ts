@@ -9,7 +9,7 @@
  *    policyholder's B2C deductible invoice (`insuranceInvoiceSplit`). Rework
  *    is never billed to either.
  *  - An insurer version never approves itself. */
-import { and, eq, isNull } from 'drizzle-orm'
+import { and, asc, eq, isNull, sql } from 'drizzle-orm'
 import { INSURANCE_FLOW_MESSAGES, type GateCheck, type InvoiceDraft } from '@salis/contract'
 import { insuranceInvoiceSplit, insuranceRepairChecks } from '@salis/contract/rules'
 import { insuranceClaims } from '../../db/schema'
@@ -26,6 +26,9 @@ export async function claimOfJob(tx: Tx, jobCardId: string, forUpdate = false): 
     .select()
     .from(insuranceClaims)
     .where(and(eq(insuranceClaims.jobCardId, jobCardId), isNull(insuranceClaims.deletedAt)))
+    /* The payer's claim before any other linked to the card: the claims
+     * screen may link several, and only this one decides the repair. */
+    .orderBy(sql`${insuranceClaims.payerPartnerId} is null`, asc(insuranceClaims.createdAt), asc(insuranceClaims.id))
     .limit(1)
   const [row] = forUpdate ? await q.for('update') : await q
   return row ?? null
@@ -78,6 +81,8 @@ export const insurancePayerStrategy: PayerStrategy = {
       drafts.push({
         kind: 'b2c',
         payerPartnerId: null,
+        /* Beside the insurer's invoice for the same card, never instead of one. */
+        ...(split.insurer ? { share: 'deductible' as const } : {}),
         lines: [
           {
             description: `Deductible — insurance claim ${claim.claimNumber}`,

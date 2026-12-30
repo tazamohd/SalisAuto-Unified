@@ -18,7 +18,7 @@ import { Icon } from './Icon'
  *  Flat: no gradient, no shadow, no lift. Hover and press change brightness
  *  only; transitions touch colour, background, border and filter, never
  *  layout. */
-export type ButtonVariant = 'primary' | 'secondary' | 'outline' | 'subtle' | 'ghost' | 'destructive'
+export type ButtonVariant = 'primary' | 'blue' | 'secondary' | 'outline' | 'subtle' | 'ghost' | 'destructive'
 export type ButtonSize = 'sm' | 'md' | 'lg'
 
 /** Brightness on hover/press: darker on light surfaces, lighter on dark. */
@@ -31,6 +31,9 @@ const SECONDARY =
 
 const VARIANTS: Record<ButtonVariant, string> = {
   primary: `border-none bg-salis-orange text-on-orange ${FILLED_FEEDBACK} disabled:bg-chip`,
+  /** Solid brand blue, for an action that sits beside the view's one
+   *  orange (a card's confirm under a Book bar). */
+  blue: `border-none bg-salis-blue text-white ${FILLED_FEEDBACK} disabled:bg-chip`,
   secondary: SECONDARY,
   outline: SECONDARY,
   subtle: SECONDARY,
@@ -45,6 +48,7 @@ const VARIANTS: Record<ButtonVariant, string> = {
  *  States board) and the light treatments set brand blue. */
 const SPINNER: Record<ButtonVariant, string> = {
   primary: '',
+  blue: '',
   secondary: 'text-salis-blue',
   outline: 'text-salis-blue',
   subtle: 'text-salis-blue',

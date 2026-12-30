@@ -6,7 +6,7 @@ plain and short.
 
 The posts live in `launch-posts.json` in the same shape as the social plan's month files
 (`days[]` → `morning` / `night` / `status` / `reel`), so the same renderer and the same review
-discipline apply. The card designs are in `designs/`, rendered by `render_store_cards.py`.
+discipline apply. The card designs are in `designs/`; how to re-render them is in `README.md`.
 
 ## The week
 

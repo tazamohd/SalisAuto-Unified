@@ -31,7 +31,10 @@ import {
   PERMS,
   ROLE_META,
   authOtpRequest,
+  CR_NUMBER_TAKEN_MESSAGE,
+  crNumber,
   authOtpVerification,
+  customerPinSignInBody,
   organizationKind,
   publicCustomerRegister,
   publicCustomerResend,
@@ -65,6 +68,7 @@ import {
 } from './devices'
 import { ProviderNotConfigured, providerStatus, type Providers } from './providers'
 import { ResendTooSoon, TransportUnavailable } from './otp'
+import { type CustomerPinService } from './customer-pin'
 import {
   AuthFailure,
   CustomerPortalAccessRefused,
@@ -104,6 +108,10 @@ const PUBLIC_AUTH_PATHS = [
   '/public/customers/register',
   '/public/customers/verify-otp',
   '/public/customers/resend-otp',
+  /* A customer's PIN sign-in. Public because it *is* a sign-in; it needs a
+   * device token that only a code-verified device holds, plus the PIN
+   * (`customer-pin.ts`). */
+  '/auth/customer/pin/sign-in',
   /* The garage directory a visitor registers from — read-only, and the only
    * public read; `service.listGarages` says what it exposes. */
   '/public/garages',
@@ -131,6 +139,12 @@ export function isPublicAuthPath(path: string, apiPrefix = '/api/v1'): boolean {
 const loginBody = z.object({
   email: z.string().trim().min(3).max(254),
   password: z.string().min(1).max(200),
+  /** "Remember me": ask for the longer remembered-session lifetime
+   *  (`REMEMBER_ME_TTL_DAYS`, default 90 days). Optional boolean; omitted or
+   *  false is the ordinary session (`REFRESH_TOKEN_TTL_DAYS`, default 30
+   *  days), exactly as before. For an account with a second factor the intent
+   *  rides the MFA ticket, so `/auth/2fa/verify` needs no extra field. */
+  rememberMe: z.boolean().optional(),
   /** Optional tenant hint. One address can legitimately exist in two
    *  organizations — the unique index is `(org_id, email)`. */
   orgSlug: z.string().trim().min(1).max(80).optional(),
@@ -147,6 +161,10 @@ const registerBody = z.object({
   /** What the registrant is registering: a garage unless they say otherwise.
    *  Not a role — every kind's first user is the `owner` of its own tenant. */
   organizationKind: organizationKind.optional(),
+  /** The commercial registration number the business gives at sign-up. Only
+   *  checked here, never stored: the claim itself is made when the
+   *  registration is submitted. See `register` in the service. */
+  crNumber: crNumber.optional(),
 })
 
 const switchRoleBody = z.object({ role: z.string().trim().min(1).max(32) })
@@ -270,22 +288,33 @@ export interface AuthRouteDeps {
   service: AuthService
   config: AuthConfig
   providers: Providers
+  /** The customer PIN (`./customer-pin.ts`): set at sign-up beside the code,
+   *  and the device-bound PIN sign-in. */
+  customerPin: CustomerPinService
   /** `NODE_ENV === 'production'`: the refresh cookie is then `Secure` even on
    *  a loopback host. */
   production: boolean
 }
 
 export function registerAuthRoutes(app: FastifyInstance, deps: AuthRouteDeps): void {
-  const { service, config, providers, production } = deps
+  const { service, config, providers, customerPin, production } = deps
   const cookieMode = config.AUTH_REFRESH_TRANSPORT === 'cookie'
   const cookiePath = config.AUTH_REFRESH_COOKIE_PATH
 
-  function setRefreshCookie(request: FastifyRequest, reply: FastifyReply, token: string) {
+  function setRefreshCookie(
+    request: FastifyRequest,
+    reply: FastifyReply,
+    token: string,
+    /** The token's own lifetime: a remembered session's cookie must outlive
+     *  the default 30 days, or the browser would drop it while the server
+     *  still honours the refresh token. */
+    maxAgeSeconds: number,
+  ) {
     reply.header(
       'set-cookie',
       refreshCookie({
         value: token,
-        maxAgeSeconds: config.refreshTokenTtlSeconds,
+        maxAgeSeconds,
         path: cookiePath,
         secure: secureFor(request, production),
       }),
@@ -308,7 +337,7 @@ export function registerAuthRoutes(app: FastifyInstance, deps: AuthRouteDeps): v
     extra: Record<string, unknown> = {},
   ) {
     if (cookieMode) {
-      setRefreshCookie(request, reply, tokens.refreshToken)
+      setRefreshCookie(request, reply, tokens.refreshToken, tokens.refreshExpiresIn)
       return reply.code(status).send({
         accessToken: tokens.accessToken,
         expiresIn: tokens.expiresIn,
@@ -384,11 +413,13 @@ export function registerAuthRoutes(app: FastifyInstance, deps: AuthRouteDeps): v
         /* 409 for a taken address, 400 for a password the policy refuses: the
          * first is a state of the world the caller cannot fix by editing the
          * request, the second is exactly that. */
-        return reply.code(error.code === 'email_taken' ? 409 : 400).send({
+        const conflict = error.code === 'email_taken' || error.code === 'cr_number_taken'
+        return reply.code(conflict ? 409 : 400).send({
           error: {
-            code: error.code === 'email_taken' ? 'conflict' : 'bad_request',
+            code: conflict ? 'conflict' : 'bad_request',
             message: error.message,
             field: error.field,
+            ...(error.code === 'cr_number_taken' ? { messages: CR_NUMBER_TAKEN_MESSAGE } : {}),
             requestId: request.id,
           },
         })
@@ -505,7 +536,13 @@ export function registerAuthRoutes(app: FastifyInstance, deps: AuthRouteDeps): v
         error: { code: 'bad_request', message: result.reason, requestId: request.id },
       })
     }
-    return reply.code(200).send({ message: 'Your password has been set. Sign in to continue.' })
+    /* The membership the acceptance wrote — organization display name and
+     * assigned role, read back off the activated account row — so the screen's
+     * confirmation shows what the database now holds (`InviteAcceptance`). */
+    return reply.code(200).send({
+      message: 'Your password has been set. Sign in to continue.',
+      membership: result.membership,
+    })
   })
 
   app.post('/auth/request-otp', veryStrictLimit, async (request, reply) => {
@@ -539,6 +576,11 @@ export function registerAuthRoutes(app: FastifyInstance, deps: AuthRouteDeps): v
           { destination: body.destination, code: body.otp },
           signInFacts(request, reply, production),
         )
+        if ('mfaRequired' in result) {
+          /* As on `/auth/login`: the code was right, the sign-in is not
+           * finished, and neither tokens nor a session cookie go out until `/auth/2fa/verify`. */
+          return reply.code(200).send(result)
+        }
         return sendTokens(request, reply, 200, result.tokens, result.user)
       } catch (error) {
         return authFailureReply(reply, request, error)
@@ -639,8 +681,49 @@ export function registerAuthRoutes(app: FastifyInstance, deps: AuthRouteDeps): v
   app.post('/public/customers/verify-otp', veryStrictLimit, async (request, reply) => {
     const body = parse(publicCustomerVerify, request.body)
     try {
-      await service.verifyCustomer(body.phone, body.code, facts(request))
-      return reply.code(200).send({ verified: true })
+      const activated = await service.verifyCustomer(body.phone, body.code, facts(request))
+      /* Without `signIn` or `pin` the answer is exactly what it always was.
+       * With either, the code just verified is the same proof `/auth/verify-otp`
+       * accepts for a sign-in, so the session opens here rather than texting a
+       * second code — which is what lets a new customer enrol a passkey or
+       * set a PIN as part of signing up (owner request 2026-12-05). */
+      if (!body.signIn && !body.pin) return reply.code(200).send({ verified: true })
+      const pinDevice = body.pin
+        ? await customerPin.setAtRegistration(
+            {
+              userId: activated.userId,
+              orgId: activated.orgId,
+              branchId: activated.branchId,
+              role: 'customer',
+              scope: 'self',
+              customerId: activated.customerId,
+            },
+            body.pin,
+            facts(request),
+          )
+        : null
+      const session = await service.startVerifiedSession(
+        { userId: activated.userId, orgId: activated.orgId },
+        signInFacts(request, reply, production),
+        'otp',
+      )
+      return sendTokens(request, reply, 200, session.tokens, session.user, {
+        verified: true,
+        ...(pinDevice ? { pinDevice } : {}),
+      })
+    } catch (error) {
+      return authFailureReply(reply, request, error)
+    }
+  })
+
+  /* PIN sign-in: the device token a code-verified device was given, plus the
+   * PIN. Rate-limited like the code routes; five wrong PINs lock the account's
+   * PIN for fifteen minutes (429 with retry-after). */
+  app.post('/auth/customer/pin/sign-in', veryStrictLimit, async (request, reply) => {
+    const body = parse(customerPinSignInBody, request.body)
+    try {
+      const result = await customerPin.signIn(body, signInFacts(request, reply, production))
+      return sendTokens(request, reply, 200, result.tokens, result.user)
     } catch (error) {
       return authFailureReply(reply, request, error)
     }
@@ -712,7 +795,7 @@ export function registerAuthRoutes(app: FastifyInstance, deps: AuthRouteDeps): v
     if (!user) {
       /* The token verified but the row is gone — deleted while a token was
        * still live. Not an error: an absent user is simply not signed in. */
-      return { user: null, entitlements: null, impersonation: null }
+      return { user: null, entitlements: null, impersonation: null, organization: null }
     }
     return {
       user: presentUser(user),
@@ -723,6 +806,10 @@ export function registerAuthRoutes(app: FastifyInstance, deps: AuthRouteDeps): v
        * person whose account is being driven is entitled to know who is
        * driving it, and the banner is where they find out. */
       impersonation: await service.impersonationBanner(principal),
+      /* The one organization this account belongs to, by display name — what
+       * the organization selection screen shows as the account's whole
+       * membership (D-OrganizationSelection). Null only with the user. */
+      organization: await service.organization(principal),
     }
   })
 
@@ -872,12 +959,21 @@ export function registerAuthRoutes(app: FastifyInstance, deps: AuthRouteDeps): v
           user: presentUser(result.user),
           /* Shown once. Not persisted anywhere in plaintext past this response. */
           temporaryPassword: result.temporaryPassword,
+          /* What happened to the employee record: created, linked, or created
+           * because the name matched more than one unlinked record. */
+          employeeRecord: result.employeeRecord,
+          /* What the administrator should know about the account that was made.
+           *  A warning is never a refusal: the account exists, and the answer
+           *  says so by being a 201. */
+          warnings: result.warnings,
         })
       }
       return reply.code(201).send({
         mode: 'invite',
         user: presentUser(result.user),
         expiresAt: result.expiresAt.toISOString(),
+        employeeRecord: result.employeeRecord,
+        warnings: result.warnings,
       })
     } catch (error) {
       if (error instanceof StaffCreationRefused) {

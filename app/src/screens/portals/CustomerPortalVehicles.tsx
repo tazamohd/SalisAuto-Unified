@@ -1,3 +1,4 @@
+import { CustomerOwnPortal } from '@/components/shell/CustomerOwnPortal'
 import { useState } from 'react'
 import { PlateTag } from '@/components/ui/PlateTag'
 import { Link } from 'react-router'
@@ -19,6 +20,7 @@ import {
   Field,
   Form,
   FormErrorSummary,
+  PlateField,
   ServerValidationError,
   useUnsavedChangesGuard,
   useZodForm,
@@ -29,6 +31,7 @@ import { useToast } from '@/components/ui/Toast'
 import { isLive, RepositoryError } from '@/data/repository'
 import { useCollection, useCreate, type RowOf } from '@/data/useCollection'
 import { vehicleBrandByName } from '@/data/vehicle-catalog'
+import { checkPlate } from '@/lib/plate'
 import { normalizeVin, vinAcceptable } from '@/lib/vin'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
@@ -52,8 +55,9 @@ import type { VehicleRow } from './portal-data'
  *  Phone: the compact title block, the garage as a stack of cards, and
  *  «Add Vehicle» in the action bar at the foot — the same cars, the same
  *  states and the same actions as the wide page. */
-const vehicleForm = z.object({
+const vehicleFields = z.object({
   plate: z.string().trim().min(3, 'Enter the plate.').max(16),
+  plateOther: z.boolean(),
   vin: z
     .string()
     .optional()
@@ -71,6 +75,8 @@ const vehicleForm = z.object({
     .transform((value) => (value ? Number(value) : 0)),
 })
 
+const vehicleForm = checkPlate(vehicleFields, 'plate')
+
 type VehicleFormValues = z.input<typeof vehicleForm>
 
 type VehicleRecord = VehicleRow & {
@@ -80,6 +86,14 @@ type VehicleRecord = VehicleRow & {
 }
 
 export function CustomerPortalVehicles() {
+  return (
+    <CustomerOwnPortal>
+      <CustomerPortalVehiclesRecords />
+    </CustomerOwnPortal>
+  )
+}
+
+function CustomerPortalVehiclesRecords() {
   const { t, rtl } = usePreferences()
   const { can } = useSession()
   const isMobile = useIsMobile()
@@ -224,7 +238,7 @@ export function CustomerPortalVehicles() {
                     {brand ? <BrandMark brand={brand} size={24} /> : <Icon name="Car" size={20} />}
                   </span>
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-bold text-heading">{t(vehicle.make)}</p>
+                    <p className="truncate text-sm font-bold text-heading">{vehicle.make}</p>
                     <p className="mt-0.5 flex flex-wrap items-center gap-x-2 text-xs text-muted">
                       <PlateTag plate={vehicle.plate} />
                       {vehicle.mileage ? <span dir="ltr">{vehicle.mileage}</span> : null}
@@ -258,6 +272,7 @@ function AddVehicleModal({ open, onClose }: { open: boolean; onClose: () => void
     schema: vehicleForm,
     initial: {
       plate: '',
+      plateOther: false,
       vin: '',
       vehicleBrand: '',
       vehicleSeries: '',
@@ -266,11 +281,12 @@ function AddVehicleModal({ open, onClose }: { open: boolean; onClose: () => void
       mileageKm: '',
     } satisfies VehicleFormValues,
     async onSubmit(values) {
-      const { vehicleBrand, vehicleSeries, vehicleModel, vehicleYear, vin, plate, mileageKm } = values
+      const { vehicleBrand, vehicleSeries, vehicleModel, vehicleYear, vin, plate, plateOther, mileageKm } = values
       const vehicle = vehiclePayload({ vehicleBrand, vehicleSeries, vehicleModel, vehicleYear })
       const normalisedVin = vin ? normalizeVin(vin) : ''
       const input = {
         plate: plate.toUpperCase(),
+        ...(plateOther ? { plateOther } : {}),
         /* `makeModel` is the vehicle record's one-line label — the same line
          * the job card and the booking carry as `vehicleLabel`. */
         makeModel: vehicle.vehicleLabel,
@@ -335,7 +351,7 @@ function AddVehicleModal({ open, onClose }: { open: boolean; onClose: () => void
       <Form form={form}>
         <FormErrorSummary />
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <Field name="plate" label="Plate" required placeholder={t('RUH 4821')} />
+          <PlateField required />
           <VinAutofill />
         </div>
         <VehicleFields />

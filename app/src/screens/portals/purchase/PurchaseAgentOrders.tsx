@@ -2,7 +2,9 @@ import { KpiCard } from '@/components/ui/KpiCard'
 import { Badge } from '@/components/ui/Badge'
 import { DataTable, type Column } from '@/components/ui/DataTable'
 import { Loading, ErrorState } from '@/components/ui/States'
-import { MobileCardHeader, MobileCardRow } from '@/components/shell/MobileShell'
+import { MobileCardHeader, MobileCardRow, MobilePageHeader } from '@/components/shell/MobileShell'
+import { formatDate } from '@/lib/format'
+import { useIsMobile } from '@/lib/useMediaQuery'
 import { Money } from '@/components/ui/Money'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { PageHeader } from '@/components/ui/PageHeader'
@@ -40,11 +42,13 @@ const STATUS_STYLES: Record<PurchaseOrder['status'], { bg: string; fg: string }>
  * the design's unrelated one. There is no category field on this
  * collection, so that column is dropped rather than invented. */
 export function PurchaseAgentOrders() {
-  const { t } = usePreferences()
+  const { t, language } = usePreferences()
+  const isMobile = useIsMobile()
   const { data: orders = [], isLoading, isError, error, refetch } = useCollection('purchaseOrders')
 
   const kpis = [
     { label: t('Total Orders'), value: orders.length.toString(), icon: 'ShoppingCart', bg: 'var(--tint-blue)', fg: 'var(--salis-blue)' },
+    { label: t('Approved'), value: orders.filter((o) => o.status === 'approved').length.toString(), icon: 'CheckCircle2', bg: 'var(--tint-blue)', fg: 'var(--salis-blue)' },
     { label: t('Sent'), value: orders.filter((o) => o.status === 'sent').length.toString(), icon: 'Send', bg: 'var(--tint-blue)', fg: 'var(--salis-blue)' },
     { label: t('Receiving'), value: orders.filter((o) => o.status === 'receiving').length.toString(), icon: 'Truck', bg: 'var(--tint-orange)', fg: 'var(--salis-orange-ink)' },
     { label: t('Received'), value: orders.filter((o) => o.status === 'received').length.toString(), icon: 'PackageCheck', bg: 'var(--tint-neutral)', fg: 'var(--text-muted)' },
@@ -54,7 +58,7 @@ export function PurchaseAgentOrders() {
     { header: t('Order'), cell: (o) => o.code, code: true },
     { header: t('Supplier'), cell: (o) => o.supplierName },
     { header: t('Total'), cell: (o) => <Money halalas={o.totalHalalas} /> },
-    { header: t('Ordered'), cell: (o) => o.orderedAt ?? '—' },
+    { header: t('Ordered'), cell: (o) => o.orderedAt ? formatDate(o.orderedAt, language) : '—' },
     { header: t('Status'), cell: (o) => <Badge background={STATUS_STYLES[o.status].bg} color={STATUS_STYLES[o.status].fg}>{t(STATUS_LABEL[o.status])}</Badge> },
   ]
 
@@ -63,9 +67,13 @@ export function PurchaseAgentOrders() {
 
   return (
     <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none">
-      <PageHeader icon="ShoppingCart" title={t('Orders')} subtitle={t('Purchase agent order management')} />
+      {isMobile ? (
+        <MobilePageHeader icon="ShoppingCart" title="Orders" subtitle="Purchase agent order management" />
+      ) : (
+        <PageHeader icon="ShoppingCart" title={t('Orders')} subtitle={t('Purchase agent order management')} />
+      )}
 
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5 sm:gap-4">
         {kpis.map((k) => (
           <KpiCard key={k.label} {...k} />
         ))}
@@ -82,7 +90,7 @@ export function PurchaseAgentOrders() {
             <MobileCardHeader title={o.code} code trailing={<Badge background={STATUS_STYLES[o.status].bg} color={STATUS_STYLES[o.status].fg}>{t(STATUS_LABEL[o.status])}</Badge>} />
             <MobileCardRow label={t('Supplier')}>{o.supplierName}</MobileCardRow>
             <MobileCardRow label={t('Total')}><Money halalas={o.totalHalalas} /></MobileCardRow>
-            <MobileCardRow label={t('Ordered')}>{o.orderedAt ?? '—'}</MobileCardRow>
+            <MobileCardRow label={t('Ordered')}>{o.orderedAt ? formatDate(o.orderedAt, language) : '—'}</MobileCardRow>
           </>
         )}
       />

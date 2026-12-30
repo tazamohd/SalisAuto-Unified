@@ -302,6 +302,7 @@ function HomeBody({ data, subtitle }: { data: CrHomeData; subtitle: string }) {
         }
       : null,
     { to: crHref('comms'), title: t('Communication centre'), caption: t('An announcement or a status-page update') },
+    { to: crHref('audit'), title: t('Audit log'), caption: t('Every platform action, with its reason') },
   ].filter((s): s is { to: string; title: string; caption: string } => Boolean(s?.to))
 
   const newTicket = canCreateTicket ? (

@@ -25,6 +25,46 @@ export default defineConfig({
       // deep auth entry exactly as the build does, or they test a different
       // program from the one the bundle gate measures.
       '@contract/auth': fileURLToPath(new URL('../packages/contract/src/entities/auth', import.meta.url)),
+      // The overdue rules alone, for the same reason: the deep entry
+      // resolves in the build, so it must resolve here too or a test would
+      // exercise a different program from the one the bundle gate measures.
+      '@contract/rules/overdue': fileURLToPath(
+        new URL('../packages/contract/src/rules/overdue', import.meta.url),
+      ),
+      // The calendar rules alone, mirroring vite.config.ts.
+      '@contract/rules/calendar': fileURLToPath(
+        new URL('../packages/contract/src/rules/calendar', import.meta.url),
+      ),
+      // The payment-term entity alone, mirroring vite.config.ts.
+      '@contract/payment-term': fileURLToPath(
+        new URL('../packages/contract/src/entities/payment-term', import.meta.url),
+      ),
+      // The procurement entity alone, for the same reason: the deep entry
+      // resolves in the build, so it must resolve here too or a test would
+      // exercise a different program from the one the bundle gate measures.
+      '@contract/procurement': fileURLToPath(
+        new URL('../packages/contract/src/entities/procurement', import.meta.url),
+      ),
+      '@contract/rules/procurement': fileURLToPath(
+        new URL('../packages/contract/src/rules/procurement', import.meta.url),
+      ),
+      // The Saudi plate rule alone, mirroring vite.config.ts.
+      '@contract/rules/reviews': fileURLToPath(new URL('../packages/contract/src/rules/reviews', import.meta.url)),
+      '@contract/rules/plates': fileURLToPath(
+        new URL('../packages/contract/src/rules/plates', import.meta.url),
+      ),
+      // The inventory rules alone, mirroring vite.config.ts.
+      '@contract/rules/inventory': fileURLToPath(
+        new URL('../packages/contract/src/rules/inventory', import.meta.url),
+      ),
+      // The permission-matrix entity alone, mirroring vite.config.ts.
+      '@contract/rbac-matrix': fileURLToPath(
+        new URL('../packages/contract/src/entities/rbac-matrix', import.meta.url),
+      ),
+      // The primitives alone, mirroring vite.config.ts.
+      '@contract/primitives': fileURLToPath(
+        new URL('../packages/contract/src/primitives', import.meta.url),
+      ),
       '@contract': fileURLToPath(new URL('../packages/contract/src/index', import.meta.url)),
       zod: fileURLToPath(new URL('./node_modules/zod', import.meta.url)),
     },
@@ -32,6 +72,12 @@ export default defineConfig({
   test: {
     environment: 'jsdom',
     pool: 'forks',
+    /* A machine with many cores forks one jsdom worker per test file — 700
+     * test files on 27 Dec 2026. At 22-way concurrency those forks exhausted
+     * the machine's free memory: workers died with "Zone Allocation failed -
+     * process out of memory" and the rest hit the 20 s test timeout. Capping
+     * the pool bounds memory; a CI runner already had fewer cores than this. */
+    maxWorkers: 8,
     globals: false,
     setupFiles: ['./src/test-setup.ts'],
     // `src/**` is included too: five co-located suites (ar-coverage, the two

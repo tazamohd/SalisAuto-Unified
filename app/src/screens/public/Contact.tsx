@@ -1,23 +1,32 @@
-import { useId, useState, type FormEvent } from 'react'
+import { useId, useRef, useState, type FormEvent } from 'react'
+import { Link } from 'react-router'
 import { Icon } from '@/components/ui/Icon'
 import { Input } from '@/components/ui/Input'
-import { API_URL } from '@/data/repository'
+import { PUBLIC_LEADS_LIVE, submitPublicLead } from '@/data/public-leads'
 import { useT } from '@/providers/PreferencesProvider'
 import { Textarea } from '@/components/ui/Textarea'
 import { cn } from '@/lib/cn'
+import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePageMeta } from './usePageMeta'
 import { SectionIntro } from './sections/SectionIntro'
 import { TINT_CHIP, type Tint } from './sections/tints'
 import { CornerBrackets } from './sections/CornerBrackets'
+import {
+  LeadSubmitBar,
+  PHONE_CONTROL,
+  PHONE_TAP,
+  usePhoneSubmitFeedback,
+} from './sections/PhoneLeadForm'
 
 /** PublicPortal.Contact — `project/PublicPortal.Contact.dc.html`.
  *
  *  Form on the start side, contact channels on the end side. The form validates
  *  for real, then submits to `POST /public/leads` — the one public write in the
  *  product (F-025): unauthenticated, rate-limited, landing in a single
- *  server-configured org. It is called directly with `fetch` and no token,
- *  mirroring the auth screens' transport but without the Authorization header,
- *  because this is the only surface a signed-out visitor writes from.
+ *  server-configured org. It goes through `submitPublicLead`
+ *  (`data/public-leads.ts`), the one function every public lead form shares:
+ *  an anonymous call with no token, because this is the only surface a
+ *  signed-out visitor writes from.
  *
  *  Two honest outcomes flank the success path:
  *  - **Fixture build** (`VITE_API_URL` unset): there is no server to accept the
@@ -30,10 +39,14 @@ import { CornerBrackets } from './sections/CornerBrackets'
  *
  *  `tests/public-contact-form.test.tsx` covers the fixture + validation paths;
  *  `tests/public-contact-live.test.tsx` mocks the endpoint and asserts the real
- *  202 success and the 429/400 mappings. */
+ *  202 success and the 429/400 mappings.
+ *
+ *  Phone layout (inside `PublicShell`, which keeps its own header): one
+ *  column, 48px controls at 16px, a send bar pinned to the bottom edge while
+ *  the form is on screen, and thumb-sized call and email links below it. */
 
 /** The fixture build ships no backend; a set `VITE_API_URL` is the live API. */
-const LIVE = API_URL !== ''
+const LIVE = PUBLIC_LEADS_LIVE
 
 type Status = 'idle' | 'sending' | 'sent' | 'unavailable' | 'error'
 interface Channel {
@@ -72,6 +85,7 @@ interface FieldErrors {
   name?: string
   email?: string
   message?: string
+  consent?: string
 }
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
@@ -80,18 +94,25 @@ export function validateContact(values: {
   name: string
   email: string
   message: string
+  /** The visitor's agreement to be contacted about this request. */
+  consent: boolean
 }): FieldErrors {
   const errors: FieldErrors = {}
   if (!values.name.trim()) errors.name = 'Please enter your name.'
   if (!values.email.trim()) errors.email = 'Please enter your email address.'
   else if (!EMAIL_RE.test(values.email.trim())) errors.email = 'Please enter a valid email address.'
   if (!values.message.trim()) errors.message = 'Please enter a message.'
+  /* Consent is a required answer, not a nicety: the server refuses a
+   * submission without it, so the form says so before anything is sent. */
+  if (!values.consent) errors.consent = 'Please confirm you agree to be contacted about this request.'
   return errors
 }
 
 
 export function PublicContact() {
   const t = useT()
+  const isMobile = useIsMobile()
+  const formRef = useRef<HTMLFormElement>(null)
   usePageMeta({
     title: t('Contact — SALIS AUTO'),
     description: t('Get in touch with our team'),
@@ -120,10 +141,22 @@ export function PublicContact() {
   const nameId = useId()
   const emailId = useId()
   const messageId = useId()
-  const [values, setValues] = useState({ name: '', email: '', message: '' })
+  const consentId = useId()
+  const [values, setValues] = useState({ name: '', email: '', message: '', consent: false })
   const [errors, setErrors] = useState<FieldErrors>({})
   const [status, setStatus] = useState<Status>('idle')
   const [errorMessage, setErrorMessage] = useState('')
+
+  usePhoneSubmitFeedback(isMobile, formRef, errors, status)
+
+  const controlSize = isMobile ? 'lg' : 'md'
+  const controlClass = isMobile ? PHONE_CONTROL : undefined
+  const linkClass = isMobile ? PHONE_TAP : undefined
+  const checkboxClass = cn('accent-salis-blue', isMobile ? 'h-5 w-5 flex-shrink-0' : 'h-4 w-4')
+  const consentClass = cn(
+    'flex items-start gap-2 text-body',
+    isMobile ? 'min-h-[44px] text-sm' : 'text-[13px]',
+  )
 
   const submit = async (event: FormEvent) => {
     event.preventDefault()
@@ -142,47 +175,42 @@ export function PublicContact() {
     }
 
     setStatus('sending')
-    try {
-      const response = await fetch(`${API_URL.replace(/\/$/, '')}/public/leads`, {
-        method: 'POST',
-        headers: { 'content-type': 'application/json', accept: 'application/json' },
-        body: JSON.stringify({
-          name: values.name.trim(),
-          email: values.email.trim(),
-          message: values.message.trim(),
-          source: 'Website',
-        }),
-      })
+    const result = await submitPublicLead({
+      name: values.name.trim(),
+      email: values.email.trim(),
+      message: values.message.trim(),
+      source: 'Website',
+      /* The agreement to be contacted. The checkbox is never
+       * pre-selected, the server refuses the submission without it, and
+       * validation has already refused an unticked box, so it is `true`
+       * here. */
+      consent: true,
+    })
 
-      // 202 Accepted `{status:'accepted'}` — a bare acknowledgement, nothing to
-      // read back. Clear the form so a second submit is a deliberate act.
-      if (response.status === 202) {
-        setValues({ name: '', email: '', message: '' })
-        setStatus('sent')
-        return
-      }
+    // 202 Accepted — a bare acknowledgement, nothing to read back. Clear the
+    // form so a second submit is a deliberate act.
+    if (result.ok) {
+      setValues({ name: '', email: '', message: '', consent: false })
+      setStatus('sent')
+      return
+    }
 
-      if (response.status === 429) {
-        // The rate-limit plugin answers with its own envelope, not the API's,
-        // so map the status rather than trusting a `error.message` shape here.
-        setErrorMessage(
-          t('Too many messages from this address. Please wait a minute and try again.')
-        )
-      } else {
-        const body = (await response.json().catch(() => null)) as {
-          error?: { message?: string }
-        } | null
-        setErrorMessage(
-          body?.error?.message ?? t('We could not send your message. Please try again.')
-        )
-      }
-      setStatus('error')
-    } catch {
+    if (result.reason === 'unreachable') {
       setErrorMessage(
         t('We could not reach the server. Please try again, or contact us directly.')
       )
-      setStatus('error')
+    } else if (result.reason === 'rate_limited') {
+      // The rate-limit plugin answers with its own envelope, not the API's,
+      // so the status is mapped rather than its `error.message` trusted.
+      setErrorMessage(
+        t('Too many messages from this address. Please wait a minute and try again.')
+      )
+    } else {
+      setErrorMessage(
+        result.message ?? t('We could not send your message. Please try again.')
+      )
     }
+    setStatus('error')
   }
 
   const field = (
@@ -207,26 +235,48 @@ export function PublicContact() {
     )
   }
 
+  const submitButton = (
+    <button
+      type="submit"
+      disabled={status === 'sending'}
+      className={cn(
+        'cursor-pointer rounded-lg border-none bg-salis-gradient font-action text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-70 focus-visible:ring-2 focus-visible:ring-salis-blue focus-visible:ring-offset-2',
+        isMobile ? 'h-12' : 'h-11'
+      )}
+    >
+      {status === 'sending' ? t('Sending…') : t('Send Message')}
+    </button>
+  )
+
   return (
-    <div className="mx-auto max-w-[800px] animate-fade-up motion-reduce:animate-none px-5 py-10 md:px-10 md:py-[60px]">
+    <div
+      data-layout={isMobile ? 'phone' : 'desktop'}
+      className={cn(
+        'mx-auto max-w-[800px] animate-fade-up motion-reduce:animate-none',
+        isMobile ? 'px-4 py-6' : 'px-5 py-10 md:px-10 md:py-[60px]'
+      )}
+    >
       <SectionIntro eyebrow="Open a channel" title="Contact Us" subtitle="Get in touch with our team" />
-      <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
+      <div className={cn('grid grid-cols-1 gap-6', !isMobile && 'sm:grid-cols-2')}>
         <form
+          ref={formRef}
           noValidate
           onSubmit={submit}
           aria-label={t('Contact form')}
-          className="rounded-2xl border border-border bg-card p-6"
+          className={cn('rounded-2xl border border-border bg-card', isMobile ? 'p-4' : 'p-6')}
         >
           <div className="flex flex-col gap-4">
             {field(nameId, 'Name', errors.name, (invalid, describedBy) => (
               <Input
                 id={nameId}
+                autoComplete="name"
                 value={values.name}
                 onChange={(e) => setValues((v) => ({ ...v, name: e.target.value }))}
                 placeholder={t('Your name')}
                 invalid={invalid}
                 aria-describedby={describedBy}
-                inputSize="md"
+                inputSize={controlSize}
+                className={controlClass}
               />
             ))}
             {field(emailId, 'Email', errors.email, (invalid, describedBy) => (
@@ -234,17 +284,20 @@ export function PublicContact() {
                 id={emailId}
                 type="email"
                 dir="ltr"
+                autoComplete="email"
                 value={values.email}
                 onChange={(e) => setValues((v) => ({ ...v, email: e.target.value }))}
                 placeholder="your@email.com"
                 invalid={invalid}
                 aria-describedby={describedBy}
-                inputSize="md"
+                inputSize={controlSize}
+                className={controlClass}
               />
             ))}
             {field(messageId, 'Message', errors.message, (invalid, describedBy) => (
               <Textarea
                 id={messageId}
+                className={controlClass}
                 rows={4}
                 value={values.message}
                 onChange={(e) => setValues((v) => ({ ...v, message: e.target.value }))}
@@ -254,9 +307,42 @@ export function PublicContact() {
               />
             ))}
 
+            {/* The agreement to be contacted, last on the form: the server
+                refuses a submission that arrives without it, and the box is
+                never pre-selected. It follows the other fields so the first
+                invalid control on an empty submit is still the first field a
+                visitor missed. */}
+            <div className="flex flex-col gap-1.5">
+              <label htmlFor={consentId} className={consentClass}>
+                <input
+                  id={consentId}
+                  type="checkbox"
+                  required
+                  checked={values.consent}
+                  onChange={(e) => setValues((v) => ({ ...v, consent: e.target.checked }))}
+                  aria-describedby={errors.consent ? `${consentId}-error` : undefined}
+                  aria-invalid={!!errors.consent}
+                  className={cn('mt-0.5', checkboxClass)}
+                />
+                <span>
+                  {t('I agree to be contacted about this request, in line with the')}{' '}
+                  <Link to="/privacy-policy" className="text-salis-blue underline">
+                    {t('Privacy Policy')}
+                  </Link>
+                  .
+                </span>
+              </label>
+              {errors.consent ? (
+                <p id={`${consentId}-error`} className="m-0 text-xs text-salis-orange">
+                  {t(errors.consent)}
+                </p>
+              ) : null}
+            </div>
+
             {status === 'sent' ? (
               <div
                 role="status"
+                data-lead-outcome
                 className="rounded-[14px] border border-salis-blue bg-salis-blue/[.06] p-4 text-[13px] leading-relaxed text-heading"
               >
                 <p className="m-0 font-semibold">{t('Message sent.')}</p>
@@ -271,6 +357,7 @@ export function PublicContact() {
             {status === 'unavailable' || status === 'error' ? (
               <div
                 role="alert"
+                data-lead-outcome
                 className="rounded-[14px] border border-salis-orange bg-salis-orange/[.06] p-4 text-[13px] leading-relaxed text-heading"
               >
                 <p className="m-0 font-semibold">
@@ -282,11 +369,11 @@ export function PublicContact() {
                   {status === 'unavailable'
                     ? t('Online messaging has not launched for this site yet. Reach us directly at')
                     : `${errorMessage} ${t('You can also reach us directly at')}`}{' '}
-                  <a href="mailto:info@salisauto.sa" dir="ltr">
+                  <a href="mailto:info@salisauto.sa" dir="ltr" className={linkClass}>
                     info@salisauto.sa
                   </a>{' '}
                   {t('or')}{' '}
-                  <a href="tel:+966112345678" dir="ltr">
+                  <a href="tel:+966112345678" dir="ltr" className={linkClass}>
                     +966 11 234 5678
                   </a>
                   {' — '}
@@ -295,21 +382,24 @@ export function PublicContact() {
               </div>
             ) : null}
 
-            <button
-              type="submit"
-              disabled={status === 'sending'}
-              className="h-11 cursor-pointer rounded-lg border-none bg-salis-gradient font-action text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-70 focus-visible:ring-2 focus-visible:ring-salis-blue focus-visible:ring-offset-2"
-            >
-              {status === 'sending' ? t('Sending…') : t('Send Message')}
-            </button>
+            {isMobile ? <LeadSubmitBar>{submitButton}</LeadSubmitBar> : submitButton}
           </div>
         </form>
 
-        <address className="relative flex flex-col gap-5 rounded-2xl border border-border bg-card p-6 not-italic">
+        <address
+          className={cn(
+            'relative flex flex-col rounded-2xl border border-border bg-card not-italic',
+            isMobile ? 'gap-3 p-4' : 'gap-5 p-6'
+          )}
+        >
           <CornerBrackets />
           {CHANNELS.map((channel) => {
             const value = channel.href ? (
-              <a href={channel.href} dir={channel.ltr ? 'ltr' : undefined} className="text-[13px]">
+              <a
+                href={channel.href}
+                dir={channel.ltr ? 'ltr' : undefined}
+                className={isMobile ? cn(PHONE_TAP, 'text-base') : 'text-[13px]'}
+              >
                 {channel.value}
               </a>
             ) : (

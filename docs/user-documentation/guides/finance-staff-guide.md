@@ -174,7 +174,7 @@ The parts catalog shows all items with:
 4. Click **Issue** to deduct from inventory and assign to the job.
 
 **Stock adjustments**:
-1. Navigate to **Inventory > Inventory Management** (`/inventory-management`).
+1. Navigate to **Inventory** (`/inventory`).
 2. Select the part to adjust.
 3. Enter the adjustment quantity (positive for additions, negative for reductions).
 4. Provide a reason (damage, count correction, etc.).
@@ -325,7 +325,7 @@ Job completed
 | Record a payment | Accountant | Finance > Invoices > select > Record Payment |
 | Issue parts to a job | Storekeeper | Inventory > Spare Parts > select > Issue |
 | Receive a delivery | Storekeeper | Inventory > Purchase Orders > select > Receive |
-| Adjust stock | Storekeeper | Inventory > Inventory Management > select > Adjust |
+| Adjust stock | Storekeeper | Inventory > select > Adjust |
 | Create a purchase order | Procurement | Inventory > Purchase Orders > New |
 | Compare supplier prices | Procurement | Procurement > Price Compare |
 | Track a delivery | Procurement | Procurement > Delivery Tracking |

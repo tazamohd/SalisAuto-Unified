@@ -23,7 +23,9 @@ import {
   type VinDecodeRow,
   type VinDecodeSummary,
 } from '@/data/repository'
+import type { VinServiceLookup } from '@contract'
 import { EndpointLabel, OpsNote, shortDateTime } from './ops-notes'
+import { VinServiceSection } from './vin-service-details'
 
 /** VIN Decoder (BLK-013). Was a zero-stat feature-map page promising "make,
  *  model and specification".
@@ -36,6 +38,11 @@ import { EndpointLabel, OpsNote, shortDateTime } from './ops-notes'
  *  model-year code with every year it can mean. **It does not decode a model.**
  *  Positions 4–8 are each manufacturer's private coding, so the VDS is shown
  *  raw, and the screen says so rather than inventing a model name.
+ *
+ *  The model, body and engine come only from the deployment's VIN service,
+ *  when one is selected (`service` on the decode response). They are shown in
+ *  their own section under the service's name, with its caveats — never mixed
+ *  into the offline facts.
  *
  *  Every decode is logged (`vinDecodes`), and a valid VIN can be written onto a
  *  real vehicle. The totals are the server's (`GET /vin/decodes/summary`), not
@@ -52,10 +59,12 @@ const CHECK_LABEL: Record<VinDecodeResult['checkDigit']['status'], string> = {
 
 function DecodeResult({
   result,
+  service,
   logId,
   onSaved,
 }: {
   result: VinDecodeResult
+  service: VinServiceLookup | undefined
   logId: string
   onSaved: () => void
 }) {
@@ -154,6 +163,8 @@ function DecodeResult({
         )}
       </p>
 
+      <VinServiceSection service={service} />
+
       {canSave ? (
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
           <Select
@@ -195,7 +206,7 @@ export function VinDecoder() {
 
   const [vin, setVin] = useState('')
   const [decoding, setDecoding] = useState(false)
-  const [result, setResult] = useState<{ decode: VinDecodeResult; logId: string } | null>(null)
+  const [result, setResult] = useState<{ decode: VinDecodeResult; service: VinServiceLookup | undefined; logId: string } | null>(null)
 
   const refresh = () => {
     void client.invalidateQueries({ queryKey: SUMMARY_KEY })
@@ -208,7 +219,7 @@ export function VinDecoder() {
     setDecoding(true)
     try {
       const response = await vinApi.decode(vin)
-      setResult({ decode: response.decode, logId: response.log._id ?? '' })
+      setResult({ decode: response.decode, service: response.service, logId: response.log._id ?? '' })
       refresh()
     } catch (cause) {
       toast.show({
@@ -318,7 +329,7 @@ export function VinDecoder() {
       {summaryError}
       {kpiGrid}
       {form}
-      {result ? <DecodeResult result={result.decode} logId={result.logId} onSaved={refresh} /> : null}
+      {result ? <DecodeResult result={result.decode} service={result.service} logId={result.logId} onSaved={refresh} /> : null}
       <h2 className="m-0 text-[15px] font-semibold text-heading">{t('Recent decodes')}</h2>
       {table}
     </>

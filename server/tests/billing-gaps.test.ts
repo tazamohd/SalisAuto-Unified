@@ -61,6 +61,9 @@ async function payer(opts: { limitHalalas?: number | null; orgId?: string } = {}
   return { partnerId, customerId }
 }
 
+/** A due date no run of this suite passes. */
+const LATER = '2099-12-31'
+
 /** A one-line draft whose total incl. VAT is exactly `grossHalalas`. */
 async function draftFor(opts: { grossHalalas: number; customerId?: string; b2b?: boolean; dueDate?: string }): Promise<string> {
   const split = creditFromGross(opts.grossHalalas)
@@ -72,7 +75,7 @@ async function draftFor(opts: { grossHalalas: number; customerId?: string; b2b?:
     {
       customerName: opts.b2b === false ? 'Walk-in Customer' : 'Gulf Insurance Co',
       ...(opts.customerId ? { customerId: opts.customerId } : {}),
-      dueDate: opts.dueDate ?? '2026-12-31',
+      dueDate: opts.dueDate ?? LATER,
       lines: [{ description: 'Body repair', kind: 'labour', qty: 1, unitPriceHalalas: split!.netHalalas }],
       ...(opts.b2b === false ? {} : { buyerVatNumber: BUYER_VAT, buyerAddress: ADDRESS }),
     },
@@ -89,12 +92,21 @@ async function submit(id: string, body: object = {}, token = owner) {
 }
 
 async function cleared(opts: { grossHalalas: number; customerId?: string; dueDate?: string }): Promise<BillingInvoiceView> {
-  const id = await draftFor(opts)
+  /* No invoice is issued already past due, so an overdue one is issued with a
+   * later date and time is moved past it (as the database owner: a cleared
+   * invoice's date is otherwise final). */
+  const past = opts.dueDate !== undefined && opts.dueDate < new Date().toISOString().slice(0, 10)
+  const id = await draftFor(past ? { ...opts, dueDate: LATER } : opts)
   const res = await submit(id)
   expect(res.statusCode, res.body).toBe(200)
   const view = res.json() as BillingInvoiceView
   expect(view.billingStatus).toBe('cleared')
-  return view
+  if (!past) return view
+  await platformSql(async (q) => {
+    await q`set local session_replication_role = replica`
+    await q`update invoices set due_date = ${opts.dueDate!} where id = ${id}`
+  })
+  return { ...view, dueDate: opts.dueDate! }
 }
 
 beforeAll(async () => {
@@ -124,6 +136,8 @@ afterAll(async () => {
 
 describe('onboarding (mock authority)', () => {
   it('onboards the seeded org', async () => {
+    /* The certificate is requested for the registration on record. */
+    await platformSql((q) => q`update organizations set cr_number = '1010010000' where id = ${SEED.orgId}`)
     const csr = await call('POST', '/zatca/onboarding/csr', owner, {
       commonName: 'SalisAuto-EGS-1',
       organizationalUnit: 'Riyadh Main',

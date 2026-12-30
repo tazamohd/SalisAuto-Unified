@@ -435,7 +435,7 @@ When investigating an issue, follow this sequence:
 6. **Check tenant context**: Is the data scoped to the correct org_id?
 7. **Check the database**: Is the data present? Is it soft-deleted? Is RLS filtering it?
 8. **Check migrations**: Is the schema up to date?
-9. **Check generated data**: Was `npm run port-design` run after design changes?
+9. **Check generated data**: Was `npm run port-design` run after a design-bundle change to the Arabic dictionary or badge palettes? (`rbac.ts`, `nav.ts` and the other authored files in `app/src/data/generated/` are edited directly.)
 
 ---
 

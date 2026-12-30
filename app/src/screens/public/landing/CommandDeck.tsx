@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { ROLE_MODULE_MATRIX } from '@/data/generated/platform-figures'
 import type { T } from './types'
 
 /** The command deck (`#deck`) — a real controlled component, not a `<pre>`
@@ -51,7 +52,7 @@ function domainLines(t: T): readonly { name: string; body: string }[] {
   ]
 }
 
-/** The fourteen roles and their approval ceiling in SAR — the artifact's
+/** The sixteen roles and their approval ceiling in SAR — the artifact's
  *  `ROLE_LINES`. A ceiling of `0` prints struck through: a role that may
  *  approve nothing is a boundary, not a lesser role. */
 function roleLines(t: T): readonly { name: string; ceiling: string }[] {
@@ -70,6 +71,10 @@ function roleLines(t: T): readonly { name: string; ceiling: string }[] {
     { name: t('QC Inspector — مفتش الجودة'), ceiling: '0' },
     { name: t('Customer — عميل'), ceiling: '0' },
     { name: t('Supplier — مورّد'), ceiling: '0' },
+    { name: t('Fleet Manager — مدير الأسطول'), ceiling: '0' },
+    { name: t('Insurer Assessor — مقيّم شركة التأمين'), ceiling: '0' },
+    { name: t('Fleet Manager — مدير الأسطول'), ceiling: '0' },
+    { name: t('Insurer Assessor — مقيّم شركة التأمين'), ceiling: '0' },
   ]
 }
 
@@ -80,7 +85,7 @@ export function CommandDeck({ t }: { t: T }) {
       id: nextId(),
       node: (
         <span>
-          {t('No network, no backend, no tenant data. Type')} <b>help</b>.
+          {t('No network, no backend, no tenant data. Type')} <b translate="no">help</b>.
         </span>
       ),
     },
@@ -101,31 +106,31 @@ export function CommandDeck({ t }: { t: T }) {
     push(
       <u>{t('Known commands')}</u>,
       <span>
-        <b>status</b> — {t('the platform in figures, one line each')}
+        <b translate="no">status</b> — {t('the platform in figures, one line each')}
       </span>,
       <span>
-        <b>lifecycle</b> — {t('the six stages of a job card, and the two gates')}
+        <b translate="no">lifecycle</b> — {t('the six stages of a job card, and the two gates')}
       </span>,
       <span>
-        <b>domains</b> — {t('the thirteen functional domains')}
+        <b translate="no">domains</b> — {t('the thirteen functional domains')}
       </span>,
       <span>
-        <b>roles</b> — {t('the fourteen roles and what each may approve')}
+        <b translate="no">roles</b> — {t('the sixteen roles and what each may approve')}
       </span>,
       <span>
-        <b>zatca</b> — {t('the e-invoicing pipeline, step by step')}
+        <b translate="no">zatca</b> — {t('the e-invoicing pipeline, step by step')}
       </span>,
       <span>
-        <b>parts</b> — {t('how a part reaches a job card')}
+        <b translate="no">parts</b> — {t('how a part reaches a job card')}
       </span>,
       <span>
-        <b>pricing</b> — {t('the three plans')}
+        <b translate="no">pricing</b> — {t('the three plans')}
       </span>,
       <span>
-        <b>salis</b> — {t('what this actually is')}
+        <b translate="no">salis</b> — {t('what this actually is')}
       </span>,
       <span>
-        <b>clear</b> — {t('wipe the console')}
+        <b translate="no">clear</b> — {t('wipe the console')}
       </span>
     )
   }
@@ -137,7 +142,7 @@ export function CommandDeck({ t }: { t: T }) {
         {t('functional domains')} <b dir="ltr">13</b>
       </span>,
       <span>
-        {t('roles × permission modules')} <b dir="ltr">14 × 38</b>
+        {t('roles × permission modules')} <b dir="ltr">{ROLE_MODULE_MATRIX}</b>
       </span>,
       <span>
         {t('separation-of-duty pairs, server-enforced')} <b dir="ltr">6</b>
@@ -189,7 +194,7 @@ export function CommandDeck({ t }: { t: T }) {
   }
 
   function listRoles(): void {
-    push(<u>{t('FOURTEEN ROLES · APPROVAL CEILING IN SAR')}</u>)
+    push(<u>{t('SIXTEEN ROLES · APPROVAL CEILING IN SAR')}</u>)
     for (const role of roleLines(t)) {
       push(
         <span>
@@ -297,7 +302,7 @@ export function CommandDeck({ t }: { t: T }) {
           <s>
             {cmd}: {t('not a command here.')}
           </s>{' '}
-          {t('Try')} <b>help</b>.
+          {t('Try')} <b translate="no">help</b>.
         </span>
       )
   }
@@ -314,7 +319,7 @@ export function CommandDeck({ t }: { t: T }) {
     <div>
       <div className="panel deck rise">
         <div className="deck-bar">
-          <i aria-hidden="true" /> SALIS://riyadh — {t('local shell, no network')}
+          <i aria-hidden="true" /> <span translate="no" dir="ltr">SALIS://riyadh</span> — {t('local shell, no network')}
         </div>
         <div className="deck-out mono" ref={outRef} role="log" aria-live="polite">
           {lines.map((line) => (
@@ -339,7 +344,7 @@ export function CommandDeck({ t }: { t: T }) {
       </div>
       <div className="chips">
         {chips.map((chip) => (
-          <button key={chip} type="button" className="chip" onClick={() => run(chip)}>
+          <button key={chip} type="button" className="chip" translate="no" onClick={() => run(chip)}>
             {chip}
           </button>
         ))}

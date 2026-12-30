@@ -44,6 +44,9 @@ export interface Kpi {
   /** Legacy: values are always mono now (master §3 — KPIs are JetBrains Mono). */
   mono?: boolean
   caption?: string
+  /** The two-up phone tile: tighter padding and a smaller figure that wraps
+   *  rather than widening its column. */
+  dense?: boolean
 }
 
 function toneOf(tone: KpiTone | undefined, bg: string | undefined): KpiTone {
@@ -57,7 +60,7 @@ function toneOf(tone: KpiTone | undefined, bg: string | undefined): KpiTone {
  *  The value is an LTR island inside a block that aligns to the page's start,
  *  so digits read left-to-right while the figure still sits on the right in
  *  RTL, as the design draws it. */
-export function KpiCard({ label, labelEn, value, context, tone, target, to, icon, bg, caption }: Kpi) {
+export function KpiCard({ label, labelEn, value, context, tone, target, to, icon, bg, caption, dense }: Kpi) {
   const { t } = usePreferences()
   const resolved = toneOf(tone, bg)
   // `caption` is the older name for the context line; either one fills it.
@@ -86,7 +89,8 @@ export function KpiCard({ label, labelEn, value, context, tone, target, to, icon
         <span
           dir="ltr"
           className={cn(
-            'font-mono text-[26px] font-semibold leading-tight desktop:text-[34px] desktop:leading-[40px]',
+            'font-mono font-semibold leading-tight',
+            dense ? 'text-[18px] [overflow-wrap:anywhere]' : 'text-[26px] desktop:text-[34px] desktop:leading-[40px]',
             attention ? 'text-orange-ink' : 'text-heading',
           )}
         >
@@ -118,7 +122,8 @@ export function KpiCard({ label, labelEn, value, context, tone, target, to, icon
   )
 
   const shell = cn(
-    'flex min-w-0 flex-col gap-2 rounded-lg border p-6',
+    'flex min-w-0 flex-col gap-2 rounded-lg border',
+    dense ? 'p-3' : 'p-6',
     attention ? 'border-orange-tint-border bg-orange-tint text-orange-ink' : 'border-border bg-card text-heading',
   )
 

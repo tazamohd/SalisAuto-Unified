@@ -479,6 +479,26 @@ describe('platform audit rows', () => {
     expect([...times].sort((a, b) => b - a)).toEqual(times)
   })
 
+  it('carries the event detail: IP, request id, impersonator and the before/after state', async () => {
+    const bearer = await platformToken()
+    await post(`/platform/organizations/${SEED.otherOrgId}/suspend`, { reason: 'Feed detail check' }, bearer)
+    await post(`/platform/organizations/${SEED.otherOrgId}/activate`, { reason: 'Feed detail restored' }, bearer)
+
+    const response = await get(`/platform/audit?orgId=${SEED.otherOrgId}&limit=50`, bearer)
+    expect(response.statusCode, response.body).toBe(200)
+    const rows = response.json().rows as Record<string, unknown>[]
+    for (const row of rows) {
+      for (const key of ['ip', 'requestId', 'impersonatorId', 'before', 'after']) expect(row).toHaveProperty(key)
+    }
+    const suspend = rows.find((r) => r.action === 'transition' && r.reason === 'Feed detail check')
+    expect(suspend).toBeDefined()
+    expect(suspend!.before).toMatchObject({ status: 'active' })
+    expect(suspend!.after).toMatchObject({ status: 'suspended' })
+    expect(typeof suspend!.ip).toBe('string')
+    expect(typeof suspend!.requestId).toBe('string')
+    expect(suspend!.impersonatorId).toBeNull()
+  })
+
   it('shows the status history on the detail', async () => {
     const body = (await get(`/platform/organizations/${SEED.otherOrgId}`, await platformToken())).json()
     expect(body.platformActivity.length).toBeGreaterThanOrEqual(2)

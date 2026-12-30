@@ -76,7 +76,7 @@ function plans(t: T): readonly Plan[] {
 
 const CARRIED: readonly string[] = [
   'Thirteen functional domains',
-  'Fourteen roles, thirty-eight permission modules',
+  'Sixteen roles, forty-three permission modules',
   'Separation of duties, enforced server-side',
   'ZATCA Phase 2 e-invoicing',
   'VAT computed server-side',
@@ -125,7 +125,7 @@ function questions(t: T): readonly { question: string; answer: string }[] {
     },
     {
       question: t('Does the permission model change between plans?'),
-      answer: t('No. The fourteen roles and the thirty-eight permission modules are identical on every plan. What scales with the plan is branches, users and support response — never the boundary.'),
+      answer: t('No. The sixteen roles and the forty-three permission modules are identical on every plan. What scales with the plan is branches, users and support response — never the boundary.'),
     },
     {
       question: t('Can we run more than one branch?'),
@@ -156,7 +156,7 @@ export function PublicComparePlans() {
       <SectionIntro
         eyebrow={t('What it costs')}
         title={t('Compare Plans')}
-        subtitle={t('Every plan carries the whole product — the thirteen domains, the fourteen roles, Arabic and English, and ZATCA Phase 2 e-invoicing. What changes is scale and support. Figures live on the pricing page, so there is one place for them to be right.')}
+        subtitle={t('Every plan carries the whole product — the thirteen domains, the sixteen roles, Arabic and English, and ZATCA Phase 2 e-invoicing. What changes is scale and support. Figures live on the pricing page, so there is one place for them to be right.')}
       />
       <div className="mb-10 flex flex-wrap gap-3">
         <Link to="/public-portal/pricing" className="rounded-lg bg-salis-gradient px-4 py-2 text-sm font-semibold text-white no-underline">

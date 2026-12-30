@@ -7,8 +7,15 @@ import { Money, formatSar } from '@/components/ui/Money'
 import { DataTable, type Column, EmptyState } from '@/components/ui/DataTable'
 import { ErrorState, Loading } from '@/components/ui/States'
 import { Select } from '@/components/ui/Select'
+import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
-import { MobileCardHeader, MobileCardRow } from '@/components/shell/MobileShell'
+import {
+  MobileCardHeader,
+  MobileCardRow,
+  MobileFilterDrawer,
+  MobilePageHeader,
+  MobileTotals,
+} from '@/components/shell/MobileShell'
 import { financeReports } from '@/data/repository'
 import { useFinanceTerms } from '@/lib/finance-terms'
 import { fromHalalas } from '@/screens/finance/money'
@@ -36,6 +43,7 @@ const LEVELS = Array.from({ length: Math.min(MAX_GROUP_LEVEL, 4) + 1 }, (_, leve
 export function TrialBalance() {
   const { t } = usePreferences()
   const { term } = useFinanceTerms()
+  const isMobile = useIsMobile()
   const navigate = useNavigate()
   const [from, setFrom] = useState('')
   const [to, setTo] = useState('')
@@ -95,7 +103,33 @@ export function TrialBalance() {
     { header: term('endBalance'), cell: (r) => amount(r.endHalalas, true), className: 'text-end' },
   ]
 
-  const header = (
+  /* The period and grouping controls. Drawn inline on desktop; on a phone the
+   * same markup is the body of the header's filter drawer, so there is one set
+   * of controls and one piece of state either way. */
+  const controls = (
+    <div className="flex flex-wrap items-end gap-3">
+      <LedgerDateRange from={from} to={to} onFrom={setFrom} onTo={setTo} />
+      <label className="flex flex-col gap-1">
+        <span className="text-[11px] font-medium text-muted">{term('groupLevel')}</span>
+        <Select size="md" aria-label={term('groupLevel')} value={String(groupLevel)} onChange={(e) => setGroupLevel(Number(e.target.value))}>
+          {LEVELS.map((level) => (
+            <option key={level} value={String(level)}>
+              {level === 0 ? term('accounts') : `${term('accountGroups')} · ${level}`}
+            </option>
+          ))}
+        </Select>
+      </label>
+    </div>
+  )
+
+  const header = isMobile ? (
+    <MobilePageHeader
+      icon="Scale"
+      title="Trial Balance"
+      subtitle={t('Debit and credit columns with period totals')}
+      actions={<MobileFilterDrawer label="Filters">{controls}</MobileFilterDrawer>}
+    />
+  ) : (
     <FeatureHeader icon="Scale" title={t('Trial Balance')} subtitle={t('Debit and credit columns with period totals')} />
   )
 
@@ -115,22 +149,6 @@ export function TrialBalance() {
     )
   }
 
-  const controls = (
-    <div className="flex flex-wrap items-end gap-3">
-      <LedgerDateRange from={from} to={to} onFrom={setFrom} onTo={setTo} />
-      <label className="flex flex-col gap-1">
-        <span className="text-[11px] font-medium text-muted">{term('groupLevel')}</span>
-        <Select size="md" aria-label={term('groupLevel')} value={String(groupLevel)} onChange={(e) => setGroupLevel(Number(e.target.value))}>
-          {LEVELS.map((level) => (
-            <option key={level} value={String(level)}>
-              {level === 0 ? term('accounts') : `${term('accountGroups')} · ${level}`}
-            </option>
-          ))}
-        </Select>
-      </label>
-    </div>
-  )
-
   if (report.isLoading) {
     return <Loading label={t('Loading the trial balance…')} />
   }
@@ -145,8 +163,17 @@ export function TrialBalance() {
   return (
     <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none">
       {header}
-      {controls}
-      <StatRow stats={stats} />
+      {isMobile ? (
+        <MobileTotals
+          label="Totals"
+          items={stats.map((stat) => ({ label: stat.label, value: stat.value, attention: stat.tone === 'warning' }))}
+        />
+      ) : (
+        <>
+          {controls}
+          <StatRow stats={stats} />
+        </>
+      )}
       <ServerTotalsNote endpoint="GET /accounting/reports/trial-balance-by-period" />
 
       {!balanced && (

@@ -3,7 +3,6 @@ import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { BoardPage } from '@/components/shell/BoardPage'
 import { NotAvailable } from '@/components/shell/NotAvailable'
-import { NotAvailableYet } from '@/components/ui/NotAvailableYet'
 import { Unavailable } from '@/components/ui/Unavailable'
 import { ApprovalInbox } from '@/screens/workshop/ApprovalInbox'
 import { RolesPermissions } from '@/screens/admin/RolesPermissions'
@@ -12,18 +11,18 @@ import { arabic, renderWithProviders } from '../helpers/render'
 /** The Approvals and SettingsRoles boards, and the shared «not available yet»
  *  note both lean on where a board draws a region nothing backs. */
 
-describe('NotAvailableYet (kept for existing imports)', () => {
+describe('NotAvailable — a nested region', () => {
   it('draws the canonical region: labelled, saying so, with no figure', () => {
-    renderWithProviders(<NotAvailableYet title="Quiet hours">Not stored.</NotAvailableYet>)
+    renderWithProviders(<NotAvailable level={3} title="Quiet hours" reason="Not stored." />)
     const region = screen.getByRole('group', { name: 'Quiet hours · Not available yet' })
-    expect(within(region).getByRole('heading', { name: /Quiet hours/ })).toBeInTheDocument()
+    expect(within(region).getByRole('heading', { level: 3, name: /Quiet hours/ })).toBeInTheDocument()
     expect(within(region).getByText('Not available yet')).toBeInTheDocument()
     expect(within(region).getByText('Not stored.')).toBeInTheDocument()
     expect(region.textContent).not.toMatch(/\d/)
   })
 
   it('translates its fixed phrase', () => {
-    renderWithProviders(<NotAvailableYet title="x" />, { language: 'ar' })
+    renderWithProviders(<NotAvailable title="x" />, { language: 'ar' })
     expect(screen.getByRole('group').textContent).toContain(arabic('Not available yet'))
   })
 })
@@ -90,11 +89,15 @@ describe('ApprovalInbox — reject needs a reason', () => {
   it('keeps Reject disabled until a reason is typed, then enables it', async () => {
     const user = userEvent.setup()
     renderWithProviders(<ApprovalInbox />, { role: 'owner' })
-    await screen.findByText('EST-0230')
-    const reject = screen.getByRole('button', { name: /^Reject$/ })
-    expect(reject).toBeDisabled()
-    await user.type(screen.getByRole('textbox', { name: 'Reason for rejecting' }), 'Price is wrong')
-    expect(screen.getByRole('button', { name: /^Reject$/ })).toBeEnabled()
+    /* The queue holds a draft and a sent estimate (SAL-D2), each with its own
+     * Reject; the rule is checked on the sent one's. */
+    let card: HTMLElement | null = await screen.findByText('EST-0230')
+    while (card && within(card).queryAllByRole('button', { name: /^Reject$/ }).length === 0) card = card.parentElement
+    if (!card) throw new Error('no card holds EST-0230 and a Reject button')
+    const row = within(card)
+    expect(row.getByRole('button', { name: /^Reject$/ })).toBeDisabled()
+    await user.type(row.getByRole('textbox', { name: 'Reason for rejecting' }), 'Price is wrong')
+    expect(row.getByRole('button', { name: /^Reject$/ })).toBeEnabled()
   })
 
   it('says what it does not have instead of drawing invented rules or suggestions', async () => {
@@ -111,12 +114,27 @@ describe('ApprovalInbox — reject needs a reason', () => {
 })
 
 describe('RolesPermissions — the board over real data', () => {
-  it('draws the matrix and the role list, and marks editing as not available', () => {
+  it('draws the matrix and the role list, and edits the matrix rather than calling it unavailable', () => {
     renderWithProviders(<RolesPermissions />, { role: 'owner' })
     expect(screen.getByText('Permission Matrix')).toBeInTheDocument()
     expect(screen.getByRole('radiogroup', { name: 'Role' })).toBeInTheDocument()
-    expect(screen.getByText('Editing permissions')).toBeInTheDocument()
-    expect(screen.getByText('New role')).toBeInTheDocument()
+    /* The editing region is a real editor now (CAP-PLATFORM): the module rows
+     * are drawn, so the «not available» note that stood here is gone. */
+    expect(screen.getByRole('table')).toBeInTheDocument()
+    expect(screen.getByRole('columnheader', { name: 'Module' })).toBeInTheDocument()
+    expect(screen.queryByText('Editing permissions')).toBeNull()
+    /* The board's «New role» button became a grant form — a role is the
+     * shipped set, a grant is the server's cell. In this build there is no
+     * server, so the form draws nothing; the live behaviour is covered by
+     * tests/admin-roles-permissions-matrix.test.tsx. */
+    expect(screen.queryByText('New role')).toBeNull()
+    /* A build with no server says which matrix it is showing instead of
+     * pretending it can be changed. */
+    expect(
+      screen.getByText(
+        'This build has no API configured, so the matrix shown is the shipped one and cannot be changed.',
+      ),
+    ).toBeInTheDocument()
   })
 
   it('shows no staff count without a live staff list, rather than a zero', () => {

@@ -29,9 +29,11 @@ const h = vi.hoisted(() => ({
     appointments: [] as Record<string, unknown>[],
     estimates: [] as Record<string, unknown>[],
     declinedJobs: [] as Record<string, unknown>[],
+    callLogs: [] as Record<string, unknown>[],
     workLineCalls: [] as string[],
     deleted: [] as string[],
     failList: false,
+    failJobs: false,
   },
 }))
 
@@ -42,12 +44,15 @@ vi.mock('@/data/repository', async (importOriginal) => {
     (state as unknown as Record<string, Record<string, unknown>[]>)[key] ?? []
 
   const collection = (key: string) => ({
-    async list() {
-      if (state.failList) {
+    async list(query?: { page?: number; pageSize?: number }) {
+      if (state.failList || (state.failJobs && key === 'jobs')) {
         throw new actual.RepositoryError('network', 'The server could not be reached.')
       }
-      const rows = rowsOf(key)
-      return { rows, page: { page: 1, pageSize: rows.length || 1, total: rows.length, totalPages: 1 } }
+      const all = rowsOf(key)
+      const page = query?.page ?? 1
+      const pageSize = query?.pageSize ?? (all.length || 1)
+      const rows = all.slice((page - 1) * pageSize, page * pageSize)
+      return { rows, page: { page, pageSize, total: all.length, totalPages: Math.max(1, Math.ceil(all.length / pageSize)) } }
     },
     async get(id: string) {
       /* The detail screens fetch their record by id (DEF-002), so "the server
@@ -89,6 +94,12 @@ vi.mock('@/data/repository', async (importOriginal) => {
   }
 })
 
+/* No reminders are set here; `vehicle-profile-actions` covers them. */
+vi.mock('@/data/vehicle-profile', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/data/vehicle-profile')>()),
+  fetchVehicleReminders: async () => [],
+}))
+
 /* The vehicle profile's history rows read a job card's approved lines when
  * opened. The repository mock above says the build is live, so the read is
  * answered here rather than by a network call. */
@@ -102,8 +113,8 @@ vi.mock('@/screens/workshop/api', async (importOriginal) => {
         jobCardId: code,
         stage: 'repair',
         rows: [
-          { lineId: 'L1', estimateId: 'E1', estimateCode: 'EST-0231', description: 'Oil filter', descriptionAr: null, kind: 'part', qty: 1, done: true, doneAt: null, doneBy: null, note: null },
-          { lineId: 'L2', estimateId: 'E1', estimateCode: 'EST-0231', description: 'Front brake pads', descriptionAr: null, kind: 'part', qty: 2, done: false, doneAt: null, doneBy: null, note: null },
+          { lineId: 'L1', estimateId: 'E1', estimateCode: 'EST-0231', description: 'Oil filter', descriptionAr: null, kind: 'part', qty: 1, done: true, doneAt: null, doneBy: null, doneByName: null, note: null },
+          { lineId: 'L2', estimateId: 'E1', estimateCode: 'EST-0231', description: 'Front brake pads', descriptionAr: null, kind: 'part', qty: 2, done: false, doneAt: null, doneBy: null, doneByName: null, note: null },
         ],
       }
     },
@@ -115,6 +126,7 @@ const { VehicleDetail } = await import('@/screens/registry/VehicleDetail')
 
 beforeEach(() => {
   h.state.failList = false
+  h.state.failJobs = false
   h.state.deleted = []
   h.state.declinedJobs = []
   h.state.workLineCalls = []
@@ -162,6 +174,21 @@ beforeEach(() => {
 const at = (route: string) => ({ route, role: 'owner' as const })
 
 describe('CustomerDetail', () => {
+  it('keeps the calls tab from a role without the call log', async () => {
+    renderWithProviders(<CustomerDetail />, { route: `/customer-detail?id=${CUSTOMER_ID}`, role: 'accountant' })
+    await screen.findByRole('tab', { name: 'Bookings' })
+    expect(screen.queryByRole('tab', { name: 'Calls' })).toBeNull()
+  })
+
+  it('lists the calls logged with this customer', async () => {
+    const call = { direction: 'inbound', phone: '0552104471', agentName: 'Noura', startedAt: '2026-09-20T08:00:00.000Z', notes: 'Asked about brakes', followUpDue: '2026-09-21', status: 'resolved' }
+    h.state.callLogs = [{ ...call, _id: 'CALL1', code: 'CALL-2026-0001', customerId: CUSTOMER_ID }]
+    renderWithProviders(<CustomerDetail />, at(`/customer-detail?id=${CUSTOMER_ID}`))
+    await userEvent.click(await screen.findByRole('tab', { name: 'Calls' }))
+    expect(await screen.findByText('Asked about brakes')).toBeInTheDocument()
+    expect(screen.getByText(/Follow-up was due/)).toBeInTheDocument()
+  })
+
   it('renders the profile, the four figures, the tabs and the vehicles the board draws', async () => {
     renderWithProviders(<CustomerDetail />, at(`/customer-detail?id=${CUSTOMER_ID}`))
 
@@ -171,8 +198,8 @@ describe('CustomerDetail', () => {
     expect(screen.getByText(/Customer since Mar 2024/)).toBeInTheDocument()
     // Call dials the record's own number.
     expect(screen.getByRole('link', { name: /Call/ })).toHaveAttribute('href', 'tel:+966552104471')
-    // The one orange action starts a job card at check-in.
-    expect(screen.getByRole('link', { name: /New job card/ })).toHaveAttribute('href', '/workshop-check-in')
+    // The one orange action starts a job card in this customer's name.
+    expect(screen.getByRole('button', { name: /New job card/ })).toBeInTheDocument()
 
     // The figures, from the joined records: one job card, the row's lifetime
     // spend, and the one unpaid invoice as both the average and the balance.
@@ -188,12 +215,17 @@ describe('CustomerDetail', () => {
       '/vehicle-detail?plate=RUH%204821',
     )
 
-    // The board's three tabs, then the customer's Accounting tab (finance F1-05) —
-    // the board's internal-notes tab has no table behind it.
+    // The board's four tabs, then the customer's logged calls and their Accounting tab (finance F1-05).
     const tabs = within(screen.getByRole('tablist')).getAllByRole('tab')
-    expect(tabs.map((tab) => tab.textContent)).toEqual(['Activity', 'Invoices', 'Bookings', 'Accounting'])
-    expect(screen.queryByRole('tab', { name: /Notes/ })).not.toBeInTheDocument()
+    expect(tabs.map((tab) => tab.textContent)).toEqual(['Activity', 'Invoices', 'Bookings', 'Notes', 'Calls', 'Accounting'])
     expect(screen.queryByRole('textbox')).not.toBeInTheDocument()
+  })
+
+  it('has no Accounting tab for a role given none of its fields', async () => {
+    renderWithProviders(<CustomerDetail />, { ...at(`/customer-detail?id=${CUSTOMER_ID}`), role: 'callcenter' })
+    await screen.findByRole('heading', { level: 1, name: 'Ahmed Al-Rashid' })
+    expect(screen.queryByRole('tab', { name: 'Accounting' })).toBeNull()
+    expect(screen.getByRole('tab', { name: 'Calls' })).toBeInTheDocument()
   })
 
   it('lists real job cards and invoices as activity, never notes made from them', async () => {
@@ -205,7 +237,7 @@ describe('CustomerDetail', () => {
     expect(within(activity).getByText('INV-2026-0142')).toBeInTheDocument()
     // Each line links to the record it is about.
     const links = within(activity).getAllByRole('link').map((link) => link.getAttribute('href'))
-    expect(links).toEqual(expect.arrayContaining(['/job-detail?id=A3F8B2C1', '/invoice-detail?id=INV-2026-0142']))
+    expect(links).toEqual(expect.arrayContaining(['/job-card-detail?id=A3F8B2C1', '/invoice-detail?id=INV-2026-0142']))
   })
 
   it('switches to the invoices and bookings tabs', async () => {
@@ -282,7 +314,8 @@ describe('CustomerDetail', () => {
     expect(screen.getByRole('region', { name: 'Summary' })).toBeInTheDocument()
     expect(screen.getByText('Toyota Camry 2022')).toBeInTheDocument()
     expect(screen.getByRole('tablist')).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: /New job card/ })).toHaveAttribute('href', '/workshop-check-in')
+    await userEvent.click(screen.getByRole('button', { name: /New job card/ }))
+    expect(within(await screen.findByRole('dialog')).getByRole('textbox', { name: /^Customer/ })).toHaveValue('Ahmed Al-Rashid')
   })
 
   it('redacts contact details for a technician rather than blanking them', async () => {
@@ -335,7 +368,27 @@ describe('CustomerDetail', () => {
     expect(screen.getByText('الزيارات')).toBeInTheDocument()
     expect(screen.getByText('الرصيد المستحق')).toBeInTheDocument()
     expect(screen.getByRole('tab', { name: 'النشاط' })).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: /بطاقة عمل جديدة/ })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /بطاقة عمل جديدة/ })).toBeInTheDocument()
+  })
+})
+
+describe('CustomerDetail beside a customer of the same name', () => {
+  it('lists neither their job cards nor their cars', async () => {
+    const other = '01HQ8ZK3M4N5P6R7S8T9V0OTHER'
+    const job = { cust: 'Ahmed Al-Rashid', veh: 'Toyota Camry 2022', svc: 'maintenance', st: 'in_progress', pr: 'medium' }
+    h.state.jobs = [
+      { ...job, _id: 'J1', id: 'MINE0001', customerId: CUSTOMER_ID },
+      { ...job, _id: 'J2', id: 'OTHER001', customerId: other },
+    ]
+    h.state.vehicles = [
+      ...h.state.vehicles,
+      { ...h.state.vehicles[0], _id: 'V2', plate: 'JED 9999', customerId: other },
+    ]
+    renderWithProviders(<CustomerDetail />, at(`/customer-detail?id=${CUSTOMER_ID}`))
+    expect((await screen.findAllByText('MINE0001')).length).toBeGreaterThan(0)
+    expect(screen.queryByText('OTHER001')).toBeNull()
+    expect((await screen.findAllByText('RUH 4821')).length).toBeGreaterThan(0)
+    expect(screen.queryByText('JED 9999')).toBeNull()
   })
 })
 
@@ -356,10 +409,13 @@ describe('VehicleDetail', () => {
       'href',
       `/customer-detail?id=${VEHICLE_OWNER_ID}`,
     )
-    // The one orange action starts a job card at check-in.
-    expect(screen.getByRole('link', { name: /New job card/ })).toHaveAttribute('href', '/workshop-check-in')
-    // No transfer action exists, so the board's Transfer owner is not drawn.
-    expect(screen.queryByRole('button', { name: /Transfer/ })).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Transfer owner' })).toBeInTheDocument()
+    // The one orange action opens the job card form with this owner filled in.
+    await userEvent.click(screen.getByRole('button', { name: /New job card/ }))
+    const form = await screen.findByRole('dialog')
+    /* The card's customer box; the register picker beside it shows the same name. */
+    expect(within(form).getByRole('textbox', { name: /^Customer/ })).toHaveValue('Ahmed Al-Rashid')
+    await userEvent.click(within(form).getByRole('button', { name: 'Cancel' }))
 
     // Joined the way the board joins them: jobs by make, estimates too. The
     // history row is the board's disclosure, not a link.
@@ -398,9 +454,9 @@ describe('VehicleDetail', () => {
 
   it('shows deferred work still open for this car, and nothing for another car or a closed one', async () => {
     h.state.declinedJobs = [
-      { _id: 'D1', estimateId: 'E1', vehicle: 'Toyota Camry 2022', description: 'Rear brake pads', valueHalalas: 46000, value: '460.00 SAR', status: 'declined', declinedAt: '2026-11-10T09:00:00.000Z', followUpDate: null },
-      { _id: 'D2', estimateId: 'E1', vehicle: 'Toyota Camry 2022', description: 'Wiper blades', valueHalalas: 9000, value: '90.00 SAR', status: 'approved_later', declinedAt: null, followUpDate: null },
-      { _id: 'D3', estimateId: 'E2', vehicle: 'Nissan Patrol 2021', description: 'Timing belt', valueHalalas: 120000, value: '1,200.00 SAR', status: 'declined', declinedAt: null, followUpDate: null },
+      { _id: 'D1', estimateId: 'E1', vehicle: 'Toyota Camry 2022', customer: 'Ahmed Al-Rashid', description: 'Rear brake pads', valueHalalas: 46000, value: '460.00 SAR', status: 'declined', declinedAt: '2026-11-10T09:00:00.000Z', followUpDate: null },
+      { _id: 'D2', estimateId: 'E1', vehicle: 'Toyota Camry 2022', customer: 'Ahmed Al-Rashid', description: 'Wiper blades', valueHalalas: 9000, value: '90.00 SAR', status: 'approved_later', declinedAt: null, followUpDate: null },
+      { _id: 'D3', estimateId: 'E2', vehicle: 'Nissan Patrol 2021', customer: 'Ahmed Al-Rashid', description: 'Timing belt', valueHalalas: 120000, value: '1,200.00 SAR', status: 'declined', declinedAt: null, followUpDate: null },
     ]
     renderWithProviders(<VehicleDetail />, at(`/vehicle-detail?id=${VEHICLE_ID}`))
     await screen.findByRole('heading', { level: 1, name: 'Toyota Camry 2022' })
@@ -410,6 +466,67 @@ describe('VehicleDetail', () => {
     expect(within(card).getByText(/460\.00/)).toBeInTheDocument()
     expect(within(card).queryByText('Wiper blades')).not.toBeInTheDocument()
     expect(within(card).queryByText('Timing belt')).not.toBeInTheDocument()
+  })
+
+  it('leaves out another customer’s car of the same make, and keeps a linked card whose label changed', async () => {
+    const other = '01HQ8ZK3M4N5P6R7S8T9V0OTHER'
+    const job = (id: string, over: object) => ({
+      _id: `ULID-${id}`, id, cust: 'Ahmed Al-Rashid', veh: 'Toyota Camry 2022', svc: 'maintenance', st: 'completed', pr: 'medium', ...over,
+    })
+    h.state.jobs = [
+      job('MINE0001', { vehicleId: VEHICLE_ID, customerId: CUSTOMER_ID, veh: 'Camry (old label)' }),
+      job('MINE0002', { vehicleId: null, customerId: CUSTOMER_ID }),
+      // Another car, though the owner and the label match.
+      job('OTHER001', { vehicleId: '01HQ8ZK3M4N5P6R7S8T9V0WXY2', customerId: CUSTOMER_ID }),
+      // Another customer who shares the name as well as the make.
+      job('OTHER002', { vehicleId: null, customerId: other }),
+      job('OTHER003', { vehicleId: null, customerId: null, cust: 'Sara Nasser' }),
+    ]
+    const estimate = (id: string, over: object) => ({
+      _id: `ULID-${id}`, id, cust: 'Ahmed Al-Rashid', veh: 'Toyota Camry 2022', amount: '100.00 SAR', status: 'sent', ...over,
+    })
+    h.state.estimates = [
+      estimate('EST-MINE', { jobCardId: 'ULID-MINE0001', customerId: other }),
+      estimate('EST-LOOSE', { jobCardId: null, customerId: CUSTOMER_ID }),
+      estimate('EST-OTHER1', { jobCardId: 'ULID-OTHER001', customerId: CUSTOMER_ID }),
+      estimate('EST-OTHER2', { jobCardId: null, customerId: other }),
+    ]
+    const declined = (estimateId: string, description: string) => ({
+      _id: description, estimateId, vehicle: 'Toyota Camry 2022', customer: 'Ahmed Al-Rashid', description,
+      jobCardId: `ULID-${estimateId === 'ULID-EST-MINE' ? 'MINE0001' : 'OTHER001'}`,
+      valueHalalas: 100, status: 'declined', declinedAt: null, followUpDate: null,
+    })
+    h.state.declinedJobs = [declined('ULID-EST-MINE', 'My brakes'), declined('ULID-EST-OTHER1', 'Their belt')]
+    renderWithProviders(<VehicleDetail />, at(`/vehicle-detail?id=${VEHICLE_ID}`))
+
+    expect(await screen.findByRole('button', { name: /MINE0001/ })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /MINE0002/ })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /OTHER00/ })).toBeNull()
+    expect(screen.getByRole('link', { name: /EST-MINE/ })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /EST-LOOSE/ })).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: /EST-OTHER/ })).toBeNull()
+    expect(await screen.findByText('My brakes')).toBeInTheDocument()
+    expect(screen.queryByText('Their belt')).toBeNull()
+  })
+
+  it('keeps an estimate whose job card is older than the first page of the history', async () => {
+    const job = (id: string) => ({
+      _id: `ULID-${id}`, id, cust: 'Ahmed Al-Rashid', veh: 'Toyota Camry 2022', svc: 'maintenance', st: 'completed', pr: 'medium', vehicleId: VEHICLE_ID, customerId: CUSTOMER_ID,
+    })
+    h.state.jobs = [...Array.from({ length: 200 }, (_, at) => job(`NEWER${at}`)), job('OLDEST01')]
+    h.state.estimates = [
+      { _id: 'ULID-EST-OLD', id: 'EST-OLD', cust: 'Ahmed Al-Rashid', veh: 'Toyota Camry 2022', amount: '100.00 SAR', status: 'sent', jobCardId: 'ULID-OLDEST01', customerId: CUSTOMER_ID },
+    ]
+    renderWithProviders(<VehicleDetail />, at(`/vehicle-detail?id=${VEHICLE_ID}`))
+    expect(await screen.findByRole('link', { name: /EST-OLD/ })).toBeInTheDocument()
+  })
+
+  it('reports a history that could not be read instead of an empty one', async () => {
+    h.state.failJobs = true
+    renderWithProviders(<VehicleDetail />, at(`/vehicle-detail?id=${VEHICLE_ID}`))
+    expect(await screen.findByText('The service history could not be loaded')).toBeInTheDocument()
+    expect(screen.queryByText('No job cards yet')).toBeNull()
+    expect(screen.queryByText('No estimates yet')).toBeNull()
   })
 
   it('draws no deferred-work card when nothing is deferred', async () => {
@@ -430,7 +547,7 @@ describe('VehicleDetail', () => {
     expect(screen.getByText('6T1BF1FK5CX123456')).toBeInTheDocument()
     expect(screen.getByText('Service history')).toBeInTheDocument()
     expect(screen.getByText('Documents & expiry')).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: /New job card/ })).toHaveAttribute('href', '/workshop-check-in')
+    expect(screen.getByRole('button', { name: /New job card/ })).toBeInTheDocument()
     // The phone board draws no estimates panel and no breadcrumb.
     expect(screen.queryByText('EST-0231')).not.toBeInTheDocument()
     expect(screen.queryByRole('navigation', { name: 'Breadcrumb' })).not.toBeInTheDocument()

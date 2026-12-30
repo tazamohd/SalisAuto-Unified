@@ -1,6 +1,6 @@
 # Payer payment rails — SADAD, mada, Apple Pay for fleet statements and insurance deductibles
 
-Register row: **G-35**. Opened by Wave 3 Step 2 (fleet C5 and insurance C6),
+Register row: **G-37**. Opened by Wave 3 Step 2 (fleet C5 and insurance C6),
 2026-11-29. **Nothing here has been confirmed with a bank, SADAD, a mada
 acquirer or Apple.** No biller id, endpoint, field name, callback shape, fee or
 signing scheme below is authoritative. Each line is a question for someone who

@@ -24,7 +24,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { computeInvoiceTotals } from '@salis/contract/rules'
 import { memoryTransport, type MemoryTransport } from '../src/auth/otp'
 import { withAuthPlane } from '../src/auth/context'
-import { approvalLinks, customers, declinedJobs, estimateLines, estimates } from '../src/db/schema'
+import { approvalEvidence, approvalLinks, customers, declinedJobs, estimateLines, estimates } from '../src/db/schema'
 import { systemPrincipal, withTenant, type Tx } from '../src/db/tenant'
 import { issueLink, revokeLink } from '../src/services/approval-link-service'
 import { runApprovalReminderTick } from '../src/jobs/approval-link-reminders'
@@ -157,6 +157,16 @@ async function estimateRow(id: string) {
   return row
 }
 
+/** The evidence rows a link's signature wrote (FIX-012). */
+async function evidenceFor(linkId: string) {
+  return inSeedOrg((tx) =>
+    tx
+      .select({ action: approvalEvidence.action, acceptedLineIds: approvalEvidence.acceptedLineIds })
+      .from(approvalEvidence)
+      .where(eq(approvalEvidence.approvalLinkId, linkId)),
+  )
+}
+
 async function linkRow(id: string) {
   const [row] = await inSeedOrg((tx) => tx.select().from(approvalLinks).where(eq(approvalLinks.id, id)))
   if (!row) throw new Error(`link ${id} missing`)
@@ -205,6 +215,25 @@ describe('finding 1: the accepted line set governs what proceeds', () => {
     expect(declined.map((d) => d.lineId).sort()).toEqual([dropA, dropB].sort())
     expect(declined.every((d) => d.status === 'declined')).toBe(true)
     expect(declined.find((d) => d.lineId === dropA)?.value).toBe(8_000)
+
+    /* FIX-012: the selection persists on the signature's evidence row,
+     * exactly as the customer sent it. */
+    const evidence = await evidenceFor(link.id)
+    expect(evidence.filter((row) => row.action === 'approve').map((row) => row.acceptedLineIds)).toEqual([[keep]])
+
+    /* And the shop's approval then runs on the accepted scope: it approves
+     * the re-totalled estimate, not the original three lines. */
+    const owner = await harness.token('owner')
+    const approve = await harness.app.inject({
+      method: 'POST',
+      url: `/api/v1/estimates/${est.id}/approve`,
+      headers: { authorization: `Bearer ${owner}` },
+      payload: {},
+    })
+    expect(approve.statusCode, approve.body).toBe(200)
+    const approved = await estimateRow(est.id)
+    expect(approved.status).toBe('approved')
+    expect(approved.totalHalalas).toBe(expected.totalHalalas)
   })
 
   it('refuses a line id that is not on this estimate, without consuming the link', async () => {
@@ -318,6 +347,9 @@ describe("finding 3: the customer's acceptance is not the shop's approval", () =
     expect(signed.approvedAt).toBeNull()
     expect(signed.customerSignedAt).not.toBeNull()
     expect(signed.customerSignatureChallengeId).toBe(challengeId)
+    /* No selection sent means every line: the evidence records null, the
+     * contract's "approve all" (FIX-012). */
+    expect((await evidenceFor(link.id)).map((row) => row.acceptedLineIds)).toEqual([null])
 
     const owner = await harness.token('owner')
     /* Invoicing waits for the shop's approval. */
@@ -338,6 +370,29 @@ describe("finding 3: the customer's acceptance is not the shop's approval", () =
     })
     expect(approve.statusCode, approve.body).toBe(200)
     expect((await estimateRow(est.id)).status).toBe('approved')
+  })
+})
+
+describe('FIX-012: staff approval takes no line selection', () => {
+  it('refuses acceptedLineIds rather than dropping it and approving every line', async () => {
+    const est = await freshEstimate([
+      { description: 'Brake pads', qty: 1, unitPriceHalalas: 50_000 },
+      { description: 'Wiper blades', qty: 1, unitPriceHalalas: 4_000 },
+    ])
+    const owner = await harness.token('owner')
+    const res = await harness.app.inject({
+      method: 'POST',
+      url: `/api/v1/estimates/${est.id}/approve`,
+      headers: { authorization: `Bearer ${owner}` },
+      payload: { acceptedLineIds: [est.lineIds[0]] },
+    })
+    expect(res.statusCode, res.body).toBe(400)
+    expect((res.json() as { error: { field?: string } }).error.field).toBe('acceptedLineIds')
+
+    const after = await estimateRow(est.id)
+    expect(after.status).toBe('sent')
+    expect(after.approvedBy).toBeNull()
+    expect(after.totalHalalas).toBe(est.totals.totalHalalas)
   })
 })
 
@@ -417,6 +472,62 @@ describe('findings 7, 8 and 9: the reminder worker', () => {
     /* The next one waits a full interval from this reminder. */
     await tick()
     expect(transport.messagesFor(phone)).toHaveLength(1)
+  })
+
+  it('says nothing to a customer who turned estimate texts off, and leaves the link alone', async () => {
+    const phone = await freshPhone()
+    const est = await freshEstimate()
+    const link = await issue(est.id)
+    await backdate(link.id, 9)
+    const preference = (enabled: boolean) =>
+      inSeedOrg((tx) =>
+        tx.execute(sql`
+          insert into customer_notification_preferences (id, org_id, customer_id, channel, event, enabled)
+          values (${ulid()}, ${template.orgId}, ${template.customerId}, 'sms', 'estimate', ${enabled})
+          on conflict (org_id, customer_id, channel, event) where deleted_at is null do update set enabled = excluded.enabled`),
+      )
+    await preference(false)
+    try {
+      await tick()
+      expect(transport.messagesFor(phone)).toEqual([])
+      expect((await linkRow(link.id)).reminderCount).toBe(0)
+      expect((await pub('GET', link.token)).statusCode).toBe(200)
+    } finally {
+      await preference(true)
+    }
+    await tick()
+    expect(transport.messagesFor(phone)).toHaveLength(1)
+  })
+
+  it('sends no reminder in the last hour, whose text would have to say 0 hours', async () => {
+    const phone = await freshPhone()
+    const est = await freshEstimate()
+    const link = await issue(est.id)
+    await backdate(link.id, 9)
+    const expireIn = (minutes: number) =>
+      inSeedOrg((tx) =>
+        tx.execute(sql`update approval_links set expires_at = now() + make_interval(mins => ${minutes}) where id = ${link.id}`),
+      )
+    await expireIn(59)
+    await tick()
+    expect(transport.messagesFor(phone)).toEqual([])
+    await expireIn(119)
+    await tick()
+    expect(transport.messagesFor(phone)[0]).toMatch(/ within 1 hours\.$/)
+  })
+
+  it('sends nothing once the customer signed at the counter, or the estimate changed since the link', async () => {
+    const phone = await freshPhone()
+    const signed = await freshEstimate()
+    const changed = await freshEstimate()
+    const links = [await issue(signed.id), await issue(changed.id)]
+    for (const link of links) await backdate(link.id, 9)
+    await inSeedOrg((tx) => tx.execute(sql`update estimates set customer_signed_at = now(), customer_signature_channel = 'sms' where id = ${signed.id}`))
+    await inSeedOrg((tx) => tx.execute(sql`update estimates set version = version + 1 where id = ${changed.id}`))
+
+    await tick()
+    expect(transport.messagesFor(phone)).toEqual([])
+    for (const link of links) expect((await linkRow(link.id)).reminderCount).toBe(0)
   })
 
   it('leaves the old token live when the provider refuses the reminder', async () => {

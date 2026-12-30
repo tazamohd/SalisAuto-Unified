@@ -9,9 +9,10 @@
  *      `e` (or `a`), so the receptionist who tried to complete intake was told
  *      "your role may not edit job cards" for the one move that is theirs;
  *
- *    the storekeeper (`parts`) receives goods against a purchase order — the
- *      receive route's own `procurement:e` gate, granted for exactly the
- *      receipt lifecycle (the ordering agent keeps the full grant it already
+ *    the storekeeper (`parts`) receives goods against a purchase order —
+ *      through `receiving:e`, which books a receipt and nothing else; the
+ *      storekeeper holds `vc` on `procurement`, so it cannot rewrite the order
+ *      it receives against (the ordering agent keeps the full grant it already
  *      held; DECISIONS.md records why it stays);
  *
  *    the accountant raises an invoice against a job card the moment the law
@@ -20,6 +21,8 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import type { FastifyInstance } from 'fastify'
 import { startHarness, type Harness } from './harness'
+import { recordBefore } from './stage-records'
+import { testPlate } from './plates'
 
 let harness: Harness
 let app: FastifyInstance
@@ -34,7 +37,7 @@ beforeAll(async () => {
   const owner = await harness.token('owner')
   const res = await api('POST', '/jobs', owner, {
     customerName: 'Role Fixtures Customer',
-    vehicleLabel: 'Toyota Camry 2022',
+    vehiclePlate: testPlate(), vehicleLabel: 'Toyota Camry 2022',
     service: 'maintenance',
   })
   expect(res.statusCode, `setup job: ${res.body}`).toBe(201)
@@ -63,6 +66,7 @@ describe('reception completes the check-in it opened', () => {
     const res = await api('POST', `/jobs/${jobId}/transition`, await harness.token('frontdesk'), {
       to: 'inspection',
       reason: 'odometer 48213 km · fuel 1/2',
+      ...(await recordBefore(app, await harness.token('frontdesk'), jobId, 'inspection')),
     })
     expect(res.statusCode, res.body).toBe(200)
   })
@@ -74,10 +78,22 @@ describe('reception completes the check-in it opened', () => {
     expect(res.statusCode).toBe(403)
     expect((res.json() as { error: { message: string } }).error.message).toContain('frontdesk role may not edit jobcards')
   })
+
+  it('the carve-out is check-in only — sending a quote back (estimate → inspection) still needs jobcards:e', async () => {
+    await recordBefore(app, await harness.token('owner'), jobId, 'estimate')
+    const moved = await api('POST', `/jobs/${jobId}/transition`, await harness.token('owner'), { to: 'estimate' })
+    expect(moved.statusCode, moved.body).toBe(200)
+
+    const res = await api('POST', `/jobs/${jobId}/transition`, await harness.token('frontdesk'), {
+      to: 'inspection',
+    })
+    expect(res.statusCode, res.body).toBe(403)
+    expect((res.json() as { error: { message: string } }).error.message).toContain('frontdesk role may not edit jobcards')
+  })
 })
 
 describe('the storekeeper receives goods', () => {
-  it('parts (procurement vce) books a receipt against an approved purchase order', async () => {
+  it('parts (receiving ve) books a receipt against an approved purchase order, and cannot edit the order', async () => {
     const raiser = await harness.token('procurement')
     const created = await api('POST', '/procurement/purchase-orders', raiser, {
       supplierName: 'Role Fixtures Supplier',
@@ -105,6 +121,13 @@ describe('the storekeeper receives goods', () => {
       { 'idempotency-key': 'role-fixtures-receipt-1' },
     )
     expect(received.statusCode, received.body).toBe(200)
+
+    /* The receipt grant is not an order edit: the storekeeper may not rewrite
+     * the purchase order it just received against. */
+    const edited = await api('PATCH', `/procurement/purchase-orders/${order._id}`, await harness.token('parts'), {
+      notes: 'storekeeper edit',
+    })
+    expect(edited.statusCode, edited.body).toBe(403)
   })
 })
 
@@ -113,7 +136,7 @@ describe('the accountant invoices a job card exactly when it is invoiceable', ()
     const res = await api('POST', '/invoices', await harness.token('accountant'), {
       customerName: 'Role Fixtures Customer',
       jobCardId: jobId,
-      dueDate: '2026-12-31',
+      dueDate: '2031-12-31',
       lines: [{ description: 'Maintenance — oil change', kind: 'labour', qty: 1, unitPriceHalalas: 59_000 }],
     })
     expect(res.statusCode).toBe(422)

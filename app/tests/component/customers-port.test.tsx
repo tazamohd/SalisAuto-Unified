@@ -112,7 +112,7 @@ describe('Customers — row actions', () => {
 
     const call = await screen.findByRole('link', { name: 'Call Ahmed Al-Rashid' })
     expect(call).toHaveAttribute('href', 'tel:+966552104471')
-    expect(screen.getByRole('link', { name: 'Open Ahmed Al-Rashid' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'Open profile Ahmed Al-Rashid' })).toHaveAttribute(
       'href',
       '/customer-detail?id=C1',
     )
@@ -121,7 +121,7 @@ describe('Customers — row actions', () => {
   it('drops Call where contact details are redacted for the role', async () => {
     renderWithProviders(<Customers />, { role: 'technician', route: '/customers' })
 
-    await screen.findByRole('link', { name: 'Open Ahmed Al-Rashid' })
+    await screen.findByRole('link', { name: 'Open profile Ahmed Al-Rashid' })
     expect(screen.queryByRole('link', { name: /^Call / })).not.toBeInTheDocument()
   })
 })
@@ -133,7 +133,7 @@ describe('Customers — Import', () => {
     ['manager', false],
   ] as const)('is a way to the data import screen only for a role that may run one (%s)', async (role, shown) => {
     renderWithProviders(<Customers />, { role, route: '/customers' })
-    await screen.findByRole('link', { name: 'Open Ahmed Al-Rashid' })
+    await screen.findByRole('link', { name: 'Open profile Ahmed Al-Rashid' })
 
     const link = screen.queryByRole('link', { name: 'Import' })
     if (shown) expect(link).toHaveAttribute('href', '/data-import-export')
@@ -152,5 +152,16 @@ describe('Customers — phone', () => {
     expect(await screen.findByText('Ahmed Al-Rashid')).toBeInTheDocument()
     expect(screen.queryByRole('table')).not.toBeInTheDocument()
     expect(screen.getByRole('button', { name: /Add Customer/ })).toBeInTheDocument()
+  })
+
+  it('keeps the search box one line tall', async () => {
+    act(() => setViewportWidth(390))
+    renderWithProviders(<Customers />, { role: 'accountant', route: '/customers' })
+
+    /* The desktop row's 320px flex basis is a width there; in the phone's
+     * column it became a 320px height. */
+    const box = (await screen.findByRole('searchbox')).parentElement!
+    expect(box.className).not.toContain('flex-[1_1_320px]')
+    expect(box).toHaveClass('h-12', 'w-full')
   })
 })

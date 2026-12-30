@@ -7,7 +7,7 @@
  *  Beside, not inside, `domains/insurance` — that barrel keeps the older
  *  claims workspace and the settlement list. */
 import type { DomainScreens } from '../registry'
-import { CustomerAppShell } from '@/components/shell/CustomerAppShell'
+import { CustomerAppShell } from '@/components/shell/LazyCustomerAppShell'
 import { InsuranceJobClaim } from '../insurance/InsuranceJobClaim'
 import { InsuranceSettlement } from '../insurance/InsuranceSettlement'
 import { CustomerClaimTracker } from '../insurance/CustomerClaimTracker'

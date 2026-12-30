@@ -6,12 +6,14 @@ import { Button } from '@/components/ui/Button'
 import { Chip, ChipGroup } from '@/components/ui/Chip'
 import { DataTable, type Column } from '@/components/ui/DataTable'
 import { Icon } from '@/components/ui/Icon'
-import { Money, formatSar, parseSar } from '@/components/ui/Money'
+import { Money, formatSar } from '@/components/ui/Money'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { MobileCardHeader, MobileCardRow } from '@/components/shell/MobileShell'
 import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { useToast } from '@/components/ui/Toast'
-import { useCollection, type RowOf } from '@/data/useCollection'
+import { useWholeCollection } from '@/data/useCollection'
+import { useStockValuation, type ValuationReader } from '@/data/stock-reports'
+import { procurementInsights } from '@/data/repository'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import {
@@ -22,14 +24,24 @@ import {
   type MovementApi,
   type MovementRow,
 } from './Inventory'
-
-type Part = RowOf<'parts'>
+import {
+  type Part,
+  type ValueBasis,
+  VALUE_LABEL,
+  availableOf,
+  reservedOf,
+  stockValueOf,
+  valueBasisOf,
+} from './inventory/part-row'
+import { PartsWithoutCost, figuresFromCollection, figuresFromValuation } from './inventory/stock-list'
 
 /** Inventory Reports (`project/InventoryReports.dc.html`).
  *
  *  The designed reports screen, built over the real `parts` collection and the
  *  per-part movement ledger rather than the prototype's baked-in figures. Every
- *  number here is derived, never stated: stock value from price × on-hand, the
+ *  number here is derived, never stated: the stock value is the server's own
+ *  valuation (at cost for a role that may see cost, else at the sell price and
+ *  named the retail value), the
  *  reorder count from each part against its own point, and — when the movement
  *  API is reachable — the trend and the received/consumed breakdown from the
  *  ledger the Inventory screen writes.
@@ -41,19 +53,29 @@ type Part = RowOf<'parts'>
  *  breakdown the design draws has no field behind it — parts carry no category —
  *  so the breakdown is by part value, which the data does support.
  *
- *  `api` is injected only by tests; production reads the real transport. */
-export function InventoryReports({ api }: { api?: MovementApi | null } = {}) {
+ *  `api` and `reports` are injected only by tests; production reads the real transport. */
+export function InventoryReports({ api, reports }: { api?: MovementApi | null; reports?: ValuationReader | null } = {}) {
   const { t } = usePreferences()
   const { fieldHidden } = useSession()
   const isMobile = useIsMobile()
   const toast = useToast()
-  const { data: parts = [], isLoading, isError, refetch } = useCollection('parts')
+  /* The whole collection, not page 1 (D-11): every KPI on this screen is a
+   * sum over parts, and a total made from the API's first 25 rows is wrong
+   * without looking wrong. `useWholeCollection` pages through every row at
+   * the page-size ceiling until a short page. */
+  const { data: parts = [], isLoading, isError, refetch } = useWholeCollection('parts')
 
   const [period, setPeriod] = useState<PeriodId>('month')
   const [query, setQuery] = useState('')
   const [lowOnly, setLowOnly] = useState(false)
 
   const hidePrice = fieldHidden('Supplier purchase price')
+  const hideCost = fieldHidden('Part cost / margin')
+  const basis = valueBasisOf(hidePrice, hideCost)
+  /* The total is the server's own valuation. The whole collection stands in
+   * only on a build with no server; a server that failed leaves no figure. */
+  const reader = reports === undefined ? procurementInsights : reports
+  const valuation = useStockValuation(reader)
 
   const movements = useMemo(() => (api === undefined ? httpMovementApi() : api), [api])
   const ledgerUnavailable = movements ? null : movementUnavailableReason()
@@ -67,10 +89,27 @@ export function InventoryReports({ api }: { api?: MovementApi | null } = {}) {
     })
   }, [parts, query, lowOnly])
 
-  const stockValueHalalas = useMemo(
-    () => parts.reduce((sum, part) => sum + priceHalalasOf(part) * part.stock, 0),
-    [parts]
-  )
+  const figures = valuation.data
+    ? figuresFromValuation(valuation.data)
+    : reader === null
+      ? figuresFromCollection(parts, hidePrice, hideCost)
+      : null
+  /* Nothing priced at all is an unknown value, not a value of zero. */
+  const valueUnknown =
+    isLoading ||
+    figures === null ||
+    figures.valueHalalas === null ||
+    (figures.basis === 'cost' && figures.trackedSkus > 0 && figures.partsWithoutCost === figures.trackedSkus)
+  const valueStat: Stat = {
+    label: VALUE_LABEL[basis === 'cost' ? 'cost' : 'retail'],
+    value: valueUnknown ? '—' : formatSar((figures.valueHalalas ?? 0) / 100, { bare: true }),
+    caption: valuation.isError
+      ? 'The server did not answer'
+      : basis === 'cost'
+        ? 'On hand at cost'
+        : 'On hand at sell price',
+    highlight: true,
+  }
   const unitsOnHand = useMemo(() => parts.reduce((sum, part) => sum + part.stock, 0), [parts])
   const belowReorder = useMemo(
     () => parts.filter((part) => part.stock <= part.reorder).length,
@@ -108,40 +147,42 @@ export function InventoryReports({ api }: { api?: MovementApi | null } = {}) {
 
   const periodTotals = useMemo(() => ledgerTotals(periodRows), [periodRows])
 
+  /* Before the parts arrive a count is unknown, not zero. */
+  const counted = (value: number) => (isLoading ? '—' : value)
   const stats: Stat[] = [
-    hidePrice
-      ? { label: 'Units On Hand', value: unitsOnHand, caption: 'Across every tracked part', highlight: true }
-      : {
-          label: 'Stock Value',
-          value: formatSar(stockValueHalalas / 100, { bare: true }),
-          caption: 'On hand at sell price',
-          highlight: true,
-        },
-    { label: 'Units On Hand', value: unitsOnHand, caption: 'Total quantity in stock' },
-    { label: 'Below Reorder', value: belowReorder, caption: 'Parts needing attention', tone: 'warning' },
+    basis === 'units'
+      ? { label: 'Units On Hand', value: counted(unitsOnHand), caption: 'Across every tracked part', highlight: true }
+      : valueStat,
+    { label: 'Units On Hand', value: counted(unitsOnHand), caption: 'Total quantity in stock' },
+    { label: 'Below Reorder', value: counted(belowReorder), caption: 'Parts needing attention', tone: 'warning' },
     {
       label: 'Reserved Units',
       value: reservedUnits ?? '—',
-      caption: knowsReserved ? 'Held against open work' : 'Not recorded in this dataset',
+      caption: isLoading || knowsReserved ? 'Held against open work' : 'Not recorded in this dataset',
       tone: 'info',
     },
   ]
 
   const exportCsv = useCallback(() => {
-    const header = ['Part', 'SKU', 'On Hand', 'Reorder Level', 'Reserved', 'Available', 'Value SAR']
-    const body = filtered.map((part) =>
-      [
+    const header = [
+      'Part', 'SKU', 'On Hand', 'Reorder Level', 'Reserved', 'Available',
+      ...(basis === 'units' ? [] : [basis === 'cost' ? 'Value at cost SAR' : 'Retail value SAR']),
+    ]
+    const body = filtered.map((part) => {
+      const value = stockValueOf(part, basis)
+      return [
         part.name,
         part.sku,
         String(part.stock),
         String(part.reorder),
         reservedOf(part) === null ? '' : String(reservedOf(part)),
         String(availableOf(part) ?? part.stock),
-        ((priceHalalasOf(part) * part.stock) / 100).toFixed(2),
+        /* An unknown value is an empty cell, never 0.00. */
+        ...(basis === 'units' ? [] : [value === null ? '' : (value / 100).toFixed(2)]),
       ]
         .map((cell) => `"${cell.replace(/"/g, '""')}"`)
         .join(',')
-    )
+    })
     const csv = [header.join(','), ...body].join('\n')
     const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' })
     const url = URL.createObjectURL(blob)
@@ -154,7 +195,7 @@ export function InventoryReports({ api }: { api?: MovementApi | null } = {}) {
       title: t('Exported'),
       description: t('inventory-report.csv — parts currently in view.'),
     })
-  }, [filtered, t, toast])
+  }, [filtered, basis, t, toast])
 
   if (isError) {
     return (
@@ -186,6 +227,13 @@ export function InventoryReports({ api }: { api?: MovementApi | null } = {}) {
       />
 
       <StatRow stats={stats} />
+      {basis === 'cost' && figures && figures.partsWithoutCost > 0 ? (
+        <p role="status" className="m-0 rounded border border-border bg-chip px-3 py-2 text-[13px] text-body">
+          <PartsWithoutCost count={figures.partsWithoutCost} />
+          {' · '}
+          {t('The stock value leaves them out.')}
+        </p>
+      ) : null}
 
       <div className={isMobile ? 'flex flex-col gap-5' : 'grid grid-cols-1 gap-6 lg:grid-cols-[2fr_1fr]'}>
         <MovementTrend
@@ -197,7 +245,7 @@ export function InventoryReports({ api }: { api?: MovementApi | null } = {}) {
           hasApi={movements !== null}
           onRetry={() => void ledgerQuery.refetch()}
         />
-        <ValueByPart parts={parts} loading={isLoading} hidePrice={hidePrice} />
+        <ValueByPart parts={parts} loading={isLoading} basis={basis} />
       </div>
 
       {movements !== null ? (
@@ -234,7 +282,7 @@ export function InventoryReports({ api }: { api?: MovementApi | null } = {}) {
         <DetailsTable
           parts={filtered}
           loading={isLoading}
-          hidePrice={hidePrice}
+          basis={basis}
           ledger={ledger}
           since={since}
         />
@@ -440,15 +488,15 @@ function TrendChart({ rows, period }: { rows: readonly MovementRow[]; period: Pe
 function ValueByPart({
   parts,
   loading,
-  hidePrice,
+  basis,
 }: {
   parts: readonly Part[]
   loading: boolean
-  hidePrice: boolean
+  basis: ValueBasis
 }) {
   const { t } = usePreferences()
 
-  if (hidePrice) {
+  if (basis === 'units') {
     return (
       <Section title={t('Stock by Part')} subtitle={t('Units on hand, most first.')}>
         <UnitsByPart parts={parts} loading={loading} />
@@ -457,17 +505,23 @@ function ValueByPart({
   }
 
   const ranked = parts
-    .map((part) => ({ part, value: priceHalalasOf(part) * part.stock }))
+    .flatMap((part) => {
+      const value = stockValueOf(part, basis)
+      return value === null ? [] : [{ part, value }]
+    })
     .sort((a, b) => b.value - a.value)
     .slice(0, 6)
   const max = Math.max(1, ...ranked.map((entry) => entry.value))
 
   return (
-    <Section title={t('Stock Value by Part')} subtitle={t('Sell-price value on hand, most first.')}>
+    <Section
+      title={t(basis === 'cost' ? 'Stock Value by Part' : 'Retail value by part')}
+      subtitle={t(basis === 'cost' ? 'Value on hand at cost, most first.' : 'Sell-price value on hand, most first.')}
+    >
       {loading ? (
         <Loading label={t('Loading parts...')} />
       ) : ranked.length === 0 ? (
-        <EmptyState icon="Package" title={t('No parts tracked yet')} />
+        <EmptyState icon="Package" title={t(parts.length === 0 ? 'No parts tracked yet' : 'No part has a cost on record')} />
       ) : (
         <div className="flex flex-col gap-3.5">
           {ranked.map(({ part, value }) => (
@@ -578,17 +632,22 @@ function MovementBreakdown({
 function DetailsTable({
   parts,
   loading,
-  hidePrice,
+  basis,
   ledger,
   since,
 }: {
   parts: readonly Part[]
   loading: boolean
-  hidePrice: boolean
+  basis: ValueBasis
   ledger: Record<string, MovementRow[]> | undefined
   since: number
 }) {
   const { t } = usePreferences()
+
+  const valueCell = (part: Part) => {
+    const value = stockValueOf(part, basis)
+    return value === null ? <Dash /> : <Money sar={value / 100} />
+  }
 
   const consumedInPeriod = (part: Part): number | null => {
     if (!ledger) return null
@@ -620,14 +679,9 @@ function DetailsTable({
           },
         ]
       : []),
-    ...(hidePrice
+    ...(basis === 'units'
       ? []
-      : [
-          {
-            header: 'Value',
-            cell: (part: Part) => <Money sar={(priceHalalasOf(part) * part.stock) / 100} />,
-          },
-        ]),
+      : [{ header: basis === 'cost' ? 'Value' : VALUE_LABEL.retail, cell: valueCell }]),
   ]
 
   return (
@@ -642,9 +696,6 @@ function DetailsTable({
         <>
           <MobileCardHeader
             title={part.name}
-            trailing={
-              hidePrice ? undefined : <Money sar={(priceHalalasOf(part) * part.stock) / 100} />
-            }
           />
           <MobileCardRow label={t('SKU')}>
             <span className="font-mono" dir="ltr">
@@ -656,6 +707,7 @@ function DetailsTable({
               {part.stock} / {part.reorder}
             </span>
           </MobileCardRow>
+          {basis === 'units' ? null : <MobileCardRow label={t(VALUE_LABEL[basis])}>{valueCell(part)}</MobileCardRow>}
         </>
       )}
       empty={
@@ -689,29 +741,4 @@ function Dash() {
       —
     </span>
   )
-}
-
-/* ─────────────────────────────────────────── part-row accessors (see Inventory) */
-
-interface PartExtras {
-  reserved?: number
-  available?: number
-  priceHalalas?: number
-}
-
-const extras = (part: Part): PartExtras => part as Part & PartExtras
-
-function reservedOf(part: Part): number | null {
-  const value = extras(part).reserved
-  return typeof value === 'number' ? value : null
-}
-
-function availableOf(part: Part): number | null {
-  const value = extras(part).available
-  return typeof value === 'number' ? value : part.stock - (reservedOf(part) ?? 0)
-}
-
-function priceHalalasOf(part: Part): number {
-  const value = extras(part).priceHalalas
-  return typeof value === 'number' ? value : Math.round(parseSar(part.price) * 100)
 }

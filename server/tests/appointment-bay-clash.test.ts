@@ -4,7 +4,7 @@
  *  boundary case, the message. `coverage-appointments.test.ts` proves the *bulk
  *  edit* still runs it. What nothing exercised at the HTTP boundary is the
  *  ordinary booking the advisor makes: the generic collection writer
- *  (`server/src/writers.ts`, the `appointments` slot check) is what decides
+ *  (`server/src/writers/writers.ts`, the `appointments` slot check) is what decides
  *  whether a walk-in can take a bay another booking already holds, and a rule
  *  that is wired to nothing reads exactly like a rule that works.
  *
@@ -87,36 +87,36 @@ const tok = (role: RoleId) => h.token(role)
 describe('POST /appointments · a bay holds one booking at a time', () => {
   it('refuses the same slot twice, names the bay, and writes only the first', async () => {
     const advisor = await tok('advisor')
-    const first = await book(advisor, { plate: 'CLS 1001', startMinute: 600 })
+    const first = await book(advisor, { plate: 'KLS 1001', startMinute: 600 })
     expect(first.statusCode, first.body).toBe(201)
 
-    const second = await book(advisor, { plate: 'CLS 1002', startMinute: 600 })
+    const second = await book(advisor, { plate: 'KLS 1002', startMinute: 600 })
     expect(second.statusCode, second.body).toBe(422)
     const error = (second.json() as { error: { code: string; message: string } }).error
     expect(error.code).toBe('rule_violated')
     expect(error.message).toContain(BAY)
     expect(error.message).toContain('already booked')
 
-    expect(await liveRows()).toEqual([{ plate: 'CLS 1001', status: 'awaiting' }])
+    expect(await liveRows()).toEqual([{ plate: 'KLS 1001', status: 'awaiting' }])
   })
 
   it('refuses a partial overlap but allows a booking that only touches the end', async () => {
     const advisor = await tok('advisor')
     /* 10:00–11:00 is held from the first case. */
-    const overlap = await book(advisor, { plate: 'CLS 2001', startMinute: 630 })
+    const overlap = await book(advisor, { plate: 'KLS 2001', startMinute: 630 })
     expect(overlap.statusCode, overlap.body).toBe(422)
 
-    const touching = await book(advisor, { plate: 'CLS 2002', startMinute: 660, durationMins: 30 })
+    const touching = await book(advisor, { plate: 'KLS 2002', startMinute: 660, durationMins: 30 })
     expect(touching.statusCode, touching.body).toBe(201)
 
-    expect((await liveRows()).map((row) => row.plate)).toEqual(['CLS 1001', 'CLS 2002'])
+    expect((await liveRows()).map((row) => row.plate)).toEqual(['KLS 1001', 'KLS 2002'])
   })
 
   it('frees the slot when the booking holding it is cancelled', async () => {
     const advisor = await tok('advisor')
     const held = (await withAuthPlane(h.handle.db, async (tx) =>
       (await tx.execute(
-        sql`select id from appointments where plate = 'CLS 1001' and deleted_at is null`,
+        sql`select id from appointments where plate = 'KLS 1001' and deleted_at is null`,
       )) as unknown as { id: string }[],
     )) as { id: string }[]
     expect(held.length).toBe(1)
@@ -126,14 +126,73 @@ describe('POST /appointments · a bay holds one booking at a time', () => {
     })
     expect(cancelled.statusCode, cancelled.body).toBe(200)
 
-    const rebooked = await book(advisor, { plate: 'CLS 3001', startMinute: 600 })
+    const rebooked = await book(advisor, { plate: 'KLS 3001', startMinute: 600 })
     expect(rebooked.statusCode, rebooked.body).toBe(201)
 
     /* The cancelled row stays — history, not deletion — and no longer blocks. */
     expect(await liveRows()).toEqual([
-      { plate: 'CLS 1001', status: 'cancelled' },
-      { plate: 'CLS 3001', status: 'awaiting' },
-      { plate: 'CLS 2002', status: 'awaiting' },
+      { plate: 'KLS 1001', status: 'cancelled' },
+      { plate: 'KLS 3001', status: 'awaiting' },
+      { plate: 'KLS 2002', status: 'awaiting' },
     ])
+  })
+})
+
+describe('POST /appointments · two counters at the same moment', () => {
+  it('books the slot once when the same bay and time are requested concurrently', async () => {
+    const advisor = await tok('advisor')
+    const bay = 'MVP Race Bay'
+    /* Without the per-slot lock each request reads an empty bay, passes the
+     * rule and inserts. With it, the later ones wait, read the first booking
+     * and are refused. */
+    const results = await Promise.all(
+      Array.from({ length: 6 }, (_, i) => book(advisor, { plate: `RKE ${4001 + i}`, startMinute: 780, bay })),
+    )
+    const codes = results.map((r) => r.statusCode).sort()
+    expect(codes, results.map((r) => r.body).join('\n')).toEqual([201, 422, 422, 422, 422, 422])
+    expect((await liveRows(bay)).length).toBe(1)
+  })
+})
+
+describe('POST /appointments/bulk-update · takes its bay locks in one order', () => {
+  it('does not deadlock with a transaction holding the same bay-date locks in bay-then-date order', async () => {
+    const advisor = await tok('advisor')
+    const bay = 'MVP Order Bay'
+    const early = '2032-03-12'
+    const late = '2032-03-13'
+    const later = await call('POST', '/appointments', advisor, {
+      scheduledDate: late, timeLabel: '9:00 AM', startMinute: 540, durationMins: 60,
+      customerName: 'Clash Fixture Customer', vehicleLabel: 'Toyota Hilux 2021',
+      plate: 'URD 5001', serviceLabel: 'Oil change', bay,
+    })
+    const earlier = await call('POST', '/appointments', advisor, {
+      scheduledDate: early, timeLabel: '9:00 AM', startMinute: 540, durationMins: 60,
+      customerName: 'Clash Fixture Customer', vehicleLabel: 'Toyota Hilux 2021',
+      plate: 'URD 5002', serviceLabel: 'Oil change', bay,
+    })
+    expect(later.statusCode, later.body).toBe(201)
+    expect(earlier.statusCode, earlier.body).toBe(201)
+    const ids = [String(later.json()._id), String(earlier.json()._id)]
+    const orgId = ((await withAuthPlane(h.handle.db, async (tx) =>
+      (await tx.execute(sql`select org_id as "orgId" from appointments where id = ${ids[0]!}`)) as unknown as { orgId: string }[],
+    )) as { orgId: string }[])[0]!.orgId
+    const key = (date: string) => `appointment-bay:${orgId}:${bay}:${date}`
+
+    /* This transaction stands in for a series booking both dates: it takes
+     * the early date, then the late one, the order `lockBaySlots` uses. The
+     * bulk edit names the late row first. Taking each row's lock as it went,
+     * the edit would hold the late date while waiting for the early one, this
+     * transaction would wait for the late one, and PostgreSQL would abort one
+     * of the two as a deadlock. Locking up front in the same order, the edit
+     * waits for the early date holding nothing, and both finish. */
+    let pending: ReturnType<typeof call> | undefined
+    await withAuthPlane(h.handle.db, async (tx) => {
+      await tx.execute(sql`select pg_advisory_xact_lock(hashtextextended(${key(early)}, 0))`)
+      pending = call('POST', '/appointments/bulk-update', advisor, { ids, patch: { serviceLabel: 'Brake check' } })
+      await new Promise((resolve) => setTimeout(resolve, 400))
+      await tx.execute(sql`select pg_advisory_xact_lock(hashtextextended(${key(late)}, 0))`)
+    })
+    const res = await pending!
+    expect(res.statusCode, res.body).toBe(200)
   })
 })

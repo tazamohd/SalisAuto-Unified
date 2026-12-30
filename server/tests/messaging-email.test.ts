@@ -37,6 +37,13 @@ const WA = { publicId: 'wa-public-id', secret: 'wa-secret' }
 const WEBHOOK_SECRET = 'unifonic-webhook-secret'
 const SMTP_CREDS = { user: 'mailer', pass: 'mail-password' }
 
+/** The live app texts only the numbers on `MESSAGING_TEST_RECIPIENTS`, which is
+ *  read once at boot, so the suite's numbers are drawn up front. */
+const TEST_NUMBERS = Array.from(
+  { length: 40 },
+  (_, index) => `05${String(Math.floor(Math.random() * 1e6)).padStart(6, '0')}${String(index).padStart(2, '0')}`,
+)
+
 let harness: Harness
 let unifonic: UnifonicMock
 let smtp: SmtpMock
@@ -44,6 +51,14 @@ let live: FastifyInstance
 let liveEnv: Record<string, string>
 
 beforeAll(async () => {
+  /* This file asserts the *default* configuration's refusals. Pin the
+   * transports so a developer's server/.env (e.g. OTP_TRANSPORT=log for a
+   * local run) cannot make the default lane configured — loadDotEnvFile
+   * honours keys already in the environment, so this wins. The Unifonic and
+   * SMTP lanes below build their own app with their own env and are not
+   * affected. */
+  process.env.OTP_TRANSPORT = 'unconfigured'
+  process.env.MESSAGING_TRANSPORT = 'unconfigured'
   process.env.LOGIN_RATE_LIMIT_PER_MINUTE = '10000'
   process.env.AUTH_RATE_LIMIT_PER_MINUTE = '10000'
   harness = await startHarness()
@@ -59,6 +74,7 @@ beforeAll(async () => {
     WHATSAPP_PUBLIC_ID: WA.publicId,
     WHATSAPP_SECRET: WA.secret,
     MESSAGING_PER_NUMBER_PER_HOUR: '3',
+    MESSAGING_TEST_RECIPIENTS: TEST_NUMBERS.join(','),
     OTP_TRANSPORT: 'live',
     EMAIL_TRANSPORT: 'smtp',
     SMTP_HOST: smtp.host,
@@ -98,9 +114,12 @@ async function rows<T>(statement: ReturnType<typeof sql>): Promise<T[]> {
   return withAuthPlane(harness.handle.db, async (tx) => (await tx.execute(statement)) as unknown as T[])
 }
 
-/** A random Saudi mobile, so tests never share a rate-limit bucket. */
+/** The next unused test number, so tests never share a rate-limit bucket. */
+let numbersUsed = 0
 function mobile(): string {
-  return `05${String(Math.floor(Math.random() * 1e8)).padStart(8, '0')}`
+  const number = TEST_NUMBERS[numbersUsed++]
+  if (!number) throw new Error('TEST_NUMBERS is used up: make it longer')
+  return number
 }
 
 /** Decodes a raw RFC 5322 message's quoted-printable and base64 bodies into
@@ -123,7 +142,7 @@ function lastMailTo(address: string) {
 }
 
 describe('Unifonic OTP delivery (OTP_TRANSPORT=live)', () => {
-  it('sends an Arabic code to the normalised number, and that code verifies', async () => {
+  it('sends one Arabic and English text to the normalised number, and that code verifies', async () => {
     const number = mobile()
     const response = await call(live, 'POST', '/auth/request-otp', { channel: 'sms', destination: number })
     expect(response.statusCode, response.body).toBe(202)
@@ -132,7 +151,8 @@ describe('Unifonic OTP delivery (OTP_TRANSPORT=live)', () => {
     const sms = unifonic.sms.at(-1)
     expect(sms?.recipient).toBe(`966${number.slice(1)}`)
     expect(sms?.senderId).toBe('SALISAUTO')
-    expect(sms?.body).toMatch(/سالس أوتو/)
+    expect(sms?.body).toMatch(/^رمز التحقق من رقم جوالك في سلس اوتو: \d{6}\n/)
+    expect(sms?.body).toMatch(/\nYour SALIS AUTO code to verify your mobile number: \d{6}\n/)
     const code = /(\d{6})/.exec(sms?.body ?? '')?.[1]
     expect(code).toMatch(/^\d{6}$/)
 
@@ -148,9 +168,11 @@ describe('Unifonic OTP delivery (OTP_TRANSPORT=live)', () => {
     expect(row?.recipient_masked).not.toContain(number.slice(2, 8))
   })
 
-  it('sends English when asked', async () => {
+  it('sends the same registered text when English is asked for', async () => {
     await call(live, 'POST', '/auth/request-otp', { channel: 'sms', destination: mobile(), locale: 'en' })
-    expect(unifonic.sms.at(-1)?.body).toMatch(/^Your SALIS AUTO verification code: \d{6}/)
+    expect(unifonic.sms.at(-1)?.body).toMatch(
+      /^رمز التحقق من رقم جوالك في سلس اوتو: (\d{6})\n[^\n]+\nYour SALIS AUTO code to verify your mobile number: \1\n[^\n]+$/,
+    )
   })
 
   it('caps each number per hour across campaigns and OTP, answering 429 with retry-after', async () => {
@@ -201,7 +223,7 @@ describe('Unifonic OTP delivery (OTP_TRANSPORT=live)', () => {
     expect(response.statusCode, response.body).toBe(202)
     const sms = unifonic.sms.at(-1)
     expect(sms?.recipient).toBe(`966${phone.slice(1)}`)
-    expect(sms?.body).toMatch(/عرض السعر/)
+    expect(sms?.body).toMatch(/^رمز موافقتك على عرض سعر بمبلغ 3,600\.00 ر\.س من /)
   })
 
   it('carries informational messages (approval reminders) as SMS, so the reminder worker can run', async () => {
@@ -383,7 +405,7 @@ describe('SMTP transactional email', () => {
       live,
       'POST',
       '/invoices',
-      { customerName: 'Receipt Reader', dueDate: '2026-12-31', lines: [{ description: 'Oil change', kind: 'labour', qty: 1, unitPriceHalalas: 20_000 }] },
+      { customerName: 'Receipt Reader', dueDate: '2031-12-31', lines: [{ description: 'Oil change', kind: 'labour', qty: 1, unitPriceHalalas: 20_000 }] },
       accountant,
       { 'idempotency-key': `inv-${Math.random()}` },
     )

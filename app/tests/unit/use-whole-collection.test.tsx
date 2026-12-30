@@ -19,6 +19,7 @@ vi.mock('@/data/repository', async (importOriginal) => {
   }
 })
 
+import { RepositoryError } from '@/data/repository'
 import { MAX_PAGE_SIZE, useWholeCollection } from '@/data/useCollection'
 
 const wrapper = ({ children }: { children: ReactNode }) =>
@@ -45,5 +46,16 @@ describe('useWholeCollection', () => {
     expect(result.current.data?.map((row) => row._id)).toEqual(all.map((row) => row._id))
     expect(list.mock.calls.map(([q]) => (q as { page: number; pageSize: number }).page)).toEqual([1, 2, 3])
     expect(list.mock.calls.every(([q]) => (q as { pageSize: number }).pageSize === MAX_PAGE_SIZE)).toBe(true)
+  })
+
+  it('asks once for a collection the role may not read, whatever the client retries', async () => {
+    list.mockReset()
+    list.mockRejectedValue(new RepositoryError('forbidden', 'Forbidden', { status: 403 }))
+    const client = new QueryClient({ defaultOptions: { queries: { retry: 3, retryDelay: 1 } } })
+    const { result } = renderHook(() => useWholeCollection('chartOfAccounts'), {
+      wrapper: ({ children }: { children: ReactNode }) => createElement(QueryClientProvider, { client }, children),
+    })
+    await waitFor(() => expect(result.current.isError).toBe(true))
+    expect(list).toHaveBeenCalledTimes(1)
   })
 })

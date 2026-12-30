@@ -1,5 +1,6 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { screen, within } from '@testing-library/react'
+import { setViewportWidth } from '@/test-setup'
 import { renderWithProviders } from '../helpers/render'
 import { expectNoServerGap, expectServerGap } from '../helpers/server-gap'
 /* Static named imports so the registry's component-test detector credits this
@@ -131,8 +132,8 @@ function biApi() {
       period,
       basis: {
         invoices: 'paid' as const,
-        datedBy: 'invoices.created_at',
-        excludedStatuses: ['draft', 'cancelled'],
+        datedBy: 'invoices.issued_at',
+        excludedStatuses: ['draft', 'pending_clearance', 'rejected', 'cancelled'],
         categorySource: 'canned_jobs.category',
         attribution:
           'A line is counted in a category when its description matches a canned-job bundle line belonging to exactly one category in this organization. Every other line is Uncategorised.',
@@ -232,6 +233,39 @@ describe('live BI screens', () => {
     expect(screen.getAllByText('800.00 SAR').length).toBeGreaterThan(0)
     expect(screen.getByText('Riyadh Main')).toBeInTheDocument()
     expect(screen.getByText('Why there is no jobs-completed figure')).toBeInTheDocument()
+    expect(screen.queryByRole('group', { name: /Net invoiced/ })).toBeNull()
+  })
+
+  it('Business Intelligence shows the period’s notes and cash, and is not quiet when only cash moved', async () => {
+    const none = { count: 0, invoicedHalalas: 0, paidHalalas: 0, outstandingHalalas: 0 }
+    live.bi = {
+      ...biApi(),
+      overview: vi.fn(async () => ({
+        ...overview,
+        ledger: { revenueHalalas: 0, expenseHalalas: 0, netIncomeHalalas: 0 },
+        invoices: {
+          ...none,
+          creditNoteCount: 1,
+          creditNoteHalalas: 115_00,
+          debitNoteCount: 0,
+          debitNoteHalalas: 0,
+          netInvoicedHalalas: -115_00,
+          receivedHalalas: 60_00,
+          refundedHalalas: 10_00,
+          collectedHalalas: 50_00,
+        },
+        jobs: { opened: 0, byStatus: [] },
+        customers: { total: 30, addedInPeriod: 0 },
+        appointments: { scheduledInPeriod: 0 },
+        monthly: [],
+        byBranch: [],
+      })),
+    } as never
+    const { BusinessIntelligence } = await import('@/screens/bi/BusinessIntelligence')
+    renderWithProviders(<BusinessIntelligence />, { role: 'owner' })
+    expect(await screen.findByText('50.00 SAR')).toBeInTheDocument()
+    expect(screen.getByText('115.00 SAR')).toBeInTheDocument()
+    expect(screen.queryByText('No activity in this period')).toBeNull()
   })
 
   it('the BI Dashboard lists only months with activity', async () => {
@@ -269,25 +303,25 @@ describe('live BI screens', () => {
     expect(screen.getAllByText('Net profit')).toHaveLength(2)
   })
 
-  it('the KPI Dashboard shows a configured target, and names the decision for the rest', async () => {
+  it('the KPI Dashboard shows a configured target, and says plainly which have none', async () => {
     live.bi = biApi()
     const { KPIDashboard } = await import('@/screens/bi/KPIDashboard')
     renderWithProviders(<KPIDashboard />, { role: 'owner' })
     expect(await screen.findByText('5,000.00 SAR')).toBeInTheDocument()
     expect(screen.getAllByText('Target not configured').length).toBe(2)
-    expect(screen.getByText('(D-011)')).toBeInTheDocument()
-    expect(screen.getByText('D-011, D-012')).toBeInTheDocument()
+    /* Our own decision numbers mean nothing to a workshop. */
+    expect(screen.queryByText(/D-0\d\d/)).toBeNull()
     /* An average over no invoices is a dash, not 0.00 SAR. */
     expect(screen.getByText('—')).toBeInTheDocument()
   })
 
-  it('Customer LTV Analysis calls the figure value to date and labels nobody lapsing without D-017', async () => {
+  it('Customer LTV Analysis calls the figure value to date and labels nobody lapsing while the window is unset', async () => {
     live.bi = biApi()
     const { CustomerLtvAnalysis } = await import('@/screens/crm/CustomerLtvAnalysis')
     renderWithProviders(<CustomerLtvAnalysis />, { role: 'owner' })
     expect(await screen.findByText('Value to date, not a forecast')).toBeInTheDocument()
     expect(screen.getByText('Lapsing customers are not identified')).toBeInTheDocument()
-    expect(screen.getByText('(D-017)')).toBeInTheDocument()
+    expect(screen.queryByText(/D-0\d\d/)).toBeNull()
     expect(screen.getByText('20,000.00 SAR')).toBeInTheDocument()
     expect(screen.getByText('Ahmed Al-Rashid')).toBeInTheDocument()
   })
@@ -341,7 +375,7 @@ describe('live BI screens', () => {
     expect(screen.getByText('Invoices, subtotal')).toBeInTheDocument()
   })
 
-  it('Customer LTV Analysis states what a conversion is, and names D-018 while the window is unset', async () => {
+  it('Customer LTV Analysis states what a conversion is, and says so while the window is unset', async () => {
     live.bi = biApi()
     const { CustomerLtvAnalysis } = await import('@/screens/crm/CustomerLtvAnalysis')
     renderWithProviders(<CustomerLtvAnalysis />, { role: 'owner' })
@@ -352,7 +386,7 @@ describe('live BI screens', () => {
         'A customer counts as converted when a further job card — one opened strictly after the first — was opened within the return window below.',
       ),
     ).toBeInTheDocument()
-    expect(screen.getByText('(D-018)')).toBeInTheDocument()
+    expect(screen.queryByText(/D-0\d\d/)).toBeNull()
     /* No window, so no rate: a dash, not a zero. */
     expect(screen.getByText('No return window is configured')).toBeInTheDocument()
     expect(screen.getAllByText('2026-05').length).toBeGreaterThan(0)
@@ -370,5 +404,92 @@ describe('live BI screens', () => {
     renderWithProviders(<FixtureProfit />, { role: 'owner' })
     expect(await screen.findByText('Demo data')).toBeInTheDocument()
     expect(screen.queryByText('Live data')).not.toBeInTheDocument()
+  })
+})
+
+/** Section 2 — Technician Performance on a phone (390x844).
+ *
+ *  StatRow is one full-width card per figure on a phone, which puts four
+ *  screens of scroll between the header and the roster. The phone reads the
+ *  same four figures two to a row, and the roster's own rows become cards. */
+describe('TechnicianPerformance — the phone composition', () => {
+  afterEach(() => setViewportWidth(1280))
+
+  const hrApi = () => ({
+    technicianLeaderboard: vi.fn(async () => ({
+      rankedBy: 'jobsCompleted',
+      completedStatuses: ['completed', 'delivered'],
+      excludedInvoiceStatuses: ['draft', 'cancelled'],
+      counted: { technicians: 2, jobCards: 10, assignedJobCards: 8, completedJobCards: 6, ratedJobCards: 3, invoices: 4 },
+      rows: [
+        {
+          technicianId: 't1',
+          name: 'Saeed Al-Zahrani',
+          specialty: 'Engine',
+          jobsAssigned: 4,
+          jobsCompleted: 3,
+          invoiceCount: 2,
+          invoicedHalalas: 3_000_00,
+          ratedJobs: 2,
+          avgRatingTenths: 45,
+        },
+      ],
+    })),
+    timesheetSummary: vi.fn(),
+  })
+
+  it('reads the figures two to a row and the roster as cards', async () => {
+    live.hr = hrApi()
+    setViewportWidth(390)
+    const { container } = renderWithProviders(<TechnicianPerformance />, { role: 'owner' })
+
+    expect(await screen.findByText('Saeed Al-Zahrani')).toBeInTheDocument()
+    const figures = container.querySelector('dl[aria-label="Key figures"]')
+    expect(figures).not.toBeNull()
+    expect(figures!.className).toMatch(/grid-cols-2/)
+    expect(within(figures as HTMLElement).getByText('Technicians')).toBeInTheDocument()
+
+    /* The roster is cards, not a table, and carries the same ratio. */
+    expect(container.querySelector('table')).toBeNull()
+    expect(screen.getByText('3 / 4')).toBeInTheDocument()
+  })
+
+  it('keeps the stat row and the table on a desktop', async () => {
+    live.hr = hrApi()
+    const { container } = renderWithProviders(<TechnicianPerformance />, { role: 'owner' })
+
+    expect(await screen.findByText('Saeed Al-Zahrani')).toBeInTheDocument()
+    expect(container.querySelector('dl[aria-label="Key figures"]')).toBeNull()
+    expect(container.querySelector('table')).not.toBeNull()
+  })
+
+  it('keeps the no-API, empty and error states on a phone', async () => {
+    setViewportWidth(390)
+    const gap = renderWithProviders(<TechnicianPerformance />, { role: 'owner' })
+    expect(await screen.findByRole('group', { name: / · Not available yet$/ })).toBeInTheDocument()
+    gap.unmount()
+
+    live.hr = {
+      technicianLeaderboard: vi.fn(async () => ({
+        rankedBy: 'jobsCompleted',
+        completedStatuses: ['completed'],
+        excludedInvoiceStatuses: ['draft'],
+        counted: { technicians: 0, jobCards: 0, assignedJobCards: 0, completedJobCards: 0, ratedJobCards: 0, invoices: 0 },
+        rows: [],
+      })),
+      timesheetSummary: vi.fn(),
+    }
+    const none = renderWithProviders(<TechnicianPerformance />, { role: 'owner' })
+    expect(await screen.findByText('No technicians on the roster')).toBeInTheDocument()
+    none.unmount()
+
+    live.hr = {
+      technicianLeaderboard: vi.fn(async () => {
+        throw new Error('The leaderboard is unreachable.')
+      }),
+      timesheetSummary: vi.fn(),
+    }
+    renderWithProviders(<TechnicianPerformance />, { role: 'owner' })
+    expect(await screen.findByText(/The leaderboard is unreachable/)).toBeInTheDocument()
   })
 })

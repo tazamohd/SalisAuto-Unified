@@ -40,8 +40,8 @@ import type { Database } from '../db/client'
 import { customers, jobCards, jobServiceMoves, portalContactPrefs, users } from '../db/schema'
 import { systemPrincipal, withTenant, type Principal, type Tx } from '../db/tenant'
 import { MessagingUnavailable, type MessagingChannel, type MessagingTransport } from '../integrations/messaging'
-import { NOTIFIER_USER_ID } from '../notify/events'
-import { mayContact } from '../notify/customer-preferences'
+import { NOTIFIER_USER_ID } from './events'
+import { mayContact } from './customer-preferences'
 import { announceFiled, fileCustomerNotification } from './customer-inbox'
 
 interface Log {

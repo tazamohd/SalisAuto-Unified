@@ -4,15 +4,18 @@ import { BottomActionBar } from '@/components/shell/BottomActionBar'
 import { MobileCard, MobileCardHeader, MobileCardRow, MobileList } from '@/components/shell/MobileShell'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { Icon } from '@/components/ui/Icon'
-import { StatusBadge, ServiceBadge } from '@/components/ui/Badge'
+import { ServiceBadge } from '@/components/ui/Badge'
 import { EmptyState, ErrorState, Loading, Skeleton } from '@/components/ui/States'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
-import { useCollection } from '@/data/useCollection'
+import { useCollection, useWholeCollection } from '@/data/useCollection'
 import type { TimeClockEntryRow } from '@/data/repository'
+import { isTimedJob, useRunningTimer } from '@/data/running-timer'
 import { railIndexFor, railLabelFor, type JobRow } from '@/screens/workshop/stages'
+import { StageBadge } from '@/screens/workshop/StageBadge'
 import { WORKSHOP_STAGES } from '@/components/ui/WorkflowStepper'
-import { detailRoute, isDone, isInProgress, todayIso, type AppointmentRow } from './portal-data'
+import { detailRoute, isDone, isInProgress, isStillOpen, todayIso, type AppointmentRow } from './portal-data'
+import { assignedFigure, useTechnicianJobSummary } from './technician/technician-job-summary'
 
 /** The technician's home — their jobs, today's schedule, and where each job
  *  stands. `TechnicianPortal.dc.html` is the source; the stat that design fills
@@ -34,12 +37,18 @@ export function TechnicianPortal() {
   const { userName, roleLabel, can } = useSession()
   const isMobile = useIsMobile()
 
-  const jobs = useCollection('jobs')
+  /* The technician's whole queue, not the API's default page of 25 rows. The
+   * header counts are the technician's own counts — assigned, in progress,
+   * completed — and a job past row 25 was on the server and missing from
+   * them, so a technician with a busy week was told they had fewer jobs than
+   * they did. `useWholeCollection` reads the pages until one comes back
+   * short, so the counts and the queue are the same set. */
+  const jobs = useWholeCollection('jobs')
   /* The QC inspector holds `portaltech` but not `appointments`, so for them the
    * read would only ever 403 and paint an error over a working portal. Asked
    * only of a role that may read it; otherwise the schedule is left out. */
   const mayReadSchedule = can('appointments', 'v')
-  const appointments = useCollection('appointments', undefined, { enabled: mayReadSchedule })
+  const appointments = useWholeCollection('appointments', undefined, { enabled: mayReadSchedule })
   /* The shift chip's truth: this technician's own punches, newest first. The
    *  live build reads them through the same collection the attendance screen
    *  does; a build with no API holds no punches (the fixture stays empty by
@@ -50,9 +59,12 @@ export function TechnicianPortal() {
   const entries = (punches.data ?? []) as readonly TimeClockEntryRow[]
   const openPunch = entries.find((entry) => entry.clockOutAt === null && entry.status !== 'voided')
 
+  const summary = useTechnicianJobSummary()
   const rows = (jobs.data ?? []) as readonly JobRow[]
-  const active = rows.filter((row) => !isDone(row))
-  const current = rows.find(isInProgress) ?? active[0]
+  const active = rows.filter(isStillOpen)
+  /* The job being timed is the current one, whatever stage it has moved to. */
+  const timedEntry = useRunningTimer().data?.entry
+  const current = rows.find((row) => isTimedJob(timedEntry, row)) ?? rows.find(isInProgress) ?? active[0]
   const queue = active.filter((row) => row !== current)
 
   const today = todayIso()
@@ -60,8 +72,12 @@ export function TechnicianPortal() {
     (row) => !row.scheduledDate || row.scheduledDate === today
   )
 
+  /* "Assigned" is the server's figure (4.3.1): the job cards assigned to this
+   * technician that are still open, counted in SQL over every row the
+   * technician may see. The two beside it are this board's own: the cards in
+   * progress and the cards it has finished. */
   const stats = [
-    { label: 'Assigned', value: active.length },
+    { label: 'Assigned', value: assignedFigure(summary) },
     { label: 'In Progress', value: rows.filter(isInProgress).length },
     { label: 'Completed', value: rows.filter(isDone).length },
     ...(mayReadSchedule ? [{ label: 'Today', value: schedule.length }] : []),
@@ -113,7 +129,7 @@ export function TechnicianPortal() {
                  *  announces and a reader parses as data. The block mirrors
                  *  the numeral's shape so the tile does not jump when it
                  *  lands. */}
-                {jobs.isLoading || appointments.isLoading ? (
+                {jobs.isLoading || appointments.isLoading || summary.loading ? (
                   <Skeleton className="mx-auto h-6 w-10" />
                 ) : (
                   stat.value
@@ -168,6 +184,9 @@ export function TechnicianPortal() {
                           trailing={<ServiceBadge value={job.svc} label={t(serviceLabel(job.svc))} />}
                         />
                         <MobileCardRow label="Vehicle">{job.veh}</MobileCardRow>
+                        <span className="self-start">
+                          <StageBadge job={job} />
+                        </span>
                         <span
                           role="img"
                           aria-label={`${t('Stage')}: ${t(railLabelFor(job.stage))}`}
@@ -216,6 +235,7 @@ export function TechnicianPortal() {
                           {job.id}
                         </span>
                         <ServiceBadge value={job.svc} label={t(serviceLabel(job.svc))} />
+                        <StageBadge job={job} />
                         {/* The stage as dots — the board's at-a-glance answer
                          *  to "where is this one". One image per row, its
                          *  accessible name the stage itself, so a reader gets
@@ -363,7 +383,7 @@ function CurrentJobCard({ job, isMobile }: { job: JobRow; isMobile: boolean }) {
             {job.id}
           </p>
         </div>
-        <StatusBadge value={job.st} label={t(job.st.replace(/_/g, ' '))} />
+        <StageBadge job={job} />
       </div>
 
       <dl className="grid grid-cols-2 gap-2">
@@ -404,7 +424,7 @@ function CurrentJobCard({ job, isMobile }: { job: JobRow; isMobile: boolean }) {
        *  the photo belongs to the job's own evidence. */}
       <div className={isMobile ? 'flex flex-col gap-2' : 'grid grid-cols-2 gap-2'}>
         <Link
-          to="/technician-portal-parts"
+          to={`/technician-portal-parts?job=${encodeURIComponent(job.id)}`}
           className="flex h-10 items-center justify-center gap-1.5 rounded-lg border border-border bg-card font-action text-[12px] font-semibold text-heading no-underline transition-colors hover:border-salis-blue hover:no-underline"
         >
           <Icon name="Package" size={13} />

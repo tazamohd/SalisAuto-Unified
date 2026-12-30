@@ -7,8 +7,15 @@ import { Money, formatSar } from '@/components/ui/Money'
 import { DataTable, type Column, EmptyState } from '@/components/ui/DataTable'
 import { ErrorState, Loading } from '@/components/ui/States'
 import { Select } from '@/components/ui/Select'
+import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
-import { MobileCardHeader, MobileCardRow } from '@/components/shell/MobileShell'
+import {
+  MobileCardHeader,
+  MobileCardRow,
+  MobileFilterDrawer,
+  MobilePageHeader,
+  MobileTotals,
+} from '@/components/shell/MobileShell'
 import { financeReports } from '@/data/repository'
 import { useFinanceTerms } from '@/lib/finance-terms'
 import { fromHalalas } from '@/screens/finance/money'
@@ -62,6 +69,7 @@ export function LedgerDateRange({
 export function GeneralLedger() {
   const { t } = usePreferences()
   const { term } = useFinanceTerms()
+  const isMobile = useIsMobile()
   const [params, setParams] = useSearchParams()
   const accountId = params.get('accountId') ?? ''
   const from = params.get('from') ?? ''
@@ -82,7 +90,36 @@ export function GeneralLedger() {
   const ledger = useGeneralLedger({ accountId: accountId || undefined, from: from || undefined, to: to || undefined })
   const data = ledger.data
 
-  const header = (
+  /* Account and period. Inline on desktop; on a phone the same markup is the
+   * body of the header's filter drawer — one set of controls, one state. */
+  const controls = (
+    <div className="flex flex-wrap items-end gap-3">
+      <label className="flex flex-col gap-1">
+        <span className="text-[11px] font-medium text-muted">{term('account')}</span>
+        <Select size="md" aria-label={term('account')} value={accountId} onChange={(e) => setParam('accountId', e.target.value)}>
+          <option value="">—</option>
+          {(accounts.data?.accounts ?? []).map((a) => (
+            <option key={a.accountId} value={a.accountId}>
+              {`${a.code} · ${a.name}`}
+            </option>
+          ))}
+          {accountId && data && !accounts.data?.accounts.some((a) => a.accountId === accountId) ? (
+            <option value={accountId}>{`${data.account.code} · ${data.account.name}`}</option>
+          ) : null}
+        </Select>
+      </label>
+      <LedgerDateRange from={from} to={to} onFrom={(v) => setParam('from', v)} onTo={(v) => setParam('to', v)} />
+    </div>
+  )
+
+  const header = isMobile ? (
+    <MobilePageHeader
+      icon="BookOpen"
+      title="General Ledger"
+      subtitle={t('Account listing with balances and date filters')}
+      actions={<MobileFilterDrawer label="Filters">{controls}</MobileFilterDrawer>}
+    />
+  ) : (
     <FeatureHeader icon="BookOpen" title={t('General Ledger')} subtitle={t('Account listing with balances and date filters')} />
   )
 
@@ -125,23 +162,7 @@ export function GeneralLedger() {
   return (
     <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none">
       {header}
-      <div className="flex flex-wrap items-end gap-3">
-        <label className="flex flex-col gap-1">
-          <span className="text-[11px] font-medium text-muted">{term('account')}</span>
-          <Select size="md" aria-label={term('account')} value={accountId} onChange={(e) => setParam('accountId', e.target.value)}>
-            <option value="">—</option>
-            {(accounts.data?.accounts ?? []).map((a) => (
-              <option key={a.accountId} value={a.accountId}>
-                {`${a.code} · ${a.name}`}
-              </option>
-            ))}
-            {accountId && data && !accounts.data?.accounts.some((a) => a.accountId === accountId) ? (
-              <option value={accountId}>{`${data.account.code} · ${data.account.name}`}</option>
-            ) : null}
-          </Select>
-        </label>
-        <LedgerDateRange from={from} to={to} onFrom={(v) => setParam('from', v)} onTo={(v) => setParam('to', v)} />
-      </div>
+      {isMobile ? null : controls}
       <ServerTotalsNote endpoint="GET /accounting/reports/general-ledger" />
 
       {!accountId ? (
@@ -152,7 +173,14 @@ export function GeneralLedger() {
         <ErrorState description={ledger.error?.message} onRetry={() => void ledger.refetch()} />
       ) : (
         <>
-          <StatRow stats={stats} />
+          {isMobile ? (
+            <MobileTotals
+              label="Totals"
+              items={stats.map((stat) => ({ label: stat.label, value: stat.value, attention: stat.tone === 'warning' }))}
+            />
+          ) : (
+            <StatRow stats={stats} />
+          )}
           {data.branchScoped && (
             <p className="text-[12px] text-muted">{t('Figures are your branch’s journal items only; organization opening balances are not included.')}</p>
           )}

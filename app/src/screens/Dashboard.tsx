@@ -4,14 +4,53 @@ import { PageHeader as CompactHeader } from '@/components/ui/PageHeader'
 import { ErrorState, Loading } from '@/components/ui/States'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
+import { invoiceStatusLabel } from '@/screens/finance/invoice-status'
 import { useIsMobile } from '@/lib/useMediaQuery'
-import { useCollection, usePagedCollection } from '@/data/useCollection'
+import { useCollection, usePagedCollection, useWholeCollection } from '@/data/useCollection'
+import { isLive } from '@/data/repository'
+import { formatDate } from '@/lib/format'
+import { useWorkshopTimeZone, workshopToday } from '@/lib/workshopTimeZone'
+import { minuteOf } from '@/screens/workshop/schedule'
 import type { RoleId } from '@/data/types'
 import type { ReactNode } from 'react'
 import { useRevenueMetric } from './dashboard/kpis'
+import { useInvoicesSummary } from '@/screens/accounting/useFinanceReports'
+import { StatusChip } from '@/components/ui/StatusChip'
+import { mergeOwed, owedQuery, useIsLate } from './dashboard/outstanding-invoices'
 import { MainDashboard } from './dashboard/MainDashboard'
 import { MiniList, MetricCard } from '@/components/dashboard/DashboardCards'
 import { ExpiryAlertsCard } from './dashboard/ExpiryAlertsCard'
+import {
+  ACTIVE_STATUSES,
+  activeJobCount,
+  jobStatusCount,
+  useJobsInStatus,
+  useJobStatusCounts,
+  useLowStockCount,
+  useOpenPurchaseOrderCount,
+  useServerCount,
+  WORKING_STATUSES,
+} from './dashboard/role-counts'
+import { StageBadge, useStuckJobs } from './workshop/StageBadge'
+import { assignedFigure, useTechnicianJobSummary } from './portals/technician/technician-job-summary'
+
+/** How many rows a role board's own glance list reads.
+ *
+ *  The figures above the list are the server's counts (see
+ *  dashboard/role-counts.ts), so the list may be one page without making the
+ *  figure a page's worth. The page size is named rather than left to the
+ *  default so that the two can never be the same thing: a list read that
+ *  asked for everything would let a figure computed from those rows pass for
+ *  the server's count, which is exactly the bug this file had. */
+const LIST_PAGE = 25
+const GLANCE_ROWS = 6
+
+/** A count, or a dash when the server has not answered with one.
+ *
+ *  A figure that is still loading, or that no aggregate could answer, shows a
+ *  dash rather than a zero: "no records" and "not counted yet" are different
+ *  facts, and a zero would claim the first. */
+const figure = (value: number | undefined) => (value === undefined ? '—' : String(value))
 
 /** Every internal staff role reaches this route (`PERMS.dashboard`); customer
  *  and supplier land on their own portal instead and never do. What each of
@@ -114,64 +153,97 @@ function MetricGrid({ className, children }: { className: string; children: Reac
   return <div className={`grid grid-cols-1 gap-6 ${className}`}>{children}</div>
 }
 
+/** The estimates staff can still decide on — the approvals inbox's own set
+ *  (SAL-D2): a draft as well as one sent to the customer. The list filter is
+ *  exact-match on one status, so the figure is the sum of two counts, and it
+ *  stays unknown until both have answered. */
+const AWAITING_APPROVAL: readonly string[] = ['draft', 'sent']
+
+function useAwaitingApprovalCount(): number | undefined {
+  const drafts = useServerCount('estimates', { filter: { status: 'draft' } })
+  const sent = useServerCount('estimates', { filter: { status: 'sent' } })
+  return drafts !== undefined && sent !== undefined ? drafts + sent : undefined
+}
+
+/** The cards that have waited too long at their stage, opening Blocked work,
+ *  where they are listed. Not drawn for a role that cannot open that page. */
+function StuckJobsCard() {
+  const { t } = usePreferences()
+  const { canScreen } = useSession()
+  const { count } = useStuckJobs()
+  if (!canScreen('Blocked-Work')) return null
+  return (
+    <MetricCard
+      icon="AlertTriangle"
+      iconTint="var(--tint-orange)"
+      iconColor="var(--salis-orange)"
+      label={t('Stuck jobs')}
+      value={figure(count)}
+      to="/blocked-work"
+    />
+  )
+}
+
 /** Branch Manager — floor operations rather than the financial view: what's
  *  running, who's assigned, what's waiting on a decision. */
 function ManagerDashboard() {
   const { t } = usePreferences()
-  const jobs = useCollection('jobs')
-  const appointments = useCollection('appointments')
-  const technicians = useCollection('technicians')
-  const estimates = useCollection('estimates')
+  const jobs = useJobsInStatus(ACTIVE_STATUSES, GLANCE_ROWS)
+
+  /* The figures are the server's counts — every job card, every appointment,
+   * every technician, every estimate awaiting a decision — not the rows this
+   * browser happens to be holding. */
+  const jobCounts = useJobStatusCounts()
+  const appointmentCount = useServerCount('appointments')
+  const technicianCount = useServerCount('technicians')
+  const pendingEstimates = useAwaitingApprovalCount()
 
   if (jobs.isLoading) return <Loading label="Loading dashboard..." />
   if (jobs.isError) return <ErrorState description={jobs.error?.message} onRetry={() => void jobs.refetch()} />
 
-  const jobRows = jobs.data ?? []
-  const activeJobs = jobRows.filter((j) => j.st !== 'delivered' && j.st !== 'cancelled').length
-  const appointmentCount = appointments.data?.length ?? 0
-  const technicianCount = technicians.data?.length ?? 0
-  const pendingEstimates = (estimates.data ?? []).filter((e) => e.status !== 'approved').length
+  const activeJobs = activeJobCount(jobCounts)
 
   return (
     <>
       <RoleHeader />
 
-      <MetricGrid className="sm:grid-cols-2 xl:grid-cols-4">
+      <MetricGrid className="sm:grid-cols-2 xl:grid-cols-5">
         <MetricCard
           icon="Wrench"
           iconTint="var(--tint-bright)"
           iconColor="var(--salis-blue-bright)"
           label={t('Active Jobs')}
-          value={String(activeJobs)}
+          value={figure(activeJobs)}
         />
         <MetricCard
           icon="Calendar"
           iconTint="var(--tint-blue)"
           iconColor="var(--salis-blue)"
           label={t('Scheduled Appointments')}
-          value={String(appointmentCount)}
+          value={figure(appointmentCount)}
         />
         <MetricCard
           icon="HardHat"
           iconTint="var(--tint-navy)"
           iconColor="var(--salis-navy)"
           label={t('Technicians')}
-          value={String(technicianCount)}
+          value={figure(technicianCount)}
         />
         <MetricCard
           icon="FileText"
           iconTint="var(--tint-orange)"
           iconColor="var(--salis-orange)"
           label={t('Estimates Awaiting Approval')}
-          value={String(pendingEstimates)}
+          value={figure(pendingEstimates)}
         />
+        <StuckJobsCard />
       </MetricGrid>
 
       <MiniList
         title={t('Active Job Cards')}
         viewAllHref="/job-cards"
-        rows={jobRows.slice(0, 6)}
-        emptyLabel={t('No job cards yet')}
+        rows={jobs.rows}
+        emptyLabel={t('No active job cards')}
         renderRow={(job) => (
           <div className="flex items-center justify-between gap-3">
             <div className="min-w-0">
@@ -180,7 +252,7 @@ function ManagerDashboard() {
               </p>
               <p className="font-mono text-xs text-muted">{job.id}</p>
             </div>
-            <StatusBadge value={job.st} label={t(job.st.replace(/_/g, ' '))} />
+            <StageBadge job={job} />
           </div>
         )}
       />
@@ -192,54 +264,56 @@ function ManagerDashboard() {
  *  waiting on a decision, and the declined lines that need a follow-up call. */
 function AdvisorDashboard() {
   const { t } = usePreferences()
-  const jobs = useCollection('jobs')
-  const estimates = useCollection('estimates')
-  const appointments = useCollection('appointments')
-  const declinedJobs = useCollection('declinedJobs')
+  const jobs = useCollection('jobs', { pageSize: LIST_PAGE })
+  const estimates = useCollection('estimates', { pageSize: LIST_PAGE })
+
+  /* The figures are the server's counts; the pending-estimate list below is
+   * this page of them, which is a glance and not a worklist. */
+  const jobCounts = useJobStatusCounts()
+  const pendingEstimateCount = useAwaitingApprovalCount()
+  const appointmentCount = useServerCount('appointments')
+  const followUps = useServerCount('declinedJobs', { filter: { status: 'declined' } })
 
   if (jobs.isLoading) return <Loading label="Loading dashboard..." />
   if (jobs.isError) return <ErrorState description={jobs.error?.message} onRetry={() => void jobs.refetch()} />
 
-  const jobRows = jobs.data ?? []
-  const estimateRows = estimates.data ?? []
-  const pendingEstimates = estimateRows.filter((e) => e.status !== 'approved')
-  const activeJobs = jobRows.filter((j) => j.st !== 'delivered' && j.st !== 'cancelled').length
-  const appointmentCount = appointments.data?.length ?? 0
-  const followUps = (declinedJobs.data ?? []).filter((d) => d.status === 'declined').length
+  const pendingEstimates = (estimates.data ?? []).filter((e) => AWAITING_APPROVAL.includes(e.status))
+  const activeJobs = activeJobCount(jobCounts)
 
   return (
     <>
       <RoleHeader />
 
-      <MetricGrid className="sm:grid-cols-2 xl:grid-cols-4">
+      <MetricGrid className="sm:grid-cols-2 xl:grid-cols-5">
         <MetricCard
           icon="Wrench"
           iconTint="var(--tint-bright)"
           iconColor="var(--salis-blue-bright)"
           label={t('Active Job Cards')}
-          value={String(activeJobs)}
+          value={figure(activeJobs)}
         />
         <MetricCard
           icon="FileText"
           iconTint="var(--tint-orange)"
           iconColor="var(--salis-orange)"
           label={t('Pending Estimates')}
-          value={String(pendingEstimates.length)}
+          value={figure(pendingEstimateCount)}
         />
         <MetricCard
           icon="Calendar"
           iconTint="var(--tint-blue)"
           iconColor="var(--salis-blue)"
           label={t('Scheduled Appointments')}
-          value={String(appointmentCount)}
+          value={figure(appointmentCount)}
         />
         <MetricCard
           icon="AlertTriangle"
           iconTint="var(--tint-navy)"
           iconColor="var(--salis-navy)"
           label={t('Declined — Needs Follow-up')}
-          value={String(followUps)}
+          value={figure(followUps)}
         />
+        <StuckJobsCard />
       </MetricGrid>
 
       <MiniList
@@ -276,13 +350,24 @@ function AdvisorDashboard() {
  *  no customer roster — this role holds neither. */
 function TechnicianDashboard() {
   const { t } = usePreferences()
-  const { data: jobs = [], isLoading, isError, error, refetch } = useCollection('jobs')
+  const { rows: jobs, isLoading, isError, error, refetch } = useJobsInStatus(WORKING_STATUSES, LIST_PAGE)
+
+  /* The server counts the technician's own job cards — the row-level security
+   * leaves them only their own — so the figure is their own count, not the
+   * page the browser happens to hold.
+   *
+   *  "My Jobs" is the *assigned* count (4.3.1): the job cards assigned to this
+   *  technician that are still open, counted in SQL over every row the
+   *  technician may see. It is the same figure the technician's portal board
+   *  shows, from the same server answer, so the two cannot disagree. */
+  const jobCounts = useJobStatusCounts()
+  const summary = useTechnicianJobSummary()
 
   if (isLoading) return <Loading label="Loading dashboard..." />
   if (isError) return <ErrorState description={error?.message} onRetry={() => void refetch()} />
 
-  const inProgress = jobs.filter((j) => j.st === 'in_progress').length
-  const completed = jobs.filter((j) => j.st === 'completed' || j.st === 'delivered').length
+  const inProgress = jobStatusCount(jobCounts, 'in_progress')
+  const completed = jobStatusCount(jobCounts, 'completed', 'delivered')
 
   return (
     <>
@@ -294,21 +379,21 @@ function TechnicianDashboard() {
           iconTint="var(--tint-blue)"
           iconColor="var(--salis-blue)"
           label={t('My Jobs')}
-          value={String(jobs.length)}
+          value={assignedFigure(summary)}
         />
         <MetricCard
           icon="Wrench"
           iconTint="var(--tint-bright)"
           iconColor="var(--salis-blue-bright)"
           label={t('In Progress')}
-          value={String(inProgress)}
+          value={figure(inProgress)}
         />
         <MetricCard
           icon="CheckCircle"
           iconTint="var(--tint-navy)"
           iconColor="var(--salis-navy)"
           label={t('Completed')}
-          value={String(completed)}
+          value={figure(completed)}
         />
       </MetricGrid>
 
@@ -325,7 +410,7 @@ function TechnicianDashboard() {
               </p>
               <p className="font-mono text-xs text-muted">{job.id}</p>
             </div>
-            <StatusBadge value={job.st} label={t(job.st.replace(/_/g, ' '))} />
+            <StageBadge job={job} />
           </div>
         )}
       />
@@ -340,14 +425,16 @@ function TechnicianDashboard() {
  *  the honest proxy for "not yet signed off." */
 function QCDashboard() {
   const { t } = usePreferences()
-  const { data: jobs = [], isLoading, isError, error, refetch } = useCollection('jobs')
+  const { rows: inProgressRows, isLoading, isError, error, refetch } = useJobsInStatus(['in_progress'], LIST_PAGE)
+
+  const jobCounts = useJobStatusCounts()
 
   if (isLoading) return <Loading label="Loading dashboard..." />
   if (isError) return <ErrorState description={error?.message} onRetry={() => void refetch()} />
 
-  const inProgress = jobs.filter((j) => j.st === 'in_progress')
-  const completed = jobs.filter((j) => j.st === 'completed').length
-  const active = jobs.filter((j) => j.st !== 'delivered' && j.st !== 'cancelled').length
+  const inProgress = jobStatusCount(jobCounts, 'in_progress')
+  const completed = jobStatusCount(jobCounts, 'completed')
+  const active = activeJobCount(jobCounts)
 
   return (
     <>
@@ -359,28 +446,28 @@ function QCDashboard() {
           iconTint="var(--tint-orange)"
           iconColor="var(--salis-orange)"
           label={t('In Progress')}
-          value={String(inProgress.length)}
+          value={figure(inProgress)}
         />
         <MetricCard
           icon="CheckCircle"
           iconTint="var(--tint-blue)"
           iconColor="var(--salis-blue)"
           label={t('Completed')}
-          value={String(completed)}
+          value={figure(completed)}
         />
         <MetricCard
           icon="ClipboardList"
           iconTint="var(--tint-navy)"
           iconColor="var(--salis-navy)"
           label={t('Total Active')}
-          value={String(active)}
+          value={figure(active)}
         />
       </MetricGrid>
 
       <MiniList
         title={t('Jobs In Progress')}
         viewAllHref="/job-cards"
-        rows={inProgress}
+        rows={inProgressRows}
         emptyLabel={t('Nothing in progress')}
         renderRow={(job) => (
           <div className="flex items-center justify-between gap-3">
@@ -402,16 +489,22 @@ function QCDashboard() {
  *  against it. */
 function PartsDashboard() {
   const { t } = usePreferences()
-  const { data: parts = [], isLoading, isError, error, refetch } = useCollection('parts')
-  const purchaseOrders = useCollection('purchaseOrders')
+  const { data: parts = [], isLoading, isError, error, refetch } = useCollection('parts', { pageSize: LIST_PAGE })
+
+  /* The low-stock figure is the server's own low-stock report, and the open
+   * orders are the server's counts of the open purchase orders — the ones
+   * whose goods have not all arrived, on the one list in the contract. The
+   * board used to count the sent and receiving orders only and call them
+   * "in transit", so an approved order that had not been issued yet was
+   * missing from the figure. */
+  const lowStockCount = useLowStockCount()
+  const totalParts = useServerCount('parts')
+  const openOrders = useOpenPurchaseOrderCount()
 
   if (isLoading) return <Loading label="Loading dashboard..." />
   if (isError) return <ErrorState description={error?.message} onRetry={() => void refetch()} />
 
   const lowStock = parts.filter((p) => p.stock <= p.reorder)
-  const openOrders = (purchaseOrders.data ?? []).filter(
-    (po) => po.status === 'sent' || po.status === 'receiving'
-  ).length
 
   return (
     <>
@@ -423,21 +516,21 @@ function PartsDashboard() {
           iconTint="var(--tint-orange)"
           iconColor="var(--salis-orange)"
           label={t('Low Stock Items')}
-          value={String(lowStock.length)}
+          value={figure(lowStockCount)}
         />
         <MetricCard
           icon="Package"
           iconTint="var(--tint-blue)"
           iconColor="var(--salis-blue)"
           label={t('Total Parts')}
-          value={String(parts.length)}
+          value={figure(totalParts)}
         />
         <MetricCard
           icon="Truck"
           iconTint="var(--tint-navy)"
           iconColor="var(--salis-navy)"
-          label={t('Purchase Orders In Transit')}
-          value={String(openOrders)}
+          label={t('Open purchase orders')}
+          value={figure(openOrders)}
         />
       </MetricGrid>
 
@@ -466,17 +559,25 @@ function PartsDashboard() {
  *  carries (`accounting: "vcedax"`, `invoices: "vcedax"`). */
 function AccountantDashboard() {
   const { t } = usePreferences()
-  const invoices = useCollection('invoices')
+  const unpaid = useCollection('invoices', owedQuery('unpaid', LIST_PAGE))
+  const partial = useCollection('invoices', owedQuery('partial', LIST_PAGE))
+  const overdue = useCollection('invoices', owedQuery('overdue', LIST_PAGE))
+  const outstanding = mergeOwed([unpaid, partial, overdue], LIST_PAGE)
+  const isLate = useIsLate()
   const revenue = useRevenueMetric()
 
-  if (invoices.isLoading) return <Loading label="Loading dashboard..." />
-  if (invoices.isError) {
-    return <ErrorState description={invoices.error?.message} onRetry={() => void invoices.refetch()} />
-  }
+  /* What is still owed and how much of it is late, as the server counts them.
+   * Late means the due date has passed: nothing writes the stored `overdue`
+   * status when a day goes by, so counting that status misses the invoices
+   * that fell due last night. */
+  const summary = useInvoicesSummary({})
+  const outstandingCount = summary.data?.payableCount
+  const overdueCount = summary.data?.overdueCount
 
-  const invoiceRows = invoices.data ?? []
-  const outstanding = invoiceRows.filter((inv) => inv.status === 'unpaid' || inv.status === 'overdue')
-  const overdue = invoiceRows.filter((inv) => inv.status === 'overdue').length
+  if (outstanding.isLoading) return <Loading label="Loading dashboard..." />
+  if (outstanding.isError) {
+    return <ErrorState description={outstanding.error?.message} onRetry={outstanding.refetch} />
+  }
 
   return (
     <>
@@ -496,21 +597,21 @@ function AccountantDashboard() {
           iconTint="var(--tint-orange)"
           iconColor="var(--salis-orange)"
           label={t('Outstanding Invoices')}
-          value={String(outstanding.length)}
+          value={figure(outstandingCount)}
         />
         <MetricCard
           icon="AlertTriangle"
           iconTint="var(--tint-navy)"
           iconColor="var(--salis-navy)"
           label={t('Overdue')}
-          value={String(overdue)}
+          value={figure(overdueCount)}
         />
       </MetricGrid>
 
       <MiniList
         title={t('Outstanding Invoices')}
         viewAllHref="/invoices"
-        rows={outstanding}
+        rows={outstanding.rows}
         emptyLabel={t('Nothing outstanding')}
         renderRow={(inv) => (
           <div className="flex items-center justify-between gap-3">
@@ -520,7 +621,12 @@ function AccountantDashboard() {
                 {inv.id} · {inv.amount}
               </p>
             </div>
-            <StatusBadge value={inv.status} label={t(inv.status)} />
+            <div className="flex flex-shrink-0 flex-wrap items-center justify-end gap-1.5">
+              <StatusBadge value={inv.status} label={t(invoiceStatusLabel(inv.status))} />
+              {inv.status !== 'overdue' && isLate(inv) ? (
+                <StatusChip tone="attention">{t('Overdue')}</StatusChip>
+              ) : null}
+            </div>
           </div>
         )}
       />
@@ -534,8 +640,8 @@ function HRDashboard() {
   const { t } = usePreferences()
   const employees = usePagedCollection('employees', { pageSize: 1 })
   const pendingLeave = usePagedCollection('leaveRequests', { pageSize: 1, filter: { status: 'submitted' } })
-  const leaveRows = useCollection('leaveRequests')
-  const departments = useCollection('departments')
+  const leaveRows = useCollection('leaveRequests', { pageSize: LIST_PAGE })
+  const departmentCount = useServerCount('departments')
 
   if (employees.isLoading) return <Loading label="Loading dashboard..." />
   if (employees.isError) {
@@ -544,7 +650,6 @@ function HRDashboard() {
 
   const headcount = employees.data?.page.total
   const pendingCount = pendingLeave.data?.page.total
-  const departmentCount = departments.data?.length ?? 0
   const pendingRequests = (leaveRows.data ?? []).filter((r) => r.status === 'submitted')
 
   return (
@@ -571,13 +676,13 @@ function HRDashboard() {
           iconTint="var(--tint-navy)"
           iconColor="var(--salis-navy)"
           label={t('Departments')}
-          value={String(departmentCount)}
+          value={figure(departmentCount)}
         />
       </MetricGrid>
 
       <MiniList
         title={t('Pending Leave Requests')}
-        viewAllHref="/hr-payroll"
+        viewAllHref="/hrpayroll"
         rows={pendingRequests}
         emptyLabel={t('No leave requests awaiting a decision')}
         renderRow={(req) => (
@@ -598,19 +703,31 @@ function HRDashboard() {
 
 /** Receptionist — the front-of-house queue: who's booked, who's arriving. */
 function FrontdeskDashboard() {
-  const { t } = usePreferences()
-  const appointments = useCollection('appointments')
-  const jobs = useCollection('jobs')
+  const { t, language } = usePreferences()
+  /* Today's bookings by the workshop's clock, every one of them, in the order
+   * they arrive. Fixture rows carry no date, so the demo shows its whole book. */
+  const today = workshopToday(useWorkshopTimeZone())
+  const appointments = useWholeCollection('appointments', {
+    sort: 'startMinute:asc',
+    ...(isLive ? { filter: { scheduledDate: today } } : {}),
+  })
   const customers = usePagedCollection('customers', { pageSize: 1 })
+
+  /* The server's counts: every appointment, every job card waiting to be
+   * checked in, every customer. */
+  const appointmentCount = useServerCount('appointments')
+  const jobCounts = useJobStatusCounts()
+  const customerCount = customers.data?.page.total
 
   if (appointments.isLoading) return <Loading label="Loading dashboard..." />
   if (appointments.isError) {
     return <ErrorState description={appointments.error?.message} onRetry={() => void appointments.refetch()} />
   }
 
-  const appointmentRows = appointments.data ?? []
-  const pendingCheckIns = (jobs.data ?? []).filter((j) => j.st === 'pending').length
-  const customerCount = customers.data?.page.total
+  const appointmentRows = (appointments.data ?? [])
+    .filter((appt) => !appt.scheduledDate || appt.scheduledDate === today)
+    .sort((a, b) => (minuteOf(a) ?? Infinity) - (minuteOf(b) ?? Infinity))
+  const pendingCheckIns = jobStatusCount(jobCounts, 'pending')
 
   return (
     <>
@@ -622,14 +739,14 @@ function FrontdeskDashboard() {
           iconTint="var(--tint-blue)"
           iconColor="var(--salis-blue)"
           label={t('Scheduled Appointments')}
-          value={String(appointmentRows.length)}
+          value={figure(appointmentCount)}
         />
         <MetricCard
           icon="Clock"
           iconTint="var(--tint-orange)"
           iconColor="var(--salis-orange)"
           label={t('Awaiting Check-In')}
-          value={String(pendingCheckIns)}
+          value={figure(pendingCheckIns)}
         />
         <MetricCard
           icon="Users"
@@ -641,10 +758,14 @@ function FrontdeskDashboard() {
       </MetricGrid>
 
       <MiniList
-        title={t('Appointments')}
+        title={`${t("Today's appointments")} · ${formatDate(new Date(`${today}T09:00:00Z`), language, {
+          weekday: 'long',
+          day: 'numeric',
+          month: 'long',
+        })}`}
         viewAllHref="/appointments"
         rows={appointmentRows}
-        emptyLabel={t('No appointments scheduled')}
+        emptyLabel={t('No appointments today')}
         renderRow={(appt) => (
           <div className="flex items-center justify-between gap-3">
             <div className="min-w-0">
@@ -668,15 +789,19 @@ function FrontdeskDashboard() {
  *  what it can honestly report. */
 function CallCenterDashboard() {
   const { t } = usePreferences()
-  const leads = useCollection('leads')
-  const opportunities = useCollection('opportunities')
+  const leads = useCollection('leads', { pageSize: LIST_PAGE })
+
+  /* The server's counts: the new leads it holds, every lead, every
+   * opportunity. */
+  const newLeadCount = useServerCount('leads', { filter: { stage: 'new' } })
+  const totalLeads = useServerCount('leads')
+  const opportunityCount = useServerCount('opportunities')
 
   if (leads.isLoading) return <Loading label="Loading dashboard..." />
   if (leads.isError) return <ErrorState description={leads.error?.message} onRetry={() => void leads.refetch()} />
 
   const leadRows = leads.data ?? []
   const newLeads = leadRows.filter((l) => l.stage === 'new')
-  const opportunityCount = opportunities.data?.length ?? 0
 
   return (
     <>
@@ -688,21 +813,21 @@ function CallCenterDashboard() {
           iconTint="var(--tint-blue)"
           iconColor="var(--salis-blue)"
           label={t('New Leads')}
-          value={String(newLeads.length)}
+          value={figure(newLeadCount)}
         />
         <MetricCard
           icon="Users"
           iconTint="var(--tint-orange)"
           iconColor="var(--salis-orange)"
           label={t('Total Leads')}
-          value={String(leadRows.length)}
+          value={figure(totalLeads)}
         />
         <MetricCard
           icon="TrendingUp"
           iconTint="var(--tint-navy)"
           iconColor="var(--salis-navy)"
           label={t('Open Opportunities')}
-          value={String(opportunityCount)}
+          value={figure(opportunityCount)}
         />
       </MetricGrid>
 
@@ -731,9 +856,15 @@ function CallCenterDashboard() {
  *  (`procurement: "vcedax"`). */
 function ProcurementDashboard() {
   const { t } = usePreferences()
-  const requisitions = useCollection('requisitions')
-  const purchaseOrders = useCollection('purchaseOrders')
-  const suppliers = useCollection('suppliers')
+  const requisitions = useCollection('requisitions', { pageSize: LIST_PAGE })
+
+  /* The server's counts: the open requisitions, the open purchase orders on
+   * the contract's one list (the same figure the parts dashboard and the
+   * procurement portal show; this board used to count sent and receiving
+   * only and call them "in transit"), every supplier. */
+  const openRequisitionCount = useServerCount('requisitions', { filter: { status: 'submitted' } })
+  const openOrders = useOpenPurchaseOrderCount()
+  const supplierCount = useServerCount('suppliers')
 
   if (requisitions.isLoading) return <Loading label="Loading dashboard..." />
   if (requisitions.isError) {
@@ -741,10 +872,6 @@ function ProcurementDashboard() {
   }
 
   const openRequisitions = (requisitions.data ?? []).filter((r) => r.status === 'submitted')
-  const pendingOrders = (purchaseOrders.data ?? []).filter(
-    (po) => po.status === 'sent' || po.status === 'receiving'
-  ).length
-  const supplierCount = suppliers.data?.length ?? 0
 
   return (
     <>
@@ -756,27 +883,27 @@ function ProcurementDashboard() {
           iconTint="var(--tint-blue)"
           iconColor="var(--salis-blue)"
           label={t('Open Requisitions')}
-          value={String(openRequisitions.length)}
+          value={figure(openRequisitionCount)}
         />
         <MetricCard
           icon="Truck"
           iconTint="var(--tint-orange)"
           iconColor="var(--salis-orange)"
-          label={t('Purchase Orders In Transit')}
-          value={String(pendingOrders)}
+          label={t('Open purchase orders')}
+          value={figure(openOrders)}
         />
         <MetricCard
           icon="ShoppingCart"
           iconTint="var(--tint-navy)"
           iconColor="var(--salis-navy)"
           label={t('Suppliers')}
-          value={String(supplierCount)}
+          value={figure(supplierCount)}
         />
       </MetricGrid>
 
       <MiniList
         title={t('Open Requisitions')}
-        viewAllHref="/parts-network"
+        viewAllHref="/procurement-portal/requisitions"
         rows={openRequisitions}
         emptyLabel={t('No requisitions awaiting action')}
         renderRow={(req) => (

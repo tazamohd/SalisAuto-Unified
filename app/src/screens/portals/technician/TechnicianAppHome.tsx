@@ -15,10 +15,13 @@ import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { useCollection } from '@/data/useCollection'
 import { portalApi, timeClockApi, type TechnicianParts } from '@/data/repository'
+import { isTimedJob, useRunningTimer } from '@/data/running-timer'
 import { WORKSHOP_STAGES } from '@/components/ui/WorkflowStepper'
 import { railIndexFor, type JobRow } from '@/screens/workshop/stages'
-import { isDone } from '../portal-data'
+import { StageBadge } from '@/screens/workshop/StageBadge'
+import { isDone, isStillOpen } from '../portal-data'
 import { TIME_CLOCK_KEYS, formatHm, localDate } from './time-clock-parts'
+import { assignedFigure, useTechnicianJobSummary } from './technician-job-summary'
 
 /** Stages a technician is working in — the same set `TechnicianPortalMyJobs`
  *  treats as active. A job that is booked, awaiting delivery or closed is
@@ -48,7 +51,8 @@ const progressOf = (job: JobRow) =>
  *  - **The On Shift pill** is the live punch: `entry.status` open or on
  *    break, from `GET /time-clock/current`. A build without the clock renders
  *    nothing there rather than a status nobody recorded.
- *  - **The current job** is the repair-stage job, or the earliest active one.
+ *  - **The current job** is the one being timed, then the repair-stage job,
+ *    then the earliest active one.
  *    Its progress bar is the stage rail, the same arithmetic My Jobs shows.
  *  - **Up Next** is the rest of the queue; **Parts Request** counts the
  *    technician's own requests waiting on the parts counter and links to
@@ -79,6 +83,7 @@ export function TechnicianAppHome() {
   const jobs = useCollection('jobs')
   const rows = (jobs.data ?? []) as readonly JobRow[]
 
+  const timedEntry = useRunningTimer().data?.entry
   const liveClock = timeClockApi !== null
   const current = useQuery({
     queryKey: TIME_CLOCK_KEYS.current,
@@ -102,13 +107,20 @@ export function TechnicianAppHome() {
     retry: false,
   })
 
-  const assigned = rows.filter((job) => !isDone(job))
+  const assigned = rows.filter(isStillOpen)
   const inProgress = assigned.filter((job) => ACTIVE_STAGES.has(job.stage ?? ''))
   const completed = rows.filter(isDone)
+  /* "Assigned" is the server's figure (4.3.1): the job cards assigned to this
+   * technician that are still open, counted in SQL over every row the
+   * technician may see — not over the page of rows the browser is holding. */
+  const summary = useTechnicianJobSummary()
 
-  /** The job the board's blue-bordered card holds: the one in repair, or the
-   *  earliest active job on the rail. */
+  /** The job the board's blue-bordered card holds: the one the timer is on,
+   *  whatever its stage, then the one in repair, then the earliest active job
+   *  on the rail. */
   const currentJob = useMemo(() => {
+    const timed = rows.find((job) => isTimedJob(timedEntry, job))
+    if (timed) return timed
     const inRepair = inProgress.find((job) => job.stage === 'repair')
     if (inRepair) return inRepair
     return [...inProgress].sort(
@@ -116,13 +128,13 @@ export function TechnicianAppHome() {
         STAGE_ORDER.indexOf((a.stage ?? '') as (typeof STAGE_ORDER)[number]) -
         STAGE_ORDER.indexOf((b.stage ?? '') as (typeof STAGE_ORDER)[number])
     )[0]
-  }, [inProgress])
+  }, [inProgress, rows, timedEntry])
   const queue = useMemo(
     () =>
       assigned
-        .filter((job) => !ACTIVE_STAGES.has(job.stage ?? ''))
+        .filter((job) => job !== currentJob && !ACTIVE_STAGES.has(job.stage ?? ''))
         .sort((a, b) => (a.id ?? '').localeCompare(b.id ?? '')),
-    [assigned]
+    [assigned, currentJob]
   )
   const pendingParts = parts.data
     ? parts.data.partRequests.filter(
@@ -157,7 +169,7 @@ export function TechnicianAppHome() {
     navigate(`/technician-portal/job-detail?id=${encodeURIComponent(job.id)}`)
 
   const kpis = [
-    { label: 'Assigned', value: jobFigure(assigned.length) },
+    { label: 'Assigned', value: assignedFigure(summary) },
     { label: 'In Progress', value: jobFigure(inProgress.length) },
     { label: 'Completed', value: jobFigure(completed.length) },
     { label: 'Hours Today', value: hours },
@@ -206,7 +218,7 @@ export function TechnicianAppHome() {
       </KpiGrid>
 
       {/* Current Job — the board's blue-bordered card. It opens the job rather
-          than acting on it: the stage transition runs on JobDetail, under the
+          than acting on it: the stage transition runs on the job card, under the
           server's checks. */}
       {currentJob ? (
         <Card className="flex flex-col gap-3 border border-solid border-salis-blue p-4">
@@ -220,7 +232,7 @@ export function TechnicianAppHome() {
                 {currentJob.id}
               </p>
             </div>
-            <StatusChip tone="progress">{t((currentJob.stage ?? '').replace(/_/g, ' '))}</StatusChip>
+            <StageBadge job={currentJob} />
           </div>
           <div className="grid grid-cols-2 gap-2">
             <div className="min-w-0">

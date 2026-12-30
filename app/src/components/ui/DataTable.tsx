@@ -606,8 +606,9 @@ function TableEmpty({ state }: { state: TableEmptyState }) {
 }
 
 /** Missing values sort last in ascending order; strings collate in the
- *  session's language with digit runs compared as numbers. */
-function compareValues(a: SortValue, b: SortValue, language: string): number {
+ *  session's language with digit runs compared as numbers. Exported for a
+ *  screen that pages its own rows: it must sort the whole list, not the page. */
+export function compareValues(a: SortValue, b: SortValue, language: string): number {
   if (a == null && b == null) return 0
   if (a == null) return 1
   if (b == null) return -1

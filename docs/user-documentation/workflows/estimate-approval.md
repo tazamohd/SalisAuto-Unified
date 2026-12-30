@@ -96,7 +96,7 @@ Each inbox item shows:
 2. Click **Reject**.
 3. A modal asks for the rejection reason (required).
 4. Enter the reason and confirm.
-5. The Service Advisor is notified and can revise and resubmit.
+5. The Service Advisor is notified. A rejected estimate cannot be edited: the changed quote is a new estimate on the same job card.
 
 #### Escalating
 
@@ -221,6 +221,20 @@ If the customer does not open the link or complete the approval:
 | Rejected | Rejected by internal approver (reason provided) |
 | Expired | Time limit passed without approval |
 | Revised | Original rejected, new version submitted |
+
+### What can still be changed
+
+| State | Lines | Price-holds-until date | Discount code | Send approval link |
+|---|---|---|---|---|
+| Draft | Yes, on the estimate screen | Yes | Yes | Yes |
+| Sent, not signed | On the server only; the screen shows the lines as sent | Once it has lapsed | Yes | Yes |
+| Past its date | No, until it has a new date | Yes | Yes | No |
+| Signed by the customer | No | No | No | No |
+| Approved | No | No | No | No |
+| Rejected | No | No | Released only to free the code | No |
+
+- Work found after a signature or an approval goes on a **new estimate for extra work**.
+- When an estimate is rejected, inspection findings that were on it without the customer's answer are open again, so the next estimate can take them.
 
 ---
 

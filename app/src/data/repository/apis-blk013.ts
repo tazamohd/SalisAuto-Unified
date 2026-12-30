@@ -54,6 +54,9 @@ export interface OrgSettingsValues {
   /** Whole km a reading may fall below a vehicle's highest before it counts as
    *  an odometer rollback (CC-04). Null reads as zero. Org-level only. */
   odometerRollbackToleranceKm: number | null
+  /** The efficiency a technician is expected to reach, in whole percent. Null
+   *  is "no target set". Org-level only. */
+  technicianEfficiencyTargetPct: number | null
 }
 
 export interface OrgSettingsRow extends OrgSettingsValues {
@@ -208,6 +211,16 @@ export interface PlatformAuditRow {
   entityId: string | null
   orgName: string | null
   reason: string | null
+  /* Optional so a caller built before the feed carried them still compiles;
+   * the server always sends them (null when the row has none). */
+  ip?: string | null
+  /** The row's recorded state before and after the act, as stored (JSON). */
+  before?: unknown
+  after?: unknown
+  requestId?: string | null
+  /** The operator who actually acted, when the act was taken while
+   *  impersonating `actorId` (OC-07). */
+  impersonatorId?: string | null
   at: string
 }
 
@@ -231,7 +244,7 @@ export interface PlatformApi {
     id: string,
     body: { reason?: string; version?: number },
   ): Promise<PlatformOrganizationDetail['organization']>
-  listAudit(query?: { orgId?: string; limit?: number; before?: string }): Promise<{ rows: PlatformAuditRow[] }>
+  listAudit(query?: { orgId?: string; limit?: number; before?: string; beforeId?: string }): Promise<{ rows: PlatformAuditRow[] }>
 }
 
 /** `undefined` and empty values are dropped rather than sent as `q=`. */
@@ -368,6 +381,12 @@ export interface PayablesSummary {
     canEdit: boolean
     canPost: boolean
     canPay: boolean
+    /** Support is acting as this user, so the server takes no payment whatever
+     *  the role holds. Absent from a server that predates it. */
+    payBlockedByImpersonation?: boolean
+    /** Drafts (`_id`) the caller recorded or edited, which segregation of
+     *  duties bars it from posting. Absent from a server that predates it. */
+    authoredDraftIds?: readonly string[]
     canVoid: boolean
   }
 }

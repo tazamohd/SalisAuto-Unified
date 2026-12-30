@@ -39,6 +39,9 @@ import { CRAnalytics } from '../control-room/CRAnalytics'
 import { CRHealth } from '../control-room/CRHealth'
 import { CRIncident } from '../control-room/CRIncident'
 import { CRReleases } from '../control-room/CRReleases'
+// Control Room · support sessions and audit log
+import { CRAudit } from '../control-room/CRAudit'
+import { CRSupport } from '../control-room/CRSupport'
 
 export const SCREENS: DomainScreens = {
   'Control-Room': { component: CRHome, shell: ControlRoomShell },
@@ -66,4 +69,7 @@ export const SCREENS: DomainScreens = {
   'Control-Room-Incident': { component: CRIncident, shell: ControlRoomShell },
   'Control-Room-Analytics': { component: CRAnalytics, shell: ControlRoomShell },
   'Control-Room-Releases': { component: CRReleases, shell: ControlRoomShell },
+  // Control Room · support sessions and audit log
+  'Control-Room-Support': { component: CRSupport, shell: ControlRoomShell },
+  'Control-Room-Audit': { component: CRAudit, shell: ControlRoomShell },
 }

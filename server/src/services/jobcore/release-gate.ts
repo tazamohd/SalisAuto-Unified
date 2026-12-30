@@ -110,7 +110,7 @@ export async function evaluateReleaseGate(
 }
 
 /** A retail card's lines that bind release: those of its job-core versions
- *  (not the 0171 backfill) that were sent to, or decided by, the payer. */
+ *  (not the 0227 backfill) that were sent to, or decided by, the payer. */
 async function decidingLinesOfJob(tx: Tx, jobCardId: string): Promise<Array<{ payerDecision: string; isRework: boolean }>> {
   return tx
     .select({ payerDecision: estimateLines.payerDecision, isRework: estimateLines.isRework })

@@ -14,6 +14,7 @@ import postgres from 'postgres'
 import { ulid } from 'ulid'
 import { QC_ITEM_KEYS, type EstimateVersion } from '@salis/contract'
 import { insertUser, presetOrgDecisions, principalId, startHarness, SEED, type Harness } from './harness'
+import { recordBefore } from './stage-records'
 import { withTenant, type Principal } from '../src/db/tenant'
 import { loadIntegrationConfig } from '../src/integrations/config'
 import { MockFatoora } from '../src/zatca/mock/fatoora'
@@ -55,7 +56,12 @@ async function platformSql<T>(fn: (q: postgres.TransactionSql) => Promise<T>): P
   }) as Promise<T>
 }
 
-const move = (jobId: string, to: string, token = owner) => send('POST', `/jobs/${jobId}/transition`, token, { to })
+/** The fleet check-in records the odometer, fuel and complaint itself, so only
+ *  the inspection is recorded here before its stage gate. */
+const move = async (jobId: string, to: string, token = owner) => {
+  if (to === 'estimate') await recordBefore(harness.app, owner, jobId, to)
+  return send('POST', `/jobs/${jobId}/transition`, token, { to })
+}
 
 function bilingual(res: { json(): unknown }) {
   const e = (res.json() as ErrorBody).error
@@ -383,6 +389,8 @@ describe('statements and disputes', () => {
     draftInvoiceId = (draftPass.json() as { invoiceIds: string[] }).invoiceIds[0]!
     expect((await platformSql((q) => q`select status, zatca_status from invoices where id = ${draftInvoiceId}`))[0]).toMatchObject({ status: 'draft', zatca_status: null })
 
+    /* The certificate is requested for the registration on record. */
+    await platformSql((q) => q`update organizations set cr_number = '1010010000' where id = ${SEED.orgId}`)
     const csr = await send('POST', '/zatca/onboarding/csr', owner, {
       commonName: 'SalisAuto-EGS-1',
       organizationalUnit: 'Riyadh Main',

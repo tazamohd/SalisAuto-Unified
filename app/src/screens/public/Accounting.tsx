@@ -9,7 +9,7 @@ import { StatBand } from './sections/StatBand'
  *  Centred intro, three-stat highlight band, then a six-card grid covering the
  *  core accounting capabilities: chart of accounts through multi-currency. */
 const STATS = [
-  { value: 'ZATCA Phase 2', label: 'Built for e-invoicing & tax reporting' },
+  { value: 'Built for ZATCA Phase 2', label: 'E-invoicing & tax reporting' },
   { value: 'Real-time Ledger', label: 'Instant financial visibility' },
   { value: 'Auto VAT', label: 'Automated tax calculation' },
 ] as const
@@ -36,7 +36,7 @@ const FEATURES: readonly IconCardItem[] = [
   {
     icon: 'Receipt',
     title: 'Tax Management',
-    description: 'VAT computed on the server at the ZATCA rate, with Phase 2 e-invoicing',
+    description: 'VAT computed server-side at the ZATCA rate, with UBL 2.1 e-invoicing',
     tint: 'navy',
   },
   {

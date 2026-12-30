@@ -65,7 +65,7 @@ async function draftInvoice(bearer: string, overrides: Record<string, unknown> =
     bearer,
     {
       customerName: 'Ledger Test Customer',
-      dueDate: '2026-12-31',
+      dueDate: '2031-12-31',
       lines: [{ description: 'Labour', kind: 'labour', qty: 1, unitPriceHalalas: 100_000 }],
       ...overrides,
     },
@@ -182,9 +182,16 @@ describe('DF-002 · checkInvoiceable is enforced, not merely defined', () => {
 
   it('allows one against a job card that has', async () => {
     const accountant = await harness.token('accountant')
-    const [job] = await rows<{ id: string }>(
-      sql`select id from job_cards where stage in ('delivery','invoiced','closed') limit 1`,
-    )
+    /* A delivered job no invoice bills yet. Every seeded delivered job is
+     * already invoiced, and a job card is invoiced once (drizzle/0184), so one
+     * is copied from a seeded delivered job under a fresh id and code. */
+    const id = ulid()
+    await rows(sql`
+      insert into job_cards (id, org_id, branch_id, code, customer_name, vehicle_label, service, status, stage)
+      select ${id}, org_id, branch_id, ${`LP${id.slice(-6)}`}, customer_name, vehicle_label, service, status, stage
+        from job_cards where stage in ('delivery','invoiced','closed') limit 1
+    `)
+    const job = { id }
     expect(job).toBeTruthy()
 
     const response = await draftInvoice(accountant, { jobCardId: job.id })

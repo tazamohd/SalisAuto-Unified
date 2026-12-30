@@ -58,6 +58,9 @@ const OPEN_PAYABLES: OpenPayablesReport = {
     totalHalalas: 115_000,
     truncated: true,
   },
+  /* The open purchase orders — the ones whose goods have not all arrived.
+   * The board's tile counts these, not the money still owed. */
+  openPurchaseOrders: { count: 26, totalHalalas: 95_000 },
   capturedPayments: { count: 4, totalHalalas: 40_000 },
   capture: { available: true, blockedBy: 'none', ceilingHalalas: null },
   orders: {
@@ -162,9 +165,13 @@ describe('the board prints the server\'s valuation', () => {
     await loaded()
     const figures = await figuresRegion()
     const orders = within(figures).getByRole('group', { name: /open purchase orders/i })
-    expect(within(orders).getByText('31')).toBeInTheDocument()
-    /* 115 000 halalas is 1 150 SAR. */
-    expect(within(orders).getByText(/1,150\.00/)).toBeInTheDocument()
+    /* The open purchase orders — the ones whose goods have not all arrived.
+     * The committed total (31 orders, 1,150 SAR) is the money still owed, so
+     * it includes orders whose goods have already arrived; the tile counts
+     * the open ones, and the two are reported apart. */
+    expect(within(orders).getByText('26')).toBeInTheDocument()
+    /* 95 000 halalas is 950 SAR. */
+    expect(within(orders).getByText(/950\.00/)).toBeInTheDocument()
   })
 
   it('gives a role that may see neither cost nor price the units on hand the server counted', async () => {

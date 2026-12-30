@@ -15,8 +15,9 @@
  *  Issuing an invoice or a credit note (signing, the chain, ZATCA) stays in
  *  `routes/invoices.ts`; the billing routes call it there. Every function runs
  *  inside the caller's `withTenant` transaction. */
-import { and, asc, eq, inArray, isNull, sql } from 'drizzle-orm'
+import { and, asc, eq, inArray, isNull, notInArray, sql } from 'drizzle-orm'
 import { ulid } from 'ulid'
+import { INVOICE_JOB_RELEASED_STATUSES } from '@salis/contract'
 import type {
   BillingAllocate,
   BillingInvoiceView,
@@ -35,6 +36,7 @@ import {
   checkExplicitAllocations,
   computeExposure,
   computeInvoiceTotals,
+  defaultKind,
   kindRefusal,
   planOldestFirst,
 } from '@salis/contract/rules'
@@ -45,7 +47,9 @@ import { matchLineAgainstEntries } from '../../accounting/reconcile'
 import { prepareDocumentLines } from '../../accounting/taxes'
 import { writeAudit } from '../../audit/audit'
 import { nextDocumentCode } from '../../db/document-sequences'
+import { orgDay } from '../../db/org-timezone'
 import {
+  creditNotes,
   invoiceDisputes,
   invoiceLines,
   invoices,
@@ -58,7 +62,10 @@ import {
 import type { Principal, Tx } from '../../db/tenant'
 import type { RequestMeta } from '../../http/context'
 import { ApiError, notFound } from '../../http/errors'
+import { GovAccessNotConfigured } from '../../gov/ports/document-verifier'
 import { zatcaNotConfigured } from '../../gov/ports/zatca-einvoicing'
+import { assertDueDate } from '../../modules/invoices/invoices.service'
+import { assertTransition } from '../../writers/writers'
 import type { ZatcaService } from '../../zatca/service'
 import { evaluateReleaseGate, payerStrategyFor, type JobRow } from '../jobcore'
 
@@ -211,7 +218,7 @@ export async function createInvoiceFromDraft(
   const refusal = kindRefusal(draft.kind, { buyerVatNumber, hasBuyerAddress: buyerAddress !== null })
   if (refusal) throw refuse('rule_violated', refusal.en, refusal.ar, refusal.field)
 
-  const today = new Date().toISOString().slice(0, 10)
+  const today = await orgDay(tx, principal.orgId)
   const { dueDate } = await customerDocumentPosting(tx, principal.orgId, customerId, today, null)
   const lines = draft.lines.map((l) => ({
     description: l.description,
@@ -233,6 +240,7 @@ export async function createInvoiceFromDraft(
       customerId,
       customerName,
       jobCardId: job?.id ?? null,
+      jobCardShare: draft.share ?? null,
       vehicleId: job?.vehicleId ?? null,
       dueDate,
       status: 'draft',
@@ -295,10 +303,18 @@ export async function issueForJob(tx: Tx, principal: Principal, jobRef: string, 
       `releaseGate.${blocking[0]?.key ?? 'unknown'}`,
     )
   }
+  /* One live invoice per card (drizzle/0184): a cancelled or fully credited one
+   * releases it, exactly as for an invoice typed by hand. */
   const [live] = await tx
     .select({ id: invoices.id })
     .from(invoices)
-    .where(and(eq(invoices.jobCardId, job.id), isNull(invoices.deletedAt), sql`${invoices.status} <> 'cancelled'`))
+    .where(
+      and(
+        eq(invoices.jobCardId, job.id),
+        isNull(invoices.deletedAt),
+        notInArray(invoices.status, [...INVOICE_JOB_RELEASED_STATUSES]),
+      ),
+    )
     .limit(1)
   if (live) throw refuse('conflict', 'This card has already been invoiced.', 'سبقت فوترة هذه البطاقة.', 'jobCardId')
   const drafts = await strategy.invoicesOnRelease({ tx, principal, job, meta })
@@ -383,6 +399,10 @@ export async function draftResubmission(
   const kind: InvoiceKind = patch.kind ?? kindOf(rejected)
   const refusal = kindRefusal(kind, { buyerVatNumber, hasBuyerAddress: Boolean(buyerAddress) })
   if (refusal) throw refuse('rule_violated', refusal.en, refusal.ar, `patch.${refusal.field}`)
+  /* Asked here, before the rejected invoice is voided for good: issuing
+   * refuses a due date already past, and the date is never moved for the user. */
+  const dueDate = patch.dueDate ?? String(rejected.dueDate)
+  await assertDueDate(tx, rejected.orgId, dueDate)
   const taxIds = await prepareDocumentLines(tx, principal, lines)
   const id = ulid()
   const [row] = await tx
@@ -395,8 +415,11 @@ export async function draftResubmission(
       customerId: rejected.customerId,
       customerName: patch.customerName ?? rejected.customerName,
       jobCardId: rejected.jobCardId,
+      jobCardShare: rejected.jobCardShare,
+      /* The corrected invoice still bills what the estimate approved, no more. */
+      estimateId: rejected.estimateId,
       vehicleId: rejected.vehicleId,
-      dueDate: patch.dueDate ?? String(rejected.dueDate),
+      dueDate,
       status: 'draft',
       subtotalHalalas: totals.subtotalHalalas,
       taxHalalas: totals.taxHalalas,
@@ -499,7 +522,7 @@ export async function recordPartnerPayment(tx: Tx, principal: Principal, input: 
   requireCustomerPartner(partner)
   const resolved = await partnerFor(tx, { orgId: principal.orgId, partnerId: partner.id })
   const paymentId = ulid()
-  const paidOn = input.paidOn ?? new Date().toISOString().slice(0, 10)
+  const paidOn = input.paidOn ?? (await orgDay(tx, principal.orgId))
   await tx.insert(payments).values({
     id: paymentId,
     orgId: principal.orgId,
@@ -874,4 +897,115 @@ export async function recordShortPay(
   if (!row) throw notFound('Short pay')
   await writeAudit(tx, { actor: principal, action: 'create', entity: 'short_pay', entityId: row.id, after: row, ...meta })
   return row
+}
+
+/* ── corrections in flight ── */
+
+/** Voids a rejected invoice so its correction can be issued as a new one. The
+ *  rejected document's chain position is spent and its signature is
+ *  immutable: nothing on it is edited but its status. */
+export async function voidRejectedInvoice(
+  tx: Tx,
+  principal: Principal,
+  rejected: InvoiceRow,
+  reason: string,
+  meta: Partial<RequestMeta>,
+): Promise<void> {
+  assertTransition('invoice', rejected.status, 'cancelled')
+  const [voided] = await tx
+    .update(invoices)
+    .set({ status: 'cancelled', updatedBy: principal.userId })
+    .where(and(eq(invoices.id, rejected.id), eq(invoices.version, rejected.version)))
+    .returning({ id: invoices.id })
+  if (!voided) throw refuse('conflict', 'This invoice changed since you loaded it.', 'تغيّرت هذه الفاتورة منذ تحميلها.')
+  await writeAudit(tx, {
+    actor: principal,
+    action: 'transition',
+    entity: 'invoice',
+    entityId: rejected.id,
+    before: { status: rejected.status, zatcaStatus: rejected.zatcaStatus },
+    after: { status: 'cancelled' },
+    reason: `fix and resubmit: ${reason}`,
+    ...meta,
+  })
+}
+
+/** Withdraws a drafted note whose issue was refused, so a failed correction
+ *  leaves nothing behind. */
+export async function cancelDraftedNote(tx: Tx, principal: Principal, creditNoteId: string): Promise<void> {
+  await tx
+    .update(creditNotes)
+    .set({ status: 'cancelled', updatedBy: principal.userId })
+    .where(and(eq(creditNotes.id, creditNoteId), eq(creditNotes.status, 'draft')))
+}
+
+export async function listDisputes(tx: Tx, invoiceId: string): Promise<DisputeRow[]> {
+  return tx
+    .select()
+    .from(invoiceDisputes)
+    .where(and(eq(invoiceDisputes.invoiceId, invoiceId), isNull(invoiceDisputes.deletedAt)))
+    .orderBy(asc(invoiceDisputes.createdAt), asc(invoiceDisputes.id))
+}
+
+/** The reason a note that settles a dispute carries; it names the dispute, so
+ *  `disputeIsSettling` can find the note while it is still being issued. */
+export const disputeNoteReason = (disputeId: string, note: string) => `Dispute ${disputeId} settled: ${note}`
+
+/** Whether a note settling this dispute is already drafted or issued. */
+export async function disputeIsSettling(tx: Tx, dispute: DisputeRow): Promise<boolean> {
+  const [settling] = await tx
+    .select({ id: creditNotes.id })
+    .from(creditNotes)
+    .where(
+      and(
+        eq(creditNotes.invoiceId, dispute.invoiceId),
+        inArray(creditNotes.status, ['draft', 'issued']),
+        sql`coalesce(${creditNotes.zatcaStatus}, '') <> 'rejected'`,
+        sql`${creditNotes.reason} like ${`Dispute ${dispute.id} %`}`,
+      ),
+    )
+    .limit(1)
+  return Boolean(settling)
+}
+
+/** The card's draft invoices that can go to ZATCA now, each with its kind
+ *  fixed. None when ZATCA is not configured for the tenant: they stay drafts
+ *  and nothing is pretended. A draft whose kind is refused (a missing buyer
+ *  field) is reported to `onRefused` and left for the desk. */
+export async function submittableDraftsOf(
+  tx: Tx,
+  principal: Principal,
+  jobCardId: string,
+  zatca: ZatcaService | undefined,
+  onRefused: (invoiceId: string, cause: unknown) => void,
+): Promise<{ id: string; kind: InvoiceKind }[]> {
+  try {
+    await assertZatcaReady(zatca, tx, principal.orgId)
+  } catch (cause) {
+    if (cause instanceof GovAccessNotConfigured) return []
+    throw cause
+  }
+  const rows = await tx
+    .select()
+    .from(invoices)
+    .where(
+      and(
+        eq(invoices.jobCardId, jobCardId),
+        eq(invoices.status, 'draft'),
+        isNull(invoices.zatcaStatus),
+        isNull(invoices.deletedAt),
+      ),
+    )
+    .orderBy(asc(invoices.createdAt), asc(invoices.id))
+  const ready: { id: string; kind: InvoiceKind }[] = []
+  for (const row of rows) {
+    const kind = (row.invoiceKind as InvoiceKind | null) ?? defaultKind(row.buyerVatNumber)
+    try {
+      await tx.transaction((sp) => setDraftKind(sp as unknown as Tx, principal, row, kind))
+      ready.push({ id: row.id, kind })
+    } catch (cause) {
+      onRefused(row.id, cause)
+    }
+  }
+  return ready
 }

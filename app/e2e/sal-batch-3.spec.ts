@@ -118,10 +118,9 @@ test.describe('SAL-15 — where the bare domain goes', () => {
     const rootRedirect = appVercel.redirects?.find((r) => r.source === '/')
     expect(rootRedirect, 'app/vercel.json must not redirect the bare domain away from the product').toBeUndefined()
 
-    /* The other three hosts serve the SPA, so React's route decides — and
+    /* The other two hosts serve the SPA, so React's route decides — and
      * none of them redirects the bare domain either. */
     expect(read('vercel.json')).not.toMatch(/"source"\s*:\s*"\/"/)
-    expect(read('netlify.toml')).not.toMatch(/from\s*=\s*"\/"/)
     expect(read('nginx.conf')).not.toMatch(/location\s+=\s*"\/"/)
   })
 

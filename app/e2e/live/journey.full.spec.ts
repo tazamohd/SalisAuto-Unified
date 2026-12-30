@@ -26,7 +26,17 @@
 import { readFileSync, statSync } from 'node:fs'
 import type { APIRequestContext, Browser, Page } from '@playwright/test'
 import { DEMO_PASSWORD } from '../../../packages/contract/src/demo'
-import { apiCreateCustomer, apiCreateJob, apiToken, expect, freshEnglishPage, test, uniq, uniquePhone } from './fixtures'
+import {
+  apiCreateCustomer,
+  apiCreateJob,
+  apiToken,
+  expect,
+  freshEnglishPage,
+  test,
+  uniq,
+  uniquePhone,
+  INSPECTION_CHECK_COUNT,
+} from './fixtures'
 
 const ADVISOR = 'advisor@salisauto.sa'
 const MANAGER = 'manager@salisauto.sa'
@@ -70,8 +80,16 @@ async function serverStage(request: APIRequestContext, token: string, code: stri
   return ((await res.json()) as { stage: string }).stage
 }
 
+/** Polls, because every caller asserts the stage straight after the click that
+ *  causes it. The screen navigates as soon as the transition is *accepted*, so
+ *  a single read can beat the write and see the stage the card is leaving —
+ *  which is how this read saw `repair` on a card that reached `qc`
+ *  milliseconds later. `workshop-full-flow`'s `expectCardAt` never showed this
+ *  because it asserts a screenful of UI before its one read. */
 async function expectStage(request: APIRequestContext, token: string, code: string, stage: string): Promise<void> {
-  expect(await serverStage(request, token, code), `the server stage of ${code}`).toBe(stage)
+  await expect
+    .poll(() => serverStage(request, token, code), { message: `the server stage of ${code}` })
+    .toBe(stage)
 }
 
 /** The six-digit code the API logged for this phone after `offset` bytes. */
@@ -98,7 +116,15 @@ async function smsCodeFromApiLog(logPath: string, offset: number, phone: string)
 
 test.describe('Live API — journey.full: one car, the whole journey', () => {
   test('check-in to gate pass through every stage screen', async ({ page, browser, baseURL }, testInfo) => {
-    test.setTimeout(8 * 60_000)
+    /* The whole journey, end to end: check-in, inspection, estimate, repair,
+     * QC, delivery and the invoice, with a sign-in per role and a server
+     * round trip for each stage change. It makes two hundred-odd requests,
+     * and eight minutes was not enough for it — the run reached the invoice
+     * stage and was cut off there, on CI and on a developer machine alike.
+     * The CI job itself allows twenty-five minutes, so the budget here is
+     * raised to match it: the journey is the point of this lane and a budget
+     * that cuts it off mid-way measures the machine, not the product. */
+    test.setTimeout(20 * 60_000)
     const logPath = process.env.LIVE_API_LOG
     expect(logPath, 'LIVE_API_LOG — the customer’s SMS code is read from the API log').toBeTruthy()
 
@@ -115,12 +141,15 @@ test.describe('Live API — journey.full: one car, the whole journey', () => {
     const customer = await apiCreateCustomer(page.request, advisorToken, { name: customerName, phone })
     const vehicle = await page.request.post('/api/v1/vehicles', {
       headers: { authorization: `Bearer ${advisorToken}` },
-      data: { plate, makeModel: 'Toyota Camry 2024', customerId: customer._id, mileageKm: 48000 },
+      data: { plate, plateOther: true, makeModel: 'Toyota Camry 2024', customerId: customer._id, mileageKm: 48000 },
     })
     expect(vehicle.status(), `setup vehicle: ${await vehicle.text()}`).toBe(201)
     const job = await apiCreateJob(page.request, advisorToken, {
       customerName,
       vehicleLabel,
+      /* Linked, not just named: the customer approves with a one-time code
+       * sent to the phone on their `customers` row (P1-2). */
+      customerId: customer._id,
     })
     const code = job.id
 
@@ -138,21 +167,24 @@ test.describe('Live API — journey.full: one car, the whole journey', () => {
       await frontdesk.goto(`/workshop-check-in?id=${encodeURIComponent(code)}`)
       await frontdesk.locator('#odometer').fill('48213')
       await frontdesk.getByRole('radio', { name: '1/2' }).click()
+      await frontdesk.getByLabel('Reported Issues').fill('Grinding when braking')
       await frontdesk.getByRole('button', { name: 'Complete Check-In' }).click()
       await expect(frontdesk).toHaveURL(/\/workshop-inspection\?id=/)
       await expectStage(frontdesk.request, managerToken, code, 'inspection')
 
-      /* ---- Advisor: the inspection, all checks passing. */
+      /* ---- Advisor: the inspection, all checks OK. */
       const advisor = await as(ADVISOR)
       await advisor.goto(`/workshop-inspection?id=${encodeURIComponent(code)}`)
       const groups = advisor.getByRole('radiogroup')
-      await expect(groups).toHaveCount(22)
-      for (let index = 0; index < 22; index += 1) {
-        const pass = groups.nth(index).getByRole('radio', { name: 'Pass', exact: true })
+      await expect(groups).toHaveCount(INSPECTION_CHECK_COUNT)
+      for (let index = 0; index < INSPECTION_CHECK_COUNT; index += 1) {
+        const pass = groups.nth(index).getByRole('radio', { name: 'OK', exact: true })
         if ((await pass.getAttribute('aria-checked')) !== 'true') await pass.click()
       }
-      await expect(advisor.getByText('22/22 checks recorded')).toBeVisible()
-      await advisor.getByRole('button', { name: 'Submit Inspection' }).click()
+      await expect(
+        advisor.getByText(`${INSPECTION_CHECK_COUNT}/${INSPECTION_CHECK_COUNT} checks recorded`),
+      ).toBeVisible()
+      await advisor.getByRole('button', { name: 'Build estimate' }).click()
       await expect(advisor).toHaveURL(/\/workshop-estimate\?id=/)
       await expectStage(advisor.request, managerToken, code, 'estimate')
 
@@ -160,8 +192,6 @@ test.describe('Live API — journey.full: one car, the whole journey', () => {
        *      line editor prices the whole job — a labour line typed, a part
        *      picked from inventory with name, price and stock (P1-1). The
        *      server re-prices: 400 + 150 + 310 = 860 SAR + 15% VAT = 989.00. */
-      await advisor.getByRole('button', { name: 'Open the estimate' }).click()
-      await expect(advisor).toHaveURL(/\/workshop-estimate\?id=/)
       await advisor.getByRole('textbox', { name: 'Description' }).fill('Brake pads')
       await advisor.getByRole('combobox', { name: 'Type' }).selectOption('part')
       await advisor.getByRole('textbox', { name: 'Quantity' }).fill('1')
@@ -176,7 +206,7 @@ test.describe('Live API — journey.full: one car, the whole journey', () => {
       await advisor.getByLabel('Rate (SAR)').nth(0).fill('150')
 
       await advisor.getByRole('button', { name: 'Add part line' }).click()
-      const partSelect = advisor.getByLabel('From inventory').first()
+      const partSelect = advisor.getByLabel('From inventory').last()
       const stockedPart = partSelect.locator('option', { hasText: 'Brake Pads (Front)' })
       await expect(stockedPart).toHaveCount(1)
       await partSelect.selectOption((await stockedPart.getAttribute('value'))!)
@@ -186,7 +216,7 @@ test.describe('Live API — journey.full: one car, the whole journey', () => {
 
       /* ---- Sent to the customer: issuing the approval link marks the
        *      estimate sent (SAL-11), and the link is one screen away. */
-      await advisor.getByRole('combobox', { name: 'Send by' }).selectOption('sms')
+      await advisor.getByRole('radio', { name: 'SMS' }).click()
       await advisor.getByRole('button', { name: 'Send approval link' }).click()
       const linkField = advisor.getByRole('textbox', { name: 'Approval link' })
       await expect(linkField).toHaveValue(/token=/)
@@ -204,8 +234,17 @@ test.describe('Live API — journey.full: one car, the whole journey', () => {
       await expect(advisor.getByRole('textbox', { name: 'One-time code' })).toBeVisible()
       const smsCode = await smsCodeFromApiLog(logPath!, logOffset, phone)
       await advisor.getByRole('textbox', { name: 'One-time code' }).fill(smsCode)
-      await advisor.getByRole('button', { name: 'Verify and sign' }).click()
-      await expect(advisor.getByText('Verified', { exact: true })).toBeVisible()
+      await advisor.getByRole('button', { name: 'Verify code' }).click()
+      /* The proven code signs nothing by itself (CustomerApproval.tsx, the
+       * `otp.kind === 'codeVerified'` branch): the customer now captures a
+       * signature — typed here, with the consent tick — and approves. */
+      await expect(advisor.getByText('Code confirmed. Add your signature, then approve.')).toBeVisible()
+      await advisor.getByRole('tab', { name: 'Type' }).click()
+      await advisor.getByRole('textbox', { name: 'Full name' }).fill(customerName)
+      await advisor.getByLabel('I confirm my typed name is my legally binding signature.').check()
+      await advisor.getByRole('button', { name: 'Approve and sign' }).click()
+      /* The signed state reads «Signed and authorised» — not «Verified». */
+      await expect(advisor.getByText('Signed and authorised')).toBeVisible()
 
       /* ---- Manager: the shop's approval; the card moves to repair by itself. */
       const manager = await as(MANAGER)
@@ -236,15 +275,13 @@ test.describe('Live API — journey.full: one car, the whole journey', () => {
       await technician.getByRole('button', { name: 'Mark Repair Complete' }).click()
       await expectStage(manager.request, managerToken, code, 'qc')
 
-      /* ---- QC: the six items, by the QC inspector. */
+      /* ---- QC: the seven points, by the QC inspector. */
       const qc = await as(QC)
       await qc.goto(`/workshop-qc?id=${encodeURIComponent(code)}`)
-      for (const check of ['Repair Verified', 'Fluids Topped', 'Test Drive', 'Cleaned', 'Final Inspection', 'Documents Ready']) {
-        const ok = qc.getByRole('radiogroup', { name: check, exact: true }).getByRole('radio', { name: /^OK\b/ })
-        await ok.click()
-        await expect(ok).toHaveAttribute('aria-checked', 'true')
+      for (const check of ['All repair items verified', 'Fluids topped up', 'Road test passed', 'No warning lights on dash', 'Service reminder reset', 'Vehicle cleaned inside & out', 'Old parts bagged for customer']) {
+        await qc.getByRole('checkbox', { name: check, exact: true }).check()
       }
-      await expect(qc.getByText('6/6', { exact: true })).toBeVisible()
+      await expect(qc.getByText('7 / 7', { exact: true })).toBeVisible()
       await qc.getByRole('button', { name: 'Approve QC' }).click()
       await expectStage(qc.request, managerToken, code, 'delivery')
 
@@ -268,9 +305,12 @@ test.describe('Live API — journey.full: one car, the whole journey', () => {
         headers: { authorization: `Bearer ${managerToken}` },
       })
       expect(invoiceRes.status(), `read invoice ${invoiceCode}`).toBe(200)
-      const invoice = (await invoiceRes.json()) as { totalHalalas: number; status: string }
+      const invoice = (await invoiceRes.json()) as { totalHalalas: number; status: string; estimateId: string | null }
+      expect(invoice.estimateId, 'the invoice names the estimate it bills').toBeTruthy()
       expect(invoice.totalHalalas).toBe(98_900)
-      expect(invoice.status).toBe('issued')
+      /* Issuing moves a simplified (customer) invoice from draft to `unpaid`;
+       * the contract has no `issued` invoice status. */
+      expect(invoice.status).toBe('unpaid')
 
       /* ---- Payment, in full, at the invoice's own desk. */
       await accountant.getByRole('button', { name: 'Record payment' }).click()
@@ -283,6 +323,9 @@ test.describe('Live API — journey.full: one car, the whole journey', () => {
       /* ---- Paid in full: the gate pass (D-221 held it until now). */
       const advisorAgain = advisor
       await advisorAgain.goto(`/workshop-delivery?id=${encodeURIComponent(code)}`)
+      /* Billed through `/invoice-create`, so the desk has nothing left to raise. */
+      await expect(advisorAgain.getByText('Every invoice on this job card is settled.')).toBeVisible()
+      await expect(advisorAgain.getByText('The invoice is still to be raised or issued.')).toHaveCount(0)
       await advisorAgain.getByRole('button', { name: 'Issue Gate Pass' }).click()
       await expect(advisorAgain.getByRole('status').filter({ hasText: 'Gate pass issued' })).toBeVisible()
       await expect(advisorAgain.getByText('Show this code to the guard at the gate.')).toBeVisible()

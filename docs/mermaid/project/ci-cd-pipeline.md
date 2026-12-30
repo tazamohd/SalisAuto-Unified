@@ -1,6 +1,6 @@
 # CI/CD Pipeline
 
-Two of the GitHub Actions workflows in `.github/workflows/`: continuous integration (`ci.yml`, whose last job posts the PR test-report comment) and GitHub Pages deployment (`deploy-pages.yml`).
+One of the GitHub Actions workflows in `.github/workflows/`: continuous integration (`ci.yml`, whose last job posts the PR test-report comment).
 
 ```mermaid
 flowchart TB
@@ -29,15 +29,6 @@ flowchart TB
     B6 --> B7["Design tokens & brand palette\n(check-tokens)"]
     B7 --> B8["Upload gap report artifact"]
 
-    MAIN["push to main\nor workflow_dispatch"] --> DEPLOY
-
-    subgraph DEPLOY["Deploy to GitHub Pages (deploy-pages.yml) — concurrency group: pages"]
-        DBUILD["build\nnpm ci, npm run build\nVITE_BASE_PATH=/{repo}/"]
-        UPLOAD["Upload Pages artifact\n(app/dist)"]
-        PDEPLOY["deploy\nactions/deploy-pages@v4"]
-        DBUILD --> UPLOAD --> PDEPLOY
-    end
-
     CI -->|"pull_request to main,\nafter every CI job finishes"| REPORT
 
     subgraph REPORT["PR Test Report (report job in ci.yml, needs: every job)"]
@@ -65,5 +56,4 @@ flowchart TB
 ## Notes
 
 - The CI pipeline deliberately **omits suites that don't exist yet** (unit, component, API, mobile, RTL, a11y-full, visual, golden-full) rather than stubbing them green — see the header comment in `ci.yml`.
-- `deploy-pages.yml` triggers only on push to `main` or manual dispatch, builds with `VITE_BASE_PATH` set to the repo name, and deploys via `actions/deploy-pages@v4`; the `pages` concurrency group with `cancel-in-progress: true` means a new push cancels any in-flight deployment.
 - The `report` job in `ci.yml` ("Collect & Post Results") re-runs nothing: it starts after every other job has finished, reads the head commit's check runs and commit statuses, and posts a single consolidated comment on the PR, updating it in place on re-runs. It replaced `pr-report.yml`, which polled for 40 minutes from the PR event and went red whenever the server suite outran it.

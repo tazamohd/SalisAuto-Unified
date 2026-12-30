@@ -8,10 +8,10 @@
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import * as T from '../../app/src/data/generated/tables'
-import { TRAINING_COURSE_FIXTURE, WAREHOUSE_ZONE_FIXTURE } from '../../app/src/data/repository'
+import { TECHNICIAN_FIXTURE, TRAINING_COURSE_FIXTURE, WAREHOUSE_ZONE_FIXTURE } from '../../app/src/data/repository/mock'
 import { SEED_COHERENCE_EXTRAS } from '../scripts/seed'
 import { COLLECTIONS } from '../src/registry'
-import { WORKSHOP_OPS_COLLECTIONS } from '../src/registry-workshop-ops'
+import { WORKSHOP_OPS_COLLECTIONS } from '../src/registry/domains/workshop-ops'
 import { startHarness, type Harness } from './harness'
 
 /** Repository key → the fixture that key serves today. */
@@ -28,6 +28,9 @@ const FIXTURES: Record<string, readonly unknown[]> = {
    *  own bespoke route against a job card and spent once at the gate, so the
    *  collection serves an empty set until a car is released. */
   gatePasses: [],
+  /** No design fixture — a signature on arrival is new (0199) and is written
+   *  only with the check-in it belongs to. */
+  arrivalSignoffs: [],
   /** No design fixture — the fuel log is new (MM-04) and a fill is a receipt:
    *  rows are born from the bespoke import/create writer the schema reserves
    *  for `routes/fuel-logs.ts`, never seeded, so the collection serves an
@@ -44,7 +47,13 @@ const FIXTURES: Record<string, readonly unknown[]> = {
    *  an empty set until a counter books one that repeats. */
   appointmentSeries: [],
   estimates: T.ESTIMATES,
-  customers: T.CUSTOMERS,
+  /** Without `last`, the design's words ("2 weeks ago"): the API sends the date
+   *  of the last job card instead (0221), pinned in tests/customer-activity.test.ts.
+   *  `vehicles` is likewise the cars the seed holds, not the design's figure. */
+  customers: T.CUSTOMERS.map(({ last: _words, ...customer }) => ({
+    ...customer,
+    vehicles: T.VEHICLES.filter((vehicle) => vehicle.owner === customer.name).length,
+  })),
   fleets: T.FLEETS,
   parts: T.PARTS,
   /** Warehouse zones (BLK-004) are the one new table with a real app-side
@@ -66,8 +75,13 @@ const FIXTURES: Record<string, readonly unknown[]> = {
    *  `employees` fixture is empty by design, so every seeded enrolment is a
    *  declared coherence extra. */
   trainingEnrolments: [],
-  technicians: T.TECHS,
+  /* The design's four, the people its appointment board also names, and a
+   * workload counted from the job cards rather than typed (LIVE-D07). */
+  technicians: TECHNICIAN_FIXTURE,
   services: T.SERVICES,
+  /** The same eight whole (0204). The design gives them no time or price, and
+   *  the seed makes none up. */
+  serviceCatalog: T.SERVICES.map(([icon, label]) => ({ icon, label, labelAr: null, durationMins: null, priceHalalas: null })),
   leads: T.LEADS,
   opportunities: T.OPPORTUNITIES,
   campaigns: T.CAMPAIGNS,
@@ -504,6 +518,9 @@ describe('the seeded API serves exactly what the fixtures serve', () => {
        * `_id`/`_version` are exercised on real written rows in
        * tests/drivers.test.ts and tests/gate-pass.test.ts. */
       if (def.key === 'drivers' || def.key === 'gatePasses') continue
+      /* arrivalSignoffs: exercised on written rows in
+       * tests/workshop-check-in-signature.test.ts. */
+      if (def.key === 'arrivalSignoffs') continue
       /* appointmentSeries starts empty for the same reason: a series is born
        * from `POST /appointment-series` (MM-10), and the bookings it makes are
        * ordinary appointment rows. Exercised end to end in

@@ -108,7 +108,7 @@ describe('payments', () => {
   })
 })
 
-describe('approval ceilings', () => {
+describe('approval ceilings — checkApprovalCeiling', () => {
   it('lets a manager approve exactly SAR 50,000 and not a halala more', () => {
     expect(checkApprovalCeiling('manager', 5_000_000).allowed).toBe(true)
     expect(checkApprovalCeiling('manager', 5_000_001).allowed).toBe(false)

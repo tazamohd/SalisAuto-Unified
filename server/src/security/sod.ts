@@ -68,12 +68,28 @@ function movementType(fact: AuditFact): string | undefined {
 const SIGNATURES: readonly Signature[] = [
   /* Repair / QC. Two rows evidence the repair: moving the job *into* repair,
    * and moving it out of repair towards QC. Either is a claim to have done the
-   * work, and both are the person the quality gate must not be. */
+   * work, and both are the person the quality gate must not be.
+   *
+   * One edge into repair is not such a claim: `qc -> repair` is the gate
+   * *rejecting* the work. The inspector who sends a car back has not touched
+   * it, and reading that row as a repair claim would brand them the repairer
+   * and then refuse them the pass when the car came back fixed - locking the
+   * one person who knows what was wrong out of checking it, permanently, for
+   * that card. The edge was always reachable by a holder of `jobcards:e` (a
+   * manager returning a car hit exactly this), and it is now the qc role's
+   * normal path, so the imprecision is no longer survivable. Rejecting work
+   * you did is not the conflict this table is for; approving it is, and
+   * `repair -> qc` still carries that. */
   {
     activity: 'Perform repair',
     entity: 'job_card',
     action: 'transition',
-    when: (fact) => stage(fact.after, 'stage') === 'repair' || stage(fact.before, 'stage') === 'repair',
+    when: (fact) => {
+      const before = stage(fact.before, 'stage')
+      const after = stage(fact.after, 'stage')
+      if (before === 'qc' && after === 'repair') return false
+      return after === 'repair' || before === 'repair'
+    },
   },
   {
     activity: 'Pass quality check',
@@ -128,7 +144,7 @@ export const UNOBSERVABLE: Readonly<Record<string, string>> = {
   'Post journal entry': 'journal entries are created through the generic collection route, which records `create` on `journal_entry`; the *posting* step has no route yet',
   'Approve journal entry': 'no journal approval route exists yet',
   'Create employee': 'HR has no server-side entity yet',
-  'Approve payroll run': 'payroll has no route yet',
+  'Approve payroll run': 'posting a run records `post` on `payroll_run` and refuses its preparers itself (an owner with nobody else to post it excepted), but the counterpart "Create employee" has no signature',
 }
 
 export function isObservable(activity: string): boolean {
@@ -220,6 +236,35 @@ export interface SodCheck {
   userAgent?: string
 }
 
+const ACTIVITY_AR: Readonly<Record<string, string>> = {
+  'Perform repair': 'تنفيذ الإصلاح',
+  'Pass quality check': 'اعتماد فحص الجودة',
+  'Issue stock': 'صرف المخزون',
+  'Adjust stock count': 'تعديل كمية المخزون',
+  'Raise purchase order': 'إنشاء أمر الشراء',
+  'Approve purchase order': 'اعتماد أمر الشراء',
+}
+
+const ENTITY_AR: Readonly<Record<string, string>> = {
+  job_card: 'بطاقة العمل',
+  part: 'القطعة',
+  purchase_order: 'أمر الشراء',
+}
+
+/** Why the same person may not do both, in both languages. */
+export function sodRefusal(activity: string, entity: string): { en: string; ar: string } {
+  const counterpart = sodCounterpart(activity) ?? ''
+  const ar = (name: string) => ACTIVITY_AR[name] ?? name
+  return {
+    en:
+      `Segregation of duties: you performed "${counterpart}" on this ${entity.replace('_', ' ')}, ` +
+      `so you may not also "${activity}". Someone else must.`,
+    ar:
+      `فصل المهام: سبق أن قمت بـ«${ar(counterpart)}» في السجل نفسه (${ENTITY_AR[entity] ?? entity})، ` +
+      `لذا لا يمكنك القيام بـ«${ar(activity)}» أيضًا. يجب أن يقوم بذلك شخص آخر.`,
+  }
+}
+
 /** Throws if `principal` performing `check.activity` on this record would put
  *  both sides of a declared pair in one pair of hands.
  *
@@ -238,11 +283,6 @@ export async function requireSodClear(
   const rule = sodViolation(check.activity, principal.userId, history)
   if (!rule) return
 
-  const counterpart = sodCounterpart(check.activity)
-  const message =
-    `Segregation of duties: you performed "${counterpart}" on this ${check.entity.replace('_', ' ')}, ` +
-    `so you may not also "${check.activity}". Someone else must.`
-
   await withTenant(db, principal, async (audit) => {
     await writeAudit(audit, {
       actor: principal,
@@ -257,5 +297,6 @@ export async function requireSodClear(
     })
   })
 
-  throw forbidden(message)
+  const refusal = sodRefusal(check.activity, check.entity)
+  throw forbidden(refusal)
 }

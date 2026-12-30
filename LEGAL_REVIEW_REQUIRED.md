@@ -81,7 +81,7 @@ category the platform will need, with no vendor chosen.
 | # | Party | What it does for SALIS AUTO | Personal data involved | Evidence in this repository | Status | Region known? |
 |---|---|---|---|---|---|---|
 | SP-01 | **Vercel Inc.** | Hosts and serves the web app (`app/`) and the 2030 landing page (project `sl-cl-ne`, auto-deploys from `main`) | Visitor IP addresses, user agents and request logs; everything a signed-in user's browser sends passes through its edge | `vercel.json`, `app/vercel.json`, comment in `.github/workflows/deploy-hostinger.yml` | IN USE | No. Edge is global; no function region is pinned |
-| SP-02 | **GitHub, Inc. (Microsoft)** | Source hosting, GitHub Actions CI, and GitHub Pages (`deploy-pages.yml` publishes `app/dist`) | Pages visitor logs. The repository itself held a production-shaped dump with 370 users' password hashes, phones and addresses (`audits/slsdb.sql`, DEF-001) | `.github/workflows/*.yml`; `audits/slsdb.sql` (still present on `main`; removed from the tip only in #50) | IN USE + HELD DATA | No (US-hosted by default) |
+| SP-02 | **GitHub, Inc. (Microsoft)** | Source hosting and GitHub Actions CI. The GitHub Pages deploy was removed on 2026-12-24 | Visitor logs from the earlier Pages mirror, if GitHub still holds any. The repository itself held a production-shaped dump with 370 users' password hashes, phones and addresses (`audits/slsdb.sql`, DEF-001) | `.github/workflows/*.yml`; `audits/slsdb.sql` (still present on `main`; removed from the tip only in #50) | IN USE + HELD DATA | No (US-hosted by default) |
 | SP-03 | **Hostinger** | Hosts the Salisco company site (`site/`) over FTP | Visitor IP addresses and server logs | `.github/workflows/deploy-hostinger.yml` | IN USE (the deploy currently fails on DNS; the host is still the target) | No |
 | SP-04 | **Google LLC — Google Fonts** | Serves web fonts to every `site/` page | Each visitor's IP address and user agent are sent to Google on page load, before any consent | `<link href="https://fonts.googleapis.com/…">` in `site/*/index.html` | IN USE | No (global) |
 | SP-05 | **Mailbox provider for `salisco.sa`** | Receives demo requests. The form falls back to a `mailto:` draft to `hello@salisco.sa`, because `LEAD_API_BASE` is empty | Name, company, phone and email typed into the demo form | `site/assets/demo-request.js` (`FALLBACK_EMAIL`), `site/request-demo/index.html` | IN USE — the provider is not identified anywhere | No |
@@ -193,3 +193,13 @@ describing what the code does, **not** reviewed by counsel:
   simplified one (`server/src/zatca/ubl.ts`). Counsel should confirm the
   wording of ZATCA's role (a public authority acting under its own mandate,
   not a processor).
+
+## Registry status of the three legal pages (2026-11-29) — pending legal review
+
+The registry rule change recorded in `DECISIONS.md` (R-7, pending owner approval) lets
+`PrivacyPolicy`, `CookiePolicy` and `TermsConditions` reach `PRODUCTION_READY` on the
+registry ladder. That rung is an engineering status — layout, Arabic/RTL, accessibility and
+tests — and **says nothing about the legal text**. All three pages remain **pending legal
+review**: every open item above still applies, and their wording was not changed by that work
+(the only edit was the phone gutter `CookiePolicy.tsx` now shares with the other two). None of
+the three should be treated as legally final until counsel signs off.

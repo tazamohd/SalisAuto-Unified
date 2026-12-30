@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { screen } from '@testing-library/react'
-import { renderScreen } from './helpers/render'
+import { arabic, renderScreen } from './helpers/render'
 import { setViewportWidth } from '@/test-setup'
 import { expectEndpointKept, expectNoDeveloperText } from './helpers/server-gap'
 /* Static named imports so the registry's component-test detector credits this
@@ -38,6 +38,7 @@ const zatca = vi.hoisted(() => ({
   status: null as Record<string, unknown> | null,
   submissions: null as Record<string, unknown> | null,
   forbidSubmissions: false,
+  forbidStatus: false,
 }))
 
 vi.mock('@/data/repository/apis-zatca', async () => {
@@ -46,7 +47,10 @@ vi.mock('@/data/repository/apis-zatca', async () => {
     get zatcaAdminApi() {
       return zatca.status
         ? {
-            status: async () => zatca.status,
+            status: async () => {
+              if (zatca.forbidStatus) throw new RepositoryError('forbidden', 'Forbidden.', { status: 403 })
+              return zatca.status
+            },
             submissions: async () => {
               if (zatca.forbidSubmissions) throw new RepositoryError('forbidden', 'Forbidden.', { status: 403 })
               return zatca.submissions ?? { rows: [] }
@@ -122,6 +126,7 @@ beforeEach(() => {
   zatca.status = null
   zatca.submissions = null
   zatca.forbidSubmissions = false
+  zatca.forbidStatus = false
 })
 
 // ── VATSettings ──────────────────────────────────────────────────────────────
@@ -328,7 +333,7 @@ describe('ZATCASettings', () => {
   it('drops the fabricated status, phase and sync, and offers no write control', async () => {
     flags.live = true
     org.profile = profile()
-    zatca.status = { mode: 'off', configured: false, missing: [], unit: null, queue: {} }
+    zatca.status = { mode: 'off', configured: false, missing: [], unit: null, seller: { name: 'SALIS AUTO Riyadh', vatNumber: RECORDED_VAT, crNumber: '1010999888', problems: [] }, queue: {} }
     const { ZATCASettings } = await import('@/screens/compliance/ZATCASettings')
     renderScreen(ZATCASettings, { role: 'accountant' })
     await screen.findByText(RECORDED_VAT)
@@ -371,6 +376,7 @@ describe('ZATCASettings', () => {
         updatedAt: '2026-10-01T00:00:00.000Z',
         version: 3,
       },
+      seller: { name: 'SALIS AUTO Riyadh', vatNumber: RECORDED_VAT, crNumber: '1010999888', problems: [] },
       queue: { done: 2, pending: 1 },
     }
     zatca.submissions = {
@@ -389,10 +395,129 @@ describe('ZATCASettings', () => {
     expect(document.body.textContent).not.toMatch(/certified|compliant|approved/i)
   })
 
+  it('names the sample VAT and the placeholder CR as stand-ins, in Arabic and on a phone', async () => {
+    flags.live = true
+    org.profile = profile({ vatNumber: '300000000000003', crNumber: '0000000000' })
+    /* The sandbox tolerates both, so onboarding goes on — the page still says
+     * what they are. */
+    zatca.status = {
+      mode: 'sandbox',
+      configured: true,
+      missing: [],
+      unit: null,
+      seller: {
+        name: 'SALIS AUTO Riyadh',
+        vatNumber: '300000000000003',
+        crNumber: '0000000000',
+        problems: ['vat_test_number', 'cr_test_number'],
+      },
+      queue: {},
+    }
+    const notes = [
+      'The recorded VAT registration number is a published sample or demo number, not a real registration.',
+      'The recorded commercial registration number is a placeholder (0000000000), not a real registration.',
+    ]
+    const { ZATCASettings } = await import('@/screens/compliance/ZATCASettings')
+    const { unmount } = renderScreen(ZATCASettings, { role: 'accountant' })
+    for (const note of notes) expect(await screen.findByText(note)).toBeInTheDocument()
+    unmount()
+
+    setViewportWidth(390)
+    try {
+      renderScreen(ZATCASettings, { role: 'accountant', language: 'ar' })
+      for (const note of notes) {
+        expect(arabic(note)).not.toBe(note)
+        expect(await screen.findByText(arabic(note))).toBeInTheDocument()
+      }
+    } finally {
+      setViewportWidth(1440)
+    }
+  })
+
+  it('warns of documents near or past the limit and of a certificate under thirty days, on a computer and an Arabic phone', async () => {
+    const inDays = (days: number) => new Date(Date.now() + days * 86_400_000).toISOString()
+    const seller = { name: 'SALIS AUTO Riyadh', vatNumber: RECORDED_VAT, crNumber: '1010999888', problems: [] }
+    const statusWith = (days: number, deadlines: { close: number; passed: number }) => ({
+      mode: 'mock',
+      configured: true,
+      missing: [],
+      unit: {
+        id: 'u1',
+        status: 'active',
+        environment: 'mock',
+        commonName: 'EGS-TEST-7',
+        egsSerialNumber: '1-a|2-b|3-c',
+        invoiceType: '1100',
+        seller: { ...seller, address: { street: 'Olaya St', buildingNumber: '1234', district: 'Olaya', city: 'Riyadh', postalCode: '12211', country: 'SA', additionalNumber: null } },
+        complianceRequestId: 'r1',
+        complianceChecks: null,
+        hasComplianceCsid: true,
+        hasProductionCsid: true,
+        certificate: { issuer: 'x', serialNumber: '1', expiresAt: inDays(days) },
+        createdAt: inDays(-300),
+        updatedAt: inDays(-300),
+        version: 3,
+      },
+      seller,
+      queue: { pending: deadlines.close + deadlines.passed },
+      deadlines,
+    })
+    const CLOSE = 'Documents waiting with under 6 hours left:'
+    const PASSED = 'Documents still waiting past the time limit:'
+    const CERTIFICATE = 'Days until the certificate expires:'
+    /* The warning style is the orange icon beside the words. */
+    const warned = (label: string) => screen.getByText((_, el) => el?.tagName === 'P' && el.textContent!.startsWith(label)).querySelector('.text-salis-orange-ink')
+
+    flags.live = true
+    org.profile = profile()
+    const { ZATCASettings } = await import('@/screens/compliance/ZATCASettings')
+
+    /* Nothing near a limit: no count, and the certificate is a plain line. */
+    zatca.status = statusWith(31, { close: 0, passed: 0 })
+    const calm = renderScreen(ZATCASettings, { role: 'owner' })
+    await screen.findByText(CERTIFICATE)
+    expect(warned(CERTIFICATE)).toBeNull()
+    expect(screen.queryByText(CLOSE)).not.toBeInTheDocument()
+    expect(screen.queryByText(PASSED)).not.toBeInTheDocument()
+    calm.unmount()
+
+    zatca.status = statusWith(29.5, { close: 2, passed: 1 })
+    const desktop = renderScreen(ZATCASettings, { role: 'owner' })
+    await screen.findByText(CERTIFICATE)
+    for (const label of [CERTIFICATE, CLOSE, PASSED]) expect(warned(label)).not.toBeNull()
+    expect(screen.getByText(CLOSE)).toHaveTextContent('2')
+    expect(screen.getByText(PASSED)).toHaveTextContent('1')
+    desktop.unmount()
+
+    setViewportWidth(390)
+    try {
+      renderScreen(ZATCASettings, { role: 'owner', language: 'ar' })
+      await screen.findByText(arabic(CERTIFICATE))
+      for (const label of [CERTIFICATE, CLOSE, PASSED]) {
+        expect(arabic(label)).not.toBe(label)
+        expect(warned(arabic(label))).not.toBeNull()
+      }
+    } finally {
+      setViewportWidth(1440)
+    }
+  })
+
+  it('counts the documents near the limit for an accountant, who may read the queue and not the status', async () => {
+    flags.live = true
+    org.profile = profile()
+    zatca.status = {}
+    zatca.forbidStatus = true
+    zatca.submissions = { rows: [], deadlines: { close: 1, passed: 0 } }
+    const { ZATCASettings } = await import('@/screens/compliance/ZATCASettings')
+    renderScreen(ZATCASettings, { role: 'accountant' })
+    expect(await screen.findByText('Documents waiting with under 6 hours left:')).toHaveTextContent('1')
+    expect(screen.getByText(/needs the admin permission/)).toBeInTheDocument()
+  })
+
   it('live: a branch-scoped refusal of the queue is named, not retried', async () => {
     flags.live = true
     org.profile = profile()
-    zatca.status = { mode: 'sandbox', configured: true, missing: [], unit: null, queue: {} }
+    zatca.status = { mode: 'sandbox', configured: true, missing: [], unit: null, seller: { name: 'SALIS AUTO Riyadh', vatNumber: RECORDED_VAT, crNumber: '1010999888', problems: [] }, queue: {} }
     zatca.forbidSubmissions = true
     const { ZATCASettings } = await import('@/screens/compliance/ZATCASettings')
     renderScreen(ZATCASettings, { role: 'accountant' })

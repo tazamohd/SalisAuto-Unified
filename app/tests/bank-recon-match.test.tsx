@@ -58,6 +58,13 @@ vi.mock('@/data/useCollection', async () => {
       error: null,
       refetch: () => undefined,
     }),
+    useWholeCollection: (key: string) => ({
+      data: (rows as Record<string, Record<string, unknown>[]>)[key] ?? [],
+      isLoading: false,
+      isError: false,
+      error: null,
+      refetch: () => undefined,
+    }),
   }
 })
 
@@ -151,6 +158,21 @@ describe('BankReconciliation — finance-flow desktop', () => {
     expect(screen.getByText('Same amount')).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: /^Reconcile$/ }))
     await waitFor(() => expect(api.match).toHaveBeenCalledWith('L1', { kind: 'receipt', id: 'R1' }))
+  })
+
+  it('calls a receipt reconciled only when a statement line is matched to it', async () => {
+    rows.receipts = [
+      receipt({ _id: 'R1', id: 'RCT-1', status: 'cleared' }),
+      receipt({ _id: 'R2', id: 'RCT-2', status: 'cleared' }),
+    ]
+    rows.bankStatements = [line({ matched: true, matchKind: 'receipt', matchedReceiptId: 'R2' })]
+    const { BankReconciliation } = await import('@/screens/finance/BankReconciliation')
+    renderScreen(BankReconciliation, { role: 'accountant' })
+    const table = screen.getByRole('table', { name: /book side/ })
+    const rowOf = (code: string) => within(table).getByText(code).closest('tr') as HTMLElement
+    expect(within(rowOf('RCT-1')).getByText('Received')).toBeInTheDocument()
+    expect(within(rowOf('RCT-2')).getByText('Reconciled')).toBeInTheDocument()
+    expect(within(table).queryByText('Cleared')).toBeNull()
   })
 
   it('sends no book entry when the reader chooses "no receipt"', async () => {

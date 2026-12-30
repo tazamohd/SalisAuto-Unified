@@ -94,14 +94,35 @@ test.describe('TechnicianProfile — board regions', () => {
       // «Yousef Al-Otaibi» is a fixture technician (tables.ts TECHS), opened
       // by the natural key the list links with.
       await expect(page.getByRole('heading', { level: 1 })).toHaveText(say(lang, 'Yousef Al-Otaibi'))
-      await expectNotAvailable(page, lang, 'This week: hours, efficiency and comebacks')
+      // One region for everything read from the server: the week, the daily
+      // hours and the log. The live spec proves them with real records.
+      await expectNotAvailable(page, lang, 'Hours and utilisation')
       await expect(page.getByRole('region', { name: say(lang, 'Key figures') })).toBeVisible()
-      await expect(page.getByRole('group', { name: say(lang, 'Active Jobs') })).toContainText('5')
+      // Counted from the demo job cards: Yousef has one open card, B7E4D9A2.
+      await expect(page.getByRole('group', { name: say(lang, 'Active Jobs') })).toContainText('1')
+      await expect(page.getByRole('group', { name: say(lang, 'Open job cards') })).toContainText('1')
+      await expect(page.locator('main').getByText('B7E4D9A2').first()).toBeVisible()
       await expect(page.locator('main').getByRole('heading', { level: 2, name: say(lang, 'Assigned job cards') }).first()).toBeVisible()
-      await expect(page.locator('main').getByRole('heading', { level: 2, name: say(lang, 'Skills') }).first()).toBeVisible()
-      await expectNotAvailable(page, lang, "Daily hours and today's time log")
+      await expect(page.locator('main').getByRole('heading', { level: 2, name: say(lang, 'Skills and certificates') }).first()).toBeVisible()
       await expectNotAvailable(page, lang, 'Certificates')
+      await expectNotAvailable(page, lang, 'Suggestions')
       await expectNoEndpointText(page)
+    } finally {
+      await context.close()
+    }
+  })
+  test('phone: «Their jobs» sits at the bottom edge and leads to the assigned job cards', async ({ browser }, info) => {
+    const { context, page, lang } = await openAt(browser, info, PHONE, '/technician-management?tech=Yousef%20Al-Otaibi')
+    try {
+      const button = page.getByRole('button', { name: say(lang, 'Their jobs') })
+      await expect(button).toHaveCount(1)
+      const box = (await button.boundingBox())!
+      expect(box.y + box.height).toBeGreaterThan(PHONE.height - 60)
+      expect(box.height).toBeGreaterThanOrEqual(44)
+      await button.click()
+      await expect(page.locator('#tech-jobs')).toBeFocused()
+      await expect(page.locator('#tech-jobs')).toBeInViewport()
+      expect(await overflow(page)).toBeLessThanOrEqual(1)
     } finally {
       await context.close()
     }

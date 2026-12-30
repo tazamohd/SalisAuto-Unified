@@ -59,6 +59,8 @@ vi.mock('@/data/useCollection', async (importOriginal) => {
   return {
     ...actual,
     useCollection: (key: string) => read(key),
+    useWholeCollection: (key: string) => read(key),
+    useRecord: (key: string) => ({ ...read(key), data: read(key).data?.[0] }),
     usePagedCollection: (key: string) => {
       const list = rows[key] ?? []
       return {
@@ -88,6 +90,7 @@ vi.mock('@/providers/SessionProvider', async (importOriginal) => {
 
 /** One real job card, with the server id the live stage screens key on. */
 const JOB = { ...JOBS[0], _id: '01JOB0000000000000000000001' } as unknown as Record<string, unknown>
+const jobRoute = (path: string) => `${path}?id=${encodeURIComponent(String(JOB.id))}`
 
 beforeEach(() => {
   for (const key of Object.keys(rows)) delete rows[key]
@@ -132,7 +135,7 @@ describe('job-backed screens on an empty jobs read', () => {
 
   it('ClientPortalServiceHistory explains the empty history', async () => {
     const { ClientPortalServiceHistory } = await import('@/screens/portals/client/ClientPortalServiceHistory')
-    renderWithProviders(<ClientPortalServiceHistory />, { role: 'owner' })
+    renderWithProviders(<ClientPortalServiceHistory />, { role: 'customer' })
     expect(await screen.findByText('No completed service yet')).toBeInTheDocument()
     expect(screen.getByText('Completed and delivered job cards will appear here.')).toBeInTheDocument()
   })
@@ -180,7 +183,7 @@ describe('workshop stage screens with a job card but empty side reads', () => {
   it('WorkshopCheckIn names the missing customer and vehicle records', async () => {
     rows.jobs = [JOB]
     const { WorkshopCheckIn } = await import('@/screens/workshop/WorkshopCheckIn')
-    renderWithProviders(<WorkshopCheckIn />, { role: 'owner', route: '/workshop-check-in' })
+    renderWithProviders(<WorkshopCheckIn />, { role: 'owner', route: jobRoute('/workshop-check-in') })
     expect(await screen.findByText('Customer not in the register')).toBeInTheDocument()
     expect(screen.getByText('Vehicle not in the register')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: /Complete Check-In/ })).toBeInTheDocument()
@@ -191,7 +194,7 @@ describe('workshop stage screens with a job card but empty side reads', () => {
     rows.customers = [{ _id: 'C1', name: JOB.cust, phone: '0500000000', email: 'a@example.sa', vehicles: 2 }]
     rows.vehicles = [{ _id: 'V1', make: JOB.veh, owner: JOB.cust, plate: 'RUH 1234', status: 'Active', vin: 'VIN0001' }]
     const { WorkshopCheckIn } = await import('@/screens/workshop/WorkshopCheckIn')
-    renderWithProviders(<WorkshopCheckIn />, { role: 'owner', route: '/workshop-check-in' })
+    renderWithProviders(<WorkshopCheckIn />, { role: 'owner', route: jobRoute('/workshop-check-in') })
     expect(await screen.findByText('RUH 1234')).toBeInTheDocument()
     expect(screen.queryByText('Customer not in the register')).toBeNull()
     expect(screen.queryByText('Vehicle not in the register')).toBeNull()
@@ -200,7 +203,7 @@ describe('workshop stage screens with a job card but empty side reads', () => {
   it('WorkshopInspection says no findings are recorded yet', async () => {
     rows.jobs = [JOB]
     const { WorkshopInspection } = await import('@/screens/workshop/WorkshopInspection')
-    renderWithProviders(<WorkshopInspection />, { role: 'owner', route: '/workshop-inspection' })
+    renderWithProviders(<WorkshopInspection />, { role: 'owner', route: jobRoute('/workshop-inspection') })
     expect(await screen.findByText('No findings recorded yet')).toBeInTheDocument()
   })
 
@@ -208,7 +211,7 @@ describe('workshop stage screens with a job card but empty side reads', () => {
     rows.jobs = [JOB]
     pending.add('inspectionFindings')
     const { WorkshopInspection } = await import('@/screens/workshop/WorkshopInspection')
-    renderWithProviders(<WorkshopInspection />, { role: 'owner', route: '/workshop-inspection' })
+    renderWithProviders(<WorkshopInspection />, { role: 'owner', route: jobRoute('/workshop-inspection') })
     expect(await screen.findByText('Loading saved findings...')).toBeInTheDocument()
     expect(screen.queryByText('No findings recorded yet')).toBeNull()
   })
@@ -221,17 +224,17 @@ describe('workshop stage screens with a job card but empty side reads', () => {
     const { WorkshopInspection } = await import('@/screens/workshop/WorkshopInspection')
     renderWithProviders(<WorkshopInspection />, {
       role: 'owner',
-      route: `/workshop-inspection?id=${encodeURIComponent(String(JOB.id))}`,
+      route: jobRoute('/workshop-inspection'),
     })
     expect(await screen.findByText('Loading saved findings...')).toBeInTheDocument()
-    const [firstPass] = screen.getAllByRole('radio', { name: 'Pass' })
+    const [firstPass] = screen.getAllByRole('radio', { name: 'OK' })
     expect(firstPass).toBeDisabled()
   })
 
   it('WorkshopSignature says no invoice is raised for the job', async () => {
     rows.jobs = [JOB]
     const { WorkshopSignature } = await import('@/screens/workshop/WorkshopSignature')
-    renderWithProviders(<WorkshopSignature />, { role: 'owner', route: '/workshop-signature' })
+    renderWithProviders(<WorkshopSignature />, { role: 'owner', route: jobRoute('/workshop-signature') })
     expect(await screen.findByText('No invoice raised for this job yet')).toBeInTheDocument()
   })
 })
@@ -277,7 +280,7 @@ describe('in Arabic', () => {
   it('renders the empty state’s title and description translated, with no English left', async () => {
     rows.jobs = [JOB]
     const { WorkshopCheckIn } = await import('@/screens/workshop/WorkshopCheckIn')
-    renderWithProviders(<WorkshopCheckIn />, { role: 'owner', route: '/workshop-check-in', language: 'ar' })
+    renderWithProviders(<WorkshopCheckIn />, { role: 'owner', route: jobRoute('/workshop-check-in'), language: 'ar' })
     const title = 'Customer not in the register'
     const description =
       'No customer record matches this job card, so contact details cannot be shown. Check-in can still go ahead.'
