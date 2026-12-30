@@ -100,22 +100,42 @@ Each wave: reviewer ─> fix loop (max 2) ─> tester ─> lead integrates.
 | ID | Task | Owner | Model | Depends | Status |
 |---|---|---|---|---|---|
 | S0 | Scout: resolve every *(verify)* above; mockup → states/copy checklists (15 screens) | scout | haiku | — | done |
-| C1 | Contracts + migrations 0171–0179 | core-architect | opus | S0 | done (0171) |
+| C1 | Contracts + migrations (renumbered to 0228–0237 after merging main) | core-architect | opus | S0 | done (0228_job_core) |
 | C2 | Job-card core services + routes | core-architect | opus | C1 | done, reviewed (retail keeps today's QC; fleet/insurance need 6/6) |
 | U1 | Token gap-fill, unified RTL sidebar, kit additions | ui-builder | sonnet | — | done, reviewed |
-| C3 | Billing: B2B/B2C issue, ZATCA status, credit notes, allocation, exposure, short-pay | core-architect | opus | C1 | done (0173), reviewed |
-| C4 | Parts server: RFQ, quotes, GRN, 3-way match, returns | core-architect | opus | C1 | done (0172, 0174), reviewed |
-| U2 | Parts screens P1–P3 | ui-builder | sonnet | C2, C4, U1 | done, reviewed; screenshot fix loop 2 running |
+| C3 | Billing: B2B/B2C issue, ZATCA status, credit notes, allocation, exposure, short-pay | core-architect | opus | C1 | done (0230_billing_core), reviewed |
+| C4 | Parts server: RFQ, quotes, GRN, 3-way match, returns | core-architect | opus | C1 | done (0229, 0231), reviewed |
+| U2 | Parts screens P1–P3 | ui-builder | sonnet | C2, C4, U1 | done, reviewed |
 | T1 | Core tests (mockup totals as fixtures, every §11 state) | tester | sonnet | C2 | done; full run equals main baseline by name (server 11, app 7) |
-| C5 / C6 | Fleet / Insurance payer strategies + routes | core-architect | opus | C3 | done (0175–0184), reviewed |
+| C5 / C6 | Fleet / Insurance payer strategies + routes | core-architect | opus | C3 | done (0232–0237), reviewed |
 | U3 / U4 | Fleet screens / Insurance screens (separate worktrees) | ui-builder ×2 | sonnet | C5 / C6 | done, merged, reviewed |
 | T2–T4 | Module tests + screenshots at 1440 and 390 | tester | sonnet | per wave | T2 done (Wave 2 gap tests, 12 screenshots in docs/screenshots/wave2-parts); T3 done (live run, 18 gap tests, screenshots in docs/screenshots/wave3-fleet and wave3-insurance; server 11 and app 7 failures = main baseline) |
 | R1–R3 | Wave review vs HANDOFF §4–7 + tokens → PASS or defects `file:line` | reviewer | opus | per wave | R1, R2, R3 done — all PASS after fix loops |
+| A1 | Acceptance pass across the three modules | reviewer + tester | opus / sonnet | W3 | done |
+| X1 | Access fixes: `requireStaff`, `requireInsuranceFile`, registry `alsoRequires`; roles `fleet_manager`, `insurer_assessor`; modules `portalfleet`, `portalinsurer` | core-architect + ui-builder | opus / sonnet | A1 | done, reviewed |
+| X2 | PR review findings (returned parts, payer-decided gates, three-way match, resubmission after a return) | core-architect | opus | A1 | done; the resubmission fix passed the server suite but has not been re-checked by reviewer |
+| M1 | Merge main (four times; migrations renumbered once, generated registries and docs regenerated each time) | lead | — | — | done |
+| CI | Bundle size, registry drift, smoke expectations for the 15 new routes, Arabic labels for the two portal modules, 2030 site figures (43 modules, 16 roles, five portals) | lead + ui-builder | — | M1 | all 21 repository checks green on `a8608e24`; site-copy follow-up pushed after it |
+
+### Status (2026-12-30)
+
+All three waves are merged into the branch, reviewed and tested. PR tazamohd/SalisAuto-Unified#325 is open, conflict-free and waiting on an approving review. Nothing is in progress.
+
+### Open items for the owner
+
+1. Advisors no longer see claim rows in the approvals queue (they keep insurance access only on job-card claim screens; settlement is garage finance).
+2. The fleet / insurance release gate treats a payer-decided estimate version as approved and signed.
+3. Tenants with custom permission matrices need `accounting` granted to whoever records insurance collections.
+4. Fleet check-in has no odometer override; check-in photo upload is admin-gated; parts requests have no "save as draft".
+5. Not built, by decision or lack of a provider: finance override of release without the pickup code, supplement reminders, statement PDF and receipt upload. Lock threshold stays at 5.
+6. 2030 site pricing table still lists customer / technician / supplier portals per plan; which plan includes the fleet and insurer portals is not decided.
+7. One PR review thread (retail QC setting) is left open for a human; judged not a defect.
+8. Smoke checks run without an API, so for the 15 new routes they prove route, role and the "needs the server" notice, not the screen's content.
 
 ## 5. Verification
 
 Per AGENTS.md, each wave ends with: `app/`: `npm run gates && npm run typecheck && npm test`; `server/` and `packages/contract/`: `npm run typecheck && npm test`.
-Environment facts checked now: `node_modules` is **not installed** in any of the three packages; `psql` 16 and docker binaries exist but `DATABASE_URL` is unset. Wave 1 starts by installing deps and bringing up a local Postgres; if that fails, server tests are reported as not run.
+Latest results: CI on `a8608e24` passed all 21 repository checks (app tests, server unit tests against Postgres, contract, gates, docs, accessibility, golden paths, live end-to-end, smoke and language audits). The RTL layout and tablet sweeps are skipped on pull requests.
 
 ## 6. Where the brief and the repo disagree (repo rules win unless the owner says otherwise)
 

@@ -11,7 +11,7 @@
     {
       name: 'Workshop', forWho: 'One site', price: 1450, feature: false,
       note: 'Up to 6 bays · 15 seats',
-      has: ['All thirteen subsystems', 'All fourteen roles, 15 seats',
+      has: ['All thirteen subsystems', 'All sixteen roles, 15 seats',
             'Customer and technician portals', 'ZATCA Phase 2 e-invoicing',
             'OBD reads at check-in', 'Stock with minimums and reorder points'],
       off: ['Group stock visibility', 'Service vans on the diary', 'Data inside your own boundary']
@@ -19,7 +19,7 @@
     {
       name: 'Group', forWho: 'Several branches', price: 4900, feature: true,
       note: 'Up to 9 bays per site, 6 sites · 70 seats',
-      has: ['Everything in Workshop', 'All fourteen roles, 70 seats',
+      has: ['Everything in Workshop', 'All sixteen roles, 70 seats',
             'Supplier portal as well', 'One stock view across every branch',
             'Service vans scheduled off the same diary', 'Forecast-led ordering',
             'Group reporting across sites'],
@@ -44,7 +44,7 @@
     ['Where the data lives', 'With us', 'With us', 'Your boundary'],
     ['— What ships today —', null, null, null],
     ['Thirteen subsystems, 43 modules', 'All', 'All', 'All'],
-    ['Fourteen roles, enforced per write', 'All', 'All', 'All'],
+    ['Sixteen roles, enforced per write', 'All', 'All', 'All'],
     ['ZATCA Phase 2 e-invoicing', 'Yes', 'Yes', 'Yes'],
     ['Arabic and English, RTL throughout', 'Yes', 'Yes', 'Yes'],
     ['Audit row per change', 'Yes', 'Yes', 'Yes'],

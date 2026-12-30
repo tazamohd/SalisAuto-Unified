@@ -178,8 +178,8 @@
         '</ul></div>' +
         '<div><h5>مبني على</h5><ul>' +
           '<li><a href="' + sysRef + '">ثلاثة عشر نظامًا فرعيًا</a></li>' +
-          '<li><a href="' + sysRef + '#roles">أربعة عشر دورًا</a></li>' +
-          '<li><a href="' + gridRef + '#portals">ثلاث بوابات</a></li>' +
+          '<li><a href="' + sysRef + '#roles">ستة عشر دورًا</a></li>' +
+          '<li><a href="' + gridRef + '#portals">خمس بوابات</a></li>' +
           '<li><a href="' + idxRef + '#chrono">٢٠٢٦ ← ٢٠٣٠</a></li>' +
         '</ul></div>' +
         '<div><h5>لمن سلس</h5><ul>' +
@@ -214,8 +214,8 @@
         '</ul></div>' +
         '<div><h5>Built on</h5><ul>' +
           '<li><a href="system.html">Thirteen subsystems</a></li>' +
-          '<li><a href="system.html#roles">Fourteen roles</a></li>' +
-          '<li><a href="grid.html#portals">Three portals</a></li>' +
+          '<li><a href="system.html#roles">Sixteen roles</a></li>' +
+          '<li><a href="grid.html#portals">Five portals</a></li>' +
           '<li><a href="index.html#chrono">2026 → 2030</a></li>' +
         '</ul></div>' +
         '<div><h5>Who it\u2019s for</h5><ul>' +

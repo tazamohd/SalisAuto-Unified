@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════════════════════════════
-   The Network page — the sourcing canvas, the three portals, and two
+   The Network page — the sourcing canvas, the five portals, and two
    generated feeds (orders and the store floor).
    ═══════════════════════════════════════════════════════════════════════ */
 (function () {
@@ -152,7 +152,7 @@
     else raf = requestAnimationFrame(frame);
   }
 
-  /* ── Three doors ─────────────────────────────────────────────────── */
+  /* ── Five doors ─────────────────────────────────────────────────── */
   var PORTALS = [
     { name: 'The customer door', then: 'Customer app',
       body: 'One car&rsquo;s life. Bookings, the estimate waiting for a signature, the service history ' +
@@ -168,7 +168,13 @@
       body: 'Stock in, orders out. A supplier sees the orders placed with it and the availability it ' +
             'publishes back — and nothing at all about the supplier beside it.',
       sees: ['Its own orders only', 'Its own catalogue and prices', 'Delivery state',
-             'No customer data, ever'] }
+             'No customer data, ever'] },
+    { name: 'The fleet door', then: 'Fleet manager portal',
+      body: 'A company’s vehicles in the workshop, in one place. The fleet manager answers the estimates, follows the monthly statement and asks for service — for their own account and no other.',
+      sees: ['Its own fleet account only', 'Estimates, to approve or decline line by line', 'An auto-approval limit it sets; extra work always asks again', 'The monthly statement'] },
+    { name: 'The insurer door', then: 'Insurer portal',
+      body: 'The claims waiting on an assessor’s answer, each with its estimate lines and photos. Approve a line, part of it or none of it — and see the supplementary estimate when the repair turns up more.',
+      sees: ['Its own claims only', 'Approve, part-approve or decline each line', 'Supplementary estimates for extra work', 'Nothing about other insurers or the garage’s margins'] }
   ];
 
   function portals() {
