@@ -10,7 +10,7 @@
 
 **Status:** GENERATED · **Source of truth:** `server/src/db/schema/` · **Sources as of:** 2026-12-29
 
-Every column of every table, 5660 in total.
+Every column of every table, 5695 in total.
 
 ## `organizations`
 
@@ -6089,6 +6089,71 @@ A dated sitting of a course. `branch_id` is the course's branch, NULL for an org
 | `spent_halalas` | bigint | NOT NULL | — | 0 | money — integer halalas |
 | `last_dispatched_at` | timestamptz | nullable | — | — | — |
 | `last_dispatch_mock` | boolean | nullable | — | — | — |
+| `audience` | jsonb | nullable | — | — | — |
+| `message` | text | nullable | — | — | — |
+| `scheduled_at` | timestamptz | nullable | — | — | — |
+| `failure` | varchar(24) | nullable | — | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `campaigns_org_id_key` | yes | orgId, id |
+| `campaigns_scheduled_idx` | no | orgId, scheduledAt |
+
+## `campaign_messages`
+
+One message of a campaign to one customer (0227): what lets a long send stop and go on without writing to anybody twice, and what a later booking is counted against. No number and no text are kept.
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `campaign_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `automation` | varchar(24) | nullable | — | — | — |
+| `customer_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
+| `appointment_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `channel` | varchar(16) | NOT NULL | — | — | — |
+| `status` | varchar(16) | NOT NULL | — | 'waiting' | — |
+| `mock` | boolean | NOT NULL | — | false | — |
+| `sent_at` | timestamptz | nullable | — | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `campaign_messages_once_idx` | yes | orgId, campaignId, customerId |
+| `campaign_messages_booking_idx` | yes | orgId, appointmentId |
+| `campaign_messages_customer_idx` | no | orgId, customerId, sentAt |
+| `campaign_messages_waiting_idx` | no | orgId, id |
+
+## `campaign_settings`
+
+One row per organization (0227): the campaigns that send themselves, all off to begin with, and what the job needs to find its work. The only table the job may read across organizations.
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `service_due_on` | boolean | NOT NULL | — | false | — |
+| `booking_reminder_on` | boolean | NOT NULL | — | false | — |
+| `win_back_on` | boolean | NOT NULL | — | false | — |
+| `last_daily_on` | date | nullable | — | — | — |
+| `next_send_at` | timestamptz | nullable | — | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `campaign_settings_org_idx` | yes | orgId |
 
 ## `segments`
 

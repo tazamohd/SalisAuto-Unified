@@ -31,6 +31,7 @@
       "@contract/rules/procurement": ["../packages/contract/src/rules/procurement"],
       "@contract/rules/plates": ["../packages/contract/src/rules/plates"],
       "@contract/rules/reviews": ["../packages/contract/src/rules/reviews"],
+      "@contract/rules/campaigns": ["../packages/contract/src/rules/campaigns"],
       "@contract/rules/inventory": ["../packages/contract/src/rules/inventory"],
       "@contract/rbac-matrix": ["../packages/contract/src/entities/rbac-matrix"],
       "@contract/primitives": ["../packages/contract/src/primitives"],

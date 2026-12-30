@@ -10,7 +10,7 @@
 
 # C4 model
 
-**Status:** GENERATED · **Sources as of:** 2026-12-29 · **Scope:** CURRENT implementation
+**Status:** GENERATED · **Sources as of:** 2026-12-30 · **Scope:** CURRENT implementation
 
 Everything on these diagrams exists in the repository today. Nothing planned is drawn.
 
@@ -43,9 +43,9 @@ flowchart TB
 flowchart TB
   browser["Web browser / Capacitor shell<br/>iOS + Android"]
   spa["<b>SPA</b><br/>React 18 + Vite + React Router<br/>TanStack Query, Zustand<br/>app/"]
-  api["<b>API</b><br/>Fastify 5 on Node<br/>1703 endpoints under /api/v1<br/>server/"]
+  api["<b>API</b><br/>Fastify 5 on Node<br/>1708 endpoints under /api/v1<br/>server/"]
   contract["<b>Shared contract</b><br/>Zod entities, RBAC matrix,<br/>business rules<br/>packages/contract/"]
-  db[("<b>PostgreSQL</b><br/>307 tables<br/>Row-level security on 337<br/>Drizzle ORM")]
+  db[("<b>PostgreSQL</b><br/>309 tables<br/>Row-level security on 339<br/>Drizzle ORM")]
   browser --> spa
   spa -->|"HTTPS, Bearer token"| api
   spa -.->|"types, RBAC, rules"| contract
@@ -66,7 +66,7 @@ flowchart TB
   end
   subgraph routing[Routing]
     generic["collections.ts<br/>773 generated routes<br/>from registry.ts"]
-    explicit["930 explicit routes<br/>estimates, invoices, procurement,<br/>HR, insurance, loans, OBD, auth"]
+    explicit["935 explicit routes<br/>estimates, invoices, procurement,<br/>HR, insurance, loans, OBD, auth"]
   end
   subgraph guards[Guards]
     perms["security/permissions.ts<br/>module + action"]
@@ -131,7 +131,7 @@ sequenceDiagram
 | auth | 53 | CAP-IDENTITY |
 | callcenter | 20 | CAP-CRM |
 | compliance | 25 | CAP-GOVERNANCE |
-| crm | 98 | CAP-CRM |
+| crm | 103 | CAP-CRM |
 | customers | 39 | CAP-CUSTOMERS |
 | dashboard | 23 | CAP-PLATFORM |
 | departments | 9 | CAP-PLATFORM |

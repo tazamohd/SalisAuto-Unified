@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-29",
+  "generatedAt": "2026-12-30",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -9,14 +9,14 @@
   ],
   "handEdit": "Never. Edit the source, then regenerate.",
   "totals": {
-    "endpoints": 1703,
+    "endpoints": 1708,
     "generated": 773,
-    "explicit": 930,
+    "explicit": 935,
     "unauthenticated": 38,
-    "withPermissionGuard": 1583,
+    "withPermissionGuard": 1588,
     "withOtherNamedGuard": 26,
     "idempotent": 22,
-    "withTests": 1699
+    "withTests": 1704
   },
   "collections": [
     {
@@ -19152,6 +19152,199 @@
       ]
     },
     {
+      "id": "API-GET-CRM-CAMPAIGN-AUDIENCE",
+      "method": "GET",
+      "path": "/api/v1/crm/campaign-audience",
+      "source": "server/src/routes/campaigns.ts",
+      "kind": "EXPLICIT",
+      "domain": "crm",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "crm",
+      "permissionAction": null,
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "crm",
+          "action": null,
+          "via": "reader"
+        },
+        {
+          "kind": "staff-only"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": false,
+      "contracts": [
+        "campaign-sends.CampaignAudience",
+        "campaign-sends.CampaignAudienceCount",
+        "campaign-sends.campaignAudienceQuery"
+      ],
+      "capability": "CAP-CRM",
+      "tests": [
+        "TS-SERVER-TESTS-CAMPAIGN-SENDS-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-PUT-CRM-CAMPAIGN-AUTOMATIONS-KIND",
+      "method": "PUT",
+      "path": "/api/v1/crm/campaign-automations/:kind",
+      "source": "server/src/routes/campaigns.ts",
+      "kind": "EXPLICIT",
+      "domain": "crm",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "crm",
+      "permissionAction": null,
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "crm",
+          "action": null,
+          "via": "reader"
+        },
+        {
+          "kind": "staff-only"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": true,
+      "transactional": false,
+      "validates": false,
+      "contracts": [
+        "campaign-sends.CampaignSendChannel",
+        "campaign-sends.campaignAutomationSwitch"
+      ],
+      "capability": "CAP-CRM",
+      "tests": [
+        "TS-SERVER-TESTS-CAMPAIGN-SENDS-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-GET-CRM-CAMPAIGN-OVERVIEW",
+      "method": "GET",
+      "path": "/api/v1/crm/campaign-overview",
+      "source": "server/src/routes/campaigns.ts",
+      "kind": "EXPLICIT",
+      "domain": "crm",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "crm",
+      "permissionAction": null,
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "crm",
+          "action": null,
+          "via": "reader"
+        },
+        {
+          "kind": "staff-only"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": false,
+      "contracts": [
+        "campaign-sends.CampaignAutomationRow",
+        "campaign-sends.CampaignOverview",
+        "campaign-sends.CampaignSendChannel"
+      ],
+      "capability": "CAP-CRM",
+      "tests": [
+        "TS-APP-E2E-LIVE-CAMPAIGNS-SPEC-TS",
+        "TS-SERVER-TESTS-CAMPAIGN-SENDS-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-POST-CRM-CAMPAIGN-SENDS",
+      "method": "POST",
+      "path": "/api/v1/crm/campaign-sends",
+      "source": "server/src/routes/campaigns.ts",
+      "kind": "EXPLICIT",
+      "domain": "crm",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "crm",
+      "permissionAction": null,
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "crm",
+          "action": null,
+          "via": "reader"
+        },
+        {
+          "kind": "staff-only"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": true,
+      "transactional": false,
+      "validates": false,
+      "contracts": [
+        "campaign-sends.CampaignScheduleInput",
+        "campaign-sends.CampaignScheduled",
+        "campaign-sends.CampaignSendChannel",
+        "campaign-sends.CampaignWhen",
+        "campaign-sends.campaignSchedule"
+      ],
+      "capability": "CAP-CRM",
+      "tests": [
+        "TS-SERVER-TESTS-CAMPAIGN-SENDS-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-POST-CRM-CAMPAIGN-SENDS-ID-CANCEL",
+      "method": "POST",
+      "path": "/api/v1/crm/campaign-sends/:id/cancel",
+      "source": "server/src/routes/campaigns.ts",
+      "kind": "EXPLICIT",
+      "domain": "crm",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "crm",
+      "permissionAction": null,
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "crm",
+          "action": null,
+          "via": "reader"
+        },
+        {
+          "kind": "staff-only"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": true,
+      "transactional": false,
+      "validates": false,
+      "contracts": [],
+      "capability": "CAP-CRM",
+      "tests": [
+        "TS-SERVER-TESTS-CAMPAIGN-SENDS-TEST-TS"
+      ]
+    },
+    {
       "id": "API-CAMPAIGNS-GET-LIST",
       "method": "GET",
       "path": "/api/v1/crm/campaigns",
@@ -19463,6 +19656,7 @@
       ],
       "capability": "CAP-CRM",
       "tests": [
+        "TS-SERVER-TESTS-CAMPAIGN-SENDS-TEST-TS",
         "TS-SERVER-TESTS-CRM-ACTIONS-AND-ADAPTER-REFUSALS-TEST-TS",
         "TS-SERVER-TESTS-CRM-CAMPAIGNS-TEST-TS",
         "TS-SERVER-TESTS-MESSAGING-EMAIL-TEST-TS",
@@ -22689,6 +22883,7 @@
       ],
       "capability": "CAP-CUSTOMERAPP",
       "tests": [
+        "TS-APP-E2E-LIVE-CAMPAIGNS-SPEC-TS",
         "TS-SERVER-TESTS-CUSTOMER-NOTIFICATION-PREFERENCES-TEST-TS",
         "TS-SERVER-TESTS-PDPL-TEST-TS"
       ]

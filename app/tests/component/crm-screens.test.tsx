@@ -93,11 +93,11 @@ describe('CRMTasks', () => {
   })
 })
 
-describe('Campaigns', () => {
+describe('EmailMarketing', () => {
   it('shows the recorded reach and engagement of each campaign', async () => {
     arrange('campaigns', [campaign('Winter Tyres', { reach: 500, opens: 250, clicks: 60 })])
 
-    renderWithProviders(<Campaigns />, { role: 'sales' })
+    renderWithProviders(<EmailMarketing />, { role: 'sales' })
 
     expect(await screen.findByText('Winter Tyres')).toBeInTheDocument()
     /* The reach is the recorded one — 500 recipients — and it appears both as
@@ -110,7 +110,9 @@ describe('Campaigns', () => {
     expect(screen.getAllByText('50%').length).toBeGreaterThan(0)
     expect(screen.getAllByText('24%').length).toBeGreaterThan(0)
   })
+})
 
+describe('Campaigns', () => {
   it('says so when there is no campaign at all', async () => {
     arrange('campaigns', [])
 

@@ -16,7 +16,7 @@
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-RETENTION** (Retain customers). It comprises 30 screens, 117 API endpoints and 4 entities, gated by the `crm`, `callcenter` permission modules.
+This domain serves the objective **OBJ-RETENTION** (Retain customers). It comprises 30 screens, 122 API endpoints and 4 entities, gated by the `crm`, `callcenter` permission modules.
 
 
 ## Actors
@@ -39,7 +39,7 @@ The grant says *which module*. The data scope says *which rows*, and it is enfor
 | --- | --- | --- | --- | --- | --- | --- |
 | `leads` | 17 | yes | yes | yes | yes | `value_halalas` |
 | `opportunities` | 16 | yes | yes | yes | yes | `value_halalas` |
-| `campaigns` | 22 | yes | yes | yes | yes | `budget_halalas`, `spent_halalas` |
+| `campaigns` | 26 | yes | yes | yes | yes | `budget_halalas`, `spent_halalas` |
 | `segments` | 15 | yes | yes | yes | yes | — |
 
 ### Relationships
@@ -76,6 +76,11 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | PATCH | `/api/v1/crm/automation/rules/:id` | crm:e | explicit | — | 1 |
 | POST | `/api/v1/crm/automation/rules/:id/run` | crm:e | explicit | — | 2 |
 | GET | `/api/v1/crm/automation/runs` | crm:v | explicit | — | 1 |
+| GET | `/api/v1/crm/campaign-audience` | crm:? | explicit | — | 1 |
+| PUT | `/api/v1/crm/campaign-automations/:kind` | crm:? | explicit | — | 1 |
+| GET | `/api/v1/crm/campaign-overview` | crm:? | explicit | — | 2 |
+| POST | `/api/v1/crm/campaign-sends` | crm:? | explicit | — | 1 |
+| POST | `/api/v1/crm/campaign-sends/:id/cancel` | crm:? | explicit | — | 1 |
 | GET | `/api/v1/crm/campaigns` | crm:? | generated | — | 4 |
 | POST | `/api/v1/crm/campaigns` | crm:? | generated | — | 6 |
 | DELETE | `/api/v1/crm/campaigns/:id` | crm:? | generated | — | 3 |
@@ -83,7 +88,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | PATCH | `/api/v1/crm/campaigns/:id` | crm:? | generated | — | 3 |
 | GET | `/api/v1/crm/campaigns/:id/deliveries` | crm:v | explicit | — | 1 |
 | GET | `/api/v1/crm/campaigns/:id/history` | crm:v | explicit | — | 1 |
-| POST | `/api/v1/crm/campaigns/:id/send` | crm:e | explicit | — | 4 |
+| POST | `/api/v1/crm/campaigns/:id/send` | crm:e | explicit | — | 5 |
 | POST | `/api/v1/crm/campaigns/bulk-delete` | crm:? | generated | — | 2 |
 | POST | `/api/v1/crm/campaigns/bulk-update` | crm:? | generated | — | 2 |
 | GET | `/api/v1/crm/campaigns/export` | crm:? | generated | — | 5 |

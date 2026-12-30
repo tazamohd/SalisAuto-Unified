@@ -8,7 +8,7 @@
 
 # Documentation gap report
 
-**Sources as of:** 2026-12-29
+**Sources as of:** 2026-12-30
 
 This report exists to be read before anything else in the set is relied on. It is generated, so it cannot be quietly improved by editing it.
 
@@ -20,16 +20,16 @@ This report exists to be read before anything else in the set is relied on. It i
 | Documents generated from source | 139 |
 | Documents authored by hand | 736 |
 | Documents marked VERIFIED | **0** — see "What is not verified" below |
-| Entities documented | 307 of 307 |
-| Relationships documented | 947 (524 FK-backed, 423 convention only) |
-| Endpoints documented | 1703 of 1703 |
-| Endpoints with a linked test | 1699 of 1703 |
-| Business rules documented | 220, each naming its enforcing function |
+| Entities documented | 309 of 309 |
+| Relationships documented | 954 (529 FK-backed, 425 convention only) |
+| Endpoints documented | 1708 of 1708 |
+| Endpoints with a linked test | 1704 of 1708 |
+| Business rules documented | 236, each naming its enforcing function |
 | Lifecycles with a declared transition table | 76 of 107 |
 | Screens registered and mapped to a capability | 475 of 475 |
 | Screens wired to the live API | 362 of 475 |
 | Product screens still to connect (no backend collection, or reading fixtures) | 1 of 475 |
-| Test suites catalogued | 1492 containing 14215 cases |
+| Test suites catalogued | 1495 containing 14251 cases |
 | Capabilities with no linked test suite | 1 |
 | Canonical registers at least 3 days behind the newest | 5 of 9 |
 | Direct contradictions between registers | 2 |
@@ -46,7 +46,7 @@ Marking documents VERIFIED because a generator wrote them is precisely the self-
 
 ### 1. Referential integrity is not in the database
 
-423 of 947 relationships have no foreign key. Orphaned references are possible and the database will not refuse them. This is an architectural position, not an oversight, but it is load-bearing and undocumented elsewhere.
+425 of 954 relationships have no foreign key. Orphaned references are possible and the database will not refuse them. This is an architectural position, not an oversight, but it is load-bearing and undocumented elsewhere.
 
 ### 2. 76 of 107 lifecycles declare their legal transitions
 
