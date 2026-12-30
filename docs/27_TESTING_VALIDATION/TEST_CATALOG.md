@@ -12,7 +12,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-12-29
 
-1491 spec files containing 14198 test cases.
+1492 spec files containing 14215 test cases.
 
 ## What this document claims, and what it does not
 
@@ -22,10 +22,10 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
-| UNIT_OR_API | 1082 | 10430 | Handler behaviour, repository seam, presentation |
+| UNIT_OR_API | 1083 | 10444 | Handler behaviour, repository seam, presentation |
 | E2E | 171 | 1009 | Whole journeys through the browser, including content assertions |
 | FINANCIAL_INTEGRITY | 96 | 1031 | Money arithmetic, VAT, invoice and payment consistency |
-| CONTRACT | 72 | 797 | The shared rule functions both sides depend on |
+| CONTRACT | 72 | 800 | The shared rule functions both sides depend on |
 | INVENTORY_INTEGRITY | 37 | 516 | Stock movement, reservation, procurement receipt arithmetic |
 | SECURITY | 23 | 366 | Permission grants, tenant isolation, segregation of duties, session handling |
 | ACCESSIBILITY | 5 | 22 | Axe sweeps, ratcheted per route and viewport |
@@ -35,8 +35,8 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Surface | Suites | Cases |
 | --- | --- | --- |
-| server | 509 | 6418 |
-| app | 736 | 6192 |
+| server | 510 | 6427 |
+| app | 736 | 6197 |
 | browser | 190 | 1141 |
 
 ## Suites
@@ -785,7 +785,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/ledger-balance.test.ts` | UNIT_OR_API | 12 | — |
 | `app/tests/ledger-tabs.test.tsx` | UNIT_OR_API | 15 | accountant, advisor |
 | `app/tests/login-live.test.tsx` | UNIT_OR_API | 11 | owner |
-| `app/tests/login-phone.test.tsx` | UNIT_OR_API | 16 | owner |
+| `app/tests/login-phone.test.tsx` | UNIT_OR_API | 21 | owner, customer |
 | `app/tests/money-f007.test.ts` | FINANCIAL_INTEGRITY | 8 | — |
 | `app/tests/mvp-scope-reconciliation.test.ts` | UNIT_OR_API | 13 | — |
 | `app/tests/native-bridge.test.tsx` | UNIT_OR_API | 7 | — |
@@ -972,7 +972,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `packages/contract/test/account.test.ts` | CONTRACT | 5 | — |
 | `packages/contract/test/accounting-integration-boundary.test.ts` | CONTRACT | 2 | — |
 | `packages/contract/test/arrival-state.test.ts` | CONTRACT | 0 | — |
-| `packages/contract/test/auth-otp.test.ts` | CONTRACT | 3 | — |
+| `packages/contract/test/auth-otp.test.ts` | CONTRACT | 6 | customer, owner |
 | `packages/contract/test/bank-account-summary.test.ts` | CONTRACT | 7 | — |
 | `packages/contract/test/bank-reconciliation.test.ts` | CONTRACT | 21 | — |
 | `packages/contract/test/branch-stock.test.ts` | CONTRACT | 7 | — |
@@ -1365,6 +1365,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `server/tests/payroll-posting-controls.test.ts` | UNIT_OR_API | 14 | hr, owner, accountant, manager |
 | `server/tests/pdpl.test.ts` | UNIT_OR_API | 21 | customer, owner, manager, advisor, technician |
 | `server/tests/performance-reviews.test.ts` | UNIT_OR_API | 34 | owner, manager, hr, technician, customer, supplier, accountant, superadmin |
+| `server/tests/phone-sign-in-organizations.test.ts` | UNIT_OR_API | 9 | owner |
 | `server/tests/plate-format.test.ts` | UNIT_OR_API | 10 | advisor, owner |
 | `server/tests/platform-admin.test.ts` | UNIT_OR_API | 25 | superadmin, owner, test, accountant |
 | `server/tests/platform-audit.test.ts` | UNIT_OR_API | 18 | superadmin, owner, customer, parts |

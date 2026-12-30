@@ -39,6 +39,16 @@ import { scopeOf, type RoleId } from '@salis/contract'
 export const REFRESH_AUDIENCE_SUFFIX = '-refresh'
 export const MFA_AUDIENCE_SUFFIX = '-mfa'
 export const MFA_TICKET_TTL_SECONDS = 300
+export const ORG_CHOICE_AUDIENCE_SUFFIX = '-org-choice'
+export const ORG_CHOICE_TICKET_TTL_SECONDS = 300
+
+/** "This phone's code was right, and it is still owed an organization."
+ *  `auth/phone-accounts.ts` says how `attempts` makes it good only once. */
+export interface OrgChoiceTicket {
+  challengeId: string
+  phone: string
+  attempts: number
+}
 
 export interface AccessTokenInput {
   userId: string
@@ -99,6 +109,10 @@ export interface TokenSigner {
   verifyMfaTicket(
     token: string,
   ): Promise<{ userId: string; orgId: string; ticketId: string; rememberMe: boolean } | null>
+  /** A five-minute ticket for choosing an organization after a phone code.
+   *  Its own audience, like the second factor's. */
+  signOrgChoiceTicket(input: OrgChoiceTicket): Promise<string>
+  verifyOrgChoiceTicket(token: string): Promise<OrgChoiceTicket | null>
   accessTokenTtlSeconds: number
   refreshTokenTtlSeconds: number
   /** Lifetime of a "Remember me" refresh token; strictly longer than
@@ -166,6 +180,7 @@ export function createTokenSigner(config: {
   const key = new TextEncoder().encode(config.secret)
   const refreshAudience = `${config.audience}${REFRESH_AUDIENCE_SUFFIX}`
   const mfaAudience = `${config.audience}${MFA_AUDIENCE_SUFFIX}`
+  const orgChoiceAudience = `${config.audience}${ORG_CHOICE_AUDIENCE_SUFFIX}`
 
   return {
     accessTokenTtlSeconds: config.accessTokenTtlSeconds,
@@ -283,6 +298,30 @@ export function createTokenSigner(config: {
           return null
         }
         return { userId: payload.sub, orgId: payload.org_id, ticketId: payload.jti, rememberMe: payload.rmb === true }
+      } catch {
+        return null
+      }
+    },
+
+    async signOrgChoiceTicket(input) {
+      return new SignJWT({ att: input.attempts })
+        .setProtectedHeader({ alg: 'HS256', typ: 'JWT' })
+        .setSubject(input.phone)
+        .setJti(input.challengeId)
+        .setIssuer(config.issuer)
+        .setAudience(orgChoiceAudience)
+        .setIssuedAt()
+        .setExpirationTime(`${ORG_CHOICE_TICKET_TTL_SECONDS}s`)
+        .sign(key)
+    },
+
+    async verifyOrgChoiceTicket(token) {
+      try {
+        const { payload } = await jwtVerify(token, key, { issuer: config.issuer, audience: orgChoiceAudience })
+        if (typeof payload.sub !== 'string' || typeof payload.jti !== 'string' || typeof payload.att !== 'number') {
+          return null
+        }
+        return { challengeId: payload.jti, phone: payload.sub, attempts: payload.att }
       } catch {
         return null
       }

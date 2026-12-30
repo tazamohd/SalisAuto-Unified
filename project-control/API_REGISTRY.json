@@ -9,14 +9,14 @@
   ],
   "handEdit": "Never. Edit the source, then regenerate.",
   "totals": {
-    "endpoints": 1702,
+    "endpoints": 1703,
     "generated": 773,
-    "explicit": 929,
-    "unauthenticated": 37,
+    "explicit": 930,
+    "unauthenticated": 38,
     "withPermissionGuard": 1583,
     "withOtherNamedGuard": 26,
     "idempotent": 22,
-    "withTests": 1698
+    "withTests": 1699
   },
   "collections": [
     {
@@ -13847,6 +13847,7 @@
         "TS-SERVER-TESTS-ENV-HARDENING-TEST-TS",
         "TS-SERVER-TESTS-IDENTITY-AREA-TEST-TS",
         "TS-SERVER-TESTS-IMPERSONATION-TEST-TS",
+        "TS-SERVER-TESTS-PHONE-SIGN-IN-ORGANIZATIONS-TEST-TS",
         "TS-SERVER-TESTS-RBAC-MATRIX-ENFORCEMENT-TEST-TS",
         "TS-SERVER-TESTS-REFRESH-GRACE-TEST-TS",
         "TS-SERVER-TESTS-SECURITY-HARDENING-TEST-TS",
@@ -13998,6 +13999,7 @@
         "TS-SERVER-TESTS-AUTH-TEST-TS",
         "TS-SERVER-TESTS-BUSINESS-REGISTRATION-TEST-TS",
         "TS-SERVER-TESTS-ORG-DEFAULTS-TEST-TS",
+        "TS-SERVER-TESTS-PHONE-SIGN-IN-ORGANIZATIONS-TEST-TS",
         "TS-SERVER-TESTS-REFRESH-COOKIE-TEST-TS",
         "TS-SERVER-TESTS-SIGN-IN-NUMBER-TEST-TS",
         "TS-SERVER-TESTS-SIGNUP-FINANCE-E2E-TEST-TS"
@@ -14034,6 +14036,7 @@
         "TS-SERVER-TESTS-ESTIMATE-OTP-TEST-TS",
         "TS-SERVER-TESTS-MESSAGING-EMAIL-TEST-TS",
         "TS-SERVER-TESTS-MFA-SSO-TEST-TS",
+        "TS-SERVER-TESTS-PHONE-SIGN-IN-ORGANIZATIONS-TEST-TS",
         "TS-SERVER-TESTS-REGISTERED-SMS-ROUTES-TEST-TS",
         "TS-SERVER-TESTS-SIGN-IN-NUMBER-TEST-TS",
         "TS-SERVER-TESTS-WHATSAPP-CODES-TWILIO-APP-TEST-TS"
@@ -14432,8 +14435,37 @@
         "TS-SERVER-TESTS-ESTIMATE-OTP-TEST-TS",
         "TS-SERVER-TESTS-MESSAGING-EMAIL-TEST-TS",
         "TS-SERVER-TESTS-MFA-SSO-TEST-TS",
+        "TS-SERVER-TESTS-PHONE-SIGN-IN-ORGANIZATIONS-TEST-TS",
         "TS-SERVER-TESTS-SIGN-IN-NUMBER-TEST-TS",
         "TS-SERVER-TESTS-WHATSAPP-CODES-TWILIO-APP-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-POST-AUTH-VERIFY-OTP-ORGANIZATION",
+      "method": "POST",
+      "path": "/api/v1/auth/verify-otp/organization",
+      "source": "server/src/auth/routes.ts",
+      "kind": "EXPLICIT",
+      "domain": "auth",
+      "purpose": null,
+      "authentication": "None — listed in PUBLIC_PATHS or isPublicAuthPath (server/src/app.ts)",
+      "permissionModule": null,
+      "permissionAction": null,
+      "guards": [],
+      "requiresApproval": false,
+      "tenantScope": "none — unauthenticated surface",
+      "branchScope": "n/a",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": true,
+      "contracts": [
+        "auth.phoneSignInSelection"
+      ],
+      "capability": "CAP-IDENTITY",
+      "tests": [
+        "TS-APP-TESTS-LOGIN-PHONE-TEST-TSX",
+        "TS-SERVER-TESTS-PHONE-SIGN-IN-ORGANIZATIONS-TEST-TS"
       ]
     },
     {
