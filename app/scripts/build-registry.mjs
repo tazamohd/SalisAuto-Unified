@@ -176,7 +176,7 @@ const routesSrc = readApp('src/routes/index.tsx')
 const featureRouteSrc = readApp('src/routes/FeatureScreenRoute.tsx')
 /** The chrome the router actually gives each screen, read from the route table
  *  rather than guessed from the screen's name. See `lib/route-shells.mjs`. */
-const ROUTED_SHELLS = routedShells(routesSrc)
+const ROUTED_SHELLS = routedShells(routesSrc + '\n' + readApp('src/routes/partnerPortals.tsx'))
 /** `definitions.ts` is a barrel: the rows live in per-domain slices under
  *  `definitions/`, concatenated back in order. KIT_ROUTES scans route text, so
  *  read the barrel and every slice — a route in a slice is still a kit route. */
@@ -296,10 +296,14 @@ const ROUTE_LITERALS = (() => {
    * table of bare path strings (INBOX_ROUTES, the RETIRED_* redirects) has no
    * `name:` and matches nothing. */
   const floor = []
-  for (const table of routesSrc.matchAll(/const [A-Z_]+_ROUTES = \[/g)) {
-    const block = routesSrc.slice(table.index, routesSrc.indexOf('] as const', table.index))
-    for (const m of block.matchAll(/\{\s*name:\s*'([^']+)',\s*path:\s*'([^']+)'\s*\}/g)) {
-      floor.push({ name: m[1], route: m[2], kind: 'floor' })
+  /* The fleet flow keeps its table beside its lazy entries (fleetFlowRoutes.tsx):
+   * routes/index.tsx sits at its size limit. */
+  for (const src of [routesSrc, readApp('src/routes/fleetFlowRoutes.tsx'), readApp('src/routes/partnerPortals.tsx')]) {
+    for (const table of src.matchAll(/const [A-Z_]+_ROUTES = \[/g)) {
+      const block = src.slice(table.index, src.indexOf('] as const', table.index))
+      for (const m of block.matchAll(/\{\s*name:\s*'([^']+)',\s*path:\s*'([^']+)'\s*\}/g)) {
+        floor.push({ name: m[1], route: m[2], kind: 'floor' })
+      }
     }
   }
   const direct = []
@@ -1110,7 +1114,7 @@ const BESPOKE_APIS = (() => {
   } catch (_) { return apis }
 
   for (const [, accessor, factory] of src.matchAll(
-    /export const (\w+)\s*:\s*[\w<>,[\] ]+\|\s*null\s*=\s*API_URL[\s\n]*\?[\s\n]*(\w+)\(API_URL\)/g)) {
+    /export const (\w+)\s*:\s*[\w<>,[\] ]+\|\s*null\s*=\s*API_URL[\s\n]*\?[\s\n]*(?:\/\* @__PURE__ \*\/\s*)?(\w+)\(API_URL\)/g)) {
     const start = src.indexOf(`export function ${factory}(`)
     if (start < 0) continue
     const close = src.indexOf('\n}\n', start)
@@ -2004,6 +2008,8 @@ const arabicFacts = (() => {
       ...recordKeys(path.join(APP, 'src/data/ar-overrides-4.ts')),
       ...recordKeys(path.join(APP, 'src/data/ar-overrides-6.ts')),
       ...recordKeys(path.join(APP, 'src/data/ar-overrides-certs.ts')),
+      ...recordKeys(path.join(APP, 'src/data/ar-overrides-fleet.ts')),
+      ...recordKeys(path.join(APP, 'src/data/ar-overrides-insurance.ts')),
     ])
   } catch (_) {
     return map // no dictionary to judge against; leave every screen unclaimed
@@ -2266,11 +2272,31 @@ const externalFor = (title) => EXTERNAL[title] ?? EXTERNAL[String(title).replace
  *  Kept in step with `PORTAL_SURFACE` in `src/data/rbac.ts` — the confinement
  *  below is the same rule `canScreen` applies, and a registry that reported the
  *  raw grant would name roles that cannot open the screen. */
-const PORTAL_SURFACE = ['portalcustomer', 'portaltech', 'portalsupplier', 'portalprocure']
+const PORTAL_SURFACE = ['portalcustomer', 'portaltech', 'portalsupplier', 'portalprocure', 'portalfleet', 'portalinsurer']
 const SELF_SCOPED = new Set(ROLES.filter((r) => r.scope === 'self').map((r) => r.id))
 /** Kept in step with `SCREEN_ROLES` in `src/data/rbac.ts`: screens only some
  *  of a module's holders may open. */
-const SCREEN_ROLES = { Backup: ['owner'], 'Data-Backup': ['owner'] }
+const SCREEN_ROLES = {
+  Backup: ['owner'],
+  'Data-Backup': ['owner'],
+  'Parts-Approval': ['customer'],
+  'Parts-Desk': ['owner', 'superadmin', 'manager', 'advisor', 'technician', 'qc', 'parts', 'accountant', 'hr', 'frontdesk', 'callcenter', 'procurement', 'test'],
+  'Parts-Receiving': ['owner', 'superadmin', 'manager', 'advisor', 'technician', 'qc', 'parts', 'accountant', 'hr', 'frontdesk', 'callcenter', 'procurement', 'test'],
+  'Fleet-Manager-Home': ['fleet_manager', 'test'],
+  'Fleet-Manager-Approvals': ['fleet_manager', 'test'],
+  'Fleet-Manager-Statement': ['fleet_manager', 'test'],
+  'Insurer-Review': ['insurer_assessor', 'test'],
+  'Customer-Claim-Tracker': ['customer'],
+}
+
+/** Kept in step with `SCREEN_ALSO_VIEWS` in `src/data/rbac.ts`. */
+const SCREEN_ALSO_VIEWS = {
+  'Insurance-Claims': 'accounting',
+  'Claim-Settlement': 'accounting',
+  ClaimDetail: 'accounting',
+  ClaimSubmit: 'accounting',
+  'Insurance-Settlement': 'accounting',
+}
 
 const permissionsFor = (screen) => {
   const mod = SCREEN_MODULE[screen]
@@ -2285,6 +2311,7 @@ const permissionsFor = (screen) => {
     permissions: Object.entries(grants)
       .filter(([role, actions]) => actions && !(confined && SELF_SCOPED.has(role)))
       .filter(([role]) => !SCREEN_ROLES[screen] || SCREEN_ROLES[screen].includes(role))
+      .filter(([role]) => !SCREEN_ALSO_VIEWS[screen] || PERMS[SCREEN_ALSO_VIEWS[screen]]?.[role]?.includes('v'))
       .map(([role, actions]) => `${role}:${actions}`),
   }
 }

@@ -71,7 +71,7 @@ async function auditRows(entityId: string) {
   })
 }
 
-const STAFF = ROLE_IDS.filter((r) => r !== 'customer' && r !== 'supplier')
+const STAFF = ROLE_IDS.filter((r) => r !== 'customer' && r !== 'supplier' && r !== 'fleet_manager' && r !== 'insurer_assessor')
 
 describe('fresh org: not configured, never invented', () => {
   it('every staff role reads effective settings as unset', async () => {

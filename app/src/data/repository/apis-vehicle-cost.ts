@@ -180,4 +180,4 @@ export function createVehicleCostApi(baseUrl: string): VehicleCostApi {
   }
 }
 
-export const vehicleCostApi: VehicleCostApi | null = API_URL ? createVehicleCostApi(API_URL) : null
+export const vehicleCostApi: VehicleCostApi | null = API_URL ? /* @__PURE__ */ createVehicleCostApi(API_URL) : null

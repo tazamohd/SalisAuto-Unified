@@ -4,6 +4,7 @@
  *  place, so the order below is the order of the final list. */
 import * as s from '../../db/schema'
 import { count, dateUS, meta, sarString } from '../../present'
+import { INSURANCE_FILE_MODULE } from '../../security/insurance-file'
 import { parseJsonArray } from '../derive'
 import { define, type CollectionDef } from '../types'
 
@@ -21,6 +22,7 @@ export const FINANCIAL_PRODUCT_COLLECTIONS: readonly CollectionDef[] = [
     path: 'insurance-policies',
     table: s.insurancePolicies,
     module: 'insurance',
+    alsoRequires: INSURANCE_FILE_MODULE,
     entity: 'insurance_policy',
     search: ['policyNumber', 'insurer', 'holderName', 'vehicleLabel'],
     sortable: ['policyNumber', 'insurer', 'premiumHalalas', 'endDate', 'status', 'createdAt'],
@@ -57,6 +59,7 @@ export const FINANCIAL_PRODUCT_COLLECTIONS: readonly CollectionDef[] = [
     path: 'insurance-claims',
     table: s.insuranceClaims,
     module: 'insurance',
+    alsoRequires: INSURANCE_FILE_MODULE,
     entity: 'insurance_claim',
     search: ['claimNumber', 'policyNumber', 'vehicleLabel', 'description'],
     sortable: ['claimNumber', 'amountClaimedHalalas', 'status', 'incidentDate', 'createdAt'],
@@ -105,6 +108,7 @@ export const FINANCIAL_PRODUCT_COLLECTIONS: readonly CollectionDef[] = [
     path: 'insurance-incidents',
     table: s.insuranceIncidents,
     module: 'insurance',
+    alsoRequires: INSURANCE_FILE_MODULE,
     entity: 'insurance_incident',
     search: ['incidentNumber', 'location', 'city', 'description', 'reportReference'],
     sortable: ['incidentNumber', 'occurredAt', 'incidentType', 'faultStatus', 'createdAt'],
@@ -132,6 +136,7 @@ export const FINANCIAL_PRODUCT_COLLECTIONS: readonly CollectionDef[] = [
     path: 'insurance-incident-parties',
     table: s.insuranceIncidentParties,
     module: 'insurance',
+    alsoRequires: INSURANCE_FILE_MODULE,
     entity: 'insurance_incident_party',
     search: ['vehicleLabel', 'driverName', 'claimantName', 'insurerName', 'policyNumber'],
     sortable: ['partyRole', 'vehicleLabel', 'claimantName', 'createdAt'],
@@ -157,6 +162,7 @@ export const FINANCIAL_PRODUCT_COLLECTIONS: readonly CollectionDef[] = [
     path: 'insurance-case-events',
     table: s.insuranceCaseEvents,
     module: 'insurance',
+    alsoRequires: INSURANCE_FILE_MODULE,
     entity: 'insurance_case_event',
     search: ['eventType', 'summary', 'actorLabel', 'externalRef'],
     sortable: ['createdAt', 'eventType', 'source'],
@@ -180,6 +186,7 @@ export const FINANCIAL_PRODUCT_COLLECTIONS: readonly CollectionDef[] = [
     path: 'insurance-repair-authorizations',
     table: s.insuranceRepairAuthorizations,
     module: 'insurance',
+    alsoRequires: INSURANCE_FILE_MODULE,
     entity: 'insurance_repair_authorization',
     search: ['authorizationNumber', 'authorizedRepairer', 'scopeSummary', 'externalRef'],
     sortable: ['authorizationNumber', 'authorizedHalalas', 'status', 'authorizedAt', 'createdAt'],
@@ -210,6 +217,7 @@ export const FINANCIAL_PRODUCT_COLLECTIONS: readonly CollectionDef[] = [
     path: 'insurance-claim-supplements',
     table: s.insuranceClaimSupplements,
     module: 'insurance',
+    alsoRequires: INSURANCE_FILE_MODULE,
     entity: 'insurance_claim_supplement',
     search: ['supplementNumber', 'description'],
     sortable: ['supplementNumber', 'amountHalalas', 'status', 'createdAt'],
@@ -243,6 +251,7 @@ export const FINANCIAL_PRODUCT_COLLECTIONS: readonly CollectionDef[] = [
     path: 'insurance-providers',
     table: s.insuranceProviders,
     module: 'insurance',
+    alsoRequires: INSURANCE_FILE_MODULE,
     entity: 'insurance_provider',
     search: ['code', 'name', 'category', 'owner'],
     sortable: ['code', 'name', 'category', 'deliveryMode', 'readiness', 'createdAt'],
@@ -276,12 +285,14 @@ export const FINANCIAL_PRODUCT_COLLECTIONS: readonly CollectionDef[] = [
    *  router; every write is a named action on `routes/repair-cases.ts` (the
    *  stage machine, identity/consent, estimate revisions, the decision, and a
    *  close that reads the linked invoices' ZATCA state). Gated on `insurance`
-   *  like the rest of the case layer (F-034). */
+   *  like the rest of the case layer (F-034), and on `accounting` too: the
+   *  advisor's `insurance` grant is for a job card's claim, not this file. */
   define({
     key: 'repairCases',
     path: 'repair-cases',
     table: s.repairCases,
     module: 'insurance',
+    alsoRequires: INSURANCE_FILE_MODULE,
     entity: 'repair_case',
     search: ['caseNumber', 'claimRef', 'policyNo', 'najmRef', 'holderName', 'vehiclePlate', 'vehicleVin', 'insurerName'],
     sortable: ['caseNumber', 'stage', 'lossDate', 'submittedAt', 'createdAt'],
@@ -344,6 +355,7 @@ export const FINANCIAL_PRODUCT_COLLECTIONS: readonly CollectionDef[] = [
     path: 'repair-case-lines',
     table: s.repairCaseLines,
     module: 'insurance',
+    alsoRequires: INSURANCE_FILE_MODULE,
     entity: 'repair_case_line',
     search: ['description'],
     sortable: ['lineNo', 'createdAt'],
@@ -366,6 +378,7 @@ export const FINANCIAL_PRODUCT_COLLECTIONS: readonly CollectionDef[] = [
     path: 'repair-case-photos',
     table: s.repairCasePhotos,
     module: 'insurance',
+    alsoRequires: INSURANCE_FILE_MODULE,
     entity: 'repair_case_photo',
     search: ['caption'],
     sortable: ['createdAt'],
@@ -389,6 +402,7 @@ export const FINANCIAL_PRODUCT_COLLECTIONS: readonly CollectionDef[] = [
     path: 'repair-case-decisions',
     table: s.repairCaseDecisions,
     module: 'insurance',
+    alsoRequires: INSURANCE_FILE_MODULE,
     entity: 'repair_case_decision',
     search: ['note', 'authorizationNo'],
     sortable: ['createdAt'],
@@ -417,6 +431,7 @@ export const FINANCIAL_PRODUCT_COLLECTIONS: readonly CollectionDef[] = [
     path: 'loan-contracts',
     table: s.loanContracts,
     module: 'insurance',
+    alsoRequires: INSURANCE_FILE_MODULE,
     entity: 'loan_contract',
     search: ['contractNumber', 'borrowerName'],
     sortable: ['contractNumber', 'principalHalalas', 'status', 'startDate', 'createdAt'],
@@ -448,6 +463,7 @@ export const FINANCIAL_PRODUCT_COLLECTIONS: readonly CollectionDef[] = [
     path: 'loan-repayments',
     table: s.loanRepayments,
     module: 'insurance',
+    alsoRequires: INSURANCE_FILE_MODULE,
     entity: 'loan_repayment',
     search: ['contractNumber'],
     sortable: ['sequence', 'dueDate', 'amountDueHalalas', 'status', 'createdAt'],

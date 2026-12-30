@@ -36,7 +36,9 @@
  *  compared them.
  *
  *  Gated on `procurement`. Money is integer halalas; no total is client-sent.
- */import {
+ */
+import {
+  type GoodsReceipt,
   type PurchaseOrderCreate,
   type PurchaseOrderReceiveBody,
   type PurchaseOrderUpdate,
@@ -64,6 +66,8 @@ import type { RequestMeta } from '../../http/context'
 import { badRequest, conflict, notFound, ruleViolated } from '../../http/errors'
 import { hasPermission, requireApproval, requireDifferentApprover } from '../../security/permissions'
 import { applyShelf, defaultShelf } from '../../services/branch-stock'
+import { recordGoodsReceipt, type ReceivedLine } from '../../services/parts/flow'
+import { stockHolds } from '../../services/parts/stock-ops'
 import { insertRequisitionLines, nextCode } from '../../services/procurement'
 import {
   activeChainProblem,
@@ -762,7 +766,7 @@ export async function receivePurchaseOrder(
   id: string,
   input: PurchaseOrderReceiveBody,
   meta: AuditMeta,
-): Promise<{ order: PurchaseOrderRow; stocked: StockedLine[]; notStocked: NotStockedLine[] }> {
+): Promise<{ order: PurchaseOrderRow; stocked: StockedLine[]; notStocked: NotStockedLine[]; goodsReceipt: GoodsReceipt }> {
   /* Approved, sent and receiving (a further partial receipt, a same-state
    * move) may receive; draft, received and closed are a 422 from the
    * lifecycle table — its sentence says why, where the old "Approve it first"
@@ -782,9 +786,8 @@ export async function receivePurchaseOrder(
   const lines = await repo.listPurchaseOrderLines(tx, order.id, { forUpdate: true })
   const byId = new Map(lines.map((line) => [line.id, line]))
 
-  /* One id for this receipt event. It is not a stored entity — receiving
-   * books against the order's lines — but the ledger posting needs a
-   * source id to be traceable back to what produced it. */
+  /* One id for this receipt event: the ledger posting's source id and, since
+   * C4 (drizzle/0229), the id of the goods receipt (GRN) it writes. */
   const receiptId = ulid()
 
   /* Where the received goods went. Every line lands in exactly one of
@@ -794,10 +797,27 @@ export async function receivePurchaseOrder(
   const notStocked: NotStockedLine[] = []
   let stockedValueHalalas = 0
   let unstockedValueHalalas = 0
+  /* C4: what this receipt's GRN records, line by line. */
+  const grnLines: ReceivedLine[] = []
 
-  for (const receipt of input.lines) {
-    const line = byId.get(receipt.lineId)
+  for (const entry of input.lines) {
+    const line = byId.get(entry.lineId)
     if (!line) throw badRequest('That line is not on this purchase order.', 'lineId')
+    /* C4: units damaged on arrival are recorded on the GRN and go back to the
+     * supplier; only the accepted rest counts toward the order, is stocked and
+     * is owed. With no damage this is the receipt as it always was. */
+    const damagedQty = entry.damagedQty ?? 0
+    const receipt = { lineId: entry.lineId, qty: entry.qty - damagedQty }
+    const grnLine: ReceivedLine = {
+      purchaseOrderLineId: line.id,
+      receivedQty: entry.qty,
+      damagedQty,
+      binLocation: entry.binLocation ?? null,
+      unitCostHalalas: line.unitPriceHalalas,
+      partId: null,
+    }
+    grnLines.push(grnLine)
+    if (receipt.qty === 0) continue
     const outcome = checkReceive({
       orderedQty: line.qty,
       receivedQty: line.receivedQty,
@@ -899,6 +919,7 @@ export async function receivePurchaseOrder(
       qty: receipt.qty,
       onHand: movedPart.onHand,
     })
+    grnLine.partId = part.id
     stockedValueHalalas += lineValue
   }
 
@@ -906,6 +927,15 @@ export async function receivePurchaseOrder(
    * met (or, with approval, exceeded) its ordered quantity, otherwise
    * receiving. Re-read under the same lock. */
   const after = await repo.listPurchaseOrderLines(tx, order.id, { sorted: false })
+  const goodsReceipt = await recordGoodsReceipt(
+    tx,
+    principal,
+    receiptId,
+    { id: order.id, supplierId: order.supplierId, branchId: order.branchId },
+    grnLines,
+    { photoRefs: input.photoRefs ?? [], note: input.reason ?? null },
+    stockHolds(tx, principal, meta),
+  )
   const complete = after.every((line) => line.receivedQty >= line.qty)
   const nextStatus = complete ? 'received' : 'receiving'
   /* Backstop against the table; the entry check above already admitted
@@ -978,7 +1008,11 @@ export async function receivePurchaseOrder(
     before: { status: order.status },
     after: {
       status: updated.status,
-      received: input.lines.map((line: (typeof input.lines)[number]) => ({ lineId: line.lineId, qty: line.qty })),
+      received: input.lines.map((line: (typeof input.lines)[number]) => ({
+        lineId: line.lineId,
+        qty: line.qty,
+        damagedQty: line.damagedQty ?? 0,
+      })),
       overReceiptApproved: input.overReceiptApproved ?? false,
       /* Both outcomes on the audit row, not just the happy one: "which of
        * these actually reached the shelf" has to be answerable afterwards
@@ -990,7 +1024,7 @@ export async function receivePurchaseOrder(
     ...meta,
   })
 
-  return { order: updated, stocked, notStocked }
+  return { order: updated, stocked, notStocked, goodsReceipt }
 }
 
 /** An order's lines as the receiving screen reads them, with each line total. */

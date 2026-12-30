@@ -93,12 +93,12 @@ export function monthWindow(month: string): { from: string; to: string } {
 }
 
 /** Whether the role may read `GET /vehicle-costs`, which the server gates on
- *  all four of these: the vehicles, the money, the premiums and the fleet
- *  membership. Asked first so a role without them is told so, rather than
+ *  all five of these: the vehicles, the money, the premiums (insurance and
+ *  the accounting file behind it) and the fleet membership. Asked first so a role without them is told so, rather than
  *  shown a 403 as if the server had failed. */
 export function useCanReadFleetCosts(): boolean {
   const { can } = useSession()
-  return can('vehicles', 'v') && can('invoices', 'v') && can('insurance', 'v') && can('customers', 'v')
+  return can('vehicles', 'v') && can('invoices', 'v') && can('insurance', 'v') && can('accounting', 'v') && can('customers', 'v')
 }
 
 /** One fleet's costs over a window, from `GET /vehicle-costs?fleetId=` — every

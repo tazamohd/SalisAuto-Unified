@@ -8,5 +8,7 @@
 /* 44px is the minimum height of any control; 52 the mobile action bar.
    `--w-sidebar` is 264px because that is the width the Workshop Flow canvas
    draws `Sidebar.dc.html` at (`$preview.width`). */
+/* Handoff name for the 44px minimum control height. */
+--touch-min:44px;
 --h-input:44px;--h-btn:44px;--h-btn-sm:36px;--h-btn-lg:52px;--h-topbar:56px;--w-sidebar:264px;
 }

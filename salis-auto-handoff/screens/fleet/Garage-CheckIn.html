@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>Fleet vehicle check-in</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&amp;family=JetBrains+Mono:wght@600&amp;family=Montserrat:wght@700&amp;family=Noto+Sans+Arabic:wght@400;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#0A5ED7}a:hover{color:#0A4FB8}
+.side{flex:1 1 240px;background:#0B1F3B;color:#FFFFFF;padding:24px 16px;box-sizing:border-box;display:flex;flex-direction:column;gap:4px}
+.main{flex:999 1 560px;min-width:0;padding:24px 40px 48px;box-sizing:border-box;display:flex;flex-direction:column;gap:24px}
+.nav{display:flex;align-items:center;gap:12px;min-height:44px;padding:0 12px;border-radius:8px;color:#C9D6E8;text-decoration:none;font-size:14px;font-weight:600;box-sizing:border-box}
+.nav:hover{color:#FFFFFF}
+.nav.on{background:#16325A;color:#FFFFFF;border-inline-start:3px solid #0BB3FF}
+.grp{padding:16px 12px 4px;font-size:12px;line-height:16px;color:#97A6B8;font-weight:600}
+.card{background:#FFFFFF;border:1px solid #DCE3EC;border-radius:12px;padding:24px;box-sizing:border-box;min-width:0}
+.h2{margin:0;font-family:'Montserrat','Noto Sans Arabic',system-ui,sans-serif;font-size:20px;line-height:28px;color:#0B1F3B}
+.sub{display:block;font-size:12px;line-height:16px;color:#5B6878;font-weight:400}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace;font-weight:600;font-size:14px}
+.chip{display:inline-flex;align-items:center;height:24px;padding:0 10px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
+.c-n{background:#E8EEF6;color:#16202E}.c-b{background:#E3EEFD;color:#0A4FB8}.c-bs{background:#0A5ED7;color:#FFFFFF}.c-o{background:#FFF0E4;color:#A84A0C}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 16px;border-radius:8px;font:600 14px/20px 'Inter','Noto Sans Arabic',system-ui,sans-serif;border:1px solid #DCE3EC;background:#FFFFFF;color:#16202E;text-decoration:none;cursor:pointer;box-sizing:border-box}
+.btn-p{background:#F97316;border-color:#F97316;color:#1E0D00}
+.btn-b{background:#0A5ED7;border-color:#0A5ED7;color:#FFFFFF}
+.fld{display:flex;flex-direction:column;gap:6px;font-size:14px;line-height:20px;font-weight:600}
+.fld input,.fld select,.fld textarea{min-height:44px;border:1px solid #DCE3EC;border-radius:8px;padding:10px 12px;font:400 14px/20px 'Inter','Noto Sans Arabic',system-ui,sans-serif;color:#16202E;background:#FFFFFF;box-sizing:border-box;width:100%}
+.auto{background:#E3EEFD !important;color:#0A4FB8 !important}
+.tab{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:8px;font-size:14px;font-weight:600;text-decoration:none;color:#16202E;border:1px solid #DCE3EC;background:#FFFFFF}
+.tab.on{background:#0B1F3B;border-color:#0B1F3B;color:#FFFFFF}
+.ph{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;height:96px;border:1px dashed #97A6B8;border-radius:8px;font-size:12px;line-height:16px;color:#5B6878;text-align:center;background:#F3F6FA}
+.ph.ok{border-style:solid;border-color:#0A5ED7;background:#E3EEFD;color:#0A4FB8}
+.row{display:flex;justify-content:space-between;gap:12px;font-size:14px;line-height:20px;padding:8px 0;border-bottom:1px solid #DCE3EC}
+</style>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+</head>
+<body>
+
+
+<div dir="rtl" style="display: flex; flex-wrap: wrap; min-height: 100vh; background: #F3F6FA; color: #16202E; font-family: 'Inter', 'Noto Sans Arabic', system-ui, sans-serif; font-size: 15px; line-height: 24px">
+
+<nav class="side" aria-label="Garage">
+<div style="padding: 4px 12px 16px; font-family: 'Montserrat', 'Noto Sans Arabic', system-ui, sans-serif; font-weight: 700; font-size: 20px; line-height: 28px"><span style="color: #FFFFFF">SALIS</span> <span style="color: #0BB3FF">AUTO</span><span style="display: block; font-size: 13px; line-height: 20px; color: #C9D6E8; font-weight: 600">سلس اوتو · ورشة الملز</span></div>
+<span class="grp">الورشة · Workshop</span>
+<a class="nav on" href="Garage-CheckIn.html">الاستقبال · Reception</a>
+<a class="nav" href="Garage-Estimate.html">التقديرات · Estimates</a>
+<a class="nav" href="Garage-Repair-QC.html">أوامر العمل · Job cards</a>
+<a class="nav" href="Garage-Release.html">التسليم · Release</a>
+<span class="grp">العملاء · Customers</span>
+<a class="nav" href="#">العملاء والأساطيل · Customers &amp; fleets</a>
+<span class="grp">المالية · Finance</span>
+<a class="nav" href="Finance-Billing.html">فوترة الأساطيل · Fleet billing</a>
+</nav>
+
+<main class="main">
+<header style="display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-end; justify-content: space-between">
+<div>
+<h1 style="margin: 0; font-family: 'Montserrat', 'Noto Sans Arabic', system-ui, sans-serif; font-size: 34px; line-height: 44px; color: #0B1F3B">استلام مركبة أسطول</h1>
+<p style="margin: 0; color: #5B6878; font-size: 14px">Fleet vehicle check-in · ١٩ جمادى الآخرة ١٤٤٨ · 29 Nov 2026 · 09:10</p>
+</div>
+<div style="display: flex; gap: 8px; flex-wrap: wrap" role="tablist">
+<a class="tab on" href="#" role="tab" aria-selected="true">من طلب أسطول · From fleet request</a>
+<a class="tab" href="#walkin" role="tab" aria-selected="false">حضور مباشر · Walk-in</a>
+</div>
+</header>
+
+<div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+<section class="card" style="flex: 999 1 560px; display: flex; flex-direction: column; gap: 20px" aria-label="Check-in form">
+<div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end">
+<label class="fld" style="flex: 1 1 240px">رقم الطلب أو اللوحة · Request or plate<input type="text" value="REQ-26-0144" style="font-family: 'JetBrains Mono', ui-monospace, monospace"></label>
+<span class="chip c-b" style="height: 32px">تم العثور على الطلب · Request found</span>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px">
+<label class="fld">اللوحة · Plate<input class="auto" type="text" value="MZN 2075" style="font-family: 'JetBrains Mono', ui-monospace, monospace"></label>
+<label class="fld">المركبة · Vehicle<input class="auto" type="text" value="Toyota Hiace 2020"></label>
+<label class="fld">رقم الهيكل · VIN<input class="auto" type="text" value="JTFSS22P0L0182736" style="font-family: 'JetBrains Mono', ui-monospace, monospace"></label>
+<label class="fld">رقم أمر الشراء · Fleet PO<input class="auto" type="text" value="PO-88213" style="font-family: 'JetBrains Mono', ui-monospace, monospace"></label>
+<label class="fld">قراءة العداد · Odometer (km)<input type="text" value="212,480" style="font-family: 'JetBrains Mono', ui-monospace, monospace"></label>
+<label class="fld">الوقود · Fuel<select><option>نصف · 1/2</option></select></label>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px">
+<label class="fld">السائق المسلِّم · Driver dropping off<input type="text" value="محمد العتيبي"></label>
+<label class="fld">آخر ٤ أرقام من الهوية · ID last 4<input type="text" value="4410" style="font-family: 'JetBrains Mono', ui-monospace, monospace"></label>
+</div>
+
+<label class="fld">شكوى الأسطول · Fleet complaint<textarea class="auto" rows="2">صوت في الفرامل الأمامية · Noise from front brakes</textarea></label>
+
+<div>
+<b style="font-size: 14px">صور الاستلام · Check-in photos <span class="sub" style="display: inline">4 of 6 required</span></b>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 12px; margin-top: 8px">
+<div class="ph ok">✓<br>أمام · Front</div>
+<div class="ph ok">✓<br>خلف · Rear</div>
+<div class="ph ok">✓<br>يمين · Right</div>
+<div class="ph ok">✓<br>يسار · Left</div>
+<button class="ph" type="button" style="font: inherit; font-size: 12px; cursor: pointer"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"></path><circle cx="12" cy="13" r="3.5"></circle></svg>لوحة العدادات<br>Dashboard</button>
+<button class="ph" type="button" style="font: inherit; font-size: 12px; cursor: pointer"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"></path><circle cx="12" cy="13" r="3.5"></circle></svg>أضرار سابقة<br>Existing damage</button>
+</div>
+</div>
+
+<div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center">
+<button class="btn btn-p" type="button">فتح أمر العمل · Open job card</button>
+<button class="btn" type="button">حفظ كمسودة · Save draft</button>
+<span style="font-size: 13px; color: #5B6878">يصل للأسطول إشعار بالاستلام مع الصور. · The fleet is notified with the photos.</span>
+</div>
+</section>
+
+<aside style="flex: 1 1 320px; display: flex; flex-direction: column; gap: 24px">
+<section class="card" aria-label="Fleet account">
+<h2 class="h2">حساب الأسطول<span class="sub">Fleet account</span></h2>
+<p style="margin: 8px 0 4px; font-weight: 600">شركة أسطول تجريبي · Demo Fleet Co.</p>
+<span class="chip c-b">نشط · Active</span>
+<div style="margin-top: 12px">
+<div class="row"><span>الائتمان المستخدم<span class="sub">Credit used</span></span><span class="mono">48,250 / 150,000</span></div>
+<div style="height: 8px; border-radius: 999px; background: #E8EEF6; margin: 8px 0" role="img" aria-label="32% of credit limit used"><div style="width: 32%; height: 8px; border-radius: 999px; background: #0A5ED7"></div></div>
+<div class="row"><span>حد الاعتماد التلقائي<span class="sub">Auto-approval limit</span></span><span class="mono">SAR 2,000.00</span></div>
+<div class="row"><span>أمر شراء إلزامي<span class="sub">PO required</span></span><span>نعم · Yes</span></div>
+<div class="row" style="border-bottom: 0"><span>التسليم<span class="sub">Release</span></span><span>على الحساب · On account</span></div>
+</div>
+</section>
+
+<section id="walkin" class="card" style="display: flex; flex-direction: column; gap: 12px; border-color: #F97316" aria-label="Walk-in">
+<h2 class="h2">حضور مباشر<span class="sub">Walk-in without a booking</span></h2>
+<p style="margin: 0; font-size: 14px; line-height: 22px">اللوحة <span class="mono">KLM 1190</span> مسجلة لدى <b>Demo Fleet Co.</b> ولا يوجد طلب لها.<br><span style="color: #5B6878">Plate is on a fleet's register but has no request.</span></p>
+<div style="padding: 12px; border-radius: 8px; background: #FFF0E4; color: #A84A0C; font-size: 13px; line-height: 20px">يُفتح أمر العمل بحالة «بانتظار تأكيد الأسطول». لا يُرسل تقدير قبل التأكيد.<br>Job card opens as "awaiting fleet confirmation". No estimate is sent until the fleet confirms.</div>
+<button class="btn btn-b" type="button">إرسال للأسطول للتأكيد · Ask fleet to confirm</button>
+<p style="margin: 0; font-size: 12px; line-height: 16px; color: #5B6878">إن رفض الأسطول أو لم تكن اللوحة مسجلة: يُعامل كعميل أفراد ويدفع عند التسليم. · If the fleet declines or the plate isn't on any register: treat as a retail customer who pays at release.</p>
+</section>
+</aside>
+</div>
+</main>
+</div>
+
+
+</body>
+</html>

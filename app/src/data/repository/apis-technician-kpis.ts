@@ -52,4 +52,4 @@ export function createTechnicianKpiApi(baseUrl: string): TechnicianKpiApi {
   }
 }
 
-export const technicianKpiApi: TechnicianKpiApi | null = API_URL ? createTechnicianKpiApi(API_URL) : null
+export const technicianKpiApi: TechnicianKpiApi | null = API_URL ? /* @__PURE__ */ createTechnicianKpiApi(API_URL) : null

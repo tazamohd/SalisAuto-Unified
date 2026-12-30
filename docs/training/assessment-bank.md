@@ -453,7 +453,7 @@ This document contains the assessment question bank for SALIS AUTO training cert
 
 - A) Invoices and payments only
 - B) Customers, vehicles, appointments, feedback, leads, opportunities
-- C) All 41 modules
+- C) All 43 modules
 - D) Dashboard only
 
 **Correct**: B | Call center agents access customers, vehicles, appointments, feedback, leads, and opportunities.
@@ -511,7 +511,7 @@ This document contains the assessment question bank for SALIS AUTO training cert
 
 - A) hr and staff only
 - B) hr, staff, and reports
-- C) All 41 modules
+- C) All 43 modules
 - D) hr only
 
 **Correct**: B | The HR Manager accesses hr (v,c,e,a), staff (v,c,e,a), and reports (v,x).
@@ -579,9 +579,9 @@ This document contains the assessment question bank for SALIS AUTO training cert
 - A) 14
 - B) 21
 - C) 32
-- D) 41
+- D) 43
 
-**Correct**: D | There are 41 RBAC modules in the platform.
+**Correct**: D | There are 43 RBAC modules in the platform.
 
 **A03.** How many SOD pairs are enforced by the system?
 
@@ -614,10 +614,10 @@ This document contains the assessment question bank for SALIS AUTO training cert
 
 - A) 8
 - B) 10
-- C) 15
+- C) 17
 - D) 20
 
-**Correct**: C | There are 15 built-in roles in the platform (14 business roles plus the `test` QA role).
+**Correct**: C | There are 17 built-in roles in the platform (16 business roles plus the `test` QA role).
 
 **A07.** What are the six permission actions in the RBAC system?
 
@@ -860,10 +860,10 @@ This document contains the assessment question bank for SALIS AUTO training cert
 
 - A) 8
 - B) 10
-- C) 15
+- C) 17
 - D) 20
 
-**Correct**: C | The platform has 15 built-in roles (14 business roles plus the `test` QA role).
+**Correct**: C | The platform has 17 built-in roles (16 business roles plus the `test` QA role).
 
 **FN07.** What time does the demo environment reset daily?
 

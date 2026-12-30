@@ -105,4 +105,4 @@ export function createSegmentsApi(baseUrl: string): SegmentsApi {
   }
 }
 
-export const segmentsApi: SegmentsApi | null = API_URL ? createSegmentsApi(API_URL) : null
+export const segmentsApi: SegmentsApi | null = API_URL ? /* @__PURE__ */ createSegmentsApi(API_URL) : null

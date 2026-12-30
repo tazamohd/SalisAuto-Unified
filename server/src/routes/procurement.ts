@@ -263,6 +263,7 @@ export function registerProcurementRoutes(app: FastifyInstance, deps: RouteDeps)
         ...presentOrder(principal, received.order),
         stocked: received.stocked,
         notStocked: received.notStocked,
+        goodsReceipt: received.goodsReceipt,
       }
       await recordResult(tx, { orgId: principal.orgId, key, endpoint, requestHash, status: 200, body })
       return { status: 200, body }

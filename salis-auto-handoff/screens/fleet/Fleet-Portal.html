@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>Fleet portal dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&amp;family=JetBrains+Mono:wght@600&amp;family=Montserrat:wght@700&amp;family=Noto+Sans+Arabic:wght@400;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#0A5ED7}a:hover{color:#0A4FB8}
+.side{flex:1 1 240px;background:#0B1F3B;color:#FFFFFF;padding:24px 16px;box-sizing:border-box;display:flex;flex-direction:column;gap:4px}
+.main{flex:999 1 560px;min-width:0;padding:24px 40px 48px;box-sizing:border-box;display:flex;flex-direction:column;gap:24px}
+.nav{display:flex;align-items:center;gap:12px;min-height:44px;padding:0 12px;border-radius:8px;color:#C9D6E8;text-decoration:none;font-size:14px;font-weight:600;box-sizing:border-box}
+.nav:hover{color:#FFFFFF}
+.nav.on{background:#16325A;color:#FFFFFF;border-inline-start:3px solid #0BB3FF}
+.card{background:#FFFFFF;border:1px solid #DCE3EC;border-radius:12px;padding:24px;box-sizing:border-box;min-width:0}
+.h2{margin:0;font-family:'Montserrat','Noto Sans Arabic',system-ui,sans-serif;font-size:20px;line-height:28px;color:#0B1F3B}
+.sub{display:block;font-size:12px;line-height:16px;color:#5B6878;font-weight:400}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace;font-weight:600;font-size:14px}
+.chip{display:inline-flex;align-items:center;height:24px;padding:0 10px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
+.c-n{background:#E8EEF6;color:#16202E}.c-b{background:#E3EEFD;color:#0A4FB8}.c-bs{background:#0A5ED7;color:#FFFFFF}.c-o{background:#FFF0E4;color:#A84A0C}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 16px;border-radius:8px;font:600 14px/20px 'Inter','Noto Sans Arabic',system-ui,sans-serif;border:1px solid #DCE3EC;background:#FFFFFF;color:#16202E;text-decoration:none;cursor:pointer;box-sizing:border-box}
+.btn-p{background:#F97316;border-color:#F97316;color:#1E0D00}
+.btn-b{background:#0A5ED7;border-color:#0A5ED7;color:#FFFFFF}
+.btn-s{min-height:44px;padding:0 12px;font-size:13px}
+.tbl{width:100%;border-collapse:collapse;font-size:14px;line-height:20px}
+.tbl th{text-align:right;font-size:12px;line-height:16px;color:#5B6878;font-weight:600;padding:10px 12px;border-bottom:1px solid #DCE3EC;white-space:nowrap}
+.tbl td{padding:12px;border-bottom:1px solid #DCE3EC;vertical-align:middle}
+.fld{display:flex;flex-direction:column;gap:6px;font-size:14px;line-height:20px;font-weight:600}
+.fld input,.fld select,.fld textarea{min-height:44px;border:1px solid #DCE3EC;border-radius:8px;padding:10px 12px;font:400 14px/20px 'Inter','Noto Sans Arabic',system-ui,sans-serif;color:#16202E;background:#FFFFFF;box-sizing:border-box;width:100%}
+.kpi{display:flex;flex-direction:column;gap:4px}
+.kpi b{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:28px;line-height:36px;color:#0B1F3B}
+</style>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+</head>
+<body>
+
+
+<div dir="rtl" style="display: flex; flex-wrap: wrap; min-height: 100vh; background: #F3F6FA; color: #16202E; font-family: 'Inter', 'Noto Sans Arabic', system-ui, sans-serif; font-size: 15px; line-height: 24px">
+
+<nav class="side" aria-label="Fleet portal">
+<div style="padding: 4px 12px 24px; font-family: 'Montserrat', 'Noto Sans Arabic', system-ui, sans-serif; font-weight: 700; font-size: 20px; line-height: 28px"><span style="color: #FFFFFF">SALIS</span> <span style="color: #0BB3FF">AUTO</span><span style="display: block; font-size: 13px; line-height: 20px; color: #C9D6E8; font-weight: 600">سلس اوتو · بوابة الأسطول</span></div>
+<a class="nav on" href="Fleet-Portal.html">لوحة الأسطول · Dashboard</a>
+<a class="nav" href="#">المركبات · Vehicles</a>
+<a class="nav" href="#">طلبات الخدمة · Requests</a>
+<a class="nav" href="Fleet-Approval.html">الموافقات · Approvals <span class="chip c-o" style="margin-inline-start: auto">٣</span></a>
+<a class="nav" href="Fleet-Statement.html">كشوف الحساب · Statements</a>
+<a class="nav" href="#">الورش المعتمدة · Garages</a>
+<a class="nav" href="#">المستخدمون والصلاحيات · Users</a>
+</nav>
+
+<main class="main">
+<header style="display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-end; justify-content: space-between">
+<div>
+<h1 style="margin: 0; font-family: 'Montserrat', 'Noto Sans Arabic', system-ui, sans-serif; font-size: 34px; line-height: 44px; color: #0B1F3B">لوحة الأسطول</h1>
+<p style="margin: 0; color: #5B6878; font-size: 14px">Fleet dashboard · شركة أسطول تجريبي · Demo Fleet Co. · ١٩ جمادى الآخرة ١٤٤٨ · 29 Nov 2026</p>
+</div>
+<a class="btn btn-p" href="#new-request">+ طلب خدمة جديد · New service request</a>
+</header>
+
+<section style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px" aria-label="Summary">
+<div class="card kpi"><span>في الورش الآن<span class="sub">In a garage now</span></span><b>7</b></div>
+<div class="card kpi" style="background: #FFF0E4; border-color: #F97316"><span style="color: #A84A0C">بانتظار اعتمادك<span class="sub" style="color: #A84A0C">Awaiting your approval</span></span><b style="color: #A84A0C">3</b></div>
+<div class="card kpi"><span>جاهزة للاستلام<span class="sub">Ready for pickup</span></span><b>2</b></div>
+<div class="card kpi"><span>المستحق على الحساب<span class="sub">Owed on account · limit SAR 150,000.00</span></span><b>48,250.00</b></div>
+</section>
+
+<div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+<section class="card" style="flex: 999 1 560px; padding: 0" aria-label="Vehicles in service">
+<div style="display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center; padding: 20px 24px">
+<h2 class="h2">مركباتي في الورش<span class="sub">Vehicles in service · all garages</span></h2>
+<div style="display: flex; gap: 8px; flex-wrap: wrap">
+<span class="chip c-bs">الكل ١١</span><span class="chip c-n">ورشة الملز ٦</span><span class="chip c-n">ورشة السلي ٣</span><span class="chip c-n">ورشة الدمام ٢</span>
+</div>
+</div>
+<div style="overflow-x: auto">
+<table class="tbl">
+<thead><tr><th>اللوحة<span class="sub">Plate</span></th><th>المركبة<span class="sub">Vehicle</span></th><th>الورشة<span class="sub">Garage</span></th><th>المرحلة<span class="sub">Stage</span></th><th>أمر العمل<span class="sub">Job card</span></th><th>الإجراء<span class="sub">Action</span></th></tr></thead>
+<tbody>
+<tr><td class="mono">RST 4821</td><td>تويوتا هايلكس ٢٠٢٣<span class="sub">Toyota Hilux 2023</span></td><td>ورشة الملز<span class="sub">Al-Malaz (demo)</span></td><td><span class="chip c-o">بانتظار اعتمادك · Approve estimate</span></td><td class="mono">JC-26-0418</td><td><a class="btn btn-p btn-s" href="Fleet-Approval.html">مراجعة · Review</a></td></tr>
+<tr><td class="mono">KLM 1190</td><td>هيونداي H1 ٢٠٢٢<span class="sub">Hyundai H1 2022</span></td><td>ورشة السلي<span class="sub">Al-Sulay (demo)</span></td><td><span class="chip c-o">حضور مباشر · Walk-in, confirm it's yours</span></td><td class="mono">JC-26-0431</td><td style="white-space: nowrap"><button class="btn btn-b btn-s" type="button">تأكيد · Confirm</button> <button class="btn btn-s" type="button">ليست لنا · Not ours</button></td></tr>
+<tr><td class="mono">ANB 7302</td><td>إيسوزو NPR ٢٠٢١<span class="sub">Isuzu NPR 2021</span></td><td>ورشة الملز<span class="sub">Al-Malaz (demo)</span></td><td><span class="chip c-o">أعمال إضافية · Extra work to approve</span></td><td class="mono">JC-26-0397</td><td><a class="btn btn-p btn-s" href="Fleet-Approval.html">مراجعة · Review</a></td></tr>
+<tr><td class="mono">HDF 5518</td><td>نيسان صني ٢٠٢٤<span class="sub">Nissan Sunny 2024</span></td><td>ورشة الملز<span class="sub">Al-Malaz (demo)</span></td><td><span class="chip c-n">بانتظار قطعة · Waiting for part, ETA 2 Dec</span></td><td class="mono">JC-26-0402</td><td><a href="#">التفاصيل · Details</a></td></tr>
+<tr><td class="mono">TRB 3306</td><td>تويوتا كامري ٢٠٢٣<span class="sub">Toyota Camry 2023</span></td><td>ورشة الدمام<span class="sub">Dammam (demo)</span></td><td><span class="chip c-b">قيد الإصلاح · In repair</span></td><td class="mono">JC-26-0425</td><td><a href="#">التفاصيل · Details</a></td></tr>
+<tr><td class="mono">GHK 8840</td><td>فورد ترانزيت ٢٠٢٢<span class="sub">Ford Transit 2022</span></td><td>ورشة السلي<span class="sub">Al-Sulay (demo)</span></td><td><span class="chip c-bs">جاهزة للاستلام · Ready, code 4417</span></td><td class="mono">JC-26-0388</td><td><a href="#">رمز الاستلام · Pickup code</a></td></tr>
+<tr><td class="mono">MZN 2075</td><td>تويوتا هايس ٢٠٢٠<span class="sub">Toyota Hiace 2020</span></td><td>ورشة الملز<span class="sub">Al-Malaz (demo)</span></td><td><span class="chip c-n">طلب مرسل · Requested for 1 Dec</span></td><td class="mono">REQ-26-0144</td><td><button class="btn btn-s" type="button">إلغاء الطلب · Cancel</button></td></tr>
+</tbody>
+</table>
+</div>
+</section>
+
+<section id="new-request" class="card" style="flex: 1 1 320px; display: flex; flex-direction: column; gap: 16px" aria-label="New service request">
+<h2 class="h2">طلب خدمة جديد<span class="sub">New service request</span></h2>
+<label class="fld">المركبة · Vehicle<select><option>MZN 2075 · Toyota Hiace 2020</option></select></label>
+<label class="fld">الورشة · Garage<select><option>ورشة الملز · Al-Malaz — 4.2 km</option><option>ورشة السلي · Al-Sulay</option></select></label>
+<label class="fld">نوع الخدمة · Service type<select><option>صيانة دورية · Periodic service</option><option>إصلاح عطل · Repair</option></select></label>
+<label class="fld">وصف المشكلة · Complaint<textarea rows="3">صوت في الفرامل الأمامية · Noise from front brakes</textarea></label>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
+<label class="fld">الموعد · Preferred date<input type="text" value="1 Dec 2026 · ١١ ص"></label>
+<label class="fld">رقم أمر الشراء · PO no.<input type="text" value="PO-88213" style="font-family: 'JetBrains Mono', ui-monospace, monospace"></label>
+</div>
+<label class="fld">السائق · Driver<input type="text" value="محمد العتيبي · 05X XXX 4410"></label>
+<button class="btn btn-p" type="button">إرسال الطلب · Send request</button>
+<p style="margin: 0; font-size: 12px; line-height: 16px; color: #5B6878">يمكن إلغاء الطلب حتى استلام المركبة في الورشة. · You can cancel until the garage checks the vehicle in.</p>
+</section>
+</div>
+</main>
+</div>
+
+
+</body>
+</html>

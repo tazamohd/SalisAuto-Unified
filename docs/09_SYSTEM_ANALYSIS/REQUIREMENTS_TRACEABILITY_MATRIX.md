@@ -26,20 +26,20 @@ Every link below is derived from a real identifier — a permission module, a ta
 
 | Objective | Capability | Requirement | Entities | Endpoints | Permissioned roles | Screens | Rules | Linked test suites |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| OBJ-THROUGHPUT | CAP-WORKSHOP | FR-WORKSHOP-001 | 32 | 321 | 12 | 51 | 0 | 206 |
-| OBJ-RETENTION | CAP-CUSTOMERS | FR-CUSTOMERS-001 | 3 | 39 | 9 | 5 | 4 | 107 |
-| OBJ-THROUGHPUT | CAP-VEHICLES | FR-VEHICLES-001 | 13 | 139 | 11 | 19 | 4 | 81 |
-| OBJ-MARGIN | CAP-INVENTORY | FR-INVENTORY-001 | 6 | 75 | 9 | 13 | 13 | 55 |
-| OBJ-MARGIN | CAP-PROCUREMENT | FR-PROCUREMENT-001 | 4 | 40 | 8 | 17 | 8 | 36 |
-| OBJ-CASH | CAP-BILLING | FR-BILLING-001 | 4 | 67 | 9 | 12 | 0 | 130 |
-| OBJ-CASH | CAP-ACCOUNTING | FR-ACCOUNTING-001 | 29 | 253 | 5 | 44 | 0 | 96 |
+| OBJ-THROUGHPUT | CAP-WORKSHOP | FR-WORKSHOP-001 | 32 | 338 | 12 | 55 | 0 | 217 |
+| OBJ-RETENTION | CAP-CUSTOMERS | FR-CUSTOMERS-001 | 3 | 41 | 9 | 5 | 4 | 110 |
+| OBJ-THROUGHPUT | CAP-VEHICLES | FR-VEHICLES-001 | 13 | 139 | 11 | 19 | 4 | 82 |
+| OBJ-MARGIN | CAP-INVENTORY | FR-INVENTORY-001 | 6 | 78 | 9 | 13 | 13 | 61 |
+| OBJ-MARGIN | CAP-PROCUREMENT | FR-PROCUREMENT-001 | 4 | 44 | 8 | 19 | 8 | 41 |
+| OBJ-CASH | CAP-BILLING | FR-BILLING-001 | 4 | 93 | 9 | 13 | 0 | 143 |
+| OBJ-CASH | CAP-ACCOUNTING | FR-ACCOUNTING-001 | 29 | 255 | 6 | 46 | 14 | 101 |
 | OBJ-CAPACITY | CAP-HR | FR-HR-001 | 12 | 171 | 10 | 23 | 24 | 72 |
 | OBJ-RETENTION | CAP-CRM | FR-CRM-001 | 9 | 122 | 7 | 30 | 0 | 45 |
 | OBJ-VISIBILITY | CAP-REPORTING | FR-REPORTING-001 | 0 | 5 | 10 | 18 | 0 | 5 |
 | OBJ-CONTROL | CAP-GOVERNANCE | FR-GOVERNANCE-001 | 7 | 72 | 10 | 8 | 4 | 20 |
-| OBJ-RETENTION | CAP-PORTALS | FR-PORTALS-001 | 0 | 19 | 14 | 42 | 0 | 18 |
+| OBJ-RETENTION | CAP-PORTALS | FR-PORTALS-001 | 0 | 19 | 14 | 48 | 0 | 18 |
 | OBJ-THROUGHPUT | CAP-AI | FR-AI-001 | 6 | 51 | 6 | 22 | 0 | 22 |
-| OBJ-CONTROL | CAP-PLATFORM | FR-PLATFORM-001 | 13 | 250 | 14 | 59 | 0 | 181 |
+| OBJ-CONTROL | CAP-PLATFORM | FR-PLATFORM-001 | 13 | 278 | 14 | 59 | 0 | 190 |
 | OBJ-CONTROL | CAP-IDENTITY | FR-IDENTITY-001 | 0 | 52 | 0 | 30 | 0 | 64 |
 | OBJ-RETENTION | CAP-WEBSITE | FR-WEBSITE-001 | 0 | 2 | 0 | 43 | 0 | 6 |
 | OBJ-RETENTION | CAP-CUSTOMERAPP | FR-CUSTOMERAPP-001 | 0 | 30 | 0 | 11 | 0 | 25 |
@@ -70,7 +70,7 @@ The honest part of a traceability matrix is the list of links that do not exist.
 
 A capability with endpoints but no linked suite is a real gap. A capability with **no endpoints** — the website, the design system, the feature map — is linked through the screen registry’s end-to-end coverage instead, which is the appropriate evidence for a surface with no API behind it.
 
-### Endpoints with no linked test (4 of 1708)
+### Endpoints with no linked test (4 of 1790)
 
 Linkage is by normalised path — parameters and literal ids wildcarded on both sides — and by HTTP method where the spec states one. A test that exercises an endpoint indirectly, through a golden path or a wrapper that hides the path, will not match, so this over-reports. It is still the right number to drive down.
 
@@ -82,8 +82,10 @@ Linkage is by normalised path — parameters and literal ids wildcarded on both 
 | POST | `/api/v1/service-catalog/bulk-update` | appointments:? |
 
 
-### Rule guards with no test naming them (1 of 39)
+### Rule guards with no test naming them (3 of 42)
 
 | Rule | Statement | Enforced in |
 | --- | --- | --- |
+| BR-BILLING-checkExplicitAllocations | Why an explicit allocation list is refused, or null. | `packages/contract/src/rules/billing.ts` |
+| BR-BILLING-computeExposure | A partner's exposure from its open cleared invoices. `today` is a YYYY-MM-DD; an invoice is overdue when its due date is before today. | `packages/contract/src/rules/billing.ts` |
 | BR-WORKSHOP-checkPromisedTime | Whether a time may be promised to a customer now. Judged only when the promise is made or changed: one that has since passed is a late job, and stays on the card as it was given. | `packages/contract/src/rules/workshop.ts` |

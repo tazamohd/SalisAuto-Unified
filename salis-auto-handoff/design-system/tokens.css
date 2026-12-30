@@ -1,0 +1,49 @@
+/* SALIS AUTO design tokens — generated from tokens.json (source of truth).
+   Fonts: Montserrat (display), Inter (body), Noto Sans Arabic (Arabic), JetBrains Mono (IDs & money). */
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Montserrat:wght@600;700&family=Noto+Sans+Arabic:wght@400;600;700&family=JetBrains+Mono:wght@500;600&display=swap");
+
+:root {
+  /* brand — same in both themes */
+  --navy: #0B1F3B;
+  --blue: #0A5ED7;
+  --blue-bright: #0BB3FF;   /* wordmark "AUTO", focus rings; never text on white */
+  --orange: #F97316;        /* primary CTA fill */
+  --on-orange: #1E0D00;     /* text on orange; never white */
+
+  /* light theme */
+  --surface: #F3F6FA;
+  --surface-raised: #FFFFFF;
+  --ink: #16202E;
+  --muted: #5B6878;
+  --line: #DCE3EC;
+  --chip: #E8EEF6;
+  --blue-tint: #E3EEFD;
+  --blue-ink: #0A4FB8;
+  --orange-tint: #FFF0E4;
+  --orange-ink: #A84A0C;
+
+  /* type */
+  --font-display: "Montserrat", "Noto Sans Arabic", system-ui, sans-serif;
+  --font-body: "Inter", "Noto Sans Arabic", system-ui, sans-serif;
+  --font-arabic: "Noto Sans Arabic", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  /* title-xl 34/40 700 · title-md 20/28 700 · body 15/24 400 · label 14/20 600 · caption 12/16 400 · id 14/20 600 mono */
+
+  /* spacing / radius / size */
+  --space-2: 8px;  --space-4: 16px;  --space-6: 24px;  --space-10: 40px;
+  --radius-sm: 8px; --radius-md: 12px; --radius-pill: 999px;
+  --touch-min: 44px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --surface: #08121F; --surface-raised: #0F1C2E; --ink: #E6EDF6; --muted: #97A6B8;
+    --line: #22344B; --chip: #172A42; --blue-tint: #0E2D57; --blue-ink: #8CC2FF;
+    --orange-tint: #3A1F0B; --orange-ink: #FFB27A;
+  }
+}
+:root[data-theme="dark"] {
+  --surface: #08121F; --surface-raised: #0F1C2E; --ink: #E6EDF6; --muted: #97A6B8;
+  --line: #22344B; --chip: #172A42; --blue-tint: #0E2D57; --blue-ink: #8CC2FF;
+  --orange-tint: #3A1F0B; --orange-ink: #FFB27A;
+}

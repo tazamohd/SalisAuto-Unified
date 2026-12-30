@@ -1,14 +1,14 @@
 {
-  "total": 475,
+  "total": 490,
   "counts": {
-    "DONE": 405,
+    "DONE": 412,
     "POST-MVP": 28,
     "EXTERNAL DEPENDENCY": 9,
     "FUTURE": 24,
-    "MVP GAP": 9
+    "MVP GAP": 17
   },
   "scopeClasses": {
-    "MVP": 308,
+    "MVP": 323,
     "FULL": 139,
     "REFERENCE": 28
   },
@@ -18,9 +18,9 @@
       "capability": "CAP-ACCOUNTING",
       "slice": "ALL",
       "scope": "MVP_REQUIRED",
-      "screens": 43,
-      "dataBacked": 43,
-      "endpoints": 253
+      "screens": 45,
+      "dataBacked": 45,
+      "endpoints": 255
     },
     {
       "capability": "CAP-ACCOUNTING",
@@ -58,9 +58,9 @@
       "capability": "CAP-BILLING",
       "slice": "ALL",
       "scope": "MVP_REQUIRED",
-      "screens": 11,
+      "screens": 12,
       "dataBacked": 11,
-      "endpoints": 67
+      "endpoints": 93
     },
     {
       "capability": "CAP-BILLING",
@@ -108,7 +108,7 @@
       "scope": "MVP_REQUIRED",
       "screens": 5,
       "dataBacked": 5,
-      "endpoints": 39
+      "endpoints": 41
     },
     {
       "capability": "CAP-DESIGNSYSTEM",
@@ -172,7 +172,7 @@
       "scope": "MVP_REQUIRED",
       "screens": 13,
       "dataBacked": 13,
-      "endpoints": 75
+      "endpoints": 78
     },
     {
       "capability": "CAP-PLATFORM",
@@ -180,7 +180,7 @@
       "scope": "MVP_REQUIRED",
       "screens": 53,
       "dataBacked": 51,
-      "endpoints": 250
+      "endpoints": 278
     },
     {
       "capability": "CAP-PLATFORM",
@@ -202,8 +202,8 @@
       "capability": "CAP-PORTALS",
       "slice": "ALL",
       "scope": "MVP_REQUIRED",
-      "screens": 40,
-      "dataBacked": 40,
+      "screens": 46,
+      "dataBacked": 43,
       "endpoints": 19
     },
     {
@@ -218,9 +218,9 @@
       "capability": "CAP-PROCUREMENT",
       "slice": "ALL",
       "scope": "MVP_REQUIRED",
-      "screens": 17,
-      "dataBacked": 17,
-      "endpoints": 40
+      "screens": 19,
+      "dataBacked": 19,
+      "endpoints": 44
     },
     {
       "capability": "CAP-REPORTING",
@@ -274,9 +274,9 @@
       "capability": "CAP-WORKSHOP",
       "slice": "ALL",
       "scope": "MVP_REQUIRED",
-      "screens": 49,
+      "screens": 53,
       "dataBacked": 49,
-      "endpoints": 321
+      "endpoints": 338
     },
     {
       "capability": "CAP-WORKSHOP",
@@ -297,13 +297,13 @@
   ],
   "reconciliation": {
     "screens": {
-      "total": 475,
-      "attributed": 475,
+      "total": 490,
+      "attributed": 490,
       "ok": true
     },
     "endpoints": {
-      "total": 1708,
-      "attributed": 1708,
+      "total": 1790,
+      "attributed": 1790,
       "ok": true
     },
     "surfaces": [

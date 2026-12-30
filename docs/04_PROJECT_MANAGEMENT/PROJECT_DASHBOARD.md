@@ -22,31 +22,32 @@ A view over the canonical registers. Nothing here is entered by hand; if a numbe
 
 | Measure | Value | Source |
 | --- | --- | --- |
-| Registered capabilities | 475 | `STATUS.json` |
-| Rendering | 475 of 475 | `STATUS.json` |
-| Wired to the API | 362 of 475 | `STATUS.json` |
-| Reading design fixtures | 0 of 475 | `STATUS.json` |
-| Product screens still to connect | 1 of 475 | `MASTER_REGISTRY.json` |
+| Registered capabilities | 490 | `STATUS.json` |
+| Rendering | 490 of 490 | `STATUS.json` |
+| Wired to the API | 369 of 490 | `STATUS.json` |
+| Reading design fixtures | 8 of 490 | `STATUS.json` |
+| Product screens still to connect | 9 of 490 | `MASTER_REGISTRY.json` |
 | Screens with no backend collection (BLK-013) | 1 | `BLOCKERS.json` / `MASTER_REGISTRY.json` |
-| End-to-end covered | 475 of 475 | `STATUS.json` |
+| End-to-end covered | 490 of 490 | `STATUS.json` |
 | Golden paths passing | 23 of 23 | `GOLDEN_PATHS.json` |
-| Arabic verified | 475 of 475 | `STATUS.json` |
-| Tablet verified | 475 of 475 | `STATUS.json` |
-| API endpoints | 1708 | the route files |
-| Test cases | 14282 | the spec files |
+| Arabic verified | 490 of 490 | `STATUS.json` |
+| Tablet verified | 490 of 490 | `STATUS.json` |
+| API endpoints | 1790 | the route files |
+| Test cases | 14688 | the spec files |
 | Open risks | 7 of 13 | `RISK_REGISTER.json` |
-| Open blockers | 1 | `BLOCKERS.json` |
+| Open blockers | 2 | `BLOCKERS.json` |
 | Unresolved findings | 0 of 49 | `FINDINGS.json` |
 | Release gates passing | 13 of 14 (measured 2026-12-22) | `RELEASE_GATES.json` |
 
 ## The one number that matters most
 
-**1 of 475 product screens are still not connected to the API** (1 with no backend collection, 0 on design fixtures). Everything else on this dashboard looks healthier than the project is, because "renders and is asserted" is a genuine achievement that is not the same as "works against the server". Read every other row against that one.
+**9 of 490 product screens are still not connected to the API** (1 with no backend collection, 8 on design fixtures). Everything else on this dashboard looks healthier than the project is, because "renders and is asserted" is a genuine achievement that is not the same as "works against the server". Read every other row against that one.
 
 ## Open blockers
 
 | ID | Severity | Title | What to do | Owner |
 | --- | --- | --- | --- | --- |
+| BLK-004 | CRITICAL | 8 rendered capabilities are mock-only | They render, but read fixtures rather than an API. Auth and public pages read no collection by design, and honest gap states (NO_BACKEND) are counted under BLK-013, not here. Cleared per capability as G4+ lands. | 05 |
 | BLK-013 | HIGH | 1 rendered capabilities have no backend collection yet | They show an honest empty state naming the missing collection rather than fixture data. Cleared per capability as the API grows to serve it. | 05 |
 
 ## BLK-013 — per-screen inventory

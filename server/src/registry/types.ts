@@ -47,6 +47,9 @@ export interface CollectionDef {
    *  holds the letter on `module` or on one of these; the writer narrows a
    *  write to the modules the row's own kind needs. */
   alsoModules?: readonly ModuleId[]
+  /** A second module on which the caller must hold the same letter, on the
+   *  uniform routes and the record history alike. */
+  alsoRequires?: ModuleId
   /** Admits a single-row `PATCH` by a caller without `e` on those modules, by
    *  what its body names. The writer still decides on the row itself. */
   mayPatch?: (principal: Principal, body: unknown) => boolean

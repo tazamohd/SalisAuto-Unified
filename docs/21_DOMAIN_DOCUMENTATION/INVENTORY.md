@@ -12,11 +12,11 @@
 
 # Domain — Parts and inventory
 
-**Status:** GENERATED · **Capability:** CAP-INVENTORY · **Sources as of:** 2026-12-28
+**Status:** GENERATED · **Capability:** CAP-INVENTORY · **Sources as of:** 2026-12-30
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-MARGIN** (Protect parts and labour margin). It comprises 13 screens, 75 API endpoints and 1 entities, gated by the `inventory` permission module.
+This domain serves the objective **OBJ-MARGIN** (Protect parts and labour margin). It comprises 13 screens, 78 API endpoints and 1 entities, gated by the `inventory` permission module.
 
 
 ## Actors
@@ -25,7 +25,7 @@ This domain serves the objective **OBJ-MARGIN** (Protect parts and labour margin
 | --- | --- | --- | --- |
 | owner | all | unlimited | `inventory:vcedax` |
 | superadmin | platform | unlimited | `inventory:v` |
-| manager | branch | SAR 50,000 | `inventory:vcedax` |
+| manager | self | may not approve | `inventory:vcedax` |
 | advisor | branch | SAR 5,000 | `inventory:v` |
 | technician | own | may not approve | `inventory:v` |
 | parts | branch | SAR 10,000 | `inventory:vcedax` |
@@ -72,14 +72,17 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/inventory/reports/availability` | inventory:v | explicit | — | 1 |
 | GET | `/api/v1/inventory/reports/low-stock` | inventory:v | explicit | — | 1 |
 | GET | `/api/v1/inventory/reports/valuation` | inventory:v | explicit | — | 1 |
-| POST | `/api/v1/part-requests/:id/issue` | inventory:e | explicit | — | 2 |
+| POST | `/api/v1/part-requests/:id/issue` | inventory:e | explicit | — | 3 |
 | GET | `/api/v1/parts-catalog/lookups` | inventory:v | explicit | — | 1 |
 | GET | `/api/v1/parts-catalog/search` | inventory:v | explicit | — | 1 |
 | GET | `/api/v1/parts-catalog/status` | inventory:v | explicit | — | 1 |
 | GET | `/api/v1/parts-catalog/vehicles/:vehicleId/articles` | inventory:v | explicit | — | 1 |
-| GET | `/api/v1/parts/:partId/catalog-references` | inventory:v | explicit | — | 1 |
-| POST | `/api/v1/parts/:partId/catalog-references` | inventory:e | explicit | — | 1 |
-| DELETE | `/api/v1/parts/:partId/catalog-references/:id` | inventory:d | explicit | — | 1 |
+| GET | `/api/v1/parts/:partId/catalog-references` | inventory:v | explicit | — | 4 |
+| POST | `/api/v1/parts/:partId/catalog-references` | inventory:e | explicit | — | 2 |
+| DELETE | `/api/v1/parts/:partId/catalog-references/:id` | inventory:d | explicit | — | 2 |
+| POST | `/api/v1/parts/issue` | inventory:e | explicit | — | 6 |
+| POST | `/api/v1/parts/lines/:id/return` | inventory:e | explicit | — | 4 |
+| POST | `/api/v1/parts/requests` | inventory:e | explicit | — | 6 |
 | GET | `/api/v1/predictive/pricing` | inventory:v | explicit | — | 2 |
 | GET | `/api/v1/predictive/pricing/:partId/history` | inventory:v | explicit | — | 2 |
 | POST | `/api/v1/procurement/reorder/evaluate` | inventory:v | explicit | — | 1 |
@@ -200,6 +203,10 @@ stateDiagram-v2
   approved --> fulfilled
 ```
 
+### `partsRequestStatus` (parts-flow)
+
+**State set only** — states: `open`, `sent_to_customer`, `customer_approved`, `customer_rejected`. No transition table is declared; legal moves are whatever the route handlers check.
+
 ### `toolWritableStatus` (workshop-tool)
 
 **State set only** — states: `available`, `maintenance`, `retired`. No transition table is declared; legal moves are whatever the route handlers check.
@@ -225,7 +232,7 @@ stateDiagram-v2
 
 ## Known gaps in this domain
 
-- **1 lifecycle (`toolWritableStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
+- **2 lifecycles (`partsRequestStatus`, `toolWritableStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
 - **1 of 2 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 
 ## Evidence

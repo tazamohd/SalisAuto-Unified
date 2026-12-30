@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>Fleet estimate approval</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&amp;family=JetBrains+Mono:wght@600&amp;family=Montserrat:wght@700&amp;family=Noto+Sans+Arabic:wght@400;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#0A5ED7}a:hover{color:#0A4FB8}
+.side{flex:1 1 240px;background:#0B1F3B;color:#FFFFFF;padding:24px 16px;box-sizing:border-box;display:flex;flex-direction:column;gap:4px}
+.main{flex:999 1 560px;min-width:0;padding:24px 40px 48px;box-sizing:border-box;display:flex;flex-direction:column;gap:24px}
+.nav{display:flex;align-items:center;gap:12px;min-height:44px;padding:0 12px;border-radius:8px;color:#C9D6E8;text-decoration:none;font-size:14px;font-weight:600;box-sizing:border-box}
+.nav:hover{color:#FFFFFF}
+.nav.on{background:#16325A;color:#FFFFFF;border-inline-start:3px solid #0BB3FF}
+.card{background:#FFFFFF;border:1px solid #DCE3EC;border-radius:12px;padding:24px;box-sizing:border-box;min-width:0}
+.h2{margin:0;font-family:'Montserrat','Noto Sans Arabic',system-ui,sans-serif;font-size:20px;line-height:28px;color:#0B1F3B}
+.sub{display:block;font-size:12px;line-height:16px;color:#5B6878;font-weight:400}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace;font-weight:600;font-size:14px}
+.chip{display:inline-flex;align-items:center;height:24px;padding:0 10px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
+.c-n{background:#E8EEF6;color:#16202E}.c-b{background:#E3EEFD;color:#0A4FB8}.c-bs{background:#0A5ED7;color:#FFFFFF}.c-o{background:#FFF0E4;color:#A84A0C}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 16px;border-radius:8px;font:600 14px/20px 'Inter','Noto Sans Arabic',system-ui,sans-serif;border:1px solid #DCE3EC;background:#FFFFFF;color:#16202E;text-decoration:none;cursor:pointer;box-sizing:border-box}
+.btn-p{background:#F97316;border-color:#F97316;color:#1E0D00}
+.btn-b{background:#0A5ED7;border-color:#0A5ED7;color:#FFFFFF}
+.tbl{width:100%;border-collapse:collapse;font-size:14px;line-height:20px}
+.tbl th{text-align:right;font-size:12px;line-height:16px;color:#5B6878;font-weight:600;padding:10px 12px;border-bottom:1px solid #DCE3EC;white-space:nowrap}
+.tbl td{padding:12px;border-bottom:1px solid #DCE3EC;vertical-align:middle}
+.num{text-align:left;font-family:'JetBrains Mono',ui-monospace,monospace;font-weight:600;white-space:nowrap}
+.fld{display:flex;flex-direction:column;gap:6px;font-size:14px;line-height:20px;font-weight:600}
+.fld textarea{min-height:44px;border:1px solid #DCE3EC;border-radius:8px;padding:10px 12px;font:400 14px/20px 'Inter','Noto Sans Arabic',system-ui,sans-serif;color:#16202E;box-sizing:border-box;width:100%}
+.chk{display:inline-flex;align-items:center;gap:8px;min-height:44px;cursor:pointer}
+.chk input{width:20px;height:20px;accent-color:#0A5ED7}
+.q{display:flex;flex-direction:column;gap:6px;min-height:44px;padding:14px 16px;border:1px solid #DCE3EC;border-radius:12px;background:#FFFFFF;text-decoration:none;color:#16202E;box-sizing:border-box}
+.q.on{border-color:#F97316;background:#FFF0E4}
+.step{display:flex;gap:12px;font-size:14px;line-height:20px}
+.dot{flex:0 0 12px;height:12px;margin-top:4px;border-radius:999px;background:#0A5ED7}
+</style>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+</head>
+<body>
+
+
+<div dir="rtl" style="display: flex; flex-wrap: wrap; min-height: 100vh; background: #F3F6FA; color: #16202E; font-family: 'Inter', 'Noto Sans Arabic', system-ui, sans-serif; font-size: 15px; line-height: 24px">
+
+<nav class="side" aria-label="Fleet portal">
+<div style="padding: 4px 12px 24px; font-family: 'Montserrat', 'Noto Sans Arabic', system-ui, sans-serif; font-weight: 700; font-size: 20px; line-height: 28px"><span style="color: #FFFFFF">SALIS</span> <span style="color: #0BB3FF">AUTO</span><span style="display: block; font-size: 13px; line-height: 20px; color: #C9D6E8; font-weight: 600">سلس اوتو · بوابة الأسطول</span></div>
+<a class="nav" href="Fleet-Portal.html">لوحة الأسطول · Dashboard</a>
+<a class="nav" href="#">المركبات · Vehicles</a>
+<a class="nav" href="#">طلبات الخدمة · Requests</a>
+<a class="nav on" href="Fleet-Approval.html">الموافقات · Approvals <span class="chip c-o" style="margin-inline-start: auto">٣</span></a>
+<a class="nav" href="Fleet-Statement.html">كشوف الحساب · Statements</a>
+<a class="nav" href="#">الورش المعتمدة · Garages</a>
+<a class="nav" href="#">المستخدمون والصلاحيات · Users</a>
+</nav>
+
+<main class="main">
+<header style="display: flex; flex-direction: column; gap: 4px">
+<a href="Fleet-Portal.html" style="font-size: 13px">← لوحة الأسطول · Dashboard</a>
+<h1 style="margin: 0; font-family: 'Montserrat', 'Noto Sans Arabic', system-ui, sans-serif; font-size: 34px; line-height: 44px; color: #0B1F3B">الموافقات</h1>
+<p style="margin: 0; color: #5B6878; font-size: 14px">Approvals · 3 waiting for you</p>
+</header>
+
+<section style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px" aria-label="Approval queue">
+<a class="q on" href="#"><span style="display: flex; justify-content: space-between; gap: 8px"><b>تقدير · Estimate</b><span class="chip c-o">فوق الحد</span></span><span class="mono">JC-26-0418 · RST 4821</span><span class="sub">ورشة الملز · revision 2 · SAR 3,542.00</span></a>
+<a class="q" href="#"><span style="display: flex; justify-content: space-between; gap: 8px"><b>أعمال إضافية · Supplement</b><span class="chip c-o">أثناء الإصلاح</span></span><span class="mono">JC-26-0397 · ANB 7302</span><span class="sub">ورشة الملز · clutch slave cylinder · SAR 862.50</span></a>
+<a class="q" href="Fleet-Portal.html"><span style="display: flex; justify-content: space-between; gap: 8px"><b>حضور مباشر · Walk-in</b><span class="chip c-n">تأكيد الملكية</span></span><span class="mono">JC-26-0431 · KLM 1190</span><span class="sub">ورشة السلي · confirm the vehicle is yours</span></a>
+</section>
+
+<div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+<section class="card" style="flex: 999 1 560px; display: flex; flex-direction: column; gap: 20px" aria-label="Estimate">
+<div style="display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: flex-start">
+<div>
+<h2 class="h2">تقدير إصلاح · RST 4821</h2>
+<p style="margin: 4px 0 0; font-size: 14px; color: #5B6878">Toyota Hilux 2023 · ورشة الملز · <span class="mono">EST-26-0418-R2</span> · PO <span class="mono">PO-88104</span> · odometer <span class="mono">84,210 km</span></p>
+</div>
+<div style="display: flex; gap: 8px; flex-wrap: wrap"><span class="chip c-n">النسخة ١ · v1 revised</span><span class="chip c-bs">النسخة ٢ · v2 current</span></div>
+</div>
+
+<div style="display: flex; gap: 12px; align-items: flex-start; padding: 12px 16px; border-radius: 8px; background: #FFF0E4; color: #A84A0C; font-size: 14px; line-height: 20px">
+<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex: 0 0 20px; margin-top: 0"><path d="M12 9v4M12 17h.01"></path><circle cx="12" cy="12" r="9"></circle></svg>
+<span>المجموع يتجاوز حد الاعتماد التلقائي (SAR 2,000.00) لذا يحتاج اعتمادك. يمكنك اعتماد بعض البنود ورفض غيرها.<br>Total is above your auto-approval limit, so it needs you. You can approve some lines and decline others.</span>
+</div>
+
+<div style="overflow-x: auto">
+<table class="tbl">
+<thead><tr><th>اعتماد<span class="sub">Approve</span></th><th>البند<span class="sub">Line</span></th><th class="num">قطع<span class="sub">Parts</span></th><th class="num">عمالة<span class="sub">Labour</span></th><th class="num">المجموع<span class="sub">Total</span></th></tr></thead>
+<tbody>
+<tr><td><label class="chk"><input type="checkbox" checked aria-label="Approve front brake pads">نعم</label></td><td>تبديل فحمات الفرامل الأمامية<span class="sub">Front brake pads · Bosch OEM · <a href="#">صورتان · 2 photos</a></span></td><td class="num">420.00</td><td class="num">180.00</td><td class="num">600.00</td></tr>
+<tr><td><label class="chk"><input type="checkbox" checked aria-label="Approve skim front discs">نعم</label></td><td>خراطة أقراص الفرامل<span class="sub">Skim front discs</span></td><td class="num">0.00</td><td class="num">240.00</td><td class="num">240.00</td></tr>
+<tr><td><label class="chk"><input type="checkbox" checked aria-label="Approve engine oil and filter">نعم</label></td><td>تغيير زيت المحرك والفلتر<span class="sub">Engine oil &amp; filter · due at 85,000 km</span></td><td class="num">310.00</td><td class="num">90.00</td><td class="num">400.00</td></tr>
+<tr style="background: #F3F6FA"><td><label class="chk"><input type="checkbox" aria-label="Approve front shock absorbers">لا</label></td><td>استبدال المساعدات الأمامية <span class="chip c-n">موصى به · Recommended</span><span class="sub">Front shock absorbers · garage notes slight leak · <a href="#">فيديو · video</a></span></td><td class="num">1,480.00</td><td class="num">360.00</td><td class="num" style="text-decoration: line-through; color: #5B6878">1,840.00</td></tr>
+</tbody>
+</table>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px">
+<div style="padding: 16px; border-radius: 8px; background: #F3F6FA; font-size: 14px; line-height: 22px"><b>التقدير كاملاً · Full estimate</b><br>3,080.00 + VAT 462.00 = <span class="mono">SAR 3,542.00</span></div>
+<div style="padding: 16px; border-radius: 8px; background: #E3EEFD; color: #0A4FB8; font-size: 14px; line-height: 22px"><b>ما ستعتمده · You approve</b><br>1,240.00 + VAT 186.00 = <span class="mono">SAR 1,426.00</span></div>
+</div>
+
+<label class="fld">ملاحظة للورشة · Note to the garage<textarea rows="2">المساعدات في الزيارة القادمة بعد عرض سعر ثانٍ. · Shocks next visit, after a second quote.</textarea></label>
+
+<div style="display: flex; flex-wrap: wrap; gap: 12px">
+<button class="btn btn-p" type="button">اعتماد البنود المحددة · Approve 3 of 4 lines</button>
+<button class="btn" type="button">طلب تعديل · Ask for a revision</button>
+<button class="btn" type="button" style="color: #A84A0C">رفض الكل · Reject all</button>
+</div>
+<p style="margin: 0; font-size: 12px; line-height: 16px; color: #5B6878">الاعتماد يُسجل باسمك (مدير الأسطول) ويُرسل للورشة فوراً. · Approval is recorded under your name and sent to the garage at once.</p>
+</section>
+
+<aside class="card" style="flex: 1 1 300px; display: flex; flex-direction: column; gap: 16px" aria-label="History">
+<h2 class="h2">السجل<span class="sub">History</span></h2>
+<div class="step"><span class="dot" style="background: #F97316"></span><span><b>النسخة ٢ مرسلة</b><span class="sub">v2 sent by garage · 29 Nov, 10:42</span></span></div>
+<div class="step"><span class="dot"></span><span><b>طلبتَ تعديلاً</b><span class="sub">You asked for a revision: "use OEM pads" · 28 Nov, 16:05</span></span></div>
+<div class="step"><span class="dot"></span><span><b>النسخة ١ مرسلة</b><span class="sub">v1 sent · SAR 3,301.50 · 28 Nov, 14:20</span></span></div>
+<div class="step"><span class="dot"></span><span><b>تم الاستلام في الورشة</b><span class="sub">Checked in · 6 photos · 28 Nov, 09:15</span></span></div>
+<div class="step"><span class="dot"></span><span><b>طلب الخدمة</b><span class="sub"><span class="mono">REQ-26-0139</span> · 27 Nov</span></span></div>
+<div style="border-top: 1px solid #DCE3EC; padding-top: 16px; font-size: 13px; line-height: 20px; color: #5B6878">حدود الاعتماد تُضبط من «المستخدمون والصلاحيات». · Approval limits are set per user in Users.</div>
+</aside>
+</div>
+</main>
+</div>
+
+
+</body>
+</html>

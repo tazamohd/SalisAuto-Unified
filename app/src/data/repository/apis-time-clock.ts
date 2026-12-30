@@ -212,4 +212,4 @@ export function createTimeClockApi(baseUrl: string): TimeClockApi {
  *  with no mock: an invented punch or an invented "hours today" is exactly the
  *  defect the gap state refused, and a demo Clock In that "worked" would be a
  *  false success. The clock screens show a read-only notice when this is null. */
-export const timeClockApi: TimeClockApi | null = API_URL ? createTimeClockApi(API_URL) : null
+export const timeClockApi: TimeClockApi | null = API_URL ? /* @__PURE__ */ createTimeClockApi(API_URL) : null

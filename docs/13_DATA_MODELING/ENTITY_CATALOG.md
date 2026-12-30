@@ -8,9 +8,9 @@
 
 # Entity catalogue
 
-**Status:** GENERATED · **Source of truth:** `server/src/db/schema/` · **Sources as of:** 2026-12-29
+**Status:** GENERATED · **Source of truth:** `server/src/db/schema/` · **Sources as of:** 2026-12-30
 
-309 tables. 298 are tenant-scoped (carry `org_id`) and 307 have row-level security enabled and forced.
+336 tables. 325 are tenant-scoped (carry `org_id`) and 334 have row-level security enabled and forced.
 
 ## Conventions the schema holds everywhere
 
@@ -29,7 +29,7 @@
 | ENT-PLANS | `plans` | 7 | no | no | no | no | no | yes | — | 0 |
 | ENT-TENANT-FEATURE-FLAGS | `tenant_feature_flags` | 12 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-BRANCHES | `branches` | 30 | yes | yes | yes | yes | yes | yes | — | 5 |
-| ENT-USERS | `users` | 22 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-USERS | `users` | 23 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-USER-PREFS | `user_prefs` | 12 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-DEPARTMENTS | `departments` | 15 | yes | yes | yes | yes | yes | yes | — | 8 |
 | ENT-ORG-DECISIONS | `org_decisions` | 11 | yes | yes | yes | yes | yes | yes | — | 0 |
@@ -51,7 +51,7 @@
 | ENT-USER-ACCESS-GRANTS | `user_access_grants` | 13 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-ADMIN-IP-ALLOWLIST | `admin_ip_allowlist` | 11 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-RBAC-MATRIX | `rbac_matrix` | 12 | yes | yes | yes | yes | yes | yes | — | 0 |
-| ENT-FLEETS | `fleets` | 23 | yes | yes | yes | yes | yes | yes | 3 | 8 |
+| ENT-FLEETS | `fleets` | 32 | yes | yes | yes | yes | yes | yes | 3 | 8 |
 | ENT-FLEET-CONTRACT-VERSIONS | `fleet_contract_versions` | 18 | yes | yes | yes | yes | yes | yes | 1 | 0 |
 | ENT-FLEET-CONTRACT-VERSION-TIERS | `fleet_contract_version_tiers` | 18 | yes | yes | yes | yes | yes | yes | 1 | 0 |
 | ENT-FLEET-SLA-TARGETS | `fleet_sla_targets` | 13 | yes | yes | yes | yes | yes | yes | — | 0 |
@@ -62,6 +62,13 @@
 | ENT-VEHICLE-MAINTENANCE-SCHEDULES | `vehicle_maintenance_schedules` | 16 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-FLEET-ESTIMATE-DECISIONS | `fleet_estimate_decisions` | 16 | yes | yes | yes | yes | yes | yes | 1 | 0 |
 | ENT-FUEL-LOGS | `fuel_logs` | 20 | yes | yes | yes | yes | yes | yes | 1 | 0 |
+| ENT-FLEET-SERVICE-REQUESTS | `fleet_service_requests` | 21 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-FLEET-JOB-DETAILS | `fleet_job_details` | 23 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-FLEET-RELEASE-OVERRIDES | `fleet_release_overrides` | 25 | yes | yes | yes | yes | yes | yes | 2 | 0 |
+| ENT-FLEET-PICKUP-CHECKS | `fleet_pickup_checks` | 15 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-FLEET-EVENTS | `fleet_events` | 14 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-FLEET-STATEMENTS | `fleet_statements` | 25 | yes | yes | yes | yes | yes | yes | 5 | 0 |
+| ENT-FLEET-PAYMENT-NOTICES | `fleet_payment_notices` | 21 | yes | yes | yes | yes | yes | yes | 1 | 0 |
 | ENT-CUSTOMERS | `customers` | 22 | yes | yes | yes | yes | yes | yes | 1 | 8 |
 | ENT-CUSTOMER-NOTES | `customer_notes` | 12 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-VEHICLES | `vehicles` | 32 | yes | yes | yes | yes | yes | yes | — | 8 |
@@ -77,7 +84,7 @@
 | ENT-TYRES | `tyres` | 17 | yes | yes | yes | yes | yes | yes | — | 8 |
 | ENT-TYRE-MEASUREMENTS | `tyre_measurements` | 17 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-SERVICES | `services` | 14 | yes | yes | yes | yes | yes | yes | 1 | 11 |
-| ENT-JOB-CARDS | `job_cards` | 43 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-JOB-CARDS | `job_cards` | 46 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-DECLINED-JOBS | `declined_jobs` | 27 | yes | yes | yes | yes | yes | yes | 1 | 0 |
 | ENT-INSPECTION-FINDINGS | `inspection_findings` | 33 | yes | yes | yes | yes | yes | yes | 1 | 0 |
 | ENT-INSPECTION-MEDIA | `inspection_media` | 18 | yes | yes | yes | yes | yes | yes | — | 0 |
@@ -91,7 +98,7 @@
 | ENT-CANNED-JOB-LINES | `canned_job_lines` | 17 | yes | yes | yes | yes | yes | yes | 1 | 0 |
 | ENT-QUALITY-CONTROL | `quality_control` | 19 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-JOB-SERVICE-MOVES | `job_service_moves` | 16 | yes | yes | yes | yes | yes | yes | — | 0 |
-| ENT-JOB-PART-REQUESTS | `job_part_requests` | 29 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-JOB-PART-REQUESTS | `job_part_requests` | 37 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-JOB-ASSIGNMENT-OFFERS | `job_assignment_offers` | 21 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-RECEPTION-QUEUE-ENTRIES | `reception_queue_entries` | 26 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-WAITING-ROOM-DISPLAYS | `waiting_room_displays` | 14 | yes | yes | yes | yes | yes | yes | — | 0 |
@@ -117,12 +124,16 @@
 | ENT-APPOINTMENT-SERIES-EXCEPTIONS | `appointment_series_exceptions` | 14 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-APPOINTMENT-REMINDERS | `appointment_reminders` | 19 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-ESTIMATES | `estimates` | 33 | yes | yes | yes | yes | yes | yes | 4 | 3 |
-| ENT-ESTIMATE-LINES | `estimate_lines` | 17 | yes | yes | yes | yes | yes | yes | 1 | 0 |
+| ENT-ESTIMATE-LINES | `estimate_lines` | 25 | yes | yes | yes | yes | yes | yes | 2 | 0 |
 | ENT-APPROVAL-LINES | `approval_lines` | 18 | yes | yes | yes | yes | yes | yes | 1 | 0 |
 | ENT-APPROVAL-LINKS | `approval_links` | 19 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-APPROVAL-EVIDENCE | `approval_evidence` | 21 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-ESTIMATE-VIDEOS | `estimate_videos` | 15 | yes | yes | yes | yes | yes | yes | — | 0 |
-| ENT-INVOICES | `invoices` | 43 | yes | yes | yes | yes | yes | yes | 7 | 3 |
+| ENT-ESTIMATE-VERSIONS | `estimate_versions` | 18 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-ESTIMATE-APPROVALS | `estimate_approvals` | 15 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-QC-ROUNDS | `qc_rounds` | 14 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-QC-ROUND-ITEMS | `qc_round_items` | 13 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-INVOICES | `invoices` | 46 | yes | yes | yes | yes | yes | yes | 7 | 3 |
 | ENT-INVOICE-SUMMARY-ROLLUP | `invoice_summary_rollup` | 12 | yes | yes | no | no | no | yes | 7 | 0 |
 | ENT-INVOICE-LINES | `invoice_lines` | 20 | yes | yes | yes | yes | yes | yes | 1 | 0 |
 | ENT-CREDIT-NOTES | `credit_notes` | 46 | yes | yes | yes | yes | yes | yes | 7 | 0 |
@@ -134,7 +145,10 @@
 | ENT-DOCUMENT-SEQUENCES | `document_sequences` | 6 | yes | no | no | no | no | yes | — | 0 |
 | ENT-ZATCA-EGS-UNITS | `zatca_egs_units` | 32 | yes | no | no | yes | yes | yes | — | 0 |
 | ENT-ZATCA-SUBMISSIONS | `zatca_submissions` | 17 | yes | no | no | no | no | yes | — | 0 |
-| ENT-PAYMENTS | `payments` | 16 | yes | yes | yes | yes | yes | yes | 1 | 3 |
+| ENT-PAYMENT-ALLOCATIONS | `payment_allocations` | 13 | yes | yes | yes | yes | yes | yes | 1 | 0 |
+| ENT-INVOICE-DISPUTES | `invoice_disputes` | 19 | yes | yes | yes | yes | yes | yes | 1 | 0 |
+| ENT-SHORT-PAYS | `short_pays` | 16 | yes | yes | yes | yes | yes | yes | 2 | 0 |
+| ENT-PAYMENTS | `payments` | 17 | yes | yes | yes | yes | yes | yes | 1 | 3 |
 | ENT-DAILY-CLOSES | `daily_closes` | 21 | yes | yes | yes | yes | yes | yes | 5 | 0 |
 | ENT-RECEIPTS | `receipts` | 16 | yes | yes | yes | yes | yes | yes | 1 | 3 |
 | ENT-CARD-ACCOUNTS | `card_accounts` | 26 | yes | yes | yes | yes | yes | yes | — | 0 |
@@ -154,7 +168,7 @@
 | ENT-JOURNAL-ENTRY-PAYMENT-STATE | `journal_entry_payment_state` | 6 | yes | yes | no | no | no | yes | 1 | 0 |
 | ENT-JOURNAL-LINE-RECONCILE-STATE | `journal_line_reconcile_state` | 6 | yes | yes | no | no | no | yes | 1 | 0 |
 | ENT-PAYMENT-TERMS | `payment_terms` | 14 | yes | yes | yes | yes | yes | yes | — | 0 |
-| ENT-PARTNERS | `partners` | 45 | yes | yes | yes | yes | yes | yes | 1 | 6 |
+| ENT-PARTNERS | `partners` | 47 | yes | yes | yes | yes | yes | yes | 1 | 6 |
 | ENT-YEAR-END-CLOSES | `year_end_closes` | 22 | yes | yes | yes | yes | yes | yes | 4 | 0 |
 | ENT-ACCOUNT-TAXES | `account_taxes` | 22 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-TAX-GRIDS | `tax_grids` | 14 | yes | yes | yes | yes | yes | yes | — | 0 |
@@ -188,6 +202,17 @@
 | ENT-PURCHASE-ORDER-LINES | `purchase_order_lines` | 17 | yes | yes | yes | yes | yes | yes | 1 | 0 |
 | ENT-SUPPLIER-BILLS | `supplier_bills` | 31 | yes | yes | yes | yes | yes | yes | 5 | 0 |
 | ENT-SUPPLIER-BILL-PAYMENTS | `supplier_bill_payments` | 15 | yes | yes | yes | yes | yes | yes | 1 | 0 |
+| ENT-PARTS-REQUESTS | `parts_requests` | 27 | yes | yes | yes | yes | yes | yes | 3 | 0 |
+| ENT-PARTS-LINE-PRICES | `parts_line_prices` | 16 | yes | yes | yes | yes | yes | yes | 1 | 0 |
+| ENT-RFQS | `rfqs` | 13 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-RFQ-SUPPLIERS | `rfq_suppliers` | 11 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-SUPPLIER-QUOTES | `supplier_quotes` | 15 | yes | yes | yes | yes | yes | yes | 1 | 0 |
+| ENT-PARTS-CUSTOMER-APPROVALS | `parts_customer_approvals` | 21 | yes | yes | yes | yes | yes | yes | 3 | 0 |
+| ENT-GOODS-RECEIPTS | `goods_receipts` | 16 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-GOODS-RECEIPT-LINES | `goods_receipt_lines` | 18 | yes | yes | yes | yes | yes | yes | 1 | 0 |
+| ENT-SUPPLIER-INVOICE-LINES | `supplier_invoice_lines` | 13 | yes | yes | yes | yes | yes | yes | 1 | 0 |
+| ENT-SUPPLIER-RETURNS | `supplier_returns` | 17 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-SUPPLIER-CREDIT-NOTES-EXPECTED | `supplier_credit_notes_expected` | 13 | yes | yes | yes | yes | yes | yes | 1 | 0 |
 | ENT-PARTS-NETWORK-MEMBERS | `parts_network_members` | 21 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-PARTS-NETWORK-REQUESTS | `parts_network_requests` | 27 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-PARTS-NETWORK-QUOTATIONS | `parts_network_quotations` | 23 | yes | yes | yes | yes | yes | yes | 2 | 0 |
@@ -253,7 +278,7 @@
 | ENT-CHAT-THREADS | `chat_threads` | 13 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-CHAT-MESSAGES | `chat_messages` | 14 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-INSURANCE-POLICIES | `insurance_policies` | 21 | yes | yes | yes | yes | yes | yes | 2 | 0 |
-| ENT-INSURANCE-CLAIMS | `insurance_claims` | 37 | yes | yes | yes | yes | yes | yes | 3 | 0 |
+| ENT-INSURANCE-CLAIMS | `insurance_claims` | 51 | yes | yes | yes | yes | yes | yes | 3 | 0 |
 | ENT-DAMAGE-ASSESSMENTS | `damage_assessments` | 15 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-INSURANCE-INCIDENTS | `insurance_incidents` | 21 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-INSURANCE-INCIDENT-PARTIES | `insurance_incident_parties` | 20 | yes | yes | yes | yes | yes | yes | — | 0 |
@@ -265,6 +290,8 @@
 | ENT-REPAIR-CASE-LINES | `repair_case_lines` | 16 | yes | yes | yes | yes | yes | yes | 2 | 0 |
 | ENT-REPAIR-CASE-PHOTOS | `repair_case_photos` | 16 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-REPAIR-CASE-DECISIONS | `repair_case_decisions` | 16 | yes | yes | yes | yes | yes | yes | 1 | 0 |
+| ENT-INSURANCE-CLAIM-DECISIONS | `insurance_claim_decisions` | 19 | yes | yes | yes | yes | yes | yes | 3 | 0 |
+| ENT-INSURANCE-REMITTANCES | `insurance_remittances` | 15 | yes | yes | yes | yes | yes | yes | 1 | 0 |
 | ENT-TOW-PROVIDERS | `tow_providers` | 13 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-TOW-TRUCKS | `tow_trucks` | 14 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-TOW-REQUESTS | `tow_requests` | 32 | yes | yes | yes | yes | yes | yes | 1 | 0 |

@@ -168,4 +168,4 @@ export function createFinanceTotalsApi(baseUrl: string): FinanceTotalsApi {
   }
 }
 
-export const financeTotalsApi: FinanceTotalsApi | null = API_URL ? createFinanceTotalsApi(API_URL) : null
+export const financeTotalsApi: FinanceTotalsApi | null = API_URL ? /* @__PURE__ */ createFinanceTotalsApi(API_URL) : null

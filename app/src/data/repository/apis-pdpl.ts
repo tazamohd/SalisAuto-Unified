@@ -157,7 +157,7 @@ export function createPdplAdminApi(baseUrl: string): PdplAdminApi {
   }
 }
 
-export const pdplAdminApi: PdplAdminApi | null = API_URL ? createPdplAdminApi(API_URL) : null
+export const pdplAdminApi: PdplAdminApi | null = API_URL ? /* @__PURE__ */ createPdplAdminApi(API_URL) : null
 
 export interface CustomerPrivacyRequestsApi {
   read(): Promise<DataSubjectRequestsView>
@@ -189,7 +189,7 @@ export function createCustomerPrivacyRequestsApi(baseUrl: string): CustomerPriva
 }
 
 export const customerPrivacyRequestsApi: CustomerPrivacyRequestsApi | null = API_URL
-  ? createCustomerPrivacyRequestsApi(API_URL)
+  ? /* @__PURE__ */ createCustomerPrivacyRequestsApi(API_URL)
   : null
 
 /* ── the subject files their own erasure request ──
@@ -228,5 +228,5 @@ export function createCustomerErasureRequestsApi(baseUrl: string): CustomerErasu
 }
 
 export const customerErasureRequestsApi: CustomerErasureRequestsApi | null = API_URL
-  ? createCustomerErasureRequestsApi(API_URL)
+  ? /* @__PURE__ */ createCustomerErasureRequestsApi(API_URL)
   : null

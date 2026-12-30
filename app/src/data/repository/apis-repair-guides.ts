@@ -40,4 +40,4 @@ export function createRepairGuidesApi(baseUrl: string): RepairGuidesApi {
   }
 }
 
-export const repairGuidesApi: RepairGuidesApi | null = API_URL ? createRepairGuidesApi(API_URL) : null
+export const repairGuidesApi: RepairGuidesApi | null = API_URL ? /* @__PURE__ */ createRepairGuidesApi(API_URL) : null

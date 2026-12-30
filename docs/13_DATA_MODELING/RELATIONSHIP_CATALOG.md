@@ -8,11 +8,11 @@
 
 # Relationship catalogue
 
-**Status:** GENERATED · **Source of truth:** `server/src/db/schema/` · **Sources as of:** 2026-12-29
+**Status:** GENERATED · **Source of truth:** `server/src/db/schema/` · **Sources as of:** 2026-12-30
 
 ## The one thing to read first
 
-Of 954 relationships in the model, **529 are backed by a database foreign key** and **425 are not**. The declared ones are almost entirely `org_id` — the tenancy anchor, spread into every tenant-owned table. Every other association between business entities is a `*_id` column with no constraint behind it.
+Of 1068 relationships in the model, **563 are backed by a database foreign key** and **505 are not**. The declared ones are almost entirely `org_id` — the tenancy anchor, spread into every tenant-owned table. Every other association between business entities is a `*_id` column with no constraint behind it.
 
 Referential integrity for those rests on application code and on row-level security, not on the database. That is a deliberate architectural position and it has consequences a reader needs to know about: an orphaned `customer_id` is possible, a cascade is not automatic, and a `DELETE` is a soft delete anyway. It is recorded here rather than smoothed over, because an ERD that draws all 164 lines identically implies a guarantee that 103 of them do not carry.
 
@@ -78,6 +78,7 @@ Referential integrity for those rests on application code and on row-level secur
 | REL-RBAC-MATRIX-BRANCH-ID | `rbac_matrix` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
 | REL-FLEETS-ORG-ID | `fleets` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
 | REL-FLEETS-BRANCH-ID | `fleets` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
+| REL-FLEETS-PARTNER-ID | `fleets` | `partner_id` | `partners` | many-to-one | optional | **INFERRED** | no |
 | REL-FLEET-CONTRACT-VERSIONS-ORG-ID | `fleet_contract_versions` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
 | REL-FLEET-CONTRACT-VERSIONS-BRANCH-ID | `fleet_contract_versions` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
 | REL-FLEET-CONTRACT-VERSIONS-FLEET-ID | `fleet_contract_versions` | `fleet_id` | `fleets` | many-to-one | mandatory | DECLARED (FK) | yes |
@@ -110,6 +111,36 @@ Referential integrity for those rests on application code and on row-level secur
 | REL-FUEL-LOGS-BRANCH-ID | `fuel_logs` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | yes |
 | REL-FUEL-LOGS-VEHICLE-ID | `fuel_logs` | `vehicle_id` | `vehicles` | many-to-one | mandatory | DECLARED (FK) | yes |
 | REL-FUEL-LOGS-DRIVER-ID | `fuel_logs` | `driver_id` | `drivers` | many-to-one | optional | **INFERRED** | no |
+| REL-FLEET-SERVICE-REQUESTS-ORG-ID | `fleet_service_requests` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-FLEET-SERVICE-REQUESTS-BRANCH-ID | `fleet_service_requests` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
+| REL-FLEET-SERVICE-REQUESTS-FLEET-ID | `fleet_service_requests` | `fleet_id` | `fleets` | many-to-one | mandatory | **INFERRED** | yes |
+| REL-FLEET-SERVICE-REQUESTS-VEHICLE-ID | `fleet_service_requests` | `vehicle_id` | `vehicles` | many-to-one | mandatory | **INFERRED** | no |
+| REL-FLEET-SERVICE-REQUESTS-JOB-CARD-ID | `fleet_service_requests` | `job_card_id` | `job_cards` | many-to-one | optional | **INFERRED** | no |
+| REL-FLEET-JOB-DETAILS-ORG-ID | `fleet_job_details` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-FLEET-JOB-DETAILS-BRANCH-ID | `fleet_job_details` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
+| REL-FLEET-JOB-DETAILS-JOB-CARD-ID | `fleet_job_details` | `job_card_id` | `job_cards` | many-to-one | mandatory | **INFERRED** | yes |
+| REL-FLEET-JOB-DETAILS-FLEET-ID | `fleet_job_details` | `fleet_id` | `fleets` | many-to-one | mandatory | **INFERRED** | yes |
+| REL-FLEET-RELEASE-OVERRIDES-ORG-ID | `fleet_release_overrides` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-FLEET-RELEASE-OVERRIDES-BRANCH-ID | `fleet_release_overrides` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
+| REL-FLEET-RELEASE-OVERRIDES-JOB-CARD-ID | `fleet_release_overrides` | `job_card_id` | `job_cards` | many-to-one | mandatory | **INFERRED** | yes |
+| REL-FLEET-RELEASE-OVERRIDES-FLEET-ID | `fleet_release_overrides` | `fleet_id` | `fleets` | many-to-one | mandatory | **INFERRED** | no |
+| REL-FLEET-RELEASE-OVERRIDES-GATE-PASS-ID | `fleet_release_overrides` | `gate_pass_id` | `gate_passes` | many-to-one | optional | **INFERRED** | no |
+| REL-FLEET-PICKUP-CHECKS-ORG-ID | `fleet_pickup_checks` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-FLEET-PICKUP-CHECKS-BRANCH-ID | `fleet_pickup_checks` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
+| REL-FLEET-PICKUP-CHECKS-JOB-CARD-ID | `fleet_pickup_checks` | `job_card_id` | `job_cards` | many-to-one | mandatory | **INFERRED** | yes |
+| REL-FLEET-PICKUP-CHECKS-FLEET-ID | `fleet_pickup_checks` | `fleet_id` | `fleets` | many-to-one | mandatory | **INFERRED** | no |
+| REL-FLEET-EVENTS-ORG-ID | `fleet_events` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-FLEET-EVENTS-BRANCH-ID | `fleet_events` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
+| REL-FLEET-EVENTS-FLEET-ID | `fleet_events` | `fleet_id` | `fleets` | many-to-one | mandatory | **INFERRED** | yes |
+| REL-FLEET-EVENTS-JOB-CARD-ID | `fleet_events` | `job_card_id` | `job_cards` | many-to-one | optional | **INFERRED** | no |
+| REL-FLEET-STATEMENTS-ORG-ID | `fleet_statements` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-FLEET-STATEMENTS-BRANCH-ID | `fleet_statements` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
+| REL-FLEET-STATEMENTS-FLEET-ID | `fleet_statements` | `fleet_id` | `fleets` | many-to-one | mandatory | **INFERRED** | yes |
+| REL-FLEET-STATEMENTS-PARTNER-ID | `fleet_statements` | `partner_id` | `partners` | many-to-one | mandatory | **INFERRED** | no |
+| REL-FLEET-PAYMENT-NOTICES-ORG-ID | `fleet_payment_notices` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-FLEET-PAYMENT-NOTICES-BRANCH-ID | `fleet_payment_notices` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
+| REL-FLEET-PAYMENT-NOTICES-FLEET-ID | `fleet_payment_notices` | `fleet_id` | `fleets` | many-to-one | mandatory | **INFERRED** | yes |
+| REL-FLEET-PAYMENT-NOTICES-PAYMENT-ID | `fleet_payment_notices` | `payment_id` | `payments` | many-to-one | optional | **INFERRED** | no |
 | REL-CUSTOMERS-ORG-ID | `customers` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
 | REL-CUSTOMERS-BRANCH-ID | `customers` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | yes |
 | REL-CUSTOMERS-FLEET-ID | `customers` | `fleet_id` | `fleets` | many-to-one | optional | DECLARED (FK) | no |
@@ -165,6 +196,7 @@ Referential integrity for those rests on application code and on row-level secur
 | REL-JOB-CARDS-ASSIGNED-TECH-ID | `job_cards` | `assigned_tech_id` | `technicians` | many-to-one | optional | **INFERRED** | yes |
 | REL-JOB-CARDS-APPOINTMENT-ID | `job_cards` | `appointment_id` | `appointments` | many-to-one | optional | **INFERRED** | yes |
 | REL-JOB-CARDS-BAY-ID | `job_cards` | `bay_id` | `service_bays` | many-to-one | optional | DECLARED (FK) | no |
+| REL-JOB-CARDS-PAYER-PARTNER-ID | `job_cards` | `payer_partner_id` | `partners` | many-to-one | optional | DECLARED (FK) | no |
 | REL-DECLINED-JOBS-ORG-ID | `declined_jobs` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
 | REL-DECLINED-JOBS-BRANCH-ID | `declined_jobs` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | yes |
 | REL-DECLINED-JOBS-ESTIMATE-ID | `declined_jobs` | `estimate_id` | `estimates` | many-to-one | mandatory | DECLARED (FK) | yes |
@@ -215,6 +247,9 @@ Referential integrity for those rests on application code and on row-level secur
 | REL-JOB-PART-REQUESTS-BRANCH-ID | `job_part_requests` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
 | REL-JOB-PART-REQUESTS-JOB-CARD-ID | `job_part_requests` | `job_card_id` | `job_cards` | many-to-one | mandatory | DECLARED (FK) | yes |
 | REL-JOB-PART-REQUESTS-PART-ID | `job_part_requests` | `part_id` | `parts` | many-to-one | optional | DECLARED (FK) | yes |
+| REL-JOB-PART-REQUESTS-PARTS-REQUEST-ID | `job_part_requests` | `parts_request_id` | `parts_requests` | many-to-one | optional | **INFERRED** | yes |
+| REL-JOB-PART-REQUESTS-PURCHASE-ORDER-LINE-ID | `job_part_requests` | `purchase_order_line_id` | `purchase_order_lines` | many-to-one | optional | **INFERRED** | no |
+| REL-JOB-PART-REQUESTS-ESTIMATE-LINE-ID | `job_part_requests` | `estimate_line_id` | `estimate_lines` | many-to-one | optional | **INFERRED** | yes |
 | REL-JOB-ASSIGNMENT-OFFERS-ORG-ID | `job_assignment_offers` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
 | REL-JOB-ASSIGNMENT-OFFERS-BRANCH-ID | `job_assignment_offers` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | yes |
 | REL-JOB-ASSIGNMENT-OFFERS-JOB-CARD-ID | `job_assignment_offers` | `job_card_id` | `job_cards` | many-to-one | mandatory | **INFERRED** | yes |
@@ -317,7 +352,7 @@ Referential integrity for those rests on application code and on row-level secur
 | REL-ESTIMATES-CUSTOMER-SIGNED-BY-USER-ID | `estimates` | `customer_signed_by_user_id` | `users` | many-to-one | optional | DECLARED (FK) | no |
 | REL-ESTIMATE-LINES-ORG-ID | `estimate_lines` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
 | REL-ESTIMATE-LINES-BRANCH-ID | `estimate_lines` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
-| REL-ESTIMATE-LINES-ESTIMATE-ID | `estimate_lines` | `estimate_id` | `estimates` | one-to-many | mandatory | DECLARED (FK) | yes |
+| REL-ESTIMATE-LINES-ESTIMATE-ID | `estimate_lines` | `estimate_id` | `estimate_versions` | many-to-one | mandatory | DECLARED (FK) | yes |
 | REL-APPROVAL-LINES-ORG-ID | `approval_lines` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | no |
 | REL-APPROVAL-LINES-BRANCH-ID | `approval_lines` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
 | REL-APPROVAL-LINKS-ORG-ID | `approval_links` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
@@ -331,6 +366,20 @@ Referential integrity for those rests on application code and on row-level secur
 | REL-ESTIMATE-VIDEOS-ORG-ID | `estimate_videos` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
 | REL-ESTIMATE-VIDEOS-BRANCH-ID | `estimate_videos` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
 | REL-ESTIMATE-VIDEOS-ESTIMATE-ID | `estimate_videos` | `estimate_id` | `estimates` | many-to-one | mandatory | **INFERRED** | yes |
+| REL-ESTIMATE-VERSIONS-ORG-ID | `estimate_versions` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-ESTIMATE-VERSIONS-BRANCH-ID | `estimate_versions` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
+| REL-ESTIMATE-VERSIONS-ESTIMATE-ID | `estimate_versions` | `estimate_id` | `estimates` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-ESTIMATE-VERSIONS-JOB-CARD-ID | `estimate_versions` | `job_card_id` | `job_cards` | many-to-one | optional | DECLARED (FK) | yes |
+| REL-ESTIMATE-APPROVALS-ORG-ID | `estimate_approvals` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-ESTIMATE-APPROVALS-BRANCH-ID | `estimate_approvals` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
+| REL-ESTIMATE-APPROVALS-VERSION-ID | `estimate_approvals` | `version_id` | `estimate_versions` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-ESTIMATE-APPROVALS-USER-ID | `estimate_approvals` | `user_id` | `users` | many-to-one | mandatory | DECLARED (FK) | no |
+| REL-QC-ROUNDS-ORG-ID | `qc_rounds` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-QC-ROUNDS-BRANCH-ID | `qc_rounds` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
+| REL-QC-ROUNDS-JOB-CARD-ID | `qc_rounds` | `job_card_id` | `job_cards` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-QC-ROUND-ITEMS-ORG-ID | `qc_round_items` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-QC-ROUND-ITEMS-BRANCH-ID | `qc_round_items` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
+| REL-QC-ROUND-ITEMS-ROUND-ID | `qc_round_items` | `round_id` | `qc_rounds` | many-to-one | mandatory | DECLARED (FK) | yes |
 | REL-INVOICES-ORG-ID | `invoices` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
 | REL-INVOICES-BRANCH-ID | `invoices` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | yes |
 | REL-INVOICES-CUSTOMER-ID | `invoices` | `customer_id` | `customers` | many-to-one | optional | **INFERRED** | yes |
@@ -380,9 +429,22 @@ Referential integrity for those rests on application code and on row-level secur
 | REL-ZATCA-SUBMISSIONS-ORG-ID | `zatca_submissions` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
 | REL-ZATCA-SUBMISSIONS-DOCUMENT-ID | `zatca_submissions` | `document_id` | `documents` | many-to-one | mandatory | **INFERRED** | yes |
 | REL-ZATCA-SUBMISSIONS-EGS-UNIT-ID | `zatca_submissions` | `egs_unit_id` | `zatca_egs_units` | many-to-one | mandatory | DECLARED (FK) | no |
+| REL-PAYMENT-ALLOCATIONS-ORG-ID | `payment_allocations` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-PAYMENT-ALLOCATIONS-BRANCH-ID | `payment_allocations` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
+| REL-PAYMENT-ALLOCATIONS-PAYMENT-ID | `payment_allocations` | `payment_id` | `payments` | many-to-one | mandatory | **INFERRED** | yes |
+| REL-PAYMENT-ALLOCATIONS-INVOICE-ID | `payment_allocations` | `invoice_id` | `invoices` | many-to-one | mandatory | **INFERRED** | yes |
+| REL-INVOICE-DISPUTES-ORG-ID | `invoice_disputes` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-INVOICE-DISPUTES-BRANCH-ID | `invoice_disputes` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
+| REL-INVOICE-DISPUTES-INVOICE-ID | `invoice_disputes` | `invoice_id` | `invoices` | many-to-one | mandatory | **INFERRED** | yes |
+| REL-INVOICE-DISPUTES-CREDIT-NOTE-ID | `invoice_disputes` | `credit_note_id` | `credit_notes` | many-to-one | optional | **INFERRED** | no |
+| REL-SHORT-PAYS-ORG-ID | `short_pays` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-SHORT-PAYS-BRANCH-ID | `short_pays` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
+| REL-SHORT-PAYS-INVOICE-ID | `short_pays` | `invoice_id` | `invoices` | many-to-one | mandatory | **INFERRED** | yes |
+| REL-SHORT-PAYS-CREDIT-NOTE-ID | `short_pays` | `credit_note_id` | `credit_notes` | many-to-one | optional | **INFERRED** | no |
 | REL-PAYMENTS-ORG-ID | `payments` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
 | REL-PAYMENTS-BRANCH-ID | `payments` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
 | REL-PAYMENTS-INVOICE-ID | `payments` | `invoice_id` | `invoices` | one-to-many | optional | DECLARED (FK) | yes |
+| REL-PAYMENTS-PARTNER-ID | `payments` | `partner_id` | `partners` | many-to-one | optional | **INFERRED** | no |
 | REL-DAILY-CLOSES-ORG-ID | `daily_closes` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
 | REL-DAILY-CLOSES-BRANCH-ID | `daily_closes` | `branch_id` | `branches` | many-to-one | mandatory | **INFERRED** | yes |
 | REL-RECEIPTS-ORG-ID | `receipts` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
@@ -579,6 +641,52 @@ Referential integrity for those rests on application code and on row-level secur
 | REL-SUPPLIER-BILL-PAYMENTS-ORG-ID | `supplier_bill_payments` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
 | REL-SUPPLIER-BILL-PAYMENTS-BRANCH-ID | `supplier_bill_payments` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
 | REL-SUPPLIER-BILL-PAYMENTS-SUPPLIER-BILL-ID | `supplier_bill_payments` | `supplier_bill_id` | `supplier_bills` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-PARTS-REQUESTS-ORG-ID | `parts_requests` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-PARTS-REQUESTS-BRANCH-ID | `parts_requests` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
+| REL-PARTS-REQUESTS-JOB-CARD-ID | `parts_requests` | `job_card_id` | `job_cards` | many-to-one | mandatory | **INFERRED** | yes |
+| REL-PARTS-LINE-PRICES-ORG-ID | `parts_line_prices` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-PARTS-LINE-PRICES-BRANCH-ID | `parts_line_prices` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
+| REL-PARTS-LINE-PRICES-PARTS-REQUEST-ID | `parts_line_prices` | `parts_request_id` | `parts_requests` | many-to-one | mandatory | **INFERRED** | yes |
+| REL-PARTS-LINE-PRICES-JOB-PART-REQUEST-ID | `parts_line_prices` | `job_part_request_id` | `job_part_requests` | many-to-one | mandatory | **INFERRED** | yes |
+| REL-RFQS-ORG-ID | `rfqs` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-RFQS-BRANCH-ID | `rfqs` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
+| REL-RFQS-PARTS-REQUEST-ID | `rfqs` | `parts_request_id` | `parts_requests` | many-to-one | mandatory | **INFERRED** | no |
+| REL-RFQS-JOB-PART-REQUEST-ID | `rfqs` | `job_part_request_id` | `job_part_requests` | many-to-one | mandatory | **INFERRED** | yes |
+| REL-RFQ-SUPPLIERS-ORG-ID | `rfq_suppliers` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-RFQ-SUPPLIERS-BRANCH-ID | `rfq_suppliers` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
+| REL-RFQ-SUPPLIERS-RFQ-ID | `rfq_suppliers` | `rfq_id` | `rfqs` | many-to-one | mandatory | **INFERRED** | yes |
+| REL-RFQ-SUPPLIERS-SUPPLIER-ID | `rfq_suppliers` | `supplier_id` | `suppliers` | many-to-one | mandatory | **INFERRED** | yes |
+| REL-SUPPLIER-QUOTES-ORG-ID | `supplier_quotes` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-SUPPLIER-QUOTES-BRANCH-ID | `supplier_quotes` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
+| REL-SUPPLIER-QUOTES-RFQ-ID | `supplier_quotes` | `rfq_id` | `rfqs` | many-to-one | mandatory | **INFERRED** | yes |
+| REL-SUPPLIER-QUOTES-SUPPLIER-ID | `supplier_quotes` | `supplier_id` | `suppliers` | many-to-one | mandatory | **INFERRED** | yes |
+| REL-PARTS-CUSTOMER-APPROVALS-ORG-ID | `parts_customer_approvals` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-PARTS-CUSTOMER-APPROVALS-BRANCH-ID | `parts_customer_approvals` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
+| REL-PARTS-CUSTOMER-APPROVALS-PARTS-REQUEST-ID | `parts_customer_approvals` | `parts_request_id` | `parts_requests` | many-to-one | mandatory | **INFERRED** | yes |
+| REL-PARTS-CUSTOMER-APPROVALS-USER-ID | `parts_customer_approvals` | `user_id` | `users` | many-to-one | mandatory | **INFERRED** | no |
+| REL-GOODS-RECEIPTS-ORG-ID | `goods_receipts` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-GOODS-RECEIPTS-BRANCH-ID | `goods_receipts` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
+| REL-GOODS-RECEIPTS-PURCHASE-ORDER-ID | `goods_receipts` | `purchase_order_id` | `purchase_orders` | many-to-one | mandatory | **INFERRED** | yes |
+| REL-GOODS-RECEIPTS-SUPPLIER-ID | `goods_receipts` | `supplier_id` | `suppliers` | many-to-one | optional | **INFERRED** | no |
+| REL-GOODS-RECEIPT-LINES-ORG-ID | `goods_receipt_lines` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-GOODS-RECEIPT-LINES-BRANCH-ID | `goods_receipt_lines` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
+| REL-GOODS-RECEIPT-LINES-GOODS-RECEIPT-ID | `goods_receipt_lines` | `goods_receipt_id` | `goods_receipts` | many-to-one | mandatory | **INFERRED** | yes |
+| REL-GOODS-RECEIPT-LINES-PURCHASE-ORDER-LINE-ID | `goods_receipt_lines` | `purchase_order_line_id` | `purchase_order_lines` | many-to-one | mandatory | **INFERRED** | yes |
+| REL-GOODS-RECEIPT-LINES-JOB-PART-REQUEST-ID | `goods_receipt_lines` | `job_part_request_id` | `job_part_requests` | many-to-one | optional | **INFERRED** | no |
+| REL-GOODS-RECEIPT-LINES-PART-ID | `goods_receipt_lines` | `part_id` | `parts` | many-to-one | optional | **INFERRED** | no |
+| REL-SUPPLIER-INVOICE-LINES-ORG-ID | `supplier_invoice_lines` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-SUPPLIER-INVOICE-LINES-BRANCH-ID | `supplier_invoice_lines` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
+| REL-SUPPLIER-INVOICE-LINES-SUPPLIER-BILL-ID | `supplier_invoice_lines` | `supplier_bill_id` | `supplier_bills` | many-to-one | mandatory | **INFERRED** | yes |
+| REL-SUPPLIER-INVOICE-LINES-PURCHASE-ORDER-LINE-ID | `supplier_invoice_lines` | `purchase_order_line_id` | `purchase_order_lines` | many-to-one | mandatory | **INFERRED** | yes |
+| REL-SUPPLIER-RETURNS-ORG-ID | `supplier_returns` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-SUPPLIER-RETURNS-BRANCH-ID | `supplier_returns` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
+| REL-SUPPLIER-RETURNS-SUPPLIER-ID | `supplier_returns` | `supplier_id` | `suppliers` | many-to-one | optional | **INFERRED** | no |
+| REL-SUPPLIER-RETURNS-GOODS-RECEIPT-LINE-ID | `supplier_returns` | `goods_receipt_line_id` | `goods_receipt_lines` | many-to-one | optional | **INFERRED** | no |
+| REL-SUPPLIER-RETURNS-JOB-PART-REQUEST-ID | `supplier_returns` | `job_part_request_id` | `job_part_requests` | many-to-one | optional | **INFERRED** | no |
+| REL-SUPPLIER-CREDIT-NOTES-EXPECTED-ORG-ID | `supplier_credit_notes_expected` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-SUPPLIER-CREDIT-NOTES-EXPECTED-BRANCH-ID | `supplier_credit_notes_expected` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
+| REL-SUPPLIER-CREDIT-NOTES-EXPECTED-SUPPLIER-RETURN-ID | `supplier_credit_notes_expected` | `supplier_return_id` | `supplier_returns` | many-to-one | mandatory | **INFERRED** | yes |
+| REL-SUPPLIER-CREDIT-NOTES-EXPECTED-SUPPLIER-ID | `supplier_credit_notes_expected` | `supplier_id` | `suppliers` | many-to-one | optional | **INFERRED** | no |
 | REL-PARTS-NETWORK-MEMBERS-ORG-ID | `parts_network_members` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
 | REL-PARTS-NETWORK-MEMBERS-BRANCH-ID | `parts_network_members` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | yes |
 | REL-PARTS-NETWORK-MEMBERS-SUPPLIER-ID | `parts_network_members` | `supplier_id` | `suppliers` | many-to-one | optional | DECLARED (FK) | no |
@@ -790,7 +898,7 @@ Referential integrity for those rests on application code and on row-level secur
 | REL-INSURANCE-CLAIMS-BRANCH-ID | `insurance_claims` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | yes |
 | REL-INSURANCE-CLAIMS-POLICY-ID | `insurance_claims` | `policy_id` | `insurance_policies` | many-to-one | optional | DECLARED (FK) | yes |
 | REL-INSURANCE-CLAIMS-VEHICLE-ID | `insurance_claims` | `vehicle_id` | `vehicles` | many-to-one | optional | **INFERRED** | no |
-| REL-INSURANCE-CLAIMS-JOB-CARD-ID | `insurance_claims` | `job_card_id` | `job_cards` | many-to-one | optional | **INFERRED** | no |
+| REL-INSURANCE-CLAIMS-JOB-CARD-ID | `insurance_claims` | `job_card_id` | `job_cards` | many-to-one | optional | **INFERRED** | yes |
 | REL-DAMAGE-ASSESSMENTS-ORG-ID | `damage_assessments` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
 | REL-DAMAGE-ASSESSMENTS-BRANCH-ID | `damage_assessments` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
 | REL-DAMAGE-ASSESSMENTS-JOB-CARD-ID | `damage_assessments` | `job_card_id` | `job_cards` | many-to-one | optional | **INFERRED** | yes |
@@ -830,6 +938,12 @@ Referential integrity for those rests on application code and on row-level secur
 | REL-REPAIR-CASE-DECISIONS-ORG-ID | `repair_case_decisions` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
 | REL-REPAIR-CASE-DECISIONS-BRANCH-ID | `repair_case_decisions` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
 | REL-REPAIR-CASE-DECISIONS-CASE-ID | `repair_case_decisions` | `case_id` | `repair_cases` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-INSURANCE-CLAIM-DECISIONS-ORG-ID | `insurance_claim_decisions` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-INSURANCE-CLAIM-DECISIONS-BRANCH-ID | `insurance_claim_decisions` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
+| REL-INSURANCE-CLAIM-DECISIONS-CLAIM-ID | `insurance_claim_decisions` | `claim_id` | `insurance_claims` | many-to-one | mandatory | **INFERRED** | yes |
+| REL-INSURANCE-REMITTANCES-ORG-ID | `insurance_remittances` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-INSURANCE-REMITTANCES-BRANCH-ID | `insurance_remittances` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
+| REL-INSURANCE-REMITTANCES-PAYMENT-ID | `insurance_remittances` | `payment_id` | `payments` | many-to-one | mandatory | **INFERRED** | no |
 | REL-TOW-PROVIDERS-ORG-ID | `tow_providers` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
 | REL-TOW-PROVIDERS-BRANCH-ID | `tow_providers` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | yes |
 | REL-TOW-TRUCKS-ORG-ID | `tow_trucks` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
@@ -981,6 +1095,7 @@ A `*_id` column whose name does not resolve to a table. Some are legitimate (`au
 
 | Table | Column |
 | --- | --- |
+| `users` | `payer_partner_id` |
 | `user_sessions` | `family_id` |
 | `impersonation_sessions` | `actor_user_id` |
 | `impersonation_sessions` | `actor_org_id` |
@@ -990,6 +1105,9 @@ A `*_id` column whose name does not resolve to a table. Some are legitimate (`au
 | `webauthn_credentials` | `credential_id` |
 | `org_identity_providers` | `client_id` |
 | `vehicle_driver_documents` | `subject_id` |
+| `fleet_job_details` | `service_request_id` |
+| `fleet_payment_notices` | `statement_id` |
+| `fleet_payment_notices` | `receipt_media_id` |
 | `customer_notes` | `author_id` |
 | `vehicle_parties` | `party_id` |
 | `expiry_alerts` | `subject_id` |
@@ -1000,6 +1118,7 @@ A `*_id` column whose name does not resolve to a table. Some are legitimate (`au
 | `job_card_notes` | `author_id` |
 | `job_part_requests` | `issued_part_id` |
 | `job_part_requests` | `movement_id` |
+| `job_part_requests` | `issued_to_technician_id` |
 | `workshop_tools` | `assigned_technician_id` |
 | `workshop_tools` | `warranty_id` |
 | `workshop_tools` | `holder_technician_id` |
@@ -1010,9 +1129,12 @@ A `*_id` column whose name does not resolve to a table. Some are legitimate (`au
 | `job_pauses` | `reason_id` |
 | `appointment_series` | `first_appointment_id` |
 | `estimates` | `customer_signature_challenge_id` |
+| `estimate_lines` | `version_id` |
 | `approval_links` | `signature_challenge_id` |
 | `approval_evidence` | `challenge_id` |
+| `invoices` | `resubmits_invoice_id` |
 | `zatca_egs_units` | `compliance_request_id` |
+| `short_pays` | `dispute_id` |
 | `gateway_payments` | `provider_payment_id` |
 | `webhook_events` | `event_id` |
 | `chart_of_accounts` | `parent_id` |
@@ -1036,6 +1158,7 @@ A `*_id` column whose name does not resolve to a table. Some are legitimate (`au
 | `reorder_rules` | `preferred_supplier_id` |
 | `reorder_rules` | `last_requisition_id` |
 | `part_catalog_references` | `article_id` |
+| `parts_line_prices` | `chosen_quote_id` |
 | `parts_network_requests` | `member_id` |
 | `parts_network_quotations` | `member_id` |
 | `parts_network_orders` | `member_id` |
@@ -1050,6 +1173,10 @@ A `*_id` column whose name does not resolve to a table. Some are legitimate (`au
 | `message_deliveries` | `provider_message_id` |
 | `chat_messages` | `author_user_id` |
 | `insurance_claims` | `incident_id` |
+| `insurance_claims` | `payer_partner_id` |
+| `insurance_claims` | `review_version_id` |
+| `insurance_claims` | `authorization_id` |
+| `insurance_claims` | `deductible_payment_id` |
 | `insurance_case_events` | `incident_id` |
 | `insurance_claim_supplements` | `authorization_id` |
 | `repair_cases` | `insurer_provider_id` |
@@ -1057,6 +1184,9 @@ A `*_id` column whose name does not resolve to a table. Some are legitimate (`au
 | `repair_cases` | `insurer_invoice_id` |
 | `repair_cases` | `customer_invoice_id` |
 | `repair_cases` | `incident_id` |
+| `insurance_claim_decisions` | `version_id` |
+| `insurance_claim_decisions` | `authorization_id` |
+| `insurance_remittances` | `insurer_partner_id` |
 | `tow_trucks` | `provider_id` |
 | `tow_requests` | `provider_id` |
 | `tow_requests` | `truck_id` |

@@ -2,6 +2,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { renderScreen } from './helpers/render'
 import { setViewportWidth } from '@/test-setup'
+import { can, canScreen } from '@/data/rbac'
+import { designNavFor } from '@/data/design-nav'
 
 /** The insurance workspace on a live build.
  *
@@ -12,6 +14,13 @@ import { setViewportWidth } from '@/test-setup'
  *  modal and is proven in `claim-submit.test.tsx`. The fixture path — accessors null, an honest "connect the
  *  API" state and no reachable action — is its sibling file.
  */
+
+const WORKSPACE = ['Insurance-Claims', 'Claim-Settlement', 'ClaimDetail', 'ClaimSubmit']
+const insuranceTabs = (role: string) =>
+  designNavFor((name) => canScreen(name, role), () => false, (mod, action) => can(mod, action, role))
+    .flatMap((group) => group.items)
+    .flatMap((item) => item.tabs ?? [])
+    .map((tab) => tab.screen)
 
 const claimsApi = vi.hoisted(() => ({
   submit: vi.fn(),
@@ -216,11 +225,25 @@ describe('the role gate is UX, honestly surfaced', () => {
   })
 
   it('disables filing for a role without the accounting create grant', () => {
-    // `advisor` holds no accounting grant, so the create button is off and says why.
-    renderScreen(InsuranceClaims, { role: 'advisor' })
+    // `technician` holds no accounting grant, so the create button is off and says why.
+    renderScreen(InsuranceClaims, { role: 'technician' })
     const fileButton = screen.getByRole('button', { name: 'New claim' })
     expect(fileButton).toBeDisabled()
     expect(fileButton).toHaveAttribute('title', 'Your role cannot file claims')
+  })
+
+  it('gives a role without accounting view no workspace entry, and keeps the job-card claim', () => {
+    for (const screenName of WORKSPACE) expect(canScreen(screenName, 'advisor'), screenName).toBe(false)
+    expect(canScreen('Insurance-Job-Claim', 'advisor')).toBe(true)
+    expect(insuranceTabs('advisor')).not.toContain('Insurance-Claims')
+    expect(insuranceTabs('advisor')).toContain('Insurance-Job-Claim')
+  })
+
+  it('gives the accountant the full workspace', () => {
+    for (const screenName of WORKSPACE) expect(canScreen(screenName, 'accountant'), screenName).toBe(true)
+    expect(insuranceTabs('accountant')).toContain('Insurance-Claims')
+    renderScreen(InsuranceClaims, { role: 'accountant' })
+    expect(screen.getByRole('radio', { name: 'Repair authorization' })).toBeInTheDocument()
   })
 
   it('shows policies as read-only context in the Policies tab', () => {

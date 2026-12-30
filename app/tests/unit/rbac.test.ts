@@ -23,6 +23,7 @@ import {
   sodCounterpart,
   sodRuleFor,
   sodViolation,
+  SCREEN_ALSO_VIEWS,
   SCREEN_ROLES,
   SIGNED_IN_ONLY,
 } from '@/data/rbac'
@@ -61,10 +62,11 @@ describe('matrix shape', () => {
    * + `receiving` (goods receipts, split from `procurement:e`)
    * + `expenses` (FI11, split from `accounting`, task 1.8.2)
    * + `signonbehalf` (staff recording the customer's signature with a reason).
+   * U3 adds the `fleet_manager` role and its `portalfleet` module, and `insurer_assessor` with `portalinsurer`.
    * MERGE HOTSPOT: sum with any other pack's new module. */
-  it('is the documented 15 roles × 41 modules × 6 actions', () => {
-    expect(ROLE_IDS).toHaveLength(15)
-    expect(MODULES).toHaveLength(41)
+  it('is the documented 17 roles × 43 modules × 6 actions', () => {
+    expect(ROLE_IDS).toHaveLength(17)
+    expect(MODULES).toHaveLength(43)
     expect(ACTIONS).toHaveLength(6)
     expect(new Set(ROLE_IDS).size).toBe(ROLE_IDS.length)
   })
@@ -177,14 +179,36 @@ describe('canScreen()', () => {
     for (const [screen, module] of Object.entries(SCREEN_MODULE)) {
       /* SCREEN_ROLES only ever narrows: a listed role still needs the module. */
       const only = SCREEN_ROLES[screen]
+      const also = SCREEN_ALSO_VIEWS[screen]
       for (const role of ROLE_IDS) {
         const allowed = canScreen(screen, role)
         if (allowed) expect(can(module, 'v', role), `${role} on ${screen}`).toBe(true)
         if (roleMeta(role).scope !== 'self') {
-          const expected = can(module, 'v', role) && (!only || only.includes(role))
+          const expected =
+            can(module, 'v', role) && (!also || can(also, 'v', role)) && (!only || only.includes(role))
           expect(allowed, `${role} on ${screen}`).toBe(expected)
         }
       }
+    }
+  })
+
+  it('opens the parts desk and receiving to no outside party, and insurer settlement to the insurance desk only', () => {
+    for (const screen of ['Parts-Desk', 'Parts-Receiving']) {
+      for (const role of ['supplier', 'customer', 'fleet_manager', 'insurer_assessor']) {
+        expect(canScreen(screen, role), `${role} on ${screen}`).toBe(false)
+      }
+      expect(canScreen(screen, 'parts'), screen).toBe(true)
+    }
+    expect(can('invoices', 'v', 'frontdesk')).toBe(true)
+    expect(canScreen('Insurance-Settlement', 'frontdesk')).toBe(false)
+    expect(canScreen('Insurance-Settlement', 'callcenter')).toBe(false)
+    expect(canScreen('Insurance-Settlement', 'advisor')).toBe(false)
+    for (const role of ['accountant', 'owner', 'manager']) {
+      expect(canScreen('Insurance-Settlement', role), role).toBe(true)
+    }
+    /* The page reads insurer invoices, so whoever opens it must hold those. */
+    for (const role of ROLE_IDS.filter((r) => canScreen('Insurance-Settlement', r))) {
+      expect(can('invoices', 'v', role), role).toBe(true)
     }
   })
 
@@ -406,7 +430,7 @@ describe('canScreen()', () => {
       expect(SCREEN_MODULE[screen]).toBeUndefined()
       const allowlisted = SIGNED_IN_ONLY.includes(screen)
       for (const role of ROLE_IDS) {
-        const staffScope = !['customer', 'supplier'].includes(role)
+        const staffScope = !['customer', 'supplier', 'fleet_manager', 'insurer_assessor'].includes(role)
         expect(canScreen(screen, role), `${screen}/${role}`).toBe(allowlisted && staffScope)
       }
     }
@@ -735,6 +759,11 @@ describe('approval ceilings', () => {
     procurement: 20_000,
     supplier: 0,
     customer: 0,
+    /* A fleet's own manager approves its fleet's estimates in the fleet portal,
+     * which is not the garage's approval ceiling. */
+    fleet_manager: 0,
+    /* An insurer's assessor approves the insurer's lines in the insurer portal, not the garage's ceiling. */
+    insurer_assessor: 0,
     /* The all-access test account: unlimited, like the owner, because approving
      * is one of the things it exists to exercise. */
     test: null,

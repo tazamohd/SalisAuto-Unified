@@ -279,6 +279,17 @@ describe('GET /approvals carries every source with a ceiling-gated approve route
     expect(queue.rows.some((row) => row.reference === raised.claim)).toBe(false)
     expect(queue.summary.byModule.procurement).toBeUndefined()
     expect(queue.summary.byModule.insurance).toBeUndefined()
+    /* The advisor's `insurance:vce` is for a job card's claim, so deciding one
+     * is refused as well as hidden. */
+    const claimRow = (await queueFor('owner')).rows.find((row) => row.reference === raised.claim)
+    const advisor = await harness.token('advisor')
+    expect((await post(`/${claimRow!.approvePath}`, advisor, {})).statusCode).toBe(403)
+    expect((await post(`/${claimRow!.rejectPath}`, advisor, { reason: 'no' })).statusCode).toBe(403)
+
+    /* hr: approvals `va`, insurance `''`: no insurance row leaks through. */
+    const hrQueue = await queueFor('hr')
+    expect(hrQueue.rows.some((row) => row.reference === raised.claim)).toBe(false)
+    expect(hrQueue.summary.byModule.insurance).toBeUndefined()
   })
 
   it("answers the caller's standing per module, not per queue", async () => {

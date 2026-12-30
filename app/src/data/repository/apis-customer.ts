@@ -154,7 +154,7 @@ export function createCustomerInsuranceApi(baseUrl: string): CustomerInsuranceAp
 }
 
 export const customerInsuranceApi: CustomerInsuranceApi | null = API_URL
-  ? createCustomerInsuranceApi(API_URL)
+  ? /* @__PURE__ */ createCustomerInsuranceApi(API_URL)
   : null
 
 /** One of the borrower's own loan contracts, as `GET /customer-app/loans`
@@ -184,7 +184,7 @@ export function createCustomerLoansApi(baseUrl: string): CustomerLoansApi {
   }
 }
 
-export const customerLoansApi: CustomerLoansApi | null = API_URL ? createCustomerLoansApi(API_URL) : null
+export const customerLoansApi: CustomerLoansApi | null = API_URL ? /* @__PURE__ */ createCustomerLoansApi(API_URL) : null
 
 export interface BackupDrillView {
   id: string
@@ -256,7 +256,7 @@ export function createCustomerWalletApi(baseUrl: string): CustomerWalletApi {
   }
 }
 
-export const customerWalletApi: CustomerWalletApi | null = API_URL ? createCustomerWalletApi(API_URL) : null
+export const customerWalletApi: CustomerWalletApi | null = API_URL ? /* @__PURE__ */ createCustomerWalletApi(API_URL) : null
 
 /** `GET /customer-app/notifications` — the customer's own inbox, with totals
  *  counted by the server over the whole inbox (§A10). `pushDelivery` is false:
@@ -292,7 +292,7 @@ export function createCustomerInboxApi(baseUrl: string): CustomerInboxApi {
   }
 }
 
-export const customerInboxApi: CustomerInboxApi | null = API_URL ? createCustomerInboxApi(API_URL) : null
+export const customerInboxApi: CustomerInboxApi | null = API_URL ? /* @__PURE__ */ createCustomerInboxApi(API_URL) : null
 
 /* ── MM-08 · notification preferences and marketing consent ──
  * `GET /customer-app/notification-preferences` — the whole channel × event grid
@@ -371,7 +371,7 @@ export function createCustomerNotificationPreferencesApi(baseUrl: string): Custo
 }
 
 export const customerNotificationPreferencesApi: CustomerNotificationPreferencesApi | null = API_URL
-  ? createCustomerNotificationPreferencesApi(API_URL)
+  ? /* @__PURE__ */ createCustomerNotificationPreferencesApi(API_URL)
   : null
 
 /** `GET /customer-app/marketplace` — real catalogue rows: the workshop's
@@ -396,7 +396,7 @@ export function createMarketplaceApi(baseUrl: string): MarketplaceApi {
   }
 }
 
-export const marketplaceApi: MarketplaceApi | null = API_URL ? createMarketplaceApi(API_URL) : null
+export const marketplaceApi: MarketplaceApi | null = API_URL ? /* @__PURE__ */ createMarketplaceApi(API_URL) : null
 
 /** `GET /backup/drills` — recorded restore drills (`docs/BACKUP_RESTORE.md`
  *  §4). `releaseBlocker` is true until a passing drill is recorded; schedule
@@ -430,7 +430,7 @@ export function createBackupDrillsApi(baseUrl: string): BackupDrillsApi {
   }
 }
 
-export const backupDrillsApi: BackupDrillsApi | null = API_URL ? createBackupDrillsApi(API_URL) : null
+export const backupDrillsApi: BackupDrillsApi | null = API_URL ? /* @__PURE__ */ createBackupDrillsApi(API_URL) : null
 
 
 export interface DataTransferApi {
@@ -489,7 +489,7 @@ export function createDataTransferApi(baseUrl: string): DataTransferApi {
   }
 }
 
-export const dataTransferApi: DataTransferApi | null = API_URL ? createDataTransferApi(API_URL) : null
+export const dataTransferApi: DataTransferApi | null = API_URL ? /* @__PURE__ */ createDataTransferApi(API_URL) : null
 
 // ── BLK-013 wave 2 · pack AG ──
 /* CRM / loyalty: the loyalty ledger and its program, referrals, marketing
@@ -642,7 +642,7 @@ export function createLoyaltyApi(baseUrl: string): LoyaltyApi {
   }
 }
 
-export const loyaltyApi: LoyaltyApi | null = API_URL ? createLoyaltyApi(API_URL) : null
+export const loyaltyApi: LoyaltyApi | null = API_URL ? /* @__PURE__ */ createLoyaltyApi(API_URL) : null
 
 /* --------------------------------------- referrals (server/src/routes/referrals.ts) */
 
@@ -721,7 +721,7 @@ export function createReferralsApi(baseUrl: string): ReferralsApi {
   }
 }
 
-export const referralsApi: ReferralsApi | null = API_URL ? createReferralsApi(API_URL) : null
+export const referralsApi: ReferralsApi | null = API_URL ? /* @__PURE__ */ createReferralsApi(API_URL) : null
 
 /* ------------------------ marketing automation (server/src/routes/marketing-automation.ts) */
 
@@ -806,7 +806,7 @@ export function createAutomationApi(baseUrl: string): AutomationApi {
   }
 }
 
-export const automationApi: AutomationApi | null = API_URL ? createAutomationApi(API_URL) : null
+export const automationApi: AutomationApi | null = API_URL ? /* @__PURE__ */ createAutomationApi(API_URL) : null
 
 /* ---------------------- appointment reminders (server/src/routes/appointment-reminders.ts) */
 
@@ -876,7 +876,7 @@ export function createRemindersApi(baseUrl: string): RemindersApi {
   }
 }
 
-export const remindersApi: RemindersApi | null = API_URL ? createRemindersApi(API_URL) : null
+export const remindersApi: RemindersApi | null = API_URL ? /* @__PURE__ */ createRemindersApi(API_URL) : null
 
 /* ----------------------------------------------------- chat (server/src/routes/chat.ts) */
 
@@ -958,4 +958,4 @@ export function createChatApi(baseUrl: string): ChatApi {
   }
 }
 
-export const chatApi: ChatApi | null = API_URL ? createChatApi(API_URL) : null
+export const chatApi: ChatApi | null = API_URL ? /* @__PURE__ */ createChatApi(API_URL) : null

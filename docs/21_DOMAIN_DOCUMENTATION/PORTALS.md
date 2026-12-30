@@ -12,20 +12,20 @@
 
 # Domain — Portals and channels
 
-**Status:** GENERATED · **Capability:** CAP-PORTALS · **Sources as of:** 2026-12-29
+**Status:** GENERATED · **Capability:** CAP-PORTALS · **Sources as of:** 2026-12-30
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-RETENTION** (Retain customers). It comprises 42 screens, 19 API endpoints and 0 entities, gated by the `portaltech`, `portalcustomer`, `portalsupplier`, `portalprocure`, `kiosk` permission modules.
+This domain serves the objective **OBJ-RETENTION** (Retain customers). It comprises 48 screens, 19 API endpoints and 0 entities, gated by the `portaltech`, `portalcustomer`, `portalsupplier`, `portalprocure`, `portalfleet`, `portalinsurer`, `kiosk` permission modules.
 
 
 ## Actors
 
 | Role | Data scope | Approval ceiling | Grants in this domain |
 | --- | --- | --- | --- |
-| owner | all | unlimited | `portaltech:v` `portalcustomer:v` `portalsupplier:v` `portalprocure:v` `kiosk:v` |
-| superadmin | platform | unlimited | `portaltech:v` `portalcustomer:v` `portalsupplier:v` `portalprocure:v` `kiosk:v` |
-| manager | branch | SAR 50,000 | `portaltech:v` `portalcustomer:v` `portalsupplier:v` `portalprocure:v` `kiosk:v` |
+| owner | all | unlimited | `portaltech:v` `portalcustomer:v` `portalsupplier:v` `portalprocure:v` `portalfleet:v` `portalinsurer:v` `kiosk:v` |
+| superadmin | platform | unlimited | `portaltech:v` `portalcustomer:v` `portalsupplier:v` `portalprocure:v` `portalfleet:v` `portalinsurer:v` `kiosk:v` |
+| manager | self | may not approve | `portaltech:v` `portalcustomer:v` `portalsupplier:v` `portalprocure:v` `portalfleet:v` `portalinsurer:v` `kiosk:v` |
 | advisor | branch | SAR 5,000 | `portaltech:v` `portalcustomer:v` `kiosk:v` |
 | technician | own | may not approve | `portaltech:vx` |
 | qc | branch | may not approve | `portaltech:vx` |
@@ -36,7 +36,7 @@ This domain serves the objective **OBJ-RETENTION** (Retain customers). It compri
 | procurement | all | SAR 20,000 | `portalsupplier:v` `portalprocure:vx` |
 | supplier | external | may not approve | `portalsupplier:vx` |
 | customer | self | may not approve | `portalcustomer:vcex` |
-| test | all | unlimited | `portaltech:vcedax` `portalcustomer:vcedax` `portalsupplier:vcedax` `portalprocure:vcedax` `kiosk:vcedax` |
+| test | all | unlimited | `portaltech:vcedax` `portalcustomer:vcedax` `portalsupplier:vcedax` `portalprocure:vcedax` `portalfleet:vcedax` `portalinsurer:vcedax` `kiosk:vcedax` |
 
 The grant says *which module*. The data scope says *which rows*, and it is enforced by row-level security rather than by the grant.
 
@@ -95,6 +95,12 @@ _No lifecycle in the contract belongs to this domain._
 | D-TechnicianPortal | `/technician-portal` | portal | data-backed | yes | yes | yes | verified | yes |
 | D-TechnicianPortal.JobDetail | `/technician-portal/job-detail` | portal | data-backed | yes | yes | yes | verified | yes |
 | D-FleetPortal | `/fleet-portal` | app | data-backed | yes | yes | yes | verified | yes |
+| D-Parts-Approval | `/customer-app/parts-approval` | app | data-backed | yes | yes | yes | verified | yes |
+| D-Fleet-Manager-Home | `/fleet-manager` | app | mock | yes | yes | yes | verified | yes |
+| D-Fleet-Manager-Approvals | `/fleet-manager/approvals` | app | mock | yes | yes | yes | verified | yes |
+| D-Fleet-Manager-Statement | `/fleet-manager/statement` | app | mock | yes | yes | yes | verified | yes |
+| D-Insurer-Review | `/insurer-portal/review` | app | data-backed | yes | yes | yes | verified | yes |
+| D-Customer-Claim-Tracker | `/customer-app/claim` | app | data-backed | yes | yes | yes | verified | yes |
 | F-070 | `/vendor-supplier-portal` | app | data-backed | yes | yes | yes | verified | yes |
 | F-093 | `/technician-portal-parts` | app | data-backed | yes | yes | yes | verified | yes |
 | F-094 | `/technician-portal-documentation` | app | data-backed | yes | yes | yes | verified | yes |
@@ -127,8 +133,9 @@ _No lifecycle in the contract belongs to this domain._
 
 ## Known gaps in this domain
 
+- **3 of 48 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.
-- **2 of 42 screens declare no error state**, and 2 declare no loading state. Acceptable for a static reference screen; a defect for one that fetches.
+- **2 of 48 screens declare no error state**, and 2 declare no loading state. Acceptable for a static reference screen; a defect for one that fetches.
 
 ## Evidence
 

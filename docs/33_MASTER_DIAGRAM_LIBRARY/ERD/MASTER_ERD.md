@@ -8,7 +8,7 @@
 
 # Master ERD — the tenancy spine
 
-**Status:** GENERATED · **Sources as of:** 2026-12-23
+**Status:** GENERATED · **Sources as of:** 2026-12-29
 
 The twelve tables a reader needs to understand how a tenant, a customer, a vehicle, a job and its money hang together. Every other table hangs off this spine; the domain ERDs show those.
 
@@ -59,11 +59,11 @@ erDiagram
     varchar acting_role
     varchar customer_id FK
     varchar supplier_id FK
+    varchar payer_partner_id FK
     text password_hash
     boolean must_change_password
     varchar status
     timestamptz last_login_at
-    timestamptz expires_at
   }
   customers {
     varchar id PK
@@ -137,13 +137,13 @@ erDiagram
     varchar job_card_id FK
     varchar estimate_id FK
     varchar job_card_duplicate_of
+    varchar job_card_share
     varchar vehicle_id FK
     date due_date
     varchar status
     bigint subtotal_halalas
     bigint tax_halalas
     bigint discount_halalas
-    varchar discount_code_id FK
   }
   payments {
     varchar id PK
@@ -154,6 +154,7 @@ erDiagram
     varchar reference
     bigint amount_halalas
     text note
+    varchar partner_id FK
   }
   parts {
     varchar id PK

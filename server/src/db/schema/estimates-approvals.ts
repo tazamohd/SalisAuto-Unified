@@ -2,6 +2,7 @@
  *  videos, approval links, evidence and approval lines. */
 import { sql } from 'drizzle-orm'
 import {
+  boolean,
   doublePrecision,
   foreignKey,
   index,
@@ -15,6 +16,7 @@ import {
 } from 'drizzle-orm/pg-core'
 import { money, quantity, ULID_LENGTH } from './_columns'
 import { tenant } from './_tenant'
+import { estimateVersions } from './job-core'
 import { discountCodes } from './marketing'
 import { users } from './tenancy'
 
@@ -98,6 +100,20 @@ export const estimateLines = pgTable(
     unitPriceHalalas: money('unit_price_halalas').notNull(),
     partSku: varchar('part_sku', { length: 64 }),
     sort: integer('sort').notNull().default(0),
+    /* ── Job core C1 (`drizzle/0228`) ──────────────────────────────────────
+     * The version the line belongs to (null on a line the legacy estimate
+     * route wrote), its type (`part | labour | paint`; null on a legacy line,
+     * read as `kind`), and the payer's decision. `approvedHalalas` is set
+     * exactly when the decision is `adjusted`; a reason is required for
+     * `adjusted` and `rejected`. Rework is never billable. */
+    versionId: varchar('version_id', { length: ULID_LENGTH }),
+    lineType: varchar('line_type', { length: 16 }),
+    payerDecision: varchar('payer_decision', { length: 12 }).notNull().default('pending'),
+    approvedHalalas: money('approved_halalas'),
+    decisionReason: text('decision_reason'),
+    isRework: boolean('is_rework').notNull().default(false),
+    recommendNextVisit: boolean('recommend_next_visit').notNull().default(false),
+    photoCount: integer('photo_count').notNull().default(0),
   },
   (t) => ({
     /* ADR-009 (`drizzle/0190`): legal composite FK target; the pair is
@@ -105,6 +121,12 @@ export const estimateLines = pgTable(
      *  uniqueness — only a target a tenant-scoped key can point at. */
     orgScopedId: uniqueIndex('estimate_lines_org_id_key').on(t.orgId, t.id),
     byEstimate: index('estimate_lines_estimate_idx').on(t.orgId, t.estimateId),
+    byVersion: index('estimate_lines_version_idx').on(t.orgId, t.versionId),
+    versionRef: foreignKey({
+      name: 'estimate_lines_version_fk',
+      columns: [t.orgId, t.estimateId, t.versionId],
+      foreignColumns: [estimateVersions.orgId, estimateVersions.estimateId, estimateVersions.id],
+    }).onDelete('restrict'),
     /* ADR-009 Tier 1 (`drizzle/0137`): the approved total is the sum of these
      *  lines; an orphan line is money in no document. */
     estimate: foreignKey({

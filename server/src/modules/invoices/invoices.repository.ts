@@ -6,7 +6,7 @@
  *  (and with it row-level security) applies unchanged. Functions return rows
  *  or `undefined`; deciding what a missing row means is the service's job.
  */
-import { and, eq, inArray, isNull, notInArray, or, sql, type SQL } from 'drizzle-orm'
+import { and, eq, inArray, isNull, ne, notInArray, or, sql, type SQL } from 'drizzle-orm'
 import {
   creditNoteLines,
   creditNoteRefunds,
@@ -14,12 +14,14 @@ import {
   customers,
   discountCodeRedemptions,
   estimateLines,
+  estimateVersions,
   estimates,
   invoiceLines,
   invoices,
   jobCards,
   organizations,
   partners,
+  paymentAllocations,
   payments,
   receipts,
 } from '../../db/schema'
@@ -218,10 +220,19 @@ export async function findEstimateForUpdate(tx: Tx, ref: string): Promise<Estima
   return row
 }
 
-export async function listEstimateLines(tx: Tx, estimateId: string): Promise<EstimateLineRow[]> {
+/** The estimate's live lines, each with its version's status (null for a line
+ *  that predates job core). Which of them are billed is the service's rule. */
+export async function listEstimateLines(
+  tx: Tx,
+  estimateId: string,
+): Promise<{ line: EstimateLineRow; versionStatus: string | null }[]> {
   return tx
-    .select()
+    .select({ line: estimateLines, versionStatus: estimateVersions.status })
     .from(estimateLines)
+    .leftJoin(
+      estimateVersions,
+      and(eq(estimateVersions.orgId, estimateLines.orgId), eq(estimateVersions.id, estimateLines.versionId)),
+    )
     .where(and(eq(estimateLines.estimateId, estimateId), isNull(estimateLines.deletedAt)))
     .orderBy(estimateLines.sort)
 }
@@ -267,6 +278,14 @@ export async function listPayments(tx: Tx, invoiceId: string): Promise<PaymentRe
 export async function insertPayment(tx: Tx, values: PaymentInsert): Promise<PaymentRecord | undefined> {
   const [row] = await tx.insert(payments).values(values).returning()
   return row
+}
+
+/** Which invoice a payment settles, and by how much (billing core). */
+export async function insertPaymentAllocation(
+  tx: Tx,
+  values: typeof paymentAllocations.$inferInsert,
+): Promise<void> {
+  await tx.insert(paymentAllocations).values(values)
 }
 
 export async function insertReceipt(tx: Tx, values: ReceiptInsert): Promise<ReceiptRecord | undefined> {
@@ -400,6 +419,31 @@ export async function pendingCreditTotal(tx: Tx, invoiceId: string): Promise<num
         eq(creditNotes.invoiceId, invoiceId),
         eq(creditNotes.status, 'issued'),
         eq(creditNotes.zatcaStatus, 'pending_clearance'),
+        isNull(creditNotes.deletedAt),
+      ),
+    )
+  return Number(row?.total ?? 0)
+}
+
+/** Σ totals of every credit note against the invoice that credits it or may
+ *  yet, line notes and amount notes alike: issued (cleared, reported or still
+ *  pending at ZATCA; a note ZATCA rejected credits nothing) and, with
+ *  `drafts`, drafts too. `excludeId` leaves out the note being issued. Read
+ *  under the invoice lock, so two settlements cannot both pass. */
+export async function creditCommitments(
+  tx: Tx,
+  invoiceId: string,
+  opts: { drafts: boolean; excludeId?: string },
+): Promise<number> {
+  const [row] = await tx
+    .select({ total: sql<string | null>`coalesce(sum(${creditNotes.totalHalalas}), 0)` })
+    .from(creditNotes)
+    .where(
+      and(
+        eq(creditNotes.invoiceId, invoiceId),
+        inArray(creditNotes.status, opts.drafts ? ['issued', 'draft'] : ['issued']),
+        sql`coalesce(${creditNotes.zatcaStatus}, '') <> 'rejected'`,
+        ...(opts.excludeId ? [ne(creditNotes.id, opts.excludeId)] : []),
         isNull(creditNotes.deletedAt),
       ),
     )

@@ -8,7 +8,7 @@
 
 # BILLING ERD
 
-**Status:** GENERATED · **Sources as of:** 2026-12-23 · 4 tables
+**Status:** GENERATED · **Sources as of:** 2026-12-29 · 4 tables
 
 ### BILLING
 
@@ -22,13 +22,13 @@ erDiagram
     varchar job_card_id FK
     varchar estimate_id FK
     varchar job_card_duplicate_of
+    varchar job_card_share
     varchar vehicle_id FK
     date due_date
     varchar status
     bigint subtotal_halalas
     bigint tax_halalas
     bigint discount_halalas
-    varchar discount_code_id FK
   }
   invoice_lines {
     varchar id PK
@@ -53,6 +53,7 @@ erDiagram
     varchar reference
     bigint amount_halalas
     text note
+    varchar partner_id FK
   }
   receipts {
     varchar id PK

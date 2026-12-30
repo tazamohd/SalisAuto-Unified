@@ -177,4 +177,4 @@ export function createBrandingApi(baseUrl: string): BrandingApi {
   }
 }
 
-export const brandingApi: BrandingApi | null = API_URL ? createBrandingApi(API_URL) : null
+export const brandingApi: BrandingApi | null = API_URL ? /* @__PURE__ */ createBrandingApi(API_URL) : null

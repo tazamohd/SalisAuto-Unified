@@ -296,7 +296,7 @@ describe('Insurer portal screens', () => {
       expect(hrefOf('Team and settings')).toBe(INSURER_ROUTES.settings)
     })
 
-    it('registers exactly the seven screens under the bound shell', () => {
+    it('registers exactly the seven portal screens and the assessor review under the bound shell', () => {
       expect(Object.keys(SCREENS).sort()).toEqual(
         [
           'Insurer-Claim-Detail',
@@ -304,6 +304,7 @@ describe('Insurer portal screens', () => {
           'Insurer-Home',
           'Insurer-Network',
           'Insurer-Payments',
+          'Insurer-Review',
           'Insurer-Settings',
           'Insurer-Survey',
         ].sort(),

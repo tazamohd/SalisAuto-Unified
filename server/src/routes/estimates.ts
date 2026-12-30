@@ -19,6 +19,7 @@ import { collectionByKey } from '../registry'
 import { requirePermission } from '../security/permissions'
 import { settleFindingsForLines } from '../services/finding-review'
 import { presentRow, type RouteDeps } from './collections'
+import { registerEstimateVersionRoutes } from './estimate-versions'
 import * as estimatesService from '../modules/estimates/estimates.service'
 import type { SettleFindings } from '../modules/estimates/estimates.service'
 
@@ -49,6 +50,8 @@ function settleFindingsFor(principal: Principal, request: FastifyRequest): Settl
 }
 
 export function registerEstimateRoutes(app: FastifyInstance, deps: RouteDeps): void {
+  registerEstimateVersionRoutes(app, deps)
+
   app.post('/estimates', async (request, reply) => {
     const principal = principalOf(request)
     requirePermission(principal, 'estimates', 'c')

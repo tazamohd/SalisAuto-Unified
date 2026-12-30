@@ -745,7 +745,7 @@ export const AR_OVERRIDES_2: Record<string, string> = {
   "That code is not correct.": "هذا الرمز غير صحيح.",
   "That slot was just taken — pick another time.": "حُجز هذا الموعد للتو — اختر وقتًا آخر.",
   "The": "",
-  "The 14 × 41 permission matrix": "مصفوفة الصلاحيات ١٤ × ٤١",
+  "The 16 × 43 permission matrix": "مصفوفة الصلاحيات ١٦ × ٤٣",
   "The AI era": "عصر الذكاء الاصطناعي",
   "The HR overview counts employees, payroll runs and leave the server holds. The fixture build has none — connect a live API to see the numbers. The screens below still open.": "نظرة الموارد البشرية العامة تعدّ الموظفين ودورات الرواتب والإجازات الموجودة على الخادم. لا يحتوي البناء التجريبي على أيّ منها — اربط واجهة برمجة تطبيقات حية لعرض الأرقام. الشاشات أدناه لا تزال تعمل.",
   "The HR overview counts employees, payroll runs and leave the server holds. The fixture build has none.": "نظرة الموارد البشرية العامة تعدّ الموظفين ودورات الرواتب والإجازات الموجودة على الخادم. لا يحتوي البناء التجريبي على أيّ منها.",
@@ -867,7 +867,7 @@ export const AR_OVERRIDES_2: Record<string, string> = {
   "These lines total": "تبلغ هذه البنود في مجموعها",
   "Third-party connections and API integrations": "اتصالات الأطراف الثالثة وتكاملات API",
   "Thirteen domains": "ثلاثة عشر مجالاً",
-  "Thirteen domains, fourteen roles, one contract": "ثلاثة عشر مجالًا، وأربعة عشر دورًا، وعقد واحد",
+  "Thirteen domains, sixteen roles, one contract": "ثلاثة عشر مجالًا، وستة عشر دورًا، وعقد واحد",
   "Thirteen domains, one platform": "ثلاثة عشر مجالًا، منصة واحدة",
   "Thirteen functional domains on one tenancy. Workshop sits at the centre because everything else exists to serve a job card; the other twelve surround it. Each card below carries the domain in English and in Arabic, because": "ثلاثة عشر مجالًا وظيفيًا على مستأجر واحد. الورشة في المركز لأن كل ما عداها موجود لخدمة بطاقة عمل؛ والاثنا عشر الآخرون يحيطون بها. وكل بطاقة أدناه تحمل اسم المجال بالإنجليزية وبالعربية، لأن",
   "Thirty minutes on how your floor runs now: who opens the card, who prices it, where the estimate waits, and what the month-end actually costs you in hours.": "ثلاثون دقيقة عن طريقة عمل أرضيتك الآن: من يفتح البطاقة، ومن يسعّرها، وأين ينتظر عرض السعر، وكم يكلفك إقفال الشهر فعلًا بالساعات.",
@@ -1535,12 +1535,12 @@ export const AR_OVERRIDES_2: Record<string, string> = {
   "tenants, branches, roles, audit": "المستأجرون، والفروع، والأدوار، والتدقيق",
   "territory": "النطاق",
   "the e-invoicing pipeline, step by step": "مسار الفوترة الإلكترونية، خطوة خطوة",
-  "the fourteen roles and what each may approve": "الأدوار الأربعة عشر وما يجوز لكل منها اعتماده",
+  "the sixteen roles and what each may approve": "الأدوار الستة عشر وما يجوز لكل منها اعتماده",
   "the matrix": "المصفوفة",
   "the six stages of a job card, and the two gates": "المراحل الست لبطاقة العمل، والبوابتان",
   "the six-stage job card": "بطاقة العمل ذات المراحل الست",
   "the sum of its movements": "مجموع حركاته",
-  "the thirteen domains, the fourteen roles, Arabic and English, and ZATCA Phase 2 e-invoicing": "المجالات الثلاثة عشر، والأدوار الأربعة عشر، والعربية والإنجليزية، وفوترة مرحلة ZATCA الثانية الإلكترونية",
+  "the thirteen domains, the sixteen roles, Arabic and English, and ZATCA Phase 2 e-invoicing": "المجالات الثلاثة عشر، والأدوار الستة عشر، والعربية والإنجليزية، وفوترة مرحلة ZATCA الثانية الإلكترونية",
   "the thirteen functional domains": "المجالات الوظيفية الثلاثة عشر",
   "the three plans": "الباقات الثلاث",
   "the whole life": "العمر كله",
@@ -1577,12 +1577,12 @@ export const AR_OVERRIDES_2: Record<string, string> = {
   "Illustrative — the shape of the flow, not a live board": "توضيحي — شكل سير العمل، لا لوحة حية",
   "JOB CARD · SIX STAGES": "بطاقة العمل · ست مراحل",
   "One number, entered once,": "رقم واحد، يُدخل مرة واحدة،",
-  "SALIS AUTO runs the workshop from check-in to a ZATCA Phase 2 e-invoice — one job card, one audit trail, in Arabic and English on the same day. Thirteen domains, fourteen roles, one tenancy.": "ساليس أوتو يدير الورشة من الاستقبال حتى فاتورة إلكترونية للمرحلة الثانية من ZATCA — بطاقة عمل واحدة، وسجل تدقيق واحد، بالعربية والإنجليزية في اليوم نفسه. ثلاثة عشر مجالًا، وأربعة عشر دورًا، ومستأجر واحد.",
+  "SALIS AUTO runs the workshop from check-in to a ZATCA Phase 2 e-invoice — one job card, one audit trail, in Arabic and English on the same day. Thirteen domains, sixteen roles, one tenancy.": "ساليس أوتو يدير الورشة من الاستقبال حتى فاتورة إلكترونية للمرحلة الثانية من ZATCA — بطاقة عمل واحدة، وسجل تدقيق واحد، بالعربية والإنجليزية في اليوم نفسه. ثلاثة عشر مجالًا، وستة عشر دورًا، ومستأجر واحد.",
   "SALIS AUTO · Workshop management, Saudi standard": "ساليس أوتو · إدارة الورش، بالمعيار السعودي",
   "See how it works": "شاهد كيف يعمل",
   "The six-stage job card, check-in through delivery": "بطاقة العمل ذات المراحل الست، من الاستقبال حتى التسليم",
   "carried everywhere.": "يُحمل إلى كل مكان.",
-  "14 roles, each with a ceiling it cannot cross": "14 دورًا، لكل منها سقف لا يتجاوزه",
+  "16 roles, each with a ceiling it cannot cross": "16 دورًا، لكل منها سقف لا يتجاوزه",
   "APPROVAL CEILINGS · SAMPLE DATA": "سقوف الاعتماد · بيانات نموذجية",
   "Approves nothing": "لا يعتمد شيئًا",
   "Diagnostic read & inspection": "قراءة تشخيصية وفحص",
@@ -1770,8 +1770,8 @@ export const AR_OVERRIDES_2: Record<string, string> = {
     "الأساسية لورشة واحدة تثبّت أقدامها. والاحترافية لمجموعة فروع يجب أن تتجمع كعمل واحد. والمؤسسات لمشغّل يحتاج واجهة برمجة التطبيقات وشروطًا تفاوضية وتنفيذًا مخصصًا.",
   "Every invoice goes through the Phase 2 pipeline: UBL 2.1 XML, a TLV QR code, a hash chained to the invoice before it, a digital signature, and the Fatoora API — standard invoices cleared in real time, simplified invoices reported. VAT is computed on the server and never accepted from the browser, and records are retained for the period Saudi tax regulation requires. The pipeline is implemented; production onboarding with ZATCA is in progress.":
     "تمر كل فاتورة عبر مسار المرحلة الثانية: XML بصيغة UBL 2.1، ورمز QR من نوع TLV، وتجزئة مرتبطة بالفاتورة السابقة لها، وتوقيع رقمي، وواجهة فاتورة. الفواتير القياسية تُخلَّص فورًا، والمبسّطة تُبلَّغ. تُحسب ضريبة القيمة المضافة على الخادم ولا تُقبل أبدًا من المتصفح، وتُحفظ السجلات للمدة التي تتطلبها الأنظمة الضريبية السعودية. المسار منفَّذ، والتأهيل للإنتاج لدى ZATCA قيد التنفيذ.",
-  "Every plan carries the whole product — the thirteen domains, the fourteen roles, Arabic and English, and ZATCA Phase 2 e-invoicing. What changes is scale and support. Figures live on the pricing page, so there is one place for them to be right.":
-    "كل باقة تحمل المنتج بأكمله — المجالات الثلاثة عشر، والأدوار الأربعة عشر، والعربية والإنجليزية، والفوترة الإلكترونية بالمرحلة الثانية من هيئة الزكاة والضريبة والجمارك. ما يتغيّر هو الحجم والدعم. الأرقام موجودة في صفحة التسعير، فهناك مكان واحد لتكون صحيحة فيه.",
+  "Every plan carries the whole product — the thirteen domains, the sixteen roles, Arabic and English, and ZATCA Phase 2 e-invoicing. What changes is scale and support. Figures live on the pricing page, so there is one place for them to be right.":
+    "كل باقة تحمل المنتج بأكمله — المجالات الثلاثة عشر، والأدوار الستة عشر، والعربية والإنجليزية، والفوترة الإلكترونية بالمرحلة الثانية من هيئة الزكاة والضريبة والجمارك. ما يتغيّر هو الحجم والدعم. الأرقام موجودة في صفحة التسعير، فهناك مكان واحد لتكون صحيحة فيه.",
   "Everything in Essential": "كل ما في الأساسية",
   "For growing workshops adding branches and needing tighter control": "للورش النامية التي تضيف فروعًا وتحتاج تحكمًا أدق",
   "For multi-branch groups, fleets and organisations needing tailored terms": "لمجموعات الفروع المتعددة والأساطيل والمؤسسات التي تحتاج شروطًا مخصصة",
@@ -1780,8 +1780,8 @@ export const AR_OVERRIDES_2: Record<string, string> = {
     "لا يُقسَّم أبدًا حسب الفئة، لأن نموذج صلاحيات أو مسار امتثال يُباع على أجزاء هو واجهة تسويقية لا حدّ فعلي.",
   "No, and it never has been. Arabic and English are both first-class, right to left included — the same component set, two themes, two reading directions, on every plan.":
     "لا، ولم تكن كذلك يومًا. العربية والإنجليزية كلتاهما من الدرجة الأولى، بما في ذلك الاتجاه من اليمين لليسار — مجموعة المكونات نفسها، وسمتان، واتجاها قراءة، في كل باقة.",
-  "No. The fourteen roles and the forty-one permission modules are identical on every plan. What scales with the plan is branches, users and support response — never the boundary.":
-    "لا. الأدوار الأربعة عشر ووحدات الصلاحيات التسع والثلاثون متطابقة في كل باقة. ما يتوسع مع الباقة هو الفروع والمستخدمون واستجابة الدعم — لا الحدود أبدًا.",
+  "No. The sixteen roles and the forty-three permission modules are identical on every plan. What scales with the plan is branches, users and support response — never the boundary.":
+    "لا. الأدوار الستة عشر ووحدات الصلاحيات الثلاث والأربعون متطابقة في كل باقة. ما يتوسع مع الباقة هو الفروع والمستخدمون واستجابة الدعم — لا الحدود أبدًا.",
   "Reminders fire off the vehicle’s own service history, so the returning customer stops being a function of who remembered to call.":
     "تنطلق التذكيرات من سجل صيانة المركبة نفسه، فيتوقف عودة العميل عن كونه رهينًا بمن تذكّر الاتصال.",
   "Signed from the customer’s phone, in the language they read, before the car reaches the gate.": "تُوقَّع من هاتف العميل، باللغة التي يقرأها، قبل أن تصل السيارة إلى البوابة.",
@@ -1816,9 +1816,9 @@ export const AR_OVERRIDES_2: Record<string, string> = {
   "Where to find a human.": "أين تجد إنسانًا.",
 
   // PlatformArchitecture.tsx
-  "14 roles × 41 modules — the matrix": "١٤ دورًا × ٤١ وحدة — المصفوفة",
-  "A role is not a menu; it is a boundary. Forty-one permission modules, checked on every screen and every write — and each role carries an approval ceiling in riyals, above which it may not commit the workshop to anything. The refusal is logged as carefully as the change.":
-    "الدور ليس قائمة اختيار؛ إنه حدّ. إحدى وأربعون وحدة صلاحيات تُفحص في كل شاشة وكل عملية كتابة — ولكل دور سقف اعتماد بالريال لا يجوز أن يلزم الورشة بأي شيء فوقه. يُسجَّل الرفض بالدقة نفسها التي يُسجَّل بها التغيير.",
+  "16 roles × 43 modules — the matrix": "١٦ دورًا × ٤٣ وحدة — المصفوفة",
+  "A role is not a menu; it is a boundary. Forty-three permission modules, checked on every screen and every write — and each role carries an approval ceiling in riyals, above which it may not commit the workshop to anything. The refusal is logged as carefully as the change.":
+    "الدور ليس قائمة اختيار؛ إنه حدّ. ثلاث وأربعون وحدة صلاحيات تُفحص في كل شاشة وكل عملية كتابة — ولكل دور سقف اعتماد بالريال لا يجوز أن يلزم الورشة بأي شيء فوقه. يُسجَّل الرفض بالدقة نفسها التي يُسجَّل بها التغيير.",
   "AR / AP, bank reconciliation and budgets": "الذمم الدائنة والمدينة، والتسوية البنكية، والموازنات",
   "Assistant — natural language": "المساعد — لغة طبيعية",
   "Audit log — every change, every refusal": "سجل التدقيق — كل تغيير، كل رفض",
@@ -1881,8 +1881,8 @@ export const AR_OVERRIDES_2: Record<string, string> = {
   "The second signature, and never the first. Cannot pass their own repair.": "التوقيع الثاني، وليس الأول أبدًا. لا يمكنه اعتماد إصلاحه الخاص.",
   "Thirteen functional domains on one tenancy, one shared contract package, and a permission model that is a boundary rather than a menu.":
     "ثلاثة عشر مجالًا وظيفيًا على مستأجر واحد، وحزمة عقد مشتركة واحدة، ونموذج صلاحيات هو حدّ لا قائمة اختيار.",
-  "Thirteen functional domains, fourteen roles and the four decisions that hold the SALIS AUTO platform together — plus the six pairs of duties the server keeps split.":
-    "ثلاثة عشر مجالًا وظيفيًا، وأربعة عشر دورًا، والقرارات الأربعة التي تُماسك منصة ساليس أوتو معًا — إضافة إلى أزواج المهام الستة التي يبقيها الخادم مفصولة.",
+  "Thirteen functional domains, sixteen roles and the four decisions that hold the SALIS AUTO platform together — plus the six pairs of duties the server keeps split.":
+    "ثلاثة عشر مجالًا وظيفيًا، وستة عشر دورًا، والقرارات الأربعة التي تُماسك منصة ساليس أوتو معًا — إضافة إلى أزواج المهام الستة التي يبقيها الخادم مفصولة.",
   "Trial balance, P&L, cash flow — continuous": "ميزان المراجعة، والأرباح والخسائر، والتدفق النقدي — مستمر",
   "VAT 15% — server-side": "ضريبة القيمة المضافة ١٥٪ — من جهة الخادم",
   "Vehicles, VIN decoding — identity": "المركبات، وفك رقم الهيكل — الهوية",

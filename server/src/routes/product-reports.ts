@@ -16,6 +16,7 @@
 import type { FastifyInstance } from 'fastify'
 import { withTenant } from '../db/tenant'
 import { principalOf } from '../http/context'
+import { requireInsuranceFile } from '../security/insurance-file'
 import { requirePermission } from '../security/permissions'
 import type { RouteDeps } from './collections'
 import * as productReports from '../modules/product-reports/product-reports.service'
@@ -27,6 +28,7 @@ export function registerProductReportRoutes(app: FastifyInstance, deps: RouteDep
   app.get('/insurance/claims/summary', async (request) => {
     const principal = principalOf(request)
     requirePermission(principal, 'insurance', 'v')
+    requireInsuranceFile(principal, 'v')
 
     return withTenant(deps.db, principal, (tx) => productReports.insuranceClaimsReport(tx))
   })
@@ -39,6 +41,7 @@ export function registerProductReportRoutes(app: FastifyInstance, deps: RouteDep
   app.get('/loans/summary', async (request) => {
     const principal = principalOf(request)
     requirePermission(principal, 'insurance', 'v')
+    requireInsuranceFile(principal, 'v')
 
     return withTenant(deps.db, principal, (tx) => productReports.loanPortfolioReport(tx))
   })

@@ -229,7 +229,7 @@ export function listFleetMembersAmong(tx: Tx, fleetId: string, customerIds: stri
 export async function updateFleetLimits(
   tx: Tx,
   fleetId: string,
-  values: { monthlyBudgetHalalas: number | null; autoApprovalLimitHalalas: number | null; updatedBy: string },
+  values: { monthlyBudgetHalalas: number | null; updatedBy: string },
 ): Promise<void> {
   await tx.update(fleets).set(values).where(eq(fleets.id, fleetId))
 }

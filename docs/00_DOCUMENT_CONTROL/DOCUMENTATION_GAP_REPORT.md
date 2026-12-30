@@ -18,20 +18,20 @@ This report exists to be read before anything else in the set is relied on. It i
 | --- | --- |
 | Required documents | 37 present of 37 |
 | Documents generated from source | 139 |
-| Documents authored by hand | 737 |
+| Documents authored by hand | 739 |
 | Documents marked VERIFIED | **0** — see "What is not verified" below |
-| Entities documented | 309 of 309 |
-| Relationships documented | 954 (529 FK-backed, 425 convention only) |
-| Endpoints documented | 1708 of 1708 |
-| Endpoints with a linked test | 1704 of 1708 |
-| Business rules documented | 236, each naming its enforcing function |
-| Lifecycles with a declared transition table | 76 of 107 |
-| Screens registered and mapped to a capability | 475 of 475 |
-| Screens wired to the live API | 362 of 475 |
-| Product screens still to connect (no backend collection, or reading fixtures) | 1 of 475 |
-| Test suites catalogued | 1497 containing 14282 cases |
+| Entities documented | 336 of 336 |
+| Relationships documented | 1068 (563 FK-backed, 505 convention only) |
+| Endpoints documented | 1790 of 1790 |
+| Endpoints with a linked test | 1786 of 1790 |
+| Business rules documented | 296, each naming its enforcing function |
+| Lifecycles with a declared transition table | 76 of 118 |
+| Screens registered and mapped to a capability | 490 of 490 |
+| Screens wired to the live API | 369 of 490 |
+| Product screens still to connect (no backend collection, or reading fixtures) | 9 of 490 |
+| Test suites catalogued | 1521 containing 14688 cases |
 | Capabilities with no linked test suite | 1 |
-| Canonical registers at least 3 days behind the newest | 7 of 9 |
+| Canonical registers at least 3 days behind the newest | 6 of 9 |
 | Direct contradictions between registers | 2 |
 
 ## What is not verified
@@ -46,11 +46,11 @@ Marking documents VERIFIED because a generator wrote them is precisely the self-
 
 ### 1. Referential integrity is not in the database
 
-425 of 954 relationships have no foreign key. Orphaned references are possible and the database will not refuse them. This is an architectural position, not an oversight, but it is load-bearing and undocumented elsewhere.
+505 of 1068 relationships have no foreign key. Orphaned references are possible and the database will not refuse them. This is an architectural position, not an oversight, but it is load-bearing and undocumented elsewhere.
 
-### 2. 76 of 107 lifecycles declare their legal transitions
+### 2. 76 of 118 lifecycles declare their legal transitions
 
-`appointment.APPOINTMENT_STATUS_TRANSITIONS`, `budget.BUDGET_TRANSITIONS`, `call-log.CALL_LOG_STATUS_TRANSITIONS`, `commission.COMMISSION_LINE_STATUS_TRANSITIONS`, `compliance.COMPLIANCE_OBLIGATION_TRANSITIONS`, `compliance.NONCONFORMITY_TRANSITIONS`, `compliance.WASTE_DISPOSAL_TRANSITIONS`, `compliance.SAFETY_INCIDENT_TRANSITIONS`, `compliance.CALIBRATION_EQUIPMENT_TRANSITIONS`, `compliance.CONTRACT_TRANSITIONS`, `creditNote.CREDIT_NOTE_STATUS_TRANSITIONS`, `crm-loyalty.REFERRAL_STATUS_TRANSITIONS`, `crm.CRM_TASK_STATUS_TRANSITIONS`, `daily-close.DAILY_CLOSE_STATUS_TRANSITIONS`, `debitNote.DEBIT_NOTE_STATUS_TRANSITIONS`, `declined-job.DECLINED_JOB_STATUS_TRANSITIONS`, `driver.DRIVER_STATUS_TRANSITIONS`, `erasure-request.ERASURE_REQUEST_STATUS_TRANSITIONS`, `estimate.ESTIMATE_STATUS_TRANSITIONS`, `fleet.FLEET_CONTRACT_STATUS_TRANSITIONS`, `fleet.FLEET_VERSION_STATUS_TRANSITIONS`, `hr.EMPLOYMENT_STATUS_TRANSITIONS`, `hr.PAYROLL_RUN_STATUS_TRANSITIONS`, `hr.TIMESHEET_STATUS_TRANSITIONS`, `hr.LEAVE_STATUS_TRANSITIONS`, `inspection.INSPECTION_MEDIA_STAGE_TRANSITIONS`, `inspection.INSPECTION_FINDING_REVIEW_TRANSITIONS`, `insurance.INSURANCE_POLICY_STATUS_TRANSITIONS`, `insurance.INSURANCE_CLAIM_STATUS_TRANSITIONS`, `insurance.INSURANCE_REPAIR_AUTH_STATUS_TRANSITIONS`, `insurance.INSURANCE_SUPPLEMENT_STATUS_TRANSITIONS`, `invoice.INVOICE_STATUS_TRANSITIONS`, `invoice.INVOICE_ZATCA_TRANSITIONS`, `job-part-request.JOB_PART_REQUEST_STATUS_TRANSITIONS`, `job-timer.JOB_TIMER_STATUS_TRANSITIONS`, `jobCard.JOB_STATUS_TRANSITIONS`, `jobCard.JOB_STAGE_TRANSITIONS`, `jobCard.JOB_ASSIGNMENT_STATUS_TRANSITIONS`, `ledger.FISCAL_PERIOD_STATUS_TRANSITIONS`, `loan.LOAN_CONTRACT_STATUS_TRANSITIONS`, `loan.LOAN_REPAYMENT_STATUS_TRANSITIONS`, `organization.ORGANIZATION_STATUS_TRANSITIONS`, `partWarranty.PART_WARRANTY_STATUS_TRANSITIONS`, `partWarranty.PART_WARRANTY_CLAIM_TRANSITIONS`, `parts-network.PARTS_NETWORK_MEMBER_STATUS_TRANSITIONS`, `parts-network.PARTS_NETWORK_REQUEST_STATUS_TRANSITIONS`, `parts-network.PARTS_NETWORK_QUOTATION_STATUS_TRANSITIONS`, `parts-network.PARTS_NETWORK_ORDER_STATUS_TRANSITIONS`, `payment-token.PAYMENT_TOKEN_STATUS_TRANSITIONS`, `pdpl.DATA_SUBJECT_REQUEST_STATUS_TRANSITIONS`, `procurement.SUPPLIER_STATUS_TRANSITIONS`, `procurement.REQUISITION_STATUS_TRANSITIONS`, `procurement.PURCHASE_ORDER_STATUS_TRANSITIONS`, `promotion.DISCOUNT_CODE_STATUS_TRANSITIONS`, `registration.VERIFICATION_STATUS_TRANSITIONS`, `reorder.REORDER_RULE_TRANSITIONS`, `repair-case.REPAIR_CASE_STAGE_TRANSITIONS`, `service-reminder.SERVICE_REMINDER_STATUS_TRANSITIONS`, `staff.PERFORMANCE_REVIEW_STATUS_TRANSITIONS`, `subscription.SUBSCRIPTION_REQUEST_STATUS_TRANSITIONS`, `supplierBill.SUPPLIER_BILL_STATUS_TRANSITIONS`, `time-clock.TIME_CLOCK_STATUS_TRANSITIONS`, `towing.TOW_TRANSITIONS`, `training.TRAINING_COURSE_STATUS_TRANSITIONS`, `training.TRAINING_ENROLMENT_STATUS_TRANSITIONS`, `vehicle.VEHICLE_STATUS_TRANSITIONS`, `warehouse.WAREHOUSE_ZONE_STATUS_TRANSITIONS`, `warranty.WARRANTY_STATUS_TRANSITIONS`, `workflow.WORKFLOW_TRANSITIONS`, `workshop-floor.RECEPTION_QUEUE_TRANSITIONS`, `workshop-ops.STORED_ITEM_STATUS_TRANSITIONS`, `workshop-ops.LOANER_AGREEMENT_STATUS_TRANSITIONS`, `workshop-tool.TOOL_STATUS_TRANSITIONS`, `workshop-tool.TOOL_REQUEST_STATUS_TRANSITIONS`, `zatca-admin.ZATCA_UNIT_STATUS_TRANSITIONS`, `zatca-admin.ZATCA_SUBMISSION_STATUS_TRANSITIONS` have transition tables that a guard enforces. The other 31 lifecycles declare a state enum only; their legal moves are whatever the route handlers check. Those are listed individually in `docs/12_UML_BPMN_MODELS/STATE_MACHINES.md`.
+`appointment.APPOINTMENT_STATUS_TRANSITIONS`, `budget.BUDGET_TRANSITIONS`, `call-log.CALL_LOG_STATUS_TRANSITIONS`, `commission.COMMISSION_LINE_STATUS_TRANSITIONS`, `compliance.COMPLIANCE_OBLIGATION_TRANSITIONS`, `compliance.NONCONFORMITY_TRANSITIONS`, `compliance.WASTE_DISPOSAL_TRANSITIONS`, `compliance.SAFETY_INCIDENT_TRANSITIONS`, `compliance.CALIBRATION_EQUIPMENT_TRANSITIONS`, `compliance.CONTRACT_TRANSITIONS`, `creditNote.CREDIT_NOTE_STATUS_TRANSITIONS`, `crm-loyalty.REFERRAL_STATUS_TRANSITIONS`, `crm.CRM_TASK_STATUS_TRANSITIONS`, `daily-close.DAILY_CLOSE_STATUS_TRANSITIONS`, `debitNote.DEBIT_NOTE_STATUS_TRANSITIONS`, `declined-job.DECLINED_JOB_STATUS_TRANSITIONS`, `driver.DRIVER_STATUS_TRANSITIONS`, `erasure-request.ERASURE_REQUEST_STATUS_TRANSITIONS`, `estimate.ESTIMATE_STATUS_TRANSITIONS`, `fleet.FLEET_CONTRACT_STATUS_TRANSITIONS`, `fleet.FLEET_VERSION_STATUS_TRANSITIONS`, `hr.EMPLOYMENT_STATUS_TRANSITIONS`, `hr.PAYROLL_RUN_STATUS_TRANSITIONS`, `hr.TIMESHEET_STATUS_TRANSITIONS`, `hr.LEAVE_STATUS_TRANSITIONS`, `inspection.INSPECTION_MEDIA_STAGE_TRANSITIONS`, `inspection.INSPECTION_FINDING_REVIEW_TRANSITIONS`, `insurance.INSURANCE_POLICY_STATUS_TRANSITIONS`, `insurance.INSURANCE_CLAIM_STATUS_TRANSITIONS`, `insurance.INSURANCE_REPAIR_AUTH_STATUS_TRANSITIONS`, `insurance.INSURANCE_SUPPLEMENT_STATUS_TRANSITIONS`, `invoice.INVOICE_STATUS_TRANSITIONS`, `invoice.INVOICE_ZATCA_TRANSITIONS`, `job-part-request.JOB_PART_REQUEST_STATUS_TRANSITIONS`, `job-timer.JOB_TIMER_STATUS_TRANSITIONS`, `jobCard.JOB_STATUS_TRANSITIONS`, `jobCard.JOB_STAGE_TRANSITIONS`, `jobCard.JOB_ASSIGNMENT_STATUS_TRANSITIONS`, `ledger.FISCAL_PERIOD_STATUS_TRANSITIONS`, `loan.LOAN_CONTRACT_STATUS_TRANSITIONS`, `loan.LOAN_REPAYMENT_STATUS_TRANSITIONS`, `organization.ORGANIZATION_STATUS_TRANSITIONS`, `partWarranty.PART_WARRANTY_STATUS_TRANSITIONS`, `partWarranty.PART_WARRANTY_CLAIM_TRANSITIONS`, `parts-network.PARTS_NETWORK_MEMBER_STATUS_TRANSITIONS`, `parts-network.PARTS_NETWORK_REQUEST_STATUS_TRANSITIONS`, `parts-network.PARTS_NETWORK_QUOTATION_STATUS_TRANSITIONS`, `parts-network.PARTS_NETWORK_ORDER_STATUS_TRANSITIONS`, `payment-token.PAYMENT_TOKEN_STATUS_TRANSITIONS`, `pdpl.DATA_SUBJECT_REQUEST_STATUS_TRANSITIONS`, `procurement.SUPPLIER_STATUS_TRANSITIONS`, `procurement.REQUISITION_STATUS_TRANSITIONS`, `procurement.PURCHASE_ORDER_STATUS_TRANSITIONS`, `promotion.DISCOUNT_CODE_STATUS_TRANSITIONS`, `registration.VERIFICATION_STATUS_TRANSITIONS`, `reorder.REORDER_RULE_TRANSITIONS`, `repair-case.REPAIR_CASE_STAGE_TRANSITIONS`, `service-reminder.SERVICE_REMINDER_STATUS_TRANSITIONS`, `staff.PERFORMANCE_REVIEW_STATUS_TRANSITIONS`, `subscription.SUBSCRIPTION_REQUEST_STATUS_TRANSITIONS`, `supplierBill.SUPPLIER_BILL_STATUS_TRANSITIONS`, `time-clock.TIME_CLOCK_STATUS_TRANSITIONS`, `towing.TOW_TRANSITIONS`, `training.TRAINING_COURSE_STATUS_TRANSITIONS`, `training.TRAINING_ENROLMENT_STATUS_TRANSITIONS`, `vehicle.VEHICLE_STATUS_TRANSITIONS`, `warehouse.WAREHOUSE_ZONE_STATUS_TRANSITIONS`, `warranty.WARRANTY_STATUS_TRANSITIONS`, `workflow.WORKFLOW_TRANSITIONS`, `workshop-floor.RECEPTION_QUEUE_TRANSITIONS`, `workshop-ops.STORED_ITEM_STATUS_TRANSITIONS`, `workshop-ops.LOANER_AGREEMENT_STATUS_TRANSITIONS`, `workshop-tool.TOOL_STATUS_TRANSITIONS`, `workshop-tool.TOOL_REQUEST_STATUS_TRANSITIONS`, `zatca-admin.ZATCA_UNIT_STATUS_TRANSITIONS`, `zatca-admin.ZATCA_SUBMISSION_STATUS_TRANSITIONS` have transition tables that a guard enforces. The other 42 lifecycles declare a state enum only; their legal moves are whatever the route handlers check. Those are listed individually in `docs/12_UML_BPMN_MODELS/STATE_MACHINES.md`.
 
 ### 3. Authenticated endpoints and their stated gates
 
@@ -91,7 +91,7 @@ _None._
 | POST | `/api/v1/auth/sign-in-number/request-code` | `server/src/auth/sign-in-number-routes.ts` |
 | POST | `/api/v1/auth/switch-role` | `server/src/auth/routes.ts` |
 
-**15 are tenant- or session-scoped rather than grant-gated**: they open no module gate but run inside `withTenant`, so row-level security narrows every row to the caller's organization (the shell reads: `/organization`, the feature-flag read, the push-token devices); a scope refusal names its audience (`org-settings/effective`); the impersonation banner's end route is gated by the session token naming the impersonation it runs under; and one helper (`assertOwnBranch`, named per row in the parser output) carries a local gate whose module is not statically resolvable.
+**36 are tenant- or session-scoped rather than grant-gated**: they open no module gate but run inside `withTenant`, so row-level security narrows every row to the caller's organization (the shell reads: `/organization`, the feature-flag read, the push-token devices); a scope refusal names its audience (`org-settings/effective`); the impersonation banner's end route is gated by the session token naming the impersonation it runs under; and one helper (`assertOwnBranch`, named per row in the parser output) carries a local gate whose module is not statically resolvable.
 
 | Method | Path | Declared in |
 | --- | --- | --- |
@@ -109,6 +109,27 @@ _None._
 | PUT | `/api/v1/notification-preferences/:category` | `server/src/routes/push.ts` |
 | GET | `/api/v1/org-settings/effective` | `server/src/routes/org-settings.ts` |
 | GET | `/api/v1/organization` | `server/src/routes/organization.ts` |
+| GET | `/api/v1/portal/fleet/approvals` | `server/src/routes/fleet-flow.ts` |
+| GET | `/api/v1/portal/fleet/approvals/:versionId` | `server/src/routes/fleet-flow.ts` |
+| POST | `/api/v1/portal/fleet/approvals/:versionId/decision` | `server/src/routes/fleet-flow.ts` |
+| GET | `/api/v1/portal/fleet/garages` | `server/src/routes/fleet-flow.ts` |
+| GET | `/api/v1/portal/fleet/home` | `server/src/routes/fleet-flow.ts` |
+| POST | `/api/v1/portal/fleet/invoices/:id/disputes` | `server/src/routes/fleet-flow.ts` |
+| POST | `/api/v1/portal/fleet/payments` | `server/src/routes/fleet-flow.ts` |
+| PUT | `/api/v1/portal/fleet/pickup-code` | `server/src/routes/fleet-flow.ts` |
+| GET | `/api/v1/portal/fleet/service-requests` | `server/src/routes/fleet-flow.ts` |
+| POST | `/api/v1/portal/fleet/service-requests` | `server/src/routes/fleet-flow.ts` |
+| POST | `/api/v1/portal/fleet/service-requests/:id/cancel` | `server/src/routes/fleet-flow.ts` |
+| GET | `/api/v1/portal/fleet/settings` | `server/src/routes/fleet-flow.ts` |
+| PUT | `/api/v1/portal/fleet/settings` | `server/src/routes/fleet-flow.ts` |
+| GET | `/api/v1/portal/fleet/statements` | `server/src/routes/fleet-flow.ts` |
+| GET | `/api/v1/portal/fleet/statements/:id` | `server/src/routes/fleet-flow.ts` |
+| GET | `/api/v1/portal/fleet/vehicles` | `server/src/routes/fleet-flow.ts` |
+| POST | `/api/v1/portal/fleet/walk-ins/:jobCardId/decision` | `server/src/routes/fleet-flow.ts` |
+| GET | `/api/v1/portal/insurer/claims` | `server/src/routes/insurance-flow.ts` |
+| GET | `/api/v1/portal/insurer/claims/:id` | `server/src/routes/insurance-flow.ts` |
+| POST | `/api/v1/portal/insurer/claims/:id/decision` | `server/src/routes/insurance-flow.ts` |
+| GET | `/api/v1/portal/insurer/claims/:id/photos/:mediaId` | `server/src/routes/insurance-flow.ts` |
 | GET | `/api/v1/security/summary` | `server/src/routes/security.ts` |
 
 The named helper guards (`requirePlatformOperator`, `requireAnyPermission`, `requireStaticPermission`, `requirePersona`, `requireImpersonationOperator`, the customer-app helpers, `refuseNonStaff`, the file-local guard wrappers with their resolvable grants, the provider webhooks' HMAC signatures) are recognised and excluded from the first table, so each row there states no gate this parser can find in the handler. An endpoint may still guard through a mechanism the parser does not follow; each needs a human to confirm whether it is deliberate.
@@ -117,9 +138,9 @@ The named helper guards (`requirePlatformOperator`, `requireAnyPermission`, `req
 
 Matching is by normalised path — parameters and literal ids wildcarded — and by HTTP method where the spec states one. A test that reaches an endpoint through a golden path or a wrapper that hides the path still does not match, so the number over-reports and is still the right one to drive down.
 
-### 5. 113 of 475 screens are not wired to the live API
+### 5. 121 of 490 screens are not wired to the live API
 
-Measured per screen in `project-control/MASTER_REGISTRY.json` (the same run writes the `STATUS.json` rollup), not asserted here. Of those, 1 are product screens with no backend collection yet. They show an honest empty state naming the missing collection (NO_BACKEND, BLK-013). 0 still render design fixtures (MOCK_ONLY, BLK-004). The other 112 are unwired by design: 52 content-only screens (auth, public, static RBAC matrix, identity and native-build pages with no collection to read), 28 reference-only, 1 old addresses that redirect to another screen, and 31 waiting on an external service. 475 of 475 have a content assertion.
+Measured per screen in `project-control/MASTER_REGISTRY.json` (the same run writes the `STATUS.json` rollup), not asserted here. Of those, 1 are product screens with no backend collection yet. They show an honest empty state naming the missing collection (NO_BACKEND, BLK-013). 8 still render design fixtures (MOCK_ONLY, BLK-004). The other 112 are unwired by design: 52 content-only screens (auth, public, static RBAC matrix, identity and native-build pages with no collection to read), 28 reference-only, 1 old addresses that redirect to another screen, and 31 waiting on an external service. 490 of 490 have a content assertion.
 
 ## Implementation findings surfaced by documenting the system
 
@@ -154,7 +175,7 @@ One of them is closed only in part, and says so rather than reading as finished:
 
 ## The canonical registers disagree with each other
 
-The registries under `project-control/` are each generated at their own time by their own tooling, and nothing makes them agree. The newest is `STATUS.json` at 2026-12-30; 7 registers are at least 3 days behind it.
+The registries under `project-control/` are each generated at their own time by their own tooling, and nothing makes them agree. The newest is `BLOCKERS.json` at 2026-12-30; 6 registers are at least 3 days behind it.
 
 | Register | Generated | Days behind the newest |
 | --- | --- | --- |
@@ -163,15 +184,14 @@ The registries under `project-control/` are each generated at their own time by 
 | `project-control/BASELINE.json` | 2026-09-26 | 95 |
 | `project-control/GOLDEN_PATHS.json` | 2026-12-22 | 8 |
 | `project-control/RELEASE_GATES.json` | 2026-12-22 | 8 |
-| `project-control/BLOCKERS.json` | 2026-12-27 | 3 |
 | `project-control/RISK_REGISTER.json` | 2026-12-27 | 3 |
 
 Staleness alone would be tolerable. These are direct contradictions — one register quoting another's numbers from an earlier state, and reading as authoritative while disagreeing with the register it cites:
 
 | Claim | Current reality |
 | --- | --- |
-| RELEASE_GATES.json gate RB-01 quotes 0 open blockers | BLOCKERS.json currently holds 1 |
-| RELEASE_GATES.json gate RB-02 quotes 0 open blockers | BLOCKERS.json currently holds 1 |
+| RELEASE_GATES.json gate RB-01 quotes 0 open blockers | BLOCKERS.json currently holds 2 |
+| RELEASE_GATES.json gate RB-02 quotes 0 open blockers | BLOCKERS.json currently holds 2 |
 
 A contradiction between two canonical registers is worse than a single stale document, because it carries the authority of two sources. It is reported rather than resolved here: picking a winner would hide the disagreement, which is the fact a reader most needs. Regenerating the stale registers is the fix, and it belongs to their owners rather than to the documentation toolchain.
 
@@ -255,9 +275,9 @@ _None — every required document is present._
 ## Recommended next actions, in order
 
 1. **Establish a requirements baseline.** Everything else in this set traces to the implementation; nothing traces to a stated business need. This is the largest structural gap.
-2. **Declare transition tables for the remaining 31 lifecycles**, or document in each domain document where the transition is guarded. An invoice or a purchase order moving between states unguarded is a financial-control gap, not a documentation one.
-3. **Confirm the 42 endpoints with no stated guard.** Each is either guarded through a helper (fix the documentation) or genuinely open (fix the code).
+2. **Declare transition tables for the remaining 42 lifecycles**, or document in each domain document where the transition is guarded. An invoice or a purchase order moving between states unguarded is a financial-control gap, not a documentation one.
+3. **Confirm the 63 endpoints with no stated guard.** Each is either guarded through a helper (fix the documentation) or genuinely open (fix the code).
 4. **Drive the 4 test-unmatched endpoints down**, starting with the write endpoints that move money or stock.
 5. **Decide the foreign-key position explicitly.** Either add constraints or record an ADR saying integrity is the application's job and why.
-6. **Connect the remaining 1 product screens to the API** (1 with no backend collection, 0 still on design fixtures). This is the bulk of the product work still outstanding. The other 112 unwired screens read no collection by design.
+6. **Connect the remaining 9 product screens to the API** (1 with no backend collection, 8 still on design fixtures). This is the bulk of the product work still outstanding. The other 112 unwired screens read no collection by design.
 7. **Complete the documentation migration** in `DOCUMENTATION_MIGRATION_MANIFEST.md`, one section per change so each move is reviewable.

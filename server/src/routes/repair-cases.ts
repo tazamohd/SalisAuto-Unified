@@ -95,6 +95,7 @@ import { withTenant, type Principal } from '../db/tenant'
 import { badRequest, conflict } from '../http/errors'
 import { metaOf, principalOf } from '../http/context'
 import { collectionByKey } from '../registry'
+import { requireInsuranceFile } from '../security/insurance-file'
 import { requireApproval, requirePermission } from '../security/permissions'
 import { acceptWorkshopPhoto } from '../storage/workshop-photos'
 import type { MediaStore } from '../storage/media'
@@ -156,6 +157,7 @@ export function registerRepairCaseRoutes(app: FastifyInstance, deps: RepairCaseR
   app.post('/repair-cases', async (request, reply) => {
     const principal = principalOf(request)
     requirePermission(principal, MODULE, 'c')
+    requireInsuranceFile(principal, 'c')
     const input = parse(repairCaseCreate, request.body, 'Invalid repair case.')
     const row = await withTenant(deps.db, principal, (tx) => cases.openCase(tx, principal, input, metaOf(request)))
     reply.code(201)
@@ -166,6 +168,7 @@ export function registerRepairCaseRoutes(app: FastifyInstance, deps: RepairCaseR
   app.post('/repair-cases/:id/confirm-references', async (request) => {
     const principal = principalOf(request)
     requirePermission(principal, MODULE, 'e')
+    requireInsuranceFile(principal, 'e')
     const { id } = request.params as { id: string }
     const input = parse(repairCaseReferencesBody, request.body, 'Invalid references.')
     const row = await withTenant(deps.db, principal, (tx) =>
@@ -178,6 +181,7 @@ export function registerRepairCaseRoutes(app: FastifyInstance, deps: RepairCaseR
   app.post('/repair-cases/:id/verify-holder', async (request) => {
     const principal = principalOf(request)
     requirePermission(principal, MODULE, 'e')
+    requireInsuranceFile(principal, 'e')
     const parsed = repairCaseVerifyHolderBody.safeParse(request.body)
     if (!parsed.success) throw badRequest('Expected { idLast4 }: four digits.', 'idLast4')
     const { id } = request.params as { id: string }
@@ -288,11 +292,13 @@ export function registerRepairCaseRoutes(app: FastifyInstance, deps: RepairCaseR
 
   app.post('/repair-cases/:id/consent-otp/request', async (request, reply) => {
     requirePermission(principalOf(request), MODULE, 'e')
+    requireInsuranceFile(principalOf(request), 'e')
     return sendOtp(request, reply, 'verify', 'repair_case_consent', 'repair_consent')
   })
 
   app.post('/repair-cases/:id/consent-otp/verify', async (request, reply) => {
     requirePermission(principalOf(request), MODULE, 'e')
+    requireInsuranceFile(principalOf(request), 'e')
     return checkOtp(request, reply, 'verify', 'repair_case_consent', cases.recordConsentOtpVerified)
   })
 
@@ -300,6 +306,7 @@ export function registerRepairCaseRoutes(app: FastifyInstance, deps: RepairCaseR
   app.post('/repair-cases/:id/consent', async (request) => {
     const principal = principalOf(request)
     requirePermission(principal, MODULE, 'e')
+    requireInsuranceFile(principal, 'e')
     const { id } = request.params as { id: string }
     const parsed = repairCaseConsentBody.safeParse(request.body)
     if (!parsed.success) throw badRequest("Expected { kind: 'share' | 'use' }.", 'kind')
@@ -312,6 +319,7 @@ export function registerRepairCaseRoutes(app: FastifyInstance, deps: RepairCaseR
   app.post('/repair-cases/:id/consent/withdraw', async (request) => {
     const principal = principalOf(request)
     requirePermission(principal, MODULE, 'e')
+    requireInsuranceFile(principal, 'e')
     const { id } = request.params as { id: string }
     const parsed = repairCaseConsentBody.safeParse(request.body)
     if (!parsed.success) throw badRequest("Expected { kind: 'share' | 'use' }.", 'kind')
@@ -325,6 +333,7 @@ export function registerRepairCaseRoutes(app: FastifyInstance, deps: RepairCaseR
   app.post('/repair-cases/:id/verification-complete', async (request) => {
     const principal = principalOf(request)
     requirePermission(principal, MODULE, 'e')
+    requireInsuranceFile(principal, 'e')
     const { id } = request.params as { id: string }
     const row = await withTenant(deps.db, principal, (tx) =>
       cases.completeVerification(tx, principal, id, metaOf(request)),
@@ -336,6 +345,7 @@ export function registerRepairCaseRoutes(app: FastifyInstance, deps: RepairCaseR
   app.post('/repair-cases/:id/lines', async (request) => {
     const principal = principalOf(request)
     requirePermission(principal, MODULE, 'e')
+    requireInsuranceFile(principal, 'e')
     const input = parse(repairCaseLinesReplaceBody, request.body, 'Invalid lines.')
     const { id } = request.params as { id: string }
     const lines = await withTenant(deps.db, principal, (tx) =>
@@ -348,6 +358,7 @@ export function registerRepairCaseRoutes(app: FastifyInstance, deps: RepairCaseR
   app.post('/repair-cases/:id/photos', async (request, reply) => {
     const principal = principalOf(request)
     requirePermission(principal, MODULE, 'e')
+    requireInsuranceFile(principal, 'e')
     const { id } = request.params as { id: string }
     const query = request.query as { phase?: unknown; caption?: unknown }
     const phase = repairCasePhotoPhase.safeParse(query.phase)
@@ -365,6 +376,7 @@ export function registerRepairCaseRoutes(app: FastifyInstance, deps: RepairCaseR
   app.post('/repair-cases/:id/photos/:photoId/remove', async (request) => {
     const principal = principalOf(request)
     requirePermission(principal, MODULE, 'e')
+    requireInsuranceFile(principal, 'e')
     const { id, photoId } = request.params as { id: string; photoId: string }
     return withTenant(deps.db, principal, (tx) => cases.removePhoto(tx, principal, id, photoId, metaOf(request)))
   })
@@ -373,6 +385,7 @@ export function registerRepairCaseRoutes(app: FastifyInstance, deps: RepairCaseR
   app.get('/repair-case-photos/:id/file', async (request, reply) => {
     const principal = principalOf(request)
     requirePermission(principal, MODULE, 'v')
+    requireInsuranceFile(principal, 'v')
     const { id } = request.params as { id: string }
     const row = await withTenant(deps.db, principal, (tx) => cases.loadPhotoRecord(tx, id))
     const stream = await deps.mediaStore.read(String(row.storageKey), principal.orgId)
@@ -388,6 +401,7 @@ export function registerRepairCaseRoutes(app: FastifyInstance, deps: RepairCaseR
   app.post('/repair-cases/:id/submit', async (request) => {
     const principal = principalOf(request)
     requirePermission(principal, MODULE, 'e')
+    requireInsuranceFile(principal, 'e')
     const { id } = request.params as { id: string }
     const row = await withTenant(deps.db, principal, (tx) => cases.submitEstimate(tx, principal, id, metaOf(request)))
     return presentCase(principal, row)
@@ -402,6 +416,7 @@ export function registerRepairCaseRoutes(app: FastifyInstance, deps: RepairCaseR
      * approval ceiling; amendment and rejection need the same authority (`a`)
      * without an amount. */
     requirePermission(principal, MODULE, 'a')
+    requireInsuranceFile(principal, 'a')
     requireApproval(principal, input.decision === 'approve' ? input.approvedHalalas : undefined, MODULE)
     const { id } = request.params as { id: string }
     const row = await withTenant(deps.db, principal, (tx) =>
@@ -414,6 +429,7 @@ export function registerRepairCaseRoutes(app: FastifyInstance, deps: RepairCaseR
   app.post('/repair-cases/:id/void', async (request) => {
     const principal = principalOf(request)
     requirePermission(principal, MODULE, 'e')
+    requireInsuranceFile(principal, 'e')
     const { id } = request.params as { id: string }
     const parsed = repairCaseVoidBody.safeParse(request.body)
     if (!parsed.success) throw badRequest('Voiding needs a reason of at least ten characters.', 'note')
@@ -427,6 +443,7 @@ export function registerRepairCaseRoutes(app: FastifyInstance, deps: RepairCaseR
   app.post('/repair-cases/:id/start-repair', async (request) => {
     const principal = principalOf(request)
     requirePermission(principal, MODULE, 'e')
+    requireInsuranceFile(principal, 'e')
     const { id } = request.params as { id: string }
     const row = await withTenant(deps.db, principal, (tx) => cases.startRepair(tx, principal, id, metaOf(request)))
     return presentCase(principal, row)
@@ -435,6 +452,7 @@ export function registerRepairCaseRoutes(app: FastifyInstance, deps: RepairCaseR
   app.post('/repair-cases/:id/supplement', async (request) => {
     const principal = principalOf(request)
     requirePermission(principal, MODULE, 'e')
+    requireInsuranceFile(principal, 'e')
     const { id } = request.params as { id: string }
     const parsed = repairCaseSupplementBody.safeParse(request.body)
     if (!parsed.success) throw badRequest('A supplement needs a note describing the hidden damage.', 'note')
@@ -447,6 +465,7 @@ export function registerRepairCaseRoutes(app: FastifyInstance, deps: RepairCaseR
   app.post('/repair-cases/:id/finish', async (request) => {
     const principal = principalOf(request)
     requirePermission(principal, MODULE, 'e')
+    requireInsuranceFile(principal, 'e')
     const { id } = request.params as { id: string }
     const row = await withTenant(deps.db, principal, (tx) => cases.finishRepair(tx, principal, id, metaOf(request)))
     return presentCase(principal, row)
@@ -460,17 +479,20 @@ export function registerRepairCaseRoutes(app: FastifyInstance, deps: RepairCaseR
    * (`repair_case_signoff`), so a consent code cannot be spent as a sign-off. */
   app.post('/repair-cases/:id/signoff-otp/request', async (request, reply) => {
     requirePermission(principalOf(request), MODULE, 'e')
+    requireInsuranceFile(principalOf(request), 'e')
     return sendOtp(request, reply, 'completion', 'repair_case_signoff', 'repair_signoff')
   })
 
   app.post('/repair-cases/:id/signoff', async (request, reply) => {
     requirePermission(principalOf(request), MODULE, 'e')
+    requireInsuranceFile(principalOf(request), 'e')
     return checkOtp(request, reply, 'completion', 'repair_case_signoff', cases.recordSignoff)
   })
 
   app.post('/repair-cases/:id/parts-invoice', async (request) => {
     const principal = principalOf(request)
     requirePermission(principal, MODULE, 'e')
+    requireInsuranceFile(principal, 'e')
     const { id } = request.params as { id: string }
     const parsed = repairCasePartsInvoiceBody.safeParse(request.body)
     if (!parsed.success) throw badRequest('Expected { reference }.', 'reference')
@@ -483,6 +505,7 @@ export function registerRepairCaseRoutes(app: FastifyInstance, deps: RepairCaseR
   app.post('/repair-cases/:id/complete', async (request) => {
     const principal = principalOf(request)
     requirePermission(principal, MODULE, 'e')
+    requireInsuranceFile(principal, 'e')
     const { id } = request.params as { id: string }
     const row = await withTenant(deps.db, principal, (tx) => cases.submitCompletion(tx, principal, id, metaOf(request)))
     return presentCase(principal, row)
@@ -492,6 +515,7 @@ export function registerRepairCaseRoutes(app: FastifyInstance, deps: RepairCaseR
   app.post('/repair-cases/:id/link-invoices', async (request) => {
     const principal = principalOf(request)
     requirePermission(principal, MODULE, 'e')
+    requireInsuranceFile(principal, 'e')
     const { id } = request.params as { id: string }
     const input = parse(repairCaseLinkInvoicesBody, request.body, 'Invalid invoice link.')
     const row = await withTenant(deps.db, principal, (tx) =>
@@ -503,6 +527,10 @@ export function registerRepairCaseRoutes(app: FastifyInstance, deps: RepairCaseR
   app.post('/repair-cases/:id/payments', async (request) => {
     const principal = principalOf(request)
     requirePermission(principal, MODULE, 'e')
+    requireInsuranceFile(principal, 'e')
+    /* Recording money is a payments edit, not a claim edit: advisor holds
+     * insurance:e and payments:vc, so payments:e is what keeps it out. */
+    requirePermission(principal, 'payments', 'e')
     const { id } = request.params as { id: string }
     const parsed = repairCasePaymentBody.safeParse(request.body)
     if (!parsed.success) throw badRequest("Expected { kind: 'insurer' | 'deductible' }.", 'kind')
@@ -515,6 +543,7 @@ export function registerRepairCaseRoutes(app: FastifyInstance, deps: RepairCaseR
   app.post('/repair-cases/:id/close', async (request) => {
     const principal = principalOf(request)
     requirePermission(principal, MODULE, 'a')
+    requireInsuranceFile(principal, 'a')
     requireApproval(principal, undefined, MODULE)
     const { id } = request.params as { id: string }
     /* A blocked attempt is audited and committed before the 409 is thrown —
@@ -528,6 +557,7 @@ export function registerRepairCaseRoutes(app: FastifyInstance, deps: RepairCaseR
   app.get('/repair-cases/:id/workspace', async (request) => {
     const principal = principalOf(request)
     requirePermission(principal, MODULE, 'v')
+    requireInsuranceFile(principal, 'v')
     const { id } = request.params as { id: string }
     const view = await withTenant(deps.db, principal, (tx) => cases.workspace(tx, id))
     return {

@@ -81,7 +81,7 @@ export const jobPartRequestIssue = z
 /** The roles an organization may name as approvers. Portal personas are left
  *  out: a customer or supplier deciding a workshop's stock issue is not a
  *  configuration, it is a breach. */
-export const partRequestApproverRole = roleId.exclude(['customer', 'supplier'])
+export const partRequestApproverRole = roleId.exclude(['customer', 'supplier', 'fleet_manager', 'insurer_assessor'])
 export type PartRequestApproverRole = z.infer<typeof partRequestApproverRole>
 
 /** The org-decision key that names the approver roles (D-096). */

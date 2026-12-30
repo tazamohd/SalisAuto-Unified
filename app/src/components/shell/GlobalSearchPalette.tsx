@@ -478,7 +478,7 @@ export function GlobalSearchPalette({
             onChange={(e) => setQuery(e.target.value)}
             placeholder={t('Search customers, vehicles, parts...')}
             aria-label={t('Search customers, vehicles, parts...')}
-            className="min-w-0 flex-1 border-none bg-transparent font-ui text-[15px] text-heading outline-none placeholder:text-faint"
+            className="min-w-0 flex-1 border-none bg-transparent font-ui text-[15px] text-heading placeholder:text-faint rounded focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-[-3px] focus-visible:outline-salis-blue dark:focus-visible:outline-salis-bright"
             autoComplete="off"
             autoCorrect="off"
             spellCheck={false}

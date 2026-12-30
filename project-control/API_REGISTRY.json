@@ -9,14 +9,14 @@
   ],
   "handEdit": "Never. Edit the source, then regenerate.",
   "totals": {
-    "endpoints": 1708,
+    "endpoints": 1790,
     "generated": 773,
-    "explicit": 935,
+    "explicit": 1017,
     "unauthenticated": 38,
-    "withPermissionGuard": 1588,
-    "withOtherNamedGuard": 26,
-    "idempotent": 22,
-    "withTests": 1704
+    "withPermissionGuard": 1642,
+    "withOtherNamedGuard": 31,
+    "idempotent": 23,
+    "withTests": 1786
   },
   "collections": [
     {
@@ -14999,6 +14999,646 @@
       ]
     },
     {
+      "id": "API-POST-BILLING-DISPUTES-ID-RESOLVE",
+      "method": "POST",
+      "path": "/api/v1/billing/disputes/:id/resolve",
+      "source": "server/src/routes/billing.ts",
+      "kind": "EXPLICIT",
+      "domain": "invoices",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "invoices",
+      "permissionAction": "e",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "invoices",
+          "action": "e"
+        },
+        {
+          "kind": "staff-only"
+        },
+        {
+          "kind": "approval",
+          "helper": "requireApproval"
+        }
+      ],
+      "requiresApproval": true,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": true,
+      "transactional": false,
+      "validates": true,
+      "contracts": [
+        "billing.billingDisputeResolve",
+        "invoice.InvoiceRow",
+        "invoice.buyerAddress",
+        "invoice.zatcaProfile",
+        "invoice.zatcaStatus"
+      ],
+      "capability": "CAP-BILLING",
+      "tests": [
+        "TS-SERVER-TESTS-BILLING-CORE-TEST-TS",
+        "TS-SERVER-TESTS-FLEET-GAPS-TEST-TS",
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-GET-BILLING-INVOICES-ID",
+      "method": "GET",
+      "path": "/api/v1/billing/invoices/:id",
+      "source": "server/src/routes/billing.ts",
+      "kind": "EXPLICIT",
+      "domain": "invoices",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "invoices",
+      "permissionAction": "v",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "invoices",
+          "action": "v"
+        },
+        {
+          "kind": "staff-only"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": false,
+      "contracts": [],
+      "capability": "CAP-BILLING",
+      "tests": [
+        "TS-SERVER-TESTS-BILLING-CORE-TEST-TS",
+        "TS-SERVER-TESTS-BILLING-GAPS-TEST-TS",
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-POST-BILLING-INVOICES-ID-CREDIT-NOTES",
+      "method": "POST",
+      "path": "/api/v1/billing/invoices/:id/credit-notes",
+      "source": "server/src/routes/billing.ts",
+      "kind": "EXPLICIT",
+      "domain": "invoices",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "invoices",
+      "permissionAction": "e",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "invoices",
+          "action": "e"
+        },
+        {
+          "kind": "staff-only"
+        },
+        {
+          "kind": "approval",
+          "helper": "requireApproval"
+        }
+      ],
+      "requiresApproval": true,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": true,
+      "transactional": false,
+      "validates": true,
+      "contracts": [
+        "billing.billingCreditNote",
+        "creditNote.CreditNoteCreate",
+        "invoice.InvoiceRow",
+        "invoice.buyerAddress",
+        "invoice.zatcaProfile",
+        "invoice.zatcaStatus"
+      ],
+      "capability": "CAP-BILLING",
+      "tests": [
+        "TS-SERVER-TESTS-BILLING-CORE-TEST-TS",
+        "TS-SERVER-TESTS-BILLING-GAPS-TEST-TS",
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-GET-BILLING-INVOICES-ID-DISPUTES",
+      "method": "GET",
+      "path": "/api/v1/billing/invoices/:id/disputes",
+      "source": "server/src/routes/billing.ts",
+      "kind": "EXPLICIT",
+      "domain": "invoices",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "invoices",
+      "permissionAction": "v",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "invoices",
+          "action": "v"
+        },
+        {
+          "kind": "staff-only"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": false,
+      "contracts": [],
+      "capability": "CAP-BILLING",
+      "tests": [
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-POST-BILLING-INVOICES-ID-DISPUTES",
+      "method": "POST",
+      "path": "/api/v1/billing/invoices/:id/disputes",
+      "source": "server/src/routes/billing.ts",
+      "kind": "EXPLICIT",
+      "domain": "invoices",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "invoices",
+      "permissionAction": "e",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "invoices",
+          "action": "e"
+        },
+        {
+          "kind": "staff-only"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": true,
+      "contracts": [
+        "billing.billingDisputeCreate"
+      ],
+      "capability": "CAP-BILLING",
+      "tests": [
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-POST-BILLING-INVOICES-ID-FIX-AND-RESUBMIT",
+      "method": "POST",
+      "path": "/api/v1/billing/invoices/:id/fix-and-resubmit",
+      "source": "server/src/routes/billing.ts",
+      "kind": "EXPLICIT",
+      "domain": "invoices",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "invoices",
+      "permissionAction": "e",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "invoices",
+          "action": "e"
+        },
+        {
+          "kind": "staff-only"
+        },
+        {
+          "kind": "approval",
+          "helper": "requireApproval"
+        }
+      ],
+      "requiresApproval": true,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": true,
+      "transactional": false,
+      "validates": true,
+      "contracts": [
+        "billing.InvoiceKind",
+        "billing.billingFixAndResubmit",
+        "billing.invoiceKind",
+        "estimate.EstimateRow",
+        "invoice.InvoiceRow",
+        "invoice.buyerAddress",
+        "invoice.zatcaProfile",
+        "invoice.zatcaStatus"
+      ],
+      "capability": "CAP-BILLING",
+      "tests": [
+        "TS-SERVER-TESTS-BILLING-CORE-TEST-TS",
+        "TS-SERVER-TESTS-BILLING-GAPS-TEST-TS",
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-POST-BILLING-INVOICES-ID-SHORT-PAY",
+      "method": "POST",
+      "path": "/api/v1/billing/invoices/:id/short-pay",
+      "source": "server/src/routes/billing.ts",
+      "kind": "EXPLICIT",
+      "domain": "invoices",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "invoices",
+      "permissionAction": "e",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "invoices",
+          "action": "e"
+        },
+        {
+          "kind": "staff-only"
+        },
+        {
+          "kind": "approval",
+          "helper": "requireApproval"
+        }
+      ],
+      "requiresApproval": true,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": true,
+      "transactional": false,
+      "validates": true,
+      "contracts": [
+        "billing.billingShortPay",
+        "billing.shortPayView",
+        "invoice.InvoiceRow",
+        "invoice.buyerAddress",
+        "invoice.zatcaProfile",
+        "invoice.zatcaStatus"
+      ],
+      "capability": "CAP-BILLING",
+      "tests": [
+        "TS-SERVER-TESTS-BILLING-CORE-TEST-TS",
+        "TS-SERVER-TESTS-INSURANCE-GAPS-TEST-TS",
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-POST-BILLING-INVOICES-ID-SUBMIT",
+      "method": "POST",
+      "path": "/api/v1/billing/invoices/:id/submit",
+      "source": "server/src/routes/billing.ts",
+      "kind": "EXPLICIT",
+      "domain": "invoices",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "invoices",
+      "permissionAction": "e",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "invoices",
+          "action": "e"
+        },
+        {
+          "kind": "staff-only"
+        },
+        {
+          "kind": "approval",
+          "helper": "requireApproval"
+        }
+      ],
+      "requiresApproval": true,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": true,
+      "transactional": false,
+      "validates": true,
+      "contracts": [
+        "billing.InvoiceKind",
+        "billing.billingSubmit",
+        "billing.invoiceKind",
+        "estimate.EstimateRow",
+        "invoice.InvoiceRow",
+        "invoice.buyerAddress",
+        "invoice.zatcaProfile",
+        "invoice.zatcaStatus"
+      ],
+      "capability": "CAP-BILLING",
+      "tests": [
+        "TS-SERVER-TESTS-BILLING-CORE-TEST-TS",
+        "TS-SERVER-TESTS-BILLING-GAPS-TEST-TS",
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-POST-BILLING-JOBS-ID-INVOICES",
+      "method": "POST",
+      "path": "/api/v1/billing/jobs/:id/invoices",
+      "source": "server/src/routes/billing.ts",
+      "kind": "EXPLICIT",
+      "domain": "invoices",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "invoices",
+      "permissionAction": "c",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "invoices",
+          "action": "c"
+        },
+        {
+          "kind": "staff-only"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": false,
+      "contracts": [],
+      "capability": "CAP-BILLING",
+      "tests": [
+        "TS-SERVER-TESTS-BILLING-CORE-TEST-TS",
+        "TS-SERVER-TESTS-BILLING-GAPS-TEST-TS",
+        "TS-SERVER-TESTS-INSURANCE-FLOW-TEST-TS",
+        "TS-SERVER-TESTS-INSURANCE-GAPS-TEST-TS",
+        "TS-SERVER-TESTS-PARTS-FLOW-GAPS-TEST-TS",
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-GET-BILLING-PARTNERS-ID-EXPOSURE",
+      "method": "GET",
+      "path": "/api/v1/billing/partners/:id/exposure",
+      "source": "server/src/routes/billing.ts",
+      "kind": "EXPLICIT",
+      "domain": "invoices",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "invoices",
+      "permissionAction": "v",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "invoices",
+          "action": "v"
+        },
+        {
+          "kind": "staff-only"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": false,
+      "contracts": [],
+      "capability": "CAP-BILLING",
+      "tests": [
+        "TS-SERVER-TESTS-BILLING-CORE-TEST-TS",
+        "TS-SERVER-TESTS-BILLING-GAPS-TEST-TS",
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-PUT-BILLING-PARTNERS-ID-HOLD",
+      "method": "PUT",
+      "path": "/api/v1/billing/partners/:id/hold",
+      "source": "server/src/routes/billing.ts",
+      "kind": "EXPLICIT",
+      "domain": "invoices",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "invoices",
+      "permissionAction": "e",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "invoices",
+          "action": "e"
+        },
+        {
+          "kind": "staff-only"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": true,
+      "contracts": [
+        "billing.billingPartnerHold"
+      ],
+      "capability": "CAP-BILLING",
+      "tests": [
+        "TS-SERVER-TESTS-BILLING-CORE-TEST-TS",
+        "TS-SERVER-TESTS-BILLING-GAPS-TEST-TS",
+        "TS-SERVER-TESTS-FLEET-GAPS-TEST-TS",
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-GET-BILLING-PARTNERS-ID-KPIS",
+      "method": "GET",
+      "path": "/api/v1/billing/partners/:id/kpis",
+      "source": "server/src/routes/billing.ts",
+      "kind": "EXPLICIT",
+      "domain": "invoices",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "invoices",
+      "permissionAction": "v",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "invoices",
+          "action": "v"
+        },
+        {
+          "kind": "staff-only"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": false,
+      "contracts": [],
+      "capability": "CAP-BILLING",
+      "tests": [
+        "TS-SERVER-TESTS-BILLING-CORE-TEST-TS",
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-GET-BILLING-PARTNERS-ID-WOULD-EXCEED",
+      "method": "GET",
+      "path": "/api/v1/billing/partners/:id/would-exceed",
+      "source": "server/src/routes/billing.ts",
+      "kind": "EXPLICIT",
+      "domain": "invoices",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "invoices",
+      "permissionAction": "v",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "invoices",
+          "action": "v"
+        },
+        {
+          "kind": "staff-only"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": false,
+      "contracts": [],
+      "capability": "CAP-BILLING",
+      "tests": [
+        "TS-SERVER-TESTS-BILLING-CORE-TEST-TS",
+        "TS-SERVER-TESTS-BILLING-GAPS-TEST-TS",
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-POST-BILLING-PAYMENTS",
+      "method": "POST",
+      "path": "/api/v1/billing/payments",
+      "source": "server/src/routes/billing.ts",
+      "kind": "EXPLICIT",
+      "domain": "payments",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "payments",
+      "permissionAction": "c",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "payments",
+          "action": "c"
+        },
+        {
+          "kind": "staff-only"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": true,
+      "audited": false,
+      "transactional": false,
+      "validates": true,
+      "contracts": [
+        "billing.billingPaymentCreate"
+      ],
+      "capability": "CAP-BILLING",
+      "tests": [
+        "TS-SERVER-TESTS-BILLING-CORE-TEST-TS",
+        "TS-SERVER-TESTS-BILLING-GAPS-TEST-TS",
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-GET-BILLING-PAYMENTS-ID",
+      "method": "GET",
+      "path": "/api/v1/billing/payments/:id",
+      "source": "server/src/routes/billing.ts",
+      "kind": "EXPLICIT",
+      "domain": "payments",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "payments",
+      "permissionAction": "v",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "payments",
+          "action": "v"
+        },
+        {
+          "kind": "staff-only"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": false,
+      "contracts": [],
+      "capability": "CAP-BILLING",
+      "tests": [
+        "TS-SERVER-TESTS-BILLING-GAPS-TEST-TS",
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-POST-BILLING-PAYMENTS-ID-ALLOCATE",
+      "method": "POST",
+      "path": "/api/v1/billing/payments/:id/allocate",
+      "source": "server/src/routes/billing.ts",
+      "kind": "EXPLICIT",
+      "domain": "payments",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "payments",
+      "permissionAction": "c",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "payments",
+          "action": "c"
+        },
+        {
+          "kind": "staff-only"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": true,
+      "contracts": [
+        "billing.billingAllocate"
+      ],
+      "capability": "CAP-BILLING",
+      "tests": [
+        "TS-SERVER-TESTS-BILLING-CORE-TEST-TS",
+        "TS-SERVER-TESTS-BILLING-GAPS-TEST-TS",
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS"
+      ]
+    },
+    {
       "id": "API-BRANCHES-GET-LIST",
       "method": "GET",
       "path": "/api/v1/branches",
@@ -23297,7 +23937,8 @@
         "customer-work.CustomerWorkCard",
         "customer-work.CustomerWorkInvoice",
         "customer-work.CustomerWorkPickup",
-        "customer-work.CustomerWorkResponse"
+        "customer-work.CustomerWorkResponse",
+        "job-core.approval"
       ],
       "capability": "CAP-CUSTOMERAPP",
       "tests": [
@@ -23382,7 +24023,9 @@
       "validates": true,
       "contracts": [
         "customer-work.CustomerApprovalLinkResponse",
-        "customer-work.customerWorkParams"
+        "customer-work.customerWorkParams",
+        "job-core.approval",
+        "job-core.estimateVersion"
       ],
       "capability": "CAP-CUSTOMERAPP",
       "tests": [
@@ -26589,7 +27232,9 @@
       "audited": false,
       "transactional": false,
       "validates": false,
-      "contracts": [],
+      "contracts": [
+        "job-core.approval"
+      ],
       "capability": "CAP-WORKSHOP",
       "tests": [
         "TS-SERVER-TESTS-CRM-CAMPAIGNS-TEST-TS",
@@ -30762,6 +31407,134 @@
       ]
     },
     {
+      "id": "API-POST-ESTIMATE-VERSIONS-ID-DECISIONS",
+      "method": "POST",
+      "path": "/api/v1/estimate-versions/:id/decisions",
+      "source": "server/src/routes/estimate-versions.ts",
+      "kind": "EXPLICIT",
+      "domain": "estimates",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "estimates",
+      "permissionAction": "a",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "estimates",
+          "action": "a"
+        },
+        {
+          "kind": "permission",
+          "module": "(persona: CUSTOMER)",
+          "action": "e",
+          "via": "requirePersona"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": true,
+      "contracts": [
+        "job-core.lineDecisionsBody"
+      ],
+      "capability": "CAP-WORKSHOP",
+      "tests": [
+        "TS-SERVER-TESTS-BILLING-CORE-TEST-TS",
+        "TS-SERVER-TESTS-BILLING-GAPS-TEST-TS",
+        "TS-SERVER-TESTS-FLEET-FLOW-TEST-TS",
+        "TS-SERVER-TESTS-INSURANCE-FLOW-TEST-TS",
+        "TS-SERVER-TESTS-INSURANCE-GAPS-TEST-TS",
+        "TS-SERVER-TESTS-JOB-CORE-WAVE1-TEST-TS",
+        "TS-SERVER-TESTS-JOB-CORE-TEST-TS",
+        "TS-SERVER-TESTS-PARTS-FLOW-GAPS-TEST-TS",
+        "TS-SERVER-TESTS-PARTS-FLOW-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-POST-ESTIMATE-VERSIONS-ID-REQUEST-REVISION",
+      "method": "POST",
+      "path": "/api/v1/estimate-versions/:id/request-revision",
+      "source": "server/src/routes/estimate-versions.ts",
+      "kind": "EXPLICIT",
+      "domain": "estimates",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "estimates",
+      "permissionAction": "a",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "estimates",
+          "action": "a"
+        },
+        {
+          "kind": "staff-only"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": true,
+      "contracts": [
+        "job-core.versionRevisionBody"
+      ],
+      "capability": "CAP-WORKSHOP",
+      "tests": [
+        "TS-SERVER-TESTS-JOB-CORE-WAVE1-TEST-TS",
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-POST-ESTIMATE-VERSIONS-ID-SEND",
+      "method": "POST",
+      "path": "/api/v1/estimate-versions/:id/send",
+      "source": "server/src/routes/estimate-versions.ts",
+      "kind": "EXPLICIT",
+      "domain": "estimates",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "estimates",
+      "permissionAction": "e",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "estimates",
+          "action": "e"
+        },
+        {
+          "kind": "staff-only"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": false,
+      "contracts": [],
+      "capability": "CAP-WORKSHOP",
+      "tests": [
+        "TS-SERVER-TESTS-BILLING-CORE-TEST-TS",
+        "TS-SERVER-TESTS-BILLING-GAPS-TEST-TS",
+        "TS-SERVER-TESTS-FLEET-FLOW-TEST-TS",
+        "TS-SERVER-TESTS-FLEET-GAPS-TEST-TS",
+        "TS-SERVER-TESTS-INSURANCE-FLOW-TEST-TS",
+        "TS-SERVER-TESTS-INSURANCE-GAPS-TEST-TS",
+        "TS-SERVER-TESTS-JOB-CORE-WAVE1-TEST-TS",
+        "TS-SERVER-TESTS-JOB-CORE-TEST-TS",
+        "TS-SERVER-TESTS-PARTS-FLOW-GAPS-TEST-TS",
+        "TS-SERVER-TESTS-PARTS-FLOW-TEST-TS",
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS"
+      ]
+    },
+    {
       "id": "API-ESTIMATEVIDEOS-GET-LIST",
       "method": "GET",
       "path": "/api/v1/estimate-videos",
@@ -31036,6 +31809,8 @@
         "TS-SERVER-TESTS-AI-SAFETY-EVALS-TEST-TS",
         "TS-SERVER-TESTS-API-TEST-TS",
         "TS-SERVER-TESTS-APPROVAL-BY-TEXT-FLOW-TEST-TS",
+        "TS-SERVER-TESTS-BILLING-CORE-TEST-TS",
+        "TS-SERVER-TESTS-BILLING-GAPS-TEST-TS",
         "TS-SERVER-TESTS-CARD-ACCOUNTS-BY-BRANCH-TEST-TS",
         "TS-SERVER-TESTS-COLLECTIONS-TEST-TS",
         "TS-SERVER-TESTS-CRM-ACTIONS-AND-ADAPTER-REFUSALS-TEST-TS",
@@ -31053,19 +31828,27 @@
         "TS-SERVER-TESTS-ESTIMATE-STATUS-PATCH-REGRESSION-TEST-TS",
         "TS-SERVER-TESTS-FIELD-ACCESS-TEST-TS",
         "TS-SERVER-TESTS-FLEET-CONTRACT-ELIGIBILITY-TEST-TS",
+        "TS-SERVER-TESTS-FLEET-FLOW-TEST-TS",
+        "TS-SERVER-TESTS-FLEET-GAPS-TEST-TS",
         "TS-SERVER-TESTS-GOLDEN-PATH-1-MONEY-TEST-TS",
         "TS-SERVER-TESTS-HISTORY-READ-TEST-TS",
         "TS-SERVER-TESTS-INSPECTION-FINDING-MEASUREMENTS-TEST-TS",
         "TS-SERVER-TESTS-INSPECTION-FINDING-REVIEW-TEST-TS",
         "TS-SERVER-TESTS-INSPECTION-FINDINGS-TEST-TS",
+        "TS-SERVER-TESTS-INSURANCE-FLOW-TEST-TS",
+        "TS-SERVER-TESTS-INSURANCE-GAPS-TEST-TS",
         "TS-SERVER-TESTS-INVOICE-CORRECTNESS-TEST-TS",
         "TS-SERVER-TESTS-INVOICE-DEFAULT-DUE-DATE-TEST-TS",
         "TS-SERVER-TESTS-INVOICE-ESTIMATE-LINK-TEST-TS",
         "TS-SERVER-TESTS-INVOICE-JOB-CARD-ONCE-TEST-TS",
         "TS-SERVER-TESTS-JOB-CANCEL-TEST-TS",
+        "TS-SERVER-TESTS-JOB-CORE-WAVE1-TEST-TS",
+        "TS-SERVER-TESTS-JOB-CORE-TEST-TS",
         "TS-SERVER-TESTS-LIFECYCLE-TRANSITIONS-TEST-TS",
         "TS-SERVER-TESTS-LINE-QUANTITY-TEST-TS",
         "TS-SERVER-TESTS-MONEY-TRANSITIONS-TEST-TS",
+        "TS-SERVER-TESTS-PARTS-FLOW-GAPS-TEST-TS",
+        "TS-SERVER-TESTS-PARTS-FLOW-TEST-TS",
         "TS-SERVER-TESTS-PROCUREMENT-INVENTORY-CHAIN-TEST-TS",
         "TS-SERVER-TESTS-PROMOTIONS-TEST-TS",
         "TS-SERVER-TESTS-STAGE-GATES-TEST-TS",
@@ -31162,7 +31945,8 @@
         "estimate.EstimateRow",
         "estimate.EstimateUpdate",
         "estimate.estimateMayEdit",
-        "estimate.estimateUpdate"
+        "estimate.estimateUpdate",
+        "job-core.lineType"
       ],
       "capability": "CAP-WORKSHOP",
       "tests": [
@@ -31185,9 +31969,11 @@
         "TS-SERVER-TESTS-INVOICE-ESTIMATE-LINK-TEST-TS",
         "TS-SERVER-TESTS-INVOICE-JOB-CARD-ONCE-TEST-TS",
         "TS-SERVER-TESTS-JOB-CANCEL-TEST-TS",
+        "TS-SERVER-TESTS-JOB-CORE-WAVE1-TEST-TS",
         "TS-SERVER-TESTS-LINE-QUANTITY-TEST-TS",
         "TS-SERVER-TESTS-MONEY-TRANSITIONS-TEST-TS",
         "TS-SERVER-TESTS-MVP-COVERAGE-CHECK-TEST-TS",
+        "TS-SERVER-TESTS-PARTS-FLOW-GAPS-TEST-TS",
         "TS-SERVER-TESTS-PROCUREMENT-INVENTORY-CHAIN-TEST-TS",
         "TS-SERVER-TESTS-PROMOTIONS-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-07-TEST-TS",
@@ -31300,7 +32086,8 @@
       "validates": true,
       "contracts": [
         "estimate.EstimateRow",
-        "estimate.estimateApproveBody"
+        "estimate.estimateApproveBody",
+        "job-core.approval"
       ],
       "capability": "CAP-WORKSHOP",
       "tests": [
@@ -31321,9 +32108,11 @@
         "TS-SERVER-TESTS-INVOICE-DEFAULT-DUE-DATE-TEST-TS",
         "TS-SERVER-TESTS-INVOICE-ESTIMATE-LINK-TEST-TS",
         "TS-SERVER-TESTS-INVOICE-JOB-CARD-ONCE-TEST-TS",
+        "TS-SERVER-TESTS-JOB-CORE-WAVE1-TEST-TS",
         "TS-SERVER-TESTS-LINE-QUANTITY-TEST-TS",
         "TS-SERVER-TESTS-MONEY-TRANSITIONS-TEST-TS",
         "TS-SERVER-TESTS-OBD-OTP-TEST-TS",
+        "TS-SERVER-TESTS-PARTS-FLOW-GAPS-TEST-TS",
         "TS-SERVER-TESTS-PROCUREMENT-INVENTORY-CHAIN-TEST-TS",
         "TS-SERVER-TESTS-PROMOTIONS-TEST-TS",
         "TS-SERVER-TESTS-STAGE-GATES-TEST-TS",
@@ -31362,7 +32151,8 @@
         "approval.signatureShape",
         "approval.signatureSvgPath",
         "estimate.EstimateRow",
-        "estimate.estimateStatus"
+        "estimate.estimateStatus",
+        "job-core.estimateVersion"
       ],
       "capability": "CAP-WORKSHOP",
       "tests": [
@@ -31437,7 +32227,8 @@
         "invoice.INVOICE_JOB_RELEASED_STATUSES",
         "invoice.InvoiceBuyerDefault",
         "invoice.InvoiceRow",
-        "invoice.buyerAddress"
+        "invoice.buyerAddress",
+        "job-core.payerDecision"
       ],
       "capability": "CAP-BILLING",
       "tests": [
@@ -31452,7 +32243,9 @@
         "TS-SERVER-TESTS-INVOICE-DEFAULT-DUE-DATE-TEST-TS",
         "TS-SERVER-TESTS-INVOICE-ESTIMATE-LINK-TEST-TS",
         "TS-SERVER-TESTS-INVOICE-JOB-CARD-ONCE-TEST-TS",
+        "TS-SERVER-TESTS-JOB-CORE-WAVE1-TEST-TS",
         "TS-SERVER-TESTS-LINE-QUANTITY-TEST-TS",
+        "TS-SERVER-TESTS-PARTS-FLOW-GAPS-TEST-TS",
         "TS-SERVER-TESTS-PROCUREMENT-INVENTORY-CHAIN-TEST-TS",
         "TS-SERVER-TESTS-PROMOTIONS-TEST-TS",
         "TS-SERVER-TESTS-PROOF-ACTIONS-1-TEST-TS",
@@ -31489,7 +32282,9 @@
       "validates": true,
       "contracts": [
         "approval.ApprovalLinkDeliveryOutcome",
-        "approval.approvalLinkIssue"
+        "approval.approvalLinkIssue",
+        "job-core.approval",
+        "job-core.estimateVersion"
       ],
       "capability": "CAP-WORKSHOP",
       "tests": [
@@ -31736,7 +32531,8 @@
       "transactional": false,
       "validates": false,
       "contracts": [
-        "estimate.EstimateRow"
+        "estimate.EstimateRow",
+        "job-core.approval"
       ],
       "capability": "CAP-WORKSHOP",
       "tests": [
@@ -31776,7 +32572,9 @@
       "audited": true,
       "transactional": false,
       "validates": true,
-      "contracts": [],
+      "contracts": [
+        "job-core.approval"
+      ],
       "capability": "CAP-WORKSHOP",
       "tests": [
         "TS-SERVER-TESTS-PROOF-ACTIONS-3-TEST-TS",
@@ -31864,6 +32662,48 @@
       ]
     },
     {
+      "id": "API-POST-ESTIMATES-ID-SUPPLEMENTS",
+      "method": "POST",
+      "path": "/api/v1/estimates/:id/supplements",
+      "source": "server/src/routes/estimate-versions.ts",
+      "kind": "EXPLICIT",
+      "domain": "estimates",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "estimates",
+      "permissionAction": "e",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "estimates",
+          "action": "e"
+        },
+        {
+          "kind": "staff-only"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": true,
+      "contracts": [
+        "job-core.estimateVersionCreate"
+      ],
+      "capability": "CAP-WORKSHOP",
+      "tests": [
+        "TS-SERVER-TESTS-FLEET-FLOW-TEST-TS",
+        "TS-SERVER-TESTS-INSURANCE-FLOW-TEST-TS",
+        "TS-SERVER-TESTS-INSURANCE-GAPS-TEST-TS",
+        "TS-SERVER-TESTS-JOB-CORE-WAVE1-TEST-TS",
+        "TS-SERVER-TESTS-JOB-CORE-TEST-TS",
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS",
+        "TS-SERVER-TESTS-VIDEO-ESTIMATES-TEST-TS"
+      ]
+    },
+    {
       "id": "API-POST-ESTIMATES-ID-VERIFY-APPROVAL-OTP",
       "method": "POST",
       "path": "/api/v1/estimates/:id/verify-approval-otp",
@@ -31889,13 +32729,99 @@
       "transactional": false,
       "validates": true,
       "contracts": [
-        "estimate.EstimateRow"
+        "estimate.EstimateRow",
+        "job-core.approval"
       ],
       "capability": "CAP-WORKSHOP",
       "tests": [
         "TS-SERVER-TESTS-CUSTOMER-PIN-PASSKEY-TEST-TS",
         "TS-SERVER-TESTS-ESTIMATE-OTP-TEST-TS",
         "TS-SERVER-TESTS-OBD-OTP-TEST-TS",
+        "TS-SERVER-TESTS-VIDEO-ESTIMATES-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-GET-ESTIMATES-ID-VERSIONS",
+      "method": "GET",
+      "path": "/api/v1/estimates/:id/versions",
+      "source": "server/src/routes/estimate-versions.ts",
+      "kind": "EXPLICIT",
+      "domain": "estimates",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "estimates",
+      "permissionAction": "v",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "estimates",
+          "action": "v"
+        },
+        {
+          "kind": "staff-only"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": false,
+      "contracts": [],
+      "capability": "CAP-WORKSHOP",
+      "tests": [
+        "TS-SERVER-TESTS-BILLING-GAPS-TEST-TS",
+        "TS-SERVER-TESTS-INSURANCE-FLOW-TEST-TS",
+        "TS-SERVER-TESTS-INSURANCE-GAPS-TEST-TS",
+        "TS-SERVER-TESTS-JOB-CORE-WAVE1-TEST-TS",
+        "TS-SERVER-TESTS-JOB-CORE-TEST-TS",
+        "TS-SERVER-TESTS-PARTS-FLOW-GAPS-TEST-TS",
+        "TS-SERVER-TESTS-PARTS-FLOW-TEST-TS",
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-POST-ESTIMATES-ID-VERSIONS",
+      "method": "POST",
+      "path": "/api/v1/estimates/:id/versions",
+      "source": "server/src/routes/estimate-versions.ts",
+      "kind": "EXPLICIT",
+      "domain": "estimates",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "estimates",
+      "permissionAction": "e",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "estimates",
+          "action": "e"
+        },
+        {
+          "kind": "staff-only"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": true,
+      "contracts": [
+        "job-core.estimateVersionCreate"
+      ],
+      "capability": "CAP-WORKSHOP",
+      "tests": [
+        "TS-SERVER-TESTS-BILLING-CORE-TEST-TS",
+        "TS-SERVER-TESTS-FLEET-FLOW-TEST-TS",
+        "TS-SERVER-TESTS-INSURANCE-FLOW-TEST-TS",
+        "TS-SERVER-TESTS-INSURANCE-GAPS-TEST-TS",
+        "TS-SERVER-TESTS-JOB-CORE-WAVE1-TEST-TS",
+        "TS-SERVER-TESTS-JOB-CORE-TEST-TS",
+        "TS-SERVER-TESTS-PARTS-FLOW-TEST-TS",
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS",
         "TS-SERVER-TESTS-VIDEO-ESTIMATES-TEST-TS"
       ]
     },
@@ -32025,6 +32951,340 @@
         "TS-SERVER-TESTS-FEATURE-FLAG-ADMIN-TEST-TS",
         "TS-SERVER-TESTS-FEATURE-GATE-PATHS-TEST-TS",
         "TS-SERVER-TESTS-FEATURE-GATE-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-GET-FLEET-BILLING",
+      "method": "GET",
+      "path": "/api/v1/fleet/billing",
+      "source": "server/src/routes/fleet-flow.ts",
+      "kind": "EXPLICIT",
+      "domain": "invoices",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "invoices",
+      "permissionAction": "v",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "invoices",
+          "action": "v"
+        },
+        {
+          "kind": "staff-only"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": false,
+      "contracts": [],
+      "capability": "CAP-BILLING",
+      "tests": [
+        "TS-SERVER-TESTS-FLEET-FLOW-TEST-TS",
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-POST-FLEET-CHECK-INS",
+      "method": "POST",
+      "path": "/api/v1/fleet/check-ins",
+      "source": "server/src/routes/fleet-flow.ts",
+      "kind": "EXPLICIT",
+      "domain": "jobcards",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "jobcards",
+      "permissionAction": "c",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "jobcards",
+          "action": "c"
+        },
+        {
+          "kind": "staff-only"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": true,
+      "contracts": [
+        "fleet-flow.fleetCheckInCreate"
+      ],
+      "capability": "CAP-WORKSHOP",
+      "tests": [
+        "TS-SERVER-TESTS-FLEET-FLOW-TEST-TS",
+        "TS-SERVER-TESTS-FLEET-GAPS-TEST-TS",
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-POST-FLEET-JOBS-ID-COLLECTOR-CHECK",
+      "method": "POST",
+      "path": "/api/v1/fleet/jobs/:id/collector-check",
+      "source": "server/src/routes/fleet-flow.ts",
+      "kind": "EXPLICIT",
+      "domain": "jobcards",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "jobcards",
+      "permissionAction": "e",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "jobcards",
+          "action": "e"
+        },
+        {
+          "kind": "staff-only"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": true,
+      "contracts": [
+        "fleet-flow.fleetCollector"
+      ],
+      "capability": "CAP-WORKSHOP",
+      "tests": [
+        "TS-SERVER-TESTS-FLEET-FLOW-TEST-TS",
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-GET-FLEET-JOBS-ID-RELEASE",
+      "method": "GET",
+      "path": "/api/v1/fleet/jobs/:id/release",
+      "source": "server/src/routes/fleet-flow.ts",
+      "kind": "EXPLICIT",
+      "domain": "jobcards",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "jobcards",
+      "permissionAction": "v",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "jobcards",
+          "action": "v"
+        },
+        {
+          "kind": "staff-only"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": false,
+      "contracts": [],
+      "capability": "CAP-WORKSHOP",
+      "tests": [
+        "TS-SERVER-TESTS-FLEET-FLOW-TEST-TS",
+        "TS-SERVER-TESTS-FLEET-GAPS-TEST-TS",
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-POST-FLEET-JOBS-ID-RELEASE-OVERRIDES",
+      "method": "POST",
+      "path": "/api/v1/fleet/jobs/:id/release-overrides",
+      "source": "server/src/routes/fleet-flow.ts",
+      "kind": "EXPLICIT",
+      "domain": "jobcards",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "jobcards",
+      "permissionAction": "e",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "jobcards",
+          "action": "e"
+        },
+        {
+          "kind": "staff-only"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": true,
+      "contracts": [
+        "fleet-flow.fleetReleaseOverrideRequest"
+      ],
+      "capability": "CAP-WORKSHOP",
+      "tests": [
+        "TS-SERVER-TESTS-FLEET-FLOW-TEST-TS",
+        "TS-SERVER-TESTS-FLEET-GAPS-TEST-TS",
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-POST-FLEET-PAYMENT-NOTICES-ID-ALLOCATE",
+      "method": "POST",
+      "path": "/api/v1/fleet/payment-notices/:id/allocate",
+      "source": "server/src/routes/fleet-flow.ts",
+      "kind": "EXPLICIT",
+      "domain": "payments",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "payments",
+      "permissionAction": "c",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "payments",
+          "action": "c"
+        },
+        {
+          "kind": "staff-only"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": true,
+      "contracts": [
+        "billing.billingAllocate"
+      ],
+      "capability": "CAP-BILLING",
+      "tests": [
+        "TS-SERVER-TESTS-FLEET-FLOW-TEST-TS",
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-POST-FLEET-PAYMENT-NOTICES-ID-REJECT",
+      "method": "POST",
+      "path": "/api/v1/fleet/payment-notices/:id/reject",
+      "source": "server/src/routes/fleet-flow.ts",
+      "kind": "EXPLICIT",
+      "domain": "payments",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "payments",
+      "permissionAction": "c",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "payments",
+          "action": "c"
+        },
+        {
+          "kind": "staff-only"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": true,
+      "contracts": [
+        "fleet-flow.fleetPaymentNoticeReject"
+      ],
+      "capability": "CAP-BILLING",
+      "tests": [
+        "TS-SERVER-TESTS-FLEET-FLOW-TEST-TS",
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-POST-FLEET-RELEASE-OVERRIDES-ID-DECISION",
+      "method": "POST",
+      "path": "/api/v1/fleet/release-overrides/:id/decision",
+      "source": "server/src/routes/fleet-flow.ts",
+      "kind": "EXPLICIT",
+      "domain": "invoices",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "invoices",
+      "permissionAction": "a",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "invoices",
+          "action": "a"
+        },
+        {
+          "kind": "staff-only"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": true,
+      "contracts": [
+        "fleet-flow.fleetReleaseOverrideDecision"
+      ],
+      "capability": "CAP-BILLING",
+      "tests": [
+        "TS-SERVER-TESTS-FLEET-FLOW-TEST-TS",
+        "TS-SERVER-TESTS-FLEET-GAPS-TEST-TS",
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-POST-FLEET-STATEMENTS-ISSUE",
+      "method": "POST",
+      "path": "/api/v1/fleet/statements/issue",
+      "source": "server/src/routes/fleet-flow.ts",
+      "kind": "EXPLICIT",
+      "domain": "invoices",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "invoices",
+      "permissionAction": "c",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "invoices",
+          "action": "c"
+        },
+        {
+          "kind": "staff-only"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": true,
+      "contracts": [
+        "fleet-flow.fleetStatementIssue"
+      ],
+      "capability": "CAP-BILLING",
+      "tests": [
+        "TS-SERVER-TESTS-FLEET-FLOW-TEST-TS",
+        "TS-SERVER-TESTS-FLEET-GAPS-TEST-TS",
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS"
       ]
     },
     {
@@ -32271,6 +33531,42 @@
       ]
     },
     {
+      "id": "API-GET-FLEETS-ID-ACCOUNT",
+      "method": "GET",
+      "path": "/api/v1/fleets/:id/account",
+      "source": "server/src/routes/fleet-flow.ts",
+      "kind": "EXPLICIT",
+      "domain": "customers",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "customers",
+      "permissionAction": "v",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "customers",
+          "action": "v"
+        },
+        {
+          "kind": "staff-only"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": false,
+      "contracts": [],
+      "capability": "CAP-CUSTOMERS",
+      "tests": [
+        "TS-SERVER-TESTS-FLEET-FLOW-TEST-TS",
+        "TS-SERVER-TESTS-FLEET-GAPS-TEST-TS",
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS"
+      ]
+    },
+    {
       "id": "API-GET-FLEETS-ID-HISTORY",
       "method": "GET",
       "path": "/api/v1/fleets/:id/history",
@@ -32435,7 +33731,46 @@
       ],
       "capability": "CAP-CUSTOMERS",
       "tests": [
+        "TS-SERVER-TESTS-FLEET-FLOW-TEST-TS",
         "TS-SERVER-TESTS-FLEET-PORTAL-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-PUT-FLEETS-ID-RELEASE-TERMS",
+      "method": "PUT",
+      "path": "/api/v1/fleets/:id/release-terms",
+      "source": "server/src/routes/fleet-flow.ts",
+      "kind": "EXPLICIT",
+      "domain": "customers",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "customers",
+      "permissionAction": "e",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "customers",
+          "action": "e"
+        },
+        {
+          "kind": "staff-only"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": true,
+      "contracts": [
+        "fleet-flow.fleetReleaseTerms"
+      ],
+      "capability": "CAP-CUSTOMERS",
+      "tests": [
+        "TS-SERVER-TESTS-FLEET-FLOW-TEST-TS",
+        "TS-SERVER-TESTS-FLEET-GAPS-TEST-TS",
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS"
       ]
     },
     {
@@ -35310,6 +36645,7 @@
         "TS-APP-TESTS-CLAIM-SUBMIT-TEST-TSX",
         "TS-APP-TESTS-TEST-ACCOUNT-TEST-TSX",
         "TS-SERVER-TESTS-BUSINESS-REGISTRATION-TEST-TS",
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS",
         "TS-SERVER-TESTS-PROOF-ACTIONS-3-TEST-TS"
       ]
     },
@@ -35357,6 +36693,7 @@
         "TS-SERVER-TESTS-INSURANCE-CASE-TEST-TS",
         "TS-SERVER-TESTS-INSURANCE-LOANS-TEST-TS",
         "TS-SERVER-TESTS-MONEY-TRANSITIONS-TEST-TS",
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS",
         "TS-SERVER-TESTS-POSTING-ROLES-TEST-TS"
       ]
     },
@@ -35443,7 +36780,8 @@
       "validates": true,
       "contracts": [
         "insurance.InsuranceClaimApproveBody",
-        "insurance.insuranceClaimApproveBody"
+        "insurance.insuranceClaimApproveBody",
+        "job-core.approval"
       ],
       "capability": "CAP-ACCOUNTING",
       "tests": [
@@ -35451,6 +36789,7 @@
         "TS-SERVER-TESTS-GL-COVERAGE-TEST-TS",
         "TS-SERVER-TESTS-INSURANCE-CASE-TEST-TS",
         "TS-SERVER-TESTS-INSURANCE-LOANS-TEST-TS",
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS",
         "TS-SERVER-TESTS-POSTING-ROLES-TEST-TS"
       ]
     },
@@ -35490,7 +36829,8 @@
       "capability": "CAP-ACCOUNTING",
       "tests": [
         "TS-SERVER-TESTS-COVERAGE-INSURANCE-TEST-TS",
-        "TS-SERVER-TESTS-INSURANCE-CASE-TEST-TS"
+        "TS-SERVER-TESTS-INSURANCE-CASE-TEST-TS",
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS"
       ]
     },
     {
@@ -35522,7 +36862,8 @@
       "capability": "CAP-ACCOUNTING",
       "tests": [
         "TS-SERVER-TESTS-COVERAGE-INSURANCE-TEST-TS",
-        "TS-SERVER-TESTS-INSURANCE-CASE-TEST-TS"
+        "TS-SERVER-TESTS-INSURANCE-CASE-TEST-TS",
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS"
       ]
     },
     {
@@ -35556,7 +36897,8 @@
       ],
       "capability": "CAP-ACCOUNTING",
       "tests": [
-        "TS-SERVER-TESTS-COVERAGE-INSURANCE-TEST-TS"
+        "TS-SERVER-TESTS-COVERAGE-INSURANCE-TEST-TS",
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS"
       ]
     },
     {
@@ -35596,15 +36938,15 @@
       "path": "/api/v1/insurance-claims/:id/pay",
       "source": "server/src/routes/insurance-claims.ts",
       "kind": "EXPLICIT",
-      "domain": "insurance",
+      "domain": "payments",
       "purpose": null,
       "authentication": "Bearer access token (required)",
-      "permissionModule": "insurance",
+      "permissionModule": "payments",
       "permissionAction": "e",
       "guards": [
         {
           "kind": "permission",
-          "module": "insurance",
+          "module": "payments",
           "action": "e"
         }
       ],
@@ -35616,12 +36958,14 @@
       "transactional": false,
       "validates": false,
       "contracts": [],
-      "capability": "CAP-ACCOUNTING",
+      "capability": "CAP-BILLING",
       "tests": [
         "TS-SERVER-TESTS-FINANCE-LEDGERS-TEST-TS",
         "TS-SERVER-TESTS-GL-COVERAGE-TEST-TS",
+        "TS-SERVER-TESTS-INSURANCE-FLOW-TEST-TS",
         "TS-SERVER-TESTS-INSURANCE-LOANS-TEST-TS",
         "TS-SERVER-TESTS-LEDGER-WORKSHOP-DAY-TEST-TS",
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS",
         "TS-SERVER-TESTS-POSTING-ROLES-TEST-TS",
         "TS-SERVER-TESTS-PROOF-ACTIONS-3-TEST-TS"
       ]
@@ -35655,7 +36999,8 @@
       "capability": "CAP-ACCOUNTING",
       "tests": [
         "TS-SERVER-TESTS-INSURANCE-CASE-TEST-TS",
-        "TS-SERVER-TESTS-INSURANCE-LOANS-TEST-TS"
+        "TS-SERVER-TESTS-INSURANCE-LOANS-TEST-TS",
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS"
       ]
     },
     {
@@ -35690,7 +37035,8 @@
       "capability": "CAP-ACCOUNTING",
       "tests": [
         "TS-SERVER-TESTS-COVERAGE-INSURANCE-TEST-TS",
-        "TS-SERVER-TESTS-INSURANCE-CASE-TEST-TS"
+        "TS-SERVER-TESTS-INSURANCE-CASE-TEST-TS",
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS"
       ]
     },
     {
@@ -35956,7 +37302,8 @@
       "capability": "CAP-ACCOUNTING",
       "tests": [
         "TS-SERVER-TESTS-COVERAGE-INSURANCE-TEST-TS",
-        "TS-SERVER-TESTS-INSURANCE-CASE-TEST-TS"
+        "TS-SERVER-TESTS-INSURANCE-CASE-TEST-TS",
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS"
       ]
     },
     {
@@ -35990,7 +37337,8 @@
       ],
       "capability": "CAP-ACCOUNTING",
       "tests": [
-        "TS-SERVER-TESTS-INSURANCE-CASE-TEST-TS"
+        "TS-SERVER-TESTS-INSURANCE-CASE-TEST-TS",
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS"
       ]
     },
     {
@@ -36071,7 +37419,8 @@
       ],
       "capability": "CAP-ACCOUNTING",
       "tests": [
-        "TS-SERVER-TESTS-INSURANCE-CASE-TEST-TS"
+        "TS-SERVER-TESTS-INSURANCE-CASE-TEST-TS",
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS"
       ]
     },
     {
@@ -36105,7 +37454,8 @@
       ],
       "capability": "CAP-ACCOUNTING",
       "tests": [
-        "TS-SERVER-TESTS-COVERAGE-INSURANCE-TEST-TS"
+        "TS-SERVER-TESTS-COVERAGE-INSURANCE-TEST-TS",
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS"
       ]
     },
     {
@@ -36170,7 +37520,8 @@
       ],
       "capability": "CAP-ACCOUNTING",
       "tests": [
-        "TS-SERVER-TESTS-INSURANCE-CASE-TEST-TS"
+        "TS-SERVER-TESTS-INSURANCE-CASE-TEST-TS",
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS"
       ]
     },
     {
@@ -37004,7 +38355,8 @@
       ],
       "capability": "CAP-ACCOUNTING",
       "tests": [
-        "TS-SERVER-TESTS-INSURANCE-CASE-TEST-TS"
+        "TS-SERVER-TESTS-INSURANCE-CASE-TEST-TS",
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS"
       ]
     },
     {
@@ -37035,7 +38387,82 @@
       "contracts": [],
       "capability": "CAP-ACCOUNTING",
       "tests": [
-        "TS-SERVER-TESTS-INSURANCE-LOANS-TEST-TS"
+        "TS-SERVER-TESTS-INSURANCE-LOANS-TEST-TS",
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-POST-INSURANCE-REMITTANCES",
+      "method": "POST",
+      "path": "/api/v1/insurance/remittances",
+      "source": "server/src/routes/insurance-flow.ts",
+      "kind": "EXPLICIT",
+      "domain": "payments",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "payments",
+      "permissionAction": "c",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "payments",
+          "action": "c"
+        },
+        {
+          "kind": "staff-only"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": true,
+      "contracts": [
+        "insurance-flow.remittanceCreate"
+      ],
+      "capability": "CAP-BILLING",
+      "tests": [
+        "TS-SERVER-TESTS-INSURANCE-FLOW-TEST-TS",
+        "TS-SERVER-TESTS-INSURANCE-GAPS-TEST-TS",
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-GET-INSURANCE-SETTLEMENT",
+      "method": "GET",
+      "path": "/api/v1/insurance/settlement",
+      "source": "server/src/routes/insurance-flow.ts",
+      "kind": "EXPLICIT",
+      "domain": "invoices",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "invoices",
+      "permissionAction": "v",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "invoices",
+          "action": "v"
+        },
+        {
+          "kind": "staff-only"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": false,
+      "contracts": [],
+      "capability": "CAP-BILLING",
+      "tests": [
+        "TS-SERVER-TESTS-INSURANCE-FLOW-TEST-TS",
+        "TS-SERVER-TESTS-INSURANCE-GAPS-TEST-TS",
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS"
       ]
     },
     {
@@ -38799,6 +40226,8 @@
         "TS-SERVER-TESTS-ACCOUNTING-OPENING-AND-COMMISSIONS-TEST-TS",
         "TS-SERVER-TESTS-ADVERSARIAL-SWEEP-TEST-TS",
         "TS-SERVER-TESTS-API-TEST-TS",
+        "TS-SERVER-TESTS-BILLING-CORE-TEST-TS",
+        "TS-SERVER-TESTS-BILLING-GAPS-TEST-TS",
         "TS-SERVER-TESTS-BRAND-PROFILE-TEST-TS",
         "TS-SERVER-TESTS-CARD-ACCOUNTS-BY-BRANCH-TEST-TS",
         "TS-SERVER-TESTS-CARD-PAYMENT-PER-WORKSHOP-TEST-TS",
@@ -38821,6 +40250,7 @@
         "TS-SERVER-TESTS-GATE-PASS-ON-ACCOUNT-TEST-TS",
         "TS-SERVER-TESTS-GATE-PASS-PAYMENT-TEST-TS",
         "TS-SERVER-TESTS-GOLDEN-PATH-1-MONEY-TEST-TS",
+        "TS-SERVER-TESTS-INSURANCE-GAPS-TEST-TS",
         "TS-SERVER-TESTS-INVOICE-BUYER-DEFAULT-TEST-TS",
         "TS-SERVER-TESTS-INVOICE-CORRECTNESS-TEST-TS",
         "TS-SERVER-TESTS-INVOICE-DEFAULT-DUE-DATE-TEST-TS",
@@ -38996,6 +40426,8 @@
         "TS-APP-E2E-SAL-BATCH-2-SPEC-TS",
         "TS-SERVER-TESTS-API-TEST-TS",
         "TS-SERVER-TESTS-BI-REPORTS-TEST-TS",
+        "TS-SERVER-TESTS-BILLING-CORE-TEST-TS",
+        "TS-SERVER-TESTS-BILLING-GAPS-TEST-TS",
         "TS-SERVER-TESTS-CUSTOMER-EVERY-BRANCH-TEST-TS",
         "TS-SERVER-TESTS-CUSTOMER-SELF-SCOPE-TEST-TS",
         "TS-SERVER-TESTS-FINANCE-PERIOD-CONSISTENCY-TEST-TS",
@@ -39009,6 +40441,7 @@
         "TS-SERVER-TESTS-INVOICE-PAYMENT-FLOW-TEST-TS",
         "TS-SERVER-TESTS-INVOICE-SUMMARY-ROLLUP-TEST-TS",
         "TS-SERVER-TESTS-MONEY-TRANSITIONS-TEST-TS",
+        "TS-SERVER-TESTS-PARTS-FLOW-GAPS-TEST-TS",
         "TS-SERVER-TESTS-PAYMENT-TERMS-TEST-TS",
         "TS-SERVER-TESTS-PROOF-ACTIONS-1-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-07-TEST-TS",
@@ -39197,6 +40630,7 @@
       ],
       "capability": "CAP-BILLING",
       "tests": [
+        "TS-SERVER-TESTS-BILLING-CORE-TEST-TS",
         "TS-SERVER-TESTS-CARD-ACCOUNTS-BY-BRANCH-TEST-TS",
         "TS-SERVER-TESTS-CARD-PAYMENT-PER-WORKSHOP-TEST-TS",
         "TS-SERVER-TESTS-COMMISSIONS-TEST-TS",
@@ -39397,6 +40831,8 @@
       "transactional": false,
       "validates": false,
       "contracts": [
+        "billing.InvoiceKind",
+        "billing.invoiceKind",
         "estimate.EstimateRow",
         "invoice.InvoiceRow",
         "invoice.buyerAddress",
@@ -39501,6 +40937,8 @@
       ],
       "capability": "CAP-BILLING",
       "tests": [
+        "TS-SERVER-TESTS-BILLING-CORE-TEST-TS",
+        "TS-SERVER-TESTS-BILLING-GAPS-TEST-TS",
         "TS-SERVER-TESTS-CREDIT-NOTES-TEST-TS",
         "TS-SERVER-TESTS-FINANCE-BRANCH-CASH-TEST-TS",
         "TS-SERVER-TESTS-FINANCE-PERIOD-CONSISTENCY-TEST-TS",
@@ -39587,6 +41025,7 @@
         "TS-SERVER-TESTS-ACCOUNT-PAYMENTS-TEST-TS",
         "TS-SERVER-TESTS-ADVERSARIAL-SWEEP-TEST-TS",
         "TS-SERVER-TESTS-API-TEST-TS",
+        "TS-SERVER-TESTS-BILLING-CORE-TEST-TS",
         "TS-SERVER-TESTS-COA-ORG-LEVEL-TEST-TS",
         "TS-SERVER-TESTS-COMMISSIONS-TEST-TS",
         "TS-SERVER-TESTS-COVERAGE-PAYMENTS-LIST-TEST-TS",
@@ -40127,18 +41566,24 @@
       "idempotent": false,
       "audited": true,
       "transactional": false,
-      "validates": false,
+      "validates": true,
       "contracts": [
-        "gatePass.GATE_PASS_VALIDITY_HOURS"
+        "fleet-flow.fleetCollector",
+        "gatePass.GATE_PASS_VALIDITY_HOURS",
+        "job-core.payerType"
       ],
       "capability": "CAP-WORKSHOP",
       "tests": [
         "TS-SERVER-TESTS-DIAGNOSTICS-WRITE-TEST-TS",
         "TS-SERVER-TESTS-DRIVER-GATE-PASS-ENVELOPE-TEST-TS",
+        "TS-SERVER-TESTS-FLEET-FLOW-TEST-TS",
+        "TS-SERVER-TESTS-FLEET-GAPS-TEST-TS",
         "TS-SERVER-TESTS-GATE-PASS-AUDIT-TEST-TS",
         "TS-SERVER-TESTS-GATE-PASS-ON-ACCOUNT-TEST-TS",
         "TS-SERVER-TESTS-GATE-PASS-PAYMENT-TEST-TS",
         "TS-SERVER-TESTS-GATE-PASS-TEST-TS",
+        "TS-SERVER-TESTS-INSURANCE-FLOW-TEST-TS",
+        "TS-SERVER-TESTS-INSURANCE-GAPS-TEST-TS",
         "TS-SERVER-TESTS-WORKSHOP-FULL-FLOW-TEST-TS"
       ]
     },
@@ -40357,6 +41802,7 @@
       "transactional": false,
       "validates": false,
       "contracts": [
+        "job-core.approval",
         "job-timer.jobPauseApprove"
       ],
       "capability": "CAP-HR",
@@ -40390,6 +41836,7 @@
       "transactional": false,
       "validates": false,
       "contracts": [
+        "job-core.approval",
         "job-timer.jobPauseReject"
       ],
       "capability": "CAP-HR",
@@ -40850,6 +42297,8 @@
         "TS-SERVER-TESTS-AI-AUTOMATION-TEST-TS",
         "TS-SERVER-TESTS-API-TEST-TS",
         "TS-SERVER-TESTS-APPROVAL-BY-TEXT-FLOW-TEST-TS",
+        "TS-SERVER-TESTS-BILLING-CORE-TEST-TS",
+        "TS-SERVER-TESTS-BILLING-GAPS-TEST-TS",
         "TS-SERVER-TESTS-BOOKING-CHECK-IN-TEST-TS",
         "TS-SERVER-TESTS-CALL-LOGS-TEST-TS",
         "TS-SERVER-TESTS-COLLECTIONS-READS-OPERATIONS-TEST-TS",
@@ -40868,9 +42317,13 @@
         "TS-SERVER-TESTS-FLEET-CONTRACT-VERSIONS-TEST-TS",
         "TS-SERVER-TESTS-GOLDEN-PATH-1-MONEY-TEST-TS",
         "TS-SERVER-TESTS-IDENTITY-KEYS-TEST-TS",
+        "TS-SERVER-TESTS-INSURANCE-FLOW-TEST-TS",
+        "TS-SERVER-TESTS-INSURANCE-GAPS-TEST-TS",
         "TS-SERVER-TESTS-JOB-CANCEL-TEST-TS",
         "TS-SERVER-TESTS-JOB-CARD-PLATE-TEST-TS",
         "TS-SERVER-TESTS-JOB-CARD-PROTECTION-ESCALATION-TEST-TS",
+        "TS-SERVER-TESTS-JOB-CORE-WAVE1-TEST-TS",
+        "TS-SERVER-TESTS-JOB-CORE-TEST-TS",
         "TS-SERVER-TESTS-JOB-CREATE-STAGE-REGRESSION-TEST-TS",
         "TS-SERVER-TESTS-JOB-VEHICLE-LINK-TEST-TS",
         "TS-SERVER-TESTS-JOBCARD-EVIDENCE-TEST-TS",
@@ -40878,6 +42331,8 @@
         "TS-SERVER-TESTS-LOGGER-REDACTION-TEST-TS",
         "TS-SERVER-TESTS-ODOMETER-ROLLBACK-TEST-TS",
         "TS-SERVER-TESTS-ODOMETER-TEST-TS",
+        "TS-SERVER-TESTS-PARTS-FLOW-GAPS-TEST-TS",
+        "TS-SERVER-TESTS-PARTS-FLOW-TEST-TS",
         "TS-SERVER-TESTS-PLATE-FORMAT-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-01-TEST-TS",
         "TS-SERVER-TESTS-ROLE-WORKSHOP-PERMISSIONS-TEST-TS",
@@ -41032,6 +42487,8 @@
         "TS-SERVER-TESTS-ISOLATION-TEST-TS",
         "TS-SERVER-TESTS-JOB-CARD-ASSIGNED-TECH-NAME-TEST-TS",
         "TS-SERVER-TESTS-JOB-CARD-PLATE-TEST-TS",
+        "TS-SERVER-TESTS-JOB-CORE-WAVE1-TEST-TS",
+        "TS-SERVER-TESTS-JOB-CORE-TEST-TS",
         "TS-SERVER-TESTS-JOB-NOTES-TEST-TS",
         "TS-SERVER-TESTS-JOBCARD-EVIDENCE-TEST-TS",
         "TS-SERVER-TESTS-JOBS-ASSIGN-TEST-TS",
@@ -41573,6 +43030,155 @@
       ]
     },
     {
+      "id": "API-GET-JOBS-ID-INSURANCE-CLAIM",
+      "method": "GET",
+      "path": "/api/v1/jobs/:id/insurance-claim",
+      "source": "server/src/routes/insurance-flow.ts",
+      "kind": "EXPLICIT",
+      "domain": "insurance",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "insurance",
+      "permissionAction": "v",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "insurance",
+          "action": "v"
+        },
+        {
+          "kind": "staff-only"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": false,
+      "contracts": [],
+      "capability": "CAP-ACCOUNTING",
+      "tests": [
+        "TS-SERVER-TESTS-INSURANCE-GAPS-TEST-TS",
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-PUT-JOBS-ID-INSURANCE-CLAIM",
+      "method": "PUT",
+      "path": "/api/v1/jobs/:id/insurance-claim",
+      "source": "server/src/routes/insurance-flow.ts",
+      "kind": "EXPLICIT",
+      "domain": "insurance",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "insurance",
+      "permissionAction": "e",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "insurance",
+          "action": "e"
+        },
+        {
+          "kind": "staff-only"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": true,
+      "contracts": [
+        "insurance-flow.insuranceJobClaimUpsert"
+      ],
+      "capability": "CAP-ACCOUNTING",
+      "tests": [
+        "TS-SERVER-TESTS-INSURANCE-FLOW-TEST-TS",
+        "TS-SERVER-TESTS-INSURANCE-GAPS-TEST-TS",
+        "TS-SERVER-TESTS-PARTS-FLOW-TEST-TS",
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-POST-JOBS-ID-INSURANCE-CLAIM-DEDUCTIBLE-PAYMENT",
+      "method": "POST",
+      "path": "/api/v1/jobs/:id/insurance-claim/deductible-payment",
+      "source": "server/src/routes/insurance-flow.ts",
+      "kind": "EXPLICIT",
+      "domain": "payments",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "payments",
+      "permissionAction": "c",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "payments",
+          "action": "c"
+        },
+        {
+          "kind": "staff-only"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": true,
+      "contracts": [],
+      "capability": "CAP-BILLING",
+      "tests": [
+        "TS-SERVER-TESTS-INSURANCE-FLOW-TEST-TS",
+        "TS-SERVER-TESTS-INSURANCE-GAPS-TEST-TS",
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-POST-JOBS-ID-INSURANCE-CLAIM-SUBMIT",
+      "method": "POST",
+      "path": "/api/v1/jobs/:id/insurance-claim/submit",
+      "source": "server/src/routes/insurance-flow.ts",
+      "kind": "EXPLICIT",
+      "domain": "insurance",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "insurance",
+      "permissionAction": "c",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "insurance",
+          "action": "c"
+        },
+        {
+          "kind": "staff-only"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": true,
+      "contracts": [
+        "insurance-flow.insuranceClaimSubmit"
+      ],
+      "capability": "CAP-ACCOUNTING",
+      "tests": [
+        "TS-SERVER-TESTS-INSURANCE-FLOW-TEST-TS",
+        "TS-SERVER-TESTS-INSURANCE-GAPS-TEST-TS",
+        "TS-SERVER-TESTS-PARTS-FLOW-TEST-TS",
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS"
+      ]
+    },
+    {
       "id": "API-GET-JOBS-ID-ISSUED-PARTS",
       "method": "GET",
       "path": "/api/v1/jobs/:id/issued-parts",
@@ -41683,6 +43289,83 @@
       ]
     },
     {
+      "id": "API-GET-JOBS-ID-PAYER",
+      "method": "GET",
+      "path": "/api/v1/jobs/:id/payer",
+      "source": "server/src/routes/workshop.ts",
+      "kind": "EXPLICIT",
+      "domain": "jobcards",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "jobcards",
+      "permissionAction": "v",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "jobcards",
+          "action": "v"
+        },
+        {
+          "kind": "staff-only"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": false,
+      "contracts": [],
+      "capability": "CAP-WORKSHOP",
+      "tests": [
+        "TS-SERVER-TESTS-INSURANCE-FLOW-TEST-TS",
+        "TS-SERVER-TESTS-JOB-CORE-WAVE1-TEST-TS",
+        "TS-SERVER-TESTS-JOB-CORE-TEST-TS",
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-PUT-JOBS-ID-PAYER",
+      "method": "PUT",
+      "path": "/api/v1/jobs/:id/payer",
+      "source": "server/src/routes/workshop.ts",
+      "kind": "EXPLICIT",
+      "domain": "jobcards",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "jobcards",
+      "permissionAction": "e",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "jobcards",
+          "action": "e"
+        },
+        {
+          "kind": "staff-only"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": true,
+      "contracts": [
+        "job-core.jobPayerBody"
+      ],
+      "capability": "CAP-WORKSHOP",
+      "tests": [
+        "TS-SERVER-TESTS-INSURANCE-FLOW-TEST-TS",
+        "TS-SERVER-TESTS-INSURANCE-GAPS-TEST-TS",
+        "TS-SERVER-TESTS-JOB-CORE-WAVE1-TEST-TS",
+        "TS-SERVER-TESTS-JOB-CORE-TEST-TS",
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS"
+      ]
+    },
+    {
       "id": "API-POST-JOBS-ID-QC-RESULT",
       "method": "POST",
       "path": "/api/v1/jobs/:id/qc-result",
@@ -41719,6 +43402,120 @@
         "TS-SERVER-TESTS-REVIEWS-TEST-TS",
         "TS-SERVER-TESTS-STAGE-GATES-TEST-TS",
         "TS-SERVER-TESTS-WORKSHOP-FULL-FLOW-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-GET-JOBS-ID-QC-ROUNDS",
+      "method": "GET",
+      "path": "/api/v1/jobs/:id/qc-rounds",
+      "source": "server/src/routes/qc-results.ts",
+      "kind": "EXPLICIT",
+      "domain": "jobcards",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "jobcards",
+      "permissionAction": "v",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "jobcards",
+          "action": "v"
+        },
+        {
+          "kind": "staff-only"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": false,
+      "contracts": [],
+      "capability": "CAP-WORKSHOP",
+      "tests": [
+        "TS-SERVER-TESTS-JOB-CORE-WAVE1-TEST-TS",
+        "TS-SERVER-TESTS-JOB-CORE-TEST-TS",
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-POST-JOBS-ID-QC-ROUNDS",
+      "method": "POST",
+      "path": "/api/v1/jobs/:id/qc-rounds",
+      "source": "server/src/routes/qc-results.ts",
+      "kind": "EXPLICIT",
+      "domain": "jobcards",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "jobcards",
+      "permissionAction": "a",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "jobcards",
+          "action": "a"
+        },
+        {
+          "kind": "staff-only"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": true,
+      "contracts": [
+        "job-core.qcRoundBody"
+      ],
+      "capability": "CAP-WORKSHOP",
+      "tests": [
+        "TS-SERVER-TESTS-FLEET-FLOW-TEST-TS",
+        "TS-SERVER-TESTS-FLEET-GAPS-TEST-TS",
+        "TS-SERVER-TESTS-INSURANCE-FLOW-TEST-TS",
+        "TS-SERVER-TESTS-INSURANCE-GAPS-TEST-TS",
+        "TS-SERVER-TESTS-JOB-CORE-WAVE1-TEST-TS",
+        "TS-SERVER-TESTS-JOB-CORE-TEST-TS",
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-GET-JOBS-ID-RELEASE-GATE",
+      "method": "GET",
+      "path": "/api/v1/jobs/:id/release-gate",
+      "source": "server/src/routes/qc-results.ts",
+      "kind": "EXPLICIT",
+      "domain": "jobcards",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "jobcards",
+      "permissionAction": "v",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "jobcards",
+          "action": "v"
+        },
+        {
+          "kind": "staff-only"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": false,
+      "contracts": [],
+      "capability": "CAP-WORKSHOP",
+      "tests": [
+        "TS-SERVER-TESTS-JOB-CORE-WAVE1-TEST-TS",
+        "TS-SERVER-TESTS-JOB-CORE-TEST-TS",
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS"
       ]
     },
     {
@@ -41891,14 +43688,24 @@
         "TS-SERVER-TESTS-API-TEST-TS",
         "TS-SERVER-TESTS-APPROVAL-BY-TEXT-FLOW-TEST-TS",
         "TS-SERVER-TESTS-AUTHZ-SOD-TEST-TS",
+        "TS-SERVER-TESTS-BILLING-CORE-TEST-TS",
+        "TS-SERVER-TESTS-BILLING-GAPS-TEST-TS",
         "TS-SERVER-TESTS-CHECK-IN-POLICY-TEST-TS",
         "TS-SERVER-TESTS-ESTIMATE-APPROVAL-JOURNEY-TEST-TS",
+        "TS-SERVER-TESTS-FLEET-FLOW-TEST-TS",
+        "TS-SERVER-TESTS-FLEET-GAPS-TEST-TS",
         "TS-SERVER-TESTS-GATE-PASS-PAYMENT-TEST-TS",
         "TS-SERVER-TESTS-GOLDEN-PATH-1-MONEY-TEST-TS",
         "TS-SERVER-TESTS-HISTORY-READ-TEST-TS",
+        "TS-SERVER-TESTS-INSURANCE-FLOW-TEST-TS",
+        "TS-SERVER-TESTS-INSURANCE-GAPS-TEST-TS",
         "TS-SERVER-TESTS-JOB-CANCEL-TEST-TS",
+        "TS-SERVER-TESTS-JOB-CORE-WAVE1-TEST-TS",
+        "TS-SERVER-TESTS-JOB-CORE-TEST-TS",
         "TS-SERVER-TESTS-JOB-CREATE-STAGE-REGRESSION-TEST-TS",
         "TS-SERVER-TESTS-JOBCARD-EVIDENCE-TEST-TS",
+        "TS-SERVER-TESTS-PARTS-FLOW-GAPS-TEST-TS",
+        "TS-SERVER-TESTS-PARTS-FLOW-TEST-TS",
         "TS-SERVER-TESTS-PROOF-ACTIONS-1-TEST-TS",
         "TS-SERVER-TESTS-PROOF-ACTIONS-3-TEST-TS",
         "TS-SERVER-TESTS-QC-SUMMARY-TEST-TS",
@@ -41951,8 +43758,15 @@
       "capability": "CAP-WORKSHOP",
       "tests": [
         "TS-SERVER-TESTS-ESTIMATE-APPROVAL-JOURNEY-TEST-TS",
+        "TS-SERVER-TESTS-FLEET-FLOW-TEST-TS",
+        "TS-SERVER-TESTS-FLEET-GAPS-TEST-TS",
+        "TS-SERVER-TESTS-INSURANCE-FLOW-TEST-TS",
+        "TS-SERVER-TESTS-INSURANCE-GAPS-TEST-TS",
+        "TS-SERVER-TESTS-JOB-CORE-WAVE1-TEST-TS",
+        "TS-SERVER-TESTS-JOB-CORE-TEST-TS",
         "TS-SERVER-TESTS-JOB-NOTES-TEST-TS",
         "TS-SERVER-TESTS-JOB-TIMER-TEST-TS",
+        "TS-SERVER-TESTS-PARTS-FLOW-GAPS-TEST-TS",
         "TS-SERVER-TESTS-STAGE-GATES-TEST-TS",
         "TS-SERVER-TESTS-WORKSHOP-FULL-FLOW-TEST-TS",
         "TS-SERVER-TESTS-WORKSHOP-VEHICLE-JOURNEY-TEST-TS"
@@ -41993,6 +43807,12 @@
       "capability": "CAP-WORKSHOP",
       "tests": [
         "TS-SERVER-TESTS-ESTIMATE-APPROVAL-JOURNEY-TEST-TS",
+        "TS-SERVER-TESTS-FLEET-FLOW-TEST-TS",
+        "TS-SERVER-TESTS-FLEET-GAPS-TEST-TS",
+        "TS-SERVER-TESTS-INSURANCE-FLOW-TEST-TS",
+        "TS-SERVER-TESTS-INSURANCE-GAPS-TEST-TS",
+        "TS-SERVER-TESTS-JOB-CORE-WAVE1-TEST-TS",
+        "TS-SERVER-TESTS-JOB-CORE-TEST-TS",
         "TS-SERVER-TESTS-STAGE-GATES-TEST-TS",
         "TS-SERVER-TESTS-WORKSHOP-FULL-FLOW-TEST-TS"
       ]
@@ -42237,6 +44057,8 @@
         "TS-SERVER-TESTS-ISOLATION-TEST-TS",
         "TS-SERVER-TESTS-JOB-CARD-ASSIGNED-TECH-NAME-TEST-TS",
         "TS-SERVER-TESTS-JOB-CARD-PLATE-TEST-TS",
+        "TS-SERVER-TESTS-JOB-CORE-WAVE1-TEST-TS",
+        "TS-SERVER-TESTS-JOB-CORE-TEST-TS",
         "TS-SERVER-TESTS-JOB-NOTES-TEST-TS",
         "TS-SERVER-TESTS-JOBCARD-EVIDENCE-TEST-TS",
         "TS-SERVER-TESTS-JOBS-ASSIGN-TEST-TS",
@@ -44031,7 +45853,8 @@
       "contracts": [],
       "capability": "CAP-ACCOUNTING",
       "tests": [
-        "TS-SERVER-TESTS-INSURANCE-LOANS-TEST-TS"
+        "TS-SERVER-TESTS-INSURANCE-LOANS-TEST-TS",
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS"
       ]
     },
     {
@@ -45520,6 +47343,7 @@
       "transactional": false,
       "validates": true,
       "contracts": [
+        "job-core.approval",
         "job-part-request.JobPartRequestWarnings",
         "job-part-request.PART_REQUEST_APPROVER_ROLES_KEY",
         "job-part-request.jobPartRequestStatus"
@@ -45652,7 +47476,8 @@
       "capability": "CAP-INVENTORY",
       "tests": [
         "TS-SERVER-TESTS-JOB-ISSUED-PARTS-TEST-TS",
-        "TS-SERVER-TESTS-PART-REQUESTS-TEST-TS"
+        "TS-SERVER-TESTS-PART-REQUESTS-TEST-TS",
+        "TS-SERVER-TESTS-PARTS-FLOW-TEST-TS"
       ]
     },
     {
@@ -48590,7 +50415,10 @@
       ],
       "capability": "CAP-INVENTORY",
       "tests": [
-        "TS-SERVER-TESTS-PARTS-CATALOG-TEST-TS"
+        "TS-SERVER-TESTS-PARTS-CATALOG-TEST-TS",
+        "TS-SERVER-TESTS-PARTS-FLOW-GAPS-TEST-TS",
+        "TS-SERVER-TESTS-PARTS-FLOW-TEST-TS",
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS"
       ]
     },
     {
@@ -48631,7 +50459,8 @@
       ],
       "capability": "CAP-INVENTORY",
       "tests": [
-        "TS-SERVER-TESTS-PARTS-CATALOG-TEST-TS"
+        "TS-SERVER-TESTS-PARTS-CATALOG-TEST-TS",
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS"
       ]
     },
     {
@@ -48668,7 +50497,661 @@
       ],
       "capability": "CAP-INVENTORY",
       "tests": [
-        "TS-SERVER-TESTS-PARTS-CATALOG-TEST-TS"
+        "TS-SERVER-TESTS-PARTS-CATALOG-TEST-TS",
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-POST-PARTS-GOODS-RECEIPT-LINES-ID-RETURN",
+      "method": "POST",
+      "path": "/api/v1/parts/goods-receipt-lines/:id/return",
+      "source": "server/src/routes/parts-flow.ts",
+      "kind": "EXPLICIT",
+      "domain": "platform",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": null,
+      "permissionAction": null,
+      "guards": [
+        {
+          "kind": "any-permission",
+          "grants": [
+            {
+              "module": "procurement",
+              "action": "e"
+            },
+            {
+              "module": "receiving",
+              "action": "e"
+            }
+          ]
+        },
+        {
+          "kind": "staff-only"
+        },
+        {
+          "kind": "tenant-scoped"
+        },
+        {
+          "kind": "local-guard-helper",
+          "helper": "requirePartsDesk"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": true,
+      "contracts": [
+        "parts-flow.supplierReturnCreate"
+      ],
+      "capability": "CAP-PLATFORM",
+      "tests": [
+        "TS-SERVER-TESTS-PARTS-FLOW-GAPS-TEST-TS",
+        "TS-SERVER-TESTS-PARTS-FLOW-TEST-TS",
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-POST-PARTS-ISSUE",
+      "method": "POST",
+      "path": "/api/v1/parts/issue",
+      "source": "server/src/routes/parts-flow.ts",
+      "kind": "EXPLICIT",
+      "domain": "inventory",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "inventory",
+      "permissionAction": "e",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "inventory",
+          "action": "e"
+        },
+        {
+          "kind": "staff-only"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": true,
+      "contracts": [
+        "parts-flow.partsIssueBody"
+      ],
+      "capability": "CAP-INVENTORY",
+      "tests": [
+        "TS-APP-TESTS-PARTS-FLOW-SCREENS-TEST-TSX",
+        "TS-SERVER-TESTS-BILLING-GAPS-TEST-TS",
+        "TS-SERVER-TESTS-INSURANCE-GAPS-TEST-TS",
+        "TS-SERVER-TESTS-PARTS-FLOW-GAPS-TEST-TS",
+        "TS-SERVER-TESTS-PARTS-FLOW-TEST-TS",
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-POST-PARTS-LINES-ID-PICK",
+      "method": "POST",
+      "path": "/api/v1/parts/lines/:id/pick",
+      "source": "server/src/routes/parts-flow.ts",
+      "kind": "EXPLICIT",
+      "domain": "platform",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": null,
+      "permissionAction": null,
+      "guards": [
+        {
+          "kind": "any-permission",
+          "grants": [
+            {
+              "module": "procurement",
+              "action": "e"
+            },
+            {
+              "module": "receiving",
+              "action": "e"
+            }
+          ]
+        },
+        {
+          "kind": "staff-only"
+        },
+        {
+          "kind": "tenant-scoped"
+        },
+        {
+          "kind": "local-guard-helper",
+          "helper": "requirePartsDesk"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": true,
+      "contracts": [
+        "parts-flow.quotePickBody"
+      ],
+      "capability": "CAP-PLATFORM",
+      "tests": [
+        "TS-SERVER-TESTS-PARTS-FLOW-GAPS-TEST-TS",
+        "TS-SERVER-TESTS-PARTS-FLOW-TEST-TS",
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-POST-PARTS-LINES-ID-RETURN",
+      "method": "POST",
+      "path": "/api/v1/parts/lines/:id/return",
+      "source": "server/src/routes/parts-flow.ts",
+      "kind": "EXPLICIT",
+      "domain": "inventory",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "inventory",
+      "permissionAction": "e",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "inventory",
+          "action": "e"
+        },
+        {
+          "kind": "staff-only"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": true,
+      "contracts": [
+        "parts-flow.partsLineReturnBody"
+      ],
+      "capability": "CAP-INVENTORY",
+      "tests": [
+        "TS-SERVER-TESTS-BILLING-GAPS-TEST-TS",
+        "TS-SERVER-TESTS-PARTS-FLOW-GAPS-TEST-TS",
+        "TS-SERVER-TESTS-PARTS-FLOW-TEST-TS",
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-POST-PARTS-LINES-ID-RFQ",
+      "method": "POST",
+      "path": "/api/v1/parts/lines/:id/rfq",
+      "source": "server/src/routes/parts-flow.ts",
+      "kind": "EXPLICIT",
+      "domain": "platform",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": null,
+      "permissionAction": null,
+      "guards": [
+        {
+          "kind": "any-permission",
+          "grants": [
+            {
+              "module": "procurement",
+              "action": "e"
+            },
+            {
+              "module": "receiving",
+              "action": "e"
+            }
+          ]
+        },
+        {
+          "kind": "staff-only"
+        },
+        {
+          "kind": "tenant-scoped"
+        },
+        {
+          "kind": "local-guard-helper",
+          "helper": "requirePartsDesk"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": true,
+      "contracts": [
+        "parts-flow.rfqCreate"
+      ],
+      "capability": "CAP-PLATFORM",
+      "tests": [
+        "TS-SERVER-TESTS-PARTS-FLOW-GAPS-TEST-TS",
+        "TS-SERVER-TESTS-PARTS-FLOW-TEST-TS",
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-GET-PARTS-PURCHASE-ORDERS-ID-MATCH",
+      "method": "GET",
+      "path": "/api/v1/parts/purchase-orders/:id/match",
+      "source": "server/src/routes/parts-flow.ts",
+      "kind": "EXPLICIT",
+      "domain": "procurement",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "procurement",
+      "permissionAction": "v",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "procurement",
+          "action": "v"
+        },
+        {
+          "kind": "staff-only"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": false,
+      "contracts": [
+        "parts-flow.threeWayMatch"
+      ],
+      "capability": "CAP-PROCUREMENT",
+      "tests": [
+        "TS-SERVER-TESTS-PARTS-FLOW-GAPS-TEST-TS",
+        "TS-SERVER-TESTS-PARTS-FLOW-TEST-TS",
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-GET-PARTS-REQUESTS",
+      "method": "GET",
+      "path": "/api/v1/parts/requests",
+      "source": "server/src/routes/parts-flow.ts",
+      "kind": "EXPLICIT",
+      "domain": "procurement",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "procurement",
+      "permissionAction": "v",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "procurement",
+          "action": "v"
+        },
+        {
+          "kind": "staff-only"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": false,
+      "contracts": [],
+      "capability": "CAP-PROCUREMENT",
+      "tests": [
+        "TS-APP-TESTS-PARTS-FLOW-SCREENS-TEST-TSX",
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-POST-PARTS-REQUESTS",
+      "method": "POST",
+      "path": "/api/v1/parts/requests",
+      "source": "server/src/routes/parts-flow.ts",
+      "kind": "EXPLICIT",
+      "domain": "inventory",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "inventory",
+      "permissionAction": "e",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "inventory",
+          "action": "e"
+        },
+        {
+          "kind": "staff-only"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": true,
+      "contracts": [
+        "parts-flow.partsRequestCreate"
+      ],
+      "capability": "CAP-INVENTORY",
+      "tests": [
+        "TS-APP-TESTS-PARTS-FLOW-SCREENS-TEST-TSX",
+        "TS-SERVER-TESTS-BILLING-GAPS-TEST-TS",
+        "TS-SERVER-TESTS-INSURANCE-GAPS-TEST-TS",
+        "TS-SERVER-TESTS-PARTS-FLOW-GAPS-TEST-TS",
+        "TS-SERVER-TESTS-PARTS-FLOW-TEST-TS",
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-GET-PARTS-REQUESTS-ID",
+      "method": "GET",
+      "path": "/api/v1/parts/requests/:id",
+      "source": "server/src/routes/parts-flow.ts",
+      "kind": "EXPLICIT",
+      "domain": "procurement",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "procurement",
+      "permissionAction": "v",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "procurement",
+          "action": "v"
+        },
+        {
+          "kind": "staff-only"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": false,
+      "contracts": [],
+      "capability": "CAP-PROCUREMENT",
+      "tests": [
+        "TS-SERVER-TESTS-PARTS-CATALOG-TEST-TS",
+        "TS-SERVER-TESTS-PARTS-FLOW-GAPS-TEST-TS",
+        "TS-SERVER-TESTS-PARTS-FLOW-TEST-TS",
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-POST-PARTS-REQUESTS-ID-DECISION",
+      "method": "POST",
+      "path": "/api/v1/parts/requests/:id/decision",
+      "source": "server/src/routes/parts-flow.ts",
+      "kind": "EXPLICIT",
+      "domain": "estimates",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "estimates",
+      "permissionAction": "a",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "estimates",
+          "action": "a"
+        },
+        {
+          "kind": "permission",
+          "module": "(persona: CUSTOMER)",
+          "action": "e",
+          "via": "requirePersona"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": true,
+      "contracts": [
+        "parts-flow.partsCustomerDecisionBody",
+        "parts-flow.partsCustomerOffer"
+      ],
+      "capability": "CAP-WORKSHOP",
+      "tests": [
+        "TS-SERVER-TESTS-BILLING-GAPS-TEST-TS",
+        "TS-SERVER-TESTS-INSURANCE-GAPS-TEST-TS",
+        "TS-SERVER-TESTS-PARTS-FLOW-GAPS-TEST-TS",
+        "TS-SERVER-TESTS-PARTS-FLOW-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-GET-PARTS-REQUESTS-ID-OFFER",
+      "method": "GET",
+      "path": "/api/v1/parts/requests/:id/offer",
+      "source": "server/src/routes/parts-flow.ts",
+      "kind": "EXPLICIT",
+      "domain": "estimates",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "estimates",
+      "permissionAction": "v",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "estimates",
+          "action": "v"
+        },
+        {
+          "kind": "permission",
+          "module": "(persona: CUSTOMER)",
+          "action": "v",
+          "via": "requirePersona"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": true,
+      "contracts": [
+        "parts-flow.partsCustomerOffer"
+      ],
+      "capability": "CAP-WORKSHOP",
+      "tests": [
+        "TS-SERVER-TESTS-PARTS-FLOW-GAPS-TEST-TS",
+        "TS-SERVER-TESTS-PARTS-FLOW-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-POST-PARTS-REQUESTS-ID-PURCHASE-ORDERS",
+      "method": "POST",
+      "path": "/api/v1/parts/requests/:id/purchase-orders",
+      "source": "server/src/routes/parts-flow.ts",
+      "kind": "EXPLICIT",
+      "domain": "procurement",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "procurement",
+      "permissionAction": "c",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "procurement",
+          "action": "c"
+        },
+        {
+          "kind": "staff-only"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": false,
+      "contracts": [],
+      "capability": "CAP-PROCUREMENT",
+      "tests": [
+        "TS-SERVER-TESTS-PARTS-FLOW-GAPS-TEST-TS",
+        "TS-SERVER-TESTS-PARTS-FLOW-TEST-TS",
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-POST-PARTS-REQUESTS-ID-SEND",
+      "method": "POST",
+      "path": "/api/v1/parts/requests/:id/send",
+      "source": "server/src/routes/parts-flow.ts",
+      "kind": "EXPLICIT",
+      "domain": "platform",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": null,
+      "permissionAction": null,
+      "guards": [
+        {
+          "kind": "any-permission",
+          "grants": [
+            {
+              "module": "procurement",
+              "action": "e"
+            },
+            {
+              "module": "receiving",
+              "action": "e"
+            }
+          ]
+        },
+        {
+          "kind": "staff-only"
+        },
+        {
+          "kind": "tenant-scoped"
+        },
+        {
+          "kind": "local-guard-helper",
+          "helper": "requirePartsDesk"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": false,
+      "contracts": [],
+      "capability": "CAP-PLATFORM",
+      "tests": [
+        "TS-SERVER-TESTS-BILLING-GAPS-TEST-TS",
+        "TS-SERVER-TESTS-INSURANCE-GAPS-TEST-TS",
+        "TS-SERVER-TESTS-PARTS-FLOW-GAPS-TEST-TS",
+        "TS-SERVER-TESTS-PARTS-FLOW-TEST-TS",
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-POST-PARTS-RFQS-ID-QUOTES",
+      "method": "POST",
+      "path": "/api/v1/parts/rfqs/:id/quotes",
+      "source": "server/src/routes/parts-flow.ts",
+      "kind": "EXPLICIT",
+      "domain": "platform",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": null,
+      "permissionAction": null,
+      "guards": [
+        {
+          "kind": "any-permission",
+          "grants": [
+            {
+              "module": "procurement",
+              "action": "e"
+            },
+            {
+              "module": "receiving",
+              "action": "e"
+            }
+          ]
+        },
+        {
+          "kind": "staff-only"
+        },
+        {
+          "kind": "tenant-scoped"
+        },
+        {
+          "kind": "local-guard-helper",
+          "helper": "requirePartsDesk"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": true,
+      "contracts": [
+        "parts-flow.supplierQuoteInput"
+      ],
+      "capability": "CAP-PLATFORM",
+      "tests": [
+        "TS-SERVER-TESTS-PARTS-FLOW-GAPS-TEST-TS",
+        "TS-SERVER-TESTS-PARTS-FLOW-TEST-TS",
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-POST-PARTS-SUPPLIER-BILLS-ID-LINES",
+      "method": "POST",
+      "path": "/api/v1/parts/supplier-bills/:id/lines",
+      "source": "server/src/routes/parts-flow.ts",
+      "kind": "EXPLICIT",
+      "domain": "accounting",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "accounting",
+      "permissionAction": "e",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "accounting",
+          "action": "e"
+        },
+        {
+          "kind": "staff-only"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": true,
+      "contracts": [
+        "parts-flow.supplierInvoiceLinesBody"
+      ],
+      "capability": "CAP-ACCOUNTING",
+      "tests": [
+        "TS-SERVER-TESTS-PARTS-FLOW-GAPS-TEST-TS",
+        "TS-SERVER-TESTS-PARTS-FLOW-TEST-TS",
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS"
       ]
     },
     {
@@ -51382,6 +53865,72 @@
       ]
     },
     {
+      "id": "API-GET-PORTAL-CUSTOMER-CLAIMS-ID",
+      "method": "GET",
+      "path": "/api/v1/portal/customer/claims/:id",
+      "source": "server/src/routes/insurance-flow.ts",
+      "kind": "EXPLICIT",
+      "domain": "platform",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "(persona: CUSTOMER)",
+      "permissionAction": "v",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "(persona: CUSTOMER)",
+          "action": "v",
+          "via": "requirePersona"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": false,
+      "contracts": [],
+      "capability": "CAP-PLATFORM",
+      "tests": [
+        "TS-SERVER-TESTS-INSURANCE-FLOW-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-POST-PORTAL-CUSTOMER-CLAIMS-ID-PAY-DEDUCTIBLE",
+      "method": "POST",
+      "path": "/api/v1/portal/customer/claims/:id/pay-deductible",
+      "source": "server/src/routes/insurance-flow.ts",
+      "kind": "EXPLICIT",
+      "domain": "platform",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "(persona: CUSTOMER)",
+      "permissionAction": "x",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "(persona: CUSTOMER)",
+          "action": "x",
+          "via": "requirePersona"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": true,
+      "contracts": [
+        "insurance-flow.deductiblePayBody"
+      ],
+      "capability": "CAP-PLATFORM",
+      "tests": [
+        "TS-SERVER-TESTS-INSURANCE-FLOW-TEST-TS"
+      ]
+    },
+    {
       "id": "API-GET-PORTAL-CUSTOMER-JOB-CARDS-ID-GATE-PASS",
       "method": "GET",
       "path": "/api/v1/portal/customer/job-cards/:id/gate-pass",
@@ -51697,6 +54246,99 @@
       ]
     },
     {
+      "id": "API-GET-PORTAL-FLEET-APPROVALS",
+      "method": "GET",
+      "path": "/api/v1/portal/fleet/approvals",
+      "source": "server/src/routes/fleet-flow.ts",
+      "kind": "EXPLICIT",
+      "domain": "platform",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": null,
+      "permissionAction": null,
+      "guards": [
+        {
+          "kind": "tenant-scoped"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": true,
+      "contracts": [
+        "fleet-flow.fleetApprovalKind"
+      ],
+      "capability": "CAP-PLATFORM",
+      "tests": [
+        "TS-SERVER-TESTS-FLEET-FLOW-TEST-TS",
+        "TS-SERVER-TESTS-FLEET-GAPS-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-GET-PORTAL-FLEET-APPROVALS-VERSIONID",
+      "method": "GET",
+      "path": "/api/v1/portal/fleet/approvals/:versionId",
+      "source": "server/src/routes/fleet-flow.ts",
+      "kind": "EXPLICIT",
+      "domain": "platform",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": null,
+      "permissionAction": null,
+      "guards": [
+        {
+          "kind": "tenant-scoped"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": false,
+      "contracts": [],
+      "capability": "CAP-PLATFORM",
+      "tests": [
+        "TS-SERVER-TESTS-FLEET-FLOW-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-POST-PORTAL-FLEET-APPROVALS-VERSIONID-DECISION",
+      "method": "POST",
+      "path": "/api/v1/portal/fleet/approvals/:versionId/decision",
+      "source": "server/src/routes/fleet-flow.ts",
+      "kind": "EXPLICIT",
+      "domain": "platform",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": null,
+      "permissionAction": null,
+      "guards": [
+        {
+          "kind": "tenant-scoped"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": true,
+      "contracts": [
+        "fleet-flow.fleetApprovalDecision"
+      ],
+      "capability": "CAP-PLATFORM",
+      "tests": [
+        "TS-SERVER-TESTS-FLEET-FLOW-TEST-TS",
+        "TS-SERVER-TESTS-FLEET-GAPS-TEST-TS"
+      ]
+    },
+    {
       "id": "API-POST-PORTAL-FLEET-ESTIMATES-ID-DECISION",
       "method": "POST",
       "path": "/api/v1/portal/fleet/estimates/:id/decision",
@@ -51729,11 +54371,102 @@
         "fleet-portal.FleetPortalDecisionResult",
         "fleet-portal.fleetBudgetOf",
         "fleet-portal.fleetPortalDecisionBody",
-        "fleet.FleetRow"
+        "fleet.FleetRow",
+        "job-core.approval"
       ],
       "capability": "CAP-PLATFORM",
       "tests": [
         "TS-SERVER-TESTS-FLEET-PORTAL-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-GET-PORTAL-FLEET-GARAGES",
+      "method": "GET",
+      "path": "/api/v1/portal/fleet/garages",
+      "source": "server/src/routes/fleet-flow.ts",
+      "kind": "EXPLICIT",
+      "domain": "platform",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": null,
+      "permissionAction": null,
+      "guards": [
+        {
+          "kind": "tenant-scoped"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": false,
+      "contracts": [],
+      "capability": "CAP-PLATFORM",
+      "tests": [
+        "TS-SERVER-TESTS-FLEET-FLOW-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-GET-PORTAL-FLEET-HOME",
+      "method": "GET",
+      "path": "/api/v1/portal/fleet/home",
+      "source": "server/src/routes/fleet-flow.ts",
+      "kind": "EXPLICIT",
+      "domain": "platform",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": null,
+      "permissionAction": null,
+      "guards": [
+        {
+          "kind": "tenant-scoped"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": false,
+      "contracts": [],
+      "capability": "CAP-PLATFORM",
+      "tests": [
+        "TS-SERVER-TESTS-FLEET-FLOW-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-POST-PORTAL-FLEET-INVOICES-ID-DISPUTES",
+      "method": "POST",
+      "path": "/api/v1/portal/fleet/invoices/:id/disputes",
+      "source": "server/src/routes/fleet-flow.ts",
+      "kind": "EXPLICIT",
+      "domain": "platform",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": null,
+      "permissionAction": null,
+      "guards": [
+        {
+          "kind": "tenant-scoped"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": true,
+      "contracts": [
+        "fleet-flow.fleetDisputeCreate"
+      ],
+      "capability": "CAP-PLATFORM",
+      "tests": [
+        "TS-SERVER-TESTS-FLEET-FLOW-TEST-TS",
+        "TS-SERVER-TESTS-FLEET-GAPS-TEST-TS"
       ]
     },
     {
@@ -51774,6 +54507,466 @@
       "capability": "CAP-PLATFORM",
       "tests": [
         "TS-SERVER-TESTS-FLEET-PORTAL-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-POST-PORTAL-FLEET-PAYMENTS",
+      "method": "POST",
+      "path": "/api/v1/portal/fleet/payments",
+      "source": "server/src/routes/fleet-flow.ts",
+      "kind": "EXPLICIT",
+      "domain": "platform",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": null,
+      "permissionAction": null,
+      "guards": [
+        {
+          "kind": "tenant-scoped"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": true,
+      "contracts": [
+        "fleet-flow.fleetPaymentNoticeCreate"
+      ],
+      "capability": "CAP-PLATFORM",
+      "tests": [
+        "TS-SERVER-TESTS-FLEET-FLOW-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-PUT-PORTAL-FLEET-PICKUP-CODE",
+      "method": "PUT",
+      "path": "/api/v1/portal/fleet/pickup-code",
+      "source": "server/src/routes/fleet-flow.ts",
+      "kind": "EXPLICIT",
+      "domain": "platform",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": null,
+      "permissionAction": null,
+      "guards": [
+        {
+          "kind": "tenant-scoped"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": true,
+      "contracts": [
+        "fleet-flow.fleetPickupCodeSet"
+      ],
+      "capability": "CAP-PLATFORM",
+      "tests": [
+        "TS-SERVER-TESTS-FLEET-FLOW-TEST-TS",
+        "TS-SERVER-TESTS-FLEET-GAPS-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-GET-PORTAL-FLEET-SERVICE-REQUESTS",
+      "method": "GET",
+      "path": "/api/v1/portal/fleet/service-requests",
+      "source": "server/src/routes/fleet-flow.ts",
+      "kind": "EXPLICIT",
+      "domain": "platform",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": null,
+      "permissionAction": null,
+      "guards": [
+        {
+          "kind": "tenant-scoped"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": true,
+      "contracts": [
+        "fleet-flow.fleetServiceRequestStatus"
+      ],
+      "capability": "CAP-PLATFORM",
+      "tests": [
+        "TS-SERVER-TESTS-FLEET-FLOW-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-POST-PORTAL-FLEET-SERVICE-REQUESTS",
+      "method": "POST",
+      "path": "/api/v1/portal/fleet/service-requests",
+      "source": "server/src/routes/fleet-flow.ts",
+      "kind": "EXPLICIT",
+      "domain": "platform",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": null,
+      "permissionAction": null,
+      "guards": [
+        {
+          "kind": "tenant-scoped"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": true,
+      "contracts": [
+        "fleet-flow.fleetServiceRequestCreate"
+      ],
+      "capability": "CAP-PLATFORM",
+      "tests": [
+        "TS-SERVER-TESTS-FLEET-FLOW-TEST-TS",
+        "TS-SERVER-TESTS-FLEET-GAPS-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-POST-PORTAL-FLEET-SERVICE-REQUESTS-ID-CANCEL",
+      "method": "POST",
+      "path": "/api/v1/portal/fleet/service-requests/:id/cancel",
+      "source": "server/src/routes/fleet-flow.ts",
+      "kind": "EXPLICIT",
+      "domain": "platform",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": null,
+      "permissionAction": null,
+      "guards": [
+        {
+          "kind": "tenant-scoped"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": true,
+      "contracts": [
+        "fleet-flow.fleetServiceRequestCancel"
+      ],
+      "capability": "CAP-PLATFORM",
+      "tests": [
+        "TS-SERVER-TESTS-FLEET-FLOW-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-GET-PORTAL-FLEET-SETTINGS",
+      "method": "GET",
+      "path": "/api/v1/portal/fleet/settings",
+      "source": "server/src/routes/fleet-flow.ts",
+      "kind": "EXPLICIT",
+      "domain": "platform",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": null,
+      "permissionAction": null,
+      "guards": [
+        {
+          "kind": "tenant-scoped"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": false,
+      "contracts": [],
+      "capability": "CAP-PLATFORM",
+      "tests": [
+        "TS-SERVER-TESTS-FLEET-FLOW-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-PUT-PORTAL-FLEET-SETTINGS",
+      "method": "PUT",
+      "path": "/api/v1/portal/fleet/settings",
+      "source": "server/src/routes/fleet-flow.ts",
+      "kind": "EXPLICIT",
+      "domain": "platform",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": null,
+      "permissionAction": null,
+      "guards": [
+        {
+          "kind": "tenant-scoped"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": true,
+      "contracts": [
+        "fleet-flow.fleetPortalTerms"
+      ],
+      "capability": "CAP-PLATFORM",
+      "tests": [
+        "TS-SERVER-TESTS-FLEET-FLOW-TEST-TS",
+        "TS-SERVER-TESTS-FLEET-GAPS-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-GET-PORTAL-FLEET-STATEMENTS",
+      "method": "GET",
+      "path": "/api/v1/portal/fleet/statements",
+      "source": "server/src/routes/fleet-flow.ts",
+      "kind": "EXPLICIT",
+      "domain": "platform",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": null,
+      "permissionAction": null,
+      "guards": [
+        {
+          "kind": "tenant-scoped"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": false,
+      "contracts": [],
+      "capability": "CAP-PLATFORM",
+      "tests": [
+        "TS-SERVER-TESTS-FLEET-FLOW-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-GET-PORTAL-FLEET-STATEMENTS-ID",
+      "method": "GET",
+      "path": "/api/v1/portal/fleet/statements/:id",
+      "source": "server/src/routes/fleet-flow.ts",
+      "kind": "EXPLICIT",
+      "domain": "platform",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": null,
+      "permissionAction": null,
+      "guards": [
+        {
+          "kind": "tenant-scoped"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": false,
+      "contracts": [],
+      "capability": "CAP-PLATFORM",
+      "tests": [
+        "TS-SERVER-TESTS-FLEET-FLOW-TEST-TS",
+        "TS-SERVER-TESTS-FLEET-GAPS-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-GET-PORTAL-FLEET-VEHICLES",
+      "method": "GET",
+      "path": "/api/v1/portal/fleet/vehicles",
+      "source": "server/src/routes/fleet-flow.ts",
+      "kind": "EXPLICIT",
+      "domain": "platform",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": null,
+      "permissionAction": null,
+      "guards": [
+        {
+          "kind": "tenant-scoped"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": false,
+      "contracts": [],
+      "capability": "CAP-PLATFORM",
+      "tests": [
+        "TS-SERVER-TESTS-FLEET-FLOW-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-POST-PORTAL-FLEET-WALK-INS-JOBCARDID-DECISION",
+      "method": "POST",
+      "path": "/api/v1/portal/fleet/walk-ins/:jobCardId/decision",
+      "source": "server/src/routes/fleet-flow.ts",
+      "kind": "EXPLICIT",
+      "domain": "platform",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": null,
+      "permissionAction": null,
+      "guards": [
+        {
+          "kind": "tenant-scoped"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": true,
+      "contracts": [
+        "fleet-flow.fleetWalkInDecision"
+      ],
+      "capability": "CAP-PLATFORM",
+      "tests": [
+        "TS-SERVER-TESTS-FLEET-FLOW-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-GET-PORTAL-INSURER-CLAIMS",
+      "method": "GET",
+      "path": "/api/v1/portal/insurer/claims",
+      "source": "server/src/routes/insurance-flow.ts",
+      "kind": "EXPLICIT",
+      "domain": "platform",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": null,
+      "permissionAction": null,
+      "guards": [
+        {
+          "kind": "tenant-scoped"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": true,
+      "contracts": [
+        "insurance-flow.insurerQueueFilter"
+      ],
+      "capability": "CAP-PLATFORM",
+      "tests": [
+        "TS-SERVER-TESTS-INSURANCE-FLOW-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-GET-PORTAL-INSURER-CLAIMS-ID",
+      "method": "GET",
+      "path": "/api/v1/portal/insurer/claims/:id",
+      "source": "server/src/routes/insurance-flow.ts",
+      "kind": "EXPLICIT",
+      "domain": "platform",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": null,
+      "permissionAction": null,
+      "guards": [
+        {
+          "kind": "tenant-scoped"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": false,
+      "contracts": [],
+      "capability": "CAP-PLATFORM",
+      "tests": [
+        "TS-SERVER-TESTS-INSURANCE-FLOW-TEST-TS",
+        "TS-SERVER-TESTS-INSURANCE-GAPS-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-POST-PORTAL-INSURER-CLAIMS-ID-DECISION",
+      "method": "POST",
+      "path": "/api/v1/portal/insurer/claims/:id/decision",
+      "source": "server/src/routes/insurance-flow.ts",
+      "kind": "EXPLICIT",
+      "domain": "platform",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": null,
+      "permissionAction": null,
+      "guards": [
+        {
+          "kind": "tenant-scoped"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": true,
+      "contracts": [
+        "insurance-flow.insurerDecision"
+      ],
+      "capability": "CAP-PLATFORM",
+      "tests": [
+        "TS-SERVER-TESTS-INSURANCE-FLOW-TEST-TS",
+        "TS-SERVER-TESTS-INSURANCE-GAPS-TEST-TS",
+        "TS-SERVER-TESTS-PARTS-FLOW-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-GET-PORTAL-INSURER-CLAIMS-ID-PHOTOS-MEDIAID",
+      "method": "GET",
+      "path": "/api/v1/portal/insurer/claims/:id/photos/:mediaId",
+      "source": "server/src/routes/insurance-flow.ts",
+      "kind": "EXPLICIT",
+      "domain": "platform",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": null,
+      "permissionAction": null,
+      "guards": [
+        {
+          "kind": "tenant-scoped"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": false,
+      "contracts": [],
+      "capability": "CAP-PLATFORM",
+      "tests": [
+        "TS-SERVER-TESTS-INSURANCE-FLOW-TEST-TS"
       ]
     },
     {
@@ -52350,6 +55543,7 @@
       "transactional": false,
       "validates": true,
       "contracts": [
+        "job-core.approval",
         "procurement.PurchaseOrderRow",
         "procurement.purchaseOrderApproveBody"
       ],
@@ -52358,6 +55552,8 @@
         "TS-SERVER-TESTS-JOURNAL-ITEMS-TEST-TS",
         "TS-SERVER-TESTS-LEDGER-WORKSHOP-DAY-TEST-TS",
         "TS-SERVER-TESTS-MOVES-AND-ITEMS-TEST-TS",
+        "TS-SERVER-TESTS-PARTS-FLOW-GAPS-TEST-TS",
+        "TS-SERVER-TESTS-PARTS-FLOW-TEST-TS",
         "TS-SERVER-TESTS-PAYMENT-TERMS-TEST-TS",
         "TS-SERVER-TESTS-POSTING-ROLES-TEST-TS",
         "TS-SERVER-TESTS-PROCUREMENT-INVENTORY-CHAIN-TEST-TS",
@@ -52434,6 +55630,8 @@
       "tests": [
         "TS-SERVER-TESTS-JOURNAL-ITEMS-TEST-TS",
         "TS-SERVER-TESTS-MOVES-AND-ITEMS-TEST-TS",
+        "TS-SERVER-TESTS-PARTS-FLOW-GAPS-TEST-TS",
+        "TS-SERVER-TESTS-PARTS-FLOW-TEST-TS",
         "TS-SERVER-TESTS-PAYMENT-TERMS-TEST-TS",
         "TS-SERVER-TESTS-POSTING-ROLES-TEST-TS",
         "TS-SERVER-TESTS-PROCUREMENT-INVENTORY-CHAIN-TEST-TS",
@@ -52484,6 +55682,8 @@
       "transactional": false,
       "validates": true,
       "contracts": [
+        "parts-flow.GoodsReceipt",
+        "parts-flow.goodsReceipt",
         "procurement.PurchaseOrderReceiveBody",
         "procurement.PurchaseOrderRow",
         "procurement.purchaseOrderReceiveBody"
@@ -52494,6 +55694,8 @@
         "TS-SERVER-TESTS-LEDGER-POSTING-TEST-TS",
         "TS-SERVER-TESTS-LEDGER-WORKSHOP-DAY-TEST-TS",
         "TS-SERVER-TESTS-MOVES-AND-ITEMS-TEST-TS",
+        "TS-SERVER-TESTS-PARTS-FLOW-GAPS-TEST-TS",
+        "TS-SERVER-TESTS-PARTS-FLOW-TEST-TS",
         "TS-SERVER-TESTS-PAYMENT-TERMS-TEST-TS",
         "TS-SERVER-TESTS-POSTING-ROLES-TEST-TS",
         "TS-SERVER-TESTS-PROCUREMENT-INVENTORY-CHAIN-TEST-TS",
@@ -52983,6 +56185,7 @@
       "transactional": false,
       "validates": true,
       "contracts": [
+        "job-core.approval",
         "procurement.RequisitionRow",
         "procurement.requisitionApproveBody",
         "workflow.workflowStep"
@@ -53765,7 +56968,8 @@
       "validates": true,
       "contracts": [
         "customer-note.customerNote",
-        "inspection.InspectionMeasurement"
+        "inspection.InspectionMeasurement",
+        "job-core.approval"
       ],
       "capability": "CAP-PLATFORM",
       "tests": [
@@ -53808,7 +57012,9 @@
       "audited": false,
       "transactional": true,
       "validates": true,
-      "contracts": [],
+      "contracts": [
+        "job-core.approval"
+      ],
       "capability": "CAP-PLATFORM",
       "tests": [
         "TS-SERVER-TESTS-PUBLIC-ESTIMATE-FINDINGS-TEST-TS"
@@ -53871,7 +57077,8 @@
       "transactional": true,
       "validates": true,
       "contracts": [
-        "approval.approvalLinkOtpRequest"
+        "approval.approvalLinkOtpRequest",
+        "job-core.approval"
       ],
       "capability": "CAP-PLATFORM",
       "tests": [
@@ -53914,7 +57121,9 @@
         "approval.signatureSvgPath",
         "customer-signature.customerSignatureChannel",
         "estimate.EstimateRow",
-        "estimate.estimateStatus"
+        "estimate.estimateStatus",
+        "job-core.approval",
+        "job-core.estimateVersion"
       ],
       "capability": "CAP-PLATFORM",
       "tests": [
@@ -53951,7 +57160,9 @@
       "audited": false,
       "transactional": true,
       "validates": true,
-      "contracts": [],
+      "contracts": [
+        "job-core.approval"
+      ],
       "capability": "CAP-PLATFORM",
       "tests": [
         "TS-SERVER-TESTS-APPROVAL-BY-TEXT-FLOW-TEST-TS",
@@ -56433,7 +59644,8 @@
       "contracts": [],
       "capability": "CAP-ACCOUNTING",
       "tests": [
-        "TS-SERVER-TESTS-COLLECTION-HISTORY-TEST-TS"
+        "TS-SERVER-TESTS-COLLECTION-HISTORY-TEST-TS",
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS"
       ]
     },
     {
@@ -56578,7 +59790,8 @@
       "contracts": [],
       "capability": "CAP-ACCOUNTING",
       "tests": [
-        "TS-SERVER-TESTS-COLLECTION-HISTORY-TEST-TS"
+        "TS-SERVER-TESTS-COLLECTION-HISTORY-TEST-TS",
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS"
       ]
     },
     {
@@ -56721,6 +59934,7 @@
       "contracts": [],
       "capability": "CAP-ACCOUNTING",
       "tests": [
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS",
         "TS-SERVER-TESTS-REPAIR-CASE-EVIDENCE-TEST-TS"
       ]
     },
@@ -56752,7 +59966,8 @@
       "contracts": [],
       "capability": "CAP-ACCOUNTING",
       "tests": [
-        "TS-SERVER-TESTS-COLLECTION-HISTORY-TEST-TS"
+        "TS-SERVER-TESTS-COLLECTION-HISTORY-TEST-TS",
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS"
       ]
     },
     {
@@ -56842,6 +60057,7 @@
       "audited": false,
       "capability": "CAP-ACCOUNTING",
       "tests": [
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS",
         "TS-SERVER-TESTS-REPAIR-CASE-EVIDENCE-TEST-TS",
         "TS-SERVER-TESTS-REPAIR-CASES-TEST-TS"
       ]
@@ -56879,6 +60095,7 @@
       "capability": "CAP-ACCOUNTING",
       "tests": [
         "TS-SERVER-TESTS-ESTIMATE-APPROVAL-JOURNEY-TEST-TS",
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS",
         "TS-SERVER-TESTS-REGISTERED-SMS-ROUTES-TEST-TS",
         "TS-SERVER-TESTS-REPAIR-CASE-EVIDENCE-TEST-TS",
         "TS-SERVER-TESTS-REPAIR-CASES-TEST-TS"
@@ -56934,6 +60151,7 @@
       "audited": false,
       "capability": "CAP-ACCOUNTING",
       "tests": [
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS",
         "TS-SERVER-TESTS-REGISTERED-SMS-ROUTES-TEST-TS",
         "TS-SERVER-TESTS-REPAIR-CASE-EVIDENCE-TEST-TS"
       ]
@@ -56974,6 +60192,7 @@
       ],
       "capability": "CAP-ACCOUNTING",
       "tests": [
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS",
         "TS-SERVER-TESTS-REPAIR-CASES-TEST-TS"
       ]
     },
@@ -57007,6 +60226,7 @@
       ],
       "capability": "CAP-ACCOUNTING",
       "tests": [
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS",
         "TS-SERVER-TESTS-REPAIR-CASES-TEST-TS"
       ]
     },
@@ -57042,6 +60262,7 @@
       "capability": "CAP-ACCOUNTING",
       "tests": [
         "TS-SERVER-TESTS-ESTIMATE-APPROVAL-JOURNEY-TEST-TS",
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS",
         "TS-SERVER-TESTS-REPAIR-CASE-EVIDENCE-TEST-TS",
         "TS-SERVER-TESTS-REPAIR-CASES-TEST-TS"
       ]
@@ -57076,6 +60297,7 @@
       ],
       "capability": "CAP-ACCOUNTING",
       "tests": [
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS",
         "TS-SERVER-TESTS-REPAIR-CASE-EVIDENCE-TEST-TS",
         "TS-SERVER-TESTS-REPAIR-CASES-TEST-TS"
       ]
@@ -57109,6 +60331,7 @@
       "capability": "CAP-ACCOUNTING",
       "tests": [
         "TS-SERVER-TESTS-ESTIMATE-APPROVAL-JOURNEY-TEST-TS",
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS",
         "TS-SERVER-TESTS-REPAIR-CASE-EVIDENCE-TEST-TS"
       ]
     },
@@ -57142,6 +60365,7 @@
       ],
       "capability": "CAP-ACCOUNTING",
       "tests": [
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS",
         "TS-SERVER-TESTS-REPAIR-CASE-EVIDENCE-TEST-TS"
       ]
     },
@@ -57175,6 +60399,7 @@
       ],
       "capability": "CAP-ACCOUNTING",
       "tests": [
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS",
         "TS-SERVER-TESTS-REPAIR-CASES-TEST-TS"
       ]
     },
@@ -57212,6 +60437,7 @@
       "transactional": false,
       "validates": true,
       "contracts": [
+        "job-core.approval",
         "repair-case.RepairCaseDecisionBody",
         "repair-case.repairCaseDecisionBody"
       ],
@@ -57249,6 +60475,7 @@
       "contracts": [],
       "capability": "CAP-ACCOUNTING",
       "tests": [
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS",
         "TS-SERVER-TESTS-REPAIR-CASE-EVIDENCE-TEST-TS",
         "TS-SERVER-TESTS-REPAIR-CASES-TEST-TS"
       ]
@@ -57283,7 +60510,8 @@
       ],
       "capability": "CAP-ACCOUNTING",
       "tests": [
-        "TS-SERVER-TESTS-COLLECTION-HISTORY-TEST-TS"
+        "TS-SERVER-TESTS-COLLECTION-HISTORY-TEST-TS",
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS"
       ]
     },
     {
@@ -57317,6 +60545,7 @@
       ],
       "capability": "CAP-ACCOUNTING",
       "tests": [
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS",
         "TS-SERVER-TESTS-REPAIR-CASE-EVIDENCE-TEST-TS",
         "TS-SERVER-TESTS-REPAIR-CASES-TEST-TS"
       ]
@@ -57354,6 +60583,7 @@
       ],
       "capability": "CAP-ACCOUNTING",
       "tests": [
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS",
         "TS-SERVER-TESTS-REPAIR-CASES-TEST-TS"
       ]
     },
@@ -57387,6 +60617,7 @@
       ],
       "capability": "CAP-ACCOUNTING",
       "tests": [
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS",
         "TS-SERVER-TESTS-REPAIR-CASES-TEST-TS"
       ]
     },
@@ -57396,15 +60627,15 @@
       "path": "/api/v1/repair-cases/:id/payments",
       "source": "server/src/routes/repair-cases.ts",
       "kind": "EXPLICIT",
-      "domain": "insurance",
+      "domain": "payments",
       "purpose": null,
       "authentication": "Bearer access token (required)",
-      "permissionModule": "insurance",
+      "permissionModule": "payments",
       "permissionAction": "e",
       "guards": [
         {
           "kind": "permission",
-          "module": "insurance",
+          "module": "payments",
           "action": "e"
         }
       ],
@@ -57418,8 +60649,10 @@
       "contracts": [
         "repair-case.repairCasePaymentBody"
       ],
-      "capability": "CAP-ACCOUNTING",
+      "capability": "CAP-BILLING",
       "tests": [
+        "TS-SERVER-TESTS-INSURANCE-FLOW-TEST-TS",
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS",
         "TS-SERVER-TESTS-REPAIR-CASES-TEST-TS"
       ]
     },
@@ -57453,6 +60686,7 @@
       ],
       "capability": "CAP-ACCOUNTING",
       "tests": [
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS",
         "TS-SERVER-TESTS-REPAIR-CASE-EVIDENCE-TEST-TS"
       ]
     },
@@ -57484,6 +60718,7 @@
       "contracts": [],
       "capability": "CAP-ACCOUNTING",
       "tests": [
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS",
         "TS-SERVER-TESTS-REPAIR-CASE-EVIDENCE-TEST-TS"
       ]
     },
@@ -57517,6 +60752,7 @@
       ],
       "capability": "CAP-ACCOUNTING",
       "tests": [
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS",
         "TS-SERVER-TESTS-REPAIR-CASE-EVIDENCE-TEST-TS",
         "TS-SERVER-TESTS-REPAIR-CASES-TEST-TS"
       ]
@@ -57549,6 +60785,7 @@
       "contracts": [],
       "capability": "CAP-ACCOUNTING",
       "tests": [
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS",
         "TS-SERVER-TESTS-REPAIR-CASE-EVIDENCE-TEST-TS"
       ]
     },
@@ -57580,6 +60817,7 @@
       "contracts": [],
       "capability": "CAP-ACCOUNTING",
       "tests": [
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS",
         "TS-SERVER-TESTS-REPAIR-CASE-EVIDENCE-TEST-TS",
         "TS-SERVER-TESTS-REPAIR-CASES-TEST-TS"
       ]
@@ -57614,6 +60852,7 @@
       ],
       "capability": "CAP-ACCOUNTING",
       "tests": [
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS",
         "TS-SERVER-TESTS-REPAIR-CASE-EVIDENCE-TEST-TS",
         "TS-SERVER-TESTS-REPAIR-CASES-TEST-TS"
       ]
@@ -57648,6 +60887,7 @@
       ],
       "capability": "CAP-ACCOUNTING",
       "tests": [
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS",
         "TS-SERVER-TESTS-REPAIR-CASES-TEST-TS"
       ]
     },
@@ -57679,6 +60919,7 @@
       "contracts": [],
       "capability": "CAP-ACCOUNTING",
       "tests": [
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS",
         "TS-SERVER-TESTS-REPAIR-CASE-EVIDENCE-TEST-TS",
         "TS-SERVER-TESTS-REPAIR-CASES-TEST-TS"
       ]
@@ -57709,11 +60950,13 @@
       "transactional": false,
       "validates": true,
       "contracts": [
+        "fleet-flow.idLast4",
         "repair-case.repairCaseVerifyHolderBody"
       ],
       "capability": "CAP-ACCOUNTING",
       "tests": [
         "TS-SERVER-TESTS-ESTIMATE-APPROVAL-JOURNEY-TEST-TS",
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS",
         "TS-SERVER-TESTS-REPAIR-CASE-EVIDENCE-TEST-TS",
         "TS-SERVER-TESTS-REPAIR-CASES-TEST-TS"
       ]
@@ -57748,6 +60991,7 @@
       ],
       "capability": "CAP-ACCOUNTING",
       "tests": [
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS",
         "TS-SERVER-TESTS-REPAIR-CASES-TEST-TS"
       ]
     },
@@ -57784,6 +61028,7 @@
       ],
       "capability": "CAP-ACCOUNTING",
       "tests": [
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS",
         "TS-SERVER-TESTS-REPAIR-CASES-TEST-TS"
       ]
     },
@@ -57837,6 +61082,7 @@
       "audited": true,
       "capability": "CAP-ACCOUNTING",
       "tests": [
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS",
         "TS-SERVER-TESTS-REGISTERED-SMS-ROUTES-TEST-TS",
         "TS-SERVER-TESTS-REPAIR-CASE-EVIDENCE-TEST-TS"
       ]
@@ -63412,6 +66658,7 @@
       "transactional": false,
       "validates": true,
       "contracts": [
+        "job-core.approval",
         "time-clock.timeClockLocationApproval"
       ],
       "capability": "CAP-HR",
@@ -67650,6 +70897,7 @@
       ],
       "capability": "CAP-VEHICLES",
       "tests": [
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS",
         "TS-SERVER-TESTS-VEHICLE-COST-REPORT-TEST-TS"
       ]
     },
@@ -67686,6 +70934,7 @@
       ],
       "capability": "CAP-VEHICLES",
       "tests": [
+        "TS-SERVER-TESTS-PORTAL-ROLES-REFUSED-TEST-TS",
         "TS-SERVER-TESTS-VEHICLE-COST-REPORT-TEST-TS"
       ]
     },
@@ -72509,6 +75758,7 @@
       "transactional": false,
       "validates": false,
       "contracts": [
+        "job-core.approval",
         "jobCard.JobStage",
         "workshop-floor.BlockedWorkItem",
         "workshop-floor.JobHoldReason"
@@ -73090,6 +76340,11 @@
       "capability": "CAP-PLATFORM",
       "tests": [
         "TS-APP-E2E-LIVE-FI8-ZATCA-QR-SPEC-TS",
+        "TS-SERVER-TESTS-BILLING-CORE-TEST-TS",
+        "TS-SERVER-TESTS-BILLING-GAPS-TEST-TS",
+        "TS-SERVER-TESTS-FLEET-GAPS-TEST-TS",
+        "TS-SERVER-TESTS-INSURANCE-FLOW-TEST-TS",
+        "TS-SERVER-TESTS-INSURANCE-GAPS-TEST-TS",
         "TS-SERVER-TESTS-ZATCA-COMPLIANCE-CHECKS-TEST-TS",
         "TS-SERVER-TESTS-ZATCA-E2E-TEST-TS",
         "TS-SERVER-TESTS-ZATCA-TAX-MODE-BOUNDARY-TEST-TS"
@@ -73124,6 +76379,11 @@
       "capability": "CAP-PLATFORM",
       "tests": [
         "TS-APP-E2E-LIVE-FI8-ZATCA-QR-SPEC-TS",
+        "TS-SERVER-TESTS-BILLING-CORE-TEST-TS",
+        "TS-SERVER-TESTS-BILLING-GAPS-TEST-TS",
+        "TS-SERVER-TESTS-FLEET-GAPS-TEST-TS",
+        "TS-SERVER-TESTS-INSURANCE-FLOW-TEST-TS",
+        "TS-SERVER-TESTS-INSURANCE-GAPS-TEST-TS",
         "TS-SERVER-TESTS-ZATCA-COMPLIANCE-CHECKS-TEST-TS",
         "TS-SERVER-TESTS-ZATCA-E2E-TEST-TS",
         "TS-SERVER-TESTS-ZATCA-TAX-MODE-BOUNDARY-TEST-TS"
@@ -73161,6 +76421,11 @@
       "capability": "CAP-PLATFORM",
       "tests": [
         "TS-APP-E2E-LIVE-FI8-ZATCA-QR-SPEC-TS",
+        "TS-SERVER-TESTS-BILLING-CORE-TEST-TS",
+        "TS-SERVER-TESTS-BILLING-GAPS-TEST-TS",
+        "TS-SERVER-TESTS-FLEET-GAPS-TEST-TS",
+        "TS-SERVER-TESTS-INSURANCE-FLOW-TEST-TS",
+        "TS-SERVER-TESTS-INSURANCE-GAPS-TEST-TS",
         "TS-SERVER-TESTS-ZATCA-COMPLIANCE-CHECKS-TEST-TS",
         "TS-SERVER-TESTS-ZATCA-E2E-TEST-TS",
         "TS-SERVER-TESTS-ZATCA-SELLER-IDENTITY-TEST-TS",
@@ -73196,6 +76461,11 @@
       "capability": "CAP-PLATFORM",
       "tests": [
         "TS-APP-E2E-LIVE-FI8-ZATCA-QR-SPEC-TS",
+        "TS-SERVER-TESTS-BILLING-CORE-TEST-TS",
+        "TS-SERVER-TESTS-BILLING-GAPS-TEST-TS",
+        "TS-SERVER-TESTS-FLEET-GAPS-TEST-TS",
+        "TS-SERVER-TESTS-INSURANCE-FLOW-TEST-TS",
+        "TS-SERVER-TESTS-INSURANCE-GAPS-TEST-TS",
         "TS-SERVER-TESTS-ZATCA-COMPLIANCE-CHECKS-TEST-TS",
         "TS-SERVER-TESTS-ZATCA-E2E-TEST-TS",
         "TS-SERVER-TESTS-ZATCA-TAX-MODE-BOUNDARY-TEST-TS"
@@ -73331,6 +76601,8 @@
       "contracts": [],
       "capability": "CAP-BILLING",
       "tests": [
+        "TS-SERVER-TESTS-BILLING-CORE-TEST-TS",
+        "TS-SERVER-TESTS-INSURANCE-FLOW-TEST-TS",
         "TS-SERVER-TESTS-ZATCA-E2E-TEST-TS",
         "TS-SERVER-TESTS-ZATCA-TAX-MODE-BOUNDARY-TEST-TS"
       ]

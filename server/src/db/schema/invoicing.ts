@@ -42,6 +42,10 @@ export const invoices = pgTable(
      *  out of `invoices_org_job_card_id_idx` and is reversed by a credit note in
      *  the normal way. The application never writes it. */
     jobCardDuplicateOf: varchar('job_card_duplicate_of', { length: ULID_LENGTH }),
+    /** Null on a card's main invoice. `deductible` marks the policyholder's
+     *  deductible raised beside the insurer's invoice for the same card
+     *  (INVOICE_SHARES); each share has its own one-live rule. */
+    jobCardShare: varchar('job_card_share', { length: 20 }),
     vehicleId: varchar('vehicle_id', { length: ULID_LENGTH }),
     dueDate: date('due_date').notNull(),
     status: varchar('status', { length: 20 }).notNull().default('draft'),
@@ -102,6 +106,12 @@ export const invoices = pgTable(
       country?: string
       additionalNumber?: string | null
     } | null>(),
+    /** Billing core (`drizzle/0230`): `b2b` (standard, cleared) · `b2c`
+     *  (simplified, reported). Null on a draft not yet given one; set when it
+     *  is issued. A b2b invoice carries the buyer's VAT number (CHECKed). */
+    invoiceKind: varchar('invoice_kind', { length: 3 }),
+    /** The ZATCA-rejected invoice this one re-issues (voided, never edited). */
+    resubmitsInvoiceId: varchar('resubmits_invoice_id', { length: ULID_LENGTH }),
   },
   (t) => ({
     codePerOrg: uniqueIndex('invoices_org_code_idx').on(t.orgId, t.code),
@@ -129,7 +139,12 @@ export const invoices = pgTable(
     jobCardPerOrg: uniqueIndex('invoices_org_job_card_id_idx')
       .on(t.orgId, t.jobCardId)
       .where(
-        sql`job_card_id IS NOT NULL AND deleted_at IS NULL AND job_card_duplicate_of IS NULL AND status NOT IN ('cancelled', 'credited')`,
+        sql`job_card_id IS NOT NULL AND deleted_at IS NULL AND job_card_duplicate_of IS NULL AND job_card_share IS NULL AND status NOT IN ('cancelled', 'credited')`,
+      ),
+    jobCardSharePerOrg: uniqueIndex('invoices_org_job_card_share_idx')
+      .on(t.orgId, t.jobCardId, t.jobCardShare)
+      .where(
+        sql`job_card_id IS NOT NULL AND deleted_at IS NULL AND job_card_share IS NOT NULL AND status NOT IN ('cancelled', 'credited')`,
       ),
     /* V5-SEG: a segment's "invoiced for…" criterion walks a customer's invoices. */
     byCustomer: index('invoices_customer_idx').on(t.orgId, t.customerId).where(sql`${t.deletedAt} is null`),

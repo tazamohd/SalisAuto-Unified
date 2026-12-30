@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>Receive, issue and returns</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&amp;family=Montserrat:wght@700&amp;family=Noto+Sans+Arabic:wght@400;600;700&amp;family=JetBrains+Mono:wght@500;600&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#0A5ED7}a:hover{color:#0A4FB8}
+</style>
+</helmet>
+<div dir="rtl" style="width: 1440px; height: 1024px; display: flex; flex-direction: row; background: #F3F6FA; font-family: 'Inter', 'Noto Sans Arabic', system-ui, sans-serif; color: #16202E; font-size: 14px; line-height: 20px; overflow: hidden">
+
+<nav aria-label="القائمة الرئيسية" style="width: 248px; flex-shrink: 0; background: #0B1F3B; color: #FFFFFF; display: flex; flex-direction: column; gap: 4px; padding: 24px 16px; box-sizing: border-box">
+<div style="padding: 0 8px 24px; font-family: 'Montserrat', sans-serif; font-weight: 700; font-size: 20px; line-height: 28px"><span dir="ltr">SALIS <span style="color: #0BB3FF">AUTO</span></span><div style="font-family: 'Noto Sans Arabic', sans-serif; font-size: 13px; font-weight: 600; color: #97A6B8">سلس اوتو</div></div>
+<div style="padding: 8px; font-size: 12px; color: #97A6B8">الورشة · <span dir="ltr">Workshop</span></div>
+<a href="#" style="display: flex; align-items: center; min-height: 44px; padding: 0 12px; border-radius: 8px; color: #E6EDF6; text-decoration: none">بطاقات العمل</a>
+<a href="#" style="display: flex; align-items: center; min-height: 44px; padding: 0 12px; border-radius: 8px; color: #E6EDF6; text-decoration: none">المواعيد</a>
+<div style="padding: 16px 8px 8px; font-size: 12px; color: #97A6B8">قطع الغيار · <span dir="ltr">Parts</span></div>
+<a href="#" style="display: flex; align-items: center; min-height: 44px; padding: 0 12px; border-radius: 8px; color: #E6EDF6; text-decoration: none">طلبات القطع</a>
+<a href="#" style="display: flex; align-items: center; min-height: 44px; padding: 0 12px; border-radius: 8px; color: #E6EDF6; text-decoration: none">المخزون</a>
+<a href="#" aria-current="page" style="display: flex; align-items: center; min-height: 44px; padding: 0 12px; border-radius: 8px; background: #0A5ED7; color: #FFFFFF; text-decoration: none; font-weight: 600">المشتريات والاستلام</a>
+<a href="#" style="display: flex; align-items: center; min-height: 44px; padding: 0 12px; border-radius: 8px; color: #E6EDF6; text-decoration: none">الموردون</a>
+<a href="#" style="display: flex; align-items: center; min-height: 44px; padding: 0 12px; border-radius: 8px; color: #E6EDF6; text-decoration: none">المرتجعات</a>
+<div style="padding: 16px 8px 8px; font-size: 12px; color: #97A6B8">المالية · <span dir="ltr">Finance</span></div>
+<a href="#" style="display: flex; align-items: center; min-height: 44px; padding: 0 12px; border-radius: 8px; color: #E6EDF6; text-decoration: none">فواتير الموردين</a>
+<a href="#" style="display: flex; align-items: center; min-height: 44px; padding: 0 12px; border-radius: 8px; color: #E6EDF6; text-decoration: none">التقارير</a>
+</nav>
+
+<main style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column">
+<header style="height: 72px; flex-shrink: 0; box-sizing: border-box; padding: 0 40px; display: flex; align-items: center; justify-content: space-between; background: #FFFFFF; border-bottom: 1px solid #DCE3EC">
+<label style="display: flex; align-items: center; gap: 8px; width: 420px; height: 44px; box-sizing: border-box; padding: 0 12px; border: 1px solid #DCE3EC; border-radius: 8px; color: #5B6878"><span>بحث</span><input type="search" placeholder="أمر شراء، مورد، رقم القطعة" style="flex: 1; border: 0; outline: none; font: inherit; color: #16202E; background: transparent"></label>
+<div style="display: flex; align-items: center; gap: 16px; color: #5B6878; font-size: 13px">
+<span>١٩ جمادى الآخرة ١٤٤٨ هـ · <span dir="ltr">30 Nov 2026</span></span>
+<span style="height: 32px; padding: 0 12px; display: inline-flex; align-items: center; border-radius: 999px; background: #E8EEF6; color: #16202E">أمين المخزن · <span dir="ltr">Storekeeper</span></span>
+</div>
+</header>
+
+<div style="flex: 1 1 auto; padding: 24px 40px; display: flex; flex-direction: column; gap: 24px; overflow: hidden">
+
+<div style="display: flex; align-items: flex-end; justify-content: space-between; gap: 24px">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<div style="font-size: 12px; color: #5B6878">المشتريات ‹ <span dir="ltr" style="font-family: 'JetBrains Mono', monospace">PO-2026-0291</span> ‹ استلام</div>
+<h1 style="margin: 0; font-family: 'Montserrat', 'Noto Sans Arabic', sans-serif; font-size: 34px; line-height: 40px; font-weight: 700; color: #0B1F3B">استلام وفحص · <span dir="ltr" style="font-family: 'JetBrains Mono', monospace; font-size: 24px">GRN-2026-0233</span></h1>
+<div style="color: #5B6878">قطع الخليج المتحدة · لبطاقة العمل <span dir="ltr" style="font-family: 'JetBrains Mono', monospace; color: #16202E">JC-2026-04418</span> · <span dir="ltr">Receive &amp; inspect against PO</span></div>
+</div>
+<div style="display: flex; gap: 8px">
+<button type="button" style="height: 44px; padding: 0 16px; border-radius: 8px; border: 1px solid #DCE3EC; background: #FFFFFF; color: #16202E; font: inherit; font-weight: 600">حفظ كمسودة</button>
+<button type="button" style="height: 44px; padding: 0 20px; border-radius: 8px; border: 0; background: #F97316; color: #1E0D00; font: inherit; font-weight: 700">تأكيد الاستلام والصرف</button>
+</div>
+</div>
+
+<div style="display: flex; gap: 8px; flex-wrap: wrap">
+<span style="display: inline-flex; height: 32px; align-items: center; gap: 6px; padding: 0 14px; border-radius: 999px; background: #0A5ED7; color: #FFFFFF; font-size: 12px; font-weight: 600">أمر الشراء ✓</span>
+<span style="display: inline-flex; height: 32px; align-items: center; gap: 6px; padding: 0 14px; border-radius: 999px; background: #E3EEFD; color: #0A4FB8; font-size: 12px; font-weight: 600">الاستلام · قيد الفحص</span>
+<span style="display: inline-flex; height: 32px; align-items: center; gap: 6px; padding: 0 14px; border-radius: 999px; background: #FFF0E4; color: #A84A0C; font-size: 12px; font-weight: 600">فاتورة المورد · فرق في الكمية</span>
+<span style="display: inline-flex; height: 32px; align-items: center; padding: 0 14px; border-radius: 999px; background: #E8EEF6; color: #16202E; font-size: 12px">مطابقة ثلاثية · <span dir="ltr">&nbsp;PO ↔ GRN ↔ Invoice</span></span>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; flex: 1 1 auto; min-height: 0">
+
+<section aria-labelledby="grn-h" style="grid-column: span 2; background: #FFFFFF; border: 1px solid #DCE3EC; border-radius: 12px; overflow: hidden; align-self: start">
+<div style="padding: 16px 24px; border-bottom: 1px solid #DCE3EC"><h2 id="grn-h" style="margin: 0; font-family: 'Montserrat', 'Noto Sans Arabic', sans-serif; font-size: 20px; line-height: 28px; color: #0B1F3B">بنود الاستلام <span dir="ltr" style="font-family: 'Inter', sans-serif; font-size: 13px; font-weight: 400; color: #5B6878">Received lines</span></h2></div>
+<table style="width: 100%; border-collapse: collapse; text-align: right">
+<thead><tr style="background: #F3F6FA; color: #5B6878; font-size: 12px">
+<th style="padding: 10px 24px; font-weight: 600">القطعة</th><th style="padding: 10px 16px; font-weight: 600">المطلوب</th><th style="padding: 10px 16px; font-weight: 600">المستلم</th><th style="padding: 10px 16px; font-weight: 600">الفحص</th><th style="padding: 10px 24px; font-weight: 600">الموقع</th>
+</tr></thead>
+<tbody>
+<tr style="border-top: 1px solid #DCE3EC"><td style="padding: 14px 24px"><b>حساس ABS أمامي يمين</b><br><span dir="ltr" style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #5B6878">89542-06070</span></td><td style="padding: 14px 16px">١</td><td style="padding: 14px 16px"><input aria-label="الكمية المستلمة" value="1" style="width: 56px; height: 44px; box-sizing: border-box; border: 1px solid #DCE3EC; border-radius: 8px; text-align: center; font: inherit"></td><td style="padding: 14px 16px"><span style="display: inline-flex; height: 28px; align-items: center; padding: 0 12px; border-radius: 999px; background: #E3EEFD; color: #0A4FB8; font-size: 12px; font-weight: 600">سليمة</span></td><td style="padding: 14px 24px; font-family: 'JetBrains Mono', monospace" dir="ltr">BIN A-03-2</td></tr>
+<tr style="border-top: 1px solid #DCE3EC; background: #FFF0E4"><td style="padding: 14px 24px"><b>قرص فرامل أمامي</b><br><span dir="ltr" style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #5B6878">43512-06190</span></td><td style="padding: 14px 16px">٢</td><td style="padding: 14px 16px"><input aria-label="الكمية المستلمة" value="2" style="width: 56px; height: 44px; box-sizing: border-box; border: 1px solid #DCE3EC; border-radius: 8px; text-align: center; font: inherit"></td><td style="padding: 14px 16px"><span style="display: inline-flex; height: 28px; align-items: center; padding: 0 12px; border-radius: 999px; background: #FFFFFF; border: 1px solid #F97316; color: #A84A0C; font-size: 12px; font-weight: 600">١ سليم · ١ تالف</span></td><td style="padding: 14px 24px; font-family: 'JetBrains Mono', monospace" dir="ltr">BIN B-11-1</td></tr>
+</tbody>
+</table>
+<div style="padding: 16px 24px; border-top: 1px solid #DCE3EC; display: flex; justify-content: space-between; align-items: center; color: #5B6878; font-size: 13px">
+<span>صور الفحص مرفقة (٣) · ملاحظة: خدش عميق على أحد القرصين</span>
+<span dir="ltr" style="font-family: 'JetBrains Mono', monospace; color: #16202E">SAR 1,180.00 received</span>
+</div>
+</section>
+
+<div style="display: flex; flex-direction: column; gap: 24px">
+<section aria-labelledby="issue-h" style="background: #FFFFFF; border: 1px solid #DCE3EC; border-radius: 12px; padding: 20px; display: flex; flex-direction: column; gap: 12px">
+<h2 id="issue-h" style="margin: 0; font-family: 'Montserrat', 'Noto Sans Arabic', sans-serif; font-size: 18px; line-height: 26px; color: #0B1F3B">الصرف على بطاقة العمل</h2>
+<div style="display: flex; justify-content: space-between"><span>فحمات + فلتر زيت</span><span style="color: #0A4FB8; font-weight: 600">من المخزون المحجوز</span></div>
+<div style="display: flex; justify-content: space-between"><span>حساس ABS</span><span style="color: #0A4FB8; font-weight: 600">من هذا الاستلام</span></div>
+<div style="display: flex; justify-content: space-between"><span>قرص فرامل × ١</span><span style="color: #A84A0C; font-weight: 600">ينتظر البديل</span></div>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #5B6878">يستلم الفني<select style="height: 44px; border: 1px solid #DCE3EC; border-radius: 8px; padding: 0 12px; font: inherit; color: #16202E; background: #FFFFFF"><option>سعد · فني ميكانيكا</option></select></label>
+</section>
+
+<section aria-labelledby="ret-h" style="background: #FFFFFF; border: 1px dashed #A84A0C; border-radius: 12px; padding: 20px; display: flex; flex-direction: column; gap: 12px">
+<h2 id="ret-h" style="margin: 0; font-family: 'Montserrat', 'Noto Sans Arabic', sans-serif; font-size: 18px; line-height: 26px; color: #A84A0C">مرتجع للمورد</h2>
+<div><b>قرص فرامل أمامي × ١</b> · تالف عند الاستلام</div>
+<div style="display: flex; justify-content: space-between; font-size: 13px; color: #5B6878"><span>إشعار دائن متوقع</span><span dir="ltr" style="font-family: 'JetBrains Mono', monospace; color: #16202E">SAR 360.00</span></div>
+<button type="button" style="height: 44px; border-radius: 8px; border: 1px solid #A84A0C; background: #FFF0E4; color: #A84A0C; font: inherit; font-weight: 600">إنشاء طلب إرجاع</button>
+<span style="font-size: 12px; color: #5B6878">التصحيح بإشعار دائن فقط — لا تعديل على الفاتورة</span>
+</section>
+</div>
+
+</div>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1024}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

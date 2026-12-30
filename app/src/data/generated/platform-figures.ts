@@ -2,11 +2,11 @@
 // Source: project/gms-data.js (the design bundle's source of truth).
 
 /** Roles the product ships, excluding the `test` fixture role. */
-export const OPERATIONAL_ROLES = 14
+export const OPERATIONAL_ROLES = 16
 
 /** Modules in the permission matrix. */
-export const PERMISSION_MODULES = 41
+export const PERMISSION_MODULES = 43
 
 /** `roles × modules`, as the proof HUD and command deck publish it.
  *  `dir="ltr"` at the call site: the figure is LTR inside Arabic copy. */
-export const ROLE_MODULE_MATRIX = '14 × 41'
+export const ROLE_MODULE_MATRIX = '16 × 43'

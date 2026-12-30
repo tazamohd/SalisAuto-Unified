@@ -30,4 +30,4 @@ export function createJobTotalsApi(baseUrl: string): JobTotalsApi {
   }
 }
 
-export const jobTotalsApi: JobTotalsApi | null = API_URL ? createJobTotalsApi(API_URL) : null
+export const jobTotalsApi: JobTotalsApi | null = API_URL ? /* @__PURE__ */ createJobTotalsApi(API_URL) : null

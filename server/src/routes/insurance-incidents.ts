@@ -62,6 +62,7 @@ import {
   submitSupplement,
 } from '../modules/insurance-incidents/insurance-incidents.service'
 import { collectionByKey } from '../registry'
+import { requireInsuranceFile } from '../security/insurance-file'
 import { requirePermission } from '../security/permissions'
 import { presentRow, type RouteDeps } from './collections'
 
@@ -96,6 +97,7 @@ export function registerInsuranceCaseRoutes(app: FastifyInstance, deps: RouteDep
   app.post('/insurance-incidents', async (request, reply) => {
     const principal = principalOf(request)
     requirePermission(principal, CLAIM_MODULE, 'c')
+    requireInsuranceFile(principal, 'c')
     const input = parse(insuranceIncidentCreate, request.body, 'Invalid incident.')
 
     const created = await withTenant(deps.db, principal, async (tx) =>
@@ -113,6 +115,7 @@ export function registerInsuranceCaseRoutes(app: FastifyInstance, deps: RouteDep
   app.post('/insurance-incidents/:id/parties', async (request, reply) => {
     const principal = principalOf(request)
     requirePermission(principal, CLAIM_MODULE, 'c')
+    requireInsuranceFile(principal, 'c')
     const input = parse(insuranceIncidentPartyCreate, request.body, 'Invalid party.')
     const { id } = request.params as { id: string }
 
@@ -131,6 +134,7 @@ export function registerInsuranceCaseRoutes(app: FastifyInstance, deps: RouteDep
   app.post('/insurance-incidents/:id/claims', async (request, reply) => {
     const principal = principalOf(request)
     requirePermission(principal, CLAIM_MODULE, 'c')
+    requireInsuranceFile(principal, 'c')
     const input = parse(insuranceClaimCreate, request.body, 'Invalid claim.')
     const { id } = request.params as { id: string }
 
@@ -149,6 +153,7 @@ export function registerInsuranceCaseRoutes(app: FastifyInstance, deps: RouteDep
   app.post('/insurance-incidents/:id/events', async (request, reply) => {
     const principal = principalOf(request)
     requirePermission(principal, CLAIM_MODULE, 'c')
+    requireInsuranceFile(principal, 'c')
     const input = parse(insuranceCaseEventCreate, request.body, 'Invalid event.')
     const { id } = request.params as { id: string }
 
@@ -163,6 +168,7 @@ export function registerInsuranceCaseRoutes(app: FastifyInstance, deps: RouteDep
   app.post('/insurance-claims/:id/events', async (request, reply) => {
     const principal = principalOf(request)
     requirePermission(principal, CLAIM_MODULE, 'c')
+    requireInsuranceFile(principal, 'c')
     const input = parse(insuranceCaseEventCreate, request.body, 'Invalid event.')
     const { id } = request.params as { id: string }
 
@@ -177,6 +183,7 @@ export function registerInsuranceCaseRoutes(app: FastifyInstance, deps: RouteDep
   app.get('/insurance-claims/:id/case', async (request) => {
     const principal = principalOf(request)
     requirePermission(principal, CLAIM_MODULE, 'v')
+    requireInsuranceFile(principal, 'v')
     const { id } = request.params as { id: string }
 
     return withTenant(deps.db, principal, async (tx) => {
@@ -209,6 +216,7 @@ export function registerInsuranceCaseRoutes(app: FastifyInstance, deps: RouteDep
     /* The permit commits the insurer's money up to the authorized figure — an
      * approval-class decision, same ceiling discipline as claim approve. */
     requirePermission(principal, CLAIM_MODULE, 'a')
+    requireInsuranceFile(principal, 'a')
     const input = parse(
       insuranceRepairAuthorizationCreate,
       request.body,
@@ -231,6 +239,7 @@ export function registerInsuranceCaseRoutes(app: FastifyInstance, deps: RouteDep
   app.post('/insurance-claims/:id/supplements', async (request, reply) => {
     const principal = principalOf(request)
     requirePermission(principal, CLAIM_MODULE, 'c')
+    requireInsuranceFile(principal, 'c')
     const input = parse(insuranceSupplementCreate, request.body, 'Invalid supplement.')
     const { id } = request.params as { id: string }
 
@@ -249,6 +258,7 @@ export function registerInsuranceCaseRoutes(app: FastifyInstance, deps: RouteDep
   app.post('/insurance-supplements/:id/respond', async (request) => {
     const principal = principalOf(request)
     requirePermission(principal, CLAIM_MODULE, 'a')
+    requireInsuranceFile(principal, 'a')
     const input = parse(insuranceSupplementRespondBody, request.body, 'Invalid response.')
     const { id } = request.params as { id: string }
 

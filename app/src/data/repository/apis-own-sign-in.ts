@@ -86,4 +86,4 @@ export function createOwnSignInApi(baseUrl: string): OwnSignInApi {
   }
 }
 
-export const ownSignInApi: OwnSignInApi | null = API_URL ? createOwnSignInApi(API_URL) : null
+export const ownSignInApi: OwnSignInApi | null = API_URL ? /* @__PURE__ */ createOwnSignInApi(API_URL) : null

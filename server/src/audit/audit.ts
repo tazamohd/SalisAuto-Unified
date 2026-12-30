@@ -106,6 +106,8 @@ const REDACTED_KEYS = new Set([
   'accessToken',
   'token',
   'codeHash',
+  'pickupCodeHash',
+  'pickup_code_hash',
   'code_hash',
   'secret',
   'otp',

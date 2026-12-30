@@ -29,6 +29,7 @@ import { badRequest, conflict, forbidden, notFound, ruleViolated } from '../../h
 import { assertFleetContractUsable } from '../fleets/fleets.service'
 import { assertTransition } from '../../writers/writers'
 import { requireApproval, requireDifferentApprover } from '../../security/permissions'
+import { followLegacyDecision, legacyLineVersion } from '../../services/jobcore/versions'
 import { assertNotCancelled } from '../workshop/job-cancel.service'
 import * as repo from './estimates.repository'
 import { ESTIMATE_REJECTED, ESTIMATE_SIGNED, FINDING_ON_LINE, LAST_LINE, SIGNED_BY_APPROVER } from './refusals'
@@ -255,6 +256,10 @@ async function replaceLines(
   input: readonly EstimateLineEdit[],
   meta: AuditMeta,
 ): Promise<void> {
+  /* Job core: a legacy estimate's lines sit in its backfilled v1, and lines
+   * added here join it. Once job core has written a version of its own, lines
+   * change through a new version or a supplement, never here (422). */
+  const versionId = await legacyLineVersion(tx, estimate.id)
   const stored = await repo.listLines(tx, estimate.id)
   const kept = matchStoredLines(stored, input)
   await repo.lockFindingsInOrder(
@@ -271,15 +276,18 @@ async function replaceLines(
 
   const values = lineValues(principal, estimate.id, input).map((value, index) => ({
     ...value,
+    versionId,
+    lineType: value.kind,
     id: kept[index]?.id ?? value.id,
   }))
   for (const [index, value] of values.entries()) {
     if (!kept[index]) continue
-    const { description, descriptionAr, kind, qty, unitPriceHalalas, partSku, sort, updatedBy } = value
+    const { description, descriptionAr, kind, lineType, qty, unitPriceHalalas, partSku, sort, updatedBy } = value
     await repo.updateLine(tx, estimate.id, value.id, {
       description,
       descriptionAr,
       kind,
+      lineType,
       qty,
       unitPriceHalalas,
       partSku,
@@ -476,6 +484,7 @@ export async function approveEstimate(
 
   const after = await repo.approveAtVersion(tx, before.id, before.version, principal.userId)
   if (!after) throw conflict('This estimate changed since you loaded it.')
+  await followLegacyDecision(tx, principal, after.id, 'approved')
 
   await writeAudit(tx, {
     actor: principal,
@@ -518,6 +527,7 @@ export async function rejectEstimate(
     updatedBy: principal.userId,
   })
   if (!after) throw conflict('This estimate changed since you loaded it.')
+  await followLegacyDecision(tx, principal, after.id, 'rejected')
 
   await writeAudit(tx, {
     actor: principal,
@@ -595,6 +605,10 @@ export async function declineLine(
     throw notFound('Estimate line')
   }
   assertOpenToChange(estimate)
+  /* An estimate with payer-decided versions changes its lines only through a
+   * new version or a supplement: taking one off here would drop the payer's
+   * decision and re-total superseded lines. */
+  await legacyLineVersion(tx, estimate.id)
   if (lines.length === 1) throw conflict(LAST_LINE.en, LAST_LINE)
 
   /* A line declined before declining took it off is still on the estimate. It

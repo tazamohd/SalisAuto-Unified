@@ -131,5 +131,5 @@ export function createImpersonationApi(baseUrl: string): ImpersonationApi {
  *  fabricated history the no-fake rule exists to keep out. The console says so
  *  in words instead. */
 export const impersonationApi: ImpersonationApi | null = API_URL
-  ? createImpersonationApi(API_URL)
+  ? /* @__PURE__ */ createImpersonationApi(API_URL)
   : null

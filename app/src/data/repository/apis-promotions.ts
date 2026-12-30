@@ -154,4 +154,4 @@ export function createDiscountCodesApi(baseUrl: string): DiscountCodesApi {
   }
 }
 
-export const discountCodesApi: DiscountCodesApi | null = API_URL ? createDiscountCodesApi(API_URL) : null
+export const discountCodesApi: DiscountCodesApi | null = API_URL ? /* @__PURE__ */ createDiscountCodesApi(API_URL) : null

@@ -36,6 +36,8 @@ import { readOrgDecision } from '../../services/org-decisions'
 import { jobInvoiceSettlement } from '../../services/invoice-settlement'
 import * as repo from './stage-gates.repository'
 import type { CheckInIntakeColumns, JobRow } from './stage-gates.repository'
+import { evaluateReleaseGate, latestQcRoundDecision, startWorkChecks } from '../../services/jobcore/release-gate'
+import { returnedPartLineIds } from '../../services/jobcore/returned-parts'
 
 /** Request facts for the audit trail; empty when no request is behind the call. */
 export type AuditMeta = Partial<RequestMeta>
@@ -61,7 +63,10 @@ export const STATUS_FOR_STAGE: Partial<Record<JobStage, string>> = {
  *  (`routes/job-work-lines.ts`) and what the repair → qc gate counts (D-216),
  *  so the checklist and the gate agree. */
 export async function approvedWorkLines(tx: Tx, jobCardId: string): Promise<JobWorkLine[]> {
-  const rows = await repo.listApprovedWorkLines(tx, jobCardId)
+  const approved = await repo.listApprovedWorkLines(tx, jobCardId)
+  /* A part that was returned was never fitted: nobody is asked to tick it. */
+  const returned = await returnedPartLineIds(tx, approved.map((row) => row.lineId))
+  const rows = approved.filter((row) => !returned.has(row.lineId))
   return rows.map((row) => ({
     lineId: row.lineId,
     estimateId: row.estimateId,
@@ -137,8 +142,11 @@ export async function stageGateFacts(
   }
 
   if (from === 'estimate' && to === 'repair') {
-    facts.approvedAndSigned = (await repo.countApprovedSignedEstimates(tx, jobCardId)) > 0
-    facts.openEstimates = await repo.countOpenEstimates(tx, jobCardId)
+    /* A fleet or insurer approves in its own portal, not with a signature at
+     * the counter; the decided base version is both. */
+    const decided = await repo.listPayerDecidedEstimates(tx, jobCardId)
+    facts.approvedAndSigned = decided.length > 0 || (await repo.countApprovedSignedEstimates(tx, jobCardId)) > 0
+    facts.openEstimates = await repo.countOpenEstimates(tx, jobCardId, decided)
   }
 
   if (from === 'repair' && to === 'qc') {
@@ -167,6 +175,10 @@ export async function stageGateFacts(
           ? 'pass'
           : null
       : null
+    /* Job core (0228): a QC round is a QC attempt too. Whichever was recorded
+     * last is the latest decision. */
+    const round = await latestQcRoundDecision(tx, jobCardId)
+    if (round && (!latest || new Date(latest.at) <= round.at)) facts.latestQc = round.result
   }
 
   if (from === 'invoiced' && to === 'closed') {
@@ -186,7 +198,29 @@ export async function checkJobStageGates(
   intake?: CheckInIntakeColumns,
 ): Promise<ReturnType<typeof checkStageGates>> {
   const policy = await readStageGatePolicy(tx, orgId)
-  return checkStageGates(from, to, policy, await stageGateFacts(tx, job.id, from, to, intake))
+  const failure = checkStageGates(from, to, policy, await stageGateFacts(tx, job.id, from, to, intake))
+  if (failure) return failure
+  /* Job core (HANDOFF §4 rules 2–3). Neither reads a `workshop.gate*`
+   * decision, so no garage policy switches them off:
+   * - estimate → repair: the payer strategy's `canStartWork`;
+   * - qc → delivery: the release gate — every line decided by the payer, QC
+   *   passed in full, parts issued and matched, and the payer's own checks —
+   *   for every card, a legacy one judged on its legacy records. */
+  if ((from === 'estimate' && to === 'repair') || (from === 'qc' && to === 'delivery')) {
+    const card = await repo.findJobCard(tx, job.id)
+    if (card) {
+      const system = systemPrincipal(orgId, from === 'qc' ? 'release-gate' : 'start-work-gate')
+      const checks =
+        from === 'qc' ? (await evaluateReleaseGate(tx, system, card)).checks : await startWorkChecks(tx, system, card)
+      const blocked = checks.find((c) => !c.ok)
+      if (blocked) {
+        const prefix = from === 'qc' ? 'releaseGate' : 'startWork'
+        const fallback = from === 'qc' ? 'Release is blocked.' : 'Work cannot start yet.'
+        return { code: 'rule_violated', message: blocked.blockingReason ?? fallback, field: `${prefix}.${blocked.key}` }
+      }
+    }
+  }
+  return null
 }
 
 /** The intake columns a check-in writes on the card, already resolved from the

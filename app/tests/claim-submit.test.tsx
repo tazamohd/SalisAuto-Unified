@@ -316,7 +316,7 @@ describe('the insurer boundary', () => {
   })
 
   it('refuses a role without the insurance create grant, naming the reason', () => {
-    renderScreen(ClaimSubmit, { role: 'advisor', route: '/claims/new' })
+    renderScreen(ClaimSubmit, { role: 'technician', route: '/claims/new' })
     expect(screen.getByRole('button', { name: 'File claim' })).toBeDisabled()
     expect(screen.getByText('Your role cannot file claims')).toBeInTheDocument()
   })

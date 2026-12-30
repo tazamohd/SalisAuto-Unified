@@ -112,7 +112,7 @@ export function createOrgSettingsApi(baseUrl: string): OrgSettingsApi {
   }
 }
 
-export const orgSettingsApi: OrgSettingsApi | null = API_URL ? createOrgSettingsApi(API_URL) : null
+export const orgSettingsApi: OrgSettingsApi | null = API_URL ? /* @__PURE__ */ createOrgSettingsApi(API_URL) : null
 /* ── end pack P ── */
 
 /* ── CC-09: workshop check-in policy ── */
@@ -141,7 +141,7 @@ export function createCheckInPolicyApi(baseUrl: string): CheckInPolicyApi {
   }
 }
 
-export const checkInPolicyApi: CheckInPolicyApi | null = API_URL ? createCheckInPolicyApi(API_URL) : null
+export const checkInPolicyApi: CheckInPolicyApi | null = API_URL ? /* @__PURE__ */ createCheckInPolicyApi(API_URL) : null
 /* ── end CC-09 ── */
 
 /* ── BLK-013 pack Q: platform administration ── */
@@ -285,7 +285,7 @@ export function createPlatformApi(baseUrl: string): PlatformApi {
 
 /** Null on the fixtures, and deliberately with no mock: a platform-wide tenant
  *  list invented locally is exactly what these two screens used to show. */
-export const platformApi: PlatformApi | null = API_URL ? createPlatformApi(API_URL) : null
+export const platformApi: PlatformApi | null = API_URL ? /* @__PURE__ */ createPlatformApi(API_URL) : null
 /* ── end pack Q ── */
 
 /* ── BLK-013 pack R: call center ── */
@@ -319,7 +319,7 @@ export function createCallCenterApi(baseUrl: string): CallCenterApi {
 /** The follow-up queue, live only. Null on the fixtures and with no mock: the
  *  queue is a cross-record read the server owns, and an invented overdue
  *  callback is exactly the fabricated queue the console used to show. */
-export const callCenterApi: CallCenterApi | null = API_URL ? createCallCenterApi(API_URL) : null
+export const callCenterApi: CallCenterApi | null = API_URL ? /* @__PURE__ */ createCallCenterApi(API_URL) : null
 
 /* ── end pack R ── */
 
@@ -490,7 +490,7 @@ export function createPayablesApi(baseUrl: string): PayablesApi {
 }
 
 /** Null on the fixtures, and deliberately with no mock (see `PayablesApi`). */
-export const payablesApi: PayablesApi | null = API_URL ? createPayablesApi(API_URL) : null
+export const payablesApi: PayablesApi | null = API_URL ? /* @__PURE__ */ createPayablesApi(API_URL) : null
 
 export type CreditNoteStatus = 'draft' | 'issued' | 'cancelled'
 export type CreditNoteReasonCode = 'cancellation' | 'returned' | 'amount_changed' | 'supply_changed' | 'other'
@@ -610,7 +610,7 @@ export function createCreditNotesApi(baseUrl: string): CreditNotesApi {
 }
 
 /** Null on the fixtures, and deliberately with no mock (see `CreditNotesApi`). */
-export const creditNotesApi: CreditNotesApi | null = API_URL ? createCreditNotesApi(API_URL) : null
+export const creditNotesApi: CreditNotesApi | null = API_URL ? /* @__PURE__ */ createCreditNotesApi(API_URL) : null
 /* ── end pack S ── */
 
 
@@ -666,7 +666,7 @@ export function createTechnicianProfileApi(baseUrl: string): TechnicianProfileAp
 /** The technician's own profile (BLK-013), live only. Null on the fixtures and
  *  with no mock: an invented phone number is still an invented phone number. */
 export const technicianProfileApi: TechnicianProfileApi | null = API_URL
-  ? createTechnicianProfileApi(API_URL)
+  ? /* @__PURE__ */ createTechnicianProfileApi(API_URL)
   : null
 /* ── end pack T ── */
 
@@ -870,6 +870,6 @@ export function createJobTimerApi(baseUrl: string): JobTimerApi {
 
 /** The per-job timer (CC-01), live only. Null on the fixtures with no mock: an
  *  invented running timer is exactly the defect the gap state refuses. */
-export const jobTimerApi: JobTimerApi | null = API_URL ? createJobTimerApi(API_URL) : null
+export const jobTimerApi: JobTimerApi | null = API_URL ? /* @__PURE__ */ createJobTimerApi(API_URL) : null
 
 /* ── end CC-01 ── */

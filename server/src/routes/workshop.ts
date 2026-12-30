@@ -8,7 +8,7 @@
  */
 import type { FastifyInstance } from 'fastify'
 import { z } from 'zod'
-import { jobAssignBody, jobCancelBody, jobPriority, jobService, jobTransitionBody } from '@salis/contract'
+import { jobAssignBody, jobCancelBody, jobPayerBody, jobPriority, jobService, jobTransitionBody } from '@salis/contract'
 import { JOB_CANCEL_GRANT, mayCloseJobByHand } from '@salis/contract/rules'
 import { withTenant } from '../db/tenant'
 import { badRequest, forbidden } from '../http/errors'
@@ -16,6 +16,7 @@ import { recordTrigger } from '../ai/triggers'
 import { metaOf, principalOf } from '../http/context'
 import { collectionByKey } from '../registry'
 import { hasPermission, requirePermission } from '../security/permissions'
+import { requireStaff } from '../security/staff'
 import { presentRow, type RouteDeps } from './collections'
 /* CC-02: the role gate and the duration advice live in their own module, so
  * this file gains two call sites rather than a block of new logic. */
@@ -28,6 +29,7 @@ import { cancelJob, readCancellation } from '../modules/workshop/job-cancel.serv
 import * as workshop from '../modules/workshop/workshop.service'
 import { assertMayPromiseTime } from '../modules/workshop/own-work'
 import type { WorkshopFlow } from '../modules/workshop/workshop.service'
+import { presentPayer, setJobPayer } from '../services/jobcore/payer'
 
 function def() {
   const found = collectionByKey('jobs')
@@ -51,6 +53,30 @@ const workshopFlow: WorkshopFlow = {
 }
 
 export function registerWorkshopRoutes(app: FastifyInstance, deps: RouteDeps): void {
+  /* Job core C1: who pays for this job card (retail · fleet · insurance). */
+  app.get('/jobs/:id/payer', async (request) => {
+    const principal = principalOf(request)
+    requireStaff(principal)
+    requirePermission(principal, 'jobcards', 'v')
+    const { id } = request.params as { id: string }
+    return withTenant(deps.db, principal, async (tx) => presentPayer(await workshop.loadJob(tx, id)))
+  })
+
+  app.put('/jobs/:id/payer', async (request) => {
+    const principal = principalOf(request)
+    requireStaff(principal)
+    requirePermission(principal, 'jobcards', 'e')
+    const parsed = jobPayerBody.safeParse(request.body ?? {})
+    if (!parsed.success) {
+      const issue = parsed.error.issues[0]
+      throw badRequest(issue?.message ?? 'Invalid payer.', issue?.path.join('.'))
+    }
+    const { id } = request.params as { id: string }
+    return withTenant(deps.db, principal, async (tx) =>
+      setJobPayer(tx, principal, await workshop.loadJob(tx, id, { forUpdate: true }), parsed.data, metaOf(request)),
+    )
+  })
+
   app.post('/jobs/:id/transition', async (request) => {
     const principal = principalOf(request)
     /* A caller with no authority over job cards at all is refused before the

@@ -16,6 +16,7 @@ import { lazyBarrel, lazyNamed } from './lazyScreens'
 import { partnerRouteElements, partnerScreenEntries } from './partnerPortals'
 import { jobTimerRouteElements } from './jobTimerRoutes'
 import { canonicalRouteOf, redirectRouteElements } from './redirects'
+import { FLEET_FLOW_ROUTES, fleetFlowScreenEntries } from './fleetFlowRoutes'
 
 /** Everything below reaches its screen through `React.lazy(() => import(...))`
  *  rather than a static import. The routes, guards, shells and screen-name
@@ -333,8 +334,9 @@ export const SCREEN_ENTRIES = composeScreens({
     'Parts-Network-Incoming-Requests',
     // ── Workshop Flow · parts ── (routed below, in PARTS_FLOW_ROUTES)
     'Part-Detail',
-    'Parts-Quotes',
+    'Parts-Quotes', 'Parts-Desk', 'Parts-Receiving',
   ]),
+  'parts-customer': lazyBarrel(() => import('@/screens/domains/parts'), ['Parts-Approval'], { shell: CustomerAppShell }),
   procurement: lazyBarrel(() => import('@/screens/domains/procurement'), [
     'PurchaseOrder',
     // ── Workshop Flow · parts ── (routed below, in PARTS_FLOW_ROUTES)
@@ -646,6 +648,7 @@ export const SCREEN_ENTRIES = composeScreens({
     { shell: ControlRoomShell }
   ),
   ...partnerScreenEntries(),
+  ...fleetFlowScreenEntries(),
   reference: lazyBarrel(() => import('@/screens/domains/reference'), [
     'UI.ListView', 'UI.TableView', 'UI.CardView', 'UI.TimelineView',
     'UI.CalendarView', 'UI.KanbanView', 'UI.MapView', 'UI.Charts',
@@ -753,6 +756,9 @@ const PARTS_FLOW_ROUTES = [
    * with no id each shows the real records to choose from. */
   { name: 'Part-Detail', path: '/part-detail' },
   { name: 'Goods-Receipt', path: '/goods-receipt' },
+  { name: 'Parts-Desk', path: '/parts-desk' },
+  { name: 'Parts-Receiving', path: '/parts-receiving' },
+  { name: 'Parts-Approval', path: '/customer-app/parts-approval' },
 ] as const
 // ── end Workshop Flow · parts ──
 
@@ -887,13 +893,13 @@ export function AppRouteTable() {
         })}
 
         {/* ── Workshop Flow · parts ── */}
-        {PARTS_FLOW_ROUTES.map(({ name, path }) => {
-          const Screen = SCREEN_ENTRIES[name]?.component
+        {[...PARTS_FLOW_ROUTES, ...FLEET_FLOW_ROUTES].map(({ name, path }) => {
+          const { component: Screen, shell } = SCREEN_ENTRIES[name] ?? {}
           return (
             <Route
               key={path}
               path={path}
-              element={<RequireAccess screen={name}>{Screen ? <Screen /> : null}</RequireAccess>}
+              element={<RequireAccess screen={name} shell={shell}>{Screen ? <Screen /> : null}</RequireAccess>}
             />
           )
         })}
@@ -930,11 +936,7 @@ export function AppRouteTable() {
             <Route
               key={name}
               path={path}
-              element={
-                <RequireAccess screen={name} shell={entry?.shell}>
-                  {Screen ? <Screen /> : null}
-                </RequireAccess>
-              }
+              element={<RequireAccess screen={name} shell={entry?.shell}>{Screen ? <Screen /> : null}</RequireAccess>}
             />
           )
         })}

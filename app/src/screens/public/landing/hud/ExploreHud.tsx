@@ -14,7 +14,7 @@ export function ExploreHud({ t }: { t: T }) {
     {
       to: '/public-portal/platform',
       label: t('Platform'),
-      note: t('Thirteen domains, fourteen roles, one contract'),
+      note: t('Thirteen domains, sixteen roles, one contract'),
     },
     {
       to: '/public-portal/supply-chain',

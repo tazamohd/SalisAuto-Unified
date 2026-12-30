@@ -3,6 +3,13 @@
  *    GET   /workshop/qc-checklist   jobcards:v        the garage's checklist (D-220), or the standard seven
  *    POST  /jobs/:id/qc-result      jobcards:a | e    one QC attempt: pass (needs `a`) or return (`e` or `a`)
  *
+ *  Job core C2 (0228) — rounds of the six fixed items, and the release gate:
+ *
+ *    GET   /jobs/:id/qc-rounds      jobcards:v        every round, oldest first
+ *    POST  /jobs/:id/qc-rounds      jobcards:a | e    one round of all six: a pass (6/6) needs `a`;
+ *                                                     a fail (`e` or `a`) flags rework and sends the card back to repair
+ *    GET   /jobs/:id/release-gate   jobcards:v        the release checks and whether the card may be released
+ *
  *  An attempt is a new `quality_control` row (0082, extended by 0144) holding
  *  what was checked, as the inspector saw it, the road test when there was one
  *  (0205), and the decision. It never moves
@@ -13,13 +20,16 @@
  */
 import type { FastifyInstance } from 'fastify'
 import { ulid } from 'ulid'
-import { DEFAULT_QC_CHECKLIST, qcResultBody, type QcChecklistItem } from '@salis/contract'
+import { DEFAULT_QC_CHECKLIST, qcResultBody, qcRoundBody, type QcChecklistItem } from '@salis/contract'
+import { qcRoundPassed } from '@salis/contract/rules'
+import { evaluateReleaseGate, listQcRounds, submitQcRound } from '../services/jobcore'
 import { writeAudit } from '../audit/audit'
 import { qualityControl } from '../db/schema'
 import { withTenant, type Tx } from '../db/tenant'
 import { badRequest, ruleViolated } from '../http/errors'
 import { metaOf, principalOf } from '../http/context'
 import { hasPermission, requirePermission } from '../security/permissions'
+import { requireStaff } from '../security/staff'
 import { presentRow, type RouteDeps } from './collections'
 import { collectionByKey } from '../registry'
 import { readOrgDecision } from '../services/org-decisions'
@@ -38,6 +48,41 @@ function qcDef() {
 }
 
 export function registerQcResultRoutes(app: FastifyInstance, deps: RouteDeps): void {
+  app.get('/jobs/:id/qc-rounds', async (request) => {
+    const principal = principalOf(request)
+    requireStaff(principal)
+    requirePermission(principal, 'jobcards', 'v')
+    const { id } = request.params as { id: string }
+    return withTenant(deps.db, principal, async (tx) => ({ rows: await listQcRounds(tx, (await loadJob(tx, id)).id) }))
+  })
+
+  app.post('/jobs/:id/qc-rounds', async (request, reply) => {
+    const principal = principalOf(request)
+    requireStaff(principal)
+    const parsed = qcRoundBody.safeParse(request.body ?? {})
+    if (!parsed.success) {
+      const issue = parsed.error.issues[0]
+      throw badRequest(issue?.message ?? 'Invalid QC round.', issue?.path.join('.'))
+    }
+    const passes = qcRoundPassed(Object.fromEntries(parsed.data.items.map((i) => [i.key, i])))
+    if (passes) requirePermission(principal, 'jobcards', 'a')
+    else if (!hasPermission(principal, 'jobcards', 'a')) requirePermission(principal, 'jobcards', 'e')
+    const { id } = request.params as { id: string }
+    const outcome = await withTenant(deps.db, principal, async (tx) =>
+      submitQcRound(tx, principal, await loadJob(tx, id, { forUpdate: true }), parsed.data, metaOf(request)),
+    )
+    reply.code(201)
+    return outcome
+  })
+
+  app.get('/jobs/:id/release-gate', async (request) => {
+    const principal = principalOf(request)
+    requireStaff(principal)
+    requirePermission(principal, 'jobcards', 'v')
+    const { id } = request.params as { id: string }
+    return withTenant(deps.db, principal, async (tx) => evaluateReleaseGate(tx, principal, await loadJob(tx, id), metaOf(request)))
+  })
+
   app.get('/workshop/qc-checklist', async (request) => {
     const principal = principalOf(request)
     requirePermission(principal, 'jobcards', 'v')

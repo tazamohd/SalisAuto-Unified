@@ -46,7 +46,7 @@ const CAPABILITIES = [
   { id: 'CAP-CRM', name: 'CRM and sales', modules: ['crm', 'callcenter'], objective: 'OBJ-RETENTION' },
   { id: 'CAP-REPORTING', name: 'Reporting and analytics', modules: ['reports', 'execreports'], objective: 'OBJ-VISIBILITY' },
   { id: 'CAP-GOVERNANCE', name: 'Approvals, governance and compliance', modules: ['approvals', 'audit', 'compliance', 'quality', 'safety'], objective: 'OBJ-CONTROL' },
-  { id: 'CAP-PORTALS', name: 'Portals and channels', modules: ['portaltech', 'portalcustomer', 'portalsupplier', 'portalprocure', 'kiosk'], domains: ['portals'], objective: 'OBJ-RETENTION' },
+  { id: 'CAP-PORTALS', name: 'Portals and channels', modules: ['portaltech', 'portalcustomer', 'portalsupplier', 'portalprocure', 'portalfleet', 'portalinsurer', 'kiosk'], domains: ['portals'], objective: 'OBJ-RETENTION' },
   { id: 'CAP-AI', name: 'AI and automation', modules: ['ai', 'aiadmin'], objective: 'OBJ-THROUGHPUT' },
   { id: 'CAP-PLATFORM', name: 'Administration and platform', modules: ['admin', 'departments', 'settings', 'superadmin', 'dashboard', 'network', 'ungated', 'platform'], domains: ['admin'], objective: 'OBJ-CONTROL' },
   // Four capabilities carry screens but no permission module of their own.

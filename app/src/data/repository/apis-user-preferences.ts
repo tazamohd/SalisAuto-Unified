@@ -53,4 +53,4 @@ export function createUserPreferencesApi(baseUrl: string): UserPreferencesApi {
   }
 }
 
-export const userPreferencesApi: UserPreferencesApi | null = API_URL ? createUserPreferencesApi(API_URL) : null
+export const userPreferencesApi: UserPreferencesApi | null = API_URL ? /* @__PURE__ */ createUserPreferencesApi(API_URL) : null

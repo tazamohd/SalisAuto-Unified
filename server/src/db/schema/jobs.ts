@@ -22,6 +22,7 @@ import { tenant } from './_tenant'
 import { customers, vehicles } from './customers-vehicles'
 import { estimateLines, estimates } from './estimates-approvals'
 import { parts } from './inventory'
+import { partners } from './accounting'
 import { serviceBays } from './workshop-floor'
 
 export const services = pgTable('services', {
@@ -149,6 +150,14 @@ export const jobCards = pgTable(
      *  until then, and cleared by every stage move, so each stay is escalated
      *  at most once. Written by the stuck-job worker (`jobs/stuck-jobs.ts`). */
     stageEscalatedAt: timestamp('stage_escalated_at', { withTimezone: true }),
+    /* ── Job core C1 (`drizzle/0228`): who pays for this job ──────────────
+     * `retail` is the customer at the counter; `fleet` and `insurance` name
+     * the partner who pays (a CHECK keeps the two in step). Set through
+     * `PUT /jobs/:id/payer`. `awaitingFleetConfirmation` is true while a fleet
+     * payer has a sent version it has not decided. */
+    payerType: varchar('payer_type', { length: 16 }).notNull().default('retail'),
+    payerPartnerId: varchar('payer_partner_id', { length: ULID_LENGTH }),
+    awaitingFleetConfirmation: boolean('awaiting_fleet_confirmation').notNull().default(false),
   },
   (t) => ({
     /** ADR-009 Tier 3 (`drizzle/0190`): a single-column key until `0190`,
@@ -170,6 +179,11 @@ export const jobCards = pgTable(
      * `id` is already the primary key, so this enforces nothing new. */
     orgScopedId: uniqueIndex('job_cards_org_id_key').on(t.orgId, t.id),
     codePerOrg: uniqueIndex('job_cards_org_code_idx').on(t.orgId, t.code),
+    payerPartner: foreignKey({
+      name: 'job_cards_payer_partner_fk',
+      columns: [t.orgId, t.payerPartnerId],
+      foreignColumns: [partners.orgId, partners.id],
+    }).onDelete('restrict'),
     byOrg: index('job_cards_org_idx').on(t.orgId, t.branchId, t.status),
     byTech: index('job_cards_tech_idx').on(t.orgId, t.assignedTechId),
     byAppointment: index('job_cards_appointment_idx').on(t.orgId, t.appointmentId),
@@ -719,6 +733,20 @@ export const jobPartRequests = pgTable(
     issuedPartId: varchar('issued_part_id', { length: ULID_LENGTH }),
     issuedPartSku: varchar('issued_part_sku', { length: 64 }),
     movementId: varchar('movement_id', { length: ULID_LENGTH }),
+    /* ── C4 spare parts flow (`drizzle/0229`). Set exactly when the line
+     *  belongs to a `parts_requests` row; still no price column — the sale
+     *  price and the pick live in `parts_line_prices`. ── */
+    partsRequestId: varchar('parts_request_id', { length: ULID_LENGTH }),
+    onHandAtRequest: integer('on_hand_at_request'),
+    flowState: varchar('flow_state', { length: 24 }),
+    /** Units held on the shelf for this line (`parts.reserved`). */
+    reservedQty: integer('reserved_qty').notNull().default(0),
+    purchaseOrderLineId: varchar('purchase_order_line_id', { length: ULID_LENGTH }),
+    issueSource: varchar('issue_source', { length: 24 }),
+    issuedToTechnicianId: varchar('issued_to_technician_id', { length: ULID_LENGTH }),
+    /** The estimate line the approved part was written to (`drizzle/0231`):
+     *  purchase and issue wait for that line's payer decision. */
+    estimateLineId: varchar('estimate_line_id', { length: ULID_LENGTH }),
   },
   (t) => ({
     /** ADR-009 Tier 2 (`drizzle/0189`): whose car's parts are requested.
@@ -734,6 +762,9 @@ export const jobPartRequests = pgTable(
       foreignColumns: [parts.orgId, parts.id],
     }).onDelete('restrict'),
     byPart: index('job_part_requests_part_idx').on(t.orgId, t.partId).where(sql`${t.partId} is not null`),
+    orgScopedId: uniqueIndex('job_part_requests_org_id_key').on(t.orgId, t.id),
+    byEstimateLine: index('job_part_requests_estimate_line_idx').on(t.orgId, t.estimateLineId),
+    byPartsRequest: index('job_part_requests_parts_request_idx').on(t.orgId, t.partsRequestId),
     byCode: uniqueIndex('job_part_requests_org_code_idx').on(t.orgId, t.code),
     byJob: index('job_part_requests_job_idx').on(t.orgId, t.jobCardId),
     byRequester: index('job_part_requests_requester_idx').on(t.orgId, t.requestedBy),

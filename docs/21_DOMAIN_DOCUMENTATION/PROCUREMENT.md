@@ -12,11 +12,11 @@
 
 # Domain — Procurement
 
-**Status:** GENERATED · **Capability:** CAP-PROCUREMENT · **Sources as of:** 2026-12-27
+**Status:** GENERATED · **Capability:** CAP-PROCUREMENT · **Sources as of:** 2026-12-30
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-MARGIN** (Protect parts and labour margin). It comprises 17 screens, 40 API endpoints and 2 entities, gated by the `procurement` permission module.
+This domain serves the objective **OBJ-MARGIN** (Protect parts and labour margin). It comprises 19 screens, 44 API endpoints and 2 entities, gated by the `procurement` permission module.
 
 
 ## Actors
@@ -25,7 +25,7 @@ This domain serves the objective **OBJ-MARGIN** (Protect parts and labour margin
 | --- | --- | --- | --- |
 | owner | all | unlimited | `procurement:vcedax` |
 | superadmin | platform | unlimited | `procurement:v` |
-| manager | branch | SAR 50,000 | `procurement:vcax` |
+| manager | self | may not approve | `procurement:vcax` |
 | parts | branch | SAR 10,000 | `procurement:vc` |
 | accountant | all | SAR 25,000 | `procurement:vax` |
 | procurement | all | SAR 20,000 | `procurement:vcedax` |
@@ -62,15 +62,19 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/part-warranty-claims/:id/history` | procurement:v | explicit | — | 1 |
 | POST | `/api/v1/part-warranty-claims/:id/transition` | — | explicit | — | 1 |
 | GET | `/api/v1/part-warranty-claims/export` | procurement:? | generated | — | 1 |
+| GET | `/api/v1/parts/purchase-orders/:id/match` | procurement:v | explicit | — | 3 |
+| GET | `/api/v1/parts/requests` | procurement:v | explicit | — | 2 |
+| GET | `/api/v1/parts/requests/:id` | procurement:v | explicit | — | 4 |
+| POST | `/api/v1/parts/requests/:id/purchase-orders` | procurement:c | explicit | — | 3 |
 | GET | `/api/v1/procurement/deliveries` | procurement:v | explicit | — | 2 |
 | GET | `/api/v1/procurement/purchase-orders` | procurement:? | generated | — | 4 |
 | POST | `/api/v1/procurement/purchase-orders` | procurement:c | explicit | — | 16 |
 | GET | `/api/v1/procurement/purchase-orders/:id` | procurement:? | generated | — | 6 |
 | PATCH | `/api/v1/procurement/purchase-orders/:id` | procurement:e | explicit | — | 5 |
-| POST | `/api/v1/procurement/purchase-orders/:id/approve` | procurement:a | explicit | — | 14 |
+| POST | `/api/v1/procurement/purchase-orders/:id/approve` | procurement:a | explicit | — | 16 |
 | GET | `/api/v1/procurement/purchase-orders/:id/history` | procurement:v | explicit | — | 1 |
-| GET | `/api/v1/procurement/purchase-orders/:id/lines` | procurement:v | explicit | — | 15 |
-| POST | `/api/v1/procurement/purchase-orders/:id/receive` | procurement:v | explicit | yes | 17 |
+| GET | `/api/v1/procurement/purchase-orders/:id/lines` | procurement:v | explicit | — | 17 |
+| POST | `/api/v1/procurement/purchase-orders/:id/receive` | procurement:v | explicit | yes | 19 |
 | POST | `/api/v1/procurement/purchase-orders/:id/send` | procurement:e | explicit | — | 1 |
 | GET | `/api/v1/procurement/purchase-orders/export` | procurement:? | generated | — | 6 |
 | GET | `/api/v1/procurement/reports/open-payables` | procurement:v | explicit | — | 1 |
@@ -182,6 +186,8 @@ stateDiagram-v2
 | D-PurchaseOrder | `/purchase-order` | app | data-backed | yes | yes | yes | verified | yes |
 | D-Purchase-Order-Detail | `/purchase-order-detail` | app | data-backed | yes | yes | yes | verified | yes |
 | D-Goods-Receipt | `/goods-receipt` | app | data-backed | yes | yes | yes | verified | yes |
+| D-Parts-Desk | `/parts-desk` | app | data-backed | yes | yes | yes | verified | yes |
+| D-Parts-Receiving | `/parts-receiving` | app | data-backed | yes | yes | yes | verified | yes |
 | F-056 | `/parts-auto-reorder` | app | data-backed | yes | yes | yes | verified | yes |
 | F-060 | `/automated-reordering` | app | data-backed | yes | yes | yes | verified | yes |
 | F-068 | `/suppliers` | app | data-backed | yes | yes | yes | verified | yes |
@@ -206,7 +212,7 @@ stateDiagram-v2
 | Fact | Source |
 | --- | --- |
 | Entities and columns | `server/src/db/schema/` |
-| Endpoints and guards | `server/src/routes/part-warranties.ts`, `server/src/routes/collections.ts (generated from server/src/registry.ts)`, `server/src/routes/history.ts`, `server/src/routes/procurement-reports.ts` |
+| Endpoints and guards | `server/src/routes/part-warranties.ts`, `server/src/routes/collections.ts (generated from server/src/registry.ts)`, `server/src/routes/history.ts`, `server/src/routes/parts-flow.ts` |
 | Permissions | `packages/contract/src/rbac.ts` |
 | Rules | `packages/contract/src/rules/procurement.ts` |
 | Screens | `project-control/MASTER_REGISTRY.json` |

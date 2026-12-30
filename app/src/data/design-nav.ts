@@ -1,6 +1,6 @@
 import { REPORT_NEEDS } from './report-needs'
 
-/** The lean sidebar (Sidebar Redesign, option B): ten groups, twenty-nine
+/** The lean sidebar (Sidebar Redesign, option B): eleven groups, thirty-two
  *  links, every one with its Arabic and English name.
  *
  *  Pages that used to be separate links are now `tabs` of the link that owns
@@ -29,6 +29,7 @@ export type DesignNavKey =
   | 'customers'
   | 'vehicles'
   | 'fleet'
+  | 'insurance'
   | 'invoices'
   | 'expenses'
   | 'accounting'
@@ -37,6 +38,8 @@ export type DesignNavKey =
   | 'inventory'
   | 'purchasing'
   | 'partsNetwork'
+  | 'partsDesk'
+  | 'partsReceiving'
   | 'leads'
   | 'campaigns'
   | 'followUps'
@@ -98,6 +101,7 @@ export type DesignNavGroupKey =
   | 'customers'
   | 'finance'
   | 'parts'
+  | 'partners'
   | 'marketing'
   | 'team'
   | 'insight'
@@ -187,7 +191,6 @@ export const DESIGN_NAV: readonly DesignNavGroup[] = [
           tab('Estimates', 'عروض الأسعار', '/estimates', 'Estimates'),
           tab('Quotations', 'عروض قبل الاستلام', '/quotes', 'Quotes'),
           tab('Inspections & guides', 'الفحوص والأدلة', '/service-templates', 'Service-Templates'),
-          tab('Insurance claims', 'مطالبات التأمين', '/insurance-claims', 'Insurance-Claims'),
         ],
       },
       {
@@ -215,13 +218,6 @@ export const DESIGN_NAV: readonly DesignNavGroup[] = [
         ],
       },
       { key: 'vehicles', en: 'Vehicles', ar: 'المركبات', icon: 'Car', route: '/vehicles', screen: 'Vehicles' },
-      {
-        key: 'fleet', en: 'Fleet accounts', ar: 'الأسطول', icon: 'Truck', route: '/fleet-management', screen: 'FleetManagement',
-        tabs: [
-          tab('Accounts', 'الحسابات', '/fleet-management', 'FleetManagement'),
-          tab('Contracts', 'العقود', '/fleet-contract', 'FleetContract'),
-        ],
-      },
     ],
   },
   {
@@ -262,6 +258,8 @@ export const DESIGN_NAV: readonly DesignNavGroup[] = [
     ar: 'القطع والمشتريات',
     items: [
       { key: 'inventory', en: 'Inventory', ar: 'المخزون', icon: 'Package', route: '/inventory', screen: 'Inventory' },
+      { key: 'partsDesk', en: 'Parts desk', ar: 'مكتب القطع', icon: 'ClipboardList', route: '/parts-desk', screen: 'Parts-Desk' },
+      { key: 'partsReceiving', en: 'Receiving & returns', ar: 'الاستلام والمرتجعات', icon: 'PackageCheck', route: '/parts-receiving', screen: 'Parts-Receiving' },
       {
         key: 'purchasing', en: 'Purchasing & suppliers', ar: 'المشتريات والموردون', icon: 'ShoppingCart', route: '/purchase-orders', screen: 'Purchase-Orders',
         tabs: [
@@ -278,6 +276,33 @@ export const DESIGN_NAV: readonly DesignNavGroup[] = [
           tab('Incoming', 'الواردة', '/parts-network/incoming', 'PartsNetwork.Incoming'),
           tab('Quotations', 'العروض', '/parts-network/quotations', 'PartsNetwork.Quotations'),
           tab('Orders', 'الأوامر', '/parts-network/orders', 'PartsNetwork.Orders'),
+        ],
+      },
+    ],
+  },
+  {
+    key: 'partners',
+    en: 'Partners',
+    ar: 'الشركاء',
+    items: [
+      {
+        key: 'fleet', en: 'Fleet accounts', ar: 'الأسطول', icon: 'Truck', route: '/fleet-management', screen: 'FleetManagement',
+        tabs: [
+          tab('Accounts', 'الحسابات', '/fleet-management', 'FleetManagement'),
+          tab('Contracts', 'العقود', '/fleet-contract', 'FleetContract'),
+          tab('Check-in', 'الاستلام', '/fleet-check-in', 'Fleet-Check-In'),
+          tab('Estimate', 'التقدير', '/fleet-estimate', 'Fleet-Estimate'),
+          tab('Repair and QC', 'الإصلاح والجودة', '/fleet-repair-qc', 'Fleet-Repair-QC'),
+          tab('Release', 'التسليم', '/fleet-release', 'Fleet-Release'),
+          tab('Fleet billing', 'فوترة الأسطول', '/fleet-billing', 'Fleet-Billing'),
+        ],
+      },
+      {
+        key: 'insurance', en: 'Insurance claims', ar: 'مطالبات التأمين', icon: 'Shield', route: '/insurance-claims', screen: 'Insurance-Claims',
+        tabs: [
+          tab('Claims', 'المطالبات', '/insurance-claims', 'Insurance-Claims'),
+          tab('Claim on a job card', 'مطالبة على بطاقة العمل', '/insurance-claim', 'Insurance-Job-Claim'),
+          tab('Insurer settlement', 'تسوية شركات التأمين', '/insurance-settlement', 'Insurance-Settlement'),
         ],
       },
     ],

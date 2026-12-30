@@ -59,7 +59,13 @@ export function Breadcrumbs({
                   <Link
                     to={routeForRole(item.to, role)}
                     dir={dir(item)}
-                    className="rounded-sm text-muted no-underline hover:text-link hover:underline focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-salis-blue"
+                    className={cn(
+                      /* A 44px hit area (master §8) held by padding and an equal negative
+                       * margin, so the trail keeps its height. */
+                      '-my-3 inline-flex min-h-11 items-center rounded-sm text-muted no-underline',
+                      item.code && 'font-mono font-semibold',
+                      'hover:text-link hover:underline focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-salis-blue',
+                    )}
                   >
                     {text(item)}
                   </Link>
@@ -67,7 +73,7 @@ export function Breadcrumbs({
                   <span
                     aria-current={last ? 'page' : undefined}
                     dir={dir(item)}
-                    className={last ? 'font-semibold text-heading' : undefined}
+                    className={cn(last && 'font-semibold text-heading', item.code && 'font-mono')}
                   >
                     {text(item)}
                   </span>

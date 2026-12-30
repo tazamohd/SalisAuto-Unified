@@ -33,6 +33,8 @@ const DICTIONARIES = [
   path.join(APP, 'src', 'data', 'ar-overrides-4.ts'),
   path.join(APP, 'src', 'data', 'ar-overrides-6.ts'),
   path.join(APP, 'src', 'data', 'ar-overrides-certs.ts'),
+  path.join(APP, 'src', 'data', 'ar-overrides-fleet.ts'),
+  path.join(APP, 'src', 'data', 'ar-overrides-insurance.ts'),
   path.join(APP, 'src', 'data', 'ar-supplement.ts'),
 ]
 const REGISTER = path.join(REPO, 'project-control', 'PERMISSION_REGISTRY.json')

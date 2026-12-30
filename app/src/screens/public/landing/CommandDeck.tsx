@@ -52,7 +52,7 @@ function domainLines(t: T): readonly { name: string; body: string }[] {
   ]
 }
 
-/** The fourteen roles and their approval ceiling in SAR — the artifact's
+/** The sixteen roles and their approval ceiling in SAR — the artifact's
  *  `ROLE_LINES`. A ceiling of `0` prints struck through: a role that may
  *  approve nothing is a boundary, not a lesser role. */
 function roleLines(t: T): readonly { name: string; ceiling: string }[] {
@@ -71,6 +71,10 @@ function roleLines(t: T): readonly { name: string; ceiling: string }[] {
     { name: t('QC Inspector — مفتش الجودة'), ceiling: '0' },
     { name: t('Customer — عميل'), ceiling: '0' },
     { name: t('Supplier — مورّد'), ceiling: '0' },
+    { name: t('Fleet Manager — مدير الأسطول'), ceiling: '0' },
+    { name: t('Insurer Assessor — مقيّم شركة التأمين'), ceiling: '0' },
+    { name: t('Fleet Manager — مدير الأسطول'), ceiling: '0' },
+    { name: t('Insurer Assessor — مقيّم شركة التأمين'), ceiling: '0' },
   ]
 }
 
@@ -111,7 +115,7 @@ export function CommandDeck({ t }: { t: T }) {
         <b translate="no">domains</b> — {t('the thirteen functional domains')}
       </span>,
       <span>
-        <b translate="no">roles</b> — {t('the fourteen roles and what each may approve')}
+        <b translate="no">roles</b> — {t('the sixteen roles and what each may approve')}
       </span>,
       <span>
         <b translate="no">zatca</b> — {t('the e-invoicing pipeline, step by step')}
@@ -190,7 +194,7 @@ export function CommandDeck({ t }: { t: T }) {
   }
 
   function listRoles(): void {
-    push(<u>{t('FOURTEEN ROLES · APPROVAL CEILING IN SAR')}</u>)
+    push(<u>{t('SIXTEEN ROLES · APPROVAL CEILING IN SAR')}</u>)
     for (const role of roleLines(t)) {
       push(
         <span>

@@ -38,6 +38,19 @@ export const fleets = pgTable(
     /* Fleet portal terms (`drizzle/0162`). Integer halalas, null = not set. */
     monthlyBudgetHalalas: money('monthly_budget_halalas'),
     autoApprovalLimitHalalas: money('auto_approval_limit_halalas'),
+    /* Fleet payer flow (`drizzle/0232`). The partner the fleet is billed as,
+     * linked on first use; auto-approval is off until the fleet manager turns
+     * it on (owner #06); the pickup code is stored hashed (owner #15). */
+    partnerId: varchar('partner_id', { length: ULID_LENGTH }),
+    autoApprovalEnabled: boolean('auto_approval_enabled').notNull().default(false),
+    autoApprovalSetBy: varchar('auto_approval_set_by', { length: ULID_LENGTH }),
+    poRequired: boolean('po_required').notNull().default(false),
+    /** `on_account` · `pay_at_release` (CHECKed). */
+    releaseMode: varchar('release_mode', { length: 16 }).notNull().default('on_account'),
+    pickupCodeHash: text('pickup_code_hash'),
+    pickupCodeRotatedAt: timestamp('pickup_code_rotated_at', { withTimezone: true }),
+    termsUpdatedBy: varchar('terms_updated_by', { length: ULID_LENGTH }),
+    termsUpdatedAt: timestamp('terms_updated_at', { withTimezone: true }),
   },
   (t) => ({
     byOrg: index('fleets_org_idx').on(t.orgId),

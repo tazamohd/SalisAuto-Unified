@@ -21,6 +21,7 @@ import {
   INVOICE_JOB_RELEASED_STATUSES,
   QTY_SCALE,
   type CreditNoteRefundCreate,
+  type InvoiceKind,
 } from '@salis/contract'
 import type { BuyerAddress, InvoiceCreate, InvoiceUpdate, CreditNoteCreate } from '@salis/contract'
 import {
@@ -32,7 +33,10 @@ import {
   checkRefund,
   computeCreditNoteTotals,
   computeInvoiceTotals,
+  creditFromGross,
+  defaultKind,
   greaterDiscountHalalas,
+  profileOfKind,
   quantityToMilli,
 } from '@salis/contract/rules'
 import { alreadyPosted, postJournalEntry, postedEntryIdOf } from '../../accounting/posting'
@@ -54,11 +58,12 @@ import { advanceInvoiceChain, lockChain, nextDocumentCode } from '../../db/docum
 import { orgDay } from '../../db/org-timezone'
 import type { Principal, Tx } from '../../db/tenant'
 import type { RequestMeta } from '../../http/context'
-import { badRequest, conflict, notFound, ruleViolated } from '../../http/errors'
+import { badRequest, conflict, notFound, ruleViolated, type ApiError } from '../../http/errors'
 import { requireApproval } from '../../security/permissions'
 import { sarString } from '../../present'
 import { assertTransition } from '../../writers/writers'
 import { resolvePayerForBilling } from '../../vehicle-parties'
+import { returnedPartLineIds } from '../../services/jobcore/returned-parts'
 import { assertFleetContractUsable } from '../fleets/fleets.service'
 import { accrueForInvoice } from '../commissions/commissions.service'
 import { pihOf, v1Hash } from '../../zatca/chain'
@@ -253,7 +258,7 @@ async function assertLinkedWithinApproved(tx: Tx, estimateId: string | null, tot
 /** The due date is today or later on the organization's calendar
  *  (`checkInvoiceDueDate`). Asked by every write that sets a due date, and again
  *  at issue, where the date is about to become the receivable's. */
-async function assertDueDate(tx: Tx, orgId: string, dueDate: string): Promise<void> {
+export async function assertDueDate(tx: Tx, orgId: string, dueDate: string): Promise<void> {
   const failure = checkInvoiceDueDate({ dueDate, invoiceDate: await orgDay(tx, orgId) })
   if (failure) throw ruleViolated(failure.message, 'dueDate', failure.messages)
 }
@@ -453,6 +458,24 @@ export async function updateInvoice(
   return after
 }
 
+/** What one estimate line bills. A line that predates job core bills as it
+ *  stands. A versioned one bills only by the payer's own decision: approved in
+ *  full, adjusted at the approved amount, and never when it is rework, pending,
+ *  rejected or on a superseded version. A part that was returned is not billed. */
+function billableEstimateLine(
+  { line, versionStatus }: Awaited<ReturnType<typeof repo.listEstimateLines>>[number],
+  returned: ReadonlySet<string>,
+): repo.EstimateLineRow[] {
+  if (returned.has(line.id)) return []
+  if (line.versionId === null) return [line]
+  if (line.isRework || versionStatus === 'superseded') return []
+  if (line.payerDecision === 'approved') return [line]
+  if (line.payerDecision === 'adjusted' && line.approvedHalalas !== null) {
+    return [{ ...line, qty: 1, unitPriceHalalas: line.approvedHalalas }]
+  }
+  return []
+}
+
 /** What raising an invoice from an estimate still needs from the caller. */
 export interface EstimateInvoiceInput {
   dueDate: string
@@ -498,7 +521,9 @@ export async function invoiceFromEstimate(
    * billing the job twice. */
   if (estimate.jobCardId) await assertJobNotInvoiced(tx, estimate.jobCardId)
 
-  const lines = await repo.listEstimateLines(tx, estimate.id)
+  const estimateRows = await repo.listEstimateLines(tx, estimate.id)
+  const returned = await returnedPartLineIds(tx, estimateRows.map((row) => row.line.id))
+  const lines = estimateRows.flatMap((row) => billableEstimateLine(row, returned))
   if (lines.length === 0) throw ruleViolated('That estimate has no lines to invoice.', 'lines')
 
   const totals = computeInvoiceTotals(
@@ -591,6 +616,11 @@ export async function invoiceFromEstimate(
   return invoice
 }
 
+const BUYER_VAT_MISSING = {
+  en: 'A B2B (standard) tax invoice needs the buyer’s VAT number. Add it to the draft before issuing.',
+  ar: 'الفاتورة الضريبية لمنشأة تحتاج إلى الرقم الضريبي للمشتري. أضفه إلى المسودة قبل الإصدار.',
+}
+
 const BUYER_ADDRESS_MISSING = {
   en: 'A standard (B2B) tax invoice needs the buyer’s national address. Add it to the draft before issuing.',
   ar: 'الفاتورة الضريبية لمنشأة تحتاج إلى العنوان الوطني للمشتري. أضفه إلى المسودة قبل الإصدار.',
@@ -604,12 +634,16 @@ export interface IssuedInvoice {
 }
 
 /** Issues a draft: chains it (ZATCA Phase 2 when this deployment can sign,
- *  Phase 1 otherwise), posts the receivable, and moves the job card on. */
+ *  Phase 1 otherwise), posts the receivable, and moves the job card on.
+ *
+ *  `kind`, when given, is the invoice kind billing decided; otherwise the
+ *  draft's own, else what its buyer VAT number says. It is written onto the
+ *  row as it is issued, and the ZATCA profile follows it. */
 export async function issueInvoice(
   tx: Tx,
   principal: Principal,
   ref: string,
-  ctx: { zatca?: ZatcaService; jobFlow: JobFlow; meta: AuditMeta },
+  ctx: { zatca?: ZatcaService; jobFlow: JobFlow; meta: AuditMeta; kind?: InvoiceKind },
 ): Promise<IssuedInvoice> {
   const { zatca, meta } = ctx
   const before = await loadInvoice(tx, ref)
@@ -635,7 +669,11 @@ export async function issueInvoice(
    * Phase 1 (QR, v1 hash). Decided before the chain lock, with the profile's
    * own refusals. */
   const unit = zatca ? await zatca.unitForSigning(tx, before.orgId) : null
-  const profile = profileFor(before.buyerVatNumber)
+  const kind: InvoiceKind = ctx.kind ?? (before.invoiceKind as InvoiceKind | null) ?? defaultKind(before.buyerVatNumber)
+  if (kind === 'b2b' && !before.buyerVatNumber) {
+    throw ruleViolated(BUYER_VAT_MISSING.en, 'buyerVatNumber', BUYER_VAT_MISSING)
+  }
+  const profile = profileOfKind(kind)
   if (unit && profile === 'standard' && !before.buyerAddress) {
     throw ruleViolated(
       BUYER_ADDRESS_MISSING.en,
@@ -672,7 +710,7 @@ export async function issueInvoice(
     const position = ZatcaService.position({ icv, pih: pihOf(previous), issuedAt })
     let signed
     try {
-      signed = zatca.sign(invoiceDocument(before, lines, unit, position), unit)
+      signed = zatca.sign(invoiceDocument({ ...before, invoiceKind: kind }, lines, unit, position), unit)
     } catch (err) {
       /* The document cannot be formed; the transaction rolls back, still a
        * draft, the chain head unmoved. */
@@ -715,7 +753,11 @@ export async function issueInvoice(
     }
   }
 
-  const after = await repo.updateInvoiceAtVersion(tx, before.id, before.version, { ...set, updatedBy: principal.userId })
+  const after = await repo.updateInvoiceAtVersion(tx, before.id, before.version, {
+    ...set,
+    invoiceKind: kind,
+    updatedBy: principal.userId,
+  })
   if (!after) throw conflict('This invoice changed since you loaded it.')
   /* Same transaction: the head moves if and only if this invoice was issued. */
   await advanceInvoiceChain(tx, before.orgId, after.hashSelf as string)
@@ -869,6 +911,19 @@ export async function settleInvoice(
     updatedBy: principal.userId,
   })
   if (!payment) throw notFound('Payment')
+  /* Billing core: every payment's settlement is in `payment_allocations`; a
+   * counter payment pays its one invoice directly. */
+  await repo.insertPaymentAllocation(tx, {
+    id: ulid(),
+    orgId: principal.orgId,
+    branchId: principal.branchId,
+    paymentId,
+    invoiceId: invoice.id,
+    amountHalalas: amount,
+    mode: 'direct',
+    createdBy: principal.userId,
+    updatedBy: principal.userId,
+  })
 
   const updated = await repo.updateLockedInvoice(tx, invoice.id, {
     paidHalalas: paid,
@@ -1015,6 +1070,25 @@ function priceCredit(
   return computeCreditNoteTotals(header, before, after)
 }
 
+/** What already credits the invoice: every note that does or may, or the
+ *  invoice's own running figure with the notes awaiting clearance, whichever is
+ *  higher. An amount note names no line, so the per-line check cannot see it. */
+async function creditedSoFar(
+  tx: Tx,
+  invoice: InvoiceRow,
+  opts: { drafts: boolean; excludeId?: string },
+): Promise<number> {
+  return Math.max(
+    await repo.creditCommitments(tx, invoice.id, opts),
+    invoice.creditedHalalas + (await repo.pendingCreditTotal(tx, invoice.id)),
+  )
+}
+
+function overCredit(note: { en: string; ar: string }, invoiceCode: string, field: string): ApiError {
+  const en = `${note.en} would credit more than is left of ${invoiceCode}.`
+  return ruleViolated(en, field, { en, ar: `يتجاوز ${note.ar} المتبقي من الفاتورة ${invoiceCode}.` })
+}
+
 /** A note with everything its wire shape shows. */
 export interface CreditNoteDetail {
   note: CreditNoteRecord
@@ -1042,8 +1116,9 @@ export async function createCreditNote(
   input: CreditNoteCreate,
   meta: AuditMeta,
 ): Promise<CreditNoteDetail> {
-  /* Another tenant's invoice is invisible under RLS: a 404, never a 403. */
-  const invoice = await loadInvoice(tx, invoiceRef)
+  /* Another tenant's invoice is invisible under RLS: a 404, never a 403.
+   * Locked, so what is left to credit is read with no settlement in flight. */
+  const invoice = await loadInvoice(tx, invoiceRef, { forUpdate: true })
   assertCreditable(invoice)
   const lines = await repo.listInvoiceLines(tx, invoice.id)
   assertReconciles(invoice, lines)
@@ -1076,6 +1151,11 @@ export async function createCreditNote(
 
   const totals = priceCredit(invoice, lines, credited, requested)
   if (totals.totalHalalas <= 0) throw ruleViolated('This credit comes to SAR 0; there is nothing to credit.', 'lines')
+  /* Every issued or pending credit of either kind (line or amount) plus this
+   * one stays within the invoice. Competing drafts are judged when they issue. */
+  if ((await creditedSoFar(tx, invoice, { drafts: false })) + totals.totalHalalas > invoice.totalHalalas) {
+    throw overCredit({ en: 'This credit note', ar: 'هذا الإشعار الدائن' }, invoice.code, 'lines')
+  }
 
   const cnId = ulid()
   const cn = await repo.insertCreditNote(tx, {
@@ -1160,6 +1240,90 @@ export async function createCreditNote(
   return { note: cn, lines: [...cnLines].sort((a, b) => a.sort - b.sort), refunds: [] }
 }
 
+const NO_NET_FOR_GROSS = {
+  en: 'No net amount reaches exactly that total at VAT 15%; adjust it by one halala.',
+  ar: 'لا يوجد مبلغ صافٍ يبلغ هذا الإجمالي تمامًا بضريبة 15%؛ عدّله بهللة واحدة.',
+}
+
+/** A draft credit note of a set amount incl. VAT 15%: a short pay accepted, a
+ *  dispute settled (billing core). It names no invoice line: one line, quantity
+ *  1, at the net that reaches exactly that gross; the tax and income account
+ *  are the invoice's first line's. Refused when VAT rounding cannot reach the
+ *  amount to the halala, or when it exceeds what is left of the invoice.
+ *  Issued like any other note. */
+export async function createAmountCreditNote(
+  tx: Tx,
+  principal: Principal,
+  invoiceRef: string,
+  input: { grossHalalas: number; reason: string; description: string; descriptionAr: string },
+  meta: AuditMeta,
+): Promise<CreditNoteDetail> {
+  const invoice = await loadInvoice(tx, invoiceRef, { forUpdate: true })
+  assertCreditable(invoice)
+  const split = creditFromGross(input.grossHalalas)
+  if (!split) throw ruleViolated(NO_NET_FOR_GROSS.en, 'amountHalalas', NO_NET_FOR_GROSS)
+  /* Drafts count here: two settlements racing on one invoice must not both fit. */
+  const left = invoice.totalHalalas - (await creditedSoFar(tx, invoice, { drafts: true }))
+  if (input.grossHalalas > left) {
+    const en = `That credit is more than is left of ${invoice.code}.`
+    throw ruleViolated(en, 'amountHalalas', { en, ar: `هذا الإشعار أكبر من المتبقي من الفاتورة ${invoice.code}.` })
+  }
+  const [first] = await repo.listInvoiceLines(tx, invoice.id)
+  const [taxId] = await inheritedLineTaxIds(tx, principal, [first?.taxId ?? null])
+  const cnId = ulid()
+  const cn = await repo.insertCreditNote(tx, {
+    id: cnId,
+    orgId: principal.orgId,
+    branchId: invoice.branchId,
+    code: await nextCode(tx, 'CN'),
+    invoiceId: invoice.id,
+    invoiceCode: invoice.code,
+    invoiceIssuedAt: invoice.issuedAt as Date,
+    customerId: invoice.customerId,
+    customerName: invoice.customerName,
+    status: 'draft',
+    reasonCode: 'amount_changed',
+    reason: input.reason,
+    subtotalHalalas: split.netHalalas,
+    discountHalalas: 0,
+    taxHalalas: split.vatHalalas,
+    totalHalalas: input.grossHalalas,
+    buyerVatNumber: invoice.buyerVatNumber,
+    createdBy: principal.userId,
+    updatedBy: principal.userId,
+  })
+  if (!cn) throw notFound('Credit note')
+  const lines = await repo.insertCreditNoteLines(tx, [
+    {
+      id: ulid(),
+      orgId: principal.orgId,
+      branchId: invoice.branchId,
+      creditNoteId: cnId,
+      invoiceLineId: null,
+      description: input.description,
+      descriptionAr: input.descriptionAr,
+      kind: first?.kind ?? 'labour',
+      qty: 1,
+      unitPriceHalalas: split.netHalalas,
+      taxId: taxId as string,
+      incomeAccountId: first?.incomeAccountId ?? null,
+      sort: 0,
+      createdBy: principal.userId,
+      updatedBy: principal.userId,
+    },
+  ])
+  await writeAudit(tx, {
+    actor: principal,
+    action: 'create',
+    entity: 'credit_note',
+    entityId: cnId,
+    after: cn,
+    reason: `against ${invoice.code}: ${input.reason}`,
+    ...meta,
+  })
+  return { note: cn, lines, refunds: [] }
+}
+
 export interface IssuedCreditNote {
   detail: CreditNoteDetail
   submissionId: string | null
@@ -1192,7 +1356,10 @@ export async function issueCreditNote(
   const credited = await repo.creditedByLine(tx, invoice.id)
   const byId = new Map(lines.map((line) => [line.id, line]))
   const requested = new Map<string, number>()
-  cnLines.forEach((cnLine, index) => {
+  /* An amount note (a short pay accepted, a dispute settled) names no invoice
+   * line; its own lines price it, with no discount. */
+  const amountNote = cnLines.length > 0 && cnLines.every((l) => !l.invoiceLineId && !l.debitNoteLineId)
+  if (!amountNote) cnLines.forEach((cnLine, index) => {
     const line = cnLine.invoiceLineId ? byId.get(cnLine.invoiceLineId) : undefined
     if (!line) throw conflict(`${cn.code} names a line that is no longer on ${invoice.code}.`)
     const failure = checkCreditQuantity({
@@ -1205,8 +1372,15 @@ export async function issueCreditNote(
     if (failure) throw ruleViolated(`${cn.code}: ${failure.message}`, failure.field)
     requested.set(line.id, quantityToMilli(cnLine.qty))
   })
-  const totals = priceCredit(invoice, lines, credited, requested)
+  const totals = amountNote
+    ? computeInvoiceTotals(cnLines.map((l) => ({ qty: l.qty, unitPriceHalalas: l.unitPriceHalalas })))
+    : priceCredit(invoice, lines, credited, requested)
   if (totals.totalHalalas <= 0) throw ruleViolated('This credit comes to SAR 0; there is nothing to credit.', 'lines')
+  /* Whatever its lines say, no note takes the invoice's credits past the
+   * invoice itself. */
+  if ((await creditedSoFar(tx, invoice, { drafts: false, excludeId: cn.id })) + totals.totalHalalas > invoice.totalHalalas) {
+    throw overCredit({ en: cn.code, ar: cn.code }, invoice.code, 'lines')
+  }
 
   /* Reversing revenue sits under the same ceiling as issuing did — on the
    * invoice's RUNNING credit total, read under the invoice lock, so it cannot

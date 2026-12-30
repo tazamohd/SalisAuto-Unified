@@ -30,8 +30,12 @@ export const payments = pgTable(
     reference: varchar('reference', { length: 64 }),
     amountHalalas: money('amount_halalas').notNull(),
     note: text('note'),
+    /** Who paid (`drizzle/0230`), for a payment that pays many invoices
+     *  through `payment_allocations`. Null for a counter payment. */
+    partnerId: varchar('partner_id', { length: ULID_LENGTH }),
   },
   (t) => ({
+    orgScopedId: uniqueIndex('payments_org_id_key').on(t.orgId, t.id),
     byInvoice: index('payments_invoice_idx').on(t.orgId, t.invoiceId),
     /* ADR-009 Tier 1 (`drizzle/0137`): a payment against no invoice cannot be
      *  reconciled. Nullable (an unallocated payment), so MATCH SIMPLE skips

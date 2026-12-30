@@ -37,6 +37,8 @@ const DICTIONARIES = new Set(
     'data/ar-overrides-4.ts',
     'data/ar-overrides-6.ts',
     'data/ar-overrides-certs.ts',
+    'data/ar-overrides-fleet.ts',
+    'data/ar-overrides-insurance.ts',
   ].map((f) => resolve(srcDir, f)),
 )
 function allSource(dir: string): string[] {

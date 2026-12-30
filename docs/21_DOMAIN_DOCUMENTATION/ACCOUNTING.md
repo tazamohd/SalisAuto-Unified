@@ -12,11 +12,11 @@
 
 # Domain — Accounting and finance
 
-**Status:** GENERATED · **Capability:** CAP-ACCOUNTING · **Sources as of:** 2026-12-28
+**Status:** GENERATED · **Capability:** CAP-ACCOUNTING · **Sources as of:** 2026-12-30
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-CASH** (Shorten the cash cycle). It comprises 44 screens, 253 API endpoints and 2 entities, gated by the `accounting`, `insurance`, `expenses` permission modules.
+This domain serves the objective **OBJ-CASH** (Shorten the cash cycle). It comprises 46 screens, 255 API endpoints and 2 entities, gated by the `accounting`, `insurance`, `expenses` permission modules.
 
 
 ## Actors
@@ -25,7 +25,8 @@ This domain serves the objective **OBJ-CASH** (Shorten the cash cycle). It compr
 | --- | --- | --- | --- |
 | owner | all | unlimited | `accounting:vax` `insurance:vax` `expenses:vcax` |
 | superadmin | platform | unlimited | `accounting:v` `insurance:v` `expenses:v` |
-| manager | branch | SAR 50,000 | `accounting:vx` `insurance:vx` `expenses:vx` |
+| manager | self | may not approve | `accounting:vx` `insurance:vx` `expenses:vx` |
+| advisor | branch | SAR 5,000 | `insurance:vce` |
 | accountant | all | SAR 25,000 | `accounting:vcedax` `insurance:vcedax` `expenses:vcedax` |
 | test | all | unlimited | `accounting:vcedax` `insurance:vcedax` `expenses:vcedax` |
 
@@ -205,29 +206,28 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/insurance-claim-supplements/:id` | insurance:? | generated | — | 1 |
 | GET | `/api/v1/insurance-claim-supplements/:id/history` | insurance:v | explicit | — | 1 |
 | GET | `/api/v1/insurance-claim-supplements/export` | insurance:? | generated | — | 1 |
-| GET | `/api/v1/insurance-claims` | insurance:? | generated | — | 9 |
-| POST | `/api/v1/insurance-claims` | insurance:c | explicit | — | 14 |
+| GET | `/api/v1/insurance-claims` | insurance:? | generated | — | 10 |
+| POST | `/api/v1/insurance-claims` | insurance:c | explicit | — | 15 |
 | GET | `/api/v1/insurance-claims/:id` | insurance:? | generated | — | 3 |
-| POST | `/api/v1/insurance-claims/:id/approve` | insurance:a | explicit | — | 5 |
-| POST | `/api/v1/insurance-claims/:id/authorize` | insurance:a | explicit | — | 2 |
-| GET | `/api/v1/insurance-claims/:id/case` | insurance:v | explicit | — | 2 |
-| POST | `/api/v1/insurance-claims/:id/events` | insurance:c | explicit | — | 1 |
+| POST | `/api/v1/insurance-claims/:id/approve` | insurance:a | explicit | — | 6 |
+| POST | `/api/v1/insurance-claims/:id/authorize` | insurance:a | explicit | — | 3 |
+| GET | `/api/v1/insurance-claims/:id/case` | insurance:v | explicit | — | 3 |
+| POST | `/api/v1/insurance-claims/:id/events` | insurance:c | explicit | — | 2 |
 | GET | `/api/v1/insurance-claims/:id/history` | insurance:v | explicit | — | 1 |
-| POST | `/api/v1/insurance-claims/:id/pay` | insurance:e | explicit | — | 6 |
-| POST | `/api/v1/insurance-claims/:id/reject` | insurance:a | explicit | — | 2 |
-| POST | `/api/v1/insurance-claims/:id/supplements` | insurance:c | explicit | — | 2 |
+| POST | `/api/v1/insurance-claims/:id/reject` | insurance:a | explicit | — | 3 |
+| POST | `/api/v1/insurance-claims/:id/supplements` | insurance:c | explicit | — | 3 |
 | GET | `/api/v1/insurance-claims/export` | insurance:? | generated | — | 3 |
 | GET | `/api/v1/insurance-incident-parties` | insurance:? | generated | — | 2 |
 | GET | `/api/v1/insurance-incident-parties/:id` | insurance:? | generated | — | 1 |
 | GET | `/api/v1/insurance-incident-parties/:id/history` | insurance:v | explicit | — | 1 |
 | GET | `/api/v1/insurance-incident-parties/export` | insurance:? | generated | — | 1 |
-| GET | `/api/v1/insurance-incidents` | insurance:? | generated | — | 2 |
-| POST | `/api/v1/insurance-incidents` | insurance:c | explicit | — | 1 |
+| GET | `/api/v1/insurance-incidents` | insurance:? | generated | — | 3 |
+| POST | `/api/v1/insurance-incidents` | insurance:c | explicit | — | 2 |
 | GET | `/api/v1/insurance-incidents/:id` | insurance:? | generated | — | 1 |
-| POST | `/api/v1/insurance-incidents/:id/claims` | insurance:c | explicit | — | 1 |
-| POST | `/api/v1/insurance-incidents/:id/events` | insurance:c | explicit | — | 1 |
+| POST | `/api/v1/insurance-incidents/:id/claims` | insurance:c | explicit | — | 2 |
+| POST | `/api/v1/insurance-incidents/:id/events` | insurance:c | explicit | — | 2 |
 | GET | `/api/v1/insurance-incidents/:id/history` | insurance:v | explicit | — | 1 |
-| POST | `/api/v1/insurance-incidents/:id/parties` | insurance:c | explicit | — | 1 |
+| POST | `/api/v1/insurance-incidents/:id/parties` | insurance:c | explicit | — | 2 |
 | GET | `/api/v1/insurance-incidents/export` | insurance:? | generated | — | 1 |
 | GET | `/api/v1/insurance-policies` | insurance:? | generated | — | 8 |
 | GET | `/api/v1/insurance-policies/:id` | insurance:? | generated | — | 3 |
@@ -246,8 +246,11 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/insurance-repair-authorizations/:id` | insurance:? | generated | — | 1 |
 | GET | `/api/v1/insurance-repair-authorizations/:id/history` | insurance:v | explicit | — | 1 |
 | GET | `/api/v1/insurance-repair-authorizations/export` | insurance:? | generated | — | 1 |
-| POST | `/api/v1/insurance-supplements/:id/respond` | insurance:a | explicit | — | 1 |
-| GET | `/api/v1/insurance/claims/summary` | insurance:v | explicit | — | 1 |
+| POST | `/api/v1/insurance-supplements/:id/respond` | insurance:a | explicit | — | 2 |
+| GET | `/api/v1/insurance/claims/summary` | insurance:v | explicit | — | 2 |
+| GET | `/api/v1/jobs/:id/insurance-claim` | insurance:v | explicit | — | 2 |
+| PUT | `/api/v1/jobs/:id/insurance-claim` | insurance:e | explicit | — | 4 |
+| POST | `/api/v1/jobs/:id/insurance-claim/submit` | insurance:c | explicit | — | 4 |
 | GET | `/api/v1/loan-contracts` | insurance:? | generated | — | 2 |
 | GET | `/api/v1/loan-contracts/:id` | insurance:? | generated | — | 2 |
 | GET | `/api/v1/loan-contracts/:id/history` | insurance:v | explicit | — | 1 |
@@ -256,49 +259,49 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/loan-repayments/:id` | insurance:? | generated | — | 2 |
 | GET | `/api/v1/loan-repayments/:id/history` | insurance:v | explicit | — | 1 |
 | GET | `/api/v1/loan-repayments/export` | insurance:? | generated | — | 2 |
-| GET | `/api/v1/loans/summary` | insurance:v | explicit | — | 1 |
+| GET | `/api/v1/loans/summary` | insurance:v | explicit | — | 2 |
+| POST | `/api/v1/parts/supplier-bills/:id/lines` | accounting:e | explicit | — | 3 |
 | GET | `/api/v1/repair-case-decisions` | insurance:? | generated | — | 2 |
 | GET | `/api/v1/repair-case-decisions/:id` | insurance:? | generated | — | 1 |
-| GET | `/api/v1/repair-case-decisions/:id/history` | insurance:v | explicit | — | 1 |
+| GET | `/api/v1/repair-case-decisions/:id/history` | insurance:v | explicit | — | 2 |
 | GET | `/api/v1/repair-case-decisions/export` | insurance:? | generated | — | 1 |
 | GET | `/api/v1/repair-case-lines` | insurance:? | generated | — | 1 |
 | GET | `/api/v1/repair-case-lines/:id` | insurance:? | generated | — | 1 |
-| GET | `/api/v1/repair-case-lines/:id/history` | insurance:v | explicit | — | 1 |
+| GET | `/api/v1/repair-case-lines/:id/history` | insurance:v | explicit | — | 2 |
 | GET | `/api/v1/repair-case-lines/export` | insurance:? | generated | — | 1 |
 | GET | `/api/v1/repair-case-photos` | insurance:? | generated | — | 1 |
 | GET | `/api/v1/repair-case-photos/:id` | insurance:? | generated | — | 1 |
-| GET | `/api/v1/repair-case-photos/:id/file` | insurance:v | explicit | — | 1 |
-| GET | `/api/v1/repair-case-photos/:id/history` | insurance:v | explicit | — | 1 |
+| GET | `/api/v1/repair-case-photos/:id/file` | insurance:v | explicit | — | 2 |
+| GET | `/api/v1/repair-case-photos/:id/history` | insurance:v | explicit | — | 2 |
 | GET | `/api/v1/repair-case-photos/export` | insurance:? | generated | — | 1 |
-| GET | `/api/v1/repair-cases` | insurance:? | generated | — | 2 |
-| POST | `/api/v1/repair-cases` | insurance:c | explicit | — | 4 |
-| GET | `/api/v1/repair-cases/:id` | insurance:? | generated | — | 2 |
-| POST | `/api/v1/repair-cases/:id/close` | insurance:a | explicit | — | 1 |
-| POST | `/api/v1/repair-cases/:id/complete` | insurance:e | explicit | — | 1 |
-| POST | `/api/v1/repair-cases/:id/confirm-references` | insurance:e | explicit | — | 3 |
-| POST | `/api/v1/repair-cases/:id/consent` | insurance:e | explicit | — | 2 |
-| POST | `/api/v1/repair-cases/:id/consent-otp/request` | insurance:e | explicit | — | 2 |
-| POST | `/api/v1/repair-cases/:id/consent-otp/verify` | insurance:e | explicit | — | 1 |
-| POST | `/api/v1/repair-cases/:id/consent/withdraw` | insurance:e | explicit | — | 1 |
+| GET | `/api/v1/repair-cases` | insurance:? | generated | — | 3 |
+| POST | `/api/v1/repair-cases` | insurance:c | explicit | — | 5 |
+| GET | `/api/v1/repair-cases/:id` | insurance:? | generated | — | 3 |
+| POST | `/api/v1/repair-cases/:id/close` | insurance:a | explicit | — | 2 |
+| POST | `/api/v1/repair-cases/:id/complete` | insurance:e | explicit | — | 2 |
+| POST | `/api/v1/repair-cases/:id/confirm-references` | insurance:e | explicit | — | 4 |
+| POST | `/api/v1/repair-cases/:id/consent` | insurance:e | explicit | — | 3 |
+| POST | `/api/v1/repair-cases/:id/consent-otp/request` | insurance:e | explicit | — | 3 |
+| POST | `/api/v1/repair-cases/:id/consent-otp/verify` | insurance:e | explicit | — | 2 |
+| POST | `/api/v1/repair-cases/:id/consent/withdraw` | insurance:e | explicit | — | 2 |
 | POST | `/api/v1/repair-cases/:id/decision` | insurance:a | explicit | — | 2 |
-| POST | `/api/v1/repair-cases/:id/finish` | insurance:e | explicit | — | 2 |
-| GET | `/api/v1/repair-cases/:id/history` | insurance:v | explicit | — | 1 |
-| POST | `/api/v1/repair-cases/:id/lines` | insurance:e | explicit | — | 2 |
-| POST | `/api/v1/repair-cases/:id/link-invoices` | insurance:e | explicit | — | 1 |
-| POST | `/api/v1/repair-cases/:id/parts-invoice` | insurance:e | explicit | — | 1 |
-| POST | `/api/v1/repair-cases/:id/payments` | insurance:e | explicit | — | 1 |
-| POST | `/api/v1/repair-cases/:id/photos` | insurance:e | explicit | — | 1 |
-| POST | `/api/v1/repair-cases/:id/photos/:photoId/remove` | insurance:e | explicit | — | 1 |
-| POST | `/api/v1/repair-cases/:id/signoff` | insurance:e | explicit | — | 2 |
-| POST | `/api/v1/repair-cases/:id/signoff-otp/request` | insurance:e | explicit | — | 1 |
-| POST | `/api/v1/repair-cases/:id/start-repair` | insurance:e | explicit | — | 2 |
-| POST | `/api/v1/repair-cases/:id/submit` | insurance:e | explicit | — | 2 |
-| POST | `/api/v1/repair-cases/:id/supplement` | insurance:e | explicit | — | 1 |
-| POST | `/api/v1/repair-cases/:id/verification-complete` | insurance:e | explicit | — | 2 |
-| POST | `/api/v1/repair-cases/:id/verify-holder` | insurance:e | explicit | — | 3 |
-| POST | `/api/v1/repair-cases/:id/void` | insurance:e | explicit | — | 1 |
-| GET | `/api/v1/repair-cases/:id/workspace` | insurance:v | explicit | — | 1 |
-| GET | `/api/v1/repair-cases/export` | insurance:? | generated | — | 2 |
+| POST | `/api/v1/repair-cases/:id/finish` | insurance:e | explicit | — | 3 |
+| GET | `/api/v1/repair-cases/:id/history` | insurance:v | explicit | — | 2 |
+| POST | `/api/v1/repair-cases/:id/lines` | insurance:e | explicit | — | 3 |
+| POST | `/api/v1/repair-cases/:id/link-invoices` | insurance:e | explicit | — | 2 |
+| POST | `/api/v1/repair-cases/:id/parts-invoice` | insurance:e | explicit | — | 2 |
+| POST | `/api/v1/repair-cases/:id/photos` | insurance:e | explicit | — | 2 |
+| POST | `/api/v1/repair-cases/:id/photos/:photoId/remove` | insurance:e | explicit | — | 2 |
+| POST | `/api/v1/repair-cases/:id/signoff` | insurance:e | explicit | — | 3 |
+| POST | `/api/v1/repair-cases/:id/signoff-otp/request` | insurance:e | explicit | — | 2 |
+| POST | `/api/v1/repair-cases/:id/start-repair` | insurance:e | explicit | — | 3 |
+| POST | `/api/v1/repair-cases/:id/submit` | insurance:e | explicit | — | 3 |
+| POST | `/api/v1/repair-cases/:id/supplement` | insurance:e | explicit | — | 2 |
+| POST | `/api/v1/repair-cases/:id/verification-complete` | insurance:e | explicit | — | 3 |
+| POST | `/api/v1/repair-cases/:id/verify-holder` | insurance:e | explicit | — | 4 |
+| POST | `/api/v1/repair-cases/:id/void` | insurance:e | explicit | — | 2 |
+| GET | `/api/v1/repair-cases/:id/workspace` | insurance:v | explicit | — | 2 |
+| GET | `/api/v1/repair-cases/export` | insurance:? | generated | — | 3 |
 | GET | `/api/v1/saved-reports` | accounting:? | generated | — | 3 |
 | POST | `/api/v1/saved-reports` | accounting:? | generated | — | 3 |
 | DELETE | `/api/v1/saved-reports/:id` | accounting:? | generated | — | 2 |
@@ -311,7 +314,22 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 
 ## Business rules
 
-_No rule guard in `packages/contract/src/rules` is specific to this domain. Any constraint is in the route handlers, or absent._
+| ID | Rule | Kind | Enforced in |
+| --- | --- | --- | --- |
+| BR-INSURANCE-FLOW-claimStageOf | I1: the current stage (the first one not done). | HELPER | `packages/contract/src/rules/insurance-flow.ts` |
+| BR-INSURANCE-FLOW-coverageSplitOf | I1 coverage split: the policyholder's deductible (incl. VAT, capped at the total) and the insurer's share of a total incl. VAT. | HELPER | `packages/contract/src/rules/insurance-flow.ts` |
+| BR-INSURANCE-FLOW-customerStepsOf | I4: which of the six customer steps are done and which is current. | HELPER | `packages/contract/src/rules/insurance-flow.ts` |
+| BR-INSURANCE-FLOW-deductibleInvoiceTotalsOf | The policyholder's B2C deductible invoice figures before it is raised: the net that, with 15% VAT, reaches the deductible exactly. Null when the deductible is 0 or cannot be invoiced to the halala. | HELPER | `packages/contract/src/rules/insurance-flow.ts` |
+| BR-INSURANCE-FLOW-deductibleIsInvoiceable | Whether a deductible can be invoiced to the halala: some net amount plus its 15% VAT reaches it exactly. The server refuses one that cannot. | HELPER | `packages/contract/src/rules/insurance-flow.ts` |
+| BR-INSURANCE-FLOW-INSURANCE_REPAIR_CHECK_KEYS | `INSURANCE_REPAIR_CHECK_KEYS` | CONSTANT | `packages/contract/src/rules/insurance-flow.ts` |
+| BR-INSURANCE-FLOW-insuranceInvoiceSplit | The two invoices an insurance release raises. The deductible (incl. VAT) is capped at the approved total; its net comes off the insurer's invoice as a discount, so each invoice carries VAT on its own net. Null when the deductible cannot be invoiced to the halala. | HELPER | `packages/contract/src/rules/insurance-flow.ts` |
+| BR-INSURANCE-FLOW-insuranceRepairChecks | HANDOFF §6: repair starts only with the authorization issued AND the deductible paid (a zero deductible needs no payment). | HELPER | `packages/contract/src/rules/insurance-flow.ts` |
+| BR-INSURANCE-FLOW-insuranceSlaOf | The insurer's 24 h from submission. Not submitted: no clock. | HELPER | `packages/contract/src/rules/insurance-flow.ts` |
+| BR-INSURANCE-FLOW-insurerTotalsOf | I2 totals. `insurerPays` is the insurer invoice's total, i.e. approved subtotal + VAT − deductible; with VAT rounded per invoice it can differ from that formula by at most one halala, and the invoice wins. | HELPER | `packages/contract/src/rules/insurance-flow.ts` |
+| BR-INSURANCE-FLOW-linesWithoutPhoto | `linesWithoutPhoto` | HELPER | `packages/contract/src/rules/insurance-flow.ts` |
+| BR-INSURANCE-FLOW-missingPhotoSuggestionOf | The I1 suggestion, or null when every line has a photo. Never applied. | HELPER | `packages/contract/src/rules/insurance-flow.ts` |
+| BR-INSURANCE-FLOW-settlementKpisOf | I3 KPIs. Outstanding = invoiced − received − short-paid; the oldest age is the most days past due among invoices still owed (0 if none is late). | HELPER | `packages/contract/src/rules/insurance-flow.ts` |
+| BR-INSURANCE-FLOW-settlementStatusOf | An insurer invoice's I3 state and its day count (late, or left). | HELPER | `packages/contract/src/rules/insurance-flow.ts` |
 
 ## Lifecycles
 
@@ -481,6 +499,8 @@ stateDiagram-v2
 | D-ClaimDetail | `/claims/detail` | app | data-backed | yes | yes | yes | verified | yes |
 | D-ClaimSubmit | `/claims/new` | app | data-backed | yes | yes | yes | verified | yes |
 | D-Accounting-Dashboard | `/accounting` | app | data-backed | yes | yes | yes | verified | yes |
+| D-Insurance-Job-Claim | `/insurance-claim` | app | data-backed | yes | yes | yes | verified | yes |
+| D-Insurance-Settlement | `/insurance-settlement` | app | data-backed | yes | yes | yes | verified | yes |
 | F-146 | `/general-ledger` | app | data-backed | yes | yes | yes | verified | yes |
 | F-148 | `/trial-balance` | app | data-backed | yes | yes | yes | verified | yes |
 | F-149 | `/balance-sheet` | app | data-backed | yes | yes | yes | verified | yes |
@@ -515,8 +535,7 @@ stateDiagram-v2
 
 - **3 lifecycles (`insuranceFaultStatus`, `insuranceLiabilityStatus`, `insuranceCoverageStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
 - **2 of 6 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
-- **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.
-- **1 of 44 screens declare no error state**, and 1 declare no loading state. Acceptable for a static reference screen; a defect for one that fetches.
+- **1 of 46 screens declare no error state**, and 1 declare no loading state. Acceptable for a static reference screen; a defect for one that fetches.
 
 ## Evidence
 
@@ -525,5 +544,5 @@ stateDiagram-v2
 | Entities and columns | `server/src/db/schema/` |
 | Endpoints and guards | `server/src/routes/collections.ts (generated from server/src/registry.ts)`, `server/src/routes/history.ts`, `server/src/routes/bank.ts`, `server/src/routes/expenses.ts` |
 | Permissions | `packages/contract/src/rbac.ts` |
-| Rules | — |
+| Rules | `packages/contract/src/rules/insurance-flow.ts` |
 | Screens | `project-control/MASTER_REGISTRY.json` |

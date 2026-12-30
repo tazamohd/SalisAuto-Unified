@@ -157,4 +157,4 @@ export function createIntegrationCenterApi(baseUrl: string): IntegrationCenterAp
   }
 }
 
-export const integrationCenterApi: IntegrationCenterApi | null = API_URL ? createIntegrationCenterApi(API_URL) : null
+export const integrationCenterApi: IntegrationCenterApi | null = API_URL ? /* @__PURE__ */ createIntegrationCenterApi(API_URL) : null

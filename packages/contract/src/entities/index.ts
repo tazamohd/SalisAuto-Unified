@@ -247,6 +247,15 @@ export * from './daily-close'
 /* -- Design port T10: ZATCA administration, read side -- */
 export * from './zatca-admin'
 /* -- end ZATCA administration -- */
+/* -- Job core C1/C2: payer, estimate versions, approvals, QC rounds -- */
+export * from './job-core'
+/* -- Spare parts flow (C4): requests, RFQs, quotes, customer approval, GRN, 3-way match -- */
+export * from './parts-flow'
+/* -- Billing core (C3): invoice kind, billing status, allocations, exposure, short pay -- */
+export * from './billing'
+/* -- Fleet (C5) and insurance (C6) payer flows -- */
+export * from './fleet-flow'
+export * from './insurance-flow'
 /* -- HR: employee cost breakdown -- */
 export * from './employee-cost'
 /* -- end employee cost breakdown -- */

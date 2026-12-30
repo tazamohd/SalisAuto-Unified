@@ -238,9 +238,11 @@ export async function updateSettings(
     }
   }
 
+  /* The auto-approval limit is the fleet's own term (C5): only the fleet
+   * manager sets it, on `PUT /portal/fleet/settings`. A value sent here is
+   * ignored and the stored one kept. */
   await repo.updateFleetLimits(tx, fleetId, {
     monthlyBudgetHalalas: body.monthlyBudgetHalalas,
-    autoApprovalLimitHalalas: body.autoApprovalLimitHalalas,
     updatedBy: principal.userId,
   })
   /* The managers are exactly the ids given: everyone else on the fleet is

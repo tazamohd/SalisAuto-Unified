@@ -7,10 +7,12 @@
  *  whatever principal the caller has applied to `tx`, so RLS decides what is
  *  visible exactly as it did when the queries sat in the route file.
  */
-import { and, asc, desc, eq, inArray, isNotNull, isNull, sql } from 'drizzle-orm'
+import { and, asc, desc, eq, exists, inArray, isNotNull, isNull, ne, notExists, notInArray, or, sql } from 'drizzle-orm'
 import {
   deliverySignoffs,
+  estimateApprovals,
   estimateLines,
+  estimateVersions,
   estimates,
   inspectionFindings,
   jobCards,
@@ -69,13 +71,74 @@ export async function countApprovedSignedEstimates(tx: Tx, jobCardId: string): P
   return Number(row?.n ?? 0)
 }
 
-/** Estimates on the card still in draft or sent. */
-export async function countOpenEstimates(tx: Tx, jobCardId: string): Promise<number> {
+/** Estimates a fleet or an insurer has decided for this card, by its own act.
+ *
+ *  Such a payer signs nothing at the counter: their approval is the decision
+ *  recorded on the estimate's base version, made in their portal or by the
+ *  limit they set (`auto`). It counts when at least one line was approved,
+ *  whole or adjusted. A backfilled version records no payer's act, a version
+ *  with any decision recorded by staff (`app`) is not the payer's own, and a
+ *  retail card never qualifies: there the shop records the customer's answer,
+ *  so the signature is still asked for. */
+export async function listPayerDecidedEstimates(tx: Tx, jobCardId: string): Promise<string[]> {
+  const approvals = (own: boolean) =>
+    tx
+      .select({ one: sql`1` })
+      .from(estimateApprovals)
+      .where(
+        and(
+          eq(estimateApprovals.versionId, estimateVersions.id),
+          own ? inArray(estimateApprovals.channel, ['portal', 'auto']) : notInArray(estimateApprovals.channel, ['portal', 'auto']),
+          isNull(estimateApprovals.deletedAt),
+        ),
+      )
+  const rows = await tx
+    .selectDistinct({ id: estimates.id })
+    .from(estimates)
+    .innerJoin(jobCards, eq(jobCards.id, estimates.jobCardId))
+    .innerJoin(estimateVersions, eq(estimateVersions.estimateId, estimates.id))
+    .where(
+      and(
+        eq(estimates.jobCardId, jobCardId),
+        inArray(jobCards.payerType, ['fleet', 'insurance']),
+        inArray(estimates.status, ['draft', 'sent', 'approved']),
+        isNull(estimates.deletedAt),
+        eq(estimateVersions.supplementary, false),
+        eq(estimateVersions.backfilled, false),
+        eq(estimateVersions.status, 'decided'),
+        isNull(estimateVersions.deletedAt),
+        exists(approvals(true)),
+        notExists(approvals(false)),
+        exists(
+          tx
+            .select({ one: sql`1` })
+            .from(estimateLines)
+            .where(
+              and(
+                eq(estimateLines.versionId, estimateVersions.id),
+                inArray(estimateLines.payerDecision, ['approved', 'adjusted']),
+                eq(estimateLines.isRework, false),
+                isNull(estimateLines.deletedAt),
+              ),
+            ),
+        ),
+      ),
+    )
+  return rows.map((r) => r.id)
+}
+
+/** Estimates on the card still in draft or sent, leaving out `decided` ones. */
+export async function countOpenEstimates(tx: Tx, jobCardId: string, decided: readonly string[] = []): Promise<number> {
   const [open] = await tx
     .select({ n: count })
     .from(estimates)
     .where(
-      and(eq(estimates.jobCardId, jobCardId), inArray(estimates.status, ['draft', 'sent']), isNull(estimates.deletedAt)),
+      and(
+        eq(estimates.jobCardId, jobCardId),
+        inArray(estimates.status, ['draft', 'sent']),
+        isNull(estimates.deletedAt),
+        decided.length > 0 ? notInArray(estimates.id, [...decided]) : undefined,
+      ),
     )
   return Number(open?.n ?? 0)
 }
@@ -122,12 +185,18 @@ export async function countOpenHolds(tx: Tx, jobCardId: string): Promise<number>
 /** The card's most recent quality-control record, newest first. */
 export async function findLatestQc(tx: Tx, jobCardId: string) {
   const [latest] = await tx
-    .select({ result: qualityControl.result, passed: qualityControl.passed })
+    .select({ result: qualityControl.result, passed: qualityControl.passed, at: qualityControl.createdAt })
     .from(qualityControl)
     .where(and(eq(qualityControl.jobCardId, jobCardId), isNull(qualityControl.deletedAt)))
     .orderBy(desc(qualityControl.createdAt), desc(qualityControl.id))
     .limit(1)
   return latest
+}
+
+/** The card itself, for the job-core checks on an edge. */
+export async function findJobCard(tx: Tx, jobCardId: string): Promise<JobRow | undefined> {
+  const [card] = await tx.select().from(jobCards).where(eq(jobCards.id, jobCardId)).limit(1)
+  return card
 }
 
 /** Delivery sign-offs recorded on the card. */
@@ -141,8 +210,12 @@ export async function countSignoffs(tx: Tx, jobCardId: string): Promise<number> 
 
 /* ─────────────────────────────────────────────────────── approved work */
 
-/** The live lines of the card's approved estimates, each joined to its live
- *  progress row if any. */
+/** The card's live approved lines, each joined to its live progress row if any.
+ *
+ *  A line with no version (an estimate that predates job core) is approved with
+ *  its estimate. A versioned line is approved by the payer's own decision on
+ *  it, whole or adjusted, on a version that still stands; a rework line is the
+ *  workshop's own to do and waits for no payer. */
 export function listApprovedWorkLines(tx: Tx, jobCardId: string) {
   return tx
     .select({
@@ -168,7 +241,25 @@ export function listApprovedWorkLines(tx: Tx, jobCardId: string) {
     .where(
       and(
         eq(estimates.jobCardId, jobCardId),
-        eq(estimates.status, 'approved'),
+        or(
+          and(isNull(estimateLines.versionId), eq(estimates.status, 'approved')),
+          and(
+            isNotNull(estimateLines.versionId),
+            or(inArray(estimateLines.payerDecision, ['approved', 'adjusted']), eq(estimateLines.isRework, true)),
+            exists(
+              tx
+                .select({ one: sql`1` })
+                .from(estimateVersions)
+                .where(
+                  and(
+                    eq(estimateVersions.id, estimateLines.versionId),
+                    ne(estimateVersions.status, 'superseded'),
+                    isNull(estimateVersions.deletedAt),
+                  ),
+                ),
+            ),
+          ),
+        ),
         isNull(estimates.deletedAt),
         isNull(estimateLines.deletedAt),
       ),

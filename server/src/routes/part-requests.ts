@@ -49,8 +49,12 @@ import * as partRequests from '../modules/part-requests/part-requests.service'
 import { DECISION_ID, presentPartRequest } from '../modules/part-requests/part-requests.service'
 import { TECHNICIAN, parse, requirePersona } from './portal'
 import type { RouteDeps } from './collections'
+import { registerPartsFlowRoutes } from './parts-flow'
 
 export function registerPartRequestRoutes(app: FastifyInstance, deps: RouteDeps): void {
+  /* C4: the spare parts flow, whose lines are these rows. */
+  registerPartsFlowRoutes(app, deps)
+
   /* ---------------------------------------------------------- technician */
   app.post('/portal/technician/part-requests', async (request, reply) => {
     const principal = principalOf(request)

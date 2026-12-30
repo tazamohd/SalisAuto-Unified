@@ -8,11 +8,11 @@
 
 # State machines
 
-**Status:** GENERATED · **Sources as of:** 2026-12-29
+**Status:** GENERATED · **Sources as of:** 2026-12-30
 
 ## What is and is not declared
 
-107 lifecycles exist in the contract. **76 declares a machine-readable transition table**; the other 31 declare a set of states with no table of legal moves.
+118 lifecycles exist in the contract. **76 declares a machine-readable transition table**; the other 42 declare a set of states with no table of legal moves.
 
 That distinction matters more than it looks. Where a transition table exists, an illegal move is refused by a single guard that every caller goes through. Where only a state enum exists, the legal moves are whatever the route handlers happen to check — which may be complete, may be partial, and cannot be verified by reading one file. Drawing a confident diagram for those would assert a guarantee the code does not make, so this document shows their states and names what actually guards them.
 
@@ -2143,7 +2143,27 @@ States: `pending` · `confirmed` · `rejected` · `failed`
 
 Money or stock: no — an automation action’s outcome (pending/confirmed/rejected/failed) — no money or stock changes with it.
 
-Guarded by: `checkQcIndependence` (packages/contract/src/rules/approvals.ts), `checkSelfApproval` (packages/contract/src/rules/approvals.ts), `SOD_PAIRS` (packages/contract/src/rules/approvals.ts), `scoreBankMatch` (packages/contract/src/rules/bank-reconciliation.ts), `DEFAULT_WORKSHOP_TIME_ZONE` (packages/contract/src/rules/calendar.ts), `CAMPAIGN_AUTOMATION_REPEAT_DAYS` (packages/contract/src/rules/campaigns.ts), `CAMPAIGN_DAILY_FROM_HOUR` (packages/contract/src/rules/campaigns.ts), `CAMPAIGN_PLACEHOLDERS` (packages/contract/src/rules/campaigns.ts), `smsParts` (packages/contract/src/rules/campaigns.ts), `unknownCampaignBlanks` (packages/contract/src/rules/campaigns.ts), `canUseContract` (packages/contract/src/rules/fleet.ts), `checkContractUsable` (packages/contract/src/rules/fleet.ts), `checkShiftFree` (packages/contract/src/rules/hr.ts), `checkReservation` (packages/contract/src/rules/inventory.ts), `movementDelta` (packages/contract/src/rules/inventory.ts), `nextMovingAverageCost` (packages/contract/src/rules/inventory.ts), `partRequestDescriptionMatches` (packages/contract/src/rules/inventory.ts), `sellsBelowCost` (packages/contract/src/rules/inventory.ts), `shelfDraw` (packages/contract/src/rules/inventory.ts), `stockMovementPosting` (packages/contract/src/rules/inventory.ts), `hourlyCostHalalas` (packages/contract/src/rules/labour.ts), `labourEfficiencyBps` (packages/contract/src/rules/labour.ts), `amortisedInstalmentHalalas` (packages/contract/src/rules/loans.ts), `buildRepaymentPlan` (packages/contract/src/rules/loans.ts), `paymentStateFromResiduals` (packages/contract/src/rules/matching.ts), `applyCreditToInvoice` (packages/contract/src/rules/money.ts), `checkCreditQuantity` (packages/contract/src/rules/money.ts), `creditedTotals` (packages/contract/src/rules/money.ts), `roundHalfUp` (packages/contract/src/rules/money.ts), `checkInvoiceDueDate` (packages/contract/src/rules/overdue.ts), `isInvoiceOverdue` (packages/contract/src/rules/overdue.ts), `isPastDue` (packages/contract/src/rules/overdue.ts), `checkBillPaidOn` (packages/contract/src/rules/payables.ts), `checkBillPayment` (packages/contract/src/rules/payables.ts), `PLATE_FORMAT_HINT` (packages/contract/src/rules/plates.ts), `marginSuggestion` (packages/contract/src/rules/predictive.ts), `checkPurchaseOrderSendDate` (packages/contract/src/rules/procurement.ts), `checkDiscountCode` (packages/contract/src/rules/promotions.ts), `quoteDiscountCode` (packages/contract/src/rules/promotions.ts), `rateVisitMessage` (packages/contract/src/rules/reviews.ts), `topReviewTopic` (packages/contract/src/rules/reviews.ts), `serviceMoveForPauseReason` (packages/contract/src/rules/service-tracking.ts), `lateMinutes` (packages/contract/src/rules/technician-board.ts), `TECHNICIAN_BOARD_STATES` (packages/contract/src/rules/technician-board.ts), `attendanceBps` (packages/contract/src/rules/technician-kpis.ts), `avgRatingTenths` (packages/contract/src/rules/technician-kpis.ts), `efficiencyBps` (packages/contract/src/rules/technician-kpis.ts), `productivityBps` (packages/contract/src/rules/technician-kpis.ts), `reworkBps` (packages/contract/src/rules/technician-kpis.ts), `technicianKpis` (packages/contract/src/rules/technician-kpis.ts), `workedMinutes` (packages/contract/src/rules/time-clock.ts), `countToolLoans` (packages/contract/src/rules/tools.ts), `toolMaintenanceDueOn` (packages/contract/src/rules/tools.ts), `toolMaintenanceStanding` (packages/contract/src/rules/tools.ts), `checkTransition` (packages/contract/src/rules/transitions.ts), `checkGatePassRelease` (packages/contract/src/rules/workshop.ts), `checkJobCancellable` (packages/contract/src/rules/workshop.ts), `checkStageGates` (packages/contract/src/rules/workshop.ts), `LATE_ARRIVAL_GRACE_MINUTES` (packages/contract/src/rules/workshop.ts), `missingCheckInItems` (packages/contract/src/rules/workshop.ts), `WAIVABLE_STAGE_GATES` (packages/contract/src/rules/workshop.ts).
+Guarded by: `checkQcIndependence` (packages/contract/src/rules/approvals.ts), `checkSelfApproval` (packages/contract/src/rules/approvals.ts), `SOD_PAIRS` (packages/contract/src/rules/approvals.ts), `scoreBankMatch` (packages/contract/src/rules/bank-reconciliation.ts), `planOldestFirst` (packages/contract/src/rules/billing.ts), `shortfallOf` (packages/contract/src/rules/billing.ts), `DEFAULT_WORKSHOP_TIME_ZONE` (packages/contract/src/rules/calendar.ts), `CAMPAIGN_AUTOMATION_REPEAT_DAYS` (packages/contract/src/rules/campaigns.ts), `CAMPAIGN_DAILY_FROM_HOUR` (packages/contract/src/rules/campaigns.ts), `CAMPAIGN_PLACEHOLDERS` (packages/contract/src/rules/campaigns.ts), `smsParts` (packages/contract/src/rules/campaigns.ts), `unknownCampaignBlanks` (packages/contract/src/rules/campaigns.ts), `canUseContract` (packages/contract/src/rules/fleet.ts), `checkContractUsable` (packages/contract/src/rules/fleet.ts), `FLEET_SUPPLEMENT_REMINDER_HOURS` (packages/contract/src/rules/fleet-flow.ts), `fleetLineSplit` (packages/contract/src/rules/fleet-flow.ts), `fleetReleaseChecks` (packages/contract/src/rules/fleet-flow.ts), `checkShiftFree` (packages/contract/src/rules/hr.ts), `deductibleInvoiceTotalsOf` (packages/contract/src/rules/insurance-flow.ts), `insuranceInvoiceSplit` (packages/contract/src/rules/insurance-flow.ts), `insuranceRepairChecks` (packages/contract/src/rules/insurance-flow.ts), `settlementKpisOf` (packages/contract/src/rules/insurance-flow.ts), `checkReservation` (packages/contract/src/rules/inventory.ts), `movementDelta` (packages/contract/src/rules/inventory.ts), `nextMovingAverageCost` (packages/contract/src/rules/inventory.ts), `partRequestDescriptionMatches` (packages/contract/src/rules/inventory.ts), `sellsBelowCost` (packages/contract/src/rules/inventory.ts), `shelfDraw` (packages/contract/src/rules/inventory.ts), `stockMovementPosting` (packages/contract/src/rules/inventory.ts), `legacyKindFor` (packages/contract/src/rules/job-core.ts), `qcItemsForNextRound` (packages/contract/src/rules/job-core.ts), `hourlyCostHalalas` (packages/contract/src/rules/labour.ts), `labourEfficiencyBps` (packages/contract/src/rules/labour.ts), `amortisedInstalmentHalalas` (packages/contract/src/rules/loans.ts), `buildRepaymentPlan` (packages/contract/src/rules/loans.ts), `paymentStateFromResiduals` (packages/contract/src/rules/matching.ts), `applyCreditToInvoice` (packages/contract/src/rules/money.ts), `checkCreditQuantity` (packages/contract/src/rules/money.ts), `creditedTotals` (packages/contract/src/rules/money.ts), `roundHalfUp` (packages/contract/src/rules/money.ts), `checkInvoiceDueDate` (packages/contract/src/rules/overdue.ts), `isInvoiceOverdue` (packages/contract/src/rules/overdue.ts), `isPastDue` (packages/contract/src/rules/overdue.ts), `matchLine` (packages/contract/src/rules/parts-flow.ts), `checkBillPaidOn` (packages/contract/src/rules/payables.ts), `checkBillPayment` (packages/contract/src/rules/payables.ts), `PLATE_FORMAT_HINT` (packages/contract/src/rules/plates.ts), `marginSuggestion` (packages/contract/src/rules/predictive.ts), `checkPurchaseOrderSendDate` (packages/contract/src/rules/procurement.ts), `checkDiscountCode` (packages/contract/src/rules/promotions.ts), `quoteDiscountCode` (packages/contract/src/rules/promotions.ts), `rateVisitMessage` (packages/contract/src/rules/reviews.ts), `topReviewTopic` (packages/contract/src/rules/reviews.ts), `serviceMoveForPauseReason` (packages/contract/src/rules/service-tracking.ts), `lateMinutes` (packages/contract/src/rules/technician-board.ts), `TECHNICIAN_BOARD_STATES` (packages/contract/src/rules/technician-board.ts), `attendanceBps` (packages/contract/src/rules/technician-kpis.ts), `avgRatingTenths` (packages/contract/src/rules/technician-kpis.ts), `efficiencyBps` (packages/contract/src/rules/technician-kpis.ts), `productivityBps` (packages/contract/src/rules/technician-kpis.ts), `reworkBps` (packages/contract/src/rules/technician-kpis.ts), `technicianKpis` (packages/contract/src/rules/technician-kpis.ts), `workedMinutes` (packages/contract/src/rules/time-clock.ts), `countToolLoans` (packages/contract/src/rules/tools.ts), `toolMaintenanceDueOn` (packages/contract/src/rules/tools.ts), `toolMaintenanceStanding` (packages/contract/src/rules/tools.ts), `checkTransition` (packages/contract/src/rules/transitions.ts), `checkGatePassRelease` (packages/contract/src/rules/workshop.ts), `checkJobCancellable` (packages/contract/src/rules/workshop.ts), `checkStageGates` (packages/contract/src/rules/workshop.ts), `LATE_ARRIVAL_GRACE_MINUTES` (packages/contract/src/rules/workshop.ts), `missingCheckInItems` (packages/contract/src/rules/workshop.ts), `WAIVABLE_STAGE_GATES` (packages/contract/src/rules/workshop.ts).
+
+### billing — `billingStatus`
+
+**STATE SET ONLY** · `packages/contract/src/entities/billing.ts`
+
+States: `draft` · `sending` · `cleared` · `rejected`
+
+Money or stock: UNASSESSED — classify this lifecycle before claiming PR-14 progress on it.
+
+Guarded by: `billingStatusOf` (packages/contract/src/rules/billing.ts), `checkExplicitAllocations` (packages/contract/src/rules/billing.ts), `CLEARED_INVOICE_BOOKKEEPING_COLUMNS` (packages/contract/src/rules/billing.ts), `CLEARED_INVOICE_PAYMENT_STATUSES` (packages/contract/src/rules/billing.ts), `compareOldestFirst` (packages/contract/src/rules/billing.ts), `computeExposure` (packages/contract/src/rules/billing.ts), `creditFromGross` (packages/contract/src/rules/billing.ts), `defaultKind` (packages/contract/src/rules/billing.ts), `kindRefusal` (packages/contract/src/rules/billing.ts), `planOldestFirst` (packages/contract/src/rules/billing.ts), `profileOfKind` (packages/contract/src/rules/billing.ts), `shortfallOf` (packages/contract/src/rules/billing.ts), `wouldExceed` (packages/contract/src/rules/billing.ts), `computeCostBreakdown` (packages/contract/src/rules/employee-cost.ts), `labourRevenueHalalas` (packages/contract/src/rules/labour.ts).
+
+### billing — `disputeStatus`
+
+**STATE SET ONLY** · `packages/contract/src/entities/billing.ts`
+
+States: `open` · `resolved`
+
+Money or stock: UNASSESSED — classify this lifecycle before claiming PR-14 progress on it.
+
+Guarded by: `billingStatusOf` (packages/contract/src/rules/billing.ts), `checkExplicitAllocations` (packages/contract/src/rules/billing.ts), `CLEARED_INVOICE_BOOKKEEPING_COLUMNS` (packages/contract/src/rules/billing.ts), `CLEARED_INVOICE_PAYMENT_STATUSES` (packages/contract/src/rules/billing.ts), `compareOldestFirst` (packages/contract/src/rules/billing.ts), `computeExposure` (packages/contract/src/rules/billing.ts), `creditFromGross` (packages/contract/src/rules/billing.ts), `defaultKind` (packages/contract/src/rules/billing.ts), `kindRefusal` (packages/contract/src/rules/billing.ts), `planOldestFirst` (packages/contract/src/rules/billing.ts), `profileOfKind` (packages/contract/src/rules/billing.ts), `shortfallOf` (packages/contract/src/rules/billing.ts), `wouldExceed` (packages/contract/src/rules/billing.ts), `computeCostBreakdown` (packages/contract/src/rules/employee-cost.ts), `labourRevenueHalalas` (packages/contract/src/rules/labour.ts).
 
 ### crm-loyalty — `automationRunStatus`
 
@@ -2215,6 +2235,66 @@ Money or stock: no — a roadmap entry’s standing (In Progress/Planned/Researc
 
 No rule guard in `packages/contract/src/rules` names this lifecycle. Any transition constraint is in the route handler, or absent.
 
+### fleet-flow — `fleetServiceRequestStatus`
+
+**STATE SET ONLY** · `packages/contract/src/entities/fleet-flow.ts`
+
+States: `requested` · `checked_in` · `cancelled`
+
+Money or stock: UNASSESSED — classify this lifecycle before claiming PR-14 progress on it.
+
+Guarded by: `agingBucketOf` (packages/contract/src/rules/fleet-flow.ts), `canCancelServiceRequest` (packages/contract/src/rules/fleet-flow.ts), `FLEET_RELEASE_CHECK_KEYS` (packages/contract/src/rules/fleet-flow.ts), `FLEET_SUPPLEMENT_REMINDER_HOURS` (packages/contract/src/rules/fleet-flow.ts), `fleetAging` (packages/contract/src/rules/fleet-flow.ts), `fleetAutoApproval` (packages/contract/src/rules/fleet-flow.ts), `fleetCollectorCheck` (packages/contract/src/rules/fleet-flow.ts), `fleetLineSplit` (packages/contract/src/rules/fleet-flow.ts), `fleetPaymentAmount` (packages/contract/src/rules/fleet-flow.ts), `fleetReleaseChecks` (packages/contract/src/rules/fleet-flow.ts), `fleetSelectionTotals` (packages/contract/src/rules/fleet-flow.ts), `fleetStatementFigures` (packages/contract/src/rules/fleet-flow.ts), `missingCheckInPhotos` (packages/contract/src/rules/fleet-flow.ts), `overdueOf` (packages/contract/src/rules/fleet-flow.ts), `planFleetDecision` (packages/contract/src/rules/fleet-flow.ts), `supplementReminderDue` (packages/contract/src/rules/fleet-flow.ts), `utilisationPct` (packages/contract/src/rules/fleet-flow.ts).
+
+### fleet-flow — `fleetWalkInStatus`
+
+**STATE SET ONLY** · `packages/contract/src/entities/fleet-flow.ts`
+
+States: `awaiting_fleet_confirmation` · `confirmed` · `declined`
+
+Money or stock: UNASSESSED — classify this lifecycle before claiming PR-14 progress on it.
+
+Guarded by: `agingBucketOf` (packages/contract/src/rules/fleet-flow.ts), `canCancelServiceRequest` (packages/contract/src/rules/fleet-flow.ts), `FLEET_RELEASE_CHECK_KEYS` (packages/contract/src/rules/fleet-flow.ts), `FLEET_SUPPLEMENT_REMINDER_HOURS` (packages/contract/src/rules/fleet-flow.ts), `fleetAging` (packages/contract/src/rules/fleet-flow.ts), `fleetAutoApproval` (packages/contract/src/rules/fleet-flow.ts), `fleetCollectorCheck` (packages/contract/src/rules/fleet-flow.ts), `fleetLineSplit` (packages/contract/src/rules/fleet-flow.ts), `fleetPaymentAmount` (packages/contract/src/rules/fleet-flow.ts), `fleetReleaseChecks` (packages/contract/src/rules/fleet-flow.ts), `fleetSelectionTotals` (packages/contract/src/rules/fleet-flow.ts), `fleetStatementFigures` (packages/contract/src/rules/fleet-flow.ts), `missingCheckInPhotos` (packages/contract/src/rules/fleet-flow.ts), `overdueOf` (packages/contract/src/rules/fleet-flow.ts), `planFleetDecision` (packages/contract/src/rules/fleet-flow.ts), `supplementReminderDue` (packages/contract/src/rules/fleet-flow.ts), `utilisationPct` (packages/contract/src/rules/fleet-flow.ts).
+
+### fleet-flow — `fleetVehicleStage`
+
+**STATE SET ONLY** · `packages/contract/src/entities/fleet-flow.ts`
+
+States: `awaiting_fleet_confirmation` · `checked_in` · `awaiting_approval` · `in_repair` · `waiting_part` · `qc` · `ready_for_pickup`
+
+Money or stock: UNASSESSED — classify this lifecycle before claiming PR-14 progress on it.
+
+Guarded by: `agingBucketOf` (packages/contract/src/rules/fleet-flow.ts), `canCancelServiceRequest` (packages/contract/src/rules/fleet-flow.ts), `FLEET_RELEASE_CHECK_KEYS` (packages/contract/src/rules/fleet-flow.ts), `FLEET_SUPPLEMENT_REMINDER_HOURS` (packages/contract/src/rules/fleet-flow.ts), `fleetAging` (packages/contract/src/rules/fleet-flow.ts), `fleetAutoApproval` (packages/contract/src/rules/fleet-flow.ts), `fleetCollectorCheck` (packages/contract/src/rules/fleet-flow.ts), `fleetLineSplit` (packages/contract/src/rules/fleet-flow.ts), `fleetPaymentAmount` (packages/contract/src/rules/fleet-flow.ts), `fleetReleaseChecks` (packages/contract/src/rules/fleet-flow.ts), `fleetSelectionTotals` (packages/contract/src/rules/fleet-flow.ts), `fleetStatementFigures` (packages/contract/src/rules/fleet-flow.ts), `missingCheckInPhotos` (packages/contract/src/rules/fleet-flow.ts), `overdueOf` (packages/contract/src/rules/fleet-flow.ts), `planFleetDecision` (packages/contract/src/rules/fleet-flow.ts), `supplementReminderDue` (packages/contract/src/rules/fleet-flow.ts), `utilisationPct` (packages/contract/src/rules/fleet-flow.ts).
+
+### fleet-flow — `fleetPaymentNoticeStatus`
+
+**STATE SET ONLY** · `packages/contract/src/entities/fleet-flow.ts`
+
+States: `submitted` · `allocated` · `rejected`
+
+Money or stock: UNASSESSED — classify this lifecycle before claiming PR-14 progress on it.
+
+Guarded by: `agingBucketOf` (packages/contract/src/rules/fleet-flow.ts), `canCancelServiceRequest` (packages/contract/src/rules/fleet-flow.ts), `FLEET_RELEASE_CHECK_KEYS` (packages/contract/src/rules/fleet-flow.ts), `FLEET_SUPPLEMENT_REMINDER_HOURS` (packages/contract/src/rules/fleet-flow.ts), `fleetAging` (packages/contract/src/rules/fleet-flow.ts), `fleetAutoApproval` (packages/contract/src/rules/fleet-flow.ts), `fleetCollectorCheck` (packages/contract/src/rules/fleet-flow.ts), `fleetLineSplit` (packages/contract/src/rules/fleet-flow.ts), `fleetPaymentAmount` (packages/contract/src/rules/fleet-flow.ts), `fleetReleaseChecks` (packages/contract/src/rules/fleet-flow.ts), `fleetSelectionTotals` (packages/contract/src/rules/fleet-flow.ts), `fleetStatementFigures` (packages/contract/src/rules/fleet-flow.ts), `missingCheckInPhotos` (packages/contract/src/rules/fleet-flow.ts), `overdueOf` (packages/contract/src/rules/fleet-flow.ts), `planFleetDecision` (packages/contract/src/rules/fleet-flow.ts), `supplementReminderDue` (packages/contract/src/rules/fleet-flow.ts), `utilisationPct` (packages/contract/src/rules/fleet-flow.ts).
+
+### fleet-flow — `fleetInvoicePaymentStatus`
+
+**STATE SET ONLY** · `packages/contract/src/entities/fleet-flow.ts`
+
+States: `unpaid` · `partial` · `paid` · `overdue` · `credited`
+
+Money or stock: UNASSESSED — classify this lifecycle before claiming PR-14 progress on it.
+
+Guarded by: `agingBucketOf` (packages/contract/src/rules/fleet-flow.ts), `canCancelServiceRequest` (packages/contract/src/rules/fleet-flow.ts), `FLEET_RELEASE_CHECK_KEYS` (packages/contract/src/rules/fleet-flow.ts), `FLEET_SUPPLEMENT_REMINDER_HOURS` (packages/contract/src/rules/fleet-flow.ts), `fleetAging` (packages/contract/src/rules/fleet-flow.ts), `fleetAutoApproval` (packages/contract/src/rules/fleet-flow.ts), `fleetCollectorCheck` (packages/contract/src/rules/fleet-flow.ts), `fleetLineSplit` (packages/contract/src/rules/fleet-flow.ts), `fleetPaymentAmount` (packages/contract/src/rules/fleet-flow.ts), `fleetReleaseChecks` (packages/contract/src/rules/fleet-flow.ts), `fleetSelectionTotals` (packages/contract/src/rules/fleet-flow.ts), `fleetStatementFigures` (packages/contract/src/rules/fleet-flow.ts), `missingCheckInPhotos` (packages/contract/src/rules/fleet-flow.ts), `overdueOf` (packages/contract/src/rules/fleet-flow.ts), `planFleetDecision` (packages/contract/src/rules/fleet-flow.ts), `supplementReminderDue` (packages/contract/src/rules/fleet-flow.ts), `utilisationPct` (packages/contract/src/rules/fleet-flow.ts).
+
+### fleet-flow — `fleetReleaseOverrideStatus`
+
+**STATE SET ONLY** · `packages/contract/src/entities/fleet-flow.ts`
+
+States: `pending` · `approved` · `declined` · `used`
+
+Money or stock: UNASSESSED — classify this lifecycle before claiming PR-14 progress on it.
+
+Guarded by: `agingBucketOf` (packages/contract/src/rules/fleet-flow.ts), `canCancelServiceRequest` (packages/contract/src/rules/fleet-flow.ts), `FLEET_RELEASE_CHECK_KEYS` (packages/contract/src/rules/fleet-flow.ts), `FLEET_SUPPLEMENT_REMINDER_HOURS` (packages/contract/src/rules/fleet-flow.ts), `fleetAging` (packages/contract/src/rules/fleet-flow.ts), `fleetAutoApproval` (packages/contract/src/rules/fleet-flow.ts), `fleetCollectorCheck` (packages/contract/src/rules/fleet-flow.ts), `fleetLineSplit` (packages/contract/src/rules/fleet-flow.ts), `fleetPaymentAmount` (packages/contract/src/rules/fleet-flow.ts), `fleetReleaseChecks` (packages/contract/src/rules/fleet-flow.ts), `fleetSelectionTotals` (packages/contract/src/rules/fleet-flow.ts), `fleetStatementFigures` (packages/contract/src/rules/fleet-flow.ts), `missingCheckInPhotos` (packages/contract/src/rules/fleet-flow.ts), `overdueOf` (packages/contract/src/rules/fleet-flow.ts), `planFleetDecision` (packages/contract/src/rules/fleet-flow.ts), `supplementReminderDue` (packages/contract/src/rules/fleet-flow.ts), `utilisationPct` (packages/contract/src/rules/fleet-flow.ts).
+
 ### franchise — `franchiseStatus`
 
 **STATE SET ONLY** · `packages/contract/src/entities/franchise.ts`
@@ -2235,6 +2315,16 @@ Money or stock: no — a pass being issued or spent, one way and once: `gate-pas
 
 No rule guard in `packages/contract/src/rules` names this lifecycle. Any transition constraint is in the route handler, or absent.
 
+### insurance-flow — `insuranceInvoicePaymentStatus`
+
+**STATE SET ONLY** · `packages/contract/src/entities/insurance-flow.ts`
+
+States: `paid` · `short_paid` · `overdue` · `within_terms`
+
+Money or stock: UNASSESSED — classify this lifecycle before claiming PR-14 progress on it.
+
+Guarded by: `claimStageOf` (packages/contract/src/rules/insurance-flow.ts), `coverageSplitOf` (packages/contract/src/rules/insurance-flow.ts), `customerStepsOf` (packages/contract/src/rules/insurance-flow.ts), `deductibleInvoiceTotalsOf` (packages/contract/src/rules/insurance-flow.ts), `deductibleIsInvoiceable` (packages/contract/src/rules/insurance-flow.ts), `INSURANCE_REPAIR_CHECK_KEYS` (packages/contract/src/rules/insurance-flow.ts), `insuranceInvoiceSplit` (packages/contract/src/rules/insurance-flow.ts), `insuranceRepairChecks` (packages/contract/src/rules/insurance-flow.ts), `insuranceSlaOf` (packages/contract/src/rules/insurance-flow.ts), `insurerTotalsOf` (packages/contract/src/rules/insurance-flow.ts), `linesWithoutPhoto` (packages/contract/src/rules/insurance-flow.ts), `missingPhotoSuggestionOf` (packages/contract/src/rules/insurance-flow.ts), `settlementKpisOf` (packages/contract/src/rules/insurance-flow.ts), `settlementStatusOf` (packages/contract/src/rules/insurance-flow.ts).
+
 ### insurance — `insuranceFaultStatus`
 
 **STATE SET ONLY** · `packages/contract/src/entities/insurance.ts`
@@ -2243,7 +2333,7 @@ States: `own_fault` · `no_fault` · `shared` · `disputed` · `unknown`
 
 Money or stock: no — a fault assessment on a claim, not the claim lifecycle — no money moves with the assessment itself.
 
-No rule guard in `packages/contract/src/rules` names this lifecycle. Any transition constraint is in the route handler, or absent.
+Guarded by: `insuranceInvoiceSplit` (packages/contract/src/rules/insurance-flow.ts).
 
 ### insurance — `insuranceLiabilityStatus`
 
@@ -2253,7 +2343,7 @@ States: `confirmed` · `pending` · `disputed` · `not_applicable`
 
 Money or stock: no — a liability assessment on a claim — no money moves with the assessment itself.
 
-No rule guard in `packages/contract/src/rules` names this lifecycle. Any transition constraint is in the route handler, or absent.
+Guarded by: `insuranceInvoiceSplit` (packages/contract/src/rules/insurance-flow.ts).
 
 ### insurance — `insuranceCoverageStatus`
 
@@ -2263,7 +2353,7 @@ States: `pending` · `covered` · `partial` · `denied` · `review_required`
 
 Money or stock: no — a coverage assessment on a claim — no money moves with the assessment itself.
 
-No rule guard in `packages/contract/src/rules` names this lifecycle. Any transition constraint is in the route handler, or absent.
+Guarded by: `insuranceInvoiceSplit` (packages/contract/src/rules/insurance-flow.ts).
 
 ### integration-center — `integrationStatus`
 
@@ -2274,6 +2364,16 @@ States: `not_connected` · `needs_credentials` · `sandbox` · `live`
 Money or stock: no — computed by `integrationStatusFor` from the adapter, the stored credentials and the health probe — nothing transitions; it is recalculated on every read.
 
 No rule guard in `packages/contract/src/rules` names this lifecycle. Any transition constraint is in the route handler, or absent.
+
+### job-core — `estimateVersionStatus`
+
+**STATE SET ONLY** · `packages/contract/src/entities/job-core.ts`
+
+States: `draft` · `sent` · `revision_requested` · `decided` · `superseded`
+
+Money or stock: UNASSESSED — classify this lifecycle before claiming PR-14 progress on it.
+
+Guarded by: `computeVersionTotals` (packages/contract/src/rules/job-core.ts), `legacyKindFor` (packages/contract/src/rules/job-core.ts), `qcItemsForNextRound` (packages/contract/src/rules/job-core.ts), `qcRoundPassed` (packages/contract/src/rules/job-core.ts), `RELEASE_CHECK_KEYS` (packages/contract/src/rules/job-core.ts), `releaseGate` (packages/contract/src/rules/job-core.ts), `shouldAutoApprove` (packages/contract/src/rules/job-core.ts), `versionLineTotal` (packages/contract/src/rules/job-core.ts).
 
 ### job-timer — `jobPauseStatus`
 
@@ -2294,6 +2394,16 @@ States: `active` · `trial` · `expired` · `cancelled`
 Money or stock: no — a diagnostic subscription’s standing — no money or stock changes with it.
 
 No rule guard in `packages/contract/src/rules` names this lifecycle. Any transition constraint is in the route handler, or absent.
+
+### parts-flow — `partsRequestStatus`
+
+**STATE SET ONLY** · `packages/contract/src/entities/parts-flow.ts`
+
+States: `open` · `sent_to_customer` · `customer_approved` · `customer_rejected`
+
+Money or stock: UNASSESSED — classify this lifecycle before claiming PR-14 progress on it.
+
+Guarded by: `expectedCreditHalalas` (packages/contract/src/rules/parts-flow.ts), `matchLine` (packages/contract/src/rules/parts-flow.ts), `matchStatus` (packages/contract/src/rules/parts-flow.ts), `partsOfferTotals` (packages/contract/src/rules/parts-flow.ts), `partsPriceExpired` (packages/contract/src/rules/parts-flow.ts), `partsStep` (packages/contract/src/rules/parts-flow.ts), `saleUnitFromCost` (packages/contract/src/rules/parts-flow.ts), `suggestSupplierQuote` (packages/contract/src/rules/parts-flow.ts).
 
 ### retention — `retentionRunStatus`
 

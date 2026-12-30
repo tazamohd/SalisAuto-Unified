@@ -169,6 +169,14 @@ export function parseSecuritySql(sql, file, acc) {
   for (const m of sql.matchAll(/CREATE TRIGGER "?(\w+)"?[\s\S]*?ON "?(\w+)"?[\s\S]*?EXECUTE FUNCTION (\w+)/g)) {
     acc.triggers.push({ name: m[1], table: m[2], function: m[3], file: source })
   }
+  // A later migration may point an existing trigger at another function (0230).
+  // The entry is then what that migration says, not a second row.
+  for (const m of sql.matchAll(/CREATE OR REPLACE TRIGGER "?(\w+)"?[\s\S]*?ON "?(\w+)"?[\s\S]*?EXECUTE FUNCTION (\w+)/g)) {
+    const entry = { name: m[1], table: m[2], function: m[3], file: source }
+    const at = acc.triggers.findIndex((t) => t.name === entry.name && t.table === entry.table)
+    if (at < 0) acc.triggers.push(entry)
+    else acc.triggers[at] = entry
+  }
   if (/bump_version/.test(sql) && /tenant_tables/.test(sql)) {
     acc.triggers.push({
       name: '<table>_bump_version',

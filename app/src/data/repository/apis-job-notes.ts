@@ -24,4 +24,4 @@ export function createJobNotesApi(baseUrl: string): JobNotesApi {
   }
 }
 
-export const jobNotesApi: JobNotesApi | null = API_URL ? createJobNotesApi(API_URL) : null
+export const jobNotesApi: JobNotesApi | null = API_URL ? /* @__PURE__ */ createJobNotesApi(API_URL) : null

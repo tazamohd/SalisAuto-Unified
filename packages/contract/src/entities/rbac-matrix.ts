@@ -27,6 +27,7 @@ export const rbacModule = z.enum([
   'compliance', 'quality', 'safety',
   'timeclock', 'performance',
   'receiving', 'signonbehalf',
+  'portalfleet', 'portalinsurer',
 ])
 export type RbacModule = z.infer<typeof rbacModule>
 

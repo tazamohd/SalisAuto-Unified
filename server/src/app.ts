@@ -67,6 +67,8 @@ import { registerSupportReportRoutes } from './routes/support-reports'
 import { registerComplianceReportRoutes } from './routes/compliance-reports'
 import { registerFleetRoutes } from './routes/fleets'
 import { registerFleetPortalRoutes } from './routes/fleet-portal'
+import { registerFleetFlowRoutes } from './routes/fleet-flow'
+import { registerInsuranceFlowRoutes } from './routes/insurance-flow'
 import { registerHealthRoutes } from './routes/health'
 import { registerHistoryRoutes } from './routes/history'
 import { registerMetrics } from './observability/plugin'
@@ -1054,7 +1056,7 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       /* A credit note is issued and refunded at one URL whichever document it
        * corrects; one that reverses a debit note is served by the debit-note
        * router's handlers. */
-      registerInvoiceRoutes(api, { db: deps.db, notifier, zatca, debitReversal: debitReversalHandlers({ db: deps.db, zatca }) })
+      const billingIssuers = registerInvoiceRoutes(api, { db: deps.db, notifier, zatca, debitReversal: debitReversalHandlers({ db: deps.db, zatca }) })
       registerZatcaRoutes(api, { db: deps.db, zatca })
       registerDebitNoteRoutes(api, { db: deps.db, zatca })
       registerDebitReversalRoutes(api, { db: deps.db, zatca })
@@ -1116,7 +1118,7 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       registerDiagnosticsRoutes(api, { db: deps.db })
       registerDeliveryRoutes(api, { db: deps.db, mediaStore })
       /* MM-09: the gate pass — issued at the desk, spent at the barrier. */
-      registerGatePassRoutes(api, { db: deps.db })
+      registerGatePassRoutes(api, { db: deps.db, zatca, issuers: billingIssuers })
       registerWorkshopFloorRoutes(api, { db: deps.db })
       /* GL-07: customer part warranties, part photos and supplier/OEM claims. */
       registerPartWarrantyRoutes(api, { db: deps.db, mediaStore })
@@ -1168,6 +1170,8 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       registerBankRoutes(api, { db: deps.db })
       registerFleetRoutes(api, { db: deps.db })
       registerFleetPortalRoutes(api, { db: deps.db })
+      registerFleetFlowRoutes(api, { db: deps.db })
+      registerInsuranceFlowRoutes(api, { db: deps.db, mediaStore })
       registerInsuranceClaimRoutes(api, { db: deps.db })
       /* ── NS7 insurance cases ── */
       registerInsuranceCaseRoutes(api, { db: deps.db })

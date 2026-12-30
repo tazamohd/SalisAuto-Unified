@@ -30,7 +30,7 @@
       mods: [['Service reminders', 'condition-based'], ['Campaigns: SMS, email, WhatsApp', 'unchanged'], ['Loyalty', 'unchanged']] },
     { key: 'bounds', name: 'Boundaries', then: 'Administration', ring: 1,
       blurb: 'Organisation, branch, user. Eleven branches on one tenancy, each seeing its own floor, with the group able to see all of it and nobody able to see across.',
-      mods: [['Organisation, branch, user', 'unchanged'], ['14 roles, 41 modules', 'unchanged'], ['Branch settings', 'unchanged']] },
+      mods: [['Organisation, branch, user', 'unchanged'], ['16 roles, 43 modules', 'unchanged'], ['Branch settings', 'unchanged']] },
     { key: 'identity', name: 'Identity', then: 'Authentication', ring: 1,
       blurb: 'Who signed in, on what, and what they were allowed to do. The least glamorous subsystem on this page and the one a regulator asks about first.',
       mods: [['Password policy', 'unchanged'], ['SMS OTP', 'unchanged'], ['Session control', 'unchanged']] },
@@ -49,9 +49,9 @@
     { key: 'crew', name: 'The Crew', then: 'Team and HR', ring: 2,
       blurb: 'Records, Iqama dates, attendance and certifications — the last of which the board reads before it puts anyone on a job.',
       mods: [['Employee records, Iqama', 'unchanged'], ['Attendance', 'unchanged'], ['Performance', 'outcome-based']] },
-    { key: 'doors', name: 'Three Doors', then: 'Portals', ring: 2,
-      blurb: 'Customer, technician, supplier. Three ways in, each seeing its own slice and nothing next to it. All three exist today; 2030 only widens what is behind them.',
-      mods: [['Customer app', 'unchanged'], ['Technician portal', 'unchanged'], ['Supplier portal', 'live stock']] }
+    { key: 'doors', name: 'Five Doors', then: 'Portals', ring: 2,
+      blurb: 'Customer, technician, supplier, fleet, insurer. Five ways in, each seeing its own slice and nothing next to it. All five exist today; 2030 only widens what is behind them.',
+      mods: [['Customer app', 'unchanged'], ['Technician portal', 'unchanged'], ['Supplier portal', 'live stock'], ['Fleet manager portal', 'unchanged'], ['Insurer portal', 'unchanged']] }
   ];
 
   /* Every role the product actually defines. None of these change by 2030. */
@@ -82,7 +82,7 @@
     ['Nine vans running off the branch diary', 'Appointments, check-in, branches', 'Vehicles and people'],
     ['One thread per car across every channel', 'Call logging and appointments', 'Channel integrations'],
     ['ZATCA Phase 2, VAT, journals from invoices', 'ZATCA Phase 2, VAT, journals from invoices', 'None — this ships'],
-    ['Fourteen roles enforced on every write', 'Fourteen roles enforced on every write', 'None — this ships']
+    ['Sixteen roles enforced on every write', 'Sixteen roles enforced on every write', 'None — this ships']
   ];
 
   /* ── Constellation ───────────────────────────────────────────────── */

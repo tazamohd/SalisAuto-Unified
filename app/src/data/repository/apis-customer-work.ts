@@ -134,4 +134,4 @@ export function createCustomerWorkApi(baseUrl: string): CustomerWorkApi {
   }
 }
 
-export const customerWorkApi: CustomerWorkApi | null = API_URL ? createCustomerWorkApi(API_URL) : null
+export const customerWorkApi: CustomerWorkApi | null = API_URL ? /* @__PURE__ */ createCustomerWorkApi(API_URL) : null

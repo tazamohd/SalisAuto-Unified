@@ -20,5 +20,9 @@
 --display-lg-size:34px;--display-lg-weight:700;--display-lg-tracking:0;
 --display-md-size:24px;--display-md-weight:700;--display-md-tracking:0;
 --display-sm-size:20px;--display-sm-weight:700;--display-sm-tracking:0;
+/* Handoff names (design-system/tokens.json): the same roles as h1/h2/id above. */
+--title-xl-size:var(--text-h1-size);--title-xl-leading:var(--text-h1-leading);--title-xl-weight:var(--text-h1-weight);
+--title-md-size:var(--text-h2-size);--title-md-leading:var(--text-h2-leading);--title-md-weight:var(--text-h2-weight);
+--id-size:var(--text-id-size);--id-leading:var(--text-id-leading);--id-weight:var(--text-id-weight);
 --headline-size:20px;--headline-weight:700;--headline-tracking:0;
 }

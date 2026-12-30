@@ -10,17 +10,18 @@
  */
 import { randomBytes } from 'node:crypto'
 import { ulid } from 'ulid'
-import { GATE_PASS_VALIDITY_HOURS, type CustomerGatePassResponse } from '@salis/contract'
+import { GATE_PASS_VALIDITY_HOURS, fleetCollector, type CustomerGatePassResponse } from '@salis/contract'
 import { GATE_PASS_PAYMENT_DECISION, checkGatePassRelease } from '@salis/contract/rules'
 import { onAccountStanding } from '../../accounting/on-account'
 import { writeAudit } from '../../audit/audit'
 import type { Database } from '../../db/client'
 import { systemPrincipal, withTenant, type Principal, type Tx } from '../../db/tenant'
 import type { RequestMeta } from '../../http/context'
-import { ApiError, conflict, notFound } from '../../http/errors'
+import { ApiError, badRequest, conflict, notFound } from '../../http/errors'
 import { findOne } from '../../query'
 import { collectionByKey } from '../../registry'
 import { latestGatePass, presentCustomerPass } from '../../services/customer-gate-pass'
+import { fleetGatePass, type FleetGatePassOutcome } from '../../services/fleet/desk'
 import { jobInvoiceSettlement } from '../../services/invoice-settlement'
 import { readOrgDecision } from '../../services/org-decisions'
 import * as repo from './gate-pass.repository'
@@ -59,6 +60,7 @@ function jobsDef() {
 /* ──────────────────────────────────────────────────────────────── issue */
 
 export interface IssuedPass {
+  fleet?: undefined
   row: Record<string, unknown>
   /** False when the job card's unspent pass was handed back instead. */
   created: boolean
@@ -74,6 +76,9 @@ export interface IssuedPass {
  *  car that comes back for a second visit leaves with a second exit, and
  *  the first exit stays on the record.
  *
+ *  A fleet card (C5) goes by the fleet's own terms: `body` names the collector
+ *  and the pickup code, and the outcome is the fleet desk's.
+ *
  *  `db` opens the read-only, organization-wide transaction the on-account
  *  standing is summed in. */
 export async function issueGatePass(
@@ -82,7 +87,8 @@ export async function issueGatePass(
   principal: Principal,
   jobCardIdParam: string,
   meta: AuditMeta = {},
-): Promise<IssuedPass> {
+  body: unknown = undefined,
+): Promise<IssuedPass | { fleet: FleetGatePassOutcome }> {
   /* Under the caller's own RLS: a job card that is not visible to them
    * (wrong tenant, wrong branch) 404s here rather than at the insert. */
   const job = await findOne(tx, jobsDef(), jobCardIdParam)
@@ -93,6 +99,18 @@ export async function issueGatePass(
     throw conflict(
       `This job card is at the "${stage}" stage. A gate pass can be issued once the vehicle is ready for collection.`,
     )
+  }
+
+  /* C5 (G4): a fleet card leaves only to a collector with the fleet's pickup
+   * code, inside the fleet's credit terms. Its own checks replace the counter
+   * settlement below. */
+  if (job.payerType === 'fleet') {
+    const collector = fleetCollector.safeParse(body ?? {})
+    if (!collector.success) {
+      const issue = collector.error.issues[0]
+      throw badRequest(issue?.message ?? 'Invalid collector.', issue?.path.join('.'))
+    }
+    return { fleet: await fleetGatePass(tx, principal, jobCardId, collector.data, meta) }
   }
 
   /* Phase 6 (D-221): the car leaves once the money is in. On unless the

@@ -132,6 +132,18 @@ function requireApprover(principal: Principal, roles: readonly string[] | null, 
 
 /** Same-state repeat → 409 (reload); a move the lifecycle forbids → 422. */
 function requireMove(row: RequestRow, to: JobPartRequestStatus): void {
+  /* A line of a spare-parts request is decided by the customer and issued
+   * through `/parts/*`, never here. */
+  if (row.partsRequestId) {
+    throw ruleViolated(
+      'This line belongs to a parts request; the customer decides it and the parts desk issues it there.',
+      'id',
+      {
+        en: 'This line belongs to a parts request; the customer decides it and the parts desk issues it there.',
+        ar: 'هذا البند ضمن طلب قطع غيار؛ يقرره العميل ويصرفه مكتب القطع من هناك.',
+      },
+    )
+  }
   if (row.status === to) throw conflict(`This part request is already ${to}.`)
   assertTransition('jobPartRequest', row.status, to)
 }

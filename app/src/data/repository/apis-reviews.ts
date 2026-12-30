@@ -39,4 +39,4 @@ export function createReviewsApi(baseUrl: string): ReviewsApi {
   }
 }
 
-export const reviewsApi: ReviewsApi | null = API_URL ? createReviewsApi(API_URL) : null
+export const reviewsApi: ReviewsApi | null = API_URL ? /* @__PURE__ */ createReviewsApi(API_URL) : null

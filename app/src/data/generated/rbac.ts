@@ -694,6 +694,34 @@ export const ROLES = [
     "color": "var(--salis-orange)"
   },
   {
+    "id": "fleet_manager",
+    "label": "Fleet Manager",
+    "ar": "مدير الأسطول",
+    "icon": "Truck",
+    "demo": {
+      "name": "Fleet Manager",
+      "ar": "مدير الأسطول",
+      "email": "fleet.manager@example.sa"
+    },
+    "scope": "self",
+    "limit": 0,
+    "color": "var(--salis-blue)"
+  },
+  {
+    "id": "insurer_assessor",
+    "label": "Insurer Assessor",
+    "ar": "مقيّم شركة التأمين",
+    "icon": "ShieldCheck",
+    "demo": {
+      "name": "Insurer Assessor",
+      "ar": "مقيّم شركة التأمين",
+      "email": "insurer.assessor@example.sa"
+    },
+    "scope": "external",
+    "limit": 0,
+    "color": "var(--salis-blue)"
+  },
+  {
     "id": "test",
     "label": "Test User",
     "ar": "مستخدم اختبار",
@@ -1003,6 +1031,20 @@ export const PERMS: PermissionMatrix = {
     "superadmin": "v",
     "test": "vcedax"
   },
+  "portalfleet": {
+    "owner": "v",
+    "manager": "v",
+    "fleet_manager": "vcea",
+    "superadmin": "v",
+    "test": "vcedax"
+  },
+  "portalinsurer": {
+    "owner": "v",
+    "manager": "v",
+    "insurer_assessor": "vea",
+    "superadmin": "v",
+    "test": "vcedax"
+  },
   "portalprocure": {
     "owner": "v",
     "manager": "v",
@@ -1021,6 +1063,7 @@ export const PERMS: PermissionMatrix = {
   "insurance": {
     "owner": "vax",
     "manager": "vx",
+    "advisor": "vce",
     "accountant": "vcedax",
     "superadmin": "v",
     "test": "vcedax"
@@ -1285,6 +1328,19 @@ export const RBAC_UNGATED: readonly string[] = [
 // behind a bill can read it; the roles without it cannot open a screen whose
 // reads would answer 403. Its ledger tab is an `accounting` read and says so
 // when the role has no accounting grant.
+// Spare parts flow (P1-P3) — three hand-applied SCREEN_MODULE entries, each on the
+// module its routes enforce (`server/src/routes/parts-flow.ts`): "Parts-Desk"
+// and "Parts-Receiving" read and write the request, quotes, match and receipt
+// under `procurement` (the storekeeper holds `vce`), and "Parts-Approval" is the
+// customer's own offer and decision (`portalcustomer`, self-scoped), confined to
+// the customer role by SCREEN_ROLES in src/data/rbac.ts. No grant moves.
+// Insurance payer flow (I1-I4): "Insurance-Job-Claim" is the garage's claim
+// (`insurance`, `server/src/routes/insurance-flow.ts`), "Insurance-Settlement"
+// is on `insurance` too, so invoice viewers outside the insurance desk get no
+// link to it (its reads need `invoices:v`, remittances `payments:c`),
+// "Insurer-Review" is the assessor's own queue (`portalinsurer`, held by the
+// insurer_assessor role and confined to it by SCREEN_ROLES) and "Customer-Claim-Tracker" is the
+// policyholder's own claim (`portalcustomer`, confined to the customer role).
 // ── end pack S ──
 // MM-08 — "Client-Portal-Notification-Preferences" reads and writes
 // `server/src/routes/customer-notification-preferences.ts`, which requires
@@ -1728,7 +1784,22 @@ export const SCREEN_MODULE: Record<string, string> = {
   "Fuel-Log": "vehicles",
   "Vehicle-Cost-Report": "accounting",
   "Supplier-Bill-Detail": "accounting",
-  "Purchase-Order-Detail": "procurement"
+  "Purchase-Order-Detail": "procurement",
+  "Parts-Desk": "procurement",
+  "Parts-Receiving": "procurement",
+  "Parts-Approval": "portalcustomer",
+  "Fleet-Check-In": "jobcards",
+  "Fleet-Estimate": "estimates",
+  "Fleet-Repair-QC": "jobcards",
+  "Fleet-Release": "jobcards",
+  "Fleet-Billing": "invoices",
+  "Fleet-Manager-Home": "portalfleet",
+  "Fleet-Manager-Approvals": "portalfleet",
+  "Fleet-Manager-Statement": "portalfleet",
+  "Insurance-Job-Claim": "insurance",
+  "Insurance-Settlement": "insurance",
+  "Insurer-Review": "portalinsurer",
+  "Customer-Claim-Tracker": "portalcustomer"
 }
 
 /** Field-level redaction: which roles may NOT see each field. */
@@ -1743,7 +1814,9 @@ export const FIELD_RULES: readonly FieldRule[] = [
       "frontdesk",
       "callcenter",
       "customer",
-      "supplier"
+      "supplier",
+      "fleet_manager",
+      "insurer_assessor"
     ]
   },
   {
@@ -1755,7 +1828,9 @@ export const FIELD_RULES: readonly FieldRule[] = [
       "frontdesk",
       "callcenter",
       "customer",
-      "supplier"
+      "supplier",
+      "fleet_manager",
+      "insurer_assessor"
     ]
   },
   {
@@ -1771,7 +1846,9 @@ export const FIELD_RULES: readonly FieldRule[] = [
       "callcenter",
       "procurement",
       "supplier",
-      "customer"
+      "customer",
+      "fleet_manager",
+      "insurer_assessor"
     ]
   },
   {
@@ -1783,7 +1860,9 @@ export const FIELD_RULES: readonly FieldRule[] = [
       "qc",
       "frontdesk",
       "callcenter",
-      "customer"
+      "customer",
+      "fleet_manager",
+      "insurer_assessor"
     ]
   },
   {
@@ -1792,7 +1871,9 @@ export const FIELD_RULES: readonly FieldRule[] = [
     "hidden": [
       "technician",
       "qc",
-      "supplier"
+      "supplier",
+      "fleet_manager",
+      "insurer_assessor"
     ]
   },
   {
@@ -1822,7 +1903,9 @@ export const FIELD_RULES: readonly FieldRule[] = [
       "hr",
       "procurement",
       "supplier",
-      "customer"
+      "customer",
+      "fleet_manager",
+      "insurer_assessor"
     ]
   },
   {
@@ -1837,7 +1920,9 @@ export const FIELD_RULES: readonly FieldRule[] = [
       "callcenter",
       "procurement",
       "supplier",
-      "customer"
+      "customer",
+      "fleet_manager",
+      "insurer_assessor"
     ]
   },
   {
@@ -1845,7 +1930,9 @@ export const FIELD_RULES: readonly FieldRule[] = [
     "ar": "ملاحظات الفحص الداخلية",
     "hidden": [
       "customer",
-      "supplier"
+      "supplier",
+      "fleet_manager",
+      "insurer_assessor"
     ]
   },
   {
@@ -1853,7 +1940,9 @@ export const FIELD_RULES: readonly FieldRule[] = [
     "ar": "ملاحظات الحجز",
     "hidden": [
       "customer",
-      "supplier"
+      "supplier",
+      "fleet_manager",
+      "insurer_assessor"
     ]
   }
 ]

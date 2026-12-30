@@ -13,6 +13,7 @@ import type { ModuleId } from '@salis/contract'
 import type { Principal, Tx } from '../../db/tenant'
 import { dateUS, sarString } from '../../present'
 import { liveRunsFor, stepStanding } from '../../workflow/runner'
+import { INSURANCE_FILE_MODULE } from '../../security/insurance-file'
 import { ceilingHalalas, hasPermission, mayApprove } from '../../security/permissions'
 import { mayDecidePartRequest, partRequestApproverRoles } from '../part-requests/part-requests.service'
 import * as repo from './approvals.repository'
@@ -513,11 +514,11 @@ async function contractItems(tx: Tx, principal: Principal): Promise<ApprovalItem
  *  The money documents and part requests fold in on view. Leave requests and contract revisions
  *  fold in only for someone who may decide them: a leave reason is personal,
  *  and nobody who cannot answer it needs it in their queue. */
-const SOURCES: { module: ModuleId; action: 'v' | 'e' | 'a'; items: typeof estimateItems }[] = [
+const SOURCES: { module: ModuleId; alsoRequires?: ModuleId; action: 'v' | 'e' | 'a'; items: typeof estimateItems }[] = [
   { module: 'estimates', action: 'v', items: estimateItems },
   { module: 'procurement', action: 'v', items: requisitionItems },
   { module: 'procurement', action: 'v', items: purchaseOrderItems },
-  { module: 'insurance', action: 'v', items: insuranceClaimItems },
+  { module: 'insurance', alsoRequires: INSURANCE_FILE_MODULE, action: 'v', items: insuranceClaimItems },
   { module: 'expenses', action: 'v', items: expenseItems },
   { module: 'jobcards', action: 'v', items: partRequestItems },
   { module: 'hr', action: 'a', items: leaveItems },
@@ -532,6 +533,7 @@ export async function queue(tx: Tx, principal: Principal) {
    * approver without estimate view sees the queue, but no estimate rows. */
   for (const source of SOURCES) {
     if (!hasPermission(principal, source.module, source.action)) continue
+    if (source.alsoRequires && !hasPermission(principal, source.alsoRequires, source.action)) continue
     rows.push(...(await source.items(tx, principal)))
   }
   /* Newest first across sources, so the mixed queue reads as one list rather

@@ -153,6 +153,10 @@ export const users = pgTable(
      *  caller's own row and every `r_external` policy narrows by it. Null for
      *  everyone else, and null for an unlinked supplier, who then sees nothing. */
     supplierId: varchar('supplier_id', { length: ULID_LENGTH }),
+    /** The payer partner (an insurer) this account decides for — the insurer
+     *  assessor's binding (`drizzle/0237`, `app_payer_partner()`). Null for
+     *  everyone else. */
+    payerPartnerId: varchar('payer_partner_id', { length: ULID_LENGTH }),
     passwordHash: text('password_hash'),
     /** The account must choose a new password before it may do anything else.
      *

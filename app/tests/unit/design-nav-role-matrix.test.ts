@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { PERMS, ROLES, SCREEN_MODULE, SCREEN_ROLES, can, canScreen } from '@/data/rbac'
+import { PERMS, ROLES, SCREEN_ALSO_VIEWS, SCREEN_MODULE, SCREEN_ROLES, can, canScreen } from '@/data/rbac'
 import { DESIGN_NAV, designNavFor } from '@/data/design-nav'
 
 /** Audit RM1/RA1/RD1/RQ1/RP1/RH1/RAC1: every role's sidebar, built from the
@@ -10,6 +10,8 @@ const mayView = (role: string, screen: string): boolean => {
   const only = SCREEN_ROLES[screen]
   if (only && !only.includes(role)) return false
   if (!mod || !(PERMS[mod]?.[role] ?? '').includes('v')) return false
+  const also = SCREEN_ALSO_VIEWS[screen]
+  if (also && !(PERMS[also]?.[role] ?? '').includes('v')) return false
   return (NEEDS.get(screen) ?? []).every((need) => (PERMS[need]?.[role] ?? '').includes('v'))
 }
 

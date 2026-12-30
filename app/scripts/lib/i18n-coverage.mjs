@@ -36,6 +36,8 @@ export function computeI18nCoverage(appDir) {
     ...recordKeys(path.join(src, 'data/ar-overrides-4.ts')),
     ...recordKeys(path.join(src, 'data/ar-overrides-6.ts')),
     ...recordKeys(path.join(src, 'data/ar-overrides-certs.ts')),
+    ...recordKeys(path.join(src, 'data/ar-overrides-fleet.ts')),
+    ...recordKeys(path.join(src, 'data/ar-overrides-insurance.ts')),
   ])
   const covered = new Set([...generated, ...supplement, ...overrides])
 

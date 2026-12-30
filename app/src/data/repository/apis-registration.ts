@@ -384,7 +384,7 @@ export function createPlatformRegistrationApi(baseUrl: string): PlatformRegistra
 }
 
 /** Null on the fixtures, and deliberately with no mock — see the module note. */
-export const registrationApi: RegistrationApi | null = API_URL ? createRegistrationApi(API_URL) : null
+export const registrationApi: RegistrationApi | null = API_URL ? /* @__PURE__ */ createRegistrationApi(API_URL) : null
 export const platformRegistrationApi: PlatformRegistrationApi | null = API_URL
-  ? createPlatformRegistrationApi(API_URL)
+  ? /* @__PURE__ */ createPlatformRegistrationApi(API_URL)
   : null

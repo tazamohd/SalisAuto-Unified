@@ -166,6 +166,7 @@ export function requireCollectionPermission(
 ): void {
   const holder = def.alsoModules?.find((module) => hasPermission(principal, module, action))
   requirePermission(principal, holder ?? def.module, action)
+  if (def.alsoRequires) requirePermission(principal, def.alsoRequires, action)
 }
 
 export function registerCollectionRoutes(app: FastifyInstance, deps: RouteDeps): void {

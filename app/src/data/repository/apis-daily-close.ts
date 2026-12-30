@@ -34,7 +34,7 @@ export function createDailyCloseApi(base: string): DailyCloseApi {
   }
 }
 
-export const dailyCloseApi: DailyCloseApi | null = API_URL ? createDailyCloseApi(API_URL) : null
+export const dailyCloseApi: DailyCloseApi | null = API_URL ? /* @__PURE__ */ createDailyCloseApi(API_URL) : null
 
 /** React Query key for one business day. */
 export const dailyCloseKey = (date: string) => ['daily-close', date] as const

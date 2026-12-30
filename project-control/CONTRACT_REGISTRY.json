@@ -1,11 +1,11 @@
 {
-  "generated_at": "2026-12-13",
+  "generated_at": "2026-12-30",
   "generator": "app/scripts/build-doc-registries.mjs",
   "warning": "GENERATED from source. Do not hand-edit. Re-run the generator instead.",
   "source": "packages/contract/src/**/*.ts",
   "totals": {
-    "files": 148,
-    "schemas": 767
+    "files": 177,
+    "schemas": 1010
   },
   "modules": [
     {
@@ -175,6 +175,7 @@
         "publicSignResult",
         "approvalLinkDeliveryOutcome",
         "approvalLinkQuote",
+        "approvalLinkOtpRequest",
         "approvalLinkQuoteResult"
       ],
       "types": [
@@ -191,7 +192,21 @@
         "ApprovalLinkIssue",
         "ApprovalLinkDeliveryOutcome",
         "ApprovalLinkQuote",
+        "ApprovalLinkOtpRequest",
         "ApprovalLinkQuoteResult"
+      ]
+    },
+    {
+      "source": "packages/contract/src/entities/arrivalSignoff.ts",
+      "group": "entities",
+      "schemas": [
+        "arrivalSignature",
+        "arrivalCondition"
+      ],
+      "types": [
+        "ArrivalSignature",
+        "ArrivalCondition",
+        "ArrivalSignoffRow"
       ]
     },
     {
@@ -202,7 +217,10 @@
         "otpChannelAvailability",
         "authOtpVerification",
         "invitePreview",
-        "inviteAcceptance"
+        "inviteAcceptance",
+        "signInNumberStatus",
+        "signInNumberCodeSent",
+        "signInNumberRemoval"
       ],
       "types": [
         "AuthOtpRequest",
@@ -211,7 +229,12 @@
         "AuthOtpVerification",
         "InviteMembership",
         "InvitePreview",
-        "InviteAcceptance"
+        "InviteAcceptance",
+        "SignInNumberStatus",
+        "SignInNumberCodeRequest",
+        "SignInNumberCodeSent",
+        "SignInNumberConfirmation",
+        "SignInNumberRemoval"
       ]
     },
     {
@@ -226,7 +249,9 @@
         "BankStatementDirection",
         "BankStatementImportRow",
         "BankStatementImportRequest",
+        "BankAccountSummaryRow",
         "BankAccountSummary",
+        "BankAccountOpeningBalance",
         "BankMatchKind",
         "BankMatchConfidence"
       ]
@@ -238,6 +263,60 @@
       "types": [
         "BankStatementMatch",
         "BankStatementRow"
+      ]
+    },
+    {
+      "source": "packages/contract/src/entities/billing.ts",
+      "group": "entities",
+      "schemas": [
+        "invoiceKind",
+        "billingStatus",
+        "allocationMode",
+        "shortPayResolution",
+        "disputeReasonCode",
+        "disputeStatus",
+        "disputeOutcome",
+        "billingSubmit",
+        "billingFixAndResubmit",
+        "explicitAllocation",
+        "billingAllocate",
+        "billingDisputeResolve",
+        "billingPartnerHold",
+        "billingInvoiceView",
+        "paymentAllocationView",
+        "billingPaymentView",
+        "exposureView",
+        "shortPayView",
+        "invoiceDisputeView",
+        "partnerBillingKpis"
+      ],
+      "types": [
+        "InvoiceKind",
+        "BillingStatus",
+        "AllocationMode",
+        "ShortPayResolution",
+        "DisputeReasonCode",
+        "DisputeStatus",
+        "DisputeOutcome",
+        "BillingSubmit",
+        "BillingFixPatch",
+        "BillingFixAndResubmit",
+        "BillingCreditNote",
+        "BillingPaymentCreate",
+        "ExplicitAllocation",
+        "BillingAllocate",
+        "BillingShortPay",
+        "BillingDisputeCreate",
+        "BillingDisputeResolve",
+        "BillingPartnerHold",
+        "BillingInvoiceView",
+        "PaymentAllocationView",
+        "BillingPaymentView",
+        "ExposureView",
+        "WouldExceedView",
+        "ShortPayView",
+        "InvoiceDisputeView",
+        "PartnerBillingKpis"
       ]
     },
     {
@@ -334,6 +413,49 @@
         "CannedJobCreate",
         "CannedJobUpdate",
         "CannedJobRow"
+      ]
+    },
+    {
+      "source": "packages/contract/src/entities/card-accounts.ts",
+      "group": "entities",
+      "schemas": [
+        "cardAccountName",
+        "cardAccountKeys",
+        "cardAccountCreateInput",
+        "cardAccountRenameInput",
+        "cardAccountKeysInput",
+        "cardAccountSwitchInput",
+        "cardAccountClosedInput",
+        "branchCardAccountInput",
+        "cardAccountParams",
+        "branchCardAccountParams"
+      ],
+      "types": [
+        "CardAccountKeys",
+        "CardPaymentBlockerCode"
+      ]
+    },
+    {
+      "source": "packages/contract/src/entities/certification.ts",
+      "group": "entities",
+      "schemas": [
+        "certificateCategory",
+        "certificateTypeCreate",
+        "employeeCertificateCreate",
+        "employeeCertificateRevoke",
+        "certificateState",
+        "certificateSource"
+      ],
+      "types": [
+        "CertificateCategory",
+        "CertificateTypeCreate",
+        "CertificateTypeUpdate",
+        "CertificateTypeRow",
+        "EmployeeCertificateCreate",
+        "EmployeeCertificateUpdate",
+        "EmployeeCertificateRevoke",
+        "CertificateState",
+        "EmployeeCertificateRow"
       ]
     },
     {
@@ -567,6 +689,30 @@
       ]
     },
     {
+      "source": "packages/contract/src/entities/customer-booking.ts",
+      "group": "entities",
+      "schemas": [
+        "customerBookingSlotsQuery"
+      ],
+      "types": [
+        "CustomerBookingCreate",
+        "CustomerBookingSlotState"
+      ]
+    },
+    {
+      "source": "packages/contract/src/entities/customer-note.ts",
+      "group": "entities",
+      "schemas": [
+        "customerNote",
+        "customerNotes"
+      ],
+      "types": [
+        "CustomerNoteCreate",
+        "CustomerNote",
+        "CustomerNotes"
+      ]
+    },
+    {
       "source": "packages/contract/src/entities/customer-notification-preferences.ts",
       "group": "entities",
       "schemas": [
@@ -579,6 +725,24 @@
         "CustomerNotificationEvent",
         "CustomerNotificationPreferenceUpsert",
         "MarketingConsentDecision"
+      ]
+    },
+    {
+      "source": "packages/contract/src/entities/customer-register.ts",
+      "group": "entities",
+      "schemas": [
+        "customerRegisterView",
+        "customerRegisterFacts",
+        "customerServiceReminder",
+        "customerProfile"
+      ],
+      "types": [
+        "CustomerRegisterView",
+        "CustomerRegisterQuery",
+        "CustomerRegisterFacts",
+        "CustomerRegisterRow",
+        "CustomerServiceReminder",
+        "CustomerProfile"
       ]
     },
     {
@@ -635,7 +799,8 @@
       ],
       "types": [
         "CustomerPickupState",
-        "CustomerPickupReason"
+        "CustomerPickupReason",
+        "CustomerCardPaymentStatus"
       ]
     },
     {
@@ -696,6 +861,7 @@
         "GenericImportEntity",
         "ImportEntity",
         "ImportColumnKind",
+        "CannedJobImportRow",
         "ImportRequest"
       ]
     },
@@ -746,10 +912,12 @@
       "group": "entities",
       "schemas": [
         "deliverySignoffChecklist",
+        "deliverySignoffChecklistPatch",
         "deliverySignoffCreate",
         "deliverySignoffUpdate"
       ],
       "types": [
+        "DeliveryHandoverCheck",
         "DeliverySignoffChecklist",
         "DeliverySignoffUpdate",
         "DeliverySignoffRow"
@@ -927,6 +1095,30 @@
       ]
     },
     {
+      "source": "packages/contract/src/entities/employee-cost.ts",
+      "group": "entities",
+      "schemas": [
+        "costLineBasis",
+        "costLineCategory",
+        "costLineCode",
+        "employeeNationality",
+        "employeeCostProfileInput",
+        "employeeCostLineRow",
+        "employeeCostBreakdownRow",
+        "employeeCostSummaryRow",
+        "employeeCostSummary"
+      ],
+      "types": [
+        "EmployeeCostLineInput",
+        "EmployeeCostProfileInput",
+        "EmployeeCostBreakdownSave",
+        "EmployeeCostLineRow",
+        "EmployeeCostBreakdownRow",
+        "EmployeeCostSummaryRow",
+        "EmployeeCostSummary"
+      ]
+    },
+    {
       "source": "packages/contract/src/entities/erasure-request.ts",
       "group": "entities",
       "schemas": [
@@ -976,12 +1168,12 @@
       "schemas": [
         "estimateStatus",
         "estimateLine",
-        "estimateCreate",
-        "estimateApproveBody"
+        "estimateCreate"
       ],
       "types": [
         "EstimateStatus",
         "EstimateLine",
+        "EstimateLineEdit",
         "EstimateCreate",
         "EstimateUpdate",
         "EstimateRow"
@@ -995,7 +1187,8 @@
       ],
       "types": [
         "ExpenseStatus",
-        "ExpenseSummary"
+        "ExpenseSummary",
+        "ExpenseCreate"
       ]
     },
     {
@@ -1036,6 +1229,127 @@
         "DefaultAccountKey",
         "FinanceTemplateDefaultAccounts",
         "FinanceSeedResult"
+      ]
+    },
+    {
+      "source": "packages/contract/src/entities/fleet-flow.ts",
+      "group": "entities",
+      "schemas": [
+        "fleetServiceType",
+        "fleetServiceRequestStatus",
+        "fleetReleaseMode",
+        "fleetWalkInStatus",
+        "fleetFuelLevel",
+        "fleetPhotoSlot",
+        "fleetVehicleStage",
+        "fleetApprovalKind",
+        "fleetApprovalAction",
+        "fleetPaymentAmountMode",
+        "fleetPaymentMethod",
+        "fleetPaymentNoticeStatus",
+        "fleetInvoicePaymentStatus",
+        "fleetAgingBucket",
+        "fleetReleaseBlockOption",
+        "fleetReleaseOverrideStatus",
+        "fleetHistoryAction",
+        "fleetPickupCode",
+        "idLast4",
+        "poNumber",
+        "fleetServiceRequestCancel",
+        "fleetPickupCodeSet",
+        "fleetReleaseTerms",
+        "fleetReleaseOverrideRequest",
+        "fleetStatementIssue",
+        "fleetPaymentNoticeReject",
+        "fleetPortalKpis",
+        "fleetVehicleInService",
+        "fleetGarageCount",
+        "fleetPortalHome",
+        "fleetRegisterVehicle",
+        "fleetGarage",
+        "fleetServiceRequestView",
+        "fleetApprovalQueueItem",
+        "fleetApprovalLine",
+        "fleetHistoryEntry",
+        "fleetApprovalDetail",
+        "fleetApprovalResult",
+        "fleetStatementInvoice",
+        "fleetStatementView",
+        "fleetPaymentNoticeView",
+        "fleetAccountPanel",
+        "fleetPortalTermsView",
+        "fleetCheckInView",
+        "fleetCollectorCheck",
+        "fleetReleaseOverrideView",
+        "fleetReleaseView",
+        "fleetGatePassResult",
+        "fleetAgingRow",
+        "fleetBillingKpis",
+        "fleetBillingOverview",
+        "fleetStatementIssueResult"
+      ],
+      "types": [
+        "FleetServiceType",
+        "FleetServiceRequestStatus",
+        "FleetReleaseMode",
+        "FleetWalkInStatus",
+        "FleetFuelLevel",
+        "FleetPhotoSlot",
+        "FleetVehicleStage",
+        "FleetApprovalKind",
+        "FleetApprovalAction",
+        "FleetDisputeReason",
+        "FleetPaymentAmountMode",
+        "FleetPaymentMethod",
+        "FleetPaymentNoticeStatus",
+        "FleetInvoicePaymentStatus",
+        "FleetAgingBucket",
+        "FleetReleaseBlockOption",
+        "FleetReleaseOverrideStatus",
+        "FleetHistoryAction",
+        "FleetServiceRequestCreate",
+        "FleetServiceRequestCancel",
+        "FleetWalkInDecision",
+        "FleetApprovalDecision",
+        "FleetPortalTerms",
+        "FleetPickupCodeSet",
+        "FleetDisputeCreate",
+        "FleetPaymentNoticeCreate",
+        "FleetCheckInCreate",
+        "FleetReleaseTerms",
+        "FleetCollector",
+        "FleetReleaseOverrideRequest",
+        "FleetReleaseOverrideDecision",
+        "FleetStatementIssue",
+        "FleetPaymentNoticeReject",
+        "FleetPortalKpis",
+        "FleetVehicleInService",
+        "FleetGarageCount",
+        "FleetPortalHome",
+        "FleetRegisterVehicle",
+        "FleetGarage",
+        "FleetServiceRequestView",
+        "FleetApprovalQueueItem",
+        "FleetApprovalLine",
+        "FleetHistoryEntry",
+        "FleetApprovalDetail",
+        "FleetApprovalResult",
+        "FleetStatementInvoice",
+        "FleetStatementView",
+        "FleetStatementSummary",
+        "FleetPaymentNoticeView",
+        "FleetAccountPanel",
+        "FleetPortalTermsView",
+        "FleetCheckInView",
+        "FleetCollectorCheck",
+        "FleetReleaseOverrideView",
+        "FleetReleaseView",
+        "FleetGatePassResult",
+        "FleetAgingRow",
+        "FleetBillingKpis",
+        "FleetBillingOverview",
+        "FleetStatementIssueResult",
+        "FleetFlowMessageKey"
       ]
     },
     {
@@ -1192,10 +1506,20 @@
       ]
     },
     {
+      "source": "packages/contract/src/entities/import-templates.ts",
+      "group": "entities",
+      "schemas": [],
+      "types": [
+        "TemplateImportEntity"
+      ]
+    },
+    {
       "source": "packages/contract/src/entities/inspection.ts",
       "group": "entities",
       "schemas": [
         "inspectionSeverity",
+        "inspectionVerdict",
+        "inspectionMeasurementKey",
         "inspectionMediaKind",
         "inspectionMediaStage",
         "inspectionAnnotation",
@@ -1214,6 +1538,9 @@
       ],
       "types": [
         "InspectionSeverity",
+        "InspectionVerdict",
+        "InspectionMeasurementKey",
+        "InspectionMeasurement",
         "InspectionMediaKind",
         "InspectionMediaStage",
         "InspectionAnnotation",
@@ -1230,6 +1557,73 @@
         "HealthCheckFinding",
         "HealthCheckReport",
         "InspectionFindingsSummary"
+      ]
+    },
+    {
+      "source": "packages/contract/src/entities/insurance-flow.ts",
+      "group": "entities",
+      "schemas": [
+        "insuranceClaimStage",
+        "insuranceCustomerStep",
+        "insurerReviewState",
+        "insurerQueueFilter",
+        "insurerDecisionAction",
+        "insuranceInvoicePaymentStatus",
+        "validationState",
+        "deductiblePaymentRail",
+        "liabilityPct",
+        "insuranceClaimSubmit",
+        "deductiblePayBody",
+        "coverageSplit",
+        "insurerTotals",
+        "insuranceSla",
+        "insuranceClaimLine",
+        "missingPhotoSuggestion",
+        "insuranceActivity",
+        "insuranceClaimHeader",
+        "insuranceJobClaimView",
+        "insurerValidation",
+        "insurerQueueItem",
+        "insurerReviewView",
+        "insurerDecisionResult",
+        "insuranceSettlementInvoice",
+        "insuranceSettlementKpis",
+        "remittanceView",
+        "insuranceSettlementView",
+        "customerClaimTracker"
+      ],
+      "types": [
+        "InsuranceClaimStage",
+        "InsuranceCustomerStep",
+        "InsurerReviewState",
+        "InsurerQueueFilter",
+        "InsurerDecisionAction",
+        "InsuranceInvoicePaymentStatus",
+        "ValidationState",
+        "DeductiblePaymentRail",
+        "InsuranceJobClaimUpsert",
+        "InsuranceClaimSubmit",
+        "InsurerDecision",
+        "DeductiblePayBody",
+        "CoverageSplit",
+        "InsurerTotals",
+        "InsuranceSla",
+        "InsuranceClaimLine",
+        "MissingPhotoSuggestion",
+        "InsuranceActivity",
+        "InsuranceClaimHeader",
+        "InsuranceJobClaimView",
+        "InsurerValidation",
+        "InsurerQueueItem",
+        "InsurerReviewView",
+        "InsurerDecisionResult",
+        "InsuranceSettlementInvoice",
+        "InsuranceSettlementKpis",
+        "RemittanceView",
+        "InsuranceSettlementView",
+        "RemittanceCreate",
+        "CustomerClaimTracker",
+        "InsuranceFlowMessageKey"
       ]
     },
     {
@@ -1344,7 +1738,11 @@
         "buyerAddress",
         "invoiceLineKind",
         "invoiceLineCreate",
-        "invoiceCreate"
+        "invoiceCreate",
+        "invoiceDueDefaultQuery",
+        "invoiceDueDefault",
+        "invoiceBuyerDefaultQuery",
+        "invoiceBuyerDefault"
       ],
       "types": [
         "InvoiceStatus",
@@ -1354,8 +1752,75 @@
         "InvoiceLineCreate",
         "InvoiceCreate",
         "InvoiceUpdate",
+        "InvoiceDueDefaultQuery",
+        "InvoiceDueDefault",
+        "InvoiceBuyerDefault",
         "InvoiceRow",
         "InvoiceLineRow"
+      ]
+    },
+    {
+      "source": "packages/contract/src/entities/job-card-note.ts",
+      "group": "entities",
+      "schemas": [
+        "jobCardNote",
+        "jobCardNotes"
+      ],
+      "types": [
+        "JobCardNoteCreate",
+        "JobCardNote",
+        "JobCardNotes"
+      ]
+    },
+    {
+      "source": "packages/contract/src/entities/job-core.ts",
+      "group": "entities",
+      "schemas": [
+        "payerType",
+        "lineType",
+        "payerDecision",
+        "approvalChannel",
+        "estimateVersionStatus",
+        "moneyTotals",
+        "versionTotals",
+        "estimateVersionLine",
+        "approval",
+        "estimateVersion",
+        "versionRevisionBody",
+        "jobPayer",
+        "qcItemKey",
+        "qcItemResult",
+        "qcRound",
+        "gateCheck",
+        "releaseGateResult"
+      ],
+      "types": [
+        "PayerType",
+        "LineType",
+        "PayerDecision",
+        "ApprovalChannel",
+        "EstimateVersionStatus",
+        "MoneyTotals",
+        "VersionTotals",
+        "EstimateVersionLine",
+        "Approval",
+        "EstimateVersion",
+        "EstimateVersionLineInput",
+        "EstimateVersionCreate",
+        "LineDecisionInput",
+        "LineDecisionsBody",
+        "VersionRevisionBody",
+        "JobPayerBody",
+        "JobPayer",
+        "QcItemKey",
+        "QcItemResult",
+        "QcRound",
+        "ReworkLineInput",
+        "QcRoundBody",
+        "GateCheck",
+        "ReleaseGateResult",
+        "JobReleaseGate",
+        "InvoiceShare"
       ]
     },
     {
@@ -1365,12 +1830,16 @@
         "jobPartRequestStatus",
         "jobPartRequestApprove",
         "jobPartRequestDecline",
-        "jobPartRequestRow"
+        "jobPartRequestRow",
+        "jobPartRequestWarnings"
       ],
       "types": [
         "JobPartRequestStatus",
         "JobPartRequestCreate",
-        "JobPartRequestRow"
+        "PartRequestApproverRole",
+        "JobPartRequestRow",
+        "IssuedPartRow",
+        "JobPartRequestWarnings"
       ]
     },
     {
@@ -1399,6 +1868,23 @@
       ]
     },
     {
+      "source": "packages/contract/src/entities/job-total.ts",
+      "group": "entities",
+      "schemas": [
+        "jobTotalSource",
+        "jobTotalParams"
+      ],
+      "types": [
+        "JobTotalSource",
+        "JobTotalsQuery",
+        "JobTotal",
+        "JobTotalsResponse",
+        "JobTotalSplit",
+        "JobTotalBreakdown",
+        "JobTotalBreakdownResponse"
+      ]
+    },
+    {
       "source": "packages/contract/src/entities/jobCard.ts",
       "group": "entities",
       "schemas": [
@@ -1413,6 +1899,8 @@
         "jobCheckInIntake",
         "jobCheckInIntakeRow",
         "jobTransitionBody",
+        "jobCancelBody",
+        "jobCancellation",
         "expectedSource",
         "expectedMinutes",
         "jobExpectedDuration",
@@ -1424,8 +1912,11 @@
         "jobAssignmentAnswerBody",
         "checkInPolicy",
         "jobWorkLine",
+        "jobDeclinedWork",
+        "jobWorkLines",
         "jobWorkLineDone",
-        "qcChecklistItem"
+        "qcChecklistItem",
+        "roadTestMeters"
       ],
       "types": [
         "JobStatus",
@@ -1436,6 +1927,8 @@
         "JobCheckInIntake",
         "JobCheckInIntakeRow",
         "JobTransitionBody",
+        "JobCancelBody",
+        "JobCancellation",
         "ExpectedSource",
         "JobExpectedDuration",
         "JobAssignBody",
@@ -1451,6 +1944,8 @@
         "JobCardUpdate",
         "JobCardRow",
         "JobWorkLine",
+        "JobDeclinedWork",
+        "JobWorkLines",
         "JobWorkLineDone",
         "QcChecklistItem",
         "QcResultBody"
@@ -1737,6 +2232,33 @@
       ]
     },
     {
+      "source": "packages/contract/src/entities/partWarranty.ts",
+      "group": "entities",
+      "schemas": [
+        "partWarrantyStatus",
+        "partPhotoKind",
+        "partWarrantyUpdate",
+        "partWarrantySettings",
+        "partWarrantyClaimStatus",
+        "partWarrantyClaimAgainst",
+        "partWarrantySettlementKind",
+        "partWarrantyClaimUpdate"
+      ],
+      "types": [
+        "PartWarrantyStatus",
+        "PartPhotoKind",
+        "PartWarrantyCreate",
+        "PartWarrantySettings",
+        "PartWarrantyRow",
+        "PartWarrantyClaimStatus",
+        "PartWarrantyClaimAgainst",
+        "PartWarrantySettlementKind",
+        "PartWarrantyClaimCreate",
+        "PartWarrantyClaimTransition",
+        "PartWarrantyClaimRow"
+      ]
+    },
+    {
       "source": "packages/contract/src/entities/partial-reconcile.ts",
       "group": "entities",
       "schemas": [
@@ -1760,7 +2282,8 @@
         "PartnerLang",
         "PartnerNationalAddress",
         "PartnerCreate",
-        "PartnerUpdate"
+        "PartnerUpdate",
+        "PartnerGrant"
       ]
     },
     {
@@ -1804,6 +2327,73 @@
         "PartCatalogReferenceInput",
         "PartCatalogReferenceRow",
         "PartCatalogReferenceList"
+      ]
+    },
+    {
+      "source": "packages/contract/src/entities/parts-flow.ts",
+      "group": "entities",
+      "schemas": [
+        "partsLineState",
+        "partsRequestStatus",
+        "partKind",
+        "partsIssueSource",
+        "partsApprovalChannel",
+        "supplierReturnReason",
+        "partsRequestLineInput",
+        "partsRequestCreate",
+        "rfqCreate",
+        "supplierQuoteInput",
+        "quotePickBody",
+        "supplierInvoiceLinesBody",
+        "partsIssueBody",
+        "supplierReturnCreate",
+        "partsLineReturnBody",
+        "moneyTriple",
+        "supplierQuote",
+        "quoteSuggestion",
+        "partsRfq",
+        "partsRequestLine",
+        "partsRequest",
+        "threeWayMatchLine",
+        "threeWayMatch",
+        "expectedCreditNote",
+        "supplierReturn",
+        "goodsReceiptLine",
+        "goodsReceipt"
+      ],
+      "types": [
+        "PartsLineState",
+        "PartsRequestStatus",
+        "PartKind",
+        "PartsIssueSource",
+        "PartsApprovalChannel",
+        "SupplierReturnReason",
+        "PartsStep",
+        "PartsRequestLineInput",
+        "PartsRequestCreate",
+        "RfqCreate",
+        "SupplierQuoteInput",
+        "QuotePickBody",
+        "PartsCustomerDecisionBody",
+        "SupplierInvoiceLinesBody",
+        "PartsIssueBody",
+        "SupplierReturnCreate",
+        "PartsLineReturnBody",
+        "MoneyTriple",
+        "SupplierQuote",
+        "QuoteSuggestion",
+        "PartsRfq",
+        "PartsRequestLine",
+        "PartsRequest",
+        "PartsCustomerOfferLine",
+        "PartsCustomerOffer",
+        "ThreeWayMatchLine",
+        "ThreeWayMatch",
+        "ExpectedCreditNote",
+        "SupplierReturn",
+        "GoodsReceiptLine",
+        "GoodsReceipt",
+        "PartsFlowMessageKey"
       ]
     },
     {
@@ -1857,33 +2447,6 @@
         "PartsNetworkOrderRow",
         "AcceptQuotationLine",
         "AcceptQuotationBody"
-      ]
-    },
-    {
-      "source": "packages/contract/src/entities/partWarranty.ts",
-      "group": "entities",
-      "schemas": [
-        "partWarrantyStatus",
-        "partPhotoKind",
-        "partWarrantyUpdate",
-        "partWarrantySettings",
-        "partWarrantyClaimStatus",
-        "partWarrantyClaimAgainst",
-        "partWarrantySettlementKind",
-        "partWarrantyClaimUpdate"
-      ],
-      "types": [
-        "PartWarrantyStatus",
-        "PartPhotoKind",
-        "PartWarrantyCreate",
-        "PartWarrantySettings",
-        "PartWarrantyRow",
-        "PartWarrantyClaimStatus",
-        "PartWarrantyClaimAgainst",
-        "PartWarrantySettlementKind",
-        "PartWarrantyClaimCreate",
-        "PartWarrantyClaimTransition",
-        "PartWarrantyClaimRow"
       ]
     },
     {
@@ -2001,7 +2564,6 @@
         "purchaseOrderUpdate",
         "purchaseOrderApproveBody",
         "purchaseOrderSendBody",
-        "purchaseOrderReceiptLine",
         "purchaseOrderReceiveBody",
         "captureBlockedBy",
         "openPayablesOrder",
@@ -2139,6 +2701,12 @@
         "authorizationType",
         "identityDocumentType",
         "registrationActivityRow",
+        "crClaimPolicy",
+        "crClaimState",
+        "crClaimRow",
+        "crContenderRow",
+        "crNumberRelease",
+        "crDisputeRuling",
         "registrationRow",
         "platformRegistrationRow",
         "platformRegistrationListQuery"
@@ -2161,6 +2729,12 @@
         "RegistrationLocation",
         "RegistrationSubmit",
         "RegistrationActivityRow",
+        "CrClaimPolicy",
+        "CrClaimState",
+        "CrClaimRow",
+        "CrContenderRow",
+        "CrNumberRelease",
+        "CrDisputeRuling",
         "RegistrationRow",
         "PlatformRegistrationRow",
         "PlatformRegistrationListQuery"
@@ -2236,6 +2810,34 @@
       ]
     },
     {
+      "source": "packages/contract/src/entities/repair-guide.ts",
+      "group": "entities",
+      "schemas": [
+        "repairGuideStep",
+        "repairGuideValue",
+        "repairGuideUse",
+        "repairGuide",
+        "jobGuideTick",
+        "jobGuideProgress",
+        "jobGuideSummary",
+        "jobGuideList"
+      ],
+      "types": [
+        "RepairGuideStep",
+        "RepairGuideValue",
+        "RepairGuideWrite",
+        "RepairGuideInput",
+        "RepairGuideUpdate",
+        "RepairGuideUse",
+        "RepairGuide",
+        "JobGuideTick",
+        "JobGuideProgress",
+        "JobGuideTickWrite",
+        "JobGuideSummary",
+        "JobGuideList"
+      ]
+    },
+    {
       "source": "packages/contract/src/entities/retention.ts",
       "group": "entities",
       "schemas": [
@@ -2262,6 +2864,33 @@
         "RetentionRunRow",
         "RetentionOverview",
         "RetentionErasureRow"
+      ]
+    },
+    {
+      "source": "packages/contract/src/entities/reviews.ts",
+      "group": "entities",
+      "schemas": [
+        "reviewFilter",
+        "reviewListQuery",
+        "reviewCallAssign"
+      ],
+      "types": [
+        "ReviewFilter",
+        "ReviewCallAssign"
+      ]
+    },
+    {
+      "source": "packages/contract/src/entities/rotation.ts",
+      "group": "entities",
+      "schemas": [],
+      "types": [
+        "ShiftTemplateCreate",
+        "ShiftTemplateUpdate",
+        "RotationPatternCreate",
+        "RotationPatternUpdate",
+        "RotationAssignmentCreate",
+        "RotationAssignmentUpdate",
+        "RotationGenerate"
       ]
     },
     {
@@ -2301,6 +2930,19 @@
       ]
     },
     {
+      "source": "packages/contract/src/entities/service-catalog.ts",
+      "group": "entities",
+      "schemas": [
+        "appointmentServiceRow"
+      ],
+      "types": [
+        "ServiceCatalogCreate",
+        "ServiceCatalogUpdate",
+        "ServiceCatalogRow",
+        "AppointmentServiceRow"
+      ]
+    },
+    {
       "source": "packages/contract/src/entities/service-reminder.ts",
       "group": "entities",
       "schemas": [
@@ -2321,7 +2963,10 @@
         "performanceCriterionCreate",
         "performanceReviewStatus",
         "performanceRatings",
-        "performanceAcknowledgeBody"
+        "performanceAcknowledgeBody",
+        "staffCreationWarningCode",
+        "staffCreationWarning",
+        "staffUserCreated"
       ],
       "types": [
         "StaffScheduleCreate",
@@ -2335,7 +2980,10 @@
         "PerformanceReviewCreate",
         "PerformanceReviewUpdate",
         "PerformanceAcknowledgeBody",
-        "PerformanceReviewRow"
+        "PerformanceReviewRow",
+        "StaffCreationWarningCode",
+        "StaffCreationWarning",
+        "StaffUserCreated"
       ]
     },
     {
@@ -2403,6 +3051,51 @@
       ]
     },
     {
+      "source": "packages/contract/src/entities/technician-board.ts",
+      "group": "entities",
+      "schemas": [
+        "technicianBoardRow",
+        "technicianBoard",
+        "unassignedJob",
+        "unassignedJobs"
+      ],
+      "types": [
+        "TechnicianBoardRow",
+        "TechnicianBoard",
+        "UnassignedJob",
+        "UnassignedJobs"
+      ]
+    },
+    {
+      "source": "packages/contract/src/entities/technician-kpis.ts",
+      "group": "entities",
+      "schemas": [
+        "technicianDayLengthsQuery",
+        "technicianPresence"
+      ],
+      "types": [
+        "TechnicianPresence"
+      ]
+    },
+    {
+      "source": "packages/contract/src/entities/technician-skills.ts",
+      "group": "entities",
+      "schemas": [],
+      "types": [
+        "TechnicianSkill",
+        "TechnicianSkillsWrite"
+      ]
+    },
+    {
+      "source": "packages/contract/src/entities/technician.ts",
+      "group": "entities",
+      "schemas": [],
+      "types": [
+        "TechnicianCreate",
+        "TechnicianUpdate"
+      ]
+    },
+    {
       "source": "packages/contract/src/entities/time-clock.ts",
       "group": "entities",
       "schemas": [
@@ -2448,6 +3141,27 @@
         "TowProviderStatus",
         "TowTruckKind",
         "TowTruckStatus"
+      ]
+    },
+    {
+      "source": "packages/contract/src/entities/training-session.ts",
+      "group": "entities",
+      "schemas": [
+        "trainingSessionStatus",
+        "trainingAttendance",
+        "trainingSessionEnrol",
+        "trainingAttendanceUpdate",
+        "trainingSessionAttendee",
+        "myTrainingRow"
+      ],
+      "types": [
+        "TrainingSessionStatus",
+        "TrainingAttendance",
+        "TrainingSessionCreate",
+        "TrainingSessionUpdate",
+        "TrainingSessionAttendee",
+        "TrainingSessionRow",
+        "MyTrainingRow"
       ]
     },
     {
@@ -2559,17 +3273,33 @@
       ]
     },
     {
+      "source": "packages/contract/src/entities/vehicle-register.ts",
+      "group": "entities",
+      "schemas": [
+        "vehicleRegisterView",
+        "vehicleRegisterFacts"
+      ],
+      "types": [
+        "VehicleRegisterView",
+        "VehicleRegisterQuery",
+        "VehicleRegisterFacts",
+        "VehicleRegisterRow"
+      ]
+    },
+    {
       "source": "packages/contract/src/entities/vehicle.ts",
       "group": "entities",
       "schemas": [
         "vehicleStatus",
-        "vehicleCreate"
+        "vehicleCreate",
+        "vehicleTransferOwner"
       ],
       "types": [
         "VehicleStatus",
         "VehicleCreate",
         "VehicleUpdate",
-        "VehicleRow"
+        "VehicleRow",
+        "VehicleTransferOwner"
       ]
     },
     {
@@ -2686,12 +3416,17 @@
         "jobHoldRelease",
         "blockedWorkSource",
         "blockedWorkItem",
+        "stuckJobItem",
         "receptionQueueStatus",
         "receptionQueueSource",
         "receptionWalkInCreate",
         "receptionQueueTransition",
         "receptionQueueEntry",
+        "arrivalState",
         "expectedArrival",
+        "bookingRequest",
+        "arrivalFigures",
+        "receptionQueueRead",
         "waitingRoomDisplayCreate",
         "waitingRoomDisplayRevoke",
         "waitingRoomDisplay"
@@ -2702,12 +3437,18 @@
         "JobHoldRelease",
         "BlockedWorkSource",
         "BlockedWorkItem",
+        "StuckJobStage",
+        "StuckJobItem",
         "ReceptionQueueStatus",
         "ReceptionQueueSource",
         "ReceptionWalkInCreate",
         "ReceptionQueueTransition",
         "ReceptionQueueEntry",
+        "ArrivalState",
         "ExpectedArrival",
+        "BookingRequest",
+        "ArrivalFigures",
+        "ReceptionQueueRead",
         "WaitingRoomDisplayCreate",
         "WaitingRoomDisplayRevoke",
         "WaitingRoomDisplay",
@@ -2723,6 +3464,7 @@
         "serviceBayCreate",
         "jobBayAssignBody",
         "workshopPhotoPurpose",
+        "checklistItemKind",
         "checklistTemplateItem",
         "checklistTemplateCreate",
         "checklistResult",
@@ -2759,6 +3501,7 @@
         "ServiceBayUpdate",
         "JobBayAssignBody",
         "WorkshopPhotoPurpose",
+        "ChecklistItemKind",
         "ChecklistTemplateItem",
         "ChecklistTemplateCreate",
         "ChecklistTemplateUpdate",
@@ -2792,7 +3535,8 @@
         "LoanerVehicleUpdate",
         "LoanerAgreementStatus",
         "LoanerIssueBody",
-        "LoanerReturnBody"
+        "LoanerReturnBody",
+        "ChecklistGap"
       ]
     },
     {
@@ -2844,6 +3588,11 @@
         "zatcaUnitSeller",
         "zatcaComplianceChecks",
         "zatcaUnitView",
+        "zatcaSellerProblem",
+        "zatcaSellerIdentity",
+        "zatcaCsrRequest",
+        "zatcaOtpRequest",
+        "zatcaDeadlines",
         "zatcaStatusView",
         "zatcaSubmissionView",
         "zatcaSubmissionsView"
@@ -2858,6 +3607,11 @@
         "ZatcaUnitSeller",
         "ZatcaComplianceChecks",
         "ZatcaUnitView",
+        "ZatcaSellerProblem",
+        "ZatcaSellerIdentity",
+        "ZatcaCsrRequest",
+        "ZatcaOtpRequest",
+        "ZatcaDeadlines",
         "ZatcaStatusView",
         "ZatcaSubmissionView",
         "ZatcaSubmissionsView",
@@ -2897,8 +3651,7 @@
         "resourceRef",
         "email",
         "plate",
-        "vatNumber",
-        "crNumber",
+        "plateOther",
         "isoDate",
         "isoDateTime",
         "version",
@@ -2946,6 +3699,25 @@
       ]
     },
     {
+      "source": "packages/contract/src/rules/employee-cost.ts",
+      "group": "rules",
+      "schemas": [],
+      "types": [
+        "CostLineBasis",
+        "CostLineCategory",
+        "CostLineCode",
+        "EmployeeNationality"
+      ]
+    },
+    {
+      "source": "packages/contract/src/rules/fleet-flow.ts",
+      "group": "rules",
+      "schemas": [],
+      "types": [
+        "FleetAutoApprovalOutcome"
+      ]
+    },
+    {
       "source": "packages/contract/src/rules/job-timer.ts",
       "group": "rules",
       "schemas": [],
@@ -2987,11 +3759,27 @@
       ]
     },
     {
+      "source": "packages/contract/src/rules/reviews.ts",
+      "group": "rules",
+      "schemas": [],
+      "types": [
+        "ReviewTopic"
+      ]
+    },
+    {
       "source": "packages/contract/src/rules/service-tracking.ts",
       "group": "rules",
       "schemas": [],
       "types": [
         "ServiceMoveEvent"
+      ]
+    },
+    {
+      "source": "packages/contract/src/rules/technician-board.ts",
+      "group": "rules",
+      "schemas": [],
+      "types": [
+        "TechnicianBoardState"
       ]
     },
     {

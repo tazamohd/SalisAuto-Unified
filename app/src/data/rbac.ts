@@ -95,7 +95,13 @@ const PORTAL_SURFACE: readonly string[] = [
   'portaltech',
   'portalsupplier',
   'portalprocure',
+  'portalfleet',
+  'portalinsurer',
 ]
+
+/** The workshop's own roles: everyone but the outside parties (supplier,
+ *  customer, fleet manager, insurer assessor). */
+const INTERNAL_ROLES: readonly string[] = ROLES.filter((r) => r.scope !== 'self' && r.scope !== 'external').map((r) => r.id)
 
 /** Screens narrower than any module grant: only these roles may open them,
  *  on top of the module check. Kept for the rare case where the matrix cannot
@@ -109,6 +115,37 @@ const PORTAL_SURFACE: readonly string[] = [
 export const SCREEN_ROLES: Readonly<Record<string, readonly string[]>> = {
   Backup: ['owner'],
   'Data-Backup': ['owner'],
+  /* The customer's parts approval is the customer's own answer: staff roles
+   * hold `portalcustomer:v` for support, but a staff session has no business
+   * approving a customer's parts. */
+  'Parts-Approval': ['customer'],
+  /* The workshop's parts desk and receiving sit on `procurement`, which the
+   * supplier also views: no outside party opens them. */
+  'Parts-Desk': INTERNAL_ROLES,
+  'Parts-Receiving': INTERNAL_ROLES,
+  /* The fleet manager's own portal: the fleet decides, in its portal, and
+   * garage staff never see these screens. `test` is the all-access QA login. */
+  'Fleet-Manager-Home': ['fleet_manager', 'test'],
+  'Fleet-Manager-Approvals': ['fleet_manager', 'test'],
+  'Fleet-Manager-Statement': ['fleet_manager', 'test'],
+  /* The insurer assessor decides the insurer's lines (I2); the policyholder
+   * tracks their own claim (I4). No workshop role opens either. */
+  'Insurer-Review': ['insurer_assessor', 'test'],
+  'Customer-Claim-Tracker': ['customer'],
+}
+
+/** Screens that need view on a second module beside their own: the server
+ *  refuses the insurance workspace (claims, incidents, providers, policies,
+ *  loans, settlements and the insurer-settlement close) to a session without
+ *  `accounting` view. The job-card
+ *  claim screens are not listed; they need `insurance` alone. Mirrored in
+ *  `scripts/build-registry.mjs`. */
+export const SCREEN_ALSO_VIEWS: Readonly<Record<string, string>> = {
+  'Insurance-Claims': 'accounting',
+  'Claim-Settlement': 'accounting',
+  ClaimDetail: 'accounting',
+  ClaimSubmit: 'accounting',
+  'Insurance-Settlement': 'accounting',
 }
 
 /** The design-reference pages: fixture content, no tenant data, no module to
@@ -197,6 +234,8 @@ export function canScreen(screen: string, role: string, grants?: Readonly<Record
   }
   const effective = STATICALLY_GATED_SCREENS.includes(screen) ? undefined : grants
   if (!can(module, 'v', role, effective)) return false
+  const also = SCREEN_ALSO_VIEWS[screen]
+  if (also && !can(also, 'v', role, effective)) return false
   const only = SCREEN_ROLES[screen]
   if (only && !only.includes(role)) return false
   return roleMeta(role).scope !== 'self' || PORTAL_SURFACE.includes(module)
@@ -326,6 +365,8 @@ export function canApprove(
 /** Where a role lands after sign-in (README §4). */
 const LOGIN_DESTINATION: Partial<Record<RoleId, string>> = {
   supplier: '/supplier-portal',
+  fleet_manager: '/fleet-manager',
+  insurer_assessor: '/insurer-portal/review',
   customer: '/customer-portal',
   technician: '/technician-portal',
   superadmin: '/super-admin',

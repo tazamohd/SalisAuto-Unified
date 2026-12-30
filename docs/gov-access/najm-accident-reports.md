@@ -63,3 +63,29 @@ shape, for whoever picks this up after GV-01 lands:
   written in the exact words a determination would answer.
 - Any later task that wants a claim to progress without a human retyping a
   report reference.
+
+## Update, 2026-11-29 (Wave 3 Step 2, insurance C6): the port now exists
+
+The port named above has been written, so the "Not written" section above is
+out of date:
+
+- **Port:** `server/src/gov/ports/najm-report.ts`, `AccidentReportSource.match({ najmNumber, plate, accidentDate })`, which returns `{ matched, liabilityPct }`.
+  `accidentReportSource()` always raises `GovAccessNotConfigured`, with
+  `INSURANCE_FLOW_MESSAGES` wording in English and Arabic. It uses
+  `GovAccessNotConfigured` from `server/src/gov/ports/document-verifier.ts`,
+  as the other ports do. No adapter exists, and no endpoint or field name is
+  guessed. The query field names are **ours**, not Najm's.
+- **Where our code stops:** `najmState()` in
+  `server/src/services/insurance/claims.ts`. The insurer assessor's review
+  (`GET /portal/insurer/claims/:id`, screen I2) catches the refusal and shows
+  `validation.najmMatched = 'unverified'`. It never shows `ok`. The claim's Najm
+  number is stored exactly as typed (`insurance_claims.najm_number`, plus
+  `report_reference` with `report_source = 'najm'`).
+- **Tested:** in `server/tests/insurance-flow.test.ts`, the review shows
+  `unverified`.
+
+Open question added:
+
+7. Should a confirmed match change what the assessor sees? Should a mismatch
+   block approval, or only warn? Today the check can only ever read
+   `unverified`, so this decision has not been made.

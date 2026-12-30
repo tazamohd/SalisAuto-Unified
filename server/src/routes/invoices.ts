@@ -37,6 +37,7 @@ import {
   paymentCreate,
   paymentMethod,
   type CreditNoteRefundCreate,
+  type InvoiceKind,
 } from '@salis/contract'
 import { lineAmountHalalas } from '@salis/contract/rules'
 import { z } from 'zod'
@@ -49,6 +50,7 @@ import { collectionByKey } from '../registry'
 import { canApprove, ceilingHalalas, granted, redact, requirePermission } from '../security/permissions'
 import { assertNotImpersonating } from '../security/impersonation'
 import { count, meta, sarString } from '../present'
+import { registerBillingRoutes, type BillingIssuers } from './billing'
 import { presentRow, type RouteDeps } from './collections'
 import { autoAdvanceJob } from '../modules/stage-gates/stage-gates.service'
 import { askForRating } from '../modules/reviews/reviews.service'
@@ -281,7 +283,7 @@ export async function once<T>(
   return { status: args.status, body }
 }
 
-export function registerInvoiceRoutes(app: FastifyInstance, deps: InvoiceRouteDeps): void {
+export function registerInvoiceRoutes(app: FastifyInstance, deps: InvoiceRouteDeps): BillingIssuers {
   /** `GET /invoices/default-due-date` — the due date a new invoice starts with,
    *  from the payment term of the customer named by `?customerId=`, else the
    *  organization's default one (D-002). For whoever raises invoices, who need
@@ -363,12 +365,24 @@ export function registerInvoiceRoutes(app: FastifyInstance, deps: InvoiceRouteDe
     const principal = principalOf(request)
     requirePermission(principal, 'invoices', 'e')
     const { id } = request.params as { id: string }
+    return issueInvoice(request, principal, id)
+  })
 
+  /** Issue and submit, shared by `POST /invoices/:id/issue`, billing's submit
+   *  (`routes/billing.ts`) and the gate pass, each of which checks its own
+   *  permission before calling it. */
+  async function issueInvoice(
+    request: FastifyRequest,
+    principal: Principal,
+    id: string,
+    opts: { kind?: InvoiceKind } = {},
+  ): Promise<unknown> {
     const issued = await withTenant(deps.db, principal, async (tx) =>
       invoicesService.issueInvoice(tx, principal, id, {
         zatca: deps.zatca,
         jobFlow: workshopJobFlow,
         meta: metaOf(request),
+        kind: opts.kind,
       }),
     )
 
@@ -389,7 +403,7 @@ export function registerInvoiceRoutes(app: FastifyInstance, deps: InvoiceRouteDe
     return withTenant(deps.db, principal, async (tx) =>
       presentInvoice(tx, principal, issued.after as Record<string, unknown>),
     )
-  })
+  }
 
   /* --------------------------------------------------------------- lines */
   app.get('/invoices/:id/lines', async (request) => {
@@ -525,7 +539,12 @@ export function registerInvoiceRoutes(app: FastifyInstance, deps: InvoiceRouteDe
     if (deps.debitReversal && (await reversesDebitNote(deps, principal, id))) {
       return deps.debitReversal.issue(request, principal, id)
     }
+    return issueCreditNote(request, principal, id)
+  })
 
+  /** Issue and submit a credit note against an invoice, shared with billing's
+   *  credit note, short pay and dispute resolution (`routes/billing.ts`). */
+  async function issueCreditNote(request: FastifyRequest, principal: Principal, id: string): Promise<unknown> {
     const issued = await withTenant(deps.db, principal, async (tx) =>
       invoicesService.issueCreditNote(tx, principal, id, { zatca: deps.zatca, meta: metaOf(request) }),
     )
@@ -544,7 +563,7 @@ export function registerInvoiceRoutes(app: FastifyInstance, deps: InvoiceRouteDe
       deps.zatca.schedule(issued.orgId, 0)
     }
     return presentDetail(principal, issued.detail)
-  })
+  }
 
   /** `POST /credit-notes/:id/cancel` — withdraw a draft. An issued note is
    *  final (422 from the lifecycle table). */
@@ -679,6 +698,12 @@ export function registerInvoiceRoutes(app: FastifyInstance, deps: InvoiceRouteDe
       }
     })
   })
+
+  /* Billing core (C3): its routes issue through the two flows above. They are
+   * handed out too, so the gate pass queues a card's drafts the same way. */
+  const issuers: BillingIssuers = { issueInvoice, issueCreditNote }
+  registerBillingRoutes(app, deps, issuers)
+  return issuers
 }
 
 /** Whether the credit note `ref` (id or code) reverses a debit note. A 404

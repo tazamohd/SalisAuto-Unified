@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>Fleet scenario coverage</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&amp;family=JetBrains+Mono:wght@600&amp;family=Montserrat:wght@700&amp;family=Noto+Sans+Arabic:wght@400;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#0A5ED7}a:hover{color:#0A4FB8}
+.tbl{width:100%;border-collapse:collapse;font-size:14px;line-height:20px}
+.tbl th{text-align:right;font-size:12px;line-height:16px;color:#5B6878;font-weight:600;padding:10px 12px;border-bottom:1px solid #DCE3EC;background:#F3F6FA}
+.tbl td{padding:9px 12px;border-bottom:1px solid #DCE3EC;vertical-align:middle}
+.sub{display:block;font-size:12px;line-height:16px;color:#5B6878}
+.chip{display:inline-flex;align-items:center;height:24px;padding:0 10px;border-radius:999px;font-size:12px;font-weight:600;text-decoration:none;margin-inline-start:4px}
+.c-n{background:#E8EEF6;color:#16202E}.c-b{background:#E3EEFD;color:#0A4FB8}.c-o{background:#FFF0E4;color:#A84A0C}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace;font-weight:600}
+</style>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+</head>
+<body>
+
+
+<div dir="rtl" style="width: 1440px; height: 1240px; box-sizing: border-box; padding: 48px 56px; background: #F3F6FA; color: #16202E; font-family: 'Inter', 'Noto Sans Arabic', system-ui, sans-serif; display: flex; flex-direction: column; gap: 24px">
+<div style="display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; flex-wrap: wrap">
+<div>
+<h1 style="margin: 0; font-family: 'Montserrat', 'Noto Sans Arabic', system-ui, sans-serif; font-size: 34px; line-height: 44px; color: #0B1F3B">تغطية سيناريوهات الأسطول</h1>
+<p style="margin: 4px 0 0; font-size: 15px; line-height: 24px; color: #5B6878">Fleet scenario coverage — every path through the flow and the screen that handles it</p>
+</div>
+<div style="display: flex; gap: 8px; flex-wrap: wrap">
+<span class="chip c-b">مسار أساسي · Main path</span>
+<span class="chip c-o">استثناء · Exception</span>
+<span class="chip c-n">افتراض للمراجعة · Assumption to confirm</span>
+</div>
+</div>
+<div style="background: #FFFFFF; border: 1px solid #DCE3EC; border-radius: 12px; overflow: hidden">
+<table class="tbl">
+<thead><tr><th style="width: 40px">#</th><th>السيناريو<span class="sub">Scenario</span></th><th style="width: 120px">النوع<span class="sub">Type</span></th><th style="width: 150px">خطوة المسار<span class="sub">Flow step</span></th><th style="width: 260px">الشاشات<span class="sub">Screens</span></th></tr></thead>
+<tbody>
+<tr><td class="mono">01</td><td>الأسطول يحجز خدمة من البوابة<span class="sub">Fleet books a service from the portal</span></td><td><span class="chip c-b">أساسي</span></td><td>١</td><td><a class="chip c-n" href="Fleet-Portal.html">F1</a><a class="chip c-n" href="Garage-CheckIn.html">G1</a></td></tr>
+<tr><td class="mono">02</td><td>الأسطول يتابع مركباته في عدة ورش<span class="sub">Fleet tracks its vehicles across many garages</span></td><td><span class="chip c-b">أساسي</span></td><td>١–١٠</td><td><a class="chip c-n" href="Fleet-Portal.html">F1</a></td></tr>
+<tr><td class="mono">03</td><td>إلغاء الطلب قبل الاستلام<span class="sub">Fleet cancels a request before check-in</span></td><td><span class="chip c-o">استثناء</span></td><td>١</td><td><a class="chip c-n" href="Fleet-Portal.html">F1</a></td></tr>
+<tr><td class="mono">04</td><td>مركبة أسطول تصل بدون حجز (حضور مباشر)<span class="sub">Fleet vehicle walks in without a booking — fleet confirms in portal</span></td><td><span class="chip c-o">استثناء</span></td><td>٢</td><td><a class="chip c-n" href="Garage-CheckIn.html">G1</a><a class="chip c-n" href="Fleet-Portal.html">F1</a></td></tr>
+<tr><td class="mono">05</td><td>استلام المركبة: صور، عداد، رقم أمر الشراء، السائق<span class="sub">Check-in with photos, odometer, fleet PO number and driver</span></td><td><span class="chip c-b">أساسي</span></td><td>٢</td><td><a class="chip c-n" href="Garage-CheckIn.html">G1</a></td></tr>
+<tr><td class="mono">06</td><td>تقدير ضمن حد الاعتماد التلقائي<span class="sub">Estimate within the fleet's auto-approval limit</span></td><td><span class="chip c-n">افتراض</span></td><td>٣–٤</td><td><a class="chip c-n" href="Garage-Estimate.html">G2</a></td></tr>
+<tr><td class="mono">07</td><td>تقدير فوق الحد يعتمده الأسطول<span class="sub">Estimate above the limit, approved by the fleet</span></td><td><span class="chip c-b">أساسي</span></td><td>٤</td><td><a class="chip c-n" href="Fleet-Approval.html">F2</a><a class="chip c-n" href="Garage-Estimate.html">G2</a></td></tr>
+<tr><td class="mono">08</td><td>الأسطول يرفض أو يطلب تعديل التقدير<span class="sub">Fleet rejects or asks for a revised estimate</span></td><td><span class="chip c-o">استثناء</span></td><td>٤ → ٣</td><td><a class="chip c-n" href="Fleet-Approval.html">F2</a><a class="chip c-n" href="Garage-Estimate.html">G2</a></td></tr>
+<tr><td class="mono">09</td><td>اعتماد جزئي لبنود التقدير<span class="sub">Fleet approves some lines and declines others</span></td><td><span class="chip c-o">استثناء</span></td><td>٤</td><td><a class="chip c-n" href="Fleet-Approval.html">F2</a></td></tr>
+<tr><td class="mono">10</td><td>أعمال إضافية تُكتشف أثناء الإصلاح<span class="sub">Extra work found during repair — supplementary estimate</span></td><td><span class="chip c-o">استثناء</span></td><td>٥ → ٤</td><td><a class="chip c-n" href="Garage-Repair-QC.html">G3</a><a class="chip c-n" href="Fleet-Approval.html">F2</a></td></tr>
+<tr><td class="mono">11</td><td>قطعة غير متوفرة — بانتظار المورد<span class="sub">Part out of stock — waiting on supplier, fleet notified of delay</span></td><td><span class="chip c-o">استثناء</span></td><td>٥</td><td><a class="chip c-n" href="Garage-Repair-QC.html">G3</a></td></tr>
+<tr><td class="mono">12</td><td>فشل بند في فحص الجودة ← إعادة عمل<span class="sub">A QC item fails — rework and re-check</span></td><td><span class="chip c-o">استثناء</span></td><td>٦ → ٥</td><td><a class="chip c-n" href="Garage-Repair-QC.html">G3</a></td></tr>
+<tr><td class="mono">13</td><td>تسليم على الحساب مع رصيد ائتمان متاح<span class="sub">Release on account with credit available</span></td><td><span class="chip c-b">أساسي</span></td><td>٧</td><td><a class="chip c-n" href="Garage-Release.html">G4</a></td></tr>
+<tr><td class="mono">14</td><td>التسليم موقوف: تجاوز حد الائتمان أو حساب موقوف<span class="sub">Release blocked: credit limit exceeded or account on hold</span></td><td><span class="chip c-o">استثناء</span></td><td>٧</td><td><a class="chip c-n" href="Garage-Release.html">G4</a></td></tr>
+<tr><td class="mono">15</td><td>سائق مختلف يستلم المركبة<span class="sub">A different driver collects — handover verified by fleet code</span></td><td><span class="chip c-n">افتراض</span></td><td>٧</td><td><a class="chip c-n" href="Garage-Release.html">G4</a></td></tr>
+<tr><td class="mono">16</td><td>اعتماد الفاتورة من زاتكا<span class="sub">Invoice cleared by ZATCA (B2B)</span></td><td><span class="chip c-b">أساسي</span></td><td>٨</td><td><a class="chip c-n" href="Finance-Billing.html">X1</a></td></tr>
+<tr><td class="mono">17</td><td>رفض زاتكا للفاتورة ← تصحيح وإعادة إرسال<span class="sub">ZATCA rejects the invoice — fix and resubmit</span></td><td><span class="chip c-o">استثناء</span></td><td>٨</td><td><a class="chip c-n" href="Finance-Billing.html">X1</a></td></tr>
+<tr><td class="mono">18</td><td>اعتراض الأسطول على بند ← إشعار دائن<span class="sub">Fleet disputes a line — resolved by credit note</span></td><td><span class="chip c-o">استثناء</span></td><td>٩</td><td><a class="chip c-n" href="Fleet-Statement.html">F3</a><a class="chip c-n" href="Finance-Billing.html">X1</a></td></tr>
+<tr><td class="mono">19</td><td>سداد كامل أو جزئي، وكشف متأخر<span class="sub">Full or partial payment, and an overdue statement</span></td><td><span class="chip c-b">أساسي</span></td><td>١٠</td><td><a class="chip c-n" href="Fleet-Statement.html">F3</a><a class="chip c-n" href="Finance-Billing.html">X1</a></td></tr>
+</tbody>
+</table>
+</div>
+<p style="margin: 0; font-size: 13px; line-height: 20px; color: #5B6878">الافتراضات (٠٦، ١٥) غير موجودة في القرارات المعتمدة بعد — يرجى التأكيد أو الحذف. · Rows marked as assumptions are not in the approved decisions yet; confirm or drop them.</p>
+</div>
+
+
+</body>
+</html>

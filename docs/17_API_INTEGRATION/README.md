@@ -9,7 +9,7 @@
 
 # API and integration
 
-**Status:** GENERATED · **Sources as of:** 2026-12-22
+**Status:** GENERATED · **Sources as of:** 2026-12-29
 
 The API surface, per domain, generated from the routers.
 
@@ -102,6 +102,7 @@ The documents here are views; these are the sources. When a number disagrees, th
 | [`docs/gov-access/online-payment.md`](../gov-access/online-payment.md) | Online payment of an invoice balance | `KEEP` |
 | [`docs/gov-access/otp-alternatives-api.md`](../gov-access/otp-alternatives-api.md) | API: alternatives to a texted code (passkey, PIN, staff on behalf) | `KEEP` |
 | [`docs/gov-access/part-warranty.md`](../gov-access/part-warranty.md) | Part warranties and supplier/OEM claims: open questions (GL-07) | `KEEP` |
+| [`docs/gov-access/payer-payment-rails.md`](../gov-access/payer-payment-rails.md) | Payer payment rails — SADAD, mada, Apple Pay for fleet statements and insurance deductibles | `KEEP` |
 | [`docs/gov-access/payment-acceptance.md`](../gov-access/payment-acceptance.md) | Payment acceptance — decision pack, operator run and evidence | `KEEP` |
 | [`docs/gov-access/pdpl-attendance-location.md`](../gov-access/pdpl-attendance-location.md) | PDPL and the attendance punch (CC-05) | `KEEP` |
 | [`docs/gov-access/pdpl-consent-requests.md`](../gov-access/pdpl-consent-requests.md) | PDPL consent register and access/correction requests — open questions | `KEEP` |
@@ -122,6 +123,7 @@ The documents here are views; these are the sources. When a number disagrees, th
 | [`docs/gov-access/whatsapp-template-review.md`](../gov-access/whatsapp-template-review.md) | WhatsApp template review, announcements and ticket conversations (Control Room) | `KEEP` |
 | [`docs/gov-access/workshop-floor-pdpl.md`](../gov-access/workshop-floor-pdpl.md) | Workshop floor (CC-10): open PDPL questions | `KEEP` |
 | [`docs/gov-access/workshop-vehicle-external-dependencies.md`](../gov-access/workshop-vehicle-external-dependencies.md) | Workshop & vehicle external dependencies — the seven future/external screens | `KEEP` |
+| [`docs/gov-access/zatca-billing-core.md`](../gov-access/zatca-billing-core.md) | ZATCA and billing core (C3): open questions | `KEEP` |
 | [`docs/gov-access/zatca-sandbox-onboarding.md`](../gov-access/zatca-sandbox-onboarding.md) | ZATCA sandbox onboarding — the owner's checklist | `KEEP` |
 | [`docs/gov-access/zatca-tax-mode.md`](../gov-access/zatca-tax-mode.md) | ZATCA tax mode and readiness — what is decided, what is built, what is blocked | `KEEP` |
 | [`docs/INTEGRATIONS.md`](../INTEGRATIONS.md) | Integrations | `KEEP` |

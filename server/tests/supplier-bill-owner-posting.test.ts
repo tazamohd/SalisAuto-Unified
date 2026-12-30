@@ -179,7 +179,7 @@ describe('RAC9 · who the API refuses', () => {
     /* Read from the matrix, so a role added later is covered without an edit
      * here; the count stops the filter from silently emptying. */
     const refusedRoles = ROLE_IDS.filter((role) => !can('accounting', 'a', role))
-    expect(refusedRoles).toHaveLength(12)
+    expect(refusedRoles).toHaveLength(14)
     for (const role of refusedRoles) {
       const res = await postBill(bill._id, await harness.token(role))
       expect(res.statusCode, `${role}: ${res.body}`).toBe(403)

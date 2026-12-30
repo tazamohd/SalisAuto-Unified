@@ -97,12 +97,36 @@ export const insuranceClaims = pgTable(
     nextAction: varchar('next_action', { length: 240 }),
     nextUpdateDue: timestamp('next_update_due', { withTimezone: true }),
     closureNotes: text('closure_notes'),
+    /* ── Insurance payer flow C6 (`drizzle/0237`) ── */
+    /** The insurer partner who pays and whose assessor decides. */
+    payerPartnerId: varchar('payer_partner_id', { length: ULID_LENGTH }),
+    najmNumber: varchar('najm_number', { length: 40 }),
+    liabilityPct: integer('liability_pct'),
+    /** `comprehensive` · `third_party` (the contract's `insurancePolicyType`). */
+    coverageType: varchar('coverage_type', { length: 24 }),
+    noteToAssessor: text('note_to_assessor'),
+    submittedAt: timestamp('submitted_at', { withTimezone: true }),
+    /** `draft` · `awaiting_review` · `awaiting_surveyor` ·
+     *  `revision_requested` · `authorized` · `rejected` (CHECKed). */
+    reviewState: varchar('review_state', { length: 24 }).notNull().default('draft'),
+    /** The estimate version under the insurer's review. */
+    reviewVersionId: varchar('review_version_id', { length: ULID_LENGTH }),
+    conditions: text('conditions'),
+    authorizationId: varchar('authorization_id', { length: ULID_LENGTH }),
+    deductiblePaidAt: timestamp('deductible_paid_at', { withTimezone: true }),
+    deductiblePaymentId: varchar('deductible_payment_id', { length: ULID_LENGTH }),
+    decidedBy: varchar('decided_by', { length: ULID_LENGTH }),
+    decidedAt: timestamp('decided_at', { withTimezone: true }),
   },
   (t) => ({
     numberPerOrg: uniqueIndex('insurance_claims_org_number_idx').on(t.orgId, t.claimNumber),
     byPolicy: index('insurance_claims_policy_idx').on(t.orgId, t.policyId),
     byOrg: index('insurance_claims_org_idx').on(t.orgId, t.branchId, t.status),
     byIncident: index('insurance_claims_incident_idx').on(t.orgId, t.incidentId),
+    /* `drizzle/0237`: one live payer claim per job card. */
+    payerClaimPerJob: uniqueIndex('insurance_claims_job_card_idx')
+      .on(t.orgId, t.jobCardId)
+      .where(sql`job_card_id IS NOT NULL AND payer_partner_id IS NOT NULL AND deleted_at IS NULL`),
     /* ADR-009 (`drizzle/0188`): a legal target for the supplements and repair authorizations that name a claim. */
     orgScopedId: uniqueIndex('insurance_claims_org_id_key').on(t.orgId, t.id),
     /* ADR-009 Tier 1 (`drizzle/0137`): a claim with no contract behind it is

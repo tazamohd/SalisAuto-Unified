@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-26",
+  "generatedAt": "2026-12-29",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -30,6 +30,8 @@
     "procurement",
     "supplier",
     "customer",
+    "fleet_manager",
+    "insurer_assessor",
     "test"
   ],
   "modules": [
@@ -56,6 +58,8 @@
     "portalcustomer",
     "portalsupplier",
     "portalprocure",
+    "portalfleet",
+    "portalinsurer",
     "insurance",
     "expenses",
     "ai",
@@ -99,9 +103,9 @@
       "unlimited": true
     },
     "manager": {
-      "scope": "branch",
-      "approvalLimitSar": 50000,
-      "approvalCeilingHalalas": 5000000,
+      "scope": "self",
+      "approvalLimitSar": 0,
+      "approvalCeilingHalalas": 0,
       "unlimited": false
     },
     "advisor": {
@@ -220,7 +224,9 @@
         "frontdesk",
         "callcenter",
         "customer",
-        "supplier"
+        "supplier",
+        "fleet_manager",
+        "insurer_assessor"
       ]
     },
     {
@@ -232,7 +238,9 @@
         "frontdesk",
         "callcenter",
         "customer",
-        "supplier"
+        "supplier",
+        "fleet_manager",
+        "insurer_assessor"
       ]
     },
     {
@@ -248,7 +256,9 @@
         "callcenter",
         "procurement",
         "supplier",
-        "customer"
+        "customer",
+        "fleet_manager",
+        "insurer_assessor"
       ]
     },
     {
@@ -260,7 +270,9 @@
         "qc",
         "frontdesk",
         "callcenter",
-        "customer"
+        "customer",
+        "fleet_manager",
+        "insurer_assessor"
       ]
     },
     {
@@ -269,7 +281,9 @@
       "hiddenFrom": [
         "technician",
         "qc",
-        "supplier"
+        "supplier",
+        "fleet_manager",
+        "insurer_assessor"
       ]
     },
     {
@@ -299,7 +313,9 @@
         "hr",
         "procurement",
         "supplier",
-        "customer"
+        "customer",
+        "fleet_manager",
+        "insurer_assessor"
       ]
     },
     {
@@ -314,7 +330,9 @@
         "callcenter",
         "procurement",
         "supplier",
-        "customer"
+        "customer",
+        "fleet_manager",
+        "insurer_assessor"
       ]
     },
     {
@@ -322,7 +340,9 @@
       "fieldAr": "ملاحظات الفحص الداخلية",
       "hiddenFrom": [
         "customer",
-        "supplier"
+        "supplier",
+        "fleet_manager",
+        "insurer_assessor"
       ]
     },
     {
@@ -330,16 +350,18 @@
       "fieldAr": "ملاحظات الحجز",
       "hiddenFrom": [
         "customer",
-        "supplier"
+        "supplier",
+        "fleet_manager",
+        "insurer_assessor"
       ]
     }
   ],
   "totals": {
-    "modules": 41,
-    "roles": 15,
-    "cells": 615,
-    "granted": 274,
-    "denied": 341
+    "modules": 43,
+    "roles": 17,
+    "cells": 731,
+    "granted": 283,
+    "denied": 448
   },
   "matrix": {
     "dashboard": {
@@ -733,11 +755,45 @@
       "customer": "",
       "test": "vcedax"
     },
+    "portalfleet": {
+      "owner": "v",
+      "superadmin": "v",
+      "manager": "v",
+      "advisor": "",
+      "technician": "",
+      "qc": "",
+      "parts": "",
+      "accountant": "",
+      "hr": "",
+      "frontdesk": "",
+      "callcenter": "",
+      "procurement": "",
+      "supplier": "",
+      "customer": "",
+      "test": "vcedax"
+    },
+    "portalinsurer": {
+      "owner": "v",
+      "superadmin": "v",
+      "manager": "v",
+      "advisor": "",
+      "technician": "",
+      "qc": "",
+      "parts": "",
+      "accountant": "",
+      "hr": "",
+      "frontdesk": "",
+      "callcenter": "",
+      "procurement": "",
+      "supplier": "",
+      "customer": "",
+      "test": "vcedax"
+    },
     "insurance": {
       "owner": "vax",
       "superadmin": "v",
       "manager": "vx",
-      "advisor": "",
+      "advisor": "vce",
       "technician": "",
       "qc": "",
       "parts": "",
@@ -1193,6 +1249,20 @@
     },
     {
       "module": "dashboard",
+      "role": "fleet_manager",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "dashboard",
+      "role": "insurer_assessor",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "dashboard",
       "role": "test",
       "grant": "vcedax",
       "actions": [
@@ -1344,6 +1414,20 @@
     },
     {
       "module": "jobcards",
+      "role": "fleet_manager",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "jobcards",
+      "role": "insurer_assessor",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "jobcards",
       "role": "test",
       "grant": "vcedax",
       "actions": [
@@ -1489,6 +1573,20 @@
         "create"
       ],
       "denied": false
+    },
+    {
+      "module": "appointments",
+      "role": "fleet_manager",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "appointments",
+      "role": "insurer_assessor",
+      "grant": "",
+      "actions": [],
+      "denied": true
     },
     {
       "module": "appointments",
@@ -1636,6 +1734,20 @@
     },
     {
       "module": "estimates",
+      "role": "fleet_manager",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "estimates",
+      "role": "insurer_assessor",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "estimates",
       "role": "test",
       "grant": "vcedax",
       "actions": [
@@ -1774,6 +1886,20 @@
     {
       "module": "customers",
       "role": "customer",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "customers",
+      "role": "fleet_manager",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "customers",
+      "role": "insurer_assessor",
       "grant": "",
       "actions": [],
       "denied": true
@@ -1923,6 +2049,20 @@
         "create"
       ],
       "denied": false
+    },
+    {
+      "module": "vehicles",
+      "role": "fleet_manager",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "vehicles",
+      "role": "insurer_assessor",
+      "grant": "",
+      "actions": [],
+      "denied": true
     },
     {
       "module": "vehicles",
@@ -2073,6 +2213,20 @@
     },
     {
       "module": "inventory",
+      "role": "fleet_manager",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "inventory",
+      "role": "insurer_assessor",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "inventory",
       "role": "test",
       "grant": "vcedax",
       "actions": [
@@ -2209,6 +2363,20 @@
     {
       "module": "procurement",
       "role": "customer",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "procurement",
+      "role": "fleet_manager",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "procurement",
+      "role": "insurer_assessor",
       "grant": "",
       "actions": [],
       "denied": true
@@ -2359,6 +2527,20 @@
     },
     {
       "module": "invoices",
+      "role": "fleet_manager",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "invoices",
+      "role": "insurer_assessor",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "invoices",
       "role": "test",
       "grant": "vcedax",
       "actions": [
@@ -2498,6 +2680,20 @@
     },
     {
       "module": "payments",
+      "role": "fleet_manager",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "payments",
+      "role": "insurer_assessor",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "payments",
       "role": "test",
       "grant": "vcedax",
       "actions": [
@@ -2626,6 +2822,20 @@
     },
     {
       "module": "accounting",
+      "role": "fleet_manager",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "accounting",
+      "role": "insurer_assessor",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "accounting",
       "role": "test",
       "grant": "vcedax",
       "actions": [
@@ -2754,6 +2964,20 @@
     {
       "module": "hr",
       "role": "customer",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "hr",
+      "role": "fleet_manager",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "hr",
+      "role": "insurer_assessor",
       "grant": "",
       "actions": [],
       "denied": true
@@ -2896,6 +3120,20 @@
     {
       "module": "technicians",
       "role": "customer",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "technicians",
+      "role": "fleet_manager",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "technicians",
+      "role": "insurer_assessor",
       "grant": "",
       "actions": [],
       "denied": true
@@ -3038,6 +3276,20 @@
     },
     {
       "module": "crm",
+      "role": "fleet_manager",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "crm",
+      "role": "insurer_assessor",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "crm",
       "role": "test",
       "grant": "vcedax",
       "actions": [
@@ -3168,6 +3420,20 @@
     },
     {
       "module": "callcenter",
+      "role": "fleet_manager",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "callcenter",
+      "role": "insurer_assessor",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "callcenter",
       "role": "test",
       "grant": "vcedax",
       "actions": [
@@ -3305,6 +3571,20 @@
     },
     {
       "module": "reports",
+      "role": "fleet_manager",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "reports",
+      "role": "insurer_assessor",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "reports",
       "role": "test",
       "grant": "vcedax",
       "actions": [
@@ -3439,6 +3719,20 @@
     {
       "module": "approvals",
       "role": "customer",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "approvals",
+      "role": "fleet_manager",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "approvals",
+      "role": "insurer_assessor",
       "grant": "",
       "actions": [],
       "denied": true
@@ -3572,6 +3866,20 @@
     },
     {
       "module": "kiosk",
+      "role": "fleet_manager",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "kiosk",
+      "role": "insurer_assessor",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "kiosk",
       "role": "test",
       "grant": "vcedax",
       "actions": [
@@ -3696,6 +4004,20 @@
     },
     {
       "module": "execreports",
+      "role": "fleet_manager",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "execreports",
+      "role": "insurer_assessor",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "execreports",
       "role": "test",
       "grant": "vcedax",
       "actions": [
@@ -3816,6 +4138,20 @@
     {
       "module": "portaltech",
       "role": "customer",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "portaltech",
+      "role": "fleet_manager",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "portaltech",
+      "role": "insurer_assessor",
       "grant": "",
       "actions": [],
       "denied": true
@@ -3951,6 +4287,20 @@
     },
     {
       "module": "portalcustomer",
+      "role": "fleet_manager",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "portalcustomer",
+      "role": "insurer_assessor",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "portalcustomer",
       "role": "test",
       "grant": "vcedax",
       "actions": [
@@ -4076,6 +4426,20 @@
     },
     {
       "module": "portalsupplier",
+      "role": "fleet_manager",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "portalsupplier",
+      "role": "insurer_assessor",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "portalsupplier",
       "role": "test",
       "grant": "vcedax",
       "actions": [
@@ -4201,6 +4565,284 @@
     },
     {
       "module": "portalprocure",
+      "role": "fleet_manager",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "portalprocure",
+      "role": "insurer_assessor",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "portalprocure",
+      "role": "test",
+      "grant": "vcedax",
+      "actions": [
+        "view",
+        "create",
+        "edit",
+        "delete",
+        "approve",
+        "export"
+      ],
+      "denied": false
+    },
+    {
+      "module": "portalfleet",
+      "role": "owner",
+      "grant": "v",
+      "actions": [
+        "view"
+      ],
+      "denied": false
+    },
+    {
+      "module": "portalfleet",
+      "role": "superadmin",
+      "grant": "v",
+      "actions": [
+        "view"
+      ],
+      "denied": false
+    },
+    {
+      "module": "portalfleet",
+      "role": "manager",
+      "grant": "v",
+      "actions": [
+        "view"
+      ],
+      "denied": false
+    },
+    {
+      "module": "portalfleet",
+      "role": "advisor",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "portalfleet",
+      "role": "technician",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "portalfleet",
+      "role": "qc",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "portalfleet",
+      "role": "parts",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "portalfleet",
+      "role": "accountant",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "portalfleet",
+      "role": "hr",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "portalfleet",
+      "role": "frontdesk",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "portalfleet",
+      "role": "callcenter",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "portalfleet",
+      "role": "procurement",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "portalfleet",
+      "role": "supplier",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "portalfleet",
+      "role": "customer",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "portalfleet",
+      "role": "fleet_manager",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "portalfleet",
+      "role": "insurer_assessor",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "portalfleet",
+      "role": "test",
+      "grant": "vcedax",
+      "actions": [
+        "view",
+        "create",
+        "edit",
+        "delete",
+        "approve",
+        "export"
+      ],
+      "denied": false
+    },
+    {
+      "module": "portalinsurer",
+      "role": "owner",
+      "grant": "v",
+      "actions": [
+        "view"
+      ],
+      "denied": false
+    },
+    {
+      "module": "portalinsurer",
+      "role": "superadmin",
+      "grant": "v",
+      "actions": [
+        "view"
+      ],
+      "denied": false
+    },
+    {
+      "module": "portalinsurer",
+      "role": "manager",
+      "grant": "v",
+      "actions": [
+        "view"
+      ],
+      "denied": false
+    },
+    {
+      "module": "portalinsurer",
+      "role": "advisor",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "portalinsurer",
+      "role": "technician",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "portalinsurer",
+      "role": "qc",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "portalinsurer",
+      "role": "parts",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "portalinsurer",
+      "role": "accountant",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "portalinsurer",
+      "role": "hr",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "portalinsurer",
+      "role": "frontdesk",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "portalinsurer",
+      "role": "callcenter",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "portalinsurer",
+      "role": "procurement",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "portalinsurer",
+      "role": "supplier",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "portalinsurer",
+      "role": "customer",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "portalinsurer",
+      "role": "fleet_manager",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "portalinsurer",
+      "role": "insurer_assessor",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "portalinsurer",
       "role": "test",
       "grant": "vcedax",
       "actions": [
@@ -4246,9 +4888,13 @@
     {
       "module": "insurance",
       "role": "advisor",
-      "grant": "",
-      "actions": [],
-      "denied": true
+      "grant": "vce",
+      "actions": [
+        "view",
+        "create",
+        "edit"
+      ],
+      "denied": false
     },
     {
       "module": "insurance",
@@ -4323,6 +4969,20 @@
     {
       "module": "insurance",
       "role": "customer",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "insurance",
+      "role": "fleet_manager",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "insurance",
+      "role": "insurer_assessor",
       "grant": "",
       "actions": [],
       "denied": true
@@ -4452,6 +5112,20 @@
     {
       "module": "expenses",
       "role": "customer",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "expenses",
+      "role": "fleet_manager",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "expenses",
+      "role": "insurer_assessor",
       "grant": "",
       "actions": [],
       "denied": true
@@ -4592,6 +5266,20 @@
     },
     {
       "module": "ai",
+      "role": "fleet_manager",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "ai",
+      "role": "insurer_assessor",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "ai",
       "role": "test",
       "grant": "vcedax",
       "actions": [
@@ -4712,6 +5400,20 @@
     {
       "module": "aiadmin",
       "role": "customer",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "aiadmin",
+      "role": "fleet_manager",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "aiadmin",
+      "role": "insurer_assessor",
       "grant": "",
       "actions": [],
       "denied": true
@@ -4840,6 +5542,20 @@
     {
       "module": "admin",
       "role": "customer",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "admin",
+      "role": "fleet_manager",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "admin",
+      "role": "insurer_assessor",
       "grant": "",
       "actions": [],
       "denied": true
@@ -4973,6 +5689,20 @@
     {
       "module": "departments",
       "role": "customer",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "departments",
+      "role": "fleet_manager",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "departments",
+      "role": "insurer_assessor",
       "grant": "",
       "actions": [],
       "denied": true
@@ -5108,6 +5838,20 @@
     },
     {
       "module": "settings",
+      "role": "fleet_manager",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "settings",
+      "role": "insurer_assessor",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "settings",
       "role": "test",
       "grant": "vcedax",
       "actions": [
@@ -5234,6 +5978,20 @@
     },
     {
       "module": "superadmin",
+      "role": "fleet_manager",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "superadmin",
+      "role": "insurer_assessor",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "superadmin",
       "role": "test",
       "grant": "vcedax",
       "actions": [
@@ -5352,6 +6110,20 @@
     {
       "module": "audit",
       "role": "customer",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "audit",
+      "role": "fleet_manager",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "audit",
+      "role": "insurer_assessor",
       "grant": "",
       "actions": [],
       "denied": true
@@ -5501,6 +6273,20 @@
     },
     {
       "module": "network",
+      "role": "fleet_manager",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "network",
+      "role": "insurer_assessor",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "network",
       "role": "test",
       "grant": "vcedax",
       "actions": [
@@ -5626,6 +6412,20 @@
     },
     {
       "module": "compliance",
+      "role": "fleet_manager",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "compliance",
+      "role": "insurer_assessor",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "compliance",
       "role": "test",
       "grant": "vcedax",
       "actions": [
@@ -5755,6 +6555,20 @@
     },
     {
       "module": "quality",
+      "role": "fleet_manager",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "quality",
+      "role": "insurer_assessor",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "quality",
       "role": "test",
       "grant": "vcedax",
       "actions": [
@@ -5876,6 +6690,20 @@
     {
       "module": "safety",
       "role": "customer",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "safety",
+      "role": "fleet_manager",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "safety",
+      "role": "insurer_assessor",
       "grant": "",
       "actions": [],
       "denied": true
@@ -6015,6 +6843,20 @@
     },
     {
       "module": "timeclock",
+      "role": "fleet_manager",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "timeclock",
+      "role": "insurer_assessor",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "timeclock",
       "role": "test",
       "grant": "vcedax",
       "actions": [
@@ -6145,6 +6987,20 @@
     },
     {
       "module": "performance",
+      "role": "fleet_manager",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "performance",
+      "role": "insurer_assessor",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "performance",
       "role": "test",
       "grant": "vcedax",
       "actions": [
@@ -6255,6 +7111,20 @@
     {
       "module": "impersonation",
       "role": "customer",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "impersonation",
+      "role": "fleet_manager",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "impersonation",
+      "role": "insurer_assessor",
       "grant": "",
       "actions": [],
       "denied": true
@@ -6392,6 +7262,20 @@
     },
     {
       "module": "receiving",
+      "role": "fleet_manager",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "receiving",
+      "role": "insurer_assessor",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "receiving",
       "role": "test",
       "grant": "vcedax",
       "actions": [
@@ -6507,6 +7391,20 @@
     {
       "module": "signonbehalf",
       "role": "customer",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "signonbehalf",
+      "role": "fleet_manager",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "signonbehalf",
+      "role": "insurer_assessor",
       "grant": "",
       "actions": [],
       "denied": true

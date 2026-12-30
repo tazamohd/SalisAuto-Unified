@@ -96,4 +96,4 @@ export function createFuelLogApi(baseUrl: string): FuelLogApi {
 /** The live fuel API, or null when this build has no server — the same
  *  choice `vehicleHealthApi` makes, so a screen without a backend says which
  *  endpoint it needs rather than pretending to have read something. */
-export const fuelLogApi: FuelLogApi | null = API_URL ? createFuelLogApi(API_URL) : null
+export const fuelLogApi: FuelLogApi | null = API_URL ? /* @__PURE__ */ createFuelLogApi(API_URL) : null

@@ -10,7 +10,7 @@
 
 # API — jobcards
 
-**Status:** GENERATED · **Sources as of:** 2026-12-30 · 231 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-12-30 · 240 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -76,6 +76,10 @@
 | GET | `/api/v1/diagnostics/stages/:id` | jobcards:? | token | `diagStages` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/diagnostics/stages/:id/history` | jobcards:v | token | — | — | 1 | `server/src/routes/history.ts` |
 | GET | `/api/v1/diagnostics/stages/export` | jobcards:? | token | `diagStages` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| POST | `/api/v1/fleet/check-ins` | jobcards:c | token | — | — | 3 | `server/src/routes/fleet-flow.ts` |
+| POST | `/api/v1/fleet/jobs/:id/collector-check` | jobcards:e | token | — | — | 2 | `server/src/routes/fleet-flow.ts` |
+| GET | `/api/v1/fleet/jobs/:id/release` | jobcards:v | token | — | — | 3 | `server/src/routes/fleet-flow.ts` |
+| POST | `/api/v1/fleet/jobs/:id/release-overrides` | jobcards:e | token | — | — | 3 | `server/src/routes/fleet-flow.ts` |
 | GET | `/api/v1/gate-passes` | jobcards:? | token | `gatePasses` | — | 3 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/gate-passes/:id` | jobcards:? | token | `gatePasses` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/gate-passes/:id/history` | jobcards:v | token | — | — | 1 | `server/src/routes/history.ts` |
@@ -111,16 +115,16 @@
 | POST | `/api/v1/job-cards/:id/diagnostic-labour` | jobcards:e | token | — | — | 2 | `server/src/routes/diagnostics.ts` |
 | POST | `/api/v1/job-cards/:id/diagnostic-parts` | jobcards:e | token | — | — | 2 | `server/src/routes/diagnostics.ts` |
 | POST | `/api/v1/job-cards/:id/diagnostic-stages` | jobcards:e | token | — | — | 1 | `server/src/routes/diagnostics.ts` |
-| POST | `/api/v1/job-cards/:id/gate-pass` | jobcards:e | token | — | — | 7 | `server/src/routes/gate-pass.ts` |
+| POST | `/api/v1/job-cards/:id/gate-pass` | jobcards:e | token | — | — | 11 | `server/src/routes/gate-pass.ts` |
 | POST | `/api/v1/job-cards/:id/inspection-findings` | jobcards:c | token | — | — | 12 | `server/src/routes/inspection.ts` |
 | POST | `/api/v1/job-cards/:id/part-warranties` | jobcards:e | token | — | — | 3 | `server/src/routes/part-warranties.ts` |
 | POST | `/api/v1/job-holds/:id/release` | jobcards:e | token | — | — | 2 | `server/src/routes/workshop-floor.ts` |
 | GET | `/api/v1/job-totals` | jobcards:v | token | — | — | 1 | `server/src/routes/job-totals.ts` |
 | GET | `/api/v1/job-totals/:id` | jobcards:v | token | — | — | 1 | `server/src/routes/job-totals.ts` |
 | GET | `/api/v1/jobs` | jobcards:? | token | `jobCards` | — | 29 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| POST | `/api/v1/jobs` | jobcards:? | token | `jobCards` | — | 50 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| POST | `/api/v1/jobs` | jobcards:? | token | `jobCards` | — | 58 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | DELETE | `/api/v1/jobs/:id` | jobcards:? | token | `jobCards` | — | 11 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| GET | `/api/v1/jobs/:id` | jobcards:? | token | `jobCards` | — | 37 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/jobs/:id` | jobcards:? | token | `jobCards` | — | 39 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | PATCH | `/api/v1/jobs/:id` | jobcards:? | token | `jobCards` | — | 17 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/jobs/:id/assign` | jobcards:e | token | — | — | 14 | `server/src/routes/workshop.ts` |
 | GET | `/api/v1/jobs/:id/assignment` | jobcards:v | token | — | — | 1 | `server/src/routes/job-assignment.ts` |
@@ -137,17 +141,22 @@
 | GET | `/api/v1/jobs/:id/issued-parts` | jobcards:v | token | — | — | 1 | `server/src/routes/part-requests.ts` |
 | GET | `/api/v1/jobs/:id/notes` | jobcards:v | token | — | — | 1 | `server/src/routes/job-notes.ts` |
 | POST | `/api/v1/jobs/:id/notes` | jobcards:e | token | — | — | 1 | `server/src/routes/job-notes.ts` |
+| GET | `/api/v1/jobs/:id/payer` | jobcards:v | token | — | — | 4 | `server/src/routes/workshop.ts` |
+| PUT | `/api/v1/jobs/:id/payer` | jobcards:e | token | — | — | 5 | `server/src/routes/workshop.ts` |
 | POST | `/api/v1/jobs/:id/qc-result` | jobcards:a | token | — | — | 4 | `server/src/routes/qc-results.ts` |
+| GET | `/api/v1/jobs/:id/qc-rounds` | jobcards:v | token | — | — | 3 | `server/src/routes/qc-results.ts` |
+| POST | `/api/v1/jobs/:id/qc-rounds` | jobcards:a | token | — | — | 7 | `server/src/routes/qc-results.ts` |
+| GET | `/api/v1/jobs/:id/release-gate` | jobcards:v | token | — | — | 3 | `server/src/routes/qc-results.ts` |
 | GET | `/api/v1/jobs/:id/repair-guides` | jobcards:v | token | — | — | 2 | `server/src/routes/repair-guides.ts` |
 | GET | `/api/v1/jobs/:id/repair-guides/:guideId` | jobcards:v | token | — | — | 1 | `server/src/routes/repair-guides.ts` |
 | PUT | `/api/v1/jobs/:id/repair-guides/:guideId/steps/:key` | jobcards:e | token | — | — | 1 | `server/src/routes/repair-guides.ts` |
-| POST | `/api/v1/jobs/:id/transition` | jobcards:e | token | — | — | 30 | `server/src/routes/workshop.ts` |
-| GET | `/api/v1/jobs/:id/work-lines` | jobcards:v | token | — | — | 6 | `server/src/routes/job-work-lines.ts` |
-| POST | `/api/v1/jobs/:id/work-lines/:lineId/done` | jobcards:e | token | — | — | 3 | `server/src/routes/job-work-lines.ts` |
+| POST | `/api/v1/jobs/:id/transition` | jobcards:e | token | — | — | 40 | `server/src/routes/workshop.ts` |
+| GET | `/api/v1/jobs/:id/work-lines` | jobcards:v | token | — | — | 13 | `server/src/routes/job-work-lines.ts` |
+| POST | `/api/v1/jobs/:id/work-lines/:lineId/done` | jobcards:e | token | — | — | 9 | `server/src/routes/job-work-lines.ts` |
 | POST | `/api/v1/jobs/:id/work-lines/:lineId/undone` | jobcards:e | token | — | — | 1 | `server/src/routes/job-work-lines.ts` |
 | POST | `/api/v1/jobs/bulk-delete` | jobcards:? | token | `jobCards` | — | 11 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/jobs/bulk-update` | jobcards:? | token | `jobCards` | — | 11 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| GET | `/api/v1/jobs/export` | jobcards:? | token | `jobCards` | — | 37 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/jobs/export` | jobcards:? | token | `jobCards` | — | 39 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/kb/dtc` | jobcards:? | token | `dtcCodes` | — | 3 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/kb/dtc/:id` | jobcards:? | token | `dtcCodes` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/kb/dtc/:id/history` | jobcards:v | token | — | — | 1 | `server/src/routes/history.ts` |

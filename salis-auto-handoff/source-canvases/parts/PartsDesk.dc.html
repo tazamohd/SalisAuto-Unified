@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>Parts desk — request, stock and quotes</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&amp;family=Montserrat:wght@700&amp;family=Noto+Sans+Arabic:wght@400;600;700&amp;family=JetBrains+Mono:wght@500;600&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#0A5ED7}a:hover{color:#0A4FB8}
+</style>
+</helmet>
+<div dir="rtl" style="width: 1440px; height: 1024px; display: flex; flex-direction: row; background: #F3F6FA; font-family: 'Inter', 'Noto Sans Arabic', system-ui, sans-serif; color: #16202E; font-size: 14px; line-height: 20px; overflow: hidden">
+
+<nav aria-label="القائمة الرئيسية" style="width: 248px; flex-shrink: 0; background: #0B1F3B; color: #FFFFFF; display: flex; flex-direction: column; gap: 4px; padding: 24px 16px; box-sizing: border-box">
+<div style="padding: 0 8px 24px; font-family: 'Montserrat', sans-serif; font-weight: 700; font-size: 20px; line-height: 28px"><span dir="ltr">SALIS <span style="color: #0BB3FF">AUTO</span></span><div style="font-family: 'Noto Sans Arabic', sans-serif; font-size: 13px; font-weight: 600; color: #97A6B8">سلس اوتو</div></div>
+<div style="padding: 8px; font-size: 12px; color: #97A6B8">الورشة · <span dir="ltr">Workshop</span></div>
+<a href="#" style="display: flex; align-items: center; min-height: 44px; padding: 0 12px; border-radius: 8px; color: #E6EDF6; text-decoration: none">بطاقات العمل</a>
+<a href="#" style="display: flex; align-items: center; min-height: 44px; padding: 0 12px; border-radius: 8px; color: #E6EDF6; text-decoration: none">المواعيد</a>
+<div style="padding: 16px 8px 8px; font-size: 12px; color: #97A6B8">قطع الغيار · <span dir="ltr">Parts</span></div>
+<a href="#" aria-current="page" style="display: flex; align-items: center; justify-content: space-between; min-height: 44px; padding: 0 12px; border-radius: 8px; background: #0A5ED7; color: #FFFFFF; text-decoration: none; font-weight: 600">طلبات القطع <span style="min-width: 24px; height: 20px; border-radius: 999px; background: #F97316; color: #1E0D00; font-size: 12px; text-align: center; font-family: 'JetBrains Mono', monospace">7</span></a>
+<a href="#" style="display: flex; align-items: center; min-height: 44px; padding: 0 12px; border-radius: 8px; color: #E6EDF6; text-decoration: none">المخزون</a>
+<a href="#" style="display: flex; align-items: center; min-height: 44px; padding: 0 12px; border-radius: 8px; color: #E6EDF6; text-decoration: none">المشتريات والاستلام</a>
+<a href="#" style="display: flex; align-items: center; min-height: 44px; padding: 0 12px; border-radius: 8px; color: #E6EDF6; text-decoration: none">الموردون</a>
+<a href="#" style="display: flex; align-items: center; min-height: 44px; padding: 0 12px; border-radius: 8px; color: #E6EDF6; text-decoration: none">المرتجعات</a>
+<div style="padding: 16px 8px 8px; font-size: 12px; color: #97A6B8">المالية · <span dir="ltr">Finance</span></div>
+<a href="#" style="display: flex; align-items: center; min-height: 44px; padding: 0 12px; border-radius: 8px; color: #E6EDF6; text-decoration: none">فواتير الموردين</a>
+<a href="#" style="display: flex; align-items: center; min-height: 44px; padding: 0 12px; border-radius: 8px; color: #E6EDF6; text-decoration: none">التقارير</a>
+</nav>
+
+<main style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column">
+<header style="height: 72px; flex-shrink: 0; box-sizing: border-box; padding: 0 40px; display: flex; align-items: center; justify-content: space-between; background: #FFFFFF; border-bottom: 1px solid #DCE3EC">
+<label style="display: flex; align-items: center; gap: 8px; width: 420px; height: 44px; box-sizing: border-box; padding: 0 12px; border: 1px solid #DCE3EC; border-radius: 8px; color: #5B6878"><span>بحث</span><input type="search" placeholder="رقم القطعة، بطاقة العمل، VIN" style="flex: 1; border: 0; outline: none; font: inherit; color: #16202E; background: transparent"></label>
+<div style="display: flex; align-items: center; gap: 16px; color: #5B6878; font-size: 13px">
+<span>١٨ جمادى الآخرة ١٤٤٨ هـ · <span dir="ltr">29 Nov 2026</span></span>
+<span style="height: 32px; padding: 0 12px; display: inline-flex; align-items: center; border-radius: 999px; background: #E8EEF6; color: #16202E">أمين المخزن · <span dir="ltr">Storekeeper</span></span>
+</div>
+</header>
+
+<div style="flex: 1 1 auto; padding: 24px 40px; display: flex; flex-direction: column; gap: 24px; overflow: hidden">
+
+<div style="display: flex; align-items: flex-end; justify-content: space-between; gap: 24px">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<div style="font-size: 12px; color: #5B6878">طلبات القطع ‹ <span dir="ltr" style="font-family: 'JetBrains Mono', monospace">PR-2026-0187</span></div>
+<h1 style="margin: 0; font-family: 'Montserrat', 'Noto Sans Arabic', sans-serif; font-size: 34px; line-height: 40px; font-weight: 700; color: #0B1F3B">طلب قطع لبطاقة العمل <span dir="ltr" style="font-family: 'JetBrains Mono', monospace; font-size: 24px">JC-2026-04418</span></h1>
+<div style="color: #5B6878">تويوتا كامري ٢٠٢١ · لوحة <span dir="ltr" style="font-family: 'JetBrains Mono', monospace; color: #16202E">ABC 1234</span> · الفني: سعد · <span dir="ltr">Parts request · Toyota Camry 2021</span></div>
+</div>
+<div style="display: flex; gap: 8px">
+<button type="button" style="height: 44px; padding: 0 16px; border-radius: 8px; border: 1px solid #DCE3EC; background: #FFFFFF; color: #16202E; font: inherit; font-weight: 600">طباعة</button>
+<button type="button" style="height: 44px; padding: 0 20px; border-radius: 8px; border: 0; background: #F97316; color: #1E0D00; font: inherit; font-weight: 700">إرسال للعميل للموافقة</button>
+</div>
+</div>
+
+<ol aria-label="مراحل طلب القطع" style="margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 8px">
+<li style="display: flex; flex-direction: column; gap: 6px"><span style="height: 6px; border-radius: 999px; background: #0A5ED7"></span><span style="font-size: 12px; color: #0A4FB8; font-weight: 600">٠١ الطلب</span></li>
+<li style="display: flex; flex-direction: column; gap: 6px"><span style="height: 6px; border-radius: 999px; background: #0A5ED7"></span><span style="font-size: 12px; color: #0A4FB8; font-weight: 600">٠٢ فحص المخزون</span></li>
+<li style="display: flex; flex-direction: column; gap: 6px"><span style="height: 6px; border-radius: 999px; background: #0A5ED7"></span><span style="font-size: 12px; color: #0A4FB8; font-weight: 600">٠٣ عروض الموردين</span></li>
+<li style="display: flex; flex-direction: column; gap: 6px"><span style="height: 6px; border-radius: 999px; background: #F97316"></span><span style="font-size: 12px; color: #A84A0C; font-weight: 700">٠٤ الاختيار ← الآن</span></li>
+<li style="display: flex; flex-direction: column; gap: 6px"><span style="height: 6px; border-radius: 999px; background: #E8EEF6"></span><span style="font-size: 12px; color: #5B6878">٠٥ موافقة العميل</span></li>
+<li style="display: flex; flex-direction: column; gap: 6px"><span style="height: 6px; border-radius: 999px; background: #E8EEF6"></span><span style="font-size: 12px; color: #5B6878">٠٦ أمر الشراء</span></li>
+<li style="display: flex; flex-direction: column; gap: 6px"><span style="height: 6px; border-radius: 999px; background: #E8EEF6"></span><span style="font-size: 12px; color: #5B6878">٠٧–٠٨ الاستلام</span></li>
+<li style="display: flex; flex-direction: column; gap: 6px"><span style="height: 6px; border-radius: 999px; background: #E8EEF6"></span><span style="font-size: 12px; color: #5B6878">٠٩ الصرف</span></li>
+</ol>
+
+<section aria-labelledby="parts-h" style="background: #FFFFFF; border: 1px solid #DCE3EC; border-radius: 12px; overflow: hidden">
+<div style="padding: 16px 24px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #DCE3EC">
+<h2 id="parts-h" style="margin: 0; font-family: 'Montserrat', 'Noto Sans Arabic', sans-serif; font-size: 20px; line-height: 28px; color: #0B1F3B">القطع المطلوبة <span style="font-family: 'Inter', sans-serif; font-size: 13px; font-weight: 400; color: #5B6878" dir="ltr">Requested parts · 4</span></h2>
+<span style="font-size: 13px; color: #5B6878">فحص المخزون تلقائي عند الطلب</span>
+</div>
+<table style="width: 100%; border-collapse: collapse; text-align: right">
+<thead><tr style="background: #F3F6FA; color: #5B6878; font-size: 12px">
+<th style="padding: 10px 24px; font-weight: 600">القطعة</th><th style="padding: 10px 16px; font-weight: 600">رقم القطعة</th><th style="padding: 10px 16px; font-weight: 600">الكمية</th><th style="padding: 10px 16px; font-weight: 600">بالمخزون</th><th style="padding: 10px 16px; font-weight: 600">الحالة</th><th style="padding: 10px 24px; font-weight: 600">سعر البيع</th>
+</tr></thead>
+<tbody>
+<tr style="border-top: 1px solid #DCE3EC"><td style="padding: 12px 24px"><b>فحمات فرامل أمامية</b><br><span dir="ltr" style="font-size: 12px; color: #5B6878">Front brake pads</span></td><td style="padding: 12px 16px; font-family: 'JetBrains Mono', monospace" dir="ltr">04465-33471</td><td style="padding: 12px 16px">١ طقم</td><td style="padding: 12px 16px">١٢</td><td style="padding: 12px 16px"><span style="display: inline-flex; height: 28px; align-items: center; padding: 0 12px; border-radius: 999px; background: #E3EEFD; color: #0A4FB8; font-size: 12px; font-weight: 600">محجوزة · Reserved</span></td><td style="padding: 12px 24px; font-family: 'JetBrains Mono', monospace" dir="ltr">SAR 380.00</td></tr>
+<tr style="border-top: 1px solid #DCE3EC"><td style="padding: 12px 24px"><b>فلتر زيت</b><br><span dir="ltr" style="font-size: 12px; color: #5B6878">Oil filter</span></td><td style="padding: 12px 16px; font-family: 'JetBrains Mono', monospace" dir="ltr">90915-YZZD2</td><td style="padding: 12px 16px">١</td><td style="padding: 12px 16px">٣٤</td><td style="padding: 12px 16px"><span style="display: inline-flex; height: 28px; align-items: center; padding: 0 12px; border-radius: 999px; background: #E3EEFD; color: #0A4FB8; font-size: 12px; font-weight: 600">محجوزة · Reserved</span></td><td style="padding: 12px 24px; font-family: 'JetBrains Mono', monospace" dir="ltr">SAR 45.00</td></tr>
+<tr style="border-top: 1px solid #DCE3EC; background: #FFF0E4"><td style="padding: 12px 24px"><b>حساس ABS أمامي يمين</b><br><span dir="ltr" style="font-size: 12px; color: #5B6878">Front-right ABS sensor</span></td><td style="padding: 12px 16px; font-family: 'JetBrains Mono', monospace" dir="ltr">89542-06070</td><td style="padding: 12px 16px">١</td><td style="padding: 12px 16px">٠</td><td style="padding: 12px 16px"><span style="display: inline-flex; height: 28px; align-items: center; padding: 0 12px; border-radius: 999px; background: #FFFFFF; border: 1px solid #F97316; color: #A84A0C; font-size: 12px; font-weight: 600">٣ عروض · اختر المورد</span></td><td style="padding: 12px 24px; color: #5B6878">بعد الاختيار</td></tr>
+<tr style="border-top: 1px solid #DCE3EC"><td style="padding: 12px 24px"><b>قرص فرامل أمامي</b><br><span dir="ltr" style="font-size: 12px; color: #5B6878">Front brake disc</span></td><td style="padding: 12px 16px; font-family: 'JetBrains Mono', monospace" dir="ltr">43512-06190</td><td style="padding: 12px 16px">٢</td><td style="padding: 12px 16px">٠</td><td style="padding: 12px 16px"><span style="display: inline-flex; height: 28px; align-items: center; padding: 0 12px; border-radius: 999px; background: #E3EEFD; color: #0A4FB8; font-size: 12px; font-weight: 600">تم اختيار المورد</span></td><td style="padding: 12px 24px; font-family: 'JetBrains Mono', monospace" dir="ltr">SAR 720.00</td></tr>
+</tbody>
+</table>
+</section>
+
+<section aria-labelledby="quotes-h" style="background: #FFFFFF; border: 1px solid #DCE3EC; border-radius: 12px; padding: 24px; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 16px">
+<h2 id="quotes-h" style="margin: 0; font-family: 'Montserrat', 'Noto Sans Arabic', sans-serif; font-size: 20px; line-height: 28px; color: #0B1F3B">عروض الموردين · حساس ABS أمامي يمين</h2>
+<span style="font-size: 13px; color: #5B6878">أُرسل طلب العرض لـ ٣ موردين عبر بوابة سلس · <span dir="ltr">RFQ-2026-0342</span></span>
+</div>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px">
+<div style="border: 1px solid #DCE3EC; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 8px">
+<b>مؤسسة الريان لقطع الغيار</b>
+<span style="display: flex; gap: 8px"><span style="padding: 2px 10px; border-radius: 999px; background: #E8EEF6; font-size: 12px">أصلية · OEM</span><span style="padding: 2px 10px; border-radius: 999px; background: #E8EEF6; font-size: 12px">نفس اليوم</span></span>
+<span dir="ltr" style="font-family: 'JetBrains Mono', monospace; font-size: 20px; font-weight: 600; text-align: right">SAR 485.00</span>
+<button type="button" style="height: 44px; border-radius: 8px; border: 1px solid #DCE3EC; background: #FFFFFF; font: inherit; font-weight: 600; color: #16202E">اختيار</button>
+</div>
+<div style="border: 2px solid #0A5ED7; border-radius: 12px; padding: 15px; display: flex; flex-direction: column; gap: 8px">
+<span style="display: flex; justify-content: space-between; align-items: center"><b>قطع الخليج المتحدة</b><span style="display: inline-flex; align-items: center; gap: 4px; padding: 2px 10px; border-radius: 999px; background: #E3EEFD; color: #0A4FB8; font-size: 12px; font-weight: 600"><svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"></path></svg>اقتراح فقط</span></span>
+<span style="display: flex; gap: 8px"><span style="padding: 2px 10px; border-radius: 999px; background: #E8EEF6; font-size: 12px">أصلية · OEM</span><span style="padding: 2px 10px; border-radius: 999px; background: #E8EEF6; font-size: 12px">اليوم التالي</span></span>
+<span dir="ltr" style="font-family: 'JetBrains Mono', monospace; font-size: 20px; font-weight: 600; text-align: right">SAR 460.00</span>
+<span style="font-size: 12px; color: #0A4FB8">أقل سعر لقطعة أصلية مع توريد خلال يوم · <span dir="ltr">suggestion only</span></span>
+<button type="button" aria-pressed="true" style="height: 44px; border-radius: 8px; border: 0; background: #0A5ED7; font: inherit; font-weight: 600; color: #FFFFFF">تم الاختيار</button>
+</div>
+<div style="border: 1px solid #DCE3EC; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 8px">
+<b>شركة المسار التجارية</b>
+<span style="display: flex; gap: 8px"><span style="padding: 2px 10px; border-radius: 999px; background: #E8EEF6; font-size: 12px">بديلة · Aftermarket</span><span style="padding: 2px 10px; border-radius: 999px; background: #E8EEF6; font-size: 12px">يومان</span></span>
+<span dir="ltr" style="font-family: 'JetBrains Mono', monospace; font-size: 20px; font-weight: 600; text-align: right">SAR 312.00</span>
+<button type="button" style="height: 44px; border-radius: 8px; border: 1px solid #DCE3EC; background: #FFFFFF; font: inherit; font-weight: 600; color: #16202E">اختيار</button>
+</div>
+</div>
+</section>
+
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1024}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

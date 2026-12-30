@@ -7,7 +7,7 @@
 
 # Screen registry
 
-**Status:** GENERATED (a view over a registry this documentation does not own) · **Sources as of:** 2026-12-28
+**Status:** GENERATED (a view over a registry this documentation does not own) · **Sources as of:** 2026-12-30
 
 `project-control/MASTER_REGISTRY.json` is built by `app/scripts/build-registry.mjs` from the screen sources and the design bundle. This document is a reading of it, not a second copy — the numbers below change when that registry is rebuilt, never when someone edits this file.
 
@@ -15,34 +15,34 @@
 
 | Measure | Count | Of |
 | --- | --- | --- |
-| Registered capabilities | 475 | — |
-| Product screens | 406 | 475 |
-| Reference-only | 28 | 475 |
-| Rendered | 475 | 475 |
-| Placeholder | 0 | 475 |
-| Data-backed (live API) | 362 | 475 |
-| Mock-only (design fixtures) | 0 | 475 |
-| No backend collection yet | 1 | 475 |
-| End-to-end covered | 475 | 475 |
-| Content-asserted (not just routed) | 475 | 475 |
-| Has a loading state | 352 | 475 |
-| Has an error state | 345 | 475 |
-| Has an empty state | 355 | 475 |
-| Arabic verified | 475 | 475 |
+| Registered capabilities | 490 | — |
+| Product screens | 421 | 490 |
+| Reference-only | 28 | 490 |
+| Rendered | 490 | 490 |
+| Placeholder | 0 | 490 |
+| Data-backed (live API) | 369 | 490 |
+| Mock-only (design fixtures) | 8 | 490 |
+| No backend collection yet | 1 | 490 |
+| End-to-end covered | 490 | 490 |
+| Content-asserted (not just routed) | 490 | 490 |
+| Has a loading state | 367 | 490 |
+| Has an error state | 360 | 490 |
+| Has an empty state | 370 | 490 |
+| Arabic verified | 490 | 490 |
 | RTL hazards | 0 | — |
-| Tablet verified | 475 | 475 |
+| Tablet verified | 490 | 490 |
 | Golden paths passing | 23 of 23 | — |
 
 ## The gap this table is really showing
 
-Every screen renders and every screen has an end-to-end assertion on its content. But **1 of 475 product screens are not yet connected to the API** (1 with no backend collection, 0 on design fixtures), and only 475 are tablet-verified. "Rendered and asserted" is a real achievement and it is not the same as "wired to production data" — conflating the two is how a project reports itself ready and then discovers the last third of the work.
+Every screen renders and every screen has an end-to-end assertion on its content. But **9 of 490 product screens are not yet connected to the API** (1 with no backend collection, 8 on design fixtures), and only 490 are tablet-verified. "Rendered and asserted" is a real achievement and it is not the same as "wired to production data" — conflating the two is how a project reports itself ready and then discovers the last third of the work.
 
 ## By surface
 
 | Surface | Screens | Data-backed | In navigation |
 | --- | --- | --- | --- |
 | auth | 30 | 14 | 0 |
-| app | 349 | 318 | 94 |
+| app | 364 | 325 | 94 |
 | call-center | 2 | 2 | 2 |
 | customer-app | 11 | 11 | 0 |
 | portal | 9 | 9 | 4 |
@@ -55,18 +55,18 @@ Every screen renders and every screen has an end-to-end assertion on its content
 
 | Capability | Screens | Data-backed | Loading | Error | Empty | Arabic verified |
 | --- | --- | --- | --- | --- | --- | --- |
-| CAP-WORKSHOP | 51 | 50 | 50 | 50 | 50 | 51 |
+| CAP-WORKSHOP | 55 | 50 | 54 | 54 | 54 | 55 |
 | CAP-CUSTOMERS | 5 | 5 | 5 | 5 | 5 | 5 |
 | CAP-VEHICLES | 19 | 14 | 14 | 14 | 15 | 19 |
 | CAP-INVENTORY | 13 | 13 | 13 | 13 | 13 | 13 |
-| CAP-PROCUREMENT | 17 | 17 | 17 | 17 | 17 | 17 |
-| CAP-BILLING | 12 | 11 | 11 | 11 | 11 | 12 |
-| CAP-ACCOUNTING | 44 | 43 | 43 | 43 | 43 | 44 |
+| CAP-PROCUREMENT | 19 | 19 | 19 | 19 | 19 | 19 |
+| CAP-BILLING | 13 | 11 | 12 | 12 | 12 | 13 |
+| CAP-ACCOUNTING | 46 | 45 | 45 | 45 | 45 | 46 |
 | CAP-HR | 23 | 21 | 21 | 21 | 21 | 23 |
 | CAP-CRM | 30 | 25 | 25 | 25 | 25 | 30 |
 | CAP-REPORTING | 18 | 18 | 18 | 18 | 18 | 18 |
 | CAP-GOVERNANCE | 8 | 8 | 8 | 8 | 8 | 8 |
-| CAP-PORTALS | 42 | 40 | 40 | 40 | 40 | 42 |
+| CAP-PORTALS | 48 | 43 | 46 | 46 | 46 | 48 |
 | CAP-AI | 22 | 13 | 13 | 13 | 17 | 22 |
 | CAP-PLATFORM | 59 | 52 | 54 | 53 | 54 | 59 |
 | CAP-IDENTITY | 30 | 14 | 30 | 30 | 30 | 30 |
