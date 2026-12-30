@@ -1979,6 +1979,12 @@ its own header (`/appointment-calendar`, `/book-appointment`, `/reception-queue`
 
 ## Screens — NewCustomer, 2026-11-12
 
+**Finished by BOARD-048, 2026-12-30.** Built since: the company VAT number, «Check in now», the
+cars and visits on the duplicate card, the model year, and a check for a plate or VIN already on
+file. The number is searched whole, so the last-four-digits limit below is gone. Still different
+from the board: two customers cannot share a number, and a VIN names no model or engine. The
+card in `docs/tasks/08-customers-vehicles-and-crm.md` has the evidence.
+
 Ported by the design-port agent for NewCustomer, in the same working tree as the Customers,
 Vehicles and VehicleProfile ports. Not committed here; the orchestrator commits.
 

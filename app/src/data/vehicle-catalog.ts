@@ -286,7 +286,8 @@ export function composeVehicleLabel(parts: VehicleParts): string {
  *  `"Toyota Camry 2022"` → Toyota / Camry / 2022 — so an old card's edit form
  *  opens with the brand picked rather than empty. Only a brand the catalogue
  *  names is recognised; anything unrecognised stays in `model` so nothing the
- *  advisor wrote is lost. */
+ *  advisor wrote is lost. A number that is itself one of the brand's models
+ *  (`"Peugeot 2008"`) is the model, not the year. */
 export function parseVehicleLabel(label: string | null | undefined): VehicleParts {
   const text = (label ?? '').trim()
   if (!text) return { brand: '', series: '', model: '', year: null }
@@ -298,7 +299,7 @@ export function parseVehicleLabel(label: string | null | undefined): VehiclePart
     .find((entry) => lower === entry.name.toLowerCase() || lower.startsWith(`${entry.name.toLowerCase()} `))
   let rest = brand ? text.slice(brand.name.length).trim() : text
   let year: number | null = null
-  const trailingYear = /\s?(19[5-9]\d|20\d\d)$/.exec(rest)
+  const trailingYear = brand?.series.includes(rest) ? null : /\s?(19[5-9]\d|20\d\d)$/.exec(rest)
   if (trailingYear) {
     year = Number(trailingYear[1])
     rest = rest.slice(0, trailingYear.index).trim()

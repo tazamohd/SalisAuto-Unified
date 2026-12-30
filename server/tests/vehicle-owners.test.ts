@@ -135,3 +135,29 @@ describe('what stays as it was', () => {
     expect(row).toEqual({ customer_id: null })
   })
 })
+
+describe('a car whose make and model is corrected', () => {
+  const partsOf = async (id: string) =>
+    (await asPlatform(kit, sql`select make_model, vehicle_brand, vehicle_series, vehicle_year from vehicles where id = ${id}`))[0]
+
+  it('forgets the brand, series and year of the old name, and keeps them when the name stays', async () => {
+    const saved = await addCar({
+      plate: 'ABJ 6140',
+      customerId: buyer,
+      makeModel: 'Hyundai Tucson 2021',
+      vehicleBrand: 'Hyundai',
+      vehicleSeries: 'Tucson',
+      vehicleYear: 2021,
+    })
+    expect(saved.status, saved.raw).toBe(201)
+    const id = saved.body._id as string
+
+    const same = await call(kit.app, 'PATCH', `/vehicles/${id}`, advisor, { makeModel: 'Hyundai Tucson 2021', mileageKm: 900 })
+    expect(same.status, same.raw).toBe(200)
+    expect(await partsOf(id)).toMatchObject({ vehicle_brand: 'Hyundai', vehicle_series: 'Tucson', vehicle_year: 2021 })
+
+    const corrected = await call(kit.app, 'PATCH', `/vehicles/${id}`, advisor, { makeModel: 'Toyota RAV4' })
+    expect(corrected.status, corrected.raw).toBe(200)
+    expect(await partsOf(id)).toEqual({ make_model: 'Toyota RAV4', vehicle_brand: null, vehicle_series: null, vehicle_year: null })
+  })
+})
