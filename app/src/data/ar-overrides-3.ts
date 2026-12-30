@@ -3742,7 +3742,6 @@ export const AR_OVERRIDES_3: Record<string, string> = {
   // ── Workshop Flow · customer app ──
   "No connection": "لا يوجد اتصال",
   "Changes cannot be saved until you reconnect": "لا يمكن حفظ التغييرات حتى يعود الاتصال",
-  "Track service": "تتبّع الخدمة",
   "No upcoming appointment": "لا يوجد موعد قادم",
   "Book a service and it appears here.": "احجز خدمة وسيظهر موعدك هنا.",
   "Monthly statement": "كشف الحساب الشهري",

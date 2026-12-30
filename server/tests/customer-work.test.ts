@@ -483,7 +483,12 @@ describe('GET /customer-app/work/:id', () => {
 
   it('lets the customer answer work found during the repair, still in the advisor\'s name', async () => {
     const list = (await call('GET', '/customer-app/work', await asAhmed())).json() as CustomerWorkResponse
-    expect(list.cards.find((card) => card.jobCardId === tracked)?.approval?.estimateCode).toBe('P7-EST-ADD')
+    const approval = list.cards.find((card) => card.jobCardId === tracked)?.approval
+    expect(approval?.estimateCode).toBe('P7-EST-ADD')
+    // The card names what waits, exactly as the job page does, and no price or cost with it.
+    expect(approval?.items.length).toBeGreaterThan(0)
+    expect(approval?.items).toEqual((await body()).waiting!.items)
+    expect(Object.keys(approval!.items[0]!).sort()).toEqual(['description', 'descriptionAr'])
 
     const res = await call('POST', `/customer-app/work/${tracked}/approval-link`, await asAhmed())
     expect(res.statusCode, res.body).toBe(201)

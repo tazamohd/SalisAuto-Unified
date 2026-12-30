@@ -2329,4 +2329,19 @@ export const AR_OVERRIDES_4: Record<string, string> = {
   "Open an estimate to send it to the customer or take their approval at the counter.":
     "افتح عرض سعر لإرساله إلى العميل أو لأخذ موافقته عند الاستقبال.",
   "Go to estimates": "الانتقال إلى عروض الأسعار",
+  // ── CustomerHome (BOARD-037) ──
+  "Your car is in service": "سيارتك في الصيانة",
+  "Your car is ready": "سيارتك جاهزة",
+  "Track details": "تتبع التفاصيل",
+  "Workshop chat": "محادثة الورشة",
+  "Notifications, {n} new": "الإشعارات، {n} جديدة",
+  "Review and respond": "مراجعة والرد",
+  "An estimate needs your approval": "عرض سعر بانتظار موافقتك",
+  "1 item needs your approval": "بند واحد بانتظار موافقتك",
+  "2 items need your approval": "بندان بانتظار موافقتك",
+  "{n} items need your approval": "{n} بنود بانتظار موافقتك",
+  "{n} items need your approval, in the singular count form": "{n} بندًا بانتظار موافقتك",
+  "We could not check whether anything needs your approval.": "تعذّر التحقق مما إذا كان هناك ما ينتظر موافقتك.",
+  "{car}: periodic service is due by {date}. Would you like to book?": "{car}: الصيانة الدورية مستحقة بحلول {date}. هل تحجز موعدًا؟",
+  "{car}: periodic service was due on {date}. Would you like to book?": "{car}: كانت الصيانة الدورية مستحقة في {date}. هل تحجز موعدًا؟",
 }

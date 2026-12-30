@@ -22,6 +22,8 @@ export interface CustomerWorkApproval {
   estimateCode: string
   /** When the open link stops working; a fresh one is minted on demand. */
   linkExpiresAt: string
+  /** What the answer is about, in the order the estimate lists it. */
+  items: CustomerWorkItem[]
 }
 
 /** Where the gate pass stands. `not_issued` carries a reason so the card can
