@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { screen } from '@testing-library/react'
+import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { WorkshopCheckIn } from '@/screens/workshop/WorkshopCheckIn'
 import { arabic, renderWithProviders } from '../helpers/render'
@@ -52,16 +52,18 @@ describe('the check-in capture fields', () => {
     renderWithProviders(<WorkshopCheckIn />, { role: 'owner', route: '/x' })
 
     const field = await screen.findByRole('textbox', { name: 'Odometer Reading' })
-    const hintIds = (field.getAttribute('aria-describedby') ?? '').split(/\s+/)
-    expect(hintIds.length).toBeGreaterThan(0)
 
     // The figure is the car's own record — the first demo job is the Camry, on
     // file at 42,180 km — not a number this screen made up. The described-by
     // list also carries the policy sentence's id, so the hint is whichever
-    // named element says "Last reading".
-    const hint = hintIds
-      .map((id) => document.getElementById(id))
-      .find((el) => el?.textContent?.includes('Last reading'))
-    expect(hint?.textContent).toContain('42,180 km')
+    // named element says "Last reading". The record loads after the field is on
+    // screen, and the link appears with it, so both are read until they do.
+    await waitFor(() => {
+      const hint = (field.getAttribute('aria-describedby') ?? '')
+        .split(/\s+/)
+        .map((id) => document.getElementById(id))
+        .find((el) => el?.textContent?.includes('Last reading'))
+      expect(hint?.textContent ?? '').toContain('42,180 km')
+    })
   })
 })

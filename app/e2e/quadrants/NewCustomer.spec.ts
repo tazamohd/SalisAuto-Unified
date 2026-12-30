@@ -10,10 +10,9 @@ import { expectNoEndpointText } from '../not-available'
  *  vehicle modals of `Customers` (PLAN.md §2, class B′).
  *
  *  SCOPE. Both compositions on the demo build, as the front desk (which may
- *  create customers and vehicles). The company VAT number, «Check in now», the
- *  «different person sharing the number» choice and the decoded model and
- *  engine are deliberately absent; see WAVE-0. The demo build refuses writes,
- *  so saving is not exercised here — the duplicate lookup, which is a read, is.
+ *  create customers and vehicles). The demo build refuses writes, so saving,
+ *  and with it «Check in now», is proved in `e2e/live/new-customer.spec.ts`;
+ *  the lookups, which are reads, are exercised here.
  *
  *  NOTHING IS LOCATED BY A LABEL — every string on screen is translated.
  */
@@ -74,6 +73,29 @@ test.describe('NewCustomer — desktop', () => {
       await expect(duplicate).toBeVisible()
       // The match links to that customer's profile.
       await expect(duplicate.locator('a[href^="/customer-detail"]')).toHaveCount(1)
+      // Same person, or somebody who needs a number of their own.
+      const answers = duplicate.getByRole('radio')
+      await expect(answers).toHaveCount(2)
+      await answers.last().click()
+      await expect(answers.last()).toHaveAttribute('aria-checked', 'true')
+      await expect(main.locator('input[inputmode="numeric"]').first()).toBeFocused()
+      await expectNoEndpointText(page)
+    } finally {
+      await context.close()
+    }
+  })
+
+  test('asks a company for its VAT number', async ({ browser }, info) => {
+    const { context, page } = await open(browser, info)
+    try {
+      const main = page.locator('main')
+      const vat = main.locator('input[aria-describedby="new-customer-vat-format"]')
+      await expect(vat).toHaveCount(0)
+      await main.getByRole('radio').last().click()
+      await vat.fill('12')
+      await expect(vat).toHaveAttribute('aria-invalid', 'true')
+      await vat.fill('300000000000003')
+      await expect(vat).not.toHaveAttribute('aria-invalid', 'true')
       await expectNoEndpointText(page)
     } finally {
       await context.close()
@@ -87,10 +109,10 @@ test.describe('NewCustomer — desktop', () => {
       const vin = main.locator('#new-customer-vin')
       await vin.fill('KMHJ381ABMU215508')
       await vin.locator('xpath=following-sibling::button').click()
-      // The decode panel: maker, manufacturer, country, model year.
+      // The decode panel: maker, country, model year.
       const panel = main.locator('div[role="status"]')
       await expect(panel).toBeVisible()
-      await expect(panel.locator(':scope > span')).toHaveCount(4)
+      await expect(panel.locator(':scope > span')).toHaveCount(3)
       await expectNoEndpointText(page)
     } finally {
       await context.close()
