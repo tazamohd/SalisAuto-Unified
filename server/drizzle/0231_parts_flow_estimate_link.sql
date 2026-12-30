@@ -1,4 +1,4 @@
--- 0230 — Spare parts flow (C4) review fixes: a parts request line knows the
+-- 0231 — Spare parts flow (C4) review fixes: a parts request line knows the
 -- estimate line it became, and a request can be rework.
 --
 -- * `job_part_requests.estimate_line_id`: the estimate line (a supplement line,
@@ -8,7 +8,7 @@
 -- * `parts_requests.rework`: parts for rework. Rework is never billed: its lines
 --   go on the estimate as `is_rework` at 0 and no supplement is raised.
 --
--- No new table, so no new policy: both tables keep their 0228 / GL-05 RLS.
+-- No new table, so no new policy: both tables keep their 0229 / GL-05 RLS.
 -- Down: drop the FK and the two columns, then the index (additive only).
 
 CREATE UNIQUE INDEX IF NOT EXISTS "estimate_lines_org_id_key" ON "estimate_lines" USING btree ("org_id","id");

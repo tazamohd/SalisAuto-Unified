@@ -16,7 +16,7 @@ export const retailPayerStrategy: PayerStrategy = {
 
   async canStartWork({ tx, job }): Promise<GateCheck[]> {
     /* A retail card that predates job core (no estimate version, no QC
-     * round) starts work exactly as it did before 0227. */
+     * round) starts work exactly as it did before 0228. */
     if (!(await jobCoreApplies(tx, job))) return []
     const lines = await liveLinesOfJob(tx, job.id)
     const pending = lines.filter((l) => !l.isRework && l.payerDecision === 'pending').length

@@ -1049,6 +1049,9 @@ export const AR_OVERRIDES_4: Record<string, string> = {
   //  same `unauthenticated` code as a wrong code, so `otpRefusal.ts` shows this
   //  sentence as written and nothing else of the server's.
   "That sign-in has expired. Enter your password again.": "انتهت صلاحية محاولة تسجيل الدخول. أدخل كلمة المرور مرة أخرى.",
+  "That sign-in has expired. Request a new code.": "انتهت صلاحية محاولة تسجيل الدخول. اطلب رمزاً جديداً.",
+  "Choose an account": "اختر حساباً",
+  "Your number has more than one account. Choose the one to open.": "رقمك مرتبط بأكثر من حساب. اختر الحساب الذي تريد فتحه.",
   //  The second factor's recovery entry (`TwoFactorVerification`). The server
   //  issues `xxxxx-xxxxx` codes when a factor is enrolled, and this is the
   //  way in for someone without their authenticator.

@@ -3,7 +3,7 @@
  *    GET   /workshop/qc-checklist   jobcards:v        the garage's checklist (D-220), or the standard seven
  *    POST  /jobs/:id/qc-result      jobcards:a | e    one QC attempt: pass (needs `a`) or return (`e` or `a`)
  *
- *  Job core C2 (0227) — rounds of the six fixed items, and the release gate:
+ *  Job core C2 (0228) — rounds of the six fixed items, and the release gate:
  *
  *    GET   /jobs/:id/qc-rounds      jobcards:v        every round, oldest first
  *    POST  /jobs/:id/qc-rounds      jobcards:a | e    one round of all six: a pass (6/6) needs `a`;

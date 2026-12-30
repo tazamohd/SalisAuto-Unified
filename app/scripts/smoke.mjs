@@ -121,7 +121,7 @@ const EXPECTED_TEXT = {
   '/bidashboard': 'Ledger Composition',
   '/lead-pipeline': 'Open Pipeline',
   '/opportunities': 'Weighted Forecast',
-  '/campaigns': 'Open Rate',
+  '/campaigns': 'Scheduled and sent',
   '/email-marketing': 'Email Marketing',
   '/smscampaigns': 'SMS Campaigns',
   '/customer-segments': 'Customer Segments',

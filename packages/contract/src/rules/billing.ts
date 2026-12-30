@@ -53,7 +53,7 @@ export function billingStatusOf(invoice: {
 }
 
 /** The settlement columns a cleared invoice may still change. Everything else
- *  on the row is frozen by the database (`drizzle/0229`). */
+ *  on the row is frozen by the database (`drizzle/0230`). */
 export const CLEARED_INVOICE_BOOKKEEPING_COLUMNS = [
   'status',
   'paid_halalas',

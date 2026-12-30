@@ -2,7 +2,7 @@ import { date, index, pgTable, text, uniqueIndex, varchar } from 'drizzle-orm/pg
 import { ULID_LENGTH, money } from './_columns'
 import { tenant } from './_tenant'
 
-/* ── Insurance payer flow C6 (`drizzle/0236`). ── */
+/* ── Insurance payer flow C6 (`drizzle/0237`). ── */
 
 /** Every insurer decision on a claim (I2): who, which action, the totals it
  *  stood for. Append-only. */

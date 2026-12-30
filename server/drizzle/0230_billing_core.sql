@@ -1,4 +1,4 @@
--- 0229 — Billing core (C3, PLAN §2 BillingService; HANDOFF §4 rules 1, 2, 5,
+-- 0230 — Billing core (C3, PLAN §2 BillingService; HANDOFF §4 rules 1, 2, 5,
 -- §5 fleet rules, §6 insurance rules).
 --
 -- * invoices.invoice_kind: b2b (standard profile, cleared) | b2c (simplified,
@@ -32,7 +32,7 @@
 --   names no source line; a line still never names both an invoice line and a
 --   debit-note line.
 --
--- Every new table: tenant columns, RLS in the 0085/0086/0227 style
+-- Every new table: tenant columns, RLS in the 0085/0086/0228 style
 -- (p_tenant, r_branch, r_self and r_external restrictive, initplan form).
 
 -- ───────────────────────────────────────── composite keys this file points at

@@ -187,6 +187,35 @@ export function renderPaperReminder(input: {
   ].join('\n')
 }
 
+/** The texts of the campaigns that send themselves (BOARD-030), in both
+ *  languages like the registered ones. Not yet registered with the provider:
+ *  see `docs/gov-access/REGISTER.md`. An offer says how to stop offers. */
+export function renderCampaignText(
+  input: { workshop: string } & (
+    | { kind: 'service_due' | 'win_back' }
+    | { kind: 'booking_reminder'; date: string; time: string }
+  ),
+): string {
+  const workshop = workshopForSms(input.workshop)
+  switch (input.kind) {
+    case 'service_due':
+      return [
+        `من ${workshop}: حان موعد صيانة مركبتك. احجز من التطبيق أو اتصل بنا. لإيقاف العروض: إعدادات الإشعارات في التطبيق.`,
+        `From ${workshop}: your vehicle is due for service. Book in the app or call us. To stop offers: notification settings in the app.`,
+      ].join('\n')
+    case 'win_back':
+      return [
+        `من ${workshop}: مضى أكثر من 6 أشهر على زيارتك الأخيرة. احجز من التطبيق أو اتصل بنا. لإيقاف العروض: إعدادات الإشعارات في التطبيق.`,
+        `From ${workshop}: it is over 6 months since your last visit. Book in the app or call us. To stop offers: notification settings in the app.`,
+      ].join('\n')
+    case 'booking_reminder':
+      return [
+        `تذكير من ${workshop}: موعدك غداً ${input.date} الساعة ${input.time}.`,
+        `Reminder from ${workshop}: your booking is tomorrow, ${input.date} at ${input.time}.`,
+      ].join('\n')
+  }
+}
+
 /** The link in a registered text is the deployment's own address, whatever
  *  the registered one says; `unregisteredApprovalBase` tells the caller when
  *  the two differ. */

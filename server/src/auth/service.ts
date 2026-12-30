@@ -25,6 +25,8 @@ import {
   accountExpired,
   defaultServicesFor,
   normalizeLoginPhone,
+  type PhoneSignInChoice,
+  type PhoneSignInSelection,
   ROLE_IDS,
   STAFF_ACCOUNT_ROLES,
   roleId,
@@ -93,6 +95,7 @@ import {
   needsRehash,
   verifyPassword,
 } from './password'
+import { phoneAccounts, spendTicket, ticketFor } from './phone-accounts'
 import {
   createSession,
   judge,
@@ -3076,11 +3079,12 @@ export function createAuthService(deps: AuthDeps) {
      * status, account expiry, tenant status, administrator allowlist and device
      * audit all pass through the same guards as every other sign-in method.
      * The code is one factor, like a password: an account with a confirmed
-     * authenticator gets the same second-factor ticket `login` returns. */
+     * authenticator gets the same second-factor ticket `login` returns. A
+     * number held in several organizations gets a choice instead of a session. */
     async loginWithOtp(
       input: { destination: string; code: string },
       facts: RequestFacts,
-    ): Promise<{ tokens: TokenPair; user: AuthenticatedUser } | MfaChallenge> {
+    ): Promise<{ tokens: TokenPair; user: AuthenticatedUser } | MfaChallenge | PhoneSignInChoice> {
       const destination = normalizeLoginPhone(input.destination)
       if (!destination) {
         throw new AuthFailure('invalid_credentials', 'That phone number or code is not correct.')
@@ -3096,18 +3100,24 @@ export function createAuthService(deps: AuthDeps) {
         throw new AuthFailure('invalid_credentials', 'That phone number or code is not correct.')
       }
 
-      const matched = await withAuthPlane(db, async (tx) =>
-        tx
-          .select()
-          .from(users)
-          .where(and(eq(users.phone, destination), isNull(users.deletedAt))),
-      )
-      if (matched.length !== 1) {
-        /* As with email, a number linked to more than one tenant is never a
-         * licence to guess which organization the caller meant. */
+      const accounts = await withAuthPlane(db, (tx) => phoneAccounts(tx, destination))
+      const usable = accounts.filter((account) => account.usable)
+      if (usable.length > 1) {
+        /* Never a licence to guess which organization the caller meant. */
+        const ticket = await withAuthPlane(db, (tx) => ticketFor(tx, verdict.challengeId, destination))
+        await throttle.succeed(throttleKeys)
+        return {
+          orgChoiceRequired: true,
+          choiceToken: await signer.signOrgChoiceTicket(ticket),
+          organizations: usable.map((account) => account.option),
+        }
+      }
+      /* One account that can open, or, when none can, one whose refusal below
+       * is the reason. */
+      const row = (usable[0] ?? accounts[0])?.user
+      if (!row) {
         throw new AuthFailure('invalid_credentials', 'That phone number or code is not correct.')
       }
-      const row = matched[0]
       if (row.status !== 'active') {
         throw new AuthFailure('account_disabled', 'This account is not active.')
       }
@@ -3115,6 +3125,29 @@ export function createAuthService(deps: AuthDeps) {
       const user = toUser(row)
       await throttle.succeed(throttleKeys)
       return finishFirstFactor(user, facts, 'otp')
+    },
+
+    /** The organization picked from `loginWithOtp`'s list, turned into a
+     *  sign-in. An organization the number holds nothing in, one that has since
+     *  stopped being usable and a spent ticket all get the same refusal, and
+     *  the first two leave the ticket good for another pick. A refusal further
+     *  on, such as the administrator address list, has already spent it: that
+     *  person asks for a new code. */
+    async chooseOtpOrganization(
+      input: PhoneSignInSelection,
+      facts: RequestFacts,
+    ): Promise<{ tokens: TokenPair; user: AuthenticatedUser } | MfaChallenge> {
+      const ticket = await signer.verifyOrgChoiceTicket(input.choiceToken)
+      const account = ticket
+        ? await withAuthPlane(db, async (tx) => {
+            const [found] = await phoneAccounts(tx, ticket.phone, input.orgId)
+            return found?.usable && (await spendTicket(tx, ticket)) ? found : null
+          })
+        : null
+      if (!account) {
+        throw new AuthFailure('session_invalid', 'That sign-in has expired. Request a new code.')
+      }
+      return finishFirstFactor(toUser(account.user), facts, 'otp')
     },
 
     /* ── OC-07: support impersonation ── */

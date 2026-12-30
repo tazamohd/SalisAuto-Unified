@@ -787,7 +787,7 @@ export async function receivePurchaseOrder(
   const byId = new Map(lines.map((line) => [line.id, line]))
 
   /* One id for this receipt event: the ledger posting's source id and, since
-   * C4 (drizzle/0228), the id of the goods receipt (GRN) it writes. */
+   * C4 (drizzle/0229), the id of the goods receipt (GRN) it writes. */
   const receiptId = ulid()
 
   /* Where the received goods went. Every line lands in exactly one of

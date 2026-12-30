@@ -100,7 +100,7 @@ export const estimateLines = pgTable(
     unitPriceHalalas: money('unit_price_halalas').notNull(),
     partSku: varchar('part_sku', { length: 64 }),
     sort: integer('sort').notNull().default(0),
-    /* ── Job core C1 (`drizzle/0227`) ──────────────────────────────────────
+    /* ── Job core C1 (`drizzle/0228`) ──────────────────────────────────────
      * The version the line belongs to (null on a line the legacy estimate
      * route wrote), its type (`part | labour | paint`; null on a legacy line,
      * read as `kind`), and the payer's decision. `approvedHalalas` is set

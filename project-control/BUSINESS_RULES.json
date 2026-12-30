@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-29",
+  "generatedAt": "2026-12-30",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -8,10 +8,10 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "Every entry names the function that enforces it. A rule with no function here is a rule nothing enforces.",
   "totals": {
-    "rules": 280,
+    "rules": 296,
     "guards": 36,
     "calculations": 6,
-    "constants": 64
+    "constants": 77
   },
   "rules": [
     {
@@ -169,7 +169,7 @@
       "name": "CLEARED_INVOICE_BOOKKEEPING_COLUMNS",
       "domain": "billing",
       "kind": "CONSTANT",
-      "statement": "The settlement columns a cleared invoice may still change. Everything else on the row is frozen by the database (`drizzle/0229`).",
+      "statement": "The settlement columns a cleared invoice may still change. Everything else on the row is frozen by the database (`drizzle/0230`).",
       "section": null,
       "value": "[",
       "enforcedIn": "packages/contract/src/rules/billing.ts",
@@ -339,6 +339,182 @@
       "messages": [],
       "enforcedIn": "packages/contract/src/rules/calendar.ts",
       "evidence": "packages/contract/src/rules/calendar.ts"
+    },
+    {
+      "id": "BR-CAMPAIGNS-CAMPAIGN_ACTIVE_MONTHS",
+      "name": "CAMPAIGN_ACTIVE_MONTHS",
+      "domain": "campaigns",
+      "kind": "CONSTANT",
+      "statement": "A customer whose last visit is within this many months is an active one.",
+      "section": null,
+      "value": "12",
+      "enforcedIn": "packages/contract/src/rules/campaigns.ts",
+      "evidence": "packages/contract/src/rules/campaigns.ts"
+    },
+    {
+      "id": "BR-CAMPAIGNS-CAMPAIGN_ATTRIBUTION_DAYS",
+      "name": "CAMPAIGN_ATTRIBUTION_DAYS",
+      "domain": "campaigns",
+      "kind": "CONSTANT",
+      "statement": "A booking made within this many days of a message counts as coming from it; when several messages reached the customer, the latest one has it.",
+      "section": null,
+      "value": "14",
+      "enforcedIn": "packages/contract/src/rules/campaigns.ts",
+      "evidence": "packages/contract/src/rules/campaigns.ts"
+    },
+    {
+      "id": "BR-CAMPAIGNS-CAMPAIGN_AUDIENCE_GROUPS",
+      "name": "CAMPAIGN_AUDIENCE_GROUPS",
+      "domain": "campaigns",
+      "kind": "CONSTANT",
+      "statement": null,
+      "section": null,
+      "value": "['service_due', 'not_seen', 'make', 'no_ac_service'] as const",
+      "enforcedIn": "packages/contract/src/rules/campaigns.ts",
+      "evidence": "packages/contract/src/rules/campaigns.ts"
+    },
+    {
+      "id": "BR-CAMPAIGNS-CAMPAIGN_AUTOMATION_GAP_DAYS",
+      "name": "CAMPAIGN_AUTOMATION_GAP_DAYS",
+      "domain": "campaigns",
+      "kind": "CONSTANT",
+      "statement": "«Service due» and «we have missed you» never reach one customer closer together than this, whichever of the two went first.",
+      "section": null,
+      "value": "14",
+      "enforcedIn": "packages/contract/src/rules/campaigns.ts",
+      "evidence": "packages/contract/src/rules/campaigns.ts"
+    },
+    {
+      "id": "BR-CAMPAIGNS-CAMPAIGN_AUTOMATION_REPEAT_DAYS",
+      "name": "CAMPAIGN_AUTOMATION_REPEAT_DAYS",
+      "domain": "campaigns",
+      "kind": "CONSTANT",
+      "statement": "A customer gets the same automated campaign at most once in this many days.",
+      "section": null,
+      "value": "90",
+      "enforcedIn": "packages/contract/src/rules/campaigns.ts",
+      "evidence": "packages/contract/src/rules/campaigns.ts"
+    },
+    {
+      "id": "BR-CAMPAIGNS-CAMPAIGN_AUTOMATIONS",
+      "name": "CAMPAIGN_AUTOMATIONS",
+      "domain": "campaigns",
+      "kind": "CONSTANT",
+      "statement": null,
+      "section": null,
+      "value": "['service_due', 'booking_reminder', 'win_back'] as const",
+      "enforcedIn": "packages/contract/src/rules/campaigns.ts",
+      "evidence": "packages/contract/src/rules/campaigns.ts"
+    },
+    {
+      "id": "BR-CAMPAIGNS-CAMPAIGN_DAILY_FROM_HOUR",
+      "name": "CAMPAIGN_DAILY_FROM_HOUR",
+      "domain": "campaigns",
+      "kind": "CONSTANT",
+      "statement": "The hours, on the workshop's own clock, the daily run may start in.",
+      "section": null,
+      "value": "9",
+      "enforcedIn": "packages/contract/src/rules/campaigns.ts",
+      "evidence": "packages/contract/src/rules/campaigns.ts"
+    },
+    {
+      "id": "BR-CAMPAIGNS-CAMPAIGN_DAILY_UNTIL_HOUR",
+      "name": "CAMPAIGN_DAILY_UNTIL_HOUR",
+      "domain": "campaigns",
+      "kind": "CONSTANT",
+      "statement": null,
+      "section": null,
+      "value": "12",
+      "enforcedIn": "packages/contract/src/rules/campaigns.ts",
+      "evidence": "packages/contract/src/rules/campaigns.ts"
+    },
+    {
+      "id": "BR-CAMPAIGNS-CAMPAIGN_LAPSED_MONTHS",
+      "name": "CAMPAIGN_LAPSED_MONTHS",
+      "domain": "campaigns",
+      "kind": "CONSTANT",
+      "statement": "«Not in for six months», for the audience and for the win-back message.",
+      "section": null,
+      "value": "6",
+      "enforcedIn": "packages/contract/src/rules/campaigns.ts",
+      "evidence": "packages/contract/src/rules/campaigns.ts"
+    },
+    {
+      "id": "BR-CAMPAIGNS-CAMPAIGN_MESSAGE_MAX",
+      "name": "CAMPAIGN_MESSAGE_MAX",
+      "domain": "campaigns",
+      "kind": "CONSTANT",
+      "statement": null,
+      "section": null,
+      "value": "600",
+      "enforcedIn": "packages/contract/src/rules/campaigns.ts",
+      "evidence": "packages/contract/src/rules/campaigns.ts"
+    },
+    {
+      "id": "BR-CAMPAIGNS-CAMPAIGN_PLACEHOLDERS",
+      "name": "CAMPAIGN_PLACEHOLDERS",
+      "domain": "campaigns",
+      "kind": "CONSTANT",
+      "statement": "The only blanks a campaign can fill in: it knows who it is written to, not which car, booking or invoice it is about.",
+      "section": null,
+      "value": "['customer.name', 'org.name'] as const",
+      "enforcedIn": "packages/contract/src/rules/campaigns.ts",
+      "evidence": "packages/contract/src/rules/campaigns.ts"
+    },
+    {
+      "id": "BR-CAMPAIGNS-CAMPAIGN_SCHEDULE_MAX_DAYS",
+      "name": "CAMPAIGN_SCHEDULE_MAX_DAYS",
+      "domain": "campaigns",
+      "kind": "CONSTANT",
+      "statement": "How far ahead a send may be scheduled.",
+      "section": null,
+      "value": "90",
+      "enforcedIn": "packages/contract/src/rules/campaigns.ts",
+      "evidence": "packages/contract/src/rules/campaigns.ts"
+    },
+    {
+      "id": "BR-CAMPAIGNS-CAMPAIGN_WINDOW_DAYS",
+      "name": "CAMPAIGN_WINDOW_DAYS",
+      "domain": "campaigns",
+      "kind": "CONSTANT",
+      "statement": "What the page's figures look back over.",
+      "section": null,
+      "value": "90",
+      "enforcedIn": "packages/contract/src/rules/campaigns.ts",
+      "evidence": "packages/contract/src/rules/campaigns.ts"
+    },
+    {
+      "id": "BR-CAMPAIGNS-renderCampaignMessage",
+      "name": "renderCampaignMessage",
+      "domain": "campaigns",
+      "kind": "HELPER",
+      "statement": null,
+      "section": null,
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/campaigns.ts",
+      "evidence": "packages/contract/src/rules/campaigns.ts"
+    },
+    {
+      "id": "BR-CAMPAIGNS-smsParts",
+      "name": "smsParts",
+      "domain": "campaigns",
+      "kind": "HELPER",
+      "statement": "How many SMS a text is billed as: 160 plain Latin characters to one, 70 of anything else, a little fewer in each once it takes more than one.",
+      "section": null,
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/campaigns.ts",
+      "evidence": "packages/contract/src/rules/campaigns.ts"
+    },
+    {
+      "id": "BR-CAMPAIGNS-unknownCampaignBlanks",
+      "name": "unknownCampaignBlanks",
+      "domain": "campaigns",
+      "kind": "HELPER",
+      "statement": "The blanks in `text` a campaign has nothing to put in.",
+      "section": null,
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/campaigns.ts",
+      "evidence": "packages/contract/src/rules/campaigns.ts"
     },
     {
       "id": "BR-CERTIFICATION-addMonthsToDay",

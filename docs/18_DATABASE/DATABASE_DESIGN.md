@@ -8,9 +8,9 @@
 
 # Database design
 
-**Status:** GENERATED · **Sources as of:** 2026-12-29
+**Status:** GENERATED · **Sources as of:** 2026-12-30
 
-PostgreSQL, accessed through Drizzle ORM. 334 tables, 6175 columns, 237 migrations.
+PostgreSQL, accessed through Drizzle ORM. 336 tables, 6210 columns, 238 migrations.
 
 ## Migrations
 
@@ -243,34 +243,35 @@ PostgreSQL, accessed through Drizzle ORM. 334 tables, 6175 columns, 237 migratio
 | `server/drizzle/0224_vehicle_specs_transfer_reminders.sql` | — |
 | `server/drizzle/0225_technician_own_bookings.sql` | — |
 | `server/drizzle/0226_review_calls_and_rating_requests.sql` | — |
-| `server/drizzle/0227_job_core.sql` | — |
-| `server/drizzle/0228_parts_flow.sql` | — |
-| `server/drizzle/0229_billing_core.sql` | — |
-| `server/drizzle/0230_parts_flow_estimate_link.sql` | — |
-| `server/drizzle/0231_fleet_flow_accounts.sql` | — |
-| `server/drizzle/0232_fleet_flow_check_in.sql` | — |
-| `server/drizzle/0233_fleet_flow_release.sql` | — |
-| `server/drizzle/0234_fleet_flow_events.sql` | — |
-| `server/drizzle/0235_fleet_flow_statements.sql` | — |
-| `server/drizzle/0236_insurance_flow.sql` | — |
+| `server/drizzle/0227_campaign_sends.sql` | — |
+| `server/drizzle/0228_job_core.sql` | — |
+| `server/drizzle/0229_parts_flow.sql` | — |
+| `server/drizzle/0230_billing_core.sql` | — |
+| `server/drizzle/0231_parts_flow_estimate_link.sql` | — |
+| `server/drizzle/0232_fleet_flow_accounts.sql` | — |
+| `server/drizzle/0233_fleet_flow_check_in.sql` | — |
+| `server/drizzle/0234_fleet_flow_release.sql` | — |
+| `server/drizzle/0235_fleet_flow_events.sql` | — |
+| `server/drizzle/0236_fleet_flow_statements.sql` | — |
+| `server/drizzle/0237_insurance_flow.sql` | — |
 
 ## Structural guarantees
 
 | Guarantee | Mechanism | Coverage |
 | --- | --- | --- |
-| Tenant isolation | RLS policy `p_tenant` on `org_id`, PERMISSIVE | 364 tables |
-| Branch narrowing | RLS policy `r_branch`, RESTRICTIVE so it is AND-ed | 364 tables |
+| Tenant isolation | RLS policy `p_tenant` on `org_id`, PERMISSIVE | 366 tables |
+| Branch narrowing | RLS policy `r_branch`, RESTRICTIVE so it is AND-ed | 366 tables |
 | Row ownership | RLS policy `r_own` for the own/self/assigned scopes | 56 tables |
-| Owner cannot bypass | `FORCE ROW LEVEL SECURITY` | 364 tables |
+| Owner cannot bypass | `FORCE ROW LEVEL SECURITY` | 366 tables |
 | Optimistic concurrency | `bump_version` BEFORE UPDATE trigger | every table in the tenant array |
 | Audit immutability | Trigger raising `insufficient_privilege` on UPDATE/DELETE | `audit_log` |
 | Idempotency | Unique index on `(org_id, key, endpoint)` + stored response | `idempotency_keys` |
-| Soft delete | `deleted_at`, filtered by the generic router | 314 tables |
+| Soft delete | `deleted_at`, filtered by the generic router | 316 tables |
 | Money integrity | `bigint` halalas, never `numeric` | 103 tables carry money |
 
 ## Referential integrity — read this before drawing conclusions from an ERD
 
-Only **558 of 1061** relationships are backed by a database foreign key, and those are almost entirely `org_id`. The remaining 503 are `*_id` columns with no constraint. Integrity for those is the application's job, and there is no cascade.
+Only **563 of 1068** relationships are backed by a database foreign key, and those are almost entirely `org_id`. The remaining 505 are `*_id` columns with no constraint. Integrity for those is the application's job, and there is no cascade.
 
 The practical consequences: an orphaned reference is possible and will not be refused by the database; deleting a parent does not clean up children (though deletes are soft anyway); and a join that assumes a row exists needs to handle its absence.
 
@@ -786,6 +787,13 @@ The practical consequences: an orphaned reference is possible and will not be re
 | `employee_certificates` | `employee_certificates_number_idx` | yes | orgId, certificateTypeId, certificateNumber |
 | `training_sessions` | `training_sessions_org_idx` | no | orgId, startsAt |
 | `leads` | `leads_stage_idx` | no | orgId, stage |
+| `campaigns` | `campaigns_org_id_key` | yes | orgId, id |
+| `campaigns` | `campaigns_scheduled_idx` | no | orgId, scheduledAt |
+| `campaign_messages` | `campaign_messages_once_idx` | yes | orgId, campaignId, customerId |
+| `campaign_messages` | `campaign_messages_booking_idx` | yes | orgId, appointmentId |
+| `campaign_messages` | `campaign_messages_customer_idx` | no | orgId, customerId, sentAt |
+| `campaign_messages` | `campaign_messages_waiting_idx` | no | orgId, id |
+| `campaign_settings` | `campaign_settings_org_idx` | yes | orgId |
 | `crm_tasks` | `crm_tasks_feedback_idx` | yes | orgId, feedbackId |
 | `public_leads` | `public_leads_org_idx` | no | orgId, status |
 | `public_leads` | `public_leads_promoted_lead_idx` | no | promotedLeadId |

@@ -144,7 +144,7 @@ export const purchaseOrderLines = pgTable(
   },
   (t) => ({
     byPo: index('po_lines_po_idx').on(t.orgId, t.purchaseOrderId),
-    /* `drizzle/0228`: composite FK target for the parts flow. */
+    /* `drizzle/0229`: composite FK target for the parts flow. */
     orgScopedId: uniqueIndex('purchase_order_lines_org_id_key').on(t.orgId, t.id),
     /* ADR-009 Tier 1 (`drizzle/0137`): committed spend — an order's lines
      *  are what was promised. */

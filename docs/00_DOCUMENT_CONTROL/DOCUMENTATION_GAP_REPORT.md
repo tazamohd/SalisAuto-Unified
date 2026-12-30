@@ -20,16 +20,16 @@ This report exists to be read before anything else in the set is relied on. It i
 | Documents generated from source | 139 |
 | Documents authored by hand | 738 |
 | Documents marked VERIFIED | **0** — see "What is not verified" below |
-| Entities documented | 334 of 334 |
-| Relationships documented | 1061 (558 FK-backed, 503 convention only) |
-| Endpoints documented | 1784 of 1784 |
-| Endpoints with a linked test | 1780 of 1784 |
-| Business rules documented | 280, each naming its enforcing function |
+| Entities documented | 336 of 336 |
+| Relationships documented | 1068 (563 FK-backed, 505 convention only) |
+| Endpoints documented | 1790 of 1790 |
+| Endpoints with a linked test | 1786 of 1790 |
+| Business rules documented | 296, each naming its enforcing function |
 | Lifecycles with a declared transition table | 76 of 118 |
 | Screens registered and mapped to a capability | 490 of 490 |
 | Screens wired to the live API | 369 of 490 |
 | Product screens still to connect (no backend collection, or reading fixtures) | 9 of 490 |
-| Test suites catalogued | 1515 containing 14593 cases |
+| Test suites catalogued | 1519 containing 14646 cases |
 | Capabilities with no linked test suite | 1 |
 | Canonical registers at least 3 days behind the newest | 6 of 9 |
 | Direct contradictions between registers | 2 |
@@ -46,7 +46,7 @@ Marking documents VERIFIED because a generator wrote them is precisely the self-
 
 ### 1. Referential integrity is not in the database
 
-503 of 1061 relationships have no foreign key. Orphaned references are possible and the database will not refuse them. This is an architectural position, not an oversight, but it is load-bearing and undocumented elsewhere.
+505 of 1068 relationships have no foreign key. Orphaned references are possible and the database will not refuse them. This is an architectural position, not an oversight, but it is load-bearing and undocumented elsewhere.
 
 ### 2. 76 of 118 lifecycles declare their legal transitions
 
@@ -175,7 +175,7 @@ One of them is closed only in part, and says so rather than reading as finished:
 
 ## The canonical registers disagree with each other
 
-The registries under `project-control/` are each generated at their own time by their own tooling, and nothing makes them agree. The newest is `MASTER_REGISTRY.json` at 2026-12-30; 6 registers are at least 3 days behind it.
+The registries under `project-control/` are each generated at their own time by their own tooling, and nothing makes them agree. The newest is `STATUS.json` at 2026-12-30; 6 registers are at least 3 days behind it.
 
 | Register | Generated | Days behind the newest |
 | --- | --- | --- |

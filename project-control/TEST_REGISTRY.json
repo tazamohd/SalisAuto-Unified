@@ -11,17 +11,17 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1515,
-    "cases": 14593,
+    "suites": 1519,
+    "cases": 14646,
     "byKind": {
       "INVENTORY_INTEGRITY": 516,
       "ACCESSIBILITY": 22,
-      "E2E": 1009,
+      "E2E": 1010,
       "FINANCIAL_INTEGRITY": 1036,
       "SECURITY": 367,
-      "UNIT_OR_API": 10707,
+      "UNIT_OR_API": 10752,
       "DATA_FIDELITY": 27,
-      "CONTRACT": 909
+      "CONTRACT": 916
     }
   },
   "suites": [
@@ -1822,6 +1822,35 @@
           "method": null,
           "path": "/branches",
           "norm": "branches"
+        }
+      ],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-E2E-LIVE-CAMPAIGNS-SPEC-TS",
+      "file": "app/e2e/live/campaigns.spec.ts",
+      "kind": "E2E",
+      "surface": "browser",
+      "describes": [],
+      "cases": [
+        "a campaign is scheduled only for customers who agreed, and can be cancelled"
+      ],
+      "caseCount": 1,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/api/v1/customer-app/notification-preferences/marketing-consent",
+          "norm": "customer-app/notification-preferences/marketing-consent"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/crm/campaign-overview",
+          "norm": "crm/campaign-overview"
+        },
+        {
+          "method": null,
+          "path": "/campaigns",
+          "norm": "campaigns"
         }
       ],
       "touchesRoles": []
@@ -11847,17 +11876,27 @@
       "kind": "UNIT_OR_API",
       "surface": "app",
       "describes": [
-        "Campaigns board — consent"
+        "Campaigns — scheduling",
+        "Campaigns — by themselves, and the list"
       ],
       "cases": [
-        "blocks the send when no one in the segment has consented on the channel",
-        "reads the consented count for the campaign’s own channel, and sends with the segment",
-        "without an API there is no consent count, so there is no send"
+        "schedules for the customers who agreed, on Sunday morning unless told otherwise",
+        "asks for the make only with its group, and for a time only when the time is chosen",
+        "offers no send when nobody agreed on the channel, or when nobody is chosen",
+        "refuses a blank it cannot fill and takes the words of a template",
+        "says so when messages are not set up, and when they are only being tested",
+        "without an API there is no count, no figure and no send",
+        "a reader who may not write sees no composer",
+        "switches an automated campaign, and shows the reminders by who did not come",
+        "someone who sees one branch can read the switches but not move them",
+        "cancels a campaign that has not begun, and says why when it is too late",
+        "sees by itself that a waiting campaign has gone"
       ],
-      "caseCount": 3,
+      "caseCount": 11,
       "touches": [],
       "touchesRoles": [
-        "owner"
+        "owner",
+        "technician"
       ]
     },
     {
@@ -12504,6 +12543,7 @@
       "surface": "app",
       "describes": [
         "CRMTasks",
+        "EmailMarketing",
         "Campaigns",
         "EmailMarketing and SMSCampaigns",
         "CustomerSegments",
@@ -25311,7 +25351,8 @@
       "kind": "UNIT_OR_API",
       "surface": "app",
       "describes": [
-        "Login — mobile OTP"
+        "Login — mobile OTP",
+        "Login — a number with accounts in more than one organization"
       ],
       "cases": [
         "normalizes the number, sends a login code, and opens the returned session",
@@ -25329,9 +25370,14 @@
         "does not send a short code",
         "shows the wait as a clock and re-sends by the channel picked, without rewriting where the last code went",
         "goes back to the number, kept for correcting",
-        "renders the mobile flow and its validation in Arabic"
+        "renders the mobile flow and its validation in Arabic",
+        "asks which one, with no session until it is answered",
+        "goes on to the authenticator when the picked account has one",
+        "returns to the code step when the ticket is no longer good",
+        "keeps the list when the server cannot be reached",
+        "never adopts a choice it cannot read as a session"
       ],
-      "caseCount": 16,
+      "caseCount": 21,
       "touches": [
         {
           "method": null,
@@ -25382,10 +25428,16 @@
           "method": null,
           "path": "/find-a-garage",
           "norm": "find-a-garage"
+        },
+        {
+          "method": null,
+          "path": "/auth/verify-otp/organization",
+          "norm": "auth/verify-otp/organization"
         }
       ],
       "touchesRoles": [
-        "owner"
+        "owner",
+        "customer"
       ]
     },
     {
@@ -32095,16 +32147,23 @@
       "kind": "CONTRACT",
       "surface": "contract",
       "describes": [
-        "mobile OTP sign-in contract"
+        "mobile OTP sign-in contract",
+        "a phone number with several accounts"
       ],
       "cases": [
         "normalizes Saudi local and international mobile numbers",
         "refuses malformed or non-international numbers",
-        "requires an explicit login purpose for a session exchange"
+        "requires an explicit login purpose for a session exchange",
+        "is a choice only when there are two or more to choose from",
+        "carries nothing about an organization beyond its name and the role held there",
+        "is answered with the ticket and one organization, and nothing else"
       ],
-      "caseCount": 3,
+      "caseCount": 6,
       "touches": [],
-      "touchesRoles": []
+      "touchesRoles": [
+        "customer",
+        "owner"
+      ]
     },
     {
       "id": "TS-PACKAGES-CONTRACT-TEST-BANK-ACCOUNT-SUMMARY-TEST-TS",
@@ -32244,6 +32303,25 @@
         "has no day for a value that is not a date"
       ],
       "caseCount": 6,
+      "touches": [],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-PACKAGES-CONTRACT-TEST-CAMPAIGNS-TEST-TS",
+      "file": "packages/contract/test/campaigns.test.ts",
+      "kind": "CONTRACT",
+      "surface": "contract",
+      "describes": [
+        "a campaign",
+        "smsParts"
+      ],
+      "cases": [
+        "needs an audience, the make when the make is asked for, and words it can fill in",
+        "reads its groups from a web address",
+        "fills in the two blanks it knows",
+        "counts 160 Latin characters to a message, or 70 in Arabic, and a little fewer when joined"
+      ],
+      "caseCount": 4,
       "touches": [],
       "touchesRoles": []
     },
@@ -38707,6 +38785,85 @@
         "procurement",
         "supplier",
         "customer"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-CAMPAIGN-SENDS-TEST-TS",
+      "file": "server/tests/campaign-sends.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "who it is for",
+        "sending",
+        "when the job comes next",
+        "the campaigns that send themselves",
+        "what came of it",
+        "what the job may see across workshops"
+      ],
+      "cases": [
+        "counts a customer in two groups once, and who agreed on each channel",
+        "knows a car due for service, and one with no air-conditioning work this year",
+        "is for staff who work with customers, and never names another workshop’s",
+        "goes to those who agreed, with their name in it, and is then finished",
+        "reaches every customer of a long list once, over as many ticks as it takes",
+        "leaves out a customer who withdrew after it was scheduled, or while it was going",
+        "reads consent again before each message, not once for the list",
+        "does not write to a customer deleted while it was going",
+        "waits for its time, and can be cancelled until then",
+        "cannot also be sent by hand",
+        "takes a time on the workshop’s clock, and refuses a past or far one, an unknown blank and an audience of nobody",
+        "never tries again what a stopped job may already have sent",
+        "counts one refusal and carries on, and stops the whole campaign when the channel is not there",
+        "is refused before it is saved where messaging is not set up",
+        "writes to one branch’s customers when the sender sees one branch",
+        "is not put off by a later campaign of someone who cannot see the earlier one",
+        "are off until someone who sees every branch turns them on",
+        "write to a lapsed customer who agreed, once in 90 days, in the morning only",
+        "remind of tomorrow’s booking once, without asking for consent to offers, but not after a refusal",
+        "remind of a booking on its new day when it moved before the reminder went",
+        "gives a booking within 14 days to the latest message, with what was invoiced on the visit",
+        "counts who agreed among active customers, and who stopped this month",
+        "reads the settings and nothing else, and writes nothing"
+      ],
+      "caseCount": 23,
+      "touches": [
+        {
+          "method": "GET",
+          "path": "/crm/campaign-overview",
+          "norm": "crm/campaign-overview"
+        },
+        {
+          "method": "POST",
+          "path": "/crm/campaign-sends",
+          "norm": "crm/campaign-sends"
+        },
+        {
+          "method": "GET",
+          "path": "/crm/campaign-audience",
+          "norm": "crm/campaign-audience"
+        },
+        {
+          "method": "POST",
+          "path": "/crm/campaign-sends/${id}/cancel",
+          "norm": "crm/campaign-sends/*/cancel"
+        },
+        {
+          "method": "POST",
+          "path": "/crm/campaigns/${id}/send",
+          "norm": "crm/campaigns/*/send"
+        },
+        {
+          "method": "PUT",
+          "path": "/crm/campaign-automations/${kind}",
+          "norm": "crm/campaign-automations/*"
+        }
+      ],
+      "touchesRoles": [
+        "owner",
+        "technician",
+        "accountant",
+        "customer",
+        "manager"
       ]
     },
     {
@@ -54639,7 +54796,7 @@
         "keeps a legacy retail card as today: the existing gates decide its QC and approval",
         "refuses garage staff and another fleet, and records the fleet manager on the portal channel",
         "another tenant and an external login see none of them, and cannot write into this tenant",
-        "starts work exactly as before 0227: the retail check does not run on a backfilled-only card"
+        "starts work exactly as before 0228: the retail check does not run on a backfilled-only card"
       ],
       "caseCount": 12,
       "touches": [
@@ -61422,6 +61579,58 @@
         "supplier",
         "accountant",
         "superadmin"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-PHONE-SIGN-IN-ORGANIZATIONS-TEST-TS",
+      "file": "server/tests/phone-sign-in-organizations.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "a number with accounts in two organizations",
+        "accounts that cannot be opened"
+      ],
+      "cases": [
+        "names both once the code is right, and opens no session yet",
+        "opens the chosen account, and only once",
+        "lets one of two simultaneous choices through",
+        "names nothing to a wrong code",
+        "refuses an organization the number holds nothing in, and leaves the ticket good",
+        "refuses a forged ticket and any other token in its place",
+        "refuses an account disabled, or whose number moved, after the list was shown",
+        "still asks the chosen account for its authenticator",
+        "are refused when there is nothing else"
+      ],
+      "caseCount": 9,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/auth/register",
+          "norm": "auth/register"
+        },
+        {
+          "method": "POST",
+          "path": "/auth/request-otp",
+          "norm": "auth/request-otp"
+        },
+        {
+          "method": "POST",
+          "path": "/auth/verify-otp",
+          "norm": "auth/verify-otp"
+        },
+        {
+          "method": "POST",
+          "path": "/auth/verify-otp/organization",
+          "norm": "auth/verify-otp/organization"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/auth/me",
+          "norm": "auth/me"
+        }
+      ],
+      "touchesRoles": [
+        "owner"
       ]
     },
     {

@@ -89,7 +89,7 @@ export function insuranceError(code: ErrorCode, key: Key, field?: string): ApiEr
 
 /* ── the insurer binding ── */
 
-/** The insurer partner the signed-in assessor decides for (0236). Staff, and
+/** The insurer partner the signed-in assessor decides for (0237). Staff, and
  *  an assessor with no binding, are refused. */
 export async function callerInsurer(tx: Tx, principal: Principal): Promise<string> {
   if (principal.role !== 'insurer_assessor') {

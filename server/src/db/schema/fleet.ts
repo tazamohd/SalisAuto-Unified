@@ -38,7 +38,7 @@ export const fleets = pgTable(
     /* Fleet portal terms (`drizzle/0162`). Integer halalas, null = not set. */
     monthlyBudgetHalalas: money('monthly_budget_halalas'),
     autoApprovalLimitHalalas: money('auto_approval_limit_halalas'),
-    /* Fleet payer flow (`drizzle/0231`). The partner the fleet is billed as,
+    /* Fleet payer flow (`drizzle/0232`). The partner the fleet is billed as,
      * linked on first use; auto-approval is off until the fleet manager turns
      * it on (owner #06); the pickup code is stored hashed (owner #15). */
     partnerId: varchar('partner_id', { length: ULID_LENGTH }),

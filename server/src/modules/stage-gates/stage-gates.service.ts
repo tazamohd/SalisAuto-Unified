@@ -168,7 +168,7 @@ export async function stageGateFacts(
           ? 'pass'
           : null
       : null
-    /* Job core (0227): a QC round is a QC attempt too. Whichever was recorded
+    /* Job core (0228): a QC round is a QC attempt too. Whichever was recorded
      * last is the latest decision. */
     const round = await latestQcRoundDecision(tx, jobCardId)
     if (round && (!latest || new Date(latest.at) <= round.at)) facts.latestQc = round.result

@@ -513,7 +513,7 @@ describe('row security on the job-core tables', () => {
 })
 
 describe('a retail card that predates job core', () => {
-  it('starts work exactly as before 0227: the retail check does not run on a backfilled-only card', async () => {
+  it('starts work exactly as before 0228: the retail check does not run on a backfilled-only card', async () => {
     const { jobId, estimateId } = await cardAtEstimate()
     const ownerPrincipal = { userId: principalId('owner'), orgId: SEED.orgId, branchId: SEED.mainBranchId, role: 'owner', scope: 'all' } as Principal
     const checks = await withTenant(harness.handle.db, ownerPrincipal, async (tx) => {

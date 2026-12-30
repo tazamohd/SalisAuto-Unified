@@ -14,7 +14,7 @@
 
 Isolation is a database policy, not a `WHERE` clause. A `WHERE` clause is something a developer has to remember; a policy is something the database applies whether they remembered or not.
 
-**364 tables have row-level security enabled**, all of them with `FORCE` so the migration role that owns the table is subject to the same policies — without `FORCE` the owner silently bypasses isolation. Of 323 tenant-scoped tables, **0 lack a policy**.
+**366 tables have row-level security enabled**, all of them with `FORCE` so the migration role that owns the table is subject to the same policies — without `FORCE` the owner silently bypasses isolation. Of 325 tenant-scoped tables, **0 lack a policy**.
 
 ## Request context
 
@@ -1290,6 +1290,15 @@ Multiple PERMISSIVE policies are OR-ed. A "branch scope" permissive policy besid
 | `r_self` | `customer_notes` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'self'` |
 | `r_external` | `customer_notes` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'external'` |
 | `r_own` | `appointments` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('own','assigned') OR created_by = (SELECT app_user()) OR technician_id IN (SELECT id FROM technicians WHERE user_id = (SELECT app_user()))` |
+| `p_tenant` | `campaign_messages` | PERMISSIVE | ALL | `(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())` |
+| `r_branch` | `campaign_messages` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())` |
+| `r_customer` | `campaign_messages` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('branch','own','assigned') OR customer_id IN (SELECT id FROM customers)` |
+| `r_self` | `campaign_messages` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'self'` |
+| `r_external` | `campaign_messages` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'external'` |
+| `p_tenant` | `campaign_settings` | PERMISSIVE | ALL | `(SELECT app_scope()) = 'platform' OR (SELECT app_scope()) = 'external' OR org_id = (SELECT app_org())` |
+| `r_branch` | `campaign_settings` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())` |
+| `r_self` | `campaign_settings` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'self'` |
+| `r_external` | `campaign_settings` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'external' OR (SELECT app_user()) = 'campaign-send-job'` |
 | `p_tenant` | `estimate_versions` | PERMISSIVE | ALL | `(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())` |
 | `p_tenant` | `estimate_approvals` | PERMISSIVE | ALL | `(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())` |
 | `p_tenant` | `qc_rounds` | PERMISSIVE | ALL | `(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())` |
@@ -1520,7 +1529,7 @@ Multiple PERMISSIVE policies are OR-ed. A "branch scope" permissive policy besid
 | `workshop_tool_checkouts_no_update` | `workshop_tool_checkouts` | `workshop_tool_checkouts_is_immutable` | `server/drizzle/0046_admin_remainder.sql` |
 | `workshop_tool_checkouts_no_delete` | `workshop_tool_checkouts` | `workshop_tool_checkouts_is_immutable` | `server/drizzle/0046_admin_remainder.sql` |
 | `workshop_tool_checkouts_no_truncate` | `workshop_tool_checkouts` | `workshop_tool_checkouts_is_immutable` | `server/drizzle/0046_admin_remainder.sql` |
-| `invoices_zatca_immutable` | `invoices` | `invoices_document_immutable` | `server/drizzle/0229_billing_core.sql` |
+| `invoices_zatca_immutable` | `invoices` | `invoices_document_immutable` | `server/drizzle/0230_billing_core.sql` |
 | `credit_notes_zatca_immutable` | `credit_notes` | `zatca_chained_document_immutable` | `server/drizzle/0047_zatca_phase2.sql` |
 | `zatca_egs_units_key_immutable` | `zatca_egs_units` | `zatca_egs_units_key_immutable` | `server/drizzle/0047_zatca_phase2.sql` |
 | `zatca_egs_units_no_delete` | `zatca_egs_units` | `zatca_egs_units_no_delete` | `server/drizzle/0047_zatca_phase2.sql` |
@@ -1769,52 +1778,54 @@ Multiple PERMISSIVE policies are OR-ed. A "branch scope" permissive policy besid
 | `job_cards_customer_visit_insert` | `job_cards` | `customer_last_visit_apply` | `server/drizzle/0221_customer_vehicle_count_last_visit.sql` |
 | `job_cards_customer_visit_update` | `job_cards` | `customer_last_visit_apply` | `server/drizzle/0221_customer_vehicle_count_last_visit.sql` |
 | `job_cards_customer_visit_delete` | `job_cards` | `customer_last_visit_apply` | `server/drizzle/0221_customer_vehicle_count_last_visit.sql` |
-| `estimate_versions_bump_version` | `estimate_versions` | `bump_version` | `server/drizzle/0227_job_core.sql` |
-| `estimate_approvals_no_change` | `estimate_approvals` | `estimate_approvals_append_only` | `server/drizzle/0227_job_core.sql` |
-| `estimate_approvals_no_truncate` | `estimate_approvals` | `estimate_approvals_append_only` | `server/drizzle/0227_job_core.sql` |
-| `qc_rounds_bump_version` | `qc_rounds` | `bump_version` | `server/drizzle/0227_job_core.sql` |
-| `qc_round_items_bump_version` | `qc_round_items` | `bump_version` | `server/drizzle/0227_job_core.sql` |
-| `parts_requests_bump_version` | `parts_requests` | `bump_version` | `server/drizzle/0228_parts_flow.sql` |
-| `rfqs_bump_version` | `rfqs` | `bump_version` | `server/drizzle/0228_parts_flow.sql` |
-| `rfq_suppliers_bump_version` | `rfq_suppliers` | `bump_version` | `server/drizzle/0228_parts_flow.sql` |
-| `supplier_quotes_bump_version` | `supplier_quotes` | `bump_version` | `server/drizzle/0228_parts_flow.sql` |
-| `parts_line_prices_bump_version` | `parts_line_prices` | `bump_version` | `server/drizzle/0228_parts_flow.sql` |
-| `goods_receipts_bump_version` | `goods_receipts` | `bump_version` | `server/drizzle/0228_parts_flow.sql` |
-| `goods_receipt_lines_bump_version` | `goods_receipt_lines` | `bump_version` | `server/drizzle/0228_parts_flow.sql` |
-| `supplier_invoice_lines_no_change` | `supplier_invoice_lines` | `supplier_invoice_lines_append_only` | `server/drizzle/0228_parts_flow.sql` |
-| `supplier_invoice_lines_no_truncate` | `supplier_invoice_lines` | `supplier_invoice_lines_append_only` | `server/drizzle/0228_parts_flow.sql` |
-| `parts_customer_approvals_no_change` | `parts_customer_approvals` | `parts_customer_approvals_append_only` | `server/drizzle/0228_parts_flow.sql` |
-| `parts_customer_approvals_no_truncate` | `parts_customer_approvals` | `parts_customer_approvals_append_only` | `server/drizzle/0228_parts_flow.sql` |
-| `supplier_returns_bump_version` | `supplier_returns` | `bump_version` | `server/drizzle/0228_parts_flow.sql` |
-| `supplier_credit_notes_expected_bump_version` | `supplier_credit_notes_expected` | `bump_version` | `server/drizzle/0228_parts_flow.sql` |
-| `invoices_cleared_no_delete` | `invoices` | `invoices_cleared_no_delete` | `server/drizzle/0229_billing_core.sql` |
-| `invoice_lines_cleared_immutable` | `invoice_lines` | `invoice_lines_cleared_immutable` | `server/drizzle/0229_billing_core.sql` |
-| `payment_allocations_within_payment` | `payment_allocations` | `payment_allocations_within_payment` | `server/drizzle/0229_billing_core.sql` |
-| `payment_allocations_no_change` | `payment_allocations` | `payment_allocations_append_only` | `server/drizzle/0229_billing_core.sql` |
-| `payment_allocations_no_truncate` | `payment_allocations` | `payment_allocations_append_only` | `server/drizzle/0229_billing_core.sql` |
-| `invoice_disputes_bump_version` | `invoice_disputes` | `bump_version` | `server/drizzle/0229_billing_core.sql` |
-| `invoice_disputes_resolved_final` | `invoice_disputes` | `invoice_disputes_resolved_final` | `server/drizzle/0229_billing_core.sql` |
-| `short_pays_no_change` | `short_pays` | `short_pays_append_only` | `server/drizzle/0229_billing_core.sql` |
-| `short_pays_no_truncate` | `short_pays` | `short_pays_append_only` | `server/drizzle/0229_billing_core.sql` |
-| `fleet_service_requests_forward_only` | `fleet_service_requests` | `fleet_service_requests_forward_only` | `server/drizzle/0232_fleet_flow_check_in.sql` |
-| `fleet_service_requests_bump_version` | `fleet_service_requests` | `bump_version` | `server/drizzle/0232_fleet_flow_check_in.sql` |
-| `fleet_job_details_guard` | `fleet_job_details` | `fleet_job_details_guard` | `server/drizzle/0232_fleet_flow_check_in.sql` |
-| `fleet_job_details_bump_version` | `fleet_job_details` | `bump_version` | `server/drizzle/0232_fleet_flow_check_in.sql` |
-| `fleet_release_overrides_forward_only` | `fleet_release_overrides` | `fleet_release_overrides_forward_only` | `server/drizzle/0233_fleet_flow_release.sql` |
-| `fleet_release_overrides_bump_version` | `fleet_release_overrides` | `bump_version` | `server/drizzle/0233_fleet_flow_release.sql` |
-| `fleet_pickup_checks_no_change` | `fleet_pickup_checks` | `fleet_pickup_checks_append_only` | `server/drizzle/0233_fleet_flow_release.sql` |
-| `fleet_pickup_checks_no_truncate` | `fleet_pickup_checks` | `fleet_pickup_checks_append_only` | `server/drizzle/0233_fleet_flow_release.sql` |
-| `fleet_events_no_change` | `fleet_events` | `fleet_events_append_only` | `server/drizzle/0234_fleet_flow_events.sql` |
-| `fleet_events_no_truncate` | `fleet_events` | `fleet_events_append_only` | `server/drizzle/0234_fleet_flow_events.sql` |
-| `fleet_statements_no_change` | `fleet_statements` | `fleet_statements_append_only` | `server/drizzle/0235_fleet_flow_statements.sql` |
-| `fleet_statements_no_truncate` | `fleet_statements` | `fleet_statements_append_only` | `server/drizzle/0235_fleet_flow_statements.sql` |
-| `fleet_payment_notices_forward_only` | `fleet_payment_notices` | `fleet_payment_notices_forward_only` | `server/drizzle/0235_fleet_flow_statements.sql` |
-| `fleet_payment_notices_bump_version` | `fleet_payment_notices` | `bump_version` | `server/drizzle/0235_fleet_flow_statements.sql` |
-| `insurance_claims_submitted_fixed` | `insurance_claims` | `insurance_claims_submitted_fixed` | `server/drizzle/0236_insurance_flow.sql` |
-| `insurance_claim_decisions_no_change` | `insurance_claim_decisions` | `insurance_claim_decisions_append_only` | `server/drizzle/0236_insurance_flow.sql` |
-| `insurance_claim_decisions_no_truncate` | `insurance_claim_decisions` | `insurance_claim_decisions_append_only` | `server/drizzle/0236_insurance_flow.sql` |
-| `insurance_remittances_no_change` | `insurance_remittances` | `insurance_remittances_append_only` | `server/drizzle/0236_insurance_flow.sql` |
-| `insurance_remittances_no_truncate` | `insurance_remittances` | `insurance_remittances_append_only` | `server/drizzle/0236_insurance_flow.sql` |
+| `campaign_messages_bump_version` | `campaign_messages` | `bump_version` | `server/drizzle/0227_campaign_sends.sql` |
+| `campaign_settings_bump_version` | `campaign_settings` | `bump_version` | `server/drizzle/0227_campaign_sends.sql` |
+| `estimate_versions_bump_version` | `estimate_versions` | `bump_version` | `server/drizzle/0228_job_core.sql` |
+| `estimate_approvals_no_change` | `estimate_approvals` | `estimate_approvals_append_only` | `server/drizzle/0228_job_core.sql` |
+| `estimate_approvals_no_truncate` | `estimate_approvals` | `estimate_approvals_append_only` | `server/drizzle/0228_job_core.sql` |
+| `qc_rounds_bump_version` | `qc_rounds` | `bump_version` | `server/drizzle/0228_job_core.sql` |
+| `qc_round_items_bump_version` | `qc_round_items` | `bump_version` | `server/drizzle/0228_job_core.sql` |
+| `parts_requests_bump_version` | `parts_requests` | `bump_version` | `server/drizzle/0229_parts_flow.sql` |
+| `rfqs_bump_version` | `rfqs` | `bump_version` | `server/drizzle/0229_parts_flow.sql` |
+| `rfq_suppliers_bump_version` | `rfq_suppliers` | `bump_version` | `server/drizzle/0229_parts_flow.sql` |
+| `supplier_quotes_bump_version` | `supplier_quotes` | `bump_version` | `server/drizzle/0229_parts_flow.sql` |
+| `parts_line_prices_bump_version` | `parts_line_prices` | `bump_version` | `server/drizzle/0229_parts_flow.sql` |
+| `goods_receipts_bump_version` | `goods_receipts` | `bump_version` | `server/drizzle/0229_parts_flow.sql` |
+| `goods_receipt_lines_bump_version` | `goods_receipt_lines` | `bump_version` | `server/drizzle/0229_parts_flow.sql` |
+| `supplier_invoice_lines_no_change` | `supplier_invoice_lines` | `supplier_invoice_lines_append_only` | `server/drizzle/0229_parts_flow.sql` |
+| `supplier_invoice_lines_no_truncate` | `supplier_invoice_lines` | `supplier_invoice_lines_append_only` | `server/drizzle/0229_parts_flow.sql` |
+| `parts_customer_approvals_no_change` | `parts_customer_approvals` | `parts_customer_approvals_append_only` | `server/drizzle/0229_parts_flow.sql` |
+| `parts_customer_approvals_no_truncate` | `parts_customer_approvals` | `parts_customer_approvals_append_only` | `server/drizzle/0229_parts_flow.sql` |
+| `supplier_returns_bump_version` | `supplier_returns` | `bump_version` | `server/drizzle/0229_parts_flow.sql` |
+| `supplier_credit_notes_expected_bump_version` | `supplier_credit_notes_expected` | `bump_version` | `server/drizzle/0229_parts_flow.sql` |
+| `invoices_cleared_no_delete` | `invoices` | `invoices_cleared_no_delete` | `server/drizzle/0230_billing_core.sql` |
+| `invoice_lines_cleared_immutable` | `invoice_lines` | `invoice_lines_cleared_immutable` | `server/drizzle/0230_billing_core.sql` |
+| `payment_allocations_within_payment` | `payment_allocations` | `payment_allocations_within_payment` | `server/drizzle/0230_billing_core.sql` |
+| `payment_allocations_no_change` | `payment_allocations` | `payment_allocations_append_only` | `server/drizzle/0230_billing_core.sql` |
+| `payment_allocations_no_truncate` | `payment_allocations` | `payment_allocations_append_only` | `server/drizzle/0230_billing_core.sql` |
+| `invoice_disputes_bump_version` | `invoice_disputes` | `bump_version` | `server/drizzle/0230_billing_core.sql` |
+| `invoice_disputes_resolved_final` | `invoice_disputes` | `invoice_disputes_resolved_final` | `server/drizzle/0230_billing_core.sql` |
+| `short_pays_no_change` | `short_pays` | `short_pays_append_only` | `server/drizzle/0230_billing_core.sql` |
+| `short_pays_no_truncate` | `short_pays` | `short_pays_append_only` | `server/drizzle/0230_billing_core.sql` |
+| `fleet_service_requests_forward_only` | `fleet_service_requests` | `fleet_service_requests_forward_only` | `server/drizzle/0233_fleet_flow_check_in.sql` |
+| `fleet_service_requests_bump_version` | `fleet_service_requests` | `bump_version` | `server/drizzle/0233_fleet_flow_check_in.sql` |
+| `fleet_job_details_guard` | `fleet_job_details` | `fleet_job_details_guard` | `server/drizzle/0233_fleet_flow_check_in.sql` |
+| `fleet_job_details_bump_version` | `fleet_job_details` | `bump_version` | `server/drizzle/0233_fleet_flow_check_in.sql` |
+| `fleet_release_overrides_forward_only` | `fleet_release_overrides` | `fleet_release_overrides_forward_only` | `server/drizzle/0234_fleet_flow_release.sql` |
+| `fleet_release_overrides_bump_version` | `fleet_release_overrides` | `bump_version` | `server/drizzle/0234_fleet_flow_release.sql` |
+| `fleet_pickup_checks_no_change` | `fleet_pickup_checks` | `fleet_pickup_checks_append_only` | `server/drizzle/0234_fleet_flow_release.sql` |
+| `fleet_pickup_checks_no_truncate` | `fleet_pickup_checks` | `fleet_pickup_checks_append_only` | `server/drizzle/0234_fleet_flow_release.sql` |
+| `fleet_events_no_change` | `fleet_events` | `fleet_events_append_only` | `server/drizzle/0235_fleet_flow_events.sql` |
+| `fleet_events_no_truncate` | `fleet_events` | `fleet_events_append_only` | `server/drizzle/0235_fleet_flow_events.sql` |
+| `fleet_statements_no_change` | `fleet_statements` | `fleet_statements_append_only` | `server/drizzle/0236_fleet_flow_statements.sql` |
+| `fleet_statements_no_truncate` | `fleet_statements` | `fleet_statements_append_only` | `server/drizzle/0236_fleet_flow_statements.sql` |
+| `fleet_payment_notices_forward_only` | `fleet_payment_notices` | `fleet_payment_notices_forward_only` | `server/drizzle/0236_fleet_flow_statements.sql` |
+| `fleet_payment_notices_bump_version` | `fleet_payment_notices` | `bump_version` | `server/drizzle/0236_fleet_flow_statements.sql` |
+| `insurance_claims_submitted_fixed` | `insurance_claims` | `insurance_claims_submitted_fixed` | `server/drizzle/0237_insurance_flow.sql` |
+| `insurance_claim_decisions_no_change` | `insurance_claim_decisions` | `insurance_claim_decisions_append_only` | `server/drizzle/0237_insurance_flow.sql` |
+| `insurance_claim_decisions_no_truncate` | `insurance_claim_decisions` | `insurance_claim_decisions_append_only` | `server/drizzle/0237_insurance_flow.sql` |
+| `insurance_remittances_no_change` | `insurance_remittances` | `insurance_remittances_append_only` | `server/drizzle/0237_insurance_flow.sql` |
+| `insurance_remittances_no_truncate` | `insurance_remittances` | `insurance_remittances_append_only` | `server/drizzle/0237_insurance_flow.sql` |
 
 ## Sequence: a request that reads tenant data
 

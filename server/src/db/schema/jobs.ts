@@ -150,7 +150,7 @@ export const jobCards = pgTable(
      *  until then, and cleared by every stage move, so each stay is escalated
      *  at most once. Written by the stuck-job worker (`jobs/stuck-jobs.ts`). */
     stageEscalatedAt: timestamp('stage_escalated_at', { withTimezone: true }),
-    /* ── Job core C1 (`drizzle/0227`): who pays for this job ──────────────
+    /* ── Job core C1 (`drizzle/0228`): who pays for this job ──────────────
      * `retail` is the customer at the counter; `fleet` and `insurance` name
      * the partner who pays (a CHECK keeps the two in step). Set through
      * `PUT /jobs/:id/payer`. `awaitingFleetConfirmation` is true while a fleet
@@ -733,7 +733,7 @@ export const jobPartRequests = pgTable(
     issuedPartId: varchar('issued_part_id', { length: ULID_LENGTH }),
     issuedPartSku: varchar('issued_part_sku', { length: 64 }),
     movementId: varchar('movement_id', { length: ULID_LENGTH }),
-    /* ── C4 spare parts flow (`drizzle/0228`). Set exactly when the line
+    /* ── C4 spare parts flow (`drizzle/0229`). Set exactly when the line
      *  belongs to a `parts_requests` row; still no price column — the sale
      *  price and the pick live in `parts_line_prices`. ── */
     partsRequestId: varchar('parts_request_id', { length: ULID_LENGTH }),
@@ -744,7 +744,7 @@ export const jobPartRequests = pgTable(
     purchaseOrderLineId: varchar('purchase_order_line_id', { length: ULID_LENGTH }),
     issueSource: varchar('issue_source', { length: 24 }),
     issuedToTechnicianId: varchar('issued_to_technician_id', { length: ULID_LENGTH }),
-    /** The estimate line the approved part was written to (`drizzle/0230`):
+    /** The estimate line the approved part was written to (`drizzle/0231`):
      *  purchase and issue wait for that line's payer decision. */
     estimateLineId: varchar('estimate_line_id', { length: ULID_LENGTH }),
   },

@@ -1,6 +1,6 @@
 # MVP progress — multi-agent programme (started 20 Dec 2026)
 
-**Last reviewed:** 2026-12-28
+**Last reviewed:** 2026-12-30
 
 Lead's tracking file for the "finish the SALIS AUTO MVP" programme: 60 of 164 audit scenarios
 passing at the start, target all 164 passing on staging, each with a test. The owner alone
@@ -11,12 +11,12 @@ Base at start: `main` @ `3e1ae523` (PR #531). Main holds migration 0182.
 
 ## Lanes
 
-Status of main, #559 and the migration numbers as checked on 2026-12-28; other rows as of 26 Dec. Main is at `922d15777`
-(#679) and holds migrations up to 0220. "Green" means every check that ran on that head passed (optional sweeps skipped).
+Status of main, staging, #559 and the migration numbers as checked on 2026-12-30; other rows as of 26 Dec. Main is at `cc4cec2df`
+(#692) and holds migrations up to 0227. Staging runs main at `297f240fa` (#683), with migrations up to 0226. "Green" means every check that ran on that head passed (optional sweeps skipped).
 
 **Lanes 1 and 2 are merged, and so are #510 and #591 of lane 3, #509, #516, #517, #557, #582 and #588 of lane 4, #566 and #560 of lane 5a,
 lane 5b (#555, #556), #511 and #540 of lane 6, and #558 of lane 7.** Lane 3 (#559) is the only lane pull request still open.
-Merged from 24 to 28 Dec. Of the pull requests merged after #620, #622, #623, #654, #664 and everything from #667
+Merged from 24 to 30 Dec (UTC dates). Of the pull requests merged after #620, #622, #623, #654, #664 and everything from #667
 on are listed; 24 others from other sessions, up to #661, are not:
 
 | PR | What it did |
@@ -84,6 +84,23 @@ on are listed; 24 others from other sessions, up to #661, are not:
 | #677 | the Customers list against its design: BOARD-011 (other session, merged 28 Dec) |
 | #680 | the customer profile against its design, with staff notes and the customer's contact choices: BOARD-012. Brought migration 0220 (other session, merged 28 Dec) |
 | #679 | a workshop's only owner can post a payroll run they prepared, until another account that can post is active (merged 28 Dec) |
+| #681, #682 | the Vehicles list against its design: BOARD-013; plate search with a hyphen or Arabic digits, and cancelled jobs left out of a customer's visits (other session, merged 28 Dec) |
+| #651 | approval by SMS, part 3 of the audit closure: WF3, RA6, WF10, WF1, W1, W9. Nothing has been sent through a real Msegat account (other session, merged 28 Dec) |
+| #650 | customer list and plates, part 2: C2, RAC21, C6. Brought migration 0221 (other session, merged 29 Dec) |
+| #684 | this file (merged 29 Dec) |
+| #685, #687 | cancelled jobs left out of the profile's visit count and of a customer's last visit. #687 brought migration 0223 (other session, merged 29 Dec) |
+| #662 | card payment: a charge whose reply was lost can be sent again safely (other session, merged 29 Dec). Never run against Moyasar |
+| #653 | ZATCA setup, queue and warnings, part 7: S4, FI9, WF13. Brought migration 0222; nothing was sent to ZATCA (other session, merged 29 Dec) |
+| #688 | the vehicle profile: BOARD-014. Brought migration 0224 (other session, merged 29 Dec) |
+| #647 | bookings by day, and technicians see their own bookings: RD6. Brought migration 0225 (other session, merged 29 Dec) |
+| #686 | vehicle owners and links, part 9: C7, W11 (other session, merged 29 Dec) |
+| #689 | reviews, calls about low ratings and rating requests: BOARD-029. Brought migration 0226 (other session, merged 29 Dec) |
+| #683 | ZATCA company and rejected invoices, part 8: WF13 (other session, merged 29 Dec). The last one on staging |
+| #690 | a booking carries everything into the job card, part 10: WF2 (other session, merged 29 Dec). **Not on staging** |
+| #691 | the status shows the real stage, and every screen counts the same, part 11: W4, D2 (other session, merged 29 Dec). **Not on staging** |
+| #639 | a bay picker on every booking form (other session, merged 29 Dec). **Not on staging** |
+| #642 | one calendar helper, in the contract (other session, merged 29 Dec). **Not on staging** |
+| #692 | scheduled and automated campaigns: BOARD-030. Brought migration 0227 (other session, merged 30 Dec). **Not on staging** |
 
 #635 is not in this table because it was merged into the branch of #559 on 28 Dec, not into main. It reaches main only with #559.
 
@@ -116,7 +133,7 @@ requests and say in the pull request which audit ID it covers.
 | 6 | Small screens | #511 | | merged 23 Dec | none |
 | 6 | Bookings linked to bays, organization defaults, release plan (6.1.3, 6.1.4, 6.2.1, 6.2.2, 7.3.1) [RD6, FD3, S2] | #540 | | merged 25 Dec. G4 (remember me) merged by another session in #562 | 0196 on main |
 | 7 | ZATCA sandbox onboarding command (7.1.2, 7.1.3) | #558 | | merged 25 Dec. The code is done; it has not been run against ZATCA, and the real run is the owner's | none |
-| 8 | Live specs on staging | — | | waiting for the staging deploy of lane 1 (audit rows G2, G3) | none |
+| 8 | Live specs on staging | — | | staging has lane 1 since the deploys recorded under "Staging"; no run of the live specs is recorded here | none |
 | 9 | Final audit of all 164 scenarios | — | | last | none |
 | — | Re-label six hand-kept data files as authored | #539 | | merged 23 Dec | none |
 | — | Composite tenant keys, ADR-009 (other session) | #568, #570, #573, #578 | | merged 23 and 24 Dec | 0188 to 0191 on main |
@@ -138,20 +155,21 @@ requests and say in the pull request which audit ID it covers.
 
 **Two older permission faults are fixed on main by #586:** a role limit saved by someone who works in one branch now
 reaches staff in other branches, and removing every permission from a role in the bulk editor no longer puts the
-default back. Neither is on staging or production until main is deployed there.
+default back. Staging has both; production has them only once main is deployed there.
 
 **To check before the next production step**
 
 - The tenant keys added by migrations 0188 to 0191 are `NOT VALID`. They apply to new and changed rows; rows already in
   staging and production have not been checked for references that cross organisations. The owner has a read-only
   query for staging that covers 0188 to 0190; no result has been recorded. It does not cover 0191.
-- Staging could not be read from here: two GitHub secrets holding its database addresses are cut short (DEF-092),
-  and staging deploys stop when the server's host key is checked. Both need the owner.
+- Staging could not be read from here: two GitHub secrets holding its database addresses are cut short (DEF-092).
+  The owner has to enter them again. Deploys do not use them. Earlier versions of this file said that staging deploys stop
+  at the server's host key; that was out of date. The last such failure was on 15 Dec.
 - Existing ledger entries keep the dates they were posted with; #585 changes new ones only.
 - Since #588 a due date saved on an invoice is the one used in the books. Draft invoices that were already open for
   customers on a payment term will post with the due date they were saved with, so review them before the release.
 - Parts without a cost have not been counted on staging or production. The steps are under "Migration numbers".
-- Two backfills are waiting for a deploy of main and have not been run on staging or production. Run them in `server/`.
+- Two backfills have no recorded run on staging or production. The code for both is on staging. Run them in `server/`.
   Each lists what it would do and writes nothing until it is run again with `-- --apply`:
   - `npm run db:backfill-staff-employees` gives existing staff logins an employee record (#555). A record it creates has
     a salary of 0 until HR sets it, so a payroll run filled before then gives that person a zero line.
@@ -169,6 +187,7 @@ and the job passed on 25 Dec.
 
 The weekly staging backup drill has no successful run on record. The 25 Dec run failed because the database address in its
 GitHub secret is malformed, so no staging backup has been proved restorable. The owner has to enter that secret again.
+The workflow is switched off in GitHub, so it also has to be switched on again.
 
 ## Decisions recorded
 
@@ -237,10 +256,10 @@ Decided by the owner on 26 Dec 2026, for the launch on 22 Feb 2027:
 ## Migration numbers
 
 `check-migrations` compares each file's number with its journal position, so a branch can only
-be green in CI when its migration sits directly after main's last one. Main holds 0218 (#675), 0219 (#674) and 0220 (#680), so
-the next free number is **0221**. #639 already carries 0221. Five open pull requests carry a number that is taken: #559, #647,
-#653 and #666 carry 0218, #666 a 0219 as well, and #650 carries 0220. #650 and #666 hold the same customer-count migration
-under different numbers. Whichever merges next takes 0221; each of the others must merge main in and take the next free number. #559 waits for the part costs, so expect it to move again.
+be green in CI when its migration sits directly after main's last one. Main holds 0221 (#650), 0222 (#653), 0223 (#687),
+0224 (#688), 0225 (#647), 0226 (#689) and 0227 (#692), so the next free number is **0228**. Three open pull requests carry a
+number that is taken: #559 (0218), #666 (0218 and 0219) and #605. #666 holds the same customer-count migration that #650
+brought to main. Each must merge main in and take the next free number. #559 waits for the part costs, so expect it to move again.
 #605 still carries 0192, a number main has already used.
 
 The migration in #559 makes a part's cost required. It must not be applied to a real database until every
@@ -254,23 +273,24 @@ existing part has a cost. On each database, after a deploy of main that includes
 4. Run step 1 again until its total line reads 0 priced, 0 without a price and 0 failed. A number above 0 under
    "priced" in this run means costs were found but not written yet. Only at three zeros is #559 safe to merge.
 
-None of these steps has been run on staging or production yet.
+No run of these steps on staging or production has been recorded yet.
 
 ## Suggested merge order for the owner
 
-1. Done on 22 Dec: #491, #496, #494, #512, #493, #495 (lane 1) and #500. Next: deploy main to staging and production
+1. Done on 22 Dec: #491, #496, #494, #512, #493, #495 (lane 1) and #500. Main is on staging; production is still to do
    (audit rows G2, G3).
 2. Done on 24 Dec: #572, #510, #509, #516, #581, #580, #585, #517, #582, #589, #588, #586, #591.
 3. Done on 25 Dec: #555, #556, #557, #540, #558, #595, #596, #527, #560, #599, #600, #601.
 4. Done on 26 Dec: #602, #607, #608, #604, #609, #603, #611, #613, #614, #616, #342, #618, #619, #610, #615, #617, #597, #621,
    #598, #620.
 5. Merged on 28 Dec: #664, #667, #654, #670, #669, #671, #645, #675, #673, #676, #674, #672, #649, #678,
-   #677, #680, #679. #662 also changes the card payment
-   code and is still open; it conflicts with main since #674 and has to merge main in.
+   #677, #680, #679, #682, #681, #651. On 29 and 30 Dec: #650, #684, #685, #662, #653, #687, #688, #647, #686, #689, #683,
+   #690, #691, #639, #642, #692.
 6. Before deploying main to a database with real data, count the issued invoices that have no issue date. Since #615 they
    no longer appear in today's, this month's or any other dated revenue. Its description holds a read-only query for
-   this and asked for the result to be reviewed before merging; no result is recorded there.
-7. Deploy main to staging, run the two backfills, then price the parts there (steps above).
+   this and asked for the result to be reviewed before merging; no result is recorded there. The count was not made before the
+   staging deploys either.
+7. Main was deployed to staging on 29 Dec. Next, on staging: run the two backfills, then price the parts (steps above).
 8. Try a card payment and a refund on staging with a Moyasar test account, before any workshop turns card payment on.
 9. #559, only after the part costs are filled in on every real database.
 10. Lane 9 final audit.
@@ -365,7 +385,26 @@ After each merge every other open lane merges main in and re-runs its checks.
 37. From #649: should looking up reversed journal entries get a database index now, or wait until a ledger is large enough to
     notice? That pull request suggests adding it with the next change that carries a migration.
 
-## Staging results
+## Staging
 
-No staging run has been recorded in this file yet. #676 refers to a staging retest on 28 Dec; its own changes have not been run
-on staging.
+**Deploys.** "Deploy API" run by hand has succeeded every time since 24 Dec. The latest:
+
+| Date (UTC) | Commit | Result |
+|---|---|---|
+| 28 Dec, 15:47 | `cda8463be` | succeeded |
+| 29 Dec, 20:51 | `297f240fa` (#683), at the owner's request | succeeded ([run](https://github.com/tazamohd/SalisAuto-Unified/actions/runs/52611199957)). The database was backed up, migrations 0218 to 0226 were applied, the check between workshops read no other workshop's rows, and `/ready` and the sign-in check answered as expected from outside |
+
+Main has since gained #690, #691, #639, #642 and #692 (migration 0227). They are not on staging.
+
+The automatic deploy after a green CI on main is skipped every time. It runs only when the repository variable
+`STAGING_AUTO_DEPLOY` is `true`; the owner sets that in GitHub if it is wanted.
+
+**Still to do on staging**
+
+- the two backfills and the part costs (see "To check before the next production step" and "Migration numbers");
+- a look at the payroll message for a sole owner (#679) and the card payment setup screen (#674), in English and Arabic;
+- a card payment and a refund with a Moyasar test account;
+- the live specs of lane 8.
+
+**Results.** A successful deploy is not a test of the audit scenarios. No staging run of them has been recorded in this file.
+#676 refers to a staging retest on 28 Dec; its own changes are now on staging and have not been retested there.

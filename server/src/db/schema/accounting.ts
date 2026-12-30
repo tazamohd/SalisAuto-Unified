@@ -657,7 +657,7 @@ export const partners = pgTable(
     iban: varchar('iban', { length: 24 }),
     customerRank: integer('customer_rank').notNull().default(0),
     supplierRank: integer('supplier_rank').notNull().default(0),
-    /** Billing core (`drizzle/0229`): a payer on hold, and why. */
+    /** Billing core (`drizzle/0230`): a payer on hold, and why. */
     onHold: boolean('on_hold').notNull().default(false),
     onHoldReason: varchar('on_hold_reason', { length: 500 }),
   },

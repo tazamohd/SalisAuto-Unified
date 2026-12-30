@@ -97,7 +97,7 @@ export const insuranceClaims = pgTable(
     nextAction: varchar('next_action', { length: 240 }),
     nextUpdateDue: timestamp('next_update_due', { withTimezone: true }),
     closureNotes: text('closure_notes'),
-    /* ── Insurance payer flow C6 (`drizzle/0236`) ── */
+    /* ── Insurance payer flow C6 (`drizzle/0237`) ── */
     /** The insurer partner who pays and whose assessor decides. */
     payerPartnerId: varchar('payer_partner_id', { length: ULID_LENGTH }),
     najmNumber: varchar('najm_number', { length: 40 }),
@@ -123,7 +123,7 @@ export const insuranceClaims = pgTable(
     byPolicy: index('insurance_claims_policy_idx').on(t.orgId, t.policyId),
     byOrg: index('insurance_claims_org_idx').on(t.orgId, t.branchId, t.status),
     byIncident: index('insurance_claims_incident_idx').on(t.orgId, t.incidentId),
-    /* `drizzle/0236`: one live payer claim per job card. */
+    /* `drizzle/0237`: one live payer claim per job card. */
     payerClaimPerJob: uniqueIndex('insurance_claims_job_card_idx')
       .on(t.orgId, t.jobCardId)
       .where(sql`job_card_id IS NOT NULL AND payer_partner_id IS NOT NULL AND deleted_at IS NULL`),

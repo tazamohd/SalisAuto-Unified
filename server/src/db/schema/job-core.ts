@@ -5,14 +5,14 @@ import { estimates } from './estimates-approvals'
 import { jobCards } from './jobs'
 import { users } from './tenancy'
 
-/* ── Job core C1/C2 (`drizzle/0227`): estimate versions, payer decisions, QC
+/* ── Job core C1/C2 (`drizzle/0228`): estimate versions, payer decisions, QC
  *  rounds. ── */
 
-/** One version of an estimate (job core C1, `drizzle/0227`): v1 is the
+/** One version of an estimate (job core C1, `drizzle/0228`): v1 is the
  *  estimate as first sent, a later non-supplementary version is a revision
  *  that supersedes it, and a `supplementary` version is extra work found during
  *  repair — always a new payer decision, whatever the amount. `backfilled`
- *  marks the v1 rows 0227 wrote for estimates that predate job core.
+ *  marks the v1 rows 0228 wrote for estimates that predate job core.
  *  `estimates.version` is unrelated: it is the optimistic lock. */
 export const estimateVersions = pgTable(
   'estimate_versions',
@@ -47,7 +47,7 @@ export const estimateVersions = pgTable(
 )
 
 /** Who decided which lines of a version, when, and through which channel
- *  (job core C1, `drizzle/0227`; HANDOFF §4 rule 8). Append-only by trigger. */
+ *  (job core C1, `drizzle/0228`; HANDOFF §4 rule 8). Append-only by trigger. */
 export const estimateApprovals = pgTable(
   'estimate_approvals',
   {
@@ -74,7 +74,7 @@ export const estimateApprovals = pgTable(
   }),
 )
 
-/** One QC attempt on a job card (job core C2, `drizzle/0227`): six fixed
+/** One QC attempt on a job card (job core C2, `drizzle/0228`): six fixed
  *  items in `qc_round_items`; `passed` only at six out of six. */
 export const qcRounds = pgTable(
   'qc_rounds',

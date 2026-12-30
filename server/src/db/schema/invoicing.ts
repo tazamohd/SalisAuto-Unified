@@ -106,7 +106,7 @@ export const invoices = pgTable(
       country?: string
       additionalNumber?: string | null
     } | null>(),
-    /** Billing core (`drizzle/0229`): `b2b` (standard, cleared) · `b2c`
+    /** Billing core (`drizzle/0230`): `b2b` (standard, cleared) · `b2c`
      *  (simplified, reported). Null on a draft not yet given one; set when it
      *  is issued. A b2b invoice carries the buyer's VAT number (CHECKed). */
     invoiceKind: varchar('invoice_kind', { length: 3 }),

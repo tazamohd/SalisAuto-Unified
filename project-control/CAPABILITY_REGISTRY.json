@@ -50,8 +50,8 @@
     "capabilities": 18,
     "screensMapped": 490,
     "screensTotal": 490,
-    "endpointsMapped": 1784,
-    "endpointsTotal": 1784
+    "endpointsMapped": 1790,
+    "endpointsTotal": 1790
   },
   "capabilities": [
     {
@@ -1864,7 +1864,7 @@
       ],
       "objective": "OBJ-RETENTION",
       "objectiveName": "Retain customers",
-      "endpointCount": 117,
+      "endpointCount": 122,
       "endpoints": [
         "API-GET-CALL-CENTER-FOLLOW-UPS",
         "API-CALLLOGS-GET-LIST",
@@ -1881,6 +1881,11 @@
         "API-PATCH-CRM-AUTOMATION-RULES-ID",
         "API-POST-CRM-AUTOMATION-RULES-ID-RUN",
         "API-GET-CRM-AUTOMATION-RUNS",
+        "API-GET-CRM-CAMPAIGN-AUDIENCE",
+        "API-PUT-CRM-CAMPAIGN-AUTOMATIONS-KIND",
+        "API-GET-CRM-CAMPAIGN-OVERVIEW",
+        "API-POST-CRM-CAMPAIGN-SENDS",
+        "API-POST-CRM-CAMPAIGN-SENDS-ID-CANCEL",
         "API-CAMPAIGNS-GET-LIST",
         "API-CAMPAIGNS-POST-LIST",
         "API-CAMPAIGNS-DELETEID",
@@ -2859,7 +2864,7 @@
       "objective": "OBJ-CONTROL",
       "gate": "with no permission module of its own — the identity plane is pre-authorization, and its routes are gated by the caller holding their own session",
       "objectiveName": "Keep financial control auditable",
-      "endpointCount": 51,
+      "endpointCount": 52,
       "endpoints": [
         "API-GET-AUTH-2FA",
         "API-POST-AUTH-2FA-CONFIRM",
@@ -2909,6 +2914,7 @@
         "API-POST-AUTH-SSO-START",
         "API-POST-AUTH-SWITCH-ROLE",
         "API-POST-AUTH-VERIFY-OTP",
+        "API-POST-AUTH-VERIFY-OTP-ORGANIZATION",
         "API-POST-PUBLIC-CUSTOMERS-REGISTER",
         "API-POST-PUBLIC-CUSTOMERS-RESEND-OTP",
         "API-POST-PUBLIC-CUSTOMERS-VERIFY-OTP"

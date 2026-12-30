@@ -154,7 +154,7 @@ export const users = pgTable(
      *  everyone else, and null for an unlinked supplier, who then sees nothing. */
     supplierId: varchar('supplier_id', { length: ULID_LENGTH }),
     /** The payer partner (an insurer) this account decides for — the insurer
-     *  assessor's binding (`drizzle/0236`, `app_payer_partner()`). Null for
+     *  assessor's binding (`drizzle/0237`, `app_payer_partner()`). Null for
      *  everyone else. */
     payerPartnerId: varchar('payer_partner_id', { length: ULID_LENGTH }),
     passwordHash: text('password_hash'),

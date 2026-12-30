@@ -1,6 +1,6 @@
 # Security architecture
 
-**Status:** NORMATIVE · **Owner:** Security architect · **Scope:** CURRENT · **Last reviewed:** 2026-12-26 (the branch cash function of migration 0216, and customers' own records at every branch in 0217, only); in full 2026-12-03 against `origin/main` 4bb887113 (approval ceilings re-checked against `ROLE_META`; threat-model rows for references and transitions updated)
+**Status:** NORMATIVE · **Owner:** Security architect · **Scope:** CURRENT · **Last reviewed:** 2026-12-30 (the account-choice route in the public list only); 2026-12-26 (the branch cash function of migration 0216, and customers' own records at every branch in 0217, only); in full 2026-12-03 against `origin/main` 4bb887113 (approval ceilings re-checked against `ROLE_META`; threat-model rows for references and transitions updated)
 
 What protects this system today, which layer each control lives in, and what is not protected. Generated companions to this document — the [RBAC matrix](RBAC_MATRIX.md) and [tenant isolation](TENANT_ISOLATION.md) — carry the data; this one carries the reasoning.
 
@@ -111,7 +111,7 @@ The unauthenticated surface is short on purpose, and every addition to it is a s
 | Probes | `/health`, `/ready` | No tenant data |
 | Public lead capture | `POST /api/v1/public/leads` | Rate-limited write from the website |
 | Customer self-registration | `POST /api/v1/public/customers/register`, `/verify-otp`, `/resend-otp` | OTP-gated |
-| Authentication | `/api/v1/auth/login`, `/refresh`, `/register`, `/request-otp`, `/verify-otp`, `/forgot-password`, `/reset-password`, `/sso/start`, `/sso/callback`, `/social/:provider`, `/providers` | Pre-authorization by definition |
+| Authentication | `/api/v1/auth/login`, `/refresh`, `/register`, `/request-otp`, `/verify-otp`, `/verify-otp/organization`, `/forgot-password`, `/reset-password`, `/sso/start`, `/sso/callback`, `/social/:provider`, `/providers` | Pre-authorization by definition |
 
 Everything else requires a token. `/auth/me`, the session list and session revocation are authenticated, despite sitting in the auth router.
 

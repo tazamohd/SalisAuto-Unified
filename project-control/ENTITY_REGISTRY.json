@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-29",
+  "generatedAt": "2026-12-30",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -7,15 +7,15 @@
   ],
   "handEdit": "Never. Edit the source, then regenerate.",
   "totals": {
-    "entities": 334,
-    "tenantScoped": 323,
-    "branchScoped": 316,
-    "softDelete": 314,
-    "versioned": 316,
-    "audited": 312,
+    "entities": 336,
+    "tenantScoped": 325,
+    "branchScoped": 318,
+    "softDelete": 316,
+    "versioned": 318,
+    "audited": 314,
     "withMoneyColumns": 103,
-    "rlsEnabled": 332,
-    "columns": 6175
+    "rlsEnabled": 334,
+    "columns": 6210
   },
   "entities": [
     {
@@ -534,6 +534,8 @@
         "REL-LEADS-ORG-ID",
         "REL-OPPORTUNITIES-ORG-ID",
         "REL-CAMPAIGNS-ORG-ID",
+        "REL-CAMPAIGN-MESSAGES-ORG-ID",
+        "REL-CAMPAIGN-SETTINGS-ORG-ID",
         "REL-SEGMENTS-ORG-ID",
         "REL-CRM-TASKS-ORG-ID",
         "REL-PUBLIC-LEADS-ORG-ID",
@@ -2016,6 +2018,8 @@
         "REL-LEADS-BRANCH-ID",
         "REL-OPPORTUNITIES-BRANCH-ID",
         "REL-CAMPAIGNS-BRANCH-ID",
+        "REL-CAMPAIGN-MESSAGES-BRANCH-ID",
+        "REL-CAMPAIGN-SETTINGS-BRANCH-ID",
         "REL-SEGMENTS-BRANCH-ID",
         "REL-CRM-TASKS-BRANCH-ID",
         "REL-PUBLIC-LEADS-BRANCH-ID",
@@ -15396,6 +15400,7 @@
         "REL-LOAN-CONTRACTS-CUSTOMER-ID",
         "REL-CONTRACTS-CUSTOMER-ID",
         "REL-CUSTOMER-PART-WARRANTIES-CUSTOMER-ID",
+        "REL-CAMPAIGN-MESSAGES-CUSTOMER-ID",
         "REL-CUSTOMER-FEEDBACK-CUSTOMER-ID",
         "REL-CALL-LOGS-CUSTOMER-ID",
         "REL-MARKETING-CONSENT-RECORDS-CUSTOMER-ID",
@@ -15419,9 +15424,11 @@
       "tests": [
         "TS-APP-E2E-CRUD-FLOW-SPEC-TS",
         "TS-APP-E2E-CUSTOMERS-SPEC-TS",
+        "TS-APP-E2E-LIVE-CAMPAIGNS-SPEC-TS",
         "TS-APP-E2E-NAVIGATION-SPEC-TS",
         "TS-APP-E2E-QUADRANTS-CUSTOMERS-SPEC-TS",
         "TS-APP-E2E-RESPONSIVE-SPEC-TS",
+        "TS-APP-TESTS-COMPONENT-CAMPAIGNS-BOARD-CONSENT-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-CRM-CUSTOMERS-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-CRM-LEAD-FLEET-DETAIL-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-CUSTOMER-PROFILE-TEST-TSX",
@@ -15435,6 +15442,7 @@
         "TS-SERVER-TESTS-AI-SAFETY-EVALS-TEST-TS",
         "TS-SERVER-TESTS-AUTH-TEST-TS",
         "TS-SERVER-TESTS-BRANCH-STOCK-TEST-TS",
+        "TS-SERVER-TESTS-CAMPAIGN-SENDS-TEST-TS",
         "TS-SERVER-TESTS-CARD-PAYMENT-PER-WORKSHOP-TEST-TS",
         "TS-SERVER-TESTS-CUSTOMER-BOOKING-TEST-TS",
         "TS-SERVER-TESTS-CUSTOMER-PIN-PASSKEY-TEST-TS",
@@ -34803,6 +34811,7 @@
         "REL-APPOINTMENT-SERVICES-APPOINTMENT-ID",
         "REL-APPOINTMENT-SERIES-EXCEPTIONS-APPOINTMENT-ID",
         "REL-APPOINTMENT-REMINDERS-APPOINTMENT-ID",
+        "REL-CAMPAIGN-MESSAGES-APPOINTMENT-ID",
         "REL-CALL-LOGS-APPOINTMENT-ID"
       ],
       "rlsEnabled": true,
@@ -38939,7 +38948,7 @@
       "id": "ENT-ESTIMATE-VERSIONS",
       "property": "estimateVersions",
       "table": "estimate_versions",
-      "description": "One version of an estimate (job core C1, `drizzle/0227`): v1 is the estimate as first sent, a later non-supplementary version is a revision that supersedes it, and a `supplementary` version is extra work found during repair — always a new payer decision, whatever the amount. `backfilled` marks the v1 rows 0227 wrote for estimates that predate job core. `estimates.version` is unrelated: it is the optimistic lock.",
+      "description": "One version of an estimate (job core C1, `drizzle/0228`): v1 is the estimate as first sent, a later non-supplementary version is a revision that supersedes it, and a `supplementary` version is extra work found during repair — always a new payer decision, whatever the amount. `backfilled` marks the v1 rows 0228 wrote for estimates that predate job core. `estimates.version` is unrelated: it is the optimistic lock.",
       "columns": [
         {
           "property": "id",
@@ -39341,7 +39350,7 @@
       "id": "ENT-ESTIMATE-APPROVALS",
       "property": "estimateApprovals",
       "table": "estimate_approvals",
-      "description": "Who decided which lines of a version, when, and through which channel (job core C1, `drizzle/0227`; HANDOFF §4 rule 8). Append-only by trigger.",
+      "description": "Who decided which lines of a version, when, and through which channel (job core C1, `drizzle/0228`; HANDOFF §4 rule 8). Append-only by trigger.",
       "columns": [
         {
           "property": "id",
@@ -39670,7 +39679,7 @@
       "id": "ENT-QC-ROUNDS",
       "property": "qcRounds",
       "table": "qc_rounds",
-      "description": "One QC attempt on a job card (job core C2, `drizzle/0227`): six fixed items in `qc_round_items`; `passed` only at six out of six.",
+      "description": "One QC attempt on a job card (job core C2, `drizzle/0228`): six fixed items in `qc_round_items`; `passed` only at six out of six.",
       "columns": [
         {
           "property": "id",
@@ -85021,9 +85030,86 @@
           "references": null,
           "money": false,
           "presentational": false
+        },
+        {
+          "property": "audience",
+          "column": "audience",
+          "type": "jsonb",
+          "via": null,
+          "length": null,
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "message",
+          "column": "message",
+          "type": "text",
+          "via": null,
+          "length": null,
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "scheduledAt",
+          "column": "scheduled_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "failure",
+          "column": "failure",
+          "type": "varchar",
+          "via": null,
+          "length": "24",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
         }
       ],
-      "indexes": [],
+      "indexes": [
+        {
+          "name": "campaigns_org_id_key",
+          "unique": true,
+          "columns": [
+            "orgId",
+            "id"
+          ]
+        },
+        {
+          "name": "campaigns_scheduled_idx",
+          "unique": false,
+          "columns": [
+            "orgId",
+            "scheduledAt"
+          ]
+        }
+      ],
       "primaryKey": [
         "id"
       ],
@@ -85064,6 +85150,7 @@
         "REL-CAMPAIGNS-BRANCH-ID"
       ],
       "relationshipsIn": [
+        "REL-CAMPAIGN-MESSAGES-CAMPAIGN-ID",
         "REL-MESSAGE-DELIVERIES-CAMPAIGN-ID"
       ],
       "rlsEnabled": true,
@@ -85079,6 +85166,676 @@
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-03-TEST-TS",
         "TS-SERVER-TESTS-WHATSAPP-CODES-TWILIO-TEST-TS"
       ]
+    },
+    {
+      "id": "ENT-CAMPAIGN-MESSAGES",
+      "property": "campaignMessages",
+      "table": "campaign_messages",
+      "description": "One message of a campaign to one customer (0227): what lets a long send stop and go on without writing to anybody twice, and what a later booking is counted against. No number and no text are kept.",
+      "columns": [
+        {
+          "property": "id",
+          "column": "id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": true,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "orgId",
+          "column": "org_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": {
+            "table": "organizations",
+            "column": "id",
+            "onDelete": "restrict"
+          },
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "branchId",
+          "column": "branch_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "createdAt",
+          "column": "created_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "now()",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "updatedAt",
+          "column": "updated_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "now()",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "createdBy",
+          "column": "created_by",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "updatedBy",
+          "column": "updated_by",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "deletedAt",
+          "column": "deleted_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "version",
+          "column": "version",
+          "type": "integer",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "1",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "campaignId",
+          "column": "campaign_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "automation",
+          "column": "automation",
+          "type": "varchar",
+          "via": null,
+          "length": "24",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "customerId",
+          "column": "customer_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "appointmentId",
+          "column": "appointment_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "channel",
+          "column": "channel",
+          "type": "varchar",
+          "via": null,
+          "length": "16",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "status",
+          "column": "status",
+          "type": "varchar",
+          "via": null,
+          "length": "16",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "'waiting'",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "mock",
+          "column": "mock",
+          "type": "boolean",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "false",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "sentAt",
+          "column": "sent_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        }
+      ],
+      "indexes": [
+        {
+          "name": "campaign_messages_once_idx",
+          "unique": true,
+          "columns": [
+            "orgId",
+            "campaignId",
+            "customerId"
+          ]
+        },
+        {
+          "name": "campaign_messages_booking_idx",
+          "unique": true,
+          "columns": [
+            "orgId",
+            "appointmentId"
+          ]
+        },
+        {
+          "name": "campaign_messages_customer_idx",
+          "unique": false,
+          "columns": [
+            "orgId",
+            "customerId",
+            "sentAt"
+          ]
+        },
+        {
+          "name": "campaign_messages_waiting_idx",
+          "unique": false,
+          "columns": [
+            "orgId",
+            "id"
+          ]
+        }
+      ],
+      "primaryKey": [
+        "id"
+      ],
+      "foreignKeys": [
+        {
+          "column": "org_id",
+          "referencesProperty": "organizations",
+          "referencesColumn": "id",
+          "onDelete": "restrict",
+          "referencesTable": "organizations"
+        }
+      ],
+      "compositeForeignKeys": [
+        {
+          "name": "campaign_messages_campaign_fk",
+          "columns": [
+            "orgId",
+            "campaignId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "campaigns",
+              "column": "orgId"
+            },
+            {
+              "table": "campaigns",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "campaign_id"
+          ],
+          "referencesTable": "campaigns",
+          "referencesColumn": "id"
+        },
+        {
+          "name": "campaign_messages_customer_fk",
+          "columns": [
+            "orgId",
+            "customerId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "customers",
+              "column": "orgId"
+            },
+            {
+              "table": "customers",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "customer_id"
+          ],
+          "referencesTable": "customers",
+          "referencesColumn": "id"
+        },
+        {
+          "name": "campaign_messages_appointment_fk",
+          "columns": [
+            "orgId",
+            "appointmentId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "appointments",
+              "column": "orgId"
+            },
+            {
+              "table": "appointments",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "appointment_id"
+          ],
+          "referencesTable": "appointments",
+          "referencesColumn": "id"
+        }
+      ],
+      "tenantScoped": true,
+      "branchScoped": true,
+      "softDelete": true,
+      "versioned": true,
+      "audited": true,
+      "moneyColumns": [],
+      "presentationalColumns": [],
+      "missingUniversal": [],
+      "endpoints": [],
+      "collection": null,
+      "relationshipsOut": [
+        "REL-CAMPAIGN-MESSAGES-ORG-ID",
+        "REL-CAMPAIGN-MESSAGES-BRANCH-ID",
+        "REL-CAMPAIGN-MESSAGES-CAMPAIGN-ID",
+        "REL-CAMPAIGN-MESSAGES-CUSTOMER-ID",
+        "REL-CAMPAIGN-MESSAGES-APPOINTMENT-ID"
+      ],
+      "relationshipsIn": [],
+      "rlsEnabled": true,
+      "tests": []
+    },
+    {
+      "id": "ENT-CAMPAIGN-SETTINGS",
+      "property": "campaignSettings",
+      "table": "campaign_settings",
+      "description": "One row per organization (0227): the campaigns that send themselves, all off to begin with, and what the job needs to find its work. The only table the job may read across organizations.",
+      "columns": [
+        {
+          "property": "id",
+          "column": "id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": true,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "orgId",
+          "column": "org_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": {
+            "table": "organizations",
+            "column": "id",
+            "onDelete": "restrict"
+          },
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "branchId",
+          "column": "branch_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "createdAt",
+          "column": "created_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "now()",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "updatedAt",
+          "column": "updated_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "now()",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "createdBy",
+          "column": "created_by",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "updatedBy",
+          "column": "updated_by",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "deletedAt",
+          "column": "deleted_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "version",
+          "column": "version",
+          "type": "integer",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "1",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "serviceDueOn",
+          "column": "service_due_on",
+          "type": "boolean",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "false",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "bookingReminderOn",
+          "column": "booking_reminder_on",
+          "type": "boolean",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "false",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "winBackOn",
+          "column": "win_back_on",
+          "type": "boolean",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "false",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "lastDailyOn",
+          "column": "last_daily_on",
+          "type": "date",
+          "via": null,
+          "length": null,
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "nextSendAt",
+          "column": "next_send_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        }
+      ],
+      "indexes": [
+        {
+          "name": "campaign_settings_org_idx",
+          "unique": true,
+          "columns": [
+            "orgId"
+          ]
+        }
+      ],
+      "primaryKey": [
+        "id"
+      ],
+      "foreignKeys": [
+        {
+          "column": "org_id",
+          "referencesProperty": "organizations",
+          "referencesColumn": "id",
+          "onDelete": "restrict",
+          "referencesTable": "organizations"
+        }
+      ],
+      "compositeForeignKeys": [],
+      "tenantScoped": true,
+      "branchScoped": true,
+      "softDelete": true,
+      "versioned": true,
+      "audited": true,
+      "moneyColumns": [],
+      "presentationalColumns": [],
+      "missingUniversal": [],
+      "endpoints": [],
+      "collection": null,
+      "relationshipsOut": [
+        "REL-CAMPAIGN-SETTINGS-ORG-ID",
+        "REL-CAMPAIGN-SETTINGS-BRANCH-ID"
+      ],
+      "relationshipsIn": [],
+      "rlsEnabled": true,
+      "tests": []
     },
     {
       "id": "ENT-SEGMENTS",

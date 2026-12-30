@@ -27,16 +27,16 @@
 
 | Area | Derived from | Count |
 | --- | --- | --- |
-| Entity catalogue, data dictionary, ERDs | `server/src/db/schema/` | 334 tables |
-| Relationship catalogue | `server/src/db/schema/` | 1061 relationships |
-| API reference | the route files | 1784 endpoints |
+| Entity catalogue, data dictionary, ERDs | `server/src/db/schema/` | 336 tables |
+| Relationship catalogue | `server/src/db/schema/` | 1068 relationships |
+| API reference | the route files | 1790 endpoints |
 | RBAC matrix, roles, SOD, field redaction | `packages/contract/src/rbac.ts` | 731 cells |
-| Business rules | `packages/contract/src/rules/*.ts` | 280 rules |
+| Business rules | `packages/contract/src/rules/*.ts` | 296 rules |
 | State machines | `packages/contract/src/entities/*.ts` | 118 lifecycles |
-| Isolation and policies | `server/drizzle/*.sql` | 1363 policies |
-| Test catalogue | the spec files | 1515 suites |
+| Isolation and policies | `server/drizzle/*.sql` | 1372 policies |
+| Test catalogue | the spec files | 1519 suites |
 | Screen registry view | `project-control/MASTER_REGISTRY.json` | 490 screens |
-| Capability map, requirements, traceability | all of the above | 456 requirements |
+| Capability map, requirements, traceability | all of the above | 458 requirements |
 
 `node tools/docs/check.mjs` regenerates all of it and fails if the checked-in copy differs. A generated document cannot drift from the code without breaking the build.
 

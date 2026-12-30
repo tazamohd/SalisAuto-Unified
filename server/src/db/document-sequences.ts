@@ -174,7 +174,7 @@ export type SequencePrefix =
   /* Repair guides written in the workshop, RG-NNNN, never reset (0214). An
    * imported guide keeps the code it came with. */
   | 'RG'
-  /* ── C4 spare parts flow (drizzle/0228) ── PR-YYYY-NNNN parts requests,
+  /* ── C4 spare parts flow (drizzle/0229) ── PR-YYYY-NNNN parts requests,
    * RFQ-YYYY-NNNN requests for quotation, GRN-YYYY-NNNN goods receipts and
    * RTN-YYYY-NNNN supplier returns; yearly, allocated at creation. */
   | 'PR'

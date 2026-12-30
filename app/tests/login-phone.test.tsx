@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { screen } from '@testing-library/react'
+import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { Route, Routes, useLocation } from 'react-router'
 import { renderWithProviders } from './helpers/render'
@@ -370,3 +370,102 @@ function TicketProbe() {
   const state = useLocation().state as { mfaToken?: string } | null
   return <span data-testid="ticket">{state?.mfaToken}</span>
 }
+
+describe('Login — a number with accounts in more than one organization', () => {
+  const choice = {
+    orgChoiceRequired: true,
+    choiceToken: 'choice-ticket-handed-over-by-the-code-step',
+    organizations: [
+      { orgId: 'org-a', name: 'Alpha Workshop', nameAr: 'ورشة ألفا', role: 'owner' },
+      { orgId: 'org-b', name: 'Beta Workshop', nameAr: null, role: 'customer' },
+    ],
+  }
+
+  /** Answers the code with `choice` and the picked organization with `answer`. */
+  function answering(answer: () => Promise<Response>) {
+    const base = fetchMock.getMockImplementation()!
+    fetchMock.mockImplementation((url: unknown, init?: RequestInit) => {
+      if (String(url).endsWith('/auth/verify-otp')) return json(choice)
+      if (String(url).endsWith('/auth/verify-otp/organization')) return answer()
+      return base(url, init)
+    })
+  }
+
+  async function reachTheChoice() {
+    const user = userEvent.setup()
+    renderWithProviders(
+      <Routes>
+        <Route path="/login" element={<Login />} />
+        <Route path="/two-factor-verification" element={<TicketProbe />} />
+        <Route path="/dashboard" element={<h1>Dashboard landed</h1>} />
+      </Routes>,
+      { route: '/login' },
+    )
+    await user.click(screen.getByRole('tab', { name: 'Mobile number' }))
+    await user.type(screen.getByRole('textbox', { name: 'Mobile number' }), '055 123 4567')
+    await user.click(screen.getByRole('button', { name: 'Send code' }))
+    await user.type(await screen.findByLabelText('One-time code'), '482910')
+    await user.click(screen.getByRole('button', { name: 'Verify and sign in' }))
+    await screen.findByRole('heading', { name: 'Choose an account' })
+    return user
+  }
+
+  it('asks which one, with no session until it is answered', async () => {
+    answering(() => json(tokenResponse))
+    const user = await reachTheChoice()
+    const offered = within(screen.getByRole('list', { name: /more than one account/ }))
+    expect(offered.getAllByRole('button')).toHaveLength(2)
+    expect(screen.getByText(/more than one account/)).toHaveFocus()
+    expect(window.localStorage.getItem('salis-refresh')).toBeNull()
+    expect(requestCall('/auth/me')).toBeUndefined()
+
+    await user.click(screen.getByRole('button', { name: /Beta Workshop.*Customer/ }))
+    expect(await screen.findByRole('heading', { name: 'Dashboard landed' })).toBeInTheDocument()
+    const picked = requestCall('/auth/verify-otp/organization')
+    expect(JSON.parse((picked?.[1] as RequestInit).body as string)).toEqual({
+      choiceToken: choice.choiceToken,
+      orgId: 'org-b',
+    })
+  })
+
+  it('goes on to the authenticator when the picked account has one', async () => {
+    answering(() => json({ mfaRequired: true, mfaToken: 'second-ticket', methods: ['totp'] }))
+    const user = await reachTheChoice()
+    await user.click(screen.getByRole('button', { name: /Alpha Workshop/ }))
+    expect(await screen.findByTestId('ticket')).toHaveTextContent('second-ticket')
+  })
+
+  it('returns to the code step when the ticket is no longer good', async () => {
+    answering(() => json({ error: { code: 'unauthenticated', message: 'Expired.' } }, 401))
+    const user = await reachTheChoice()
+    await user.click(screen.getByRole('button', { name: /Alpha Workshop/ }))
+    expect(await screen.findByText('That sign-in has expired. Request a new code.')).toBeInTheDocument()
+    expect(screen.getByLabelText('One-time code')).toHaveValue('')
+    expect(screen.queryByText('Alpha Workshop')).toBeNull()
+  })
+
+  it('keeps the list when the server cannot be reached', async () => {
+    answering(() => Promise.reject(new TypeError('offline')))
+    const user = await reachTheChoice()
+    await user.click(screen.getByRole('button', { name: /Alpha Workshop/ }))
+    expect(await screen.findByText('The server could not be reached.')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /Beta Workshop/ })).toBeEnabled()
+  })
+
+  it('never adopts a choice it cannot read as a session', async () => {
+    const base = fetchMock.getMockImplementation()!
+    fetchMock.mockImplementation((url: unknown, init?: RequestInit) =>
+      String(url).endsWith('/auth/verify-otp') ? json({ orgChoiceRequired: true }) : base(url, init),
+    )
+    const user = userEvent.setup()
+    mount()
+    await user.click(screen.getByRole('tab', { name: 'Mobile number' }))
+    await user.type(screen.getByRole('textbox', { name: 'Mobile number' }), '055 123 4567')
+    await user.click(screen.getByRole('button', { name: 'Send code' }))
+    await user.type(await screen.findByLabelText('One-time code'), '482910')
+    await user.click(screen.getByRole('button', { name: 'Verify and sign in' }))
+    await vi.waitFor(() => expect(screen.getByRole('button', { name: 'Verify and sign in' })).toBeEnabled())
+    expect(screen.queryByText('Dashboard landed')).toBeNull()
+    expect(requestCall('/auth/me')).toBeUndefined()
+  })
+})

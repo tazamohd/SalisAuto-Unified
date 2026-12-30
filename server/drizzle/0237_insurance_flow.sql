@@ -1,4 +1,4 @@
--- 0236 — Insurance payer flow C6 (HANDOFF §6, screens I1–I4).
+-- 0237 — Insurance payer flow C6 (HANDOFF §6, screens I1–I4).
 --
 -- * users.payer_partner_id + app_payer_partner(): the insurer assessor's
 --   binding — the insurer partner this account decides for. Read from the
@@ -13,7 +13,7 @@
 -- * insurance_remittances: RMT-YYYY-NNNN, recorded as one billing payment.
 --   Append-only.
 --
--- New tables: RLS in the 0085/0086/0229 style; no self or external
+-- New tables: RLS in the 0085/0086/0230 style; no self or external
 -- principal reads them — the insurer portal resolves app_payer_partner()
 -- under the caller's context and reads on the server's behalf, filtered to
 -- that insurer.

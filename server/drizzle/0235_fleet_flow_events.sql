@@ -1,4 +1,4 @@
--- 0234 — Fleet payer flow C5: what the fleet was told.
+-- 0235 — Fleet payer flow C5: what the fleet was told.
 --
 -- * fleet_events: the "fleet notified" record — a walk-in waiting for the
 --   fleet's confirmation, a wrong pickup code, a release, a supplement

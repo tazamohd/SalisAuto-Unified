@@ -8,9 +8,9 @@
 
 # Entity catalogue
 
-**Status:** GENERATED · **Source of truth:** `server/src/db/schema/` · **Sources as of:** 2026-12-29
+**Status:** GENERATED · **Source of truth:** `server/src/db/schema/` · **Sources as of:** 2026-12-30
 
-334 tables. 323 are tenant-scoped (carry `org_id`) and 332 have row-level security enabled and forced.
+336 tables. 325 are tenant-scoped (carry `org_id`) and 334 have row-level security enabled and forced.
 
 ## Conventions the schema holds everywhere
 
@@ -247,7 +247,9 @@
 | ENT-TRAINING-SESSIONS | `training_sessions` | 17 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-LEADS | `leads` | 17 | yes | yes | yes | yes | yes | yes | 1 | 8 |
 | ENT-OPPORTUNITIES | `opportunities` | 16 | yes | yes | yes | yes | yes | yes | 1 | 8 |
-| ENT-CAMPAIGNS | `campaigns` | 22 | yes | yes | yes | yes | yes | yes | 2 | 8 |
+| ENT-CAMPAIGNS | `campaigns` | 26 | yes | yes | yes | yes | yes | yes | 2 | 8 |
+| ENT-CAMPAIGN-MESSAGES | `campaign_messages` | 17 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-CAMPAIGN-SETTINGS | `campaign_settings` | 14 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-SEGMENTS | `segments` | 15 | yes | yes | yes | yes | yes | yes | — | 3 |
 | ENT-CRM-TASKS | `crm_tasks` | 16 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-PUBLIC-LEADS | `public_leads` | 21 | yes | yes | yes | yes | yes | yes | — | 0 |

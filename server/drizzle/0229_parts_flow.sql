@@ -1,4 +1,4 @@
--- 0228 — Spare parts flow (C4, HANDOFF §7, screens P1–P3).
+-- 0229 — Spare parts flow (C4, HANDOFF §7, screens P1–P3).
 --
 -- A parts request (PR-YYYY-NNNN) for a job card groups its lines; each line is
 -- the existing `job_part_requests` row (GL-05), which gains the flow's state.
@@ -13,7 +13,7 @@
 -- supplier credit note. The 3-way match PO ↔ GRN ↔ invoice is computed by the
 -- service, not stored.
 --
--- Every new table: tenant columns, RLS in the 0085/0086/0227 style
+-- Every new table: tenant columns, RLS in the 0085/0086/0228 style
 -- (p_tenant, r_branch, r_self and r_external restrictive, initplan form).
 -- Supplier cost lives only in `supplier_quotes`, `purchase_order_lines`,
 -- `goods_receipt_lines` and `supplier_invoice_lines`; the customer-facing sale

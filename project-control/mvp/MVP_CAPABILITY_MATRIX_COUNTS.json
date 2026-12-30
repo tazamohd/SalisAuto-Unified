@@ -76,7 +76,7 @@
       "scope": "NOT_FROZEN",
       "screens": 25,
       "dataBacked": 25,
-      "endpoints": 117
+      "endpoints": 122
     },
     {
       "capability": "CAP-CRM",
@@ -164,7 +164,7 @@
       "scope": "MVP_REQUIRED",
       "screens": 30,
       "dataBacked": 14,
-      "endpoints": 51
+      "endpoints": 52
     },
     {
       "capability": "CAP-INVENTORY",
@@ -302,8 +302,8 @@
       "ok": true
     },
     "endpoints": {
-      "total": 1784,
-      "attributed": 1784,
+      "total": 1790,
+      "attributed": 1790,
       "ok": true
     },
     "surfaces": [

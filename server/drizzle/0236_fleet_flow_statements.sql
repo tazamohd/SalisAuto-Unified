@@ -1,4 +1,4 @@
--- 0235 — Fleet payer flow C5: statements and payment notices (F3, X1).
+-- 0236 — Fleet payer flow C5: statements and payment notices (F3, X1).
 --
 -- * fleet_statements: STM-YYYY-NNNN, one per fleet and month, the figures
 --   as issued (opening + invoiced − credit notes − payments). Append-only.

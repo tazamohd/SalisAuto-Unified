@@ -34,6 +34,7 @@ import {
   CR_NUMBER_TAKEN_MESSAGE,
   crNumber,
   authOtpVerification,
+  phoneSignInSelection,
   customerPinSignInBody,
   organizationKind,
   publicCustomerRegister,
@@ -92,6 +93,7 @@ const PUBLIC_AUTH_PATHS = [
   '/auth/reset-password',
   '/auth/request-otp',
   '/auth/verify-otp',
+  '/auth/verify-otp/organization',
   '/auth/2fa/enrol',
   '/auth/2fa/verify',
   '/auth/biometric/enrol',
@@ -576,9 +578,10 @@ export function registerAuthRoutes(app: FastifyInstance, deps: AuthRouteDeps): v
           { destination: body.destination, code: body.otp },
           signInFacts(request, reply, production),
         )
-        if ('mfaRequired' in result) {
+        if ('mfaRequired' in result || 'orgChoiceRequired' in result) {
           /* As on `/auth/login`: the code was right, the sign-in is not
-           * finished, and neither tokens nor a session cookie go out until `/auth/2fa/verify`. */
+           * finished, and neither tokens nor a session cookie go out until
+           * `/auth/2fa/verify` or `/auth/verify-otp/organization`. */
           return reply.code(200).send(result)
         }
         return sendTokens(request, reply, 200, result.tokens, result.user)
@@ -602,6 +605,17 @@ export function registerAuthRoutes(app: FastifyInstance, deps: AuthRouteDeps): v
     return reply.code(401).send({
       error: { code: 'unauthenticated', message, requestId: request.id },
     })
+  })
+
+  app.post('/auth/verify-otp/organization', veryStrictLimit, async (request, reply) => {
+    const body = parse(phoneSignInSelection, request.body)
+    try {
+      const result = await service.chooseOtpOrganization(body, signInFacts(request, reply, production))
+      if ('mfaRequired' in result) return reply.code(200).send(result)
+      return sendTokens(request, reply, 200, result.tokens, result.user)
+    } catch (error) {
+      return authFailureReply(reply, request, error)
+    }
   })
 
   /* ------------------------------------------- customer self-registration */

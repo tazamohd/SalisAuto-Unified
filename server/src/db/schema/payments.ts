@@ -30,7 +30,7 @@ export const payments = pgTable(
     reference: varchar('reference', { length: 64 }),
     amountHalalas: money('amount_halalas').notNull(),
     note: text('note'),
-    /** Who paid (`drizzle/0229`), for a payment that pays many invoices
+    /** Who paid (`drizzle/0230`), for a payment that pays many invoices
      *  through `payment_allocations`. Null for a counter payment. */
     partnerId: varchar('partner_id', { length: ULID_LENGTH }),
   },

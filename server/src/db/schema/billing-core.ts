@@ -2,7 +2,7 @@ import { index, pgTable, timestamp, uniqueIndex, varchar } from 'drizzle-orm/pg-
 import { ULID_LENGTH, money } from './_columns'
 import { tenant } from './_tenant'
 
-/* ── Billing core C3 (`drizzle/0229`): allocations, disputes, short pays. ── */
+/* ── Billing core C3 (`drizzle/0230`): allocations, disputes, short pays. ── */
 
 /** Payment → many invoices. Append-only; the database refuses an allocation
  *  past the payment's amount. Every single-invoice payment has one (`direct`). */

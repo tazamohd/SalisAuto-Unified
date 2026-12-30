@@ -37,7 +37,13 @@ const CHANNEL_ICON: Record<string, string> = {
  *  SMSCampaigns and WhatsAppCampaigns — same data, one channel each. */
 const SENDABLE_TYPES = new Set(['sms', 'whatsapp'])
 
-export function Campaigns({ channel }: { channel?: 'email' | 'sms' | 'whatsapp' }) {
+/** `/campaigns` itself is the ported board; the three channel pages keep the
+ *  table below. */
+export function Campaigns() {
+  return <CampaignsBoard />
+}
+
+function ChannelCampaigns({ channel }: { channel: 'email' | 'sms' | 'whatsapp' }) {
   const { t } = usePreferences()
   const { can } = useSession()
   const isMobile = useIsMobile()
@@ -49,7 +55,7 @@ export function Campaigns({ channel }: { channel?: 'email' | 'sms' | 'whatsapp' 
   const [sendTarget, setSendTarget] = useState<Campaign | null>(null)
 
   const campaigns = useMemo(
-    () => (channel ? all.filter((c) => c.type === channel) : all),
+    () => all.filter((c) => c.type === channel),
     [all, channel]
   )
 
@@ -109,31 +115,12 @@ export function Campaigns({ channel }: { channel?: 'email' | 'sms' | 'whatsapp' 
 
   if (isError) return <Card className="p-6"><ErrorState description={error?.message} onRetry={() => void refetch()} /></Card>
 
-  /* `/campaigns` itself is the ported board; the three channel wrappers keep
-   * the table below. */
-  if (!channel) {
-    return (
-      <CampaignsBoard
-        campaigns={campaigns}
-        loading={isLoading}
-        mayDispatch={mayDispatch}
-        sending={sendingId !== null}
-        onSend={(picked, options) => {
-          const row = campaigns.find((c) => c.name === picked.name)
-          if (row) void handleSend(row, options)
-        }}
-      />
-    )
-  }
-
   const title =
     channel === 'email'
       ? 'Email Marketing'
       : channel === 'sms'
         ? 'SMS Campaigns'
-        : channel === 'whatsapp'
-          ? 'WhatsApp Campaigns'
-          : 'Campaigns'
+        : 'WhatsApp Campaigns'
 
   const columns: Column<Campaign>[] = [
     {
@@ -309,15 +296,15 @@ export function Campaigns({ channel }: { channel?: 'email' | 'sms' | 'whatsapp' 
 
 export function EmailMarketing() {
   const isMobile = useIsMobile()
-  return <div className={isMobile ? 'flex flex-col gap-3' : undefined}><Campaigns channel="email" /></div>
+  return <div className={isMobile ? 'flex flex-col gap-3' : undefined}><ChannelCampaigns channel="email" /></div>
 }
 export function SMSCampaigns() {
   const isMobile = useIsMobile()
-  return <div className={isMobile ? 'flex flex-col gap-3' : undefined}><Campaigns channel="sms" /></div>
+  return <div className={isMobile ? 'flex flex-col gap-3' : undefined}><ChannelCampaigns channel="sms" /></div>
 }
 export function WhatsAppCampaigns() {
   const isMobile = useIsMobile()
-  return <div className={isMobile ? 'flex flex-col gap-3' : undefined}><Campaigns channel="whatsapp" /></div>
+  return <div className={isMobile ? 'flex flex-col gap-3' : undefined}><ChannelCampaigns channel="whatsapp" /></div>
 }
 
 // ── Segments ────────────────────────────────────────────────────────────────

@@ -1,4 +1,4 @@
--- 0232 — Fleet payer flow C5: service requests (F1) and check-in (G1).
+-- 0233 — Fleet payer flow C5: service requests (F1) and check-in (G1).
 --
 -- * fleet_service_requests: REQ-YYYY-NNNN, requested → checked_in |
 --   cancelled, forward only; cancelled only before check-in.
@@ -6,7 +6,7 @@
 --   odometer, fuel, drop-off driver, the six photos) and, for a walk-in, the
 --   fleet's answer (awaiting_fleet_confirmation → confirmed | declined).
 --
--- RLS in the 0085/0086/0229 style. Neither table is readable by a self or
+-- RLS in the 0085/0086/0230 style. Neither table is readable by a self or
 -- external principal: the portal resolves the caller's fleet through
 -- app_fleet() and reads them on the server's behalf, filtered to that fleet.
 

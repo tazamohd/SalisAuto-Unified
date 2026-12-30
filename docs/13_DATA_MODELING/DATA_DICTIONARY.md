@@ -8,9 +8,9 @@
 
 # Data dictionary
 
-**Status:** GENERATED · **Source of truth:** `server/src/db/schema/` · **Sources as of:** 2026-12-29
+**Status:** GENERATED · **Source of truth:** `server/src/db/schema/` · **Sources as of:** 2026-12-30
 
-Every column of every table, 6175 in total.
+Every column of every table, 6210 in total.
 
 ## `organizations`
 
@@ -3196,7 +3196,7 @@ Video Estimates — a walkthrough clip on an estimate. The bytes live in the A1 
 
 ## `estimate_versions`
 
-One version of an estimate (job core C1, `drizzle/0227`): v1 is the estimate as first sent, a later non-supplementary version is a revision that supersedes it, and a `supplementary` version is extra work found during repair — always a new payer decision, whatever the amount. `backfilled` marks the v1 rows 0227 wrote for estimates that predate job core. `estimates.version` is unrelated: it is the optimistic lock.
+One version of an estimate (job core C1, `drizzle/0228`): v1 is the estimate as first sent, a later non-supplementary version is a revision that supersedes it, and a `supplementary` version is extra work found during repair — always a new payer decision, whatever the amount. `backfilled` marks the v1 rows 0228 wrote for estimates that predate job core. `estimates.version` is unrelated: it is the optimistic lock.
 
 | Column | Type | Null | Key | Default | Notes |
 | --- | --- | --- | --- | --- | --- |
@@ -3228,7 +3228,7 @@ One version of an estimate (job core C1, `drizzle/0227`): v1 is the estimate as 
 
 ## `estimate_approvals`
 
-Who decided which lines of a version, when, and through which channel (job core C1, `drizzle/0227`; HANDOFF §4 rule 8). Append-only by trigger.
+Who decided which lines of a version, when, and through which channel (job core C1, `drizzle/0228`; HANDOFF §4 rule 8). Append-only by trigger.
 
 | Column | Type | Null | Key | Default | Notes |
 | --- | --- | --- | --- | --- | --- |
@@ -3254,7 +3254,7 @@ Who decided which lines of a version, when, and through which channel (job core 
 
 ## `qc_rounds`
 
-One QC attempt on a job card (job core C2, `drizzle/0227`): six fixed items in `qc_round_items`; `passed` only at six out of six.
+One QC attempt on a job card (job core C2, `drizzle/0228`): six fixed items in `qc_round_items`; `passed` only at six out of six.
 
 | Column | Type | Null | Key | Default | Notes |
 | --- | --- | --- | --- | --- | --- |
@@ -6859,6 +6859,71 @@ A dated sitting of a course. `branch_id` is the course's branch, NULL for an org
 | `spent_halalas` | bigint | NOT NULL | — | 0 | money — integer halalas |
 | `last_dispatched_at` | timestamptz | nullable | — | — | — |
 | `last_dispatch_mock` | boolean | nullable | — | — | — |
+| `audience` | jsonb | nullable | — | — | — |
+| `message` | text | nullable | — | — | — |
+| `scheduled_at` | timestamptz | nullable | — | — | — |
+| `failure` | varchar(24) | nullable | — | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `campaigns_org_id_key` | yes | orgId, id |
+| `campaigns_scheduled_idx` | no | orgId, scheduledAt |
+
+## `campaign_messages`
+
+One message of a campaign to one customer (0227): what lets a long send stop and go on without writing to anybody twice, and what a later booking is counted against. No number and no text are kept.
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `campaign_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `automation` | varchar(24) | nullable | — | — | — |
+| `customer_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
+| `appointment_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `channel` | varchar(16) | NOT NULL | — | — | — |
+| `status` | varchar(16) | NOT NULL | — | 'waiting' | — |
+| `mock` | boolean | NOT NULL | — | false | — |
+| `sent_at` | timestamptz | nullable | — | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `campaign_messages_once_idx` | yes | orgId, campaignId, customerId |
+| `campaign_messages_booking_idx` | yes | orgId, appointmentId |
+| `campaign_messages_customer_idx` | no | orgId, customerId, sentAt |
+| `campaign_messages_waiting_idx` | no | orgId, id |
+
+## `campaign_settings`
+
+One row per organization (0227): the campaigns that send themselves, all off to begin with, and what the job needs to find its work. The only table the job may read across organizations.
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `service_due_on` | boolean | NOT NULL | — | false | — |
+| `booking_reminder_on` | boolean | NOT NULL | — | false | — |
+| `win_back_on` | boolean | NOT NULL | — | false | — |
+| `last_daily_on` | date | nullable | — | — | — |
+| `next_send_at` | timestamptz | nullable | — | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `campaign_settings_org_idx` | yes | orgId |
 
 ## `segments`
 

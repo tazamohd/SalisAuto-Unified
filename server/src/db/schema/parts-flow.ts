@@ -3,7 +3,7 @@ import { boolean, index, integer, jsonb, pgTable, text, timestamp, uniqueIndex, 
 import { ULID_LENGTH, money } from './_columns'
 import { tenant } from './_tenant'
 
-/* ── C4: spare parts flow (`drizzle/0228`, HANDOFF §7, P1–P3). ── */
+/* ── C4: spare parts flow (`drizzle/0229`, HANDOFF §7, P1–P3). ── */
 
 /** A parts request (PR-YYYY-NNNN) for one job card; its lines are
  *  `job_part_requests` rows. Sent means priced at sale prices, valid to the end
@@ -24,7 +24,7 @@ export const partsRequests = pgTable(
     sentBy: varchar('sent_by', { length: ULID_LENGTH }),
     priceValidUntil: timestamp('price_valid_until', { withTimezone: true }),
     keepOldParts: boolean('keep_old_parts').notNull().default(false),
-    /** Parts for rework (`drizzle/0230`): never billed, no supplement. */
+    /** Parts for rework (`drizzle/0231`): never billed, no supplement. */
     rework: boolean('rework').notNull().default(false),
     decidedAt: timestamp('decided_at', { withTimezone: true }),
     decidedBy: varchar('decided_by', { length: ULID_LENGTH }),

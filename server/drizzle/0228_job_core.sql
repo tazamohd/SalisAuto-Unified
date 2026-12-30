@@ -1,4 +1,4 @@
--- 0227 · Job core (C1/C2): the payer on a job card, estimate versions and
+-- 0228 · Job core (C1/C2): the payer on a job card, estimate versions and
 -- supplements, the payer's decision on every line, approvals recorded against
 -- the named user, and QC rounds of exactly six fixed items.
 -- HANDOFF §4 (shared rules) and §8 (shared data model); PLAN §2.

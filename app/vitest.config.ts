@@ -50,6 +50,7 @@ export default defineConfig({
       ),
       // The Saudi plate rule alone, mirroring vite.config.ts.
       '@contract/rules/reviews': fileURLToPath(new URL('../packages/contract/src/rules/reviews', import.meta.url)),
+      '@contract/rules/campaigns': fileURLToPath(new URL('../packages/contract/src/rules/campaigns', import.meta.url)),
       '@contract/rules/plates': fileURLToPath(
         new URL('../packages/contract/src/rules/plates', import.meta.url),
       ),
