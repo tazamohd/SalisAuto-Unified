@@ -12,7 +12,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-12-30
 
-1496 spec files containing 14275 test cases.
+1496 spec files containing 14276 test cases.
 
 ## What this document claims, and what it does not
 
@@ -22,7 +22,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
-| UNIT_OR_API | 1084 | 10497 | Handler behaviour, repository seam, presentation |
+| UNIT_OR_API | 1084 | 10498 | Handler behaviour, repository seam, presentation |
 | E2E | 173 | 1012 | Whole journeys through the browser, including content assertions |
 | FINANCIAL_INTEGRITY | 96 | 1031 | Money arithmetic, VAT, invoice and payment consistency |
 | CONTRACT | 73 | 804 | The shared rule functions both sides depend on |
@@ -36,7 +36,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | Surface | Suites | Cases |
 | --- | --- | --- |
 | server | 511 | 6451 |
-| app | 736 | 6226 |
+| app | 736 | 6227 |
 | browser | 192 | 1144 |
 
 ## Suites
@@ -795,7 +795,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/native-ci-build.test.tsx` | UNIT_OR_API | 4 | — |
 | `app/tests/native-deep-link.test.ts` | UNIT_OR_API | 13 | — |
 | `app/tests/native-pages.test.tsx` | UNIT_OR_API | 9 | — |
-| `app/tests/new-customer.test.tsx` | UNIT_OR_API | 20 | frontdesk, technician |
+| `app/tests/new-customer.test.tsx` | UNIT_OR_API | 21 | frontdesk, technician |
 | `app/tests/onboarding-save.test.tsx` | UNIT_OR_API | 6 | owner |
 | `app/tests/org-decisions-boolean.test.tsx` | UNIT_OR_API | 1 | owner |
 | `app/tests/org-decisions-payment-term.test.tsx` | FINANCIAL_INTEGRITY | 1 | owner |

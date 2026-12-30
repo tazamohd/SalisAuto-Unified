@@ -106,9 +106,12 @@ const JobCardForm = lazy(async () => ({ default: (await import('@/screens/worksh
 const companyVat = partnerUpdate.pick({ vatNumber: true })
 
 /** The typed make and model with the year, as the one line the boards show,
- *  and its parts when the typing names a maker the catalogue knows. */
+ *  and its parts when the typing names a maker the catalogue knows. A lone number
+ *  after the maker that differs from the year given is the model («BMW 2002»). */
 export function vehicleNaming(typed: string, year: string) {
-  const parts = parseVehicleLabel(typed)
+  const read = parseVehicleLabel(typed)
+  const numberIsModel = !!read.brand && !read.series && !read.model && !!read.year && !!year && Number(year) !== read.year
+  const parts = numberIsModel ? { ...read, model: String(read.year), year: null } : read
   const chosen = year ? Number(year) : parts.year
   const makeModel = composeVehicleLabel({ ...parts, year: chosen }) || typed.trim()
   if (!parts.brand || parts.model.length > 60) return { makeModel, ...(chosen ? { vehicleYear: chosen } : {}) }

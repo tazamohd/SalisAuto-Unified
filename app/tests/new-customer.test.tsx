@@ -318,6 +318,14 @@ describe('what the board asks of the new customer page', () => {
     expect(vehicleNaming('هيونداي توسان', '')).toEqual({ makeModel: 'هيونداي توسان' })
   })
 
+  it('keeps a model whose name is a number', () => {
+    const peugeot = { vehicleBrand: 'Peugeot', vehicleSeries: '2008', vehicleModel: null }
+    expect(vehicleNaming('Peugeot 2008', '2024')).toEqual({ ...peugeot, makeModel: 'Peugeot 2008 2024', vehicleYear: 2024 })
+    expect(vehicleNaming('Peugeot 2008 2024', '')).toEqual({ ...peugeot, makeModel: 'Peugeot 2008 2024', vehicleYear: 2024 })
+    expect(vehicleNaming('Peugeot 2008', '')).toEqual({ ...peugeot, makeModel: 'Peugeot 2008' })
+    expect(vehicleNaming('BMW 2002', '1974')).toMatchObject({ makeModel: 'BMW 2002 1974', vehicleModel: '2002', vehicleYear: 1974 })
+  })
+
   it('keeps a company’s VAT number on its accounting record', async () => {
     person()
     expect(screen.queryByLabelText(/Company VAT number/)).toBeNull()

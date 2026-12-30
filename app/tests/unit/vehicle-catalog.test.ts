@@ -77,6 +77,8 @@ describe('the one-line label and its parts', () => {
 
   it('keeps everything it does not recognise, so nothing the advisor wrote is lost', () => {
     expect(parseVehicleLabel('Something Old 1999')).toEqual({ brand: '', series: '', model: 'Something Old', year: 1999 })
+    expect(parseVehicleLabel('Peugeot 2008')).toEqual({ brand: 'Peugeot', series: '2008', model: '', year: null })
+    expect(parseVehicleLabel('Peugeot 2008 2021')).toEqual({ brand: 'Peugeot', series: '2008', model: '', year: 2021 })
     expect(parseVehicleLabel('')).toEqual({ brand: '', series: '', model: '', year: null })
     expect(parseVehicleLabel('Toyota')).toEqual({ brand: 'Toyota', series: '', model: '', year: null })
   })

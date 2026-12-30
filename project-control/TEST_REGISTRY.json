@@ -12,14 +12,14 @@
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
     "suites": 1496,
-    "cases": 14275,
+    "cases": 14276,
     "byKind": {
       "INVENTORY_INTEGRITY": 516,
       "ACCESSIBILITY": 22,
       "E2E": 1012,
       "FINANCIAL_INTEGRITY": 1031,
       "SECURITY": 366,
-      "UNIT_OR_API": 10497,
+      "UNIT_OR_API": 10498,
       "DATA_FIDELITY": 27,
       "CONTRACT": 804
     }
@@ -25544,6 +25544,7 @@
         "stops before saving anything when the car is already on file, by plate or by VIN",
         "files the car under its brand, series and year, the year read from the VIN",
         "leaves the parts out for a maker the catalogue does not know",
+        "keeps a model whose name is a number",
         "keeps a company’s VAT number on its accounting record",
         "saves the car all the same when the VAT number is refused, and says so",
         "says a number the server refuses belongs to a customer elsewhere",
@@ -25551,7 +25552,7 @@
         "says why a plate with a letter no plate carries is refused",
         "takes a foreign plate whole as Other plate, and sends the choice"
       ],
-      "caseCount": 20,
+      "caseCount": 21,
       "touches": [
         {
           "method": null,
