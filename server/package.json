@@ -31,6 +31,7 @@
     "ops:alert-drill": "tsx scripts/alert-drill.ts",
     "rbac-lab": "tsx scripts/rbac-lab.ts",
     "uat:tenant": "tsx scripts/uat-tenant.ts",
+    "accounts:create": "tsx scripts/create-account.ts",
     "ops:load-test": "tsx scripts/load-test.ts",
     "test": "vitest run",
     "test:watch": "vitest",
