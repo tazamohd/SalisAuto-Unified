@@ -2,7 +2,9 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { RepositoryError } from '@/data/repository'
+import { useState } from 'react'
 import { EstimateDetail } from '@/screens/workshop/EstimateDetail'
+import { useEstimateFleetSection } from '@/screens/workshop/EstimateFleetDecision'
 import { renderWithProviders } from '../helpers/render'
 
 /** What the fleet said about an estimate, on the staff's estimate page. */
@@ -121,6 +123,30 @@ describe('EstimateDetail — the fleet’s decision', () => {
     expect(await screen.findByText('Could not read what the fleet decided.')).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Retry' }))
     expect(await screen.findByText('Is it OEM?')).toBeInTheDocument()
+  })
+
+  it('reads again when the estimate moves on, so the page stops waiting for the fleet', async () => {
+    const user = userEvent.setup()
+    h.read.mockResolvedValueOnce(decisions({ needsDecision: true }))
+    h.read.mockResolvedValue(decisions())
+    function Probe() {
+      const [status, setStatus] = useState<string | undefined>(undefined)
+      const section = useEstimateFleetSection('id-1', status, status ? 34_500 : undefined)
+      return (
+        <>
+          <button onClick={() => setStatus(status ? 'approved' : 'sent')}>next</button>
+          {section ? <>{section.children}</> : null}
+        </>
+      )
+    }
+    renderWithProviders(<Probe />, { role: 'owner' })
+    const waiting = 'Waiting for the fleet manager to decide in the fleet portal.'
+    expect(await screen.findByText(waiting)).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'next' }))
+    expect(h.read).toHaveBeenCalledTimes(1)
+    await user.click(screen.getByRole('button', { name: 'next' }))
+    await waitFor(() => expect(screen.queryByText(waiting)).not.toBeInTheDocument())
+    expect(h.read).toHaveBeenCalledTimes(2)
   })
 
   it('never asks on a customer’s behalf', async () => {

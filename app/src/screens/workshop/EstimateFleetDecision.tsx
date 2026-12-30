@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type { DetailSection } from '@/components/shell/DetailPage'
 import { Button } from '@/components/ui/Button'
@@ -35,11 +35,23 @@ const KIND: Record<EstimateFleetDecision['decision'], { label: string; tone: Sta
  *  workshop's own action on this page. */
 export function useEstimateFleetSection(
   estimateId: string | undefined,
+  status: string | undefined,
   totalHalalas: number | null | undefined,
 ): DetailSection | null {
   const { role } = useSession()
   const { t } = usePreferences()
+  const client = useQueryClient()
   const key = ['estimate-fleet', estimateId]
+  /* Whether the fleet still has to decide follows the estimate's status and
+   * total, which this page's own actions change. */
+  const state = status === undefined ? null : `${status}:${totalHalalas}`
+  const lastState = useRef(state)
+  useEffect(() => {
+    const before = lastState.current
+    lastState.current = state
+    if (before === null || state === null || before === state) return
+    void client.invalidateQueries({ queryKey: ['estimate-fleet', estimateId] })
+  }, [client, estimateId, state])
   const query = useQuery<EstimateFleetDecisions, RepositoryError>({
     queryKey: key,
     queryFn: () => fleetPortalApi!.estimateDecisions(estimateId as string),

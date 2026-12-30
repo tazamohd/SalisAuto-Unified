@@ -51843,6 +51843,7 @@
         "fleet-portal.FleetPortalDecisionKind",
         "fleet-portal.FleetPortalGroupVisit",
         "fleet-portal.FleetPortalOverview",
+        "fleet-portal.FleetPortalQuestion",
         "fleet-portal.FleetPortalStatement",
         "fleet-portal.FleetPortalWorkshopVehicle",
         "fleet-portal.fleetBudgetOf",

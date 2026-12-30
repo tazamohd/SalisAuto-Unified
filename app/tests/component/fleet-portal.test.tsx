@@ -76,6 +76,7 @@ const overview = (over: Record<string, unknown> = {}) => ({
     overBudget: false,
   },
   awaiting: [estimate],
+  answers: [],
   inWorkshop: [car()],
   statement: noInvoices,
   groupVisits: [],
@@ -112,6 +113,19 @@ describe('FleetPortal', () => {
     expect(screen.getByText('JED 5512')).toBeInTheDocument()
     expect(screen.getByText('13,305.50 SAR')).toBeInTheDocument()
     expect(screen.getByText('16,694.50 SAR')).toBeInTheDocument()
+  })
+
+  it('keeps an answer readable after the estimate stopped waiting for the fleet', async () => {
+    const answer = {
+      id: 'Q9', question: 'Is it OEM?', askedAt: '2026-11-01T08:00:00Z', answer: 'Yes, OEM.', answeredAt: '2026-11-02T08:00:00Z',
+      estimateId: 'EST9', code: 'EST-0099', vehicleLabel: 'Kia Cerato', plate: 'RUH 9999',
+    }
+    live.api = { fleetOverview: vi.fn(async () => overview({ awaiting: [], answers: [answer] })) }
+    await renderPortal()
+    const list = await screen.findByRole('list', { name: 'The workshop answered' })
+    expect(list).toHaveTextContent('Is it OEM?')
+    expect(list).toHaveTextContent('Yes, OEM.')
+    expect(list).toHaveTextContent('Kia Cerato · RUH 9999 · EST-0099')
   })
 
   /* The server's line total is not 3 × 135.00 here on purpose: a browser that

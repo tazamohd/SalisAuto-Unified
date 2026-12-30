@@ -115,31 +115,39 @@ function Photo({ id, alt }: { id: string; alt: string }) {
   )
 }
 
-function Questions({ questions }: { questions: FleetPortalQuestion[] }) {
+function QuestionItem({ question: q, about }: { question: FleetPortalQuestion; about?: ReactNode }) {
   const { t } = usePreferences()
   const dates = useDateFormat()
+  return (
+    <li className="flex flex-col gap-1.5 rounded-lg border border-border bg-inset p-3 text-sm">
+      {about ? <span className="text-xs text-muted">{about}</span> : null}
+      <span className="whitespace-pre-wrap break-words text-heading"><bdi>{q.question}</bdi></span>
+      {q.answer !== null ? (
+        <span className="flex flex-col gap-0.5 border-0 border-s-2 border-solid border-salis-blue ps-3">
+          <span className="text-xs font-semibold text-blue-ink">
+            {t('The workshop answered')}
+            {q.answeredAt ? ` · ${dates.dateTime(q.answeredAt)}` : ''}
+          </span>
+          <span className="whitespace-pre-wrap break-words text-heading"><bdi>{q.answer}</bdi></span>
+        </span>
+      ) : (
+        <span className="text-xs text-muted">
+          {t('Waiting for the workshop to answer')} · {dates.dateTime(q.askedAt)}
+        </span>
+      )}
+    </li>
+  )
+}
+
+function Questions({ questions }: { questions: FleetPortalQuestion[] }) {
+  const { t } = usePreferences()
   if (questions.length === 0) return null
   return (
     <section className="flex flex-col gap-2">
       <h4 className="m-0 text-[13px] font-bold text-heading">{t('Your questions')}</h4>
       <ul className="m-0 flex list-none flex-col gap-2 p-0">
         {questions.map((q) => (
-          <li key={q.id} className="flex flex-col gap-1.5 rounded-lg border border-border bg-inset p-3 text-sm">
-            <span className="whitespace-pre-wrap break-words text-heading"><bdi>{q.question}</bdi></span>
-            {q.answer !== null ? (
-              <span className="flex flex-col gap-0.5 border-0 border-s-2 border-solid border-salis-blue ps-3">
-                <span className="text-xs font-semibold text-blue-ink">
-                  {t('The workshop answered')}
-                  {q.answeredAt ? ` · ${dates.dateTime(q.answeredAt)}` : ''}
-                </span>
-                <span className="whitespace-pre-wrap break-words text-heading"><bdi>{q.answer}</bdi></span>
-              </span>
-            ) : (
-              <span className="text-xs text-muted">
-                {t('Waiting for the workshop to answer')} · {dates.dateTime(q.askedAt)}
-              </span>
-            )}
-          </li>
+          <QuestionItem key={q.id} question={q} />
         ))}
       </ul>
     </section>
@@ -590,6 +598,28 @@ export function FleetPortal() {
       )}
     </section>
   )
+  /* A decision kept on the page already shows the answers it was sent with. */
+  const read = new Set(estimates.flatMap((e) => e.questions.filter((q) => q.answer !== null).map((q) => q.id)))
+  const late = data.answers.filter((a) => !read.has(a.id))
+  const answers = late.length ? (
+    <Card key="answers" className="flex min-w-0 flex-col gap-3 p-5">
+      <h2 id="fleet-answers" className="m-0 text-base font-bold text-heading">{t('The workshop answered')}</h2>
+      <ul className="m-0 flex list-none flex-col gap-2 p-0" aria-labelledby="fleet-answers">
+        {late.map((a) => (
+          <QuestionItem
+            key={a.id}
+            question={a}
+            about={
+              <>
+                {a.vehicleLabel}
+                {a.plate ? <> · <Plate plate={a.plate} /></> : null} · <span dir="ltr" className="font-mono">{a.code}</span>
+              </>
+            }
+          />
+        ))}
+      </ul>
+    </Card>
+  ) : null
   const workshop = (
     <Card key="workshop" className="min-w-0 px-5 pb-3 pt-4">
       <h2 id="fleet-workshop" className="m-0 flex flex-wrap items-baseline gap-2 text-base font-bold text-heading">
@@ -615,11 +645,12 @@ export function FleetPortal() {
   const greeting = firstName ? `${t(greetingBeforeName(new Date()))} ${firstName}` : undefined
   return frame(
     isMobile ? (
-      <div className={split}>{[awaiting, budget, workshop, invoices]}</div>
+      <div className={split}>{[awaiting, answers, budget, workshop, invoices]}</div>
     ) : (
       <div className={split}>
         <div className={main}>
           {awaiting}
+          {answers}
           {workshop}
         </div>
         <div className={aside}>

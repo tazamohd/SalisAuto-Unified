@@ -44,6 +44,7 @@ const overview = {
       photoIds: [],
     },
   ],
+  answers: [],
   inWorkshop: [],
   statement: { totalHalalas: 0, overdueHalalas: 0, overdueDays: 0, invoices: [] },
   groupVisits: [],

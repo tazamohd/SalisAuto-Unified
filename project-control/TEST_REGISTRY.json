@@ -12,14 +12,14 @@
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
     "suites": 1501,
-    "cases": 14336,
+    "cases": 14339,
     "byKind": {
       "INVENTORY_INTEGRITY": 516,
       "ACCESSIBILITY": 22,
       "E2E": 1013,
       "FINANCIAL_INTEGRITY": 1031,
       "SECURITY": 366,
-      "UNIT_OR_API": 10557,
+      "UNIT_OR_API": 10560,
       "DATA_FIDELITY": 27,
       "CONTRACT": 804
     }
@@ -14550,9 +14550,10 @@
         "says when the total is no longer the one the fleet approved",
         "draws nothing for a customer in no fleet",
         "tells a failed read, with a retry",
+        "reads again when the estimate moves on, so the page stops waiting for the fleet",
         "never asks on a customer’s behalf"
       ],
-      "caseCount": 6,
+      "caseCount": 7,
       "touches": [
         {
           "method": null,
@@ -14925,6 +14926,7 @@
       "cases": [
         "fixture build: keeps the board’s regions, each saying it is not available, and draws none of its figures",
         "shows the server’s estimate, vehicles and budget as sent",
+        "keeps an answer readable after the estimate stopped waiting for the fleet",
         "shows each line’s total as the server sent it, never one the browser multiplied",
         "shows the inspection photos, four first, and the rest on request",
         "shows the questions already asked, with the workshop’s answer or that it is awaited",
@@ -14941,7 +14943,7 @@
         "keeps the card to say what was sent once the server stops listing it",
         "will not send a question that asks nothing, and sends the text when it does"
       ],
-      "caseCount": 17,
+      "caseCount": 18,
       "touches": [],
       "touchesRoles": [
         "customer"
@@ -49392,10 +49394,11 @@
         "answers once; the manager reads it and gets a notice",
         "withholds the amount from a technician, who may not see estimate prices",
         "tells the branch about an approval once, and a replay tells nobody",
+        "keeps the answer readable after the decision, for that fleet only and for 30 days",
         "says nothing of a fleet for a customer who has none",
         "refuses, in the database, an answer on a decision or a half-written one"
       ],
-      "caseCount": 16,
+      "caseCount": 17,
       "touches": [
         {
           "method": "GET",

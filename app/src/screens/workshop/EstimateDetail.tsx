@@ -107,7 +107,7 @@ export function EstimateDetail() {
     retry: false,
   })
 
-  const fleetSection = useEstimateFleetSection(ref, estimate?.totalHalalas)
+  const fleetSection = useEstimateFleetSection(ref, estimate?.status, estimate?.totalHalalas)
 
   /* The audit trail — who raised the estimate versus who approved it, and the
    * server-computed segregation-of-duties conflicts (F-004 / F-029). Live only:

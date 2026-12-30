@@ -144,6 +144,32 @@ export function listDecisionsOn(tx: Tx, fleetId: string, estimateIds: string[]):
     .orderBy(asc(fleetEstimateDecisions.decidedAt), asc(fleetEstimateDecisions.id))
 }
 
+/** The workshop's answers of the last 30 days, newest first, on estimates other
+ *  than these. */
+export function listRecentAnswers(tx: Tx, fleetId: string, exceptEstimateIds: string[]) {
+  return tx
+    .select({
+      question: fleetEstimateDecisions,
+      code: estimates.code,
+      vehicleLabel: estimates.vehicleLabel,
+      plate: vehicles.plate,
+    })
+    .from(fleetEstimateDecisions)
+    .innerJoin(estimates, eq(estimates.id, fleetEstimateDecisions.estimateId))
+    .leftJoin(vehicles, eq(vehicles.id, estimates.vehicleId))
+    .where(
+      and(
+        eq(fleetEstimateDecisions.fleetId, fleetId),
+        eq(fleetEstimateDecisions.decision, 'question'),
+        sql`${fleetEstimateDecisions.answeredAt} >= now() - interval '30 days'`,
+        isNull(fleetEstimateDecisions.deletedAt),
+        isNull(estimates.deletedAt),
+        exceptEstimateIds.length ? notInArray(fleetEstimateDecisions.estimateId, exceptEstimateIds) : undefined,
+      ),
+    )
+    .orderBy(desc(fleetEstimateDecisions.answeredAt), desc(fleetEstimateDecisions.id))
+}
+
 /** The final decisions on estimates of these job cards, oldest first. */
 export function listFinalDecisionsForJobs(tx: Tx, fleetId: string, jobCardIds: string[]) {
   return tx

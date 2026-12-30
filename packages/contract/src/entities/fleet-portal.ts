@@ -60,6 +60,15 @@ export interface FleetPortalQuestion {
   answeredAt: string | null
 }
 
+/** An answer to read on an estimate that no longer waits for the fleet: it was
+ *  decided, or the workshop moved it on, before the workshop answered. */
+export interface FleetPortalLateAnswer extends FleetPortalQuestion {
+  estimateId: string
+  code: string
+  vehicleLabel: string
+  plate: string | null
+}
+
 export interface FleetPortalAwaitingEstimate {
   estimateId: string
   code: string
@@ -197,6 +206,8 @@ export interface FleetPortalOverview {
   fleet: { id: string; name: string; autoApprovalLimitHalalas: number | null }
   budget: FleetPortalBudget
   awaiting: FleetPortalAwaitingEstimate[]
+  /** Answers of the last 30 days on estimates outside `awaiting`, newest first. */
+  answers: FleetPortalLateAnswer[]
   inWorkshop: FleetPortalWorkshopVehicle[]
   statement: FleetPortalStatement
   groupVisits: FleetPortalGroupVisit[]

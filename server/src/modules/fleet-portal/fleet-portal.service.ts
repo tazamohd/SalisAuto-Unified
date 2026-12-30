@@ -134,6 +134,9 @@ export async function overview(tx: Tx): Promise<FleetPortalOverview> {
     fleet: { id: fleet.id, name: fleet.name, autoApprovalLimitHalalas: fleet.autoApprovalLimitHalalas },
     budget: await budgetFor(tx, fleet),
     awaiting,
+    answers: (await repo.listRecentAnswers(tx, fleet.id, open.map(({ estimate }) => estimate.id))).map(
+      ({ question, ...about }) => ({ ...questionOf(question), estimateId: question.estimateId, ...about }),
+    ),
     inWorkshop: await carsInWorkshop(tx, fleet, open.map(({ estimate }) => estimate), awaiting),
     statement: await statementFor(tx, fleet, today),
     groupVisits: groupVisitsOf(await repo.listComingBookings(tx, fleet.id, today)),

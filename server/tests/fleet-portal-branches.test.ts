@@ -371,7 +371,8 @@ describe('a question and its answer', () => {
     const again = await call('POST', answerUrl(questionId), await staffThere(), { answer: 'No' })
     expect(again.statusCode).toBe(409)
 
-    const { awaiting } = await overviewOf(waleed)
+    const { awaiting, answers } = await overviewOf(waleed)
+    expect(answers).toEqual([])
     expect(awaiting[0]).toMatchObject({ openQuestions: 0, questions: [{ question: 'Is it the original part?', answer: 'Yes, the original part.' }] })
     expect((await carOf(driverThere.job_cards)).state).toBe('awaiting_approval')
 
@@ -404,6 +405,28 @@ describe('a question and its answer', () => {
     await plane((tx) => tx.update(jobHolds).set({ releasedAt: new Date() } as never).where(eq(jobHolds.id, driverThere.job_holds)))
     await plane((tx) => tx.update(jobCards).set({ stage: 'repair' }).where(eq(jobCards.id, driverThere.job_cards)))
     expect((await carOf(driverThere.job_cards)).state).toBe('approved_in_repair')
+  })
+
+  it('keeps the answer readable after the decision, for that fleet only and for 30 days', async () => {
+    const overview = await overviewOf(waleed)
+    expect(overview.awaiting.some((e) => e.estimateId === driverThere.estimates)).toBe(false)
+    expect(overview.answers).toEqual([
+      expect.objectContaining({
+        id: questionId,
+        estimateId: driverThere.estimates,
+        code: 'DR-EST',
+        question: 'Is it the original part?',
+        answer: 'Yes, the original part.',
+      }),
+    ])
+    const set = (at: ReturnType<typeof sql>) =>
+      plane((tx) => tx.execute(sql`update fleet_estimate_decisions set answered_at = ${at} where id = ${questionId}`))
+    await set(sql`now() - interval '31 days'`)
+    expect((await overviewOf(waleed)).answers).toEqual([])
+    await set(sql`now()`)
+    await plane((tx) => tx.execute(sql`update fleet_estimate_decisions set fleet_id = ${rivalFleet} where id = ${questionId}`))
+    expect((await overviewOf(waleed)).answers).toEqual([])
+    await plane((tx) => tx.execute(sql`update fleet_estimate_decisions set fleet_id = ${fleet} where id = ${questionId}`))
   })
 
   it('says nothing of a fleet for a customer who has none', async () => {
