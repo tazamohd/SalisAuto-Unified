@@ -453,11 +453,28 @@ Evidence (2026-12-30, A015, closed 2026-12-30):
 - Dependencies: SET-001; SET-002; SET-004; REM-T00; SET-006; SET-007; SET-010; FIX-014; BOARD-076; BOARD-077; FIX-005; REM-T04; REM-T05; REM-T13; REM-T14
 - Source: DESIGN; OLD-TASKS BOARD-048
 
-Candidate: `Customers` (create form). Identity: identity unresolved. Historical report: Not assessed in this review.
+Candidate: `Customers` (create form). Identity: `NewCustomer` at `/customers/new` (confirmed from the design file its header names). Historical report: Not assessed in this review.
 
 Acceptance: Apply the shared board acceptance checklist below. Confirm identity before implementation; inspect existing work and implement only remaining gaps. Close all applicable required follow-ups or link approved deviations.
 
 - [ ] Evidence and closure disposition recorded.
+
+Evidence (2026-12-30, A015):
+
+- **What was missing and now works.** A company's VAT number is asked for and kept on its accounting record, where new invoices take it from. «Check in now» opens the new job card form with the customer and the car already chosen. The customer found under a number is shown with their cars and how often they came. The model year is asked for (filled in from the VIN) and the car is filed under its brand, series and year.
+- **Caught before anything is saved.** A plate or VIN already on file is named with a link to that car, so a refused car no longer leaves a customer behind without one. The mobile number is compared as a number, however it was spaced or in whichever digits it was typed; it used to be searched by its last four digits. When the number belongs to a customer this member of staff cannot see, the page says so.
+- **Found on the way.** Correcting a car's make and model through the edit form left its old brand, series and year behind. The server now forgets them.
+- **Tests.** `app/tests/new-customer.test.tsx` (20), `app/e2e/quadrants/NewCustomer.spec.ts` (36 across the four theme and language combinations), `app/e2e/live/new-customer.spec.ts` on a real server as the front desk, with accessibility checks, and `server/tests/vehicle-owners.test.ts`.
+- **No migration, no new route, no new dependency.** No government or outside service is called; the VIN is read offline.
+
+**Differences from the design, to accept.**
+
+- «Different person» asks for that person's own mobile number. The design would save two customers with one number, but a number is unique in a workshop: sign-in, calls and messages find the customer by it.
+- The VIN stays optional, and the make and model are always shown. The design makes decoding the VIN a condition of saving.
+- The model and the engine are not read from the VIN. Each maker codes them privately, so the panel shows the maker, the country and the year, and the model is typed.
+- The company VAT number is optional. If it is refused the customer and the car are still saved, and the page says where to add it.
+- The plate also takes foreign, diplomatic, temporary and custom plates.
+- Visits are left out for staff who may not see every job card.
 
 ### BOARD-056
 
