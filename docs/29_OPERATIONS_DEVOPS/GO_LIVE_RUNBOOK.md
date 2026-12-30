@@ -260,7 +260,22 @@ Run from a shell on the API host, with the production environment loaded from th
     - (a) if the receiving organization's id is already known (pre-created during the rehearsal and kept), set it and boot; or
     - (b) boot once with a provisional 26-character id. Register the platform operator's own organization through `POST /api/v1/auth/register` (the same path as the app's sign-up screen). Read its id, set `PUBLIC_LEAD_ORG_ID` to it, and restart.
 
-    Under (b), public lead submissions fail between the first boot and the restart (`env.ts`: a lead written to a missing org is a foreign-key failure). Keep the public lead form unannounced until the restart.
+    - (c) run the operator script directly against the database — it does not need a running API:
+
+        ```bash
+        cd /srv/salis/server
+        SALIS_ACCOUNT_PASSWORD='<strong password>' \
+          DATABASE_ADMIN_URL="$DATABASE_ADMIN_URL" \
+          npm run accounts:create -- owner \
+            --name 'Platform Operator' \
+            --email operator@example.com \
+            --organization 'SALIS Workshop' \
+            --kind garage
+        ```
+
+        The script prints the organization id. Set `PUBLIC_LEAD_ORG_ID` to it and start the API. Staff accounts can be added with the `staff` sub-command of the same script.
+
+    Under (b) or (c), public lead submissions fail between the first boot and the restart (`env.ts`: a lead written to a missing org is a foreign-key failure). Keep the public lead form unannounced until the restart.
 13. Readiness:
 
     ```bash
