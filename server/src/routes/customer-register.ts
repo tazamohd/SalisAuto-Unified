@@ -14,6 +14,9 @@
  *  marketing: any member of staff who may open the profile reads both, and
  *  nothing here changes either. It is for staff, so a portal login is refused.
  *
+ *  A technician reads only the customers of the jobs assigned to them, as on
+ *  `GET /customers`: anyone else's profile is not found.
+ *
  *  The customer row itself goes through `presentRow`, the collection's own
  *  presenter and redaction, so contact details are hidden here from exactly
  *  the roles they are hidden from on `GET /customers`.
@@ -72,7 +75,7 @@ export function registerCustomerRegisterRoutes(app: FastifyInstance, deps: Custo
 
     const def = collectionByKey('customers')!
     return withTenant(deps.db, principal, async (tx) => {
-      const found = await customerRegister.listPage(tx, parsed.data, sightOf(principal))
+      const found = await customerRegister.listPage(tx, principal, parsed.data, sightOf(principal))
       notePlatformRead(request, def.entity, found.rows.map((item) => item.row))
       return {
         page: found.page,
@@ -110,7 +113,7 @@ export function registerCustomerRegisterRoutes(app: FastifyInstance, deps: Custo
       const crossed = await withTenant(deps.db, principal, (tx) => reminders.sweepDue(tx, principal))
       await reminders.fileDueNotifications(deps.notifier, crossed)
     }
-    const found = await withTenant(deps.db, principal, (tx) => customerRegister.profile(tx, id, sight))
+    const found = await withTenant(deps.db, principal, (tx) => customerRegister.profile(tx, principal, id, sight))
     notePlatformRead(request, 'customer', [found.customer])
     const { configured, mock } = messagingState(deps.config, deps.messaging)
     return { ...found.profile, messaging: { configured, mock } }

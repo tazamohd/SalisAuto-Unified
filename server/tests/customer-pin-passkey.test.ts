@@ -19,6 +19,8 @@
  *    - Sign-up: `/public/customers/verify-otp` may set the PIN and open the
  *      session in the same answer; without those flags it answers as before.
  *    - The repair gate passes with a `pin` and a `passkey` signature.
+ *    - An erased account opens by none of them: not the PIN, not a texted code,
+ *      and a session token already held stops working.
  *    - Staff use neither: `/sign-with-pin` and `/passkey-sign` are 403 to them.
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
@@ -32,6 +34,7 @@ import { issueChallenge, memoryTransport, type MemoryTransport } from '../src/au
 import { loadAuthConfig } from '../src/auth/config'
 import { withAuthPlane } from '../src/auth/context'
 import { withTenant } from '../src/db/tenant'
+import { portalLoginEraser } from '../src/retention/erasers'
 import { stageGateFacts } from '../src/modules/stage-gates/stage-gates.service'
 import { resetDatabase, SEED } from './harness'
 import {
@@ -918,5 +921,37 @@ describe('the credential-change code', () => {
     })
     expect(verify.statusCode).toBe(400)
     expect((verify.json() as { error: { message: string } }).error.message).toMatch(/no verified sign-in phone/)
+  })
+})
+
+/* Last: it erases Ahmed's account. */
+describe('an erased customer account', () => {
+  it('can no longer be signed in to with the PIN, a texted code or a token already held', async () => {
+    const bearer = await ahmedToken()
+    const { challengeId, code } = await pinCode(bearer)
+    const set = await call('PUT', '/auth/customer/pin', bearer, { pin: PIN, challengeId, code })
+    expect(set.statusCode, set.body).toBe(200)
+    const device = (set.json() as { deviceToken: string }).deviceToken
+    const withPin = () => call('POST', '/auth/customer/pin/sign-in', undefined, { deviceToken: device, pin: PIN })
+    const before = await withPin()
+    expect(before.statusCode, before.body).toBe(200)
+    const held = (before.json() as { accessToken: string }).accessToken
+    expect((await call('GET', '/auth/me', held)).statusCode).toBe(200)
+    const phone = await freshPhone()
+
+    await asOrg(handle, SEED.orgId, async (tx) => {
+      const plan = await portalLoginEraser.plan(tx, { subjectIds: [ahmed.customerId] })
+      expect(plan.sourceIds).toContain(ahmed.userId)
+      await portalLoginEraser.apply(tx, plan, 'anonymise', { kind: 'erasure_request', requestId: '01JEPINERASEREQUEST0000001' })
+    })
+
+    for (const answer of [await withPin(), await call('GET', '/auth/me', held)]) {
+      expect([401, 403], answer.body).toContain(answer.statusCode)
+      expect(answer.json()).not.toHaveProperty('accessToken')
+    }
+    const asked = await call('POST', '/auth/request-otp', undefined, { channel: 'sms', destination: phone, purpose: 'login' })
+    expect(asked.statusCode, 'asking says nothing about the account').toBe(202)
+    const texted = await call('POST', '/auth/verify-otp', undefined, { destination: phone, otp: codes.codeFor(phone) ?? '000000', purpose: 'login' })
+    expect(texted.statusCode, texted.body).toBe(401)
   })
 })

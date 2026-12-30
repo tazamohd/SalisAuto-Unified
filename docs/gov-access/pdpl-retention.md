@@ -210,7 +210,16 @@ erasure request, and for how long?*
 
 Four judgements in there are open rather than settled:
 
-**a. Live sessions are revoked; push tokens cannot be.** Clearing a password
+**a. Live sessions are revoked; push tokens cannot be.** A password is one way
+into the portal of several. A code texted to `users.phone` signs in without it,
+and so do a PIN on a trusted device and a passkey, whose rows are their owner's
+alone under row-level security and out of the engine's reach. So `portal_login`
+clears the phone too and gives the account an end date of now, which is checked
+wherever a session is opened or renewed and on every request. Accounts erased
+before this rule were brought under it by `drizzle/0228`. The class also ends a
+login for age alone, when a tenant sets a period for it; that customer is still
+on file, and staff give them a new login by granting portal access again.
+Clearing a password
 does not sign anyone out — `auth/service.ts`'s refresh path checks the account's
 status and the session row, never the hash — so `portal_login` stamps
 `user_sessions.revoked_at` and clears the `user_agent` and `ip` with it.

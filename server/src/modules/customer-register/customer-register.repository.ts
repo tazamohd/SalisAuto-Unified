@@ -2,7 +2,8 @@
  *  its figures.
  *
  *  Each function takes the caller's `tx` (opened by `withTenant()`), so every
- *  row is one the caller's row-level security admits. A related table is asked
+ *  row is one the caller's row-level security admits. A technician is narrowed
+ *  further, to the customers of their own jobs. A related table is asked
  *  once for the whole set (`id in (select …)`), never once per customer.
  */
 import { and, desc, eq, ilike, inArray, isNull, ne, notInArray, or, sql, type SQL } from 'drizzle-orm'
@@ -27,9 +28,10 @@ import {
   users,
   vehicles,
 } from '../../db/schema'
-import type { Tx } from '../../db/tenant'
+import type { Principal, Tx } from '../../db/tenant'
 import { listRows, type ListResult } from '../../query'
 import { collectionByKey } from '../../registry'
+import { assignedCustomers, assignedVehicles, onAssignedVehicles } from '../collections/own-scope.repository'
 
 async function rows<T>(tx: Tx, query: SQL): Promise<T[]> {
   return (await tx.execute(query)) as unknown as T[]
@@ -47,11 +49,18 @@ export const REMINDER_DUE = sql`r.deleted_at is null and (
   r.status = 'due'
   or (r.status = 'pending' and (r.due_date <= (now() at time zone 'utc')::date or r.due_km <= v.mileage_km)))`
 
-const dueCustomers = sql`
+/** `and …` on an aliased vehicle, keeping the cars the caller may see: an
+ *  assigned customer's other cars are no job of theirs. */
+const andTheirCar = (tx: Tx, principal: Principal): SQL => {
+  const mine = onAssignedVehicles(tx, principal, sql`v.id`)
+  return mine ? sql`and ${mine}` : sql``
+}
+
+const dueCustomers = (tx: Tx, principal: Principal) => sql`
   select v.customer_id
     from ${serviceReminders} r
     join ${vehicles} v on v.id = r.vehicle_id and v.deleted_at is null
-   where v.customer_id is not null and ${REMINDER_DUE}`
+   where v.customer_id is not null and ${REMINDER_DUE} ${andTheirCar(tx, principal)}`
 
 const owingCustomers = sql`
   select i.customer_id
@@ -62,13 +71,13 @@ const owingCustomers = sql`
 
 /* ──────────────────────────────────────────────────────────────── the page */
 
-function viewCondition(view: CustomerRegisterView): SQL | undefined {
+function viewCondition(tx: Tx, principal: Principal, view: CustomerRegisterView): SQL | undefined {
   switch (view) {
     case 'individual':
     case 'fleet':
       return eq(customers.type, view)
     case 'due':
-      return sql`${customers.id} in (${dueCustomers})`
+      return sql`${customers.id} in (${dueCustomers(tx, principal)})`
     case 'balance':
       return sql`${customers.id} in (${owingCustomers})`
     default:
@@ -78,7 +87,12 @@ function viewCondition(view: CustomerRegisterView): SQL | undefined {
 
 /** Name, email, mobile and plate. `contact` and `plates` are what the caller
  *  may read: a search must not confirm a number the list would hide. */
-function searchCondition(q: string, see: { contact: boolean; plates: boolean }): SQL | undefined {
+function searchCondition(
+  tx: Tx,
+  principal: Principal,
+  q: string,
+  see: { contact: boolean; plates: boolean },
+): SQL | undefined {
   const term = `%${q.replace(/[\\%_]/g, (c) => `\\${c}`)}%`
   const matches: (SQL | undefined)[] = [ilike(customers.name, term)]
   if (see.contact) {
@@ -95,7 +109,7 @@ function searchCondition(q: string, see: { contact: boolean; plates: boolean }):
       matches.push(sql`${customers.id} in (
         select v.customer_id from ${vehicles} v
          where v.deleted_at is null and v.customer_id is not null
-           and v.plate_key like ${plate})`)
+           and v.plate_key like ${plate} ${andTheirCar(tx, principal)})`)
     }
   }
   return or(...matches)
@@ -103,12 +117,15 @@ function searchCondition(q: string, see: { contact: boolean; plates: boolean }):
 
 export function listCustomers(
   tx: Tx,
+  principal: Principal,
   input: { page: number; pageSize: number; q?: string; view: CustomerRegisterView },
   see: { contact: boolean; plates: boolean },
 ): Promise<ListResult> {
-  const extra = [viewCondition(input.view), input.q ? searchCondition(input.q, see) : undefined].filter(
-    (condition): condition is SQL => condition !== undefined,
-  )
+  const extra = [
+    assignedCustomers(tx, principal),
+    viewCondition(tx, principal, input.view),
+    input.q ? searchCondition(tx, principal, input.q, see) : undefined,
+  ].filter((condition): condition is SQL => condition !== undefined)
   return listRows(
     tx,
     collectionByKey('customers')!,
@@ -119,7 +136,7 @@ export function listCustomers(
 
 /* ─────────────────────────────────────────────── what is said about a row */
 
-export async function vehiclesOf(tx: Tx, ids: readonly string[]) {
+export async function vehiclesOf(tx: Tx, principal: Principal, ids: readonly string[]) {
   if (ids.length === 0) return []
   return tx
     .select({
@@ -129,7 +146,7 @@ export async function vehiclesOf(tx: Tx, ids: readonly string[]) {
       makeModel: sql<string>`(array_agg(${vehicles.makeModel} order by ${vehicles.createdAt}, ${vehicles.id}))[1]`,
     })
     .from(vehicles)
-    .where(and(inArray(vehicles.customerId, [...ids]), isNull(vehicles.deletedAt)))
+    .where(and(inArray(vehicles.customerId, [...ids]), isNull(vehicles.deletedAt), assignedVehicles(tx, principal)))
     .groupBy(vehicles.customerId)
 }
 
@@ -165,12 +182,12 @@ export async function balancesOf(tx: Tx, ids: readonly string[]) {
     .groupBy(invoices.customerId)
 }
 
-export async function dueAmong(tx: Tx, ids: readonly string[]): Promise<Set<string>> {
+export async function dueAmong(tx: Tx, principal: Principal, ids: readonly string[]): Promise<Set<string>> {
   if (ids.length === 0) return new Set()
   const found = await tx
     .select({ id: customers.id })
     .from(customers)
-    .where(and(inArray(customers.id, [...ids]), sql`${customers.id} in (${dueCustomers})`))
+    .where(and(inArray(customers.id, [...ids]), sql`${customers.id} in (${dueCustomers(tx, principal)})`))
   return new Set(found.map((row) => row.id))
 }
 
@@ -205,11 +222,16 @@ export interface FigureCounts {
   owing: number
 }
 
-export async function figures(tx: Tx, input: { timeZone: string; activeDays: number }): Promise<FigureCounts> {
+export async function figures(
+  tx: Tx,
+  principal: Principal,
+  input: { timeZone: string; activeDays: number },
+): Promise<FigureCounts> {
+  const mine = assignedCustomers(tx, principal)
   const [row] = await rows<FigureCounts>(
     tx,
     sql`
-      with c as (select id, type, created_at from ${customers} where deleted_at is null)
+      with c as (select id, type, created_at from ${customers} where deleted_at is null ${mine ? sql`and ${mine}` : sql``})
       select
         count(*)::int                                          as customers,
         count(*) filter (where c.type = 'individual')::int     as individuals,
@@ -217,12 +239,12 @@ export async function figures(tx: Tx, input: { timeZone: string; activeDays: num
         count(*) filter (where c.created_at >=
           date_trunc('month', now() at time zone ${input.timeZone}) at time zone ${input.timeZone})::int as added_this_month,
         (select count(*)::int from ${vehicles} v
-          where v.deleted_at is null and v.customer_id in (select id from c where type = 'fleet')) as corporate_vehicles,
+          where v.deleted_at is null and v.customer_id in (select id from c where type = 'fleet') ${andTheirCar(tx, principal)}) as corporate_vehicles,
         count(*) filter (where c.id in (
           select j.customer_id from ${jobCards} j
            where j.deleted_at is null and j.customer_id is not null and j.status <> 'cancelled'
              and j.created_at >= now() - make_interval(days => ${input.activeDays})))::int as active,
-        count(*) filter (where c.id in (${dueCustomers}))::int as due,
+        count(*) filter (where c.id in (${dueCustomers(tx, principal)}))::int as due,
         count(*) filter (where c.id in (${owingCustomers}))::int as owing
       from c
     `,
@@ -235,11 +257,12 @@ export async function figures(tx: Tx, input: { timeZone: string; activeDays: num
 /** How much of each history the profile's activity carries. */
 const HISTORY_LIMIT = 50
 
-export async function findCustomer(tx: Tx, id: string) {
+/** The customer, when the caller may read them. */
+export async function findCustomer(tx: Tx, principal: Principal, id: string) {
   const [row] = await tx
     .select({ id: customers.id, orgId: customers.orgId })
     .from(customers)
-    .where(and(eq(customers.id, id), isNull(customers.deletedAt)))
+    .where(and(eq(customers.id, id), isNull(customers.deletedAt), assignedCustomers(tx, principal)))
     .limit(1)
   return row
 }
@@ -313,7 +336,7 @@ export interface ProfileVehicleRow {
 
 /** Their live vehicles, each with whether it is in the shop and the one
  *  reminder that is due or near: a due one first, then the soonest. */
-export async function profileVehiclesOf(tx: Tx, id: string): Promise<ProfileVehicleRow[]> {
+export async function profileVehiclesOf(tx: Tx, principal: Principal, id: string): Promise<ProfileVehicleRow[]> {
   return rows<ProfileVehicleRow>(
     tx,
     sql`
@@ -334,7 +357,7 @@ export async function profileVehiclesOf(tx: Tx, id: string): Promise<ProfileVehi
            order by is_due desc, r.due_date nulls last, r.due_km nulls last, r.id
            limit 1
         ) n on true
-       where v.customer_id = ${id} and v.deleted_at is null
+       where v.customer_id = ${id} and v.deleted_at is null ${andTheirCar(tx, principal)}
        order by v.created_at, v.id
     `,
   )

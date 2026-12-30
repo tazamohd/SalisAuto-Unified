@@ -20,6 +20,7 @@ import { DEFAULT_ORG_TIMEZONE } from '../src/db/org-timezone'
 import { calendarDay } from '../src/modules/maintenance-schedules/maintenance-schedules.service'
 import { EVENT_TITLES } from '../src/notifications/events'
 import { asPlatform, call, SEED, startKit, type Kit } from './crm-loyalty-kit'
+import { technicianAssignedTo } from './workshop-ops-b-helpers'
 
 let kit: Kit
 let advisor: string
@@ -87,7 +88,9 @@ describe('templates and attaching', () => {
     expect(attached.status).toBe(201)
     expect(attached.body).toMatchObject({ dueKm: 60_000, kmRemaining: 8_000, status: 'ok', basis: 'km' })
 
-    const read = await call(kit.app, 'GET', `/vehicles/${vehicle.id}/maintenance`, technician)
+    const path = `/vehicles/${vehicle.id}/maintenance`
+    expect((await call(kit.app, 'GET', path, technician)).status, 'a car on none of their jobs').toBe(404)
+    const read = await call(kit.app, 'GET', path, await technicianAssignedTo(kit.harness, { vehicleId: vehicle.id }))
     expect(read.status).toBe(200)
     expect(read.body.rows).toHaveLength(1)
     expect(read.body.rows[0].templateName).toContain('Oil')

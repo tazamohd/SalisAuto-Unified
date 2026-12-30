@@ -9,7 +9,7 @@ import { sql } from 'drizzle-orm'
 import { ulid } from 'ulid'
 import type { VehicleRegisterFigures, VehicleRegisterPage, VehicleRegisterRow } from '@salis/contract'
 import { SEED, startHarness, type Harness } from './harness'
-import { asPlatform, requester } from './workshop-ops-b-helpers'
+import { asPlatform, requester, technicianAssignedTo } from './workshop-ops-b-helpers'
 
 let harness: Harness
 let http: ReturnType<typeof requester>
@@ -241,7 +241,8 @@ describe('the figures', () => {
 
 describe('who may read what', () => {
   it('says nothing of the shop, the owner or bookings to a technician, and refuses the views built on them', async () => {
-    const technician = await harness.token('technician')
+    const { _id: vehicleId } = await only(manager, 'VRA 1001')
+    const technician = await technicianAssignedTo(harness, { vehicleId })
     expect((await only(technician, 'VRA 1001')).facts).toMatchObject({
       fleet: null, inShop: null, waitingForParts: null, lastVisitAt: null, bookedTodayMinute: null,
     })

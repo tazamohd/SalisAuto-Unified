@@ -1595,6 +1595,13 @@
       "when": 1795710886160,
       "tag": "0227_campaign_sends",
       "breakpoints": true
+    },
+    {
+      "idx": 228,
+      "version": "7",
+      "when": 1795710946160,
+      "tag": "0228_erased_login_cannot_sign_in",
+      "breakpoints": true
     }
   ]
 }

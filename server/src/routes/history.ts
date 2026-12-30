@@ -103,7 +103,7 @@ function registerOne(
     const { id } = request.params as { id: string }
 
     return withTenant(deps.db, principal, async (tx) => {
-      const { entityId, rows } = await history.readRecordTrail(tx, def, id)
+      const { entityId, rows } = await history.readRecordTrail(tx, principal, def, id)
       const entries = rows.map((row) => presentEntry(principal, def.key, row))
       return { entityId, entries, sodConflicts: history.trailConflictsIn(rows.map(history.trailFactOf)) }
     })

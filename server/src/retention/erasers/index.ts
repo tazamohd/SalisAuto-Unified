@@ -706,9 +706,19 @@ function operationalEraser(spec: OperationalEraserSpec): DataClassEraser {
 
 /** The customer's portal account, and the credentials it still holds.
  *
- *  **Cleared:** `name`, `name_ar`, `email` and `password_hash` on the account,
- *  and in the same transaction every live session is revoked and every push
- *  token overwritten.
+ *  **Cleared:** `name`, `name_ar`, `email`, `phone` and `password_hash` on the
+ *  account. In the same transaction the account is given an end date of now and
+ *  every live session is revoked.
+ *
+ *  **Why the phone and the end date.** A password is one way in of several. The
+ *  phone is itself a credential: a texted code to `users.phone` signs in. A
+ *  trusted device with a PIN, and a passkey, sign in without it, and those rows
+ *  are their owner's alone under RLS, so the engine cannot reach them. The end
+ *  date is checked wherever a session is opened or renewed and on every
+ *  request, so it closes them all. An erased person may register again with the
+ *  same number; a login ended only for its age leaves the customer on file, and
+ *  staff restore it by granting portal access. Accounts erased before this rule were brought
+ *  under it by `drizzle/0228`.
  *
  *  **Why the sessions matter.** Clearing the password alone does not sign
  *  anyone out. `auth/service.ts`'s refresh path checks the account's status and
@@ -738,7 +748,7 @@ function operationalEraser(spec: OperationalEraserSpec): DataClassEraser {
  *  of everything that account did — including this erasure. `status` is left
  *  alone deliberately: this codebase's user-status vocabulary is `pending` and
  *  `active`, there is no word in it for "erased", and a value no screen renders
- *  would be worse than none. Removing the credential is the effective control.
+ *  would be worse than none. The end date is the effective control.
  *
  *  **Staff accounts are never in this class.** The predicate requires
  *  `customer_id IS NOT NULL`, so only portal logins are selectable — an
@@ -767,7 +777,9 @@ export const portalLoginEraser: DataClassEraser = operationalEraser({
      * constant. `.invalid` is reserved by RFC 2606 precisely so that it can
      * never resolve or be delivered to. */
     email: sql`${ANONYMISED_PREFIX} || ${users.id} || '@invalid'`,
+    phone: null,
     passwordHash: null,
+    expiresAt: sql`now()`,
   }),
   alsoApply: async (tx, ids, orgId) => {
     await tx

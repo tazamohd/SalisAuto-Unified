@@ -123,10 +123,11 @@ export async function fileDueNotifications(notifier: Notifier | undefined, cross
 
 export async function listReminders(
   tx: Tx,
+  principal: Principal,
   vehicleId: string,
 ): Promise<{ summary: Record<string, number | null> | undefined; rows: ReminderListRow[] }> {
-  const summary = await repo.statusSummary(tx)
-  const rows = await repo.listReminders(tx, vehicleId, LIST_LIMIT)
+  const summary = await repo.statusSummary(tx, principal)
+  const rows = await repo.listReminders(tx, principal, vehicleId, LIST_LIMIT)
   return { summary, rows }
 }
 

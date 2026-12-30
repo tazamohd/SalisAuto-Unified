@@ -87,6 +87,6 @@ export function registerVehicleRegisterRoutes(app: FastifyInstance, deps: Vehicl
      * somebody looks, and the people who follow it up are told then. */
     const crossed = await withTenant(deps.db, principal, (tx) => reminders.sweepDue(tx, principal))
     await reminders.fileDueNotifications(deps.notifier, crossed)
-    return withTenant(deps.db, principal, (tx) => vehicleRegister.figures(tx, sightOf(principal)))
+    return withTenant(deps.db, principal, (tx) => vehicleRegister.figures(tx, principal, sightOf(principal)))
   })
 }

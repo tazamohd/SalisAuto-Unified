@@ -103,7 +103,7 @@ export function registerVehicleHistoryShareRoutes(
     requirePermission(principal, 'vehicles', 'v')
     const { id } = request.params as { id: string }
 
-    return withTenant(deps.db, principal, async (tx) => listShares(tx, id))
+    return withTenant(deps.db, principal, async (tx) => listShares(tx, principal, id))
   })
 
   app.post('/vehicles/:id/history-shares/:shareId/revoke', async (request) => {

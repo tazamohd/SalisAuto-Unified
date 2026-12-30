@@ -131,6 +131,7 @@ async function requireSubject(tx: Tx, subject: string, subjectId: string): Promi
 /** `driverPapers` false leaves out every document that belongs to a person. */
 export async function listDocuments(
   tx: Tx,
+  principal: Principal,
   vehicleId: string | null,
   customerId: string | null,
   driverPapers: boolean,
@@ -140,6 +141,7 @@ export async function listDocuments(
 
   const rows = await repo.listDocuments(
     tx,
+    principal,
     vehicleId
       ? { subject: 'vehicle', subjectId: vehicleId }
       : customerId

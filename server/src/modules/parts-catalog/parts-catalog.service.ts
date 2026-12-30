@@ -108,8 +108,8 @@ async function centerRecord(tx: Tx, orgId: string): Promise<{ keys: string[]; st
 
 /** The vehicle as the catalogue is told about it: `vehicles`' own columns, as
  *  recorded. */
-async function vehicleRef(tx: Tx, orgId: string, vehicleId: string): Promise<PartsCatalogVehicleRef> {
-  const row = await repo.findVehicle(tx, orgId, vehicleId)
+async function vehicleRef(tx: Tx, principal: Principal, vehicleId: string): Promise<PartsCatalogVehicleRef> {
+  const row = await repo.findVehicle(tx, principal, vehicleId)
   if (!row) throw notFound('Vehicle')
   return {
     vehicleId: row.id,
@@ -301,7 +301,7 @@ export async function vehicleArticles(
   query: string,
   now: Date,
 ): Promise<PartsCatalogVehicleResult> {
-  const vehicle = await vehicleRef(tx, principal.orgId, vehicleId)
+  const vehicle = await vehicleRef(tx, principal, vehicleId)
   const record = await centerRecord(tx, principal.orgId)
   const cached = await cachedLookup(
     tx,

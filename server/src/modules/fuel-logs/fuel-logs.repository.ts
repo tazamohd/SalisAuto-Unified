@@ -8,7 +8,8 @@
  */
 import { and, eq, inArray, isNull, sql } from 'drizzle-orm'
 import { fuelLogs, vehicles } from '../../db/schema'
-import type { Tx } from '../../db/tenant'
+import type { Principal, Tx } from '../../db/tenant'
+import { onAssignedVehicles } from '../collections/own-scope.repository'
 
 export type FuelLogRow = typeof fuelLogs.$inferSelect
 
@@ -94,9 +95,10 @@ export interface ReconciliationFill {
  *  order (then id, so two fills at one instant keep a stable order). */
 export async function listFillsForReconciliation(
   tx: Tx,
+  principal: Principal,
   vehicleId: string | undefined,
 ): Promise<ReconciliationFill[]> {
-  const conditions = [isNull(fuelLogs.deletedAt)]
+  const conditions = [isNull(fuelLogs.deletedAt), onAssignedVehicles(tx, principal, fuelLogs.vehicleId)]
   if (vehicleId) conditions.push(eq(fuelLogs.vehicleId, vehicleId))
 
   return (await tx

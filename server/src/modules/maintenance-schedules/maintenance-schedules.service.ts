@@ -48,8 +48,8 @@ export function calendarDay(timeZone: string, at: Date = new Date()): string {
   return new Intl.DateTimeFormat('en-CA', { timeZone, year: 'numeric', month: '2-digit', day: '2-digit' }).format(at)
 }
 
-async function loadVehicle(tx: Tx, id: string): Promise<VehicleRow> {
-  const row = await repo.findLiveVehicle(tx, id)
+async function loadVehicle(tx: Tx, id: string, reader?: Principal): Promise<VehicleRow> {
+  const row = await repo.findLiveVehicle(tx, id, reader)
   if (!row) throw notFound('Vehicle')
   return row
 }
@@ -201,7 +201,7 @@ export async function setVehicleType(
 /** The vehicle's schedules with the next due computed now, most urgent
  *  first, and the templates that apply but are not yet attached. */
 export async function vehicleMaintenance(tx: Tx, principal: Principal, id: string) {
-  const vehicle = await loadVehicle(tx, id)
+  const vehicle = await loadVehicle(tx, id, principal)
   const today = calendarDay(await orgTimeZone(tx, principal.orgId))
   const joined = await repo.listVehicleSchedules(tx, id)
   const rows = joined

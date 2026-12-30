@@ -8,7 +8,8 @@
  */
 import { and, eq, inArray, isNull, sql, type SQL } from 'drizzle-orm'
 import { customers, declinedJobs, invoices, jobCards, serviceReminders, vehicles } from '../../db/schema'
-import type { Tx } from '../../db/tenant'
+import type { Principal, Tx } from '../../db/tenant'
+import { assignedVehicles } from '../collections/own-scope.repository'
 
 export type ReminderRow = typeof serviceReminders.$inferSelect
 
@@ -18,7 +19,13 @@ async function rows<T>(tx: Tx, query: SQL): Promise<T[]> {
 
 /* ──────────────────────────────────────────────────────────────── list */
 
-export async function statusSummary(tx: Tx): Promise<Record<string, number | null> | undefined> {
+/** The reminders on the caller's assigned vehicles, or every one in scope. */
+function readable(tx: Tx, principal: Principal): SQL {
+  const mine = assignedVehicles(tx, principal)
+  return mine ? sql`and r.vehicle_id in (select ${vehicles.id} from ${vehicles} where ${mine})` : sql``
+}
+
+export async function statusSummary(tx: Tx, principal: Principal): Promise<Record<string, number | null> | undefined> {
   const [summary] = await rows<Record<string, number | null>>(
     tx,
     sql`
@@ -30,7 +37,7 @@ export async function statusSummary(tx: Tx): Promise<Record<string, number | nul
         count(*) filter (where status = 'done')::int                         as done,
         count(*) filter (where status = 'dismissed')::int                    as dismissed
       from ${serviceReminders} r
-      where r.deleted_at is null
+      where r.deleted_at is null ${readable(tx, principal)}
     `,
   )
   return summary
@@ -54,7 +61,12 @@ export interface ReminderListRow {
 
 /** Due reminders first, newest first; narrowed to one vehicle when `vehicleId`
  *  is not empty. */
-export function listReminders(tx: Tx, vehicleId: string, limit: number): Promise<ReminderListRow[]> {
+export function listReminders(
+  tx: Tx,
+  principal: Principal,
+  vehicleId: string,
+  limit: number,
+): Promise<ReminderListRow[]> {
   const vehicleFilter = vehicleId
     ? sql`and r.vehicle_id = ${vehicleId}`
     : sql``
@@ -65,7 +77,7 @@ export function listReminders(tx: Tx, vehicleId: string, limit: number): Promise
              r.created_from, r.source_id, r.status, r.notes, r.sent_at, r.version, r.created_at
         from ${serviceReminders} r
         join ${vehicles} v on v.id = r.vehicle_id
-       where r.deleted_at is null ${vehicleFilter}
+       where r.deleted_at is null ${vehicleFilter} ${readable(tx, principal)}
        order by (r.status = 'due') desc, r.created_at desc
        limit ${limit}
     `,

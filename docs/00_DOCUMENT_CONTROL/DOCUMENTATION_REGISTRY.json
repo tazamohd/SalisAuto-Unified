@@ -1454,8 +1454,8 @@
     {
       "path": "18_DATABASE/DATABASE_DESIGN.md",
       "section": "18_DATABASE",
-      "bytes": 66984,
-      "lines": 905,
+      "bytes": 67046,
+      "lines": 906,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1927,8 +1927,8 @@
     {
       "path": "27_TESTING_VALIDATION/TEST_CATALOG.md",
       "section": "27_TESTING_VALIDATION",
-      "bytes": 130785,
-      "lines": 1544,
+      "bytes": 130868,
+      "lines": 1545,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -5315,8 +5315,8 @@
     {
       "path": "gov-access/pdpl-retention.md",
       "section": "gov-access",
-      "bytes": 15790,
-      "lines": 276,
+      "bytes": 16444,
+      "lines": 285,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,

@@ -33,6 +33,7 @@ import {
   vehicles,
 } from '../db/schema'
 import type { Principal, Tx } from '../db/tenant'
+import { onAssignedVehicles } from '../modules/collections/own-scope.repository'
 import { NOT_ISSUED } from './invoice-settlement'
 
 /** 32 bytes of URL-safe entropy — 256 bits. The token is what a buyer clicks,
@@ -150,12 +151,19 @@ export async function mintShare(
  *  happened to a link that stopped working. */
 export async function listShares(
   tx: Tx,
+  principal: Principal,
   vehicleId: string,
 ): Promise<VehicleHistoryShareView[]> {
   const rows = await tx
     .select()
     .from(vehicleHistoryShares)
-    .where(and(eq(vehicleHistoryShares.vehicleId, vehicleId), isNull(vehicleHistoryShares.deletedAt)))
+    .where(
+      and(
+        eq(vehicleHistoryShares.vehicleId, vehicleId),
+        isNull(vehicleHistoryShares.deletedAt),
+        onAssignedVehicles(tx, principal, vehicleHistoryShares.vehicleId),
+      ),
+    )
     .orderBy(desc(vehicleHistoryShares.createdAt))
     .limit(500)
   return rows.map(toView)

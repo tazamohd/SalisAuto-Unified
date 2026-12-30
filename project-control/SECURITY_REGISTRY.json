@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-29",
+  "generatedAt": "2026-12-30",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -14520,7 +14520,8 @@
       "server/drizzle/0224_vehicle_specs_transfer_reminders.sql",
       "server/drizzle/0225_technician_own_bookings.sql",
       "server/drizzle/0226_review_calls_and_rating_requests.sql",
-      "server/drizzle/0227_campaign_sends.sql"
+      "server/drizzle/0227_campaign_sends.sql",
+      "server/drizzle/0228_erased_login_cannot_sign_in.sql"
     ]
   },
   "authenticationSurface": [

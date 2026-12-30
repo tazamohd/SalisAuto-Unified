@@ -43,6 +43,6 @@ export function registerVehicleHealthRoutes(app: FastifyInstance, deps: RouteDep
     requirePermission(principal, 'vehicles', 'v')
     requirePermission(principal, 'jobcards', 'v')
 
-    return withTenant(deps.db, principal, (tx) => vehicleHealth.assessFleetHealth(tx))
+    return withTenant(deps.db, principal, (tx) => vehicleHealth.assessFleetHealth(tx, principal))
   })
 }

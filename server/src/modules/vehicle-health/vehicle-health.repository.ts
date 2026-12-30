@@ -7,7 +7,9 @@
  *  the caller's RLS scope, and returns the driver's rows.
  */
 import { sql, type SQL } from 'drizzle-orm'
-import type { Tx } from '../../db/tenant'
+import { vehicles } from '../../db/schema'
+import type { Principal, Tx } from '../../db/tenant'
+import { assignedVehicles } from '../collections/own-scope.repository'
 
 async function rows<T>(tx: Tx, query: SQL): Promise<T[]> {
   return (await tx.execute(query)) as unknown as T[]
@@ -30,7 +32,8 @@ export interface VehicleHealthAggregate {
  *  label but no vehicle id, and the seeded VIN labels are not valid VINs, so
  *  the plate (compared without spaces, case-insensitively) is the one join
  *  available. */
-export function vehicleAggregates(tx: Tx) {
+export function vehicleAggregates(tx: Tx, principal: Principal) {
+  const mine = assignedVehicles(tx, principal)
   return rows<VehicleHealthAggregate>(
     tx,
     sql`
@@ -76,6 +79,7 @@ export function vehicleAggregates(tx: Tx) {
         left join finding_stats fs on fs.vehicle_id = v.id
         left join dtc_stats ds on ds.vehicle_id = v.id
        where v.deleted_at is null
+         ${mine ? sql`and v.id in (select ${vehicles.id} from ${vehicles} where ${mine})` : sql``}
        order by v.plate, v.id
     `,
   )
