@@ -11,8 +11,8 @@ Base at start: `main` @ `3e1ae523` (PR #531). Main holds migration 0182.
 
 ## Lanes
 
-Status of main, staging, #559 and the migration numbers as checked on 2026-12-30; other rows as of 26 Dec. Main is at `3969a5b33`
-(#694) and holds migrations up to 0227. Staging runs that same commit since 30 Dec, 05:53 UTC. "Green" means every check that ran on that head passed (optional sweeps skipped).
+Status of main, staging, #559 and the migration numbers as checked on 2026-12-30; other rows as of 26 Dec. Main is at `8825c11c2`
+(#698) and holds migrations up to 0227. Staging runs main at `a1c884d00` (#409) since 30 Dec, 14:38 UTC, with the same migrations. "Green" means every check that ran on that head passed (optional sweeps skipped).
 
 **Lanes 1 and 2 are merged, and so are #510 and #591 of lane 3, #509, #516, #517, #557, #582 and #588 of lane 4, #566 and #560 of lane 5a,
 lane 5b (#555, #556), #511 and #540 of lane 6, and #558 of lane 7.** Lane 3 (#559) is the only lane pull request still open.
@@ -103,6 +103,13 @@ on are listed; 24 others from other sessions, up to #661, are not:
 | #692 | scheduled and automated campaigns: BOARD-030. Brought migration 0227 (other session, merged 30 Dec) |
 | #693 | phone sign-in: a person whose number is on several accounts chooses one after the right code (other session, merged 30 Dec) |
 | #694 | this file, with the staging deploy of 29 Dec |
+| #695 | the customer app's home page rebuilt to its design: BOARD-037 (other session, merged 30 Dec) |
+| #696 | a staging acceptance checklist for P0-1, P0-2, P0-3 and P2-1, written but not yet run (other session, merged 30 Dec) |
+| #697 | this file, with the first staging deploy of 30 Dec |
+| #699 | the New customer page finished: BOARD-048 (other session, merged 30 Dec) |
+| #409 | the public website under `/2030`: rebuilt pages and a contact form that sends to the real intake (other session, merged 30 Dec) |
+| #701 | this file, with the second staging deploy of 30 Dec |
+| #698 | a script an operator runs on the server to create an account (other session, merged 30 Dec). **Not on staging** |
 
 #635 is not in this table because it was merged into the branch of #559 on 28 Dec, not into main. It reaches main only with #559.
 
@@ -287,12 +294,13 @@ No run of these steps on staging or production has been recorded yet.
    #598, #620.
 5. Merged on 28 Dec: #664, #667, #654, #670, #669, #671, #645, #675, #673, #676, #674, #672, #649, #678,
    #677, #680, #679, #682, #681, #651. On 29 and 30 Dec: #650, #684, #685, #662, #653, #687, #688, #647, #686, #689, #683,
-   #690, #691, #639, #642, #692, #693, #694.
+   #690, #691, #639, #642, #692, #693, #694, #695, #696, #697,
+   #699, #409, #701, #698.
 6. Before deploying main to a database with real data, count the issued invoices that have no issue date. Since #615 they
    no longer appear in today's, this month's or any other dated revenue. Its description holds a read-only query for
    this and asked for the result to be reviewed before merging; no result is recorded there. The count was not made before the
    staging deploys either.
-7. Main was deployed to staging on 29 and 30 Dec. Next, on staging: run the two backfills, then price the parts (steps above).
+7. Main was deployed to staging on 29 Dec and three times on 30 Dec. Next, on staging: run the two backfills, then price the parts (steps above).
 8. Try a card payment and a refund on staging with a Moyasar test account, before any workshop turns card payment on.
 9. #559, only after the part costs are filled in on every real database.
 10. Lane 9 final audit.
@@ -396,8 +404,13 @@ After each merge every other open lane merges main in and re-runs its checks.
 | 28 Dec, 15:47 | `cda8463be` | succeeded |
 | 29 Dec, 20:51 | `297f240fa` (#683), at the owner's request | succeeded ([run](https://github.com/tazamohd/SalisAuto-Unified/actions/runs/52611199957)). The database was backed up, migrations 0218 to 0226 were applied, the check between workshops read no other workshop's rows, and `/ready` and the sign-in check answered as expected from outside |
 | 30 Dec, 05:48 | `3969a5b33` (#694), at the owner's request | succeeded ([run](https://github.com/tazamohd/SalisAuto-Unified/actions/runs/52689630000)). It brought #690, #691, #639, #642, #692, #693 and #694. The database was backed up, migration 0227 was applied (228 recorded), and the same checks passed |
+| 30 Dec, 07:06 | `6ae70d77b` (#697), at the owner's request | succeeded ([run](https://github.com/tazamohd/SalisAuto-Unified/actions/runs/52700072167)). It brought #695, #696 and #697. The database was backed up, there was no new migration, and the same checks passed |
+| 30 Dec, 14:34 | `a1c884d00` (#409), at the owner's request | succeeded ([run](https://github.com/tazamohd/SalisAuto-Unified/actions/runs/52771223999)). It brought #699 and #409. The database was backed up, there was no new migration, and the same checks passed. The new public website opens on staging in English and Arabic |
 
-Everything merged into main up to #694 is on staging. No test by hand of the 30 Dec deploy is recorded yet.
+Main has since gained #701 (this file) and #698 (an operator script). They are not on staging and change nothing people see in the app. No test by hand of the three 30 Dec deploys is recorded yet.
+
+Each deploy rebuilds the web app at `staging.salisauto.app` as well as the server at `api.salisauto.app`. `salisauto.app` and
+`app.salisauto.app` are separate: on 30 Dec they still served a build of 18 Dec, and a staging deploy does not change them.
 
 The automatic deploy after a green CI on main is skipped every time. It runs only when the repository variable
 `STAGING_AUTO_DEPLOY` is `true`; the owner sets that in GitHub if it is wanted.
@@ -407,6 +420,9 @@ The automatic deploy after a green CI on main is skipped every time. It runs onl
 - the two backfills and the part costs (see "To check before the next production step" and "Migration numbers");
 - a look at the payroll message for a sole owner (#679) and the card payment setup screen (#674), in English and Arabic;
 - a phone sign-in with a number that is on accounts at two workshops (#693);
+- the customer app's new home page (#695), in English and Arabic;
+- the New customer page (#699), and one message sent through the public website's contact form (#409);
+- the checklist from #696 (`docs/29_OPERATIONS_DEVOPS/STAGING_ACCEPTANCE_CHECKLIST_P0_P2.md`);
 - a card payment and a refund with a Moyasar test account;
 - the live specs of lane 8.
 

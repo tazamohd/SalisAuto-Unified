@@ -244,6 +244,11 @@ curl http://localhost:3001/ready    # Readiness probe (tests DB)
 > itself is two characters short of this app's own password policy
 > (`MIN_PASSWORD_LENGTH = 12`) — a real account could never register with it,
 > but it is what every doc here documents, so the script still sets it.
+>
+> For **real accounts** (not demo), use `npm run accounts:create` instead. It
+> works under any `NODE_ENV`, including production, and creates an organization
+> and owner (`owner` sub-command) or a staff login in an existing organization
+> (`staff` sub-command). Run with `--help` for the full flag list.
 
 The seed database includes accounts for all 15 roles. Default password: `Salis-Demo-2026`
 

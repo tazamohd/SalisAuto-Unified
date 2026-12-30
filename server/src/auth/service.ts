@@ -758,7 +758,7 @@ function accessTokenLifetimeSeconds(
  *  registrant's address when the name transliterates to nothing (an all-Arabic
  *  workshop name does exactly that). A numeric suffix resolves collisions;
  *  slugs are not secrets and a predictable one is fine. */
-async function uniqueSlug(tx: Tx, orgName: string, email: string): Promise<string> {
+export async function uniqueSlug(tx: Tx, orgName: string, email: string): Promise<string> {
   const base =
     orgName
       .toLowerCase()
