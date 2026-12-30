@@ -7203,7 +7203,7 @@
         "the customer app tab bar clears the home indicator",
         "the customer app header clears the status bar",
         "the operational mobile header keeps its 56px row under the inset",
-        "page content ends above the home indicator, not behind it",
+        "page content ends above the tab bar and the home indicator, not behind them",
         "start and end insets swap under RTL",
         "Dynamic viewport height",
         "the shells size to the viewport actually on screen",

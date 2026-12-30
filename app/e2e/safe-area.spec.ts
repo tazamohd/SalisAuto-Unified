@@ -79,11 +79,12 @@ test.describe('Safe-area insets', () => {
     await withInsets(page)
     await gotoReady(page, '/customer-app/home')
 
-    // The design's 12px gutter plus the injected inset.
+    /* The bar's own 8px gutter — with its 44px buttons, a 60px row — plus the
+     * injected inset. */
     const padTop = await page.evaluate(
       () => parseFloat(getComputedStyle(document.querySelector('header')!).paddingTop),
     )
-    expect(padTop).toBe(12 + INSET)
+    expect(padTop).toBe(8 + INSET)
 
     await ctx.close()
   })
@@ -111,15 +112,24 @@ test.describe('Safe-area insets', () => {
     await ctx.close()
   })
 
-  test('page content ends above the home indicator, not behind it', async ({ browser }) => {
+  test('page content ends above the tab bar and the home indicator, not behind them', async ({ browser }) => {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } })
     await seedRole(ctx, 'owner')
     const page = await ctx.newPage()
     await withInsets(page)
     await gotoReady(page, '/job-cards')
 
-    // The design's 16px page gutter plus the injected inset.
-    expect(await paddingBottom(page, 'main > div:last-of-type')).toBe(16 + INSET)
+    /* The tab bar is fixed over the page's bottom edge and carries the inset
+     * itself, so the page has to clear the bar as drawn. Measured rather than
+     * assumed: a bar that grows without the page following fails here. */
+    const bar = page.locator('nav[data-shell-nav="tabs"]')
+    await expect(bar).toBeVisible()
+    expect(await paddingBottom(page, 'nav[data-shell-nav="tabs"]')).toBe(INSET)
+    const barHeight = await bar.evaluate((el) => el.getBoundingClientRect().height)
+    expect(barHeight).toBeGreaterThan(INSET)
+
+    // The design's 16px page gutter above the bar.
+    expect(await paddingBottom(page, 'main > div:last-of-type')).toBe(16 + barHeight)
 
     await ctx.close()
   })
