@@ -16,13 +16,12 @@ import { customerWorkApi, type CustomerWorkItem, type CustomerWorkTracking } fro
 import { useAuthenticatedMediaUrl } from '@/data/useAuthenticatedMedia'
 import { useWholeCollection } from '@/data/useCollection'
 import { cn } from '@/lib/cn'
-import { dateLocale, formatKm } from '@/lib/format'
-import { DEFAULT_WORKSHOP_TIME_ZONE, workshopDayOf } from '@/lib/workshopTimeZone'
+import { formatKm } from '@/lib/format'
 import { usePreferences } from '@/providers/PreferencesProvider'
-import { isDone, isInProgress } from '@/screens/portals/portal-data'
+import { isInProgress } from '@/screens/portals/portal-data'
 import { railIndexFor, type JobRow } from '@/screens/workshop/stages'
 import { AppScreenTitle, failureText } from './bits'
-import { cardAwaitingApproval, useCustomerWork, useOpenApproval } from './work'
+import { cardAwaitingApproval, expectedReady, isWithWorkshop, useCustomerWork, useOpenApproval, useWhen } from './work'
 
 /** `CustomerJob.dc.html` — one job, followed by the person whose car it is.
  *
@@ -42,29 +41,6 @@ const ESTIMATE = 2
 const REPAIR = 3
 const QUALITY_CHECK = 4
 const PICKUP = 5
-
-/** A job the customer can still follow: a car that is ready but not yet
- *  collected counts, which the status alone calls finished. */
-function isOpen(job: JobRow): boolean {
-  return job.stage ? job.stage !== 'closed' && job.st !== 'cancelled' : !isDone(job)
-}
-
-/** An instant on the workshop's clock: the time today, the date with it on any
- *  other day. */
-function useWhen(): (instant: string) => string {
-  const { language } = usePreferences()
-  return (instant) => {
-    const date = new Date(instant)
-    const timeZone = DEFAULT_WORKSHOP_TIME_ZONE
-    const today = workshopDayOf(date, timeZone) === workshopDayOf(new Date(), timeZone)
-    return new Intl.DateTimeFormat(dateLocale(language), {
-      ...(today ? {} : { day: 'numeric', month: 'short' }),
-      hour: 'numeric',
-      minute: '2-digit',
-      timeZone,
-    }).format(date)
-  }
-}
 
 function useName(): (named: { ar: string | null | undefined; en: string }) => string {
   const { language, t } = usePreferences()
@@ -87,7 +63,7 @@ function CustomerAppServiceTrackingRecords() {
   const work = useCustomerWork()
 
   const rows = (jobs.data ?? []) as readonly JobRow[]
-  const open = rows.filter(isOpen)
+  const open = rows.filter(isWithWorkshop)
   const job = rows.find((row) => row.id === params.get('job')) ?? open.find(isInProgress) ?? open[0]
   const others = open.filter((row) => row !== job)
 
@@ -251,13 +227,6 @@ function CarCard({ job, record, ready }: { job: JobRow; record: CustomerWorkTrac
       </div>
     </section>
   )
-}
-
-/** The job timer's live estimate first; with none, the time the customer was
- *  told. A paused job has neither, because the promise no longer holds. */
-function expectedReady(job: JobRow, record: CustomerWorkTracking | undefined): { at: string | null; paused: boolean } {
-  const { etaAt, etaPaused, promisedAt } = record ?? job
-  return { at: etaPaused ? null : (etaAt ?? promisedAt ?? null), paused: etaPaused ?? false }
 }
 
 type StepState = 'done' | 'wait' | 'now' | 'todo'
