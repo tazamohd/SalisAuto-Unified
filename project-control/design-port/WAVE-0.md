@@ -3460,7 +3460,7 @@ Differences from the board, accepted by the owner on 2026-12-26:
 
 ## Screens — CustomerHome, 2026-12-30 (BOARD-037)
 
-Boards: `CustomerHome{,.Dark}.dc.html`. Screen: `CustomerApp.Home` at `/customer-app/home`. The first port followed an older drawing; the screen now follows this board. What was built and the differences are listed on the card in `docs/tasks/08-customers-vehicles-and-crm.md`.
+Boards: `CustomerHome{,.Dark}.dc.html`. Screen: `CustomerApp.Home` at `/customer-app/home`. The first port followed an older drawing; the screen now follows this board, and the product owner accepted the differences on 2026-12-30. What was built and the differences are listed on the card in `docs/tasks/08-customers-vehicles-and-crm.md`.
 
 ## Screens — CustomerJob, 2026-12-26 (BOARD-067)
 
