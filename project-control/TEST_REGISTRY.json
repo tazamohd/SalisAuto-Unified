@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1496,
-    "cases": 14280,
+    "suites": 1498,
+    "cases": 14300,
     "byKind": {
       "INVENTORY_INTEGRITY": 516,
       "ACCESSIBILITY": 22,
-      "E2E": 1010,
+      "E2E": 1012,
       "FINANCIAL_INTEGRITY": 1031,
       "SECURITY": 366,
-      "UNIT_OR_API": 10504,
+      "UNIT_OR_API": 10522,
       "DATA_FIDELITY": 27,
       "CONTRACT": 804
     }
@@ -2482,6 +2482,45 @@
           "method": null,
           "path": "/crmcalendar",
           "norm": "crmcalendar"
+        }
+      ],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-E2E-LIVE-NEW-CUSTOMER-SPEC-TS",
+      "file": "app/e2e/live/new-customer.spec.ts",
+      "kind": "E2E",
+      "surface": "browser",
+      "describes": [],
+      "cases": [
+        "a company and its car are registered and checked in, and neither is registered twice"
+      ],
+      "caseCount": 1,
+      "touches": [
+        {
+          "method": null,
+          "path": "/customers/new",
+          "norm": "customers/new"
+        },
+        {
+          "method": "GET",
+          "path": "/customers",
+          "norm": "customers"
+        },
+        {
+          "method": "GET",
+          "path": "/partners/${customer.partnerId}",
+          "norm": "partners/*"
+        },
+        {
+          "method": "GET",
+          "path": "/vehicles",
+          "norm": "vehicles"
+        },
+        {
+          "method": "GET",
+          "path": "/jobs",
+          "norm": "jobs"
         }
       ],
       "touchesRoles": []
@@ -5634,6 +5673,7 @@
         "NewCustomer — desktop",
         "renders the board’s trail, heading and two numbered sections",
         "finds the customer who already has the mobile",
+        "asks a company for its VAT number",
         "decodes a VIN offline and shows what it read",
         "fits 1280 with nothing spilling sideways",
         "NewCustomer — mobile",
@@ -5642,7 +5682,7 @@
         "fits the phone with nothing spilling sideways",
         "mirrors and themes itself from the seeded session"
       ],
-      "caseCount": 10,
+      "caseCount": 11,
       "touches": [
         {
           "method": null,
@@ -25486,6 +25526,7 @@
       "describes": [
         "mobile numbers",
         "NewCustomer",
+        "what the board asks of the new customer page",
         "the plate on the new customer page"
       ],
       "cases": [
@@ -25497,10 +25538,21 @@
         "decodes the VIN offline: the maker fills an empty make, no model is invented",
         "refuses a VIN whose mandatory check digit is wrong",
         "tells a role that cannot create customers instead of offering the form",
+        "asks the server for the whole number, typed in either set of digits",
+        "names the cars and the visits of the customer found, and leaves out what it was not told",
+        "asks a different person for a number of their own",
+        "stops before saving anything when the car is already on file, by plate or by VIN",
+        "files the car under its brand, series and year, the year read from the VIN",
+        "leaves the parts out for a maker the catalogue does not know",
+        "keeps a model whose name is a number",
+        "keeps a company’s VAT number on its accounting record",
+        "saves the car all the same when the VAT number is refused, and says so",
+        "says a number the server refuses belongs to a customer elsewhere",
+        "checks the car in with the customer and vehicle just saved",
         "says why a plate with a letter no plate carries is refused",
         "takes a foreign plate whole as Other plate, and sends the choice"
       ],
-      "caseCount": 10,
+      "caseCount": 21,
       "touches": [
         {
           "method": null,
@@ -25511,6 +25563,11 @@
           "method": null,
           "path": "/customer-detail",
           "norm": "customer-detail"
+        },
+        {
+          "method": null,
+          "path": "/vehicle-detail",
+          "norm": "vehicle-detail"
         }
       ],
       "touchesRoles": [
@@ -28343,6 +28400,27 @@
         "technician",
         "customer"
       ]
+    },
+    {
+      "id": "TS-APP-TESTS-SITE-2030-TEST-TS",
+      "file": "app/tests/site-2030.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "published module count on the 2030 site",
+        "2030 site files"
+      ],
+      "cases": [
+        "reads digits and words in both languages",
+        "ignores numbers that are not a module count",
+        "finds the count on the pages, and it matches the registry",
+        "versions every script and stylesheet, so no page runs with an older cached script",
+        "uses absolute addresses on the 404 pages, which are served at any depth",
+        "is served by nginx without the app shell fallback or the one-year cache"
+      ],
+      "caseCount": 6,
+      "touches": [],
+      "touchesRoles": []
     },
     {
       "id": "TS-APP-TESTS-SSO-LOGIN-TEST-TSX",
@@ -70101,7 +70179,8 @@
         "a vehicle staff add",
         "an old vehicle with no owner",
         "a car registered from a job card",
-        "what stays as it was"
+        "what stays as it was",
+        "a car whose make and model is corrected"
       ],
       "cases": [
         "is saved for its owner, with the name from the customer’s record when none is sent",
@@ -70111,9 +70190,10 @@
         "has no owner when only a name was typed, even a name on file",
         "has no owner when the card comes from a booking",
         "lets a customer add their own car without naming an owner",
-        "imports a car whose file names no owner"
+        "imports a car whose file names no owner",
+        "forgets the brand, series and year of the old name, and keeps them when the name stays"
       ],
-      "caseCount": 8,
+      "caseCount": 9,
       "touches": [
         {
           "method": "POST",

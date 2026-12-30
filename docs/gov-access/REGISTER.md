@@ -1210,4 +1210,6 @@ port, adapter, credential, `gov_integrations` row or endpoint was added.
 
 **Customer home page (BOARD-037), checked, 2026-12-30** — none found, none added; no row in the table above changed. "Workshop chat" opens the workshop's own conversation (`/portal/customer/messages`), and the service suggestion is counted from our own records.
 
+**New customer & vehicle (BOARD-048), checked, 2026-12-30** — none found. The VIN is decoded offline (`packages/contract/src/entities/vin.ts`), and a company's VAT number is checked by its shape only, never looked up with an authority.
+
 **Operator account creation (create-account.ts), checked, 2026-12-30** — no authority or provider added; no row in the table above changed. The script creates an organization and owner, or a staff login, directly against the database using our own auth service functions. No government or payment endpoint is called. G-01 untouched. Searched the code and docs for similar needs: none found.

@@ -34,7 +34,7 @@
     "goldenPathsUnwritten": 0,
     "crudCreate": 72,
     "crudRead": 239,
-    "crudUpdate": 75,
+    "crudUpdate": 76,
     "crudDelete": 45,
     "unregisteredDesigns": 0,
     "orphanScreenFiles": 0,
@@ -17657,12 +17657,13 @@
       "dataBacked": true,
       "dataSource": [
         "customers",
+        "partners",
         "vehicles"
       ],
       "crud": {
         "create": true,
         "read": true,
-        "update": false,
+        "update": true,
         "delete": false
       },
       "approval": false,

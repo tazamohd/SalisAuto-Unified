@@ -9,7 +9,7 @@
 
 # Operations and DevOps
 
-**Status:** GENERATED · **Sources as of:** 2026-12-27
+**Status:** GENERATED · **Sources as of:** 2026-12-30
 
 Environments, deployment, observability, backup, runbooks.
 
@@ -30,6 +30,7 @@ Environments, deployment, observability, backup, runbooks.
 | [`ON_CALL.md`](ON_CALL.md) | On-call | authored |
 | [`PRODUCTION_SETUP_CHECKLIST.md`](PRODUCTION_SETUP_CHECKLIST.md) | Production setup — one page, commands filled in | authored |
 | [`RUNBOOK_INDEX.md`](RUNBOOK_INDEX.md) | Runbook index | authored |
+| [`STAGING_ACCEPTANCE_CHECKLIST_P0_P2.md`](STAGING_ACCEPTANCE_CHECKLIST_P0_P2.md) | Staging acceptance checklist: P0-1, P0-2, P0-3, P2-1 | authored |
 
 ## Canonical registers
 

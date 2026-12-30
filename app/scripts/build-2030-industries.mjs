@@ -27,6 +27,16 @@ import { fileURLToPath } from 'node:url'
 const HERE = dirname(fileURLToPath(import.meta.url))
 const OUT = join(HERE, '..', 'public', '2030')
 
+/* Retired 2026-12-10. app/public/2030/ now holds the rebuilt site (head boot,
+   canonical/hreflang/OG tags, 404 pages, social cards, self-hosted fonts),
+   and those pages are edited directly. Running this would overwrite them with
+   the older layout, so it refuses unless asked explicitly. */
+if (!process.argv.includes('--overwrite-rebuilt-site')) {
+  console.error('build-2030-industries: retired — app/public/2030 is edited directly now.')
+  console.error('Pass --overwrite-rebuilt-site only if you mean to replace the rebuilt pages.')
+  process.exit(1)
+}
+
 const AR_DIGITS = '٠١٢٣٤٥٦٧٨٩'
 const arNum = (s) => String(s).replace(/[0-9]/g, (d) => AR_DIGITS[+d])
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')

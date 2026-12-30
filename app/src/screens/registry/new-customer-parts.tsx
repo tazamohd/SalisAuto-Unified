@@ -1,11 +1,14 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router'
-import type { CustomerType, VinDecode } from '@contract'
+import { asciiDigits, type CustomerType, type VinDecode } from '@contract'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 import { Icon } from '@/components/ui/Icon'
+import { useCollection } from '@/data/useCollection'
 import { cn } from '@/lib/cn'
 import { usePreferences } from '@/providers/PreferencesProvider'
+import { useSession } from '@/providers/SessionProvider'
+import { useCustomerProfile } from './customer-profile-parts'
 
 /** The panels of `NewCustomer` (`/customers/new`): the numbered section card,
  *  the customer-type choice, the duplicate-mobile panel and the VIN decode
@@ -17,14 +20,12 @@ export interface Owner {
   id?: string
   name: string
   phone?: string
-  /** The row's derived vehicle count, as text («—» when not derived yet). */
-  vehicles?: string
 }
 
 /** The national part of a Saudi mobile, digits only: `+966 55 210 4471`,
  *  `0552104471` and `55 210 4471` all read `552104471`. */
 export function nationalMobile(raw: string): string {
-  const digits = raw.replace(/\D/g, '')
+  const digits = asciiDigits(raw).replace(/\D/g, '')
   const local = digits.startsWith('966') ? digits.slice(3) : digits
   return local.startsWith('0') ? local.slice(1) : local
 }
@@ -53,12 +54,11 @@ export function Section({ n, title, children }: { n: number; title: string; chil
 
 const TYPES: readonly [CustomerType, string][] = [
   ['individual', 'Individual'],
-  ['fleet', 'Fleet Account'],
+  ['fleet', 'Company'],
 ]
 
-/** The customer's account type — the contract's two values. The board calls
- *  the second «Corporate»; the registry's own word for it is the fleet
- *  account, which is what the column holds. */
+/** The customer's account type: a person, or a company (the contract's
+ *  `fleet`). */
 export function TypePicker({
   value,
   onChange,
@@ -104,20 +104,117 @@ function initialsOf(name: string): string {
   return (words.length > 1 ? words[0][0] + words[1][0] : (words[0] ?? '').slice(0, 2)).toUpperCase()
 }
 
+/** A car the desk is about to register that the workshop already knows. */
+export interface VehicleOnFile {
+  id?: string
+  plate: string
+  make: string
+  owner: string
+}
+
+/** Says a plate or VIN is already registered, before anything is saved. */
+export function OnFilePanel({ vehicle, what }: { vehicle: VehicleOnFile; what: 'plate' | 'vin' }) {
+  const { t } = usePreferences()
+  const href = vehicle.id
+    ? `/vehicle-detail?id=${encodeURIComponent(vehicle.id)}`
+    : `/vehicle-detail?plate=${encodeURIComponent(vehicle.plate)}`
+  return (
+    <div role="alert" className="flex flex-col gap-1 rounded-[10px] border border-orange-tint-border bg-orange-tint px-4 py-3 text-[13px] text-orange-ink">
+      <span className="flex items-center gap-2 font-bold">
+        <Icon name="AlertTriangle" size={15} className="flex-shrink-0" />
+        {t(what === 'plate' ? 'A vehicle with this plate is already registered' : 'A vehicle with this VIN is already registered')}
+      </span>
+      <span className="flex flex-wrap items-center gap-x-2">
+        <span dir="auto">{vehicle.make}</span>
+        <span dir="ltr" className="font-mono">
+          {vehicle.plate}
+        </span>
+        {vehicle.owner ? <span dir="auto">{vehicle.owner}</span> : null}
+        <Link to={href} className="font-semibold text-link">
+          {t('Open vehicle')}
+        </Link>
+      </span>
+      <span className="text-xs">{t('If the car changed hands, transfer it to its new owner from the vehicle page.')}</span>
+    </div>
+  )
+}
+
+/** The customer who holds the number, with what tells them apart at the
+ *  counter: their cars, and how often they came. What this role may not read,
+ *  or the server could not say, is left out. */
+function MatchCard({ match, href }: { match: Owner; href: string }) {
+  const { t } = usePreferences()
+  const { can } = useSession()
+  const cars = useCollection(
+    'vehicles',
+    { filter: { customerId: match.id ?? '' }, pageSize: CARS_SHOWN + 1 },
+    { enabled: Boolean(match.id) && can('vehicles', 'v') },
+  )
+  const visits = useCustomerProfile(match.id).data?.visits
+  const rows = match.id ? (cars.data ?? []) : []
+  return (
+    <Link
+      to={href}
+      className="flex items-center gap-3 rounded-lg border border-border bg-card px-3 py-2.5 text-heading no-underline hover:border-salis-blue hover:no-underline"
+    >
+      <span
+        aria-hidden
+        className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full bg-chip text-[13px] font-semibold"
+      >
+        {initialsOf(match.name)}
+      </span>
+      <span className="flex min-w-0 flex-1 flex-col">
+        <span className="truncate text-sm font-semibold">{match.name}</span>
+        <span className="flex flex-wrap gap-x-2 text-xs text-muted">
+          <span dir="ltr">{match.phone}</span>
+          {rows.slice(0, CARS_SHOWN).map((car) => (
+            <span key={car._id ?? car.plate}>
+              <span aria-hidden>· </span>
+              <span dir="auto">{car.make}</span>{' '}
+              <span dir="ltr" className="font-mono">
+                {car.plate}
+              </span>
+            </span>
+          ))}
+          {rows.length > CARS_SHOWN ? (
+            <span>
+              <span aria-hidden>· </span>
+              {t('and more vehicles')}
+            </span>
+          ) : null}
+          {typeof visits === 'number' ? (
+            <span>
+              <span aria-hidden>· </span>
+              {t('Visits')}: <span dir="ltr">{visits}</span>
+            </span>
+          ) : null}
+        </span>
+      </span>
+      <span className="text-xs font-semibold text-link">{t('Open profile')}</span>
+    </Link>
+  )
+}
+const CARS_SHOWN = 3
+
 /** The customers already holding this mobile. A number is unique per garage,
- *  so the only way forward with one of them is to add the vehicle to that
- *  profile — or to correct the number. Once chosen, the panel folds to one
- *  line with a way to change the choice. */
+ *  so the vehicle joins one of their profiles, or the person at the counter
+ *  gives a number of their own (`onOther`). Once a profile is chosen, the panel
+ *  folds to one line with a way to change the choice. */
 export function DuplicatePanel({
   matches,
   chosen,
+  other,
   onChoose,
+  onOther,
   hrefOf,
   disabled,
 }: {
   matches: readonly Owner[]
   chosen: Owner | null
+  /** Somebody else is at the counter, whose own number is still to be typed. */
+  other: boolean
   onChoose: (owner: Owner | null) => void
+  onOther: () => void
   hrefOf: (owner: Owner) => string
   disabled?: boolean
 }) {
@@ -137,50 +234,72 @@ export function DuplicatePanel({
   }
   return (
     <div role="alert" className="flex flex-col gap-3 rounded-[10px] border border-orange-tint-border bg-orange-tint px-4 py-3.5">
-      <span className="flex flex-col gap-0.5 text-orange-ink">
-        <span className="text-sm font-bold">{t('A customer already has this mobile number')}</span>
-        <span className="text-xs">{t('A mobile number belongs to one customer. Add the vehicle to that profile, or correct the number.')}</span>
+      <span className="flex items-center gap-2 text-sm font-bold text-orange-ink">
+        <Icon name="AlertTriangle" size={16} className="flex-shrink-0" />
+        {t('A customer already has this mobile number')}
       </span>
       {matches.map((match) => (
-        <div key={match.id ?? match.name} className="flex flex-col gap-2">
-          <Link
-            to={hrefOf(match)}
-            className="flex items-center gap-3 rounded-lg border border-border bg-card px-3 py-2.5 text-heading no-underline hover:border-salis-blue hover:no-underline"
-          >
-            <span
-              aria-hidden
-              className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full bg-chip text-[13px] font-semibold"
-            >
-              {initialsOf(match.name)}
-            </span>
-            <span className="flex min-w-0 flex-1 flex-col">
-              <span className="truncate text-sm font-semibold">{match.name}</span>
-              <span className="text-xs text-muted">
-                <span dir="ltr">{match.phone}</span>
-                {' · '}
-                {`${t('Vehicles')}: ${match.vehicles ?? '—'}`}
-              </span>
-            </span>
-            <span className="text-xs font-semibold text-link">{t('Open profile')}</span>
-          </Link>
-          <Button variant="secondary" onClick={() => onChoose(match)} disabled={disabled} className="justify-start">
-            <Icon name="Link" size={16} />
-            {t('Same person — add this vehicle to their profile')}
-          </Button>
-        </div>
+        <MatchCard key={match.id ?? match.name} match={match} href={hrefOf(match)} />
       ))}
+      <div role="radiogroup" aria-label={t('Is it the same person?')} className="grid grid-cols-[repeat(auto-fit,minmax(220px,1fr))] gap-2">
+        {matches.map((match) => (
+          <Choice key={match.id ?? match.name} on={false} onPick={() => onChoose(match)} disabled={disabled}>
+            {t('Same person — add this vehicle to their profile')}
+            {matches.length > 1 ? <strong className="ms-1">{match.name}</strong> : null}
+          </Choice>
+        ))}
+        <Choice on={other} onPick={onOther} disabled={disabled}>
+          {t('Different person')}
+        </Choice>
+      </div>
+      {other ? (
+        <span className="text-[13px] text-orange-ink">
+          {t('Two customers cannot share a mobile number. Enter this person’s own number above.')}
+        </span>
+      ) : null}
     </div>
   )
 }
 
-/** What the offline decoder read from the VIN — manufacturer, country and
+function Choice({
+  on,
+  onPick,
+  disabled,
+  children,
+}: {
+  on: boolean
+  onPick: () => void
+  disabled?: boolean
+  children: ReactNode
+}) {
+  return (
+    <button
+      type="button"
+      role="radio"
+      aria-checked={on}
+      disabled={disabled}
+      onClick={onPick}
+      className={cn(
+        'flex min-h-[52px] cursor-pointer items-center gap-2.5 rounded-lg px-3 py-2 text-start text-sm font-semibold disabled:cursor-not-allowed',
+        on ? 'border-2 border-salis-blue bg-blue-tint text-blue-ink' : 'border border-border bg-card text-heading',
+      )}
+    >
+      <span
+        aria-hidden
+        className={cn('h-5 w-5 flex-shrink-0 rounded-full bg-card', on ? 'border-[6px] border-salis-blue' : 'border-2 border-muted')}
+      />
+      <span>{children}</span>
+    </button>
+  )
+}
+
+/** What the offline decoder read from the VIN — maker, country and
  *  model year, the parts ISO 3779 publishes. The model and engine are each
  *  maker's private coding, so they are not shown. */
 export function DecodedPanel({ decoded }: { decoded: VinDecode }) {
   const { t } = usePreferences()
   const facts: [string, ReactNode][] = [
-    ['Make', decoded.make ?? '—'],
-    ['Manufacturer', decoded.manufacturer ?? t('Not in the bundled WMI table')],
+    ['Make', decoded.make ?? decoded.manufacturer ?? t('Not in the bundled WMI table')],
     ['Country', decoded.country ?? '—'],
     [
       'Model year',
@@ -206,8 +325,8 @@ export function DecodedPanel({ decoded }: { decoded: VinDecode }) {
       {facts.map(([label, value]) => (
         <span key={label} className="flex flex-col">
           <span className="text-xs text-blue-ink">{t(label)}</span>
-          <span className="text-sm font-semibold text-heading" dir="auto">
-            {value}
+          <span className="text-sm font-semibold text-heading">
+            <bdi>{value}</bdi>
           </span>
         </span>
       ))}
