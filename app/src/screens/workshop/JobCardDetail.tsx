@@ -768,6 +768,9 @@ function MobileLayout({
         <PartsPanel parts={issuedParts} read={partsRead} />
         {chosen ? <PartWarrantyPanel jobCardId={job._id} lines={lines} closed={job.stage === 'closed'} /> : null}
         <CostSummary invoice={invoice} invoiceRead={invoiceRead} quotes={quotes} job={job} heading />
+        {/* W10: the page this one replaced showed the card's activity on a
+            phone too. */}
+        <ActivityCard job={job} rows={workRows} estimate={estimate} dense />
         <EvidencePanel jobCardId={job._id ?? job.id} />
         <CustomerPanel job={job} customer={customer} vehicle={vehicle} estimate={estimate} hideContact={hideContact} />
         {requestParts}

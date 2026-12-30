@@ -166,6 +166,33 @@ describe('JobCardDetail — what the API can now supply', () => {
     expect(screen.getByTestId('at')).toHaveTextContent('/inbox/portal')
   })
 
+  it('shows the card’s activity on a phone too (W10)', async () => {
+    setViewportWidth(390)
+    h.history.mockResolvedValue({ entityId: ID, sodConflicts: [], entries: [
+      { id: 'a1', action: 'transition', at: '2026-12-20T08:00:00Z', actorRole: null, reason: null, before: { stage: 'repair' }, after: { stage: 'qc' } },
+    ] })
+    await show()
+    expect(screen.getByRole('heading', { level: 2, name: 'Activity' })).toBeInTheDocument()
+    expect(await screen.findByText('Stage changed: Quality Check')).toBeInTheDocument()
+  })
+
+  it('names the activity panel in Arabic on a phone, and says so when nothing is recorded', async () => {
+    setViewportWidth(390)
+    h.history.mockResolvedValue({ entityId: ID, sodConflicts: [], entries: [] })
+    renderWithProviders(<><JobCardDetail /><Where /></>, { route: '/job-card-detail?id=JOB-7', role: 'owner', language: 'ar' })
+    await screen.findByRole('heading', { level: 1, name: 'JOB-7' })
+    expect(screen.getByRole('heading', { level: 2, name: 'النشاط' })).toBeInTheDocument()
+    expect(await screen.findByText('لا يوجد نشاط مسجّل على بطاقة العمل هذه بعد.')).toBeInTheDocument()
+  })
+
+  it('still draws the page on a phone when the activity read fails', async () => {
+    setViewportWidth(390)
+    h.history.mockRejectedValue(new Error('boom'))
+    await show()
+    expect(screen.getByRole('heading', { level: 2, name: 'Activity' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1, name: 'JOB-7' })).toBeInTheDocument()
+  })
+
   it('draws a promised time in the promise colour', async () => {
     h.jobGet.mockResolvedValue({ ...JOB, promisedAt: '2026-12-24T14:00:00Z' })
     await show()
