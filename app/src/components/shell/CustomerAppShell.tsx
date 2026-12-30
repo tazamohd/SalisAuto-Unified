@@ -1,9 +1,12 @@
 import type { ReactNode } from 'react'
-import { NavLink, useLocation } from 'react-router'
+import { useQuery } from '@tanstack/react-query'
+import { NavLink } from 'react-router'
 import { cn } from '@/lib/cn'
 import { hapticSelection } from '@/lib/native'
 import { Icon } from '@/components/ui/Icon'
+import { customerInboxApi } from '@/data/repository'
 import { usePreferences } from '@/providers/PreferencesProvider'
+import { useSession } from '@/providers/SessionProvider'
 import { BrandWordmark } from './BrandLogo'
 import { DemoBadge } from './DemoBadge'
 import { SkipLink } from './SkipLink'
@@ -28,9 +31,22 @@ const TABS = [
   { to: '/customer-app/profile', label: 'Account', icon: 'User' },
 ] as const
 
+/** How many notifications the customer has not opened, for the bell. The same
+ *  query as the notifications screen, so reading one there clears it here.
+ *  Asked only for a customer: staff have no inbox of their own in this app. */
+function useUnreadNotifications(): number {
+  const { roleMeta } = useSession()
+  const inbox = useQuery({
+    queryKey: ['customer-app', 'inbox'],
+    queryFn: () => customerInboxApi!.list(),
+    enabled: customerInboxApi !== null && roleMeta.scope === 'self',
+  })
+  return inbox.data?.unread ?? 0
+}
+
 export function CustomerAppShell({ children }: { children: ReactNode }) {
   const { t, theme, toggleTheme } = usePreferences()
-  const { pathname } = useLocation()
+  const unread = useUnreadNotifications()
 
   return (
     <div data-shell="customer-app" className="flex min-h-viewport justify-center bg-page-alt font-ui">
@@ -49,11 +65,11 @@ export function CustomerAppShell({ children }: { children: ReactNode }) {
           </button>
           <NavLink
             to="/customer-app/notifications"
-            aria-label={t('Notifications')}
+            aria-label={unread > 0 ? t('Notifications, {n} new').replace('{n}', String(unread)) : t('Notifications')}
             className="relative flex h-11 w-11 items-center justify-center rounded-md text-white/80 no-underline hover:no-underline focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-salis-bright"
           >
             <Icon name="Bell" size={18} />
-            {pathname !== '/customer-app/notifications' ? (
+            {unread > 0 ? (
               <span aria-hidden="true" className="absolute end-2.5 top-2.5 h-2 w-2 rounded-full bg-salis-orange" />
             ) : null}
           </NavLink>
