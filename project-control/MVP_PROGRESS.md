@@ -11,8 +11,8 @@ Base at start: `main` @ `3e1ae523` (PR #531). Main holds migration 0182.
 
 ## Lanes
 
-Status of main, staging, #559 and the migration numbers as checked on 2026-12-30; other rows as of 26 Dec. Main is at `8825c11c2`
-(#698) and holds migrations up to 0227. Staging runs main at `a1c884d00` (#409) since 30 Dec, 14:38 UTC, with the same migrations. "Green" means every check that ran on that head passed (optional sweeps skipped).
+Status of main, staging, #559 and the migration numbers as checked on 2026-12-30; other rows as of 26 Dec. Main is at `85cfa729e`
+(#703) and holds migrations up to 0227. Staging runs main at `8825c11c2` (#698) since 30 Dec, 15:56 UTC, with the same migrations. "Green" means every check that ran on that head passed (optional sweeps skipped).
 
 **Lanes 1 and 2 are merged, and so are #510 and #591 of lane 3, #509, #516, #517, #557, #582 and #588 of lane 4, #566 and #560 of lane 5a,
 lane 5b (#555, #556), #511 and #540 of lane 6, and #558 of lane 7.** Lane 3 (#559) is the only lane pull request still open.
@@ -109,7 +109,9 @@ on are listed; 24 others from other sessions, up to #661, are not:
 | #699 | the New customer page finished: BOARD-048 (other session, merged 30 Dec) |
 | #409 | the public website under `/2030`: rebuilt pages and a contact form that sends to the real intake (other session, merged 30 Dec) |
 | #701 | this file, with the second staging deploy of 30 Dec |
-| #698 | a script an operator runs on the server to create an account (other session, merged 30 Dec). **Not on staging** |
+| #698 | a script an operator runs on the server to create an account (other session, merged 30 Dec) |
+| #700 | the job card page shows its Activity panel on phones too (other session, merged 30 Dec). **Not on staging** |
+| #703 | this file, with the third staging deploy of 30 Dec |
 
 #635 is not in this table because it was merged into the branch of #559 on 28 Dec, not into main. It reaches main only with #559.
 
@@ -295,7 +297,7 @@ No run of these steps on staging or production has been recorded yet.
 5. Merged on 28 Dec: #664, #667, #654, #670, #669, #671, #645, #675, #673, #676, #674, #672, #649, #678,
    #677, #680, #679, #682, #681, #651. On 29 and 30 Dec: #650, #684, #685, #662, #653, #687, #688, #647, #686, #689, #683,
    #690, #691, #639, #642, #692, #693, #694, #695, #696, #697,
-   #699, #409, #701, #698.
+   #699, #409, #701, #698, #700, #703.
 6. Before deploying main to a database with real data, count the issued invoices that have no issue date. Since #615 they
    no longer appear in today's, this month's or any other dated revenue. Its description holds a read-only query for
    this and asked for the result to be reviewed before merging; no result is recorded there. The count was not made before the
@@ -406,8 +408,9 @@ After each merge every other open lane merges main in and re-runs its checks.
 | 30 Dec, 05:48 | `3969a5b33` (#694), at the owner's request | succeeded ([run](https://github.com/tazamohd/SalisAuto-Unified/actions/runs/52689630000)). It brought #690, #691, #639, #642, #692, #693 and #694. The database was backed up, migration 0227 was applied (228 recorded), and the same checks passed |
 | 30 Dec, 07:06 | `6ae70d77b` (#697), at the owner's request | succeeded ([run](https://github.com/tazamohd/SalisAuto-Unified/actions/runs/52700072167)). It brought #695, #696 and #697. The database was backed up, there was no new migration, and the same checks passed |
 | 30 Dec, 14:34 | `a1c884d00` (#409), at the owner's request | succeeded ([run](https://github.com/tazamohd/SalisAuto-Unified/actions/runs/52771223999)). It brought #699 and #409. The database was backed up, there was no new migration, and the same checks passed. The new public website opens on staging in English and Arabic |
+| 30 Dec, 15:53 | `8825c11c2` (#698), at the owner's request | succeeded ([run](https://github.com/tazamohd/SalisAuto-Unified/actions/runs/52785424674)). It brought #701 (this file) and #698, the operator script, which has not been run there. The database was backed up, there was no new migration, and the same checks passed |
 
-Main has since gained #701 (this file) and #698 (an operator script). They are not on staging and change nothing people see in the app. No test by hand of the three 30 Dec deploys is recorded yet.
+Main has since gained #700 (the Activity panel on phones) and #703 (this file). They are not on staging. No test by hand of the four 30 Dec deploys is recorded yet.
 
 Each deploy rebuilds the web app at `staging.salisauto.app` as well as the server at `api.salisauto.app`. `salisauto.app` and
 `app.salisauto.app` are separate: on 30 Dec they still served a build of 18 Dec, and a staging deploy does not change them.
