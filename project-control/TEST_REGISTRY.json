@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1497,
-    "cases": 14285,
+    "suites": 1498,
+    "cases": 14303,
     "byKind": {
       "INVENTORY_INTEGRITY": 516,
       "ACCESSIBILITY": 22,
       "E2E": 1012,
       "FINANCIAL_INTEGRITY": 1031,
       "SECURITY": 366,
-      "UNIT_OR_API": 10507,
+      "UNIT_OR_API": 10525,
       "DATA_FIDELITY": 27,
       "CONTRACT": 804
     }
@@ -42923,6 +42923,55 @@
         "hr",
         "advisor",
         "technician"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-CREATE-ACCOUNT-TEST-TS",
+      "file": "server/tests/create-account.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "owner command",
+        "staff command",
+        "login and CLI parsing"
+      ],
+      "cases": [
+        "creates org, branch, user, services and audit rows; login works with mustChangePassword",
+        "writes nothing to the demo tenant",
+        "--keep-password sets mustChangePassword false",
+        "--kind parts_store creates org with that kind",
+        "--slug sets explicit slug",
+        "refuses duplicate email including demo owner",
+        "refuses a taken slug",
+        "refuses a weak password",
+        "refuses when password is empty",
+        "creates a technician with technicians row, audit, and login with mustChangePassword",
+        "supports org by id, branch, expiry and keep-password",
+        "refuses non-staff roles",
+        "refuses an unknown org",
+        "refuses a branch from another org",
+        "refuses a past expiry",
+        "refuses duplicate email",
+        "wrong password returns 401",
+        "parseCreateAccountArgs handles valid and invalid inputs"
+      ],
+      "caseCount": 18,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/api/v1/auth/login",
+          "norm": "auth/login"
+        }
+      ],
+      "touchesRoles": [
+        "owner",
+        "technician",
+        "advisor",
+        "superadmin",
+        "customer",
+        "supplier",
+        "test",
+        "manager"
       ]
     },
     {
