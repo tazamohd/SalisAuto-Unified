@@ -12,7 +12,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-12-30
 
-1498 spec files containing 14300 test cases.
+1498 spec files containing 14303 test cases.
 
 ## What this document claims, and what it does not
 
@@ -22,7 +22,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
-| UNIT_OR_API | 1086 | 10522 | Handler behaviour, repository seam, presentation |
+| UNIT_OR_API | 1086 | 10525 | Handler behaviour, repository seam, presentation |
 | E2E | 173 | 1012 | Whole journeys through the browser, including content assertions |
 | FINANCIAL_INTEGRITY | 96 | 1031 | Money arithmetic, VAT, invoice and payment consistency |
 | CONTRACT | 73 | 804 | The shared rule functions both sides depend on |
@@ -36,7 +36,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | Surface | Suites | Cases |
 | --- | --- | --- |
 | server | 512 | 6469 |
-| app | 737 | 6233 |
+| app | 737 | 6236 |
 | browser | 192 | 1144 |
 
 ## Suites
@@ -465,7 +465,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/component/invoice-past-due-issue.test.tsx` | FINANCIAL_INTEGRITY | 19 | accountant, owner |
 | `app/tests/component/invoice-status-everywhere.test.tsx` | FINANCIAL_INTEGRITY | 4 | customer, owner |
 | `app/tests/component/invoice-zatca-rejected.test.tsx` | FINANCIAL_INTEGRITY | 4 | accountant, advisor, owner |
-| `app/tests/component/job-card-detail-live.test.tsx` | UNIT_OR_API | 21 | owner, qc, technician |
+| `app/tests/component/job-card-detail-live.test.tsx` | UNIT_OR_API | 24 | owner, qc, technician |
 | `app/tests/component/job-card-stage-gaps.test.tsx` | UNIT_OR_API | 10 | owner, technician, advisor, manager, qc |
 | `app/tests/component/job-card-technician-name.test.tsx` | UNIT_OR_API | 3 | accountant |
 | `app/tests/component/job-card-vehicle-link.test.tsx` | UNIT_OR_API | 9 | advisor, technician, frontdesk |
