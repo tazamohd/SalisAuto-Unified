@@ -120,7 +120,10 @@ test('a fleet manager asks, reads the workshop’s answer and approves', async (
     expect(await axe(page)).toEqual([])
     await page.reload()
     await expect(main.getByRole('heading', { level: 1 })).toBeVisible()
-    await expect(main.getByRole('listitem').filter({ hasText: `Elantra ${stamp}` })).toBeVisible()
+    await expect(main.getByRole('list', { name: /^In the workshop now/ }).getByRole('listitem').filter({ hasText: `Elantra ${stamp}` })).toBeVisible()
+    /* The answer stays readable once the estimate no longer waits for the fleet. */
+    await expect(main.getByRole('list', { name: 'The workshop answered' }).getByRole('listitem').filter({ hasText: `Elantra ${stamp}` })).toContainText(`Yes, from the agency ${stamp}`)
+    expect(await axe(page)).toEqual([])
     await expect(main.getByRole('heading', { level: 3, name: new RegExp(stamp) })).toHaveCount(0)
 
     /* ---- The fleet's yes is on the estimate; the workshop's own is not given. */
