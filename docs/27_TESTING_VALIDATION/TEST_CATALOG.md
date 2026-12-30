@@ -12,7 +12,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-12-30
 
-1495 spec files containing 14254 test cases.
+1495 spec files containing 14265 test cases.
 
 ## What this document claims, and what it does not
 
@@ -22,7 +22,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
-| UNIT_OR_API | 1084 | 10478 | Handler behaviour, repository seam, presentation |
+| UNIT_OR_API | 1084 | 10489 | Handler behaviour, repository seam, presentation |
 | E2E | 172 | 1010 | Whole journeys through the browser, including content assertions |
 | FINANCIAL_INTEGRITY | 96 | 1031 | Money arithmetic, VAT, invoice and payment consistency |
 | CONTRACT | 73 | 804 | The shared rule functions both sides depend on |
@@ -36,7 +36,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | Surface | Suites | Cases |
 | --- | --- | --- |
 | server | 511 | 6450 |
-| app | 736 | 6208 |
+| app | 736 | 6219 |
 | browser | 191 | 1142 |
 
 ## Suites
@@ -389,13 +389,13 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/component/customer-app-insurance.test.tsx` | UNIT_OR_API | 6 | customer |
 | `app/tests/component/customer-app-loans.test.tsx` | UNIT_OR_API | 3 | customer |
 | `app/tests/component/customer-app-marketplace.test.tsx` | UNIT_OR_API | 5 | customer |
-| `app/tests/component/customer-app-mobile.test.tsx` | UNIT_OR_API | 14 | customer |
-| `app/tests/component/customer-app-notifications.test.tsx` | UNIT_OR_API | 6 | customer |
+| `app/tests/component/customer-app-mobile.test.tsx` | UNIT_OR_API | 20 | customer |
+| `app/tests/component/customer-app-notifications.test.tsx` | UNIT_OR_API | 9 | customer, manager |
 | `app/tests/component/customer-app-orders.test.tsx` | UNIT_OR_API | 4 | customer |
 | `app/tests/component/customer-app-profile.test.tsx` | UNIT_OR_API | 4 | customer |
 | `app/tests/component/customer-app-service-tracking.test.tsx` | UNIT_OR_API | 16 | customer |
 | `app/tests/component/customer-app-wallet.test.tsx` | UNIT_OR_API | 7 | customer |
-| `app/tests/component/customer-app-workshop-flow.test.tsx` | UNIT_OR_API | 6 | customer |
+| `app/tests/component/customer-app-workshop-flow.test.tsx` | UNIT_OR_API | 8 | customer |
 | `app/tests/component/customer-approval-demo.test.tsx` | UNIT_OR_API | 8 | advisor, customer |
 | `app/tests/component/customer-approval-send-link.test.tsx` | UNIT_OR_API | 11 | advisor, customer, technician, owner |
 | `app/tests/component/customer-health-check-report.test.tsx` | UNIT_OR_API | 2 | customer |

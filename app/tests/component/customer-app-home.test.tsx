@@ -28,22 +28,25 @@ describe('CustomerAppHome', () => {
   it('greets before the collections land, with the loading state under it, then the live hero', async () => {
     renderWithProviders(<CustomerAppHome />, { route: '/customer-app/home', role: 'customer' })
     // Synchronous: the greeting renders on the first pass, with the loading state under it.
-    expect(screen.getByText('Welcome back')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1, name: /^Good (morning|afternoon|evening), / })).toBeInTheDocument()
     expect(screen.getByRole('status')).toBeInTheDocument()
-    expect(screen.queryByRole('heading', { name: 'Active Service' })).toBeNull()
+    expect(screen.queryByRole('heading', { name: 'Your car is in service' })).toBeNull()
 
     /* The greeting lives in the shell, so finding it does not mean the
      *  screen's collections have landed — the hero heading is the
      *  synchronization point for everything below it. */
-    expect(await screen.findByRole('heading', { level: 2, name: 'Active Service' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { level: 2, name: 'Your car is in service' })).toBeInTheDocument()
 
     // The hero is the in-progress job, not the first vehicle.
-    expect(await screen.findByRole('heading', { name: 'Active Service' })).toBeInTheDocument()
-    expect(screen.getByText('Welcome back')).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Your car is in service' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1, name: /^Good (morning|afternoon|evening), / })).toBeInTheDocument()
     expect(screen.getAllByText(ACTIVE.veh).length).toBeGreaterThan(0)
-    expect(screen.getByRole('button', { name: 'Track service' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Track details' })).toHaveAttribute(
+      'href',
+      `/customer-app/service-tracking?job=${ACTIVE.id}`
+    )
     // No sent estimate for that vehicle in the fixtures: no approval CTA.
-    expect(screen.queryByRole('button', { name: /Approve estimate/ })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Review and respond' })).toBeNull()
     // The stage rail and the three shortcuts are pinned by
     // customer-app-workshop-flow.test.tsx.
   })

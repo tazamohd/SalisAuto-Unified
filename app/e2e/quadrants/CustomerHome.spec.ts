@@ -44,12 +44,13 @@ test.describe('CustomerHome — phone', () => {
     const { context, page, lang } = await open(browser, info, PHONE)
     try {
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
-      await expect(page.locator('section[aria-labelledby="home-active"] ol > li')).toHaveCount(6)
+      await expect(page.locator('section[aria-labelledby="home-active"] ol > li')).toHaveCount(5)
       await expect(page.locator('section[aria-labelledby="home-active"] [aria-current="step"]')).toHaveCount(1)
       await expect(page.locator('main a[href="/customer-portal/booking"]')).toBeVisible()
       await expect(page.locator('main a[href="/customer-app/orders"]')).toBeVisible()
       await expect(page.locator('main a[href="/customer-app/garage"]')).toBeVisible()
-      await expect(page.locator('section[aria-labelledby="home-vehicles"]')).toBeVisible()
+      await expect(page.locator('main a[href="/portal-communications"]')).toBeVisible()
+      await expect(page.locator('section[aria-labelledby="home-vehicles"] li').first()).toBeVisible()
       // The board's four tabs: Home, Bookings, Invoices, Account.
       const tabs = page.locator('[data-shell="customer-app"] nav[data-hide-on-keyboard] a')
       await expect(tabs).toHaveCount(4)

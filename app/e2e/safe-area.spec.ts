@@ -67,7 +67,7 @@ test.describe('Safe-area insets', () => {
 
     /* The bar is the last thing in the column, so nothing else pushes it clear:
      * without its own padding the five tabs sit on the home indicator. */
-    expect(await paddingBottom(page, 'nav[aria-label]')).toBe(INSET)
+    expect(await paddingBottom(page, 'nav[aria-label="App navigation"]')).toBe(INSET)
 
     await ctx.close()
   })

@@ -1,6 +1,7 @@
 import { Link } from 'react-router'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { Icon } from '@/components/ui/Icon'
+import { greetingBeforeName } from '@/lib/greeting'
 import { formatDate } from '@/lib/format'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
@@ -14,14 +15,6 @@ import {
   ServerFiguresNote,
   useMainDashboard,
 } from './main-dashboard-parts'
-
-/** The greeting the board opens with, by the hour on the reader's clock. */
-function greeting(t: (source: string) => string, now: Date): string {
-  const hour = now.getHours()
-  if (hour < 12) return t('Good morning,')
-  if (hour < 17) return t('Good afternoon,')
-  return t('Good evening,')
-}
 
 const LONG_DATE: Intl.DateTimeFormatOptions = { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }
 
@@ -59,11 +52,11 @@ function Greeting({ compact }: { compact: boolean }) {
       {/* One h1 per page: on a phone the compact title above carries it. */}
       {compact ? (
         <h2 className="m-0 font-display text-title-md text-heading">
-          {greeting(t, now)} {userName}
+          {t(greetingBeforeName(now))} {userName}
         </h2>
       ) : (
         <h1 className="m-0 font-display text-title-xl text-heading">
-          {greeting(t, now)} {userName}
+          {t(greetingBeforeName(now))} {userName}
         </h1>
       )}
       {compact ? null : <p className="m-0 text-copy text-muted">{t('Here is the workshop today.')}</p>}

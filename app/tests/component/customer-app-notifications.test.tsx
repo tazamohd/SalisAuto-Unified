@@ -127,3 +127,31 @@ describe('CustomerAppNotifications', () => {
     expect(await screen.findByText('inbox down')).toBeInTheDocument()
   })
 })
+
+describe('the bell in the customer app header', () => {
+  async function shell(role: 'customer' | 'manager' = 'customer') {
+    const { CustomerAppShell } = await import('@/components/shell/CustomerAppShell')
+    return renderWithProviders(<CustomerAppShell>content</CustomerAppShell>, { role })
+  }
+
+  it('says how many are new', async () => {
+    live.api = { list: vi.fn().mockResolvedValue({ notifications: [UNREAD], unread: 1, total: 1 }), markRead: vi.fn(), markAllRead: vi.fn() }
+    const { container } = await shell()
+    expect(await screen.findByRole('link', { name: 'Notifications, 1 new' })).toHaveAttribute('href', '/customer-app/notifications')
+    expect(container.querySelector('header .bg-salis-orange')).not.toBeNull()
+  })
+
+  it('has no dot when nothing is new', async () => {
+    live.api = { list: vi.fn().mockResolvedValue({ notifications: [], unread: 0, total: 0 }), markRead: vi.fn(), markAllRead: vi.fn() }
+    const { container } = await shell()
+    await waitFor(() => expect(live.api!.list).toHaveBeenCalled())
+    expect(screen.getByRole('link', { name: 'Notifications' })).toBeInTheDocument()
+    expect(container.querySelector('header .bg-salis-orange')).toBeNull()
+  })
+
+  it('never asks for a staff member’s inbox', async () => {
+    live.api = { list: vi.fn(), markRead: vi.fn(), markAllRead: vi.fn() }
+    await shell('manager')
+    expect(live.api.list).not.toHaveBeenCalled()
+  })
+})
